@@ -48,7 +48,7 @@ class TestCommandFeedback(unittest.TestCase):
                 self.assertIn(f"`{verb}` is retired", body)
                 form = " ".join(command_feedback.TEMPLATES[replacement].split()[:2])
                 self.assertIn(f"{form} revision=7", body)
-                self.assertNotIn(f"**Expected form:**\n```text\n/upstreaming {verb} ", body)
+                self.assertNotIn(f"post it again in this form:\n\n```text\n/upstreaming {verb} ", body.lower())
         self.assertEqual(set(command_feedback.REPLACEMENTS), set(commands.RETIRED))
 
     def test_a_resume_in_parked_is_answered_with_the_refresh_form(self):
@@ -57,9 +57,9 @@ class TestCommandFeedback(unittest.TestCase):
                    "reason": commands.PARKED_RESUME, "revision": 3}
         body = command_feedback.render(receipt, {"body": '/upstreaming resume revision=3 reason=r',
                                                  "user": {"login": "luhenry"}})
-        self.assertIn('**Expected form:**\n```text\n/upstreaming refresh revision=3 reason="..."',
-                      body)
-        self.assertNotIn("No action is needed", body)
+        self.assertIn('**Your action:** Post it again in this form:\n\n```text\n'
+                      '/upstreaming refresh revision=3 reason="..."', body)
+        self.assertNotIn("Nothing to do", body)
         text = '/upstreaming resume revision=3 class=optimized_backend paths="a/*" reason=r'
         try:
             commands.parse(text)
@@ -68,8 +68,8 @@ class TestCommandFeedback(unittest.TestCase):
         receipt = {"comment_id": 42, "actor": {"login": "luhenry"}, "verb": "", "revision": None,
                    "reason": reason}
         body = command_feedback.render(receipt, {"body": text, "user": {"login": "luhenry"}})
-        self.assertIn("**Expected form:**\n```text\n/upstreaming refresh revision=3 "
-                      "class=configuration_integration", body)
+        self.assertIn("```text\n/upstreaming refresh revision=3 class=configuration_integration",
+                      body)
 
     def test_a_resume_of_an_ended_contribution_changes_nothing(self):
         import commands
@@ -78,8 +78,9 @@ class TestCommandFeedback(unittest.TestCase):
         body = command_feedback.render(receipt, {"body": '/upstreaming resume revision=3 reason=r',
                                                  "user": {"login": "luhenry"}})
         self.assertIn("the contribution has ended", body)
-        self.assertIn("**Nothing was changed.**", body)
-        self.assertNotIn("Expected form", body)
+        self.assertIn("nothing changed", body)
+        self.assertIn("**Your action:** Nothing to do.", body)
+        self.assertNotIn("in this form", body)
         self.assertNotIn("already active", body)
         active = command_feedback.render(dict(receipt, reason="not paused"),
                                          {"body": '/upstreaming resume revision=3 reason=r',
@@ -92,9 +93,10 @@ class TestCommandFeedback(unittest.TestCase):
         original = {"body": '/upstreaming pause revision=8 reason="saving tokens"',
                     "user": {"login": "luhenry"}}
         body = command_feedback.render(receipt, original)
-        self.assertIn("the contribution remains paused", body)
+        self.assertIn("the contribution is already paused", body)
+        self.assertIn("**Your action:** Nothing to do. To continue it, post:", body)
         self.assertIn('/upstreaming resume revision=8 reason="..."', body)
-        self.assertNotIn("**Expected form:**", body)
+        self.assertNotIn("in this form", body)
 
     def test_rejected_command_is_quoted_pings_author_and_shows_expected_form(self):
         receipt = {"schema_version": 1, "command_id": "comment-42", "command_version": 1,
@@ -112,7 +114,11 @@ class TestCommandFeedback(unittest.TestCase):
         self.assertIn("@luhenry, this command was rejected", api.created["body"])
         self.assertIn("> /upstreaming force-develop revision=1", api.created["body"])
         self.assertIn("missing fields: class, paths, reason", api.created["body"])
-        self.assertIn("\n\n---\n\n**Reason:**", api.created["body"])
+        self.assertIn("\n- Reason: missing fields", api.created["body"])
+        # The command is quoted in a collapsed block, after the action.
+        self.assertIn("<details>\n<summary>Your command</summary>", api.created["body"])
+        self.assertLess(api.created["body"].index("**Your action:**"),
+                        api.created["body"].index("<details>"))
         self.assertIn("/upstreaming refresh revision=1 class=configuration_integration",
                       api.created["body"])
         self.assertNotIn("Deprecated", api.created["body"])

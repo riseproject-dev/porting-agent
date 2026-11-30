@@ -65,7 +65,7 @@ When the clean head has the candidate head's tree, the CI evidence of the candid
 
 ## The submission package
 
-The package is posted as one comment on the tracking issue, with a control token that holds only `issues: write`. It contains a prefilled pull request link, the reviewed title and description, and the evidence behind them. See [The submission package]({{ '/state-machine/engine/' | relative_url }}#the-submission-package) for its exact contents and the protections against stray mentions.
+The package is posted as one comment on the tracking issue, with a control token that holds only `issues: write`. It opens with what to do and the prefilled pull request link, then the reviewed title and description; the evidence behind them is in a collapsed block. See [The submission package]({{ '/state-machine/engine/' | relative_url }}#the-submission-package) for its exact contents and the protections against stray mentions.
 
 The authorized human opens the upstream pull request from `riscv64` under their own identity, at exactly that head. The controller verifies the pull request by observation. No command registers it.
 

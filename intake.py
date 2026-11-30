@@ -249,7 +249,7 @@ def admission_decision(req: Request, *, accepted_by: int | None, policy: dict,
         return "duplicate", "issue already processed"
     key = req.upstream.lower()
     if key in {u.lower() for u in parked_upstreams}:
-        return "parked", "project is parked; a duplicate request cannot resume it"
+        return "parked", "the project is parked; a new request cannot restart it"
     active = {k.lower(): v for k, v in active_by_upstream.items()}
     if key in active:
         return "duplicate", active[key]
@@ -257,7 +257,7 @@ def admission_decision(req: Request, *, accepted_by: int | None, policy: dict,
     if req.actor_id not in authority and accepted_by not in authority:
         if requests_today_by_actor >= policy["intake"]["max_requests_per_actor_per_day"]:
             return "rate_limited", None
-        return "await_acceptance", "an authorized RISE contributor must accept this request"
+        return "await_acceptance", "a RISE contributor must accept this request"
     return "accept", None
 
 
@@ -308,10 +308,10 @@ def accept_command(*, comment: dict, issue_number: int, event_body: str | None,
     if cid in consumed:
         prior = consumed[cid]
         why = ("already consumed" if prior["content_digest"] == digest
-               else "edited after consumption; the recorded decision stands, post a new command")
+               else "edited after use; the first decision stands, post a new command")
         return CommandDecision(False, why, None, prior)
     if event_body is not None and event_body != body:
-        return CommandDecision(False, "fetched content differs from the event; post a fresh command",
+        return CommandDecision(False, "the comment changed; post it again as a new comment",
                                None, receipt("rejected", "content changed before acceptance", None))
     if actor["id"] not in policy["command_authority"]["actor_ids"]:
         r = receipt("rejected", "unauthorized actor", None)

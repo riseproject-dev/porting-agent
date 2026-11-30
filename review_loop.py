@@ -213,9 +213,11 @@ def _rounds(count: int) -> str:
 
 
 def comment_body(loop: dict, head: str) -> str:
-    """The comment on the commit the worker pushed: plain words, the loop and
-    its findings as inert text, and the marker. Every text is bounded by the
-    schema, fenced, and made free of mentions; the findings are at most 10."""
+    """The comment on the commit the worker pushed: a line on the review, what
+    to do, one bullet per finding, and the detail and the reviewers' summary
+    in a collapsed block. The loop and its findings are inert text; every
+    text is bounded by the schema, fenced, and made free of mentions; the
+    findings are at most 10."""
     import handoff
 
     stopped = {"clean": "no reviewer found a problem worth fixing",
@@ -225,23 +227,32 @@ def comment_body(loop: dict, head: str) -> str:
                "decision_needed": "a decision was needed",
                UNAVAILABLE: "the reviewers were unavailable"}.get(loop["stopped_because"],
                                                                 loop["stopped_because"])
-    lines = [
-        f"The patch at commit `{head}` was reviewed before it was pushed, in "
-        f"{_rounds(loop['rounds'])} of fresh reviewers: {stopped}.",
-        "",
-    ]
-    for f in loop["findings"]:
-        status = f["status"] + (f" in round {f['closed_in_round']}" if f["closed_in_round"] else "")
-        lines.append(f"- **{f['severity']}**, round {f['round']}, {status}: "
+    findings = loop["findings"]
+    unresolved = [f for f in findings if f["status"] in _OPEN]
+    lines = [f"Patch `{head[:12]}` was reviewed in {_rounds(loop['rounds'])} of fresh reviewers: "
+             f"{stopped}.", "",
+             "**Your action:** " + ("Read the findings left open, below."
+                                    if unresolved else "Nothing to do."), ""]
+    for f in unresolved[:5]:
+        lines.append(f"- **{f['severity']}**, round {f['round']}, {f['status']}: "
                      + handoff._code(f["title"], 150))
-        if f["detail"]:
-            lines.extend("  " + line for line in handoff._fenced(f["detail"]))
-        if f["resolution"]:
-            lines.append("  What became of it:")
-            lines.extend("  " + line for line in handoff._fenced(f["resolution"]))
-    if loop["findings"]:
+    fixed = len(findings) - len(unresolved)
+    if fixed:
+        lines.append(f"- {fixed} finding{'' if fixed == 1 else 's'} fixed or withdrawn before the push.")
+    if findings:
         lines.append("")
-    lines += ["The reviewers' summary:", "", *handoff._fenced(loop["summary"]), "",
+    more = []
+    for f in findings:
+        status = f["status"] + (f" in round {f['closed_in_round']}" if f["closed_in_round"] else "")
+        if f["detail"] or f["resolution"]:
+            more += [f"**{f['severity']}**, round {f['round']}, {status}: "
+                     f"{handoff._code(f['title'], 150)}", ""]
+            if f["detail"]:
+                more += [*handoff._fenced(f["detail"]), ""]
+            if f["resolution"]:
+                more += ["What became of it:", "", *handoff._fenced(f["resolution"]), ""]
+    lines += ["<details>", "<summary>Findings and summary</summary>", "", *more,
+              "The reviewers' summary:", "", *handoff._fenced(loop["summary"]), "", "</details>", "",
               COMMENT_MARKER.format(head)]
     return handoff.neutralize_mentions("\n".join(lines))[0]
 

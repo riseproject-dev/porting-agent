@@ -3,6 +3,7 @@
 """Lifecycle issue ledger entries are concise, append-only and App-authored."""
 import itertools
 import json
+import re
 import tempfile
 import unittest
 from pathlib import Path
@@ -10,7 +11,7 @@ from unittest.mock import patch
 
 import lifecycle
 import status_ledger
-from tests.helpers import NOW, SHA_A, contribution, take
+from tests.helpers import NOW, SHA_A, awaiting_submission, contribution, take
 
 
 class FakeApi:
@@ -40,19 +41,28 @@ class TestStatusLedger(unittest.TestCase):
         cpath.write_text(json.dumps(new)); epath.write_text(json.dumps(event))
         return new, event, str(epath.relative_to(root))
 
-    def test_render_has_short_summary_and_folded_prefilled_commands(self):
+    def test_render_has_a_short_entry_and_folds_the_details_and_prefilled_commands(self):
         record = contribution(phase="parked", activity="idle", revision=4, parked_reason="No patch")
         event = lifecycle._event(record, record, "plan_parked", "observation", "d", NOW, False)
         event["sequence"] = 2
         body = status_ledger.render(event, record, "https://github.com/run")
-        self.assertTrue(body.startswith("**Upstreaming r4 · parked/idle**"))
-        self.assertIn("<details>", body)
-        self.assertIn("<summary>Possible next commands</summary>", body)
-        self.assertIn("/upstreaming refresh revision=4 class=configuration_integration", body)
-        self.assertIn('/upstreaming refresh revision=4 reason="..."', body)
+        shown, folded = body.split("<details>\n<summary>Details</summary>")
+        self.assertIn("**Your action:** Nothing to do. To start again, post "
+                      '`/upstreaming refresh revision=4 reason="..."`.', shown)
+        self.assertIn("- Reason: `No patch`.", shown)
+        # The short entry names no state, verb, or run.
+        for technical in ("parked.idle", "plan_parked", "Workflow run", "r4"):
+            self.assertNotIn(technical, shown)
+        self.assertLess(len(shown), 400)
+        self.assertEqual(body.count("<details>"), 1)
+        self.assertIn("**Upstreaming r4 \u00b7 parked/idle** -- ", folded)
+        self.assertIn("[Workflow run](https://github.com/run)", folded)
+        self.assertIn("Possible next commands:", folded)
+        self.assertIn("/upstreaming refresh revision=4 class=configuration_integration", folded)
+        self.assertIn('/upstreaming refresh revision=4 reason="..."', folded)
         self.assertNotIn("/upstreaming resume", body)
         self.assertNotIn("force-develop", body)
-        self.assertIn("<!-- upstreaming-ledger:", body)
+        self.assertTrue(body.endswith("<!-- upstreaming-ledger:example--proj/12:2 -->"))
 
     def test_parked_offers_the_refresh_and_its_override(self):
         for paused in (False, True):
@@ -81,7 +91,9 @@ class TestStatusLedger(unittest.TestCase):
                                    "body": "Why `riscv64` only? <!-- x --> @someone [l](u)"}]})
         body = status_ledger.render(dict(explained.event, sequence=24), explained.record,
                                     "https://github.com/run")
-        self.assertTrue(body.startswith("**Upstreaming r0 · handoff/awaiting_submission**"))
+        self.assertTrue(body.startswith("A comment on the pull request was recorded as a question."))
+        self.assertIn("**Your action:** Nothing to do.", body)
+        self.assertIn("**Upstreaming r0 \u00b7 handoff/awaiting_submission**", body)
         self.assertIn("`record_explanation` by observation: authorized explanation-only inquiry.",
                       body)
         self.assertIn("The contribution stays in `handoff.awaiting_submission`", body)
@@ -98,7 +110,7 @@ class TestStatusLedger(unittest.TestCase):
                     "processed_pr_conversation_comment_ids": []})
         body = status_ledger.render(dict(reviewed.event, sequence=25), reviewed.record,
                                     "https://github.com/run")
-        self.assertTrue(body.startswith("**Upstreaming r1 · development/fix_needed**"))
+        self.assertIn("**Upstreaming r1 \u00b7 development/fix_needed**", body)
         self.assertIn("`record_actionable_review` by observation: authorized actionable review "
                       "feedback", body)
         self.assertIn("Now `development.fix_needed`: "
@@ -530,7 +542,7 @@ class TestWordingIsTheTable(unittest.TestCase):
         for entry in (event, reminder):
             with self.subTest(kind=entry["kind"]):
                 body = status_ledger.render(entry, waiting, "https://github.com/run")
-                visible = body.split("<details>")[0]
+                visible = body.split("<details>")[1].split("Possible next commands")[0]
                 self.assertIn("got no receipt after 3 launches", visible)
                 self.assertIn(f"Read the `Fork Provisioning {op}` runs", visible)
                 self.assertIn("after more than 7 days", visible)
@@ -540,7 +552,7 @@ class TestWordingIsTheTable(unittest.TestCase):
         # resolution offered for it.
         reminder["details"].update(operation="<b>`x`</b>", launches="3")
         body = status_ledger.render(reminder, waiting, "https://github.com/run")
-        visible = body.split("<details>")[0]
+        visible = body.split("<details>")[1].split("Possible next commands")[0]
         self.assertNotIn("<b>", visible)
         self.assertNotIn("resolve-operation operation=", visible)
         self.assertIn("the `Fork Provisioning` runs of the operation", visible)
@@ -557,8 +569,9 @@ class TestWordingIsTheTable(unittest.TestCase):
         event = table_event("require_provisioning_intervention", "provisioning.idle",
                             "provisioning.waiting_human")
         event["details"].update(replans=20)
-        visible = status_ledger.render(event, waiting, "https://github.com/run").split(
-            "<details>")[0]
+        body = status_ledger.render(event, waiting, "https://github.com/run")
+        visible = body.split("<details>")[1].split("Possible next commands")[0]
+        self.assertIn("**Your action:** Read the `Fork Provisioning` runs", body)
         self.assertIn("got no receipt after 20 re-plans at this revision", visible)
         self.assertIn("then post `/upstreaming resume`", visible)
         self.assertIn("To stop instead, post `/upstreaming park`.", visible)
@@ -599,3 +612,148 @@ class TestWordingIsTheTable(unittest.TestCase):
         event = table_event("some_kind`<b>", "x", "y")
         body = status_ledger.render(event, record, "https://github.com/run")
         self.assertIn("Recorded `some_kind'<b>`.", body)
+
+
+class TestTheShortEntry(unittest.TestCase):
+    """The entry a human reads first: a plain line, the action, at most two
+    bullets; the technical text is in one collapsed block."""
+
+    ROOT = Path(__file__).resolve().parents[1]
+
+    def names(self):
+        found = set(lifecycle.LIFECYCLE) | set(lifecycle.RULES)
+        found |= {edge.verb for edge in lifecycle.table_edges(lifecycle.LIFECYCLE)}
+        return found
+
+    def check(self, body):
+        shown, rest = body.split("<details>\n<summary>Details</summary>", 1)
+        self.assertEqual(body.count("<details>"), 1)
+        lines = shown.strip().splitlines()
+        self.assertTrue(lines[0] and not lines[0].startswith(("*", "-", "`")), lines[0])
+        self.assertTrue(any(line.startswith("**Your action:** ") for line in lines), shown)
+        bullets = [line for line in lines if line.startswith("- ")]
+        self.assertLessEqual(len(bullets), 2, shown)
+        # No state, verb, or budget name is quoted in the short part; the
+        # only code spans are commands, files, and quoted data.
+        for span in re.findall(r"`([^`\n]+)`", shown):
+            self.assertNotIn(span, self.names(), shown)
+        for technical in ("Workflow run", "pending_human_action", "Pending human action"):
+            self.assertNotIn(technical, shown)
+        self.assertLess(len(shown), 900, shown)
+        self.assertIn("[Workflow run](", rest)
+        self.assertTrue(body.endswith("-->"))
+        return shown
+
+    def test_every_event_of_the_live_contributions_that_reaches_the_issue(self):
+        events = sorted((self.ROOT / ".state/events").glob("*/*.json"))
+        if not events:
+            self.skipTest("no committed state")
+        seen = 0
+        for cid_file in sorted({path.parent.name for path in events}):
+            own = [json.loads(path.read_text()) for path in events if path.parent.name == cid_file]
+            record = json.loads((self.ROOT / ".state/contributions" / f"{cid_file}.json").read_text())
+            for event, (source, target) in zip(sorted(own, key=lambda e: e["sequence"]),
+                                               status_ledger.event_states(own)):
+                if not status_ledger.notifies(event, source, target):
+                    continue
+                shaped = dict(record)
+                to_state = (event.get("details") or {}).get("to_state")
+                if to_state and to_state in lifecycle.LIFECYCLE:
+                    shaped["phase"], shaped["activity"] = to_state.split(".", 1)
+                shaped["paused"] = bool((event.get("to") or {}).get("paused"))
+                if shaped["paused"]:
+                    shaped.update(paused_at=NOW, paused_by="controller", paused_reason="x")
+                pending = (event.get("details") or {}).get("pending_human_action")
+                shaped["pending_human_action"] = ({
+                    "kind": pending, "requested_at": NOW, "reminded_at": None,
+                    "escalated_at": None, "counter": None} if isinstance(pending, str) else None)
+                with self.subTest(contribution=cid_file, sequence=event["sequence"], kind=event["kind"]):
+                    self.check(status_ledger.render(event, shaped, "https://github.com/run"))
+                    seen += 1
+        self.assertGreater(seen, 10)
+
+    def test_a_pending_action_names_the_exact_command(self):
+        for pending, (what, action) in status_ledger.PENDING_ENTRIES.items():
+            with self.subTest(pending=pending):
+                self.assertTrue(what.endswith("."))
+                self.assertNotIn("_", what)
+                self.assertIn("{", action)
+        record = contribution(phase="planning", activity="waiting_human", revision=9,
+                              pending_human_action={
+                                  "kind": "planning_failed", "requested_at": NOW, "reminded_at": None,
+                                  "escalated_at": None, "counter": None})
+        event = table_event("exhaust_planning_recovery", "planning.agent_running",
+                            "planning.waiting_human")
+        body = status_ledger.render(event, record, "https://github.com/run")
+        self.assertIn("**Your action:** Read the failed `Planner` runs, fix the cause, then post "
+                      '`/upstreaming resume revision=9 reason="..."`, or `/upstreaming park revision=9 '
+                      'reason="..."` to stop.', body)
+
+    def test_a_reminder_says_so_and_asks_the_same(self):
+        record = awaiting_submission(revision=6)
+        event = table_event("record_reminder", "handoff.awaiting_submission",
+                            "handoff.awaiting_submission")
+        event["details"].update(pending_human_action="submit_upstream",
+                                bound_to={"head": SHA_A, "revision": 6})
+        shown = self.check(status_ledger.render(event, record, "https://github.com/run"))
+        self.assertTrue(shown.startswith("Reminder: CI passed, so this contribution can go upstream."))
+        self.assertIn(f"/upstreaming submit-upstream revision=6 head={SHA_A}", shown)
+
+    def test_the_parked_reason_is_one_bounded_quoted_line(self):
+        record = contribution(phase="parked", activity="idle", revision=2,
+                              parked_reason="@everyone <!-- x --> [l](http://evil.example) "
+                              + "long " * 80 + "ghp_" + "a1B2" * 9)
+        event = table_event("park_planning", "planning.agent_running", "parked.idle")
+        body = status_ledger.render(event, record, "https://github.com/run")
+        shown = body.split("<details>")[0]
+        reason = next(line for line in shown.splitlines() if line.startswith("- Reason: "))
+        self.assertTrue(reason.startswith("- Reason: `@everyone  x") or "@everyone x" in reason)
+        self.assertTrue(reason.endswith("\u2026`."))
+        self.assertLessEqual(len(reason), 215)
+        self.assertNotIn("ghp_", body)
+        self.assertEqual(body.count("<!--"), 1)
+        self.assertEqual(body.count("@everyone"), 1)   # inside the code span only
+
+    def test_a_stop_states_why_from_what_the_pipeline_recorded(self):
+        record = contribution(phase="upstream_review", activity="waiting_human", revision=4,
+                              pending_human_action={
+                                  "kind": "answer_reviewer", "requested_at": NOW, "reminded_at": None,
+                                  "escalated_at": None, "counter": None})
+        event = table_event("require_reviewer_answer", "upstream_review.agent_running",
+                            "upstream_review.waiting_human")
+        event["details"].update(result_status="no_change", reason=(
+            "No change: the only CI failure is the job 'Test Templates (debian)' (job 1, step "
+            "'Run tests'); the others passed.\n\nCause: debian:11 (bullseye) is end of life. More."))
+        shown = self.check(status_ledger.render(event, record, "https://github.com/run"))
+        self.assertTrue(shown.startswith("CI fails on the upstream PR, and the agent made no change."))
+        self.assertIn("- CI fails in `Test Templates (debian)`: `debian:11 (bullseye) is end of life`.",
+                      shown)
+        event["details"].update(result_status="no_change", reason="No change: nothing to do.")
+        shown = status_ledger.render(event, record, "https://github.com/run").split("<details>")[0]
+        self.assertTrue(shown.startswith("The agent made no change to the upstream PR."))
+        self.assertIn("- Why: `nothing to do`.", shown)
+        # A budget that ran out, and a dispatch the queue refused.
+        parked = contribution(phase="parked", activity="idle", revision=4)
+        event = table_event("exhaust_repair_attempts", "development.fix_needed", "parked.idle")
+        event["details"]["exhausted"] = ["no_progress"]
+        shown = self.check(status_ledger.render(event, parked, "https://github.com/run"))
+        self.assertIn("- Used up: tries without progress.", shown)
+        waiting = contribution(activity="waiting_human", revision=5, pending_human_action={
+            "kind": "dispatch_failed|task_failed", "requested_at": NOW, "reminded_at": None,
+            "escalated_at": None, "counter": "dispatch_recovery"})
+        event = table_event("exhaust_recovery", "development.agent_running", "development.waiting_human")
+        event["details"].update(count=3, limit=3, dispatcher_run="1", why="the payload is " + "x" * 400)
+        shown = self.check(status_ledger.render(event, waiting, "https://github.com/run"))
+        self.assertTrue(shown.startswith("The task could not be started after 3 tries."))
+        self.assertIn("\u2026`.", shown)
+
+    def test_a_renamed_repository_is_a_new_request(self):
+        record = contribution(phase="planning", activity="waiting_human", revision=3,
+                              pending_human_action={
+                                  "kind": lifecycle.UPSTREAM_UNAVAILABLE, "requested_at": NOW,
+                                  "reminded_at": None, "escalated_at": None, "counter": None})
+        event = table_event("require_renamed_upstream", "planning.idle", "planning.waiting_human")
+        event["details"].update(repository="example/proj", renamed_repository="example/new")
+        shown = self.check(status_ledger.render(event, record, "https://github.com/run"))
+        self.assertIn("The upstream repository cannot be read.", shown)
+        self.assertIn("This is a new request: post `/upstreaming park", shown)

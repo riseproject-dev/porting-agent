@@ -324,8 +324,21 @@ class TestPlanDecisionReadings(unittest.TestCase):
                 self.assertEqual(set(event["details"]),
                                  {"verb", "from_state", "to_state", "decision", "evidence_id"})
                 body = status_ledger.render(event, new, "https://github.com/run")
-                for fragment in ("@everyone", "pwned", "evil.example", "hidden"):
-                    self.assertNotIn(fragment, body)
+                # The bounded reason is shown once, in a code span: nothing in it
+                # renders as a mention, a link, or an HTML comment.
+                shown = body.split("<details>")[0]
+                self.assertIn("- Reason: `@everyone **pwned** [x](link) hidden`.", shown)
+                self.assertNotIn("evil.example", body)
+                for fragment in ("@everyone", "pwned", "hidden"):
+                    self.assertEqual(shown.count(fragment), 1, fragment)
+                    self.assertNotIn(fragment, body.split("<details>")[1])
+                self.assertEqual(body.count("<!--"), 1)       # the ledger marker only
+                long = dict(new, parked_reason="word " * 100 + " ghp_" + "a1B2" * 9)
+                text = status_ledger.render(event, long, "https://github.com/run")
+                self.assertNotIn("ghp_", text)
+                reason = next(line for line in text.splitlines() if line.startswith("- Reason: "))
+                self.assertLessEqual(len(reason), 220)
+                self.assertTrue(reason.endswith("\u2026`."))
 
     def test_an_empty_rationale_parks_with_a_fixed_reason(self):
         new, staged = fold(planning(), plan("park", rationale=""))

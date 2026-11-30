@@ -394,6 +394,23 @@ class TestComment(unittest.TestCase):
         self.assertNotRegex(body, r"@(?!⁠)[A-Za-z]")
         self.assertLess(len(body), 20000)
 
+    def test_the_comment_is_short_and_says_what_to_do(self):
+        fixed = finding("P1", "fixed", 1, 2, title="Fixed one", detail="why", resolution="how")
+        clean = review_loop.comment_body(loop(fixed), CANDIDATE)
+        shown, folded = clean.split("<details>")
+        self.assertTrue(shown.startswith(f"Patch `{CANDIDATE[:12]}` was reviewed in 2 rounds"))
+        self.assertIn("**Your action:** Nothing to do.", shown)
+        self.assertIn("- 1 finding fixed or withdrawn before the push.", shown)
+        self.assertNotIn("Fixed one", shown)
+        self.assertIn("Fixed one", folded)
+        self.assertIn("The reviewers' summary:", folded)
+        self.assertEqual(clean.count("<details>"), 1)
+        left = finding("P2", "deferred", 2, None, title="Left open")
+        body = review_loop.comment_body(loop(fixed, left), CANDIDATE)
+        shown = body.split("<details>")[0]
+        self.assertIn("**Your action:** Read the findings left open, below.", shown)
+        self.assertIn("- **P2**, round 2, deferred: `Left open`", shown)
+
     def test_the_post_is_a_single_attempt_on_the_wire(self):
         """A lost answer or a 5xx must not post the comment twice: the real
         client makes the POST once."""

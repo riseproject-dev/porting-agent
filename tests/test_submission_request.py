@@ -21,7 +21,7 @@ class TestLedgerAsksForSubmission(unittest.TestCase):
         body = command_feedback.render(
             retired, {"body": f"/upstreaming approve-handoff revision=6 head={HEAD}", "user": OWNER})
         self.assertIn("`approve-handoff` is retired", body)
-        self.assertIn(f"**Expected form:**\n```text\n{SUBMIT}\n```", body)
+        self.assertIn(f"**Your action:** Post it again in this form:\n\n```text\n{SUBMIT}\n```", body)
 
     def test_nomination_entry_asks_for_the_exact_command(self):
         before = awaiting_submission(phase="development", activity="waiting_ci", revision=5,
@@ -34,12 +34,16 @@ class TestLedgerAsksForSubmission(unittest.TestCase):
                                         "revision": 5}},
             details={"head": SHA_A, "revision": 5})
         body = status_ledger.render(dict(out.event, sequence=4), out.record, "https://github.com/run")
-        visible = body.partition("<details>")[0]
-        self.assertTrue(body.startswith("**Upstreaming r5 · handoff/awaiting_submission** -- "))
+        shown, folded = body.split("<details>", 1)
+        self.assertTrue(body.startswith("CI passed, so this contribution can go upstream."))
+        self.assertIn("**Your action:** To submit it upstream, post this command:", shown)
+        self.assertIn(f"Candidate head: `{SHA_A[:12]}`", shown)
+        self.assertIn(f"```text\n/upstreaming submit-upstream revision=5 head={SHA_A}\n```", shown)
+        self.assertNotIn("nominate_for_handoff", shown)
+        self.assertIn("**Upstreaming r5 \u00b7 handoff/awaiting_submission** -- ", folded)
         self.assertIn("`nominate_for_handoff` by observation: every required CI job executed and "
-                      "passed on the exact head", visible)
-        self.assertIn(f"Candidate head: `{SHA_A}`.", visible)
-        self.assertIn(f"```text\n/upstreaming submit-upstream revision=5 head={SHA_A}\n```", visible)
+                      "passed on the exact head", folded)
+        self.assertIn(f"Candidate head: `{SHA_A}`.", folded)
         self.assertNotIn("refuse", body)
         self.assertNotIn("approve-handoff", body)
 

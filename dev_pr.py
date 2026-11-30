@@ -29,16 +29,23 @@ def marker_prefix(contribution_id: str) -> str:
 
 
 def body(record: dict, operation: dict) -> str:
+    paths = record["scope_paths"] or []
     return "\n".join([
         "## riscv64 development",
         "",
-        "This same-fork pull request is the automated development and CI workspace for a bounded riscv64 contribution.",
+        "CI workspace for a bounded riscv64 contribution. This is not an upstream submission.",
         "",
-        f"Tracking issue: https://github.com/{CONTROL_REPO}/issues/{record['tracking_issue']['number']}",
-        f"Verified plan: `{record['plan_evidence_id']}`",
-        f"Allowed paths: {', '.join(record['scope_paths'] or [])}",
+        f"- Tracking issue: [issue #{record['tracking_issue']['number']}]"
+        f"(https://github.com/{CONTROL_REPO}/issues/{record['tracking_issue']['number']})",
+        f"- Verified plan: `{record['plan_evidence_id']}`",
+        f"- Allowed paths: {len(paths)}",
         "",
-        "This is not an upstream submission. Human approval is required before upstream handoff.",
+        "<details>",
+        "<summary>Allowed paths</summary>",
+        "",
+        ", ".join(paths) or "none",
+        "",
+        "</details>",
         "",
         operation["proposed"]["marker"],
     ])

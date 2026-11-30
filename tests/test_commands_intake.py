@@ -110,7 +110,7 @@ class TestCommandAcceptance(unittest.TestCase):
         e = intake.accept_command(comment=comment(edited), issue_number=1, event_body=edited,
                                   policy=self.p, consumed=consumed, now=NOW)
         self.assertFalse(e.accepted)
-        self.assertIn("edited after consumption", e.reason)
+        self.assertIn("edited after use", e.reason)
         self.assertEqual(e.receipt["verb"], "pause")
 
     def test_event_fetch_mismatch_rejected(self):

@@ -1703,17 +1703,20 @@ class TestPackage(unittest.TestCase):
                      "19 required jobs executed and passed, including "
                      "`Build - ubuntu-24.04-riscv (riscv64)`",
                      f"on `{HEAD}`, the candidate head with the same tree",
-                     "> [!WARNING]", "The compare form resolves the branch `riscv64`",
+                     "use the one in the latest entry on this issue",
                      f"/upstreaming retract-pr revision=6 head={CLEAN}",
-                     "use the revision of the latest entry on this issue",
-                     "```text\nNo CLA/DCO", "`CHANGELOG.md`", "If GitHub does not let your account",
-                     "written after the project's pull request template", one["marker"]):
+                     "  ```text\n  No CLA/DCO", "`CHANGELOG.md`", "If your account cannot open",
+                     "and read the title and description", one["marker"]):
             self.assertIn(part, comment)
-        for part in ("Open the pull request at exactly this head.",
-                     "Do not add commits to `riscv64` or edit files in the form.",
-                     "do not submit: withdraw this package with the `retract-pr` command above",
-                     "returns the contribution to development for a repair",
-                     "Only steps outside the series (such as signing a CLA)"):
+        # The first thing a human reads is the action, the link, and the title.
+        shown, folded = comment.split("<details>\n<summary>Description</summary>")
+        self.assertIn("**Your action:** Open the upstream pull request from the form below", shown)
+        self.assertIn("**[Open the prefilled pull request form](", shown)
+        self.assertEqual(comment.count("<details>"), 2)
+        for part in ("Do not add commits to the branch or edit files in the form.",
+                     "Another head, or a change the series needs (a CHANGELOG entry, a sign-off)? "
+                     "Do not submit. Withdraw this package instead:",
+                     "Steps outside the series (such as signing a CLA)"):
             self.assertIn(part, comment)
         for retired in ("closed", "copy its required parts", "riscv64-dev:"):
             self.assertNotIn(retired, comment)

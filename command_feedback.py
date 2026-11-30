@@ -56,31 +56,44 @@ def _verb(body: str, receipt: dict) -> str:
 
 
 def render(receipt: dict, original: dict) -> str:
+    """The reply to a rejected command: what happened, what to do, the
+    reason, and the command quoted in a collapsed block."""
     login = (receipt.get("actor") or {}).get("login") or (original.get("user") or {}).get("login")
     if not login or not re.fullmatch(r"[A-Za-z0-9](?:[A-Za-z0-9-]{0,38})", login):
         raise LedgerError("rejected command has no valid author login")
     body = (original.get("body") or "").strip()[:8000]
     quoted = "\n".join("> " + line for line in body.splitlines())
     reason = (receipt.get("reason") or receipt.get("result") or "command rejected").strip()
-    text = f"@{login}, this command was rejected:\n\n{quoted}\n\n---\n\n**Reason:** {reason}"
+    marker = f"<!-- upstreaming-command-feedback:{receipt['comment_id']} -->"
+    # The reason, cut after its first sentence and at 200 characters.
+    first = re.split(r"(?<=[.!?])\s+", " ".join(reason.split()), maxsplit=1)[0]
+    short_reason = first if len(first) <= 200 else first[:199].rstrip() + "\u2026"
+    sent = f"<details>\n<summary>Your command</summary>\n\n{quoted}\n\n</details>"
     verb = _verb(body, receipt)
+
+    def reply(what: str, action: str, form: str | None = None, why: bool = True) -> str:
+        lines = [f"@{login}, {what}", "", f"**Your action:** {action}"]
+        if form:
+            lines += ["", f"```text\n{form}\n```"]
+        if why:
+            lines += ["", f"- Reason: {short_reason}"]
+        return "\n".join(lines) + f"\n\n{sent}\n\n{marker}"
+
     if reason == "already paused":
         revision = receipt.get("revision")
         suffix = f" revision={revision}" if revision is not None else " revision=N"
-        text += ("\n\n**No action is needed:** the contribution remains paused. "
-                 "To continue it, use:\n```text\n"
-                 f'/upstreaming resume{suffix} reason="..."\n```')
-        return text + f"\n\n<!-- upstreaming-command-feedback:{receipt['comment_id']} -->"
+        return reply("nothing changed: the contribution is already paused.",
+                     "Nothing to do. To continue it, post:", f'/upstreaming resume{suffix} reason="..."',
+                     why=False)
     if reason == "not paused" and verb == "resume":
-        text += "\n\n**No action is needed:** the contribution is already active."
-        return text + f"\n\n<!-- upstreaming-command-feedback:{receipt['comment_id']} -->"
+        return reply("nothing changed: the contribution is already active.", "Nothing to do.",
+                     why=False)
     if reason == commands.ENDED_RESUME:
-        text += "\n\n**Nothing was changed.**"
-        return text + f"\n\n<!-- upstreaming-command-feedback:{receipt['comment_id']} -->"
+        return reply("nothing changed: the contribution has ended, and no command resumes it.",
+                     "Nothing to do.", why=False)
     if reason in engine.HELD_COMMANDS.values():
-        text += ("\n\n**Nothing was changed.** The command was well-formed; no other form of it "
-                 "is accepted.")
-        return text + f"\n\n<!-- upstreaming-command-feedback:{receipt['comment_id']} -->"
+        return reply("nothing changed: the command is well-formed, and no other form of it is "
+                     "accepted.", "Nothing to do.")
     template = TEMPLATES.get(MOVED.get(reason) or REPLACEMENTS.get(verb, verb))
     if template:
         head = re.search(r"(?:^|\s)head=([0-9a-f]{40})(?:\s|$)", body)
@@ -92,8 +105,10 @@ def render(receipt: dict, original: dict) -> str:
             revision = int(match.group(1)) if match else None
         if revision is not None:
             template = template.replace("revision=N", f"revision={revision}")
-        text += f"\n\n**Expected form:**\n```text\n{template}\n```"
-    return text + f"\n\n<!-- upstreaming-command-feedback:{receipt['comment_id']} -->"
+        return reply("this command was rejected, and nothing changed.",
+                     "Post it again in this form:", template)
+    return reply("this command was rejected, and nothing changed.",
+                 "Check the reason, then post a new command.")
 
 
 def publish(root: Path, token: str) -> list[dict]:

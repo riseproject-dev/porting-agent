@@ -88,14 +88,12 @@ RESOLVE_FORM = ('/upstreaming resolve-operation operation=OPERATION_ID '
 
 # The reply to a resume in `parked.idle` that has no pause to end: a new
 # generation starts with a refresh there.
-PARKED_RESUME = ("`/upstreaming resume` does not apply in `parked.idle`: a new generation "
-                 f"starts with `{REFRESH_FORM}`, `class=` and `paths=` on it record an "
-                 f"admission override, and `branch=` names another upstream target branch: "
-                 f"`{BRANCH_FORM}`")
+PARKED_RESUME = ("`/upstreaming resume` does not apply in `parked.idle`. To start again, post "
+                 f"`{REFRESH_FORM}`. Add `class=` and `paths=` for an admission override, or "
+                 f"`branch=` for another upstream target branch: `{BRANCH_FORM}`")
 # The reply to a resume of a contribution that has ended (`closed.idle`,
 # `released.idle`) and is not paused: there is nothing to resume.
-ENDED_RESUME = ("`/upstreaming resume` does not apply: the contribution has ended, and no "
-                "command resumes it")
+ENDED_RESUME = "`/upstreaming resume` does not apply: the contribution has ended for good"
 # Fields that moved from one command to another, with the reply that names
 # where they are given now.
 MOVED_FIELDS: dict[tuple[str, str], str] = {
@@ -104,47 +102,34 @@ MOVED_FIELDS: dict[tuple[str, str], str] = {
     for name in ("class", "paths")
 }
 MOVED_FIELDS[("resolve-operation", "evidence")] = (
-    "`evidence` is no longer given: the controller records the resolution evidence from the "
-    f"command itself. State what you verified in `reason`: `{RESOLVE_FORM}`")
+    "`evidence` is no longer given: the controller records the command itself. "
+    f"Say what you verified in `reason`: `{RESOLVE_FORM}`")
 
 # Commands the lifecycle no longer has, with what replaced them. They are
 # rejected with this message instead of being reported as unknown.
 RETIRED: dict[str, str] = {
-    verb: (f"`{verb}` is retired. Upstream submission is requested with one command, "
-           f"`{SUBMIT_FORM}`, while the contribution is in `handoff.awaiting_submission`; "
-           "the upstream pull request is then verified by observation")
+    verb: f"`{verb}` is retired. Post `{SUBMIT_FORM}` once CI passed, in `handoff.awaiting_submission`"
     for verb in ("request-handoff", "approve-handoff", "register-upstream-pr")
 }
 RETIRED["block"] = (
-    "`block` is retired. A stop is a pause: "
-    '`/upstreaming pause revision=N reason="..."` records the reason and who set it, and '
-    "`/upstreaming resume revision=N reason=\"...\"` ends it")
+    "`block` is retired. Post `/upstreaming pause revision=N reason=\"...\"` to stop, and "
+    "`/upstreaming resume revision=N reason=\"...\"` to continue")
 RETIRED["approve-scope"] = (
-    "`approve-scope` is retired. The verified planning plan decides admission and "
-    "provisioning starts automatically. A contribution parked by its plan restarts from "
-    f"`parked.idle` with `{REFRESH_FORM}`; `class=` and `paths=` record an admission override, "
-    "and `branch=` names another upstream target branch")
+    "`approve-scope` is retired. The plan decides, and provisioning starts by itself. To restart "
+    f"a parked contribution, post `{REFRESH_FORM}`, or `{BRANCH_FORM}` for another target branch")
 RETIRED["provision"] = (
-    "`provision` is retired. The fork is provisioned automatically. When provisioning waits "
-    f"for a human in `provisioning.waiting_human`, correct the prerequisite, then post "
-    f"`{RESUME_FORM}`: the resume states that the prerequisite is corrected, and provisioning "
-    "starts again")
+    "`provision` is retired. The fork is set up by itself. If it waits for you, fix the cause "
+    f"and post `{RESUME_FORM}`")
 RETIRED["restart"] = (
-    "`restart` is retired. A new generation starts from `parked.idle` with "
-    f"`{REFRESH_FORM}`, or on another upstream target branch with `{BRANCH_FORM}`; "
-    "`closed.idle` is final")
-RETIRED["clarify"] = (
-    "`clarify` is retired. A contribution that waits for a human continues with "
-    f"`{RESUME_FORM}` once the cause is corrected")
+    f"`restart` is retired. In `parked.idle`, post `{REFRESH_FORM}`, or `{BRANCH_FORM}` for "
+    "another upstream target branch")
+RETIRED["clarify"] = f"`clarify` is retired. Once the cause is fixed, post `{RESUME_FORM}`"
 RETIRED["revise-scope"] = (
-    "`revise-scope` is retired. A new scope comes from a new planning run: "
-    f"`{REFRESH_FORM}` keeps the fork and development PR, and a contribution in "
-    f"`parked.idle` restarts with `{OVERRIDE_FORM}` to record an admission override")
+    f"`revise-scope` is retired. Post `{REFRESH_FORM}` for a new plan. In `parked.idle`, "
+    f"`{OVERRIDE_FORM}` adds an admission override")
 
 RETIRED["force-develop"] = (
-    "`force-develop` is retired. A contribution in `parked.idle` restarts with an admission "
-    f"override, `{OVERRIDE_FORM}`: new planning runs, and a plan that decides park "
-    "admits development with the override's class and paths")
+    f"`force-develop` is retired. In `parked.idle`, post `{OVERRIDE_FORM}`")
 
 # Commands that stop work; processed before everything else in a tick.
 URGENT = frozenset({"pause", "park", "abandon"})

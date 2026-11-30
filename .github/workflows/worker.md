@@ -1045,7 +1045,9 @@ call: `{"path": "porting-out"}` (the native handler names the artifact
   trusted code reruns the failed jobs, and you never rerun CI. For
   every item in human-relay `reviews`, `comments`, and `conversation_comments`,
   add one `feedback_responses` entry with its numeric ID and a short factual
-  description of the implemented change. Trusted code posts these responses
+  description of the implemented change: one or two short, simple sentences
+  of at most 200 characters, with no paragraph (a longer text is cut at 300
+  characters). Trusted code posts these responses
   only after publication and resolves inline review threads. Do not claim a
   change was made unless it is present in the delivered series.
   `patch_digest` is the sha256 of `patches.mbox`, or null.

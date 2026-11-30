@@ -1038,7 +1038,7 @@ class TestResolveOperation(unittest.TestCase):
         self.assertEqual(staged(result, "evidence"), [])
         import command_feedback
         reply = command_feedback.render(receipt, {"body": body, "user": OWNER})
-        self.assertIn(f"**Expected form:**\n```text\n{commands.RESOLVE_FORM}\n```", reply)
+        self.assertIn(f"**Your action:** Post it again in this form:\n\n```text\n{commands.RESOLVE_FORM}\n```", reply)
 
     def test_the_reason_is_bounded_data_and_never_rendered(self):
         import state

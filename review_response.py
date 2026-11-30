@@ -22,6 +22,8 @@ from dataclasses import dataclass
 from pathlib import Path
 from typing import Any
 
+from comment_links import linkify
+
 
 class ResponseError(RuntimeError):
     pass
@@ -89,9 +91,21 @@ def marker(comment_id: int, head: str) -> str:
     return f"<!-- upstreaming-feedback-response:{comment_id}:{head} -->"
 
 
+# A reply is a line or two: the worker's text, on one line, cut at this length.
+MAX_REPLY = 300
+
+
+def short_reply(summary: str) -> str:
+    """The worker's response text as one short line."""
+    text = " ".join(str(summary).split())
+    if len(text) > MAX_REPLY:
+        text = text[:MAX_REPLY - 1].rsplit(" ", 1)[0].rstrip(",;:") + "\u2026"
+    return linkify(text)
+
+
 def response_body(item: Feedback, summary: str, head: str) -> str:
     mention = f"@{item.reviewer} " if item.reviewer else ""
-    return f"{mention}{summary.strip()}\n\n{marker(item.id, head)}"
+    return f"{mention}{short_reply(summary)}\n\n{marker(item.id, head)}"
 
 
 def review_threads(api: Api, owner: str, name: str, number: int) -> list[dict]:

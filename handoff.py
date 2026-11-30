@@ -544,53 +544,17 @@ def build_package(record: dict, *, plan: dict, ci: dict, review: dict, commits: 
     requester = f"@{login}" if _LOGIN.fullmatch(login) else _code(login, 40)
     dev = record["fork"].get("pr_number")
     lines = [
-        f"**Submission package** for revision {approval['revision']} and the exact clean head "
-        f"`{head}`, requested by {requester}.",
+        f"**Submission package** for the clean head `{head}`, requested by {requester}.",
         "",
-        "An authorized human opens the upstream pull request from this package under their own "
-        "GitHub account. No App opens it and the pipeline holds no credential that can write "
-        "upstream; it verifies the pull request by observation once it is open.",
-        "",
-        f"- Upstream repository: {_code(upstream)} (id {_code(record['upstream'].get('repository_id'), 20)}), "
-        f"base {_code(base)}",
-        f"- Source: {_code(fork)} (id {_code(record['fork'].get('repository_id'), 20)}), "
-        f"branch `{UPSTREAM_REF}`, built from the reviewed series of the approved head "
-        f"`{approval['head']}` of `riscv64-dev`"
-        + (f" (development PR #{int(dev)}, which stays open)" if isinstance(dev, int) else ""),
-        f"- Exact head: `{head}`",
-        _FILES_LINE,
-        f"- CI: {testing}. Checks: https://github.com/{fork}/commit/{ci_head}",
-        f"- Package operation: {_code(operation_id, 40)}; approval: "
-        f"{_code(approval['command_id'], 120)}; plan evidence: "
-        f"{_code(record.get('plan_evidence_id'), 120)}; rewrite evidence: "
-        f"{_code(record.get('submission_rewrite_id'), 120)}",
-        "",
-        "> [!WARNING]",
-        f"> The compare form resolves the branch `{UPSTREAM_REF}` when it opens. Before you "
-        f"submit, check that it shows exactly the head `{head}`. If it shows another head, do not "
-        "submit; withdraw this package instead:",
-        ">",
-        f"> `{retract}`",
-        ">",
-        f"> This command names revision {revision}, the revision when the package was posted. A "
-        "pause and its resume bump the revision: use the revision of the latest entry on this "
-        "issue, whose next commands and reminders carry the current one.",
+        f"**Your action:** Open the upstream pull request from the form below, under your own "
+        f"account. First check that it shows exactly the head `{head}`, and read the title and "
+        "description.",
         "",
         f"**[Open the prefilled pull request form]({link})**",
         "",
-    ]
-    if body_in_link:
-        lines.append(f"If GitHub refuses the link, open [the compare view]({compare_url(record)}) "
-                     "and paste the title and description below.")
-    else:
-        lines.append("The description is too long for a link: the form opens with the title "
-                     f"only. Paste the description below. Compare view: {compare_url(record)}")
-    if title_changes or body_changes:
-        lines += ["", "Every at sign that could mention someone in the proposed title and "
-                      "description has an invisible word joiner (U+2060) after it, so opening the "
-                      "pull request notifies nobody upstream. Edit them in the form only if a "
-                      "mention is intended."]
-    lines += [
+        f"- Another head, or a change the series needs (a CHANGELOG entry, a sign-off)? Do not submit. "
+        f"Withdraw this package instead: `{retract}`",
+        "- Do not add commits to the branch or edit files in the form.",
         "",
         "**Title**",
         "",
@@ -603,31 +567,52 @@ def build_package(record: dict, *, plan: dict, ci: dict, review: dict, commits: 
         "",
         "</details>",
         "",
-        "**Contribution policy** (from the verified plan):",
+        "<details>",
+        "<summary>Details</summary>",
         "",
-        *(_fenced(rules) if rules else ["None recorded."]),
-        "",
+        f"- Package for revision {approval['revision']}; the pipeline verifies the pull request by "
+        "observation once it is open. No App opens it and the pipeline holds no credential that can "
+        "write upstream.",
+        f"- Upstream repository: {_code(upstream)} (id {_code(record['upstream'].get('repository_id'), 20)}), "
+        f"base {_code(base)}",
+        f"- Source: {_code(fork)} (id {_code(record['fork'].get('repository_id'), 20)}), "
+        f"branch `{UPSTREAM_REF}`, built from the reviewed series of the approved head "
+        f"`{approval['head']}` of `riscv64-dev`"
+        + (f" (development PR #{int(dev)}, which stays open)" if isinstance(dev, int) else ""),
+        f"- Exact head: `{head}`",
+        _FILES_LINE,
+        f"- CI: {testing}. Checks: [commit {ci_head[:7]}](https://github.com/{fork}/commit/{ci_head})",
+        f"- Package operation: {_code(operation_id, 40)}; approval: "
+        f"{_code(approval['command_id'], 120)}; plan evidence: "
+        f"{_code(record.get('plan_evidence_id'), 120)}; rewrite evidence: "
+        f"{_code(record.get('submission_rewrite_id'), 120)}",
+        f"- The `retract-pr` command names revision {revision}, the revision when the package was "
+        "posted. A pause and its resume bump the revision: use the one in the latest entry on this "
+        "issue.",
     ]
-    lines.append(f"Open the pull request at exactly this head. Do not add commits to "
-                 f"`{UPSTREAM_REF}` or edit files in the form. The title and description were "
-                 "written after the project's pull request template and contributing "
-                 "instructions and checked for the template's required sections; review them "
-                 "before you submit. If the contribution needs a change to the series (for "
-                 "example a CHANGELOG entry or a commit sign-off the project asks for), do not "
-                 "submit: withdraw this package with the `retract-pr` command above, which "
-                 "returns the contribution to development for a repair. Only steps outside the "
-                 "series (such as signing a CLA) are yours to do before you submit.")
+    if body_in_link:
+        lines.append(f"- If GitHub refuses the link, open [the compare view]({compare_url(record)}) "
+                     "and paste the title and description.")
+    else:
+        lines.append("- The description is too long for a link, so the form opens with the title "
+                     f"only: paste the description. See [the compare view]({compare_url(record)}).")
+    if title_changes or body_changes:
+        lines.append("- Every at sign that could mention someone in the title and description has an "
+                     "invisible word joiner (U+2060) after it, so the pull request notifies nobody "
+                     "upstream. Edit them in the form only if a mention is intended.")
     if unchanged:
-        lines += ["", f"The plan admitted {', '.join(_code(p) for p in unchanged)}, which the "
-                      "series does not change: if the project expects a change there (for example "
-                      "a changelog entry), withdraw this package rather than submit it."]
+        lines.append(f"- The plan admitted {', '.join(_code(p) for p in unchanged)}, which the series "
+                     "does not change: if the project expects a change there, withdraw the package.")
+    lines.append("- If your account cannot open this pull request, another human who may post "
+                 "`/upstreaming` commands here can open it from this package, but only "
+                 f"{_code(fork)} `{UPSTREAM_REF}` at the exact head is verified. Steps outside the "
+                 "series (such as signing a CLA) are yours to do before you submit.")
     lines += [
+        "- **Contribution policy** (from the verified plan):",
         "",
-        f"If GitHub does not let your account open this pull request (for example the project "
-        f"limits who may open one), another human whose account may post `/upstreaming` commands "
-        f"here can open it from this package. Do not open it from another fork or branch: only "
-        f"{_code(fork)} `{UPSTREAM_REF}` at the exact head is verified. If nobody can, withdraw "
-        "the package with the command above.",
+        *("  " + line if line else line for line in (_fenced(rules) if rules else ["None recorded."])),
+        "",
+        "</details>",
         "",
         submission_marker(record),
     ]

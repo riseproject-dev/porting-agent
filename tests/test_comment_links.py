@@ -1,0 +1,145 @@
+# SPDX-FileCopyrightText: 2026 The RISE Project
+# SPDX-License-Identifier: MIT
+"""Every link in a comment the pipeline posts is a Markdown link with a short
+readable text: no bare URL, no autolink."""
+import copy
+import json
+import re
+import unittest
+from pathlib import Path
+
+import command_feedback
+import commands
+import comment_links
+import dev_pr
+import handoff
+import lifecycle
+import plan_comment
+import review_loop
+import review_response
+import status_ledger
+from tests.helpers import NOW, SHA_A, awaiting_submission, contribution
+from tests.test_plan_gate import ISSUE_URL, plan
+from tests.test_plan_gate import task as plan_task
+
+ROOT = Path(__file__).resolve().parents[1]
+RUN = "https://github.com/riseproject-dev/porting-agent/actions/runs/1"
+
+
+def bare_urls(text: str) -> list[str]:
+    """The URLs of ``text`` outside a fenced block, a Markdown link target,
+    and an HTML comment."""
+    kept, fence = [], None
+    for line in text.split("\n"):
+        mark = re.match(r"^\s*(`{3,}|~{3,})", line)
+        if fence is None and mark:
+            fence = mark.group(1)
+        elif fence is not None:
+            if mark and mark.group(1)[0] == fence[0] and len(mark.group(1)) >= len(fence):
+                fence = None
+        else:
+            kept.append(line)
+    body = "\n".join(kept)
+    body = re.sub(r"\]\([^)\s]*\)", "]()", body)
+    body = re.sub(r"<!--.*?-->", "", body, flags=re.S)
+    return re.findall(r"https?://\S+", body)
+
+
+class TestLinks(unittest.TestCase):
+    def check(self, name, text):
+        with self.subTest(comment=name):
+            self.assertEqual(bare_urls(text), [], text)
+            self.assertIn("](", text) if name in self.WITH_LINKS else None
+
+    WITH_LINKS = {"plan", "ledger package", "package", "dev pr"}
+
+    def test_the_helper_finds_what_it_should(self):
+        self.assertEqual(bare_urls("see https://a.example/x"), ["https://a.example/x"])
+        self.assertEqual(bare_urls("[a](https://a.example/x)\n```\nhttps://b.example\n```"), [])
+        self.assertEqual(comment_links.linkify("see https://github.com/o/r/pull/4."),
+                         "see [o/r#4](https://github.com/o/r/pull/4).")
+        self.assertEqual(comment_links.linkify("`https://a.example` and [x](https://b.example)"),
+                         "`https://a.example` and [x](https://b.example)")
+
+    def test_the_plan_comment(self):
+        value = plan()
+        value["history"] = [{"url": "https://github.com/o/r/pull/45", "outcome": "rejected",
+                             "reviewers": [], "review_urls": [],
+                             "decision": "riscv64 row rejected, see https://example.org/thread/9."}]
+        value["research"]["documentation"]["sources"].append(
+            {"url": "https://github.com/o/r/blob/main/CONTRIBUTING.md", "finding": "Read it fully."})
+        value["summary"] += " Details at https://github.com/o/r/issues/3 too."
+        task = plan_task(); task["tracking_issue"] = 12
+        result = {"work_id": "w" * 64, "claim_id": "c" * 64, "artifact_id": 42, "digest": "sha256:" + "0" * 64}
+        body = plan_comment.render(value, task, result)
+        self.check("plan", body)
+        self.assertIn("[o/r#45](https://github.com/o/r/pull/45)", body)
+        self.assertIn("[CONTRIBUTING.md](https://github.com/o/r/blob/main/CONTRIBUTING.md)", body)
+        self.assertIn("[report](", body)
+        self.assertIn(f"[{comment_links.label(ISSUE_URL)}]({ISSUE_URL})", body)
+
+    def test_the_status_entries_and_reminders(self):
+        events = sorted((ROOT / ".state/events").glob("*/*.json"))
+        seen = 0
+        for cid_file in sorted({p.parent.name for p in events}):
+            own = [json.loads(p.read_text()) for p in events if p.parent.name == cid_file]
+            record = json.loads((ROOT / ".state/contributions" / f"{cid_file}.json").read_text())
+            for event, (source, target) in zip(sorted(own, key=lambda e: e["sequence"]),
+                                               status_ledger.event_states(own)):
+                if not status_ledger.notifies(event, source, target):
+                    continue
+                shaped = dict(record, pending_human_action=None, paused=False)
+                to_state = (event.get("details") or {}).get("to_state")
+                if to_state in lifecycle.LIFECYCLE:
+                    shaped["phase"], shaped["activity"] = to_state.split(".", 1)
+                self.check(f"ledger {cid_file} {event['sequence']}",
+                           status_ledger.render(event, shaped, RUN))
+                seen += 1
+        self.assertGreater(seen, 10)
+        body = status_ledger.render(
+            self.package_event(), awaiting_submission(phase="handoff", activity="waiting_upstream_pr"), RUN)
+        self.assertIn("[submission package](https://github.com/", body)
+        self.check("ledger package", body)
+
+    def package_event(self):
+        record = awaiting_submission(phase="handoff", activity="waiting_upstream_pr")
+        event = lifecycle._event(record, record, "confirm_submission_package", "operation", "op", NOW, False)
+        event["sequence"] = 3
+        event.setdefault("details", {}).update(package_url="https://github.com/riseproject-dev/porting-agent/issues/3#issuecomment-1",
+                                head=SHA_A, from_state="handoff.preparing_submission",
+                                to_state="handoff.waiting_upstream_pr")
+        return event
+
+    def test_the_command_replies_and_intake_reasons(self):
+        for reason in (commands.PARKED_RESUME, commands.RETIRED["restart"], "missing fields: revision",
+                       "already paused", "not paused", commands.ENDED_RESUME):
+            receipt = {"comment_id": 4, "actor": {"login": "luhenry"}, "reason": reason,
+                       "verb": "resume", "revision": 3}
+            self.check("command reply", command_feedback.render(
+                receipt, {"body": '/upstreaming resume revision=3 reason="r"', "user": {"login": "luhenry"}}))
+        for reason in ("edited after use; the first decision stands, post a new command",
+                       "the project is parked; a new request cannot restart it",
+                       "a RISE contributor must accept this request"):
+            self.check("intake", reason)
+
+    def test_the_review_loop_and_the_replies(self):
+        report = json.loads((ROOT / ".state/evidence/report-luhenry--d2vm--3-r14-45815879781.json").read_text())
+        loop = copy.deepcopy(report["data"]["report"]["review_loop"])
+        self.check("review loop", review_loop.comment_body(loop, SHA_A))
+        item = review_response.Feedback(20, "inline", "maintainer")
+        text = review_response.response_body(
+            item, "Done, see https://github.com/o/r/pull/9 and (https://example.org/a).", SHA_A)
+        self.check("review reply", text)
+        self.assertIn("[o/r#9](https://github.com/o/r/pull/9)", text)
+
+    def test_the_development_pr_and_the_submission_package(self):
+        record = contribution(plan_evidence_id="plan-1")
+        body = dev_pr.body(record, {"proposed": {"marker": "<!-- upstreaming-development:x:1:a -->"}})
+        self.check("dev pr", body)
+        self.assertIn("[issue #", body)
+        from tests import test_handoff as th
+        rec = th.through("handoff.preparing_submission").record
+        for over in ({}, {"review_data": {"body": ("word " * 15 + "\n") * 400}}):
+            package = handoff.build_package(rec, **th.package_args(rec, **over))
+            self.check("package", package["comment"])
+            self.assertIn("[commit ", package["comment"])

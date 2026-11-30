@@ -69,6 +69,19 @@ class TestReviewResponse(unittest.TestCase):
                          [(method, path) for method, path, _ in api.calls])
         self.assertIn({"comment_id": 20, "action": "resolved"}, actions)
 
+    def test_a_long_reply_is_one_short_line_with_its_mention_and_marker(self):
+        item = review_response.Feedback(20, "inline", "maintainer")
+        long = "Added the riscv64 row to the matrix.\n\n" + "A detail of the change. " * 40
+        body = review_response.response_body(item, long, "a" * 40)
+        text, marker = body.split("\n\n")
+        self.assertEqual(marker, review_response.marker(20, "a" * 40))
+        self.assertTrue(text.startswith("@maintainer Added the riscv64 row to the matrix. A detail"))
+        self.assertLessEqual(len(text), len("@maintainer ") + review_response.MAX_REPLY)
+        self.assertTrue(text.endswith("\u2026"))
+        self.assertNotIn("\n", text)
+        short = review_response.response_body(item, "Done.", "a" * 40)
+        self.assertEqual(short, f"@maintainer Done.\n\n{marker}")
+
     def test_non_published_outcome_has_no_effect(self):
         record, task, proposal, outcome = self.values()
         api = FakeApi()

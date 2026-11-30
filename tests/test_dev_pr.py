@@ -190,6 +190,17 @@ class TestDevelopmentPR(unittest.TestCase):
             self.assertIn("## riscv64 development", pr_write[2]["body"])
             self.assertNotIn("wheel", pr_write[2]["body"])
 
+    def test_the_development_pr_body_is_short_and_keeps_its_marker(self):
+        with tempfile.TemporaryDirectory() as td:
+            root = Path(td); rec, op = records(root)
+            text = dev_pr.body(dict(rec, plan_evidence_id="plan-1"), op)
+        self.assertLess(len(text), 600)
+        self.assertIn("This is not an upstream submission.", text)
+        self.assertIn("- Tracking issue: [issue #12](https://github.com/", text)
+        self.assertIn("- Verified plan: `plan-1`", text)
+        self.assertIn("<details>\n<summary>Allowed paths</summary>", text)
+        self.assertTrue(text.endswith(op["proposed"]["marker"]))
+
     def test_a_retried_create_accepts_the_body_its_marker_wrote(self):
         """A create started before a change of the body wording finds its
         own marked PR on the retry and accepts that PR's body."""

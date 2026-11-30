@@ -439,7 +439,8 @@ class TestExactHeadCiReconciliation(unittest.TestCase):
                                                  "https://github.com/run")
         self.assertEqual([receipt["status"] for receipt in receipts], ["created"])
         body = api.comment["body"]
-        self.assertTrue(body.startswith("**Upstreaming r5 · handoff/awaiting_submission**"))
+        self.assertTrue(body.startswith("CI passed, so this contribution can go upstream."))
+        self.assertIn("**Upstreaming r5 \u00b7 handoff/awaiting_submission**", body)
         self.assertNotIn("approve-handoff", body)
         self.assertEqual(api.comment["user"]["login"], "riseproject-dev[bot]")
 
@@ -1604,7 +1605,7 @@ class TestBaseBranchUnavailable(unittest.TestCase):
         self.assertIn(f"/upstreaming park revision={final['revision']}", text)
         # The restart on the new name is named after a park, never as a
         # command of this state, which would refuse it.
-        commands_block = text.split("<summary>Possible next commands</summary>", 1)[1]
+        commands_block = text.split("Possible next commands:", 1)[1]
         self.assertNotIn("branch=", commands_block)
         self.assertIn("park first; then, once it is parked, post "
                       f"`/upstreaming refresh revision={final['revision']} branch=main", text)

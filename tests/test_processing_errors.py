@@ -913,7 +913,7 @@ class TestErrorText(unittest.TestCase):
         paused = record_of(output, A)
         event = dict([r for kind, r in staged_for(output, A) if kind == "events"][0], sequence=7)
         body = status_ledger.render(event, paused, "https://github.com/run/1")
-        self.assertIn("**Upstreaming r0 · development/paused**", body)
+        self.assertIn("**Upstreaming r0 \u00b7 development/paused**", body)
         self.assertIn("`pause_on_processing_error` by the controller: an unexpected error while "
                       "the controller processed this contribution in the tick.", body)
         self.assertIn("> Boom: bad 'value'", body)
@@ -924,7 +924,9 @@ class TestErrorText(unittest.TestCase):
         self.assertNotIn("hidden -->", body)
         self.assertEqual(body.count("<!--"), 1)       # the ledger marker only
         self.assertTrue(body.endswith(f"<!-- upstreaming-ledger:{A}:7 -->"))
-        self.assertLess(len(body), 2000)
+        # The short entry comes before the collapsed technical text.
+        self.assertLess(len(body), 2300)
+        self.assertTrue(body.startswith("The pipeline hit an error and paused this contribution."))
         self.assertNotIn(chr(0x2014), body)
 
     def test_ledger_entry_for_a_handoff_record_offers_the_table_commands(self):
@@ -932,7 +934,7 @@ class TestErrorText(unittest.TestCase):
         output = tick([a, other_waiting()], head=branch_head(FORK_A))
         event = dict([r for kind, r in staged_for(output, A) if kind == "events"][0], sequence=7)
         body = status_ledger.render(event, record_of(output, A), "https://github.com/run/1")
-        self.assertIn("**Upstreaming r0 · handoff/paused**", body)
+        self.assertIn("**Upstreaming r0 \u00b7 handoff/paused**", body)
         self.assertIn('/upstreaming resume revision=0 reason="..."', body)
         self.assertNotIn("/upstreaming submit-upstream", body)
 

@@ -682,6 +682,318 @@ def _command_lines(record: dict) -> list[str]:
     return _table_command_lines(record)
 
 
+# --------------------------------------------------------------------------
+# The short entry
+#
+# What a human reads first: one line on what happened in plain words (no
+# state, verb, or budget name), "**Your action:**" with the exact command or
+# step (or "Nothing to do."), and at most two bullets of context. The
+# technical text above, with the state, the verb, the revision, and the run,
+# follows in one collapsed `<details>`; the table is the ledger.
+
+# What a human reads for the pending action a wait records, and what to do:
+# the commands are named with the record's revision.
+PENDING_ENTRIES = {
+    "planning_failed": ("Planning failed too many times.",
+                        "Read the failed `Planner` runs, fix the cause, then post {resume}, or {park} to stop."),
+    "task_budget_exhausted": ("The agent used up its tries.",
+                              "Post {resume} to allow more tries, or {park} to stop."),
+    "dispatch_failed|task_failed": ("The agent task did not run or did not finish.",
+                                    "Read the failed runs, fix the cause, then post {resume}."),
+    "dispatch_failed|task_failed|publication_infrastructure_failure": (
+        "The agent task, or the publication of its patch, failed.",
+        "Read the failed runs, fix the cause, then post {resume}."),
+    "development_pr_not_opened": ("The development PR could not be opened.",
+                                  "Read the `Development PR` runs, fix the cause, then post {resume}."),
+    "development_pr_launch_exhausted": ("The development PR could not be opened.",
+                                        "Read the `Development PR` runs, fix the cause, then post {resume}."),
+    "development_pr_mismatch": ("CI was awaited, but there is no development PR.",
+                                "Post {resume} to open it."),
+    "ci_interrupted": ("CI runs were interrupted again and again.",
+                       "Check the runners, then post {resume}, or {park} to stop."),
+    "head_ci_missing": ("CI on the current head gave no verdict.",
+                        "Fix the workflow or the CI run, then post {resume}."),
+    "upstream_branch_blocked": ("The upstream branch holds work the pipeline did not record.",
+                                "Check the `riscv64` branch of the fork, then post {resume}."),
+    "upstream_branch_failed": ("Building the upstream branch failed several times.",
+                               "Read the failed handoff runs, fix the cause, then post {resume}."),
+    "clean_head_ci_missing": ("CI did not run on the upstream branch.",
+                              "Check the CI of the fork, then post {resume}."),
+    "submission_comment_failed": ("The submission package could not be posted.",
+                                  "Read the failed handoff runs, fix the cause, then post {resume}."),
+    "upstream_head_changed": ("The upstream PR changed under the pipeline.",
+                              "Check the PR, then post {resume}, or {park} to stop."),
+    "pr_closed_unmerged": ("The upstream PR was closed without a merge.",
+                           "Read why, then post {park} to stop here."),
+    "repair_budget_exhausted": ("The agent could not fix the upstream PR in its tries.",
+                                "Fix it by hand on the PR, or post {park} to stop."),
+    "answer_reviewer": ("A reviewer asked something the agent cannot answer.",
+                        "Answer the reviewer on the upstream PR, then post {resume}."),
+    PROVISIONING_FAILED: ("Setting up the fork failed.",
+                          "Read the `Fork Provisioning` run, fix the cause, then post {resume}, or {park} to stop."),
+    LAUNCH_EXHAUSTED: ("Setting up the fork got no result.",
+                       "Read the `Fork Provisioning` runs, fix the cause, then post {resume}."),
+}
+# The same, by the state of a wait the pending action does not name.
+WAIT_ENTRIES = {
+    "planning.waiting_human": "Planning stopped.",
+    "provisioning.waiting_human": "Setting up the fork stopped.",
+    "development.waiting_human": "Development stopped.",
+    "handoff.waiting_human": "Preparing the upstream submission stopped.",
+    "upstream_review.waiting_human": "The upstream PR needs a person.",
+    "release_wait.waiting_human": "The release check needs a person.",
+}
+# The events outside the table, in plain words.
+RECORDED_ENTRIES = {
+    "intake:accepted": "The request was accepted.",
+    "intake:label_removed": "The request was cancelled because its label was removed.",
+    "command:authorize-followup": "A follow-up of this merged contribution was authorized.",
+    "development_pr_created": "The development PR was opened.",
+    "ci_rerun_recorded": "The interrupted CI jobs were rerun.",
+    "record_fields_migrated": "The record of this contribution was updated to the current format.",
+    "record_rejections_refunded": "Some rejected patches no longer count against the agent's tries.",
+    "record_release_observation_resumed": "The release check of this contribution restarted.",
+    "record_names_migrated": "The record of this contribution was updated to the current names.",
+}
+# The pause verbs, in plain words, with what to do.
+PAUSE_ENTRIES = {
+    "pause": ("Work is paused, as requested.", "Post {resume} when work should continue."),
+    "pause_on_processing_error": (
+        "The pipeline hit an error and paused this contribution.",
+        "Nothing to do: it resumes by itself once the pipeline code changes."),
+    "pause_on_identity_change": (
+        "The upstream repository no longer matches the one that was recorded, so work is paused.",
+        "Check that it is still the requested project, then post {resume}."),
+}
+
+
+def _command(record: dict, verb: str) -> str:
+    """The command ``verb`` as a code span, with the record's revision (and
+    the exact head, in the states whose rows check it)."""
+    state = engine.state_key(record)
+    name = f"/upstreaming {verb}"
+    template = _HEAD_TEMPLATES.get((state, name)) or _TEMPLATES[name]
+    head = _HEADS.get(state, lambda r: None)(record)
+    return "`" + template.format(revision=record["revision"], head=head) + "`"
+
+
+def _fill(text: str, record: dict) -> str:
+    return text.format(**{verb: _command(record, verb) for verb in
+                          ("resume", "park", "pause", "refresh", "abandon")})
+
+
+def _reminder(what: str) -> str:
+    """``what`` as the rest of a reminder line."""
+    word = what.split(" ", 1)[0]
+    return "Reminder: " + (what if word.isupper() or word[1:2].isupper() else what[0].lower() + what[1:])
+
+
+def _first_sentence(text: str, limit: int = 200) -> str:
+    sentence = re.split(r"(?<=[.!?])\s+", " ".join(str(text).split()), maxsplit=1)[0]
+    return sentence if len(sentence) <= limit else sentence[:limit - 1].rstrip() + "…"
+
+
+def _plain_unavailable(event: dict, record: dict, kind: str, details: dict):
+    """The short entry of an event about an unavailable upstream, or
+    ``None``."""
+    pending = record.get("pending_human_action") or {}
+    waiting = engine.state_key(record) in engine.HUMAN_WAITS and not record.get("paused") \
+        and pending.get("kind") in UNAVAILABLE_PENDING
+    if kind in RENAMED_BASE_KINDS or kind in READ_AGAIN_KINDS:
+        what = ("The upstream renamed its base branch, and the contribution follows it."
+                if kind in RENAMED_BASE_KINDS else "The upstream can be read again.")
+        return what, "Nothing to do.", []
+    if kind == "verify_upstream_pr" and details.get("renamed_to"):
+        return ("The upstream PR is open, and its base branch was renamed first.",
+                "Nothing to do.", [_first_sentence(_renamed(details, ""))])
+    if not (kind in UNAVAILABLE_KINDS or _waits_for_upstream(event, record)):
+        return None
+    repository = kind in REPOSITORY_KINDS or pending.get("kind") == lifecycle.UPSTREAM_UNAVAILABLE
+    what = ("The upstream repository cannot be read." if repository
+            else "The upstream base branch cannot be read.")
+    if kind not in UNAVAILABLE_KINDS:
+        what = _reminder(what)
+    if details.get("renamed_repository"):
+        action = ("This is a new request: post {park}, then {abandon}, and file a request for the "
+                  "new name.")
+    elif (waiting and pending.get("counter") == "source_reads") or kind == "exhaust_source_reads":
+        action = "Nothing to do: the pipeline keeps reading it. Post {resume} to read it now."
+    else:
+        action = "Once it can be read again, post {resume}."
+    cause = _first_sentence(_unavailable_cause(
+        kind if kind in UNAVAILABLE_KINDS
+        else "require_upstream_access" if repository else "require_base_branch", details))
+    return what, _fill(action, record), [cause]
+
+
+BUDGET_WORDS = {
+    "task_total": "all task tries", "task_recovery": "task recovery tries",
+    "planning_attempts": "planning tries", "repair_attempts_cluster": "repairs of the same failure",
+    "no_progress": "tries without progress", "flaky_reruns": "CI reruns",
+    "interrupted_reruns": "reruns of interrupted CI", "dispatch_recovery": "dispatch retries",
+    "publish_recovery": "publication retries", "source_reads": "upstream reads",
+    "operation_launch": "operation launches", "upstream_branch": "upstream branch tries",
+    "submission_comment": "tries to post the package",
+}
+
+
+def _bound(text, limit: int = 200) -> str:
+    """Recorded text as one redacted line of at most ``limit`` characters,
+    ending with an ellipsis when cut. It is shown in a code span only."""
+    body = isolation.clean_text(text or "", 100_000).replace("<!--", "").replace("-->", "")
+    body = " ".join(body.replace("`", "'").split())
+    body = re.sub(r"https?://[^\s`)\]]+", "link", body)
+    return body if len(body) <= limit else body[:limit - 1].rstrip() + "\u2026"
+
+
+def _span(text, limit: int = 200) -> str:
+    return f"`{_bound(text, limit)}`"
+
+
+def _facts(details: dict, record: dict) -> list[str]:
+    """The critical facts the pipeline recorded about a stop, each one plain
+    sentence: why, and which budget was spent. Recorded text is quoted."""
+    found = []
+    reason = next((str(details[k]) for k in ("reason", "why", "mismatch", "incomplete")
+                   if details.get(k)), "")
+    if details.get("problems") and isinstance(details["problems"], list):
+        found.append("Problem: " + _span("; ".join(str(p) for p in details["problems"][:3])) + ".")
+    if reason:
+        job = re.search(r"job '([^']{1,100})'", reason)
+        cause = re.search(r"Cause:\s*(.+?)(?:\.\s|\.?$)", reason, re.S)
+        said = (cause.group(1) if cause else re.sub(r"^No change:\s*", "", reason)).strip().rstrip(".")
+        if job:
+            found.append(f"CI fails in {_span(job.group(1), 100)}"
+                         + (f": {_span(said, 160)}." if cause else "."))
+        else:
+            found.append("Why: " + _span(said) + ".")
+    exhausted = details.get("exhausted")
+    if isinstance(exhausted, list) and exhausted:
+        names = [BUDGET_WORDS.get(n, "tries") for n in exhausted[:3] if isinstance(n, str)]
+        found.append("Used up: " + ", ".join(names) + ".")
+    elif isinstance(details.get("count"), int) and isinstance(details.get("limit"), int) \
+            and not reason:
+        found.append(f"Tried {details['count']} of {details['limit']} times.")
+    else:
+        counter = (record.get("pending_human_action") or {}).get("counter")
+        if counter in BUDGET_WORDS and not reason and engine.state_key(record) in engine.HUMAN_WAITS:
+            found.append(f"Used up: {BUDGET_WORDS[counter]}.")
+    return found
+
+
+def _entry(event: dict, record: dict) -> tuple[str, str, list[str], str | None]:
+    """What happened, what to do, the context, and the command to post (a
+    code block), for one event."""
+    details = event.get("details") or {}
+    kind = lifecycle.current_name(event["kind"])
+    source = lifecycle.current_name(details.get("from_state"))
+    target = lifecycle.current_name(details.get("to_state")) or engine.state_key(record)
+    plain = _plain_unavailable(event, record, kind, details)
+    if plain:
+        return (*plain, None)
+    if kind in PAUSE_ENTRIES:
+        what, action = PAUSE_ENTRIES[kind]
+        bullets = []
+        if kind == "pause_on_processing_error":
+            bullets.append("Error: " + _span(f"{details.get('error_class') or 'Error'}: "
+                                              f"{details.get('message') or ''}") + ".")
+        return what, _fill(action, record), bullets, None
+    request = _submission_request(event)
+    reminder = kind in REMINDER_VERBS
+    if kind == "record_explanation":
+        return ("A comment on the pull request was recorded as a question.",
+                "Nothing to do. Answer it on the pull request if you want to.", [], None)
+    if request:
+        bound = details.get("bound_to") or details
+        what = "CI passed, so this contribution can go upstream."
+        return (_reminder(what) if reminder else what, "To submit it upstream, post this command:",
+                [f"Candidate head: `{bound['head'][:12]}`"], request)
+    if kind == "confirm_submission_package" or target == "handoff.waiting_upstream_pr":
+        link = _link(details.get("package_url"))
+        package = f"[submission package]({link})" if link else "submission package on this issue"
+        bullets = []
+        if details.get("submitter"):
+            bullets.append(f"Submitter: {_login(details['submitter'])}")
+        return (_reminder("The submission package is ready.") if reminder
+                else "The submission package is ready.",
+                f"Open the upstream pull request from the {package}. The pipeline notices it by itself.",
+                bullets, None)
+    transition = None
+    if source in lifecycle.LIFECYCLE and target in lifecycle.LIFECYCLE and not reminder:
+        transition = _transition(lifecycle.current_name(details.get("verb") or event["kind"]), source)
+    pending = details.get("pending_human_action") if reminder else (
+        _pending(kind, transition, target, record) if transition else None)
+    if isinstance(pending, dict):
+        pending = pending.get("kind")
+    if not pending and engine.state_key(record) == target and target in engine.HUMAN_WAITS:
+        pending = (record.get("pending_human_action") or {}).get("kind")
+    if target == "handoff.awaiting_submission":
+        head = (record.get("handoff_request") or {}).get("head") or (record.get("fork") or {}).get("head_sha")
+        valid = isinstance(head, str) and re.fullmatch(r"[0-9a-f]{40}", head)
+        what = "CI passed, so this contribution can go upstream."
+        return (_reminder(what) if reminder else what,
+                "To submit it upstream, post this command:" if valid
+                else f"To submit it upstream, post {_command(record, 'submit-upstream')}.",
+                [], submit_command(record["revision"], head) if valid else None)
+    if target in engine.HUMAN_WAITS:
+        what, action = PENDING_ENTRIES.get(pending or "", (
+            WAIT_ENTRIES.get(target, "This contribution needs a person."),
+            "Fix the cause, then post {resume}, or {park} to stop."))
+        bullets = []
+        if pending == "answer_reviewer" and not reminder:
+            if details.get("result_status") == "no_change" and details.get("reason"):
+                ci = re.search(r"\bCI\b|job '", str(details["reason"]))
+                what = ("CI fails on the upstream PR, and the agent made no change." if ci
+                        else "The agent made no change to the upstream PR.")
+                action = ("Check the failure, then post {resume}." if ci
+                          else "Read why, answer on the PR if needed, then post {resume}.")
+            else:
+                what = "A reviewer asked something the agent cannot answer."
+        elif pending in ("dispatch_failed|task_failed",
+                         "dispatch_failed|task_failed|publication_infrastructure_failure"):
+            if details.get("dispatcher_run"):
+                what = (f"The task could not be started after {details['count']} tries."
+                        if isinstance(details.get("count"), int) else "The task could not be started.")
+        elif kind == "require_release_intervention":
+            what = "The release of this contribution cannot be checked."
+        if kind == "require_provisioning_intervention" and details.get("failure"):
+            bullets.append(PROVISIONING_FAILURE_GUIDANCE.get(
+                details["failure"] if isinstance(details["failure"], str) else "",
+                PROVISIONING_FAILURE_GUIDANCE["other"]))
+        if not details.get("failure"):
+            # A provisioning receipt's own text is never shown: its code is.
+            bullets += _facts(details, record)
+        operation = record.get("active_operation_id")
+        if isinstance(operation, str) and re.fullmatch(_OPERATION_ID, operation):
+            bullets.append("An operation is still open. To park, or to resume after a long wait, first "
+                           f"close it: {_resolve_template(operation, 'not-launched')}.")
+        return (_reminder(what) if reminder else what, _fill(action, record), bullets[:2], None)
+    if target == "parked.idle":
+        what = {"park_planning": "Planning decided not to port this project for now.",
+                "exhaust_repair_attempts": "The agent made no progress after repeated tries, so work stopped."
+                }.get(kind, "Work on this contribution stopped.")
+        bullets = _facts(details, record)
+        if record.get("parked_reason"):
+            bullets.append("Reason: " + _span(record["parked_reason"]) + ".")
+        return (what, _fill("Nothing to do. To start again, post {refresh}.", record), bullets[:2], None)
+    if target in ("closed.idle", "released.idle"):
+        what = {"verify_release": "The riscv64 release is out.",
+                "close_planning": "Planning found that nothing is left to port, so this was closed.",
+                "withdraw_request": "The request was withdrawn.",
+                "abandon": "This contribution was abandoned as requested."
+                }.get(kind, "This contribution is finished.")
+        return what, "Nothing to do.", [], None
+    if kind == "record_merge":
+        return ("The upstream PR was merged.", "Nothing to do.",
+                ["The pipeline now waits for the release."], None)
+    if kind in RECORDED_ENTRIES:
+        return RECORDED_ENTRIES[kind], "Nothing to do.", [], None
+    if target in lifecycle.LIFECYCLE and lifecycle.LIFECYCLE[target].kind in HUMAN_KINDS:
+        return ("This contribution needs a person.",
+                _fill("Post {resume} once the cause is fixed, or {park} to stop.", record), [], None)
+    return "The contribution moved on.", "Nothing to do.", [], None
+
+
 def render(event: dict, record: dict, run_url: str) -> str:
     schemas.validate("event", event); schemas.validate("contribution", record)
     revision = event.get("to", {}).get("revision", record["revision"])
@@ -703,19 +1015,21 @@ def render(event: dict, record: dict, run_url: str) -> str:
             message += _processing_error(event)
         message += _budget_note(event)
         message += _unavailable_guidance(record, event)
-    request = _submission_request(event)
-    if request:
-        message += " An authorized human requests upstream submission with the command below."
-    visible = f"**Upstreaming r{revision} · {phase}/{activity}** -- {message} [Workflow run]({run_url})"
-    if request:
-        visible += f"\n\n```text\n{request}\n```"
+    what, action, bullets, command = _entry(event, record)
+    visible = [what, "", f"**Your action:** {action}"]
+    if command:
+        visible += ["", f"```text\n{command}\n```"]
+    if bullets:
+        visible += [""] + [f"- {b}" for b in bullets[:2]]
     lines = _command_lines(record)
-    details = ""
+    commands_block = ""
     if lines:
-        details = "\n\n<details>\n<summary>Possible next commands</summary>\n\n```text\n" + "\n".join(lines) + "\n```\n"
-        details += "</details>"
+        commands_block = "\n\nPossible next commands:\n\n```text\n" + "\n".join(lines) + "\n```"
+    technical = (f"**Upstreaming r{revision} · {phase}/{activity}** -- {message} "
+                 f"[Workflow run]({run_url})")
     marker = f"<!-- upstreaming-ledger:{record['contribution_id']}:{event['sequence']} -->"
-    return visible + details + "\n\n" + marker
+    return ("\n".join(visible) + "\n\n<details>\n<summary>Details</summary>\n\n" + technical
+            + commands_block + "\n\n</details>\n\n" + marker)
 
 
 # --------------------------------------------------------------------------
