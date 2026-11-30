@@ -2,7 +2,7 @@
 # SPDX-FileCopyrightText: 2026 The RISE Project
 # SPDX-License-Identifier: MIT
 name: Dispatcher
-description: Admit at most one controller-selected porting task and request one planner
+description: Admit every controller-selected porting task, one worker run each, up to the queue's limit
 on:
   workflow_dispatch:
 imports:
@@ -37,7 +37,10 @@ safe-outputs:
     # installs a profile the compiled policy adds on demand.
     workflows: [planner, worker]
     target-ref: ${{ github.event.repository.default_branch }}
-    max: 1
+    # The run's dispatch budget: as many worker runs as the pool admits open
+    # Claims and unreleased dispatches (`logical_limit` and `native_limit`
+    # of the compiled queue policy, 16). A test keeps the three equal.
+    max: 16
 steps:
   - uses: astral-sh/setup-uv@20cfd1bf945f4377ade1205e4dbc17946fc9a30d  # v10.0.1
     with:
@@ -241,12 +244,14 @@ with `{"pool":"default","limit":8}`. An absent queue is empty; the
 trusted submission installs Policy and queue Work together. An existing
 policyless ledger or a tool error is a failure, not an empty backlog.
 
-The trusted preparation step read the task the porting controller
-requested in the committed `.state/` and staged at most one task
-(for the `planner` or `worker` profile) followed by
-`{"pool":"default","max_claims":1,"max_dispatches":1}`. When the queue
-already holds queue Work for that task, it staged only the dispatch request: the
-queued Work is dispatched as it was first submitted. Explain the
-staged plan in one short paragraph: the contribution, the task kind and the
-reason it was selected. Do not submit again, choose a winner, dispatch
+The trusted preparation step read the tasks the porting controller
+requested in the committed `.state/` and staged one node for each, at
+most one per contribution (for the `planner` or `worker` profile),
+followed by `{"pool":"default","max_claims":N,"max_dispatches":N}`, where
+`N` is the number of staged tasks, never more than the dispatch budget.
+Each staged Claim is its own assignment, so it starts its own run. When
+the queue already holds queue Work for a task, it is not submitted again
+and its dispatch is still requested: the queued Work is dispatched as it
+was first submitted. Explain the staged plan in one short paragraph: the
+contributions, the task kinds and the reason each was selected. Do not submit again, choose a winner, dispatch
 directly, or emit `noop`. A staged request is not a launch.

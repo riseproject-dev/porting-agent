@@ -95,8 +95,9 @@ function node(graph, controlRef, extra = {}) {
   };
 }
 
+// One Claim and one run for each node, as `tasks.plan` builds it.
 function plan(...nodes) {
-  return { version: 1, nodes, dispatch: { pool: "default", max_claims: 1, max_dispatches: 1 } };
+  return { version: 1, nodes, dispatch: { pool: "default", max_claims: nodes.length, max_dispatches: nodes.length } };
 }
 
 // An in-memory ledger that admits Work exactly as the trusted control step
@@ -202,6 +203,10 @@ describe("dispatcher staging", () => {
     expect(result.decision).toBe("partial");
     const staged = intents.readStagedIntents(file);
     expect(staged[0].parameters.nodes.map(item => item.graph_id)).toEqual([other]);
+    // The queued Work is still dispatched: the request keeps one Claim and
+    // one run for each of the two tasks.
+    expect(staged.map(intent => intent.kind)).toEqual(["submit", "dispatch_next"]);
+    expect(staged[1].parameters).toEqual({ pool: "default", max_claims: 2, max_dispatches: 2 });
     expect(() => queue.submit(staged[0].parameters.nodes)).not.toThrow();
   });
 

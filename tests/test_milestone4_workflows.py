@@ -49,6 +49,21 @@ class TestNativeQueueContracts(unittest.TestCase):
             self.assertEqual(len(setup), 1)
             self.assertEqual(setup[0]["version"], "v1.2.2")
 
+    def test_the_dispatch_budget_is_the_pool_limit(self):
+        """One dispatcher run may launch as many runs as the pool admits:
+        the budget of the lock, the source, and the pool's logical and native
+        limits are the same number, so the controller can allocate what the
+        queue admits and no more."""
+        import queue_policy
+
+        lock = (WORKFLOWS / "dispatcher.lock.yml").read_text()
+        budget = queue_policy.dispatch_budget(lock)
+        pool = queue_policy.load_compiled()["pools"]["default"]
+        self.assertEqual(budget, source("dispatcher")["safe-outputs"]["dispatch-workflow"]["max"])
+        self.assertEqual(budget, pool["native_limit"])
+        self.assertEqual(budget, pool["logical_limit"])
+        self.assertIn(f'\\"max\\":{budget}', lock)
+
     def test_planner_and_worker_runs_do_not_wait_for_each_other(self):
         """Each run has its own concurrency group, so any number of planner
         and worker runs execute at once, bounded by the queue's Claim limits
@@ -69,7 +84,7 @@ class TestNativeQueueContracts(unittest.TestCase):
         dispatcher = source("dispatcher")
         dispatch = dispatcher["safe-outputs"]["dispatch-workflow"]
         self.assertEqual(dispatch["workflows"], ["planner", "worker"])
-        self.assertEqual(dispatch["max"], 1)
+        self.assertEqual(dispatch["max"], 16)
         lock = workflow("dispatcher.lock.yml")
         policies = []
         for job in lock["jobs"].values():

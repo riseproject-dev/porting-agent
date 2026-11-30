@@ -70,6 +70,17 @@ class TestCompiledPolicy(unittest.TestCase):
             self.assertEqual(profile["effect_scope"], REPOSITORY)
         self.assertEqual(p["pools"]["default"]["allowed_repositories"], [REPOSITORY])
 
+    def test_the_dispatch_budget_is_read_from_the_lock(self):
+        lock = (ROOT / queue_policy.DISPATCHER_LOCK).read_text()
+        self.assertEqual(queue_policy.dispatch_budget(lock), queue_policy.load_dispatch_budget(ROOT))
+        self.assertEqual(queue_policy.dispatch_budget(
+            lock.replace('DISPATCH_BUDGET: "16"', 'DISPATCH_BUDGET: "3"')), 3)
+        for bad in ('DISPATCH_BUDGET: "0"', 'DISPATCH_BUDGET: "many"'):
+            with self.assertRaises(queue_policy.PolicyConfigError):
+                queue_policy.dispatch_budget(lock.replace('DISPATCH_BUDGET: "16"', bad))
+        with self.assertRaises(queue_policy.PolicyConfigError):
+            queue_policy.dispatch_budget(lock.replace('DISPATCH_BUDGET: "16"', 'X: "1"'))
+
     def test_the_proposal_command_writes_the_run_policy(self):
         with tempfile.TemporaryDirectory() as directory:
             out = Path(directory) / "proposal.json"

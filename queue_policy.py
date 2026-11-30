@@ -34,6 +34,7 @@ from common import repository_root
 
 DISPATCHER_LOCK = Path(".github/workflows/dispatcher.lock.yml")
 POLICY_ENV = "GH_AW_WORK_QUEUE_POLICY"
+BUDGET_ENV = "GH_AW_WORK_QUEUE_DISPATCH_BUDGET"
 # The only expressions the compiler writes into the policy.
 EXPRESSIONS = ("${{ github.sha }}", "${{ github.repository }}")
 
@@ -58,6 +59,23 @@ def compiled_text(lock_text: str) -> str:
     if len(values) != 1:
         raise PolicyConfigError(f"expected one compiled queue policy, found {len(values)}")
     return values.pop()
+
+
+def dispatch_budget(lock_text: str) -> int:
+    """The dispatch budget of the dispatcher lock (``dispatch-workflow``
+    ``max``): the most worker runs one dispatcher run may launch, which gh-aw
+    refuses a ``dispatch_next`` to exceed. Every step that carries it must
+    carry the same value."""
+    lock = yaml.safe_load(lock_text)
+    values = set()
+    for job in (lock.get("jobs") or {}).values():
+        for step in job.get("steps") or []:
+            value = (step.get("env") or {}).get(BUDGET_ENV)
+            if value is not None:
+                values.add(str(value))
+    if len(values) != 1 or not next(iter(values)).isdigit() or int(next(iter(values))) < 1:
+        raise PolicyConfigError(f"expected one dispatch budget, found {sorted(values)}")
+    return int(values.pop())
 
 
 def compiled_policy(lock_text: str, *, sha: str, repository: str) -> dict:
@@ -200,6 +218,12 @@ def status(projection: dict, compiled: dict) -> dict:
             "capacity": capacity(projection, installed or compiled),
             "epoch": projection.get("policy_epoch"),
             "installed_at": installed_at(projection) if installed else None}
+
+
+def load_dispatch_budget(root: Path | None = None) -> int:
+    """The dispatch budget of the dispatcher lock in the checkout."""
+    root = root or repository_root()
+    return dispatch_budget((root / DISPATCHER_LOCK).read_text(encoding="utf-8"))
 
 
 def load_compiled(root: Path | None = None, *, sha: str = "0" * 40,

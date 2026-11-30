@@ -31,6 +31,7 @@ from typing import Callable
 
 import commit_rules
 import lifecycle
+import queue_policy
 import task_file
 import task_history
 from common import (
@@ -255,9 +256,17 @@ def node(request: dict, record: dict, **kw) -> dict:
     }
 
 
-def plan(nodes: list[dict], *, max_dispatches: int = 1) -> dict:
+def plan(nodes: list[dict], *, budget: int | None = None) -> dict:
+    """The plan of one dispatcher run: ``nodes`` submitted, and one Claim and
+    one run requested for each of them, at most ``budget`` (the dispatch
+    budget of the dispatcher lock, which gh-aw refuses a larger request to
+    exceed). Asking for more than is queued is harmless: the queue stops when
+    no Work is left."""
     if not nodes:
         raise ValueError("empty plan")
+    if budget is None:
+        budget = queue_policy.load_dispatch_budget()
+    max_dispatches = min(len(nodes), budget)
     return {"version": 1, "nodes": nodes,
             "dispatch": {"pool": POOL, "max_claims": max_dispatches, "max_dispatches": max_dispatches}}
 
@@ -518,6 +527,10 @@ def cmd_plan(args: argparse.Namespace) -> int:
         check=True,
     ).stdout.strip()
     _store, snapshot = reconcile.load_snapshot(root, policy)
+    # The tasks one run stages: the controller's cap on tasks in flight, and
+    # never more than the dispatcher can launch.
+    budget = queue_policy.load_dispatch_budget()
+    limit = min(policy["concurrency"]["coding_workers"], budget)
     nodes = []
     selected = []
     skipped = []
@@ -532,7 +545,7 @@ def cmd_plan(args: argparse.Namespace) -> int:
         request = request_from_active(record)
         if request is None:
             continue
-        if len(nodes) >= policy["concurrency"]["coding_workers"]:
+        if len(nodes) >= limit:
             break
         # Every task carries its history and its task file, which the
         # controller tick records in the commit that allocates the task. A task
@@ -576,7 +589,7 @@ def cmd_plan(args: argparse.Namespace) -> int:
         return 0
     output = Path(args.out)
     output.parent.mkdir(parents=True, exist_ok=True)
-    output.write_text(json.dumps(plan(nodes), indent=2))
+    output.write_text(json.dumps(plan(nodes, budget=budget), indent=2))
     return 0
 
 

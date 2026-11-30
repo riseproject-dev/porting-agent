@@ -24,6 +24,7 @@ import controller
 import fork_publish
 import observe_ci
 import publisher
+import queue_policy
 import queue_result
 import reconcile
 import schemas
@@ -129,6 +130,13 @@ class TestPipeline(unittest.TestCase):
                          allowed_paths=[".github/workflows/*"])
         plan = tasks.plan([node])
         self.assertEqual(plan["dispatch"], {"pool": "default", "max_claims": 1, "max_dispatches": 1})
+        # One Claim and one run for each staged node, never more than the
+        # dispatch budget.
+        two = tasks.plan([node, dict(node, graph_id="porting:" + "1" * 32)])
+        self.assertEqual(two["dispatch"], {"pool": "default", "max_claims": 2, "max_dispatches": 2})
+        many = tasks.plan([node] * 20)
+        self.assertEqual(many["dispatch"]["max_dispatches"], queue_policy.load_dispatch_budget())
+        self.assertEqual(tasks.plan([node] * 20, budget=3)["dispatch"]["max_claims"], 3)
         task = node["payload"]
         self.assertNotIn("review", task)
         self.assertEqual(task["effect_contract"]["outputs"][-1], {"type": "upload_artifact", "min": 1, "max": 1})
