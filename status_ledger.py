@@ -74,6 +74,12 @@ RECORDED_KINDS = {
                                    "checks of the changed files, and, when only those charges "
                                    "had parked this contribution, returned it to repair; the automatic "
                                    "refresh those rejections used is returned too."),
+    "record_plan_gate_charges_refunded": (
+        "Returned the retries that the research gate caused while it could not read the task "
+        "of the planning run: the planner succeeded and its run failed in the gate, so the "
+        "attempts it was charged are the pipeline's. When only those charges had made this "
+        "contribution wait for a human, it is due for planning again; no human action is "
+        "needed."),
     "record_release_observation_resumed": (
         "Returned this contribution to the release wait: it names no release contract, so its "
         "release is observed on its own channel, the PyPI release of its distributions or, with "

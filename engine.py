@@ -43,6 +43,7 @@ records beside a row goes through ``record_beside``.
 from __future__ import annotations
 
 import copy
+import re
 from dataclasses import dataclass, field
 from datetime import datetime, timedelta, timezone
 from enum import StrEnum
@@ -2411,6 +2412,131 @@ def refund_contradicted(record: dict, events: list[dict], refunded_before: set[i
         facts["refresh_returned"] = True
         facts["refresh_event"] = refresh
     return new, facts
+
+
+# The planning gate (`plan_gate.check_stage`) read the task from the claim's
+# queue payload, which since the deploy of the queue payload that names the
+# task file (`task_file`) holds no frozen tracking-issue description, so no plan
+# could pass it and every planner run failed in `safe_outputs` after its agent
+# succeeded. The failed run is a task graph terminal without a usable Result,
+# which the table charges to `task_recovery` and `task_total`
+# (`allocate_task_retry`) and, once spent, to a human wait (`exhaust_recovery`,
+# `exhaust_task_total`). Every one of those charges of a planning task, recorded
+# in the window below, was caused by the pipeline, not the task, and the record
+# migration (`refund_plan_gate`) returns them. The window opens when the queue
+# payload that names the task file was deployed. It closes at the time the fix
+# is deployed, a few hours after it ships so that a planner run that began
+# under the earlier code and is folded after the deploy is still covered. A
+# charge recorded later is the task's. Never move it.
+PLAN_GATE_WINDOW_START = "2026-11-24T20:11:00+00:00"
+PLAN_GATE_CUTOFF = "2026-11-30T18:00:00+00:00"
+PLAN_GATE_WAITS = ("task_failed", "task_budget_exhausted")
+_WORK_GENERATION = re.compile(r"@g(\d+)\.r\d+:")
+
+
+def in_plan_gate_window(at: Any) -> bool:
+    """Whether an ISO time is in the window of the planning gate failure."""
+    try:
+        when = datetime.fromisoformat(str(at))
+        return datetime.fromisoformat(PLAN_GATE_WINDOW_START) <= when \
+            < datetime.fromisoformat(PLAN_GATE_CUTOFF)
+    except ValueError:
+        return False
+
+
+def _planning_event(event: dict, kinds: tuple[str, ...]) -> bool:
+    details = event.get("details") if isinstance(event, dict) else None
+    return isinstance(details, dict) and event.get("kind") in kinds \
+        and str(details.get("from_state") or "").startswith("planning.") \
+        and in_plan_gate_window(event.get("at"))
+
+
+def plan_gate_charge(event: dict, generation: Any) -> bool:
+    """Whether a committed event is an `allocate_task_retry` of a planning
+    task of ``generation`` recorded in the window."""
+    if not _planning_event(event, ("allocate_task_retry",)):
+        return False
+    found = _WORK_GENERATION.search(str(event["details"].get("work") or ""))
+    return found is None or int(found.group(1)) == generation
+
+
+def plan_gate_exhaustion(event: dict) -> bool:
+    """Whether a committed event is the exhaustion of a planning task recorded
+    in the window, which waits for a human."""
+    return _planning_event(event, ("exhaust_recovery", "exhaust_task_total")) \
+        and event["details"].get("to_state") == "planning.waiting_human"
+
+
+def _restarted(events: list[dict], name: str) -> int:
+    """The sequence of the latest event that started the counter ``name``
+    again, or -1."""
+    return max((e["sequence"] for e in events
+                if ((e.get("details") or {}).get("restarted") or {}).get("counter") == name),
+               default=-1)
+
+
+def refund_plan_gate(record: dict, events: list[dict], refunded_before: set[int], *,
+                     policy: dict, now: str) -> tuple[dict, dict] | None:
+    """``record`` with the charges that the planning gate failure caused among
+    ``events`` (the events of the contribution, oldest first, and the
+    sequences already refunded) returned, and what changed, or ``None`` when
+    nothing is returned.
+
+    Each `allocate_task_retry` of a planning task of the record's generation
+    recorded in the window (``PLAN_GATE_WINDOW_START`` to
+    ``PLAN_GATE_CUTOFF``) that is not refunded returns the `task_total` it
+    charged from `budget.attempts_used` and the `task_recovery` it charged from
+    the attempt of the task in flight, only while the charge still counts (no
+    counter below its start: a charge before a resume, or for `task_recovery`
+    before the allocation of the task, was started again) and never below the
+    start of the count. A record that the exhaustion of a planning task of the
+    window moved to a human wait (`task_failed` or `task_budget_exhausted`),
+    with no later event of the pipeline's, returns to `planning.idle` with no
+    task and no pending action, at the same revision (the next tick requests a
+    planning task), when `task_total` remains after the refund and the
+    invariants of that state hold."""
+    budget = record.get("budget")
+    if record.get("phase") != "planning" or not isinstance(budget, dict):
+        return None
+    generation = record.get("generation")
+    charges = [e for e in events if e["sequence"] not in refunded_before
+               and plan_gate_charge(e, generation)]
+    fresh = max((e["sequence"] for e in events if e.get("kind") == "dispatch_planning"),
+                default=-1)
+    total = [e for e in charges if "task_total" in (e["details"].get("charged") or [])
+             and e["sequence"] > _restarted(events, "task_total")]
+    recovery = [e for e in charges if "task_recovery" in (e["details"].get("charged") or [])
+                and e["sequence"] > max(fresh, _restarted(events, "task_recovery"))]
+    new = copy.deepcopy(record)
+    returned: dict[str, int] = {}
+    new_budget = new["budget"] = dict(new["budget"])
+    spent = int(new_budget.get("attempts_used", 0))
+    if total and spent:
+        new_budget["attempts_used"] = max(0, spent - len(total))
+        returned["task_total"] = spent - new_budget["attempts_used"]
+    task = new.get("active_task")
+    if recovery and isinstance(task, dict):
+        attempt = int(task.get("attempt", 1))
+        if attempt > 1:
+            new["active_task"] = dict(task, attempt=max(1, attempt - len(recovery)))
+            returned["task_recovery"] = attempt - new["active_task"]["attempt"]
+    refunded = sorted({e["sequence"] for e in (*total, *recovery)})
+    last = next((e for e in reversed(events)
+                 if (e.get("cause") or {}).get("type") != "migration"), None)
+    moved = None
+    if last is not None and last["sequence"] not in refunded_before \
+            and plan_gate_exhaustion(last) and new.get("activity") == "waiting_human" \
+            and (new.get("pending_human_action") or {}).get("kind") in PLAN_GATE_WAITS \
+            and not new.get("active_task") and not new.get("pending_publication"):
+        idle = dict(new, activity="idle", pending_human_action=None)
+        if remains("task_total", Context(idle, "planning.idle", policy, now)) \
+                and not lc.requirement_problems("planning.idle", idle) \
+                and state_problem(idle) is None:
+            new, moved = idle, "planning.idle"
+            refunded.append(last["sequence"])
+    if not returned and moved is None:
+        return None
+    return new, {"returned": returned, "refunded": sorted(refunded), "returned_to": moved}
 
 
 def release_observation_resumed(record: dict) -> dict:

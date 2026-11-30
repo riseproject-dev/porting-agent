@@ -107,6 +107,12 @@ The [Lifecycle Table]({{ '/state-machine/table/' | relative_url }}) is the sourc
 - **Today:** the queue carries a reference to the task file of a task (`task_file`). A task queued before task files existed carries its task inline (`instructions` and no `task_file`), and every reader accepts it unchanged, so a task in flight when the change was deployed can finish. No task is queued that way any more.
 - **Required:** remove the inline form once the queue replay shows no live graph with an inline payload.
 
+## The refund of the planning gate failure stays in the migrations
+
+- **Where:** `state.migrate_plan_gate_refund` and `engine.refund_plan_gate`.
+- **Today:** a planning record created before `engine.PLAN_GATE_CUTOFF` that has counted an attempt has its events read on every tick, to return the retries of the window in which the planning gate could not read the task. A retry charged after the cutoff is the task's and is never returned.
+- **Required:** remove the migration once no record created before the cutoff is in the planning phase.
+
 ## Steering edits whose last editor is unknown
 
 - **Where:** `collect.steering`, `collect.edits_unverified` and `steering.new_evidence`.
