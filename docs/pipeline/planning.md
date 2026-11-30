@@ -97,13 +97,25 @@ The [Transition Engine]({{ '/state-machine/engine/' | relative_url }}#the-plan-d
 | 3 | The project, but no series requirements. |
 | 4 | Series requirements. Required for every new plan. |
 
-Plans stored under an older version stay readable.
+Plans stored under an older version stay readable. Version 4 also allows two optional objects, `highlights` and `ci`, that only shape the plan comment; a plan without them is as valid as one with them, so the version did not change.
 
 ## Validation and publication of a plan
 
 - One `porting-out` artifact holds a schema-valid plan and proposal, bound to the task, contribution, revision, tracking-body digest, and complete path coverage.
 - Trusted pre-safe-output validation runs before native Completion.
 - A separate trusted record job resolves the exact Claim's verified Result from the gh-aw ledger, downloads only its authorized artifact, and revalidates it. It then publishes a bounded App-authored plan comment and returns a `porting-publication` artifact for deterministic reconciliation.
+
+## The plan comment
+
+The comment on the tracking issue is short: bullets, a table, and the CI the plan records, with the explanation folded into `<details>` blocks so the issue stays the one place that says why.
+
+- It opens with the plan's `highlights` (an optional list of three to six one-sentence bullets), or, for a plan without them, the first sentences of the summary.
+- "Proposed direction" holds the decision, the admission class, the scope, the reason, and the next steps. Everything else the proposal records (build and dependency notes, fork guards, release coverage, the path coverage) is in the folded "Full summary and proposal".
+- "CI" is shown only when the plan records it (the optional `ci` object): per workflow, whether it is, or looks like, a stock generated one (`maturin generate-ci`, a cibuildwheel template), the actions with their versions and pinned hashes, how the language toolchain is set up (for example `actions/setup-python` or `astral-sh/setup-uv`), the runner labels with the custom ones marked, and the matrix excerpt and the proposed change as fenced code. A stock generated workflow that needs a matrix change of one to four lines is one line.
+- "Dependency and ecosystem evidence" is a short table: the dependency graph, the ecosystem report, and the release channels with their riscv64 state. "Documentation" and "Maintainer reviews" are a few bullets each.
+- "Research coverage", "Relevant prior work" (riscv64 history only: an arm64-only item is left out), and the verified Result identity are folded.
+
+Every link is a Markdown link with a short text (`comment_links.linkify`), such as `[o/r#45](...)` or `[CONTRIBUTING.md](...)`, never a bare URL. The comment keeps the hidden marker of the exact Result, so a retry finds it instead of posting again.
 
 ## When planning fails
 

@@ -609,7 +609,10 @@ call: `{"path": "porting-out"}` (the native handler names the artifact
   `expected_revision: task.revision`, and
   `tracking_issue_description_digest: task.context.tracking_issue.description_digest`.
   Every `history` item is a JSON object with keys `url`, `outcome`, `decision`,
-  `reviewers`, and `review_urls`; arrays/tuples are invalid. The schema requires
+  `reviewers`, and `review_urls`; arrays/tuples are invalid. `history`
+  lists riscv64 (RISC-V) discussions and pull requests; do not list arm64 or
+  other architecture history there, and cite such a precedent in the proposal
+  text instead. The schema requires
   `summary`, `research`, `history`, `maintainers`,
   `dependency_graph`, `ecosystem_report`, `proposal`,
   `contribution_guidelines` (step 8), and `project` (step 7). Every `research` category requires
@@ -634,6 +637,33 @@ call: `{"path": "porting-out"}` (the native handler names the artifact
   `github_release`, `distribution_package`, or `other`), `name`, `url`,
   whether `riscv64` is `published`, `absent` or `not_applicable` there, and
   the `evidence`. Use an empty list only for a project that publishes nothing.
+
+  Two further objects are optional (older plans omit them); the comment on the
+  tracking issue is built from them, so a short, plain record is worth more
+  than a long one. Copy values from the files and pages you read and never
+  invent them:
+
+  - `highlights`: 3 to 6 plain bullet strings of one short sentence each (at
+    most 160 characters): what the project is, what riscv64 support exists
+    today, the decision, and what happens next. No paragraphs.
+  - `ci`: one `workflows` entry for each CI, build or release workflow the
+    change touches or depends on, whatever the language or CI system. It
+    records `path`; `origin` (`generated` when the file itself says a
+    generator wrote it, for example `maturin generate-ci` or a cibuildwheel
+    template; `looks_generated` when it matches such a stock or template
+    workflow without saying so; otherwise `hand_written`) and, when known,
+    the `generator`; `actions` (each used action or CI component with its
+    `name`, its `version` tag or ref, and its full commit `sha` when it is
+    pinned by hash); `toolchain_setup` (how the language toolchain is
+    installed, for example `actions/setup-python` or `astral-sh/setup-uv` for
+    Python, `actions/setup-go` for Go; these two Python setups behave
+    differently, so name the one used); `runners` (each runner label with
+    `custom` true for a self-hosted, third-party or otherwise non-default
+    label, such as a riscv64 runner); `matrix_excerpt` (the build matrix
+    verbatim, only when your change edits it); `matrix_change_lines` (how many
+    lines your change adds or edits in that matrix); and `proposed_change`
+    (that change as a diff). A stock workflow that needs a one to four line
+    matrix change is a simple case: record it as such and keep the rest short.
 
   The `proposal` object MUST include:
   - `decision`: `develop` when a concrete bounded patch can advance official
