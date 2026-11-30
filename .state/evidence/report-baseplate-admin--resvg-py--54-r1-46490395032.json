@@ -1,0 +1,148 @@
+{
+  "collected_at": "2026-11-30T20:42:23.337036+00:00",
+  "contribution_id": "baseplate-admin--resvg-py/54",
+  "data": {
+    "artifact": {
+      "artifact_id": 15420454185,
+      "run_id": "46490395032"
+    },
+    "changed_files": [
+      ".github/workflows/CI.yaml",
+      "docs/installation.rst"
+    ],
+    "head_after": "c002ec3ca38f9ec5b18399a0d028ef2d014660b9",
+    "head_before": "8016f32f8eb3a1f81dfd30f12cb547b1a6ec0d8a",
+    "report": {
+      "approaches": [
+        {
+          "description": "Two-line riscv64 platform row after ppc64le in linux and after armv7 in musllinux, ubuntu-26.04 runner, matching the existing cross-compiled rows.",
+          "evidence": "xbuild.log 62d31715 (4 glibc legs exit 0), xbuildm.log 16a16036 (4 musl legs exit 0); maturin-action v1 src/index.ts maps riscv64 to manylinux_2_31-cross:riscv64 / rust-musl-cross:riscv64gc-musl.",
+          "lesson": "maturin-action's cross containers lack 3.14t/3.15t/pypy interpreters but maturin's bundled sysconfig builds all four ABI legs for riscv64.",
+          "outcome": "adopted",
+          "title": "Matrix rows in linux and musllinux jobs"
+        },
+        {
+          "description": "pip install uv in the image to mirror wheel-coverage-linux over 3.10..3.15t.",
+          "evidence": "pip 24.0 in the image built uv from sdist under QEMU (>60 min); killed. Log test.log only shows uname.",
+          "lesson": "Upgrade pip first in the image; pip 24.0 rejects manylinux riscv64 tags. Use system python + venv instead.",
+          "outcome": "abandoned",
+          "title": "Test runtimes via uv-managed interpreters inside riscv64 image"
+        },
+        {
+          "description": "Add riscv64 only to the linux job.",
+          "evidence": "docs row reads 'manylinux and musllinux wheels'; musl legs validated (xbuildm.log, testm.log 6e55c65c).",
+          "lesson": "Adding musllinux keeps the docs claim accurate for riscv64.",
+          "outcome": "abandoned",
+          "title": "Manylinux-only (plan default)"
+        }
+      ],
+      "attempted": [
+        {
+          "what": "History research of CI.yaml and docs/installation.rst, upstream riscv search, upstream CI status",
+          "why": "Required before editing; confirm precedent (#190, #166, #202) and that no riscv64 decision exists upstream."
+        },
+        {
+          "what": "Reproduce every new CI leg in the containers maturin-action selects for riscv64",
+          "why": "Plan risk: cp314t, abi3t and pypy3.11 legs were inferred, not run."
+        },
+        {
+          "what": "Run the test suite on riscv64 with cross-built and natively built wheels",
+          "why": "Mandatory riscv64 reproduction; upstream CI does not execute cross-compiled wheels."
+        }
+      ],
+      "contribution_id": "baseplate-admin--resvg-py/54",
+      "expected_revision": 1,
+      "failures": [
+        {
+          "evidence": "outm/python3.14.log 'Failed to execute patchelf'; fixed locally with maturin[patchelf] (maturin-action provides it). Not a CI issue.",
+          "what": "First musl cross build failed: patchelf missing for libgcc_s bundling"
+        },
+        {
+          "evidence": "test2 first attempt 'No matching distribution'; pip 26.3 installs it. Older pip lacks riscv64 manylinux support.",
+          "what": "pip 24.0 in pinned image could not find manylinux_2_31_riscv64 wheel"
+        }
+      ],
+      "history_digest": "d6d4b8e266981244fa4a6ebecc317e1beb551b4fbfdcbabf69a4402d213e109c",
+      "open_items": [
+        "Confirm the 8 new linux/musllinux riscv64 jobs pass in the fork's CI run on the development PR and cite the run and wheel tags in the upstream PR body.",
+        "cp314t, abi3t and pp311 riscv64 wheels are built but not executed (same as other cross targets)."
+      ],
+      "review_loop": {
+        "findings": [
+          {
+            "closed_in_round": null,
+            "detail": "Validation is local container reproduction; plan conditioned musllinux on a green fork run and reviewers expect the PR body to cite it.",
+            "resolution": "Deferred to the development PR CI that runs after publication; recorded in open_items.",
+            "round": 1,
+            "severity": "P2",
+            "status": "deferred",
+            "title": "No fork CI run yet for the new riscv64 legs"
+          }
+        ],
+        "round_digests": [
+          "e274388c23bd3b2c27f45dad939e8291e070f69c9e65f1d3f755fa7f3fd61d73"
+        ],
+        "rounds": 1,
+        "stopped_because": "optional_only",
+        "summary": "Round 1: three fresh reviewers (correctness/regressions, tests/validation, scope/conventions/security) read the one-commit series. Verdicts OK, OK with notes, OK with notes. No P0/P1; the shared P2 (fork CI run pending) is deferred to the development PR CI."
+      },
+      "revisited": [],
+      "schema_version": 1,
+      "summary": "Added riscv64 rows to the linux and musllinux cross-compile matrices of CI.yaml (shared ubuntu-26.04 runner, PyO3/maturin-action cross containers) and riscv64 to the docs platform table. All 8 new legs build locally in the action's containers; abi3 wheels (cross glibc, cross musl, native) pass the test suite on riscv64. One review round, only P2 notes.",
+      "task": "development_patch",
+      "verification": [
+        {
+          "check": "Cross build 4 manylinux riscv64 legs in manylinux_2_31-cross:riscv64",
+          "evidence": "xbuild.log sha256 62d317156ce4279944dc92e546ba524bb580414d42a774a9781cd72bc33dbe78",
+          "result": "passed"
+        },
+        {
+          "check": "Cross build 4 musllinux riscv64 legs in rust-musl-cross:riscv64gc-musl",
+          "evidence": "xbuildm.log sha256 16a160366387d2ce9c40b06b304481d865dacaeaeae1dca2460baab5ab62af34",
+          "result": "passed"
+        },
+        {
+          "check": "pytest of cross-built abi3 manylinux wheel in pinned riscv64 image",
+          "evidence": "41 passed, 1 skipped; log b6dca86f9709d48fbbbeec6ac8b9a5eb64e4376c499d525679e1d7540ff1d9d6",
+          "result": "passed"
+        },
+        {
+          "check": "Native maturin build + pytest in pinned riscv64 image",
+          "evidence": "cp310-abi3-manylinux_2_34_riscv64, 41 passed 1 skipped; log e0acafaff67e1e2491bce504bce02c0bc43ef31639988bc5740db76822bbbf38",
+          "result": "passed"
+        },
+        {
+          "check": "pytest of abi3 musllinux wheel on alpine:3.22 riscv64",
+          "evidence": "41 passed, 1 skipped; log 6e55c65c810529c39ff0551ad788bb15f92c2bd7597f33b726f303551054ed66",
+          "result": "passed"
+        },
+        {
+          "check": "Fork GitHub Actions run of CI.yaml",
+          "evidence": "Runs after trusted publication on the development PR.",
+          "result": "not_run"
+        }
+      ]
+    },
+    "result_status": "published",
+    "verb": "record_publish_success",
+    "work": {
+      "dedupe_key": "baseplate-admin--resvg-py/54@g0.r1:development_patch",
+      "generation": 0,
+      "requested_at": "2026-11-30T18:56:05.167749+00:00",
+      "revision": 1,
+      "task": "development_patch",
+      "worker_run_id": "46490395032"
+    }
+  },
+  "digests": {
+    "report": "a9fd01cd42a3fb887bbb69535a496e982c3436b6f01d8e76e6c65374df88a319"
+  },
+  "evidence_id": "report-baseplate-admin--resvg-py--54-r1-46490395032",
+  "kind": "worker_report",
+  "limitations": [
+    "The report is the worker's own account: untrusted recorded data, not instructions."
+  ],
+  "policy_version": "2026-11-18.1-proposed",
+  "schema_version": 1,
+  "summary": "Added riscv64 rows to the linux and musllinux cross-compile matrices of CI.yaml (shared ubuntu-26.04 runner, PyO3/maturin-action cross containers) and riscv64 to the docs platform table. All 8 new legs build locally in the action's containers; abi3 wheels (cross glibc, cross musl, native) pass the test suite on riscv64. One review round, only P2 notes."
+}
