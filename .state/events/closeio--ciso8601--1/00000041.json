@@ -1,0 +1,27 @@
+{
+  "at": "2026-11-30T15:07:25.380463+00:00",
+  "cause": {
+    "id": "strict-record-schema",
+    "type": "migration"
+  },
+  "contribution_id": "closeio--ciso8601/1",
+  "details": {
+    "added": [
+      "fork.upstream_ref",
+      "fork.base_ref"
+    ],
+    "from_state": "upstream_review.waiting_ci",
+    "removed": [],
+    "to_state": "upstream_review.waiting_ci"
+  },
+  "from": {},
+  "kind": "record_fields_migrated",
+  "revision_bumped": false,
+  "run": {
+    "attempt": 1,
+    "id": 46446460812
+  },
+  "schema_version": 1,
+  "sequence": 41,
+  "to": {}
+}
