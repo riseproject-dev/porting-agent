@@ -1,0 +1,30 @@
+{
+  "at": "2026-11-30T18:40:30.274540+00:00",
+  "cause": {
+    "id": "op-301cfef4ab44a7e3722aae0c",
+    "type": "operation"
+  },
+  "contribution_id": "linka-cloud--d2vm/7",
+  "details": {
+    "from_state": "provisioning.idle",
+    "operation": "op-301cfef4ab44a7e3722aae0c",
+    "to_state": "development.fix_needed",
+    "verb": "confirm_provisioning"
+  },
+  "from": {
+    "activity": "idle",
+    "phase": "provisioning"
+  },
+  "kind": "confirm_provisioning",
+  "revision_bumped": false,
+  "run": {
+    "attempt": 1,
+    "id": 46486573680
+  },
+  "schema_version": 1,
+  "sequence": 7,
+  "to": {
+    "activity": "fix_needed",
+    "phase": "development"
+  }
+}
