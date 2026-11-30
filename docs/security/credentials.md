@@ -30,7 +30,7 @@ Their private keys and `ANTHROPIC_API_KEY` are organization secrets selected for
 
 ## Tokens by workflow
 
-Every App token is minted for one purpose, with the narrowest permissions and repositories that purpose needs. A destination token names exactly one fork.
+Every App token is minted for one purpose, with the narrowest permissions and repositories that purpose needs. A destination token names exactly one fork. The workflows that mint one are launched with a `fork` input that only chooses their concurrency group, one per fork; each checks that it names the fork of the committed operation (or record) before it mints a token, and the token's repository still comes from the committed state, never from the input.
 
 | Workflow and job | App | Repository | Permissions | Minted when |
 |:-----------------|:----|:-----------|:------------|:------------|

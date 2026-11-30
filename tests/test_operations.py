@@ -378,7 +378,7 @@ class TestProvisioningLaunch(unittest.TestCase):
         self.assertEqual(event["details"]["charged"], ["operation_launch"])
         self.assertEqual(result.report["provision_requests"],
                          [{"operation_id": op["operation_id"], "contribution_id": rec["contribution_id"],
-                           "attempt": 1}])
+                           "fork": op["target"]["repository"], "attempt": 1}])
 
     def test_a_run_in_flight_holds_the_launches_and_the_exhaustion(self):
         _result, rec, op = self.first()

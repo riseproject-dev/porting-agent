@@ -81,6 +81,7 @@ class TestDurableProvisioningLaunch(unittest.TestCase):
             [{
                 "operation_id": operation["operation_id"],
                 "contribution_id": record["contribution_id"],
+                "fork": operation["target"]["repository"],
                 "attempt": 1,
             }],
         )
@@ -197,7 +198,7 @@ class TestPublicationAndPRContracts(unittest.TestCase):
 
     def test_development_pr_is_same_fork_and_continuations_are_explicit(self):
         dev = workflow("dev-pr.yml")
-        self.assertEqual(dev["concurrency"]["group"], "porting-fork-writer")
+        self.assertEqual(dev["concurrency"]["group"], "porting-fork-writer-${{ inputs.fork }}")
         create_text = str(dev["jobs"]["create"])
         self.assertIn("python -m dev_pr", create_text)
         for name in ("provision.yml", "dev-pr.yml", "publish-retry.yml"):

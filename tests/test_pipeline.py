@@ -276,7 +276,7 @@ class TestPublicationRetry(unittest.TestCase):
         t2 = self.tick(rec, [pub], now=later)                          # same artifact: ignored
         self.assertEqual(t2.report["publication_retries"],
                          [{"type": "retry_publication", "contribution_id": rec["contribution_id"],
-                           "worker_run_id": "4242", "attempt": 2}])
+                           "fork": rec["fork"]["name"], "worker_run_id": "4242", "attempt": 2}])
         self.assertEqual(self.final(t2)["pending_publication"]["attempts"], 1)
         rec2 = rec
         for n, aid in ((2, 2), (3, 3)):

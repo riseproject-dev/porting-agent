@@ -323,7 +323,7 @@ class TestPatchResults(unittest.TestCase):
         out = tick(held, observe=False, now=later)
         self.assertEqual(out.report["publication_retries"],
                          [{"type": "retry_publication", "contribution_id": held["contribution_id"],
-                           "worker_run_id": "555", "attempt": 2}])
+                           "fork": held["fork"]["name"], "worker_run_id": "555", "attempt": 2}])
         launched = final(out, held)
         self.assertEqual(launched["pending_publication"]["attempts"], 1)
         self.assertEqual(launched["pending_publication"]["launched_at"], later.isoformat())
@@ -1322,7 +1322,7 @@ class TestInterruptedRerun(unittest.TestCase):
         self.assertEqual(op["external_ids"]["launch_attempts"], 1)
         self.assertEqual(out.report["dev_pr_requests"],
                          [{"operation_id": op["operation_id"], "contribution_id":
-                           rec["contribution_id"], "attempt": 1}])
+                           rec["contribution_id"], "fork": rec["fork"]["name"], "attempt": 1}])
         [event] = [e for kind, e in out.staged if kind == "events"]
         self.assertEqual(event["details"]["charged"], ["interrupted_reruns"])
         # While the operation is open, interrupted CI changes nothing and the

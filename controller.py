@@ -27,6 +27,7 @@ import collect
 import commands
 import dev_pr
 import engine
+import fork_writer
 import handoff
 import intake
 import isolation
@@ -936,6 +937,7 @@ def tick(*, contributions: dict[str, dict], operations: dict[str, dict], consume
                 res.stage("operations", launched)
                 res.report["handoff_requests"].append({
                     "operation_id": launched["operation_id"], "contribution_id": cid,
+                    "fork": fork_writer.fork_of(c, operation),
                     "kind": "ci_rerun", "attempt": attempts + 1})
                 continue
             if due:
@@ -944,7 +946,7 @@ def tick(*, contributions: dict[str, dict], operations: dict[str, dict], consume
                 res.stage("operations", launched)
                 res.report["dev_pr_requests"].append({
                     "operation_id": launched["operation_id"], "contribution_id": cid,
-                    "attempt": attempts + 1,
+                    "fork": fork_writer.fork_of(c, operation), "attempt": attempts + 1,
                 })
                 break
     for cid, c in list(by_id.items()):
@@ -1656,7 +1658,7 @@ def _launch_handoff(c: dict, by_id: dict, operations: dict, res: TickResult, inp
     operations[op["operation_id"]] = launched
     res.stage("operations", launched)
     rep["handoff_requests"].append({"operation_id": op["operation_id"], "contribution_id": cid,
-                                    "kind": kind, "attempt": launches + 1})
+                                    "fork": fork_writer.fork_of(c, op), "kind": kind, "attempt": launches + 1})
 
 
 def _open_operations(record: dict, operations: dict) -> tuple[str, ...]:
@@ -1682,14 +1684,14 @@ DEVELOPMENT_PR_LAUNCH_EXHAUSTED = lifecycle.DEVELOPMENT_PR_LAUNCH_EXHAUSTED
 # A launched development PR operation whose run is still queued or in
 # progress (or whose run list was not read) is neither launched again nor
 # exhausted for at most this long after its last launch: `dev-pr.yml`
-# shares its concurrency group with the handoff workflow, whose run can
-# hold the group for most of this time.
+# shares its concurrency group, one per fork, with the handoff workflow,
+# whose run can hold the group for most of this time.
 DEV_PR_RUN_SECONDS = 1800
 # A launched fork provisioning operation whose run is still queued or in
 # progress (or whose run list was not read) is neither launched again nor
 # exhausted for at most this long after its last launch: `provision.yml`
-# shares the concurrency group `porting-fork-writer` with the handoff
-# workflow, so its run can be queued behind a handoff run for as long as
+# shares the concurrency group of its fork, `porting-fork-writer-<fork>`,
+# with the handoff workflow, so its run can be queued behind a handoff run for as long as
 # `handoff.RUN_SECONDS`, and then runs for its own timeout (15 minutes).
 PROVISION_RUN_SECONDS = handoff.RUN_SECONDS + 900
 # The bound on re-plans of one development PR intent at one revision.
@@ -1852,7 +1854,7 @@ def _launch_development_pr(c: dict, operation: dict, by_id: dict, operations: di
             _stage(res, by_id, out)
             rep["dev_pr_requests"].append({
                 "operation_id": oid, "contribution_id": cid, "kind": operation["kind"],
-                "attempt": attempts + 1})
+                "fork": fork_writer.fork_of(c, operation), "attempt": attempts + 1})
             return True
         case engine.Take(verb="exhaust_development_pr_launches", refused=refused) \
                 if _refused_by_task_total(refused):
@@ -2019,7 +2021,8 @@ def _launch_provisioning(c: dict, operation: dict, by_id: dict, operations: dict
             res.stage("operations", launched)
             _stage(res, by_id, out)
             res.report["provision_requests"].append({
-                "operation_id": oid, "contribution_id": cid, "attempt": attempts + 1})
+                "operation_id": oid, "contribution_id": cid,
+                "fork": fork_writer.fork_of(c, operation), "attempt": attempts + 1})
             return True
         case engine.Take(verb="require_provisioning_intervention"):
             # The exhausted launches, not while paused, by the row's guard.

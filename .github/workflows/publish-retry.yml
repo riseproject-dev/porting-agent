@@ -32,14 +32,22 @@ on:
         description: Publish attempt number (recorded in the outcome)
         required: true
         type: string
+      fork:
+        description: Fork of the contribution, or - when it has none (checked against the Result's record before any write)
+        required: true
+        type: string
 
 permissions:
   contents: read
   actions: read
 
+# One writer per fork: the runs of one fork wait for each other, in the order
+# they were launched, and never cancel a pending run; other forks run in
+# parallel.
 concurrency:
-  group: porting-fork-writer
+  group: porting-fork-writer-${{ inputs.fork }}
   cancel-in-progress: false
+  queue: max
 
 jobs:
   publish:
@@ -133,6 +141,14 @@ jobs:
             jq '{status:"rejected", failure_class:(.failure_class // "validation"), reason, stage:"preflight"}' \
               ../in/preflight.json > ../in/outcome.json
           fi
+
+      - name: Check that the fork input names the contribution's fork
+        id: fork-input
+        if: steps.result.outputs.publish == 'true' || steps.result.outputs.rerun == 'true'
+        working-directory: control
+        env:
+          FORK: ${{ inputs.fork }}
+        run: uv run --locked python -m fork_writer record --record ../in/record.json --fork "$FORK"
 
       - name: Mint a token for exactly this fork
         id: fork-token

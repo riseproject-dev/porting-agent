@@ -747,8 +747,10 @@ def receipt_problem(record: dict, op: dict, receipt: dict) -> str | None:
 LAUNCHES_SPENT = "launches spent without a receipt"
 # The longest a launched handoff run can stay queued or in progress: the
 # longest job chain of `handoff.yml` (5 + 15 + 5 minutes) behind one running
-# run of the concurrency group `porting-fork-writer` (at most 30 minutes, the
-# chain of `publish-retry.yml`), so 55 minutes, rounded up. The controller
+# run of the concurrency group of its fork, `porting-fork-writer-<fork>`
+# (at most 30 minutes, the chain of `publish-retry.yml`), so 55 minutes,
+# rounded up. A fork has one task or operation at a time per contribution
+# and one contribution per upstream, so one run is all it waits behind. The controller
 # neither launches an attempt again nor closes it as spent while a run of it
 # is in flight or the run list was not read, for at most this long after the
 # last launch. A test pins it against the workflows.

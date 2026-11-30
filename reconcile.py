@@ -41,6 +41,7 @@ import collect
 import controller
 import dev_pr
 import engine
+import fork_writer
 import handoff
 import isolation
 import lifecycle
@@ -3202,6 +3203,7 @@ def _tick(api: collect.Api, snap: Snapshot, *, policy: dict, now: datetime,
                 contributions[key] = changed
                 out.staged.append(("contributions", changed))
                 retries.append({"type": "retry_publication", "contribution_id": c["contribution_id"],
+                                "fork": fork_writer.fork_of(c),
                                 "worker_run_id": pp["worker_run_id"], "attempt": attempt})
     out.report["publication_retries"] = retries
     # 5. The history of every requested task that has none yet, normally

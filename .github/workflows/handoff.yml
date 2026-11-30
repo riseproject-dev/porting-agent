@@ -24,11 +24,19 @@ on:
         description: Controller-recorded handoff operation
         required: true
         type: string
+      fork:
+        description: Fork repository of the operation (checked against the committed state before any write)
+        required: true
+        type: string
 permissions:
   contents: read
+# One writer per fork: the runs of one fork wait for each other, in the order
+# they were launched, and never cancel a pending run; other forks run in
+# parallel.
 concurrency:
-  group: porting-fork-writer
+  group: porting-fork-writer-${{ inputs.fork }}
   cancel-in-progress: false
+  queue: max
 jobs:
   target:
     if: github.ref == 'refs/heads/main'
@@ -49,6 +57,11 @@ jobs:
       - uses: astral-sh/setup-uv@20cfd1bf945f4377ade1205e4dbc17946fc9a30d  # v10.0.1
         with:
           enable-cache: false
+      - name: Check that the fork input names the operation's fork
+        env:
+          OPERATION: ${{ inputs.operation-id }}
+          FORK: ${{ inputs.fork }}
+        run: uv run --locked python -m fork_writer operation --operation-id "$OPERATION" --fork "$FORK"
       - name: Validate the operation and name the one fork it may write
         id: target
         env:

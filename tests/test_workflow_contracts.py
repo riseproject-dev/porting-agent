@@ -21,6 +21,12 @@ ROOT = Path(__file__).parents[1]
 WORKFLOWS = ROOT / ".github/workflows"
 
 
+# The concurrency of the four workflows that write one contribution fork: one
+# group per fork, never cancelling a pending run.
+FORK_WRITER_CONCURRENCY = {"group": "porting-fork-writer-${{ inputs.fork }}",
+                           "cancel-in-progress": False, "queue": "max"}
+
+
 def workflow(name: str) -> dict:
     return yaml.safe_load((WORKFLOWS / name).read_text())
 
@@ -322,7 +328,7 @@ class TestWorkflowContracts(unittest.TestCase):
     def test_handoff_tokens_are_minimal_and_never_face_upstream(self):
         handoff = workflow("handoff.yml")
         self.assertEqual(handoff["permissions"], {"contents": "read"})
-        self.assertEqual(handoff["concurrency"]["group"], "porting-fork-writer")
+        self.assertEqual(handoff["concurrency"], FORK_WRITER_CONCURRENCY)
         jobs = handoff["jobs"]
         self.assertEqual(jobs["target"]["if"], "github.ref == 'refs/heads/main'")
         expected = {
@@ -459,7 +465,7 @@ class TestWorkflowContracts(unittest.TestCase):
                       text)
         self.assertIn('name == "porting-handoff"', text)
         self.assertIn("--handoffs handoffs", text)
-        self.assertIn("jq -r '.handoff_requests[].operation_id' report.json", text)
+        self.assertIn("jq -r '.handoff_requests[] | \"\\(.operation_id) \\(.fork)\"' report.json", text)
 
     def test_provisioning_administration_is_restricted_to_one_verified_fork(self):
         provision = workflow("provision.yml")
@@ -1471,7 +1477,7 @@ class TestHandoffRunObservation(unittest.TestCase):
         for path in sorted(WORKFLOWS.glob("*.yml")):
             data = yaml.safe_load(path.read_text())
             concurrency = (data or {}).get("concurrency")
-            if isinstance(concurrency, dict) and concurrency.get("group") == "porting-fork-writer":
+            if isinstance(concurrency, dict) and concurrency.get("group") == FORK_WRITER_CONCURRENCY["group"]:
                 group[path.name] = data
         self.assertIn("handoff.yml", group)
         for name, data in group.items():
@@ -1570,3 +1576,41 @@ class TestHandoffRunObservation(unittest.TestCase):
             self.assertEqual(reconcile._handoff_runs(str(path)), {op: 9})
             path.write_text("[]")
             self.assertEqual(reconcile._handoff_runs(str(path)), {})
+
+
+class TestForkWriterGroups(unittest.TestCase):
+    WRITERS = ("provision.yml", "handoff.yml", "dev-pr.yml", "publish-retry.yml")
+
+    def test_every_fork_writer_serializes_per_fork_without_cancelling(self):
+        for name in self.WRITERS:
+            with self.subTest(name):
+                data = workflow(name)
+                self.assertEqual(data["concurrency"], FORK_WRITER_CONCURRENCY)
+                fork = data[True]["workflow_dispatch"]["inputs"]["fork"]
+                self.assertEqual((fork["required"], fork["type"]), (True, "string"))
+
+    def test_every_fork_writer_checks_its_fork_input_before_any_write(self):
+        for name in self.WRITERS:
+            with self.subTest(name):
+                data = workflow(name)
+                first = [job for job in data["jobs"].values()
+                         if "continuation" not in job.get("name", "")][0]
+                steps = first["steps"]
+                check = next(i for i, step in enumerate(steps)
+                             if "python -m fork_writer" in (step.get("run") or ""))
+                self.assertEqual(steps[check]["env"]["FORK"], "${{ inputs.fork }}")
+                tokens = [i for i, step in enumerate(steps)
+                          if "create-github-app-token" in (step.get("uses") or "")]
+                self.assertTrue(all(check < i for i in tokens), name)
+
+    def test_the_controller_passes_the_fork_of_each_request(self):
+        steps = workflow("controller.yml")["jobs"]["reconcile"]["steps"]
+        by_name = {step.get("name"): step.get("run", "") for step in steps}
+        for step, field in (("Launch durable fork provisioning operations", ".provision_requests[]"),
+                            ("Launch due publication retries", ".publication_retries[]"),
+                            ("Launch durable development PR operations", ".dev_pr_requests[]"),
+                            ("Launch durable handoff operations", ".handoff_requests[]")):
+            with self.subTest(step):
+                self.assertIn(field, by_name[step])
+                self.assertIn(".fork", by_name[step])
+                self.assertIn('-f fork="$fork"', by_name[step])

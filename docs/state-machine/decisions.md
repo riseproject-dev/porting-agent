@@ -1595,6 +1595,29 @@ flowchart TB
     release_wait_waiting_human -->|resume_release_observation<br/>/upstreaming resume| release_wait_idle
 ```
 
+### O45. Fork writers serialize per fork and never cancel a queued run
+
+How do the trusted workflows that write a contribution fork wait for each other?
+
+**Decision.** Fork Provisioning, Development PR, Handoff and Publish Retry shared one concurrency group for every fork, with GitHub's single pending slot, so a second queued run cancelled the earlier queued one and a launch was lost until the controller launched it again. The group is now `porting-fork-writer-<fork>` with `queue: max`: the runs of one fork wait in the order they were launched and none is cancelled, and the runs of different forks do not wait for each other. The controller passes the fork of the operation (or of the record, for a publication retry) as the `fork` input, and each workflow checks it against the committed state before it mints a token. No row, budget, or record field changes.
+
+```mermaid
+flowchart TB
+    subgraph provisioning["provisioning"]
+        provisioning_idle["provisioning.idle"]
+    end
+    subgraph development["development"]
+        development_waiting_ci["development.waiting_ci"]
+    end
+    subgraph handoff["handoff"]
+        handoff_building_upstream_branch["handoff.building_upstream_branch"]
+    end
+
+    provisioning_idle ==>|start_operation| provisioning_idle
+    development_waiting_ci ==>|launch_development_pr| development_waiting_ci
+    handoff_building_upstream_branch -->|retry_upstream_branch| handoff_building_upstream_branch
+```
+
 ## Further settled changes
 
 ### Plan refresh after a stop

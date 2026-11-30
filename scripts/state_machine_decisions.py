@@ -3038,6 +3038,25 @@ SETTLED_OPEN_ITEMS: tuple[Item, ...] = (
         highlighted=(("release_wait.idle", "record_release_incomplete"),
                      ("release_wait.idle", "verify_release")),
     ),
+    Item(
+        "Fork writers serialize per fork and never cancel a queued run",
+        "How do the trusted workflows that write a contribution fork wait for each other?",
+        "Fork Provisioning, Development PR, Handoff and Publish Retry shared one concurrency "
+        "group for every fork, with GitHub's single pending slot, so a second queued run "
+        "cancelled the earlier queued one and a launch was lost until the controller "
+        "launched it again. The group is now `porting-fork-writer-<fork>` with `queue: max`: "
+        "the runs of one fork wait in the order they were launched and none is cancelled, and "
+        "the runs of different forks do not wait for each other. The controller passes the "
+        "fork of the operation (or of the record, for a publication retry) as the `fork` "
+        "input, and each workflow checks it against the committed state before it mints a "
+        "token. No row, budget, or record field changes.",
+        ("provisioning.idle", "development.waiting_ci", "handoff.building_upstream_branch"),
+        edges=(("provisioning.idle", "start_operation"),
+               ("development.waiting_ci", "launch_development_pr"),
+               ("handoff.building_upstream_branch", "retry_upstream_branch")),
+        highlighted=(("provisioning.idle", "start_operation"),
+                     ("development.waiting_ci", "launch_development_pr")),
+    ),
 )
 
 OPEN_ITEMS: tuple[Item, ...] = ()
