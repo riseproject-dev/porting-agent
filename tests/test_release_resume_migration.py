@@ -3,7 +3,7 @@
 """The record migration that returns a contribution without a PyPI contract
 from the release wait for a human to the observation.
 
-The live ``luhenry--d2vm/3`` (Go, merged as luhenry/d2vm#1, event 73) took
+The live ``sample-dev--widget/3`` (Go, merged as sample-dev/widget#1, event 73) took
 `require_release_intervention` with the pending action
 `release_contract_missing` (event 74): it names no target contract, and the
 observation then read PyPI only. The migration returns it to
@@ -22,11 +22,11 @@ import state
 import status_ledger
 from tests.helpers import policy
 
-FIXTURE = Path(__file__).parent / "fixtures/live-d2vm-release"
+FIXTURE = Path(__file__).parent / "fixtures/live-widget-release"
 POLICY = policy()
 NOW = "2026-11-27T09:00:00+00:00"
-CID = "luhenry--d2vm/3"
-PATH = ".state/contributions/luhenry--d2vm--3.json"
+CID = "sample-dev--widget/3"
+PATH = ".state/contributions/sample-dev--widget--3.json"
 
 
 class TestReleaseResumeMigration(unittest.TestCase):
@@ -35,7 +35,7 @@ class TestReleaseResumeMigration(unittest.TestCase):
         self.addCleanup(tmp.cleanup)
         self.root = Path(tmp.name)
         self.live = json.loads((FIXTURE / "contribution.json").read_text())
-        shutil.copytree(FIXTURE / "events", self.root / ".state/events/luhenry--d2vm--3")
+        shutil.copytree(FIXTURE / "events", self.root / ".state/events/sample-dev--widget--3")
         self.write(self.live)
 
     def write(self, record):
@@ -53,7 +53,7 @@ class TestReleaseResumeMigration(unittest.TestCase):
         self.assertEqual(engine.state_key(self.live), "release_wait.waiting_human")
         self.assertEqual(self.live["pending_human_action"]["kind"], "release_contract_missing")
         self.assertIsNone(self.live["target_contract_id"])
-        self.assertEqual(self.live["upstream"]["full_name"], "luhenry/d2vm")
+        self.assertEqual(self.live["upstream"]["full_name"], "sample-dev/widget")
         self.assertEqual(state.pending_record_migrations(self.root, POLICY), [PATH])
 
     def test_it_returns_to_the_observation_with_an_event(self):

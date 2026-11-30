@@ -1,9 +1,9 @@
 # SPDX-FileCopyrightText: 2026 The RISE Project
 # SPDX-License-Identifier: MIT
-"""luhenry--d2vm/3 stalled: worker run 45397386038 failed at "Start MCP
+"""sample-dev--widget/3 stalled: worker run 45397386038 failed at "Start MCP
 Gateway", before its agent, and the controller neither relaunched nor woke.
 The record is the one committed at 9a2e00e (`development.agent_running`,
-a task `luhenry--d2vm/3@g1.r6:development_repair`, 4 attempts used); the queue
+a task `sample-dev--widget/3@g1.r6:development_repair`, 4 attempts used); the queue
 holds the task available for attempt 2 of 3 after the cancelled Claim of
 that run."""
 
@@ -24,7 +24,7 @@ import reconcile
 import tasks
 from tests.helpers import policy, take
 
-FIXTURE = Path(__file__).resolve().parent / "fixtures" / "live-d2vm-gateway"
+FIXTURE = Path(__file__).resolve().parent / "fixtures" / "live-widget-gateway"
 RECORD = json.loads((FIXTURE / "contribution.json").read_text())
 GRAPH = tasks.graph_id(RECORD["active_task"]["dedupe_key"])
 RETRY_AT = datetime(2026, 11, 24, 12, 54, 34, tzinfo=timezone.utc)
@@ -74,7 +74,7 @@ def recover(now, *, state="available", failures=None, pipeline=V1, manual=False,
 class TestTheStall(unittest.TestCase):
     def test_the_fixture_is_the_incident(self):
         self.assertEqual(RECORD["active_task"]["dedupe_key"],
-                         "luhenry--d2vm/3@g1.r6:development_repair")
+                         "sample-dev--widget/3@g1.r6:development_repair")
         self.assertEqual(RECORD["budget"]["attempts_used"], 4)
         self.assertEqual(queue_result.work_claim_runs(projection()), {GRAPH: ["45397386038"]})
         run = json.loads((FIXTURE / "worker-run-45397386038.json").read_text())
@@ -245,7 +245,7 @@ class TestTheStall(unittest.TestCase):
         self.assertEqual(len(relaunch), 1)
         self.assertEqual(new["revision"], RECORD["revision"] + 1)
         self.assertEqual(new["active_task"]["dedupe_key"],
-                         "luhenry--d2vm/3@g1.r7:development_repair")
+                         "sample-dev--widget/3@g1.r7:development_repair")
         # The budgets are those of the record, and so are the attempts used.
         self.assertEqual(new["budget"], RECORD["budget"])
         self.assertEqual(new["active_task"]["attempt"], RECORD["active_task"]["attempt"])
@@ -383,7 +383,7 @@ class TestTheRow(unittest.TestCase):
     FACTS = {"task_terminal_without_result", "pipeline_failure", "pipeline_failure_cleared"}
 
     def fresh(self):
-        aw = dict(RECORD["active_task"], dedupe_key="luhenry--d2vm/3@g1.r7:development_repair",
+        aw = dict(RECORD["active_task"], dedupe_key="sample-dev--widget/3@g1.r7:development_repair",
                   revision=7)
         return {"active_task": aw}
 
@@ -396,7 +396,7 @@ class TestTheRow(unittest.TestCase):
         self.assertEqual(out.record["revision"], RECORD["revision"] + 1)
         self.assertEqual(out.record["budget"], RECORD["budget"])
         self.assertEqual(out.record["active_task"]["dedupe_key"],
-                         "luhenry--d2vm/3@g1.r7:development_repair")
+                         "sample-dev--widget/3@g1.r7:development_repair")
         self.assertEqual(out.record["active_task"]["feedback_evidence_ids"],
                          RECORD["active_task"]["feedback_evidence_ids"])
 

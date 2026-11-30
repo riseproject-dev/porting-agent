@@ -4,7 +4,7 @@
 
 ``tests/fixtures/task-rename`` is the committed `.state` of the control
 repository as the controller left it before the unit it requests was named a
-task instead of Work: the contribution `luhenry--d2vm/3` holds a requested
+task instead of Work: the contribution `sample-dev--widget/3` holds a requested
 `development_repair` task in `active_work`, and `closeio--ciso8601/1` holds
 none. The controller rewrites both by itself, in one evented state-only
 commit, and changes nothing but the names: the task in flight keeps its
@@ -42,13 +42,13 @@ from tests.test_task_identity import result
 
 FIXTURES = Path(__file__).parent / "fixtures" / "task-rename"
 NOW = "2026-11-24T18:00:00+00:00"
-D2VM = ".state/contributions/luhenry--d2vm--3.json"
+WIDGET = ".state/contributions/sample-dev--widget--3.json"
 CISO = ".state/contributions/closeio--ciso8601--1.json"
-D2VM_EVENT = ".state/events/luhenry--d2vm--3/00000051.json"
+WIDGET_EVENT = ".state/events/sample-dev--widget--3/00000051.json"
 CISO_EVENT = ".state/events/closeio--ciso8601--1/00000032.json"
-CONTRIBUTIONS = (CISO, D2VM)
-MIGRATED = sorted([*CONTRIBUTIONS, D2VM_EVENT, CISO_EVENT])
-IN_FLIGHT = "luhenry--d2vm/3@g1.r13:development_repair"
+CONTRIBUTIONS = (CISO, WIDGET)
+MIGRATED = sorted([*CONTRIBUTIONS, WIDGET_EVENT, CISO_EVENT])
+IN_FLIGHT = "sample-dev--widget/3@g1.r13:development_repair"
 
 
 def fixture(rel: str) -> dict:
@@ -90,7 +90,7 @@ class StateCopy(unittest.TestCase):
 
 class TestTheRecordMigratesOnce(StateCopy):
     def test_the_fixture_is_the_live_state_before_the_rename(self):
-        record = fixture(D2VM)
+        record = fixture(WIDGET)
         self.assertEqual((engine.state_key(record), record["revision"], record["generation"]),
                          ("development.agent_running", 13, 1))
         self.assertEqual((record["active_work"]["task"], record["active_work"]["dedupe_key"],
@@ -114,17 +114,17 @@ class TestTheRecordMigratesOnce(StateCopy):
             self.assertEqual(self.read(rel), renamed(fixture(rel)), rel)
         # The task in flight is the same task: its identity, kind, attempt,
         # deadline, and graph are untouched.
-        before, after = fixture(D2VM)["active_work"], self.read(D2VM)["active_task"]
+        before, after = fixture(WIDGET)["active_work"], self.read(WIDGET)["active_task"]
         self.assertEqual(after, dict(before, charged=["task_total"]))
         self.assertEqual(before["charged"], ["work_total"])
         self.assertEqual(tasks.graph_id(after["dedupe_key"]), tasks.graph_id(IN_FLIGHT))
-        self.assertEqual(self.read(D2VM)["updated_at"], fixture(D2VM)["updated_at"])
+        self.assertEqual(self.read(WIDGET)["updated_at"], fixture(WIDGET)["updated_at"])
 
     def test_one_event_per_record_names_what_it_renamed(self):
         state.apply_pending_record_migrations(self.repo, self.p, now=NOW)
-        renamed_places = {D2VM: ["active_work", "active_work.charged=work_total"],
+        renamed_places = {WIDGET: ["active_work", "active_work.charged=work_total"],
                           CISO: ["active_work"]}
-        for rel, event_path in ((D2VM, D2VM_EVENT), (CISO, CISO_EVENT)):
+        for rel, event_path in ((WIDGET, WIDGET_EVENT), (CISO, CISO_EVENT)):
             event = self.read(event_path)
             self.assertEqual((event["kind"], event["cause"], event["from"], event["to"],
                               event["revision_bumped"], event["at"]),
@@ -136,7 +136,7 @@ class TestTheRecordMigratesOnce(StateCopy):
                 "to_state": engine.state_key(fixture(rel)), "renamed": renamed_places[rel],
                 "evidence": [], "projects": []})
             self.assertEqual(event["contribution_id"], fixture(rel)["contribution_id"])
-        self.assertFalse(status_ledger.notifies(self.read(D2VM_EVENT), "development.agent_running",
+        self.assertFalse(status_ledger.notifies(self.read(WIDGET_EVENT), "development.agent_running",
                                                 "development.agent_running"))
 
     def test_the_events_and_the_other_state_are_never_rewritten(self):
@@ -144,7 +144,7 @@ class TestTheRecordMigratesOnce(StateCopy):
         modified = git(self.repo, "diff", "--name-only").split("\n")
         added = git(self.repo, "ls-files", "--others", "--exclude-standard").split("\n")
         self.assertEqual(sorted(modified), sorted(CONTRIBUTIONS))
-        self.assertEqual(sorted(added), sorted([D2VM_EVENT, CISO_EVENT]))
+        self.assertEqual(sorted(added), sorted([WIDGET_EVENT, CISO_EVENT]))
 
     def test_the_migration_is_idempotent(self):
         state.apply_pending_record_migrations(self.repo, self.p, now=NOW)
@@ -168,7 +168,7 @@ class TestTheRecordMigratesOnce(StateCopy):
         written = json.loads(report.read_text())
         self.assertEqual(sorted(written["written"]), MIGRATED)
         self.assertEqual(written["requested_effects"], [])
-        self.assertEqual(self.read(D2VM)["active_task"]["dedupe_key"], IN_FLIGHT)
+        self.assertEqual(self.read(WIDGET)["active_task"]["dedupe_key"], IN_FLIGHT)
 
     def test_the_state_publisher_accepts_the_migration_commit(self):
         state.apply_pending_record_migrations(self.repo, self.p, now=NOW)
@@ -177,16 +177,16 @@ class TestTheRecordMigratesOnce(StateCopy):
         self.assertTrue(report.ok, report.problems)
         self.assertEqual(sorted(report.changed), MIGRATED)
         # Writing the historic name again is refused by the same final check.
-        (self.repo / D2VM).write_text(canonical_json(fixture(D2VM)))
+        (self.repo / WIDGET).write_text(canonical_json(fixture(WIDGET)))
         old = self.commit("old")
         problems = state.validate_state_diff(self.repo, candidate, old, self.p).problems
         self.assertTrue(any("awaits the record migration" in p for p in problems), problems)
 
     def test_a_field_under_both_names_fails_closed(self):
-        record = dict(fixture(D2VM), active_task=None)
+        record = dict(fixture(WIDGET), active_task=None)
         with self.assertRaises(state.StateError):
             state.migrate_names("contributions", record)
-        (self.repo / D2VM).write_text(canonical_json(record))
+        (self.repo / WIDGET).write_text(canonical_json(record))
         with self.assertRaises(state.StateError):
             state.pending_record_migrations(self.repo, self.p)
 
@@ -195,7 +195,7 @@ class TestTheOtherStoredNames(unittest.TestCase):
     """The key of the held patch and the values of the pending action."""
 
     def record(self, **fields):
-        return dict(fixture(D2VM), **fields)
+        return dict(fixture(WIDGET), **fields)
 
     def test_the_pending_action_values_are_renamed(self):
         pending = {"kind": "work_failed", "requested_at": NOW, "reminded_at": None,
@@ -232,7 +232,7 @@ class TestTheOtherStoredNames(unittest.TestCase):
                                   "pending_human_action.credit=work_total"])
 
     def test_the_current_names_are_left_alone(self):
-        current = renamed(fixture(D2VM))
+        current = renamed(fixture(WIDGET))
         self.assertEqual(state.migrate_names("contributions", current), (current, []))
 
     def test_every_renamed_name_is_read_under_its_current_name(self):
@@ -246,10 +246,10 @@ class TestTheOtherStoredNames(unittest.TestCase):
         self.assertTrue({"task_total", "task_recovery"} <= set(lifecycle.BUDGETS))
 
     def test_a_historic_event_is_read_under_the_current_verb(self):
-        event = fixture(".state/events/luhenry--d2vm--3/00000039.json")
+        event = fixture(".state/events/sample-dev--widget--3/00000039.json")
         event = dict(event, kind="allocate_work_retry",
                      details=dict(event["details"], verb="allocate_work_retry"))
-        text = status_ledger.table_message(event, renamed(fixture(D2VM)))
+        text = status_ledger.table_message(event, renamed(fixture(WIDGET)))
         self.assertTrue(text.startswith("`allocate_task_retry` "), text)
         # The event itself is never rewritten.
         self.assertEqual(event["kind"], "allocate_work_retry")
@@ -268,22 +268,22 @@ class TestAnInFlightTaskStillFoldsItsResult(StateCopy):
         return final(output, record), [e["kind"] for e in events_of(output)]
 
     def test_the_result_folds_before_and_after_the_migration(self):
-        before = state.StateStore(self.repo, self.p).load_all("contributions")[D2VM]
+        before = state.StateStore(self.repo, self.p).load_all("contributions")[WIDGET]
         self.assertEqual(before["active_task"]["dedupe_key"], IN_FLIGHT)
         folded_before = self.folded(before)
         self.assertIsNone(folded_before[0]["active_task"])
         state.apply_pending_record_migrations(self.repo, self.p, now=NOW)
         self.commit()
-        after = state.StateStore(self.repo, self.p).load_all("contributions")[D2VM]
-        self.assertEqual(after, self.read(D2VM))
+        after = state.StateStore(self.repo, self.p).load_all("contributions")[WIDGET]
+        self.assertEqual(after, self.read(WIDGET))
         self.assertEqual(after, before)
         self.assertEqual(self.folded(after), folded_before)
 
     def test_a_result_of_another_task_is_still_late(self):
-        record = state.StateStore(self.repo, self.p).load_all("contributions")[D2VM]
+        record = state.StateStore(self.repo, self.p).load_all("contributions")[WIDGET]
         pub = result(record, "published")
         pub["task"].update(generation=1, revision=13,
-                           dedupe_key="luhenry--d2vm/3@g1.r13:development_patch")
+                           dedupe_key="sample-dev--widget/3@g1.r13:development_patch")
         self.assertEqual(reconcile.result_mismatch(record, pub),
                          "late Result without matching a requested task")
 
@@ -322,13 +322,13 @@ class TestTheDispatcherReadsTheRecord(StateCopy):
         # The task in flight is read from the record, which the dispatcher
         # reports instead of failing on it.
         self.assertEqual([(d["contribution"], d["task"]) for d in after["deferred"]],
-                         [("luhenry--d2vm/3", "development_repair")])
+                         [("sample-dev--widget/3", "development_repair")])
 
     def test_the_plan_is_the_same_before_and_after_the_migration(self):
         self.assertEqual(state.pending_record_migrations(self.repo, self.p), sorted(CONTRIBUTIONS))
         before, plan_before = self.plan()
         self.assertEqual([(s["contribution"], s["task"]) for s in before["selected"]],
-                         [("luhenry--d2vm/3", "development_repair")], before)
+                         [("sample-dev--widget/3", "development_repair")], before)
         state.apply_pending_record_migrations(self.repo, self.p, now=NOW)
         self.commit()
         self.assertEqual(state.pending_record_migrations(self.repo, self.p), [])
@@ -352,7 +352,7 @@ class TestThePublishJobReadsTheRecord(StateCopy):
     def test_publication_check_passes_on_an_old_named_record_written_through_write_record(self):
         import artifact
         import lifecycle
-        raw = self.read(D2VM)
+        raw = self.read(WIDGET)
         self.assertIn("active_work", raw)
         task = {"contribution_id": raw["contribution_id"]}
         out = self.repo / "artifact"

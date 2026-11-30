@@ -6,7 +6,7 @@ payload names.
 Since the queue payload carries a reference to the task file instead of the
 task, the gate that took the claim's payload as the task refused every plan
 ("task has no frozen tracking-issue description and URL"), and the planner
-runs of ``linka-cloud--d2vm/6`` (46398533646, 46401857570, 46404715610) failed
+runs of ``example-org--widget/6`` (46398533646, 46401857570, 46404715610) failed
 after their agent succeeded. These tests run the gate on the payload and the
 task file as the controller builds them (``task_build``, ``tasks.queue_payload``)
 for that live contribution."""
@@ -32,10 +32,10 @@ import tasks
 from tests import test_plan_gate as gate
 from tests.helpers import policy
 
-FIXTURE = Path(__file__).parent / "fixtures" / "live-d2vm-plan-gate"
+FIXTURE = Path(__file__).parent / "fixtures" / "live-widget-plan-gate"
 POLICY = policy()
 COMMIT = "d" * 40
-CID = "linka-cloud--d2vm/6"
+CID = "example-org--widget/6"
 ISSUE = "https://github.com/riseproject-dev/porting-agent/issues/6"
 
 

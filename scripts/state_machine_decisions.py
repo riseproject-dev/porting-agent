@@ -2010,7 +2010,7 @@ FURTHER_CHANGES: tuple[Item, ...] = (
         "A paused record is healed by the first tick after "
         "its resume. Nothing is added to `state.validate`, so one broken record never blocks "
         "the commit of the others; every other row refuses it (`source_invalid`). The live "
-        "record luhenry--d2vm/3 (paused by the controller in `development.waiting_ci` at "
+        "record sample-dev--widget/3 (paused by the controller in `development.waiting_ci` at "
         "revision 4 without a PR) heals this way in its first tick, with no hand edit: it "
         "resumes, and its development PR is planned and launched in that tick.",
         ("development.waiting_ci", "development.waiting_human", "development.fix_needed"),
@@ -2155,7 +2155,7 @@ FURTHER_CHANGES: tuple[Item, ...] = (
         "when every job of the latest attempt of every workflow run on the head executed and "
         "passed, and at least one job executed (`ci_evidence.evaluate`); the default pattern "
         "`riscv64` is gone, since it stranded a project whose jobs carry no such name "
-        "(`luhenry--d2vm/3` waited forever with passing CI). A skipped, neutral or stale job is "
+        "(`sample-dev--widget/3` waited forever with passing CI). A skipped, neutral or stale job is "
         "ignored, as a job no pattern names always was; a cancelled job, or one that lost its "
         "runner, did not execute and is interrupted (`not_executed`), so a part-cancelled run "
         "never passes; a publishing job never counts. The rule holds wherever CI on a head is "

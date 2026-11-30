@@ -279,7 +279,7 @@ class TestPatchResults(unittest.TestCase):
         """A published patch adds to `scope_paths` only the files no admitted
         path matches; an extension that would leave the scope invalid is
         named in the event and not recorded, and the Result is folded."""
-        scope = ["cmd/d2vm/*", "pkg/qemu/*", "Makefile", "go.mod"] + [
+        scope = ["cmd/widget/*", "pkg/qemu/*", "Makefile", "go.mod"] + [
             f"pkg/part{i}/*" for i in range(26)]
         self.assertEqual(len(scope), 30)
 
@@ -294,11 +294,11 @@ class TestPatchResults(unittest.TestCase):
             return new, event
 
         rec = dict(running(), scope_paths=list(scope))
-        new, event = fold(rec, ["cmd/d2vm/main.go", "pkg/qemu/run.go", "Makefile",
+        new, event = fold(rec, ["cmd/widget/main.go", "pkg/qemu/run.go", "Makefile",
                                 "pkg/part3/x.go"])
         self.assertEqual(new["scope_paths"], scope)
         self.assertNotIn("scope_extension", event["details"])
-        new, event = fold(rec, ["cmd/d2vm/main.go", "docs/riscv64.md", "docs/riscv64.md"])
+        new, event = fold(rec, ["cmd/widget/main.go", "docs/riscv64.md", "docs/riscv64.md"])
         self.assertEqual(new["scope_paths"], scope + ["docs/riscv64.md"])
         self.assertEqual(event["details"]["scope_extension"], ["docs/riscv64.md"])
         full = scope + [f"pkg/more{i}/*" for i in range(common.SCOPE_PATHS_MAX - len(scope))]

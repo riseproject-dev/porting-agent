@@ -4,7 +4,7 @@
 the record stores them, and a published patch widens the scope only by the
 files no scope path matches.
 
-The live ``luhenry--d2vm/3`` record paused with a ``SchemaError`` when its
+The live ``sample-dev--widget/3`` record paused with a ``SchemaError`` when its
 publication was folded: the fold appended every published file to the 30
 admitted scope paths, also the files a glob of the scope already matched
 (``pkg/qemu/qemu.go`` under ``pkg/qemu/*``), and the record schema refused the
@@ -24,19 +24,19 @@ from tests import helpers
 from tests.test_development_table import NOW, POLICY, publication
 from tests.test_development_table import running as _running
 
-# The admitted scope and the published files of luhenry--d2vm/3, revision 3.
-D2VM_SCOPE = [
+# The admitted scope and the published files of sample-dev--widget/3, revision 3.
+WIDGET_SCOPE = [
     ".github/workflows/*", ".goreleaser.yaml", "Makefile", "Dockerfile", "README.md",
     ".gitignore", "builder.go", "bootloader.go", "grub.go", "grub_bios.go", "grub_efi.go",
     "grub_common.go", "syslinux.go", "config.go", "config_test.go", "dockerfile.go",
     "docker_image_test.go", "version.go", "convert.go", "convert_options.go",
-    "container_disk.go", "qemu.sh", "cmd/d2vm/*", "cmd/d2vm/run/*", "pkg/qemu/*",
+    "container_disk.go", "qemu.sh", "cmd/widget/*", "cmd/widget/run/*", "pkg/qemu/*",
     "pkg/docker/*", "templates/*", "e2e/*", "docs/content/*", "docs/content/reference/*",
 ]
-D2VM_CHANGED = [
+WIDGET_CHANGED = [
     ".github/workflows/ci.yaml", ".goreleaser.yaml", "Makefile", "README.md", "builder.go",
-    "cmd/d2vm/flags.go", "cmd/d2vm/run/qemu.go", "docs/content/reference/d2vm_build.md",
-    "docs/content/reference/d2vm_convert.md", "docs/content/reference/d2vm_run_qemu.md",
+    "cmd/widget/flags.go", "cmd/widget/run/qemu.go", "docs/content/reference/widget_build.md",
+    "docs/content/reference/widget_convert.md", "docs/content/reference/widget_run_qemu.md",
     "e2e/e2e_test.go", "pkg/qemu/qemu.go", "templates/debian.Dockerfile",
     "templates/ubuntu.Dockerfile",
 ]
@@ -64,7 +64,7 @@ class TestBoundsAgree(unittest.TestCase):
                 self.assertEqual(array["items"]["minLength"], 1)
 
     def test_a_scope_the_gate_admits_is_a_scope_the_record_stores(self):
-        rec = running(D2VM_SCOPE)
+        rec = running(WIDGET_SCOPE)
         for size in (1, SCOPE_PATHS_MAX):
             paths = [f"dir{i}/*" for i in range(size)]
             validate_scope_paths(paths)
@@ -80,19 +80,19 @@ class TestBoundsAgree(unittest.TestCase):
         with self.assertRaises(schemas.SchemaError):
             schemas.validate("contribution", dict(rec, scope_paths=[long]))
 
-    def test_the_d2vm_scope_is_a_valid_scope(self):
-        self.assertEqual(validate_scope_paths(D2VM_SCOPE), D2VM_SCOPE)
+    def test_the_widget_scope_is_a_valid_scope(self):
+        self.assertEqual(validate_scope_paths(WIDGET_SCOPE), WIDGET_SCOPE)
 
 
 class TestWidening(unittest.TestCase):
     def test_files_the_scope_matches_add_nothing(self):
-        self.assertEqual(widen_scope(D2VM_SCOPE, D2VM_CHANGED), D2VM_SCOPE)
+        self.assertEqual(widen_scope(WIDGET_SCOPE, WIDGET_CHANGED), WIDGET_SCOPE)
 
     def test_a_glob_matches_below_its_directory_as_everywhere(self):
         # `fnmatchcase`, the rule of the worker gate, the plan gate, and the
         # publisher, lets `*` match `/`.
-        self.assertTrue(common.scope_covers("cmd/d2vm/run/qemu.go", ["cmd/d2vm/*"]))
-        self.assertFalse(common.scope_covers("cmd/other.go", ["cmd/d2vm/*"]))
+        self.assertTrue(common.scope_covers("cmd/widget/run/qemu.go", ["cmd/widget/*"]))
+        self.assertFalse(common.scope_covers("cmd/other.go", ["cmd/widget/*"]))
 
     def test_unmatched_files_join_as_exact_paths_once(self):
         self.assertEqual(widen_scope(["a/*", "b"], ["a/x", "c", "b", "c", "d/e"]),
@@ -112,12 +112,12 @@ class TestTheFold(unittest.TestCase):
                       operation={"operation_id": "op-1", "proposed": {"changed_files": changed}}),
             now=NOW, policy=POLICY, worker_run_id="555")
 
-    def test_the_d2vm_publication_folds_with_its_scope_unchanged(self):
-        rec = running(D2VM_SCOPE)
-        new, staged = self.publish(rec, D2VM_CHANGED)
+    def test_the_widget_publication_folds_with_its_scope_unchanged(self):
+        rec = running(WIDGET_SCOPE)
+        new, staged = self.publish(rec, WIDGET_CHANGED)
         self.assertEqual([e["kind"] for kind, e in staged if kind == "events"],
                          ["record_publish_success"])
-        self.assertEqual(new["scope_paths"], D2VM_SCOPE)
+        self.assertEqual(new["scope_paths"], WIDGET_SCOPE)
         self.assertEqual(new["activity"], "waiting_ci")
 
     def test_a_scope_that_cannot_widen_is_kept_and_the_event_says_why(self):

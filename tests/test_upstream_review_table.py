@@ -891,7 +891,7 @@ class TestGithubRelease(unittest.TestCase):
             self.assertIsNone(final(out, rec)["pending_human_action"])
 
     def test_a_release_with_a_linux_riscv64_asset_is_verified(self):
-        rec, out = self.run_tick([self.gh("v1.1.0", "d2vm_1.1.0_Linux_RISCV64.tar.gz")],
+        rec, out = self.run_tick([self.gh("v1.1.0", "widget_1.1.0_Linux_RISCV64.tar.gz")],
                                  {"v1.1.0": True})
         self.assertEqual(kinds(out), ["verify_release"])
         after = final(out, rec)
@@ -900,7 +900,7 @@ class TestGithubRelease(unittest.TestCase):
         self.assertEqual(after["release_acceptance"]["evidence_id"], ev["evidence_id"])
         self.assertEqual(ev["data"]["channel"], "github_release")
         self.assertEqual(ev["data"]["releases"], {"example/proj": "v1.1.0"})
-        self.assertEqual(ev["data"]["assets"], ["d2vm_1.1.0_Linux_RISCV64.tar.gz"])
+        self.assertEqual(ev["data"]["assets"], ["widget_1.1.0_Linux_RISCV64.tar.gz"])
 
     def test_a_release_without_such_an_asset_is_incomplete_once(self):
         releases = [self.gh("v1.1.0", "x_linux_amd64.tgz", "x_darwin_riscv64.tgz",

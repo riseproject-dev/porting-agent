@@ -4,7 +4,7 @@
 
 The fixtures are the replayed ledger and the waiting record of the live
 case: the planner profile was renamed from `investigator`, so gh-aw refused
-every dispatch of `luhenry--d2vm/3` and dispatch recovery waited for a human.
+every dispatch of `sample-dev--widget/3` and dispatch recovery waited for a human.
 """
 
 from __future__ import annotations

@@ -35,14 +35,14 @@ from tests.helpers import git, init_repo, policy
 FIXTURES = Path(__file__).parent / "fixtures" / "plan-rename"
 NOW = "2026-11-23T20:00:00+00:00"
 LIVE = ".state/contributions/closeio--ciso8601--1.json"
-PARKED = ".state/contributions/luhenry--d2vm--3.json"
+PARKED = ".state/contributions/sample-dev--widget--3.json"
 LIVE_PLAN = ".state/evidence/dossier-closeio--ciso8601--1-r2.json"
-PARKED_PLAN = ".state/evidence/dossier-luhenry--d2vm--3-r0.json"
-PROJECTS = (".state/projects/closeio--ciso8601.json", ".state/projects/luhenry--d2vm.json")
+PARKED_PLAN = ".state/evidence/dossier-sample-dev--widget--3-r0.json"
+PROJECTS = (".state/projects/closeio--ciso8601.json", ".state/projects/sample-dev--widget.json")
 LIVE_EVENT = ".state/events/closeio--ciso8601--1/00000000.json"
-PARKED_EVENT = ".state/events/luhenry--d2vm--3/00000004.json"
+PARKED_EVENT = ".state/events/sample-dev--widget--3/00000004.json"
 LIVE_TASK_EVENT = ".state/events/closeio--ciso8601--1/00000001.json"
-PARKED_TASK_EVENT = ".state/events/luhenry--d2vm--3/00000005.json"
+PARKED_TASK_EVENT = ".state/events/sample-dev--widget--3/00000005.json"
 MIGRATED = sorted([LIVE, PARKED, LIVE_PLAN, PARKED_PLAN, *PROJECTS, LIVE_EVENT, PARKED_EVENT,
                    LIVE_TASK_EVENT, PARKED_TASK_EVENT])
 
@@ -204,7 +204,7 @@ class TestNameMigration(StateCopy):
         record = fixture(PARKED)
         record.update(phase="investigation", activity="agent_running", previous_phase=None,
                       parked_reason=None, active_work={
-                          "dedupe_key": "luhenry--d2vm/3@g0.r0:investigation",
+                          "dedupe_key": "sample-dev--widget/3@g0.r0:investigation",
                           "task": "investigation", "revision": 0, "generation": 0, "attempt": 1,
                           "requested_at": NOW, "deadline_at": NOW, "dispatched_run_id": None,
                           "reason_ids": [], "feedback_evidence_ids": []})
@@ -239,7 +239,7 @@ class TestHistoricEvents(unittest.TestCase):
     """Committed events keep the names they were written with."""
 
     def events(self):
-        directory = FIXTURES / "events" / "luhenry--d2vm--3"
+        directory = FIXTURES / "events" / "sample-dev--widget--3"
         return [json.loads(p.read_text()) for p in sorted(directory.glob("*.json"))]
 
     def test_events_are_valid_and_never_rewritten(self):

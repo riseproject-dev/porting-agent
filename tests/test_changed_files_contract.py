@@ -4,7 +4,7 @@
 the series applied, for an append and for a rewrite, and the worker gate and
 the fork publisher agree on it.
 
-The live ``luhenry--d2vm/3`` contribution was rejected twice for the same
+The live ``sample-dev--widget/3`` contribution was rejected twice for the same
 rewrite: listing the paths of the series passed the worker gate (which
 compared them with the mbox) and failed the publisher (which compares them
 with ``git diff --name-only expected_head candidate``), and listing the delta

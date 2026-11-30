@@ -1,7 +1,7 @@
 # SPDX-FileCopyrightText: 2026 The RISE Project
 # SPDX-License-Identifier: MIT
 """A run that failed before its agent ran, for a step of the pipeline, is not
-a failure of the task (worker run 45397386038 of luhenry--d2vm/3 failed at
+a failure of the task (worker run 45397386038 of sample-dev--widget/3 failed at
 "Start MCP Gateway")."""
 
 from __future__ import annotations
@@ -23,7 +23,7 @@ import queue_result
 import reconcile
 
 ROOT = Path(__file__).resolve().parent.parent
-FIXTURE = Path(__file__).resolve().parent / "fixtures" / "live-d2vm-gateway"
+FIXTURE = Path(__file__).resolve().parent / "fixtures" / "live-widget-gateway"
 WORKFLOWS = ROOT / ".github" / "workflows"
 
 

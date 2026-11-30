@@ -2,7 +2,7 @@
 # SPDX-License-Identifier: MIT
 """The record migration that refunds the charges of the planning gate failure.
 
-The planner runs of ``linka-cloud--d2vm/6`` failed in the research gate after
+The planner runs of ``example-org--widget/6`` failed in the research gate after
 their agent succeeded, so the controller charged `task_recovery` and
 `task_total` for each (event 3 of the live record) and, once spent, would wait
 for a human. The migration returns them, once, until the fix is deployed
@@ -26,9 +26,9 @@ import reconcile
 import state
 from tests.helpers import policy
 
-FIXTURE = Path(__file__).parent / "fixtures" / "live-d2vm-plan-gate"
+FIXTURE = Path(__file__).parent / "fixtures" / "live-widget-plan-gate"
 POLICY = policy()
-CID = "linka-cloud--d2vm/6"
+CID = "example-org--widget/6"
 NOW = "2026-11-30T12:00:00+00:00"
 FACTS = ("task_terminal_without_result",)
 
@@ -38,18 +38,18 @@ class _Store(unittest.TestCase):
         tmp = tempfile.TemporaryDirectory()
         self.addCleanup(tmp.cleanup)
         self.root = Path(tmp.name)
-        self.events = self.root / ".state/events/linka-cloud--d2vm--6"
+        self.events = self.root / ".state/events/example-org--widget--6"
         shutil.copytree(FIXTURE / "events", self.events)
         self.record = engine.with_current_names(json.loads((FIXTURE / "record.json").read_text()))[0]
         self.write(self.record)
 
     def write(self, record):
-        path = self.root / ".state/contributions/linka-cloud--d2vm--6.json"
+        path = self.root / ".state/contributions/example-org--widget--6.json"
         path.parent.mkdir(parents=True, exist_ok=True)
         path.write_text(json.dumps(record, indent=2, sort_keys=True))
 
     def read(self) -> dict:
-        return json.loads((self.root / ".state/contributions/linka-cloud--d2vm--6.json").read_text())
+        return json.loads((self.root / ".state/contributions/example-org--widget--6.json").read_text())
 
     def apply(self, now=NOW):
         return state.apply_pending_record_migrations(self.root, POLICY, now=now)
@@ -81,7 +81,7 @@ class _Store(unittest.TestCase):
 class TestLiveRecord(_Store):
     def test_event_3_is_refunded_and_the_record_stays_in_flight(self):
         self.assertEqual(state.pending_record_migrations(self.root, POLICY),
-                         [".state/contributions/linka-cloud--d2vm--6.json"])
+                         [".state/contributions/example-org--widget--6.json"])
         self.apply()
         [event] = self.migrations()
         self.assertEqual(event["details"]["refunded"], [3])

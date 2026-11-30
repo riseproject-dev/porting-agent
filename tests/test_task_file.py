@@ -19,7 +19,7 @@ import task_build
 import task_file
 import task_history
 import tasks
-from tests import live_d2vm as live
+from tests import live_widget as live
 from tests.helpers import policy
 
 POLICY = policy()
@@ -27,7 +27,7 @@ COMMIT = "c" * 40
 
 
 class Fixture:
-    """The live d2vm task with its task file committed, and the claim of the
+    """The live widget task with its task file committed, and the claim of the
     task as the queue carries it."""
 
     def __init__(self, control_repo_id="1234567890"):
@@ -265,7 +265,7 @@ class TestCommandLine(unittest.TestCase):
 
 class TestBounds(unittest.TestCase):
     def test_the_queue_payload_is_fixed_in_size_whatever_the_task_holds(self):
-        """The payload of the live d2vm task that no queue accepted (15592
+        """The payload of the live widget task that no queue accepted (15592
         bytes inline) is a reference of about a kilobyte."""
         fixture = Fixture()
         size = len(json.dumps(fixture.claim, separators=(",", ":"), ensure_ascii=False).encode())

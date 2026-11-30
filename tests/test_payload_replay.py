@@ -1,14 +1,14 @@
 # SPDX-FileCopyrightText: 2026 The RISE Project
 # SPDX-License-Identifier: MIT
-"""Replay of the live incident of ``luhenry--d2vm/3``: its repair task
-(`luhenry--d2vm/3@g1.r10:development_repair`) was never queued, because the
+"""Replay of the live incident of ``sample-dev--widget/3``: its repair task
+(`sample-dev--widget/3@g1.r10:development_repair`) was never queued, because the
 payload carrying its whole task was 15592 bytes against the queue's limit of
-16384 (with a safety margin of 15500); the dispatch recovery blamed the 244
+16384 (with a safety margin of 15500); the dispatch recovery blamed the 249
 byte tracking issue description, charged `dispatch_recovery`, and waited for
 a human, while the request had charged `task_total` for a task that never
 reached the queue.
 
-The fixtures (``tests/fixtures/live-d2vm-payload``) are the committed record
+The fixtures (``tests/fixtures/live-widget-payload``) are the committed record
 when the task was requested and when its dispatch recovery waited for a human,
 the evidence the task was built from, and events 37 to 41, as the controller
 committed them."""
@@ -36,7 +36,7 @@ import task_history
 import tasks
 from common import canonical_json
 from tests import helpers
-from tests import live_d2vm as live
+from tests import live_widget as live
 from tests.helpers import policy
 
 POLICY = policy()
@@ -78,16 +78,16 @@ class TestTheIncident(unittest.TestCase):
     def test_the_payload_of_the_incident_was_over_the_budget(self):
         """The task at r10 inlined the task: about 15600 bytes, of which the plan
         item of the reason evidence (the proposal and its coverage, copied
-        from the plan the pre-agent step fetches in full anyway) took 11088,
+        from the plan the pre-agent step fetches in full anyway) took 11139,
         against a safety margin of 15500."""
         payload = old_payload()
-        self.assertEqual(len(compact(payload)), 15664)
+        self.assertEqual(len(compact(payload)), 15763)
         [plan] = [i for i in payload["context"]["reason_evidence"] if i["kind"] == "plan"]
-        self.assertEqual(len(compact(plan)), 11088)
+        self.assertEqual(len(compact(plan)), 11139)
         self.assertGreater(len(compact(payload)), 15_500)
-        # The frozen description was never the cause: 244 bytes as JSON.
+        # The frozen description was never the cause: 249 bytes as JSON.
         description = payload["context"]["tracking_issue"]["description"]
-        self.assertEqual(len(compact(description)) - 2, 244)
+        self.assertEqual(len(compact(description)) - 2, 249)
 
     def test_the_task_file_holds_every_field_of_that_payload(self):
         record, evidence = live.fresh()
@@ -222,7 +222,7 @@ class TestTheFirstRunAfterTheFix(unittest.TestCase):
         self.assertIsNone(record["pending_human_action"])
         self.assertEqual(engine.state_key(record), "development.agent_running")
         self.assertEqual(record["active_task"]["dedupe_key"],
-                         "luhenry--d2vm/3@g1.r11:development_repair")
+                         "sample-dev--widget/3@g1.r11:development_repair")
         self.assertEqual(record["active_task"]["charged"], ["task_total"])
         # What the human wait held is kept: the feedback the repair answers
         # and the verified plan.

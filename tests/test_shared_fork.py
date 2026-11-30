@@ -4,10 +4,10 @@
 accepts a fork of another repository of the network and writes only the
 contribution's own branch.
 
-The live case is ``linka-cloud--d2vm/6``: ``riseproject-upstreaming/d2vm`` is a
-fork of ``luhenry/d2vm`` (``luhenry--d2vm/3``, on ``riscv64-dev`` and
-``riscv64``), in the fork network of ``linka-cloud/d2vm``
-(``tests/fixtures/live-d2vm-fork-clash``, as committed)."""
+The live case is ``example-org--widget/6``: ``riseproject-upstreaming/widget`` is a
+fork of ``sample-dev/widget`` (``sample-dev--widget/3``, on ``riscv64-dev`` and
+``riscv64``), in the fork network of ``example-org/widget``
+(``tests/fixtures/live-widget-fork-clash``, as committed)."""
 
 from __future__ import annotations
 
@@ -23,9 +23,9 @@ import reconcile
 import recovery
 from tests.helpers import NOW, SHA_A, SHA_B, SHA_C, policy
 
-LIVE = Path(__file__).parent / "fixtures" / "live-d2vm-fork-clash"
-FORK = "riseproject-upstreaming/d2vm"
-UP = "linka-cloud/d2vm"
+LIVE = Path(__file__).parent / "fixtures" / "live-widget-fork-clash"
+FORK = "riseproject-upstreaming/widget"
+UP = "example-org/widget"
 UP_ID = 483227586
 OTHER_ID = 1468806020
 FORK_ID = 1469259163
@@ -36,8 +36,8 @@ def load(name: str) -> dict:
 
 
 class ProvisionApi:
-    """A shared fork: a fork of luhenry/d2vm, whose network root is the
-    upstream, with the branches of luhenry--d2vm/3 on it."""
+    """A shared fork: a fork of sample-dev/widget, whose network root is the
+    upstream, with the branches of sample-dev--widget/3 on it."""
 
     SAFE = "permissions: {contents: read}\njobs: {}\n"
     UNSAFE = "permissions: {contents: write}\non: push\njobs: {}\n"
@@ -50,7 +50,7 @@ class ProvisionApi:
         self.workflows = dict(workflows or {})
         self.state = state
         self.fork = fork or {"id": FORK_ID, "full_name": FORK, "fork": True, "archived": False,
-                             "default_branch": "main", "parent": {"id": OTHER_ID, "full_name": "luhenry/d2vm"},
+                             "default_branch": "main", "parent": {"id": OTHER_ID, "full_name": "sample-dev/widget"},
                              "source": {"id": UP_ID, "full_name": UP}}
 
     def get(self, path):
@@ -96,8 +96,8 @@ class ProvisionApi:
         return {}
 
 
-def live_request(ref="riscv64-linka-cloud-dev"):
-    rec = load("linka-cloud--d2vm--6.json")
+def live_request(ref="riscv64-example-org-dev"):
+    rec = load("example-org--widget--6.json")
     rec.update(activity="idle", pending_human_action=None)
     op = recovery.plan(contribution_id=rec["contribution_id"], revision=rec["revision"],
                        kind="fork_provision", policy_version="test", reason_ids=[rec["plan_evidence_id"]],
@@ -116,23 +116,23 @@ class TestProvisioningOnASharedFork(unittest.TestCase):
         api = ProvisionApi()
         plan = provisioning.preflight(api, rec, op, policy(read_only=False))
         self.assertEqual((plan["create"], plan["shared"], plan["dev_ref"]),
-                         (False, True, "riscv64-linka-cloud-dev"))
+                         (False, True, "riscv64-example-org-dev"))
         plan = provisioning.create_or_reuse(api, None, plan)
         out = provisioning.initialize(api, dict(plan, created=False))
         self.assertEqual(out["head_sha"], SHA_C)
         self.assertEqual(api.writes, [
-            ("POST", f"/repos/{FORK}/git/refs", {"ref": "refs/heads/riscv64-linka-cloud-base", "sha": SHA_C}),
-            ("POST", f"/repos/{FORK}/git/refs", {"ref": "refs/heads/riscv64-linka-cloud-dev", "sha": SHA_C})])
+            ("POST", f"/repos/{FORK}/git/refs", {"ref": "refs/heads/riscv64-example-org-base", "sha": SHA_C}),
+            ("POST", f"/repos/{FORK}/git/refs", {"ref": "refs/heads/riscv64-example-org-dev", "sha": SHA_C})])
         # The branches of the other contribution and the default branch are as they were.
         self.assertEqual({k: v for k, v in api.branches.items()
-                          if k not in ("riscv64-linka-cloud-dev", "riscv64-linka-cloud-base")},
+                          if k not in ("riscv64-example-org-dev", "riscv64-example-org-base")},
                          {"main": SHA_C, "riscv64-dev": SHA_A, "riscv64": SHA_B})
 
     def test_a_second_run_writes_nothing(self):
         rec, op = live_request()
         api = ProvisionApi()
-        api.branches["riscv64-linka-cloud-dev"] = SHA_C
-        api.branches["riscv64-linka-cloud-base"] = SHA_C
+        api.branches["riscv64-example-org-dev"] = SHA_C
+        api.branches["riscv64-example-org-base"] = SHA_C
         plan = provisioning.preflight(api, rec, op, policy(read_only=False))
         provisioning.initialize(api, dict(plan, created=False))
         self.assertEqual(api.writes, [])
@@ -145,8 +145,8 @@ class TestProvisioningOnASharedFork(unittest.TestCase):
     def test_an_unrelated_network_still_stops(self):
         rec, op = live_request()
         api = ProvisionApi(fork={"id": FORK_ID, "full_name": FORK, "fork": True, "archived": False,
-                                 "default_branch": "main", "parent": {"id": 7, "full_name": "x/d2vm"},
-                                 "source": {"id": 5, "full_name": "root/d2vm"}})
+                                 "default_branch": "main", "parent": {"id": 7, "full_name": "x/widget"},
+                                 "source": {"id": 5, "full_name": "root/widget"}})
         with self.assertRaises(provisioning.ProvisionError) as caught:
             provisioning.preflight(api, rec, op, policy(read_only=False))
         self.assertEqual((caught.exception.failure, caught.exception.clash["case"]),
@@ -160,50 +160,50 @@ class TestProvisioningOnASharedFork(unittest.TestCase):
 
     def test_the_receipt_records_the_three_branches(self):
         rec, op = live_request()
-        used = load("luhenry--d2vm--3.json")
+        used = load("sample-dev--widget--3.json")
         used = engine.with_defaults(used)[0]
         api = ProvisionApi()
         receipt = {"status": "provisioned", "operation_id": op["operation_id"],
                    "contribution_id": rec["contribution_id"], "revision": rec["revision"],
                    "fork": FORK, "fork_id": FORK_ID, "upstream_id": UP_ID, "base_sha": SHA_C,
-                   "head_sha": SHA_C, "actions_read_only": True, "dev_ref": "riscv64-linka-cloud-dev",
+                   "head_sha": SHA_C, "actions_read_only": True, "dev_ref": "riscv64-example-org-dev",
                    "provision_run_id": "1"}
-        api.branches["riscv64-linka-cloud-dev"] = SHA_C
+        api.branches["riscv64-example-org-dev"] = SHA_C
         snap = reconcile.Snapshot({"a": rec, "b": used}, {op["operation_id"]: op}, {}, {}, {})
 
         def fold(snap):
             contributions = dict(snap.contributions)
             report = reconcile.fold_provisioning_receipts(
                 ReadApi(api), [receipt], contributions,
-                {"linka-cloud--d2vm/6": "a", "luhenry--d2vm/3": "b"}, snap, reconcile.TickOutput(),
+                {"example-org--widget/6": "a", "sample-dev--widget/3": "b"}, snap, reconcile.TickOutput(),
                 policy=policy(read_only=False), now=NOW, skip=frozenset())
             return report, contributions
         # The base branch is read back at the frozen base before anything
         # is recorded.
         report, _ = fold(snap)
         self.assertEqual(report[0]["status"], "fork identity/ref mismatch")
-        api.branches["riscv64-linka-cloud-base"] = SHA_A
+        api.branches["riscv64-example-org-base"] = SHA_A
         self.assertEqual(fold(snap)[0][0]["status"], "fork identity/ref mismatch")
-        api.branches["riscv64-linka-cloud-base"] = SHA_C
+        api.branches["riscv64-example-org-base"] = SHA_C
         report, contributions = fold(snap)
-        self.assertEqual(report, [{"contribution": "linka-cloud--d2vm/6", "status": "provisioned"}])
+        self.assertEqual(report, [{"contribution": "example-org--widget/6", "status": "provisioned"}])
         fork = contributions["a"]["fork"]
         self.assertEqual((fork["head_ref"], fork["upstream_ref"], fork["base_ref"], fork["name"]),
-                         ("riscv64-linka-cloud-dev", "riscv64-linka-cloud", "riscv64-linka-cloud-base",
+                         ("riscv64-example-org-dev", "riscv64-example-org", "riscv64-example-org-base",
                           FORK))
         self.assertEqual(engine.state_key(contributions["a"]), "development.fix_needed")
         # A name the other contribution of the fork holds is never recorded.
-        rec2, op2 = live_request("riscv64-linka-cloud-6-dev")
+        rec2, op2 = live_request("riscv64-example-org-6-dev")
         snap = reconcile.Snapshot({"a": rec2, "b": dict(used, fork=dict(
-            used["fork"], head_ref="riscv64-linka-cloud-6-dev", upstream_ref="riscv64-linka-cloud-6"))},
+            used["fork"], head_ref="riscv64-example-org-6-dev", upstream_ref="riscv64-example-org-6"))},
             {op2["operation_id"]: op2}, {}, {}, {})
-        api.branches["riscv64-linka-cloud-6-dev"] = SHA_C
-        api.branches["riscv64-linka-cloud-6-base"] = SHA_C
+        api.branches["riscv64-example-org-6-dev"] = SHA_C
+        api.branches["riscv64-example-org-6-base"] = SHA_C
         contributions = dict(snap.contributions)
         report = reconcile.fold_provisioning_receipts(
             ReadApi(api), [dict(receipt, operation_id=op2["operation_id"], dev_ref=None) | {
-                "dev_ref": "riscv64-linka-cloud-6-dev"}], contributions,
-            {"linka-cloud--d2vm/6": "a", "luhenry--d2vm/3": "b"}, snap, reconcile.TickOutput(),
+                "dev_ref": "riscv64-example-org-6-dev"}], contributions,
+            {"example-org--widget/6": "a", "sample-dev--widget/3": "b"}, snap, reconcile.TickOutput(),
             policy=policy(read_only=False), now=NOW, skip=frozenset())
         self.assertEqual(report[0]["status"], "fork identity/ref mismatch")
 
@@ -213,7 +213,7 @@ class TestWorkflowsOfASharedFork(unittest.TestCase):
     when it is safe on every branch of the fork's contributions."""
 
     A = ("riscv64-dev", "riscv64", "main")
-    B = ("riscv64-linka-cloud-dev", "riscv64-linka-cloud", "riscv64-linka-cloud-base")
+    B = ("riscv64-example-org-dev", "riscv64-example-org", "riscv64-example-org-base")
 
     def api(self, unsafe_on=None, state="active"):
         api = ProvisionApi(workflows={unsafe_on: ProvisionApi.UNSAFE} if unsafe_on else {},
@@ -224,7 +224,7 @@ class TestWorkflowsOfASharedFork(unittest.TestCase):
     def test_a_safe_copy_never_enables_an_unsafe_one(self):
         # Contribution A's copy of the workflow is safe, contribution B's
         # development branch makes it unsafe: it is disabled for the fork.
-        api = self.api(unsafe_on="riscv64-linka-cloud-dev")
+        api = self.api(unsafe_on="riscv64-example-org-dev")
         out = provisioning.configure_inherited_workflows(api, FORK, "riscv64-dev",
                                                          ["main", *self.A, *self.B])
         self.assertEqual(out, {"enabled": [], "disabled": [".github/workflows/ci.yml"]})
@@ -236,8 +236,8 @@ class TestWorkflowsOfASharedFork(unittest.TestCase):
         self.assertEqual((out["enabled"], api.writes), ([], []))
 
     def test_the_decision_is_the_same_from_either_branch(self):
-        for primary in ("riscv64-dev", "riscv64-linka-cloud-dev", "main"):
-            for unsafe in ("riscv64-dev", "riscv64-linka-cloud-dev", "riscv64-linka-cloud-base",
+        for primary in ("riscv64-dev", "riscv64-example-org-dev", "main"):
+            for unsafe in ("riscv64-dev", "riscv64-example-org-dev", "riscv64-example-org-base",
                            "main"):
                 with self.subTest(primary=primary, unsafe=unsafe):
                     api = self.api(unsafe_on=unsafe, state="disabled_manually")
@@ -248,7 +248,7 @@ class TestWorkflowsOfASharedFork(unittest.TestCase):
 
     def test_safe_everywhere_is_enabled(self):
         api = self.api(state="disabled_manually")
-        out = provisioning.configure_inherited_workflows(api, FORK, "riscv64-linka-cloud-dev",
+        out = provisioning.configure_inherited_workflows(api, FORK, "riscv64-example-org-dev",
                                                          ["main", *self.A, *self.B])
         self.assertEqual(out["enabled"], [".github/workflows/ci.yml"])
 
@@ -268,7 +268,7 @@ class TestWorkflowsOfASharedFork(unittest.TestCase):
         for name in self.B:
             api.branches.pop(name)
         plan = provisioning.preflight(api, rec, op, policy(read_only=False))
-        records = [engine.with_defaults(load("luhenry--d2vm--3.json"))[0]]
+        records = [engine.with_defaults(load("sample-dev--widget--3.json"))[0]]
         plan["fork_refs"] = sorted(branches.fork_branches(FORK, records))
         self.assertEqual(plan["fork_refs"], ["main", "riscv64", "riscv64-dev"])
         out = provisioning.initialize(api, dict(plan, created=False))
@@ -294,11 +294,11 @@ class TestWorkflowsOfASharedFork(unittest.TestCase):
                 name = path[len(prefix) + 1:].removesuffix(".json?ref=main")
                 data = json.dumps(self.records[name]).encode()
                 return {"type": "file", "encoding": "base64", "content": base64.b64encode(data).decode()}
-        b = dict(load("linka-cloud--d2vm--6.json"), fork={
+        b = dict(load("example-org--widget--6.json"), fork={
             "name": FORK, "head_ref": self.B[0], "upstream_ref": self.B[1], "base_ref": self.B[2]})
-        other = dict(load("linka-cloud--d2vm--6.json"), fork={
+        other = dict(load("example-org--widget--6.json"), fork={
             "name": "riseproject-upstreaming/other", "head_ref": "riscv64-x-dev"})
-        records = {"luhenry--d2vm--3": load("luhenry--d2vm--3.json"), "b": b, "other": other}
+        records = {"sample-dev--widget--3": load("sample-dev--widget--3.json"), "b": b, "other": other}
         self.assertEqual(provisioning.fork_refs(StateApi(records), FORK),
                          sorted({*self.A, *self.B}))
 

@@ -114,17 +114,17 @@ class TestLinks(unittest.TestCase):
     def test_the_command_replies_and_intake_reasons(self):
         for reason in (commands.PARKED_RESUME, commands.RETIRED["restart"], "missing fields: revision",
                        "already paused", "not paused", commands.ENDED_RESUME):
-            receipt = {"comment_id": 4, "actor": {"login": "luhenry"}, "reason": reason,
+            receipt = {"comment_id": 4, "actor": {"login": "sample-dev"}, "reason": reason,
                        "verb": "resume", "revision": 3}
             self.check("command reply", command_feedback.render(
-                receipt, {"body": '/upstreaming resume revision=3 reason="r"', "user": {"login": "luhenry"}}))
+                receipt, {"body": '/upstreaming resume revision=3 reason="r"', "user": {"login": "sample-dev"}}))
         for reason in ("edited after use; the first decision stands, post a new command",
                        "the project is parked; a new request cannot restart it",
                        "a RISE contributor must accept this request"):
             self.check("intake", reason)
 
     def test_the_review_loop_and_the_replies(self):
-        report = json.loads((LEDGER / "evidence/report-luhenry--d2vm--3-r14-45815879781.json").read_text())
+        report = json.loads((LEDGER / "evidence/report-sample-dev--widget--3-r14-45815879781.json").read_text())
         loop = copy.deepcopy(report["data"]["report"]["review_loop"])
         self.check("review loop", review_loop.comment_body(loop, SHA_A))
         item = review_response.Feedback(20, "inline", "maintainer")

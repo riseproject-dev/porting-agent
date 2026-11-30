@@ -3,10 +3,10 @@
 """Each contribution has its own fork branches, allocated unique on its fork,
 and every reader takes them from the record.
 
-The live case is ``linka-cloud--d2vm/6`` (upstream ``linka-cloud/d2vm``,
-tracking issue 6), whose fork ``riseproject-upstreaming/d2vm`` already holds
-``riscv64-dev`` and ``riscv64`` of ``luhenry--d2vm/3``
-(``tests/fixtures/live-d2vm-fork-clash``, as committed)."""
+The live case is ``example-org--widget/6`` (upstream ``example-org/widget``,
+tracking issue 6), whose fork ``riseproject-upstreaming/widget`` already holds
+``riscv64-dev`` and ``riscv64`` of ``sample-dev--widget/3``
+(``tests/fixtures/live-widget-fork-clash``, as committed)."""
 
 from __future__ import annotations
 
@@ -30,9 +30,9 @@ import schemas
 import state
 from tests.helpers import NOW, SHA_A, SHA_B, SHA_C, contribution, policy
 
-LIVE = Path(__file__).parent / "fixtures" / "live-d2vm-fork-clash"
-FORK = "riseproject-upstreaming/d2vm"
-UP = "linka-cloud/d2vm"
+LIVE = Path(__file__).parent / "fixtures" / "live-widget-fork-clash"
+FORK = "riseproject-upstreaming/widget"
+UP = "example-org/widget"
 UP_ID = 483227586
 OTHER_ID = 1468806020
 FORK_ID = 1469259163
@@ -44,7 +44,7 @@ def load(name: str) -> dict:
 
 
 def form(target: str = "_No response_") -> str:
-    return ("### Upstream repository\n\nhttps://github.com/linka-cloud/d2vm\n\n### Packages\n\n"
+    return ("### Upstream repository\n\nhttps://github.com/example-org/widget\n\n### Packages\n\n"
             f"_No response_\n\n### Upstream target branch\n\n{target}\n\n### Additional notes\n\n"
             "_No response_")
 
@@ -56,9 +56,9 @@ def collides(a: str, b: str) -> bool:
 class TestNames(unittest.TestCase):
     def test_the_base_branch_of_the_live_case(self):
         dev, up = branches.allocate(UP, None, 6, set(LEGACY) | {"main"})
-        self.assertEqual(branches.base_of(up), "riscv64-linka-cloud-base")
-        self.assertTrue(branches.valid_base("riscv64-linka-cloud-base"))
-        self.assertFalse(branches.valid("riscv64-linka-cloud-base"))
+        self.assertEqual(branches.base_of(up), "riscv64-example-org-base")
+        self.assertTrue(branches.valid_base("riscv64-example-org-base"))
+        self.assertFalse(branches.valid("riscv64-example-org-base"))
         self.assertFalse(branches.valid_base("main"))
         self.assertFalse(branches.valid_base("riscv64-base-base"))
 
@@ -67,11 +67,11 @@ class TestNames(unittest.TestCase):
         # base branch of the contribution without a target branch: it takes
         # the issue number whatever is held, and never ends in `-base`.
         dev, up = branches.allocate(UP, "base", 7, set())
-        self.assertEqual((dev, up), ("riscv64-linka-cloud-base-7-dev", "riscv64-linka-cloud-base-7"))
-        self.assertEqual(branches.choices(UP, "Base", 7), ("riscv64-linka-cloud-base-7",))
+        self.assertEqual((dev, up), ("riscv64-example-org-base-7-dev", "riscv64-example-org-base-7"))
+        self.assertEqual(branches.choices(UP, "Base", 7), ("riscv64-example-org-base-7",))
         # A held base branch makes the name beside it taken.
-        held = {branches.base_of("riscv64-linka-cloud")}
-        self.assertEqual(branches.allocate(UP, None, 6, held)[1], "riscv64-linka-cloud-6")
+        held = {branches.base_of("riscv64-example-org")}
+        self.assertEqual(branches.allocate(UP, None, 6, held)[1], "riscv64-example-org-6")
         # Whatever is allocated, no name of one contribution is a name of another.
         names: set[str] = set(LEGACY)
         for target, issue in ((None, 1), ("base", 2), (None, 3), ("dev", 4), ("base-dev", 5),
@@ -87,10 +87,10 @@ class TestNames(unittest.TestCase):
 
     def test_the_live_case_and_the_owner_examples(self):
         self.assertEqual(branches.allocate(UP, None, 6, set(LEGACY)),
-                         ("riscv64-linka-cloud-dev", "riscv64-linka-cloud"))
+                         ("riscv64-example-org-dev", "riscv64-example-org"))
         self.assertEqual(branches.allocate(UP, "feature-awesome", 6, set()),
-                         ("riscv64-linka-cloud-feature-awesome-dev",
-                          "riscv64-linka-cloud-feature-awesome"))
+                         ("riscv64-example-org-feature-awesome-dev",
+                          "riscv64-example-org-feature-awesome"))
 
     def test_the_repository_name_is_not_in_the_name(self):
         self.assertEqual(branches.base_name("Some.Owner/project", None), "riscv64-some-owner")
@@ -123,22 +123,22 @@ class TestNames(unittest.TestCase):
                                             "base_ref": branches.base_of(up)}))
 
     def test_a_name_another_contribution_of_the_fork_holds_takes_the_issue_number(self):
-        held = {"riscv64-linka-cloud-dev", "riscv64-linka-cloud"}
+        held = {"riscv64-example-org-dev", "riscv64-example-org"}
         self.assertEqual(branches.allocate(UP, None, 6, held),
-                         ("riscv64-linka-cloud-6-dev", "riscv64-linka-cloud-6"))
+                         ("riscv64-example-org-6-dev", "riscv64-example-org-6"))
         # The development name alone held is enough: a target branch named
         # `dev` makes the upstream name of one request the development name
         # of another.
         held = {branches.allocate(UP, "dev", 7, set())[1]}
-        self.assertEqual(held, {"riscv64-linka-cloud-dev"})
-        self.assertEqual(branches.allocate(UP, None, 6, held)[1], "riscv64-linka-cloud-6")
+        self.assertEqual(held, {"riscv64-example-org-dev"})
+        self.assertEqual(branches.allocate(UP, None, 6, held)[1], "riscv64-example-org-6")
 
     def test_no_name_collides_with_the_legacy_refs_or_another_allocated_name(self):
         names = set(LEGACY)
-        for upstream, target, issue in (("linka-cloud/d2vm", None, 6), ("linka-cloud/d2vm", None, 7),
-                                        ("linka-cloud/d2vm", "dev", 8), ("luhenry/d2vm", None, 9),
-                                        ("luhenry/d2vm", "feature/x", 10),
-                                        ("Linka-Cloud/d2vm", None, 11)):
+        for upstream, target, issue in (("example-org/widget", None, 6), ("example-org/widget", None, 7),
+                                        ("example-org/widget", "dev", 8), ("sample-dev/widget", None, 9),
+                                        ("sample-dev/widget", "feature/x", 10),
+                                        ("Example-Org/widget", None, 11)):
             dev, up = branches.allocate(upstream, target, issue, names)
             for new in (dev, up):
                 self.assertNotIn("/", new)
@@ -147,17 +147,17 @@ class TestNames(unittest.TestCase):
             names |= {dev, up}
 
     def test_the_held_names_of_a_fork(self):
-        other = contribution(contribution_id="luhenry--d2vm/3")
+        other = contribution(contribution_id="sample-dev--widget/3")
         other["fork"] = dict(other["fork"], name=FORK.upper())
         unrelated = contribution(contribution_id="x--y/1")
         unrelated["fork"] = dict(unrelated["fork"], head_ref="riscv64-x-dev", upstream_ref="riscv64-x")
-        op = {"kind": "fork_provision", "contribution_id": "z--d2vm/4", "status": "applying",
+        op = {"kind": "fork_provision", "contribution_id": "z--widget/4", "status": "applying",
               "target": {"repository": FORK, "ref": "riscv64-z-dev"}}
-        closed = dict(op, contribution_id="z--d2vm/5", status="failed",
+        closed = dict(op, contribution_id="z--widget/5", status="failed",
                       target={"repository": FORK, "ref": "riscv64-w-dev"})
-        own = dict(op, contribution_id="linka-cloud--d2vm/6",
-                   target={"repository": FORK, "ref": "riscv64-linka-cloud-dev"})
-        self.assertEqual(branches.held_on_fork(FORK, "linka-cloud--d2vm/6", [other, unrelated],
+        own = dict(op, contribution_id="example-org--widget/6",
+                   target={"repository": FORK, "ref": "riscv64-example-org-dev"})
+        self.assertEqual(branches.held_on_fork(FORK, "example-org--widget/6", [other, unrelated],
                                                [op, closed, own], recovery.OPEN),
                          {"riscv64-dev", "riscv64", "main", "riscv64-z-dev", "riscv64-z",
                           "riscv64-z-base"})
@@ -168,12 +168,12 @@ class TestNames(unittest.TestCase):
         self.assertEqual(branches.allowed_dev_refs(rec), ("riscv64-dev",))
 
     def test_the_request_names_the_target_branch(self):
-        rec = load("linka-cloud--d2vm--6.json")
+        rec = load("example-org--widget--6.json")
         self.assertEqual(branches.allowed_dev_refs(rec),
-                         ("riscv64-linka-cloud-dev", "riscv64-linka-cloud-6-dev"))
+                         ("riscv64-example-org-dev", "riscv64-example-org-6-dev"))
         rec["tracking_issue"]["description"] = form("feature/awesome")
         self.assertEqual(branches.allowed_dev_refs(rec)[0],
-                         "riscv64-linka-cloud-feature-awesome-dev")
+                         "riscv64-example-org-feature-awesome-dev")
 
     def test_a_pair_is_the_upstream_name_and_dev(self):
         self.assertIsNone(branches.problem({"head_ref": "riscv64-dev", "upstream_ref": "riscv64",
@@ -384,7 +384,7 @@ class TestLegacyBranchMigration(unittest.TestCase):
     def test_the_committed_records_keep_their_branches(self):
         # The records as committed at 9d13725, frozen: the live `.state` moves on.
         frozen = Path(__file__).parent / "fixtures/live-branch-records"
-        for name in ("luhenry--d2vm--3.json", "closeio--ciso8601--1.json"):
+        for name in ("sample-dev--widget--3.json", "closeio--ciso8601--1.json"):
             with self.subTest(name=name):
                 rec = json.loads((frozen / name).read_text())
                 view = state.migrated_view("contributions", rec)

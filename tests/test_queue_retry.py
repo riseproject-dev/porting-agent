@@ -2,7 +2,7 @@
 # SPDX-License-Identifier: MIT
 """A worker run that ends without a Result leaves its task to the queue's
 retry, which dispatch recovery neither charges nor mistakes for a lost
-dispatch (luhenry--d2vm/3, worker run 45257915183 stopped by its timeout)."""
+dispatch (sample-dev--widget/3, worker run 45257915183 stopped by its timeout)."""
 
 import copy
 import json
@@ -20,7 +20,7 @@ import reconcile
 import tasks
 from tests.helpers import contribution, policy
 
-DEDUPE = "luhenry--d2vm/3@g1.r3:development_patch"
+DEDUPE = "sample-dev--widget/3@g1.r3:development_patch"
 REQUESTED = "2026-11-23T20:13:29.927419+00:00"
 # The cancelled Claim of worker run 45257915183 allows the next attempt from
 # 22:20:43.206 (its `retry_not_before`).
@@ -79,13 +79,13 @@ class TestWorkRetries(unittest.TestCase):
 class TestDispatchRecoveryOfAQueueRetry(unittest.TestCase):
     def setUp(self):
         self.record = contribution(phase="development", activity="agent_running", revision=3,
-                                   contribution_id="luhenry--d2vm/3")
+                                   contribution_id="sample-dev--widget/3")
         self.record["generation"] = 1
         self.record["active_task"] = {
             "dedupe_key": DEDUPE, "task": "development_patch", "revision": 3, "generation": 1,
             "attempt": 1, "requested_at": REQUESTED,
             "deadline_at": "2026-11-24T02:13:29.927419+00:00",
-            "dispatched_run_id": None, "reason_ids": ["plan-luhenry--d2vm--3-r2"],
+            "dispatched_run_id": None, "reason_ids": ["plan-sample-dev--widget--3-r2"],
             "feedback_evidence_ids": []}
         # The dispatcher run that submitted the task and launched worker run
         # 45257915183, which ran until its job timeout (then 120 minutes).
@@ -104,7 +104,7 @@ class TestDispatchRecoveryOfAQueueRetry(unittest.TestCase):
             (RETRY_AT + timedelta(seconds=1)).isoformat())
         self.assertEqual(staged, [])
         self.assertEqual(relaunch, [{"type": "relaunch_dispatcher",
-                                     "contribution_id": "luhenry--d2vm/3"}])
+                                     "contribution_id": "sample-dev--widget/3"}])
         self.assertIn("the queue retries the task", report[0]["decision"])
         self.assertEqual(report[0]["queue_retry"]["attempts"], 1)
         self.assertEqual(report[0]["dispatcher_runs"], [])

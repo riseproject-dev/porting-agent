@@ -135,7 +135,7 @@ function intentsFile() {
   return path.join(fs.mkdtempSync(path.join(os.tmpdir(), "porting-stage-")), "work-queue.intents.jsonl");
 }
 
-const GRAPH = "porting:7b6f929106ae7b6ebcb43fa97a04988b";
+const GRAPH = "porting:e9ba21012a6ce84ba3fca9df9d9e55ce";
 
 describe("dispatcher staging", () => {
   it("reproduces the live refusal of a second payload for one Work id", () => {

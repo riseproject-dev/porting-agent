@@ -1,0 +1,31 @@
+{
+  "at": "2026-11-30T12:23:30.123169+00:00",
+  "cause": {
+    "id": "op-8808c6cf242319067b0e3ce0",
+    "type": "operation"
+  },
+  "contribution_id": "example-org--widget/6",
+  "details": {
+    "failure": "fork_mismatch",
+    "from_state": "provisioning.idle",
+    "operation": "op-8808c6cf242319067b0e3ce0",
+    "receipt_status": "failed",
+    "stage": "preflight",
+    "to_state": "provisioning.waiting_human",
+    "verb": "require_provisioning_intervention"
+  },
+  "from": {
+    "activity": "idle"
+  },
+  "kind": "require_provisioning_intervention",
+  "revision_bumped": false,
+  "run": {
+    "attempt": 1,
+    "id": 46417820992
+  },
+  "schema_version": 1,
+  "sequence": 7,
+  "to": {
+    "activity": "waiting_human"
+  }
+}

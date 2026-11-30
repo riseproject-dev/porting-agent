@@ -17,7 +17,7 @@ import task_build
 import task_history
 import tasks
 from common import canonical_json
-from tests import live_d2vm as live
+from tests import live_widget as live
 from tests import test_development_table as dev
 from tests.helpers import policy
 

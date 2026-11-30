@@ -3,9 +3,9 @@
 """A fork that clashes with the approved upstream is reported to a human with
 what it is: the receipt, the event, the operation, and the status entry.
 
-The live case is ``linka-cloud--d2vm/6``: ``riseproject-upstreaming/d2vm`` is
-a fork of ``luhenry/d2vm`` (``luhenry--d2vm/3``), not of the upstream
-(``tests/fixtures/live-d2vm-fork-clash``, as committed). A fork of the same
+The live case is ``example-org--widget/6``: ``riseproject-upstreaming/widget`` is
+a fork of ``sample-dev/widget`` (``sample-dev--widget/3``), not of the upstream
+(``tests/fixtures/live-widget-fork-clash``, as committed). A fork of the same
 fork network is now shared, so that case is no clash any more; a receipt of
 it from before is still folded and worded."""
 
@@ -25,9 +25,9 @@ import reconcile
 import status_ledger
 from tests.helpers import policy
 
-DIRECTORY = Path(__file__).parent / "fixtures" / "live-d2vm-fork-clash"
-FORK = "riseproject-upstreaming/d2vm"
-UP = "linka-cloud/d2vm"
+DIRECTORY = Path(__file__).parent / "fixtures" / "live-widget-fork-clash"
+FORK = "riseproject-upstreaming/widget"
+UP = "example-org/widget"
 UP_ID = 483227586
 OTHER_ID = 1468806020
 NOW = "2026-11-30T12:23:30+00:00"
@@ -49,14 +49,14 @@ def repo(full: str, ident: int) -> dict:
 def read(**kwargs) -> dict:
     """The repository at the fork's name, as the API returns it."""
     return {"id": 1469259163, "full_name": FORK, "fork": True, "archived": False,
-            "parent": repo("luhenry/d2vm", OTHER_ID), "source": repo(UP, UP_ID)} | kwargs
+            "parent": repo("sample-dev/widget", OTHER_ID), "source": repo(UP, UP_ID)} | kwargs
 
 
 SHARED = read()
 CASES = {
     "not_a_fork": read(fork=False, parent=None, source=None),
     "same_network": SHARED,
-    "other_network": read(parent=repo("someone/d2vm", 7), source=repo("origin/d2vm", 5)),
+    "other_network": read(parent=repo("someone/widget", 7), source=repo("origin/widget", 5)),
     "archived": read(parent=repo(UP, UP_ID), source=None, archived=True),
     "id_changed": read(parent=repo(UP, UP_ID), source=None),
 }
@@ -77,7 +77,7 @@ def failure(fork: dict, **kwargs) -> provisioning.ProvisionError:
 
 
 class TestReceipt(unittest.TestCase):
-    META = {"operation_id": "op-" + "a" * 24, "contribution_id": "linka-cloud--d2vm/6",
+    META = {"operation_id": "op-" + "a" * 24, "contribution_id": "example-org--widget/6",
             "revision": 2, "run_id": "46417988748"}
 
     def clash(self, case: str) -> dict:
@@ -90,10 +90,10 @@ class TestReceipt(unittest.TestCase):
     def test_each_case_names_the_fork_its_parent_and_its_network_root(self):
         self.assertEqual(self.clash("not_a_fork"), {"case": "not_a_fork", "fork": FORK})
         self.assertEqual(self.clash("same_network"),
-                         {"case": "same_network", "fork": FORK, "parent": "luhenry/d2vm", "source": UP})
+                         {"case": "same_network", "fork": FORK, "parent": "sample-dev/widget", "source": UP})
         self.assertEqual(self.clash("other_network"),
-                         {"case": "other_network", "fork": FORK, "parent": "someone/d2vm",
-                          "source": "origin/d2vm"})
+                         {"case": "other_network", "fork": FORK, "parent": "someone/widget",
+                          "source": "origin/widget"})
         self.assertEqual(self.clash("archived"), {"case": "archived", "fork": FORK, "parent": UP})
         self.assertEqual(self.clash("id_changed"), {"case": "id_changed", "fork": FORK, "parent": UP})
 
@@ -101,7 +101,7 @@ class TestReceipt(unittest.TestCase):
         provisioning.check_fork(SHARED, plan(fork_id=1469259163))
         self.assertTrue(provisioning.shared(SHARED, plan()))
         # The upstream is itself a fork: its network root is not its own id.
-        fork = read(parent=repo("luhenry/d2vm", OTHER_ID), source=repo("root/d2vm", 5))
+        fork = read(parent=repo("sample-dev/widget", OTHER_ID), source=repo("root/widget", 5))
         provisioning.check_fork(fork, plan(network_id=5))
         self.assertEqual(failure(fork).clash["case"], "other_network")
         # An archived fork of the network, or one that is no fork, is never shared.
@@ -112,7 +112,7 @@ class TestReceipt(unittest.TestCase):
         provisioning.check_fork(read(parent=repo(UP, UP_ID)), plan(fork_id=1469259163))
 
     def test_the_clash_is_bounded_and_redacted(self):
-        fork = read(parent=repo("x" * 300 + "/d2vm", 1), source=repo("ghp_" + "a" * 36 + " /d2vm", 2))
+        fork = read(parent=repo("x" * 300 + "/widget", 1), source=repo("ghp_" + "a" * 36 + " /widget", 2))
         self.assertEqual(provisioning.clean_clash(failure(fork).clash),
                          {"case": "other_network", "fork": FORK})
         self.assertIsNone(provisioning.clean_clash({"case": "same_network", "fork": "not a name"}))
@@ -131,8 +131,8 @@ class TestReceipt(unittest.TestCase):
 def world(case: str, *, other: bool = True):
     """The live record before its receipt: provisioning, idle, the operation
     planned; and the record of the contribution that holds the fork."""
-    rec, op, used = load("linka-cloud--d2vm--6.json"), load("op-8808c6cf242319067b0e3ce0.json"), \
-        load("luhenry--d2vm--3.json")
+    rec, op, used = load("example-org--widget--6.json"), load("op-8808c6cf242319067b0e3ce0.json"), \
+        load("sample-dev--widget--3.json")
     rec.update(activity="idle", pending_human_action=None, active_operation_id=op["operation_id"])
     op.update(status="planned", external_ids={"launch_attempts": 1})
     error = failure(CASES[case], **({"fork_id": 99} if case == "id_changed" else {}))
@@ -164,22 +164,22 @@ class TestFolded(unittest.TestCase):
         result, staged = world("same_network")
         event, op = staged["events"], staged["operations"]
         self.assertEqual(event["kind"], "require_provisioning_intervention")
-        clash = {"case": "same_network", "fork": FORK, "parent": "luhenry/d2vm", "source": UP,
-                 "used_by": "luhenry--d2vm/3"}
+        clash = {"case": "same_network", "fork": FORK, "parent": "sample-dev/widget", "source": UP,
+                 "used_by": "sample-dev--widget/3"}
         self.assertEqual(event["details"]["clash"], clash)
         self.assertEqual(event["details"]["why"],
-                         f"{FORK} is a fork of luhenry/d2vm, in the fork network of {UP}; "
-                         "used by luhenry--d2vm/3")
+                         f"{FORK} is a fork of sample-dev/widget, in the fork network of {UP}; "
+                         "used by sample-dev--widget/3")
         self.assertEqual(json.loads(op["external_ids"]["provision_clash"]), clash)
         self.assertEqual(result.report["provisions"][0]["why"], event["details"]["why"])
         text = visible(render(staged))
         self.assertEqual(text.split("\n")[0],
                          f"The fork `{FORK}` already belongs to another contribution.")
         self.assertIn("**Your action:**", text)
-        self.assertIn("[`luhenry/d2vm`](https://github.com/luhenry/d2vm)", text)
+        self.assertIn("[`sample-dev/widget`](https://github.com/sample-dev/widget)", text)
         self.assertIn(f"[`{UP}`](https://github.com/{UP})", text)
         self.assertIn("GitHub allows only one fork per network in the organization", text)
-        self.assertIn("luhenry--d2vm/3", text)
+        self.assertIn("sample-dev--widget/3", text)
         # A receipt of the clash from before forks were shared: the record
         # migration resumes provisioning, nothing is asked of anyone.
         self.assertIn("Nothing to do", text)
@@ -192,7 +192,7 @@ class TestFolded(unittest.TestCase):
         _, staged = world("same_network")
         rec, op = staged["contributions"], staged["operations"]
         details = controller.reminder_details(rec, {op["operation_id"]: op})
-        self.assertEqual(details["clash"]["used_by"], "luhenry--d2vm/3")
+        self.assertEqual(details["clash"]["used_by"], "sample-dev--widget/3")
         self.assertIn("already belongs to another contribution",
                       visible(status_ledger.render(
                           dict(staged["events"], kind="record_reminder", details=details), rec, RUN)))

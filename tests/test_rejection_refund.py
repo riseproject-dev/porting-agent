@@ -4,7 +4,7 @@
 contradiction.
 
 The worker gate and the fork publisher once required different sets for the
-`changed_files` of a rewrite, so the live ``luhenry--d2vm/3`` was rejected
+`changed_files` of a rewrite, so the live ``sample-dev--widget/3`` was rejected
 twice (events 44 and 46), charged `no_progress` both times, and parked with
 "repair budgets exhausted: no_progress". The migration returns the charges
 and the record, once.
@@ -27,10 +27,10 @@ import reconcile
 import state
 from tests.helpers import policy
 
-FIXTURE = Path(__file__).parent / "fixtures/live-d2vm-gate"
+FIXTURE = Path(__file__).parent / "fixtures/live-widget-gate"
 POLICY = policy()
 NOW = "2026-11-25T12:00:00+00:00"
-CID = "luhenry--d2vm/3"
+CID = "sample-dev--widget/3"
 
 
 def load(name: str) -> dict:
@@ -46,17 +46,17 @@ class _Store(unittest.TestCase):
         # refund is tested on it under the current names, and its composition
         # with the name migration in `TestComposition`.
         self.record = state.migrate_names("contributions", load("contribution.json"))[0]
-        self.events = self.root / ".state/events/luhenry--d2vm--3"
+        self.events = self.root / ".state/events/sample-dev--widget--3"
         shutil.copytree(FIXTURE / "events", self.events)
         self.write(self.record)
 
     def write(self, record):
-        path = self.root / ".state/contributions/luhenry--d2vm--3.json"
+        path = self.root / ".state/contributions/sample-dev--widget--3.json"
         path.parent.mkdir(parents=True, exist_ok=True)
         path.write_text(json.dumps(record, indent=2, sort_keys=True))
 
     def read(self) -> dict:
-        return json.loads((self.root / ".state/contributions/luhenry--d2vm--3.json").read_text())
+        return json.loads((self.root / ".state/contributions/sample-dev--widget--3.json").read_text())
 
     def event(self, sequence: int, at=None, **details):
         base = load("events/00000044.json") | {"sequence": sequence}
@@ -82,7 +82,7 @@ class TestComposition(_Store):
     def test_the_refund_follows_the_name_migration_of_the_same_record(self):
         self.write(load("contribution.json"))
         self.assertEqual(state.pending_record_migrations(self.root, POLICY),
-                         [".state/contributions/luhenry--d2vm--3.json"])
+                         [".state/contributions/sample-dev--widget--3.json"])
         written = self.apply()
         self.assertEqual(len(written), 3)
         self.assertEqual(self.apply(), [])

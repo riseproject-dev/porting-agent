@@ -3,11 +3,11 @@
 """The record migration that returns a contribution whose provisioning stopped
 on a fork of its own fork network, before forks were shared, to provisioning.
 
-The live case is ``linka-cloud--d2vm/6``: in `provisioning.waiting_human` with
+The live case is ``example-org--widget/6``: in `provisioning.waiting_human` with
 `provisioning_operation_failed` since its provisioning (operation
 ``op-8808c6cf242319067b0e3ce0``, targeting ``riscv64-dev``) found
-``riseproject-upstreaming/d2vm``, a fork of ``luhenry/d2vm``
-(``tests/fixtures/live-d2vm-fork-clash``, as committed)."""
+``riseproject-upstreaming/widget``, a fork of ``sample-dev/widget``
+(``tests/fixtures/live-widget-fork-clash``, as committed)."""
 
 from __future__ import annotations
 
@@ -23,8 +23,8 @@ import state
 import status_ledger
 from tests.helpers import NOW, policy
 
-LIVE = Path(__file__).parent / "fixtures" / "live-d2vm-fork-clash"
-FORK = "riseproject-upstreaming/d2vm"
+LIVE = Path(__file__).parent / "fixtures" / "live-widget-fork-clash"
+FORK = "riseproject-upstreaming/widget"
 
 
 def load(name: str) -> dict:
@@ -32,15 +32,15 @@ def load(name: str) -> dict:
 
 
 class TestSharedForkResume(unittest.TestCase):
-    PATH = ".state/contributions/linka-cloud--d2vm--6.json"
+    PATH = ".state/contributions/example-org--widget--6.json"
 
     def setUp(self):
         tmp = tempfile.TemporaryDirectory()
         self.addCleanup(tmp.cleanup)
         self.root = Path(tmp.name)
-        self.live = load("linka-cloud--d2vm--6.json")
+        self.live = load("example-org--widget--6.json")
         self.op = load("op-8808c6cf242319067b0e3ce0.json")
-        shutil.copytree(LIVE, self.root / ".state/events/linka-cloud--d2vm--6",
+        shutil.copytree(LIVE, self.root / ".state/events/example-org--widget--6",
                         ignore=lambda d, names: [n for n in names if not n[0].isdigit()])
         self.write(self.live, self.op)
 
@@ -61,7 +61,7 @@ class TestSharedForkResume(unittest.TestCase):
         self.assertIsNone(record["pending_human_action"])
         self.assertEqual({k for k in record if record[k] != self.live[k]},
                          {"activity", "pending_human_action", "updated_at"})
-        [event] = [e for e in state.contribution_events(self.root, "linka-cloud--d2vm/6")
+        [event] = [e for e in state.contribution_events(self.root, "example-org--widget/6")
                    if e["kind"] == state.SHARED_FORK_MIGRATED]
         self.assertEqual(event["sequence"], 8)
         self.assertEqual(event["details"]["operation"], self.op["operation_id"])
@@ -76,7 +76,7 @@ class TestSharedForkResume(unittest.TestCase):
             with self.subTest(case=case):
                 op = copy.deepcopy(self.op)
                 op["external_ids"]["provision_clash"] = json.dumps({"case": case, "fork": FORK})
-                op["target"]["ref"] = "riscv64-linka-cloud-dev"
+                op["target"]["ref"] = "riscv64-example-org-dev"
                 self.assertEqual(state.shared_fork_failure(self.live, [op]) is not None, resumes)
 
     def test_other_failures_and_states_are_kept(self):
@@ -84,7 +84,7 @@ class TestSharedForkResume(unittest.TestCase):
         op["external_ids"]["provision_failure"] = "branch_conflict"
         self.assertIsNone(state.shared_fork_failure(self.live, [op]))
         # A clash read for a per-contribution branch was read under sharing.
-        op = dict(copy.deepcopy(self.op), target=dict(self.op["target"], ref="riscv64-linka-cloud-dev"))
+        op = dict(copy.deepcopy(self.op), target=dict(self.op["target"], ref="riscv64-example-org-dev"))
         self.assertIsNone(state.shared_fork_failure(self.live, [op]))
         self.assertIsNone(state.shared_fork_failure(dict(self.live, paused=True), [self.op]))
         self.assertIsNone(state.shared_fork_failure(dict(self.live, revision=3), [self.op]))
