@@ -1,29 +1,8 @@
 {
-  "active_operation_id": null,
-  "active_task": {
-    "attempt": 1,
-    "charged": [
-      "task_total"
-    ],
-    "deadline_at": "2026-12-01T05:13:36.344990+00:00",
-    "dedupe_key": "linka-cloud--d2vm/6@g0.r1:planning",
-    "dispatched_run_id": null,
-    "feedback_evidence_ids": [],
-    "generation": 0,
-    "reason_ids": [],
-    "requested_at": "2026-11-30T11:13:36.344990+00:00",
-    "revision": 1,
-    "task": "planning",
-    "tracking_issue": {
-      "description": "### Upstream repository\n\nhttps://github.com/linka-cloud/d2vm\n\n### Packages\n\n_No response_\n\n### Upstream target branch\n\n_No response_\n\n### Additional notes\n\n_No response_",
-      "description_digest": "53a5abab579a902c57f58e37b0cef954a75aeb971a68c77c5b6af22ae35ef536",
-      "id": 6693846690,
-      "number": 6,
-      "url": "https://github.com/riseproject-dev/porting-agent/issues/6"
-    }
-  },
-  "activity": "agent_running",
-  "admission_class": null,
+  "active_operation_id": "op-8808c6cf242319067b0e3ce0",
+  "active_task": null,
+  "activity": "idle",
+  "admission_class": "architecture_correctness",
   "admission_override": null,
   "automatic_refresh_used": false,
   "budget": {
@@ -66,12 +45,14 @@
   "pending_feedback_evidence_ids": [],
   "pending_human_action": null,
   "pending_publication": null,
-  "phase": "planning",
-  "plan_evidence_id": null,
+  "phase": "provisioning",
+  "plan_evidence_id": "plan-linka-cloud--d2vm--6-r1",
   "prerequisite_ids": [],
   "previous_phase": null,
   "processed_pr_conversation_comment_ids": [],
-  "processed_publications": [],
+  "processed_publications": [
+    15377477242
+  ],
   "processed_review_comment_ids": [],
   "processed_review_ids": [],
   "project_id": "linka-cloud--d2vm",
@@ -83,10 +64,29 @@
   "refresh": null,
   "release_acceptance": null,
   "retirement": null,
-  "revision": 1,
+  "revision": 2,
   "schema_version": 1,
-  "scope_coverage_complete": false,
-  "scope_paths": null,
+  "scope_coverage_complete": true,
+  "scope_paths": [
+    ".goreleaser.yaml",
+    ".github/workflows/*",
+    "Makefile",
+    "Dockerfile",
+    "README.md",
+    "builder.go",
+    "config.go",
+    "config_test.go",
+    "dockerfile.go",
+    "docker_image_test.go",
+    "grub_efi.go",
+    "cmd/d2vm/flags.go",
+    "cmd/d2vm/run/qemu.go",
+    "pkg/qemu/qemu.go",
+    "templates/*",
+    "e2e/e2e_test.go",
+    "docs/content/index.md",
+    "docs/content/reference/*"
+  ],
   "submission_rewrite_id": null,
   "target_contract_id": null,
   "terminal_reason": null,
@@ -98,7 +98,7 @@
     "number": 6,
     "url": "https://github.com/riseproject-dev/porting-agent/issues/6"
   },
-  "updated_at": "2026-11-30T11:49:32.845085+00:00",
+  "updated_at": "2026-11-30T12:21:59.360409+00:00",
   "upstream": {
     "base_ref": "main",
     "base_sha": "7184ff1d93728355fd8c12d75e11ac4b1ef2c6f0",
