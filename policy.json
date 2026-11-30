@@ -19,7 +19,7 @@
     "max_active_per_upstream": 1
   },
   "concurrency": {
-    "coding_workers": 1,
+    "coding_workers": 16,
     "writer_operations_per_fork": 1
   },
   "retries": {

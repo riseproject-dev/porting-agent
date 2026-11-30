@@ -3114,6 +3114,24 @@ SETTLED_OPEN_ITEMS: tuple[Item, ...] = (
         highlighted=(("development.agent_running", "retry_dispatch"),
                      ("development.agent_running", "reallocate_after_pipeline_failure")),
     ),
+    Item(
+        "Tasks run in parallel across contributions",
+        "How many tasks may be in flight at once?",
+        "`concurrency.coding_workers` was 1, so one task ran at a time across all "
+        "contributions. It is now 16, the open-Claim limit of the queue's pool (and its "
+        "`native_limit` and the dispatcher's dispatch budget; a test keeps them equal), so "
+        "the controller allocates every contribution that is due, one task each, the "
+        "dispatcher stages and launches them in one run, and their Results fold in the same "
+        "tick. The runners, and the queue's own limit, bound how many run at once. One task "
+        "per contribution, one writer per fork and the one fast-forward state commit do not "
+        "change. No row, budget, or record field changes.",
+        ("planning.idle", "planning.agent_running", "development.fix_needed",
+         "development.agent_running"),
+        edges=(("planning.idle", "dispatch_planning"),
+               ("development.fix_needed", "request_patch")),
+        highlighted=(("planning.idle", "dispatch_planning"),
+                     ("development.fix_needed", "request_patch")),
+    ),
 )
 
 OPEN_ITEMS: tuple[Item, ...] = ()

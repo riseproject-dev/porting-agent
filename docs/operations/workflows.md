@@ -35,7 +35,7 @@ Display names are title case without a prefix.
 
 ## Concurrency of the agent workflows
 
-Each Planner and Worker run has its own concurrency group (`gh-aw-<workflow>-<run id>`), so runs of these workflows are not serialized: they execute in parallel, bounded by the queue's own limits (16 open Claims and 16 unreleased dispatches in the pool) and by the hosted runners. The Dispatcher keeps one group per workflow with `queue: max`, so only one dispatcher run stages and launches at a time, and the Controller keeps one reconcile at a time, the single writer of `.state`.
+Each Planner and Worker run has its own concurrency group (`gh-aw-<workflow>-<run id>`), so runs of these workflows are not serialized: they execute in parallel, bounded by the queue's own limits (16 open Claims and 16 unreleased dispatches in the pool, which `concurrency.coding_workers` in `policy.json` matches) and by the hosted runners. The Dispatcher keeps one group per workflow with `queue: max`, so only one dispatcher run stages and launches at a time, and the Controller keeps one reconcile at a time, the single writer of `.state`.
 
 ## Fork writers
 

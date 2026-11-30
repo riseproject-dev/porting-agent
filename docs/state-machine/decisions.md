@@ -1674,6 +1674,27 @@ flowchart TB
     development_agent_running ==>|reallocate_after_pipeline_failure| development_agent_running
 ```
 
+### O49. Tasks run in parallel across contributions
+
+How many tasks may be in flight at once?
+
+**Decision.** `concurrency.coding_workers` was 1, so one task ran at a time across all contributions. It is now 16, the open-Claim limit of the queue's pool (and its `native_limit` and the dispatcher's dispatch budget; a test keeps them equal), so the controller allocates every contribution that is due, one task each, the dispatcher stages and launches them in one run, and their Results fold in the same tick. The runners, and the queue's own limit, bound how many run at once. One task per contribution, one writer per fork and the one fast-forward state commit do not change. No row, budget, or record field changes.
+
+```mermaid
+flowchart TB
+    subgraph planning["planning"]
+        planning_idle["planning.idle"]
+        planning_agent_running["planning.agent_running"]
+    end
+    subgraph development["development"]
+        development_fix_needed["development.fix_needed"]
+        development_agent_running["development.agent_running"]
+    end
+
+    planning_idle ==>|dispatch_planning| planning_agent_running
+    development_fix_needed ==>|request_patch| development_agent_running
+```
+
 ## Further settled changes
 
 ### Plan refresh after a stop
