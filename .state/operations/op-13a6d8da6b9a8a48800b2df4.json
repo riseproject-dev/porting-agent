@@ -1,0 +1,31 @@
+{
+  "capacity_reservation": null,
+  "contribution_id": "linka-cloud--d2vm/6",
+  "created_at": "2026-11-30T16:25:56.101282+00:00",
+  "discovery": [],
+  "external_ids": {
+    "launch_attempts": 1
+  },
+  "kind": "dev_pr_update",
+  "operation_id": "op-13a6d8da6b9a8a48800b2df4",
+  "policy_version": "2026-11-18.1-proposed",
+  "proposed": {
+    "content_digest": "sha256:6877e430ed45a0190419fa821c1d42258434a6db723a3cfb193926e3643b006d",
+    "marker": "ci-bootstrap:linka-cloud--d2vm/6:r3"
+  },
+  "reason_ids": [
+    "ci-bootstrap-event-v2:5ab370c6e7df98191f7053525289a35c7728c52f"
+  ],
+  "resolution": null,
+  "revision": 3,
+  "schema_version": 1,
+  "status": "planned",
+  "target": {
+    "base_sha": "7184ff1d93728355fd8c12d75e11ac4b1ef2c6f0",
+    "expected_head": "5ab370c6e7df98191f7053525289a35c7728c52f",
+    "ref": "riscv64-linka-cloud-dev",
+    "repository": "riseproject-upstreaming/d2vm",
+    "repository_id": 1469259163
+  },
+  "updated_at": "2026-11-30T16:25:56.101282+00:00"
+}

@@ -1,30 +1,7 @@
 {
-  "active_operation_id": "op-6024aebf0aa67c53c654ac13",
-  "active_task": {
-    "attempt": 1,
-    "charged": [
-      "task_total"
-    ],
-    "deadline_at": "2026-12-01T09:20:17.522968+00:00",
-    "dedupe_key": "linka-cloud--d2vm/6@g0.r2:development_patch",
-    "dispatched_run_id": null,
-    "feedback_evidence_ids": [],
-    "generation": 0,
-    "reason_ids": [
-      "plan-linka-cloud--d2vm--6-r1"
-    ],
-    "requested_at": "2026-11-30T15:20:17.522968+00:00",
-    "revision": 2,
-    "task": "development_patch",
-    "tracking_issue": {
-      "description": "### Upstream repository\n\nhttps://github.com/linka-cloud/d2vm\n\n### Packages\n\n_No response_\n\n### Upstream target branch\n\n_No response_\n\n### Additional notes\n\n_No response_",
-      "description_digest": "53a5abab579a902c57f58e37b0cef954a75aeb971a68c77c5b6af22ae35ef536",
-      "id": 6693846690,
-      "number": 6,
-      "url": "https://github.com/riseproject-dev/porting-agent/issues/6"
-    }
-  },
-  "activity": "agent_running",
+  "active_operation_id": "op-13a6d8da6b9a8a48800b2df4",
+  "active_task": null,
+  "activity": "waiting_ci",
   "admission_class": "architecture_correctness",
   "admission_override": null,
   "automatic_refresh_used": false,
@@ -36,7 +13,7 @@
     "policy_id": "2026-11-18.1-proposed",
     "reruns": {
       "flaky": 0,
-      "head_sha": null,
+      "head_sha": "5ab370c6e7df98191f7053525289a35c7728c52f",
       "interrupted": 0
     },
     "spent_estimate_usd_cents": 0
@@ -51,9 +28,9 @@
   "fork": {
     "base_ref": "riscv64-linka-cloud-base",
     "head_ref": "riscv64-linka-cloud-dev",
-    "head_sha": "7184ff1d93728355fd8c12d75e11ac4b1ef2c6f0",
+    "head_sha": "5ab370c6e7df98191f7053525289a35c7728c52f",
     "name": "riseproject-upstreaming/d2vm",
-    "pr_number": null,
+    "pr_number": 2,
     "repository_id": 1469259163,
     "upstream_ref": "riscv64-linka-cloud"
   },
@@ -82,20 +59,30 @@
   "previous_phase": null,
   "processed_pr_conversation_comment_ids": [],
   "processed_publications": [
-    15377477242
+    15377477242,
+    15397718430
   ],
   "processed_review_comment_ids": [],
   "processed_review_ids": [],
   "project_id": "linka-cloud--d2vm",
-  "proposal_artifact": null,
-  "publication_operation_id": null,
+  "proposal_artifact": {
+    "artifact_id": 15398796119,
+    "claim_id": "c_882cd7c82d69af0238c68f12f38039c27bac5bf58f6a7d7aea4491b8862d2734_1",
+    "digest": "sha256:6877e430ed45a0190419fa821c1d42258434a6db723a3cfb193926e3643b006d",
+    "name": "claim-2a8a757011384f18a452789f60485caaefb176d93df0eacd5d425e93fe689cf0-porting-out",
+    "outcome": "published",
+    "result_commit": "q_c4df4c81aed03c5584ac7900dbd5bd6657a590cd56c4f61423da540bdd076ffc",
+    "run_id": "46450351137",
+    "work_id": "98f2bb34acbfa9a6179bac2571e06dc38d0bebf0a4dcbc7eb07e819e15e39d58"
+  },
+  "publication_operation_id": "op-eddacfe0cdf123f69ecca3e7",
   "queue_claim_handle": null,
   "queue_result_id": null,
   "queue_work_id": null,
   "refresh": null,
   "release_acceptance": null,
   "retirement": null,
-  "revision": 2,
+  "revision": 3,
   "schema_version": 1,
   "scope_coverage_complete": true,
   "scope_paths": [
@@ -129,7 +116,7 @@
     "number": 6,
     "url": "https://github.com/riseproject-dev/porting-agent/issues/6"
   },
-  "updated_at": "2026-11-30T16:24:27.667109+00:00",
+  "updated_at": "2026-11-30T16:25:56.101282+00:00",
   "upstream": {
     "base_ref": "main",
     "base_sha": "7184ff1d93728355fd8c12d75e11ac4b1ef2c6f0",
