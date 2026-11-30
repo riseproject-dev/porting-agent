@@ -1,0 +1,33 @@
+{
+  "at": "2026-11-30T18:54:30.546463+00:00",
+  "cause": {
+    "id": "46486449793",
+    "type": "result"
+  },
+  "contribution_id": "baseplate-admin--resvg-py/54",
+  "details": {
+    "decision": "develop",
+    "evidence_id": "plan-baseplate-admin--resvg-py--54-r0",
+    "from_state": "planning.agent_running",
+    "to_state": "provisioning.idle",
+    "verb": "admit_development"
+  },
+  "from": {
+    "activity": "agent_running",
+    "phase": "planning",
+    "revision": 0
+  },
+  "kind": "admit_development",
+  "revision_bumped": true,
+  "run": {
+    "attempt": 1,
+    "id": 46489237046
+  },
+  "schema_version": 1,
+  "sequence": 3,
+  "to": {
+    "activity": "idle",
+    "phase": "provisioning",
+    "revision": 1
+  }
+}

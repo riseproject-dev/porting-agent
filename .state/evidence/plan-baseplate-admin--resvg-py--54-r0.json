@@ -1,0 +1,1340 @@
+{
+  "collected_at": "2026-11-30T18:54:30.546463+00:00",
+  "contribution_id": "baseplate-admin--resvg-py/54",
+  "data": {
+    "ci": {
+      "workflows": [
+        {
+          "actions": [
+            {
+              "name": "actions/checkout",
+              "version": "v7"
+            },
+            {
+              "name": "PyO3/maturin-action",
+              "version": "v1"
+            },
+            {
+              "name": "actions/upload-artifact",
+              "version": "v7"
+            },
+            {
+              "name": "actions/setup-python",
+              "version": "v7"
+            },
+            {
+              "name": "actions/download-artifact",
+              "version": "v8"
+            },
+            {
+              "name": "astral-sh/setup-uv",
+              "version": "v10.3.3"
+            },
+            {
+              "name": "actions/attest-build-provenance",
+              "version": "v4"
+            },
+            {
+              "name": "softprops/action-gh-release",
+              "version": "v3"
+            }
+          ],
+          "matrix_change_lines": 2,
+          "matrix_excerpt": "        platform:\n          - runner: ubuntu-26.04\n            target: x86_64\n          # Docker 29.4.2 on ubuntu-26.04 breaks networking in i386 containers: actions/runner-images#14790\n          - runner: ubuntu-24.04\n            target: x86\n          - runner: ubuntu-26.04\n            target: aarch64\n          - runner: ubuntu-26.04\n            target: armv7\n          - runner: ubuntu-26.04\n            target: s390x\n          - runner: ubuntu-26.04\n            target: ppc64le\n        abi:\n          - { tag: abi3, name: \"abi3 (GIL 3.10+)\", interpreter: python3.14 }\n          - { tag: cp314t, name: \"cp314t (free-threaded 3.14)\", interpreter: python3.14t }\n          - { tag: abi3t, name: \"abi3t (3.15+, GIL and free-threaded)\", interpreter: python3.15t }\n          - { tag: pypy311, name: \"pypy3.11\", interpreter: pypy3.11 }",
+          "origin": "hand_written",
+          "path": ".github/workflows/CI.yaml",
+          "proposed_change": "--- a/.github/workflows/CI.yaml\n+++ b/.github/workflows/CI.yaml\n@@ jobs: linux: strategy: matrix: platform:\n           - runner: ubuntu-26.04\n             target: ppc64le\n+          - runner: ubuntu-26.04\n+            target: riscv64\n         abi:\n--- a/docs/installation.rst\n+++ b/docs/installation.rst\n@@ Supported platforms\n    * - Linux\n-     - x86\\_64, x86, aarch64, armv7, s390x, ppc64le\n+     - x86\\_64, x86, aarch64, armv7, s390x, ppc64le, riscv64\n",
+          "runners": [
+            {
+              "custom": false,
+              "label": "ubuntu-26.04"
+            },
+            {
+              "custom": false,
+              "label": "ubuntu-24.04"
+            },
+            {
+              "custom": false,
+              "label": "ubuntu-24.04-arm"
+            },
+            {
+              "custom": false,
+              "label": "ubuntu-26.04-arm"
+            },
+            {
+              "custom": false,
+              "label": "ubuntu-latest"
+            },
+            {
+              "custom": false,
+              "label": "windows-latest"
+            },
+            {
+              "custom": false,
+              "label": "windows-11-arm"
+            },
+            {
+              "custom": false,
+              "label": "macos-15-intel"
+            },
+            {
+              "custom": false,
+              "label": "macos-latest"
+            }
+          ],
+          "toolchain_setup": [
+            "PyO3/maturin-action (Rust and maturin inside manylinux, musllinux and cross containers on Linux)",
+            "actions/setup-python (Windows and macOS builds, Windows arm64 tests)",
+            "astral-sh/setup-uv (wheel-coverage test jobs and publishing)"
+          ]
+        }
+      ]
+    },
+    "contribution_guidelines": {
+      "commit_conventions": {
+        "examples": [
+          "ci: build and test native PyPy 3.12 wheels (#202)",
+          "ci: build Linux wheels on ubuntu-26.04 runners (#190)",
+          "ci: build and test native PyPy 8.0 wheels on i686 and ARM64 (#195)",
+          "build: abi3 + abi3t wheels instead of one per CPython version (#166)",
+          "ci: publish to PyPI with a Trusted Publisher (#181)",
+          "release: prepare 0.5.0 (#174)"
+        ],
+        "observations": "The project keeps no written commit rule; the measured convention is Conventional Commits. Every commit from a contributor other than the owner since #166 has a lower-case type prefix, which is why a prefix is recorded as required for this contribution even though 17 of the 100 sampled titles (all by the owner) have none. `ci:` is the prefix of every change to .github/workflows/CI.yaml; no `docs:` prefix occurs in the sample, and documentation edits that accompany a CI change travel in the same `ci:` or `release:` commit. Titles are imperative and lower case after the prefix, without a trailing period; the longest is 71 characters including the ' (#N)' suffix GitHub adds on squash merge, so about 60 characters before the suffix is a safe length, though no limit is enforced. Bodies are optional and unwrapped; pull request bodies carry the explanation, a 'Validation' paragraph and 'Refs #N' or 'Closes #N'. Pull requests of 1 to 8 commits were all squash merged, so the number of commits is not constrained; one commit is the natural size for this change. No DCO, CLA or sign-off exists.",
+        "rules": {
+          "body_line_max_length": null,
+          "body_required": false,
+          "max_commits": null,
+          "signed_off_by_required": false,
+          "title_capitalization": "lower",
+          "title_max_length": null,
+          "title_prefix_required": true,
+          "title_prefixes": [
+            "ci:",
+            "build:",
+            "feat:",
+            "fix:",
+            "chore:",
+            "chore(deps):",
+            "fix(deps):",
+            "release:"
+          ],
+          "title_trailing_period": "forbidden"
+        },
+        "sample": {
+          "commits": 100,
+          "range": "d27d6af74cec2e16cfef4a42b37ce1b3d69a5a03..8016f32f8eb3a1f81dfd30f12cb547b1a6ec0d8a (last 100 non-merge commits of master, first one inclusive)"
+        },
+        "sources": [
+          {
+            "finding": "Sample of the last 100 non-merge commits of master (git log --no-merges -100 at 8016f32): 83 titles carry a Conventional Commits prefix, 17 by the owner do not ('Update CI.yaml', 'Bump version from 0.3.4 to 0.4.0'); no title ends with a period; no commit has a Signed-off-by trailer.",
+            "url": "https://github.com/baseplate-admin/resvg-py/commits/master"
+          },
+          {
+            "finding": "Pull requests are squash merged: the commit title is the pull request title plus ' (#N)', and the body lists the squashed commit titles followed by a Co-authored-by trailer added by GitHub.",
+            "url": "https://github.com/baseplate-admin/resvg-py/pull/202"
+          },
+          {
+            "finding": "A single-commit pull request touching .github/workflows/CI.yaml, merged as 'ci: build and test native PyPy 8.0 wheels on i686 and ARM64 (#195)'.",
+            "url": "https://github.com/baseplate-admin/resvg-py/pull/195"
+          }
+        ],
+        "title_lengths": {
+          "max": 71,
+          "median": 43,
+          "p90": 62
+        }
+      },
+      "contributing": {
+        "documents": [
+          {
+            "path": "docs/contributing.rst",
+            "summary": "Project goals: expose every resvg feature in memory (nothing writes to disk), minimal dependency count on the Python and Rust sides, maximum usability. Prerequisites: uv, a Rust toolchain, Python 3.10+. Workflow: `uv sync`, change src/rust/lib.rs, add or update tests under tests/, run `pytest .`, open a pull request. Tip: rendering tests compare base64 PNG output with expected_outputs.json; scripts/sync_image_to_json.py regenerates them after an intentional visual change.",
+            "url": "https://github.com/baseplate-admin/resvg-py/blob/8016f32f8eb3a1f81dfd30f12cb547b1a6ec0d8a/docs/contributing.rst"
+          }
+        ],
+        "instructions": [
+          "Install uv, a Rust toolchain and Python 3.10 or newer, then run `uv sync` to set up the environment.",
+          "Run the test suite with `pytest .` before opening a pull request.",
+          "Add or update tests under tests/ when behaviour changes; a CI-only change that alters no behaviour needs no new test.",
+          "Keep the dependency count minimal on both the Python and the Rust side.",
+          "Regenerate expected outputs with scripts/sync_image_to_json.py only after an intentional visual change; never to hide a platform difference.",
+          "Open a pull request against master; no changelog entry, sign-off or CLA is required."
+        ],
+        "searched": [
+          "CONTRIBUTING.md",
+          "CONTRIBUTING.rst",
+          ".github/CONTRIBUTING.md",
+          ".github/CONTRIBUTING.rst",
+          "docs/contributing.rst",
+          "docs/contributing*",
+          "DEVELOPMENT.md",
+          "README.md",
+          "https://resvg-py.readthedocs.io/en/latest/contributing.html"
+        ],
+        "sources": [
+          {
+            "finding": "The only contributing document; describes goals, prerequisites and a five step development workflow. No CONTRIBUTING file exists in the root or .github and there is no DEVELOPMENT.md.",
+            "url": "https://github.com/baseplate-admin/resvg-py/blob/8016f32f8eb3a1f81dfd30f12cb547b1a6ec0d8a/docs/contributing.rst"
+          },
+          {
+            "finding": "Rendered copy of the same document; no further developer page is linked from it.",
+            "url": "https://resvg-py.readthedocs.io/en/latest/contributing.html"
+          }
+        ],
+        "status": "found"
+      },
+      "pull_request_template": {
+        "searched": [
+          "PULL_REQUEST_TEMPLATE.md",
+          "pull_request_template.md",
+          ".github/PULL_REQUEST_TEMPLATE.md",
+          ".github/pull_request_template.md",
+          ".github/PULL_REQUEST_TEMPLATE/",
+          "docs/PULL_REQUEST_TEMPLATE.md",
+          "docs/pull_request_template.md"
+        ],
+        "sources": [
+          {
+            "finding": "The .github directory of the base commit contains only `workflows/` with CI.yaml; a case-insensitive find for *pull_request* over the whole checkout returns nothing, so no template exists in the root, .github or docs.",
+            "url": "https://github.com/baseplate-admin/resvg-py/tree/8016f32f8eb3a1f81dfd30f12cb547b1a6ec0d8a/.github"
+          },
+          {
+            "finding": "Recent merged pull requests use free-form bodies (what changed, why, a 'Validation' paragraph, 'Refs #N' or 'Closes #N'), confirming that no template is applied.",
+            "url": "https://github.com/baseplate-admin/resvg-py/pull/202"
+          }
+        ],
+        "status": "none_found",
+        "templates": []
+      },
+      "reviewers": {
+        "expectations": [
+          "Add riscv64 as one more platform row of the existing matrix; do not add a separate job, a second census of artifacts or a hard-coded wheel count.",
+          "Keep one interpreter per job; never use `--find-interpreter`, because same-named abi3 wheels merged across artifacts can corrupt.",
+          "Use the runner label the neighbouring cross-compiled rows use (ubuntu-26.04) and explain any exception in a one-line comment that cites the upstream issue.",
+          "Any shell step runs in bash and tests install through the `test` dependency group of pyproject.toml.",
+          "Update the supported-platform table in docs/installation.rst in the same pull request, and claim only what the release will ship.",
+          "Describe in the pull request body what was validated and how (a green CI run of the fork with the new legs, and the wheel tags produced); testing that could not be done is stated, not implied.",
+          "Justify every pin or exclusion; unexplained pins are questioned in review."
+        ],
+        "paths": [
+          {
+            "codeowners": [],
+            "path": ".github/workflows/CI.yaml",
+            "reviewers": [
+              {
+                "expectations": "Keep the workflow maintainable: no hard-coded artifact counts, every run step in bash, tests through the `test` dependency group with uv, newest stable runner label (ubuntu-26.04) unless a documented bug forbids it, and a short reason for every pin or exception.",
+                "login": "baseplate-admin",
+                "review_urls": [
+                  "https://github.com/baseplate-admin/resvg-py/pull/172#pullrequestreview-4947728847",
+                  "https://github.com/baseplate-admin/resvg-py/pull/189#pullrequestreview-5326372183",
+                  "https://github.com/baseplate-admin/resvg-py/pull/172#discussion_r3793221965"
+                ],
+                "role": "Owner; reviews and merges CI.yaml changes"
+              },
+              {
+                "expectations": "One interpreter per job and one row per target; the matrix is the output contract, so a new target is a new platform row and nothing else; exceptions carry a one-line comment with the upstream issue; changes are validated by a green CI run and the validation is described in the pull request body.",
+                "login": "serjflint",
+                "review_urls": [
+                  "https://github.com/baseplate-admin/resvg-py/pull/201#pullrequestreview-5769511288",
+                  "https://github.com/baseplate-admin/resvg-py/pull/172#pullrequestreview-4948987181"
+                ],
+                "role": "Collaborator; author of the current matrix and release job, reviewer of outside pull requests"
+              }
+            ]
+          },
+          {
+            "codeowners": [],
+            "path": "docs/installation.rst",
+            "reviewers": [
+              {
+                "expectations": "A user-visible change, such as a newly supported platform, is reflected in the documentation under docs/ in the same pull request.",
+                "login": "baseplate-admin",
+                "review_urls": [
+                  "https://github.com/baseplate-admin/resvg-py/pull/201#issuecomment-6815018706"
+                ],
+                "role": "Owner; edits docs/installation.rst directly and asks contributors for documentation updates"
+              },
+              {
+                "expectations": "Documentation states only what the release actually ships; keep the platform table in step with the CI matrix and keep wording short.",
+                "login": "serjflint",
+                "review_urls": [
+                  "https://github.com/baseplate-admin/resvg-py/pull/201#pullrequestreview-5871017957"
+                ],
+                "role": "Collaborator; last editor of docs/installation.rst (#174)"
+              }
+            ]
+          }
+        ],
+        "searched": [
+          "CODEOWNERS",
+          ".github/CODEOWNERS",
+          "docs/CODEOWNERS",
+          "git log --format='%an|%s' -- .github/workflows",
+          "git log --format='%an|%s' -- docs/installation.rst",
+          "reviews, review threads and comments of pull requests #166, #172, #174, #181, #189, #190, #195, #202 (CI.yaml) and #174, #201 (docs)"
+        ],
+        "sources": [
+          {
+            "finding": "Owner review of a CI.yaml change with requested changes (bash for every step, no artifact census).",
+            "url": "https://github.com/baseplate-admin/resvg-py/pull/172#pullrequestreview-4947728847"
+          },
+          {
+            "finding": "Owner rejects a hard-coded count of release artifacts in CI.yaml because the matrix may grow or shrink.",
+            "url": "https://github.com/baseplate-admin/resvg-py/pull/172#discussion_r3793221965"
+          },
+          {
+            "finding": "Owner asks that tests install through the `test` dependency group with uv.",
+            "url": "https://github.com/baseplate-admin/resvg-py/pull/172#issuecomment-5315834588"
+          },
+          {
+            "finding": "Owner asks for the newest ubuntu runner label on Linux legs.",
+            "url": "https://github.com/baseplate-admin/resvg-py/pull/189#discussion_r4111804790"
+          },
+          {
+            "finding": "Owner questions pins; the collaborator justifies each one.",
+            "url": "https://github.com/baseplate-admin/resvg-py/pull/189#discussion_r4111805708"
+          },
+          {
+            "finding": "Collaborator review of an outside pull request; requests simplification and stable interfaces before approving.",
+            "url": "https://github.com/baseplate-admin/resvg-py/pull/201#pullrequestreview-5769511288"
+          },
+          {
+            "finding": "Owner asks that a user-visible change comes with a documentation update under docs/.",
+            "url": "https://github.com/baseplate-admin/resvg-py/pull/201#issuecomment-6815018706"
+          },
+          {
+            "finding": "Last pull request that changed docs/installation.rst (release 0.5.0), authored by the collaborator and approved by the owner in a comment.",
+            "url": "https://github.com/baseplate-admin/resvg-py/pull/174"
+          },
+          {
+            "finding": "No CODEOWNERS file exists in the root, .github or docs; this file is edited directly by the owner and by the collaborator.",
+            "url": "https://github.com/baseplate-admin/resvg-py/blob/8016f32f8eb3a1f81dfd30f12cb547b1a6ec0d8a/docs/installation.rst"
+          }
+        ],
+        "status": "found"
+      },
+      "series_requirements": [
+        {
+          "description": "A newly supported platform is a user-visible change, and the owner asks for a documentation update with such changes: add riscv64 to the platform table.",
+          "id": "docs-platform-table",
+          "paths": [
+            "docs/installation.rst"
+          ],
+          "source_url": "https://github.com/baseplate-admin/resvg-py/pull/201#issuecomment-6815018706"
+        }
+      ]
+    },
+    "contribution_id": "baseplate-admin--resvg-py/54",
+    "dependency_graph": {
+      "assessment": "The graph resolves the PyPI identity resvg-py with one package version, 0.5.0 (requires-python >=3.10). It records no outgoing dependency edge, which agrees with the wheel metadata (requires_dist is null: no runtime dependency). Reverse edges: docvortex 0.7.0, esphome 2026.11.1 and flet-platform-assets 1.1.4 depend directly on resvg-py; one level further, esphome-device-builder 1.28.1, mineru 4.2.3 and flet-cli 1.1.4 depend on those. Omissions, stated rather than filled in: the graph has no build-time edge (maturin>=1.9.3,<2.0 from pyproject.toml), no test dependencies (pytest, pyperclip) and no Rust crate graph (Cargo.lock: 76 pure Rust crates, among them pyo3 0.30, resvg 0.49, usvg, tiny-skia, fontdb, harfrust, zune-jpeg, zlib-rs). Those were audited from the checkout and PyPI instead: maturin has a riscv64 wheel on PyPI, the test dependencies are pure Python, and no crate is a -sys crate or needs a C toolchain. The graph also holds Debian packages of the resvg library itself, which are unrelated to this Python binding.",
+      "canonical_project": "pypi:resvg-py (https://packagegraph.github.io/d/pkg/pypi/index/any/resvg-py)",
+      "query": {
+        "query": "PREFIX core: <https://purl.org/packagegraph/ontology/core#>\nSELECT ?s ?p ?o WHERE {\n  { BIND(<https://packagegraph.github.io/d/pkg/pypi/index/any/resvg-py> AS ?s) ?s ?p ?o }\n  UNION { BIND(<https://packagegraph.github.io/d/pkg/pypi/index/any/resvg-py/0.5.0> AS ?s) ?s ?p ?o }\n  UNION { BIND(<https://packagegraph.github.io/d/pkg/pypi/index/any/resvg-py> AS ?o) ?s ?p ?o }\n} LIMIT 200",
+        "reverse_dependents_query": "PREFIX core: <https://purl.org/packagegraph/ontology/core#>\nSELECT DISTINCT ?dep ?mid WHERE { VALUES ?mid { <https://packagegraph.github.io/d/pkg/pypi/index/any/esphome> <https://packagegraph.github.io/d/pkg/pypi/index/any/docvortex> <https://packagegraph.github.io/d/pkg/pypi/index/any/flet-platform-assets> } ?dep core:directlyDependsOn ?mid } LIMIT 100"
+      },
+      "result": {
+        "dependents_of_direct_dependents": {
+          "head": {
+            "vars": [
+              "dep",
+              "mid"
+            ]
+          },
+          "results": {
+            "bindings": [
+              {
+                "dep": {
+                  "type": "uri",
+                  "value": "https://packagegraph.github.io/d/pkg/pypi/index/any/esphome-device-builder/1.28.1"
+                },
+                "mid": {
+                  "type": "uri",
+                  "value": "https://packagegraph.github.io/d/pkg/pypi/index/any/esphome"
+                }
+              },
+              {
+                "dep": {
+                  "type": "uri",
+                  "value": "https://packagegraph.github.io/d/pkg/pypi/index/any/mineru/4.2.3"
+                },
+                "mid": {
+                  "type": "uri",
+                  "value": "https://packagegraph.github.io/d/pkg/pypi/index/any/docvortex"
+                }
+              },
+              {
+                "dep": {
+                  "type": "uri",
+                  "value": "https://packagegraph.github.io/d/pkg/pypi/index/any/flet-cli/1.1.4"
+                },
+                "mid": {
+                  "type": "uri",
+                  "value": "https://packagegraph.github.io/d/pkg/pypi/index/any/flet-platform-assets"
+                }
+              }
+            ]
+          }
+        },
+        "identity_and_edges": {
+          "head": {
+            "vars": [
+              "s",
+              "p",
+              "o"
+            ]
+          },
+          "results": {
+            "bindings": [
+              {
+                "o": {
+                  "type": "uri",
+                  "value": "https://purl.org/packagegraph/ontology/core#PackageIdentity"
+                },
+                "p": {
+                  "type": "uri",
+                  "value": "http://www.w3.org/1999/02/22-rdf-syntax-ns#type"
+                },
+                "s": {
+                  "type": "uri",
+                  "value": "https://packagegraph.github.io/d/pkg/pypi/index/any/resvg-py"
+                }
+              },
+              {
+                "o": {
+                  "type": "uri",
+                  "value": "https://packagegraph.github.io/d/pkg/pypi/index/any/docvortex/0.7.0"
+                },
+                "p": {
+                  "type": "uri",
+                  "value": "https://purl.org/packagegraph/ontology/core#isDirectDependencyOf"
+                },
+                "s": {
+                  "type": "uri",
+                  "value": "https://packagegraph.github.io/d/pkg/pypi/index/any/resvg-py"
+                }
+              },
+              {
+                "o": {
+                  "type": "uri",
+                  "value": "https://packagegraph.github.io/d/pkg/pypi/index/any/esphome/2026.11.1"
+                },
+                "p": {
+                  "type": "uri",
+                  "value": "https://purl.org/packagegraph/ontology/core#isDirectDependencyOf"
+                },
+                "s": {
+                  "type": "uri",
+                  "value": "https://packagegraph.github.io/d/pkg/pypi/index/any/resvg-py"
+                }
+              },
+              {
+                "o": {
+                  "type": "uri",
+                  "value": "https://packagegraph.github.io/d/pkg/pypi/index/any/flet-platform-assets/1.1.4"
+                },
+                "p": {
+                  "type": "uri",
+                  "value": "https://purl.org/packagegraph/ontology/core#isDirectDependencyOf"
+                },
+                "s": {
+                  "type": "uri",
+                  "value": "https://packagegraph.github.io/d/pkg/pypi/index/any/resvg-py"
+                }
+              },
+              {
+                "o": {
+                  "type": "literal",
+                  "value": "resvg-py"
+                },
+                "p": {
+                  "type": "uri",
+                  "value": "https://purl.org/packagegraph/ontology/core#identityName"
+                },
+                "s": {
+                  "type": "uri",
+                  "value": "https://packagegraph.github.io/d/pkg/pypi/index/any/resvg-py"
+                }
+              },
+              {
+                "o": {
+                  "type": "uri",
+                  "value": "https://packagegraph.github.io/d/pkg/pypi/index/any/resvg-py/0.5.0"
+                },
+                "p": {
+                  "type": "uri",
+                  "value": "https://purl.org/packagegraph/ontology/core#hasPackage"
+                },
+                "s": {
+                  "type": "uri",
+                  "value": "https://packagegraph.github.io/d/pkg/pypi/index/any/resvg-py"
+                }
+              },
+              {
+                "o": {
+                  "type": "literal",
+                  "value": "resvg-py Package Identity"
+                },
+                "p": {
+                  "type": "uri",
+                  "value": "http://www.w3.org/2000/01/rdf-schema#label"
+                },
+                "s": {
+                  "type": "uri",
+                  "value": "https://packagegraph.github.io/d/pkg/pypi/index/any/resvg-py"
+                }
+              },
+              {
+                "o": {
+                  "type": "uri",
+                  "value": "https://packagegraph.github.io/d/pkg/pypi/index/any/resvg-py"
+                },
+                "p": {
+                  "type": "uri",
+                  "value": "https://purl.org/packagegraph/ontology/core#directlyDependsOn"
+                },
+                "s": {
+                  "type": "uri",
+                  "value": "https://packagegraph.github.io/d/pkg/pypi/index/any/docvortex/0.7.0"
+                }
+              },
+              {
+                "o": {
+                  "type": "uri",
+                  "value": "https://packagegraph.github.io/d/pkg/pypi/index/any/resvg-py"
+                },
+                "p": {
+                  "type": "uri",
+                  "value": "https://purl.org/packagegraph/ontology/core#directlyDependsOn"
+                },
+                "s": {
+                  "type": "uri",
+                  "value": "https://packagegraph.github.io/d/pkg/pypi/index/any/esphome/2026.11.1"
+                }
+              },
+              {
+                "o": {
+                  "type": "uri",
+                  "value": "https://packagegraph.github.io/d/pkg/pypi/index/any/resvg-py"
+                },
+                "p": {
+                  "type": "uri",
+                  "value": "https://purl.org/packagegraph/ontology/core#directlyDependsOn"
+                },
+                "s": {
+                  "type": "uri",
+                  "value": "https://packagegraph.github.io/d/pkg/pypi/index/any/flet-platform-assets/1.1.4"
+                }
+              },
+              {
+                "o": {
+                  "type": "uri",
+                  "value": "https://packagegraph.github.io/d/pkg/pypi/index/any/resvg-py"
+                },
+                "p": {
+                  "type": "uri",
+                  "value": "https://purl.org/packagegraph/ontology/core#isVersionOf"
+                },
+                "s": {
+                  "type": "uri",
+                  "value": "https://packagegraph.github.io/d/pkg/pypi/index/any/resvg-py/0.5.0"
+                }
+              },
+              {
+                "o": {
+                  "type": "uri",
+                  "value": "https://packagegraph.github.io/d/pkg/pypi/index/any/resvg-py"
+                },
+                "p": {
+                  "type": "uri",
+                  "value": "https://purl.org/packagegraph/ontology/core#dependencyTarget"
+                },
+                "s": {
+                  "type": "bnode",
+                  "value": "a12968945f2a49af2398ca16ef47b511"
+                }
+              },
+              {
+                "o": {
+                  "type": "uri",
+                  "value": "https://packagegraph.github.io/d/pkg/pypi/index/any/resvg-py"
+                },
+                "p": {
+                  "type": "uri",
+                  "value": "https://purl.org/packagegraph/ontology/core#dependencyTarget"
+                },
+                "s": {
+                  "type": "bnode",
+                  "value": "d3f750199150e1e811035dfc284e31d1"
+                }
+              },
+              {
+                "o": {
+                  "type": "uri",
+                  "value": "https://packagegraph.github.io/d/pkg/pypi/index/any/resvg-py"
+                },
+                "p": {
+                  "type": "uri",
+                  "value": "https://purl.org/packagegraph/ontology/core#dependencyTarget"
+                },
+                "s": {
+                  "type": "bnode",
+                  "value": "e11bf8fd0c9b78938dbbcc5130f66ec1"
+                }
+              },
+              {
+                "o": {
+                  "type": "uri",
+                  "value": "https://packagegraph.github.io/d/ver/pypi/index/resvg-py/0.5.0"
+                },
+                "p": {
+                  "type": "uri",
+                  "value": "https://purl.org/packagegraph/ontology/core#hasVersion"
+                },
+                "s": {
+                  "type": "uri",
+                  "value": "https://packagegraph.github.io/d/pkg/pypi/index/any/resvg-py/0.5.0"
+                }
+              },
+              {
+                "o": {
+                  "type": "literal",
+                  "value": ">=3.10"
+                },
+                "p": {
+                  "type": "uri",
+                  "value": "https://purl.org/packagegraph/ontology/pypi#requiresPython"
+                },
+                "s": {
+                  "type": "uri",
+                  "value": "https://packagegraph.github.io/d/pkg/pypi/index/any/resvg-py/0.5.0"
+                }
+              },
+              {
+                "o": {
+                  "type": "uri",
+                  "value": "https://packagegraph.github.io/d/distro/pypi"
+                },
+                "p": {
+                  "type": "uri",
+                  "value": "https://purl.org/packagegraph/ontology/core#partOfDistribution"
+                },
+                "s": {
+                  "type": "uri",
+                  "value": "https://packagegraph.github.io/d/pkg/pypi/index/any/resvg-py/0.5.0"
+                }
+              },
+              {
+                "o": {
+                  "type": "uri",
+                  "value": "https://purl.org/packagegraph/ontology/core#Package"
+                },
+                "p": {
+                  "type": "uri",
+                  "value": "http://www.w3.org/1999/02/22-rdf-syntax-ns#type"
+                },
+                "s": {
+                  "type": "uri",
+                  "value": "https://packagegraph.github.io/d/pkg/pypi/index/any/resvg-py/0.5.0"
+                }
+              },
+              {
+                "o": {
+                  "type": "uri",
+                  "value": "https://purl.org/packagegraph/ontology/pypi#PythonPackage"
+                },
+                "p": {
+                  "type": "uri",
+                  "value": "http://www.w3.org/1999/02/22-rdf-syntax-ns#type"
+                },
+                "s": {
+                  "type": "uri",
+                  "value": "https://packagegraph.github.io/d/pkg/pypi/index/any/resvg-py/0.5.0"
+                }
+              },
+              {
+                "o": {
+                  "type": "literal",
+                  "value": "resvg_py"
+                },
+                "p": {
+                  "type": "uri",
+                  "value": "https://purl.org/packagegraph/ontology/core#packageName"
+                },
+                "s": {
+                  "type": "uri",
+                  "value": "https://packagegraph.github.io/d/pkg/pypi/index/any/resvg-py/0.5.0"
+                }
+              },
+              {
+                "o": {
+                  "type": "literal",
+                  "value": "Programming Language :: Rust"
+                },
+                "p": {
+                  "type": "uri",
+                  "value": "https://purl.org/packagegraph/ontology/pypi#classifierString"
+                },
+                "s": {
+                  "type": "uri",
+                  "value": "https://packagegraph.github.io/d/pkg/pypi/index/any/resvg-py/0.5.0"
+                }
+              },
+              {
+                "o": {
+                  "type": "literal",
+                  "value": "Programming Language :: Python :: Implementation :: PyPy"
+                },
+                "p": {
+                  "type": "uri",
+                  "value": "https://purl.org/packagegraph/ontology/pypi#classifierString"
+                },
+                "s": {
+                  "type": "uri",
+                  "value": "https://packagegraph.github.io/d/pkg/pypi/index/any/resvg-py/0.5.0"
+                }
+              },
+              {
+                "o": {
+                  "type": "literal",
+                  "value": "Programming Language :: Python :: Implementation :: CPython"
+                },
+                "p": {
+                  "type": "uri",
+                  "value": "https://purl.org/packagegraph/ontology/pypi#classifierString"
+                },
+                "s": {
+                  "type": "uri",
+                  "value": "https://packagegraph.github.io/d/pkg/pypi/index/any/resvg-py/0.5.0"
+                }
+              },
+              {
+                "o": {
+                  "type": "uri",
+                  "value": "https://packagegraph.github.io/d/pkg/pypi/index/any/resvg-py"
+                },
+                "p": {
+                  "type": "uri",
+                  "value": "https://purl.org/packagegraph/ontology/core#isVersionOf"
+                },
+                "s": {
+                  "type": "uri",
+                  "value": "https://packagegraph.github.io/d/pkg/pypi/index/any/resvg-py/0.5.0"
+                }
+              }
+            ]
+          }
+        }
+      },
+      "success": true,
+      "tool": "project_graph_query"
+    },
+    "ecosystem_report": {
+      "status": "absent"
+    },
+    "expected_revision": 0,
+    "highlights": [
+      "resvg-py is a pyo3/maturin Python binding for the pure Rust SVG renderer resvg, released on PyPI.",
+      "Release 0.5.0 has 57 wheels for six Linux architectures, Windows, macOS and Android, none for riscv64.",
+      "Upstream has no riscv64 issue or pull request; the 0.5.0 source builds and passes tests on riscv64 downstream.",
+      "Decision: develop. Add a riscv64 row to the cross-compiling Linux matrix in CI.yaml and to the docs table.",
+      "Next: validate the new legs in a fork run, then propose the two-file change to the maintainers."
+    ],
+    "history": [
+      {
+        "decision": "Downstream only, not an upstream decision: the RISE python-wheels repository added a native riscv64 recipe for resvg-py 0.5.0 that builds the three CPython wheels in manylinux_2_39_riscv64 and runs the upstream test suite. It is the only riscv64 work for this project; upstream has no riscv64 issue or pull request in any state.",
+        "outcome": "accepted",
+        "review_urls": [],
+        "reviewers": [],
+        "url": "https://github.com/riseproject-dev/python-wheels/pull/1671"
+      }
+    ],
+    "maintainers": [
+      {
+        "name": "baseplate-admin",
+        "role": "Repository owner and original author; merges pull requests, owns the PyPI project and its trusted publishers; reviews CI changes when he has time and delegates day to day work.",
+        "sources": [
+          "https://github.com/baseplate-admin/resvg-py/pull/172#pullrequestreview-4947728847",
+          "https://github.com/baseplate-admin/resvg-py/issues/183",
+          "https://pypi.org/pypi/resvg-py/json"
+        ]
+      },
+      {
+        "name": "serjflint",
+        "role": "Collaborator (Sergei Iakhnitskii) and PyPI maintainer; author of the abi3 matrix, the wheel validation, the trusted publishing release and every PyPy leg; reviews and merges outside contributions.",
+        "sources": [
+          "https://github.com/baseplate-admin/resvg-py/pull/166",
+          "https://github.com/baseplate-admin/resvg-py/pull/201#pullrequestreview-5769511288",
+          "https://github.com/baseplate-admin/resvg-py/issues/179"
+        ]
+      }
+    ],
+    "project": {
+      "build_and_test": "Local: `uv sync` then `pytest .` (docs/contributing.rst); `maturin develop` or `maturin build --release` builds the pyo3 extension. CI (.github/workflows/CI.yaml): jobs linux, musllinux, windows, macos and android build one wheel per platform and ABI family with PyO3/maturin-action (`--release --out dist -i <interpreter>`), sdist builds the source archive, the wheel-coverage-* jobs install the built wheels with `uv pip install --only-binary :all: --no-index --find-links wheels resvg_py` and run `uv run --no-sync pytest -v -x -rs` on every supported runtime for Linux x86_64, Windows x64 and arm64 and macOS arm64, and the pp80 legs run pytest inside the manylinux_2_28 image. Cross-compiled Linux targets (aarch64, armv7, s390x, ppc64le) are built and uploaded without being executed. release publishes on tags with `uv publish --trusted-publishing always`.",
+      "build_systems": [
+        "cargo",
+        "maturin (PEP 517 backend, maturin>=1.9.3,<2.0)",
+        "PyO3/maturin-action in GitHub Actions"
+      ],
+      "languages": [
+        "Rust",
+        "Python"
+      ],
+      "release_channels": [
+        {
+          "evidence": "https://pypi.org/pypi/resvg-py/0.5.0/json lists 57 wheels and one sdist; manylinux wheels for x86_64, i686, aarch64, armv7l, s390x, ppc64le and musllinux_1_2 wheels for x86_64, i686, aarch64, armv7l; no file name contains riscv64.",
+          "kind": "pypi",
+          "name": "resvg_py",
+          "riscv64": "absent",
+          "url": "https://pypi.org/project/resvg-py/"
+        },
+        {
+          "evidence": "The release job creates a GitHub release with generated notes and attaches only `wasm-wheels/*.whl`, which no job produces; releases carry no per-architecture binary.",
+          "kind": "github_release",
+          "name": "baseplate-admin/resvg-py releases",
+          "riscv64": "not_applicable",
+          "url": "https://github.com/baseplate-admin/resvg-py/releases"
+        },
+        {
+          "evidence": "Maintained outside the upstream repository; .ci_support has linux_64, linux_aarch64, osx_64, osx_arm64 and win_64 variants only. Out of scope of this contribution.",
+          "kind": "distribution_package",
+          "name": "conda-forge resvg-py-feedstock",
+          "riscv64": "absent",
+          "url": "https://github.com/conda-forge/resvg-py-feedstock"
+        }
+      ],
+      "riscv64_toolchain": "Rust: riscv64gc-unknown-linux-gnu and riscv64gc-unknown-linux-musl are both 'Tier 2 with Host Tools' in the rustc platform support table; the crate needs edition 2024 (Rust 1.85 or newer) and no nightly feature. All 76 crates of Cargo.lock are pure Rust (no -sys crate, no C compiler, no assembly); tiny-skia uses its scalar path where it has no SIMD backend. Python: pyo3 0.30 with abi3-py310 and abi3t-py315; maturin synthesizes the target interpreter configuration when cross-compiling, and maturin itself has a manylinux_2_31_riscv64 wheel on PyPI. CI tooling: PyO3/maturin-action resolves `target: riscv64` to the cross image ghcr.io/rust-cross/manylinux_2_31-cross:riscv64 (and rust-musl-cross:riscv64gc-musl for musllinux) on an x86_64 runner. Runtime evidence: the unmodified 0.5.0 source builds natively on riscv64 and passes its pytest suite in the RISE wheel build. PyPy has no riscv64 binary."
+    },
+    "proposal": {
+      "admission_class": "configuration_integration",
+      "allowed_paths": [
+        ".github/workflows/CI.yaml",
+        "docs/installation.rst"
+      ],
+      "decision": "develop",
+      "fork_guards": "None. CI.yaml has no `github.repository` condition; release runs only on tags and testpypi only on a workflow_dispatch input, so a fork runs every build and test job on push to master or main and on pull requests.",
+      "path_coverage": [
+        {
+          "area": "build",
+          "assessment": "The `linux` job's `matrix.platform` list is the only place that selects Linux build targets; a riscv64 row there builds the wheels with PyO3/maturin-action in the manylinux_2_31 cross container. The `musllinux` job in the same file is the optional second place. Cargo.toml, build.rs and pyproject.toml have no target-specific setting and need no change.",
+          "paths": [
+            ".github/workflows/CI.yaml"
+          ]
+        },
+        {
+          "area": "test",
+          "assessment": "All test jobs (wheel-coverage-* and the in-container pp80 test step) live in CI.yaml. Cross-compiled targets are not executed upstream, so no test change is required; if development adds an exclusion or a test step for riscv64 it is in this file. The tests directory needs no change: the suite passes unmodified on riscv64 downstream.",
+          "paths": [
+            ".github/workflows/CI.yaml"
+          ]
+        },
+        {
+          "area": "release",
+          "assessment": "The `release` and `testpypi` jobs download every artifact and publish `wheels-*/*.whl`; artifacts are named `wheels-linux-<target>-<abi>`, so riscv64 wheels are picked up without an edit. Both jobs need the whole `linux` job, so the new legs gate a release. There is no separate release repository or reusable workflow.",
+          "paths": [
+            ".github/workflows/CI.yaml"
+          ]
+        },
+        {
+          "area": "packaging",
+          "assessment": "pyproject.toml and Cargo.toml carry no architecture list (`[tool.maturin.generate-ci.github] platforms` names operating systems only) and the classifiers are not per architecture, so package metadata needs no riscv64 change. The conda-forge feedstock is a separate downstream repository.",
+          "paths": []
+        },
+        {
+          "area": "documentation",
+          "assessment": "The 'Supported platforms' table lists the Linux architectures with published wheels and must gain riscv64. README.md, docs/index.rst and docs/contributing.rst name no architecture.",
+          "paths": [
+            "docs/installation.rst"
+          ]
+        },
+        {
+          "area": "native_sources",
+          "assessment": "src/rust/lib.rs and build.rs contain no `target_arch` switch, assembly or intrinsics, and Cargo.lock holds only pure Rust crates; a grep of the checkout for architecture names finds only docs/installation.rst and CI.yaml. No source change is needed for riscv64.",
+          "paths": []
+        }
+      ],
+      "rationale": "resvg-py releases wheels on PyPI for six Linux architectures but none for riscv64 (0.5.0: 57 wheels, no riscv64 file), so a close is not possible, and a small configuration patch in the project's own release workflow closes the gap, so this is a develop and not a park. Evidence that the patch is bounded: (1) the source is pure Rust with no architecture-specific code or native library, and the unmodified 0.5.0 tag already builds and passes its test suite natively on riscv64 in the RISE wheel build; (2) the upstream `linux` job cross-compiles aarch64, armv7, s390x and ppc64le on shared x86_64 ubuntu runners through PyO3/maturin-action, whose alias table already maps `target: riscv64` to riscv64gc-unknown-linux-gnu and to the ghcr.io/rust-cross/manylinux_2_31-cross:riscv64 container; (3) the release job publishes every `wheels-*/*.whl` artifact, so a new matrix row reaches PyPI at the next tag with no change to the release job; (4) PyPI accepts manylinux_2_31_riscv64 wheels (maturin publishes one). Precedent and topology: Linux architectures share one x86_64 host and a target list; dedicated runners appear only where a native image must run. The recommendation is therefore to add `- runner: ubuntu-26.04` / `target: riscv64` after the ppc64le row of the `linux` platform list, not a native `ubuntu-24.04-riscv` job. Like the other cross-compiled rows the wheels are built and uploaded but not executed upstream; runtime correctness rests on the downstream native test run and on the pipeline's own riscv64 reproduction. Target matrix: manylinux_2_31_riscv64 wheels for cp310-abi3, cp314-cp314t and cp315-abi3.abi3t, plus the pp311 leg the uniform matrix adds. Open choices for development, with recommendation: (a) the pypy3.11 leg for riscv64 has no interpreter to run on (PyPy ships no riscv64 binary); the uniform matrix already produces such wheels for armv7 and musllinux, so keep the matrix uniform unless that leg fails, and in that case exclude it with a commented `exclude` entry; (b) a musllinux riscv64 row is the same two lines in the `musllinux` job (container rust-musl-cross:riscv64gc-musl); include it only if the fork run is green, since s390x and ppc64le also ship manylinux only; (c) a native test job on a riscv64 runner is not proposed, because it would introduce a third-party runner the maintainers have not asked for. Risks: the cp314t, abi3t and pypy legs for riscv64 are inferred to work from the armv7 precedent and from maturin's architecture-neutral interpreter lookup, not yet run; every new leg gates the release because `release` needs the whole `linux` job; and upstream has never been asked about riscv64, so maintainer interest is unknown, although the owner has welcomed every matrix extension so far. No fork guard blocks validation on a fork. Contribution rules are light: Conventional Commits title with `ci:`, no sign-off or CLA, documentation updated in the same pull request.",
+      "risks": [
+        "cp314t, abi3t and pypy3.11 legs for riscv64 are inferred from the armv7 precedent, not yet run",
+        "new legs gate the release job",
+        "no maintainer statement on riscv64 exists",
+        "riscv64 wheels are not executed in upstream CI, like the other cross-compiled targets"
+      ],
+      "runner_topology": "shared x86_64 ubuntu runner with a cross-compiling container per target (existing aarch64, armv7, s390x, ppc64le rows); add riscv64 to that list, no native runner.",
+      "target_matrix": "linux/riscv64 glibc: manylinux_2_31_riscv64 wheels tagged cp310-abi3, cp314-cp314t, cp315-abi3.abi3t and, with the uniform matrix, pp311-pypy311_pp73. Optional: musllinux_1_2_riscv64 for the same ABI legs."
+    },
+    "research": {
+      "blogs": {
+        "coverage": {
+          "complete": true,
+          "scope": "Project sources that could link a blog, a web search for announcements and riscv64 mentions, and the GitHub release notes."
+        },
+        "findings": "The project has no blog or news channel. Web search finds no article, post or announcement about resvg-py on riscv64 other than the RISE wheel index.",
+        "justification": "No project source links a blog, and the release notes are generated pull request lists. The only announcement found is a 2024 launch post without comments that does not discuss platforms, so there is no blog history to research.",
+        "queries": [
+          "read README.md, docs/index.rst, pyproject.toml project URLs for a blog or news page",
+          "web_search: resvg-py blog OR announcement python resvg binding baseplate-admin",
+          "web_search: resvg-py riscv64 wheel",
+          "web_search: \"resvg_py\" riscv64",
+          "github-authenticated list_releases baseplate-admin/resvg-py (release notes)"
+        ],
+        "sources": [
+          {
+            "finding": "Release notes are the generated list of merged pull requests (#168, #170, #172, #173, #174, #175); no architecture announcement.",
+            "url": "https://github.com/baseplate-admin/resvg-py/releases/tag/0.5.0"
+          },
+          {
+            "finding": "A launch post by the owner from April 2024 with zero comments, found by web search and read from the search index (the direct fetch is blocked with HTTP 403): it explains the motivation (SVG to PNG for OpenGraph images) and says nothing about platforms.",
+            "url": "https://www.reddit.com/r/Python/comments/1c2tudb/resvgpy_safe_bindings_for_resvg_project/"
+          },
+          {
+            "finding": "Found by the riscv64 web search: Arch Linux packages python-resvg_py 0.5.0 for x86_64 only; no riscv64 discussion.",
+            "url": "https://archlinux.org/packages/extra/x86_64/python-resvg_py/"
+          }
+        ],
+        "status": "not_applicable"
+      },
+      "ci_history": {
+        "coverage": {
+          "complete": true,
+          "scope": "The single workflow file of the base commit, its full git history, the workflow list, the latest runs and the complete job list of the base commit's push run, plus the action, container images and build tool the Linux legs depend on, and the downstream riscv64 build runs."
+        },
+        "findings": "CI topology: all Linux architectures share x86_64 GitHub-hosted ubuntu runners and cross-compile inside rust-cross containers selected by maturin-action; dedicated runners are used only where a native image must run (arm runner for the pp80 aarch64 rows) and for Windows and macOS. riscv64 fits the shared cross-compiling list: maturin-action already knows the `riscv64` alias and its container. Cross-compiled legs are built and uploaded but not executed; only Linux x86_64, pp80 on i686 and aarch64, Windows and macOS wheels are tested. No job in history ever built riscv64, and no fork guard prevents the workflow from running on a fork. Inferred, not yet run: the cp314t, abi3t and pypy3.11 legs resolve for riscv64 the way they do for armv7, because the image and the maturin lookup are architecture-neutral.",
+        "queries": [
+          "read fork/.github/workflows/CI.yaml at 8016f32 in full",
+          "git log -- .github/workflows (all history of the workflow directory)",
+          "github-authenticated actions_list list_workflows baseplate-admin/resvg-py",
+          "actions_list list_workflow_runs CI.yaml (latest 12 runs)",
+          "actions_list list_workflow_jobs run 42735795421 (76 jobs)",
+          "list_branches baseplate-admin/resvg-py",
+          "get_file_contents PyO3/maturin-action src/index.ts (container and target alias tables)",
+          "get_file_contents rust-cross/manylinux-cross README.md and manylinux_2_31/riscv64/Dockerfile",
+          "get_file_contents PyO3/maturin src/python_interpreter/config.rs (lookup_one)",
+          "actions_list list_workflow_runs riseproject-dev/python-wheels build-resvg-py.yml"
+        ],
+        "sources": [
+          {
+            "finding": "One hand-maintained workflow builds, tests and releases. Jobs: linux (6 platforms x 4 ABI legs plus 6 pp80 includes), musllinux (4 platforms x 4), windows, macos, android, sdist, four wheel-coverage test jobs, release (tags only, environment pypi) and testpypi (workflow_dispatch input). There is no `github.repository` guard: pull requests and pushes to main or master run everything except release and testpypi.",
+            "url": "https://github.com/baseplate-admin/resvg-py/blob/8016f32f8eb3a1f81dfd30f12cb547b1a6ec0d8a/.github/workflows/CI.yaml"
+          },
+          {
+            "finding": "Push run of the base commit 8016f32 on master: 74 jobs succeeded, Release and TestPyPI rehearsal skipped. The cross-compiled s390x, ppc64le and armv7 legs each take 80 to 100 seconds, including the cp314t, abi3t and pypy3.11 legs.",
+            "url": "https://github.com/baseplate-admin/resvg-py/actions/runs/42735795421"
+          },
+          {
+            "finding": "PyO3/maturin-action maps `target: riscv64` to riscv64gc-unknown-linux-gnu (manylinux) and riscv64gc-unknown-linux-musl (musllinux). On an x64 host `manylinux: auto` selects ghcr.io/rust-cross/manylinux_2_31-cross:riscv64 and musllinux selects ghcr.io/rust-cross/rust-musl-cross:riscv64gc-musl; `2_39` selects the native image quay.io/pypa/manylinux_2_39_riscv64, which an x64 runner cannot run without emulation.",
+            "url": "https://github.com/PyO3/maturin-action/blob/main/src/index.ts"
+          },
+          {
+            "finding": "The manylinux_2_31 riscv64 cross image is based on Ubuntu 22.04, has host Python 3.9 to 3.14 and target CPython built from source; the manylinux2014 armv7 image has the same host Python range.",
+            "url": "https://github.com/rust-cross/manylinux-cross/blob/main/README.md"
+          },
+          {
+            "finding": "The riscv64 cross image installs host python3.9 to python3.14 and PyPy 3.9 and 3.10 only. It has no python3.14t, python3.15t or pypy3.11 binary, exactly like the armv7 image upstream already uses with those interpreter names.",
+            "url": "https://github.com/rust-cross/manylinux-cross/blob/main/manylinux_2_31/riscv64/Dockerfile"
+          },
+          {
+            "finding": "maturin `InterpreterConfig::lookup_one` synthesizes the interpreter configuration for any Linux target from the interpreter name when cross-compiling: CPython (including free-threaded 't' builds from 3.13) and PyPy (pp73 below 3.12). It has no per-architecture allow list, so riscv64 resolves the same way armv7, s390x and ppc64le do.",
+            "url": "https://github.com/PyO3/maturin/blob/main/src/python_interpreter/config.rs"
+          },
+          {
+            "finding": "Latest downstream run of build-resvg-py.yml on main concluded success; the downstream wheels of 0.5.0 were built and tested natively on riscv64.",
+            "url": "https://github.com/riseproject-dev/python-wheels/actions/runs/44783845245"
+          }
+        ],
+        "status": "searched"
+      },
+      "documentation": {
+        "coverage": {
+          "complete": true,
+          "scope": "Every documentation and metadata file of the checkout at the base commit, plus a search of all tracked files for architecture names and for contribution or governance files."
+        },
+        "findings": "The project documents no architecture policy and no support tiers; the supported-platform table in docs/installation.rst simply mirrors the CI matrix. The source has no architecture-specific code: no `target_arch` switch, no assembly and no native C dependency. Contribution rules are minimal and are recorded in contribution_guidelines.",
+        "queries": [
+          "read fork/README.md, docs/contributing.rst, docs/installation.rst, docs/index.rst, pyproject.toml, Cargo.toml, build.rs, renovate.json, .readthedocs.yml at 8016f32",
+          "find for CONTRIBUTING*, DEVELOPMENT*, CODEOWNERS, CHANGELOG*, AUTHORS*, NEWS*, *pull_request* in the checkout",
+          "grep -rn 'riscv|aarch64|s390x|ppc64|target_arch' over the checkout excluding lock files and CI.yaml",
+          "grep of Cargo.lock for -sys crates, cc, cmake, bindgen, pkg-config"
+        ],
+        "sources": [
+          {
+            "finding": "The only contributing document: goals (expose every resvg feature in memory, minimal dependencies), prerequisites (uv, Rust toolchain, Python 3.10+), workflow (uv sync, change src/rust/lib.rs, add or update tests under tests/, run `pytest .`, open a pull request). No changelog, sign-off, CLA or commit rule.",
+            "url": "https://github.com/baseplate-admin/resvg-py/blob/8016f32f8eb3a1f81dfd30f12cb547b1a6ec0d8a/docs/contributing.rst"
+          },
+          {
+            "finding": "The 'Supported platforms' table lists Linux as 'x86_64, x86, aarch64, armv7, s390x, ppc64le' with 'manylinux and musllinux wheels'. It is the only place in the repository outside CI.yaml that names architectures, so a riscv64 wheel needs this row updated.",
+            "url": "https://github.com/baseplate-admin/resvg-py/blob/8016f32f8eb3a1f81dfd30f12cb547b1a6ec0d8a/docs/installation.rst"
+          },
+          {
+            "finding": "Install instructions and badges only; no platform list, no contribution or governance text.",
+            "url": "https://github.com/baseplate-admin/resvg-py/blob/8016f32f8eb3a1f81dfd30f12cb547b1a6ec0d8a/README.md"
+          },
+          {
+            "finding": "Build backend maturin>=1.9.3,<2.0; dependency groups build (maturin), docs (sphinx stack) and test (pytest, pyperclip); `[tool.maturin.generate-ci.github] platforms` lists operating systems, not architectures, so it needs no change.",
+            "url": "https://github.com/baseplate-admin/resvg-py/blob/8016f32f8eb3a1f81dfd30f12cb547b1a6ec0d8a/pyproject.toml"
+          },
+          {
+            "finding": "Crate resvg_py 0.5.0, edition 2024, cdylib; dependencies log, pyo3 0.30 (abi3-py310, abi3t-py315), resvg 0.49 (raster-images, text), svgtypes. No target-specific section.",
+            "url": "https://github.com/baseplate-admin/resvg-py/blob/8016f32f8eb3a1f81dfd30f12cb547b1a6ec0d8a/Cargo.toml"
+          },
+          {
+            "finding": "76 packages, all pure Rust: no -sys crate, no cc, cmake, bindgen or pkg-config build dependency (zlib-rs and miniz_oxide replace C zlib).",
+            "url": "https://github.com/baseplate-admin/resvg-py/blob/8016f32f8eb3a1f81dfd30f12cb547b1a6ec0d8a/Cargo.lock"
+          }
+        ],
+        "status": "searched"
+      },
+      "ecosystem_report": {
+        "coverage": {
+          "complete": true,
+          "scope": "The complete project-reports directory listing and the whole projects.yml of riseproject-dev/sw-ecosystem at revision 91c6708e9e1809a43e4db100a31b46ed9b403164."
+        },
+        "findings": "No ecosystem report exists for this project, so no report finding is used.",
+        "justification": "The directory listing and projects.yml were both read in full at revision 91c6708 and contain no entry for baseplate-admin/resvg-py, the name resvg-py or resvg_py, or the upstream library resvg. The skia.md report covers Google Skia, not the pure Rust tiny-skia crate this project uses, so it is not a match.",
+        "queries": [
+          "github-authenticated get_file_contents riseproject-dev/sw-ecosystem project-reports (directory listing, 544 entries)",
+          "filter of the listing for res, svg, py, skia, matur, rust",
+          "get_file_contents riseproject-dev/sw-ecosystem projects.yml (172502 characters) and search for 'resvg' and 'svg'",
+          "list_commits riseproject-dev/sw-ecosystem (head revision)"
+        ],
+        "sources": [
+          {
+            "finding": "544 entries; none is named after resvg, resvg-py, resvg_py, usvg or tiny-skia. The nearest names (skia.md, rust.md, python.md, pyodide.md) are different projects.",
+            "url": "https://github.com/riseproject-dev/sw-ecosystem/tree/main/project-reports"
+          },
+          {
+            "finding": "projects.yml contains neither 'resvg' nor 'svg'.",
+            "url": "https://github.com/riseproject-dev/sw-ecosystem/blob/main/projects.yml"
+          }
+        ],
+        "status": "not_applicable"
+      },
+      "mailing_lists": {
+        "coverage": {
+          "complete": true,
+          "scope": "Every place the project could advertise a mailing list or forum: package metadata, README, documentation site and repository metadata."
+        },
+        "findings": "The project has no mailing list; its discussion happens in GitHub issues and pull requests, which are fully covered above.",
+        "justification": "No authoritative project source (package metadata, README, documentation, repository metadata) names a mailing list, so the channel does not exist. GitHub Discussions is enabled, but the authenticated GitHub server available to this run has no Discussions tool and the anonymous route is not permitted for GitHub; a web search for discussion threads about riscv, architectures or wheels returned only issues. This limit is stated here rather than hidden.",
+        "queries": [
+          "read `[project.urls]` in pyproject.toml and the project_urls of https://pypi.org/pypi/resvg-py/json",
+          "read README.md and docs/index.rst for community links",
+          "text search of the Read the Docs pages for mailing, discord, Discussions",
+          "github-authenticated search_repositories repo:baseplate-admin/resvg-py (repository metadata)",
+          "web_search: baseplate-admin resvg-py discussions riscv OR architecture OR wheel"
+        ],
+        "sources": [
+          {
+            "finding": "project_urls are Documentation, Issues and Source Code only; no mailing list or forum.",
+            "url": "https://pypi.org/pypi/resvg-py/json"
+          },
+          {
+            "finding": "No mailing list, forum or chat link.",
+            "url": "https://github.com/baseplate-admin/resvg-py/blob/8016f32f8eb3a1f81dfd30f12cb547b1a6ec0d8a/README.md"
+          },
+          {
+            "finding": "Repository metadata: issues and Discussions are enabled; the homepage is the Read the Docs site. No mailing list is referenced.",
+            "url": "https://github.com/baseplate-admin/resvg-py"
+          }
+        ],
+        "status": "not_applicable"
+      },
+      "maintainer_reviews": {
+        "coverage": {
+          "complete": true,
+          "scope": "Every review, review thread and comment of the pull requests that changed CI.yaml or the platform documentation since #166, the three most recent outside contributions, the commit authors of the two paths in scope, and the PyPI role list."
+        },
+        "findings": "Two people decide: baseplate-admin (owner, merges, owns the PyPI project) and serjflint (collaborator since mid 2026, author of every CI and release change since #166, reviewer of outside pull requests, PyPI maintainer). There is no CODEOWNERS file. Their stated constraints for CI.yaml: one interpreter per job, the matrix is the output contract with no separate artifact census, shell steps in bash, tests through the `test` dependency group with uv, current runner labels, justified pins, and documentation updated with user-visible changes. Neither has ever commented on riscv64.",
+        "queries": [
+          "pull_request_read get_reviews and get_review_comments for #166, #172, #174, #181, #189, #190, #195, #202, #201, #152, #140",
+          "pull_request_read get_comments for the same pull requests",
+          "git log --format='%an|%s' -- .github/workflows and -- docs/installation.rst",
+          "PyPI JSON `ownership.roles` of resvg-py",
+          "find CODEOWNERS in the checkout (root, .github, docs)"
+        ],
+        "sources": [
+          {
+            "finding": "baseplate-admin (owner), CHANGES_REQUESTED: 'Overall very good, would it be possible to implement the requested changes?'",
+            "url": "https://github.com/baseplate-admin/resvg-py/pull/172#pullrequestreview-4947728847"
+          },
+          {
+            "finding": "baseplate-admin on CI.yaml: 'can we make it so that every execution runs on `bash`?'",
+            "url": "https://github.com/baseplate-admin/resvg-py/pull/172#discussion_r3793220119"
+          },
+          {
+            "finding": "baseplate-admin on CI.yaml: 'Why should we check for 57 artifacts? It may increase or decrease in future and having this code does not benefit us in any way?' The check was dropped.",
+            "url": "https://github.com/baseplate-admin/resvg-py/pull/172#discussion_r3793221965"
+          },
+          {
+            "finding": "baseplate-admin: asks that tests use the dependency groups of pyproject.toml through uv instead of `uv pip install pytest pyperclip`.",
+            "url": "https://github.com/baseplate-admin/resvg-py/pull/172#issuecomment-5315834588"
+          },
+          {
+            "finding": "baseplate-admin on CI.yaml: 'Can you target ubuntu 26.04?' The collaborator then moved all Linux legs to ubuntu-26.04 in #190.",
+            "url": "https://github.com/baseplate-admin/resvg-py/pull/189#discussion_r4111804790"
+          },
+          {
+            "finding": "baseplate-admin questions version pins ('is it necessary to pin 3.11.15/3.11.16?'); serjflint justifies each pin with the ABI reason.",
+            "url": "https://github.com/baseplate-admin/resvg-py/pull/189#discussion_r4111805708"
+          },
+          {
+            "finding": "serjflint (collaborator) reviews an outside contribution with CHANGES_REQUESTED: simplify, keep existing positional arguments stable; approves after the fixes.",
+            "url": "https://github.com/baseplate-admin/resvg-py/pull/201#pullrequestreview-5769511288"
+          },
+          {
+            "finding": "baseplate-admin: 'i would like a docs update?' for a user-visible change; later 'Feel free to edit and merge', delegating the merge to serjflint.",
+            "url": "https://github.com/baseplate-admin/resvg-py/pull/201#issuecomment-6815018706"
+          },
+          {
+            "finding": "baseplate-admin merges the latest CI matrix extension: 'merging, thanks for the pr'.",
+            "url": "https://github.com/baseplate-admin/resvg-py/pull/202#issuecomment-6756234258"
+          },
+          {
+            "finding": "PyPI roles: baseplate-admin Owner, serjflint Maintainer.",
+            "url": "https://pypi.org/pypi/resvg-py/json"
+          }
+        ],
+        "status": "searched"
+      },
+      "release_repositories": {
+        "coverage": {
+          "complete": true,
+          "scope": "Every channel the project releases through (PyPI, GitHub releases) and the downstream repositories that repackage it (conda-forge feedstock, Arch Linux, RISE wheel index), with actual file names and tags, plus the registries of every build and test dependency."
+        },
+        "findings": "PyPI is the only release channel with binaries and it has no riscv64 file for 0.5.0, so this is not a close. The release job publishes whatever the build jobs upload (`wheels-*/*.whl`), so a new matrix row reaches PyPI at the next tag without a change to the release job. Every build and test dependency is installable on riscv64 from public PyPI; no RISE index setting is needed upstream, and upstream cross-compiles on x86_64 anyway.",
+        "queries": [
+          "curl https://pypi.org/pypi/resvg-py/0.5.0/json (58 files)",
+          "curl https://pypi.riseproject.dev/simple/resvg-py/",
+          "curl https://pypi.org/pypi/<name>/json for maturin, pytest, pyperclip, iniconfig, packaging, pluggy, pygments, exceptiongroup, tomli, typing-extensions",
+          "curl https://pypi.riseproject.dev/simple/<name>/ for maturin, pytest, pyperclip",
+          "github-authenticated list_releases baseplate-admin/resvg-py",
+          "get_file_contents conda-forge/resvg-py-feedstock conda-forge.yml and .ci_support",
+          "curl https://doc.rust-lang.org/nightly/rustc/platform-support.html",
+          "curl https://pypy.org/download.html"
+        ],
+        "sources": [
+          {
+            "finding": "0.5.0 has 57 wheels and one sdist. Linux manylinux wheels exist for x86_64, i686, aarch64, armv7l, s390x and ppc64le (cp310-abi3, cp314-cp314t, cp315-abi3.abi3t and pp311-pypy311_pp73 each); musllinux_1_2 for x86_64, i686, aarch64 and armv7l; plus Windows, macOS and Android. No file name contains riscv64. Project URLs link github.com/baseplate-admin/resvg-py.",
+            "url": "https://pypi.org/pypi/resvg-py/0.5.0/json"
+          },
+          {
+            "finding": "The RISE index serves resvg_py-0.5.0-cp310-abi3-manylinux_2_34_riscv64.manylinux_2_39_riscv64.whl, the cp314-cp314t and the cp315-abi3.abi3t wheel, built downstream from the unmodified 0.5.0 tag.",
+            "url": "https://pypi.riseproject.dev/simple/resvg-py/"
+          },
+          {
+            "finding": "GitHub releases are created by the release job with generated notes; the job attaches only `wasm-wheels/*.whl`, which no job produces, so releases carry no binary asset.",
+            "url": "https://github.com/baseplate-admin/resvg-py/releases/tag/0.5.0"
+          },
+          {
+            "finding": "maturin 1.16.0 publishes maturin-1.16.0-py3-none-manylinux_2_31_riscv64.musllinux_1_1_riscv64.whl on PyPI: the build backend installs on riscv64 from PyPI, and PyPI accepts manylinux_2_31_riscv64 and musllinux riscv64 tags.",
+            "url": "https://pypi.org/pypi/maturin/json"
+          },
+          {
+            "finding": "pytest 9.2.0 is py3-none-any; its dependencies iniconfig, packaging, pluggy, pygments, exceptiongroup and tomli each publish a py3-none-any wheel, as does pyperclip 1.11.0. No test dependency needs the RISE index.",
+            "url": "https://pypi.org/pypi/pytest/json"
+          },
+          {
+            "finding": "The conda-forge feedstock builds linux_64, linux_aarch64, osx_64, osx_arm64 and win_64; no riscv64 variant. It is maintained outside the upstream repository and is out of scope.",
+            "url": "https://github.com/conda-forge/resvg-py-feedstock/blob/main/conda-forge.yml"
+          },
+          {
+            "finding": "riscv64gc-unknown-linux-gnu (kernel 4.20+, glibc 2.29) and riscv64gc-unknown-linux-musl (musl 1.2.5) are listed under 'Tier 2 with Host Tools'.",
+            "url": "https://doc.rust-lang.org/nightly/rustc/platform-support.html"
+          },
+          {
+            "finding": "PyPy 8.0.1 offers Linux binaries for x86_64 and aarch64 only; there is no riscv64 PyPy, so a pp311 riscv64 wheel would have no interpreter to run on.",
+            "url": "https://pypy.org/download.html"
+          }
+        ],
+        "status": "searched"
+      },
+      "tracking_issue": {
+        "coverage": {
+          "complete": true,
+          "scope": "The full frozen description, every comment of the tracking issue (none exist), the history file (no steering item, no timeline entry) and the downstream recipe the description links."
+        },
+        "findings": "The request is a plain wheel-publication gap: resvg-py 0.5.0 has no riscv64 wheel on PyPI. The history file holds no steering and no earlier attempt, and the tracking issue has no comments, so nothing narrows or redirects the plan. The downstream build shows the unmodified 0.5.0 source builds and passes its test suite on riscv64.",
+        "queries": [
+          "read task.context.tracking_issue.description in full (issue #54 of riseproject-dev/porting-agent)",
+          "github-authenticated issue_read get and get_comments riseproject-dev/porting-agent#54",
+          "read /tmp/gh-aw/agent/history.json (steering and timeline)",
+          "github-authenticated get_file_contents riseproject-dev/python-wheels .github/workflows/build-resvg-py.yml (linked downstream recipe)"
+        ],
+        "sources": [
+          {
+            "finding": "Requests upstream riscv64 support for the PyPI distribution resvg-py from baseplate-admin/resvg-py: version 0.5.0 has no riscv64 wheel on pypi.org, build requirement maturin>=1.4,<2.0, no runtime dependency, test requirements pytest and pyperclip, and it unblocks one other python-wheels port. No target branch was named, so the default branch master applies. The issue has zero comments.",
+            "url": "https://github.com/riseproject-dev/porting-agent/issues/54"
+          },
+          {
+            "finding": "The downstream recipe builds resvg-py natively in quay.io/pypa/manylinux_2_39_riscv64 with cibuildwheel, installs Rust with rustup, produces the same three CPython wheels upstream ships per platform (cp310-abi3, cp314-cp314t, cp315-abi3.abi3t) and runs `python -m pytest -v tests`. It drops musllinux and PyPy for reasons of its own native image, not because of a source problem.",
+            "url": "https://github.com/riseproject-dev/python-wheels/blob/main/.github/workflows/build-resvg-py.yml"
+          },
+          {
+            "finding": "The pull request that added the downstream recipe states that upstream publishes no riscv64 wheel, that the whole Rust dependency tree passes `cargo check --target riscv64gc-unknown-linux-gnu`, and that testing is the same as upstream.",
+            "url": "https://github.com/riseproject-dev/python-wheels/pull/1671"
+          }
+        ],
+        "status": "searched"
+      },
+      "upstream_issues": {
+        "coverage": {
+          "complete": true,
+          "scope": "All 18 issues of the repository (open and closed) were listed in one complete page and their titles read; the six that concern wheels, platforms, the build matrix or the release were read in full with comments. GitHub Discussions is enabled on the repository, but the authenticated GitHub server of this run has no Discussions tool and the anonymous fetcher is not permitted for GitHub URLs, so Discussions were covered only through a web search, which returned issues and no discussion thread about architectures."
+        },
+        "findings": "No upstream issue mentions RISC-V, riscv64 or rv64: every riscv query returned zero issues, and the complete issue list has no architecture request other than PyPy 8.0 coverage (#188). There is no rejected or pending riscv64 request and no stated objection to new architectures. The issues show a small project whose owner has little time and delegates build and release work to the collaborator serjflint, and whose release contract (#171) makes the CI matrix the single list of supported targets.",
+        "queries": [
+          "github-authenticated list_issues baseplate-admin/resvg-py (all states, perPage 100, one page, totalCount 18, hasNextPage false)",
+          "github-authenticated search_issues repo:baseplate-admin/resvg-py riscv",
+          "search_issues ... riscv64",
+          "search_issues ... rv64",
+          "search_issues ... RISC-V",
+          "search_issues ... architecture",
+          "search_issues ... aarch64",
+          "search_issues ... s390x",
+          "search_issues ... ppc64le",
+          "search_issues ... armv7",
+          "search_issues ... musllinux",
+          "search_issues ... wheel platform architecture support manylinux musllinux",
+          "search_issues (all of GitHub) resvg_py riscv64 wheel",
+          "issue_read get and get_comments for #188, #183, #165, #171, #179, #126",
+          "web_search: baseplate-admin resvg-py discussions riscv OR architecture OR wheel"
+        ],
+        "sources": [
+          {
+            "finding": "Open, by serjflint (collaborator): PyPy 8.0 changed the ABI tag to pp80; lists what is possible now (pp80 wheel on manylinux_2_28 for x86_64, pinned PyPy test runtimes) and tracks the remaining cross-compiled pp80 coverage. Shows that platform coverage is extended leg by leg in CI.yaml and that native tests are added only where a native runner exists.",
+            "url": "https://github.com/baseplate-admin/resvg-py/issues/188"
+          },
+          {
+            "finding": "Closed. serjflint proposed abi3 plus abi3t wheels to shrink the matrix; the owner baseplate-admin answered that he lacks time and asked for a pull request, then assigned the issue. Establishes that the owner welcomes build-matrix pull requests.",
+            "url": "https://github.com/baseplate-admin/resvg-py/issues/165"
+          },
+          {
+            "finding": "Closed by #172. Defines the build and release contract: every matrix leg is required, wheel jobs upload only *.whl and fail when nothing is found, the workflow matrix defines the supported output set so adding a target needs no separate release census, and publication is tag-only.",
+            "url": "https://github.com/baseplate-admin/resvg-py/issues/171"
+          },
+          {
+            "finding": "Closed. Trusted Publishing for PyPI was set up by the owner at serjflint's request; the owner invited serjflint as PyPI maintainer. Confirms who can release.",
+            "url": "https://github.com/baseplate-admin/resvg-py/issues/179"
+          },
+          {
+            "finding": "Closed. A conda-forge package was added by a third party; the owner said he has very little time for the repository and named serjflint as the most active person working on it.",
+            "url": "https://github.com/baseplate-admin/resvg-py/issues/183"
+          },
+          {
+            "finding": "Closed. Free-threading support request, answered by the owner with release 0.3.0. No architecture content.",
+            "url": "https://github.com/baseplate-admin/resvg-py/issues/126"
+          }
+        ],
+        "status": "searched"
+      },
+      "upstream_pull_requests": {
+        "coverage": {
+          "complete": true,
+          "scope": "All 186 pull requests of the repository in every state were listed (three pages, the last empty) and every non-bot title read; every pull request that changed the build matrix, the release job or the platform documentation since the abi3 rework (#166 onward) was read with its body, reviews, review threads and comments. The only riscv64 text hit (#136) is a dependency-bot body quoting setup-uv release notes."
+        },
+        "findings": "There is no upstream riscv64 pull request, open, merged, closed or superseded, so there is no accepted or rejected riscv64 approach to follow or to avoid. The architecture precedent is the list of cross-compiled rows in the `linux` job (aarch64, armv7, s390x, ppc64le), each a two-line `runner`/`target` entry on a shared x86_64 ubuntu runner. Reviews are light: most CI pull requests by the collaborator merge without a formal review, and the owner's review requests concern shell consistency, no hard-coded artifact counts, dependency groups for tests, current runner labels and documentation updates.",
+        "queries": [
+          "github-authenticated list_pull_requests baseplate-admin/resvg-py state=all perPage=100 pages 1-3 (186 pull requests, page 3 empty)",
+          "search_pull_requests repo:baseplate-admin/resvg-py riscv",
+          "search_pull_requests ... riscv64",
+          "search_pull_requests ... rv64",
+          "search_pull_requests ... RISC-V",
+          "search_pull_requests ... architecture",
+          "search_pull_requests ... aarch64",
+          "search_pull_requests ... s390x",
+          "search_pull_requests ... ppc64le",
+          "search_pull_requests ... armv7",
+          "search_pull_requests ... musllinux",
+          "search_pull_requests ... manylinux",
+          "search_pull_requests ... platform wheels",
+          "search_pull_requests ... loongarch OR cross OR qemu",
+          "search_pull_requests (all of GitHub) resvg-py riscv64",
+          "pull_request_read get, get_reviews, get_review_comments, get_comments for #166, #172, #174, #181, #189, #190, #195, #202, #201, #152, #140"
+        ],
+        "sources": [
+          {
+            "finding": "Merged. Replaced the per-version `--find-interpreter` matrix with one job per ABI family (abi3, cp314t, abi3t, pypy) on every platform; no review, discussion in comments between serjflint and the owner. One interpreter per job is mandatory because same-named wheels merged across artifacts can corrupt (CVE-2025-54368).",
+            "url": "https://github.com/baseplate-admin/resvg-py/pull/166"
+          },
+          {
+            "finding": "Merged after the owner requested changes: run every step in bash, drop a hard-coded artifact count ('It may increase or decrease in future'), and use the `test` dependency group with uv instead of ad hoc installs. States that targets other than Linux x86_64, Windows and macOS 'remain build-and-upload gated'.",
+            "url": "https://github.com/baseplate-admin/resvg-py/pull/172"
+          },
+          {
+            "finding": "Merged. Adds a pp80 leg and pins PyPy test runtimes. The owner asked 'Can you target ubuntu 26.04?' for runner labels and questioned pins; serjflint explained them.",
+            "url": "https://github.com/baseplate-admin/resvg-py/pull/189"
+          },
+          {
+            "finding": "Merged without review. Moves Linux build legs to ubuntu-26.04; the i686 leg stays on ubuntu-24.04 because of a Docker networking bug. Wheels are built inside manylinux and musllinux containers, so the runner image does not change them.",
+            "url": "https://github.com/baseplate-admin/resvg-py/pull/190"
+          },
+          {
+            "finding": "Merged without review. Adds native pp80 wheels on i686 and aarch64 that install and test inside the build image; the aarch64 row uses an arm runner label because the manylinux_2_28 aarch64 image must run natively.",
+            "url": "https://github.com/baseplate-admin/resvg-py/pull/195"
+          },
+          {
+            "finding": "Merged by the owner ('merging, thanks for the pr'). Adds PyPy 3.12 pp80 legs as extra `include` entries. Base commit of this plan.",
+            "url": "https://github.com/baseplate-admin/resvg-py/pull/202"
+          },
+          {
+            "finding": "Merged. Release publishes with `uv publish --trusted-publishing always` from the `pypi` environment; adds a TestPyPI rehearsal behind a workflow_dispatch input.",
+            "url": "https://github.com/baseplate-admin/resvg-py/pull/181"
+          },
+          {
+            "finding": "Merged. Release preparation of 0.5.0, the last change to docs/installation.rst; the owner approved in a comment after asking about profile guided optimization.",
+            "url": "https://github.com/baseplate-admin/resvg-py/pull/174"
+          },
+          {
+            "finding": "Open, by an outside contributor. serjflint reviews (changes requested, then approved); the owner asks for a documentation update with the change and lets serjflint merge.",
+            "url": "https://github.com/baseplate-admin/resvg-py/pull/201"
+          },
+          {
+            "finding": "Downstream only: adds the riscv64 wheel recipe for resvg-py 0.5.0 to riseproject-dev/python-wheels. It is the only riscv64 pull request found for this project anywhere on GitHub.",
+            "url": "https://github.com/riseproject-dev/python-wheels/pull/1671"
+          }
+        ],
+        "status": "searched"
+      },
+      "website": {
+        "coverage": {
+          "complete": true,
+          "scope": "The official website is the Read the Docs site named as homepage of the repository and as Documentation URL in pyproject.toml; its index, installation and contributing pages were fetched and read."
+        },
+        "findings": "The website is generated from the docs directory and adds nothing beyond it. It does not mention riscv64; the installation page is where riscv64 would be announced once the wheel exists.",
+        "queries": [
+          "curl https://resvg-py.readthedocs.io/en/latest/ (index)",
+          "curl https://resvg-py.readthedocs.io/en/latest/installation.html",
+          "curl https://resvg-py.readthedocs.io/en/latest/contributing.html",
+          "text search of the three pages for riscv, s390x, mailing, blog, discord, Discussions"
+        ],
+        "sources": [
+          {
+            "finding": "Rendered copy of docs/installation.rst: Linux architectures x86_64, x86, aarch64, armv7, s390x, ppc64le; no riscv64. Offers 'Install from source' with maturin when no wheel exists for a platform.",
+            "url": "https://resvg-py.readthedocs.io/en/latest/installation.html"
+          },
+          {
+            "finding": "Rendered copy of docs/contributing.rst; same workflow and no additional rule.",
+            "url": "https://resvg-py.readthedocs.io/en/latest/contributing.html"
+          },
+          {
+            "finding": "Index page: features and navigation only; no mention of riscv64, a mailing list, a blog or a chat channel.",
+            "url": "https://resvg-py.readthedocs.io/en/latest/"
+          }
+        ],
+        "status": "searched"
+      }
+    },
+    "schema_version": 4,
+    "summary": "resvg-py (PyPI: resvg_py) is a pyo3 and maturin binding for the pure Rust SVG renderer resvg. Release 0.5.0 ships 57 wheels on PyPI, including cross-compiled manylinux wheels for aarch64, armv7l, s390x and ppc64le, but none for riscv64. Upstream has no riscv64 issue or pull request and no stated position on it. The whole build, test and release pipeline is one hand-maintained workflow, .github/workflows/CI.yaml, whose `linux` job cross-compiles every non-x86 architecture on shared x86_64 ubuntu runners with PyO3/maturin-action; that action already supports `target: riscv64` with a manylinux_2_31 cross container, and the release job publishes every wheel artifact the matrix produces. The source has no architecture-specific code and no native dependency, and the unmodified 0.5.0 tag builds and passes its tests natively on riscv64 downstream. Decision: develop, class configuration_integration, with a two-line matrix row in CI.yaml and a one-word update of the supported-platform table in docs/installation.rst. Stated limit of the research: GitHub Discussions is enabled upstream but could not be read through the authenticated GitHub route; issues, pull requests, reviews, CI and release channels were read completely.",
+    "tracking_issue_description_digest": "71994ac0950d6337bc61cbdd9fa7a04ecf5826f4329fd395ff7c104de69e7827"
+  },
+  "digests": {
+    "artifact": "sha256:76d2038e003d8992b8a6538234ec6038e2ae2124273148ef2dcfe4c9084b34e2"
+  },
+  "evidence_id": "plan-baseplate-admin--resvg-py--54-r0",
+  "kind": "plan",
+  "limitations": [],
+  "policy_version": "2026-11-18.1-proposed",
+  "schema_version": 1,
+  "summary": "Plan decision: develop (configuration_integration). resvg-py 0.5.0 publishes no riscv64 wheel on PyPI while it cross-compiles aarch64, armv7, s390x and ppc64le wheels in the `linux` job of .github/workflows/CI.yaml on shared x86_64 runners with PyO3/maturin-action. That action already maps `target: riscv64` to a manylinux_2_31 cross container, the source is pure Rust with no architecture-specific code, the 0.5.0 tag builds and passes its tests natively on riscv64 downstream, and the release job publishes every wheel artifact of the matrix. Proposed scope: a two-line riscv64 row in the Linux matrix of .github/workflows/CI.yaml and riscv64 in the platform table of docs/installation.rst. Upstream has no riscv64 issue or pull request and no ecosystem report exists. Limit: GitHub Discussions could not be read through the authenticated route."
+}
