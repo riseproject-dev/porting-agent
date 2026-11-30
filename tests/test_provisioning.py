@@ -82,7 +82,8 @@ class Api:
                           {"path": ".github/workflows/publish.yml", "state": "active"}]
                          if self.workflows_registered else [])
             return {"total_count": len(workflows), "workflows": workflows}
-        if path == f"/repos/{FORK}/contents/.github/workflows?ref=main":
+        if path.startswith(f"/repos/{FORK}/contents/.github/workflows?ref="):
+            # The same inherited workflows on every branch and commit.
             return [{"type": "file", "name": "wheels.yml", "path": ".github/workflows/wheels.yml"},
                     {"type": "file", "name": "publish.yml", "path": ".github/workflows/publish.yml"}]
         if path.startswith(f"/repos/{FORK}/contents/"):
@@ -261,6 +262,9 @@ class StateApi(Api):
 
     def get(self, path):
         prefix = f"/repos/{CONTROL_REPO}/contents/"
+        if path == f"{prefix}.state/contributions?ref=main":
+            return [{"type": "file", "name": name.rsplit("/", 1)[1]} for name in self.state
+                    if name.startswith(".state/contributions/")]
         if path.startswith(prefix):
             data = json.dumps(self.state[path[len(prefix):].removesuffix("?ref=main")]).encode()
             return {"type": "file", "encoding": "base64", "content": base64.b64encode(data).decode()}

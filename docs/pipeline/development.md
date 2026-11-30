@@ -24,7 +24,7 @@ Development turns a verified plan into a patch that passes CI on the fork. The w
 1. A creation-only token, minted only when the fork is absent.
 2. A token for the one fork, with Administration, Actions, Contents, and Workflows write.
 
-It creates the contribution's development [branch]({{ '/pipeline/#branches' | relative_url }}) and the base branch of its development PR at the frozen base when they are absent, never resetting either, and verifies the fork's parent, the repository ids, the settings, workflow registration, and that base. A definite failure uploads a failure receipt that sends the contribution to a human at once.
+An existing fork of another repository of the upstream's fork network is shared: GitHub allows one fork per network in the organization, so the contributions of a network share it, each on its own [branches]({{ '/pipeline/#branches' | relative_url }}). Provisioning creates the contribution's development branch and the base branch of its development PR at the frozen base when they are absent, never resetting either, and verifies the fork's network, the repository ids, the settings, workflow registration, and that base. It never writes another contribution's branches or the default branch, and sets each fork-wide setting only when it differs from the one value every contribution needs. A definite failure uploads a failure receipt that sends the contribution to a human at once.
 
 ## The worker
 

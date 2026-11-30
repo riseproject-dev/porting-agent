@@ -811,13 +811,13 @@ def _fork_clash_entry(details: dict, upstream) -> tuple[str, str, list[str]] | N
     held = [f"Contribution `{used}` uses it."] if used else []
     case = clash["case"]
     if case == "same_network":
+        # Reported by provisioning before forks were shared.
         what = (f"The fork `{fork}` already belongs to another contribution." if used
                 else f"The fork `{fork}` already exists for another repository of the same fork network.")
-        return what, owner if not used else (
-            "Decide which contribution keeps the fork. If the other one is done with it, have an "
-            "organization owner remove or rename the fork, then post {resume}. To stop this one, "
-            "post {park}."), [f"It is a fork of {of}, in the same fork network as {up}; GitHub "
-                              "allows only one fork per network in the organization."] + held
+        return what, ("The contributions of a fork network now share its fork, each on branches "
+                      "of its own: post {resume} to provision this one on it, or {park} to stop."), [
+            f"It is a fork of {of}, in the same fork network as {up}; GitHub allows only one "
+            "fork per network in the organization."] + held
     if case == "not_a_fork":
         return (f"The repository `{fork}` already exists and is not a fork.", owner,
                 [f"The pipeline needs a fork of {up} there, and never replaces a repository it did "

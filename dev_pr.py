@@ -137,6 +137,15 @@ def load_request(root: Path, operation_id: str) -> tuple[dict, dict]:
     return record, op
 
 
+def fork_records(root: Path) -> list[dict]:
+    """The contribution records of the checkout, under their current
+    names."""
+    out = []
+    for path in sorted((root / ".state/contributions").glob("*.json")):
+        out.append(state.migrate_names("contributions", json.loads(path.read_text()))[0])
+    return out
+
+
 class Api(collect.Api):
     def __init__(self, *args, **kwargs):
         # A client that writes never reads through the HTTP cache.
@@ -173,8 +182,12 @@ def publish(root: Path, operation_id: str, token: str, run_id: str) -> dict:
     head = collect.branch_head(api, repo["full_name"], ref)
     if not head or head["head"] != op["target"]["expected_head"]:
         raise DevPRError("development branch head changed")
+    # A workflow is enabled for the whole fork: it is read at every branch
+    # the contributions of the fork record, and at its default branch.
     configured = provisioning.configure_inherited_workflows(
-        provisioning.WriteApi(token=token), repo["full_name"], ref)
+        provisioning.WriteApi(token=token), repo["full_name"], ref,
+        [repo["default_branch"], *sorted(branches.fork_branches(repo["full_name"],
+                                                                 fork_records(root)))])
     # The base of the development PR is the record's base branch on the
     # fork (the upstream branch with `-base`, at the frozen base), never
     # a branch another contribution of a shared fork may have moved.

@@ -36,7 +36,7 @@ flowchart LR
 
 ## Branches
 
-Each contribution has two branches of its own on its fork, which fork provisioning allocates and the record keeps; every reader takes them from the record, and each has its own writers.
+A fork is shared by every contribution whose upstream is in its fork network, since GitHub allows one fork per network in an organization. Each contribution has two branches of its own on it, which fork provisioning allocates and the record keeps; every reader takes them from the record, and each has its own writers.
 
 | Branch | Record field | Purpose | Written by |
 |:-------|:-------------|:--------|:-----------|

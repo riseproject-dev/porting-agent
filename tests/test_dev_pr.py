@@ -58,6 +58,8 @@ def records(root: Path, base: str = "main"):
 class FakeApi:
     def __init__(self, rec, op, existing=False):
         self.rec, self.op, self.existing = rec, op, existing
+        # The branches whose copy of the workflow is unsafe.
+        self.unsafe_refs: set[str] = set()
         self.writes = []
         self.workflow_active = existing
         self.workflows_registered = existing
@@ -73,11 +75,14 @@ class FakeApi:
                     "fork": True, "parent": {"id": 1, "full_name": "example/proj"}}
         if path == f"/repos/{FORK}/branches/riscv64-dev":
             return {"name": "riscv64-dev", "commit": {"sha": SHA_B, "commit": {"tree": {"sha": "d" * 40}}, "parents": []}}
-        if path == f"/repos/{FORK}/contents/.github/workflows?ref=riscv64-dev":
+        # The same workflow on every branch of the fork.
+        if path.startswith(f"/repos/{FORK}/contents/.github/workflows?ref="):
             return [{"type": "file", "name": "build.yml", "path": ".github/workflows/build.yml"}]
-        if path == f"/repos/{FORK}/contents/.github/workflows/build.yml?ref=riscv64-dev":
+        if path.startswith(f"/repos/{FORK}/contents/.github/workflows/build.yml?ref="):
             import base64
             text = "name: CI\npermissions: {contents: read}\njobs: {}\n"
+            if path.rsplit("?ref=", 1)[1] in self.unsafe_refs:
+                text = "name: CI\non: push\npermissions: {contents: write}\njobs: {}\n"
             return {"type": "file", "encoding": "base64", "content": base64.b64encode(text.encode()).decode()}
         if path == f"/repos/{FORK}/actions/workflows?per_page=100":
             workflows = ([{"path": ".github/workflows/build.yml",
@@ -183,6 +188,32 @@ class TestDevelopmentPR(unittest.TestCase):
             self.assertEqual((pr_write[2]["base"], receipt["base_ref"]),
                              ("riscv64-base", "riscv64-base"))
             self.assertEqual(rec["upstream"]["base_ref"], "main")
+
+    def test_another_contributions_unsafe_copy_keeps_the_workflow_disabled(self):
+        """A shared fork: contribution B records its branches on the same fork,
+        and its development branch makes the workflow unsafe. This
+        contribution's safe copy does not enable it for the fork."""
+        with tempfile.TemporaryDirectory() as td:
+            root = Path(td); rec, op = records(root); api = FakeApi(rec, op)
+            api.workflows_registered = True; api.workflow_active = False
+            other = contribution(contribution_id="other--proj/13", phase="development")
+            other["fork"] = {"repository_id": 9, "name": FORK, "head_ref": "riscv64-other-dev",
+                             "upstream_ref": "riscv64-other", "base_ref": "riscv64-other-base",
+                             "head_sha": SHA_A, "pr_number": 3}
+            (root / ".state/contributions/other--proj--13.json").write_text(json.dumps(other))
+            api.unsafe_refs = {"riscv64-other-dev"}
+            with patch("dev_pr.Api", return_value=api), \
+                 patch("dev_pr.provisioning.WriteApi", return_value=api):
+                receipt = dev_pr.publish(root, op["operation_id"], "token", "99")
+            self.assertEqual(receipt["enabled_workflows"], [])
+            self.assertEqual(receipt["disabled_workflows"], [".github/workflows/build.yml"])
+            self.assertFalse(any(p.endswith("/enable") for _, p, _ in api.writes))
+            # Safe on every branch of the fork, it is enabled.
+            api.unsafe_refs = set(); api.writes.clear()
+            with patch("dev_pr.Api", return_value=api), \
+                 patch("dev_pr.provisioning.WriteApi", return_value=api):
+                receipt = dev_pr.publish(root, op["operation_id"], "token", "100")
+            self.assertEqual(receipt["enabled_workflows"], [".github/workflows/build.yml"])
 
     def test_new_registration_reopens_existing_marked_pr_once(self):
         with tempfile.TemporaryDirectory() as td:

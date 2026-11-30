@@ -66,16 +66,17 @@ The worker gate and the fork publisher once required different sets for the `cha
 
 The research gate of the planner once took the claim's queue payload, which holds only a reference to the task file, for the task, so no plan could pass it and every planner run failed in `safe_outputs` after its agent succeeded. The gate now resolves the task from its task file in a step of its own, and a failure of that step is a failure of the pipeline (`pipeline_failure.SAFE_OUTPUTS_STEPS`), which charges nothing. A record migration (`state.migrate_plan_gate_refund`) refunds the `task_recovery` and `task_total` charges of the `allocate_task_retry` events of planning tasks recorded from the deploy of the task file reference up to `engine.PLAN_GATE_CUTOFF`, and returns a record that the exhaustion of such a task moved to a human wait to `planning.idle`, so the next tick requests a planning task without a human `resume`. One `record_plan_gate_charges_refunded` event names the refunded sequences, so no charge is refunded twice. See [Record schema and its migration]({{ '/state-machine/engine/' | relative_url }}#record-schema-and-its-migration).
 
-## Two contributions that share a fork network
+## Contributions that share a fork
 
-GitHub allows one fork per fork network in an organization, and the fork's name derives from the repository name only. When a second contribution targets a repository of a network that already has a fork in `riseproject-upstreaming` (for example `linka-cloud/d2vm` and `luhenry/d2vm`, whose fork `riseproject-upstreaming/d2vm` belongs to the first), the `Fork Provisioning` run fails in `provisioning.check_fork`. The contribution waits for a human in `provisioning.waiting_human` with `provisioning_operation_failed`, and the pipeline never reuses, renames, deletes, or replaces the fork. The status entry on the tracking issue names the fork, its parent, its network root, and the contribution that uses it. The same wait is entered when the repository at the fork's name is not a fork, is a fork of an unrelated network, is archived, or has another repository ID than the recorded one.
+GitHub allows one fork per fork network in an organization, and the fork's name derives from the repository name only. The contributions of a fork network therefore share its fork in `riseproject-upstreaming`: when a contribution targets a repository of a network that already has a fork there (for example `linka-cloud/d2vm`, whose network holds `riseproject-upstreaming/d2vm`, a fork of `luhenry/d2vm`), `provisioning.check_fork` accepts that fork and records it. Each contribution works on branches of its own, which provisioning allocates and the record keeps (`fork.head_ref` and `fork.upstream_ref`, see [Branches]({{ '/pipeline/#branches' | relative_url }})). Provisioning writes only the contribution's own development branch, creates it only when it is absent, sets the fork-wide settings only to the one value every contribution needs, and never changes the default branch or another contribution's branches.
 
-To recover:
+Before forks were shared, such a fork failed provisioning as a clash of the same network, and the contribution waited in `provisioning.waiting_human` with `provisioning_operation_failed`. Post `/upstreaming resume` on it: provisioning runs again and shares the fork.
 
-1. Read the status entry (or the `Fork Provisioning <operation id>` run) to see which contribution holds the fork.
-2. Decide which contribution keeps it. If the other contribution still needs the fork, post `/upstreaming park` on the waiting one, or leave it waiting.
-3. If the other contribution is done with the fork, have an organization owner of `riseproject-upstreaming` delete or rename it (for a repository that is not a fork or an unrelated fork, the same; for an archived fork, unarchive it).
-4. Post `/upstreaming resume` on the waiting contribution. Provisioning then runs again and creates the fork, or adopts the one that is now free.
+A repository at the fork's name that is not a fork, is a fork of an unrelated network, is archived, or has another repository ID than the recorded one still fails provisioning: the contribution waits in `provisioning.waiting_human` with `provisioning_operation_failed`, and the status entry on the tracking issue names the fork, its parent and its network root. The pipeline never renames, deletes, unarchives, or replaces it. To recover:
+
+1. Read the status entry (or the `Fork Provisioning <operation id>` run).
+2. Have an organization owner of `riseproject-upstreaming` delete or rename the repository (unarchive an archived fork), once nothing needs it, or post `/upstreaming park` to stop the contribution.
+3. Post `/upstreaming resume` on the waiting contribution. Provisioning then runs again and creates the fork, or adopts the one that is now there.
 
 See [Remote operations]({{ '/state-machine/engine/' | relative_url }}#remote-operations) for the receipt.
 

@@ -230,3 +230,17 @@ def allocate_for(record: dict, held) -> tuple[str, str]:
     if fork.get("head_ref") and fork.get("upstream_ref"):
         return fork["head_ref"], fork["upstream_ref"]
     return allocate(*_request(record), held)
+
+
+def fork_branches(fork_name: str, records) -> set[str]:
+    """Every branch the records of ``fork_name`` name: the development,
+    upstream and base branch of each contribution of the fork."""
+    target = fork_name.lower()
+    names: set[str] = set()
+    for record in records:
+        fork = (record or {}).get("fork") if isinstance(record, dict) else None
+        fork = fork if isinstance(fork, dict) else {}
+        if (fork.get("name") or "").lower() == target:
+            names.update(n for n in (*of_fork(fork), fork.get("base_ref"))
+                         if isinstance(n, str) and n)
+    return names

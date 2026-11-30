@@ -5,6 +5,15 @@
 Creation uses a creation-only destination App token. Branch/settings operations
 use a separately minted single-fork token. Existing branches are never reset.
 The controller records fork_provision intent before dispatching this workflow.
+
+A fork is shared by the contributions of its fork network: an existing fork of
+another repository of the upstream's network is reused (``check_fork``). Every
+write is to the contribution's own development branch, created only when
+absent, or a fork-wide setting set to the one value every contribution needs
+(read-only workflow token, Actions enabled, safe inherited workflows enabled
+and unsafe ones disabled), written only when it differs, so provisioning one
+contribution never changes the branches or the CI of another. The default
+branch is never changed.
 """
 from __future__ import annotations
 
@@ -189,23 +198,32 @@ def fork_user(fork: str, contribution_id: str, records, operations) -> str | Non
     return None
 
 
+def shared(fork: dict, plan: dict) -> bool:
+    """Whether ``fork`` is a fork of another repository of the upstream's
+    fork network: a fork the contributions of the network share."""
+    parent = fork.get("parent") or {}
+    root = (fork.get("source") or parent).get("id")
+    return bool(fork.get("fork")) and parent.get("id") != plan["upstream_id"] \
+        and root is not None and root in (plan.get("network_id", plan["upstream_id"]),
+                                          plan["upstream_id"])
+
+
 def check_fork(fork: dict, plan: dict) -> None:
     """The existing repository at the fork's name is the approved fork, or
-    the run fails definitely with how it clashes."""
+    the run fails definitely with how it clashes. A fork of the upstream is
+    the approved fork, and so is a fork of another repository of the
+    upstream's fork network (its network root, its `source`, is the
+    upstream or the upstream's own root): GitHub allows one fork per
+    network in the organization, so the contributions of a network share
+    it, each on its own branches (``branches``)."""
     parent = fork.get("parent") or {}
     case = message = None
     if not fork.get("fork"):
         case, message = "not_a_fork", "the repository at the fork's name is not a fork"
-    elif parent.get("id") != plan["upstream_id"]:
-        # A fork's network root is its `source`; GitHub allows one fork per
-        # network in the organization.
-        root = (fork.get("source") or parent).get("id")
-        if root is not None and root == plan.get("network_id", plan["upstream_id"]):
-            case, message = "same_network", "the fork is of another repository of the upstream's network"
-        else:
-            case, message = "other_network", "the fork is of an unrelated network"
     elif fork.get("archived"):
         case, message = "archived", "the fork is archived"
+    elif parent.get("id") != plan["upstream_id"] and not shared(fork, plan):
+        case, message = "other_network", "the fork is of an unrelated network"
     elif (fork.get("full_name") or "").lower() != plan["fork"].lower():
         case, message = "other", "fork identity is not the approved fork"
     elif plan.get("fork_id") not in (None, fork["id"]):
@@ -244,6 +262,7 @@ def preflight(api, record: dict, operation: dict, policy: dict) -> dict:
         return plan
     check_fork(fork, plan)
     plan["fork_id"] = fork["id"]
+    plan["shared"] = shared(fork, plan)
     return plan
 
 
@@ -293,13 +312,75 @@ def _workflow_unsafe(workflow: dict, text: str) -> bool:
     return False
 
 
-def configure_inherited_workflows(api, fork: str, content_ref: str) -> dict[str, list[str]]:
-    """Enable safe CI and disable privileged/publication workflows.
-    Contents are the authoritative inventory because a fresh public fork can
-    report zero Actions workflows until one is explicitly enabled."""
-    entries = api.get(f"/repos/{fork}/contents/.github/workflows?ref={urllib.parse.quote(content_ref)}")
+def _workflow_entries(api, fork: str, ref: str, primary: bool) -> list[dict] | None:
+    """The workflow files of ``fork`` at ``ref``, or ``None`` when another
+    contribution's branch (not ``primary``) does not exist or has no
+    workflow directory."""
+    try:
+        entries = api.get(f"/repos/{fork}/contents/.github/workflows?ref={urllib.parse.quote(ref)}")
+    except collect.CollectError as e:
+        if primary or "HTTP 404" not in str(e):
+            raise
+        return None
     if not isinstance(entries, list) or len(entries) > 100:
         raise ProvisionError("workflow contents inventory is missing or exceeds bounded setup scan",
+                             failure="workflows")
+    return entries
+
+
+def _workflow_safe_at(api, fork: str, path: str, ref: str) -> bool:
+    data = api.get(f"/repos/{fork}/contents/{urllib.parse.quote(path, safe='/')}?ref={urllib.parse.quote(ref)}")
+    if data.get("type") != "file" or data.get("encoding") != "base64":
+        raise ProvisionError("workflow must be a regular data file", failure="workflows")
+    raw = base64.b64decode(data["content"])
+    if len(raw) > 1024 * 1024:
+        raise ProvisionError("oversized inherited workflow", failure="workflows")
+    text = raw.decode()
+    workflow = yaml.safe_load(text)
+    if not isinstance(workflow, dict):
+        raise ProvisionError("invalid inherited workflow", failure="workflows")
+    return not _workflow_unsafe(workflow, text)
+
+
+# The bound of the branches whose workflows are read for one decision.
+MAX_WORKFLOW_REFS = 64
+
+
+def configure_inherited_workflows(api, fork: str, content_ref: str,
+                                  other_refs=()) -> dict[str, list[str]]:
+    """Enable safe CI and disable privileged/publication workflows.
+    Contents are the authoritative inventory because a fresh public fork can
+    report zero Actions workflows until one is explicitly enabled.
+
+    Whether a workflow runs is one setting of the whole fork, by path, so
+    the workflows are read at ``content_ref`` and at every one of
+    ``other_refs``: the fork's default branch and every branch the
+    contributions of the fork record (on a shared fork, each development,
+    upstream and base branch of each of them; a branch that does not exist
+    yet is skipped). A path is enabled only when it is safe on every branch
+    that has it, and disabled when it is unsafe on any one, so a
+    contribution's safe copy never enables another contribution's unsafe
+    one."""
+    refs = list(dict.fromkeys([content_ref, *(r for r in other_refs if isinstance(r, str) and r)]))
+    if len(refs) > MAX_WORKFLOW_REFS:
+        raise ProvisionError("the branches of the fork exceed the bounded workflow scan",
+                             failure="workflows")
+    found = {ref: _workflow_entries(api, fork, ref, ref == content_ref) for ref in refs}
+    found = {ref: entries for ref, entries in found.items() if entries is not None}
+    entries: dict[str, dict] = {}
+    for ref, listed in found.items():
+        names = [entry.get("name") for entry in listed if entry.get("type") == "file"]
+        if len(names) != len(set(names)):
+            raise ProvisionError("workflow filenames must be unique", failure="workflows")
+        for entry in listed:
+            path = entry.get("path")
+            if entry.get("type") != "file" or not isinstance(path, str) \
+                    or not path.startswith(".github/workflows/") or ".." in path.split("/") \
+                    or not path.endswith((".yml", ".yaml")):
+                raise ProvisionError("unexpected inherited workflow path", failure="workflows")
+            entries.setdefault(path, entry)
+    if len(entries) > 100:
+        raise ProvisionError("workflow contents inventory exceeds bounded setup scan",
                              failure="workflows")
     inventory = api.get(f"/repos/{fork}/actions/workflows?per_page=100")
     if inventory.get("total_count", 0) > 100:
@@ -310,7 +391,8 @@ def configure_inherited_workflows(api, fork: str, content_ref: str) -> dict[str,
         # GitHub can leave inherited workflows unregistered on a fresh public
         # fork even when repository Actions is enabled. Reapply the repository
         # Actions switch with the one-fork Administration token, then require
-        # the files to appear before opening/reopening a PR.
+        # the files to appear before opening/reopening a PR. No workflow is
+        # registered, so no CI of any contribution of the fork runs.
         api.write("PUT", f"/repos/{fork}/actions/permissions", {"enabled": False})
         api.write("PUT", f"/repos/{fork}/actions/permissions", {"enabled": True, "allowed_actions": "all"})
         inventory = api.get(f"/repos/{fork}/actions/workflows?per_page=100")
@@ -319,27 +401,11 @@ def configure_inherited_workflows(api, fork: str, content_ref: str) -> dict[str,
                                  failure="settings")
         registered_now = True
     states = {wf.get("path"): wf.get("state") for wf in inventory.get("workflows", [])}
-    names = [entry.get("name") for entry in entries if entry.get("type") == "file"]
-    if len(names) != len(set(names)):
-        raise ProvisionError("workflow filenames must be unique", failure="workflows")
     changed = {"enabled": [], "disabled": []}
-    for entry in entries:
-        path = entry.get("path")
-        if entry.get("type") != "file" or not isinstance(path, str) \
-                or not path.startswith(".github/workflows/") or ".." in path.split("/") \
-                or not path.endswith((".yml", ".yaml")):
-            raise ProvisionError("unexpected inherited workflow path", failure="workflows")
-        data = api.get(f"/repos/{fork}/contents/{urllib.parse.quote(path, safe='/')}?ref={urllib.parse.quote(content_ref)}")
-        if data.get("type") != "file" or data.get("encoding") != "base64":
-            raise ProvisionError("workflow must be a regular data file", failure="workflows")
-        raw = base64.b64decode(data["content"])
-        if len(raw) > 1024 * 1024:
-            raise ProvisionError("oversized inherited workflow", failure="workflows")
-        text = raw.decode()
-        workflow = yaml.safe_load(text)
-        if not isinstance(workflow, dict):
-            raise ProvisionError("invalid inherited workflow", failure="workflows")
-        unsafe = _workflow_unsafe(workflow, text)
+    for path, entry in entries.items():
+        unsafe = any(not _workflow_safe_at(api, fork, path, ref)
+                     for ref, listed in found.items()
+                     if any(e.get("path") == path for e in listed))
         state = states.get(path)
         identifier = urllib.parse.quote(entry["name"], safe="")
         if unsafe:
@@ -362,7 +428,12 @@ def initialize(api, plan: dict) -> dict:
     its development PR (``branches.base_of``), at the frozen base when they
     are absent; neither is ever reset. A base branch of a fork provisioned
     before per-contribution branches is the project's own branch and is not
-    written."""
+    written. The fork-wide settings are idempotent and leave the other
+    contributions of a shared fork as they are: their branches are only
+    read, for the workflow check (``configure_inherited_workflows``), the
+    default branch is never changed, the settings take the one value every
+    contribution needs, and the Actions switch is toggled only while no
+    workflow is registered, when no CI of any contribution can run."""
     fork = api.get(f"/repos/{plan['fork']}")
     check_fork(fork, plan)
     ref = plan["dev_ref"]
@@ -396,7 +467,12 @@ def initialize(api, plan: dict) -> dict:
             or permissions.get("can_approve_pull_request_reviews") \
             or actions.get("enabled") is not True or actions.get("allowed_actions") != "all":
         raise ProvisionError("fork Actions settings readback failed", failure="settings")
-    configured = configure_inherited_workflows(api, plan["fork"], fork["default_branch"])
+    # The workflows are read at the frozen base, where this contribution's
+    # branches are created, before any branch is created, and at every
+    # branch of the fork's contributions (``fork_refs``).
+    configured = configure_inherited_workflows(
+        api, plan["fork"], fork["default_branch"],
+        [plan["base_sha"], ref, base_branch, *plan.get("fork_refs", [])])
     if owned_base and base_head is None:
         api.write("POST", f"/repos/{plan['fork']}/git/refs",
                   {"ref": f"refs/heads/{base_branch}", "sha": plan["base_sha"]})
@@ -411,6 +487,34 @@ def initialize(api, plan: dict) -> dict:
                              failure="branch_conflict")
     return dict(plan, status="provisioned", head_sha=observed["head"], actions_read_only=True,
                 enabled_workflows=configured["enabled"], disabled_workflows=configured["disabled"])
+
+
+# The bound of the contribution records read for the branches of a fork.
+MAX_RECORDS = 200
+
+
+def fork_refs(api, fork: str, ref: str = "main") -> list[str]:
+    """Every branch the contribution records at the head of ``main`` name on
+    ``fork``: the development, upstream and base branch of each
+    contribution of the fork (``branches.fork_branches``). A read that fails
+    is not definite, so nothing is decided from part of them."""
+    listing = api.get(f"/repos/{CONTROL_REPO}/contents/.state/contributions?ref={ref}")
+    if not isinstance(listing, list) or len(listing) > MAX_RECORDS:
+        raise ProvisionUnconfirmed("the contribution records cannot be listed within the bound")
+    records = []
+    for entry in listing:
+        name = entry.get("name") if isinstance(entry, dict) else None
+        if entry.get("type") != "file" or not isinstance(name, str) \
+                or not re.fullmatch(r"[A-Za-z0-9._-]{1,250}\.json", name):
+            continue
+        data = api.get(f"/repos/{CONTROL_REPO}/contents/.state/contributions/{name}?ref={ref}")
+        if data.get("encoding") != "base64" or data.get("type") != "file":
+            raise ProvisionUnconfirmed("a contribution record is not a regular file")
+        raw = base64.b64decode(data["content"])
+        if len(raw) > 256 * 1024:
+            raise ProvisionUnconfirmed("oversized contribution record")
+        records.append(state.migrate_names("contributions", json.loads(raw))[0])
+    return sorted(branches.fork_branches(fork, records))
 
 
 def read_request(api, operation_id: str) -> tuple[dict, dict, dict]:
@@ -490,6 +594,7 @@ def main(argv: list[str] | None = None) -> int:
                 raise ProvisionRefused("provisioning preconditions changed")
             plan["fork_id"] = previous["fork_id"]
             plan["created"] = previous["created"]
+            plan["fork_refs"] = fork_refs(reader, plan["fork"])
             plan = initialize(WriteApi(token=os.environ["UPSTREAMING_FORK_TOKEN"]), plan)
     except ProvisionError as error:
         receipt = failure_receipt(meta, args.mode, error)
