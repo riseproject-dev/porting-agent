@@ -211,7 +211,8 @@ jobs:
           if index=$(scripts/artifact_index.sh porting-publication); then :; else
             echo "publication artifact index unavailable this tick" >&2; index=; listed=false
           fi
-          for workflow in planner.lock.yml worker.lock.yml publish-retry.yml; do
+          workflows="planner.lock.yml worker.lock.yml publish-retry.yml"
+          for workflow in $workflows; do
             filter=
             if [ "$workflow" = publish-retry.yml ]; then
               # A retry the controller launched on main, once it completed.
@@ -220,6 +221,30 @@ jobs:
             runs=$(gh api "/repos/$GITHUB_REPOSITORY/actions/workflows/$workflow/runs?per_page=100$filter" \
               --jq '.workflow_runs[].id') \
               || { echo "$workflow run inventory unavailable this tick" >&2; runs=; listed=false; }
+            printf '%s\n' "$runs" > "$RUNNER_TEMP/listing-$workflow"
+          done
+          # The listing lags behind the state of a run by minutes, and a run
+          # that has a publication artifact is a run the collector knows
+          # exists: an indexed run no listing holds is confirmed by a direct
+          # read (its workflow file, this repository, and for a retry
+          # completed on main by dispatch) and added to its workflow's runs
+          # and to the inventory, so it is neither missed nor called outside
+          # the inventory. At most MAX_RUN_READS (20) runs are read, newest first.
+          cat "$RUNNER_TEMP"/listing-* | sort -u > "$RUNNER_TEMP/listed-all"
+          printf '%s\n' "$index" | scripts/indexed_runs.sh --skip "$RUNNER_TEMP/listed-all" \
+            > "$RUNNER_TEMP/indexed-found" || { echo "some indexed publication runs could not be read this tick" >&2; listed=false; }
+          while read -r run _id _expires path status branch event _title; do
+            [ -n "$run" ] || continue
+            case "$path" in
+              .github/workflows/planner.lock.yml|.github/workflows/worker.lock.yml) ;;
+              .github/workflows/publish-retry.yml)
+                [ "$status" = completed ] && [ "$branch" = main ] && [ "$event" = workflow_dispatch ] || continue ;;
+              *) continue ;;
+            esac
+            printf '%s\n' "$run" >> "$RUNNER_TEMP/listing-${path##*/}"
+          done < "$RUNNER_TEMP/indexed-found"
+          for workflow in $workflows; do
+            runs=$(cat "$RUNNER_TEMP/listing-$workflow")
             printf '%s\n' "$runs" >> publications/.inventory
             printf '%s\n' "$runs" | while read -r run; do
               [ -n "$run" ] || continue
@@ -288,7 +313,9 @@ jobs:
         run: |
           set -euo pipefail
           # Read before the receipts: a run that completes in between is seen
-          # in flight or as a receipt, never as neither. Without the list the
+          # in flight or as a receipt, never as neither. The listing lags, so
+          # the collector of the receipts also adds a run it finds by its
+          # artifact and a direct read that has not completed. Without the list the
           # controller holds a launched provisioning operation as possibly
           # in flight.
           if gh api "/repos/$GITHUB_REPOSITORY/actions/workflows/provision.yml/runs?branch=main&event=workflow_dispatch&per_page=100" \
@@ -303,28 +330,22 @@ jobs:
           GH_TOKEN: ${{ steps.read-token.outputs.token || steps.read-token-retry.outputs.token }}
         run: |
           set -euo pipefail
-          mkdir -p provisions
-          index=$(scripts/artifact_index.sh porting-provisioning) || index=
           # A failure receipt has nothing to read back: only runs of the
           # workflow on main that the controller dispatched are collected.
-          runs=$(gh api "/repos/$GITHUB_REPOSITORY/actions/workflows/provision.yml/runs?status=completed&branch=main&event=workflow_dispatch&per_page=20" \
-            --jq '.workflow_runs[].id') || runs=
-          printf '%s\n' "$runs" | while read -r run; do
-            [ -n "$run" ] || continue
-            id=$(printf '%s\n' "$index" | awk -v r="$run" '$1 == r { print $2; exit }')
-            [ -n "$id" ] || continue
-            mkdir -p "provisions/$run"
-            gh api "/repos/$GITHUB_REPOSITORY/actions/artifacts/$id/zip" > "provisions/$run/a.zip" || continue
-            unzip -q -o -j "provisions/$run/a.zip" -d "provisions/$run" || continue
-            printf '%s' "$id" > "provisions/$run/artifact-id"
-          done
+          # Driven by the artifact index, each run confirmed by a direct
+          # read; a run with an artifact that has not completed is added to
+          # the in-flight inventory the previous step wrote.
+          scripts/collect_receipts.sh porting-provisioning provisions \
+            --in-flight provision-runs.json .github/workflows/provision.yml
       - name: Observe the development PR runs still in flight
         env:
           GH_TOKEN: ${{ steps.read-token.outputs.token || steps.read-token-retry.outputs.token }}
         run: |
           set -euo pipefail
           # Read before the receipts: a run that completes in between is seen
-          # in flight or as a receipt, never as neither. Without the list the
+          # in flight or as a receipt, never as neither. The listing lags, so
+          # the collector of the receipts also adds a run it finds by its
+          # artifact and a direct read that has not completed. Without the list the
           # controller holds a launched development PR operation as possibly
           # in flight.
           if gh api "/repos/$GITHUB_REPOSITORY/actions/workflows/dev-pr.yml/runs?branch=main&event=workflow_dispatch&per_page=100" \
@@ -339,48 +360,26 @@ jobs:
           GH_TOKEN: ${{ steps.read-token.outputs.token || steps.read-token-retry.outputs.token }}
         run: |
           set -euo pipefail
-          mkdir -p development-prs
-          index=$(scripts/artifact_index.sh porting-development-pr) || index=
-          runs=$(gh api "/repos/$GITHUB_REPOSITORY/actions/workflows/dev-pr.yml/runs?status=completed&per_page=20" \
-            --jq '.workflow_runs[].id') || runs=
-          printf '%s\n' "$runs" | while read -r run; do
-            [ -n "$run" ] || continue
-            id=$(printf '%s\n' "$index" | awk -v r="$run" '$1 == r { print $2; exit }')
-            [ -n "$id" ] || continue
-            mkdir -p "development-prs/$run"
-            gh api "/repos/$GITHUB_REPOSITORY/actions/artifacts/$id/zip" > "development-prs/$run/a.zip" || continue
-            unzip -q -o -j "development-prs/$run/a.zip" -d "development-prs/$run" || continue
-            printf '%s' "$id" > "development-prs/$run/artifact-id"
-          done
+          scripts/collect_receipts.sh porting-development-pr development-prs \
+            --in-flight development-pr-runs.json .github/workflows/dev-pr.yml
       - name: Collect trusted CI rerun receipts
         env:
           GH_TOKEN: ${{ steps.read-token.outputs.token || steps.read-token-retry.outputs.token }}
         run: |
           set -euo pipefail
-          mkdir -p ci-reruns
-          index=$(scripts/artifact_index.sh porting-ci-rerun) || index=
           # The development PR workflow reruns CI in development, the
           # handoff workflow CI on the clean head.
-          dev=$(gh api "/repos/$GITHUB_REPOSITORY/actions/workflows/dev-pr.yml/runs?status=completed&per_page=20" \
-            --jq '.workflow_runs[].id') || dev=
-          handoff=$(gh api "/repos/$GITHUB_REPOSITORY/actions/workflows/handoff.yml/runs?status=completed&branch=main&event=workflow_dispatch&per_page=20" \
-            --jq '.workflow_runs[].id') || handoff=
-          printf '%s\n%s\n' "$dev" "$handoff" | while read -r run; do
-            [ -n "$run" ] || continue
-            id=$(printf '%s\n' "$index" | awk -v r="$run" '$1 == r { print $2; exit }')
-            [ -n "$id" ] || continue
-            mkdir -p "ci-reruns/$run"
-            gh api "/repos/$GITHUB_REPOSITORY/actions/artifacts/$id/zip" > "ci-reruns/$run/a.zip" || continue
-            unzip -q -o -j "ci-reruns/$run/a.zip" -d "ci-reruns/$run" || continue
-            printf '%s' "$id" > "ci-reruns/$run/artifact-id"
-          done
+          scripts/collect_receipts.sh porting-ci-rerun ci-reruns \
+            .github/workflows/dev-pr.yml .github/workflows/handoff.yml
       - name: Observe the handoff runs still in flight
         env:
           GH_TOKEN: ${{ steps.read-token.outputs.token || steps.read-token-retry.outputs.token }}
         run: |
           set -euo pipefail
           # Read before the receipts: a run that completes in between is seen
-          # in flight or as a receipt, never as neither. Without the list the
+          # in flight or as a receipt, never as neither. The listing lags, so
+          # the collector of the receipts also adds a run it finds by its
+          # artifact and a direct read that has not completed. Without the list the
           # controller holds a launched handoff attempt as possibly in flight.
           if gh api "/repos/$GITHUB_REPOSITORY/actions/workflows/handoff.yml/runs?branch=main&event=workflow_dispatch&per_page=100" \
             --jq '[.workflow_runs[] | select(.status != "completed") | {id, status, title: .display_title}]' > handoff-runs.tmp; then
@@ -394,19 +393,8 @@ jobs:
           GH_TOKEN: ${{ steps.read-token.outputs.token || steps.read-token-retry.outputs.token }}
         run: |
           set -euo pipefail
-          mkdir -p handoffs
-          index=$(scripts/artifact_index.sh porting-handoff) || index=
-          runs=$(gh api "/repos/$GITHUB_REPOSITORY/actions/workflows/handoff.yml/runs?status=completed&branch=main&event=workflow_dispatch&per_page=20" \
-            --jq '.workflow_runs[].id') || runs=
-          printf '%s\n' "$runs" | while read -r run; do
-            [ -n "$run" ] || continue
-            id=$(printf '%s\n' "$index" | awk -v r="$run" '$1 == r { print $2; exit }')
-            [ -n "$id" ] || continue
-            mkdir -p "handoffs/$run"
-            gh api "/repos/$GITHUB_REPOSITORY/actions/artifacts/$id/zip" > "handoffs/$run/a.zip" || continue
-            unzip -q -o -j "handoffs/$run/a.zip" -d "handoffs/$run" || continue
-            printf '%s' "$id" > "handoffs/$run/artifact-id"
-          done
+          scripts/collect_receipts.sh porting-handoff handoffs \
+            --in-flight handoff-runs.json .github/workflows/handoff.yml
       - name: Reconcile deterministic state locally
         env:
           GH_TOKEN: ${{ steps.read-token.outputs.token || steps.read-token-retry.outputs.token }}

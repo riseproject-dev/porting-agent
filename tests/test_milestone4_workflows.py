@@ -256,7 +256,7 @@ class TestPlannerSecurityAndContinuation(unittest.TestCase):
                 "Handoff",
             },
         )
-        self.assertIn("for workflow in planner.lock.yml worker.lock.yml publish-retry.yml",
+        self.assertIn('workflows="planner.lock.yml worker.lock.yml publish-retry.yml"',
                       controller_text)
         self.assertIn("actions/workflows/$workflow/runs?per_page=100", controller_text)
         self.assertIn("scripts/artifact_index.sh porting-publication", controller_text)

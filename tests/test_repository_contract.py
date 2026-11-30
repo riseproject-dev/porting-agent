@@ -208,9 +208,11 @@ class TestRepositoryHygiene(unittest.TestCase):
                 "image/run.sh",
                 "scripts/artifact_index.sh",
                 "scripts/check_gh_aw.sh",
+                "scripts/collect_receipts.sh",
                 "scripts/compile_gh_aw.sh",
                 "scripts/gh-aw-compat/check.sh",
                 "scripts/git_identity.sh",
+                "scripts/indexed_runs.sh",
                 "scripts/install_gh_aw.sh",
             },
         )

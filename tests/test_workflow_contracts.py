@@ -319,13 +319,14 @@ class TestWorkflowContracts(unittest.TestCase):
         retry = next(s for s in cases["publish-retry.yml"][0] if s.get("id") == "result")
         self.assertIn('status:"no_change"', retry["run"])
         text = (WORKFLOWS / "controller.yml").read_text()
-        self.assertIn("scripts/artifact_index.sh porting-ci-rerun", text)
-        # The receipts of both workflows that execute a rerun are collected.
+        # The receipts of both workflows that execute a rerun are collected,
+        # from the artifact index, each run confirmed by a direct read.
         collect_step = next(s for s in workflow("controller.yml")["jobs"]["reconcile"]["steps"]
                             if s.get("name") == "Collect trusted CI rerun receipts")
-        self.assertIn("workflows/dev-pr.yml/runs", collect_step["run"])
-        self.assertIn("workflows/handoff.yml/runs?status=completed&branch=main"
-                      "&event=workflow_dispatch", collect_step["run"])
+        self.assertIn("scripts/collect_receipts.sh porting-ci-rerun ci-reruns", collect_step["run"])
+        self.assertIn(".github/workflows/dev-pr.yml", collect_step["run"])
+        self.assertIn(".github/workflows/handoff.yml", collect_step["run"])
+        self.assertNotIn("/runs?", collect_step["run"])
         self.assertIn("--ci-reruns ci-reruns", text)
         self.assertIn("for a repair task whose ci failure is not caused by the patch",
                       " ".join((WORKFLOWS / "worker.md").read_text().split()).lower())
@@ -466,9 +467,8 @@ class TestWorkflowContracts(unittest.TestCase):
 
     def test_controller_collects_handoff_receipts_from_main_only(self):
         text = (WORKFLOWS / "controller.yml").read_text()
-        self.assertIn("handoff.yml/runs?status=completed&branch=main&event=workflow_dispatch",
-                      text)
-        self.assertIn("scripts/artifact_index.sh porting-handoff", text)
+        self.assertIn("scripts/collect_receipts.sh porting-handoff handoffs", text)
+        self.assertNotIn("handoff.yml/runs?status=completed", text)
         self.assertIn("--handoffs handoffs", text)
         self.assertIn("jq -r '.handoff_requests[] | \"\\(.operation_id) \\(.fork)\"' report.json", text)
 
@@ -496,8 +496,55 @@ class TestWorkflowContracts(unittest.TestCase):
             self.assertNotIn("always()", str(step.get("if", "")))
             self.assertNotIn("failure()", str(step.get("if", "")))
         text = (WORKFLOWS / "controller.yml").read_text()
-        self.assertIn("provision.yml/runs?status=completed&branch=main&event=workflow_dispatch",
-                      text)
+        self.assertIn("scripts/collect_receipts.sh porting-provisioning provisions", text)
+        self.assertNotIn("provision.yml/runs?status=completed", text)
+
+    def test_receipts_are_collected_from_the_artifact_index_never_from_a_filtered_listing(self):
+        """The filtered run listing lags behind the state of a run by minutes
+        (provision run 46446863516 was missing from it after its artifact was
+        indexed), so a receipt collector drives from the artifact index and
+        confirms each run with one direct read. The listing stays only for the
+        in-flight inventories, which the collector completes with the runs it
+        finds in flight by their artifact, and the in-flight inventory is read
+        before the receipts."""
+        steps = workflow("controller.yml")["jobs"]["reconcile"]["steps"]
+        names = [step.get("name") for step in steps]
+        collectors = {
+            "Collect trusted provisioning receipts": "porting-provisioning provisions",
+            "Collect trusted development PR receipts": "porting-development-pr development-prs",
+            "Collect trusted CI rerun receipts": "porting-ci-rerun ci-reruns",
+            "Collect trusted handoff receipts": "porting-handoff handoffs",
+        }
+        for name, arguments in collectors.items():
+            run = next(step["run"] for step in steps if step.get("name") == name)
+            self.assertIn(f"scripts/collect_receipts.sh {arguments}", run, name)
+            self.assertNotIn("actions/workflows", run, name)
+            self.assertNotIn("status=completed", run, name)
+        for observe, collect, flight in (
+                ("Observe the provisioning runs still in flight",
+                 "Collect trusted provisioning receipts", "provision-runs.json"),
+                ("Observe the development PR runs still in flight",
+                 "Collect trusted development PR receipts", "development-pr-runs.json"),
+                ("Observe the handoff runs still in flight",
+                 "Collect trusted handoff receipts", "handoff-runs.json")):
+            self.assertLess(names.index(observe), names.index(collect))
+            run = next(step["run"] for step in steps if step.get("name") == collect)
+            self.assertIn(f"--in-flight {flight}", run)
+        # The publication collector adds the indexed runs no listing holds.
+        publication = next(step["run"] for step in steps
+                           if "publications/.inventory" in step.get("run", ""))
+        self.assertIn("scripts/indexed_runs.sh --skip", publication)
+        self.assertLess(publication.index("scripts/indexed_runs.sh"),
+                        publication.index("publications/.inventory"))
+        # The direct read is bounded and checks the run itself.
+        script = (ROOT / "scripts/indexed_runs.sh").read_text()
+        self.assertIn("MAX_RUN_READS:-20", script)
+        self.assertIn("/actions/runs/$run", script)
+        for check in (".repository.full_name == $repo", ".head_repository.full_name == $repo"):
+            self.assertIn(check, script)
+        collector = (ROOT / "scripts/collect_receipts.sh").read_text()
+        self.assertIn('[ "$branch" = main ] && [ "$event" = workflow_dispatch ]', collector)
+        self.assertIn('[ "$status" != completed ]', collector)
 
     def test_native_workers_explicitly_dispatch_controller_after_terminal_jobs(self):
         expectations = {
@@ -575,7 +622,7 @@ class TestWorkflowContracts(unittest.TestCase):
         dispatched, and its trusted recovery reads the worker run."""
         text = (WORKFLOWS / "controller.yml").read_text()
         self.assertIn(
-            "for workflow in planner.lock.yml worker.lock.yml publish-retry.yml",
+            'workflows="planner.lock.yml worker.lock.yml publish-retry.yml"',
             text)
         self.assertIn("filter='&status=completed&branch=main&event=workflow_dispatch'", text)
         self.assertIn('runs?per_page=100$filter"', text)

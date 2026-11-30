@@ -84,6 +84,10 @@ See [Remote operations]({{ '/state-machine/engine/' | relative_url }}#remote-ope
 
 Human-facing ledger entries, failure replies, and terminal reactions scan durable state and hidden markers. A failure after the state commit is repaired by a later tick without duplicate comments.
 
+## A receipt the run listing lagged on
+
+When the controller collected from a lagging filtered run listing, a run that had uploaded its receipt was missing from it, and the controller launched the same provisioning operation again, which charged `operation_launch`. The collectors now find receipts through the artifact index (see [How the controller finds receipts]({{ '/operations/workflows/' | relative_url }}#how-the-controller-finds-receipts)), so this no longer happens. The one such launch on the record was not refunded and no migration repairs it: the charge counts on the operation, not on a budget of the record, the operation was confirmed by the receipt of the first run, and the record has moved on. A record in that position needs nothing from a person.
+
 ## Where the details are
 
 - [State Publication]({{ '/security/state-publication/' | relative_url }}) covers retries when `main` moves.
