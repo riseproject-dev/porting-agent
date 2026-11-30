@@ -9,203 +9,10 @@
       {
         "conclusion": "success",
         "executed": true,
-        "job_id": 142217205451,
-        "name": "sdist",
-        "runner_labels": [
-          "ubuntu-latest"
-        ],
-        "status": "completed"
-      },
-      {
-        "conclusion": "success",
-        "executed": true,
-        "job_id": 142217206178,
-        "name": "rust",
-        "runner_labels": [
-          "ubuntu-latest"
-        ],
-        "status": "completed"
-      },
-      {
-        "conclusion": "success",
-        "executed": true,
-        "job_id": 142217206210,
-        "name": "wheels (windows-latest, x64)",
-        "runner_labels": [
-          "windows-latest"
-        ],
-        "status": "completed"
-      },
-      {
-        "conclusion": "cancelled",
-        "executed": false,
-        "interrupted": true,
-        "job_id": 142217206246,
-        "name": "wheels (macos-latest, universal2-apple-darwin)",
-        "runner_labels": [
-          "macos-latest"
-        ],
-        "status": "completed"
-      },
-      {
-        "conclusion": "success",
-        "executed": true,
-        "job_id": 142217206277,
-        "name": "wheels (ubuntu-latest, x86_64, auto)",
-        "runner_labels": [
-          "ubuntu-latest"
-        ],
-        "status": "completed"
-      },
-      {
-        "conclusion": "success",
-        "executed": true,
-        "job_id": 142217206286,
-        "name": "wheels (ubuntu-latest, x86_64, musllinux_1_2)",
-        "runner_labels": [
-          "ubuntu-latest"
-        ],
-        "status": "completed"
-      },
-      {
-        "conclusion": "success",
-        "executed": true,
-        "job_id": 142217206357,
-        "name": "wheels (ubuntu-latest, aarch64, auto)",
-        "runner_labels": [
-          "ubuntu-latest"
-        ],
-        "status": "completed"
-      },
-      {
-        "conclusion": "success",
-        "executed": true,
-        "job_id": 142217206400,
-        "name": "wheels (ubuntu-latest, riscv64, auto)",
-        "runner_labels": [
-          "ubuntu-latest"
-        ],
-        "status": "completed"
-      },
-      {
-        "conclusion": "success",
-        "executed": true,
-        "job_id": 142217206579,
-        "name": "python (windows-latest, 3.13)",
-        "runner_labels": [
-          "windows-latest"
-        ],
-        "status": "completed"
-      },
-      {
-        "conclusion": "cancelled",
-        "executed": false,
-        "interrupted": true,
-        "job_id": 142217206626,
-        "name": "python (macos-latest, 3.13)",
-        "runner_labels": [
-          "macos-latest"
-        ],
-        "status": "completed"
-      },
-      {
-        "conclusion": "success",
-        "executed": true,
-        "job_id": 142217206640,
-        "name": "python (ubuntu-latest, 3.13)",
-        "runner_labels": [
-          "ubuntu-latest"
-        ],
-        "status": "completed"
-      },
-      {
-        "conclusion": "success",
-        "executed": true,
-        "job_id": 142217206953,
-        "name": "python (windows-latest, 3.9)",
-        "runner_labels": [
-          "windows-latest"
-        ],
-        "status": "completed"
-      },
-      {
-        "conclusion": "failure",
-        "executed": true,
-        "job_id": 142217206970,
-        "name": "python (ubuntu-latest, 3.9)",
-        "runner_labels": [
-          "ubuntu-latest"
-        ],
-        "status": "completed"
-      },
-      {
-        "conclusion": "success",
-        "executed": true,
-        "job_id": 142218419620,
-        "name": "rust",
-        "runner_labels": [
-          "ubuntu-latest"
-        ],
-        "status": "completed"
-      },
-      {
-        "conclusion": "success",
-        "executed": true,
         "job_id": 142218419858,
         "name": "sdist",
         "runner_labels": [
           "ubuntu-latest"
-        ],
-        "status": "completed"
-      },
-      {
-        "conclusion": "failure",
-        "executed": true,
-        "job_id": 142218420069,
-        "name": "python (ubuntu-latest, 3.9)",
-        "runner_labels": [
-          "ubuntu-latest"
-        ],
-        "status": "completed"
-      },
-      {
-        "conclusion": "success",
-        "executed": true,
-        "job_id": 142218420158,
-        "name": "python (ubuntu-latest, 3.13)",
-        "runner_labels": [
-          "ubuntu-latest"
-        ],
-        "status": "completed"
-      },
-      {
-        "conclusion": "success",
-        "executed": true,
-        "job_id": 142218420200,
-        "name": "python (windows-latest, 3.9)",
-        "runner_labels": [
-          "windows-latest"
-        ],
-        "status": "completed"
-      },
-      {
-        "conclusion": "cancelled",
-        "executed": false,
-        "interrupted": true,
-        "job_id": 142218420212,
-        "name": "python (macos-latest, 3.13)",
-        "runner_labels": [
-          "macos-latest"
-        ],
-        "status": "completed"
-      },
-      {
-        "conclusion": "success",
-        "executed": true,
-        "job_id": 142218420223,
-        "name": "python (windows-latest, 3.13)",
-        "runner_labels": [
-          "windows-latest"
         ],
         "status": "completed"
       },
@@ -290,9 +97,199 @@
         "status": "completed"
       },
       {
-        "conclusion": "skipped",
-        "executed": false,
-        "job_id": 142226382083,
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 142269452469,
+        "name": "wheels (macos-latest, universal2-apple-darwin)",
+        "runner_labels": [
+          "macos-latest"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 142269454160,
+        "name": "wheels (ubuntu-latest, aarch64, auto)",
+        "runner_labels": [
+          "ubuntu-latest"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 142269454986,
+        "name": "wheels (ubuntu-latest, x86_64, musllinux_1_2)",
+        "runner_labels": [
+          "ubuntu-latest"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 142269456290,
+        "name": "wheels (windows-latest, x64)",
+        "runner_labels": [
+          "windows-latest"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 142269498975,
+        "name": "sdist",
+        "runner_labels": [
+          "ubuntu-latest"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 142269504119,
+        "name": "wheels (ubuntu-latest, x86_64, auto)",
+        "runner_labels": [
+          "ubuntu-latest"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "failure",
+        "executed": true,
+        "job_id": 142269505696,
+        "name": "python (ubuntu-latest, 3.9)",
+        "runner_labels": [
+          "ubuntu-latest"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 142269506175,
+        "name": "python (macos-latest, 3.13)",
+        "runner_labels": [
+          "macos-latest"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 142269507494,
+        "name": "rust",
+        "runner_labels": [
+          "ubuntu-latest"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 142269508869,
+        "name": "python (windows-latest, 3.9)",
+        "runner_labels": [
+          "windows-latest"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 142269509854,
+        "name": "python (windows-latest, 3.13)",
+        "runner_labels": [
+          "windows-latest"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 142269526004,
+        "name": "wheels (ubuntu-latest, riscv64, auto)",
+        "runner_labels": [
+          "ubuntu-latest"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 142269559873,
+        "name": "python (macos-latest, 3.13)",
+        "runner_labels": [
+          "macos-latest"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "failure",
+        "executed": true,
+        "job_id": 142269560495,
+        "name": "python (ubuntu-latest, 3.9)",
+        "runner_labels": [
+          "ubuntu-latest"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 142269560956,
+        "name": "rust",
+        "runner_labels": [
+          "ubuntu-latest"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 142269561941,
+        "name": "python (windows-latest, 3.13)",
+        "runner_labels": [
+          "windows-latest"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 142269562218,
+        "name": "python (windows-latest, 3.9)",
+        "runner_labels": [
+          "windows-latest"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 142269562412,
+        "name": "python (ubuntu-latest, 3.13)",
+        "runner_labels": [
+          "ubuntu-latest"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 142269594434,
+        "name": "python (ubuntu-latest, 3.13)",
+        "runner_labels": [
+          "ubuntu-latest"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "failure",
+        "executed": true,
+        "job_id": 142275537022,
         "name": "publish-pypi",
         "runner_labels": [
           "ubuntu-latest"
@@ -300,9 +297,9 @@
         "status": "completed"
       },
       {
-        "conclusion": "skipped",
-        "executed": false,
-        "job_id": 142226382638,
+        "conclusion": "failure",
+        "executed": true,
+        "job_id": 142275537063,
         "name": "publish-crates-io",
         "runner_labels": [
           "ubuntu-latest"
@@ -319,7 +316,7 @@
     "workflow_path": ".github/workflows/release.yml",
     "workflow_sha": null
   },
-  "collected_at": "2026-11-30T23:14:44.934367+00:00",
+  "collected_at": "2026-11-30T23:57:14.915616+00:00",
   "contribution_id": "seanpianka--zipcodes/577",
   "debug_present": false,
   "evidence_id": "ci-1478402018-46523544094-1",
@@ -327,10 +324,7 @@
   "limitations": [
     "see problems",
     "job 'python (ubuntu-latest, 3.9)' failed (failure)",
-    "job 'python (ubuntu-latest, 3.9)' failed (failure)",
-    "job 'python (macos-latest, 3.13)' did not execute (cancelled)",
-    "job 'wheels (macos-latest, universal2-apple-darwin)' did not execute (cancelled)",
-    "job 'python (macos-latest, 3.13)' did not execute (cancelled)"
+    "job 'python (ubuntu-latest, 3.9)' failed (failure)"
   ],
   "policy_version": "2026-11-18.1-proposed",
   "schema_version": 1,
