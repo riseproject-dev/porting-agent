@@ -1,0 +1,54 @@
+{
+  "at": "2026-11-30T23:38:23.151699+00:00",
+  "cause": {
+    "id": "46535432773",
+    "type": "result"
+  },
+  "contribution_id": "seanpianka--zipcodes/577",
+  "details": {
+    "charged": [
+      "flaky_reruns"
+    ],
+    "from_state": "development.agent_running",
+    "reason": "the failed jobs are rerun on the exact head",
+    "report_evidence_id": "report-seanpianka--zipcodes--577-r2-46535432773",
+    "rerun": {
+      "operation": "op-655a8b2b32e11bea4fb41c37",
+      "runs": [
+        {
+          "from_attempt": 1,
+          "run_attempt": 2,
+          "run_id": 46523198658
+        },
+        {
+          "from_attempt": 1,
+          "run_attempt": 2,
+          "run_id": 46523198808
+        },
+        {
+          "from_attempt": 1,
+          "run_attempt": 2,
+          "run_id": 46523544045
+        }
+      ],
+      "status": "rerun"
+    },
+    "result_status": "no_change",
+    "to_state": "development.waiting_ci",
+    "verb": "request_ci_rerun"
+  },
+  "from": {
+    "activity": "agent_running"
+  },
+  "kind": "request_ci_rerun",
+  "revision_bumped": false,
+  "run": {
+    "attempt": 1,
+    "id": 46538208872
+  },
+  "schema_version": 1,
+  "sequence": 15,
+  "to": {
+    "activity": "waiting_ci"
+  }
+}

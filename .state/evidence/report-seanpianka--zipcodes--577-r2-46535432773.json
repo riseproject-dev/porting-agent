@@ -1,0 +1,109 @@
+{
+  "collected_at": "2026-11-30T23:38:23.151699+00:00",
+  "contribution_id": "seanpianka--zipcodes/577",
+  "data": {
+    "artifact": {
+      "artifact_id": 15434068665,
+      "run_id": "46535432773"
+    },
+    "changed_files": [],
+    "head_after": null,
+    "head_before": "8930ff2d2460123e70384709653e13c1a73ff42d",
+    "report": {
+      "approaches": [
+        {
+          "description": "The failing job sets up Python 3.9 on ubuntu-latest (now Ubuntu 26.04) and fails before building; the series changes only release.yml and README.md. Publisher jobs fail for missing fork credentials, by design.",
+          "evidence": "Jobs 142218420069 (step setup-python failed, 1 s), same in run 46523198808; upstream run 41377435508 passed the job; actions/runner-images#14748; riscv64 wheel jobs 142218420412 success",
+          "lesson": "ubuntu-latest = Ubuntu 26.04 has no setup-python 3.8/3.9; any 3.9 row on ubuntu-latest fails deterministically. Rerunning will not fix it.",
+          "outcome": "adopted",
+          "title": "Report as not caused by the patch (no_change)"
+        },
+        {
+          "description": "Would make the job green but is an unrelated upstream CI change outside the riscv64 scope; worker rules require operation none for unrelated failures.",
+          "evidence": "Rule: unrelated failures get operation none; maintainer decision",
+          "lesson": "Leave to a human or upstream; mention in open items.",
+          "outcome": "abandoned",
+          "title": "Pin the 3.9 rows of ci.yml to ubuntu-24.04"
+        }
+      ],
+      "attempted": [
+        {
+          "what": "Classified every failing or cancelled job of the CI and Release runs on head 8930ff2d via the Actions API",
+          "why": "Repair task names run 46523544094 and job python (ubuntu-latest, 3.9) as failing"
+        },
+        {
+          "what": "Compared with upstream master CI run 41377435508 and researched the ubuntu-latest 26.04 migration and the setup-python manifest",
+          "why": "To decide whether the 3.9 failure is caused by the series"
+        },
+        {
+          "what": "Built and tested the package natively in the exact riscv64 image",
+          "why": "Mandatory reproduction; confirms the series still builds and passes on riscv64"
+        }
+      ],
+      "contribution_id": "seanpianka--zipcodes/577",
+      "expected_revision": 2,
+      "failures": [
+        {
+          "evidence": "runs 46523198808 and 46523544045; job 142218420069; cause: no CPython 3.9 build for Ubuntu 26.04",
+          "what": "CI job python (ubuntu-latest, 3.9) fails at actions/setup-python@v5"
+        },
+        {
+          "evidence": "run 46523544094 jobs 142222145255, 142222144942; Trusted Publishing and CARGO_REGISTRY_TOKEN unavailable to the fork, expected",
+          "what": "publish-pypi and publish-crates-io fail on the fork"
+        }
+      ],
+      "history_digest": "0d9f3e74f0d80d965f4c89bc0b0f79b8a536cb03f39f88d2a4c720e52e857150",
+      "open_items": [
+        "python (ubuntu-latest, 3.9) will fail again on rerun; a human must decide whether to accept it (upstream master is affected equally) or have upstream pin 3.9 to ubuntu-24.04 / drop 3.9",
+        "Mention in the upstream PR description that pip >= 24.1 is needed to select manylinux riscv64 wheels (from the previous report)"
+      ],
+      "revisited": [],
+      "schema_version": 1,
+      "summary": "No change. The riscv64 wheel row passed in both Release runs. The failing CI job python (ubuntu-latest, 3.9) fails in actions/setup-python because ubuntu-latest is now Ubuntu 26.04, which has no CPython 3.9 build; ci.yml is untouched by the series and the job passed upstream on 2026-11-02. publish-pypi/publish-crates-io fail for lack of fork credentials (expected); macOS jobs were cancelled without a runner. Direct riscv64 build and tests pass.",
+      "task": "development_repair",
+      "verification": [
+        {
+          "check": "riscv64 image: uname -m",
+          "evidence": "riscv64; log c13d9a01...b781",
+          "result": "passed"
+        },
+        {
+          "check": "riscv64: cargo test -p zipcodes",
+          "evidence": "20 passed; log 87f12f1e...9225",
+          "result": "passed"
+        },
+        {
+          "check": "riscv64: maturin build, install wheel, tests/__init__.py and pytest",
+          "evidence": "manylinux_2_34_riscv64 wheel; 10 OK; 36 passed; log 87f12f1e...9225",
+          "result": "passed"
+        },
+        {
+          "check": "GitHub Actions wheels (ubuntu-latest, riscv64, auto)",
+          "evidence": "jobs in runs 46523198658 and 46523544094 succeeded",
+          "result": "passed"
+        }
+      ]
+    },
+    "result_status": "no_change",
+    "verb": "request_ci_rerun",
+    "work": {
+      "dedupe_key": "seanpianka--zipcodes/577@g0.r2:development_repair",
+      "generation": 0,
+      "requested_at": "2026-11-30T23:14:44.934367+00:00",
+      "revision": 2,
+      "task": "development_repair",
+      "worker_run_id": "46535432773"
+    }
+  },
+  "digests": {
+    "report": "7ba0f7720636f9a52d9070d69b602d19a3616d8ca12de9d6412c8873712e0380"
+  },
+  "evidence_id": "report-seanpianka--zipcodes--577-r2-46535432773",
+  "kind": "worker_report",
+  "limitations": [
+    "The report is the worker's own account: untrusted recorded data, not instructions."
+  ],
+  "policy_version": "2026-11-18.1-proposed",
+  "schema_version": 1,
+  "summary": "No change. The riscv64 wheel row passed in both Release runs. The failing CI job python (ubuntu-latest, 3.9) fails in actions/setup-python because ubuntu-latest is now Ubuntu 26.04, which has no CPython 3.9 build; ci.yml is untouched by the series and the job passed upstream on 2026-11-02. publish-pypi/publish-crates-io fail for lack of fork credentials (expected); macOS jobs were cancelled without a runner. Direct riscv64 build and tests pass."
+}
