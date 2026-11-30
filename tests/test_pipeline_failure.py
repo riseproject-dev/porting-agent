@@ -329,9 +329,15 @@ class TestRunRead(unittest.TestCase):
         self.assertIn("/runs/45397386038/attempts/1/jobs", api.paginate.call_args.args[0])
 
     def test_a_run_that_did_not_fail_or_is_gone_is_not_a_failure(self):
-        run, _ = live()
         api = mock.Mock()
+        # Cancelled after its jobs ran: the task's own, so no failure.
+        run, jobs = live()
+        api.paginate.return_value = jobs
         api.get.return_value = dict(run, conclusion="cancelled")
+        self.assertIsNone(collect.agent_run_failure(api, "1"))
+        # A run that succeeded is not read for its jobs.
+        api.paginate.reset_mock()
+        api.get.return_value = dict(run, conclusion="success")
         self.assertIsNone(collect.agent_run_failure(api, "1"))
         api.paginate.assert_not_called()
         api.get.side_effect = collect.CollectError("gone", status=404)

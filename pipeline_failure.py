@@ -1,7 +1,7 @@
 # SPDX-FileCopyrightText: 2026 The RISE Project
 # SPDX-License-Identifier: MIT
 """A run of an agent workflow that failed before its agent ran, for a step
-of the pipeline.
+of the pipeline, or that no runner ever picked up.
 
 The worker, planner and dispatcher runs prepare their agent in
 steps that do not depend on the contribution (the gateway, the runner, the
@@ -9,6 +9,11 @@ tools) and in a few that do (the checkout of the contribution's fork). A run
 that fails in the first kind before ``AGENT_STEP`` is a failure of the
 pipeline: it says nothing about the task, so the controller does not charge
 the task for it (``lifecycle.PIPELINE_FAILURE``).
+
+A run that never started a job, because it was cancelled while it waited for
+a runner or has waited for one for long, is a failure of the pipeline too
+(``QUEUE_JOB``): the task is not charged for the time GitHub kept it in the
+queue of runners.
 
 ``classify`` is pure: it reads the run and its jobs as the REST API returns
 them. ``tree_version`` is the version of the pipeline code, the one
@@ -25,6 +30,18 @@ AGENT_STEP = "Execute Pi CLI"
 AGENT_JOB = "agent"
 ACTIVATION_JOB = "activation"
 SAFE_OUTPUTS_JOB = "safe_outputs"
+
+# The job and steps of a failure of the runner queue: no job of the run ever
+# started.
+QUEUE_JOB = "queue"
+CANCELLED_QUEUED_STEP = "cancelled before any job started"
+WAITING_STEP = "no job started: waiting for a runner"
+ENDED_QUEUED_STEP = "ended with no job started"
+# The conclusions of a run that did not end badly, whatever its jobs did.
+NOT_ENDED_BADLY = frozenset({"success", "skipped", "neutral"})
+# The job of the dispatcher after its agent that submits and launches the
+# staged Work; its failure is the dispatch path's, never the task's.
+DISPATCH_JOB = SAFE_OUTPUTS_JOB
 
 # The pre-agent steps, by workflow file, that depend on the contribution: a
 # failure in one of them is the contribution's. Every other step before the
@@ -66,10 +83,37 @@ def tree_version(lines: Iterable[str]) -> str | None:
     return hashlib.sha256("\n".join(kept).encode()).hexdigest()
 
 
+def job_started(job: dict) -> bool:
+    """Whether a runner ran ``job``: it has a runner, steps, or is running. A
+    job that waited for a runner and was cancelled has none of them."""
+    return isinstance(job, dict) and bool(
+        job.get("runner_id") or job.get("runner_name") or job.get("steps")
+        or job.get("status") == "in_progress")
+
+
+def never_started(jobs: list[dict]) -> bool:
+    """Whether no job of a run ever started."""
+    return not any(job_started(j) for j in jobs or [])
+
+
+def classify_unstarted(run: dict, jobs: list[dict], ended_at: str) -> dict | None:
+    """The failure of the runner queue of a run that has not completed: no job
+    started. ``ended_at`` is the time to count from (when the wait passed
+    the bound), since the run has not ended."""
+    if not isinstance(run, dict) or run.get("status") == "completed" or not never_started(jobs):
+        return None
+    return {"pipeline": True, "job": QUEUE_JOB, "step": WAITING_STEP,
+            "head_sha": run.get("head_sha"), "ended_at": ended_at}
+
+
 def classify(run: dict, jobs: list[dict]) -> dict | None:
     """``{"pipeline": True, "job", "step", "head_sha", "ended_at"}`` when ``run`` failed
     before its agent ran for a step of the pipeline, else ``None``:
 
+    * no job of the run ever started, whatever its conclusion is but a
+      success (``QUEUE_JOB``), or
+    * a dispatcher run failed in its ``safe_outputs`` job, which submits and
+      launches the staged Work (``DISPATCH_JOB``), or
     * the run concluded ``failure`` and its ``activation`` job failed in a
       step, or
     * its ``agent`` job failed in a step, ``AGENT_STEP`` did not run
@@ -79,9 +123,17 @@ def classify(run: dict, jobs: list[dict]) -> dict | None:
       of the workflow (the agent ran, and what it delivered is not in
       question).
 
-    ``None`` for a run that was cancelled or timed out, for a job that
-    failed with no failed step (the runner was lost), for a failed agent
-    step, and for a failed contribution step."""
+    ``None`` for a run that was cancelled after a job started or timed out,
+    for a job that failed with no failed step (the runner was lost), for a
+    failed agent step, and for a failed contribution step."""
+    if isinstance(run, dict) and run.get("status") == "completed" \
+            and run.get("conclusion") not in NOT_ENDED_BADLY and never_started(jobs):
+        # Whatever the conclusion says (GitHub ends a run it queued for 24
+        # hours with `failure`, one a human cancelled with `cancelled`): no
+        # job of it ever ran, so it is the runner queue's.
+        step = CANCELLED_QUEUED_STEP if run.get("conclusion") == "cancelled" else ENDED_QUEUED_STEP
+        return {"pipeline": True, "job": QUEUE_JOB, "step": step,
+                "head_sha": run.get("head_sha"), "ended_at": run.get("updated_at")}
     if not isinstance(run, dict) or run.get("status") != "completed" \
             or run.get("conclusion") != "failure":
         return None
@@ -98,6 +150,13 @@ def classify(run: dict, jobs: list[dict]) -> dict | None:
             continue
         steps = [s for s in job.get("steps") or [] if isinstance(s, dict)]
         failed = next((s for s in steps if s.get("conclusion") == "failure"), None)
+        if name == SAFE_OUTPUTS_JOB and path == "dispatcher.lock.yml":
+            # gh-aw refused a submit or a launch the dispatcher staged: one
+            # node it refuses fails the batch of every staged task, and none
+            # of them caused it.
+            return {"pipeline": True, "job": DISPATCH_JOB,
+                    "step": str((failed or {}).get("name") or "no step failed"),
+                    "head_sha": run.get("head_sha"), "ended_at": run.get("updated_at")}
         if failed is None:
             return None      # a lost runner: no step failed
         if name == SAFE_OUTPUTS_JOB:

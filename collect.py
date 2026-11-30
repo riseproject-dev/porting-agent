@@ -1062,12 +1062,16 @@ def worker_run_result(api: Api, run_id: str) -> dict:
     return reading
 
 
-def agent_run_failure(api: Api, run_id: str) -> dict | None:
+def agent_run_failure(api: Api, run_id: str, *, unstarted_since: str | None = None
+                      ) -> dict | None:
     """Whether the agent workflow run ``run_id`` failed before its agent ran
-    for a step of the pipeline (``pipeline_failure.classify``): ``{"pipeline":
-    True, "job", "step", "head_sha"}``, else ``None``. A run that has not
-    failed, or that GitHub no longer has (HTTP 404), is ``None``; any other
-    failed read raises ``CollectError``."""
+    for a step of the pipeline, or never started a job
+    (``pipeline_failure.classify``): ``{"pipeline": True, "job", "step",
+    "head_sha"}``, else ``None``. A run that has not failed, or that GitHub
+    no longer has (HTTP 404), is ``None``; any other failed read raises
+    ``CollectError``. With ``unstarted_since`` a run that has not completed
+    and has started no job is a failure of the runner queue counted from
+    that time."""
     import pipeline_failure
     if not re.fullmatch(r"[1-9][0-9]{0,19}", str(run_id)):
         raise CollectError(f"unexpected run id {str(run_id)[:40]!r}")
@@ -1079,13 +1083,18 @@ def agent_run_failure(api: Api, run_id: str) -> dict | None:
         raise
     if not isinstance(run, dict):
         raise CollectError(f"GET run {run_id}: the response is not a run")
-    if run.get("status") != "completed" or run.get("conclusion") != "failure":
+    if run.get("status") != "completed":
+        if unstarted_since is None:
+            return None
+    elif run.get("conclusion") in pipeline_failure.NOT_ENDED_BADLY:
         return None
     attempt = run.get("run_attempt")
     attempt = attempt if isinstance(attempt, int) and not isinstance(attempt, bool) \
         and attempt >= 1 else 1
     jobs = api.paginate(f"/repos/{CONTROL_REPO}/actions/runs/{run_id}/attempts/{attempt}/jobs"
                         "?per_page=100", key="jobs", max_pages=2)
+    if run.get("status") != "completed":
+        return pipeline_failure.classify_unstarted(run, jobs, unstarted_since)
     return pipeline_failure.classify(run, jobs)
 
 

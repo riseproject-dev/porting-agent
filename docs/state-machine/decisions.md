@@ -1658,6 +1658,22 @@ flowchart TB
     development_fix_needed ==>|request_patch| development_agent_running
 ```
 
+### O48. The time a run waits for a runner is never charged
+
+Is a task charged when its dispatcher or agent run never started a job?
+
+**Decision.** A dispatcher run that had not completed after 60 minutes dropped out of the wait and was decided as a lost dispatch, so a run that only queued for a runner charged `dispatch_recovery`, and a run cancelled while it queued charged the task. A run that started no job (none of its jobs has a runner or a step) is now a failure of the pipeline: a dispatcher run past the 60 minute bound, and a dispatcher or agent run that ended with no job started, whatever its conclusion; so is a dispatcher run that failed in its safe_outputs job, where gh-aw refused what it staged. It is held and relaunched free after the backoffs of the other failures of the pipeline (30 minutes, 2 hours, 8 hours, at one version of the code), counts for no task, and a human or a change of the code releases the hold. A run that started a job and did not end, or was cancelled after it started, is decided as before. No row, budget, or record field changes.
+
+```mermaid
+flowchart TB
+    subgraph development["development"]
+        development_agent_running["development.agent_running"]
+    end
+
+    development_agent_running ==>|retry_dispatch| development_agent_running
+    development_agent_running ==>|reallocate_after_pipeline_failure| development_agent_running
+```
+
 ## Further settled changes
 
 ### Plan refresh after a stop

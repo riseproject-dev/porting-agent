@@ -147,6 +147,20 @@ The [Lifecycle Table]({{ '/state-machine/table/' | relative_url }}) is the sourc
 - **Table:** `retry_dispatch` is taken for a dispatcher run that ended with the task absent or unclaimed, whatever the cause.
 - **Required:** the dispatcher's own account of why it did not claim a task (gh-aw's `capacity_blocked` or `native_capacity_blocked` in the run's result), read by the controller, so that a run that stopped at the limit is never a lost dispatch.
 
+## A planner or worker run queued for a runner is waited for until GitHub cancels it
+
+- **Where:** `reconcile.dispatch_recovery` (a live Claim), the planner and worker runs.
+- **Today:** the time a run waits for a runner is never charged. A dispatcher run that has started no job after 60 minutes is a failure of the pipeline and is launched again free, but a planner or worker run whose Claim is open and whose jobs have not started is waited for, with no bound and no deadline, until it starts or GitHub cancels it (a run queued for 24 hours); a run cancelled before any job started is then reallocated free.
+- **Table:** a live Claim is resolved by the worker outcome; `reallocate_after_pipeline_failure` is taken for a cancelled task graph whose last Claim failed for the pipeline.
+- **Required:** a decision on how long an agent run may wait for a runner, and whether the controller cancels it and launches it again free.
+
+## One node that gh-aw refuses fails the dispatch of every task the dispatcher staged
+
+- **Where:** `scripts/work_queue_stage.cjs` (one `submit` of every fresh node), `tasks.cmd_plan`, `pipeline_failure.classify` (`DISPATCH_JOB`).
+- **Today:** the dispatcher stages one `submit` for all the nodes the queue does not hold, and gh-aw admits one plan batch per run, so a node it refuses fails the batch and the dispatch of every task staged with it. A failed `safe_outputs` job of the dispatcher is a failure of the pipeline: no task is charged, the tasks are held and launched again free after 30 minutes, 2 hours and 8 hours at one version of the code. `tasks.cmd_plan` checks each node's payload size and task file beforehand, so only a refusal it cannot foresee reaches this. A node that fails every time keeps the other tasks waiting until the code changes or a human launches the controller.
+- **Table:** `retry_dispatch` and `exhaust_recovery` charge a dispatcher run that ended with a task unclaimed; `reallocate_after_pipeline_failure` is not taken for it.
+- **Required:** stage the nodes one batch each when a batch failed, so that one refused node never holds the others.
+
 ## Readings to confirm
 
 These follow the literal reading of a decision and are kept until a decision says otherwise:

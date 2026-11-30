@@ -390,6 +390,9 @@ def dispatch_recovery(contributions: dict[str, dict], *, runs: list[dict] | None
             if running:
                 report.append(entry | {"decision": "dispatcher running"})
                 continue
+            unstarted = {rid for rid, reading in (pipeline_failures or {}).items()
+                         if rid.isdigit() and reading.get("pipeline")
+                         and reading.get("job") == pipeline_failure.QUEUE_JOB}
             if queue_policy and not queue_policy["preserved"] and not queue_policy["quiescent"]:
                 report.append(entry | {"decision": "waiting for the queue to drain: the installed "
                                                    "Policy refuses every dispatch until the "
@@ -457,9 +460,11 @@ def dispatch_recovery(contributions: dict[str, dict], *, runs: list[dict] | None
                                  "contribution_id": c["contribution_id"]})
                 report.append(entry | {"decision": "relaunch: the requested run did not start"})
                 continue
-            # A dispatcher run ended since the request with the task unclaimed.
-            if pipeline_failures is not None and latest.get("conclusion") == "failure" \
-                    and str(latest["id"]) not in pipeline_failures:
+            # A dispatcher run ended since the request with the task unclaimed,
+            # or waited for a runner past the bound.
+            if pipeline_failures is not None and str(latest["id"]) not in pipeline_failures \
+                    and (latest.get("conclusion") in ("failure", "cancelled")
+                         or latest.get("status") != "completed"):
                 report.append(entry | _unread_claim(now) | {
                     "decision": f"waiting: dispatcher run {latest['id']} was not read, so a "
                                 "failure of the pipeline is neither held nor released"})
@@ -479,7 +484,11 @@ def dispatch_recovery(contributions: dict[str, dict], *, runs: list[dict] | None
                                     f"agent for a failure of the pipeline ({ended['why']}), and "
                                     "charges nothing"})
                 continue
-            new, event, decision = _lost_dispatch(c, aw, latest, len(after), now=now,
+            # A run that never started a job was not the dispatcher's to
+            # lose a task: it is no charge, whether it comes before or after
+            # the run that is decided.
+            counted_runs = [r for r in after if str(r["id"]) not in unstarted]
+            new, event, decision = _lost_dispatch(c, aw, latest, len(counted_runs), now=now,
                                                   policy=policy,
                                                   history_missing=history is False,
                                                   retry=retry, pipeline=pipeline)
@@ -769,7 +778,8 @@ def pipeline_failure_readings(api: collect.Api, contributions: dict[str, dict],
                               queue_works: dict[str, str] | None,
                               queue_retries: dict[str, dict] | None,
                               claim_runs: dict[str, list[str]] | None,
-                              dispatcher_runs: list[dict] | None) -> dict[str, dict]:
+                              dispatcher_runs: list[dict] | None,
+                              now: datetime | None = None) -> dict[str, dict]:
     """What the runs behind the task a record requests failed with
     (``dispatch_recovery`` decides from it): for every graph that is
     cancelled, or available for a retry, the run of its newest Claim
@@ -783,30 +793,46 @@ def pipeline_failure_readings(api: collect.Api, contributions: dict[str, dict],
     run ended, and ``count`` how many of the newest runs in a row failed that
     way at that version (at most ``MAX_FAILURES_READ``): the free relaunches
     made so far, plus one. A failed read is printed and leaves that graph
-    without a reading; the others are still read."""
+    without a reading; the others are still read.
+
+    A run that never started a job is a failure of the pipeline too
+    (``job`` is ``pipeline_failure.QUEUE_JOB``): one cancelled before any job
+    started, and, for a dispatcher run, one that has not completed and has
+    waited for a runner for ``DISPATCHER_RUN_WAIT`` (``now``), whose
+    ``ended_at`` is the time the wait passed. Every run of the chain of
+    dispatcher failures that is of that kind is read, so none is counted
+    against a task."""
     readings: dict[str, dict] = {}
     held = [c["active_task"] for c in contributions.values()
             if isinstance(c.get("active_task"), dict)
             and isinstance(c["active_task"].get("dedupe_key"), str)]
 
-    def read(run_id: str) -> dict | None:
-        found = collect.agent_run_failure(api, run_id)
+    def read(run_id: str, since: str | None = None) -> dict | None:
+        found = (collect.agent_run_failure(api, run_id, unstarted_since=since) if since
+                 else collect.agent_run_failure(api, run_id))
         if found is None:
             return None
         return {"run_id": str(run_id), "pipeline": True, "job": found["job"],
                 "step": found["step"], "ended_at": found.get("ended_at"),
                 "version": collect.pipeline_version_at(api, found["head_sha"]), "count": 1}
 
-    def counted(run_ids: list[str]) -> dict:
-        """The reading of the newest run, with the count of those in a row."""
-        newest = read(run_ids[0])
+    def counted(run_ids: list[str], since: dict[str, str] | None = None,
+                found: dict[str, dict] | None = None) -> dict:
+        """The reading of the newest run, with the count of those in a row.
+        ``found`` collects the reading of every run read."""
+        since = since or {}
+        newest = read(run_ids[0], since.get(run_ids[0]))
         if newest is None:
             return {"run_id": run_ids[0], "pipeline": False}
+        if found is not None:
+            found[run_ids[0]] = newest
         for older in run_ids[1:MAX_FAILURES_READ]:
-            again = read(older)
+            again = read(older, since.get(older))
             if again is None or again["version"] != newest["version"]:
                 break
             newest["count"] += 1
+            if found is not None:
+                found[older] = dict(again)
         return newest
 
     for aw in held:
@@ -826,18 +852,53 @@ def pipeline_failure_readings(api: collect.Api, contributions: dict[str, dict],
         except (collect.CollectError, OSError) as error:
             print(f"run {runs[0]} of the last Claim of {graph} not read this tick: {error}",
                   file=sys.stderr)
-    ended = sorted((r for r in dispatcher_runs or [] if r.get("status") == "completed"),
-                   key=lambda r: r["created_at"], reverse=True)
-    if held and ended and ended[0].get("conclusion") == "failure":
-        failed = []
+    # The dispatcher runs that ended, and those that have waited for a runner
+    # past the bound (read as failures of the runner queue when no job of
+    # them started).
+    since: dict[str, str] = {}
+    candidates = []
+    for r in dispatcher_runs or []:
+        if r.get("status") == "completed":
+            candidates.append(r)
+        elif now is not None and now - _created(r) >= DISPATCHER_RUN_WAIT:
+            since[str(r["id"])] = (_created(r) + DISPATCHER_RUN_WAIT).isoformat()
+            candidates.append(r)
+    ended = sorted(candidates, key=lambda r: r["created_at"], reverse=True)
+
+    def failed_or_stale(r: dict) -> bool:
+        return (r.get("status") == "completed"
+                and r.get("conclusion") not in pipeline_failure.NOT_ENDED_BADLY) \
+            or str(r["id"]) in since
+
+    failed: list[str] = []
+    found: dict[str, dict] = {}
+    if held and ended and failed_or_stale(ended[0]):
         for r in ended:
-            if r.get("conclusion") != "failure":
+            if not failed_or_stale(r):
                 break
             failed.append(str(r["id"]))
         try:
-            readings[failed[0]] = counted(failed)
+            readings[failed[0]] = counted(failed, since, found)
         except (collect.CollectError, OSError) as error:
             print(f"dispatcher run {failed[0]} not read this tick: {error}", file=sys.stderr)
+    if held:
+        # Older runs that never started a job are no more charged to a task
+        # than the newest one, also when a run that succeeded came after them
+        # and ended the chain: the runs that ended badly beyond the chain are
+        # read too, the newest ``MAX_FAILURES_READ`` of them.
+        for older in [r for r in ended if str(r["id"]) not in failed
+                      and failed_or_stale(r)][:MAX_FAILURES_READ]:
+            try:
+                reading = read(str(older["id"]), since.get(str(older["id"])))
+            except (collect.CollectError, OSError) as error:
+                print(f"dispatcher run {older['id']} not read this tick: {error}",
+                      file=sys.stderr)
+                continue
+            if reading is not None:
+                found[str(older["id"])] = reading
+        for run_id, reading in found.items():
+            if reading.get("job") == pipeline_failure.QUEUE_JOB:
+                readings.setdefault(run_id, reading)
     return readings
 
 
@@ -3839,7 +3900,7 @@ def cmd_reconcile(args: argparse.Namespace) -> int:
                 projection or {}, queue_policy_facts.load_compiled(repository=collect.CONTROL_REPO))
             failures = pipeline_failure_readings(
                 api, snapshot.contributions, queue, retries,
-                queue_result.work_claim_runs(projection), runs)
+                queue_result.work_claim_runs(projection), runs, now)
         except (collect.CollectError, OSError, ValueError) as error:
             runs = queue = queue_state = retries = results = failures = None
             print(f"dispatch recovery skipped this tick: {error}", file=sys.stderr)
