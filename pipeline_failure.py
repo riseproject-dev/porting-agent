@@ -25,6 +25,8 @@ from __future__ import annotations
 import hashlib
 from typing import Iterable
 
+import claim_finish
+
 # The step that runs the agent, once in each of the four lock files.
 AGENT_STEP = "Execute Pi CLI"
 AGENT_JOB = "agent"
@@ -61,13 +63,21 @@ CONTRIBUTION_STEPS: dict[str, frozenset[str]] = {
     "dispatcher.lock.yml": frozenset(),
 }
 
-# The steps of the `safe_outputs` job, after the agent, that resolve what a
-# trusted check needs from the control repository (the task file the claim's
-# payload names, at its pinned commit and digest): a failure in one of them
-# says nothing about what the agent delivered, so it is the pipeline's.
+# The steps of the `safe_outputs` job, after the agent, whose failure says
+# nothing about what the agent delivered, so it is the pipeline's: the step
+# that resolves what a trusted check needs from the control repository (the
+# task file the claim's payload names, at its pinned commit and digest), and
+# the step that finds that the MCP gateway denied the agent the queue calls
+# it needed to finish its Claim (`claim_finish.STEP`: no finish intent, and
+# a `[DIFC-DENIED]` call to the `work-queue` or `safeoutputs` server in the
+# gateway's logs).
 SAFE_OUTPUTS_STEPS: dict[str, frozenset[str]] = {
     "planner.lock.yml": frozenset({
+        claim_finish.STEP,
         "Resolve the task of the Claim for the completeness gate",
+    }),
+    "worker.lock.yml": frozenset({
+        claim_finish.STEP,
     }),
 }
 
@@ -121,7 +131,8 @@ def classify(run: dict, jobs: list[dict]) -> dict | None:
       step of the workflow, or
     * its ``safe_outputs`` job failed in a step of ``SAFE_OUTPUTS_STEPS``
       of the workflow (the agent ran, and what it delivered is not in
-      question).
+      question: the task file could not be resolved, or the gateway denied
+      the agent the calls that finish its Claim).
 
     ``None`` for a run that was cancelled after a job started or timed out,
     for a job that failed with no failed step (the runner was lost), for a

@@ -218,6 +218,18 @@ jobs:
         with:
           name: safe-outputs-upload-artifacts
           path: ${{ runner.temp }}/planning-gate/staging
+      - name: Check that the gateway let the agent finish its Claim
+        # No finish intent while the MCP gateway denied the agent a call to
+        # its `work-queue` or `safeoutputs` server (`[DIFC-DENIED]` in the
+        # gateway logs of the agent artifact) is a failure of the pipeline
+        # (`claim_finish`, `pipeline_failure.SAFE_OUTPUTS_STEPS`): it fails
+        # here, before the gate judges the plan. A missing finish intent with
+        # no denial is left to the gate.
+        working-directory: native-artifact-compat
+        run: |
+          set -euo pipefail
+          uv run --locked \
+            python -m claim_finish --agent-root "$RUNNER_TEMP/planning-gate/agent"
       - name: Resolve the task of the Claim for the completeness gate
         # The claim's payload names the task file the controller committed
         # (`task_file`), not the task: it is read at its pinned commit and

@@ -376,6 +376,24 @@ jobs:
           enable-cache: false
       - name: Apply hash-pinned gh-aw v1.2.2 native artifact fix
         run: uv run --locked python native-artifact-compat/scripts/gh_aw_compat.py "$RUNNER_TEMP/gh-aw/actions"
+      - name: Download the agent artifact for the Claim check
+        # A missing artifact holds no denial: the check then passes.
+        continue-on-error: true
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333  # v8.0.2
+        with:
+          name: agent
+          path: ${{ runner.temp }}/claim-check/agent
+      - name: Check that the gateway let the agent finish its Claim
+        # No finish intent while the MCP gateway denied the agent a call to
+        # its `work-queue` or `safeoutputs` server (`[DIFC-DENIED]` in the
+        # gateway logs of the agent artifact) is a failure of the pipeline
+        # (`claim_finish`, `pipeline_failure.SAFE_OUTPUTS_STEPS`). A missing
+        # finish intent with no denial is decided as before.
+        working-directory: native-artifact-compat
+        run: |
+          set -euo pipefail
+          uv run --locked \
+            python -m claim_finish --agent-root "$RUNNER_TEMP/claim-check/agent"
   publish:
     # Trusted reconstruction and destination mutation occur only after the
     # native Result, bounded worker gate, current state, fork identity, scope,
