@@ -49,6 +49,22 @@ class TestNativeQueueContracts(unittest.TestCase):
             self.assertEqual(len(setup), 1)
             self.assertEqual(setup[0]["version"], "v1.2.2")
 
+    def test_planner_and_worker_runs_do_not_wait_for_each_other(self):
+        """Each run has its own concurrency group, so any number of planner
+        and worker runs execute at once, bounded by the queue's Claim limits
+        and the runners; the dispatcher stays serialized."""
+        for name in ("planner", "worker"):
+            with self.subTest(name):
+                source_group = source(name)["concurrency"]
+                self.assertEqual(source_group["group"],
+                                 "gh-aw-${{ github.workflow }}-${{ github.run_id }}")
+                group = workflow(f"{name}.lock.yml")["concurrency"]
+                self.assertIn("github.run_id", group["group"])
+                self.assertNotIn("queue", group)
+        dispatcher = workflow("dispatcher.lock.yml")["concurrency"]
+        self.assertEqual(dispatcher["group"], "gh-aw-${{ github.workflow }}")
+        self.assertEqual(dispatcher["queue"], "max")
+
     def test_dispatcher_policy_admits_only_current_profiles(self):
         dispatcher = source("dispatcher")
         dispatch = dispatcher["safe-outputs"]["dispatch-workflow"]

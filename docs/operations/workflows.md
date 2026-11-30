@@ -33,6 +33,10 @@ Display names are title case without a prefix.
 | Agent Validation | `validate.yml` | Pull requests, pushes to `main` that change files outside `.state/`, manual dispatch |
 | Website | `website.yml` | Pushes to `main` that change `.state/`, `docs/`, `scripts/generate_doc.py` or `website.yml`, pull requests (including closed ones) that change `docs/`, manual dispatch |
 
+## Concurrency of the agent workflows
+
+Each Planner and Worker run has its own concurrency group (`gh-aw-<workflow>-<run id>`), so runs of these workflows are not serialized: they execute in parallel, bounded by the queue's own limits (16 open Claims and 16 unreleased dispatches in the pool) and by the hosted runners. The Dispatcher keeps one group per workflow with `queue: max`, so only one dispatcher run stages and launches at a time, and the Controller keeps one reconcile at a time, the single writer of `.state`.
+
 ## Fork writers
 
 Fork Provisioning, Development PR, Handoff and Publish Retry write one contribution fork. Each takes a `fork` input, which the controller fills with the fork named by the record (the repository the operation targets while provisioning has recorded none, and `-` for a publication retry of a record with no fork), and each checks it against the committed state (`fork_writer.py`) before any token is minted. Their concurrency group is `porting-fork-writer-<fork>` with `queue: max` and `cancel-in-progress: false`: the runs of one fork wait for each other in the order they were launched, and a queued run is never cancelled by a later one, while the runs of other forks proceed in parallel. The worker's publish job is not in the group; the exact-head lease and the one task per contribution serialize it with the others.

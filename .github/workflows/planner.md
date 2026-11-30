@@ -22,6 +22,10 @@ engine:
   config: '{"settings":{"subagents":{"defaultSubagentOnlyExtensions":["/tmp/gh-aw/pi-agent-dir/npm/node_modules/pi-web-access"]}}}'
 model: anthropic/claude-fable-5-2
 concurrency:
+  # One group per run: runs of this workflow are not serialized, so planner
+  # and worker runs execute in parallel, limited by the runners and by the
+  # queue's own Claim limits.
+  group: "gh-aw-${{ github.workflow }}-${{ github.run_id }}"
   job-discriminator: ${{ github.run_id }}
 network:
   allowed:
