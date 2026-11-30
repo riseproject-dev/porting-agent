@@ -81,6 +81,12 @@ RECORDED_KINDS = {
         "attempts it was charged are the pipeline's. When only those charges had made this "
         "contribution wait for a human, it is due for planning again; no human action is "
         "needed."),
+    "record_claim_denied_charges_refunded": (
+        "Returned the dispatches and retries that the pipeline caused while the MCP gateway "
+        "kept the agent from finishing its Claim: the runs could not complete their task, so "
+        "the attempts they were charged are the pipeline's. When only those charges had made "
+        "this contribution wait for a human, it is due for its task again; no human action is "
+        "needed."),
     "record_release_observation_resumed": (
         "Returned this contribution to the release wait: it names no release contract, so its "
         "release is observed on its own channel, the PyPI release of its distributions or, with "

@@ -2564,6 +2564,138 @@ def refund_plan_gate(record: dict, events: list[dict], refunded_before: set[int]
     return new, {"returned": returned, "refunded": sorted(refunded), "returned_to": moved}
 
 
+
+# The MCP gateway denied planner runs their own `work_queue_claim_finish`: gh-aw's
+# default `github` server carried the gateway's integrity guard, whose first
+# read labeled the agent `approved`, so every later call to the unlabeled
+# `work-queue` server was refused and the run could not finish its Claim. The
+# planning gate then failed on the missing finish file, and the queue retried
+# the task after a run without a Result. Every charge of the window below of a
+# planning or patch task was caused by the pipeline: a lost dispatch
+# (`retry_dispatch`, `dispatch_recovery`, which a run that claimed the
+# orphaned Work of a removed contribution also caused), a retry of a terminal
+# graph (`allocate_task_retry`, `task_recovery` and `task_total`), and the
+# human wait of their exhaustion. The record migration (`refund_claim_denied`)
+# returns them. The window opens at the first such failure. It closes at the
+# time the fix is deployed plus a few hours, so that a run that began under
+# the earlier code and is folded after the deploy is still covered. A charge
+# recorded later is the task's. Never move it.
+CLAIM_DENIED_WINDOW_START = "2026-11-30T17:45:00+00:00"
+CLAIM_DENIED_CUTOFF = "2026-12-01T02:00:00+00:00"
+CLAIM_DENIED_TASKS = ("planning", "development_patch")
+CLAIM_DENIED_WAITS = ("task_failed", "task_budget_exhausted", "dispatch_failed")
+# The state a refunded exhaustion of each phase returns to: the one from which
+# the next tick requests the task again.
+CLAIM_DENIED_RETURN = {"planning": "idle", "development": "fix_needed"}
+
+
+def in_claim_denied_window(at: Any) -> bool:
+    """Whether an ISO time is in the window of the gateway's denial."""
+    try:
+        when = datetime.fromisoformat(str(at))
+        return datetime.fromisoformat(CLAIM_DENIED_WINDOW_START) <= when \
+            < datetime.fromisoformat(CLAIM_DENIED_CUTOFF)
+    except ValueError:
+        return False
+
+
+def claim_denied_event(event: dict, kinds: tuple[str, ...], generation: Any) -> bool:
+    """Whether a committed event of one of ``kinds`` was recorded in the
+    window for a planning or patch task of ``generation`` in the planning or
+    development phase."""
+    details = event.get("details") if isinstance(event, dict) else None
+    if not isinstance(details, dict) or event.get("kind") not in kinds \
+            or not str(details.get("from_state") or "").startswith(tuple(
+                f"{phase}." for phase in CLAIM_DENIED_RETURN)) \
+            or not in_claim_denied_window(event.get("at")):
+        return False
+    work = str(details.get("work") or "")
+    task = details.get("task") or (work.rsplit(":", 1)[-1] if ":" in work else None)
+    if task is not None and task not in CLAIM_DENIED_TASKS:
+        return False
+    found = _WORK_GENERATION.search(work)
+    return found is None or int(found.group(1)) == generation
+
+
+def refund_claim_denied(record: dict, events: list[dict], refunded_before: set[int], *,
+                        policy: dict, now: str) -> tuple[dict, dict] | None:
+    """``record`` with the charges that the gateway's denial of queue
+    completion caused among ``events`` (oldest first; ``refunded_before`` the
+    sequences already refunded) returned, and what changed, or ``None`` when
+    nothing is returned.
+
+    * Each `allocate_task_retry` of the window returns the `task_total` and the
+      `task_recovery` it charged, only while the charge still counts, as
+      ``refund_plan_gate`` does.
+    * The `retry_dispatch` events of the window that charged
+      `dispatch_recovery` for the task in flight are returned by counting the
+      dispatcher runs of that task only from ``now``
+      (`active_task.dispatch_counted_from`): `dispatch_recovery` is counted
+      from the runs, not stored. Only when every unrefunded lost dispatch of
+      that task is in the window, so no charge of the task's own is returned.
+    * A record that the exhaustion of such a task in the window moved to a
+      human wait (`task_failed`, `task_budget_exhausted` or
+      `dispatch_failed`), with no later event of the pipeline's, no task and no
+      held Result, returns to `planning.idle` or `development.fix_needed` with
+      no pending action at the same revision, when `task_total` remains and
+      the invariants of that state hold: the next tick requests the task."""
+    budget = record.get("budget")
+    phase = record.get("phase")
+    if phase not in CLAIM_DENIED_RETURN or not isinstance(budget, dict):
+        return None
+    generation = record.get("generation")
+    unrefunded = [e for e in events if e["sequence"] not in refunded_before]
+    charges = [e for e in unrefunded
+               if claim_denied_event(e, ("allocate_task_retry",), generation)]
+    fresh = max((e["sequence"] for e in events if e.get("kind") in (
+        "dispatch_planning", "request_patch")), default=-1)
+    total = [e for e in charges if "task_total" in (e["details"].get("charged") or [])
+             and e["sequence"] > _restarted(events, "task_total")]
+    recovery = [e for e in charges if "task_recovery" in (e["details"].get("charged") or [])
+                and e["sequence"] > max(fresh, _restarted(events, "task_recovery"))]
+    new = copy.deepcopy(record)
+    returned: dict[str, int] = {}
+    new_budget = new["budget"] = dict(new["budget"])
+    spent = int(new_budget.get("attempts_used", 0))
+    if total and spent:
+        new_budget["attempts_used"] = max(0, spent - len(total))
+        returned["task_total"] = spent - new_budget["attempts_used"]
+    task = new.get("active_task")
+    if recovery and isinstance(task, dict):
+        attempt = int(task.get("attempt", 1))
+        if attempt > 1:
+            task = new["active_task"] = dict(task, attempt=max(1, attempt - len(recovery)))
+            returned["task_recovery"] = attempt - task["attempt"]
+    refunded = {e["sequence"] for e in (*total, *recovery)}
+    if isinstance(task, dict):
+        lost = [e for e in unrefunded if e.get("kind") == "retry_dispatch"
+                and e["details"].get("work") == task.get("dedupe_key")
+                and "dispatch_recovery" in (e["details"].get("charged") or [])
+                and e["sequence"] > _restarted(events, "dispatch_recovery")]
+        if lost and all(claim_denied_event(e, ("retry_dispatch",), generation) for e in lost):
+            new["active_task"] = dict(task, dispatch_counted_from=now)
+            returned["dispatch_recovery"] = len(lost)
+            refunded.update(e["sequence"] for e in lost)
+    last = next((e for e in reversed(events)
+                 if (e.get("cause") or {}).get("type") != "migration"), None)
+    moved = None
+    if last is not None and last["sequence"] not in refunded_before \
+            and claim_denied_event(last, ("exhaust_recovery", "exhaust_task_total"), generation) \
+            and last["details"].get("to_state") == f"{phase}.waiting_human" \
+            and new.get("activity") == "waiting_human" \
+            and (new.get("pending_human_action") or {}).get("kind") in CLAIM_DENIED_WAITS \
+            and not new.get("active_task") and not new.get("pending_publication"):
+        target = f"{phase}.{CLAIM_DENIED_RETURN[phase]}"
+        back = dict(new, activity=CLAIM_DENIED_RETURN[phase], pending_human_action=None)
+        if remains("task_total", Context(back, target, policy, now)) \
+                and not lc.requirement_problems(target, back) \
+                and state_problem(back) is None:
+            new, moved = back, target
+            refunded.add(last["sequence"])
+    if not returned and moved is None:
+        return None
+    return new, {"returned": returned, "refunded": sorted(refunded), "returned_to": moved}
+
 def provisioning_resumed(record: dict) -> dict:
     """``record`` back in `provisioning.idle` with no pending action: the
     record migration of a contribution whose provisioning stopped on a fork

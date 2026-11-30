@@ -332,6 +332,12 @@ def dispatch_recovery(contributions: dict[str, dict], *, runs: list[dict] | None
                     except ValueError:
                         recorded = requested
                     requested = max(requested, recorded)
+            counted_from = _utc(aw.get("dispatch_counted_from"))
+            if counted_from is not None:
+                # A record migration returned the lost dispatches charged
+                # before this time: only the dispatcher runs created since
+                # count against the task.
+                requested = max(requested, counted_from)
             retry = (queue_retries or {}).get(tasks.graph_id(aw["dedupe_key"])) \
                 if state == "available" else None
             if retry is not None:

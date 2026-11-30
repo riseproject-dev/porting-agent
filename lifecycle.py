@@ -2672,8 +2672,9 @@ BUDGETS: dict[str, Budget] = {
         INFRASTRUCTURE_KEY, 1,
         "one dispatcher run that ended with the requested task absent or unclaimed",
         "dispatcher runs created since the task was requested, or since its history was "
-        "recorded or the queue's retry time (`retry_not_before`) when later; every counted run "
-        "has ended", ("exhaust_recovery",),
+        "recorded, the queue's retry time (`retry_not_before`) or the time a record migration "
+        "refunded its lost dispatches (`active_task.dispatch_counted_from`) when later; every "
+        "counted run has ended", ("exhaust_recovery",),
         infrastructure=True),
     "publish_recovery": Budget(
         INFRASTRUCTURE_KEY, 1,

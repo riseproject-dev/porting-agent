@@ -1271,6 +1271,10 @@
                 "null"
               ]
             },
+            "dispatch_counted_from": {
+              "type": "string",
+              "format": "date-time"
+            },
             "pipeline_free": {
               "type": "object",
               "additionalProperties": false,

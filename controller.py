@@ -1352,7 +1352,9 @@ def _fresh_task(c: dict, aw: dict, now: datetime) -> dict:
     generation, revision = int(c.get("generation", 0)), c["revision"] + 1
     # The free relaunches of a version belong to the graph that failed: only
     # `reallocate_after_pipeline_failure` carries them on (`terminal_task`).
-    aw = {k: v for k, v in aw.items() if k not in ("pipeline_free", "review_free")}
+    # Nor does the time a refund of lost dispatches counts them from.
+    aw = {k: v for k, v in aw.items()
+          if k not in ("pipeline_free", "review_free", "dispatch_counted_from")}
     return dict(aw, dedupe_key=tasks.task_key(c["contribution_id"], generation, revision,
                                                    aw["task"], engine.head_reruns(c)["flaky"]),
                 generation=generation, revision=revision, requested_at=now.isoformat(),

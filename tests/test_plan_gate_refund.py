@@ -109,12 +109,25 @@ class TestLiveRecord(_Store):
         self.assertEqual((record["budget"]["attempts_used"], record["active_task"]["attempt"]), (1, 1))
         self.assertEqual([e["details"]["refunded"] for e in self.migrations()], [[3], [5]])
 
-    def test_a_failure_after_the_cutoff_is_the_tasks(self):
+    def test_a_failure_after_the_cutoff_is_not_the_gates(self):
         self.apply()
         self.retry(engine.PLAN_GATE_CUTOFF)
-        self.assertEqual(state.pending_record_migrations(self.root, POLICY), [])
         self.retry("2026-11-30T18:30:00+00:00")
-        self.assertEqual(self.apply(now="2026-11-30T19:00:00+00:00"), [])
+        self.apply(now="2026-11-30T19:00:00+00:00")
+        # The plan gate refunds nothing after its cutoff. These two retries
+        # fall in the window of the gateway's denial of queue completion,
+        # which its own migration refunds.
+        self.assertEqual([e["details"]["refunded"] for e in self.migrations()], [[3]])
+        [denied] = [e for e in state.contribution_events(self.root, CID)
+                    if e["kind"] == state.CLAIM_DENIED_MIGRATED]
+        self.assertEqual(denied["details"]["refunded"], [5, 6])
+
+    def test_a_failure_after_both_cutoffs_is_the_tasks(self):
+        self.apply()
+        self.retry(engine.CLAIM_DENIED_CUTOFF)
+        self.assertEqual(state.pending_record_migrations(self.root, POLICY), [])
+        self.retry("2026-12-01T02:30:00+00:00")
+        self.assertEqual(self.apply(now="2026-12-01T03:00:00+00:00"), [])
         self.assertEqual(self.read()["budget"]["attempts_used"], 3)
 
     def test_a_charge_before_the_window_is_the_tasks(self):
