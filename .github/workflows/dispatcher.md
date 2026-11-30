@@ -86,6 +86,22 @@ steps:
         await main({ github, context, core,
                      actionsDir: path.join(process.env.RUNNER_TEMP, "gh-aw/actions"),
                      proposalPath: "/tmp/gh-aw/queue-policy/proposal.json" });
+  # A dispatch claims the next available Work of the pool, whatever its
+  # contribution: Work of a contribution whose record was removed would be
+  # claimed ahead of the requested tasks, and Work admitted under a worker
+  # contract a later compilation replaced can never be served. Both are
+  # cancelled with the same queue token before any Work is staged; a
+  # failure leaves the queue unchanged and never fails the run.
+  - name: Cancel queued Work that no record or worker contract can serve
+    continue-on-error: true
+    uses: actions/github-script@3a2844b7e9c422d3c10d287c895573f7108da1b3  # v9.0.0
+    with:
+      github-token: ${{ steps.queue-token.outputs.token }}
+      script: |
+        const path = require("node:path");
+        const { main } = require(path.join(process.env.GITHUB_WORKSPACE, "scripts/work_queue_retire.cjs"));
+        await main({ github, context, core,
+                     actionsDir: path.join(process.env.RUNNER_TEMP, "gh-aw/actions") });
   - name: Replay the controller-requested task from committed state (deterministic, no model)
     id: select
     env:

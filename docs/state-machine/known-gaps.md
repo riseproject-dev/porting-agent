@@ -175,6 +175,13 @@ The [Lifecycle Table]({{ '/state-machine/table/' | relative_url }}) is the sourc
 - **Table:** the table does not mention the status; `handoff.waiting_upstream_pr` maps to `In review` although the upstream PR may not be open yet, as decided by the owner.
 - **Required:** none for the lifecycle; once the API leaves the preview, the version header and the preview warnings can be dropped.
 
+## A task whose Work a contract change made obsolete is charged its retry
+
+- **Where:** `scripts/work_queue_retire.cjs`, `reconcile.dispatch_recovery`, `controller.terminal_task`.
+- **Today:** when a compilation changes the logical contract of the planner or the worker, the dispatcher cancels the available Work admitted under the old contract (`worker_contract_obsolete`), and the controller reads only that the graph is cancelled: it takes `allocate_task_retry`, which charges `task_recovery` and `task_total`, although the contribution did not cause it.
+- **Table:** `allocate_task_retry` is taken for every cancelled graph whose last Claim did not fail for the pipeline.
+- **Required:** read the cancellation reason from the replayed queue and take `reallocate_after_pipeline_failure` for a graph cancelled as `worker_contract_obsolete` or `contribution_removed`.
+
 ## Readings to confirm
 
 These follow the literal reading of a decision and are kept until a decision says otherwise:

@@ -210,6 +210,7 @@ class TestWorkflowContract(unittest.TestCase):
         "Seal the workspace's git checkout against the agent",
         "Mint a queue token for the Policy reinstall", "Write the compiled queue policy of this run",
         "Reinstall the queue Policy when the compiled policy drops an installed profile",
+        "Cancel queued Work that no record or worker contract can serve",
         "Replay the controller-requested task from committed state (deterministic, no model)",
         "Copy the trusted intent check out of the agent's reach",
         "Stage the plan as trusted queue intents",

@@ -61,6 +61,8 @@ Before it stages any queue Work, the dispatcher compares the compiled queue poli
 
 The compiled policy has the `planner` and `worker` profiles only.
 
+Then, with the same administrator authentication, it cancels the available queue Work that no dispatch may serve (`scripts/work_queue_retire.cjs`), since a dispatch claims the next available Work of the pool whatever its contribution. Work of a contribution that has no record in the committed state it read, enqueued before that state was committed, is cancelled with the reason `contribution_removed`, so a removed contribution's Work never takes a Claim and a run ahead of a requested task again. Work admitted under a worker contract that a later compilation of its workflow replaced (gh-aw's `obsoleteWork`) is cancelled with gh-aw's reason `worker_contract_obsolete`, and the controller allocates a fresh graph for its task. Claimed Work and Work a delivery waits on are never touched, and a failure of the step leaves the queue unchanged without failing the run.
+
 ## What the planner reads
 
 Its task carries a history (`context.history`), which a trusted pre-agent step fetches at the pinned commit and checks. See [Reports and History]({{ '/pipeline/history/' | relative_url }}). The planner reads, in order:

@@ -1523,6 +1523,28 @@ class TestWorkerRunBound(unittest.TestCase):
 
 
 
+class TestDispatcherRetiresUnservableWork(unittest.TestCase):
+    """Queued Work of a removed contribution, or of a replaced worker
+    contract, is cancelled before the dispatcher stages and dispatches."""
+
+    STEP = "Cancel queued Work that no record or worker contract can serve"
+
+    def test_the_step_runs_with_the_queue_token_before_staging(self):
+        lock = workflow("dispatcher.lock.yml")
+        steps = lock["jobs"]["agent"]["steps"]
+        names = [s.get("name") for s in steps]
+        self.assertIn(self.STEP, names)
+        self.assertLess(names.index("Mint a queue token for the Policy reinstall"),
+                        names.index(self.STEP))
+        self.assertLess(names.index(self.STEP),
+                        names.index("Stage the plan as trusted queue intents"))
+        self.assertLess(names.index(self.STEP), names.index("Execute Pi CLI"))
+        step = steps[names.index(self.STEP)]
+        self.assertTrue(step["continue-on-error"])
+        self.assertEqual(step["with"]["github-token"], "${{ steps.queue-token.outputs.token }}")
+        self.assertIn("scripts/work_queue_retire.cjs", step["with"]["script"])
+
+
 def _gateway_config(lock_text: str) -> dict:
     """The MCP gateway configuration a generated lock pipes into the gateway."""
     match = re.search(
