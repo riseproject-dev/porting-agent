@@ -30,9 +30,13 @@ from __future__ import annotations
 import argparse
 import hashlib
 import json
+import os
 import re
+import shutil
 import subprocess
 import sys
+import urllib.error
+import urllib.request
 from pathlib import Path
 from typing import Callable
 
@@ -79,15 +83,26 @@ def reference(dedupe_key: str, ref: str, sha256: str) -> dict:
 
 def gh_fetch(repository: str, ref: str, path: str) -> bytes:
     """The bytes of ``path`` of ``repository`` at the commit ``ref``, read
-    with the job's token."""
+    with the job's token (``GH_TOKEN``): with ``gh`` where the runner has it,
+    else with the same API request of the standard library."""
+    url = f"https://api.github.com/repos/{repository}/contents/{path}?ref={ref}"
     try:
-        done = subprocess.run(
-            ["gh", "api", "-H", "Accept: application/vnd.github.raw+json",
-             f"/repos/{repository}/contents/{path}?ref={ref}"],
-            capture_output=True, check=True, timeout=120)
-    except (OSError, subprocess.SubprocessError) as error:
+        if shutil.which("gh"):
+            done = subprocess.run(
+                ["gh", "api", "-H", "Accept: application/vnd.github.raw+json",
+                 f"/repos/{repository}/contents/{path}?ref={ref}"],
+                capture_output=True, check=True, timeout=120)
+            return done.stdout
+        headers = {"Accept": "application/vnd.github.raw+json",
+                   "X-GitHub-Api-Version": "2022-11-28"}
+        token = os.environ.get("GH_TOKEN") or os.environ.get("GITHUB_TOKEN")
+        if token:
+            headers["Authorization"] = f"Bearer {token}"
+        with urllib.request.urlopen(urllib.request.Request(url, headers=headers),
+                                    timeout=120) as response:
+            return response.read(MAX_FILE_BYTES + 1)
+    except (OSError, subprocess.SubprocessError, urllib.error.URLError) as error:
         raise Unavailable(f"the task file could not be read: {error}") from error
-    return done.stdout
 
 
 def _check_reference(ref: object) -> dict:

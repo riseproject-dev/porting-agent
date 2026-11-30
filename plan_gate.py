@@ -26,6 +26,7 @@ from packaging.version import InvalidVersion, Version
 
 import commit_rules
 import schemas
+import task_file
 from common import sha256_text, validate_scope_paths
 
 RESEARCH_CATEGORIES = (
@@ -398,13 +399,39 @@ def _read(root: Path, relative: Path, limit: int = 256 * 1024) -> str:
     return data.decode("utf-8")
 
 
-def check_stage(assignment: dict, staging: Path, finish_root: Path) -> str:
+def resolve_task(work: dict, fetch=None) -> dict:
+    """The task of the claimed ``work``, read from the task file its queue
+    payload names (``task_file.resolve``: pinned by commit and SHA-256, and
+    validated against the task schema). The queue payload is a reference, not
+    the task, so every check of the task reads this. ``PlanError`` for a
+    reference or a file that is refused; ``task_file.Unavailable`` when the
+    file cannot be read."""
+    try:
+        return task_file.resolve(work, fetch, validate=lambda t: schemas.validate("task", t))
+    except task_file.Refused as error:
+        raise PlanError(f"the task of the claim cannot be resolved: {error}") from error
+
+
+def same_task(task: dict, work: dict) -> None:
+    """``task`` is the task ``work`` (the payload of the claim) names: the
+    contribution, the revision, the task id and the task kind the queue
+    carries are the ones of the task."""
+    for name in ("contribution_id", "revision", "dedupe_key", "task"):
+        if work.get(name) is None or task.get(name) != work.get(name):
+            raise PlanError(f"the resolved task differs from the claim in {name}")
+
+
+def check_stage(assignment: dict, staging: Path, finish_root: Path, task: dict | None = None,
+                fetch=None) -> str:
+    """``task`` is the task already resolved from the claim by a step of its
+    own (a failure to resolve is a failure of the pipeline, not of the plan);
+    it is resolved here when not given."""
     claims = assignment.get("claims") or []
     if assignment.get("version") != 3 or len(claims) != 1:
         raise PlanError("expected a singleton version-3 planner assignment")
     member = claims[0]
-    task = member["work"]
-    if task.get("task") != "planning":
+    work = member["work"]
+    if work.get("task") != "planning":
         raise PlanError("research gate only accepts planner tasks")
     # A cancellation needs no plan, but cannot smuggle a completed intent.
     # Native processing downstream still authenticates and applies these intents.
@@ -424,6 +451,8 @@ def check_stage(assignment: dict, staging: Path, finish_root: Path) -> str:
     base = Path("claims") / namespace / "porting-out"
     plan = json.loads(_read(staging, base / "plan.json"))
     proposal = json.loads(_read(staging, base / "proposal.json"))
+    task = resolve_task(work, fetch) if task is None else task
+    same_task(task, work)
     validate(plan, proposal, task)
     return "research complete: eligible for native Completion and verified artifact delivery"
 
@@ -437,9 +466,32 @@ if __name__ == "__main__":
     parser.add_argument("--proposal", type=Path)
     parser.add_argument("--task", type=Path)
     parser.add_argument("--assignment-env", default="ASSIGNMENT")
+    parser.add_argument("--resolve-task", type=Path, metavar="OUT",
+                        help="resolve the task of the claim into OUT and stop (exit 1 when "
+                             "refused, 3 when unreadable)")
+    parser.add_argument("--resolved-task", type=Path,
+                        help="the task of the claim, resolved by --resolve-task")
     args = parser.parse_args()
     files = (args.plan, args.proposal, args.task)
-    if any(files):
+    if args.resolve_task:
+        import sys
+        raw = os.environ[args.assignment_env]
+        try:
+            claims = json.loads(raw).get("claims") or []
+            if len(claims) != 1:
+                raise PlanError("expected a singleton planner assignment")
+            task = resolve_task(claims[0]["work"])
+        except (PlanError, ValueError, KeyError, TypeError) as error:
+            print(f"task refused: {error}", file=sys.stderr)
+            raise SystemExit(1)
+        except task_file.Unavailable as error:
+            print(str(error), file=sys.stderr)
+            raise SystemExit(3)
+        args.resolve_task.parent.mkdir(parents=True, exist_ok=True)
+        args.resolve_task.write_text(json.dumps(task, indent=2))
+        print(f"resolved task {task['task_file']['evidence_id']}" if task.get("task_file")
+              else "task carried inline")
+    elif any(files):
         if not all(files) or args.staging or args.finish_root:
             parser.error("--plan, --proposal and --task must be supplied together")
         validate(*(json.loads(path.read_text()) for path in files))
@@ -450,4 +502,5 @@ if __name__ == "__main__":
         raw = os.environ[args.assignment_env]
         if len(raw.encode()) > 49152:
             raise PlanError("assignment exceeds native bound")
-        print(check_stage(json.loads(raw), args.staging, args.finish_root))
+        resolved = json.loads(args.resolved_task.read_text()) if args.resolved_task else None
+        print(check_stage(json.loads(raw), args.staging, args.finish_root, resolved))

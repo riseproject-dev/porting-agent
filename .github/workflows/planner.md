@@ -209,6 +209,20 @@ jobs:
         with:
           name: safe-outputs-upload-artifacts
           path: ${{ runner.temp }}/planning-gate/staging
+      - name: Resolve the task of the Claim for the completeness gate
+        # The claim's payload names the task file the controller committed
+        # (`task_file`), not the task: it is read at its pinned commit and
+        # digest, checked against the claim and the task schema. A step of its
+        # own, so that a file that cannot be read or is refused is a failure of
+        # the pipeline (`pipeline_failure`), not of the plan the gate checks.
+        working-directory: native-artifact-compat
+        env:
+          ASSIGNMENT: ${{ inputs.work_queue_assignment }}
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          uv run --locked \
+            python -m plan_gate --resolve-task "$RUNNER_TEMP/planning-gate/task.json"
       - name: Require complete research before native queue Completion
         working-directory: native-artifact-compat
         env:
@@ -218,7 +232,8 @@ jobs:
           uv run --locked \
             python -m plan_gate \
               --staging "$RUNNER_TEMP/planning-gate/staging" \
-              --finish-root "$RUNNER_TEMP/planning-gate/agent"
+              --finish-root "$RUNNER_TEMP/planning-gate/agent" \
+              --resolved-task "$RUNNER_TEMP/planning-gate/task.json"
   record:
     # Ordinary trusted job, not a safe output. A planning run never pushes,
     # so there is no fork token and no environment: this job only checks the

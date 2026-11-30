@@ -235,14 +235,32 @@ class TestCommandLine(unittest.TestCase):
 
     def test_the_file_is_read_with_the_token_of_the_job(self):
         done = subprocess.CompletedProcess([], 0, stdout=b"{}")
-        with mock.patch("subprocess.run", return_value=done) as run:
+        with mock.patch("shutil.which", return_value="/usr/bin/gh"), \
+                mock.patch("subprocess.run", return_value=done) as run:
             self.assertEqual(task_file.gh_fetch("o/r", COMMIT, ".state/evidence/x.json"), b"{}")
         self.assertEqual(run.call_args.args[0][:2], ["gh", "api"])
         self.assertIn(f"/repos/o/r/contents/.state/evidence/x.json?ref={COMMIT}",
                       run.call_args.args[0])
-        with mock.patch("subprocess.run", side_effect=subprocess.CalledProcessError(1, "gh")):
+        with mock.patch("shutil.which", return_value="/usr/bin/gh"), \
+                mock.patch("subprocess.run", side_effect=subprocess.CalledProcessError(1, "gh")):
             with self.assertRaises(task_file.Unavailable):
                 task_file.gh_fetch("o/r", COMMIT, "p")
+
+    def test_a_runner_without_gh_reads_the_file_with_the_same_request(self):
+        response = mock.MagicMock()
+        response.__enter__.return_value.read.return_value = b"{}"
+        with mock.patch("shutil.which", return_value=None), \
+                mock.patch.dict("os.environ", {"GH_TOKEN": "t"}), \
+                mock.patch("urllib.request.urlopen", return_value=response) as opened:
+            self.assertEqual(task_file.gh_fetch("o/r", COMMIT, "p.json"), b"{}")
+        request = opened.call_args.args[0]
+        self.assertEqual(request.full_url, f"https://api.github.com/repos/o/r/contents/p.json?ref={COMMIT}")
+        self.assertEqual(request.get_header("Authorization"), "Bearer t")
+        self.assertIn("raw", request.get_header("Accept"))
+        with mock.patch("shutil.which", return_value=None), \
+                mock.patch("urllib.request.urlopen", side_effect=OSError("down")):
+            with self.assertRaises(task_file.Unavailable):
+                task_file.gh_fetch("o/r", COMMIT, "p.json")
 
 
 class TestBounds(unittest.TestCase):

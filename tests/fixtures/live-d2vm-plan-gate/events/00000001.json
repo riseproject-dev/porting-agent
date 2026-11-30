@@ -1,0 +1,27 @@
+{
+  "at": "2026-11-30T10:12:01.844678+00:00",
+  "cause": {
+    "id": "tick-r0",
+    "type": "tick"
+  },
+  "contribution_id": "linka-cloud--d2vm/6",
+  "details": {
+    "from_state": "queued.idle",
+    "to_state": "planning.idle",
+    "verb": "begin_planning"
+  },
+  "from": {
+    "phase": "queued"
+  },
+  "kind": "begin_planning",
+  "revision_bumped": false,
+  "run": {
+    "attempt": 1,
+    "id": 46397599927
+  },
+  "schema_version": 1,
+  "sequence": 1,
+  "to": {
+    "phase": "planning"
+  }
+}

@@ -24,6 +24,7 @@ from typing import Iterable
 AGENT_STEP = "Execute Pi CLI"
 AGENT_JOB = "agent"
 ACTIVATION_JOB = "activation"
+SAFE_OUTPUTS_JOB = "safe_outputs"
 
 # The pre-agent steps, by workflow file, that depend on the contribution: a
 # failure in one of them is the contribution's. Every other step before the
@@ -41,6 +42,16 @@ CONTRIBUTION_STEPS: dict[str, frozenset[str]] = {
         "Check out the upstream project (read-only)",
     }),
     "dispatcher.lock.yml": frozenset(),
+}
+
+# The steps of the `safe_outputs` job, after the agent, that resolve what a
+# trusted check needs from the control repository (the task file the claim's
+# payload names, at its pinned commit and digest): a failure in one of them
+# says nothing about what the agent delivered, so it is the pipeline's.
+SAFE_OUTPUTS_STEPS: dict[str, frozenset[str]] = {
+    "planner.lock.yml": frozenset({
+        "Resolve the task of the Claim for the completeness gate",
+    }),
 }
 
 
@@ -63,7 +74,10 @@ def classify(run: dict, jobs: list[dict]) -> dict | None:
       step, or
     * its ``agent`` job failed in a step, ``AGENT_STEP`` did not run
       (skipped or absent), and the first failed step is not a contribution
-      step of the workflow.
+      step of the workflow, or
+    * its ``safe_outputs`` job failed in a step of ``SAFE_OUTPUTS_STEPS``
+      of the workflow (the agent ran, and what it delivered is not in
+      question).
 
     ``None`` for a run that was cancelled or timed out, for a job that
     failed with no failed step (the runner was lost), for a failed agent
@@ -78,7 +92,7 @@ def classify(run: dict, jobs: list[dict]) -> dict | None:
         # nothing is called a pipeline failure that might be the task's.
         contribution = frozenset().union(*CONTRIBUTION_STEPS.values())
     by_name = {j.get("name"): j for j in jobs if isinstance(j, dict)}
-    for name in (ACTIVATION_JOB, AGENT_JOB):
+    for name in (ACTIVATION_JOB, AGENT_JOB, SAFE_OUTPUTS_JOB):
         job = by_name.get(name)
         if not isinstance(job, dict) or job.get("conclusion") != "failure":
             continue
@@ -86,6 +100,9 @@ def classify(run: dict, jobs: list[dict]) -> dict | None:
         failed = next((s for s in steps if s.get("conclusion") == "failure"), None)
         if failed is None:
             return None      # a lost runner: no step failed
+        if name == SAFE_OUTPUTS_JOB:
+            if failed.get("name") not in SAFE_OUTPUTS_STEPS.get(path, frozenset()):
+                return None
         if name == AGENT_JOB:
             agent = next((s for s in steps if s.get("name") == AGENT_STEP), None)
             if agent is not None and agent.get("conclusion") not in ("skipped", None):
