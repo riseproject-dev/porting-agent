@@ -20,8 +20,10 @@
 ```sh
 uv run python -m unittest discover -s tests -t . -v
 uv run python scripts/dependencies/sync.py
+uv run python -m lifecycle check
 uv run python -m state validate
 uv run ruff check .
+uv run python scripts/audit_repository_settings.py --snapshot tests/fixtures/repository-settings.json
 sh scripts/gh-aw-compat/check.sh
 scripts/check_gh_aw.sh /path/to/pinned-gh-aw
 ```
@@ -33,6 +35,7 @@ Local and read-only entry points are owned by their root modules:
 ```sh
 python -m state validate
 python -m state check-diff BASE CANDIDATE
+python -m lifecycle check
 python -m triggers audit
 python -m commands parse FILE
 python -m capacity observe

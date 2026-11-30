@@ -28,12 +28,22 @@ The form is language agnostic. Intake parses four stable headings:
 | Upstream target branch | No | The branch the work targets. Leave it blank to use the default branch. |
 | Additional notes | No | Language, toolchain, build system, recipes, patches, dependencies, runner constraints, contribution rules, or contact. |
 
-Package names are read from PyPI only to confirm a plan's decision to close the request, and only a PyPI project that names the upstream repository confirms it. See [Planning]({{ '/pipeline/planning/' | relative_url }}#the-plans-decision).
+Package names are read from PyPI in two places. A plan's decision to close the request is confirmed only by a PyPI project that names the upstream repository; see [Planning]({{ '/pipeline/planning/' | relative_url }}#the-plans-decision). After the upstream pull request is merged, release tracking reads each listed package on PyPI and waits for the first official release after the merge whose tag contains the merge commit and that has a linux `riscv64` wheel. A listed package that PyPI does not have is referred to an operator. A request that lists no package waits instead for the first GitHub release of the upstream repository that contains the merge and has a linux `riscv64` asset.
 
 Two limits in `policy.json` apply:
 
 - A request body larger than `intake.max_request_bytes` (16384) is refused.
 - A request that lists more than `intake.max_distributions` (32) packages is refused.
+
+## Admission
+
+Intake creates a `queued` contribution from a parsed request only when all of these hold:
+
+- Its author is an authorized command actor (`command_authority.actor_ids` in `policy.json`), or an authorized actor added the `upstreaming-request` label to it. Until then the request waits for acceptance (`await_acceptance`), and an actor who files more than `intake.max_requests_per_actor_per_day` requests in a day is rate limited. Anyone else adding the label accepts nothing.
+- The project is not parked. A new request cannot resume a parked project (decision `parked`). A parked project is restarted with `/upstreaming refresh` on its own tracking issue.
+- No live contribution (one that is not closed or released) exists for the same upstream repository. Otherwise the request is a duplicate of that contribution (decision `duplicate`, naming it). An issue that was already processed is also a duplicate.
+
+A request that is not admitted gets no contribution. Its decision and detail are recorded in the tick report's `intake` list.
 
 ## What intake freezes
 
@@ -88,7 +98,7 @@ A base branch renamed while the upstream PR is open is followed without a human 
 
 ## Withdrawing a request
 
-Removing the intake label withdraws a request only while it is in `queued.idle`. A request that already waits for a human, for example in `planning.waiting_human` because its target branch is unavailable, is withdrawn by parking it and then abandoning it:
+Removing the intake label withdraws a request only before it has requested any task: in `queued.idle`, or in `planning.idle` while it waits for a worker slot (no task, no plan and no fork yet). Once a task exists, or once a request waits for a human, for example in `planning.waiting_human` because its target branch is unavailable, is withdrawn by parking it and then abandoning it:
 
 ```text
 /upstreaming park revision=N reason="..."

@@ -30,12 +30,12 @@ Display names are title case without a prefix.
 | Development PR | `dev-pr.yml` | Dispatch by the controller |
 | Publish Retry | `publish-retry.yml` | Dispatch by the controller |
 | Handoff | `handoff.yml` | Dispatch by the controller |
-| Agent Validation | `validate.yml` | Pull requests, pushes to `main` |
-| Website | `website.yml` | Pushes to `main`, pull requests that change `docs/`, manual dispatch |
+| Agent Validation | `validate.yml` | Pull requests, pushes to `main` that change files outside `.state/`, manual dispatch |
+| Website | `website.yml` | Pushes to `main` that change `.state/`, `docs/`, `scripts/generate_doc.py` or `website.yml`, pull requests (including closed ones) that change `docs/`, manual dispatch |
 
 ## What the queue carries
 
-The Dispatcher stages one node per requested task whose payload is a fixed-size reference (the task identity, the reference to its task file, the resource scope and the effect contract), not the task. The Planner and Worker resolve it in their trusted pre-agent step (`task_file.py resolve`, which prints only the evidence id of the task file) and again in the trusted job after the agent (`queue_result`), and Publish Retry resolves it again from the assignment of the original run. A task file that is missing, or is not the task file of the claim, fails the run in a step of its own that is not a contribution step, so it is a failure of the pipeline and charges nothing to the task.
+The Dispatcher stages one node per requested task whose payload is a fixed-size reference (the task identity, the reference to its task file, the resource scope and the effect contract), not the task. The Planner and Worker resolve it in their trusted pre-agent step (`task_file.py resolve`, which prints only the evidence id of the task file) and again in the trusted job after the agent (`queue_result`), and Publish Retry resolves it again from the assignment of the original run. A task file that is missing, or is not the task file of the claim, fails the run in a step of its own that is not a contribution step, so it is a failure of the pipeline and charges nothing to the task. A node queued before task files existed still carries its task inline, with no task file reference. `task_file.py resolve` accepts such a claim as is when it carries the task's `instructions`, and prints `task carried inline` instead of an evidence id. It refuses a claim that carries neither a task file reference nor the task.
 
 ## Names are load-bearing
 

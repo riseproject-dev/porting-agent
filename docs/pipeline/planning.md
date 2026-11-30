@@ -48,18 +48,18 @@ A Python project is also audited against public PyPI and the RISE index. That a 
 
 ## How planning is dispatched
 
-1. The controller selects a queued contribution and commits an immutable `active_task` request.
+1. The controller selects a queued contribution and commits an immutable `active_task` request. It commits the task's whole content as a task file (`task` evidence, `.state/evidence/task-<hex>.json`) in the same state commit as the task's history. That is a later tick when the history is deferred.
 2. It launches `dispatcher.lock.yml`.
-3. Trusted dispatcher preparation replays that exact request into the native queue. The model never selects or mutates queue Work.
+3. Trusted dispatcher preparation stages that exact request into the native queue. The Work does not carry the task: it carries a payload of fixed size made of the task identity, a reference to the committed task file (the control repository, the pinned commit, the path, the SHA-256 and the evidence id), and the resource scope and effect contract. The planner's trusted pre-agent step resolves the task from that file and checks it against the SHA-256 and the Claim's task identity. A task whose history or task file is not committed yet waits for a later dispatcher run. The model never selects or mutates queue Work.
 4. Each dispatcher run admits at most one Claim, for the planner or the worker profile (`dispatch-workflow` with `max: 1`). Planning dispatches the planner profile through gh-aw native queue Work.
 
-A requested task that cannot be replayed is reported and skipped, so it never blocks the dispatch of another contribution. That happens when its upstream identity or base is not bound, or when it has no frozen tracking-issue description.
+The controller normally builds a requested task's task file in the tick that records it. If it cannot build the file, for example because the upstream identity or base is not bound or the task has no frozen tracking-issue description, it raises a pipeline alert and commits no task file. The dispatcher defers a task whose history or task file is not committed yet. It reports and skips a task whose task file cannot be read at the pinned commit, or whose queue payload is over its bound, so that task never blocks the dispatch of another contribution. The controller's dispatch recovery then decides what happens to it.
 
 ## Queue policy
 
 Before it stages any queue Work, the dispatcher compares the compiled queue policy of its lock with the Policy installed in the ledger. When the compiled policy drops an installed worker profile, which gh-aw refuses on every dispatch, and the queue is quiescent, the dispatcher publishes the compiled policy as a new Policy epoch through an administrator `policy` request authenticated as its own run.
 
-The compiled policy has the `planner` and `worker` profiles only. A queue installed when it also had a `reviewer` profile drops that profile, and the dispatcher reinstalls the compiled policy on a quiescent queue.
+The compiled policy has the `planner` and `worker` profiles only.
 
 ## What the planner reads
 

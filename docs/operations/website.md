@@ -25,7 +25,7 @@ The single Website workflow, `website.yml`, builds and deploys the whole public 
 
 ## State machine pages
 
-`docs/state-machine/index.md`, `table.md`, and `decisions.md` are generated from the lifecycle table by `python -m scripts.generate_state_machine_doc`. A test fails when they are stale. `engine.md` and `known-gaps.md` are hand-written.
+`docs/state-machine/index.md`, `table.md`, and `decisions.md` are generated from the lifecycle table by `python -m scripts.generate_state_machine_doc`. The same command also regenerates the parts of `schemas/contribution.schema.json` that the table defines: the `phase` and `activity` enums, the enum of the counter a pending human action names, and the list of required fields. `--check` reports stale files without writing them. A test fails when any of them is stale. `engine.md` and `known-gaps.md` are hand-written.
 
 ## Pull-request previews
 

@@ -20,11 +20,11 @@ The porting agent separates trusted authorization and remote effects from model 
 | Component | Runs as | Sandbox | Credentials | Writes |
 |:----------|:--------|:--------|:------------|:-------|
 | Controller | Trusted workflow | n/a | Read token; control App tokens, each scoped to one purpose (see [Credentials]({{ '/security/credentials/' | relative_url }})) | `.state/` on `main`, tracking issues, workflow dispatches |
-| Dispatcher | Agentic workflow | Strict sandbox, no network, no shell, no file writes | Control token for its Policy reinstall | Native queue Work and the Policy |
+| Dispatcher | Agentic workflow | Strict sandbox, no network, no shell, no file writes | Control token for its Policy reinstall | Native queue Work, the Policy, and at most one planner or worker workflow dispatch (the queue's `dispatch_next`, carried out by gh-aw's trusted safe-output job) |
 | Planner | Agentic workflow | None, operator-approved | Scoped read-only `GITHUB_TOKEN`; no App key | One `porting-out` artifact |
 | Worker | Agentic workflow | None, operator-approved | No destination credential; the model provider key is removed before tools run | One `porting-out` artifact |
 | Worker review children | Foreground sub-agents of the worker process | None, read-only tools | None; they inherit the provider and the credential-free environment | Findings returned to the worker |
-| Publish, handoff, provisioning, and development PR jobs | Trusted workflows, no model | n/a | Destination tokens for one fork, except an organization-wide token that only creates a missing fork; each after state checks | The fork, and the tracking issue for the package |
+| Publish, handoff, provisioning, and development PR jobs | Trusted workflows, no model | n/a | Destination tokens for one fork, except an organization-wide token that only creates a missing fork; each after state checks. Control App tokens for the tracking-issue comment and the follow-up controller dispatch | The fork and its pull requests, the tracking issue for the package, and one follow-up controller dispatch |
 | Website | Trusted workflow, no model | Jekyll safe mode for previews | Pages and read tokens | The Pages deployment, and one preview comment |
 
 Pull-request validation is read-only. It receives no App private key, destination token, package credential, or state-publisher environment.

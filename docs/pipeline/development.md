@@ -32,6 +32,7 @@ It initializes the exact `riscv64-dev` base from the frozen base, and verifies t
 
 - a normalized generated lock;
 - pinned QEMU and an optional pinned `gh-act`;
+- `rg` (ripgrep 14.1.1) and `fd` (10.2.0), upstream static release binaries checked against pinned SHA-256 values, which the `grep` and `find` tools of the agent and its reviewers run (Pi does not download them offline);
 - a read back of the immutable plan;
 - direct build and test reproduction in the [reproduction image]({{ '/operations/reproduction-image/' | relative_url }});
 - the review loop of its patch;
@@ -45,8 +46,8 @@ The worker reviews its own patch before trusted code publishes it, in the same r
 
 Once the series is committed and validated in the image, the worker runs the loop its prompt describes. The worker is the controller and the only decision-maker; its children only review or implement, one writer at a time, always in the foreground.
 
-- **Rounds.** At most 3. Each round launches fresh reviewers, in parallel and in the foreground, on the worker's model with read, grep, find and ls only. They read the series (`format-patch` output, which holds the commit messages), the tree after it, the task, the plan and the history. Angles: correctness on riscv64, scope and precedent, project conventions and reviewers' expectations, tests and CI coverage, security, and whether the report matches the series.
-- **Findings.** Reviewers label findings P0 (blocks), P1 (fix before release) or P2 (report only). After a round the worker fixes what a P0 or a worthwhile P1 asks, through one forked `worker` child, or itself when the child fails. It starts no fix pass after 175 minutes and no round after 210 minutes of the 330 minute run, so that a review round always follows a fix pass.
+- **Rounds.** At most 3. Each round launches fresh reviewers, in parallel and in the foreground, on the worker's model with read, grep, find and ls only. They read the series (`format-patch` output, which holds the commit messages), the tree after it, the task, the plan and the history. Angles, taken from the change: always correctness and regressions (riscv64, without breaking other architectures), tests and validation (CI coverage included), and simplicity (scope, the plan's path coverage and precedent); security, performance, or the project's conventions and the steering of the history are added when the change touches them. Three strong reviewers are preferred to many.
+- **Findings.** Reviewers label findings P0 (blocks publication), P1 (fix now) or P2 (note), and end with a verdict: BLOCK, OK, or OK with notes. After a round the worker fixes what a P0 or a worthwhile P1 asks, through one forked `worker` child, or itself when the child fails. It starts no fix pass after 175 minutes and no round after 210 minutes of the 330 minute run, so that a review round always follows a fix pass.
 - **No reviewers.** When the `subagent` tool is missing or a reviewer launch returns an error, the worker does not review the series itself: it delivers the series as usual and records `rounds` 0 and `stopped_because: "reviewers_unavailable"`.
 - **Stop.** When fresh reviewers find no P0 and no P1 worth fixing, when only optional notes remain, when the cap is reached, when time runs out, or when a decision that the worker may not take is needed. In the last case the outcome is `needs_clarification` with the question.
 - **Closing a P0.** Only the fresh reviewers of a later round close a P0 finding, as fixed or withdrawn. The worker never closes or drops one.
@@ -63,9 +64,12 @@ A loop that records `reviewers_unavailable`, or that reports more rounds than th
 
 - at least one round ran, and the loop did not stop for a decision;
 - no P0 finding is open or deferred;
-- a P0 finding is closed only in a later round than the one that raised it.
+- a P0 finding is closed only in a later round than the one that raised it;
+- the loop names one reviewed series per round, and the last round reviewed exactly the delivered series (the SHA-256 of the proposal's `patch_digest`).
 
 A patch that fails the check is a rejected proposal: nothing is pushed, `reject_patch_proposal` returns the contribution to `development.fix_needed`, and the attempt is charged to `no_progress`. The pending feedback is kept.
+
+The publish-only retry skips the worker gate, so before it pushes, the trusted publisher's preflight runs `review_loop.check` again on the worker report against `patch_digest`. This run does not use the agent-log launch count. A loop that fails this check is rejected as a validation failure. A loop that records no review is `unreviewed`.
 
 ## Reproduction evidence
 
@@ -96,7 +100,7 @@ Once the gate accepts a patch, the publish job of the worker's run pushes it. Af
 
 ## Development PR and CI
 
-The first published patch has no development PR yet: the controller opens it once the push is confirmed, and folds the Result of the worker once the PR is recorded. `dev-pr.yml` creates or discovers one marked same-fork pull request, bootstraps inherited Actions safely, and executes the CI reruns the collector records for interrupted CI. The controller observes CI on the exact head: with no job pattern recorded for the project, CI passes when every job of every workflow run on the head executed and passed, whatever the jobs are named, and CI that is complete and still establishes no verdict waits for a human. The [Transition Engine]({{ '/state-machine/engine/' | relative_url }}#development) lists the rows, and [CI reruns]({{ '/state-machine/engine/' | relative_url }}#ci-reruns) describes how reruns are requested and read back.
+The first published patch has no development PR yet: the controller opens it once the push is confirmed, and folds the Result of the worker once the PR is recorded. `dev-pr.yml` creates or discovers one marked same-fork pull request, bootstraps inherited Actions safely, and executes the CI reruns the collector records for interrupted CI. The controller observes CI on the exact head: with no job pattern recorded for the project, CI passes when every executed job of the latest attempt of every workflow run on the head passed and at least one job executed, whatever the jobs are named. Skipped, neutral and stale jobs do not count. A job whose name marks it as publishing (`publish`, `upload_pypi`, `upload to pypi`, `validate-release-request`) never counts. A cancelled job, or one that lost its runner, is interrupted: CI does not pass, and the job's run is rerun. CI that is complete and still establishes no verdict waits for a human. The [Transition Engine]({{ '/state-machine/engine/' | relative_url }}#development) lists the rows, and [CI reruns]({{ '/state-machine/engine/' | relative_url }}#ci-reruns) describes how reruns are requested and read back.
 
 ## Infrastructure blockers
 

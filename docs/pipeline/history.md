@@ -25,24 +25,25 @@ Every patch, repair, revision, and submission rewrite task also uploads `report.
 - each approach and its outcome;
 - what failed, with its evidence;
 - what remains open;
-- the verification done.
+- the verification done;
+- for a task that delivers a series (a patch, repair, revision, or passing rewrite), the review loop it ran (`review_loop`): the rounds, the SHA-256 of the series each round reviewed, why it stopped, and every finding with what became of it.
 
 ## When a report is required
 
-The worker gate and the submission checks (`--report`) require the report whenever the task carries `context.history`. It must name the contribution, revision, task, and the digest of the history the task carried. The publish job and the publish-only retry pass it on in `porting-publication`.
+The worker gate and the submission checks (`--report`) require the report whenever the task carries `context.history` or the Result delivers a series (a patch, or a passing rewrite). A delivered series is accepted only when its report records a review loop whose last round reviewed exactly that series and left no P0 finding open (see [The review loop]({{ '/pipeline/development/' | relative_url }}#the-review-loop)). It must name the contribution, revision, task, and the digest of the history the task carried. The publish job and the publish-only retry pass it on in `porting-publication`.
 
 ## How reports are stored
 
-- The reconciler stores the report as `worker_report` evidence only when the Result is accepted by a success row, and checks the bytes of the file as the gate did.
+- The reconciler stores the report as `worker_report` evidence when the Result is accepted by a success row (and in the rejected cases below), and checks the bytes of the file as the gate did.
 - A success Result of a task that carries a history, whose report cannot be stored, pauses that one contribution (`pause_on_processing_error`, naming the task and the reason) instead of being folded without it. It never stops the tick for the others.
 - A Result that arrives late although its push landed stores its report too, so the repair of a failing head reads what was tried on it.
-- The report of a failed, rejected, or blocked worker is discarded.
+- A patch rejected for its review loop (an open P0 finding, or no loop) keeps its report, so the repair that follows reads the findings. A revision retry rejected as stale behind an earlier attempt whose push landed, or may have landed, keeps its report with the commit it proposed (a retry that proposed no commit stores nothing). The report of any other failed, rejected, or blocked worker is discarded.
 
 Two [Known Gaps]({{ '/state-machine/known-gaps/' | relative_url }}) concern reports: [an accepted Result whose report cannot be stored]({{ '/state-machine/known-gaps/' | relative_url }}#an-accepted-result-whose-report-cannot-be-stored-pauses-the-contribution), and [a publication job lost after its push]({{ '/state-machine/known-gaps/' | relative_url }}#a-publication-job-lost-after-its-push-leaves-no-report).
 
 ## The contribution history
 
-The task of every task, planning included, carries `context.history`:
+Every task, planning included, carries `context.history` in its task file:
 
 - the repository and the pinned control commit, which the reference to the task file names;
 - the path, `.state/evidence/history-<32 hex>.json`;

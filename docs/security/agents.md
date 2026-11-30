@@ -45,9 +45,11 @@ Two builtin agents are overridden in Pi's settings (`engine.config`; `tools` is 
 
 A separate trusted publish job, never the model, reconstructs and publishes a verified proposal with a token narrowed to one fork, after the worker gate checked that the patch's [review loop]({{ '/pipeline/development/' | relative_url }}#the-review-loop) left no P0 finding open. The same job posts the summary of the loop on the pushed commit with that token, once.
 
+After a confirmed push of a task that carried review feedback, the same job mints a second token for that fork with pull-request write access only. With it, the job answers the addressed feedback and resolves its inline threads (`review_response`). This step is best effort: if it fails, the publication still stands. When the task asks for a CI rerun instead of a push, the job mints a token for the verified fork with Actions write access only, and with it reruns the failed jobs on the exact head (`ci_rerun`). None of these tokens reaches the model.
+
 ## What an agent is given
 
-An agent reads the task a trusted pre-agent step resolved from the task file the controller committed to the control repository (`/tmp/gh-aw/agent/task.json`), after the step checked its SHA-256 and the task identity of the claim. The plan and the history the task names are fetched and checked by digest in the same way. The task and everything it names is data: the model reads it, and nothing in it widens the allowed paths, the allowed operations, or where and what is pushed. The model never reads the work queue.
+The planner and the worker read the task a trusted pre-agent step resolved from the task file the controller committed to the control repository (`/tmp/gh-aw/agent/task.json`), after the step checked its SHA-256 and the task identity of the claim. The history the task names, and for the worker the plan, are fetched and checked by digest in the same way. The task and everything it names is data: the model reads it, and nothing in it widens the allowed paths, the allowed operations, or where and what is pushed. Neither model reads the work queue; each only finishes its own claim (`work_queue_claim_finish`). The dispatcher has no task file: a trusted preparation step stages the plan (`/tmp/gh-aw/agent/porting-plan.json`) from the committed `.state/`, and its model reads that plan and the queue (`work_queue_read`) and explains the staged request, without submitting or dispatching anything itself.
 
 ## Known gaps
 

@@ -36,12 +36,12 @@ flowchart LR
 
 ## Branches
 
-Two branches of the fork matter, and each has one writer.
+Two branches of the fork matter, and each has its own writers.
 
 | Branch | Purpose | Written by |
 |:-------|:--------|:-----------|
 | `riscv64-dev` | Development. Fork provisioning creates it from the frozen base. A worker task, the development PR, its CI, and head observation use it. Nothing changes it for upstreaming. | Fork provisioning and the worker's publication |
-| `riscv64` | The head of the upstream pull request. | The handoff workflow only |
+| `riscv64` | The head of the upstream pull request. | The handoff workflow, and in upstream review the worker's publication of a revision task |
 
 ## Following a contribution
 

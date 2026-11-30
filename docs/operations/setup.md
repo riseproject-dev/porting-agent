@@ -22,7 +22,7 @@ The reviewed repository settings are declared in `.github/repository-settings.js
 `scripts/audit_repository_settings.py` compares a normalized read-only settings snapshot with the declaration.
 
 - Local tests use the deterministic snapshot in `tests/fixtures/repository-settings.json` (`--snapshot`).
-- A live audit is a separate read-only operation: `--live riseproject-dev/porting-agent` reads, with `gh api`, the names of the repository's own secrets, the organization secrets visible to it, and its environment secrets. It fails with gh's error when a listing cannot be read in full.
+- A live audit is a separate read-only operation: `--live riseproject-dev/porting-agent` reads, with `gh api`, the names of the repository's own secrets, the organization secrets visible to it, and its environment secrets, and checks only that none is a `GH_AW_*` secret. It does not compare the rest of the live settings with the declaration. It fails with gh's error when a listing cannot be read in full.
 - The audit fails on any `GH_AW_*` secret in the declaration or the snapshot, and on any such name in a live listing. The planner and worker agents run outside the sandbox, and gh-aw would hand such a token to their job. See the known gap [the planner and worker agents run on the runner]({{ '/state-machine/known-gaps/' | relative_url }}#the-planner-and-worker-agents-run-on-the-runner-outside-the-sandbox).
 
 ## Bootstrap resources

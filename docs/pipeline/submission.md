@@ -51,7 +51,7 @@ Before it returns, the rewrite task reviews its own series and text with the rev
 - the commit conventions;
 - the reviewers' expectations.
 
-A P0 finding that is still open blocks the submission.
+A rewrite that fails a trusted check, leaves a P0 finding of its review open, or reports that the series cannot be shaped without a code change returns the contribution to development. The reasons are recorded and become the feedback of the next development task. Nothing is posted and `riscv64` is not written. A Result that is not usable (malformed, for another task or series, without its series, or with a review loop that is missing or contradicts itself) is not a verdict. The task is retried within its budget instead.
 
 ## Building `riscv64`
 
@@ -61,7 +61,7 @@ A P0 finding that is still open blocks the submission.
 
 When the rebuilt head has another tree than the candidate head, the same trusted job dispatches the project's required CI workflow on `riscv64`, if it accepts `workflow_dispatch`. It uses a separate `actions: write` token for the one fork, minted only for that attempt. Interrupted jobs are rerun.
 
-The wait asks a human when that CI cannot run or does not complete within a bounded wait.
+When the clean head has the candidate head's tree, the CI evidence of the candidate head counts as CI on the clean head. A blocking CI failure on the clean head returns the contribution to development, with the failing evidence of the clean head recorded so the repair names the failing job. If the observed `riscv64` head is not the clean head, the contribution also returns to development. That head has no CI verdict, so the candidate head's evidence is kept. A `riscv64` that has moved, been deleted or been renamed when the package is about to be posted returns the contribution the same way, and no package is posted. The wait asks a human when that CI cannot run or does not complete within a bounded wait.
 
 ## The submission package
 
