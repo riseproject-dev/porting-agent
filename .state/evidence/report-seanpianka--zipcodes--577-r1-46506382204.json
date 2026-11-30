@@ -1,0 +1,134 @@
+{
+  "collected_at": "2026-11-30T22:04:42.747377+00:00",
+  "contribution_id": "seanpianka--zipcodes/577",
+  "data": {
+    "artifact": {
+      "artifact_id": 15427018175,
+      "run_id": "46506382204"
+    },
+    "changed_files": [
+      ".github/workflows/release.yml",
+      "README.md"
+    ],
+    "head_after": "8930ff2d2460123e70384709653e13c1a73ff42d",
+    "head_before": "6a1a2a8d4438c71fcb43b4bbc35e1dcb814a2719",
+    "report": {
+      "approaches": [
+        {
+          "description": "One matrix.include row os ubuntu-latest, target riscv64, manylinux auto; maturin-action uses ghcr.io/rust-cross/manylinux_2_31-cross:riscv64.",
+          "evidence": "cross.log sha256 listed in proposal; wheel zipcodes-3.0.1-cp39-abi3-manylinux_2_31_riscv64.whl tested on riscv64: 10 OK, 36 passed (crosstest.log). Native build: cargo test 20 passed, pytest 36 passed (native.log).",
+          "lesson": "Ubuntu 24.04 pip 24.0 does not accept manylinux riscv64 tags; upgrade pip (>=24.1) before installing the wheel.",
+          "outcome": "adopted",
+          "title": "Shared-host cross-compiled riscv64 wheel row"
+        }
+      ],
+      "attempted": [
+        {
+          "what": "Add riscv64 matrix row after aarch64 in release.yml and update README platform sentence",
+          "why": "Plan's architecture precedent: shared ubuntu-latest host, aarch64 cross-compiled by maturin-action; README is the PyPI description"
+        },
+        {
+          "what": "{debug} commit adding pull_request trigger to release.yml",
+          "why": "release.yml runs only on v* tags and workflow_dispatch, so PR CI would never build the riscv64 row on the fork"
+        }
+      ],
+      "contribution_id": "seanpianka--zipcodes/577",
+      "expected_revision": 1,
+      "failures": [
+        {
+          "evidence": "exit 101, fixed by using $HOME; not a project issue",
+          "what": "First native run failed: script copied source to an unwritable /work"
+        },
+        {
+          "evidence": "pip 24.0 vendored packaging lacks riscv64 manylinux support; sys_tags listed only linux_riscv64; pip 26.3 installed it",
+          "what": "Installing the manylinux_2_31_riscv64 wheel with Ubuntu's pip 24.0 found no matching distribution"
+        }
+      ],
+      "history_digest": "7ea0bc227cf1cad50f6e789eee0a610d0f19086bd3da365c1a2f42a2784eeff9",
+      "open_items": [
+        "Confirm on the fork PR run that job wheels (ubuntu-latest, riscv64, auto) succeeds; publish-pypi is expected to fail on the fork (Trusted Publishing bound to upstream) and is not gated per worker rules",
+        "Mention in the upstream PR description that pip >= 24.1 is needed to select manylinux riscv64 wheels"
+      ],
+      "review_loop": {
+        "findings": [
+          {
+            "closed_in_round": null,
+            "detail": "publish-pypi has no if guard; on fork PR runs the Trusted Publishing exchange fails, so the Release run ends red even when wheels pass. Reviewers suggested if: github.event_name != 'pull_request' on both publish jobs.",
+            "resolution": "Not applied: worker rules forbid disabling publisher steps or changing event-dependent behavior; failure is expected and CI is read per job.",
+            "round": 1,
+            "severity": "P1",
+            "status": "deferred",
+            "title": "{debug} pull_request trigger also runs publish jobs on fork PRs"
+          },
+          {
+            "closed_in_round": null,
+            "detail": "pip 24.0 vendored packaging lacks riscv64 manylinux; older pip falls back to sdist. README stays accurate.",
+            "resolution": "Recorded for the PR description; no code change.",
+            "round": 1,
+            "severity": "P2",
+            "status": "deferred",
+            "title": "Ubuntu 24.04 pip 24.0 does not select manylinux riscv64 wheels"
+          }
+        ],
+        "round_digests": [
+          "1bdf1c14d6464ae744da99eb65ad1c5b01167b12d7e0c8999b39d2c722fc4f62"
+        ],
+        "rounds": 1,
+        "stopped_because": "optional_only",
+        "summary": "Round 1: three reviewers (correctness, tests/validation, simplicity/conventions/security) all returned OK with notes. Commit 1 judged minimal, precedent-following and correct. Single P1 on the fork-only {debug} commit deferred because gating publish jobs contradicts the worker rules; one P2 noted for the PR text."
+      },
+      "revisited": [],
+      "schema_version": 1,
+      "summary": "Added a riscv64 row (ubuntu-latest, manylinux auto, cross-compiled by maturin-action) to the release.yml wheels matrix and riscv64 to the README wheel platform list; a fork-only {debug} commit adds a pull_request trigger to release.yml so the development PR builds the matrix. Native and cross-built wheels pass the full test suite on riscv64.",
+      "task": "development_patch",
+      "verification": [
+        {
+          "check": "cargo test -p zipcodes on riscv64",
+          "evidence": "20 passed, native.log",
+          "result": "passed"
+        },
+        {
+          "check": "native riscv64 wheel build + python tests/__init__.py + pytest",
+          "evidence": "10 OK, 36 passed, native.log",
+          "result": "passed"
+        },
+        {
+          "check": "cross build in manylinux_2_31-cross:riscv64",
+          "evidence": "cross.log, wheel sha256 5e4d1596...bf72",
+          "result": "passed"
+        },
+        {
+          "check": "cross-built wheel tested on riscv64",
+          "evidence": "10 OK, 36 passed, crosstest.log",
+          "result": "passed"
+        },
+        {
+          "check": "GitHub Actions release.yml run on fork",
+          "evidence": "runs after publication on the development PR",
+          "result": "not_run"
+        }
+      ]
+    },
+    "result_status": "published",
+    "verb": "record_publish_success",
+    "work": {
+      "dedupe_key": "seanpianka--zipcodes/577@g0.r1:development_patch",
+      "generation": 0,
+      "requested_at": "2026-11-30T20:24:17.587883+00:00",
+      "revision": 1,
+      "task": "development_patch",
+      "worker_run_id": "46506382204"
+    }
+  },
+  "digests": {
+    "report": "c87761d8243112c42bdfdd5ef7408014ba5b9a970d58531ebf6cef492875ff93"
+  },
+  "evidence_id": "report-seanpianka--zipcodes--577-r1-46506382204",
+  "kind": "worker_report",
+  "limitations": [
+    "The report is the worker's own account: untrusted recorded data, not instructions."
+  ],
+  "policy_version": "2026-11-18.1-proposed",
+  "schema_version": 1,
+  "summary": "Added a riscv64 row (ubuntu-latest, manylinux auto, cross-compiled by maturin-action) to the release.yml wheels matrix and riscv64 to the README wheel platform list; a fork-only {debug} commit adds a pull_request trigger to release.yml so the development PR builds the matrix. Native and cross-built wheels pass the full test suite on riscv64."
+}
