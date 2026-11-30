@@ -206,6 +206,7 @@ class TestRepositoryHygiene(unittest.TestCase):
             {
                 "image/entrypoint.sh",
                 "image/run.sh",
+                "scripts/artifact_index.sh",
                 "scripts/check_gh_aw.sh",
                 "scripts/compile_gh_aw.sh",
                 "scripts/gh-aw-compat/check.sh",

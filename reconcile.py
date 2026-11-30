@@ -649,6 +649,8 @@ def _result_missing(state: str, graph: str, work_results: dict[str, dict] | None
         return True, "", details | {"result": "missing"}
     if status != "completed":
         return False, f"waiting for worker run {run_id} to publish its Result", {}
+    if reading.get("processed"):
+        return True, "", details | {"result": "collected"}
     if reading.get("never_collected"):
         return True, "", details | {"result": "uncollected",
                                     "never_collected": reading["never_collected"]}
@@ -699,11 +701,24 @@ def publication_collection(directory: str | None
     return uncollected, inventory, listed_at
 
 
+def processed_runs(directory: str | None) -> frozenset[str]:
+    """The ids of the runs whose publication artifact the collector did not
+    download because a record already holds it in ``processed_publications``
+    (``.processed``, lines ``<run> <artifact id>``). Such a Result was folded,
+    or recorded as a late effect, by an earlier tick."""
+    path = Path(directory) / ".processed" if directory else None
+    if path is None or not path.is_file():
+        return frozenset()
+    return frozenset(line.split()[0] for line in path.read_text().splitlines()
+                     if re.fullmatch(r"[1-9][0-9]{0,19} [0-9]+", line.strip()))
+
+
 def work_result_readings(api: collect.Api, contributions: dict[str, dict],
                          queue_works: dict[str, str] | None,
                          queue_runs: dict[str, dict] | None,
                          collection: tuple[dict[str, str], frozenset[str] | None,
                                            datetime | None] | None = None,
+                         processed: frozenset[str] = frozenset(),
                          ) -> dict[str, dict]:
     """``graph_id -> reading`` of the worker run of every completed task
     graph a record still holds (``dispatch_recovery`` decides from it):
@@ -731,7 +746,12 @@ def work_result_readings(api: collect.Api, contributions: dict[str, dict],
             readings[graph] = reading = collect.worker_run_result(api, run_id)
             if reading.get("status") == "completed" and reading.get("publication"):
                 reason = uncollected.get(str(run_id))
-                if reason in ("rejected", "ambiguous"):
+                if str(run_id) in processed:
+                    # Its artifact was folded, or recorded as a late effect,
+                    # by an earlier tick, and the task is still held: a
+                    # Result was collected and left it requested.
+                    reading["processed"] = True
+                elif reason in ("rejected", "ambiguous"):
                     reading["never_collected"] = reason
                 elif inventory is not None and listed_at is not None \
                         and str(run_id) not in inventory \
@@ -1745,9 +1765,10 @@ def _charged_launch(held: dict, outcome: dict) -> bool:
 # (`uncertain`) is a failed publication: the Result stays held, and the
 # publish-only retry reads back the head a lost push left.
 # The publication artifacts a record remembers as folded: the controller
-# collects the 20 newest runs of each of three workflows (planner, worker,
-# publish-only retry), so 60 artifacts can be collected again; the fence keeps
-# more than four times as many.
+# lists the 100 newest runs of each of three workflows (planner, worker,
+# publish-only retry) and downloads again only the artifacts no record holds
+# (a retry's is always downloaded); the fence of one record keeps more than
+# twice as many as a listing holds.
 PROCESSED_PUBLICATIONS = 256
 TASK_RESULT_STATES = {
     "development.agent_running": {"published": "record_publish_success",
@@ -3036,6 +3057,12 @@ def _tick(api: collect.Api, snap: Snapshot, *, policy: dict, now: datetime,
     # missing, the artifact is read again once the development PR is open,
     # so dispatch recovery leaves them alone.
     deferred_cids: set[str] = set()
+    # The Results folded in one tick share the state commit with the rest of
+    # the tick: a fold that would take the bytes staged by the folds so far
+    # past ``fold_budget`` is read again in a later tick.
+    fold_budget = fold_bytes_budget(policy)
+    folded_bytes = 0
+    folds = 0
     for pub in publications:
         cid = (pub.get("task") or {}).get("contribution_id")
         if cid not in by_cid:
@@ -3089,6 +3116,20 @@ def _tick(api: collect.Api, snap: Snapshot, *, policy: dict, now: datetime,
                 pubs_report.append({"contribution": cid, "status": pub.get("status"),
                                     "deferred": deferred.reason[:500]})
                 continue
+            cost = staged_bytes([("contributions", rec), *staged])
+            if folds and folded_bytes + cost > fold_budget:
+                # Not folded: its artifact is collected again next tick, and
+                # dispatch recovery leaves its task alone meanwhile. The first
+                # fold of a tick is always taken, so a tick makes progress.
+                contributions[key] = before
+                deferred_cids.add(cid)
+                pubs_report.append({"contribution": cid, "status": pub.get("status"),
+                                    "deferred": f"the state commit of this tick has room for "
+                                                f"{max(fold_budget - folded_bytes, 0)} more bytes of "
+                                                f"Results and this one takes {cost}"})
+                continue
+            folds += 1
+            folded_bytes += cost
             contributions[key] = rec
             out.staged.extend(staged)
             for kind, r in staged:
@@ -3275,6 +3316,23 @@ def _tick(api: collect.Api, snap: Snapshot, *, policy: dict, now: datetime,
 # counted as ``steering_deferred`` meanwhile.
 STEERING_BYTES_PER_CONTRIBUTION = 256 * 1024
 HISTORY_BYTES_PER_TICK = 1024 * 1024
+# What the folds of Results leave out of the commit besides the histories of
+# the tick: the other records the tick writes.
+FOLD_MARGIN_BYTES = 128 * 1024
+
+
+def staged_bytes(staged: list[tuple[str, dict]]) -> int:
+    """The bytes of canonical JSON the staged records take in the commit."""
+    return sum(len(canonical_json(record).encode()) for _kind, record in staged)
+
+
+def fold_bytes_budget(policy: dict) -> int:
+    """The bytes the folds of Results may stage in one tick: the commit limit
+    less the share of the histories and task files and a margin. Most Results
+    take a fraction of it; several large plans in one tick do not fit and are
+    folded over a few ticks."""
+    return max(policy["storage"]["max_commit_bytes"] - HISTORY_BYTES_PER_TICK
+               - FOLD_MARGIN_BYTES, 0)
 # The bytes a ``work_history`` record takes at most (the document and the
 # fields around it).
 HISTORY_RECORD_BYTES = task_history.HISTORY_MAX_BYTES + 8 * 1024
@@ -3775,7 +3833,8 @@ def cmd_reconcile(args: argparse.Namespace) -> int:
                 print(line, file=sys.stderr)
             results = work_result_readings(api, snapshot.contributions, queue,
                                            queue_result.work_runs(projection),
-                                           publication_collection(args.publications))
+                                           publication_collection(args.publications),
+                                           processed_runs(args.publications))
             queue_state = queue_policy_facts.status(
                 projection or {}, queue_policy_facts.load_compiled(repository=collect.CONTROL_REPO))
             failures = pipeline_failure_readings(

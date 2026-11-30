@@ -314,7 +314,7 @@ class TestWorkflowContracts(unittest.TestCase):
         retry = next(s for s in cases["publish-retry.yml"][0] if s.get("id") == "result")
         self.assertIn('status:"no_change"', retry["run"])
         text = (WORKFLOWS / "controller.yml").read_text()
-        self.assertIn('name == "porting-ci-rerun"', text)
+        self.assertIn("scripts/artifact_index.sh porting-ci-rerun", text)
         # The receipts of both workflows that execute a rerun are collected.
         collect_step = next(s for s in workflow("controller.yml")["jobs"]["reconcile"]["steps"]
                             if s.get("name") == "Collect trusted CI rerun receipts")
@@ -463,7 +463,7 @@ class TestWorkflowContracts(unittest.TestCase):
         text = (WORKFLOWS / "controller.yml").read_text()
         self.assertIn("handoff.yml/runs?status=completed&branch=main&event=workflow_dispatch",
                       text)
-        self.assertIn('name == "porting-handoff"', text)
+        self.assertIn("scripts/artifact_index.sh porting-handoff", text)
         self.assertIn("--handoffs handoffs", text)
         self.assertIn("jq -r '.handoff_requests[] | \"\\(.operation_id) \\(.fork)\"' report.json", text)
 
@@ -535,18 +535,33 @@ class TestWorkflowContracts(unittest.TestCase):
 
     def test_controller_uses_publication_artifact_not_overall_run_status(self):
         text = (WORKFLOWS / "controller.yml").read_text()
-        self.assertIn("actions/workflows/$workflow/runs?per_page=20", text)
+        self.assertIn("actions/workflows/$workflow/runs?per_page=100", text)
         self.assertNotIn("actions/workflows/$workflow/runs?status=completed", text)
-        self.assertIn('name == "porting-publication"', text)
+        # One repository listing, keyed by run, not a listing per run.
+        self.assertIn("scripts/artifact_index.sh porting-publication", text)
+        self.assertNotIn("/runs/$run/artifacts", text)
         # Exactly one publication artifact per run, never the first of several.
-        self.assertIn('if length == 1 then "\\(.[0].id) \\(.[0].expires_at // "")" elif '
-                      'length == 0 then empty else error("expected one publication artifact") '
-                      'end', text)
+        self.assertIn('echo "expected one publication artifact for $run"', text)
         # The expiry GitHub reports is written after the artifact is
         # unpacked, so the artifact cannot name its own.
         self.assertLess(text.index('unzip -q -o -j "publications/$run/a.zip"'),
                         text.index('> "publications/$run/artifact-expires-at"'))
-        self.assertNotIn("\"porting-publication\" and (.expired | not))][0]", text)
+        self.assertNotIn("(.expired | not))][0]", text)
+
+    def test_controller_does_not_download_a_publication_a_record_already_holds(self):
+        """The 100 newest runs of each workflow are listed, and an artifact
+        that a record lists in `processed_publications` is neither downloaded
+        nor verified again: the run is written to `.processed`, which the
+        reconciler reads as a collected Result. A publish-only retry is
+        always collected."""
+        text = (WORKFLOWS / "controller.yml").read_text()
+        self.assertIn("jq -r '.processed_publications[]?' .state/contributions/*.json", text)
+        skip = text.index('grep -qx "$id" "$RUNNER_TEMP/processed-publications"')
+        self.assertIn('[ "$workflow" != publish-retry.yml ]', text[skip - 120:skip])
+        self.assertIn("publications/.processed", text[skip:skip + 200])
+        self.assertLess(skip, text.index('gh api "/repos/$GITHUB_REPOSITORY/actions/artifacts/$id/zip" > "publications/$run/a.zip"'))
+        # The inventory still lists the run.
+        self.assertLess(text.index('printf \'%s\\n\' "$runs" >> publications/.inventory'), skip)
 
     def test_controller_collects_the_result_of_a_publish_only_retry(self):
         """A publish-only retry uploads its Result as `porting-publication`
@@ -558,7 +573,7 @@ class TestWorkflowContracts(unittest.TestCase):
             "for workflow in planner.lock.yml worker.lock.yml publish-retry.yml",
             text)
         self.assertIn("filter='&status=completed&branch=main&event=workflow_dispatch'", text)
-        self.assertIn('runs?per_page=20$filter"', text)
+        self.assertIn('runs?per_page=100$filter"', text)
         self.assertIn('worker_run=$(cat "publications/$run/worker-run-id"', text)
         self.assertIn('--run-id "$worker_run"', text)
         self.assertNotIn('--run-id "$run"', text)
@@ -625,11 +640,13 @@ class TestWorkflowContracts(unittest.TestCase):
                 'case "$*" in\n'
                 '  *worker.lock.yml/runs*) echo 11 ;;\n'
                 '  *workflows/*/runs*) ;;\n'
-                '  *runs/11/artifacts*) echo 99 ;;\n'
+                '  *actions/artifacts?name=porting-publication*) echo \'{"artifacts":'
+                '[{"id":99,"expired":false,"expires_at":"","workflow_run":{"id":11}}]}\' ;;\n'
                 f'  *artifacts/99/zip*) cat "{bundle}" ;;\n'
                 "  *) exit 1 ;;\n"
                 "esac\n")
             (bin_dir / "uv").write_text("#!/bin/bash\nexit 0\n")
+            (tmp / "scripts").symlink_to(ROOT / "scripts")
             for name in ("gh", "uv"):
                 (bin_dir / name).chmod(0o755)
             env = dict(os.environ, PATH=f"{bin_dir}:{os.environ['PATH']}",

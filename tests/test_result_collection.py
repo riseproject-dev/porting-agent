@@ -331,6 +331,32 @@ class TestWorkResultReadings(unittest.TestCase):
                     self.assertNotIn("never_collected", unknown[graph(record)])
                 self.assertEqual(got[graph(record)].get("never_collected"), expected)
 
+    def test_a_run_whose_artifact_a_record_holds_is_a_collected_result(self):
+        """The collector does not download an artifact a record lists in
+        `processed_publications`: the task it left requested is decided at
+        once, as for a publication collected in the tick, and not after the
+        wait for a download that never comes."""
+        record = held(*STATES[1])
+        queue = {graph(record): "completed"}
+        runs = {graph(record): {"run_id": "4242"}}
+        ended = dict(reading(publication=True), created_at=(T - timedelta(minutes=5)).isoformat())
+        with mock.patch("reconcile.collect.worker_run_result", return_value=ended):
+            got = reconcile.work_result_readings(
+                None, {"a": record}, queue, runs, ({}, frozenset({"1"}), T),
+                frozenset({"4242"}))
+        self.assertTrue(got[graph(record)]["processed"])
+        self.assertNotIn("never_collected", got[graph(record)])
+        decided, _waiting, details = reconcile._result_missing(
+            "completed", graph(record), got, frozenset(), T)
+        self.assertEqual((decided, details["result"]), (True, "collected"))
+
+    def test_the_processed_runs_are_read(self):
+        with tempfile.TemporaryDirectory() as root:
+            self.assertEqual(reconcile.processed_runs(root), frozenset())
+            (Path(root) / ".processed").write_text("11 501\nbad\n12 x\n13 502\n")
+            self.assertEqual(reconcile.processed_runs(root), frozenset({"11", "13"}))
+        self.assertEqual(reconcile.processed_runs(None), frozenset())
+
     def test_the_collection_files_are_read(self):
         with tempfile.TemporaryDirectory() as root:
             self.assertEqual(reconcile.publication_collection(root), ({}, None, None))

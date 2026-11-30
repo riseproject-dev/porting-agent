@@ -3075,6 +3075,25 @@ SETTLED_OPEN_ITEMS: tuple[Item, ...] = (
                ("development.agent_running", "exhaust_recovery")),
         highlighted=(("development.agent_running", "retry_dispatch"),),
     ),
+    Item(
+        "Several Results and write tasks in one tick",
+        "How does one tick fold the Results of several tasks and admit several write tasks?",
+        "The Results folded in one tick now share the state commit: the folds may stage at "
+        "most the commit limit less the share of the histories and a margin, a Result that "
+        "would pass it is deferred (its artifact is collected again by the next tick, and "
+        "dispatch recovery charges nothing meanwhile), and the first fold of a tick is always "
+        "taken. The collector lists the 100 newest runs of each workflow and does not "
+        "download an artifact a record already holds as processed. Write tasks admitted in "
+        "one tick count against the headroom of pending jobs, so several contributions due "
+        "together cannot each be admitted against all of it. No row, budget, or record field "
+        "changes.",
+        ("planning.agent_running", "development.fix_needed", "provisioning.idle",
+         "development.agent_running"),
+        edges=(("planning.agent_running", "admit_development"),
+               ("development.fix_needed", "request_patch")),
+        highlighted=(("planning.agent_running", "admit_development"),
+                     ("development.fix_needed", "request_patch")),
+    ),
 )
 
 OPEN_ITEMS: tuple[Item, ...] = ()

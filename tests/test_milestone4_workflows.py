@@ -258,8 +258,8 @@ class TestPlannerSecurityAndContinuation(unittest.TestCase):
         )
         self.assertIn("for workflow in planner.lock.yml worker.lock.yml publish-retry.yml",
                       controller_text)
-        self.assertIn("actions/workflows/$workflow/runs?per_page=20", controller_text)
-        self.assertIn('name == "porting-publication"', controller_text)
+        self.assertIn("actions/workflows/$workflow/runs?per_page=100", controller_text)
+        self.assertIn("scripts/artifact_index.sh porting-publication", controller_text)
         self.assertIn("gh workflow run dispatcher.lock.yml", controller_text)
         self.assertNotIn("RISEPROJECT_UPSTREAMING_APP_PRIVATE_KEY", controller_text)
         self.assertNotIn("RISEPROJECT_UPSTREAMING_APP_CLIENT_ID", controller_text)

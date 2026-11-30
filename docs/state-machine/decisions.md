@@ -1635,6 +1635,29 @@ flowchart TB
     development_agent_running -->|exhaust_recovery| development_waiting_human
 ```
 
+### O47. Several Results and write tasks in one tick
+
+How does one tick fold the Results of several tasks and admit several write tasks?
+
+**Decision.** The Results folded in one tick now share the state commit: the folds may stage at most the commit limit less the share of the histories and a margin, a Result that would pass it is deferred (its artifact is collected again by the next tick, and dispatch recovery charges nothing meanwhile), and the first fold of a tick is always taken. The collector lists the 100 newest runs of each workflow and does not download an artifact a record already holds as processed. Write tasks admitted in one tick count against the headroom of pending jobs, so several contributions due together cannot each be admitted against all of it. No row, budget, or record field changes.
+
+```mermaid
+flowchart TB
+    subgraph planning["planning"]
+        planning_agent_running["planning.agent_running"]
+    end
+    subgraph development["development"]
+        development_fix_needed["development.fix_needed"]
+        development_agent_running["development.agent_running"]
+    end
+    subgraph provisioning["provisioning"]
+        provisioning_idle["provisioning.idle"]
+    end
+
+    planning_agent_running ==>|admit_development| provisioning_idle
+    development_fix_needed ==>|request_patch| development_agent_running
+```
+
 ## Further settled changes
 
 ### Plan refresh after a stop

@@ -133,31 +133,43 @@ jobs:
           # When the listing started: a run created after it is not in the
           # inventory for want of being listed, not for being out of reach.
           date -u +%Y-%m-%dT%H:%M:%SZ > publications/.listed-at
+          # The artifacts the state already holds: an artifact a record lists
+          # in `processed_publications` was folded (or recorded as a late
+          # effect) by an earlier tick, so it is neither downloaded nor
+          # verified again.
+          { jq -r '.processed_publications[]?' .state/contributions/*.json 2>/dev/null || true; } \
+            | sort -u > "$RUNNER_TEMP/processed-publications"
+          # One listing of the repository's publication artifacts, keyed by
+          # run, instead of a listing per run.
+          if index=$(scripts/artifact_index.sh porting-publication); then :; else
+            echo "publication artifact index unavailable this tick" >&2; index=; listed=false
+          fi
           for workflow in planner.lock.yml worker.lock.yml publish-retry.yml; do
             filter=
             if [ "$workflow" = publish-retry.yml ]; then
               # A retry the controller launched on main, once it completed.
               filter='&status=completed&branch=main&event=workflow_dispatch'
             fi
-            runs=$(gh api "/repos/$GITHUB_REPOSITORY/actions/workflows/$workflow/runs?per_page=20$filter" \
+            runs=$(gh api "/repos/$GITHUB_REPOSITORY/actions/workflows/$workflow/runs?per_page=100$filter" \
               --jq '.workflow_runs[].id') \
               || { echo "$workflow run inventory unavailable this tick" >&2; runs=; listed=false; }
             printf '%s\n' "$runs" >> publications/.inventory
             printf '%s\n' "$runs" | while read -r run; do
               [ -n "$run" ] || continue
-              found=$(gh api "/repos/$GITHUB_REPOSITORY/actions/runs/$run/artifacts" \
-                --jq '[.artifacts[] | select(.name == "porting-publication" and (.expired | not))] | if length == 1 then "\(.[0].id) \(.[0].expires_at // "")" elif length == 0 then empty else error("expected one publication artifact") end' \
-                2> "$RUNNER_TEMP/found.err") \
-                || { echo "publication artifact inventory unavailable or ambiguous for $run" >&2
-                     if grep -q 'expected one publication artifact' "$RUNNER_TEMP/found.err"; then
-                       uncollected "$run" ambiguous
-                     else
-                       uncollected "$run" download_failed
-                     fi
-                     continue; }
-              [ -n "$found" ] || continue
-              id=${found%% *}
-              expires=${found#* }
+              mine=$(printf '%s\n' "$index" | awk -v r="$run" '$1 == r { print $2, $3 }')
+              [ -n "$mine" ] || continue
+              if [ "$(printf '%s\n' "$mine" | wc -l)" -gt 1 ]; then
+                echo "expected one publication artifact for $run" >&2
+                uncollected "$run" ambiguous
+                continue
+              fi
+              id=${mine%% *}
+              expires=${mine#* }
+              if [ "$workflow" != publish-retry.yml ] \
+                  && grep -qx "$id" "$RUNNER_TEMP/processed-publications"; then
+                printf '%s %s\n' "$run" "$id" >> publications/.processed
+                continue
+              fi
               mkdir -p "publications/$run"
               gh api "/repos/$GITHUB_REPOSITORY/actions/artifacts/$id/zip" > "publications/$run/a.zip" \
                 || { rm -rf "publications/$run"; uncollected "$run" download_failed; continue; }
@@ -225,14 +237,14 @@ jobs:
         run: |
           set -euo pipefail
           mkdir -p provisions
+          index=$(scripts/artifact_index.sh porting-provisioning) || index=
           # A failure receipt has nothing to read back: only runs of the
           # workflow on main that the controller dispatched are collected.
           runs=$(gh api "/repos/$GITHUB_REPOSITORY/actions/workflows/provision.yml/runs?status=completed&branch=main&event=workflow_dispatch&per_page=20" \
             --jq '.workflow_runs[].id') || runs=
           printf '%s\n' "$runs" | while read -r run; do
             [ -n "$run" ] || continue
-            id=$(gh api "/repos/$GITHUB_REPOSITORY/actions/runs/$run/artifacts" \
-              --jq '[.artifacts[] | select(.name == "porting-provisioning" and (.expired | not))][0].id // empty') || continue
+            id=$(printf '%s\n' "$index" | awk -v r="$run" '$1 == r { print $2; exit }')
             [ -n "$id" ] || continue
             mkdir -p "provisions/$run"
             gh api "/repos/$GITHUB_REPOSITORY/actions/artifacts/$id/zip" > "provisions/$run/a.zip" || continue
@@ -261,12 +273,12 @@ jobs:
         run: |
           set -euo pipefail
           mkdir -p development-prs
+          index=$(scripts/artifact_index.sh porting-development-pr) || index=
           runs=$(gh api "/repos/$GITHUB_REPOSITORY/actions/workflows/dev-pr.yml/runs?status=completed&per_page=20" \
             --jq '.workflow_runs[].id') || runs=
           printf '%s\n' "$runs" | while read -r run; do
             [ -n "$run" ] || continue
-            id=$(gh api "/repos/$GITHUB_REPOSITORY/actions/runs/$run/artifacts" \
-              --jq '[.artifacts[] | select(.name == "porting-development-pr" and (.expired | not))][0].id // empty') || continue
+            id=$(printf '%s\n' "$index" | awk -v r="$run" '$1 == r { print $2; exit }')
             [ -n "$id" ] || continue
             mkdir -p "development-prs/$run"
             gh api "/repos/$GITHUB_REPOSITORY/actions/artifacts/$id/zip" > "development-prs/$run/a.zip" || continue
@@ -279,6 +291,7 @@ jobs:
         run: |
           set -euo pipefail
           mkdir -p ci-reruns
+          index=$(scripts/artifact_index.sh porting-ci-rerun) || index=
           # The development PR workflow reruns CI in development, the
           # handoff workflow CI on the clean head.
           dev=$(gh api "/repos/$GITHUB_REPOSITORY/actions/workflows/dev-pr.yml/runs?status=completed&per_page=20" \
@@ -287,8 +300,7 @@ jobs:
             --jq '.workflow_runs[].id') || handoff=
           printf '%s\n%s\n' "$dev" "$handoff" | while read -r run; do
             [ -n "$run" ] || continue
-            id=$(gh api "/repos/$GITHUB_REPOSITORY/actions/runs/$run/artifacts" \
-              --jq '[.artifacts[] | select(.name == "porting-ci-rerun" and (.expired | not))][0].id // empty') || continue
+            id=$(printf '%s\n' "$index" | awk -v r="$run" '$1 == r { print $2; exit }')
             [ -n "$id" ] || continue
             mkdir -p "ci-reruns/$run"
             gh api "/repos/$GITHUB_REPOSITORY/actions/artifacts/$id/zip" > "ci-reruns/$run/a.zip" || continue
@@ -316,12 +328,12 @@ jobs:
         run: |
           set -euo pipefail
           mkdir -p handoffs
+          index=$(scripts/artifact_index.sh porting-handoff) || index=
           runs=$(gh api "/repos/$GITHUB_REPOSITORY/actions/workflows/handoff.yml/runs?status=completed&branch=main&event=workflow_dispatch&per_page=20" \
             --jq '.workflow_runs[].id') || runs=
           printf '%s\n' "$runs" | while read -r run; do
             [ -n "$run" ] || continue
-            id=$(gh api "/repos/$GITHUB_REPOSITORY/actions/runs/$run/artifacts" \
-              --jq '[.artifacts[] | select(.name == "porting-handoff" and (.expired | not))][0].id // empty') || continue
+            id=$(printf '%s\n' "$index" | awk -v r="$run" '$1 == r { print $2; exit }')
             [ -n "$id" ] || continue
             mkdir -p "handoffs/$run"
             gh api "/repos/$GITHUB_REPOSITORY/actions/artifacts/$id/zip" > "handoffs/$run/a.zip" || continue

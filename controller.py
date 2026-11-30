@@ -1165,6 +1165,10 @@ def tick(*, contributions: dict[str, dict], operations: dict[str, dict], consume
         if c.get("active_task")
         or (c["activity"] == "agent_running" and not c.get("pending_publication")))
     pressure = inputs.pressure
+    # The jobs of the write tasks admitted earlier in this tick: they are in
+    # no operation yet, so each one takes its share of the headroom the next
+    # one is admitted against.
+    admitted_jobs = 0
     for _p, _t, kind, c, verb in candidates:
         if c["contribution_id"] in skip:
             continue
@@ -1175,11 +1179,14 @@ def tick(*, contributions: dict[str, dict], operations: dict[str, dict], consume
             if kind in WRITE_KINDS:
                 ok, why = capacity.admit_expensive(
                     pressure or capacity.Pressure(ok=False, reason="no usage data"),
-                    reserved=capacity.reserved_jobs(operations.values()), estimated_jobs=1, policy=policy)
+                    reserved=capacity.reserved_jobs(operations.values()) + admitted_jobs,
+                    estimated_jobs=1, policy=policy)
                 if not ok:
                     rep["deferred"].append({"contribution": c["contribution_id"], "why": why})
                     continue
             slots -= 1
+            if kind in WRITE_KINDS:
+                admitted_jobs += 1
             claimed = c
             ci = evidence.get(claimed.get("last_ci_evidence_id") or "")
             cluster = engine.recorded_failing_job(claimed, ci)[1]
@@ -1213,6 +1220,8 @@ def tick(*, contributions: dict[str, dict], operations: dict[str, dict], consume
             by_id[c["contribution_id"]] = claimed
             if not claimed.get("active_task"):
                 slots += 1
+                if kind in WRITE_KINDS:
+                    admitted_jobs -= 1
                 continue
             aw = claimed["active_task"]
             work = {
