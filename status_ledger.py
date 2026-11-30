@@ -87,6 +87,11 @@ RECORDED_KINDS = {
         "none, the GitHub release of the upstream repository, after the merge and containing "
         "the merge commit, with a linux riscv64 wheel or asset. The pipeline reads the releases "
         "on every run; no human action is needed."),
+    "record_provisioning_resumed": (
+        "Returned this contribution to provisioning: its fork already existed for another "
+        "repository of the same fork network, which GitHub allows only once in the "
+        "organization. The contributions of a network now share that fork, each on branches "
+        "of its own, so the next run provisions this one on it; no human action is needed."),
     "record_names_migrated": ("Recorded this contribution under the current names (the "
                               "planning phase and its plan, or the requested task). Its state, "
                               "revision, and evidence are unchanged."),
@@ -755,6 +760,8 @@ RECORDED_ENTRIES = {
     "record_fields_migrated": "The record of this contribution was updated to the current format.",
     "record_rejections_refunded": "Some rejected patches no longer count against the agent's tries.",
     "record_release_observation_resumed": "The release check of this contribution restarted.",
+    "record_provisioning_resumed": ("The fork setup restarted: this contribution shares the "
+                                    "existing fork of its fork network."),
     "record_names_migrated": "The record of this contribution was updated to the current names.",
 }
 # The pause verbs, in plain words, with what to do.
@@ -811,11 +818,12 @@ def _fork_clash_entry(details: dict, upstream) -> tuple[str, str, list[str]] | N
     held = [f"Contribution `{used}` uses it."] if used else []
     case = clash["case"]
     if case == "same_network":
-        # Reported by provisioning before forks were shared.
+        # Reported by provisioning before forks were shared: the record
+        # migration returns the contribution to provisioning on its own.
         what = (f"The fork `{fork}` already belongs to another contribution." if used
                 else f"The fork `{fork}` already exists for another repository of the same fork network.")
-        return what, ("The contributions of a fork network now share its fork, each on branches "
-                      "of its own: post {resume} to provision this one on it, or {park} to stop."), [
+        return what, ("Nothing to do: the contributions of a fork network share its fork, each on "
+                      "branches of its own, and provisioning restarts by itself."), [
             f"It is a fork of {of}, in the same fork network as {up}; GitHub allows only one "
             "fork per network in the organization."] + held
     if case == "not_a_fork":

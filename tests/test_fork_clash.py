@@ -180,11 +180,10 @@ class TestFolded(unittest.TestCase):
         self.assertIn(f"[`{UP}`](https://github.com/{UP})", text)
         self.assertIn("GitHub allows only one fork per network in the organization", text)
         self.assertIn("luhenry--d2vm/3", text)
-        # A receipt of the clash from before forks were shared: a resume
-        # provisions the contribution on the shared fork.
-        self.assertIn("now share its fork", text)
-        self.assertIn("`/upstreaming resume", text)
-        self.assertIn("`/upstreaming park", text)
+        # A receipt of the clash from before forks were shared: the record
+        # migration resumes provisioning, nothing is asked of anyone.
+        self.assertIn("Nothing to do", text)
+        self.assertIn("provisioning restarts by itself", text)
         self.assertEqual(len([x for x in text.split("\n") if x.startswith("- ")]), 2)
         self.assertEqual(comment_links.linkify(text), text)
         self.assertIn("Observed:", render(staged))

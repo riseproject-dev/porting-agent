@@ -2564,6 +2564,17 @@ def refund_plan_gate(record: dict, events: list[dict], refunded_before: set[int]
     return new, {"returned": returned, "refunded": sorted(refunded), "returned_to": moved}
 
 
+def provisioning_resumed(record: dict) -> dict:
+    """``record`` back in `provisioning.idle` with no pending action: the
+    record migration of a contribution whose provisioning stopped on a fork
+    of its own fork network, before forks were shared
+    (`state.migrate_shared_fork_resume`). Nothing else changes; the caller
+    checks the invariants of the result."""
+    new = copy.deepcopy(record)
+    new.update(activity="idle", pending_human_action=None)
+    return new
+
+
 def release_observation_resumed(record: dict) -> dict:
     """``record`` back in `release_wait.idle` with no pending action: the
     record migration of a contribution that waits for a release contract it
