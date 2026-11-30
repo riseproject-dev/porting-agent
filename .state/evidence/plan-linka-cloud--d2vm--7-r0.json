@@ -1,0 +1,1439 @@
+{
+  "collected_at": "2026-11-30T18:39:00.484934+00:00",
+  "contribution_id": "linka-cloud--d2vm/7",
+  "data": {
+    "ci": {
+      "workflows": [
+        {
+          "actions": [
+            {
+              "name": "actions/checkout",
+              "version": "v3"
+            },
+            {
+              "name": "actions/setup-go",
+              "version": "v2"
+            },
+            {
+              "name": "docker/setup-qemu-action",
+              "version": "v1"
+            },
+            {
+              "name": "docker/setup-buildx-action",
+              "version": "v1"
+            },
+            {
+              "name": "actions/cache",
+              "version": "v3"
+            },
+            {
+              "name": "linka-cloud/free-disk-space",
+              "version": "main"
+            },
+            {
+              "name": "docker/login-action",
+              "version": "v1"
+            },
+            {
+              "name": "crazy-max/ghaction-import-gpg",
+              "version": "v4"
+            }
+          ],
+          "matrix_change_lines": 9,
+          "matrix_excerpt": "  e2e-tests:\n    name: End to end Tests\n    runs-on: ubuntu-latest\n    strategy:\n      matrix:\n        image:\n        - alpine:3.23\n        - ubuntu:22.04\n        - ubuntu:24.04\n        - debian:12\n        - debian:13\n        - centos:8\n        - quay.io/centos/centos:stream10\n        - almalinux:10\n        - rockylinux:9",
+          "origin": "hand_written",
+          "path": ".github/workflows/ci.yaml",
+          "proposed_change": "Sketch for the worker to validate, keeping the shared ubuntu-latest host and its QEMU setup:\n--- a/.github/workflows/ci.yaml\n+++ b/.github/workflows/ci.yaml\n@@ e2e-tests\n       matrix:\n+        platform:\n+        - linux/amd64\n         image:\n         - alpine:3.23\n@@\n         - rockylinux:9\n+        include:\n+        - image: ubuntu:24.04\n+          platform: linux/riscv64\n+        - image: debian:13\n+          platform: linux/riscv64\n@@\n-      run: sudo apt update && sudo apt install -y util-linux udev parted e2fsprogs mount tar extlinux qemu-utils qemu-system ovmf\n+      run: sudo apt update && sudo apt install -y util-linux udev parted e2fsprogs mount tar extlinux qemu-utils qemu-system ovmf qemu-efi-riscv64\n@@\n-      run: E2E_IMAGES=${{ matrix.image }} make e2e\n+      run: E2E_IMAGES=${{ matrix.image }} E2E_PLATFORM=${{ matrix.platform }} make e2e\nThe release list itself is not in a workflow: add \"- riscv64\" under goarch in .goreleaser.yaml, validated by the build job (make build-snapshot).",
+          "runners": [
+            {
+              "custom": false,
+              "label": "ubuntu-latest"
+            }
+          ],
+          "toolchain_setup": [
+            "actions/setup-go@v2 with go-version \"1.25\"",
+            "goreleaser v1.10.1 downloaded by the Makefile (Linux x86_64 tarball)"
+          ]
+        }
+      ]
+    },
+    "contribution_guidelines": {
+      "commit_conventions": {
+        "examples": [
+          "feat: add AlmaLinux and Rocky Linux support",
+          "fix: fix centos / rhel family 8+ grub-bios boot",
+          "arm64 support with grub-efi",
+          "chore(ci): call linter in ci",
+          "templates: improve docker build layers caching",
+          "docs: add CNAME to mkdocs build output",
+          "goreleaser: add brew support"
+        ],
+        "observations": "Titles are short, lower case, imperative or noun phrases with an optional conventional or path style prefix; recent maintainer commits use feat:, fix:, docs: and chore:, older ones use path prefixes (goreleaser:, Makefile:, actions:, templates:, tests:, run/qemu:). No length limit is enforced; keep the title under about 72 characters as 90 percent of the sample does. Because the release changelog drops docs:, tests:, actions:, Makefile:, chore: and goreleaser: titles, a user-visible platform addition should be titled with feat: (for example \"feat: add linux/riscv64 platform support\") so that it appears in the release notes. Bodies are optional; when present they are short bullet lists wrapped near 72 columns, as in the arm64 commit. The maintainer signs off every commit (git commit -s), but merged commits from outside contributors often have no Signed-off-by trailer, so it is not required; adding it matches the maintainer's own style. Separately, he asks contributors for a cryptographically signed (GitHub verified) commit and for one rebased, squashed commit per pull request (#61, #62, #68). Issue references appear as \"closes #N\" in the pull request body or \"to fix #N\" in the title. No CLA and no DCO check exists.",
+        "rules": {
+          "body_line_max_length": null,
+          "body_required": false,
+          "max_commits": 1,
+          "signed_off_by_required": false,
+          "title_capitalization": "lower",
+          "title_max_length": null,
+          "title_prefix_required": false,
+          "title_prefixes": [
+            "feat:",
+            "fix:",
+            "docs:",
+            "chore:",
+            "tests:",
+            "actions:",
+            "goreleaser:",
+            "Makefile:",
+            "templates:",
+            "build:"
+          ],
+          "title_trailing_period": "forbidden"
+        },
+        "sample": {
+          "commits": 100,
+          "range": "7c12ca465af242be41be27c8d049a7672fe79223..7184ff1d93728355fd8c12d75e11ac4b1ef2c6f0 (last 100 non-merge commits of main)"
+        },
+        "sources": [
+          {
+            "finding": "Sample: the last 100 non-merge commits of main (7c12ca4..7184ff1), measured from the checkout with git log --no-merges -100. 94 carry a Signed-off-by trailer (all of the maintainer's); 74 use a \"prefix: \" title; 97 start the subject in lower case; none ends with a period; 13 have a body besides trailers.",
+            "url": "https://github.com/linka-cloud/d2vm/commits/main"
+          },
+          {
+            "finding": "The arm64 precedent is one commit titled \"arm64 support with grub-efi\" with a bulleted body and a Signed-off-by trailer.",
+            "url": "https://github.com/linka-cloud/d2vm/pull/44"
+          },
+          {
+            "finding": "Maintainer request to an outside contributor: rebase, squash and sign the commit.",
+            "url": "https://github.com/linka-cloud/d2vm/pull/62#issuecomment-2751105645"
+          },
+          {
+            "finding": "Maintainer request: squash the commits and sign, linking GitHub's commit signature verification documentation (a cryptographic signature, not the Signed-off-by trailer).",
+            "url": "https://github.com/linka-cloud/d2vm/pull/61#issuecomment-2692369647"
+          },
+          {
+            "finding": "The goreleaser changelog excludes commits whose title starts with docs:, test:, tests:, actions:, Makefile:, chore: or goreleaser:, so only feat:, fix: and unprefixed titles reach the release notes.",
+            "url": "https://github.com/linka-cloud/d2vm/blob/7184ff1d93728355fd8c12d75e11ac4b1ef2c6f0/.goreleaser.yaml"
+          }
+        ],
+        "title_lengths": {
+          "max": 181,
+          "median": 38,
+          "p90": 71
+        }
+      },
+      "contributing": {
+        "documents": [],
+        "instructions": [],
+        "searched": [
+          "CONTRIBUTING.md",
+          "CONTRIBUTING.rst",
+          ".github/CONTRIBUTING.md",
+          ".github/CONTRIBUTING.rst",
+          "docs/contributing*",
+          "docs/content/contributing*",
+          "DEVELOPMENT.md",
+          "README.md (development sections)",
+          "Makefile and .github/workflows/ci.yaml (checks a contribution must pass)"
+        ],
+        "sources": [
+          {
+            "finding": "Root listing: no CONTRIBUTING or DEVELOPMENT file; README.md has no contributing or development section beyond \"From source: make install\".",
+            "url": "https://github.com/linka-cloud/d2vm/tree/7184ff1d93728355fd8c12d75e11ac4b1ef2c6f0"
+          },
+          {
+            "finding": "No CONTRIBUTING file under .github.",
+            "url": "https://github.com/linka-cloud/d2vm/tree/7184ff1d93728355fd8c12d75e11ac4b1ef2c6f0/.github"
+          },
+          {
+            "finding": "The documentation has index.md (a symlink to README.md), full-example.md and the generated reference; no contributing page.",
+            "url": "https://github.com/linka-cloud/d2vm/tree/7184ff1d93728355fd8c12d75e11ac4b1ef2c6f0/docs/content"
+          },
+          {
+            "finding": "De facto contribution checks, enforced on every pull request: make vet, make tests, make test-templates per image, make e2e per image, make check-fmt, make build-snapshot, make docker-build, and the docs-up-to-date job, which runs make docs-up-to-date and fails when docs/content/reference differs from the output of make cli-docs.",
+            "url": "https://github.com/linka-cloud/d2vm/blob/7184ff1d93728355fd8c12d75e11ac4b1ef2c6f0/.github/workflows/ci.yaml"
+          },
+          {
+            "finding": "docs-up-to-date regenerates the CLI reference with ./d2vm docs and runs git diff on docs, excluding docs/content/reference/d2vm_run_qemu.md (its defaults depend on the host).",
+            "url": "https://github.com/linka-cloud/d2vm/blob/7184ff1d93728355fd8c12d75e11ac4b1ef2c6f0/Makefile"
+          }
+        ],
+        "status": "none_found"
+      },
+      "pull_request_template": {
+        "searched": [
+          "PULL_REQUEST_TEMPLATE.md",
+          "pull_request_template.md",
+          ".github/PULL_REQUEST_TEMPLATE.md",
+          ".github/pull_request_template.md",
+          ".github/PULL_REQUEST_TEMPLATE/",
+          "docs/PULL_REQUEST_TEMPLATE.md",
+          "docs/pull_request_template.md"
+        ],
+        "sources": [
+          {
+            "finding": "Root directory listing at the base commit: no pull request template file of either spelling.",
+            "url": "https://github.com/linka-cloud/d2vm/tree/7184ff1d93728355fd8c12d75e11ac4b1ef2c6f0"
+          },
+          {
+            "finding": "The .github directory contains only the workflows directory: no template file and no PULL_REQUEST_TEMPLATE directory.",
+            "url": "https://github.com/linka-cloud/d2vm/tree/7184ff1d93728355fd8c12d75e11ac4b1ef2c6f0/.github"
+          },
+          {
+            "finding": "The docs directory contains CNAME, content and mkdocs.yml only: no template.",
+            "url": "https://github.com/linka-cloud/d2vm/tree/7184ff1d93728355fd8c12d75e11ac4b1ef2c6f0/docs"
+          }
+        ],
+        "status": "none_found",
+        "templates": []
+      },
+      "reviewers": {
+        "expectations": [
+          "Cover every feature change with the e2e tests: add a case or image to the existing tables in e2e/e2e_test.go and the e2e matrix of ci.yaml, so that the built image is booted in QEMU and logged into.",
+          "Keep the change minimal: extend the existing switch statements, templates and helpers, and do not add fields, files or abstractions that the change does not use.",
+          "Do not add a Dockerfile template: one template per distribution family (debian, ubuntu, alpine, centos) covers every architecture.",
+          "Keep existing behavior and defaults for linux/amd64 and linux/arm64 unchanged (backward compatibility is checked).",
+          "Regenerate docs/content/reference with make cli-docs and update the copied flag help in README.md whenever flag help text changes; the docs-up-to-date job fails otherwise.",
+          "Deliver one rebased, squashed commit; the maintainer asks for a cryptographically signed (verified) commit before merging.",
+          "Run make vet, make check-fmt, make tests and the template tests for the touched distributions before review; CI runs them on ubuntu-latest."
+        ],
+        "paths": [
+          {
+            "codeowners": [],
+            "path": ".goreleaser.yaml",
+            "reviewers": [
+              {
+                "expectations": "No review exists on this file; all its changes are the maintainer's own (prefix goreleaser:). Expect the general rules: one squashed, signed commit and a minimal diff. The snapshot build in the CI build job must pass.",
+                "login": "Adphi",
+                "review_urls": [
+                  "https://github.com/linka-cloud/d2vm/pull/69#issuecomment-2798755854",
+                  "https://github.com/linka-cloud/d2vm/pull/62#issuecomment-2751105645"
+                ],
+                "role": "Sole maintainer; reviews and merges every pull request"
+              }
+            ]
+          },
+          {
+            "codeowners": [],
+            "path": "Makefile",
+            "reviewers": [
+              {
+                "expectations": "Makefile targets are what CI calls; changes there are the maintainer's own (prefix Makefile:). Keep existing target names and behavior for amd64 unchanged.",
+                "login": "Adphi",
+                "review_urls": [
+                  "https://github.com/linka-cloud/d2vm/pull/69#issuecomment-2798755854",
+                  "https://github.com/linka-cloud/d2vm/pull/90#discussion_r3138544004"
+                ],
+                "role": "Sole maintainer; reviews and merges every pull request"
+              }
+            ]
+          },
+          {
+            "codeowners": [],
+            "path": "Dockerfile",
+            "reviewers": [
+              {
+                "expectations": "Changed by the maintainer only (extlinux guard in #44). Minimal change, default amd64 image unchanged.",
+                "login": "Adphi",
+                "review_urls": [
+                  "https://github.com/linka-cloud/d2vm/pull/90#discussion_r3138544004",
+                  "https://github.com/linka-cloud/d2vm/pull/62#issuecomment-2751105645"
+                ],
+                "role": "Sole maintainer; reviews and merges every pull request"
+              }
+            ]
+          },
+          {
+            "codeowners": [],
+            "path": ".github/workflows/ci.yaml",
+            "reviewers": [
+              {
+                "expectations": "Accepted a three line external CI change (#69) without requests. Expects new behavior to be exercised by the e2e job matrix; keep every job on the existing ubuntu-latest plus QEMU setup.",
+                "login": "Adphi",
+                "review_urls": [
+                  "https://github.com/linka-cloud/d2vm/pull/69#issuecomment-2798755854",
+                  "https://github.com/linka-cloud/d2vm/pull/90#pullrequestreview-4153252466"
+                ],
+                "role": "Sole maintainer; reviews and merges every pull request"
+              }
+            ]
+          },
+          {
+            "codeowners": [],
+            "path": "e2e/e2e_test.go",
+            "reviewers": [
+              {
+                "expectations": "Requires that feature changes are covered here: add a case to the existing test table or image list instead of a separate test, and remove skips that the change makes obsolete.",
+                "login": "Adphi",
+                "review_urls": [
+                  "https://github.com/linka-cloud/d2vm/pull/90#pullrequestreview-4153252466",
+                  "https://github.com/linka-cloud/d2vm/pull/72#issuecomment-2902309677"
+                ],
+                "role": "Sole maintainer; reviews and merges every pull request"
+              }
+            ]
+          },
+          {
+            "codeowners": [],
+            "path": "config_test.go",
+            "reviewers": [
+              {
+                "expectations": "Template tests (TestConfig) are run per image in CI; a template change must keep them passing for every image of the matrix.",
+                "login": "Adphi",
+                "review_urls": [
+                  "https://github.com/linka-cloud/d2vm/pull/90#pullrequestreview-4153252466",
+                  "https://github.com/linka-cloud/d2vm/pull/66#issuecomment-2792089275"
+                ],
+                "role": "Sole maintainer; reviews and merges every pull request"
+              }
+            ]
+          },
+          {
+            "codeowners": [],
+            "path": "README.md",
+            "reviewers": [
+              {
+                "expectations": "README embeds the CLI help; it is updated together with the flags in the same commit (as in #44). Documentation-only commits use the docs: prefix.",
+                "login": "Adphi",
+                "review_urls": [
+                  "https://github.com/linka-cloud/d2vm/pull/90#pullrequestreview-4153252466",
+                  "https://github.com/linka-cloud/d2vm/pull/62#issuecomment-2751105645"
+                ],
+                "role": "Sole maintainer; reviews and merges every pull request"
+              }
+            ]
+          },
+          {
+            "codeowners": [],
+            "path": "docs/content/reference/*",
+            "reviewers": [
+              {
+                "expectations": "Generated by make cli-docs and checked by the docs-up-to-date job; regenerate, never hand edit, and do not commit host-dependent defaults of d2vm_run_qemu.md.",
+                "login": "Adphi",
+                "review_urls": [
+                  "https://github.com/linka-cloud/d2vm/pull/90#pullrequestreview-4153252466",
+                  "https://github.com/linka-cloud/d2vm/pull/69#issuecomment-2798755854"
+                ],
+                "role": "Sole maintainer; reviews and merges every pull request"
+              }
+            ]
+          },
+          {
+            "codeowners": [],
+            "path": "builder.go",
+            "reviewers": [
+              {
+                "expectations": "Keep the change minimal and free of unused code; extend the existing structure instead of adding parallel code. He removed added fields that were not needed (#90) and asks for backward compatible behavior (#62).",
+                "login": "Adphi",
+                "review_urls": [
+                  "https://github.com/linka-cloud/d2vm/pull/90#discussion_r3122664792",
+                  "https://github.com/linka-cloud/d2vm/pull/62#pullrequestreview-2673873629"
+                ],
+                "role": "Sole maintainer; reviews and merges every pull request"
+              }
+            ]
+          },
+          {
+            "codeowners": [],
+            "path": "cmd/d2vm/flags.go",
+            "reviewers": [
+              {
+                "expectations": "Flag validation and help text; keep defaults for amd64 and arm64 unchanged and regenerate the CLI docs when help text changes.",
+                "login": "Adphi",
+                "review_urls": [
+                  "https://github.com/linka-cloud/d2vm/pull/90#pullrequestreview-4153252466",
+                  "https://github.com/linka-cloud/d2vm/pull/90#discussion_r3138544004"
+                ],
+                "role": "Sole maintainer; reviews and merges every pull request"
+              }
+            ]
+          },
+          {
+            "codeowners": [],
+            "path": "grub_efi.go",
+            "reviewers": [
+              {
+                "expectations": "Bootloader behavior changes must be covered by e2e (grub cases); keep distribution checks in the existing helper functions.",
+                "login": "Adphi",
+                "review_urls": [
+                  "https://github.com/linka-cloud/d2vm/pull/90#pullrequestreview-4153252466",
+                  "https://github.com/linka-cloud/d2vm/pull/90#discussion_r3138544004"
+                ],
+                "role": "Sole maintainer; reviews and merges every pull request"
+              }
+            ]
+          },
+          {
+            "codeowners": [],
+            "path": "dockerfile.go",
+            "reviewers": [
+              {
+                "expectations": "One template per distribution family; do not register additional templates.",
+                "login": "Adphi",
+                "review_urls": [
+                  "https://github.com/linka-cloud/d2vm/pull/90#discussion_r3122700928",
+                  "https://github.com/linka-cloud/d2vm/pull/90#discussion_r3122692903"
+                ],
+                "role": "Sole maintainer; reviews and merges every pull request"
+              }
+            ]
+          },
+          {
+            "codeowners": [],
+            "path": "convert.go",
+            "reviewers": [
+              {
+                "expectations": "Reuse existing helpers (he pointed #62 to an existing function); no behavior change for existing platforms.",
+                "login": "Adphi",
+                "review_urls": [
+                  "https://github.com/linka-cloud/d2vm/pull/62#pullrequestreview-2673873629",
+                  "https://github.com/linka-cloud/d2vm/pull/90#discussion_r3138544004"
+                ],
+                "role": "Sole maintainer; reviews and merges every pull request"
+              }
+            ]
+          },
+          {
+            "codeowners": [],
+            "path": "templates/*",
+            "reviewers": [
+              {
+                "expectations": "Do not create new template files; extend the existing debian, ubuntu, alpine and centos templates with the smallest possible change, following the uname -m expressions already used for arm64.",
+                "login": "Adphi",
+                "review_urls": [
+                  "https://github.com/linka-cloud/d2vm/pull/90#discussion_r3122692903",
+                  "https://github.com/linka-cloud/d2vm/pull/90#discussion_r3138544004"
+                ],
+                "role": "Sole maintainer; reviews and merges every pull request"
+              }
+            ]
+          },
+          {
+            "codeowners": [],
+            "path": "pkg/qemu/*",
+            "reviewers": [
+              {
+                "expectations": "No review exists on these files (derived from linuxkit). The e2e test boots images through this package, so a new architecture case must be exercised by e2e.",
+                "login": "Adphi",
+                "review_urls": [
+                  "https://github.com/linka-cloud/d2vm/pull/90#pullrequestreview-4153252466",
+                  "https://github.com/linka-cloud/d2vm/pull/72#issuecomment-2902309677"
+                ],
+                "role": "Sole maintainer; reviews and merges every pull request"
+              }
+            ]
+          },
+          {
+            "codeowners": [],
+            "path": "cmd/d2vm/run/qemu.go",
+            "reviewers": [
+              {
+                "expectations": "Mirrors pkg/qemu defaults; keep both in sync and regenerate docs if flag help changes.",
+                "login": "Adphi",
+                "review_urls": [
+                  "https://github.com/linka-cloud/d2vm/pull/90#pullrequestreview-4153252466",
+                  "https://github.com/linka-cloud/d2vm/pull/90#discussion_r3138544004"
+                ],
+                "role": "Sole maintainer; reviews and merges every pull request"
+              }
+            ]
+          }
+        ],
+        "searched": [
+          "CODEOWNERS",
+          ".github/CODEOWNERS",
+          "docs/CODEOWNERS (none exists)",
+          "list_pull_requests state=all with merged_by (every merged PR was merged by Adphi)",
+          "pull_request_read get_reviews, get_review_comments, get_comments on #90, #72, #69, #68, #66, #63, #62, #61, #44",
+          "git log --format=%an -- <each allowed path> (all changes by Adphi except #69 on ci.yaml and small template fixes)"
+        ],
+        "sources": [
+          {
+            "finding": "Changes requested: the e2e tests need to cover the change.",
+            "url": "https://github.com/linka-cloud/d2vm/pull/90#pullrequestreview-4153252466"
+          },
+          {
+            "finding": "One template for a whole distribution family; no new template file.",
+            "url": "https://github.com/linka-cloud/d2vm/pull/90#discussion_r3122692903"
+          },
+          {
+            "finding": "On dockerfile.go: \"We want only one template per distribution family\".",
+            "url": "https://github.com/linka-cloud/d2vm/pull/90#discussion_r3122700928"
+          },
+          {
+            "finding": "\"We want minimal changes here, so the existing one.\"",
+            "url": "https://github.com/linka-cloud/d2vm/pull/90#discussion_r3138544004"
+          },
+          {
+            "finding": "Unneeded additions are asked to be removed: \"I don't see why it is needed\".",
+            "url": "https://github.com/linka-cloud/d2vm/pull/90#discussion_r3122664792"
+          },
+          {
+            "finding": "Request for an e2e test case for a new feature, pointing at the test table in e2e/e2e_test.go.",
+            "url": "https://github.com/linka-cloud/d2vm/pull/72#issuecomment-2902309677"
+          },
+          {
+            "finding": "Changes requested for backward compatibility, with a concrete code suggestion.",
+            "url": "https://github.com/linka-cloud/d2vm/pull/62#pullrequestreview-2673873629"
+          },
+          {
+            "finding": "Rebase, squash and sign the commit before merge.",
+            "url": "https://github.com/linka-cloud/d2vm/pull/62#issuecomment-2751105645"
+          },
+          {
+            "finding": "Squash the commits and sign.",
+            "url": "https://github.com/linka-cloud/d2vm/pull/61#issuecomment-2692369647"
+          },
+          {
+            "finding": "Sign your commit (GitHub verified signature) before merge.",
+            "url": "https://github.com/linka-cloud/d2vm/pull/68#issuecomment-2797756352"
+          },
+          {
+            "finding": "External CI workflow change merged with thanks and no requests.",
+            "url": "https://github.com/linka-cloud/d2vm/pull/69#issuecomment-2798755854"
+          },
+          {
+            "finding": "Merged despite a CI template test failure that he attributed to the GitHub environment.",
+            "url": "https://github.com/linka-cloud/d2vm/pull/66#issuecomment-2792089275"
+          },
+          {
+            "finding": "The docs-up-to-date job and the e2e matrix are the automated part of his review bar.",
+            "url": "https://github.com/linka-cloud/d2vm/blob/7184ff1d93728355fd8c12d75e11ac4b1ef2c6f0/.github/workflows/ci.yaml"
+          }
+        ],
+        "status": "found"
+      },
+      "series_requirements": [
+        {
+          "description": "A feature change must be covered by the end-to-end tests in e2e/e2e_test.go, as the maintainer requires in review.",
+          "id": "e2e-coverage",
+          "paths": [
+            "e2e/e2e_test.go"
+          ],
+          "source_url": "https://github.com/linka-cloud/d2vm/pull/90#pullrequestreview-4153252466"
+        },
+        {
+          "description": "Changed flag help text must be regenerated into the CLI reference and README; the docs-up-to-date CI job fails otherwise.",
+          "id": "cli-reference-docs",
+          "paths": [
+            "docs/content/reference/*",
+            "README.md"
+          ],
+          "source_url": "https://github.com/linka-cloud/d2vm/blob/7184ff1d93728355fd8c12d75e11ac4b1ef2c6f0/.github/workflows/ci.yaml"
+        }
+      ]
+    },
+    "contribution_id": "linka-cloud--d2vm/7",
+    "dependency_graph": {
+      "assessment": "The project graph does not contain d2vm: the identity-name search for \"d2vm\" or \"linka\" returns only two unrelated PyPI packages (adafruit-blinka, recordlinkage), and the exact-name and purl queries return no binding. The graph therefore provides no direct, transitive or reverse dependency edges for this project; this is a missing project, not an empty dependency graph, and no edge is inferred from it. The graph holds Debian-format (Ubuntu resolute), PyPI and Maven packages and no Go module graph. The dependency audit is taken from the checkout instead: go.mod lists 17 direct and 34 indirect Go modules, all pure Go, built with CGO_ENABLED=0, and the tree cross-compiles to linux/riscv64. The graph was used for what it does hold: the fourth query confirms that the run-time host tools the README and Dockerfile require (util-linux, udev, parted, kpartx, e2fsprogs, dosfstools, mount, tar, qemu-utils, cryptsetup-bin, docker.io, golang-go) and the guest and boot packages a riscv64 port needs (grub-common, grub2-common, grub-efi-riscv64, grub-efi-riscv64-bin, linux-image-virtual, linux-image-generic, qemu-system-riscv, qemu-system-misc, qemu-efi-riscv64, opensbi) all exist as riscv64 binary packages in Ubuntu resolute. extlinux is absent for riscv64 (amd64 only), consistent with the x86-only syslinux bootloader and the existing uname -m guard in the Dockerfile. Build versus run time: the Go modules are build dependencies; the listed host tools and docker are run-time dependencies; QEMU, OVMF and the riscv64 firmware are optional (d2vm run qemu and the e2e tests). Reverse dependencies are unknown from the graph; d2vm is an end-user tool.",
+      "canonical_project": "linka-cloud/d2vm (Go module go.linka.cloud/d2vm)",
+      "query": {
+        "additional_queries": [
+          "PREFIX c: <https://purl.org/packagegraph/ontology/core#> SELECT ?s ?n WHERE { ?s c:identityName ?n . FILTER(?n IN (\"d2vm\",\"go.linka.cloud/d2vm\",\"github.com/linka-cloud/d2vm\",\"linka-cloud/d2vm\",\"golang-go.linka-d2vm\")) } LIMIT 20",
+          "PREFIX c: <https://purl.org/packagegraph/ontology/core#> SELECT ?s ?n WHERE { ?s c:purl ?n . FILTER(CONTAINS(LCASE(STR(?n)),\"d2vm\")) } LIMIT 20",
+          "PREFIX c: <https://purl.org/packagegraph/ontology/core#> SELECT ?n ?s WHERE { ?s c:identityName ?n . FILTER(?n IN (\"qemu-utils\",\"qemu-system-misc\",\"qemu-system-riscv\",\"grub-efi-riscv64-bin\",\"grub-efi-riscv64\",\"grub-common\",\"grub2-common\",\"extlinux\",\"parted\",\"kpartx\",\"e2fsprogs\",\"dosfstools\",\"cryptsetup-bin\",\"util-linux\",\"udev\",\"mount\",\"tar\",\"qemu-efi-riscv64\",\"u-boot-qemu\",\"opensbi\",\"linux-image-virtual\",\"linux-image-generic\",\"golang-go\",\"docker.io\")) FILTER(CONTAINS(STR(?s),\"/riscv64/\")) } ORDER BY ?n LIMIT 100"
+        ],
+        "query": "PREFIX c: <https://purl.org/packagegraph/ontology/core#> SELECT ?s ?n WHERE { ?s c:identityName ?n . FILTER(CONTAINS(LCASE(?n),\"d2vm\") || CONTAINS(LCASE(?n),\"linka\")) } LIMIT 20"
+      },
+      "result": {
+        "exact_name_and_purl_queries": {
+          "head": {
+            "vars": [
+              "s",
+              "n"
+            ]
+          },
+          "results": {
+            "bindings": []
+          }
+        },
+        "project_resolution": {
+          "head": {
+            "vars": [
+              "s",
+              "n"
+            ]
+          },
+          "results": {
+            "bindings": [
+              {
+                "n": {
+                  "type": "literal",
+                  "value": "adafruit-blinka"
+                },
+                "s": {
+                  "type": "uri",
+                  "value": "https://packagegraph.github.io/d/pkg/pypi/index/any/adafruit-blinka"
+                }
+              },
+              {
+                "n": {
+                  "type": "literal",
+                  "value": "recordlinkage"
+                },
+                "s": {
+                  "type": "uri",
+                  "value": "https://packagegraph.github.io/d/pkg/pypi/index/any/recordlinkage"
+                }
+              }
+            ]
+          }
+        },
+        "riscv64_host_and_guest_packages": {
+          "head": {
+            "vars": [
+              "n",
+              "s"
+            ]
+          },
+          "results": {
+            "bindings": [
+              {
+                "n": {
+                  "type": "literal",
+                  "value": "cryptsetup-bin"
+                },
+                "s": {
+                  "type": "uri",
+                  "value": "https://packagegraph.github.io/d/pkg/debian/resolute/riscv64/cryptsetup-bin"
+                }
+              },
+              {
+                "n": {
+                  "type": "literal",
+                  "value": "docker.io"
+                },
+                "s": {
+                  "type": "uri",
+                  "value": "https://packagegraph.github.io/d/pkg/debian/resolute/riscv64/docker.io"
+                }
+              },
+              {
+                "n": {
+                  "type": "literal",
+                  "value": "dosfstools"
+                },
+                "s": {
+                  "type": "uri",
+                  "value": "https://packagegraph.github.io/d/pkg/debian/resolute/riscv64/dosfstools"
+                }
+              },
+              {
+                "n": {
+                  "type": "literal",
+                  "value": "e2fsprogs"
+                },
+                "s": {
+                  "type": "uri",
+                  "value": "https://packagegraph.github.io/d/pkg/debian/resolute/riscv64/e2fsprogs"
+                }
+              },
+              {
+                "n": {
+                  "type": "literal",
+                  "value": "golang-go"
+                },
+                "s": {
+                  "type": "uri",
+                  "value": "https://packagegraph.github.io/d/pkg/debian/resolute/riscv64/golang-go"
+                }
+              },
+              {
+                "n": {
+                  "type": "literal",
+                  "value": "grub-common"
+                },
+                "s": {
+                  "type": "uri",
+                  "value": "https://packagegraph.github.io/d/pkg/debian/resolute/riscv64/grub-common"
+                }
+              },
+              {
+                "n": {
+                  "type": "literal",
+                  "value": "grub-efi-riscv64"
+                },
+                "s": {
+                  "type": "uri",
+                  "value": "https://packagegraph.github.io/d/pkg/debian/resolute/riscv64/grub-efi-riscv64"
+                }
+              },
+              {
+                "n": {
+                  "type": "literal",
+                  "value": "grub-efi-riscv64-bin"
+                },
+                "s": {
+                  "type": "uri",
+                  "value": "https://packagegraph.github.io/d/pkg/debian/resolute/riscv64/grub-efi-riscv64-bin"
+                }
+              },
+              {
+                "n": {
+                  "type": "literal",
+                  "value": "grub2-common"
+                },
+                "s": {
+                  "type": "uri",
+                  "value": "https://packagegraph.github.io/d/pkg/debian/resolute/riscv64/grub2-common"
+                }
+              },
+              {
+                "n": {
+                  "type": "literal",
+                  "value": "kpartx"
+                },
+                "s": {
+                  "type": "uri",
+                  "value": "https://packagegraph.github.io/d/pkg/debian/resolute/riscv64/kpartx"
+                }
+              },
+              {
+                "n": {
+                  "type": "literal",
+                  "value": "linux-image-generic"
+                },
+                "s": {
+                  "type": "uri",
+                  "value": "https://packagegraph.github.io/d/pkg/debian/resolute/riscv64/linux-image-generic"
+                }
+              },
+              {
+                "n": {
+                  "type": "literal",
+                  "value": "linux-image-virtual"
+                },
+                "s": {
+                  "type": "uri",
+                  "value": "https://packagegraph.github.io/d/pkg/debian/resolute/riscv64/linux-image-virtual"
+                }
+              },
+              {
+                "n": {
+                  "type": "literal",
+                  "value": "mount"
+                },
+                "s": {
+                  "type": "uri",
+                  "value": "https://packagegraph.github.io/d/pkg/debian/resolute/riscv64/mount"
+                }
+              },
+              {
+                "n": {
+                  "type": "literal",
+                  "value": "opensbi"
+                },
+                "s": {
+                  "type": "uri",
+                  "value": "https://packagegraph.github.io/d/pkg/debian/resolute/riscv64/opensbi"
+                }
+              },
+              {
+                "n": {
+                  "type": "literal",
+                  "value": "parted"
+                },
+                "s": {
+                  "type": "uri",
+                  "value": "https://packagegraph.github.io/d/pkg/debian/resolute/riscv64/parted"
+                }
+              },
+              {
+                "n": {
+                  "type": "literal",
+                  "value": "qemu-efi-riscv64"
+                },
+                "s": {
+                  "type": "uri",
+                  "value": "https://packagegraph.github.io/d/pkg/debian/resolute/riscv64/qemu-efi-riscv64"
+                }
+              },
+              {
+                "n": {
+                  "type": "literal",
+                  "value": "qemu-system-misc"
+                },
+                "s": {
+                  "type": "uri",
+                  "value": "https://packagegraph.github.io/d/pkg/debian/resolute/riscv64/qemu-system-misc"
+                }
+              },
+              {
+                "n": {
+                  "type": "literal",
+                  "value": "qemu-system-riscv"
+                },
+                "s": {
+                  "type": "uri",
+                  "value": "https://packagegraph.github.io/d/pkg/debian/resolute/riscv64/qemu-system-riscv"
+                }
+              },
+              {
+                "n": {
+                  "type": "literal",
+                  "value": "qemu-utils"
+                },
+                "s": {
+                  "type": "uri",
+                  "value": "https://packagegraph.github.io/d/pkg/debian/resolute/riscv64/qemu-utils"
+                }
+              },
+              {
+                "n": {
+                  "type": "literal",
+                  "value": "tar"
+                },
+                "s": {
+                  "type": "uri",
+                  "value": "https://packagegraph.github.io/d/pkg/debian/resolute/riscv64/tar"
+                }
+              },
+              {
+                "n": {
+                  "type": "literal",
+                  "value": "udev"
+                },
+                "s": {
+                  "type": "uri",
+                  "value": "https://packagegraph.github.io/d/pkg/debian/resolute/riscv64/udev"
+                }
+              },
+              {
+                "n": {
+                  "type": "literal",
+                  "value": "util-linux"
+                },
+                "s": {
+                  "type": "uri",
+                  "value": "https://packagegraph.github.io/d/pkg/debian/resolute/riscv64/util-linux"
+                }
+              }
+            ]
+          }
+        }
+      },
+      "success": true,
+      "tool": "project_graph_query"
+    },
+    "ecosystem_report": {
+      "status": "absent"
+    },
+    "expected_revision": 0,
+    "highlights": [
+      "d2vm is a Go CLI that converts Docker images into bootable Linux VM disk images; one maintainer (Adphi).",
+      "No riscv64 today: releases ship amd64 and arm64 binaries, and the code rejects any platform but linux/amd64 and linux/arm64.",
+      "No upstream riscv64 issue or pull request exists; the arm64 addition (PR #44) is the precedent to follow.",
+      "The unchanged tree already cross-compiles to a static linux/riscv64 binary; Go 1.25 and all dependencies support it.",
+      "Decision: develop. Add the linux/riscv64 platform (grub-efi), template and QEMU cases, and the goreleaser riscv64 target.",
+      "Next: implement as one squashed commit with e2e coverage on the existing ubuntu-latest plus QEMU CI host."
+    ],
+    "history": [],
+    "maintainers": [
+      {
+        "name": "Philippe-Adrien Nousse (Adphi)",
+        "role": "Sole maintainer, reviewer, merger and release owner. Member of the linka-cloud organization, author of 143 of 155 commits, merged every pull request and published every release including v0.4.0. No CODEOWNERS or governance file exists, so this role is established from the commit history, the merged_by field of all merged pull requests and his reviews.",
+        "sources": [
+          "https://github.com/linka-cloud/d2vm/commits/main",
+          "https://github.com/linka-cloud/d2vm/pull/90#pullrequestreview-4153252466",
+          "https://github.com/linka-cloud/d2vm/pull/62#pullrequestreview-2673873629",
+          "https://github.com/linka-cloud/d2vm/pull/44",
+          "https://github.com/linka-cloud/d2vm/releases/tag/v0.4.0"
+        ]
+      }
+    ],
+    "project": {
+      "build_and_test": "Build: make .build (go generate ./... then CGO_ENABLED=0 go build ./cmd/d2vm), make install, make docker-build (Dockerfile: golang:1.25 builder, ubuntu:20.04 runtime), make build-snapshot / make build / make release (goreleaser). Test: make vet, make check-fmt, make tests (go test with sudo on the root package, skipping TestConfig), make test-templates IMAGE=<image> (TestConfig per distribution image), make e2e E2E_IMAGES=<image> (builds the Docker image, converts images and boots them in QEMU), make docs-up-to-date. CI: .github/workflows/ci.yaml jobs tests, templates-tests (8 images), e2e-tests (9 images), docs-up-to-date, build, build-image on pull requests to main, plus release and release-image on v* tags; all on ubuntu-latest.",
+      "build_systems": [
+        "go (modules, Go 1.25)",
+        "make",
+        "goreleaser v1.10.1",
+        "docker build",
+        "mkdocs-material (docs)"
+      ],
+      "languages": [
+        "Go",
+        "Dockerfile",
+        "Shell",
+        "Makefile"
+      ],
+      "release_channels": [
+        {
+          "evidence": ".goreleaser.yaml builds goos linux, windows, darwin for goarch amd64 and arm64 only; the generated Homebrew formula for v0.4.0 references only d2vm_v0.4.0_{linux,darwin}_{amd64,arm64}.tar.gz.",
+          "kind": "github_release",
+          "name": "linka-cloud/d2vm GitHub releases (goreleaser archives)",
+          "riscv64": "absent",
+          "url": "https://github.com/linka-cloud/d2vm/releases"
+        },
+        {
+          "evidence": "Docker Hub API: tags latest and v0.4.0 contain one image, linux/amd64 (digest sha256:736f2927...). The image is not multi-architecture; arm64 is not published either.",
+          "kind": "container_image",
+          "name": "linkacloud/d2vm (Docker Hub)",
+          "riscv64": "absent",
+          "url": "https://hub.docker.com/r/linkacloud/d2vm"
+        },
+        {
+          "evidence": "Formula generated by GoReleaser with on_macos and on_linux blocks for arm64 and amd64; a consumer of the GitHub release archives, with no riscv64 selector.",
+          "kind": "other",
+          "name": "Homebrew tap linka-cloud/homebrew-tap (Formula/d2vm.rb)",
+          "riscv64": "not_applicable",
+          "url": "https://github.com/linka-cloud/homebrew-tap"
+        },
+        {
+          "evidence": "Source module served by proxy.golang.org up to v0.4.0 through the vanity import go.linka.cloud/d2vm; no per-architecture artifact. go install builds it for riscv64 (cross-build verified).",
+          "kind": "go_module",
+          "name": "go.linka.cloud/d2vm",
+          "riscv64": "not_applicable",
+          "url": "https://pkg.go.dev/go.linka.cloud/d2vm"
+        }
+      ],
+      "riscv64_toolchain": "Go: GOOS=linux GOARCH=riscv64 is a supported port; since Go 1.23 it requires the RVA20U64 mandatory extensions (go.dev/wiki/MinimumRequirements). The project uses Go 1.25 (go.mod, Dockerfile, CI); the golang:1.25 image lists linux/riscv64. No cgo (CGO_ENABLED=0), no assembly, no architecture build tags in the repository; golang.org/x/sys v0.40.0 supports riscv64. Verified: CGO_ENABLED=0 GOOS=linux GOARCH=riscv64 go build ./cmd/d2vm on the unchanged tree yields a statically linked RISC-V ELF. goreleaser documents riscv64 as a goarch value. Boot toolchain: GRUB 2.12 provides the riscv64-efi target (Debian 13 grub-efi-riscv64-bin 2.12-9, Ubuntu noble grub-efi-riscv64-bin, Alpine 3.23 grub-efi 2.12-r8 for riscv64); QEMU provides qemu-system-riscv64 with EDK2 (qemu-efi-riscv64) or U-Boot firmware."
+    },
+    "proposal": {
+      "admission_class": "architecture_correctness",
+      "allowed_paths": [
+        ".goreleaser.yaml",
+        "Makefile",
+        "Dockerfile",
+        ".github/workflows/ci.yaml",
+        "e2e/e2e_test.go",
+        "config_test.go",
+        "README.md",
+        "docs/content/reference/*",
+        "builder.go",
+        "cmd/d2vm/flags.go",
+        "grub_efi.go",
+        "dockerfile.go",
+        "convert.go",
+        "templates/*",
+        "pkg/qemu/*",
+        "cmd/d2vm/run/qemu.go"
+      ],
+      "architecture_precedent": "Nearest precedent: arm64 (PR #44). Rows to follow: goarch \"- arm64\" in .goreleaser.yaml; case \"linux/arm64\", \"linux/aarch64\" in builder.go and cmd/d2vm/flags.go; the uname -m ARCH expressions in templates/debian.Dockerfile and templates/ubuntu.Dockerfile; case \"arm64\"/\"aarch64\" in pkg/qemu/qemu.go and cmd/d2vm/run/qemu.go. CI topology: shared host. All jobs run on ubuntu-latest and Linux architectures are not split across runners; docker/setup-qemu-action is already installed for emulation and arm64 has no CI row at all. Recommendation: keep the shared ubuntu-latest host and exercise riscv64 through the existing QEMU setup (cross-platform docker build with --platform linux/riscv64 and a qemu-system-riscv64 boot in e2e). ubuntu-24.04-riscv is not recommended: there is no native per-architecture topology and no incompatibility with the shared path is documented. If emulated e2e proves too slow for the 2 minute boot timeout, the fallback is a longer timeout for the riscv64 case, not a different runner.",
+      "build_and_dependencies": "Go 1.25 module, CGO_ENABLED=0, no cgo, no assembly, no architecture build tags in the repository. Direct dependencies (go-containerregistry, hcloud-go, pkg/sftp, logrus, cobra, pflag, testify, sparsecat, go.linka.cloud/console, multierr, x/crypto, x/sys, datasize, go-humanize, color, uuid, godotenv) are pure Go; the tree cross-compiles to linux/riscv64 unchanged (verified locally with go 1.26.11: static RISC-V ELF). go generate cross-builds two embedded sparsecat helpers for linux amd64 and arm64 (Hetzner targets), independent of the host. Host tools at run time: docker, util-linux, udev, parted, kpartx, e2fsprogs, dosfstools, mount, tar, qemu-utils, cryptsetup-bin are packaged for riscv64 in Ubuntu (project graph, resolute); extlinux is x86 only and already guarded. Guest packages: Debian 13 has linux-image-riscv64 and grub-efi-riscv64-bin; Ubuntu 24.04 has linux-image-virtual and grub-efi-riscv64-bin for riscv64; Alpine 3.23 has linux-lts and grub-efi for riscv64 but no linux-virt. Guest base images with riscv64: ubuntu:22.04/24.04, debian:13, alpine:3.23; without: debian:12, almalinux:10, rockylinux:9, centos. CI downloads goreleaser v1.10.1 for Linux x86_64 and the linkacloud/mkdocs-material image, both run on the x86 host only. Not a Python project: no PyPI or RISE index settings apply.",
+      "contribution_rules": "No CONTRIBUTING file, no pull request template, no CODEOWNERS, no CLA, no DCO check. License Apache-2.0 with a license header in Go, Makefile and Dockerfile sources. De facto rules from reviews: e2e coverage for features, minimal changes, one rebased and squashed commit, a verified commit signature requested by the maintainer, CLI docs regenerated. Commit titles are lower case with an optional prefix (feat:, fix:, docs:, chore:).",
+      "decision": "develop",
+      "existing_riscv64_work": "None upstream: no issue, pull request, commit, branch (almalinux-rockylinux, cleanup-grub-cmdline, docs, gh-pages, main, qemu-mac, one dependabot branch) or CI job mentions riscv64.",
+      "fork_guards": "None. No job has a github.repository condition. Docker Hub login, GPG import and release steps are conditioned on tag refs or refs/heads/main, and the workflow only triggers on v* tags and pull requests to main, so a pull request in a fork runs tests, e2e, docs-up-to-date, build (snapshot) and build-image without secrets. Tests, template tests and e2e are skipped by a git diff guard unless the last commit changes Go files or templates. The workflow uses linka-cloud/free-disk-space@main, an unpinned action from the same organization.",
+      "path_coverage": [
+        {
+          "area": "build",
+          "assessment": ".goreleaser.yaml holds the goarch list (amd64, arm64) used by make build-snapshot, make build and make release; riscv64 is added there. Makefile: the .build target is architecture neutral (CGO_ENABLED=0 go build); GORELEASER_URL is fixed to the Linux x86_64 tarball, which is correct for the x86 CI host and only matters when releasing from a riscv64 machine; the e2e target may need a platform argument. Dockerfile: builder golang:1.25, runtime ubuntu:20.04 and docker:dind all list linux/riscv64 and extlinux is already guarded by uname -m, so it is expected to build unchanged; it is listed in case a riscv64 build of the image shows a missing package. go.mod and go.sum need no change (pure Go, cross-build verified).",
+          "paths": [
+            ".goreleaser.yaml",
+            "Makefile",
+            "Dockerfile"
+          ]
+        },
+        {
+          "area": "test",
+          "assessment": "e2e/e2e_test.go converts images through the Docker image and boots them with pkg/qemu using OVMF for EFI; a riscv64 case needs a platform argument, the riscv64 firmware and a longer boot timeout under emulation. config_test.go (TestConfig) renders and builds the templates for docker.Pull(Arch) and may need a riscv64-capable image list. ci.yaml carries the e2e and template matrices and the apt package list (qemu-system, ovmf) that a riscv64 e2e entry extends (qemu-efi-riscv64 or u-boot-qemu, opensbi). Makefile e2e passes -images only. docker_image_test.go hardcodes linux/amd64 for a scratch test image and needs no change. docs.yaml is not architecture dependent.",
+          "paths": [
+            "e2e/e2e_test.go",
+            "config_test.go",
+            ".github/workflows/ci.yaml",
+            "Makefile"
+          ]
+        },
+        {
+          "area": "release",
+          "assessment": "The release job of ci.yaml (tag v*) runs make release, which runs goreleaser with .goreleaser.yaml: adding riscv64 to goarch makes the tag build publish a linux_riscv64 archive, checksum and signature with no workflow change (goreleaser skips os/arch pairs Go does not support, to be confirmed with make build-snapshot in the build job, which runs on pull requests). The brews section generates the Homebrew formula from amd64 and arm64 archives; the worker must confirm in snapshot mode that an extra linux riscv64 archive does not break it. The release-image job pushes a single amd64 image and is not changed. ci.yaml is listed for the release graph and because the build job is the validation of this change.",
+          "paths": [
+            ".goreleaser.yaml",
+            ".github/workflows/ci.yaml"
+          ]
+        },
+        {
+          "area": "packaging",
+          "assessment": "Packaging is the goreleaser archive definition (name template with Os and Arch, completions, LICENCE, README) and the Dockerfile of the linkacloud/d2vm image. The archive template already handles any GOARCH. The image is published for amd64 only, with no multi-architecture manifest even for arm64, so a riscv64 image is out of scope; the Dockerfile is listed only so that it stays buildable on riscv64. go.mod is the module metadata and needs no change. The Homebrew formula lives in linka-cloud/homebrew-tap and is generated.",
+          "paths": [
+            ".goreleaser.yaml",
+            "Dockerfile"
+          ]
+        },
+        {
+          "area": "documentation",
+          "assessment": "README.md embeds the --platform and --bootloader help text and an install snippet that maps uname -m to amd64 or arm64; docs/content/index.md is a symlink to README.md. docs/content/reference is generated by make cli-docs and checked by the docs-up-to-date job, so changed flag help (supported platforms, default bootloader per platform, --arch examples) must be regenerated in the same commit, as PR #44 did.",
+          "paths": [
+            "README.md",
+            "docs/content/reference/*"
+          ]
+        },
+        {
+          "area": "native_sources",
+          "assessment": "Architecture switches: builder.go NewBuilder maps the platform to the grub arch (x86_64, arm64) and rejects others; cmd/d2vm/flags.go validateFlags does the same and picks the default bootloader (grub-efi only on non-x86); grub_efi.go passes --target=<arch>-efi (riscv64-efi exists in GRUB 2.12). templates/debian.Dockerfile and ubuntu.Dockerfile choose packages with uname -m (amd64 else arm64) and debian hardcodes linux-image-amd64; templates/alpine.Dockerfile installs linux-virt, absent on Alpine riscv64; templates/centos.Dockerfile hardcodes grub2-efi-x64 and its base images have no riscv64 build, so it only needs to keep working. dockerfile.go and convert.go are listed in case the templates need the target architecture as template data instead of uname -m. pkg/qemu/qemu.go and cmd/d2vm/run/qemu.go select the default QEMU architecture, machine, CPU and firmware for x86_64, aarch64 and s390x only. grub.go, grub_bios.go and syslinux.go already refuse non-x86 architectures and need no change; cmd/d2vm/run/util.go and hetzner.go embed sparsecat for Hetzner server types (x86, arm) and need none; there is no assembly and no cgo.",
+          "paths": [
+            "builder.go",
+            "cmd/d2vm/flags.go",
+            "grub_efi.go",
+            "dockerfile.go",
+            "convert.go",
+            "templates/*",
+            "pkg/qemu/*",
+            "cmd/d2vm/run/qemu.go"
+          ]
+        }
+      ],
+      "rationale": "d2vm has no riscv64 support and no upstream discussion of it, but nothing blocks it and a bounded patch on the arm64 precedent adds it. Verified: the module is pure Go built with CGO_ENABLED=0 and the unchanged tree cross-compiles to a static linux/riscv64 binary; Go 1.25 supports linux/riscv64; every base image of the Dockerfile lists riscv64. What is missing is architecture handling in the source and the release list: (1) .goreleaser.yaml builds goarch amd64 and arm64 only, so no riscv64 release archive exists; (2) version.go sets the default platform to runtime.GOOS/GOARCH, and validateFlags in cmd/d2vm/flags.go and NewBuilder in builder.go reject every platform except linux/amd64 and linux/arm64, so a riscv64 binary fails its default build and convert commands with \"unexpected platform\"; (3) the debian and ubuntu templates map uname -m to amd64 or arm64 only (grub-efi-${ARCH}-bin, linux-image-amd64), and the alpine template installs linux-virt, which Alpine does not build for riscv64 (linux-lts is); (4) pkg/qemu and d2vm run qemu know x86_64, aarch64 and s390x only. The arm64 support (PR #44, one commit by the maintainer) is the exact template: a platform case, grub-efi as the only bootloader, per-architecture package names in the templates, and documentation updates. Debian 13, Ubuntu 22.04+ and Alpine publish riscv64 kernels and grub-efi for riscv64, and grub-install --target=riscv64-efi --removable matches the existing EFI path, so the same flow applies. The class is architecture_correctness: a missing architecture case in the project's own source, with the matching release list entry. The maintainer has stated no position on RISC-V; he welcomes pull requests for unsupported targets (#74) but requires e2e coverage, minimal changes and a single squashed commit, which the scope below allows. The Docker Hub image is amd64 only (not even arm64) and is built with plain docker build, so a riscv64 image has no precedent and is left out. CI stays on the shared ubuntu-latest host with the QEMU setup it already installs; no native riscv64 runner is proposed because the project has no per-architecture runner topology.",
+      "release_coverage": "GitHub releases (goreleaser): linux, darwin and windows on amd64 and arm64; no riscv64 (.goreleaser.yaml goarch list; the v0.4.0 Homebrew formula references only amd64 and arm64 archives). Docker Hub linkacloud/d2vm: linux/amd64 only. Homebrew tap: generated from the amd64 and arm64 archives. Go module go.linka.cloud/d2vm: source only.",
+      "release_graph": "ci.yaml, on tag push v*: release (needs tests, templates-tests, docs-up-to-date, build, e2e-tests) imports the GPG key and runs make build then make release (goreleaser: archives, checksums, signatures, GitHub release, Homebrew formula push with REPOSITORIES_ACCESS_TOKEN); release-image (needs tests, docs-up-to-date, build-image, e2e-tests) logs in to Docker Hub and runs make docker-build and make docker-push. docs.yaml, on tag push: builds and force pushes the mkdocs site to gh-pages. On pull requests the build job runs make build-snapshot (goreleaser snapshot, no secrets), which validates the goarch change.",
+      "risks": [
+        "The maintainer has never been asked about RISC-V; he may consider it out of his support matrix. Mitigation: the patch mirrors his own arm64 commit and keeps existing behavior unchanged.",
+        "He requires e2e coverage, but emulated riscv64 e2e on ubuntu-latest is slow: the guest image build runs under qemu-user and the boot under TCG, while the e2e test cancels after 2 minutes. The riscv64 case may need a longer timeout and a reduced image list.",
+        "goreleaser is pinned to v1.10.1 (2022). Its handling of a riscv64 goarch with windows and darwin goos and with the brews section must be confirmed by make build-snapshot and make release-snapshot; if the brew step rejects the extra archive, the build may need an ignore entry or the formula a filter.",
+        "RISC-V UEFI boot in QEMU needs firmware that the current qemu package options (a single -bios path) may not express; pkg/qemu may need a small option for pflash or a kernel image.",
+        "Alpine has no linux-virt for riscv64, and Debian 12 and the RHEL family images have no riscv64 build, so riscv64 support covers a subset of the distributions; this must be documented rather than worked around.",
+        "The maintainer asks for a cryptographically signed commit; the submission must be able to provide a verified signature.",
+        "Upstream activity is low (last commit May 2026, CI idle since); review may take time."
+      ],
+      "target_matrix": "Host: a linux/riscv64 d2vm release binary (static, Go 1.25, RVA20U64 baseline). Guest platform linux/riscv64 with the grub-efi bootloader only (as arm64), for the distributions that publish riscv64 images, kernels and GRUB: Ubuntu 24.04 (and 22.04), Debian 13, Alpine 3.23 (linux-lts). CentOS, Rocky and AlmaLinux stay amd64/arm64 only. d2vm run qemu gains a riscv64 architecture (machine virt, UEFI firmware from qemu-efi-riscv64 or U-Boot from u-boot-qemu). Hetzner and VirtualBox runners are not applicable."
+    },
+    "research": {
+      "blogs": {
+        "coverage": {
+          "complete": true,
+          "scope": "Route: read-only web extension (fetch_content / web_search) for non-GitHub hosts. The organization site, web search for project posts and announcements, and the GitHub release notes of all 8 releases."
+        },
+        "findings": "The project publishes no blog and no announcements beyond generated GitHub release notes. Web search returns only the repository, Docker Hub, pkg.go.dev and the third-party article that inspired the tool. None discusses architecture support.",
+        "justification": "Discovery from the authoritative sources (README, documentation site, organization page) and a web search shows that neither the project nor the organization runs a blog or announcement channel; the organization page has no blog route. Release notes, the only announcement-like text, were read and contain no architecture discussion.",
+        "queries": [
+          "fetch_content https://linka.cloud and https://linka.cloud/blog",
+          "web_search \"\\\"d2vm\\\" \\\"docker to virtual machine\\\" linka cloud blog\"",
+          "web_search \"d2vm linka-cloud riscv64\"",
+          "get_release_by_tag v0.4.0 and list_releases (release notes)"
+        ],
+        "sources": [
+          {
+            "finding": "The organization site serves a JavaScript application shell with no blog or news content; https://linka.cloud/blog returns the same shell.",
+            "url": "https://linka.cloud"
+          },
+          {
+            "finding": "Release notes are the goreleaser generated changelog (commit titles). v0.4.0 of 2026-01-22 lists AlmaLinux and Rocky support, hostname, dns and add-host flags; no architecture item.",
+            "url": "https://github.com/linka-cloud/d2vm/releases/tag/v0.4.0"
+          },
+          {
+            "finding": "The third-party article the README credits as inspiration. It covers the syslinux x86 flow only and predates the project; it is not a project announcement.",
+            "url": "https://iximiuz.com/en/posts/from-docker-container-to-bootable-linux-disk-image/"
+          }
+        ],
+        "status": "not_applicable"
+      },
+      "ci_history": {
+        "coverage": {
+          "complete": true,
+          "scope": "Route: github-authenticated MCP server (read-only, authenticated). Both workflow files in full, the workflow list, all workflow runs the API still retains (5), the history of the workflow, goreleaser and Dockerfile paths, and a local cross-build of the unchanged tree for linux/riscv64."
+        },
+        "findings": "CI is a single hand-written workflow on ubuntu-latest (amd64) only. Linux architectures are not split across runners: there is one shared x86 host with QEMU user emulation installed, and arm64 is not exercised at all. The tests, template tests and e2e steps only run when Go files or templates changed in the last commit. The build job runs goreleaser in snapshot mode on every pull request, so a goarch change is validated on a fork PR without secrets. Release jobs need the tag trigger plus Docker Hub, GPG and repository secrets and cannot run on a fork. Verified locally: the unchanged tree cross-compiles to a static linux/riscv64 ELF with CGO_ENABLED=0.",
+        "queries": [
+          "actions_list list_workflows linka-cloud/d2vm",
+          "actions_list list_workflow_runs linka-cloud/d2vm (5 retained runs)",
+          "actions_list list_workflow_jobs run 25119211167",
+          "read .github/workflows/ci.yaml and .github/workflows/docs.yaml at 7184ff1",
+          "git log -- .github/workflows .goreleaser.yaml Dockerfile",
+          "pull_request_read get_files #69",
+          "local check: CGO_ENABLED=0 GOOS=linux GOARCH=riscv64 go build ./cmd/d2vm on a copy of the checkout"
+        ],
+        "sources": [
+          {
+            "finding": "Tests and Build: triggers on tag push v* and on pull_request to main. Jobs tests, templates-tests (matrix of 8 images), e2e-tests (matrix of 9 images), docs-up-to-date, build (make check-fmt, make build-snapshot through goreleaser), build-image (make docker-build), release and release-image (tags only). Every job runs on ubuntu-latest; docker/setup-qemu-action@v1 and setup-buildx-action@v1 are installed in the test, build and image jobs. There is no architecture matrix, no per-architecture runner and no github.repository guard. Secrets are only used behind tag or main conditions, so pull requests from forks run fully.",
+            "url": "https://github.com/linka-cloud/d2vm/blob/7184ff1d93728355fd8c12d75e11ac4b1ef2c6f0/.github/workflows/ci.yaml"
+          },
+          {
+            "finding": "Docs: on tag push only, builds the mkdocs site in a container and force pushes gh-pages. Not architecture dependent.",
+            "url": "https://github.com/linka-cloud/d2vm/blob/7184ff1d93728355fd8c12d75e11ac4b1ef2c6f0/.github/workflows/docs.yaml"
+          },
+          {
+            "finding": "Latest successful run of Tests and Build (pull request #91, 2026-04-29): the pipeline is green on main's parent state. The per-job listing returned no data through the API, so job level detail comes from the workflow file.",
+            "url": "https://github.com/linka-cloud/d2vm/actions/runs/25119211167"
+          },
+          {
+            "finding": "Run for the open PR #92 (2026-05-07), cancelled on its second attempt; no run exists after it. CI has been idle since May 2026.",
+            "url": "https://github.com/linka-cloud/d2vm/actions/runs/25481904130"
+          },
+          {
+            "finding": "Dependabot PR #88 run failed (2026-03-05); a dependency bump, not architecture related.",
+            "url": "https://github.com/linka-cloud/d2vm/actions/runs/22701649537"
+          },
+          {
+            "finding": "make tests runs go generate and go test with sudo on the root package; make test-templates runs TestConfig for one image; make e2e builds the Docker image and runs ./e2e with -images; make build-snapshot and make release download goreleaser v1.10.1 for Linux x86_64 and run it; make docs-up-to-date regenerates docs/content/reference and fails on a diff.",
+            "url": "https://github.com/linka-cloud/d2vm/blob/7184ff1d93728355fd8c12d75e11ac4b1ef2c6f0/Makefile"
+          },
+          {
+            "finding": "The only workflow change by an outside contributor: three lines adding make vet to the tests job.",
+            "url": "https://github.com/linka-cloud/d2vm/pull/69"
+          }
+        ],
+        "status": "searched"
+      },
+      "documentation": {
+        "coverage": {
+          "complete": true,
+          "scope": "The whole documentation of the repository at 7184ff1: README.md, the generated CLI reference in docs/content/reference, docs/content/full-example.md, mkdocs.yml, plus a search of the tree for contribution, governance and architecture documents."
+        },
+        "findings": "The documentation names two platforms, linux/amd64 and linux/arm64, in the flag help text that is duplicated in README.md and in the generated docs/content/reference pages. There is no architecture support policy, no contributing guide and no governance document. A riscv64 platform changes the flag help and therefore README.md and the generated reference.",
+        "queries": [
+          "read README.md (docs/content/index.md is a symlink to it)",
+          "ls docs/content docs/content/reference; read docs/mkdocs.yml",
+          "get_file_contents linka-cloud/d2vm / and .github (directory listings)",
+          "find CONTRIBUTING*, DEVELOPMENT*, CODEOWNERS, GOVERNANCE*, PULL_REQUEST_TEMPLATE* in the checkout (none)",
+          "git grep -niE \"arm64|amd64|aarch64|x86_64|riscv|GOARCH|uname|platform\" in the checkout"
+        ],
+        "sources": [
+          {
+            "finding": "States status alpha, \"Only building Linux Virtual Machine images is supported\", the supported guest distributions (Ubuntu, Debian, Alpine, CentOS, Rocky, AlmaLinux), host prerequisites (docker, util-linux, udev, parted, e2fsprogs, dosfstools, mount, tar, extlinux, qemu-utils, cryptsetup), install paths (Docker image, Homebrew tap, release tarball with an ARCH expression that only knows amd64 and arm64, make install). Embeds the --platform and --bootloader help text: \"defaults to syslinux on amd64 and grub-efi on arm64\".",
+            "url": "https://github.com/linka-cloud/d2vm/blob/7184ff1d93728355fd8c12d75e11ac4b1ef2c6f0/README.md"
+          },
+          {
+            "finding": "Generated CLI reference (make cli-docs). Carries the same --platform and --bootloader flag help, so any change to that help text must regenerate these files; CI job docs-up-to-date enforces it.",
+            "url": "https://github.com/linka-cloud/d2vm/blob/7184ff1d93728355fd8c12d75e11ac4b1ef2c6f0/docs/content/reference/d2vm_build.md"
+          },
+          {
+            "finding": "mkdocs-material site published at d2vm.linka.cloud from the docs directory; no contributing or architecture page.",
+            "url": "https://github.com/linka-cloud/d2vm/blob/7184ff1d93728355fd8c12d75e11ac4b1ef2c6f0/docs/mkdocs.yml"
+          },
+          {
+            "finding": "Root and .github listings: no CONTRIBUTING, DEVELOPMENT, CODEOWNERS, GOVERNANCE, SECURITY or pull request template file exists; .github holds only workflows.",
+            "url": "https://github.com/linka-cloud/d2vm"
+          }
+        ],
+        "status": "searched"
+      },
+      "ecosystem_report": {
+        "coverage": {
+          "complete": true,
+          "scope": "Route: github-authenticated MCP server (read-only, authenticated). The full project-reports directory listing and the full projects.yml registry of riseproject-dev/sw-ecosystem at revision 91c6708e9e1809a43e4db100a31b46ed9b403164, searched for the repository, the project name and synonyms."
+        },
+        "findings": "No ecosystem report exists for d2vm. Reports exist for three of its dependencies (Go, golang.org/x/sys, go-containerregistry) and support the audit that the Go side has no riscv64 blocker.",
+        "justification": "The complete listing of project-reports and the complete projects.yml at revision 91c6708e9e1809a43e4db100a31b46ed9b403164 were read and contain no entry for linka-cloud/d2vm, its name or a synonym. The absence is verified, and the upstream research was done in full from primary sources instead.",
+        "queries": [
+          "get_file_contents riseproject-dev/sw-ecosystem project-reports (directory listing, all names read)",
+          "get_file_contents riseproject-dev/sw-ecosystem projects.yml, searched for d2vm, linka, docker2vm, docker-to-vm (no match)",
+          "read related reports project-reports/go.md, go-containerregistry.md, golang-org-x-sys.md"
+        ],
+        "sources": [
+          {
+            "finding": "The directory has no d2vm report: alphabetically cyclonedds.md is followed by dart.md, and no file name contains d2vm or linka.",
+            "url": "https://github.com/riseproject-dev/sw-ecosystem/tree/91c6708e9e1809a43e4db100a31b46ed9b403164/project-reports"
+          },
+          {
+            "finding": "The registry (172 kB) contains no entry, repo URL or synonym matching d2vm, linka-cloud, linka, docker2vm or docker-to-vm.",
+            "url": "https://github.com/riseproject-dev/sw-ecosystem/blob/91c6708e9e1809a43e4db100a31b46ed9b403164/projects.yml"
+          },
+          {
+            "finding": "Related dependency report: Go is rated green for riscv64/linux. Used as background for the toolchain audit only.",
+            "url": "https://github.com/riseproject-dev/sw-ecosystem/blob/91c6708e9e1809a43e4db100a31b46ed9b403164/project-reports/go.md"
+          },
+          {
+            "finding": "Related dependency report: golang.org/x/sys is rated green for riscv64/linux; it is a direct dependency of d2vm.",
+            "url": "https://github.com/riseproject-dev/sw-ecosystem/blob/91c6708e9e1809a43e4db100a31b46ed9b403164/project-reports/golang-org-x-sys.md"
+          },
+          {
+            "finding": "Related dependency report: go-containerregistry is a pure Go library; it is a direct dependency of d2vm.",
+            "url": "https://github.com/riseproject-dev/sw-ecosystem/blob/91c6708e9e1809a43e4db100a31b46ed9b403164/project-reports/go-containerregistry.md"
+          }
+        ],
+        "status": "not_applicable"
+      },
+      "mailing_lists": {
+        "coverage": {
+          "complete": true,
+          "scope": "Every community channel the project names in its README, documentation site configuration and organization page, plus a web search for a list or forum."
+        },
+        "findings": "The project has no mailing list. All recorded discussion happens in GitHub issues and pull requests, which were read in full.",
+        "justification": "The project documentation, the documentation site configuration and the organization page name no mailing list or forum, and a web search finds none. The only non-GitHub channel ever advertised was a Matrix chat room whose badge the maintainer removed from the README in the latest commit; it is not an archived list. The channel is absent, not skipped.",
+        "queries": [
+          "read README.md and docs/mkdocs.yml for community channels",
+          "git show 7184ff1 (docs: remove Matrix chat badge from README)",
+          "web_search \"linka-cloud d2vm mailing list OR discussion OR matrix\""
+        ],
+        "sources": [
+          {
+            "finding": "The README names no mailing list, forum or discussion board. Its only chat link, a Matrix room badge, was removed by the latest commit 7184ff1 (docs: remove Matrix chat badge from README).",
+            "url": "https://github.com/linka-cloud/d2vm/blob/7184ff1d93728355fd8c12d75e11ac4b1ef2c6f0/README.md"
+          },
+          {
+            "finding": "The site lists two social links only: the GitHub organization and the Docker Hub organization.",
+            "url": "https://github.com/linka-cloud/d2vm/blob/7184ff1d93728355fd8c12d75e11ac4b1ef2c6f0/docs/mkdocs.yml"
+          },
+          {
+            "finding": "The published site still links the Matrix room #d2vm:linka.cloud, a chat room with no public archive to search, and no mailing list.",
+            "url": "https://d2vm.linka.cloud/"
+          }
+        ],
+        "status": "not_applicable"
+      },
+      "maintainer_reviews": {
+        "coverage": {
+          "complete": true,
+          "scope": "Route: github-authenticated MCP server (read-only, authenticated). Every review, review thread and maintainer comment on the pull requests from outside contributors since 2025 and on the arm64 precedent; authorship of the full commit history; code owner files."
+        },
+        "findings": "The project has one maintainer, reviewer and release owner: Philippe-Adrien Nousse (Adphi), a member of the linka-cloud organization, author of 143 of 155 commits and the merger of every pull request. There is no CODEOWNERS file. His stated constraints, from reviews: feature changes need e2e coverage; keep changes minimal; do not add unused code; one Dockerfile template per distribution family; deliver one rebased, squashed commit with a verified signature. He has never commented on RISC-V. He is responsive to small, well-scoped pull requests (merged in a day) and replaces large external feature PRs with his own implementation (#90 to #91).",
+        "queries": [
+          "git log --format=\"%an\" | sort | uniq -c (143 of 155 commits by Adphi)",
+          "pull_request_read get_reviews / get_review_comments / get_comments for #90, #72, #69, #68, #66, #63, #62, #61, #44",
+          "list_pull_requests merged_by field for all merged PRs",
+          "find CODEOWNERS in root, .github, docs (none)"
+        ],
+        "sources": [
+          {
+            "finding": "Adphi, CHANGES_REQUESTED on #90: \"The e2e tests need to cover this changes\", with a pointer to the e2e skip he wanted removed.",
+            "url": "https://github.com/linka-cloud/d2vm/pull/90#pullrequestreview-4153252466"
+          },
+          {
+            "finding": "Adphi on a new template file: \"Don't create a specific rocky template. We want only one template for the whole RHEL family\". A new architecture must extend the existing per-family templates, not add files.",
+            "url": "https://github.com/linka-cloud/d2vm/pull/90#discussion_r3122692903"
+          },
+          {
+            "finding": "Adphi: \"We want minimal changes here, so the existing one.\"",
+            "url": "https://github.com/linka-cloud/d2vm/pull/90#discussion_r3138544004"
+          },
+          {
+            "finding": "Adphi suggests deleting added fields: \"I don't see why it is needed\". Unused or speculative code is rejected.",
+            "url": "https://github.com/linka-cloud/d2vm/pull/90#discussion_r3122664792"
+          },
+          {
+            "finding": "Adphi on #72: \"Can you please add an e2e test case for the feature ?\" with a link to the test table in e2e/e2e_test.go. The PR has stayed open since.",
+            "url": "https://github.com/linka-cloud/d2vm/pull/72#issuecomment-2902309677"
+          },
+          {
+            "finding": "Adphi on #62: \"can you please rebase, squash and sign the commit ?\"",
+            "url": "https://github.com/linka-cloud/d2vm/pull/62#issuecomment-2751105645"
+          },
+          {
+            "finding": "Adphi on #61: \"Can you please squash the commits and sign\", linking the GitHub commit signature verification documentation.",
+            "url": "https://github.com/linka-cloud/d2vm/pull/61#issuecomment-2692369647"
+          },
+          {
+            "finding": "Adphi on #68 after approving: \"can you please sign your commit ?\" with the same link; merged once signed.",
+            "url": "https://github.com/linka-cloud/d2vm/pull/68#issuecomment-2797756352"
+          },
+          {
+            "finding": "Adphi requests changes on #62 for a backward compatibility reason and proposes concrete replacement code; he approves after the author reuses an existing helper.",
+            "url": "https://github.com/linka-cloud/d2vm/pull/62#pullrequestreview-2673873629"
+          },
+          {
+            "finding": "Adphi closes #63 politely because it touched code that is unused by the current implementation.",
+            "url": "https://github.com/linka-cloud/d2vm/pull/63#issuecomment-2763228608"
+          },
+          {
+            "finding": "Adphi merges the external CI change #69 with thanks and no requests.",
+            "url": "https://github.com/linka-cloud/d2vm/pull/69#issuecomment-2798755854"
+          },
+          {
+            "finding": "Adphi merges #66 although template tests failed on GitHub, noting they pass in his environment and that he would fix CI later: CI flakiness is tolerated when the change is clearly right.",
+            "url": "https://github.com/linka-cloud/d2vm/pull/66#issuecomment-2792089275"
+          }
+        ],
+        "status": "searched"
+      },
+      "release_repositories": {
+        "coverage": {
+          "complete": true,
+          "scope": "Every publication target of the release path: GitHub releases (goreleaser), the separate Homebrew tap repository, the Docker Hub image, and the Go module proxy; plus the base images of the published image."
+        },
+        "findings": "Releases are cut by the tag-triggered jobs of ci.yaml: make release runs goreleaser (GitHub release archives for linux, darwin and windows on amd64 and arm64, checksums, GPG signatures, Homebrew formula pushed to linka-cloud/homebrew-tap) and make docker-push pushes a single amd64 image built with plain docker image build. riscv64 is absent from the GitHub release and from Docker Hub. The Homebrew tap is a generated consumer of the release archives. Adding riscv64 to the goreleaser goarch list is the release change; the Docker image has no multi-architecture precedent and stays out of scope.",
+        "queries": [
+          "read .goreleaser.yaml at 7184ff1",
+          "get_file_contents linka-cloud/homebrew-tap Formula/d2vm.rb",
+          "list_releases linka-cloud/d2vm; get_release_by_tag v0.4.0",
+          "fetch_content https://hub.docker.com/v2/repositories/linkacloud/d2vm/tags?page_size=4",
+          "fetch_content https://proxy.golang.org/go.linka.cloud/d2vm/@v/list",
+          "fetch_content Docker Hub tag manifests: library/golang:1.25, ubuntu:20.04, docker:dind"
+        ],
+        "sources": [
+          {
+            "finding": "goreleaser builds ./cmd/d2vm with CGO_ENABLED=0 for goos linux, windows, darwin and goarch amd64, arm64; archives carry LICENCE, README.md and completions; artifacts are GPG signed; a brews section writes Formula/d2vm.rb to linka-cloud/homebrew-tap.",
+            "url": "https://github.com/linka-cloud/d2vm/blob/7184ff1d93728355fd8c12d75e11ac4b1ef2c6f0/.goreleaser.yaml"
+          },
+          {
+            "finding": "Generated by GoReleaser for version 0.4.0. It references d2vm_v0.4.0_darwin_arm64, darwin_amd64, linux_arm64 and linux_amd64 tarballs: the release ships amd64 and arm64 only, and no riscv64 archive.",
+            "url": "https://github.com/linka-cloud/homebrew-tap/blob/bccb3fe5b1e039ba71be00d6010193b2a1ff93c8/Formula/d2vm.rb"
+          },
+          {
+            "finding": "Latest release, 2026-01-22, published by Adphi. Eight releases exist since v0.1.0-rc1 (2022).",
+            "url": "https://github.com/linka-cloud/d2vm/releases/tag/v0.4.0"
+          },
+          {
+            "finding": "Docker Hub linkacloud/d2vm: tags latest and v0.4.0 hold a single linux/amd64 image. The image is not multi-architecture; not even arm64 is published.",
+            "url": "https://hub.docker.com/v2/repositories/linkacloud/d2vm/tags?page_size=4"
+          },
+          {
+            "finding": "The Go module go.linka.cloud/d2vm is served by the module proxy up to v0.4.0; a source channel with no per-architecture artifact.",
+            "url": "https://proxy.golang.org/go.linka.cloud/d2vm/@v/list"
+          },
+          {
+            "finding": "The builder base image golang:1.25 lists linux/riscv64. The runtime base ubuntu:20.04 and docker:dind (source of the docker CLI copied into the image) list linux/riscv64 too, so the Dockerfile has no base image blocker.",
+            "url": "https://hub.docker.com/v2/repositories/library/golang/tags/1.25"
+          }
+        ],
+        "status": "searched"
+      },
+      "tracking_issue": {
+        "coverage": {
+          "complete": true,
+          "scope": "Route: github-authenticated MCP server (read-only, authenticated). Full frozen description from the task file, the live issue body, all issue comments (zero), and the history file (zero steering items, zero timeline entries)."
+        },
+        "findings": "The request is a plain upstreaming request for linka-cloud/d2vm with no package list, no target branch (so the default branch main at 7184ff1 is used) and no notes. The history file holds no steering and no earlier work: this is generation 0, revision 0. Nothing in the issue constrains or widens the scope, so the plan follows the upstream evidence only.",
+        "queries": [
+          "issue_read get riseproject-dev/porting-agent#7",
+          "issue_read get_comments riseproject-dev/porting-agent#7",
+          "read /tmp/gh-aw/agent/task.json context.tracking_issue.description (immutable snapshot)",
+          "read /tmp/gh-aw/agent/history.json (steering and timeline)"
+        ],
+        "sources": [
+          {
+            "finding": "The request names the upstream repository https://github.com/linka-cloud/d2vm and leaves Packages, Upstream target branch and Additional notes empty. The live issue has the label upstreaming-request and no comments, so there is no steering, no follow-up link and no newer information than the description.",
+            "url": "https://github.com/riseproject-dev/porting-agent/issues/7"
+          }
+        ],
+        "status": "searched"
+      },
+      "upstream_issues": {
+        "coverage": {
+          "complete": true,
+          "scope": "Route: github-authenticated MCP server (read-only, authenticated). The complete issue corpus of linka-cloud/d2vm: all 42 issues, open and closed, listed in one page with no further page, every title read; the architecture and boot related issues (#40, #25, #74) read with all comments."
+        },
+        "findings": "There is no riscv64 issue, request or discussion in the upstream tracker, open or closed. The only architecture history is arm64 (#40, closed by #44 in September 2023). The maintainer has never accepted or rejected a RISC-V proposal, so there is no stated position; his general position on unsupported targets is that pull requests are welcome (#74).",
+        "queries": [
+          "list_issues linka-cloud/d2vm (all states, perPage 100; totalCount 42, hasNextPage false)",
+          "search_issues repo:linka-cloud/d2vm riscv",
+          "search_issues riscv64",
+          "search_issues rv64",
+          "search_issues RISC-V",
+          "search_issues architecture",
+          "search_issues arm64",
+          "search_issues aarch64",
+          "search_issues platform",
+          "search_issues s390x ppc64le",
+          "search_issues goreleaser",
+          "search_issues multi-arch (rate limited; covered by reading all 42 issue titles from the complete listing)",
+          "issue_read get + get_comments #40, #25, #74, #77",
+          "git grep -niE \"riscv|rv64\" in the checkout at 7184ff1 (no match)"
+        ],
+        "sources": [
+          {
+            "finding": "ARM64 EFI support, opened and closed by the maintainer Adphi: \"Add arm64 EFI Boot support using grub-efi-arm64\", depends on #25, closed by PR #44. No comments. This is the only architecture issue in the tracker and the precedent for a new platform.",
+            "url": "https://github.com/linka-cloud/d2vm/issues/40"
+          },
+          {
+            "finding": "EFI boot support. The maintainer answered a user in 2023 that it was not planned because he had no time and no immediate use for it; he implemented it himself a month later (PR #43). Shows that features land when the maintainer needs them or receives a pull request.",
+            "url": "https://github.com/linka-cloud/d2vm/issues/25"
+          },
+          {
+            "finding": "Support for UEFI with Grub2. The maintainer states that grub-efi already exists, that distributions outside the support matrix may fail, and that \"pull requests are more than welcome\". Led to the external PR #90 and its replacement #91.",
+            "url": "https://github.com/linka-cloud/d2vm/issues/74"
+          },
+          {
+            "finding": "Open general proposal (entrypoint, docker-compose). Not architecture related; read to confirm.",
+            "url": "https://github.com/linka-cloud/d2vm/issues/77"
+          },
+          {
+            "finding": "Listing of all 42 issues. No title or body mentions RISC-V, riscv64 or rv64; the keyword searches for riscv, rv64 and RISC-V return zero results (the semantic search returns only #40 for riscv64, an arm64 issue).",
+            "url": "https://github.com/linka-cloud/d2vm/issues"
+          }
+        ],
+        "status": "searched"
+      },
+      "upstream_pull_requests": {
+        "coverage": {
+          "complete": true,
+          "scope": "Route: github-authenticated MCP server (read-only, authenticated). The complete pull request corpus (open, merged, closed unmerged), every title read across both pages; the arm64 precedent #44 read with its file list; every externally authored or reviewed pull request since 2025 read with reviews, review threads and conversation."
+        },
+        "findings": "No riscv64 pull request exists in any state. The arm64 precedent (#44) is a single self-merged commit that touched the platform switch, the bootloader, the templates, the Dockerfile and the documentation together, and shipped without CI coverage. Later external feature PRs show the current bar: Adphi requires e2e coverage for feature changes (#90, #72), minimal diffs and one template per distribution family (#90), and a rebased, squashed, signed single commit (#61, #62, #68). Small CI changes from outsiders are merged quickly (#69).",
+        "queries": [
+          "list_pull_requests linka-cloud/d2vm state=all perPage=100 page 1 (PRs #92 to #31) and page 2 with perPage 40 (PRs #30 to #1); a further page is empty",
+          "search_pull_requests repo:linka-cloud/d2vm riscv",
+          "search_pull_requests riscv64",
+          "search_pull_requests rv64",
+          "search_pull_requests RISC-V",
+          "search_pull_requests architecture",
+          "search_pull_requests arm64",
+          "search_pull_requests aarch64",
+          "search_pull_requests platform",
+          "search_pull_requests s390x ppc64le",
+          "search_pull_requests multi-arch",
+          "search_pull_requests goreleaser",
+          "pull_request_read get, get_files, get_reviews, get_comments #44",
+          "pull_request_read get_reviews, get_comments, get_review_comments #90, #72, #69, #68, #66, #63, #62, #61, #73",
+          "git show --stat d54b3f9 (the commit of PR #44) in the checkout"
+        ],
+        "sources": [
+          {
+            "finding": "arm64 support with grub-efi, by Adphi, merged by Adphi 23 minutes after opening with no review. One commit, 29 files: adds the --platform flag (linux/amd64, linux/arm64), the platform to arch switch in builder.go, the arch parameter of BootloaderProvider.New, grub-install --target=<arch>-efi, the uname -m expressions in the debian and ubuntu templates, the extlinux guard in the Dockerfile, a second embedded sparsecat binary, README and docs/content/reference updates. It did not add arm64 to CI or to the e2e tests.",
+            "url": "https://github.com/linka-cloud/d2vm/pull/44"
+          },
+          {
+            "finding": "Fat32 boot partition and GRUB-EFI support by Adphi (merged). The EFI boot path that arm64 and a riscv64 port depend on.",
+            "url": "https://github.com/linka-cloud/d2vm/pull/43"
+          },
+          {
+            "finding": "External feature PR (Rocky 10 GRUB-EFI), closed unmerged in favor of the maintainer's own #91 after review. The review shows what Adphi asks: e2e coverage, no unused code, one template per distribution family, minimal changes.",
+            "url": "https://github.com/linka-cloud/d2vm/pull/90"
+          },
+          {
+            "finding": "The maintainer's replacement of #90, merged within an hour, two commits with feat: and fix: prefixes.",
+            "url": "https://github.com/linka-cloud/d2vm/pull/91"
+          },
+          {
+            "finding": "External feature PR (rootfs options), still open since May 2025 because the requested e2e test case was never added.",
+            "url": "https://github.com/linka-cloud/d2vm/pull/72"
+          },
+          {
+            "finding": "External CI change (chore(ci): call linter in ci) touching .github/workflows/ci.yaml, merged by Adphi the next day without change requests.",
+            "url": "https://github.com/linka-cloud/d2vm/pull/69"
+          },
+          {
+            "finding": "External change, merged after a changes-requested review and a request to rebase, squash and sign the commit.",
+            "url": "https://github.com/linka-cloud/d2vm/pull/62"
+          },
+          {
+            "finding": "No pull request mentions riscv, riscv64, rv64 or RISC-V in any state.",
+            "url": "https://github.com/linka-cloud/d2vm/pulls?q=is%3Apr+riscv"
+          }
+        ],
+        "status": "searched"
+      },
+      "website": {
+        "coverage": {
+          "complete": true,
+          "scope": "Route: read-only web extension (fetch_content / web_search) for non-GitHub hosts. The official documentation site named by docs/CNAME, the vanity Go import host and the organization landing page."
+        },
+        "findings": "The website is the mkdocs rendering of the repository documentation. It carries no architecture policy and no mention of RISC-V. Nothing on it adds to or contradicts the repository.",
+        "queries": [
+          "read docs/CNAME (d2vm.linka.cloud)",
+          "fetch_content https://d2vm.linka.cloud/",
+          "fetch_content https://go.linka.cloud/d2vm?go-get=1",
+          "fetch_content https://linka.cloud (raw)",
+          "web_search \"d2vm linka-cloud riscv64\""
+        ],
+        "sources": [
+          {
+            "finding": "The published documentation site is a build of README.md and the CLI reference (it still shows the Matrix badge that commit 7184ff1 removed from the README, so it predates that commit). It lists the same supported environments and prerequisites and says nothing about RISC-V.",
+            "url": "https://d2vm.linka.cloud/"
+          },
+          {
+            "finding": "Vanity import path: go-import meta tag points go.linka.cloud/d2vm at https://github.com/linka-cloud/d2vm. The module is distributed as source only.",
+            "url": "https://go.linka.cloud/d2vm?go-get=1"
+          },
+          {
+            "finding": "Organization landing page: a JavaScript single page application with no readable content, no blog route and no news section in the served HTML.",
+            "url": "https://linka.cloud"
+          }
+        ],
+        "status": "searched"
+      }
+    },
+    "schema_version": 4,
+    "summary": "linka-cloud/d2vm is a Go command line tool (module go.linka.cloud/d2vm, Apache-2.0, status alpha) that turns a Docker image or Dockerfile into a bootable Linux virtual machine disk image and can run it in QEMU, VirtualBox or Hetzner. It is maintained by one person (Adphi). It supports the guest platforms linux/amd64 and linux/arm64 and releases binaries for amd64 and arm64 through goreleaser, plus an amd64-only Docker image. There is no riscv64 support and no upstream discussion of it. Nothing blocks it: the code is pure Go and already cross-compiles to linux/riscv64, and the distributions it targets publish riscv64 kernels and GRUB EFI packages. The missing pieces are the architecture cases in the platform validation, the bootloader target, the Dockerfile templates and the QEMU runner, and the riscv64 entry of the goreleaser architecture list. Decision: develop, class architecture_correctness, following the arm64 precedent (PR #44) with e2e coverage on the existing ubuntu-latest plus QEMU CI host, delivered as one squashed commit.",
+    "tracking_issue_description_digest": "30825dadc6ae4795fbffdcb69ebbf2d4e00cfddf256c393dfad4a84bddc37d96"
+  },
+  "digests": {
+    "artifact": "sha256:5f74db77b8428bd065505bc32ef86b8c21a4afb395fd0993b97f1d20aa8afbd2"
+  },
+  "evidence_id": "plan-linka-cloud--d2vm--7-r0",
+  "kind": "plan",
+  "limitations": [],
+  "policy_version": "2026-11-18.1-proposed",
+  "schema_version": 1,
+  "summary": "Planning complete for linka-cloud/d2vm: decision develop, class architecture_correctness. d2vm (Go CLI, one maintainer) has no riscv64 support and no upstream riscv64 issue or pull request. Releases ship amd64 and arm64 binaries (goreleaser) and an amd64-only Docker image. The pure Go tree already cross-compiles to linux/riscv64, but the platform validation (builder.go, cmd/d2vm/flags.go), the Dockerfile templates, the QEMU runner and the goreleaser goarch list only know amd64 and arm64, so a riscv64 binary rejects its own default platform. The plan follows the arm64 precedent (PR #44): add linux/riscv64 with grub-efi, per-architecture template packages, a QEMU riscv64 case, the goreleaser riscv64 target, regenerated CLI docs and e2e coverage on the existing ubuntu-latest plus QEMU host, as one squashed commit. No ecosystem report exists and the project graph does not contain the project; both absences are documented."
+}
