@@ -1,0 +1,27 @@
+{
+  "at": "2026-11-30T18:33:34.858108+00:00",
+  "cause": {
+    "id": "tick-r0",
+    "type": "tick"
+  },
+  "contribution_id": "baseplate-admin--resvg-py/54",
+  "details": {
+    "from_state": "queued.idle",
+    "to_state": "planning.idle",
+    "verb": "begin_planning"
+  },
+  "from": {
+    "phase": "queued"
+  },
+  "kind": "begin_planning",
+  "revision_bumped": false,
+  "run": {
+    "attempt": 1,
+    "id": 46485454729
+  },
+  "schema_version": 1,
+  "sequence": 1,
+  "to": {
+    "phase": "planning"
+  }
+}
