@@ -556,6 +556,12 @@ jobs:
         run: >-
           uv run --locked python -m status_ledger --report report.json --run-url "$RUN_URL"
           --out status-ledger/receipts.json
+      - name: Set the status and labels of the tracking issues
+        if: steps.policy.outputs.read_only == 'false'
+        continue-on-error: true
+        env:
+          GH_TOKEN: ${{ steps.issue-token.outputs.token || steps.issue-token-retry.outputs.token }}
+        run: uv run --locked python -m issue_status --out issue-status/receipts.json
       - name: Explain rejected commands on their tracking issues
         if: steps.policy.outputs.read_only == 'false'
         continue-on-error: true

@@ -552,6 +552,13 @@ def tick(*, contributions: dict[str, dict], operations: dict[str, dict], consume
     for issue in inputs.issues:
         if issue.get("id") in known:
             continue      # already a contribution; the form is not re-read
+        if issue.get("state") == "closed":
+            # The collector lists open issues only. A closed issue of no
+            # contribution was closed by a human before intake; one that a
+            # status write closed belongs to a contribution and is known.
+            rep["intake"].append({"issue": issue["number"], "decision": "closed",
+                                  "detail": "the issue is closed and tracks no contribution"})
+            continue
         try:
             req = intake.parse_request(issue, policy)
         except intake.IntakeError as e:

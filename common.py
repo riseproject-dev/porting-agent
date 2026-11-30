@@ -24,6 +24,10 @@ FORK_ORG = "riseproject-upstreaming"
 NATIVE_RUNNER_LABEL = "ubuntu-24.04-riscv"
 STATE_ROOT = ".state"
 INTAKE_LABEL = "upstreaming-request"
+# The labels of a tracking issue whose contribution is parked or abandoned
+# (``issue_status``).
+PARKED_LABEL = "upstreaming-parked"
+ABANDONED_LABEL = "upstreaming-abandoned"
 DEBUG_PREFIX = "{debug}"
 # The commit identity of the destination App: the trusted publisher replays
 # every commit it writes under it, and the worker's checkout is configured

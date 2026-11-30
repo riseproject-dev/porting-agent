@@ -21,6 +21,7 @@ The reviewed repository settings are declared in `.github/repository-settings.js
 
 `scripts/audit_repository_settings.py` compares a normalized read-only settings snapshot with the declaration.
 
+- The audit also fails when the declaration lacks one of the pipeline labels, or when a label differs from `.github/labels.yml`.
 - Local tests use the deterministic snapshot in `tests/fixtures/repository-settings.json` (`--snapshot`).
 - A live audit is a separate read-only operation: `--live riseproject-dev/porting-agent` reads, with `gh api`, the names of the repository's own secrets, the organization secrets visible to it, and its environment secrets, and checks only that none is a `GH_AW_*` secret. It does not compare the rest of the live settings with the declaration. It fails with gh's error when a listing cannot be read in full.
 - The audit fails on any `GH_AW_*` secret in the declaration or the snapshot, and on any such name in a live listing. The planner and worker agents run outside the sandbox, and gh-aw would hand such a token to their job. See the known gap [the planner and worker agents run on the runner]({{ '/state-machine/known-gaps/' | relative_url }}#the-planner-and-worker-agents-run-on-the-runner-outside-the-sandbox).
@@ -29,7 +30,8 @@ The reviewed repository settings are declared in `.github/repository-settings.js
 
 | Resource | Declaration |
 |:---------|:------------|
-| Label | `upstreaming-request`, also in `.github/labels.yml`. |
+| Labels | `upstreaming-request` (starts a request), `upstreaming-parked` and `upstreaming-abandoned` (set by the controller on the tracking issue of a parked or an abandoned contribution), declared in `.github/repository-settings.json` and in `.github/labels.yml`. Create the two last ones in the repository with the declared color and description; the controller only adds and removes them. |
+| Issue statuses | The control repository must be in the GitHub issue statuses public preview. The controller sets `Todo`, `In progress`, `In review`, `Done` and `Not planned` on the tracking issues with the control App's issue token (Issues write, nothing new). Without the preview it logs a warning once per run and sets no status. |
 | Pages | Built through Actions (`workflow`), HTTPS enforced. |
 | Default workflow permissions | `read`; workflows cannot approve pull request reviews. |
 | Merges | Squash only. The head branch is deleted on merge. |

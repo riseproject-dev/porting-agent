@@ -96,6 +96,10 @@ How each wait ends:
 
 A base branch renamed while the upstream PR is open is followed without a human once the verified PR targets the new name. A rename before the PR is opened is followed once the PR targets the name GitHub redirects the base to. The [Transition Engine]({{ '/state-machine/engine/' | relative_url }}#the-upstream-base-branch) describes the rows in full.
 
+## Status and labels of the tracking issue
+
+The tracking issue shows where the contribution is: `Todo` once the first controller run took the request into account, `In progress` while it plans, provisions, or develops (and through the handoff until the upstream PR is opened), `In review` while the upstream PR is open, `Done` once it is merged and the release is awaited, and `Not planned` when it is parked or abandoned. A parked contribution also carries the label `upstreaming-parked`, an abandoned one `upstreaming-abandoned`; both are removed when it restarts. A wait for a human, a pause, and a release keep the status the issue has. `Done` and `Not planned` close the issue; commands such as `/upstreaming refresh`, `resume`, and `submit-upstream` work on a closed tracking issue, and restarting a parked or abandoned contribution reopens it. Do not move the status by hand: the controller sets it back on its next run. The full mapping is in the [Transition Engine]({{ '/state-machine/engine/' | relative_url }}#tracking-issue-status-and-labels).
+
 ## Withdrawing a request
 
 Removing the intake label withdraws a request only before it has requested any task: in `queued.idle`, or in `planning.idle` while it waits for a worker slot (no task, no plan and no fork yet). Once a task exists, or once a request waits for a human, for example in `planning.waiting_human` because its target branch is unavailable, is withdrawn by parking it and then abandoning it:

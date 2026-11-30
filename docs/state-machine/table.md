@@ -627,6 +627,40 @@ Terminal: no transition leaves this state.
 |:-----|:--------|:---|:------|:--------|:--------|
 | `record_late_effect` (rule) | result | same state | the Result does not match the current generation, revision, and a requested task. Recorded in the events for audit. The Result is never folded, the publisher refuses it, and the state never changes. | none | - |
 
+## Tracking issue status
+
+The controller sets this status on the tracking issue of a contribution on every tick, when it differs and is not kept (`issue_status`). `Done` and `Not planned` close the issue. A paused contribution keeps the current status. The labels `upstreaming-parked` and `upstreaming-abandoned` follow the phase.
+
+| State | Status | Label |
+|:------|:-------|:------|
+| `queued.idle` | Todo | none |
+| `planning.idle` | Todo | none |
+| `planning.agent_running` | In progress | none |
+| `planning.waiting_human` | keep | none |
+| `provisioning.idle` | In progress | none |
+| `provisioning.waiting_human` | keep | none |
+| `development.agent_running` | In progress | none |
+| `development.waiting_ci` | In progress | none |
+| `development.fix_needed` | In progress | none |
+| `development.waiting_human` | keep | none |
+| `handoff.awaiting_submission` | In progress | none |
+| `handoff.review_due` | In progress | none |
+| `handoff.agent_running` | In progress | none |
+| `handoff.building_upstream_branch` | In progress | none |
+| `handoff.waiting_ci` | In progress | none |
+| `handoff.preparing_submission` | In progress | none |
+| `handoff.waiting_human` | keep | none |
+| `handoff.waiting_upstream_pr` | In review | none |
+| `upstream_review.waiting_ci` | In review | none |
+| `upstream_review.fix_needed` | In review | none |
+| `upstream_review.agent_running` | In review | none |
+| `upstream_review.waiting_human` | keep | none |
+| `release_wait.idle` | Done | none |
+| `release_wait.waiting_human` | keep | none |
+| `released.idle` | keep | none |
+| `parked.idle` | Not planned | `upstreaming-parked` |
+| `closed.idle` | Not planned | `upstreaming-abandoned` |
+
 ## Budgets
 
 Each budget counts charges by the verbs that name it. Its limit is a `policy.json` value, plus one when the first try is free. When the count reaches the limit, an exhaustion verb is taken instead. Exhaustion of an infrastructure budget always leads to a human wait of the same phase. Every exhaustion that leads to a human wait names its counter in `pending_human_action.counter`, and the resume from that wait starts exactly that counter again, and no other.

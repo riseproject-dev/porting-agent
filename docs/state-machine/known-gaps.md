@@ -168,6 +168,13 @@ The [Lifecycle Table]({{ '/state-machine/table/' | relative_url }}) is the sourc
 - **Table:** `retry_dispatch` and `exhaust_recovery` charge a dispatcher run that ended with a task unclaimed; `reallocate_after_pipeline_failure` is not taken for it.
 - **Required:** stage the nodes one batch each when a batch failed, so that one refused node never holds the others.
 
+## The status of a tracking issue depends on a GitHub preview and is set after the state commit
+
+- **Where:** `issue_status` and the controller step "Set the status and labels of the tracking issues"; no table row.
+- **Today:** the status is projected onto the tracking issue after the state commit, with a best-effort write that a failure leaves for the next tick; GitHub issue statuses are a public preview, so a repository outside it gets the labels only and a warning per run. GitHub also moves statuses by itself (a linked pull request, an assignee), so the status can differ from the lifecycle until the next tick sets it back, and the next tick may move it again.
+- **Table:** the table does not mention the status; `handoff.waiting_upstream_pr` maps to `In review` although the upstream PR may not be open yet, as decided by the owner.
+- **Required:** none for the lifecycle; once the API leaves the preview, the version header and the preview warnings can be dropped.
+
 ## Readings to confirm
 
 These follow the literal reading of a decision and are kept until a decision says otherwise:

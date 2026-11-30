@@ -70,10 +70,35 @@ def forbidden_secrets(settings: dict) -> list[str]:
             if isinstance(secret, str) and secret.startswith(FORBIDDEN_SECRET_PREFIX)]
 
 
-def audit(snapshot: Path, expected_path: Path = DEFAULT_EXPECTED) -> list[str]:
+# The labels the pipeline reads or writes (`common.INTAKE_LABEL`,
+# `PARKED_LABEL`, `ABANDONED_LABEL`). The declaration must hold each of them,
+# and `.github/labels.yml` must say the same.
+PIPELINE_LABELS = ("upstreaming-request", "upstreaming-parked", "upstreaming-abandoned")
+LABELS_FILE = ROOT / ".github" / "labels.yml"
+
+
+def label_problems(settings: dict, labels_file: Path = LABELS_FILE) -> list[str]:
+    """Pipeline labels the declaration lacks, and labels whose declaration
+    differs from the setup record ``labels_file``."""
+    import yaml
+    declared = {label.get("name"): label for label in settings.get("labels") or []
+                if isinstance(label, dict)}
+    problems = [f"$.labels: the pipeline label {name} is not declared"
+                for name in PIPELINE_LABELS if name not in declared]
+    recorded = {label.get("name"): label
+                for label in yaml.safe_load(labels_file.read_text(encoding="utf-8")) or []}
+    for name in sorted(declared.keys() | recorded.keys()):
+        if declared.get(name) != recorded.get(name):
+            problems.append(f"$.labels: {name} differs from {labels_file.name}")
+    return problems
+
+
+def audit(snapshot: Path, expected_path: Path = DEFAULT_EXPECTED,
+          labels_file: Path = LABELS_FILE) -> list[str]:
     expected = json.loads(expected_path.read_text(encoding="utf-8"))
     actual = json.loads(snapshot.read_text(encoding="utf-8"))
-    return forbidden_secrets(expected) + forbidden_secrets(actual) + differences(expected, actual)
+    return (forbidden_secrets(expected) + forbidden_secrets(actual)
+            + label_problems(expected, labels_file) + differences(expected, actual))
 
 
 class LiveAuditError(Exception):

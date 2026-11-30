@@ -19,6 +19,7 @@ import sys
 from pathlib import Path
 
 import engine
+import issue_status
 import lifecycle as lc
 from scripts.state_machine_decisions import (
     DECISIONS,
@@ -403,6 +404,17 @@ def render_table(policy: dict) -> str:
             to = "same state" if e.target == key else f"`{e.target}`"
             lines.append(transition_row(e.verb, to, e.transition, rule=lc.is_rule_row(e)))
         lines.append("")
+    lines += ["## Tracking issue status", "",
+              "The controller sets this status on the tracking issue of a contribution on every "
+              "tick, when it differs and is not kept (`issue_status`). `Done` and `Not planned` "
+              "close the issue. A paused contribution keeps the current status. The labels "
+              "`upstreaming-parked` and `upstreaming-abandoned` follow the phase.", "",
+              "| State | Status | Label |", "|:------|:-------|:------|"]
+    for key in lc.LIFECYCLE:
+        label = sorted(issue_status.labels_of_state(key))
+        lines.append(f"| `{key}` | {issue_status.STATE_STATUS[key] or 'keep'} | "
+                     f"{', '.join(f'`{x}`' for x in label) or 'none'} |")
+    lines.append("")
     lines += ["## Budgets", "",
               "Each budget counts charges by the verbs that name it. Its limit is a `policy.json` "
               "value, plus one when the first try is free. When the count reaches the limit, an "

@@ -2,3 +2,9 @@
 - name: upstreaming-request
   color: "5fb86d"
   description: Starts a porting-agent request
+- name: upstreaming-parked
+  color: "fbca04"
+  description: The contribution is parked; a refresh restarts it
+- name: upstreaming-abandoned
+  color: "9ca3af"
+  description: The contribution is closed without a release
