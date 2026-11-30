@@ -1,0 +1,30 @@
+{
+  "at": "2026-11-30T18:56:05.167749+00:00",
+  "cause": {
+    "id": "op-e76e026844d6c35e16949b67",
+    "type": "operation"
+  },
+  "contribution_id": "baseplate-admin--resvg-py/54",
+  "details": {
+    "from_state": "provisioning.idle",
+    "operation": "op-e76e026844d6c35e16949b67",
+    "to_state": "development.fix_needed",
+    "verb": "confirm_provisioning"
+  },
+  "from": {
+    "activity": "idle",
+    "phase": "provisioning"
+  },
+  "kind": "confirm_provisioning",
+  "revision_bumped": false,
+  "run": {
+    "attempt": 1,
+    "id": 46489485880
+  },
+  "schema_version": 1,
+  "sequence": 5,
+  "to": {
+    "activity": "fix_needed",
+    "phase": "development"
+  }
+}

@@ -1,0 +1,157 @@
+{
+  "collected_at": "2026-11-30T18:56:05.167749+00:00",
+  "contribution_id": "baseplate-admin--resvg-py/54",
+  "data": {
+    "admission_class": "configuration_integration",
+    "allowed_operations": [
+      "append",
+      "rewrite"
+    ],
+    "allowed_paths": [
+      ".github/workflows/CI.yaml",
+      "docs/installation.rst"
+    ],
+    "base_ref": "master",
+    "base_sha": "8016f32f8eb3a1f81dfd30f12cb547b1a6ec0d8a",
+    "context": {
+      "commit_rules": {
+        "body_line_max_length": null,
+        "body_required": false,
+        "max_commits": null,
+        "signed_off_by_required": false,
+        "title_capitalization": "lower",
+        "title_max_length": null,
+        "title_prefix_required": true,
+        "title_prefixes": [
+          "ci:",
+          "build:",
+          "feat:",
+          "fix:",
+          "chore:",
+          "chore(deps):",
+          "fix(deps):",
+          "release:"
+        ],
+        "title_trailing_period": "forbidden"
+      },
+      "history": {
+        "evidence_id": "history-02701365dfcbc353844bc315cb9ba26a",
+        "path": ".state/evidence/history-02701365dfcbc353844bc315cb9ba26a.json",
+        "sha256": "d6d4b8e266981244fa4a6ebecc317e1beb551b4fbfdcbabf69a4402d213e109c"
+      },
+      "reason_evidence": [
+        {
+          "data": {
+            "dependency_graph": {
+              "assessment": "The graph resolves the PyPI identity resvg-py with one package version, 0.5.0 (requires-python >=3.10). It records no outgoing dependency edge, which agrees with the wheel metadata (requires_dist is null: no runtime dependency). Reverse edges: docvortex 0.7.0, esphome 2026.11.1 and flet-platform-assets 1.1.4 depend directly on resvg-py; one level further, esphome-device-builder 1.28.1, mineru 4.2.3 and flet-cli 1.1.4 depend on those. Omissions, stated rather than filled in: the graph has no build-time edge (maturin>=1.9.3,<2.0 from pyproject.toml), no test dependencies (pytest, pyperclip) and no Rust crate graph (Cargo.lock: 76 pure Rust crates, among them pyo3 0.30, resvg 0.49, usvg, tiny-skia, fontdb, harfrust, zune-jpeg, zlib-rs). Those were audited from the checkout and PyPI instead: maturin has a riscv64 wheel on PyPI, the test dependencies are pure Python, and no crate is a -sys crate or needs a C toolchain. The graph also holds Debian packages of the resvg library itself, which are unrelated to this Python binding."
+            },
+            "proposal": {
+              "admission_class": "configuration_integration",
+              "allowed_paths": [
+                ".github/workflows/CI.yaml",
+                "docs/installation.rst"
+              ],
+              "decision": "develop",
+              "fork_guards": "None. CI.yaml has no `github.repository` condition; release runs only on tags and testpypi only on a workflow_dispatch input, so a fork runs every build and test job on push to master or main and on pull requests.",
+              "path_coverage": [
+                {
+                  "area": "build",
+                  "assessment": "The `linux` job's `matrix.platform` list is the only place that selects Linux build targets; a riscv64 row there builds the wheels with PyO3/maturin-action in the manylinux_2_31 cross container. The `musllinux` job in the same file is the optional second place. Cargo.toml, build.rs and pyproject.toml have no target-specific setting and need no change.",
+                  "paths": [
+                    ".github/workflows/CI.yaml"
+                  ]
+                },
+                {
+                  "area": "test",
+                  "assessment": "All test jobs (wheel-coverage-* and the in-container pp80 test step) live in CI.yaml. Cross-compiled targets are not executed upstream, so no test change is required; if development adds an exclusion or a test step for riscv64 it is in this file. The tests directory needs no change: the suite passes unmodified on riscv64 downstream.",
+                  "paths": [
+                    ".github/workflows/CI.yaml"
+                  ]
+                },
+                {
+                  "area": "release",
+                  "assessment": "The `release` and `testpypi` jobs download every artifact and publish `wheels-*/*.whl`; artifacts are named `wheels-linux-<target>-<abi>`, so riscv64 wheels are picked up without an edit. Both jobs need the whole `linux` job, so the new legs gate a release. There is no separate release repository or reusable workflow.",
+                  "paths": [
+                    ".github/workflows/CI.yaml"
+                  ]
+                },
+                {
+                  "area": "packaging",
+                  "assessment": "pyproject.toml and Cargo.toml carry no architecture list (`[tool.maturin.generate-ci.github] platforms` names operating systems only) and the classifiers are not per architecture, so package metadata needs no riscv64 change. The conda-forge feedstock is a separate downstream repository.",
+                  "paths": []
+                },
+                {
+                  "area": "documentation",
+                  "assessment": "The 'Supported platforms' table lists the Linux architectures with published wheels and must gain riscv64. README.md, docs/index.rst and docs/contributing.rst name no architecture.",
+                  "paths": [
+                    "docs/installation.rst"
+                  ]
+                },
+                {
+                  "area": "native_sources",
+                  "assessment": "src/rust/lib.rs and build.rs contain no `target_arch` switch, assembly or intrinsics, and Cargo.lock holds only pure Rust crates; a grep of the checkout for architecture names finds only docs/installation.rst and CI.yaml. No source change is needed for riscv64.",
+                  "paths": []
+                }
+              ],
+              "risks": [
+                "cp314t, abi3t and pypy3.11 legs for riscv64 are inferred from the armv7 precedent, not yet run",
+                "new legs gate the release job",
+                "no maintainer statement on riscv64 exists",
+                "riscv64 wheels are not executed in upstream CI, like the other cross-compiled targets"
+              ],
+              "target_matrix": "linux/riscv64 glibc: manylinux_2_31_riscv64 wheels tagged cp310-abi3, cp314-cp314t, cp315-abi3.abi3t and, with the uniform matrix, pp311-pypy311_pp73. Optional: musllinux_1_2_riscv64 for the same ABI legs."
+            }
+          },
+          "evidence_id": "plan-baseplate-admin--resvg-py--54-r0",
+          "kind": "plan",
+          "limitations": [],
+          "reference": {
+            "path": ".state/evidence/plan-baseplate-admin--resvg-py--54-r0.json",
+            "sha256": "0d755772776228cfeabb999d82160c643f80799a34060a79439ad71e89bbb672"
+          },
+          "summary": "Plan decision: develop (configuration_integration). resvg-py 0.5.0 publishes no riscv64 wheel on PyPI while it cross-compiles aarch64, armv7, s390x and ppc64le wheels in the `linux` job of .github/workflows/CI.yaml on shared x86_64 runners with PyO3/maturin-action. That action already maps `target: riscv64` to a manylinux_2_31 cross container, the source is pure Rust with no architecture-specific code, the 0.5.0 tag builds and passes its tests natively on riscv64 downstream, and the release job publishes every wheel artifact of the matrix. Proposed scope: a two-line riscv64 row in the Linux matrix of .github/workflows/CI.yaml and riscv64 in the platform table of docs/installation.rst. Upstream has no riscv64 issue or pull request and no ecosystem report exists. Limit: GitHub Discussions could not be read through the authenticated route."
+        }
+      ],
+      "requested_at": "2026-11-30T18:56:05.167749+00:00",
+      "tracking_issue": {
+        "description": "### Upstream repository\n\nhttps://github.com/baseplate-admin/resvg-py\n\n### Packages\n\nresvg-py\n\n### Upstream target branch\n\n_No response_\n\n### Additional notes\n\nLevel-0 riscv64 upstreaming candidate from the python-wheels dependency graph (snapshot 2026-11-30, riseproject-dev/python-wheels@1fabedb). All of its runtime, build and test dependencies are on pypi.org as pure-Python or riscv64 wheels (or as sdists RISE doesn't host). Upstream can build and test riscv64 wheels without pypi.riseproject.dev.\n\n- downstream recipe: https://github.com/riseproject-dev/python-wheels/blob/main/.github/workflows/build-resvg-py.yml (cibuildwheel)\n- version analysed: 0.5.0 (no riscv64 wheel on pypi.org)\n- build requirements: `maturin<2.0,>=1.4`\n- runtime dependencies: none\n- test requirements used downstream: `pyperclip`, `pytest`\n- unblocks 1 other python-wheels ports that need it from pypi.riseproject.dev\n\n---\n_Generated by [Claude Code](https://claude.ai/code)_",
+        "description_digest": "71994ac0950d6337bc61cbdd9fa7a04ecf5826f4329fd395ff7c104de69e7827",
+        "id": 6703412605,
+        "number": 54,
+        "url": "https://github.com/riseproject-dev/porting-agent/issues/54"
+      }
+    },
+    "contribution_id": "baseplate-admin--resvg-py/54",
+    "dedupe_key": "baseplate-admin--resvg-py/54@g0.r1:development_patch",
+    "distributions": [
+      "resvg-py"
+    ],
+    "expected_head": "8016f32f8eb3a1f81dfd30f12cb547b1a6ec0d8a",
+    "feedback_evidence_ids": [],
+    "fork": "riseproject-upstreaming/resvg-py",
+    "fork_name": "resvg-py",
+    "fork_repository_id": 1478304532,
+    "generation": 0,
+    "instructions": "Write the smallest patch to the fork's riscv64 branch that makes the upstream project build, test and release for Linux riscv64 through its own build, test and release tooling, following the nearest existing architecture pattern. The project's own CI must run on the fork: if a job is guarded to the upstream repository (for example `if: github.repository == 'owner/repo'`), lift the guard in a separate {debug} commit. The project's CI must build and test riscv64 on the fork following the project's runner topology (a native `ubuntu-24.04-riscv` row only where the project uses native per-architecture rows). If the project already has such a job, the fix may be only the {debug} commit. Review the committed series with the review loop of the worker prompt before you return it. Return the proposal and patch series as the artifact.",
+    "legacy_scope_extension": false,
+    "reason_ids": [
+      "plan-baseplate-admin--resvg-py--54-r0"
+    ],
+    "ref": "riscv64-baseplate-admin-dev",
+    "review_scope_extension": false,
+    "revision": 1,
+    "task": "development_patch",
+    "tracking_issue": 54,
+    "upstream": "baseplate-admin/resvg-py",
+    "upstream_facing": false,
+    "upstream_repository_id": 762566657
+  },
+  "digests": {
+    "task_id": "02701365dfcbc353844bc315cb9ba26aa59709ffc21713f7ee17e4dc6ad1bee6"
+  },
+  "evidence_id": "task-02701365dfcbc353844bc315cb9ba26a",
+  "kind": "task",
+  "policy_version": "2026-11-18.1-proposed",
+  "schema_version": 1,
+  "summary": "Task file of the development_patch task baseplate-admin--resvg-py/54@g0.r1:development_patch"
+}
