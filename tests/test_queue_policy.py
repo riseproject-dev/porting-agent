@@ -11,6 +11,7 @@ from __future__ import annotations
 
 import copy
 import json
+import shutil
 import subprocess
 import tempfile
 import unittest
@@ -139,6 +140,124 @@ class TestStatus(unittest.TestCase):
 
     def test_no_queue_yet_is_preserved(self):
         self.assertEqual(queue_policy.status({}, compiled())["preserved"], True)
+
+    def test_any_changed_boundary_of_the_policy_is_not_preserved(self):
+        """gh-aw refuses every dispatch for a changed limit, retry, limits
+        or per-account limit too, not only for a dropped profile."""
+        for name, change in POLICY_CHANGES.items():
+            with self.subTest(name):
+                p = projection()
+                p["policy"] = copy.deepcopy(compiled())
+                moved = copy.deepcopy(compiled())
+                change(moved)
+                status = queue_policy.status(p, moved)
+                self.assertFalse(status["preserved"])
+                self.assertEqual(bool(status["dropped"]), name.startswith("dropped"))
+
+    def test_a_ref_or_logical_contract_alone_is_preserved(self):
+        p = projection()
+        p["policy"] = copy.deepcopy(compiled())
+        moved = copy.deepcopy(compiled())
+        POLICY_UNCHANGED["refs"](moved)
+        self.assertTrue(queue_policy.status(p, moved)["preserved"])
+
+    @unittest.skipUnless(shutil.which("node"), "node needed")
+    def test_the_check_matches_the_dispatcher_script(self):
+        """``scripts/work_queue_policy.cjs`` decides the reinstall with its
+        own ``preserved``; the controller must reach the same verdict for
+        every case."""
+        cases = [(name, change, False) for name, change in POLICY_CHANGES.items()]
+        cases += [(name, change, True) for name, change in POLICY_UNCHANGED.items()]
+        for name, change, expected in cases:
+            with self.subTest(name):
+                installed = copy.deepcopy(compiled())
+                proposal = copy.deepcopy(compiled())
+                change(proposal)
+                self.assertEqual(queue_policy.preserved(installed, proposal), expected)
+                self.assertEqual(cjs_preserved(installed, proposal), expected)
+
+
+def _pool(policy_: dict) -> dict:
+    return policy_["pools"]["default"]
+
+
+POLICY_CHANGES = {
+    "native_limit": lambda p: _pool(p).update(native_limit=_pool(p)["native_limit"] + 1),
+    "logical_limit": lambda p: _pool(p).update(logical_limit=_pool(p)["logical_limit"] + 1),
+    "per_account_limit": lambda p: _pool(p).update(per_account_limit=1),
+    "retry": lambda p: _pool(p)["retry"].update(max_attempts=_pool(p)["retry"]["max_attempts"] + 1),
+    "limits": lambda p: p["limits"].update(payload_bytes=p["limits"]["payload_bytes"] + 1),
+    "mode": lambda p: p.update(mode="other"),
+    "default_profile_authority": lambda p: _pool(p)["profiles"]["worker"].update(
+        effect_scope="elsewhere"),
+    "dropped_profile": lambda p: _pool(p)["profiles"].pop("worker"),
+    "dropped_pool": lambda p: p["pools"].pop("default"),
+}
+POLICY_UNCHANGED = {
+    "refs": lambda p: [profile.update(ref="0" * 40, logical_contract="1" * 64)
+                       for profile in _pool(p)["profiles"].values()],
+    "added_profile": lambda p: _pool(p)["profiles"].update(
+        extra=dict(_pool(p)["profiles"]["worker"], workflow=".github/workflows/extra.lock.yml")),
+    "added_pool": lambda p: p["pools"].update(other=copy.deepcopy(_pool(p))),
+    "default_profile_moved": lambda p: _pool(p).update(default_profile="worker"),
+}
+
+CJS = """
+const path = require("node:path");
+const canonical = value => JSON.stringify(sort(value));
+const sort = value => Array.isArray(value) ? value.map(sort)
+  : value && typeof value === "object" ? Object.fromEntries(Object.keys(value).sort().map(k => [k, sort(value[k])]))
+  : value;
+const { preserved } = require(path.resolve(process.argv[1]));
+const { installed, proposal } = JSON.parse(require("node:fs").readFileSync(0, "utf8"));
+process.stdout.write(JSON.stringify(preserved(canonical, installed, proposal)));
+"""
+
+
+def cjs_preserved(installed: dict, proposal: dict) -> bool:
+    result = subprocess.run(
+        ["node", "-e", CJS, str(ROOT / "scripts/work_queue_policy.cjs")],
+        input=json.dumps({"installed": installed, "proposal": proposal}),
+        capture_output=True, text=True, check=True)
+    return json.loads(result.stdout)
+
+
+class TestCapacity(unittest.TestCase):
+    def queue(self, claims: int, dispatches: int, *, released: int = 0) -> dict:
+        p = projection()
+        p["works"] = {f"w{i}": {"state": "available", "pool": "default"} for i in range(claims)}
+        p["claims"] = {f"c{i}": {"state": "open", "work_id": f"w{i}", "dispatch_id": f"d{i}"}
+                       for i in range(claims)}
+        p["claims"]["done"] = {"state": "completed", "work_id": "w0"}
+        p["dispatches"] = {f"d{i}": {"pool": "default", "released": i < released}
+                           for i in range(dispatches)}
+        return p
+
+    def test_open_claims_and_unreleased_dispatches_count_against_the_limits(self):
+        status = queue_policy.status(self.queue(3, 4, released=1), compiled())
+        capacity = status["capacity"]
+        self.assertEqual((capacity["logical"], capacity["native"]), (3, 3))
+        self.assertEqual((capacity["logical_limit"], capacity["native_limit"]), (16, 16))
+        self.assertFalse(capacity["blocked"])
+
+    def test_the_queue_is_blocked_at_either_limit(self):
+        self.assertTrue(queue_policy.status(self.queue(16, 16), compiled())["capacity"]["blocked"])
+        self.assertTrue(queue_policy.status(self.queue(1, 16), compiled())["capacity"]["blocked"])
+        self.assertFalse(queue_policy.status(self.queue(15, 15), compiled())["capacity"]["blocked"])
+
+    def test_another_pool_is_not_counted(self):
+        p = self.queue(16, 16)
+        for item in [*p["works"].values(), *p["dispatches"].values()]:
+            item["pool"] = "other"
+        self.assertFalse(queue_policy.status(p, compiled())["capacity"]["blocked"])
+
+    def test_the_installed_limits_are_the_ones_that_apply(self):
+        p = self.queue(8, 8)
+        p["policy"] = copy.deepcopy(compiled())
+        _pool(p["policy"]).update(logical_limit=8, native_limit=8)
+        capacity = queue_policy.status(p, compiled())["capacity"]
+        self.assertTrue(capacity["blocked"])
+        self.assertEqual(capacity["logical_limit"], 8)
 
 
 class TestPolicyRecovery(unittest.TestCase):

@@ -57,7 +57,7 @@ The controller normally builds a requested task's task file in the tick that rec
 
 ## Queue policy
 
-Before it stages any queue Work, the dispatcher compares the compiled queue policy of its lock with the Policy installed in the ledger. When the compiled policy drops an installed worker profile, which gh-aw refuses on every dispatch, and the queue is quiescent, the dispatcher publishes the compiled policy as a new Policy epoch through an administrator `policy` request authenticated as its own run.
+Before it stages any queue Work, the dispatcher compares the compiled queue policy of its lock with the Policy installed in the ledger. When the compiled policy does not preserve the installed one, which gh-aw refuses on every dispatch (a dropped worker profile, or a changed limit, retry, per-account limit or profile authority; only the ref and logical contract of a profile change freely), and the queue is quiescent, the dispatcher publishes the compiled policy as a new Policy epoch through an administrator `policy` request authenticated as its own run.
 
 The compiled policy has the `planner` and `worker` profiles only.
 

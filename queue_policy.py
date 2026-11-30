@@ -15,8 +15,10 @@ This module gives both sides the facts:
 * ``proposal`` writes the compiled policy of a lock, with the run's commit
   and repository, for the dispatcher's reinstall step;
 * ``status`` tells the controller, from the validating replay of the ledger,
-  whether the installed policy is preserved by the compiled one, whether the
-  queue is quiescent, and when the installed Policy epoch was published.
+  whether the installed policy is preserved by the compiled one (the check
+  gh-aw makes, for any change of the policy and not only a dropped profile),
+  whether the queue is quiescent, how much of the pool's capacity is in use,
+  and when the installed Policy epoch was published.
 """
 
 from __future__ import annotations
@@ -71,6 +73,49 @@ def compiled_policy(lock_text: str, *, sha: str, repository: str) -> dict:
     return policy
 
 
+def _canonical(value) -> str:
+    return json.dumps(value, sort_keys=True, separators=(",", ":"), ensure_ascii=False)
+
+
+def _without_pools(policy: dict) -> dict:
+    return {key: value for key, value in policy.items() if key != "pools"}
+
+
+def _pool_boundary(pool: dict) -> dict:
+    """A pool without the fields deployment refreshes: the ref and the logical
+    contract of each profile."""
+    profiles = {name: {k: v for k, v in profile.items() if k not in ("ref", "logical_contract")}
+                for name, profile in (pool.get("profiles") or {}).items()}
+    return {**pool, "profiles": profiles}
+
+
+def _preserves_pool(installed: dict, proposed: dict) -> bool:
+    """gh-aw v1.2.2 ``preservesPool``: every installed profile is still
+    compiled with the same authority, and the rest of the pool is unchanged.
+    The default profile of an installed pool is kept."""
+    kept = installed.get("profiles") or {}
+    if any(name not in (proposed.get("profiles") or {}) for name in kept):
+        return False
+    before = _pool_boundary(installed)
+    after = _pool_boundary(proposed)
+    after["default_profile"] = before.get("default_profile")
+    after["profiles"] = {name: after["profiles"][name] for name in before["profiles"]}
+    return _canonical(before) == _canonical(after)
+
+
+def preserved(installed: dict, compiled: dict) -> bool:
+    """Whether gh-aw's automatic pool installation accepts ``compiled`` over
+    ``installed``, which is the condition under which it does not refuse every
+    dispatch (``work_queue_policy_proposal_mismatch``). The same check as
+    ``preserved`` of ``scripts/work_queue_policy.cjs``: the policy outside its
+    pools is equal, every installed pool is compiled and preserved."""
+    if _canonical(_without_pools(installed)) != _canonical(_without_pools(compiled)):
+        return False
+    pools = compiled.get("pools") or {}
+    return all(name in pools and _preserves_pool(pool, pools[name])
+               for name, pool in (installed.get("pools") or {}).items())
+
+
 def dropped_profiles(installed: dict, compiled: dict) -> list[str]:
     """``pool/profile`` of every installed worker profile the compiled policy
     no longer declares, and ``pool`` of every installed pool it drops. gh-aw
@@ -98,6 +143,35 @@ def quiescent(projection: dict) -> bool:
             and all(d.get("released") for d in dispatches))
 
 
+POOL = "default"
+
+
+def capacity(projection: dict, policy: dict, pool: str = POOL) -> dict:
+    """The pool's use of the queue's two admission limits, counted as gh-aw
+    counts them (``reservationSnapshot``): ``logical`` is the open Claims of
+    the pool's Work and ``native`` the dispatches of the pool not yet
+    released. ``blocked`` is true when gh-aw admits no further Claim, or no
+    further dispatch, for the pool (``capacity_blocked``,
+    ``native_capacity_blocked``)."""
+    works = projection.get("works") or {}
+    logical = 0
+    for claim in (projection.get("claims") or {}).values():
+        if not isinstance(claim, dict) or claim.get("state") != "open":
+            continue
+        work = works.get(claim.get("work_id")) or {}
+        if (work.get("pool") or POOL) == pool:
+            logical += 1
+    native = sum(1 for d in (projection.get("dispatches") or {}).values()
+                 if isinstance(d, dict) and not d.get("released") and (d.get("pool") or POOL) == pool)
+    limits = ((policy or {}).get("pools") or {}).get(pool) or {}
+    logical_limit = limits.get("logical_limit")
+    native_limit = limits.get("native_limit")
+    blocked = ((isinstance(logical_limit, int) and logical >= logical_limit)
+               or (isinstance(native_limit, int) and native >= native_limit))
+    return {"pool": pool, "logical": logical, "logical_limit": logical_limit,
+            "native": native, "native_limit": native_limit, "blocked": blocked}
+
+
 def installed_at(projection: dict) -> str | None:
     """When the installed Policy epoch was published (ISO 8601), from the
     request that carries its Policy operation."""
@@ -113,13 +187,17 @@ def installed_at(projection: dict) -> str | None:
 
 
 def status(projection: dict, compiled: dict) -> dict:
-    """The controller's facts about the queue policy: ``dropped`` (installed
-    profiles the compiled policy drops), ``preserved`` (none), ``quiescent``,
-    ``epoch`` and ``installed_at``. A queue with no policy yet is preserved:
-    the first submission installs the compiled policy."""
+    """The controller's facts about the queue policy: ``preserved`` (gh-aw
+    accepts the compiled policy over the installed one), ``dropped`` (the
+    installed profiles the compiled policy drops, for the report),
+    ``quiescent``, ``capacity`` (see ``capacity``), ``epoch`` and
+    ``installed_at``. A queue with no policy yet is preserved: the first
+    submission installs the compiled policy."""
     installed = projection.get("policy")
     dropped = dropped_profiles(installed, compiled) if installed else []
-    return {"preserved": not dropped, "dropped": dropped, "quiescent": quiescent(projection),
+    return {"preserved": preserved(installed, compiled) if installed else True,
+            "dropped": dropped, "quiescent": quiescent(projection),
+            "capacity": capacity(projection, installed or compiled),
             "epoch": projection.get("policy_epoch"),
             "installed_at": installed_at(projection) if installed else None}
 
