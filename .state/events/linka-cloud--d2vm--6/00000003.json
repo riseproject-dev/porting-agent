@@ -1,0 +1,29 @@
+{
+  "at": "2026-11-30T16:33:24.366734+00:00",
+  "cause": {
+    "id": "46450351137",
+    "type": "result"
+  },
+  "contribution_id": "linka-cloud--d2vm/6",
+  "details": {
+    "from_state": "planning.idle",
+    "report_evidence_id": "report-linka-cloud--d2vm--6-r2-46450351137",
+    "result_status": "published",
+    "task_generation": 0,
+    "task_revision": 2,
+    "task_work": "linka-cloud--d2vm/6@g0.r2:development_patch",
+    "to_state": "planning.idle",
+    "verb": "record_late_effect",
+    "why": "late Result: planning.idle has no row that folds a Result"
+  },
+  "from": {},
+  "kind": "record_late_effect",
+  "revision_bumped": false,
+  "run": {
+    "attempt": 1,
+    "id": 46463047706
+  },
+  "schema_version": 1,
+  "sequence": 3,
+  "to": {}
+}

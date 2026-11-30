@@ -1,0 +1,33 @@
+{
+  "at": "2026-11-30T16:33:24.366734+00:00",
+  "cause": {
+    "id": "queue-spent",
+    "type": "tick"
+  },
+  "contribution_id": "linka-cloud--d2vm/6",
+  "details": {
+    "charged": [
+      "task_recovery",
+      "task_total"
+    ],
+    "from_state": "planning.agent_running",
+    "queue_state": "spent",
+    "to_state": "planning.agent_running",
+    "verb": "allocate_task_retry",
+    "work": "linka-cloud--d2vm/6@g0.r1:planning"
+  },
+  "from": {
+    "revision": 1
+  },
+  "kind": "allocate_task_retry",
+  "revision_bumped": true,
+  "run": {
+    "attempt": 1,
+    "id": 46463047706
+  },
+  "schema_version": 1,
+  "sequence": 6,
+  "to": {
+    "revision": 2
+  }
+}

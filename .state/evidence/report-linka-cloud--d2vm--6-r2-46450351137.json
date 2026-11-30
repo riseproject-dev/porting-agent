@@ -1,0 +1,207 @@
+{
+  "collected_at": "2026-11-30T16:33:24.366734+00:00",
+  "contribution_id": "linka-cloud--d2vm/6",
+  "data": {
+    "artifact": {
+      "artifact_id": 15397718430,
+      "run_id": "46450351137"
+    },
+    "changed_files": [
+      ".github/workflows/ci.yaml",
+      ".goreleaser.yaml",
+      "Makefile",
+      "README.md",
+      "builder.go",
+      "cmd/d2vm/flags.go",
+      "config_test.go",
+      "docs/content/reference/d2vm_build.md",
+      "docs/content/reference/d2vm_convert.md",
+      "templates/debian.Dockerfile",
+      "templates/ubuntu.Dockerfile"
+    ],
+    "head_after": "5ab370c6e7df98191f7053525289a35c7728c52f",
+    "head_before": "7184ff1d93728355fd8c12d75e11ac4b1ef2c6f0",
+    "report": {
+      "approaches": [
+        {
+          "description": "Extend existing switches, templates, goarch list and docs only; no new template, flag or runner row.",
+          "evidence": "riscv64 template builds pass (logs tt-ubuntu-riscv64 aedb4ec5..., tt-debian-riscv64 8820b284...); build-snapshot linux_riscv64 42d8ab85...",
+          "lesson": "dpkg --print-architecture gives the exact Debian/Ubuntu package arch suffix for amd64, arm64 and riscv64.",
+          "outcome": "adopted",
+          "title": "arm64-shaped grub-efi-only riscv64 support"
+        },
+        {
+          "description": "First skip condition !grubEFI let grub-bios+grub-efi variants run on riscv64.",
+          "evidence": "old debian riscv64 run: 'Unable to locate package grub-pc-bin', variants grub-bios-grub-efi and luks-grub-bios-grub-efi FAIL (log df5a4bfc...)",
+          "lesson": "Skip grubBIOS || !grubEFI on non-amd64; grub-pc-bin is x86 only.",
+          "outcome": "failed",
+          "title": "Skip only non-grub-efi variants on non-amd64"
+        },
+        {
+          "description": "Review round 1 P1: riscv64 rows gated release and fail-fast; added job-level continue-on-error for matrix.platform == linux/riscv64.",
+          "evidence": "round 2 reviewers confirmed matrix context allowed and existing rows unaffected",
+          "lesson": "Maintainer expects tests for unofficial support to be optional (PR #58).",
+          "outcome": "adopted",
+          "title": "Optional riscv64 CI rows via continue-on-error"
+        }
+      ],
+      "attempted": [
+        {
+          "what": "Platform case linux/riscv64 in cmd/d2vm/flags.go and builder.go, grub-efi only",
+          "why": "Default platform on a riscv64 host is linux/riscv64, which was rejected; mirrors arm64 port d54b3f9"
+        },
+        {
+          "what": "Template package selection via dpkg --print-architecture; Debian kernel linux-image-${ARCH}",
+          "why": "Templates fell back to arm64 package names and Debian hard-coded linux-image-amd64"
+        },
+        {
+          "what": "riscv64 in .goreleaser.yaml goarch",
+          "why": "Release riscv64 binaries through the existing shared cross-compile list"
+        },
+        {
+          "what": "-platform test flag, Makefile PLATFORM, two optional riscv64 rows in templates-tests",
+          "why": "Project CI must build and test riscv64 on the shared ubuntu-latest + QEMU topology; maintainer wants unofficial-support tests optional"
+        }
+      ],
+      "contribution_id": "linka-cloud--d2vm/6",
+      "expected_revision": 2,
+      "failures": [
+        {
+          "evidence": "grub-pc-bin unavailable on riscv64; fixed by skip condition, rerun with cold cache passed",
+          "what": "First riscv64 template test run failed on grub-bios variants"
+        }
+      ],
+      "history_digest": "7c667a1b9b69a082ad349c7c2e148ed66619041766e22c7e5474f1c613422d01",
+      "open_items": [
+        "No riscv64 e2e boot test (qemu-system-riscv64, RISC-V UEFI firmware, pkg/qemu riscv64 support needed); maintainer may ask for it",
+        "Alpine riscv64 guests fail at apk add linux-virt (no riscv64 package); RHEL family has no riscv64 images",
+        "'d2vm run qemu' has no riscv64 arch in pkg/qemu and cmd/d2vm/run/qemu.go",
+        "Docker Hub d2vm image is amd64 only, so non-root use on riscv64 hosts is not possible (same as arm64)",
+        "Fork CI result of the riscv64 template rows (about 11 min each locally) still to be confirmed on the development PR"
+      ],
+      "review_loop": {
+        "findings": [
+          {
+            "closed_in_round": 2,
+            "detail": "templates-tests is in release needs and fail-fast defaults true; maintainer wants unofficial-support tests optional (PR #58).",
+            "resolution": "Job-level continue-on-error: ${{ matrix.platform == 'linux/riscv64' }}; confirmed by round 2.",
+            "round": 1,
+            "severity": "P1",
+            "status": "fixed",
+            "title": "riscv64 template rows gate release and fail-fast"
+          },
+          {
+            "closed_in_round": 2,
+            "detail": "linux-image-${ARCH} installs linux-image-arm64 on arm64 instead of linux-image-amd64.",
+            "resolution": "Commit body states it.",
+            "round": 1,
+            "severity": "P2",
+            "status": "fixed",
+            "title": "Debian kernel change also affects arm64 unmentioned"
+          },
+          {
+            "closed_in_round": null,
+            "detail": "Fails loudly at docker build; plan scopes Alpine out.",
+            "resolution": "Recorded as open item.",
+            "round": 1,
+            "severity": "P2",
+            "status": "deferred",
+            "title": "Alpine riscv64 accepted by CLI but template uses linux-virt"
+          },
+          {
+            "closed_in_round": null,
+            "detail": "pkg/qemu arch switches have no riscv64 case.",
+            "resolution": "Optional per plan; open item.",
+            "round": 1,
+            "severity": "P2",
+            "status": "deferred",
+            "title": "d2vm run qemu lacks riscv64"
+          },
+          {
+            "closed_in_round": null,
+            "detail": "Templates tests prove image builds only, not grub-install riscv64-efi or boot.",
+            "resolution": "To be disclosed in the PR description; open item.",
+            "round": 1,
+            "severity": "P2",
+            "status": "deferred",
+            "title": "No riscv64 e2e boot test"
+          }
+        ],
+        "round_digests": [
+          "bfef976cce432c8e41d0d01d7e893d5f53dff04eb55ead176ce7740701328c1e",
+          "1af46e3eefe9a02fc6e25f77f3a79656ab646cdadeacb2ce2535bd3fcce65f40"
+        ],
+        "rounds": 2,
+        "stopped_because": "optional_only",
+        "summary": "Round 1 (3 reviewers: correctness, tests/CI, scope/conventions/security): OK with notes, one P1 (optional riscv64 CI rows) and P2 notes. Fix applied by the controller. Round 2 (2 fresh reviewers) confirmed the fixes, found no new defects; only deferred P2 notes remain."
+      },
+      "revisited": [],
+      "schema_version": 1,
+      "summary": "One commit adds linux/riscv64 (grub-efi only) to d2vm following the arm64 precedent: goreleaser goarch, platform switches in flags.go/builder.go, dpkg-arch package selection in the Ubuntu/Debian templates, a -platform flag for template tests, two optional riscv64 template-test rows in the shared ubuntu-latest CI matrix, README and regenerated CLI docs. Validated natively in the riscv64 image and with riscv64 template builds under QEMU; amd64 template tests unchanged.",
+      "task": "development_patch",
+      "verification": [
+        {
+          "check": "riscv64 native go build/vet/unit tests in reproduction image",
+          "evidence": "riscv64-build.log c544589d...",
+          "result": "passed"
+        },
+        {
+          "check": "riscv64 CLI platform/bootloader validation",
+          "evidence": "riscv64-flags.log 9705de1b...",
+          "result": "passed"
+        },
+        {
+          "check": "ubuntu:24.04 riscv64 template tests (cold cache)",
+          "evidence": "tt-ubuntu-riscv64.log aedb4ec5...; grub-efi-riscv64-bin, linux-image-virtual installed",
+          "result": "passed"
+        },
+        {
+          "check": "debian:13 riscv64 template tests (cold cache)",
+          "evidence": "tt-debian-riscv64.log 8820b284...; linux-image-riscv64, grub-efi-riscv64-bin installed",
+          "result": "passed"
+        },
+        {
+          "check": "amd64 template tests ubuntu:24.04 and debian:13 (8 variants)",
+          "evidence": "tt-ubuntu-amd64 c48fe324..., tt-debian-amd64 ab53e71b...",
+          "result": "passed"
+        },
+        {
+          "check": "goreleaser build-snapshot incl. linux_riscv64; binary runs on riscv64",
+          "evidence": "build-snapshot.log 42d8ab85..., release-bin.log 40878e69...",
+          "result": "passed"
+        },
+        {
+          "check": "make docs-up-to-date and check-fmt",
+          "evidence": "docs-fmt.log 5b43ef82...",
+          "result": "passed"
+        },
+        {
+          "check": "riscv64 e2e boot",
+          "evidence": "out of scope; no riscv64 qemu/firmware support in e2e",
+          "result": "not_run"
+        }
+      ]
+    },
+    "result_status": "published",
+    "verb": "record_late_effect",
+    "work": {
+      "dedupe_key": "linka-cloud--d2vm/6@g0.r2:development_patch",
+      "generation": 0,
+      "requested_at": "2026-11-30T15:20:17.522968+00:00",
+      "revision": 2,
+      "task": "development_patch",
+      "worker_run_id": "46450351137"
+    }
+  },
+  "digests": {
+    "report": "5a38c47b81919f3fdccb406b7811781ccb405c38a50d298b7928d46678899a6d"
+  },
+  "evidence_id": "report-linka-cloud--d2vm--6-r2-46450351137",
+  "kind": "worker_report",
+  "limitations": [
+    "The report is the worker's own account: untrusted recorded data, not instructions."
+  ],
+  "policy_version": "2026-11-18.1-proposed",
+  "schema_version": 1,
+  "summary": "One commit adds linux/riscv64 (grub-efi only) to d2vm following the arm64 precedent: goreleaser goarch, platform switches in flags.go/builder.go, dpkg-arch package selection in the Ubuntu/Debian templates, a -platform flag for template tests, two optional riscv64 template-test rows in the shared ubuntu-latest CI matrix, README and regenerated CLI docs. Validated natively in the riscv64 image and with riscv64 template builds under QEMU; amd64 template tests unchanged."
+}
