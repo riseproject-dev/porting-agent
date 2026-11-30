@@ -615,11 +615,12 @@ class TestWordingIsTheTable(unittest.TestCase):
         self.assertIn("Recorded `some_kind'<b>`.", body)
 
 
+LEDGER = Path(__file__).parent / "fixtures/live-ledger"  # the live state at 9d13725, frozen
+
+
 class TestTheShortEntry(unittest.TestCase):
     """The entry a human reads first: a plain line, the action, at most two
     bullets; the technical text is in one collapsed block."""
-
-    ROOT = Path(__file__).resolve().parents[1]
 
     def names(self):
         found = set(lifecycle.LIFECYCLE) | set(lifecycle.RULES)
@@ -646,13 +647,13 @@ class TestTheShortEntry(unittest.TestCase):
         return shown
 
     def test_every_event_of_the_live_contributions_that_reaches_the_issue(self):
-        events = sorted((self.ROOT / ".state/events").glob("*/*.json"))
+        events = sorted((LEDGER / "events").glob("*/*.json"))
         if not events:
             self.skipTest("no committed state")
         seen = 0
         for cid_file in sorted({path.parent.name for path in events}):
             own = [json.loads(path.read_text()) for path in events if path.parent.name == cid_file]
-            record = migrated_view("contributions", json.loads((self.ROOT / ".state/contributions" / f"{cid_file}.json").read_text()))
+            record = migrated_view("contributions", json.loads((LEDGER / "contributions" / f"{cid_file}.json").read_text()))
             for event, (source, target) in zip(sorted(own, key=lambda e: e["sequence"]),
                                                status_ledger.event_states(own)):
                 if not status_ledger.notifies(event, source, target):

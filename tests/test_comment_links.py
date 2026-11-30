@@ -23,7 +23,7 @@ from tests.helpers import NOW, SHA_A, awaiting_submission, contribution
 from tests.test_plan_gate import ISSUE_URL, plan
 from tests.test_plan_gate import task as plan_task
 
-ROOT = Path(__file__).resolve().parents[1]
+LEDGER = Path(__file__).parent / "fixtures/live-ledger"  # the live state at 9d13725, frozen
 RUN = "https://github.com/riseproject-dev/porting-agent/actions/runs/1"
 
 
@@ -80,11 +80,11 @@ class TestLinks(unittest.TestCase):
         self.assertIn(f"[{comment_links.label(ISSUE_URL)}]({ISSUE_URL})", body)
 
     def test_the_status_entries_and_reminders(self):
-        events = sorted((ROOT / ".state/events").glob("*/*.json"))
+        events = sorted((LEDGER / "events").glob("*/*.json"))
         seen = 0
         for cid_file in sorted({p.parent.name for p in events}):
             own = [json.loads(p.read_text()) for p in events if p.parent.name == cid_file]
-            record = state.migrated_view("contributions", json.loads((ROOT / ".state/contributions" / f"{cid_file}.json").read_text()))
+            record = state.migrated_view("contributions", json.loads((LEDGER / "contributions" / f"{cid_file}.json").read_text()))
             for event, (source, target) in zip(sorted(own, key=lambda e: e["sequence"]),
                                                status_ledger.event_states(own)):
                 if not status_ledger.notifies(event, source, target):
@@ -124,7 +124,7 @@ class TestLinks(unittest.TestCase):
             self.check("intake", reason)
 
     def test_the_review_loop_and_the_replies(self):
-        report = json.loads((ROOT / ".state/evidence/report-luhenry--d2vm--3-r14-45815879781.json").read_text())
+        report = json.loads((LEDGER / "evidence/report-luhenry--d2vm--3-r14-45815879781.json").read_text())
         loop = copy.deepcopy(report["data"]["report"]["review_loop"])
         self.check("review loop", review_loop.comment_body(loop, SHA_A))
         item = review_response.Feedback(20, "inline", "maintainer")

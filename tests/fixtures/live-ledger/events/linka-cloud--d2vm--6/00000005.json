@@ -1,0 +1,33 @@
+{
+  "at": "2026-11-30T12:21:59.360409+00:00",
+  "cause": {
+    "id": "46414837785",
+    "type": "result"
+  },
+  "contribution_id": "linka-cloud--d2vm/6",
+  "details": {
+    "decision": "develop",
+    "evidence_id": "plan-linka-cloud--d2vm--6-r1",
+    "from_state": "planning.agent_running",
+    "to_state": "provisioning.idle",
+    "verb": "admit_development"
+  },
+  "from": {
+    "activity": "agent_running",
+    "phase": "planning",
+    "revision": 1
+  },
+  "kind": "admit_development",
+  "revision_bumped": true,
+  "run": {
+    "attempt": 1,
+    "id": 46417757562
+  },
+  "schema_version": 1,
+  "sequence": 5,
+  "to": {
+    "activity": "idle",
+    "phase": "provisioning",
+    "revision": 2
+  }
+}

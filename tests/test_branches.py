@@ -382,10 +382,11 @@ class TestLegacyBranchMigration(unittest.TestCase):
             state.migrate_record_fields(rec, now=NOW)
 
     def test_the_committed_records_keep_their_branches(self):
-        root = Path(__file__).resolve().parents[1]
+        # The records as committed at 9d13725, frozen: the live `.state` moves on.
+        frozen = Path(__file__).parent / "fixtures/live-branch-records"
         for name in ("luhenry--d2vm--3.json", "closeio--ciso8601--1.json"):
             with self.subTest(name=name):
-                rec = json.loads((root / ".state/contributions" / name).read_text())
+                rec = json.loads((frozen / name).read_text())
                 view = state.migrated_view("contributions", rec)
                 self.assertEqual((view["fork"]["head_ref"], view["fork"]["upstream_ref"]), LEGACY)
                 self.assertEqual(view["fork"]["base_ref"], rec["upstream"]["base_ref"])
