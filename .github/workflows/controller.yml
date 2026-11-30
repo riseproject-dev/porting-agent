@@ -16,8 +16,11 @@ on:
       - 'scripts/**'
       - '.github/ISSUE_TEMPLATE/**'
       - '.github/workflows/**'
+  # Only a change of the intake label wakes the controller; an issue opened
+  # without it, or any other label edit, creates no run. An issue opened with
+  # the label also emits `labeled`.
   issues:
-    types: [opened, labeled, unlabeled, reopened]
+    types: [labeled, unlabeled]
   issue_comment:
     types: [created, edited]
   workflow_run:
@@ -98,9 +101,7 @@ jobs:
     if: >-
       github.event_name == 'schedule' || github.event_name == 'workflow_dispatch' ||
       github.event_name == 'push' || github.event_name == 'workflow_run' ||
-      (github.event_name == 'issues' &&
-       (contains(github.event.issue.labels.*.name, 'upstreaming-request') ||
-        (github.event.action == 'unlabeled' && github.event.label.name == 'upstreaming-request'))) ||
+      (github.event_name == 'issues' && github.event.label.name == 'upstreaming-request') ||
       (github.event_name == 'issue_comment' && contains(github.event.comment.body, '/upstreaming '))
     steps:
       - run: echo "event accepted for reconciliation"

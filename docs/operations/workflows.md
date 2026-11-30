@@ -21,7 +21,7 @@ Display names are title case without a prefix.
 
 | Display name | File | Trigger |
 |:-------------|:-----|:--------|
-| Controller | `controller.yml` | Schedule, pushes to `main` that change trusted code, issue and comment events, completed runs of the workflows below, manual dispatch |
+| Controller | `controller.yml` | Schedule, pushes to `main` that change trusted code, adding or removing the `upstreaming-request` label, comment events, completed runs of the workflows below, manual dispatch |
 | Dispatcher | `dispatcher.md` | Dispatch by the controller |
 | Planner | `planner.md` | Native Work queue |
 | Worker | `worker.md` | Native Work queue |

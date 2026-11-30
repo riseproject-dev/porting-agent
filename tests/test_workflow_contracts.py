@@ -712,6 +712,18 @@ class TestWorkflowContracts(unittest.TestCase):
             [outcome] = reconcile._publication_outcomes(str(tmp / "publications"))
             self.assertEqual(outcome["worker_run_id"], "11")
 
+    def test_controller_wakes_on_the_intake_label_only(self):
+        controller = workflow("controller.yml")
+        triggers = controller.get("on", controller.get(True))
+        self.assertEqual(triggers["issues"], {"types": ["labeled", "unlabeled"]})
+        condition = " ".join(controller["jobs"]["filter"]["if"].split())
+        self.assertIn(
+            "(github.event_name == 'issues' && "
+            "github.event.label.name == 'upstreaming-request')",
+            condition,
+        )
+        self.assertNotIn("github.event.issue.labels", condition)
+
     def test_controller_chains_every_pipeline_completion_and_has_schedule_fallback(self):
         controller = workflow("controller.yml")
         triggers = controller.get("on", controller.get(True))
