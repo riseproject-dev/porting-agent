@@ -25,6 +25,9 @@ model: anthropic/claude-haiku-5-5
 network:
   allowed: []
 tools:
+  # No GitHub MCP server: the dispatcher reads only its queue, and gh-aw's
+  # default `github` server would label it for the gateway's integrity guard.
+  github: false
   work-queue: true
   bash: false
   edit: false

@@ -1522,6 +1522,63 @@ class TestWorkerRunBound(unittest.TestCase):
         self.assertGreaterEqual(controller.TASK_DEADLINE_HOURS * 60, attempts * job)
 
 
+
+def _gateway_config(lock_text: str) -> dict:
+    """The MCP gateway configuration a generated lock pipes into the gateway."""
+    match = re.search(
+        r'<< (GH_AW_MCP_CONFIG_\w+_EOF) \| "\$GH_AW_NODE" '
+        r'"\$\{RUNNER_TEMP\}/gh-aw/actions/start_mcp_gateway\.cjs"\n'
+        r"(.*?)\n\s*\1\n",
+        lock_text,
+        re.S,
+    )
+    assert match is not None
+    return json.loads(match.group(2).replace("\\$", "$").replace("$MCP_GATEWAY_PORT", "8080"))
+
+
+class TestNoIntegrityGuardOnAgents(unittest.TestCase):
+    """No agent can be labeled into a state where the gateway denies its own
+    queue completion. gh-aw's default `github` server carries the gateway's
+    `allow-only` integrity guard, which on a public repository raises the
+    agent's required integrity to `approved` on its first read; the
+    work-queue and safe-outputs servers carry no label, so every later
+    `work_queue_claim_finish` was denied (DIFC-DENIED). Each agent therefore
+    sees no default `github` server and no labeling guard at all; the planner
+    and worker read GitHub only through `github-authenticated`."""
+
+    AGENTS = ("planner", "worker", "dispatcher")
+
+    def test_the_default_github_server_is_disabled_in_every_agent(self):
+        for name in self.AGENTS:
+            with self.subTest(workflow=name):
+                self.assertIs(source(name)["tools"]["github"], False)
+
+    def test_no_lock_gives_its_agent_a_labeling_guard(self):
+        for name in self.AGENTS:
+            with self.subTest(workflow=name):
+                text = (WORKFLOWS / f"{name}.lock.yml").read_text()
+                servers = _gateway_config(text)["mcpServers"]
+                self.assertNotIn("github", servers)
+                self.assertIn("work-queue", servers)
+                self.assertIn("safeoutputs", servers)
+                for server, config in servers.items():
+                    policies = config.get("guard-policies") or {}
+                    self.assertNotIn("allow-only", policies, server)
+                    self.assertNotIn("min-integrity", json.dumps(policies), server)
+                self.assertNotIn("GITHUB_MCP_GUARD_MIN_INTEGRITY:", text)
+                self.assertNotIn("determine-automatic-lockdown", text)
+                manifest = json.loads(re.search(r"# gh-aw-manifest: (.*)", text).group(1))
+                names = {server["name"] for server in manifest["mcp_servers"]}
+                self.assertNotIn("github", names)
+                expected = {"safeoutputs", "work-queue"}
+                if name != "dispatcher":
+                    expected.add("github-authenticated")
+                self.assertLessEqual(expected, names)
+                # The only GitHub server an agent sees is read-only and
+                # authenticated with the job's read-only token.
+                github_servers = {n for n in names if n.startswith("github")}
+                self.assertEqual(github_servers, expected & {"github-authenticated"})
+
 def _longest_chain(jobs: dict) -> int:
     """The longest `needs` chain of job timeouts of a workflow, in minutes."""
     memo: dict[str, int] = {}

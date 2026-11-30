@@ -22,11 +22,23 @@ Three agentic workflows run models: the dispatcher, the planner, and the worker.
 | Agent | Sandbox | Network | Tools | Credentials |
 |:------|:--------|:--------|:------|:------------|
 | Dispatcher | gh-aw strict sandbox | None allowed | No shell, no file writes, no web access, no extension. The one locked-down agent. | Queue token for the Policy reinstall, in a trusted step |
-| Planner | None. Operator-approved unsandboxed agent, for research. | Unrestricted | Pi's tools and extensions, with the read-only GitHub MCP server and the project graph | Scoped read-only `GITHUB_TOKEN` |
-| Worker | None. Operator-approved unsandboxed agent: the strict sandbox cannot reach the host Docker daemon. | Unrestricted | Pi's tools and extensions, with the read-only GitHub MCP server, Docker and QEMU, and the optional `gh-act` | None; see below |
+| Planner | None. Operator-approved unsandboxed agent, for research. | Unrestricted | Pi's tools and extensions, with the read-only `github-authenticated` GitHub MCP server and the project graph | Scoped read-only `GITHUB_TOKEN` |
+| Worker | None. Operator-approved unsandboxed agent: the strict sandbox cannot reach the host Docker daemon. | Unrestricted | Pi's tools and extensions, with the read-only `github-authenticated` GitHub MCP server, Docker and QEMU, and the optional `gh-act` | None; see below |
 | Worker review children | The worker's own process, in the foreground | Inherited from the worker | Pi's `read`, `grep`, `find` and `ls` only | None; the provider and the credential-free environment of the worker |
 
 The reviewers are children of the worker, not a separate agent: the worker launches them as sub-agents of its own process, so they run unsandboxed like it, with read-only tools and no destination credential.
+
+## The MCP servers each agent sees
+
+| Agent | MCP servers |
+|:------|:------------|
+| Dispatcher | `work-queue` (dispatcher role) and `safeoutputs` |
+| Planner | `github-authenticated`, `project-graph`, `work-queue` (worker role) and `safeoutputs` |
+| Worker | `github-authenticated`, `work-queue` (worker role) and `safeoutputs` |
+
+`github-authenticated` is the only GitHub server an agent sees: the pinned `github-mcp-server` with `GITHUB_READ_ONLY`, an allow-list of read tools, and the job's scoped read-only `GITHUB_TOKEN`. Each of the three workflows sets `tools.github: false`, so gh-aw's default `github` server is not compiled in, and with it go the gateway's `allow-only` integrity guard, the automatic lockdown step and that server's token fallback chain.
+
+The gateway's integrity guard (DIFC) labels an agent from what it reads, and on a public repository it raises the integrity the agent requires to `approved`. The `work-queue` and `safeoutputs` servers carry no label, so after one read through a guarded server the gateway denied the agent its own `work_queue_claim_finish`, and the run could not complete its claim. No agent therefore runs with any labeling guard. This removes no protection the pipeline relies on: the planner and worker treat everything they read as untrusted whichever server it came through, `github-authenticated` already read without a guard, and trusted gates validate every output after the agent (the queue intent check, `plan_gate`, `worker_gate` and the publish jobs). A test (`TestNoIntegrityGuardOnAgents`) keeps the default server and every guard policy out of the three locks.
 
 ## Worker credential separation
 

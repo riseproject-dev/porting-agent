@@ -49,6 +49,11 @@ network:
     - linux-distros
     - github
 tools:
+  # The only GitHub MCP server is the read-only `github-authenticated` below.
+  # gh-aw's default `github` server carries the gateway's integrity guard,
+  # which on a public repository labels the agent `approved` on its first
+  # read and then denies the agent its own unlabeled work-queue completion.
+  github: false
   work-queue:
     require-assignment: true
     worker: true
