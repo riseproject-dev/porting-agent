@@ -358,3 +358,120 @@ def dispatcher_agent_steps() -> list:
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class TestDispatchRecoveryOfSeveralTasks(unittest.TestCase):
+    """Several contributions request a task at once: one dispatcher run
+    stages them all, and recovery decides each of them on its own."""
+
+    def setUp(self):
+        self.records = {}
+        for n in (1, 2):
+            record = contribution(phase="development", activity="agent_running", revision=3,
+                                  contribution_id=f"owner--proj{n}/3")
+            record["generation"] = 1
+            dedupe = f"owner--proj{n}/3@g1.r3:development_patch"
+            record["active_task"] = {
+                "dedupe_key": dedupe, "task": "development_patch", "revision": 3, "generation": 1,
+                "attempt": 1, "requested_at": f"2026-11-23T20:13:2{n}+00:00",
+                "deadline_at": "2026-11-24T02:13:29+00:00", "dispatched_run_id": None,
+                "reason_ids": ["plan-1"], "feedback_evidence_ids": []}
+            self.records[f"c{n}"] = record
+        self.graphs = {n: tasks.graph_id(f"owner--proj{n}/3@g1.r3:development_patch")
+                       for n in (1, 2)}
+        self.ended = [run(5001, "2026-11-23T20:14:00Z")]
+        self.now = at("2026-11-23T20:30:00+00:00")
+
+    def recover(self, queue, *, runs=None, status=None):
+        return reconcile.dispatch_recovery(
+            copy.deepcopy(self.records), runs=self.ended if runs is None else runs,
+            queue_works=queue, now=self.now, policy=policy(), queue_policy=status)
+
+    def full(self, blocked=True):
+        return {"preserved": True, "quiescent": False, "dropped": [],
+                "capacity": {"pool": "default", "logical": 16 if blocked else 1,
+                             "logical_limit": 16, "native": 16 if blocked else 1,
+                             "native_limit": 16, "blocked": blocked}}
+
+    def test_a_task_the_full_pool_left_unclaimed_is_not_charged(self):
+        """One run claimed task 1 and the pool was full for task 2."""
+        queue = {self.graphs[1]: "claimed", self.graphs[2]: "available"}
+        relaunch, staged, report = self.recover(queue, status=self.full())
+        self.assertEqual((relaunch, staged), ([], []))
+        [entry] = report
+        self.assertIn("waiting for queue capacity", entry["decision"])
+        self.assertEqual(entry["contribution"], "owner--proj2/3")
+
+    def test_a_full_pool_with_no_recent_dispatcher_run_launches_one_free(self):
+        """Stale reservations are released only by a dispatcher run: when none
+        ran within the wait, one is launched, with no row and no charge."""
+        queue = {self.graphs[1]: "claimed", self.graphs[2]: "available"}
+        self.now = at("2026-11-23T22:30:00+00:00")
+        relaunch, staged, report = self.recover(queue, status=self.full())
+        self.assertEqual(staged, [])
+        self.assertEqual([r["contribution_id"] for r in relaunch], ["owner--proj2/3"])
+        self.assertIn("the dispatcher is launched free", report[0]["decision"])
+        # A run created within the wait is enough: nothing more is launched.
+        self.now = at("2026-11-23T20:50:00+00:00")
+        relaunch, _staged, report = self.recover(queue, status=self.full())
+        self.assertEqual(relaunch, [])
+        self.assertNotIn("launched free", report[0]["decision"])
+
+    def test_a_wait_for_capacity_that_lasts_is_alerted(self):
+        queue = {self.graphs[1]: "claimed", self.graphs[2]: "available"}
+        _r, _s, report = self.recover(queue, status=self.full())
+        self.assertNotIn("alert", report[0])
+        self.now = at("2026-11-23T22:30:00+00:00")
+        _r, staged, report = self.recover(queue, status=self.full())
+        self.assertEqual(staged, [])
+        self.assertIn("waited for queue capacity", report[0]["alert"])
+        self.assertTrue(report[0]["held"])
+
+    def test_a_task_absent_from_the_full_pool_waits_too(self):
+        _r, staged, report = self.recover({self.graphs[1]: "claimed"}, status=self.full())
+        self.assertEqual(staged, [])
+        self.assertIn("waiting for queue capacity", report[0]["decision"])
+
+    def test_without_the_limit_the_unclaimed_task_is_a_lost_dispatch(self):
+        queue = {self.graphs[1]: "claimed", self.graphs[2]: "available"}
+        relaunch, staged, report = self.recover(queue, status=self.full(blocked=False))
+        self.assertEqual([r["kind"] for kind, r in staged if kind == "events"], ["retry_dispatch"])
+        self.assertEqual(relaunch, [{"type": "relaunch_dispatcher",
+                                     "contribution_id": "owner--proj2/3"}])
+        self.assertIn("dispatch attempt 2 of 3", report[0]["decision"])
+
+    def test_every_lost_task_is_relaunched(self):
+        relaunch, staged, _report = self.recover({})
+        self.assertEqual(sorted(r["contribution_id"] for r in relaunch),
+                         ["owner--proj1/3", "owner--proj2/3"])
+        self.assertEqual(len([1 for kind, r in staged if kind == "events"]), 2)
+
+    def test_more_lost_tasks_than_the_cap_are_all_relaunched(self):
+        records = {}
+        for n in range(1, 5):
+            record = copy.deepcopy(self.records["c1"])
+            record["contribution_id"] = f"owner--many{n}/3"
+            record["active_task"]["dedupe_key"] = f"owner--many{n}/3@g1.r3:development_patch"
+            records[f"m{n}"] = record
+        relaunch, _staged, _report = reconcile.dispatch_recovery(
+            records, runs=[], queue_works={}, now=self.now,
+            policy=dict(policy(), concurrency=dict(policy()["concurrency"], coding_workers=1)))
+        self.assertEqual(len(relaunch), 4)
+
+    def test_one_ended_run_charges_each_unclaimed_task_once(self):
+        relaunch, staged, report = self.recover({})
+        events = [r for kind, r in staged if kind == "events"]
+        self.assertEqual(sorted((e["contribution_id"], e["kind"]) for e in events),
+                         [("owner--proj1/3", "retry_dispatch"), ("owner--proj2/3", "retry_dispatch")])
+        # The run is recorded on each task, so the next tick decides neither again.
+        for kind, record in staged:
+            if kind == "contributions":
+                self.assertEqual(record["active_task"]["dispatched_run_id"], "5001")
+        again = {key: next(r for kind, r in staged if kind == "contributions"
+                           and r["contribution_id"] == c["contribution_id"])
+                 for key, c in self.records.items()}
+        relaunch, staged, report = reconcile.dispatch_recovery(
+            again, runs=self.ended, queue_works={}, now=self.now, policy=policy())
+        self.assertEqual(staged, [])
+        self.assertEqual({r["decision"] for r in report},
+                         {"relaunch: the requested run did not start"})

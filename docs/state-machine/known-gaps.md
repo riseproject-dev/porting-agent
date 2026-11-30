@@ -140,6 +140,13 @@ The [Lifecycle Table]({{ '/state-machine/table/' | relative_url }}) is the sourc
 - **Table:** not a row of the table.
 - **Required:** a signature over the file, made and checked with a key only the `reconcile` job holds, or sandboxing the planner and worker agents so that they cannot reach the runtime token.
 
+## A task a full pool left unclaimed is charged when the capacity was released before the tick
+
+- **Where:** `reconcile.dispatch_recovery`, `queue_policy.status` (`capacity`).
+- **Today:** while the replayed queue is at its Claim or dispatch limit, an absent or unclaimed task waits and nothing is charged (`waiting for queue capacity`). The controller sees the pool as it is when it ticks, not as it was when the dispatcher run ended: when the run stopped at the limit and a Claim was released before the next tick, the pool is no longer full, the run that ended is read as a lost dispatch, and the task is charged `dispatch_recovery` once. The controller allocates no more tasks than the pool admits, so this needs claims from another producer or a reservation that is released late.
+- **Table:** `retry_dispatch` is taken for a dispatcher run that ended with the task absent or unclaimed, whatever the cause.
+- **Required:** the dispatcher's own account of why it did not claim a task (gh-aw's `capacity_blocked` or `native_capacity_blocked` in the run's result), read by the controller, so that a run that stopped at the limit is never a lost dispatch.
+
 ## Readings to confirm
 
 These follow the literal reading of a decision and are kept until a decision says otherwise:

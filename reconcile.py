@@ -112,6 +112,8 @@ RESULT_COLLECTION_GRACE_MINUTES = PUBLISH_RESULT_WAIT_MINUTES
 # created: a run stuck queued or waiting does not hold dispatch recovery
 # forever.
 DISPATCHER_RUN_WAIT = timedelta(minutes=60)
+# A task that waits for queue capacity this long is reported with an alert.
+CAPACITY_ALERT_AFTER = timedelta(hours=2)
 # A wait for a read that failed this tick looks again after this long.
 READ_RETRY = timedelta(minutes=10)
 
@@ -198,7 +200,18 @@ def dispatch_recovery(contributions: dict[str, dict], *, runs: list[dict] | None
     the installed Policy drops a worker profile of the compiled policy, gh-aw
     refuses every dispatch; the dispatcher reinstalls the compiled policy only
     on a quiescent queue. Until the queue is quiescent, a dispatch is not
-    decided at all: nothing is charged and nothing is launched.
+    decided at all: nothing is charged and nothing is launched. While the
+    status reports the pool at capacity (``capacity.blocked``: its open
+    Claims or unreleased dispatches reach a limit of the installed Policy), a
+    task that is absent or still unclaimed waits without a charge and without
+    a launch: gh-aw admits no further Claim, so no dispatcher run could claim
+    it, and it is dispatched once a Claim or a dispatch is released.
+
+    Several tasks may be requested at once, one per contribution. A
+    dispatcher run stages every task that is ready, so each ended run
+    created after a task's request counts once against each task it left
+    unclaimed, and every task to relaunch is listed (one dispatcher launch
+    serves them all).
 
     A graph the queue reports completed or cancelled takes
     ``allocate_task_retry`` or ``exhaust_recovery`` once it is terminal
@@ -382,6 +395,33 @@ def dispatch_recovery(contributions: dict[str, dict], *, runs: list[dict] | None
                                                    "Policy refuses every dispatch until the "
                                                    "dispatcher reinstalls it"})
                 continue
+            full = (queue_policy or {}).get("capacity") or {}
+            if full.get("blocked") and state in (None, "available"):
+                # The pool admits no further Claim: a dispatcher run that
+                # ended with this task unclaimed met the queue's limit, which
+                # is not a lost dispatch. Nothing is launched or charged
+                # until a Claim or a dispatch is released. Stale reservations
+                # (a Claim of a run that GitHub cancelled while it queued) are
+                # released only by a dispatcher run, so one is launched free
+                # when none ran within the wait, and the wait is alerted once
+                # it has lasted CAPACITY_ALERT_AFTER.
+                holding = (f"the pool holds {full['logical']} of {full['logical_limit']} open "
+                           f"Claims and {full['native']} of {full['native_limit']} unreleased "
+                           "dispatches")
+                decision = f"waiting for queue capacity: {holding}"
+                capacity_entry: dict[str, Any] = {}
+                if not any(now - _created(r) < DISPATCHER_RUN_WAIT for r in runs):
+                    relaunch.append({"type": "relaunch_dispatcher",
+                                     "contribution_id": c["contribution_id"]})
+                    decision += ("; the dispatcher is launched free, since only its run "
+                                 "releases the reservations of runs that ended")
+                if now - requested >= CAPACITY_ALERT_AFTER:
+                    capacity_entry = {
+                        "held": {"capacity": full},
+                        "alert": f"{aw['dedupe_key']} has waited for queue capacity for "
+                                 f"{CAPACITY_ALERT_AFTER}: {holding}"}
+                report.append(entry | {"decision": decision} | capacity_entry)
+                continue
             if gate and gate["action"] != "release":
                 # The last Claim failed before its agent for the pipeline:
                 # whatever dispatcher runs ran since (for other tasks), nothing
@@ -451,7 +491,9 @@ def dispatch_recovery(contributions: dict[str, dict], *, runs: list[dict] | None
             if new.get("active_task"):
                 relaunch.append({"type": "relaunch_dispatcher", "contribution_id": c["contribution_id"]})
             report.append(entry | {"decision": decision})
-    return relaunch[: max(1, policy["concurrency"]["coding_workers"])], staged, report
+    # Every lost task is listed: the controller launches one dispatcher for
+    # all of them, which stages them together.
+    return relaunch, staged, report
 
 
 def _created(run: dict) -> datetime:

@@ -3057,6 +3057,24 @@ SETTLED_OPEN_ITEMS: tuple[Item, ...] = (
         highlighted=(("provisioning.idle", "start_operation"),
                      ("development.waiting_ci", "launch_development_pr")),
     ),
+    Item(
+        "Dispatch recovery with several tasks in flight",
+        "How does dispatch recovery decide a task when several contributions have a task in "
+        "flight and one dispatcher run stages them all?",
+        "The list of tasks to launch again was cut to `concurrency.coding_workers`, which "
+        "hid the others from the filter on held dispatches, and a task that a full pool left "
+        "unclaimed was charged a lost dispatch. Now every lost task is listed (the controller "
+        "launches one dispatcher for all of them), and while the replayed pool is at capacity "
+        "(open Claims or unreleased dispatches at the limit of the installed Policy) an absent "
+        "or unclaimed task waits without a row or a charge, with one free dispatcher launch when none ran within the wait (it releases stale reservations) and an alert after 2 hours. Every ended dispatcher "
+        "run created after a request still counts once against each task it left unclaimed, "
+        "which is sound because a run stages every ready task. No row, budget, or record "
+        "field changes.",
+        ("development.agent_running", "development.waiting_human"),
+        edges=(("development.agent_running", "retry_dispatch"),
+               ("development.agent_running", "exhaust_recovery")),
+        highlighted=(("development.agent_running", "retry_dispatch"),),
+    ),
 )
 
 OPEN_ITEMS: tuple[Item, ...] = ()
