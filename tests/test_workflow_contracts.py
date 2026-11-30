@@ -27,6 +27,10 @@ FORK_WRITER_CONCURRENCY = {"group": "porting-fork-writer-${{ inputs.fork }}",
                            "cancel-in-progress": False, "queue": "max"}
 
 
+# The controller's reads of GitHub use an App installation token of their own.
+READ_TOKEN = "${{ steps.read-token.outputs.token || steps.read-token-retry.outputs.token }}"
+
+
 def workflow(name: str) -> dict:
     return yaml.safe_load((WORKFLOWS / name).read_text())
 
@@ -839,7 +843,7 @@ class TestWorkflowContracts(unittest.TestCase):
             for step in steps
             if step.get("name") == "Append lifecycle entries to tracking issues"
         )
-        self.assertEqual(ledger["env"]["GH_TOKEN"], "${{ steps.issue-token.outputs.token }}")
+        self.assertEqual(ledger["env"]["GH_TOKEN"], "${{ steps.issue-token.outputs.token || steps.issue-token-retry.outputs.token }}")
         self.assertIn("python -m status_ledger", ledger["run"])
 
     def test_controller_explains_rejected_commands_with_issue_app_token(self):
@@ -850,7 +854,7 @@ class TestWorkflowContracts(unittest.TestCase):
             for step in steps
             if step.get("name") == "Explain rejected commands on their tracking issues"
         )
-        self.assertEqual(feedback["env"]["GH_TOKEN"], "${{ steps.issue-token.outputs.token }}")
+        self.assertEqual(feedback["env"]["GH_TOKEN"], "${{ steps.issue-token.outputs.token || steps.issue-token-retry.outputs.token }}")
         self.assertIn("python -m command_feedback", feedback["run"])
 
     def test_controller_reconciles_current_main_not_stale_event_sha(self):
@@ -1511,7 +1515,7 @@ class TestHandoffRunObservation(unittest.TestCase):
         observe = names.index("Observe the handoff runs still in flight")
         self.assertLess(observe, names.index("Collect trusted handoff receipts"))
         step = steps[observe]
-        self.assertEqual(step["env"]["GH_TOKEN"], "${{ github.token }}")
+        self.assertEqual(step["env"]["GH_TOKEN"], READ_TOKEN)
         self.assertIn('select(.status != "completed")', step["run"])
         self.assertIn(".display_title", step["run"])
         self.assertIn("handoff-runs.json", step["run"])
@@ -1525,7 +1529,7 @@ class TestHandoffRunObservation(unittest.TestCase):
         observe = names.index("Observe the development PR runs still in flight")
         self.assertLess(observe, names.index("Collect trusted development PR receipts"))
         step = steps[observe]
-        self.assertEqual(step["env"]["GH_TOKEN"], "${{ github.token }}")
+        self.assertEqual(step["env"]["GH_TOKEN"], READ_TOKEN)
         self.assertIn("workflows/dev-pr.yml/runs?branch=main&event=workflow_dispatch", step["run"])
         self.assertIn('select(.status != "completed")', step["run"])
         self.assertIn("rm -f development-pr-runs.tmp development-pr-runs.json", step["run"])
@@ -1549,7 +1553,7 @@ class TestHandoffRunObservation(unittest.TestCase):
         observe = names.index("Observe the provisioning runs still in flight")
         self.assertLess(observe, names.index("Collect trusted provisioning receipts"))
         step = steps[observe]
-        self.assertEqual(step["env"]["GH_TOKEN"], "${{ github.token }}")
+        self.assertEqual(step["env"]["GH_TOKEN"], READ_TOKEN)
         self.assertIn("workflows/provision.yml/runs?branch=main&event=workflow_dispatch",
                       step["run"])
         self.assertIn('select(.status != "completed")', step["run"])
@@ -1631,3 +1635,97 @@ class TestForkWriterGroups(unittest.TestCase):
                 self.assertIn(field, by_name[step])
                 self.assertIn(".fork", by_name[step])
                 self.assertIn('-f fork="$fork"', by_name[step])
+
+
+class TestControllerReadToken(unittest.TestCase):
+    def reconcile(self) -> list[dict]:
+        return workflow("controller.yml")["jobs"]["reconcile"]["steps"]
+
+    def test_the_read_token_is_the_narrowest_the_reads_need(self):
+        steps = self.reconcile()
+        token = next(step for step in steps if step.get("id") == "read-token")
+        self.assertIn("create-github-app-token", token["uses"])
+        self.assertEqual(token["with"], {
+            "client-id": "${{ vars.RISEPROJECT_APP_CLIENT_ID }}",
+            "private-key": "${{ secrets.RISEPROJECT_APP_PRIVATE_KEY }}",
+            "owner": "riseproject-dev", "repositories": "porting-agent",
+            "permission-contents": "read", "permission-actions": "read",
+            "permission-issues": "read"})
+        self.assertNotIn("if", token)
+        # The job's own GITHUB_TOKEN permissions are the ones the token has.
+        job = workflow("controller.yml")["jobs"]["reconcile"]
+        self.assertEqual(job["permissions"], {"contents": "read", "actions": "read",
+                                              "issues": "read"})
+
+    def test_every_read_of_the_reconcile_job_uses_it_before_any_write_token(self):
+        steps = self.reconcile()
+        names = [step.get("name") for step in steps]
+        mint = next(i for i, step in enumerate(steps) if step.get("id") == "read-token")
+        first_read = min(i for i, step in enumerate(steps) if (step.get("env") or {}).get("GH_TOKEN")
+                         == READ_TOKEN)
+        self.assertLess(mint, first_read)
+        for name in ("Collect verified planner, worker, and publish-only retry outcomes",
+                     "Observe the provisioning runs still in flight",
+                     "Collect trusted provisioning receipts",
+                     "Observe the development PR runs still in flight",
+                     "Collect trusted development PR receipts",
+                     "Observe the handoff runs still in flight",
+                     "Collect trusted handoff receipts",
+                     "Reconcile deterministic state locally"):
+            with self.subTest(name):
+                self.assertEqual(steps[names.index(name)]["env"]["GH_TOKEN"], READ_TOKEN)
+        # No step of the job reads with the repository's GITHUB_TOKEN.
+        text = (WORKFLOWS / "controller.yml").read_text()
+        reconcile_text = text[text.index("  reconcile:\n"):]
+        self.assertNotIn("github.token", reconcile_text)
+        self.assertNotIn("secrets.GITHUB_TOKEN", reconcile_text)
+        # Writes still use their own tokens; the read token never reaches them.
+        for step in steps:
+            if (step.get("env") or {}).get("GH_TOKEN") == READ_TOKEN:
+                self.assertNotIn("git push", step.get("run") or "")
+                self.assertNotIn("gh workflow run", step.get("run") or "")
+                self.assertNotIn("-X POST", step.get("run") or "")
+
+
+class TestAppTokenMintsAreRetriedAndVisible(unittest.TestCase):
+    """A failed App mint is tried again once and reported; the workflow token
+    is never used in its place (AGENTS.md)."""
+
+    def jobs(self):
+        return workflow("controller.yml")["jobs"]
+
+    def test_every_app_mint_of_the_controller_has_a_retry_and_a_report(self):
+        for job_name in ("acknowledge-command", "reconcile"):
+            steps = self.jobs()[job_name]["steps"]
+            mints = [s for s in steps if "create-github-app-token" in str(s.get("uses"))
+                     and not str(s.get("id", "")).endswith("-retry")]
+            self.assertTrue(mints, job_name)
+            for first in mints:
+                sid = first["id"]
+                with self.subTest(job=job_name, step=sid):
+                    self.assertTrue(first["continue-on-error"])
+                    [retry] = [s for s in steps if s.get("id") == f"{sid}-retry"]
+                    self.assertEqual(retry["with"], first["with"])
+                    self.assertNotIn("continue-on-error", retry)
+                    self.assertIn(f"steps.{sid}.outcome == 'failure'", retry["if"])
+                    if "if" in first:
+                        self.assertIn(first["if"], retry["if"])
+                    [report] = [s for s in steps
+                                if s.get("name") == f"Report the App token mint for {sid}"]
+                    self.assertEqual(report["if"], f"always() && steps.{sid}.outcome == 'failure'")
+                    self.assertIn("::error title=App token::", report["run"])
+                    self.assertIn("never used in its place", report["run"])
+                    order = [s.get("id") for s in steps]
+                    self.assertLess(order.index(sid), order.index(f"{sid}-retry"))
+                    # Every use of the token takes the first mint or the retry.
+                    text = (WORKFLOWS / "controller.yml").read_text()
+                    uses = re.findall(rf"steps\.{re.escape(sid)}\.outputs\.(?:token|app-slug)[^}}]*", text)
+                    self.assertTrue(uses)
+                    for use in uses:
+                        self.assertIn(f"steps.{sid}-retry.outputs.", use)
+
+    def test_no_step_of_the_controller_uses_the_workflow_token(self):
+        text = (WORKFLOWS / "controller.yml").read_text()
+        code = "\n".join(line for line in text.splitlines() if not line.lstrip().startswith("#"))
+        self.assertNotIn("github.token", code)
+        self.assertNotIn("secrets.GITHUB_TOKEN", code)

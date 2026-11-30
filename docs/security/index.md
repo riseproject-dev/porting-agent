@@ -19,7 +19,7 @@ The porting agent separates trusted authorization and remote effects from model 
 
 | Component | Runs as | Sandbox | Credentials | Writes |
 |:----------|:--------|:--------|:------------|:-------|
-| Controller | Trusted workflow | n/a | Read token; control App tokens, each scoped to one purpose (see [Credentials]({{ '/security/credentials/' | relative_url }})) | `.state/` on `main`, tracking issues, workflow dispatches |
+| Controller | Trusted workflow | n/a | Read-only control App token for its reads; control App tokens, each scoped to one purpose (see [Credentials]({{ '/security/credentials/' | relative_url }})) | `.state/` on `main`, tracking issues, workflow dispatches |
 | Dispatcher | Agentic workflow | Strict sandbox, no network, no shell, no file writes | Control token for its Policy reinstall | Native queue Work, the Policy, and at most one planner or worker workflow dispatch (the queue's `dispatch_next`, carried out by gh-aw's trusted safe-output job) |
 | Planner | Agentic workflow | None, operator-approved | Scoped read-only `GITHUB_TOKEN`; no App key | One `porting-out` artifact |
 | Worker | Agentic workflow | None, operator-approved | No destination credential; the model provider key is removed before tools run | One `porting-out` artifact |
