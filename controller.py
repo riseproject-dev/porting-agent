@@ -16,6 +16,7 @@ submissions, notifications). Nothing is executed here.
 
 from __future__ import annotations
 
+import json
 from dataclasses import dataclass, field
 from datetime import datetime, timedelta
 from typing import Any
@@ -30,6 +31,7 @@ import handoff
 import intake
 import isolation
 import lifecycle
+import provisioning
 import recovery
 import schemas
 import state
@@ -1500,6 +1502,14 @@ def _task_request(record: dict, kind: str, inputs: Inputs, now: str) -> dict:
     return request
 
 
+def _stored_clash(text) -> dict | None:
+    """The fork clash a provisioning receipt stored on its operation."""
+    try:
+        return provisioning.clean_clash(json.loads(text)) if isinstance(text, str) else None
+    except ValueError:
+        return None
+
+
 def reminder_details(record: dict, operations: dict | None = None,
                      observation: dict | None = None, policy: dict | None = None) -> dict:
     """What a reminder repeats: the pending human action, when it was
@@ -1546,7 +1556,12 @@ def reminder_details(record: dict, operations: dict | None = None,
         if failed:
             latest = max(failed, key=lambda op: op["updated_at"])
             details["operation"] = latest["operation_id"]
-            details["failure"] = (latest.get("external_ids") or {}).get("provision_failure")
+            ids = latest.get("external_ids") or {}
+            details["failure"] = ids.get("provision_failure")
+            clash = _stored_clash(ids.get("provision_clash"))
+            if clash:
+                details["clash"] = clash
+                details["why"] = provisioning.clash_why(clash, record["upstream"]["full_name"])
     if state == "handoff.waiting_upstream_pr":
         package = (operations or {}).get((record.get("handoff_request") or {}).get("command_id"))
         details["package_url"] = ((package or {}).get("external_ids") or {}).get("comment_url")

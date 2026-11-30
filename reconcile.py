@@ -2581,12 +2581,28 @@ def fold_provisioning_receipts(api: collect.Api, receipts: list[dict], contribut
                     else "other"
                 stage = receipt.get("stage") if receipt.get("stage") in provisioning.STAGES else None
                 external_ids["provision_failure"] = code
+                # A fork that clashes: what the receipt read of it, and the
+                # other contribution of the state that uses it, which only
+                # the controller can tell.
+                clash = provisioning.clean_clash(receipt.get("clash")) if code == "fork_mismatch" else None
+                clash_details = {}
+                if clash:
+                    clash.pop("used_by", None)
+                    used = provisioning.fork_user(clash["fork"], cid, contributions.values(),
+                                                  snap.operations.values())
+                    if used:
+                        clash["used_by"] = used
+                    external_ids["provision_clash"] = json.dumps(clash, sort_keys=True,
+                                                                 separators=(",", ":"))
+                    clash_details = {"clash": clash, "why": provisioning.clash_why(
+                        clash, c["upstream"]["full_name"])}
                 new_op = recovery.fold_failure_receipt(op, external_ids=external_ids, now=now)
                 if recovery.fired_verbs(c, new_op):
                     facts, values = controller.RESOLUTION_FIRES[(new_op["kind"], new_op["status"])]
                     fired = engine.applied(recovery.fire(
                         c, new_op, policy=policy, now=now, facts=facts, values=values,
-                        details={"receipt_status": "failed", "failure": code, "stage": stage}),
+                        details={"receipt_status": "failed", "failure": code, "stage": stage,
+                                 **clash_details}),
                         ("reconcile", "fold_provisioning_receipts"),
                         recovery.fired_group(c, new_op))
                     new = fired.record
@@ -2598,8 +2614,11 @@ def fold_provisioning_receipts(api: collect.Api, receipts: list[dict], contribut
                 out.staged.extend([("operations", new_op), ("contributions", new)])
                 if fired is not None:
                     out.staged.append(("events", fired.event))
-                report.append({"contribution": cid, "status": "failed", "failure": code,
-                               "detail": isolation.clean_text(receipt.get("reason") or "", 300)})
+                entry = {"contribution": cid, "status": "failed", "failure": code,
+                         "detail": isolation.clean_text(receipt.get("reason") or "", 300)}
+                if clash_details:
+                    entry["why"] = clash_details["why"]
+                report.append(entry)
                 continue
             if receipt.get("fork") != op["target"]["repository"] \
                     or receipt.get("upstream_id") != c["upstream"]["repository_id"] \

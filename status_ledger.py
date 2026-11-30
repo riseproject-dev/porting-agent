@@ -15,6 +15,7 @@ import commands
 import engine
 import isolation
 import lifecycle
+import provisioning
 import schemas
 import state
 from common import CONTROL_REPO
@@ -788,6 +789,53 @@ def _reminder(what: str) -> str:
     return "Reminder: " + (what if word.isupper() or word[1:2].isupper() else what[0].lower() + what[1:])
 
 
+def _repo_link(name: str) -> str:
+    return f"[`{name}`](https://github.com/{name})"
+
+
+def _fork_clash_entry(details: dict, upstream) -> tuple[str, str, list[str]] | None:
+    """The short entry of a fork that clashes with the approved upstream:
+    what it is, what to do, and at most two bullets. Only the validated
+    names of the clash are shown, as links; ``None`` when the details carry
+    none."""
+    clash = provisioning.clean_clash(details.get("clash"))
+    if not clash or details.get("failure") != "fork_mismatch":
+        return None
+    fork, parent, source, used = (clash.get(k) for k in ("fork", "parent", "source", "used_by"))
+    up = _repo_link(upstream) if isinstance(upstream, str) \
+        and provisioning.repository_name(upstream) else "the upstream"
+    of = _repo_link(parent) if parent else "another repository"
+    owner = ("Have an organization owner remove or rename the fork once nothing needs it, then "
+             "post {resume}, or {park} to stop.")
+    held = [f"Contribution `{used}` uses it."] if used else []
+    case = clash["case"]
+    if case == "same_network":
+        what = (f"The fork `{fork}` already belongs to another contribution." if used
+                else f"The fork `{fork}` already exists for another repository of the same fork network.")
+        return what, owner if not used else (
+            "Decide which contribution keeps the fork. If the other one is done with it, have an "
+            "organization owner remove or rename the fork, then post {resume}. To stop this one, "
+            "post {park}."), [f"It is a fork of {of}, in the same fork network as {up}; GitHub "
+                              "allows only one fork per network in the organization."] + held
+    if case == "not_a_fork":
+        return (f"The repository `{fork}` already exists and is not a fork.", owner,
+                [f"The pipeline needs a fork of {up} there, and never replaces a repository it did "
+                 "not create."])
+    if case == "other_network":
+        net = f" (network root {_repo_link(source)})" if source and source != parent else ""
+        return (f"The fork `{fork}` belongs to an unrelated fork network.", owner,
+                [f"It is a fork of {of}{net}, not of {up}."] + held)
+    if case == "archived":
+        return (f"The fork `{fork}` is archived.",
+                "Have an organization owner unarchive it, then post {resume}, or {park} to stop.",
+                ["The pipeline cannot write to an archived fork, and never unarchives it."])
+    if case == "id_changed":
+        return (f"The fork `{fork}` is not the repository the pipeline recorded.",
+                "Check who created it again, then post {resume}, or {park} to stop.",
+                ["Its repository ID changed: it was deleted and created again outside the pipeline."])
+    return None
+
+
 def _first_sentence(text: str, limit: int = 200) -> str:
     sentence = re.split(r"(?<=[.!?])\s+", " ".join(str(text).split()), maxsplit=1)[0]
     return sentence if len(sentence) <= limit else sentence[:limit - 1].rstrip() + "…"
@@ -956,7 +1004,11 @@ def _entry(event: dict, record: dict) -> tuple[str, str, list[str], str | None]:
                         if isinstance(details.get("count"), int) else "The task could not be started.")
         elif kind == "require_release_intervention":
             what = "The release of this contribution cannot be checked."
-        if kind == "require_provisioning_intervention" and details.get("failure"):
+        clash = _fork_clash_entry(details, (record.get("upstream") or {}).get("full_name")) \
+            if pending == PROVISIONING_FAILED else None
+        if clash:
+            what, action, bullets = clash[0], clash[1], list(clash[2])
+        elif kind == "require_provisioning_intervention" and details.get("failure"):
             bullets.append(PROVISIONING_FAILURE_GUIDANCE.get(
                 details["failure"] if isinstance(details["failure"], str) else "",
                 PROVISIONING_FAILURE_GUIDANCE["other"]))

@@ -33,12 +33,21 @@ FAILURES = ("source_changed", "fork_mismatch", "branch_conflict", "settings", "w
 STAGES = ("preflight", "create", "initialize")
 
 
-class ProvisionError(ValueError):
-    """A definite failure of the provisioning effect, with its closed code."""
+# How an existing repository at the fork's name clashes with the approved
+# upstream, as a closed code the receipt, the event and the status entry share.
+CLASHES = ("not_a_fork", "same_network", "other_network", "archived", "id_changed", "other")
+_REPOSITORY = re.compile(r"[A-Za-z0-9_.-]{1,100}/[A-Za-z0-9_.-]{1,100}")
+_CONTRIBUTION = re.compile(r"[A-Za-z0-9_.-]{1,200}/[0-9]{1,9}")
 
-    def __init__(self, message: str = "", failure: str = "other"):
+
+class ProvisionError(ValueError):
+    """A definite failure of the provisioning effect, with its closed code
+    and, for a fork that clashes, what was read of it (``clash``)."""
+
+    def __init__(self, message: str = "", failure: str = "other", clash: dict | None = None):
         super().__init__(message)
         self.failure = failure
+        self.clash = clash
 
 
 class ProvisionRefused(ProvisionError):
@@ -114,13 +123,96 @@ def validate_request(record: dict, operation: dict, policy: dict) -> None:
         raise ProvisionRefused("operation target does not match approved source/base")
 
 
+def repository_name(value) -> str | None:
+    """The full name of a repository read from the API (or the name itself),
+    only when it has the shape of one: it is shown to humans and kept."""
+    if isinstance(value, dict):
+        value = value.get("full_name")
+    if not isinstance(value, str) or not _REPOSITORY.fullmatch(value):
+        return None
+    return value if isolation.clean_text(value, 201) == value else None
+
+
+def clean_clash(value) -> dict | None:
+    """``value`` as a bounded, redacted fork clash, or ``None`` when it is
+    not one: a closed case, the existing fork's full name, its parent's and
+    its network root's, and the other contribution that uses the fork."""
+    if not isinstance(value, dict) or value.get("case") not in CLASHES:
+        return None
+    clash = {"case": value["case"]}
+    for key in ("fork", "parent", "source"):
+        name = repository_name(value.get(key))
+        if name:
+            clash[key] = name
+    used = value.get("used_by")
+    if isinstance(used, str) and _CONTRIBUTION.fullmatch(used) and isolation.clean_text(used, 220) == used:
+        clash["used_by"] = used
+    return clash if "fork" in clash else None
+
+
+def clash_why(clash: dict, upstream: str | None = None) -> str:
+    """One bounded line on a clash, for the event and the tick report."""
+    fork = clash["fork"]
+    parent, source = clash.get("parent"), clash.get("source")
+    text = {
+        "not_a_fork": f"{fork} exists and is not a fork",
+        "same_network": f"{fork} is a fork of {parent or 'another repository'}, in the fork "
+                        f"network of {upstream or 'the upstream'}",
+        "other_network": f"{fork} is a fork of {parent or 'another repository'}"
+                         + (f" (network root {source})" if source else "")
+                         + f", an unrelated network to {upstream or 'the upstream'}",
+        "archived": f"{fork} is archived",
+        "id_changed": f"{fork} has another repository ID than the one recorded",
+        "other": f"{fork} is not the approved fork",
+    }[clash["case"]]
+    if clash.get("used_by"):
+        text += f"; used by {clash['used_by']}"
+    return isolation.clean_text(text, 300)
+
+
+def fork_user(fork: str, contribution_id: str, records, operations) -> str | None:
+    """The other contribution of ``.state`` that uses the fork ``fork``: the
+    one whose record names it, or whose provisioning of it was confirmed."""
+    target = fork.lower()
+    others = sorted((r for r in records if r["contribution_id"] != contribution_id),
+                    key=lambda r: r["contribution_id"])
+    for record in others:
+        if ((record.get("fork") or {}).get("name") or "").lower() == target:
+            return record["contribution_id"]
+    for op in sorted(operations, key=lambda o: o["operation_id"]):
+        if op["kind"] == "fork_provision" and op["status"] == "confirmed" \
+                and op["contribution_id"] != contribution_id \
+                and op["target"]["repository"].lower() == target:
+            return op["contribution_id"]
+    return None
+
+
 def check_fork(fork: dict, plan: dict) -> None:
-    if (fork.get("full_name") or "").lower() != plan["fork"].lower() or not fork.get("fork") \
-            or (fork.get("parent") or {}).get("id") != plan["upstream_id"] or fork.get("archived"):
-        raise ProvisionError("fork identity/network is not the approved upstream",
-                             failure="fork_mismatch")
-    if plan.get("fork_id") not in (None, fork["id"]):
-        raise ProvisionError("fork repository ID changed", failure="fork_mismatch")
+    """The existing repository at the fork's name is the approved fork, or
+    the run fails definitely with how it clashes."""
+    parent = fork.get("parent") or {}
+    case = message = None
+    if not fork.get("fork"):
+        case, message = "not_a_fork", "the repository at the fork's name is not a fork"
+    elif parent.get("id") != plan["upstream_id"]:
+        # A fork's network root is its `source`; GitHub allows one fork per
+        # network in the organization.
+        root = (fork.get("source") or parent).get("id")
+        if root is not None and root == plan.get("network_id", plan["upstream_id"]):
+            case, message = "same_network", "the fork is of another repository of the upstream's network"
+        else:
+            case, message = "other_network", "the fork is of an unrelated network"
+    elif fork.get("archived"):
+        case, message = "archived", "the fork is archived"
+    elif (fork.get("full_name") or "").lower() != plan["fork"].lower():
+        case, message = "other", "fork identity is not the approved fork"
+    elif plan.get("fork_id") not in (None, fork["id"]):
+        case, message = "id_changed", "fork repository ID changed"
+    if case:
+        clash = clean_clash({"case": case, "parent": parent, "source": fork.get("source"),
+                             "fork": repository_name(fork) or repository_name(plan["fork"])})
+        raise ProvisionError(f"fork identity/network is not the approved upstream: {message}",
+                             failure="fork_mismatch", clash=clash)
 
 
 def preflight(api, record: dict, operation: dict, policy: dict) -> dict:
@@ -134,6 +226,7 @@ def preflight(api, record: dict, operation: dict, policy: dict) -> dict:
         raise ProvisionError("upstream base commit identity changed", failure="source_changed")
     plan = {"operation_id": operation["operation_id"], "contribution_id": record["contribution_id"],
             "revision": record["revision"], "upstream": up["full_name"], "upstream_id": up["repository_id"],
+            "network_id": (source.get("source") or {}).get("id") or up["repository_id"],
             "fork": operation["target"]["repository"], "fork_name": operation["target"]["repository"].split('/', 1)[1],
             "fork_id": operation["target"].get("repository_id"), "base_sha": up["base_sha"],
             "expected_head": operation["target"].get("expected_head"), "create": False}
@@ -331,9 +424,13 @@ def failure_receipt(meta: dict, stage: str, error: BaseException) -> dict | None
         return None
     refused = isinstance(error, ProvisionRefused)
     failure = error.failure if error.failure in FAILURES else "other"
-    return meta | {"status": "refused" if refused else "failed", "stage": stage,
-                   "failure": None if refused else failure,
-                   "reason": isolation.clean_text(str(error), 300)}
+    receipt = meta | {"status": "refused" if refused else "failed", "stage": stage,
+                      "failure": None if refused else failure,
+                      "reason": isolation.clean_text(str(error), 300)}
+    clash = clean_clash(getattr(error, "clash", None))
+    if clash and failure == "fork_mismatch" and not refused:
+        receipt["clash"] = clash
+    return receipt
 
 
 def main(argv: list[str] | None = None) -> int:
