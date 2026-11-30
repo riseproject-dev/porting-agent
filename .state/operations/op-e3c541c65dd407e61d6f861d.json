@@ -1,0 +1,45 @@
+{
+  "capacity_reservation": null,
+  "contribution_id": "seanpianka--zipcodes/577",
+  "created_at": "2026-11-30T22:01:32.676732+00:00",
+  "discovery": [
+    {
+      "at": "2026-11-30T22:01:32.676732+00:00",
+      "detail": "riscv64-seanpianka-dev at 8930ff2d2460123e70384709653e13c1a73ff42d",
+      "result": "confirmed"
+    }
+  ],
+  "external_ids": {},
+  "kind": "branch_update",
+  "operation_id": "op-e3c541c65dd407e61d6f861d",
+  "policy_version": "2026-11-18.1-proposed",
+  "proposed": {
+    "changed_files": [
+      ".github/workflows/release.yml",
+      "README.md"
+    ],
+    "commit": "8930ff2d2460123e70384709653e13c1a73ff42d",
+    "content_digest": "1bdf1c14d6464ae744da99eb65ad1c5b01167b12d7e0c8999b39d2c722fc4f62",
+    "marker": "artifact:15428132570",
+    "parents": [
+      "943b10dd9d281022d6c2200976992dd877e3b474"
+    ],
+    "tree": "3fb2984b5b91bf1409ca895d5bb450a5d9447b77"
+  },
+  "reason_ids": [
+    "plan-seanpianka--zipcodes--577-r0",
+    "artifact:15428132570"
+  ],
+  "resolution": null,
+  "revision": 1,
+  "schema_version": 1,
+  "status": "confirmed",
+  "target": {
+    "base_sha": "6a1a2a8d4438c71fcb43b4bbc35e1dcb814a2719",
+    "expected_head": "6a1a2a8d4438c71fcb43b4bbc35e1dcb814a2719",
+    "ref": "riscv64-seanpianka-dev",
+    "repository": "riseproject-upstreaming/zipcodes",
+    "repository_id": 1478402018
+  },
+  "updated_at": "2026-11-30T22:01:32.676732+00:00"
+}
