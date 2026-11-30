@@ -22,8 +22,9 @@ from dataclasses import dataclass, field
 from enum import StrEnum
 from typing import Any, Callable, NamedTuple
 
+import branches
 import schemas
-from common import DEV_REF, SCOPE_PATHS_MAX, UPSTREAM_REF
+from common import SCOPE_PATHS_MAX
 
 TERMINAL = frozenset({"released", "closed"})
 
@@ -63,18 +64,22 @@ def _event(before: dict, after: dict, kind: str, cause_type: str, cause_id: str 
 # Publication guard
 
 
-def work_ref(record: dict) -> str:
-    """The fork branch an automated writer of the record's phase writes: the
-    development branch ``riscv64-dev`` before the submission, and
-    ``riscv64``, the branch of the upstream pull request, from it on. In the
-    handoff phase only ``handoff.building_upstream_branch`` writes it."""
-    return UPSTREAM_REF if record.get("phase") in ("handoff", "upstream_review") else DEV_REF
+def work_ref(record: dict) -> str | None:
+    """The fork branch an automated writer of the record's phase writes, as
+    the record names it (``branches``): the development branch
+    (`fork.head_ref`) before the submission, and the branch of the upstream
+    pull request (`fork.upstream_ref`) from it on. In the handoff phase only
+    ``handoff.building_upstream_branch`` writes it. ``None`` for a record
+    that names no fork."""
+    if record.get("phase") in ("handoff", "upstream_review"):
+        return branches.upstream_ref(record)
+    return branches.dev_ref(record)
 
 
 def recorded_head(record: dict) -> str | None:
     """The recorded head of the branch the record's phase works on
     (``work_ref``): in upstream review the head of the upstream PR from
-    `riscv64` (``upstream_pr.head_sha``, which ``verify_upstream_pr``
+    the upstream branch (``upstream_pr.head_sha``, which ``verify_upstream_pr``
     records and ``record_head_change`` there updates), elsewhere the head of
     the development branch (``fork.head_sha``)."""
     upstream = record.get("upstream_pr") or {}
@@ -104,12 +109,13 @@ def publication_check(record: dict, *, expected_revision: int, expected_head: st
         return f"state {record['phase']}.{record['activity']} does not permit fork writes"
     if record.get("paused"):
         return "paused"
+    fork = record.get("fork") or {}
+    problem = branches.problem(fork)
+    if problem:
+        return problem
     expected_ref = work_ref(record)
     if ref != expected_ref:
         return f"ref {ref!r} is not {expected_ref!r}"
-    fork = record.get("fork") or {}
-    if expected_ref == DEV_REF and fork.get("head_ref") != DEV_REF:
-        return f"the recorded development branch is not {DEV_REF!r}"
     if repository != fork.get("name"):
         return "repository is not the recorded contribution fork"
     if int(record.get("generation", 0)) != expected_generation:
@@ -893,14 +899,14 @@ REWRITE_FAILED = ("the rewrite reports the series cannot be shaped without a cod
 # The rewritten series is held in the worker run's publication artifact,
 # which GitHub keeps 30 days.
 REWRITE_EXPIRED = "the publication artifact of the rewritten series expired or expires within a day"
-# CI on the clean head of `riscv64` is waited for this long before a human
-# is asked: `riscv64` has no pull request, so the project's CI runs on it
+# CI on the clean head of the upstream branch is waited for this long before a human
+# is asked: the upstream branch has no pull request, so the project's CI runs on it
 # only when the trusted build dispatched its workflow or a push triggers it.
 CLEAN_HEAD_CI_WAIT_HOURS = 12
 CLEAN_HEAD_CI_MISSING = ("CI on the clean head is not complete, and either no run exists and its "
                          "workflow cannot be dispatched, or "
                          f"{CLEAN_HEAD_CI_WAIT_HOURS} hours have passed since the wait began")
-CLEAN_HEAD_MOVED = "`riscv64` of the fork does not resolve to the clean head"
+CLEAN_HEAD_MOVED = "the upstream branch of the fork does not resolve to the clean head"
 CLEAN_HEAD_CI_PASSED = ("every required CI job executed and passed on the clean head, or on the "
                         "candidate head when the clean head has its tree")
 # A task that carries feedback is never answered by a CI rerun.
@@ -1023,7 +1029,7 @@ _LAUNCH_DEVELOPMENT_PR = Transition(
                 "record that waits for CI on a head without a PR). It records the intent and takes this row in the "
                 "same tick, and again for each launch after `LAUNCH_INTERVAL_SECONDS` without a "
                 "verified receipt. The trusted workflow creates or adopts the same-fork PR "
-                "`riscv64-dev` -> base at exactly the planned head; it never repeats a create "
+                "from the development branch to the base at exactly the planned head; it never repeats a create "
                 "without discovery.")
 _CONFIRM_DEVELOPMENT_PR = Transition(
     _P, None,
@@ -1531,7 +1537,7 @@ LIFECYCLE: dict[str, State] = {
                 _E(sets=("handoff_approval",), clears=("pending_human_action",)),
                 description="The only submission command; it authorizes the submission rewrite "
                             "and its review, and the whole deterministic handoff preparation. The development "
-                            "branch `riscv64-dev` and the development PR are never changed for "
+                            "development branch and the development PR are never changed for "
                             "the submission."),
             ("return_for_repair", "development.fix_needed"): Transition(
                 _O, None,
@@ -1576,7 +1582,7 @@ LIFECYCLE: dict[str, State] = {
                  UPSTREAM_BOUND),
                 _E(task="allocate"), ("task_total",),
                 "The uncredentialed rewrite task reads the plan's contribution guidelines and "
-                "the non-debug commits of the approved `riscv64-dev` series. It reshapes the "
+                "the non-debug commits of the approved development series. It reshapes the "
                 "commit messages (squashing only where the project's contributing "
                 "instructions or reviewers require it, never splitting into trees the approved "
                 "series does not have: a split the project requires returns the submission to "
@@ -1613,7 +1619,7 @@ LIFECYCLE: dict[str, State] = {
                             "text in its own run (the review loop), and its report names no "
                             "P0 finding left open. Nothing is posted. The rewrite evidence "
                             "records the series, title, description and the artifact that "
-                            "holds the series, which the build of `riscv64` writes. The report "
+                            "holds the series, which the build of the upstream branch writes. The report "
                             "of the task is stored as `worker_report` evidence."),
             ("reject_submission_rewrite", "development.fix_needed"): Transition(
                 _R, None,
@@ -1622,14 +1628,14 @@ LIFECYCLE: dict[str, State] = {
                   clears=_LEAVE_HANDOFF),
                 description="The reasons are recorded as rewrite evidence and are the pending "
                             "feedback of the next development task: a P0 finding its review "
-                            "loop left open is one reason. Nothing is posted and `riscv64` is "
+                            "loop left open is one reason. Nothing is posted and the upstream branch is "
                             "not written. The worker's report is discarded."),
         }),
     "handoff.building_upstream_branch": State(
         "running", False, True,
-        "The upstream branch `riscv64` is created, or replaced under an exact-head lease, from "
+        "The upstream branch is created, or replaced under an exact-head lease, from "
         "the reviewed series, and read back. It is never written while an upstream PR is open "
-        "from it, and `riscv64-dev` is not changed.",
+        "from it, and the development branch is not changed.",
         transitions={
             ("retry_upstream_branch", SELF): Transition(
                 _P, None,
@@ -1642,25 +1648,25 @@ LIFECYCLE: dict[str, State] = {
                 _E(sets=("clean_head_sha", "clean_head_ci_since", RERUNS)),
                 description="When the clean head has another tree than the candidate head, the "
                             "same trusted attempt dispatches the project's required CI workflow "
-                            "on `riscv64` if it can be dispatched, and reads its run back by "
+                            "on the upstream branch if it can be dispatched, and reads its run back by "
                             "head; the outcome is recorded on the operation."),
             ("return_for_repair", "development.fix_needed"): Transition(
                 _P, None,
                 ("the reviewed series does not rebuild to the reviewed head, or the lease on "
-                 "`riscv64` conflicts",),
+                 "the upstream branch conflicts",),
                 _RETURN_FOR_REPAIR),
             ("require_branch_intervention", "handoff.waiting_human"): Transition(
                 _P, None,
-                (("a pull request is open from `riscv64` (upstream or in the fork), `riscv64-dev` is "
-                 "missing, or the record's development branch is not `riscv64-dev`"),),
+                (("a pull request is open from the upstream branch (upstream or in the fork), the development branch is "
+                 "missing, or the record names no valid pair of branches"),),
                 _E(sets=("pending_human_action=upstream_branch_blocked",)),
-                description="`riscv64` is left as it is and the reason is recorded: a human "
-                            "closes the pull request, restores `riscv64-dev`, or decides "
+                description="The upstream branch is left as it is and the reason is recorded: a human "
+                            "closes the pull request, restores the development branch, or decides "
                             "otherwise, then resumes."),
             ("expire_submission_rewrite", "handoff.review_due"): Transition(
                 _K, None, (REWRITE_EXPIRED, "no open operation"),
                 _E(clears=("submission_rewrite_id",)),
-                description="The series `riscv64` would be built from is no longer available: a "
+                description="The series the upstream branch would be built from is no longer available: a "
                             "fresh rewrite is due, also after a long human wait that resumed to "
                             "this step."),
             ("exhaust_upstream_branch_retries", "handoff.waiting_human"): Transition(
@@ -1671,7 +1677,7 @@ LIFECYCLE: dict[str, State] = {
         }),
     "handoff.waiting_ci": State(
         "auto_wait", False, False,
-        "Required CI runs on the clean head of `riscv64`.",
+        "Required CI runs on the clean head of the upstream branch.",
         transitions={
             ("accept_clean_head_ci", "handoff.preparing_submission"): Transition(
                 _O, None,
@@ -1690,13 +1696,13 @@ LIFECYCLE: dict[str, State] = {
             ("exhaust_interrupted_reruns", "handoff.waiting_human"): _EXHAUST_INTERRUPTED_RERUNS,
             ("return_for_repair", "development.fix_needed"): Transition(
                 _O, None,
-                ("a blocking CI failure on the clean head, or the observed `riscv64` head "
+                ("a blocking CI failure on the clean head, or the observed upstream branch head "
                  "differs from the clean head",),
                 _E(revision="bump", sets=("last_ci_evidence_id",), clears=_LEAVE_HANDOFF),
                 description="A blocking failure records the failing evidence of the clean head "
                             "as `last_ci_evidence_id`, so the repair requested in "
                             "`development.fix_needed` names the failing job and charges its "
-                            "cluster. A `riscv64` head that is not the clean head has no CI "
+                            "cluster. An upstream branch head that is not the clean head has no CI "
                             "verdict: the recorded evidence of the candidate head is kept."),
             ("require_clean_head_ci", "handoff.waiting_human"): Transition(
                 _O, None,
@@ -1709,7 +1715,7 @@ LIFECYCLE: dict[str, State] = {
     "handoff.preparing_submission": State(
         "running", False, False,
         "The submission package (title, body, prefilled compare link) is posted to the tracking "
-        "issue. It is posted only while `riscv64` still resolves to the clean head.",
+        "issue. It is posted only while the upstream branch still resolves to the clean head.",
         transitions={
             ("retry_submission_comment", SELF): Transition(
                 _P, None,
@@ -1724,9 +1730,9 @@ LIFECYCLE: dict[str, State] = {
                 (CLEAN_HEAD_MOVED,),
                 _RETURN_FOR_REPAIR,
                 description="The package is not posted: the final check of the attempt found "
-                            "`riscv64` moved, deleted, or renamed, and the reconciler read the "
+                            "the upstream branch moved, deleted, or renamed, and the reconciler read the "
                             "same. The recorded CI evidence is kept, and nothing is written to "
-                            "`riscv64`."),
+                            "the upstream branch."),
             ("exhaust_comment_retries", "handoff.waiting_human"): Transition(
                 _P, None,
                 ("submission_comment exhausted",),
@@ -1737,7 +1743,7 @@ LIFECYCLE: dict[str, State] = {
     "handoff.waiting_human": State(
         "human_wait", False, False,
         "A handoff step failed repeatedly or needs a human: the submission rewrite task, "
-        "writing `riscv64` (also while an upstream PR is open from it), CI on the clean head, "
+        "writing the upstream branch (also while an upstream PR is open from it), CI on the clean head, "
         "or posting the submission package. A human corrects it and resumes; the resume returns "
         "to the step named by `pending_human_action` and starts again the counter named in "
         "`pending_human_action.counter`.",
@@ -1783,7 +1789,7 @@ LIFECYCLE: dict[str, State] = {
             ("verify_upstream_pr", "upstream_review.waiting_ci"): Transition(
                 _O, None,
                 (UPSTREAM_PR_ON_BASE,
-                 "its head is `riscv64` of the contribution fork at the exact clean head",
+                 "its head is the upstream branch of the contribution fork at the exact clean head",
                  "a compatible human author"),
                 # The base is kept, unless the upstream renamed the frozen base
                 # before the PR was opened: GitHub redirects the recorded name to
@@ -1798,7 +1804,7 @@ LIFECYCLE: dict[str, State] = {
                 _C, "/upstreaming retract-pr",
                 (EXACT_REVISION, "exact clean head", QUIESCENT),
                 _E(revision="bump", clears=("pending_human_action", "handoff_request", "handoff_approval")),
-                description="Stops reminders and unlocks branch work. `riscv64` is left as it "
+                description="Stops reminders and unlocks branch work. The upstream branch is left as it "
                             "is; the next `submit_upstream` replaces it."),
             ("refresh_planning", "queued.idle"): Transition(
                 _C, REFRESH,
@@ -1891,7 +1897,7 @@ LIFECYCLE: dict[str, State] = {
                   clears=(CARRIED_FEEDBACK, HELD_RESULT, *PUBLISHED_RESTARTS)),
                 description="The published revision answers exactly the feedback its task "
                             "carried. `upstream_pr.head_sha` records the head the publisher read "
-                            "back on `riscv64` after its push. A publication whose push was not "
+                            "back on the upstream branch after its push. A publication whose push was not "
                             "read back (`uncertain`) does not take this row: it is a failed "
                             "publication (`schedule_publish_retry`), and the publish-only retry "
                             "reads back the head a lost push left without pushing again. The "
@@ -2696,7 +2702,7 @@ BUDGETS: dict[str, Budget] = {
         infrastructure=True),
     "upstream_branch": Budget(
         INFRASTRUCTURE_KEY, 1,
-        "one lease write and readback of `riscv64`", "the handoff operation's attempts",
+        "one lease write and readback of the upstream branch", "the handoff operation's attempts",
         ("exhaust_upstream_branch_retries",), infrastructure=True),
     "submission_comment": Budget(
         INFRASTRUCTURE_KEY, 1,
@@ -3434,14 +3440,14 @@ DIAGRAM_SECTIONS: tuple[DiagramSection, ...] = (
     DiagramSection(
         "Handoff, upstream review, and release cases",
         "The submission request is bound to one exact revision and candidate head. Development "
-        "happens on `riscv64-dev`, which the handoff never changes, and the development PR stays "
+        "happens on the development branch, which the handoff never changes, and the development PR stays "
         "open. An uncredentialed worker shapes the series and the pull request text after the "
         "project's guidelines and reviews them with fresh reviewers; trusted code checks it, "
-        "builds `riscv64` from it, and prepares "
+        "builds the upstream branch from it, and prepares "
         "the submission package. The Apps do not open the upstream PR.",
         (
             Diagram(
-                "Success case 1: one command rewrites and reviews the series, builds `riscv64`, and "
+                "Success case 1: one command rewrites and reviews the series, builds the upstream branch, and "
                 "publishes "
                 "a prefilled PR package that a human submits",
                 ("development.waiting_ci", "handoff.awaiting_submission", "handoff.review_due",
@@ -3460,7 +3466,7 @@ DIAGRAM_SECTIONS: tuple[DiagramSection, ...] = (
                  ("handoff.waiting_upstream_pr", "verify_upstream_pr")),
                 text="`submit-upstream` is the only submission command. The rewrite task reads "
                      "the plan's contribution guidelines and the non-debug commits of the "
-                     "approved `riscv64-dev` series; the project's contributing instructions "
+                     "approved development series; the project's contributing instructions "
                      "take precedence over the pipeline's for content and style. It returns the "
                      "reshaped series and the upstream PR title and description written after "
                      "the pull request template. Trusted code checks that every commit of the "
@@ -3470,7 +3476,7 @@ DIAGRAM_SECTIONS: tuple[DiagramSection, ...] = (
                      "run the worker reviewed that series and text with fresh reviewers "
                      "(the review loop, at most 3 rounds) against the reviewers' "
                      "expectations, and its report names no P0 finding left open. Trusted code "
-                     "then creates `riscv64` from the series, or "
+                     "then creates the upstream branch from the series, or "
                      "replaces it under a lease, never while an upstream PR is open from it. The "
                      "human follows the prefilled link and opens the PR under their own "
                      "identity; observation verifies it before `upstream_review`. Both human "
@@ -3504,7 +3510,7 @@ DIAGRAM_SECTIONS: tuple[DiagramSection, ...] = (
                 start="handoff.awaiting_submission",
                 text="Before the package is posted, a changed candidate head, a rewrite that "
                      "fails the trusted check or leaves a P0 finding of its review open, a rewritten series that does not rebuild, a "
-                     "lease conflict on `riscv64`, blocking CI on the clean head, or a `riscv64` "
+                     "lease conflict on the upstream branch, blocking CI on the clean head, or an upstream branch "
                      "that no longer resolves to the clean head when the package is about to "
                      "be posted returns to development; blocking CI on the clean head records its failing evidence, "
                      "which names the candidate head it was built from, so the repair names the "
@@ -3517,7 +3523,7 @@ DIAGRAM_SECTIONS: tuple[DiagramSection, ...] = (
                      "`development.fix_needed`. An explanation-only comment takes `record_explanation` and keeps the "
                      "gate. `handoff.waiting_upstream_pr` is locked: only "
                      "`verify_upstream_pr`, `retract_submission`, and `refresh_planning` "
-                     "leave it, and none of them changes `riscv64`."),
+                     "leave it, and none of them changes the upstream branch."),
             Diagram(
                 "Failure case 2: a handoff step fails repeatedly or needs a human",
                 ("handoff.review_due", "handoff.agent_running",
@@ -3548,14 +3554,14 @@ DIAGRAM_SECTIONS: tuple[DiagramSection, ...] = (
                  ("handoff.waiting_human", "resume_submission_preparation"),
                  ("handoff.preparing_submission", "confirm_submission_package")),
                 start="handoff.review_due",
-                text="The rewrite task, the lease write of `riscv64`, the reruns of "
+                text="The rewrite task, the lease write of the upstream branch, the reruns of "
                      "interrupted CI, and the package each retry within their budget and then "
                      "wait for a human in the one `handoff.waiting_human`; a pull request that "
-                     "is open from `riscv64`, or a missing `riscv64-dev`, waits there at once. "
-                     "A rewritten series whose artifact expires before `riscv64` is built "
+                     "is open from the upstream branch, or a missing development branch, waits there at once. "
+                     "A rewritten series whose artifact expires before the upstream branch is built "
                      "leads back to a fresh rewrite, never to an endless wait. `pending_human_action` names the step, and "
                      "exactly one of the five resume verbs applies: it returns to that step. CI that "
-                     "never runs on the clean head of `riscv64` waits there too, after a bounded "
+                     "never runs on the clean head of the upstream branch waits there too, after a bounded "
                      "wait. "
                      "Recovery does not need another `submit-upstream`."),
             Diagram(
@@ -3717,9 +3723,9 @@ LOCKED_EXITS = {"handoff.waiting_upstream_pr": ("verify_upstream_pr", "retract_s
 NO_AUTOMATIC_PARK = ("upstream_review",)
 # The steps every submission passes, in order, from the gate to the locked
 # upstream-PR wait: the rewrite task is due and runs (it reviews its own
-# series), `riscv64` is built from its series, CI runs on its head, and the
+# series), the upstream branch is built from its series, CI runs on its head, and the
 # package is posted. The one state that writes the fork in the handoff phase
-# writes `riscv64`; the rewrite's Result leaves for that state, or returns to
+# writes the upstream branch; the rewrite's Result leaves for that state, or returns to
 # development with the reasons as pending feedback.
 SUBMISSION_GATE = "handoff.awaiting_submission"
 SUBMISSION_STEPS = ("handoff.review_due", "handoff.agent_running",
@@ -4263,9 +4269,9 @@ def _check_patch_task(problems: list[str]) -> None:
 
 def _check_submission(problems: list[str]) -> None:
     """Every submission passes the rewrite (which reviews its own series), the
-    build of `riscv64`, CI on its head, and the package, in that order; a
+    build of the upstream branch, CI on its head, and the package, in that order; a
     failed rewrite returns to development with its reasons and posts nothing; and the one handoff state
-    that writes the fork is the build of `riscv64`."""
+    that writes the fork is the build of the upstream branch."""
     missing = [k for k in (SUBMISSION_GATE, *SUBMISSION_STEPS) if k not in LIFECYCLE]
     if missing:
         problems.append(f"submission: {missing} are not table states")

@@ -494,7 +494,7 @@ def branch_operation(rec, *, confirmed=False, attempt=1):
                        reason_ids=[f"artifact:{ARTIFACT['artifact_id']}"]
                        + fork_publish.publish_attempt_reasons(attempt),
                        target={"repository_id": 2, "repository": rec["fork"]["name"],
-                               "ref": lifecycle.DEV_REF, "expected_head": SHA_A,
+                               "ref": "riscv64-dev", "expected_head": SHA_A,
                                "base_sha": rec["upstream"]["base_sha"]},
                        proposed={"commit": SHA_B, "tree": "d" * 40, "parents": [SHA_A],
                                  "marker": f"artifact:{ARTIFACT['artifact_id']}",

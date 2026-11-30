@@ -21,6 +21,7 @@ from dataclasses import dataclass, field
 from datetime import datetime, timedelta
 from typing import Any
 
+import branches
 import capacity
 import ci_rerun
 import collect
@@ -41,7 +42,7 @@ import tasks
 from commands import URGENT, Command
 from common import (
     CONTROL_REPO,
-    DEV_REF,
+    FORK_ORG,
     INTAKE_LABEL,
     contribution_file_id,
     validate_scope_paths,
@@ -826,6 +827,12 @@ def tick(*, contributions: dict[str, dict], operations: dict[str, dict], consume
                 rep["deferred"].append({"contribution": cid, "why": why})
                 continue
             fork = c.get("fork") or {}
+            fork_name = f"{FORK_ORG}/" + c["upstream"]["full_name"].split('/', 1)[1]
+            # The fork is shared by the contributions of its fork network:
+            # the branches are allocated unique on it (``branches``), and
+            # the record keeps them once the provisioning is confirmed.
+            dev_ref, _upstream_ref = branches.allocate_for(c, branches.held_on_fork(
+                fork_name, cid, by_id.values(), operations.values(), recovery.OPEN))
             op = None
             for n in range(MAX_REPLANS + 1):
                 # A re-plan after a closed operation of the same intent at the
@@ -835,8 +842,8 @@ def tick(*, contributions: dict[str, dict], operations: dict[str, dict], consume
                 op = recovery.plan(contribution_id=cid, revision=c["revision"], kind="fork_provision",
                                    policy_version=policy["policy_version"],
                                    reason_ids=[c["plan_evidence_id"]] + ([f"replan:{n}"] if n else []),
-                                   target={"repository": "riseproject-upstreaming/" + c["upstream"]["full_name"].split('/', 1)[1],
-                                           "repository_id": fork.get("repository_id"), "ref": DEV_REF,
+                                   target={"repository": fork_name,
+                                           "repository_id": fork.get("repository_id"), "ref": dev_ref,
                                            "expected_head": fork.get("head_sha"), "base_sha": c["upstream"]["base_sha"]},
                                    proposed={"commit": c["upstream"]["base_sha"], "marker": f"provision:{cid}:{c['revision']}"},
                                    capacity={"selector": "ubuntu-24.04-riscv", "estimated_jobs": 1,
@@ -863,7 +870,7 @@ def tick(*, contributions: dict[str, dict], operations: dict[str, dict], consume
 
     # A published development head gets a same-fork development PR before CI
     # is awaited (`development.waiting_ci` requires it). Persist intent first;
-    # the trusted workflow creates/discovers exactly riscv64-dev -> the frozen
+    # the trusted workflow creates/discovers exactly the development branch -> the frozen
     # upstream base ref at the planned head and returns a receipt. The rows
     # of the state the head is in launch it (`development.agent_running` once
     # the push of the worker is confirmed, `development.fix_needed` for a
@@ -930,7 +937,7 @@ def tick(*, contributions: dict[str, dict], operations: dict[str, dict], consume
                 waited and attempts < lifecycle.budget_limit("operation_launch", policy))
             if due and engine.state_key(c) == "handoff.waiting_ci":
                 # CI on the clean head is rerun by the handoff workflow, the
-                # workflow that writes `riscv64`; `controller.yml`
+                # workflow that writes the upstream branch; `controller.yml`
                 # dispatches every handoff request.
                 launched = recovery.charge_launch(operation, now)
                 operations[launched["operation_id"]] = launched
@@ -988,7 +995,7 @@ def tick(*, contributions: dict[str, dict], operations: dict[str, dict], consume
                                    reason_ids=reasons + ([f"replan:{n}"] if n else []),
                                    target={"repository": fork["name"],
                                            "repository_id": fork["repository_id"],
-                                           "ref": DEV_REF, "expected_head": head,
+                                           "ref": fork["head_ref"], "expected_head": head,
                                            "base_sha": c["upstream"]["base_sha"]},
                                    proposed={"marker": marker, "content_digest": digest},
                                    now=now)
@@ -1046,7 +1053,7 @@ def tick(*, contributions: dict[str, dict], operations: dict[str, dict], consume
                                policy_version=policy["policy_version"],
                                reason_ids=[reason] + ([f"replan:{len(prior)}"] if prior else []),
                                target={"repository": fork["name"], "repository_id": fork["repository_id"],
-                                       "ref": DEV_REF, "expected_head": fork["head_sha"],
+                                       "ref": fork["head_ref"], "expected_head": fork["head_sha"],
                                        "base_sha": c["upstream"]["base_sha"]},
                                proposed={"marker": f"ci-bootstrap:{cid}:r{c['revision']}",
                                          "content_digest": artifact.get("digest")}, now=now)
@@ -1598,7 +1605,7 @@ def _launch_handoff(c: dict, by_id: dict, operations: dict, res: TickResult, inp
                                         "does not hold")
     if state == lifecycle.UPSTREAM_BRANCH_WRITER and (op is None or not recovery.is_open(op)) \
             and handoff.rewrite_expired(c, evidence, inputs.now):
-        # The series `riscv64` would be built from is no longer available: a
+        # The series the upstream branch would be built from is no longer available: a
         # fresh rewrite is due, never an endless wait.
         match engine.dispatch(engine.try_apply_transition(
                 c, "expire_submission_rewrite", policy=policy, now=now,

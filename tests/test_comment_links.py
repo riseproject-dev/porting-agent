@@ -17,6 +17,7 @@ import lifecycle
 import plan_comment
 import review_loop
 import review_response
+import state
 import status_ledger
 from tests.helpers import NOW, SHA_A, awaiting_submission, contribution
 from tests.test_plan_gate import ISSUE_URL, plan
@@ -83,7 +84,7 @@ class TestLinks(unittest.TestCase):
         seen = 0
         for cid_file in sorted({p.parent.name for p in events}):
             own = [json.loads(p.read_text()) for p in events if p.parent.name == cid_file]
-            record = json.loads((ROOT / ".state/contributions" / f"{cid_file}.json").read_text())
+            record = state.migrated_view("contributions", json.loads((ROOT / ".state/contributions" / f"{cid_file}.json").read_text()))
             for event, (source, target) in zip(sorted(own, key=lambda e: e["sequence"]),
                                                status_ledger.event_states(own)):
                 if not status_ledger.notifies(event, source, target):

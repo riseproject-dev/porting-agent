@@ -22,7 +22,8 @@ import subprocess
 from dataclasses import dataclass, field
 from pathlib import Path
 
-from common import DEBUG_PREFIX, DEV_REF, UPSTREAM_REF
+import branches
+from common import DEBUG_PREFIX
 
 MAX_FILES = 300
 MAX_BLOB_BYTES = 2 * 1024 * 1024
@@ -217,14 +218,16 @@ def debug_commits(repo: Path, base: str, head: str) -> list[dict]:
     return out
 
 
-def lease_refspec(candidate: str, expected_head: str | None, ref: str = DEV_REF) -> list[str]:
-    """Arguments for the exact-head leased push of ``riscv64-dev`` (the
-    development branch, and in upstream review the revisions of ``riscv64``)
-    or of ``riscv64`` by the handoff. Only ``riscv64`` may be created: an
-    ``expected_head`` of ``None`` leases that the branch does not exist."""
-    if ref not in (DEV_REF, UPSTREAM_REF):
-        raise ValueError(f"only {DEV_REF} and {UPSTREAM_REF} may be published")
-    if expected_head is None and ref != UPSTREAM_REF:
+def lease_refspec(candidate: str, expected_head: str | None, ref: str, *,
+                  create: bool = False) -> list[str]:
+    """Arguments for the exact-head leased push of the record's branch
+    ``ref`` (the development branch, and in upstream review the revisions of
+    the upstream branch) or of the upstream branch by the handoff. Only the
+    handoff creates a branch (``create``): an ``expected_head`` of ``None``
+    leases that the branch does not exist."""
+    if not branches.valid(ref):
+        raise ValueError(f"{ref!r} is not a contribution branch")
+    if expected_head is None and not create:
         raise ValueError(f"{ref} is never created by a publication")
     if not re.fullmatch(r"[0-9a-f]{40}", candidate) or (
             expected_head is not None and not re.fullmatch(r"[0-9a-f]{40}", expected_head)):

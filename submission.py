@@ -5,7 +5,7 @@
 At `/upstreaming submit-upstream` one uncredentialed task runs:
 
 * ``submission_rewrite`` (``handoff.agent_running``) reshapes the non-debug
-  commits of the approved `riscv64-dev` series after the project's commit
+  commits of the approved development series after the project's commit
   conventions and writes the upstream pull request title and description
   after its pull request template and contributing instructions, then
   reviews both with the review loop of ``pi-subagents`` (``review_loop``).
@@ -41,7 +41,7 @@ Result that is not usable (malformed, for another task or series, without
 its series, or with a review loop that is missing or contradicts itself) is
 a task without a usable Result: ``allocate_task_retry`` within its budget,
 never a verdict.
-The trusted handoff workflow then builds `riscv64` from the same series,
+The trusted handoff workflow then builds the upstream branch from the same series,
 checks it again, and pushes exactly the head this check computed.
 
 A task whose payload carries a history (``context.history``) must also

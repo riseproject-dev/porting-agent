@@ -19,11 +19,12 @@ from pathlib import Path
 
 import yaml
 
+import branches
 import collect
 import isolation
 import schemas
 import state
-from common import CONTROL_REPO, DEV_REF, FORK_ORG, contribution_file_id
+from common import CONTROL_REPO, FORK_ORG, contribution_file_id
 
 # Why a provisioning run failed definitely, as a closed code: the receipt
 # names one of these, never free text the reconciler would act on.
@@ -118,7 +119,8 @@ def validate_request(record: dict, operation: dict, policy: dict) -> None:
             or record.get("active_operation_id") != operation["operation_id"]:
         raise ProvisionRefused("operation is not the current authorized provisioning intent")
     expected = f"{FORK_ORG}/{record['upstream']['full_name'].split('/', 1)[1]}"
-    if operation["target"]["repository"] != expected or operation["target"].get("ref") != DEV_REF \
+    if operation["target"]["repository"] != expected \
+            or operation["target"].get("ref") not in branches.allowed_dev_refs(record) \
             or operation["target"].get("base_sha") != record["upstream"]["base_sha"]:
         raise ProvisionRefused("operation target does not match approved source/base")
 
@@ -229,6 +231,9 @@ def preflight(api, record: dict, operation: dict, policy: dict) -> dict:
             "network_id": (source.get("source") or {}).get("id") or up["repository_id"],
             "fork": operation["target"]["repository"], "fork_name": operation["target"]["repository"].split('/', 1)[1],
             "fork_id": operation["target"].get("repository_id"), "base_sha": up["base_sha"],
+            "dev_ref": operation["target"]["ref"],
+            "base_branch": branches.base_ref(record)
+            or branches.base_of(branches.upstream_of(operation["target"]["ref"]) or ""),
             "expected_head": operation["target"].get("expected_head"), "create": False}
     try:
         fork = api.get(f"/repos/{plan['fork']}")
@@ -353,11 +358,23 @@ def configure_inherited_workflows(api, fork: str, content_ref: str) -> dict[str,
 
 
 def initialize(api, plan: dict) -> dict:
+    """Create the contribution's development branch, and the base branch of
+    its development PR (``branches.base_of``), at the frozen base when they
+    are absent; neither is ever reset. A base branch of a fork provisioned
+    before per-contribution branches is the project's own branch and is not
+    written."""
     fork = api.get(f"/repos/{plan['fork']}")
     check_fork(fork, plan)
-    head = collect.branch_head(api, plan["fork"], DEV_REF)
+    ref = plan["dev_ref"]
+    head = collect.branch_head(api, plan["fork"], ref)
     if head and head["head"] not in (plan["base_sha"], plan.get("expected_head")):
-        raise ProvisionError(f"unexpected existing {DEV_REF} work; never reset it",
+        raise ProvisionError(f"unexpected existing {ref} work; never reset it",
+                             failure="branch_conflict")
+    base_branch = plan.get("base_branch")
+    owned_base = branches.valid_base(base_branch)
+    base_head = collect.branch_head(api, plan["fork"], base_branch) if owned_base else None
+    if base_head and base_head["head"] != plan["base_sha"]:
+        raise ProvisionError(f"{base_branch} is not at the frozen base; never reset it",
                              failure="branch_conflict")
     if not head and plan.get("expected_head"):
         raise ProvisionError("recorded branch disappeared; recreation is not authorized",
@@ -380,11 +397,18 @@ def initialize(api, plan: dict) -> dict:
             or actions.get("enabled") is not True or actions.get("allowed_actions") != "all":
         raise ProvisionError("fork Actions settings readback failed", failure="settings")
     configured = configure_inherited_workflows(api, plan["fork"], fork["default_branch"])
+    if owned_base and base_head is None:
+        api.write("POST", f"/repos/{plan['fork']}/git/refs",
+                  {"ref": f"refs/heads/{base_branch}", "sha": plan["base_sha"]})
     if head is None:
-        api.write("POST", f"/repos/{plan['fork']}/git/refs", {"ref": f"refs/heads/{DEV_REF}", "sha": plan["base_sha"]})
-    observed = collect.branch_head(api, plan["fork"], DEV_REF)
+        api.write("POST", f"/repos/{plan['fork']}/git/refs", {"ref": f"refs/heads/{ref}", "sha": plan["base_sha"]})
+    observed = collect.branch_head(api, plan["fork"], ref)
     if not observed or observed["head"] != (head["head"] if head else plan["base_sha"]):
         raise ProvisionError("fork provisioning branch readback failed", failure="branch_conflict")
+    if owned_base and (collect.branch_head(api, plan["fork"], base_branch) or {}).get("head") \
+            != plan["base_sha"]:
+        raise ProvisionError("fork provisioning base branch readback failed",
+                             failure="branch_conflict")
     return dict(plan, status="provisioned", head_sha=observed["head"], actions_read_only=True,
                 enabled_workflows=configured["enabled"], disabled_workflows=configured["disabled"])
 
@@ -461,7 +485,8 @@ def main(argv: list[str] | None = None) -> int:
         elif args.mode == "initialize":
             previous = json.loads(args.plan.read_text())
             if any(previous[k] != plan[k] for k in ("operation_id", "contribution_id", "revision", "upstream_id",
-                                                     "base_sha", "fork")):
+                                                     "base_sha", "fork", "dev_ref",
+                                                     "base_branch")):
                 raise ProvisionRefused("provisioning preconditions changed")
             plan["fork_id"] = previous["fork_id"]
             plan["created"] = previous["created"]

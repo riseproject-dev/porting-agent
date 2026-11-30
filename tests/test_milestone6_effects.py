@@ -145,7 +145,7 @@ class TestPublicationAndPRContracts(unittest.TestCase):
             fork={
                 "repository_id": 55,
                 "name": "riseproject-upstreaming/ciso8601",
-                "head_ref": "riscv64-dev",
+                "head_ref": "riscv64-dev", "upstream_ref": "riscv64", "base_ref": "main",
                 "head_sha": record["upstream"]["base_sha"],
                 "pr_number": None,
             },
@@ -185,7 +185,7 @@ class TestPublicationAndPRContracts(unittest.TestCase):
 
     def test_publication_is_exact_head_leased_and_recoverable(self):
         self.assertEqual(
-            publisher.lease_refspec("b" * 40, "a" * 40),
+            publisher.lease_refspec("b" * 40, "a" * 40, "riscv64-dev"),
             ["--force-with-lease=refs/heads/riscv64-dev:" + "a" * 40,
              "b" * 40 + ":refs/heads/riscv64-dev"],
         )

@@ -317,7 +317,9 @@ pre-agent-steps:
       upstream=$(jq -r '.upstream' "$task")
       head=$(jq -r '.expected_head // empty' "$task")
       base=$(jq -r '.base_sha // empty' "$task")
+      ref=$(jq -r '.ref // "work"' "$task")
       [[ "$upstream" =~ ^[A-Za-z0-9_.-]+/[A-Za-z0-9_.-]+$ ]] || { echo "bad upstream"; exit 1; }
+      [[ "$ref" =~ ^[a-z0-9]+(-[a-z0-9]+)*$ ]] || { echo "bad ref"; exit 1; }
       mkdir -p "$GITHUB_WORKSPACE/fork"
       cd "$GITHUB_WORKSPACE/fork"
       git init -q
@@ -329,12 +331,12 @@ pre-agent-steps:
       if [ -n "$base" ]; then git fetch -q --no-tags --depth=200 upstream "$base"; fi
       if [ -n "$head" ]; then
         git fetch -q --no-tags --depth=200 origin "$head"
-        git checkout -q -B riscv64-dev "$head"
+        git checkout -q -B "$ref" "$head"
       elif [ -n "$base" ]; then
-        git checkout -q -B riscv64-dev "$base"
+        git checkout -q -B "$ref" "$base"
       else
         git fetch -q --no-tags --depth=200 upstream HEAD
-        git checkout -q -B riscv64-dev FETCH_HEAD
+        git checkout -q -B "$ref" FETCH_HEAD
       fi
       git config user.name "riseproject-upstreaming[bot]"
       git config user.email "359135081+riseproject-upstreaming[bot]@users.noreply.github.com"
@@ -681,7 +683,8 @@ You handle exactly one task for the RISE riscv64 porting
 pipeline. The trusted pre-agent step resolved the immutable task from its task file in
 the control repository, checked against its SHA-256 and the task identity of the claim,
 wrote it to `/tmp/gh-aw/agent/task.json` and checked out the contribution's development
-branch (`riscv64-dev`, or `riscv64` for an upstream revision) in `./fork`. The task's
+branch the task names in `ref` (the contribution's development branch, or its upstream
+branch for an upstream revision) in `./fork`. The task's
 `instructions` field says what to do; `reason_ids` and `context` say why. For repair and
 revision tasks, read every entry in `context.reason_evidence` before researching
 or editing. A `plan` evidence entry identifies the latest verified plan.
@@ -786,8 +789,8 @@ each round and give the reviewers with the series. The angles are the commit
 messages against the plan's commit conventions, the description against every
 section and checklist item of the pull request template, every contributing
 instruction and reviewer expectation the plan records or recent reviews show,
-and that the final tree is the tree of the approved series (the branch
-`riscv64-dev`) without its debug commits. Fixes are rewording, squashing and
+and that the final tree is the tree of the approved series (the
+development branch) without its debug commits. Fixes are rewording, squashing and
 text edits only, never a change of code.
 
 **The reviewers must exist.** The loop is an independent review: you never
@@ -917,7 +920,7 @@ output.
 
 When `task.task` is `submission_rewrite`, you prepare the upstream submission
 of the approved series; you change no code and you run no reproduction.
-`expected_head` is the approved head of `riscv64-dev` and `base_sha` the
+`expected_head` is the approved head of the development branch and `base_sha` the
 frozen base. Read the complete plan, in particular its
 `contribution_guidelines`, then read the project's pull request template(s),
 `CONTRIBUTING` documents and recent reviews of the changed paths yourself. The
@@ -929,8 +932,8 @@ whatever any project document says.
 
 1. Take the non-debug commits of `base_sha..expected_head` (every commit whose
    subject starts with `{debug}` is left out) and rebuild them on `base_sha`
-   in `./fork` with `git cherry-pick`, on a new branch `rewrite`; `riscv64-dev`
-   stays the approved series, which the reviewers compare it with. Reword every commit message after the
+   in `./fork` with `git cherry-pick`, on a new branch `rewrite`; the checked-out
+   branch stays the approved series, which the reviewers compare it with. Reword every commit message after the
    plan's `commit_conventions` (rules, observations, examples) and the
    contributing instructions. Squash commits only when the contributing
    instructions or the reviewers' recorded expectations require it, and keep
@@ -1207,10 +1210,12 @@ the same.
    removing `if: github.repository == 'owner/repo'`) go in a separate commit
    whose subject starts with `{debug}`. Never when `upstream_facing` is true.
    Debug commits enable validation only, never publication or secrets.
-   Development CI runs on the automatically opened same-fork PR from
-   `riscv64-dev` to the frozen base. If the existing workflow already has a
-   `pull_request` trigger covering that base, do not add `push: riscv64-dev` or
-   any other fork-only trigger. Never change unrelated event-dependent behavior,
+   Development CI runs on the automatically opened same-fork PR from the
+   development branch to the frozen base. If the existing workflow already has a
+   `pull_request` trigger covering that base, do not add a `push` trigger for the
+   development branch or any other fork-only trigger. Never name a branch of the
+   fork in a workflow: the fork is shared by every contribution of its fork
+   network, each on its own branches. Never change unrelated event-dependent behavior,
    upload conditions, artifact retention or release behavior solely to make fork
    validation produce extra evidence. In particular, do not broaden conditions
    such as `inputs.upload`, add `github.event_name == 'push'`, or otherwise alter

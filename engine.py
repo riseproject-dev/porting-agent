@@ -49,12 +49,12 @@ from datetime import datetime, timedelta, timezone
 from enum import StrEnum
 from typing import Any, Callable
 
+import branches
 import ci_evidence
 import intake
 import lifecycle as lc
 import schemas
 from commands import Command
-from common import UPSTREAM_REF
 
 # The fields only this module assigns: the state, the flag, the revision and
 # the generation, the requested task, and every field an effect of the table
@@ -604,7 +604,8 @@ def _write_admission(ctx: Context) -> str | None:
 @_record("the upstream PR head is the controlled fork ref", "upstream_pr_on_controlled_ref")
 def _upstream_pr_on_controlled_ref(ctx: Context) -> str | None:
     pr, fork = ctx.record.get("upstream_pr") or {}, ctx.record.get("fork") or {}
-    if pr and pr.get("head_ref") == UPSTREAM_REF and fork.get("repository_id") is not None \
+    if pr and pr.get("head_ref") is not None and pr.get("head_ref") == fork.get("upstream_ref") \
+            and fork.get("repository_id") is not None \
             and pr.get("head_repository_id") == fork.get("repository_id"):
         return None
     return "the upstream PR head is not the controlled fork ref"
@@ -1002,23 +1003,23 @@ for _guard, _name in (
     ("the lease write or its readback failed with an infrastructure error",
      "cleanup_infrastructure_error"),
     ("the lease write and ref readback match the reviewed series", "clean_head_read_back"),
-    ("the reviewed series does not rebuild to the reviewed head, or the lease on `riscv64` "
+    ("the reviewed series does not rebuild to the reviewed head, or the lease on the upstream branch "
      "conflicts", "upstream_branch_invalid"),
-    (("a pull request is open from `riscv64` (upstream or in the fork), `riscv64-dev` is "
-                 "missing, or the record's development branch is not `riscv64-dev`"), "upstream_branch_blocked"),
+    (("a pull request is open from the upstream branch (upstream or in the fork), the development branch is "
+                 "missing, or the record names no valid pair of branches"), "upstream_branch_blocked"),
     (lc.REWRITE_PASSED, "submission_rewrite_passed"),
     (lc.REWRITE_FAILED, "submission_rewrite_failed"),
     (lc.REWRITE_EXPIRED, "submission_rewrite_expired"),
     (lc.CLEAN_HEAD_CI_PASSED, "ci_passed_on_clean_head"),
     (lc.CLEAN_HEAD_CI_MISSING, "clean_head_ci_missing"),
-    ("a blocking CI failure on the clean head, or the observed `riscv64` head differs from the "
+    ("a blocking CI failure on the clean head, or the observed upstream branch head differs from the "
      "clean head", "clean_head_needs_repair"),
     ("posting the package failed", "submission_comment_failed"),
     (lc.CLEAN_HEAD_MOVED, "clean_head_moved"),
     ("the package comment is read back", "submission_package_read_back"),
     ("an observation that does not satisfy verify_upstream_pr", "unverified_upstream_observation"),
     (lc.UPSTREAM_PR_ON_BASE, "upstream_pr_open_on_base"),
-    ("its head is `riscv64` of the contribution fork at the exact clean head",
+    ("its head is the upstream branch of the contribution fork at the exact clean head",
      "upstream_pr_at_clean_head"),
     ("a compatible human author", "upstream_pr_human_author"),
     ("an executed blocking failure on the upstream PR head", "upstream_ci_failed"),
@@ -1089,9 +1090,9 @@ PAUSED_COMMANDS = lc.PAUSED_COMMANDS
 
 # Verbs that pipeline code takes through ``try_apply_transition``, with the module
 # that takes them. ``return_for_repair`` is taken by observation at the gate
-# and in ``handoff.waiting_ci``, and fired by a build of `riscv64` whose
+# and in ``handoff.waiting_ci``, and fired by a build of the upstream branch whose
 # reviewed series does not rebuild or whose lease conflicts, and by a package
-# attempt that finds `riscv64` off the clean head.
+# attempt that finds the upstream branch off the clean head.
 PIPELINE_VERBS: dict[str, str] = {
     # Entering and leaving the submission gate, by observation, and the
     # review comments observed at the gate.
@@ -1228,7 +1229,7 @@ PIPELINE_VERBS: dict[str, str] = {
     "accept_submission_rewrite": "reconcile",
     "reject_submission_rewrite": "reconcile",
     "expire_submission_rewrite": "controller",
-    # The handoff operations (building `riscv64`, the submission package):
+    # The handoff operations (building the upstream branch, the submission package):
     # the rows each attempt fires through ``recovery.fire`` when its verified
     # receipt is folded, or when the controller closes an attempt whose
     # launches are spent without one.
@@ -2127,8 +2128,13 @@ def with_defaults(record: dict) -> tuple[dict, list[str], list[str]]:
     the names added and removed. A record in a retired state of the separate
     reviews goes to the state that requests the task again, and a pending
     action of a retired kind to its replacement; both are listed as
-    ``state <name>`` and ``pending_human_action.kind <name>``. Raises
-    ``TransitionError`` for a retired field that is set."""
+    ``state <name>`` and ``pending_human_action.kind <name>``. A fork
+    recorded before per-contribution branches, on `riscv64-dev`, gets the
+    upstream branch it used, `riscv64` (``fork.upstream_ref``), and the base
+    of its development PR, the fork's branch named like the upstream base
+    (``fork.base_ref``). Raises
+    ``TransitionError`` for a retired field that is set, and for such a fork
+    on another development branch."""
     new = copy.deepcopy(record)
     added: list[str] = []
     removed: list[str] = []
@@ -2190,6 +2196,25 @@ def with_defaults(record: dict) -> tuple[dict, list[str], list[str]]:
     if isinstance(pending, dict) and "counter" not in pending:
         new["pending_human_action"] = dict(pending, counter=None)
         added.append("pending_human_action.counter")
+    fork = new.get("fork")
+    if isinstance(fork, dict) and "upstream_ref" not in fork:
+        # A fork provisioned before per-contribution branches: development
+        # on `riscv64-dev`, upstreaming from `riscv64`. Only that pair is
+        # migrated; any other development branch fails closed.
+        if fork.get("head_ref") != branches.LEGACY_DEV_REF:
+            raise TransitionError(f"fork.head_ref is {fork.get('head_ref')!r}: only "
+                                  f"{branches.LEGACY_DEV_REF!r} is given its upstream branch")
+        fork = new["fork"] = dict(fork, upstream_ref=branches.LEGACY_UPSTREAM_REF)
+        added.append("fork.upstream_ref")
+    if isinstance(fork, dict) and "base_ref" not in fork:
+        # Its development PR targets the fork's branch named like the
+        # upstream base, which keeps that name.
+        base = (new.get("upstream") or {}).get("base_ref")
+        if not isinstance(base, str) or not base:
+            raise TransitionError("the fork has no development PR base: upstream.base_ref is "
+                                  f"{base!r}")
+        new["fork"] = dict(fork, base_ref=base)
+        added.append("fork.base_ref")
     work = new.get("active_task")
     if isinstance(work, dict):
         work = new["active_task"] = dict(work)

@@ -92,7 +92,10 @@
       ]
     },
     "ref": {
-      "type": "string",
+      "type": [
+        "string",
+        "null"
+      ],
       "maxLength": 255
     },
     "expected_head": {

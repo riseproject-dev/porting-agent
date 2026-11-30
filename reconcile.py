@@ -35,6 +35,7 @@ from pathlib import Path
 from types import SimpleNamespace
 from typing import Any
 
+import branches
 import capacity
 import ci_rerun
 import collect
@@ -60,9 +61,7 @@ import task_history
 import tasks
 import worker_report
 from common import (
-    DEV_REF,
     INTAKE_LABEL,
-    UPSTREAM_REF,
     canonical_json,
     load_policy,
     repository_root,
@@ -1564,7 +1563,7 @@ def fold_submission_rewrite(rec: dict, outcome: dict, *, now: str, policy: dict,
     verdict, which includes the review loop the worker ran on its series. A
     pass takes ``accept_submission_rewrite`` with the rewritten series,
     title, and description recorded as rewrite evidence, which the build of
-    `riscv64` writes. A fail takes
+    the upstream branch writes. A fail takes
     ``reject_submission_rewrite``: the reasons are recorded and become the
     pending feedback of the next development task; nothing is posted. An
     outcome that is not usable is a task without a usable Result."""
@@ -1845,8 +1844,10 @@ TASK_RESULT_STATES = {
 _SHA = re.compile(r"[0-9a-f]{40}")
 
 
-def published_head(outcome: dict) -> str:
-    """The head a published Result read back on `riscv64`, which
+def published_head(outcome: dict, ref: str | None = None) -> str:
+    """The head a published Result read back on the upstream branch
+    (``ref``, the record's `fork.upstream_ref`; any valid branch name when
+    it is not given), which
     ``record_revision_publish_success`` records in ``upstream_pr.head_sha``:
     the commit of its branch operation, which the publisher confirmed by
     reading the branch back after the push, or, for a publish-only retry
@@ -1859,12 +1860,13 @@ def published_head(outcome: dict) -> str:
         head = (op.get("proposed") or {}).get("commit")
         if op.get("status") != "confirmed" or op.get("kind") not in (
                 "branch_update", "branch_rewrite") \
-                or (op.get("target") or {}).get("ref") != UPSTREAM_REF \
+                or not branches.valid((op.get("target") or {}).get("ref")) \
+                or (ref is not None and (op.get("target") or {}).get("ref") != ref) \
                 or (candidate is not None and candidate != head):
             head = None
     if not (isinstance(head, str) and _SHA.fullmatch(head)):
         raise lifecycle.TransitionError(
-            f"the published revision names no head read back on {UPSTREAM_REF}")
+            f"the published revision names no head read back on {ref or 'the upstream branch'}")
     return head
 
 
@@ -1966,7 +1968,7 @@ def fold_patch_result(rec: dict, outcome: dict, *, now: str, policy: dict,
 
     In upstream review the rows are the same but three: a published Result
     takes ``record_revision_publish_success`` (which also clears exactly the
-    carried feedback, records the head read back on `riscv64` in
+    carried feedback, records the head read back on the upstream branch in
     ``upstream_pr.head_sha``, and bumps the revision), a ``no_change`` report takes
     ``require_reviewer_answer`` (a human answers the reviewer; nothing is
     posted on the upstream PR), and a proposal rejected as stale takes
@@ -2185,7 +2187,7 @@ def fold_patch_result(rec: dict, outcome: dict, *, now: str, policy: dict,
                       "publication_operation_id": (op or {}).get("operation_id")
                       or rec.get("publication_operation_id")}
         if verb == "record_revision_publish_success":
-            head = published_head(outcome)
+            head = published_head(outcome, branches.upstream_ref(rec))
             values["upstream_pr.head_sha"] = head
             details.update(head=head, previous_head=lifecycle.recorded_head(rec))
         if status == "worker_blocked":
@@ -2551,15 +2553,15 @@ def fold_handoff_receipts(api: collect.Api, receipts: list[dict], contributions:
 
     A receipt is folded only for the open operation the record runs in the
     state of its kind. A confirmed receipt is read back independently
-    (`riscv64` at the reviewed head, tree, and series, or the App-authored
+    (the upstream branch at the reviewed head, tree, and series, or the App-authored
     package comment); the operation then takes `begin_effect`,
     `record_response`, and `confirm_by_discovery` and fires the confirm row.
     A failed receipt takes `record_failure` and fires the retry row within the
     budget of the state, the exhaustion row beyond it, or, for a build of
-    `riscv64` whose reviewed series does not rebuild or whose lease
+    the upstream branch whose reviewed series does not rebuild or whose lease
     conflicts, `return_for_repair`, and for one that found an upstream PR open
-    from `riscv64`, `require_branch_intervention`. A package attempt that
-    found `riscv64` off the clean head is read back first: when the branch is
+    from the upstream branch, `require_branch_intervention`. A package attempt that
+    found the upstream branch off the clean head is read back first: when the branch is
     read moved, deleted, or renamed (under the recorded fork id), it fires
     `return_for_repair`; when it is read at the clean head or cannot be read,
     the failure is folded as an infrastructure failure. A receipt of an
@@ -2613,7 +2615,8 @@ def fold_handoff_receipts(api: collect.Api, receipts: list[dict], contributions:
                     observed = handoff.moved_readback(api, c)
                     if observed is None:
                         failure = handoff.INFRASTRUCTURE
-                        reason = f"{UPSTREAM_REF} is not read back away from the clean head; " + reason
+                        reason = (f"{branches.upstream_ref(c)} is not read back away from the "
+                                  "clean head; " + reason)
                     else:
                         details = {"head": observed, "clean_head": c["clean_head_sha"],
                                    "kept_evidence_id": c.get("last_ci_evidence_id")}
@@ -2651,7 +2654,7 @@ def fold_provisioning_receipts(api: collect.Api, receipts: list[dict], contribut
     A receipt is folded only for the open `fork_provision` operation the
     record names at the record's revision, and of several foldable receipts
     for one operation only the newest run's. `provisioned` is read back (the
-    fork's identity and network, `riscv64-dev` at the expected head) and
+    fork's identity and network, the development branch at the expected head) and
     fires `confirm_provisioning`. `failed` is a definite failure reported by
     the trusted workflow: the operation takes `record_failure` and, from
     `provisioning.idle`, fires `require_provisioning_intervention` with
@@ -2745,23 +2748,35 @@ def fold_provisioning_receipts(api: collect.Api, receipts: list[dict], contribut
                     entry["why"] = clash_details["why"]
                 report.append(entry)
                 continue
-            if receipt.get("fork") != op["target"]["repository"] \
+            dev_ref = op["target"].get("ref")
+            upstream_ref = branches.upstream_of(dev_ref) if isinstance(dev_ref, str) else None
+            base_branch = branches.base_ref(c) or (branches.base_of(upstream_ref)
+                                                   if upstream_ref else None)
+            if receipt.get("fork") != op["target"]["repository"] or upstream_ref is None \
+                    or receipt.get("dev_ref", dev_ref) != dev_ref \
+                    or receipt.get("base_branch", base_branch) != base_branch \
                     or receipt.get("upstream_id") != c["upstream"]["repository_id"] \
                     or receipt.get("base_sha") != c["upstream"]["base_sha"] \
                     or receipt.get("actions_read_only") is not True:
                 report.append({"contribution": cid, "status": "receipt mismatch"})
                 continue
             repo = collect.repository(api, receipt["fork"])
-            head = collect.branch_head(api, receipt["fork"], DEV_REF)
+            head = collect.branch_head(api, receipt["fork"], dev_ref)
             expected = op["target"].get("expected_head") or op["target"]["base_sha"]
+            held = branches.held_on_fork(receipt["fork"], cid, contributions.values())
+            base_ok = not branches.valid_base(base_branch) or (collect.branch_head(
+                api, receipt["fork"], base_branch) or {}).get("head") == c["upstream"]["base_sha"]
             if not head or head["head"] != receipt.get("head_sha") or head["head"] != expected \
-                    or repo["id"] != receipt.get("fork_id") or repo.get("parent_id") != c["upstream"]["repository_id"]:
+                    or repo["id"] != receipt.get("fork_id") or not base_ok \
+                    or {dev_ref, upstream_ref, base_branch} & held \
+                    or not collect.in_upstream_network(api, repo, c["upstream"]):
                 report.append({"contribution": cid, "status": "fork identity/ref mismatch"})
                 continue
             new_op = recovery.fold_receipt(
                 op, external_ids=external_ids,
                 detail="fork/source identity, branch and trusted setup receipt verified", now=now)
-            fork = {"repository_id": repo["id"], "name": repo["full_name"], "head_ref": DEV_REF,
+            fork = {"repository_id": repo["id"], "name": repo["full_name"], "head_ref": dev_ref,
+                    "upstream_ref": upstream_ref, "base_ref": base_branch,
                     "head_sha": head["head"], "pr_number": None}
             if recovery.fired_verbs(c, new_op):
                 # The receipt matches the operation and the fork and ref were
@@ -2906,15 +2921,13 @@ HEAL_FACTS: dict[str, set[str]] = {
 
 
 def development_branch_problem(record: dict) -> str | None:
-    """Why a record names a development branch other than `riscv64-dev`, or
-    ``None``."""
+    """Why a record does not name a valid pair of fork branches (the
+    upstream branch, and the development branch beside it), or ``None``."""
     fork = record.get("fork")
     if record.get("phase") not in _FORK_PHASES or not isinstance(fork, dict):
         return None
-    if fork.get("head_ref") != DEV_REF:
-        return (f"the record names the development branch {str(fork.get('head_ref'))[:60]!r}, "
-                f"not {DEV_REF!r}; no row of the table handles it")
-    return None
+    problem = branches.problem(fork)
+    return f"{problem}; no row of the table handles it" if problem else None
 
 
 def _tick(api: collect.Api, snap: Snapshot, *, policy: dict, now: datetime,
@@ -2945,9 +2958,10 @@ def _tick(api: collect.Api, snap: Snapshot, *, policy: dict, now: datetime,
     contributions = dict(snap.contributions)
     by_cid = {c["contribution_id"]: k for k, c in contributions.items()}
 
-    # Development happens on `riscv64-dev`. A record that names another
-    # development branch is a shape no row of the table handles: it is an
-    # unexpected processing error of that contribution, never acted on.
+    # Development happens on the record's development branch, beside its
+    # upstream branch. A record that names no valid pair is a shape no row
+    # of the table handles: it is an unexpected processing error of that
+    # contribution, never acted on.
     for c in contributions.values():
         if c["contribution_id"] in skip:
             continue
@@ -3036,9 +3050,9 @@ def _tick(api: collect.Api, snap: Snapshot, *, policy: dict, now: datetime,
             if pr.get("id") != receipt.get("pr_id") or pr.get("state") != "open" \
                     or not body_ok \
                     or (pr.get("head") or {}).get("sha") != op["target"]["expected_head"] \
-                    or (pr.get("head") or {}).get("ref") != DEV_REF \
+                    or (pr.get("head") or {}).get("ref") != op["target"].get("ref") \
                     or (pr.get("head") or {}).get("repo", {}).get("id") != op["target"]["repository_id"] \
-                    or (pr.get("base") or {}).get("ref") != c["upstream"]["base_ref"]:
+                    or (pr.get("base") or {}).get("ref") != branches.base_ref(c):
                 dev_pr_report.append({"contribution": cid, "status": "PR readback mismatch"})
                 continue
             new_op = recovery.fold_receipt(
@@ -3268,7 +3282,8 @@ def _tick(api: collect.Api, snap: Snapshot, *, policy: dict, now: datetime,
                                 if isinstance(item.get("upstream_pr"), dict)}
     observed_dev_heads = {item["contribution"]: item["observed_head"]
                           for item in out.report.get("observation") or []
-                          if item.get("ref") == DEV_REF and isinstance(item.get("observed_head"), str)}
+                          if item.get("development") is True
+                          and isinstance(item.get("observed_head"), str)}
     # A task that returned a Result in this tick, or whose graph the queue
     # holds as terminal, is never allocated again under the same id.
     spent_graphs = frozenset(

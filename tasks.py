@@ -57,7 +57,7 @@ WRITE_TASKS = {"development_patch", "development_repair", "upstream_revision"}
 # pull request text, and reviews both with the review loop. It is
 # uncredentialed like every task and writes nothing: the rewrite is checked by
 # trusted code in the worker's publish job without a token, and only the
-# trusted handoff workflow builds `riscv64` from it.
+# trusted handoff workflow builds the upstream branch from it.
 SUBMISSION_REWRITE = "submission_rewrite"
 SUBMISSION_TASKS = (SUBMISSION_REWRITE,)
 ALLOWED_OPERATIONS = {
@@ -308,7 +308,7 @@ _INSTRUCTIONS = {
         "upstream-facing riscv64 branch. No {debug} commits. Review the committed series with the "
         "review loop of the worker prompt before you return it. Return the proposal and series."),
     SUBMISSION_REWRITE: (
-        "Prepare the upstream submission of the approved riscv64-dev series at expected_head. "
+        "Prepare the upstream submission of the approved series of the development branch at expected_head. "
         "Reshape its non-debug commits on base_sha after the project's commit conventions "
         "(squash only where its contributing instructions or reviewers require it; do not split: "
         "report a split the project requires as a reason; keep the final tree identical and "

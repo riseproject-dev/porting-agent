@@ -237,7 +237,8 @@ class TestWorkflowContracts(unittest.TestCase):
         self.assertTrue(github["required"])
         text = (WORKFLOWS / "worker.md").read_text()
         for required in (
-            "do not add `push: riscv64-dev`",
+            "do not add a `push` trigger for the\n   development branch",
+            "Never name a branch of the\n   fork in a workflow",
             "do not broaden conditions",
             "`inputs.upload`",
             "rejected/superseded approaches",

@@ -50,7 +50,7 @@ A mint of the Controller workflow that fails is tried once more, and a step repo
 | Publish Retry, `publish` | Destination | The one fork | As the worker's publish job, feedback response and rerun | When the job's preflight says to publish. A separate token is minted for a rerun. |
 | Publish Retry, `notify` | Control | This repository | `contents: read`, `issues: write` | To post, or find again, the plan comment of a retried verified plan. |
 | Planner, `notify` | Control | This repository | `contents: read`, `issues: write` | To post the plan comment. |
-| Handoff, `upstream-branch` | Destination | The one fork | `contents`, `workflows`: write | To build `riscv64`. |
+| Handoff, `upstream-branch` | Destination | The one fork | `contents`, `workflows`: write | To build the upstream branch. |
 | Handoff, `upstream-branch`, CI | Destination | The one fork | `actions: write` | Only when the clean head needs its own CI dispatched. |
 | Handoff, `submission-comment` | Control | This repository | `issues: write` | To post the submission package. |
 | Handoff, `ci-rerun` | Destination | The one fork | `actions: write` | To rerun interrupted CI on the clean head. |

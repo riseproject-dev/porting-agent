@@ -17,12 +17,10 @@ POLICY_PATH = REPOSITORY_ROOT / "policy.json"
 
 CONTROL_REPO = "riseproject-dev/porting-agent"
 FORK_ORG = "riseproject-upstreaming"
-# Development happens on DEV_REF: the worker's patches, the development PR,
-# and its CI. The upstream pull request comes from UPSTREAM_REF, which only
-# the trusted handoff creates or replaces, from the reviewed non-debug series
-# of DEV_REF.
-DEV_REF = "riscv64-dev"
-UPSTREAM_REF = "riscv64"
+# The fork branches of a contribution are on its record (``branches``):
+# development happens on `fork.head_ref`, and the upstream pull request comes
+# from `fork.upstream_ref`, which only the trusted handoff creates or
+# replaces, from the reviewed non-debug series of the development branch.
 NATIVE_RUNNER_LABEL = "ubuntu-24.04-riscv"
 STATE_ROOT = ".state"
 INTAKE_LABEL = "upstreaming-request"

@@ -24,7 +24,7 @@ Development turns a verified plan into a patch that passes CI on the fork. The w
 1. A creation-only token, minted only when the fork is absent.
 2. A token for the one fork, with Administration, Actions, Contents, and Workflows write.
 
-It initializes the exact `riscv64-dev` base from the frozen base, and verifies the fork's parent, the repository ids, the settings, workflow registration, and that base. A definite failure uploads a failure receipt that sends the contribution to a human at once.
+It creates the contribution's development [branch]({{ '/pipeline/#branches' | relative_url }}) and the base branch of its development PR at the frozen base when they are absent, never resetting either, and verifies the fork's parent, the repository ids, the settings, workflow registration, and that base. A definite failure uploads a failure receipt that sends the contribution to a human at once.
 
 ## The worker
 

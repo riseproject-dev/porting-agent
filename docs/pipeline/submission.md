@@ -29,7 +29,7 @@ See [Requesting upstream submission]({{ '/state-machine/engine/' | relative_url 
 
 ## The rewrite
 
-An uncredentialed rewrite task reshapes the non-debug commits of the approved `riscv64-dev` series after the plan's commit conventions. It also writes the pull request title and description after the project's template and contributing instructions.
+An uncredentialed rewrite task reshapes the non-debug commits of the approved development series after the plan's commit conventions. It also writes the pull request title and description after the project's template and contributing instructions.
 
 ## Trusted checks without a token
 
@@ -51,24 +51,24 @@ Before it returns, the rewrite task reviews its own series and text with the rev
 - the commit conventions;
 - the reviewers' expectations.
 
-A rewrite that fails a trusted check, leaves a P0 finding of its review open, or reports that the series cannot be shaped without a code change returns the contribution to development. The reasons are recorded and become the feedback of the next development task. Nothing is posted and `riscv64` is not written. A Result that is not usable (malformed, for another task or series, without its series, or with a review loop that is missing or contradicts itself) is not a verdict. The task is retried within its budget instead.
+A rewrite that fails a trusted check, leaves a P0 finding of its review open, or reports that the series cannot be shaped without a code change returns the contribution to development. The reasons are recorded and become the feedback of the next development task. Nothing is posted and the upstream branch is not written. A Result that is not usable (malformed, for another task or series, without its series, or with a review loop that is missing or contradicts itself) is not a verdict. The task is retried within its budget instead.
 
-## Building `riscv64`
+## Building the upstream branch
 
-`handoff.yml` creates or replaces `riscv64` from the reviewed series under an exact-head lease. It never does so while a pull request is open from `riscv64`. `riscv64-dev` and the development PR are not touched, and the development PR is never closed.
+`handoff.yml` creates or replaces the upstream branch from the reviewed series under an exact-head lease. It never does so while a pull request is open from the upstream branch. The development branch and the development PR are not touched, and the development PR is never closed.
 
 ## CI on the clean head
 
-When the rebuilt head has another tree than the candidate head, the same trusted job dispatches the project's required CI workflow on `riscv64`, if it accepts `workflow_dispatch`. It uses a separate `actions: write` token for the one fork, minted only for that attempt. Interrupted jobs are rerun.
+When the rebuilt head has another tree than the candidate head, the same trusted job dispatches the project's required CI workflow on the upstream branch, if it accepts `workflow_dispatch`. It uses a separate `actions: write` token for the one fork, minted only for that attempt. Interrupted jobs are rerun.
 
-When the clean head has the candidate head's tree, the CI evidence of the candidate head counts as CI on the clean head. A blocking CI failure on the clean head returns the contribution to development, with the failing evidence of the clean head recorded so the repair names the failing job. If the observed `riscv64` head is not the clean head, the contribution also returns to development. That head has no CI verdict, so the candidate head's evidence is kept. A `riscv64` that has moved, been deleted or been renamed when the package is about to be posted returns the contribution the same way, and no package is posted. The wait asks a human when that CI cannot run or does not complete within a bounded wait.
+When the clean head has the candidate head's tree, the CI evidence of the candidate head counts as CI on the clean head. A blocking CI failure on the clean head returns the contribution to development, with the failing evidence of the clean head recorded so the repair names the failing job. If the observed upstream branch head is not the clean head, the contribution also returns to development. That head has no CI verdict, so the candidate head's evidence is kept. A the upstream branch that has moved, been deleted or been renamed when the package is about to be posted returns the contribution the same way, and no package is posted. The wait asks a human when that CI cannot run or does not complete within a bounded wait.
 
 ## The submission package
 
 The package is posted as one comment on the tracking issue, with a control token that holds only `issues: write`. It opens with what to do and the prefilled pull request link, then the reviewed title and description; the evidence behind them is in a collapsed block. See [The submission package]({{ '/state-machine/engine/' | relative_url }}#the-submission-package) for its exact contents and the protections against stray mentions.
 
-The authorized human opens the upstream pull request from `riscv64` under their own identity, at exactly that head. The controller verifies the pull request by observation. No command registers it.
+The authorized human opens the upstream pull request from the upstream branch under their own identity, at exactly that head. The controller verifies the pull request by observation. No command registers it.
 
 ## Retraction
 
-`/upstreaming retract-pr revision=N head=<clean head>` withdraws the package and returns the contribution to development. It leaves `riscv64` as it is: the next submission replaces it.
+`/upstreaming retract-pr revision=N head=<clean head>` withdraws the package and returns the contribution to development. It leaves the upstream branch as it is: the next submission replaces it.

@@ -22,9 +22,9 @@ Steps, all in a fresh bare repository this module creates:
    ``--force-with-lease=refs/heads/<ref>:<expected>``, then discover the
    branch to confirm the effect. A lost response stays ``uncertain``.
 
-The branch is the task's ``ref``: ``riscv64-dev`` in development, and in
-upstream review ``riscv64``, the branch of the upstream PR
-(``lifecycle.work_ref``).
+The branch is the task's ``ref``, as the record names it: the development
+branch (``fork.head_ref``) in development, and in upstream review the branch
+of the upstream PR (``fork.upstream_ref``) (``lifecycle.work_ref``).
 
 The token is passed in by the caller (minted for exactly one fork with
 contents/workflows/pull-requests write) and is only placed in a transient
@@ -230,7 +230,7 @@ def publish(*, record: dict, task: dict, proposal: dict, mbox: bytes, token: str
             push: Callable[[Path, list[str], list[str]], subprocess.CompletedProcess] | None = None,
             attempt: int = 1) -> Outcome:
     """Validate and publish one proposal. ``observe_head()`` reads the fork's
-    current ``riscv64`` head via the API (fresh, right before the push).
+    current head of the task's branch via the API (fresh, right before the push).
     ``attempt`` is the publish attempt of the same Result: a publish-only
     retry records a new operation, never one an earlier attempt closed."""
     if not isinstance(attempt, int) or isinstance(attempt, bool) or attempt < 1:

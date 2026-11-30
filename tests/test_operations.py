@@ -334,6 +334,10 @@ class TestSingleWritePath(unittest.TestCase):
 # The fork provisioning operation and the lifecycle rows it takes
 
 
+# The development branch provisioning allocates for `provisioning_record`.
+DEV = "riscv64-example-dev"
+
+
 def provisioning_record(**over):
     rec = contribution(phase="provisioning", activity="idle", fork=None,
                        plan_evidence_id="plan-1", scope_paths=[".github/workflows/*"])
@@ -496,7 +500,7 @@ class ReceiptWorld:
             contribution_id=rec["contribution_id"], revision=rec["revision"], kind="fork_provision",
             policy_version="test", reason_ids=["plan-1"],
             target={"repository": "riseproject-upstreaming/proj", "repository_id": None,
-                    "ref": "riscv64-dev", "base_sha": SHA_C, "expected_head": None},
+                    "ref": DEV, "base_sha": SHA_C, "expected_head": None},
             proposed={"commit": SHA_C, "marker": "provision"}, now=NOW), NOW)
         rec = dict(rec, active_operation_id=op["operation_id"])
         receipt = {"contribution_id": rec["contribution_id"], "operation_id": op["operation_id"],
@@ -507,8 +511,11 @@ class ReceiptWorld:
 
         class Api:
             def get(self, path):
-                if path.endswith("/branches/riscv64-dev"):
-                    return {"name": "riscv64-dev", "commit": {"sha": SHA_C, "commit": {"tree": {"sha": "d" * 40}},
+                # The development branch and the development PR's base branch.
+                for name in (DEV, "riscv64-example-base"):
+                    if not path.endswith(f"/branches/{name}"):
+                        continue
+                    return {"name": name, "commit": {"sha": SHA_C, "commit": {"tree": {"sha": "d" * 40}},
                                        "parents": []}}
                 return {"id": 2, "full_name": "riseproject-upstreaming/proj", "fork": True,
                         "parent": {"id": 1}, "default_branch": "main", "archived": False}

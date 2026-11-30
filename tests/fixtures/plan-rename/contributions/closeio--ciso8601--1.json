@@ -31,11 +31,13 @@
   "dossier_evidence_id": "dossier-closeio--ciso8601--1-r2",
   "follows": null,
   "fork": {
+    "base_ref": "master",
     "head_ref": "riscv64-dev",
     "head_sha": "b29a8f49374004d650cf312e9c31848953e5ae60",
     "name": "riseproject-upstreaming/ciso8601",
     "pr_number": 2,
-    "repository_id": 1467208233
+    "repository_id": 1467208233,
+    "upstream_ref": "riscv64"
   },
   "generation": 0,
   "handoff_approval": null,

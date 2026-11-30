@@ -466,6 +466,8 @@
             "repository_id",
             "name",
             "head_ref",
+            "upstream_ref",
+            "base_ref",
             "head_sha",
             "pr_number"
           ],
@@ -481,10 +483,22 @@
               "pattern": "^riseproject-upstreaming/[A-Za-z0-9_.-]+$"
             },
             "head_ref": {
-              "enum": [
-                "riscv64-dev",
-                "riscv64"
-              ]
+              "type": "string",
+              "pattern": "^riscv64(-[a-z0-9]+)*-dev$",
+              "maxLength": 124
+            },
+            "upstream_ref": {
+              "type": "string",
+              "pattern": "^riscv64(-[a-z0-9]+)*$",
+              "not": {
+                "pattern": "-base$"
+              },
+              "maxLength": 120
+            },
+            "base_ref": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 255
             },
             "head_sha": {
               "type": [

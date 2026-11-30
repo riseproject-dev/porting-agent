@@ -544,7 +544,7 @@ FURTHER_CHANGES: tuple[Item, ...] = (
         "A head change that the pipeline did not publish takes `record_head_change` to "
         "`upstream_review.waiting_human`. The head a revision of the pipeline published is "
         "recorded by `record_revision_publish_success`, at a new revision, from the head the "
-        "publisher read back on `riscv64`; a publication whose push was not read back is a "
+        "publisher read back on the upstream branch; a publication whose push was not read back is a "
         "failed publication.",
         ("upstream_review.agent_running", "upstream_review.waiting_ci",
          "upstream_review.waiting_human"),
@@ -567,7 +567,7 @@ FURTHER_CHANGES: tuple[Item, ...] = (
         "of the lease write.",
         "The lease write retries within its budget and then leads to the human wait "
         "`handoff.waiting_human`, like the other handoff operation. The write is now the one of "
-        "`riscv64` in `handoff.building_upstream_branch`: `retry_upstream_branch` within "
+        "the upstream branch in `handoff.building_upstream_branch`: `retry_upstream_branch` within "
         "`upstream_branch`, then `exhaust_upstream_branch_retries`.",
         ("handoff.building_upstream_branch", "handoff.waiting_human", "handoff.waiting_ci"),
         edges=(("handoff.building_upstream_branch", "retry_upstream_branch"),
@@ -634,11 +634,11 @@ FURTHER_CHANGES: tuple[Item, ...] = (
                      ("development.agent_running", "pause_on_processing_error")),
     ),
     Item(
-        "Development on `riscv64-dev`, upstreaming from a reviewed `riscv64`",
+        "Development on the development branch, upstreaming from a reviewed upstream branch",
         "Which branches development and the upstream PR use, whether the development PR is "
         "closed at submission, and how the upstream PR follows the project's pull request "
         "template, contributing instructions, commit conventions, and reviewers.",
-        "Development happens on `riscv64-dev`: fork provisioning creates it from the base, and "
+        "Development happens on the development branch: fork provisioning creates it from the base, and "
         "a worker task, publication, the development PR, its CI, and head observation use it. It "
         "is never changed for upstreaming, and the development PR is never closed: the "
         "development PR closure, its operation, budget, state, and resume are removed. "
@@ -652,7 +652,7 @@ FURTHER_CHANGES: tuple[Item, ...] = (
         "same final tree, the attribution trailers, the measurable rules, and the template's "
         "required sections, and that the worker's review loop left no P0 finding open: "
         "`accept_submission_rewrite` leads to `handoff.building_upstream_branch`, which "
-        "creates `riscv64` from the rewritten series or replaces it under a lease, never while "
+        "creates the upstream branch from the rewritten series or replaces it under a lease, never while "
         "an upstream PR is open from it (`require_branch_intervention`). The worker reviewed "
         "the series and text in the same run with fresh reviewers (the review loop of "
         "`pi-subagents`) against the template, the contributing instructions, the commit "
@@ -660,11 +660,11 @@ FURTHER_CHANGES: tuple[Item, ...] = (
         "left open (`reject_submission_rewrite`) returns "
         "to development with the reasons as pending feedback and posts nothing; a Result that "
         "is not usable is a task retry (`allocate_task_retry`, `exhaust_recovery`), not a "
-        "verdict. A rewrite whose artifact expires before `riscv64` is built "
+        "verdict. A rewrite whose artifact expires before the upstream branch is built "
         "(`expire_submission_rewrite`) leads back to `handoff.review_due`. CI runs on the clean head of "
-        "`riscv64` as before, the package names `riscv64` and the reviewed title and "
-        "description, and verification, reminders, and the retraction refer to `riscv64`. A "
-        "retraction leaves `riscv64` as it is.",
+        "the upstream branch as before, the package names the upstream branch and the reviewed title and "
+        "description, and verification, reminders, and the retraction refer to the upstream branch. A "
+        "retraction leaves the upstream branch as it is.",
         ("handoff.awaiting_submission", "handoff.review_due", "handoff.agent_running",
          "handoff.building_upstream_branch", "development.fix_needed"),
         edges=(("handoff.awaiting_submission", "submit_upstream"),
@@ -676,11 +676,11 @@ FURTHER_CHANGES: tuple[Item, ...] = (
                      ("handoff.agent_running", "reject_submission_rewrite")),
     ),
     Item(
-        "When `riscv64` may not be written",
-        "Which states of the fork keep the build of `riscv64` from writing it.",
-        "`require_branch_intervention` applies when a pull request is open from `riscv64`, "
-        "upstream or in the fork, when `riscv64-dev` is missing on the fork, or when the "
-        "record's development branch is not `riscv64-dev`: `riscv64` is not written, the "
+        "When the upstream branch may not be written",
+        "Which states of the fork keep the build of the upstream branch from writing it.",
+        "`require_branch_intervention` applies when a pull request is open from the upstream branch, "
+        "upstream or in the fork, when the development branch is missing on the fork, or when the "
+        "record names no valid pair of branches: the upstream branch is not written, the "
         "reason is recorded, and a human resolves it and resumes (`resume_upstream_branch`).",
         ("handoff.building_upstream_branch", "handoff.waiting_human"),
         edges=(("handoff.building_upstream_branch", "require_branch_intervention"),
@@ -688,11 +688,11 @@ FURTHER_CHANGES: tuple[Item, ...] = (
         highlighted=(("handoff.building_upstream_branch", "require_branch_intervention"),),
     ),
     Item(
-        "CI on a clean head of `riscv64` that has no pull request",
-        "How CI runs on a rebuilt `riscv64` head that has another tree than the candidate head, "
+        "CI on a clean head of the upstream branch that has no pull request",
+        "How CI runs on a rebuilt upstream branch head that has another tree than the candidate head, "
         "and what happens when it never runs.",
-        "The build of `riscv64` (`confirm_clean_head`) dispatches the project's required CI "
-        "workflow on `riscv64` when the workflow, read as data at the clean head, accepts "
+        "The build of the upstream branch (`confirm_clean_head`) dispatches the project's required CI "
+        "workflow on the upstream branch when the workflow, read as data at the clean head, accepts "
         "`workflow_dispatch` with no required input, and reads its run back by head; the fork "
         "token gains `actions: write` on the one fork for it. `confirm_clean_head` records when "
         "the wait for CI began (`clean_head_ci_since`). `require_clean_head_ci` leads from "
@@ -761,12 +761,12 @@ FURTHER_CHANGES: tuple[Item, ...] = (
         "CI on the clean head is read with lost runners classified. A required job that was "
         "cancelled or lost its runner, with no job failed on its own, takes "
         "`rerun_interrupted_ci` with a `ci_rerun` operation on the head the runs are on "
-        "(`riscv64` at the clean head, or `riscv64-dev` at the approved candidate head whose "
+        "(the upstream branch at the clean head, or the development branch at the approved candidate head whose "
         "tree it has), executed by the `ci-rerun` job of the handoff workflow with a token of "
         "the destination App for the one fork that carries only `actions: write`, minted after "
         "a check of the head of `main` and of the operation; `exhaust_interrupted_reruns` waits "
         "for a human with `ci_interrupted` once `interrupted_reruns` is spent. The executor's "
-        "stale fence is that `riscv64` still resolves to the clean head. Interrupted CI takes a "
+        "stale fence is that the upstream branch still resolves to the clean head. Interrupted CI takes a "
         "row before the bounded wait, which applies only when no row could be taken; "
         "`rerun_interrupted_ci` and `resume_ci` start that wait again (`clean_head_ci_since`), "
         "so one incident never needs two human resumes. Passing CI behind an open operation "
@@ -887,7 +887,7 @@ FURTHER_CHANGES: tuple[Item, ...] = (
         "checked that its checkout was the head of `main` before it minted its token, and its "
         "final check before the write read that same checkout, so a change committed in the "
         "minutes between was not seen.",
-        "Immediately before each write of `handoff.yml` (the push of `riscv64`, the CI dispatch "
+        "Immediately before each write of `handoff.yml` (the push of the upstream branch, the CI dispatch "
         "on it, the post of the package, and the rerun request of the `ci-rerun` job) the head "
         "of `main` is read again (`handoff.unchanged_on_main`). The same commit as the checkout "
         "passes. Otherwise `main` must contain the checkout, and none of the files that "
@@ -1799,13 +1799,13 @@ FURTHER_CHANGES: tuple[Item, ...] = (
         "CI on the clean head and the recorded head of upstream review",
         "Which workflow is dispatched on the clean head, and which head upstream review "
         "records.",
-        "The build of `riscv64` dispatches exactly the workflow of the recorded required CI "
+        "The build of the upstream branch dispatches exactly the workflow of the recorded required CI "
         "run (`workflow_path` of `last_ci_evidence_id`), read at the clean head as data, only "
         "when it can be dispatched. Other workflows holding required jobs run only if a push "
         "triggers them; otherwise `require_clean_head_ci` asks a human, at once when dispatch "
         "is unsupported and no run exists, else after 12 hours. In upstream review the "
         "recorded head is `upstream_pr.head_sha`, which `record_head_change` updates; "
-        "`fork.head_sha` keeps the approved head of `riscv64-dev`.",
+        "`fork.head_sha` keeps the approved head of the development branch.",
         ("handoff.building_upstream_branch", "handoff.waiting_ci", "handoff.waiting_human",
          "upstream_review.waiting_ci", "upstream_review.waiting_human"),
         edges=(("handoff.building_upstream_branch", "confirm_clean_head"),
@@ -1819,7 +1819,7 @@ FURTHER_CHANGES: tuple[Item, ...] = (
         "CI on the clean head by its tree",
         "When is CI on the candidate head CI on the clean head?",
         "CI is a function of the tree: when the reviewed series has the tree of the candidate "
-        "head, the CI evidence of the candidate head on `riscv64-dev` is CI on the clean head "
+        "head, the CI evidence of the candidate head on the development branch is CI on the clean head "
         "(`handoff.ci_head`), and `accept_clean_head_ci` records it. The end-to-end handoff "
         "test pins it.",
         ("handoff.waiting_ci", "handoff.building_upstream_branch",
@@ -1829,10 +1829,10 @@ FURTHER_CHANGES: tuple[Item, ...] = (
     ),
     Item(
         "An upstream PR open from riscv64",
-        "What does \"an upstream PR is open from `riscv64`\" mean?",
-        "The upstream repository lists an open pull request whose head is `riscv64` of the fork "
-        "owner, whoever opened it. It blocks a write of `riscv64` and is checked only then: a "
-        "`riscv64` that already resolves to the reviewed head is read back without a write and "
+        "What does \"an upstream PR is open from the upstream branch\" mean?",
+        "The upstream repository lists an open pull request whose head is the upstream branch of the fork "
+        "owner, whoever opened it. It blocks a write of the upstream branch and is checked only then: an "
+        "upstream branch that already resolves to the reviewed head is read back without a write and "
         "without that check, and such a PR is then verified in the locked wait.",
         ("handoff.building_upstream_branch", "handoff.waiting_ci", "handoff.waiting_human",
          "development.fix_needed"),
@@ -2128,7 +2128,7 @@ FURTHER_CHANGES: tuple[Item, ...] = (
         "`handoff.review_pending` and `handoff.reviewing`, the task kind `submission_review`, "
         "the verbs `request_submission_review`, `accept_submission_review` and "
         "`reject_submission_review`, and the record field `submission_review_id` are gone: the "
-        "accepted rewrite evidence is what the build of `riscv64` and the package read. A "
+        "accepted rewrite evidence is what the build of the upstream branch and the package read. A "
         "record in a removed handoff state is moved to `handoff.review_due` by the record "
         "migration.",
         ("development.fix_needed", "development.agent_running", "development.waiting_ci",
@@ -2159,7 +2159,7 @@ FURTHER_CHANGES: tuple[Item, ...] = (
         "ignored, as a job no pattern names always was; a cancelled job, or one that lost its "
         "runner, did not execute and is interrupted (`not_executed`), so a part-cancelled run "
         "never passes; a publishing job never counts. The rule holds wherever CI on a head is "
-        "read: development, the gate, the clean head of `riscv64`, and the upstream PR. CI that "
+        "read: development, the gate, the clean head of the upstream branch, and the upstream PR. CI that "
         "is complete (every run on the head and every job of it) and still `missing` (a job the "
         "recorded contract requires is absent, or no job executed) took no row and waited "
         "silently: `require_head_ci` now leads from `development.waiting_ci` to "
@@ -2729,13 +2729,13 @@ SETTLED_OPEN_ITEMS: tuple[Item, ...] = (
     ),
     Item(
         "A CI failure on the clean head",
-        "What a blocking CI failure on the clean head of `riscv64` records when it returns the "
+        "What a blocking CI failure on the clean head of the upstream branch records when it returns the "
         "contribution to development.",
         "Its evidence. `return_for_repair` from `handoff.waiting_ci` sets `last_ci_evidence_id` "
         "to the failing evidence of the clean head. When the clean head is another commit than "
         "the development head, that evidence names the candidate head it was built from "
         "(`ci.candidate_head_sha`), so the failing job is the job of the head and "
-        "`request_repair` charges its cluster. A moved `riscv64` has no CI verdict and keeps "
+        "`request_repair` charges its cluster. A moved upstream branch has no CI verdict and keeps "
         "the recorded evidence of the candidate head. `return_for_repair` from "
         "`handoff.building_upstream_branch` reads no CI and sets none.",
         ("handoff.waiting_ci", "development.fix_needed", "development.agent_running"),
@@ -2745,17 +2745,17 @@ SETTLED_OPEN_ITEMS: tuple[Item, ...] = (
                      ("development.fix_needed", "request_repair")),
     ),
     Item(
-        "A moved `riscv64` before the package is posted",
+        "A moved upstream branch before the package is posted",
         "What a package attempt in `handoff.preparing_submission` takes when its final check "
-        "finds that `riscv64` no longer resolves to the clean head (moved, deleted, or "
+        "finds that the upstream branch no longer resolves to the clean head (moved, deleted, or "
         "renamed). The state had no row for it, so the attempt failed as an infrastructure "
         "failure and ended in a human wait whose resume led to the same step.",
-        "`return_for_repair` to `development.fix_needed`, guarded by `riscv64` of the fork not "
+        "`return_for_repair` to `development.fix_needed`, guarded by the upstream branch of the fork not "
         "resolving to the clean head, as from `handoff.building_upstream_branch` and "
-        "`handoff.waiting_ci`. Nothing is posted and nothing is written to `riscv64`. The row "
+        "`handoff.waiting_ci`. Nothing is posted and nothing is written to the upstream branch. The row "
         "bumps the revision, clears the handoff fields, and keeps the recorded CI evidence, "
         "since a moved branch has no CI verdict; it charges no `submission_comment` budget. "
-        "The workflow reports the failure class `moved`; the reconciler reads `riscv64` again "
+        "The workflow reports the failure class `moved`; the reconciler reads the upstream branch again "
         "before it fires the row, and a branch read at the clean head, or not read, is folded "
         "as an infrastructure failure (`retry_submission_comment`, then "
         "`exhaust_comment_retries`). A missing branch counts as moved only when the fork is "
@@ -2855,7 +2855,7 @@ SETTLED_OPEN_ITEMS: tuple[Item, ...] = (
         "so that `park`, `refresh` and the stale resume apply; `resume_ci` returns "
         "to `development.waiting_ci` with a new revision and starts `operation_launch` again, "
         "and `resume_development` excludes this pending action. The workflow and the "
-        "reconciler accept an open `riscv64-dev` PR that carries this contribution's marker "
+        "reconciler accept an open development branch PR that carries this contribution's marker "
         "of any revision or head, so a PR a lost launch left is adopted. A planned operation "
         "of a paused contribution, or one that no longer matches the record, is closed as "
         "failed and released without a row, and a receipt outside `development.waiting_ci` "
@@ -2974,7 +2974,7 @@ SETTLED_OPEN_ITEMS: tuple[Item, ...] = (
     Item(
         'A return to development keeps the approval',
         'Which handoff rows keep `handoff_approval` when the contribution returns to development?',
-        'All of them except `retract_submission`. `reject_submission_rewrite` and `return_for_repair` (from `handoff.building_upstream_branch`, `handoff.waiting_ci`, and `handoff.preparing_submission`) clear the clean head, the rewrite, `handoff_request`, and the pending action, and keep `handoff_approval`. A failed rewrite, a failed check, a P0 finding left open by its review loop, or an unusable Result never posts anything and never writes `riscv64`; the next `submit_upstream` replaces the approval.',
+        'All of them except `retract_submission`. `reject_submission_rewrite` and `return_for_repair` (from `handoff.building_upstream_branch`, `handoff.waiting_ci`, and `handoff.preparing_submission`) clear the clean head, the rewrite, `handoff_request`, and the pending action, and keep `handoff_approval`. A failed rewrite, a failed check, a P0 finding left open by its review loop, or an unusable Result never posts anything and never writes the upstream branch; the next `submit_upstream` replaces the approval.',
         ('handoff.agent_running', 'handoff.building_upstream_branch', 'handoff.waiting_ci', 'development.fix_needed'),
         edges=(('handoff.agent_running', 'reject_submission_rewrite'), ('handoff.building_upstream_branch', 'return_for_repair'), ('handoff.waiting_ci', 'return_for_repair')),
         highlighted=(('handoff.agent_running', 'reject_submission_rewrite'), ('handoff.building_upstream_branch', 'return_for_repair'), ('handoff.waiting_ci', 'return_for_repair')),
@@ -2990,7 +2990,7 @@ SETTLED_OPEN_ITEMS: tuple[Item, ...] = (
     Item(
         'The attempts of a handoff operation',
         'How are the launches, the count, and the failures of an `upstream_branch` or `submission_comment` attempt read?',
-        'The operations are launched without a row, like a `ci_rerun` operation: within `operation_launch`, not while the contribution is paused, and never again within 300 seconds of the last launch. An attempt is held while a `handoff.yml` run of it is not completed, or while the run list could not be read, for at most `handoff.RUN_SECONDS` after the last launch; launches spent without a receipt close it as a definite infrastructure failure that fires the retry or exhaustion row. A receipt that arrives later, or one the workflow refused, is not folded. The counter (`count:<k>` on each attempt) is the number of attempts in the current round: a failed attempt below `retries.infrastructure_per_head_failure` plus one takes the retry row, at that count the exhaustion row; after the resume the next attempt counts from one, and a pause does not start the count again. A reviewed series that does not rebuild, or a lease conflict on `riscv64`, is not charged to `upstream_branch`: it takes `return_for_repair`, whatever the count, and an upstream PR open from `riscv64` takes `require_branch_intervention`.',
+        'The operations are launched without a row, like a `ci_rerun` operation: within `operation_launch`, not while the contribution is paused, and never again within 300 seconds of the last launch. An attempt is held while a `handoff.yml` run of it is not completed, or while the run list could not be read, for at most `handoff.RUN_SECONDS` after the last launch; launches spent without a receipt close it as a definite infrastructure failure that fires the retry or exhaustion row. A receipt that arrives later, or one the workflow refused, is not folded. The counter (`count:<k>` on each attempt) is the number of attempts in the current round: a failed attempt below `retries.infrastructure_per_head_failure` plus one takes the retry row, at that count the exhaustion row; after the resume the next attempt counts from one, and a pause does not start the count again. A reviewed series that does not rebuild, or a lease conflict on the upstream branch, is not charged to `upstream_branch`: it takes `return_for_repair`, whatever the count, and an upstream PR open from the upstream branch takes `require_branch_intervention`.',
         ('handoff.building_upstream_branch', 'handoff.waiting_human', 'development.fix_needed'),
         edges=(('handoff.building_upstream_branch', 'retry_upstream_branch'), ('handoff.building_upstream_branch', 'exhaust_upstream_branch_retries'), ('handoff.building_upstream_branch', 'return_for_repair'), ('handoff.building_upstream_branch', 'require_branch_intervention')),
         highlighted=(('handoff.building_upstream_branch', 'retry_upstream_branch'), ('handoff.building_upstream_branch', 'return_for_repair')),

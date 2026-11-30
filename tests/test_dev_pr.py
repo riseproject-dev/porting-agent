@@ -38,10 +38,10 @@ FORK = "riseproject-upstreaming/proj"
 MARKER = f"<!-- upstreaming-development:example--proj/12:r2:{SHA_B} -->"
 
 
-def records(root: Path):
+def records(root: Path, base: str = "main"):
     rec = contribution(phase="development", activity="fix_needed", revision=2,
                        plan_evidence_id="plan-1", scope_paths=[".github/workflows/build.yml"])
-    rec["fork"] = {"repository_id": 9, "name": FORK, "head_ref": "riscv64-dev", "head_sha": SHA_B, "pr_number": None}
+    rec["fork"] = {"repository_id": 9, "name": FORK, "head_ref": "riscv64-dev", "upstream_ref": "riscv64", "base_ref": base, "head_sha": SHA_B, "pr_number": None}
     op = recovery.plan(contribution_id=rec["contribution_id"], revision=2, kind="dev_pr_create",
                        policy_version="test", reason_ids=["plan-1", "result-1"],
                        target={"repository": FORK, "repository_id": 9, "ref": "riscv64-dev",
@@ -113,7 +113,7 @@ class TestDevelopmentPR(unittest.TestCase):
     def test_controller_records_pr_intent_before_launch(self):
         rec = contribution(phase="development", activity="fix_needed", revision=2,
                            plan_evidence_id="plan-1", scope_paths=[".github/workflows/build.yml"])
-        rec["fork"] = {"repository_id": 9, "name": FORK, "head_ref": "riscv64-dev", "head_sha": SHA_B, "pr_number": None}
+        rec["fork"] = {"repository_id": 9, "name": FORK, "head_ref": "riscv64-dev", "upstream_ref": "riscv64", "base_ref": "main", "head_sha": SHA_B, "pr_number": None}
         rec["proposal_artifact"] = {"work_id": "w", "claim_id": "c", "artifact_id": 1, "name": "n",
                                     "run_id": "5", "outcome": "published",
                                     "result_commit": "q_result", "digest": "sha256:" + "0" * 64}
@@ -168,6 +168,21 @@ class TestDevelopmentPR(unittest.TestCase):
             pr_write = next(call for call in api.writes if call[0] == "POST")
             self.assertEqual(pr_write[2]["head"], "riscv64-dev")
             self.assertEqual(pr_write[2]["base"], "main")
+
+    def test_the_pr_targets_the_record_base_branch_not_the_upstream_base(self):
+        """On a shared fork the branch named like the upstream base can hold
+        another contribution's history: the PR targets the record's own base
+        branch, created at the frozen base."""
+        with tempfile.TemporaryDirectory() as td:
+            root = Path(td); rec, op = records(root, base="riscv64-base"); api = FakeApi(rec, op)
+            api.pr["base"] = {"ref": "riscv64-base"}
+            with patch("dev_pr.Api", return_value=api), \
+                 patch("dev_pr.provisioning.WriteApi", return_value=api):
+                receipt = dev_pr.publish(root, op["operation_id"], "token", "99")
+            pr_write = next(call for call in api.writes if call[0] == "POST")
+            self.assertEqual((pr_write[2]["base"], receipt["base_ref"]),
+                             ("riscv64-base", "riscv64-base"))
+            self.assertEqual(rec["upstream"]["base_ref"], "main")
 
     def test_new_registration_reopens_existing_marked_pr_once(self):
         with tempfile.TemporaryDirectory() as td:
@@ -229,7 +244,7 @@ def published(**over):
     publication operation."""
     rec = contribution(phase="development", activity="fix_needed", revision=2,
                        plan_evidence_id="plan-1", scope_paths=[".github/workflows/build.yml"])
-    rec["fork"] = {"repository_id": 9, "name": FORK, "head_ref": "riscv64-dev", "head_sha": SHA_B,
+    rec["fork"] = {"repository_id": 9, "name": FORK, "head_ref": "riscv64-dev", "upstream_ref": "riscv64", "base_ref": "main", "head_sha": SHA_B,
                    "pr_number": None}
     rec["proposal_artifact"] = {"work_id": "w", "claim_id": "c", "artifact_id": 1, "name": "n",
                                 "run_id": "5", "outcome": "published",

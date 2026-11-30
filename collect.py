@@ -32,7 +32,7 @@ import ci_evidence
 import commands
 import intake
 import lifecycle
-from common import CONTROL_REPO, DEV_REF, INTAKE_LABEL, UPSTREAM_REF
+from common import CONTROL_REPO, INTAKE_LABEL
 
 API = "https://api.github.com"
 _PATH_RE = re.compile(r"^/[A-Za-z0-9_./%?&=,:+-]*$")
@@ -1242,7 +1242,29 @@ def repository(api: Api, full_name: str) -> dict:
     return {"id": r["id"], "full_name": r["full_name"], "default_branch": r["default_branch"],
             "fork": r.get("fork", False), "archived": r.get("archived", False),
             "parent": (r.get("parent") or {}).get("full_name"),
-            "parent_id": (r.get("parent") or {}).get("id")}
+            "parent_id": (r.get("parent") or {}).get("id"),
+            "source_id": (r.get("source") or {}).get("id")}
+
+
+def in_upstream_network(api: Api, repo: dict, upstream: dict) -> bool:
+    """Whether ``repo`` (``repository``) is a fork in the fork network of
+    the recorded upstream ``upstream`` (``{"repository_id", "full_name"}``):
+    a fork of it, or a fork whose network root is the upstream or the
+    upstream's own network root. A fork of the organization is shared by
+    the contributions of its network (GitHub allows one fork per network in
+    an organization). The upstream is read only when the fork is not its
+    direct fork."""
+    if repo.get("parent_id") is None:
+        return False
+    if repo["parent_id"] == upstream["repository_id"]:
+        return True
+    root = repo.get("source_id") or repo["parent_id"]
+    if root == upstream["repository_id"]:
+        return True
+    source = api.get(f"/repos/{upstream['full_name']}")
+    if source.get("id") != upstream["repository_id"]:
+        return False
+    return (source.get("source") or {}).get("id") == root
 
 
 def branch_head(api: Api, full_name: str, ref: str) -> dict | None:
@@ -1343,12 +1365,14 @@ def series_changed_paths(api: Api, fork_full_name: str, base_sha: str, head: str
     return changed & names
 
 
-def upstream_pull_requests(api: Api, record: dict, ref: str = UPSTREAM_REF) -> list[dict]:
+def upstream_pull_requests(api: Api, record: dict, ref: str | None = None) -> list[dict]:
     """The open pull requests of the upstream repository whose head is a
-    branch ``ref`` of the fork's owner: the candidates the submission
-    package can lead to. They are filtered by ``handoff.matching_upstream_prs``."""
+    branch ``ref`` of the fork's owner (by default the record's upstream
+    branch, ``fork.upstream_ref``): the candidates the submission package
+    can lead to. They are filtered by ``handoff.matching_upstream_prs``."""
     import handoff
 
+    ref = ref or record["fork"]["upstream_ref"]
     owner = record["fork"]["name"].split("/", 1)[0]
     query = urllib.parse.urlencode({"state": "open", "head": f"{owner}:{ref}", "per_page": 100})
     pulls = api.get(f"/repos/{record['upstream']['full_name']}/pulls?{query}")
@@ -1370,7 +1394,7 @@ def fork_pull_requests(api: Api, fork: str, ref: str) -> list[dict]:
     return [pr for pr in pulls if isinstance(pr, dict)]
 
 
-def dev_pull_request(api: Api, fork: str, ref: str = DEV_REF) -> dict | None:
+def dev_pull_request(api: Api, fork: str, ref: str) -> dict | None:
     owner = fork.split("/")[0]
     prs = api.get(f"/repos/{fork}/pulls?state=open&head={owner}:{ref}&per_page=10")
     return prs[0] if prs else None
@@ -1397,9 +1421,10 @@ def development_pull_problem(api: Api, record: dict, *, operation_open: bool = F
         return f"development PR {number} is closed"
     if (head.get("repo") or {}).get("id") != fork.get("repository_id"):
         return f"development PR {number} has its head in another repository"
-    if head.get("ref") != DEV_REF:
+    if head.get("ref") != fork.get("head_ref"):
         return f"development PR {number} has the head ref {head.get('ref')!r}"
-    base = (record.get("upstream") or {}).get("base_ref")
+    # The development PR's base is the record's base branch on the fork.
+    base = fork.get("base_ref")
     if base and (pr.get("base") or {}).get("ref") != base:
         return f"development PR {number} targets {(pr.get('base') or {}).get('ref')!r}, not {base!r}"
     return None

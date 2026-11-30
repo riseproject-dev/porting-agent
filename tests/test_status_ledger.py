@@ -11,6 +11,7 @@ from unittest.mock import patch
 
 import lifecycle
 import status_ledger
+from state import migrated_view
 from tests.helpers import NOW, SHA_A, awaiting_submission, contribution, take
 
 
@@ -651,7 +652,7 @@ class TestTheShortEntry(unittest.TestCase):
         seen = 0
         for cid_file in sorted({path.parent.name for path in events}):
             own = [json.loads(path.read_text()) for path in events if path.parent.name == cid_file]
-            record = json.loads((self.ROOT / ".state/contributions" / f"{cid_file}.json").read_text())
+            record = migrated_view("contributions", json.loads((self.ROOT / ".state/contributions" / f"{cid_file}.json").read_text()))
             for event, (source, target) in zip(sorted(own, key=lambda e: e["sequence"]),
                                                status_ledger.event_states(own)):
                 if not status_ledger.notifies(event, source, target):

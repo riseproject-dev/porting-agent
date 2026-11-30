@@ -236,7 +236,7 @@ def _sha(value: Any) -> str | None:
 def head_after(outcome: dict, verb: str, operation: dict | None = None) -> str | None:
     """The head the task left on its branch: the confirmed commit of the
     publication operation the row names (``operation``, by default the
-    outcome's own), the head read back on `riscv64` for a revision
+    outcome's own), the head read back on the upstream branch for a revision
     (``reconcile.published_head``), or
     ``None`` when the task published nothing or its push was not read
     back."""

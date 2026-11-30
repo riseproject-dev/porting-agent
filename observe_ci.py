@@ -4,9 +4,10 @@
 
 Deterministic, no model. For each contribution in a phase that watches CI:
 
-* read the fork's current head of the branch the state watches: the
-  development branch ``riscv64-dev`` in development and at the submission
-  gate, and ``riscv64`` from CI on the clean head on; a missing branch is
+* read the fork's current head of the branch the state watches, as the
+  record names it: the development branch (``fork.head_ref``) in
+  development and at the submission gate, and the upstream branch
+  (``fork.upstream_ref``) from CI on the clean head on; a missing branch is
   reported and changes nothing; resolve uncertain branch operations by
   discovery;
 * in ``development.fix_needed``, take ``record_head_change`` for a fork head
@@ -33,7 +34,7 @@ Deterministic, no model. For each contribution in a phase that watches CI:
   ``record_actionable_review`` in ``development.fix_needed`` for an
   actionable review observed with it, or else ``record_actionable_review``
   for an actionable review;
-* in ``handoff.waiting_ci``, take for CI on the clean head of ``riscv64``
+* in ``handoff.waiting_ci``, take for CI on the clean head of the upstream branch
   (CI of the candidate head when the clean head has its tree), read with
   jobs that lost their runner classified: ``rerun_interrupted_ci`` with a
   ``ci_rerun`` operation (``exhaust_interrupted_reruns`` once its budget is
@@ -69,6 +70,7 @@ from __future__ import annotations
 from dataclasses import dataclass, field
 from typing import Any
 
+import branches
 import ci_evidence
 import ci_rerun
 import collect
@@ -80,20 +82,26 @@ import lifecycle
 import recovery
 import release
 import schemas
-from common import DEV_REF, UPSTREAM_REF, safe_id
+from common import safe_id
 
 WATCH_PHASES = {"development", "handoff", "upstream_review"}
-# The states that watch `riscv64`, the upstream branch: CI on its clean head,
-# the locked wait for the upstream PR from it, and upstream review. Every
-# other watched state watches the development branch `riscv64-dev`.
+# The states that watch the upstream branch (`fork.upstream_ref`): CI on its
+# clean head, the locked wait for the upstream PR from it, and upstream
+# review. Every other watched state watches the development branch
+# (`fork.head_ref`).
 UPSTREAM_BRANCH_STATES = ("handoff.waiting_ci", "handoff.waiting_upstream_pr")
 
 
-def watched_ref(record: dict) -> str:
-    """The fork branch the observation of ``record`` reads."""
-    if record["phase"] == "upstream_review" or engine.state_key(record) in UPSTREAM_BRANCH_STATES:
-        return UPSTREAM_REF
-    return DEV_REF
+def watches_upstream_branch(record: dict) -> bool:
+    return record["phase"] == "upstream_review" or engine.state_key(record) in UPSTREAM_BRANCH_STATES
+
+
+def watched_ref(record: dict) -> str | None:
+    """The fork branch the observation of ``record`` reads, as the record
+    names it."""
+    if watches_upstream_branch(record):
+        return branches.upstream_ref(record)
+    return branches.dev_ref(record)
 
 
 @dataclass
@@ -138,9 +146,9 @@ def human_wait_without_observation(record: dict) -> bool:
 def _observe_clean_head_ci(api: collect.Api, obs: Observation, entry: dict, rec: dict, head: str,
                            contracts: dict[str, dict], *, policy: dict, now: str,
                            evidence: dict[str, dict], operations: dict[str, dict]) -> None:
-    """``handoff.waiting_ci``: CI on the clean head of `riscv64`.
+    """``handoff.waiting_ci``: CI on the clean head of the upstream branch.
 
-    A `riscv64` head that is not the clean head takes ``return_for_repair``
+    An upstream branch head that is not the clean head takes ``return_for_repair``
     and keeps the recorded CI evidence of the candidate head.
     CI is a function of the tree: when the reviewed series has the tree of
     the candidate head, the CI of the candidate head is read
@@ -169,7 +177,7 @@ def _observe_clean_head_ci(api: collect.Api, obs: Observation, entry: dict, rec:
             case engine.Applied() as out:
                 _stage(obs, out)
                 entry.update(returned_to_development=True,
-                             reason=f"the {UPSTREAM_REF} head is not the clean head")
+                             reason=f"the {branches.upstream_ref(rec)} head is not the clean head")
             case engine.Skip(refused):
                 _deferred(entry, refused)
             case engine.Bug(refused):
@@ -197,7 +205,7 @@ def _observe_clean_head_ci(api: collect.Api, obs: Observation, entry: dict, rec:
     if verdict.state not in ("passed", "failed") or not latest or ev is None:
         entry.setdefault("note", "CI on the clean head is not complete")
         if handoff.clean_head_ci_missing(rec, operations, now, has_runs=bool(latest)):
-            # `riscv64` has no pull request: CI that was not dispatched, or
+            # The upstream branch has no pull request: CI that was not dispatched, or
             # that never completes (also interrupted CI that could not be
             # rerun), waits for a human after a bounded wait.
             match engine.dispatch(engine.try_apply_transition(
@@ -217,8 +225,9 @@ def _observe_clean_head_ci(api: collect.Api, obs: Observation, entry: dict, rec:
     if verdict.state == "failed":
         # Failing evidence of a clean head that is another commit names the
         # candidate head it was built from.
-        ev = ci_evidence.for_clean_head(ev, candidate=rec["fork"]["head_sha"], ref=UPSTREAM_REF,
-                                        dev_ref=DEV_REF)
+        ev = ci_evidence.for_clean_head(ev, candidate=rec["fork"]["head_sha"],
+                                        ref=branches.upstream_ref(rec),
+                                        dev_ref=branches.dev_ref(rec))
     eid = ev["evidence_id"]
     if verdict.state == "passed" and recovery.open_operations(
             rec["contribution_id"], operations, rec.get("active_operation_id")):
@@ -367,6 +376,7 @@ def observe(api: collect.Api, *, contributions: dict[str, dict], operations: dic
             ref = watched_ref(rec)
             head = collect.branch_head(api, fork, ref)
             entry: dict[str, Any] = {"contribution": cid, "fork": fork, "ref": ref,
+                                     "development": not watches_upstream_branch(rec),
                                      "observed_head": head and head["head"]}
             # Uncertain branch operations are resolved by discovery first
             # (`confirm_by_discovery` or `record_discovery` of the operation

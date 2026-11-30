@@ -211,7 +211,7 @@ def _development_pr_guidance(details: dict) -> str:
              and not isinstance(replans, bool) else "")
     return (f"The development PR operation got no verified receipt{spent}. Read {runs} of the "
             "control repository, correct the cause (for example, close a pull request open "
-            "from `riscv64-dev` that is not this contribution's), then post "
+            "from the development branch that is not this contribution's), then post "
             "`/upstreaming resume`.")
 
 
@@ -260,8 +260,9 @@ PROVISIONING_FAILURE_GUIDANCE = {
                       "the plan approved.",
     "fork_mismatch": "The fork under `riseproject-upstreaming` is not the approved upstream's fork, "
                      "changed identity, or disappeared after it was recorded.",
-    "branch_conflict": "The fork's `riscv64-dev` branch holds work the pipeline did not record, or "
-                       "is gone; the pipeline never resets it.",
+    "branch_conflict": "The contribution's development branch on the fork holds work the pipeline did not record, or "
+                       "is gone, or its development PR base branch is not at the frozen base; "
+                       "the pipeline never resets them.",
     "settings": "The fork's Actions settings could not be set to read-only CI, or its workflows "
                 "stay unregistered.",
     "workflows": "The fork's inherited workflows could not be inventoried or read within the "
@@ -298,7 +299,7 @@ def _observed(event: dict) -> str:
                if not details.get("written") else
                f"replaced {_head(details.get('replaced'))} under the exact-head lease"
                if details.get("replaced") else "created")
-        parts.append(f"Clean head of `riscv64`: {_head(details.get('head'))} ({how}).")
+        parts.append(f"Clean head of the upstream branch: {_head(details.get('head'))} ({how}).")
     if kind == "accept_clean_head_ci":
         clean = details.get("clean_head") or details.get("head")
         parts.append(f"Clean head: {_head(clean)}; CI of {_head(details.get('head'))}.")
@@ -715,7 +716,7 @@ PENDING_ENTRIES = {
     "head_ci_missing": ("CI on the current head gave no verdict.",
                         "Fix the workflow or the CI run, then post {resume}."),
     "upstream_branch_blocked": ("The upstream branch holds work the pipeline did not record.",
-                                "Check the `riscv64` branch of the fork, then post {resume}."),
+                                "Check the upstream branch of the fork, then post {resume}."),
     "upstream_branch_failed": ("Building the upstream branch failed several times.",
                                "Read the failed handoff runs, fix the cause, then post {resume}."),
     "clean_head_ci_missing": ("CI did not run on the upstream branch.",
