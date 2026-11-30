@@ -1,12 +1,35 @@
 {
-  "active_operation_id": "op-8bb624e239f707b7da4b1277",
-  "active_task": null,
-  "activity": "idle",
+  "active_operation_id": null,
+  "active_task": {
+    "attempt": 1,
+    "charged": [
+      "task_total"
+    ],
+    "deadline_at": "2026-12-01T09:20:17.522968+00:00",
+    "dedupe_key": "linka-cloud--d2vm/6@g0.r2:development_patch",
+    "dispatched_run_id": null,
+    "feedback_evidence_ids": [],
+    "generation": 0,
+    "reason_ids": [
+      "plan-linka-cloud--d2vm--6-r1"
+    ],
+    "requested_at": "2026-11-30T15:20:17.522968+00:00",
+    "revision": 2,
+    "task": "development_patch",
+    "tracking_issue": {
+      "description": "### Upstream repository\n\nhttps://github.com/linka-cloud/d2vm\n\n### Packages\n\n_No response_\n\n### Upstream target branch\n\n_No response_\n\n### Additional notes\n\n_No response_",
+      "description_digest": "53a5abab579a902c57f58e37b0cef954a75aeb971a68c77c5b6af22ae35ef536",
+      "id": 6693846690,
+      "number": 6,
+      "url": "https://github.com/riseproject-dev/porting-agent/issues/6"
+    }
+  },
+  "activity": "agent_running",
   "admission_class": "architecture_correctness",
   "admission_override": null,
   "automatic_refresh_used": false,
   "budget": {
-    "attempts_used": 1,
+    "attempts_used": 2,
     "clusters": {},
     "no_progress_streak": 0,
     "planning_attempts": 0,
@@ -25,7 +48,15 @@
   "debug_commits": [],
   "distributions": [],
   "follows": null,
-  "fork": null,
+  "fork": {
+    "base_ref": "riscv64-linka-cloud-base",
+    "head_ref": "riscv64-linka-cloud-dev",
+    "head_sha": "7184ff1d93728355fd8c12d75e11ac4b1ef2c6f0",
+    "name": "riseproject-upstreaming/d2vm",
+    "pr_number": null,
+    "repository_id": 1469259163,
+    "upstream_ref": "riscv64-linka-cloud"
+  },
   "generation": 0,
   "handoff_approval": null,
   "handoff_request": null,
@@ -45,7 +76,7 @@
   "pending_feedback_evidence_ids": [],
   "pending_human_action": null,
   "pending_publication": null,
-  "phase": "provisioning",
+  "phase": "development",
   "plan_evidence_id": "plan-linka-cloud--d2vm--6-r1",
   "prerequisite_ids": [],
   "previous_phase": null,
@@ -98,7 +129,7 @@
     "number": 6,
     "url": "https://github.com/riseproject-dev/porting-agent/issues/6"
   },
-  "updated_at": "2026-11-30T15:08:16.217373+00:00",
+  "updated_at": "2026-11-30T15:20:17.522968+00:00",
   "upstream": {
     "base_ref": "main",
     "base_sha": "7184ff1d93728355fd8c12d75e11ac4b1ef2c6f0",
