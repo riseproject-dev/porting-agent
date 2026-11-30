@@ -1,0 +1,54 @@
+{
+  "capacity_reservation": null,
+  "contribution_id": "linka-cloud--d2vm/6",
+  "created_at": "2026-11-30T16:23:10.058307+00:00",
+  "discovery": [
+    {
+      "at": "2026-11-30T16:23:10.058307+00:00",
+      "detail": "riscv64-linka-cloud-dev at 5ab370c6e7df98191f7053525289a35c7728c52f",
+      "result": "confirmed"
+    }
+  ],
+  "external_ids": {},
+  "kind": "branch_update",
+  "operation_id": "op-eddacfe0cdf123f69ecca3e7",
+  "policy_version": "2026-11-18.1-proposed",
+  "proposed": {
+    "changed_files": [
+      ".github/workflows/ci.yaml",
+      ".goreleaser.yaml",
+      "Makefile",
+      "README.md",
+      "builder.go",
+      "cmd/d2vm/flags.go",
+      "config_test.go",
+      "docs/content/reference/d2vm_build.md",
+      "docs/content/reference/d2vm_convert.md",
+      "templates/debian.Dockerfile",
+      "templates/ubuntu.Dockerfile"
+    ],
+    "commit": "5ab370c6e7df98191f7053525289a35c7728c52f",
+    "content_digest": "1af46e3eefe9a02fc6e25f77f3a79656ab646cdadeacb2ce2535bd3fcce65f40",
+    "marker": "artifact:15398796119",
+    "parents": [
+      "7184ff1d93728355fd8c12d75e11ac4b1ef2c6f0"
+    ],
+    "tree": "0f3f9736dce2df003ccdb9e532aa0001e66a34b4"
+  },
+  "reason_ids": [
+    "plan-linka-cloud--d2vm--6-r1",
+    "artifact:15398796119"
+  ],
+  "resolution": null,
+  "revision": 2,
+  "schema_version": 1,
+  "status": "confirmed",
+  "target": {
+    "base_sha": "7184ff1d93728355fd8c12d75e11ac4b1ef2c6f0",
+    "expected_head": "7184ff1d93728355fd8c12d75e11ac4b1ef2c6f0",
+    "ref": "riscv64-linka-cloud-dev",
+    "repository": "riseproject-upstreaming/d2vm",
+    "repository_id": 1469259163
+  },
+  "updated_at": "2026-11-30T16:23:10.058307+00:00"
+}
