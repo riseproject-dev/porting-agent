@@ -1,0 +1,33 @@
+{
+  "at": "2026-12-01T18:41:27.433896+00:00",
+  "cause": {
+    "id": "ci-1479304563-46692621168-4",
+    "type": "observation"
+  },
+  "contribution_id": "baseplate-admin--resvg-py/583",
+  "details": {
+    "evidence_id": "ci-1479304563-46692621168-4",
+    "from_state": "development.waiting_ci",
+    "head": "2dc65f4a8bf102ade4d9aa43161a53b16f58c22e",
+    "interrupted_jobs": [
+      "macos aarch64 abi3 (GIL 3.10+)",
+      "macos aarch64 abi3t (3.15+, GIL and free-threaded)"
+    ],
+    "to_state": "development.waiting_human",
+    "verb": "exhaust_interrupted_reruns"
+  },
+  "from": {
+    "activity": "waiting_ci"
+  },
+  "kind": "exhaust_interrupted_reruns",
+  "revision_bumped": false,
+  "run": {
+    "attempt": 1,
+    "id": 46717397347
+  },
+  "schema_version": 1,
+  "sequence": 20,
+  "to": {
+    "activity": "waiting_human"
+  }
+}
