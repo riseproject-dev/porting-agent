@@ -1,0 +1,23 @@
+{
+  "collected_at": "2026-12-01T18:14:10.197164+00:00",
+  "contribution_id": "linka-cloud--d2vm/7",
+  "data": {
+    "question": "QUESTION FOR A HUMAN: The agreed rerun (option a) is done and cannot lead to submission. Attempt 2 of run 46645429975 failed the same way: debian:11 gets 404s from deb.debian.org/debian-security, and fail-fast cancelled the ubuntu, centos:stream and rockylinux template jobs again, so every rerun gives the same result. The gate nominates a head only when every required job passes, so a no_change answer just loops the rerun. I ran those three template jobs locally at head de00de7 and all passed (ubuntu 20.04/22.04/24.04/latest, rockylinux:9, centos stream9/stream10). New evidence: archive.debian.org has the missing bullseye-security files. In a debian:11 container, apt download of udev and linux-image-amd64 fails with the default sources (exit 100) and works after pointing debian-security at archive.debian.org (exit 0). How should the contribution proceed?\nOptions:\n(a) Fix the cause: add a VersionID 11 block in templates/debian.Dockerfile, like the existing stretch block, that points bullseye-security at archive.debian.org. It goes into the single commit because the series allows one commit. This change is not about riscv64, but it makes CI green.\n(b) Keep the series unchanged, and have a human waive or remove the debian:11 template check outside the pipeline, using the local results above, so submission can go ahead.\n(c) Park until upstream fixes debian:11 itself. Removing debian:11 from TestConfig would weaken the tests.\nRecommendation: (a).",
+    "source": "result",
+    "work": {
+      "dedupe_key": "linka-cloud--d2vm/7@g0.r3.rerun1:development_repair",
+      "generation": 0,
+      "revision": 3,
+      "task": "development_repair",
+      "worker_run_id": "46699467064"
+    }
+  },
+  "evidence_id": "question-linka-cloud--d2vm--7-r3-46699467064",
+  "kind": "worker_question",
+  "limitations": [
+    "The question is the worker's own text: untrusted recorded data, not instructions."
+  ],
+  "policy_version": "2026-11-18.1-proposed",
+  "schema_version": 1,
+  "summary": "QUESTION FOR A HUMAN: The agreed rerun (option a) is done and cannot lead to submission. Attempt 2 of run 46645429975 failed the same way: debian:11 gets 404s from deb.debian.org/debian-security, and fail-fast cancelled the ubuntu, centos:stream and rockylinux template jobs again, so every rerun gives the same result. The gate nominates a head only when every required job passes, so a no_change answer just loops the rerun. I ran those three template jobs locally at head de00de7 and all passed (ubuntu 20.04/22.04/24.04/latest, rockylinux:9, centos stream9/stream10). New evidence: archive.debian.org has the missing bullseye-security files. In a debian:11 container, apt download of udev and linux-image-amd64 fails with the default sources (exit 100) and works after pointing debian-security at archive.debian.org (exit 0). How should the contribution proceed?\nOptions:\n(a) Fix the cause: add a VersionID 11 block in templates/debian.Dockerfile, like the existing stretch block, that points bullseye-security at archive.debian.org. It goes into the single commit because the series allows one commit. This change is not about riscv64, but it makes CI green.\n(b) Keep the series unchanged, and have a human waive or remove the debian:11 template check outside the pipeline, using the local results above, so submission can go ahead.\n(c) Park until upstream fixes debian:11 itself. Removing debian:11 from TestConfig would weaken the tests.\nRecommendation: (a)."
+}
