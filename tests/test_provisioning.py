@@ -81,7 +81,8 @@ class Api:
         if path.startswith(f"/repos/{FORK}/contents/"):
             text = "name: Wheel tests\npermissions: {contents: read}\njobs: {}\n"
             if "publish.yml" in path:
-                text = "permissions: {contents: write}\njobs: {}\n"
+                text = ("on: push\npermissions: {contents: write}\n"
+                        "jobs: {release: {runs-on: ubuntu-latest, steps: []}}\n")
             return {"type": "file", "encoding": "base64", "content": base64.b64encode(text.encode()).decode()}
         raise AssertionError(path)
 
@@ -112,13 +113,19 @@ class Api:
 
 
 class TestProvisioning(unittest.TestCase):
-    def test_credentialless_fork_allows_oidc_publishers_but_not_repo_writes(self):
-        workflow = {"permissions": {"contents": "read"}, "jobs": {"build": {"steps": []},
-                    "publish": {"permissions": {"id-token": "write"},
-                                "steps": [{"uses": "pypa/gh-action-pypi-publish@v1"},
-                                          {"run": "twine upload dist/*"}]}}}
+    def test_a_publisher_runs_only_when_gated_away_from_the_pipeline_events(self):
+        workflow = {True: {"pull_request": None}, "permissions": {"contents": "read"},
+                    "jobs": {"build": {"steps": []},
+                             "publish": {"permissions": {"id-token": "write"},
+                                         "steps": [{"uses": "pypa/gh-action-pypi-publish@v1"},
+                                                   {"run": "twine upload dist/*"}]}}}
+        # OIDC is a write: on a pull request it may publish.
+        self.assertTrue(provisioning._workflow_unsafe(workflow, "jobs: {}"))
+        workflow["jobs"]["publish"]["if"] = "startsWith(github.ref, 'refs/tags/')"
         self.assertFalse(provisioning._workflow_unsafe(workflow, "jobs: {}"))
         workflow["jobs"]["publish"]["permissions"] = {"contents": "write"}
+        self.assertFalse(provisioning._workflow_unsafe(workflow, "jobs: {}"))
+        del workflow["jobs"]["publish"]["if"]
         self.assertTrue(provisioning._workflow_unsafe(workflow, "jobs: {}"))
 
     def test_create_and_exact_base_without_project_execution(self):

@@ -857,6 +857,8 @@ def readback(api: collect.Api, record: dict, op: dict, receipt: dict,
             if path and not _WORKFLOW_PATH.match(path):
                 return "the receipt names an invalid CI workflow"
             ci["ci_workflow"] = path
+        if ci["ci_dispatch"] == UNSUPPORTED and receipt.get("ci_reason"):
+            ci["ci_reason"] = isolation.clean_text(str(receipt["ci_reason"]), 300)
         if ci["ci_dispatch"] in (DISPATCHED, EXISTS):
             # The run is read back by the head it runs on.
             runs = _runs_for(api, target["repository"], ci["ci_workflow"].rsplit("/", 1)[1], clean)
@@ -1227,6 +1229,36 @@ def workflow_dispatchable(text: str) -> bool:
         for i in inputs.values())
 
 
+def dispatch_refusal(text: str) -> str | None:
+    """Why the pipeline does not dispatch a workflow file, read as data, on
+    the fork, or ``None``: a job that writes and that a dispatch with no
+    inputs would run (``provisioning.dispatch_problem``: only a release or a
+    tag gates it, and a bare test of a boolean input that defaults to false,
+    since the dispatch passes none). `workflow_dispatch` gates the writing
+    jobs of a workflow the pipeline enables because this dispatch is the
+    pipeline's only one, and it refuses them."""
+    import yaml
+
+    import provisioning
+
+    try:
+        workflow = yaml.safe_load(text)
+    except yaml.YAMLError:
+        return "the workflow is not valid YAML"
+    if not isinstance(workflow, dict):
+        return "the workflow is not a mapping"
+    return provisioning.dispatch_problem(workflow, text)
+
+
+def ci_dispatch_reason(record: dict, operations: dict) -> str | None:
+    """Why the newest confirmed build of the upstream branch did not
+    dispatch CI on the clean head, as it recorded it, or ``None``."""
+    confirmed = [op for op in attempts(record, operations, "upstream_branch")
+                 if op.get("status") == "confirmed"]
+    reason = (confirmed[-1].get("external_ids") or {}).get("ci_reason") if confirmed else None
+    return reason if isinstance(reason, str) and reason else None
+
+
 def _runs_for(read_api: collect.Api, fork: str, workflow: str, head: str) -> list[dict]:
     query = urllib.parse.urlencode({"branch": UPSTREAM_REF, "head_sha": head, "per_page": 20})
     data = read_api.get(f"/repos/{fork}/actions/workflows/{workflow}/runs?{query}") or {}
@@ -1263,6 +1295,12 @@ def dispatch_clean_head_ci(read_api: collect.Api, *, fork: str, head: str,
         return {"ci_dispatch": UNSUPPORTED, "ci_workflow": workflow_path}
     if not workflow_dispatchable(text):
         return {"ci_dispatch": UNSUPPORTED, "ci_workflow": workflow_path}
+    why = dispatch_refusal(text)
+    if why:
+        # A writing job the dispatch would reach: never dispatched, so a
+        # human runs CI on the clean head (``require_clean_head_ci``).
+        return {"ci_dispatch": UNSUPPORTED, "ci_workflow": workflow_path,
+                "ci_reason": isolation.clean_text(f"{workflow_path} is not dispatched: {why}", 300)}
     runs = _runs_for(read_api, fork, name, head)
     if runs:
         return {"ci_dispatch": EXISTS, "ci_workflow": workflow_path,

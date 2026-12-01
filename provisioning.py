@@ -265,28 +265,251 @@ def _literal_false(value) -> bool:
     return value is False or isinstance(value, str) and value.strip().lower() in ("false", "${{ false }}")
 
 
-def _workflow_unsafe(workflow: dict, text: str) -> bool:
-    """Protect the fork itself, not external publication credentials.
+# The events a workflow may be triggered by that the pipeline never causes
+# on its own: it opens, closes, reopens and edits development PRs, pushes
+# and creates its own branches, deletes old ones and comments on PRs and
+# commits, and never publishes a release or pushes a tag. Its one manual
+# dispatch is the handoff's dispatch of the project's CI on the clean head
+# (``handoff.dispatch_clean_head_ci``), which dispatches no workflow whose
+# writing job a dispatch can reach (``dispatch_problem``, with only
+# ``DISPATCH_GATE_EVENTS`` as gates), so `workflow_dispatch` is a gate of
+# the workflows the pipeline enables but not of the ones it dispatches.
+GATE_EVENTS = ("workflow_dispatch", "release")
+DISPATCH_GATE_EVENTS = ("release",)
+# The events that run a workflow with the base repository's authority on
+# behalf of a pull request or another run: never enabled.
+PRIVILEGED_EVENTS = ("pull_request_target", "workflow_run")
+# The branches the pipeline pushes, and the old per-contribution branches it
+# deletes, all start with this.
+PIPELINE_BRANCH_PREFIX = "riscv64"
 
-    riseproject-upstreaming is a credentialless fork-only organization. OIDC,
-    Twine and package-publisher steps receive no configured relying-party trust
-    or package credentials there, so they are allowed to fail naturally. GitHub
-    repository mutation authority remains forbidden.
-    """
-    if re.search(r"\bpull_request_target\s*:", text):
+
+def triggers(workflow: dict) -> dict:
+    """The events of a workflow (its `on`, which YAML 1.1 reads as ``True``)
+    with their filters, ``{}`` when it has none."""
+    on = workflow.get("on", workflow.get(True))
+    if isinstance(on, str):
+        return {on: None}
+    if isinstance(on, list):
+        return {str(event): None for event in on}
+    return dict(on) if isinstance(on, dict) else {}
+
+
+def _pattern_may_match(pattern) -> bool:
+    """Whether a branch filter pattern may match a branch the pipeline
+    pushes: every such branch starts with `riscv64`. A negated or malformed
+    pattern may."""
+    if not isinstance(pattern, str) or pattern.startswith("!"):
         return True
-    permissions = workflow.get("permissions", {})
-    if not isinstance(permissions, dict) or any(permissions.get(k) == "write" for k in
-        ("contents", "issues", "pull-requests", "administration", "workflows")):
+    literal = re.split(r"[*?\[+]", pattern, maxsplit=1)[0]
+    has_glob = literal != pattern
+    if not has_glob:
+        return pattern.startswith(PIPELINE_BRANCH_PREFIX)
+    return PIPELINE_BRANCH_PREFIX.startswith(literal) or literal.startswith(PIPELINE_BRANCH_PREFIX)
+
+
+def _push_may_fire(spec) -> bool:
+    """Whether a `push` trigger fires on a push of a branch the pipeline
+    writes: not when it filters tags only, or branches none of which may be
+    a pipeline branch."""
+    if not isinstance(spec, dict):
         return True
-    for job in (workflow.get("jobs") or {}).values():
+    if "branches-ignore" in spec:
+        return True
+    if "branches" in spec:
+        branches_ = spec["branches"]
+        branches_ = branches_ if isinstance(branches_, list) else [branches_]
+        return any(_pattern_may_match(b) for b in branches_)
+    # Tags alone, or tags-ignore alone, never match a branch push.
+    return not ("tags" in spec or "tags-ignore" in spec)
+
+
+def may_fire_on_pipeline_events(workflow: dict, gates=GATE_EVENTS) -> bool:
+    """Whether an event the pipeline causes may trigger the workflow: any
+    event but those of ``gates`` and a `push` that cannot match a pipeline
+    branch. An unknown shape may."""
+    events = triggers(workflow)
+    if not events:
+        return True
+    for event, spec in events.items():
+        if event in gates:
+            continue
+        if event == "push" and not _push_may_fire(spec):
+            continue
+        return True
+    return False
+
+
+_TAG_REF = re.compile(r"""startswith\(\s*github\.(?:event\.)?ref\s*,\s*'refs/tags(?:/[^']*)?'\s*\)""")
+_EVENT_IS = re.compile(r"""github\.event_name\s*==\s*'([a-z_]+)'|'([a-z_]+)'\s*==\s*github\.event_name""")
+_INPUT = re.compile(r"""(?:github\.event\.)?inputs\.([a-z0-9_-]+)""")
+_REF_TYPE_TAG = re.compile(r"""github\.ref_type\s*==\s*'tag'|'tag'\s*==\s*github\.ref_type""")
+
+
+def _split_top(expr: str, op: str) -> list[str]:
+    """``expr`` split on ``op`` outside parentheses and quotes."""
+    parts, depth, quoted, start, i = [], 0, False, 0, 0
+    while i < len(expr):
+        ch = expr[i]
+        if ch == "'":
+            quoted = not quoted
+        elif not quoted and ch == "(":
+            depth += 1
+        elif not quoted and ch == ")":
+            depth -= 1
+        elif not quoted and depth == 0 and expr.startswith(op, i):
+            parts.append(expr[start:i])
+            i += len(op)
+            start = i
+            continue
+        i += 1
+    parts.append(expr[start:])
+    return parts
+
+
+def _wrapped(expr: str) -> bool:
+    """Whether the whole of ``expr`` is one parenthesized group."""
+    if not (expr.startswith("(") and expr.endswith(")")):
+        return False
+    depth, quoted = 0, False
+    for i, ch in enumerate(expr):
+        if ch == "'":
+            quoted = not quoted
+        elif not quoted and ch == "(":
+            depth += 1
+        elif not quoted and ch == ")":
+            depth -= 1
+            if depth == 0 and i != len(expr) - 1:
+                return False
+    return depth == 0
+
+
+def _strip_parens(expr: str) -> str:
+    expr = expr.strip()
+    while _wrapped(expr):
+        expr = expr[1:-1].strip()
+    return expr
+
+
+def false_inputs(workflow: dict) -> frozenset[str]:
+    """The `workflow_dispatch` inputs that are false whenever the pipeline
+    triggers the workflow: boolean inputs that are not required and default
+    to false. The pipeline never passes an input (the handoff dispatches with
+    none), and an input is empty on every other event, so a bare test of
+    such an input is false on every event the pipeline causes."""
+    spec = triggers(workflow).get("workflow_dispatch")
+    inputs = spec.get("inputs") if isinstance(spec, dict) else None
+    if not isinstance(inputs, dict):
+        return frozenset()
+    return frozenset(str(name).lower() for name, i in inputs.items()
+                     if isinstance(i, dict) and i.get("type") == "boolean"
+                     and not i.get("required") and i.get("default") in (None, False, "false"))
+
+
+def _gated(expr: str, gates=GATE_EVENTS, inputs=frozenset()) -> bool:
+    """Whether a job condition is false on every event the pipeline causes:
+    a disjunction of terms each of which is, a conjunction of which one
+    factor is: a test that `github.ref` (or `github.event.ref`) is a tag, or
+    that `github.ref_type` is `tag`, or that `github.event_name` is one of
+    ``gates``, a bare test of one of ``inputs`` (``false_inputs``), or
+    `false`. Anything else is not a gate."""
+    expr = _strip_parens(expr)
+    terms = _split_top(expr, "||")
+    if len(terms) > 1:
+        return all(_gated(term, gates, inputs) for term in terms)
+    factors = _split_top(expr, "&&")
+    if len(factors) > 1:
+        return any(_gated(factor, gates, inputs) for factor in factors)
+    atom = _strip_parens(expr).lower()
+    if atom == "false":
+        return True
+    if atom.startswith("!"):
+        return False
+    if _TAG_REF.fullmatch(atom) or _REF_TYPE_TAG.fullmatch(atom):
+        return True
+    named = _INPUT.fullmatch(atom)
+    if named:
+        return named.group(1) in inputs
+    event = _EVENT_IS.fullmatch(atom)
+    return bool(event) and (event.group(1) or event.group(2)) in gates
+
+
+def job_gated(condition, gates=GATE_EVENTS, inputs=frozenset()) -> bool:
+    """Whether a job's `if:` keeps it from running on the events the
+    pipeline causes (``_gated``), whether or not it is written in `${{ }}`."""
+    if condition is False:
+        return True
+    if not isinstance(condition, str):
+        return False
+    text = condition.strip()
+    if text.startswith("${{") and text.endswith("}}") and text.count("${{") == 1:
+        text = text[3:-2]
+    elif "${{" in text:
+        return False
+    return _gated(text, gates, inputs)
+
+
+def _writes(permissions) -> list[str]:
+    """The scopes a `permissions` value grants write to; ``["all"]`` for
+    `write-all` or a shape that is not read."""
+    if permissions is None:
+        return []
+    if isinstance(permissions, str):
+        return [] if permissions in ("read-all", "{}") else ["all"]
+    if not isinstance(permissions, dict):
+        return ["all"]
+    return sorted(str(k) for k, v in permissions.items() if v not in ("read", "none"))
+
+
+def workflow_problem(workflow: dict, text: str, gates=GATE_EVENTS) -> str | None:
+    """Why the pipeline must not let a workflow run on the fork, or ``None``.
+
+    The pipeline causes `pull_request` events and pushes of its own branches
+    on the fork, so a workflow it enables runs on them. A workflow triggered
+    by `pull_request_target` or `workflow_run` is never enabled. Every job
+    that writes (any scope at `write`, `id-token` included, from its own
+    `permissions` or else the workflow's) must be unable to run on those
+    events: its `if:` gates it to tags, a release or a manual dispatch
+    (``job_gated``), or the whole workflow cannot be triggered by them
+    (``may_fire_on_pipeline_events``). A bare test of a boolean
+    `workflow_dispatch` input that defaults to false is a gate too
+    (``false_inputs``). A job's `environment:` is no gate: GitHub creates an
+    environment that the fork does not configure, with no protection rule,
+    when a job first names it. ``gates`` are the events counted as gates."""
+    events = triggers(workflow)
+    privileged = [e for e in PRIVILEGED_EVENTS if e in events
+                  or re.search(rf"\b{e}\s*:", text)]
+    if privileged:
+        return f"triggered by {', '.join(privileged)}"
+    fires = may_fire_on_pipeline_events(workflow, gates)
+    inputs = false_inputs(workflow)
+    default = workflow.get("permissions")
+    jobs = workflow.get("jobs")
+    if not isinstance(jobs, dict):
+        return None
+    for name, job in jobs.items():
         if not isinstance(job, dict) or _literal_false(job.get("if")):
             continue
-        permissions = job.get("permissions", {})
-        if not isinstance(permissions, dict) or any(permissions.get(k) == "write" for k in
-            ("contents", "issues", "pull-requests", "administration", "workflows")):
-            return True
-    return False
+        writes = _writes(job["permissions"] if "permissions" in job else default)
+        if writes and fires and not job_gated(job.get("if"), gates, inputs):
+            gated_to = ("tags, a release or a manual dispatch" if "workflow_dispatch" in gates
+                        else "tags or a release")
+            return (f"job {str(name)[:60]} writes {', '.join(writes)[:80]} and is not gated to "
+                    f"{gated_to}")
+    return None
+
+
+def dispatch_problem(workflow: dict, text: str) -> str | None:
+    """Why the pipeline must not dispatch a workflow with no inputs, or
+    ``None``: ``workflow_problem`` with only ``DISPATCH_GATE_EVENTS`` as
+    gates, so a writing job that a manual dispatch reaches keeps it from
+    being dispatched; a boolean input that defaults to false still gates,
+    since the dispatch passes none."""
+    return workflow_problem(workflow, text, DISPATCH_GATE_EVENTS)
+
+
+def _workflow_unsafe(workflow: dict, text: str) -> bool:
+    return workflow_problem(workflow, text) is not None
 
 
 def configure_inherited_workflows(api, fork: str, content_ref: str) -> dict[str, list[str]]:

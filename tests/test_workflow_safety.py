@@ -1,0 +1,202 @@
+# SPDX-FileCopyrightText: 2026 The RISE Project
+# SPDX-License-Identifier: MIT
+"""A workflow of the fork is enabled when every job that writes cannot run on
+the events the pipeline causes (`pull_request`, pushes of its own branches):
+its `if:` gates it to tags, a release or a manual dispatch, or the whole
+workflow cannot be triggered by them. `pull_request_target` and
+`workflow_run` are never enabled, and an `environment:` is no gate.
+
+The live case is the `CI.yaml` of `riseproject-upstreaming/resvg-py` at the
+development head c002ec3 (``tests/fixtures/workflows/resvg-py-CI.yaml``),
+which the earlier rule disabled for its tag-gated release jobs."""
+
+from __future__ import annotations
+
+import base64
+import unittest
+from pathlib import Path
+
+import yaml
+
+import handoff
+import provisioning
+
+FIXTURE = Path(__file__).parent / "fixtures" / "workflows" / "resvg-py-CI.yaml"
+
+
+def problem(text: str) -> str | None:
+    return provisioning.workflow_problem(yaml.safe_load(text), text)
+
+
+def resvg(old: str = "", new: str = "") -> str:
+    text = FIXTURE.read_text()
+    if old:
+        assert text.count(old) == 1, old
+        text = text.replace(old, new)
+    return text
+
+
+class TestTheLiveWorkflow(unittest.TestCase):
+    def test_resvg_py_ci_is_enabled(self):
+        self.assertIsNone(problem(resvg()))
+
+    def test_a_variant_that_writes_on_a_pull_request_stays_disabled(self):
+        variants = {
+            "release ungated": ("    if: ${{ startsWith(github.ref, 'refs/tags/') }}\n    needs:\n"
+                                "      - wheel-coverage-linux\n      - wheel-coverage-windows\n"
+                                "      - wheel-coverage-windows-arm64\n      - wheel-coverage-macos\n"
+                                "      - musllinux\n      - android\n      - sdist\n    environment: pypi",
+                                "    needs:\n      - wheel-coverage-linux\n      - wheel-coverage-windows\n"
+                                "      - wheel-coverage-windows-arm64\n      - wheel-coverage-macos\n"
+                                "      - musllinux\n      - android\n      - sdist\n    environment: pypi"),
+            "testpypi on pull requests": (
+                "if: ${{ github.event_name == 'workflow_dispatch' && inputs.testpypi }}",
+                "if: ${{ github.event_name == 'workflow_dispatch' || "
+                "github.event_name == 'pull_request' }}"),
+            "a tag test that can be negated": (
+                "if: ${{ startsWith(github.ref, 'refs/tags/') }}\n    needs",
+                "if: ${{ !startsWith(github.ref, 'refs/tags/') }}\n    needs"),
+            "workflow-level contents write": ("permissions:\n  contents: read\n",
+                                              "permissions:\n  contents: write\n"),
+            "write-all": ("permissions:\n  contents: read\n", "permissions: write-all\n"),
+        }
+        for name, (old, new) in variants.items():
+            with self.subTest(name=name):
+                self.assertIsNotNone(problem(resvg(old, new)))
+
+    def test_an_environment_alone_is_no_gate(self):
+        text = resvg("    if: ${{ github.event_name == 'workflow_dispatch' && inputs.testpypi }}\n", "")
+        self.assertIn("environment: testpypi", text)
+        self.assertIn("job testpypi writes id-token", problem(text))
+
+
+class TestTheRule(unittest.TestCase):
+    def test_privileged_triggers_are_never_enabled(self):
+        for on in ("pull_request_target:", "workflow_run:\n    workflows: [CI]"):
+            with self.subTest(on=on):
+                text = f"on:\n  {on}\npermissions: {{}}\njobs:\n  a: {{runs-on: x, steps: []}}\n"
+                self.assertIn("triggered by", problem(text))
+
+    def test_a_workflow_the_pipeline_cannot_trigger_may_write(self):
+        for on in ("push:\n    tags: ['v*']", "release:\n    types: [published]",
+                   "workflow_dispatch:", "push:\n    branches: [main, 'release/**']"):
+            with self.subTest(on=on):
+                text = (f"on:\n  {on}\npermissions: {{contents: write, id-token: write}}\n"
+                        "jobs:\n  publish: {runs-on: x, steps: []}\n")
+                self.assertIsNone(problem(text))
+        for on in ("push:", "push:\n    branches: ['**']", "push:\n    branches: ['riscv64*']",
+                   "push:\n    branches-ignore: [main]", "pull_request:\n    branches: [main]",
+                   "schedule:\n    - cron: '0 0 * * *'", "issue_comment:"):
+            with self.subTest(on=on):
+                text = (f"on:\n  {on}\npermissions: {{contents: write}}\n"
+                        "jobs:\n  publish: {runs-on: x, steps: []}\n")
+                self.assertIsNotNone(problem(text))
+
+    def test_a_job_permission_replaces_the_workflow_one(self):
+        text = ("on: [pull_request]\npermissions: {contents: write}\n"
+                "jobs:\n  test: {runs-on: x, permissions: {contents: read}, steps: []}\n")
+        self.assertIsNone(problem(text))
+        text = ("on: [pull_request]\npermissions: read-all\n"
+                "jobs:\n  test: {runs-on: x, permissions: {checks: write}, steps: []}\n")
+        self.assertIn("writes checks", problem(text))
+
+    def test_the_gates(self):
+        gated = ("startsWith(github.ref, 'refs/tags/')", "${{ github.ref_type == 'tag' }}",
+                 "github.event_name == 'release'", "${{ github.event_name == 'workflow_dispatch' }}",
+                 "(github.event_name == 'release') || (github.event_name == 'push' && "
+                 "startsWith(github.event.ref, 'refs/tags/v'))", "false", False)
+        for condition in gated:
+            with self.subTest(condition=condition):
+                self.assertTrue(provisioning.job_gated(condition))
+        for condition in ("github.event_name == 'push'", "github.ref == 'refs/heads/main'",
+                          "startsWith(github.ref, 'refs/tags/') || github.ref == 'refs/heads/main'",
+                          "!startsWith(github.ref, 'refs/tags/')", "always()", None, "",
+                          "github.event.pull_request.merged == true",
+                          "${{ github.event_name == 'release' }} && ${{ x }}"):
+            with self.subTest(condition=condition):
+                self.assertFalse(provisioning.job_gated(condition))
+
+
+DISPATCH_GATED = ("on:\n  pull_request:\n  workflow_dispatch:\npermissions: {contents: read}\n"
+                  "jobs:\n  test: {runs-on: x, steps: []}\n"
+                  "  publish:\n    runs-on: x\n    if: github.event_name == 'workflow_dispatch'\n"
+                  "    permissions: {contents: write}\n    steps: []\n")
+
+
+class TestThePipelinesOwnDispatch(unittest.TestCase):
+    """The handoff dispatches the project's CI on the clean head, so a
+    writing job gated only to a manual dispatch is enabled but never
+    dispatched by the pipeline."""
+
+    def test_a_writer_gated_to_a_dispatch_is_enabled_but_never_dispatched(self):
+        self.assertIsNone(problem(DISPATCH_GATED))
+        self.assertIn("job publish writes contents and is not gated to tags or a release",
+                      handoff.dispatch_refusal(DISPATCH_GATED))
+
+    def test_resvg_py_ci_may_be_dispatched_since_its_input_defaults_to_false(self):
+        # `testpypi` runs on `workflow_dispatch && inputs.testpypi`; the
+        # dispatch passes no input and the boolean defaults to false.
+        self.assertIsNone(handoff.dispatch_refusal(resvg()))
+        self.assertIn("job testpypi writes id-token", handoff.dispatch_refusal(
+            resvg("        default: false\n", "        default: true\n")))
+        self.assertIn("job testpypi writes id-token", handoff.dispatch_refusal(
+            resvg("inputs.testpypi }}", "inputs.testpypi == true }}")))
+
+    def test_the_build_reports_why_and_dispatches_nothing(self):
+        class Read:
+            def get(self, path):
+                if "/contents/" in path:
+                    return {"content": base64.b64encode(DISPATCH_GATED.encode()).decode()}
+                raise AssertionError(path)
+        dispatched = []
+        ci = handoff.dispatch_clean_head_ci(
+            Read(), fork="riseproject-upstreaming/proj", head="a" * 40,
+            workflow_path=".github/workflows/ci.yml",
+            dispatch=lambda path, body: dispatched.append(path))
+        self.assertEqual(dispatched, [])
+        self.assertEqual(ci["ci_dispatch"], handoff.UNSUPPORTED)
+        self.assertIn(".github/workflows/ci.yml is not dispatched: job publish writes contents",
+                      ci["ci_reason"])
+
+
+class Fork:
+    """A fork with one workflow, disabled by the earlier rule."""
+
+    def __init__(self, text: str):
+        self.text, self.state, self.writes = text, "disabled_manually", []
+
+    def get(self, path):
+        if "/contents/.github/workflows?ref=" in path:
+            return [{"type": "file", "name": "CI.yaml", "path": ".github/workflows/CI.yaml"}]
+        if "/contents/.github/workflows/CI.yaml" in path:
+            return {"type": "file", "encoding": "base64",
+                    "content": base64.b64encode(self.text.encode()).decode()}
+        if path.endswith("/actions/workflows?per_page=100"):
+            return {"total_count": 1, "workflows": [{"path": ".github/workflows/CI.yaml",
+                                                     "state": self.state}]}
+        raise AssertionError(path)
+
+    def write(self, method, path, body):
+        self.writes.append((method, path))
+        self.state = "active" if path.endswith("/enable") else "disabled_manually"
+        return {}
+
+
+class TestTheDevelopmentPrRunEnablesIt(unittest.TestCase):
+    def test_the_disabled_live_workflow_is_enabled_again(self):
+        fork = Fork(resvg())
+        configured = provisioning.configure_inherited_workflows(
+            fork, "riseproject-upstreaming/resvg-py", "riscv64-dev")
+        self.assertEqual(configured, {"enabled": [".github/workflows/CI.yaml"], "disabled": []})
+        self.assertEqual(fork.writes, [
+            ("PUT", "/repos/riseproject-upstreaming/resvg-py/actions/workflows/CI.yaml/enable")])
+        # An unsafe copy is disabled again.
+        fork.text = resvg("permissions:\n  contents: read\n", "permissions: write-all\n")
+        configured = provisioning.configure_inherited_workflows(
+            fork, "riseproject-upstreaming/resvg-py", "riscv64-dev")
+        self.assertEqual(configured["disabled"], [".github/workflows/CI.yaml"])
+        self.assertEqual(fork.state, "disabled_manually")
+
+
+if __name__ == "__main__":
+    unittest.main()

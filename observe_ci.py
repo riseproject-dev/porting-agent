@@ -204,7 +204,9 @@ def _observe_clean_head_ci(api: collect.Api, obs: Observation, entry: dict, rec:
             match engine.dispatch(engine.try_apply_transition(
                     rec, "require_clean_head_ci", policy=policy, now=now,
                     cause_id=f"clean-head-ci-{clean[:12]}", facts={"clean_head_ci_missing"},
-                    details={"head": clean, "ci_state": verdict.state}),
+                    details={"head": clean, "ci_state": verdict.state,
+                             **({"why": why} if (why := handoff.ci_dispatch_reason(
+                                 rec, operations)) else {})}),
                     ("observe_ci", "_observe_clean_head_ci")):
                 case engine.Applied() as out:
                     _stage(obs, out)

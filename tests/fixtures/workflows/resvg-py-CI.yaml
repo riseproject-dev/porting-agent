@@ -1,0 +1,523 @@
+# Hand-maintained; `maturin generate-ci` would drop the ABI matrix below.
+#
+#   family   wheel tag          supports                                 built by
+#   abi3     cp310-abi3         GIL CPython 3.10+                        3.14
+#   cp314t   cp314-cp314t       free-threaded 3.14 (predates abi3t)      3.14t
+#   abi3t    cp315-abi3.abi3t   GIL and free-threaded 3.15+, and later   3.15t
+#
+# The abi3 floor is the `abi3-py310` Cargo feature, not the build interpreter, which is why the abi3
+# leg builds with 3.14: Windows on ARM has no CPython before 3.11. PyPy wheels are built and tested
+# separately for each Python version and PyPy ABI:
+# pp73 (PyPy 7.3) on every Linux target, and pp80 (PyPy 8.0) on x86_64, i686 and aarch64 from
+# manylinux_2_28, because PyPy's official 8.0 binaries need glibc 2.28. Other legs cross-compile;
+# without target sysconfig maturin falls back to a hardcoded pp73.
+#
+# One interpreter per job, never `--find-interpreter`: under abi3 every interpreter emits the same
+# wheel filename, and same-named wheels merged across artifacts can concatenate into a ZIP PyPI
+# rejects (CVE-2025-54368).
+name: CI
+
+on:
+  push:
+    branches:
+      - main
+      - master
+    tags:
+      - '*'
+  pull_request:
+  workflow_dispatch:
+    inputs:
+      testpypi:
+        description: Publish the built wheels and sdist to TestPyPI
+        type: boolean
+        default: false
+
+permissions:
+  contents: read
+
+jobs:
+  linux:
+    name: linux ${{ matrix.platform.target }} ${{ matrix.abi.name }}
+    runs-on: ${{ matrix.platform.runner }}
+    strategy:
+      fail-fast: false
+      matrix:
+        platform:
+          - runner: ubuntu-26.04
+            target: x86_64
+          # Docker 29.4.2 on ubuntu-26.04 breaks networking in i386 containers: actions/runner-images#14790
+          - runner: ubuntu-24.04
+            target: x86
+          - runner: ubuntu-26.04
+            target: aarch64
+          - runner: ubuntu-26.04
+            target: armv7
+          - runner: ubuntu-26.04
+            target: s390x
+          - runner: ubuntu-26.04
+            target: ppc64le
+          - runner: ubuntu-26.04
+            target: riscv64
+        abi:
+          - { tag: abi3, name: "abi3 (GIL 3.10+)", interpreter: python3.14 }
+          - { tag: cp314t, name: "cp314t (free-threaded 3.14)", interpreter: python3.14t }
+          - { tag: abi3t, name: "abi3t (3.15+, GIL and free-threaded)", interpreter: python3.15t }
+          - { tag: pypy311, name: "pypy3.11", interpreter: pypy3.11 }
+        include:
+          # `pypy3.11` in the manylinux_2_28 image runs pp73, so pp80 is selected by path.
+          - platform: { runner: ubuntu-26.04, target: x86_64 }
+            abi:
+              tag: pypy311-pp80
+              name: "pypy3.11 (PyPy 8.0)"
+              interpreter: /opt/python/pp311-pypy311_pp80/bin/python
+              manylinux: "2_28"
+          - platform: { runner: ubuntu-24.04, target: x86 }
+            abi:
+              tag: pypy311-pp80
+              name: "pypy3.11 (PyPy 8.0)"
+              interpreter: /opt/python/pp311-pypy311_pp80/bin/python
+              manylinux: "2_28"
+          - platform: { runner: ubuntu-24.04-arm, target: aarch64 }
+            abi:
+              tag: pypy311-pp80
+              name: "pypy3.11 (PyPy 8.0)"
+              interpreter: /opt/python/pp311-pypy311_pp80/bin/python
+              manylinux: "2_28"
+          - platform: { runner: ubuntu-26.04, target: x86_64 }
+            abi:
+              tag: pypy312-pp80
+              name: "pypy3.12 (PyPy 8.0)"
+              interpreter: /opt/python/pp312-pypy312_pp80/bin/python
+              manylinux: "2_28"
+          - platform: { runner: ubuntu-24.04, target: x86 }
+            abi:
+              tag: pypy312-pp80
+              name: "pypy3.12 (PyPy 8.0)"
+              interpreter: /opt/python/pp312-pypy312_pp80/bin/python
+              manylinux: "2_28"
+          - platform: { runner: ubuntu-26.04-arm, target: aarch64 }
+            abi:
+              tag: pypy312-pp80
+              name: "pypy3.12 (PyPy 8.0)"
+              interpreter: /opt/python/pp312-pypy312_pp80/bin/python
+              manylinux: "2_28"
+    steps:
+      - uses: actions/checkout@v7
+      - name: Build wheels
+        uses: PyO3/maturin-action@v1
+        with:
+          target: ${{ matrix.platform.target }}
+          args: --release --out dist -i ${{ matrix.abi.interpreter }}
+          sccache: ${{ !startsWith(github.ref, 'refs/tags/') }}
+          manylinux: ${{ matrix.abi.manylinux || 'auto' }}
+      - name: Test native PyPy 8.0 wheels
+        if: ${{ endsWith(matrix.abi.tag, '-pp80') && matrix.platform.target != 'x86_64' }}
+        env:
+          PYPY_IMAGE: quay.io/pypa/manylinux_2_28_${{ matrix.platform.target == 'x86' && 'i686' || matrix.platform.target }}:latest
+          PYPY_INTERPRETER: ${{ matrix.abi.interpreter }}
+        run: |
+          docker run --rm -e PYPY_INTERPRETER -v "$PWD:/io" -w /io "$PYPY_IMAGE" bash -euxo pipefail -c '
+            pypy="$PYPY_INTERPRETER"
+            "$pypy" -m pip install --only-binary :all: --no-index --find-links dist resvg_py
+            "$pypy" -m pip install --group test
+            "$pypy" -m pytest -v -x -rs
+          '
+      - name: Upload wheels
+        uses: actions/upload-artifact@v7
+        with:
+          name: wheels-linux-${{ matrix.platform.target }}-${{ matrix.abi.tag }}
+          path: dist/*.whl
+          if-no-files-found: error
+
+  musllinux:
+    name: musllinux ${{ matrix.platform.target }} ${{ matrix.abi.name }}
+    runs-on: ${{ matrix.platform.runner }}
+    strategy:
+      fail-fast: false
+      matrix:
+        platform:
+          - runner: ubuntu-26.04
+            target: x86_64
+          - runner: ubuntu-26.04
+            target: x86
+          - runner: ubuntu-26.04
+            target: aarch64
+          - runner: ubuntu-26.04
+            target: armv7
+          - runner: ubuntu-26.04
+            target: riscv64
+        abi:
+          - { tag: abi3, name: "abi3 (GIL 3.10+)", interpreter: python3.14 }
+          - { tag: cp314t, name: "cp314t (free-threaded 3.14)", interpreter: python3.14t }
+          - { tag: abi3t, name: "abi3t (3.15+, GIL and free-threaded)", interpreter: python3.15t }
+          - { tag: pypy311, name: "pypy3.11", interpreter: pypy3.11 }
+    steps:
+      - uses: actions/checkout@v7
+      - name: Build wheels
+        uses: PyO3/maturin-action@v1
+        with:
+          target: ${{ matrix.platform.target }}
+          args: --release --out dist -i ${{ matrix.abi.interpreter }}
+          sccache: ${{ !startsWith(github.ref, 'refs/tags/') }}
+          manylinux: musllinux_1_2
+      - name: Upload wheels
+        uses: actions/upload-artifact@v7
+        with:
+          name: wheels-musllinux-${{ matrix.platform.target }}-${{ matrix.abi.tag }}
+          path: dist/*.whl
+          if-no-files-found: error
+
+  windows:
+    name: windows ${{ matrix.platform.target }} ${{ matrix.abi.name }}
+    runs-on: ${{ matrix.platform.runner }}
+    strategy:
+      fail-fast: false
+      matrix:
+        platform:
+          - runner: windows-latest
+            target: x64
+            python_arch: x64
+          - runner: windows-latest
+            target: x86
+            python_arch: x86
+          - runner: windows-11-arm
+            target: aarch64
+            python_arch: arm64
+        abi:
+          - { tag: abi3, name: "abi3 (GIL 3.10+)", python: "3.14" }
+          - { tag: cp314t, name: "cp314t (free-threaded 3.14)", python: "3.14t" }
+          - { tag: abi3t, name: "abi3t (3.15+, GIL and free-threaded)", python: "3.15t" }
+    steps:
+      - uses: actions/checkout@v7
+      # setup-python puts the requested build at `python`; Windows has no `python3.14t.exe` to name.
+      - uses: actions/setup-python@v7
+        with:
+          python-version: ${{ matrix.abi.python }}
+          architecture: ${{ matrix.platform.python_arch }}
+          allow-prereleases: true
+      - name: Build wheels
+        uses: PyO3/maturin-action@v1
+        with:
+          target: ${{ matrix.platform.target }}
+          args: --release --out dist -i python
+          sccache: ${{ !startsWith(github.ref, 'refs/tags/') }}
+      - name: Upload wheels
+        uses: actions/upload-artifact@v7
+        with:
+          name: wheels-windows-${{ matrix.platform.target }}-${{ matrix.abi.tag }}
+          path: dist/*.whl
+          if-no-files-found: error
+
+  macos:
+    name: macos ${{ matrix.platform.target }} ${{ matrix.abi.name }}
+    runs-on: ${{ matrix.platform.runner }}
+    strategy:
+      fail-fast: false
+      matrix:
+        platform:
+          - runner: macos-15-intel
+            target: x86_64
+          - runner: macos-latest
+            target: aarch64
+        abi:
+          - { tag: abi3, name: "abi3 (GIL 3.10+)", python: "3.14" }
+          - { tag: cp314t, name: "cp314t (free-threaded 3.14)", python: "3.14t" }
+          - { tag: abi3t, name: "abi3t (3.15+, GIL and free-threaded)", python: "3.15t" }
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with:
+          python-version: ${{ matrix.abi.python }}
+          allow-prereleases: true
+      - name: Build wheels
+        uses: PyO3/maturin-action@v1
+        with:
+          target: ${{ matrix.platform.target }}
+          args: --release --out dist -i python
+          sccache: ${{ !startsWith(github.ref, 'refs/tags/') }}
+      - name: Upload wheels
+        uses: actions/upload-artifact@v7
+        with:
+          name: wheels-macos-${{ matrix.platform.target }}-${{ matrix.abi.tag }}
+          path: dist/*.whl
+          if-no-files-found: error
+
+  # emscripten:
+  #   runs-on: ${{ matrix.platform.runner }}
+  #   strategy:
+  #     matrix:
+  #       platform:
+  #         - runner: ubuntu-22.04
+  #           target: wasm32-unknown-emscripten
+  #   steps:
+  #     - uses: actions/checkout@v6
+  #     - run: pip install pyodide-build
+  #     - name: Get Emscripten and Python version info
+  #       shell: bash
+  #       run: |
+  #         echo EMSCRIPTEN_VERSION=$(pyodide config get emscripten_version) >> $GITHUB_ENV
+  #         echo PYTHON_VERSION=$(pyodide config get python_version | cut -d '.' -f 1-2) >> $GITHUB_ENV
+  #         pip uninstall -y pyodide-build
+  #     - uses: mymindstorm/setup-emsdk@v14
+  #       with:
+  #         version: ${{ env.EMSCRIPTEN_VERSION }}
+  #         actions-cache-folder: emsdk-cache
+  #     - uses: actions/setup-python@v6
+  #       with:
+  #         python-version: ${{ env.PYTHON_VERSION }}
+  #     - run: pip install pyodide-build
+  #     - name: Build wheels
+  #       uses: PyO3/maturin-action@v1
+  #       with:
+  #         target: ${{ matrix.platform.target }}
+  #         args: --release --out dist -i ${{ env.PYTHON_VERSION }}
+  #         sccache: ${{ !startsWith(github.ref, 'refs/tags/') }}
+  #         rust-toolchain: nightly
+  #     - name: Upload wheels
+  #       uses: actions/upload-artifact@v6
+  #       with:
+  #         name: wasm-wheels
+  #         path: dist
+
+  # No `-i`: cross-compiled without a host interpreter; the Cargo feature still makes it abi3.
+  android:
+    runs-on: ${{ matrix.platform.runner }}
+    strategy:
+      matrix:
+        platform:
+          - runner: ubuntu-latest
+            target: aarch64-linux-android
+          - runner: ubuntu-latest
+            target: x86_64-linux-android
+    steps:
+      - uses: actions/checkout@v7
+      - name: Build wheels
+        uses: PyO3/maturin-action@v1
+        with:
+          target: ${{ matrix.platform.target }}
+          args: --release --out dist
+          sccache: ${{ !startsWith(github.ref, 'refs/tags/') }}
+      - name: Upload wheels
+        uses: actions/upload-artifact@v7
+        with:
+          name: wheels-android-${{ matrix.platform.target }}
+          path: dist/*.whl
+          if-no-files-found: error
+
+  sdist:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - name: Build sdist
+        uses: PyO3/maturin-action@v1
+        with:
+          command: sdist
+          args: --out dist
+      - name: Upload sdist
+        uses: actions/upload-artifact@v7
+        with:
+          name: wheels-sdist
+          path: dist/*.tar.gz
+          if-no-files-found: error
+  # Install the built wheels with --no-index: build interpreters select the ABI family, while these
+  # target interpreters prove the emitted tags and runtime compatibility on each desktop platform.
+  wheel-coverage-linux:
+    name: wheel coverage (linux x86_64 target runtimes)
+    needs: [linux]
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: actions/download-artifact@v8
+        with:
+          pattern: wheels-linux-x86_64-*
+          path: wheels
+          merge-multiple: true
+      - uses: astral-sh/setup-uv@v10.3.3
+        with:
+          enable-cache: false
+      - name: List built wheels
+        run: ls -l wheels
+      # Keep pp73 fixed; the current 3.11 range excludes it while tracking newer patches.
+      - name: Install and test every target runtime
+        run: |
+          uv python install --upgrade pypy@3.11 pypy@3.12
+          for py in 3.10 3.11 3.12 3.13 3.14 3.14t 3.15 3.15t pypy@3.11.15 'pypy>=3.11.16,<3.12' pypy@3.12; do
+            echo "::group::$py"
+            uv sync --only-group test --python "$py"
+            uv pip install --only-binary :all: --no-index --find-links wheels resvg_py
+            uv run --no-sync pytest -v -x -rs
+            echo "::endgroup::"
+          done
+
+  wheel-coverage-windows:
+    name: wheel coverage (windows x64 target runtimes)
+    needs: [windows]
+    runs-on: windows-latest
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: actions/download-artifact@v8
+        with:
+          pattern: wheels-windows-x64-*
+          path: wheels
+          merge-multiple: true
+      - uses: astral-sh/setup-uv@v10.3.3
+        with:
+          enable-cache: false
+      - name: List built wheels
+        run: ls -l wheels
+      - name: Install and test every target runtime
+        run: |
+          for py in 3.10 3.11 3.12 3.13 3.14 3.14t 3.15 3.15t; do
+            echo "::group::$py"
+            uv sync --only-group test --python "$py"
+            uv pip install --only-binary :all: --no-index --find-links wheels resvg_py
+            uv run --no-sync pytest -v -x -rs
+            echo "::endgroup::"
+          done
+
+  wheel-coverage-windows-arm64:
+    name: wheel coverage (windows arm64 Python ${{ matrix.python }})
+    needs: [windows]
+    runs-on: windows-11-arm
+    defaults:
+      run:
+        shell: bash
+    strategy:
+      fail-fast: false
+      matrix:
+        # Windows ARM64 has no native CPython 3.10 runtime.
+        python: ["3.11", "3.12", "3.13", "3.14", "3.14t", "3.15", "3.15t"]
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: actions/download-artifact@v8
+        with:
+          pattern: wheels-windows-aarch64-*
+          path: wheels
+          merge-multiple: true
+      # uv has no native managed-Python downloads for Windows ARM64, so pin the target explicitly.
+      - uses: actions/setup-python@v7
+        with:
+          python-version: ${{ matrix.python }}
+          architecture: arm64
+          allow-prereleases: true
+      - uses: astral-sh/setup-uv@v10.3.3
+        with:
+          enable-cache: false
+      - name: List built wheels
+        run: ls -l wheels
+      - name: Install and test target runtime
+        run: |
+          uv sync --only-group test --python python
+          uv pip install --only-binary :all: --no-index --find-links wheels resvg_py
+          uv run --no-sync pytest -v -x -rs
+
+  wheel-coverage-macos:
+    name: wheel coverage (macos arm64 target runtimes)
+    needs: [macos]
+    runs-on: macos-latest
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: actions/download-artifact@v8
+        with:
+          pattern: wheels-macos-aarch64-*
+          path: wheels
+          merge-multiple: true
+      - uses: astral-sh/setup-uv@v10.3.3
+        with:
+          enable-cache: false
+      - name: List built wheels
+        run: ls -l wheels
+      - name: Install and test every target runtime
+        run: |
+          for py in 3.10 3.11 3.12 3.13 3.14 3.14t 3.15 3.15t; do
+            echo "::group::$py"
+            uv sync --only-group test --python "$py"
+            uv pip install --only-binary :all: --no-index --find-links wheels resvg_py
+            uv run --no-sync pytest -v -x -rs
+            echo "::endgroup::"
+          done
+
+  release:
+    name: Release
+    runs-on: ubuntu-latest
+    if: ${{ startsWith(github.ref, 'refs/tags/') }}
+    needs:
+      - wheel-coverage-linux
+      - wheel-coverage-windows
+      - wheel-coverage-windows-arm64
+      - wheel-coverage-macos
+      - musllinux
+      - android
+      - sdist
+    environment: pypi
+    permissions:
+      # Use to sign the release artifacts
+      id-token: write
+      # Used to upload release artifacts
+      contents: write
+      # Used to generate artifact attestation
+      attestations: write
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - name: Verify tag matches the package version
+        run: |
+          package_version=$(cargo metadata --locked --no-deps --format-version 1 | jq -r '.packages[] | select(.name == "resvg_py") | .version')
+          if [ "$GITHUB_REF_NAME" != "$package_version" ]; then
+            echo "::error::tag '$GITHUB_REF_NAME' does not match Cargo.toml version '$package_version'"
+            exit 1
+          fi
+      - uses: actions/download-artifact@v8
+      - name: Generate artifact attestation
+        uses: actions/attest-build-provenance@v4
+        with:
+          subject-path: |
+            wheels-*/*.whl
+            wheels-sdist/*.tar.gz
+      - name: Install uv
+        if: ${{ startsWith(github.ref, 'refs/tags/') }}
+        uses: astral-sh/setup-uv@v10.3.3
+      - name: Publish to PyPI
+        if: ${{ startsWith(github.ref, 'refs/tags/') }}
+        run: uv publish --trusted-publishing always 'wheels-*/*.whl' 'wheels-sdist/*.tar.gz'
+      - name: Upload to GitHub Release
+        uses: softprops/action-gh-release@v3
+        with:
+          files: |
+            wasm-wheels/*.whl
+          generate_release_notes: true
+          prerelease: ${{ contains(github.ref, 'alpha') || contains(github.ref, 'beta') }}
+
+  # TestPyPI files are immutable: each run needs a version not yet uploaded there.
+  testpypi:
+    name: TestPyPI rehearsal
+    runs-on: ubuntu-latest
+    if: ${{ github.event_name == 'workflow_dispatch' && inputs.testpypi }}
+    needs:
+      - wheel-coverage-linux
+      - wheel-coverage-windows
+      - wheel-coverage-windows-arm64
+      - wheel-coverage-macos
+      - musllinux
+      - android
+      - sdist
+    environment: testpypi
+    permissions:
+      id-token: write
+    steps:
+      - uses: actions/download-artifact@v8
+      - uses: astral-sh/setup-uv@v10.3.3
+      - name: Publish to TestPyPI
+        run: uv publish --trusted-publishing always --publish-url https://test.pypi.org/legacy/ 'wheels-*/*.whl' 'wheels-sdist/*.tar.gz'

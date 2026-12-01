@@ -59,7 +59,7 @@ A rewrite that fails a trusted check, leaves a P0 finding of its review open, or
 
 ## CI on the clean head
 
-When the rebuilt head has another tree than the candidate head, the same trusted job dispatches the project's required CI workflow on `riscv64`, if it accepts `workflow_dispatch`. It uses a separate `actions: write` token for the one fork, minted only for that attempt. Interrupted jobs are rerun.
+When the rebuilt head has another tree than the candidate head, the same trusted job dispatches the project's required CI workflow on `riscv64`, if it accepts `workflow_dispatch` and no job that writes would run on that dispatch (only a tag, a release, or a boolean input that defaults to false, which the dispatch never passes, gates such a job; `handoff.dispatch_refusal`). A workflow it does not dispatch is recorded with the reason, and the tracking issue shows it when CI on the clean head waits for a human. It uses a separate `actions: write` token for the one fork, minted only for that attempt. Interrupted jobs are rerun.
 
 When the clean head has the candidate head's tree, the CI evidence of the candidate head counts as CI on the clean head. A blocking CI failure on the clean head returns the contribution to development, with the failing evidence of the clean head recorded so the repair names the failing job. If the observed `riscv64` head is not the clean head, the contribution also returns to development. That head has no CI verdict, so the candidate head's evidence is kept. A `riscv64` that has moved, been deleted or been renamed when the package is about to be posted returns the contribution the same way, and no package is posted. The wait asks a human when that CI cannot run or does not complete within a bounded wait.
 
