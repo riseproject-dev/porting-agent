@@ -1,0 +1,220 @@
+{
+  "collected_at": "2026-12-01T12:42:42.758517+00:00",
+  "contribution_id": "linka-cloud--d2vm/7",
+  "data": {
+    "admission_class": "architecture_correctness",
+    "allowed_operations": [
+      "append",
+      "rewrite"
+    ],
+    "allowed_paths": [
+      ".goreleaser.yaml",
+      "Makefile",
+      "Dockerfile",
+      ".github/workflows/ci.yaml",
+      "e2e/e2e_test.go",
+      "config_test.go",
+      "README.md",
+      "docs/content/reference/*",
+      "builder.go",
+      "cmd/d2vm/flags.go",
+      "grub_efi.go",
+      "dockerfile.go",
+      "convert.go",
+      "templates/*",
+      "pkg/qemu/*",
+      "cmd/d2vm/run/qemu.go"
+    ],
+    "base_ref": "main",
+    "base_sha": "7184ff1d93728355fd8c12d75e11ac4b1ef2c6f0",
+    "context": {
+      "commit_rules": {
+        "body_line_max_length": null,
+        "body_required": false,
+        "max_commits": 1,
+        "signed_off_by_required": false,
+        "title_capitalization": "lower",
+        "title_max_length": null,
+        "title_prefix_required": false,
+        "title_prefixes": [
+          "feat:",
+          "fix:",
+          "docs:",
+          "chore:",
+          "tests:",
+          "actions:",
+          "goreleaser:",
+          "Makefile:",
+          "templates:",
+          "build:"
+        ],
+        "title_trailing_period": "forbidden"
+      },
+      "history": {
+        "evidence_id": "history-ae7cac907a2965cf0c1d7bd1c7fd6f07",
+        "path": ".state/evidence/history-ae7cac907a2965cf0c1d7bd1c7fd6f07.json",
+        "sha256": "d7366a134aac8ffd93c334f7467fd7da82ae3dbcc380c566fb1d5234d7ec04b2"
+      },
+      "reason_evidence": [
+        {
+          "evidence_id": "ci-1478286411-46645429975-1",
+          "kind": "ci",
+          "limitations": [
+            "see problems",
+            "job 'Test Templates (debian)' failed (failure)",
+            "job 'Test Templates (quay.io/centos/centos:stream)' did not execute (cancelled)",
+            "job 'Test Templates (rockylinux)' did not execute (cancelled)"
+          ],
+          "summary": ".github/workflows/ci.yaml run 46645429975 attempt 1: failed"
+        },
+        {
+          "data": {
+            "dependency_graph": {
+              "assessment": "The project graph does not contain d2vm: the identity-name search for \"d2vm\" or \"linka\" returns only two unrelated PyPI packages (adafruit-blinka, recordlinkage), and the exact-name and purl queries return no binding. The graph therefore provides no direct, transitive or reverse dependency edges for this project; this is a missing project, not an empty dependency graph, and no edge is inferred from it. The graph holds Debian-format (Ubuntu resolute), PyPI and Maven packages and no Go module graph. The dependency audit is taken from the checkout instead: go.mod lists 17 direct and 34 indirect Go modules, all pure Go, built with CGO_ENABLED=0, and the tree cross-compiles to linux/riscv64. The graph was used for what it does hold: the fourth query confirms that the run-time host tools the README and Dockerfile require (util-linux, udev, parted, kpartx, e2fsprogs, dosfstools, mount, tar, qemu-utils, cryptsetup-bin, docker.io, golang-go) and the guest and boot packages a riscv64 port needs (grub-common, grub2-common, grub-efi-riscv64, grub-efi-riscv64-bin, linux-image-virtual, linux-image-generic, qemu-system-riscv, qemu-system-misc, qemu-efi-riscv64, opensbi) all exist as riscv64 binary packages in Ubuntu resolute. extlinux is absent for riscv64 (amd64 only), consistent with the x86-only syslinux bootloader and the existing uname -m guard in the Dockerfile. Build versus run time: the Go modules are build dependencies; the listed host tools and docker are run-time dependencies; QEMU, OVMF and the riscv64 firmware are optional (d2vm run qemu and the e2e tests). Reverse dependenc…"
+            },
+            "proposal": {
+              "admission_class": "architecture_correctness",
+              "allowed_paths": [
+                ".goreleaser.yaml",
+                "Makefile",
+                "Dockerfile",
+                ".github/workflows/ci.yaml",
+                "e2e/e2e_test.go",
+                "config_test.go",
+                "README.md",
+                "docs/content/reference/*",
+                "builder.go",
+                "cmd/d2vm/flags.go",
+                "grub_efi.go",
+                "dockerfile.go",
+                "convert.go",
+                "templates/*",
+                "pkg/qemu/*",
+                "cmd/d2vm/run/qemu.go"
+              ],
+              "architecture_precedent": "Nearest precedent: arm64 (PR #44). Rows to follow: goarch \"- arm64\" in .goreleaser.yaml; case \"linux/arm64\", \"linux/aarch64\" in builder.go and cmd/d2vm/flags.go; the uname -m ARCH expressions in templates/debian.Dockerfile and templates/ubuntu.Dockerfile; case \"arm64\"/\"aarch64\" in pkg/qemu/qemu.go and cmd/d2vm/run/qemu.go. CI topology: shared host. All jobs run on ubuntu-latest and Linux architectures are not split across runners; docker/setup-qemu-action is already installed for emulation and arm64 has no CI row at all. Recommendation: keep the shared ubuntu-latest host and exercise riscv64 through the existing QEMU setup (cross-platform docker build with --platform linux/riscv64 and a qemu-system-riscv64 boot in e2e). ubuntu-24.04-riscv is not recommended: there is no native per-archite…",
+              "decision": "develop",
+              "fork_guards": "None. No job has a github.repository condition. Docker Hub login, GPG import and release steps are conditioned on tag refs or refs/heads/main, and the workflow only triggers on v* tags and pull requests to main, so a pull request in a fork runs tests, e2e, docs-up-to-date, build (snapshot) and build-image without secrets. Tests, template tests and e2e are skipped by a git diff guard unless the last commit changes Go files or templates. The workflow uses linka-cloud/free-disk-space@main, an unpinned action from the same organization.",
+              "path_coverage": [
+                {
+                  "area": "build",
+                  "assessment": ".goreleaser.yaml holds the goarch list (amd64, arm64) used by make build-snapshot, make build and make release; riscv64 is added there. Makefile: the .build target is architecture neutral (CGO_ENABLED=0 go build); GORELEASER_URL is fixed to the Linux x86_64 tarball, which is correct for the x86 CI host and only matters when releasing from a riscv64 machine; the e2e target may need a platform argument. Dockerfile: builder golang:1.25, runtime ubuntu:20.04 and docker:dind all list linux/riscv64 and extlinux is already guarded by uname -m, so it is expected to build unchanged; it is listed in ca…",
+                  "paths": [
+                    ".goreleaser.yaml",
+                    "Makefile",
+                    "Dockerfile"
+                  ]
+                },
+                {
+                  "area": "test",
+                  "assessment": "e2e/e2e_test.go converts images through the Docker image and boots them with pkg/qemu using OVMF for EFI; a riscv64 case needs a platform argument, the riscv64 firmware and a longer boot timeout under emulation. config_test.go (TestConfig) renders and builds the templates for docker.Pull(Arch) and may need a riscv64-capable image list. ci.yaml carries the e2e and template matrices and the apt package list (qemu-system, ovmf) that a riscv64 e2e entry extends (qemu-efi-riscv64 or u-boot-qemu, opensbi). Makefile e2e passes -images only. docker_image_test.go hardcodes linux/amd64 for a scratch te…",
+                  "paths": [
+                    "e2e/e2e_test.go",
+                    "config_test.go",
+                    ".github/workflows/ci.yaml",
+                    "Makefile"
+                  ]
+                },
+                {
+                  "area": "release",
+                  "assessment": "The release job of ci.yaml (tag v*) runs make release, which runs goreleaser with .goreleaser.yaml: adding riscv64 to goarch makes the tag build publish a linux_riscv64 archive, checksum and signature with no workflow change (goreleaser skips os/arch pairs Go does not support, to be confirmed with make build-snapshot in the build job, which runs on pull requests). The brews section generates the Homebrew formula from amd64 and arm64 archives; the worker must confirm in snapshot mode that an extra linux riscv64 archive does not break it. The release-image job pushes a single amd64 image and is…",
+                  "paths": [
+                    ".goreleaser.yaml",
+                    ".github/workflows/ci.yaml"
+                  ]
+                },
+                {
+                  "area": "packaging",
+                  "assessment": "Packaging is the goreleaser archive definition (name template with Os and Arch, completions, LICENCE, README) and the Dockerfile of the linkacloud/d2vm image. The archive template already handles any GOARCH. The image is published for amd64 only, with no multi-architecture manifest even for arm64, so a riscv64 image is out of scope; the Dockerfile is listed only so that it stays buildable on riscv64. go.mod is the module metadata and needs no change. The Homebrew formula lives in linka-cloud/homebrew-tap and is generated.",
+                  "paths": [
+                    ".goreleaser.yaml",
+                    "Dockerfile"
+                  ]
+                },
+                {
+                  "area": "documentation",
+                  "assessment": "README.md embeds the --platform and --bootloader help text and an install snippet that maps uname -m to amd64 or arm64; docs/content/index.md is a symlink to README.md. docs/content/reference is generated by make cli-docs and checked by the docs-up-to-date job, so changed flag help (supported platforms, default bootloader per platform, --arch examples) must be regenerated in the same commit, as PR #44 did.",
+                  "paths": [
+                    "README.md",
+                    "docs/content/reference/*"
+                  ]
+                },
+                {
+                  "area": "native_sources",
+                  "assessment": "Architecture switches: builder.go NewBuilder maps the platform to the grub arch (x86_64, arm64) and rejects others; cmd/d2vm/flags.go validateFlags does the same and picks the default bootloader (grub-efi only on non-x86); grub_efi.go passes --target=<arch>-efi (riscv64-efi exists in GRUB 2.12). templates/debian.Dockerfile and ubuntu.Dockerfile choose packages with uname -m (amd64 else arm64) and debian hardcodes linux-image-amd64; templates/alpine.Dockerfile installs linux-virt, absent on Alpine riscv64; templates/centos.Dockerfile hardcodes grub2-efi-x64 and its base images have no riscv64 …",
+                  "paths": [
+                    "builder.go",
+                    "cmd/d2vm/flags.go",
+                    "grub_efi.go",
+                    "dockerfile.go",
+                    "convert.go",
+                    "templates/*",
+                    "pkg/qemu/*",
+                    "cmd/d2vm/run/qemu.go"
+                  ]
+                }
+              ],
+              "risks": [
+                "The maintainer has never been asked about RISC-V; he may consider it out of his support matrix. Mitigation: the patch mirrors his own arm64 commit and keeps existing behavior unchanged.",
+                "He requires e2e coverage, but emulated riscv64 e2e on ubuntu-latest is slow: the guest image build runs under qemu-user and the boot under TCG, while the e2e test cancels after 2 minutes. The riscv64 case may need a longer timeout and a reduced image list.",
+                "goreleaser is pinned to v1.10.1 (2022). Its handling of a riscv64 goarch with windows and darwin goos and with the brews section must be confirmed by make build-snapshot and make release-snapshot; if the brew step rejects the extra archive, the build may need an ignore entry or the formula a filter.",
+                "RISC-V UEFI boot in QEMU needs firmware that the current qemu package options (a single -bios path) may not express; pkg/qemu may need a small option for pflash or a kernel image.",
+                "Alpine has no linux-virt for riscv64, and Debian 12 and the RHEL family images have no riscv64 build, so riscv64 support covers a subset of the distributions; this must be documented rather than worked around.",
+                "The maintainer asks for a cryptographically signed commit; the submission must be able to provide a verified signature.",
+                "Upstream activity is low (last commit May 2026, CI idle since); review may take time."
+              ],
+              "target_matrix": "Host: a linux/riscv64 d2vm release binary (static, Go 1.25, RVA20U64 baseline). Guest platform linux/riscv64 with the grub-efi bootloader only (as arm64), for the distributions that publish riscv64 images, kernels and GRUB: Ubuntu 24.04 (and 22.04), Debian 13, Alpine 3.23 (linux-lts). CentOS, Rocky and AlmaLinux stay amd64/arm64 only. d2vm run qemu gains a riscv64 architecture (machine virt, UEFI firmware from qemu-efi-riscv64 or U-Boot from u-boot-qemu). Hetzner and VirtualBox runners are not applicable."
+            }
+          },
+          "evidence_id": "plan-linka-cloud--d2vm--7-r0",
+          "kind": "plan",
+          "limitations": [],
+          "reference": {
+            "path": ".state/evidence/plan-linka-cloud--d2vm--7-r0.json",
+            "sha256": "bdb8791d0f56912cae9aa643c2d2f4f24ea9eb7a1a19cd1c9e9565f678a4a4d8"
+          },
+          "summary": "Planning complete for linka-cloud/d2vm: decision develop, class architecture_correctness. d2vm (Go CLI, one maintainer) has no riscv64 support and no upstream riscv64 issue or pull request. Releases ship amd64 and arm64 binaries (goreleaser) and an amd64-only Docker image. The pure Go tree already cross-compiles to linux/riscv64, but the platform validation (builder.go, cmd/d2vm/flags.go), the Dockerfile templates, the QEMU runner and the goreleaser goarch list only know amd64 and arm64, so a riscv64 binary rejects its own default platform. The plan follows the arm64 precedent (PR #44): add linux/riscv64 with grub-efi, per-architecture template packages, a QEMU riscv64 case, the goreleaser riscv64 target, regenerated CLI docs and e2e coverage on the existing ubuntu-latest plus QEMU host, as one squashed commit. No ecosystem report exists and the project graph does not contain the project; both absences are documented."
+        }
+      ],
+      "requested_at": "2026-12-01T12:42:42.758517+00:00",
+      "tracking_issue": {
+        "description": "### Upstream repository\n\nhttps://github.com/linka-cloud/d2vm\n\n### Packages\n\n_No response_\n\n### Upstream target branch\n\n_No response_\n\n### Additional notes\n\n_No response_\n\n---\n_Generated by [Claude Code](https://claude.ai/code)_",
+        "description_digest": "30825dadc6ae4795fbffdcb69ebbf2d4e00cfddf256c393dfad4a84bddc37d96",
+        "id": 6702579416,
+        "number": 7,
+        "url": "https://github.com/riseproject-dev/porting-agent/issues/7"
+      }
+    },
+    "contribution_id": "linka-cloud--d2vm/7",
+    "dedupe_key": "linka-cloud--d2vm/7@g0.r2:development_repair",
+    "distributions": [],
+    "expected_head": "de00de784a862929ac137c0187118d8473032d04",
+    "feedback_evidence_ids": [],
+    "fork": "riseproject-upstreaming/d2vm",
+    "fork_name": "d2vm",
+    "fork_repository_id": 1478286411,
+    "generation": 0,
+    "instructions": "Diagnose the failing fork CI identified by reason_ids on the expected head and propose a focused fix within scope. Review the committed series with the review loop of the worker prompt before you return it. Return the proposal and patch series as the artifact.",
+    "legacy_scope_extension": false,
+    "reason_ids": [
+      "ci-1478286411-46645429975-1",
+      "plan-linka-cloud--d2vm--7-r0"
+    ],
+    "ref": "riscv64-dev",
+    "review_scope_extension": false,
+    "revision": 2,
+    "task": "development_repair",
+    "tracking_issue": 7,
+    "upstream": "linka-cloud/d2vm",
+    "upstream_facing": false,
+    "upstream_repository_id": 483227586
+  },
+  "digests": {
+    "task_id": "ae7cac907a2965cf0c1d7bd1c7fd6f073ed624b045e11000e086556e049acc72"
+  },
+  "evidence_id": "task-ae7cac907a2965cf0c1d7bd1c7fd6f07",
+  "kind": "task",
+  "policy_version": "2026-11-18.1-proposed",
+  "schema_version": 1,
+  "summary": "Task file of the development_repair task linka-cloud--d2vm/7@g0.r2:development_repair"
+}

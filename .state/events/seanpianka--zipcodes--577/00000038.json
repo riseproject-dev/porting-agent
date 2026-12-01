@@ -1,0 +1,29 @@
+{
+  "at": "2026-12-01T12:42:42.758517+00:00",
+  "cause": {
+    "id": "op-a38cc0ed02bfbb73bb1afbb3",
+    "type": "tick"
+  },
+  "contribution_id": "seanpianka--zipcodes/577",
+  "details": {
+    "attempt": 1,
+    "charged": [
+      "operation_launch"
+    ],
+    "from_state": "development.fix_needed",
+    "kind": "dev_pr_create",
+    "operation": "op-a38cc0ed02bfbb73bb1afbb3",
+    "to_state": "development.fix_needed",
+    "verb": "launch_development_pr"
+  },
+  "from": {},
+  "kind": "launch_development_pr",
+  "revision_bumped": false,
+  "run": {
+    "attempt": 1,
+    "id": 46648622768
+  },
+  "schema_version": 1,
+  "sequence": 38,
+  "to": {}
+}
