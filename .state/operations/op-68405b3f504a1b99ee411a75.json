@@ -2,8 +2,16 @@
   "capacity_reservation": null,
   "contribution_id": "seanpianka--zipcodes/577",
   "created_at": "2026-12-01T17:18:08.160704+00:00",
-  "discovery": [],
+  "discovery": [
+    {
+      "at": "2026-12-01T17:19:54.470935+00:00",
+      "detail": "new attempts read back on 39598ae2a3097d4dcbca1e3016b8007273c64a5c",
+      "result": "confirmed"
+    }
+  ],
   "external_ids": {
+    "attempt:46697591275": 2,
+    "ci_rerun_run_id": "46701643826",
     "launch_attempts": 1
   },
   "kind": "ci_rerun",
@@ -19,12 +27,12 @@
   "resolution": null,
   "revision": 14,
   "schema_version": 1,
-  "status": "planned",
+  "status": "confirmed",
   "target": {
     "expected_head": "39598ae2a3097d4dcbca1e3016b8007273c64a5c",
     "ref": "riscv64-dev",
     "repository": "riseproject-upstreaming/zipcodes",
     "repository_id": 1478402018
   },
-  "updated_at": "2026-12-01T17:18:08.160704+00:00"
+  "updated_at": "2026-12-01T17:19:54.470935+00:00"
 }
