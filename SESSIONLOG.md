@@ -257,3 +257,4 @@ One bullet per commit, oldest first: what changed and how.
 - Rendered the question of an `answer_question` entry on the tracking issue as readable, escaped prose in full instead of a cut code span, with its options split into one list item each (`(a)`, `(b)`, ...), mentions and issue references held in code spans
 - `collect.Api` now retries reads GitHub answers with 502, 503 or 504 and re-reads a list whose pages keep failing with pages of 25 items, because the 100-item jobs page of a wide-matrix run failed with HTTP 502 on every tick and the contribution was skipped indefinitely.
 - Added a rule to `AGENTS.md` that `.state/`, committed on a git branch of this repository, is the ledger of the pipeline and must remain it, without fixing what the ledger records.
+- Made the `AGENTS.md` rule against naming an AI, assistant or tool in a commit absolute, covering author, committer, subject, body and every trailer, with a check of the full commit before each push.
