@@ -1,0 +1,28 @@
+{
+  "at": "2026-12-01T12:46:59.601260+00:00",
+  "cause": {
+    "id": "op-0b270b84d21a82930a929d28",
+    "type": "tick"
+  },
+  "contribution_id": "baseplate-admin--resvg-py/583",
+  "details": {
+    "attempt": 1,
+    "charged": [
+      "operation_launch"
+    ],
+    "from_state": "provisioning.idle",
+    "operation": "op-0b270b84d21a82930a929d28",
+    "to_state": "provisioning.idle",
+    "verb": "start_operation"
+  },
+  "from": {},
+  "kind": "start_operation",
+  "revision_bumped": false,
+  "run": {
+    "attempt": 1,
+    "id": 46649320522
+  },
+  "schema_version": 1,
+  "sequence": 4,
+  "to": {}
+}
