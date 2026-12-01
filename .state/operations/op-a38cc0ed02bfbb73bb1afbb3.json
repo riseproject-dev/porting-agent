@@ -2,10 +2,19 @@
   "capacity_reservation": null,
   "contribution_id": "seanpianka--zipcodes/577",
   "created_at": "2026-12-01T12:23:06.035753+00:00",
-  "discovery": [],
+  "discovery": [
+    {
+      "at": "2026-12-01T12:44:44.893330+00:00",
+      "detail": "development PR 2 verified",
+      "result": "confirmed"
+    }
+  ],
   "external_ids": {
+    "development_pr_run_id": "46648956464",
     "launch_attempts": 1,
-    "launch_refunded": 1
+    "launch_refunded": 1,
+    "pr_id": 5585922807,
+    "pr_number": 2
   },
   "kind": "dev_pr_create",
   "operation_id": "op-a38cc0ed02bfbb73bb1afbb3",
@@ -21,7 +30,7 @@
   "resolution": null,
   "revision": 10,
   "schema_version": 1,
-  "status": "planned",
+  "status": "confirmed",
   "target": {
     "base_sha": "6a1a2a8d4438c71fcb43b4bbc35e1dcb814a2719",
     "expected_head": "8930ff2d2460123e70384709653e13c1a73ff42d",
@@ -29,5 +38,5 @@
     "repository": "riseproject-upstreaming/zipcodes",
     "repository_id": 1478402018
   },
-  "updated_at": "2026-12-01T12:42:42.758517+00:00"
+  "updated_at": "2026-12-01T12:44:44.893330+00:00"
 }
