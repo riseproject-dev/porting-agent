@@ -1,7 +1,7 @@
 {
   "active_operation_id": null,
   "active_task": null,
-  "activity": "waiting_ci",
+  "activity": "waiting_human",
   "admission_class": "configuration_integration",
   "admission_override": null,
   "automatic_refresh_used": true,
@@ -51,7 +51,13 @@
   "paused_by": null,
   "paused_reason": null,
   "pending_feedback_evidence_ids": [],
-  "pending_human_action": null,
+  "pending_human_action": {
+    "counter": "interrupted_reruns",
+    "escalated_at": null,
+    "kind": "ci_interrupted",
+    "reminded_at": null,
+    "requested_at": "2026-12-01T18:03:00.854648+00:00"
+  },
   "pending_publication": null,
   "phase": "development",
   "plan_evidence_id": "plan-seanpianka--zipcodes--577-r12",
@@ -112,7 +118,7 @@
     "number": 577,
     "url": "https://github.com/riseproject-dev/porting-agent/issues/577"
   },
-  "updated_at": "2026-12-01T17:48:03.044117+00:00",
+  "updated_at": "2026-12-01T18:03:00.854648+00:00",
   "upstream": {
     "base_ref": "master",
     "base_sha": "6a1a2a8d4438c71fcb43b4bbc35e1dcb814a2719",

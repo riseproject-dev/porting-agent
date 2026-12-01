@@ -20,8 +20,8 @@
         "conclusion": "cancelled",
         "executed": false,
         "interrupted": true,
-        "job_id": 142836745515,
-        "name": "python (macos-latest, 3.10)",
+        "job_id": 142856433656,
+        "name": "python (macos-latest, 3.13)",
         "runner_labels": [
           "macos-latest"
         ],
@@ -31,8 +31,8 @@
         "conclusion": "cancelled",
         "executed": false,
         "interrupted": true,
-        "job_id": 142836746149,
-        "name": "python (macos-latest, 3.13)",
+        "job_id": 142856434085,
+        "name": "python (macos-latest, 3.10)",
         "runner_labels": [
           "macos-latest"
         ],
@@ -41,27 +41,7 @@
       {
         "conclusion": "success",
         "executed": true,
-        "job_id": 142836747677,
-        "name": "python (ubuntu-latest, 3.10)",
-        "runner_labels": [
-          "ubuntu-latest"
-        ],
-        "status": "completed"
-      },
-      {
-        "conclusion": "success",
-        "executed": true,
-        "job_id": 142836748312,
-        "name": "python (windows-latest, 3.10)",
-        "runner_labels": [
-          "windows-latest"
-        ],
-        "status": "completed"
-      },
-      {
-        "conclusion": "success",
-        "executed": true,
-        "job_id": 142836817929,
+        "job_id": 142856435989,
         "name": "python (windows-latest, 3.13)",
         "runner_labels": [
           "windows-latest"
@@ -71,7 +51,7 @@
       {
         "conclusion": "success",
         "executed": true,
-        "job_id": 142836817939,
+        "job_id": 142856436735,
         "name": "rust",
         "runner_labels": [
           "ubuntu-latest"
@@ -81,10 +61,30 @@
       {
         "conclusion": "success",
         "executed": true,
-        "job_id": 142836850734,
+        "job_id": 142856501971,
+        "name": "python (ubuntu-latest, 3.10)",
+        "runner_labels": [
+          "ubuntu-latest"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 142856520484,
         "name": "python (ubuntu-latest, 3.13)",
         "runner_labels": [
           "ubuntu-latest"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 142856549698,
+        "name": "python (windows-latest, 3.10)",
+        "runner_labels": [
+          "windows-latest"
         ],
         "status": "completed"
       }
@@ -98,15 +98,15 @@
     "workflow_path": ".github/workflows/riscv64-validation.yml",
     "workflow_sha": null
   },
-  "collected_at": "2026-12-01T17:46:07.720395+00:00",
+  "collected_at": "2026-12-01T18:03:00.854648+00:00",
   "contribution_id": "seanpianka--zipcodes/577",
   "debug_present": false,
   "evidence_id": "ci-1478402018-46697591302-1",
   "kind": "ci",
   "limitations": [
     "see problems",
-    "job 'python (macos-latest, 3.10)' did not execute (cancelled)",
-    "job 'python (macos-latest, 3.13)' did not execute (cancelled)"
+    "job 'python (macos-latest, 3.13)' did not execute (cancelled)",
+    "job 'python (macos-latest, 3.10)' did not execute (cancelled)"
   ],
   "policy_version": "2026-11-18.1-proposed",
   "schema_version": 1,
