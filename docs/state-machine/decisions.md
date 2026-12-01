@@ -3374,3 +3374,20 @@ flowchart TB
     development_waiting_ci ==>|require_head_ci| development_waiting_human
     development_waiting_human -->|resume_ci<br/>/upstreaming resume| development_waiting_ci
 ```
+
+### CI that never starts on a development PR
+
+What happens when no workflow run ever appears for the head of a development PR?
+
+**Change.** Nothing noticed it: `development.waiting_ci` had no deadline, and two contributions waited a day, one whose PR base no `pull_request` branch filter named, one whose only workflow the fork check disabled. `require_head_ci` now also applies when no workflow run exists for the head 2 hours (`lifecycle.HEAD_CI_START_HOURS`) after the record last changed, with no open operation, and its event names the workflows of the fork, the ones the pipeline disables and why, and the trigger filters that skip the base. The pending action stays `head_ci_missing`: the cause and the resume are the same (a human fixes the workflow or the trigger and resumes), so no new action or row is needed. The clock is the record's `updated_at`, so the confirmation of the PR, a resume and a record migration each count the wait again.
+
+```mermaid
+flowchart TB
+    subgraph development["development"]
+        development_waiting_ci["development.waiting_ci"]
+        development_waiting_human["development.waiting_human"]
+    end
+
+    development_waiting_ci ==>|require_head_ci| development_waiting_human
+    development_waiting_human -->|resume_ci<br/>/upstreaming resume| development_waiting_ci
+```

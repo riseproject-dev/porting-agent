@@ -880,9 +880,16 @@ HEAD_FAILED = "an executed blocking failure on the exact head"
 HEAD_NOT_FAILED = "no executed blocking failure on the exact head"
 # Every workflow run on the exact head is complete and CI still establishes
 # no verdict: a job a recorded contract requires is absent, or no job
-# executed. No later observation changes that, so a human is asked.
-HEAD_CI_MISSING = ("every workflow run on the exact head is complete, and CI establishes no "
-                   "verdict: a job the recorded contract requires is absent, or no job executed")
+# executed. No later observation changes that, so a human is asked. So is
+# CI that never starts: no workflow run exists for the head this long after
+# the record last changed in `development.waiting_ci` (its development PR
+# was confirmed, a resume, a record migration), when a disabled workflow or
+# a trigger filter that skips the PR's base keeps CI from running.
+HEAD_CI_START_HOURS = 2
+HEAD_CI_MISSING = ("CI on the exact head establishes no verdict and waiting changes nothing: "
+                   "every workflow run on it is complete (a job the recorded contract requires "
+                   "is absent, or no job executed), or no workflow run exists for it "
+                   f"{HEAD_CI_START_HOURS} hours after the record last changed in the wait")
 HEAD_CI_MISSING_ACTION = "head_ci_missing"
 # The outcomes of the submission rewrite task: the trusted deterministic
 # check of the rewrite, and the review loop the worker ran on it.
@@ -1376,12 +1383,18 @@ LIFECYCLE: dict[str, State] = {
                 (HEAD_CI_MISSING,),
                 _E(sets=(f"pending_human_action={HEAD_CI_MISSING_ACTION}",)),
                 description="CI on the exact head is complete and cannot establish a verdict, "
-                            "so waiting longer changes nothing: the pending action names the "
-                            "problems (a job the recorded contract requires is absent, or no "
-                            "job executed), and a human fixes the cause (the contract, the "
-                            "workflow, or the CI run) and resumes, which observes CI on the "
-                            "head again. Runs still in progress, and a head with no run yet, "
-                            "keep the wait."),
+                            "or no workflow run exists for the head "
+                            f"{HEAD_CI_START_HOURS} hours after the record last changed in "
+                            "the wait (a workflow of the fork is disabled, or its trigger "
+                            "filters skip the development PR's base), so waiting longer "
+                            "changes nothing: the pending action names the problems (a job "
+                            "the recorded contract requires is absent, no job executed, or "
+                            "which workflows exist, which are disabled and why, and which "
+                            "filters skip the base), and a human fixes the cause (the "
+                            "contract, the workflow, or the CI run) and resumes, which "
+                            "observes CI on the head again, with the wait for a first run "
+                            "counted from the resume. Runs still in progress, and a head "
+                            "with no run for less than that, keep the wait."),
             ("launch_development_pr", SELF): _LAUNCH_DEVELOPMENT_PR,
             ("confirm_development_pr", SELF): _CONFIRM_DEVELOPMENT_PR,
             ("exhaust_development_pr_launches", "development.waiting_human"): Transition(

@@ -321,7 +321,13 @@ def _observed(event: dict) -> str:
     if kind == "accept_clean_head_ci":
         clean = details.get("clean_head") or details.get("head")
         parts.append(f"Clean head: {_head(clean)}; CI of {_head(details.get('head'))}.")
-    if kind == "require_head_ci":
+    if kind == "require_head_ci" and details.get("silent_hours"):
+        parts.append(f"No workflow run exists for {_head(details.get('head'))} "
+                     f"{_quotable(details['silent_hours'], 4)} hours after its development PR "
+                     "showed it. " + " ".join(_silent_ci_bullets(details)) + " Correct the "
+                     "cause (enable or gate the workflow, or its trigger), then post "
+                     "`/upstreaming resume`, or `/upstreaming park`.")
+    elif kind == "require_head_ci":
         problems = "; ".join(f"`{_quotable(p, 200)}`" for p in (details.get("problems") or [])[:5]
                              if isinstance(p, str))
         parts.append(f"CI on {_head(details.get('head'))} is complete and establishes no "
@@ -840,6 +846,29 @@ def _repo_link(name: str) -> str:
     return f"[`{name}`](https://github.com/{name})"
 
 
+def _silent_ci_bullets(details: dict) -> list[str]:
+    """The two bullets of a CI that never started (`require_head_ci` with
+    `silent_hours`): the workflows of the fork with their state and why the
+    pipeline disables one, and the trigger filters that skip the base of the
+    development PR."""
+    workflows = [w for w in (details.get("workflows") or []) if isinstance(w, dict)][:6]
+    base = _quotable(details.get("base_ref"), 60)
+    if not workflows:
+        return ["The workflows of the fork could not be read."]
+    names = []
+    for w in workflows:
+        name = f"`{_quotable(w.get('path', '').rsplit('/', 1)[-1], 60)}`"
+        if w.get("disabled_because"):
+            names.append(f"{name} disabled: {_quotable(w['disabled_because'], 120)}")
+        else:
+            names.append(f"{name} {_quotable(w.get('state'), 20)}")
+    skipped = [f"`{_quotable(w.get('path', '').rsplit('/', 1)[-1], 60)}`: "
+               f"{_quotable(w['trigger'], 120)}" for w in workflows if w.get("trigger")]
+    return [("Workflows: " + "; ".join(names) + ".")[:600],
+            (f"Filters that skip the base `{base}`: " + "; ".join(skipped) + "." if skipped
+             else f"No trigger filter skips the base `{base}`.")[:600]]
+
+
 def _fork_clash_entry(details: dict, upstream) -> tuple[str, str, list[str]] | None:
     """The short entry of a fork that clashes with the approved upstream:
     what it is, what to do, and at most two bullets. Only the validated
@@ -1054,6 +1083,11 @@ def _entry(event: dict, record: dict) -> tuple[str, str, list[str], str | None]:
                         if isinstance(details.get("count"), int) else "The task could not be started.")
         elif kind == "require_release_intervention":
             what = "The release of this contribution cannot be checked."
+        elif pending == "head_ci_missing" and details.get("silent_hours") and not reminder:
+            what = (f"No CI ran on the development PR in "
+                    f"{_quotable(details['silent_hours'], 4)} hours.")
+            action = "Enable or fix the workflow on the fork, then post {resume}, or {park} to stop."
+            bullets += _silent_ci_bullets(details)
         clash = _fork_clash_entry(details, (record.get("upstream") or {}).get("full_name")) \
             if pending == PROVISIONING_FAILED else None
         if clash:

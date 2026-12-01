@@ -508,6 +508,50 @@ def dispatch_problem(workflow: dict, text: str) -> str | None:
     return workflow_problem(workflow, text, DISPATCH_GATE_EVENTS)
 
 
+
+# The `pull_request` types that a development PR's opening, a push to it
+# and its reopening cause (GitHub's default when a workflow names none).
+PR_TYPES = ("opened", "synchronize", "reopened")
+
+
+def _branch_matches(pattern, name: str) -> bool:
+    """Whether a branch filter pattern matches ``name`` (`*` and `**` as any
+    text, `?` one character); a pattern that is not text never does."""
+    if not isinstance(pattern, str):
+        return False
+    regex = re.escape(pattern).replace(r"\*\*", ".*").replace(r"\*", "[^/]*").replace(r"\?", ".")
+    return re.fullmatch(regex, name) is not None
+
+
+def pull_request_mismatch(workflow: dict, base_ref: str) -> str | None:
+    """Why a development PR into ``base_ref`` does not trigger the workflow
+    by `pull_request`, or ``None`` when it may: no `pull_request` trigger, a
+    `branches` filter that does not name the base, a `branches-ignore` that
+    does, or `types` without the opening, push or reopening of a PR."""
+    events = triggers(workflow)
+    if "pull_request" not in events:
+        return "no pull_request trigger"
+    spec = events["pull_request"]
+    if not isinstance(spec, dict):
+        return None
+    listed = spec.get("branches")
+    if listed is not None:
+        listed = listed if isinstance(listed, list) else [listed]
+        if not any(_branch_matches(b, base_ref) for b in listed):
+            return f"pull_request branches {', '.join(map(str, listed))[:80]} skip {base_ref}"
+    ignored = spec.get("branches-ignore")
+    if ignored is not None:
+        ignored = ignored if isinstance(ignored, list) else [ignored]
+        if any(_branch_matches(b, base_ref) for b in ignored):
+            return f"pull_request branches-ignore names {base_ref}"
+    types = spec.get("types")
+    if types is not None:
+        types = types if isinstance(types, list) else [types]
+        if not set(PR_TYPES) & set(map(str, types)):
+            return f"pull_request types {', '.join(map(str, types))[:60]} skip a new PR"
+    return None
+
+
 def _workflow_unsafe(workflow: dict, text: str) -> bool:
     return workflow_problem(workflow, text) is not None
 

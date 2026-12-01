@@ -844,8 +844,95 @@ def _observe_development(api: collect.Api, obs: Observation, entry: dict, rec: d
             case engine.Bug(refused):
                 raise engine.TransitionRefused(refused, ("observe_ci", "_observe_development"))
         return
+    if verdict.state == "missing" and ev is None and not ops and cur["fork"].get("pr_number") \
+            and not any(r["head_sha"] == head for r in snap.runs) and ci_silent(cur, now):
+        # No workflow run exists for the head long after its development PR
+        # showed it: a disabled workflow, or a trigger filter that skips the
+        # PR's base, keeps CI from starting, so a human is asked.
+        workflows = fork_workflows(api, cur, head)
+        match engine.dispatch(engine.try_apply_transition(
+                cur, "require_head_ci", policy=policy, now=now,
+                cause_id=f"ci-silent-{head[:12]}-r{cur['revision']}",
+                facts={"head_ci_missing"},
+                details={"head": head, "problems": [p[:300] for p in verdict.problems[:10]],
+                         "silent_hours": lifecycle.HEAD_CI_START_HOURS,
+                         "base_ref": cur["upstream"].get("base_ref"), "workflows": workflows}),
+                ("observe_ci", "_observe_development")):
+            case engine.Applied() as out:
+                _stage(obs, out)
+                entry["waiting_for_human"] = lifecycle.HEAD_CI_MISSING_ACTION
+            case engine.Skip(refused):
+                _deferred(entry, refused)
+            case engine.Bug(refused):
+                raise engine.TransitionRefused(refused, ("observe_ci", "_observe_development"))
+        return
     if verdict.state == "access_wait":
         entry["note"] = "a CI run waits for approval; CI is read again"
+
+
+def ci_silent(record: dict, now: str) -> bool:
+    """Whether ``lifecycle.HEAD_CI_START_HOURS`` have passed since the record
+    last changed (`updated_at`): its development PR was confirmed, a resume,
+    or a record migration, so a resume or a migration counts the wait again."""
+    from datetime import datetime, timedelta
+
+    since = record.get("updated_at")
+    if not isinstance(since, str):
+        return False
+    return datetime.fromisoformat(now) - datetime.fromisoformat(since) \
+        >= timedelta(hours=lifecycle.HEAD_CI_START_HOURS)
+
+
+# The bound of the workflows the alert of a silent CI names.
+MAX_ALERT_WORKFLOWS = 10
+
+
+def fork_workflows(api: collect.Api, record: dict, head: str) -> list[dict]:
+    """The workflows of the fork at ``head`` for the alert of a silent CI,
+    each with its path, its Actions state, why the pipeline disables it
+    (``provisioning.workflow_problem``) and why a development PR into the
+    upstream base does not trigger it (``provisioning.pull_request_mismatch``),
+    bounded; an empty list when they cannot be read."""
+    import base64
+    import urllib.parse
+
+    import yaml
+
+    import provisioning
+
+    fork = record["fork"]["name"]
+    base = record["upstream"].get("base_ref") or ""
+    try:
+        listed = api.get(f"/repos/{fork}/contents/.github/workflows?ref={head}")
+        inventory = api.get(f"/repos/{fork}/actions/workflows?per_page=100")
+    except collect.CollectError:
+        return []
+    states = {w.get("path"): w.get("state") for w in (inventory or {}).get("workflows", [])
+              if isinstance(w, dict)}
+    out = []
+    for item_entry in (listed if isinstance(listed, list) else [])[:MAX_ALERT_WORKFLOWS]:
+        path = item_entry.get("path") if isinstance(item_entry, dict) else None
+        if not isinstance(path, str) or not path.endswith((".yml", ".yaml")):
+            continue
+        item = {"path": isolation.clean_text(path, 120),
+                "state": isolation.clean_text(str(states.get(path) or "unregistered"), 40)}
+        try:
+            data = api.get(f"/repos/{fork}/contents/{urllib.parse.quote(path, safe='/')}?ref={head}")
+            text = base64.b64decode(data["content"]).decode()
+            workflow = yaml.safe_load(text) if len(text) <= 1024 * 1024 else None
+        except (collect.CollectError, KeyError, TypeError, ValueError, yaml.YAMLError):
+            workflow = None
+        if not isinstance(workflow, dict):
+            item["unread"] = True
+        else:
+            problem = provisioning.workflow_problem(workflow, text)
+            if problem:
+                item["disabled_because"] = isolation.clean_text(problem, 200)
+            mismatch = provisioning.pull_request_mismatch(workflow, base)
+            if mismatch:
+                item["trigger"] = isolation.clean_text(mismatch, 200)
+        out.append(item)
+    return out
 
 
 def _ci_complete(snap: collect.CiSnapshot, head: str) -> bool:
