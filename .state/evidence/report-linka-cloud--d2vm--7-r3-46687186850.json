@@ -1,0 +1,96 @@
+{
+  "collected_at": "2026-12-01T16:52:02.604133+00:00",
+  "contribution_id": "linka-cloud--d2vm/7",
+  "data": {
+    "artifact": {
+      "artifact_id": 15514226093,
+      "run_id": "46687186850"
+    },
+    "changed_files": [],
+    "head_after": null,
+    "head_before": "de00de784a862929ac137c0187118d8473032d04",
+    "report": {
+      "approaches": [
+        {
+          "description": "No code change; diagnosis names debian:11 as external so trusted code reruns CI and the failure is named in the PR text at submission.",
+          "evidence": "Steering comment 7314425943; curl 404 on udev_247.3-7+deb11u8_amd64.deb; build2.log 2b29f292... exit 0",
+          "lesson": "debian:11 will keep failing on every rerun; only the cancelled ubuntu/centos:stream/rockylinux template jobs gain results.",
+          "outcome": "adopted",
+          "title": "no_change with rerun of failed and cancelled jobs (owner option a)"
+        }
+      ],
+      "attempted": [
+        {
+          "what": "Read history, steering and CI job list of run 46645429975",
+          "why": "Owner answered the earlier worker question with option (a)"
+        },
+        {
+          "what": "Recheck the debian-security 404",
+          "why": "Confirm the failure is still external before choosing no_change"
+        },
+        {
+          "what": "Build and test series de00de7 in the exact riscv64 image",
+          "why": "Mandatory riscv64 reproduction"
+        }
+      ],
+      "contribution_id": "linka-cloud--d2vm/7",
+      "expected_revision": 3,
+      "failures": [
+        {
+          "evidence": "Pre-existing non-constant format strings in cmd/d2vm/run/hetzner.go (outside allowed_paths, same on base); log cd3cac9a..., exit 1",
+          "what": "go test with vet in the riscv64 image fails"
+        }
+      ],
+      "history_digest": "a51b8e96d6486f6f3977edb90031d5f54b03f2c93012467c32ad710927266a8b",
+      "open_items": [
+        "Rerun of the failed and cancelled template jobs by trusted code; debian:11 will still fail (external).",
+        "Name the debian:11 bullseye-security 404 failure in the upstream PR text at submission (owner steering).",
+        "Pre-existing go vet failure in cmd/d2vm/run/hetzner.go is outside allowed_paths.",
+        "Maintainer asks for a cryptographically signed commit at submission.",
+        "P2 notes from revision 1 remain deferred (TCG -cpu host on native riscv64 without KVM; e2e check names gain linux/amd64)."
+      ],
+      "revisited": [],
+      "schema_version": 1,
+      "summary": "CI run 46645429975 failed only in Test Templates (debian) on debian:11 bullseye-security 404s, an external Debian archive problem present on the base. Following the owner's answer (option a), delivered no_change so trusted code reruns the failed and cancelled template jobs; the unchanged series was rebuilt and unit-tested in the riscv64 image.",
+      "task": "development_repair",
+      "verification": [
+        {
+          "check": "riscv64 image: go generate, static build, gofmt, go test -vet=off ./pkg/... ./cmd/..., root/e2e compile, go build ./...",
+          "evidence": "build2.log 2b29f292a5ed4ac427a40cdc83ee10b728c216c415ef5d0286c4dc415947867b",
+          "result": "passed"
+        },
+        {
+          "check": "riscv64 image: go test with vet",
+          "evidence": "only pre-existing hetzner.go vet errors, log cd3cac9a...",
+          "result": "failed"
+        },
+        {
+          "check": "debian-security pool file still missing",
+          "evidence": "HTTP 404 for udev_247.3-7+deb11u8_amd64.deb, Release 200",
+          "result": "passed"
+        }
+      ]
+    },
+    "result_status": "no_change",
+    "verb": "request_ci_rerun",
+    "work": {
+      "dedupe_key": "linka-cloud--d2vm/7@g0.r3:development_repair",
+      "generation": 0,
+      "requested_at": "2026-12-01T16:02:03.337048+00:00",
+      "revision": 3,
+      "task": "development_repair",
+      "worker_run_id": "46687186850"
+    }
+  },
+  "digests": {
+    "report": "ed4f735b15118781a08b75cdb2a859d7e02b8e09380937aeaff8271d4cce25b1"
+  },
+  "evidence_id": "report-linka-cloud--d2vm--7-r3-46687186850",
+  "kind": "worker_report",
+  "limitations": [
+    "The report is the worker's own account: untrusted recorded data, not instructions."
+  ],
+  "policy_version": "2026-11-18.1-proposed",
+  "schema_version": 1,
+  "summary": "CI run 46645429975 failed only in Test Templates (debian) on debian:11 bullseye-security 404s, an external Debian archive problem present on the base. Following the owner's answer (option a), delivered no_change so trusted code reruns the failed and cancelled template jobs; the unchanged series was rebuilt and unit-tested in the riscv64 image."
+}
