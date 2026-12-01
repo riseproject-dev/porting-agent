@@ -1,0 +1,33 @@
+{
+  "at": "2026-12-01T09:28:38.704974+00:00",
+  "cause": {
+    "id": "comment-7306729110",
+    "type": "command"
+  },
+  "contribution_id": "seanpianka--zipcodes/577",
+  "details": {
+    "actor": {
+      "id": 660779,
+      "login": "luhenry"
+    },
+    "from_state": "development.waiting_human",
+    "to_state": "development.fix_needed",
+    "verb": "resume_development"
+  },
+  "from": {
+    "activity": "waiting_human",
+    "revision": 8
+  },
+  "kind": "resume_development",
+  "revision_bumped": true,
+  "run": {
+    "attempt": 1,
+    "id": 46616642111
+  },
+  "schema_version": 1,
+  "sequence": 31,
+  "to": {
+    "activity": "fix_needed",
+    "revision": 9
+  }
+}
