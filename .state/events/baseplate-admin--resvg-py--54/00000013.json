@@ -1,0 +1,28 @@
+{
+  "at": "2026-12-01T09:51:44.073084+00:00",
+  "cause": {
+    "id": "pr-1",
+    "type": "observation"
+  },
+  "contribution_id": "baseplate-admin--resvg-py/54",
+  "details": {
+    "from_state": "development.waiting_ci",
+    "mismatch": "development PR 1 targets 'master', not 'riscv64-baseplate-admin-base'",
+    "to_state": "development.waiting_human",
+    "verb": "record_pr_mismatch"
+  },
+  "from": {
+    "activity": "waiting_ci"
+  },
+  "kind": "record_pr_mismatch",
+  "revision_bumped": false,
+  "run": {
+    "attempt": 1,
+    "id": 46620552210
+  },
+  "schema_version": 1,
+  "sequence": 13,
+  "to": {
+    "activity": "waiting_human"
+  }
+}
