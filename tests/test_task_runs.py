@@ -67,6 +67,30 @@ class TaskRunRecovery(unittest.TestCase):
         self.assertEqual(staged, [])
         self.assertEqual(report[0]["decision"], "waiting for its launch")
 
+    def test_unlaunched_task_whose_id_names_a_run_is_retried(self):
+        # The id is spent: `task_launches` never launches it, so recovery
+        # replaces the task instead of waiting for a launch that never comes.
+        rec = running(launched_at=None)
+        key = rec["active_task"]["dedupe_key"]
+        for status in ("completed", "in_progress"):
+            with self.subTest(status=status):
+                new, staged, report = self.recover(
+                    copy.deepcopy(rec), runs=[run(key, status=status)])
+                self.assertEqual(new["revision"], rec["revision"] + 1)
+                self.assertNotEqual(new["active_task"]["dedupe_key"], key)
+                self.assertIsNone(new["active_task"]["launched_at"])
+                event = [r for kind, r in staged if kind == "events"][0]
+                self.assertEqual(event["kind"], "allocate_task_retry")
+                self.assertEqual(event["details"]["run_state"], "spent")
+                self.assertEqual(event["details"]["worker_run"], "5001")
+                self.assertEqual(report[0]["run"], "5001")
+
+    def test_unlaunched_task_waits_without_the_listing(self):
+        rec = running(launched_at=None)
+        new, staged, report = self.recover(rec, runs=None)
+        self.assertIs(new, rec)
+        self.assertEqual(staged, [])
+
     def test_no_listing_decides_nothing(self):
         rec = running()
         new, staged, report = self.recover(rec, runs=None)

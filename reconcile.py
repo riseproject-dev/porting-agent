@@ -166,6 +166,8 @@ def task_run_recovery(contributions: dict[str, dict], *, runs: list[dict] | None
     * a task not launched yet (``active_task.launched_at``) waits for its
       launch (``task_launches``); one whose task file cannot be built is held
       with an alert, a failure of the pipeline, not of the contribution;
+    * a task not launched yet whose id already names a listed run is spent
+      (``task_launches`` never launches it): it ends, whichever tick sees it;
     * a launched task with no run of its name waits
       ``lifecycle.TASK_RUN_START_MINUTES`` from the launch, and is then a
       task whose run never started (its launch failed, or GitHub dropped
@@ -204,15 +206,22 @@ def task_run_recovery(contributions: dict[str, dict], *, runs: list[dict] | None
             entry: dict[str, Any] = {"contribution": c["contribution_id"], "task": aw["task"],
                                      "work": aw["dedupe_key"]}
             launched = _utc(aw.get("launched_at"))
-            if launched is None:
+            run = task_run_of(aw["dedupe_key"], runs) if runs is not None else None
+            if launched is None and run is None:
                 report.append(entry | _unlaunched(c, aw, evidence, now))
                 continue
-            if runs is None:
+            if launched is None:
+                # A run of this name exists, and it is not the run of this
+                # task, which was never launched: the id is spent, and
+                # `task_launches` never launches it. A fresh task replaces it.
+                entry["run"] = run["id"]
+                details = {"worker_run": run["id"], "result": "spent"}
+                run_state = "spent"
+            elif runs is None:
                 report.append(entry | {"decision": "waiting: the planner and worker runs could "
                                                    "not be listed this tick"})
                 continue
-            run = task_run_of(aw["dedupe_key"], runs)
-            if run is None:
+            elif run is None:
                 if now - launched < TASK_RUN_START:
                     report.append(entry | {"decision": "waiting for the run of the task to be "
                                                        "listed"})
