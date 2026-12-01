@@ -85,7 +85,7 @@ Every patch, repair, and revision Result carries a reproduction:
 - the exact commands, their exit statuses and log digests;
 - the enforced limits.
 
-The trusted worker gate accepts a `patch` or `no_change` outcome only with at least one passing direct `docker run --platform linux/riscv64` command of the exact image reference.
+The trusted worker gate accepts a `patch` or `no_change` outcome only with at least one passing direct `docker run --platform linux/riscv64` command of the exact image reference. The recorded command must contain that reference verbatim; a placeholder such as `<image>` does not count, and the rejection reason says so, so the next attempt can correct it.
 
 `gh act` is an optional aid. A separate pre-agent step installs it best effort, hash-pinned, and records `available` or `unavailable` in `/tmp/gh-aw/agent/gh-act-status`; it never fails the run. Its workflow, job, and runner-mapping evidence (`reproduction.workflows`) is recorded only when the worker used it, and then in full.
 

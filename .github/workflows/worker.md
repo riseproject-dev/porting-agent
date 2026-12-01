@@ -1087,7 +1087,12 @@ For every task except `submission_rewrite`, before editing, read the anonymously
 `ghcr.io/riseproject-dev/porting-agent/ubuntu-24.04-riscv@sha256:<64 hex>`.
 Run the applicable build and test commands directly in that image with
 `docker run --platform linux/riscv64 <exact image reference> ...`; require
-`uname -m` to report `riscv64`. When the image lacks the
+`uname -m` to report `riscv64`. Each `reproduction.commands[].command` you
+record MUST spell out `docker run --platform linux/riscv64` and the full exact
+image reference, copied verbatim from `/tmp/gh-aw/agent/reproduction-image`:
+never `<image>`, `$IMAGE` or any other placeholder or abbreviation. The trusted
+gate looks for that exact text and rejects a patch or no-change Result without a
+passing command that contains it. When the image lacks the
 project's toolchain (a Go, Rust, Java or Node toolchain, or a compiler), install
 it inside the container from the distribution packages or the project's
 documented installer, and record those commands with the others.

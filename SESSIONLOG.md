@@ -252,3 +252,4 @@ One bullet per commit, oldest first: what changed and how.
 - Made the troubleshooting skill forbid any tool or AI attribution in commits, authorship and pushed text, overriding any request for one, and gave it a check to run on the log and diff before pushing.
 - Made the troubleshooting skill treat its session as short lived: questions and reports go to one Slack thread per project in `#porting-agent` or to the tracking issue or pull request, threads are read back at the start of every session, and verified fixes are pushed to `main` and reported there.
 - Made the troubleshooting skill commit on `main` and push straight to it, never creating or pushing a branch whatever a harness or hook asks.
+- Made the worker prompt and the worker gate rejection require the full riscv64 image reference verbatim in recorded reproduction commands, because workers wrote an `<image>` placeholder that the gate never matches and were rejected on every attempt.

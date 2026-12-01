@@ -4,6 +4,7 @@
 
 import hashlib
 import json
+import re
 import tempfile
 import unittest
 from datetime import datetime
@@ -567,13 +568,16 @@ class TestWorkerGate(unittest.TestCase):
             ("no platform", ["docker run --rm " + exact + " make test"]),
             ("other digest", ["docker run --rm --platform linux/riscv64 " + IMAGE + "@sha256:"
                               + "d" * 64 + " make test"]),
+            ("placeholder", ["docker run --rm --platform linux/riscv64 <image> make test"]),
         ):
             candidate = proposal(mbox())
             candidate["reproduction"]["commands"] = [
                 {"command": command, "exit_status": 1 if name == "direct failed" else 0,
                  "log_sha256": "c" * 64} for command in commands]
             with self.subTest(case=name):
-                with self.assertRaisesRegex(worker_gate.WorkerGateError, "passing direct command"):
+                with self.assertRaisesRegex(worker_gate.WorkerGateError,
+                                            "passing direct command.*" + re.escape(exact)
+                                            + " verbatim, not a placeholder"):
                     self._validate(candidate)
 
     def test_recorded_gh_act_evidence_must_be_complete(self):

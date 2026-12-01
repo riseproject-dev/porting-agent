@@ -253,7 +253,10 @@ def validate(task: dict, proposal: dict, mbox_path: Path, report_path: Path | No
         # The reproduction is the build and test run directly in the exact
         # image; the exit status of a ``gh act`` command is never read here,
         # so a failing ``gh act`` beside passing direct commands is accepted.
-        raise WorkerGateError("reproduction lacks a passing direct command in the exact riscv64 image")
+        raise WorkerGateError(
+            "reproduction lacks a passing direct command in the exact riscv64 image: a "
+            "recorded command must contain `docker run --platform linux/riscv64` and the "
+            f"full image reference {image} verbatim, not a placeholder such as <image>")
     gate_status = "accepted"
     failure_class = None
     # Plan 8.6: a valid exact-task no_change Result is preserved. It is
