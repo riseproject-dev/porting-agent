@@ -1,0 +1,29 @@
+{
+  "at": "2026-12-01T17:00:31.727285+00:00",
+  "cause": {
+    "id": "46688457177",
+    "type": "result"
+  },
+  "contribution_id": "seanpianka--zipcodes/577",
+  "details": {
+    "from_state": "development.agent_running",
+    "report_evidence_id": "report-seanpianka--zipcodes--577-r13-46688457177",
+    "result_status": "published",
+    "to_state": "development.waiting_ci",
+    "verb": "record_publish_success"
+  },
+  "from": {
+    "activity": "agent_running"
+  },
+  "kind": "record_publish_success",
+  "revision_bumped": false,
+  "run": {
+    "attempt": 1,
+    "id": 46697726814
+  },
+  "schema_version": 1,
+  "sequence": 48,
+  "to": {
+    "activity": "waiting_ci"
+  }
+}

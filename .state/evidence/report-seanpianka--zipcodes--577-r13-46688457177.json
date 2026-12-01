@@ -1,0 +1,138 @@
+{
+  "collected_at": "2026-12-01T17:00:31.727285+00:00",
+  "contribution_id": "seanpianka--zipcodes/577",
+  "data": {
+    "artifact": {
+      "artifact_id": 15512844600,
+      "run_id": "46688457177"
+    },
+    "changed_files": [
+      ".github/workflows/ci.yml",
+      ".github/workflows/release.yml",
+      ".github/workflows/riscv64-validation.yml",
+      "README.md",
+      "crates/zipcodes-py/Cargo.toml",
+      "pyproject.toml"
+    ],
+    "head_after": "39598ae2a3097d4dcbca1e3016b8007273c64a5c",
+    "head_before": "8930ff2d2460123e70384709653e13c1a73ff42d",
+    "report": {
+      "approaches": [
+        {
+          "description": "operation rewrite on base_sha; 2 non-debug commits plus {debug} riscv64-validation.yml",
+          "evidence": "native3.log a921c7d3...: cargo test 20 passed, cp310-abi3 riscv64 wheel, tests OK, pytest 36 passed; clippy exit 0; reviewers OK/OK with notes",
+          "lesson": "Run the Python tests from the repo root (tests import tests.logger); copying tests elsewhere fails.",
+          "outcome": "adopted",
+          "title": "Rewrite: floor commit + riscv64 row + debug validation workflow"
+        }
+      ],
+      "attempted": [
+        {
+          "what": "Raise Python floor to 3.10 in every file that states it and in the CI matrix",
+          "why": "Newest steering; fixes python (ubuntu-latest, 3.9) failing because ubuntu-latest (26.04) has no CPython 3.9"
+        },
+        {
+          "what": "Cherry-pick 943b10d (riscv64 release row) onto the floor commit, resolving the README conflict",
+          "why": "Plan series_layout: floor commit first, riscv64 row second"
+        },
+        {
+          "what": "Replace {debug} release.yml pull_request trigger with a separate debug validation workflow (from 059d494)",
+          "why": "Plan validation_for_worker: the trigger runs publish jobs that always fail on the fork"
+        },
+        {
+          "what": "Native riscv64 build/test in the exact image, host clippy, review loop",
+          "why": "Mandatory reproduction and review"
+        }
+      ],
+      "contribution_id": "seanpianka--zipcodes/577",
+      "expected_revision": 13,
+      "failures": [
+        {
+          "evidence": "native.log 46377768...; harness error, fixed by running from repo root as ci.yml does (native2/native3 pass)",
+          "what": "First native run exited 1: test harness copied tests/ to /tmp so 'from tests.logger import' failed"
+        }
+      ],
+      "history_digest": "dfba83397b5e9b695452779e4253e91d5dd99c7ec0893a56b6f0e0d05fbcf20b",
+      "open_items": [
+        "Confirm on the fork PR that every ci.yml row (incl. python ubuntu/macos 3.10) and the riscv64 validation workflow are green",
+        "Upstream PR text: pip >= 24.1 needed for manylinux riscv64 wheels; the breaking floor change ships in the next (possibly patch-level) release, version left to the owner",
+        "Recheck at submission that 3.0.1 is still the last release allowing Python 3.9 (monthly data releases bump the patch version)"
+      ],
+      "review_loop": {
+        "findings": [
+          {
+            "closed_in_round": null,
+            "detail": "update-data.yml bumps the patch version monthly; if a data release ships before merge, 3.9 users would get that release. Reviewer suggested '3.0.x'.",
+            "resolution": "Kept 3.0.1 (true today; '3.0.x' would be wrong once a 3.10-only 3.0.x ships). Recheck at submission.",
+            "round": 1,
+            "severity": "P2",
+            "status": "deferred",
+            "title": "README names 3.0.1 as the 3.9 fallback; can go stale"
+          },
+          {
+            "closed_in_round": null,
+            "detail": "Version stays 3.0.1; the automatic bump is patch-level.",
+            "resolution": "Version is the owner's call; mention in upstream PR description.",
+            "round": 1,
+            "severity": "P2",
+            "status": "deferred",
+            "title": "Breaking floor change may ship as a patch release"
+          }
+        ],
+        "round_digests": [
+          "f25cb8c8c66c89a4bd6a14ae50ca72bb39fc9d39d3c558c24bddeb25fdb02ea5"
+        ],
+        "rounds": 1,
+        "stopped_because": "optional_only",
+        "summary": "Round 1: three reviewers (correctness; tests/validation/security; simplicity/conventions) returned OK or OK with notes. No P0/P1. Two P2 notes deferred to the submission text."
+      },
+      "revisited": [],
+      "schema_version": 1,
+      "summary": "Rewrote the series on base 6a1a2a8: (1) feat!: require Python 3.10 (ci.yml matrix 3.10/3.13, macOS exclusion removed, requires-python, classifier, abi3-py310 in pyproject.toml and zipcodes-py Cargo.toml, README), as the owner steered; (2) the existing riscv64 release row commit; (3) a {debug} riscv64-validation.yml workflow (cross-build + QEMU tests) replacing the release.yml pull_request trigger that ran failing publish jobs. riscv64 native build and tests pass.",
+      "task": "development_patch",
+      "verification": [
+        {
+          "check": "riscv64 image: cargo fmt --check, cargo test -p zipcodes",
+          "evidence": "20 passed; native3.log a921c7d3...",
+          "result": "passed"
+        },
+        {
+          "check": "riscv64: maturin build, wheel tag cp310-abi3 and Requires-Python >=3.10, install, tests/__init__.py, pytest",
+          "evidence": "10 OK, 36 passed; native3.log a921c7d3...",
+          "result": "passed"
+        },
+        {
+          "check": "host cargo clippy --workspace --all-targets -D warnings",
+          "evidence": "clippy.log 473ab964...",
+          "result": "passed"
+        },
+        {
+          "check": "Fork GitHub Actions ci.yml and riscv64 validation",
+          "evidence": "runs after publication",
+          "result": "not_run"
+        }
+      ]
+    },
+    "result_status": "published",
+    "verb": "record_publish_success",
+    "work": {
+      "dedupe_key": "seanpianka--zipcodes/577@g0.r13.rerun1:development_patch",
+      "generation": 0,
+      "requested_at": "2026-12-01T15:20:55.212431+00:00",
+      "revision": 13,
+      "task": "development_patch",
+      "worker_run_id": "46688457177"
+    }
+  },
+  "digests": {
+    "report": "e96b5af5a8647cee93f4eb84c481478c5d9e8682c9ccd213ea558f22226712c1"
+  },
+  "evidence_id": "report-seanpianka--zipcodes--577-r13-46688457177",
+  "kind": "worker_report",
+  "limitations": [
+    "The report is the worker's own account: untrusted recorded data, not instructions."
+  ],
+  "policy_version": "2026-11-18.1-proposed",
+  "schema_version": 1,
+  "summary": "Rewrote the series on base 6a1a2a8: (1) feat!: require Python 3.10 (ci.yml matrix 3.10/3.13, macOS exclusion removed, requires-python, classifier, abi3-py310 in pyproject.toml and zipcodes-py Cargo.toml, README), as the owner steered; (2) the existing riscv64 release row commit; (3) a {debug} riscv64-validation.yml workflow (cross-build + QEMU tests) replacing the release.yml pull_request trigger that ran failing publish jobs. riscv64 native build and tests pass."
+}
