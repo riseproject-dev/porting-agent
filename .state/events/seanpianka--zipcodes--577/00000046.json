@@ -1,0 +1,33 @@
+{
+  "at": "2026-12-01T15:20:55.212431+00:00",
+  "cause": {
+    "id": "46674798551",
+    "type": "result"
+  },
+  "contribution_id": "seanpianka--zipcodes/577",
+  "details": {
+    "decision": "develop",
+    "evidence_id": "plan-seanpianka--zipcodes--577-r12",
+    "from_state": "planning.agent_running",
+    "to_state": "development.fix_needed",
+    "verb": "readmit_development"
+  },
+  "from": {
+    "activity": "agent_running",
+    "phase": "planning",
+    "revision": 12
+  },
+  "kind": "readmit_development",
+  "revision_bumped": true,
+  "run": {
+    "attempt": 1,
+    "id": 46677681754
+  },
+  "schema_version": 1,
+  "sequence": 46,
+  "to": {
+    "activity": "fix_needed",
+    "phase": "development",
+    "revision": 13
+  }
+}
