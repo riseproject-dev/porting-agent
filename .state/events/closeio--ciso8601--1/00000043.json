@@ -1,0 +1,31 @@
+{
+  "at": "2026-12-01T21:31:38.829751+00:00",
+  "cause": {
+    "id": "strict-record-schema",
+    "type": "migration"
+  },
+  "contribution_id": "closeio--ciso8601/1",
+  "details": {
+    "added": [],
+    "from_state": "upstream_review.waiting_ci",
+    "removed": [
+      "queue_work_id",
+      "queue_claim_handle",
+      "queue_result_id",
+      "proposal_artifact.work_id",
+      "proposal_artifact.claim_id",
+      "proposal_artifact.result_commit"
+    ],
+    "to_state": "upstream_review.waiting_ci"
+  },
+  "from": {},
+  "kind": "record_fields_migrated",
+  "revision_bumped": false,
+  "run": {
+    "attempt": 1,
+    "id": 46749582883
+  },
+  "schema_version": 1,
+  "sequence": 43,
+  "to": {}
+}
