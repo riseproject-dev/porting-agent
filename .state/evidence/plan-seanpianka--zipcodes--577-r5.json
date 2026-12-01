@@ -1,0 +1,992 @@
+{
+  "collected_at": "2026-12-01T04:09:12.277945+00:00",
+  "contribution_id": "seanpianka--zipcodes/577",
+  "data": {
+    "ci": {
+      "workflows": [
+        {
+          "actions": [
+            {
+              "name": "actions/checkout",
+              "version": "v4"
+            },
+            {
+              "name": "actions/setup-python",
+              "version": "v5"
+            },
+            {
+              "name": "PyO3/maturin-action",
+              "version": "v1"
+            },
+            {
+              "name": "actions/upload-artifact",
+              "version": "v4"
+            },
+            {
+              "name": "actions/download-artifact",
+              "version": "v4"
+            },
+            {
+              "name": "pypa/gh-action-pypi-publish",
+              "version": "release/v1"
+            },
+            {
+              "name": "dtolnay/rust-toolchain",
+              "version": "stable"
+            }
+          ],
+          "matrix_change_lines": 3,
+          "matrix_excerpt": "matrix:\n        include:\n          - os: ubuntu-latest\n            target: x86_64\n            manylinux: auto\n          - os: ubuntu-latest\n            target: aarch64\n            manylinux: auto\n          - os: ubuntu-latest\n            target: x86_64\n            manylinux: musllinux_1_2\n          - os: macos-latest\n            target: universal2-apple-darwin\n          - os: windows-latest\n            target: x64",
+          "origin": "hand_written",
+          "path": ".github/workflows/release.yml",
+          "proposed_change": "--- a/.github/workflows/release.yml\n+++ b/.github/workflows/release.yml\n@@ -22,6 +22,9 @@\n           - os: ubuntu-latest\n             target: aarch64\n             manylinux: auto\n+          - os: ubuntu-latest\n+            target: riscv64\n+            manylinux: auto\n           - os: ubuntu-latest\n             target: x86_64\n             manylinux: musllinux_1_2\n",
+          "runners": [
+            {
+              "custom": false,
+              "label": "ubuntu-latest"
+            },
+            {
+              "custom": false,
+              "label": "macos-latest"
+            },
+            {
+              "custom": false,
+              "label": "windows-latest"
+            }
+          ],
+          "toolchain_setup": [
+            "actions/setup-python (3.13, host only)",
+            "PyO3/maturin-action (Rust and maturin in its manylinux or cross container)",
+            "dtolnay/rust-toolchain@stable (publish-crates-io)"
+          ]
+        },
+        {
+          "actions": [
+            {
+              "name": "actions/checkout",
+              "version": "v4"
+            },
+            {
+              "name": "actions/setup-python",
+              "version": "v5"
+            },
+            {
+              "name": "dtolnay/rust-toolchain",
+              "version": "stable"
+            },
+            {
+              "name": "Swatinem/rust-cache",
+              "version": "v2"
+            },
+            {
+              "name": "PyO3/maturin-action",
+              "version": "v1"
+            }
+          ],
+          "matrix_change_lines": 7,
+          "matrix_excerpt": "matrix:\n        os: [ubuntu-latest, macos-latest, windows-latest]\n        python-version: [\"3.9\", \"3.13\"]\n        exclude:\n          # macos-latest runners are arm64; CPython 3.9 has no arm64 build\n          - os: macos-latest\n            python-version: \"3.9\"",
+          "origin": "hand_written",
+          "path": ".github/workflows/ci.yml",
+          "proposed_change": "--- a/.github/workflows/ci.yml\n+++ b/.github/workflows/ci.yml\n@@ -33,6 +33,13 @@\n           # macos-latest runners are arm64; CPython 3.9 has no arm64 build\n           - os: macos-latest\n             python-version: \"3.9\"\n+          # ubuntu-latest is Ubuntu 26.04, for which setup-python has no\n+          # CPython 3.9 build; test 3.9 on ubuntu-24.04 instead\n+          - os: ubuntu-latest\n+            python-version: \"3.9\"\n+        include:\n+          - os: ubuntu-24.04\n+            python-version: \"3.9\"\n     runs-on: ${{ matrix.os }}\n",
+          "runners": [
+            {
+              "custom": false,
+              "label": "ubuntu-latest"
+            },
+            {
+              "custom": false,
+              "label": "ubuntu-24.04"
+            },
+            {
+              "custom": false,
+              "label": "macos-latest"
+            },
+            {
+              "custom": false,
+              "label": "windows-latest"
+            }
+          ],
+          "toolchain_setup": [
+            "actions/setup-python (3.9 and 3.13)",
+            "dtolnay/rust-toolchain@stable",
+            "PyO3/maturin-action (manylinux container on Linux)"
+          ]
+        }
+      ]
+    },
+    "contribution_guidelines": {
+      "commit_conventions": {
+        "examples": [
+          "fix(release): ship LICENSE.txt in sdist, make release re-runs idempotent",
+          "fix(data): read the new USPS .xlsx so monthly updates run again (#25)",
+          "feat: automate monthly zipcode database updates",
+          "docs: clarify badges and add agent guidance",
+          "refactor(python): re-export filter_by/haversine instead of wrapping",
+          "chore(release): bump version to 3.0.0",
+          "ci: add missing key display when generating dataset"
+        ],
+        "observations": "Since the Rust rewrite every title is a conventional commit: type, optional scope in parentheses, colon, lower-case imperative summary, no trailing period (types seen: feat, fix, docs, refactor, chore, ci, data; scopes seen: release, data, python, validation, schema, query). Titles of that period are 37 to 74 characters, median 62; the project states no limit, so keep titles at or under 72. Bodies are free prose or dash lists wrapped at about 72 to 80 columns that explain the cause and the change; one-line docs commits have no body. No Signed-off-by is used. The owner's own commits carry tool co-author trailers; a contribution must not add any. Issues are referenced as \"Closes #7\" or \"(#23)\" in the body; squash merges append \"(#NN)\" to the title. A pull request is squash-merged or merged as one unit, so separate concerns belong in separate commits with self-contained messages: one \"ci:\" commit for the Python 3.9 runner and one \"feat(release):\" commit for the riscv64 wheel.",
+        "rules": {
+          "body_line_max_length": null,
+          "body_required": false,
+          "max_commits": null,
+          "signed_off_by_required": false,
+          "title_capitalization": "lower",
+          "title_max_length": null,
+          "title_prefix_required": true,
+          "title_prefixes": [
+            "feat",
+            "fix",
+            "docs",
+            "refactor",
+            "chore",
+            "ci",
+            "data"
+          ],
+          "title_trailing_period": "forbidden"
+        },
+        "sample": {
+          "commits": 71,
+          "range": "every non-merge commit reachable from 6a1a2a8d4438c71fcb43b4bbc35e1dcb814a2719 (root..6a1a2a8); conventions taken from the 16 commits b6620a6..6a1a2a8"
+        },
+        "sources": [
+          {
+            "finding": "git log --no-merges on the base: 71 non-merge commits in the whole history. The 16 since the Rust rewrite (b6620a6, 2026-06-12) all use conventional-commit titles; older history mixes \"fix:\"/\"feat:\" titles with web-UI titles such as \"Update README.md\".",
+            "url": "https://github.com/seanpianka/zipcodes/commits/6a1a2a8d4438c71fcb43b4bbc35e1dcb814a2719"
+          },
+          {
+            "finding": "Latest merged PR, squash-merged as one commit \"fix(data): read the new USPS .xlsx so monthly updates run again (#25)\" with a body that explains the failure and the fix.",
+            "url": "https://github.com/seanpianka/zipcodes/pull/25"
+          },
+          {
+            "finding": "Latest commit to release.yml: \"fix(release): ship LICENSE.txt in sdist, make release re-runs idempotent\"; type and scope style for release workflow changes. Workflow-only commits in older history use \"ci:\".",
+            "url": "https://github.com/seanpianka/zipcodes/commit/9748e76"
+          }
+        ],
+        "title_lengths": {
+          "max": 102,
+          "median": 37,
+          "p90": 68
+        }
+      },
+      "contributing": {
+        "documents": [
+          {
+            "path": "AGENTS.md",
+            "summary": "Guidance for work on the repository: one Rust core published as a crate and a Python package; keep shared logic in the Rust core; the root README serves both languages and is the PyPI description; use .github/workflows/ci.yml for the current checks and platform matrix and run targeted checks; read release.yml and auto-release.yml before release-related actions because a version tag or a merged data-update PR publishes packages; keep changes scoped and report what changed, what was verified and what is unresolved.",
+            "url": "https://github.com/seanpianka/zipcodes/blob/6a1a2a8d4438c71fcb43b4bbc35e1dcb814a2719/AGENTS.md"
+          }
+        ],
+        "instructions": [
+          "Keep changes scoped to the request and preserve unrelated work (AGENTS.md, Working and reporting).",
+          "Use .github/workflows/ci.yml for the current checks and platform matrix; run targeted checks for the changed behavior (AGENTS.md, Data and verification).",
+          "CI must pass: cargo fmt --all --check, cargo clippy --workspace --all-targets -- -D warnings, cargo test -p zipcodes, the schema.json check, and the Python wheel build and tests (python tests/__init__.py, pytest tests/ -q).",
+          "The root README serves both languages and supplies the PyPI description; when changing usage guidance check both audiences, and check links and the diff for documentation edits (AGENTS.md).",
+          "Before release-related changes read release.yml and auto-release.yml: a version tag or a merged data-update PR publishes to PyPI and crates.io (AGENTS.md).",
+          "Report what changed, what was verified, and what remains unresolved, concisely (AGENTS.md); use this for the pull request description, since there is no template.",
+          "No CLA, DCO sign-off, changelog entry or news fragment is required: none is documented and no commit carries Signed-off-by."
+        ],
+        "searched": [
+          "CONTRIBUTING.md",
+          "CONTRIBUTING.rst",
+          ".github/CONTRIBUTING.md",
+          ".github/CONTRIBUTING.rst",
+          "docs/contributing*",
+          "DEVELOPMENT.md",
+          "AGENTS.md",
+          "README.md (Tests, Zipcode Data, Repository layout)"
+        ],
+        "sources": [
+          {
+            "finding": "The only contributor guidance in the repository: \"Working on Zipcodes\", covering cross-language changes, data and verification, and working and reporting.",
+            "url": "https://github.com/seanpianka/zipcodes/blob/6a1a2a8d4438c71fcb43b4bbc35e1dcb814a2719/AGENTS.md"
+          },
+          {
+            "finding": "No contributing section; the Tests section says CI runs Rust checks and Python tests on pushes to master and on pull requests, and the README ends its example with \"Make a pull request and start contributing today!\".",
+            "url": "https://github.com/seanpianka/zipcodes/blob/6a1a2a8d4438c71fcb43b4bbc35e1dcb814a2719/README.md"
+          },
+          {
+            "finding": "No CONTRIBUTING.md or CONTRIBUTING.rst in the root or .github/, no docs/ directory, no DEVELOPMENT.md, no CLA or DCO file, no changelog file.",
+            "url": "https://github.com/seanpianka/zipcodes/tree/6a1a2a8d4438c71fcb43b4bbc35e1dcb814a2719"
+          }
+        ],
+        "status": "found"
+      },
+      "pull_request_template": {
+        "searched": [
+          "PULL_REQUEST_TEMPLATE.md",
+          "pull_request_template.md",
+          ".github/PULL_REQUEST_TEMPLATE.md",
+          ".github/pull_request_template.md",
+          ".github/PULL_REQUEST_TEMPLATE/",
+          "docs/PULL_REQUEST_TEMPLATE.md",
+          "docs/pull_request_template.md"
+        ],
+        "sources": [
+          {
+            "finding": "git ls-tree -r at 6a1a2a8: the root has no pull request template, .github/ contains only workflows/ (auto-release.yml, ci.yml, release.yml, update-data.yml), and there is no docs/ directory.",
+            "url": "https://github.com/seanpianka/zipcodes/tree/6a1a2a8d4438c71fcb43b4bbc35e1dcb814a2719"
+          },
+          {
+            "finding": ".github/ holds only the workflows directory: no PULL_REQUEST_TEMPLATE file or directory, no ISSUE_TEMPLATE, no CODEOWNERS.",
+            "url": "https://github.com/seanpianka/zipcodes/tree/6a1a2a8d4438c71fcb43b4bbc35e1dcb814a2719/.github"
+          }
+        ],
+        "status": "none_found",
+        "templates": []
+      },
+      "reviewers": {
+        "expectations": [
+          "Follow the existing matrix rows exactly: the riscv64 row sits next to aarch64 with the same keys (os, target, manylinux) and no new job or step.",
+          "Keep related files consistent in the same change: the README sentence that lists the prebuilt wheel platforms must name riscv64 when the release matrix gains it.",
+          "Explain cause and fix in the commit body, as his own workflow commits do; a workflow comment states the reason for an exclusion (see the macOS 3.9 exclude comment in ci.yml).",
+          "Do not reduce test coverage: Python 3.9 is the declared minimum (requires-python >=3.9, abi3-py39), so keep a Linux 3.9 job rather than dropping it.",
+          "State in the pull request what was verified: the riscv64 wheel built in the release matrix on a fork run, and the test suite passing on riscv64 (cargo test, python tests/__init__.py, pytest).",
+          "Mention what the maintainer should know before the next release: the next tag publishes a manylinux_2_31_riscv64 abi3 wheel to PyPI, and pip 24.1 or newer is needed to select it."
+        ],
+        "paths": [
+          {
+            "codeowners": [],
+            "path": ".github/workflows/*",
+            "reviewers": [
+              {
+                "expectations": "Sole maintainer; no review of a workflow or wheel-matrix change exists. From his own commits and AGENTS.md: keep the change scoped, follow the existing matrix rows and comment style, use a conventional-commit title with a body that states cause and fix, and keep related files consistent (he asked a contributor to update every version file in PR #16).",
+                "login": "seanpianka",
+                "review_urls": [
+                  "https://github.com/seanpianka/zipcodes/pull/16#pullrequestreview-563958149",
+                  "https://github.com/seanpianka/zipcodes/pull/19#issuecomment-952405384",
+                  "https://github.com/seanpianka/zipcodes/pull/25"
+                ],
+                "role": "Owner and sole maintainer; author of every commit to this path since the Rust rewrite; merges all pull requests"
+              }
+            ]
+          },
+          {
+            "codeowners": [],
+            "path": "README.md",
+            "reviewers": [
+              {
+                "expectations": "Sole maintainer; no review of a workflow or wheel-matrix change exists. From his own commits and AGENTS.md: keep the change scoped, follow the existing matrix rows and comment style, use a conventional-commit title with a body that states cause and fix, and keep related files consistent (he asked a contributor to update every version file in PR #16).",
+                "login": "seanpianka",
+                "review_urls": [
+                  "https://github.com/seanpianka/zipcodes/pull/16#pullrequestreview-563958149",
+                  "https://github.com/seanpianka/zipcodes/pull/19#issuecomment-952405384",
+                  "https://github.com/seanpianka/zipcodes/pull/25"
+                ],
+                "role": "Owner and sole maintainer; author of every commit to this path since the Rust rewrite; merges all pull requests"
+              }
+            ]
+          }
+        ],
+        "searched": [
+          "CODEOWNERS",
+          ".github/CODEOWNERS",
+          "docs/CODEOWNERS",
+          "reviews, review threads and comments of all 10 upstream pull requests",
+          "git log -- .github/workflows README.md on the base"
+        ],
+        "sources": [
+          {
+            "finding": "No CODEOWNERS file in the root, .github/ or docs/.",
+            "url": "https://github.com/seanpianka/zipcodes/tree/6a1a2a8d4438c71fcb43b4bbc35e1dcb814a2719"
+          },
+          {
+            "finding": "The only review threads in the repository: seanpianka asks an outside contributor for a patch version bump and for the second version file to be updated before he can publish.",
+            "url": "https://github.com/seanpianka/zipcodes/pull/16#pullrequestreview-563958149"
+          },
+          {
+            "finding": "seanpianka merges a README correction from an outside contributor the same day and thanks them: README accuracy matters because users only see the error at run time.",
+            "url": "https://github.com/seanpianka/zipcodes/pull/19#issuecomment-952405384"
+          },
+          {
+            "finding": "His own PR touching .github/workflows/update-data.yml, merged without review: nobody else reviews workflow changes.",
+            "url": "https://github.com/seanpianka/zipcodes/pull/25"
+          }
+        ],
+        "status": "found"
+      },
+      "series_requirements": []
+    },
+    "contribution_id": "seanpianka--zipcodes/577",
+    "dependency_graph": {
+      "assessment": "The graph resolves the PyPI package identity zipcodes with version 3.0.1 and homepage https://github.com/seanpianka/zipcodes, which is the task's upstream. It records no forward dependency edge for zipcodes (no hasDependency or directlyDependsOn from the package or its identity), which agrees with the checkout: pyproject.toml declares no runtime dependency. It records one reverse dependency, premium-primitives 0.1.0 (which featuretools 1.31.0 in turn lists), so a riscv64 wheel helps that chain install without a Rust toolchain. Omissions, stated explicitly: the graph has no build-system edges, so maturin>=1.9,<2 (pyproject.toml) is not in it, and it has no Cargo data, so the Rust crates of Cargo.lock (bzip2 0.6.1 with libbz2-rs-sys 0.2.5, pyo3 0.29.0 with pyo3-ffi, pyo3-macros and pyo3-build-config, serde 1.0.228, serde_json 1.0.150, thiserror 2.0.18, libc, memchr, itoa, zmij, once_cell, portable-atomic, target-lexicon, heck, syn, quote, proc-macro2, unicode-ident) and the test dependency pytest are absent. Those were audited from the checkout instead: all crates are pure Rust (libbz2-rs-sys is a Rust implementation of bzip2, no C library), no -sys crate links a native library, and pytest is pure Python. No edge was invented; the graph is incomplete for build and Rust dependencies, not empty.",
+      "canonical_project": "pypi:zipcodes (https://packagegraph.github.io/d/pkg/pypi/index/any/zipcodes), homepage https://github.com/seanpianka/zipcodes",
+      "query": {
+        "query": "PREFIX core: <https://purl.org/packagegraph/ontology/core#>\nSELECT ?kind ?node ?p ?other WHERE {\n  { BIND(\"package_dependency\" AS ?kind) ?node core:packageName \"zipcodes\" . ?node ?p ?other . FILTER(?p IN (core:hasDependency, core:directlyDependsOn, core:homepage, core:versionOf, core:isVersionOf)) }\n  UNION\n  { BIND(\"identity_forward\" AS ?kind) ?node core:identityName \"zipcodes\" . ?node ?p ?other . FILTER(?p IN (core:directlyDependsOn, core:hasDependency)) }\n  UNION\n  { BIND(\"identity_reverse\" AS ?kind) ?node core:identityName \"zipcodes\" . ?node core:isDirectDependencyOf ?other . BIND(core:isDirectDependencyOf AS ?p) }\n  UNION\n  { BIND(\"reverse_edge\" AS ?kind) ?node core:identityName \"zipcodes\" . ?other core:directlyDependsOn ?node . BIND(core:directlyDependsOn AS ?p) }\n  UNION\n  { BIND(\"transitive_forward\" AS ?kind) ?node core:packageName \"zipcodes\" . ?node core:directlyDependsOn+ ?other . BIND(core:directlyDependsOn AS ?p) }\n  UNION\n  { BIND(\"reverse_of_reverse\" AS ?kind) ?z core:identityName \"zipcodes\" . ?z core:isDirectDependencyOf ?node . ?node core:versionOf|core:isVersionOf ?id . ?id core:isDirectDependencyOf ?other . BIND(core:isDirectDependencyOf AS ?p) }\n} LIMIT 200"
+      },
+      "result": {
+        "head": {
+          "vars": [
+            "kind",
+            "node",
+            "p",
+            "other"
+          ]
+        },
+        "results": {
+          "bindings": [
+            {
+              "kind": {
+                "type": "literal",
+                "value": "identity_reverse"
+              },
+              "node": {
+                "type": "uri",
+                "value": "https://packagegraph.github.io/d/pkg/pypi/index/any/zipcodes"
+              },
+              "other": {
+                "type": "uri",
+                "value": "https://packagegraph.github.io/d/pkg/pypi/index/any/premium-primitives/0.1.0"
+              },
+              "p": {
+                "type": "uri",
+                "value": "https://purl.org/packagegraph/ontology/core#isDirectDependencyOf"
+              }
+            },
+            {
+              "kind": {
+                "type": "literal",
+                "value": "reverse_of_reverse"
+              },
+              "node": {
+                "type": "uri",
+                "value": "https://packagegraph.github.io/d/pkg/pypi/index/any/premium-primitives/0.1.0"
+              },
+              "other": {
+                "type": "uri",
+                "value": "https://packagegraph.github.io/d/pkg/pypi/index/any/featuretools/1.31.0"
+              },
+              "p": {
+                "type": "uri",
+                "value": "https://purl.org/packagegraph/ontology/core#isDirectDependencyOf"
+              }
+            },
+            {
+              "kind": {
+                "type": "literal",
+                "value": "reverse_of_reverse"
+              },
+              "node": {
+                "type": "uri",
+                "value": "https://packagegraph.github.io/d/pkg/pypi/index/any/premium-primitives/0.1.0"
+              },
+              "other": {
+                "type": "uri",
+                "value": "https://packagegraph.github.io/d/pkg/pypi/index/any/premium-primitives/0.1.0"
+              },
+              "p": {
+                "type": "uri",
+                "value": "https://purl.org/packagegraph/ontology/core#isDirectDependencyOf"
+              }
+            },
+            {
+              "kind": {
+                "type": "literal",
+                "value": "package_dependency"
+              },
+              "node": {
+                "type": "uri",
+                "value": "https://packagegraph.github.io/d/pkg/pypi/index/any/zipcodes/3.0.1"
+              },
+              "other": {
+                "type": "literal",
+                "value": "https://github.com/seanpianka/zipcodes"
+              },
+              "p": {
+                "type": "uri",
+                "value": "https://purl.org/packagegraph/ontology/core#homepage"
+              }
+            },
+            {
+              "kind": {
+                "type": "literal",
+                "value": "package_dependency"
+              },
+              "node": {
+                "type": "uri",
+                "value": "https://packagegraph.github.io/d/pkg/pypi/index/any/zipcodes/3.0.1"
+              },
+              "other": {
+                "type": "uri",
+                "value": "https://packagegraph.github.io/d/pkg/pypi/index/any/zipcodes"
+              },
+              "p": {
+                "type": "uri",
+                "value": "https://purl.org/packagegraph/ontology/core#isVersionOf"
+              }
+            },
+            {
+              "kind": {
+                "type": "literal",
+                "value": "reverse_edge"
+              },
+              "node": {
+                "type": "uri",
+                "value": "https://packagegraph.github.io/d/pkg/pypi/index/any/zipcodes"
+              },
+              "other": {
+                "type": "uri",
+                "value": "https://packagegraph.github.io/d/pkg/pypi/index/any/premium-primitives/0.1.0"
+              },
+              "p": {
+                "type": "uri",
+                "value": "https://purl.org/packagegraph/ontology/core#directlyDependsOn"
+              }
+            }
+          ]
+        }
+      },
+      "success": true,
+      "tool": "project_graph_query"
+    },
+    "ecosystem_report": {
+      "status": "absent"
+    },
+    "expected_revision": 5,
+    "highlights": [
+      "zipcodes is a Rust library with PyO3 bindings, published on PyPI (abi3 wheels) and crates.io.",
+      "PyPI 3.0.1 has no riscv64 wheel; the riscv64 row already builds on the development branch.",
+      "CI stalled on causes unrelated to riscv64: Python 3.9 on ubuntu-latest, and publish jobs on the fork.",
+      "Decision: develop. Keep the riscv64 row and README word; run the Python 3.9 job on ubuntu-24.04.",
+      "Replace the debug commit so pull requests build the riscv64 wheel without running publish jobs.",
+      "No upstream riscv64 discussion exists; the sole maintainer's view is not known yet."
+    ],
+    "history": [],
+    "maintainers": [
+      {
+        "name": "Sean Pianka (seanpianka)",
+        "role": "Owner, sole maintainer, reviewer and merger; author of every workflow commit; PyPI author and crates.io publisher, so also the release owner.",
+        "sources": [
+          "https://github.com/seanpianka/zipcodes/commits/master",
+          "https://github.com/seanpianka/zipcodes/pull/16#pullrequestreview-563958149",
+          "https://crates.io/crates/zipcodes",
+          "https://pypi.org/project/zipcodes/"
+        ]
+      }
+    ],
+    "project": {
+      "build_and_test": "CI (.github/workflows/ci.yml, push to master and pull_request): job rust runs cargo fmt --all --check, cargo clippy --workspace --all-targets -- -D warnings, cargo test -p zipcodes and a schema.json freshness check; job python builds a host-native wheel with maturin-action (build --release --out dist --interpreter python<version>), installs it with pip install --no-index --find-links dist zipcodes, then runs python tests/__init__.py and pytest tests/ -q on ubuntu-latest, macos-latest and windows-latest with Python 3.9 and 3.13 (3.9 excluded on macOS). Release (.github/workflows/release.yml, tags v* and workflow_dispatch): job wheels builds one abi3 wheel per matrix row with maturin-action (build --release --out dist), job sdist builds the source distribution, publish-pypi uploads everything with Trusted Publishing, publish-crates-io runs cargo publish -p zipcodes. Locally: cargo test -p zipcodes; maturin build --release; pip install the wheel; python tests/__init__.py; pytest tests/ -q.",
+      "build_systems": [
+        "cargo (workspace, rust-version 1.82)",
+        "maturin >=1.9,<2 (PEP 517 backend, PyO3 abi3-py39)",
+        "PyO3/maturin-action@v1 in GitHub Actions"
+      ],
+      "languages": [
+        "Rust",
+        "Python"
+      ],
+      "release_channels": [
+        {
+          "evidence": "3.0.1 files: cp39-abi3 wheels for macosx universal2, manylinux_2_17 aarch64 and x86_64, musllinux_1_2 x86_64, win_amd64, plus the sdist; no riscv64 wheel (PyPI JSON read 2026-12-01).",
+          "kind": "pypi",
+          "name": "zipcodes",
+          "riscv64": "absent",
+          "url": "https://pypi.org/project/zipcodes/"
+        },
+        {
+          "evidence": "Source crate 3.0.1, architecture independent; it compiles for riscv64gc-unknown-linux-gnu unchanged (cargo test -p zipcodes passed on riscv64 according to the recorded worker reports).",
+          "kind": "crates_io",
+          "name": "zipcodes",
+          "riscv64": "not_applicable",
+          "url": "https://crates.io/crates/zipcodes"
+        },
+        {
+          "evidence": "Release notes only (v1.2.0, v1.3.0, v2.0.1), no binary assets.",
+          "kind": "github_release",
+          "name": "seanpianka/Zipcodes releases",
+          "riscv64": "not_applicable",
+          "url": "https://github.com/seanpianka/zipcodes/releases"
+        }
+      ],
+      "riscv64_toolchain": "Rust: riscv64gc-unknown-linux-gnu and riscv64gc-unknown-linux-musl are Tier 2 with host tools on stable (doc.rust-lang.org/stable/rustc/platform-support.html, read 2026-12-01); the project needs Rust 1.82 or newer. PyO3 0.29 with abi3-py39 needs no target interpreter for cross-compilation. PyO3/maturin-action v1 (1.51.0) maps target riscv64 to riscv64gc-unknown-linux-gnu and cross-compiles on an x86_64 host in ghcr.io/rust-cross/manylinux_2_31-cross:riscv64, producing a cp39-abi3 manylinux_2_31_riscv64 wheel; PyPI accepts that tag (maturin itself ships manylinux_2_31_riscv64 wheels). Python on riscv64: CPython is available from distributions; pip 24.1 or newer is needed to select manylinux riscv64 wheels (recorded by the first development task). No C compiler, assembly or native library is involved."
+    },
+    "proposal": {
+      "admission_class": "configuration_integration",
+      "allowed_paths": [
+        ".github/workflows/*",
+        "README.md"
+      ],
+      "architecture_precedent": "Shared host: every Linux row runs on ubuntu-latest and aarch64 is cross-compiled by maturin-action from x86_64 (target: aarch64, manylinux: auto), not built on a native runner or under QEMU. riscv64 is added as one more row of the same shape on the same host. The native ubuntu-24.04-riscv runner is not recommended: the project has no native-per-architecture topology and the shared cross path works.",
+      "build_and_dependencies": "maturin >=1.9,<2 with PyO3 0.29 (abi3-py39); Rust 1.82+; all crates pure Rust, no native library. No runtime dependency; tests need pytest (pure Python). The riscv64 wheel is cross-compiled on x86_64 in ghcr.io/rust-cross/manylinux_2_31-cross:riscv64, so no riscv64 Python package is resolved during the build. Nothing comes from pypi.riseproject.dev: no PIP_EXTRA_INDEX_URL or PIP_PREFER_BINARY setting is needed in any workflow environment.",
+      "contribution_rules": "No CONTRIBUTING file, template, CLA or DCO. AGENTS.md asks for scoped changes and consistency between README and behavior. Conventional-commit titles (feat, fix, docs, refactor, chore, ci, data, optional scope), lower-case summary, no trailing period, explanatory body, no Signed-off-by.",
+      "decision": "develop",
+      "existing_riscv64_work": "None upstream (no issue, PR, commit or code mention). Downstream: the RISE python-wheels recipe builds v3.0.0 for riscv64 unmodified. On the fork: development PR riseproject-upstreaming/zipcodes#1 with the riscv64 row and README change at 943b10d.",
+      "fork_guards": "None: no workflow has a github.repository condition. On a fork, publish-pypi fails at the Trusted Publishing exchange and publish-crates-io fails without CARGO_REGISTRY_TOKEN; auto-release.yml and update-data.yml need GH_PAT. release.yml has no pull_request trigger upstream, so pull request CI runs ci.yml only.",
+      "path_coverage": [
+        {
+          "area": "build",
+          "assessment": "Wheels are built only by the wheels job of release.yml through PyO3/maturin-action; one matrix.include row (os ubuntu-latest, target riscv64, manylinux auto) after the aarch64 row is the whole build change and is already commit 943b10d on the development branch. pyproject.toml, Cargo.toml and the crates carry no per-architecture configuration: maturin and cargo take the target from the action.",
+          "paths": [
+            ".github/workflows/release.yml"
+          ]
+        },
+        {
+          "area": "test",
+          "assessment": "ci.yml tests host-native wheels only and needs no riscv64 row by precedent (the cross-built aarch64 wheel is not tested either). It does need the preparatory change that runs the Python 3.9 Linux job on ubuntu-24.04, because actions/setup-python has no CPython 3.9 build for ubuntu-latest (Ubuntu 26.04) and the job fails on every pull request, including the riscv64 one. A reviewer may also ask for a smoke test of the riscv64 wheel in ci.yml or release.yml. A fork-only {debug} workflow under .github/workflows/ that builds the riscv64 wheel on pull_request is covered by the directory glob. tests/ is architecture independent.",
+          "paths": [
+            ".github/workflows/ci.yml",
+            ".github/workflows/release.yml"
+          ]
+        },
+        {
+          "area": "release",
+          "assessment": "publish-pypi downloads every artifact with merge-multiple and uploads dist/ with Trusted Publishing, so the new row is published without a change; the artifact name wheels-ubuntu-latest-riscv64-auto is unique. auto-release.yml and update-data.yml only tag and refresh data. publish-crates-io ships source. The publish jobs must stay untouched, also in debug commits.",
+          "paths": [
+            ".github/workflows/release.yml"
+          ]
+        },
+        {
+          "area": "packaging",
+          "assessment": "pyproject.toml ([tool.maturin], abi3-py39), Cargo.toml and crates/*/Cargo.toml hold no architecture list, platform classifier or marker; the wheel tag (cp39-abi3-manylinux_2_31_riscv64) is computed by maturin. Nothing to change.",
+          "paths": []
+        },
+        {
+          "area": "documentation",
+          "assessment": "README.md lines 59-61 list the prebuilt wheel platforms and are the PyPI description; riscv64 is added there in commit 943b10d. crates/zipcodes/README.md has no platform statement, and there is no changelog or docs directory.",
+          "paths": [
+            "README.md"
+          ]
+        },
+        {
+          "area": "native_sources",
+          "assessment": "grep for cfg(target_arch), asm! and target-specific code in crates/ finds nothing; both crates and the whole Cargo.lock closure are portable Rust (libbz2-rs-sys is a Rust port, no C library). The recorded riscv64 runs pass the test suite unchanged.",
+          "paths": []
+        }
+      ],
+      "rationale": "The decision of the earlier plan stands and the refresh changes how the series gets to green CI. Need: PyPI zipcodes 3.0.1 has cp39-abi3 wheels for manylinux x86_64 and aarch64, musllinux x86_64, macOS and Windows but none for riscv64, so riscv64 users must compile the sdist with a Rust toolchain. Feasibility is proven, not inferred: the code and all crates of Cargo.lock are portable pure Rust; riscv64gc-unknown-linux-gnu is Tier 2 with host tools; PyO3/maturin-action@v1 cross-compiles target riscv64 on the shared ubuntu-latest host exactly as it does aarch64; the row \"wheels (ubuntu-latest, riscv64, auto)\" succeeded in two Release runs on the fork (46523198658 and 46523544094); and the recorded worker reports show cargo test (20 passed), tests/__init__.py (10 OK) and pytest (36 passed) on riscv64 for both a native and the cross-built wheel. Why development stalled, and what this plan changes. CI on a head passes only when every executed job passes. (1) python (ubuntu-latest, 3.9) fails at actions/setup-python: ubuntu-latest became Ubuntu 26.04 in November 2026 and the actions/python-versions manifest has no CPython 3.9 build for 26.04 (3.9.25, the last 3.9, lists 22.04 and 24.04 only). The job passed upstream on 2026-11-02 and will fail on upstream master at its next run, so it would also be red on the upstream pull request. The series therefore gains a preparatory commit in ci.yml that keeps the 3.9 Linux job by running it on ubuntu-24.04 (exclude ubuntu-latest/3.9, include ubuntu-24.04/3.9, with a comment in the style of the existing macOS exclusion). This does not weaken tests: 3.9 is the declared minimum and stays covered. (2) The {debug} commit added a pull_request trigger to release.yml, which also runs publish-pypi and publish-crates-io; they fail on a fork by design and must not be disabled. The debug commit is replaced by one that does not run the Release workflow on pull requests: a fork-only workflow file with a pull_request trigger that builds the riscv64 wheel with the same maturin-action inputs as the release row (and may run the tests under emulation), so the exact head still gets riscv64 build evidence. If the worker finds no acceptable form for it, the series may have no debug commit: ci.yml then runs alone on the pull request, and the two successful release-row runs plus the native reproduction remain the riscv64 evidence. Options considered for the 3.9 failure: leave it (CI never passes, here or upstream); drop 3.9 from the matrix (weakens tests, contradicts requires-python); pin the whole os list to ubuntu-24.04 (also moves 3.13 off ubuntu-latest for no reason); wait for upstream (no fix exists on master and nothing schedules one). Recommended: the exclude and include pair. The worker must first re-read upstream master: if upstream has fixed the job meanwhile, the commit is dropped and the conflict with the frozen base is reported. Risks: the sole maintainer has never discussed riscv64 or reviewed a matrix change, so acceptance is unknown; he may prefer the ci.yml fix as its own pull request, which the separate commit allows; the cross-built wheel is not tested in upstream CI, the same as aarch64. This is not a close (no riscv64 wheel on PyPI) and not a park (a bounded configuration patch exists and is mostly written).",
+      "release_coverage": "PyPI zipcodes 3.0.1: cp39-abi3 wheels for manylinux_2_17 x86_64 and aarch64, musllinux_1_2 x86_64, macOS universal2, win_amd64, plus the sdist; no riscv64. crates.io 3.0.1: source crate. GitHub releases: notes only. RISE index: zipcodes-3.0.0-cp39-abi3-manylinux_2_34_riscv64.manylinux_2_39_riscv64.whl.",
+      "release_graph": "update-data.yml (monthly cron) opens the data PR; merging it runs auto-release.yml, which pushes tag v<version> with GH_PAT; the tag (or workflow_dispatch) runs release.yml: wheels matrix and sdist, then publish-pypi (Trusted Publishing, environment pypi) and publish-crates-io. A riscv64 row is therefore published with the next monthly release after the merge.",
+      "risks": [
+        "The maintainer's position on riscv64 is unknown; no precedent of an outside workflow change exists.",
+        "The ci.yml commit fixes a failure that is not about riscv64; the maintainer may fix it differently first (the monthly data PR of 2026-12-01 will show him the failure), which would conflict with the frozen base and need a new refresh.",
+        "The riscv64 wheel is cross-built and, like aarch64, not tested in upstream CI.",
+        "The failure cause of the 3.9 job is established from the step conclusion, the python-versions manifest and the runner-image announcement; the job log text was not readable through the read-only route.",
+        "pip older than 24.1 does not select manylinux riscv64 wheels and falls back to the sdist; this belongs in the pull request description."
+      ],
+      "series_outline": [
+        "Commit 1 (new, upstream-facing): \"ci: ...\" in .github/workflows/ci.yml only. Keep the Python 3.9 Linux job by running it on ubuntu-24.04: add ubuntu-latest/3.9 to exclude and ubuntu-24.04/3.9 to include, with a short comment like the existing macOS one. Body: ubuntu-latest is Ubuntu 26.04 since November 2026 and actions/setup-python has no CPython 3.9 build for it, so the job fails before building. Verify that the matrix expands to rust plus six python jobs. First re-read upstream master; drop this commit if upstream already fixed it.",
+        "Commit 2 (existing 943b10d, keep its tree change): \"feat(release): build riscv64 Linux wheels\" adding the riscv64 row to release.yml and riscv64 to the README platform sentence.",
+        "Debug commit (fork-only, replaces 8930ff2): do not add a pull_request trigger to release.yml, because its publish jobs then run and fail on the fork and must not be disabled or guarded. Instead add one fork-only workflow file under .github/workflows/ with a pull_request trigger and contents: read that builds the riscv64 wheel with PyO3/maturin-action@v1 using the same inputs as the release row (target riscv64, manylinux auto, command build, args --release --out dist), optionally installing and testing it under emulation. It names no branch of the fork. If that is not admissible, ship no debug commit and record the two earlier successful release-row runs and the native reproduction as the riscv64 evidence.",
+        "Because the current debug commit must disappear from the branch, the result is a rewrite of the series on the base, not an append.",
+        "Expected CI on the new head: CI workflow all green (rust, python 3.13 on three systems, python 3.9 on ubuntu-24.04 and windows-latest), the debug riscv64 build green, and no Release run."
+      ],
+      "target_matrix": "One wheel: cp39-abi3 manylinux_2_31_riscv64 (glibc), valid for CPython 3.9 and newer. No musllinux riscv64 row: the project has a single musl row (x86_64) and no musl precedent for aarch64, so riscv64 follows aarch64."
+    },
+    "research": {
+      "blogs": {
+        "coverage": {
+          "complete": true,
+          "scope": "Project-owned announcement channels: README, GitHub releases, links from issues."
+        },
+        "findings": "The project has no blog; its announcements are GitHub release notes, which were read and are recorded under release_repositories.",
+        "justification": "No blog or news site is linked from the README, the package metadata or the releases, and a web search for one finds only the repository, PyPI, crates.io and docs.rs pages. Release notes on GitHub are the only announcements and were read.",
+        "queries": [
+          "web_search \"Sean Pianka blog zipcodes python rust rewrite\"",
+          "searched README.md and GitHub release notes for blog or announcement links",
+          "read issue #18 and its links"
+        ],
+        "sources": [
+          {
+            "finding": "The GitHub release note of v2.0.1 is the project's only announcement text: \"Prebuilt wheels for Linux (x86_64, aarch64, musl), macOS (universal2), and Windows - one abi3 wheel per platform covers Python 3.9 through 3.14.\" No riscv64 mention.",
+            "url": "https://github.com/seanpianka/zipcodes/releases/tag/v2.0.1"
+          },
+          {
+            "finding": "The only blog linked from the project is a third-party article the owner cited as inspiration for the Rust rewrite; it is not a project channel.",
+            "url": "https://github.com/seanpianka/zipcodes/issues/18"
+          }
+        ],
+        "status": "not_applicable"
+      },
+      "ci_history": {
+        "coverage": {
+          "complete": true,
+          "scope": "All upstream workflow runs and the jobs and steps of the latest CI and Release runs; every run, attempt and job (with step conclusions) on the development PR head 8930ff2; all four workflow files and their history; the action source that implements the riscv64 target; the runner-image and setup-python evidence for the failing job. Job logs are not exposed by the read-only GitHub route used here, so failure causes are established from step conclusions, the python-versions manifest and the runner-image announcement rather than from log text."
+        },
+        "findings": "Topology: Linux architectures share one ubuntu-latest host; aarch64 is a cross-compiled matrix row, not a native runner, and riscv64 follows it as one more row. The riscv64 row is proven on GitHub Actions: it built successfully twice on the fork. CI on the development head can never pass for two reasons that are independent of riscv64. (1) python (ubuntu-latest, 3.9) is a baseline failure: ubuntu-latest became Ubuntu 26.04 in November 2026 and actions/setup-python has no CPython 3.9 build for it; upstream master has not run CI since 2026-11-02 and will fail the same way on its next run (verified cause: manifest and announcement; the log text itself was not readable). (2) The {debug} pull_request trigger on release.yml also runs publish-pypi and publish-crates-io, which fail on the fork by design, and the pipeline counts every executed failing job. The refreshed series therefore needs a small ci.yml commit that keeps Python 3.9 tested on ubuntu-24.04, and a different debug commit that builds the riscv64 wheel on pull requests without running the publish jobs. No fork guard exists in any workflow.",
+        "queries": [
+          "actions_list list_workflow_runs seanpianka/zipcodes (32 runs, one page)",
+          "actions_list list_workflow_jobs seanpianka/zipcodes runs 41377435508 (CI) and 41377447517 (Release)",
+          "actions_list list_workflow_runs riseproject-upstreaming/zipcodes (4 runs)",
+          "actions_list list_workflow_jobs (filter all) fork runs 46523198808, 46523544045 (CI), 46523198658, 46523544094 (Release)",
+          "pull_request_read get_check_runs riseproject-upstreaming/zipcodes#1",
+          "get_file_contents actions/python-versions versions-manifest.json (parsed: Linux builds per CPython minor)",
+          "issue_read actions/runner-images#14748",
+          "search_issues actions/setup-python \"Python 3.9 ubuntu 26.04 version not found\"; issue_read #1389, #1392",
+          "read .github/workflows/{ci,release,auto-release,update-data}.yml at 6a1a2a8 and at the fork head",
+          "git log -- .github/workflows on the base",
+          "get_file_contents PyO3/maturin-action src/index.ts at tag v1 (e83996d, 1.51.0)",
+          "read docs/state-machine/engine.md \"What CI requires\" in the control repository"
+        ],
+        "sources": [
+          {
+            "finding": "Hand-written. Triggers: push of tags v* and workflow_dispatch only. Job wheels: matrix.include rows on ubuntu-latest (x86_64 auto, aarch64 auto, x86_64 musllinux_1_2), macos-latest (universal2-apple-darwin), windows-latest (x64); actions/setup-python@v5 3.13 then PyO3/maturin-action@v1 with target and manylinux from the row; artifacts wheels-<os>-<target>-<manylinux>. Jobs sdist, publish-pypi (environment pypi, id-token: write, Trusted Publishing, download-artifact merge-multiple, skip-existing) and publish-crates-io (CARGO_REGISTRY_TOKEN). No fork guard (no github.repository condition).",
+            "url": "https://github.com/seanpianka/zipcodes/blob/6a1a2a8d4438c71fcb43b4bbc35e1dcb814a2719/.github/workflows/release.yml"
+          },
+          {
+            "finding": "Hand-written. Triggers: push to master and pull_request. Job rust (fmt, clippy, cargo test -p zipcodes, schema check) and job python: matrix os [ubuntu-latest, macos-latest, windows-latest] x python-version [\"3.9\",\"3.13\"] with macos-latest/3.9 excluded; setup-python@v5, maturin-action build, pip install the wheel, python tests/__init__.py, pytest. Only host-native wheels are tested; the cross-built aarch64 wheel is tested nowhere.",
+            "url": "https://github.com/seanpianka/zipcodes/blob/6a1a2a8d4438c71fcb43b4bbc35e1dcb814a2719/.github/workflows/ci.yml"
+          },
+          {
+            "finding": "Tags v<version> with GH_PAT when a PR from auto/data-update merges; the tag push runs release.yml.",
+            "url": "https://github.com/seanpianka/zipcodes/blob/6a1a2a8d4438c71fcb43b4bbc35e1dcb814a2719/.github/workflows/auto-release.yml"
+          },
+          {
+            "finding": "Monthly cron (06:00 UTC on the 1st) rebuilds the dataset and opens the data PR; architecture independent.",
+            "url": "https://github.com/seanpianka/zipcodes/blob/6a1a2a8d4438c71fcb43b4bbc35e1dcb814a2719/.github/workflows/update-data.yml"
+          },
+          {
+            "finding": "Latest upstream CI run on master (2026-11-02, 6a1a2a8): all six jobs passed, including python (ubuntu-latest, 3.9) with setup-python succeeding. That was before ubuntu-latest moved to Ubuntu 26.04.",
+            "url": "https://github.com/seanpianka/zipcodes/actions/runs/41377435508"
+          },
+          {
+            "finding": "Release run for tag v3.0.1 (2026-11-02): five wheels jobs, sdist, publish-pypi and publish-crates-io all succeeded; aarch64 is cross-built on ubuntu-latest in about 90 seconds.",
+            "url": "https://github.com/seanpianka/zipcodes/actions/runs/41377447517"
+          },
+          {
+            "finding": "CI on the development head 8930ff2 (two attempts): rust, python 3.13 on all three systems and python (windows-latest, 3.9) pass; python (ubuntu-latest, 3.9) fails in both attempts at the step \"Run actions/setup-python@v5\" after about one second, every later step skipped. The same on run 46523198808.",
+            "url": "https://github.com/riseproject-upstreaming/zipcodes/actions/runs/46523544045"
+          },
+          {
+            "finding": "Release on the development head, started by the {debug} pull_request trigger: wheels (ubuntu-latest, riscv64, auto) succeeded in 64 seconds, as did every other wheels row and sdist; publish-pypi failed at pypa/gh-action-pypi-publish and publish-crates-io at cargo publish, as designed for a fork without Trusted Publishing or CARGO_REGISTRY_TOKEN. The same in run 46523198658 attempt 2.",
+            "url": "https://github.com/riseproject-upstreaming/zipcodes/actions/runs/46523544094"
+          },
+          {
+            "finding": "actions/runner-images announcement: ubuntu-latest moves to Ubuntu 26.04 from 2026-10-19, complete by 2026-11-19; mitigation is the ubuntu-24.04 label.",
+            "url": "https://github.com/actions/runner-images/issues/14748"
+          },
+          {
+            "finding": "actions/python-versions manifest read on 2026-12-01: the newest CPython 3.9 (3.9.25) has Linux builds for Ubuntu 22.04 and 24.04 only (x64 and arm64), none for 26.04; 3.10 to 3.16 have 26.04 builds. So setup-python cannot install 3.9 on ubuntu-latest any more.",
+            "url": "https://github.com/actions/python-versions/blob/main/versions-manifest.json"
+          },
+          {
+            "finding": "setup-python maintainers confirm the mechanism for another version: a CPython build without a 26.04 asset in the manifest cannot be resolved on an Ubuntu 26.04 runner, older releases are not rebuilt, and running on ubuntu-24.04 is a valid option. CPython 3.9 is end of life, so no newer 3.9 build will appear.",
+            "url": "https://github.com/actions/setup-python/issues/1389"
+          },
+          {
+            "finding": "PyO3/maturin-action v1 (1.51.0, e83996d): target alias riscv64 maps to riscv64gc-unknown-linux-gnu; on an x86_64 host manylinux auto uses ghcr.io/rust-cross/manylinux_2_31-cross:riscv64 (cross-compilation, no QEMU); a musl riscv64 cross image also exists.",
+            "url": "https://github.com/PyO3/maturin-action/blob/v1/src/index.ts"
+          },
+          {
+            "finding": "Pipeline rule \"What CI requires\": with no recorded required-job pattern, CI passes only when every job of the latest attempt of every workflow run on the head executed and passed. A cancelled or skipped job is not a failure, an executed failing job is.",
+            "url": "https://github.com/riseproject-dev/porting-agent/blob/main/docs/state-machine/engine.md"
+          }
+        ],
+        "status": "searched"
+      },
+      "documentation": {
+        "coverage": {
+          "complete": true,
+          "scope": "Every documentation and metadata file of the repository at the base commit (the tree has 28 tracked files plus data); there is no docs/ directory, changelog, contributing guide or CODEOWNERS."
+        },
+        "findings": "The only document that needs a riscv64 change is the README platform sentence (already changed on the development branch). Python 3.9 is the documented and declared minimum (requires-python, abi3-py39, classifier), which is why the 3.9 CI job should keep running rather than be dropped. No source file has architecture-specific code.",
+        "queries": [
+          "git ls-tree -r 6a1a2a8 (every tracked file)",
+          "read README.md, AGENTS.md, crates/zipcodes/README.md, pyproject.toml, Cargo.toml, crates/*/Cargo.toml, scripts/requirements.txt",
+          "grep -n -i \"wheel|riscv|aarch64\" README.md",
+          "grep -rn \"target_arch|asm!|cfg(target\" crates",
+          "looked for CONTRIBUTING*, DEVELOPMENT.md, docs/, .github/ templates, CODEOWNERS, CHANGELOG"
+        ],
+        "sources": [
+          {
+            "finding": "Lines 59-61: \"Zipcodes 2.x supports Python 3.9+ and ships prebuilt wheels for Linux (x86_64, aarch64, musl), macOS, and Windows. Installing from the source distribution requires a Rust toolchain.\" This is the one platform statement and it is also the PyPI description. The Tests section says CI runs Rust checks and Python tests on pushes to master and pull requests.",
+            "url": "https://github.com/seanpianka/zipcodes/blob/6a1a2a8d4438c71fcb43b4bbc35e1dcb814a2719/README.md"
+          },
+          {
+            "finding": "\"Working on Zipcodes\": keep changes scoped; use .github/workflows/ci.yml for the current checks and platform matrix; the root README serves both languages and supplies the PyPI description; before release-related actions read release.yml and auto-release.yml because a tag or a merged data PR publishes packages.",
+            "url": "https://github.com/seanpianka/zipcodes/blob/6a1a2a8d4438c71fcb43b4bbc35e1dcb814a2719/AGENTS.md"
+          },
+          {
+            "finding": "maturin>=1.9,<2 build backend, requires-python >=3.9, pyo3/abi3-py39 feature, classifiers 3.9 to 3.14; no platform or architecture metadata.",
+            "url": "https://github.com/seanpianka/zipcodes/blob/6a1a2a8d4438c71fcb43b4bbc35e1dcb814a2719/pyproject.toml"
+          },
+          {
+            "finding": "Rust crate README: no platform or architecture statement.",
+            "url": "https://github.com/seanpianka/zipcodes/blob/6a1a2a8d4438c71fcb43b4bbc35e1dcb814a2719/crates/zipcodes/README.md"
+          },
+          {
+            "finding": "Workspace with crates/zipcodes and crates/zipcodes-py, version 3.0.1, rust-version 1.82, release profile lto = true; no target-specific configuration.",
+            "url": "https://github.com/seanpianka/zipcodes/blob/6a1a2a8d4438c71fcb43b4bbc35e1dcb814a2719/Cargo.toml"
+          }
+        ],
+        "status": "searched"
+      },
+      "ecosystem_report": {
+        "coverage": {
+          "complete": true,
+          "scope": "The complete listing of project-reports at revision 91c6708e9e1809a43e4db100a31b46ed9b403164 and code search of the whole sw-ecosystem repository, including projects.yml, for the project name and the owner."
+        },
+        "findings": "No ecosystem report exists for zipcodes; the project is known to the ecosystem data only as a PyPI package name in the dependency graph input.",
+        "justification": "The full project-reports listing and a repository-wide code search at revision 91c6708 show no report and no projects.yml entry for zipcodes or seanpianka. Upstream research was done in full regardless.",
+        "queries": [
+          "get_file_contents riseproject-dev/sw-ecosystem project-reports (full directory listing at 91c6708)",
+          "search_code \"zipcodes repo:riseproject-dev/sw-ecosystem\"",
+          "search_code \"seanpianka repo:riseproject-dev/sw-ecosystem\""
+        ],
+        "sources": [
+          {
+            "finding": "The directory lists several hundred reports (abseil-cpp.md to zstd.md); none is named zipcodes or a synonym.",
+            "url": "https://github.com/riseproject-dev/sw-ecosystem/tree/91c6708e9e1809a43e4db100a31b46ed9b403164/project-reports"
+          },
+          {
+            "finding": "Code search for \"zipcodes\" in the repository matches only project-graph-mcp/pypi-packages.txt (the package list of the graph), not projects.yml; \"seanpianka\" matches nothing.",
+            "url": "https://github.com/riseproject-dev/sw-ecosystem/blob/91c6708e9e1809a43e4db100a31b46ed9b403164/projects.yml"
+          }
+        ],
+        "status": "not_applicable"
+      },
+      "mailing_lists": {
+        "coverage": {
+          "complete": true,
+          "scope": "Every place a project names its communication channels: README, package metadata on both registries, repository files."
+        },
+        "findings": "The project has no mailing list or forum; GitHub issues and pull requests are its only discussion channel, and both were searched completely.",
+        "justification": "A single-maintainer library whose metadata and README name only GitHub issues as a channel. No mailing list, forum or chat is published anywhere in the repository, on PyPI or on crates.io, so there is no archive to search.",
+        "queries": [
+          "searched README.md, AGENTS.md, pyproject.toml [project.urls], Cargo.toml and PyPI and crates.io metadata for a list, forum or chat address",
+          "web_search \"seanpianka zipcodes riscv64\""
+        ],
+        "sources": [
+          {
+            "finding": "[project.urls] names only Homepage (the repository) and Issues (GitHub issues); the author contact is a personal e-mail address, not a list.",
+            "url": "https://github.com/seanpianka/zipcodes/blob/6a1a2a8d4438c71fcb43b4bbc35e1dcb814a2719/pyproject.toml"
+          },
+          {
+            "finding": "The README names no mailing list, forum, chat or discussion board; it invites pull requests.",
+            "url": "https://github.com/seanpianka/zipcodes/blob/6a1a2a8d4438c71fcb43b4bbc35e1dcb814a2719/README.md"
+          }
+        ],
+        "status": "not_applicable"
+      },
+      "maintainer_reviews": {
+        "coverage": {
+          "complete": true,
+          "scope": "Every review, review thread and PR comment in the upstream repository, the authorship of every commit, and code ownership files."
+        },
+        "findings": "Sean Pianka (seanpianka) is the sole maintainer, reviewer, merger and release owner: 64 of 71 non-merge commits, every workflow commit, the PyPI author and the crates.io publisher. No CODEOWNERS file exists. He has never reviewed a wheel-matrix or architecture change, so his view on riscv64 is unknown; what the evidence shows is that he merges small self-contained outside PRs, asks for consistency between related files, and writes detailed conventional-commit messages.",
+        "queries": [
+          "pull_request_read get_reviews + get_review_comments + get_comments for all 10 upstream PRs",
+          "git log --no-merges --format=%an 6a1a2a8 | sort | uniq -c",
+          "git log -- .github/workflows README.md on the base",
+          "looked for CODEOWNERS in the root, .github/ and docs/ (none)",
+          "crates.io API published_by; PyPI author"
+        ],
+        "sources": [
+          {
+            "finding": "seanpianka (OWNER) review: \"Can you change this to 1.1.3? I think this warrants a patch version bump.\" and later asks for the second version file too: he reviews for release consistency and asks for small concrete follow-ups.",
+            "url": "https://github.com/seanpianka/zipcodes/pull/16#pullrequestreview-563958149"
+          },
+          {
+            "finding": "seanpianka thanks a contributor for a README correction and merges it the same day: documentation accuracy matters to him.",
+            "url": "https://github.com/seanpianka/zipcodes/pull/19#issuecomment-952405384"
+          },
+          {
+            "finding": "seanpianka declines a data update that bypassed his pipeline and explains the conditions under which he would merge.",
+            "url": "https://github.com/seanpianka/zipcodes/pull/14#issuecomment-691610731"
+          },
+          {
+            "finding": "Every commit to .github/workflows since the Rust rewrite is by Sean Pianka (b6620a6, ac78746, 9748e76, 0768b66, e842b1b, 4e5b600); no one else has changed or reviewed the workflows.",
+            "url": "https://github.com/seanpianka/zipcodes/commits/master/.github/workflows"
+          },
+          {
+            "finding": "Every crates.io version is published by seanpianka; PyPI author is Sean Pianka.",
+            "url": "https://crates.io/crates/zipcodes"
+          }
+        ],
+        "status": "searched"
+      },
+      "release_repositories": {
+        "coverage": {
+          "complete": true,
+          "scope": "Every release channel: PyPI, crates.io, GitHub releases and tags, the RISE wheel index, and the archived former crate repository."
+        },
+        "findings": "riscv64 is absent from the one binary channel, PyPI; crates.io ships source and GitHub releases ship nothing. All release artifacts are built and published by release.yml in the upstream repository itself; there is no separate release repository. The build needs no Python dependency from the RISE index: the wheel is cross-compiled on x86_64 inside the maturin-action container, the only test dependency is pure-Python pytest, and there are no runtime dependencies, so no PIP_EXTRA_INDEX_URL or PIP_PREFER_BINARY setting is needed anywhere.",
+        "queries": [
+          "curl https://pypi.org/pypi/zipcodes/json (files of 3.0.1, 3.0.0, 2.0.1)",
+          "fetch https://pypi.org/simple/zipcodes/",
+          "fetch https://pypi.riseproject.dev/simple/zipcodes/",
+          "fetch https://crates.io/api/v1/crates/zipcodes",
+          "list_releases and list_tags seanpianka/zipcodes",
+          "search_repositories \"user:seanpianka zipcodes\"",
+          "curl https://pypi.org/pypi/maturin/json and https://pypi.org/pypi/pytest/json (riscv64 and pure wheels)"
+        ],
+        "sources": [
+          {
+            "finding": "zipcodes 3.0.1 (2026-11-02): cp39-abi3 wheels macosx_10_12 universal2, manylinux_2_17 aarch64, manylinux_2_17 x86_64, musllinux_1_2 x86_64, win_amd64, and zipcodes-3.0.1.tar.gz. No riscv64 file; the same set for 3.0.0 and 2.0.1.",
+            "url": "https://pypi.org/project/zipcodes/#files"
+          },
+          {
+            "finding": "RISE index: zipcodes-3.0.0-cp39-abi3-manylinux_2_34_riscv64.manylinux_2_39_riscv64.whl, built from the unmodified v3.0.0 tag.",
+            "url": "https://pypi.riseproject.dev/simple/zipcodes/"
+          },
+          {
+            "finding": "crates.io 3.0.1 published 2026-11-02 by seanpianka from release.yml; a source crate, architecture independent, rust-version 1.82.",
+            "url": "https://crates.io/crates/zipcodes"
+          },
+          {
+            "finding": "GitHub releases v1.2.0, v1.3.0 and v2.0.1 hold notes only, no binary assets; tags v3.0.0 and v3.0.1 have no release entry.",
+            "url": "https://github.com/seanpianka/zipcodes/releases"
+          },
+          {
+            "finding": "Archived former repository of the crate (0 issues, 0 PRs); development moved into seanpianka/Zipcodes with 2.0.",
+            "url": "https://github.com/seanpianka/zipcodes-rs"
+          },
+          {
+            "finding": "maturin 1.16.0 publishes maturin-1.16.0-py3-none-manylinux_2_31_riscv64.musllinux_1_1_riscv64.whl, which shows PyPI accepts manylinux_2_31_riscv64 wheels, the tag the cross-built zipcodes wheel carries; pytest 9.2.0 is py3-none-any.",
+            "url": "https://pypi.org/project/maturin/#files"
+          }
+        ],
+        "status": "searched"
+      },
+      "tracking_issue": {
+        "coverage": {
+          "complete": true,
+          "scope": "The complete frozen issue description, the whole history file (no steering entries, three timeline entries), the single comment of the tracking issue, the development PR with its (empty) conversation and reviews, and the downstream recipe the description links."
+        },
+        "findings": "This is a plan refresh after refresh_on_exhaustion (repair_attempts_cluster, no_progress). The history records that the first development task added the riscv64 row and the README word, verified natively on riscv64 (cargo test 20 passed, pytest 36 passed) and in a cross build, and added a {debug} pull_request trigger to release.yml. The repair task then found the remaining red jobs are not caused by the riscv64 change: python (ubuntu-latest, 3.9) fails in actions/setup-python, and publish-pypi and publish-crates-io fail for lack of credentials on the fork. No owner steering exists, so this plan follows the issue description and the evidence. The refresh keeps the decision and fixes the two reasons CI could never pass on the development head (see ci_history).",
+        "queries": [
+          "read task.context.tracking_issue.description in full",
+          "read /tmp/gh-aw/agent/history.json (steering, timeline)",
+          "issue_read get_comments riseproject-dev/porting-agent#577 (perPage 100)",
+          "pull_request_read get, get_comments, get_reviews, get_check_runs riseproject-upstreaming/zipcodes#1",
+          "get_file_contents riseproject-dev/python-wheels .github/workflows/build-zipcodes.yml"
+        ],
+        "sources": [
+          {
+            "finding": "Description: level-0 riscv64 upstreaming candidate for the PyPI distribution zipcodes of seanpianka/zipcodes; version analysed 3.0.0 has no riscv64 wheel on pypi.org; build requirement maturin>=1.9,<2; no runtime dependencies; pytest for tests; upstream can build riscv64 wheels without pypi.riseproject.dev. No target branch named. The only comment is the pipeline comment of the earlier plan (develop, configuration_integration, scope .github/workflows/* and README.md). No human comment and no steering entry exists.",
+            "url": "https://github.com/riseproject-dev/porting-agent/issues/577"
+          },
+          {
+            "finding": "Development PR, open, head 8930ff2d2460123e70384709653e13c1a73ff42d on base 6a1a2a8: two commits (943b10d \"feat(release): build riscv64 Linux wheels\" changing release.yml and README.md, and 8930ff2 \"{debug} ci: run the release workflow on pull requests\"). No comments and no reviews.",
+            "url": "https://github.com/riseproject-upstreaming/zipcodes/pull/1"
+          },
+          {
+            "finding": "Downstream RISE recipe builds the unmodified upstream tag v3.0.0 as a cp39-abi3 manylinux riscv64 wheel with cibuildwheel in quay.io/pypa/manylinux_2_39_riscv64 and re-tests it on newer interpreters; musllinux is dropped downstream because rustup ships no riscv64 musl host toolchain.",
+            "url": "https://github.com/riseproject-dev/python-wheels/blob/main/.github/workflows/build-zipcodes.yml"
+          }
+        ],
+        "status": "searched"
+      },
+      "upstream_issues": {
+        "coverage": {
+          "complete": true,
+          "scope": "All 16 issues of seanpianka/zipcodes in every state (one page, no further page), all issues of the archived predecessor seanpianka/zipcodes-rs (none), and code search of the repository."
+        },
+        "findings": "There is no upstream riscv64 or architecture discussion in the issue corpus: 16 issues exist, all closed, and none is about platforms, wheels for an architecture, or riscv64. No accepted or rejected approach exists to follow or avoid; the owner's position on riscv64 is unknown.",
+        "queries": [
+          "list_issues seanpianka/zipcodes (all states, perPage 100; totalCount 16, hasNextPage false)",
+          "search_issues repo seanpianka/zipcodes: \"riscv64\"",
+          "search_issues: \"riscv OR risc-v OR rv64\"",
+          "search_issues: \"aarch64 OR arm64 OR architecture OR wheel OR manylinux OR musllinux\"",
+          "search_issues: \"platform OR wheels OR maturin OR release\"",
+          "issue_read get + get_comments #18, get_comments #9",
+          "list_issues seanpianka/zipcodes-rs (0 issues)",
+          "search_code \"riscv repo:seanpianka/zipcodes\" (0 hits)"
+        ],
+        "sources": [
+          {
+            "finding": "\"RIIR\" (closed as completed 2026-06-12 by seanpianka): the owner planned the Rust rewrite with maturin for distribution; closed with \"Implemented in b6620a6\". No architecture discussion.",
+            "url": "https://github.com/seanpianka/zipcodes/issues/18"
+          },
+          {
+            "finding": "\"Missing files in sdist\" (closed): packaging request by a downstream packager, fixed by PR #10; shows the owner accepts small packaging fixes from outside contributors.",
+            "url": "https://github.com/seanpianka/zipcodes/issues/9"
+          },
+          {
+            "finding": "\"Update the zipcode database monthly\" (closed): led to update-data.yml and auto-release.yml; merging the monthly data PR tags and publishes a release, so a riscv64 row in release.yml ships with the next monthly release.",
+            "url": "https://github.com/seanpianka/zipcodes/issues/7"
+          },
+          {
+            "finding": "No issue mentions riscv64, RISC-V, rv64 or any other architecture request; the four searches return no architecture or platform request.",
+            "url": "https://github.com/seanpianka/zipcodes/issues?q=riscv"
+          }
+        ],
+        "status": "searched"
+      },
+      "upstream_pull_requests": {
+        "coverage": {
+          "complete": true,
+          "scope": "Every pull request of seanpianka/zipcodes in every state (10, one page), with reviews, review threads and conversation of each, and the archived seanpianka/zipcodes-rs (none)."
+        },
+        "findings": "No riscv64 pull request exists, open or closed. The Rust rewrite, the workflows and the wheel matrix were pushed directly to master by the owner (b6620a6), not through a PR, so no review of the wheel matrix exists. Outside PRs that are small and self-contained (#10, #13, #16, #19) were merged; the two rejected PRs were data changes that bypassed his data pipeline.",
+        "queries": [
+          "list_pull_requests seanpianka/zipcodes state=all perPage=100 (10 PRs: #5 #10 #13 #14 #16 #17 #19 #24 #25 #26)",
+          "search_pull_requests \"riscv64 repo:seanpianka/zipcodes\"",
+          "search_pull_requests \"riscv OR risc-v OR rv64 repo:seanpianka/zipcodes\"",
+          "search_pull_requests \"aarch64 OR arm64 OR architecture OR wheel OR manylinux OR musllinux repo:seanpianka/zipcodes\"",
+          "search_pull_requests \"platform OR wheels OR maturin OR release repo:seanpianka/zipcodes\"",
+          "pull_request_read get, get_reviews, get_review_comments, get_comments for each of the 10 PRs",
+          "list_pull_requests seanpianka/zipcodes-rs state=all (0)",
+          "list_pull_requests seanpianka/zipcodes state=open (0)"
+        ],
+        "sources": [
+          {
+            "finding": "Merged 2026-11-01 by the owner, his own PR, squash-merged as \"fix(data): ... (#25)\" with a detailed body; no review. Shows the commit and PR shape he uses: conventional-commit title, body explaining cause and fix.",
+            "url": "https://github.com/seanpianka/zipcodes/pull/25"
+          },
+          {
+            "finding": "Automated monthly data PR (v3.0.1), merged 2026-11-02; its merge tagged v3.0.1 through auto-release.yml and ran release.yml. No review.",
+            "url": "https://github.com/seanpianka/zipcodes/pull/26"
+          },
+          {
+            "finding": "Outside contribution (PyInstaller support), merged after the owner asked in review for a patch version bump in both version files; the only PR with review threads.",
+            "url": "https://github.com/seanpianka/zipcodes/pull/16"
+          },
+          {
+            "finding": "Outside data update closed unmerged: the owner declined a data source he considered unreliable and asked for the change to go through the repository's own data scripts.",
+            "url": "https://github.com/seanpianka/zipcodes/pull/14"
+          },
+          {
+            "finding": "Outside data update (2025) closed unmerged without comment; superseded by the automated pipeline of the Rust rewrite.",
+            "url": "https://github.com/seanpianka/zipcodes/pull/24"
+          },
+          {
+            "finding": "No pull request mentions riscv64 or any architecture; no open pull request exists.",
+            "url": "https://github.com/seanpianka/zipcodes/pulls?q=is%3Apr+riscv"
+          }
+        ],
+        "status": "searched"
+      },
+      "website": {
+        "coverage": {
+          "complete": true,
+          "scope": "The project pages named by the package metadata and the README: the GitHub repository (its declared homepage), the PyPI project page, crates.io and docs.rs. The project has no separate website."
+        },
+        "findings": "The GitHub repository is the project website. Neither PyPI, crates.io nor docs.rs carries a platform support statement or any riscv64 discussion; web search for the project with riscv64 returns only these pages.",
+        "queries": [
+          "PyPI JSON https://pypi.org/pypi/zipcodes/json (info.project_urls, home_page)",
+          "crates.io API https://crates.io/api/v1/crates/zipcodes (homepage, documentation, repository)",
+          "README links",
+          "web_search \"seanpianka zipcodes riscv64\"",
+          "web_search \"Sean Pianka blog zipcodes python rust rewrite\""
+        ],
+        "sources": [
+          {
+            "finding": "PyPI metadata: Homepage https://github.com/seanpianka/zipcodes and Issues link only; the description is the README. No platform support page.",
+            "url": "https://pypi.org/project/zipcodes/"
+          },
+          {
+            "finding": "crates.io: homepage and repository are the GitHub repository, documentation unset; docs.rs builds the API docs.",
+            "url": "https://crates.io/crates/zipcodes"
+          },
+          {
+            "finding": "docs.rs page of the crate: API documentation only; nothing about platforms or riscv64.",
+            "url": "https://docs.rs/crate/zipcodes/latest"
+          }
+        ],
+        "status": "searched"
+      }
+    },
+    "schema_version": 4,
+    "summary": "zipcodes (seanpianka/zipcodes) is a U.S. zipcode lookup library written in Rust with PyO3 bindings, released to PyPI as cp39-abi3 wheels built by maturin and to crates.io as a source crate. PyPI 3.0.1 has no riscv64 wheel. This is a plan refresh: the development branch already holds the riscv64 change (one cross-compiled row in the release.yml wheels matrix, like aarch64, and the README platform word), the row built successfully on GitHub Actions twice, and the wheel passes the full test suite on riscv64. Development stalled because CI on the head cannot pass for reasons unrelated to riscv64: the job python (ubuntu-latest, 3.9) fails since ubuntu-latest became Ubuntu 26.04, for which actions/setup-python has no CPython 3.9 build (upstream master is affected equally on its next run), and the fork-only debug trigger on release.yml also runs the publish jobs, which fail on a fork by design. Decision: develop, configuration_integration, same scope. Keep the riscv64 commit; add a small preparatory ci.yml commit that keeps Python 3.9 tested on ubuntu-24.04; replace the debug commit by one that builds the riscv64 wheel on pull requests without running the publish jobs. No upstream riscv64 discussion exists and the sole maintainer's view is unknown.",
+    "tracking_issue_description_digest": "d0b6b1ca9870e85d96d7774eb26fa04f0860f8ebe806af1b1ceef2b7e3053320"
+  },
+  "digests": {
+    "artifact": "sha256:2a16327e300c949ac998fb296bda5a4fc43d30d26db3e24fb7c6b109f73341fe"
+  },
+  "evidence_id": "plan-seanpianka--zipcodes--577-r5",
+  "kind": "plan",
+  "limitations": [],
+  "policy_version": "2026-11-18.1-proposed",
+  "schema_version": 1,
+  "summary": "Plan refresh after exhausted repair budgets. Decision: develop (configuration_integration; .github/workflows/*, README.md). The riscv64 change on the development branch is sound: the release.yml row wheels (ubuntu-latest, riscv64, auto) built successfully in two fork runs and the wheel passes the tests on riscv64. CI could not pass for two unrelated reasons: python (ubuntu-latest, 3.9) fails at actions/setup-python because ubuntu-latest is now Ubuntu 26.04 and the python-versions manifest has no CPython 3.9 build for it (upstream master is affected on its next run), and the {debug} pull_request trigger on release.yml runs the publish jobs, which fail on a fork by design. The plan adds a preparatory ci.yml commit that runs the Python 3.9 Linux job on ubuntu-24.04, keeps the riscv64 commit, and replaces the debug commit by a fork-only pull_request workflow that builds the riscv64 wheel without the publish jobs. No upstream riscv64 discussion exists; no ecosystem report exists; the dependency graph has no forward edge for zipcodes and one reverse dependency (premium-primitives). Job logs were not readable through the read-only route; the cause is established from step conclusions, the manifest and the runner-image announcement."
+}

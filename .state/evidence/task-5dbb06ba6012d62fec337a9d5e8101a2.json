@@ -1,0 +1,159 @@
+{
+  "collected_at": "2026-12-01T04:09:12.277945+00:00",
+  "contribution_id": "seanpianka--zipcodes/577",
+  "data": {
+    "admission_class": "configuration_integration",
+    "allowed_operations": [
+      "append",
+      "rewrite"
+    ],
+    "allowed_paths": [
+      ".github/workflows/*",
+      "README.md"
+    ],
+    "base_ref": "master",
+    "base_sha": "6a1a2a8d4438c71fcb43b4bbc35e1dcb814a2719",
+    "context": {
+      "commit_rules": {
+        "body_line_max_length": null,
+        "body_required": false,
+        "max_commits": null,
+        "signed_off_by_required": false,
+        "title_capitalization": "lower",
+        "title_max_length": null,
+        "title_prefix_required": true,
+        "title_prefixes": [
+          "feat",
+          "fix",
+          "docs",
+          "refactor",
+          "chore",
+          "ci",
+          "data"
+        ],
+        "title_trailing_period": "forbidden"
+      },
+      "history": {
+        "evidence_id": "history-5dbb06ba6012d62fec337a9d5e8101a2",
+        "path": ".state/evidence/history-5dbb06ba6012d62fec337a9d5e8101a2.json",
+        "sha256": "a46d1621dad1798ead5b4100d8a95a648e37a356008781c69b1f0342b6fba6d5"
+      },
+      "reason_evidence": [
+        {
+          "data": {
+            "dependency_graph": {
+              "assessment": "The graph resolves the PyPI package identity zipcodes with version 3.0.1 and homepage https://github.com/seanpianka/zipcodes, which is the task's upstream. It records no forward dependency edge for zipcodes (no hasDependency or directlyDependsOn from the package or its identity), which agrees with the checkout: pyproject.toml declares no runtime dependency. It records one reverse dependency, premium-primitives 0.1.0 (which featuretools 1.31.0 in turn lists), so a riscv64 wheel helps that chain install without a Rust toolchain. Omissions, stated explicitly: the graph has no build-system edges, so maturin>=1.9,<2 (pyproject.toml) is not in it, and it has no Cargo data, so the Rust crates of Cargo.lock (bzip2 0.6.1 with libbz2-rs-sys 0.2.5, pyo3 0.29.0 with pyo3-ffi, pyo3-macros and pyo3-build-config, serde 1.0.228, serde_json 1.0.150, thiserror 2.0.18, libc, memchr, itoa, zmij, once_cell, portable-atomic, target-lexicon, heck, syn, quote, proc-macro2, unicode-ident) and the test dependency pytest are absent. Those were audited from the checkout instead: all crates are pure Rust (libbz2-rs-sys is a Rust implementation of bzip2, no C library), no -sys crate links a native library, and pytest is pure Python. No edge was invented; the graph is incomplete for build and Rust dependencies, not empty."
+            },
+            "proposal": {
+              "admission_class": "configuration_integration",
+              "allowed_paths": [
+                ".github/workflows/*",
+                "README.md"
+              ],
+              "architecture_precedent": "Shared host: every Linux row runs on ubuntu-latest and aarch64 is cross-compiled by maturin-action from x86_64 (target: aarch64, manylinux: auto), not built on a native runner or under QEMU. riscv64 is added as one more row of the same shape on the same host. The native ubuntu-24.04-riscv runner is not recommended: the project has no native-per-architecture topology and the shared cross path works.",
+              "decision": "develop",
+              "fork_guards": "None: no workflow has a github.repository condition. On a fork, publish-pypi fails at the Trusted Publishing exchange and publish-crates-io fails without CARGO_REGISTRY_TOKEN; auto-release.yml and update-data.yml need GH_PAT. release.yml has no pull_request trigger upstream, so pull request CI runs ci.yml only.",
+              "path_coverage": [
+                {
+                  "area": "build",
+                  "assessment": "Wheels are built only by the wheels job of release.yml through PyO3/maturin-action; one matrix.include row (os ubuntu-latest, target riscv64, manylinux auto) after the aarch64 row is the whole build change and is already commit 943b10d on the development branch. pyproject.toml, Cargo.toml and the crates carry no per-architecture configuration: maturin and cargo take the target from the action.",
+                  "paths": [
+                    ".github/workflows/release.yml"
+                  ]
+                },
+                {
+                  "area": "test",
+                  "assessment": "ci.yml tests host-native wheels only and needs no riscv64 row by precedent (the cross-built aarch64 wheel is not tested either). It does need the preparatory change that runs the Python 3.9 Linux job on ubuntu-24.04, because actions/setup-python has no CPython 3.9 build for ubuntu-latest (Ubuntu 26.04) and the job fails on every pull request, including the riscv64 one. A reviewer may also ask for a smoke test of the riscv64 wheel in ci.yml or release.yml. A fork-only {debug} workflow under .github/workflows/ that builds the riscv64 wheel on pull_request is covered by the directory glob. tests…",
+                  "paths": [
+                    ".github/workflows/ci.yml",
+                    ".github/workflows/release.yml"
+                  ]
+                },
+                {
+                  "area": "release",
+                  "assessment": "publish-pypi downloads every artifact with merge-multiple and uploads dist/ with Trusted Publishing, so the new row is published without a change; the artifact name wheels-ubuntu-latest-riscv64-auto is unique. auto-release.yml and update-data.yml only tag and refresh data. publish-crates-io ships source. The publish jobs must stay untouched, also in debug commits.",
+                  "paths": [
+                    ".github/workflows/release.yml"
+                  ]
+                },
+                {
+                  "area": "packaging",
+                  "assessment": "pyproject.toml ([tool.maturin], abi3-py39), Cargo.toml and crates/*/Cargo.toml hold no architecture list, platform classifier or marker; the wheel tag (cp39-abi3-manylinux_2_31_riscv64) is computed by maturin. Nothing to change.",
+                  "paths": []
+                },
+                {
+                  "area": "documentation",
+                  "assessment": "README.md lines 59-61 list the prebuilt wheel platforms and are the PyPI description; riscv64 is added there in commit 943b10d. crates/zipcodes/README.md has no platform statement, and there is no changelog or docs directory.",
+                  "paths": [
+                    "README.md"
+                  ]
+                },
+                {
+                  "area": "native_sources",
+                  "assessment": "grep for cfg(target_arch), asm! and target-specific code in crates/ finds nothing; both crates and the whole Cargo.lock closure are portable Rust (libbz2-rs-sys is a Rust port, no C library). The recorded riscv64 runs pass the test suite unchanged.",
+                  "paths": []
+                }
+              ],
+              "risks": [
+                "The maintainer's position on riscv64 is unknown; no precedent of an outside workflow change exists.",
+                "The ci.yml commit fixes a failure that is not about riscv64; the maintainer may fix it differently first (the monthly data PR of 2026-12-01 will show him the failure), which would conflict with the frozen base and need a new refresh.",
+                "The riscv64 wheel is cross-built and, like aarch64, not tested in upstream CI.",
+                "The failure cause of the 3.9 job is established from the step conclusion, the python-versions manifest and the runner-image announcement; the job log text was not readable through the read-only route.",
+                "pip older than 24.1 does not select manylinux riscv64 wheels and falls back to the sdist; this belongs in the pull request description."
+              ],
+              "target_matrix": "One wheel: cp39-abi3 manylinux_2_31_riscv64 (glibc), valid for CPython 3.9 and newer. No musllinux riscv64 row: the project has a single musl row (x86_64) and no musl precedent for aarch64, so riscv64 follows aarch64."
+            }
+          },
+          "evidence_id": "plan-seanpianka--zipcodes--577-r5",
+          "kind": "plan",
+          "limitations": [],
+          "reference": {
+            "path": ".state/evidence/plan-seanpianka--zipcodes--577-r5.json",
+            "sha256": "b7afd60c64553a6682bd082488cbc80880a1486c7ee109676bb1b2c6fa6f6147"
+          },
+          "summary": "Plan refresh after exhausted repair budgets. Decision: develop (configuration_integration; .github/workflows/*, README.md). The riscv64 change on the development branch is sound: the release.yml row wheels (ubuntu-latest, riscv64, auto) built successfully in two fork runs and the wheel passes the tests on riscv64. CI could not pass for two unrelated reasons: python (ubuntu-latest, 3.9) fails at actions/setup-python because ubuntu-latest is now Ubuntu 26.04 and the python-versions manifest has no CPython 3.9 build for it (upstream master is affected on its next run), and the {debug} pull_request trigger on release.yml runs the publish jobs, which fail on a fork by design. The plan adds a preparatory ci.yml commit that runs the Python 3.9 Linux job on ubuntu-24.04, keeps the riscv64 commit, and replaces the debug commit by a fork-only pull_request workflow that builds the riscv64 wheel without the publish jobs. No upstream riscv64 discussion exists; no ecosystem report exists; the dependency graph has no forward edge for zipcodes and one reverse dependency (premium-primitives). Job logs were not readable through the read-only route; the cause is established from step conclusions, the manifest and the runner-image announcement."
+        }
+      ],
+      "requested_at": "2026-12-01T04:09:12.277945+00:00",
+      "tracking_issue": {
+        "description": "### Upstream repository\n\nhttps://github.com/seanpianka/zipcodes\n\n### Packages\n\nzipcodes\n\n### Upstream target branch\n\n_No response_\n\n### Additional notes\n\nLevel-0 riscv64 upstreaming candidate from the python-wheels dependency graph (snapshot 2026-11-30, riseproject-dev/python-wheels@1fabedb). All of its runtime, build and test dependencies are on pypi.org as pure-Python or riscv64 wheels (or as sdists RISE doesn't host). Upstream can build and test riscv64 wheels without pypi.riseproject.dev.\n\n- downstream recipe: https://github.com/riseproject-dev/python-wheels/blob/main/.github/workflows/build-zipcodes.yml (cibuildwheel)\n- version analysed: 3.0.0 (no riscv64 wheel on pypi.org)\n- build requirements: `maturin<2,>=1.9`\n- runtime dependencies: none\n- test requirements used downstream: `pytest`\n\n---\n_Generated by [Claude Code](https://claude.ai/code)_",
+        "description_digest": "d0b6b1ca9870e85d96d7774eb26fa04f0860f8ebe806af1b1ceef2b7e3053320",
+        "id": 6705030199,
+        "number": 577,
+        "url": "https://github.com/riseproject-dev/porting-agent/issues/577"
+      }
+    },
+    "contribution_id": "seanpianka--zipcodes/577",
+    "dedupe_key": "seanpianka--zipcodes/577@g0.r6.rerun1:development_patch",
+    "distributions": [
+      "zipcodes"
+    ],
+    "expected_head": "8930ff2d2460123e70384709653e13c1a73ff42d",
+    "feedback_evidence_ids": [],
+    "fork": "riseproject-upstreaming/zipcodes",
+    "fork_name": "zipcodes",
+    "fork_repository_id": 1478402018,
+    "generation": 0,
+    "instructions": "Write the smallest patch to the fork's riscv64 branch that makes the upstream project build, test and release for Linux riscv64 through its own build, test and release tooling, following the nearest existing architecture pattern. The project's own CI must run on the fork: if a job is guarded to the upstream repository (for example `if: github.repository == 'owner/repo'`), lift the guard in a separate {debug} commit. The project's CI must build and test riscv64 on the fork following the project's runner topology (a native `ubuntu-24.04-riscv` row only where the project uses native per-architecture rows). If the project already has such a job, the fix may be only the {debug} commit. Review the committed series with the review loop of the worker prompt before you return it. Return the proposal and patch series as the artifact.",
+    "legacy_scope_extension": false,
+    "reason_ids": [
+      "plan-seanpianka--zipcodes--577-r5"
+    ],
+    "ref": "riscv64-seanpianka-dev",
+    "review_scope_extension": false,
+    "revision": 6,
+    "task": "development_patch",
+    "tracking_issue": 577,
+    "upstream": "seanpianka/zipcodes",
+    "upstream_facing": false,
+    "upstream_repository_id": 98949932
+  },
+  "digests": {
+    "task_id": "5dbb06ba6012d62fec337a9d5e8101a2b5910b8600187a047e3e610d1752215d"
+  },
+  "evidence_id": "task-5dbb06ba6012d62fec337a9d5e8101a2",
+  "kind": "task",
+  "policy_version": "2026-11-18.1-proposed",
+  "schema_version": 1,
+  "summary": "Task file of the development_patch task seanpianka--zipcodes/577@g0.r6.rerun1:development_patch"
+}
