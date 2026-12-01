@@ -1,0 +1,36 @@
+{
+  "at": "2026-12-01T02:53:04.232857+00:00",
+  "cause": {
+    "id": "tick-r4",
+    "type": "tick"
+  },
+  "contribution_id": "seanpianka--zipcodes/577",
+  "details": {
+    "cluster": "python (ubuntu-latest, 3.9)",
+    "exhausted": [
+      "repair_attempts_cluster",
+      "no_progress"
+    ],
+    "from_state": "development.fix_needed",
+    "to_state": "queued.idle",
+    "verb": "refresh_on_exhaustion"
+  },
+  "from": {
+    "activity": "fix_needed",
+    "phase": "development",
+    "revision": 4
+  },
+  "kind": "refresh_on_exhaustion",
+  "revision_bumped": true,
+  "run": {
+    "attempt": 1,
+    "id": 46564254944
+  },
+  "schema_version": 1,
+  "sequence": 21,
+  "to": {
+    "activity": "idle",
+    "phase": "queued",
+    "revision": 5
+  }
+}
