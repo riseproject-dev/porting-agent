@@ -265,7 +265,9 @@ class TestWorkflowContracts(unittest.TestCase):
             if step.get("id") == "fork-token"
         )
         self.assertEqual(token["with"]["permission-pull-requests"], "write")
-        self.assertEqual(token["with"]["permission-contents"], "read")
+        # Contents write creates `riscv64-dev` and deletes the old branches of
+        # a contribution that developed on a branch of its own.
+        self.assertEqual(token["with"]["permission-contents"], "write")
         self.assertEqual(token["with"]["permission-actions"], "write")
         self.assertEqual(token["with"]["permission-administration"], "write")
         self.assertEqual(token["with"]["repositories"], "${{ steps.target.outputs.fork_name }}")

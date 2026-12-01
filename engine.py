@@ -2829,6 +2829,51 @@ def refund_clarification(record: dict, events: list[dict], refunded_before: set[
     return new, facts
 
 
+def development_branch_moved(record: dict) -> tuple[dict, dict]:
+    """``record`` on `riscv64-dev` with no development PR, and what else
+    changed: the record migration of a contribution that developed on a
+    branch of its own while forks were shared (`state.migrate_branch_names`);
+    the development PR operation opens the PR of the recorded head from
+    `riscv64-dev`.
+
+    * A requested task, or a held Result, names the old branch, so it is
+      dropped and the record returns to `development.fix_needed`; the
+      `task_total` its request charged is returned, since the pipeline
+      dropped it. The task is not requested again as such: no task is
+      allocated while the PR of the head is due, `confirm_development_pr`
+      leads to `development.waiting_ci`, and CI on the head decides what
+      follows (a failure returns with a repair task).
+    * The wait for a development PR that does not match the record
+      (`development_pr_mismatch`) ends in `development.waiting_ci`: that PR
+      is replaced.
+    * The record no longer names an open operation, which targets the old
+      branch: the controller closes it as stale.
+
+    The caller checks the invariants of the result."""
+    new = copy.deepcopy(record)
+    new["fork"] = dict(new["fork"], head_ref=branches.DEV_REF, pr_number=None)
+    changed: dict[str, Any] = {}
+    if new.get("active_operation_id"):
+        changed["released_operation"] = new["active_operation_id"]
+        new["active_operation_id"] = None
+    if new.get("phase") == "development" and new.get("activity") == "agent_running":
+        task = new.get("active_task") or {}
+        if task:
+            changed["dropped_task"] = task.get("dedupe_key")
+            if "task_total" in (task.get("charged") or []):
+                budget = new["budget"] = dict(new["budget"])
+                budget["attempts_used"] = max(0, int(budget.get("attempts_used", 0)) - 1)
+                changed["returned"] = {"task_total": 1}
+        if new.get("pending_publication"):
+            changed["dropped_publication"] = True
+        new.update(activity="fix_needed", active_task=None, pending_publication=None)
+    elif new.get("phase") == "development" and new.get("activity") == "waiting_human" \
+            and (new.get("pending_human_action") or {}).get("kind") == "development_pr_mismatch":
+        changed["ended_wait"] = "development_pr_mismatch"
+        new.update(activity="waiting_ci", pending_human_action=None)
+    return new, changed
+
+
 def release_observation_resumed(record: dict) -> dict:
     """``record`` back in `release_wait.idle` with no pending action: the
     record migration of a contribution that waits for a release contract it

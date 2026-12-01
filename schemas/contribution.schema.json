@@ -481,9 +481,10 @@
               "pattern": "^riseproject-upstreaming/[A-Za-z0-9_.-]+$"
             },
             "head_ref": {
-              "type": "string",
-              "pattern": "^riscv64((-[a-z0-9]+)*-dev)?$",
-              "maxLength": 124
+              "enum": [
+                "riscv64-dev",
+                "riscv64"
+              ]
             },
             "head_sha": {
               "type": [

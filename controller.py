@@ -1139,6 +1139,15 @@ def tick(*, contributions: dict[str, dict], operations: dict[str, dict], consume
                         pass
                     case engine.Bug(refused):
                         raise engine.TransitionRefused(refused, ("controller", "tick"))
+            pr_due = published_head_without_pr(
+                due, operations, inputs.observed_dev_heads.get(c["contribution_id"]))
+            if pr_due:
+                # The task builds on the development branch its PR shows; the
+                # PR of the head is opened first (one development PR request
+                # per tick), so a task never runs on a branch no PR shows.
+                rep["deferred"].append({"contribution": c["contribution_id"],
+                                        "why": f"the development PR of {pr_due} is opened first"})
+                continue
             allocations = ALLOCATIONS.get(state, ())
             if not allocations:
                 rep["deferred"].append({"contribution": c["contribution_id"],

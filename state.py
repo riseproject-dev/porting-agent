@@ -32,6 +32,7 @@ from datetime import datetime
 from pathlib import Path
 from typing import Any
 
+import branches
 import engine
 import lifecycle
 import recovery
@@ -604,10 +605,13 @@ def migrate_record_names(record: dict, *, now: str, evidence: list[str] = (),
 def migrated_view(kind: str, record: Any) -> Any:
     """``record`` as the controller's record migrations rewrite it: its
     historic names replaced and, for a contribution, the fields of the
-    strict record schema added. Raises ``StateError`` when a migration
+    strict record schema added, or moved to `riscv64-dev`
+    (``migrate_branch_names``). Raises ``StateError`` when a migration
     refuses it."""
     view = migrate_names(kind, record)[0]
-    if kind == "contributions" and needs_field_migration(view):
+    if kind == "contributions" and needs_branch_migration(view):
+        view = migrate_branch_names(view, now=view["updated_at"])[0]
+    elif kind == "contributions" and needs_field_migration(view):
         view = migrate_record_fields(view, now=view["updated_at"])[0]
     return view
 
@@ -1006,6 +1010,83 @@ def migrate_release_resume(record: dict, *, now: str) -> tuple[dict, dict]:
     return new, event
 
 
+# --------------------------------------------------------------------------
+# One fork per upstream, on `riscv64-dev`
+#
+# While forks were shared, a contribution developed on a branch of its own
+# (`riscv64-<owner>-dev`) and its development PR targeted a base branch of
+# its own (`riscv64-<owner>-base`). Every fork now develops on `riscv64-dev`
+# into the branch named like the upstream base (``branches``). A GitHub PR
+# cannot change its head branch, so the record migration names `riscv64-dev`
+# on the fork with no development PR (``engine.development_branch_moved``):
+# in `development.waiting_ci` or `development.fix_needed` the next tick plans
+# the `dev_pr_create` of the recorded head, and the trusted development PR
+# workflow creates `riscv64-dev` at that head when the head is a commit of the
+# fork and the contribution has an old development PR, opens the new PR,
+# closes the old one with a comment that links the new one, and deletes the
+# old branches still at the recorded head or the frozen base
+# (``dev_pr.publish``). A requested task or a held Result names the old
+# branch: it is dropped, its `task_total` returned, and the record returns to
+# `development.fix_needed`. The dropped task is not requested again as such:
+# no task is allocated there while the PR of the head is due, its
+# confirmation leads to `development.waiting_ci`, and CI on the head decides
+# what follows (a failure returns with a repair task).
+# The wait for a development PR that does not match the record ends in
+# `development.waiting_ci`, since that PR is replaced. An open operation
+# targets the old branch: the record releases it and the controller closes it
+# as stale. Any other wait, and `parked.idle`, keep their state; the
+# development state their resume or refresh leads to plans the same operation.
+# The head, the revision and the evidence are kept. A record on such a branch
+# in another phase has no migration: the controller stops with an error.
+
+BRANCH_MIGRATION = "one-fork-branches"
+BRANCH_MIGRATED = "record_branches_migrated"
+BRANCH_PHASES = ("development", "parked")
+_LEGACY_DEV_REF = re.compile(r"riscv64(-[a-z0-9]+)+-dev")
+
+
+def needs_branch_migration(record: Any) -> bool:
+    """Whether a record develops on a branch of its own, from when forks
+    were shared."""
+    fork = record.get("fork") if isinstance(record, dict) else None
+    head = fork.get("head_ref") if isinstance(fork, dict) else None
+    return isinstance(head, str) and head != branches.DEV_REF \
+        and _LEGACY_DEV_REF.fullmatch(head) is not None
+
+
+def migrate_branch_names(record: dict, *, now: str) -> tuple[dict, dict]:
+    """The record on `riscv64-dev` with no development PR, the retired
+    branch fields removed (``engine.with_defaults``), and its event. Raises
+    ``StateError`` for a record the migration does not cover."""
+    if not needs_branch_migration(record):
+        raise StateError("the record needs no branch migration")
+    state_name = engine.state_key(record)
+    if record.get("phase") not in BRANCH_PHASES:
+        raise StateError(f"no reviewed branch migration for a record in {state_name}")
+    try:
+        new, added, removed = engine.with_defaults(record)
+    except lifecycle.TransitionError as error:
+        raise StateError(f"no reviewed branch migration for this record: {error}") from error
+    old = record["fork"]
+    new, changed = engine.development_branch_moved(new)
+    new["updated_at"] = now
+    errors = schemas.errors("contribution", new)
+    if errors:
+        raise StateError("no reviewed branch migration for this record: " + "; ".join(errors[:5]))
+    problem = engine.state_problem(new)
+    if problem:
+        raise StateError(f"no reviewed branch migration for this record: {problem}")
+    event = lifecycle._event(record, new, BRANCH_MIGRATED, "migration", BRANCH_MIGRATION, now, False)
+    event["details"] = {"from_state": state_name, "to_state": engine.state_key(new),
+                        "head_ref": old["head_ref"], "pr_number": old.get("pr_number"),
+                        "head": old.get("head_sha"), "added": added, "removed": removed,
+                        **changed}
+    if isinstance(old.get("base_ref"), str):
+        event["details"]["base_ref"] = old["base_ref"]
+    schemas.validate("event", event)
+    return new, event
+
+
 def _awaits_migration(path: str, record: Any) -> bool:
     """Whether a committed state file is in a shape the record migrations
     rewrite."""
@@ -1092,7 +1173,14 @@ def _pending_record_migrations(root: Path, policy: dict, *, now: str | None = No
                 pending.append((rel, "contributions", current))
                 pending.extend(renamed.get(cid, []))
                 pending.extend(("", "events", event) for event in events)
-            if needs_field_migration(current):
+            if needs_branch_migration(current):
+                # The retired branch fields are removed with the branches.
+                current, event = migrate_branch_names(current, now=stamp)
+                pending = [entry for entry in pending
+                           if not (entry[0] == rel and entry[1] == "contributions")]
+                pending.append((rel, "contributions", current))
+                pending.append(("", "events", event))
+            elif needs_field_migration(current):
                 current, event = migrate_record_fields(current, now=stamp)
                 # A record that also needed the name migration is staged
                 # once, migrated in full: its renamed form may lack a field

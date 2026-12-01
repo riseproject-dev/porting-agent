@@ -76,7 +76,10 @@ jobs:
           private-key: ${{ secrets.RISEPROJECT_UPSTREAMING_APP_PRIVATE_KEY }}
           owner: riseproject-upstreaming
           repositories: ${{ steps.target.outputs.fork_name }}
-          permission-contents: read
+          # Contents write creates `riscv64-dev` at the recorded head and
+          # deletes the old branches of a contribution that developed on a
+          # branch of its own (`dev_pr.retire`); nothing else writes a ref.
+          permission-contents: write
           permission-pull-requests: write
           permission-actions: write
           permission-administration: write

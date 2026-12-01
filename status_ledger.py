@@ -93,6 +93,12 @@ RECORDED_KINDS = {
         "the attempts they were charged are the pipeline's. When only those charges had made "
         "this contribution wait for a human, it is due for its task again; no human action is "
         "needed."),
+    "record_branches_migrated": (
+        "Moved this contribution to the fork's `riscv64-dev` branch: every fork now develops on "
+        "`riscv64-dev` into the branch named like the upstream base. A pull request cannot "
+        "change its branch, so the pipeline creates `riscv64-dev` at the same head, opens a new "
+        "development PR, closes the old one with a link to it, and deletes the old branches; "
+        "no human action is needed."),
     "record_release_observation_resumed": (
         "Returned this contribution to the release wait: it names no release contract, so its "
         "release is observed on its own channel, the PyPI release of its distributions or, with "
@@ -769,6 +775,8 @@ RECORDED_ENTRIES = {
     "record_fields_migrated": "The record of this contribution was updated to the current format.",
     "record_rejections_refunded": "Some rejected patches no longer count against the agent's tries.",
     "record_release_observation_resumed": "The release check of this contribution restarted.",
+    "record_branches_migrated": ("This contribution moved to the `riscv64-dev` branch; its "
+                                 "development PR is opened again."),
     "record_names_migrated": "The record of this contribution was updated to the current names.",
     "record_clarification_recovered": "The agent's question was waiting for a person.",
 }
