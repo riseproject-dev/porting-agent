@@ -7,9 +7,17 @@
   },
   "contribution_id": "baseplate-admin--resvg-py/583",
   "created_at": "2026-12-01T12:46:59.601260+00:00",
-  "discovery": [],
+  "discovery": [
+    {
+      "at": "2026-12-01T12:48:54.644048+00:00",
+      "detail": "fork/source identity, branch and trusted setup receipt verified",
+      "result": "confirmed"
+    }
+  ],
   "external_ids": {
-    "launch_attempts": 1
+    "launch_attempts": 1,
+    "provision_artifact_id": 15488228364,
+    "provision_run_id": "46649678597"
   },
   "kind": "fork_provision",
   "operation_id": "op-0b270b84d21a82930a929d28",
@@ -24,7 +32,7 @@
   "resolution": null,
   "revision": 1,
   "schema_version": 1,
-  "status": "planned",
+  "status": "confirmed",
   "target": {
     "base_sha": "8016f32f8eb3a1f81dfd30f12cb547b1a6ec0d8a",
     "expected_head": null,
@@ -32,5 +40,5 @@
     "repository": "riseproject-upstreaming/resvg-py",
     "repository_id": null
   },
-  "updated_at": "2026-12-01T12:46:59.601260+00:00"
+  "updated_at": "2026-12-01T12:48:54.644048+00:00"
 }
