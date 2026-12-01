@@ -1,0 +1,36 @@
+{
+  "at": "2026-12-01T11:34:58.619022+00:00",
+  "cause": {
+    "id": "one-fork-branches",
+    "type": "migration"
+  },
+  "contribution_id": "baseplate-admin--resvg-py/54",
+  "details": {
+    "added": [],
+    "base_ref": "riscv64-baseplate-admin-base",
+    "ended_wait": "development_pr_mismatch",
+    "from_state": "development.waiting_human",
+    "head": "c002ec3ca38f9ec5b18399a0d028ef2d014660b9",
+    "head_ref": "riscv64-baseplate-admin-dev",
+    "pr_number": 1,
+    "removed": [
+      "fork.upstream_ref",
+      "fork.base_ref"
+    ],
+    "to_state": "development.waiting_ci"
+  },
+  "from": {
+    "activity": "waiting_human"
+  },
+  "kind": "record_branches_migrated",
+  "revision_bumped": false,
+  "run": {
+    "attempt": 1,
+    "id": 46637604691
+  },
+  "schema_version": 1,
+  "sequence": 14,
+  "to": {
+    "activity": "waiting_ci"
+  }
+}

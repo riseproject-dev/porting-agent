@@ -1,0 +1,39 @@
+{
+  "at": "2026-12-01T11:34:58.619022+00:00",
+  "cause": {
+    "id": "one-fork-branches",
+    "type": "migration"
+  },
+  "contribution_id": "seanpianka--zipcodes/577",
+  "details": {
+    "added": [],
+    "base_ref": "riscv64-seanpianka-base",
+    "dropped_task": "seanpianka--zipcodes/577@g0.r10.rerun1:development_patch",
+    "from_state": "development.agent_running",
+    "head": "8930ff2d2460123e70384709653e13c1a73ff42d",
+    "head_ref": "riscv64-seanpianka-dev",
+    "pr_number": 1,
+    "removed": [
+      "fork.upstream_ref",
+      "fork.base_ref"
+    ],
+    "returned": {
+      "task_total": 1
+    },
+    "to_state": "development.fix_needed"
+  },
+  "from": {
+    "activity": "agent_running"
+  },
+  "kind": "record_branches_migrated",
+  "revision_bumped": false,
+  "run": {
+    "attempt": 1,
+    "id": 46637604691
+  },
+  "schema_version": 1,
+  "sequence": 35,
+  "to": {
+    "activity": "fix_needed"
+  }
+}
