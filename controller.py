@@ -1875,6 +1875,13 @@ def _close_development_pr(c: dict, operation: dict, why: str, by_id: dict, opera
     return released
 
 
+# Operations whose launches failed on the missing `workflows: write` of the
+# development PR fork token (creating `riscv64-dev` at a head that changes
+# workflow files), refunded once.
+LAUNCHES_REFUNDED = frozenset({"op-a38cc0ed02bfbb73bb1afbb3"})
+LAUNCH_REFUND_KEY = "launch_refunded"
+
+
 def _launch_development_pr(c: dict, operation: dict, by_id: dict, operations: dict,
                            inputs: Inputs, res: TickResult, now: str, policy: dict) -> bool:
     """Launch the planned development PR operation of a record in
@@ -1888,6 +1895,14 @@ def _launch_development_pr(c: dict, operation: dict, by_id: dict, operations: di
     cid, oid = c["contribution_id"], operation["operation_id"]
     if engine.state_key(c) not in dev_pr.INTENT_STATES[operation["kind"]]:
         return False  # no other state has a row that launches it
+    if oid in LAUNCHES_REFUNDED and operation["status"] == "planned" \
+            and not (operation.get("external_ids") or {}).get(LAUNCH_REFUND_KEY):
+        # The launches the fork token's missing `workflows: write` failed are
+        # returned once.
+        operation = recovery.restart_launches(operation, now)
+        operation["external_ids"][LAUNCH_REFUND_KEY] = 1
+        operations[oid] = operation
+        res.stage("operations", operation)
     counts = recovery.launch_count(operation)
     attempts = recovery.launch_attempts(operation)
     open_ops = recovery.open_operations(cid, {**operations, oid: operation}, oid)

@@ -275,8 +275,15 @@ def publish(root: Path, operation_id: str, token: str, run_id: str) -> dict:
         # is created at the recorded head, whatever its old branch holds now
         # (a run launched before the move may have pushed to it; ``retire``
         # then keeps that branch and reports it).
-        api.mutate("POST", f"/repos/{repo['full_name']}/git/refs",
-                   {"ref": f"refs/heads/{DEV_REF}", "sha": op["target"]["expected_head"]})
+        try:
+            api.mutate("POST", f"/repos/{repo['full_name']}/git/refs",
+                       {"ref": f"refs/heads/{DEV_REF}", "sha": op["target"]["expected_head"]})
+        except DevPRError as error:
+            if "HTTP 403" in str(error):
+                raise DevPRError("development PR API HTTP 403 creating the development branch: "
+                                 "the fork token needs the App permission workflows: write "
+                                 "when the series changes workflow files") from None
+            raise
         head = collect.branch_head(api, repo["full_name"], DEV_REF)
         created = True
     if not head or head["head"] != op["target"]["expected_head"]:

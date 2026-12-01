@@ -268,6 +268,8 @@ class TestWorkflowContracts(unittest.TestCase):
         # Contents write creates `riscv64-dev` and deletes the old branches of
         # a contribution that developed on a branch of its own.
         self.assertEqual(token["with"]["permission-contents"], "write")
+        # Creating a ref at a commit that changes workflow files needs it.
+        self.assertEqual(token["with"]["permission-workflows"], "write")
         self.assertEqual(token["with"]["permission-actions"], "write")
         self.assertEqual(token["with"]["permission-administration"], "write")
         self.assertEqual(token["with"]["repositories"], "${{ steps.target.outputs.fork_name }}")

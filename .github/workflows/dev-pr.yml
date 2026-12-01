@@ -79,7 +79,10 @@ jobs:
           # Contents write creates `riscv64-dev` at the recorded head and
           # deletes the old branches of a contribution that developed on a
           # branch of its own (`dev_pr.retire`); nothing else writes a ref.
+          # Workflows write is needed to create a ref at a commit that changes
+          # `.github/workflows/*`.
           permission-contents: write
+          permission-workflows: write
           permission-pull-requests: write
           permission-actions: write
           permission-administration: write

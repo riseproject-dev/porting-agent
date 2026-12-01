@@ -108,3 +108,5 @@ When the controller collected from a lagging filtered run listing, a run that ha
 - [State Publication]({{ '/security/state-publication/' | relative_url }}) covers retries when `main` moves.
 - [Errors while a tick runs]({{ '/state-machine/engine/' | relative_url }}#errors-while-a-tick-runs) covers how an error in one contribution pauses only that contribution.
 - [Remote operations]({{ '/state-machine/engine/' | relative_url }}#remote-operations) covers operation receipts, discovery, and resolving an operation by hand.
+
+A development PR run that creates `riscv64-dev` at a head that changes `.github/workflows/*` needs the fork token's `workflows: write`; without it the ref creation fails with HTTP 403 and the launch is charged to `operation_launch`. The launches of `op-a38cc0ed02bfbb73bb1afbb3`, which failed that way, are returned once (`launch_refunded`).
