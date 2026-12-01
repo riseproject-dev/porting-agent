@@ -132,7 +132,7 @@ def ci(repository, head, verdict):
 
 
 def tick(records, *, publications=(), comments=(), issues=(), observe=True, verdict="pending",
-         head=None, queue_works=None, patches=(), policy=POLICY, run_id="4242", operations=None,
+         head=None, patches=(), policy=POLICY, run_id="4242", operations=None,
          pipeline=None):
     """One tick over ``records``; ``patches`` are (target, replacement)."""
     snapshot = reconcile.Snapshot({r["contribution_id"]: copy.deepcopy(r) for r in records},
@@ -152,7 +152,7 @@ def tick(records, *, publications=(), comments=(), issues=(), observe=True, verd
         return reconcile.tick(helpers.NoReadApi(), snapshot, policy=policy, now=T, run_id=run_id,
                               publications=list(publications), comments=list(comments),
                               issues=list(issues), pressure=capacity.Pressure(ok=True),
-                              observe=observe, dispatcher_runs=[], queue_works=queue_works or {},
+                              observe=observe, task_runs=[], 
                               pipeline=pipeline)
 
 
@@ -249,20 +249,19 @@ class TestOneContributionErrors(unittest.TestCase):
             if kind == "operations":
                 self.assertIsNone(recovery.transition_problem(ops.get(r["operation_id"]), r))
 
-    def test_dispatch_recovery(self):
-        a = contribution(activity="agent_running", active_task=dict(WORK))
+    def test_task_recovery(self):
+        a = contribution(activity="agent_running", active_task=dict(WORK, launched_at=T.isoformat()))
         b = other_waiting()
-        import tasks
-        real = tasks.graph_id
+        real = reconcile.task_run_of
 
-        def graph_id(key):
+        def task_run_of(key, runs):
             if key == WORK["dedupe_key"]:
                 raise Boom("injected failure")
-            return real(key)
+            return real(key, runs)
         baseline = tick([a, b])
-        output = tick([a, b], patches=[("tasks.graph_id", graph_id)])
-        self.assert_isolated(output, a, baseline, "dispatch_recovery")
-        self.assertEqual(output.report["dispatch_relaunch"], [])
+        output = tick([a, b], patches=[("reconcile.task_run_of", task_run_of)])
+        self.assert_isolated(output, a, baseline, "task_recovery")
+        self.assertEqual(output.report["task_launches"], [])
         # The pause from `development.agent_running` leads to the state in
         # which the task is due again.
         self.assertEqual(engine.state_key(record_of(output, A)), "development.fix_needed")
@@ -405,8 +404,8 @@ class TestOneContributionErrors(unittest.TestCase):
     def test_what_is_held_is_cleared_like_other_stops(self):
         held = {"worker_run_id": "555", "attempts": 1, "last_reason": "x",
                 "next_attempt_at": "2026-11-24T09:00:00+00:00", "exhausted": False}
-        artifact = {"work_id": "w", "claim_id": "c", "artifact_id": 5, "name": "n",
-                    "digest": "sha256:" + "0" * 64, "run_id": "555", "result_commit": "d" * 40,
+        artifact = {"artifact_id": 5, "name": "n",
+                    "digest": "sha256:" + "0" * 64, "run_id": "555",
                     "outcome": "published"}
         a = waiting(activity="agent_running", pending_publication=held,
                     proposal_artifact=artifact)
@@ -711,7 +710,7 @@ class TestTruncatedReadOnTheLiveHandoffRecord(unittest.TestCase):
         with contextlib.redirect_stderr(io.StringIO()):
             output = reconcile.tick(api, snapshot, policy=POLICY, now=T, run_id="4242",
                                     publications=[], pressure=capacity.Pressure(ok=True),
-                                    dispatcher_runs=[], queue_works={})
+                                    task_runs=[])
         for kind, record in output.staged:
             store.stage(kind, record)
         return output, store.write_staged()

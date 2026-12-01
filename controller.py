@@ -4,8 +4,8 @@
 
 ``tick`` is deterministic and side-effect free: it takes loaded state, the
 policy and an ``Inputs`` snapshot collected read-only by ``collect.py``, and
-returns staged state changes plus a list of *requested* effects (native queue Work
-submissions, notifications). Nothing is executed here.
+returns staged state changes plus a list of *requested* effects (the tasks it
+allocated, notifications). Nothing is executed here.
 
 * In read-only mode (``policy.read_only``, the default) requested effects are
   reported only; trusted code, not a prompt, disables every publisher.
@@ -69,11 +69,11 @@ class Inputs:
     upstream_pr_observations: dict[str, dict] = field(default_factory=dict)
     acceptances: dict[int, int] = field(default_factory=dict)     # issue id -> accepting actor id
     requests_today: dict[int, int] = field(default_factory=dict)  # actor id -> count
-    # The queue graphs (``tasks.graph_id``) of a task that already returned a
-    # Result or that the queue holds as terminal. A terminal graph is never
-    # submitted again: a task allocated under one takes `allocate_task_retry`
+    # The task ids (``active_task.dedupe_key``) of a task that returned a
+    # Result in this tick or that has a run already. Such a task is never
+    # launched again: a task allocated under one takes `allocate_task_retry`
     # or `exhaust_recovery` in the same tick.
-    spent_graphs: frozenset[str] = frozenset()
+    spent_tasks: frozenset[str] = frozenset()
     # The handoff workflow runs that are not completed, by operation (run id);
     # None when the run list was not read this tick.
     handoff_runs: dict[str, int] | None = None
@@ -134,11 +134,10 @@ def _actionable(c: dict) -> str | None:
     return None
 
 
-# The deadline recorded with a requested task (`active_task.deadline_at`): the
-# queue's attempts at it (the `retry` attempts of the pool's Policy, 3), each
-# a worker run of up to 350 minutes (the agent job bound of `worker.md`), so
-# 18 hours covers the three with time to spare. No row reads
-# it: a task whose graph ends without a usable Result is recovered by
+# The deadline recorded with a requested task (`active_task.deadline_at`): a
+# worker run of up to 350 minutes (the agent job bound of `worker.md`), with
+# time to spare for a run that waits for a runner. No row reads it: a task
+# whose run ends without a usable Result is recovered by
 # `allocate_task_retry` and `exhaust_recovery`.
 TASK_DEADLINE_HOURS = 18
 
@@ -1191,9 +1190,9 @@ def tick(*, contributions: dict[str, dict], operations: dict[str, dict], consume
             if verb is None:
                 rep["deferred"].append({"contribution": c["contribution_id"], "why": why})
                 continue
-            # The task is allocated only when its task can be committed and
-            # queued: the dry run builds the task file and the queue payload
-            # of the task the row would request. When it cannot, nothing is
+            # The task is allocated only when its task file can be
+            # committed: the dry run builds the task file of the task the row
+            # would request. When it cannot, nothing is
             # allocated or charged: it is a failure of the pipeline, not of
             # the contribution, and the check is made again in the next tick
             # (after a change of the code, or of what the task is built from).
@@ -1261,12 +1260,11 @@ def tick(*, contributions: dict[str, dict], operations: dict[str, dict], consume
             if kind not in tasks.SUBMISSION_TASKS and carried != expected:
                 raise lifecycle.TransitionError(
                     f"{verb}: the task carries {carried}, not {expected}")
-            # A row that keeps the revision can name a task whose graph already
-            # returned a Result or is terminal in the queue. That task is
-            # terminal without a usable Result: it is never submitted again,
-            # and a fresh graph is allocated within `task_recovery`
-            # (`allocate_task_retry`), or the contribution waits for a human
-            # (`exhaust_recovery`).
+            # A row that keeps the revision can name a task that already
+            # returned a Result or has a run. That task has no usable Result
+            # left: it is never launched again, and a fresh task is allocated
+            # within `task_recovery` (`allocate_task_retry`), or the
+            # contribution waits for a human (`exhaust_recovery`).
             claimed = _retry_spent_task(claimed, inputs, res, policy)
             by_id[c["contribution_id"]] = claimed
             if not claimed.get("active_task"):
@@ -1285,15 +1283,6 @@ def tick(*, contributions: dict[str, dict], operations: dict[str, dict], consume
                 "task": kind,
                 "reason_ids": aw["reason_ids"],
                 "feedback_evidence_ids": list(aw.get("feedback_evidence_ids") or []),
-                "effect_contract": (
-                    {"kind": "none"}
-                    if kind == "planning" or kind in tasks.SUBMISSION_TASKS
-                    else {
-                        "kind": "fork_branch",
-                        "repository": (claimed.get("fork") or {}).get("name"),
-                        "ref": lifecycle.work_ref(claimed),
-                    }
-                ),
             }
             res.requested_effects.append(work)
             rep["selected"].append({"contribution": c["contribution_id"], "task": kind})
@@ -1303,27 +1292,29 @@ def tick(*, contributions: dict[str, dict], operations: dict[str, dict], consume
     return res
 
 
-def terminal_task(c: dict, aw: dict, queue_state: str, *, now: datetime,
+def terminal_task(c: dict, aw: dict, run_state: str, *, now: datetime,
                   policy: dict, details: dict | None = None
                   ) -> tuple[dict | None, dict | None, str]:
-    """The table's row for a requested task whose graph is terminal without a
-    usable Result: the record, its event, and the decision for the report.
-    ``details`` (why the graph has no usable Result: ``worker_run``,
+    """The table's row for a requested task whose run ended, or never
+    started, without a usable Result: the record, its event, and the decision
+    for the report. ``run_state`` says how the run ended (``completed``,
+    ``unstarted``, or ``spent`` for a task that already returned a Result).
+    ``details`` (why the run has no usable Result: ``worker_run``,
     ``run_conclusion``, ``result``) are added to the event details. A state
     outside the table has no row: nothing is decided."""
     iso = now.isoformat()
     if engine.state_key(c) not in lifecycle.LIFECYCLE:
         return None, None, f"A terminal task in {engine.state_key(c)}, a state the table does not have"
     facts = {"task_terminal_without_result"}
-    details = {"queue_state": queue_state, "work": aw["dedupe_key"]} | (details or {})
+    details = {"run_state": run_state, "work": aw["dedupe_key"]} | (details or {})
     fresh = _fresh_task(c, aw, now)
     if details.get("pipeline_failure"):
-        # The last Claim failed before its agent for a failure of the
+        # The run of the task failed before its agent for a failure of the
         # pipeline, which has since been corrected, or a human launched the
-        # controller, or the backoff of a free relaunch passed: a fresh graph,
+        # controller, or the backoff of a free relaunch passed: a fresh task,
         # with nothing charged. A free relaunch at the same version is
         # counted on the task, so the free relaunches of one version are
-        # bounded across graphs.
+        # bounded across tasks.
         failure = details["pipeline_failure"]
         if failure.get("review_free"):
             # A Result that no review covers: its free relaunches are counted
@@ -1343,13 +1334,13 @@ def terminal_task(c: dict, aw: dict, queue_state: str, *, now: datetime,
                 fresh["review_free"] = aw["review_free"]
         match engine.dispatch(engine.try_apply_transition(
                 c, "reallocate_after_pipeline_failure", policy=policy, now=iso,
-                cause_id=f"queue-{queue_state}",
+                cause_id=f"run-{run_state}",
                 facts=facts | {"pipeline_failure", "pipeline_failure_cleared"},
                 values={"active_task": fresh}, details=details),
                 ("controller", "terminal_task")):
             case engine.Applied() as out:
                 return (out.record, out.event,
-                        "new revision for a task whose last Claim failed before its agent for a "
+                        "new revision for a task whose run failed before its agent for a "
                         "failure of the pipeline; nothing is charged")
             case engine.Skip(refused):
                 return None, None, f"A terminal task: {refused.detail}"
@@ -1362,7 +1353,7 @@ def terminal_task(c: dict, aw: dict, queue_state: str, *, now: datetime,
     # and binding fills unbound fields only. Were it unbound all the same,
     # nothing is decided for the record (``Skip``).
     match engine.dispatch(engine.try_apply_transition(
-            c, "allocate_task_retry", policy=policy, now=iso, cause_id=f"queue-{queue_state}",
+            c, "allocate_task_retry", policy=policy, now=iso, cause_id=f"run-{run_state}",
             facts=facts, values={"active_task": fresh}, details=details),
             ("controller", "terminal_task")):
         case engine.Applied() as out:
@@ -1373,7 +1364,7 @@ def terminal_task(c: dict, aw: dict, queue_state: str, *, now: datetime,
         case engine.Take(verb="exhaust_recovery"):
             spent = engine.exhausted(c, ("task_total", "task_recovery"), policy=policy, now=iso)
             out = engine.applied(engine.try_apply_transition(
-                c, "exhaust_recovery", policy=policy, now=iso, cause_id=f"queue-{queue_state}",
+                c, "exhaust_recovery", policy=policy, now=iso, cause_id=f"run-{run_state}",
                 facts=facts, details=details | {"exhausted": spent}),
                 ("controller", "terminal_task"))
             return out.record, out.event, "automatic task recovery exhausted; waiting for a human"
@@ -1385,27 +1376,25 @@ def terminal_task(c: dict, aw: dict, queue_state: str, *, now: datetime,
 
 def _fresh_task(c: dict, aw: dict, now: datetime) -> dict:
     """The task request that replaces the terminal task ``aw`` of ``c``: a
-    fresh graph at the next revision."""
+    fresh task at the next revision, not launched yet."""
     generation, revision = int(c.get("generation", 0)), c["revision"] + 1
-    # The free relaunches of a version belong to the graph that failed: only
+    # The free relaunches of a version belong to the task that failed: only
     # `reallocate_after_pipeline_failure` carries them on (`terminal_task`).
-    # Nor does the time a refund of lost dispatches counts them from.
-    aw = {k: v for k, v in aw.items()
-          if k not in ("pipeline_free", "review_free", "dispatch_counted_from")}
+    aw = {k: v for k, v in aw.items() if k not in ("pipeline_free", "review_free")}
     return dict(aw, dedupe_key=tasks.task_key(c["contribution_id"], generation, revision,
                                                    aw["task"], engine.head_reruns(c)["flaky"]),
                 generation=generation, revision=revision, requested_at=now.isoformat(),
                 deadline_at=(now + timedelta(hours=TASK_DEADLINE_HOURS)).isoformat(),
-                dispatched_run_id=None)
+                launched_at=None)
 
 
 def _retry_spent_task(record: dict, inputs: Inputs, res: TickResult, policy: dict) -> dict:
-    """``record`` once the task it was just allocated no longer names a graph
-    in ``inputs.spent_graphs``: each spent graph takes ``allocate_task_retry``
-    (a fresh graph at a new revision) or ``exhaust_recovery``, which
+    """``record`` once the task it was just allocated no longer names a task
+    in ``inputs.spent_tasks``: each spent task takes ``allocate_task_retry``
+    (a fresh task at a new revision) or ``exhaust_recovery``, which
     clears the task."""
     while record.get("active_task") and \
-            tasks.graph_id(record["active_task"]["dedupe_key"]) in inputs.spent_graphs:
+            record["active_task"]["dedupe_key"] in inputs.spent_tasks:
         spent = record["active_task"]["dedupe_key"]
         new, event, decision = terminal_task(record, record["active_task"], "spent",
                                              now=inputs.now, policy=policy)
@@ -1552,7 +1541,7 @@ def _task_request(record: dict, kind: str, inputs: Inputs, now: str) -> dict:
         "task": kind, "generation": generation, "revision": revision, "attempt": 1,
         "requested_at": now,
         "deadline_at": (inputs.now + timedelta(hours=TASK_DEADLINE_HOURS)).isoformat(),
-        "dispatched_run_id": None, "reason_ids": reason_ids}
+        "launched_at": None, "reason_ids": reason_ids}
     frozen_issue = record["tracking_issue"]
     keys = ("id", "number", "url", "description", "description_digest")
     if all(key in frozen_issue for key in keys):
@@ -1852,8 +1841,8 @@ def development_pr_reasons(record: dict, head: str,
     else:
         reasons.append(f"head:{head}")
     artifact = record.get("proposal_artifact") or {}
-    if artifact.get("outcome") == "published" and artifact.get("result_commit"):
-        reasons.append(str(artifact["result_commit"]))
+    if artifact.get("outcome") == "published" and artifact.get("digest"):
+        reasons.append(f"artifact:{artifact.get('artifact_id')}")
         digest = digest or artifact.get("digest")
     return reasons, digest
 

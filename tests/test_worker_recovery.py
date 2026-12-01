@@ -11,143 +11,14 @@ from datetime import datetime
 from pathlib import Path
 
 import capacity
-import engine
 import reconcile
-import tasks
 import worker_recovery
-from tests.helpers import NOW, contribution, policy
+from tests.helpers import contribution, policy
 
 ROOT = Path(__file__).parents[1]
 FIXTURE = ROOT / "tests/fixtures/worker-docker-blocked"
 RUN_ID = "44982902579"
 ARTIFACT_ID = 14738278252
-
-
-class TestDispatcherAcceptedLaunchRecovery(unittest.TestCase):
-    def test_failed_dispatcher_run_does_not_duplicate_an_already_live_claim(self):
-        record = contribution(phase="development", activity="agent_running", revision=3)
-        record["active_task"] = {
-            "dedupe_key": "example--proj/12@3:development_patch",
-            "task": "development_patch",
-            "revision": 3,
-            "attempt": 1,
-            "requested_at": NOW,
-            "deadline_at": "2026-11-22T12:00:00+00:00",
-            "dispatched_run_id": None,
-            "reason_ids": ["plan-1"], "generation": 0, "feedback_evidence_ids": []
-        }
-        graph = tasks.graph_id(record["active_task"]["dedupe_key"])
-        relaunch, staged, report = reconcile.dispatch_recovery(
-            {"c": record},
-            runs=[{
-                "id": 44982720398,
-                "status": "completed",
-                "conclusion": "failure",
-                "created_at": "2026-11-22T04:00:00Z",
-            }],
-            queue_works={graph: "claimed"},
-            now=datetime.fromisoformat("2026-11-22T04:05:00+00:00"),
-            policy=policy(),
-        )
-        self.assertEqual((relaunch, staged, report), ([], [], []))
-
-
-class TestLivePreAgentInfrastructureRecovery(unittest.TestCase):
-    """Run 45005299790 failed before the agent and returned its task to available."""
-
-    def setUp(self):
-        self.record = contribution(phase="development", activity="agent_running", revision=4)
-        self.record["active_task"] = {
-            "dedupe_key": "closeio--ciso8601/1@4:development_repair",
-            "task": "development_repair",
-            "revision": 4,
-            "attempt": 1,
-            "requested_at": "2026-11-22T08:55:56.948866+00:00",
-            "deadline_at": "2026-11-22T14:55:56.948866+00:00",
-            # No dispatcher run is decided yet for this request.
-            "dispatched_run_id": None,
-            "reason_ids": [
-                "rehearsal-closeio--ciso8601--1-r3-44982902579",
-                "plan-closeio--ciso8601--1-r2",
-            ], "generation": 0, "feedback_evidence_ids": []
-        }
-        self.graph = tasks.graph_id(self.record["active_task"]["dedupe_key"])
-        self.runs = [
-            {
-                "id": 45005112315,
-                "status": "completed",
-                "conclusion": "success",
-                "created_at": "2026-11-22T08:56:11Z",
-            },
-            {
-                "id": 45005640838,
-                "status": "completed",
-                "conclusion": "failure",
-                "created_at": "2026-11-22T09:03:07Z",
-            },
-            {
-                "id": 45006000000,
-                "status": "completed",
-                "conclusion": "failure",
-                "created_at": "2026-11-22T09:08:00Z",
-            },
-        ]
-
-    def recover(self, dispatcher_attempts):
-        return reconcile.dispatch_recovery(
-            {"c": copy.deepcopy(self.record)},
-            runs=self.runs[:dispatcher_attempts],
-            queue_works={self.graph: "available"},
-            now=datetime.fromisoformat("2026-11-22T09:10:00+00:00"),
-            policy=policy(),
-        )
-
-    def test_run_45005299790_launches_bounded_fresh_worker_attempts(self):
-        for dispatcher_attempts, expected_attempt in ((1, 2), (2, 3)):
-            with self.subTest(dispatcher_attempts=dispatcher_attempts):
-                relaunch, staged, report = self.recover(dispatcher_attempts)
-                self.assertEqual(
-                    relaunch,
-                    [{"type": "relaunch_dispatcher", "contribution_id": self.record["contribution_id"]}],
-                )
-                self.assertIn(f"dispatch attempt {expected_attempt} of 3", report[0]["decision"])
-                staged_contributions = [item for kind, item in staged if kind == "contributions"]
-                if staged_contributions:
-                    self.assertEqual(
-                        staged_contributions[-1]["active_task"]["dedupe_key"],
-                        self.record["active_task"]["dedupe_key"],
-                    )
-
-        relaunch, staged, report = self.recover(3)
-        self.assertEqual(relaunch, [])
-        final = [item for kind, item in staged if kind == "contributions"][-1]
-        self.assertEqual((final["activity"], final["active_task"]), ("waiting_human", None))
-        self.assertEqual(final["pending_human_action"]["kind"], "dispatch_failed")
-        self.assertEqual(final["pending_human_action"]["counter"], "dispatch_recovery")
-        self.assertEqual([item["kind"] for kind, item in staged if kind == "events"],
-                         ["exhaust_recovery"])
-        self.assertEqual(report[-1]["decision"], "dispatch failed; waiting for a human")
-
-    def test_each_ended_dispatcher_run_is_decided_once(self):
-        relaunch, staged, _report = self.recover(1)
-        decided = [item for kind, item in staged if kind == "contributions"][-1]
-        self.assertEqual(decided["active_task"]["dispatched_run_id"], "45005112315")
-        [event] = [item for kind, item in staged if kind == "events"]
-        self.assertEqual((event["kind"], event["cause"]["id"]),
-                         ("retry_dispatch", "dispatcher-45005112315"))
-        # The row records the decided run: only `active_task.dispatched_run_id`
-        # changes in the task, and no write beside the row records it.
-        self.assertEqual(decided["active_task"],
-                         dict(self.record["active_task"], dispatched_run_id="45005112315"))
-        with self.assertRaises(engine.TransitionError):
-            engine.record_beside(self.record, "dispatcher_run_decided", now=decided["updated_at"],
-                                 active_task=decided["active_task"])
-        # The relaunched run is not listed: the launch was lost, so it is
-        # launched again, and no row is taken again.
-        self.record = decided
-        relaunch, staged, report = self.recover(1)
-        self.assertEqual((len(relaunch), staged), (1, []))
-        self.assertEqual(report[0]["decision"], "relaunch: the requested run did not start")
 
 
 class TestWorkerBlockedRecovery(unittest.TestCase):
@@ -258,7 +129,7 @@ class TestWorkerBlockedRecovery(unittest.TestCase):
                                        "revision": record["revision"], "attempt": 1,
                                        "requested_at": "2026-11-22T05:00:00+00:00",
                                        "deadline_at": "2026-11-22T23:00:00+00:00",
-                                       "generation": 0, "dispatched_run_id": None,
+                                       "generation": 0, "launched_at": None,
                                        "reason_ids": [], "feedback_evidence_ids": []})
             record, _staged = reconcile.apply_publication(
                 record,

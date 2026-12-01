@@ -90,9 +90,9 @@ RECORDED_KINDS = {
         "the question was never shown to a person and the repairs that followed could not "
         "change anything. The question is stored as evidence and posted on this issue."),
     "record_claim_denied_charges_refunded": (
-        "Returned the dispatches and retries that the pipeline caused while the MCP gateway "
-        "kept the agent from finishing its Claim: the runs could not complete their task, so "
-        "the attempts they were charged are the pipeline's. When only those charges had made "
+        "Returned the retries that the pipeline caused while the MCP gateway kept the agent "
+        "from completing its run: the runs could not complete their task, so the attempts "
+        "they were charged are the pipeline's. When only those charges had made "
         "this contribution wait for a human, it is due for its task again; no human action is "
         "needed."),
     "record_branches_migrated": (
@@ -381,10 +381,6 @@ def _observed(event: dict) -> str:
     if kind in SUBMISSION_REQUESTS and _submission_request(event):
         bound = details.get("bound_to") or details
         parts.append(f"Candidate head: {_head(bound.get('head'))}.")
-    if details.get("history") == "never recorded":
-        parts.append("The history or the task file of this task was never recorded, and the "
-                     "dispatcher gives no worker task without them, so no worker ever "
-                     "received it.")
     for key in ("mismatch", "incomplete", "why"):
         if details.get(key):
             parts.append(f"Observed: `{_quotable(details[key], 600)}`.")
@@ -726,9 +722,9 @@ PENDING_ENTRIES = {
                         "Read the failed `Planner` runs, fix the cause, then post {resume}, or {park} to stop."),
     "task_budget_exhausted": ("The agent used up its tries.",
                               "Post {resume} to allow more tries, or {park} to stop."),
-    "dispatch_failed|task_failed": ("The agent task did not run or did not finish.",
-                                    "Read the failed runs, fix the cause, then post {resume}."),
-    "dispatch_failed|task_failed|publication_infrastructure_failure": (
+    "task_failed": ("The agent task did not run or did not finish.",
+                    "Read the failed runs, fix the cause, then post {resume}."),
+    "task_failed|publication_infrastructure_failure": (
         "The agent task, or the publication of its patch, failed.",
         "Read the failed runs, fix the cause, then post {resume}."),
     "development_pr_not_opened": ("The development PR could not be opened.",
@@ -986,7 +982,7 @@ BUDGET_WORDS = {
     "task_total": "all task tries", "task_recovery": "task recovery tries",
     "planning_attempts": "planning tries", "repair_attempts_cluster": "repairs of the same failure",
     "no_progress": "tries without progress", "flaky_reruns": "CI reruns",
-    "interrupted_reruns": "reruns of interrupted CI", "dispatch_recovery": "dispatch retries",
+    "interrupted_reruns": "reruns of interrupted CI",
     "publish_recovery": "publication retries", "source_reads": "upstream reads",
     "operation_launch": "operation launches", "upstream_branch": "upstream branch tries",
     "submission_comment": "tries to post the package",
@@ -1108,11 +1104,9 @@ def _entry(event: dict, record: dict) -> tuple[str, str, list[str], str | None]:
                           else "Read why, answer on the PR if needed, then post {resume}.")
             else:
                 what = "A reviewer asked something the agent cannot answer."
-        elif pending in ("dispatch_failed|task_failed",
-                         "dispatch_failed|task_failed|publication_infrastructure_failure"):
-            if details.get("dispatcher_run"):
-                what = (f"The task could not be started after {details['count']} tries."
-                        if isinstance(details.get("count"), int) else "The task could not be started.")
+        elif pending in ("task_failed", "task_failed|publication_infrastructure_failure"):
+            if details.get("result") == "unstarted":
+                what = "The run of the task did not start."
         elif kind == "require_release_intervention":
             what = "The release of this contribution cannot be checked."
         elif pending == "head_ci_missing" and details.get("silent_hours") and not reminder:

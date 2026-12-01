@@ -335,7 +335,7 @@ class TestClosedTrackingIssues(unittest.TestCase):
             None, reconcile.Snapshot({"c": copy.deepcopy(record)}, {}, {}, {}, {}),
             policy=POLICY, now=datetime.fromisoformat(NOW), publications=[],
             pressure=reconcile.capacity.Pressure(ok=False, reason="none"),
-            observe=False, dispatcher_runs=[], queue_works={},
+            observe=False, task_runs=[], 
             comments=self.command(record, text),
             tracking_issues={number: issue_object(number, "Not planned", state="closed")})
         self.assertEqual([c["result"] for c in output.report["controller"]["commands"]], ["accepted"])

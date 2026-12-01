@@ -71,7 +71,7 @@ RESULTS = {
 
 WORK = {"dedupe_key": "example--proj/12@0:development_repair", "task": "development_repair",
         "revision": 0, "attempt": 1, "requested_at": NOW,
-        "deadline_at": "2026-11-24T09:00:00+00:00", "dispatched_run_id": None, "reason_ids": [], "generation": 0, "feedback_evidence_ids": []}
+        "deadline_at": "2026-11-24T09:00:00+00:00", "launched_at": None, "reason_ids": [], "generation": 0, "feedback_evidence_ids": []}
 UPSTREAM_PR = {"id": 9, "number": 9, "url": "https://github.com/example/proj/pull/9",
                "head_repository_id": 2, "head_ref": "riscv64", "head_sha": SHA_A,
                "base_ref": "main", "registered_by": OWNER}
@@ -136,7 +136,7 @@ def tick(record, publications=(), *, observe=False, verdict="pending", head=SHA_
                               publications=list(publications), comments=list(comments),
                               pressure=capacity.Pressure(ok=capacity_ok, reason="none"),
                               observe=observe,
-                              dispatcher_runs=[], queue_works={})
+                              task_runs=[])
 
 
 def final(output, record):
@@ -421,8 +421,8 @@ class TestResultAfterTheWorkWasStopped(unittest.TestCase):
                                                 "to_state": state, **details})
 
 
-ARTIFACT = {"work_id": "w", "claim_id": "c", "artifact_id": 5, "name": "n",
-            "digest": "sha256:" + "0" * 64, "run_id": "555", "result_commit": "d" * 40}
+ARTIFACT = {"artifact_id": 5, "name": "n",
+            "digest": "sha256:" + "0" * 64, "run_id": "555"}
 PENDING = {"worker_run_id": "555", "attempts": 1, "last_reason": "x", "next_attempt_at": NOW,
            "exhausted": False}
 # What the trusted publisher can return for a launched publication.
@@ -629,9 +629,7 @@ class TestNoReachableRecordStopsTheTick(unittest.TestCase):
     INJECTIONS = {
         "publication": "reconcile.apply_publication",
         "late_result": "reconcile.engine.record_late_effect",
-        # Not ``tasks.graph_id``: the tick also derives the graphs of the
-        # task ids the publications name, outside any contribution's step.
-        "dispatch_recovery": "reconcile._committed_history",
+        "task_recovery": "reconcile.task_run_of",
         "observed_head": "observe_ci.collect.branch_head",
         "observed_ci": "observe_ci.collect.evaluate_snapshot",
         "command": "controller.authorize_followup",
@@ -663,7 +661,7 @@ class TestNoReachableRecordStopsTheTick(unittest.TestCase):
                     self.assertEqual(len(output.report["controller"]["alerts"]), 1)
                     self.assertTrue(engine.stopped(after))
                     self.assertEqual(output.report["requested_effects"], [])
-                    self.assertEqual(output.report["dispatch_relaunch"], [])
+                    self.assertEqual(output.report["task_launches"], [])
                     if record["paused"] or record["phase"] in lifecycle.TERMINAL:
                         # Already stopped, or terminal: the verb does not apply.
                         self.assertEqual(output.staged, [])

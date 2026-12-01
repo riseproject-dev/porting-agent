@@ -54,8 +54,8 @@ def committed_history(record: dict, policy_: dict | None = None) -> dict[str, di
     aw = record["active_task"]
     history = task_history.build(record, aw, {}, policy=policy_ or policy(),
                                  now=aw["requested_at"])
-    # The task file the same tick committed: the dispatch recovery needs its
-    # id and the time it was recorded only.
+    # The task file the same tick committed: the launch and the task run
+    # recovery need its id only.
     task = {"schema_version": 1, "evidence_id": task_file.evidence_id(aw["dedupe_key"]),
             "contribution_id": record["contribution_id"], "kind": "task",
             "policy_version": "p", "collected_at": aw["requested_at"], "summary": "s",
@@ -83,23 +83,28 @@ def holding_task(record: dict, task: str = "development_repair") -> tuple[dict, 
     held = dict(record, active_task={
         "dedupe_key": key, "task": task, "revision": record["revision"],
         "generation": generation, "attempt": 1, "requested_at": NOW,
-        "deadline_at": "2026-11-19T12:00:00+00:00", "dispatched_run_id": None,
+        "deadline_at": "2026-11-19T12:00:00+00:00", "launched_at": None,
         "reason_ids": [], "feedback_evidence_ids": []})
     return held, {"expected_generation": generation, "task_key": key}
 
 
-def result_missing(*graphs: str) -> dict[str, dict]:
-    """``work_results`` readings (``reconcile.work_result_readings``) of the
-    completed task ``graphs``: each worker run ended without a publication
-    artifact, so the graph is terminal without a usable Result."""
-    return {graph: {"run_id": "4242", "status": "completed", "conclusion": "success",
-                    "ended_at": "2026-01-01T00:00:00Z", "publication": False}
-            for graph in graphs}
+def result_missing(*keys: str) -> dict[str, dict]:
+    """The readings of the completed runs of the tasks ``keys``
+    (``collect.worker_run_result``): each run ended without a publication
+    artifact, so its task has no usable Result."""
+    return {key: {"run_id": "4242", "status": "completed", "conclusion": "success",
+                  "ended_at": "2026-01-01T00:00:00Z", "publication": False}
+            for key in keys}
 
 
-def completed_results(queue_works: dict[str, str] | None) -> dict[str, dict]:
-    """``result_missing`` for every graph ``queue_works`` reports completed."""
-    return result_missing(*[g for g, s in (queue_works or {}).items() if s == "completed"])
+def ended_without_result(*keys: str) -> tuple[list[dict], dict[str, dict]]:
+    """The run listing and readings (``task_runs``, ``run_readings`` of a
+    tick) of the tasks ``keys`` whose run completed without a Result."""
+    runs = [{"id": str(4242 + i), "name": key, "status": "completed", "conclusion": "success",
+             "workflow": "worker.lock.yml", "created_at": "2026-01-01T00:00:00Z"}
+            for i, key in enumerate(keys)]
+    return runs, {key: {"result": dict(result_missing(key)[key], run_id=run["id"]),
+                        "failure": None} for key, run in zip(keys, runs)}
 
 
 def policy(**over):
@@ -339,3 +344,13 @@ def without_review_loop(testcase):
     from unittest import mock
 
     testcase.enterContext(mock.patch("review_loop.check"))
+
+
+def task_node(request: dict, record: dict, *, allowed_paths: list[str],
+              context: dict | None = None) -> dict:
+    """The task a run of ``request`` resolves (``tasks.task_data``, as the
+    task file holds it) and the workflow that runs it."""
+    import tasks
+    return {"payload": tasks.task_data(request, record, allowed_paths=allowed_paths,
+                                       context=context),
+            "workflow": tasks.workflow_for(request["task"])}

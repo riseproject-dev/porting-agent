@@ -10,7 +10,7 @@ from tests.test_plan_gate import plan, proposal, task
 
 class TestPlanComment(unittest.TestCase):
     def result(self):
-        return {"work_id": "w" * 64, "claim_id": "c" * 64, "artifact_id": 42,
+        return {"run_id": "4242", "artifact_id": 42, "name": "porting-out",
                 "digest": "sha256:" + "0" * 64}
 
     def task(self):
@@ -187,7 +187,7 @@ class TestPlanComment(unittest.TestCase):
         self.assertTrue(plan_comment.trusted_runtime(env))
 
     def test_missing_result_identity_is_rejected(self):
-        result = self.result(); del result["claim_id"]
+        result = self.result(); del result["run_id"]
         with self.assertRaises(plan_comment.CommentError):
             plan_comment.publish(plan(), proposal(), self.task(), result, "token", "9")
 
@@ -223,7 +223,7 @@ class TestPlanComment(unittest.TestCase):
         return receipt, calls
 
     def second_result(self):
-        return dict(self.result(), claim_id="d" * 64)
+        return dict(self.result(), artifact_id=43)
 
     def test_the_first_plan_is_posted_with_both_markers_and_no_update_line(self):
         comments = []

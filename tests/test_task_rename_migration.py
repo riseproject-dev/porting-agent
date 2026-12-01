@@ -17,10 +17,9 @@ import copy
 import io
 import json
 import shutil
-import subprocess
 import tempfile
 import unittest
-from contextlib import redirect_stderr, redirect_stdout
+from contextlib import redirect_stderr
 from datetime import datetime
 from pathlib import Path
 from types import SimpleNamespace
@@ -32,7 +31,6 @@ import lifecycle
 import reconcile
 import state
 import status_ledger
-import task_build
 import tasks
 from common import canonical_json
 from tests.helpers import git, init_repo, policy
@@ -117,7 +115,7 @@ class TestTheRecordMigratesOnce(StateCopy):
         before, after = fixture(WIDGET)["active_work"], self.read(WIDGET)["active_task"]
         self.assertEqual(after, dict(before, charged=["task_total"]))
         self.assertEqual(before["charged"], ["work_total"])
-        self.assertEqual(tasks.graph_id(after["dedupe_key"]), tasks.graph_id(IN_FLIGHT))
+        self.assertEqual(after["dedupe_key"], IN_FLIGHT)
         self.assertEqual(self.read(WIDGET)["updated_at"], fixture(WIDGET)["updated_at"])
 
     def test_one_event_per_record_names_what_it_renamed(self):
@@ -288,59 +286,18 @@ class TestAnInFlightTaskStillFoldsItsResult(StateCopy):
                          "late Result without matching a requested task")
 
 
-class TestTheDispatcherReadsTheRecord(StateCopy):
-    """`python -m tasks plan` reads the committed record directly, before or
-    after the controller migrates it."""
+class TestTheLaunchReadsTheRecord(StateCopy):
+    """The launch of the task in flight is the same whether the record is read
+    before or after the controller migrates it."""
 
-    def drop_task_file(self):
-        """A task whose file the controller has not committed yet."""
-        (self.repo / task_build.path(task_build.evidence_id(IN_FLIGHT))).unlink()
-        self.commit("without the task file")
-
-    def plan(self):
-        out = self.repo / "plan.json"
-        args = SimpleNamespace(root=str(self.repo), out=str(out), control_repo_id="1")
-        stdout = io.StringIO()
-        # The pinned control commit is the same before and after.
-        with redirect_stdout(stdout), mock.patch("subprocess.run", return_value=(
-                subprocess.CompletedProcess([], 0, stdout="c" * 40))):
-            code = tasks.cmd_plan(args)
-        self.assertEqual(code, 0)
-        plan = json.loads(out.read_text()) if out.exists() else None
-        out.unlink(missing_ok=True)
-        return json.loads(stdout.getvalue()), plan
-
-    def test_a_task_without_its_file_is_deferred_before_and_after_the_migration(self):
-        self.drop_task_file()
-        self.assertEqual(state.pending_record_migrations(self.repo, self.p), sorted(CONTRIBUTIONS))
-        before, plan_before = self.plan()
+    def test_the_launch_is_the_same_before_and_after_the_migration(self):
+        before = state.StateStore(self.repo, self.p).load_all("contributions")[WIDGET]
+        launch = tasks.launch(tasks.request_from_active(before))
         state.apply_pending_record_migrations(self.repo, self.p, now=NOW)
         self.commit()
-        self.assertEqual(state.pending_record_migrations(self.repo, self.p), [])
-        after, plan_after = self.plan()
-        self.assertEqual((after, plan_after), (before, plan_before))
-        # The task in flight is read from the record, which the dispatcher
-        # reports instead of failing on it.
-        self.assertEqual([(d["contribution"], d["task"]) for d in after["deferred"]],
-                         [("sample-dev--widget/3", "development_repair")])
-
-    def test_the_plan_is_the_same_before_and_after_the_migration(self):
-        self.assertEqual(state.pending_record_migrations(self.repo, self.p), sorted(CONTRIBUTIONS))
-        before, plan_before = self.plan()
-        self.assertEqual([(s["contribution"], s["task"]) for s in before["selected"]],
-                         [("sample-dev--widget/3", "development_repair")], before)
-        state.apply_pending_record_migrations(self.repo, self.p, now=NOW)
-        self.commit()
-        self.assertEqual(state.pending_record_migrations(self.repo, self.p), [])
-        after, plan_after = self.plan()
-        self.assertEqual(after, before)
-        # The queued payload is the same bytes: the plan names the same task
-        # id and graph, with the same payload.
-        [node] = plan_after["nodes"]
-        self.assertEqual((node["graph_id"], node["payload"]["dedupe_key"], node["payload"]["task"]),
-                         (tasks.graph_id(IN_FLIGHT), IN_FLIGHT, "development_repair"))
-        self.assertEqual(plan_after, plan_before)
-        self.assertNotIn("active_work", json.dumps(plan_after))
+        after = state.StateStore(self.repo, self.p).load_all("contributions")[WIDGET]
+        self.assertEqual(tasks.launch(tasks.request_from_active(after)), launch)
+        self.assertEqual((launch["task_id"], launch["task"]), (IN_FLIGHT, "development_repair"))
 
 
 class TestThePublishJobReadsTheRecord(StateCopy):

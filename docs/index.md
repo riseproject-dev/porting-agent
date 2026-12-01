@@ -25,7 +25,7 @@ A human then requests submission with `/upstreaming submit-upstream`. Trusted wo
 
 - `.state/` on `main` is lifecycle authority. Only schema-valid state may be published, in a plain fast-forward commit. See [State Publication]({{ '/security/state-publication/' | relative_url }}).
 - Pull-request validation is read-only and receives no App private key, destination token, or package credential. See [Credentials]({{ '/security/credentials/' | relative_url }}).
-- The dispatcher, the planner, and the worker run as pinned agentic workflows. None receives a destination credential; trusted jobs verify and publish their results. The worker reviews every patch, repair, revision, and submission rewrite it delivers with fresh read-only reviewer children on its own model before trusted code publishes or accepts it. See [Agent Isolation]({{ '/security/agents/' | relative_url }}).
+- The planner and the worker run as pinned agentic workflows, one run per task, which the controller launches directly. None receives a destination credential; trusted jobs verify and publish their results. The worker reviews every patch, repair, revision, and submission rewrite it delivers with fresh read-only reviewer children on its own model before trusted code publishes or accepts it. See [Agent Isolation]({{ '/security/agents/' | relative_url }}).
 - The [status page]({{ '/status/' | relative_url }}) is regenerated from committed state whenever that state or these pages change.
 
 ## Pages

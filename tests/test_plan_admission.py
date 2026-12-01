@@ -24,7 +24,7 @@ import reconcile
 import schemas
 import status_ledger
 import tasks
-from tests.helpers import NOW, SHA_A, SHA_C, apply_command, contribution, plan, policy
+from tests.helpers import NOW, SHA_A, SHA_C, apply_command, contribution, plan, policy, task_node
 from tests.test_provisioning import Api as ProvisioningApi
 
 POLICY = policy(read_only=False)
@@ -55,7 +55,7 @@ def planning(*, override=None, refresh="none", attempts=0):
                              "task": "planning", "generation": 0, "revision": 4,
                              "attempt": 1, "requested_at": NOW,
                              "deadline_at": "2026-11-24T09:00:00+00:00",
-                             "dispatched_run_id": None, "reason_ids": [], "feedback_evidence_ids": []}
+                             "launched_at": None, "reason_ids": [], "feedback_evidence_ids": []}
     record["budget"]["planning_attempts"] = attempts
     schemas.validate("contribution", record)
     return record
@@ -376,10 +376,9 @@ class TestPlanDecisionReadings(unittest.TestCase):
         repair["active_task"] = {"task": "development_repair", "reason_ids": [],
                                  "requested_at": NOW, "revision": new["revision"],
                                  "dedupe_key": "repair", "deadline_at": NOW, "generation": 0,
-                                 "attempt": 1, "dispatched_run_id": None,
+                                 "attempt": 1, "launched_at": None,
                                  "feedback_evidence_ids": []}
-        node = tasks.node(tasks.request_from_active(repair), repair, control_repo_id="7",
-                         allowed_paths=new["scope_paths"], context={})
+        node = task_node(tasks.request_from_active(repair), repair, allowed_paths=new["scope_paths"], context={})
         self.assertTrue(node["payload"]["legacy_scope_extension"])
 
 
@@ -484,7 +483,7 @@ class TestCloseConfirmedFromPyPI(unittest.TestCase):
                                   now=datetime.fromisoformat("2026-11-23T10:00:00+00:00"),
                                   publications=[copy.deepcopy(publication)],
                                   pressure=capacity.Pressure(ok=False, reason="x"),
-                                  observe=False, dispatcher_runs=[], queue_works={},
+                                  observe=False, task_runs=[], 
                                   pypi=reader)
 
         failed = tick(Reader(error=collect.CollectError("PyPI proj: HTTP 503")))
@@ -510,7 +509,7 @@ class TestOverrideEndToEnd(unittest.TestCase):
         out = reconcile.tick(None, snapshot, policy=POLICY, now=datetime.fromisoformat(now),
                              publications=list(publications), comments=list(comments),
                              pressure=capacity.Pressure(ok=True), observe=False,
-                             dispatcher_runs=[], queue_works={},
+                             task_runs=[], 
                              upstream_snapshots={"example/proj": SOURCE})
         staged = [r for kind, r in out.staged if kind == "contributions"]
         return (staged[-1] if staged else record), out
@@ -565,8 +564,7 @@ class TestOverrideEndToEnd(unittest.TestCase):
                                                        dict(operations), {}, {}, {}),
                              policy=POLICY, now=datetime.fromisoformat("2026-11-23T10:10:00+00:00"),
                              publications=[], pressure=capacity.Pressure(ok=False, reason="x"),
-                             observe=False, provisions=[receipt], dispatcher_runs=[],
-                             queue_works={})
+                             observe=False, provisions=[receipt], task_runs=[])
         self.assertEqual(out.report["provisions"],
                          [{"contribution": admitted["contribution_id"],
                            "status": "fork identity/ref mismatch"}])
@@ -575,8 +573,7 @@ class TestOverrideEndToEnd(unittest.TestCase):
                                                      dict(operations), {}, {}, {}),
                              policy=POLICY, now=datetime.fromisoformat("2026-11-23T10:10:00+00:00"),
                              publications=[], pressure=capacity.Pressure(ok=True),
-                             observe=False, provisions=[receipt], dispatcher_runs=[],
-                             queue_works={})
+                             observe=False, provisions=[receipt], task_runs=[])
         kinds = [r["kind"] for kind, r in out.staged if kind == "events"]
         self.assertEqual(kinds[:2], ["confirm_provisioning", "request_patch"])
         confirmed = [r for kind, r in out.staged if kind == "operations"][0]
@@ -586,9 +583,8 @@ class TestOverrideEndToEnd(unittest.TestCase):
         self.assertEqual((final["fork"]["name"], final["active_operation_id"]),
                          ("riseproject-upstreaming/proj", None))
         effect = out.report["requested_effects"][0]
-        self.assertEqual((effect["task"], effect["effect_contract"]["kind"],
-                          effect["expected_head"]),
-                         ("development_patch", "fork_branch", SHA_C))
+        self.assertEqual((effect["task"], effect["expected_head"]),
+                         ("development_patch", SHA_C))
 
 
 if __name__ == "__main__":

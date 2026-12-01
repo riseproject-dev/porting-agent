@@ -43,8 +43,8 @@ def _coverage(entry) -> str:
 
 def marker(task: dict, result: dict) -> str:
     identity = {"contribution_id": task["contribution_id"], "revision": task["revision"],
-                "work_id": result["work_id"], "claim_id": result["claim_id"],
-                "artifact_id": result["artifact_id"], "digest": result["digest"]}
+                "run_id": str(result["run_id"]), "artifact_id": result["artifact_id"],
+                "digest": result["digest"]}
     return "<!-- upstreaming-planning-result:" + hashlib.sha256(canonical_json(identity).encode()).hexdigest() + " -->"
 
 
@@ -333,8 +333,8 @@ def render(plan: dict, task: dict, result: dict) -> str:
         lines += _details(f"Relevant prior work ({len(history[:30])})",
                           [f"- {item['outcome']}: {link(item['url'])}: {_text(item['decision'], 1000)}"
                            for item in history[:30]])
-    lines += _details("Result", [f"Verified native Result: work `{result['work_id']}`, claim "
-                                 f"`{result['claim_id']}`, artifact `{result['artifact_id']}`."])
+    lines += _details("Result", [f"Verified Result: run `{result['run_id']}`, artifact "
+                                 f"`{result['artifact_id']}`."])
     lines += ["Planning only: nothing is submitted upstream.", "",
               plan_marker(task), revision_marker(task), marker(task, result)]
     body = linkify("\n".join(lines))
@@ -400,7 +400,7 @@ def _plan_comment(comments: list[dict], task: dict, author: str) -> dict | None:
 def publish(plan: dict, proposal: dict, task: dict, result: dict, token: str, run_id: str,
             expected_author: str | None = None, today: str | None = None) -> dict:
     validate(plan, proposal, task)
-    for key in ("work_id", "claim_id", "artifact_id", "digest"):
+    for key in ("run_id", "artifact_id", "digest"):
         if not result.get(key):
             raise CommentError(f"verified Result missing {key}")
     if not expected_author:
@@ -420,7 +420,7 @@ def publish(plan: dict, proposal: dict, task: dict, result: dict, token: str, ru
               f"newer than {task['revision']}: left unchanged")
         observed = request("GET", f"/repos/{CONTROL_REPO}/issues/comments/{current['id']}", token)
         return {"schema_version": 1, "status": "stale", "contribution_id": task["contribution_id"],
-                "revision": task["revision"], "work_id": result["work_id"], "claim_id": result["claim_id"],
+                "revision": task["revision"], "run_id": str(result["run_id"]),
                 "artifact_id": result["artifact_id"], "comment_id": observed["id"],
                 "comment_url": observed["html_url"], "notification_run_id": int(run_id)}
     elif current is not None:
@@ -433,7 +433,7 @@ def publish(plan: dict, proposal: dict, task: dict, result: dict, token: str, ru
     if observed.get("body") != body or (observed.get("user") or {}).get("login") != expected_author:
         raise CommentError("comment readback does not match verified Result and App author")
     return {"schema_version": 1, "status": "published", "contribution_id": task["contribution_id"],
-            "revision": task["revision"], "work_id": result["work_id"], "claim_id": result["claim_id"],
+            "revision": task["revision"], "run_id": str(result["run_id"]),
             "artifact_id": result["artifact_id"], "comment_id": observed["id"],
             "comment_url": observed["html_url"], "content_digest": hashlib.sha256(body.encode()).hexdigest(),
             "notification_run_id": int(run_id)}

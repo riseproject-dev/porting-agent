@@ -6,7 +6,6 @@ from __future__ import annotations
 
 import copy
 import json
-import subprocess
 import tempfile
 import unittest
 from datetime import timedelta
@@ -777,9 +776,8 @@ class TestTick(unittest.TestCase):
         self.assertEqual(kinds, ["worker_report", "ci"])
         self.assertEqual(history["data"]["timeline"][1]["after_report"], "report-1")
         self.assertEqual(out.report["work_history"][0]["evidence_id"], eid)
-        # The task of this tick is dispatched by the launch after the commit.
+        # The run of the task is launched after the commit.
         self.assertNotIn("dispatch", out.report["work_history"][0])
-        self.assertEqual(out.report["dispatch_relaunch"], [])
         # Recorded once: a tick that finds it committed records nothing.
         evidence = dict(self.evidence(), **{e["evidence_id"]: e for k, e in out.staged
                                             if k == "evidence"})
@@ -901,7 +899,7 @@ class TestTick(unittest.TestCase):
         with mock.patch("collect.steering", side_effect=read):
             for minutes in (0, 10, 20, 30, 45, 61):
                 now = dev.T + timedelta(minutes=minutes)
-                # The dispatcher ran after every tick and deferred the task.
+                # The run of the task is not launched while its history is missing.
                 out = dev.tick(rec, verdict="failed", evidence=evidence, now=now,
                                runs=list(runs))
                 rec = dev.final(out, rec)
@@ -917,9 +915,8 @@ class TestTick(unittest.TestCase):
                 if minutes < 60:
                     self.assertNotIn(eid, evidence)
                     self.assertIn("deferred", out.report["work_history"][0])
-                    self.assertNotIn("retry_dispatch", dev.kinds(out))
                     if minutes:
-                        self.assertEqual(out.report["dispatch_recovery"][0]["decision"],
+                        self.assertEqual(out.report["task_recovery"][0]["decision"],
                                          "waiting for the history and the task file of the task")
         self.assertEqual(calls, [False] * 5 + [True])
         history = evidence[eid]
@@ -933,22 +930,12 @@ class TestTick(unittest.TestCase):
         self.assertIn("development_pr_review (HTTP 403), "
                       "upstream_pr_comment (no HTTP answer: GET y: timed out)", alert)
         self.assertNotIn("HTTP None", alert)
-        # The tick that recorded the history launches the dispatcher, which
-        # deferred the task until then.
-        self.assertEqual(out.report["dispatch_relaunch"],
-                         [{"type": "relaunch_dispatcher", "contribution_id": rec["contribution_id"]}])
+        # The tick that recorded the history and the task file launches the
+        # run of the task.
+        self.assertEqual([item["task_id"] for item in out.report["task_launches"]],
+                         [rec["active_task"]["dedupe_key"]])
         self.assertEqual((engine_state(rec), rec["pending_human_action"]),
                          ("development.agent_running", None))
-        # The dispatcher runs before the history was recorded charge
-        # nothing: should the launch not show up as a run, a later tick
-        # relaunches it at once.
-        later = dev.tick(rec, verdict="failed", evidence=evidence, observe=False,
-                         now=dev.T + timedelta(minutes=76),
-                         runs=list(runs[1:]))
-        self.assertEqual(later.report["dispatch_recovery"][0]["decision"],
-                         "relaunch: no dispatcher run")
-        self.assertEqual(dev.kinds(later), [])
-
 
     def test_an_unreadable_steering_list_does_not_hold_the_task(self):
         collected = {"items": [], "omitted": {}, "unreadable": ["development_pr_review"]}
@@ -966,40 +953,35 @@ class TestTick(unittest.TestCase):
         self.assertFalse([e for k, e in out.staged if k == "evidence"])
 
     def test_task_in_flight_gets_its_history(self):
-        """A task an earlier tick requested whose history this tick records
-        was deferred by the dispatcher: the tick asks for a dispatcher
-        launch at once, not through dispatch recovery."""
-        out = dev.tick(dev.running())
+        """A task an earlier tick requested whose history this tick records is
+        launched by the tick that records its history and task file."""
+        record = dev.running(active_task=dict(dev.WORK, tracking_issue=dev.FROZEN_ISSUE))
+        out = dev.tick(record, runs=[{"id": "1", "name": "other", "status": "completed"}])
         [entry] = out.report["work_history"]
-        self.assertEqual(entry["work"], dev.running()["active_task"]["dedupe_key"])
-        self.assertEqual(entry["dispatch"], "relaunch: the history was recorded after the request")
-        self.assertEqual(out.report["dispatch_relaunch"],
-                         [{"type": "relaunch_dispatcher",
-                           "contribution_id": dev.running()["contribution_id"]}])
+        self.assertEqual(entry["work"], record["active_task"]["dedupe_key"])
+        self.assertNotIn("dispatch", entry)
+        self.assertEqual([item["contribution_id"] for item in out.report["task_launches"]],
+                         [dev.running()["contribution_id"]])
 
 
 class TestPayload(unittest.TestCase):
-    """The dispatcher gives every task a reference to its task file, which
+    """The run of every task is launched with the id of its task file, which
     names its history."""
 
-    def plan(self, evidence, record, root):
-        snapshot = type("S", (), {"contributions": {"c": record}, "evidence": evidence})
-        out = Path(root) / "plan.json"
-        args = type("A", (), {"root": root, "out": str(out), "control_repo_id": "1"})
-        with mock.patch("reconcile.load_snapshot", return_value=(None, snapshot)), \
-                mock.patch("subprocess.run", return_value=subprocess.CompletedProcess(
-                    [], 0, stdout="c" * 40)), \
-                mock.patch("builtins.print") as printed:
-            tasks.cmd_plan(args)
-        selection = json.loads(printed.call_args.args[0])
-        return selection, (json.loads(out.read_text()) if out.exists() else None)
+    def resolve(self, record, root):
+        launch = tasks.launch(tasks.request_from_active(record))
+        inputs = {"contribution_id": launch["contribution_id"], "task_id": launch["task_id"],
+                  "revision": str(launch["revision"]), "task_file": launch["task_file"],
+                  "ref": "c" * 40}
+        return task_file.resolve(inputs, lambda repository, ref, path:
+                                 (Path(root) / path).read_bytes())
 
     def record(self, description="d"):
         rec = contribution(phase="development", activity="agent_running", revision=4)
         rec["upstream"].update(repository_id=1, base_sha="a" * 40)
         rec["active_task"] = {"dedupe_key": WORK["dedupe_key"], "task": "development_repair",
                               "generation": 0, "revision": 4, "attempt": 1,
-                              "requested_at": NOW, "deadline_at": NOW, "dispatched_run_id": None,
+                              "requested_at": NOW, "deadline_at": NOW, "launched_at": None,
                               "reason_ids": [], "feedback_evidence_ids": [],
                               "tracking_issue": {"url": "https://x", "description": description}}
         return rec
@@ -1019,15 +1001,13 @@ class TestPayload(unittest.TestCase):
         evidence[task["evidence_id"]] = task
         return evidence
 
-    def test_the_payload_names_the_committed_task_file(self):
+    def test_the_launch_names_the_committed_task_file(self):
         with tempfile.TemporaryDirectory() as root:
             record = self.record("x" * 4000)
-            evidence = self.commit(root, record)
-            selection, plan = self.plan(evidence, record, root)
-            self.assertEqual(selection["selected"][0]["task"], "development_repair")
-            payload = plan["nodes"][0]["payload"]
+            self.commit(root, record)
+            task = self.resolve(record, root)
             tid = task_build.evidence_id(WORK["dedupe_key"])
-            reference = payload["task_file"]
+            reference = task["task_file"]
             self.assertEqual(reference["path"], f".state/evidence/{tid}.json")
             self.assertEqual((reference["evidence_id"], reference["ref"],
                               reference["repository"]),
@@ -1035,14 +1015,6 @@ class TestPayload(unittest.TestCase):
             import hashlib
             self.assertEqual(reference["sha256"], hashlib.sha256(
                 (Path(root) / reference["path"]).read_bytes()).hexdigest())
-            # A reference of a fixed size, however long the description is.
-            self.assertLess(len(json.dumps(payload, separators=(",", ":")).encode()),
-                            tasks.MAX_QUEUE_PAYLOAD_BYTES)
-            self.assertNotIn("context", payload)
-            # The resolved task names the history, and steering never widens
-            # the task.
-            task = task_file.resolve(
-                payload, lambda repository, ref, path: (Path(root) / path).read_bytes())
             self.assertEqual(task["context"]["history"]["evidence_id"],
                              task_history.evidence_id(WORK["dedupe_key"]))
             self.assertEqual(task["context"]["tracking_issue"]["description"], "x" * 4000)
@@ -1052,55 +1024,8 @@ class TestPayload(unittest.TestCase):
     def test_the_history_reference_of_the_task_file_carries_no_url_or_commit(self):
         with tempfile.TemporaryDirectory() as root:
             record = self.record()
-            evidence = self.commit(root, record)
-            self.plan(evidence, record, root)
+            self.commit(root, record)
             tid = task_build.evidence_id(WORK["dedupe_key"])
             document = json.loads((Path(root) / f".state/evidence/{tid}.json").read_text())
         self.assertEqual(set(document["data"]["context"]["history"]),
                          {"path", "sha256", "evidence_id"})
-
-    def test_the_largest_description_is_dispatched_like_any_other(self):
-        """A request description at the intake limit (16384 bytes) took the
-        payload over the queue's budget when it was carried inline: the task
-        file holds it, and the payload is the same size as any other."""
-        largest = self.record("\u00e9" * (POLICY["intake"]["max_request_bytes"] // 2))
-        other = self.record("short")
-        other["contribution_id"] = "other--lib/13"
-        other["active_task"] = dict(other["active_task"], dedupe_key="other--lib/13@g0.r4:"
-                                    "development_repair", requested_at="2026-11-19T00:00:00Z")
-        with tempfile.TemporaryDirectory() as root:
-            evidence = {**self.commit(root, largest), **self.commit(root, other)}
-            snapshot = type("S", (), {"contributions": {"a": largest, "b": other},
-                                      "evidence": evidence})
-            out = Path(root) / "plan.json"
-            args = type("A", (), {"root": root, "out": str(out), "control_repo_id": "1"})
-            with mock.patch("reconcile.load_snapshot", return_value=(None, snapshot)), \
-                    mock.patch("subprocess.run", return_value=subprocess.CompletedProcess(
-                        [], 0, stdout="c" * 40)), \
-                    mock.patch("builtins.print") as printed, \
-                    mock.patch("tasks.load_policy", return_value=dict(
-                        POLICY, concurrency=dict(POLICY["concurrency"], coding_workers=2))):
-                self.assertEqual(tasks.cmd_plan(args), 0)
-            selection = json.loads(printed.call_args.args[0])
-            plan = json.loads(out.read_text())
-        self.assertEqual(sorted(s["contribution"] for s in selection["selected"]),
-                         ["example--proj/12", "other--lib/13"])
-        self.assertNotIn("skipped", selection)
-        sizes = [len(json.dumps(n["payload"], separators=(",", ":"), ensure_ascii=False).encode())
-                 for n in plan["nodes"]]
-        self.assertLessEqual(max(sizes), tasks.MAX_QUEUE_PAYLOAD_BYTES)
-        self.assertLess(max(sizes) - min(sizes), 40)
-
-    def test_task_without_a_recorded_history_or_task_file_is_deferred(self):
-        with tempfile.TemporaryDirectory() as root:
-            selection, plan = self.plan({}, self.record(), root)
-            self.assertEqual(selection["selected"], [])
-            self.assertEqual(selection["deferred"][0]["reason"],
-                             "history and task file not recorded yet")
-            record = self.record()
-            evidence = self.commit(root, record)
-            tid = task_build.evidence_id(WORK["dedupe_key"])
-            evidence.pop(tid)
-            selection, plan = self.plan(evidence, record, root)
-            self.assertEqual(selection["deferred"][0]["reason"], "task file not recorded yet")
-        self.assertIsNone(plan)

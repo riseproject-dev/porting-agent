@@ -7,7 +7,6 @@
     ],
     "deadline_at": "2026-12-01T05:13:36.344990+00:00",
     "dedupe_key": "example-org--widget/6@g0.r1:planning",
-    "dispatched_run_id": null,
     "feedback_evidence_ids": [],
     "generation": 0,
     "reason_ids": [],
@@ -20,7 +19,8 @@
       "id": 6693846690,
       "number": 6,
       "url": "https://github.com/riseproject-dev/porting-agent/issues/6"
-    }
+    },
+    "launched_at": null
   },
   "activity": "agent_running",
   "admission_class": null,
@@ -77,9 +77,6 @@
   "project_id": "example-org--widget",
   "proposal_artifact": null,
   "publication_operation_id": null,
-  "queue_claim_handle": null,
-  "queue_result_id": null,
-  "queue_work_id": null,
   "refresh": null,
   "release_acceptance": null,
   "retirement": null,

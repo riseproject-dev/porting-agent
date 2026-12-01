@@ -4,7 +4,6 @@
     "attempt": 1,
     "deadline_at": "2026-11-22T15:55:37.891318+00:00",
     "dedupe_key": "closeio--ciso8601/1@5:development_repair",
-    "dispatched_run_id": null,
     "reason_ids": [
       "rehearsal-closeio--ciso8601--1-r3-44982902579",
       "plan-closeio--ciso8601--1-r2"
@@ -20,7 +19,8 @@
       "url": "https://github.com/riseproject-dev/porting-agent/issues/1"
     },
     "generation": 0,
-    "feedback_evidence_ids": []
+    "feedback_evidence_ids": [],
+    "launched_at": null
   },
   "activity": "agent_running",
   "admission_class": "configuration_integration",
@@ -89,18 +89,12 @@
   "project_id": "closeio--ciso8601",
   "proposal_artifact": {
     "artifact_id": 14748243901,
-    "claim_id": "c_67438b810e45941855198bb0e45397c8f7204bb4cab191b331fe451f947450e8_1",
     "digest": "sha256:6caa4bf77f1f29a3c5f3fce6366eb3f541fcac4c4c694090059c0f1e6ac9b5b5",
     "name": "claim-36bc42deb7d65a0318474b19a4022fd15014408782ad46594c9f27ce439d980b-porting-out",
     "outcome": "published",
-    "result_commit": "q_7336b4e135f4387f9f1a70a94ade661f3b79cee971037a5a48609bc46bd04a66",
-    "run_id": "45006566517",
-    "work_id": "57b6e78dfd0376f4da50f5c7648909ca1957e05b194f6ccf7a872ca88aded423"
+    "run_id": "45006566517"
   },
   "publication_operation_id": "op-0b54d1e289a0b1bd1b4797e5",
-  "queue_claim_handle": null,
-  "queue_result_id": null,
-  "queue_work_id": null,
   "refresh": null,
   "release_acceptance": null,
   "retirement": null,

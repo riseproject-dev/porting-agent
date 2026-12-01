@@ -28,7 +28,7 @@ It initializes the exact `riscv64-dev` base from the frozen base, and verifies t
 
 ## The worker
 
-`worker.md` joins the native work queue and runs uncredentialed. It uses:
+`worker.md` runs once per task, launched by the controller with a plain `workflow_dispatch`, and runs uncredentialed. A trusted pre-agent step resolves its task from the dispatch inputs with `python3 task_file.py resolve`. It uses:
 
 - a normalized generated lock;
 - pinned QEMU and an optional pinned `gh-act`;

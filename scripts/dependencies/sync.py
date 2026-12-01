@@ -16,7 +16,7 @@ import re
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
-WORKFLOWS = ("planner", "worker", "dispatcher")
+WORKFLOWS = ("planner", "worker")
 EXTENSIONS = ("pi-web-access", "pi-subagents")
 
 
@@ -45,15 +45,7 @@ def synchronize(root: Path, write: bool = False) -> list[str]:
     compiler_version = compiler.group(1)
     installer = (root / "scripts" / "install_gh_aw.sh").read_text(encoding="utf-8")
     if f"version={compiler_version}\n" not in installer:
-        issues.append("gh-aw update requires reviewed installer hashes and compatibility patch")
-
-    result_reader = root / "queue_result.py"
-    result_reader_matches = not result_reader.exists() or (
-        f'GH_AW_VERSION = "{compiler_version}"'
-        in result_reader.read_text(encoding="utf-8")
-    )
-    if not result_reader_matches:
-        issues.append("gh-aw update requires reviewed Result reader behavior")
+        issues.append("gh-aw update requires reviewed installer hashes")
 
     for name in WORKFLOWS:
         path = root / ".github" / "workflows" / f"{name}.md"

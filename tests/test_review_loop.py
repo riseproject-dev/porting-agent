@@ -270,9 +270,9 @@ class TestGate(unittest.TestCase):
                 self.validate(value)
 
     def test_a_task_without_a_history_needs_the_same_report(self):
-        """Every task the controller queues carries its history (`task_build`
-        refuses to build a task without it); only a Work queued inline before
-        task files existed has none. Its patch is accepted with a valid
+        """Every task the controller launches carries its history (`task_build`
+        refuses to build a task without it); only a task from before task
+        files existed has none. Its patch is accepted with a valid
         report whose `history_digest` is null, like any other, and a missing
         report is the same rejection as for a task with a history."""
         import hashlib
@@ -480,17 +480,16 @@ def running(task="development_patch", revision=3, **over):
     key = f"example--proj/12@g0.r{revision}:{task}"
     return contribution(activity="agent_running", revision=revision, active_task={
         "dedupe_key": key, "task": task, "generation": 0, "revision": revision, "attempt": 1,
-        "requested_at": NOW, "deadline_at": NOW, "dispatched_run_id": "4000",
+        "requested_at": NOW, "deadline_at": NOW, "launched_at": NOW,
         "reason_ids": ["plan-1"], "feedback_evidence_ids": []}, plan_evidence_id="plan-1", **over)
 
 
-def tick(rec, pubs=(), *, operations=None, queue_works=None):
+def tick(rec, pubs=(), *, operations=None):
     snap = reconcile.Snapshot(contributions={"c": rec}, operations=dict(operations or {}),
                               consumed={}, projects={}, evidence={})
     return reconcile.tick(None, snap, policy=POLICY, now=datetime.fromisoformat(NOW),
                           publications=list(pubs), pressure=capacity.Pressure(ok=True),
-                          observe=False, dispatcher_runs=[] if queue_works else None,
-                          queue_works=queue_works)
+                          observe=False)
 
 
 def final(out):
@@ -514,7 +513,7 @@ def published(rec, *, run="4242", artifact=903):
           "proposed": {"commit": CANDIDATE, "changed_files": CHANGED}}
     return {"status": "published", "candidate": CANDIDATE, "operation": op, "task": task,
             "worker_run_id": run, "publication_artifact_id": artifact,
-            "artifact": {"work_id": "w", "claim_id": "c", "artifact_id": artifact, "name": "n",
+            "artifact": {"artifact_id": artifact, "name": "n",
                          "digest": "sha256:" + "0" * 64, "run_id": run}, "attempt": 1}
 
 
@@ -550,11 +549,9 @@ class TestFirstPatch(unittest.TestCase):
         """The queue says the graph completed and the artifact is collected,
         but the Result is only deferred: dispatch recovery must not allocate
         a retry, bump the revision or charge `task_recovery`."""
-        import tasks
 
         rec = self.first()
-        graph = tasks.graph_id(rec["active_task"]["dedupe_key"])
-        out = tick(rec, [published(rec)], queue_works={graph: "completed"})
+        out = tick(rec, [published(rec)])
         after = final(out)
         self.assertNotIn("allocate_task_retry", kinds(out))
         self.assertEqual(kinds(out), ["launch_development_pr"])

@@ -212,7 +212,7 @@ flowchart TB
 
 `reject_plan` retries automatically while `planning_attempts` remains; a Result without a plan counts like an invalid one. An incomplete artifact is never adopted by hand.
 
-### Failure case 3: the planner or dispatcher has an infrastructure failure
+### Failure case 3: the planner run has an infrastructure failure
 
 ```mermaid
 flowchart TB
@@ -227,17 +227,15 @@ flowchart TB
 
     start_1(( )) --> planning_idle
     planning_idle -->|dispatch_planning| planning_agent_running
-    planning_agent_running -->|retry_dispatch| planning_agent_running
     planning_agent_running -->|allocate_task_retry| planning_agent_running
     planning_agent_running -->|reallocate_after_pipeline_failure| planning_agent_running
     planning_agent_running -->|exhaust_recovery| planning_waiting_human
     planning_idle -->|exhaust_task_total| planning_waiting_human
     planning_waiting_human -->|resume_planning<br/>/upstreaming resume| planning_idle
-    planning_waiting_human -->|rearm_dispatch| planning_idle
     planning_waiting_human -->|park_contribution<br/>/upstreaming park| parked_idle
 ```
 
-Dispatch and terminal-task recovery are automatic within `dispatch_recovery` and `task_recovery`. A terminal task graph is never submitted again under the same identity. Every task allocation also charges `task_total`. While the installed work-queue Policy refuses every dispatch, a dispatch is not decided until the queue is quiescent, where the dispatcher reinstalls the compiled policy; a dispatch that failed before the reinstall, or at an earlier version of the pipeline code, is re-armed by `rearm_dispatch`, which gives back the budgets its lost allocation charged.
+The recovery of a run that ended, or never started, without a usable Result is automatic within `task_recovery`. A task whose run ended is never launched again under the same identity. Every task allocation also charges `task_total`. A run that failed before its agent for the pipeline, or that no runner picked up, charges nothing (`reallocate_after_pipeline_failure`).
 
 ### Failure case 4: fork provisioning fails or its outcome is uncertain
 
@@ -293,7 +291,7 @@ The worker commits the patch and runs a review loop on it with the `subagent` to
 
 `development.fix_needed` is the one state in which a development task is due, and it is entered only after `confirm_provisioning`: no patch is proposed before the fork exists. `request_repair` applies while a failing CI job is recorded for the head and charges `repair_attempts_cluster` for that job; `request_patch` applies otherwise (the first patch, a rejected proposal, a repair driven only by review feedback) and charges `task_total` only. Both need write admission. Every applicable build and test job must execute and pass on the exact head.
 
-### Failure case 1: patch proposal, dispatch, or task failure
+### Failure case 1: patch proposal or task failure
 
 ```mermaid
 flowchart TB
@@ -309,15 +307,13 @@ flowchart TB
     development_agent_running -->|replan_development| development_fix_needed
     development_agent_running -->|require_clarification| development_waiting_human
     development_fix_needed -->|request_repair| development_agent_running
-    development_agent_running -->|retry_dispatch| development_agent_running
     development_agent_running -->|allocate_task_retry| development_agent_running
     development_agent_running -->|reallocate_after_pipeline_failure| development_agent_running
     development_agent_running -->|exhaust_recovery| development_waiting_human
     development_waiting_human -->|resume_development<br/>/upstreaming resume| development_fix_needed
-    development_waiting_human -->|rearm_dispatch| development_fix_needed
 ```
 
-Dispatch recovery and bounded repair are automatic. Dispatch and a task exhaustion wait for a human in development, and so does a question of the worker (`require_clarification`, charging nothing). A rejected proposal, a replan, and a resume keep the pending feedback. A dispatch that failed while the installed work-queue Policy refused every dispatch, or at an earlier version of the pipeline code, is re-armed by `rearm_dispatch` once the dispatcher has reinstalled the compiled policy or the code has changed, and gives back the budgets its lost allocation charged.
+Task recovery and bounded repair are automatic. A task exhaustion waits for a human in development, and so does a question of the worker (`require_clarification`, charging nothing). A rejected proposal, a replan, and a resume keep the pending feedback.
 
 ### Failure case 2: trusted publication failure
 
@@ -823,12 +819,10 @@ flowchart TB
 
     start_1(( )) --> handoff_review_due
     handoff_review_due -->|exhaust_task_total| handoff_waiting_human
-    handoff_agent_running -->|retry_dispatch| handoff_agent_running
     handoff_agent_running -->|exhaust_recovery| handoff_waiting_human
     handoff_agent_running -->|allocate_task_retry| handoff_agent_running
     handoff_agent_running -->|reallocate_after_pipeline_failure| handoff_agent_running
     handoff_waiting_human -->|resume_submission_review<br/>/upstreaming resume| handoff_review_due
-    handoff_waiting_human -->|rearm_dispatch| handoff_review_due
     handoff_review_due -->|request_submission_rewrite| handoff_agent_running
     handoff_agent_running -->|accept_submission_rewrite| handoff_building_upstream_branch
     handoff_building_upstream_branch -->|expire_submission_rewrite| handoff_review_due
@@ -910,13 +904,11 @@ flowchart TB
     end
 
     start_1(( )) --> upstream_agent_running
-    upstream_agent_running -->|retry_dispatch| upstream_agent_running
     upstream_agent_running -->|allocate_task_retry| upstream_agent_running
     upstream_agent_running -->|reallocate_after_pipeline_failure| upstream_agent_running
     upstream_agent_running -->|schedule_publish_retry| upstream_agent_running
     upstream_agent_running -->|exhaust_recovery| upstream_waiting_human
     upstream_waiting_human -->|resume_upstream_revision<br/>/upstreaming resume| upstream_fix_needed
-    upstream_waiting_human -->|rearm_dispatch| upstream_fix_needed
 ```
 
 Every exhaustion in upstream review waits for a human in `upstream_review.waiting_human`; nothing parks from upstream review automatically.

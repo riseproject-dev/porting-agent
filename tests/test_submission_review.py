@@ -417,10 +417,7 @@ class TestReviewWork(unittest.TestCase):
         task = tasks.SUBMISSION_REWRITE
         self.assertNotIn(task, tasks.WRITE_TASKS)
         self.assertEqual(tasks.ALLOWED_OPERATIONS[task], [])
-        self.assertEqual(tasks.profile_for(task), tasks.WORKER_PROFILE)
-        contract = tasks.effect_contract(task)
-        self.assertEqual([o["type"] for o in contract["outputs"] if o.get("min")],
-                         ["upload_artifact"])
+        self.assertEqual(tasks.workflow_for(task), tasks.WORKER_WORKFLOW)
         self.assertFalse(hasattr(tasks, "SUBMISSION_REVIEW"))
 
     def test_the_rewrite_carries_the_rules_and_the_sections(self):

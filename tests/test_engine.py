@@ -40,7 +40,6 @@ SAMPLE = {
              "head_sha": SHA_A, "pr_number": None},
     "fork.head_sha": SHA_B,
     "fork.pr_number": 4,
-    "active_task.dispatched_run_id": "9001",
     "upstream.repository_id": 1, "upstream.base_ref": "main", "upstream.base_sha": SHA_C,
     "upstream_pr.base_ref": "main",
     "upstream_pr": {"id": 9, "number": 9, "url": "https://github.com/example/proj/pull/9",
@@ -57,7 +56,7 @@ SAMPLE = {
     "handoff_approval": {"command_id": "comment-1", "actor": OWNER, "head": SHA_A, "revision": 0,
                          "evidence_ids": ["ci-2-7-1"]},
     "active_operation_id": "op-handoff-1", "publication_operation_id": "op-publish-1",
-    "proposal_artifact": {"work_id": "w", "claim_id": "c", "artifact_id": 1, "name": "n",
+    "proposal_artifact": {"artifact_id": 1, "name": "n",
                           "digest": "sha256:" + "0" * 64, "run_id": "1"},
     "pending_publication": {"worker_run_id": "1", "attempts": 1, "last_reason": "push failed",
                             "next_attempt_at": NOW, "exhausted": False},
@@ -72,7 +71,7 @@ SAMPLE = {
     "paused_reason": "processing_error: KeyError: 'x' (step observation, run 1)",
     "admission_override": {"class": "configuration_integration", "paths": ["a"], "reason": "r"},
     "active_task": {"dedupe_key": "example--proj/12@0:planning", "task": "planning",
-                    "revision": 0, "attempt": 1, "requested_at": NOW, "deadline_at": NOW, "generation": 0, "dispatched_run_id": None, "reason_ids": [], "feedback_evidence_ids": []},
+                    "revision": 0, "attempt": 1, "requested_at": NOW, "deadline_at": NOW, "generation": 0, "launched_at": None, "reason_ids": [], "feedback_evidence_ids": []},
 }
 
 
@@ -143,12 +142,12 @@ def scenario(state, verb, t):
     if "task_recovery and task_total remain" in guards:
         counts.update(task_recovery=1, task_total=0)
     if lc.RECOVERY_EXHAUSTED in guards:
-        # The first failure the row names: a lost dispatch, a terminal task
-        # graph, or a failed publication.
+        # The first failure the row names: a task whose run ended without a
+        # Result, or a failed publication.
         kinds = next(x.partition("=")[2] for x in t.effects.sets
                      if x.startswith("pending_human_action="))
         failure = next((f for f, (_b, kind) in lc.RECOVERY_FAILURES.items()
-                        if kind in kinds.split("|")), "dispatch_lost")
+                        if kind in kinds.split("|")), "task_terminal_without_result")
         facts.add(failure)
         budget = lc.RECOVERY_FAILURES[failure][0][-1]
         if failure != "publication_infrastructure_error":
@@ -205,7 +204,7 @@ def scenario(state, verb, t):
         # the rows guarded by quiescence, which admits no pending one).
         rec["pending_publication"] = dict(copy.deepcopy(SAMPLE["pending_publication"]),
                                           exhausted=lc.QUIESCENT in guards)
-    if "task_recovery" in t.charges or "dispatch_recovery" in t.charges:
+    if "task_recovery" in t.charges:
         rec["active_task"] = copy.deepcopy(SAMPLE["active_task"])
     schemas.validate("contribution", rec)
     kwargs = dict(policy=POLICY, now=NOW, command=command, facts=facts, counts=counts,
@@ -943,18 +942,6 @@ class TestEngineRefusesWhatTheTableDoesNotState(unittest.TestCase):
         self.assertEqual(engine.state_key(waiting.record), "planning.waiting_human")
         self.assertEqual(waiting.record["pending_human_action"]["kind"], "task_budget_exhausted")
         self.assertEqual(waiting.record["pending_human_action"]["counter"], "task_total")
-        # A budget counted outside the record is refused until its count is supplied.
-        running = dict(out.record)
-        unknown = take(running, "retry_dispatch", policy=POLICY, now=NOW,
-                                          facts={"dispatch_lost"})
-        self.assertEqual(unknown.reason, "the count of dispatch_recovery is not known")
-        retried = take(running, "retry_dispatch", policy=POLICY, now=NOW,
-                                          facts={"dispatch_lost"}, counts={"dispatch_recovery": 1},
-                                          values={"active_task.dispatched_run_id": "77"})
-        self.assertEqual(retried.charged, ("dispatch_recovery",))
-        # The row records the dispatcher run it decided.
-        self.assertEqual(retried.record["active_task"]["dispatched_run_id"], "77")
-        self.assertEqual(retried.record["revision"], running["revision"])
 
     def test_resume_starts_only_the_counter_the_wait_names(self):
         rec = contribution(phase="planning", activity="waiting_human")

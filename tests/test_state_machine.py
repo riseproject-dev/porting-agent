@@ -320,13 +320,10 @@ class TestLifecycleTable(unittest.TestCase):
                 self.assertIn(f"{state} --{verb}-->: folds a Result without clearing "
                               f"{lc.HELD_RESULT}", problems)
 
-    def test_retry_dispatch_records_the_decided_run(self):
-        edges = [e for e in lc.table_edges() if e.verb == "retry_dispatch"]
-        self.assertGreaterEqual(len(edges), 4)
-        for e in edges:
-            with self.subTest(state=e.source):
-                self.assertEqual(e.transition.effects.sets, ("active_task.dispatched_run_id",))
-                self.assertEqual(e.transition.effects.revision, "keep")
+    def test_no_row_launches_or_recovers_a_dispatch(self):
+        verbs = {e.verb for e in lc.table_edges()}
+        self.assertFalse(verbs & {"retry_dispatch", "rearm_dispatch"})
+        self.assertNotIn("dispatch_recovery", lc.BUDGETS)
 
     def test_both_admissions_set_the_scope_coverage(self):
         for verb in ("admit_development", "readmit_development"):
@@ -516,7 +513,7 @@ class TestLifecycleTable(unittest.TestCase):
         revision = lc.find_edge("upstream_review.waiting_human", "resume_upstream_revision").transition
         for kind in ("pr_closed_unmerged", "answer_reviewer", "upstream_head_changed"):
             self.assertTrue(lc._admits(review, kind) and not lc._admits(revision, kind), kind)
-        for kind in ("dispatch_failed", "task_failed", "publication_infrastructure_failure",
+        for kind in ("task_failed", "publication_infrastructure_failure",
                      "repair_budget_exhausted"):
             self.assertTrue(lc._admits(revision, kind) and not lc._admits(review, kind), kind)
         self.assertIn("pending_feedback_evidence_ids", review.effects.clears)
@@ -562,7 +559,7 @@ class TestLifecycleTable(unittest.TestCase):
              "resume_upstream_branch": "handoff.building_upstream_branch",
              "resume_submission_preparation": "handoff.preparing_submission"})
         self.assertEqual(lc.pending_kinds("handoff.waiting_human"),
-                         {"task_budget_exhausted", "dispatch_failed", "task_failed",
+                         {"task_budget_exhausted", "task_failed",
                           "upstream_branch_failed", "upstream_branch_blocked", "ci_interrupted",
                           "submission_comment_failed", "clean_head_ci_missing",
                           "base_branch_unavailable", "upstream_unavailable"})
@@ -596,7 +593,7 @@ class TestLifecycleTable(unittest.TestCase):
                  ("planning.agent_running", "exhaust_planning_recovery",
                   "resume_planning", {"planning_attempts"}),
                  ("planning.agent_running", "exhaust_recovery",
-                  "resume_planning", {"dispatch_recovery"}),
+                  "resume_planning", {"task_recovery", "task_total"}),
                  ("provisioning.idle", "require_provisioning_intervention",
                   "resume_provisioning", {"operation_launch"}),
                  ("development.agent_running", "exhaust_recovery",
@@ -609,8 +606,6 @@ class TestLifecycleTable(unittest.TestCase):
                   "resume_upstream_branch", {"upstream_branch"}),
                  ("handoff.review_due", "exhaust_task_total", "resume_submission_review",
                   {"task_total"}),
-                 ("handoff.agent_running", "exhaust_recovery",
-                  "resume_submission_review", {"dispatch_recovery"}),
                  ("handoff.agent_running", "exhaust_recovery", "resume_submission_review",
                   {"task_recovery", "task_total"}),
                  ("handoff.preparing_submission", "exhaust_comment_retries",
@@ -663,11 +658,6 @@ class TestLifecycleTable(unittest.TestCase):
             ("handoff.waiting_human", "resume_ci"),
             ("handoff.waiting_human", "resume_submission_preparation"),
             ("upstream_review.waiting_human", "resume_upstream_revision"),
-            # The automatic resume of a dispatch the installed queue Policy refused.
-            ("planning.waiting_human", "rearm_dispatch"),
-            ("development.waiting_human", "rearm_dispatch"),
-            ("handoff.waiting_human", "rearm_dispatch"),
-            ("upstream_review.waiting_human", "rearm_dispatch"),
         ("upstream_review.waiting_human", "resume_renamed_base"),
         *((wait, "resume_upstream_read") for wait in lc.UPSTREAM_READ_RESUMES)})
         self.assertEqual({v for v, r in lc.RULES.items() if r.transition.effects.restarts},
@@ -808,7 +798,7 @@ class TestLifecycleTable(unittest.TestCase):
             "repair_attempts_cluster": "retries.patch_attempts_per_cluster",
             "no_progress": "retries.no_progress_review_after",
             "flaky_reruns": "retries.flaky_reruns",
-            "dispatch_recovery": infrastructure, "publish_recovery": infrastructure,
+            "publish_recovery": infrastructure,
             "interrupted_reruns": infrastructure,
             "operation_launch": infrastructure, "upstream_branch": infrastructure,
             "submission_comment": infrastructure,
@@ -1029,7 +1019,7 @@ class TestConsistencyCheckViolations(unittest.TestCase):
         self.assertReports(
             self.with_row("development.agent_running", "exhaust_recovery", "parked.idle",
                           effects=lc.Effects(task="clear", sets=("parked_reason", "previous_phase"))),
-            "exhaustion of infrastructure budget 'dispatch_recovery' must lead to a human wait "
+            "exhaustion of infrastructure budget 'publish_recovery' must lead to a human wait "
             "of the same phase")
 
     def test_missing_rule_rows(self):

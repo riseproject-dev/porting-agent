@@ -35,6 +35,13 @@ class TestPlanningRecordRecovery(unittest.TestCase):
         task = json.loads(path.read_text())
         task.update(generation=0, dedupe_key="closeio--ciso8601/1@0:planning")
         path.write_text(json.dumps(task))
+        # The recorded Result named the artifact by the queue that launched
+        # the run; the replay reads it in the shape `run_result` writes.
+        path = directory / "result.json"
+        result = json.loads(path.read_text())
+        path.write_text(json.dumps({"artifact_id": result["artifact_id"], "name": "porting-out",
+                                    "digest": result["digest"], "run_id": result["run_id"],
+                                    "run_attempt": result["run_attempt"]}))
         if version == 4:
             path = directory / "plan.json"
             plan = json.loads(path.read_text())

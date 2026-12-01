@@ -18,7 +18,7 @@ LIVE = Path(__file__).parent / "fixtures" / "live-gate-dev" / "contribution.json
 NOW = "2026-11-23T09:00:00+00:00"
 WORK = {"dedupe_key": "closeio--ciso8601/1@g0.r7:submission_review", "task": "submission_review",
         "generation": 0, "revision": 7, "attempt": 1, "requested_at": NOW, "deadline_at": NOW,
-        "dispatched_run_id": None, "reason_ids": [], "feedback_evidence_ids": []}
+        "launched_at": None, "reason_ids": [], "feedback_evidence_ids": []}
 
 
 def live():

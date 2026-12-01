@@ -79,6 +79,22 @@ def tick(rec, publications=(), *, observe=True, verdict="pending", head=SHA_A, f
          lost=(), api=None, ci_reruns=None):
     snapshot = reconcile.Snapshot({"c": copy.deepcopy(rec)}, dict(operations or {}), {}, {},
                                   dict(evidence or {}))
+    # ``queue`` names, by task id, the tasks whose run completed (`completed`)
+    # without a Result; without it or ``runs`` the runs are not listed.
+    task_runs, readings = None, {}
+    work = (rec.get("active_task") or {})
+    if work.get("dedupe_key") in (queue or {}) and not work.get("launched_at"):
+        # A task whose run ended was launched.
+        rec = dict(rec, active_task=dict(work, launched_at=work["requested_at"]))
+        snapshot.contributions["c"] = copy.deepcopy(rec)
+    if runs or queue is not None:
+        task_runs = [r for r in runs if "name" in r]
+        for key, state in (queue or {}).items():
+            if state == "completed":
+                task_runs.append({"id": "4242", "name": key, "status": "completed",
+                                  "conclusion": "success", "workflow": "worker.lock.yml",
+                                  "created_at": "2026-01-01T00:00:00Z"})
+                readings[key] = {"result": helpers.result_missing(key)[key], "failure": None}
 
     def review_feedback(_api, _record, _authority, check_pull=False, operation_open=False):
         if check_pull and pull and not operation_open:
@@ -95,8 +111,7 @@ def tick(rec, publications=(), *, observe=True, verdict="pending", head=SHA_A, f
         return reconcile.tick(api or (helpers.NoReadApi() if observe else None), snapshot,
                               policy=POLICY, now=now, publications=list(publications),
                               pressure=capacity.Pressure(ok=True), observe=observe,
-                              dispatcher_runs=list(runs), queue_works=queue or {},
-                              work_results=helpers.completed_results(queue),
+                              task_runs=task_runs, run_readings=readings,
                               ci_reruns=ci_reruns)
 
 
@@ -476,12 +491,12 @@ class TestPatchResults(unittest.TestCase):
                          ("development.fix_needed", None))
         out = tick(paused.record, observe=False, now=T + timedelta(hours=5))
         self.assertEqual((out.report["publication_retries"], out.report["requested_effects"],
-                          out.report["dispatch_relaunch"]), ([], [], []))
+                          out.report["task_launches"]), ([], [], []))
 
 
 
-ARTIFACT = {"work_id": "w-1", "claim_id": "c-1", "artifact_id": 4242, "name": "result",
-            "digest": "sha256:" + "1" * 64, "run_id": "555", "result_commit": "9" * 40}
+ARTIFACT = {"artifact_id": 4242, "name": "result",
+            "digest": "sha256:" + "1" * 64, "run_id": "555"}
 
 
 def branch_operation(rec, *, confirmed=False, attempt=1):
@@ -543,7 +558,6 @@ class TestUncertainPublication(unittest.TestCase):
         return final(out, self.rec), {op["operation_id"]: op}, op
 
     def test_an_uncertain_publication_is_held_until_it_is_confirmed(self):
-        import tasks
         rec = self.rec
         key = rec["active_task"]["dedupe_key"]
         held, ops, op = self.hold()
@@ -555,7 +569,7 @@ class TestUncertainPublication(unittest.TestCase):
         self.assertIsNone(engine.state_problem(held))
         # No task recovery takes the completed graph of the task whose
         # Result is held.
-        out = tick(held, observe=False, operations=ops, queue={tasks.graph_id(key): "completed"})
+        out = tick(held, observe=False, operations=ops, queue={key: "completed"})
         self.assertNotIn("allocate_task_retry", kinds(out))
         self.assertNotIn("exhaust_recovery", kinds(out))
         self.assertEqual(final(out, held), held)
@@ -993,105 +1007,87 @@ class TestObservation(unittest.TestCase):
 
 
 class TestDispatchAndWorkRecovery(unittest.TestCase):
-    def test_lost_dispatch_is_retried_then_waits_for_a_human(self):
+    def test_a_run_that_never_starts_is_retried_then_waits_for_a_human(self):
         rec = running(active_task=dict(WORK, dedupe_key="example--proj/12@g0.r0:development_repair",
-                                       requested_at="2026-11-23T08:00:00+00:00"))
-        limit = lifecycle.budget_limit("dispatch_recovery", POLICY)
-        runs = [{"id": 100 + i, "status": "completed",
-                 "created_at": f"2026-11-23T08:{10 + i:02d}:00Z"} for i in range(limit)]
+                                       requested_at="2026-11-23T08:00:00+00:00",
+                                       launched_at="2026-11-23T08:00:00+00:00"))
         current = rec
-        history = helpers.committed_history(rec, POLICY)
-        for count in range(1, limit + 1):
-            out = tick(current, observe=False, runs=runs[:count], evidence=history)
+        attempts = []
+        for _ in range(lifecycle.budget_limit("task_recovery", POLICY)):
+            out = tick(current, observe=False, runs=[{"id": "1", "name": "other"}],
+                       evidence=helpers.committed_history(current, POLICY))
             current = final(out, current)
-        self.assertEqual(kinds(out), ["exhaust_recovery"])
+            attempts.append(kinds(out))
+            if current.get("active_task"):
+                current = dict(current, active_task=dict(
+                    current["active_task"], launched_at="2026-11-23T08:00:00+00:00"))
+        self.assertEqual(attempts[0], ["allocate_task_retry"])
+        self.assertEqual(attempts[-1], ["exhaust_recovery"])
         self.assertEqual((engine.state_key(current), current["active_task"],
-                          current["pending_human_action"]["counter"]),
-                         ("development.waiting_human", None, "dispatch_recovery"))
+                          current["pending_human_action"]["kind"]),
+                         ("development.waiting_human", None, "task_failed"))
 
-    def test_task_waiting_for_its_history_is_not_charged_for_a_while(self):
-        """The dispatcher defers a task whose history is not committed: the
-        runs that deferred it charge nothing until ``reconcile.HISTORY_WAIT``
-        has passed since the request, and then the dispatch is decided as
-        any other, so a history that is never recorded ends in a human
-        wait. A history recorded by a later tick counts the runs from the
-        time it was recorded."""
+    def test_task_waiting_for_its_history_is_not_launched_or_charged(self):
+        """A task whose history is not committed is not launched and charges
+        nothing; once ``reconcile.HISTORY_WAIT`` has passed since the request
+        an alert says so."""
         rec = running(active_task=dict(WORK, dedupe_key="example--proj/12@g0.r0:development_repair",
                                        requested_at="2026-11-23T08:00:00+00:00",
                                        tracking_issue=FROZEN_ISSUE))
-        runs = [{"id": 100 + i, "status": "completed",
-                 "created_at": f"2026-11-23T08:{10 + i:02d}:00Z"} for i in range(3)]
-        out = tick(rec, observe=False, runs=runs)
-        self.assertEqual((out.staged, out.report["dispatch_relaunch"]), ([], []))
-        self.assertEqual(out.report["dispatch_recovery"][0]["decision"],
+        runs = [{"id": "1", "name": "other", "status": "completed"}]
+        out = tick(rec, observe=False, runs=runs, now=datetime.fromisoformat(
+            "2026-11-23T08:30:00+00:00"))
+        self.assertEqual((out.staged, out.report["task_launches"]), ([], []))
+        self.assertEqual(out.report["task_recovery"][0]["decision"],
                          "waiting for the history and the task file of the task")
-        late = tick(rec, observe=False, runs=runs, now=T + reconcile.HISTORY_WAIT)
-        self.assertEqual(kinds(late), ["exhaust_recovery"])
-        # The event, and the tracking issue entry, say that the history was
-        # never recorded.
-        [event] = [e for kind, e in late.staged if kind == "events"]
-        self.assertEqual(event["details"]["history"], "never recorded")
-        self.assertIn("the history or the task file of this task was never recorded in the 2 hours",
-                      event["details"]["why"])
-        import status_ledger
-        entry = status_ledger.render(event, final(late, rec), "https://example.invalid/run")
-        self.assertIn("The history or the task file of this task was never recorded, and the "
-                      "dispatcher gives no worker task without them", entry)
-        # The history was recorded at 08:50: the runs before it are not
-        # counted, and the dispatcher is launched again after the grace.
-        history = helpers.committed_history(
-            dict(rec, active_task=dict(rec["active_task"], requested_at="2026-11-23T08:50:00+00:00")),
-            POLICY)
-        out = tick(rec, observe=False, runs=runs, evidence=history,
-                   now=T + timedelta(minutes=10))
-        self.assertEqual((kinds(out), out.report["dispatch_relaunch"]),
-                         ([], [{"type": "relaunch_dispatcher",
-                                "contribution_id": rec["contribution_id"]}]))
-        self.assertEqual(out.report["dispatch_recovery"][0]["decision"],
-                         "relaunch: no dispatcher run")
+        self.assertNotIn("alert", out.report["task_recovery"][0])
+        late = tick(rec, observe=False, runs=runs, now=datetime.fromisoformat(
+            "2026-11-23T08:00:00+00:00") + reconcile.HISTORY_WAIT)
+        self.assertEqual(kinds(late), [])
+        self.assertIn("is not recorded 2 hours after it was requested",
+                      late.report["task_recovery"][0]["alert"])
 
     def test_task_whose_task_file_cannot_be_built_is_held_not_charged(self):
-        """A task the queue does not hold, allocated by code that did not check
-        that its task can be built, is a failure of the pipeline: nothing is
-        launched, charged or waited for, and the alert says so, until the
-        pipeline code changes."""
+        """A task allocated by code that did not check that its task can be
+        built is a failure of the pipeline: nothing is launched, charged or
+        waited for, and the alert says so, until the pipeline code changes."""
         rec = running(active_task=dict(WORK, dedupe_key="example--proj/12@g0.r0:development_repair",
                                        requested_at=T.isoformat()))
-        runs = [{"id": 100 + i, "status": "completed",
-                 "created_at": f"2026-11-23T09:{10 + i:02d}:00Z"} for i in range(3)]
-        out = tick(rec, observe=False, runs=runs, now=T + timedelta(hours=1))
-        self.assertEqual((out.staged, out.report["dispatch_relaunch"]), ([], []))
-        [entry] = out.report["dispatch_recovery"]
+        out = tick(rec, observe=False, runs=[{"id": "1", "name": "other"}],
+                   now=T + timedelta(hours=1))
+        self.assertEqual((out.staged, out.report["task_launches"]), ([], []))
+        [entry] = out.report["task_recovery"]
         self.assertIn("held: the task file could not be built", entry["decision"])
         self.assertIn("no frozen tracking-issue description", entry["alert"])
         self.assertIn("not of the contribution", entry["alert"])
         self.assertIn("no frozen tracking-issue description", entry["held"]["task_file"])
         self.assertIn(entry["alert"], [a["alert"] for a in out.report["controller"]["alerts"]])
-        # Once its task file is committed it is decided like any task.
+        # Once its task file is committed it waits for its launch.
         rec["active_task"]["tracking_issue"] = FROZEN_ISSUE
         evidence = helpers.committed_history(rec, POLICY)
-        out = tick(rec, observe=False, runs=runs[:1], evidence=evidence,
+        out = tick(rec, observe=False, runs=[{"id": "1", "name": "other"}], evidence=evidence,
                    now=T + timedelta(hours=1))
-        self.assertEqual(kinds(out), ["retry_dispatch"])
+        self.assertEqual(out.report["task_recovery"][0]["decision"], "waiting for its launch")
 
-    def test_a_launch_that_shows_no_run_is_launched_again_without_a_row(self):
-        """No dispatcher run since the request: the dispatcher is launched on
-        every tick until a run shows up (the launch step confirms its run is
-        listed), without a row and without a charge."""
+    def test_a_launch_that_shows_no_run_waits_for_the_start_bound(self):
+        """A launched task whose run is not listed is waited for
+        `lifecycle.TASK_RUN_START_MINUTES` after its launch, without a row
+        and without a charge."""
         rec = running(active_task=dict(WORK, dedupe_key="example--proj/12@g0.r0:development_repair",
-                                       requested_at=T.isoformat()))
+                                       requested_at=T.isoformat(), launched_at=T.isoformat()))
         history = helpers.committed_history(rec, POLICY)
-        relaunch = [{"type": "relaunch_dispatcher", "contribution_id": rec["contribution_id"]}]
-        for minutes, expected in ((1, relaunch), (15, relaunch), (25, relaunch)):
+        for minutes in (1, 15, 29):
             with self.subTest(minutes=minutes):
-                out = tick(rec, observe=False, evidence=history,
+                out = tick(rec, observe=False, evidence=history, runs=[{"id": "1", "name": "x"}],
                            now=T + timedelta(minutes=minutes))
-                self.assertEqual((out.staged, out.report["dispatch_relaunch"]), ([], expected))
+                self.assertEqual(out.staged, [])
+        out = tick(rec, observe=False, evidence=history, runs=[{"id": "1", "name": "x"}],
+                   now=T + timedelta(minutes=lifecycle.TASK_RUN_START_MINUTES))
+        self.assertEqual(kinds(out), ["allocate_task_retry"])
 
     def test_terminal_task_is_reallocated_within_its_budget(self):
         rec = running(active_task=dict(WORK, dedupe_key="example--proj/12@g0.r0:development_repair"))
-        import tasks
-        out = tick(rec, observe=False, queue={tasks.graph_id(rec["active_task"]["dedupe_key"]):
+        out = tick(rec, observe=False, queue={rec["active_task"]["dedupe_key"]:
                                               "completed"})
         self.assertEqual(kinds(out), ["allocate_task_retry"])
         self.assertEqual(final(out, rec)["active_task"]["attempt"], 2)
@@ -1158,7 +1154,6 @@ class TestFlakyRerun(unittest.TestCase):
         self.assertEqual(after["pending_feedback_evidence_ids"], ["review-2-1-77"])
 
     def test_a_confirmed_rerun_is_awaited_then_acted_on(self):
-        import tasks
         out = tick(self.running, [self.result(rerun_outcome(self.running))], verdict="failed",
                    evidence=self.evidence)
         self.assertEqual(kinds(out), ["request_ci_rerun"])
@@ -1171,7 +1166,7 @@ class TestFlakyRerun(unittest.TestCase):
         self.assertEqual(submitted(out), [])
         operations = {op["operation_id"]: op}
         # The snapshot still shows the failed attempt 1: nothing is decided.
-        queue = {tasks.graph_id(self.work): "completed"}
+        queue = {self.work: "completed"}
         for minutes in (10, 20):
             later = tick(waiting, verdict="failed", evidence=self.evidence, queue=queue,
                          operations=operations, now=T + timedelta(minutes=minutes))
@@ -1242,16 +1237,15 @@ class TestFlakyRerun(unittest.TestCase):
                          ["schedule_publish_retry"])
 
     def test_task_that_returned_a_result_is_never_allocated_again(self):
-        """An allocation that would name a task graph the queue holds as
-        terminal, or that returned a Result in this tick, is a terminal task
-        without a usable Result: a fresh graph is allocated, never a
-        resubmission."""
+        """An allocation that would name a task whose run ended, or that
+        returned a Result in this tick, is a task without a usable Result: a
+        fresh task is allocated, never a relaunch."""
         import tasks
         due = record("fix_needed", last_ci_evidence_id=observed_ci_id())
         key = tasks.task_key(due["contribution_id"], 0, due["revision"], "development_repair")
         fresh = tasks.task_key(due["contribution_id"], 0, due["revision"] + 1, "development_repair")
         out = tick(due, observe=False, evidence=self.evidence,
-                   queue={tasks.graph_id(key): "completed"})
+                   queue={key: "completed"})
         self.assertEqual(kinds(out), ["request_repair", "allocate_task_retry"])
         self.assertEqual(submitted(out), [fresh])
         out = tick(due, [dict(publication(due, "published"),
@@ -1555,13 +1549,12 @@ class TestSpentWork(unittest.TestCase):
         """A record waiting for CI at a revision whose repair task already
         ran: the graph of the repair task failing CI requests at the kept
         revision is completed in the queue."""
-        import tasks
         waiting = record(last_ci_evidence_id=None)
         out = tick(waiting, verdict="failed", evidence=self.evidence)
         self.assertEqual(kinds(out), ["record_ci_failure", "request_repair"])
         key = final(out, waiting)["active_task"]["dedupe_key"]
         self.assertIn(f".r{waiting['revision']}:", key)
-        return waiting, key, {tasks.graph_id(key): "completed"}
+        return waiting, key, {key: "completed"}
 
     def test_spent_task_at_a_kept_revision_is_repaired_on_a_fresh_graph(self):
         waiting, key, queue = self.spent_repair()
@@ -1612,7 +1605,7 @@ class TestSpentWork(unittest.TestCase):
                               "base_ref": "main", "registered_by": OWNER}
         key = tasks.task_key(rec["contribution_id"], 0, 3, "upstream_revision")
         out = tick(rec, observe=False, evidence=self.evidence,
-                   queue={tasks.graph_id(key): "completed"})
+                   queue={key: "completed"})
         self.check(out)
         self.assertEqual(kinds(out), ["request_upstream_revision", "allocate_task_retry"])
         new = final(out, rec)
@@ -1700,7 +1693,7 @@ class TestRefreshKeepsFeedback(unittest.TestCase):
 class TestNoLegacyDevelopmentWrites(unittest.TestCase):
     def test_development_has_no_legacy_state_or_write_site(self):
         for verb in ("record_publish_success", "reject_patch_proposal", "replan_development",
-                     "schedule_publish_retry", "exhaust_recovery", "retry_dispatch",
+                     "schedule_publish_retry", "exhaust_recovery",
                      "record_ci_failure", "record_pr_mismatch",
                      "record_actionable_review", "record_explanation", "record_head_change",
                      "return_for_feedback"):

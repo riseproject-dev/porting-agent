@@ -236,11 +236,11 @@ flowchart TB
     development_waiting_human ==>|resume_development<br/>/upstreaming resume| development_fix_needed
 ```
 
-### 10. Dispatch and task recovery exhaustion targets
+### 10. Launch and task recovery exhaustion targets
 
-Whether dispatch exhaustion and task exhaustion lead to the same place.
+Whether a run that never started and a run without a Result lead to the same place.
 
-**Decision.** Both wait for a human: the exhaustion of `dispatch_recovery` leads to the phase's `waiting_human` in planning, development, and upstream review, like the exhaustion of `task_recovery` (one row, `exhaust_recovery`). An observed development PR that does not match the record takes `record_pr_mismatch` to `development.waiting_human`.
+**Decision.** Both wait for a human: a task whose run never started is recovered like one whose run ended without a usable Result, within `task_recovery`, and its exhaustion leads to the phase's `waiting_human` in planning, development, and upstream review (one row, `exhaust_recovery`). An observed development PR that does not match the record takes `record_pr_mismatch` to `development.waiting_human`.
 
 ```mermaid
 flowchart TB
@@ -488,7 +488,6 @@ flowchart TB
         planning_waiting_human["planning.waiting_human"]
     end
 
-    planning_agent_running -->|retry_dispatch| planning_agent_running
     planning_agent_running ==>|allocate_task_retry| planning_agent_running
     planning_agent_running ==>|reject_plan| planning_idle
     planning_agent_running -->|exhaust_recovery| planning_waiting_human
@@ -879,7 +878,7 @@ flowchart TB
 
 Which rows count as invalidating requested or approved work.
 
-**Decision.** The rule stays derived from the effects: a resume, a generation bump, a fresh task graph, a change of scope, feedback, refresh, handoff request, approval, or clean head, a recorded head change (observed, or read back by a Result), and a rejected Result after which the same task is due again. Under it `replan_development` bumps and `park_planning` does not, because a park is a stop and the restart bumps.
+**Decision.** The rule stays derived from the effects: a resume, a generation bump, a fresh task, a change of scope, feedback, refresh, handoff request, approval, or clean head, a recorded head change (observed, or read back by a Result), and a rejected Result after which the same task is due again. Under it `replan_development` bumps and `park_planning` does not, because a park is a stop and the restart bumps.
 
 ```mermaid
 flowchart TB
@@ -902,7 +901,7 @@ flowchart TB
 
 Whether `resume_ci` starts `interrupted_reruns` again for the head.
 
-**Decision.** It does, in both `development.waiting_human` and `handoff.waiting_human`. The rule has no exception: every exhaustion that leads to a human wait names its counter in `pending_human_action.counter`, and every resume from that wait starts exactly that counter again. This holds for the budgets spent on infrastructure failures too: `dispatch_recovery`, `task_recovery`, `publish_recovery`, `operation_launch`, `upstream_branch`, `submission_comment`, and `interrupted_reruns`. `require_provisioning_intervention` names `operation_launch` when that budget is the cause and no counter for its other causes. `resume_stale` starts the named counter again like every other resume. The check verifies the rule for every exhaustion and every resume.
+**Decision.** It does, in both `development.waiting_human` and `handoff.waiting_human`. The rule has no exception: every exhaustion that leads to a human wait names its counter in `pending_human_action.counter`, and every resume from that wait starts exactly that counter again. This holds for the budgets spent on infrastructure failures too: `task_recovery`, `publish_recovery`, `operation_launch`, `upstream_branch`, `submission_comment`, and `interrupted_reruns`. `require_provisioning_intervention` names `operation_launch` when that budget is the cause and no counter for its other causes. `resume_stale` starts the named counter again like every other resume. The check verifies the rule for every exhaustion and every resume.
 
 ```mermaid
 flowchart TB
@@ -979,7 +978,7 @@ flowchart TB
 
 Names and values the decisions left open.
 
-**Decision.** They stay. `interrupted_reruns` allows as many reruns per head as `retries.infrastructure_per_head_failure` (2), without a free first one. Its exhaustion verb is `exhaust_interrupted_reruns`, and `resume_ci` is the resume verb in both `development.waiting_human` and `handoff.waiting_human`. The pending actions of the handoff wait are `upstream_branch_failed`, `upstream_branch_blocked`, `submission_comment_failed`, `ci_interrupted`, and those of the rewrite task (`task_budget_exhausted`, `dispatch_failed`, `task_failed`). An exhaustion names its counter in `pending_human_action.counter`.
+**Decision.** They stay. `interrupted_reruns` allows as many reruns per head as `retries.infrastructure_per_head_failure` (2), without a free first one. Its exhaustion verb is `exhaust_interrupted_reruns`, and `resume_ci` is the resume verb in both `development.waiting_human` and `handoff.waiting_human`. The pending actions of the handoff wait are `upstream_branch_failed`, `upstream_branch_blocked`, `submission_comment_failed`, `ci_interrupted`, and those of the rewrite task (`task_budget_exhausted`, `task_failed`). An exhaustion names its counter in `pending_human_action.counter`.
 
 ```mermaid
 flowchart TB
@@ -1030,7 +1029,7 @@ flowchart TB
 
 Which row clears `pending_feedback_evidence_ids` in development and upstream review.
 
-**Decision.** The task request carries the pending feedback ids present at allocation, in `active_task.feedback_evidence_ids`. `record_publish_success` clears exactly those ids, and `record_revision_publish_success` does the same in upstream review; feedback recorded while the task ran stays pending. `reject_patch_proposal`, `replan_development`, `record_head_change`, and both refresh verbs keep the pending feedback, and every resume that requests a task again keeps the pending feedback; `resume_upstream_review` is the one resume that clears it, because a human answered it. A fresh task graph and a publish retry carry the same ids. A task that carries feedback cannot take `request_ci_rerun`: that outcome counts as `reject_patch_proposal`. The check verifies each of these.
+**Decision.** The task request carries the pending feedback ids present at allocation, in `active_task.feedback_evidence_ids`. `record_publish_success` clears exactly those ids, and `record_revision_publish_success` does the same in upstream review; feedback recorded while the task ran stays pending. `reject_patch_proposal`, `replan_development`, `record_head_change`, and both refresh verbs keep the pending feedback, and every resume that requests a task again keeps the pending feedback; `resume_upstream_review` is the one resume that clears it, because a human answered it. A fresh task and a publish retry carry the same ids. A task that carries feedback cannot take `request_ci_rerun`: that outcome counts as `reject_patch_proposal`. The check verifies each of these.
 
 ```mermaid
 flowchart TB
@@ -1194,7 +1193,7 @@ flowchart TB
 
 Which credential reruns the jobs of a fork's workflow run, how a rerun is recorded, and which row applies when it fails.
 
-**Decision.** No new workflow and nothing in the dispatcher. A failure the repair worker reports not caused by the patch (`no_change`) is rerun by the trusted publication job of the worker run, or of its publish-only retry, with a token for the one verified fork that carries only `actions: write`, bound to the exact head and attempt. Interrupted CI is rerun by the development PR workflow in `development.waiting_ci`, and in `handoff.waiting_ci` by the handoff workflow, launched by the controller, with the same kind of token; each workflow executes only the reruns of its own phase. A rerun is an operation of kind `ci_rerun` whose receipt is the readback of the new run attempt; the attempt is a monotonic counter, so every retry reads it first and a rerun operation is never left `uncertain`. `request_ci_rerun` is taken only once the rerun is read back or nothing needed rerunning; a rerun that is refused or not read back, and a `no_change` Result without the receipt, is a failed publication (`schedule_publish_retry`, then `exhaust_recovery`), and a moved head takes `replan_development`. A failed interrupted rerun fires no row: the next observation takes `rerun_interrupted_ci` again within `interrupted_reruns`, then `exhaust_interrupted_reruns`; a planned rerun of a paused contribution is closed the same way, since no receipt can arrive while paused. The wait after `request_ci_rerun` has no pending action and no reminder; CI ends it. `resume_ci` launches nothing: it restarts `interrupted_reruns`, and the first observation after it reruns. Interrupted means a required job that was cancelled, or a blocking job that failed with a runner-loss annotation, so a head whose CI the gate would read as failed is never nominated; `timed_out` and every other executed failure are real failures and win over a rerun. Only `development.waiting_ci` and `handoff.waiting_ci` classify lost runners. Each run is rerun with `rerun-failed-jobs`, at most 5 runs per request, and a rerun reserves no runner capacity. The repair attempt charged at allocation is not refunded.
+**Decision.** No new workflow. A failure the repair worker reports not caused by the patch (`no_change`) is rerun by the trusted publication job of the worker run, or of its publish-only retry, with a token for the one verified fork that carries only `actions: write`, bound to the exact head and attempt. Interrupted CI is rerun by the development PR workflow in `development.waiting_ci`, and in `handoff.waiting_ci` by the handoff workflow, launched by the controller, with the same kind of token; each workflow executes only the reruns of its own phase. A rerun is an operation of kind `ci_rerun` whose receipt is the readback of the new run attempt; the attempt is a monotonic counter, so every retry reads it first and a rerun operation is never left `uncertain`. `request_ci_rerun` is taken only once the rerun is read back or nothing needed rerunning; a rerun that is refused or not read back, and a `no_change` Result without the receipt, is a failed publication (`schedule_publish_retry`, then `exhaust_recovery`), and a moved head takes `replan_development`. A failed interrupted rerun fires no row: the next observation takes `rerun_interrupted_ci` again within `interrupted_reruns`, then `exhaust_interrupted_reruns`; a planned rerun of a paused contribution is closed the same way, since no receipt can arrive while paused. The wait after `request_ci_rerun` has no pending action and no reminder; CI ends it. `resume_ci` launches nothing: it restarts `interrupted_reruns`, and the first observation after it reruns. Interrupted means a required job that was cancelled, or a blocking job that failed with a runner-loss annotation, so a head whose CI the gate would read as failed is never nominated; `timed_out` and every other executed failure are real failures and win over a rerun. Only `development.waiting_ci` and `handoff.waiting_ci` classify lost runners. Each run is rerun with `rerun-failed-jobs`, at most 5 runs per request, and a rerun reserves no runner capacity. The repair attempt charged at allocation is not refunded.
 
 ```mermaid
 flowchart TB
@@ -1243,7 +1242,7 @@ flowchart TB
 
 What a Result whose push was not read back (`uncertain`) takes in `development.agent_running`.
 
-**Decision.** In development, an uncertain Result is a failed publication, exactly as in upstream review: it takes `schedule_publish_retry` (or `exhaust_recovery`), which clears the task and holds the Result, so no task recovery takes its completed graph. `record_publish_success` is taken only when the publication is confirmed: by a `published` Result (its own operation confirmed), by the publish-only retry reading back the head the lost push left (it confirms the open operation of the earlier attempt when its Result is folded), or by the operation of an earlier attempt of the held Result being confirmed in the operation store, including a retry rejected as stale behind it. The row then names the confirmed operation, which the development PR request requires. The retry is bounded by `publish_recovery`, then `exhaust_recovery` leads to `development.waiting_human` with the pending action `publication_infrastructure_failure` and the reminders of every human wait. No new state, verb, budget, flag, or record field.
+**Decision.** In development, an uncertain Result is a failed publication, exactly as in upstream review: it takes `schedule_publish_retry` (or `exhaust_recovery`), which clears the task and holds the Result, so no task recovery takes its completed run. `record_publish_success` is taken only when the publication is confirmed: by a `published` Result (its own operation confirmed), by the publish-only retry reading back the head the lost push left (it confirms the open operation of the earlier attempt when its Result is folded), or by the operation of an earlier attempt of the held Result being confirmed in the operation store, including a retry rejected as stale behind it. The row then names the confirmed operation, which the development PR request requires. The retry is bounded by `publish_recovery`, then `exhaust_recovery` leads to `development.waiting_human` with the pending action `publication_infrastructure_failure` and the reminders of every human wait. No new state, verb, budget, flag, or record field.
 
 ```mermaid
 flowchart TB
@@ -1325,11 +1324,11 @@ flowchart TB
     development_agent_running -->|record_publish_success| development_waiting_ci
 ```
 
-### O32. Result of a completed task graph
+### O32. Result of a completed run
 
-When a task graph that the queue reports completed is terminal without a usable Result. The graph becomes completed in the `safe_outputs` job of the worker, before its `publish` job uploads the `porting-publication` artifact, and `task_recovery` allows a single retry, so a tick between the two retried healthy tasks and the Result that arrived later was recorded as late.
+When the completed run of a task is without a usable Result. The run completes once its `publish` (or `record`) job uploaded the `porting-publication` artifact, and `task_recovery` allows a single retry, so a tick that read the run before its artifact was collected must not retry a healthy task.
 
-**Decision.** A cancelled graph is terminal without a usable Result at once: the publish job runs only for a completed outcome. A completed graph is when a publication collected in the tick names the task and left it requested, when the worker run the queue bound to it (`queue_result.work_runs`) ended or is gone without an unexpired `porting-publication` artifact, when the queue binds no run to it, or when the artifact of the ended run was not collected within 60 minutes of the end of the run. While the run has not ended, or was not read in the tick, nothing is decided and nothing is charged: the wait is derived from the queue and the run each tick, with no new state, flag, record field or deadline, and GitHub's job timeouts bound it. The event of `allocate_task_retry` or `exhaust_recovery` names `worker_run`, `run_conclusion` and `result`. A Result collected after the retry still takes `record_late_effect`. The same reading applies in `planning.agent_running` and `upstream_review.agent_running`.
+**Decision.** A completed run is without a usable Result when a publication collected in the tick names the task and left it requested, when the run ended or is gone without an unexpired `porting-publication` artifact, or when the artifact of the ended run was not collected within 60 minutes of the end of the run. A launched task whose run is not listed 30 minutes after the launch never started, and is recovered the same way. While the run has not ended, or was not read in the tick, nothing is decided and nothing is charged: the wait is derived from the run each tick, with no new state, flag or deadline, and GitHub's job timeouts bound it. The event of `allocate_task_retry` or `exhaust_recovery` names `worker_run`, `run_conclusion` and `result`. A Result collected after the retry still takes `record_late_effect`. The same reading applies in `planning.agent_running` and `upstream_review.agent_running`.
 
 ```mermaid
 flowchart TB
@@ -1618,11 +1617,11 @@ flowchart TB
     handoff_building_upstream_branch -->|retry_upstream_branch| handoff_building_upstream_branch
 ```
 
-### O46. Dispatch recovery with several tasks in flight
+### O46. Launches with several tasks in flight
 
-How does dispatch recovery decide a task when several contributions have a task in flight and one dispatcher run stages them all?
+How are the runs of several tasks launched when several contributions have a task due?
 
-**Decision.** The list of tasks to launch again was cut to `concurrency.coding_workers`, which hid the others from the filter on held dispatches, and a task that a full pool left unclaimed was charged a lost dispatch. Now every lost task is listed (the controller launches one dispatcher for all of them), and while the replayed pool is at capacity (open Claims or unreleased dispatches at the limit of the installed Policy) an absent or unclaimed task waits without a row or a charge, with one free dispatcher launch when none ran within the wait (it releases stale reservations) and an alert after 2 hours. Every ended dispatcher run created after a request still counts once against each task it left unclaimed, which is sound because a run stages every ready task. No row, budget, or record field changes.
+**Decision.** The controller launches the run of every task whose task file is committed, oldest request first, while fewer than `concurrency.coding_workers` planner and worker runs are in flight: the runs the listing shows as not completed, and the launched tasks whose run is not listed yet. A task left out by the cap waits, without a row or a charge, and is launched by a later tick once a run ends. No row or budget changes; the launch is recorded in `active_task.launched_at`.
 
 ```mermaid
 flowchart TB
@@ -1631,7 +1630,7 @@ flowchart TB
         development_waiting_human["development.waiting_human"]
     end
 
-    development_agent_running ==>|retry_dispatch| development_agent_running
+    development_agent_running ==>|allocate_task_retry| development_agent_running
     development_agent_running -->|exhaust_recovery| development_waiting_human
 ```
 
@@ -1639,7 +1638,7 @@ flowchart TB
 
 How does one tick fold the Results of several tasks and admit several write tasks?
 
-**Decision.** The Results folded in one tick now share the state commit: the folds may stage at most the commit limit less the share of the histories and a margin, a Result that would pass it is deferred (its artifact is collected again by the next tick, and dispatch recovery charges nothing meanwhile), and the first fold of a tick is always taken. The collector lists the 100 newest runs of each workflow and does not download an artifact a record already holds as processed. Write tasks admitted in one tick count against the headroom of pending jobs, so several contributions due together cannot each be admitted against all of it. No row, budget, or record field changes.
+**Decision.** The Results folded in one tick now share the state commit: the folds may stage at most the commit limit less the share of the histories and a margin, a Result that would pass it is deferred (its artifact is collected again by the next tick, and task recovery charges nothing meanwhile), and the first fold of a tick is always taken. The collector lists the 100 newest runs of each workflow and does not download an artifact a record already holds as processed. Write tasks admitted in one tick count against the headroom of pending jobs, so several contributions due together cannot each be admitted against all of it. No row, budget, or record field changes.
 
 ```mermaid
 flowchart TB
@@ -1660,9 +1659,9 @@ flowchart TB
 
 ### O48. The time a run waits for a runner is never charged
 
-Is a task charged when its dispatcher or agent run never started a job?
+Is a task charged when its run never started a job?
 
-**Decision.** A dispatcher run that had not completed after 60 minutes dropped out of the wait and was decided as a lost dispatch, so a run that only queued for a runner charged `dispatch_recovery`, and a run cancelled while it queued charged the task. A run that started no job (none of its jobs has a runner or a step) is now a failure of the pipeline: a dispatcher run past the 60 minute bound, and a dispatcher or agent run that ended with no job started, whatever its conclusion; so is a dispatcher run that failed in its safe_outputs job, where gh-aw refused what it staged. It is held and relaunched free after the backoffs of the other failures of the pipeline (30 minutes, 2 hours, 8 hours, at one version of the code), counts for no task, and a human or a change of the code releases the hold. A run that started a job and did not end, or was cancelled after it started, is decided as before. No row, budget, or record field changes.
+**Decision.** A planner or worker run that ended with no job started (none of its jobs has a runner or a step), whatever its conclusion, is a failure of the pipeline. It is held and relaunched free after the backoffs of the other failures of the pipeline (30 minutes, 2 hours, 8 hours, at one version of the code), counts for no task, and a human or a change of the code releases the hold. A run that started a job and did not end, or was cancelled after it started, is decided as before. No row, budget, or record field changes.
 
 ```mermaid
 flowchart TB
@@ -1670,7 +1669,7 @@ flowchart TB
         development_agent_running["development.agent_running"]
     end
 
-    development_agent_running ==>|retry_dispatch| development_agent_running
+    development_agent_running -->|allocate_task_retry| development_agent_running
     development_agent_running ==>|reallocate_after_pipeline_failure| development_agent_running
 ```
 
@@ -1678,7 +1677,7 @@ flowchart TB
 
 How many tasks may be in flight at once?
 
-**Decision.** `concurrency.coding_workers` was 1, so one task ran at a time across all contributions. It is now 16, the open-Claim limit of the queue's pool (and its `native_limit` and the dispatcher's dispatch budget; a test keeps them equal), so the controller allocates every contribution that is due, one task each, the dispatcher stages and launches them in one run, and their Results fold in the same tick. The runners, and the queue's own limit, bound how many run at once. One task per contribution, one writer per fork and the one fast-forward state commit do not change. No row, budget, or record field changes.
+**Decision.** `concurrency.coding_workers` was 1, so one task ran at a time across all contributions. It is now 16, so the controller allocates every contribution that is due, one task each, launches one run per task, and their Results fold in the same tick. The controller counts the planner and worker runs in flight against it before it launches another, and the runners bound how many run at once. One task per contribution, one writer per fork and the one fast-forward state commit do not change. No row, budget, or record field changes.
 
 ```mermaid
 flowchart TB
@@ -2070,7 +2069,7 @@ flowchart TB
 
 What a worker remembers of the work before it.
 
-**Change.** The owner asked that "the report generated by a successful worker must be fed to subsequent runs of the worker", "so that it remembers everything that was tried before, so it doesn't flip flop", and decided: "I want the report from a successful worker to be saved for future worker only. If a worker failed, you can just discard the report". Every patch, repair, revision and submission rewrite task returns a report (`schemas/worker_report.schema.json`, at most 32 KiB, a limit the worker is told); a task whose payload carries a history and returns an otherwise acceptable Result without a valid report is rejected by the trusted gate (`reject_patch_proposal`, or a task without a usable Result at submission), while a blocked Result stays `worker_blocked` whatever its report. The report is stored as `worker_report` evidence only when one of five rows folds the Result: `record_publish_success`, `record_revision_publish_success`, `accept_submission_rewrite`, and the two accepted no-change rows `request_ci_rerun` and `require_reviewer_answer`. Such a row never drops the report of a task that carries a history: the reconciler checks the bytes the gate checked, and a report it cannot store pauses the contribution instead of folding the Result without it. A worker counts as successful when its own Result is accepted, whatever CI says afterwards: "if the CI fails after a worker pass, the report from the worker should absolutely be used", so the CI entry of the history names the report of the head it ran on. A Result whose push may have landed (an `uncertain` Result held for a publish-only retry, or a retry rejected as stale behind the operation of an earlier attempt) stores its report when it is folded, with the commit it proposed, since its artifact is never read again whatever ends the hold; a later success fold of the same run upgrades that record. Every other fold discards the report, and the rejection reasons of a failed worker are not fed forward either; a rewrite or review with a fail verdict is a rejection, while its verdict and reasons stay recorded as submission evidence. Planning writes no report: the verified plan is its report. When a task is allocated, the tick records its history (`work_history` evidence, derived from the task id) in the same commit: the steering of the owner and one chronological timeline of every successful report, the CI runs and reviews that followed, and the submission verdicts, all generations included. It is capped at 64 KiB and condensed deterministically, never dropped uncounted: two reports are kept longest, the newest by the task it describes and the report of the head CI ran on (so a CI rerun or a reviewer answer, which publish nothing, never displaces the report of the worker whose head failed), with the CI linked to it; the head a report left is the commit of the confirmed operation its row names, and a report whose push was not read back records the commit it proposed, which matches only a head that is that very commit; they take a reduced form, every section kept, before any of the owner's steering is folded, and everything else gives way first, oldest first. The task file of the task (`task` evidence, committed with it) names it by SHA-256, the queue payload names the task file by pinned commit and SHA-256, and a trusted pre-agent step fetches and verifies both; the dispatcher defers a task whose history or task file is not committed yet, and dispatch recovery charges nothing for it for two hours, after which a history or task file never recorded ends in the human wait of `exhaust_recovery`, whose entry says so; the tick that records a late history or task file launches the dispatcher. No record field changes.
+**Change.** The owner asked that "the report generated by a successful worker must be fed to subsequent runs of the worker", "so that it remembers everything that was tried before, so it doesn't flip flop", and decided: "I want the report from a successful worker to be saved for future worker only. If a worker failed, you can just discard the report". Every patch, repair, revision and submission rewrite task returns a report (`schemas/worker_report.schema.json`, at most 32 KiB, a limit the worker is told); a task whose payload carries a history and returns an otherwise acceptable Result without a valid report is rejected by the trusted gate (`reject_patch_proposal`, or a task without a usable Result at submission), while a blocked Result stays `worker_blocked` whatever its report. The report is stored as `worker_report` evidence only when one of five rows folds the Result: `record_publish_success`, `record_revision_publish_success`, `accept_submission_rewrite`, and the two accepted no-change rows `request_ci_rerun` and `require_reviewer_answer`. Such a row never drops the report of a task that carries a history: the reconciler checks the bytes the gate checked, and a report it cannot store pauses the contribution instead of folding the Result without it. A worker counts as successful when its own Result is accepted, whatever CI says afterwards: "if the CI fails after a worker pass, the report from the worker should absolutely be used", so the CI entry of the history names the report of the head it ran on. A Result whose push may have landed (an `uncertain` Result held for a publish-only retry, or a retry rejected as stale behind the operation of an earlier attempt) stores its report when it is folded, with the commit it proposed, since its artifact is never read again whatever ends the hold; a later success fold of the same run upgrades that record. Every other fold discards the report, and the rejection reasons of a failed worker are not fed forward either; a rewrite or review with a fail verdict is a rejection, while its verdict and reasons stay recorded as submission evidence. Planning writes no report: the verified plan is its report. When a task is allocated, the tick records its history (`work_history` evidence, derived from the task id) in the same commit: the steering of the owner and one chronological timeline of every successful report, the CI runs and reviews that followed, and the submission verdicts, all generations included. It is capped at 64 KiB and condensed deterministically, never dropped uncounted: two reports are kept longest, the newest by the task it describes and the report of the head CI ran on (so a CI rerun or a reviewer answer, which publish nothing, never displaces the report of the worker whose head failed), with the CI linked to it; the head a report left is the commit of the confirmed operation its row names, and a report whose push was not read back records the commit it proposed, which matches only a head that is that very commit; they take a reduced form, every section kept, before any of the owner's steering is folded, and everything else gives way first, oldest first. The task file of the task (`task` evidence, committed with it) names it by SHA-256, the run of the task is launched with the evidence id of the task file, and a trusted pre-agent step reads both at the commit the run runs and verifies them; the run of a task is not launched until its history and task file are committed, which charges nothing, and a task still without them two hours after its request is reported with an alert; the tick that records a late history or task file launches the run. No record field changes.
 
 ```mermaid
 flowchart TB
@@ -2092,7 +2091,7 @@ flowchart TB
 
 How the owner steers the workers and the planner.
 
-**Change.** The owner asked that "every user's comment must also be included (tracking issue description/comments, pr reviews/comments, etc.), to allow the user to stir the work of the worker" and that "the tracking issue's description must of course be included in the planning prompt". The tracking issue description (when edited) and comments, and the reviews, review comments and comments of the development PR and the upstream PR, are collected when a task is allocated and recorded as `human_steering` evidence with author, time and link, the newest pages of each list first; a list with more pages than were read is flagged, never silently cut; every task, planning included, receives them in its history. Only accounts in the command authority steer. The REST API does not name the editor of a text. On the control repository and the fork, whose write access is part of the authority's trust, an edited description (when the issue author is in the command authority, as at intake), comment or review steers. On the upstream PR, where maintainers outside the authority can edit it, an edited authority comment or a new version of an authority review is shown as an unverified edit and never steers; the version recorded before the edit still does. On the upstream PR, accounts whose association is OWNER, MEMBER or COLLABORATOR are recorded as maintainer feedback, never steering; other accounts and bots are counted, not recorded. Steering is append-only (an edit is a new version naming the one it supersedes; a deleted comment stays recorded), never fires a row, never sets `review_scope_extension`, and can never widen allowed paths, operations or credentials. The frozen intake description stays the request identity and the plan's digest. All of this text is untrusted: redacted, bounded, never rendered on the tracking issue or the status page, and given to agents as a data file separate from their instructions. If GitHub cannot be read for it, the task is allocated and its history waits: the dispatcher defers it and later ticks read again, and once the task has waited an hour from its committed request the lists that still fail are read without, with an alert. A list GitHub answers as gone or not accessible (404, 410 or 451) is named as unreadable in the history at once, which no retry would change.
+**Change.** The owner asked that "every user's comment must also be included (tracking issue description/comments, pr reviews/comments, etc.), to allow the user to stir the work of the worker" and that "the tracking issue's description must of course be included in the planning prompt". The tracking issue description (when edited) and comments, and the reviews, review comments and comments of the development PR and the upstream PR, are collected when a task is allocated and recorded as `human_steering` evidence with author, time and link, the newest pages of each list first; a list with more pages than were read is flagged, never silently cut; every task, planning included, receives them in its history. Only accounts in the command authority steer. The REST API does not name the editor of a text. On the control repository and the fork, whose write access is part of the authority's trust, an edited description (when the issue author is in the command authority, as at intake), comment or review steers. On the upstream PR, where maintainers outside the authority can edit it, an edited authority comment or a new version of an authority review is shown as an unverified edit and never steers; the version recorded before the edit still does. On the upstream PR, accounts whose association is OWNER, MEMBER or COLLABORATOR are recorded as maintainer feedback, never steering; other accounts and bots are counted, not recorded. Steering is append-only (an edit is a new version naming the one it supersedes; a deleted comment stays recorded), never fires a row, never sets `review_scope_extension`, and can never widen allowed paths, operations or credentials. The frozen intake description stays the request identity and the plan's digest. All of this text is untrusted: redacted, bounded, never rendered on the tracking issue or the status page, and given to agents as a data file separate from their instructions. If GitHub cannot be read for it, the task is allocated and its history waits: its run is not launched and later ticks read again, and once the task has waited an hour from its committed request the lists that still fail are read without, with an alert. A list GitHub answers as gone or not accessible (404, 410 or 451) is named as unreadable in the history at once, which no retry would change.
 
 ```mermaid
 flowchart TB
@@ -2322,7 +2321,7 @@ flowchart TB
 
 ### The counter a failed task recovery names
 
-Which counter `exhaust_recovery` names for a task graph terminal without a usable Result when both of its budgets are spent.
+Which counter `exhaust_recovery` names for a task whose run ended without a usable Result when both of its budgets are spent.
 
 **Change.** `pending_human_action.counter` names `task_total` when that budget is exhausted, also when `task_recovery` is exhausted too, and `task_recovery` otherwise. A resume starts exactly the counter the wait names. `task_recovery` is counted in `active_task.attempt`, which the exhaustion clears with the task, so the next task starts at attempt 1 anyway; naming `task_total` is the only choice with which one resume makes a task possible again. No row, state, or record field changes.
 
@@ -2790,11 +2789,11 @@ flowchart TB
     development_agent_running ==>|record_late_effect| development_agent_running
 ```
 
-### An allocation that names a spent task graph
+### An allocation that names a spent task
 
-What happens when a row that keeps the revision allocates a task whose graph already returned a Result or is terminal in the queue?
+What happens when a row that keeps the revision allocates a task that already returned a Result or has a run?
 
-**Change.** That task is "the task graph is terminal without a usable Result": the allocation row is taken, and then `allocate_task_retry` or `exhaust_recovery` in the same tick. The allocation charges `task_total` (and its own budgets), and the fresh graph charges `task_recovery` and `task_total` again; the spent graph is never submitted.
+**Change.** That task is "the run of the task ended, or never started, without a usable Result": the allocation row is taken, and then `allocate_task_retry` or `exhaust_recovery` in the same tick. The allocation charges `task_total` (and its own budgets), and the fresh task charges `task_recovery` and `task_total` again; the spent task is never launched again.
 
 ```mermaid
 flowchart TB
@@ -2809,11 +2808,11 @@ flowchart TB
     development_agent_running -->|exhaust_recovery| development_waiting_human
 ```
 
-### What `dispatch_recovery` counts and a launch that shows no run
+### A launch that shows no run
 
-Which dispatcher runs does `dispatch_recovery` count, and what happens to a launch that never shows up as a run?
+How does the controller launch the run of a task, and what happens to a launch that never shows up as a run?
 
-**Change.** It counts the dispatcher runs created since the task was requested, or since its history was recorded or the queue's retry time (`retry_not_before`) when later; every counted run has ended. Each ended run is decided once: `retry_dispatch` records the run it decided in `active_task.dispatched_run_id` as an effect of the row, and `exhaust_recovery` is taken once the count reaches the limit (`retries.infrastructure_per_head_failure` plus one). A dispatcher launch that never shows up as a run is launched again at once and then on every tick until a run shows up, without a row and without a charge, also for a queue retry once its backoff has passed: such a launch is lost to the control plane, not to the task. The launch step of the controller ends only once its run is listed, and the launches are serialized, so a run launched by an earlier tick is always listed, and a dispatcher run still in flight, whenever it was created, is waited for. A task whose `retry_not_before` is not representable is left out of the retries and reported.
+**Change.** The controller launches one planner or worker run per task with a plain `workflow_dispatch` whose inputs name the contribution, the task id, the revision and the evidence id of the task file. It records the launch beside the rows (`task_launched`, `active_task.launched_at`) in the state commit and launches the run after that commit; the run is named by the task id (`run-name`), so the controller finds it in the listing of the planner and worker runs, and its Result by its run id. A launched task whose run is not listed 30 minutes after the launch (`lifecycle.TASK_RUN_START_MINUTES`) is a task whose run never started: it is recovered like a run that ended without a usable Result, by `allocate_task_retry` within `task_recovery` and `task_total`, and by `exhaust_recovery` once they are spent. There is no separate launch budget.
 
 ```mermaid
 flowchart TB
@@ -2822,15 +2821,15 @@ flowchart TB
         development_waiting_human["development.waiting_human"]
     end
 
-    development_agent_running ==>|retry_dispatch| development_agent_running
+    development_agent_running ==>|allocate_task_retry| development_agent_running
     development_agent_running -->|exhaust_recovery| development_waiting_human
 ```
 
 ### A failure of the pipeline before the agent is not charged to the task
 
-What happens to a task whose last Claim failed before its agent ran, for a step that does not depend on the contribution?
+What happens to a task whose run failed before its agent ran, for a step that does not depend on the contribution?
 
-**Change.** The failure is the pipeline's, not the task's, so none of the budgets of the task is charged. A run is such a failure when it concluded `failure` and its `activation` job failed, or its `agent` job failed in a step while the step `Execute Pi CLI` was skipped and the first failed step is not one that reads the contribution (the checkout of its fork or of the upstream project, the task and its history, the reproduction image). A cancelled or timed-out run, a lost runner, a failed agent and a failed contribution step are the task's. The failure carries the version of the pipeline code the run ran, the one the controller resumes its own stop at. While that is the version running now, an available task with a retry, a cancelled graph and a dispatcher run that ended without claiming are held: nothing is launched, staged or charged, and an alert and a warning say why. A transient failure heals by itself: the task is launched again free by the first controller run after 30 minutes, 2 hours and 8 hours at one version of the code, and then stays held. Once the pipeline code changes, or a human launches the controller, a retry and a dispatcher are launched again, and a cancelled graph takes `reallocate_after_pipeline_failure`, which allocates a fresh graph at the next revision and charges nothing, so `task_recovery`, `task_total` and the attempts counted so far are unchanged. `allocate_task_retry` and `exhaust_recovery` are refused for such a failure. The record stays in its state instead of pausing: a pause clears the task while the queue still holds it available, and its resume would charge the repair again.
+**Change.** The failure is the pipeline's, not the task's, so none of the budgets of the task is charged. A run is such a failure when it concluded `failure` and its `activation` job failed, or its `agent` job failed in a step while the step `Execute Pi CLI` was skipped and the first failed step is not one that reads the contribution (the checkout of its fork or of the upstream project, the task and its history, the reproduction image). A cancelled or timed-out run, a lost runner, a failed agent and a failed contribution step are the task's. The failure carries the version of the pipeline code the run ran, the one the controller resumes its own stop at. While that is the version running now, the task is held: nothing is launched, staged or charged, and an alert and a warning say why. A transient failure heals by itself: the task is launched again free by the first controller run after 30 minutes, 2 hours and 8 hours at one version of the code, and then stays held. Once the pipeline code changes, or a human launches the controller, the task takes `reallocate_after_pipeline_failure`, which allocates a fresh task at the next revision and charges nothing, so `task_recovery`, `task_total` and the attempts counted so far are unchanged. `allocate_task_retry` and `exhaust_recovery` are refused for such a failure. The record stays in its state instead of pausing: a pause clears the task, and its resume would charge the repair again.
 
 ```mermaid
 flowchart TB
@@ -3284,7 +3283,7 @@ flowchart TB
 
 Which verbs of the table name the same transition under two names, and may be one row each (the owner's decision of 2026-11-24)?
 
-**Change.** Seven verbs are merged into three, so a caller handles one verb per transition and a failure case that an existing verb covers gets no new one. `resume_clean_head_ci` and `resume_development_pr` are `resume_ci`: in `handoff.waiting_human` it returns to `handoff.waiting_ci` after `ci_interrupted` or `clean_head_ci_missing`, in `development.waiting_human` to `development.waiting_ci` after `ci_interrupted` or `development_pr_launch_exhausted`, starting again the one counter the wait names (`interrupted_reruns` or `operation_launch`). `resume_renamed_upstream` is `resume_upstream_read`, guarded by "the wait was entered because reads kept failing, or because GitHub named the recorded repository otherwise"; the event names the cause. `exhaust_dispatch_recovery`, `exhaust_work_recovery` and `exhaust_publish_recovery` are `exhaust_recovery`, one row per state for the recovery budgets of the failures that can occur there: the caller establishes the failure (a lost dispatch, a task graph terminal without a usable Result, a failed publication), and the engine derives the pending action and the counter from it (`engine.recovery_exhaustion`); the set `pending_human_action=a|b` names the actions it may record, and `pending_publication.exhausted` is set only while a publication is pending (`lifecycle.QUALIFIED_SETS`). It is a tick row; the exhaustion of `publish_recovery` was a Result row, and its event is now caused by the tick. `return_for_series_requirements` is `return_for_feedback`, guarded by "pending actionable feedback, or a series requirement of the verified plan is unmet on the exact head": it records the pending feedback (with the unmet requirements) and so bumps the revision also when only feedback was pending. Committed events keep the names they were written with, and every reader translates them (`lifecycle.HISTORIC_NAMES`, `lifecycle.current_name`).
+**Change.** Seven verbs are merged into three, so a caller handles one verb per transition and a failure case that an existing verb covers gets no new one. `resume_clean_head_ci` and `resume_development_pr` are `resume_ci`: in `handoff.waiting_human` it returns to `handoff.waiting_ci` after `ci_interrupted` or `clean_head_ci_missing`, in `development.waiting_human` to `development.waiting_ci` after `ci_interrupted` or `development_pr_launch_exhausted`, starting again the one counter the wait names (`interrupted_reruns` or `operation_launch`). `resume_renamed_upstream` is `resume_upstream_read`, guarded by "the wait was entered because reads kept failing, or because GitHub named the recorded repository otherwise"; the event names the cause. `exhaust_dispatch_recovery`, `exhaust_work_recovery` and `exhaust_publish_recovery` are `exhaust_recovery`, one row per state for the recovery budgets of the failures that can occur there: the caller establishes the failure (a task whose run ended without a usable Result, a failed publication), and the engine derives the pending action and the counter from it (`engine.recovery_exhaustion`); the set `pending_human_action=a|b` names the actions it may record, and `pending_publication.exhausted` is set only while a publication is pending (`lifecycle.QUALIFIED_SETS`). It is a tick row; the exhaustion of `publish_recovery` was a Result row, and its event is now caused by the tick. `return_for_series_requirements` is `return_for_feedback`, guarded by "pending actionable feedback, or a series requirement of the verified plan is unmet on the exact head": it records the pending feedback (with the unmet requirements) and so bumps the revision also when only feedback was pending. Committed events keep the names they were written with, and every reader translates them (`lifecycle.HISTORIC_NAMES`, `lifecycle.current_name`).
 
 ```mermaid
 flowchart TB
@@ -3306,11 +3305,11 @@ flowchart TB
     development_waiting_human ==>|resume_upstream_read| development_fix_needed
 ```
 
-### The task of a task is a file in the state, and the queue carries a reference
+### The task of a task is a file in the state, and its run is launched with its id
 
-How does a task whose task outgrows the payload of the work queue reach its agent, and who pays for a dispatch that never reached the queue (the owner's decision of 2026-11-24)?
+How does a task reach its agent, and who pays for a run that never starts (the owner's decisions of 2026-11-24 and 2026-12-01)?
 
-**Change.** The owner's decision: everything the agents need is committed by the controller into `.state` as one task file (addressed by the task id, pinned by commit and SHA-256), and the gh-aw queue payload keeps only a fixed-size reference to it (repository, commit, path, SHA-256, plus what gh-aw needs: the task kind, the dedupe key, the resource scope and the effect contract). The controller commits the file (`task` evidence, derived from the task id) in the commit that records the task and its history, so the dispatcher defers a task without it and every reader resolves the reference (`task_file.resolve`) and gets the payload it always had. The controller builds the task and the payload before it takes a row that requests a task, and takes none when it cannot: it is a failure of the pipeline, held with an alert, never charged to the contribution. A wait with `dispatch_failed` takes `rearm_dispatch` once the pipeline code is not the version it failed at (the version is recorded by `exhaust_recovery`, so it resumes once per version), and the row gives back the budgets the lost allocation charged (`Effects.credits`, `active_task.charged`, `pending_human_action.credit`). No new verb, state or flag.
+**Change.** The owner's decision: everything the agents need is committed by the controller into `.state` as one task file (addressed by the task id), and the controller launches the planner or worker run of the task directly, with the contribution, the task id, the revision and the evidence id of the task file as its dispatch inputs. The controller commits the file (`task` evidence, derived from the task id) in the commit that records the task and its history, launches the run only once both are committed, and every reader resolves the task from the inputs (`task_file.resolve`) at the commit the run runs. The controller builds the task before it takes a row that requests a task, and takes none when it cannot: it is a failure of the pipeline, held with an alert, never charged to the contribution. A run that never starts is recovered within `task_recovery` like a run that ends without a usable Result. No new verb, state or flag.
 
 ```mermaid
 flowchart TB
@@ -3321,8 +3320,8 @@ flowchart TB
     end
 
     development_fix_needed -->|request_patch| development_agent_running
+    development_agent_running ==>|allocate_task_retry| development_agent_running
     development_agent_running ==>|exhaust_recovery| development_waiting_human
-    development_waiting_human ==>|rearm_dispatch| development_fix_needed
 ```
 
 ### Development and review run in one workflow

@@ -382,7 +382,7 @@ class TestReminders(unittest.TestCase):
         output = reconcile.tick(None, reconcile.Snapshot({"c": copy.deepcopy(record)}, {}, {}, {}, {}),
                                 policy=POLICY, now=datetime.fromisoformat(now), publications=[],
                                 pressure=reconcile.capacity.Pressure(ok=False, reason="none"),
-                                observe=False, dispatcher_runs=[], queue_works={})
+                                observe=False, task_runs=[])
         return final(output, record), events(output)
 
     def test_cadence_in_business_days(self):
@@ -444,7 +444,7 @@ class TestReminders(unittest.TestCase):
                                 policy=POLICY, now=datetime.fromisoformat(now), publications=[],
                                 comments=[resume],
                                 pressure=reconcile.capacity.Pressure(ok=False, reason="none"),
-                                observe=False, dispatcher_runs=[], queue_works={})
+                                observe=False, task_runs=[])
         return final(output, record), events(output)
 
     def test_a_reminder_due_during_a_pause_is_posted_after_the_resume(self):

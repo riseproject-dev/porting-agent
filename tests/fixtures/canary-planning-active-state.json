@@ -4,7 +4,6 @@
     "attempt": 1,
     "deadline_at": "2026-11-22T07:26:35.052909+00:00",
     "dedupe_key": "closeio--ciso8601/1@0:planning",
-    "dispatched_run_id": null,
     "reason_ids": [],
     "requested_at": "2026-11-22T01:26:35.052909+00:00",
     "revision": 0,
@@ -17,7 +16,8 @@
       "url": "https://github.com/riseproject-dev/porting-agent/issues/1"
     },
     "generation": 0,
-    "feedback_evidence_ids": []
+    "feedback_evidence_ids": [],
+    "launched_at": null
   },
   "activity": "agent_running",
   "admission_class": null,
@@ -69,9 +69,6 @@
   "project_id": "closeio--ciso8601",
   "proposal_artifact": null,
   "publication_operation_id": null,
-  "queue_claim_handle": null,
-  "queue_result_id": null,
-  "queue_work_id": null,
   "refresh": null,
   "release_acceptance": null,
   "retirement": null,

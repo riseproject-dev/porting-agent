@@ -12,15 +12,14 @@ has_children: true
 The porting agent separates trusted authorization and remote effects from model judgment.
 
 - Trusted code authorizes and performs every remote effect. Models plan, write patches, and review; they never hold a destination credential.
-- Lifecycle state, native Work queue state, tracking issues, and remote operation receipts have distinct ownership.
+- Lifecycle state, tracking issues, workflow runs and their artifacts, and remote operation receipts have distinct ownership.
 - Every remote effect binds the exact repository identity, contribution revision, Git head, and verified readback.
 
 ## Trust boundaries at a glance
 
 | Component | Runs as | Sandbox | Credentials | Writes |
 |:----------|:--------|:--------|:------------|:-------|
-| Controller | Trusted workflow | n/a | Read-only control App token for its reads; control App tokens, each scoped to one purpose (see [Credentials]({{ '/security/credentials/' | relative_url }})) | `.state/` on `main`, tracking issues, workflow dispatches |
-| Dispatcher | Agentic workflow | Strict sandbox, no network, no shell, no file writes | Control token for its Policy reinstall | Native queue Work, the Policy, and at most one planner or worker workflow dispatch (the queue's `dispatch_next`, carried out by gh-aw's trusted safe-output job) |
+| Controller | Trusted workflow | n/a | Read-only control App token for its reads; control App tokens, each scoped to one purpose (see [Credentials]({{ '/security/credentials/' | relative_url }})) | `.state/` on `main`, tracking issues, workflow dispatches, among them one planner or worker run per task |
 | Planner | Agentic workflow | None, operator-approved | Scoped read-only `GITHUB_TOKEN`; no App key | One `porting-out` artifact |
 | Worker | Agentic workflow | None, operator-approved | No destination credential; the model provider key is removed before tools run | One `porting-out` artifact |
 | Worker review children | Foreground sub-agents of the worker process | None, read-only tools | None; they inherit the provider and the credential-free environment | Findings returned to the worker |

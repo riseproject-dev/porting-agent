@@ -143,7 +143,7 @@ class Applied:
     event: dict[str, Any]
     verb: str
     # Budgets charged whose counter lives outside the record (an operation's
-    # attempts, dispatcher runs); the caller persists them.
+    # attempts); the caller persists them.
     charged: tuple[str, ...] = ()
     # The counter a resume started again: {"counter", "count"}.
     restarted: dict[str, Any] | None = None
@@ -928,7 +928,7 @@ def _recovery_exhausted(ctx: Context) -> str | None:
 @_record(lc.NOT_PIPELINE_FAILURE, "not_pipeline_failure")
 def _not_pipeline_failure(ctx: Context) -> str | None:
     if _asserted(ctx, "pipeline_failure"):
-        return "the last Claim of the task failed before its agent for a failure of the pipeline"
+        return lc.PIPELINE_FAILURE
     return None
 
 
@@ -967,9 +967,7 @@ for _guard, _name in (
     ("the receipt matches the operation", "receipt_matches_operation"),
     ("exact fork and ref readback", "fork_and_ref_read_back"),
     ("the prerequisite is corrected", "prerequisite_corrected"),
-    ("a dispatcher run ended with the requested task absent or unclaimed", "dispatch_lost"),
-    (lc.DISPATCH_CAUSE_CHANGED, "dispatch_cause_changed"),
-    ("the task graph is terminal without a usable Result", "task_terminal_without_result"),
+    (lc.TASK_WITHOUT_RESULT, "task_terminal_without_result"),
     (lc.PIPELINE_FAILURE, "pipeline_failure"),
     (lc.PIPELINE_FAILURE_CLEARED, "pipeline_failure_cleared"),
     (lc.PLAN_REJECTED, "plan_rejected"),
@@ -1124,16 +1122,10 @@ PIPELINE_VERBS: dict[str, str] = {
     # trusted publication job reran the failed jobs on the exact head and
     # read the new attempt back (or found nothing to rerun).
     "request_ci_rerun": "reconcile",
-    # A dispatcher run that ended with the requested task absent or
-    # unclaimed, within `dispatch_recovery`.
-    "retry_dispatch": "reconcile",
-    # The exhaustion of the recovery of a lost dispatch, of a terminal task
-    # graph (also taken by `controller.terminal_task`), or of a failed
+    # The exhaustion of the recovery of a task whose run ended without a
+    # usable Result (taken by `controller.terminal_task`), or of a failed
     # publication: the wait for a human.
     "exhaust_recovery": "reconcile",
-    # A dispatch failed while the installed work-queue Policy refused every
-    # dispatch, once the dispatcher has reinstalled the compiled policy.
-    "rearm_dispatch": "reconcile",
     # A worker Result that matches no request of the record, in any state.
     "record_late_effect": "reconcile",
     # Task allocation, by the table's rows, and the exhaustion of its budgets
@@ -1147,12 +1139,12 @@ PIPELINE_VERBS: dict[str, str] = {
     "exhaust_task_total": "controller",
     "refresh_on_exhaustion": "controller",
     "exhaust_repair_attempts": "controller",
-    # A terminal task graph without a usable Result (taken by
+    # A task whose run ended without a usable Result (taken by
     # `controller.terminal_task` for the reconciler and for an allocation
-    # that names a spent graph), and a planning run Result without a
+    # that names a spent task), and a planning run Result without a
     # usable plan.
     "allocate_task_retry": "controller",
-    # A fresh graph for a task whose last Claim failed before its agent for a
+    # A fresh task for a task whose run failed before its agent for a
     # failure of the pipeline, once the pipeline code changed (or a human
     # launched the controller): nothing is charged.
     "reallocate_after_pipeline_failure": "controller",
@@ -1531,7 +1523,7 @@ def _derived(name: str, ctx: Context) -> tuple[bool, Any]:
 
 
 # ``sets`` entries the engine always derives; the caller gives no value.
-ENGINE_VALUES = (lc.TASK_FEEDBACK, lc.RERUNS, lc.PENDING_CREDIT)
+ENGINE_VALUES = (lc.TASK_FEEDBACK, lc.RERUNS)
 # ``sets`` entries whose value the caller may omit.
 OPTIONAL_VALUES = frozenset({"admission_override", "paused_reason", "paused_at_commit",
                              lc.PENDING_COUNTER})
@@ -1577,7 +1569,6 @@ def reset_generation(record: dict) -> dict:
                      "base_sha": None},
         "fork": None, "upstream_pr": None, "target_contract_id": None,
         "prerequisite_ids": [], "active_operation_id": None,
-        "queue_work_id": None, "queue_claim_handle": None, "queue_result_id": None,
         "proposal_artifact": None, "publication_operation_id": None,
         "pending_publication": None,
         # processed_publications is kept as a replay fence against old run artifacts.
@@ -1672,49 +1663,6 @@ def _clear(rec: dict, before: dict, name: str) -> None:
         _put(rec, name, copy.deepcopy(_EMPTY.get(name)))
 
 
-def _charged_entries(ctx: Context, t: lc.Transition) -> list[str]:
-    """The budgets the allocation row ``t`` charges that a lost dispatch gives
-    back (``lc.CREDITABLE``), as ``active_task.charged`` records them: the
-    repair counter with the failing CI job it was charged for
-    (``repair_attempts_cluster:<job>``)."""
-    entries = []
-    for name in t.charges:
-        if name == "repair_attempts_cluster" and ctx.cluster:
-            entries.append(f"{name}:{ctx.cluster}")
-        elif name in lc.CREDITABLE and name != "repair_attempts_cluster":
-            entries.append(name)
-    return entries
-
-
-def credit_entries(record: dict, t: lc.Transition) -> list[str]:
-    """The budgets the row ``t`` gives back to ``record``: the ones its
-    ``credits`` name among those the lost allocation charged
-    (``pending_human_action.credit``), ``task_total`` alone for a wait that
-    records none (an allocation before the field existed charged it, as
-    every allocation does)."""
-    if not t.effects.credits:
-        return []
-    recorded = (record.get("pending_human_action") or {}).get("credit")
-    entries = ["task_total"] if recorded is None else list(recorded)
-    return [e for e in entries if e.partition(":")[0] in t.effects.credits]
-
-
-def _credit(rec: dict, entry: str) -> None:
-    """Give back one budget entry of ``credit_entries``."""
-    name, _, detail = entry.partition(":")
-    budget = rec["budget"] = dict(rec["budget"])
-    if name == "task_total":
-        budget["attempts_used"] = max(0, int(budget.get("attempts_used", 0)) - 1)
-    elif name == "repair_attempts_cluster" and detail:
-        clusters = budget["clusters"] = dict(budget.get("clusters") or {})
-        if int(clusters.get(detail, 0)) > 1:
-            clusters[detail] = int(clusters[detail]) - 1
-        else:
-            clusters.pop(detail, None)
-    else:
-        raise TransitionError(f"the budget {entry!r} cannot be credited")
-
-
 def _apply_effects(ctx: Context, verb: str, t: lc.Transition, target: str,
                    values: dict[str, Any]) -> tuple[dict, tuple[str, ...], dict | None]:
     e = t.effects
@@ -1750,12 +1698,11 @@ def _apply_effects(ctx: Context, verb: str, t: lc.Transition, target: str,
             raise TransitionError(f"{verb} allocates a task; active_task is required")
         rec["active_task"] = copy.deepcopy(values["active_task"])
         # A task carries the feedback the row records for it (``TASK_FEEDBACK``)
-        # and none otherwise; a fresh graph for the same task carries the
+        # and none otherwise; a fresh task for the same task carries the
         # same feedback.
         rec["active_task"]["feedback_evidence_ids"] = carried if e.task == "reallocate" else []
 
     pending_kind = None
-    pipeline_version = None
     counter: Any = None
     counter_declared = False
     exhaustion = recovery_exhaustion(ctx) if lc.RECOVERY_EXHAUSTED in t.guard else None
@@ -1773,11 +1720,6 @@ def _apply_effects(ctx: Context, verb: str, t: lc.Transition, target: str,
             if not isinstance(pending_kind, str) or not pending_kind:
                 raise TransitionError(f"{verb} sets pending_human_action; its kind is required")
             continue
-        if name == lc.PENDING_PIPELINE:
-            pipeline_version = values.get(name)
-            continue
-        if name == lc.PENDING_CREDIT:
-            continue      # derived below, from what the lost allocation charged
         if name == lc.PENDING_COUNTER:
             counter_declared = True
             if not literal and isinstance(exhaustion, tuple):
@@ -1820,15 +1762,6 @@ def _apply_effects(ctx: Context, verb: str, t: lc.Transition, target: str,
         rec["pending_human_action"] = {"kind": pending_kind, "requested_at": ctx.now,
                                        "reminded_at": None, "escalated_at": None,
                                        "counter": counter}
-        if pending_kind == "dispatch_failed":
-            # What the re-arm needs: the version of the pipeline code the
-            # dispatch failed at, and what the lost allocation charged (a task
-            # allocated before it was recorded gives back `task_total` alone).
-            if isinstance(pipeline_version, str) and pipeline_version:
-                rec["pending_human_action"]["pipeline_version"] = pipeline_version
-            charged = (before.get("active_task") or {}).get("charged")
-            if charged is not None:
-                rec["pending_human_action"]["credit"] = list(charged)
     elif counter_declared:
         raise TransitionError(f"{verb} names a counter without a pending human action")
     if lc.RERUNS in e.sets:
@@ -1845,16 +1778,6 @@ def _apply_effects(ctx: Context, verb: str, t: lc.Transition, target: str,
             rec["pending_publication"] = dict(rec["pending_publication"], review_free=free)
 
     charged_elsewhere = tuple(name for name in t.charges if not _charge(rec, name, ctx))
-    if e.task in ("allocate", "reallocate") and rec.get("active_task"):
-        # What this allocation charged, which a lost dispatch gives back.
-        # A graph that replaces one that failed for the pipeline charges
-        # nothing, so the allocation of the first graph is what it stands for;
-        # any other fresh graph charged its own.
-        prior = (list(rec["active_task"].get("charged") or [])
-                 if verb == "reallocate_after_pipeline_failure" else [])
-        rec["active_task"] = dict(rec["active_task"], charged=prior + _charged_entries(ctx, t))
-    for entry in credit_entries(before, t):
-        _credit(rec, entry)
     rec["phase"], rec["activity"] = target.split(".", 1)
     return rec, charged_elsewhere, restarted
 
@@ -1876,8 +1799,6 @@ def _apply_transition(evaluation: _Evaluation, record: dict, *, now: str,
     info: dict[str, Any] = {"verb": verb, "from_state": ctx.state, "to_state": target}
     if t.charges:
         info["charged"] = list(t.charges)
-    if credited := credit_entries(record, t):
-        info["credited"] = credited
     if evaluation.restarted:
         info["restarted"] = evaluation.restarted
     if actor:
@@ -2069,8 +1990,7 @@ RECORD_DEFAULTS: dict[str, Any] = {
     "paused_by": None, "parked_reason": None, "terminal_reason": None, "previous_phase": None,
     "admission_class": None, "admission_override": None, "automatic_refresh_used": False,
     "distributions": [], "fork": None, "upstream_pr": None, "target_contract_id": None,
-    "prerequisite_ids": [], "active_operation_id": None, "queue_work_id": None,
-    "queue_claim_handle": None, "queue_result_id": None, "proposal_artifact": None,
+    "prerequisite_ids": [], "active_operation_id": None, "proposal_artifact": None,
     "publication_operation_id": None, "pending_publication": None,
     "processed_publications": [], "processed_review_ids": [],
     "processed_review_comment_ids": [], "processed_pr_conversation_comment_ids": [],
@@ -2094,11 +2014,24 @@ BUDGET_DEFAULTS: dict[str, Any] = {
 }
 # The fields of a requested task a record may lack: a task recorded without a
 # generation is carried as generation 0 by the field migration, as its first
-# attempt, undispatched, and with no reason or feedback.
+# attempt, and with no reason or feedback.
 TASK_DEFAULTS: dict[str, Any] = {
-    "generation": 0, "attempt": 1, "dispatched_run_id": None, "reason_ids": [],
+    "generation": 0, "attempt": 1, "reason_ids": [],
     "feedback_evidence_ids": [],
 }
+# The fields of a requested task that are removed whatever their value, from
+# before the controller launched the runs of its tasks itself.
+RETIRED_TASK_FIELDS = ("dispatched_run_id", "dispatch_counted_from")
+# The fields of a published Result's artifact (`proposal_artifact`) that
+# named it in the queue that dispatched its run, removed whatever their value:
+# the artifact is named by its run, its ID and its digest.
+RETIRED_ARTIFACT_FIELDS = ("work_id", "claim_id", "result_commit")
+# The time the run of a task was launched (`task_launched`). A task that a
+# record carries from before the controller launched its runs itself counts
+# as launched when it was requested: no
+# second run is launched for it, and a run that is not found by its task id
+# is recovered by `allocate_task_retry` once `TASK_RUN_START_MINUTES` passed.
+LAUNCHED_AT = "launched_at"
 RETIRED_FIELDS = ("blocked_reason",)
 # Fields removed whatever their value: `next_poll_at` was written by CI
 # observation (nothing read it for CI) and by release observation (which now
@@ -2106,7 +2039,8 @@ RETIRED_FIELDS = ("blocked_reason",)
 # review task that no longer exists, `review_comments` the comments due on
 # development PRs for the same review, and `submission_review_id` the accepted
 # review of a submission rewrite, which the rewrite's own review loop replaced.
-RETIRED_ANY_FIELDS = ("next_poll_at", "held_patch", "review_comments", "submission_review_id")
+RETIRED_ANY_FIELDS = ("next_poll_at", "held_patch", "review_comments", "submission_review_id",
+                      "queue_work_id", "queue_claim_handle", "queue_result_id")
 # The branch fields of a fork that the contributions of its fork network
 # shared, each on branches of its own: the upstream branch and the base of the
 # development PR. Every fork now develops on `riscv64-dev` and submits from
@@ -2124,7 +2058,13 @@ RETIRED_STATES = {
 }
 # The pending action of a review of a held patch that could not run, which
 # now is a failed task.
-RETIRED_PENDING_KINDS = {"patch_review_unavailable": "task_failed"}
+RETIRED_PENDING_KINDS = {"patch_review_unavailable": "task_failed",
+                         # A lost dispatch of the queue that once dispatched
+                         # the runs: a task whose run never started.
+                         "dispatch_failed": "task_failed"}
+# A counter a wait may name that no longer exists, and the one its resume
+# starts again instead.
+RETIRED_COUNTERS = {"dispatch_recovery": "task_recovery"}
 # The count of failed reviews in succession, a field of `budget` removed
 # whatever its value.
 RETIRED_BUDGET_FIELD = "review_rejections"
@@ -2205,12 +2145,29 @@ def with_defaults(record: dict) -> tuple[dict, list[str], list[str]]:
     if isinstance(pending, dict) and "counter" not in pending:
         new["pending_human_action"] = dict(pending, counter=None)
         added.append("pending_human_action.counter")
+    pending = new.get("pending_human_action")
+    if isinstance(pending, dict):
+        retired = {k: pending[k] for k in ("pipeline_version", "credit") if k in pending}
+        if pending.get("counter") in RETIRED_COUNTERS:
+            removed.append(f"pending_human_action.counter {pending['counter']}")
+            added.append(f"pending_human_action.counter {RETIRED_COUNTERS[pending['counter']]}")
+            pending = dict(pending, counter=RETIRED_COUNTERS[pending["counter"]])
+        if retired:
+            removed.extend(f"pending_human_action.{k}" for k in retired)
+            pending = {k: v for k, v in pending.items() if k not in retired}
+        new["pending_human_action"] = pending
     fork = new.get("fork")
     if isinstance(fork, dict) and set(RETIRED_FORK_FIELDS) & set(fork):
         # The branches of a shared fork: every fork develops on
         # `riscv64-dev` and submits from `riscv64` (``branches``).
         new["fork"] = {k: v for k, v in fork.items() if k not in RETIRED_FORK_FIELDS}
         removed.extend(f"fork.{name}" for name in RETIRED_FORK_FIELDS if name in fork)
+    artifact = new.get("proposal_artifact")
+    if isinstance(artifact, dict) and set(RETIRED_ARTIFACT_FIELDS) & set(artifact):
+        new["proposal_artifact"] = {k: v for k, v in artifact.items()
+                                    if k not in RETIRED_ARTIFACT_FIELDS}
+        removed.extend(f"proposal_artifact.{name}" for name in RETIRED_ARTIFACT_FIELDS
+                       if name in artifact)
     work = new.get("active_task")
     if isinstance(work, dict):
         work = new["active_task"] = dict(work)
@@ -2218,6 +2175,13 @@ def with_defaults(record: dict) -> tuple[dict, list[str], list[str]]:
             if name not in work:
                 work[name] = copy.deepcopy(value)
                 added.append(f"active_task.{name}")
+        for name in RETIRED_TASK_FIELDS:
+            if name in work:
+                del work[name]
+                removed.append(f"active_task.{name}")
+        if LAUNCHED_AT not in work:
+            work[LAUNCHED_AT] = work.get("requested_at")
+            added.append(f"active_task.{LAUNCHED_AT}")
     return new, added, removed
 
 
@@ -2233,8 +2197,7 @@ def with_current_names(record: dict, migration: str | None = None) -> tuple[dict
     `active_work.charged` and `pending_human_action.credit`. ``migration`` names the one to apply;
     all of them are applied when it is ``None``. Nothing else changes. Raises
     ``TransitionError`` for a requested task of the historic task
-    investigation, whose queued payload names a worker profile that no longer
-    exists, and for a record that carries a field under both names."""
+    investigation, which no workflow takes any more, and for a record that carries a field under both names."""
     chosen = (migration,) if migration else tuple(lc.RENAMES)
     new = copy.deepcopy(record)
     renamed: list[str] = []
@@ -2435,16 +2398,16 @@ def refund_contradicted(record: dict, events: list[dict], refunded_before: set[i
     return new, facts
 
 
-# The planning gate (`plan_gate.check_stage`) read the task from the claim's
-# queue payload, which since the deploy of the queue payload that names the
-# task file (`task_file`) holds no frozen tracking-issue description, so no plan
+# The planning gate (`plan_gate.check_stage`) read the task from the payload
+# its run was given, which since the deploy of the payload that names the
+# task file (`task_file`) held no frozen tracking-issue description, so no plan
 # could pass it and every planner run failed in `safe_outputs` after its agent
-# succeeded. The failed run is a task graph terminal without a usable Result,
+# succeeded. The failed run is a task whose run ended without a usable Result,
 # which the table charges to `task_recovery` and `task_total`
 # (`allocate_task_retry`) and, once spent, to a human wait (`exhaust_recovery`,
 # `exhaust_task_total`). Every one of those charges of a planning task, recorded
 # in the window below, was caused by the pipeline, not the task, and the record
-# migration (`refund_plan_gate`) returns them. The window opens when the queue
+# migration (`refund_plan_gate`) returns them. The window opens when the
 # payload that names the task file was deployed. It closes at the time the fix
 # is deployed, a few hours after it ships so that a planner run that began
 # under the earlier code and is folded after the deploy is still covered. A
@@ -2559,138 +2522,6 @@ def refund_plan_gate(record: dict, events: list[dict], refunded_before: set[int]
         return None
     return new, {"returned": returned, "refunded": sorted(refunded), "returned_to": moved}
 
-
-
-# The MCP gateway denied planner runs their own `work_queue_claim_finish`: gh-aw's
-# default `github` server carried the gateway's integrity guard, whose first
-# read labeled the agent `approved`, so every later call to the unlabeled
-# `work-queue` server was refused and the run could not finish its Claim. The
-# planning gate then failed on the missing finish file, and the queue retried
-# the task after a run without a Result. Every charge of the window below of a
-# planning or patch task was caused by the pipeline: a lost dispatch
-# (`retry_dispatch`, `dispatch_recovery`, which a run that claimed the
-# orphaned Work of a removed contribution also caused), a retry of a terminal
-# graph (`allocate_task_retry`, `task_recovery` and `task_total`), and the
-# human wait of their exhaustion. The record migration (`refund_claim_denied`)
-# returns them. The window opens at the first such failure. It closes at the
-# time the fix is deployed plus a few hours, so that a run that began under
-# the earlier code and is folded after the deploy is still covered. A charge
-# recorded later is the task's. Never move it.
-CLAIM_DENIED_WINDOW_START = "2026-11-30T17:45:00+00:00"
-CLAIM_DENIED_CUTOFF = "2026-12-01T02:00:00+00:00"
-CLAIM_DENIED_TASKS = ("planning", "development_patch")
-CLAIM_DENIED_WAITS = ("task_failed", "task_budget_exhausted", "dispatch_failed")
-# The state a refunded exhaustion of each phase returns to: the one from which
-# the next tick requests the task again.
-CLAIM_DENIED_RETURN = {"planning": "idle", "development": "fix_needed"}
-
-
-def in_claim_denied_window(at: Any) -> bool:
-    """Whether an ISO time is in the window of the gateway's denial."""
-    try:
-        when = datetime.fromisoformat(str(at))
-        return datetime.fromisoformat(CLAIM_DENIED_WINDOW_START) <= when \
-            < datetime.fromisoformat(CLAIM_DENIED_CUTOFF)
-    except ValueError:
-        return False
-
-
-def claim_denied_event(event: dict, kinds: tuple[str, ...], generation: Any) -> bool:
-    """Whether a committed event of one of ``kinds`` was recorded in the
-    window for a planning or patch task of ``generation`` in the planning or
-    development phase."""
-    details = event.get("details") if isinstance(event, dict) else None
-    if not isinstance(details, dict) or event.get("kind") not in kinds \
-            or not str(details.get("from_state") or "").startswith(tuple(
-                f"{phase}." for phase in CLAIM_DENIED_RETURN)) \
-            or not in_claim_denied_window(event.get("at")):
-        return False
-    work = str(details.get("work") or "")
-    task = details.get("task") or (work.rsplit(":", 1)[-1] if ":" in work else None)
-    if task is not None and task not in CLAIM_DENIED_TASKS:
-        return False
-    found = _WORK_GENERATION.search(work)
-    return found is None or int(found.group(1)) == generation
-
-
-def refund_claim_denied(record: dict, events: list[dict], refunded_before: set[int], *,
-                        policy: dict, now: str) -> tuple[dict, dict] | None:
-    """``record`` with the charges that the gateway's denial of queue
-    completion caused among ``events`` (oldest first; ``refunded_before`` the
-    sequences already refunded) returned, and what changed, or ``None`` when
-    nothing is returned.
-
-    * Each `allocate_task_retry` of the window returns the `task_total` and the
-      `task_recovery` it charged, only while the charge still counts, as
-      ``refund_plan_gate`` does.
-    * The `retry_dispatch` events of the window that charged
-      `dispatch_recovery` for the task in flight are returned by counting the
-      dispatcher runs of that task only from ``now``
-      (`active_task.dispatch_counted_from`): `dispatch_recovery` is counted
-      from the runs, not stored. Only when every unrefunded lost dispatch of
-      that task is in the window, so no charge of the task's own is returned.
-    * A record that the exhaustion of such a task in the window moved to a
-      human wait (`task_failed`, `task_budget_exhausted` or
-      `dispatch_failed`), with no later event of the pipeline's, no task and no
-      held Result, returns to `planning.idle` or `development.fix_needed` with
-      no pending action at the same revision, when `task_total` remains and
-      the invariants of that state hold: the next tick requests the task."""
-    budget = record.get("budget")
-    phase = record.get("phase")
-    if phase not in CLAIM_DENIED_RETURN or not isinstance(budget, dict):
-        return None
-    generation = record.get("generation")
-    unrefunded = [e for e in events if e["sequence"] not in refunded_before]
-    charges = [e for e in unrefunded
-               if claim_denied_event(e, ("allocate_task_retry",), generation)]
-    fresh = max((e["sequence"] for e in events if e.get("kind") in (
-        "dispatch_planning", "request_patch")), default=-1)
-    total = [e for e in charges if "task_total" in (e["details"].get("charged") or [])
-             and e["sequence"] > _restarted(events, "task_total")]
-    recovery = [e for e in charges if "task_recovery" in (e["details"].get("charged") or [])
-                and e["sequence"] > max(fresh, _restarted(events, "task_recovery"))]
-    new = copy.deepcopy(record)
-    returned: dict[str, int] = {}
-    new_budget = new["budget"] = dict(new["budget"])
-    spent = int(new_budget.get("attempts_used", 0))
-    if total and spent:
-        new_budget["attempts_used"] = max(0, spent - len(total))
-        returned["task_total"] = spent - new_budget["attempts_used"]
-    task = new.get("active_task")
-    if recovery and isinstance(task, dict):
-        attempt = int(task.get("attempt", 1))
-        if attempt > 1:
-            task = new["active_task"] = dict(task, attempt=max(1, attempt - len(recovery)))
-            returned["task_recovery"] = attempt - task["attempt"]
-    refunded = {e["sequence"] for e in (*total, *recovery)}
-    if isinstance(task, dict):
-        lost = [e for e in unrefunded if e.get("kind") == "retry_dispatch"
-                and e["details"].get("work") == task.get("dedupe_key")
-                and "dispatch_recovery" in (e["details"].get("charged") or [])
-                and e["sequence"] > _restarted(events, "dispatch_recovery")]
-        if lost and all(claim_denied_event(e, ("retry_dispatch",), generation) for e in lost):
-            new["active_task"] = dict(task, dispatch_counted_from=now)
-            returned["dispatch_recovery"] = len(lost)
-            refunded.update(e["sequence"] for e in lost)
-    last = next((e for e in reversed(events)
-                 if (e.get("cause") or {}).get("type") != "migration"), None)
-    moved = None
-    if last is not None and last["sequence"] not in refunded_before \
-            and claim_denied_event(last, ("exhaust_recovery", "exhaust_task_total"), generation) \
-            and last["details"].get("to_state") == f"{phase}.waiting_human" \
-            and new.get("activity") == "waiting_human" \
-            and (new.get("pending_human_action") or {}).get("kind") in CLAIM_DENIED_WAITS \
-            and not new.get("active_task") and not new.get("pending_publication"):
-        target = f"{phase}.{CLAIM_DENIED_RETURN[phase]}"
-        back = dict(new, activity=CLAIM_DENIED_RETURN[phase], pending_human_action=None)
-        if remains("task_total", Context(back, target, policy, now)) \
-                and not lc.requirement_problems(target, back) \
-                and state_problem(back) is None:
-            new, moved = back, target
-            refunded.add(last["sequence"])
-    if not returned and moved is None:
-        return None
-    return new, {"returned": returned, "refunded": sorted(refunded), "returned_to": moved}
 
 
 # A worker that needs a decision only a human can take returns the outcome
@@ -2896,9 +2727,8 @@ def release_observation_resumed(record: dict) -> dict:
 # row where the table has none (each listed on the engine page). Each such
 # write is named here with the fields it may change, a dotted name admitting
 # only that part of a field; it never changes the state, the flag, the
-# revision, or the generation. The rows themselves record the decided
-# dispatcher run (`retry_dispatch`) and end a held publication (every row
-# that folds its Result).
+# revision, or the generation. The rows themselves end a held publication
+# (every row that folds its Result).
 
 BESIDE_ROW: dict[str, tuple[str, ...]] = {
     # The controller records the intent of a planned operation in the same
@@ -2923,6 +2753,9 @@ BESIDE_ROW: dict[str, tuple[str, ...]] = {
     "ci_rerun_recorded": ("active_operation_id",),
     # The publish-only retry of the held Result is launched.
     "publish_retry_launched": ("pending_publication",),
+    # The run of the requested task is launched, once its task file is
+    # committed and a run slot is free: its launch time.
+    "task_launched": ("active_task.launched_at",),
     # The automatic resume of a stop the controller set failed at this
     # version of the pipeline code: it is attempted once per version.
     "restop_attempted": ("paused_at_commit",),
@@ -3133,10 +2966,6 @@ handles("observe_ci", "_observe_release", ("require_release_intervention", "veri
         _ALL_BUG, PAUSED=SKIP)
 
 # reconcile: Results, receipts and the recovery of a task.
-handles("reconcile", "dispatch_failure_recovery", "rearm_dispatch", D_TICK)
-handles("reconcile", "_lost_dispatch", "retry_dispatch", D_TICK, FACT_MISSING=BUG,
-        BUDGET_EXHAUSTED=TAKE("exhaust_recovery"))
-handles("reconcile", "_lost_dispatch", "exhaust_recovery", _ALL_BUG)
 handles("reconcile", "_reject_plan", "reject_plan", D_RESULT,
         BUDGET_EXHAUSTED=TAKE("exhaust_planning_recovery"))
 handles("reconcile", "_reject_plan", "exhaust_planning_recovery", _ALL_BUG)

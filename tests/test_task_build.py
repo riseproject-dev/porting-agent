@@ -37,8 +37,8 @@ class TestBuild(unittest.TestCase):
         return task_build.build_data(self.record, self.evidence,
                                     file_digest=digest(self.evidence))
 
-    def test_the_task_holds_every_field_of_the_payload_the_dispatcher_built(self):
-        """The same inputs as the dispatcher took, with the references as
+    def test_the_task_holds_every_field_of_the_task_data(self):
+        """The same inputs as the task data takes, with the references as
         the payload carried them: only the commit and the URL, which a file
         cannot name, and the resource scope and effect contract, which the
         queue carries, are not in the task file."""
@@ -51,11 +51,8 @@ class TestBuild(unittest.TestCase):
         history = task_history.evidence_id(live.WORK)
         context["history"] = dict(full(history), evidence_id=history)
         context["history"].pop("url")
-        old = tasks.payload(self.request, self.record, control_repo_id="1", allowed_paths=paths,
-                           context=context)
+        old = tasks.task_data(self.request, self.record, allowed_paths=paths, context=context)
         new = self.data()
-        for key in ("resource_scope", "effect_contract"):
-            old.pop(key)
         for reference in (old["context"]["history"],
                           *(i["reference"] for i in old["context"]["reason_evidence"]
                             if "reference" in i)):
@@ -217,22 +214,22 @@ class TestTick(unittest.TestCase):
         again = dev.tick(record, evidence=evidence)
         self.assertEqual(again.report["work_task"], [])
 
-    def test_a_task_file_recorded_after_the_request_launches_the_dispatcher(self):
+    def test_a_task_file_recorded_after_the_request_launches_the_run(self):
         """A task an earlier tick requested, whose history is recorded but not
-        its task file (the dispatcher defers it), gets the file in the next
-        tick and the dispatcher is launched at once."""
+        its task file, is not launched; the tick that records the file
+        launches its run."""
         out = self.allocate()
         record = dev.final(out, None)
         evidence = dict(self.evidence(), **{e["evidence_id"]: e for k, e in out.staged
                                             if k == "evidence" and e["kind"] != "task"})
-        again = dev.tick(record, evidence=evidence)
+        listed = [{"id": "1", "name": "other", "status": "completed"}]
+        again = dev.tick(record, evidence=evidence, runs=listed)
         [entry] = again.report["work_task"]
-        self.assertIn("relaunch", entry["dispatch"])
-        self.assertEqual(again.report["dispatch_relaunch"],
-                         [{"type": "relaunch_dispatcher",
-                           "contribution_id": record["contribution_id"]}])
+        self.assertNotIn("dispatch", entry)
+        self.assertEqual(again.report["task_launches"],
+                         [tasks.launch(tasks.request_from_active(record))])
         self.assertTrue([e for k, e in again.staged if k == "evidence" and e["kind"] == "task"])
-        self.assertEqual(out.report["dispatch_relaunch"], [])
+        self.assertEqual(out.report["task_launches"], [])
 
     def test_the_task_files_share_the_byte_bound_of_the_histories(self):
         """A tick that spent its bytes on steering and histories records the

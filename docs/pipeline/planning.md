@@ -46,22 +46,14 @@ The audit covers every build and test dependency and every tool the CI downloads
 
 A Python project is also audited against public PyPI and the RISE index. That a project has no Python package, wheel, or PyPI release is never a reason to park.
 
-## How planning is dispatched
+## How planning is launched
 
-1. The controller selects every queued contribution that is due, up to the 16 tasks in flight the queue admits (`concurrency.coding_workers`, equal to the pool's open-Claim limit), and commits an immutable `active_task` request for each, one per contribution. It commits the task's whole content as a task file (`task` evidence, `.state/evidence/task-<hex>.json`) in the same state commit as the task's history. That is a later tick when the history is deferred.
-2. It launches `dispatcher.lock.yml`.
-3. Trusted dispatcher preparation stages that exact request into the native queue. The Work does not carry the task: it carries a payload of fixed size made of the task identity, a reference to the committed task file (the control repository, the pinned commit, the path, the SHA-256 and the evidence id), and the resource scope and effect contract. The planner's trusted pre-agent step resolves the task from that file and checks it against the SHA-256 and the Claim's task identity. A task whose history or task file is not committed yet waits for a later dispatcher run. The model never selects or mutates queue Work.
-4. Each dispatcher run stages one node for every requested task (at most one per contribution) and admits one Claim, and so launches one planner or worker run, for each of them, up to its dispatch budget of 16 (`dispatch-workflow` with `max: 16`), which is also the pool's `logical_limit` and `native_limit`. Planning dispatches the planner profile through gh-aw native queue Work.
+1. The controller selects every queued contribution that is due, up to `concurrency.coding_workers` (16) tasks in flight, and commits an immutable `active_task` request for each, one per contribution. It commits the task's whole content as a task file (`task` evidence, `.state/evidence/task-<hex>.json`) in the same state commit as the task's history. That is a later tick when the history is deferred.
+2. A requested task is launched only when its history and task file are committed. The reconciler records the launch in the same state commit as `active_task.launched_at` (`task_launched`), and after that commit the controller launches one `planner.lock.yml` run for the task with a plain `workflow_dispatch`. The inputs are `contribution_id`, `task_id` (the task's `active_task.dedupe_key`), `revision`, and `task_file`, the evidence id of the task file. The run takes `task_id` as its name, so the controller finds the run of a task in the listing of runs.
+3. At most `concurrency.coding_workers` planner and worker runs are in flight, counted from the runs listed as not completed and the launched tasks whose run is not listed yet. A task over the cap waits (`task_launch_deferred` in the report) and a later tick launches it, oldest request first. Without the listing of runs nothing is launched. A task id that already has a run is never launched again.
+4. The planner's trusted pre-agent step resolves the task with `python3 task_file.py resolve`: it reads the task file at the commit the run runs and checks its kind, its evidence id, and its contribution id, task id and revision against the inputs. The model never selects or launches a task.
 
-The controller normally builds a requested task's task file in the tick that records it. If it cannot build the file, for example because the upstream identity or base is not bound or the task has no frozen tracking-issue description, it raises a pipeline alert and commits no task file. The dispatcher defers a task whose history or task file is not committed yet. It reports and skips a task whose task file cannot be read at the pinned commit, or whose queue payload is over its bound, so that task never blocks the dispatch of another contribution. The controller's dispatch recovery then decides what happens to it.
-
-## Queue policy
-
-Before it stages any queue Work, the dispatcher compares the compiled queue policy of its lock with the Policy installed in the ledger. When the compiled policy does not preserve the installed one, which gh-aw refuses on every dispatch (a dropped worker profile, or a changed limit, retry, per-account limit or profile authority; only the ref and logical contract of a profile change freely), and the queue is quiescent, the dispatcher publishes the compiled policy as a new Policy epoch through an administrator `policy` request authenticated as its own run.
-
-The compiled policy has the `planner` and `worker` profiles only.
-
-Then, with the same administrator authentication, it cancels the available queue Work that no dispatch may serve (`scripts/work_queue_retire.cjs`), since a dispatch claims the next available Work of the pool whatever its contribution. Work of a contribution that has no record in the committed state it read, enqueued before that state was committed, is cancelled with the reason `contribution_removed`, so a removed contribution's Work never takes a Claim and a run ahead of a requested task again. Work admitted under a worker contract that a later compilation of its workflow replaced (gh-aw's `obsoleteWork`) is cancelled with gh-aw's reason `worker_contract_obsolete`, and the controller allocates a fresh graph for its task. Claimed Work and Work a delivery waits on are never touched, and a failure of the step leaves the queue unchanged without failing the run.
+Before it allocates a task, the controller checks that it can build the task file. When it cannot, for example because the upstream identity or base is not bound or the task has no frozen tracking-issue description, nothing is allocated or charged: the task is held with a pipeline alert until the pipeline code or what the task is built from changes. A launched task whose run never shows, or whose run ends without a usable Result, is recovered by the controller; see [Recovery and Retries]({{ '/operations/recovery/' | relative_url }}).
 
 ## What the planner reads
 
@@ -103,9 +95,9 @@ Plans stored under an older version stay readable. Version 4 also allows two opt
 
 ## Validation and publication of a plan
 
-- One `porting-out` artifact holds a schema-valid plan and proposal, bound to the task, contribution, revision, tracking-body digest, and complete path coverage.
-- Trusted pre-safe-output validation runs before native Completion.
-- A separate trusted record job resolves the exact Claim's verified Result from the gh-aw ledger, downloads only its authorized artifact, and revalidates it. It then publishes a bounded App-authored plan comment, or edits the contribution's existing one in place, and returns a `porting-publication` artifact for deterministic reconciliation.
+- The planner finishes by uploading one `porting-out` artifact with `upload_artifact`, or by staging `report_incomplete` and uploading nothing. The artifact holds a schema-valid plan and proposal, bound to the task, contribution, revision, tracking-body digest, and complete path coverage.
+- Before the plan is uploaded, the pre-steps of the `safe_outputs` job check out the control repository, resolve the task of the run ("Resolve the task of the run for the completeness gate", a step of the pipeline), and run `plan_gate` on the staged plan ("Require complete research before the plan is uploaded"). Nothing staged means no plan is uploaded.
+- A separate trusted `record` job runs only when `safe_outputs` succeeded and reported exactly one upload. It resolves the run's Result with `python -m run_result`, which requires exactly one unexpired artifact named exactly `porting-out` of this run at attempt 1, downloads it by id, verifies its SHA-256 digest from the Actions API, and resolves the task again from the inputs. It then revalidates the plan with `plan_gate`. It then publishes a bounded App-authored plan comment, or edits the contribution's existing one in place, and returns a `porting-publication` artifact for deterministic reconciliation.
 
 ## The plan comment
 

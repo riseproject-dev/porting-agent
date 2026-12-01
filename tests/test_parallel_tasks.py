@@ -1,9 +1,9 @@
 # SPDX-FileCopyrightText: 2026 The RISE Project
 # SPDX-License-Identifier: MIT
-"""Planner and worker runs execute in parallel, limited by the queue and the
-runners: the controller allocates every contribution that is due, one task
-each, the dispatcher stages and launches them all in one run, and their
-Results fold in the same tick."""
+"""Planner and worker runs execute in parallel, limited by the controller's cap
+and the runners: the controller allocates every contribution that is due, one
+task each, launches one run for each of them, and their Results fold in the
+same tick."""
 
 from __future__ import annotations
 
@@ -14,7 +14,6 @@ from pathlib import Path
 
 import capacity
 import controller
-import queue_policy
 import reconcile
 import tasks
 from common import load_policy
@@ -34,17 +33,10 @@ def due(n: int) -> dict:
 
 
 class TestParallelTasks(unittest.TestCase):
-    def test_the_cap_on_tasks_in_flight_is_the_queues_open_claim_limit(self):
-        """`coding_workers` is the number of open Claims the queue admits, so
-        the controller never allocates what the queue would leave unclaimed,
-        and the dispatcher can launch every task it stages."""
-        pool = queue_policy.load_compiled()["pools"]["default"]
-        workers = load_policy()["concurrency"]["coding_workers"]
-        self.assertEqual(workers, pool["logical_limit"])
-        self.assertEqual(workers, pool["native_limit"])
-        self.assertLessEqual(workers, queue_policy.load_dispatch_budget())
+    def test_the_cap_on_runs_in_flight_is_the_policy(self):
+        self.assertEqual(load_policy()["concurrency"]["coding_workers"], 16)
 
-    def test_two_contributions_due_together_get_tasks_one_dispatcher_run_and_both_fold(self):
+    def test_two_contributions_due_together_get_a_run_each_and_both_fold(self):
         pol = policy(read_only=False)
         records = {f"c{n}": due(n) for n in (1, 2)}
         # A third contribution already holds a task: it gets nothing.
@@ -53,7 +45,7 @@ class TestParallelTasks(unittest.TestCase):
         busy["active_task"] = {"dedupe_key": "example--busy/9@g0.r1:development_patch",
                                "task": "development_patch", "revision": 1, "generation": 0,
                                "attempt": 1, "requested_at": T.isoformat(),
-                               "deadline_at": T.isoformat(), "dispatched_run_id": None,
+                               "deadline_at": T.isoformat(), "launched_at": None,
                                "reason_ids": [], "feedback_evidence_ids": []}
         records["busy"] = busy
         res = controller.tick(contributions=copy.deepcopy(records), operations={}, consumed={},
@@ -65,18 +57,11 @@ class TestParallelTasks(unittest.TestCase):
         self.assertEqual(len(res.requested_effects), 2)
         self.assertEqual({e["type"] for e in res.requested_effects}, {"submit_task"})
         claimed = {r["contribution_id"]: r for k, r in res.staged if k == "contributions"}
-        # 2. The dispatcher stages both and asks for one Claim and one run each.
-        nodes = [tasks.node(tasks.request_from_active(claimed[cid]), claimed[cid],
-                            control_repo_id="123", allowed_paths=[])
-                 for cid in sorted(selected)]
-        staged_plan = tasks.plan(nodes)
-        self.assertEqual(len(staged_plan["nodes"]), 2)
-        self.assertEqual(staged_plan["dispatch"],
-                         {"pool": "default", "max_claims": 2, "max_dispatches": 2})
-        self.assertEqual({n["worker_profile"] for n in nodes}, {"planner"})
-        # ... and the controller launches that one dispatcher once for both.
-        text = (ROOT / ".github/workflows/controller.yml").read_text()
-        self.assertEqual(text.count("gh workflow run dispatcher.lock.yml"), 1)
+        # 2. One planner run is launched for each of them.
+        launches = [tasks.launch(tasks.request_from_active(claimed[cid]))
+                    for cid in sorted(selected)]
+        self.assertEqual({item["workflow"] for item in launches}, {"planner.lock.yml"})
+        self.assertEqual(len({item["task_id"] for item in launches}), 2)
         # 3. Both Results fold in one tick.
         pubs = []
         for n, cid in enumerate(sorted(selected), start=1):

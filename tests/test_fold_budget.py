@@ -13,9 +13,8 @@ from unittest import mock
 import capacity
 import controller
 import reconcile
-import tasks
 from common import canonical_json
-from tests.helpers import contribution, policy, result_missing
+from tests.helpers import contribution, ended_without_result, policy
 from tests.test_plan_gate import plan
 
 T = datetime(2026, 11, 20, 12, tzinfo=timezone.utc)
@@ -29,7 +28,7 @@ def planning(n: int) -> tuple[dict, dict]:
     key = f"{cid}@g0.r0:planning"
     rec["active_task"] = {"dedupe_key": key, "task": "planning", "revision": 0,
                           "requested_at": NOW, "deadline_at": NOW, "generation": 0, "attempt": 1,
-                          "dispatched_run_id": None, "reason_ids": [], "feedback_evidence_ids": []}
+                          "launched_at": None, "reason_ids": [], "feedback_evidence_ids": []}
     research = plan()
     research["contribution_id"] = cid
     pub = {"status": "planning", "task": {"contribution_id": cid, "revision": 0,
@@ -40,7 +39,7 @@ def planning(n: int) -> tuple[dict, dict]:
     return rec, pub
 
 
-def tick(records: dict, pubs: list[dict], *, limit: int | None = None, queue=None, results=None):
+def tick(records: dict, pubs: list[dict], *, limit: int | None = None, runs=None, readings=None):
     pol = policy(read_only=False)
     if limit is not None:
         pol["storage"] = dict(pol["storage"], max_commit_bytes=limit)
@@ -50,8 +49,7 @@ def tick(records: dict, pubs: list[dict], *, limit: int | None = None, queue=Non
             mock.patch.object(reconcile, "FOLD_MARGIN_BYTES", 0):
         return reconcile.tick(None, snap, policy=pol, now=T, publications=pubs,
                               pressure=capacity.Pressure(ok=True), observe=False,
-                              queue_works=queue, work_results=results,
-                              dispatcher_runs=None if queue is None else [])
+                              task_runs=runs, run_readings=readings)
 
 
 def committed(out) -> dict[str, dict]:
@@ -104,17 +102,18 @@ class TestFoldBudget(unittest.TestCase):
         out = tick(copy.deepcopy({"c1": self.records["c1"]}), [self.pubs[0]], limit=1)
         self.assertEqual(committed(out)["example--proj1/12"]["phase"], "provisioning")
 
-    def test_a_deferred_result_charges_nothing_in_dispatch_recovery(self):
+    def test_a_deferred_result_charges_nothing_in_task_recovery(self):
         limit = int(self.one * 2.6)
-        graphs = [tasks.graph_id(r["active_task"]["dedupe_key"]) for r in self.records.values()]
-        queue = {graph: "completed" for graph in graphs}
-        results = result_missing(*graphs)
-        # With no Result collected, each task is terminal without one and the
+        records = copy.deepcopy(self.records)
+        for record in records.values():
+            record["active_task"]["launched_at"] = NOW
+        runs, readings = ended_without_result(
+            *[r["active_task"]["dedupe_key"] for r in records.values()])
+        # With no Result collected, each task ended without one and the
         # table decides it: the control of what a deferred task is spared.
-        control = tick(copy.deepcopy(self.records), [], queue=queue, results=results)
+        control = tick(copy.deepcopy(records), [], runs=runs, readings=readings)
         self.assertEqual(len([r for k, r in control.staged if k == "events"]), 3)
-        out = tick(copy.deepcopy(self.records), self.pubs, limit=limit, queue=queue,
-                   results=results)
+        out = tick(copy.deepcopy(records), self.pubs, limit=limit, runs=runs, readings=readings)
         deferred = [p["contribution"] for p in out.report["publications"] if "deferred" in p]
         self.assertEqual(len(deferred), 1)
         events = [r for k, r in out.staged if k == "events"

@@ -194,9 +194,9 @@ class TestExactHeadCiReconciliation(unittest.TestCase):
                            name="riseproject-upstreaming/ciso8601", head_sha=self.HEAD,
                            pr_number=1)
         rec["proposal_artifact"] = {
-            "work_id": "work", "claim_id": "claim", "artifact_id": 14748243901,
+            "artifact_id": 14748243901,
             "name": "porting-out", "digest": "sha256:" + "0" * 64,
-            "run_id": "45006566517", "result_commit": "result", "outcome": "published",
+            "run_id": "45006566517", "outcome": "published",
         }
         rec["plan_evidence_id"] = "plan-closeio--ciso8601--1-r2"
         rec["pending_feedback_evidence_ids"] = []
@@ -261,7 +261,7 @@ class TestExactHeadCiReconciliation(unittest.TestCase):
             "dedupe_key": "closeio--ciso8601/1@5:development_repair",
             "task": "development_repair", "revision": 5, "attempt": 1,
             "requested_at": NOW, "deadline_at": "2026-11-18T18:00:00+00:00",
-            "dispatched_run_id": None,
+            "launched_at": None,
             "reason_ids": ["rehearsal-closeio--ciso8601--1-r3-44982902579",
                            "plan-closeio--ciso8601--1-r2"], "generation": 0, "feedback_evidence_ids": []
         }
@@ -819,7 +819,7 @@ class TestTick(unittest.TestCase):
 
         active = contribution(phase="planning", activity="agent_running")
         active["active_task"] = {"dedupe_key": "k", "task": "planning", "revision": 0,
-                                 "requested_at": NOW, "deadline_at": NOW, "generation": 0, "attempt": 1, "dispatched_run_id": None, "reason_ids": [], "feedback_evidence_ids": []}
+                                 "requested_at": NOW, "deadline_at": NOW, "generation": 0, "attempt": 1, "launched_at": None, "reason_ids": [], "feedback_evidence_ids": []}
         tick = controller.tick(contributions={"c": active}, operations={}, consumed={}, projects={},
                                policy=policy(), inputs=controller.Inputs(now=T,
                                tracking_issues={raw["number"]: raw}, pressure=capacity.Pressure(ok=True)))
@@ -899,7 +899,6 @@ class TestTick(unittest.TestCase):
                               policy=policy(), inputs=controller.Inputs(now=T, pressure=capacity.Pressure(ok=True)))
         self.assertEqual(len(res.requested_effects), 1)
         eff = res.requested_effects[0]
-        self.assertEqual(eff["effect_contract"]["ref"], "riscv64-dev")
         self.assertEqual(eff["expected_head"], SHA_A)
 
     def test_repair_carries_pending_review_and_latest_ci_evidence(self):
@@ -958,7 +957,7 @@ class TestTick(unittest.TestCase):
         from tests.test_plan_gate import plan
         rec = contribution(phase="planning", activity="agent_running")
         rec["active_task"] = {"dedupe_key": "k", "task": "planning", "revision": 0,
-                              "requested_at": NOW, "deadline_at": NOW, "generation": 0, "attempt": 1, "dispatched_run_id": None, "reason_ids": [], "feedback_evidence_ids": []}
+                              "requested_at": NOW, "deadline_at": NOW, "generation": 0, "attempt": 1, "launched_at": None, "reason_ids": [], "feedback_evidence_ids": []}
         pub = {"status": "planning", "task": {"contribution_id": rec["contribution_id"], "revision": 0,
                                                 "generation": 0, "dedupe_key": "k"},
                "worker_run_id": "7", "publication_artifact_id": 3,
@@ -1013,7 +1012,7 @@ class TestTick(unittest.TestCase):
         refreshed["phase"] = "planning"
         refreshed["activity"] = "agent_running"
         refreshed["active_task"] = {"dedupe_key": "refresh", "task": "planning",
-                                    "revision": 8, "requested_at": NOW, "deadline_at": NOW, "generation": 0, "attempt": 1, "dispatched_run_id": None, "reason_ids": [], "feedback_evidence_ids": []}
+                                    "revision": 8, "requested_at": NOW, "deadline_at": NOW, "generation": 0, "attempt": 1, "launched_at": None, "reason_ids": [], "feedback_evidence_ids": []}
         pub = {"status": "planning",
                "task": {"contribution_id": rec["contribution_id"], "revision": 8,
                         "generation": 0, "dedupe_key": "refresh"},
@@ -1043,7 +1042,7 @@ class TestTick(unittest.TestCase):
         from tests.test_plan_gate import plan
         rec = contribution(phase="planning", activity="agent_running")
         rec["active_task"] = {"dedupe_key": "k", "task": "planning", "revision": 0,
-                              "requested_at": NOW, "deadline_at": NOW, "generation": 0, "attempt": 1, "dispatched_run_id": None, "reason_ids": [], "feedback_evidence_ids": []}
+                              "requested_at": NOW, "deadline_at": NOW, "generation": 0, "attempt": 1, "launched_at": None, "reason_ids": [], "feedback_evidence_ids": []}
         research = plan()
         research["proposal"].update(decision="park", admission_class=None, allowed_paths=[],
                                     rationale="No concrete upstream patch is currently actionable; retain verified evidence and wait for a new prerequisite.")
@@ -1098,7 +1097,7 @@ class TestTick(unittest.TestCase):
                                 inputs=controller.Inputs(now=T, upstream_snapshots={
                                     "example/proj": {"repository_id": 99, "base_ref": "main",
                                                      "base_sha": "a" * 40}}))
-        self.assertEqual(later.requested_effects[0]["effect_contract"], {"kind": "none"})
+        self.assertEqual(later.requested_effects[0]["task"], "planning")
 
     def test_task_waits_for_a_bound_upstream_identity(self):
         # Every row that allocates a task is guarded by the bound upstream
@@ -2111,8 +2110,8 @@ class TestBaseBranchUnavailable(unittest.TestCase):
 
     def test_a_wait_with_another_pending_action_does_not_follow_the_rename(self):
         rec = self.reviewing("waiting_human", pending_human_action={
-            "kind": "dispatch_failed", "requested_at": NOW, "reminded_at": None,
-            "escalated_at": None, "counter": "dispatch_recovery"})
+            "kind": "task_failed", "requested_at": NOW, "reminded_at": None,
+            "escalated_at": None, "counter": "task_recovery"})
         snapshot = collect.upstream_snapshots(self.renamed_api(), [rec], [],
                                               policy())["example/proj"]
         self.assertIn("pr_base", snapshot)
@@ -2120,7 +2119,7 @@ class TestBaseBranchUnavailable(unittest.TestCase):
         self.assertEqual(self.events(res), [])
         final = self.final(res, rec)
         self.assertEqual(engine.state_key(final), "upstream_review.waiting_human")
-        self.assertEqual(final["pending_human_action"]["kind"], "dispatch_failed")
+        self.assertEqual(final["pending_human_action"]["kind"], "task_failed")
         self.assertEqual(final["upstream"]["base_ref"], "master")
 
     def test_the_handoff_wait_with_a_recorded_pr_offers_no_restart(self):

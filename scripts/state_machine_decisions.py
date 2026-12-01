@@ -213,11 +213,12 @@ DECISIONS: tuple[Item, ...] = (
                      ("development.waiting_human", "resume_development")),
     ),
     Item(
-        "Dispatch and task recovery exhaustion targets",
-        "Whether dispatch exhaustion and task exhaustion lead to the same place.",
-        "Both wait for a human: the exhaustion of `dispatch_recovery` leads to the phase's "
-        "`waiting_human` in planning, development, and upstream review, like the exhaustion of "
-        "`task_recovery` (one row, `exhaust_recovery`). An "
+        "Launch and task recovery exhaustion targets",
+        "Whether a run that never started and a run without a Result lead to the same place.",
+        "Both wait for a human: a task whose run never started is recovered like one whose "
+        "run ended without a usable Result, within `task_recovery`, and its exhaustion leads "
+        "to the phase's `waiting_human` in planning, development, and upstream review (one "
+        "row, `exhaust_recovery`). An "
         "observed development PR that does not match the record takes `record_pr_mismatch` to "
         "`development.waiting_human`.",
         ("development.agent_running", "development.waiting_ci", "development.waiting_human"),
@@ -384,8 +385,7 @@ DECISIONS: tuple[Item, ...] = (
         "budgets share `retries.infrastructure_per_head_failure`. The reminder interval reads "
         "`human_sla_business_days.reminder`. Each Result records its token usage in the events.",
         ("planning.idle", "planning.agent_running", "planning.waiting_human"),
-        edges=(("planning.agent_running", "retry_dispatch"),
-               ("planning.agent_running", "allocate_task_retry"),
+        edges=(("planning.agent_running", "allocate_task_retry"),
                ("planning.agent_running", "reject_plan"),
                ("planning.agent_running", "exhaust_recovery"),
                ("planning.waiting_human", "record_reminder")),
@@ -824,14 +824,13 @@ FURTHER_CHANGES: tuple[Item, ...] = (
         "matches only a head that is that very commit; "
         "they take a reduced form, every section kept, before any of the owner's steering is "
         "folded, and everything else gives way first, oldest first. The task file of the task "
-        "(`task` evidence, committed with it) names it by SHA-256, the queue payload names the "
-        "task file by pinned commit and SHA-256, and a trusted pre-agent step fetches and "
-        "verifies both; the "
-        "dispatcher defers a task whose history or task file is not committed yet, and dispatch "
-        "recovery charges nothing for it for two hours, after which a history or task file "
-        "never recorded ends in the human wait of `exhaust_recovery`, whose entry says so; the "
-        "tick that records a late history or task file launches the dispatcher. No record "
-        "field changes.",
+        "(`task` evidence, committed with it) names it by SHA-256, the run of the task is "
+        "launched with the evidence id of the task file, and a trusted pre-agent step reads "
+        "both at the commit the run runs and verifies them; the "
+        "run of a task is not launched until its history and task file are committed, which "
+        "charges nothing, and a task still without them two hours after its request is "
+        "reported with an alert; the tick that records a late history or task file launches "
+        "the run. No record field changes.",
         ("development.agent_running", "development.waiting_ci",
          "handoff.agent_running", "handoff.building_upstream_branch"),
         edges=(("development.agent_running", "record_publish_success"),
@@ -867,7 +866,7 @@ FURTHER_CHANGES: tuple[Item, ...] = (
         "digest. All of this text is untrusted: redacted, bounded, never rendered on the "
         "tracking issue or the status page, and given to agents as a data file separate from "
         "their instructions. If GitHub cannot be read for it, the task is allocated and its "
-        "history waits: the dispatcher defers it and later ticks read again, and once the "
+        "history waits: its run is not launched and later ticks read again, and once the "
         "task has waited an hour from its committed request the lists that still fail are "
         "read without, with an alert. A list GitHub answers as gone or not accessible (404, "
         "410 or 451) is named as unreadable in the history at once, which no retry would "
@@ -1114,7 +1113,7 @@ FURTHER_CHANGES: tuple[Item, ...] = (
     ),
     Item(
         "The counter a failed task recovery names",
-        "Which counter `exhaust_recovery` names for a task graph terminal without a usable "
+        "Which counter `exhaust_recovery` names for a task whose run ended without a usable "
         "Result when both of its budgets are spent.",
         "`pending_human_action.counter` names `task_total` when that budget is exhausted, also "
         "when `task_recovery` is exhausted too, and `task_recovery` otherwise. A resume starts "
@@ -1509,13 +1508,14 @@ FURTHER_CHANGES: tuple[Item, ...] = (
                      ("development.agent_running", "record_late_effect")),
     ),
     Item(
-        "An allocation that names a spent task graph",
-        "What happens when a row that keeps the revision allocates a task whose graph already "
-        "returned a Result or is terminal in the queue?",
-        "That task is \"the task graph is terminal without a usable Result\": the allocation "
-        "row is taken, and then `allocate_task_retry` or `exhaust_recovery` in the same "
-        "tick. The allocation charges `task_total` (and its own budgets), and the fresh graph "
-        "charges `task_recovery` and `task_total` again; the spent graph is never submitted.",
+        "An allocation that names a spent task",
+        "What happens when a row that keeps the revision allocates a task that already "
+        "returned a Result or has a run?",
+        "That task is \"the run of the task ended, or never started, without a usable "
+        "Result\": the allocation row is taken, and then `allocate_task_retry` or "
+        "`exhaust_recovery` in the same tick. The allocation charges `task_total` (and its "
+        "own budgets), and the fresh task charges `task_recovery` and `task_total` again; the "
+        "spent task is never launched again.",
         ("development.fix_needed", "development.agent_running", "development.waiting_human"),
         edges=(("development.fix_needed", "request_repair"),
                ("development.agent_running", "allocate_task_retry"),
@@ -1523,30 +1523,28 @@ FURTHER_CHANGES: tuple[Item, ...] = (
         highlighted=(("development.agent_running", "allocate_task_retry"),),
     ),
     Item(
-        "What `dispatch_recovery` counts and a launch that shows no run",
-        "Which dispatcher runs does `dispatch_recovery` count, and what happens to a launch "
-        "that never shows up as a run?",
-        "It counts the dispatcher runs created since the task was requested, or since its "
-        "history was recorded or the queue's retry time (`retry_not_before`) when later; every "
-        "counted run has ended. Each ended run is decided once: `retry_dispatch` records the "
-        "run it decided in `active_task.dispatched_run_id` as an effect of the row, and "
-        "`exhaust_recovery` is taken once the count reaches the limit "
-        "(`retries.infrastructure_per_head_failure` plus one). A dispatcher launch that never "
-        "shows up as a run is launched again at once and then on every tick until a run shows "
-        "up, without a row and without a charge, also for a queue retry once its backoff has "
-        "passed: such a launch is lost to the control plane, not to the task. The launch step "
-        "of the controller ends only once its run is listed, and the launches are serialized, "
-        "so a run launched by an earlier tick is always listed, and a dispatcher run still in "
-        "flight, whenever it was created, is waited for. A task whose `retry_not_before` is not representable "
-        "is left out of the retries and reported.",
+        "A launch that shows no run",
+        "How does the controller launch the run of a task, and what happens to a launch that "
+        "never shows up as a run?",
+        "The controller launches one planner or worker run per task with a plain "
+        "`workflow_dispatch` whose inputs name the contribution, the task id, the revision and "
+        "the evidence id of the task file. It records the launch beside the rows "
+        "(`task_launched`, `active_task.launched_at`) in the state commit and launches the run "
+        "after that commit; the run is named by the task id (`run-name`), so the controller "
+        "finds it in the listing of the planner and worker runs, and its Result by its run "
+        "id. A launched task whose run is not listed 30 minutes after the launch "
+        "(`lifecycle.TASK_RUN_START_MINUTES`) is a task whose run never started: it is "
+        "recovered like a run that ended without a usable Result, by `allocate_task_retry` "
+        "within `task_recovery` and `task_total`, and by `exhaust_recovery` once they are "
+        "spent. There is no separate launch budget.",
         ("development.agent_running", "development.waiting_human"),
-        edges=(("development.agent_running", "retry_dispatch"),
+        edges=(("development.agent_running", "allocate_task_retry"),
                ("development.agent_running", "exhaust_recovery")),
-        highlighted=(("development.agent_running", "retry_dispatch"),),
+        highlighted=(("development.agent_running", "allocate_task_retry"),),
     ),
     Item(
         "A failure of the pipeline before the agent is not charged to the task",
-        "What happens to a task whose last Claim failed before its agent ran, for a step that "
+        "What happens to a task whose run failed before its agent ran, for a step that "
         "does not depend on the contribution?",
         "The failure is the pipeline's, not the task's, so none of the budgets of the task is "
         "charged. A run is such a failure when it concluded `failure` and its `activation` job "
@@ -1556,18 +1554,16 @@ FURTHER_CHANGES: tuple[Item, ...] = (
         "reproduction image). A cancelled or timed-out run, a lost runner, a failed agent and a "
         "failed contribution step are the task's. The failure carries the version of the "
         "pipeline code the run ran, the one the controller resumes its own stop at. While that "
-        "is the version running now, an available task with a retry, a cancelled graph and a "
-        "dispatcher run that ended without claiming are held: nothing is launched, staged or "
+        "is the version running now, the task is held: nothing is launched, staged or "
         "charged, and an alert and a warning say why. A transient failure heals by itself: the "
         "task is launched again free by the first controller run after 30 minutes, 2 hours and "
         "8 hours at one version of the code, and then stays held. Once the pipeline code changes, or a "
-        "human launches the controller, a retry and a dispatcher are launched again, and a "
-        "cancelled graph takes `reallocate_after_pipeline_failure`, which allocates a fresh "
-        "graph at the next revision and charges nothing, so `task_recovery`, `task_total` and "
-        "the attempts counted so far are unchanged. `allocate_task_retry` and "
-        "`exhaust_recovery` are refused for such a failure. The record stays in its state "
-        "instead of pausing: a pause clears the task while the queue still holds it available, "
-        "and its resume would charge the repair again.",
+        "human launches the controller, the task takes `reallocate_after_pipeline_failure`, "
+        "which allocates a fresh task at the next revision and charges nothing, so "
+        "`task_recovery`, `task_total` and the attempts counted so far are unchanged. "
+        "`allocate_task_retry` and `exhaust_recovery` are refused for such a failure. The "
+        "record stays in its state instead of pausing: a pause clears the task, and its "
+        "resume would charge the repair again.",
         ("development.agent_running",),
         edges=(("development.agent_running", "allocate_task_retry"),
                ("development.agent_running", "reallocate_after_pipeline_failure")),
@@ -2038,8 +2034,7 @@ FURTHER_CHANGES: tuple[Item, ...] = (
         "the cause. `exhaust_dispatch_recovery`, `exhaust_work_recovery` and "
         "`exhaust_publish_recovery` are `exhaust_recovery`, one row per state for the "
         "recovery budgets of the failures that can occur there: the caller establishes the "
-        "failure (a lost dispatch, a task graph terminal without a usable Result, a failed "
-        "publication), and the engine derives the pending action and the counter from it "
+        "failure (a task whose run ended without a usable Result, a failed publication), and the engine derives the pending action and the counter from it "
         "(`engine.recovery_exhaustion`); the set `pending_human_action=a|b` names the actions "
         "it may record, and `pending_publication.exhausted` is set only while a publication is "
         "pending (`lifecycle.QUALIFIED_SETS`). It is a tick row; the exhaustion of "
@@ -2064,31 +2059,27 @@ FURTHER_CHANGES: tuple[Item, ...] = (
                      ("development.waiting_human", "resume_upstream_read")),
     ),
     Item(
-        "The task of a task is a file in the state, and the queue carries a reference",
-        "How does a task whose task outgrows the payload of the work queue reach its agent, "
-        "and who pays for a dispatch that never reached the queue (the owner's decision of "
-        "2026-11-24)?",
+        "The task of a task is a file in the state, and its run is launched with its id",
+        "How does a task reach its agent, and who pays for a run that never starts (the "
+        "owner's decisions of 2026-11-24 and 2026-12-01)?",
         "The owner's decision: everything the agents need is committed by the controller into "
-        "`.state` as one task file (addressed by the task id, pinned by commit and SHA-256), and the gh-aw queue payload keeps only "
-        "a fixed-size reference to it (repository, commit, path, SHA-256, plus what gh-aw "
-        "needs: the task kind, the dedupe key, the resource scope and the effect contract). "
-        "The controller commits the file (`task` evidence, derived from the task id) in the "
-        "commit that records the task and its history, so the dispatcher defers a task "
-        "without it and every reader resolves the reference (`task_file.resolve`) and gets "
-        "the payload it always had. The controller builds the task and the payload before "
-        "it takes a row that requests a task, and takes none when it cannot: it is a failure of "
-        "the pipeline, held with an alert, never charged to the contribution. A wait with "
-        "`dispatch_failed` takes `rearm_dispatch` once the pipeline code is not the version "
-        "it failed at (the version is recorded by `exhaust_recovery`, so it resumes once per "
-        "version), and the row gives back the budgets the lost allocation charged "
-        "(`Effects.credits`, `active_task.charged`, `pending_human_action.credit`). No new "
-        "verb, state or flag.",
+        "`.state` as one task file (addressed by the task id), and the controller launches "
+        "the planner or worker run of the task directly, with the contribution, the task id, "
+        "the revision and the evidence id of the task file as its dispatch inputs. The "
+        "controller commits the file (`task` evidence, derived from the task id) in the "
+        "commit that records the task and its history, launches the run only once both are "
+        "committed, and every reader resolves the task from the inputs (`task_file.resolve`) "
+        "at the commit the run runs. The controller builds the task before it takes a row "
+        "that requests a task, and takes none when it cannot: it is a failure of the "
+        "pipeline, held with an alert, never charged to the contribution. A run that never "
+        "starts is recovered within `task_recovery` like a run that ends without a usable "
+        "Result. No new verb, state or flag.",
         ("development.fix_needed", "development.agent_running", "development.waiting_human"),
         edges=(("development.fix_needed", "request_patch"),
-               ("development.agent_running", "exhaust_recovery"),
-               ("development.waiting_human", "rearm_dispatch")),
-        highlighted=(("development.agent_running", "exhaust_recovery"),
-                     ("development.waiting_human", "rearm_dispatch")),
+               ("development.agent_running", "allocate_task_retry"),
+               ("development.agent_running", "exhaust_recovery")),
+        highlighted=(("development.agent_running", "allocate_task_retry"),
+                     ("development.agent_running", "exhaust_recovery")),
     ),
     Item(
         "Development and review run in one workflow",
@@ -2392,8 +2383,8 @@ SETTLED_OPEN_ITEMS: tuple[Item, ...] = (
     Item(
         "The revision rule as checked",
         "Which rows count as invalidating requested or approved work.",
-        "The rule stays derived from the effects: a resume, a generation bump, a fresh task "
-        "graph, a change of scope, feedback, refresh, handoff request, approval, or clean head, "
+        "The rule stays derived from the effects: a resume, a generation bump, a fresh task, "
+        "a change of scope, feedback, refresh, handoff request, approval, or clean head, "
         "a recorded head change (observed, or read back by a Result), and a rejected Result "
         "after which the same task is due again. "
         "Under it `replan_development` bumps and `park_planning` does not, because a park "
@@ -2412,7 +2403,7 @@ SETTLED_OPEN_ITEMS: tuple[Item, ...] = (
         "no exception: every exhaustion that leads to a human wait names its counter in "
         "`pending_human_action.counter`, and every resume from that wait starts exactly that "
         "counter again. This holds for the budgets spent on infrastructure failures too: "
-        "`dispatch_recovery`, `task_recovery`, `publish_recovery`, `operation_launch`, "
+        "`task_recovery`, `publish_recovery`, `operation_launch`, "
         "`upstream_branch`, `submission_comment`, and "
         "`interrupted_reruns`. `require_provisioning_intervention` names `operation_launch` "
         "when that budget is the cause and no counter for its other causes. `resume_stale` "
@@ -2475,7 +2466,7 @@ SETTLED_OPEN_ITEMS: tuple[Item, ...] = (
         "both `development.waiting_human` and `handoff.waiting_human`. The pending actions of "
         "the handoff wait are `upstream_branch_failed`, `upstream_branch_blocked`, "
         "`submission_comment_failed`, `ci_interrupted`, and those of the rewrite task "
-        "(`task_budget_exhausted`, `dispatch_failed`, `task_failed`). An exhaustion names its "
+        "(`task_budget_exhausted`, `task_failed`). An exhaustion names its "
         "counter in `pending_human_action.counter`.",
         ("handoff.building_upstream_branch", "handoff.waiting_ci",
          "handoff.preparing_submission", "handoff.waiting_human"),
@@ -2523,7 +2514,7 @@ SETTLED_OPEN_ITEMS: tuple[Item, ...] = (
         "`replan_development`, `record_head_change`, and both refresh verbs keep the pending "
         "feedback, and every resume that requests a task again keeps the pending feedback; "
         "`resume_upstream_review` is the one resume that clears it, because a human answered "
-        "it. A fresh task graph and a publish retry carry the same ids. A task "
+        "it. A fresh task and a publish retry carry the same ids. A task "
         "that carries feedback cannot take `request_ci_rerun`: that outcome counts as "
         "`reject_patch_proposal`. The check verifies each of these.",
         ("development.fix_needed", "development.agent_running", "development.waiting_ci"),
@@ -2661,7 +2652,7 @@ SETTLED_OPEN_ITEMS: tuple[Item, ...] = (
         "Trusted CI rerun",
         "Which credential reruns the jobs of a fork's workflow run, how a rerun is recorded, "
         "and which row applies when it fails.",
-        "No new workflow and nothing in the dispatcher. A failure the repair worker reports not "
+        "No new workflow. A failure the repair worker reports not "
         "caused by the patch (`no_change`) is rerun by the trusted publication job of the "
         "worker run, or of its publish-only retry, with a token for the one verified fork that "
         "carries only `actions: write`, bound to the exact head and attempt. Interrupted CI is "
@@ -2726,7 +2717,7 @@ SETTLED_OPEN_ITEMS: tuple[Item, ...] = (
         "`development.agent_running`.",
         "In development, an uncertain Result is a failed publication, exactly as in upstream "
         "review: it takes `schedule_publish_retry` (or `exhaust_recovery`), which clears "
-        "the task and holds the Result, so no task recovery takes its completed graph. "
+        "the task and holds the Result, so no task recovery takes its completed run. "
         "`record_publish_success` is taken only when the publication is confirmed: by a "
         "`published` Result (its own operation confirmed), by the publish-only retry reading "
         "back the head the lost push left (it confirms the open operation of the earlier "
@@ -2818,24 +2809,22 @@ SETTLED_OPEN_ITEMS: tuple[Item, ...] = (
                      ("development.waiting_ci", "return_for_feedback")),
     ),
     Item(
-        "Result of a completed task graph",
-        "When a task graph that the queue reports completed is terminal without a usable "
-        "Result. The graph becomes completed in the `safe_outputs` job of the worker, before "
-        "its `publish` job uploads the `porting-publication` artifact, and `task_recovery` "
-        "allows a single retry, so a tick between the two retried healthy tasks and the Result "
-        "that arrived later was recorded as late.",
-        "A cancelled graph is terminal without a usable Result at once: the publish job runs "
-        "only for a completed outcome. A completed graph is when a publication collected in "
-        "the tick names the task and left it requested, when the worker run the queue bound to "
-        "it (`queue_result.work_runs`) ended or is gone without an unexpired "
-        "`porting-publication` artifact, when the queue binds no run to it, or when the "
-        "artifact of the ended run was not collected within 60 minutes of the end of the run. "
-        "While the run has not ended, or was not read in the tick, nothing is decided and "
-        "nothing is charged: the wait is derived from the queue and the run each tick, with no "
-        "new state, flag, record field or deadline, and GitHub's job timeouts bound it. The "
-        "event of `allocate_task_retry` or `exhaust_recovery` names `worker_run`, "
-        "`run_conclusion` and `result`. A Result collected after the retry still takes "
-        "`record_late_effect`. The same reading applies in `planning.agent_running` and "
+        "Result of a completed run",
+        "When the completed run of a task is without a usable Result. The run completes once "
+        "its `publish` (or `record`) job uploaded the `porting-publication` artifact, and "
+        "`task_recovery` allows a single retry, so a tick that read the run before its "
+        "artifact was collected must not retry a healthy task.",
+        "A completed run is without a usable Result when a publication collected in the tick "
+        "names the task and left it requested, when the run ended or is gone without an "
+        "unexpired `porting-publication` artifact, or when the artifact of the ended run was "
+        "not collected within 60 minutes of the end of the run. A launched task whose run is "
+        "not listed 30 minutes after the launch never started, and is recovered the same "
+        "way. While the run has not ended, or was not read in the tick, nothing is decided "
+        "and nothing is charged: the wait is derived from the run each tick, with no new "
+        "state, flag or deadline, and GitHub's job timeouts bound it. The event of "
+        "`allocate_task_retry` or `exhaust_recovery` names `worker_run`, `run_conclusion` "
+        "and `result`. A Result collected after the retry still takes `record_late_effect`. "
+        "The same reading applies in `planning.agent_running` and "
         "`upstream_review.agent_running`.",
         ("development.agent_running", "development.waiting_human", "handoff.agent_running",
          "handoff.waiting_human"),
@@ -3076,22 +3065,19 @@ SETTLED_OPEN_ITEMS: tuple[Item, ...] = (
                      ("development.waiting_ci", "launch_development_pr")),
     ),
     Item(
-        "Dispatch recovery with several tasks in flight",
-        "How does dispatch recovery decide a task when several contributions have a task in "
-        "flight and one dispatcher run stages them all?",
-        "The list of tasks to launch again was cut to `concurrency.coding_workers`, which "
-        "hid the others from the filter on held dispatches, and a task that a full pool left "
-        "unclaimed was charged a lost dispatch. Now every lost task is listed (the controller "
-        "launches one dispatcher for all of them), and while the replayed pool is at capacity "
-        "(open Claims or unreleased dispatches at the limit of the installed Policy) an absent "
-        "or unclaimed task waits without a row or a charge, with one free dispatcher launch when none ran within the wait (it releases stale reservations) and an alert after 2 hours. Every ended dispatcher "
-        "run created after a request still counts once against each task it left unclaimed, "
-        "which is sound because a run stages every ready task. No row, budget, or record "
-        "field changes.",
+        "Launches with several tasks in flight",
+        "How are the runs of several tasks launched when several contributions have a task "
+        "due?",
+        "The controller launches the run of every task whose task file is committed, oldest "
+        "request first, while fewer than `concurrency.coding_workers` planner and worker runs "
+        "are in flight: the runs the listing shows as not completed, and the launched tasks "
+        "whose run is not listed yet. A task left out by the cap waits, without a row or a "
+        "charge, and is launched by a later tick once a run ends. No row or budget changes; "
+        "the launch is recorded in `active_task.launched_at`.",
         ("development.agent_running", "development.waiting_human"),
-        edges=(("development.agent_running", "retry_dispatch"),
+        edges=(("development.agent_running", "allocate_task_retry"),
                ("development.agent_running", "exhaust_recovery")),
-        highlighted=(("development.agent_running", "retry_dispatch"),),
+        highlighted=(("development.agent_running", "allocate_task_retry"),),
     ),
     Item(
         "Several Results and write tasks in one tick",
@@ -3099,7 +3085,7 @@ SETTLED_OPEN_ITEMS: tuple[Item, ...] = (
         "The Results folded in one tick now share the state commit: the folds may stage at "
         "most the commit limit less the share of the histories and a margin, a Result that "
         "would pass it is deferred (its artifact is collected again by the next tick, and "
-        "dispatch recovery charges nothing meanwhile), and the first fold of a tick is always "
+        "task recovery charges nothing meanwhile), and the first fold of a tick is always "
         "taken. The collector lists the 100 newest runs of each workflow and does not "
         "download an artifact a record already holds as processed. Write tasks admitted in "
         "one tick count against the headroom of pending jobs, so several contributions due "
@@ -3114,34 +3100,28 @@ SETTLED_OPEN_ITEMS: tuple[Item, ...] = (
     ),
     Item(
         "The time a run waits for a runner is never charged",
-        "Is a task charged when its dispatcher or agent run never started a job?",
-        "A dispatcher run that had not completed after 60 minutes dropped out of the wait and "
-        "was decided as a lost dispatch, so a run that only queued for a runner charged "
-        "`dispatch_recovery`, and a run cancelled while it queued charged the task. A run "
-        "that started no job (none of its jobs has a runner or a step) is now a failure of "
-        "the pipeline: a dispatcher run past the 60 minute bound, and a dispatcher or agent "
-        "run that ended with no job started, whatever its conclusion; so is a dispatcher run that failed in "
-        "its safe_outputs job, where gh-aw refused what it staged. It is held and relaunched free after the "
-        "backoffs of the other failures of the pipeline (30 minutes, 2 hours, 8 hours, at "
-        "one version of the code), counts for no task, and a human or a change of the code "
-        "releases the hold. A run that started a job and did not end, or was cancelled after "
-        "it started, is decided as before. No row, budget, or record field changes.",
+        "Is a task charged when its run never started a job?",
+        "A planner or worker run that ended with no job started (none of its jobs has a "
+        "runner or a step), whatever its conclusion, is a failure of the pipeline. It is held "
+        "and relaunched free after the backoffs of the other failures of the pipeline (30 "
+        "minutes, 2 hours, 8 hours, at one version of the code), counts for no task, and a "
+        "human or a change of the code releases the hold. A run that started a job and did "
+        "not end, or was cancelled after it started, is decided as before. No row, budget, or "
+        "record field changes.",
         ("development.agent_running",),
-        edges=(("development.agent_running", "retry_dispatch"),
+        edges=(("development.agent_running", "allocate_task_retry"),
                ("development.agent_running", "reallocate_after_pipeline_failure")),
-        highlighted=(("development.agent_running", "retry_dispatch"),
-                     ("development.agent_running", "reallocate_after_pipeline_failure")),
+        highlighted=(("development.agent_running", "reallocate_after_pipeline_failure"),),
     ),
     Item(
         "Tasks run in parallel across contributions",
         "How many tasks may be in flight at once?",
         "`concurrency.coding_workers` was 1, so one task ran at a time across all "
-        "contributions. It is now 16, the open-Claim limit of the queue's pool (and its "
-        "`native_limit` and the dispatcher's dispatch budget; a test keeps them equal), so "
-        "the controller allocates every contribution that is due, one task each, the "
-        "dispatcher stages and launches them in one run, and their Results fold in the same "
-        "tick. The runners, and the queue's own limit, bound how many run at once. One task "
-        "per contribution, one writer per fork and the one fast-forward state commit do not "
+        "contributions. It is now 16, so the controller allocates every contribution that is "
+        "due, one task each, launches one run per task, and their Results fold in the same "
+        "tick. The controller counts the planner and worker runs in flight against it before "
+        "it launches another, and the runners bound how many run at once. One task per "
+        "contribution, one writer per fork and the one fast-forward state commit do not "
         "change. No row, budget, or record field changes.",
         ("planning.idle", "planning.agent_running", "development.fix_needed",
          "development.agent_running"),

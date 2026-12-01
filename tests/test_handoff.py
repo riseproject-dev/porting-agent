@@ -227,8 +227,7 @@ class World:
                                  ci_reruns=list(ci_reruns),
                                  handoff_runs=(None if handoff_runs is None
                                                else {op: 1 for op in handoff_runs}),
-                                 pressure=capacity.Pressure(ok=True), dispatcher_runs=[],
-                                 queue_works={})
+                                 pressure=capacity.Pressure(ok=True), task_runs=[])
         self.assertion_free(out)
         for kind, rec in out.staged:
             if kind == "contributions":
@@ -412,8 +411,8 @@ class TestLivePath(unittest.TestCase):
         # The rewrite task is uncredentialed and writes nothing; no operation
         # and nothing remote yet.
         [work] = out.report["requested_effects"]
-        self.assertEqual((work["task"], work["expected_head"], work["effect_contract"]),
-                         ("submission_rewrite", HEAD, {"kind": "none"}))
+        self.assertEqual((work["task"], work["expected_head"]),
+                         ("submission_rewrite", HEAD))
         self.assertEqual(world.record["active_task"]["reason_ids"], [PLAN, CI_EVIDENCE])
         self.assertEqual(out.report["handoff_requests"], [])
         self.assertIsNone(world.record["active_operation_id"])
@@ -1516,7 +1515,7 @@ class TestLockedWait(unittest.TestCase):
         world.record = take(
             world.record, "record_publish_success", policy=world.policy, now=T0,
             facts={"result_published"}, values={
-                "proposal_artifact": {"work_id": "w", "claim_id": "c", "artifact_id": 1,
+                "proposal_artifact": {"artifact_id": 1,
                                       "name": "n", "digest": "sha256:" + "0" * 64, "run_id": "1"},
                 "publication_operation_id": "op-x"}).record
         out = world.tick(at(31))
@@ -2764,7 +2763,7 @@ class TestUpstreamBranchWithGit(unittest.TestCase):
                                       "revision": 4, "evidence_ids": []}
         record["active_task"] = {"dedupe_key": "k", "task": "submission_rewrite", "generation": 0,
                                  "revision": 4, "attempt": 1, "requested_at": T0,
-                                 "deadline_at": T0, "dispatched_run_id": None, "reason_ids": [], "feedback_evidence_ids": []}
+                                 "deadline_at": T0, "launched_at": None, "reason_ids": [], "feedback_evidence_ids": []}
         record, staged = reconcile.fold_submission_rewrite(
             record, dict(checked, publication_artifact_id=77), now=T0, policy=policy(),
             worker_run_id="7001")

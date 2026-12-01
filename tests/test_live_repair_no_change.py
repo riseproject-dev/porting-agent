@@ -29,7 +29,6 @@ import commands
 import controller
 import engine
 import reconcile
-import tasks
 import worker_gate
 import worker_recovery
 from tests import helpers
@@ -52,10 +51,9 @@ REASONS = {
     "plan-closeio--ciso8601--1-r2": {
         "kind": "plan", "evidence_id": "plan-closeio--ciso8601--1-r2"},
 }
-DISPATCHERS = [
-    {"id": 45009921961, "created_at": "2026-11-22T09:55:57Z", "status": "completed"},
-    {"id": 45013187668, "created_at": "2026-11-22T10:35:26Z", "status": "completed"},
-]
+# The run listing of these ticks is not read: no task is launched or
+# recovered by them.
+RUNS_UNREAD = None
 
 
 def load(name):
@@ -99,7 +97,7 @@ def collected(temporary, artifact_ids):
     return reconcile._publication_outcomes(temporary)
 
 
-def tick(record, *, publications=(), queue_works=None, runs=None, now="2026-11-22T10:50:00+00:00"):
+def tick(record, *, publications=(), runs=None, now="2026-11-22T10:50:00+00:00"):
     observed = TestExactHeadCiReconciliation.snapshot(pending=False)
     with mock.patch("observe_ci.collect.branch_head", return_value={"head": HEAD}), \
          mock.patch("observe_ci.collect.development_review_feedback", return_value=None), \
@@ -114,8 +112,7 @@ def tick(record, *, publications=(), queue_works=None, runs=None, now="2026-11-2
             policy=policy(read_only=False),
             now=datetime.fromisoformat(now), publications=list(publications),
             pressure=capacity.Pressure(ok=True), issues=[], comments=[],
-            dispatcher_runs=runs, queue_works=queue_works,
-            work_results=helpers.completed_results(queue_works))
+            task_runs=runs)
 
 
 def final(output, original):
@@ -172,7 +169,7 @@ class TestNoChangeIsPreserved(unittest.TestCase):
                 self.assertFalse((directory / "recovered-worker-no-change").exists())
 
 
-class TestLiveWithdrawalNeedsQueueProof(unittest.TestCase):
+class TestLiveWithdrawalNeedsRunProof(unittest.TestCase):
     """Run 45012008778 withdrew r5 although its task was claimed (plan 12.3)."""
 
     def r5_requested(self):
@@ -184,11 +181,12 @@ class TestLiveWithdrawalNeedsQueueProof(unittest.TestCase):
             deadline_at="2026-11-22T15:55:37.891318+00:00"))
         return record
 
-    def test_claimed_task_with_null_dispatched_run_id_is_not_withdrawn(self):
+    def test_a_task_whose_run_is_in_flight_is_not_withdrawn(self):
         record = self.r5_requested()
-        self.assertIsNone(record["active_task"]["dispatched_run_id"])
-        output = tick(record, queue_works={tasks.graph_id(R5_KEY): "claimed"}, runs=DISPATCHERS,
-                      now="2026-11-22T10:21:30+00:00")
+        record["active_task"]["launched_at"] = record["active_task"]["requested_at"]
+        runs = [{"id": "45012008778", "name": R5_KEY, "status": "in_progress",
+                 "created_at": "2026-11-22T09:56:00Z"}]
+        output = tick(record, runs=runs, now="2026-11-22T10:21:30+00:00")
         result = final(output, record)
         self.assertEqual((result["phase"], result["activity"]), ("development", "agent_running"))
         self.assertEqual(result["active_task"]["dedupe_key"], R5_KEY)
@@ -199,33 +197,12 @@ class TestLiveWithdrawalNeedsQueueProof(unittest.TestCase):
         self.assertEqual(events(output), [])
         self.assertEqual(output.report["requested_effects"], [])
 
-    def test_unknown_queue_or_running_dispatcher_is_not_proof(self):
+    def test_an_unknown_run_listing_is_not_proof(self):
         record = self.r5_requested()
-        running = DISPATCHERS[:1] + [dict(DISPATCHERS[0], id=1, status="in_progress")]
-        for queue_works, runs in ((None, DISPATCHERS), ({}, None), ({}, running)):
-            with self.subTest(queue=queue_works, runs=runs):
-                output = tick(record, queue_works=queue_works, runs=runs,
-                              now="2026-11-22T10:21:30+00:00")
-                self.assertEqual(final(output, record)["active_task"]["dedupe_key"], R5_KEY)
-                self.assertEqual(events(output), [])
-
-    def test_task_absent_from_queue_is_dispatched_again_by_the_table(self):
-        """A dispatcher run that ended with the task absent from the queue
-        takes `retry_dispatch`: the same task is dispatched again."""
-        record = self.r5_requested()
-        output = tick(record, queue_works={}, runs=DISPATCHERS[:1],
-                      now="2026-11-22T10:21:30+00:00")
-        result = final(output, record)
-        self.assertEqual((result["phase"], result["activity"]), ("development", "agent_running"))
-        self.assertEqual(result["active_task"]["dedupe_key"], R5_KEY)
-        self.assertEqual(result["active_task"]["dispatched_run_id"], str(DISPATCHERS[0]["id"]))
-        self.assertEqual(events(output), ["retry_dispatch"])
-        self.assertEqual(output.report["dispatch_relaunch"],
-                         [{"type": "relaunch_dispatcher", "contribution_id": record["contribution_id"]}])
-        # The decided run is not decided again in a later tick.
-        again = tick(result, queue_works={}, runs=DISPATCHERS[:1],
-                     now="2026-11-22T10:22:30+00:00")
-        self.assertEqual(events(again), [])
+        record["active_task"]["launched_at"] = record["active_task"]["requested_at"]
+        output = tick(record, runs=None, now="2026-11-22T10:21:30+00:00")
+        self.assertEqual(final(output, record)["active_task"]["dedupe_key"], R5_KEY)
+        self.assertEqual(events(output), [])
 
 
 class TestLateResultOfWithdrawnWork(unittest.TestCase):
@@ -240,7 +217,7 @@ class TestLateResultOfWithdrawnWork(unittest.TestCase):
             # As delivered: the controller of that time had no no_change recovery.
             publications = collected(temporary, {R5_RUN: R5_ARTIFACT})
         self.assertEqual(publications[0]["status"], "rejected")
-        output = tick(record, publications=publications, queue_works={}, runs=DISPATCHERS)
+        output = tick(record, publications=publications, runs=RUNS_UNREAD)
         result = final(output, record)
         self.assertEqual(output.report["publications"],
                          [{"contribution": "closeio--ciso8601/1",
@@ -268,18 +245,17 @@ class TestLateResultOfWithdrawnWork(unittest.TestCase):
 class TestLiveR6SelfHeals(unittest.TestCase):
     """From the 9a6c7d6 state: r6 is claimed and running; nothing is rewritten."""
 
-    QUEUE = {tasks.graph_id(R5_KEY): "completed", tasks.graph_id(R6_KEY): "claimed"}
-    RUNS = DISPATCHERS
+    RUNS = RUNS_UNREAD
 
     def test_while_r6_runs_nothing_is_observed(self):
         record = load("contribution-r6.json")
-        output = tick(record, queue_works=self.QUEUE, runs=self.RUNS)
+        output = tick(record, runs=self.RUNS)
         result = final(output, record)
         self.assertEqual((result["revision"], result["activity"]), (6, "agent_running"))
         self.assertEqual(result["active_task"], record["active_task"])
         self.assertEqual(result["last_ci_evidence_id"], record["last_ci_evidence_id"])
         self.assertEqual(output.report["requested_effects"], [])
-        self.assertEqual(output.report["dispatch_relaunch"], [])
+        self.assertEqual(output.report["task_launches"], [])
         self.assertEqual(events(output), [])
 
     def test_processed_r5_artifact_stays_processed_after_normalization(self):
@@ -288,7 +264,7 @@ class TestLiveR6SelfHeals(unittest.TestCase):
             worker_recovery.normalize(publication_dir(temporary, R5_RUN), R5_RUN)
             publications = collected(temporary, {R5_RUN: R5_ARTIFACT})
         self.assertEqual(publications[0]["status"], "no_change")
-        output = tick(record, publications=publications, queue_works=self.QUEUE, runs=self.RUNS)
+        output = tick(record, publications=publications, runs=self.RUNS)
         self.assertEqual(output.report["publications"], [])
         result = final(output, record)
         self.assertEqual((result["revision"], result["active_task"]), (6, record["active_task"]))
@@ -315,8 +291,7 @@ class TestLiveR6SelfHeals(unittest.TestCase):
             self.assertEqual(json.loads((directory / "outcome.json").read_text())["status"], "rejected")
             worker_recovery.normalize(directory, R6_RUN)
             publications = collected(temporary, {R6_RUN: 14760000000})
-        queue = dict(self.QUEUE, **{tasks.graph_id(R6_KEY): "completed"})
-        output = tick(record, publications=publications, queue_works=queue,
+        output = tick(record, publications=publications, 
                       runs=self.RUNS, now="2026-11-22T11:20:00+00:00")
         self.assertEqual(events(output), ["schedule_publish_retry"])
         held = final(output, record)
@@ -331,7 +306,7 @@ class TestLiveR6SelfHeals(unittest.TestCase):
         def retried(rec):
             launched = dict(rec, pending_publication=dict(
                 rec["pending_publication"], launched_at="2026-11-22T11:40:00+00:00"))
-            return launched, tick(launched, publications=[retry], queue_works=queue,
+            return launched, tick(launched, publications=[retry], 
                                   runs=self.RUNS, now="2026-11-22T11:45:00+00:00")
 
         launched, output = retried(held)
@@ -360,7 +335,7 @@ class TestLiveR6SelfHeals(unittest.TestCase):
         self.assertEqual(result["active_task"]["feedback_evidence_ids"],
                          record["pending_feedback_evidence_ids"])
         self.assertNotEqual(result["active_task"]["dedupe_key"], R6_KEY)
-        self.assertEqual(output.report["dispatch_relaunch"], [])
+        self.assertEqual(output.report["task_launches"], [])
         # With no actionable feedback pending, green CI nominates the head:
         # no new task is requested.
         clear = dict(held, pending_feedback_evidence_ids=[])
@@ -422,7 +397,7 @@ class TestLiveR6SelfHeals(unittest.TestCase):
         self.assertEqual((parked["phase"], parked["activity"]), ("parked", "idle"))
         self.assertIsNone(parked["active_task"])
         parked = dict(parked, contribution_id=record["contribution_id"])
-        output = tick(parked, queue_works={}, runs=self.RUNS, now="2026-11-22T11:30:00+00:00")
+        output = tick(parked, runs=self.RUNS, now="2026-11-22T11:30:00+00:00")
         result = final(output, parked)
         self.assertEqual((result["phase"], result["activity"]), ("parked", "idle"))
         self.assertEqual(output.report["requested_effects"], [])
