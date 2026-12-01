@@ -2,9 +2,18 @@
   "capacity_reservation": null,
   "contribution_id": "baseplate-admin--resvg-py/583",
   "created_at": "2026-12-01T16:30:01.532155+00:00",
-  "discovery": [],
+  "discovery": [
+    {
+      "at": "2026-12-01T16:32:21.309819+00:00",
+      "detail": "development PR 1 verified",
+      "result": "confirmed"
+    }
+  ],
   "external_ids": {
-    "launch_attempts": 1
+    "development_pr_run_id": "46692050512",
+    "launch_attempts": 1,
+    "pr_id": 5589951236,
+    "pr_number": 1
   },
   "kind": "dev_pr_create",
   "operation_id": "op-b1c6598032771fd7d0c2fcc0",
@@ -20,7 +29,7 @@
   "resolution": null,
   "revision": 1,
   "schema_version": 1,
-  "status": "planned",
+  "status": "confirmed",
   "target": {
     "base_sha": "8016f32f8eb3a1f81dfd30f12cb547b1a6ec0d8a",
     "expected_head": "2dc65f4a8bf102ade4d9aa43161a53b16f58c22e",
@@ -28,5 +37,5 @@
     "repository": "riseproject-upstreaming/resvg-py",
     "repository_id": 1479304563
   },
-  "updated_at": "2026-12-01T16:30:01.532155+00:00"
+  "updated_at": "2026-12-01T16:32:21.309819+00:00"
 }

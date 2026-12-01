@@ -1,0 +1,26 @@
+{
+  "at": "2026-12-01T16:32:21.309819+00:00",
+  "cause": {
+    "id": "op-b1c6598032771fd7d0c2fcc0",
+    "type": "operation"
+  },
+  "contribution_id": "baseplate-admin--resvg-py/583",
+  "details": {
+    "from_state": "development.agent_running",
+    "kind": "dev_pr_create",
+    "operation": "op-b1c6598032771fd7d0c2fcc0",
+    "pr_number": 1,
+    "to_state": "development.agent_running",
+    "verb": "confirm_development_pr"
+  },
+  "from": {},
+  "kind": "confirm_development_pr",
+  "revision_bumped": false,
+  "run": {
+    "attempt": 1,
+    "id": 46692060003
+  },
+  "schema_version": 1,
+  "sequence": 8,
+  "to": {}
+}

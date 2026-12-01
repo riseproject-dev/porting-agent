@@ -1,0 +1,28 @@
+{
+  "at": "2026-12-01T16:32:21.309819+00:00",
+  "cause": {
+    "id": "branch:2dc65f4a8bf1",
+    "type": "observation"
+  },
+  "contribution_id": "baseplate-admin--resvg-py/583",
+  "details": {
+    "from_state": "development.waiting_ci",
+    "head": "2dc65f4a8bf102ade4d9aa43161a53b16f58c22e",
+    "to_state": "development.waiting_ci",
+    "verb": "record_head_change"
+  },
+  "from": {
+    "revision": 1
+  },
+  "kind": "record_head_change",
+  "revision_bumped": true,
+  "run": {
+    "attempt": 1,
+    "id": 46692060003
+  },
+  "schema_version": 1,
+  "sequence": 10,
+  "to": {
+    "revision": 2
+  }
+}
