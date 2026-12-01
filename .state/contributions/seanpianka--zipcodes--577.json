@@ -1,14 +1,14 @@
 {
   "active_operation_id": null,
   "active_task": null,
-  "activity": "idle",
+  "activity": "waiting_human",
   "admission_class": "configuration_integration",
   "admission_override": null,
-  "automatic_refresh_used": true,
+  "automatic_refresh_used": false,
   "budget": {
     "attempts_used": 8,
     "clusters": {},
-    "no_progress_streak": 2,
+    "no_progress_streak": 0,
     "planning_attempts": 0,
     "policy_id": "2026-11-18.1-proposed",
     "reruns": {
@@ -47,18 +47,24 @@
     "primary": null,
     "submitter": null
   },
-  "parked_reason": "repair budgets exhausted: no_progress, after the automatic refresh",
+  "parked_reason": null,
   "paused": false,
   "paused_at": null,
   "paused_by": null,
   "paused_reason": null,
   "pending_feedback_evidence_ids": [],
-  "pending_human_action": null,
+  "pending_human_action": {
+    "counter": null,
+    "escalated_at": null,
+    "kind": "answer_question",
+    "reminded_at": null,
+    "requested_at": "2026-12-01T08:23:27.164901+00:00"
+  },
   "pending_publication": null,
-  "phase": "parked",
+  "phase": "development",
   "plan_evidence_id": "plan-seanpianka--zipcodes--577-r5",
   "prerequisite_ids": [],
-  "previous_phase": "development",
+  "previous_phase": null,
   "processed_pr_conversation_comment_ids": [],
   "processed_publications": [
     15420171338,
@@ -99,7 +105,7 @@
     "number": 577,
     "url": "https://github.com/riseproject-dev/porting-agent/issues/577"
   },
-  "updated_at": "2026-12-01T07:05:45.161675+00:00",
+  "updated_at": "2026-12-01T08:23:27.164901+00:00",
   "upstream": {
     "base_ref": "master",
     "base_sha": "6a1a2a8d4438c71fcb43b4bbc35e1dcb814a2719",

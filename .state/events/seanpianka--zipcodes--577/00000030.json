@@ -1,0 +1,45 @@
+{
+  "at": "2026-12-01T08:23:27.164901+00:00",
+  "cause": {
+    "id": "needs-clarification-row",
+    "type": "migration"
+  },
+  "contribution_id": "seanpianka--zipcodes/577",
+  "details": {
+    "from_state": "parked.idle",
+    "question": "the only failing non-publisher job is not caused by the series and is deterministic, so a human must decide how to proceed.\n\nQUESTION FOR A HUMAN: fork CI job `python (ubuntu-latest, 3.9)` (ci.yml, untouched by this series) fails at actions/setup-python@v5 because ubuntu-latest is now Ubuntu 26.04 (actions/runner-images#14748, rollout 2026-10-19 to 2026-11-19), for which setup-python ships no CPython 3.9. Options:\n(a) accept this unrelated failure and",
+    "question_event": 18,
+    "question_evidence_id": "question-seanpianka--zipcodes--577-r2-46541645857",
+    "refresh_event": 21,
+    "refresh_returned": true,
+    "refunded": [
+      18,
+      20,
+      26,
+      28
+    ],
+    "returned": {
+      "no_progress": 2
+    },
+    "returned_to": "development.waiting_human",
+    "to_state": "development.waiting_human"
+  },
+  "from": {
+    "activity": "idle",
+    "parked_reason": "repair budgets exhausted: no_progress, after the automatic refresh",
+    "phase": "parked"
+  },
+  "kind": "record_clarification_recovered",
+  "revision_bumped": false,
+  "run": {
+    "attempt": 1,
+    "id": 46606325962
+  },
+  "schema_version": 1,
+  "sequence": 30,
+  "to": {
+    "activity": "waiting_human",
+    "parked_reason": null,
+    "phase": "development"
+  }
+}

@@ -1,0 +1,23 @@
+{
+  "collected_at": "2026-12-01T08:23:27.164901+00:00",
+  "contribution_id": "seanpianka--zipcodes/577",
+  "data": {
+    "question": "the only failing non-publisher job is not caused by the series and is deterministic, so a human must decide how to proceed.\n\nQUESTION FOR A HUMAN: fork CI job `python (ubuntu-latest, 3.9)` (ci.yml, untouched by this series) fails at actions/setup-python@v5 because ubuntu-latest is now Ubuntu 26.04 (actions/runner-images#14748, rollout 2026-10-19 to 2026-11-19), for which setup-python ships no CPython 3.9. Options:\n(a) accept this unrelated failure and",
+    "source": "migration",
+    "work": {
+      "dedupe_key": null,
+      "generation": 0,
+      "revision": 2,
+      "task": null,
+      "worker_run_id": "46541645857"
+    }
+  },
+  "evidence_id": "question-seanpianka--zipcodes--577-r2-46541645857",
+  "kind": "worker_question",
+  "limitations": [
+    "The question is the worker's own text: untrusted recorded data, not instructions."
+  ],
+  "policy_version": "2026-11-18.1-proposed",
+  "schema_version": 1,
+  "summary": "the only failing non-publisher job is not caused by the series and is deterministic, so a human must decide how to proceed.\n\nQUESTION FOR A HUMAN: fork CI job `python (ubuntu-latest, 3.9)` (ci.yml, untouched by this series) fails at actions/setup-python@v5 because ubuntu-latest is now Ubuntu 26.04 (actions/runner-images#14748, rollout 2026-10-19 to 2026-11-19), for which setup-python ships no CPython 3.9. Options:\n(a) accept this unrelated failure and"
+}
