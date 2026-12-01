@@ -376,6 +376,46 @@ class TestLargeReport(unittest.TestCase):
         with self.assertRaises(worker_report.ReportError):
             worker_report.check(outcome["task"], outcome["worker_report"])
 
+    def test_a_rejected_push_never_fails_over_its_report(self):
+        """Nothing checked the report before the push, so the row that
+        records a pushed head a check rejected is taken whatever the report
+        is, and its evidence says why the head was rejected."""
+        def valid(outcome):
+            pass
+        def invalid(outcome):
+            outcome["worker_report"]["expected_revision"] += 1
+        def missing(outcome):
+            del outcome["worker_report"]
+        def unreadable(outcome):
+            del outcome["worker_report"]
+            outcome["worker_report_error"] = "report.json cannot be read: not a regular file"
+        for name, spoil in (("valid", valid), ("invalid", invalid), ("missing", missing),
+                            ("unreadable", unreadable)):
+            with self.subTest(report=name):
+                rec = dev.running()
+                outcome = with_report(rec, dev.pushed(rec, "the worker report is missing"))
+                spoil(outcome)
+                new, staged = fold(rec, outcome)
+                [event] = events(staged)
+                self.assertEqual(event["kind"], "reject_pushed_patch")
+                self.assertEqual((engine.state_key(new), new["fork"]["head_sha"], new["paused"]),
+                                 ("development.fix_needed", SHA_B, False))
+                [evidence] = stored(staged)
+                self.assertEqual(event["details"]["report_evidence_id"], evidence["evidence_id"])
+                self.assertEqual(evidence["data"]["check"],
+                                 {"stage": "review_loop", "reason": "the worker report is missing"})
+                self.assertEqual(evidence["data"]["head_after"], SHA_B)
+                self.assertEqual("No report of this task was stored" in evidence["summary"],
+                                 name != "valid")
+                # The history of the next task carries the reason.
+                import task_history
+                entry = task_history._report_entry(evidence)
+                self.assertEqual(entry["check"]["reason"], "the worker report is missing")
+                self.assertEqual(task_history._short(dict(entry, seq=1))["check"]["stage"],
+                                 "review_loop")
+                out = dev.tick(rec, [outcome], observe=False, head=SHA_B)
+                self.assertEqual((dev.kinds(out)[0], out.failures), ("reject_pushed_patch", []))
+
 
 class TestFoldFromArtifact(unittest.TestCase):
     """End to end: the publication artifact as the controller unpacks it,

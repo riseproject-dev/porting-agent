@@ -489,6 +489,42 @@ class TestRevisionResults(unittest.TestCase):
                 if verb == "require_reviewer_answer":
                     self.assertEqual(after["pending_human_action"]["kind"], "answer_reviewer")
 
+    def test_a_lost_push_is_recorded_when_a_later_result_is_stale_behind_it(self):
+        """No state of upstream review observes the branch while a task is
+        due or running: a branch ahead of the head the task started from is
+        recorded by the fold of the stale Result, so the next revision starts
+        from it instead of being stale again."""
+        rec = self.running()
+        started = lifecycle.recorded_head(rec)
+        stale = publication(rec, "rejected_stale")
+        stale["task"] = dict(stale["task"], expected_head=started)
+        with mock.patch("reconcile.collect.compare_commits",
+                        return_value={"status": "ahead"}) as compare:
+            out = tick(rec, [stale], pr=pull(head=SHA_B), branch=SHA_B)
+        self.assertEqual(compare.call_args.args[2:], (started, SHA_B))
+        self.assertEqual((out.failures, kinds(out)[0]), ([], "reject_pushed_revision"))
+        after = final(out, rec)
+        self.assertEqual((engine.state_key(after), after["upstream_pr"]["head_sha"],
+                          after["active_task"]),
+                         ("upstream_review.fix_needed", SHA_B, None))
+        event = [e for kind, e in out.staged if kind == "events"][0]
+        self.assertTrue(event["details"]["unrecorded_push"])
+        self.assertEqual(event["details"]["previous_head"], started)
+        self.assertEqual([e for kind, e in out.staged
+                          if kind == "evidence" and e["kind"] == "worker_report"], [])
+        # A branch that is not ahead (rewritten, or another line) is not adopted.
+        with mock.patch("reconcile.collect.compare_commits",
+                        return_value={"status": "diverged"}):
+            out = tick(rec, [stale], pr=pull(head=SHA_B), branch=SHA_B)
+        self.assertEqual(kinds(out)[0], "reject_patch_proposal")
+        self.assertEqual(final(out, rec)["upstream_pr"]["head_sha"], started)
+        # A failed push that landed is a pushed head whose checks did not run.
+        failed = dict(published(rec, SHA_B), status="push_failed", reason="HTTP 502")
+        del failed["check"]
+        out = tick(rec, [failed], pr=pull(head=SHA_B), branch=SHA_B)
+        self.assertEqual(kinds(out)[0], "reject_pushed_revision")
+        self.assertEqual(final(out, rec)["upstream_pr"]["head_sha"], SHA_B)
+
     def test_no_change_of_a_ci_revision_asks_a_human(self):
         rec = record("agent_running", last_ci_evidence_id="ci-2-777-1",
                      pending_feedback_evidence_ids=[],

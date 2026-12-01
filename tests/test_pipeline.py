@@ -248,8 +248,13 @@ class TestPushResults(unittest.TestCase):
 
     def tick(self, rec, pubs, now=None):
         snap = reconcile.Snapshot(contributions={"c": rec}, operations={}, consumed={}, projects={}, evidence={})
-        return reconcile.tick(None, snap, policy=policy(read_only=False), now=now or self.now, publications=pubs,
-                              pressure=capacity.Pressure(ok=True), observe=False)
+        # The controller reads the branch for a pushed, failed or stale push:
+        # here it is still at the head the task started from.
+        with mock.patch("reconcile.collect.branch_head",
+                        return_value={"head": self.task.get("expected_head")}):
+            return reconcile.tick(None, snap, policy=policy(read_only=False), now=now or self.now,
+                                  publications=pubs, pressure=capacity.Pressure(ok=True),
+                                  observe=False)
 
     def final(self, t):
         return [r for k, r in t.staged if k == "contributions"][-1]

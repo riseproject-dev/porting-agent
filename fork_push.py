@@ -18,7 +18,8 @@ Three steps, each its own command of the worker run's ``push`` job:
    right now, and the unbundling of the commits into a fresh bare repository
    this module creates, with the fork's expected head and the upstream base
    fetched by exact SHA. It reports whether the commits change workflow
-   files, so the token is minted with ``workflows: write`` only then.
+   files, so the token is minted with ``workflows: write`` only then. A
+   ``read_only`` policy pushes nothing.
 2. ``push`` (a token for exactly this fork, ``contents: write``): pushes the
    head with a lease on the expected head (``publisher.lease_refspec``) and
    reads the branch back. Nothing is recorded as an operation: the branch
@@ -26,11 +27,18 @@ Three steps, each its own command of the worker run's ``push`` job:
 3. ``check`` (no token): the checks that remain run on the pushed commits:
    the worker gate (the review loop and its reviewer launches, no open P0
    finding, the riscv64 reproduction, the commit rules and the series
-   requirements, ``worker_gate.validate``), the commits the mbox the
-   reviewers read names are the pushed ones, and the pushed series against
-   the admitted scope (``publisher.validate_update``). A failure does not
-   undo the push: the controller records the head and returns the
-   contribution to ``fix_needed`` (``reject_pushed_patch``).
+   requirements, ``worker_gate.validate``), the mbox the gate and the
+   reviewers read holds exactly the pushed commits, message and diff
+   (``series_problem``), and the pushed series against the admitted scope
+   (``publisher.validate_update``). A failure does not undo the push: the
+   controller records the head and returns the contribution to
+   ``fix_needed`` (``reject_pushed_patch``).
+
+Every step can run again. A branch that is already at the head the Result
+names is a push that landed: ``prepare`` accepts it, ``push`` reads the
+branch before it pushes and pushes nothing, and ``check`` runs as usual. The
+controller reads the branch itself whatever this job reports, so a push that
+landed is recorded even when its read-back failed.
 
 The git helpers (``_git``, ``_auth_env``, ``_url``, ``rebuild``) are shared
 with the trusted handoff and submission checks, which rebuild a reviewed
@@ -46,6 +54,8 @@ import json
 import os
 import re
 import subprocess
+import tempfile
+import time
 from pathlib import Path
 from typing import Callable
 
@@ -58,6 +68,7 @@ from common import (
     APP_COMMIT_NAME,
     FORK_ORG,
     SCOPE_PATHS_MAX,
+    load_policy,
     scope_covers,
     validate_scope_paths,
 )
@@ -245,7 +256,7 @@ def touches_workflows(work: Path, start: str, expected_head: str, head: str) -> 
 
 def prepare(*, record: dict, task: dict, proposal: dict, bundle: Path | None, work: Path,
             fork_lookup: Callable[[str], dict], observe_head: Callable[[], str | None],
-            read_token: str | None = None) -> dict:
+            read_token: str | None = None, policy: dict | None = None) -> dict:
     """Run before any write token exists. Decides whether the run pushes and
     returns the single fork name to mint a token for, taken from the trusted
     task and confirmed against the fork's current repository ID and org,
@@ -254,7 +265,13 @@ def prepare(*, record: dict, task: dict, proposal: dict, bundle: Path | None, wo
     ``status`` is ``push``, or, with ``push`` false: ``no_change`` (the
     repair worker reports a failure not caused by the patch), ``rejected``
     (``failure_class`` ``validation`` for a proposal that cannot be pushed,
-    ``stale`` when the record or the branch moved), or ``infra_error``."""
+    ``stale`` when the record or the branch moved, or the policy is
+    ``read_only``), or ``infra_error``.
+
+    A branch that is already at the head the proposal names is this Result's
+    own push, landed by an earlier run of this job: it passes the final check
+    as the expected head would (``already_pushed``), and ``push`` pushes
+    nothing."""
     def refuse(status: str, reason: str, failure_class: str | None) -> dict:
         return {"push": False, "status": status, "reason": reason[:2000], "fork_name": "",
                 "failure_class": failure_class, "workflows": False}
@@ -264,6 +281,8 @@ def prepare(*, record: dict, task: dict, proposal: dict, bundle: Path | None, wo
         return refuse("rejected", str(e), "validation")
     if proposal["outcome"] == "no_change":
         return refuse("no_change", str(proposal.get("diagnosis") or ""), None)
+    if (policy or {}).get("read_only"):
+        return refuse("rejected", "policy is read-only; nothing is pushed", "stale")
     try:
         repo = fork_lookup(task["fork"])
     except Exception as e:
@@ -281,8 +300,11 @@ def prepare(*, record: dict, task: dict, proposal: dict, bundle: Path | None, wo
     except Exception as e:
         return refuse("infra_error", f"could not read the fork head: {e}", "infrastructure")
     expected = task["expected_head"]
+    head = proposal["head"]
+    already = observed == head and head != expected
     why = lifecycle.publication_check(record, expected_revision=task["revision"],
-                                      expected_head=expected, observed_head=observed,
+                                      expected_head=expected,
+                                      observed_head=expected if already else observed,
                                       ref=task.get("ref"), repository=task["fork"],
                                       expected_generation=generation, task_key=task_key)
     if why:
@@ -291,7 +313,6 @@ def prepare(*, record: dict, task: dict, proposal: dict, bundle: Path | None, wo
         return refuse("rejected", "the Result carries no series bundle", "validation")
     if bundle.stat().st_size > MAX_BUNDLE_BYTES:
         return refuse("rejected", "the series bundle is too large", "validation")
-    head = proposal["head"]
     start = _start(proposal, task, record)
     try:
         publisher.fresh_workspace(work)
@@ -318,7 +339,8 @@ def prepare(*, record: dict, task: dict, proposal: dict, bundle: Path | None, wo
     return {"push": True, "status": "push", "reason": None,
             "fork_name": repo["full_name"].split("/", 1)[1], "failure_class": None,
             "workflows": workflows, "head": head, "start": start, "expected_head": expected,
-            "base": record["upstream"]["base_sha"], "ref": task["ref"], "fork": task["fork"]}
+            "base": record["upstream"]["base_sha"], "ref": task["ref"], "fork": task["fork"],
+            "already_pushed": already}
 
 
 def read_branch(work: Path, fork: str, ref: str, token: str | None) -> str | None:
@@ -332,6 +354,23 @@ def read_branch(work: Path, fork: str, ref: str, token: str | None) -> str | Non
     return line[0] if line else None
 
 
+# The waits between the reads of the branch after a push, in seconds: a read
+# that fails is tried again, so one failed read does not hide a landed push.
+READ_BACK_WAITS = (2, 5, 10)
+
+
+def _read_back(work: Path, fork: str, ref: str, token: str | None) -> str | None:
+    """``read_branch``, tried again after each of ``READ_BACK_WAITS``."""
+    for wait in (*READ_BACK_WAITS, None):
+        try:
+            return read_branch(work, fork, ref, token)
+        except PushInfraError:
+            if wait is None:
+                raise
+            time.sleep(wait)
+    raise PushInfraError("unreachable")
+
+
 def push(prepared: dict, *, work: Path, token: str | None,
          runner: Callable[[Path, list[str], dict], subprocess.CompletedProcess] | None = None
          ) -> dict:
@@ -339,10 +378,21 @@ def push(prepared: dict, *, work: Path, token: str | None,
     the branch back. ``status`` is ``pushed`` when the branch is at the head
     the Result names, ``rejected`` (``stale``) when the branch moved away
     from the expected head, and ``push_failed`` when the branch is still at
-    the expected head or could not be read (the Result is then not usable,
-    and the controller requests a fresh task)."""
+    the expected head or could not be read. A ``push_failed`` outcome proves
+    nothing about the branch: the controller reads it again, records a push
+    that landed, and requests a fresh task otherwise.
+
+    The branch is read first: at the head the Result names, the push already
+    landed (an earlier run of this step) and nothing is pushed."""
     head, expected, ref, fork = (prepared["head"], prepared["expected_head"], prepared["ref"],
                                  prepared["fork"])
+    pushed = {"status": "pushed", "failure_class": None, "head": head, "reason": None,
+              "workflows": prepared.get("workflows", False)}
+    try:
+        if read_branch(work, fork, ref, token) == head:
+            return pushed
+    except PushInfraError:
+        pass  # The push and its read-back decide.
     args = publisher.lease_refspec(head, expected, ref)
     run = runner or (lambda w, a, auth: _git(w, "push", "--porcelain", _url(fork), *a,
                                               check=False, env=auth))
@@ -354,13 +404,12 @@ def push(prepared: dict, *, work: Path, token: str | None,
     except Exception as e:  # noqa: BLE001 - the branch is read back below
         error = str(e)[-300:]
     try:
-        observed = read_branch(work, fork, ref, token)
+        observed = _read_back(work, fork, ref, token)
     except PushInfraError as e:
         return {"status": "push_failed", "failure_class": "infrastructure", "head": head,
                 "reason": f"the branch could not be read back: {e}"[:2000]}
     if observed == head:
-        return {"status": "pushed", "failure_class": None, "head": head, "reason": None,
-                "workflows": prepared.get("workflows", False)}
+        return pushed
     if observed == expected:
         return {"status": "push_failed", "failure_class": "infrastructure", "head": head,
                 "reason": f"the push did not land: {error or 'no error reported'}"[:2000]}
@@ -371,15 +420,101 @@ def push(prepared: dict, *, work: Path, token: str | None,
 _MBOX_FROM = re.compile(rb"^From ([0-9a-f]{40}) Mon Sep 17 00:00:00 2001$", re.M)
 
 
+def _words(text: bytes) -> bytes:
+    """``text`` with every run of white space as one space: the form in which
+    a commit message and the message of its mail are compared (a mail folds
+    and wraps what a commit holds on one line)."""
+    return b" ".join(text.split())
+
+
+def series_problem(work: Path, start: str, head: str, mbox: bytes) -> str | None:
+    """Why ``mbox`` is not the series of the pushed commits ``start..head``,
+    or ``None`` when it is. The worker gate and the reviewers read the mbox
+    the worker delivered, so every check of theirs holds for the pushed
+    commits only when the two are the same series:
+
+    * the commits the mails name (their ``From <sha>`` lines) are the pushed
+      commits, in order;
+    * the message of each mail (``git mailinfo``) is the message of its
+      commit, white space aside;
+    * the diff of each mail, applied in order from the tree of ``start``
+      (``git apply --cached`` on an index of its own), gives the tree of its
+      commit.
+
+    Raises ``subprocess.CalledProcessError`` or ``OSError`` when git cannot
+    read the pushed commits."""
+    pushed = _git(work, "rev-list", "--reverse", f"{start}..{head}").stdout.decode().split()
+    reviewed = [m.decode() for m in _MBOX_FROM.findall(mbox)]
+    if reviewed != pushed:
+        return "the commits of the reviewed series are not the pushed ones"
+    if not pushed:
+        return None
+    with tempfile.TemporaryDirectory() as tmp:
+        root = Path(tmp)
+        (root / "mbox").write_bytes(mbox)
+        (root / "mails").mkdir()
+        split = _git(work, "mailsplit", f"-o{root / 'mails'}", "--keep-cr", str(root / "mbox"),
+                     check=False)
+        mails = sorted((root / "mails").iterdir())
+        if split.returncode or len(mails) != len(pushed):
+            return "the reviewed series does not hold one mail for each pushed commit"
+        index = {"GIT_INDEX_FILE": str(root / "index")}
+        _git(work, "read-tree", start, env=index)
+        for sha, mail in zip(pushed, mails):
+            msg, patch = root / "msg", root / "patch"
+            info = _git(work, "mailinfo", "-b", "--encoding=UTF-8", str(msg), str(patch),
+                        input=mail.read_bytes(), check=False)
+            if info.returncode:
+                return f"the mail of commit {sha[:12]} of the reviewed series cannot be read"
+            subject = b" ".join(line.split(b":", 1)[1] for line in info.stdout.splitlines()
+                                if line.startswith(b"Subject:"))
+            message = _git(work, "show", "-s", "--format=%B", sha).stdout
+            if _words(subject + b" " + msg.read_bytes()) != _words(message):
+                return (f"the message of commit {sha[:12]} is not the message of its mail in "
+                        "the reviewed series")
+            if patch.stat().st_size:
+                applied = _git(work, "apply", "--cached", "--whitespace=nowarn", str(patch),
+                               check=False, env=index)
+                if applied.returncode:
+                    return (f"the diff of commit {sha[:12]} in the reviewed series does not "
+                            "apply on the commit before it")
+            tree = _git(work, "write-tree", env=index).stdout.decode().strip()
+            if tree != _git(work, "rev-parse", f"{sha}^{{tree}}").stdout.decode().strip():
+                return (f"the diff of commit {sha[:12]} in the reviewed series is not the "
+                        "change the pushed commit makes")
+    return None
+
+
+_GLOB_CHARS = frozenset("*?[]")
+
+
 def check(*, record: dict, task: dict, proposal: dict, prepared: dict, work: Path,
           mbox: Path, report: Path | None, agent_log: Path | None) -> dict:
     """The checks that remain, run on the pushed commits: ``{"status":
     "accepted"}``, or ``{"status": "rejected", "stage", "reason"}``. A
-    rejection does not undo the push (``reject_pushed_patch``)."""
-    import worker_gate
+    rejection does not undo the push (``reject_pushed_patch``).
 
+    It never raises: a check that cannot run (git cannot read the pushed
+    commits, a file is unreadable) is a rejection at stage ``check`` with the
+    error as its reason, so the outcome always says why."""
     def rejected(stage: str, reason: str) -> dict:
         return {"status": "rejected", "stage": stage, "reason": reason[:2000]}
+    try:
+        return _check(record=record, task=task, proposal=proposal, prepared=prepared, work=work,
+                      mbox=mbox, report=report, agent_log=agent_log, rejected=rejected)
+    except subprocess.CalledProcessError as e:
+        detail = (e.stderr or b"").decode(errors="replace")[-300:]
+        return rejected("check", f"the checks after the push could not run: {e}: {detail}")
+    except Exception as e:  # noqa: BLE001 - the outcome must say why
+        return rejected("check", f"the checks after the push could not run: "
+                                 f"{type(e).__name__}: {e}")
+
+
+def _check(*, record: dict, task: dict, proposal: dict, prepared: dict, work: Path,
+           mbox: Path, report: Path | None, agent_log: Path | None,
+           rejected: Callable[[str, str], dict]) -> dict:
+    import worker_gate
+
     try:
         gate = worker_gate.validate(task, proposal, mbox, report, agent_log)
     except worker_gate.ReviewersUnavailable as e:
@@ -392,10 +527,11 @@ def check(*, record: dict, task: dict, proposal: dict, prepared: dict, work: Pat
         return rejected("worker_gate", f"the patch is {gate.get('status')}")
     head, start, expected, base = (prepared["head"], prepared["start"], prepared["expected_head"],
                                    prepared["base"])
-    pushed = _git(work, "rev-list", "--reverse", f"{start}..{head}").stdout.decode().split()
-    reviewed = [m.decode() for m in _MBOX_FROM.findall(mbox.read_bytes())]
-    if reviewed != pushed:
-        return rejected("series", "the commits of the reviewed series are not the pushed ones")
+    problem = series_problem(work, start, head, mbox.read_bytes())
+    if problem:
+        return rejected("series", f"{problem}; deliver `patches.mbox` as the unedited output "
+                                  "of `git format-patch --stdout` of the commits in "
+                                  "`series.bundle`")
     delta = _paths(work, expected, head)
     claimed = list(proposal.get("changed_files") or [])
     problems = []
@@ -409,7 +545,11 @@ def check(*, record: dict, task: dict, proposal: dict, prepared: dict, work: Pat
     if outside and (task.get("review_scope_extension") or task.get("legacy_scope_extension")):
         # A repair backed by review feedback may change exact paths the plan
         # missed; they join the admitted scope when the Result is accepted.
+        # A path with a glob character would join it as a pattern.
         try:
+            globbed = [p for p in outside if _GLOB_CHARS & set(p)]
+            if globbed:
+                raise ValueError(f"review scope extensions must be exact paths: {globbed[:3]}")
             validate_scope_paths(outside)
             validate_scope_paths(list(dict.fromkeys(globs + outside)))
             globs.extend(outside)
@@ -452,6 +592,7 @@ def main(argv=None) -> int:
         task, proposal = _load(a.task), _load(a.proposal)
         api = Api()
         res = prepare(record=record, task=task, proposal=proposal, bundle=a.bundle, work=a.work,
+                      policy=load_policy(),
                       fork_lookup=lambda name: repository(api, name),
                       observe_head=lambda: (branch_head(api, task["fork"], task["ref"]) or {}).get("head"))
         a.out.write_text(json.dumps(res, indent=2))

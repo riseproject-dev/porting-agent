@@ -67,7 +67,7 @@ A loop that records `reviewers_unavailable`, or that reports more rounds than th
 - a P0 finding is closed only in a later round than the one that raised it;
 - the loop names one reviewed series per round, and the last round reviewed exactly the delivered series (the SHA-256 of the proposal's `patch_digest`).
 
-A patch that fails the check stays on the branch, but the controller does not accept it: `reject_pushed_patch` records the pushed head, returns the contribution to `development.fix_needed`, and charges the attempt to `no_progress`. The pending feedback is kept, and the report, with the reason, is kept for the repair, which starts from the pushed head.
+A patch that fails the check stays on the branch, but the controller does not accept it: `reject_pushed_patch` records the pushed head, returns the contribution to `development.fix_needed`, and charges the attempt to `no_progress`. The pending feedback is kept, and the report is kept for the repair, which starts from the pushed head, with the stage and reason of the failed check, which the history of the repair carries; a report that is missing or invalid never keeps the head from being recorded. The controller reads the branch itself for every Result that says it pushed, that its push failed, or that the branch moved: a push that landed is recorded whatever the push job reported.
 
 ## A question for a human
 
@@ -95,9 +95,9 @@ The trusted worker gate accepts a `patch` or `no_change` outcome only with at le
 
 The worker commits its patch in its checkout of the fork and delivers the commits as a git bundle (`series.bundle`), the same series as `patches.mbox` for its reviewers, a proposal whose `head` names the last commit, and its report. The `push` job of the same worker run, on a fresh runner after the agent job ended:
 
-- verifies the native Result and, without any token, checks the proposal against the trusted task and record, runs the final check against the branch head read now, confirms the fork's identity, and unbundles the commits into a fresh bare repository (the head must descend from the start of the series and from the approved base);
+- verifies the Result of the run and, without any token, checks the proposal against the trusted task and record, pushes nothing while the policy is `read_only`, runs the final check against the branch head read now, confirms the fork's identity, and unbundles the commits into a fresh bare repository (the head must descend from the start of the series and from the approved base);
 - mints a token for exactly that fork with `contents: write`, and `workflows: write` only when a commit touches `.github/workflows/`;
-- pushes the exact commits with a lease on the head the task started from (`--force-with-lease`), and reads the branch back;
+- pushes the exact commits with a lease on the head the task started from (`--force-with-lease`), and reads the branch back; a branch that is already at the head of the Result is a push that landed, so the job can run again without pushing twice;
 - runs the remaining checks on the pushed commits, without a token: the [worker gate](#the-worker-gate), the commits of the mbox against the pushed ones, the claimed files against the pushed delta, and the admitted scope and workflow safety (`publisher.validate_update`).
 
 A failed check does not undo the push. The controller reads the branch head itself and accepts a pushed patch (`record_pushed_patch`) only when the branch is at the head the Result names and the checks passed; a failed check returns the contribution to repair from the pushed head (`reject_pushed_patch`), a push that did not land is a task without a usable Result that the controller requests again, and a branch that moved is replanned (`replan_development`). No operation is recorded for the push: the branch head is its receipt. The [Transition Engine]({{ '/state-machine/engine/' | relative_url }}#what-the-worker-run-pushes) describes the outcomes.

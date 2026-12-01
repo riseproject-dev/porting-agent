@@ -766,8 +766,9 @@ def late_report_evidence(rec: dict, pub: dict, *, now: str, policy: dict,
     """The report of a Result that takes ``record_late_effect`` although its
     push landed or may have landed (a ``pushed`` Result): the head may be on
     the branch and CI run on it, so the report is stored as ``worker_report``
-    evidence of the task it answers, with the head it names as
-    ``head_candidate``, and the next repair reads what was tried on that
+    evidence of the task it answers, with the head its push job read back
+    (``head_after``; ``head_candidate`` when the controller read the branch
+    at another head), and the next repair reads what was tried on that
     head. A Result that pushed nothing stores nothing. A report that cannot be stored is recorded as
     such in ``details`` and never stops the fold of the late Result, which
     changes nothing else; an id already in ``known`` is not stored again."""
@@ -1241,12 +1242,34 @@ def report_evidence(rec: dict, outcome: dict, verb: str, *, now: str, policy: di
     returned no usable report. A success row of a task that carries a history
     never drops its report: ``worker_report.evidence`` raises when it cannot
     be stored, so the contribution pauses and the Result stays unfolded.
+
+    A row that records a pushed head a check rejected
+    (``lifecycle.PUSHED_REJECTED_VERBS``) never fails over the report: the
+    push job has checked nothing before the push, so the report may be the
+    very thing that is missing or invalid. Its evidence is stored whatever
+    the report is, with the stage and reason of the failed check, which the
+    history of the next task carries; a report that cannot be used is
+    replaced there by a line that says so, and one that cannot be stored at
+    all is named in ``details`` while the row is still taken.
+
     Nothing is staged for any other row. ``revision`` is the revision of the
     task when the record has left it."""
     if verb not in REPORT_VERBS:
         return []
-    evidence = worker_report.evidence(rec, outcome, verb=verb, now=now, policy=policy,
-                                      run=str(run or "0"), revision=revision)
+    if verb in lifecycle.PUSHED_REJECTED_VERBS:
+        try:
+            evidence = worker_report.evidence(
+                rec, outcome, verb=verb, now=now, policy=policy, run=str(run or "0"),
+                revision=revision, required=False,
+                failed_check={"stage": details.get("check_stage"),
+                              "reason": (outcome.get("check") or {}).get("reason")
+                              or details.get("check_reason")})
+        except worker_report.ReportError as error:
+            details["report"] = f"not stored: {isolation.clean_text(error)}"
+            return []
+    else:
+        evidence = worker_report.evidence(rec, outcome, verb=verb, now=now, policy=policy,
+                                          run=str(run or "0"), revision=revision)
     if evidence is None:
         details["report"] = "absent"
         return []
@@ -1347,6 +1370,46 @@ def extended_scope(scope_paths: list[str] | None, changed_files: list[str] | Non
     return widened, widened[len(scope_paths):], None
 
 
+# The tasks whose run pushes nothing to a branch of the fork.
+NO_PUSH_TASKS = ("planning", tasks.SUBMISSION_REWRITE)
+
+
+def reads_branch(pub: dict) -> bool:
+    """Whether the tick reads the branch of the fork before it folds the
+    Result ``pub``: a Result of a task that pushes which says it pushed, says
+    its push failed, or says the branch moved. What the push job reports
+    about the branch is never taken on its word."""
+    if (pub.get("task") or {}).get("task") in NO_PUSH_TASKS:
+        return False
+    status = pub.get("status")
+    return status in ("pushed", "push_failed") \
+        or (status == "rejected" and pub.get("failure_class") == "stale")
+
+
+def branch_ahead(api: collect.Api, rec: dict, pub: dict) -> bool:
+    """Whether the branch head the tick read for ``pub`` (``branch_head``) is
+    ahead of the head its task started from: a head neither the Result nor
+    the task names, that descends from the head the task started from. Read
+    only in ``upstream_review.agent_running``, the one state whose fold needs
+    it (in development the observation records a moved head). Raises
+    ``collect.CollectError`` when the comparison cannot be read."""
+    task = pub.get("task") or {}
+    observed, started = pub.get("branch_head"), task.get("expected_head")
+    if engine.state_key(rec) != "upstream_review.agent_running" \
+            or not (isinstance(observed, str) and _SHA.fullmatch(observed)) \
+            or not (isinstance(started, str) and _SHA.fullmatch(started)) \
+            or observed in (started, pub.get("head")):
+        return False
+    try:
+        return collect.compare_commits(api, str(task.get("fork")), started,
+                                       observed).get("status") == "ahead"
+    except collect.CollectError as error:
+        if "HTTP 404" in str(error):
+            # A commit the fork no longer has: not a head that descends.
+            return False
+        raise
+
+
 def _unusable(rec: dict, why: str, *, now: str, policy: dict,
               details: dict | None = None) -> tuple[dict, list[tuple[str, dict]]]:
     """A Result of a patch or revision task that left nothing usable: a push
@@ -1374,7 +1437,8 @@ def fold_patch_result(rec: dict, outcome: dict, *, now: str, policy: dict,
 
     The worker run pushed its own commits (``fork_push``); its outcome names
     the head it pushed, and the tick read the branch head
-    (``outcome["branch_head"]``) before this fold:
+    (``outcome["branch_head"]``) before this fold. The branch decides, not
+    what the push job reports about it:
 
     * ``pushed`` and the branch is at that head: the checks made after the
       push decide. Passed: ``record_pushed_patch`` (clears exactly the
@@ -1383,13 +1447,24 @@ def fold_patch_result(rec: dict, outcome: dict, *, now: str, policy: dict,
       ``no_progress`` again), or ``record_pushed_revision``, which also
       records the head in ``upstream_pr.head_sha``. Failed:
       ``reject_pushed_patch`` or ``reject_pushed_revision``, which record the
-      head and return to ``fix_needed``; the report is kept for the repair.
-    * ``pushed`` and the branch is still at the head the task started from,
-      or ``push_failed``: the push did not land, and the task is without a
-      usable Result (``allocate_task_retry``, then ``exhaust_recovery``).
-    * ``pushed`` and the branch is elsewhere, or rejected as stale: the
-      branch moved; ``replan_development`` in development, and
-      ``reject_patch_proposal`` in upstream review, where no row replans.
+      head and return to ``fix_needed``; the report is kept for the repair,
+      with the stage and reason of the check, and a report that is missing
+      or invalid never keeps the row from being taken.
+    * ``push_failed`` and the branch is at the head the Result names: the
+      push landed and its checks did not run, so it is a pushed head that no
+      check accepted (``reject_pushed_patch``, ``reject_pushed_revision``).
+    * ``pushed`` or ``push_failed`` and the branch is still at the head the
+      task started from (or was not read): the push did not land, and the
+      task is without a usable Result (``allocate_task_retry``, then
+      ``exhaust_recovery``).
+    * ``pushed`` or ``push_failed`` and the branch is elsewhere, or rejected
+      as stale: the branch moved; ``replan_development`` in development,
+      where the observation records the head. Upstream review observes no
+      branch while a task is due or running, so a branch that is ahead of
+      the head the task started from (``outcome["branch_ahead"]``: the push
+      of an earlier run whose Result was lost) is recorded by
+      ``reject_pushed_revision`` and the next revision starts from it; any
+      other move takes ``reject_patch_proposal``.
     * rejected in validation, blocked, or a ``proposal``:
       ``reject_patch_proposal``; a blocked Result's rehearsal evidence is
       recorded and named in the event.
@@ -1433,6 +1508,25 @@ def fold_patch_result(rec: dict, outcome: dict, *, now: str, policy: dict,
         if new is None:
             raise lifecycle.TransitionError(f"a Result of the retired review: {decision}")
         return new, [("contributions", new), ("events", event)]
+    observed = outcome.get("branch_head")
+    if status == "push_failed" and _SHA.fullmatch(str(outcome.get("head"))) \
+            and observed == outcome["head"]:
+        # The push job reports a failed push (the push or its read-back
+        # failed), and the controller finds the head on the branch: the push
+        # landed. Its checks did not run, so it is a pushed head that no
+        # check accepted, recorded so that the next task starts from it.
+        outcome = dict(outcome, check={
+            "status": "rejected", "stage": "check",
+            "reason": "the checks after the push did not run: the push job reported "
+                      f"{isolation.clean_text(outcome.get('reason') or 'a failed push', 300)}"},
+            **_PUSHED_STATUS)
+        status = "pushed"
+    started = (outcome.get("task") or {}).get("expected_head")
+    if status == "push_failed" and observed is not None \
+            and _SHA.fullmatch(str(started)) and observed != started:
+        # Neither the pushed head nor the head the task started from: the
+        # branch moved, as for a stale Result.
+        status, fclass = "rejected", "stale"
     if status in _LEGACY_UNUSABLE or status == "push_failed":
         return _unusable(rec, str(outcome.get("reason") or f"the Result is {status}"),
                          now=now, policy=policy, details=details)
@@ -1441,9 +1535,9 @@ def fold_patch_result(rec: dict, outcome: dict, *, now: str, policy: dict,
     staged: list[tuple[str, dict]] = []
     values: dict[str, Any] = {}
     stale = False
+    unrecorded = False
     if status == "pushed":
         head = outcome.get("head")
-        observed = outcome.get("branch_head")
         started = (outcome.get("task") or {}).get("expected_head")
         if not (isinstance(head, str) and _SHA.fullmatch(head)):
             raise lifecycle.TransitionError("a pushed Result names no head")
@@ -1473,6 +1567,21 @@ def fold_patch_result(rec: dict, outcome: dict, *, now: str, policy: dict,
     if stale and status in ("pushed", "rejected"):
         if "stale" in rows:
             verb, facts = rows["stale"], {"proposal_stale"}
+        elif outcome.get("branch_ahead") and _SHA.fullmatch(str(observed)) \
+                and observed != lifecycle.recorded_head(rec):
+            # Upstream review has no observation of a branch that moved while
+            # a task was due or running, so the head is recorded here: the
+            # branch is ahead of the head the task started from, at a head no
+            # Result recorded (the push of an earlier run whose Result was
+            # lost). The next revision starts from it.
+            unrecorded = True
+            verb, facts = rows["pushed_rejected"], {"pushed_revision_rejected"}
+            values = {"upstream_pr.head_sha": observed}
+            details.update(
+                head=observed, previous_head=lifecycle.recorded_head(rec),
+                unrecorded_push=True, check_stage="branch",
+                check_reason="the upstream branch is ahead of the head the task started from, "
+                             "at a head no Result recorded")
         else:
             verb, facts = "reject_patch_proposal", {"proposal_rejected_or_blocked"}
     elif status == "pushed":
@@ -1526,9 +1635,11 @@ def fold_patch_result(rec: dict, outcome: dict, *, now: str, policy: dict,
         staged.append(("evidence", rehearsal))
         details["evidence_id"] = rehearsal["evidence_id"]
     # The report of a successful worker, or of a pushed head that failed a
-    # check, is kept for a later task; any other report is discarded.
-    staged.extend(report_evidence(rec, outcome, verb, now=now, policy=policy, run=run,
-                                  details=details, revision=revision))
+    # check, is kept for a later task; any other report is discarded, and so
+    # is the report of a Result that pushed nothing itself (``unrecorded``).
+    if not unrecorded:
+        staged.extend(report_evidence(rec, outcome, verb, now=now, policy=policy, run=run,
+                                      details=details, revision=revision))
     scope = rec.get("scope_paths")
     if verb in lifecycle.PUSHED_VERBS:
         scope, added, problem = extended_scope(rec.get("scope_paths"),
@@ -2501,21 +2612,24 @@ def _tick(api: collect.Api, snap: Snapshot, *, policy: dict, now: datetime,
                 pubs_report.append({"contribution": cid, "ignored": unrequested})
                 continue
             pub = pushed_outcome(pub)
-            if pub.get("status") == "pushed":
+            if reads_branch(pub):
                 # The controller accepts a pushed Result by reading the branch
-                # head itself and comparing it with the head the Result names.
+                # head itself and comparing it with the head the Result names,
+                # and it trusts no report of a push that failed or of a
+                # branch that moved: it reads the branch for those too.
                 task = pub.get("task") or {}
                 try:
                     found = collect.branch_head(api, str(task.get("fork")),
                                                 str(task.get("ref") or lifecycle.work_ref(rec)))
+                    pub = dict(pub, branch_head=(found or {}).get("head"))
+                    pub = dict(pub, branch_ahead=branch_ahead(api, rec, pub))
                 except (collect.CollectError, OSError) as error:
                     contributions[key] = before
                     deferred_cids.add(cid)
-                    pubs_report.append({"contribution": cid, "status": "pushed",
+                    pubs_report.append({"contribution": cid, "status": pub.get("status"),
                                         "deferred": f"the branch head could not be read: "
                                                     f"{isolation.clean_text(error, 300)}"})
                     continue
-                pub = dict(pub, branch_head=(found or {}).get("head"))
             try:
                 rec, staged = apply_publication(rec, pub, now=iso, policy=policy,
                                                 worker_run_id=pub.get("worker_run_id"),

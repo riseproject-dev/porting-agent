@@ -113,7 +113,9 @@ safe-outputs:
   upload-artifact:
     max-uploads: 1
     retention-days: 30
-    max-size-bytes: 4194304
+    # The one upload holds the series twice, as `patches.mbox` and as
+    # `series.bundle`: the bound of `artifact.MAX_TOTAL`.
+    max-size-bytes: 8388608
     allowed-paths:
       - porting-out/*
   noop:
@@ -775,7 +777,9 @@ research or edit. It holds:
   development and upstream pull requests), oldest first;
 - `timeline`: the reports of every earlier successful worker of this
   contribution (what was attempted and why, each approach and its outcome,
-  what failed, what remained open, the verification done), the CI runs that
+  what failed, what remained open, the verification done), and of every
+  worker whose pushed head a check rejected (`check` names the stage and the
+  reason of the failed check: fix exactly that first), the CI runs that
   followed each pushed head (`after_report` names the report of that head),
   the questions an earlier worker asked a human (`worker_question`; the
   answer is the steering written after it, and it is newer than any older
@@ -1175,7 +1179,10 @@ missing reproduction, a commit that breaks the commit rules, anything outside
 `allowed_paths`, any `{debug}` commit when `upstream_facing` is true, any
 `pull_request_target`, new secret, or interpolation of untrusted event text into
 scripts sends the contribution back to repair from the head you pushed, and the
-next task reads why. For a repair backed by authorized review feedback,
+next task reads why (`check` of your report in its history). `patches.mbox`
+must be the unedited `git format-patch --stdout` of the very commits of
+`series.bundle`: a series whose messages or diffs differ from the pushed
+commits is rejected the same way. For a repair backed by authorized review feedback,
 `review_scope_extension` is true. Natural-language review feedback may require
 an exact file that the original plan missed. Research the request, include
 that exact repository-relative path in `changed_files`, and make the requested

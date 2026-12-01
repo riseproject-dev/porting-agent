@@ -1386,7 +1386,7 @@ FURTHER_CHANGES: tuple[Item, ...] = (
         "recorded: the scope "
         "is kept, the event names it (`scope_extension_not_recorded`), and the Result is "
         "folded; a record without an admitted scope keeps none. The write stays beside "
-        "`record_pushed_patch` and `record_pushed_revision` (`patch_published`), "
+        "`record_pushed_patch` and `record_pushed_revision` (`patch_pushed`), "
         "since a row that sets `scope_paths` bumps the revision and these rows keep it (the head "
         "change that follows is recorded by `record_head_change`).",
         ("development.agent_running", "development.waiting_ci"),

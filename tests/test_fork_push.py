@@ -190,6 +190,62 @@ class TestPush(_ForkFixture, unittest.TestCase):
         self.current = self.work()
         self.assertIn("paused", self.prepare(good, bundle)["reason"])
 
+    def test_a_read_only_policy_pushes_nothing(self):
+        mbox, bundle, head = self.series({"src/a.c": "int a = 1;\n"})
+        self.current = self.work()
+        prepared = fork_push.prepare(
+            record=self.record, task=self.task, bundle=bundle, work=self.current,
+            proposal=self.proposal(head, mbox, changed_files=["src/a.c"]),
+            observe_head=self.fork_head, fork_lookup=lambda _name: {"id": 2, "full_name": FORK},
+            policy={"read_only": True})
+        self.assertEqual((prepared["push"], prepared["status"], prepared["failure_class"]),
+                         (False, "rejected", "stale"))
+        self.assertIn("read-only", prepared["reason"])
+        self.assertEqual(self.fork_head(), self.base)
+
+    def test_the_job_can_run_again_after_its_push_landed(self):
+        """A branch already at the head the Result names is this Result's own
+        push: prepare accepts it, push pushes nothing, and the checks run."""
+        mbox, bundle, head = self.series({"src/a.c": "int a = 1;\n"})
+        proposal = self.proposal(head, mbox, changed_files=["src/a.c"])
+        _prepared, first = self.push_series(proposal, mbox, bundle)
+        self.assertEqual((first["status"], self.fork_head()), ("pushed", head))
+        self.current = self.work()
+        prepared = self.prepare(proposal, bundle)
+        self.assertEqual((prepared["push"], prepared["already_pushed"]), (True, True))
+
+        def never(_work, _args, _auth):
+            raise AssertionError("a landed push is not pushed again")
+        again = fork_push.push(prepared, work=self.current, token=None, runner=never)
+        self.assertEqual((again["status"], again["head"]), ("pushed", head))
+        # Any other head on the branch is still a branch that moved.
+        self.current = self.work()
+        self.assertIn("final check",
+                      self.prepare(proposal, bundle, observed="e" * 40)["reason"])
+
+    def test_one_failed_read_back_does_not_hide_a_landed_push(self):
+        mbox, bundle, head = self.series({"src/a.c": "int a = 1;\n"})
+        self.current = self.work()
+        prepared = self.prepare(self.proposal(head, mbox, changed_files=["src/a.c"]), bundle)
+        real, calls = fork_push.read_branch, []
+
+        def flaky(*args):
+            calls.append(1)
+            if len(calls) in (1, 2):  # the read before the push, then the first read-back
+                raise fork_push.PushInfraError("HTTP 502")
+            return real(*args)
+        with mock.patch("fork_push.read_branch", side_effect=flaky), \
+                mock.patch("fork_push.time.sleep"):
+            outcome = fork_push.push(prepared, work=self.current, token=None)
+        self.assertEqual((outcome["status"], self.fork_head()), ("pushed", head))
+        # A branch that cannot be read at all is reported, never guessed.
+        with mock.patch("fork_push.read_branch",
+                        side_effect=fork_push.PushInfraError("HTTP 502")), \
+                mock.patch("fork_push.time.sleep"):
+            outcome = fork_push.push(prepared, work=self.current, token=None)
+        self.assertEqual(outcome["status"], "push_failed")
+        self.assertIn("could not be read back", outcome["reason"])
+
     def test_a_no_change_result_pushes_nothing(self):
         self.current = self.work()
         prepared = self.prepare(self.proposal(None, b"", outcome="no_change", operation="none",
@@ -220,6 +276,68 @@ class TestChecksAfterThePush(_ForkFixture, unittest.TestCase):
         _prepared, outcome = self.push_series(self.proposal(head, reviewed), reviewed, bundle)
         self.assertEqual(outcome["status"], "pushed")
         self.assertEqual(outcome["check"]["stage"], "series")
+
+    def test_the_reviewed_series_must_say_what_the_pushed_commits_say(self):
+        """The same commit names are not enough: the gate and the reviewers
+        read the mbox, so its messages and diffs are those of the commits."""
+        mbox, bundle, head = self.series({"src/a.c": "int a = 1;\n"})
+        proposal = self.proposal(head, mbox, changed_files=["src/a.c"])
+        self.assertIn(b"BLD: build riscv64 wheels", mbox)
+        self.assertIn(b"+int a = 1;", mbox)
+        cases = (
+            ("message", mbox.replace(b"BLD: build riscv64 wheels", b"BLD: reviewed wording"),
+             "message of commit"),
+            ("diff", mbox.replace(b"+int a = 1;", b"+int a = 2;"), "is not the change"),
+            ("no diff", mbox.replace(b"-int a;", b"-int b;"), "does not apply"),
+        )
+        for name, doctored, why in cases:
+            with self.subTest(case=name):
+                _prepared, outcome = self.push_series(
+                    dict(proposal, patch_digest=hashlib.sha256(doctored).hexdigest()),
+                    doctored, bundle)
+                self.assertEqual((outcome["status"], outcome["check"]["stage"]),
+                                 ("pushed", "series"))
+                self.assertIn(why, outcome["check"]["reason"])
+        # Several commits, a wrapped message and a deleted file are one series.
+        git(self.agent, "reset", "-q", "--hard", self.base)
+        commit_files(self.agent, {"src/b.c": "int b;\n"}, msg="[riscv64] BLD: add b\n\n"
+                     "A body that is long enough to be wrapped by nothing at all, with\n"
+                     "two lines.\n\nSigned-off-by: A <a@example.org>")
+        git(self.agent, "rm", "-q", "src/a.c")
+        git(self.agent, "commit", "-q", "-m", "BLD: drop a")
+        head = git(self.agent, "rev-parse", "HEAD").strip()
+        mbox = git(self.agent, "format-patch", "--stdout", self.base).encode()
+        self.current = self.work()
+        fork_push.publisher.fresh_workspace(self.current)
+        fork_push._git(self.current, "fetch", "--quiet", str(self.agent), head)
+        self.assertIsNone(fork_push.series_problem(self.current, self.base, head, mbox))
+
+    def test_a_check_that_cannot_run_says_why(self):
+        mbox, bundle, head = self.series({"src/a.c": "int a = 1;\n"})
+        proposal = self.proposal(head, mbox, changed_files=["src/a.c"])
+        self.current = self.work()
+        prepared = self.prepare(proposal, bundle)
+        with mock.patch("worker_gate.validate", side_effect=KeyError("review_loop")):
+            check = fork_push.check(record=self.record, task=self.task, proposal=proposal,
+                                    prepared=prepared, work=self.current,
+                                    mbox=self.root / "missing.mbox", report=None, agent_log=None)
+        self.assertEqual((check["status"], check["stage"]), ("rejected", "check"))
+        self.assertIn("could not run", check["reason"])
+
+    def test_a_review_scope_extension_is_an_exact_path(self):
+        self.task["review_scope_extension"] = True
+        mbox, bundle, head = self.series({"docs/riscv64.md": "notes\n"})
+        _prepared, outcome = self.push_series(
+            self.proposal(head, mbox, changed_files=["docs/riscv64.md"]), mbox, bundle)
+        self.assertEqual(outcome["check"],
+                         {"status": "accepted", "changed_files": ["docs/riscv64.md"]})
+        # A file whose name is a pattern would join the scope as one.
+        self.task["expected_head"] = self.record["fork"]["head_sha"] = head
+        mbox, bundle, head = self.series({"docs/*": "x\n"})
+        _prepared, outcome = self.push_series(
+            self.proposal(head, mbox, changed_files=["docs/*"]), mbox, bundle)
+        self.assertEqual((outcome["status"], outcome["check"]["stage"]), ("pushed", "scope"))
+        self.assertIn("must be exact paths", outcome["check"]["reason"])
 
     def test_a_path_outside_the_scope_is_rejected_after_the_push(self):
         mbox, bundle, head = self.series({"other/x.c": "int x;\n"})

@@ -31,6 +31,6 @@ Root Python modules own trusted control behavior. There is no package wrapper an
 
 - Schemas are under `schemas/`, operational utilities under `scripts/`, and tests under `tests/`.
 - Commands live in their owning modules. There is no aggregate entry point.
-- `policy.json` is the reviewed policy. Its `read_only` flag stops the controller from publishing state or launching any workflow.
+- `policy.json` is the reviewed policy. Its `read_only` flag stops the controller from publishing state or launching any workflow, and the push job of a worker run that is already running from pushing to its fork.
 
 For the commands that validate a change locally, see the [README](https://github.com/riseproject-dev/porting-agent#local-validation).

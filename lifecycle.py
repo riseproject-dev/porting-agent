@@ -1046,11 +1046,13 @@ DEVELOPMENT_PROPOSAL_REJECTED = (
 REVISION_PUSHED = ("the upstream branch head the controller reads is the head the Result "
                    "names, and the checks made after the push passed")
 REVISION_PUSHED_REJECTED = ("the upstream branch head the controller reads is the head the "
-                            "Result names, and a check made after the push failed")
+                            "Result names, and a check made after the push failed or did not "
+                            "run; or it is ahead of the head the task started from, at a head "
+                            "no Result recorded")
 PATCH_PUSHED = ("the branch head the controller reads is the head the Result names, and the "
                 "checks made after the push passed")
 PATCH_PUSHED_REJECTED = ("the branch head the controller reads is the head the Result names, "
-                         "and a check made after the push failed")
+                         "and a check made after the push failed or did not run")
 CLARIFICATION_NEEDED = (
     "the worker asks a question that only a human can answer (`needs_clarification`)")
 _ADMISSION = ("verified plan decision develop, or verified plan decision park and a "
@@ -1252,10 +1254,14 @@ LIFECYCLE: dict[str, State] = {
                 "The patch is on the branch, at the head the Result names, but a check made "
                 "after the push failed: its review loop is missing or left a P0 finding open, no "
                 "reviewer launch bears it out, the riscv64 reproduction is not recorded, a commit "
-                "breaks the commit rules, or a path leaves the admitted scope. The pushed head is "
-                "recorded, so it is not a human push, and the next repair task starts from it. "
-                "The pending feedback is kept, and the report, with the reason, is stored as "
-                "`worker_report` evidence for the repair."),
+                "breaks the commit rules, the delivered series is not the pushed commits, or a "
+                "path leaves the admitted scope. A push the push job reports as failed that the "
+                "controller finds on the branch takes this row too: it landed and its checks did "
+                "not run. The pushed head is recorded, so it is not a human push, and the next "
+                "repair task starts from it. The pending feedback is kept, and the stage and "
+                "reason of the check are stored with the report as `worker_report` evidence, "
+                "which the history of the repair carries; a report that is missing or invalid "
+                "never keeps the row from being taken."),
             ("reject_patch_proposal", "development.fix_needed"): Transition(
                 _R, None,
                 (DEVELOPMENT_PROPOSAL_REJECTED, "no_progress remains"),
@@ -1868,10 +1874,17 @@ LIFECYCLE: dict[str, State] = {
                 ("no_progress",),
                 "The revision is on the upstream branch, at the head the Result names, but a "
                 "check made after the push failed (the review loop, the riscv64 reproduction, "
-                "the commit rules, or the admitted scope). The pushed head is recorded, so it "
-                "is not an external change, and the next revision starts from it. The pending "
-                "feedback is kept, and the report, with the reason, is stored as "
-                "`worker_report` evidence."),
+                "the commit rules, the delivered series, or the admitted scope), or did not run "
+                "(the push job reports a failed push that the controller finds on the branch). "
+                "The pushed head is recorded, so it is not an external change, and the next "
+                "revision starts from it. The pending feedback is kept, and the stage and reason "
+                "of the check are stored with the report as `worker_report` evidence; a report "
+                "that is missing or invalid never keeps the row from being taken. The row also "
+                "records a branch that is ahead of the head the task started from, at a head no "
+                "Result recorded: the push of an earlier run whose Result was lost, found when a "
+                "later Result is stale behind it. No state of upstream review observes the "
+                "branch while a task is due or running, so without it every later revision "
+                "would be stale. No report is stored then."),
             ("reject_patch_proposal", "upstream_review.fix_needed"): Transition(
                 _R, None,
                 ("the proposal is rejected for the current revision, or the worker reports it is "
@@ -1880,7 +1893,8 @@ LIFECYCLE: dict[str, State] = {
                 _E(revision="bump", task="clear"), ("no_progress",),
                 "The pending feedback is kept. The worker's report is discarded. A Result that "
                 "pushed nothing is rejected here, as is one whose push the controller does not "
-                "find on the upstream branch because the branch moved."),
+                "find on the upstream branch because the branch moved to a head that is not "
+                "ahead of the head the task started from."),
             ("require_reviewer_answer", "upstream_review.waiting_human"): Transition(
                 _R, None,
                 ("the worker reports that no change is needed",),

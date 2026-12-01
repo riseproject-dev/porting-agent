@@ -466,6 +466,23 @@ class TestWorkerGate(unittest.TestCase):
         self.assertEqual(report["changed_files"], [".github/workflows/build-wheels.yml"])
         self.assertTrue(report["image"].startswith(IMAGE + "@sha256:"))
 
+    def test_a_review_scope_extension_admits_exact_paths_only(self):
+        outside = mbox("setup.py")
+        with tempfile.TemporaryDirectory() as directory:
+            path = Path(directory) / "patches.mbox"
+            path.write_bytes(outside)
+            for flag in ("review_scope_extension", "legacy_scope_extension"):
+                report = worker_gate.validate(task() | {flag: True},
+                                              proposal(outside, "setup.py"), path)
+                self.assertEqual((report["status"], report["changed_files"]),
+                                 ("accepted", ["setup.py"]))
+            # A pattern never joins the scope through an extension.
+            globbed = mbox("docs/*")
+            path.write_bytes(globbed)
+            with self.assertRaisesRegex(worker_gate.WorkerGateError, "outside approved scope"):
+                worker_gate.validate(task() | {"review_scope_extension": True},
+                                     proposal(globbed, "docs/*"), path)
+
     def test_scope_digest_debug_and_workflow_injection_fail_closed(self):
         cases = []
         outside = mbox("setup.py")

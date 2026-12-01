@@ -354,6 +354,36 @@ class TestPushedResults(unittest.TestCase):
         out = tick(rec, [result], head="e" * 40, observe=False)
         self.assertEqual(kinds(out)[:1], ["replan_development"])
 
+    def test_a_failed_push_is_decided_by_the_branch(self):
+        """What the push job reports about a failed push proves nothing
+        about the branch: the controller reads it."""
+        rec = running()
+        result = dict(pushed(rec), status="push_failed", failure_class="infrastructure",
+                      reason="the branch could not be read back: HTTP 502")
+        del result["branch_head"], result["check"]
+        # The push landed: the head is recorded and the repair starts from it.
+        out = tick(rec, [result], head=SHA_B, observe=False)
+        self.assertEqual(kinds(out)[0], "reject_pushed_patch")
+        event = [e for kind, e in out.staged if kind == "events"][0]
+        self.assertEqual(event["details"]["check_stage"], "check")
+        self.assertIn("did not run", event["details"]["check_reason"])
+        self.assertEqual(final(out, rec)["fork"]["head_sha"], SHA_B)
+        # The push did not land: a fresh task.
+        out = tick(rec, [result], head=rec["fork"]["head_sha"], observe=False)
+        self.assertEqual(kinds(out), ["allocate_task_retry"])
+        # The branch moved elsewhere: the proposal no longer applies.
+        out = tick(rec, [result], head="e" * 40, observe=False)
+        self.assertEqual(kinds(out)[:1], ["replan_development"])
+        # A branch that cannot be read decides nothing.
+        with mock.patch("reconcile.collect.branch_head",
+                        side_effect=collect.CollectError("HTTP 502")):
+            snapshot = reconcile.Snapshot({"c": copy.deepcopy(rec)}, {}, {}, {}, {})
+            with contextlib.redirect_stderr(io.StringIO()):
+                out = reconcile.tick(None, snapshot, policy=POLICY, now=T,
+                                     publications=[result],
+                                     pressure=capacity.Pressure(ok=True), observe=False)
+        self.assertEqual(kinds(out), [])
+
     def test_a_branch_that_cannot_be_read_defers_the_fold(self):
         rec = running()
         result = pushed(rec)

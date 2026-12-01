@@ -226,6 +226,9 @@ def evidence_id(rec: dict, run: str, revision: int | None = None) -> str:
     return fitted_id(f"report-{rec['contribution_id'].replace('/', '--')}-r{revision}-{run}")
 
 
+# The bytes of the reason of a failed check kept with a report.
+MAX_CHECK_REASON = 2000
+
 # The rows whose Result left a pushed head on the branch: accepted, or
 # rejected by a check made after the push.
 _PUSH_VERBS = ("record_pushed_patch", "record_pushed_revision",
@@ -238,8 +241,11 @@ def _sha(value: Any) -> str | None:
 
 def head_after(outcome: dict, verb: str) -> str | None:
     """The head the task left on its branch: the head a ``pushed`` Result
-    names, which the controller read on the branch before a row of
-    ``_PUSH_VERBS`` folded it, or ``None`` when the task pushed nothing."""
+    names, or ``None`` when the task pushed nothing or the controller read
+    the branch (``branch_head``) at another head. A row of ``_PUSH_VERBS``
+    folds a Result only after the controller read that head on the branch; a
+    late Result, whose branch is not read, carries no ``branch_head`` and is
+    taken at the word of its push job, which read the head back."""
     if verb not in _PUSH_VERBS or outcome.get("status") != "pushed":
         return None
     if outcome.get("branch_head") is not None and outcome.get("branch_head") != outcome.get("head"):
@@ -262,7 +268,8 @@ def head_candidate(outcome: dict, verb: str) -> str | None:
 
 def evidence(rec: dict, outcome: dict, *, verb: str, now: str, policy: dict,
              run: str, head_verb: str | None = None,
-             revision: int | None = None) -> dict | None:
+             revision: int | None = None, required: bool = True,
+             failed_check: dict | None = None) -> dict | None:
     """The ``worker_report`` evidence of a Result folded by ``verb``, or
     ``None`` when the task carries no history and its Result no usable
     report. The report is checked again against the task the Result
@@ -281,17 +288,29 @@ def evidence(rec: dict, outcome: dict, *, verb: str, now: str, policy: dict,
     ``verb`` is another one (``record_late_effect`` of a Result whose push
     landed or may have), and ``revision`` the revision of the task when the
     record has left it; a report whose push the controller did not read on
-    the branch records the commit it names as ``head_candidate``."""
+    the branch records the commit it names as ``head_candidate``.
+
+    ``required`` false is for a row that records a pushed head a check
+    rejected: nothing accepted its report, so a report that is missing,
+    unreadable or invalid is replaced by one line that says so, and the
+    evidence is stored all the same, for the head it records and for
+    ``failed_check``, the stage and reason of the failed check (``data.check``),
+    which the history of the next task carries."""
     task = outcome.get("task") or {}
     try:
         report = check(task, outcome.get("worker_report"))
+        problem = "the task returned no usable report"
     except ReportError as error:
-        unreadable = outcome.get("worker_report_error")
-        raise ReportError(
-            f"the {verb} Result of {task.get('dedupe_key')} carries no report that can be "
-            f"stored: {unreadable or error}") from None
-    if report is None:
+        problem = str(outcome.get("worker_report_error") or error)
+        if required:
+            raise ReportError(
+                f"the {verb} Result of {task.get('dedupe_key')} carries no report that can be "
+                f"stored: {problem}") from None
+        report = None
+    if report is None and required:
         return None
+    if report is None:
+        report = {"summary": f"No report of this task was stored: {clean(problem, 500)}"}
     cleaned = clean_tree(report)
     # The files the trusted check read in the pushed commits, never the
     # worker's own claim.
@@ -316,6 +335,11 @@ def evidence(rec: dict, outcome: dict, *, verb: str, now: str, policy: dict,
     candidate = head_candidate(outcome, head_verb or verb)
     if candidate:
         data["head_candidate"] = candidate
+    if failed_check and (failed_check.get("stage") or failed_check.get("reason")):
+        # Why trusted code rejected the pushed head: the pipeline's own
+        # words, with text of the worker's files in them, so cleaned too.
+        data["check"] = {"stage": clean(failed_check.get("stage") or "check", 64),
+                         "reason": clean(failed_check.get("reason") or "", MAX_CHECK_REASON)}
     try:
         # The id is built inside the guard: an id that cannot be stored
         # pauses only this contribution, like any report that cannot be.
