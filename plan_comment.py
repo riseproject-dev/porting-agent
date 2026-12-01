@@ -9,6 +9,7 @@ import os
 import re
 import urllib.error
 import urllib.request
+from datetime import datetime, timezone
 from pathlib import Path
 
 from comment_links import link, linkify
@@ -45,6 +46,34 @@ def marker(task: dict, result: dict) -> str:
                 "work_id": result["work_id"], "claim_id": result["claim_id"],
                 "artifact_id": result["artifact_id"], "digest": result["digest"]}
     return "<!-- upstreaming-planning-result:" + hashlib.sha256(canonical_json(identity).encode()).hexdigest() + " -->"
+
+
+def plan_marker(task: dict) -> str:
+    """The stable marker of the one plan comment of a contribution."""
+    return f"<!-- upstreaming-plan:{task['contribution_id']} -->"
+
+
+def revision_marker(task: dict) -> str:
+    return f"<!-- upstreaming-plan-revision:{int(task['revision'])} -->"
+
+
+_REVISION = re.compile(r"<!-- upstreaming-plan-revision:(\d+) -->")
+
+
+def shown_revision(body: str) -> int:
+    """The revision a plan comment shows; a comment without the marker is -1."""
+    found = _REVISION.search(body or "")
+    return int(found.group(1)) if found else -1
+
+
+_RESULT_MARKER = "<!-- upstreaming-planning-result:"
+_UPDATE_LINE = re.compile(r"\A_Plan updated on \d{4}-\d{2}-\d{2} after a re-plan\._\n\n")
+# One listing of the comments, paginated: at most this many pages of 100.
+_MAX_PAGES = 10
+
+
+def update_line(today: str) -> str:
+    return f"_Plan updated on {today} after a re-plan._\n\n"
 
 
 _SENTENCE = re.compile(r"(?<=[.!?])\s+(?=[A-Z0-9`(])")
@@ -306,7 +335,8 @@ def render(plan: dict, task: dict, result: dict) -> str:
                            for item in history[:30]])
     lines += _details("Result", [f"Verified native Result: work `{result['work_id']}`, claim "
                                  f"`{result['claim_id']}`, artifact `{result['artifact_id']}`."])
-    lines += ["Planning only: nothing is submitted upstream.", "", marker(task, result)]
+    lines += ["Planning only: nothing is submitted upstream.", "",
+              plan_marker(task), revision_marker(task), marker(task, result)]
     body = linkify("\n".join(lines))
     if len(body.encode()) > 60_000:
         raise CommentError("rendered plan comment exceeds bounded size")
@@ -315,7 +345,7 @@ def render(plan: dict, task: dict, result: dict) -> str:
 
 def request(method: str, path: str, token: str, body: dict | None = None):
     prefix = f"/repos/{CONTROL_REPO}/issues/"
-    if method not in ("GET", "POST") or not token or not path.startswith(prefix) or ".." in path:
+    if method not in ("GET", "POST", "PATCH") or not token or not path.startswith(prefix) or ".." in path:
         raise CommentError("invalid comment API request")
     data = None if body is None else json.dumps(body).encode()
     req = urllib.request.Request("https://api.github.com" + path, data=data, method=method,
@@ -344,23 +374,63 @@ def trusted_runtime(env: dict[str, str]) -> bool:
     )
 
 
+def _list_comments(number: int, token: str) -> list[dict]:
+    """The comments of the issue: one listing, at most `_MAX_PAGES` pages."""
+    comments: list[dict] = []
+    for page in range(1, _MAX_PAGES + 1):
+        found = request("GET", f"/repos/{CONTROL_REPO}/issues/{number}/comments?per_page=100&page={page}", token)
+        found = found if isinstance(found, list) else []
+        comments += found
+        if len(found) < 100:
+            return comments
+    raise CommentError("too many issue comments to search for the plan comment")
+
+
+def _plan_comment(comments: list[dict], task: dict, author: str) -> dict | None:
+    """The newest App-authored plan comment of the contribution, or None.
+    A comment by anyone else is never a candidate, whatever it carries. A
+    comment posted before the stable marker existed carries only a Result
+    marker; the issue is the contribution's, so it counts as well."""
+    mine = plan_marker(task)
+    found = [c for c in comments if (c.get("user") or {}).get("login") == author
+             and (mine in (c.get("body") or "") or _RESULT_MARKER in (c.get("body") or ""))]
+    return max(found, key=lambda c: int(c["id"])) if found else None
+
+
 def publish(plan: dict, proposal: dict, task: dict, result: dict, token: str, run_id: str,
-            expected_author: str | None = None) -> dict:
+            expected_author: str | None = None, today: str | None = None) -> dict:
     validate(plan, proposal, task)
     for key in ("work_id", "claim_id", "artifact_id", "digest"):
         if not result.get(key):
             raise CommentError(f"verified Result missing {key}")
+    if not expected_author:
+        raise CommentError("the App author of the plan comment is required")
     number = int(task["tracking_issue"])
-    body = render(plan, task, result)
-    identity = marker(task, result)
-    comments = request("GET", f"/repos/{CONTROL_REPO}/issues/{number}/comments?per_page=100", token)
-    matches = [comment for comment in comments if identity in (comment.get("body") or "")]
-    if len(matches) > 1:
-        raise CommentError("multiple comments have the exact Result marker")
-    created = not matches
-    comment = matches[0] if matches else request("POST", f"/repos/{CONTROL_REPO}/issues/{number}/comments", token, {"body": body})
+    base = render(plan, task, result)
+    current = _plan_comment(_list_comments(number, token), task, expected_author)
+    if current is not None and marker(task, result) in (current.get("body") or ""):
+        # The comment already shows this Result: nothing changes, so a rerun
+        # keeps the update line it has.
+        body, comment = current["body"], current
+        if _UPDATE_LINE.sub("", body, count=1) != base:
+            raise CommentError("the plan comment of this Result differs from the verified Result")
+    elif current is not None and shown_revision(current.get("body")) > int(task["revision"]):
+        # Never regress a plan: the comment shows a later revision.
+        print(f"plan comment {current['id']} shows revision {shown_revision(current.get('body'))}, "
+              f"newer than {task['revision']}: left unchanged")
+        observed = request("GET", f"/repos/{CONTROL_REPO}/issues/comments/{current['id']}", token)
+        return {"schema_version": 1, "status": "stale", "contribution_id": task["contribution_id"],
+                "revision": task["revision"], "work_id": result["work_id"], "claim_id": result["claim_id"],
+                "artifact_id": result["artifact_id"], "comment_id": observed["id"],
+                "comment_url": observed["html_url"], "notification_run_id": int(run_id)}
+    elif current is not None:
+        body = update_line(today or datetime.now(timezone.utc).strftime("%Y-%m-%d")) + base
+        comment = request("PATCH", f"/repos/{CONTROL_REPO}/issues/comments/{current['id']}", token, {"body": body})
+    else:
+        body = base
+        comment = request("POST", f"/repos/{CONTROL_REPO}/issues/{number}/comments", token, {"body": body})
     observed = request("GET", f"/repos/{CONTROL_REPO}/issues/comments/{comment['id']}", token)
-    if observed.get("body") != body or created and expected_author and (observed.get("user") or {}).get("login") != expected_author:
+    if observed.get("body") != body or (observed.get("user") or {}).get("login") != expected_author:
         raise CommentError("comment readback does not match verified Result and App author")
     return {"schema_version": 1, "status": "published", "contribution_id": task["contribution_id"],
             "revision": task["revision"], "work_id": result["work_id"], "claim_id": result["claim_id"],

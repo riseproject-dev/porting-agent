@@ -191,35 +191,148 @@ class TestPlanComment(unittest.TestCase):
         with self.assertRaises(plan_comment.CommentError):
             plan_comment.publish(plan(), proposal(), self.task(), result, "token", "9")
 
-    def test_new_comment_requires_app_author_but_existing_comment_is_not_rewritten(self):
-        result = self.result(); body = plan_comment.render(plan(), self.task(), result)
-        new_comment = {"id": 45, "body": body, "html_url": "https://github.com/x", "user": {"login": "riseproject-dev[bot]"}}
-        def create(method, path, token, payload=None):
-            return [] if path.endswith("?per_page=100") else new_comment
-        with patch("plan_comment.request", side_effect=create):
-            receipt = plan_comment.publish(plan(), proposal(), self.task(), result, "token", "99",
-                                              "riseproject-dev[bot]")
-        self.assertEqual(receipt["comment_id"], 45)
-        old_comment = dict(new_comment, id=44, user={"login": "github-actions[bot]"})
-        calls = []
-        def existing(method, path, token, payload=None):
-            calls.append(method)
-            return [old_comment] if path.endswith("?per_page=100") else old_comment
-        with patch("plan_comment.request", side_effect=existing):
-            plan_comment.publish(plan(), proposal(), self.task(), result, "token", "99",
-                                    "riseproject-dev[bot]")
-        self.assertNotIn("POST", calls)
+    APP = "riseproject-dev[bot]"
+    URL = "https://github.com/riseproject-dev/porting-agent/issues/12#issuecomment-"
 
-    def test_existing_exact_result_comment_is_reused(self):
-        result = self.result()
-        body = plan_comment.render(plan(), self.task(), result)
-        comment = {"id": 44, "body": body,
-                   "html_url": "https://github.com/riseproject-dev/porting-agent/issues/12#issuecomment-44"}
+    def api(self, comments):
+        """A fake comment API over a mutable list of comments."""
         calls = []
         def fake(method, path, token, payload=None):
             calls.append((method, path))
-            return [comment] if path.endswith("?per_page=100") else comment
+            if method == "GET" and "/comments?" in path:
+                page = int(path.rsplit("page=", 1)[1])
+                return comments[(page - 1) * 100:page * 100]
+            if method == "POST":
+                comments.append({"id": 100 + len(comments), "body": payload["body"], "user": {"login": self.APP},
+                                 "html_url": self.URL + "new"})
+                return comments[-1]
+            found = next(c for c in comments if path.endswith(f"/comments/{c['id']}"))
+            if method == "PATCH":
+                found["body"] = payload["body"]
+            return found
+        return fake, calls
+
+    def comment(self, id, body, login=APP):
+        return {"id": id, "body": body, "user": {"login": login}, "html_url": self.URL + str(id)}
+
+    def publish(self, comments, result=None, today="2026-12-01"):
+        fake, calls = self.api(comments)
         with patch("plan_comment.request", side_effect=fake):
-            receipt = plan_comment.publish(plan(), proposal(), self.task(), result, "token", "99")
-        self.assertEqual(receipt["comment_id"], 44)
-        self.assertFalse(any(method == "POST" for method, _ in calls))
+            receipt = plan_comment.publish(plan(), proposal(), self.task(), result or self.result(), "token", "99",
+                                           self.APP, today)
+        return receipt, calls
+
+    def second_result(self):
+        return dict(self.result(), claim_id="d" * 64)
+
+    def test_the_first_plan_is_posted_with_both_markers_and_no_update_line(self):
+        comments = []
+        receipt, calls = self.publish(comments)
+        self.assertEqual([m for m, _ in calls if m != "GET"], ["POST"])
+        body = comments[0]["body"]
+        self.assertIn("<!-- upstreaming-plan:example--proj/12 -->", body)
+        self.assertIn(plan_comment.marker(self.task(), self.result()), body)
+        self.assertNotIn("Plan updated", body)
+        self.assertEqual(receipt["comment_id"], comments[0]["id"])
+
+    def test_a_re_plan_edits_the_plan_comment_in_place_with_the_update_line(self):
+        comments = []
+        self.publish(comments)
+        receipt, calls = self.publish(comments, self.second_result(), today="2026-12-02")
+        self.assertEqual(len(comments), 1)
+        self.assertEqual([m for m, _ in calls if m != "GET"], ["PATCH"])
+        body = comments[0]["body"]
+        self.assertTrue(body.startswith("_Plan updated on 2026-12-02 after a re-plan._\n\n## Porting plan"))
+        self.assertIn(plan_comment.marker(self.task(), self.second_result()), body)
+        self.assertNotIn(plan_comment.marker(self.task(), self.result()), body)
+        self.assertEqual(receipt["comment_id"], comments[0]["id"])
+        # A second re-plan replaces the line, it does not stack another.
+        self.publish(comments, self.result(), today="2026-12-03")
+        self.assertEqual(comments[0]["body"].count("Plan updated"), 1)
+        self.assertIn("2026-12-03", comments[0]["body"])
+
+    def test_a_comment_by_someone_else_with_the_marker_is_never_edited(self):
+        forged = self.comment(7, "<!-- upstreaming-plan:example--proj/12 -->\n"
+                                 + plan_comment.marker(self.task(), self.result()), "someone")
+        comments = [forged]
+        before = dict(forged)
+        receipt, calls = self.publish(comments)
+        self.assertEqual([m for m, _ in calls if m != "GET"], ["POST"])
+        self.assertEqual(comments[0], before)
+        self.assertNotEqual(receipt["comment_id"], 7)
+
+    def test_the_author_is_required(self):
+        with self.assertRaises(plan_comment.CommentError):
+            plan_comment.publish(plan(), proposal(), self.task(), self.result(), "token", "99")
+
+    def test_only_the_newest_of_several_plan_comments_is_edited_and_old_ones_stay(self):
+        old = plan_comment.render(plan(), self.task(), self.result()).replace(
+            "<!-- upstreaming-plan:example--proj/12 -->\n", "")
+        comments = [self.comment(1, old), self.comment(2, "hello", "someone"), self.comment(3, old)]
+        self.publish(comments, self.second_result())
+        self.assertEqual(comments[0]["body"], old)
+        self.assertEqual(comments[1]["body"], "hello")
+        self.assertIn("Plan updated", comments[2]["body"])
+        self.assertIn("<!-- upstreaming-plan:example--proj/12 -->", comments[2]["body"])
+
+    def test_the_same_result_again_changes_nothing_and_keeps_the_update_line(self):
+        comments = []
+        self.publish(comments)
+        self.publish(comments, self.second_result(), today="2026-12-02")
+        edited = comments[0]["body"]
+        for _ in range(2):
+            receipt, calls = self.publish(comments, self.second_result(), today="2026-12-09")
+            self.assertEqual([m for m, _ in calls if m != "GET"], [])
+            self.assertEqual(comments[0]["body"], edited)
+            self.assertEqual(receipt["comment_id"], comments[0]["id"])
+        # The recovery path of a Result that was never posted is the same call.
+        comments = []
+        for _ in range(2):
+            self.publish(comments)
+        self.assertEqual(len(comments), 1)
+
+    def test_the_listing_is_paginated_with_a_bound(self):
+        comments = [self.comment(i, "x", "someone") for i in range(1, 251)]
+        _, calls = self.publish(comments)
+        listings = [path for method, path in calls if method == "GET" and "/comments?" in path]
+        self.assertEqual(len(listings), 3)
+        self.assertEqual(len([m for m, _ in calls if m == "POST"]), 1)
+        full = [self.comment(i, "x", "someone") for i in range(1, 100 * plan_comment._MAX_PAGES + 1)]
+        with patch("plan_comment.request", side_effect=self.api(full)[0]):
+            with self.assertRaises(plan_comment.CommentError):
+                plan_comment.publish(plan(), proposal(), self.task(), self.result(), "token", "99", self.APP)
+
+    def at_revision(self, comments, revision, result, today="2026-12-05"):
+        fake, calls = self.api(comments)
+        value = self.task(); value["revision"] = revision
+        p, q = plan(), proposal()
+        p["expected_revision"] = q["expected_revision"] = revision
+        with patch("plan_comment.request", side_effect=fake):
+            receipt = plan_comment.publish(p, q, value, result, "token", "99", self.APP, today)
+        return receipt, calls
+
+    def test_a_stale_replay_never_regresses_the_plan_comment(self):
+        comments = []
+        self.at_revision(comments, 3, self.result())
+        self.assertIn("<!-- upstreaming-plan-revision:3 -->", comments[0]["body"])
+        before = comments[0]["body"]
+        receipt, calls = self.at_revision(comments, 2, self.second_result())
+        self.assertEqual([m for m, _ in calls if m != "GET"], [])
+        self.assertEqual(comments[0]["body"], before)
+        self.assertEqual(receipt["status"], "stale")
+
+    def test_an_equal_revision_still_edits_and_a_legacy_comment_counts_as_minus_one(self):
+        comments = []
+        self.at_revision(comments, 3, self.result())
+        _, calls = self.at_revision(comments, 3, self.second_result())
+        self.assertEqual([m for m, _ in calls if m != "GET"], ["PATCH"])
+        legacy = plan_comment.render(plan(), self.task(), self.result()).replace(
+            "<!-- upstreaming-plan-revision:1 -->\n", "")
+        self.assertEqual(plan_comment.shown_revision(legacy), -1)
+        comments = [self.comment(1, legacy)]
+        _, calls = self.at_revision(comments, 0, self.second_result())
+        self.assertEqual([m for m, _ in calls if m != "GET"], ["PATCH"])
+        self.assertIn("<!-- upstreaming-plan-revision:0 -->", comments[0]["body"])
+
+    def test_the_update_line_wording(self):
+        self.assertEqual(plan_comment.update_line("2026-12-01"), "_Plan updated on 2026-12-01 after a re-plan._\n\n")

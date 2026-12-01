@@ -326,7 +326,9 @@ jobs:
           retention-days: 30
   notify:
     # Publish only the independently resolved native Result, never agent prose
-    # or staging. The exact-Result marker makes retries idempotent.
+    # or staging. The plan comment of the contribution is edited in place
+    # (stable plan marker, App-authored only).
+    # The exact-Result marker makes retries idempotent.
     needs: [safe_outputs, record]
     if: needs.safe_outputs.outputs.work_queue_outcome == 'completed'
     runs-on: ubuntu-latest
@@ -355,7 +357,7 @@ jobs:
           repositories: porting-agent
           permission-contents: read
           permission-issues: write
-      - name: Publish or discover the exact verified plan comment
+      - name: Publish or update the plan comment of the verified plan
         working-directory: control
         env:
           GH_TOKEN: ${{ steps.comment-token.outputs.token }}

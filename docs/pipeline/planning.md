@@ -105,7 +105,7 @@ Plans stored under an older version stay readable. Version 4 also allows two opt
 
 - One `porting-out` artifact holds a schema-valid plan and proposal, bound to the task, contribution, revision, tracking-body digest, and complete path coverage.
 - Trusted pre-safe-output validation runs before native Completion.
-- A separate trusted record job resolves the exact Claim's verified Result from the gh-aw ledger, downloads only its authorized artifact, and revalidates it. It then publishes a bounded App-authored plan comment and returns a `porting-publication` artifact for deterministic reconciliation.
+- A separate trusted record job resolves the exact Claim's verified Result from the gh-aw ledger, downloads only its authorized artifact, and revalidates it. It then publishes a bounded App-authored plan comment, or edits the contribution's existing one in place, and returns a `porting-publication` artifact for deterministic reconciliation.
 
 ## The plan comment
 
@@ -118,6 +118,8 @@ The comment on the tracking issue is short: bullets, a table, and the CI the pla
 - "Research coverage", "Relevant prior work" (riscv64 history only: an arm64-only item is left out), and the verified Result identity are folded.
 
 Every link is a Markdown link with a short text (`comment_links.linkify`), such as `[o/r#45](...)` or `[CONTRIBUTING.md](...)`, never a bare URL. The comment keeps the hidden marker of the exact Result, so a retry finds it instead of posting again.
+
+There is one plan comment per contribution. It carries a second hidden marker, `<!-- upstreaming-plan:<contribution_id> -->`, and every later plan of the contribution (a refresh, an automatic refresh, or any later planning task) edits that comment in place instead of posting a new one. An edit puts one line at the top, `Plan updated on <date> after a re-plan.`, and the Result marker is replaced, so the comment always says which Result it shows. The publisher lists the comments of the issue once (at most ten pages of 100; more fails visibly), picks the newest comment authored by the control App that carries the plan marker (or, on an issue from before the plan marker, a Result marker), and edits it with the rest of its body replaced; it posts only when there is none. A comment by anyone else is never edited, even with the marker, and older plan comments of an issue are left as they are. The comment also carries a hidden `<!-- upstreaming-plan-revision:<n> -->` marker (a comment without it counts as revision -1), and a plan is never written over a comment that shows a higher revision: that is a no-op with a log line, and the receipt says `stale`. Running the same Result again changes nothing, the update line included. The publisher fails when the App author is not given; the workflow token is never a fallback.
 
 ## When planning fails
 
