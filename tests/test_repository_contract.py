@@ -6,6 +6,7 @@ from __future__ import annotations
 
 import hashlib
 import json
+import os
 import re
 import stat
 import unittest
@@ -177,13 +178,16 @@ class TestRepositoryHygiene(unittest.TestCase):
         self.assertIn("Copyright 2026 The RISE Project", license_text)
         repository_files = files()
         ignored = {".git", ".venv", ".ruff_cache", "__pycache__"}
-        self.assertFalse(
-            any(
-                path.is_symlink()
-                for path in ROOT.rglob("*")
-                if ignored.isdisjoint(path.relative_to(ROOT).parts)
-            )
-        )
+        # The only symlinks are relative links from `.claude/skills/<name>`
+        # to the skill directory `skills/<name>` inside the repository.
+        for path in ROOT.rglob("*"):
+            if not path.is_symlink() or not ignored.isdisjoint(path.relative_to(ROOT).parts):
+                continue
+            relative = path.relative_to(ROOT)
+            target = os.readlink(path)
+            self.assertEqual(relative.parent.as_posix(), ".claude/skills", relative)
+            self.assertEqual(target, f"../../skills/{relative.name}", relative)
+            self.assertTrue((ROOT / "skills" / relative.name / "SKILL.md").is_file(), relative)
         folded: dict[str, Path] = {}
         for path in repository_files:
             relative = path.relative_to(ROOT).as_posix()
