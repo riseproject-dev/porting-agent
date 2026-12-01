@@ -56,6 +56,9 @@ class Inputs:
     tracking_issues: dict[int, dict] = field(default_factory=dict)  # every live issue's fresh description
     upstream_snapshots: dict[str, dict] = field(default_factory=dict)  # verified source ID / initial base
     comments: list[dict] = field(default_factory=list)        # {"issue_number", "comment", "event_body"}
+    # The tracking issues that GitHub answers 404 or 410 on a direct read:
+    # deleted by their owner.
+    deleted_issues: frozenset[int] = frozenset()
     pressure: capacity.Pressure | None = None
     # What the observation of the locked upstream-PR wait found this tick, by
     # contribution: the reminder states a mismatch.
@@ -646,6 +649,36 @@ def tick(*, contributions: dict[str, dict], operations: dict[str, dict], consume
                 res.stage("projects", project)
             rep["intake"].append({"issue": c["tracking_issue"]["number"], "decision": "cancelled",
                                   "detail": f"{INTAKE_LABEL} label removed before task admission"})
+
+    # A contribution whose tracking issue was deleted is withdrawn from any
+    # state (`withdraw_deleted_issue`). The issue is not written to, and the
+    # open operation is released by the row.
+    for cid, c in list(by_id.items()):
+        if cid in skip or c["phase"] in lifecycle.TERMINAL \
+                or c["tracking_issue"]["number"] not in inputs.deleted_issues:
+            continue
+        with isolation.contribution(cid, "issue_deleted"):
+            match engine.dispatch(engine.try_apply_transition(
+                    c, "withdraw_deleted_issue", policy=policy, now=now,
+                    cause_id=f"issue-{c['tracking_issue']['id']}",
+                    facts={"tracking_issue_deleted"}), ("controller", "tick")):
+                case engine.Applied() as out:
+                    changed = out.record
+                case engine.Skip():
+                    continue
+                case engine.Bug(refused):
+                    raise engine.TransitionRefused(refused, ("controller", "tick"))
+            by_id[cid] = changed
+            active.pop(c["upstream"]["full_name"], None)
+            res.stage("contributions", changed)
+            res.stage("events", out.event)
+            project = projects.get(c["project_id"])
+            if project and project.get("active_contribution_id") == cid:
+                project = dict(project, active_contribution_id=None, updated_at=now)
+                projects[c["project_id"]] = project
+                res.stage("projects", project)
+            rep["intake"].append({"issue": c["tracking_issue"]["number"], "decision": "withdrawn",
+                                  "detail": "the tracking issue was deleted"})
 
     # Bind initially unspecified source identities/bases from trusted API data,
     # never from the model's plan. Already-bound bases remain immutable. A

@@ -244,7 +244,7 @@ def render_index() -> str:
         "again, and no other transition starts a counter again;",
         "- every state of kind `gate`, `human_wait`, or `locked` has a reminder from the rule, "
         "and a late Result is recorded in every state without changing it;",
-        "- `handoff.waiting_upstream_pr` has exactly its three exits;",
+        "- `handoff.waiting_upstream_pr` has exactly its three exits, besides the rule `withdraw_deleted_issue`;",
         "- a stop set by the controller records its reason, and every stop clears the pending "
         "publication;",
         "- every row that allocates patch or revision task carries the pending feedback, only a "

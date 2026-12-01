@@ -2945,6 +2945,7 @@ def _tick(api: collect.Api, snap: Snapshot, *, policy: dict, now: datetime,
          acceptances: dict[int, int] | None = None,
          observe: bool = True, dispatcher_runs: list[dict] | None = None,
          queue_works: dict[str, str] | None = None, tracking_issues: dict | None = None,
+         deleted_issues: frozenset[int] = frozenset(),
          queue_retries: dict[str, dict] | None = None,
          work_results: dict[str, dict] | None = None,
          pipeline_failures: dict[str, dict] | None = None, manual: bool = False,
@@ -3307,6 +3308,7 @@ def _tick(api: collect.Api, snap: Snapshot, *, policy: dict, now: datetime,
                                                    upstream_pr_observations=upstream_pr_observations,
                                                    observed_dev_heads=observed_dev_heads,
                                                    tracking_issues=tracking_issues or {},
+                                                   deleted_issues=deleted_issues,
                                                    upstream_snapshots=upstream_snapshots or {},
                                                    acceptances=acceptances or {},
                                                    spent_graphs=spent_graphs,
@@ -3885,7 +3887,17 @@ def cmd_reconcile(args: argparse.Namespace) -> int:
         {record["tracking_issue"]["number"] for record in snapshot.contributions.values()}
         | {issue["number"] for issue in issues}
     )
-    comments = [] if args.offline else collect.command_comments(api, tracking, args.since)
+    # A tracking issue the owner deleted answers 404 or 410 on a direct read:
+    # it is read first, so no later list of the issue is asked for.
+    deleted_issues: set[int] = set()
+    issue_snapshots = (
+        {}
+        if args.offline
+        else collect.tracking_issues(api, snapshot.contributions.values(), issues,
+                                     deleted_issues)
+    )
+    comments = [] if args.offline else collect.command_comments(
+        api, tracking, args.since, deleted_issues)
     source_snapshots = (
         {}
         if args.offline
@@ -3893,11 +3905,6 @@ def cmd_reconcile(args: argparse.Namespace) -> int:
             api, snapshot.contributions.values(), issues, policy, comments,
             snapshot.consumed
         )
-    )
-    issue_snapshots = (
-        {}
-        if args.offline
-        else collect.tracking_issues(api, snapshot.contributions.values(), issues)
     )
     acceptances = (
         {}
@@ -3962,6 +3969,7 @@ def cmd_reconcile(args: argparse.Namespace) -> int:
             queue_policy=queue_state,
             acceptances=acceptances,
             tracking_issues=issue_snapshots,
+            deleted_issues=frozenset(deleted_issues),
             upstream_snapshots=source_snapshots,
             provisions=provisions,
             development_prs=development_prs,

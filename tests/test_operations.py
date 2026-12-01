@@ -1459,12 +1459,12 @@ class TestDecidedOperationRows(ReceiptWorld, unittest.TestCase):
                             if o["operation_id"] == op["operation_id"]]
                 self.assertIn(closed["status"], ("confirmed", "failed", "not_launched"))
                 self.assertIsNone(staged(result, "contributions")[-1]["active_operation_id"])
-        # No row clears the reference by an effect, other than the merge.
+        # No row clears the reference by an effect, other than the merge and the withdrawal of a deleted tracking issue.
         naming = {e.verb for e in lc.table_edges()
                   if "active_operation_id" in {f.split("=", 1)[0] for f in
                                                e.transition.effects.sets
                                                + e.transition.effects.clears}}
-        self.assertEqual(naming, {"record_merge"})
+        self.assertEqual(naming, {"record_merge", "withdraw_deleted_issue"})
 
     def test_a_relaunch_without_capacity_charges_nothing(self):
         result = tick(provisioning_record(), {})

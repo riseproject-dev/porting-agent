@@ -197,7 +197,10 @@ class TestEndedContributions(unittest.TestCase):
 
         ending = [e for e in lc.table_edges()
                   if e.target in lc.TERMINAL_STATES and e.source not in lc.TERMINAL_STATES]
-        self.assertEqual({(e.source, e.verb) for e in ending},
+        deleted = {(e.source, e.verb) for e in ending if e.verb == "withdraw_deleted_issue"}
+        self.assertEqual({source for source, _verb in deleted},
+                         {k for k, s in lc.LIFECYCLE.items() if s.kind != "terminal"})
+        self.assertEqual({(e.source, e.verb) for e in ending} - deleted,
                          {("queued.idle", "withdraw_request"),
                           ("planning.idle", "withdraw_request"),
                           ("planning.agent_running", "close_planning"),

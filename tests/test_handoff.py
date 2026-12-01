@@ -1448,10 +1448,11 @@ class TestCleanHeadRerun(unittest.TestCase):
 
 
 class TestLockedWait(unittest.TestCase):
-    def test_the_table_gives_it_exactly_three_exits(self):
+    def test_the_table_gives_it_exactly_four_exits(self):
         exits = sorted(e.verb for e in lifecycle.state_edges("handoff.waiting_upstream_pr")
                        if e.target != "handoff.waiting_upstream_pr")
-        self.assertEqual(exits, ["refresh_planning", "retract_submission", "verify_upstream_pr"])
+        self.assertEqual(exits, ["refresh_planning", "retract_submission", "verify_upstream_pr",
+                                 "withdraw_deleted_issue"])
         self.assertEqual(lifecycle.LIFECYCLE["handoff.waiting_upstream_pr"].kind, "locked")
 
     def test_nothing_else_leaves_it(self):

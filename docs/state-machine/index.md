@@ -22,7 +22,7 @@ The contribution lifecycle is defined by one table in `lifecycle.py`. That table
 - the resumes of one human wait are guarded by `pending_human_action` so that exactly one applies for every pending action with which the wait is entered;
 - every budget exhaustion that leads to a human wait names its counter in `pending_human_action.counter`, every resume from that wait starts exactly that counter again, and no other transition starts a counter again;
 - every state of kind `gate`, `human_wait`, or `locked` has a reminder from the rule, and a late Result is recorded in every state without changing it;
-- `handoff.waiting_upstream_pr` has exactly its three exits;
+- `handoff.waiting_upstream_pr` has exactly its three exits, besides the rule `withdraw_deleted_issue`;
 - a stop set by the controller records its reason, and every stop clears the pending publication;
 - every row that allocates patch or revision task carries the pending feedback, only a published Result clears the feedback its task carried, a task that carries feedback takes no CI rerun, and passing CI with pending feedback always makes a task due;
 - A patch task is requested only from a `fix_needed` state under write admission, `repair_attempts_cluster` is charged exactly when a failing CI job is recorded for the head, and the rows that apply when a task is due exclude each other;
@@ -983,7 +983,7 @@ Release observation waits without invoking a worker until the evidence satisfies
 
 ## Rules that apply in many states
 
-Five transitions apply in many states. Each is written once as a rule and expanded into the table; each is drawn once here, from a single node that stands for every state the rule applies in.
+Six transitions apply in many states. Each is written once as a rule and expanded into the table; each is drawn once here, from a single node that stands for every state the rule applies in.
 
 ### Rule: park by command
 
@@ -1021,6 +1021,20 @@ flowchart TB
 ```
 
 The rule covers the `gate`, `human_wait`, and `locked` kinds. In `handoff.waiting_upstream_pr` the reminder text carries the package link.
+
+### Rule: the tracking issue is deleted
+
+```mermaid
+flowchart TB
+    any["every state that is not terminal, so that a deleted tracking issue ends the contribution wherever it is"]
+    subgraph closed["closed"]
+        closed_idle["closed.idle"]
+    end
+
+    any -->|withdraw_deleted_issue| closed_idle
+```
+
+Every non-terminal state, `handoff.waiting_upstream_pr` included.
 
 ### Rule: late Results
 

@@ -11,7 +11,7 @@ from pathlib import Path
 import commands
 import engine
 from common import CONTROL_REPO
-from status_ledger import Api, LedgerError, issue_comments
+from status_ledger import Api, LedgerError, issue_comments, issue_gone
 
 TEMPLATES = {
     "refresh-override": commands.OVERRIDE_FORM,
@@ -114,7 +114,7 @@ def render(receipt: dict, original: dict) -> str:
 def publish(root: Path, token: str) -> list[dict]:
     api = Api(token)
     receipts = []
-    cache: dict[int, list[dict]] = {}
+    cache: dict[int, list[dict] | None] = {}
     paths = sorted((root / ".state/commands").glob("*.json"))
     for path in paths[-512:]:
         receipt = json.loads(path.read_text())
@@ -122,7 +122,17 @@ def publish(root: Path, token: str) -> list[dict]:
             continue
         issue = receipt["issue_number"]
         marker = f"<!-- upstreaming-command-feedback:{receipt['comment_id']} -->"
-        comments = cache.setdefault(issue, issue_comments(api, issue))
+        if issue not in cache:
+            try:
+                cache[issue] = issue_comments(api, issue)
+            except LedgerError as error:
+                if not issue_gone(api, issue, error):
+                    raise
+                cache[issue] = None
+        comments = cache[issue]
+        if comments is None:
+            receipts.append({"command_id": receipt["command_id"], "status": "issue_deleted"})
+            continue
         existing = next((item for item in comments if marker in (item.get("body") or "")), None)
         original = api.request("GET", f"/repos/{CONTROL_REPO}/issues/comments/{receipt['comment_id']}")
         body = render(receipt, original)

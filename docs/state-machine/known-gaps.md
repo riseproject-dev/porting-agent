@@ -182,6 +182,13 @@ The [Lifecycle Table]({{ '/state-machine/table/' | relative_url }}) is the sourc
 - **Table:** `allocate_task_retry` is taken for every cancelled graph whose last Claim did not fail for the pipeline.
 - **Required:** read the cancellation reason from the replayed queue and take `reallocate_after_pipeline_failure` for a graph cancelled as `worker_contract_obsolete` or `contribution_removed`.
 
+## The fork resources of a contribution withdrawn for a deleted tracking issue are kept
+
+- **Where:** `withdraw_deleted_issue`, `controller.tick`.
+- **Today:** the withdrawal closes the record and releases its task and its reference to an open operation; the fork, `riscv64-dev`, and an open development PR are left as they are, like those of every other withdrawal. An operation still open in the store is no longer named by the record and is never launched or read back again.
+- **Table:** `withdraw_deleted_issue` ends the contribution from every non-terminal state and names no cleanup.
+- **Required:** none for the lifecycle; a person closes the development PR and deletes the fork resources if they are not wanted.
+
 ## Readings to confirm
 
 These follow the literal reading of a decision and are kept until a decision says otherwise:

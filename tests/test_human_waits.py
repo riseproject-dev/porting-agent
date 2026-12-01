@@ -191,6 +191,7 @@ class TestLegacyWritersKeepTheWait(unittest.TestCase):
             phase, activity = key.split(".")
             record = self.record(phase=phase, activity=activity)
             observed = any(e.transition.trigger == lifecycle.Trigger.OBSERVATION
+                           and e.verb != "withdraw_deleted_issue"
                            for e in lifecycle.state_edges(key))
             with self.subTest(state=key):
                 self.assertTrue(engine.waits_for_human(record))

@@ -28,7 +28,9 @@ _OPERATION_ID = r"op-[0-9a-f]{24}"
 
 
 class LedgerError(ValueError):
-    pass
+    def __init__(self, message: str, status: int | None = None):
+        super().__init__(message)
+        self.status = status
 
 
 # --------------------------------------------------------------------------
@@ -1285,7 +1287,7 @@ class Api:
             with urllib.request.urlopen(req, timeout=30) as response:
                 raw = response.read(2 * 1024 * 1024 + 1)
         except urllib.error.HTTPError as exc:
-            raise LedgerError(f"ledger API HTTP {exc.code}") from None
+            raise LedgerError(f"ledger API HTTP {exc.code}", exc.code) from None
         if len(raw) > 2 * 1024 * 1024:
             raise LedgerError("oversized ledger response")
         return json.loads(raw) if raw else None
@@ -1302,6 +1304,22 @@ def issue_comments(api: Api, number: int, max_pages: int = 20) -> list[dict]:
         if len(batch) < 100:
             return comments
     raise LedgerError("issue comment inventory exceeded pagination bound")
+
+
+def issue_gone(api: Api, number: int, error: LedgerError) -> bool:
+    """Whether ``error``, a failed read of the comments of tracking issue
+    ``number``, means the owner deleted the issue: it answered 404 or 410, and a
+    direct read of the issue answers 404 or 410 too. Any other failure is not a
+    deletion, and a direct read that fails otherwise raises."""
+    if error.status not in (404, 410):
+        return False
+    try:
+        api.request("GET", f"/repos/{CONTROL_REPO}/issues/{int(number)}")
+    except LedgerError as direct:
+        if direct.status in (404, 410):
+            return True
+        raise
+    return False
 
 
 def publish(root: Path, report: dict, token: str, run_url: str) -> list[dict]:
@@ -1329,7 +1347,7 @@ def publish(root: Path, report: dict, token: str, run_url: str) -> list[dict]:
         for path, (source, target) in zip(own, event_states([events[p] for p in own])):
             posted[path] = notifies(events[path], source, target)
     receipts = []
-    comment_cache: dict[int, list[dict]] = {}
+    comment_cache: dict[int, list[dict] | None] = {}
     for path in paths:
         if not posted[path]:
             # Shown in the event log of the status page only. Not a failure,
@@ -1343,8 +1361,18 @@ def publish(root: Path, report: dict, token: str, run_url: str) -> list[dict]:
         number = record["tracking_issue"]["number"]
         marker = f"<!-- upstreaming-ledger:{record['contribution_id']}:{event['sequence']} -->"
         if number not in comment_cache:
-            comment_cache[number] = issue_comments(api, number)
+            try:
+                comment_cache[number] = issue_comments(api, number)
+            except LedgerError as error:
+                if not issue_gone(api, number, error):
+                    raise
+                # A deleted tracking issue is never written to; its events stay
+                # in the event log of the status page.
+                comment_cache[number] = None
         comments = comment_cache[number]
+        if comments is None:
+            receipts.append({"event": str(path), "status": "issue_deleted"})
+            continue
         existing = next((comment for comment in comments if marker in (comment.get("body") or "")), None)
         if existing:
             if (existing.get("user") or {}).get("login") != "riseproject-dev[bot]":

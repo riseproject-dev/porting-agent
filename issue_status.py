@@ -271,7 +271,14 @@ def project(root: Path, api, *, emit=print) -> list[dict]:
                     receipt["result"] = "deferred"
                     continue
                 direct += 1
-                issue = api.request("GET", f"/repos/{CONTROL_REPO}/issues/{number}")
+                try:
+                    issue = api.request("GET", f"/repos/{CONTROL_REPO}/issues/{number}")
+                except StatusError as error:
+                    if error.code not in (404, 410):
+                        raise
+                    # Deleted by its owner: nothing is written to it.
+                    receipt["result"] = "issue_deleted"
+                    continue
             if not isinstance(issue, dict):
                 raise StatusError("the issue is malformed")
             have = label_names(issue)

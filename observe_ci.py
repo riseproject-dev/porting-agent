@@ -132,7 +132,10 @@ def human_wait_without_observation(record: dict) -> bool:
     state that has no observation row. Observation changes nothing there."""
     if not engine.waits_for_human(record):
         return False
+    # The withdrawal of a deleted tracking issue is read from the issue, not
+    # from the contribution's resources, so it is no observation row here.
     return not any(edge.transition.trigger == lifecycle.Trigger.OBSERVATION
+                   and edge.verb != "withdraw_deleted_issue"
                    for edge in lifecycle.state_edges(engine.state_key(record)))
 
 

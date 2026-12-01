@@ -960,6 +960,7 @@ for _guard, _name in (
     ("capacity available", "capacity_available"),
     (lc.PIPELINE_CHANGED, "pipeline_changed_since_pause"),
     ("intake label removed", "intake_label_removed"),
+    ("the tracking issue is deleted", "tracking_issue_deleted"),
     ("fork_provision operation planned", "fork_provision_planned"),
     (lc.DEVELOPMENT_PR_PLANNED, "development_pr_operation_planned"),
     ("exact development PR readback", "development_pr_read_back"),
@@ -1192,6 +1193,7 @@ PIPELINE_VERBS: dict[str, str] = {
     "pause_on_processing_error": "reconcile",
     # The intake label removed from a request that has not started.
     "withdraw_request": "controller",
+    "withdraw_deleted_issue": "controller",
     # The upstream base branch, read where a task or provisioning is due: a
     # failed read within `source_reads`, and the human wait once the
     # upstream answers that the branch is missing or the budget is spent.
@@ -1373,11 +1375,14 @@ def invariant_problems(record: dict) -> list[tuple[str, str]]:
 
 # The rows a record that violates a requirement of its state may still take:
 # the stops (the flag, `park`, `abandon`, `refresh`, a resume, a resolution),
-# the audit of a late Result, and the row that heals the requirement.
+# the audit of a late Result, the withdrawal of a contribution whose tracking
+# issue is deleted, and the row that heals the requirement.
 def exempt_from_requirements(verb: str, t: lc.Transition, name: str) -> bool:
     """Whether ``verb`` is taken from a record that violates the invariant
     ``name`` of its state."""
-    if verb == "record_late_effect" or verb in lc.INVARIANTS[name].heal:
+    # A deleted tracking issue ends the contribution whatever its record holds.
+    if verb in ("record_late_effect", "withdraw_deleted_issue") \
+            or verb in lc.INVARIANTS[name].heal:
         return True
     if any(verb in flag.set_by or verb in flag.cleared_by for flag in lc.FLAGS.values()):
         return True
@@ -3185,6 +3190,7 @@ handles("controller", "_source_unavailable",
         ("record_source_unavailable", "require_base_branch", "exhaust_source_reads",
          "require_upstream_access", "require_renamed_upstream"), D_TICK)
 handles("controller", "tick", "withdraw_request", D_OBS, FACT_MISSING=SKIP)
+handles("controller", "tick", "withdraw_deleted_issue", D_OBS, FACT_MISSING=SKIP)
 handles("controller", "tick", "record_reminder", D_TICK)
 handles("controller", "tick",
         ("exhaust_task_total", "exhaust_task_total|refresh_on_exhaustion|exhaust_repair_attempts",

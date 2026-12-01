@@ -91,6 +91,10 @@ To recover:
 
 See [Remote operations]({{ '/state-machine/engine/' | relative_url }}#remote-operations) for the receipt.
 
+## A tracking issue that was deleted
+
+When the owner deletes a tracking issue, GitHub answers 410 ("This issue was deleted") or 404 on every read of it. The collector reads the issue directly before it reads anything else of it; a 404 or 410 there, or on its comments confirmed by a direct read, marks the issue as deleted, and the contribution takes `withdraw_deleted_issue` from whatever state it is in (`closed.idle`, `terminal_reason` `withdrawn`). The rest of the tick is not affected. A 404 on the comments while the issue is still readable withdraws nothing and fails as before. Nothing is written to the deleted issue: no ledger comment, no command feedback, no status, no label. The fork, the `riscv64-dev` branch, and the development PR stay as they are, and a person removes them if they are not wanted. A human who deleted the issue by mistake cannot bring the contribution back: a new request is filed.
+
 ## Repairing tracking-issue output
 
 Human-facing ledger entries, failure replies, and terminal reactions scan durable state and hidden markers. A failure after the state commit is repaired by a later tick without duplicate comments.

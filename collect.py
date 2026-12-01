@@ -471,13 +471,40 @@ def tracking_issue_context(issue: dict, expected: dict) -> dict:
             "description": body, "description_digest": sha256_text(body)}
 
 
-def tracking_issues(api: Api, contributions: Iterable[dict], intake_issues: list[dict]) -> dict[int, dict]:
-    """Fresh descriptions for every live tracked issue (not just labeled intake)."""
+# The HTTP statuses GitHub answers for an issue that was deleted (410), or
+# that it no longer shows (404).
+ISSUE_GONE = (404, 410)
+
+
+def issue_deleted(api: Api, number: int) -> bool:
+    """Whether the tracking issue ``number`` is deleted: a direct read of the
+    issue answered 404 or 410. Any other failed read raises ``CollectError``,
+    so a failure that says nothing about the issue never reads as a deletion."""
+    try:
+        api.get(f"/repos/{CONTROL_REPO}/issues/{int(number)}")
+    except CollectError as error:
+        if error.status in ISSUE_GONE:
+            return True
+        raise
+    return False
+
+
+def tracking_issues(api: Api, contributions: Iterable[dict], intake_issues: list[dict],
+                    deleted: set[int] | None = None) -> dict[int, dict]:
+    """Fresh descriptions for every live tracked issue (not just labeled intake).
+
+    With ``deleted``, a live tracking issue that GitHub answers 404 or 410 is
+    added to it and left out of the result; without it that failure raises."""
     issues = {i["number"]: i for i in intake_issues}
     for rec in contributions:
         n = rec["tracking_issue"]["number"]
         if rec["phase"] not in lifecycle.TERMINAL and n not in issues:
-            issues[n] = api.get(f"/repos/{CONTROL_REPO}/issues/{n}")
+            try:
+                issues[n] = api.get(f"/repos/{CONTROL_REPO}/issues/{n}")
+            except CollectError as error:
+                if deleted is None or error.status not in ISSUE_GONE:
+                    raise
+                deleted.add(n)
     return issues
 
 
@@ -1120,12 +1147,27 @@ def pipeline_version_at(api: Api, sha: str) -> str | None:
     return _TREE_VERSIONS[sha]
 
 
-def command_comments(api: Api, issue_numbers: Iterable[int], since: str | None) -> list[dict]:
-    """Comments on tracking issues that look like commands, for controller.Inputs.comments."""
+def command_comments(api: Api, issue_numbers: Iterable[int], since: str | None,
+                     deleted: set[int] | None = None) -> list[dict]:
+    """Comments on tracking issues that look like commands, for controller.Inputs.comments.
+
+    An issue in ``deleted`` is not read. With ``deleted``, a comments list
+    that answers 404 or 410 is confirmed by a direct read of the issue: when
+    that also answers 404 or 410 the issue is added to ``deleted``, and when the
+    issue is readable the failure is raised as before."""
     out = []
     for n in issue_numbers:
+        if deleted is not None and int(n) in deleted:
+            continue
         q = f"?per_page=100&since={urllib.parse.quote(since)}" if since else "?per_page=100"
-        for c in api.paginate(f"/repos/{CONTROL_REPO}/issues/{int(n)}/comments{q}", max_pages=3):
+        try:
+            listed = api.paginate(f"/repos/{CONTROL_REPO}/issues/{int(n)}/comments{q}", max_pages=3)
+        except CollectError as error:
+            if deleted is None or error.status not in ISSUE_GONE or not issue_deleted(api, n):
+                raise
+            deleted.add(int(n))
+            continue
+        for c in listed:
             if commands.looks_like_command(c.get("body") or ""):
                 out.append({"issue_number": int(n), "comment": {"id": c["id"], "body": c["body"],
                                                                   "user": {"id": c["user"]["id"], "login": c["user"]["login"]}}})

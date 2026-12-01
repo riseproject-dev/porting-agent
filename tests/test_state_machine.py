@@ -71,18 +71,20 @@ class TestLifecycleTable(unittest.TestCase):
                 self.assertTrue(leaves, state)
         self.assertNotIn("waiting_capacity", {s.split(".")[1] for s in lc.LIFECYCLE})
 
-    def test_locked_upstream_pr_wait_has_exactly_three_exits(self):
+    def test_locked_upstream_pr_wait_has_exactly_four_exits(self):
         exits = {e.verb: e.target for e in lc.state_edges("handoff.waiting_upstream_pr")
                  if e.target != "handoff.waiting_upstream_pr"}
         self.assertEqual(exits, {"verify_upstream_pr": "upstream_review.waiting_ci",
                                  "retract_submission": "development.fix_needed",
-                                 "refresh_planning": "queued.idle"})
+                                 "refresh_planning": "queued.idle",
+                                 "withdraw_deleted_issue": "closed.idle"})
         self.assertEqual(lc.find_edge("handoff.waiting_upstream_pr", "refresh_planning").transition.guard,
                          lc.find_edge("handoff.waiting_upstream_pr", "retract_submission").transition.guard)
 
     def test_rules_expand_into_the_table(self):
         self.assertEqual(set(lc.RULES), {"park_contribution", "resume_stale", "record_reminder",
-                                         "record_late_effect", "record_source_unavailable"})
+                                         "record_late_effect", "record_source_unavailable",
+                                         "withdraw_deleted_issue"})
         self.assertEqual(set(lc.rule_states("record_source_unavailable")),
                          set(lc.BASE_BRANCH_WAITS))
         self.assertEqual(set(lc.rule_states("record_late_effect")), set(lc.LIFECYCLE))
@@ -1014,7 +1016,7 @@ class TestConsistencyCheckViolations(unittest.TestCase):
         self.assertReports(
             self.with_row("handoff.waiting_upstream_pr", "record_audit_observation",
                           "development.waiting_ci"),
-            "handoff.waiting_upstream_pr: exits", "differ from the 3 allowed exits")
+            "handoff.waiting_upstream_pr: exits", "differ from the 4 allowed exits")
 
     def test_automatic_park_from_upstream_review(self):
         self.assertReports(

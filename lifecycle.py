@@ -1809,7 +1809,8 @@ LIFECYCLE: dict[str, State] = {
     "handoff.waiting_upstream_pr": State(
         "locked", False, False,
         "Waiting for a human to open the upstream PR from the package. Exactly three exits leave "
-        "it: `verify_upstream_pr`, `retract_submission`, and `refresh_planning`.",
+        "it: `verify_upstream_pr`, `retract_submission`, and `refresh_planning`; the rule "
+        "`withdraw_deleted_issue` also ends it, like every non-terminal state.",
         transitions={
             ("record_audit_observation", SELF): Transition(
                 _O, None,
@@ -2323,6 +2324,24 @@ RULES: dict[str, Rule] = {
         "`handoff.review_due` and `upstream_review.fix_needed`",
         states=("queued.idle", "planning.idle", "provisioning.idle", "development.fix_needed",
                 "handoff.review_due", "upstream_review.fix_needed")),
+    "withdraw_deleted_issue": Rule(
+        "closed.idle",
+        Transition(
+            _O, None,
+            ("the tracking issue is deleted",),
+            _E(task="clear", sets=("terminal_reason=withdrawn",),
+               clears=(*_HELD, *_FLAG_FIELDS, "active_operation_id")),
+            description="The controller read the tracking issue directly and GitHub answered "
+                        "404 or 410: a failed read of its comments alone never takes this row. "
+                        "`terminal_reason` is `withdrawn`. The requested task and the held "
+                        "Result are cleared, and the record releases the reference to its open "
+                        "operation, which then never launches or fires a row again; the "
+                        "dispatcher retires the queue Work of the cleared task. Nothing is "
+                        "posted on the deleted issue and no label is set. "
+                        "The fork and the development PR are left as they are."),
+        "every state that is not terminal, so that a deleted tracking issue ends the "
+        "contribution wherever it is",
+        exclude=("closed.*", "released.*")),
     "record_late_effect": Rule(
         SELF,
         Transition(
@@ -3698,7 +3717,7 @@ DIAGRAM_SECTIONS: tuple[DiagramSection, ...] = (
     ),
     DiagramSection(
         "Rules that apply in many states",
-        "Five transitions apply in many states. Each is written once as a rule and expanded into "
+        "Six transitions apply in many states. Each is written once as a rule and expanded into "
         "the table; each is drawn once here, from a single node that stands for every state the "
         "rule applies in.",
         (
@@ -3712,6 +3731,10 @@ DIAGRAM_SECTIONS: tuple[DiagramSection, ...] = (
                 "Rule: reminders of a pending human step", (), (), rule="record_reminder",
                 text="The rule covers the `gate`, `human_wait`, and `locked` kinds. In "
                      "`handoff.waiting_upstream_pr` the reminder text carries the package link."),
+            Diagram(
+                "Rule: the tracking issue is deleted", ("closed.idle",), (),
+                rule="withdraw_deleted_issue",
+                text="Every non-terminal state, `handoff.waiting_upstream_pr` included."),
             Diagram(
                 "Rule: late Results", (), (), rule="record_late_effect"),
             Diagram(
@@ -3759,7 +3782,8 @@ _REVISION_GUARDS = (EXACT_REVISION, ANY_REVISION)
 
 # The exits of the locked upstream-PR wait.
 LOCKED_EXITS = {"handoff.waiting_upstream_pr": ("verify_upstream_pr", "retract_submission",
-                                                "refresh_planning")}
+                                                "refresh_planning",
+                                                "withdraw_deleted_issue")}
 # Phases from which only a command may end the generation.
 NO_AUTOMATIC_PARK = ("upstream_review",)
 # The steps every submission passes, in order, from the gate to the locked
