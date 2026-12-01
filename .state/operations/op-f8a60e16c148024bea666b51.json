@@ -1,0 +1,45 @@
+{
+  "capacity_reservation": null,
+  "contribution_id": "baseplate-admin--resvg-py/583",
+  "created_at": "2026-12-01T16:28:00.756903+00:00",
+  "discovery": [
+    {
+      "at": "2026-12-01T16:28:00.756903+00:00",
+      "detail": "riscv64-dev at 2dc65f4a8bf102ade4d9aa43161a53b16f58c22e",
+      "result": "confirmed"
+    }
+  ],
+  "external_ids": {},
+  "kind": "branch_update",
+  "operation_id": "op-f8a60e16c148024bea666b51",
+  "policy_version": "2026-11-18.1-proposed",
+  "proposed": {
+    "changed_files": [
+      ".github/workflows/CI.yaml",
+      "docs/installation.rst"
+    ],
+    "commit": "2dc65f4a8bf102ade4d9aa43161a53b16f58c22e",
+    "content_digest": "02a35baeac5a9cf478df7f3e34f062c70dd7e08fe4c4eecf548420a5b8da2adb",
+    "marker": "artifact:15511675927",
+    "parents": [
+      "8016f32f8eb3a1f81dfd30f12cb547b1a6ec0d8a"
+    ],
+    "tree": "b2a722ee07bba31fa2d575b6d589eb9f688a863a"
+  },
+  "reason_ids": [
+    "plan-baseplate-admin--resvg-py--583-r0",
+    "artifact:15511675927"
+  ],
+  "resolution": null,
+  "revision": 1,
+  "schema_version": 1,
+  "status": "confirmed",
+  "target": {
+    "base_sha": "8016f32f8eb3a1f81dfd30f12cb547b1a6ec0d8a",
+    "expected_head": "8016f32f8eb3a1f81dfd30f12cb547b1a6ec0d8a",
+    "ref": "riscv64-dev",
+    "repository": "riseproject-upstreaming/resvg-py",
+    "repository_id": 1479304563
+  },
+  "updated_at": "2026-12-01T16:28:00.756903+00:00"
+}
