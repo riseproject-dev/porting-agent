@@ -167,6 +167,7 @@ def dispatch_recovery(contributions: dict[str, dict], *, runs: list[dict] | None
                       collected: frozenset[str] = frozenset(),
                       pipeline_failures: dict[str, dict] | None = None,
                       pipeline: str | None = None, manual: bool = False,
+                      unlaunched: dict[str, str] | None = None,
                       ) -> tuple[list[dict], list[tuple[str, dict]], list[dict]]:
     """Requested tasks whose dispatch never reached the queue (plan 15.3).
 
@@ -272,6 +273,17 @@ def dispatch_recovery(contributions: dict[str, dict], *, runs: list[dict] | None
     * a cancelled graph whose last Claim could not be read decides nothing
       this tick.
 
+    ``unlaunched`` (``queue_result.unlaunched_claims``, by graph id) names a
+    claimed task whose Claim's dispatch is still reserved: the dispatcher run
+    it names reserved the launch and failed before starting it (GitHub
+    refused the launch tag, for one), so no worker run exists and none will.
+    Only a later queue reconciliation releases that reservation, which every
+    dispatcher run does before it dispatches, and the queue then retries the
+    task as above. While a dispatcher run is in flight nothing is decided;
+    when no dispatcher run was created after the one that reserved the
+    launch, one is launched free (no row, no charge); when one was and the
+    reservation is still held, the entry is held with an alert.
+
     Returns (relaunch requests, staged records, report). No model is involved
     in deciding; a relaunch is an ordinary dispatcher run.
     """
@@ -297,6 +309,10 @@ def dispatch_recovery(contributions: dict[str, dict], *, runs: list[dict] | None
                                "decision": "cleared obsolete a task at handoff"})
                 continue
             state = queue_works.get(tasks.graph_id(aw["dedupe_key"]))
+            reserver = (unlaunched or {}).get(tasks.graph_id(aw["dedupe_key"]))
+            if state == "claimed" and reserver is not None:
+                report.append(_unlaunched_claim(c, aw, reserver, runs, now, relaunch))
+                continue
             if state not in (None, "available", "completed", "cancelled"):
                 continue      # a live Claim is resolved by the worker outcome
             requested = datetime.fromisoformat(aw["requested_at"])
@@ -508,6 +524,30 @@ def dispatch_recovery(contributions: dict[str, dict], *, runs: list[dict] | None
     # Every lost task is listed: the controller launches one dispatcher for
     # all of them, which stages them together.
     return relaunch, staged, report
+
+
+def _unlaunched_claim(c: dict, aw: dict, reserver: str, runs: list[dict], now: datetime,
+                      relaunch: list[dict]) -> dict:
+    """The dispatch recovery entry of a claimed task whose launch dispatcher
+    run ``reserver`` reserved and never started (``dispatch_recovery``)."""
+    entry = {"contribution": c["contribution_id"], "task": aw["task"], "queue_state": "claimed",
+             "unlaunched": {"reserved_by": reserver}}
+    if _dispatchers_in_flight(runs, now):
+        return entry | {"decision": "dispatcher running: it releases the launch reservation "
+                                    f"of dispatcher run {reserver}"}
+    later = [r["id"] for r in runs if str(r.get("id", "")).isdigit()
+             and int(r["id"]) > int(reserver)]
+    if not later:
+        relaunch.append({"type": "relaunch_dispatcher", "contribution_id": c["contribution_id"]})
+        return entry | {"decision": f"relaunch: dispatcher run {reserver} reserved the launch "
+                                    "and ended without starting it; the next dispatcher run "
+                                    "releases the reservation and the queue retries the task, "
+                                    "and nothing is charged"}
+    why = (f"dispatcher run {reserver} reserved the launch of {aw['dedupe_key']} and never "
+           f"started it, and the reservation outlived dispatcher runs {later}")
+    return entry | {"dispatcher_runs": later, "held": {"unlaunched": reserver},
+                    "decision": f"held: {why}; nothing is launched or charged",
+                    "alert": why}
 
 
 def _created(run: dict) -> datetime:
@@ -2956,7 +2996,8 @@ def _tick(api: collect.Api, snap: Snapshot, *, policy: dict, now: datetime,
          development_pr_runs: dict[str, int] | None = None,
          provision_runs: dict[str, int] | None = None,
          skip: frozenset[str] = frozenset(), pypi=None,
-         queue_policy: dict | None = None, pipeline: str | None = None) -> TickOutput:
+         queue_policy: dict | None = None, pipeline: str | None = None,
+         unlaunched_claims: dict[str, str] | None = None) -> TickOutput:
     """One attempt at the tick. ``skip`` names the contributions it does not
     process. Every step that works on one contribution runs in an
     ``isolation.contribution`` block; an exception that leaves such a block
@@ -3240,7 +3281,8 @@ def _tick(api: collect.Api, snap: Snapshot, *, policy: dict, now: datetime,
                                               queue_retries=queue_retries,
                                               work_results=work_results, collected=collected,
                                               pipeline_failures=pipeline_failures,
-                                              pipeline=pipeline, manual=manual)
+                                              pipeline=pipeline, manual=manual,
+                                              unlaunched=unlaunched_claims)
     out.staged.extend(staged)
     out.report["dispatch_recovery"] = rep
     held_alerts = [{"contribution": entry["contribution"], "alert": entry["alert"]}
@@ -3913,12 +3955,13 @@ def cmd_reconcile(args: argparse.Namespace) -> int:
             api, issues, INTAKE_LABEL, policy["command_authority"]["actor_ids"]
         )
     )
-    runs = queue = queue_state = retries = results = failures = None
+    runs = queue = queue_state = retries = results = failures = unlaunched = None
     if not args.offline and args.gh_aw:
         try:
             runs = collect.dispatcher_runs(api)
             projection = queue_result.queue_projection(args.gh_aw, collect.CONTROL_REPO)
             queue = queue_result.work_states(projection)
+            unlaunched = queue_result.unlaunched_claims(projection)
             skipped_retries: list[str] = []
             retries = queue_result.work_retries(projection, skipped_retries)
             for line in skipped_retries:
@@ -3933,7 +3976,7 @@ def cmd_reconcile(args: argparse.Namespace) -> int:
                 api, snapshot.contributions, queue, retries,
                 queue_result.work_claim_runs(projection), runs, now)
         except (collect.CollectError, OSError, ValueError) as error:
-            runs = queue = queue_state = retries = results = failures = None
+            runs = queue = queue_state = retries = results = failures = unlaunched = None
             print(f"dispatch recovery skipped this tick: {error}", file=sys.stderr)
     if args.offline:
         observed_pressure = capacity.Pressure(ok=False, reason="offline")
@@ -3962,6 +4005,7 @@ def cmd_reconcile(args: argparse.Namespace) -> int:
             observe=not args.offline,
             dispatcher_runs=runs,
             queue_works=queue,
+            unlaunched_claims=unlaunched,
             queue_retries=retries,
             work_results=results,
             pipeline_failures=failures,

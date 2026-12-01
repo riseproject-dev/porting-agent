@@ -269,6 +269,38 @@ def work_claim_runs(projection: dict | None) -> dict[str, list[str]]:
     return runs
 
 
+def unlaunched_claims(projection: dict | None) -> dict[str, str]:
+    """``graph_id -> dispatcher run id`` for every claimed Work of a replayed
+    queue whose open Claim belongs to a dispatch still ``reserved``: the
+    dispatcher run named reserved a launch and never started it (its launch
+    step failed before the start marker), so no worker run exists. gh-aw
+    releases such a reservation only in a later queue reconciliation, once
+    the run that reserved it has ended. A dispatch whose request names no
+    plain decimal run id is left out."""
+    projection = projection or {}
+    dispatches = projection.get("dispatches") or {}
+    requests = projection.get("requests") or {}
+    works = projection.get("works") or {}
+    found: dict[str, str] = {}
+    for claim in (projection.get("claims") or {}).values():
+        if not isinstance(claim, dict) or claim.get("state") != "open":
+            continue
+        work = works.get(claim.get("work_id"))
+        dispatch = dispatches.get(claim.get("dispatch_id")) \
+            if isinstance(claim.get("dispatch_id"), str) else None
+        if not isinstance(work, dict) or work.get("state") != "claimed" \
+                or not isinstance(work.get("graph_id"), str) \
+                or not isinstance(dispatch, dict) or dispatch.get("state") != "reserved":
+            continue
+        request = requests.get(dispatch.get("request_id"))
+        actor = request.get("actor") if isinstance(request, dict) else None
+        run_id = str(actor.get("run_id")) if isinstance(actor, dict) \
+            and actor.get("run_id") is not None else None
+        if run_id and _RUN_ID.fullmatch(run_id):
+            found[work["graph_id"]] = run_id
+    return found
+
+
 def _result_run(descriptor) -> dict | None:
     """The run named by the single ``upload_artifact`` output of a Result
     descriptor, as ``resolve`` reads it, or ``None``."""
