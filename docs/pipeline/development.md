@@ -69,6 +69,12 @@ A loop that records `reviewers_unavailable`, or that reports more rounds than th
 
 A patch that fails the check is a rejected proposal: nothing is pushed, `reject_patch_proposal` returns the contribution to `development.fix_needed`, and the attempt is charged to `no_progress`. The pending feedback is kept.
 
+## A question for a human
+
+When the next step is a decision that only a human can take (a CI failure the series does not cause and the scope does not allow to fix, unclear scope or maintainer intent), the worker delivers the outcome `needs_clarification` with `operation: "none"`, no patch, and the question in `diagnosis`, with its options and its recommendation. It is not a failure and not a rejected proposal. The worker gate passes it on as its own verdict and asks for no reproduction and no report; trusted code pauses the contribution in `development.waiting_human` (in `upstream_review.waiting_human` for a revision task) with the pending action `answer_question`, charges nothing against the agent's tries, and stores the question, redacted and bounded, as evidence.
+
+The tracking issue gets a short entry: the agent needs a decision before it can continue, the question and its options as at most two bullets, and the action. The human answers in a comment of the tracking issue, then posts `/upstreaming resume revision=N reason="..."`. The resume requests a new task, and its history carries the question and the answer: the comment of an account of the command authority is steering, and the worker reads the newest steering first. Delivering a question when the history already holds its answer is the worker's mistake: it acts on the answer within the scope of the task.
+
 The publish-only retry skips the worker gate, so before it pushes, the trusted publisher's preflight runs `review_loop.check` again on the worker report against `patch_digest`. This run does not use the agent-log launch count. A loop that fails this check is rejected as a validation failure. A loop that records no review is `unreviewed`.
 
 ## Reproduction evidence

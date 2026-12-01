@@ -81,6 +81,12 @@ RECORDED_KINDS = {
         "attempts it was charged are the pipeline's. When only those charges had made this "
         "contribution wait for a human, it is due for planning again; no human action is "
         "needed."),
+    "record_clarification_recovered": (
+        "Returned the charges of rejections that folded a question of the agent for a human, "
+        "and the automatic refresh they used, and moved this contribution to the wait for the "
+        "answer: the pipeline once folded `needs_clarification` as a rejected proposal, so "
+        "the question was never shown to a person and the repairs that followed could not "
+        "change anything. The question is stored as evidence and posted on this issue."),
     "record_claim_denied_charges_refunded": (
         "Returned the dispatches and retries that the pipeline caused while the MCP gateway "
         "kept the agent from finishing its Claim: the runs could not complete their task, so "
@@ -742,6 +748,8 @@ PENDING_ENTRIES = {
                                 "Fix it by hand on the PR, or post {park} to stop."),
     "answer_reviewer": ("A reviewer asked something the agent cannot answer.",
                         "Answer the reviewer on the upstream PR, then post {resume}."),
+    "answer_question": ("The agent needs a decision before it can continue.",
+                        "Answer in a comment on this issue, then post {resume}."),
     PROVISIONING_FAILED: ("Setting up the fork failed.",
                           "Read the `Fork Provisioning` run, fix the cause, then post {resume}, or {park} to stop."),
     LAUNCH_EXHAUSTED: ("Setting up the fork got no result.",
@@ -769,6 +777,7 @@ RECORDED_ENTRIES = {
     "record_provisioning_resumed": ("The fork setup restarted: this contribution shares the "
                                     "existing fork of its fork network."),
     "record_names_migrated": "The record of this contribution was updated to the current names.",
+    "record_clarification_recovered": "The agent's question was waiting for a person.",
 }
 # The pause verbs, in plain words, with what to do.
 PAUSE_ENTRIES = {
@@ -790,6 +799,29 @@ def _command(record: dict, verb: str) -> str:
     template = _HEAD_TEMPLATES.get((state, name)) or _TEMPLATES[name]
     head = _HEADS.get(state, lambda r: None)(record)
     return "`" + template.format(revision=record["revision"], head=head) + "`"
+
+
+_QUESTION_MARK = re.compile(r"QUESTION FOR A HUMAN:\s*", re.I)
+_OPTIONS_MARK = re.compile(r"\bOptions?\s*:\s*|(?=\(a\)\s)", re.I)
+
+
+def _question_bullets(details: dict) -> list[str]:
+    """The question a worker asked a human as at most two bullets: the
+    question, and the options it offers when it lists them. The text is
+    recorded worker output: redacted, quoted in a code span, and cut, so
+    nothing in it renders and no URL is bare."""
+    text = str(details.get("question") or "")
+    marked = _QUESTION_MARK.search(text)
+    if marked:
+        text = text[marked.end():]
+    cut = _OPTIONS_MARK.search(text)
+    question, options = (text[:cut.start()], text[cut.end():]) if cut else (text, "")
+    bullets = []
+    if _bound(question, 1 << 20):
+        bullets.append("Question: " + _span(question, 300))
+    if _bound(options, 1 << 20):
+        bullets.append("Options: " + _span(options, 400))
+    return bullets
 
 
 def _fill(text: str, record: dict) -> str:
@@ -1003,6 +1035,9 @@ def _entry(event: dict, record: dict) -> tuple[str, str, list[str], str | None]:
             WAIT_ENTRIES.get(target, "This contribution needs a person."),
             "Fix the cause, then post {resume}, or {park} to stop."))
         bullets = []
+        asked = pending == "answer_question"
+        if asked and not reminder:
+            bullets += _question_bullets(details)
         if pending == "answer_reviewer" and not reminder:
             if details.get("result_status") == "no_change" and details.get("reason"):
                 ci = re.search(r"\bCI\b|job '", str(details["reason"]))
@@ -1027,7 +1062,7 @@ def _entry(event: dict, record: dict) -> tuple[str, str, list[str], str | None]:
             bullets.append(PROVISIONING_FAILURE_GUIDANCE.get(
                 details["failure"] if isinstance(details["failure"], str) else "",
                 PROVISIONING_FAILURE_GUIDANCE["other"]))
-        if not details.get("failure"):
+        if not details.get("failure") and not asked:
             # A provisioning receipt's own text is never shown: its code is.
             bullets += _facts(details, record)
         operation = record.get("active_operation_id")

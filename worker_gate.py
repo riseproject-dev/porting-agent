@@ -19,6 +19,8 @@ from common import validate_scope_paths
 from tasks import WRITE_TASKS
 
 MAX_MBOX_BYTES = 4 * 1024 * 1024
+# The bytes of the question the gate passes on (the evidence cleans and bounds it again).
+MAX_QUESTION = 4000
 FORBIDDEN_PATCH_TEXT = (
     "pull_request_target",
     "${{ secrets.",
@@ -88,6 +90,33 @@ def _direct(command: str, image: str) -> bool:
         and "--platform linux/riscv64" in command and image in command
 
 
+def _question(proposal: dict, operation: str) -> dict:
+    """The gate verdict of a `needs_clarification` outcome: the worker asks a
+    question that only a human can answer (its `diagnosis`). It carries no
+    patch, so no reproduction or report is required, and the pipeline folds it
+    as a wait for a human that charges nothing (`require_clarification`),
+    never as a rejection."""
+    if operation != "none" or proposal.get("patch_digest") is not None \
+            or proposal.get("changed_files"):
+        raise WorkerGateError("a question for a human must use operation none and carry no "
+                              "patch bytes or changed files")
+    question = str(proposal.get("diagnosis") or "").strip()
+    if not question:
+        raise WorkerGateError("a question for a human needs the question in diagnosis")
+    return {
+        "status": "needs_clarification",
+        "failure_class": None,
+        "reason": question[:MAX_QUESTION],
+        "changed_files": [],
+        "series_paths": [],
+        "patch_digest": None,
+        "image": None,
+        "commands": 0,
+        "workflows": 0,
+        "direct_commands": 0,
+    }
+
+
 def validate(task: dict, proposal: dict, mbox_path: Path, report_path: Path | None = None,
              agent_log: Path | None = None) -> dict:
     schemas.validate("proposal", proposal)
@@ -108,6 +137,9 @@ def validate(task: dict, proposal: dict, mbox_path: Path, report_path: Path | No
     if operation not in (task.get("allowed_operations") or []):
         if not (operation == "none" and proposal.get("outcome") != "patch"):
             raise WorkerGateError("proposal operation is not allowed")
+
+    if proposal.get("outcome") == "needs_clarification":
+        return _question(proposal, operation)
 
     allowed = validate_scope_paths(list(task.get("allowed_paths") or []))
     changed = list(proposal.get("changed_files") or [])

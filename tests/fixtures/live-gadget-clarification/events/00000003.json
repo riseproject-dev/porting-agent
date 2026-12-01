@@ -1,0 +1,33 @@
+{
+  "at": "2026-11-30T20:22:38.386281+00:00",
+  "cause": {
+    "id": "46502892349",
+    "type": "result"
+  },
+  "contribution_id": "example-org--gadget/12",
+  "details": {
+    "decision": "develop",
+    "evidence_id": "plan-example-org--gadget--12-r0",
+    "from_state": "planning.agent_running",
+    "to_state": "provisioning.idle",
+    "verb": "admit_development"
+  },
+  "from": {
+    "activity": "agent_running",
+    "phase": "planning",
+    "revision": 0
+  },
+  "kind": "admit_development",
+  "revision_bumped": true,
+  "run": {
+    "attempt": 1,
+    "id": 46505220357
+  },
+  "schema_version": 1,
+  "sequence": 3,
+  "to": {
+    "activity": "idle",
+    "phase": "provisioning",
+    "revision": 1
+  }
+}

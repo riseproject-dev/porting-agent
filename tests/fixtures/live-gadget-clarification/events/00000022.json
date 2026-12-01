@@ -1,0 +1,27 @@
+{
+  "at": "2026-12-01T02:54:44.646249+00:00",
+  "cause": {
+    "id": "tick-r5",
+    "type": "tick"
+  },
+  "contribution_id": "example-org--gadget/12",
+  "details": {
+    "from_state": "queued.idle",
+    "to_state": "planning.idle",
+    "verb": "begin_planning"
+  },
+  "from": {
+    "phase": "queued"
+  },
+  "kind": "begin_planning",
+  "revision_bumped": false,
+  "run": {
+    "attempt": 1,
+    "id": 46564478237
+  },
+  "schema_version": 1,
+  "sequence": 22,
+  "to": {
+    "phase": "planning"
+  }
+}

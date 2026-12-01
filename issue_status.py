@@ -101,6 +101,26 @@ def labels_of_state(key: str) -> frozenset[str]:
 
 STATE_STATUS = {key: status_of_state(key) for key in lifecycle.LIFECYCLE}
 
+# The status of a phase that is still in progress, for a wait that keeps its
+# current status (`status_of_state` is ``None``) when the issue is closed: a
+# contribution that left `parked` (or any other closed status) for a wait of a
+# human is not finished. The status it is given reopens the issue.
+ACTIVE_STATUS = {"queued": TODO, "planning": IN_PROGRESS, "provisioning": IN_PROGRESS,
+                 "development": IN_PROGRESS, "handoff": IN_PROGRESS,
+                 "upstream_review": IN_REVIEW}
+# The categories of a closed issue.
+CLOSED_CATEGORIES = ("completed", "not_planned", "duplicate")
+
+
+def reopening(record: dict, current: dict | None) -> str | None:
+    """The status that reopens the tracking issue of a record whose state keeps
+    the current status, when that status closes the issue: a record in a wait
+    of a phase in progress that is not paused. ``None`` keeps the status."""
+    if record.get("paused") or not isinstance(current, dict) \
+            or current.get("category") not in CLOSED_CATEGORIES:
+        return None
+    return ACTIVE_STATUS.get(record["phase"])
+
 
 def desired(record: dict) -> tuple[str | None, frozenset[str]]:
     """The status and the labels a record maps to. A paused contribution keeps
@@ -263,14 +283,22 @@ def project(root: Path, api, *, emit=print) -> list[dict]:
             for label in remove:
                 api.request("DELETE", f"/repos/{CONTROL_REPO}/issues/{number}/labels/{label}")
             receipt["result"] = "labels_updated" if add or remove else "unchanged"
-            if status is None or not preview:
+            if not preview:
                 continue
             if "status" not in issue:
-                preview = False
-                warn("issues carry no status field: the repository is not in the issue status "
-                     "preview; statuses are not set this tick")
+                if status is not None:
+                    preview = False
+                    warn("issues carry no status field: the repository is not in the issue "
+                         "status preview; statuses are not set this tick")
                 continue
             receipt["current_status"] = (issue["status"] or {}).get("name")
+            if status is None:
+                # The state keeps the status, unless it closes the issue of a
+                # contribution that is not finished (it left `parked`).
+                status = reopening(record, issue["status"])
+                if status is None:
+                    continue
+                receipt["desired_status"] = status
             if matches(issue["status"], status):
                 continue
             if names is not None and status not in names:

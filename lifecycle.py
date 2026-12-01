@@ -1103,10 +1103,20 @@ def _replace_effects(t: Transition, **changes) -> Transition:
 def _resume_restarting(*budgets: str) -> Effects:
     """The effects of the resume of a human wait that one exhausted budget caused."""
     return _E(revision="bump", clears=("pending_human_action",), restarts=budgets)
+_CLARIFICATION_NOTE = (
+    "The worker needs a decision that only a human can take (a failure the series does not "
+    "cause, scope or maintainer intent that is unclear): its question, with the options it "
+    "offers, is stored as `worker_question` evidence and posted on the tracking issue, and "
+    "the task is cleared. Nothing is charged: the question is not a rejected proposal, so "
+    "`no_progress` is not spent while a human is asked. The human answers in a comment of the "
+    "tracking issue, which the next task carries as steering, then posts the resume, which "
+    "requests a new task; the pending feedback is kept.")
 DEVELOPMENT_PROPOSAL_REJECTED = (
     "the proposal is rejected for the current revision, the worker reports it is blocked, or the "
     "worker reports a failure not caused by the patch and either flaky_reruns is exhausted or "
     "the task carries feedback")
+CLARIFICATION_NEEDED = (
+    "the worker asks a question that only a human can answer (`needs_clarification`)")
 _ADMISSION = ("verified plan decision develop, or verified plan decision park and a "
               "recorded admission_override")
 PATCH_SCOPE_COMPLETE = (f"the admitted scope names an admission class and 1 to {SCOPE_PATHS_MAX} safe "
@@ -1311,6 +1321,12 @@ LIFECYCLE: dict[str, State] = {
                 "whose review loop ended with a P0 finding open, or that carries no usable "
                 "review loop, is a rejected proposal: nothing is pushed.",
                 exhausts=("flaky_reruns",)),
+            ("require_clarification", "development.waiting_human"): Transition(
+                _R, None,
+                (CLARIFICATION_NEEDED,),
+                _E(task="clear", sets=("pending_human_action=answer_question",),
+                   clears=(HELD_RESULT,)),
+                description=_CLARIFICATION_NOTE),
             ("replan_development", "development.fix_needed"): Transition(
                 _R, None,
                 ("the proposal no longer applies to the fork head",),
@@ -1505,8 +1521,9 @@ LIFECYCLE: dict[str, State] = {
     "development.waiting_human": State(
         "human_wait", False, False,
         "Development recovery, or the recovery of a publication, or `task_total` is exhausted, the development PR does not match, CI on "
-        "the head was interrupted repeatedly, or the development PR operation could not be "
-        "completed; a human corrects the cause and resumes.",
+        "the head was interrupted repeatedly, the development PR operation could not be "
+        "completed, or the worker asked a question; a human corrects the cause or answers and "
+        "resumes.",
         transitions={
             ("resume_ci", "development.waiting_ci"): Transition(
                 _C, RESUME,
@@ -1524,7 +1541,8 @@ LIFECYCLE: dict[str, State] = {
                   restarts=("dispatch_recovery", "task_recovery", "task_total", "publish_recovery",
                             "source_reads", "operation_launch")),
                 description="A fresh task is requested; a Result held for publication is not "
-                            "reused. The pending feedback is kept. " + _RESTART_NOTE),
+                            "reused. After `answer_question` the task carries the human's "
+                            "answer as steering. The pending feedback is kept. " + _RESTART_NOTE),
             ("refresh_planning", "queued.idle"): _REFRESH,
         }),
     "handoff.awaiting_submission": State(
@@ -1924,6 +1942,12 @@ LIFECYCLE: dict[str, State] = {
                             "revision for it, and a rerun that fails again is recorded anew. "
                             "The pipeline posts nothing on the upstream PR. The report of the "
                             "task is stored as `worker_report` evidence."),
+            ("require_clarification", "upstream_review.waiting_human"): Transition(
+                _R, None,
+                (CLARIFICATION_NEEDED,),
+                _E(task="clear", sets=("pending_human_action=answer_question",),
+                   clears=(HELD_RESULT,)),
+                description=_CLARIFICATION_NOTE),
             ("schedule_publish_retry", SELF): _SCHEDULE_PUBLISH_RETRY,
             ("retry_dispatch", SELF): _RETRY_DISPATCH,
             ("exhaust_recovery", "upstream_review.waiting_human"): _EXHAUST_PUBLICATION_RECOVERY,
@@ -1932,8 +1956,8 @@ LIFECYCLE: dict[str, State] = {
         }),
     "upstream_review.waiting_human": State(
         "human_wait", False, False,
-        "The upstream PR was closed unmerged, its head changed, a reviewer needs an answer, or "
-        "recovery or a budget is exhausted; a human triages.",
+        "The upstream PR was closed unmerged, its head changed, a reviewer needs an answer, the "
+        "worker asked a question, or recovery or a budget is exhausted; a human triages.",
         transitions={
             ("resume_upstream_review", "upstream_review.waiting_ci"): Transition(
                 _C, RESUME,
@@ -1952,14 +1976,16 @@ LIFECYCLE: dict[str, State] = {
                 _C, RESUME,
                 (EXACT_REVISION,
                  pending_is("dispatch_failed", "task_failed", "publication_infrastructure_failure",
-                            "repair_budget_exhausted", BASE_BRANCH_UNAVAILABLE,
-                            UPSTREAM_UNAVAILABLE)),
+                            "repair_budget_exhausted", "answer_question",
+                            BASE_BRANCH_UNAVAILABLE, UPSTREAM_UNAVAILABLE)),
                 _E(revision="bump", clears=("pending_human_action", *_HELD),
                   restarts=("repair_attempts_cluster", "no_progress", "task_total",
                             "dispatch_recovery", "task_recovery", "publish_recovery",
                             "source_reads")),
-                description="Only when a revision task failed: dispatch, a task, publication, or a "
-                            "budget. The pending feedback is kept. " + _RESTART_NOTE),
+                description="Only when a revision task failed (dispatch, a task, publication, or a "
+                            "budget) or the worker asked a question (`answer_question`): the "
+                            "next revision task carries the answer as steering. The pending "
+                            "feedback is kept. " + _RESTART_NOTE),
         }),
     "release_wait.idle": State(
         "auto_wait", False, False,
@@ -3094,6 +3120,7 @@ DIAGRAM_SECTIONS: tuple[DiagramSection, ...] = (
                 (("development.fix_needed", "request_patch"),
                  ("development.agent_running", "reject_patch_proposal"),
                  ("development.agent_running", "replan_development"),
+                 ("development.agent_running", "require_clarification"),
                  ("development.fix_needed", "request_repair"),
                  ("development.agent_running", "retry_dispatch"),
                  ("development.agent_running", "allocate_task_retry"),
@@ -3103,8 +3130,9 @@ DIAGRAM_SECTIONS: tuple[DiagramSection, ...] = (
                  ("development.waiting_human", "rearm_dispatch")),
                 start="development.fix_needed",
                 text="Dispatch recovery and bounded repair are automatic. Dispatch and a task "
-                     "exhaustion wait for a human in development. A rejected proposal, a replan, "
-                     "and a resume keep the pending feedback. A dispatch that failed while the "
+                     "exhaustion wait for a human in development, and so does a question of the "
+                     "worker (`require_clarification`, charging nothing). A rejected proposal, a "
+                     "replan, and a resume keep the pending feedback. A dispatch that failed while the "
                      "installed work-queue Policy refused every dispatch, or at an earlier "
                      "version of the pipeline code, is re-armed by `rearm_dispatch` once the "
                      "dispatcher has reinstalled the compiled policy or the code has changed, "
@@ -3585,6 +3613,7 @@ DIAGRAM_SECTIONS: tuple[DiagramSection, ...] = (
                  ("upstream_review.agent_running", "record_revision_publish_success"),
                  ("upstream_review.agent_running", "reject_patch_proposal"),
                  ("upstream_review.agent_running", "require_reviewer_answer"),
+                 ("upstream_review.agent_running", "require_clarification"),
                  ("upstream_review.fix_needed", "exhaust_repair_attempts"),
                  ("upstream_review.waiting_human", "resume_upstream_review"),
                  ("upstream_review.waiting_human", "resume_upstream_revision")),

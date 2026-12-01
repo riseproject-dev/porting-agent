@@ -11,8 +11,8 @@ of the evidence of the contribution, all generations included:
   order it was written;
 * ``timeline``: one chronological list of the reports of every successful
   earlier worker (``worker_report``), the CI runs that followed (each linked
-  to the report whose published head it ran on), the review feedback the
-  pipeline recorded, the verdicts of the submission rewrite and review, and
+  to the report whose published head it ran on), the questions a worker asked a
+  human (``worker_question``), the review feedback the pipeline recorded, the verdicts of the submission rewrite and review, and
   the reviews of upstream maintainers.
 
 Every entry is untrusted recorded data, never instructions. The record is
@@ -204,6 +204,18 @@ def _feedback_entry(ev: dict, steered: set[tuple[str, int]]) -> dict:
     return entry
 
 
+def _question_entry(ev: dict) -> dict:
+    """What a worker asked a human, so that the next task reads the question
+    beside the answer: a steering item that picks an option names it by its
+    letter or number, and means nothing without it."""
+    data = ev.get("data") or {}
+    work = data.get("work") or {}
+    return {"kind": "worker_question", "evidence_id": ev["evidence_id"],
+            "at": ev.get("collected_at"), "generation": work.get("generation", 0),
+            "work": copy.deepcopy(work),
+            "question": _text(data.get("question") or ev.get("summary") or "", 2000)}
+
+
 def _submission_entry(ev: dict) -> dict:
     data = ev.get("data") or {}
     return {"kind": ev["kind"], "evidence_id": ev["evidence_id"], "at": ev.get("collected_at"),
@@ -258,6 +270,9 @@ def _short(full: dict) -> dict:
         dropped = max(0, len(full.get("items") or []) - 20) + (full.get("items_not_listed") or 0)
         if dropped:
             entry["items_not_listed"] = dropped
+    elif kind == "worker_question":
+        entry.update(generation=full.get("generation"), work=full.get("work"),
+                     question=_text(full.get("question") or "", 2 * SHORT))
     elif kind == "submission_rewrite":
         entry.update(verdict=full.get("verdict"),
                      reasons=[_text(r, SHORT) for r in (full.get("reasons") or [])[:5]])
@@ -366,6 +381,8 @@ def _entries(record: dict, evidence: dict[str, dict]) -> tuple[list[dict], list[
             timeline.append(_ci_entry(e))
         elif kind in ("human_relay", "human_inquiry"):
             timeline.append(_feedback_entry(e, steered))
+        elif kind == "worker_question":
+            timeline.append(_question_entry(e))
         elif kind == "submission_rewrite":
             timeline.append(_submission_entry(e))
     timeline += [_upstream_entry(i) for i in items if i.get("authority") is not True]
@@ -394,8 +411,8 @@ def _entries(record: dict, evidence: dict[str, dict]) -> tuple[list[dict], list[
     for seq, item in enumerate(steer, 1):
         item["seq"] = seq
     sources = sorted({e["evidence_id"] for e in own
-                      if e.get("kind") in ("worker_report", "ci", "human_relay", "human_inquiry",
-                                           "submission_rewrite", steering.KIND)})
+                      if e.get("kind") in ("worker_report", "worker_question", "ci", "human_relay",
+                                           "human_inquiry", "submission_rewrite", steering.KIND)})
     return steer, timeline, omitted, sources
 
 

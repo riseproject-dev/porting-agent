@@ -307,6 +307,7 @@ flowchart TB
     development_fix_needed -->|request_patch| development_agent_running
     development_agent_running -->|reject_patch_proposal| development_fix_needed
     development_agent_running -->|replan_development| development_fix_needed
+    development_agent_running -->|require_clarification| development_waiting_human
     development_fix_needed -->|request_repair| development_agent_running
     development_agent_running -->|retry_dispatch| development_agent_running
     development_agent_running -->|allocate_task_retry| development_agent_running
@@ -316,7 +317,7 @@ flowchart TB
     development_waiting_human -->|rearm_dispatch| development_fix_needed
 ```
 
-Dispatch recovery and bounded repair are automatic. Dispatch and a task exhaustion wait for a human in development. A rejected proposal, a replan, and a resume keep the pending feedback. A dispatch that failed while the installed work-queue Policy refused every dispatch, or at an earlier version of the pipeline code, is re-armed by `rearm_dispatch` once the dispatcher has reinstalled the compiled policy or the code has changed, and gives back the budgets its lost allocation charged.
+Dispatch recovery and bounded repair are automatic. Dispatch and a task exhaustion wait for a human in development, and so does a question of the worker (`require_clarification`, charging nothing). A rejected proposal, a replan, and a resume keep the pending feedback. A dispatch that failed while the installed work-queue Policy refused every dispatch, or at an earlier version of the pipeline code, is re-armed by `rearm_dispatch` once the dispatcher has reinstalled the compiled policy or the code has changed, and gives back the budgets its lost allocation charged.
 
 ### Failure case 2: trusted publication failure
 
@@ -890,6 +891,7 @@ flowchart TB
     upstream_agent_running -->|record_revision_publish_success| upstream_waiting_ci
     upstream_agent_running -->|reject_patch_proposal| upstream_fix_needed
     upstream_agent_running -->|require_reviewer_answer| upstream_waiting_human
+    upstream_agent_running -->|require_clarification| upstream_waiting_human
     upstream_fix_needed -->|exhaust_repair_attempts| upstream_waiting_human
     upstream_waiting_human -->|resume_upstream_review<br/>/upstreaming resume| upstream_waiting_ci
     upstream_waiting_human -->|resume_upstream_revision<br/>/upstreaming resume| upstream_fix_needed

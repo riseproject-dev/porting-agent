@@ -170,11 +170,18 @@ class TestProjection(unittest.TestCase):
         self.assertEqual(github.issues[12]["status"]["name"], "In progress")
 
     def test_a_kept_status_and_a_paused_contribution_write_nothing(self):
-        for record in (rec("development", "waiting_human"), rec("released", "idle"),
+        for record in (rec("release_wait", "waiting_human"), rec("released", "idle"),
                        rec("development", "waiting_ci", paused=True)):
             github = FakeGitHub([issue_object(12, "Done", state="closed")])
             run([record], github)
             self.assertEqual(github.writes(), [])
+        # A wait keeps an open status, but reopens a closed issue of a phase in progress.
+        github = FakeGitHub([issue_object(12, "In review")])
+        run([rec("development", "waiting_human")], github)
+        self.assertEqual(github.writes(), [])
+        github = FakeGitHub([issue_object(12, "Not planned", state="closed")])
+        run([rec("development", "waiting_human")], github)
+        self.assertEqual([c[2] for c in github.writes()], [{"status": "In progress"}])
 
     def test_done_closes_the_issue_and_the_next_tick_leaves_it_closed(self):
         github = FakeGitHub([issue_object(12, "In review")])

@@ -1840,11 +1840,13 @@ TASK_RESULT_STATES = {
     "development.agent_running": {"published": "record_publish_success",
                                   "success": ("published",),
                                   "failed": ("infra_error", "uncertain"),
-                                  "stale": "replan_development"},
+                                  "stale": "replan_development",
+                                  "clarify": "require_clarification"},
     "upstream_review.agent_running": {"published": "record_revision_publish_success",
                                       "success": ("published",),
                                       "failed": ("infra_error", "uncertain"),
-                                      "no_change": "require_reviewer_answer"},
+                                      "no_change": "require_reviewer_answer",
+                                      "clarify": "require_clarification"},
 }
 
 _SHA = re.compile(r"[0-9a-f]{40}")
@@ -2162,6 +2164,19 @@ def fold_patch_result(rec: dict, outcome: dict, *, now: str, policy: dict,
                     "runs": [{k: int(r[k]) for k in ("run_id", "from_attempt", "run_attempt")}
                              for r in rerun["runs"][:ci_rerun.MAX_RUNS]],
                     "operation": (op or {}).get("operation_id")}
+        elif status == "needs_clarification":
+            # The worker asks a question that only a human can answer: it is
+            # no rejected proposal and charges nothing. The question is
+            # stored (bounded and redacted) as evidence and named in the
+            # event, which the tracking issue shows; the human's answer is
+            # steering that the next task carries.
+            verb, facts = rows["clarify"], {"clarification_needed"}
+            question = worker_report.question_evidence(
+                rec, outcome.get("reason"), now=now, policy=policy, run=str(run or "0"),
+                task=outcome.get("task"), revision=revision)
+            staged.append(("evidence", question))
+            details["question_evidence_id"] = question["evidence_id"]
+            details["question"] = question["summary"]
         elif status in ("rejected", "worker_blocked"):
             verb, facts = "reject_patch_proposal", {"proposal_rejected_or_blocked"}
             if status == "rejected" and outcome.get("stage") == "review_loop":

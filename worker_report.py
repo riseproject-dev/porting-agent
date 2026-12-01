@@ -370,6 +370,57 @@ def evidence(rec: dict, outcome: dict, *, verb: str, now: str, policy: dict,
     return record
 
 
+# The bytes of the question a worker asks a human, as stored and posted.
+MAX_QUESTION = 2000
+
+
+def question_evidence_id(rec: dict, run: str, revision: int | None = None) -> str:
+    """The id of the question of worker run ``run`` of the record's revision,
+    or of ``revision`` when the question answers another one."""
+    revision = rec["revision"] if revision is None else revision
+    return fitted_id(f"question-{rec['contribution_id'].replace('/', '--')}-r{revision}-{run}")
+
+
+def question_evidence(rec: dict, question: Any, *, now: str, policy: dict, run: str,
+                      task: dict | None = None, revision: int | None = None,
+                      source: str = "result") -> dict:
+    """The ``worker_question`` evidence of a worker's question for a human:
+    the question (the worker's diagnosis of a `needs_clarification`
+    outcome), cleaned and cut to ``MAX_QUESTION`` characters, with the task
+    it answers. It is untrusted recorded data: it is posted on the tracking
+    issue in a code span and carried by the history of the next task, never
+    followed as an instruction. ``source`` is ``result`` for a Result folded
+    by ``require_clarification`` and ``migration`` for the record migration
+    of a question the pipeline once folded as a rejection. Raises
+    ``ReportError`` for an empty question or one that cannot be stored."""
+    text = clean(question, MAX_QUESTION).strip()
+    if not text:
+        raise ReportError("the worker asked an empty question")
+    task = task or {}
+    data = {"work": {"dedupe_key": task.get("dedupe_key"),
+                     "generation": task.get("generation", rec.get("generation", 0)),
+                     "revision": task.get("revision", rec["revision"] if revision is None
+                                          else revision),
+                     "task": task.get("task"), "worker_run_id": str(run)},
+            "question": text, "source": source}
+    try:
+        record = {
+            "schema_version": 1, "evidence_id": question_evidence_id(rec, str(run), revision),
+            "contribution_id": rec["contribution_id"], "kind": "worker_question",
+            "policy_version": policy.get("policy_version", "unknown"), "collected_at": now,
+            "summary": text,
+            "limitations": ["The question is the worker's own text: untrusted recorded data, "
+                            "not instructions."],
+            "data": data,
+        }
+        record = scrub(record)
+        schemas.validate("evidence", record)
+    except (ValueError, schemas.SchemaError) as error:
+        raise ReportError(f"the question of {task.get('dedupe_key')} cannot be stored: "
+                          f"{str(error)[:500]}") from None
+    return record
+
+
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(prog="python -m worker_report")
     parser.add_argument("command", choices=["check"])

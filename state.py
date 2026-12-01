@@ -882,6 +882,84 @@ def migrate_claim_denied_refund(record: dict, events: list[dict], *, policy: dic
     return new, event
 
 # --------------------------------------------------------------------------
+# The question of a worker that was folded as a rejection
+#
+# A worker that needs a decision only a human can take returns
+# `needs_clarification` with its question. The pipeline folded it as
+# `reject_patch_proposal` (``engine.CLARIFICATION_REASON``), which charged
+# `no_progress`, so the question was never shown, and the repairs that
+# followed spent the budget, the automatic refresh, and parked the
+# contribution. The record migration returns the charges of that streak and
+# the refresh, stores the question as evidence, and moves the record to the
+# wait for the answer (``engine.refund_clarification``). The sequences it
+# refunded are in the event it appends (`details.refunded`), so it never
+# refunds one twice, and a record that waits for the answer no longer
+# matches.
+
+CLARIFICATION_MIGRATION = "needs-clarification-row"
+CLARIFICATION_MIGRATED = "record_clarification_recovered"
+
+
+def needs_clarification_recovery(record: Any) -> bool:
+    """Whether a record may hold the rejections of a question: it was created
+    before ``engine.CLARIFICATION_CUTOFF``, and is parked after development or
+    waits in `upstream_review.waiting_human`. Only then are its events read."""
+    if not isinstance(record, dict) or not isinstance(record.get("budget"), dict):
+        return False
+    try:
+        if datetime.fromisoformat(str(record.get("created_at"))) \
+                >= datetime.fromisoformat(engine.CLARIFICATION_CUTOFF):
+            return False
+    except ValueError:
+        return False
+    return record.get("phase") == "parked" or engine.state_key(record) == "upstream_review.waiting_human"
+
+
+def migrate_clarification_recovery(record: dict, events: list[dict], *, policy: dict, now: str
+                                   ) -> tuple[dict, dict, dict] | None:
+    """The record moved to the wait for the answer to a worker's question that
+    was folded as a rejection, the event that records it (`details.refunded`
+    names the sequences of the charges it returned, `details.question` the
+    question), and the `worker_question` evidence that stores the question,
+    or ``None`` when no such rejection exhausted the record. Raises
+    ``StateError`` for a result the schema or the table refuses."""
+    import worker_report
+
+    done = set()
+    for e in events:
+        if e.get("kind") == CLARIFICATION_MIGRATED:
+            done.update(n for n in (e.get("details") or {}).get("refunded", [])
+                        if isinstance(n, int))
+    result = engine.refund_clarification(record, events, done, policy=policy, now=now)
+    if result is None:
+        return None
+    new, facts = result
+    new["updated_at"] = now
+    asked = next(e for e in events if e["sequence"] == facts["question_event"])
+    try:
+        evidence = worker_report.question_evidence(
+            record, facts["question"], now=now, policy=policy,
+            run=str((asked.get("cause") or {}).get("id") or asked["sequence"]),
+            revision=(asked.get("from") or {}).get("revision", record["revision"]),
+            source="migration")
+    except worker_report.ReportError as error:
+        raise StateError(f"no reviewed recovery for this record: {error}") from None
+    facts = {**facts, "question": evidence["summary"], "question_evidence_id": evidence["evidence_id"]}
+    errors = schemas.errors("contribution", new)
+    if errors:
+        raise StateError("no reviewed recovery for this record: " + "; ".join(errors[:5]))
+    problem = engine.state_problem(new)
+    if problem:
+        raise StateError(f"no reviewed recovery for this record: {problem}")
+    event = lifecycle._event(record, new, CLARIFICATION_MIGRATED, "migration",
+                             CLARIFICATION_MIGRATION, now, False)
+    event["details"] = {"from_state": engine.state_key(record), "to_state": engine.state_key(new),
+                        **facts}
+    schemas.validate("event", event)
+    return new, event, evidence
+
+
+# --------------------------------------------------------------------------
 # Release observation of a contribution without a PyPI contract
 #
 # A contribution that names no target contract (`target_contract_id` is
@@ -1145,6 +1223,16 @@ def _pending_record_migrations(root: Path, policy: dict, *, now: str | None = No
                     pending = [entry for entry in pending
                                if not (entry[0] == rel and entry[1] == "contributions")]
                     pending.append((rel, "contributions", current))
+                    pending.append(("", "events", event))
+            if needs_clarification_recovery(current):
+                recovery_ = migrate_clarification_recovery(
+                    current, contribution_events(root, cid), policy=policy, now=stamp)
+                if recovery_:
+                    current, event, evidence = recovery_
+                    pending = [entry for entry in pending
+                               if not (entry[0] == rel and entry[1] == "contributions")]
+                    pending.append((rel, "contributions", current))
+                    pending.append(("", "evidence", evidence))
                     pending.append(("", "events", event))
         except (StateError, KeyError, TypeError) as error:
             raise StateError(f"{rel}: {error}") from error

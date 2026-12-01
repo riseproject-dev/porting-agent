@@ -16,6 +16,13 @@ The [Lifecycle Table]({{ '/state-machine/table/' | relative_url }}) is the sourc
 {:toc}
 </details>
 
+## A question of a submission rewrite is a failed verdict
+
+- **Where:** `handoff.agent_running`, `accept_submission_rewrite` and the failed rewrite verdict; `submission.check_rewrite`; the worker prompt of the rewrite.
+- **Today:** a development, repair or revision worker that needs a decision of a human delivers `needs_clarification`, and `require_clarification` waits for the answer (`answer_question`). The submission rewrite has no such outcome: the worker prompt tells it to deliver a `fail` verdict with the question as its reason, which is a failed rewrite, recorded as submission evidence and shown as a failure. A reminder of an `answer_question` wait names the action and not the question, which only the first entry shows.
+- **Table:** `require_clarification` exists in `development.agent_running` and `upstream_review.agent_running` only.
+- **Required:** a row of `handoff.agent_running` (or the handoff gate) that waits for a human answer when the rewrite asks a question, and the question in the reminders of the wait.
+
 ## A repository renamed during upstream review is not followed
 
 - **Where:** `upstream_review.*`; `require_renamed_upstream`, and `resume_upstream_revision` and `resume_upstream_read` in `upstream_review.waiting_human`; the collector (`collect.upstream_snapshots`).

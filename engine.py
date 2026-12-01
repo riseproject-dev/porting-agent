@@ -1032,6 +1032,7 @@ for _guard, _name in (
     ("the proposal is rejected for the current revision, or the worker reports it is blocked",
      "proposal_rejected_or_blocked"),
     ("the worker reports that no change is needed", "no_change_needed"),
+    (lc.CLARIFICATION_NEEDED, "clarification_needed"),
     ("release evidence does not yet satisfy the acceptance contract", "release_incomplete"),
     ("release evidence needs operator action", "release_needs_operator"),
     ("verified release coverage satisfies the acceptance contract", "release_verified"),
@@ -1255,6 +1256,7 @@ PIPELINE_VERBS: dict[str, str] = {
     "record_pr_closed_unmerged": "observe_ci",
     "record_revision_publish_success": "reconcile",
     "require_reviewer_answer": "reconcile",
+    "require_clarification": "reconcile",
     # The official release, by observation (`release.decide` decides the row).
     "record_release_incomplete": "observe_ci",
     "require_release_intervention": "observe_ci",
@@ -2696,6 +2698,148 @@ def refund_claim_denied(record: dict, events: list[dict], refunded_before: set[i
         return None
     return new, {"returned": returned, "refunded": sorted(refunded), "returned_to": moved}
 
+
+# A worker that needs a decision only a human can take returns the outcome
+# `needs_clarification`, with its question in `diagnosis`. The worker gate
+# classified it as a blocked outcome and the pipeline folded it as
+# `reject_patch_proposal`, which charged `no_progress` and moved to
+# `development.fix_needed`: the human never saw the question, and the repair
+# tasks that followed could not change anything, so the next rejections spent
+# the budget, the automatic refresh, and parked the contribution. The row
+# `require_clarification` folds it now. The record migration
+# (`refund_clarification`) returns a record the rejections of such a question
+# exhausted to the wait for the answer, for a rejection recorded before this
+# time: the time is a few hours after the change that ships the row, so that a
+# worker run that began under the earlier code and is folded after the deploy
+# is still covered. Never move it.
+CLARIFICATION_REASON = "Outcome needs_clarification"
+CLARIFICATION_CUTOFF = "2026-12-01T16:00:00+00:00"
+# The events that start the streak of a contribution without progress again:
+# a published patch, and a resume of the repair that restarts `no_progress`.
+PROGRESS_KINDS = ("record_publish_success", "record_revision_publish_success",
+                  "resume_development", "resume_upstream_revision")
+# The waits the exhaustion of `no_progress` leaves, besides the park.
+CLARIFICATION_WAITS = ("repair_budget_exhausted",)
+_CLARIFICATION_PREFIX = re.compile(r"^Outcome needs_clarification[^:]*:\s*")
+
+
+def clarification_rejection(event: dict) -> bool:
+    """Whether a committed event is a `reject_patch_proposal` recorded before
+    ``CLARIFICATION_CUTOFF`` that charged `no_progress` for a worker's
+    `needs_clarification` outcome."""
+    details = event.get("details") if isinstance(event, dict) else None
+    if not isinstance(details, dict) or event.get("kind") != "reject_patch_proposal":
+        return False
+    reason = details.get("reason")
+    try:
+        before = datetime.fromisoformat(str(event.get("at"))) \
+            < datetime.fromisoformat(CLARIFICATION_CUTOFF)
+    except ValueError:
+        return False
+    return before and isinstance(reason, str) and reason.startswith(CLARIFICATION_REASON) \
+        and _charged_no_progress(event)
+
+
+def clarification_streak(events: list[dict], refunded_before: set[int]) -> list[dict]:
+    """The `no_progress` charges of the streak the events end with, oldest
+    first: every unrefunded `reject_patch_proposal` charge since the last
+    event of progress (``PROGRESS_KINDS``). A `refresh_on_exhaustion` starts
+    the counter again but not the streak: the repairs that followed the
+    question could not change anything either."""
+    chain: list[dict] = []
+    for event in events:
+        if event["sequence"] in refunded_before:
+            continue
+        if event.get("kind") in PROGRESS_KINDS:
+            chain = []
+        elif _charged_no_progress(event):
+            chain.append(event)
+    return chain
+
+
+def clarification_question(event: dict) -> str:
+    """The question a rejection recorded, from the reason of its event
+    (bounded to 500 characters by the fold, so cut where it was)."""
+    reason = str((event.get("details") or {}).get("reason") or "")
+    return _CLARIFICATION_PREFIX.sub("", reason, count=1).strip()
+
+
+def refund_clarification(record: dict, events: list[dict], refunded_before: set[int], *,
+                         policy: dict, now: str) -> tuple[dict, dict] | None:
+    """``record`` moved to the wait for the answer to the worker's question
+    that rejections once folded, and what changed, or ``None``.
+
+    It applies to a record parked for exhausted repair budgets after
+    development (or waiting in `upstream_review.waiting_human` for an
+    exhausted repair budget) with no task and no held Result, whose streak of
+    `no_progress` charges (``clarification_streak``) started with a
+    ``clarification_rejection``: the question was never shown to a person.
+
+    * Every `no_progress` charge of that streak (the rejection and the ones
+      after it) is returned, as far as it still counts: the count is the
+      number of its charges since it last started again, so only the newest
+      `budget.no_progress_streak` unrefunded charges are, and no count goes
+      below zero.
+    * The automatic refresh is returned (`automatic_refresh_used` is
+      cleared) when a `refresh_on_exhaustion` after the question spent it.
+    * The record moves to `development.waiting_human`
+      (`upstream_review.waiting_human` stays) with the pending action
+      `answer_question` at the same revision, carrying the question; the
+      invariants of that state are checked, and a record that would violate
+      them stays as it is."""
+    budget = record.get("budget")
+    if not isinstance(budget, dict) or record.get("active_task") \
+            or record.get("pending_publication"):
+        return None
+    reason = record.get("parked_reason")
+    parked = (record.get("phase") == "parked" and record.get("previous_phase") == "development"
+              and isinstance(reason, str) and reason.startswith(REPAIR_PARK_PREFIX))
+    waiting = (state_key(record) == "upstream_review.waiting_human"
+               and (record.get("pending_human_action") or {}).get("kind") in CLARIFICATION_WAITS)
+    if not (parked or waiting):
+        return None
+    chain = clarification_streak(events, refunded_before)
+    if not chain or not clarification_rejection(chain[0]):
+        return None
+    streak = int(budget.get("no_progress_streak", 0))
+    charging = [e for e in events if e["sequence"] not in refunded_before
+                and _charged_no_progress(e)]
+    counted = {e["sequence"] for e in charging[len(charging) - streak:]} if streak else set()
+    refunded = [e["sequence"] for e in chain]
+    new = copy.deepcopy(record)
+    returned = {}
+    still = sum(1 for n in refunded if n in counted)
+    new["budget"] = dict(new["budget"])
+    new["budget"]["no_progress_streak"] = max(0, streak - still)
+    if still:
+        returned["no_progress"] = streak - new["budget"]["no_progress_streak"]
+    refresh = None
+    if new.get("automatic_refresh_used"):
+        refreshes = [e["sequence"] for e in events if e.get("kind") == "refresh_on_exhaustion"
+                     and e["sequence"] > chain[0]["sequence"]
+                     and e["sequence"] not in refunded_before]
+        if refreshes:
+            refresh = refreshes[-1]
+            new["automatic_refresh_used"] = False
+    if parked:
+        new.update(phase="development", activity="waiting_human", parked_reason=None,
+                   previous_phase=None)
+        target = "development.waiting_human"
+    else:
+        target = "upstream_review.waiting_human"
+    new["pending_human_action"] = {"kind": "answer_question", "requested_at": now,
+                                   "reminded_at": None, "escalated_at": None, "counter": None}
+    if lc.requirement_problems(target, new) or state_problem(new) is not None:
+        return None
+    facts = {"returned": returned, "refunded": refunded, "returned_to": target,
+             "question_event": chain[0]["sequence"],
+             "question": clarification_question(chain[0])}
+    if refresh is not None:
+        facts["refresh_returned"] = True
+        facts["refresh_event"] = refresh
+    return new, facts
+
+
 def provisioning_resumed(record: dict) -> dict:
     """``record`` back in `provisioning.idle` with no pending action: the
     record migration of a contribution whose provisioning stopped on a fork
@@ -2983,7 +3127,7 @@ handles("reconcile", "fold_patch_result", "record_publish_success", D_RESULT,
 handles("reconcile", "fold_patch_result",
         ("reject_patch_proposal",
          "replan_development", "request_ci_rerun", "record_revision_publish_success",
-         "require_reviewer_answer"), D_RESULT)
+         "require_reviewer_answer", "require_clarification"), D_RESULT)
 # The stop after a processing error is the last resort: a refusal (already
 # paused or terminal) is reported, never raised.
 handles("reconcile", "tick", "pause_on_processing_error", dict.fromkeys(Refusal, SKIP))
