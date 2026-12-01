@@ -16,7 +16,7 @@ import contextlib
 import copy
 import io
 import unittest
-from datetime import datetime, timedelta
+from datetime import datetime
 from unittest import mock
 
 import capacity
@@ -24,7 +24,6 @@ import ci_evidence
 import collect
 import commands
 import engine
-import fork_publish
 import lifecycle
 import reconcile
 import recovery
@@ -34,7 +33,7 @@ import schemas
 import status_ledger
 from tests import helpers
 from tests.helpers import NOW, OWNER, SHA_A, SHA_B, SHA_C, apply_command, contribution, policy
-from tests.test_late_results import PENDING, WORK, ci_snapshot, publication
+from tests.test_late_results import WORK, ci_snapshot, publication
 
 T = datetime.fromisoformat("2026-11-23T09:00:00+00:00")
 POLICY = policy()
@@ -166,7 +165,7 @@ def branch_operation(rec, head, *, confirmed=True):
                        proposed={"commit": head, "tree": "d" * 40, "parents": [SHA_A],
                                  "marker": None, "content_digest": "0" * 64,
                                  "changed_files": ["a"]}, now=NOW)
-    op = recovery.mark_applying(op, NOW, facts=fork_publish.PUSH_FACTS)
+    op = recovery.mark_applying(op, NOW, facts=frozenset(recovery.RECEIPT_FACTS))
     op = recovery.mark_result(op, response_ok=None if not confirmed else True,
                               external_ids={}, now=NOW)
     if confirmed:
@@ -174,10 +173,15 @@ def branch_operation(rec, head, *, confirmed=True):
     return op
 
 
-def published(rec, head, **fields):
-    """A published Result of a revision task whose push put ``head`` on `riscv64`."""
-    op = branch_operation(rec, head)
-    return dict(publication(rec, "published"), candidate=head, operation=op, **fields)
+def published(rec, head, files=("a",), check="accepted", **fields):
+    """The Result of a revision task whose worker run pushed ``head`` to
+    `riscv64` over the recorded head, with the verdict of the checks made
+    after the push."""
+    out = dict(publication(rec, "pushed"), head=head, changed_files=list(files),
+               check={"status": check} if check == "accepted"
+               else {"status": "rejected", "stage": "scope", "reason": check}, **fields)
+    out["task"] = dict(out["task"], expected_head=lifecycle.recorded_head(rec))
+    return out
 
 
 def final(output, rec):
@@ -346,7 +350,7 @@ class TestObservation(unittest.TestCase):
         # Even with a confirmed publication operation that put the head on
         # `riscv64`: only the row that folds its Result records that head.
         op = branch_operation(record(), SHA_B)
-        rec = record(publication_operation_id=op["operation_id"])
+        rec = record()
         out = tick(rec, pr=pull(head=SHA_B), branch=SHA_B, operations={op["operation_id"]: op})
         self.assertEqual(kinds(out), ["record_head_change"])
         after = final(out, rec)
@@ -447,29 +451,36 @@ class TestRevisionResults(unittest.TestCase):
 
     def test_each_publisher_result_takes_its_row(self):
         expected = {
-            "published": ("record_revision_publish_success", "upstream_review.waiting_ci", True),
-            "uncertain": ("schedule_publish_retry", "upstream_review.agent_running", False),
+            "published": ("record_pushed_revision", "upstream_review.waiting_ci", True),
+            "pushed_rejected": ("reject_pushed_revision", "upstream_review.fix_needed", True),
+            # A push that did not land leaves the task without a usable Result.
+            "uncertain": ("allocate_task_retry", "upstream_review.agent_running", True),
+            "push_failed": ("allocate_task_retry", "upstream_review.agent_running", True),
             "no_change": ("require_reviewer_answer", "upstream_review.waiting_human", False),
             "proposal": ("reject_patch_proposal", "upstream_review.fix_needed", True),
             "rejected_validation": ("reject_patch_proposal", "upstream_review.fix_needed", True),
             "rejected_stale": ("reject_patch_proposal", "upstream_review.fix_needed", True),
             "worker_blocked": ("reject_patch_proposal", "upstream_review.fix_needed", True),
-            "infra_error": ("schedule_publish_retry", "upstream_review.agent_running", False),
+            "infra_error": ("allocate_task_retry", "upstream_review.agent_running", True),
         }
         for name, (verb, state, bumped) in expected.items():
             with self.subTest(result=name):
                 rec = self.running()
                 result = (published(rec, SHA_B) if name == "published"
-                          else publication(rec, name))
-                at = SHA_B if name == "published" else SHA_A
+                          else published(rec, SHA_B, check="outside the scope")
+                          if name == "pushed_rejected" else publication(rec, name))
+                at = SHA_B if name in ("published", "pushed_rejected") else SHA_A
                 out = tick(rec, [result], pr=pull(head=at), branch=at)
                 self.assertEqual(out.failures, [])
                 self.assertEqual(kinds(out)[0], verb)
                 after = final(out, rec)
                 self.assertEqual(engine.state_key(after), state)
                 self.assertEqual(after["revision"], rec["revision"] + bumped)
-                self.assertIsNone(after["active_task"])
-                if verb == "record_revision_publish_success":
+                self.assertEqual(after["active_task"] is None, verb != "allocate_task_retry")
+                if verb == "reject_pushed_revision":
+                    # The pushed head is recorded: it is no external change.
+                    self.assertEqual(after["upstream_pr"]["head_sha"], SHA_B)
+                if verb == "record_pushed_revision":
                     # Exactly the feedback the task carried is answered.
                     self.assertEqual(after["pending_feedback_evidence_ids"], ["review-new"])
                 else:
@@ -503,7 +514,7 @@ class TestRevisionResults(unittest.TestCase):
         # In the tick that folds it, the upstream PR is already at the head.
         out = tick(rec, [published(rec, SHA_B)], pr=pull(head=SHA_B), branch=SHA_B)
         self.assertEqual(out.failures, [])
-        self.assertEqual(kinds(out), ["record_revision_publish_success"])
+        self.assertEqual(kinds(out), ["record_pushed_revision"])
         event = staged(out, "events")[0]
         self.assertEqual((event["details"]["head"], event["details"]["previous_head"]),
                          (SHA_B, SHA_A))
@@ -535,94 +546,16 @@ class TestRevisionResults(unittest.TestCase):
         self.assertNotEqual(work["dedupe_key"], rec["active_task"]["dedupe_key"])
         self.assertNotIn("allocate_task_retry", kinds(out))
 
-    def test_a_head_that_was_not_read_back_is_not_recorded(self):
-        rec = self.running()
-        # The push was not read back: a failed publication, the head is kept.
-        lost = branch_operation(rec, SHA_B, confirmed=False)
-        out = tick(rec, [dict(publication(rec, "uncertain"), candidate=SHA_B, operation=lost)])
-        self.assertEqual(kinds(out), ["schedule_publish_retry"])
-        held = final(out, rec)
-        self.assertEqual((held["upstream_pr"]["head_sha"], held["revision"]),
-                         (SHA_A, rec["revision"]))
-        # The publish-only retry reads the earlier push back on the branch,
-        # and confirms the operation of the earlier attempt, which the row
-        # names.
-        ops = {lost["operation_id"]: lost}
-        out = tick(held, [dict(publication(held, "published", artifact_id=1000), candidate=SHA_B,
-                                attempt=2)], pr=pull(head=SHA_B), branch=SHA_B, operations=ops)
-        self.assertEqual(kinds(out), ["record_revision_publish_success"])
-        self.assertEqual([(o["operation_id"], o["status"]) for o in staged(out, "operations")],
-                         [(lost["operation_id"], "confirmed")])
-        after = final(out, held)
-        self.assertEqual(after["upstream_pr"]["head_sha"], SHA_B)
-        self.assertEqual(after["publication_operation_id"], lost["operation_id"])
-        self.assertIsNone(after["pending_publication"])
-        # A published Result whose operation is not confirmed, or that names
-        # no head, is refused and changes nothing.
-        unconfirmed = dict(published(rec, SHA_B), operation=branch_operation(
-            rec, SHA_B, confirmed=False))
-        for result in (unconfirmed, publication(rec, "published")):
-            with self.subTest(result=result.get("operation") and "unconfirmed"):
-                out = tick(rec, [result])
-                self.assertEqual(len(out.failures), 1)
-                self.assertNotIn("record_revision_publish_success", kinds(out))
-
-    def test_publish_retries_then_a_human_wait(self):
-        rec = self.running()
-        out = tick(rec, [publication(rec, "infra_error")])
-        rec = final(out, rec)
-        self.assertEqual(rec["pending_publication"]["attempts"], 1)
-        now = T
-        for _ in range(12):
-            now = now + timedelta(hours=6)
-            out = tick(rec, now=now)
-            rec = final(out, rec)
-            if engine.state_key(rec) != "upstream_review.agent_running":
-                break
-        self.assertEqual(engine.state_key(rec), "upstream_review.waiting_human")
-        self.assertEqual((rec["pending_human_action"]["kind"],
-                          rec["pending_human_action"]["counter"]),
-                         ("publication_infrastructure_failure", "publish_recovery"))
-        resumed = apply_command(rec, commands.parse(
-            f'/upstreaming resume revision={rec["revision"]} reason="fixed"'))
-        self.assertTrue(resumed.accepted, resumed.reason)
-        self.assertEqual(engine.state_key(resumed.record), "upstream_review.fix_needed")
 
     def test_a_published_revision_extends_the_scope_only_outside_it(self):
         for files, expected in ((["a"], ["a"]), (["a", "b", "b"], ["a", "b"])):
             with self.subTest(files=files):
                 rec = dict(self.running(), scope_paths=["a"])
-                result = dict(published(rec, SHA_B))
-                result["operation"] = dict(result["operation"],
-                                           proposed=dict(result["operation"]["proposed"],
-                                                         changed_files=files))
+                result = published(rec, SHA_B, files=files)
                 out = tick(rec, [result], pr=pull(head=SHA_B), branch=SHA_B)
-                self.assertEqual(kinds(out)[0], "record_revision_publish_success")
+                self.assertEqual(kinds(out)[0], "record_pushed_revision")
                 self.assertEqual(final(out, rec)["scope_paths"], expected)
 
-    def test_every_row_that_folds_a_held_result_clears_it(self):
-        rec = self.running()
-        held = final(tick(rec, [publication(rec, "infra_error")]), rec)
-        self.assertIsNotNone(held["pending_publication"])
-        for name, verb in (("published", "record_revision_publish_success"),
-                           ("rejected_validation", "reject_patch_proposal"),
-                           ("no_change", "require_reviewer_answer")):
-            with self.subTest(result=name):
-                result = (published(held, SHA_B) if name == "published"
-                          else publication(held, name))
-                at = SHA_B if name == "published" else SHA_A
-                out = tick(held, [dict(result, attempt=2, publication_artifact_id=1000)],
-                           pr=pull(head=at), branch=at)
-                self.assertEqual(out.failures, [])
-                self.assertEqual(kinds(out)[0], verb)
-                row = next(r for k, r in out.staged if k == "contributions")
-                self.assertIsNone(row["pending_publication"])
-
-    def test_a_held_publication_is_retried_in_upstream_review(self):
-        rec = record("agent_running", pending_publication=dict(PENDING))
-        out = tick(rec)
-        self.assertEqual([r["contribution_id"] for r in out.report["publication_retries"]],
-                         [rec["contribution_id"]])
 
     def test_the_answer_to_the_reviewer_is_resumed_without_task(self):
         rec = final(tick(self.running(), [publication(self.running(), "no_change")]),

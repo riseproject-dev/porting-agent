@@ -224,7 +224,7 @@ class TestLateResultOfWithdrawnWork(unittest.TestCase):
                            "ignored": "late Result: development.waiting_ci has no row that folds a Result"}])
         self.assertEqual([e["kind"] for k, e in output.staged if k == "events"][:1],
                          ["record_late_effect"])
-        self.assertIn(R5_ARTIFACT, result["processed_publications"])
+        self.assertIn(R5_ARTIFACT, result["processed_results"])
         # `return_for_feedback` bumps the revision (it records the pending
         # feedback, merged with the series requirements).
         self.assertEqual(result["revision"], 6)
@@ -275,11 +275,10 @@ class TestLiveR6SelfHeals(unittest.TestCase):
         is unset; its `reason_ids` are not feedback), so `request_ci_rerun`
         applies within `flaky_reruns`. The r6 worker ran trusted code from
         before the trusted rerun: its Result carries no rerun receipt, so it
-        is a failed publication (`schedule_publish_retry`) and the
-        publish-only retry performs the rerun. CI on the head passed, so the
-        retry finds nothing to rerun: its Result takes `request_ci_rerun`,
-        `development.waiting_ci` at the same revision, nothing charged but
-        `publish_recovery` and `flaky_reruns`. CI on the head is read again
+        leaves the task without a usable Result (`allocate_task_retry`). A run
+        that reran the jobs (CI on the head passed, so it found nothing to
+        rerun) takes `request_ci_rerun`, `development.waiting_ci` at the same
+        revision, nothing charged but `flaky_reruns`. CI on the head is read again
         there: while actionable feedback is pending, a task that carries it is
         due again; the contribution is nominated without a new task once no
         actionable feedback is pending."""
@@ -293,21 +292,17 @@ class TestLiveR6SelfHeals(unittest.TestCase):
             publications = collected(temporary, {R6_RUN: 14760000000})
         output = tick(record, publications=publications, 
                       runs=self.RUNS, now="2026-11-22T11:20:00+00:00")
-        self.assertEqual(events(output), ["schedule_publish_retry"])
-        held = final(output, record)
-        self.assertEqual((held["activity"], held["revision"], held["active_task"]),
-                         ("agent_running", 6, None))
-        self.assertEqual(held["pending_publication"]["worker_run_id"], R6_RUN)
-        # The publish-only retry finds nothing to rerun on the head.
-        retry = dict(publications[0], stage="ci_rerun", attempt=2,
+        self.assertEqual(events(output), ["allocate_task_retry"])
+        self.assertEqual(final(output, record)["activity"], "agent_running")
+        # A run that reran the failed jobs finds nothing to rerun on the head.
+        held = record
+        retry = dict(publications[0], stage="ci_rerun",
                      rerun={"status": "nothing_to_rerun", "runs": []},
                      publication_artifact_id=14760000001)
 
         def retried(rec):
-            launched = dict(rec, pending_publication=dict(
-                rec["pending_publication"], launched_at="2026-11-22T11:40:00+00:00"))
-            return launched, tick(launched, publications=[retry], 
-                                  runs=self.RUNS, now="2026-11-22T11:45:00+00:00")
+            return rec, tick(rec, publications=[retry],
+                             runs=self.RUNS, now="2026-11-22T11:45:00+00:00")
 
         launched, output = retried(held)
         rerun = next(item for kind, item in output.staged
@@ -329,7 +324,6 @@ class TestLiveR6SelfHeals(unittest.TestCase):
         result = final(output, launched)
         self.assertEqual((result["phase"], result["activity"], result["revision"]),
                          ("development", "agent_running", 7))
-        self.assertIsNone(result["pending_publication"])
         self.assertEqual(result["fork"]["head_sha"], HEAD)
         self.assertEqual(result["budget"]["reruns"], {"head_sha": HEAD, "flaky": 1, "interrupted": 0})
         self.assertEqual(result["active_task"]["feedback_evidence_ids"],
@@ -415,7 +409,7 @@ class TestLiveR6SelfHeals(unittest.TestCase):
         self.assertIsNone(out["parked_reason"])
         self.assertIsNone(out["fork"])
         self.assertIsNone(out["plan_evidence_id"])
-        self.assertEqual(out["processed_publications"], parked["processed_publications"])
+        self.assertEqual(out["processed_results"], parked["processed_results"])
 
 
 if __name__ == "__main__":

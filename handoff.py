@@ -747,7 +747,7 @@ LAUNCHES_SPENT = "launches spent without a receipt"
 # The longest a launched handoff run can stay queued or in progress: the
 # longest job chain of `handoff.yml` (5 + 15 + 5 minutes) behind one running
 # run of the concurrency group of its fork, `porting-fork-writer-<fork>`
-# (at most 30 minutes, the chain of `publish-retry.yml`), so 55 minutes,
+# (at most 30 minutes, the longest chain of another writer), so 55 minutes,
 # rounded up. A fork has one task or operation at a time per contribution
 # and one contribution per upstream, so one run is all it waits behind. The controller
 # neither launches an attempt again nor closes it as spent while a run of it
@@ -963,8 +963,8 @@ def load_request(root: Path, operation_id: str, policy: dict) -> tuple[dict, dic
 
 def _git(repo: Path, *args: str, check: bool = True, input: bytes | None = None,
          extra_config: list[str] | None = None, env: dict | None = None) -> subprocess.CompletedProcess:
-    import fork_publish
-    return fork_publish._git(repo, *args, check=check, input=input, extra_config=extra_config, env=env)
+    import fork_push
+    return fork_push._git(repo, *args, check=check, input=input, extra_config=extra_config, env=env)
 
 
 def _out(p: subprocess.CompletedProcess) -> str:
@@ -1039,7 +1039,7 @@ def check_upstream_series(root: Path, operation_id: str, *, policy: dict, series
     candidate head's), which is when a CI dispatch may be needed. Raises
     ``HandoffInvalid`` for a series that is not the reviewed one and
     ``HandoffError`` when the series cannot be fetched."""
-    import fork_publish
+    import fork_push
     import submission
 
     record, op = load_request(root, operation_id, policy)
@@ -1055,7 +1055,7 @@ def check_upstream_series(root: Path, operation_id: str, *, policy: dict, series
             scope_paths=list(record.get("scope_paths") or []), read_token=None)
     except submission.CheckError as error:
         raise HandoffError(f"could not fetch the series: {error}") from None
-    except fork_publish.PublishRejected as error:
+    except fork_push.PushRejected as error:
         raise HandoffInvalid(f"the reviewed series does not rebuild: {error}") from None
     messages = [c["message"] for c in built["commits"]]
     if built["head"] != proposed["commit"] or built["tree"] != proposed["tree"] \
@@ -1110,7 +1110,7 @@ def build_upstream_branch(root: Path, operation_id: str, *, policy: dict, read_a
     push of `riscv64`, and the CI dispatch when one is really made); in the
     workflow it is ``unchanged_on_main``. It has no default, so no caller
     can skip it by omission."""
-    import fork_publish
+    import fork_push
 
     record, op = load_request(root, operation_id, policy)
     review = json.loads((root / ".state/evidence" / f"{safe_id(record['submission_rewrite_id'])}"
@@ -1146,11 +1146,11 @@ def build_upstream_branch(root: Path, operation_id: str, *, policy: dict, read_a
             import publisher
             args = publisher.lease_refspec(built["head"], observed, UPSTREAM_REF)
             runner = push or (lambda w, a, auth: _git(w, "push", "--porcelain",
-                                                      fork_publish._url(fork), *a, check=False,
+                                                      fork_push._url(fork), *a, check=False,
                                                       env=auth))
             # The final check of the state, the read closest to the push.
             final_check(record, op)
-            pushed = runner(work, args, fork_publish._auth_env(token))
+            pushed = runner(work, args, fork_push._auth_env(token))
             if pushed.returncode:
                 err = pushed.stderr.decode()[-300:] + (pushed.stdout.decode()
                                                        if isinstance(pushed.stdout, bytes) else "")

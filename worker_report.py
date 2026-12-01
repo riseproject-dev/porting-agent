@@ -226,78 +226,48 @@ def evidence_id(rec: dict, run: str, revision: int | None = None) -> str:
     return fitted_id(f"report-{rec['contribution_id'].replace('/', '--')}-r{revision}-{run}")
 
 
-_PUBLISH_VERBS = ("record_publish_success", "record_revision_publish_success")
+# The rows whose Result left a pushed head on the branch: accepted, or
+# rejected by a check made after the push.
+_PUSH_VERBS = ("record_pushed_patch", "record_pushed_revision",
+               "reject_pushed_patch", "reject_pushed_revision")
 
 
 def _sha(value: Any) -> str | None:
     return value if isinstance(value, str) and re.fullmatch(r"[0-9a-f]{40}", value) else None
 
 
-def head_after(outcome: dict, verb: str, operation: dict | None = None) -> str | None:
-    """The head the task left on its branch: the confirmed commit of the
-    publication operation the row names (``operation``, by default the
-    outcome's own), the head read back on the upstream branch for a revision
-    (``reconcile.published_head``), or
-    ``None`` when the task published nothing or its push was not read
-    back."""
-    import reconcile
-
-    if verb == "record_revision_publish_success":
-        # Only a published Result read its head back; the candidate of an
-        # uncertain one may not be on the branch.
-        if outcome.get("status") != "published":
-            # The confirmed branch operation the row names (a retry rejected
-            # as stale behind the operation of an earlier attempt) was read
-            # back on the branch: its commit is the head the task left.
-            if operation is not None and operation.get("status") == "confirmed" \
-                    and operation.get("kind") in ("branch_update", "branch_rewrite"):
-                return _sha((operation.get("proposed") or {}).get("commit"))
-            return None
-        try:
-            return reconcile.published_head(outcome)
-        except Exception:
-            return None
-    if verb not in _PUBLISH_VERBS:
+def head_after(outcome: dict, verb: str) -> str | None:
+    """The head the task left on its branch: the head a ``pushed`` Result
+    names, which the controller read on the branch before a row of
+    ``_PUSH_VERBS`` folded it, or ``None`` when the task pushed nothing."""
+    if verb not in _PUSH_VERBS or outcome.get("status") != "pushed":
         return None
-    op = operation if operation is not None else outcome.get("operation")
-    # A publish-only retry that found the push of an earlier attempt on the
-    # branch has no operation: the candidate it read there.
-    if op:
-        return _sha((op.get("proposed") or {}).get("commit")) \
-            if op.get("status") == "confirmed" else None
-    return _sha(outcome.get("candidate")) if outcome.get("status") == "published" else None
-
-
-def head_candidate(outcome: dict, verb: str, operation: dict | None = None) -> str | None:
-    """The commit a publication proposed that the row does not record as
-    the head it left: the proposed commit of an open (``applying`` or
-    ``uncertain``) branch operation (a ``confirmed`` one is the head the
-    task left, ``head_after``, also for a revision retry rejected as stale
-    behind the confirmed operation of an earlier attempt), or the candidate
-    of an ``uncertain`` Result. It may be on the branch or not; the history
-    treats it as the head the task left only when the recorded head (or the
-    head a CI run ran on) is that very commit. ``None`` when ``head_after``
-    names a head, or nothing was proposed."""
-    if verb not in _PUBLISH_VERBS or head_after(outcome, verb, operation):
+    if outcome.get("branch_head") is not None and outcome.get("branch_head") != outcome.get("head"):
         return None
-    op = operation if operation is not None else outcome.get("operation")
-    if op and op.get("status") in ("applying", "uncertain", "confirmed") \
-            and op.get("kind") in ("branch_update", "branch_rewrite"):
-        return _sha((op.get("proposed") or {}).get("commit"))
-    if outcome.get("status") == "uncertain":
-        # A push that was not read back.
-        return _sha(outcome.get("candidate"))
+    return _sha(outcome.get("head"))
+
+
+def head_candidate(outcome: dict, verb: str) -> str | None:
+    """The commit a ``pushed`` Result names when the controller did not read
+    it on the branch (a late Result, whose push landed or may have): the
+    history treats it as the head the task left only when the recorded head
+    (or the head a CI run ran on) is that very commit. ``None`` when
+    ``head_after`` names a head, or nothing was pushed."""
+    if verb not in _PUSH_VERBS or head_after(outcome, verb):
+        return None
+    if outcome.get("status") == "pushed":
+        return _sha(outcome.get("head"))
     return None
 
 
 def evidence(rec: dict, outcome: dict, *, verb: str, now: str, policy: dict,
              run: str, head_verb: str | None = None,
-             revision: int | None = None, operation: dict | None = None) -> dict | None:
+             revision: int | None = None) -> dict | None:
     """The ``worker_report`` evidence of a Result folded by ``verb``, or
     ``None`` when the task carries no history and its Result no usable
     report. The report is checked again against the task the Result
     answers; every string is cleaned; the changed files come from the
-    trusted operation, never from the worker.
+    trusted check of the pushed commits, never from the worker.
 
     The gate accepted only a Result whose task carries a history together
     with a valid report, so such a Result always has one to store: when it
@@ -307,13 +277,11 @@ def evidence(rec: dict, outcome: dict, *, verb: str, now: str, policy: dict,
     so the contribution is paused with the reason and its Result stays
     unfolded until a human looks at it.
 
-    ``head_verb`` names the success row whose published head the report
-    records when ``verb`` is another one (``record_late_effect`` of a
-    Result whose push landed), and ``revision`` the revision of the task
-    when the record has left it. ``operation`` is the branch operation the
-    row names when it is not the outcome's own (the operation of an earlier
-    attempt that a publish-only retry confirmed); a report whose push was
-    not read back records the commit it proposed as ``head_candidate``."""
+    ``head_verb`` names the row whose pushed head the report records when
+    ``verb`` is another one (``record_late_effect`` of a Result whose push
+    landed or may have), and ``revision`` the revision of the task when the
+    record has left it; a report whose push the controller did not read on
+    the branch records the commit it names as ``head_candidate``."""
     task = outcome.get("task") or {}
     try:
         report = check(task, outcome.get("worker_report"))
@@ -325,10 +293,11 @@ def evidence(rec: dict, outcome: dict, *, verb: str, now: str, policy: dict,
     if report is None:
         return None
     cleaned = clean_tree(report)
-    op = operation or outcome.get("operation") or {}
+    # The files the trusted check read in the pushed commits, never the
+    # worker's own claim.
     changed = [clean(path, 300) for path in
-               ((op.get("proposed") or {}).get("changed_files") or [])[:SCOPE_PATHS_MAX]
-               if isinstance(path, str)]
+               (outcome.get("changed_files") or [])[:SCOPE_PATHS_MAX]
+               if isinstance(path, str)] if outcome.get("status") == "pushed" else []
     data = {
         "work": {"dedupe_key": task.get("dedupe_key"), "generation": task.get("generation", 0),
                  "revision": task.get("revision"), "task": task.get("task"),
@@ -339,12 +308,12 @@ def evidence(rec: dict, outcome: dict, *, verb: str, now: str, policy: dict,
         "verb": verb,
         "result_status": outcome.get("status"),
         "head_before": task.get("expected_head"),
-        "head_after": head_after(outcome, head_verb or verb, operation),
+        "head_after": head_after(outcome, head_verb or verb),
         "changed_files": changed,
         "report": cleaned,
         "artifact": {"run_id": str(run), "artifact_id": outcome.get("publication_artifact_id")},
     }
-    candidate = head_candidate(outcome, head_verb or verb, operation)
+    candidate = head_candidate(outcome, head_verb or verb)
     if candidate:
         data["head_candidate"] = candidate
     try:

@@ -52,27 +52,14 @@
   "paused_reason": null,
   "pending_feedback_evidence_ids": [],
   "pending_human_action": null,
-  "pending_publication": null,
   "phase": "parked",
   "plan_evidence_id": "plan-example-org--gadget--12-r5",
   "prerequisite_ids": [],
   "previous_phase": "development",
   "processed_pr_conversation_comment_ids": [],
-  "processed_publications": [
-    15420171338,
-    15427018175,
-    15434068665,
-    15443245999,
-    15447532084,
-    15451521438,
-    15456070635,
-    15460958675
-  ],
   "processed_review_comment_ids": [],
   "processed_review_ids": [],
   "project_id": "example-org--gadget",
-  "proposal_artifact": null,
-  "publication_operation_id": null,
   "refresh": null,
   "release_acceptance": null,
   "retirement": null,
@@ -101,5 +88,15 @@
     "full_name": "example-org/gadget",
     "repository_id": 98940001
   },
-  "upstream_pr": null
+  "upstream_pr": null,
+  "processed_results": [
+    15420171338,
+    15427018175,
+    15434068665,
+    15443245999,
+    15447532084,
+    15451521438,
+    15456070635,
+    15460958675
+  ]
 }

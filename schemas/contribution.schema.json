@@ -46,10 +46,7 @@
     "follows",
     "created_at",
     "updated_at",
-    "proposal_artifact",
-    "publication_operation_id",
-    "pending_publication",
-    "processed_publications",
+    "processed_results",
     "processed_review_ids",
     "processed_review_comment_ids",
     "processed_pr_conversation_comment_ids",
@@ -975,7 +972,6 @@
                 "no_progress",
                 "flaky_reruns",
                 "interrupted_reruns",
-                "publish_recovery",
                 "source_reads",
                 "operation_launch",
                 "upstream_branch",
@@ -1006,111 +1002,7 @@
       "type": "string",
       "format": "date-time"
     },
-    "proposal_artifact": {
-      "anyOf": [
-        {
-          "type": "null"
-        },
-        {
-          "type": "object",
-          "additionalProperties": false,
-          "required": [
-            "artifact_id",
-            "name",
-            "digest",
-            "run_id"
-          ],
-          "properties": {
-            "artifact_id": {
-              "type": "integer"
-            },
-            "name": {
-              "type": "string"
-            },
-            "digest": {
-              "type": "string",
-              "pattern": "^sha256:[0-9a-f]{64}$"
-            },
-            "run_id": {
-              "type": "string"
-            },
-            "outcome": {
-              "type": [
-                "string",
-                "null"
-              ]
-            }
-          }
-        }
-      ]
-    },
-    "publication_operation_id": {
-      "anyOf": [
-        {
-          "type": "string",
-          "pattern": "^[A-Za-z0-9][A-Za-z0-9._/-]{0,127}$"
-        },
-        {
-          "type": "null"
-        }
-      ]
-    },
-    "pending_publication": {
-      "anyOf": [
-        {
-          "type": "null"
-        },
-        {
-          "type": "object",
-          "additionalProperties": false,
-          "required": [
-            "worker_run_id",
-            "attempts",
-            "last_reason",
-            "next_attempt_at"
-          ],
-          "properties": {
-            "worker_run_id": {
-              "type": "string",
-              "pattern": "^[0-9]{1,20}$"
-            },
-            "attempts": {
-              "type": "integer",
-              "minimum": 0
-            },
-            "last_reason": {
-              "type": "string",
-              "maxLength": 2000
-            },
-            "next_attempt_at": {
-              "type": "string",
-              "format": "date-time"
-            },
-            "launched_at": {
-              "type": "string",
-              "format": "date-time"
-            },
-            "exhausted": {
-              "type": "boolean"
-            },
-            "review_free": {
-              "type": "integer",
-              "minimum": 1,
-              "maximum": 3
-            },
-            "feedback_evidence_ids": {
-              "type": "array",
-              "maxItems": 64,
-              "items": {
-                "type": "string",
-                "maxLength": 200
-              }
-            }
-          }
-        }
-      ]
-    },
-    "processed_publications": {
+    "processed_results": {
       "type": "array",
       "maxItems": 256,
       "items": {

@@ -46,7 +46,7 @@ class TestReviewResponse(unittest.TestCase):
             {"comment_id": 20, "summary": "Added riscv64 to the existing test matrix."},
             {"comment_id": 30, "summary": "Enabled the Test workflow for the pull request."}]}
         record = {"fork": {"name": "riseproject-upstreaming/proj", "pr_number": 1}}
-        outcome = {"status": "published", "candidate": "a" * 40}
+        outcome = {"status": "pushed", "head": "a" * 40, "check": {"status": "accepted"}}
         return record, task, proposal, outcome
 
     def test_replies_then_resolves_inline_thread(self):
@@ -62,7 +62,7 @@ class TestReviewResponse(unittest.TestCase):
 
     def test_marker_makes_reply_idempotent_but_unresolved_thread_is_retried(self):
         record, task, proposal, outcome = self.values()
-        tag = review_response.marker(20, outcome["candidate"])
+        tag = review_response.marker(20, outcome["head"])
         api = FakeApi(existing=[{"body": tag}])
         actions = review_response.apply(api, record=record, task=task, proposal=proposal, outcome=outcome)
         self.assertNotIn(("POST", "/repos/riseproject-upstreaming/proj/pulls/1/comments/20/replies"),
@@ -82,11 +82,13 @@ class TestReviewResponse(unittest.TestCase):
         short = review_response.response_body(item, "Done.", "a" * 40)
         self.assertEqual(short, f"@maintainer Done.\n\n{marker}")
 
-    def test_non_published_outcome_has_no_effect(self):
+    def test_an_outcome_that_is_not_an_accepted_push_has_no_effect(self):
         record, task, proposal, outcome = self.values()
         api = FakeApi()
-        self.assertEqual(review_response.apply(api, record=record, task=task, proposal=proposal,
-                                               outcome={"status": "uncertain"}), [])
+        for other in ({"status": "push_failed", "head": "a" * 40},
+                      dict(outcome, check={"status": "rejected", "stage": "scope"})):
+            self.assertEqual(review_response.apply(api, record=record, task=task,
+                                                   proposal=proposal, outcome=other), [])
         self.assertEqual(api.calls, [])
 
     def test_a_record_in_upstream_review_is_not_answered(self):

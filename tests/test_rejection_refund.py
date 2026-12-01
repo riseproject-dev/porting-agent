@@ -126,7 +126,6 @@ class TestRefund(_Store):
         record = self.read()
         self.assertEqual(lifecycle.requirement_problems("development.fix_needed", record), [])
         self.assertIsNone(engine.state_problem(record))
-        self.assertIsNone(record["pending_publication"])
         self.assertTrue(record["upstream"]["base_sha"] and record["upstream"]["repository_id"])
 
     def test_it_is_idempotent(self):
@@ -218,14 +217,6 @@ class TestRefund(_Store):
         record["created_at"] = "2026-11-25T14:00:00+00:00"
         self.assertFalse(state.needs_rejection_refund(record))
 
-    def test_a_record_that_holds_a_publication_is_not_returned(self):
-        record = copy.deepcopy(self.record)
-        record["pending_publication"] = {"held": True}
-        new, facts = engine.refund_contradicted(
-            record, state.contribution_events(self.root, CID), set(), policy=POLICY, now=NOW)
-        self.assertFalse(facts["unparked"])
-        self.assertEqual(new["phase"], "parked")
-        self.assertEqual(new["budget"]["no_progress_streak"], 0)
 
     def test_the_next_tick_requests_the_patch_again(self):
         self.apply()

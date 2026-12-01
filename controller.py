@@ -88,6 +88,9 @@ class Inputs:
     # too). A development task is not requested on a recorded head this read
     # contradicts (``_unrecorded_head``).
     observed_dev_heads: dict[str, str] = field(default_factory=dict)
+    # The head each pushed Result names whose fold waits for its development
+    # PR, read on the branch by this tick, by contribution.
+    pushed_heads: dict[str, str] = field(default_factory=dict)
 
 
 @dataclass
@@ -116,8 +119,6 @@ def _actionable(c: dict) -> str | None:
     """What a coding agent could usefully do now, or None (no AI on idle)."""
     if c["paused"] or c["phase"] in lifecycle.TERMINAL | {"parked"}:
         return None
-    if c.get("pending_publication"):
-        return None   # a delivered proposal is still being published; never re-run the agent for it
     if c.get("active_task"):
         return None   # a task was already requested for this contribution; wait for its outcome
     if c.get("active_operation_id") or c["activity"] in ("agent_running", "waiting_human",
@@ -224,8 +225,8 @@ def _bind_source(c: dict, inputs: Inputs, by_id: dict[str, dict], res: TickResul
     if current is not None and current != snapshot["repository_id"]:
         source_blocked[cid] = None
         # The table verb for a changed identity sets the paused flag
-        # with the controller's reason, clears the requested task and
-        # what is held for publication, and keeps the state (from an
+        # with the controller's reason, clears the requested task, and keeps
+        # the state (from an
         # `agent_running` state, the state in which the task is due).
         cause = f"upstream-identity-{snapshot['repository_id']}"
         match engine.dispatch(engine.try_apply_transition(
@@ -936,7 +937,8 @@ def tick(*, contributions: dict[str, dict], operations: dict[str, dict], consume
                 handoff.RUN_SECONDS if engine.state_key(c) == "handoff.waiting_ci"
                 else DEV_PR_RUN_SECONDS)
             if operation["kind"] in DEV_PR_KINDS:
-                why = _stale_development_pr(c, operation, operations, held=held)
+                why = _stale_development_pr(c, operation, inputs.pushed_heads.get(cid),
+                                            held=held)
                 if why:
                     _close_development_pr(c, operation, why, by_id, operations, res, now)
                     continue
@@ -997,7 +999,8 @@ def tick(*, contributions: dict[str, dict], operations: dict[str, dict], consume
             continue
         with isolation.contribution(cid, "development_pr"):
             fork = c.get("fork") or {}
-            head = published_head_without_pr(c, operations, inputs.observed_dev_heads.get(cid))
+            head = pushed_head_without_pr(c, inputs.pushed_heads.get(cid),
+                                          inputs.observed_dev_heads.get(cid))
             if head is None:
                 continue
             if c.get("paused") or c.get("active_operation_id"):
@@ -1064,7 +1067,6 @@ def tick(*, contributions: dict[str, dict], operations: dict[str, dict], consume
             continue
         with isolation.contribution(cid, "development_pr"):
             fork = c.get("fork") or {}
-            artifact = c.get("proposal_artifact") or {}
             if engine.state_key(c) != "development.waiting_ci" or c.get("paused") \
                     or c.get("active_operation_id") or fork.get("pr_number") is None \
                     or c.get("last_ci_evidence_id"):
@@ -1090,7 +1092,7 @@ def tick(*, contributions: dict[str, dict], operations: dict[str, dict], consume
                                        "ref": branches.DEV_REF, "expected_head": fork["head_sha"],
                                        "base_sha": c["upstream"]["base_sha"]},
                                proposed={"marker": f"ci-bootstrap:{cid}:r{c['revision']}",
-                                         "content_digest": artifact.get("digest")}, now=now)
+                                         "content_digest": None}, now=now)
             if op["operation_id"] in operations:
                 continue
             # The intent is recorded and launched in the same tick.
@@ -1171,8 +1173,9 @@ def tick(*, contributions: dict[str, dict], operations: dict[str, dict], consume
                         pass
                     case engine.Bug(refused):
                         raise engine.TransitionRefused(refused, ("controller", "tick"))
-            pr_due = published_head_without_pr(
-                due, operations, inputs.observed_dev_heads.get(c["contribution_id"]))
+            pr_due = pushed_head_without_pr(
+                due, inputs.pushed_heads.get(c["contribution_id"]),
+                inputs.observed_dev_heads.get(c["contribution_id"]))
             if pr_due:
                 # The task builds on the development branch its PR shows; the
                 # PR of the head is opened first (one development PR request
@@ -1209,11 +1212,9 @@ def tick(*, contributions: dict[str, dict], operations: dict[str, dict], consume
             kind = task_for(verb, due)
             candidates.append((PRIORITY[kind], c["updated_at"], kind, c, verb))
     candidates.sort(key=lambda x: (x[0], x[1]))
-    # A Result held for a publish-only retry holds no worker.
     slots = policy["concurrency"]["coding_workers"] - sum(
         1 for c in by_id.values()
-        if c.get("active_task")
-        or (c["activity"] == "agent_running" and not c.get("pending_publication")))
+        if c.get("active_task") or c["activity"] == "agent_running")
     pressure = inputs.pressure
     # The jobs of the write tasks admitted earlier in this tick: they are in
     # no operation yet, so each one takes its share of the headroom the next
@@ -1771,7 +1772,7 @@ def _held_for_run(op: dict, attempts: int, now: datetime, seconds: int) -> bool:
         (now - datetime.fromisoformat(op["updated_at"])).total_seconds() < seconds
 
 
-def _stale_development_pr(record: dict, op: dict, operations: dict, *,
+def _stale_development_pr(record: dict, op: dict, pushed: str | None = None, *,
                           held: bool = False) -> str | None:
     """Why a planned development PR operation is closed as failed without a
     row: the contribution is paused and the operation is not held for its
@@ -1780,21 +1781,20 @@ def _stale_development_pr(record: dict, op: dict, operations: dict, *,
     longer the record's intent
     (``dev_pr.intent_problem``: another state, revision, fork, head or
     base, or a PR already recorded for a create, or none for the CI
-    bootstrap). A new one is planned when a published head again has no
-    PR."""
+    bootstrap). A new one is planned when a pushed head again has no PR."""
     if record.get("paused") and not held:
         return "the contribution is paused"
-    if dev_pr.intent_problem(record, op, operations.values()):
+    if dev_pr.intent_problem(record, op, pushed):
         return "the operation no longer matches the record"
     return None
 
 
-def published_head_without_pr(record: dict, operations: dict,
-                              observed: str | None) -> str | None:
-    """The published head whose development PR is opened before CI is
-    awaited, or ``None``: in `development.agent_running`, the commit a
-    branch operation of the contribution confirmed on the branch
-    (``dev_pr.pushed_head``; its Result is folded once the PR is recorded); in
+def pushed_head_without_pr(record: dict, pushed: str | None,
+                           observed: str | None) -> str | None:
+    """The pushed head whose development PR is opened before CI is
+    awaited, or ``None``: in `development.agent_running`, the head the
+    worker run pushed, which the tick read on the branch (``pushed``; its
+    Result is folded once the PR is recorded); in
     `development.fix_needed`, the head on the branch (the observed one, else
     the recorded one) when it is not the base; in `development.waiting_ci`,
     which requires the PR, the recorded head of a record that waits for CI
@@ -1806,7 +1806,7 @@ def published_head_without_pr(record: dict, operations: dict,
     state = engine.state_key(record)
     base = record["upstream"].get("base_sha")
     if state == "development.agent_running":
-        return dev_pr.pushed_head(record, operations.values())
+        return pushed if pushed and pushed != fork.get("head_sha") and pushed != base else None
     if state == "development.fix_needed":
         head = observed or fork.get("head_sha")
         return head if head and head != base else None
@@ -1822,8 +1822,7 @@ def development_pr_reasons(record: dict, head: str,
     development PR of ``head``: the verified plan, the report of the task
     of this generation that pushed the head (a `worker_report` whose
     `head_after` or `head_candidate` is the head) with its digest, else the
-    head itself (a human push), and the published artifact when one is
-    recorded."""
+    head itself (a human push)."""
     reasons = [record["plan_evidence_id"]]
     digest = None
     generation = int(record.get("generation", 0))
@@ -1840,10 +1839,6 @@ def development_pr_reasons(record: dict, head: str,
         digest = (reports[-1].get("digests") or {}).get("report")
     else:
         reasons.append(f"head:{head}")
-    artifact = record.get("proposal_artifact") or {}
-    if artifact.get("outcome") == "published" and artifact.get("digest"):
-        reasons.append(f"artifact:{artifact.get('artifact_id')}")
-        digest = digest or artifact.get("digest")
     return reasons, digest
 
 

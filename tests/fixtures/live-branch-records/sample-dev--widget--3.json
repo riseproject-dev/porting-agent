@@ -75,28 +75,11 @@
   "paused_reason": null,
   "pending_feedback_evidence_ids": [],
   "pending_human_action": null,
-  "pending_publication": null,
   "phase": "release_wait",
   "plan_evidence_id": "plan-sample-dev--widget--3-r9",
   "prerequisite_ids": [],
   "previous_phase": null,
   "processed_pr_conversation_comment_ids": [],
-  "processed_publications": [
-    14837588488,
-    14858093356,
-    14880039119,
-    14937222730,
-    14940999709,
-    14945433097,
-    14963387195,
-    14968023347,
-    15010175791,
-    15033713342,
-    15116483045,
-    15126248187,
-    15133092440,
-    15137375939
-  ],
   "processed_review_comment_ids": [
     4680087010,
     4680099837,
@@ -105,14 +88,6 @@
   ],
   "processed_review_ids": [],
   "project_id": "sample-dev--widget",
-  "proposal_artifact": {
-    "artifact_id": 15126853253,
-    "digest": "sha256:3c3fb830120dd50ab88971b5896b2f32974f9402cb22f2c3b66a4c60bf69cb61",
-    "name": "claim-2c94812f953740420cc0db57296b8de97f0b0dd3ce0aaa2b5ac4364016b9a695-porting-out",
-    "outcome": "published",
-    "run_id": "45835731120"
-  },
-  "publication_operation_id": "op-82c4c5688a0c2f067385c9ba",
   "refresh": null,
   "release_acceptance": null,
   "retirement": null,
@@ -167,5 +142,21 @@
       "login": "sample-dev"
     },
     "url": "https://github.com/sample-dev/widget/pull/1"
-  }
+  },
+  "processed_results": [
+    14837588488,
+    14858093356,
+    14880039119,
+    14937222730,
+    14940999709,
+    14945433097,
+    14963387195,
+    14968023347,
+    15010175791,
+    15033713342,
+    15116483045,
+    15126248187,
+    15133092440,
+    15137375939
+  ]
 }

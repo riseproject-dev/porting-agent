@@ -119,15 +119,11 @@ class TestDevelopmentPR(unittest.TestCase):
         rec = contribution(phase="development", activity="fix_needed", revision=2,
                            plan_evidence_id="plan-1", scope_paths=[".github/workflows/build.yml"])
         rec["fork"] = {"repository_id": 9, "name": FORK, "head_ref": "riscv64-dev", "head_sha": SHA_B, "pr_number": None}
-        rec["proposal_artifact"] = {"artifact_id": 1, "name": "n",
-                                    "run_id": "5", "outcome": "published",
-                                    "digest": "sha256:" + "0" * 64}
         branch = recovery.plan(contribution_id=rec["contribution_id"], revision=2, kind="branch_update",
                                policy_version="test", reason_ids=["result"],
                                target={"repository": FORK, "repository_id": 9, "ref": "riscv64-dev",
                                        "expected_head": SHA_A, "base_sha": SHA_A}, now=NOW)
         branch = recovery.fold_receipt(branch, external_ids=None, detail="head verified", now=NOW)
-        rec["publication_operation_id"] = branch["operation_id"]
         tick = controller.tick(contributions={"c": rec}, operations={branch["operation_id"]: branch},
                                consumed={}, projects={}, policy=policy(read_only=False),
                                inputs=controller.Inputs(now=datetime.fromisoformat(NOW), pressure=capacity.Pressure(ok=True)))
@@ -236,15 +232,11 @@ def published(**over):
                        plan_evidence_id="plan-1", scope_paths=[".github/workflows/build.yml"])
     rec["fork"] = {"repository_id": 9, "name": FORK, "head_ref": "riscv64-dev", "head_sha": SHA_B,
                    "pr_number": None}
-    rec["proposal_artifact"] = {"artifact_id": 1, "name": "n",
-                                "run_id": "5", "outcome": "published",
-                                "digest": "sha256:" + "0" * 64}
     branch = recovery.plan(contribution_id=rec["contribution_id"], revision=2, kind="branch_update",
                            policy_version="test", reason_ids=["result"],
                            target={"repository": FORK, "repository_id": 9, "ref": "riscv64-dev",
                                    "expected_head": SHA_A, "base_sha": SHA_A}, now=NOW)
     branch = recovery.fold_receipt(branch, external_ids=None, detail="head verified", now=NOW)
-    rec["publication_operation_id"] = branch["operation_id"]
     rec.update(over)
     return rec, {branch["operation_id"]: branch}
 

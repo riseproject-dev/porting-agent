@@ -38,7 +38,7 @@ def report_evidence(eid, *, at, head_before=SHA_A, head_after=SHA_B, generation=
                 "work": {"dedupe_key": f"{CID}@g{generation}.r1:development_patch",
                          "generation": generation, "revision": 1, "task": "development_patch",
                          "worker_run_id": "1"},
-                "verb": "record_publish_success", "head_before": head_before,
+                "verb": "record_pushed_patch", "head_before": head_before,
                 "head_after": head_after, "changed_files": ["a"],
                 "report": report(**fields)}}
 
@@ -520,7 +520,7 @@ class TestCondensationOrder(unittest.TestCase):
             with self.subTest(scale=scale):
                 evidence = {e["evidence_id"]: e for e in (
                     rep("report-p", 1, "2026-11-01T00:00:00+00:00", h0, h1,
-                        "record_publish_success", "p", scale),
+                        "record_pushed_patch", "p", scale),
                     rep("report-u", 3, "2026-11-10T00:00:00+00:00", h1, None,
                         "record_late_effect", "u", scale, candidate=h2),
                     rep("report-r", 5, "2026-11-12T00:00:00+00:00", h2, None,

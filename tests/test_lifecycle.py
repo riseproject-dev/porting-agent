@@ -149,7 +149,6 @@ class TestPlanRefresh(unittest.TestCase):
         rec = contribution(activity="waiting_ci", revision=7, plan_evidence_id="plan-old",
                            scope_coverage_complete=True,
                            scope_paths=[".github/workflows/wheels.yml"],
-                           proposal_artifact={"outcome": "published"},
                            last_ci_evidence_id="ci-old", clean_head_sha=SHA_A,
                            processed_review_comment_ids=[44],
                            pending_feedback_evidence_ids=["review-old"])
@@ -173,7 +172,6 @@ class TestPlanRefresh(unittest.TestCase):
                  contribution(activity="waiting_ci", fork=dict(contribution()["fork"], pr_number=None)),
                  contribution(activity="fix_needed", active_task={"x": 1}),
                  contribution(activity="waiting_ci", active_operation_id="op-1"),
-                 contribution(activity="waiting_ci", pending_publication={"x": 1}),
                  # A state the table does not have: refresh applies in states of the table only.
                  contribution(activity="idle")]
         for rec in cases:
@@ -188,11 +186,11 @@ class TestRestartGeneration(unittest.TestCase):
             phase="parked", activity="idle", generation=2, revision=8, parked_reason="old attempt",
             previous_phase="development",
             scope_paths=[".github/workflows/wheels.yml"], plan_evidence_id="plan-old",
-            scope_coverage_complete=True, processed_publications=[11, 12],
+            scope_coverage_complete=True, processed_results=[11, 12],
             processed_review_ids=[21], processed_review_comment_ids=[22],
             processed_pr_conversation_comment_ids=[23],
             pending_feedback_evidence_ids=["review-old"],
-            proposal_artifact={"artifact_id": 1}, last_ci_evidence_id="ci-old",
+            last_ci_evidence_id="ci-old",
             budget={"policy_id": "test", "attempts_used": 3, "no_progress_streak": 2,
                     "clusters": {"x": 2}, "spent_estimate_usd_cents": 99,
                     "planning_attempts": 0,
@@ -212,9 +210,8 @@ class TestRestartGeneration(unittest.TestCase):
         self.assertIsNone(restarted["fork"])
         self.assertIsNone(restarted["plan_evidence_id"])
         self.assertIsNone(restarted["scope_paths"])
-        self.assertIsNone(restarted["proposal_artifact"])
         self.assertIsNone(restarted["admission_override"])
-        self.assertEqual(restarted["processed_publications"], [11, 12])
+        self.assertEqual(restarted["processed_results"], [11, 12])
         self.assertEqual(restarted["processed_review_comment_ids"], [])
         self.assertEqual(restarted["pending_feedback_evidence_ids"], [])
         self.assertEqual(restarted["budget"]["attempts_used"], 0)
@@ -273,7 +270,7 @@ class TestRestartGeneration(unittest.TestCase):
         self.assertIn("stale revision 7", out.reason)
 
     def test_refresh_from_parked_waits_for_writer_quiescence(self):
-        for over in ({"active_operation_id": "op-1"}, {"pending_publication": {"x": 1}}):
+        for over in ({"active_operation_id": "op-1"},):
             with self.subTest(over=over):
                 self.assertFalse(apply(self.parked(**over),
                     f"/upstreaming refresh contribution={CID} revision=8 reason=r").accepted)
@@ -295,7 +292,7 @@ class TestRestartGeneration(unittest.TestCase):
                 commands.parse(f'/upstreaming resume revision=8 {name}=a reason=r')
 
     def test_a_resume_in_paused_parked_only_ends_the_pause(self):
-        parked = self.parked(paused=True, paused_at=NOW, paused_by="human", proposal_artifact=None)
+        parked = self.parked(paused=True, paused_at=NOW, paused_by="human")
         out = apply(parked, f"/upstreaming resume contribution={CID} revision=8 reason=r")
         self.assertTrue(out.accepted, out.reason)
         self.assertEqual(out.event["kind"], "resume_pause")
@@ -306,7 +303,7 @@ class TestRestartGeneration(unittest.TestCase):
         self.assertEqual(again.reason, commands.PARKED_RESUME)
 
     def test_a_refresh_in_paused_parked_restarts_and_stays_paused(self):
-        parked = self.parked(paused=True, paused_at=NOW, paused_by="human", proposal_artifact=None)
+        parked = self.parked(paused=True, paused_at=NOW, paused_by="human")
         out = apply(parked, f"/upstreaming refresh contribution={CID} revision=8 reason=r")
         self.assertTrue(out.accepted, out.reason)
         self.assertEqual(out.event["kind"], "restart_generation")
@@ -330,8 +327,7 @@ class TestRestartGeneration(unittest.TestCase):
         self.assertEqual(out.record, parked)
 
     def test_abandon_closes_only_a_parked_contribution(self):
-        rec = self.parked(paused=True, paused_at=NOW, paused_by="human", paused_reason="hold",
-                          proposal_artifact=None)
+        rec = self.parked(paused=True, paused_at=NOW, paused_by="human", paused_reason="hold")
         out = apply(rec, f'/upstreaming abandon contribution={CID} revision=5 reason="not needed"')
         self.assertTrue(out.accepted, out.reason)
         closed = out.record

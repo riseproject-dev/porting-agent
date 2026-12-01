@@ -1160,7 +1160,7 @@ def _observe_upstream_review(api: collect.Api, obs: Observation, entry: dict, re
     ``record_merge`` for a merged upstream PR, ``record_pr_closed_unmerged``
     for one closed without merge, ``record_head_change`` for a head other
     than the recorded one (the head the pipeline published is recorded by
-    ``record_revision_publish_success``), ``record_explanation`` for an explanation-only comment,
+    ``record_pushed_revision``), ``record_explanation`` for an explanation-only comment,
     ``record_actionable_review`` for an actionable review (the observation
     then ends in ``upstream_review.fix_needed``), and
     ``record_upstream_ci_failure`` for an executed blocking failure of a CI
@@ -1228,7 +1228,7 @@ def _observe_upstream_review(api: collect.Api, obs: Observation, entry: dict, re
     head = pr["head_sha"]
     if head != lifecycle.recorded_head(cur):
         # The head a revision of the pipeline published is recorded by
-        # `record_revision_publish_success` when its Result is folded, so any
+        # `record_pushed_revision` when its Result is folded, so any
         # other head is a change the pipeline did not publish.
         match engine.dispatch(engine.try_apply_transition(
                 cur, "record_head_change", policy=policy, now=now,

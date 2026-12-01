@@ -96,8 +96,7 @@ def publication_check(record: dict, *, expected_revision: int, expected_head: st
     pause, plan section 2); it is reconciled as a normal effect.
 
     The Result must match the task identity: the generation and revision of
-    the record, and the task id of the requested task (``task_key``), or a
-    pending publication of a held Result."""
+    the record, and the task id of the requested task (``task_key``)."""
     if record["phase"] not in WRITE_PHASES:
         return f"phase {record['phase']} does not permit fork writes"
     state_name = f"{record['phase']}.{record['activity']}"
@@ -123,8 +122,8 @@ def publication_check(record: dict, *, expected_revision: int, expected_head: st
     work = record.get("active_task")
     if work is not None and work.get("dedupe_key") != task_key:
         return "the requested task is another task"
-    if work is None and not record.get("pending_publication"):
-        return "no requested task or pending publication"
+    if work is None:
+        return "no requested task"
     if observed_head != expected_head:
         return "fork head changed since the proposal was made"
     if record.get("active_operation_id"):
@@ -164,10 +163,7 @@ def new_contribution(*, contribution_id: str, project_id: str, issue: dict, upst
         "target_contract_id": None,
         "prerequisite_ids": [],
         "active_operation_id": None,
-        "proposal_artifact": None,
-        "publication_operation_id": None,
-        "pending_publication": None,
-        "processed_publications": [],
+        "processed_results": [],
         "processed_review_ids": [],
         "processed_review_comment_ids": [],
         "processed_pr_conversation_comment_ids": [],
@@ -282,6 +278,10 @@ HISTORIC_NAMES: dict[str, str] = {
     "exhaust_dispatch_recovery": "exhaust_recovery",
     "exhaust_work_recovery": "exhaust_recovery",
     "exhaust_publish_recovery": "exhaust_recovery",
+    # The publication of a worker's patch by a separate trusted job was
+    # replaced by the push of the worker run (2026-12-01).
+    "record_publish_success": "record_pushed_patch",
+    "record_revision_publish_success": "record_pushed_revision",
     "return_for_series_requirements": "return_for_feedback",
     **TASK_RENAME_NAMES,
 }
@@ -546,7 +546,7 @@ INITIAL_VERB = "accept_request"
 EXACT_REVISION = "exact revision"
 ANY_REVISION = "any revision, current or stale"
 NOT_PAUSED = "not paused"
-QUIESCENT = "quiescent: no open operation and no pending publication"
+QUIESCENT = "quiescent: no open operation"
 NO_TASK = "no requested task"
 # A task names the verified upstream repository identity and base, bound from
 # trusted API data (`upstream.repository_id`, `upstream.base_ref`,
@@ -650,15 +650,12 @@ def pending_is_not(*kinds: str) -> str:
     return guard
 
 
-# A refresh, like the resume from the wait of an exhausted publication,
-# discards the held Result: the quiescence guard admits it only when no
-# publication is pending, so it discards one whose `publish_recovery` is
-# exhausted, and a fresh task is requested.
+# A refresh requests complete planning again; a fresh task follows it.
 _REFRESH_EFFECTS = _E(
     revision="bump", sets=("refresh",),
-    clears=("plan_evidence_id", "scope_coverage_complete", "scope_paths", "proposal_artifact",
+    clears=("plan_evidence_id", "scope_coverage_complete", "scope_paths",
             "last_ci_evidence_id", "clean_head_sha", "handoff_request", "handoff_approval",
-            "pending_human_action", "publication_operation_id", "pending_publication"))
+            "pending_human_action"))
 _FLAG_FIELDS = ("paused", "paused_at", "paused_reason", "paused_by", "paused_at_commit")
 # The controller resumes a contribution it paused after a processing error
 # once, after the pipeline code changed (`resume_pause` from the tick):
@@ -696,14 +693,12 @@ PAUSE_ALLOWED = "not paused, or paused by the controller"
 PROCESSING_ERROR = ("an unexpected error while the controller processed this contribution in "
                     "the tick")
 CALLER_REASONS = ("pause_on_processing_error",)
-# A stop clears the pending publication together with the requested task: the
-# Result held for publication is invalidated, and a branch its worker run
-# already pushed is recorded by head observation. A stop is a transition that
-# sets a flag or ends the generation.
-HELD_RESULT = "pending_publication"
+# A stop clears the requested task; a branch its worker run already pushed is
+# recorded by head observation. A stop is a transition that sets a flag or
+# ends the generation.
 STOP_KINDS = ("generation_end", "terminal")
 # Clears that take only a part of a field, as (field, the part cleared).
-# A published Result clears exactly the feedback its task carried.
+# An accepted pushed Result clears exactly the feedback its task carried.
 CARRIED_FEEDBACK = "carried pending_feedback_evidence_ids"
 QUALIFIED_CLEARS: dict[str, tuple[str, str]] = {
     CARRIED_FEEDBACK: (
@@ -711,20 +706,21 @@ QUALIFIED_CLEARS: dict[str, tuple[str, str]] = {
         "exactly the ids in `active_task.feedback_evidence_ids`, the pending feedback present "
         "when the task was allocated; feedback recorded later stays pending"),
 }
-# What every stop clears beside the requested task. `proposal_artifact` only
-# ever holds a published Result, which a stop keeps.
-_HELD = (HELD_RESULT,)
 # The pending feedback a task request carries: the ids present at allocation.
-# A fresh task for the same task and a publish retry of its Result carry
-# the same ids.
+# A fresh task for the same task carries the same ids.
 TASK_FEEDBACK = "active_task.feedback_evidence_ids"
 # Rerun counts of the current head. They start again whenever the recorded
 # head changes: on every row of ``RERUN_RESTART_VERBS``.
 RERUNS = "budget.reruns"
-# A published Result starts the streaks of rejected outcomes again.
-PUBLISHED_RESTARTS = ("budget.no_progress_streak",)
-PUBLISHED_VERBS = ("record_publish_success", "record_revision_publish_success")
-RERUN_RESTART_VERBS = ("record_publish_success", "record_head_change", "confirm_clean_head")
+# An accepted pushed Result starts the streaks of rejected outcomes again.
+PUSHED_RESTARTS = ("budget.no_progress_streak",)
+PUSHED_VERBS = ("record_pushed_patch", "record_pushed_revision")
+# The rows that fold a Result whose patch is on the branch but failed a check
+# made after the push: the head is recorded, and the contribution returns to
+# `fix_needed`.
+PUSHED_REJECTED_VERBS = ("reject_pushed_patch", "reject_pushed_revision")
+RERUN_RESTART_VERBS = ("record_pushed_patch", "reject_pushed_patch", "record_head_change",
+                       "confirm_clean_head")
 
 # Transitions shared by several states. The key under each state names the
 # verb and the target.
@@ -734,30 +730,23 @@ _REFRESH = Transition(
     _REFRESH_EFFECTS,
     description="Runs complete planning again while keeping the fork and development PR. "
                 "Accepted while paused.")
-# The exhaustion of the recovery of one failure of the task or of its
-# publication, whichever budget that failure spends: a task whose run ended,
-# or never started, without a usable Result (`task_recovery`, or `task_total`
-# for its fresh task), or a failed publication of a held Result
-# (`publish_recovery`). The engine derives the
-# pending action and its counter from the failure (``engine.recovery_exhaustion``).
+# The exhaustion of the recovery of one failure of the task: a task whose run
+# ended, or never started, without a usable Result (`task_recovery`, or
+# `task_total` for its fresh task), which includes a worker run whose push did
+# not land. The engine derives the pending action and its counter from the
+# failure (``engine.recovery_exhaustion``).
 RECOVERY_EXHAUSTED = ("the recovery of the failure is exhausted: task_recovery or task_total "
-                      "for a task whose run ended without a usable Result, publish_recovery for "
-                      "a failed publication")
+                      "for a task whose run ended without a usable Result")
 # The failures whose recovery `exhaust_recovery` ends, by the fact the caller
 # asserts: the budgets that recover it (the first exhausted one is the
 # counter the wait names, so `task_total` before `task_recovery`) and the
 # pending action of the wait.
 RECOVERY_FAILURES: dict[str, tuple[tuple[str, ...], str]] = {
     "task_terminal_without_result": (("task_total", "task_recovery"), "task_failed"),
-    "publication_infrastructure_error": (("publish_recovery",),
-                                         "publication_infrastructure_failure"),
 }
 # A set entry ``field=a|b`` takes one of the listed values, which the engine
 # derives; a qualified set applies only where its condition holds.
-QUALIFIED_SETS: dict[str, str] = {
-    "pending_publication.exhausted": "only when a publication is pending (the exhaustion of "
-                                     "`publish_recovery`)",
-}
+QUALIFIED_SETS: dict[str, str] = {}
 
 
 def _exhaust_recovery(*failures: str) -> Transition:
@@ -765,32 +754,25 @@ def _exhaust_recovery(*failures: str) -> Transition:
     of ``RECOVERY_FAILURES``) can occur."""
     kinds = [RECOVERY_FAILURES[f][1] for f in failures]
     budgets = tuple(b for f in failures for b in RECOVERY_FAILURES[f][0])
-    held = "publication_infrastructure_error" in failures
     return Transition(
         _K, None, (RECOVERY_EXHAUSTED,
                    *((NOT_PIPELINE_FAILURE,) if "task_terminal_without_result" in failures
                      else ())),
-        _E(task="clear", sets=("pending_human_action=" + "|".join(kinds), PENDING_COUNTER,
-                               *(("pending_publication.exhausted",) if held else ()))),
+        _E(task="clear", sets=("pending_human_action=" + "|".join(kinds), PENDING_COUNTER)),
         description="The pending action names the failure, and `pending_human_action.counter` "
                     "the budget it spent: " + "; ".join({
                         "task_terminal_without_result":
                             "`task_failed` for a task whose run ended without a usable Result, "
                             "with `task_total` when that budget is exhausted (also when "
-                            "`task_recovery` is exhausted too) and `task_recovery` otherwise",
-                        "publication_infrastructure_error":
-                            "`publication_infrastructure_failure` with `publish_recovery` for a "
-                            "failed publication, which keeps the held Result "
-                            "(`pending_publication.exhausted`)"}[f] for f in failures)
+                            "`task_recovery` is exhausted too) and `task_recovery` otherwise; "
+                            "a worker run whose push did not land on the branch is such a "
+                            "task"}[f] for f in failures)
                     + ". The resume starts that counter again; `task_recovery` starts again "
                     "with the fresh task.",
         exhausts=budgets)
 
 
 _EXHAUST_TASK_RECOVERY = _exhaust_recovery("task_terminal_without_result")
-_EXHAUST_PUBLICATION_RECOVERY = _exhaust_recovery(
-    "task_terminal_without_result", "publication_infrastructure_error")
-_EXHAUST_PUBLISH_RECOVERY = _exhaust_recovery("publication_infrastructure_error")
 # Guards that decide which transition applies when a task is due. EXCLUSIVE_GUARDS
 # lists the combinations that cannot hold together.
 TASK_TOTAL_REMAINS = "task_total remains"
@@ -923,7 +905,7 @@ _REALLOCATE_AFTER_PIPELINE_FAILURE = Transition(
     _K, None,
     (TASK_WITHOUT_RESULT, PIPELINE_FAILURE,
      PIPELINE_FAILURE_CLEARED, UPSTREAM_BOUND),
-    _E(revision="bump", task="reallocate", clears=(HELD_RESULT,)),
+    _E(revision="bump", task="reallocate"),
     description="A fresh task is allocated for a task whose run failed before its agent for a "
                 "failure of the pipeline (or that no runner picked up), once the pipeline code changed since the "
                 "failure, a human launched the controller, or the backoff of one of its 3 free "
@@ -932,22 +914,10 @@ _REALLOCATE_AFTER_PIPELINE_FAILURE = Transition(
                 "failure was not caused by the task, so `task_recovery`, `task_total` and the "
                 "attempts counted so far are unchanged. Until then the record is held as it is: "
                 "no row is taken and the failure is reported as an alert. It carries the same "
-                "feedback ids. A Result held for a publish-only retry whose report records no "
-                "review loop (a worker run of the earlier pipeline) takes it too: the held "
-                "Result is dropped with the task. So does a Result that no independent review "
-                "covers (the worker's loop records unavailable reviewers, or the agent's log "
-                "shows fewer successful reviewer launches than the rounds it reports), at most "
+                "feedback ids. A submission rewrite that no independent review covers (the "
+                "worker's loop records unavailable reviewers, or the agent's log shows fewer "
+                "successful reviewer launches than the rounds it reports) takes it too, at most "
                 "3 times before each charged retry (`active_task.review_free`).")
-_SCHEDULE_PUBLISH_RETRY = Transition(
-    _R, None,
-    ("publication failed with an infrastructure error", "publish_recovery remains"),
-    _E(task="clear", sets=("pending_publication",)), ("publish_recovery",),
-    "The same verified Result is published again; no new task is requested. The pending "
-    "publication carries the feedback ids of its task. A publication whose push was not read "
-    "back (`uncertain`) is such a failure; the retry reads the branch first and never pushes "
-    "over a push that landed. Its push may have landed, so the report of an `uncertain` "
-    "Result is stored as `worker_report` evidence with the commit it proposed, whatever ends "
-    "the hold.")
 # The replay fences of the review and comment ids a review row recorded, so
 # the same comments are not read again.
 _PROCESSED_IDS = ("processed_review_ids", "processed_review_comment_ids",
@@ -1073,6 +1043,14 @@ DEVELOPMENT_PROPOSAL_REJECTED = (
     "the proposal is rejected for the current revision, the worker reports it is blocked, or the "
     "worker reports a failure not caused by the patch and either flaky_reruns is exhausted or "
     "the task carries feedback")
+REVISION_PUSHED = ("the upstream branch head the controller reads is the head the Result "
+                   "names, and the checks made after the push passed")
+REVISION_PUSHED_REJECTED = ("the upstream branch head the controller reads is the head the "
+                            "Result names, and a check made after the push failed")
+PATCH_PUSHED = ("the branch head the controller reads is the head the Result names, and the "
+                "checks made after the push passed")
+PATCH_PUSHED_REJECTED = ("the branch head the controller reads is the head the Result names, "
+                         "and a check made after the push failed")
 CLARIFICATION_NEEDED = (
     "the worker asks a question that only a human can answer (`needs_clarification`)")
 _ADMISSION = ("verified plan decision develop, or verified plan decision park and a "
@@ -1167,11 +1145,11 @@ LIFECYCLE: dict[str, State] = {
             ("park_planning", "parked.idle"): Transition(
                 _R, None,
                 ("verified plan decision park", "no admission_override recorded"),
-                _E(task="clear", sets=("parked_reason", "previous_phase"), clears=_HELD)),
+                _E(task="clear", sets=("parked_reason", "previous_phase"))),
             ("close_planning", "closed.idle"): Transition(
                 _R, None,
                 ("verified plan decision close", CLOSE_CONFIRMED),
-                _E(task="clear", sets=("terminal_reason",), clears=(*_HELD, *_FLAG_FIELDS)),
+                _E(task="clear", sets=("terminal_reason",), clears=_FLAG_FIELDS),
                 description="The reconciler reads PyPI itself; `terminal_reason` is `already_released` "
                 "when a riscv64 wheel is published, else `no_work`. A project that is not released "
                 "on PyPI is never closed by its plan: it is parked with the evidence. A recorded "
@@ -1240,79 +1218,87 @@ LIFECYCLE: dict[str, State] = {
     "development.agent_running": State(
         "running", False, True,
         "A patch task is requested or running, or its Result is being verified. The worker "
-        "implements the patch, reviews it in its own run with a review loop on the `subagent` tool of "
-        "`pi-subagents` (at most 3 rounds of fresh reviewers), and publishes it there; a Result whose loop "
-        "ended with a P0 finding open is rejected and publishes nothing.",
+        "implements the patch, reviews it in its own run with a review loop on the `subagent` tool "
+        "of `pi-subagents` (at most 3 rounds of fresh reviewers), and its run pushes the commits "
+        "to the development branch of the fork. The controller accepts the Result when the "
+        "branch head it reads is the head the Result names; a pushed head that fails a check "
+        "made after the push returns to `development.fix_needed`.",
         transitions={
-            ("exhaust_recovery", "development.waiting_human"): _EXHAUST_PUBLICATION_RECOVERY,
+            ("exhaust_recovery", "development.waiting_human"): _EXHAUST_TASK_RECOVERY,
             ("allocate_task_retry", SELF): _ALLOCATE_TASK_RETRY,
             ("reallocate_after_pipeline_failure", SELF): _REALLOCATE_AFTER_PIPELINE_FAILURE,
-            ("record_publish_success", "development.waiting_ci"): Transition(
+            ("record_pushed_patch", "development.waiting_ci"): Transition(
                 _R, None,
-                ("the Result is published, or uncertain and later confirmed",
-                 DEVELOPMENT_PR_RECORDED),
-                _E(task="clear", sets=("proposal_artifact", "publication_operation_id", RERUNS),
-                  clears=(CARRIED_FEEDBACK, HELD_RESULT, *PUBLISHED_RESTARTS)),
-                description="The published patch answers exactly the feedback its task "
+                (PATCH_PUSHED, DEVELOPMENT_PR_RECORDED),
+                _E(task="clear", sets=(RERUNS,), clears=(CARRIED_FEEDBACK, *PUSHED_RESTARTS)),
+                description="The pushed patch answers exactly the feedback its task "
                             "carried; feedback recorded while the task ran stays pending. The "
-                            "worker pushed it in its own run, after its review loop ended with "
-                            "no P0 finding open. The first published patch has no development "
-                            "PR yet: it is opened here (`launch_development_pr`) once the push "
-                            "is confirmed, and the Result is folded once the PR is recorded. A "
-                            "publication whose push was not read back (`uncertain`) does not "
-                            "take this row when its Result is folded: it is a failed "
-                            "publication (`schedule_publish_retry`), and the row is taken once "
-                            "the publication is confirmed, by the publish-only retry reading "
-                            "back the head the lost push left (or publishing the same commit), "
-                            "or by the confirmed branch operation of an earlier attempt."
-                            " The report of the task, with its review loop, is stored as "
-                            "`worker_report` evidence."),
+                            "worker run pushed it to `riscv64-dev`, and the controller read the "
+                            "branch head and found the head the Result names. The checks made "
+                            "after the push passed: the review loop ended with no P0 finding "
+                            "open, the riscv64 reproduction is recorded, and the commits meet the "
+                            "commit rules and the admitted scope. The first pushed patch has no "
+                            "development PR yet: it is opened here (`launch_development_pr`), "
+                            "and the Result is folded once the PR is recorded. The new head is "
+                            "recorded by the observation of `development.waiting_ci` "
+                            "(`record_head_change`). The report of the task, with its review "
+                            "loop, is stored as `worker_report` evidence."),
+            ("reject_pushed_patch", "development.fix_needed"): Transition(
+                _R, None,
+                (PATCH_PUSHED_REJECTED, "no_progress remains"),
+                _E(revision="bump", task="clear", sets=("fork.head_sha", RERUNS),
+                   clears=("clean_head_sha", "last_ci_evidence_id")),
+                ("no_progress",),
+                "The patch is on the branch, at the head the Result names, but a check made "
+                "after the push failed: its review loop is missing or left a P0 finding open, no "
+                "reviewer launch bears it out, the riscv64 reproduction is not recorded, a commit "
+                "breaks the commit rules, or a path leaves the admitted scope. The pushed head is "
+                "recorded, so it is not a human push, and the next repair task starts from it. "
+                "The pending feedback is kept, and the report, with the reason, is stored as "
+                "`worker_report` evidence for the repair."),
             ("reject_patch_proposal", "development.fix_needed"): Transition(
                 _R, None,
                 (DEVELOPMENT_PROPOSAL_REJECTED, "no_progress remains"),
-                _E(revision="bump", task="clear", clears=("clean_head_sha", HELD_RESULT)),
+                _E(revision="bump", task="clear", clears=("clean_head_sha",)),
                 ("no_progress",),
                 "The pending feedback is kept. The worker's report is discarded. A Result "
-                "whose review loop ended with a P0 finding open, or that carries no usable "
-                "review loop, is a rejected proposal: nothing is pushed.",
+                "that pushed nothing is rejected here: a malformed proposal, a blocked worker, or "
+                "a failure not caused by the patch that no rerun answers.",
                 exhausts=("flaky_reruns",)),
             ("require_clarification", "development.waiting_human"): Transition(
                 _R, None,
                 (CLARIFICATION_NEEDED,),
-                _E(task="clear", sets=("pending_human_action=answer_question",),
-                   clears=(HELD_RESULT,)),
+                _E(task="clear", sets=("pending_human_action=answer_question",)),
                 description=_CLARIFICATION_NOTE),
             ("replan_development", "development.fix_needed"): Transition(
                 _R, None,
                 ("the proposal no longer applies to the fork head",),
-                _E(revision="bump", task="clear", clears=(HELD_RESULT,)),
-                description="The pending feedback is kept. The worker's report is discarded, "
-                            "unless this is a publish-only retry whose earlier attempt's "
-                            "operation is still open: that push may have landed, so the report "
-                            "is stored with the commit it proposed. A head that moved while the "
-                            "task ran is not recorded in this state; `record_head_change` "
-                            "records it from `development.fix_needed`."),
+                _E(revision="bump", task="clear"),
+                description="The branch moved away from the head the task started from before "
+                            "the worker run pushed, or after it: the branch head the controller "
+                            "reads is neither. The pending feedback is kept and the worker's "
+                            "report is discarded. A head that moved while the task ran is not "
+                            "recorded in this state; `record_head_change` records it from "
+                            "`development.fix_needed`."),
             ("request_ci_rerun", "development.waiting_ci"): Transition(
                 _R, None,
                 ("the worker reports a failure not caused by the patch", TASK_WITHOUT_FEEDBACK,
                  "flaky_reruns remains", DEVELOPMENT_PR_RECORDED),
-                _E(task="clear", clears=("last_ci_evidence_id", HELD_RESULT)), ("flaky_reruns",),
+                _E(task="clear", clears=("last_ci_evidence_id",)), ("flaky_reruns",),
                 "The repair worker classifies the failure; the failed jobs are rerun on the exact "
                 "head, and the head and revision are kept. A rerun answers no feedback, so a task "
                 "that carries feedback never takes this row: the same outcome counts as "
-                "`reject_patch_proposal`. The rerun is the publication of this Result: the "
-                "trusted publication job requests it on the exact head and reads back the new "
-                "attempt before the row is taken. A rerun that cannot be requested or read back "
-                "is a failed publication (`schedule_publish_retry`, `exhaust_recovery`). "
+                "`reject_patch_proposal`. The worker run requests the rerun on the exact head "
+                "with a token of its own and reads back the new attempt before the row is taken. "
+                "A rerun that cannot be requested or read back leaves the task without a usable "
+                "Result (`allocate_task_retry`, `exhaust_recovery`). "
                 "The report of the task is stored as `worker_report` evidence."),
-            ("schedule_publish_retry", SELF): _SCHEDULE_PUBLISH_RETRY,
-            # The first published patch has no development PR yet: it is
-            # opened here, once the push is confirmed, and the Result of the
-            # publication is folded once the PR is recorded.
+            # The first pushed patch has no development PR yet: it is opened
+            # here, and its Result is folded once the PR is recorded.
             ("launch_development_pr", SELF): _LAUNCH_DEVELOPMENT_PR,
             ("confirm_development_pr", SELF): _CONFIRM_DEVELOPMENT_PR,
             ("exhaust_development_pr_launches", "development.waiting_human"): _replace_effects(
-                _EXHAUST_DEVELOPMENT_PR_OPEN, task="clear", clears=(HELD_RESULT,)),
+                _EXHAUST_DEVELOPMENT_PR_OPEN, task="clear"),
         }),
     "development.waiting_ci": State(
         "auto_wait", False, True,
@@ -1437,7 +1423,7 @@ LIFECYCLE: dict[str, State] = {
             ("exhaust_repair_attempts", "parked.idle"): Transition(
                 _K, None,
                 (REPAIR_BUDGET_EXHAUSTED, TASK_TOTAL_REMAINS, REFRESH_USED, "no open operation"),
-                _E(task="clear", sets=("parked_reason", "previous_phase"), clears=_HELD),
+                _E(task="clear", sets=("parked_reason", "previous_phase")),
                 description="Parks for `repair_attempts_cluster` and `no_progress` only, after "
                             "`refresh_on_exhaustion` is used. Exhaustion of `task_total` takes "
                             "`exhaust_task_total` first.",
@@ -1497,11 +1483,10 @@ LIFECYCLE: dict[str, State] = {
                 (EXACT_REVISION, pending_is_not("ci_interrupted", DEVELOPMENT_PR_LAUNCH_EXHAUSTED,
                                                 HEAD_CI_MISSING_ACTION),
                  QUIESCENT, NOT_STALE),
-                _E(revision="bump", clears=("pending_human_action", *_HELD),
-                  restarts=("task_recovery", "task_total", "publish_recovery",
+                _E(revision="bump", clears=("pending_human_action",),
+                  restarts=("task_recovery", "task_total",
                             "source_reads", "operation_launch")),
-                description="A fresh task is requested; a Result held for publication is not "
-                            "reused. After `answer_question` the task carries the human's "
+                description="A fresh task is requested. After `answer_question` the task carries the human's "
                             "answer as steering. The pending feedback is kept. " + _RESTART_NOTE),
             ("refresh_planning", "queued.idle"): _REFRESH,
         }),
@@ -1863,37 +1848,43 @@ LIFECYCLE: dict[str, State] = {
         }),
     "upstream_review.agent_running": State(
         "running", False, True,
-        "A revision task for the upstream PR head is requested or running, or its verified Result "
-        "is being published.",
+        "A revision task for the upstream PR head is requested or running, or its Result is "
+        "being verified. The worker run pushes the revision to `riscv64`, the branch of the "
+        "upstream PR.",
         transitions={
-            ("record_revision_publish_success", "upstream_review.waiting_ci"): Transition(
+            ("record_pushed_revision", "upstream_review.waiting_ci"): Transition(
                 _R, None,
-                ("the revision is published to the upstream PR head",),
-                _E(revision="bump", task="clear",
-                  sets=("proposal_artifact", "publication_operation_id", "upstream_pr.head_sha"),
-                  clears=(CARRIED_FEEDBACK, HELD_RESULT, *PUBLISHED_RESTARTS)),
-                description="The published revision answers exactly the feedback its task "
-                            "carried. `upstream_pr.head_sha` records the head the publisher read "
-                            "back on the upstream branch after its push. A publication whose push was not "
-                            "read back (`uncertain`) does not take this row: it is a failed "
-                            "publication (`schedule_publish_retry`), and the publish-only retry "
-                            "reads back the head a lost push left without pushing again. The "
-                            "report of the task is stored as `worker_report` evidence."),
+                (REVISION_PUSHED,),
+                _E(revision="bump", task="clear", sets=("upstream_pr.head_sha",),
+                  clears=(CARRIED_FEEDBACK, *PUSHED_RESTARTS)),
+                description="The pushed revision answers exactly the feedback its task "
+                            "carried. `upstream_pr.head_sha` records the head the controller "
+                            "read on the upstream branch, which is the head the Result names. "
+                            "The report of the task is stored as `worker_report` evidence."),
+            ("reject_pushed_revision", "upstream_review.fix_needed"): Transition(
+                _R, None,
+                (REVISION_PUSHED_REJECTED, "no_progress remains"),
+                _E(revision="bump", task="clear", sets=("upstream_pr.head_sha",)),
+                ("no_progress",),
+                "The revision is on the upstream branch, at the head the Result names, but a "
+                "check made after the push failed (the review loop, the riscv64 reproduction, "
+                "the commit rules, or the admitted scope). The pushed head is recorded, so it "
+                "is not an external change, and the next revision starts from it. The pending "
+                "feedback is kept, and the report, with the reason, is stored as "
+                "`worker_report` evidence."),
             ("reject_patch_proposal", "upstream_review.fix_needed"): Transition(
                 _R, None,
                 ("the proposal is rejected for the current revision, or the worker reports it is "
                  "blocked",
                  "no_progress remains"),
-                _E(revision="bump", task="clear", clears=(HELD_RESULT,)), ("no_progress",),
-                "The pending feedback is kept. The worker's report is discarded, unless this is "
-                "a publish-only retry rejected as stale behind the operation of an earlier "
-                "attempt: that push landed or may have, so the report is stored with the commit "
-                "it proposed."),
+                _E(revision="bump", task="clear"), ("no_progress",),
+                "The pending feedback is kept. The worker's report is discarded. A Result that "
+                "pushed nothing is rejected here, as is one whose push the controller does not "
+                "find on the upstream branch because the branch moved."),
             ("require_reviewer_answer", "upstream_review.waiting_human"): Transition(
                 _R, None,
                 ("the worker reports that no change is needed",),
-                _E(task="clear", sets=("pending_human_action=answer_reviewer",),
-                   clears=(HELD_RESULT,)),
+                _E(task="clear", sets=("pending_human_action=answer_reviewer",)),
                 description="The worker found that no change is needed: a human answers the "
                             "reviewer, or, when the task answered an upstream CI failure, "
                             "judges that failure (the pipeline never reruns upstream CI) and "
@@ -1904,11 +1895,9 @@ LIFECYCLE: dict[str, State] = {
             ("require_clarification", "upstream_review.waiting_human"): Transition(
                 _R, None,
                 (CLARIFICATION_NEEDED,),
-                _E(task="clear", sets=("pending_human_action=answer_question",),
-                   clears=(HELD_RESULT,)),
+                _E(task="clear", sets=("pending_human_action=answer_question",)),
                 description=_CLARIFICATION_NOTE),
-            ("schedule_publish_retry", SELF): _SCHEDULE_PUBLISH_RETRY,
-            ("exhaust_recovery", "upstream_review.waiting_human"): _EXHAUST_PUBLICATION_RECOVERY,
+            ("exhaust_recovery", "upstream_review.waiting_human"): _EXHAUST_TASK_RECOVERY,
             ("allocate_task_retry", SELF): _ALLOCATE_TASK_RETRY,
             ("reallocate_after_pipeline_failure", SELF): _REALLOCATE_AFTER_PIPELINE_FAILURE,
         }),
@@ -1932,14 +1921,14 @@ LIFECYCLE: dict[str, State] = {
             ("resume_upstream_revision", "upstream_review.fix_needed"): Transition(
                 _C, RESUME,
                 (EXACT_REVISION,
-                 pending_is("task_failed", "publication_infrastructure_failure",
+                 pending_is("task_failed",
                             "repair_budget_exhausted", "answer_question",
                             BASE_BRANCH_UNAVAILABLE, UPSTREAM_UNAVAILABLE)),
-                _E(revision="bump", clears=("pending_human_action", *_HELD),
+                _E(revision="bump", clears=("pending_human_action",),
                   restarts=("repair_attempts_cluster", "no_progress", "task_total",
-                            "task_recovery", "publish_recovery",
+                            "task_recovery",
                             "source_reads")),
-                description="Only when a revision task failed (its run, publication, or a "
+                description="Only when a revision task failed (its run, or a "
                             "budget) or the worker asked a question (`answer_question`): the "
                             "next revision task carries the answer as steering. The pending "
                             "feedback is kept. " + _RESTART_NOTE),
@@ -1992,7 +1981,7 @@ LIFECYCLE: dict[str, State] = {
             ("abandon", "closed.idle"): Transition(
                 _C, "/upstreaming abandon",
                 ("a reason is given", ANY_REVISION),
-                _E(sets=("terminal_reason=abandoned",), clears=(*_HELD, *_FLAG_FIELDS)),
+                _E(sets=("terminal_reason=abandoned",), clears=_FLAG_FIELDS),
                 description="Accepted while paused; it ends the pause. `terminal_reason` is "
                             "`abandoned`; the reason the human gave is kept in the event only."),
         }),
@@ -2101,12 +2090,6 @@ def dev_pr_problem(record: dict) -> str | None:
 _dev_pr = dev_pr_problem
 
 
-def _task_or_publication(record: dict) -> str | None:
-    if record.get("active_task") or record.get("pending_publication"):
-        return None
-    return "neither task nor a publication of its Result is held"
-
-
 def _candidate(record: dict) -> str | None:
     head = (record.get("fork") or {}).get("head_sha")
     if head and (record.get("handoff_request") or {}).get("head") == head:
@@ -2149,11 +2132,6 @@ INVARIANTS: dict[str, Invariant] = {
         "A task is requested", _present("active_task", "no task is requested"),
         lambda t, verb: _row_sets_task(t),
         lambda t, verb: _row_clears_task(t)),
-    "task_or_publication": Invariant(
-        "A task is requested, or the publication of its Result is held",
-        _task_or_publication,
-        lambda t, verb: _row_sets_task(t) or HELD_RESULT in _sets(t),
-        lambda t, verb: _row_clears_task(t) and HELD_RESULT not in _sets(t)),
     "pending": Invariant(
         "a pending human action is recorded",
         _present("pending_human_action", "no pending human action is recorded"),
@@ -2208,9 +2186,9 @@ RULES: dict[str, Rule] = {
         Transition(
             _C, PARK,
             ("a reason is given", ANY_REVISION, "no open operation"),
-            _E(task="clear", sets=("parked_reason", "previous_phase"), clears=_HELD),
-            description="Ends the current generation; evidence is kept for audit. A Result held "
-                        "for publication is not published. Accepted while paused."),
+            _E(task="clear", sets=("parked_reason", "previous_phase")),
+            description="Ends the current generation; evidence is kept for audit. Accepted "
+                        "while paused."),
         "every non-terminal state except `parked.idle`, `handoff.waiting_upstream_pr`, "
         "`release_wait.*`, and `upstream_review.*` other than `upstream_review.waiting_human`",
         kinds=("auto_wait", "running", "human_wait", "gate", "locked"),
@@ -2224,7 +2202,7 @@ RULES: dict[str, Rule] = {
             _E(revision="bump", sets=_REFRESH_EFFECTS.sets,
               clears=(*_REFRESH_EFFECTS.clears, *_FLAG_FIELDS),
               restarts=("operation_launch", "interrupted_reruns",
-                        "task_recovery", "task_total", "publish_recovery", "source_reads")),
+                        "task_recovery", "task_total", "source_reads")),
             description="After a long stop the plan is refreshed: complete planning "
                         "runs again while the fork and development PR are kept. The stop is "
                         "counted from the older of `paused_at` and "
@@ -2275,7 +2253,7 @@ RULES: dict[str, Rule] = {
             _O, None,
             ("the tracking issue is deleted",),
             _E(task="clear", sets=("terminal_reason=withdrawn",),
-               clears=(*_HELD, *_FLAG_FIELDS, "active_operation_id")),
+               clears=(*_FLAG_FIELDS, "active_operation_id")),
             description="The controller read the tracking issue directly and GitHub answered "
                         "404 or 410: a failed read of its comments alone never takes this row. "
                         "`terminal_reason` is `withdrawn`. The requested task and the held "
@@ -2478,7 +2456,7 @@ REQUIRES: dict[str, tuple[str, ...]] = {
     "provisioning.idle": ("plan", "no_pending"),
     "provisioning.waiting_human": ("plan", "pending"),
     "development.fix_needed": (*_DEV, "no_pending"),
-    "development.agent_running": (*_DEV, "task_or_publication", "no_pending", "not_paused"),
+    "development.agent_running": (*_DEV, "task", "no_pending", "not_paused"),
     "development.waiting_ci": (*_DEV, "dev_pr", "no_pending"),
     "development.waiting_human": (*_DEV, "pending"),
     "handoff.awaiting_submission": (*_HANDOFF, "candidate", "pending"),
@@ -2491,7 +2469,7 @@ REQUIRES: dict[str, tuple[str, ...]] = {
     "handoff.waiting_upstream_pr": (*_HANDOFF, "pending"),
     "upstream_review.waiting_ci": (*_DEV, "upstream_pr", "no_pending"),
     "upstream_review.fix_needed": (*_DEV, "upstream_pr", "no_pending"),
-    "upstream_review.agent_running": (*_DEV, "upstream_pr", "task_or_publication", "no_pending",
+    "upstream_review.agent_running": (*_DEV, "upstream_pr", "task", "no_pending",
                                       "not_paused"),
     "upstream_review.waiting_human": (*_DEV, "upstream_pr", "pending"),
     "release_wait.idle": ("merge", "no_pending"),
@@ -2523,9 +2501,7 @@ FLAGS: dict[str, Flag] = {
         "a pause set by the controller always records one: `pause_on_identity_change` names "
         "it in the table, and `pause_on_processing_error` records the error. Setting it clears "
         "the requested "
-        "task and the pending publication, and "
-        "records `paused_at`; nothing held is published after the stop, and no publish retry "
-        "is launched while paused. Phase, "
+        "task and records `paused_at`; a Result that arrives after the stop is not folded. Phase, "
         "activity, evidence, and pending feedback are kept. "
         "The one exception: setting it in an `agent_running` state leads to the state in which the "
         "task is due again, `planning.idle`, `development.fix_needed`, "
@@ -2542,7 +2518,7 @@ FLAGS: dict[str, Flag] = {
                 _C, "/upstreaming pause",
                 (PAUSE_ALLOWED, "not terminal", ANY_REVISION),
                 _E(task="clear", sets=(*_FLAG_FIELDS[:3], "paused_by=human"),
-                  clears=(*_HELD, "paused_at_commit")),
+                  clears=("paused_at_commit",)),
                 description="A reason is optional; when given it is recorded in `paused_reason`. "
                             "A pause the controller set is taken over: the stop is then the "
                             "human's (`paused_by` `human`), and the controller no longer resumes "
@@ -2554,7 +2530,7 @@ FLAGS: dict[str, Flag] = {
                 _E(task="clear", sets=("paused", "paused_at",
                                        "paused_reason=upstream_identity_changed",
                                        "paused_by=controller"),
-                  clears=_HELD),
+),
                 description="A contribution that is already paused is not paused again: the "
                             "change sets nothing, so the flag keeps its reason and who set it; "
                             "no task is selected while the identity differs, and the first "
@@ -2564,7 +2540,7 @@ FLAGS: dict[str, Flag] = {
                 (NOT_PAUSED, "not terminal", PROCESSING_ERROR),
                 _E(task="clear", sets=(*_FLAG_FIELDS[:3], "paused_by=controller",
                                        "paused_at_commit"),
-                  clears=_HELD),
+),
                 description="Everything the tick staged for the contribution and every effect "
                             "it requested for it are discarded first, so the stop is taken on "
                             "the record as it was committed before the tick. `paused_reason` "
@@ -2603,8 +2579,8 @@ FLAGS: dict[str, Flag] = {
                 "another state (but one that ends it), bump the revision, or charge a budget is "
                 "refused and read again after the resume, which takes the next step from what "
                 "was saved.",
-            _R: "The requested task and the pending publication were cleared, so a Result takes "
-                "`record_late_effect`; nothing is published.",
+            _R: "The requested task was cleared, so a Result takes `record_late_effect`; a head "
+                "its worker run pushed is recorded by head observation.",
             _P: "Folded normally: a receipt finishes the operation in flight. The publisher's "
                 "final check reads `paused`; an effect that passed it before the pause may "
                 "finish.",
@@ -2657,8 +2633,8 @@ BUDGETS: dict[str, Budget] = {
     "no_progress": Budget(
         "retries.no_progress_review_after", 0,
         "one successive rejected or blocked outcome without progress",
-        "`budget.no_progress_streak`, started again by `record_publish_success`, "
-        "`record_revision_publish_success`, and `refresh_on_exhaustion`",
+        "`budget.no_progress_streak`, started again by `record_pushed_patch`, "
+        "`record_pushed_revision`, and `refresh_on_exhaustion`",
         ("refresh_on_exhaustion", "exhaust_repair_attempts")),
     "flaky_reruns": Budget(
         "retries.flaky_reruns", 0,
@@ -2671,11 +2647,6 @@ BUDGETS: dict[str, Budget] = {
         "`budget.reruns.interrupted`, counted for the head in `budget.reruns.head_sha` and "
         "started again whenever the recorded head changes and by `resume_ci`",
         ("exhaust_interrupted_reruns",), infrastructure=True),
-    "publish_recovery": Budget(
-        INFRASTRUCTURE_KEY, 1,
-        "one failed publication of the same verified Result (the worker's own, or a "
-        "publish-only retry)",
-        "`pending_publication.attempts`", ("exhaust_recovery",), infrastructure=True),
     "source_reads": Budget(
         "retries.source_unavailable_reads", 0,
         "one failed read of the upstream repository or base branch without a definitive "
@@ -2923,7 +2894,7 @@ DIAGRAM_SECTIONS: tuple[DiagramSection, ...] = (
                 ("provisioning.idle", "confirm_provisioning"),
                 ("development.fix_needed", "request_patch"),
                 ("development.fix_needed", "request_repair"),
-                ("development.agent_running", "record_publish_success"),
+                ("development.agent_running", "record_pushed_patch"),
                 ("development.agent_running", "reject_patch_proposal"),
                 ("development.agent_running", "request_ci_rerun"),
                 ("development.waiting_ci", "record_ci_failure"),
@@ -2951,7 +2922,7 @@ DIAGRAM_SECTIONS: tuple[DiagramSection, ...] = (
                 ("upstream_review.waiting_ci", "record_explanation"),
                 ("upstream_review.fix_needed", "request_upstream_revision"),
                 ("upstream_review.fix_needed", "request_review_revision"),
-                ("upstream_review.agent_running", "record_revision_publish_success"),
+                ("upstream_review.agent_running", "record_pushed_revision"),
                 ("upstream_review.waiting_ci", "record_pr_closed_unmerged"),
                 ("upstream_review.waiting_human", "resume_upstream_review"),
                 ("upstream_review.waiting_human", "resume_upstream_revision"),
@@ -2965,7 +2936,7 @@ DIAGRAM_SECTIONS: tuple[DiagramSection, ...] = (
                 text="On both the development PR and the upstream PR, a CI failure keeps the "
                      "contribution in its phase while a bounded repair is prepared and tested, and "
                      "an actionable review comment is included in the next repair. The worker "
-                     "reviews every development patch in its own run before it publishes it. An "
+                     "reviews every development patch in its own run before its run pushes it. An "
                      "explanation-only comment is answered on the development PR; at the "
                      "submission gate and on the upstream PR it is recorded and linked from the "
                      "event log of the website, and nothing is answered automatically. Transitions that apply in many states (`park_contribution`, "
@@ -3048,16 +3019,16 @@ DIAGRAM_SECTIONS: tuple[DiagramSection, ...] = (
         "Development and repair cases",
         "Development is one bounded loop around the same development PR. A worker implements a "
         "patch and reviews it with fresh reviewers in the same run (the review loop, at most 3 "
-        "rounds), trusted code validates it and publishes it unless a P0 finding is still open, "
-        "and CI plus authorized review evaluate the exact head. Only "
+        "rounds), its run pushes it to the fork, the controller accepts it once it reads the head "
+        "on the branch and the checks made after the push pass, and CI plus authorized review evaluate the exact head. Only "
         "`nominate_for_handoff` leaves development forward.",
         (
             Diagram(
-                "Success case: patch, review loop, publish, CI, and handoff",
+                "Success case: patch, review loop, push, CI, and handoff",
                 ("development.fix_needed", "development.agent_running",
                  "development.waiting_ci", "handoff.awaiting_submission"),
                 (("development.fix_needed", "request_patch"),
-                 ("development.agent_running", "record_publish_success"),
+                 ("development.agent_running", "record_pushed_patch"),
                  ("development.waiting_ci", "nominate_for_handoff")),
                 start="development.fix_needed",
                 text="Every task carries its history: the reports of the earlier successful "
@@ -3067,8 +3038,10 @@ DIAGRAM_SECTIONS: tuple[DiagramSection, ...] = (
                      "The worker commits the patch and runs a review loop on it with the "
                      "`subagent` tool of `pi-subagents` (at most 3 rounds: fresh reviewers (read only), then a fix pass "
                      "while a P0 or a P1 fix worth doing is found); its report records the "
-                     "loop. Trusted code publishes the patch only when no P0 finding is left "
-                     "open, and `record_publish_success` folds its Result.\n\n"
+                     "loop. The worker run pushes the commits to `riscv64-dev` with a token for "
+                     "that one fork, and `record_pushed_patch` folds its Result once the "
+                     "controller reads the head on the branch and the checks made after the "
+                     "push pass.\n\n"
                      "`development.fix_needed` is the one state in which a development task is due, "
                      "and it is entered only after `confirm_provisioning`: no patch is proposed "
                      "before the fork exists. `request_repair` applies while a failing CI job is "
@@ -3096,22 +3069,23 @@ DIAGRAM_SECTIONS: tuple[DiagramSection, ...] = (
                      "(`require_clarification`, charging nothing). A rejected proposal, a "
                      "replan, and a resume keep the pending feedback."),
             Diagram(
-                "Failure case 2: trusted publication failure",
+                "Failure case 2: a pushed patch fails a check, or the push does not land",
                 ("development.agent_running", "development.fix_needed",
                  "development.waiting_human", "development.waiting_ci"),
-                (("development.agent_running", "record_publish_success"),
-                 ("development.agent_running", "schedule_publish_retry"),
+                (("development.agent_running", "record_pushed_patch"),
+                 ("development.agent_running", "reject_pushed_patch"),
+                 ("development.agent_running", "allocate_task_retry"),
                  ("development.agent_running", "exhaust_recovery"),
                  ("development.agent_running", "replan_development"),
-                 ("development.agent_running", "reject_patch_proposal"),
                  ("development.waiting_human", "resume_development"),
                  ("development.fix_needed", "request_repair")),
                 start="development.agent_running",
-                text="An infrastructure failure of the publication runs the same trusted step "
-                     "again for the same Result within `publish_recovery`, with no model call. "
-                     "A fork head that moved replans, and a patch that no longer rebuilds, or "
-                     "whose review loop left a P0 finding open, is rejected. After exhaustion "
-                     "and a resume, a fresh task is requested; the held Result is not reused."),
+                text="The checks that remain after the push (the review loop, the riscv64 "
+                     "reproduction, the commit rules and the admitted scope) run on the pushed "
+                     "head; a failure records that head and returns to `development.fix_needed` "
+                     "(`reject_pushed_patch`), where the next repair starts from it. A push that "
+                     "did not land leaves the task without a usable Result, and a fresh task is "
+                     "allocated within `task_recovery`. A branch that moved away replans."),
             Diagram(
                 "The development PR operation",
                 ("development.agent_running", "development.fix_needed", "development.waiting_ci",
@@ -3119,7 +3093,7 @@ DIAGRAM_SECTIONS: tuple[DiagramSection, ...] = (
                 (("development.agent_running", "launch_development_pr"),
                  ("development.agent_running", "confirm_development_pr"),
                  ("development.agent_running", "exhaust_development_pr_launches"),
-                 ("development.agent_running", "record_publish_success"),
+                 ("development.agent_running", "record_pushed_patch"),
                  ("development.fix_needed", "launch_development_pr"),
                  ("development.fix_needed", "confirm_development_pr"),
                  ("development.fix_needed", "exhaust_development_pr_launches"),
@@ -3130,12 +3104,12 @@ DIAGRAM_SECTIONS: tuple[DiagramSection, ...] = (
                  ("development.waiting_human", "resume_development")),
                 start="development.agent_running",
                 text="CI is awaited only on a development PR: `development.waiting_ci` requires "
-                     "it. A published head without one gets it through a trusted operation, "
+                     "it. A pushed head without one gets it through a trusted operation, "
                      "planned and launched by the controller within `operation_launch` (counted "
                      "on the operation) in the state the head is in: in "
-                     "`development.agent_running` once the push of the worker is confirmed, "
-                     "where the Result of the publication is folded "
-                     "(`record_publish_success`) only once the PR is recorded, and in "
+                     "`development.agent_running` once the controller reads the pushed head on "
+                     "the branch, where the Result is folded "
+                     "(`record_pushed_patch`) only once the PR is recorded, and in "
                      "`development.fix_needed` for a head on the branch that no PR shows, where "
                      "the verified receipt enters the CI wait. A verified receipt with the "
                      "exact readback takes `confirm_development_pr`. Launches spent without one "
@@ -3152,17 +3126,17 @@ DIAGRAM_SECTIONS: tuple[DiagramSection, ...] = (
                 "Failure case 3: the review loop leaves a P0 finding open",
                 ("development.fix_needed", "development.agent_running", "development.waiting_ci"),
                 (("development.fix_needed", "request_patch"),
-                 ("development.agent_running", "reject_patch_proposal"),
-                 ("development.agent_running", "record_publish_success"),
+                 ("development.agent_running", "reject_pushed_patch"),
+                 ("development.agent_running", "record_pushed_patch"),
                  ("development.fix_needed", "request_repair")),
                 start="development.fix_needed",
                 text="The worker reviews its patch with fresh reviewers in at most 3 rounds and "
                      "records every finding in its report. A P0 finding still open when the "
                      "loop ends (the third round, or the deadline of the run) is a rejected "
-                     "proposal: trusted code pushes nothing and `reject_patch_proposal` returns "
-                     "to `development.fix_needed`, charging `no_progress`. Only a later round "
+                     "patch: its head is recorded and `reject_pushed_patch` returns to "
+                     "`development.fix_needed`, charging `no_progress`. Only a later round "
                      "of fresh reviewers can close a P0 finding; the worker never closes one "
-                     "itself. A published patch starts `no_progress` again."),
+                     "itself. An accepted pushed patch starts `no_progress` again."),
             Diagram(
                 "Failure case 4: internal PR CI or review failure",
                 ("development.waiting_ci", "development.fix_needed", "development.agent_running",
@@ -3172,7 +3146,7 @@ DIAGRAM_SECTIONS: tuple[DiagramSection, ...] = (
                  ("development.fix_needed", "record_actionable_review"),
                  ("development.waiting_ci", "record_explanation"),
                  ("development.fix_needed", "request_repair"),
-                 ("development.agent_running", "record_publish_success"),
+                 ("development.agent_running", "record_pushed_patch"),
                  ("development.agent_running", "request_ci_rerun"),
                  ("development.waiting_ci", "nominate_for_handoff"),
                  ("development.waiting_ci", "rerun_interrupted_ci"),
@@ -3192,7 +3166,7 @@ DIAGRAM_SECTIONS: tuple[DiagramSection, ...] = (
                      "collector reruns the jobs again. Both rerun counts are kept for the current head in `budget.reruns` "
                      "and start again whenever the recorded head changes. The task request "
                      "carries the pending feedback present at allocation, and "
-                     "`record_publish_success` clears exactly that feedback. A task that carries "
+                     "`record_pushed_patch` clears exactly that feedback. A task that carries "
                      "feedback never takes `request_ci_rerun`. Explanation-only comments do not "
                      "bump the revision, invalidate CI, or request repair. A push to the "
                      "development branch while CI is awaited or a task is due records the new head "
@@ -3256,8 +3230,7 @@ DIAGRAM_SECTIONS: tuple[DiagramSection, ...] = (
         "approach is not working or a human said stop; it ends the current generation, and refresh "
         "from parked performs a clean reset. A Result is reused only while the pipeline ran "
         "continuously: after a pause, a human wait, or a park, the next step is a fresh task. A "
-        "stop therefore clears the requested task and the pending publication, so nothing is "
-        "published after it.",
+        "stop therefore clears the requested task, so no Result is folded after it.",
         (
             Diagram(
                 "Success case 1: temporary pause and resume",
@@ -3566,8 +3539,9 @@ DIAGRAM_SECTIONS: tuple[DiagramSection, ...] = (
                  ("upstream_review.waiting_ci", "record_explanation"),
                  ("upstream_review.fix_needed", "request_upstream_revision"),
                  ("upstream_review.fix_needed", "request_review_revision"),
-                 ("upstream_review.agent_running", "record_revision_publish_success"),
+                 ("upstream_review.agent_running", "record_pushed_revision"),
                  ("upstream_review.agent_running", "reject_patch_proposal"),
+                 ("upstream_review.agent_running", "reject_pushed_revision"),
                  ("upstream_review.agent_running", "require_reviewer_answer"),
                  ("upstream_review.agent_running", "require_clarification"),
                  ("upstream_review.fix_needed", "exhaust_repair_attempts"),
@@ -3580,7 +3554,7 @@ DIAGRAM_SECTIONS: tuple[DiagramSection, ...] = (
                      "controlled fork ref. `request_upstream_revision` applies while a failing "
                      "CI job is recorded for the head and charges `repair_attempts_cluster`; "
                      "`request_review_revision` applies to a revision driven only by review "
-                     "feedback and charges `task_total` only. A published revision clears "
+                     "feedback and charges `task_total` only. An accepted pushed revision clears "
                      "exactly the feedback its task carried. A rejected proposal is repaired within `no_progress`. "
                      "When the worker reports that no change is needed, a human answers the "
                      "reviewer; `resume_upstream_review` then clears the pending feedback and "
@@ -3589,12 +3563,11 @@ DIAGRAM_SECTIONS: tuple[DiagramSection, ...] = (
                      "counter named in `pending_human_action.counter`. A CI failure is recorded "
                      "once per head and set of failing jobs. Upstream CI is never rerun by the pipeline."),
             Diagram(
-                "Failure case 4: a revision task or its publication fails",
+                "Failure case 4: a revision task fails, or its push does not land",
                 ("upstream_review.agent_running", "upstream_review.waiting_human",
                  "upstream_review.fix_needed"),
                 (("upstream_review.agent_running", "allocate_task_retry"),
                  ("upstream_review.agent_running", "reallocate_after_pipeline_failure"),
-                 ("upstream_review.agent_running", "schedule_publish_retry"),
                  ("upstream_review.agent_running", "exhaust_recovery"),
                  ("upstream_review.waiting_human", "resume_upstream_revision")),
                 start="upstream_review.agent_running",
@@ -3979,18 +3952,6 @@ def stop_transitions():
             yield f"{e.source} --{e.verb}-->", e.transition
 
 
-def _check_stops(problems: list[str]) -> None:
-    """A stop invalidates what is held: every stop that clears the requested
-    task, and every stop by command, also clears the pending publication."""
-    for where, t in stop_transitions():
-        if t.effects.task != "clear" and t.trigger != Trigger.COMMAND:
-            continue
-        for held in _HELD:
-            if held not in t.effects.clears:
-                problems.append(f"{where}: a stop that clears the requested task, or a stop by "
-                                f"command, must also clear {held}")
-
-
 def _is_patch_task(edge: Edge) -> bool:
     """Whether ``edge`` allocates a task that writes the fork."""
     return edge.transition.effects.task == "allocate" and LIFECYCLE[edge.source].writes
@@ -3998,7 +3959,7 @@ def _is_patch_task(edge: Edge) -> bool:
 
 def _check_feedback(problems: list[str]) -> None:
     """Pending feedback: a task request carries the ids present at
-    allocation, a published Result clears exactly those, and nothing else
+    allocation, an accepted pushed Result clears exactly those, and nothing else
     clears pending feedback but the resume after a human answered it. A task
     that carries feedback is never answered by a CI rerun."""
     field = QUALIFIED_CLEARS[CARRIED_FEEDBACK][0]
@@ -4009,13 +3970,13 @@ def _check_feedback(problems: list[str]) -> None:
         if carries != _is_patch_task(e):
             problems.append(f"{where}: exactly the rows that allocate patch or revision task "
                             f"set {TASK_FEEDBACK}")
-        published = t.trigger == Trigger.RESULT and "proposal_artifact" in effects.sets
+        published = t.trigger == Trigger.RESULT and e.verb in PUSHED_VERBS
         if published != (CARRIED_FEEDBACK in effects.clears):
-            problems.append(f"{where}: exactly the rows that record a published Result clear "
+            problems.append(f"{where}: exactly the rows that accept a pushed Result clear "
                             f"the {CARRIED_FEEDBACK}")
         if field in effects.clears and e.verb not in FEEDBACK_ANSWERED_BY:
-            problems.append(f"{where}: clears {field}; only a published Result clears the "
-                            f"feedback its task carried, and {_one_of(FEEDBACK_ANSWERED_BY)} "
+            problems.append(f"{where}: clears {field}; only an accepted pushed Result "
+                            f"clears the feedback its task carried, and {_one_of(FEEDBACK_ANSWERED_BY)} "
                             "clears feedback a human answered")
         if "flaky_reruns" in t.charges:
             if TASK_WITHOUT_FEEDBACK not in t.guard:
@@ -4078,8 +4039,7 @@ def _check_settled_rows(problems: list[str]) -> None:
     evidence and no feedback and leaves the handoff;
     an explanation keeps the CI evidence; a feedback-only upstream revision
     charges no `no_progress` and keeps the controlled-ref guard; the first
-    patch is admitted by write admission only; the resume of development
-    does not reuse a held publication."""
+    patch is admitted by write admission only."""
     def row(state: str, verb: str) -> Transition | None:
         try:
             return find_edge(state, verb).transition
@@ -4164,32 +4124,6 @@ def _check_settled_rows(problems: list[str]) -> None:
         extra = ", ".join(sorted(set(t.guard) - REQUEST_PATCH_GUARDS))
         problems.append(f"development.fix_needed --request_patch-->: a patch task is admitted by "
                         f"write admission only, not by {extra}")
-    for verb in ("resume_development", "refresh_planning", "resume_stale"):
-        t = row("development.waiting_human", verb)
-        if t is not None and HELD_RESULT not in t.effects.clears:
-            problems.append(f"development.waiting_human --{verb}-->: a fresh task is "
-                            f"requested; the row clears {HELD_RESULT}")
-
-
-def _check_held_result(problems: list[str]) -> None:
-    """The Result of a held publication ends the hold: in every state that
-    schedules a publish-only retry, every row that folds a Result clears
-    the pending publication, but the rows that hold it (the retry and its
-    exhaustion) and the late Result."""
-    for key, state in LIFECYCLE.items():
-        if not any(verb == "schedule_publish_retry" for verb, _ in state.transitions):
-            continue
-        for e in table_edges():
-            if e.source != key or e.transition.trigger != Trigger.RESULT:
-                continue
-            if e.verb in ("schedule_publish_retry", "exhaust_recovery"):
-                continue
-            if is_rule_row(e) and e.verb == "record_late_effect":
-                continue
-            sets = {_field_name(f) for f in e.transition.effects.sets}
-            if HELD_RESULT not in e.transition.effects.clears or HELD_RESULT in sets:
-                problems.append(f"{key} --{e.verb}-->: folds a Result without clearing "
-                                f"{HELD_RESULT}")
 
 
 def _check_reruns(problems: list[str]) -> None:
@@ -4606,20 +4540,20 @@ def counters_named(edge: Edge) -> set[str]:
     return {value} if value else set(exhausted_budgets(edge))
 
 
-def _check_published_restarts(problems: list[str]) -> None:
-    """A published Result starts the streaks of rejected outcomes again, as
-    an effect of its row: every row that records a publication clears both
-    fields, and no other row taken on a worker Result clears the streak."""
+def _check_pushed_restarts(problems: list[str]) -> None:
+    """An accepted pushed Result starts the streaks of rejected outcomes
+    again, as an effect of its row: every row that accepts one clears the
+    streak, and no other row taken on a worker Result clears it."""
     for e in table_edges():
         where = f"{e.source} --{e.verb}--> {e.target}"
         clears = set(e.transition.effects.clears)
-        if e.verb in PUBLISHED_VERBS:
-            for name in PUBLISHED_RESTARTS:
+        if e.verb in PUSHED_VERBS:
+            for name in PUSHED_RESTARTS:
                 if name not in clears:
-                    problems.append(f"{where}: a published Result starts {name} again: "
+                    problems.append(f"{where}: an accepted pushed Result starts {name} again: "
                                     "it must be cleared by this row")
         elif e.transition.trigger == _R and "budget.no_progress_streak" in clears:
-            problems.append(f"{where}: only {_one_of(PUBLISHED_VERBS)} start "
+            problems.append(f"{where}: only {_one_of(PUSHED_VERBS)} start "
                             "budget.no_progress_streak again on a worker Result")
 
 
@@ -5194,11 +5128,9 @@ def check_table(policy: dict | None = None) -> list[str]:
         return problems
     _check_states(problems)
     _check_rules(problems)
-    _check_stops(problems)
     _check_feedback(problems)
     _check_reruns(problems)
-    _check_published_restarts(problems)
-    _check_held_result(problems)
+    _check_pushed_restarts(problems)
     _check_settled_rows(problems)
     _check_patch_task(problems)
     _check_exclusive_observations(problems)

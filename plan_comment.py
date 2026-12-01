@@ -364,9 +364,7 @@ def request(method: str, path: str, token: str, body: dict | None = None):
 def trusted_runtime(env: dict[str, str]) -> bool:
     if env.get("GITHUB_ACTIONS") != "true" or env.get("GITHUB_REPOSITORY") != CONTROL_REPO:
         return False
-    if env.get("GITHUB_EVENT_NAME") == "workflow_dispatch" and env.get("GITHUB_WORKFLOW") in (
-        "Planner", "Publish Retry"
-    ):
+    if env.get("GITHUB_EVENT_NAME") == "workflow_dispatch" and env.get("GITHUB_WORKFLOW") == "Planner":
         return True
     return (
         env.get("GITHUB_WORKFLOW") == "Controller"

@@ -13,9 +13,8 @@ import yaml
 import capacity
 import controller
 import engine
-import fork_publish
+import fork_push
 import publisher
-from tests import helpers
 from tests.helpers import policy
 
 ROOT = Path(__file__).parents[1]
@@ -121,10 +120,43 @@ class TestDestinationTokenBoundaries(unittest.TestCase):
             text = str(boundary)
             self.assertNotIn("${{ secrets.RISEPROJECT_UPSTREAMING_APP_PRIVATE_KEY }}", text)
             self.assertNotIn("${{ vars.RISEPROJECT_UPSTREAMING_APP_CLIENT_ID }}", text)
-        publish = worker["jobs"]["publish"]
-        token = next(step for step in publish["steps"] if step.get("id") == "fork-token")
+        push = worker["jobs"]["push"]
+        token = next(step for step in push["steps"] if step.get("id") == "push-token")
         self.assertEqual(token["with"]["repositories"], "${{ steps.result.outputs.fork_name }}")
         self.assertEqual(token["with"]["owner"], "riseproject-upstreaming")
+
+    def test_the_push_token_is_scoped_to_one_fork_and_contents_write(self):
+        """The accepted risk of the push is bounded by its token: an
+        installation token of the destination App, for exactly the one fork
+        the trusted task names, with `contents: write` and, only when the
+        pushed commits change a workflow file, `workflows: write`. It cannot
+        reach the control repository (another owner) or an upstream
+        repository (the App's installation is on `riseproject-upstreaming`
+        only), and it is handed to the push step and the commit comment of
+        the review loop, nothing else."""
+        steps = source("worker")["jobs"]["push"]["steps"]
+        token = next(step for step in steps if step.get("id") == "push-token")
+        self.assertEqual(token["if"], "steps.result.outputs.push == 'true'")
+        self.assertEqual(token["with"]["owner"], "riseproject-upstreaming")
+        self.assertEqual(token["with"]["repositories"], "${{ steps.result.outputs.fork_name }}")
+        self.assertEqual(token["with"]["client-id"],
+                         "${{ vars.RISEPROJECT_UPSTREAMING_APP_CLIENT_ID }}")
+        self.assertEqual(
+            {k: v for k, v in token["with"].items() if k.startswith("permission-")},
+            {"permission-contents": "write",
+             "permission-workflows":
+                 "${{ steps.result.outputs.workflows == 'true' && 'write' || '' }}"})
+        users = [step.get("name") for step in steps
+                 if "steps.push-token.outputs.token" in str(step.get("env") or {})]
+        self.assertEqual(users, ["Push the worker's commits with a lease on the expected head",
+                                 "Post the review loop summary on the pushed commit"])
+        # The fork name comes from the check before any token, which reads it
+        # from the trusted task and confirms the fork's id and owner.
+        result = next(step for step in steps if step.get("id") == "result")
+        self.assertIn("python -m fork_push prepare", result["run"])
+        self.assertNotIn("UPSTREAMING_FORK_TOKEN", str(result.get("env") or {}))
+        check = next(step for step in steps if step.get("id") == "check")
+        self.assertNotIn("UPSTREAMING_FORK_TOKEN", str(check.get("env") or {}))
 
 
 class TestPublicationAndPRContracts(unittest.TestCase):
@@ -154,20 +186,23 @@ class TestPublicationAndPRContracts(unittest.TestCase):
         task_value["fork_repository_id"] = None
         task_value["expected_head"] = None
         proposal_value["reconstruction_base"] = record["upstream"]["base_sha"]
-        result = fork_publish.preflight(
+        proposal_value["head"] = "c" * 40
+        result = fork_push.prepare(
             record=record,
-            report_path=helpers.accepted_loop(self),
             task=task_value,
             proposal=proposal_value,
+            bundle=None,
+            work=Path(self.enterContext(__import__("tempfile").TemporaryDirectory())) / "w",
             fork_lookup=lambda _name: {
                 "id": 55,
                 "full_name": "riseproject-upstreaming/ciso8601",
                 "archived": False,
             },
+            observe_head=lambda: None,
         )
-        self.assertFalse(result["publish"])
+        self.assertFalse(result["push"])
         self.assertEqual(result["status"], "rejected")
-        self.assertFalse(hasattr(fork_publish, "bind_provisioned_task"))
+        self.assertFalse(hasattr(fork_push, "bind_provisioned_task"))
 
     def test_destination_writes_have_no_policy_switch(self):
         """A patch task always writes the provisioned fork: the policy has no
@@ -182,25 +217,26 @@ class TestPublicationAndPRContracts(unittest.TestCase):
             with self.subTest(module=module.name):
                 self.assertNotIn("destination_writes", module.read_text())
 
-    def test_publication_is_exact_head_leased_and_recoverable(self):
+    def test_the_push_is_exact_head_leased_in_the_worker_run(self):
         self.assertEqual(
             publisher.lease_refspec("b" * 40, "a" * 40, "riscv64-dev"),
             ["--force-with-lease=refs/heads/riscv64-dev:" + "a" * 40,
              "b" * 40 + ":refs/heads/riscv64-dev"],
         )
-        retry = (WORKFLOWS / "publish-retry.yml").read_text()
-        self.assertIn("python -m run_result", retry)
-        self.assertIn("python -m fork_publish preflight", retry)
-        self.assertIn("python -m fork_publish publish", retry)
-        self.assertIn("--previous-candidate", retry)
-        self.assertIn("porting-publication", retry)
+        self.assertFalse((WORKFLOWS / "publish-retry.yml").exists())
+        worker = (WORKFLOWS / "worker.md").read_text()
+        for command in ("python -m run_result", "python -m fork_push prepare",
+                        "python -m fork_push push", "python -m fork_push check"):
+            self.assertIn(command, worker)
+        self.assertLess(worker.index("python -m fork_push push"),
+                        worker.index("python -m fork_push check"))
 
     def test_development_pr_is_same_fork_and_continuations_are_explicit(self):
         dev = workflow("dev-pr.yml")
         self.assertEqual(dev["concurrency"]["group"], "porting-fork-writer-${{ inputs.fork }}")
         create_text = str(dev["jobs"]["create"])
         self.assertIn("python -m dev_pr", create_text)
-        for name in ("provision.yml", "dev-pr.yml", "publish-retry.yml"):
+        for name in ("provision.yml", "dev-pr.yml"):
             continuation = workflow(name)["jobs"]["continuation"]
             self.assertEqual(continuation["if"], "always()")
             self.assertIn("gh workflow run controller.yml", str(continuation))
@@ -211,12 +247,11 @@ class TestPublicationAndPRContracts(unittest.TestCase):
             "porting-provisioning",
             "porting-development-pr",
             "provision_requests",
-            "publication_retries",
             "dev_pr_requests",
         ):
             self.assertIn(required, text)
         self.assertIn("gh workflow run provision.yml", text)
-        self.assertIn("gh workflow run publish-retry.yml", text)
+        self.assertNotIn("publish-retry", text)
         self.assertIn("gh workflow run dev-pr.yml", text)
         self.assertNotIn("proposal_publications", text)
 

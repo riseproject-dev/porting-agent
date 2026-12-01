@@ -117,7 +117,7 @@ class TestTheRecordMigration(unittest.TestCase):
         self.assertEqual(event["details"]["dropped_task"], rec["active_task"]["dedupe_key"])
         self.assertEqual(event["details"]["returned"], {"task_total": 1})
         # No task is requested before the PR of the head is open.
-        self.assertEqual(controller.published_head_without_pr(new, {}, None),
+        self.assertEqual(controller.pushed_head_without_pr(new, {}, None),
                          rec["fork"]["head_sha"])
 
     def test_the_wait_for_the_mismatched_pr_ends_and_an_open_operation_is_released(self):
@@ -135,7 +135,7 @@ class TestTheRecordMigration(unittest.TestCase):
 
     def test_the_controller_plans_the_pr_of_the_recorded_head(self):
         record = migrated((D2VM,))["linka-cloud--d2vm/7"][0][1]
-        self.assertEqual(controller.published_head_without_pr(record, {}, None),
+        self.assertEqual(controller.pushed_head_without_pr(record, {}, None),
                          record["fork"]["head_sha"])
 
 

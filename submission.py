@@ -62,7 +62,7 @@ from pathlib import Path
 from typing import Any
 
 import commit_rules
-import fork_publish
+import fork_push
 import publisher
 import review_loop
 import schemas
@@ -87,7 +87,7 @@ class CheckError(RuntimeError):
 
 
 def _git(work: Path, *args: str, check: bool = True):
-    return fork_publish._git(work, *args, check=check)
+    return fork_push._git(work, *args, check=check)
 
 
 def _out(work: Path, *args: str) -> str:
@@ -135,27 +135,27 @@ def reconstruct(work: Path, *, fork: str, upstream: str, base: str, approved: st
     (message and tree), the tree of the approved series without its debug
     commits, the tree of the approved head, and the publisher's problems.
     Raises ``CheckError`` when a commit cannot be fetched and
-    ``fork_publish.PublishRejected`` when the series does not apply."""
+    ``fork_push.PushRejected`` when the series does not apply."""
     import handoff
 
     if len(commit_rules.mbox_starts(mbox)) > MAX_COMMITS:
-        raise fork_publish.PublishRejected(f"the series has more than {MAX_COMMITS} commits")
+        raise fork_push.PushRejected(f"the series has more than {MAX_COMMITS} commits")
     try:
-        head = fork_publish.rebuild(work, fork=fork, upstream=upstream, expected_head=approved,
+        head = fork_push.rebuild(work, fork=fork, upstream=upstream, expected_head=approved,
                                     base_sha=base, mbox=mbox, operation="rewrite",
                                     read_token=read_token)
-    except fork_publish.PublishInfraError as error:
+    except fork_push.PushInfraError as error:
         raise CheckError(str(error)) from None
     reviewed = _revs(work, base, head)
     if len(reviewed) > MAX_COMMITS:
         # Refused before any commit is validated, so a long series costs no
         # per-commit work.
-        raise fork_publish.PublishRejected(
+        raise fork_push.PushRejected(
             f"the series has {len(reviewed)} commits, more than {MAX_COMMITS}")
     try:
         clean, _removed = handoff.rebuild_without_debug(work, base=base, head=approved)
     except handoff.HandoffInvalid as error:
-        raise fork_publish.PublishRejected(f"the approved series: {error}") from None
+        raise fork_push.PushRejected(f"the approved series: {error}") from None
     commits = [{"sha": sha, "message": _message(work, sha),
                 "tree": _out(work, "rev-parse", f"{sha}^{{tree}}")}
                for sha in reviewed]
@@ -344,7 +344,7 @@ def check_rewrite(task: dict, rewrite: dict, mbox: bytes | None, *,
                                 base=task["base_sha"], approved=task["expected_head"], mbox=mbox,
                                 scope_paths=task.get("allowed_paths") or [],
                                 read_token=read_token)
-        except fork_publish.PublishRejected as error:
+        except fork_push.PushRejected as error:
             return fail([f"check: the rewritten series does not rebuild: {error}"])
     finally:
         if tmp:

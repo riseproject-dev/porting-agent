@@ -13,8 +13,8 @@ confirmed, never requested again, and a rerun operation is never left
 Two paths use it, and no workflow of its own:
 
 * the flaky path: a development worker reports ``no_change`` (a failure
-  not caused by the patch); the trusted publication job of the worker run, or
-  of its publish-only retry, checks the Result (``preflight``, no token),
+  not caused by the patch); the push job of the worker run checks the
+  Result (``preflight``, no token),
   then requests ``rerun-failed-jobs`` with a token for the one fork that
   carries only ``actions: write`` and reads the new attempt back
   (``publish``). The confirmed operation is delivered in the outcome, and
@@ -57,7 +57,7 @@ from typing import Any, Callable, Iterable
 import ci_evidence
 import collect
 import engine
-import fork_publish
+import fork_push
 import lifecycle
 import recovery
 import schemas
@@ -382,23 +382,21 @@ def receipt_problem(outcome: dict, record: dict) -> str | None:
 
 
 # --------------------------------------------------------------------------
-# The flaky path: the trusted publication job
+# The flaky path: the push job of the worker run
 
 
 def preflight(*, record: dict, task: dict, proposal: dict, policy: dict, now: str,
               fork_lookup: Callable[[str], dict]) -> dict:
-    """Before any token: whether the publication job reruns the failed jobs
+    """Before any token: whether the worker run reruns the failed jobs
     for this ``no_change`` Result, and the one fork to mint a token for."""
-    import fork_publish
-
     def no(reason: str) -> dict:
         return {"rerun": False, "fork_name": "", "reason": reason}
 
     if task.get("task") not in DEVELOPMENT_WRITE_TASKS or proposal.get("outcome") != "no_change":
         return no("not a no_change Result of a development task")
     try:
-        fork_publish.check_proposal(proposal, record, task, allow_no_change=True)
-    except (fork_publish.PublishRejected, schemas.SchemaError) as error:
+        fork_push.check_proposal(proposal, record, task, allow_no_change=True)
+    except (fork_push.PushRejected, schemas.SchemaError) as error:
         return no(f"proposal check: {error}")
     if policy.get("read_only"):
         return no("policy is read-only")
@@ -465,8 +463,8 @@ def publish(*, record: dict, task: dict, api: Api, policy: dict, now: str,
     # newer attempt (that run is not rerun again), or a run on the head is
     # in progress on a later attempt (a rerun of a run that held a failed
     # job), and no other completed run on the head still holds a failed job:
-    # an earlier attempt of this publication that reran only some of the
-    # runs is completed by rerunning the others. Another run still in
+    # an earlier request that reran only some of the runs is completed by
+    # rerunning the others. Another run still in
     # progress (a fresh or unrelated workflow) does not hold the failed jobs
     # back: the completed failed runs are rerun.
     if newer:
@@ -482,8 +480,7 @@ def publish(*, record: dict, task: dict, api: Api, policy: dict, now: str,
                         rerun={"status": "nothing_to_rerun", "runs": []})
     receipt = request(api, fork, head, runs, sleep=sleep)
     reason_ids = [str(record.get("last_ci_evidence_id") or "no-ci-evidence"),
-                  f"work:{task_key or task.get('revision')}",
-                  f"publish-attempt:{fork_publish.dispatched_attempt()}"]
+                  f"work:{task_key or task.get('revision')}"]
     op = operation(record, head, runs, reason_ids, policy, now)
     if receipt["status"] == "rerun":
         op = recovery.fold_receipt(op, external_ids=attempt_ids(receipt["runs"]),
@@ -672,7 +669,6 @@ def main(argv: list[str] | None = None) -> int:
         result = publish(record=_record(a.record),
                          task=json.loads(a.task.read_text()),
                          api=Api(token=token, reader=collect.Api()), policy=policy, now=now)
-        result["attempt"] = fork_publish.dispatched_attempt()
         code = {"no_change": 0, "infra_error": 3}.get(result["status"], 1)
     a.out.parent.mkdir(parents=True, exist_ok=True)
     a.out.write_text(json.dumps(result, indent=2))

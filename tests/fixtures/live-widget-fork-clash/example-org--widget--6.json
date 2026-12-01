@@ -50,20 +50,14 @@
     "reminded_at": null,
     "requested_at": "2026-11-30T12:23:30.123169+00:00"
   },
-  "pending_publication": null,
   "phase": "provisioning",
   "plan_evidence_id": "plan-example-org--widget--6-r1",
   "prerequisite_ids": [],
   "previous_phase": null,
   "processed_pr_conversation_comment_ids": [],
-  "processed_publications": [
-    15377477242
-  ],
   "processed_review_comment_ids": [],
   "processed_review_ids": [],
   "project_id": "example-org--widget",
-  "proposal_artifact": null,
-  "publication_operation_id": null,
   "refresh": null,
   "release_acceptance": null,
   "retirement": null,
@@ -108,5 +102,8 @@
     "full_name": "example-org/widget",
     "repository_id": 483227586
   },
-  "upstream_pr": null
+  "upstream_pr": null,
+  "processed_results": [
+    15377477242
+  ]
 }

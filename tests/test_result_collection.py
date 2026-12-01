@@ -131,7 +131,7 @@ class TestCompletedWorkWaitsForItsResult(unittest.TestCase):
                 record = held(*spec)
                 for results, decision in (
                         ({graph(record): reading("in_progress")},
-                         "waiting for run 4242 to publish its Result"),
+                         "waiting for run 4242 to deliver its Result"),
                         ({}, "waiting: run 4242 of the task was not read, so a failure of the "
                              "pipeline is neither held nor released"),
                         (None, "waiting: run 4242 of the task was not read, so a failure of "
@@ -210,7 +210,10 @@ class TestCompletedWorkWaitsForItsResult(unittest.TestCase):
 
         def tick(publications, results):
             snapshot = reconcile.Snapshot({"c": copy.deepcopy(record)}, {}, {}, {}, {})
-            with contextlib.redirect_stderr(io.StringIO()):
+            # The controller reads the branch at the head the Result names.
+            with contextlib.redirect_stderr(io.StringIO()), mock.patch(
+                    "reconcile.collect.branch_head",
+                    return_value={"head": publications[0]["head"]} if publications else None):
                 return reconcile.tick(None, snapshot, policy=POLICY, now=T,
                                       publications=publications,
                                       pressure=capacity.Pressure(ok=False, reason="none"),
@@ -292,7 +295,7 @@ class TestTaskRunReadings(unittest.TestCase):
 
     def test_a_run_whose_artifact_a_record_holds_is_a_collected_result(self):
         """The collector does not download an artifact a record lists in
-        `processed_publications`: the task it left requested is decided at
+        `processed_results`: the task it left requested is decided at
         once, as for a publication collected in the tick, and not after the
         wait for a download that never comes."""
         record = held(*STATES[1])

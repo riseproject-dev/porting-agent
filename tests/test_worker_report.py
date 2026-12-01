@@ -261,53 +261,38 @@ class TestArtifact(unittest.TestCase):
 
 
 class TestEvidence(unittest.TestCase):
-    def test_the_head_a_publication_left_or_proposed(self):
-        """``head_after`` is the commit of a confirmed operation, of the one
-        the row names, or the candidate a publish-only retry read back; the
-        commit of a push that was not read back is only ``head_candidate``."""
-        verb = "record_publish_success"
-
-        def op(status, commit="c" * 40):
-            return {"kind": "branch_update", "status": status,
-                    "proposed": {"commit": commit, "changed_files": ["a"]}}
+    def test_the_head_a_push_left_or_proposed(self):
+        """``head_after`` is the head a ``pushed`` Result names, when the
+        controller read it on the branch (or read nothing, as a fold that
+        does not read the branch); a pushed head the controller did not find
+        there is only ``head_candidate``. A Result that pushed nothing has
+        neither."""
+        pushed = {"status": "pushed", "head": "c" * 40}
         cases = [
-            ({"status": "published", "operation": op("confirmed")}, None, "c" * 40, None),
-            ({"status": "uncertain", "operation": op("uncertain"), "candidate": "c" * 40},
-             None, None, "c" * 40),
-            ({"status": "uncertain", "operation": op("applying")}, None, None, "c" * 40),
-            ({"status": "uncertain", "candidate": "d" * 40}, None, None, "d" * 40),
-            ({"status": "published", "candidate": "d" * 40}, None, "d" * 40, None),
-            # A stale retry behind the confirmed operation of an earlier
-            # attempt: the row names that operation.
-            ({"status": "rejected", "failure_class": "stale"}, op("confirmed", "e" * 40),
-             "e" * 40, None),
-            ({"status": "published", "operation": op("confirmed")}, None, None, None),
+            ("record_pushed_patch", pushed, "c" * 40, None),
+            ("record_pushed_patch", dict(pushed, branch_head="c" * 40), "c" * 40, None),
+            ("reject_pushed_patch", pushed, "c" * 40, None),
+            ("record_pushed_revision", pushed, "c" * 40, None),
+            ("reject_pushed_revision", pushed, "c" * 40, None),
+            ("record_pushed_patch", dict(pushed, branch_head="d" * 40), None, "c" * 40),
+            ("record_pushed_patch", {"status": "push_failed", "head": "c" * 40}, None, None),
+            ("record_pushed_patch", {"status": "rejected", "failure_class": "stale"}, None, None),
+            # No other row records a pushed head.
+            ("request_ci_rerun", pushed, None, None),
         ]
-        # The same for a revision retry: its Result is rejected, and the
-        # confirmed operation of the earlier attempt is the head it left.
-        revision = "record_revision_publish_success"
-        stale = {"status": "rejected", "failure_class": "stale"}
-        self.assertEqual((worker_report.head_after(stale, revision, op("confirmed", "e" * 40)),
-                          worker_report.head_candidate(stale, revision, op("confirmed", "e" * 40))),
-                         ("e" * 40, None))
-        self.assertEqual((worker_report.head_after(stale, revision, op("uncertain", "e" * 40)),
-                          worker_report.head_candidate(stale, revision, op("uncertain", "e" * 40))),
-                         (None, "e" * 40))
-        for index, (outcome, named, after, candidate) in enumerate(cases):
-            row = "request_ci_rerun" if index == len(cases) - 1 else verb
+        for index, (row, outcome, after, candidate) in enumerate(cases):
             with self.subTest(case=index):
-                self.assertEqual((worker_report.head_after(outcome, row, named),
-                                  worker_report.head_candidate(outcome, row, named)),
+                self.assertEqual((worker_report.head_after(outcome, row),
+                                  worker_report.head_candidate(outcome, row)),
                                  (after, candidate))
 
     def test_the_evidence_is_cleaned_and_passes_the_store(self):
         rec = {"contribution_id": CID, "revision": 3}
-        outcome = {"status": "published", "task": task(), "publication_artifact_id": 9,
+        outcome = {"status": "pushed", "task": task(), "publication_artifact_id": 9,
                    "worker_report": report(summary=f"used {TOKEN} by mistake"),
-                   "operation": {"status": "confirmed",
-                                 "proposed": {"commit": "c" * 40, "changed_files": ["a"]}}}
+                   "head": "c" * 40, "changed_files": ["a"]}
         evidence = worker_report.evidence(rec, copy.deepcopy(outcome),
-                                          verb="record_publish_success",
+                                          verb="record_pushed_patch",
                                           now="2026-11-23T00:00:00+00:00", policy={}, run="77")
         self.assertEqual(evidence["evidence_id"], "report-example--proj--12-r3-77")
         self.assertEqual((evidence["data"]["head_before"], evidence["data"]["head_after"],
@@ -320,11 +305,11 @@ class TestEvidence(unittest.TestCase):
         # never loses it silently.
         self.assertIsNone(worker_report.evidence(
             rec, dict(outcome, worker_report=None, task=task(history=False)),
-            verb="record_publish_success", now="2026-11-23T00:00:00+00:00", policy={},
+            verb="record_pushed_patch", now="2026-11-23T00:00:00+00:00", policy={},
             run="77"))
         with self.assertRaisesRegex(worker_report.ReportError, "no report.json"):
             worker_report.evidence(rec, dict(outcome, worker_report=None),
-                                   verb="record_publish_success",
+                                   verb="record_pushed_patch",
                                    now="2026-11-23T00:00:00+00:00", policy={}, run="77")
 
 
@@ -335,7 +320,7 @@ class TestEvidence(unittest.TestCase):
                    "worker_report": report(),
                    "operation": {"status": "confirmed",
                                  "proposed": {"commit": "c" * 40, "changed_files": ["a"]}}}
-        kwargs = {"verb": "record_publish_success", "now": "2026-11-23T00:00:00+00:00",
+        kwargs = {"verb": "record_pushed_patch", "now": "2026-11-23T00:00:00+00:00",
                   "policy": {}, "run": "77"}
         evidence = worker_report.evidence({"contribution_id": CID, "revision": 3},
                                           copy.deepcopy(outcome), **kwargs)

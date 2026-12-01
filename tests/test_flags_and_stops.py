@@ -130,15 +130,13 @@ class TestCommandsByTheTable(unittest.TestCase):
                               ("development", "development.fix_needed"),
                               ("upstream_review", "upstream_review.fix_needed")):
             record = running(phase)
-            record["pending_publication"] = {"worker_run_id": "5", "attempts": 1, "last_reason": "x",
-                                             "next_attempt_at": NOW, "exhausted": False}
             with self.subTest(phase=phase):
                 out = apply_command(record, commands.parse('/upstreaming pause reason="later"'))
                 self.assertEqual(out.event["kind"], "pause")
                 self.assertEqual(engine.state_key(out.record), target)
-                self.assertEqual((out.record["active_task"], out.record["pending_publication"],
+                self.assertEqual((out.record["active_task"],
                                   out.record["paused_reason"], out.record["paused_by"]),
-                                 (None, None, "later", "human"))
+                                 (None, "later", "human"))
                 self.assertEqual(out.record["revision"], record["revision"])
                 # The resume bumps the revision; the state is the one where a task is due.
                 resumed = apply_command(out.record, commands.parse(
@@ -288,11 +286,10 @@ class TestPauseMask(unittest.TestCase):
                 output = tick(paused, [publication(record, name)], capacity_ok=True)
                 after = final(output, paused)
                 self.assertEqual(output.report["requested_effects"], [])
-                self.assertEqual(output.report["publication_retries"], [])
                 self.assertEqual(after["budget"], paused["budget"])
                 self.assertEqual([e["kind"] for e in events(output)], ["record_late_effect"])
-                self.assertEqual(dict(after, processed_publications=[]),
-                                 dict(paused, processed_publications=[]))
+                self.assertEqual(dict(after, processed_results=[]),
+                                 dict(paused, processed_results=[]))
         # Not paused, the same state requests a task.
         resumed = apply_command(paused, commands.parse(
             f"/upstreaming resume revision={paused['revision']} reason=go")).record
@@ -610,13 +607,11 @@ class TestControllerStops(unittest.TestCase):
                                            "head_repository_id": 2, "head_ref": "riscv64",
                                            "head_sha": "a" * 40, "base_ref": "main",
                                            "registered_by": OWNER},
-                              pending_publication={"worker_run_id": "5", "attempts": 1,
-                                                   "last_reason": "x", "next_attempt_at": NOW,
-                                                   "exhausted": False})
+                              active_task=running("upstream_review")["active_task"])
         evs = [r for k, r in self.identity_tick(record).staged if k == "events"]
         recs = [r for k, r in self.identity_tick(record).staged if k == "contributions"]
         self.assertEqual([e["kind"] for e in evs], ["pause_on_identity_change"])
-        self.assertEqual((engine.state_key(recs[-1]), recs[-1]["pending_publication"],
+        self.assertEqual((engine.state_key(recs[-1]), recs[-1]["active_task"],
                           recs[-1]["paused_by"]), ("upstream_review.fix_needed", None, "controller"))
 
 

@@ -53,24 +53,11 @@
   "paused_reason": null,
   "pending_feedback_evidence_ids": [],
   "pending_human_action": null,
-  "pending_publication": null,
   "phase": "development",
   "plan_evidence_id": "plan-sample-dev--widget--3-r9",
   "prerequisite_ids": [],
   "previous_phase": null,
   "processed_pr_conversation_comment_ids": [],
-  "processed_publications": [
-    14837588488,
-    14858093356,
-    14880039119,
-    14937222730,
-    14940999709,
-    14945433097,
-    14963387195,
-    14968023347,
-    15010175791,
-    15033713342
-  ],
   "processed_review_comment_ids": [
     4680087010,
     4680099837,
@@ -78,14 +65,6 @@
   ],
   "processed_review_ids": [],
   "project_id": "sample-dev--widget",
-  "proposal_artifact": {
-    "artifact_id": 15009277912,
-    "digest": "sha256:3b39067489e1c5fa396e0361a6d63aa7f6e18d0aecdda479dedf318301cddc2b",
-    "name": "claim-8172724952674bb1fc4d464db6fcdf38b6881b45a378b3a62cbd5b60d5a9c3fd-porting-out",
-    "outcome": "published",
-    "run_id": "45577808226"
-  },
-  "publication_operation_id": "op-dfcb792cea12024ef800b17d",
   "refresh": null,
   "release_acceptance": null,
   "retirement": null,
@@ -128,5 +107,17 @@
     "full_name": "sample-dev/widget",
     "repository_id": 1468806020
   },
-  "upstream_pr": null
+  "upstream_pr": null,
+  "processed_results": [
+    14837588488,
+    14858093356,
+    14880039119,
+    14937222730,
+    14940999709,
+    14945433097,
+    14963387195,
+    14968023347,
+    15010175791,
+    15033713342
+  ]
 }

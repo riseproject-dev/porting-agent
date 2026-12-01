@@ -29,7 +29,7 @@ flowchart LR
 |:------|:-------------|:-----|
 | Request | An issue labelled `upstreaming-request` is parsed and frozen. | [Requests]({{ '/pipeline/requests/' | relative_url }}) |
 | Planning | The planner researches the project and returns a plan that trusted code verifies. | [Planning]({{ '/pipeline/planning/' | relative_url }}), [Contribution Guidelines]({{ '/pipeline/contribution-guidelines/' | relative_url }}) |
-| Development | The worker proposes a bounded patch on a fork, reproduced in the `riscv64` image, and reviews it with fresh reviewers before trusted code publishes it. | [Development]({{ '/pipeline/development/' | relative_url }}) |
+| Development | The worker proposes a bounded patch on a fork, reproduced in the `riscv64` image, and reviews it with fresh reviewers; its run pushes the commits to the fork, and trusted checks on the pushed commits decide whether the controller accepts them. | [Development]({{ '/pipeline/development/' | relative_url }}) |
 | Reports and History | Each task reports what it tried, and a later task reads that history. | [Reports and History]({{ '/pipeline/history/' | relative_url }}) |
 | Submission | A human requests submission; trusted workflows prepare the upstream branch and a package. | [Submission and Handoff]({{ '/pipeline/submission/' | relative_url }}) |
 | Upstream review and release | The controller observes the upstream PR and its review. Once merged, it waits for the release: PyPI coverage of a recorded contract, else the first PyPI release of the project's distributions, or, for a project with none, the first GitHub release of the upstream repository, that contains the merge and has a linux riscv64 wheel or asset. | [Transition Engine]({{ '/state-machine/engine/' | relative_url }}#upstream-review-and-release) |
@@ -40,8 +40,8 @@ Each contribution has a fork of its own in `riseproject-upstreaming`, one per up
 
 | Branch | Purpose | Written by |
 |:-------|:--------|:-----------|
-| `riscv64-dev` | Development. Fork provisioning creates it from the frozen base. A worker task, the development PR, its CI, and head observation use it. Nothing changes it for upstreaming. | Fork provisioning and the worker's publication |
-| `riscv64` | The head of the upstream pull request. | The handoff workflow, and in upstream review the worker's publication of a revision task |
+| `riscv64-dev` | Development. Fork provisioning creates it from the frozen base. A worker task, the development PR, its CI, and head observation use it. Nothing changes it for upstreaming. | Fork provisioning and the push job of a worker run |
+| `riscv64` | The head of the upstream pull request. | The handoff workflow, and in upstream review the push job of a revision task's worker run |
 
 The development PR is `riscv64-dev` into the fork's branch named like the upstream base (`upstream.base_ref`, for example `main` or `master`), so the project's `pull_request` branch filters match it. The pipeline never writes that branch.
 

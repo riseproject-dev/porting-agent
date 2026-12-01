@@ -1513,11 +1513,8 @@ class TestLockedWait(unittest.TestCase):
         # submission is reviewed and built.
         self.assertEqual(world.state, "development.agent_running")
         world.record = take(
-            world.record, "record_publish_success", policy=world.policy, now=T0,
-            facts={"result_published"}, values={
-                "proposal_artifact": {"artifact_id": 1,
-                                      "name": "n", "digest": "sha256:" + "0" * 64, "run_id": "1"},
-                "publication_operation_id": "op-x"}).record
+            world.record, "record_pushed_patch", policy=world.policy, now=T0,
+            facts={"patch_pushed"}).record
         out = world.tick(at(31))
         self.assertEqual(world.state, "handoff.awaiting_submission", world.kinds(out))
         out = world.tick(at(32), comments=[comment(
@@ -2681,15 +2678,15 @@ class TestUpstreamBranchWithGit(unittest.TestCase):
     `riscv64-dev` is only read."""
 
     def setUp(self):
-        import fork_publish
+        import fork_push
         from tests.helpers import commit_files, contribution, git, init_repo
 
         self.git, self.commit_files = git, commit_files
         self.tmp = tempfile.TemporaryDirectory()
         root = Path(self.tmp.name)
-        self.saved = (fork_publish.URL_TEMPLATE, list(fork_publish.TEST_EXTRA_CONFIG))
-        fork_publish.URL_TEMPLATE = f"file://{root}/{{}}.git"
-        fork_publish.TEST_EXTRA_CONFIG[:] = ["-c", "protocol.file.allow=always"]
+        self.saved = (fork_push.URL_TEMPLATE, list(fork_push.TEST_EXTRA_CONFIG))
+        fork_push.URL_TEMPLATE = f"file://{root}/{{}}.git"
+        fork_push.TEST_EXTRA_CONFIG[:] = ["-c", "protocol.file.allow=always"]
         self.work = init_repo(root / "work")
         self.base = commit_files(self.work, {"setup.py": "a\n", "ci.yml": "jobs: []\n"}, msg="base")
         self.bare = root / "riseproject-upstreaming/proj.git"
@@ -2703,9 +2700,9 @@ class TestUpstreamBranchWithGit(unittest.TestCase):
         self.fork_prs: list[dict] = []
 
     def tearDown(self):
-        import fork_publish
-        fork_publish.URL_TEMPLATE, extra = self.saved
-        fork_publish.TEST_EXTRA_CONFIG[:] = extra
+        import fork_push
+        fork_push.URL_TEMPLATE, extra = self.saved
+        fork_push.TEST_EXTRA_CONFIG[:] = extra
         self.tmp.cleanup()
 
     def development(self, *commits):
@@ -2876,8 +2873,8 @@ class TestUpstreamBranchWithGit(unittest.TestCase):
 
         def push(work, args, auth):
             events.append("push")
-            import fork_publish
-            return handoff._git(work, "push", "--porcelain", fork_publish._url("riseproject-upstreaming/proj"),
+            import fork_push
+            return handoff._git(work, "push", "--porcelain", fork_push._url("riseproject-upstreaming/proj"),
                                 *args, check=False, env=auth)
 
         def lease(_api, _name, ref):
@@ -2974,7 +2971,7 @@ class TestUpstreamBranchWithGit(unittest.TestCase):
     def test_the_token_never_reaches_a_command_line(self):
         import subprocess as sp
 
-        import fork_publish
+        import fork_push
         approved = self.development(("Build riscv64", {"setup.py": "b\n"}))
         mbox = self.reviewed_series(approved, "Build riscv64 wheels")
         state, op, _checked = self.state(approved, mbox)
@@ -2984,9 +2981,9 @@ class TestUpstreamBranchWithGit(unittest.TestCase):
             calls.append((argv, kwargs.get("env") or {}))
             return real(argv, *args, **kwargs)
 
-        with mock.patch.object(fork_publish.subprocess, "run", run):
+        with mock.patch.object(fork_push.subprocess, "run", run):
             self.build(state, op, mbox)
-        secret = fork_publish._auth_env("t")["GIT_CONFIG_VALUE_0"]
+        secret = fork_push._auth_env("t")["GIT_CONFIG_VALUE_0"]
         self.assertTrue(calls)
         self.assertFalse([argv for argv, _ in calls if any("extraheader" in a or secret in a for a in argv)])
         pushes = [argv for argv, env in calls if "push" in argv]
@@ -3003,19 +3000,19 @@ class TestUpstreamBranchWithGit(unittest.TestCase):
         """The workflow's series step rebuilds and checks the series without
         any token; after the mint the branch step only verifies the digest,
         head, and tree and pushes, fetching nothing."""
-        import fork_publish
+        import fork_push
         approved = self.development(("Build riscv64", {"setup.py": "b\n"}),
                                     ("Test riscv64", {"setup.py": "c\n"}))
         mbox = self.reviewed_series(approved, "Build riscv64 wheels", "Test riscv64 wheels")
         state, op, checked = self.state(approved, mbox)
         work = self.root / "prepared"
-        real_auth = fork_publish._auth_env
+        real_auth = fork_push._auth_env
 
         def anonymous(token):
             self.assertIsNone(token)
             return real_auth(token)
 
-        with mock.patch("fork_publish._auth_env", anonymous):
+        with mock.patch("fork_push._auth_env", anonymous):
             out = handoff.check_upstream_series(state, op["operation_id"], policy=policy(),
                                                 series=mbox, workdir=work)
         self.assertEqual(out, {"head": checked["head"], "needs_ci": False})
@@ -3025,7 +3022,7 @@ class TestUpstreamBranchWithGit(unittest.TestCase):
             self.build_prepared(state, op, mbox + b"x", work)
         with self.assertRaisesRegex(handoff.HandoffError, "not prepared"):
             self.build_prepared(state, op, mbox, self.root / "nothing")
-        with mock.patch("fork_publish.rebuild", side_effect=AssertionError("fetched")):
+        with mock.patch("fork_push.rebuild", side_effect=AssertionError("fetched")):
             result = self.build_prepared(state, op, mbox, work)
         self.assertEqual((result["clean_head"], self.branch()), (checked["head"], checked["head"]))
 

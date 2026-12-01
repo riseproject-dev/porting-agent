@@ -221,7 +221,7 @@ class TestControllerMigratesByItself(unittest.TestCase):
         self.assertEqual(report["record_migration"], {"written": report["written"]})
         # A migration-only tick launches nothing.
         for key in ("requested_effects", "task_launches", "provision_requests",
-                    "publication_retries", "dev_pr_requests", "handoff_requests"):
+                    "dev_pr_requests", "handoff_requests"):
             self.assertEqual(report[key], [], key)
         changed = sorted(line.strip() for line in git(
             self.repo, "status", "--porcelain", "--untracked-files=all").split("\n"))
@@ -327,8 +327,7 @@ class TestMigratedRecordUnderTheOrdinaryController(unittest.TestCase):
                 self.assertEqual(output.report["requested_effects"], [])
                 self.assertEqual(output.report["task_launches"], [])
                 self.assertEqual(output.report["controller"]["selected"], [])
-                for key in ("provision_requests", "dev_pr_requests",
-                            "publication_retries"):
+                for key in ("provision_requests", "dev_pr_requests"):
                     self.assertEqual(output.report[key], [], key)
 
     def test_no_task_is_ever_selected_for_the_gate(self):
@@ -606,9 +605,9 @@ class TestMigratedRecordUnderTheOrdinaryController(unittest.TestCase):
                 output = self.tick(record, publications=[publication])
                 after = self.final(output, record)
                 self.assertEqual(self.events(output), ["record_late_effect"])
-                self.assertEqual(dict(after, processed_publications=[]),
-                                 dict(record, processed_publications=[]))
-                self.assertIn(14760000001, after["processed_publications"])
+                self.assertEqual(dict(after, processed_results=[]),
+                                 dict(record, processed_results=[]))
+                self.assertIn(14760000001, after["processed_results"])
                 self.assertEqual(output.report["requested_effects"], [])
 
     def test_observation_leaves_other_handoff_states_alone(self):

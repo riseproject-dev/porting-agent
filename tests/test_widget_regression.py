@@ -137,7 +137,7 @@ class TestThePauseHoldsTheHead(unittest.TestCase):
                          (engine.Refusal.GUARD_UNMET, lc.DEVELOPMENT_PR_RECORDED))
         # ... and the controller opens the PR of the observed head first,
         # from the report of the task that pushed it.
-        self.assertEqual(controller.published_head_without_pr(resumed.record, {}, HEAD), HEAD)
+        self.assertEqual(controller.pushed_head_without_pr(resumed.record, {}, HEAD), HEAD)
         reasons, digest = controller.development_pr_reasons(
             resumed.record, HEAD, {report()["evidence_id"]: report()})
         self.assertEqual(reasons, [rec["plan_evidence_id"], report()["evidence_id"]])
@@ -145,7 +145,7 @@ class TestThePauseHoldsTheHead(unittest.TestCase):
 
     def test_a_head_on_the_base_opens_no_pr(self):
         rec = self.paused_before_the_head_change()
-        self.assertIsNone(controller.published_head_without_pr(rec, {}, BASE))
+        self.assertIsNone(controller.pushed_head_without_pr(rec, {}, BASE))
 
 
 class TestTheLiveRecordHeals(unittest.TestCase):

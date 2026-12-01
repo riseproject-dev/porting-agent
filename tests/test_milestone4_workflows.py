@@ -187,7 +187,7 @@ class TestPlannerSecurityAndContinuation(unittest.TestCase):
 
     def test_worker_and_planner_continue_controller_explicitly(self):
         expectations = {
-            "worker": {"safe_outputs", "publish"},
+            "worker": {"safe_outputs", "push"},
             "planner": {"safe_outputs", "record", "notify"},
         }
         for name, needs in expectations.items():
@@ -214,12 +214,10 @@ class TestPlannerSecurityAndContinuation(unittest.TestCase):
                 "Reproduction Image",
                 "Fork Provisioning",
                 "Development PR",
-                "Publish Retry",
                 "Handoff",
             },
         )
-        self.assertIn('workflows="planner.lock.yml worker.lock.yml publish-retry.yml"',
-                      controller_text)
+        self.assertIn('workflows="planner.lock.yml worker.lock.yml"', controller_text)
         self.assertIn("actions/workflows/$workflow/runs?per_page=100", controller_text)
         self.assertIn("scripts/artifact_index.sh porting-publication", controller_text)
         self.assertIn('gh workflow run "$workflow"', controller_text)

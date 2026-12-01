@@ -157,10 +157,6 @@ class TestWorkflowContracts(unittest.TestCase):
                 self.assertIn("            in/inputs.json\n", text)
                 for script in run_scripts(src):
                     self.assertNotIn("${{ inputs.", script)
-        retry = (WORKFLOWS / "publish-retry.yml").read_text()
-        self.assertIn("python -m run_result", retry)
-        self.assertIn("--inputs ../prev/inputs.json", retry)
-        self.assertIn("            in/inputs.json\n", retry)
 
     def test_worker_brackets_untrusted_output_with_stop_commands(self):
         worker = source("worker")
@@ -249,8 +245,8 @@ class TestWorkflowContracts(unittest.TestCase):
             "to that same list",
         ):
             self.assertIn(required, text)
-        publish = worker["jobs"]["publish"]
-        self.assertNotIn("environment", publish)
+        push = worker["jobs"]["push"]
+        self.assertNotIn("environment", push)
         for boundary in (worker["pre-agent-steps"], worker["jobs"].get("safe_outputs") or {}):
             self.assertNotIn(
                 "${{ secrets.RISEPROJECT_UPSTREAMING_APP_PRIVATE_KEY }}", str(boundary)
@@ -286,12 +282,9 @@ class TestWorkflowContracts(unittest.TestCase):
         `actions: write` alone, only when the rerun applies, and is handed to
         the rerun step only."""
         cases = {
-            "worker.lock.yml": (workflow("worker.lock.yml")["jobs"]["publish"]["steps"],
+            "worker.lock.yml": (workflow("worker.lock.yml")["jobs"]["push"]["steps"],
                                 "steps.result.outputs.rerun == 'true'",
                                 "${{ steps.result.outputs.rerun_fork }}", "ci_rerun publish"),
-            "publish-retry.yml": (workflow("publish-retry.yml")["jobs"]["publish"]["steps"],
-                                  "steps.result.outputs.rerun == 'true'",
-                                  "${{ steps.result.outputs.rerun_fork }}", "ci_rerun publish"),
             "dev-pr.yml": (workflow("dev-pr.yml")["jobs"]["create"]["steps"],
                            "steps.target.outputs.kind == 'ci_rerun'",
                            "${{ steps.target.outputs.fork_name }}", "ci_rerun operation"),
@@ -311,14 +304,10 @@ class TestWorkflowContracts(unittest.TestCase):
                 self.assertEqual(users[0]["if"], condition)
                 self.assertIn(command, users[0]["run"])
         # The preflight that decides the rerun runs before any token.
-        for name, steps in (("worker.lock.yml", cases["worker.lock.yml"][0]),
-                            ("publish-retry.yml", cases["publish-retry.yml"][0])):
-            result = next(s for s in steps if s.get("id") == "result")
-            self.assertIn("python -m ci_rerun preflight", result["run"], name)
-            self.assertNotIn("UPSTREAMING_FORK_TOKEN", json.dumps(result.get("env") or {}))
-        # The publish-only retry no longer rejects a held no_change Result.
-        retry = next(s for s in cases["publish-retry.yml"][0] if s.get("id") == "result")
-        self.assertIn('status:"no_change"', retry["run"])
+        result = next(s for s in cases["worker.lock.yml"][0] if s.get("id") == "result")
+        self.assertIn("python -m ci_rerun preflight", result["run"])
+        self.assertNotIn("UPSTREAMING_FORK_TOKEN", json.dumps(result.get("env") or {}))
+        self.assertIn('status:"no_change"', result["run"])
         text = (WORKFLOWS / "controller.yml").read_text()
         # The receipts of both workflows that execute a rerun are collected,
         # from the artifact index, each run confirmed by a direct read.
@@ -452,19 +441,19 @@ class TestWorkflowContracts(unittest.TestCase):
 
     def test_the_rewrite_task_is_checked_without_a_token(self):
         worker = workflow("worker.lock.yml")
-        publish = worker["jobs"]["publish"]
-        step = next(s for s in publish["steps"] if s.get("id") == "result")
+        push = worker["jobs"]["push"]
+        step = next(s for s in push["steps"] if s.get("id") == "result")
         run = step["run"]
         start = run.index("submission_rewrite")
-        self.assertIn('echo "publish=false"', run[start:run.index("python -m submission check")])
+        self.assertIn('echo "push=false"', run[start:run.index("python -m submission check")])
         # The step's token reads the Result only; the checks run without it.
         self.assertIn("unset GH_TOKEN", run[start:run.index("python -m submission check")])
         self.assertIn("python -m submission check-rewrite", run[start:])
         # An artifact that cannot be read is a task without a usable Result.
         self.assertIn('status:"rejected", failure_class:"validation"', run[start:])
-        # The token step runs only for a publication, which a rewrite never is.
-        token = next(s for s in publish["steps"] if s.get("id") == "fork-token")
-        self.assertEqual(token["if"], "steps.result.outputs.publish == 'true'")
+        # The token step runs only for a push, which a rewrite never is.
+        token = next(s for s in push["steps"] if s.get("id") == "push-token")
+        self.assertEqual(token["if"], "steps.result.outputs.push == 'true'")
 
     def test_controller_collects_handoff_receipts_from_main_only(self):
         text = (WORKFLOWS / "controller.yml").read_text()
@@ -549,7 +538,7 @@ class TestWorkflowContracts(unittest.TestCase):
 
     def test_native_workers_explicitly_dispatch_controller_after_terminal_jobs(self):
         expectations = {
-            "worker": {"safe_outputs", "publish"},
+            "worker": {"safe_outputs", "push"},
             "planner": {"safe_outputs", "record", "notify"},
         }
         for profile, needs in expectations.items():
@@ -569,7 +558,6 @@ class TestWorkflowContracts(unittest.TestCase):
         paths = [
             WORKFLOWS / "provision.yml",
             WORKFLOWS / "dev-pr.yml",
-            WORKFLOWS / "publish-retry.yml",
             WORKFLOWS / "worker.md",
             WORKFLOWS / "handoff.yml",
         ]
@@ -602,45 +590,18 @@ class TestWorkflowContracts(unittest.TestCase):
 
     def test_controller_does_not_download_a_publication_a_record_already_holds(self):
         """The 100 newest runs of each workflow are listed, and an artifact
-        that a record lists in `processed_publications` is neither downloaded
+        that a record lists in `processed_results` is neither downloaded
         nor verified again: the run is written to `.processed`, which the
-        reconciler reads as a collected Result. A publish-only retry is
-        always collected."""
+        reconciler reads as a collected Result."""
         text = (WORKFLOWS / "controller.yml").read_text()
-        self.assertIn("jq -r '.processed_publications[]?' .state/contributions/*.json", text)
+        self.assertIn("jq -r '(.processed_results // .processed_publications // [])[]'", text)
         skip = text.index('grep -qx "$id" "$RUNNER_TEMP/processed-publications"')
-        self.assertIn('[ "$workflow" != publish-retry.yml ]', text[skip - 120:skip])
+        self.assertNotIn("publish-retry", text)
         self.assertIn("publications/.processed", text[skip:skip + 200])
         self.assertLess(skip, text.index('gh api "/repos/$GITHUB_REPOSITORY/actions/artifacts/$id/zip" > "publications/$run/a.zip"'))
         # The inventory still lists the run.
         self.assertLess(text.index('printf \'%s\\n\' "$runs" >> publications/.inventory'), skip)
 
-    def test_controller_collects_the_result_of_a_publish_only_retry(self):
-        """A publish-only retry uploads its Result as `porting-publication`
-        with the task of the worker run it publishes and that run's id; the
-        controller collects it from completed runs on main that it
-        dispatched, and its trusted recovery reads the worker run."""
-        text = (WORKFLOWS / "controller.yml").read_text()
-        self.assertIn(
-            'workflows="planner.lock.yml worker.lock.yml publish-retry.yml"',
-            text)
-        self.assertIn("filter='&status=completed&branch=main&event=workflow_dispatch'", text)
-        self.assertIn('runs?per_page=100$filter"', text)
-        self.assertIn('worker_run=$(cat "publications/$run/worker-run-id"', text)
-        self.assertIn('--run-id "$worker_run"', text)
-        self.assertNotIn('--run-id "$run"', text)
-        retry = workflow("publish-retry.yml")
-        self.assertIn("workflow_dispatch", retry.get("on", retry.get(True)))
-        upload = next(step for step in retry["jobs"]["publish"]["steps"]
-                      if str(step.get("uses", "")).startswith("actions/upload-artifact"))
-        self.assertEqual(upload["if"], "always()")
-        self.assertEqual(upload["with"]["name"], "porting-publication")
-        for name in ("in/task.json", "in/outcome.json", "in/result.json", "in/proposal.json",
-                     "in/worker-run-id"):
-            self.assertIn(name, upload["with"]["path"].split())
-        launch = workflow("controller.yml")
-        self.assertIn("gh workflow run publish-retry.yml --repo \"$GITHUB_REPOSITORY\" --ref main",
-                      str(launch))
 
     def test_controller_keeps_its_http_cache_in_actions_cache(self):
         """The reconcile job restores and saves the HTTP cache with the stock
@@ -670,12 +631,11 @@ class TestWorkflowContracts(unittest.TestCase):
 
     @unittest.skipUnless(shutil.which("unzip") and shutil.which("jq"), "unzip and jq needed")
     def test_collector_drops_a_worker_run_id_from_planner_and_worker_artifacts(self):
-        """Only a publish-only retry names the worker run it publishes: a
-        `worker-run-id` file in a planner or worker artifact is
-        deleted, so the Result is the Result of the run that uploaded it."""
+        """A `worker-run-id` file in a planner or worker artifact is deleted,
+        so the Result is the Result of the run that uploaded it."""
         steps = workflow("controller.yml")["jobs"]["reconcile"]["steps"]
         script = next(step["run"] for step in steps if str(step.get("name", "")).startswith(
-            "Collect verified planner, worker, and publish-only retry outcomes"))
+            "Collect verified planner and worker outcomes"))
         with tempfile.TemporaryDirectory() as tmp:
             tmp = Path(tmp)
             bundle = tmp / "artifact.zip"
@@ -736,20 +696,19 @@ class TestWorkflowContracts(unittest.TestCase):
                 "Reproduction Image",
                 "Fork Provisioning",
                 "Development PR",
-                "Publish Retry",
                 "Handoff",
             },
         )
         self.assertIn("workflow_run", controller["jobs"]["filter"]["if"])
-        for name in ("provision.yml", "dev-pr.yml", "publish-retry.yml", "handoff.yml"):
+        for name in ("provision.yml", "dev-pr.yml", "handoff.yml"):
             continuation = workflow(name)["jobs"]["continuation"]
             self.assertEqual(continuation["if"], "always()")
             self.assertIn("gh workflow run controller.yml", str(continuation))
 
     def test_development_writers_do_not_wait_for_environment_review(self):
         worker = source("worker")
-        self.assertNotIn("environment", worker["jobs"]["publish"])
-        for name in ("provision.yml", "publish-retry.yml", "dev-pr.yml", "handoff.yml"):
+        self.assertNotIn("environment", worker["jobs"]["push"])
+        for name in ("provision.yml", "dev-pr.yml", "handoff.yml"):
             data = workflow(name)
             for job in data["jobs"].values():
                 self.assertNotIn("environment", job, name)
@@ -848,7 +807,7 @@ class TestWorkflowContracts(unittest.TestCase):
     def test_the_collector_tells_the_reconciler_what_it_cannot_collect(self):
         steps = workflow("controller.yml")["jobs"]["reconcile"]["steps"]
         collect = next(s for s in steps if s.get("name", "").startswith(
-            "Collect verified planner, worker, and publish-only retry"))
+            "Collect verified planner and worker outcomes"))
         script = collect["run"]
         for reason in ("ambiguous", "download_failed", "rejected"):
             self.assertIn(f'uncollected "$run" {reason}', script)
@@ -874,9 +833,6 @@ class TestWorkflowContracts(unittest.TestCase):
             ],
             "Launch durable fork provisioning operations": [
                 (".provision_requests[]", report["provision_requests"]),
-            ],
-            "Launch due publication retries": [
-                (".publication_retries[]", report["publication_retries"]),
             ],
             "Launch durable development PR operations": [
                 (".dev_pr_requests[]", report["dev_pr_requests"]),
@@ -979,7 +935,6 @@ class TestWorkflowContracts(unittest.TestCase):
                 "image.yml",
                 "provision.yml",
                 "dev-pr.yml",
-                "publish-retry.yml",
                 "handoff.yml",
             },
         )
@@ -999,7 +954,7 @@ class TestWorkflowContracts(unittest.TestCase):
             launches,
             {
                 "controller.yml",
-                "provision.yml", "dev-pr.yml", "publish-retry.yml",
+                "provision.yml", "dev-pr.yml",
                 "handoff.yml",
             },
         )
@@ -1280,38 +1235,40 @@ class TestHistoryAndReports(unittest.TestCase):
         schema = json.loads((ROOT / "schemas" / "worker_report.schema.json").read_text())
         self.assertIn("larger than 32 KiB (32768 bytes) as written", schema["description"])
 
-    def test_the_publish_jobs_check_and_keep_the_report(self):
+    def test_the_push_job_checks_and_keeps_the_report(self):
         worker = (WORKFLOWS / "worker.md").read_text()
         self.assertIn('--report ../in/report.json "${log_args[@]}" --out ../in/worker-gate.json', worker)
         self.assertEqual(worker.count("--report ../in/report.json"), 4)
-        for name in ("worker.lock.yml", "publish-retry.yml"):
+        for name in ("worker.lock.yml",):
             with self.subTest(workflow=name):
                 jobs = workflow(name)["jobs"]
                 # The summary of the review loop is posted once after the
                 # push, with the fork token and no retry.
-                post = next(s for s in jobs["publish"]["steps"] if s.get("name") ==
+                post = next(s for s in jobs["push"]["steps"] if s.get("name") ==
                             "Post the review loop summary on the pushed commit")
                 self.assertIs(post["continue-on-error"], True)
                 self.assertIn("python -m review_loop comment", post["run"])
                 self.assertEqual(set(post["env"]), {"UPSTREAMING_FORK_TOKEN"})
-                upload = next(s for s in jobs["publish"]["steps"]
+                upload = next(s for s in jobs["push"]["steps"]
                               if s.get("with", {}).get("name") == "porting-publication")
                 self.assertIn("in/report.json", upload["with"]["path"].split())
         self.assertIn('worker_report.read(path.parent / "report.json")',
                       (ROOT / "reconcile.py").read_text())
 
-    def test_the_publish_jobs_answer_addressed_feedback_with_a_pull_request_token(self):
-        for name in ("worker.lock.yml", "publish-retry.yml"):
+    def test_the_push_job_answers_addressed_feedback_with_a_pull_request_token(self):
+        for name in ("worker.lock.yml",):
             with self.subTest(workflow=name):
-                steps = workflow(name)["jobs"]["publish"]["steps"]
+                steps = workflow(name)["jobs"]["push"]["steps"]
                 ids = [s.get("id") for s in steps]
-                push = next(s for s in steps if s.get("id") == "push")
-                # The gate is a confirmed `published` outcome of a task that
-                # carried review feedback, read after the push and nowhere else.
-                self.assertIn('= published', push["run"])
+                push = next(s for s in steps if s.get("id") == "check")
+                # The gate is an accepted `pushed` outcome of a task that
+                # carried review feedback, read after the checks and nowhere
+                # else.
+                self.assertIn('= pushed', push["run"])
+                self.assertIn('= accepted', push["run"])
                 self.assertIn('select(.kind == "human_relay")', push["run"])
                 self.assertIn('respond=true', push["run"])
-                gate = "steps.push.outputs.respond == 'true'"
+                gate = "steps.check.outputs.respond == 'true'"
                 token = next(s for s in steps if s.get("id") == "response-token")
                 self.assertTrue(token["uses"].startswith("actions/create-github-app-token@"))
                 self.assertEqual(token["if"], gate)
@@ -1335,7 +1292,8 @@ class TestHistoryAndReports(unittest.TestCase):
                 self.assertIn("::warning::", respond["run"])
                 self.assertIn("GITHUB_STEP_SUMMARY", respond["run"])
                 self.assertTrue(respond["run"].rstrip().endswith("exit 0"))
-                self.assertLess(ids.index("push"), ids.index("response-token"))
+                self.assertLess(ids.index("push"), ids.index("check"))
+                self.assertLess(ids.index("check"), ids.index("response-token"))
                 self.assertLess(ids.index("response-token"), steps.index(respond))
                 upload = next(s for s in steps if s.get("with", {}).get("name") == "porting-publication")
                 self.assertIn("in/feedback-responses.json", upload["with"]["path"].split())
@@ -1348,7 +1306,7 @@ class TestHistoryAndReports(unittest.TestCase):
     def test_the_response_token_never_reaches_the_agent_job(self):
         lock = workflow("worker.lock.yml")
         self.assertNotIn("response-token", json.dumps(lock["jobs"]["agent"]))
-        self.assertNotIn("steps.fork-token", json.dumps(lock["jobs"]["agent"]))
+        self.assertNotIn("steps.push-token", json.dumps(lock["jobs"]["agent"]))
         # The agent's credential scrubbing still lists the token by name.
         self.assertIn("UPSTREAMING_FORK_TOKEN", (WORKFLOWS / "worker.md").read_text().split("---", 2)[1])
 
@@ -1617,7 +1575,7 @@ class TestHandoffRunObservation(unittest.TestCase):
 
 
 class TestForkWriterGroups(unittest.TestCase):
-    WRITERS = ("provision.yml", "handoff.yml", "dev-pr.yml", "publish-retry.yml")
+    WRITERS = ("provision.yml", "handoff.yml", "dev-pr.yml")
 
     def test_every_fork_writer_serializes_per_fork_without_cancelling(self):
         for name in self.WRITERS:
@@ -1645,7 +1603,6 @@ class TestForkWriterGroups(unittest.TestCase):
         steps = workflow("controller.yml")["jobs"]["reconcile"]["steps"]
         by_name = {step.get("name"): step.get("run", "") for step in steps}
         for step, field in (("Launch durable fork provisioning operations", ".provision_requests[]"),
-                            ("Launch due publication retries", ".publication_retries[]"),
                             ("Launch durable development PR operations", ".dev_pr_requests[]"),
                             ("Launch durable handoff operations", ".handoff_requests[]")):
             with self.subTest(step):
@@ -1681,7 +1638,7 @@ class TestControllerReadToken(unittest.TestCase):
         first_read = min(i for i, step in enumerate(steps) if (step.get("env") or {}).get("GH_TOKEN")
                          == READ_TOKEN)
         self.assertLess(mint, first_read)
-        for name in ("Collect verified planner, worker, and publish-only retry outcomes",
+        for name in ("Collect verified planner and worker outcomes",
                      "Observe the provisioning runs still in flight",
                      "Collect trusted provisioning receipts",
                      "Observe the development PR runs still in flight",

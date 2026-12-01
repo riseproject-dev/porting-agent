@@ -299,7 +299,7 @@ class TestOnlyHumanStepsReachTheIssue(unittest.TestCase):
                 ("record_late_effect", "handoff.awaiting_submission", "handoff.awaiting_submission"),
                 ("record_explanation", "handoff.awaiting_submission", "handoff.awaiting_submission"),
                 ("request_patch", "development.fix_needed", "development.agent_running"),
-                ("record_publish_success", "development.agent_running", "development.waiting_ci"),
+                ("record_pushed_patch", "development.agent_running", "development.waiting_ci"),
                 ("request_ci_rerun", "development.agent_running", "development.waiting_ci"),
                 ("rerun_interrupted_ci", "development.waiting_ci", "development.waiting_ci"),
                 ("return_for_feedback", "development.waiting_ci", "development.fix_needed"),

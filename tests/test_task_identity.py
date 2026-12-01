@@ -58,8 +58,11 @@ def requested(record, task="development_repair"):
 
 
 def result(record, name="published", **task):
-    """A Result of the task ``record`` holds, with ``task`` overriding its payload."""
+    """A Result of the task ``record`` holds, with ``task`` overriding its
+    payload: ``published`` is a push the branch shows."""
     pub = publication(record, name)
+    if name == "published":
+        pub = dict(publication(record, "pushed"), head=SHA_A, branch_head=SHA_A)
     pub["task"].update(task)
     return pub
 
@@ -110,13 +113,15 @@ class TestLateResultMatrix(unittest.TestCase):
                     after = final(output, record)
                     if why is None:
                         self.assertNotIn("record_late_effect", [e["kind"] for e in events(output)])
-                        self.assertIsNone(after["active_task"])
+                        # A `no_change` without the receipt of its rerun is
+                        # not usable: a fresh graph of the task.
+                        self.assertEqual(after["active_task"] is None, status != "no_change")
                         continue
                     self.assertEqual([e["kind"] for e in events(output)], ["record_late_effect"])
                     late = events(output)[0]["details"]
                     self.assertEqual(late["why"], why)
-                    self.assertEqual(dict(after, processed_publications=[]),
-                                     dict(record, processed_publications=[]))
+                    self.assertEqual(dict(after, processed_results=[]),
+                                     dict(record, processed_results=[]))
 
     def test_a_payload_without_the_identity_names_no_task(self):
         """Only an integer generation and a string task id name a task
@@ -142,9 +147,9 @@ class TestLateResultMatrix(unittest.TestCase):
                 late = events(output)[0]["details"]
                 self.assertEqual((late["task_generation"], late["task_work"]), (None, None))
                 after = final(output, record)
-                self.assertEqual(dict(after, processed_publications=[]),
-                                 dict(record, processed_publications=[]))
-                self.assertEqual(after["processed_publications"], [999])
+                self.assertEqual(dict(after, processed_results=[]),
+                                 dict(record, processed_results=[]))
+                self.assertEqual(after["processed_results"], [999])
 
     def test_every_payload_carries_the_identity(self):
         """Every task the controller launches names its generation and a task
@@ -239,7 +244,7 @@ class TestLateResultMatrix(unittest.TestCase):
         self.assertEqual(final(output, record)["activity"], "waiting_ci")
         late = [e for e in events(output) if e["kind"] == "record_late_effect"]
         self.assertEqual([e["details"]["why"] for e in late], ["superseded publication artifact"])
-        self.assertEqual(sorted(final(output, record)["processed_publications"]), [1000, 1001])
+        self.assertEqual(sorted(final(output, record)["processed_results"]), [1000, 1001])
         again = tick(final(output, record), [older, newest], capacity_ok=False)
         self.assertEqual(events(again), [])
 
@@ -255,10 +260,7 @@ class TestLateResultMatrix(unittest.TestCase):
                                               **check), "the requested task is another task")
         self.assertEqual(lc.publication_check(dict(record, active_task=None), expected_generation=1,
                                               task_key=key, **check),
-                         "no requested task or pending publication")
-        held = dict(record, active_task=None, pending_publication={
-            "worker_run_id": "555", "attempts": 1, "last_reason": "x", "next_attempt_at": NOW})
-        self.assertIsNone(lc.publication_check(held, expected_generation=1, task_key=key, **check))
+                         "no requested task")
         self.assertEqual(lc.publication_check(dict(record, revision=6), expected_generation=1,
                                               task_key=key, **check), "work revision changed")
 
@@ -642,8 +644,8 @@ class TestExhaustion(unittest.TestCase):
         self.assertEqual(new["budget"]["no_progress_streak"], 0)
 
     def test_every_published_row_starts_the_streaks_again_as_a_row_effect(self):
-        for source, verb in (("development.agent_running", "record_publish_success"),
-                            ("upstream_review.agent_running", "record_revision_publish_success")):
+        for source, verb in (("development.agent_running", "record_pushed_patch"),
+                            ("upstream_review.agent_running", "record_pushed_revision")):
             with self.subTest(state=source, verb=verb):
                 edge = lc.find_edge(source, verb)
                 rec, kwargs = scenario(source, verb, edge.transition)

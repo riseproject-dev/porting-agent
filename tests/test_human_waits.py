@@ -242,10 +242,8 @@ class TestLegacyWritersKeepTheWait(unittest.TestCase):
         self.assertEqual(obs.staged, [])
         self.assertIn("waits for a human", obs.report[0]["note"])
 
-    def test_a_held_proposal_is_not_published_from_the_wait(self):
-        record = self.record(proposal_artifact={
-            "artifact_id": 5, "name": "n",
-            "digest": "sha256:" + "0" * 64, "run_id": "555", "outcome": "proposal"})
+    def test_nothing_is_pushed_from_the_wait(self):
+        record = self.record()
         world = World(record, {"ci-0": ci_record("ci-0", SHA_A, failing=FAILING)})
         for verdict in ("passed", "failed"):
             events, submitted = world.tick(verdict)

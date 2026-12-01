@@ -284,7 +284,6 @@ class TestStateDiff(unittest.TestCase):
             "requested_effects",
             "task_launches",
             "provision_requests",
-            "publication_retries",
             "dev_pr_requests",
         ):
             self.assertEqual(report[key], [], key)
