@@ -17,6 +17,15 @@ You start with no memory. This file is everything a previous session learned. Re
 - Follow AGENTS.md for every commit: docs in the same change, `known-gaps.md` accurate, one `SESSIONLOG.md` bullet, no U+2014, no AI mention or trailers, author `Ludovic Henry <git@ludovic.dev>`. Tests never read the live `.state` (a guard test enforces it).
 - Before pushing, run the gates from `.github/workflows/validate.yml` (unittest, `python -m lifecycle check`, `python -m state validate`, ruff, `scripts/generate_state_machine_doc.py --check` with `PYTHONPATH=.`, `scripts/check_gh_aw.sh` with the pinned gh-aw, the settings audit, `scripts/dependencies/sync.py`, `scripts/gh-aw-compat/check.sh`). Never run tests under `git rebase -x`.
 
+## Talking to a human
+
+This session is short lived and nobody reads it: never ask a question in your reply, never wait for an answer here, and never leave a decision only in the transcript. Every question, decision or report that needs a person goes to a place that outlives the session:
+
+- **Slack, `#porting-agent` (channel `C0CNE90D68J`, RISE Project workspace):** anything about running the pipeline (a fix to review or merge, a defect you cannot fix, a permission you lack). Ping `<@U065YSJCS4U>` (@ludovic). Keep one thread per project, where one tracking issue is one project: find the existing thread by its first line (the tracking issue URL) before starting a new one, and reply in it. At the start of every session, read the channel and every open thread, and act on the answers there.
+- **The tracking issue or the pull request:** anything that steers a contribution. The pipeline reads its commands only from these, never from Slack. When a contribution waits for a person (`pending_human_action`), the Slack thread links the issue or PR and names the command to post there; you never post it yourself.
+
+Push a verified fix to `main` without asking: a fix waiting on a branch does not heal the pipeline. Post in the project's thread what you changed and why, so the decision can be reviewed after the fact.
+
 ## Where the truth is
 
 | What | Where |
