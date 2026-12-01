@@ -1,6 +1,6 @@
 # SPDX-FileCopyrightText: 2026 The RISE Project
 # SPDX-License-Identifier: MIT
-"""Cumulative controller, native queue, and workflow security contracts."""
+"""Cumulative controller and workflow security contracts."""
 
 import json
 import os
@@ -75,17 +75,13 @@ class TestWorkflowContracts(unittest.TestCase):
         graph = planner["mcp-servers"]["project-graph"]
         self.assertTrue(graph["required"])
         self.assertEqual(graph["allowed"], ["project_graph_query"])
-        sandboxed = source("dispatcher")
-        self.assertTrue(sandboxed["strict"])
-        self.assertNotIn("sandbox", sandboxed)
-        self.assertNotIn("features", sandboxed)
 
     def test_completeness_gate_precedes_durable_completion(self):
         lock = workflow("planner.lock.yml")
         steps = lock["jobs"]["safe_outputs"]["steps"]
         names = [step.get("name") for step in steps]
-        gate = names.index("Require complete research before native queue Completion")
-        self.assertLess(gate, names.index("Reconcile work queue claim"))
+        gate = names.index("Require complete research before the plan is uploaded")
+        self.assertLess(names.index("Resolve the task of the run for the completeness gate"), gate)
         self.assertLess(gate, names.index("Process Safe Outputs"))
         self.assertNotIn("detection", lock["jobs"])
         notify = lock["jobs"]["notify"]
@@ -113,7 +109,8 @@ class TestWorkflowContracts(unittest.TestCase):
         planner = source("planner")
         notify = planner["jobs"]["notify"]
         self.assertEqual(set(notify["needs"]), {"safe_outputs", "record"})
-        self.assertEqual(notify["if"], "needs.safe_outputs.outputs.work_queue_outcome == 'completed'")
+        self.assertEqual(notify["if"], "needs.safe_outputs.result == 'success' && "
+                                       "needs.safe_outputs.outputs.upload_artifact_count == '1'")
         self.assertIn("porting-publication", str(notify))
         self.assertIn("plan_comment", str(notify))
         self.assertIn("exact-Result marker makes retries idempotent",
@@ -139,30 +136,31 @@ class TestWorkflowContracts(unittest.TestCase):
         self.assertIn("read the latest verified plan", prompt)
 
     def test_every_agent_workflow_resolves_the_task_from_its_task_file(self):
-        """The queue carries a reference to the task: the pre-agent step writes
-        the claim and resolves it before any check reads the task, the
-        trusted jobs after the agent read the task ``queue_result`` resolved,
-        and no step reads the task of the Claim into task.json."""
+        """The dispatch inputs name the task: the pre-agent step resolves it
+        before any check reads the task, from environment variables, never
+        interpolated into a script, and the trusted jobs after the agent read
+        the task ``run_result`` resolved."""
         for name in ("worker", "planner"):
             with self.subTest(workflow=name):
+                src = source(name)
+                inputs = src.get("on", src.get(True))["workflow_dispatch"]["inputs"]
+                self.assertEqual(set(inputs), {"contribution_id", "task_id", "revision",
+                                               "task_file"})
+                self.assertTrue(all(i["required"] for i in inputs.values()))
+                self.assertEqual(src["run-name"], "${{ inputs.task_id }}")
+                self.assertNotIn("work-queue", src["tools"])
                 text = (WORKFLOWS / f"{name}.md").read_text()
-                self.assertIn('fs.writeFileSync("/tmp/gh-aw/agent/claim.json"', text)
                 self.assertNotIn('fs.writeFileSync("/tmp/gh-aw/agent/task.json"', text)
-                resolve = text.index("python3 task_file.py resolve --claim "
-                                     "/tmp/gh-aw/agent/claim.json")
+                resolve = text.index("python3 task_file.py resolve --out /tmp/gh-aw/agent/task.json")
                 self.assertLess(resolve, text.index("task=/tmp/gh-aw/agent/task.json"))
-                self.assertIn("--out /tmp/gh-aw/agent/task.json", text)
-                self.assertIn("jq '.claims[0].work' > ../in/claim.json", text)
-                self.assertNotRegex(text, r"claims\[0\]\.work[^\n]*> \.\./in/task\.json")
-                self.assertIn("            in/claim.json\n", text)
-                # Until queue_result resolves it, task.json is the claim.
-                post = text[text.index("jq '.claims[0].work' > ../in/claim.json"):]
-                self.assertLess(post.index("cp ../in/claim.json ../in/task.json"),
-                                post.index("python -m queue_result"))
+                self.assertIn("python -m run_result", text)
+                self.assertIn("            in/inputs.json\n", text)
+                for script in run_scripts(src):
+                    self.assertNotIn("${{ inputs.", script)
         retry = (WORKFLOWS / "publish-retry.yml").read_text()
-        self.assertIn("python -m queue_result", retry)
-        self.assertNotIn("claims[0].work", retry)
-        self.assertIn("            in/claim.json\n", retry)
+        self.assertIn("python -m run_result", retry)
+        self.assertIn("--inputs ../prev/inputs.json", retry)
+        self.assertIn("            in/inputs.json\n", retry)
 
     def test_worker_brackets_untrusted_output_with_stop_commands(self):
         worker = source("worker")
@@ -253,7 +251,7 @@ class TestWorkflowContracts(unittest.TestCase):
             self.assertIn(required, text)
         publish = worker["jobs"]["publish"]
         self.assertNotIn("environment", publish)
-        for boundary in (worker["pre-agent-steps"], worker["jobs"]["safe_outputs"]):
+        for boundary in (worker["pre-agent-steps"], worker["jobs"].get("safe_outputs") or {}):
             self.assertNotIn(
                 "${{ secrets.RISEPROJECT_UPSTREAMING_APP_PRIVATE_KEY }}", str(boundary)
             )
@@ -553,7 +551,6 @@ class TestWorkflowContracts(unittest.TestCase):
         expectations = {
             "worker": {"safe_outputs", "publish"},
             "planner": {"safe_outputs", "record", "notify"},
-            "dispatcher": {"safe_outputs"},
         }
         for profile, needs in expectations.items():
             continuation = source(profile)["jobs"]["continuation"]
@@ -734,8 +731,7 @@ class TestWorkflowContracts(unittest.TestCase):
         self.assertEqual(
             set(triggers["workflow_run"]["workflows"]),
             {
-                "Dispatcher",
-                "Planner",
+                                "Planner",
                 "Worker",
                 "Reproduction Image",
                 "Fork Provisioning",
@@ -781,7 +777,7 @@ class TestWorkflowContracts(unittest.TestCase):
                     self.assertRegex(
                         direct.group(1).strip(),
                         r'^python3 (scripts/pi_provider_credential\.py "\$RUNNER_TEMP/gh-aw/actions"'
-                        r'|task_file\.py resolve --claim /tmp/gh-aw/agent/claim\.json)',
+                        r'|task_file\.py resolve --out /tmp/gh-aw/agent/task\.json)',
                     )
 
     def test_controller_follows_up_after_a_state_commit(self):
@@ -825,25 +821,29 @@ class TestWorkflowContracts(unittest.TestCase):
         self.assertLess(steps.index(step), steps.index(warn))
         subprocess.run(["bash", "-n"], input=warn["run"].encode(), check=True)
 
-    def test_the_dispatcher_launch_is_confirmed_to_be_listed(self):
+    def test_the_task_runs_are_launched_after_the_state_commit(self):
         steps = workflow("controller.yml")["jobs"]["reconcile"]["steps"]
-        launch = next(s for s in steps if s.get("name") == "Launch dispatcher for a durable selected task")
-        confirm = next(s for s in steps if s.get("name") == "Confirm that the dispatcher run is listed")
-        self.assertEqual(launch["id"], "dispatcher-launch")
-        self.assertLess(launch["run"].index("since="), launch["run"].index("gh workflow run"))
-        self.assertGreater(steps.index(confirm), steps.index(launch))
-        # It runs after every other launch, so a failure to list the run
-        # never skips them, and fails the job when the run never shows up.
-        later = [s for s in steps[steps.index(launch) + 1:steps.index(confirm)]
-                 if "gh workflow run" in s.get("run", "")]
-        self.assertTrue(later)
-        self.assertIn("!cancelled()", confirm["if"])
-        self.assertIn("steps.dispatcher-launch.outputs.since != ''", confirm["if"])
-        self.assertEqual(confirm["env"]["GH_TOKEN"], launch["env"]["GH_TOKEN"])
-        for text in ("dispatcher.lock.yml/runs", "event=workflow_dispatch",
-                     'created=">=$SINCE"', "--jq .total_count", "sleep 4", "seq 30",
-                     "::error::", "exit 1"):
-            self.assertIn(text, confirm["run"])
+        launch = next(s for s in steps if s.get("name") == "Launch the planner and worker runs "
+                                                          "of the committed tasks")
+        commit = next(s for s in steps if s.get("id") == "state-commit")
+        self.assertGreater(steps.index(launch), steps.index(commit))
+        self.assertIn("steps.state-commit.outputs.committed == 'true'", launch["if"])
+        self.assertIn("steps.policy.outputs.read_only == 'false'", launch["if"])
+        run = launch["run"]
+        self.assertIn(".task_launches[]?", run)
+        self.assertIn("planner.lock.yml|worker.lock.yml) ;;", run)
+        for name in ("contribution_id", "task_id", "revision", "task_file"):
+            self.assertIn(f'-f {name}="$', run)
+        # A failed launch does not stop the others, and fails the step.
+        self.assertIn('failed=1', run)
+        self.assertIn('exit "$failed"', run)
+        subprocess.run(["bash", "-n"], input=run.encode(), check=True)
+        names = [s.get("name") or "" for s in steps]
+        self.assertFalse([n for n in names if "dispatcher" in n.lower()])
+        trigger = workflow("controller.yml")
+        trigger = trigger.get("on", trigger.get(True))["workflow_run"]["workflows"]
+        self.assertNotIn("Dispatcher", trigger)
+        self.assertLessEqual({"Planner", "Worker"}, set(trigger))
 
     def test_the_collector_tells_the_reconciler_what_it_cannot_collect(self):
         steps = workflow("controller.yml")["jobs"]["reconcile"]["steps"]
@@ -869,9 +869,8 @@ class TestWorkflowContracts(unittest.TestCase):
         report = reconcile.state_text_migration_report([".state/evidence/example.json"])
         steps = workflow("controller.yml")["jobs"]["reconcile"]["steps"]
         consumers = {
-            "Launch dispatcher for a durable selected task": [
-                (".requested_effects", report["requested_effects"]),
-                (".dispatch_relaunch", report["dispatch_relaunch"]),
+            "Launch the planner and worker runs of the committed tasks": [
+                (".task_launches[]?", report["task_launches"]),
             ],
             "Launch durable fork provisioning operations": [
                 (".provision_requests[]", report["provision_requests"]),
@@ -973,8 +972,6 @@ class TestWorkflowContracts(unittest.TestCase):
                 "validate.yml",
                 "controller.yml",
                 "website.yml",
-                "dispatcher.md",
-                "dispatcher.lock.yml",
                 "planner.md",
                 "planner.lock.yml",
                 "worker.md",
@@ -990,7 +987,7 @@ class TestWorkflowContracts(unittest.TestCase):
         non_destination = "\n".join(
             (WORKFLOWS / name).read_text()
             for name in (
-                "controller.yml", "dispatcher.md", "planner.md",
+                "controller.yml", "planner.md",
                 "image.yml", "validate.yml", "website.yml",
             )
         )
@@ -1001,7 +998,7 @@ class TestWorkflowContracts(unittest.TestCase):
         self.assertLessEqual(
             launches,
             {
-                "controller.yml", "dispatcher.lock.yml",
+                "controller.yml",
                 "provision.yml", "dev-pr.yml", "publish-retry.yml",
                 "handoff.yml",
             },
@@ -1077,14 +1074,14 @@ def pi_command_args(run: str) -> list[str]:
 
 
 class TestAgentToolPolicy(unittest.TestCase):
-    """The dispatcher is the one agent with no shell and no file writes."""
+    """The planner and worker agents and their tools."""
 
-    def test_only_the_dispatcher_has_no_shell_or_file_writes(self):
+    def test_the_planner_and_worker_have_a_shell_and_run_unsandboxed(self):
         sandboxed = set()
-        for name in ("dispatcher", "planner", "worker"):
+        for name in ("planner", "worker"):
             with self.subTest(workflow=name):
                 policy, run = pi_tool_policy(workflow(f"{name}.lock.yml"))
-                if name != "dispatcher":
+                if True:
                     # The owner's decision: the planner and worker have Pi's
                     # read, bash, edit and write, and run unsandboxed
                     # (known-gaps.md).
@@ -1097,67 +1094,15 @@ class TestAgentToolPolicy(unittest.TestCase):
                     else:
                         self.assertEqual(source(name)["sandbox"]["agent"], False)
                     continue
-                sandboxed.add(name)
-                self.assertIn("awf --config", run)
-                # gh-aw merges its default commands (sort, uniq, yq, ...)
-                # into every non-empty list, so a sandboxed agent's bash
-                # must be off, not narrowed.
-                self.assertIs(policy["bash"], False)
-                self.assertIs(policy["edit"], False)
-                # Pi keeps only the last --exclude-tools: it must hold all
-                # three, for the agent and for its sub-agents, whose
-                # arguments the extension extends with no --exclude-tools.
-                self.assertLessEqual({"bash", "edit", "write"}, excluded_tools(pi_command_args(run)))
-                step = next(s for s in workflow(f"{name}.lock.yml")["jobs"]["agent"]["steps"]
-                            if s.get("name") == "Execute Pi CLI")
-                child = json.loads(step["env"]["GH_AW_PI_SUBAGENT_ARGS"])
-                self.assertLessEqual({"bash", "edit", "write"}, excluded_tools(child))
-                self.assertEqual(exec_or_write_entries(policy["bash"]), [])
-                self.assertEqual(source(name)["tools"]["bash"], False)
-                self.assertEqual(source(name)["tools"]["edit"], False)
-        self.assertEqual(sandboxed, {"dispatcher"})
-
-    def test_the_dispatcher_has_no_extension_no_web_and_no_extra_network(self):
-        engine = source("dispatcher")["engine"]
-        self.assertNotIn("extensions", engine)
-        self.assertNotIn("config", engine)
-        self.assertEqual(source("dispatcher")["network"], {"allowed": []})
-        self.assertNotIn("mcp-servers", source("dispatcher"))
-        self.assertNotIn("mcp-scripts", source("dispatcher"))
-        steps = [s.get("name") for s in workflow("dispatcher.lock.yml")["jobs"]["agent"]["steps"]]
-        self.assertFalse([n for n in steps if "extension" in (n or "").lower()])
+        self.assertEqual(sandboxed, set())
 
     def test_a_list_with_an_exec_or_write_command_is_refused(self):
-        # The dispatcher's former list: gh-aw's defaults plus one cat.
+        # gh-aw's default commands plus one cat.
         former = ["echo", "printf", "ls", "pwd", "cat", "head", "tail", "grep", "wc",
                   "sort", "uniq", "date", "yq", "cat /tmp/gh-aw/agent/porting-plan.json"]
         self.assertEqual(exec_or_write_entries(former), ["sort", "uniq", "yq"])
         self.assertEqual(exec_or_write_entries(["find:*", "git status", "cat"]), ["find:*", "git status"])
         self.assertEqual(exec_or_write_entries(False), [])
-
-    def test_the_host_paths_the_sandbox_mounts_are_root_owned_before_the_agent(self):
-        # AWF v0.29.11 bind-mounts these home directories into the sandbox
-        # read-write (sandbox-mount-policy.json, without .copilot and
-        # .gemini); revisit the list with any other AWF version.
-        for name in ("dispatcher",):
-            with self.subTest(workflow=name):
-                steps = workflow(f"{name}.lock.yml")["jobs"]["agent"]["steps"]
-                names = [step.get("name", "") for step in steps]
-                install = steps[names.index("Install AWF binary")]
-                self.assertTrue(install["run"].endswith("install_awf_binary.sh\" v0.29.11 --rootless"))
-                harden = names.index("Make the home directories the sandbox mounts read-only to the agent")
-                self.assertLess(names.index("Install AWF binary"), harden)
-                self.assertLess(names.index("Install Pi CLI"), harden)
-                self.assertLess(harden, names.index("Execute Pi CLI"))
-                run = steps[harden]["run"]
-                listed = re.search(r"for dir in (.*?); do", run, re.S).group(1).replace("\\\n", " ").split()
-                self.assertEqual(sorted(listed), sorted([
-                    ".cache", ".config", ".local/bin", ".local/lib", ".local/lib64", ".local/share",
-                    ".local/pipx", ".azure", ".anthropic", ".claude", ".cargo", ".rustup", ".npm", ".nvm",
-                ]))
-                for needle in ('sudo chown -RHh root:root -- "$HOME/$dir/"', 'sudo chmod -R go-w -- "$HOME/$dir/"',
-                               'find -H "$HOME/$dir/"', "! -user root -o -perm /022", "exit 1"):
-                    self.assertIn(needle, run)
 
     def test_excluded_tools_reads_the_last_flag_as_pi_does(self):
         self.assertEqual(excluded_tools(["--exclude-tools", "bash", "--exclude-tools", "edit,write"]),
@@ -1166,51 +1111,11 @@ class TestAgentToolPolicy(unittest.TestCase):
                          {"bash", "edit", "write"})
         self.assertEqual(excluded_tools(["--print"]), set())
 
-    def harden(self, home: Path) -> subprocess.CompletedProcess:
-        step = next(s for s in workflow("dispatcher.lock.yml")["jobs"]["agent"]["steps"]
-                    if s.get("name") == "Make the home directories the sandbox mounts read-only to the agent")
-        shim = home.parent / "shim"
-        shim.mkdir()
-        (shim / "sudo").write_text('#!/bin/sh\nexec "$@"\n')
-        (shim / "sudo").chmod(0o755)
-        return subprocess.run(["bash", "-c", step["run"]], capture_output=True, text=True,
-                              env={**os.environ, "HOME": str(home), "PATH": f"{shim}:{os.environ['PATH']}"})
-
-    def test_a_listed_directory_that_is_a_link_fails_the_hardening(self):
-        with tempfile.TemporaryDirectory() as tmp:
-            # .cache comes first, so this fails before any chown, as root
-            # or not.
-            home, elsewhere = Path(tmp) / "home", Path(tmp) / "elsewhere"
-            home.mkdir()
-            elsewhere.mkdir()
-            (home / ".cache").symlink_to(elsewhere)
-            result = self.harden(home)
-            self.assertEqual(result.returncode, 1, result.stderr)
-            self.assertIn(".cache is a link", result.stderr)
-
-    @unittest.skipUnless(os.geteuid() == 0, "chown to root needs root")
-    def test_the_hardening_makes_the_listed_trees_root_owned_without_following_links(self):
-        with tempfile.TemporaryDirectory() as tmp:
-            home, outside = Path(tmp) / "home", Path(tmp) / "outside"
-            (home / ".local/bin").mkdir(parents=True)
-            planted = home / ".local/bin/awf"
-            planted.write_text("#!/bin/sh\n")
-            os.chown(planted, 1001, 1001)
-            planted.chmod(0o777)
-            outside.write_text("")
-            os.chown(outside, 1001, 1001)
-            (home / ".cargo").mkdir()
-            (home / ".cargo/link").symlink_to(outside)
-            result = self.harden(home)
-            self.assertEqual(result.returncode, 0, result.stderr)
-            self.assertEqual((planted.stat().st_uid, planted.stat().st_mode & 0o777), (0, 0o755))
-            self.assertEqual(outside.stat().st_uid, 1001)
-
 
 class TestPiExtensions(unittest.TestCase):
     """The agents that run Pi with its two extensions."""
 
-    def test_every_agent_but_the_dispatcher_has_the_github_server_and_both_extensions(self):
+    def test_every_agent_has_the_github_server_and_both_extensions(self):
         for name in ("planner", "worker"):
             with self.subTest(workflow=name):
                 src = source(name)
@@ -1528,36 +1433,11 @@ class TestWorkerRunBound(unittest.TestCase):
                 ]
                 self.assertEqual(errors, [])
 
-    def test_the_task_deadline_covers_every_queue_attempt(self):
+    def test_the_task_deadline_covers_a_run(self):
         import controller
-        import queue_policy
 
         job = int(workflow("worker.lock.yml")["jobs"]["agent"]["timeout-minutes"])
-        attempts = queue_policy.load_compiled()["pools"]["default"]["retry"]["max_attempts"]
-        self.assertGreaterEqual(controller.TASK_DEADLINE_HOURS * 60, attempts * job)
-
-
-
-class TestDispatcherRetiresUnservableWork(unittest.TestCase):
-    """Queued Work of a removed contribution, or of a replaced worker
-    contract, is cancelled before the dispatcher stages and dispatches."""
-
-    STEP = "Cancel queued Work that no record or worker contract can serve"
-
-    def test_the_step_runs_with_the_queue_token_before_staging(self):
-        lock = workflow("dispatcher.lock.yml")
-        steps = lock["jobs"]["agent"]["steps"]
-        names = [s.get("name") for s in steps]
-        self.assertIn(self.STEP, names)
-        self.assertLess(names.index("Mint a queue token for the Policy reinstall"),
-                        names.index(self.STEP))
-        self.assertLess(names.index(self.STEP),
-                        names.index("Stage the plan as trusted queue intents"))
-        self.assertLess(names.index(self.STEP), names.index("Execute Pi CLI"))
-        step = steps[names.index(self.STEP)]
-        self.assertTrue(step["continue-on-error"])
-        self.assertEqual(step["with"]["github-token"], "${{ steps.queue-token.outputs.token }}")
-        self.assertIn("scripts/work_queue_retire.cjs", step["with"]["script"])
+        self.assertGreaterEqual(controller.TASK_DEADLINE_HOURS * 60, job)
 
 
 def _gateway_config(lock_text: str) -> dict:
@@ -1574,16 +1454,12 @@ def _gateway_config(lock_text: str) -> dict:
 
 
 class TestNoIntegrityGuardOnAgents(unittest.TestCase):
-    """No agent can be labeled into a state where the gateway denies its own
-    queue completion. gh-aw's default `github` server carries the gateway's
-    `allow-only` integrity guard, which on a public repository raises the
-    agent's required integrity to `approved` on its first read; the
-    work-queue and safe-outputs servers carry no label, so every later
-    `work_queue_claim_finish` was denied (DIFC-DENIED). Each agent therefore
-    sees no default `github` server and no labeling guard at all; the planner
-    and worker read GitHub only through `github-authenticated`."""
+    """No agent sees gh-aw's default `github` server, whose `allow-only`
+    integrity guard raises the agent's required integrity on its first read
+    and then denies the agent its own unlabeled safe outputs; the planner and
+    worker read GitHub only through `github-authenticated`."""
 
-    AGENTS = ("planner", "worker", "dispatcher")
+    AGENTS = ("planner", "worker")
 
     def test_the_default_github_server_is_disabled_in_every_agent(self):
         for name in self.AGENTS:
@@ -1596,7 +1472,7 @@ class TestNoIntegrityGuardOnAgents(unittest.TestCase):
                 text = (WORKFLOWS / f"{name}.lock.yml").read_text()
                 servers = _gateway_config(text)["mcpServers"]
                 self.assertNotIn("github", servers)
-                self.assertIn("work-queue", servers)
+                self.assertNotIn("work-queue", servers)
                 self.assertIn("safeoutputs", servers)
                 for server, config in servers.items():
                     policies = config.get("guard-policies") or {}
@@ -1607,9 +1483,8 @@ class TestNoIntegrityGuardOnAgents(unittest.TestCase):
                 manifest = json.loads(re.search(r"# gh-aw-manifest: (.*)", text).group(1))
                 names = {server["name"] for server in manifest["mcp_servers"]}
                 self.assertNotIn("github", names)
-                expected = {"safeoutputs", "work-queue"}
-                if name != "dispatcher":
-                    expected.add("github-authenticated")
+                expected = {"safeoutputs", "github-authenticated"}
+                self.assertNotIn("work-queue", names)
                 self.assertLessEqual(expected, names)
                 # The only GitHub server an agent sees is read-only and
                 # authenticated with the job's read-only token.

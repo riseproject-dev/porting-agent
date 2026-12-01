@@ -1,9 +1,9 @@
 # SPDX-FileCopyrightText: 2026 The RISE Project
 # SPDX-License-Identifier: MIT
-"""Trusted research-completeness gate, before durable planning Completion.
+"""Trusted research-completeness gate, before the plan is uploaded.
 
-Reads bounded JSON from the exact Claim staging directory, never executes
-agent files. The native queue still authenticates the Claim and verifies upload.
+Reads bounded JSON from the safe-outputs staging directory of the run, never
+executes agent files; the safe outputs upload the plan only once it passes.
 This gate checks documented research coverage, not the truth of every assertion.
 A plan decides develop, park, or close, for a project in any language and on
 its own build, test, and release tooling; ``project`` records which. PyPI is
@@ -15,7 +15,6 @@ released on PyPI is refused here already.
 from __future__ import annotations
 
 import fnmatch
-import hashlib
 import json
 import os
 from pathlib import Path
@@ -399,88 +398,54 @@ def _read(root: Path, relative: Path, limit: int = 256 * 1024) -> str:
     return data.decode("utf-8")
 
 
-def resolve_task(work: dict, fetch=None) -> dict:
-    """The task of the claimed ``work``, read from the task file its queue
-    payload names (``task_file.resolve``: pinned by commit and SHA-256, and
-    validated against the task schema). The queue payload is a reference, not
-    the task, so every check of the task reads this. ``PlanError`` for a
-    reference or a file that is refused; ``task_file.Unavailable`` when the
-    file cannot be read."""
+def resolve_task(inputs: dict, fetch=None) -> dict:
+    """The task of the run whose dispatch ``inputs`` are given, read from the
+    task file they name (``task_file.resolve``: at the commit the run runs,
+    checked against every input, and validated against the task schema).
+    ``PlanError`` for an input or a file that is refused;
+    ``task_file.Unavailable`` when the file cannot be read."""
     try:
-        return task_file.resolve(work, fetch, validate=lambda t: schemas.validate("task", t))
+        return task_file.resolve(inputs, fetch, validate=lambda t: schemas.validate("task", t))
     except task_file.Refused as error:
-        raise PlanError(f"the task of the claim cannot be resolved: {error}") from error
+        raise PlanError(f"the task of the run cannot be resolved: {error}") from error
 
 
-def same_task(task: dict, work: dict) -> None:
-    """``task`` is the task ``work`` (the payload of the claim) names: the
-    contribution, the revision, the task id and the task kind the queue
-    carries are the ones of the task."""
-    for name in ("contribution_id", "revision", "dedupe_key", "task"):
-        if work.get(name) is None or task.get(name) != work.get(name):
-            raise PlanError(f"the resolved task differs from the claim in {name}")
-
-
-def check_stage(assignment: dict, staging: Path, finish_root: Path, task: dict | None = None,
-                fetch=None) -> str:
-    """``task`` is the task already resolved from the claim by a step of its
-    own (a failure to resolve is a failure of the pipeline, not of the plan);
-    it is resolved here when not given."""
-    claims = assignment.get("claims") or []
-    if assignment.get("version") != 3 or len(claims) != 1:
-        raise PlanError("expected a singleton version-3 planner assignment")
-    member = claims[0]
-    work = member["work"]
-    if work.get("task") != "planning":
+def check_stage(staging: Path, task: dict) -> str:
+    """The staged plan of the agent, checked against ``task`` (resolved from
+    the dispatch inputs by a step of its own: a failure to resolve is a
+    failure of the pipeline, not of the plan) before the safe outputs upload
+    it. Nothing staged is no plan: nothing is uploaded, and the run ends
+    without a Result."""
+    if task.get("task") != "planning":
         raise PlanError("research gate only accepts planner tasks")
-    # A cancellation needs no plan, but cannot smuggle a completed intent.
-    # Native processing downstream still authenticates and applies these intents.
-    intents = [json.loads(line) for line in _read(finish_root, Path("work-queue.finish.jsonl"), 1024 * 1024).splitlines()
-               if line.strip()]
-    if intents and all(i.get("version") == 3 and i.get("kind") == "finish"
-                       and i.get("claim_handle", member["handle"]) == member["handle"]
-                       and (i.get("parameters") or {}).get("outcome") == "cancelled" for i in intents):
-        return "cancelled: no completed planning admitted"
-    identity = {"dispatch_id": assignment["dispatch_id"], "claim_id": member["claim_id"],
-                "work_id": member["work_id"], "claim_handle": member["handle"]}
-    # gh-aw's native codec is compact, recursively key-sorted JSON. The broader
-    # pipeline canonical_json format is intentionally pretty-printed and is not
-    # the Claim artifact namespace codec.
-    native = json.dumps(identity, sort_keys=True, separators=(",", ":"), ensure_ascii=False)
-    namespace = hashlib.sha256(native.encode()).hexdigest()
-    base = Path("claims") / namespace / "porting-out"
+    base = Path("porting-out")
+    if not staging.is_dir() or staging.is_symlink() or not (staging / base).exists():
+        return "nothing staged: no plan is uploaded"
     plan = json.loads(_read(staging, base / "plan.json"))
     proposal = json.loads(_read(staging, base / "proposal.json"))
-    task = resolve_task(work, fetch) if task is None else task
-    same_task(task, work)
     validate(plan, proposal, task)
-    return "research complete: eligible for native Completion and verified artifact delivery"
+    return "research complete: the plan may be uploaded"
 
 
 if __name__ == "__main__":
     import argparse
+    import sys
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--staging", type=Path)
-    parser.add_argument("--finish-root", type=Path)
     parser.add_argument("--plan", type=Path)
     parser.add_argument("--proposal", type=Path)
     parser.add_argument("--task", type=Path)
-    parser.add_argument("--assignment-env", default="ASSIGNMENT")
     parser.add_argument("--resolve-task", type=Path, metavar="OUT",
-                        help="resolve the task of the claim into OUT and stop (exit 1 when "
-                             "refused, 3 when unreadable)")
+                        help="resolve the task of this run from its dispatch inputs in the "
+                             "environment into OUT and stop (exit 1 when refused, 3 when "
+                             "unreadable)")
     parser.add_argument("--resolved-task", type=Path,
-                        help="the task of the claim, resolved by --resolve-task")
+                        help="the task of the run, resolved by --resolve-task")
     args = parser.parse_args()
     files = (args.plan, args.proposal, args.task)
     if args.resolve_task:
-        import sys
-        raw = os.environ[args.assignment_env]
         try:
-            claims = json.loads(raw).get("claims") or []
-            if len(claims) != 1:
-                raise PlanError("expected a singleton planner assignment")
-            task = resolve_task(claims[0]["work"])
+            task = resolve_task(task_file.inputs_from(dict(os.environ)))
         except (PlanError, ValueError, KeyError, TypeError) as error:
             print(f"task refused: {error}", file=sys.stderr)
             raise SystemExit(1)
@@ -489,18 +454,14 @@ if __name__ == "__main__":
             raise SystemExit(3)
         args.resolve_task.parent.mkdir(parents=True, exist_ok=True)
         args.resolve_task.write_text(json.dumps(task, indent=2))
-        print(f"resolved task {task['task_file']['evidence_id']}" if task.get("task_file")
-              else "task carried inline")
+        print(f"resolved task {task['task_file']['evidence_id']}")
     elif any(files):
-        if not all(files) or args.staging or args.finish_root:
+        if not all(files) or args.staging:
             parser.error("--plan, --proposal and --task must be supplied together")
         validate(*(json.loads(path.read_text()) for path in files))
         print("plan, proposal and task satisfy the research contract")
     else:
-        if not args.staging or not args.finish_root:
-            parser.error("--staging and --finish-root are required for trusted staging validation")
-        raw = os.environ[args.assignment_env]
-        if len(raw.encode()) > 49152:
-            raise PlanError("assignment exceeds native bound")
-        resolved = json.loads(args.resolved_task.read_text()) if args.resolved_task else None
-        print(check_stage(json.loads(raw), args.staging, args.finish_root, resolved))
+        if not args.staging or not args.resolved_task:
+            parser.error("--staging and --resolved-task are required for trusted staging "
+                         "validation")
+        print(check_stage(args.staging, json.loads(args.resolved_task.read_text())))

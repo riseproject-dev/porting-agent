@@ -111,7 +111,7 @@ def tick(rec, publications=(), *, verdict="pending", pr=None, branch=SHA_A, feed
                              publications=list(publications), comments=list(comments),
                              pressure=capacity.Pressure(ok=capacity_ok, reason="test"),
                              observe=True,
-                             dispatcher_runs=[], queue_works={})
+                             task_runs=[])
     out.reads = reads
     return out
 
@@ -410,7 +410,7 @@ class TestObservation(unittest.TestCase):
                 contextlib.redirect_stderr(io.StringIO()):
             out = reconcile.tick(helpers.NoReadApi(), snapshot, policy=POLICY, now=T, publications=[],
                                  comments=[abandon], pressure=capacity.Pressure(ok=False),
-                                 observe=True, dispatcher_runs=[], queue_works={})
+                                 observe=True, task_runs=[])
         self.assertEqual(out.failures, [])
         self.assertEqual(kinds(out), ["abandon"])
 

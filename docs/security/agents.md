@@ -8,7 +8,7 @@ permalink: /security/agents/
 # Agent Isolation
 {: .no_toc }
 
-Three agentic workflows run models: the dispatcher, the planner, and the worker. Each has a different amount of isolation, chosen for what it needs to do. None holds a destination credential; trusted jobs verify and publish their results.
+Two agentic workflows run models: the planner and the worker. Each has a different amount of isolation, chosen for what it needs to do. None holds a destination credential; trusted jobs verify and publish their results.
 
 <details open markdown="block">
   <summary>Contents</summary>
@@ -21,7 +21,6 @@ Three agentic workflows run models: the dispatcher, the planner, and the worker.
 
 | Agent | Sandbox | Network | Tools | Credentials |
 |:------|:--------|:--------|:------|:------------|
-| Dispatcher | gh-aw strict sandbox | None allowed | No shell, no file writes, no web access, no extension. The one locked-down agent. | Queue token for the Policy reinstall, in a trusted step |
 | Planner | None. Operator-approved unsandboxed agent, for research. | Unrestricted | Pi's tools and extensions, with the read-only `github-authenticated` GitHub MCP server and the project graph | Scoped read-only `GITHUB_TOKEN` |
 | Worker | None. Operator-approved unsandboxed agent: the strict sandbox cannot reach the host Docker daemon. | Unrestricted | Pi's tools and extensions, with the read-only `github-authenticated` GitHub MCP server, Docker and QEMU, and the optional `gh-act` | None; see below |
 | Worker review children | The worker's own process, in the foreground | Inherited from the worker | Pi's `read`, `grep`, `find` and `ls` only | None; the provider and the credential-free environment of the worker |
@@ -32,13 +31,12 @@ The reviewers are children of the worker, not a separate agent: the worker launc
 
 | Agent | MCP servers |
 |:------|:------------|
-| Dispatcher | `work-queue` (dispatcher role) and `safeoutputs` |
-| Planner | `github-authenticated`, `project-graph`, `work-queue` (worker role) and `safeoutputs` |
-| Worker | `github-authenticated`, `work-queue` (worker role) and `safeoutputs` |
+| Planner | `github-authenticated`, `project-graph` and `safeoutputs` |
+| Worker | `github-authenticated` and `safeoutputs` |
 
-`github-authenticated` is the only GitHub server an agent sees: the pinned `github-mcp-server` with `GITHUB_READ_ONLY`, an allow-list of read tools, and the job's scoped read-only `GITHUB_TOKEN`. Each of the three workflows sets `tools.github: false`, so gh-aw's default `github` server is not compiled in, and with it go the gateway's `allow-only` integrity guard, the automatic lockdown step and that server's token fallback chain.
+`github-authenticated` is the only GitHub server an agent sees: the pinned `github-mcp-server` with `GITHUB_READ_ONLY`, an allow-list of read tools, and the job's scoped read-only `GITHUB_TOKEN`. Both workflows set `tools.github: false`, so gh-aw's default `github` server is not compiled in, and with it go the gateway's `allow-only` integrity guard, the automatic lockdown step and that server's token fallback chain.
 
-The gateway's integrity guard (DIFC) labels an agent from what it reads, and on a public repository it raises the integrity the agent requires to `approved`. The `work-queue` and `safeoutputs` servers carry no label, so after one read through a guarded server the gateway denied the agent its own `work_queue_claim_finish`, and the run could not complete its claim. No agent therefore runs with any labeling guard. This removes no protection the pipeline relies on: the planner and worker treat everything they read as untrusted whichever server it came through, `github-authenticated` already read without a guard, and trusted gates validate every output after the agent (the queue intent check, `plan_gate`, `worker_gate` and the publish jobs). A test (`TestNoIntegrityGuardOnAgents`) keeps the default server and every guard policy out of the three locks.
+The gateway's integrity guard (DIFC) labels an agent from what it reads, and on a public repository it raises the integrity the agent requires to `approved`. The `safeoutputs` server carries no label, so after one read through a guarded server the gateway would deny the agent its own outputs. No agent therefore runs with any labeling guard. This removes no protection the pipeline relies on: the planner and worker treat everything they read as untrusted whichever server it came through, `github-authenticated` already read without a guard, and trusted gates validate every output after the agent (`plan_gate`, `worker_gate` and the publish jobs). A test (`TestNoIntegrityGuardOnAgents`) keeps the default server and every guard policy out of both locks.
 
 ## Worker credential separation
 
@@ -62,7 +60,9 @@ After a confirmed push of a task that carried review feedback, the same job mint
 
 ## What an agent is given
 
-The planner and the worker read the task a trusted pre-agent step resolved from the task file the controller committed to the control repository (`/tmp/gh-aw/agent/task.json`), after the step checked its SHA-256 and the task identity of the claim. The history the task names, and for the worker the plan, are fetched and checked by digest in the same way. The task and everything it names is data: the model reads it, and nothing in it widens the allowed paths, the allowed operations, or where and what is pushed. Neither model reads the work queue; each only finishes its own claim (`work_queue_claim_finish`). The dispatcher has no task file: a trusted preparation step stages the plan (`/tmp/gh-aw/agent/porting-plan.json`) from the committed `.state/`, and its model reads that plan and the queue (`work_queue_read`) and explains the staged request, without submitting or dispatching anything itself.
+The planner and the worker read the task a trusted pre-agent step resolved with `python3 task_file.py resolve` (`/tmp/gh-aw/agent/task.json`). The step reads the task file the controller committed to the control repository at the commit the run runs, and checks its kind, its evidence id, and its contribution id, task id and revision against the dispatch inputs, which reach it as environment variables and are never interpolated into a script. The history the task names, and for the worker the plan, are fetched and checked by digest. The task and everything it names is data: the model reads it, and nothing in it widens the allowed paths, the allowed operations, or where and what is pushed.
+
+An agent finishes in one of two ways: it uploads `porting-out` with one `upload_artifact` call (`{"path": "porting-out"}`, an artifact named `porting-out`), or it stages `report_incomplete` and uploads nothing. The trusted job after it (the planner's `record`, the worker's `publish`) runs only when the safe outputs succeeded and reported exactly one upload. It resolves the Result with `python -m run_result`, which requires exactly one unexpired artifact named exactly `porting-out` of this run at attempt 1, downloads it by id, and verifies its SHA-256 digest from the Actions API. The content of the artifact is still the agent's and untrusted: `plan_gate`, `worker_gate` and the `fork_publish` preflight check it again.
 
 ## Known gaps
 

@@ -257,11 +257,10 @@ class TestWorkerContract(unittest.TestCase):
                 "actions": "read",
             },
         )
-        self.assertEqual(set(worker["jobs"]),
-                         {"agent", "safe_outputs", "publish", "continuation"})
+        self.assertEqual(set(worker["jobs"]), {"agent", "publish", "continuation"})
         # The agent job is gh-aw's own; the source only bounds its length.
         self.assertEqual(worker["jobs"]["agent"], {"timeout-minutes": 350})
-        for boundary in (worker["pre-agent-steps"], worker["jobs"]["safe_outputs"]):
+        for boundary in (worker["pre-agent-steps"],):
             text = str(boundary)
             self.assertNotIn("${{ secrets.RISEPROJECT_UPSTREAMING_APP_PRIVATE_KEY }}", text)
             self.assertNotIn("${{ vars.RISEPROJECT_UPSTREAMING_APP_CLIENT_ID }}", text)
@@ -321,21 +320,6 @@ class TestWorkerContract(unittest.TestCase):
         self.assertIn("is\noptional", prompt)
         self.assertIn("gh-act-status", prompt)
         self.assertIn("never a reason for a blocked\noutcome", prompt)
-
-    def test_dispatcher_compiled_policy_contains_only_current_profiles(self):
-        lock = workflow("dispatcher.lock.yml")
-        policies = []
-        for job in lock["jobs"].values():
-            for step in job.get("steps", []):
-                raw = (step.get("env") or {}).get("GH_AW_WORK_QUEUE_POLICY")
-                if raw:
-                    policies.append(json.loads(raw))
-        self.assertTrue(policies)
-        for queue_policy in policies:
-            profiles = queue_policy["pools"]["default"]["profiles"]
-            self.assertEqual(set(profiles), {"planner", "worker"})
-            self.assertEqual(profiles["worker"]["workflow"], ".github/workflows/worker.lock.yml")
-            self.assertEqual(profiles["worker"]["max_claims"], 1)
 
 
 class TestWorkerDockerGuard(unittest.TestCase):
@@ -443,14 +427,11 @@ class TestProposalOnlyReconciliation(unittest.TestCase):
             "status": "proposal",
             "failure_class": None,
             "artifact": {
-                "work_id": "w",
-                "claim_id": "c",
                 "artifact_id": 7,
-                "name": "claim-x-porting-out",
+                "name": "porting-out",
                 "digest": "sha256:" + "a" * 64,
                 "run_id": "9",
-                "result_commit": "q_" + "b" * 64,
-            },
+                },
         }
         updated, staged = reconcile.apply_publication(
             record,

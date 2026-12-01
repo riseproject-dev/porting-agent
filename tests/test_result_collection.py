@@ -1,17 +1,16 @@
 # SPDX-FileCopyrightText: 2026 The RISE Project
 # SPDX-License-Identifier: MIT
-"""A completed task graph is terminal without a usable Result only once its
-Result is known to be missing: the worker run the queue bound to it ended
-(or is gone) without a publication artifact, the queue binds no run to it,
-or its artifact was not collected within the collection wait. While the run
-has not ended, or was not read, nothing is decided and nothing is charged."""
+"""The completed run of a task is without a usable Result only once its
+Result is known to be missing: the run ended (or is gone) without a
+publication artifact, or its artifact was not collected within the collection
+wait. While the run has not ended, or was not read, nothing is decided and
+nothing is charged."""
 
 from __future__ import annotations
 
 import contextlib
 import copy
 import io
-import json
 import tempfile
 import unittest
 from datetime import datetime, timedelta, timezone
@@ -22,7 +21,6 @@ import capacity
 import collect
 import engine
 import lifecycle as lc
-import queue_result
 import reconcile
 import tasks
 from tests.helpers import OWNER, SHA_A, contribution
@@ -43,11 +41,12 @@ STATES = (
 def held(phase, activity, task, over):
     record = requested(contribution(phase=phase, generation=1, revision=5, **over), task)
     record["activity"] = activity
+    record["active_task"]["launched_at"] = (T - timedelta(hours=1)).isoformat()
     return record
 
 
 def graph(record):
-    return tasks.graph_id(record["active_task"]["dedupe_key"])
+    return record["active_task"]["dedupe_key"]
 
 
 def reading(status="completed", publication=False, ended=T - timedelta(minutes=5),
@@ -58,56 +57,22 @@ def reading(status="completed", publication=False, ended=T - timedelta(minutes=5
             "publication": publication if status == "completed" else None}
 
 
-def recover(record, state="completed", results=None, *, now=T, collected=frozenset()):
-    relaunch, staged, report = reconcile.dispatch_recovery(
-        {"c": copy.deepcopy(record)}, runs=[], queue_works={graph(record): state}, now=now,
-        policy=POLICY, work_results=results, collected=collected)
-    return relaunch, staged, report
+def recover(record, results=None, *, now=T, collected=frozenset(), status="completed"):
+    """The recovery of the task of ``record`` whose run is listed with
+    ``status``, read as ``results`` (by task id, ``collect.worker_run_result``)."""
+    runs = [{"id": "4242", "name": graph(record), "status": status,
+             "conclusion": "success" if status == "completed" else None,
+             "created_at": (T - timedelta(minutes=50)).isoformat()}]
+    readings = None if results is None else {
+        key: {"result": value, "failure": None} for key, value in results.items()}
+    staged, report = reconcile.task_run_recovery(
+        {"c": copy.deepcopy(record)}, runs=runs, readings=readings, now=now,
+        policy=POLICY, collected=collected)
+    return [], staged, report
 
 
 def kinds(staged):
     return [e["kind"] for kind, e in staged if kind == "events"]
-
-
-class TestWorkRuns(unittest.TestCase):
-    """``queue_result.work_runs`` binds each completed graph to its run."""
-
-    def projection(self, **task_over):
-        item = {"work_id": "w1", "graph_id": "g1", "state": "completed", "claim_id": "c1"}
-        item.update(task_over)
-        return {"works": {"w1": item},
-                "claims": {"c1": {"work_id": "w1", "dispatch_id": "d1"}},
-                "dispatches": {"d1": {"run": {"run_id": 77, "run_attempt": 1,
-                                              "workflow": ".github/workflows/worker.lock.yml"}}}}
-
-    def test_the_dispatch_chain(self):
-        self.assertEqual(queue_result.work_runs(self.projection()),
-                         {"g1": {"run_id": "77", "run_attempt": 1,
-                                 "workflow": ".github/workflows/worker.lock.yml"}})
-
-    def test_the_result_names_the_run_without_a_dispatch(self):
-        descriptor = {"outputs": [{"type": "upload_artifact",
-                                   "resource": {"kind": "artifact", "target_run_id": 88}}]}
-        for value in (descriptor, json.dumps(descriptor)):
-            projection = self.projection(claim_id="gone", result=value)
-            self.assertEqual(queue_result.work_runs(projection)["g1"]["run_id"], "88")
-
-    def test_no_run(self):
-        self.assertEqual(queue_result.work_runs(self.projection(claim_id=None)),
-                         {"g1": {"run_id": None}})
-
-    def test_only_completed_task(self):
-        for state in ("available", "claimed", "cancelled"):
-            self.assertEqual(queue_result.work_runs(self.projection(state=state)), {})
-
-    def test_a_malformed_run_id_is_rejected(self):
-        for bad in ("0", "-1", "12/../x", "1" * 21, True):
-            projection = self.projection()
-            projection["dispatches"]["d1"]["run"]["run_id"] = bad
-            self.assertEqual(queue_result.work_runs(projection), {"g1": {"run_id": None}}, bad)
-
-    def test_no_queue(self):
-        self.assertEqual(queue_result.work_runs(None), {})
 
 
 class FakeApi:
@@ -166,12 +131,17 @@ class TestCompletedWorkWaitsForItsResult(unittest.TestCase):
                 record = held(*spec)
                 for results, decision in (
                         ({graph(record): reading("in_progress")},
-                         "waiting for worker run 4242 to publish its Result"),
-                        ({}, "waiting: the worker run of the completed task was not read"),
-                        (None, "waiting: the worker run of the completed task was not read")):
+                         "waiting for run 4242 to publish its Result"),
+                        ({}, "waiting: run 4242 of the task was not read, so a failure of the "
+                             "pipeline is neither held nor released"),
+                        (None, "waiting: run 4242 of the task was not read, so a failure of "
+                               "the pipeline is neither held nor released")):
                     relaunch, staged, report = recover(record, results=results)
                     self.assertEqual((relaunch, staged), ([], []))
                     self.assertEqual(report[0]["decision"], decision)
+                _, staged, report = recover(record, status="in_progress")
+                self.assertEqual(staged, [])
+                self.assertEqual(report[0]["decision"], "waiting for run 4242 (in_progress)")
 
     def test_a_run_that_ended_without_the_artifact_is_retried(self):
         for spec in STATES:
@@ -183,7 +153,6 @@ class TestCompletedWorkWaitsForItsResult(unittest.TestCase):
                 self.assertEqual((event["details"]["worker_run"], event["details"]["result"],
                                   event["details"]["run_conclusion"]),
                                  ("4242", "missing", "success"))
-                self.assertEqual(len(relaunch), 1)
                 # With `task_recovery` spent, the phase's human wait.
                 spent = copy.deepcopy(record)
                 spent["active_task"]["attempt"] = lc.budget_limit("task_recovery", POLICY)
@@ -217,21 +186,14 @@ class TestCompletedWorkWaitsForItsResult(unittest.TestCase):
                 self.assertEqual((details["result"], details["never_collected"]),
                                  ("uncollected", never))
 
-    def test_unbound_gone_and_collected_are_retried_at_once(self):
+    def test_gone_and_collected_are_retried_at_once(self):
         record = held(*STATES[1])
         for results, collected, why in (
-                ({graph(record): {"status": "unbound"}}, frozenset(), "unbound"),
                 ({graph(record): reading("gone", ended=None)}, frozenset(), "missing"),
                 (None, frozenset({graph(record)}), "collected")):
             _, staged, _ = recover(record, results=results, collected=collected)
             self.assertEqual(kinds(staged), ["allocate_task_retry"], why)
             self.assertEqual([e for k, e in staged if k == "events"][0]["details"]["result"], why)
-
-    def test_a_cancelled_graph_is_retried_without_a_reading(self):
-        for spec in STATES:
-            record = held(*spec)
-            _, staged, _ = recover(record, "cancelled", None)
-            self.assertEqual(kinds(staged), ["allocate_task_retry"], spec)
 
     def test_a_paused_record_is_unchanged(self):
         record = dict(held(*STATES[1]), paused=True)
@@ -243,7 +205,8 @@ class TestCompletedWorkWaitsForItsResult(unittest.TestCase):
         graph and the upload of its publication charges nothing, and the
         Result that arrives later is folded by its success row."""
         record = held(*STATES[1])
-        queue = {graph(record): "completed"}
+        runs = [{"id": "4242", "name": graph(record), "status": "completed",
+                 "conclusion": "success", "created_at": (T - timedelta(minutes=50)).isoformat()}]
 
         def tick(publications, results):
             snapshot = reconcile.Snapshot({"c": copy.deepcopy(record)}, {}, {}, {}, {})
@@ -251,8 +214,9 @@ class TestCompletedWorkWaitsForItsResult(unittest.TestCase):
                 return reconcile.tick(None, snapshot, policy=POLICY, now=T,
                                       publications=publications,
                                       pressure=capacity.Pressure(ok=False, reason="none"),
-                                      observe=False, dispatcher_runs=[], queue_works=queue,
-                                      work_results=results)
+                                      observe=False, task_runs=runs, run_readings={
+                                          k: {"result": v, "failure": None}
+                                          for k, v in results.items()})
 
         out = tick([], {graph(record): reading("in_progress")})
         self.assertEqual(out.staged, [])
@@ -267,17 +231,24 @@ class TestCompletedWorkWaitsForItsResult(unittest.TestCase):
         self.assertEqual(dict(after["budget"], reruns=None), dict(record["budget"], reruns=None))
 
 
-class TestWorkResultReadings(unittest.TestCase):
+def listed(*records, run_ids=None):
+    """The run listing of the tasks of ``records``, each run completed."""
+    run_ids = run_ids or [str(4242 + i) for i in range(len(records))]
+    return [{"id": run_id, "name": graph(r), "status": "completed", "conclusion": "success",
+             "created_at": (T - timedelta(minutes=50)).isoformat()}
+            for r, run_id in zip(records, run_ids)]
 
-    def test_only_held_completed_graphs_are_read_and_failures_are_isolated(self):
+
+class TestTaskRunReadings(unittest.TestCase):
+
+    def test_only_launched_tasks_with_a_completed_run_are_read_and_failures_are_isolated(self):
         one, two = held(*STATES[1]), held(*STATES[2])
         two["contribution_id"] = "example--other/3"
         two["active_task"]["dedupe_key"] = tasks.task_key("example--other/3", 1, 5,
                                                          tasks.SUBMISSION_REWRITE)
         idle = contribution(phase="handoff", activity="awaiting_submission", active_task=None)
         contributions = {"a": one, "b": two, "c": idle}
-        queue = {graph(one): "completed", graph(two): "completed", "other": "completed"}
-        runs = {graph(one): {"run_id": "11"}, graph(two): {"run_id": "22"}}
+        runs = listed(one, two, run_ids=["11", "22"])
         calls = []
 
         def read(_api, run_id):
@@ -288,23 +259,19 @@ class TestWorkResultReadings(unittest.TestCase):
 
         with mock.patch("reconcile.collect.worker_run_result", side_effect=read), \
                 contextlib.redirect_stderr(io.StringIO()):
-            got = reconcile.work_result_readings(None, contributions, queue, runs)
+            got = reconcile.task_run_readings(None, contributions, runs)
         self.assertEqual(sorted(calls), ["11", "22"])
         self.assertEqual(list(got), [graph(two)])
-        # A graph the queue does not report completed is not read; one the
-        # queue binds no run to is unbound.
+        # A run that has not completed is not read.
         with mock.patch("reconcile.collect.worker_run_result", side_effect=read):
-            got = reconcile.work_result_readings(None, contributions,
-                                                 {graph(one): "claimed", graph(two): "completed"},
-                                                 {})
-        self.assertEqual(got, {graph(two): {"status": "unbound"}})
-        self.assertEqual(sorted(calls), ["11", "22"])
+            got = reconcile.task_run_readings(
+                None, contributions, [dict(runs[0], status="in_progress"), runs[1]])
+        self.assertEqual(list(got), [graph(two)])
 
     def test_the_collector_marks_what_it_cannot_collect(self):
         record = held(*STATES[1])
-        queue = {graph(record): "completed"}
-        runs = {graph(record): {"run_id": "4242"}}
-        listed = T
+        runs = listed(record)
+        listed_at = T
         before, after = (T - timedelta(minutes=5)).isoformat(), (T + timedelta(minutes=1)).isoformat()
         for uncollected, inventory, created, expected in (
                 ({"4242": "rejected"}, frozenset({"4242"}), before, "rejected"),
@@ -319,17 +286,9 @@ class TestWorkResultReadings(unittest.TestCase):
             with self.subTest(uncollected=uncollected, inventory=inventory, created=created):
                 with mock.patch("reconcile.collect.worker_run_result",
                                 return_value=dict(reading(publication=True), created_at=created)):
-                    got = reconcile.work_result_readings(
-                        None, {"a": record}, queue, runs, (uncollected, inventory, listed))
-                # Without the time of the listing nothing is out of reach.
-                if expected == "outside the run inventory":
-                    with mock.patch("reconcile.collect.worker_run_result",
-                                    return_value=dict(reading(publication=True),
-                                                      created_at=created)):
-                        unknown = reconcile.work_result_readings(
-                            None, {"a": record}, queue, runs, (uncollected, inventory, None))
-                    self.assertNotIn("never_collected", unknown[graph(record)])
-                self.assertEqual(got[graph(record)].get("never_collected"), expected)
+                    got = reconcile.task_run_readings(
+                        None, {"a": record}, runs, (uncollected, inventory, listed_at))
+                self.assertEqual(got[graph(record)]["result"].get("never_collected"), expected)
 
     def test_a_run_whose_artifact_a_record_holds_is_a_collected_result(self):
         """The collector does not download an artifact a record lists in
@@ -337,17 +296,15 @@ class TestWorkResultReadings(unittest.TestCase):
         once, as for a publication collected in the tick, and not after the
         wait for a download that never comes."""
         record = held(*STATES[1])
-        queue = {graph(record): "completed"}
-        runs = {graph(record): {"run_id": "4242"}}
         ended = dict(reading(publication=True), created_at=(T - timedelta(minutes=5)).isoformat())
         with mock.patch("reconcile.collect.worker_run_result", return_value=ended):
-            got = reconcile.work_result_readings(
-                None, {"a": record}, queue, runs, ({}, frozenset({"1"}), T),
+            got = reconcile.task_run_readings(
+                None, {"a": record}, listed(record), ({}, frozenset({"1"}), T),
                 frozenset({"4242"}))
-        self.assertTrue(got[graph(record)]["processed"])
-        self.assertNotIn("never_collected", got[graph(record)])
-        decided, _waiting, details = reconcile._result_missing(
-            "completed", graph(record), got, frozenset(), T)
+        result = got[graph(record)]["result"]
+        self.assertTrue(result["processed"])
+        self.assertNotIn("never_collected", result)
+        decided, _waiting, details = reconcile._result_missing(result, collected=False, now=T)
         self.assertEqual((decided, details["result"]), (True, "collected"))
 
     def test_the_processed_runs_are_read(self):

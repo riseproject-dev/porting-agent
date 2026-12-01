@@ -4,7 +4,28 @@
 name: Planner
 description: Plan the riscv64 contribution of one upstream project in any language (read and report only)
 on:
+  # Launched by the controller, one run per planning task: the inputs name
+  # the task, whose task file the controller committed before the launch.
   workflow_dispatch:
+    inputs:
+      contribution_id:
+        description: Contribution of the task
+        required: true
+        type: string
+      task_id:
+        description: Task id (the dedupe key the controller allocated)
+        required: true
+        type: string
+      revision:
+        description: Contribution revision of the task
+        required: true
+        type: string
+      task_file:
+        description: Evidence id of the committed task file
+        required: true
+        type: string
+# The task id names the run, so the controller finds the run of a task.
+run-name: ${{ inputs.task_id }}
 permissions:
   contents: read
   issues: read
@@ -24,7 +45,7 @@ model: anthropic/claude-fable-5-2
 concurrency:
   # One group per run: runs of this workflow are not serialized, so planner
   # and worker runs execute in parallel, limited by the runners and by the
-  # queue's own Claim limits.
+  # controller's cap on tasks in flight (`concurrency.coding_workers`).
   group: "gh-aw-${{ github.workflow }}-${{ github.run_id }}"
   job-discriminator: ${{ github.run_id }}
 network:
@@ -40,21 +61,13 @@ network:
     - github
 tools:
   # The only GitHub MCP server is the read-only `github-authenticated` below.
-  # gh-aw's default `github` server carries the gateway's integrity guard,
-  # which on a public repository labels the agent `approved` on its first
-  # read and then denies the agent its own unlabeled work-queue completion.
   github: false
-  work-queue:
-    require-assignment: true
-    worker: true
   bash:
     - "*"
   edit:
 mcp-servers:
   github-authenticated:
-    # Custom read-only server deliberately has no source-integrity guard: the
-    # pinned gateway cannot compose a labeled source with its unlabeled native
-    # queue-control server. Authentication still uses this job's scoped token.
+    # Custom read-only server. Authentication uses this job's scoped token.
     container: "ghcr.io/github/github-mcp-server:v2.1.0"
     env:
       GITHUB_PERSONAL_ACCESS_TOKEN: "${{ github.token }}"
@@ -98,7 +111,7 @@ mcp-servers:
 safe-outputs:
   # Operator-approved: the read-only planner is unsandboxed for research.
   # v1.2.2 native detection requires the agent sandbox. Trusted research and
-  # artifact-delivery gates remain enabled; the dispatcher remains strictly sandboxed.
+  # artifact-delivery gates remain enabled.
   threat-detection: false
   upload-artifact:
     max-uploads: 1
@@ -114,28 +127,20 @@ pre-agent-steps:
       enable-cache: false
   - name: Resolve the task and fetch the pinned history
     env:
-      GH_AW_ACTIONS_DIR: ${{ runner.temp }}/gh-aw/actions
       GH_TOKEN: ${{ github.token }}
+      CONTRIBUTION_ID: ${{ inputs.contribution_id }}
+      TASK_ID: ${{ inputs.task_id }}
+      REVISION: ${{ inputs.revision }}
+      TASK_FILE: ${{ inputs.task_file }}
     run: |
       set -euo pipefail
-      node <<'JS'
-      const fs = require("node:fs");
-      const path = require("node:path");
-      const { normalizeAssignment } = require(path.join(process.env.GH_AW_ACTIONS_DIR, "work_queue_claim_scope.cjs"));
-      const event = JSON.parse(fs.readFileSync(process.env.GITHUB_EVENT_PATH, "utf8"));
-      const a = normalizeAssignment(JSON.parse(event.inputs.work_queue_assignment));
-      if (a.claims.length !== 1) throw new Error("porting planner takes exactly one Claim");
-      const w = a.claims[0].work;
-      fs.mkdirSync("/tmp/gh-aw/agent", { recursive: true });
-      fs.writeFileSync("/tmp/gh-aw/agent/claim.json", JSON.stringify(w, null, 2));
-      JS
-      # The claim's payload names the task file the controller committed to
-      # the control repository (or, for Work queued before task files
-      # existed, carries the task inline): the task is read at the pinned
-      # commit, checked against the claim, and every later check reads it.
+      # The dispatch inputs name the task file the controller committed to
+      # the control repository: the task is read at the commit this run
+      # runs, checked against every input, and every later check reads it.
       # Only its evidence id is printed, never its content.
-      python3 task_file.py resolve --claim /tmp/gh-aw/agent/claim.json \
-        --out /tmp/gh-aw/agent/task.json
+      python3 task_file.py resolve --out /tmp/gh-aw/agent/task.json
+      [ "$(jq -r .task /tmp/gh-aw/agent/task.json)" = planning ] \
+        || { echo "the planner only takes planning tasks"; exit 1; }
       task=/tmp/gh-aw/agent/task.json
       if jq -e '.context.history != null' "$task" >/dev/null; then
         # Everything tried before and the owner's steering: the committed
@@ -196,73 +201,54 @@ pre-agent-steps:
 jobs:
   safe_outputs:
     pre-steps:
-      - name: Check out trusted native artifact compatibility patch
+      - name: Check out the trusted control repository for the completeness gate
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
         with:
           ref: ${{ github.sha }}
           persist-credentials: false
-          path: native-artifact-compat
+          path: control
       - uses: astral-sh/setup-uv@20cfd1bf945f4377ade1205e4dbc17946fc9a30d  # v10.0.1
         with:
           enable-cache: false
-      - name: Apply hash-pinned gh-aw v1.2.2 native artifact fix
-        run: uv run --locked python native-artifact-compat/scripts/gh_aw_compat.py "$RUNNER_TEMP/gh-aw/actions"
-      - name: Download planner finish intent for the completeness gate
-        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333  # v8.0.2
-        with:
-          name: agent
-          path: ${{ runner.temp }}/planning-gate/agent
       - name: Download planning staging for the completeness gate
         continue-on-error: true
         uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333  # v8.0.2
         with:
           name: safe-outputs-upload-artifacts
           path: ${{ runner.temp }}/planning-gate/staging
-      - name: Check that the gateway let the agent finish its Claim
-        # No finish intent while the MCP gateway denied the agent a call to
-        # its `work-queue` or `safeoutputs` server (`[DIFC-DENIED]` in the
-        # gateway logs of the agent artifact) is a failure of the pipeline
-        # (`claim_finish`, `pipeline_failure.SAFE_OUTPUTS_STEPS`): it fails
-        # here, before the gate judges the plan. A missing finish intent with
-        # no denial is left to the gate.
-        working-directory: native-artifact-compat
-        run: |
-          set -euo pipefail
-          uv run --locked \
-            python -m claim_finish --agent-root "$RUNNER_TEMP/planning-gate/agent"
-      - name: Resolve the task of the Claim for the completeness gate
-        # The claim's payload names the task file the controller committed
-        # (`task_file`), not the task: it is read at its pinned commit and
-        # digest, checked against the claim and the task schema. A step of its
-        # own, so that a file that cannot be read or is refused is a failure of
-        # the pipeline (`pipeline_failure`), not of the plan the gate checks.
-        working-directory: native-artifact-compat
+      - name: Resolve the task of the run for the completeness gate
+        # The dispatch inputs name the task file the controller committed
+        # (`task_file`): it is read at the commit this run runs, checked
+        # against every input and the task schema. A step of its own, so that
+        # a file that cannot be read or is refused is a failure of the
+        # pipeline (`pipeline_failure`), not of the plan the gate checks.
+        working-directory: control
         env:
-          ASSIGNMENT: ${{ inputs.work_queue_assignment }}
           GH_TOKEN: ${{ github.token }}
+          CONTRIBUTION_ID: ${{ inputs.contribution_id }}
+          TASK_ID: ${{ inputs.task_id }}
+          REVISION: ${{ inputs.revision }}
+          TASK_FILE: ${{ inputs.task_file }}
         run: |
           set -euo pipefail
           uv run --locked \
             python -m plan_gate --resolve-task "$RUNNER_TEMP/planning-gate/task.json"
-      - name: Require complete research before native queue Completion
-        working-directory: native-artifact-compat
-        env:
-          ASSIGNMENT: ${{ inputs.work_queue_assignment }}
+      - name: Require complete research before the plan is uploaded
+        working-directory: control
         run: |
           set -euo pipefail
           uv run --locked \
             python -m plan_gate \
               --staging "$RUNNER_TEMP/planning-gate/staging" \
-              --finish-root "$RUNNER_TEMP/planning-gate/agent" \
               --resolved-task "$RUNNER_TEMP/planning-gate/task.json"
   record:
     # Ordinary trusted job, not a safe output. A planning run never pushes,
-    # so there is no fork token and no environment: this job only checks the
-    # exact Claim's verified Result through gh-aw v1.2.2 ledger replay, downloads
-    # exactly that artifact and hands the
-    # plan to the controller as a porting-publication artifact.
+    # so there is no fork token and no environment: this job only reads the
+    # proposal artifact the safe outputs of this run uploaded, downloads
+    # exactly that artifact and hands the plan to the controller as a
+    # porting-publication artifact.
     needs: [safe_outputs]
-    if: needs.safe_outputs.outputs.work_queue_outcome == 'completed'
+    if: needs.safe_outputs.result == 'success' && needs.safe_outputs.outputs.upload_artifact_count == '1'
     runs-on: ubuntu-latest
     timeout-minutes: 15
     permissions:
@@ -276,35 +262,26 @@ jobs:
       - uses: astral-sh/setup-uv@20cfd1bf945f4377ade1205e4dbc17946fc9a30d  # v10.0.1
         with:
           enable-cache: false
-      - name: Resolve this Claim's verified Result and download exactly its artifact
+      - name: Resolve this run's Result and download exactly its artifact
         working-directory: control
         env:
           GH_TOKEN: ${{ github.token }}
-          ASSIGNMENT: ${{ inputs.work_queue_assignment }}
-          WORKFLOW_PATH: .github/workflows/planner.lock.yml
+          CONTRIBUTION_ID: ${{ inputs.contribution_id }}
+          TASK_ID: ${{ inputs.task_id }}
+          REVISION: ${{ inputs.revision }}
+          TASK_FILE: ${{ inputs.task_file }}
         run: |
           set -euo pipefail
           mkdir -p ../in
-          printf '%s' "$ASSIGNMENT" > ../in/assignment.json
-          printf '%s' "$ASSIGNMENT" | jq '.claims[0].work' > ../in/claim.json
-          # Until its task file is resolved (`queue_result`), task.json is the
-          # claim's payload, which names the task in every form it has.
-          cp ../in/claim.json ../in/task.json
-          [ "$(jq -r .task ../in/claim.json)" = planning ] || { echo "the planner only takes planning tasks"; exit 1; }
           rc=0
-          gh_aw=$(scripts/install_gh_aw.sh "$RUNNER_TEMP/gh-aw-cli") || rc=3
+          uv run --locked \
+            python -m run_result --run-id "$GITHUB_RUN_ID" --repo "$GITHUB_REPOSITORY" \
+              --out ../in || rc=$?
           if [ "$rc" = 0 ]; then
-            uv run --locked \
-              python -m queue_result --gh-aw "$gh_aw" \
-                --assignment ../in/assignment.json --run-id "$GITHUB_RUN_ID" \
-                --workflow "$WORKFLOW_PATH" --repo "$GITHUB_REPOSITORY" --out ../in || rc=$?
-          else
-            jq -n '{status:"infra_error", failure_class:"infrastructure", reason:"gh-aw install failed", stage:"result"}' > ../in/outcome.json
-          fi
-          if [ "$rc" = 0 ]; then
+            [ "$(jq -r .task ../in/task.json)" = planning ] || { echo "the planner only takes planning tasks"; exit 1; }
             uv run --locked \
               python -m artifact extract ../in/proposal.zip ../in
-            # Independently re-check the verified artifact before recording it.
+            # Independently re-check the artifact before recording it.
             uv run --locked \
               python -c 'import json; from plan_gate import validate; validate(json.load(open("../in/plan.json")), json.load(open("../in/proposal.json")), json.load(open("../in/task.json")))'
             jq -n '{status:"planning", failure_class:null, reason:null, stage:"result"}' > ../in/outcome.json
@@ -315,8 +292,7 @@ jobs:
         with:
           name: porting-publication
           path: |
-            in/assignment.json
-            in/claim.json
+            in/inputs.json
             in/task.json
             in/result.json
             in/outcome.json
@@ -325,12 +301,12 @@ jobs:
           if-no-files-found: ignore
           retention-days: 30
   notify:
-    # Publish only the independently resolved native Result, never agent prose
+    # Publish only the independently resolved Result, never agent prose
     # or staging. The plan comment of the contribution is edited in place
     # (stable plan marker, App-authored only).
     # The exact-Result marker makes retries idempotent.
     needs: [safe_outputs, record]
-    if: needs.safe_outputs.outputs.work_queue_outcome == 'completed'
+    if: needs.safe_outputs.result == 'success' && needs.safe_outputs.outputs.upload_artifact_count == '1'
     runs-on: ubuntu-latest
     timeout-minutes: 10
     permissions:
@@ -404,7 +380,6 @@ jobs:
 timeout-minutes: 90
 max-turns: 300
 # Only the read-only planner gets unrestricted research access.
-# The dispatcher retains strict sandbox settings.
 strict: false
 features:
   dangerously-disable-sandbox-agent: true
@@ -415,7 +390,7 @@ sandbox:
 # riscv64 porting planner
 
 You plan the riscv64 contribution of one upstream project for the RISE riscv64 porting pipeline. The trusted pre-agent step resolved the immutable task from its task file in
-the control repository, checked against its SHA-256 and the task identity of the claim,
+the control repository, checked against the task identity this run was launched with,
 wrote it to `/tmp/gh-aw/agent/task.json` and checked out the upstream project in
 `./fork` (read-only: nothing you change there is used). The task's `instructions`
 field says what to do; `reason_ids` and `context` say why.
@@ -426,15 +401,11 @@ packages, binaries, container images, distribution packages or nothing. Plan
 riscv64 support on the project's own build, test and release tooling. That a
 project has no Python package, wheel or PyPI release is never a reason to park.
 
-Only process the compiler-supplied `work_queue_assignment`. It has exactly
-one Claim; use its `handle` as `claim_handle` on every safe output and on
-`work_queue_claim_finish`.
-
 You may use bounded research subagents through the installed extension. Give
 independent read-only tasks; do not have concurrent writers to the same files.
-Only the coordinating planner writes the final plan and proposal,
-requests the single artifact upload, and finishes the original Claim. Subagents
-must not perform remote mutations or call terminal safe outputs independently.
+Only the coordinating planner writes the final plan and proposal and
+requests the single artifact upload. Subagents must not perform remote
+mutations or call safe outputs.
 
 ## Research route
 
@@ -445,10 +416,8 @@ anonymous API limits. Do not use the web extension's anonymous GitHub fetcher
 for GitHub URLs. Use the installed read-only web extension (`web_search`,
 `fetch_content`, `get_search_content`) for non-GitHub websites, mailing lists,
 blogs and general discovery, then cross-check GitHub findings with the
-authenticated server. Record the route and source for every category. The custom
-server deliberately has no source-integrity guard because the pinned gateway
-cannot compose a labeled GitHub source with its unlabeled native queue-control
-server. Do not use mutation tools or omit inaccessible history.
+authenticated server. Record the route and source for every category. Do not
+use mutation tools or omit inaccessible history.
 
 ## Required research (do this before drawing conclusions)
 
@@ -616,8 +585,8 @@ For every research category, record the exact queries, source URLs, findings,
 search scope and whether pagination/discussion review is complete. Link concrete
 reviews when discussing a decision. Sources must actually be read, not merely
 found in snippets. If a site is blocked, a tool fails, or the research cannot be
-completed within the task budget, use `report_incomplete` and finish `cancelled`.
-Do not claim `completed` with missing, inaccessible or inferred required research.
+completed within the task budget, use `report_incomplete` and upload nothing.
+Do not upload a plan with missing, inaccessible or inferred required research.
 Do not replace this porting task with downstream packaging advice.
 
 ## What to produce
@@ -625,7 +594,7 @@ Do not replace this porting task with downstream packaging advice.
 Write these files into `porting-out/` at the top of the workspace (next
 to `fork/`, not inside it) and upload them with a single `upload_artifact`
 call: `{"path": "porting-out"}` (the native handler names the artifact
-`claim-<hash>-porting-out`):
+`porting-out`; give it no other name):
 
 - `plan.json`: MUST satisfy `schemas/plan.schema.json`.
   Include `schema_version: 4`, this task's `contribution_id`,
@@ -778,14 +747,13 @@ uv run --locked \
 ```
 
 Do not append `;`, `|| true`, another command, or otherwise mask its exit status.
-Upload and finish completed only after this command exits zero. This is feedback
-only; the trusted safe_outputs job independently checks the exact Claim's staged
-files before native Completion. Agent-controlled checks cannot bypass that gate.
+Upload only after this command exits zero. This is feedback only; the
+trusted safe_outputs job independently checks the staged files before it
+uploads them. Agent-controlled checks cannot bypass that gate.
 
-Call `work_queue_claim_finish` with `outcome: "completed"` ONLY when every
-mandatory research category is complete and the plan passes the contract.
-Otherwise stage `report_incomplete` with the missing categories and blockers,
-and finish with `outcome: "cancelled"`.
+Upload the plan ONLY when every mandatory research category is complete and
+the plan passes the contract. Otherwise stage `report_incomplete` with the
+missing categories and blockers, and upload nothing.
 
 ## Rules
 

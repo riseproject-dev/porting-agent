@@ -4,7 +4,28 @@
 name: Worker
 description: Bounded riscv64 porting task with its review loop (patch, repair, revise or rewrite one contribution)
 on:
+  # Launched by the controller, one run per task: the inputs name the task,
+  # whose task file the controller committed before the launch.
   workflow_dispatch:
+    inputs:
+      contribution_id:
+        description: Contribution of the task
+        required: true
+        type: string
+      task_id:
+        description: Task id (the dedupe key the controller allocated)
+        required: true
+        type: string
+      revision:
+        description: Contribution revision of the task
+        required: true
+        type: string
+      task_file:
+        description: Evidence id of the committed task file
+        required: true
+        type: string
+# The task id names the run, so the controller finds the run of a task.
+run-name: ${{ inputs.task_id }}
 permissions:
   contents: read
   issues: read
@@ -34,7 +55,7 @@ model: anthropic/claude-opus-5-5
 concurrency:
   # One group per run: runs of this workflow are not serialized, so planner
   # and worker runs execute in parallel, limited by the runners and by the
-  # queue's own Claim limits.
+  # controller's cap on tasks in flight (`concurrency.coding_workers`).
   group: "gh-aw-${{ github.workflow }}-${{ github.run_id }}"
   job-discriminator: ${{ github.run_id }}
 network:
@@ -50,13 +71,7 @@ network:
     - github
 tools:
   # The only GitHub MCP server is the read-only `github-authenticated` below.
-  # gh-aw's default `github` server carries the gateway's integrity guard,
-  # which on a public repository labels the agent `approved` on its first
-  # read and then denies the agent its own unlabeled work-queue completion.
   github: false
-  work-queue:
-    require-assignment: true
-    worker: true
   bash:
     - "*"
   edit:
@@ -288,28 +303,20 @@ pre-agent-steps:
       printf '::stop-commands::%s\n' "$token"
   - name: Resolve the task and fetch the pinned plan and history
     env:
-      GH_AW_ACTIONS_DIR: ${{ runner.temp }}/gh-aw/actions
       GH_TOKEN: ${{ github.token }}
+      CONTRIBUTION_ID: ${{ inputs.contribution_id }}
+      TASK_ID: ${{ inputs.task_id }}
+      REVISION: ${{ inputs.revision }}
+      TASK_FILE: ${{ inputs.task_file }}
     run: |
       set -euo pipefail
-      node <<'JS'
-      const fs = require("node:fs");
-      const path = require("node:path");
-      const { normalizeAssignment } = require(path.join(process.env.GH_AW_ACTIONS_DIR, "work_queue_claim_scope.cjs"));
-      const event = JSON.parse(fs.readFileSync(process.env.GITHUB_EVENT_PATH, "utf8"));
-      const a = normalizeAssignment(JSON.parse(event.inputs.work_queue_assignment));
-      if (a.claims.length !== 1) throw new Error("porting worker takes exactly one Claim");
-      const w = a.claims[0].work;
-      fs.mkdirSync("/tmp/gh-aw/agent", { recursive: true });
-      fs.writeFileSync("/tmp/gh-aw/agent/claim.json", JSON.stringify(w, null, 2));
-      JS
-      # The claim's payload names the task file the controller committed to
-      # the control repository (or, for Work queued before task files
-      # existed, carries the task inline): the task is read at the pinned
-      # commit, checked against the claim, and every later check reads it.
+      # The dispatch inputs name the task file the controller committed to
+      # the control repository: the task is read at the commit this run
+      # runs, checked against every input, and every later check reads it.
       # Only its evidence id is printed, never its content.
-      python3 task_file.py resolve --claim /tmp/gh-aw/agent/claim.json \
-        --out /tmp/gh-aw/agent/task.json
+      python3 task_file.py resolve --out /tmp/gh-aw/agent/task.json
+      [ "$(jq -r .task /tmp/gh-aw/agent/task.json)" != planning ] \
+        || { echo "planning tasks run in the planner"; exit 1; }
       task=/tmp/gh-aw/agent/task.json
       plan_count=$(jq '[.context.reason_evidence[]? | select(.kind == "plan" and .reference)] | length' "$task")
       [ "$plan_count" -le 1 ] || { echo "multiple plan references"; exit 1; }
@@ -408,43 +415,12 @@ jobs:
   # (about 1 minute), which upload the Result, and 10 minutes under the cap.
   agent:
     timeout-minutes: 350
-  safe_outputs:
-    pre-steps:
-      - name: Check out trusted native artifact compatibility patch
-        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
-        with:
-          ref: ${{ github.sha }}
-          persist-credentials: false
-          path: native-artifact-compat
-      - uses: astral-sh/setup-uv@20cfd1bf945f4377ade1205e4dbc17946fc9a30d  # v10.0.1
-        with:
-          enable-cache: false
-      - name: Apply hash-pinned gh-aw v1.2.2 native artifact fix
-        run: uv run --locked python native-artifact-compat/scripts/gh_aw_compat.py "$RUNNER_TEMP/gh-aw/actions"
-      - name: Download the agent artifact for the Claim check
-        # A missing artifact holds no denial: the check then passes.
-        continue-on-error: true
-        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333  # v8.0.2
-        with:
-          name: agent
-          path: ${{ runner.temp }}/claim-check/agent
-      - name: Check that the gateway let the agent finish its Claim
-        # No finish intent while the MCP gateway denied the agent a call to
-        # its `work-queue` or `safeoutputs` server (`[DIFC-DENIED]` in the
-        # gateway logs of the agent artifact) is a failure of the pipeline
-        # (`claim_finish`, `pipeline_failure.SAFE_OUTPUTS_STEPS`). A missing
-        # finish intent with no denial is decided as before.
-        working-directory: native-artifact-compat
-        run: |
-          set -euo pipefail
-          uv run --locked \
-            python -m claim_finish --agent-root "$RUNNER_TEMP/claim-check/agent"
   publish:
     # Trusted reconstruction and destination mutation occur only after the
-    # native Result, bounded worker gate, current state, fork identity, scope,
+    # Result of this run, bounded worker gate, current state, fork identity, scope,
     # and exact expected head are independently revalidated.
     needs: [safe_outputs]
-    if: needs.safe_outputs.outputs.work_queue_outcome == 'completed'
+    if: needs.safe_outputs.result == 'success' && needs.safe_outputs.outputs.upload_artifact_count == '1'
     runs-on: ubuntu-latest
     timeout-minutes: 15
     permissions:
@@ -474,33 +450,23 @@ jobs:
         working-directory: control
         env:
           GH_TOKEN: ${{ github.token }}
-          ASSIGNMENT: ${{ inputs.work_queue_assignment }}
+          CONTRIBUTION_ID: ${{ inputs.contribution_id }}
+          TASK_ID: ${{ inputs.task_id }}
+          REVISION: ${{ inputs.revision }}
+          TASK_FILE: ${{ inputs.task_file }}
           AGENT_LOG_OUTCOME: ${{ steps.agentlog.outcome }}
-          WORKFLOW_PATH: .github/workflows/worker.lock.yml
         run: |
           set -euo pipefail
           mkdir -p ../in
-          printf '%s' "$ASSIGNMENT" > ../in/assignment.json
-          printf '%s' "$ASSIGNMENT" | jq '.claims[0].work' > ../in/claim.json
-          # Until its task file is resolved (`queue_result`), task.json is the
-          # claim's payload, which names the task in every form it has.
-          cp ../in/claim.json ../in/task.json
-          [ "$(jq -r .task ../in/claim.json)" != planning ] \
-            || { echo "planning tasks run in the planner"; exit 1; }
           rc=0
-          gh_aw=$(scripts/install_gh_aw.sh "$RUNNER_TEMP/gh-aw-cli") || rc=3
-          if [ "$rc" = 0 ]; then
-            uv run --locked python -m queue_result --gh-aw "$gh_aw" \
-              --assignment ../in/assignment.json --run-id "$GITHUB_RUN_ID" \
-              --workflow "$WORKFLOW_PATH" --repo "$GITHUB_REPOSITORY" --out ../in || rc=$?
-          else
-            jq -n '{status:"infra_error", failure_class:"infrastructure", reason:"gh-aw install failed", stage:"result"}' \
-              > ../in/outcome.json
-          fi
+          uv run --locked python -m run_result --run-id "$GITHUB_RUN_ID" \
+            --repo "$GITHUB_REPOSITORY" --out ../in || rc=$?
           if [ "$rc" != 0 ]; then
             echo "publish=false" >> "$GITHUB_OUTPUT"
             exit 0
           fi
+          [ "$(jq -r .task ../in/task.json)" != planning ] \
+            || { echo "planning tasks run in the planner"; exit 1; }
           task_name=$(jq -r .task ../in/task.json)
           # The agent's own log, at its exact path (the artifact also holds
           # files the agent wrote). Its tool events must bear out the review
@@ -705,8 +671,7 @@ jobs:
         with:
           name: porting-publication
           path: |
-            in/assignment.json
-            in/claim.json
+            in/inputs.json
             in/task.json
             in/result.json
             in/outcome.json
@@ -757,7 +722,7 @@ sandbox:
 
 You handle exactly one task for the RISE riscv64 porting
 pipeline. The trusted pre-agent step resolved the immutable task from its task file in
-the control repository, checked against its SHA-256 and the task identity of the claim,
+the control repository, checked against the task identity this run was launched with,
 wrote it to `/tmp/gh-aw/agent/task.json` and checked out the contribution's development
 branch the task names in `ref` (the contribution's development branch, or its upstream
 branch for an upstream revision) in `./fork`. The task's
@@ -784,10 +749,6 @@ packages, binaries, container images, distribution packages or nothing. A task
 on riscv64 support through the project's own build, test and release
 tooling. When the plan records `project`, read it for the project's
 languages, build systems, release channels and riscv64 toolchain.
-
-Only process the compiler-supplied `work_queue_assignment`. It has exactly
-one Claim; use its `handle` as `claim_handle` on every safe output and on
-`work_queue_claim_finish`.
 
 You may use bounded research subagents through the installed extension
 (`subagent`): give them independent read-only tasks, and write the patch and
@@ -1077,7 +1038,7 @@ series as `porting-out/patches.mbox` with `git -C fork format-patch --stdout
 base_sha` and set `series_digest` to its SHA-256. For a passing rewrite, run
 the review loop on the rewrite before you write `porting-out/` (see "The review
 loop"); a `fail` verdict needs none. Write `porting-out/report.json` (see "The
-worker report"). Upload, then finish `completed`. Trusted code rebuilds the
+worker report"). Upload it. Trusted code rebuilds the
 series and checks it, with the review loop in your report.
 
 ## Mandatory riscv64 reproduction
@@ -1098,7 +1059,7 @@ it inside the container from the distribution packages or the project's
 documented installer, and record those commands with the others.
 
 The Docker daemon also runs the MCP gateway and its tool servers, through which
-you deliver your Result and finish your claim. Start each of your containers
+you deliver your Result. Start each of your containers
 with `--name`, and stop or remove only those names: never `docker ps -q | xargs
 docker kill`, `docker rm -f $(docker ps -aq)` or any other sweep. A guard
 refuses to stop the pipeline's containers, and fails the whole command when it
@@ -1136,7 +1097,7 @@ image on riscv64; use a blocked/non-patch outcome with exact evidence otherwise.
 For a patch, repair or revision task, write these files into `porting-out/` at the top of the workspace (next
 to `fork/`, not inside it) and upload them with a single `upload_artifact`
 call: `{"path": "porting-out"}` (the native handler names the artifact
-`claim-<hash>-porting-out`):
+`porting-out`; give it no other name):
 
 - `proposal.json`: a JSON object matching
   `schemas/proposal.schema.json` in the control repository.
@@ -1179,13 +1140,12 @@ call: `{"path": "porting-out"}` (the native handler names the artifact
 - `report.json`: the worker report (see "The worker report"), for every
   outcome, including a blocked or no-change one.
 
-Then call `work_queue_claim_finish` with `outcome: "completed"`. If you
-cannot produce a useful result, stage `report_incomplete` explaining why and
-finish with `outcome: "cancelled"`.
+If you cannot produce a useful result, stage `report_incomplete` explaining
+why and upload nothing.
 
 Your run is stopped 330 minutes after you start, and a stopped run
-returns nothing: no Result, no report, and the queue starts the same task
-again from the beginning. Have the patch committed and validated by 150
+returns nothing: no Result, no report, and the controller starts the task
+again from the beginning in a new run. Have the patch committed and validated by 150
 minutes into the run, so that rounds of the review loop fit (see "The review
 loop"). Write `porting-out/` and finish by 270 minutes into the run at the
 latest, with the outcome your evidence supports and the

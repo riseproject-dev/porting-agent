@@ -4,9 +4,9 @@
 incident of the over-budget task payload (``tests/fixtures/live-widget-payload``).
 
 ``record-900e2b9.json`` is the record when its repair task was requested
-(`sample-dev--widget/3@g1.r10:development_repair`, which no queue accepted),
-``record-df439c0.json`` the record once the dispatch recovery waited for a
-human (`dispatch_failed`); the evidence is the plan it was repaired under,
+(`sample-dev--widget/3@g1.r10:development_repair`, which never ran),
+``record-df439c0.json`` the record once it waited for a human
+(`task_failed`); the evidence is the plan it was repaired under,
 the relayed review, the history of the task and the steering, as committed;
 ``events/`` holds events 37 to 41."""
 

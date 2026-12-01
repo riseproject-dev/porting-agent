@@ -27,7 +27,7 @@ FORK = "riseproject-upstreaming/proj"
 POLICY = policy()
 WORK = {"dedupe_key": "example--proj/12@g0.r0:development_repair", "task": "development_repair",
         "revision": 0, "attempt": 1, "requested_at": NOW,
-        "deadline_at": "2026-11-24T09:00:00+00:00", "dispatched_run_id": None, "reason_ids": [],
+        "deadline_at": "2026-11-24T09:00:00+00:00", "launched_at": None, "reason_ids": [],
         "generation": 0, "feedback_evidence_ids": []}
 
 

@@ -5,18 +5,15 @@
 The controller commits the whole content of a requested task as one
 ``task`` evidence file (``.state/evidence/task-<hex>.json``,
 addressed by an id derived from the task id, as the history of the task is), in the same
-state commit that records the task and its history. The work queue carries
-only a fixed-size reference to it (``task_file``: the control repository,
-the pinned commit, the path, the SHA-256 and the evidence id), so the size of
-a task never meets a limit of the queue. Every reader resolves the reference
-with ``task_file`` (standard library only) and gets the payload shape that
-``tasks.payload`` builds.
+state commit that records the task and its history. The run of the task is
+launched with the task id and the evidence id of this file as its dispatch
+inputs, and every reader resolves the file with ``task_file`` (standard
+library only) at the commit the run runs.
 
 The file holds ``tasks.task_data`` of the request. The plan, the report and
 the history it names are references (path, SHA-256, evidence id) without the
-commit, which a file cannot name: the reader takes it from the reference
-that names the task file, and evidence is never removed, so that commit
-holds them.
+commit, which a file cannot name: the reader takes it from the commit the run
+runs, and evidence is never removed, so that commit holds them.
 
 Evidence is append-only: a task file is never removed, like the history.
 """
@@ -24,7 +21,6 @@ Evidence is append-only: a task file is never removed, like the history.
 from __future__ import annotations
 
 import hashlib
-import json
 from pathlib import Path
 from typing import Callable
 
@@ -210,13 +206,12 @@ def build(record: dict, evidence: dict[str, dict], *, policy: dict, now: str,
 
 
 def dry_run(record: dict, evidence: dict[str, dict]) -> str | None:
-    """Why the content of the task ``record`` requests cannot be built or queued,
-    or ``None`` when it can: the controller asks before it allocates the task,
+    """Why the content of the task ``record`` requests cannot be built, or
+    ``None`` when it can: the controller asks before it allocates the task,
     with the history it would record in the same commit (the history is
-    bounded, so it stands in for itself), and the dispatch recovery asks for
+    bounded, so it stands in for itself), and the task run recovery asks for
     a task that was allocated without. The digests are those of a task built
-    later, and have the same size, and the queue payload is measured with the
-    longest control repository id."""
+    later, and have the same size."""
     request = tasks.request_from_active(record)
     if request is None:
         return None
@@ -231,12 +226,6 @@ def dry_run(record: dict, evidence: dict[str, dict]) -> str | None:
                  "summary": "x", "data": data, "digests": {"task_id": "0" * 64}}
         if len(canonical_json(probe).encode()) > TASK_FILE_MAX_BYTES + 4096:
             return "the task file is over its size bound"
-        queued = tasks.queue_payload(
-            request, control_repo_id="9" * tasks.CONTROL_REPO_ID_MAX_DIGITS,
-            reference=task_file.reference(request["dedupe_key"], "0" * 40, "0" * 64))
-        size = len(json.dumps(queued, separators=(",", ":"), ensure_ascii=False).encode())
-        if size > tasks.MAX_QUEUE_PAYLOAD_BYTES:
-            return f"the queue payload takes {size} bytes, over {tasks.MAX_QUEUE_PAYLOAD_BYTES}"
     except TaskFileError as error:
         return str(error)
     return None

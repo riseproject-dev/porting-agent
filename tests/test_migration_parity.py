@@ -118,7 +118,6 @@ class TestCliContracts(unittest.TestCase):
             ("triggers", "audit", "--help"),
             ("commands", "parse", "--help"),
             ("capacity", "observe", "--help"),
-            ("tasks", "plan", "--help"),
             ("reconcile", "--help"),
         )
         for command in commands:
@@ -165,23 +164,6 @@ class TestCliContracts(unittest.TestCase):
             self.assertEqual(result.returncode, expected["exit"])
             self.assertEqual(json.loads(result.stdout), expected["json"])
             self.assertEqual(result.stderr, expected["stderr"])
-
-            subprocess.run(["git", "init", "-q", str(fixture)], check=True)
-            subprocess.run(
-                ["git", "-C", str(fixture), "-c", "user.name=test", "-c",
-                 "user.email=test@example.com", "commit", "--allow-empty", "-qm", "initial"],
-                check=True,
-            )
-            plan_file = fixture / "plan.json"
-            result = run_module(
-                "tasks", "plan", "--root", str(fixture), "--out", str(plan_file),
-                "--control-repo-id", "1",
-            )
-            expected = captures["work.plan"]
-            self.assertEqual(result.returncode, expected["exit"])
-            self.assertEqual(json.loads(result.stdout), expected["json"])
-            self.assertEqual(result.stderr, expected["stderr"])
-            self.assertFalse(plan_file.exists())
 
             result = run_module("reconcile", "--root", str(fixture), "--offline")
             expected = captures["reconcile"]

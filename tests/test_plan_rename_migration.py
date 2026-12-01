@@ -206,7 +206,7 @@ class TestNameMigration(StateCopy):
                       parked_reason=None, active_work={
                           "dedupe_key": "sample-dev--widget/3@g0.r0:investigation",
                           "task": "investigation", "revision": 0, "generation": 0, "attempt": 1,
-                          "requested_at": NOW, "deadline_at": NOW, "dispatched_run_id": None,
+                          "requested_at": NOW, "deadline_at": NOW, "launched_at": None,
                           "reason_ids": [], "feedback_evidence_ids": []})
         (self.repo / PARKED).write_text(canonical_json(record))
         with self.assertRaises(state.StateError):

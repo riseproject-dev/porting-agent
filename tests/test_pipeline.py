@@ -3,8 +3,7 @@
 """End to end, locally: plan -> (agent) -> verified Result -> publish -> reconcile.
 
 GitHub is replaced by a fake read-only API and local bare repositories; the
-gh-aw queue itself is replaced by a hand-written ``replay --json``
-projection in the gh-aw v1.2.2 shape. Nothing touches the network.
+artifact listing of the run is hand-written. Nothing touches the network.
 """
 
 import hashlib
@@ -24,9 +23,8 @@ import controller
 import fork_publish
 import observe_ci
 import publisher
-import queue_policy
-import queue_result
 import reconcile
+import run_result
 import schemas
 import tasks
 from tests import helpers
@@ -39,8 +37,6 @@ from tests.helpers import (
     init_repo,
     policy,
 )
-
-WF = ".github/workflows/worker.lock.yml"
 
 
 def engine_state(record):
@@ -116,7 +112,7 @@ class TestPipeline(unittest.TestCase):
         """The worker reviews its patch in its own run and the trusted
         publication job publishes it there."""
         pol = policy(read_only=False)
-        # 1. Controller selects a development patch; tasks.py builds the task node.
+        # 1. Controller selects a development patch; tasks.py names its run.
         res = controller.tick(contributions={"c": self.rec}, operations={}, consumed={}, projects={}, policy=pol,
                               inputs=controller.Inputs(now=self.now, pressure=capacity.Pressure(ok=True)))
         self.assertEqual(len(res.requested_effects), 1)
@@ -126,20 +122,12 @@ class TestPipeline(unittest.TestCase):
         self.assertEqual(claimed["active_task"]["dedupe_key"],
                          res.requested_effects[0]["dedupe_key"])
         self.assertEqual(claimed["budget"]["attempts_used"], 1)
-        node = tasks.node(tasks.request_from_active(claimed), claimed, control_repo_id="123",
-                         allowed_paths=[".github/workflows/*"])
-        plan = tasks.plan([node])
-        self.assertEqual(plan["dispatch"], {"pool": "default", "max_claims": 1, "max_dispatches": 1})
-        # One Claim and one run for each staged node, never more than the
-        # dispatch budget.
-        two = tasks.plan([node, dict(node, graph_id="porting:" + "1" * 32)])
-        self.assertEqual(two["dispatch"], {"pool": "default", "max_claims": 2, "max_dispatches": 2})
-        many = tasks.plan([node] * 20)
-        self.assertEqual(many["dispatch"]["max_dispatches"], queue_policy.load_dispatch_budget())
-        self.assertEqual(tasks.plan([node] * 20, budget=3)["dispatch"]["max_claims"], 3)
-        task = node["payload"]
+        request = tasks.request_from_active(claimed)
+        launch = tasks.launch(request)
+        self.assertEqual((launch["workflow"], launch["task_id"]),
+                         ("worker.lock.yml", claimed["active_task"]["dedupe_key"]))
+        task = tasks.task_data(request, claimed, allowed_paths=[".github/workflows/*"])
         self.assertNotIn("review", task)
-        self.assertEqual(task["effect_contract"]["outputs"][-1], {"type": "upload_artifact", "min": 1, "max": 1})
         self.assertEqual((task["fork_name"], task["fork_repository_id"]), ("proj", 2))
 
         # 2. The agent (simulated): patch in a clone, write the artifact files.
@@ -161,17 +149,12 @@ class TestPipeline(unittest.TestCase):
         zdata = buf.getvalue()
         digest = "sha256:" + hashlib.sha256(zdata).hexdigest()
 
-        # 3. Native queue processing (simulated ledger): a verified Result for this Claim.
-        projection = {
-            "works": {"w1": {"claim_id": "c1", "barrier": "verified", "result_commit_id": "q_r", "result": {
-                "version": 1, "outputs": [{"type": "upload_artifact", "resource": {
-                    "kind": "artifact", "repository": "riseproject-dev/porting-agent", "id": "900",
-                    "target_run_id": "4242", "name": "claim-x-porting-out", "digest": digest}}]}}},
-            "claims": {"c1": {"work_id": "w1", "claim_id": "c1", "dispatch_id": "d1", "state": "completed"}},
-            "dispatches": {"d1": {"run": {"run_id": "4242", "run_attempt": 1, "workflow": WF}}}}
-        art = queue_result.resolve(projection, work_id="w1", claim_id="c1", dispatch_id="d1",
-                                   run_id="4242", workflow=WF)
-        queue_result.check_bytes(zdata, art)
+        # 3. The safe outputs of the run uploaded the artifact: the trusted
+        # job takes the one proposal artifact of its own run.
+        art = run_result.select([{"id": 900, "name": "porting-out", "expired": False,
+                                  "digest": digest, "workflow_run": {"id": 4242}}],
+                                run_id="4242", run_attempt=1)
+        run_result.check_bytes(zdata, art)
         out = self.root / "in"
         zpath = self.root / "p.zip"
         zpath.write_bytes(zdata)
@@ -252,7 +235,7 @@ class TestPublicationRetry(unittest.TestCase):
         self.rec = contribution(activity="agent_running", active_task={
             "dedupe_key": "example--proj/12@g0.r0:development_patch", "task": "development_patch",
             "generation": 0, "revision": 0, "attempt": 1, "requested_at": NOW,
-            "deadline_at": "2026-11-19T12:00:00+00:00", "dispatched_run_id": None,
+            "deadline_at": "2026-11-19T12:00:00+00:00", "launched_at": None,
             "reason_ids": [], "feedback_evidence_ids": []})
         self.now = datetime(2026, 11, 18, 12, tzinfo=timezone.utc)
         self.task = {"contribution_id": self.rec["contribution_id"], "revision": self.rec["revision"],
@@ -360,7 +343,7 @@ class TestPublicationRetry(unittest.TestCase):
         self.assertEqual(updated["scope_paths"], ["build.yml", "test.yml"])
 
 
-class TestDispatcherPayloadBudget(unittest.TestCase):
+class TestTaskPayloadBudget(unittest.TestCase):
     def test_large_plan_is_projected_without_losing_worker_contract(self):
         paths = [".github/workflows/wheels.yml", ".github/workflows/test.yml"]
         evidence = {"evidence_id": "plan-c-r10", "kind": "plan",
@@ -423,126 +406,106 @@ class TestDispatcherPayloadBudget(unittest.TestCase):
         self.assertLessEqual(len(item["data"]["comments"][0]["body"]), 1200)
 
 
-class TestDispatchRecovery(unittest.TestCase):
-    """A requested task whose dispatch never reached the queue (live run
-    44379808515: the dispatcher failed before submitting, and its rerun was
-    skipped) is dispatched again, then handed to a human."""
+class TestTaskRunRecovery(unittest.TestCase):
+    """A requested task is launched once its task file is committed, waited
+    for while its run is in flight, and retried within `task_recovery` when
+    its run never starts or ends without a usable Result, then handed to a
+    human."""
 
     def setUp(self):
         self.now = datetime(2026, 11, 18, 20, tzinfo=timezone.utc)
         self.rec = contribution(phase="planning", activity="agent_running", revision=1)
         self.rec["active_task"] = {"dedupe_key": "example--proj/12@1:planning", "task": "planning",
                                    "revision": 1, "requested_at": "2026-11-18T19:22:14+00:00",
-                                   "deadline_at": "2026-11-19T01:22:14+00:00", "dispatched_run_id": None, "generation": 0, "attempt": 1, "reason_ids": [], "feedback_evidence_ids": []}
-        self.gid = tasks.graph_id(self.rec["active_task"]["dedupe_key"])
+                                   "deadline_at": "2026-11-19T01:22:14+00:00",
+                                   "launched_at": "2026-11-18T19:22:14+00:00", "generation": 0,
+                                   "attempt": 1, "reason_ids": [], "feedback_evidence_ids": []}
+        self.key = self.rec["active_task"]["dedupe_key"]
 
-    def tick(self, runs, queue, rec=None, now=None):
+    def tick(self, runs, readings=None, rec=None, now=None, observe=False):
         rec = rec or self.rec
         snap = reconcile.Snapshot(contributions={"c": rec}, operations={}, consumed={},
                                   projects={}, evidence=helpers.committed_history(rec)
                                   if rec.get("active_task") else {})
-        return reconcile.tick(None, snap, policy=policy(read_only=False), now=now or self.now, publications=[],
-                              pressure=capacity.Pressure(ok=True), observe=False,
-                              dispatcher_runs=runs, queue_works=queue,
-                              work_results=helpers.completed_results(queue))
+        api = helpers.NoReadApi() if observe else None
+        with mock.patch.object(observe_ci, "observe", return_value=observe_ci.Observation()):
+            return reconcile.tick(api, snap, policy=policy(read_only=False),
+                                  now=now or self.now, publications=[],
+                                  pressure=capacity.Pressure(ok=True), observe=observe,
+                                  task_runs=runs, run_readings=readings or {})
 
-    @staticmethod
-    def drun(i, conclusion="failure", status="completed", at="2026-11-18T19:22:19Z"):
-        return {"id": i, "status": status, "conclusion": conclusion, "created_at": at}
+    def run_of(self, key, run_id="1", status="completed"):
+        return {"id": run_id, "workflow": "planner.lock.yml", "name": key, "status": status,
+                "conclusion": "success" if status == "completed" else None,
+                "created_at": "2026-11-18T19:23:00Z", "updated_at": "2026-11-18T19:40:00Z"}
+
+    def missing(self, key, run_id="1"):
+        return {key: {"result": {"run_id": run_id, "status": "completed",
+                                 "conclusion": "success", "ended_at": "2026-11-18T19:40:00Z",
+                                 "publication": False}, "failure": None}}
 
     def final(self, t):
         recs = [r for k, r in t.staged if k == "contributions"]
         return recs[-1] if recs else self.rec
 
-    def test_failed_dispatch_is_relaunched_then_waits_for_human(self):
-        t = self.tick([self.drun(1)], {})
-        self.assertEqual(len(t.report["dispatch_relaunch"]), 1)
-        rec = self.final(t)
-        self.assertEqual(rec["active_task"]["dispatched_run_id"], "1")       # recorded, still requested
-        self.assertEqual(rec["activity"], "agent_running")
-        # Retry budget: 1 + retries.infrastructure_per_head_failure (2) dispatcher runs.
-        t = self.tick([self.drun(2, "success"), self.drun(1)], {}, rec=rec)
-        self.assertEqual(len(t.report["dispatch_relaunch"]), 1)
-        t = self.tick([self.drun(3), self.drun(2, "success"), self.drun(1)], {}, rec=self.final(t))
-        self.assertEqual(t.report["dispatch_relaunch"], [])
+    def test_a_run_without_a_result_is_retried_then_waits_for_a_human(self):
+        rec, key = self.rec, self.key
+        for attempt, run_id in ((2, "1"), (3, "2")):
+            t = self.tick([self.run_of(key, run_id)], self.missing(key, run_id), rec=rec)
+            rec = self.final(t)
+            self.assertEqual((rec["activity"], rec["active_task"]["attempt"]),
+                             ("agent_running", attempt))
+            self.assertIsNone(rec["active_task"]["launched_at"])
+            self.assertNotEqual(rec["active_task"]["dedupe_key"], key)
+            key = rec["active_task"]["dedupe_key"]
+            rec = dict(rec, active_task=dict(rec["active_task"],
+                                             launched_at="2026-11-18T19:30:00+00:00"))
+        t = self.tick([self.run_of(key, "3")], self.missing(key, "3"), rec=rec)
         rec = self.final(t)
         self.assertEqual((rec["activity"], rec["active_task"], rec["pending_human_action"]["kind"]),
-                         ("waiting_human", None, "dispatch_failed"))
+                         ("waiting_human", None, "task_failed"))
 
-    def test_running_dispatcher_or_claimed_task_is_left_alone(self):
-        t = self.tick([self.drun(1, None, "in_progress")], {})
-        self.assertEqual(t.report["dispatch_relaunch"], [])
-        t = self.tick([self.drun(1)], {self.gid: "claimed"})
-        self.assertEqual(t.report["dispatch_relaunch"], [])
-        self.assertEqual(t.report["dispatch_recovery"], [])
+    def test_a_run_in_flight_is_left_alone(self):
+        t = self.tick([self.run_of(self.key, status="in_progress")])
+        self.assertEqual([r for k, r in t.staged if k == "events"], [])
+        self.assertIn("waiting for run 1", t.report["task_recovery"][0]["decision"])
 
-    def test_terminal_task_gets_new_revision_and_graph_instead_of_resubmission(self):
-        for state in ("completed", "cancelled"):
-            with self.subTest(state):
-                t = self.tick([self.drun(1)], {self.gid: state})
-                self.assertEqual(len(t.report["dispatch_relaunch"]), 1)
-                rec = self.final(t)
-                self.assertEqual(rec["revision"], 2)
-                self.assertEqual(rec["active_task"]["attempt"], 2)
-                self.assertNotEqual(tasks.graph_id(rec["active_task"]["dedupe_key"]), self.gid)
-                for kind, staged in t.staged:
-                    schemas.validate({"contributions": "contribution", "events": "event"}.get(kind, kind), staged)
+    def test_a_run_that_never_shows_up_is_retried_after_the_start_bound(self):
+        early = datetime(2026, 11, 18, 19, 40, tzinfo=timezone.utc)
+        self.assertEqual(self.tick([], now=early).staged, [])
+        rec = self.final(self.tick([]))
+        self.assertEqual((rec["revision"], rec["active_task"]["attempt"]), (2, 2))
+        for kind, staged in self.tick([]).staged:
+            schemas.validate({"contributions": "contribution", "events": "event"}.get(kind, kind),
+                             staged)
 
-    def test_handoff_clears_obsolete_active_task_without_dispatch(self):
+    def test_handoff_clears_obsolete_active_task_without_launch(self):
         rec = awaiting_submission(revision=self.rec["revision"], active_task=self.rec["active_task"])
-        t = self.tick([self.drun(1)], {self.gid: "completed"}, rec=rec)
-        self.assertEqual(t.report["dispatch_relaunch"], [])
+        t = self.tick([self.run_of(self.key)], self.missing(self.key), rec=rec)
+        self.assertEqual(t.report["task_launches"], [])
         self.assertIsNone(self.final(t)["active_task"])
 
-    def test_submission_task_is_relaunched_in_an_observing_tick(self):
-        # The rewrite task of the handoff phase is relaunched
-        # like a development task, also when the tick observes CI, and wait for
-        # a human once `dispatch_recovery` is spent.
-        for activity, task in (("agent_running", "submission_rewrite"),):
-            with self.subTest(activity):
-                rec = awaiting_submission(revision=6, activity=activity, pending_human_action=None)
-                rec["active_task"] = dict(self.rec["active_task"], revision=6, task=task,
-                                          dedupe_key=f"example--proj/12@g0.r6:{task}")
-                runs = []
-                for count in (1, 2, 3):
-                    runs.insert(0, self.drun(count))
-                    snap = reconcile.Snapshot(contributions={"c": rec}, operations={}, consumed={},
-                                              projects={}, evidence=helpers.committed_history(rec))
-                    with mock.patch.object(observe_ci, "observe", return_value=observe_ci.Observation()):
-                        t = reconcile.tick(helpers.NoReadApi(), snap, policy=policy(read_only=False), now=self.now,
-                                           publications=[], pressure=capacity.Pressure(ok=True),
-                                           observe=True, dispatcher_runs=list(runs), queue_works={})
-                    rec = self.final(t) if [r for k, r in t.staged if k == "contributions"] else rec
-                    if count < 3:
-                        self.assertEqual(t.report["dispatch_relaunch"],
-                                         [{"type": "relaunch_dispatcher",
-                                           "contribution_id": rec["contribution_id"]}])
-                        self.assertEqual(rec["active_task"]["dispatched_run_id"], str(count))
-                        self.assertEqual(rec["activity"], activity)
-                self.assertEqual(t.report["dispatch_relaunch"], [])
-                self.assertEqual((rec["activity"], rec["active_task"],
-                                  rec["pending_human_action"]["counter"]),
-                                 ("waiting_human", None, "dispatch_recovery"))
+    def test_the_run_listing_unknown_decides_and_launches_nothing(self):
+        t = self.tick(None)
+        self.assertEqual(t.staged, [])
+        self.assertEqual(t.report["task_launches"], [])
 
-    def test_lost_launch_and_unknown_queue(self):
-        t = self.tick([], {}, now=datetime(2026, 11, 18, 19, 30, tzinfo=timezone.utc))
-        self.assertEqual(len(t.report["dispatch_relaunch"]), 1)             # no grace period
-        self.assertEqual(len(self.tick([], {}).report["dispatch_relaunch"]), 1)
-        # Runs from before the request do not count.
-        self.assertEqual(len(self.tick([self.drun(9, at="2026-11-18T18:00:00Z")], {}).report["dispatch_relaunch"]), 1)
-        # Queue or runs unknown (CLI/API failure): decide nothing.
-        self.assertEqual(self.tick(None, {}).report["dispatch_relaunch"], [])
-        self.assertEqual(self.tick([self.drun(1)], None).report["dispatch_relaunch"], [])
+    def test_an_observing_tick_launches_a_committed_task_once(self):
+        rec = dict(self.rec, active_task=dict(self.rec["active_task"], launched_at=None))
+        t = self.tick([], rec=rec, observe=True)
+        self.assertEqual(t.report["task_launches"], [tasks.launch(tasks.request_from_active(rec))])
+        launched = self.final(t)
+        self.assertEqual(launched["active_task"]["launched_at"], self.now.isoformat())
+        again = self.tick([], rec=launched, observe=True)
+        self.assertEqual(again.report["task_launches"], [])
 
-    def test_plan_replays_committed_request_with_profile_per_task(self):
+    def test_launch_replays_committed_request_with_workflow_per_task(self):
         req = tasks.request_from_active(self.rec)
-        n = tasks.node(req, self.rec, control_repo_id="1", allowed_paths=["x"])
-        self.assertEqual((n["worker_profile"], n["graph_id"]), ("planner", self.gid))
-        # Identical across replays (the queue admits an identical node once).
-        self.assertEqual(n, tasks.node(tasks.request_from_active(self.rec), self.rec, control_repo_id="1",
-                                      allowed_paths=["x"]))
+        launch = tasks.launch(req)
+        self.assertEqual((launch["workflow"], launch["task_id"]), ("planner.lock.yml", self.key))
+        self.assertEqual(launch, tasks.launch(tasks.request_from_active(self.rec)))
         dev = dict(self.rec, phase="development", active_task=dict(self.rec["active_task"], task="development_patch"))
-        self.assertEqual(tasks.node(tasks.request_from_active(dev), dev, control_repo_id="1",
-                                   allowed_paths=["x"])["worker_profile"], "worker")
+        self.assertEqual(tasks.launch(tasks.request_from_active(dev))["workflow"],
+                         "worker.lock.yml")
         self.assertIsNone(tasks.request_from_active(dict(self.rec, paused=True)))
         self.assertIsNone(tasks.request_from_active(dict(self.rec, revision=2)))

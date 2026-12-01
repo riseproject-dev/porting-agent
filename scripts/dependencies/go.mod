@@ -1,6 +1,6 @@
 // Dependabot inventory for stable gh-aw releases. This is not a Go application.
 // A gh-aw update also requires reviewed binary hashes, regenerated workflows,
-// and compatibility-patch regression tests before it can be merged.
+// and a reviewed Result reader (`run_result`) before it can be merged.
 module riseproject.dev/porting-agent/dependency-monitor
 
 go 1.25.0

@@ -55,22 +55,14 @@
       "stderr": "",
       "files": []
     },
-    "work.plan": {
-      "exit": 0,
-      "json": {
-        "selected": []
-      },
-      "stderr": "",
-      "files": []
-    },
     "reconcile": {
       "exit": 0,
       "jsonWithoutAt": {
         "development_prs": [],
         "provisions": [],
         "publications": [],
-        "dispatch_recovery": [],
-        "dispatch_relaunch": [],
+        "task_recovery": [],
+        "task_launches": [],
         "controller": {
           "policy_version": "2026-11-18.1-proposed",
           "read_only": false,
@@ -82,7 +74,7 @@
           "alerts": [],
           "provision_requests": [],
           "dev_pr_requests": [],
-            "handoff_requests": []
+          "handoff_requests": []
         },
         "requested_effects": [],
         "provision_requests": [],

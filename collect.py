@@ -1080,10 +1080,35 @@ def label_acceptances(api: Api, issues: Iterable[dict], label: str, authority: I
     return out
 
 
-def dispatcher_runs(api: Api, workflow_file: str = "dispatcher.lock.yml") -> list[dict]:
-    """Recent runs of the dispatcher workflow (newest first)."""
-    return api.paginate(f"/repos/{CONTROL_REPO}/actions/workflows/{workflow_file}/runs?per_page=30",
-                        key="workflow_runs", max_pages=1)
+# The runs of each agent workflow the controller lists every tick: the
+# newest, which hold every run of a task in flight (at most
+# `concurrency.coding_workers` of them) many times over.
+TASK_RUNS_PER_WORKFLOW = 100
+
+
+def task_runs(api: Api, workflows: tuple[str, ...] = ("planner.lock.yml", "worker.lock.yml")
+              ) -> list[dict]:
+    """The newest runs of the planner and worker workflows (each named by the
+    task id it was launched for, ``tasks.run_name``), newest first, as
+    ``{"id", "workflow", "name", "status", "conclusion", "created_at",
+    "updated_at", "event", "head_branch"}``. A failed read raises
+    ``CollectError``: the caller then decides nothing about a launched task."""
+    runs: list[dict] = []
+    for workflow in workflows:
+        for run in api.paginate(
+                f"/repos/{CONTROL_REPO}/actions/workflows/{workflow}/runs"
+                f"?per_page={TASK_RUNS_PER_WORKFLOW}",
+                key="workflow_runs", max_pages=1):
+            if not isinstance(run, dict) or not re.fullmatch(r"[1-9][0-9]{0,19}",
+                                                            str(run.get("id"))):
+                continue
+            runs.append({"id": str(run["id"]), "workflow": workflow,
+                         "name": run.get("display_title") if isinstance(
+                             run.get("display_title"), str) else None,
+                         **{key: run.get(key) if isinstance(run.get(key), str) else None
+                            for key in ("status", "conclusion", "created_at", "updated_at",
+                                        "event", "head_branch")}})
+    return sorted(runs, key=lambda r: r.get("created_at") or "", reverse=True)
 
 
 # The artifact a worker run's publish job uploads.

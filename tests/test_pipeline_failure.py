@@ -19,7 +19,6 @@ import yaml
 
 import collect
 import pipeline_failure
-import queue_result
 import reconcile
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -123,8 +122,6 @@ class TestClassify(unittest.TestCase):
         run, jobs = live()
         for workflow, step in (
                 ("planner.lock.yml", "Check out the upstream project (read-only)"),
-                ("dispatcher.lock.yml", "Replay the controller-requested task from committed "
-                                        "state (deterministic, no model)"),
                 ("worker.lock.yml", "Check out the contribution fork at the expected head "
                                     "(read-only)")):
             failed = copy.deepcopy(jobs)
@@ -136,8 +133,7 @@ class TestClassify(unittest.TestCase):
             with self.subTest(workflow=workflow):
                 found = pipeline_failure.classify(
                     dict(run, path=f".github/workflows/{workflow}"), failed)
-                # Only the dispatcher's custom steps are the pipeline's.
-                self.assertEqual(found is not None, workflow == "dispatcher.lock.yml")
+                self.assertIsNone(found)
         # Another workflow's contribution step fails the task, whichever
         # workflow it is read as: an unknown workflow keeps all of them.
         failed = copy.deepcopy(jobs)
@@ -208,19 +204,12 @@ class TestWorkflowContract(unittest.TestCase):
         "Make the home directories the sandbox mounts read-only to the agent",
         "Make the code that the steps after the agent run unwritable by the agent",
         "Seal the workspace's git checkout against the agent",
-        "Mint a queue token for the Policy reinstall", "Write the compiled queue policy of this run",
-        "Reinstall the queue Policy when the compiled policy drops an installed profile",
-        "Cancel queued Work that no record or worker contract can serve",
-        "Replay the controller-requested task from committed state (deterministic, no model)",
-        "Copy the trusted intent check out of the agent's reach",
-        "Stage the plan as trusted queue intents",
-        "Keep only the intents the trusted stage wrote",
     })
 
     def test_every_pre_agent_and_custom_step_is_a_contribution_step_or_the_pipelines(self):
         # A step added to a source must be classified here, and a step that
         # reads the contribution listed in `CONTRIBUTION_STEPS`.
-        for name in ("worker", "planner", "dispatcher"):
+        for name in ("worker", "planner"):
             data = self.frontmatter(f"{name}.md")
             listed = pipeline_failure.CONTRIBUTION_STEPS[f"{name}.lock.yml"]
             for step in (s for key in ("pre-agent-steps", "steps", "post-steps")
@@ -232,21 +221,6 @@ class TestWorkflowContract(unittest.TestCase):
                                 f"{name}.md: step {title!r} is in neither "
                                 "CONTRIBUTION_STEPS nor PIPELINE_STEPS")
                 self.assertFalse(title in listed and title in self.PIPELINE_STEPS, title)
-
-
-class TestClaimRuns(unittest.TestCase):
-    def test_the_runs_of_every_claim_of_the_task_newest_first(self):
-        p = {"works": {"w1": {"work_id": "w1", "graph_id": "g1"},
-                       "w2": {"work_id": "w2", "graph_id": "g2"}},
-             "claims": {"c1": {"work_id": "w1", "dispatch_id": "d1"},
-                        "c2": {"work_id": "w1", "dispatch_id": "d2"},
-                        "c3": {"work_id": "w1", "dispatch_id": "d3"},
-                        "c4": {"work_id": "w2", "dispatch_id": "d4"},
-                        "c5": {"work_id": "w2", "dispatch_id": "missing"}},
-             "dispatches": {"d1": {"run": {"run_id": "9"}}, "d2": {"run": {"run_id": 100}},
-                            "d3": {"run": {"run_id": "bad id"}}, "d4": {"run": None}}}
-        self.assertEqual(queue_result.work_claim_runs(p), {"g1": ["100", "9"]})
-        self.assertEqual(queue_result.work_claim_runs(None), {})
 
 
 class TestVersion(unittest.TestCase):
@@ -350,56 +324,35 @@ class TestRunRead(unittest.TestCase):
             collect.agent_run_failure(api, "12; rm")
 
     def test_the_readings_of_a_tick(self):
+        """The completed run of a launched task is read: its Result and, when
+        it failed, whether it failed before its agent for the pipeline."""
         record = json.loads((FIXTURE / "contribution.json").read_text())
-        import tasks
-        graph = tasks.graph_id(record["active_task"]["dedupe_key"])
-
-        def failure(run_id):
-            return {"pipeline": True, "job": "agent", "step": "Start MCP Gateway",
-                    "head_sha": ("d" if run_id != "45400000000" else "e") * 40,
-                    "ended_at": f"2026-11-24T1{run_id[-1]}:00:00Z"}
-
-        versions = {"d" * 40: "v1", "e" * 40: "v0"}
-        dispatcher_runs = [
-            {"id": 7, "status": "completed", "conclusion": "failure",
-             "created_at": "2026-11-24T12:00:00Z"},
-            {"id": 6, "status": "completed", "conclusion": "failure",
-             "created_at": "2026-11-24T11:00:00Z"},
-            {"id": 5, "status": "completed", "conclusion": "success",
-             "created_at": "2026-11-24T10:00:00Z"}]
-        with mock.patch.object(collect, "agent_run_failure",
-                               side_effect=lambda _api, run_id: failure(run_id)) as read, \
-                mock.patch.object(collect, "pipeline_version_at",
-                                  side_effect=lambda _api, sha: versions[sha]):
-            got = reconcile.pipeline_failure_readings(
-                None, {"c": record}, {graph: "cancelled"}, {},
-                {graph: ["45413173475", "45413173472", "45400000000", "45399999999"]},
-                dispatcher_runs)
-        # The newest Claim, and how many of the newest ran that code in a row.
-        self.assertEqual(got[graph], {"run_id": "45413173475", "pipeline": True, "job": "agent",
-                                      "step": "Start MCP Gateway", "version": "v1", "count": 2,
-                                      "ended_at": "2026-11-24T15:00:00Z"})
-        self.assertEqual((got["7"]["count"], got["7"]["run_id"]), (2, "7"))
-        self.assertNotIn("6", got)
-        self.assertEqual([c.args[1] for c in read.call_args_list],
-                         ["45413173475", "45413173472", "45400000000", "7", "6"])
-        # A graph the queue holds in another state, or without a retry, is
-        # not read; one without a Claim run is no failure; a failed read
-        # leaves no reading.
-        with mock.patch.object(collect, "agent_run_failure",
+        key = record["active_task"]["dedupe_key"]
+        record["active_task"]["launched_at"] = record["active_task"]["requested_at"]
+        runs = [{"id": "7", "name": key, "status": "completed", "conclusion": "failure",
+                 "created_at": "2026-11-24T12:00:00Z"}]
+        result = {"run_id": "7", "status": "completed", "conclusion": "failure",
+                  "ended_at": "2026-11-24T13:00:00Z", "publication": False}
+        failure = {"pipeline": True, "job": "agent", "step": "Start MCP Gateway",
+                   "head_sha": "d" * 40, "ended_at": "2026-11-24T13:00:00Z"}
+        with mock.patch.object(collect, "worker_run_result", return_value=dict(result)), \
+                mock.patch.object(collect, "agent_run_failure", return_value=failure), \
+                mock.patch.object(collect, "pipeline_version_at", return_value="v1"):
+            got = reconcile.task_run_readings(None, {"c": record}, runs)
+        self.assertEqual(got[key]["result"], result)
+        self.assertEqual(got[key]["failure"], {
+            "run_id": "7", "pipeline": True, "job": "agent", "step": "Start MCP Gateway",
+            "version": "v1", "count": 1, "ended_at": "2026-11-24T13:00:00Z"})
+        # A run that has not completed, or of a task not launched, is not
+        # read; a failed read leaves no reading.
+        for changed in ({"status": "in_progress"}, {"name": "other"}):
+            self.assertEqual(reconcile.task_run_readings(
+                None, {"c": record}, [dict(runs[0], **changed)]), {})
+        with mock.patch.object(collect, "worker_run_result",
                                side_effect=collect.CollectError("boom")):
-            self.assertEqual(reconcile.pipeline_failure_readings(
-                None, {"c": record}, {graph: "cancelled"}, {}, {graph: ["5"]}, []), {})
-        self.assertEqual(reconcile.pipeline_failure_readings(
-            None, {"c": record}, {graph: "cancelled"}, {}, {}, []),
-            {graph: {"run_id": None, "pipeline": False}})
-        for state in ("claimed", "available"):
-            self.assertEqual(reconcile.pipeline_failure_readings(
-                None, {"c": record}, {graph: state}, {}, {graph: ["5"]}, []), {})
-        with mock.patch.object(collect, "agent_run_failure", return_value=None):
-            self.assertEqual(reconcile.pipeline_failure_readings(
-                None, {"c": record}, {graph: "available"}, {graph: {"attempts": 1}},
-                {graph: ["5"]}, []), {graph: {"run_id": "5", "pipeline": False}})
+            self.assertEqual(reconcile.task_run_readings(None, {"c": record}, runs), {})
+        unlaunched = dict(record, active_task=dict(record["active_task"], launched_at=None))
+        self.assertEqual(reconcile.task_run_readings(None, {"c": unlaunched}, runs), {})
 
 
 if __name__ == "__main__":

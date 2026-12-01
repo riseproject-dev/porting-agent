@@ -31,9 +31,6 @@
     "target_contract_id",
     "prerequisite_ids",
     "active_operation_id",
-    "queue_work_id",
-    "queue_claim_handle",
-    "queue_result_id",
     "debug_commits",
     "clean_head_sha",
     "clean_head_ci_since",
@@ -595,27 +592,6 @@
         }
       ]
     },
-    "queue_work_id": {
-      "type": [
-        "string",
-        "null"
-      ],
-      "maxLength": 200
-    },
-    "queue_claim_handle": {
-      "type": [
-        "string",
-        "null"
-      ],
-      "maxLength": 200
-    },
-    "queue_result_id": {
-      "type": [
-        "string",
-        "null"
-      ],
-      "maxLength": 200
-    },
     "debug_commits": {
       "type": "array",
       "items": {
@@ -999,7 +975,6 @@
                 "no_progress",
                 "flaky_reruns",
                 "interrupted_reruns",
-                "dispatch_recovery",
                 "publish_recovery",
                 "source_reads",
                 "operation_launch",
@@ -1007,18 +982,6 @@
                 "submission_comment",
                 null
               ]
-            },
-            "pipeline_version": {
-              "type": "string",
-              "maxLength": 128
-            },
-            "credit": {
-              "type": "array",
-              "maxItems": 16,
-              "items": {
-                "type": "string",
-                "maxLength": 200
-              }
             }
           }
         }
@@ -1052,20 +1015,12 @@
           "type": "object",
           "additionalProperties": false,
           "required": [
-            "work_id",
-            "claim_id",
             "artifact_id",
             "name",
             "digest",
             "run_id"
           ],
           "properties": {
-            "work_id": {
-              "type": "string"
-            },
-            "claim_id": {
-              "type": "string"
-            },
             "artifact_id": {
               "type": "integer"
             },
@@ -1078,12 +1033,6 @@
             },
             "run_id": {
               "type": "string"
-            },
-            "result_commit": {
-              "type": [
-                "string",
-                "null"
-              ]
             },
             "outcome": {
               "type": [
@@ -1217,7 +1166,7 @@
             "deadline_at",
             "generation",
             "attempt",
-            "dispatched_run_id",
+            "launched_at",
             "reason_ids",
             "feedback_evidence_ids"
           ],
@@ -1251,15 +1200,16 @@
               "type": "string",
               "format": "date-time"
             },
-            "dispatched_run_id": {
-              "type": [
-                "string",
-                "null"
+            "launched_at": {
+              "anyOf": [
+                {
+                  "type": "null"
+                },
+                {
+                  "type": "string",
+                  "format": "date-time"
+                }
               ]
-            },
-            "dispatch_counted_from": {
-              "type": "string",
-              "format": "date-time"
             },
             "pipeline_free": {
               "type": "object",

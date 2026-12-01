@@ -52,7 +52,7 @@ class World:
         return {"issue_number": self.rec["tracking_issue"]["number"],
                 "comment": {"id": self.comment_id, "body": body, "user": dict(OWNER)}}
 
-    def tick(self, verdict: str = "failed", *, comments=(), queue_works=None, runs=None):
+    def tick(self, verdict: str = "failed", *, comments=(), runs=None, readings=None):
         now = T0 + timedelta(minutes=10 * self.n)
         self.n += 1
         head = self.rec["fork"]["head_sha"]
@@ -64,9 +64,8 @@ class World:
             out = reconcile.tick(helpers.NoReadApi(), copy.deepcopy(self.snap), policy=P, now=now,
                                  publications=[], comments=list(comments), issues=[],
                                  pressure=capacity.Pressure(ok=True),
-                                 dispatcher_runs=runs if runs is not None else [],
-                                 queue_works=queue_works if queue_works is not None else {},
-                                 work_results=helpers.completed_results(queue_works))
+                                 task_runs=runs if runs is not None else [],
+                                 run_readings=readings or {})
         assert out.failures == [], out.failures
         events = []
         for kind, record in out.staged:
@@ -100,15 +99,15 @@ def wait_from_task_total() -> World:
 
 
 def wait_from_task_recovery() -> World:
-    """``exhaust_recovery`` after the task graph ended without a Result
+    """``exhaust_recovery`` after the run of the task ended without a Result
     on every attempt ``task_recovery`` allows."""
     record, evidence = failing_record()
     world = World(record, evidence)
-    runs = [{"id": 1, "status": "completed", "created_at": "2026-12-30T00:00:00Z"}]
-    for _ in range(lifecycle.budget_limit("task_recovery", P) + 2):
+    for _ in range(2 * lifecycle.budget_limit("task_recovery", P) + 2):
         aw = world.rec.get("active_task")
-        queue = {tasks.graph_id(aw["dedupe_key"]): "completed"} if aw else {}
-        events, _ = world.tick(queue_works=queue, runs=runs)
+        runs, readings = helpers.ended_without_result(aw["dedupe_key"]) \
+            if aw and aw.get("launched_at") else ([], {})
+        events, _ = world.tick(runs=runs, readings=readings)
         if engine.state_key(world.rec) == "development.waiting_human":
             assert "exhaust_recovery" in [e["kind"] for e in events], events
             return world
@@ -245,9 +244,8 @@ class TestLegacyWritersKeepTheWait(unittest.TestCase):
 
     def test_a_held_proposal_is_not_published_from_the_wait(self):
         record = self.record(proposal_artifact={
-            "work_id": "w", "claim_id": "c", "artifact_id": 5, "name": "n",
-            "digest": "sha256:" + "0" * 64, "run_id": "555", "result_commit": "d" * 40,
-            "outcome": "proposal"})
+            "artifact_id": 5, "name": "n",
+            "digest": "sha256:" + "0" * 64, "run_id": "555", "outcome": "proposal"})
         world = World(record, {"ci-0": ci_record("ci-0", SHA_A, failing=FAILING)})
         for verdict in ("passed", "failed"):
             events, submitted = world.tick(verdict)
@@ -261,7 +259,7 @@ class TestLegacyWritersKeepTheWait(unittest.TestCase):
                                         "development_repair"),
             "task": "development_repair", "generation": 0, "revision": record["revision"],
             "attempt": 1, "requested_at": record["updated_at"],
-            "deadline_at": "2026-11-30T00:00:00+00:00", "dispatched_run_id": None,
+            "deadline_at": "2026-11-30T00:00:00+00:00", "launched_at": None,
             "reason_ids": [], "feedback_evidence_ids": []}
         aw = record["active_task"]
         pub = {"status": "published", "worker_run_id": "5",

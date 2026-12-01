@@ -4,9 +4,9 @@
 # Publish-only retry (plan 5.2, 15.3): re-runs the trusted publish steps for
 # one finished worker run whose publication failed on infrastructure
 # (network, token, API). No agent, no model call. The same gates as the
-# worker's publish job apply: that run's Claim must have a verified native
-# Result in the queue (gh-aw v1.2.2 replay), the proposal artifact is
-# downloaded by the Result's ID and digest, preflight re-checks state and
+# worker's publish job apply: the proposal artifact of that run is
+# downloaded by its ID and digest (`run_result`), its task is resolved again
+# from the dispatch inputs the run kept, at the commit it ran, preflight re-checks state and
 # fork identity, and the push uses the exact expected-head lease. If the push
 # already happened, discovery confirms it instead of pushing again.
 # A held `no_change` Result (a development worker's report of a failure not caused
@@ -72,7 +72,7 @@ jobs:
         with:
           enable-cache: false
 
-      - name: Re-resolve the original Claim's verified Result and artifact
+      - name: Re-resolve the original run's Result and artifact
         id: result
         working-directory: control
         env:
@@ -88,22 +88,16 @@ jobs:
             .github/workflows/worker.lock.yml|.github/workflows/planner.lock.yml) ;;
             *) echo "run $RUN is not an porting worker or planner run"; exit 1 ;;
           esac
-          # Its own publication record carries the original assignment.
+          # Its own publication record kept the dispatch inputs of the run.
           id=$(gh api "/repos/$GITHUB_REPOSITORY/actions/runs/$RUN/artifacts" \
             --jq '[.artifacts[] | select(.name == "porting-publication" and (.expired | not))] | if length == 1 then .[0].id else error("expected one publication artifact") end')
           gh api "/repos/$GITHUB_REPOSITORY/actions/artifacts/$id/zip" > ../prev/p.zip
-          unzip -q -j ../prev/p.zip assignment.json task.json -d ../in
+          unzip -q -j ../prev/p.zip inputs.json -d ../prev
           unzip -q -j -o ../prev/p.zip outcome.json -d ../prev 2>/dev/null || true
           rc=0
-          gh_aw=$(scripts/install_gh_aw.sh "$RUNNER_TEMP/gh-aw-cli") || rc=3
-          if [ "$rc" = 0 ]; then
-            uv run --locked \
-              python -m queue_result --gh-aw "$gh_aw" \
-                --assignment ../in/assignment.json --run-id "$RUN" \
-                --workflow "$WORKFLOW_PATH" --repo "$GITHUB_REPOSITORY" --out ../in || rc=$?
-          else
-            jq -n '{status:"infra_error", failure_class:"infrastructure", reason:"gh-aw install failed", stage:"result"}' > ../in/outcome.json
-          fi
+          uv run --locked \
+            python -m run_result --run-id "$RUN" --inputs ../prev/inputs.json \
+              --repo "$GITHUB_REPOSITORY" --out ../in || rc=$?
           if [ "$rc" != 0 ]; then
             echo "publish=false" >> "$GITHUB_OUTPUT"
             exit 0
@@ -277,8 +271,7 @@ jobs:
         with:
           name: porting-publication
           path: |
-            in/assignment.json
-            in/claim.json
+            in/inputs.json
             in/task.json
             in/result.json
             in/preflight.json

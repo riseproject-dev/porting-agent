@@ -2,7 +2,6 @@
 # SPDX-License-Identifier: MIT
 """Missing research cannot become a completed planner task."""
 import copy
-import hashlib
 import json
 import subprocess
 import sys
@@ -19,7 +18,7 @@ import plan_gate
 import schemas
 import tasks
 from common import sha256_text
-from tests.helpers import NOW, SHA_A, contribution, policy
+from tests.helpers import NOW, SHA_A, contribution, policy, task_node
 
 ISSUE_URL = "https://github.com/riseproject-dev/porting-agent/issues/12"
 REPORT_URL = "https://github.com/riseproject-dev/sw-ecosystem/blob/main/project-reports/proj.md"
@@ -310,29 +309,21 @@ class TestPlanCompleteness(unittest.TestCase):
         with self.assertRaises(plan_gate.PlanError):
             plan_gate.validate(d, proposal(), task())
 
-    def test_exact_claim_staging_and_cancellation(self):
-        assignment = {"version": 3, "dispatch_id": "d1", "claims": [{"claim_id": "c1", "work_id": "w1", "handle": "h1",
-                                                                          "work": task() | {"instructions": "x", "dedupe_key": "example--proj/12@g0.r1:planning"}}]}
-        identity = {"dispatch_id": "d1", "claim_id": "c1", "work_id": "w1", "claim_handle": "h1"}
-        ns = hashlib.sha256(json.dumps(identity, sort_keys=True, separators=(",", ":")).encode()).hexdigest()
-        self.assertEqual(ns, "7a521a54e115fee86af74f06e7e1636613643950ecc9f57a6e82039311a49d94")
+    def test_the_staged_plan_is_gated_before_its_upload(self):
+        resolved = task() | {"instructions": "x", "dedupe_key": "example--proj/12@g0.r1:planning"}
         with tempfile.TemporaryDirectory() as tmp:
             root = Path(tmp)
-            stage = root / "claims" / ns / "porting-out"
+            self.assertIn("nothing staged", plan_gate.check_stage(root, resolved))
+            stage = root / "porting-out"
             stage.mkdir(parents=True)
             (stage / "plan.json").write_text(json.dumps(plan()))
             (stage / "proposal.json").write_text(json.dumps(proposal()))
-            finish = root / "work-queue.finish.jsonl"
-            finish.write_text(json.dumps({"version": 3, "kind": "finish", "claim_handle": "h1", "parameters": {"outcome": "completed"}}))
-            self.assertIn("eligible", plan_gate.check_stage(assignment, root, root))
+            self.assertIn("may be uploaded", plan_gate.check_stage(root, resolved))
+            with self.assertRaises(plan_gate.PlanError):
+                plan_gate.check_stage(root, dict(resolved, task="development_patch"))
             (stage / "plan.json").unlink()
             with self.assertRaises(plan_gate.PlanError):
-                plan_gate.check_stage(assignment, root, root)
-            finish.write_text(json.dumps({"version": 3, "kind": "finish", "claim_handle": "h1", "parameters": {"outcome": "cancelled"}}))
-            self.assertIn("cancelled", plan_gate.check_stage(assignment, root, root))
-            finish.write_text(finish.read_text() + "\n" + json.dumps({"version": 3, "kind": "finish", "claim_handle": "h1", "parameters": {"outcome": "completed"}}))
-            with self.assertRaises(plan_gate.PlanError):
-                plan_gate.check_stage(assignment, root, root)
+                plan_gate.check_stage(root, resolved)
 
     def test_symlinked_inputs_rejected(self):
         with tempfile.TemporaryDirectory() as tmp:
@@ -347,20 +338,20 @@ class TestImmutableTrackingIssue(unittest.TestCase):
         rec = contribution(activity="agent_running")
         rec["active_task"] = {"task": "development_repair", "reason_ids": ["review-1"],
                               "requested_at": NOW, "revision": rec["revision"],
-                              "dedupe_key": "repair", "deadline_at": NOW, "generation": 0, "attempt": 1, "dispatched_run_id": None, "feedback_evidence_ids": []}
+                              "dedupe_key": "repair", "deadline_at": NOW, "generation": 0, "attempt": 1, "launched_at": None, "feedback_evidence_ids": []}
         request = tasks.request_from_active(rec)
-        node = tasks.node(request, rec, control_repo_id="7", allowed_paths=["build.yml", "test.yml"],
+        node = task_node(request, rec, allowed_paths=["build.yml", "test.yml"],
                          context={"reason_evidence": [{"evidence_id": "review-1",
                                                        "kind": "human_relay",
                                                        "summary": "Add the test workflow."}]})
         self.assertTrue(node["payload"]["review_scope_extension"])
         self.assertEqual(node["payload"]["allowed_paths"], ["build.yml", "test.yml"])
-        ordinary = tasks.node(request, rec, control_repo_id="7", allowed_paths=["build.yml"],
+        ordinary = task_node(request, rec, allowed_paths=["build.yml"],
                              context={"reason_evidence": [{"evidence_id": "ci-1", "kind": "ci"}]})
         self.assertFalse(ordinary["payload"]["review_scope_extension"])
         self.assertTrue(ordinary["payload"]["legacy_scope_extension"])
         rec["scope_coverage_complete"] = True
-        complete = tasks.node(request, rec, control_repo_id="7", allowed_paths=["build.yml"],
+        complete = task_node(request, rec, allowed_paths=["build.yml"],
                              context={"reason_evidence": [{"evidence_id": "ci-1", "kind": "ci"}]})
         self.assertFalse(complete["payload"]["legacy_scope_extension"])
 
@@ -370,8 +361,8 @@ class TestImmutableTrackingIssue(unittest.TestCase):
                           "from_phase": "development", "head_sha": SHA_A, "pr_number": 1}
         rec["active_task"] = {"task": "planning", "reason_ids": [],
                               "requested_at": NOW, "revision": rec["revision"],
-                              "dedupe_key": "refresh", "deadline_at": NOW, "generation": 0, "attempt": 1, "dispatched_run_id": None, "feedback_evidence_ids": []}
-        node = tasks.node(tasks.request_from_active(rec), rec, control_repo_id="7", allowed_paths=[])
+                              "dedupe_key": "refresh", "deadline_at": NOW, "generation": 0, "attempt": 1, "launched_at": None, "feedback_evidence_ids": []}
+        node = task_node(tasks.request_from_active(rec), rec, allowed_paths=[])
         self.assertEqual(node["payload"]["context"]["refresh"]["reason"], "audit dependencies")
         self.assertEqual(node["payload"]["context"]["existing_fork"]["pr_number"], 1)
         self.assertEqual(node["payload"]["expected_head"], SHA_A)
@@ -386,7 +377,7 @@ class TestImmutableTrackingIssue(unittest.TestCase):
                                  inputs=controller.Inputs(now=datetime.fromisoformat(NOW), pressure=capacity.Pressure(ok=True),
                                                           tracking_issues={12: issue}))
         claimed = [r for k, r in result.staged if k == "contributions"][-1]
-        node = tasks.node(result.requested_effects[0], claimed, control_repo_id="7", allowed_paths=[".github/workflows/*"])
+        node = task_node(result.requested_effects[0], claimed, allowed_paths=[".github/workflows/*"])
         frozen = node["payload"]["context"]["tracking_issue"]
         self.assertEqual(frozen["description"], body)
         self.assertEqual(frozen["url"], ISSUE_URL)

@@ -74,14 +74,16 @@ class TestTheRecordMigration(unittest.TestCase):
                     "name": before["fork"]["name"], "pr_number": None,
                     "repository_id": before["fork"]["repository_id"]})
                 # Nothing else changes: the revision, the head, the budgets.
-                self.assertEqual({k for k in record if record[k] != before[k]},
-                                 {"fork", "updated_at"})
+                # (the queue fields of its Result's artifact retire with it).
+                self.assertEqual({k for k in record if record[k] != before[k]}
+                                 - {"proposal_artifact"}, {"fork", "updated_at"})
                 self.assertEqual(event["kind"], state.BRANCH_MIGRATED)
                 self.assertEqual(event["cause"]["id"], state.BRANCH_MIGRATION)
                 self.assertEqual(event["details"]["head_ref"], before["fork"]["head_ref"])
                 self.assertEqual(event["details"]["base_ref"], before["fork"]["base_ref"])
                 self.assertEqual(event["details"]["pr_number"], 1)
-                self.assertEqual(event["details"]["removed"],
+                self.assertEqual([r for r in event["details"]["removed"]
+                                  if not r.startswith(("queue_", "proposal_artifact."))],
                                  ["fork.upstream_ref", "fork.base_ref"])
         # A record that already develops on `riscv64-dev` only loses the
         # retired fields.

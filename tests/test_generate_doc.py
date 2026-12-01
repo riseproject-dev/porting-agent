@@ -406,7 +406,7 @@ class TestEventLog(unittest.TestCase):
         self.assertIn('<span class="cause__type">worker Result</span>', log)
         dispatcher = self.log(self.render(events=[
             event(0, "retry_dispatch", "tick", "dispatcher-4500")]))
-        self.assertIn(">dispatcher run 4500<", dispatcher)
+        self.assertIn(">run 4500<", dispatcher)
 
     def test_the_controller_run_comes_from_the_event_then_its_details(self):
         control = "https://github.com/riseproject-dev/porting-agent/actions/runs"

@@ -12,11 +12,12 @@ Inputs, all read-only:
 * runner pressure.
 
 Output: the set of state records to commit (by ``state_commit.publish``)
-and a report. Remote effects are never performed here: dispatching work is
-the dispatcher's job, pushing is the worker publish job's job.
+and a report. Remote effects are never performed here: the controller
+workflow launches the runs the report names (``task_launches``) after the
+state commit, and pushing is the worker publish job's job.
 
-A queue Result alone never advances the fork head or enters ``waiting_ci``;
-only the publication receipt plus an observed branch head does.
+A Result alone never advances the fork head or enters ``waiting_ci``; only
+the publication receipt plus an observed branch head does.
 """
 
 from __future__ import annotations
@@ -50,7 +51,6 @@ import observe_ci
 import pipeline_failure
 import plan_gate
 import provisioning
-import queue_policy as queue_policy_facts
 import recovery
 import schemas
 import state
@@ -104,15 +104,9 @@ RETRY_BACKOFF_MINUTES = (15, 60, 240)
 PUBLISH_RESULT_WAIT_MINUTES = 60
 # A publication artifact of an ended worker run that no tick collected by
 # then (its download failed, the trusted recovery rejected it, or the run is
-# outside the run inventory) is no usable Result: the completed task graph is
+# outside the run inventory) is no usable Result: the task of the run is
 # then retried. It reuses the wait of a launched publish-only retry.
 RESULT_COLLECTION_GRACE_MINUTES = PUBLISH_RESULT_WAIT_MINUTES
-# A dispatcher run that has not completed is waited for this long after it was
-# created: a run stuck queued or waiting does not hold dispatch recovery
-# forever.
-DISPATCHER_RUN_WAIT = timedelta(minutes=60)
-# A task that waits for queue capacity this long is reported with an alert.
-CAPACITY_ALERT_AFTER = timedelta(hours=2)
 # A wait for a read that failed this tick looks again after this long.
 READ_RETRY = timedelta(minutes=10)
 
@@ -123,11 +117,6 @@ def publish_retry_delay(attempts: int) -> int:
     return RETRY_BACKOFF_MINUTES[min(max(attempts, 1), len(RETRY_BACKOFF_MINUTES)) - 1]
 
 
-# While the installed work-queue Policy refuses every dispatch and the queue
-# is quiescent, the dispatcher is launched to reinstall the compiled policy at
-# most once in this many minutes.
-POLICY_REINSTALL_LAUNCH_MINUTES = 30
-DISPATCHER_WORKFLOW = ".github/workflows/dispatcher.lock.yml"
 
 
 def state_text_migration_report(
@@ -150,7 +139,7 @@ def migration_report(
         "written": written,
         "controller": {},
         "requested_effects": [],
-        "dispatch_relaunch": [],
+        "task_launches": [],
         "provision_requests": [],
         "publication_retries": [],
         "dev_pr_requests": [],
@@ -158,148 +147,54 @@ def migration_report(
     }
 
 
-def dispatch_recovery(contributions: dict[str, dict], *, runs: list[dict] | None,
-                      queue_works: dict[str, str] | None, now: datetime, policy: dict,
-                      skip: frozenset[str] = frozenset(), queue_policy: dict | None = None,
+def task_run_recovery(contributions: dict[str, dict], *, runs: list[dict] | None,
+                      readings: dict[str, dict] | None, now: datetime, policy: dict,
+                      skip: frozenset[str] = frozenset(),
                       evidence: dict[str, dict] | None = None,
-                      queue_retries: dict[str, dict] | None = None,
-                      work_results: dict[str, dict] | None = None,
                       collected: frozenset[str] = frozenset(),
-                      pipeline_failures: dict[str, dict] | None = None,
                       pipeline: str | None = None, manual: bool = False,
-                      unlaunched: dict[str, str] | None = None,
-                      ) -> tuple[list[dict], list[tuple[str, dict]], list[dict]]:
-    """Requested tasks whose dispatch never reached the queue (plan 15.3).
+                      ) -> tuple[list[tuple[str, dict]], list[dict]]:
+    """The recovery of every launched task whose run ended, or never started,
+    without a usable Result (plan 15.3).
 
-    ``runs`` are recent dispatcher workflow runs (GitHub API objects);
-    ``queue_works`` maps a task's ``graph_id`` to its queue state, from the
-    pinned gh-aw CLI's validating replay ({} when the queue does not exist
-    yet). Either being None means "unknown": nothing is decided this tick.
+    ``runs`` are the newest planner and worker runs (``collect.task_runs``),
+    each named by the task id it was launched for (``tasks.run_name``);
+    ``None`` when they could not be listed, and then nothing is decided.
+    ``readings`` (``task_run_readings``) holds, by task id, what the completed
+    run of a launched task ended with. For each record that holds a task:
 
-    For each ``active_task`` (oldest first) whose task is absent from the
-    queue, or admitted but still unclaimed:
+    * a task not launched yet (``active_task.launched_at``) waits for its
+      launch (``task_launches``); one whose task file cannot be built is held
+      with an alert, a failure of the pipeline, not of the contribution;
+    * a task not launched yet whose id already names a listed run is spent
+      (``task_launches`` never launches it): it ends, whichever tick sees it;
+    * a launched task with no run of its name waits
+      ``lifecycle.TASK_RUN_START_MINUTES`` from the launch, and is then a
+      task whose run never started (its launch failed, or GitHub dropped
+      it);
+    * a run that has not completed is waited for;
+    * a completed run whose Result was collected in this tick
+      (``collected``) and left the task requested, or that ended without a
+      usable Result (``_result_missing``), ends the task.
 
-    * a dispatcher run is still queued/running, whenever it was created: wait.
-      It claims the task it finds available when it stages, and its
-      completion wakes the controller;
-    * no dispatcher run after the request: launch again at once (the launch
-      itself was lost; no run ended, so no row is taken). The launch step of
-      the controller confirms that its run is listed before it ends, and
-      launches are serialized, so a run launched by an earlier tick is listed;
-    * otherwise a dispatcher run ended without its task being claimed. The
-      table's ``retry_dispatch`` launches the dispatcher again within
-      ``dispatch_recovery`` (the dispatcher never submits a task the queue
-      already holds again: it dispatches the queued Work as it was first
-      submitted), and ``exhaust_recovery`` waits for a human once
-      that budget is spent. Its count is the number of
-      dispatcher runs that ended since the request. Each
-      ended run is decided once: the record names the last one it decided
-      in ``active_task.dispatched_run_id``.
+    A task that ends this way takes the table's row
+    (``controller.terminal_task``): `allocate_task_retry` within
+    `task_recovery` and `task_total`, `exhaust_recovery` once they are
+    spent, or, for a run that failed before its agent for a failure of the
+    pipeline (or that no runner ever picked up), `reallocate_after_pipeline_failure`
+    once ``_pipeline_gate`` releases it, which charges nothing. The fresh
+    task is launched like any other once its task file is committed.
 
-    ``queue_policy`` is ``queue_policy.status`` of the replayed queue. While
-    the installed Policy drops a worker profile of the compiled policy, gh-aw
-    refuses every dispatch; the dispatcher reinstalls the compiled policy only
-    on a quiescent queue. Until the queue is quiescent, a dispatch is not
-    decided at all: nothing is charged and nothing is launched. While the
-    status reports the pool at capacity (``capacity.blocked``: its open
-    Claims or unreleased dispatches reach a limit of the installed Policy), a
-    task that is absent or still unclaimed waits without a charge and without
-    a launch: gh-aw admits no further Claim, so no dispatcher run could claim
-    it, and it is dispatched once a Claim or a dispatch is released.
-
-    Several tasks may be requested at once, one per contribution. A
-    dispatcher run stages every task that is ready, so each ended run
-    created after a task's request counts once against each task it left
-    unclaimed, and every task to relaunch is listed (one dispatcher launch
-    serves them all).
-
-    A graph the queue reports completed or cancelled takes
-    ``allocate_task_retry`` or ``exhaust_recovery`` once it is terminal
-    without a usable Result (``_result_missing``): a cancelled graph at
-    once; a completed graph when a publication collected in this tick
-    (``collected``, graph ids) names it, or once ``work_results``
-    (``work_result_readings``, by graph id) shows that its worker run ended
-    or is gone without an unexpired ``porting-publication`` artifact, that
-    the queue binds no run to it, or that the artifact of the ended run will
-    never be collected (the trusted recovery rejected it, it is ambiguous, or
-    the run is outside the run inventory of the tick), or was not collected
-    within ``RESULT_COLLECTION_GRACE_MINUTES`` (its download failed). While the
-    worker run has not ended, or was not read, nothing is decided and
-    nothing is charged. A record in a state the table does not have is left
-    unchanged and reported.
-
-    A task is dispatched only once its history and its task file are
-    committed (``evidence``, the committed evidence; ``None`` skips this
-    check). While they are not, and for at most ``HISTORY_WAIT`` since the
-    request, the dispatch is not decided: nothing is charged and nothing is
-    launched, since the dispatcher defers that task by design. After that it
-    is decided as above, so a history or a task file that is never recorded
-    ends in the human wait of ``exhaust_recovery``. Once both are
-    committed, the dispatcher runs are counted from the later of the request
-    and the time they were recorded.
-
-    A task the queue does not hold, whose task file is not committed and cannot
-    be built (``task_build.dry_run``: the controller allocated it before it
-    checked) is held: nothing is launched, charged or waited for, an alert
-    names the cause as a failure of the pipeline, and the check is made
-    again in every tick.
-
-    ``queue_retries`` (``queue_result.work_retries``) names the available
-    task whose earlier Claim ended without a Result (a worker run that was
-    cancelled, timed out or lost its runner): the queue retries it, within
-    the retry attempts of its Policy, once its backoff has passed. Such a
-    retry is not a lost dispatch. The dispatcher runs are counted from the
-    retry time, and when none was created since it, the dispatcher is
-    launched without a row and nothing is charged. A retry the queue exhausts
-    cancels the task, which ``allocate_task_retry`` or
-    ``exhaust_recovery`` then decides.
-
-    ``pipeline_failures`` (``pipeline_failure_readings``, by graph id, and by
-    run id for the dispatcher run the recovery decides) holds what the run
-    of the last Claim, or the dispatcher run, failed with: ``pipeline`` true
-    when it failed before its agent for a step of the pipeline, with the
-    ``version`` of the pipeline code it ran. ``None`` reads none (nothing is
-    held). Such a failure is not the task's:
-
-    * an available task with a retry, a cancelled task graph, or a dispatcher
-      run that ended without claiming, whose failure ran the version of the
-      code that runs now (``pipeline``), is held: nothing is staged,
-      launched or charged, the entry says why and an alert is raised, until
-      the code changes (a push wakes the controller);
-    * once the code differs, or for a ``manual`` run (a human launched the
-      controller, which acts on everything due), an available task and a
-      dispatcher run are launched again as above, and a cancelled graph takes
-      ``reallocate_after_pipeline_failure``, which charges nothing;
-    * a cancelled graph whose last Claim could not be read decides nothing
-      this tick.
-
-    ``unlaunched`` (``queue_result.unlaunched_claims``, by graph id) names a
-    claimed task whose Claim's dispatch is still reserved: the dispatcher run
-    it names reserved the launch and failed before starting it (GitHub
-    refused the launch tag, for one), so no worker run exists and none will.
-    Only a later queue reconciliation releases that reservation, which every
-    dispatcher run does before it dispatches, and the queue then retries the
-    task as above. While a dispatcher run is in flight nothing is decided;
-    when no dispatcher run was created after the one that reserved the
-    launch, one is launched free (no row, no charge); when one was and the
-    reservation is still held, the entry is held with an alert.
-
-    Returns (relaunch requests, staged records, report). No model is involved
-    in deciding; a relaunch is an ordinary dispatcher run.
-    """
-    import tasks
-    relaunch: list[dict] = []
+    Returns (staged records, report). No model is involved in deciding."""
     staged: list[tuple[str, dict]] = []
     report: list[dict] = []
-    if runs is None or queue_works is None:
-        return relaunch, staged, report
     iso = now.isoformat()
     pending = sorted(((k, c) for k, c in contributions.items() if c.get("active_task")),
                      key=lambda kc: kc[1]["active_task"]["requested_at"])
     for key, c in pending:
         if c["contribution_id"] in skip:
             continue
-        with isolation.contribution(c["contribution_id"], "dispatch_recovery"):
+        with isolation.contribution(c["contribution_id"], "task_recovery"):
             aw = c["active_task"]
             if c["phase"] == "handoff" and engine.state_key(c) not in SUBMISSION_TASK_STATES:
                 new = engine.record_beside(c, "handoff_task_dropped", now=iso, active_task=None)
@@ -308,257 +203,177 @@ def dispatch_recovery(contributions: dict[str, dict], *, runs: list[dict] | None
                 report.append({"contribution": c["contribution_id"], "task": aw["task"],
                                "decision": "cleared obsolete a task at handoff"})
                 continue
-            state = queue_works.get(tasks.graph_id(aw["dedupe_key"]))
-            reserver = (unlaunched or {}).get(tasks.graph_id(aw["dedupe_key"]))
-            if state == "claimed" and reserver is not None:
-                report.append(_unlaunched_claim(c, aw, reserver, runs, now, relaunch))
+            entry: dict[str, Any] = {"contribution": c["contribution_id"], "task": aw["task"],
+                                     "work": aw["dedupe_key"]}
+            launched = _utc(aw.get("launched_at"))
+            run = task_run_of(aw["dedupe_key"], runs) if runs is not None else None
+            if launched is None and run is None:
+                report.append(entry | _unlaunched(c, aw, evidence, now))
                 continue
-            if state not in (None, "available", "completed", "cancelled"):
-                continue      # a live Claim is resolved by the worker outcome
-            requested = datetime.fromisoformat(aw["requested_at"])
-            if state is None and evidence is not None \
-                    and task_build.evidence_id(aw["dedupe_key"]) not in evidence:
-                # A task the queue does not hold and whose task file is not
-                # committed: when the controller cannot build the task (a task
-                # allocated by code that did not check), no worker can ever
-                # receive it, and that is a failure of the pipeline, not of the
-                # contribution: nothing is launched, charged or waited for.
-                unbuildable = task_build.dry_run(c, evidence)
-                if unbuildable:
-                    why = (f"the task file could not be built: {unbuildable}; a failure of the "
-                           "pipeline, not of the contribution")
-                    report.append({"contribution": c["contribution_id"], "task": aw["task"],
-                                   "queue_state": state,
-                                   "decision": f"held: {why}; nothing is launched or charged "
-                                               "until the pipeline code changes",
-                                   "held": {"task_file": unbuildable[:300]},
-                                   "alert": f"{aw['dedupe_key']}: {why}"})
+            if launched is None:
+                # A run of this name exists, and it is not the run of this
+                # task, which was never launched: the id is spent, and
+                # `task_launches` never launches it. A fresh task replaces it.
+                entry["run"] = run["id"]
+                details = {"worker_run": run["id"], "result": "spent"}
+                run_state = "spent"
+            elif runs is None:
+                report.append(entry | {"decision": "waiting: the planner and worker runs could "
+                                                   "not be listed this tick"})
+                continue
+            elif run is None:
+                if now - launched < TASK_RUN_START:
+                    report.append(entry | {"decision": "waiting for the run of the task to be "
+                                                       "listed"})
                     continue
-            history = _committed_history(aw, evidence)
-            if history is False and state is None \
-                    and now - requested < HISTORY_WAIT:
-                report.append({"contribution": c["contribution_id"], "task": aw["task"],
-                               "queue_state": state,
-                               "decision": "waiting for the history and the task file of the task"})
-                continue
-            if isinstance(history, dict):
-                for record_ in (history, evidence[task_build.evidence_id(aw["dedupe_key"])]):
-                    try:
-                        recorded = datetime.fromisoformat(str(record_.get("collected_at")))
-                    except ValueError:
-                        recorded = requested
-                    requested = max(requested, recorded)
-            counted_from = _utc(aw.get("dispatch_counted_from"))
-            if counted_from is not None:
-                # A record migration returned the lost dispatches charged
-                # before this time: only the dispatcher runs created since
-                # count against the task.
-                requested = max(requested, counted_from)
-            retry = (queue_retries or {}).get(tasks.graph_id(aw["dedupe_key"])) \
-                if state == "available" else None
-            if retry is not None:
-                requested = max(requested, retry["retry_at"])
-            after = [r for r in runs if datetime.fromisoformat(r["created_at"].replace("Z", "+00:00")) >= requested]
-            entry = {"contribution": c["contribution_id"], "task": aw["task"], "queue_state": state,
-                     "dispatcher_runs": [r["id"] for r in after]}
-            if retry is not None:
-                entry["queue_retry"] = {"attempts": retry["attempts"],
-                                        "max_attempts": retry.get("max_attempts"),
-                                        "retry_at": retry["retry_at"].isoformat()}
-            graph = tasks.graph_id(aw["dedupe_key"])
-            reading = (pipeline_failures or {}).get(graph)
-            watched = pipeline_failures is not None and (
-                state == "cancelled" or (state == "available" and retry is not None))
-            if watched and reading is None:
-                # The run of the last Claim was not read: nothing is decided
-                # that could charge the task for a failure of the pipeline.
-                report.append(entry | _unread_claim(now))
-                continue
-            gate = _pipeline_gate(reading, aw, pipeline, manual, now) if watched else None
-            if gate and gate["action"] != "release" and state == "cancelled":
-                report.append(entry | gate["entry"])
-                continue
-            if state in ("completed", "cancelled"):
-                # Task graphs are immutable and terminal. Reusing the same graph
-                # can only fail: once the graph is terminal without a usable
-                # Result, the table allocates a fresh graph at a new revision
-                # within `task_recovery` and `task_total`
-                # (`allocate_task_retry`), and waits for a human otherwise
-                # (`exhaust_recovery`).
-                decided, waiting, details = _result_missing(
-                    state, tasks.graph_id(aw["dedupe_key"]), work_results, collected, now)
-                if details.get("worker_run"):
-                    entry["worker_run"] = details["worker_run"]
-                if decided and state == "cancelled" and gate:
-                    details = details | {"pipeline_failure": gate["details"] | {
-                        "release": gate["why"], "free_count": gate["free"]}}
-                if not decided:
-                    report.append(entry | {"decision": waiting})
+                details = {"result": "unstarted", "launched_at": aw["launched_at"]}
+                run_state = "unstarted"
+            else:
+                entry["run"] = run["id"]
+                if run.get("status") != "completed":
+                    report.append(entry | {"decision": f"waiting for run {run['id']} "
+                                                       f"({run.get('status')})"})
                     continue
-                new, event, decision = _terminal_task(c, aw, state, now=now, policy=policy,
-                                                      details=details)
-                if new is None:
-                    report.append(entry | {"decision": decision})
+                reading = (readings or {}).get(aw["dedupe_key"])
+                if aw["dedupe_key"] in collected:
+                    details = {"worker_run": run["id"], "result": "collected"}
+                elif not isinstance(reading, dict):
+                    report.append(entry | _unread_run(run["id"]))
                     continue
-                contributions[key] = new
-                staged.extend([("contributions", new), ("events", event)])
-                if new.get("active_task"):
-                    relaunch.append({"type": "relaunch_dispatcher",
-                                     "contribution_id": new["contribution_id"]})
-                report.append(entry | {"decision": decision})
-                continue
-            running = _dispatchers_in_flight(runs, now)
-            if running:
-                report.append(entry | {"decision": "dispatcher running"})
-                continue
-            unstarted = {rid for rid, reading in (pipeline_failures or {}).items()
-                         if rid.isdigit() and reading.get("pipeline")
-                         and reading.get("job") == pipeline_failure.QUEUE_JOB}
-            if queue_policy and not queue_policy["preserved"] and not queue_policy["quiescent"]:
-                report.append(entry | {"decision": "waiting for the queue to drain: the installed "
-                                                   "Policy refuses every dispatch until the "
-                                                   "dispatcher reinstalls it"})
-                continue
-            full = (queue_policy or {}).get("capacity") or {}
-            if full.get("blocked") and state in (None, "available"):
-                # The pool admits no further Claim: a dispatcher run that
-                # ended with this task unclaimed met the queue's limit, which
-                # is not a lost dispatch. Nothing is launched or charged
-                # until a Claim or a dispatch is released. Stale reservations
-                # (a Claim of a run that GitHub cancelled while it queued) are
-                # released only by a dispatcher run, so one is launched free
-                # when none ran within the wait, and the wait is alerted once
-                # it has lasted CAPACITY_ALERT_AFTER.
-                holding = (f"the pool holds {full['logical']} of {full['logical_limit']} open "
-                           f"Claims and {full['native']} of {full['native_limit']} unreleased "
-                           "dispatches")
-                decision = f"waiting for queue capacity: {holding}"
-                capacity_entry: dict[str, Any] = {}
-                if not any(now - _created(r) < DISPATCHER_RUN_WAIT for r in runs):
-                    relaunch.append({"type": "relaunch_dispatcher",
-                                     "contribution_id": c["contribution_id"]})
-                    decision += ("; the dispatcher is launched free, since only its run "
-                                 "releases the reservations of runs that ended")
-                if now - requested >= CAPACITY_ALERT_AFTER:
-                    capacity_entry = {
-                        "held": {"capacity": full},
-                        "alert": f"{aw['dedupe_key']} has waited for queue capacity for "
-                                 f"{CAPACITY_ALERT_AFTER}: {holding}"}
-                report.append(entry | {"decision": decision} | capacity_entry)
-                continue
-            if gate and gate["action"] != "release":
-                # The last Claim failed before its agent for the pipeline:
-                # whatever dispatcher runs ran since (for other tasks), nothing
-                # is launched or charged for this task.
-                report.append(entry | gate["entry"])
-                continue
-            if gate:
-                # Released: only the dispatcher runs created since the failed
-                # run ended (for a timed release, since it was due) count, so
-                # the runs that ran before it charge nothing.
-                after = [r for r in after if _created(r) >= gate["floor"]]
-                entry["dispatcher_runs"] = [r["id"] for r in after]
-                entry["pipeline_release"] = gate["why"]
-            if not after and retry is not None and now < retry["retry_at"]:
-                report.append(entry | {"decision": "waiting for the queue's retry backoff"})
-                continue
-            if not after:
-                # With a retry, `requested` is the retry time: the worker run
-                # of the last Claim ended without a Result and the queue holds
-                # the task for its next attempt, which only a dispatcher run
-                # claims. A launch of an earlier tick is listed by now: the
-                # launch step confirms its run before it ends.
-                relaunch.append({"type": "relaunch_dispatcher", "contribution_id": c["contribution_id"]})
-                report.append(entry | {"decision": "relaunch: the queue retries the task after "
-                                                   "its worker run ended without a Result"
-                                       if retry is not None else "relaunch: no dispatcher run"})
-                continue
-            latest = max(after, key=lambda r: r["created_at"])
-            if str(latest["id"]) == str(aw.get("dispatched_run_id")):
-                # This run was decided in an earlier tick and the relaunch it
-                # led to is not listed, so the launch was lost.
-                relaunch.append({"type": "relaunch_dispatcher",
-                                 "contribution_id": c["contribution_id"]})
-                report.append(entry | {"decision": "relaunch: the requested run did not start"})
-                continue
-            # A dispatcher run ended since the request with the task unclaimed,
-            # or waited for a runner past the bound.
-            if pipeline_failures is not None and str(latest["id"]) not in pipeline_failures \
-                    and (latest.get("conclusion") in ("failure", "cancelled")
-                         or latest.get("status") != "completed"):
-                report.append(entry | _unread_claim(now) | {
-                    "decision": f"waiting: dispatcher run {latest['id']} was not read, so a "
-                                "failure of the pipeline is neither held nor released"})
-                continue
-            ended = _pipeline_gate((pipeline_failures or {}).get(str(latest["id"])), {}, pipeline,
-                                   manual, now, kind="dispatcher")
-            if ended:
-                # It failed before its agent for a step of the pipeline: not
-                # a lost dispatch of the task, so no row and no charge.
-                if ended["action"] != "release":
-                    report.append(entry | ended["entry"])
                 else:
-                    relaunch.append({"type": "relaunch_dispatcher",
-                                     "contribution_id": c["contribution_id"]})
-                    report.append(entry | {
-                        "decision": f"relaunch: dispatcher run {latest['id']} failed before its "
-                                    f"agent for a failure of the pipeline ({ended['why']}), and "
-                                    "charges nothing"})
-                continue
-            # A run that never started a job was not the dispatcher's to
-            # lose a task: it is no charge, whether it comes before or after
-            # the run that is decided.
-            counted_runs = [r for r in after if str(r["id"]) not in unstarted]
-            new, event, decision = _lost_dispatch(c, aw, latest, len(counted_runs), now=now,
-                                                  policy=policy,
-                                                  history_missing=history is False,
-                                                  retry=retry, pipeline=pipeline)
+                    gate = _pipeline_gate(reading.get("failure"), aw, pipeline, manual, now)
+                    if gate and gate["action"] != "release":
+                        report.append(entry | gate["entry"])
+                        continue
+                    decided, waiting, details = _result_missing(
+                        reading.get("result"), collected=aw["dedupe_key"] in collected, now=now)
+                    if not decided:
+                        report.append(entry | {"decision": waiting})
+                        continue
+                    if gate:
+                        details = details | {"pipeline_failure": gate["details"] | {
+                            "release": gate["why"], "free_count": gate["free"]}}
+                run_state = "completed"
+            new, event, decision = _terminal_task(c, aw, run_state, now=now, policy=policy,
+                                                  details=details)
             if new is None:
                 report.append(entry | {"decision": decision})
                 continue
             contributions[key] = new
             staged.extend([("contributions", new), ("events", event)])
-            if new.get("active_task"):
-                relaunch.append({"type": "relaunch_dispatcher", "contribution_id": c["contribution_id"]})
             report.append(entry | {"decision": decision})
-    # Every lost task is listed: the controller launches one dispatcher for
-    # all of them, which stages them together.
-    return relaunch, staged, report
+    return staged, report
 
 
-def _unlaunched_claim(c: dict, aw: dict, reserver: str, runs: list[dict], now: datetime,
-                      relaunch: list[dict]) -> dict:
-    """The dispatch recovery entry of a claimed task whose launch dispatcher
-    run ``reserver`` reserved and never started (``dispatch_recovery``)."""
-    entry = {"contribution": c["contribution_id"], "task": aw["task"], "queue_state": "claimed",
-             "unlaunched": {"reserved_by": reserver}}
-    if _dispatchers_in_flight(runs, now):
-        return entry | {"decision": "dispatcher running: it releases the launch reservation "
-                                    f"of dispatcher run {reserver}"}
-    later = [r["id"] for r in runs if str(r.get("id", "")).isdigit()
-             and int(r["id"]) > int(reserver)]
-    if not later:
-        relaunch.append({"type": "relaunch_dispatcher", "contribution_id": c["contribution_id"]})
-        return entry | {"decision": f"relaunch: dispatcher run {reserver} reserved the launch "
-                                    "and ended without starting it; the next dispatcher run "
-                                    "releases the reservation and the queue retries the task, "
-                                    "and nothing is charged"}
-    why = (f"dispatcher run {reserver} reserved the launch of {aw['dedupe_key']} and never "
-           f"started it, and the reservation outlived dispatcher runs {later}")
-    return entry | {"dispatcher_runs": later, "held": {"unlaunched": reserver},
-                    "decision": f"held: {why}; nothing is launched or charged",
-                    "alert": why}
+def task_run_of(dedupe_key: str, runs: list[dict]) -> dict | None:
+    """The newest run in ``runs`` named by the task id ``dedupe_key``."""
+    name = tasks.run_name(dedupe_key)
+    found = [r for r in runs if r.get("name") == name]
+    return max(found, key=lambda r: r.get("created_at") or "") if found else None
+
+
+def _unlaunched(c: dict, aw: dict, evidence: dict[str, dict] | None, now: datetime) -> dict:
+    """The report fields of a requested task that is not launched yet."""
+    if evidence is not None and task_build.evidence_id(aw["dedupe_key"]) not in evidence:
+        # When the controller cannot build the task (a task allocated by code
+        # that did not check), no run can ever take it, and that is a
+        # failure of the pipeline, not of the contribution: nothing is
+        # launched, charged or waited for.
+        unbuildable = task_build.dry_run(c, evidence)
+        if unbuildable:
+            why = (f"the task file could not be built: {unbuildable}; a failure of the "
+                   "pipeline, not of the contribution")
+            return {"decision": f"held: {why}; nothing is launched or charged until the "
+                                "pipeline code changes",
+                    "held": {"task_file": unbuildable[:300]},
+                    "alert": f"{aw['dedupe_key']}: {why}"}
+    if _committed_history(aw, evidence) is False:
+        requested = _utc(aw.get("requested_at"))
+        if requested is not None and now - requested >= HISTORY_WAIT:
+            hours = int(HISTORY_WAIT.total_seconds()) // 3600
+            return {"decision": "waiting for the history and the task file of the task",
+                    "alert": f"{aw['dedupe_key']}: the history or the task file of this task "
+                             f"is not recorded {hours} hours after it was requested, so its "
+                             "run is not launched; the controller reports of those ticks say "
+                             "why"}
+        return {"decision": "waiting for the history and the task file of the task"}
+    return {"decision": "waiting for its launch"}
+
+
+def task_launches(contributions: dict[str, dict], out: TickOutput, evidence: dict[str, dict],
+                  *, runs: list[dict] | None, policy: dict, now: str,
+                  skip: frozenset[str]) -> list[dict]:
+    """Launch the run of every requested task that is not launched yet and
+    whose history and task file are committed (with this tick's state
+    commit), oldest request first, while a run slot is free: at most
+    ``concurrency.coding_workers`` planner and worker runs in flight, counted
+    from ``runs`` (the runs that have not completed) and the launched tasks
+    whose run is not listed yet. Each launch is recorded beside the rows
+    (``task_launched``: ``active_task.launched_at``) in the same commit, and
+    the controller workflow launches the run after that commit. Without the
+    run listing (``runs`` is ``None``) nothing is launched. Returns the
+    launches (``tasks.launch``)."""
+    latest = {c["contribution_id"]: c for c in contributions.values()}
+    for kind, record in out.staged:
+        if kind == "contributions":
+            latest[record["contribution_id"]] = record
+    evidence = dict(evidence)
+    evidence.update({r["evidence_id"]: r for kind, r in out.staged if kind == "evidence"})
+    if runs is None:
+        if any(tasks.request_from_active(c) and not c["active_task"].get("launched_at")
+               for c in latest.values()):
+            out.report["controller"]["alerts"].append({
+                "alert": "the planner and worker runs could not be listed: no task run is "
+                         "launched in this tick"})
+        return []
+    running = {r.get("name") for r in runs if r.get("status") != "completed"}
+    listed = {r.get("name") for r in runs}
+    busy = set(running)
+    for c in latest.values():
+        aw = c.get("active_task") or {}
+        if aw.get("launched_at") and aw.get("dedupe_key") not in listed:
+            busy.add(aw["dedupe_key"])
+    slots = policy["concurrency"]["coding_workers"] - len(busy)
+    launches: list[dict] = []
+    waiting = sorted((c for c in latest.values()
+                      if c["contribution_id"] not in skip and c.get("active_task")
+                      and not c["active_task"].get("launched_at")),
+                     key=lambda c: c["active_task"]["requested_at"])
+    for c in waiting:
+        with isolation.contribution(c["contribution_id"], "task_launch"):
+            request = tasks.request_from_active(c)
+            if request is None or not _holds_task(c):
+                continue
+            key = request["dedupe_key"]
+            if task_build.evidence_id(key) not in evidence \
+                    or task_history.evidence_id(key) not in evidence:
+                continue
+            if tasks.run_name(key) in listed:
+                # A run of this task exists: the task is never launched again.
+                continue
+            if slots <= 0:
+                out.report.setdefault("task_launch_deferred", []).append(
+                    {"contribution": c["contribution_id"], "work": key,
+                     "why": f"{len(busy)} task runs in flight, at the cap of "
+                            f"{policy['concurrency']['coding_workers']}"})
+                continue
+            slots -= 1
+            launched = engine.record_beside(c, "task_launched", now=now,
+                                            active_task=dict(c["active_task"], launched_at=now))
+            contributions[next(k for k, v in contributions.items()
+                               if v["contribution_id"] == c["contribution_id"])] = launched
+            out.staged.append(("contributions", launched))
+            launches.append(tasks.launch(request))
+    return launches
+
+
+# A launched task whose run is not listed this long after the launch is a
+# task whose run never started.
+TASK_RUN_START = timedelta(minutes=lifecycle.TASK_RUN_START_MINUTES)
 
 
 def _created(run: dict) -> datetime:
     return datetime.fromisoformat(run["created_at"].replace("Z", "+00:00"))
-
-
-def _dispatchers_in_flight(runs: list[dict], now: datetime) -> list[dict]:
-    """The dispatcher runs that have not completed and were created within
-    ``DISPATCHER_RUN_WAIT``: they claim the task they find available."""
-    return [r for r in runs if r.get("status") != "completed"
-            and now - _created(r) < DISPATCHER_RUN_WAIT]
 
 
 # The free relaunches of a task that failed before its agent for the pipeline,
@@ -584,9 +399,9 @@ def _pipeline_details(reading: dict) -> dict:
 
 
 def _pipeline_gate(reading: dict | None, aw: dict, pipeline: str | None, manual: bool,
-                   now: datetime, kind: str = "worker") -> dict | None:
-    """What to do with ``reading``, the failure of the run of the last Claim
-    (or of a dispatcher run), or ``None`` when it is not a failure of the
+                   now: datetime, kind: str = "task") -> dict | None:
+    """What to do with ``reading``, the failure of the run of the task, or
+    ``None`` when it is not a failure of the
     pipeline (the task's own failure is decided as ever). The result has an
     ``action``:
 
@@ -600,7 +415,7 @@ def _pipeline_gate(reading: dict | None, aw: dict, pipeline: str | None, manual:
       controller), ``changed`` (the code is not the version the run ran), or
       ``timed`` (the backoff of a free relaunch passed); ``free`` is the
       number of free relaunches made at this version with this one, and
-      ``floor`` the time from which the dispatcher runs count."""
+      ``floor`` the time the release is counted from."""
     if not (reading or {}).get("pipeline"):
         return None
     where = f"{reading.get('job')}/{reading.get('step')}"
@@ -608,10 +423,7 @@ def _pipeline_gate(reading: dict | None, aw: dict, pipeline: str | None, manual:
     text = (f"{kind} run {reading.get('run_id')} failed before its agent ({where}), a failure of "
             f"the pipeline at version {str(version)[:12]}")
     details = _pipeline_details(reading)
-    # The dispatcher runs that count against the task after a release are the
-    # ones created since the failed run ended: a fixed time, so the runs of
-    # later ticks still count and a dispatcher that ends without claiming is
-    # decided and charged as ever, instead of being launched again forever.
+    # A release is counted from the time the failed run ended.
     since = _utc(reading.get("ended_at")) or datetime.min.replace(tzinfo=timezone.utc)
     if manual:
         return {"action": "release", "why": "manual", "free": None, "floor": since,
@@ -657,64 +469,50 @@ def _pipeline_gate(reading: dict | None, aw: dict, pipeline: str | None, manual:
     return {"action": "hold", "entry": entry}
 
 
-def _unread_claim(now: datetime) -> dict:
-    """The report fields of a task whose last Claim could not be read."""
-    return {"decision": "waiting: the last Claim of the task was not read, so a failure of the "
+def _unread_run(run_id: str) -> dict:
+    """The report fields of a task whose completed run could not be read."""
+    return {"decision": f"waiting: run {run_id} of the task was not read, so a failure of the "
                         "pipeline is neither held nor released",
-            "alert": "the run of the last Claim of the task could not be read (or the version "
-                     "of the pipeline code it ran), so a failure of the pipeline is neither held "
-                     "nor released; it is looked at again by the next controller run"}
+            "alert": f"run {run_id} of the task could not be read (or the version of the "
+                     "pipeline code it ran), so a failure of the pipeline is neither held nor "
+                     "released; it is looked at again by the next controller run"}
 
 
-def _result_missing(state: str, graph: str, work_results: dict[str, dict] | None,
-                    collected: frozenset[str], now: datetime) -> tuple[bool, str, dict]:
-    """Whether the task graph ``graph``, which the queue reports ``state``
-    (``completed`` or ``cancelled``), is terminal without a usable Result:
-    (decided, the report decision while it is not, the event details once
-    it is).
+def _result_missing(reading: dict | None, *, collected: bool, now: datetime
+                    ) -> tuple[bool, str, dict]:
+    """Whether the completed run of a task, read as ``reading``
+    (``collect.worker_run_result`` with the marks of ``task_run_readings``),
+    ended without a usable Result: (decided, the report decision while it is
+    not, the event details once it is).
 
-    * ``cancelled``: at once. The queue cancels a task only after its last
-      Claim ended without a Result, and the publish job of a worker runs
-      only for a completed outcome, so no Result can follow.
-    * ``completed`` and a publication collected in this tick names the graph
-      (``collected``): at once. Its Result was folded, recorded late or
-      already processed, and the task still held has no usable Result.
-    * ``completed`` otherwise, from the reading of the worker run the queue
-      bound to the graph (``work_results``): no reading, or a run that has
-      not ended, decides nothing; a run that ended (or is gone) without an
-      unexpired ``porting-publication`` artifact, or no bound run at all,
-      decides at once, and so does an artifact the collector marked as never
-      collectable (``never_collected`` in the reading); an artifact on an
-      ended run whose download failed is waited for
-      ``RESULT_COLLECTION_GRACE_MINUTES`` after the run ended."""
-    if state == "cancelled":
-        return True, "", {"result": "cancelled"}
-    if graph in collected:
+    * A publication collected in this tick names the task (``collected``):
+      at once. Its Result was folded, recorded late or already processed,
+      and the task still held has no usable Result.
+    * A run that GitHub no longer has, or that ended without an unexpired
+      ``porting-publication`` artifact: at once, and so does an artifact the
+      collector marked as never collectable (``never_collected``) or one an
+      earlier tick processed; an artifact on an ended run whose download
+      failed is waited for ``RESULT_COLLECTION_GRACE_MINUTES`` after the run
+      ended."""
+    if collected:
         return True, "", {"result": "collected"}
-    reading = (work_results or {}).get(graph)
     if not isinstance(reading, dict):
-        return False, "waiting: the worker run of the completed task was not read", {}
+        return False, "waiting: the run of the task was not read", {}
     status = reading.get("status")
-    if status == "unbound":
-        return True, "", {"result": "unbound"}
     run_id = reading.get("run_id")
     details = {"worker_run": run_id, "run_conclusion": reading.get("conclusion")}
     if status == "gone" or (status == "completed" and reading.get("publication") is False):
         return True, "", details | {"result": "missing"}
     if status != "completed":
-        return False, f"waiting for worker run {run_id} to publish its Result", {}
+        return False, f"waiting for run {run_id} to publish its Result", {}
     if reading.get("processed"):
         return True, "", details | {"result": "collected"}
     if reading.get("never_collected"):
         return True, "", details | {"result": "uncollected",
                                     "never_collected": reading["never_collected"]}
-    try:
-        ended = datetime.fromisoformat(str(reading.get("ended_at")).replace("Z", "+00:00"))
-    except ValueError:
-        ended = None
-    if ended is not None and ended.tzinfo is not None \
-            and now - ended < timedelta(minutes=RESULT_COLLECTION_GRACE_MINUTES):
-        return False, (f"waiting for the Result of worker run {run_id} to be collected "
+    ended = _utc(reading.get("ended_at"))
+    if ended is not None and now - ended < timedelta(minutes=RESULT_COLLECTION_GRACE_MINUTES):
+        return False, (f"waiting for the Result of run {run_id} to be collected "
                        f"(at most {RESULT_COLLECTION_GRACE_MINUTES} minutes after the run "
                        "ended)"), {}
     return True, "", details | {"result": "uncollected"}
@@ -767,189 +565,65 @@ def processed_runs(directory: str | None) -> frozenset[str]:
                      if re.fullmatch(r"[1-9][0-9]{0,19} [0-9]+", line.strip()))
 
 
-def work_result_readings(api: collect.Api, contributions: dict[str, dict],
-                         queue_works: dict[str, str] | None,
-                         queue_runs: dict[str, dict] | None,
-                         collection: tuple[dict[str, str], frozenset[str] | None,
-                                           datetime | None] | None = None,
-                         processed: frozenset[str] = frozenset(),
-                         ) -> dict[str, dict]:
-    """``graph_id -> reading`` of the worker run of every completed task
-    graph a record still holds (``dispatch_recovery`` decides from it):
-    ``{"status": "unbound"}`` when the queue binds no run to the graph
-    (``queue_runs``, ``queue_result.work_runs``), else
-    ``collect.worker_run_result``. ``collection`` (``publication_collection``)
-    marks the artifact of an ended run that no tick can collect
-    (``never_collected``: ``rejected``, ``ambiguous``, or ``outside the run
-    inventory``). A failed read of one graph is printed and leaves that
-    graph without a reading; the others are still read."""
+def task_run_readings(api: collect.Api, contributions: dict[str, dict], runs: list[dict] | None,
+                      collection: tuple[dict[str, str], frozenset[str] | None,
+                                        datetime | None] | None = None,
+                      processed: frozenset[str] = frozenset(),
+                      ) -> dict[str, dict]:
+    """``task id -> {"result", "failure"}`` for the completed run of every
+    launched task a record holds (``task_run_recovery`` decides from it).
+    ``result`` is ``collect.worker_run_result`` of the run; ``collection``
+    (``publication_collection``) marks the artifact of an ended run that no
+    tick can collect (``never_collected``: ``rejected``, ``ambiguous``, or
+    ``outside the run inventory``), and ``processed`` the runs whose artifact
+    an earlier tick folded. ``failure`` is the reading of
+    ``collect.agent_run_failure`` when the run failed before its agent for a
+    failure of the pipeline, or never started a job: ``{"run_id",
+    "pipeline", "job", "step", "version", "ended_at", "count"}``, where
+    ``version`` is the pipeline code of the commit the run ran; ``None``
+    otherwise. A failed read of one run is printed and leaves its task
+    without a reading; the others are still read."""
     uncollected, inventory, listed_at = collection or ({}, None, None)
     readings: dict[str, dict] = {}
     for c in contributions.values():
         aw = c.get("active_task")
-        if not isinstance(aw, dict) or not isinstance(aw.get("dedupe_key"), str):
+        if not isinstance(aw, dict) or not isinstance(aw.get("dedupe_key"), str) \
+                or not aw.get("launched_at") or runs is None:
             continue
-        graph = tasks.graph_id(aw["dedupe_key"])
-        if graph in readings or (queue_works or {}).get(graph) != "completed":
+        run = task_run_of(aw["dedupe_key"], runs)
+        if run is None or run.get("status") != "completed" or aw["dedupe_key"] in readings:
             continue
-        run_id = ((queue_runs or {}).get(graph) or {}).get("run_id")
-        if run_id is None:
-            readings[graph] = {"status": "unbound"}
-            continue
+        run_id = run["id"]
         try:
-            readings[graph] = reading = collect.worker_run_result(api, run_id)
-            if reading.get("status") == "completed" and reading.get("publication"):
+            result = collect.worker_run_result(api, run_id)
+            if result.get("status") == "completed" and result.get("publication"):
                 reason = uncollected.get(str(run_id))
                 if str(run_id) in processed:
                     # Its artifact was folded, or recorded as a late effect,
                     # by an earlier tick, and the task is still held: a
                     # Result was collected and left it requested.
-                    reading["processed"] = True
+                    result["processed"] = True
                 elif reason in ("rejected", "ambiguous"):
-                    reading["never_collected"] = reason
+                    result["never_collected"] = reason
                 elif inventory is not None and listed_at is not None \
                         and str(run_id) not in inventory \
-                        and _created_before(reading.get("created_at"), listed_at):
+                        and _created_before(result.get("created_at"), listed_at):
                     # A run created after the listing started is not "out of
                     # reach": the next tick lists it.
-                    reading["never_collected"] = "outside the run inventory"
+                    result["never_collected"] = "outside the run inventory"
+            failure = None
+            if run.get("conclusion") not in pipeline_failure.NOT_ENDED_BADLY:
+                found = collect.agent_run_failure(api, run_id)
+                if found is not None:
+                    failure = {"run_id": str(run_id), "pipeline": True, "job": found["job"],
+                               "step": found["step"], "ended_at": found.get("ended_at"),
+                               "version": collect.pipeline_version_at(api, found["head_sha"]),
+                               "count": 1}
+            readings[aw["dedupe_key"]] = {"result": result, "failure": failure}
         except (collect.CollectError, OSError) as error:
-            print(f"worker run {run_id} of a completed task {graph} not read this tick: {error}",
+            print(f"run {run_id} of the task {aw['dedupe_key']} not read this tick: {error}",
                   file=sys.stderr)
     return readings
-
-
-def pipeline_failure_readings(api: collect.Api, contributions: dict[str, dict],
-                              queue_works: dict[str, str] | None,
-                              queue_retries: dict[str, dict] | None,
-                              claim_runs: dict[str, list[str]] | None,
-                              dispatcher_runs: list[dict] | None,
-                              now: datetime | None = None) -> dict[str, dict]:
-    """What the runs behind the task a record requests failed with
-    (``dispatch_recovery`` decides from it): for every graph that is
-    cancelled, or available for a retry, the run of its newest Claim
-    (``queue_result.work_claim_runs``), and the newest ended dispatcher run,
-    read by ``collect.agent_run_failure``. A reading is ``{"run_id",
-    "pipeline", "job", "step", "version", "ended_at", "count"}``, keyed by
-    graph id (the run of the last Claim) and by run id (the dispatcher run;
-    only when the newest one failed). ``pipeline`` is false for a run that
-    did not fail before its agent, or a graph with no Claim run. ``version``
-    is the pipeline code of the commit the run ran, ``ended_at`` when the
-    run ended, and ``count`` how many of the newest runs in a row failed that
-    way at that version (at most ``MAX_FAILURES_READ``): the free relaunches
-    made so far, plus one. A failed read is printed and leaves that graph
-    without a reading; the others are still read.
-
-    A run that never started a job is a failure of the pipeline too
-    (``job`` is ``pipeline_failure.QUEUE_JOB``): one cancelled before any job
-    started, and, for a dispatcher run, one that has not completed and has
-    waited for a runner for ``DISPATCHER_RUN_WAIT`` (``now``), whose
-    ``ended_at`` is the time the wait passed. Every run of the chain of
-    dispatcher failures that is of that kind is read, so none is counted
-    against a task."""
-    readings: dict[str, dict] = {}
-    held = [c["active_task"] for c in contributions.values()
-            if isinstance(c.get("active_task"), dict)
-            and isinstance(c["active_task"].get("dedupe_key"), str)]
-
-    def read(run_id: str, since: str | None = None) -> dict | None:
-        found = (collect.agent_run_failure(api, run_id, unstarted_since=since) if since
-                 else collect.agent_run_failure(api, run_id))
-        if found is None:
-            return None
-        return {"run_id": str(run_id), "pipeline": True, "job": found["job"],
-                "step": found["step"], "ended_at": found.get("ended_at"),
-                "version": collect.pipeline_version_at(api, found["head_sha"]), "count": 1}
-
-    def counted(run_ids: list[str], since: dict[str, str] | None = None,
-                found: dict[str, dict] | None = None) -> dict:
-        """The reading of the newest run, with the count of those in a row.
-        ``found`` collects the reading of every run read."""
-        since = since or {}
-        newest = read(run_ids[0], since.get(run_ids[0]))
-        if newest is None:
-            return {"run_id": run_ids[0], "pipeline": False}
-        if found is not None:
-            found[run_ids[0]] = newest
-        for older in run_ids[1:MAX_FAILURES_READ]:
-            again = read(older, since.get(older))
-            if again is None or again["version"] != newest["version"]:
-                break
-            newest["count"] += 1
-            if found is not None:
-                found[older] = dict(again)
-        return newest
-
-    for aw in held:
-        graph = tasks.graph_id(aw["dedupe_key"])
-        if graph in readings:
-            continue
-        state = (queue_works or {}).get(graph)
-        if state != "cancelled" and not (state == "available"
-                                         and graph in (queue_retries or {})):
-            continue
-        runs = (claim_runs or {}).get(graph) or []
-        if not runs:
-            readings[graph] = {"run_id": None, "pipeline": False}
-            continue
-        try:
-            readings[graph] = counted(runs)
-        except (collect.CollectError, OSError) as error:
-            print(f"run {runs[0]} of the last Claim of {graph} not read this tick: {error}",
-                  file=sys.stderr)
-    # The dispatcher runs that ended, and those that have waited for a runner
-    # past the bound (read as failures of the runner queue when no job of
-    # them started).
-    since: dict[str, str] = {}
-    candidates = []
-    for r in dispatcher_runs or []:
-        if r.get("status") == "completed":
-            candidates.append(r)
-        elif now is not None and now - _created(r) >= DISPATCHER_RUN_WAIT:
-            since[str(r["id"])] = (_created(r) + DISPATCHER_RUN_WAIT).isoformat()
-            candidates.append(r)
-    ended = sorted(candidates, key=lambda r: r["created_at"], reverse=True)
-
-    def failed_or_stale(r: dict) -> bool:
-        return (r.get("status") == "completed"
-                and r.get("conclusion") not in pipeline_failure.NOT_ENDED_BADLY) \
-            or str(r["id"]) in since
-
-    failed: list[str] = []
-    found: dict[str, dict] = {}
-    if held and ended and failed_or_stale(ended[0]):
-        for r in ended:
-            if not failed_or_stale(r):
-                break
-            failed.append(str(r["id"]))
-        try:
-            readings[failed[0]] = counted(failed, since, found)
-        except (collect.CollectError, OSError) as error:
-            print(f"dispatcher run {failed[0]} not read this tick: {error}", file=sys.stderr)
-    if held:
-        # Older runs that never started a job are no more charged to a task
-        # than the newest one, also when a run that succeeded came after them
-        # and ended the chain: the runs that ended badly beyond the chain are
-        # read too, the newest ``MAX_FAILURES_READ`` of them.
-        for older in [r for r in ended if str(r["id"]) not in failed
-                      and failed_or_stale(r)][:MAX_FAILURES_READ]:
-            try:
-                reading = read(str(older["id"]), since.get(str(older["id"])))
-            except (collect.CollectError, OSError) as error:
-                print(f"dispatcher run {older['id']} not read this tick: {error}",
-                      file=sys.stderr)
-                continue
-            if reading is not None:
-                found[str(older["id"])] = reading
-        for run_id, reading in found.items():
-            if reading.get("job") == pipeline_failure.QUEUE_JOB:
-                readings.setdefault(run_id, reading)
-    return readings
-
-
-# The newest runs read to count the failures in a row at one version: one more
-# than the free relaunches, so the count shows when they are spent.
-MAX_FAILURES_READ = len(PIPELINE_RELEASE_BACKOFF) + 1
 
 
 def _created_before(created: Any, moment: datetime) -> bool:
@@ -972,165 +646,13 @@ def _committed_history(aw: dict, evidence: dict[str, dict] | None) -> dict | boo
     return evidence.get(task_history.evidence_id(aw["dedupe_key"])) or False
 
 
-def dispatch_failure_recovery(contributions: dict[str, dict], *, queue_policy: dict | None,
-                              runs: list[dict] | None, now: datetime, policy: dict,
-                              skip: frozenset[str] = frozenset(),
-                              pipeline: str | None = None,
-                              ) -> tuple[list[dict], list[tuple[str, dict]], list[dict]]:
-    """Recovery from a dispatch that failed for the dispatch path, never for
-    the output of the contribution.
-
-    * A record that waits with ``pending_human_action`` ``dispatch_failed``
-      takes the table's ``rearm_dispatch`` once the cause can have changed
-      (``DISPATCH_CAUSE_CHANGED``): the installed Policy epoch was published
-      after the failure and the compiled policy preserves it (the dispatch
-      failed for a cause the dispatcher has since removed), or the pipeline
-      code is not the version the dispatch failed at
-      (``pending_human_action.pipeline_version``; a wait that recorded none
-      counts as an earlier version). It resumes once per version of the code:
-      a failure at the new version records that version. The row gives back
-      what the lost allocation charged.
-    * While the installed Policy drops a compiled worker profile and the
-      queue is quiescent, and a record holds or waits for a dispatched task,
-      the dispatcher is launched to reinstall it, at most once every
-      ``POLICY_REINSTALL_LAUNCH_MINUTES`` and never while one runs.
-
-    Returns (launch requests, staged records, report)."""
-    launch: list[dict] = []
-    staged: list[tuple[str, dict]] = []
-    report: list[dict] = []
-    iso = now.isoformat()
-    installed = (queue_policy or {}).get("installed_at")
-    waiting = False
-    for key, c in sorted(contributions.items()):
-        if c["contribution_id"] in skip:
-            continue
-        pending = c.get("pending_human_action") or {}
-        if c.get("active_task"):
-            waiting = True
-        if pending.get("kind") != "dispatch_failed":
-            continue
-        waiting = True
-        with isolation.contribution(c["contribution_id"], "dispatch_failure_recovery"):
-            reinstalled = bool(queue_policy and queue_policy["preserved"] and installed
-                               and datetime.fromisoformat(installed)
-                               > datetime.fromisoformat(pending["requested_at"]))
-            failed_at = pending.get("pipeline_version")
-            changed = pipeline is not None and failed_at != pipeline
-            if not reinstalled and not changed:
-                report.append({"contribution": c["contribution_id"],
-                               "decision": "no Policy reinstall and no change of the pipeline "
-                                           "code since the dispatch failed"})
-                continue
-            if reinstalled:
-                cause_id = f"queue-policy-{queue_policy.get('epoch')}"
-                details = {"cause": "policy_reinstalled", "policy_epoch": queue_policy.get("epoch"),
-                           "installed_at": installed}
-            else:
-                cause_id = f"pipeline:{pipeline[:12]}"
-                details = {"automatic": True, "cause": "pipeline_changed",
-                           "failed_at_version": failed_at, "pipeline_version": pipeline}
-            match engine.dispatch(engine.try_apply_transition(
-                    c, "rearm_dispatch", policy=policy, now=iso, cause_id=cause_id,
-                    facts={"dispatch_cause_changed"}, details=details),
-                    ("reconcile", "dispatch_failure_recovery")):
-                case engine.Applied() as out:
-                    contributions[key] = out.record
-                    staged.extend([("contributions", out.record), ("events", out.event)])
-                    report.append({"contribution": c["contribution_id"],
-                                   "decision": "dispatch re-armed after the Policy reinstall"
-                                   if reinstalled else
-                                   "dispatch re-armed: the pipeline code changed since it failed"})
-                case engine.Skip(refused):
-                    report.append({"contribution": c["contribution_id"],
-                                   "decision": f"not re-armed: {refused.detail}"})
-                case engine.Bug(refused):
-                    raise engine.TransitionRefused(refused,
-                                                   ("reconcile", "dispatch_failure_recovery"))
-    if queue_policy is not None and waiting and not queue_policy["preserved"] \
-            and queue_policy["quiescent"] and runs is not None:
-        recent = _dispatchers_in_flight(runs, now) + [
-            r for r in runs if r.get("status") == "completed" and now - _created(r) < timedelta(
-                minutes=POLICY_REINSTALL_LAUNCH_MINUTES)]
-        if recent:
-            report.append({"decision": "Policy reinstall due; a dispatcher run is recent",
-                           "dropped": queue_policy["dropped"]})
-        else:
-            launch.append({"type": "reinstall_queue_policy"})
-            report.append({"decision": "launch the dispatcher to reinstall the Policy",
-                           "dropped": queue_policy["dropped"]})
-    return launch, staged, report
-
-
-def _lost_dispatch(c: dict, aw: dict, run: dict, count: int, *, now: datetime,
-                   policy: dict, history_missing: bool = False, retry: dict | None = None,
-                   pipeline: str | None = None) -> tuple[dict | None, dict | None, str]:
-    """The table's row for a requested task that a dispatcher run left absent
-    or unclaimed: ``retry_dispatch`` while ``dispatch_recovery`` (``count``
-    relaunches spent) remains, ``exhaust_recovery`` once it is
-    spent. ``count`` is the number of dispatcher runs since the request,
-    all ended. The row records the decided run in ``dispatched_run_id``.
-    ``history_missing`` says that the history or the task file of the task
-    was never recorded (``HISTORY_WAIT`` has passed), which the event states
-    as the cause in plain words. ``retry`` is the queue's retry of the task after a
-    worker run that ended without a Result (``queue_result.work_retries``),
-    which the event states too."""
-    iso = now.isoformat()
-    if engine.state_key(c) not in lifecycle.LIFECYCLE:
-        return None, None, (f"dispatch lost in {engine.state_key(c)}, a state the table does "
-                            "not have")
-    counts = {"dispatch_recovery": count}
-    details = {"dispatcher_run": str(run["id"]), "work": aw["dedupe_key"]}
-    causes = []
-    if history_missing:
-        details["history"] = "never recorded"
-        hours = int(HISTORY_WAIT.total_seconds()) // 3600
-        causes.insert(0, (
-            f"the history or the task file of this task was never recorded in the {hours} hours "
-            "since it was requested, and the dispatcher dispatches no task without them, so no "
-            "worker ever received it. The controller reports of those ticks say why they "
-            "were not recorded"))
-    if retry is not None:
-        details["queue_retry"] = {"attempts": retry["attempts"],
-                                  "max_attempts": retry.get("max_attempts")}
-        causes.append(
-            f"the worker run of attempt {retry['attempts']} of this task ended without a Result "
-            "(it was cancelled, timed out or lost its runner) and the queue holds the task for "
-            "its next attempt, but the dispatcher runs since then did not start a worker for it. "
-            "The Dispatcher runs of the tracking issue entry show why")
-    cause = "; ".join(text for text in causes if text)
-    if cause:
-        details["why"] = cause
-    limit = lifecycle.budget_limit("dispatch_recovery", policy)
-    match engine.dispatch(engine.try_apply_transition(
-            c, "retry_dispatch", policy=policy, now=iso, cause_id=f"dispatcher-{run['id']}",
-            facts={"dispatch_lost"}, counts=counts,
-            values={"active_task.dispatched_run_id": str(run["id"])},
-            details=details | {"attempt": count + 1, "limit": limit}),
-            ("reconcile", "_lost_dispatch")):
-        case engine.Applied() as out:
-            return out.record, out.event, f"relaunch: dispatch attempt {count + 1} of {limit}"
-        case engine.Take(verb="exhaust_recovery"):
-            out = engine.applied(engine.try_apply_transition(
-                c, "exhaust_recovery", policy=policy, now=iso,
-                cause_id=f"dispatcher-{run['id']}", facts={"dispatch_lost"}, counts=counts,
-                values={lifecycle.PENDING_PIPELINE: pipeline},
-                details=details | {"count": count, "limit": limit,
-                                   **({"pipeline_version": pipeline} if pipeline else {})}),
-                ("reconcile", "_lost_dispatch"))
-            return out.record, out.event, "dispatch failed; waiting for a human"
-        case engine.Skip(refused):
-            return None, None, f"dispatch lost: {refused.detail}"
-        case engine.Bug(refused):
-            raise engine.TransitionRefused(refused, ("reconcile", "_lost_dispatch"))
-
-
-def _terminal_task(c: dict, aw: dict, queue_state: str, *, now: datetime,
+def _terminal_task(c: dict, aw: dict, run_state: str, *, now: datetime,
                    policy: dict, details: dict | None = None
                    ) -> tuple[dict | None, dict | None, str]:
-    """The table's row for a requested task whose graph is terminal without a
-    usable Result (``controller.terminal_task``); ``details`` say why."""
-    return controller.terminal_task(c, aw, queue_state, now=now, policy=policy, details=details)
+    """The table's row for a requested task whose run ended, or never
+    started, without a usable Result (``controller.terminal_task``);
+    ``details`` say why."""
+    return controller.terminal_task(c, aw, run_state, now=now, policy=policy, details=details)
 
 
 def _may_hold_task(rec: dict) -> bool:
@@ -1141,10 +663,10 @@ def _may_hold_task(rec: dict) -> bool:
         and not rec.get("paused")
 
 
-def _holds_dispatched_task(rec: dict) -> bool:
-    """Whether a relaunch decided by dispatch recovery still applies once the
-    record is observed: it holds a requested task, in a working phase or in a
-    submission task state of the handoff phase."""
+def _holds_task(rec: dict) -> bool:
+    """Whether the record holds a requested task whose run may be launched:
+    in a working phase, or in a submission task state of the handoff
+    phase."""
     return rec.get("active_task") is not None and (
         rec["phase"] != "handoff" or engine.state_key(rec) in SUBMISSION_TASK_STATES)
 
@@ -1699,7 +1221,7 @@ def apply_publication(rec: dict, outcome: dict, *, now: str, policy: dict | None
                       worker_run_id: str | None = None, evidence: dict | None = None,
                       pypi=None, operations: dict[str, dict] | None = None
                       ) -> tuple[dict, list[tuple[str, dict]]]:
-    """Fold one Result (from fork_publish / queue_result) into the record.
+    """Fold one Result (from fork_publish / run_result) into the record.
 
     * A planning task: the plan decides, by the table (``fold_plan``);
     * the submission rewrite task: its trusted check decides
@@ -1723,7 +1245,7 @@ def apply_publication(rec: dict, outcome: dict, *, now: str, policy: dict | None
                              evidence=evidence)
 
 
-_ARTIFACT_KEYS = ("work_id", "claim_id", "artifact_id", "name", "digest", "run_id")
+_ARTIFACT_KEYS = ("artifact_id", "name", "digest", "run_id")
 
 # The rows that fold the Result of a successful worker: its Result was
 # accepted and the pipeline acts on it. Only their reports are stored, as
@@ -2239,8 +1761,7 @@ def fold_patch_result(rec: dict, outcome: dict, *, now: str, policy: dict,
             art = outcome.get("artifact") or {}
             artifact = rec.get("proposal_artifact")
             if all(k in art for k in _ARTIFACT_KEYS):
-                artifact = {k: art[k] for k in _ARTIFACT_KEYS} | {
-                    "result_commit": art.get("result_commit"), "outcome": "published"}
+                artifact = {k: art[k] for k in _ARTIFACT_KEYS} | {"outcome": "published"}
             values = {"proposal_artifact": artifact,
                       "publication_operation_id": (op or {}).get("operation_id")
                       or rec.get("publication_operation_id")}
@@ -2294,7 +1815,7 @@ def fold_patch_result(rec: dict, outcome: dict, *, now: str, policy: dict,
 
 
 # The lists of a tick report that name what the tick asks the workflow to launch.
-_EFFECT_LISTS = ("requested_effects", "dispatch_relaunch", "provision_requests",
+_EFFECT_LISTS = ("requested_effects", "task_launches", "provision_requests",
                  "dev_pr_requests", "publication_retries", "handoff_requests")
 
 
@@ -2983,12 +2504,10 @@ def _tick(api: collect.Api, snap: Snapshot, *, policy: dict, now: datetime,
          publications: list[dict], pressure: capacity.Pressure,
          issues: list[dict] | None = None, comments: list[dict] | None = None,
          acceptances: dict[int, int] | None = None,
-         observe: bool = True, dispatcher_runs: list[dict] | None = None,
-         queue_works: dict[str, str] | None = None, tracking_issues: dict | None = None,
+         observe: bool = True, task_runs: list[dict] | None = None,
+         tracking_issues: dict | None = None,
          deleted_issues: frozenset[int] = frozenset(),
-         queue_retries: dict[str, dict] | None = None,
-         work_results: dict[str, dict] | None = None,
-         pipeline_failures: dict[str, dict] | None = None, manual: bool = False,
+         run_readings: dict[str, dict] | None = None, manual: bool = False,
          upstream_snapshots: dict | None = None, provisions: list[dict] | None = None,
          development_prs: list[dict] | None = None, handoffs: list[dict] | None = None,
          ci_reruns: list[dict] | None = None,
@@ -2996,8 +2515,7 @@ def _tick(api: collect.Api, snap: Snapshot, *, policy: dict, now: datetime,
          development_pr_runs: dict[str, int] | None = None,
          provision_runs: dict[str, int] | None = None,
          skip: frozenset[str] = frozenset(), pypi=None,
-         queue_policy: dict | None = None, pipeline: str | None = None,
-         unlaunched_claims: dict[str, str] | None = None) -> TickOutput:
+         pipeline: str | None = None) -> TickOutput:
     """One attempt at the tick. ``skip`` names the contributions it does not
     process. Every step that works on one contribution runs in an
     ``isolation.contribution`` block; an exception that leaves such a block
@@ -3264,42 +2782,22 @@ def _tick(api: collect.Api, snap: Snapshot, *, policy: dict, now: datetime,
             pubs_report.append({"contribution": cid, "status": pub.get("status"), "reason": pub.get("reason")})
     out.report["publications"] = pubs_report
 
-    # 1b. A requested task whose graph is terminal without a usable Result is
-    # recovered by the table's rows in dispatch recovery; no deadline applies.
-    # A completed graph is terminal without a usable Result once a
-    # publication of this tick names it, or once its worker run ended
-    # without one (``work_results``).
-    # 1c. Requested tasks whose dispatch never reached the queue: relaunch the
-    # dispatcher (bounded), then wait for a human.
-    collected = frozenset(tasks.graph_id(key) for key in (
+    # 1b. A launched task whose run ended, or never started, without a
+    # usable Result is recovered by the table's rows; no deadline applies.
+    # A completed run is without a usable Result once a publication of this
+    # tick names its task, or once it ended without one (``run_readings``).
+    collected = frozenset(key for key in (
         (pub.get("task") or {}).get("dedupe_key") for pub in publications)
         if isinstance(key, str))
-    relaunch, staged, rep = dispatch_recovery(contributions, runs=dispatcher_runs, queue_works=queue_works,
-                                              now=now, policy=policy,
-                                              skip=frozenset(skip) | deferred_cids,
-                                              queue_policy=queue_policy, evidence=snap.evidence,
-                                              queue_retries=queue_retries,
-                                              work_results=work_results, collected=collected,
-                                              pipeline_failures=pipeline_failures,
-                                              pipeline=pipeline, manual=manual,
-                                              unlaunched=unlaunched_claims)
+    staged, rep = task_run_recovery(contributions, runs=task_runs, readings=run_readings,
+                                    now=now, policy=policy,
+                                    skip=frozenset(skip) | deferred_cids,
+                                    evidence=snap.evidence, collected=collected,
+                                    pipeline=pipeline, manual=manual)
     out.staged.extend(staged)
-    out.report["dispatch_recovery"] = rep
+    out.report["task_recovery"] = rep
     held_alerts = [{"contribution": entry["contribution"], "alert": entry["alert"]}
                    for entry in rep if entry.get("alert")]
-    # 1d. A dispatch that failed for the dispatch path: re-arm it once the
-    # dispatcher has reinstalled the compiled policy the installed one
-    # refused, or the pipeline code has changed since it failed, and launch
-    # the dispatcher to reinstall the policy when the queue is quiescent.
-    launch, staged, rep = dispatch_failure_recovery(contributions, queue_policy=queue_policy,
-                                                    runs=dispatcher_runs, now=now, policy=policy,
-                                                    skip=skip, pipeline=pipeline)
-    out.staged.extend(staged)
-    if queue_policy is not None:
-        out.report["queue_policy"] = {"status": queue_policy, "recovery": rep}
-    elif rep:
-        out.report["dispatch_failure_recovery"] = rep
-    out.report["dispatch_relaunch"] = relaunch + launch
 
     # 2. Live branch and CI observation.
     if observe:
@@ -3312,14 +2810,6 @@ def _tick(api: collect.Api, snap: Snapshot, *, policy: dict, now: datetime,
                 contributions[by_cid[r["contribution_id"]]] = r
         out.staged.extend(obs.staged)
         out.report["observation"] = obs.report
-        # Recovery is evaluated before live CI. A record that no longer holds
-        # its task once observed (CI accepted the head, or the head moved) is
-        # not launched again; the submission rewrite task of the
-        # handoff phase is relaunched like a development task.
-        out.report["dispatch_relaunch"] = [
-            item for item in out.report["dispatch_relaunch"]
-            if "contribution_id" not in item
-            or _holds_dispatched_task(contributions[by_cid[item["contribution_id"]]])]
 
     # 3. Commands, intake and work selection (controller). The failing CI job
     # of a head is decided from the evidence the record names, including the
@@ -3336,12 +2826,10 @@ def _tick(api: collect.Api, snap: Snapshot, *, policy: dict, now: datetime,
                           for item in out.report.get("observation") or []
                           if item.get("development") is True
                           and isinstance(item.get("observed_head"), str)}
-    # A task that returned a Result in this tick, or whose graph the queue
-    # holds as terminal, is never allocated again under the same id.
-    spent_graphs = frozenset(
-        list(collected)
-        + [graph for graph, state in (queue_works or {}).items()
-           if state in ("completed", "cancelled")])
+    # A task that returned a Result in this tick, or that has a run already,
+    # is never allocated again under the same id.
+    spent_tasks = frozenset(list(collected) + [r["name"] for r in task_runs or []
+                                               if isinstance(r.get("name"), str)])
     res = controller.tick(contributions=contributions, operations=snap.operations, consumed=snap.consumed,
                           projects=snap.projects, policy=policy,
                           inputs=controller.Inputs(now=now, issues=issues or [], comments=comments or [],
@@ -3353,7 +2841,7 @@ def _tick(api: collect.Api, snap: Snapshot, *, policy: dict, now: datetime,
                                                    deleted_issues=deleted_issues,
                                                    upstream_snapshots=upstream_snapshots or {},
                                                    acceptances=acceptances or {},
-                                                   spent_graphs=spent_graphs,
+                                                   spent_tasks=spent_tasks,
                                                    handoff_runs=handoff_runs,
                                                    development_pr_runs=development_pr_runs,
                                                    provision_runs=provision_runs),
@@ -3422,7 +2910,7 @@ def _tick(api: collect.Api, snap: Snapshot, *, policy: dict, now: datetime,
     # recorded in the tick that allocates it: the new human steering of the
     # contribution, then the history built from all its evidence. A failed
     # steering read defers only the history: the allocation is committed and
-    # the dispatcher defers the task until a later tick records its history;
+    # its run is not launched until a later tick records its history;
     # a steering list that is gone for good is recorded as unreadable, and
     # one that still fails once the task has waited
     # ``STEERING_FAILURE_GRACE`` is read without.
@@ -3432,6 +2920,11 @@ def _tick(api: collect.Api, snap: Snapshot, *, policy: dict, now: datetime,
             tracking_issues=tracking_issues or {}, skip=skip)
         out.report["work_task"] = task_files(
             contributions, out, snap, policy=policy, now=iso, skip=skip)
+    # 6. The runs of the tasks whose task file is committed with this tick,
+    # within the cap on runs in flight; launched after the state commit.
+    out.report["task_launches"] = task_launches(
+        contributions, out, snap.evidence, runs=task_runs if observe else None,
+        policy=policy, now=iso, skip=skip) if observe else []
     out.staged = observe_ci.dedupe(out.staged)
     return out
 
@@ -3472,9 +2965,9 @@ STEERING_RECORDS_PER_TICK = 64
 # error that is not final (a 403, a 5xx, a rate limit): after that, the list
 # is recorded as unreadable and the task proceeds without it.
 STEERING_FAILURE_GRACE = timedelta(hours=1)
-# How long dispatch recovery leaves a requested task alone while its history is
-# not committed (the dispatcher defers it by design): the steering grace and
-# a margin for the ticks that build the history.
+# How long a requested task waits for its history and its task file before
+# an alert says they are not recorded (its run is not launched without
+# them): the steering grace and a margin for the ticks that build them.
 HISTORY_WAIT = STEERING_FAILURE_GRACE + timedelta(hours=1)
 
 
@@ -3501,9 +2994,8 @@ def task_histories(api: collect.Api, contributions: dict[str, dict], out: TickOu
     defers the history, never the allocation, which the tick commits; it is
     read without, with an alert, once the task has waited
     ``STEERING_FAILURE_GRACE`` since its committed ``requested_at``, so one
-    failing list never holds the task. The tick that records the history of
-    a task an earlier tick requested asks for a dispatcher launch
-    (``dispatch_relaunch``), since the dispatcher deferred that task."""
+    failing list never holds the task. The run of a task is launched only
+    once its history and its task file are committed (``task_launches``)."""
     latest = {c["contribution_id"]: c for c in contributions.values()}
     for kind, record in out.staged:
         if kind == "contributions":
@@ -3511,11 +3003,6 @@ def task_histories(api: collect.Api, contributions: dict[str, dict], out: TickOu
     evidence = dict(snap.evidence)
     evidence.update({r["evidence_id"]: r for kind, r in out.staged if kind == "evidence"})
     authority = policy["command_authority"]["actor_ids"]
-    # The task this tick submits is dispatched by the launch that follows
-    # the commit; any other task whose history this tick records was
-    # deferred by an earlier dispatcher run.
-    submitted = {item.get("dedupe_key") for item in out.report.get("requested_effects") or []
-                 if item.get("type") == "submit_task"}
     report = []
     budget = HISTORY_BYTES_PER_TICK
     for cid in sorted(latest):
@@ -3544,8 +3031,8 @@ def task_histories(api: collect.Api, contributions: dict[str, dict], out: TickOu
                 # A list that fails with an error that is not final defers
                 # only the history: the allocation is committed, so the
                 # grace is measured from its durable ``requested_at``, and
-                # the dispatcher defers the task until a later tick builds
-                # its history (without that list once the grace is over).
+                # the run is not launched until a later tick builds its
+                # history (without that list once the grace is over).
                 report.append({
                     "contribution": cid, "work": request["dedupe_key"],
                     "deferred": "a steering list could not be read: "
@@ -3590,15 +3077,6 @@ def task_histories(api: collect.Api, contributions: dict[str, dict], out: TickOu
                      "steering_unreadable": list(collected.get("unreadable") or [])}
             if deferred:
                 entry["steering_deferred"] = deferred
-            if request["dedupe_key"] not in submitted:
-                # The task was requested by an earlier tick and the
-                # dispatcher deferred it while its history was missing:
-                # the dispatcher is launched once this history is committed,
-                # without waiting for dispatch recovery.
-                entry["dispatch"] = "relaunch: the history was recorded after the request"
-                launches = out.report.setdefault("dispatch_relaunch", [])
-                if not launches:
-                    launches.append({"type": "relaunch_dispatcher", "contribution_id": cid})
             if collected.get("failed"):
                 entry["steering_failed"] = dict(collected["failed"])
                 out.report["controller"]["alerts"].append({
@@ -3619,18 +3097,15 @@ def task_files(contributions: dict[str, dict], out: TickOutput, snap: Snapshot, 
     that records the history: the record as this tick leaves it is used, so
     a task allocated in this tick is covered. A task whose history is not
     recorded (a steering read failed) gets its task file with it in a later
-    tick, and one whose task cannot be built raises an alert. The tick that
-    records the task file of a task an earlier tick requested asks for a
-    dispatcher launch (``dispatch_relaunch``), like the tick that records its
-    history."""
+    tick, and one whose task cannot be built raises an alert. The run of the
+    task is launched in the tick that commits its task file, or later when
+    no run slot is free (``task_launches``)."""
     latest = {c["contribution_id"]: c for c in contributions.values()}
     for kind, record in out.staged:
         if kind == "contributions":
             latest[record["contribution_id"]] = record
     evidence = dict(snap.evidence)
     evidence.update({r["evidence_id"]: r for kind, r in out.staged if kind == "evidence"})
-    submitted = {item.get("dedupe_key") for item in out.report.get("requested_effects") or []
-                 if item.get("type") == "submit_task"}
     digest = task_build.file_digest_reader(
         snap.root, evidence,
         frozenset(r["evidence_id"] for kind, r in out.staged if kind == "evidence"))
@@ -3675,17 +3150,8 @@ def task_files(contributions: dict[str, dict], out: TickOutput, snap: Snapshot, 
             evidence[eid] = task_record
             out.staged.append(("evidence", task_record))
             budget -= len(canonical_json(task_record).encode())
-            entry = {"contribution": cid, "work": request["dedupe_key"], "evidence_id": eid}
-            if request["dedupe_key"] not in submitted:
-                # The task was requested by an earlier tick and the
-                # dispatcher deferred it while its task file was missing: the
-                # dispatcher is launched once it is committed, without
-                # waiting for dispatch recovery.
-                entry["dispatch"] = "relaunch: the task file was recorded after the request"
-                launches = out.report.setdefault("dispatch_relaunch", [])
-                if not launches:
-                    launches.append({"type": "relaunch_dispatcher", "contribution_id": cid})
-            report.append(entry)
+            report.append({"contribution": cid, "work": request["dedupe_key"],
+                           "evidence_id": eid})
     return report
 
 
@@ -3853,8 +3319,6 @@ def _receipt_outcomes(directory: str | None, *, kind: str) -> list[dict]:
 
 
 def cmd_reconcile(args: argparse.Namespace) -> int:
-    import queue_result
-
     policy = load_policy()
     root = Path(args.root) if args.root else repository_root()
     now = datetime.now(timezone.utc)
@@ -3955,29 +3419,16 @@ def cmd_reconcile(args: argparse.Namespace) -> int:
             api, issues, INTAKE_LABEL, policy["command_authority"]["actor_ids"]
         )
     )
-    runs = queue = queue_state = retries = results = failures = unlaunched = None
-    if not args.offline and args.gh_aw:
+    runs = readings = None
+    if not args.offline:
         try:
-            runs = collect.dispatcher_runs(api)
-            projection = queue_result.queue_projection(args.gh_aw, collect.CONTROL_REPO)
-            queue = queue_result.work_states(projection)
-            unlaunched = queue_result.unlaunched_claims(projection)
-            skipped_retries: list[str] = []
-            retries = queue_result.work_retries(projection, skipped_retries)
-            for line in skipped_retries:
-                print(line, file=sys.stderr)
-            results = work_result_readings(api, snapshot.contributions, queue,
-                                           queue_result.work_runs(projection),
-                                           publication_collection(args.publications),
-                                           processed_runs(args.publications))
-            queue_state = queue_policy_facts.status(
-                projection or {}, queue_policy_facts.load_compiled(repository=collect.CONTROL_REPO))
-            failures = pipeline_failure_readings(
-                api, snapshot.contributions, queue, retries,
-                queue_result.work_claim_runs(projection), runs, now)
+            runs = collect.task_runs(api)
+            readings = task_run_readings(api, snapshot.contributions, runs,
+                                         publication_collection(args.publications),
+                                         processed_runs(args.publications))
         except (collect.CollectError, OSError, ValueError) as error:
-            runs = queue = queue_state = retries = results = failures = unlaunched = None
-            print(f"dispatch recovery skipped this tick: {error}", file=sys.stderr)
+            runs = readings = None
+            print(f"task run recovery and launches skipped this tick: {error}", file=sys.stderr)
     if args.offline:
         observed_pressure = capacity.Pressure(ok=False, reason="offline")
     else:
@@ -4003,14 +3454,9 @@ def cmd_reconcile(args: argparse.Namespace) -> int:
             issues=issues,
             comments=comments,
             observe=not args.offline,
-            dispatcher_runs=runs,
-            queue_works=queue,
-            unlaunched_claims=unlaunched,
-            queue_retries=retries,
-            work_results=results,
-            pipeline_failures=failures,
+            task_runs=runs,
+            run_readings=readings,
             manual=bool(getattr(args, "manual", False)),
-            queue_policy=queue_state,
             acceptances=acceptances,
             tracking_issues=issue_snapshots,
             deleted_issues=frozenset(deleted_issues),
@@ -4089,9 +3535,6 @@ def main(argv: list[str] | None = None) -> int:
         "--manual", action="store_true",
         help="a human launched the controller: every hold for a failure of the pipeline is "
              "released once")
-    parser.add_argument(
-        "--gh-aw", help="pinned gh-aw v1.2.2 binary used only to read queue state"
-    )
     args = parser.parse_args(argv)
     return cmd_reconcile(args)
 

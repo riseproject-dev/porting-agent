@@ -28,7 +28,7 @@ The controller's `reconcile` job, the only job that runs in the `state` environm
 3. **Mint.** Only if the policy's `read_only` flag is false, it mints a control-repository App token with `contents: write`.
 4. **Commit.** It publishes one validated plain fast-forward commit that changes `.state/` only.
 5. **Project.** It projects state onto tracking issues with a separate, issues-scoped control token.
-6. **Launch.** Also only if `read_only` is false, it mints a third control token scoped to `actions: write`. It then launches the dispatcher and the durable operations (fork provisioning, publication retries, development PRs, handoffs) that the reconcile report requests. When step 4 published a commit, it also starts a follow-up controller run.
+6. **Launch.** Also only if `read_only` is false, it mints a third control token scoped to `actions: write`. It then launches the planner and worker runs of the committed tasks and the durable operations (fork provisioning, publication retries, development PRs, handoffs) that the reconcile report requests. When step 4 published a commit, it also starts a follow-up controller run.
 
 ## How a commit is built and checked
 
@@ -38,7 +38,9 @@ The commit is validated against the trusted parent by `state.validate_state_diff
 
 ## The task file of a task
 
-The controller commits the whole content of every requested task as one `task` evidence file (addressed by the task id, pinned by commit and SHA-256) under `.state/evidence/`, in the same commit as the history of the task, and the work queue carries only a reference to it: the control repository, the commit, the path, the SHA-256, and the evidence id. The id is derived from the task id, the file is never changed or removed, and every reader resolves the reference with `task_file.resolve` before it trusts anything in it. The commit pins the file and the SHA-256 binds its bytes, so neither the queue payload nor a later edit of state can change the content of a task that was dispatched. The resolver refuses a file of another kind or id, a file that holds the queue's own fields, and a file whose task identity (task, contribution, revision, generation, task id, review) differs from the claim, and takes the resource scope and the effect contract from the queue, never from the file. A payload that carries the task inline is accepted unchanged, as it always was.
+The controller commits the whole content of every requested task as one `task` evidence file `.state/evidence/task-<hex>.json` under `.state/evidence/`, in the same commit as the history of the task. A task is launched only once that commit has landed, as one planner or worker run with a plain `workflow_dispatch` whose inputs name the task and nothing more: `contribution_id`, `task_id` (the task's `active_task.dedupe_key`), `revision`, and `task_file`, the evidence id of the task file. The evidence id is derived from the task id, and the file is never changed or removed.
+
+Every reader of the task of a run (the trusted pre-agent steps of the planner and the worker, and the trusted jobs after them) resolves it with `task_file.resolve` before it trusts anything in it. The run passes its inputs as environment variables (`CONTRIBUTION_ID`, `TASK_ID`, `REVISION`, `TASK_FILE`, and `GITHUB_SHA`), never interpolated into a script. The resolver reads the task file at the commit the run runs, so a later edit of state cannot change the content of a task that was launched, and records that commit and the SHA-256 of the file in the resolved task. It refuses inputs that are malformed or whose evidence id is not derived from the task id, a file over its bound or not JSON, a file of another kind or evidence id, a file that holds the fields of a resolved task, and a file whose contribution id, task id, or revision differs from the inputs.
 
 ## Moving `main`
 

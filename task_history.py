@@ -48,8 +48,8 @@ not, its lists of evidence ids are shortened (the number left out stated)
 rather than the task held. A condensed entry names the evidence file that
 holds it in full (``evidence_path``).
 
-The task payload names the record by pinned commit and SHA-256
-(``tasks.cmd_plan``); a trusted pre-agent step fetches and verifies it.
+The task file names the record by path and SHA-256 (``task_build``); a
+trusted pre-agent step fetches it at the commit its run runs and verifies it.
 """
 
 from __future__ import annotations

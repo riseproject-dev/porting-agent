@@ -282,7 +282,7 @@ class TestStateDiff(unittest.TestCase):
         self.assertEqual(report["controller"], {})
         for key in (
             "requested_effects",
-            "dispatch_relaunch",
+            "task_launches",
             "provision_requests",
             "publication_retries",
             "dev_pr_requests",

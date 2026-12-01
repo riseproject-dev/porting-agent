@@ -28,7 +28,6 @@ import reconcile
 import schemas
 import state
 import tasks
-from tests import helpers
 from tests.helpers import (
     NOW,
     SHA_A,
@@ -39,6 +38,7 @@ from tests.helpers import (
     contribution,
     policy,
     take,
+    task_node,
 )
 from tests.test_engine import scenario
 from tests.test_late_results import UPSTREAM_PR, events, final, publication, tick
@@ -54,7 +54,7 @@ def requested(record, task="development_repair"):
         "dedupe_key": tasks.task_key(record["contribution_id"], generation, revision, task),
         "task": task, "generation": generation, "revision": revision, "attempt": 1,
         "requested_at": NOW, "deadline_at": "2026-11-24T09:00:00+00:00",
-        "dispatched_run_id": None, "reason_ids": [], "feedback_evidence_ids": []})
+        "launched_at": None, "reason_ids": [], "feedback_evidence_ids": []})
 
 
 def result(record, name="published", **task):
@@ -147,15 +147,15 @@ class TestLateResultMatrix(unittest.TestCase):
                 self.assertEqual(after["processed_publications"], [999])
 
     def test_every_payload_carries_the_identity(self):
-        """Every task the dispatcher submits names its generation and a task
+        """Every task the controller launches names its generation and a task
         id, and the pending feedback ids it answers."""
         kinds = sorted(tasks.WRITE_TASKS) + list(tasks.SUBMISSION_TASKS) + ["planning"]
         for task in kinds:
             for generation in (0, 2):
                 with self.subTest(task=task, generation=generation):
                     record = requested(contribution(generation=generation, revision=5), task)
-                    payload = tasks.node(tasks.request_from_active(record), record,
-                                        control_repo_id="1", allowed_paths=["a"])["payload"]
+                    payload = task_node(tasks.request_from_active(record), record,
+                                        allowed_paths=["a"])["payload"]
                     for name in ("generation", "dedupe_key", "feedback_evidence_ids"):
                         self.assertIn(name, payload)
                     self.assertEqual(tasks.task_identity(payload),
@@ -184,8 +184,8 @@ class TestLateResultMatrix(unittest.TestCase):
                                  generation == 0)
 
     def test_task_left_by_a_result_without_identity_is_retried_then_waits(self):
-        """The task an identity-less Result leaves requested is terminal
-        without a usable Result once its graph completed: it takes
+        """The task an identity-less Result leaves requested is without a
+        usable Result once its run completed: it takes
         ``allocate_task_retry`` within ``task_recovery``, then
         ``exhaust_recovery`` to the human wait of the phase."""
         record = self.record(generation=0, revision=5)
@@ -193,10 +193,12 @@ class TestLateResultMatrix(unittest.TestCase):
                    task={"contribution_id": record["contribution_id"], "revision": 5})
         after = final(tick(record, [pub], capacity_ok=False), record)
         self.assertEqual(after["active_task"], record["active_task"])
-        graph = tasks.graph_id(after["active_task"]["dedupe_key"])
-        _, staged, _ = reconcile.dispatch_recovery(
-            {"c": copy.deepcopy(after)}, runs=[], queue_works={graph: "completed"}, now=T,
-            policy=POLICY, work_results=None, collected=frozenset({graph}))
+        graph = after["active_task"]["dedupe_key"]
+        after = dict(after, active_task=dict(after["active_task"], launched_at=NOW))
+        runs = [{"id": "1", "name": graph, "status": "completed", "created_at": NOW}]
+        staged, _ = reconcile.task_run_recovery(
+            {"c": copy.deepcopy(after)}, runs=runs, readings={}, now=T,
+            policy=POLICY, collected=frozenset({graph}))
         self.assertEqual([e["kind"] for kind, e in staged if kind == "events"],
                          ["allocate_task_retry"])
         retried = [r for kind, r in staged if kind == "contributions"][-1]
@@ -209,9 +211,9 @@ class TestLateResultMatrix(unittest.TestCase):
                          after["budget"]["attempts_used"] + 1)
         exhausted = copy.deepcopy(after)
         exhausted["active_task"]["attempt"] = lc.budget_limit("task_recovery", POLICY)
-        _, staged, _ = reconcile.dispatch_recovery(
-            {"c": exhausted}, runs=[], queue_works={graph: "completed"}, now=T,
-            policy=POLICY, work_results=None, collected=frozenset({graph}))
+        staged, _ = reconcile.task_run_recovery(
+            {"c": exhausted}, runs=runs, readings={}, now=T,
+            policy=POLICY, collected=frozenset({graph}))
         self.assertEqual([e["kind"] for kind, e in staged if kind == "events"],
                          ["exhaust_recovery"])
         waiting = [r for kind, r in staged if kind == "contributions"][-1]
@@ -408,7 +410,7 @@ class TestAllocation(unittest.TestCase):
         later = dict(after, pending_feedback_evidence_ids=["r-1", "r-2", "r-3"])
         request = tasks.request_from_active(later)
         self.assertEqual(request["feedback_evidence_ids"], ["r-1", "r-2"])
-        node = tasks.node(request, later, control_repo_id="1", allowed_paths=["a"])
+        node = task_node(request, later, allowed_paths=["a"])
         self.assertEqual((node["payload"]["feedback_evidence_ids"], node["payload"]["generation"],
                           node["payload"]["dedupe_key"]),
                          (["r-1", "r-2"], 0, after["active_task"]["dedupe_key"]))
@@ -547,22 +549,20 @@ class TestExhaustion(unittest.TestCase):
                 self.assertEqual((new, event), (None, None))
                 self.assertTrue(decision.startswith("A terminal task: "), decision)
 
-    def test_terminal_work_retry_is_a_new_graph(self):
+    def test_terminal_work_retry_is_a_new_task(self):
         record = requested(contribution(generation=2, revision=7))
         new, event, _decision = reconcile._terminal_task(record, record["active_task"], "cancelled",
                                                          now=T, policy=POLICY)
         self.assertEqual(new["active_task"]["dedupe_key"],
                          "example--proj/12@g2.r8:development_repair")
         self.assertEqual((new["active_task"]["attempt"], new["active_task"]["generation"]), (2, 2))
-        self.assertNotEqual(tasks.graph_id(new["active_task"]["dedupe_key"]),
-                            tasks.graph_id(record["active_task"]["dedupe_key"]))
-        relaunch, staged, report = reconcile.dispatch_recovery(
-            {"c": record}, runs=[], queue_works={tasks.graph_id(record["active_task"]["dedupe_key"]):
-                                                 "completed"}, now=T, policy=POLICY,
-            work_results=helpers.result_missing(
-                tasks.graph_id(record["active_task"]["dedupe_key"])))
+        self.assertNotEqual(new["active_task"]["dedupe_key"],
+                            record["active_task"]["dedupe_key"])
+        record = dict(record, active_task=dict(record["active_task"],
+                                               launched_at=(T - timedelta(hours=1)).isoformat()))
+        staged, _report = reconcile.task_run_recovery(
+            {"c": record}, runs=[], readings={}, now=T, policy=POLICY)
         self.assertEqual([e["kind"] for k, e in staged if k == "events"], ["allocate_task_retry"])
-        self.assertEqual(len(relaunch), 1)
 
     def test_planning_without_a_usable_plan(self):
         record = requested(contribution(phase="planning", fork=None), "planning")

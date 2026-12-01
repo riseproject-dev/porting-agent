@@ -837,8 +837,8 @@ class TestOperationIdentity(unittest.TestCase):
 
     def bootstrap_world(self, *prior_status):
         rec = contribution(activity="waiting_ci", proposal_artifact={
-            "work_id": "w", "claim_id": "c", "artifact_id": 1, "name": "n", "digest": "sha256:" + "d" * 64,
-            "run_id": "5", "result_commit": "e" * 40, "outcome": "published"})
+            "artifact_id": 1, "name": "n", "digest": "sha256:" + "d" * 64,
+            "run_id": "5", "outcome": "published"})
         created = operation("confirmed", kind="dev_pr_create")
         created["target"]["expected_head"] = SHA_A
         ops = {created["operation_id"]: created}

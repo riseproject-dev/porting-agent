@@ -11,7 +11,7 @@ from pathlib import Path
 
 from common import canonical_json
 from plan_gate import validate
-from queue_result import PROPOSAL_ARTIFACT_SUFFIX
+from run_result import PROPOSAL_ARTIFACT
 
 MAX_FILE_BYTES = 512 * 1024
 
@@ -46,17 +46,13 @@ def recover(directory: Path, run_id: str) -> dict:
         raise PlanningRecoveryError("recovery accepts only planning tasks")
     if str(result.get("run_id")) != str(run_id) or result.get("run_attempt") != 1:
         raise PlanningRecoveryError("verified Result does not match planner run attempt")
-    for key in ("work_id", "claim_id", "artifact_id", "name", "digest", "result_commit"):
+    for key in ("artifact_id", "name", "digest"):
         if not result.get(key):
             raise PlanningRecoveryError(f"verified Result missing {key}")
-    if not re.fullmatch(r"[0-9a-f]{64}", str(result["work_id"])):
-        raise PlanningRecoveryError("verified Result task ID is malformed")
-    if not re.fullmatch(r"c_[0-9a-f]{64}_[1-9][0-9]*", str(result["claim_id"])):
-        raise PlanningRecoveryError("verified Result Claim ID is malformed")
-    if not re.fullmatch(r"q_[0-9a-f]{64}", str(result["result_commit"])):
-        raise PlanningRecoveryError("verified Result commit ID is malformed")
-    if not str(result["name"]).endswith("-" + PROPOSAL_ARTIFACT_SUFFIX):
-        raise PlanningRecoveryError("verified Result artifact has wrong suffix")
+    if not isinstance(result["artifact_id"], int) or isinstance(result["artifact_id"], bool):
+        raise PlanningRecoveryError("verified Result artifact ID is malformed")
+    if result["name"] != PROPOSAL_ARTIFACT:
+        raise PlanningRecoveryError("verified Result artifact has the wrong name")
     if not re.fullmatch(r"sha256:[0-9a-f]{64}", str(result["digest"])):
         raise PlanningRecoveryError("verified Result artifact digest is malformed")
     validate(plan, proposal, task)
@@ -68,7 +64,7 @@ def recover(directory: Path, run_id: str) -> dict:
     }
     (directory / "outcome.json").write_text(canonical_json(outcome), encoding="utf-8")
     (directory / "recovered-planning").write_text(
-        f"run_id={run_id}\nresult_commit={result['result_commit']}\n",
+        f"run_id={run_id}\nartifact_id={result['artifact_id']}\n",
         encoding="utf-8",
     )
     return outcome

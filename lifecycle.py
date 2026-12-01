@@ -164,9 +164,6 @@ def new_contribution(*, contribution_id: str, project_id: str, issue: dict, upst
         "target_contract_id": None,
         "prerequisite_ids": [],
         "active_operation_id": None,
-        "queue_work_id": None,
-        "queue_claim_handle": None,
-        "queue_result_id": None,
         "proposal_artifact": None,
         "publication_operation_id": None,
         "pending_publication": None,
@@ -333,7 +330,7 @@ TRIGGER_DESCRIPTIONS = {
                      "name the exact current revision; stop commands may name a stale one.",
     Trigger.OBSERVATION: "A read-only observation by the collector: fork branch, CI runs, pull "
                          "requests, review comments, or releases.",
-    Trigger.RESULT: "A verified native-queue Result folded by reconciliation. A Result is folded "
+    Trigger.RESULT: "A verified Result of a planner or worker run folded by reconciliation. A Result is folded "
                     "only when it matches the current generation, revision, and a requested task; "
                     "any other Result takes `record_late_effect`. Each Result records its token "
                     "usage in the events.",
@@ -372,14 +369,12 @@ class Effects:
     bump resets every mutable lifecycle field and keeps identity and replay
     fences. ``task`` is what happens to the requested task (``active_task``):
     ``keep``, ``clear``, ``allocate`` (a new task for this state) or
-    ``reallocate`` (a fresh task graph for the same task). ``sets`` and
+    ``reallocate`` (a fresh task, at the next revision, for the same task). ``sets`` and
     ``clears`` name record fields; ``field=value`` names the value set. A
     clear in ``QUALIFIED_CLEARS`` clears only the part of a field it names.
     ``restarts`` names the budgets whose counter the transition may start
     again: it starts exactly the one named in ``pending_human_action.counter``,
-    and none when no counter is named. ``credits`` names the budgets the
-    transition gives back: those the allocation of the lost task charged
-    (``pending_human_action.credit``, else ``task_total`` alone).
+    and none when no counter is named.
     """
 
     revision: str = "keep"
@@ -388,7 +383,6 @@ class Effects:
     sets: tuple[str, ...] = ()
     clears: tuple[str, ...] = ()
     restarts: tuple[str, ...] = ()
-    credits: tuple[str, ...] = ()
 
     def __post_init__(self) -> None:
         if self.revision not in ("keep", "bump") or self.generation not in ("keep", "bump"):
@@ -634,14 +628,6 @@ PENDING_GUARDS: dict[str, tuple[bool, tuple[str, ...]]] = {}
 # The field in which an exhaustion that leads to a human wait names the
 # counter that the resume from that wait starts again.
 PENDING_COUNTER = "pending_human_action.counter"
-# The fields in which the exhaustion of a lost dispatch records the version of
-# the pipeline code it failed at, and the budgets its task's allocation charged
-# (`active_task.charged`), which the re-arm gives back.
-PENDING_PIPELINE = "pending_human_action.pipeline_version"
-PENDING_CREDIT = "pending_human_action.credit"
-# The budgets an allocation charges that a lost dispatch gives back: the
-# counter of the task, and the repair counter of the failing CI job.
-CREDITABLE = ("task_total", "repair_attempts_cluster")
 
 
 def _one_of(kinds: tuple[str, ...]) -> str:
@@ -683,16 +669,21 @@ _FLAG_FIELDS = ("paused", "paused_at", "paused_reason", "paused_by", "paused_at_
 # retry pauses again at the new version; a human `pause` takes the stop over
 # and ends the automatic resume.
 PAUSED_FOR_ERROR = "paused by the controller after a processing error"
-# A task graph whose last Claim failed before its agent ran, for a step of the
-# pipeline that does not depend on the contribution (a gateway that did not
-# start, a failed activation), is the failure of the pipeline, not of the task:
-# it spends none of the budgets of the task. It is held until the pipeline code
-# changes, a human launches the controller, or the backoff of a free relaunch
-# passes (30 minutes, 2 hours, 8 hours, at one version of the code), and then a
-# fresh graph is allocated without a charge.
-PIPELINE_FAILURE = "the last Claim of the task failed before its agent for a failure of the pipeline"
-NOT_PIPELINE_FAILURE = ("the last Claim of the task did not fail before its agent for a failure "
+# A task whose run failed before its agent ran, for a step of the pipeline
+# that does not depend on the contribution (a gateway that did not start, a
+# failed activation), or that no runner ever picked up, failed for the
+# pipeline, not for the task: it spends none of the budgets of the task. It is
+# held until the pipeline code changes, a human launches the controller, or
+# the backoff of a free relaunch passes (30 minutes, 2 hours, 8 hours, at one
+# version of the code), and then a fresh task is allocated without a charge.
+PIPELINE_FAILURE = "the run of the task failed before its agent for a failure of the pipeline"
+NOT_PIPELINE_FAILURE = ("the run of the task did not fail before its agent for a failure "
                         "of the pipeline")
+# A task whose run ended, or never started, without a Result the controller
+# can use: the run was launched, and it completed without a collected
+# Result, or it is not listed `TASK_RUN_START_MINUTES` after the launch.
+TASK_RUN_START_MINUTES = 30
+TASK_WITHOUT_RESULT = "the run of the task ended, or never started, without a usable Result"
 PIPELINE_FAILURE_CLEARED = ("the pipeline code changed since that failure, a human launched "
                             "the controller, or the backoff of one of its 3 free relaunches "
                             "passed")
@@ -724,7 +715,7 @@ QUALIFIED_CLEARS: dict[str, tuple[str, str]] = {
 # ever holds a published Result, which a stop keeps.
 _HELD = (HELD_RESULT,)
 # The pending feedback a task request carries: the ids present at allocation.
-# A fresh task graph for the same task and a publish retry of its Result carry
+# A fresh task for the same task and a publish retry of its Result carry
 # the same ids.
 TASK_FEEDBACK = "active_task.feedback_evidence_ids"
 # Rerun counts of the current head. They start again whenever the recorded
@@ -743,29 +734,20 @@ _REFRESH = Transition(
     _REFRESH_EFFECTS,
     description="Runs complete planning again while keeping the fork and development PR. "
                 "Accepted while paused.")
-_RETRY_DISPATCH = Transition(
-    _K, None,
-    ("a dispatcher run ended with the requested task absent or unclaimed", "dispatch_recovery remains"),
-    _E(sets=("active_task.dispatched_run_id",)),
-    charges=("dispatch_recovery",),
-    description="Launches the dispatcher again for the same committed task request. The row "
-                "records the dispatcher run it decided in `active_task.dispatched_run_id`, so "
-                "each ended run is decided once.")
 # The exhaustion of the recovery of one failure of the task or of its
-# publication, whichever budget that failure spends: a lost dispatch
-# (`dispatch_recovery`), a task graph terminal without a usable Result
-# (`task_recovery`, or `task_total` for its fresh graph), or a failed
-# publication of a held Result (`publish_recovery`). The engine derives the
+# publication, whichever budget that failure spends: a task whose run ended,
+# or never started, without a usable Result (`task_recovery`, or `task_total`
+# for its fresh task), or a failed publication of a held Result
+# (`publish_recovery`). The engine derives the
 # pending action and its counter from the failure (``engine.recovery_exhaustion``).
-RECOVERY_EXHAUSTED = ("the recovery of the failure is exhausted: dispatch_recovery for a lost "
-                      "dispatch, task_recovery or task_total for a task graph terminal without "
-                      "a usable Result, publish_recovery for a failed publication")
+RECOVERY_EXHAUSTED = ("the recovery of the failure is exhausted: task_recovery or task_total "
+                      "for a task whose run ended without a usable Result, publish_recovery for "
+                      "a failed publication")
 # The failures whose recovery `exhaust_recovery` ends, by the fact the caller
 # asserts: the budgets that recover it (the first exhausted one is the
 # counter the wait names, so `task_total` before `task_recovery`) and the
 # pending action of the wait.
 RECOVERY_FAILURES: dict[str, tuple[tuple[str, ...], str]] = {
-    "dispatch_lost": (("dispatch_recovery",), "dispatch_failed"),
     "task_terminal_without_result": (("task_total", "task_recovery"), "task_failed"),
     "publication_infrastructure_error": (("publish_recovery",),
                                          "publication_infrastructure_failure"),
@@ -789,19 +771,11 @@ def _exhaust_recovery(*failures: str) -> Transition:
                    *((NOT_PIPELINE_FAILURE,) if "task_terminal_without_result" in failures
                      else ())),
         _E(task="clear", sets=("pending_human_action=" + "|".join(kinds), PENDING_COUNTER,
-                               *((PENDING_PIPELINE, PENDING_CREDIT)
-                                 if "dispatch_lost" in failures else ()),
                                *(("pending_publication.exhausted",) if held else ()))),
         description="The pending action names the failure, and `pending_human_action.counter` "
                     "the budget it spent: " + "; ".join({
-                        "dispatch_lost": "`dispatch_failed` with `dispatch_recovery` for a lost "
-                                         "dispatch, which also records the version of the "
-                                         "pipeline code it failed at "
-                                         "(`pending_human_action.pipeline_version`) and the "
-                                         "budgets the allocation of the lost task charged "
-                                         "(`pending_human_action.credit`)",
                         "task_terminal_without_result":
-                            "`task_failed` for a task graph terminal without a usable Result, "
+                            "`task_failed` for a task whose run ended without a usable Result, "
                             "with `task_total` when that budget is exhausted (also when "
                             "`task_recovery` is exhausted too) and `task_recovery` otherwise",
                         "publication_infrastructure_error":
@@ -813,31 +787,10 @@ def _exhaust_recovery(*failures: str) -> Transition:
         exhausts=budgets)
 
 
-_EXHAUST_TASK_RECOVERY = _exhaust_recovery("dispatch_lost", "task_terminal_without_result")
+_EXHAUST_TASK_RECOVERY = _exhaust_recovery("task_terminal_without_result")
 _EXHAUST_PUBLICATION_RECOVERY = _exhaust_recovery(
-    "dispatch_lost", "task_terminal_without_result", "publication_infrastructure_error")
+    "task_terminal_without_result", "publication_infrastructure_error")
 _EXHAUST_PUBLISH_RECOVERY = _exhaust_recovery("publication_infrastructure_error")
-# A dispatch that failed for the dispatch path, never for the output of the
-# contribution (the installed work-queue Policy no longer matched the compiled
-# one, or the task could not be queued at all), is not a failure of the task:
-# once the cause can have changed, the controller requests the task again and
-# gives back what the lost allocation charged.
-DISPATCH_CAUSE_CHANGED = ("the work-queue Policy was installed after the dispatch failed and the "
-                          "compiled policy preserves it, or the pipeline code changed since the "
-                          "dispatch failed")
-_REARM_DISPATCH = Transition(
-    _K, None,
-    (pending_is("dispatch_failed"), DISPATCH_CAUSE_CHANGED, NOT_PAUSED, QUIESCENT),
-    _E(revision="bump", clears=("pending_human_action",), restarts=("dispatch_recovery",),
-       credits=CREDITABLE),
-    description="Re-arms a dispatch that failed, once its cause can have changed: the dispatcher "
-                "reinstalled the compiled policy that the installed one refused, or the pipeline "
-                "code changed since the failure (a resume once per version of the code, which "
-                "the next failure records). The task the lost dispatch allocated is given back "
-                "its budgets: `task_total` (and the repair counter of its failing CI job) as "
-                "its allocation charged them (`pending_human_action.credit`), `task_total` "
-                "alone for a wait that records none. The same transition as the resume a "
-                "human would post, taken by the controller.")
 # Guards that decide which transition applies when a task is due. EXCLUSIVE_GUARDS
 # lists the combinations that cannot hold together.
 TASK_TOTAL_REMAINS = "task_total remains"
@@ -961,18 +914,18 @@ EXCLUSIVE_OBSERVATION_PAIRS = {
 
 _ALLOCATE_TASK_RETRY = Transition(
     _K, None,
-    ("the task graph is terminal without a usable Result", NOT_PIPELINE_FAILURE,
+    (TASK_WITHOUT_RESULT, NOT_PIPELINE_FAILURE,
      "task_recovery and task_total remain", UPSTREAM_BOUND),
     _E(revision="bump", task="reallocate"), ("task_recovery", "task_total"),
-    description="A terminal task graph is never submitted again; a fresh graph is allocated. It "
-                "carries the same feedback ids.")
+    description="A task whose run ended is never launched again; a fresh task is allocated at "
+                "the next revision. It carries the same feedback ids.")
 _REALLOCATE_AFTER_PIPELINE_FAILURE = Transition(
     _K, None,
-    ("the task graph is terminal without a usable Result", PIPELINE_FAILURE,
+    (TASK_WITHOUT_RESULT, PIPELINE_FAILURE,
      PIPELINE_FAILURE_CLEARED, UPSTREAM_BOUND),
     _E(revision="bump", task="reallocate", clears=(HELD_RESULT,)),
-    description="A fresh graph is allocated for a task graph whose last Claim failed before its "
-                "agent for a failure of the pipeline, once the pipeline code changed since the "
+    description="A fresh task is allocated for a task whose run failed before its agent for a "
+                "failure of the pipeline (or that no runner picked up), once the pipeline code changed since the "
                 "failure, a human launched the controller, or the backoff of one of its 3 free "
                 "relaunches passed (counted on the task as `pipeline_free`, per version of the "
                 "code). It charges nothing: the "
@@ -1172,7 +1125,6 @@ LIFECYCLE: dict[str, State] = {
         "running", False, False,
         "A planning task is requested or running and will return a plan.",
         transitions={
-            ("retry_dispatch", SELF): _RETRY_DISPATCH,
             ("exhaust_recovery", "planning.waiting_human"): _EXHAUST_TASK_RECOVERY,
             ("allocate_task_retry", SELF): _ALLOCATE_TASK_RETRY,
             ("reallocate_after_pipeline_failure", SELF): _REALLOCATE_AFTER_PIPELINE_FAILURE,
@@ -1229,11 +1181,10 @@ LIFECYCLE: dict[str, State] = {
         "human_wait", False, False,
         "Planning recovery or a budget is exhausted; a human corrects the cause and resumes.",
         transitions={
-            ("rearm_dispatch", "planning.idle"): _REARM_DISPATCH,
             ("resume_planning", "planning.idle"): Transition(
                 _C, RESUME,
                 (EXACT_REVISION, QUIESCENT),
-                _resume_restarting("task_total", "dispatch_recovery", "task_recovery",
+                _resume_restarting("task_total", "task_recovery",
                                    "planning_attempts", "source_reads"),
                 description=_RESTART_NOTE),
         }),
@@ -1293,7 +1244,6 @@ LIFECYCLE: dict[str, State] = {
         "`pi-subagents` (at most 3 rounds of fresh reviewers), and publishes it there; a Result whose loop "
         "ended with a P0 finding open is rejected and publishes nothing.",
         transitions={
-            ("retry_dispatch", SELF): _RETRY_DISPATCH,
             ("exhaust_recovery", "development.waiting_human"): _EXHAUST_PUBLICATION_RECOVERY,
             ("allocate_task_retry", SELF): _ALLOCATE_TASK_RETRY,
             ("reallocate_after_pipeline_failure", SELF): _REALLOCATE_AFTER_PIPELINE_FAILURE,
@@ -1542,14 +1492,13 @@ LIFECYCLE: dict[str, State] = {
                                             HEAD_CI_MISSING_ACTION),
                  QUIESCENT, NOT_STALE, DEVELOPMENT_PR_RECORDED),
                 _RESUME_CI, description=_RESUME_CI_NOTE),
-            ("rearm_dispatch", "development.fix_needed"): _REARM_DISPATCH,
             ("resume_development", "development.fix_needed"): Transition(
                 _C, RESUME,
                 (EXACT_REVISION, pending_is_not("ci_interrupted", DEVELOPMENT_PR_LAUNCH_EXHAUSTED,
                                                 HEAD_CI_MISSING_ACTION),
                  QUIESCENT, NOT_STALE),
                 _E(revision="bump", clears=("pending_human_action", *_HELD),
-                  restarts=("dispatch_recovery", "task_recovery", "task_total", "publish_recovery",
+                  restarts=("task_recovery", "task_total", "publish_recovery",
                             "source_reads", "operation_launch")),
                 description="A fresh task is requested; a Result held for publication is not "
                             "reused. After `answer_question` the task carries the human's "
@@ -1630,7 +1579,6 @@ LIFECYCLE: dict[str, State] = {
         "title, and description, or the reasons the series cannot be shaped without a code "
         "change.",
         transitions={
-            ("retry_dispatch", SELF): _RETRY_DISPATCH,
             ("exhaust_recovery", "handoff.waiting_human"): _EXHAUST_TASK_RECOVERY,
             ("allocate_task_retry", SELF): _ALLOCATE_TASK_RETRY,
             ("reallocate_after_pipeline_failure", SELF): _REALLOCATE_AFTER_PIPELINE_FAILURE,
@@ -1777,13 +1725,12 @@ LIFECYCLE: dict[str, State] = {
         "to the step named by `pending_human_action` and starts again the counter named in "
         "`pending_human_action.counter`.",
         transitions={
-            ("rearm_dispatch", "handoff.review_due"): _REARM_DISPATCH,
             ("resume_submission_review", "handoff.review_due"): Transition(
                 _C, RESUME,
                 (EXACT_REVISION,
-                 pending_is("task_budget_exhausted", "dispatch_failed", "task_failed",
+                 pending_is("task_budget_exhausted", "task_failed",
                             BASE_BRANCH_UNAVAILABLE, UPSTREAM_UNAVAILABLE)),
-                _resume_restarting("task_total", "dispatch_recovery", "task_recovery",
+                _resume_restarting("task_total", "task_recovery",
                                    "source_reads"),
                 description="A fresh rewrite task is requested; it reviews its own series in "
                             "its run. " + _RESTART_NOTE),
@@ -1961,7 +1908,6 @@ LIFECYCLE: dict[str, State] = {
                    clears=(HELD_RESULT,)),
                 description=_CLARIFICATION_NOTE),
             ("schedule_publish_retry", SELF): _SCHEDULE_PUBLISH_RETRY,
-            ("retry_dispatch", SELF): _RETRY_DISPATCH,
             ("exhaust_recovery", "upstream_review.waiting_human"): _EXHAUST_PUBLICATION_RECOVERY,
             ("allocate_task_retry", SELF): _ALLOCATE_TASK_RETRY,
             ("reallocate_after_pipeline_failure", SELF): _REALLOCATE_AFTER_PIPELINE_FAILURE,
@@ -1983,18 +1929,17 @@ LIFECYCLE: dict[str, State] = {
                             "entered from `upstream_review.waiting_ci`, which holds none. A PR "
                             "merged since it was closed is followed: the observation of "
                             "`upstream_review.waiting_ci` takes `record_merge`."),
-            ("rearm_dispatch", "upstream_review.fix_needed"): _REARM_DISPATCH,
             ("resume_upstream_revision", "upstream_review.fix_needed"): Transition(
                 _C, RESUME,
                 (EXACT_REVISION,
-                 pending_is("dispatch_failed", "task_failed", "publication_infrastructure_failure",
+                 pending_is("task_failed", "publication_infrastructure_failure",
                             "repair_budget_exhausted", "answer_question",
                             BASE_BRANCH_UNAVAILABLE, UPSTREAM_UNAVAILABLE)),
                 _E(revision="bump", clears=("pending_human_action", *_HELD),
                   restarts=("repair_attempts_cluster", "no_progress", "task_total",
-                            "dispatch_recovery", "task_recovery", "publish_recovery",
+                            "task_recovery", "publish_recovery",
                             "source_reads")),
-                description="Only when a revision task failed (dispatch, a task, publication, or a "
+                description="Only when a revision task failed (its run, publication, or a "
                             "budget) or the worker asked a question (`answer_question`): the "
                             "next revision task carries the answer as steering. The pending "
                             "feedback is kept. " + _RESTART_NOTE),
@@ -2278,7 +2223,7 @@ RULES: dict[str, Rule] = {
             (EXACT_REVISION, "paused, or waiting for a human", STALE, QUIESCENT, NO_TASK),
             _E(revision="bump", sets=_REFRESH_EFFECTS.sets,
               clears=(*_REFRESH_EFFECTS.clears, *_FLAG_FIELDS),
-              restarts=("operation_launch", "interrupted_reruns", "dispatch_recovery",
+              restarts=("operation_launch", "interrupted_reruns",
                         "task_recovery", "task_total", "publish_recovery", "source_reads")),
             description="After a long stop the plan is refreshed: complete planning "
                         "runs again while the fork and development PR are kept. The stop is "
@@ -2335,8 +2280,9 @@ RULES: dict[str, Rule] = {
                         "404 or 410: a failed read of its comments alone never takes this row. "
                         "`terminal_reason` is `withdrawn`. The requested task and the held "
                         "Result are cleared, and the record releases the reference to its open "
-                        "operation, which then never launches or fires a row again; the "
-                        "dispatcher retires the queue Work of the cleared task. Nothing is "
+                        "operation, which then never launches or fires a row again; a run of "
+                        "the cleared task that still delivers a Result is recorded as a late "
+                        "effect. Nothing is "
                         "posted on the deleted issue and no label is set. "
                         "The fork and the development PR are left as they are."),
         "every state that is not terminal, so that a deleted tracking issue ends the "
@@ -2461,7 +2407,7 @@ _RESUME_UPSTREAM_READ_DESCRIPTION = (
 
 
 def _resume_upstream_read(*restarts: str) -> Transition:
-    # A tick row, like `rearm_dispatch`: the wait has no observation row, so
+    # A tick row: the wait has no observation row, so
     # the head and CI are not observed while it lasts. It ends the wait that
     # failed reads caused (the counter `source_reads`) and the wait a renamed
     # repository caused (`upstream_unavailable` with no counter, whose resume
@@ -2692,7 +2638,8 @@ BUDGETS: dict[str, Budget] = {
         ("exhaust_task_total", "exhaust_recovery", "exhaust_repair_attempts")),
     "task_recovery": Budget(
         "retries.task_recovery", 1,
-        "one fresh task graph after a terminal task without a usable Result",
+        "one fresh task after a task whose run ended, or never started, without a usable "
+        "Result",
         "`active_task.attempt`", ("exhaust_recovery",), infrastructure=True),
     "planning_attempts": Budget(
         "retries.planning_attempts", 0,
@@ -2724,14 +2671,6 @@ BUDGETS: dict[str, Budget] = {
         "`budget.reruns.interrupted`, counted for the head in `budget.reruns.head_sha` and "
         "started again whenever the recorded head changes and by `resume_ci`",
         ("exhaust_interrupted_reruns",), infrastructure=True),
-    "dispatch_recovery": Budget(
-        INFRASTRUCTURE_KEY, 1,
-        "one dispatcher run that ended with the requested task absent or unclaimed",
-        "dispatcher runs created since the task was requested, or since its history was "
-        "recorded, the queue's retry time (`retry_not_before`) or the time a record migration "
-        "refunded its lost dispatches (`active_task.dispatch_counted_from`) when later; every "
-        "counted run has ended", ("exhaust_recovery",),
-        infrastructure=True),
     "publish_recovery": Budget(
         INFRASTRUCTURE_KEY, 1,
         "one failed publication of the same verified Result (the worker's own, or a "
@@ -3071,27 +3010,22 @@ DIAGRAM_SECTIONS: tuple[DiagramSection, ...] = (
                      "a Result without a plan counts like an invalid one. An incomplete artifact "
                      "is never adopted by hand."),
             Diagram(
-                "Failure case 3: the planner or dispatcher has an infrastructure failure",
+                "Failure case 3: the planner run has an infrastructure failure",
                 ("planning.idle", "planning.agent_running", "planning.waiting_human",
                  "parked.idle"),
                 (("planning.idle", "dispatch_planning"),
-                 ("planning.agent_running", "retry_dispatch"),
                  ("planning.agent_running", "allocate_task_retry"),
                  ("planning.agent_running", "reallocate_after_pipeline_failure"),
                  ("planning.agent_running", "exhaust_recovery"),
                  ("planning.idle", "exhaust_task_total"),
                  ("planning.waiting_human", "resume_planning"),
-                 ("planning.waiting_human", "rearm_dispatch"),
                  ("planning.waiting_human", "park_contribution")),
                 start="planning.idle",
-                text="Dispatch and terminal-task recovery are automatic within `dispatch_recovery` "
-                     "and `task_recovery`. A terminal task graph is never submitted again under the "
-                     "same identity. Every task allocation also charges `task_total`. While the "
-                     "installed work-queue Policy refuses every dispatch, a dispatch is not "
-                     "decided until the queue is quiescent, where the dispatcher reinstalls the "
-                     "compiled policy; a dispatch that failed before the reinstall, or at an "
-                     "earlier version of the pipeline code, is re-armed by `rearm_dispatch`, "
-                     "which gives back the budgets its lost allocation charged."),
+                text="The recovery of a run that ended, or never started, without a usable Result "
+                     "is automatic within `task_recovery`. A task whose run ended is never "
+                     "launched again under the same identity. Every task allocation also charges "
+                     "`task_total`. A run that failed before its agent for the pipeline, or that "
+                     "no runner picked up, charges nothing (`reallocate_after_pipeline_failure`)."),
             Diagram(
                 "Failure case 4: fork provisioning fails or its outcome is uncertain",
                 ("provisioning.idle", "provisioning.waiting_human", "development.fix_needed",
@@ -3144,7 +3078,7 @@ DIAGRAM_SECTIONS: tuple[DiagramSection, ...] = (
                      "need write admission. Every applicable build and test job must execute and "
                      "pass on the exact head."),
             Diagram(
-                "Failure case 1: patch proposal, dispatch, or task failure",
+                "Failure case 1: patch proposal or task failure",
                 ("development.fix_needed", "development.agent_running",
                  "development.waiting_human"),
                 (("development.fix_needed", "request_patch"),
@@ -3152,21 +3086,15 @@ DIAGRAM_SECTIONS: tuple[DiagramSection, ...] = (
                  ("development.agent_running", "replan_development"),
                  ("development.agent_running", "require_clarification"),
                  ("development.fix_needed", "request_repair"),
-                 ("development.agent_running", "retry_dispatch"),
                  ("development.agent_running", "allocate_task_retry"),
                  ("development.agent_running", "reallocate_after_pipeline_failure"),
                  ("development.agent_running", "exhaust_recovery"),
-                 ("development.waiting_human", "resume_development"),
-                 ("development.waiting_human", "rearm_dispatch")),
+                 ("development.waiting_human", "resume_development")),
                 start="development.fix_needed",
-                text="Dispatch recovery and bounded repair are automatic. Dispatch and a task "
-                     "exhaustion wait for a human in development, and so does a question of the "
-                     "worker (`require_clarification`, charging nothing). A rejected proposal, a "
-                     "replan, and a resume keep the pending feedback. A dispatch that failed while the "
-                     "installed work-queue Policy refused every dispatch, or at an earlier "
-                     "version of the pipeline code, is re-armed by `rearm_dispatch` once the "
-                     "dispatcher has reinstalled the compiled policy or the code has changed, "
-                     "and gives back the budgets its lost allocation charged."),
+                text="Task recovery and bounded repair are automatic. A task exhaustion waits "
+                     "for a human in development, and so does a question of the worker "
+                     "(`require_clarification`, charging nothing). A rejected proposal, a "
+                     "replan, and a resume keep the pending feedback."),
             Diagram(
                 "Failure case 2: trusted publication failure",
                 ("development.agent_running", "development.fix_needed",
@@ -3590,12 +3518,10 @@ DIAGRAM_SECTIONS: tuple[DiagramSection, ...] = (
                  "handoff.waiting_ci", "handoff.preparing_submission", "handoff.waiting_human",
                  "handoff.waiting_upstream_pr"),
                 (("handoff.review_due", "exhaust_task_total"),
-                 ("handoff.agent_running", "retry_dispatch"),
                  ("handoff.agent_running", "exhaust_recovery"),
                  ("handoff.agent_running", "allocate_task_retry"),
                  ("handoff.agent_running", "reallocate_after_pipeline_failure"),
                  ("handoff.waiting_human", "resume_submission_review"),
-                 ("handoff.waiting_human", "rearm_dispatch"),
                  ("handoff.review_due", "request_submission_rewrite"),
                  ("handoff.agent_running", "accept_submission_rewrite"),
                  ("handoff.building_upstream_branch", "expire_submission_rewrite"),
@@ -3666,13 +3592,11 @@ DIAGRAM_SECTIONS: tuple[DiagramSection, ...] = (
                 "Failure case 4: a revision task or its publication fails",
                 ("upstream_review.agent_running", "upstream_review.waiting_human",
                  "upstream_review.fix_needed"),
-                (("upstream_review.agent_running", "retry_dispatch"),
-                 ("upstream_review.agent_running", "allocate_task_retry"),
+                (("upstream_review.agent_running", "allocate_task_retry"),
                  ("upstream_review.agent_running", "reallocate_after_pipeline_failure"),
                  ("upstream_review.agent_running", "schedule_publish_retry"),
                  ("upstream_review.agent_running", "exhaust_recovery"),
-                 ("upstream_review.waiting_human", "resume_upstream_revision"),
-                 ("upstream_review.waiting_human", "rearm_dispatch")),
+                 ("upstream_review.waiting_human", "resume_upstream_revision")),
                 start="upstream_review.agent_running",
                 text="Every exhaustion in upstream review waits for a human in "
                      "`upstream_review.waiting_human`; nothing parks from upstream review "
@@ -3767,7 +3691,7 @@ DIAGRAM_PHASE_IDS = {"upstream_review": "upstream"}
 # Consistency check of the tables, run in CI as ``python -m lifecycle check``.
 
 # The revision rule. A transition bumps the revision when it is a resume,
-# when it starts a generation or a fresh task graph, when it changes a field
+# when it starts a generation or a fresh task, when it changes a field
 # that defines the requested or approved work, or when a Result is rejected
 # and the same kind of a task is due again. No other transition bumps it.
 # Setting a field in ``REVISION_SET_FIELDS`` or clearing one in
@@ -3821,7 +3745,7 @@ def _reachable(start: str, step) -> set[str]:
 # Tick transitions that end a human wait the way its resume does, once the
 # controller has observed that the cause is gone. The checks hold them to the
 # rules of a resume.
-AUTOMATIC_RESUMES = frozenset({"rearm_dispatch", "resume_renamed_base", "resume_upstream_read"})
+AUTOMATIC_RESUMES = frozenset({"resume_renamed_base", "resume_upstream_read"})
 
 
 def resumes_wait(edge: Edge) -> bool:
@@ -4658,7 +4582,7 @@ def _check_due_task(problems: list[str]) -> None:
 
 def _check_task_identity(problems: list[str]) -> None:
     """A task names the verified upstream identity and base: every row that
-    allocates a task, or a fresh graph for it, requires them."""
+    allocates a task, or a fresh task for it, requires them."""
     for e in table_edges():
         if e.transition.effects.task in ("allocate", "reallocate") \
                 and UPSTREAM_BOUND not in e.transition.guard:

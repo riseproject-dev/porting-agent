@@ -734,19 +734,19 @@ class TestTheShortEntry(unittest.TestCase):
         shown = status_ledger.render(event, record, "https://github.com/run").split("<details>")[0]
         self.assertTrue(shown.startswith("The agent made no change to the upstream PR."))
         self.assertIn("- Why: `nothing to do`.", shown)
-        # A budget that ran out, and a dispatch the queue refused.
+        # A budget that ran out, and a run that never started.
         parked = contribution(phase="parked", activity="idle", revision=4)
         event = table_event("exhaust_repair_attempts", "development.fix_needed", "parked.idle")
         event["details"]["exhausted"] = ["no_progress"]
         shown = self.check(status_ledger.render(event, parked, "https://github.com/run"))
         self.assertIn("- Used up: tries without progress.", shown)
         waiting = contribution(activity="waiting_human", revision=5, pending_human_action={
-            "kind": "dispatch_failed|task_failed", "requested_at": NOW, "reminded_at": None,
-            "escalated_at": None, "counter": "dispatch_recovery"})
+            "kind": "task_failed", "requested_at": NOW, "reminded_at": None,
+            "escalated_at": None, "counter": "task_recovery"})
         event = table_event("exhaust_recovery", "development.agent_running", "development.waiting_human")
-        event["details"].update(count=3, limit=3, dispatcher_run="1", why="the payload is " + "x" * 400)
+        event["details"].update(count=3, limit=3, result="unstarted", why="the payload is " + "x" * 400)
         shown = self.check(status_ledger.render(event, waiting, "https://github.com/run"))
-        self.assertTrue(shown.startswith("The task could not be started after 3 tries."))
+        self.assertTrue(shown.startswith("The run of the task did not start."), shown)
         self.assertIn("\u2026`.", shown)
 
     def test_a_renamed_repository_is_a_new_request(self):

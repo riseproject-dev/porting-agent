@@ -4,9 +4,7 @@
 
 from __future__ import annotations
 
-import base64
 import contextlib
-import hashlib
 import importlib.util
 import io
 import json
@@ -17,11 +15,10 @@ import unittest
 from pathlib import Path
 from unittest import mock
 
-from scripts import audit_repository_settings, gh_aw_compat
+from scripts import audit_repository_settings
 from scripts.dependencies import sync
 
 ROOT = Path(__file__).parents[1]
-FIXTURE = ROOT / "scripts/gh-aw-compat/tests/upload_artifact.v1.2.2.cjs.b64"
 
 
 class TestRepositorySettingsAudit(unittest.TestCase):
@@ -132,38 +129,11 @@ class TestDependencySynchronization(unittest.TestCase):
                 sync.synchronize(root)
 
 
-class TestNativeArtifactPatch(unittest.TestCase):
-    def test_exact_source_output_and_idempotency(self):
-        with tempfile.TemporaryDirectory() as tmp:
-            actions = Path(tmp)
-            handler = actions / "upload_artifact.cjs"
-            handler.write_bytes(base64.decodebytes(FIXTURE.read_bytes()))
-            self.assertEqual(gh_aw_compat.apply(actions), "patched")
-            self.assertEqual(
-                hashlib.sha256(handler.read_bytes()).hexdigest(), gh_aw_compat.PATCHED_SHA256
-            )
-            self.assertEqual(gh_aw_compat.apply(actions), "already patched")
-
-    def test_unknown_source_and_symlink_are_rejected_without_change(self):
-        with tempfile.TemporaryDirectory() as tmp:
-            actions = Path(tmp)
-            handler = actions / "upload_artifact.cjs"
-            handler.write_text("unexpected")
-            with self.assertRaises(ValueError):
-                gh_aw_compat.apply(actions)
-            self.assertEqual(handler.read_text(), "unexpected")
-            handler.unlink()
-            handler.symlink_to(FIXTURE)
-            with self.assertRaises(ValueError):
-                gh_aw_compat.apply(actions)
-
-
 class TestImportIsolation(unittest.TestCase):
     def test_scripts_import_without_custom_pythonpath(self):
         for relative in (
             "scripts/audit_repository_settings.py",
             "scripts/dependencies/sync.py",
-            "scripts/gh_aw_compat.py",
             "scripts/normalize_gh_aw_locks.py",
             "scripts/pi_provider_credential.py",
         ):

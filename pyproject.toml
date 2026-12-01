@@ -26,7 +26,6 @@ package = false
 [tool.ruff]
 target-version = "py311"
 line-length = 100
-extend-exclude = ["scripts/gh-aw-compat/tests"]
 
 [tool.ruff.lint]
 select = ["E", "F", "I", "UP"]

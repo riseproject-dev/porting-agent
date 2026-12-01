@@ -352,8 +352,7 @@ class StateStore:
             rec = json.loads(p.read_text(encoding="utf-8"))
             # A record written before a rename is read under the current
             # names, as the name migration will rewrite it, so that no
-            # reader of the committed state sees a historic name (the
-            # dispatcher reads it before the controller migrates it).
+            # reader of the committed state sees a historic name.
             out[rel] = migrate_names(kind, rec)[0]
         return out
 
@@ -520,11 +519,11 @@ def apply_pending_text_migration(root: Path, policy: dict, *, now: str,
 # - a contribution: the field `active_work` (now `active_task`), the values
 #   `work_failed` and `work_budget_exhausted` of `pending_human_action.kind` and
 #   `work_total` and `work_recovery` of `pending_human_action.counter`. The
-#   task in flight keeps its `dedupe_key`, its kind, and its graph: the
-#   queued payload is not touched, and its Result is folded as before.
+#   task in flight keeps its `dedupe_key` and its kind, and its Result is
+#   folded as before.
 #
 # A requested task of the historic task `investigation` has no reviewed
-# migration: its queued payload names a worker profile that no longer exists.
+# migration: no workflow takes it any more.
 # Committed events are not rewritten: they are the history as it was
 # written, the event schema accepts any kind, and their readers translate a
 # historic name (``lifecycle.current_name``).
@@ -759,8 +758,8 @@ def migrate_rejection_refund(record: dict, events: list[dict], *, policy: dict, 
 # --------------------------------------------------------------------------
 # Refund of the charges of the planning gate failure
 #
-# The planning gate once read the task from the queue payload, which holds only
-# the reference to the task file, so no planning Result could pass it: every
+# The planning gate once read the task from the payload its run was given,
+# which held only the reference to the task file, so no planning Result could pass it: every
 # planner run failed after its agent succeeded, and the retries it caused were
 # charged to the task (``engine.refund_plan_gate`` names the window and says
 # why its end is a constant). The record migration returns them, and returns
@@ -819,70 +818,6 @@ def migrate_plan_gate_refund(record: dict, events: list[dict], *, policy: dict, 
     schemas.validate("event", event)
     return new, event
 
-
-# --------------------------------------------------------------------------
-# Refund of the charges of the gateway's denial of queue completion
-#
-# The MCP gateway denied planner runs their own `work_queue_claim_finish`
-# after gh-aw's default `github` server labeled the agent, so the runs could
-# not finish their Claim, and the lost dispatches and retries that followed
-# were charged to the task (``engine.refund_claim_denied`` names the window
-# and says why its end is a constant). The record migration returns them, and
-# returns the record a human wait of such an exhaustion held. The sequences it
-# refunded are in the event it appends (`details.refunded`), so it never
-# refunds one twice.
-
-CLAIM_DENIED_MIGRATION = "gateway-claim-denied"
-CLAIM_DENIED_MIGRATED = "record_claim_denied_charges_refunded"
-
-
-def needs_claim_denied_refund(record: Any) -> bool:
-    """Whether a record may hold charges of the gateway's denial: it is in
-    the planning or development phase, was created before
-    ``engine.CLAIM_DENIED_CUTOFF``, and holds a task, has counted an attempt
-    or waits for a human. Only then are its events read."""
-    if not isinstance(record, dict) or record.get("phase") not in engine.CLAIM_DENIED_RETURN \
-            or not isinstance(record.get("budget"), dict):
-        return False
-    try:
-        created = datetime.fromisoformat(str(record.get("created_at")))
-        if created >= datetime.fromisoformat(engine.CLAIM_DENIED_CUTOFF):
-            return False
-    except ValueError:
-        return False
-    return bool(record.get("active_task")) \
-        or int(record["budget"].get("attempts_used") or 0) > 0 \
-        or bool(record.get("pending_human_action"))
-
-
-def migrate_claim_denied_refund(record: dict, events: list[dict], *, policy: dict, now: str
-                                ) -> tuple[dict, dict] | None:
-    """The record with the charges of the gateway's denial returned, and the
-    event that records them (`details.refunded` names their sequences), or
-    ``None`` when nothing unrefunded is counted. Raises ``StateError`` for a
-    result the schema or the table refuses."""
-    done = set()
-    for e in events:
-        if e.get("kind") == CLAIM_DENIED_MIGRATED:
-            done.update(n for n in (e.get("details") or {}).get("refunded", [])
-                        if isinstance(n, int))
-    result = engine.refund_claim_denied(record, events, done, policy=policy, now=now)
-    if result is None:
-        return None
-    new, facts = result
-    new["updated_at"] = now
-    errors = schemas.errors("contribution", new)
-    if errors:
-        raise StateError("no reviewed refund for this record: " + "; ".join(errors[:5]))
-    problem = engine.state_problem(new)
-    if problem:
-        raise StateError(f"no reviewed refund for this record: {problem}")
-    event = lifecycle._event(record, new, CLAIM_DENIED_MIGRATED, "migration",
-                             CLAIM_DENIED_MIGRATION, now, False)
-    event["details"] = {"from_state": engine.state_key(record), "to_state": engine.state_key(new),
-                        **facts}
-    schemas.validate("event", event)
-    return new, event
 
 # --------------------------------------------------------------------------
 # The question of a worker that was folded as a rejection
@@ -1210,15 +1145,6 @@ def _pending_record_migrations(root: Path, policy: dict, *, now: str | None = No
                     pending.append(("", "events", event))
             if needs_plan_gate_refund(current):
                 refund = migrate_plan_gate_refund(
-                    current, contribution_events(root, cid), policy=policy, now=stamp)
-                if refund:
-                    current, event = refund
-                    pending = [entry for entry in pending
-                               if not (entry[0] == rel and entry[1] == "contributions")]
-                    pending.append((rel, "contributions", current))
-                    pending.append(("", "events", event))
-            if needs_claim_denied_refund(current):
-                refund = migrate_claim_denied_refund(
                     current, contribution_events(root, cid), policy=policy, now=stamp)
                 if refund:
                     current, event = refund

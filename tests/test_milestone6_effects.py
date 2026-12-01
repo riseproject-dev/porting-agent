@@ -116,7 +116,7 @@ class TestDestinationTokenBoundaries(unittest.TestCase):
         worker = source("worker")
         for boundary in (
             worker["pre-agent-steps"],
-            worker["jobs"]["safe_outputs"],
+            worker["jobs"].get("safe_outputs") or {},
         ):
             text = str(boundary)
             self.assertNotIn("${{ secrets.RISEPROJECT_UPSTREAMING_APP_PRIVATE_KEY }}", text)
@@ -189,7 +189,7 @@ class TestPublicationAndPRContracts(unittest.TestCase):
              "b" * 40 + ":refs/heads/riscv64-dev"],
         )
         retry = (WORKFLOWS / "publish-retry.yml").read_text()
-        self.assertIn("python -m queue_result", retry)
+        self.assertIn("python -m run_result", retry)
         self.assertIn("python -m fork_publish preflight", retry)
         self.assertIn("python -m fork_publish publish", retry)
         self.assertIn("--previous-candidate", retry)

@@ -1,55 +1,37 @@
 # SPDX-FileCopyrightText: 2026 The RISE Project
 # SPDX-License-Identifier: MIT
-"""Native work-queue plans for upstreaming tasks (plan sections 5.1, 15.1).
+"""Upstreaming tasks and the planner and worker runs that take them (plan
+sections 5.1, 15.1).
 
-``controller.tick`` produces ``submit_task`` requests and the task of each
-task, which it commits as a task file (``task_build``). This module turns the
-requests into the immutable gh-aw Work payload, which names that task file
-by reference, and a staged plan for the dispatcher (``{"version": 1,
-"nodes": [...], "dispatch": {...}}``, the format accepted by gh-aw's
-``stagePlanIntents``).
+``controller.tick`` allocates a task and the reconciler commits it as a task
+file (``task_build``). Once that file is committed the controller launches one
+run of the workflow of the task (``workflow_for``: the planner for planning,
+the worker otherwise) with a plain ``workflow_dispatch`` whose inputs name the
+task (``launch``). The run is named by the task id (``run_name``), so the
+controller finds the run of a task in the run listing, and its Result by its
+run id.
 
-Effect contracts. gh-aw v1.2.2 verifies only a fixed set of output types
-inside a queue Claim; a branch push to another repository is not one of
-them (``push_to_pull_request_branch`` has no Claim verifier). So the
-agent's only resource output is ``upload_artifact`` (verified by the
-Actions artifact API), carrying the proposal and patch series. The trusted
-``publish`` job of the worker workflow reads that artifact after the Claim
-is verified and performs the fork push itself, recorded as a pipeline
-operation. Planning runs are no-write.
+Effect contract. The agent's only resource output is ``upload_artifact``,
+carrying the proposal and patch series. The trusted ``publish`` job of the
+worker workflow reads that artifact of its own run and performs the fork push
+itself, recorded as a pipeline operation. Planning runs are no-write.
 """
 
 from __future__ import annotations
 
-import argparse
-import hashlib
 import json
-import re
-import subprocess
-from pathlib import Path
 from typing import Callable
 
 import commit_rules
 import lifecycle
-import queue_policy
 import task_file
-import task_history
-from common import (
-    CONTROL_REPO,
-    canonical_json,
-    load_policy,
-    repository_root,
-)
 
-POOL = "default"
-# Two worker profiles in one pool: planning runs (read and report, cheaper
-# model, no publish job) and patch work (stronger model, trusted publish
-# job), which reviews its own series with the review loop before it
-# delivers it.
-WORKER_PROFILE = "worker"
-PLANNER_PROFILE = "planner"
-PROFILE_WORKFLOWS = {WORKER_PROFILE: ".github/workflows/worker.lock.yml",
-                     PLANNER_PROFILE: ".github/workflows/planner.lock.yml"}
+# Two agent workflows: planning runs (read and report, cheaper model, no
+# publish job) and patch work (stronger model, trusted publish job), which
+# reviews its own series with the review loop before it delivers it.
+WORKER_WORKFLOW = "worker.lock.yml"
+PLANNER_WORKFLOW = "planner.lock.yml"
+TASK_WORKFLOWS = (PLANNER_WORKFLOW, WORKER_WORKFLOW)
 PROPOSAL_ARTIFACT = "porting-out"
 
 WRITE_TASKS = {"development_patch", "development_repair", "upstream_revision"}
@@ -67,21 +49,6 @@ ALLOWED_OPERATIONS = {
     "planning": [],
     SUBMISSION_REWRITE: [],
 }
-
-# Diagnostic no-write outputs are always allowed alongside.
-_DIAG = [{"type": t, "min": 0, "max": 1} for t in ("noop", "report_incomplete", "report_missing_tool",
-                                                   "report_missing_data")]
-
-
-def effect_contract(task: str) -> dict:
-    if task == "planning":
-        # The plan comes back as an artifact too, but planning runs must
-        # not need a write-capable Claim: they report via artifact only.
-        return {"version": 1, "outputs": _DIAG + [{"type": "upload_artifact", "min": 1, "max": 1}]}
-    if task in WRITE_TASKS or task in SUBMISSION_TASKS:
-        return {"version": 1, "outputs": _DIAG + [{"type": "upload_artifact", "min": 1, "max": 1}]}
-    raise ValueError(f"unknown task {task}")
-
 
 def task_data(request: dict, record: dict, *, allowed_paths: list[str],
               context: dict | None = None) -> dict:
@@ -130,19 +97,6 @@ def task_data(request: dict, record: dict, *, allowed_paths: list[str],
     return p
 
 
-def payload(request: dict, record: dict, *, control_repo_id: str, allowed_paths: list[str],
-            context: dict | None = None) -> dict:
-    """The task as the trusted jobs read it, once resolved
-    (``task_file.resolve``): the task (``task_data``) with the resource scope
-    and the effect contract the queue's Claim scope reads. A Work queued
-    before task files existed carried exactly this inline."""
-    return {**task_data(request, record, allowed_paths=allowed_paths, context=context),
-            "resource_scope": {"version": 1, "resources": [
-                {"host": "github.com", "repository": CONTROL_REPO,
-                 "repository_id": str(control_repo_id)}]},
-            "effect_contract": effect_contract(request["task"])}
-
-
 def _identity(request: dict) -> dict:
     """The task identity a payload carries: a Result is folded only when the
     generation, the revision, and the task id it carries back match the
@@ -152,26 +106,37 @@ def _identity(request: dict) -> dict:
             "feedback_evidence_ids": list(request.get("feedback_evidence_ids") or [])}
 
 
-def profile_for(task: str) -> str:
+def workflow_for(task: str) -> str:
+    """The lock file of the workflow that runs a task of kind ``task``."""
     if task == "planning":
-        return PLANNER_PROFILE
+        return PLANNER_WORKFLOW
     if task in WRITE_TASKS or task in SUBMISSION_TASKS:
-        return WORKER_PROFILE
+        return WORKER_WORKFLOW
     raise ValueError(f"unknown task {task}")
 
 
-def graph_id(dedupe_key: str) -> str:
-    return "porting:" + hashlib.sha256(dedupe_key.encode()).hexdigest()[:32]
+def run_name(dedupe_key: str) -> str:
+    """The name of the run of the task ``dedupe_key`` (its ``run-name``, the
+    display title the run listing shows): the task id itself."""
+    return dedupe_key
+
+
+def launch(request: dict) -> dict:
+    """The launch of the run of ``request`` (``request_from_active``) the
+    controller workflow makes: the workflow and its dispatch inputs."""
+    return {"type": "launch_task", "workflow": workflow_for(request["task"]),
+            "contribution_id": request["contribution_id"], "task_id": request["dedupe_key"],
+            "revision": request["revision"], "task": request["task"],
+            "task_file": task_file.evidence_id(request["dedupe_key"])}
 
 
 def task_key(contribution_id: str, generation: int, revision: int, task: str,
              reruns: int = 0) -> str:
     """The task id of one allocation: the contribution, the generation, the
     revision, the flaky CI reruns requested for the head so far
-    (``budget.reruns.flaky``, from the first one on), and the task. The
-    queue graph is derived from it (``graph_id``), so a task of another
-    generation or revision is another graph, and a terminal graph is never
-    submitted again. ``request_ci_rerun`` keeps the revision, so the rerun
+    (``budget.reruns.flaky``, from the first one on), and the task. A task
+    of another generation or revision is another task, and a task whose run
+    ended is never launched again. ``request_ci_rerun`` keeps the revision, so the rerun
     count tells apart the repair task requested after a rerun from the task
     whose Result requested it."""
     rerun = f".rerun{reruns}" if reruns else ""
@@ -207,72 +172,6 @@ def request_from_active(rec: dict) -> dict | None:
                "generation": aw["generation"],
                "feedback_evidence_ids": list(aw.get("feedback_evidence_ids") or [])}
     return request
-
-
-def queue_payload(request: dict, *, control_repo_id: str, reference: dict) -> dict:
-    """The payload the queue carries for one requested task: its identity (the
-    fields the reconciler keys a Result on: task, contribution, revision,
-    generation, and task id), the reference to its task
-    file, and the two fields gh-aw's Claim scope reads (fixed per task kind). Its size is bounded
-    (``MAX_QUEUE_PAYLOAD_BYTES``), whatever the task."""
-    pl = {"version": 1, "task": request["task"], "contribution_id": request["contribution_id"],
-          "revision": request["revision"], "generation": request["generation"],
-          "dedupe_key": request["dedupe_key"], "task_file": reference,
-          "resource_scope": {"version": 1, "resources": [
-              {"host": "github.com", "repository": CONTROL_REPO,
-               "repository_id": str(control_repo_id)}]},
-          "effect_contract": effect_contract(request["task"])}
-    return pl
-
-
-def queue_node(request: dict, pl: dict) -> dict:
-    """The queue node of a requested task with its queue payload ``pl``."""
-    return {
-        "graph_id": graph_id(request["dedupe_key"]),
-        "node_key": "task",
-        "pool": POOL,
-        "priority": 2 if request["task"] in ("upstream_revision", "development_repair") else 3,
-        "fairness_key": "",
-        "worker_profile": profile_for(request["task"]),
-        "payload": pl,
-        "depends_on": [],
-    }
-
-
-def node(request: dict, record: dict, **kw) -> dict:
-    """The queue node of a request with its payload inline (``payload``),
-    the form of Work queued before task files existed."""
-    pl = payload(request, record, **kw)
-    key = request["dedupe_key"]
-    return {
-        "graph_id": graph_id(key),
-        "node_key": "task",
-        "pool": POOL,
-        "priority": 2 if request["task"] in ("upstream_revision", "development_repair") else 3,
-        "fairness_key": "",
-        "worker_profile": profile_for(request["task"]),
-        "payload": pl,
-        "depends_on": [],
-    }
-
-
-def plan(nodes: list[dict], *, budget: int | None = None) -> dict:
-    """The plan of one dispatcher run: ``nodes`` submitted, and one Claim and
-    one run requested for each of them, at most ``budget`` (the dispatch
-    budget of the dispatcher lock, which gh-aw refuses a larger request to
-    exceed). Asking for more than is queued is harmless: the queue stops when
-    no Work is left."""
-    if not nodes:
-        raise ValueError("empty plan")
-    if budget is None:
-        budget = queue_policy.load_dispatch_budget()
-    max_dispatches = min(len(nodes), budget)
-    return {"version": 1, "nodes": nodes,
-            "dispatch": {"pool": POOL, "max_claims": max_dispatches, "max_dispatches": max_dispatches}}
-
-
-def task_digest(pl: dict) -> str:
-    return hashlib.sha256(canonical_json(pl).encode()).hexdigest()
 
 
 _INSTRUCTIONS = {
@@ -398,11 +297,6 @@ def _plan_data(data: dict) -> dict:
     }
 
 
-# The bytes of a queue payload at most: gh-aw accepts 16384, and a payload that
-# names its task file takes about a kilobyte, whatever the task holds.
-MAX_QUEUE_PAYLOAD_BYTES = 2048
-
-
 def payload_inputs(request: dict, record: dict, evidence: dict[str, dict], *,
                    plan_reference: Callable[[str], dict]) -> tuple[list[str], dict]:
     """The allowed paths and the context of the task of ``request``, as
@@ -448,11 +342,6 @@ def payload_inputs(request: dict, record: dict, evidence: dict[str, dict], *,
     return allowed_paths, context
 
 
-# The digits of the longest GitHub repository id (a signed 64-bit integer,
-# at most 9223372036854775807).
-CONTROL_REPO_ID_MAX_DIGITS = 19
-
-
 def _reason_item(evidence: dict) -> dict:
     item = {key: evidence.get(key) for key in ("evidence_id", "kind")}
     item["summary"] = _short(evidence.get("summary") or "", 1600)
@@ -488,122 +377,3 @@ def series_requirements_context(record: dict, evidence: dict[str, dict]) -> list
         return [{"id": u["id"], "paths": list(u["paths"])}
                 for u in ((found.get("data") or {}).get("unmet") or [])[:6]]
     return None
-
-
-def read_task_file(root: Path, request: dict, control_ref: str) -> dict:
-    """The reference to the committed task file of the requested task, at the
-    commit ``control_ref``, from the file under ``root``: its SHA-256, after
-    checking that it is the task file of exactly this task (its kind, its
-    evidence id and the task identity it names). Raises ``ValueError`` when
-    the file is missing, unreadable or another task's."""
-    if not re.fullmatch(r"[0-9a-f]{40}", control_ref):
-        raise ValueError("invalid immutable control ref")
-    reference = task_file.reference(request["dedupe_key"], control_ref, "0" * 64)
-    try:
-        raw = (root / reference["path"]).read_bytes()
-        document = json.loads(raw)
-    except (OSError, ValueError) as error:
-        raise ValueError(f"the task file cannot be read: {error}") from error
-    data = (document or {}).get("data") if isinstance(document, dict) else None
-    if not isinstance(data, dict) or document.get("kind") != task_file.KIND \
-            or document.get("evidence_id") != reference["evidence_id"] \
-            or (data.get("dedupe_key"), data.get("generation"), data.get("task"),
-                data.get("contribution_id"), data.get("revision")) != (
-                request["dedupe_key"], request["generation"], request["task"],
-                request["contribution_id"], request["revision"]):
-        raise ValueError("the task file is not the task file of the requested task")
-    return dict(reference, sha256=hashlib.sha256(raw).hexdigest())
-
-
-def cmd_plan(args: argparse.Namespace) -> int:
-    import reconcile
-
-    policy = load_policy()
-    root = Path(args.root) if args.root else repository_root()
-    control_ref = subprocess.run(
-        ["git", "-C", str(root), "rev-parse", "HEAD"],
-        capture_output=True,
-        text=True,
-        check=True,
-    ).stdout.strip()
-    _store, snapshot = reconcile.load_snapshot(root, policy)
-    # The tasks one run stages: the controller's cap on tasks in flight, and
-    # never more than the dispatcher can launch.
-    budget = queue_policy.load_dispatch_budget()
-    limit = min(policy["concurrency"]["coding_workers"], budget)
-    nodes = []
-    selected = []
-    skipped = []
-    deferred = []
-    ordered = sorted(
-        snapshot.contributions.values(),
-        key=lambda record: (record["active_task"] or {}).get("requested_at", "")
-        if record.get("active_task")
-        else "",
-    )
-    for record in ordered:
-        request = request_from_active(record)
-        if request is None:
-            continue
-        if len(nodes) >= limit:
-            break
-        # Every task carries its history and its task file, which the
-        # controller tick records in the commit that allocates the task. A task
-        # whose history or task file is not committed yet is not dispatched in
-        # this run; the next tick records it.
-        recorded = [(task_history.evidence_id(request["dedupe_key"]), "history"),
-                    (task_file.evidence_id(request["dedupe_key"]), "task file")]
-        missing = [name for eid, name in recorded if eid not in snapshot.evidence]
-        if missing:
-            deferred.append({"contribution": record["contribution_id"], "task": request["task"],
-                             "reason": f"{' and '.join(missing)} not recorded yet"})
-            continue
-        # A task whose task file cannot be read at the pinned commit is
-        # reported and skipped: one such record never blocks the dispatch of
-        # every other contribution. Its task stays unclaimed, so the
-        # controller's dispatch recovery decides it.
-        try:
-            reference = read_task_file(root, request, control_ref)
-            pl = queue_payload(request, control_repo_id=args.control_repo_id,
-                               reference=reference)
-            payload_bytes = len(json.dumps(pl, separators=(",", ":"), ensure_ascii=False).encode())
-            if payload_bytes > MAX_QUEUE_PAYLOAD_BYTES:
-                raise ValueError(f"the queue payload takes {payload_bytes} bytes, over "
-                                 f"{MAX_QUEUE_PAYLOAD_BYTES}")
-            nodes.append(queue_node(request, pl))
-        except ValueError as error:
-            skipped.append({"contribution": record["contribution_id"], "task": request["task"],
-                            "reason": str(error)[:300]})
-            continue
-        selected.append(
-            {
-                "contribution": record["contribution_id"],
-                "task": request["task"],
-                "worker_profile": nodes[-1]["worker_profile"],
-            }
-        )
-    print(json.dumps({"selected": selected, **({"skipped": skipped} if skipped else {}),
-                      **({"deferred": deferred} if deferred else {})},
-                     indent=2))
-    if not nodes:
-        return 0
-    output = Path(args.out)
-    output.parent.mkdir(parents=True, exist_ok=True)
-    output.write_text(json.dumps(plan(nodes, budget=budget), indent=2))
-    return 0
-
-
-def main(argv: list[str] | None = None) -> int:
-    parser = argparse.ArgumentParser(prog="python -m tasks")
-    subcommands = parser.add_subparsers(dest="command", required=True)
-    plan_parser = subcommands.add_parser("plan")
-    plan_parser.add_argument("--root")
-    plan_parser.add_argument("--out", required=True)
-    plan_parser.add_argument("--control-repo-id", required=True)
-    plan_parser.set_defaults(handler=cmd_plan)
-    args = parser.parse_args(argv)
-    return args.handler(args)
-
-
-if __name__ == "__main__":
-    raise SystemExit(main())

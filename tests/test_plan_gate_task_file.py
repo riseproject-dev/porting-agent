@@ -1,21 +1,18 @@
 # SPDX-FileCopyrightText: 2026 The RISE Project
 # SPDX-License-Identifier: MIT
-"""The planning gate reads the task from the task file the claim's queue
-payload names.
+"""The planning gate reads the task from the task file the dispatch inputs of
+the run name.
 
-Since the queue payload carries a reference to the task file instead of the
-task, the gate that took the claim's payload as the task refused every plan
-("task has no frozen tracking-issue description and URL"), and the planner
-runs of ``example-org--widget/6`` (46398533646, 46401857570, 46404715610) failed
-after their agent succeeded. These tests run the gate on the payload and the
-task file as the controller builds them (``task_build``, ``tasks.queue_payload``)
-for that live contribution."""
+A payload that carried a reference to the task file instead of the task was
+once taken for the task, so the gate refused every plan ("task has no frozen
+tracking-issue description and URL"), and the planner runs of
+``example-org--widget/6`` (46398533646, 46401857570, 46404715610) failed after
+their agent succeeded. These tests run the gate on the task file as the
+controller builds it (``task_build``) for that live contribution."""
 
 from __future__ import annotations
 
 import contextlib
-import copy
-import hashlib
 import io
 import json
 import tempfile
@@ -48,9 +45,9 @@ def live_evidence() -> dict:
                                          for p in (FIXTURE / "evidence").glob("*.json"))}
 
 
-class Claim:
-    """The claim of the live planning task as the dispatcher queues it, and
-    the task file it names, committed at ``COMMIT``."""
+class Live:
+    """The live planning task, the task file committed at ``COMMIT``, and
+    the dispatch inputs of its run."""
 
     def __init__(self):
         self.record, self.evidence = live_record(), live_evidence()
@@ -60,18 +57,24 @@ class Claim:
                                             now="2026-11-30T11:20:00+00:00", file_digest=digest)
         self.raw = task_build.file_bytes(self.task_record)
         self.files = {(task_file.CONTROL_REPO, COMMIT, task_build.path(self.task_record["evidence_id"])): self.raw}
-        reference = task_file.reference(self.request["dedupe_key"], COMMIT,
-                                        hashlib.sha256(self.raw).hexdigest())
-        self.payload = tasks.queue_payload(self.request, control_repo_id="1234567890",
-                                           reference=reference)
-        self.assignment = {"version": 3, "dispatch_id": "d1", "claims": [{
-            "claim_id": "c1", "work_id": "w1", "handle": "h1", "work": self.payload}]}
+        launch = tasks.launch(self.request)
+        self.inputs = {"contribution_id": launch["contribution_id"], "task_id": launch["task_id"],
+                       "revision": str(launch["revision"]), "task_file": launch["task_file"],
+                       "ref": COMMIT}
+
+    def environ(self) -> dict:
+        return {"CONTRIBUTION_ID": self.inputs["contribution_id"],
+                "TASK_ID": self.inputs["task_id"], "REVISION": self.inputs["revision"],
+                "TASK_FILE": self.inputs["task_file"], "GITHUB_SHA": self.inputs["ref"]}
 
     def fetch(self, repository, ref, path):
         try:
             return self.files[(repository, ref, path)]
         except KeyError:
             raise task_file.Unavailable("no such file") from None
+
+    def task(self):
+        return plan_gate.resolve_task(self.inputs, self.fetch)
 
     def plan(self):
         d = gate.plan()
@@ -86,94 +89,57 @@ class Claim:
                                   "expected_revision": self.record["revision"]}
 
     def stage(self, root: Path, plan=None):
-        identity = {"dispatch_id": "d1", "claim_id": "c1", "work_id": "w1", "claim_handle": "h1"}
-        native = json.dumps(identity, sort_keys=True, separators=(",", ":"))
-        stage = root / "claims" / hashlib.sha256(native.encode()).hexdigest() / "porting-out"
+        stage = root / "porting-out"
         stage.mkdir(parents=True)
         (stage / "plan.json").write_text(json.dumps(plan or self.plan()))
         (stage / "proposal.json").write_text(json.dumps(self.proposal()))
-        (root / "work-queue.finish.jsonl").write_text(json.dumps(
-            {"version": 3, "kind": "finish", "claim_handle": "h1",
-             "parameters": {"outcome": "completed"}}))
 
 
 class TestGate(unittest.TestCase):
     def setUp(self):
-        self.claim = Claim()
+        self.live = Live()
         tmp = tempfile.TemporaryDirectory()
         self.addCleanup(tmp.cleanup)
         self.root = Path(tmp.name)
 
-    def check(self, **kwargs):
-        return plan_gate.check_stage(self.claim.assignment, self.root, self.root,
-                                     fetch=self.claim.fetch, **kwargs)
+    def check(self, task=None):
+        return plan_gate.check_stage(self.root, task or self.live.task())
 
-    def test_the_payload_is_a_reference_and_holds_no_tracking_issue(self):
-        """The regression: the payload the gate used as the task."""
-        payload = self.claim.payload
-        self.assertIn("task_file", payload)
-        self.assertNotIn("context", payload)
-        with self.assertRaisesRegex(plan_gate.PlanError, "no frozen tracking-issue"):
-            plan_gate.validate(self.claim.plan(), self.claim.proposal(), payload)
+    def test_a_plan_of_the_live_task_passes(self):
+        self.live.stage(self.root)
+        self.assertIn("may be uploaded", self.check())
 
-    def test_a_plan_of_the_live_task_passes_with_a_reference_only_payload(self):
-        self.claim.stage(self.root)
-        self.assertIn("eligible", self.check())
-
-    def test_the_task_resolved_by_its_own_step_is_checked_against_the_claim(self):
-        self.claim.stage(self.root)
-        task = plan_gate.resolve_task(self.claim.payload, self.claim.fetch)
+    def test_the_resolved_task_holds_the_frozen_issue(self):
+        task = self.live.task()
         self.assertEqual(task["context"]["tracking_issue"]["url"], ISSUE)
-        self.assertIn("eligible", self.check(task=task))
-        for name, value in (("revision", 2), ("dedupe_key", "x@g0.r9:planning"),
-                            ("contribution_id", "o/other"), ("task", "development")):
-            other = copy.deepcopy(task)
-            other[name] = value
-            with self.assertRaisesRegex(plan_gate.PlanError, f"differs from the claim in {name}"):
-                self.check(task=other)
 
     def test_a_plan_that_does_not_answer_the_frozen_issue_is_refused(self):
-        plan = self.claim.plan()
+        plan = self.live.plan()
         plan["tracking_issue_description_digest"] = "0" * 64
-        self.claim.stage(self.root, plan)
+        self.live.stage(self.root, plan)
         with self.assertRaisesRegex(plan_gate.PlanError, "description digest"):
             self.check()
         # ... and one that does not cite the issue the task file names.
-        plan = self.claim.plan()
+        plan = self.live.plan()
         plan["research"]["tracking_issue"]["sources"][0]["url"] = gate.REPORT_URL
-        (self.root / "claims").rename(self.root / "old")
-        self.claim.stage(self.root, plan)
+        (self.root / "porting-out").rename(self.root / "old")
+        self.live.stage(self.root, plan)
         with self.assertRaisesRegex(plan_gate.PlanError, "original issue URL"):
             self.check()
 
-    def test_a_file_the_claim_does_not_name_is_refused_or_unreadable(self):
-        self.claim.stage(self.root)
-        bad = copy.deepcopy(self.claim.assignment)
-        bad["claims"][0]["work"]["task_file"]["sha256"] = "0" * 64
-        with self.assertRaisesRegex(plan_gate.PlanError, "digest mismatch"):
-            plan_gate.check_stage(bad, self.root, self.root, fetch=self.claim.fetch)
-        self.claim.files.clear()
+    def test_inputs_of_another_task_are_refused_or_unreadable(self):
+        with self.assertRaisesRegex(plan_gate.PlanError, "differ in revision"):
+            plan_gate.resolve_task(dict(self.live.inputs, revision="9"), self.live.fetch)
+        self.live.files.clear()
         with self.assertRaises(task_file.Unavailable):
-            self.check()
-
-    def test_a_task_carried_by_an_old_payload_needs_no_file(self):
-        inline = gate.task() | {"instructions": "x"}
-        self.assertEqual(plan_gate.resolve_task(inline), inline)
-
-    def test_cancellation_needs_no_task(self):
-        self.claim.stage(self.root)
-        (self.root / "work-queue.finish.jsonl").write_text(json.dumps(
-            {"version": 3, "kind": "finish", "claim_handle": "h1",
-             "parameters": {"outcome": "cancelled"}}))
-        self.claim.files.clear()
-        self.assertIn("cancelled", self.check())
+            self.live.task()
 
 
 class TestCommandLine(unittest.TestCase):
-    def run_gate(self, argv, claim, env=None):
+    def run_gate(self, argv, live, env=None):
         import os
-        with mock.patch.dict(os.environ, {"ASSIGNMENT": json.dumps(claim.assignment)}), \
-                mock.patch("task_file.gh_fetch", side_effect=claim.fetch), \
+        with mock.patch.dict(os.environ, live.environ()), \
+                mock.patch("task_file.gh_fetch", side_effect=live.fetch), \
                 mock.patch("sys.argv", ["plan_gate", *argv]), \
                 contextlib.redirect_stdout(io.StringIO()) as out, \
                 contextlib.redirect_stderr(io.StringIO()) as err:
@@ -186,29 +152,29 @@ class TestCommandLine(unittest.TestCase):
         return code, out.getvalue(), err.getvalue()
 
     def test_the_step_resolves_the_task_and_the_gate_reads_it(self):
-        claim = Claim()
+        live = Live()
         with tempfile.TemporaryDirectory() as tmp:
             root = Path(tmp)
-            code, out, _ = self.run_gate(["--resolve-task", str(root / "gate/task.json")], claim)
-            self.assertEqual((code, out.strip()), (0, f"resolved task {claim.task_record['evidence_id']}"))
-            claim.stage(root / "staging")
+            code, out, _ = self.run_gate(["--resolve-task", str(root / "gate/task.json")], live)
+            self.assertEqual((code, out.strip()), (0, f"resolved task {live.task_record['evidence_id']}"))
+            live.stage(root / "staging")
             code, out, err = self.run_gate(
-                ["--staging", str(root / "staging"), "--finish-root", str(root / "staging"),
-                 "--resolved-task", str(root / "gate/task.json")], claim)
+                ["--staging", str(root / "staging"),
+                 "--resolved-task", str(root / "gate/task.json")], live)
             self.assertEqual(code, 0, err)
-            self.assertIn("eligible", out)
+            self.assertIn("may be uploaded", out)
 
     def test_a_task_that_cannot_be_resolved_has_its_own_exit_status(self):
-        claim = Claim()
+        live = Live()
         with tempfile.TemporaryDirectory() as tmp:
-            claim.files.clear()
-            code, _, _ = self.run_gate(["--resolve-task", str(Path(tmp) / "task.json")], claim)
+            live.files.clear()
+            code, _, _ = self.run_gate(["--resolve-task", str(Path(tmp) / "task.json")], live)
             self.assertEqual(code, 3)
-            claim = Claim()
-            claim.assignment["claims"][0]["work"]["generation"] = 7
-            code, _, err = self.run_gate(["--resolve-task", str(Path(tmp) / "task.json")], claim)
+            live = Live()
+            live.inputs["revision"] = "7"
+            code, _, err = self.run_gate(["--resolve-task", str(Path(tmp) / "task.json")], live)
             self.assertEqual(code, 1)
-            self.assertIn("differ in generation", err)
+            self.assertIn("differ in revision", err)
 
 
 class TestPipelineFailure(unittest.TestCase):
@@ -224,16 +190,16 @@ class TestPipelineFailure(unittest.TestCase):
                 {"name": n, "conclusion": c} for n, c in steps]}
         return [job("activation", ("Setup", "success")),
                 job("agent", ("Execute Pi CLI", "success")),
-                job("safe_outputs", ("Resolve the task of the Claim for the completeness gate",
+                job("safe_outputs", ("Resolve the task of the run for the completeness gate",
                                      "failure" if failed == "resolve" else "success"),
-                    ("Require complete research before native queue Completion",
+                    ("Require complete research before the plan is uploaded",
                      "failure" if failed == "gate" else "skipped" if failed == "resolve"
                      else "success"), conclusion="failure")]
 
     def test_a_task_that_cannot_be_resolved_is_a_failure_of_the_pipeline(self):
         found = pipeline_failure.classify(self.RUN, self.jobs("resolve"))
         self.assertEqual((found["job"], found["step"]), (
-            "safe_outputs", "Resolve the task of the Claim for the completeness gate"))
+            "safe_outputs", "Resolve the task of the run for the completeness gate"))
 
     def test_a_plan_the_gate_refuses_is_the_tasks(self):
         self.assertIsNone(pipeline_failure.classify(self.RUN, self.jobs("gate")))

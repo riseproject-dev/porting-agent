@@ -7,7 +7,6 @@
     ],
     "deadline_at": "2026-11-26T02:12:05.151480+00:00",
     "dedupe_key": "sample-dev--widget/3@g1.r13:development_repair",
-    "dispatched_run_id": null,
     "feedback_evidence_ids": [
       "review-1469259163-1-4680121101"
     ],
@@ -25,7 +24,8 @@
       "id": 6563486409,
       "number": 3,
       "url": "https://github.com/riseproject-dev/porting-agent/issues/3"
-    }
+    },
+    "launched_at": null
   },
   "activity": "agent_running",
   "admission_class": "architecture_correctness",
@@ -104,9 +104,6 @@
   "project_id": "sample-dev--widget",
   "proposal_artifact": null,
   "publication_operation_id": null,
-  "queue_claim_handle": null,
-  "queue_result_id": null,
-  "queue_work_id": null,
   "refresh": null,
   "release_acceptance": null,
   "retirement": null,

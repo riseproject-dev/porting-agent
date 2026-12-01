@@ -151,7 +151,9 @@ class TestRecordMigration(unittest.TestCase):
                       active_task={"dedupe_key": "k", "task": "development_repair", "revision": 6,
                                    "requested_at": NOW, "deadline_at": NOW})
         after, event = state.migrate_record_fields(record, now=NOW)
-        self.assertEqual(after["active_task"], dict(record["active_task"], **engine.TASK_DEFAULTS))
+        # A task from before counts as launched when it was requested.
+        self.assertEqual(after["active_task"], dict(record["active_task"], **engine.TASK_DEFAULTS,
+                                                    launched_at=NOW))
         self.assertIn("active_task.feedback_evidence_ids", event["details"]["added"])
         wait = copy.deepcopy(live())
         wait["pending_human_action"].pop("counter")
@@ -218,7 +220,7 @@ class TestControllerMigratesByItself(unittest.TestCase):
         self.assertEqual(sorted(report["written"]), [RECORD_PATH, EVENT_PATH, FIELDS_EVENT_PATH])
         self.assertEqual(report["record_migration"], {"written": report["written"]})
         # A migration-only tick launches nothing.
-        for key in ("requested_effects", "dispatch_relaunch", "provision_requests",
+        for key in ("requested_effects", "task_launches", "provision_requests",
                     "publication_retries", "dev_pr_requests", "handoff_requests"):
             self.assertEqual(report[key], [], key)
         changed = sorted(line.strip() for line in git(
@@ -293,7 +295,7 @@ class TestMigratedRecordUnderTheOrdinaryController(unittest.TestCase):
                 helpers.NoReadApi(), reconcile.Snapshot(contributions, canary_operations(), {}, {},
                                              {CI_EVIDENCE: load("evidence-ci.json")}),
                 policy=policy(), now=T, publications=list(publications), comments=list(comments),
-                pressure=capacity.Pressure(ok=pressure), dispatcher_runs=[], queue_works={})
+                pressure=capacity.Pressure(ok=pressure), task_runs=[])
 
     def passed(self, head=HEAD, conclusion="success", status="completed"):
         run = {"id": 45008094068, "head_sha": head, "run_attempt": 1, "status": status,
@@ -323,7 +325,7 @@ class TestMigratedRecordUnderTheOrdinaryController(unittest.TestCase):
                                  {k: v for k, v in record.items() if k != "updated_at"})
                 self.assertEqual(self.events(output), [])
                 self.assertEqual(output.report["requested_effects"], [])
-                self.assertEqual(output.report["dispatch_relaunch"], [])
+                self.assertEqual(output.report["task_launches"], [])
                 self.assertEqual(output.report["controller"]["selected"], [])
                 for key in ("provision_requests", "dev_pr_requests",
                             "publication_retries"):
@@ -356,8 +358,8 @@ class TestMigratedRecordUnderTheOrdinaryController(unittest.TestCase):
         self.assertIsNone(after["active_operation_id"])
         self.assertFalse(any(kind == "operations" for kind, _r in output.staged))
         [work] = output.report["requested_effects"]
-        self.assertEqual((work["task"], work["expected_head"], work["effect_contract"]),
-                         ("submission_rewrite", HEAD, {"kind": "none"}))
+        self.assertEqual((work["task"], work["expected_head"]),
+                         ("submission_rewrite", HEAD))
         self.assertEqual(output.report["handoff_requests"], [])
         wrong = (
             (f"/upstreaming submit-upstream revision=5 head={HEAD}", "stale revision 5, current is 6"),

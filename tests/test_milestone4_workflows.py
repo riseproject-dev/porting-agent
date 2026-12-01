@@ -1,6 +1,6 @@
 # SPDX-FileCopyrightText: 2026 The RISE Project
 # SPDX-License-Identifier: MIT
-"""Milestone 4 native queue, planner, and automatic pickup contracts."""
+"""Planner, direct task launches, and automatic pickup contracts."""
 
 import json
 import unittest
@@ -13,6 +13,7 @@ import capacity
 import controller
 import tasks
 from common import load_policy
+from tests.helpers import task_node
 
 ROOT = Path(__file__).parents[1]
 WORKFLOWS = ROOT / ".github/workflows"
@@ -35,9 +36,9 @@ def manifest(name: str) -> dict:
     return json.loads(line.removeprefix(prefix))
 
 
-class TestNativeQueueContracts(unittest.TestCase):
+class TestAgentWorkflowContracts(unittest.TestCase):
     def test_authored_sources_have_one_generated_v122_lock_each(self):
-        for name in ("dispatcher", "planner"):
+        for name in ("worker", "planner"):
             self.assertTrue((WORKFLOWS / f"{name}.md").is_file())
             self.assertTrue((WORKFLOWS / f"{name}.lock.yml").is_file())
             compiled = manifest(name)
@@ -49,25 +50,17 @@ class TestNativeQueueContracts(unittest.TestCase):
             self.assertEqual(len(setup), 1)
             self.assertEqual(setup[0]["version"], "v1.2.2")
 
-    def test_the_dispatch_budget_is_the_pool_limit(self):
-        """One dispatcher run may launch as many runs as the pool admits:
-        the budget of the lock, the source, and the pool's logical and native
-        limits are the same number, so the controller can allocate what the
-        queue admits and no more."""
-        import queue_policy
-
-        lock = (WORKFLOWS / "dispatcher.lock.yml").read_text()
-        budget = queue_policy.dispatch_budget(lock)
-        pool = queue_policy.load_compiled()["pools"]["default"]
-        self.assertEqual(budget, source("dispatcher")["safe-outputs"]["dispatch-workflow"]["max"])
-        self.assertEqual(budget, pool["native_limit"])
-        self.assertEqual(budget, pool["logical_limit"])
-        self.assertIn(f'\\"max\\":{budget}', lock)
+    def test_the_runs_in_flight_are_capped_by_the_policy(self):
+        """The controller counts the planner and worker runs in flight against
+        `concurrency.coding_workers` before it launches another."""
+        self.assertEqual(load_policy()["concurrency"]["coding_workers"], 16)
+        self.assertFalse((WORKFLOWS / "dispatcher.md").exists())
+        self.assertFalse((WORKFLOWS / "dispatcher.lock.yml").exists())
 
     def test_planner_and_worker_runs_do_not_wait_for_each_other(self):
         """Each run has its own concurrency group, so any number of planner
-        and worker runs execute at once, bounded by the queue's Claim limits
-        and the runners; the dispatcher stays serialized."""
+        and worker runs execute at once, bounded by the controller's cap and
+        the runners."""
         for name in ("planner", "worker"):
             with self.subTest(name):
                 source_group = source(name)["concurrency"]
@@ -76,35 +69,6 @@ class TestNativeQueueContracts(unittest.TestCase):
                 group = workflow(f"{name}.lock.yml")["concurrency"]
                 self.assertIn("github.run_id", group["group"])
                 self.assertNotIn("queue", group)
-        dispatcher = workflow("dispatcher.lock.yml")["concurrency"]
-        self.assertEqual(dispatcher["group"], "gh-aw-${{ github.workflow }}")
-        self.assertEqual(dispatcher["queue"], "max")
-
-    def test_dispatcher_policy_admits_only_current_profiles(self):
-        dispatcher = source("dispatcher")
-        dispatch = dispatcher["safe-outputs"]["dispatch-workflow"]
-        self.assertEqual(dispatch["workflows"], ["planner", "worker"])
-        self.assertEqual(dispatch["max"], 16)
-        lock = workflow("dispatcher.lock.yml")
-        policies = []
-        for job in lock["jobs"].values():
-            for step in job.get("steps", []):
-                raw = (step.get("env") or {}).get("GH_AW_WORK_QUEUE_POLICY")
-                if raw:
-                    policies.append(json.loads(raw))
-        self.assertTrue(policies)
-        for policy in policies:
-            pool = policy["pools"]["default"]
-            self.assertEqual(set(pool["profiles"]), {"planner", "worker"})
-            self.assertEqual(
-                pool["profiles"]["planner"]["workflow"],
-                ".github/workflows/planner.lock.yml",
-            )
-            self.assertEqual(
-                pool["profiles"]["worker"]["workflow"],
-                ".github/workflows/worker.lock.yml",
-            )
-            self.assertTrue(all(profile["max_claims"] == 1 for profile in pool["profiles"].values()))
 
     def test_current_queued_canary_is_selected_without_manual_intervention(self):
         contribution = json.loads(
@@ -150,14 +114,12 @@ class TestNativeQueueContracts(unittest.TestCase):
         self.assertEqual(len(result.requested_effects), 1)
         staged = [record for kind, record in result.staged if kind == "contributions"][-1]
         request = tasks.request_from_active(staged)
-        node = tasks.node(
+        node = task_node(
             request,
             staged,
-            control_repo_id="1",
             allowed_paths=[".github/workflows/*"],
         )
-        self.assertEqual(node["pool"], "default")
-        self.assertEqual(node["worker_profile"], "planner")
+        self.assertEqual(node["workflow"], "planner.lock.yml")
         self.assertEqual(
             node["payload"]["context"]["tracking_issue"]["description_digest"],
             "9f58bffa65d7e7df0206ae1130ce6eb5e218181b966839f2e609c05e8baa7ebb",
@@ -193,7 +155,7 @@ class TestPlannerSecurityAndContinuation(unittest.TestCase):
             "public PyPI",
             "https://pypi.riseproject.dev/simple",
             "complete multi-path coverage",
-            "work_queue_claim_finish",
+            "`report_incomplete`",
         ):
             self.assertIn(required, text)
         self.assertNotIn("RISEPROJECT_UPSTREAMING_APP_PRIVATE_KEY", text)
@@ -211,20 +173,21 @@ class TestPlannerSecurityAndContinuation(unittest.TestCase):
         gate = next(
             step
             for step in pre_steps
-            if step.get("name") == "Require complete research before native queue Completion"
+            if step.get("name") == "Require complete research before the plan is uploaded"
         )
         self.assertIn("python -m plan_gate", gate["run"])
         record = planner["jobs"]["record"]
-        self.assertEqual(record["if"], "needs.safe_outputs.outputs.work_queue_outcome == 'completed'")
+        self.assertEqual(record["if"], "needs.safe_outputs.result == 'success' && "
+                                       "needs.safe_outputs.outputs.upload_artifact_count == '1'")
         record_text = str(record)
-        self.assertIn("python -m queue_result", record_text)
+        self.assertIn("python -m run_result", record_text)
         self.assertIn("python -m artifact", record_text)
         self.assertIn("from plan_gate import validate", record_text)
         self.assertIn("porting-publication", record_text)
 
-    def test_dispatcher_and_planner_continue_controller_explicitly(self):
+    def test_worker_and_planner_continue_controller_explicitly(self):
         expectations = {
-            "dispatcher": {"safe_outputs"},
+            "worker": {"safe_outputs", "publish"},
             "planner": {"safe_outputs", "record", "notify"},
         }
         for name, needs in expectations.items():
@@ -246,7 +209,6 @@ class TestPlannerSecurityAndContinuation(unittest.TestCase):
         self.assertEqual(
             set(triggers["workflow_run"]["workflows"]),
             {
-                "Dispatcher",
                 "Planner",
                 "Worker",
                 "Reproduction Image",
@@ -260,7 +222,8 @@ class TestPlannerSecurityAndContinuation(unittest.TestCase):
                       controller_text)
         self.assertIn("actions/workflows/$workflow/runs?per_page=100", controller_text)
         self.assertIn("scripts/artifact_index.sh porting-publication", controller_text)
-        self.assertIn("gh workflow run dispatcher.lock.yml", controller_text)
+        self.assertIn('gh workflow run "$workflow"', controller_text)
+        self.assertNotIn("dispatcher", controller_text)
         self.assertNotIn("RISEPROJECT_UPSTREAMING_APP_PRIVATE_KEY", controller_text)
         self.assertNotIn("RISEPROJECT_UPSTREAMING_APP_CLIENT_ID", controller_text)
 

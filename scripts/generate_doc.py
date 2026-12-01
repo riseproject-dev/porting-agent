@@ -399,7 +399,9 @@ def event_links(event: dict, record: dict,
                                                                        "workflow run")
         links.append((f"{what} {cause_id}", run_url(cause_id)))
     elif m := re.fullmatch(r"dispatcher-([0-9]+)", cause_id):
-        links.append((f"dispatcher run {m[1]}", run_url(m[1])))
+        # The cause of a recovery from before the controller launched the
+        # runs itself.
+        links.append((f"run {m[1]}", run_url(m[1])))
     elif m := re.fullmatch(r"(?:branch:|clean-head-ci-)([0-9a-f]{7,40})", cause_id):
         head(m[1])
     elif m := re.fullmatch(r"comment-([0-9]+)", cause_id):

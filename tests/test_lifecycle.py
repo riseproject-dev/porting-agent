@@ -436,7 +436,7 @@ class TestStopEndsRequestedWork(unittest.TestCase):
         from tests.helpers import NOW, contribution
         rec = contribution(phase="planning", activity="agent_running", revision=1)
         rec["active_task"] = {"dedupe_key": "k", "task": "planning", "revision": 1,
-                              "requested_at": NOW, "deadline_at": NOW, "dispatched_run_id": None, "generation": 0, "attempt": 1, "reason_ids": [], "feedback_evidence_ids": []}
+                              "requested_at": NOW, "deadline_at": NOW, "launched_at": None, "generation": 0, "attempt": 1, "reason_ids": [], "feedback_evidence_ids": []}
         for body in ("/upstreaming pause", "/upstreaming park reason=x"):
             out = apply_command(rec, C.parse(body))
             self.assertTrue(out.accepted, body)

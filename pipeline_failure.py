@@ -3,7 +3,7 @@
 """A run of an agent workflow that failed before its agent ran, for a step
 of the pipeline, or that no runner ever picked up.
 
-The worker, planner and dispatcher runs prepare their agent in
+The worker and planner runs prepare their agent in
 steps that do not depend on the contribution (the gateway, the runner, the
 tools) and in a few that do (the checkout of the contribution's fork). A run
 that fails in the first kind before ``AGENT_STEP`` is a failure of the
@@ -25,9 +25,7 @@ from __future__ import annotations
 import hashlib
 from typing import Iterable
 
-import claim_finish
-
-# The step that runs the agent, once in each of the four lock files.
+# The step that runs the agent, once in each of the two lock files.
 AGENT_STEP = "Execute Pi CLI"
 AGENT_JOB = "agent"
 ACTIVATION_JOB = "activation"
@@ -41,9 +39,6 @@ WAITING_STEP = "no job started: waiting for a runner"
 ENDED_QUEUED_STEP = "ended with no job started"
 # The conclusions of a run that did not end badly, whatever its jobs did.
 NOT_ENDED_BADLY = frozenset({"success", "skipped", "neutral"})
-# The job of the dispatcher after its agent that submits and launches the
-# staged Work; its failure is the dispatch path's, never the task's.
-DISPATCH_JOB = SAFE_OUTPUTS_JOB
 
 # The pre-agent steps, by workflow file, that depend on the contribution: a
 # failure in one of them is the contribution's. Every other step before the
@@ -60,25 +55,17 @@ CONTRIBUTION_STEPS: dict[str, frozenset[str]] = {
     "planner.lock.yml": frozenset({
         "Check out the upstream project (read-only)",
     }),
-    "dispatcher.lock.yml": frozenset(),
 }
 
 # The steps of the `safe_outputs` job, after the agent, whose failure says
 # nothing about what the agent delivered, so it is the pipeline's: the step
 # that resolves what a trusted check needs from the control repository (the
-# task file the claim's payload names, at its pinned commit and digest), and
-# the step that finds that the MCP gateway denied the agent the queue calls
-# it needed to finish its Claim (`claim_finish.STEP`: no finish intent, and
-# a `[DIFC-DENIED]` call to the `work-queue` or `safeoutputs` server in the
-# gateway's logs).
+# task file the dispatch inputs name, at the commit the run runs).
 SAFE_OUTPUTS_STEPS: dict[str, frozenset[str]] = {
     "planner.lock.yml": frozenset({
-        claim_finish.STEP,
-        "Resolve the task of the Claim for the completeness gate",
+        "Resolve the task of the run for the completeness gate",
     }),
-    "worker.lock.yml": frozenset({
-        claim_finish.STEP,
-    }),
+    "worker.lock.yml": frozenset(),
 }
 
 
@@ -122,8 +109,6 @@ def classify(run: dict, jobs: list[dict]) -> dict | None:
 
     * no job of the run ever started, whatever its conclusion is but a
       success (``QUEUE_JOB``), or
-    * a dispatcher run failed in its ``safe_outputs`` job, which submits and
-      launches the staged Work (``DISPATCH_JOB``), or
     * the run concluded ``failure`` and its ``activation`` job failed in a
       step, or
     * its ``agent`` job failed in a step, ``AGENT_STEP`` did not run
@@ -131,8 +116,7 @@ def classify(run: dict, jobs: list[dict]) -> dict | None:
       step of the workflow, or
     * its ``safe_outputs`` job failed in a step of ``SAFE_OUTPUTS_STEPS``
       of the workflow (the agent ran, and what it delivered is not in
-      question: the task file could not be resolved, or the gateway denied
-      the agent the calls that finish its Claim).
+      question: the task file could not be resolved).
 
     ``None`` for a run that was cancelled after a job started or timed out,
     for a job that failed with no failed step (the runner was lost), for a
@@ -161,13 +145,6 @@ def classify(run: dict, jobs: list[dict]) -> dict | None:
             continue
         steps = [s for s in job.get("steps") or [] if isinstance(s, dict)]
         failed = next((s for s in steps if s.get("conclusion") == "failure"), None)
-        if name == SAFE_OUTPUTS_JOB and path == "dispatcher.lock.yml":
-            # gh-aw refused a submit or a launch the dispatcher staged: one
-            # node it refuses fails the batch of every staged task, and none
-            # of them caused it.
-            return {"pipeline": True, "job": DISPATCH_JOB,
-                    "step": str((failed or {}).get("name") or "no step failed"),
-                    "head_sha": run.get("head_sha"), "ended_at": run.get("updated_at")}
         if failed is None:
             return None      # a lost runner: no step failed
         if name == SAFE_OUTPUTS_JOB:

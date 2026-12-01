@@ -71,7 +71,7 @@ class TestLinks(unittest.TestCase):
             {"url": "https://github.com/o/r/blob/main/CONTRIBUTING.md", "finding": "Read it fully."})
         value["summary"] += " Details at https://github.com/o/r/issues/3 too."
         task = plan_task(); task["tracking_issue"] = 12
-        result = {"work_id": "w" * 64, "claim_id": "c" * 64, "artifact_id": 42, "digest": "sha256:" + "0" * 64}
+        result = {"run_id": "4242", "artifact_id": 42, "digest": "sha256:" + "0" * 64}
         body = plan_comment.render(value, task, result)
         self.check("plan", body)
         self.assertIn("[o/r#45](https://github.com/o/r/pull/45)", body)
