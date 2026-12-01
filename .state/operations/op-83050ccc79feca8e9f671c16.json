@@ -2,9 +2,18 @@
   "capacity_reservation": null,
   "contribution_id": "linka-cloud--d2vm/7",
   "created_at": "2026-12-01T12:21:19.402398+00:00",
-  "discovery": [],
+  "discovery": [
+    {
+      "at": "2026-12-01T12:23:06.035753+00:00",
+      "detail": "development PR 2 verified",
+      "result": "confirmed"
+    }
+  ],
   "external_ids": {
-    "launch_attempts": 1
+    "development_pr_run_id": "46645369792",
+    "launch_attempts": 1,
+    "pr_id": 5585585104,
+    "pr_number": 2
   },
   "kind": "dev_pr_create",
   "operation_id": "op-83050ccc79feca8e9f671c16",
@@ -21,7 +30,7 @@
   "resolution": null,
   "revision": 2,
   "schema_version": 1,
-  "status": "planned",
+  "status": "confirmed",
   "target": {
     "base_sha": "7184ff1d93728355fd8c12d75e11ac4b1ef2c6f0",
     "expected_head": "de00de784a862929ac137c0187118d8473032d04",
@@ -29,5 +38,5 @@
     "repository": "riseproject-upstreaming/d2vm",
     "repository_id": 1478286411
   },
-  "updated_at": "2026-12-01T12:21:19.402398+00:00"
+  "updated_at": "2026-12-01T12:23:06.035753+00:00"
 }
