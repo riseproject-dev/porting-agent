@@ -1,0 +1,35 @@
+{
+  "at": "2026-12-01T14:56:28.520800+00:00",
+  "cause": {
+    "id": "46653111779",
+    "type": "result"
+  },
+  "contribution_id": "seanpianka--zipcodes/577",
+  "details": {
+    "charged": [
+      "no_progress"
+    ],
+    "failure_class": "validation",
+    "from_state": "development.agent_running",
+    "reason": "reproduction lacks a passing direct command in the exact riscv64 image",
+    "result_status": "rejected",
+    "to_state": "development.fix_needed",
+    "verb": "reject_patch_proposal"
+  },
+  "from": {
+    "activity": "agent_running",
+    "revision": 10
+  },
+  "kind": "reject_patch_proposal",
+  "revision_bumped": true,
+  "run": {
+    "attempt": 1,
+    "id": 46672903838
+  },
+  "schema_version": 1,
+  "sequence": 42,
+  "to": {
+    "activity": "fix_needed",
+    "revision": 11
+  }
+}
