@@ -33,7 +33,7 @@ def request():
                        scope_paths=[".github/workflows/*"], fork=None)
     op = recovery.plan(contribution_id=rec["contribution_id"], revision=rec["revision"], kind="fork_provision",
                        policy_version="test", reason_ids=["plan-1"],
-                       target={"repository": FORK, "repository_id": None, "ref": "riscv64-example-dev", "base_sha": SHA_C, "expected_head": None},
+                       target={"repository": FORK, "repository_id": None, "ref": "riscv64-dev", "base_sha": SHA_C, "expected_head": None},
                        proposed={"commit": SHA_C, "marker": "provision"}, now=NOW)
     rec["active_operation_id"] = op["operation_id"]
     return rec, op
@@ -42,9 +42,6 @@ def request():
 class Api:
     def __init__(self, exists=True, head=None):
         self.exists, self.head = exists, head
-        # The base branch of the development PR, at the frozen base once a
-        # fork exists that a previous run provisioned.
-        self.base = SHA_C if head is not None else None
         self.writes = []
         self.parent = 1
         self.defaults = {"default_workflow_permissions": "read", "can_approve_pull_request_reviews": False}
@@ -65,14 +62,10 @@ class Api:
             if not self.exists:
                 raise collect.CollectError("HTTP 404")
             return self.fork()
-        if path == f"/repos/{FORK}/branches/riscv64-example-dev":
+        if path == f"/repos/{FORK}/branches/riscv64-dev":
             if self.head is None:
                 raise collect.CollectError("HTTP 404")
-            return {"name": "riscv64-example-dev", "commit": {"sha": self.head, "commit": {"tree": {"sha": "d" * 40}}, "parents": []}}
-        if path == f"/repos/{FORK}/branches/riscv64-example-base":
-            if self.base is None:
-                raise collect.CollectError("HTTP 404")
-            return {"name": "riscv64-example-base", "commit": {"sha": self.base, "commit": {"tree": {"sha": "d" * 40}}, "parents": []}}
+            return {"name": "riscv64-dev", "commit": {"sha": self.head, "commit": {"tree": {"sha": "d" * 40}}, "parents": []}}
         if path == f"/repos/{FORK}/actions/permissions/workflow":
             return self.defaults
         if path == f"/repos/{FORK}/actions/permissions":
@@ -82,8 +75,7 @@ class Api:
                           {"path": ".github/workflows/publish.yml", "state": "active"}]
                          if self.workflows_registered else [])
             return {"total_count": len(workflows), "workflows": workflows}
-        if path.startswith(f"/repos/{FORK}/contents/.github/workflows?ref="):
-            # The same inherited workflows on every branch and commit.
+        if path == f"/repos/{FORK}/contents/.github/workflows?ref=main":
             return [{"type": "file", "name": "wheels.yml", "path": ".github/workflows/wheels.yml"},
                     {"type": "file", "name": "publish.yml", "path": ".github/workflows/publish.yml"}]
         if path.startswith(f"/repos/{FORK}/contents/"):
@@ -107,9 +99,7 @@ class Api:
         if path == f"/repos/{UP}/forks":
             self.exists = True
             return self.fork()
-        if path == f"/repos/{FORK}/git/refs" and body["ref"] == "refs/heads/riscv64-example-base":
-            self.base = body["sha"]
-        elif path == f"/repos/{FORK}/git/refs":
+        if path == f"/repos/{FORK}/git/refs":
             self.head = body["sha"]
         if path == f"/repos/{FORK}/actions/permissions/workflow":
             self.defaults = dict(body)
@@ -141,10 +131,7 @@ class TestProvisioning(unittest.TestCase):
         outcome = provisioning.initialize(api, plan)
         self.assertEqual((outcome["status"], outcome["head_sha"], outcome["actions_read_only"]), ("provisioned", SHA_C, True))
         self.assertIn(("POST", f"/repos/{UP}/forks", {"organization": "riseproject-upstreaming", "name": "proj", "default_branch_only": True}), api.writes)
-        self.assertIn(("POST", f"/repos/{FORK}/git/refs", {"ref": "refs/heads/riscv64-example-dev", "sha": SHA_C}), api.writes)
-        # The development PR's own base branch, at the frozen base.
-        self.assertIn(("POST", f"/repos/{FORK}/git/refs", {"ref": "refs/heads/riscv64-example-base", "sha": SHA_C}), api.writes)
-        self.assertEqual(plan["base_branch"], "riscv64-example-base")
+        self.assertIn(("POST", f"/repos/{FORK}/git/refs", {"ref": "refs/heads/riscv64-dev", "sha": SHA_C}), api.writes)
         self.assertIn(".github/workflows/publish.yml", outcome["disabled_workflows"])
         self.assertIn(".github/workflows/wheels.yml", outcome["enabled_workflows"])
         self.assertFalse(any(path == f"/repos/{FORK}/actions/permissions/workflow"
@@ -173,20 +160,6 @@ class TestProvisioning(unittest.TestCase):
         api.parent = 99
         with self.assertRaises(provisioning.ProvisionError):
             provisioning.preflight(api, rec, op, policy(read_only=False))
-
-    def test_a_base_branch_away_from_the_frozen_base_is_never_reset(self):
-        rec, op = request()
-        api = Api(head=SHA_C)
-        api.base = SHA_B
-        plan = provisioning.preflight(api, rec, op, policy(read_only=False))
-        with self.assertRaises(provisioning.ProvisionError) as caught:
-            provisioning.initialize(api, plan)
-        self.assertEqual(caught.exception.failure, "branch_conflict")
-        self.assertEqual(api.writes, [])
-        # At the frozen base it is kept as it is, without a write.
-        api.base = SHA_C
-        provisioning.initialize(api, plan)
-        self.assertFalse(any(p.endswith("/git/refs") for _, p, _ in api.writes))
 
     def test_permissions_or_missing_scope_never_use_a_fallback(self):
         rec, op = request()
@@ -262,9 +235,6 @@ class StateApi(Api):
 
     def get(self, path):
         prefix = f"/repos/{CONTROL_REPO}/contents/"
-        if path == f"{prefix}.state/contributions?ref=main":
-            return [{"type": "file", "name": name.rsplit("/", 1)[1]} for name in self.state
-                    if name.startswith(".state/contributions/")]
         if path.startswith(prefix):
             data = json.dumps(self.state[path[len(prefix):].removesuffix("?ref=main")]).encode()
             return {"type": "file", "encoding": "base64", "content": base64.b64encode(data).decode()}

@@ -604,8 +604,7 @@ def _write_admission(ctx: Context) -> str | None:
 @_record("the upstream PR head is the controlled fork ref", "upstream_pr_on_controlled_ref")
 def _upstream_pr_on_controlled_ref(ctx: Context) -> str | None:
     pr, fork = ctx.record.get("upstream_pr") or {}, ctx.record.get("fork") or {}
-    if pr and pr.get("head_ref") is not None and pr.get("head_ref") == fork.get("upstream_ref") \
-            and fork.get("repository_id") is not None \
+    if pr and pr.get("head_ref") == branches.UPSTREAM_REF and fork.get("repository_id") is not None \
             and pr.get("head_repository_id") == fork.get("repository_id"):
         return None
     return "the upstream PR head is not the controlled fork ref"
@@ -1006,7 +1005,7 @@ for _guard, _name in (
     ("the reviewed series does not rebuild to the reviewed head, or the lease on the upstream branch "
      "conflicts", "upstream_branch_invalid"),
     (("a pull request is open from the upstream branch (upstream or in the fork), the development branch is "
-                 "missing, or the record names no valid pair of branches"), "upstream_branch_blocked"),
+                 "missing, or the record's development branch is not `riscv64-dev`"), "upstream_branch_blocked"),
     (lc.REWRITE_PASSED, "submission_rewrite_passed"),
     (lc.REWRITE_FAILED, "submission_rewrite_failed"),
     (lc.REWRITE_EXPIRED, "submission_rewrite_expired"),
@@ -2103,6 +2102,11 @@ RETIRED_FIELDS = ("blocked_reason",)
 # development PRs for the same review, and `submission_review_id` the accepted
 # review of a submission rewrite, which the rewrite's own review loop replaced.
 RETIRED_ANY_FIELDS = ("next_poll_at", "held_patch", "review_comments", "submission_review_id")
+# The branch fields of a fork that the contributions of its fork network
+# shared, each on branches of its own: the upstream branch and the base of the
+# development PR. Every fork now develops on `riscv64-dev` and submits from
+# `riscv64` (``branches``), into the branch named like the upstream base.
+RETIRED_FORK_FIELDS = ("upstream_ref", "base_ref")
 # The states of the separate reviews, which the review loop of the worker
 # retired, and the state each record in one goes to: the unpublished patch
 # (or the accepted rewrite) is dropped, and the task is requested again.
@@ -2130,13 +2134,11 @@ def with_defaults(record: dict) -> tuple[dict, list[str], list[str]]:
     the names added and removed. A record in a retired state of the separate
     reviews goes to the state that requests the task again, and a pending
     action of a retired kind to its replacement; both are listed as
-    ``state <name>`` and ``pending_human_action.kind <name>``. A fork
-    recorded before per-contribution branches, on `riscv64-dev`, gets the
-    upstream branch it used, `riscv64` (``fork.upstream_ref``), and the base
-    of its development PR, the fork's branch named like the upstream base
-    (``fork.base_ref``). Raises
-    ``TransitionError`` for a retired field that is set, and for such a fork
-    on another development branch."""
+    ``state <name>`` and ``pending_human_action.kind <name>``. The retired
+    branch fields of the fork (``fork.upstream_ref`` and ``fork.base_ref``,
+    from when a fork was shared) are removed: the branches are named in
+    ``branches``. Raises ``TransitionError`` for a retired field that is
+    set."""
     new = copy.deepcopy(record)
     added: list[str] = []
     removed: list[str] = []
@@ -2199,24 +2201,11 @@ def with_defaults(record: dict) -> tuple[dict, list[str], list[str]]:
         new["pending_human_action"] = dict(pending, counter=None)
         added.append("pending_human_action.counter")
     fork = new.get("fork")
-    if isinstance(fork, dict) and "upstream_ref" not in fork:
-        # A fork provisioned before per-contribution branches: development
-        # on `riscv64-dev`, upstreaming from `riscv64`. Only that pair is
-        # migrated; any other development branch fails closed.
-        if fork.get("head_ref") != branches.LEGACY_DEV_REF:
-            raise TransitionError(f"fork.head_ref is {fork.get('head_ref')!r}: only "
-                                  f"{branches.LEGACY_DEV_REF!r} is given its upstream branch")
-        fork = new["fork"] = dict(fork, upstream_ref=branches.LEGACY_UPSTREAM_REF)
-        added.append("fork.upstream_ref")
-    if isinstance(fork, dict) and "base_ref" not in fork:
-        # Its development PR targets the fork's branch named like the
-        # upstream base, which keeps that name.
-        base = (new.get("upstream") or {}).get("base_ref")
-        if not isinstance(base, str) or not base:
-            raise TransitionError("the fork has no development PR base: upstream.base_ref is "
-                                  f"{base!r}")
-        new["fork"] = dict(fork, base_ref=base)
-        added.append("fork.base_ref")
+    if isinstance(fork, dict) and set(RETIRED_FORK_FIELDS) & set(fork):
+        # The branches of a shared fork: every fork develops on
+        # `riscv64-dev` and submits from `riscv64` (``branches``).
+        new["fork"] = {k: v for k, v in fork.items() if k not in RETIRED_FORK_FIELDS}
+        removed.extend(f"fork.{name}" for name in RETIRED_FORK_FIELDS if name in fork)
     work = new.get("active_task")
     if isinstance(work, dict):
         work = new["active_task"] = dict(work)
@@ -2838,17 +2827,6 @@ def refund_clarification(record: dict, events: list[dict], refunded_before: set[
         facts["refresh_returned"] = True
         facts["refresh_event"] = refresh
     return new, facts
-
-
-def provisioning_resumed(record: dict) -> dict:
-    """``record`` back in `provisioning.idle` with no pending action: the
-    record migration of a contribution whose provisioning stopped on a fork
-    of its own fork network, before forks were shared
-    (`state.migrate_shared_fork_resume`). Nothing else changes; the caller
-    checks the invariants of the result."""
-    new = copy.deepcopy(record)
-    new.update(activity="idle", pending_human_action=None)
-    return new
 
 
 def release_observation_resumed(record: dict) -> dict:

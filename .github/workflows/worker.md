@@ -1268,12 +1268,10 @@ the same.
    removing `if: github.repository == 'owner/repo'`) go in a separate commit
    whose subject starts with `{debug}`. Never when `upstream_facing` is true.
    Debug commits enable validation only, never publication or secrets.
-   Development CI runs on the automatically opened same-fork PR from the
-   development branch to the frozen base. If the existing workflow already has a
-   `pull_request` trigger covering that base, do not add a `push` trigger for the
-   development branch or any other fork-only trigger. Never name a branch of the
-   fork in a workflow: the fork is shared by every contribution of its fork
-   network, each on its own branches. Never change unrelated event-dependent behavior,
+   Development CI runs on the automatically opened same-fork PR from
+   `riscv64-dev` to the frozen base. If the existing workflow already has a
+   `pull_request` trigger covering that base, do not add `push: riscv64-dev` or
+   any other fork-only trigger. Never change unrelated event-dependent behavior,
    upload conditions, artifact retention or release behavior solely to make fork
    validation produce extra evidence. In particular, do not broaden conditions
    such as `inputs.upload`, add `github.event_name == 'push'`, or otherwise alter

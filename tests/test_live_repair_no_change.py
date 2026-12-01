@@ -59,14 +59,11 @@ DISPATCHERS = [
 
 
 def load(name):
-    """A fixture; a record of it develops on `riscv64-dev` and upstreams from
-    `riscv64`, like every record provisioned before per-contribution
-    branches (the fixture predates the branch split)."""
+    """A fixture; a record of it develops on `riscv64-dev`, like every record
+    the pipeline processes (the fixture predates the branch split)."""
     value = json.loads((FIXTURE / name).read_text())
     if isinstance(value, dict) and isinstance(value.get("fork"), dict):
         value["fork"]["head_ref"] = "riscv64-dev"
-        value["fork"]["upstream_ref"] = "riscv64"
-        value["fork"]["base_ref"] = value["upstream"]["base_ref"]
         # The fixture is a record as committed before the task rename.
         value = engine.with_current_names(value)[0]
     return value

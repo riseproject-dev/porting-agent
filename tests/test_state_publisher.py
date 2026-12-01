@@ -450,20 +450,18 @@ class TestPublisherValidation(unittest.TestCase):
                             for p in self.validate(orphan, history="rewrite").problems))
 
     def test_lease(self):
-        args = publisher.lease_refspec("1" * 40, "2" * 40, "riscv64-dev")
+        args = publisher.lease_refspec("1" * 40, "2" * 40)
         self.assertEqual(args[0], "--force-with-lease=refs/heads/riscv64-dev:" + "2" * 40)
-        # Only a contribution branch is published, never a project branch.
-        for ref in ("main", "riscv64/x", "Riscv64-dev", "riscv64--dev"):
-            with self.subTest(ref=ref), self.assertRaises(ValueError):
-                publisher.lease_refspec("1" * 40, "2" * 40, ref=ref)
         with self.assertRaises(ValueError):
-            publisher.lease_refspec("1" * 40, "", "riscv64-dev")
-        # Only the handoff creates a branch, the upstream branch, with a
-        # lease that it does not exist; a publication never creates one.
-        self.assertEqual(publisher.lease_refspec("1" * 40, None, "riscv64", create=True),
+            publisher.lease_refspec("1" * 40, "2" * 40, ref="main")
+        with self.assertRaises(ValueError):
+            publisher.lease_refspec("1" * 40, "")
+        # Only the upstream branch is created, with a lease that it does not
+        # exist; the development branch is never created by a publication.
+        self.assertEqual(publisher.lease_refspec("1" * 40, None, "riscv64"),
                          ["--force-with-lease=refs/heads/riscv64:", "1" * 40 + ":refs/heads/riscv64"])
         with self.assertRaises(ValueError):
-            publisher.lease_refspec("1" * 40, None, "riscv64-dev")
+            publisher.lease_refspec("1" * 40, None)
 
     def test_safe_env_ignores_user_config(self):
         env = publisher.safe_env()

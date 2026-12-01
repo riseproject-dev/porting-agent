@@ -5,9 +5,7 @@ what it is: the receipt, the event, the operation, and the status entry.
 
 The live case is ``example-org--widget/6``: ``riseproject-upstreaming/widget`` is
 a fork of ``sample-dev/widget`` (``sample-dev--widget/3``), not of the upstream
-(``tests/fixtures/live-widget-fork-clash``, as committed). A fork of the same
-fork network is now shared, so that case is no clash any more; a receipt of
-it from before is still folded and worded."""
+(``tests/fixtures/live-widget-fork-clash``, as committed)."""
 
 from __future__ import annotations
 
@@ -52,10 +50,9 @@ def read(**kwargs) -> dict:
             "parent": repo("sample-dev/widget", OTHER_ID), "source": repo(UP, UP_ID)} | kwargs
 
 
-SHARED = read()
 CASES = {
     "not_a_fork": read(fork=False, parent=None, source=None),
-    "same_network": SHARED,
+    "same_network": read(),
     "other_network": read(parent=repo("someone/widget", 7), source=repo("origin/widget", 5)),
     "archived": read(parent=repo(UP, UP_ID), source=None, archived=True),
     "id_changed": read(parent=repo(UP, UP_ID), source=None),
@@ -63,12 +60,6 @@ CASES = {
 
 
 def failure(fork: dict, **kwargs) -> provisioning.ProvisionError:
-    if fork is SHARED:
-        # The receipt of a same-network fork from before forks were shared.
-        return provisioning.ProvisionError(
-            "fork identity/network is not the approved upstream", failure="fork_mismatch",
-            clash=provisioning.clean_clash({"case": "same_network", "fork": FORK,
-                                            "parent": fork["parent"], "source": fork["source"]}))
     try:
         provisioning.check_fork(fork, plan(**kwargs))
     except provisioning.ProvisionError as error:
@@ -97,16 +88,13 @@ class TestReceipt(unittest.TestCase):
         self.assertEqual(self.clash("archived"), {"case": "archived", "fork": FORK, "parent": UP})
         self.assertEqual(self.clash("id_changed"), {"case": "id_changed", "fork": FORK, "parent": UP})
 
-    def test_a_fork_of_the_same_network_is_shared(self):
-        provisioning.check_fork(SHARED, plan(fork_id=1469259163))
-        self.assertTrue(provisioning.shared(SHARED, plan()))
+    def test_a_parent_in_the_upstreams_own_network_is_the_same_network(self):
         # The upstream is itself a fork: its network root is not its own id.
         fork = read(parent=repo("sample-dev/widget", OTHER_ID), source=repo("root/widget", 5))
-        provisioning.check_fork(fork, plan(network_id=5))
+        self.assertEqual(failure(fork, network_id=5).clash["case"], "same_network")
         self.assertEqual(failure(fork).clash["case"], "other_network")
-        # An archived fork of the network, or one that is no fork, is never shared.
-        self.assertEqual(failure(read(archived=True)).clash["case"], "archived")
-        self.assertFalse(provisioning.shared(read(fork=False), plan()))
+        # A fork of the same network is never shared: it stops for a human.
+        self.assertEqual(failure(read()).clash["case"], "same_network")
 
     def test_the_approved_fork_is_accepted(self):
         provisioning.check_fork(read(parent=repo(UP, UP_ID)), plan(fork_id=1469259163))
@@ -180,10 +168,9 @@ class TestFolded(unittest.TestCase):
         self.assertIn(f"[`{UP}`](https://github.com/{UP})", text)
         self.assertIn("GitHub allows only one fork per network in the organization", text)
         self.assertIn("sample-dev--widget/3", text)
-        # A receipt of the clash from before forks were shared: the record
-        # migration resumes provisioning, nothing is asked of anyone.
-        self.assertIn("Nothing to do", text)
-        self.assertIn("provisioning restarts by itself", text)
+        self.assertIn("Decide which contribution keeps the fork", text)
+        self.assertIn("`/upstreaming resume", text)
+        self.assertIn("`/upstreaming park", text)
         self.assertEqual(len([x for x in text.split("\n") if x.startswith("- ")]), 2)
         self.assertEqual(comment_links.linkify(text), text)
         self.assertIn("Observed:", render(staged))

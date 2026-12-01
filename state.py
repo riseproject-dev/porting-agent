@@ -32,7 +32,6 @@ from datetime import datetime
 from pathlib import Path
 from typing import Any
 
-import branches
 import engine
 import lifecycle
 import recovery
@@ -1007,84 +1006,6 @@ def migrate_release_resume(record: dict, *, now: str) -> tuple[dict, dict]:
     return new, event
 
 
-# --------------------------------------------------------------------------
-# Provisioning on a shared fork
-#
-# A fork of the fork organization is shared by the contributions of its fork
-# network, each on branches of its own (``branches``). Before that, an existing
-# fork of another repository of the upstream's network failed the provisioning
-# as a clash (`fork_mismatch`, case `same_network`), and the contribution took
-# `require_provisioning_intervention` with the pending action
-# `provisioning_operation_failed`. The record migration returns such a record
-# to `provisioning.idle` with the action cleared, so the next tick provisions
-# it on the shared fork with branches of its own. The failure is the newest
-# `fork_provision` operation of the record's revision, failed with
-# `fork_mismatch`: one that recorded its clash qualifies only for the case
-# `same_network`, and one that recorded none only when it targeted the
-# branch every contribution once shared (`riscv64-dev`), since its clash was
-# read before the case was recorded; the provisioning reads the fork again
-# and stops again for a clash that is no shared fork. A move rather than the
-# resume command, as for the release migration: no human decided it, and the
-# revision is kept. No launch is refunded: launches are counted on the
-# operation, and the next provisioning is a new operation.
-
-SHARED_FORK_MIGRATION = "shared-fork"
-SHARED_FORK_MIGRATED = "record_provisioning_resumed"
-
-
-def shared_fork_failure(record: Any, operations) -> dict | None:
-    """The failed provisioning of ``record`` that only a shared fork clashed
-    with, when the record waits in `provisioning.waiting_human` for it, else
-    ``None``."""
-    if not isinstance(record, dict) or record.get("phase") != "provisioning" \
-            or record.get("activity") != "waiting_human" or record.get("paused") \
-            or record.get("fork") is not None or record.get("active_operation_id") \
-            or (record.get("pending_human_action") or {}).get("kind") \
-            != "provisioning_operation_failed":
-        return None
-    ops = [op for op in operations if isinstance(op, dict) and op.get("kind") == "fork_provision"
-           and op.get("contribution_id") == record.get("contribution_id")
-           and op.get("revision") == record.get("revision")]
-    if not ops:
-        return None
-    op = max(ops, key=lambda o: (str(o.get("updated_at") or ""), str(o.get("operation_id"))))
-    ids = op.get("external_ids") or {}
-    if op.get("status") != "failed" or ids.get("provision_failure") != "fork_mismatch":
-        return None
-    clash = ids.get("provision_clash")
-    if clash is not None:
-        try:
-            case = json.loads(clash).get("case") if isinstance(clash, str) else None
-        except (json.JSONDecodeError, AttributeError):
-            return None
-        return op if case == "same_network" else None
-    return op if (op.get("target") or {}).get("ref") == branches.LEGACY_DEV_REF else None
-
-
-def migrate_shared_fork_resume(record: dict, operations, *, now: str) -> tuple[dict, dict]:
-    """The record back in `provisioning.idle` with no pending action, and its
-    event. Raises ``StateError`` when the record does not wait for such a
-    failure, or when the result violates the schema or the table."""
-    op = shared_fork_failure(record, operations)
-    if op is None:
-        raise StateError("the record needs no shared fork migration")
-    new = engine.provisioning_resumed(record)
-    new["updated_at"] = now
-    errors = schemas.errors("contribution", new)
-    if errors:
-        raise StateError("no reviewed shared fork migration for this record: " + "; ".join(errors[:5]))
-    problem = engine.state_problem(new)
-    if problem:
-        raise StateError(f"no reviewed shared fork migration for this record: {problem}")
-    event = lifecycle._event(record, new, SHARED_FORK_MIGRATED, "migration", SHARED_FORK_MIGRATION,
-                             now, False)
-    event["details"] = {"from_state": engine.state_key(record), "to_state": engine.state_key(new),
-                        "pending_human_action": record["pending_human_action"]["kind"],
-                        "operation": op["operation_id"]}
-    schemas.validate("event", event)
-    return new, event
-
-
 def _awaits_migration(path: str, record: Any) -> bool:
     """Whether a committed state file is in a shape the record migrations
     rewrite."""
@@ -1128,7 +1049,6 @@ def _pending_record_migrations(root: Path, policy: dict, *, now: str | None = No
     the state."""
     root = Path(root)
     contributions = _read_kind(root, "contributions")
-    operations = [record for _rel, record in _read_kind(root, "operations")]
     renamed: dict[str, list[tuple[str, str, dict]]] = {}
     evidence_of: dict[str, list[str]] = {}
     projects_of: dict[str, list[str]] = {}
@@ -1187,12 +1107,6 @@ def _pending_record_migrations(root: Path, policy: dict, *, now: str | None = No
                     raise StateError("; ".join(errors[:5]))
             if needs_release_resume(current):
                 current, event = migrate_release_resume(current, now=stamp)
-                pending = [entry for entry in pending
-                           if not (entry[0] == rel and entry[1] == "contributions")]
-                pending.append((rel, "contributions", current))
-                pending.append(("", "events", event))
-            if shared_fork_failure(current, operations) is not None:
-                current, event = migrate_shared_fork_resume(current, operations, now=stamp)
                 pending = [entry for entry in pending
                            if not (entry[0] == rel and entry[1] == "contributions")]
                 pending.append((rel, "contributions", current))

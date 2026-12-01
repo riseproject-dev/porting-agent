@@ -29,8 +29,8 @@ Two paths use it, and no workflow of its own:
   token, and with the check at the head of ``main`` immediately before the
   request, ``handoff.unchanged_on_main``), and the reconciler reads the new
   attempt back before it closes the operation. In handoff the operation reruns CI on the clean head on
-  the upstream branch (or on the approved candidate head on the development
-  branch when the reviewed series has its tree, ``handoff.ci_head``).
+  ``riscv64`` (or on the approved candidate head on ``riscv64-dev`` when
+  the reviewed series has its tree, ``handoff.ci_head``).
 
     python -m ci_rerun preflight --record R --task T --proposal P --out O
     python -m ci_rerun publish --record R --task T --out O
@@ -54,7 +54,6 @@ import urllib.request
 from pathlib import Path
 from typing import Any, Callable, Iterable
 
-import branches
 import ci_evidence
 import collect
 import engine
@@ -63,6 +62,7 @@ import lifecycle
 import recovery
 import schemas
 import state
+from branches import DEV_REF, UPSTREAM_REF
 from common import CONTROL_REPO, FORK_ORG, contribution_file_id
 
 # The states whose CI observation reruns interrupted jobs
@@ -269,14 +269,13 @@ def marker_runs(op: dict) -> list[dict]:
             for run, attempt in (part.split("@") for part in match.group(1).split(","))]
 
 
-def target_ref(record: dict, head: str) -> str | None:
-    """The branch the CI of ``head`` runs on, as the record names it: the
-    upstream branch for the clean head in handoff, else the development
-    branch (the development head, or the approved candidate head whose tree
-    the clean head has)."""
+def target_ref(record: dict, head: str) -> str:
+    """The branch the CI of ``head`` runs on: ``riscv64`` for the clean head
+    in handoff, else ``riscv64-dev`` (the development head, or the approved
+    candidate head whose tree the clean head has)."""
     if record.get("phase") == "handoff" and head == record.get("clean_head_sha"):
-        return branches.upstream_ref(record)
-    return branches.dev_ref(record)
+        return UPSTREAM_REF
+    return DEV_REF
 
 
 def expected_head(record: dict, evidence: dict) -> str | None:
@@ -295,10 +294,9 @@ def expected_head(record: dict, evidence: dict) -> str | None:
 
 
 def operation(record: dict, head: str, runs: list[dict], reason_ids: list[str], policy: dict,
-              now: str, *, ref: str | None = None) -> dict:
+              now: str, *, ref: str = DEV_REF) -> dict:
     """The planned ``ci_rerun`` operation of ``runs`` on ``head`` of the
-    record's fork, on the branch ``ref`` (by default the record's
-    development branch)."""
+    record's fork, on the branch ``ref``."""
     if not runs:
         raise RerunError("a rerun names at least one run")
     fork = record["fork"]
@@ -306,7 +304,7 @@ def operation(record: dict, head: str, runs: list[dict], reason_ids: list[str], 
         contribution_id=record["contribution_id"], revision=record["revision"], kind="ci_rerun",
         policy_version=policy["policy_version"], reason_ids=reason_ids,
         target={"repository": fork["name"], "repository_id": fork.get("repository_id"),
-                "ref": ref or branches.dev_ref(record), "expected_head": head},
+                "ref": ref, "expected_head": head},
         proposed={"marker": marker(runs)}, now=now)
 
 
@@ -541,7 +539,7 @@ def load_request(root: Path, operation_id: str, policy: dict, *,
         if not head or op["target"].get("expected_head") != head \
                 or op["target"].get("ref") != target_ref(record, head):
             raise RerunError("CI rerun target is not CI on the clean head")
-    elif op["target"].get("ref") is None or op["target"].get("ref") != branches.dev_ref(record):
+    elif op["target"].get("ref") != DEV_REF:
         raise RerunError("CI rerun target does not match the recorded fork")
     marker_runs(op)
     return record, op
@@ -554,10 +552,9 @@ def run_operation(root: Path, operation_id: str, api: Api, policy: dict, run_id:
     """Execute a planned ``ci_rerun`` operation and return its receipt.
 
     The stale fence before the request: in development the development head
-    is the recorded head and the development branch still resolves to it; in
-    handoff the upstream branch still resolves to the clean head (the guard
-    of the observation), and a moved development branch does not block it.
-    Every run
+    is the recorded head and ``riscv64-dev`` still resolves to it; in
+    handoff ``riscv64`` still resolves to the clean head (the guard of the
+    observation), and a moved ``riscv64-dev`` does not block it. Every run
     is read on the expected head before it is rerun (``request``).
     ``final_check(record, op)`` runs immediately before the request: in
     handoff the CLI passes ``handoff.unchanged_on_main``, which raises
@@ -574,13 +571,13 @@ def run_operation(root: Path, operation_id: str, api: Api, policy: dict, run_id:
         return base | {"status": "stale", "runs": []}
     repo = collect.repository(api, fork)
     if repo["id"] != op["target"]["repository_id"] \
-            or not collect.in_upstream_network(api, repo, record["upstream"]):
+            or repo.get("parent_id") != record["upstream"]["repository_id"]:
         raise RerunError("fork identity changed")
     if phase == "handoff":
-        observed = collect.branch_head(api, fork, branches.upstream_ref(record))
+        observed = collect.branch_head(api, fork, UPSTREAM_REF)
         fence = record["clean_head_sha"]
     else:
-        observed = collect.branch_head(api, fork, branches.dev_ref(record))
+        observed = collect.branch_head(api, fork, DEV_REF)
         fence = head
     if not observed or observed["head"] != fence:
         return base | {"status": "stale", "runs": []}

@@ -36,7 +36,7 @@ LONG_AGO = (datetime.fromisoformat(NOW) - timedelta(days=40)).isoformat()
 
 # A value for every field a row sets without stating its value.
 SAMPLE = {
-    "fork": {"repository_id": 2, "name": "riseproject-upstreaming/proj", "head_ref": "riscv64-dev", "upstream_ref": "riscv64", "base_ref": "main",
+    "fork": {"repository_id": 2, "name": "riseproject-upstreaming/proj", "head_ref": "riscv64-dev",
              "head_sha": SHA_A, "pr_number": None},
     "fork.head_sha": SHA_B,
     "fork.pr_number": 4,
@@ -1411,8 +1411,7 @@ class TestSingleWritePath(unittest.TestCase):
         self.assertEqual(lc.publication_check(rec, **args), "ref 'riscv64' is not 'riscv64-dev'")
         legacy = dict(rec, fork=dict(rec["fork"], head_ref="riscv64"))
         self.assertEqual(lc.publication_check(legacy, **dict(args, ref="riscv64-dev")),
-                         "the record's development branch 'riscv64' is not the upstream branch "
-                         "'riscv64' with '-dev'")
+                         "the recorded development branch is not 'riscv64-dev'")
 
     def test_the_publication_check_always_compares_the_task_id(self):
         rec, identity = holding_task(contribution(activity="agent_running"))

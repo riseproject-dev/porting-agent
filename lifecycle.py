@@ -64,16 +64,15 @@ def _event(before: dict, after: dict, kind: str, cause_type: str, cause_id: str 
 # Publication guard
 
 
-def work_ref(record: dict) -> str | None:
-    """The fork branch an automated writer of the record's phase writes, as
-    the record names it (``branches``): the development branch
-    (`fork.head_ref`) before the submission, and the branch of the upstream
-    pull request (`fork.upstream_ref`) from it on. In the handoff phase only
-    ``handoff.building_upstream_branch`` writes it. ``None`` for a record
-    that names no fork."""
+def work_ref(record: dict) -> str:
+    """The fork branch an automated writer of the record's phase writes
+    (``branches``): the development branch ``riscv64-dev`` before the
+    submission, and ``riscv64``, the branch of the upstream pull request,
+    from it on. In the handoff phase only ``handoff.building_upstream_branch``
+    writes it."""
     if record.get("phase") in ("handoff", "upstream_review"):
-        return branches.upstream_ref(record)
-    return branches.dev_ref(record)
+        return branches.UPSTREAM_REF
+    return branches.DEV_REF
 
 
 def recorded_head(record: dict) -> str | None:
@@ -109,13 +108,12 @@ def publication_check(record: dict, *, expected_revision: int, expected_head: st
         return f"state {record['phase']}.{record['activity']} does not permit fork writes"
     if record.get("paused"):
         return "paused"
-    fork = record.get("fork") or {}
-    problem = branches.problem(fork)
-    if problem:
-        return problem
     expected_ref = work_ref(record)
     if ref != expected_ref:
         return f"ref {ref!r} is not {expected_ref!r}"
+    fork = record.get("fork") or {}
+    if expected_ref == branches.DEV_REF and branches.problem(fork):
+        return f"the recorded development branch is not {branches.DEV_REF!r}"
     if repository != fork.get("name"):
         return "repository is not the recorded contribution fork"
     if int(record.get("generation", 0)) != expected_generation:
@@ -1676,7 +1674,7 @@ LIFECYCLE: dict[str, State] = {
             ("require_branch_intervention", "handoff.waiting_human"): Transition(
                 _P, None,
                 (("a pull request is open from the upstream branch (upstream or in the fork), the development branch is "
-                 "missing, or the record names no valid pair of branches"),),
+                 "missing, or the record's development branch is not `riscv64-dev`"),),
                 _E(sets=("pending_human_action=upstream_branch_blocked",)),
                 description="The upstream branch is left as it is and the reason is recorded: a human "
                             "closes the pull request, restores the development branch, or decides "

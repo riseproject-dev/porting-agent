@@ -1031,7 +1031,7 @@ class TestCleanHeadCiDispatch(unittest.TestCase):
             return {"workflow_runs": [dict(r) for r in self.runs]}
 
     def go(self, api, dispatch=None):
-        return handoff.dispatch_clean_head_ci(api, fork=self.FORK, ref="riscv64", head=CLEAN,
+        return handoff.dispatch_clean_head_ci(api, fork=self.FORK, head=CLEAN,
                                               workflow_path=self.PATH, dispatch=dispatch,
                                               wait=lambda _s: None, readbacks=2)
 
@@ -1072,7 +1072,7 @@ class TestCleanHeadCiDispatch(unittest.TestCase):
         out = self.go(self.Api("on: pull_request\n"), lambda *_a: self.fail("dispatched"))
         self.assertEqual(out["ci_dispatch"], handoff.UNSUPPORTED)
         self.assertEqual(handoff.dispatch_clean_head_ci(
-            self.Api(""), fork=self.FORK, ref="riscv64", head=CLEAN, workflow_path=None,
+            self.Api(""), fork=self.FORK, head=CLEAN, workflow_path=None,
             dispatch=None)["ci_dispatch"], handoff.UNSUPPORTED)
         with self.assertRaisesRegex(handoff.HandoffError, "no run"):
             self.go(self.Api("on: workflow_dispatch\n"), lambda *_a: None)
@@ -2819,10 +2819,9 @@ class TestUpstreamBranchWithGit(unittest.TestCase):
         # The record names another development branch.
         path = next((state / ".state/contributions").iterdir())
         record = json.loads(path.read_text())
-        record["fork"]["head_ref"] = "riscv64-x-dev"
+        record["fork"]["head_ref"] = "riscv64"
         path.write_text(canonical_json(record))
-        with self.assertRaisesRegex(handoff.HandoffBlocked,
-                                    "'riscv64-x-dev' is not the upstream branch 'riscv64'"):
+        with self.assertRaisesRegex(handoff.HandoffBlocked, "development branch is 'riscv64'"):
             self.build(state, op, mbox)
         self.assertIsNone(self.branch())
         # Each refusal is a receipt that fires `require_branch_intervention`.
@@ -2911,7 +2910,7 @@ class TestUpstreamBranchWithGit(unittest.TestCase):
             if len(checks) == 2:
                 refuse()
 
-        def fake_dispatch_ci(_api, *, fork, ref, head, workflow_path, dispatch):
+        def fake_dispatch_ci(_api, *, fork, head, workflow_path, dispatch):
             # A dispatch is really made.
             dispatch(f"/repos/{fork}/actions/workflows/build.yml/dispatches",
                      {"ref": "refs/heads/riscv64"})

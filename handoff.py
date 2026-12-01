@@ -5,7 +5,7 @@ package.
 
 `/upstreaming submit-upstream` (``submit_upstream``) authorizes the review of
 the exact candidate head and a deterministic preparation. Development
-happens on the development branch; nothing here changes it, and the development PR
+happens on ``riscv64-dev``; nothing here changes it, and the development PR
 is never closed. After the submission rewrite task, which reviews its own
 series, and its trusted check (``submission``,
 ``accept_submission_rewrite``), two states of the lifecycle
@@ -14,12 +14,12 @@ table run one remote operation each, through the trusted workflow
 
 * ``handoff.building_upstream_branch``, operation kind ``upstream_branch``:
   the reviewed series is rebuilt on the frozen base and checked again, and
-  the upstream branch is created at its head, or replaced under an exact-head lease,
+  ``riscv64`` is created at its head, or replaced under an exact-head lease,
   never while an upstream PR is open from it, and read back.
 * ``handoff.preparing_submission``, kind ``submission_comment``: one
   App-authored tracking-issue comment carries the submission package (the
   reviewed title and description, and a prefilled compare link from
-  the upstream branch) and is read back. It is posted only while the upstream branch still
+  ``riscv64``) and is read back. It is posted only while ``riscv64`` still
   resolves to the clean head; a moved branch returns the contribution to
   development (``return_for_repair``).
 
@@ -59,12 +59,12 @@ import urllib.parse
 from pathlib import Path
 from typing import Any, Callable
 
-import branches
 import collect
 import isolation
 import lifecycle
 import recovery
 import schemas
+from branches import DEV_REF, UPSTREAM_REF
 from common import (
     CONTROL_REPO,
     DEBUG_PREFIX,
@@ -93,12 +93,12 @@ CONFIRM_FACTS = {
     "submission_comment": "submission_package_read_back",
 }
 # A reviewed series that does not rebuild to the reviewed head, or a lease on
-# the upstream branch that conflicts, returns to development (`return_for_repair`); an
-# upstream PR open from the upstream branch waits for a human
+# `riscv64` that conflicts, returns to development (`return_for_repair`); an
+# upstream PR open from `riscv64` waits for a human
 # (`require_branch_intervention`).
 INVALID_FACT = "upstream_branch_invalid"
 BLOCKED_FACT = "upstream_branch_blocked"
-# A package that is not posted because the upstream branch does not resolve to the clean
+# A package that is not posted because `riscv64` does not resolve to the clean
 # head returns to development too (`return_for_repair`).
 MOVED_FACT = "clean_head_moved"
 # Failure classes a receipt may report.
@@ -134,19 +134,19 @@ class HandoffError(RuntimeError):
 
 class HandoffInvalid(HandoffError):
     """The reviewed series does not rebuild to the reviewed head, or the lease
-    on the upstream branch conflicts: the contribution returns to development."""
+    on `riscv64` conflicts: the contribution returns to development."""
 
 
 class HandoffMoved(HandoffError):
-    """The upstream branch of the fork does not resolve to the clean head before the
+    """`riscv64` of the fork does not resolve to the clean head before the
     package is posted: nothing is posted, and the contribution returns to
     development."""
 
 
 class HandoffBlocked(HandoffError):
-    """The upstream branch may not be written: a pull request is open from it (upstream
-    or in the fork), the development branch is missing, or the record names no valid
-    pair of branches. It is not written, and a human decides."""
+    """`riscv64` may not be written: a pull request is open from it (upstream
+    or in the fork), `riscv64-dev` is missing, or the record does not develop
+    on `riscv64-dev`. It is not written, and a human decides."""
 
 
 class HandoffRefused(RuntimeError):
@@ -290,7 +290,7 @@ def plan_attempt(record: dict, operations: dict, *, policy: dict, now: str,
                  kind: str | None = None, evidence: dict | None = None) -> dict:
     """``record_intent`` of the next attempt of the operation the record's
     handoff state runs (or of ``kind``). ``evidence`` holds the accepted
-    submission rewrite that the build of the upstream branch writes."""
+    submission rewrite that the build of `riscv64` writes."""
     state = f"{record['phase']}.{record['activity']}"
     kind = kind or KINDS[state]
     approval = record.get("handoff_approval")
@@ -308,10 +308,9 @@ def plan_attempt(record: dict, operations: dict, *, policy: dict, now: str,
         review = accepted_rewrite(record, evidence or {})
         data = review["data"]
         # The candidate head the rewrite was made from is the approved head of
-        # the development branch; the operation writes the upstream branch only.
+        # `riscv64-dev`; the operation writes `riscv64` only.
         target = {"repository": fork["name"], "repository_id": fork["repository_id"],
-                  "ref": fork["upstream_ref"], "expected_head": approval["head"],
-                  "base_sha": base_sha}
+                  "ref": UPSTREAM_REF, "expected_head": approval["head"], "base_sha": base_sha}
         proposed = {"commit": data["head"], "tree": data["clean_tree"],
                     "content_digest": data["series_digest"],
                     "marker": f"upstream-branch:{record['contribution_id']}:r{approval['revision']}"}
@@ -446,7 +445,7 @@ def compare_url(record: dict, *, title: str | None = None, body: str | None = No
     fork_owner = record["fork"]["name"].split("/", 1)[0]
     base = urllib.parse.quote(record["upstream"]["base_ref"], safe="/")
     url = (f"https://github.com/{record['upstream']['full_name']}/compare/{base}..."
-           f"{fork_owner}:{urllib.parse.quote(record['fork']['upstream_ref'], safe='/')}")
+           f"{fork_owner}:{urllib.parse.quote(UPSTREAM_REF, safe='/')}")
     if title is None:
         return url
     query = "quick_pull=1&title=" + urllib.parse.quote(title, safe="")
@@ -486,7 +485,7 @@ def _fit_files(template: str, files: list[str]) -> str:
 
 def build_package(record: dict, *, plan: dict, ci: dict, review: dict, commits: list[dict],
                   files: list[str], operation_id: str, retract_revision: int | None = None) -> dict:
-    """The submission package for the record's clean head of the upstream branch.
+    """The submission package for the record's clean head of `riscv64`.
 
     ``review`` is the accepted submission rewrite: its title and description
     were written after the project's pull request template and contributing
@@ -576,8 +575,8 @@ def build_package(record: dict, *, plan: dict, ci: dict, review: dict, commits: 
         f"- Upstream repository: {_code(upstream)} (id {_code(record['upstream'].get('repository_id'), 20)}), "
         f"base {_code(base)}",
         f"- Source: {_code(fork)} (id {_code(record['fork'].get('repository_id'), 20)}), "
-        f"branch `{record['fork']['upstream_ref']}`, built from the reviewed series of the "
-        f"approved head `{approval['head']}` of `{record['fork']['head_ref']}`"
+        f"branch `{UPSTREAM_REF}`, built from the reviewed series of the approved head "
+        f"`{approval['head']}` of `riscv64-dev`"
         + (f" (development PR #{int(dev)}, which stays open)" if isinstance(dev, int) else ""),
         f"- Exact head: `{head}`",
         _FILES_LINE,
@@ -605,8 +604,7 @@ def build_package(record: dict, *, plan: dict, ci: dict, review: dict, commits: 
                      "does not change: if the project expects a change there, withdraw the package.")
     lines.append("- If your account cannot open this pull request, another human who may post "
                  "`/upstreaming` commands here can open it from this package, but only "
-                 f"{_code(fork)} `{record['fork']['upstream_ref']}` at the exact head is verified. "
-                 "Steps outside the "
+                 f"{_code(fork)} `{UPSTREAM_REF}` at the exact head is verified. Steps outside the "
                  "series (such as signing a CLA) are yours to do before you submit.")
     lines += [
         "- **Contribution policy** (from the verified plan):",
@@ -656,9 +654,8 @@ def pull_mismatch(record: dict, pr: dict, authority, base_ref: str | None = None
         return f"#{pr.get('number')} targets the base {pr.get('base_ref')!r}, not {base!r}"
     if pr.get("head_repository_id") != fork.get("repository_id"):
         return f"#{pr.get('number')} is not from the contribution fork"
-    if pr.get("head_ref") is None or pr.get("head_ref") != fork.get("upstream_ref"):
-        return (f"#{pr.get('number')} is from the branch {pr.get('head_ref')!r}, "
-                f"not {fork.get('upstream_ref')!r}")
+    if pr.get("head_ref") != UPSTREAM_REF:
+        return f"#{pr.get('number')} is from the branch {pr.get('head_ref')!r}, not {UPSTREAM_REF!r}"
     if pr.get("head_sha") != record.get("clean_head_sha"):
         return f"#{pr.get('number')} is at the head {pr.get('head_sha')}, not the clean head"
     user = pr.get("user") or {}
@@ -715,7 +712,7 @@ def mismatch_text(observed_head: str | None, record: dict, rejected: list[str],
     """What the reminder states when the observation does not match."""
     notes = []
     if observed_head != record.get("clean_head_sha"):
-        notes.append(f"the branch `{branches.upstream_ref(record)}` resolves to `{observed_head}`, not the "
+        notes.append(f"the branch `{UPSTREAM_REF}` resolves to `{observed_head}`, not the "
                      "requested head")
     notes += rejected[:5]
     if ambiguous > 1:
@@ -764,7 +761,7 @@ def fail_attempt(record: dict, op: dict, *, policy: dict, now: str, failure: str
     """Close a failed attempt (``begin_effect`` when it is still ``planned``,
     then ``record_failure``) and fire the one row of its state: the retry
     row within the budget, the exhaustion row at its limit, or, for a build of
-    the upstream branch that is ``invalid``, ``return_for_repair``, and for one that is
+    `riscv64` that is ``invalid``, ``return_for_repair``, and for one that is
     ``blocked``, ``require_branch_intervention``, and for a package attempt
     that is ``moved``, ``return_for_repair`` (``SPECIAL_FACTS``; any other
     class is an infrastructure failure). ``details`` are added to the details
@@ -798,14 +795,14 @@ ABSENT = "absent"
 
 
 def upstream_branch_at(api: collect.Api, record: dict) -> str:
-    """What the upstream branch of the recorded fork resolves to: its head, or
+    """What `riscv64` of the recorded fork resolves to: its head, or
     ``ABSENT`` when the fork is read under its recorded id and has no branch
     of that name (deleted or renamed). Raises ``collect.CollectError`` when
     neither is established, so a failed read is never taken for a moved
     branch."""
     fork = record["fork"]
     try:
-        head = collect.branch_head(api, fork["name"], fork["upstream_ref"])
+        head = collect.branch_head(api, fork["name"], UPSTREAM_REF)
     except collect.BranchRenamed:
         return ABSENT
     if head is not None:
@@ -816,7 +813,7 @@ def upstream_branch_at(api: collect.Api, record: dict) -> str:
 
 
 def moved_readback(api: collect.Api, record: dict) -> str | None:
-    """The independent readback of a receipt that reports the upstream branch moved:
+    """The independent readback of a receipt that reports `riscv64` moved:
     what the branch resolves to when that is not the clean head, else
     ``None`` (the branch is at the clean head again, or cannot be read)."""
     try:
@@ -831,7 +828,7 @@ def readback(api: collect.Api, record: dict, op: dict, receipt: dict,
     """Read back what a confirmed receipt reports. Returns the external ids,
     the values of the fields the confirm row sets, and a detail, or the
     reason the readback does not match. ``evidence`` holds the accepted
-    submission rewrite whose series the upstream branch must be."""
+    submission rewrite whose series `riscv64` must be."""
     evidence = evidence or {}
     kind, target = op["kind"], op["target"]
     run = {"handoff_run_id": str(receipt.get("run_id") or "")}
@@ -840,12 +837,9 @@ def readback(api: collect.Api, record: dict, op: dict, receipt: dict,
         proposed = op.get("proposed") or {}
         if not isinstance(clean, str) or not _SHA.match(clean) or clean != proposed.get("commit"):
             return "the receipt names another head than the reviewed one"
-        ref = target.get("ref")
-        if not branches.valid(ref) or ref != branches.upstream_ref(record):
-            return "the operation does not target the record's upstream branch"
-        head = collect.branch_head(api, target["repository"], ref)
+        head = collect.branch_head(api, target["repository"], UPSTREAM_REF)
         if not head or head["head"] != clean or head.get("tree") != proposed.get("tree"):
-            return f"{ref} does not resolve to the reviewed head and tree"
+            return f"{UPSTREAM_REF} does not resolve to the reviewed head and tree"
         review = evidence.get(next((r.split(":", 1)[1] for r in op.get("reason_ids") or []
                                     if r.startswith("rewrite:")), ""))
         messages = [str(c.get("message") or "").rstrip("\n")
@@ -854,7 +848,7 @@ def readback(api: collect.Api, record: dict, op: dict, receipt: dict,
         series = cmp.get("commits") or []
         if cmp.get("behind_by") != 0 or not series or len(series) > MAX_COMMITS \
                 or [_message(c).rstrip("\n") for c in series] != messages:
-            return f"{ref} is not the reviewed series on the frozen base"
+            return f"{UPSTREAM_REF} is not the reviewed series on the frozen base"
         ci = {"ci_dispatch": receipt.get("ci_dispatch") or NOT_NEEDED}
         if ci["ci_dispatch"] not in (NOT_NEEDED, DISPATCHED, EXISTS, UNSUPPORTED):
             return "the receipt names no outcome of the CI dispatch"
@@ -865,13 +859,12 @@ def readback(api: collect.Api, record: dict, op: dict, receipt: dict,
             ci["ci_workflow"] = path
         if ci["ci_dispatch"] in (DISPATCHED, EXISTS):
             # The run is read back by the head it runs on.
-            runs = _runs_for(api, target["repository"], ci["ci_workflow"].rsplit("/", 1)[1], clean,
-                             ref)
+            runs = _runs_for(api, target["repository"], ci["ci_workflow"].rsplit("/", 1)[1], clean)
             if not runs:
                 return "no CI run on the clean head is read back"
             ci["ci_run_id"] = int(max(r.get("id") or 0 for r in runs))
         return (dict(run, clean_head=clean, **ci), {"clean_head_sha": clean},
-                f"{ref} at {clean}")
+                f"{UPSTREAM_REF} at {clean}")
     comment_id = receipt.get("comment_id")
     if not isinstance(comment_id, int):
         return "the receipt names no comment"
@@ -895,7 +888,7 @@ def readback(api: collect.Api, record: dict, op: dict, receipt: dict,
 # is the head of main and still runs the operation (``current_state`` and
 # ``load_request``, ``python -m handoff check``). Each effect loads the
 # operation again from that checkout (``load_request``). Immediately before
-# each write (the push of the upstream branch, the CI dispatch, the post of the
+# each write (the push of `riscv64`, the CI dispatch, the post of the
 # package, the rerun request) the head of main is read again and what the
 # operation is authorized by and built from must be unchanged there
 # (``unchanged_on_main``); a refusal is a ``refused`` receipt that is not
@@ -904,7 +897,7 @@ def readback(api: collect.Api, record: dict, op: dict, receipt: dict,
 
 def load_request(root: Path, operation_id: str, policy: dict) -> tuple[dict, dict]:
     """The operation and the record, checked against each other and against
-    the committed state before any effect. For the build of the upstream branch the
+    the committed state before any effect. For the build of `riscv64` the
     accepted submission rewrite the operation names is checked too. Raises
     ``HandoffRefused``."""
     if not _OP_ID.fullmatch(operation_id):
@@ -956,7 +949,7 @@ def load_request(root: Path, operation_id: str, policy: dict) -> tuple[dict, dic
             raise HandoffRefused("the operation is not bound to the recorded clean head")
     if kind in FORK_KINDS:
         if target.get("repository") != fork["name"] or target.get("repository_id") != fork["repository_id"] \
-                or not fork.get("upstream_ref") or target.get("ref") != fork["upstream_ref"]:
+                or target.get("ref") != UPSTREAM_REF:
             raise HandoffRefused("the operation does not target the upstream branch of the fork")
     else:
         if target.get("repository") != CONTROL_REPO \
@@ -1016,23 +1009,21 @@ def rebuild_without_debug(work: Path, *, base: str, head: str) -> tuple[str, lis
 
 
 def upstream_branch_blocked(read_api: collect.Api, record: dict) -> str | None:
-    """Why the upstream branch may not be written now
-    (``require_branch_intervention``), or ``None``: the record does not name
-    a valid pair of branches (``branches.problem``), its development branch
-    is missing on the fork, or a pull request of the fork is open from its
-    upstream branch."""
+    """Why `riscv64` may not be written now (``require_branch_intervention``),
+    or ``None``: the record's development branch is not `riscv64-dev`,
+    `riscv64-dev` is missing on the fork, or a pull request of the fork is
+    open from `riscv64`."""
     fork = record.get("fork") or {}
-    problem = branches.problem(fork)
-    if problem:
-        return f"{problem}; the upstream branch is not written"
-    dev, up = fork["head_ref"], fork["upstream_ref"]
-    if collect.branch_head(read_api, fork["name"], dev) is None:
-        return f"{dev} is missing on {fork['name']}; {up} is not written"
-    open_prs = collect.fork_pull_requests(read_api, fork["name"], up)
+    if fork.get("head_ref") != DEV_REF:
+        return (f"the record's development branch is {fork.get('head_ref')!r}, not {DEV_REF!r}; "
+                f"{UPSTREAM_REF} is not written")
+    if collect.branch_head(read_api, fork["name"], DEV_REF) is None:
+        return f"{DEV_REF} is missing on {fork['name']}; {UPSTREAM_REF} is not written"
+    open_prs = collect.fork_pull_requests(read_api, fork["name"], UPSTREAM_REF)
     if open_prs:
-        return (f"a pull request of {fork['name']} is open from {up}: "
+        return (f"a pull request of {fork['name']} is open from {UPSTREAM_REF}: "
                 + ", ".join(f"#{p.get('number')}" for p in open_prs[:5])
-                + f"; {up} is not written while it heads one")
+                + f"; {UPSTREAM_REF} is not written while it heads one")
     return None
 
 
@@ -1100,7 +1091,7 @@ def build_upstream_branch(root: Path, operation_id: str, *, policy: dict, read_a
                           dispatch: Callable[[str, dict], Any] | None = None,
                           prepared: bool = False,
                           final_check: Callable[[dict, dict], Any]) -> dict:
-    """``upstream_branch``: create the upstream branch at the head of the reviewed
+    """``upstream_branch``: create `riscv64` at the head of the reviewed
     series or replace it under an exact-head lease, never while an upstream
     PR is open from it; read it back.
 
@@ -1110,11 +1101,11 @@ def build_upstream_branch(root: Path, operation_id: str, *, policy: dict, read_a
     (``check_upstream_series``): by the workflow's step before the token is
     minted (``prepared``, with that step's ``workdir``), or here first.
     Then only the digest, head, and tree are verified again, and the token
-    only pushes: it never fetches. The development branch is only read. A branch that
+    only pushes: it never fetches. `riscv64-dev` is only read. A branch that
     already resolves to the reviewed head is read back without a write.
 
     ``final_check(record, op)`` runs immediately before each write (the
-    push of the upstream branch, and the CI dispatch when one is really made); in the
+    push of `riscv64`, and the CI dispatch when one is really made); in the
     workflow it is ``unchanged_on_main``. It has no default, so no caller
     can skip it by omission."""
     import fork_publish
@@ -1123,7 +1114,6 @@ def build_upstream_branch(root: Path, operation_id: str, *, policy: dict, read_a
     review = json.loads((root / ".state/evidence" / f"{safe_id(record['submission_rewrite_id'])}"
                                                     ".json").read_text())["data"]
     fork = op["target"]["repository"]
-    ref = op["target"]["ref"]
     if prepared and workdir is None:
         raise HandoffError("the checked series is not prepared for the push")
     tmp = tempfile.TemporaryDirectory(prefix="upstreaming-handoff-") if workdir is None else None
@@ -1132,26 +1122,27 @@ def build_upstream_branch(root: Path, operation_id: str, *, policy: dict, read_a
         if not prepared:
             check_upstream_series(root, operation_id, policy=policy, series=series, workdir=work)
         built = {"head": verify_prepared(work, op, series)}
-        # The final checks before the effect. Nothing is written while the
-        # record names no valid pair of branches, while its development
-        # branch is missing, or while its upstream branch heads an open pull
+        # The final checks before the effect. `riscv64` is the upstream
+        # branch only once development is on `riscv64-dev`: nothing is written
+        # while the record still develops on another branch, while
+        # `riscv64-dev` is missing, or while `riscv64` heads an open pull
         # request of the fork, whose head a rewrite would change.
         blocked = upstream_branch_blocked(read_api, record)
         if blocked:
             raise HandoffBlocked(blocked)
-        # The head the upstream branch resolves to now is the lease; nothing is written
+        # The head `riscv64` resolves to now is the lease; nothing is written
         # while an upstream PR is open from it.
-        observed = collect.branch_head(read_api, fork, ref)
+        observed = collect.branch_head(read_api, fork, UPSTREAM_REF)
         observed = observed and observed["head"]
         if observed != built["head"]:
-            open_prs = collect.upstream_pull_requests(read_api, record, ref)
+            open_prs = collect.upstream_pull_requests(read_api, record, UPSTREAM_REF)
             if open_prs:
-                raise HandoffBlocked(f"an upstream PR is open from {ref}: "
+                raise HandoffBlocked(f"an upstream PR is open from {UPSTREAM_REF}: "
                                      + ", ".join(f"#{p.get('number')}" for p in open_prs[:5]))
             if not token:
                 raise HandoffError("writing the upstream branch needs the fork token")
             import publisher
-            args = publisher.lease_refspec(built["head"], observed, ref, create=True)
+            args = publisher.lease_refspec(built["head"], observed, UPSTREAM_REF)
             runner = push or (lambda w, a, auth: _git(w, "push", "--porcelain",
                                                       fork_publish._url(fork), *a, check=False,
                                                       env=auth))
@@ -1163,20 +1154,20 @@ def build_upstream_branch(root: Path, operation_id: str, *, policy: dict, read_a
                                                        if isinstance(pushed.stdout, bytes) else "")
                 if "stale info" in err or "fetch first" in err or "non-fast-forward" in err \
                         or "already exists" in err:
-                    raise HandoffInvalid(f"the lease on {ref} conflicts: {err[-200:]}")
+                    raise HandoffInvalid(f"the lease on {UPSTREAM_REF} conflicts: {err[-200:]}")
                 raise HandoffError(f"the lease write failed: {err[-200:]}")
-        after = collect.branch_head(read_api, fork, ref)
+        after = collect.branch_head(read_api, fork, UPSTREAM_REF)
         if not after or after["head"] != built["head"]:
             raise HandoffError("the ref readback does not show the reviewed head")
         ci = {"ci_dispatch": NOT_NEEDED}
         if review.get("clean_tree") != review.get("candidate_tree"):
             # The clean head has another tree than the candidate head: CI must
-            # run on it, and the upstream branch has no pull request to trigger it.
+            # run on it, and `riscv64` has no pull request to trigger it.
             # The dispatch is the job's second write: the final check runs
             # again immediately before it, and only when one is really made.
             guarded = None if dispatch is None else \
                 (lambda path, body: (final_check(record, op), dispatch(path, body))[1])
-            ci = dispatch_clean_head_ci(read_api, fork=fork, ref=ref, head=built["head"],
+            ci = dispatch_clean_head_ci(read_api, fork=fork, head=built["head"],
                                         workflow_path=_candidate_workflow(root, record),
                                         dispatch=guarded)
         return {"result": "applied", "clean_head": built["head"], "replaced": observed,
@@ -1186,10 +1177,10 @@ def build_upstream_branch(root: Path, operation_id: str, *, policy: dict, read_a
             tmp.cleanup()
 
 
-# What the build of the upstream branch did for CI on its clean head
+# What the build of `riscv64` did for CI on its clean head
 # (``external_ids.ci_dispatch`` of the confirmed operation): nothing was
 # needed (the clean head has the candidate's tree), the project's required
-# workflow was dispatched on the upstream branch and its run read back by head, a run of
+# workflow was dispatched on `riscv64` and its run read back by head, a run of
 # it already exists for the head, or the workflow cannot be dispatched.
 NOT_NEEDED, DISPATCHED, EXISTS, UNSUPPORTED = "not_needed", "dispatched", "exists", "unsupported"
 _WORKFLOW_PATH = re.compile(r"^\.github/workflows/[A-Za-z0-9_.-]+\.ya?ml$")
@@ -1236,23 +1227,22 @@ def workflow_dispatchable(text: str) -> bool:
         for i in inputs.values())
 
 
-def _runs_for(read_api: collect.Api, fork: str, workflow: str, head: str, ref: str) -> list[dict]:
-    query = urllib.parse.urlencode({"branch": ref, "head_sha": head, "per_page": 20})
+def _runs_for(read_api: collect.Api, fork: str, workflow: str, head: str) -> list[dict]:
+    query = urllib.parse.urlencode({"branch": UPSTREAM_REF, "head_sha": head, "per_page": 20})
     data = read_api.get(f"/repos/{fork}/actions/workflows/{workflow}/runs?{query}") or {}
     return [r for r in data.get("workflow_runs") or [] if isinstance(r, dict)
             and r.get("head_sha") == head]
 
 
-def dispatch_clean_head_ci(read_api: collect.Api, *, fork: str, ref: str, head: str,
+def dispatch_clean_head_ci(read_api: collect.Api, *, fork: str, head: str,
                            workflow_path: str | None, dispatch: Callable[[str, dict], Any] | None,
                            wait: Callable[[float], None] | None = None,
                            readbacks: int = 6) -> dict:
-    """Run the project's required CI workflow on the clean head of the upstream branch.
+    """Run the project's required CI workflow on the clean head of `riscv64`.
 
     The workflow of the required CI run on the candidate head is read at the
     clean head, as data. When it can be dispatched (``workflow_dispatch``
-    with no required input), it is dispatched on ``refs/heads/<ref>``, the
-    record's upstream branch, with
+    with no required input), it is dispatched on ``refs/heads/riscv64`` with
     the CI token (``actions: write`` on the one fork, minted only for an
     attempt whose clean head needs its own CI) unless a run of it already
     exists for the head, and the run is read back by its head SHA. A
@@ -1273,7 +1263,7 @@ def dispatch_clean_head_ci(read_api: collect.Api, *, fork: str, ref: str, head: 
         return {"ci_dispatch": UNSUPPORTED, "ci_workflow": workflow_path}
     if not workflow_dispatchable(text):
         return {"ci_dispatch": UNSUPPORTED, "ci_workflow": workflow_path}
-    runs = _runs_for(read_api, fork, name, head, ref)
+    runs = _runs_for(read_api, fork, name, head)
     if runs:
         return {"ci_dispatch": EXISTS, "ci_workflow": workflow_path,
                 "ci_run_id": int(max(r.get("id") or 0 for r in runs))}
@@ -1281,14 +1271,14 @@ def dispatch_clean_head_ci(read_api: collect.Api, *, fork: str, ref: str, head: 
         raise HandoffError("dispatching CI on the clean head needs the CI token")
     try:
         dispatch(f"/repos/{fork}/actions/workflows/{name}/dispatches",
-                 {"ref": f"refs/heads/{ref}"})
+                 {"ref": f"refs/heads/{UPSTREAM_REF}"})
     except HandoffRefused:  # the final check refused: nothing was written, nothing is charged
         raise
     except Exception as error:  # every failure of the write is a failed attempt
         raise HandoffError(f"the CI dispatch failed: {isolation.clean_text(error, 200)}") from None
     for attempt in range(readbacks):
         (wait or time.sleep)(5 * (attempt + 1))
-        runs = _runs_for(read_api, fork, name, head, ref)
+        runs = _runs_for(read_api, fork, name, head)
         if runs:
             return {"ci_dispatch": DISPATCHED, "ci_workflow": workflow_path,
                     "ci_run_id": int(max(r.get("id") or 0 for r in runs))}
@@ -1326,7 +1316,7 @@ def ci_head(record: dict, review: dict) -> str:
 
 def package_inputs(root: Path, record: dict, read_api: collect.Api) -> dict:
     """The verified plan, the accepted submission rewrite, the CI evidence
-    of the clean head, and the exact clean series of the upstream branch, read from
+    of the clean head, and the exact clean series of `riscv64`, read from
     committed state and the fork."""
     def evidence(eid: str | None) -> dict:
         if not eid:
@@ -1401,8 +1391,7 @@ def post_package(root: Path, operation_id: str, *, policy: dict, read_api: colle
         # `return_for_repair`; a failed read is an infrastructure failure.
         observed = upstream_branch_at(read_api, record)
         if observed != record["clean_head_sha"]:
-            raise HandoffMoved(f"the branch {record['fork']['upstream_ref']} resolves to {observed}, "
-                               "not the clean "
+            raise HandoffMoved(f"the branch {UPSTREAM_REF} resolves to {observed}, not the clean "
                                "head; the package is not posted")
         # The final check of the state, immediately before the post.
         final_check(record, op)

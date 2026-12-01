@@ -11,11 +11,11 @@ import urllib.parse
 import urllib.request
 from pathlib import Path
 
-import branches
 import collect
 import provisioning
 import schemas
 import state
+from branches import DEV_REF
 from common import CONTROL_REPO, contribution_file_id
 
 
@@ -74,7 +74,7 @@ def pushed_head(record: dict, operations) -> str | None:
              if op.get("contribution_id") == record["contribution_id"]
              and op.get("kind") in ("branch_update", "branch_rewrite")
              and op.get("status") == "confirmed" and op.get("revision") == record["revision"]
-             and (op.get("target") or {}).get("ref") == fork.get("head_ref")
+             and (op.get("target") or {}).get("ref") == DEV_REF
              and (op.get("target") or {}).get("expected_head") == fork.get("head_sha")]
     if not found:
         return None
@@ -100,7 +100,7 @@ def intent_problem(record: dict, op: dict, operations=()) -> str | None:
         return "the operation is not of the record's state and revision"
     if target.get("repository") != fork.get("name") \
             or target.get("repository_id") != fork.get("repository_id") \
-            or branches.problem(fork) is not None or target.get("ref") != fork.get("head_ref") \
+            or target.get("ref") != DEV_REF \
             or target.get("base_sha") != record["upstream"].get("base_sha"):
         return "the operation does not target the recorded fork and base"
     if op["kind"] == "dev_pr_update":
@@ -137,15 +137,6 @@ def load_request(root: Path, operation_id: str) -> tuple[dict, dict]:
     return record, op
 
 
-def fork_records(root: Path) -> list[dict]:
-    """The contribution records of the checkout, under their current
-    names."""
-    out = []
-    for path in sorted((root / ".state/contributions").glob("*.json")):
-        out.append(state.migrate_names("contributions", json.loads(path.read_text()))[0])
-    return out
-
-
 class Api(collect.Api):
     def __init__(self, *args, **kwargs):
         # A client that writes never reads through the HTTP cache.
@@ -174,26 +165,17 @@ class Api(collect.Api):
 def publish(root: Path, operation_id: str, token: str, run_id: str) -> dict:
     record, op = load_request(root, operation_id)
     api = Api(token=token)
-    ref = record["fork"]["head_ref"]
     repo = collect.repository(api, op["target"]["repository"])
-    if repo["id"] != op["target"]["repository_id"] \
-            or not collect.in_upstream_network(api, repo, record["upstream"]):
+    if repo["id"] != op["target"]["repository_id"] or repo.get("parent_id") != record["upstream"]["repository_id"]:
         raise DevPRError("fork identity changed")
-    head = collect.branch_head(api, repo["full_name"], ref)
+    head = collect.branch_head(api, repo["full_name"], DEV_REF)
     if not head or head["head"] != op["target"]["expected_head"]:
         raise DevPRError("development branch head changed")
-    # A workflow is enabled for the whole fork: it is read at every branch
-    # the contributions of the fork record, and at its default branch.
     configured = provisioning.configure_inherited_workflows(
-        provisioning.WriteApi(token=token), repo["full_name"], ref,
-        [repo["default_branch"], *sorted(branches.fork_branches(repo["full_name"],
-                                                                 fork_records(root)))])
-    # The base of the development PR is the record's base branch on the
-    # fork (the upstream branch with `-base`, at the frozen base), never
-    # a branch another contribution of a shared fork may have moved.
-    base_ref = record["fork"]["base_ref"]
+        provisioning.WriteApi(token=token), repo["full_name"], DEV_REF)
+    base_ref = record["upstream"]["base_ref"]
     owner = repo["full_name"].split("/", 1)[0]
-    query = urllib.parse.urlencode({"state": "open", "head": f"{owner}:{ref}", "base": base_ref, "per_page": 100})
+    query = urllib.parse.urlencode({"state": "open", "head": f"{owner}:{DEV_REF}", "base": base_ref, "per_page": 100})
     pulls = api.get(f"/repos/{repo['full_name']}/pulls?{query}")
     # Every development PR of this contribution carries its marker, whatever
     # revision and head it was created at.
@@ -218,7 +200,7 @@ def publish(root: Path, operation_id: str, token: str, run_id: str) -> dict:
         expected_body = matching[0]["body"] if matching else body(record, op)
     pr = matching[0] if matching else api.mutate("POST", f"/repos/{repo['full_name']}/pulls", {
         "title": "CI: develop riscv64 support",
-        "head": ref,
+        "head": DEV_REF,
         "base": base_ref,
         "body": expected_body,
         "draft": False,
@@ -230,7 +212,7 @@ def publish(root: Path, operation_id: str, token: str, run_id: str) -> dict:
     observed = api.get(f"/repos/{repo['full_name']}/pulls/{pr['number']}")
     if observed.get("state") != "open" or observed.get("body") != expected_body \
             or (observed.get("head") or {}).get("sha") != op["target"]["expected_head"] \
-            or (observed.get("head") or {}).get("ref") != ref \
+            or (observed.get("head") or {}).get("ref") != DEV_REF \
             or (observed.get("base") or {}).get("ref") != base_ref:
         raise DevPRError("development PR readback mismatch")
     return {"schema_version": 1, "status": "published", "operation_id": operation_id,

@@ -472,12 +472,12 @@ FIRES: dict[tuple[str, str], dict[str, tuple[str, ...]]] = {
     # The handoff operations. A failed attempt takes its retry row within the
     # budget of its state and the exhaustion row beyond it; the caller
     # supplies that budget's count (the attempt's count, ``handoff.counts``).
-    # A failed build of the upstream branch whose reviewed series does not rebuild, or
+    # A failed build of `riscv64` whose reviewed series does not rebuild, or
     # whose lease conflicts, returns to development instead: its caller
     # establishes ``upstream_branch_invalid`` and supplies no count, so neither
-    # budget row applies. One that finds an upstream PR open from the upstream branch
+    # budget row applies. One that finds an upstream PR open from `riscv64`
     # waits for a human: its caller establishes ``upstream_branch_blocked``.
-    # A package attempt that finds the upstream branch off the clean head, read back the
+    # A package attempt that finds `riscv64` off the clean head, read back the
     # same by the reconciler, returns to development: its caller establishes
     # ``clean_head_moved`` and supplies no count, so neither budget row applies.
     ("handoff.building_upstream_branch", "upstream_branch"): {

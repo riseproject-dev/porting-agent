@@ -40,7 +40,7 @@ FIXTURES = Path(__file__).parent / "fixtures" / "live-handoff-r6"
 LIVE = Path(__file__).parent / "fixtures" / "live-gate-dev" / "contribution.json"
 CID = "closeio--ciso8601/1"
 HEAD = "b29a8f49374004d650cf312e9c31848953e5ae60"
-FORK = {"head_ref": "riscv64-dev", "upstream_ref": "riscv64", "base_ref": "master", "head_sha": HEAD, "name": "riseproject-upstreaming/ciso8601",
+FORK = {"head_ref": "riscv64-dev", "head_sha": HEAD, "name": "riseproject-upstreaming/ciso8601",
         "pr_number": 2, "repository_id": 1467208233}
 CI_EVIDENCE = "ci-1467208233-45008094068-1"
 RECORD_PATH = ".state/contributions/closeio--ciso8601--1.json"
@@ -630,12 +630,11 @@ class TestRealStateDryRun(unittest.TestCase):
         record = json.loads(path.read_text())
         after = state.migrated_view("contributions", record)
         self.assertIsNone(engine.state_problem(after))
-        # The fork gains only its explicit upstream branch and development PR
-        # base, the ones it used.
+        # The branch fields of a shared fork, when the record still has
+        # them, are the only change to its fork.
+        fork = {k: v for k, v in record["fork"].items() if k not in engine.RETIRED_FORK_FIELDS}
         self.assertEqual((engine.state_key(after), after["revision"], after["fork"]),
-                         (engine.state_key(record), record["revision"],
-                          dict(record["fork"], upstream_ref="riscv64",
-                               base_ref=record["upstream"]["base_ref"])))
+                         (engine.state_key(record), record["revision"], fork))
 
 
 if __name__ == "__main__":

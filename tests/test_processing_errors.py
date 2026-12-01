@@ -366,12 +366,11 @@ class TestOneContributionErrors(unittest.TestCase):
                                    "reason": "the contribution is not processed in this tick"}])
 
     def test_a_record_on_another_development_branch_is_a_processing_error(self):
-        """Development happens on the development branch beside the upstream
-        branch: a record that names no such pair is paused on its committed
-        record, never acted on, and the other contribution is processed as
-        without it."""
+        """Development happens on `riscv64-dev`: a record that names another
+        development branch is paused on its committed record, never acted
+        on, and the other contribution is processed as without it."""
         a, b = awaiting_submission(), other_waiting()
-        a["fork"]["head_ref"] = "riscv64-x-dev"
+        a["fork"]["head_ref"] = "riscv64"
         baseline = tick([dict(a, fork=dict(a["fork"], head_ref="riscv64-dev")), b],
                         verdict="passed")
         output = tick([a, b], verdict="passed")
@@ -379,7 +378,7 @@ class TestOneContributionErrors(unittest.TestCase):
         self.assertEqual([kind for kind, _r in staged], ["contributions", "events"], staged)
         paused = staged[0][1]
         self.assertTrue(paused["paused"])
-        self.assertIn("'riscv64-x-dev' is not the upstream branch 'riscv64'", paused["paused_reason"])
+        self.assertIn("'riscv64', not 'riscv64-dev'", paused["paused_reason"])
         self.assertIn("step record_shape", paused["paused_reason"])
         self.assertEqual((engine.state_key(paused), paused["revision"], paused["fork"]),
                          (engine.state_key(a), a["revision"], a["fork"]))

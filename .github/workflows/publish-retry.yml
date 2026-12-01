@@ -163,7 +163,7 @@ jobs:
           permission-workflows: write
           permission-pull-requests: write
 
-      - name: Rebuild, validate and push to the upstream branch (exact-head lease)
+      - name: Rebuild, validate and push to riscv64 (exact-head lease)
         id: push
         if: steps.result.outputs.publish == 'true'
         working-directory: control
