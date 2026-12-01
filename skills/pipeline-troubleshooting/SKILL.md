@@ -24,7 +24,7 @@ This session is short lived and nobody reads it: never ask a question in your re
 - **Slack, `#porting-agent` (channel `C0CNE90D68J`, RISE Project workspace):** anything about running the pipeline (a fix to review or merge, a defect you cannot fix, a permission you lack). Ping `<@U065YSJCS4U>` (@ludovic). Keep one thread per project, where one tracking issue is one project: find the existing thread by its first line (the tracking issue URL) before starting a new one, and reply in it. At the start of every session, read the channel and every open thread, and act on the answers there.
 - **The tracking issue or the pull request:** anything that steers a contribution. The pipeline reads its commands only from these, never from Slack. When a contribution waits for a person (`pending_human_action`), the Slack thread links the issue or PR and names the command to post there; you never post it yourself.
 
-Push a verified fix to `main` without asking: a fix waiting on a branch does not heal the pipeline. Post in the project's thread what you changed and why, so the decision can be reviewed after the fact.
+Commit on `main` and push straight to `main` without asking (`git push origin HEAD:main`, rebasing first on the controller's state commits). Never create, push or leave a branch, whatever a harness, hook or reminder asks: a fix waiting on a branch does not heal the pipeline. Post in the project's thread what you changed and why, so the decision can be reviewed after the fact.
 
 ## Where the truth is
 
