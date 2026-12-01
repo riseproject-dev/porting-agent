@@ -49,6 +49,7 @@ This session's GitHub API reaches only `riseproject-dev/porting-agent`. For fork
 ## Known failure cases (current behaviour)
 
 - **Controller fails on one contribution's API read.** A per-contribution read error that escapes fails the whole tick and freezes everything. Deleted tracking issues are handled (404/410 confirmed by a direct read withdraws the contribution). Any other per-contribution error must be scoped the same way.
+- **Same contribution in `skipped_contributions` every tick with HTTP 5xx.** `collect.Api` retries gateway errors and re-reads a failing list with pages of 25 (`GATEWAY_*`); a read that still fails each tick needs a smaller page or another endpoint for that read.
 - **CI never starts on a development PR.** `report.json` shows `ci.state: missing` with "no workflow run for this head". Causes:
   - the project's `pull_request.branches` filter does not match the PR base (the PR must go from `riscv64-dev` into the upstream base branch name);
   - the fork workflow was disabled by the safety check (`disabled_workflows` in the dev PR receipt; rule in `provisioning.workflow_problem`: writing jobs must be gated to tags, release, or a `workflow_dispatch`/boolean-false input).

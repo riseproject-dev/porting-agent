@@ -18,6 +18,7 @@ import json
 import os
 import re
 import sqlite3
+import time
 import urllib.parse
 import urllib.request
 from dataclasses import dataclass, field
@@ -65,6 +66,17 @@ _MAX_ERROR_TEXT = 200
 # transport (``URLError``, TLS errors, socket timeouts, reset connections;
 # all ``OSError``).
 _TRANSPORT_ERRORS = (http.client.HTTPException, OSError)
+
+# GitHub answers a read it could not serve in time with a gateway error. A
+# read that gets one is sent again ``GATEWAY_RETRIES`` more times, waiting
+# ``GATEWAY_RETRY_SECONDS`` times the attempt number in between; a list read
+# whose pages still fail is read again with pages of ``GATEWAY_PAGE_SIZE``
+# items, since a large page of a long list (the jobs of a wide matrix) can
+# fail every time while smaller pages are served.
+GATEWAY_STATUSES = frozenset({502, 503, 504})
+GATEWAY_RETRIES = 2
+GATEWAY_RETRY_SECONDS = 3.0
+GATEWAY_PAGE_SIZE = 25
 
 
 def _transport_error(url: str, error: BaseException) -> CollectError:
@@ -302,15 +314,24 @@ class Api:
                 if not 200 <= r.status_code < 300:
                     raise CollectError(f"GET {url}: HTTP {r.status_code}", status=r.status_code)
                 return r.content, dict(r.headers)
-        try:
+        def read_once():
             try:
-                body, response_headers = read(self._session)
+                return read(self._session)
             except sqlite3.Error:
                 if not isinstance(self._session, _CachedSession):
                     raise
                 _disable_cache()
                 self._session = _Session()
-                body, response_headers = read(self._session)
+                return read(self._session)
+        try:
+            for attempt in range(GATEWAY_RETRIES + 1):
+                try:
+                    body, response_headers = read_once()
+                    break
+                except CollectError as e:
+                    if e.status not in GATEWAY_STATUSES or attempt == GATEWAY_RETRIES:
+                        raise
+                time.sleep(GATEWAY_RETRY_SECONDS * (attempt + 1))
         except CollectError:
             raise
         except _TRANSPORT_ERRORS as e:
@@ -354,6 +375,22 @@ class Api:
 
     def paginate(self, path: str, *, key: str | None = None, max_pages: int = 10,
                  newest: bool = False, report: dict | None = None) -> list:
+        """``_paginate``; a list whose pages GitHub keeps answering with a
+        gateway error is read once more with pages of ``GATEWAY_PAGE_SIZE``
+        items, over as many items as ``max_pages`` pages of the size asked."""
+        try:
+            return self._paginate(path, key=key, max_pages=max_pages, newest=newest, report=report)
+        except CollectError as e:
+            size = re.search(r"([?&])per_page=([0-9]+)", path)
+            if e.status not in GATEWAY_STATUSES or not size or int(size.group(2)) <= GATEWAY_PAGE_SIZE:
+                raise
+            asked = int(size.group(2))
+            smaller = path[:size.start()] + f"{size.group(1)}per_page={GATEWAY_PAGE_SIZE}" + path[size.end():]
+            pages = -(-max_pages * asked // GATEWAY_PAGE_SIZE)
+            return self._paginate(smaller, key=key, max_pages=pages, newest=newest, report=report)
+
+    def _paginate(self, path: str, *, key: str | None = None, max_pages: int = 10,
+                  newest: bool = False, report: dict | None = None) -> list:
         """Follow Link: rel=next up to ``max_pages``. ``key`` selects the list
         inside an object response (e.g. ``check_runs``). With ``newest``, a
         list longer than ``max_pages`` is read from its last page backwards
