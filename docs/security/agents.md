@@ -48,6 +48,7 @@ The worker runs unsandboxed, so credentials are removed rather than fenced off.
 - A custom engine wrapper, `pi-scrubbed`, strips and verifies the absence of GitHub, App, destination, Actions, cloud, and SSH credentials before Pi starts. The `gh-act` wrapper unsets them as well.
 - Trusted MCP servers keep separately scoped read-only tokens, as separate processes.
 - Docker and QEMU, and the optional `gh-act`, receive no repository or destination credential.
+- The Docker daemon the worker reproduces on also runs the MCP gateway and its tool servers. `pi-scrubbed` records the containers running when Pi starts and puts a `docker` shim first on the agent's `PATH` that refuses to kill, stop, remove, pause, restart, rename or update any of them, so a broad cleanup by the agent cannot cut it off from the gateway and leave its Result undeliverable. The worker prompt tells it to name its own containers and stop only those.
 
 ## The worker's review children
 

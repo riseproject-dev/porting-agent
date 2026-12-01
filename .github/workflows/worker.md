@@ -190,9 +190,54 @@ pre-agent-steps:
         echo "credential remained in model environment" >&2
         exit 1
       fi
+      docker ps -q --no-trunc > /tmp/gh-aw/agent/docker-guard/protected 2>/dev/null || true
+      PATH="/tmp/gh-aw/agent/docker-guard/bin:\$PATH"
+      export PATH
       exec "$real" "\$@"
       SH
       chmod 0755 /tmp/gh-aw/agent/pi-scrubbed
+      # The MCP gateway and its tool servers are containers on the same Docker
+      # daemon the agent uses for reproduction. The wrapper records the
+      # containers running when Pi starts, and this shim, first on the agent's
+      # PATH, refuses to kill, stop, remove, pause, restart, rename or update
+      # any of them, so a broad cleanup cannot cut the agent off from the
+      # gateway and leave its Result undeliverable.
+      mkdir -p /tmp/gh-aw/agent/docker-guard/bin
+      real_docker=$(command -v docker)
+      [ -x "$real_docker" ] || { echo "docker missing"; exit 1; }
+      cat > /tmp/gh-aw/agent/docker-guard/bin/docker <<SH
+      #!/bin/sh
+      real="$real_docker"
+      protected=/tmp/gh-aw/agent/docker-guard/protected
+      [ -s "\$protected" ] || exec "\$real" "\$@"
+      sub="\${1:-}"
+      args_from=2
+      if [ "\$sub" = container ]; then sub="\${2:-}"; args_from=3; fi
+      case "\$sub" in
+        kill|stop|rm|pause|restart|rename|update) ;;
+        *) exec "\$real" "\$@" ;;
+      esac
+      i=0; skip=false; refused=""
+      for arg in "\$@"; do
+        i=\$((i + 1))
+        [ "\$i" -lt "\$args_from" ] && continue
+        if [ "\$skip" = true ]; then skip=false; continue; fi
+        case "\$arg" in
+          -s|--signal|-t|--time|--cpus|--memory|-m|--cpu-shares|-c|--restart|--memory-swap|--pids-limit) skip=true; continue ;;
+          -*) continue ;;
+        esac
+        id=\$("\$real" inspect --type container --format '{{.Id}}' "\$arg" 2>/dev/null) || continue
+        if grep -qx "\$id" "\$protected"; then refused="\$refused \$arg"; fi
+        [ "\$sub" = rename ] && break
+      done
+      if [ -n "\$refused" ]; then
+        echo "docker \$sub refused: the pipeline's MCP gateway and tool servers run in container(s)\$refused." >&2
+        echo "Start your own containers with --name and stop only those names." >&2
+        exit 1
+      fi
+      exec "\$real" "\$@"
+      SH
+      chmod 0755 /tmp/gh-aw/agent/docker-guard/bin/docker
       for extension in npm:pi-web-access@0.48.0 npm:pi-subagents@0.89.0; do
         PI_CODING_AGENT_DIR=/tmp/gh-aw/pi-agent-dir PI_OFFLINE=1 NPM_CONFIG_IGNORE_SCRIPTS=true \
           "$real" install "$extension"
@@ -1046,6 +1091,13 @@ Run the applicable build and test commands directly in that image with
 project's toolchain (a Go, Rust, Java or Node toolchain, or a compiler), install
 it inside the container from the distribution packages or the project's
 documented installer, and record those commands with the others.
+
+The Docker daemon also runs the MCP gateway and its tool servers, through which
+you deliver your Result and finish your claim. Start each of your containers
+with `--name`, and stop or remove only those names: never `docker ps -q | xargs
+docker kill`, `docker rm -f $(docker ps -aq)` or any other sweep. A guard
+refuses to stop the pipeline's containers, and fails the whole command when it
+names one.
 
 Running the project's own workflows with the pinned `gh act` extension is
 optional. `/tmp/gh-aw/agent/gh-act-status` says whether it is `available`. Use
