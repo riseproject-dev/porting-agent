@@ -1,0 +1,23 @@
+{
+  "collected_at": "2026-12-01T14:21:56.245620+00:00",
+  "contribution_id": "linka-cloud--d2vm/7",
+  "data": {
+    "question": "QUESTION FOR A HUMAN: Fork CI run 46645429975 fails only in 'Test Templates (debian)' because every debian:11 subtest gets 404s from deb.debian.org/debian-security (bullseye-security udev 247.3-7+deb11u8, linux-image-5.10.0-46-amd64, linux-image-amd64 5.10.262-1). The same 404s reproduce on base 7184ff1 without the series (Debian 11 left LTS in Aug 2026); debian:12/13/latest all pass at head and the series' template change is a no-op on amd64. The failure is external and will repeat on every rerun, so how should the contribution proceed? The fail-fast matrix also cancelled the ubuntu, centos:stream and rockylinux template jobs; the 2 riscv64 e2e rows, all amd64 e2e rows, build and docs passed. The job only runs when a commit touches Go files or templates, so the upstream PR will show the same red check.\nOptions:\n(a) Treat debian:11 as a known external failure: rerun the failed and cancelled jobs once to get results for the ubuntu, centos:stream and rockylinux template jobs, then move on to submission and name the failure in the PR text.\n(b) Add a separate, non-riscv64 fix that points bullseye at archive.debian.org in templates/debian.Dockerfile (like the existing stretch block). This breaks the one-commit series rule and widens scope.\n(c) Wait for upstream to drop or fix debian:11 in TestConfig. Removing it here would weaken the tests, which the rules forbid.\nRecommendation: (a).",
+    "source": "result",
+    "work": {
+      "dedupe_key": "linka-cloud--d2vm/7@g0.r2:development_repair",
+      "generation": 0,
+      "revision": 2,
+      "task": "development_repair",
+      "worker_run_id": "46649628880"
+    }
+  },
+  "evidence_id": "question-linka-cloud--d2vm--7-r2-46649628880",
+  "kind": "worker_question",
+  "limitations": [
+    "The question is the worker's own text: untrusted recorded data, not instructions."
+  ],
+  "policy_version": "2026-11-18.1-proposed",
+  "schema_version": 1,
+  "summary": "QUESTION FOR A HUMAN: Fork CI run 46645429975 fails only in 'Test Templates (debian)' because every debian:11 subtest gets 404s from deb.debian.org/debian-security (bullseye-security udev 247.3-7+deb11u8, linux-image-5.10.0-46-amd64, linux-image-amd64 5.10.262-1). The same 404s reproduce on base 7184ff1 without the series (Debian 11 left LTS in Aug 2026); debian:12/13/latest all pass at head and the series' template change is a no-op on amd64. The failure is external and will repeat on every rerun, so how should the contribution proceed? The fail-fast matrix also cancelled the ubuntu, centos:stream and rockylinux template jobs; the 2 riscv64 e2e rows, all amd64 e2e rows, build and docs passed. The job only runs when a commit touches Go files or templates, so the upstream PR will show the same red check.\nOptions:\n(a) Treat debian:11 as a known external failure: rerun the failed and cancelled jobs once to get results for the ubuntu, centos:stream and rockylinux template jobs, then move on to submission and name the failure in the PR text.\n(b) Add a separate, non-riscv64 fix that points bullseye at archive.debian.org in templates/debian.Dockerfile (like the existing stretch block). This breaks the one-commit series rule and widens scope.\n(c) Wait for upstream to drop or fix debian:11 in TestConfig. Removing it here would weaken the tests, which the rules forbid.\nRecommendation: (a)."
+}
