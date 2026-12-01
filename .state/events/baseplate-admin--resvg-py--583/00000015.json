@@ -1,0 +1,49 @@
+{
+  "at": "2026-12-01T17:55:32.542971+00:00",
+  "cause": {
+    "id": "46698573152",
+    "type": "result"
+  },
+  "contribution_id": "baseplate-admin--resvg-py/583",
+  "details": {
+    "charged": [
+      "flaky_reruns"
+    ],
+    "from_state": "development.agent_running",
+    "reason": "the failed jobs are rerun on the exact head",
+    "report_evidence_id": "report-baseplate-admin--resvg-py--583-r2-46698573152",
+    "rerun": {
+      "operation": "op-ab12d99cd21251a8e11b8126",
+      "runs": [
+        {
+          "from_attempt": 1,
+          "run_attempt": 2,
+          "run_id": 46692111690
+        },
+        {
+          "from_attempt": 1,
+          "run_attempt": 2,
+          "run_id": 46692621168
+        }
+      ],
+      "status": "rerun"
+    },
+    "result_status": "no_change",
+    "to_state": "development.waiting_ci",
+    "verb": "request_ci_rerun"
+  },
+  "from": {
+    "activity": "agent_running"
+  },
+  "kind": "request_ci_rerun",
+  "revision_bumped": false,
+  "run": {
+    "attempt": 1,
+    "id": 46708537433
+  },
+  "schema_version": 1,
+  "sequence": 15,
+  "to": {
+    "activity": "waiting_ci"
+  }
+}

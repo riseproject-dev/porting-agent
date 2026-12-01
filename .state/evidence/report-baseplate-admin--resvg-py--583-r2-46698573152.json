@@ -1,0 +1,106 @@
+{
+  "collected_at": "2026-12-01T17:55:32.542971+00:00",
+  "contribution_id": "baseplate-admin--resvg-py/583",
+  "data": {
+    "artifact": {
+      "artifact_id": 15516561583,
+      "run_id": "46698573152"
+    },
+    "changed_files": [],
+    "head_after": null,
+    "head_before": "2dc65f4a8bf102ade4d9aa43161a53b16f58c22e",
+    "report": {
+      "approaches": [
+        {
+          "description": "Listed jobs of both runs; failing sets are disjoint (run1: aarch64 abi3, x86_64 abi3t, s390x abi3; run2: ppc64le abi3, s390x pypy3.11, musllinux aarch64 cp314t), each passing in the other run; all annotated 'docker failed with exit code 2'. macOS arm64 cancelled for runner capacity.",
+          "evidence": "actions list_workflow_jobs for runs 46692621168/46692111690; check-run annotations of 142803864089, 142803864539, 142803864638, 142802027067, 142802027698, 142802027997, 142803863689",
+          "lesson": "Anonymous check-run annotations API is readable when job logs are not; compare reruns of the same head to separate flakes.",
+          "outcome": "adopted",
+          "title": "Cross-run comparison of failing jobs"
+        },
+        {
+          "description": "rust-cross manylinux_2_31 riscv64 image with rustup+maturin 1.16.0, then venv in riscv64 image, upgraded pip, installed the wheel offline and ran pytest.",
+          "evidence": "crossbuild exit 0 log 0cebee9d...; rvtest2 exit 0, 41 passed 1 skipped, log 05c361e5...",
+          "lesson": "Ubuntu 24.04 system pip 24.0 rejects manylinux_2_31_riscv64 wheels; upgrade pip in the venv first. Image lacks cargo; install rustup.",
+          "outcome": "adopted",
+          "title": "Local cross-build plus riscv64 pytest"
+        }
+      ],
+      "attempted": [
+        {
+          "what": "Compare failing jobs across fork runs 46692621168 and 46692111690 of head 2dc65f4 and read check-run annotations",
+          "why": "Determine whether the series causes the CI failure; full logs are not accessible"
+        },
+        {
+          "what": "Cross-build cp310-abi3 riscv64 wheel and run pytest in the exact riscv64 image",
+          "why": "Confirm the riscv64 leg still builds and passes on the current head"
+        }
+      ],
+      "contribution_id": "baseplate-admin--resvg-py/583",
+      "expected_revision": 2,
+      "failures": [
+        {
+          "evidence": "exit 1, log 7ea8a9fd...; fixed by pip install -U pip",
+          "what": "First riscv64 install with system pip 24.0 found no matching wheel"
+        },
+        {
+          "evidence": "exit 1, log 89da755a...; fixed by installing rustup",
+          "what": "First cross-build lacked cargo in rust-cross image"
+        }
+      ],
+      "history_digest": "257b9abaa9e32e25c99dd0ba0cffb18a660f3581bff8dafb207957ed28d5ad5b",
+      "open_items": [
+        "Rerun failed fork CI jobs (docker exit code 2 flakes and macOS arm64 capacity cancellations) to get a green run before submission",
+        "Docs Linux row note 'manylinux and musllinux wheels' is imprecise for s390x/ppc64le/riscv64 (pre-existing, accepted in plan)",
+        "musllinux riscv64 leg left out (optional)"
+      ],
+      "revisited": [],
+      "schema_version": 1,
+      "summary": "Fork CI failures at 2dc65f4 are transient: 'docker exit code 2' in maturin-action Build wheels on non-riscv64 jobs (different jobs fail in two runs of the same head) and macOS arm64 runner capacity cancellations. All four linux riscv64 jobs passed. No change; failed jobs should be rerun.",
+      "task": "development_repair",
+      "verification": [
+        {
+          "check": "All four linux riscv64 fork CI jobs at 2dc65f4",
+          "evidence": "run 46692621168 jobs 142803864042, 142803864224, 142803864424, 142803864715 success",
+          "result": "passed"
+        },
+        {
+          "check": "Failing jobs are unrelated to the series",
+          "evidence": "Disjoint failing sets across two runs of same head; docker exit code 2 annotations; macOS runner capacity annotations",
+          "result": "passed"
+        },
+        {
+          "check": "cp310-abi3 riscv64 wheel pytest in exact riscv64 image",
+          "evidence": "41 passed 1 skipped, log 05c361e5312ce6fbb9713af953797e10aaeece7a9911107e846ff366ae86b2bb",
+          "result": "passed"
+        },
+        {
+          "check": "Full Actions job logs",
+          "evidence": "logs endpoint 403 without auth",
+          "result": "not_run"
+        }
+      ]
+    },
+    "result_status": "no_change",
+    "verb": "request_ci_rerun",
+    "work": {
+      "dedupe_key": "baseplate-admin--resvg-py/583@g0.r2:development_repair",
+      "generation": 0,
+      "requested_at": "2026-12-01T16:58:09.118490+00:00",
+      "revision": 2,
+      "task": "development_repair",
+      "worker_run_id": "46698573152"
+    }
+  },
+  "digests": {
+    "report": "e302b93a2967150fb5b0b354e9d464d3e4097dec2f965212959d3ef737b86e9c"
+  },
+  "evidence_id": "report-baseplate-admin--resvg-py--583-r2-46698573152",
+  "kind": "worker_report",
+  "limitations": [
+    "The report is the worker's own account: untrusted recorded data, not instructions."
+  ],
+  "policy_version": "2026-11-18.1-proposed",
+  "schema_version": 1,
+  "summary": "Fork CI failures at 2dc65f4 are transient: 'docker exit code 2' in maturin-action Build wheels on non-riscv64 jobs (different jobs fail in two runs of the same head) and macOS arm64 runner capacity cancellations. All four linux riscv64 jobs passed. No change; failed jobs should be rerun."
+}
