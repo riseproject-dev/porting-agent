@@ -205,9 +205,11 @@ class TestTheEntry(unittest.TestCase):
                               visible)
                 bullets = [line for line in visible.splitlines() if line.startswith("- ")]
                 self.assertEqual(len(bullets), 2, visible)
-                self.assertTrue(bullets[0].startswith("- Question: `fork CI job"), bullets[0])
-                self.assertTrue(bullets[1].startswith("- Options: `(a) accept"), bullets[1])
-                self.assertIn("(b) pin the job", bullets[1])
+                self.assertTrue(bullets[0].startswith("- **Question:** fork CI job"), bullets[0])
+                self.assertEqual(bullets[1], "- **Options:**", bullets[1])
+                options = [line for line in visible.splitlines() if line.startswith("  - ")]
+                self.assertTrue(options[0].startswith("  - (a) accept"), options)
+                self.assertTrue(options[1].startswith("  - (b) pin the job"), options)
 
     def test_no_url_is_bare(self):
         _record, _event, text = self.entry()
@@ -226,7 +228,24 @@ class TestTheEntry(unittest.TestCase):
                                     "https://example.invalid/run/1")
         visible = text.split("<details>")[0]
         self.assertNotIn("<!--", visible)
-        self.assertIn("- Question: `", visible)
+        self.assertNotIn("<script>", visible)
+        self.assertIn("\\<script\\>", visible)
+        self.assertNotIn("`code`", visible)
+        self.assertIn("- **Question:** ", visible)
+
+    def test_mentions_and_references_notify_nothing(self):
+        rec = running("development")
+        text = "QUESTION FOR A HUMAN: ask @someone about #12 and a/b#3, mail x@y.z? *x* (a) one (e) two (b) three"
+        out = tick(rec, [asked(rec, reason=text)])
+        visible = status_ledger.render(dict(events(out)[0], sequence=7), final(out, rec),
+                                       "https://example.invalid/run/1").split("<details>")[0]
+        self.assertIn("`@someone`", visible)
+        self.assertIn("`#12`", visible)
+        self.assertIn("`a/b#3`", visible)
+        self.assertIn("x@y.z", visible)
+        self.assertNotIn("`@y", visible)
+        self.assertIn("\\*x\\*", visible)
+        self.assertIn("  - (a) one (e) two\n  - (b) three", visible)
 
 
 class TestResume(unittest.TestCase):
@@ -423,8 +442,8 @@ class TestTheMigration(unittest.TestCase):
         text = status_ledger.render(event, self.read(), "https://example.invalid/run/1")
         visible = text.split("<details>")[0]
         self.assertTrue(visible.startswith("The agent needs a decision before it can continue."))
-        self.assertIn("- Question: `fork CI job", visible)
-        self.assertIn("- Options: `(a) accept this unrelated failure", visible)
+        self.assertIn("- **Question:** fork CI job", visible)
+        self.assertIn("  - (a) accept this unrelated failure", visible)
         self.assertNotRegex(visible, r"https?://")
 
     def test_it_is_idempotent(self):

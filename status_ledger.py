@@ -814,11 +814,40 @@ _QUESTION_MARK = re.compile(r"QUESTION FOR A HUMAN:\s*", re.I)
 _OPTIONS_MARK = re.compile(r"\bOptions?\s*:\s*|(?=\(a\)\s)", re.I)
 
 
+def _prose(text, limit: int) -> str:
+    """Recorded worker text as readable Markdown prose that cannot render:
+    redacted and cut like :func:`_bound`, with every Markdown or HTML
+    character escaped, and mentions and issue references held in code spans
+    so they notify and link nothing."""
+    body = _bound(text, limit)
+    body = re.sub(r"([\\*_{}\[\]<>#|~!+=-])", r"\\\1", body)
+    return re.sub(r"(?<![\w`])(@[\w-]+|[\w.-]+/[\w.-]+\\#\d+|\\#\d+)",
+                  lambda m: "`" + m.group(1).replace("\\", "") + "`", body)
+
+
+_OPTION_LETTER = re.compile(r"(?:^|(?<=\s))\(([a-h])\)\s")
+
+
+def _options(text: str) -> list[str]:
+    """The options ``text`` lists as ``(a) ... (b) ...``, each its own item,
+    or the whole text as one item. Only letters in order split it, so a
+    stray ``(e)`` inside an option stays in it."""
+    starts, expected = [], "a"
+    for match in _OPTION_LETTER.finditer(text):
+        if match.group(1) == expected:
+            starts.append(match)
+            expected = chr(ord(expected) + 1)
+    if len(starts) < 2:
+        return [text]
+    ends = [m.start() for m in starts[1:]] + [len(text)]
+    return [f"({m.group(1)}) " + text[m.end():end] for m, end in zip(starts, ends)]
+
+
 def _question_bullets(details: dict) -> list[str]:
     """The question a worker asked a human as at most two bullets: the
-    question, and the options it offers when it lists them. The text is
-    recorded worker output: redacted, quoted in a code span, and cut, so
-    nothing in it renders and no URL is bare."""
+    question, and the options it offers when it lists them, one sub-item per
+    option. The text is recorded worker output: redacted, escaped so nothing
+    in it renders, mentions, or links, and no URL is bare."""
     text = str(details.get("question") or "")
     marked = _QUESTION_MARK.search(text)
     if marked:
@@ -827,9 +856,10 @@ def _question_bullets(details: dict) -> list[str]:
     question, options = (text[:cut.start()], text[cut.end():]) if cut else (text, "")
     bullets = []
     if _bound(question, 1 << 20):
-        bullets.append("Question: " + _span(question, 300))
-    if _bound(options, 1 << 20):
-        bullets.append("Options: " + _span(options, 400))
+        bullets.append("**Question:** " + _prose(question, 2000))
+    items = [_prose(o, 1000) for o in _options(" ".join(options.split()))[:8] if _bound(o)]
+    if items:
+        bullets.append("**Options:**" + "".join(f"\n  - {i}" for i in items))
     return bullets
 
 
