@@ -1,0 +1,31 @@
+{
+  "at": "2026-12-02T16:03:21.780791+00:00",
+  "cause": {
+    "id": "strict-record-schema",
+    "type": "migration"
+  },
+  "contribution_id": "seanpianka--zipcodes/577",
+  "details": {
+    "added": [
+      "processed_results"
+    ],
+    "from_state": "development.waiting_human",
+    "removed": [
+      "pending_publication",
+      "processed_publications",
+      "proposal_artifact",
+      "publication_operation_id"
+    ],
+    "to_state": "development.waiting_human"
+  },
+  "from": {},
+  "kind": "record_fields_migrated",
+  "revision_bumped": false,
+  "run": {
+    "attempt": 1,
+    "id": 46921739590
+  },
+  "schema_version": 1,
+  "sequence": 56,
+  "to": {}
+}

@@ -70,13 +70,12 @@
   "paused_reason": null,
   "pending_feedback_evidence_ids": [],
   "pending_human_action": null,
-  "pending_publication": null,
   "phase": "upstream_review",
   "plan_evidence_id": "dossier-closeio--ciso8601--1-r2",
   "prerequisite_ids": [],
   "previous_phase": null,
   "processed_pr_conversation_comment_ids": [],
-  "processed_publications": [
+  "processed_results": [
     14734929090,
     14736190358,
     14735532559,
@@ -92,14 +91,6 @@
   "processed_review_comment_ids": [],
   "processed_review_ids": [],
   "project_id": "closeio--ciso8601",
-  "proposal_artifact": {
-    "artifact_id": 14751906562,
-    "digest": "sha256:ab8a73a04fc36cce6ae184bb7eed35502933175167e5e10a468f80e9d21284d6",
-    "name": "claim-65146eff34112c62a93f6792727da5e9c01062a17ffd50448bb06702959913af-porting-out",
-    "outcome": "no_change",
-    "run_id": "45013412209"
-  },
-  "publication_operation_id": "op-0b54d1e289a0b1bd1b4797e5",
   "refresh": null,
   "release_acceptance": null,
   "retirement": null,
@@ -122,7 +113,7 @@
     "number": 1,
     "url": "https://github.com/riseproject-dev/porting-agent/issues/1"
   },
-  "updated_at": "2026-12-01T21:31:38.829751+00:00",
+  "updated_at": "2026-12-02T16:03:21.780791+00:00",
   "upstream": {
     "base_ref": "master",
     "base_sha": "cbe05770dc95966a9bf0bff32bbcfa8ba0a3cbf8",
