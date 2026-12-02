@@ -1,0 +1,35 @@
+{
+  "at": "2026-12-02T10:22:13.017009+00:00",
+  "cause": {
+    "id": "tick-r4",
+    "type": "tick"
+  },
+  "contribution_id": "linka-cloud--d2vm/7",
+  "details": {
+    "cluster": "Test Templates (debian)",
+    "exhausted": [
+      "repair_attempts_cluster"
+    ],
+    "from_state": "development.fix_needed",
+    "to_state": "queued.idle",
+    "verb": "refresh_on_exhaustion"
+  },
+  "from": {
+    "activity": "fix_needed",
+    "phase": "development",
+    "revision": 4
+  },
+  "kind": "refresh_on_exhaustion",
+  "revision_bumped": true,
+  "run": {
+    "attempt": 1,
+    "id": 46860269343
+  },
+  "schema_version": 1,
+  "sequence": 29,
+  "to": {
+    "activity": "idle",
+    "phase": "queued",
+    "revision": 5
+  }
+}
