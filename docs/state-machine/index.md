@@ -261,7 +261,7 @@ flowchart TB
     queued_waiting_human -->|park_contribution<br/>/upstreaming park| parked_idle
 ```
 
-The controller creates the fork and the development branch itself, in the pass that takes `provision_fork`, and reads both back: planning does not start without them. A temporary failure (a failed read, a write whose answer is not a definite refusal, a fork GitHub has not finished creating) keeps the request in `queued.provisioning` and is charged to `fork_provisioning`; the next pass tries again and reuses what an earlier pass created. A definite failure, or the exhaustion of `fork_provisioning`, waits for a human, whose resume returns to `queued.idle`. An existing branch is never reset.
+The controller creates the fork and the development branch itself, in the pass that takes `provision_fork`, and reads both back: planning does not start without them. A temporary failure (a failed read, a write whose answer is not a definite refusal, a fork GitHub has not finished creating) keeps the request in `queued.provisioning` and is charged to `fork_provisioning`; the next pass tries again and reuses what an earlier pass created. A definite failure, or the exhaustion of `fork_provisioning`, waits for a human, whose resume returns to `queued.idle`. A branch an earlier generation left is moved to the bound base commit; the branch of a record that names its fork is kept.
 
 ## Development and repair cases
 

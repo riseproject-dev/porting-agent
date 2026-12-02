@@ -142,12 +142,42 @@ class TestRun(unittest.TestCase):
         self.assertEqual((done.outcome["status"], done.outcome["failure"]),
                          ("failed", "write_refused"))
 
-    def test_existing_work_is_never_reset(self):
+    def test_the_branch_of_an_earlier_generation_is_moved_and_its_head_recorded(self):
+        rec = request()
         api = Api(head=SHA_B)
-        done = Pass(api, request())
+        done = Pass(api, rec)
+        self.assertEqual((done.outcome["status"], done.outcome["replaced_head"], api.head),
+                         ("provisioned", SHA_B, SHA_C))
+        snap = reconcile.Snapshot({"c": rec}, {}, {}, {}, {})
+        result = reconcile.tick(api, snap, policy=OPEN, now=datetime.fromisoformat(NOW),
+                                publications=[], pressure=capacity.Pressure(ok=True),
+                                provision=done.outcome, observe=False)
+        event = [r for k, r in result.staged if k == "events"][0]
+        self.assertEqual((event["kind"], event["details"]["replaced_head"],
+                          event["details"]["head"]), ("provision_fork", SHA_B, SHA_C))
+        final = [r for k, r in result.staged if k == "contributions"][-1]
+        self.assertEqual((final["phase"], final["fork"]["head_sha"]), ("planning", SHA_C))
+
+    def test_the_branch_another_contribution_develops_on_is_never_moved(self):
+        other = contribution(contribution_id="other--proj/9", activity="fix_needed")
+        other["fork"] = dict(other["fork"], name=FORK)
+        api = Api(head=SHA_B)
+        done = Pass(api, request(), other)
         self.assertEqual((done.outcome["status"], done.outcome["failure"]),
                          ("failed", "branch_conflict"))
         self.assertEqual((api.writes, api.head), ([], SHA_B))
+        # Once that contribution is parked, the branch is free.
+        done = Pass(api, request(), dict(other, phase="parked", activity="idle"))
+        self.assertEqual((done.outcome["status"], api.head), ("provisioned", SHA_C))
+
+    def test_a_fork_whose_git_data_is_not_readable_is_a_temporary_failure(self):
+        api = Api()
+        api.unpopulated_reads = 1
+        done = Pass(api, request())
+        self.assertEqual((done.outcome["status"], done.outcome["failure"]),
+                         ("temporary", "unconfirmed"))
+        # Nothing is minted for it and nothing is written to it.
+        self.assertEqual((done.mints, api.writes), ([], []))
 
     def test_a_write_whose_answer_is_lost_is_a_temporary_failure(self):
         class Lost(Api):

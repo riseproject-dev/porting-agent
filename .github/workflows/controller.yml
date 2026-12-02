@@ -107,9 +107,11 @@ jobs:
       - run: echo "event accepted for reconciliation"
 
   # The migrations of `.state` (docs/state-machine/engine.md, "The migration
-  # job"), before anything reads the state. When one rewrote a file, this job
-  # publishes that state commit on `main` and launches the controller again,
-  # which then reads the migrated state, and the reconcile job is skipped.
+  # job"), before anything reads the state. When one rewrote a file, or a
+  # one-shot migration ran, this job publishes one commit on `main`, with the
+  # state written and the removal of the one-shot migrations that ran, and
+  # launches the controller again, which then reads the migrated state, and
+  # the reconcile job is skipped.
   # It shares the concurrency group of the reconcile job, so it never commits
   # while a reconciliation of another run is in progress.
   migrate:
@@ -163,7 +165,7 @@ jobs:
           owner: riseproject-dev
           repositories: porting-agent
           permission-contents: write
-      - name: Publish the migration as one validated state-only commit on main
+      - name: Publish the migration as one validated commit on main
         if: steps.policy.outputs.read_only == 'false' && steps.migrate.outputs.migrated == 'true'
         env:
           GH_TOKEN: ${{ steps.migration-token.outputs.token }}
@@ -172,7 +174,7 @@ jobs:
           set -euo pipefail
           scripts/git_identity.sh
           git remote set-url origin "https://x-access-token:${GH_TOKEN}@github.com/${GITHUB_REPOSITORY}.git"
-          uv run --locked python -m state_commit \
+          uv run --locked python -m state_commit --migration \
             --message "porting-agent: migrate state (run ${GITHUB_RUN_ID})" \
             | tee state-commit.out
           # state_commit prints a commit sha when it published.
@@ -201,7 +203,9 @@ jobs:
     # A run that migrated the state does not reconcile: the run it launched does.
     if: needs.migrate.outputs.migrated != 'true'
     runs-on: ubuntu-latest
-    timeout-minutes: 15
+    # The reconcile step may wait up to 15 minutes for a fork it created to
+    # answer with its git data (`provisioning.FORK_WAIT_SECONDS`).
+    timeout-minutes: 30
     concurrency:
       group: porting-agent-controller
       cancel-in-progress: false

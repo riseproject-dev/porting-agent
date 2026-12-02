@@ -137,9 +137,16 @@ class TestOutcome(unittest.TestCase):
 
 
 def live_record() -> dict:
-    """The live record as committed (in the wait of the retired provisioning
-    phase), read as the pipeline reads it now."""
-    return engine.with_defaults(load("example-org--widget--6.json"))[0]
+    """The live record, committed in the wait of the retired provisioning
+    phase, in the wait before planning it is in now."""
+    rec = load("example-org--widget--6.json")
+    rec.update(phase="queued", plan_evidence_id=None, admission_class=None, scope_paths=None,
+               scope_coverage_complete=False,
+               pending_human_action=dict(rec["pending_human_action"],
+                                         kind="provisioning_failed", counter=None))
+    rec = engine.with_defaults(rec)[0]
+    schemas.validate("contribution", rec)
+    return rec
 
 
 def world(case: str, *, other: bool = True):
@@ -171,18 +178,6 @@ def visible(text: str) -> str:
 
 
 class TestFolded(unittest.TestCase):
-    def test_the_committed_record_moves_to_the_wait_before_planning(self):
-        rec, added, removed = engine.with_defaults(load("example-org--widget--6.json"))
-        schemas.validate("contribution", rec)
-        self.assertEqual(engine.state_key(rec), "queued.waiting_human")
-        self.assertEqual((rec["pending_human_action"]["kind"], rec["pending_human_action"]["counter"]),
-                         ("provisioning_failed", None))
-        self.assertEqual((rec["plan_evidence_id"], rec["scope_paths"], rec["fork"]),
-                         (None, None, None))
-        self.assertIn("state provisioning.waiting_human", removed)
-        self.assertIn("state queued.waiting_human", added)
-        self.assertEqual(engine.with_defaults(rec), (rec, [], []))
-
     def test_the_live_case_reaches_the_event_and_the_entry(self):
         result, staged = world("same_network")
         event = staged["events"]

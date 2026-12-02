@@ -836,25 +836,6 @@ def tick(*, contributions: dict[str, dict], operations: dict[str, dict], consume
     # itself before planning: the outcome of the pass of this run is folded
     # for the request in `queued.provisioning` it names.
     res.report["provisioning"] = []
-    # A `fork_provision` operation left open from when a workflow provisioned
-    # the fork has no workflow any more: it is closed as failed and released
-    # without a row, so that it fences nothing.
-    for oid, op in list(operations.items()):
-        cid = op.get("contribution_id")
-        if op.get("kind") != "fork_provision" or op.get("status") not in ("planned", "applying") \
-                or cid in skip:
-            continue
-        with isolation.contribution(cid, "provisioning"):
-            closed = recovery.fold_failure_receipt(op, external_ids={}, now=now)
-            operations[oid] = closed
-            res.stage("operations", closed)
-            if cid in by_id:
-                released = recovery.release(by_id[cid], closed, now)
-                if released is not by_id[cid]:
-                    by_id[cid] = released
-                    res.stage("contributions", released)
-            res.report["provisioning"].append({"contribution": cid, "operation_id": oid,
-                                               "closed": "no workflow provisions the fork"})
     for cid, outcome in inputs.provisions.items():
         if cid in skip or cid not in by_id:
             continue
@@ -2009,6 +1990,10 @@ def _fold_provisioning(c: dict, outcome: dict, by_id: dict, operations: dict, re
         verb, facts, values = "provision_fork", {"fork_and_ref_read_back"}, {"fork": fork}
         details: dict[str, Any] = {"fork": fork["name"], "head": fork["head_sha"],
                                    "reused": bool(c.get("fork"))}
+        if outcome.get("replaced_head"):
+            # The head an earlier generation or request left on the branch,
+            # which the pass moved to the base commit.
+            details["replaced_head"] = outcome["replaced_head"]
     elif status == "temporary":
         failure = failure if failure in provisioning.TEMPORARY else "error"
         verb, facts = "record_provisioning_failure", {"provisioning_failed_temporarily"}

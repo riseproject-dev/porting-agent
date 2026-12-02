@@ -634,36 +634,6 @@ class TestProvisioningFold(unittest.TestCase):
         self.assertIsNotNone(refusal(rec, "require_provisioning_intervention", policy=POLICY,
                                      now=NOW, facts={"provisioning_failed_temporarily"}))
 
-    def test_an_open_operation_from_the_removed_workflow_is_closed_and_released(self):
-        for status in ("planned", "applying"):
-            with self.subTest(status=status):
-                op = operation(status, kind="fork_provision")
-                rec = contribution(phase="queued", activity="idle", fork=None,
-                                   active_operation_id=op["operation_id"])
-                result = tick(rec, {op["operation_id"]: op})
-                [closed] = staged(result, "operations")
-                self.assertEqual((closed["operation_id"], closed["status"]),
-                                 (op["operation_id"], "failed"))
-                self.assertIsNone(recovery.transition_problem(op, closed))
-                self.assertEqual(result.report["provisioning"],
-                                 [{"contribution": rec["contribution_id"],
-                                   "operation_id": op["operation_id"],
-                                   "closed": "no workflow provisions the fork"}])
-                records = staged(result, "contributions")
-                self.assertIsNone(records[0]["active_operation_id"])
-                # Released, it fences nothing: provisioning begins in the same tick.
-                self.assertEqual([e["kind"] for e in staged(result, "events")],
-                                 ["begin_provisioning"])
-                self.assertEqual(engine.state_key(records[-1]), "queued.provisioning")
-        # An operation of that kind whose effect is unknown, or that closed,
-        # is left as it is.
-        for status in ("uncertain", "confirmed", "failed", "not_launched"):
-            op = operation(status, kind="fork_provision")
-            result = tick(provisioning_record(), {op["operation_id"]: op})
-            self.assertEqual((staged(result, "operations"), result.report["provisioning"]),
-                             ([], []))
-
-
 class TestProvisioningReadback(unittest.TestCase):
     """The reconciler reads the fork and the development branch itself before
     the controller takes `provision_fork`."""
@@ -1253,11 +1223,6 @@ class TestDecidedOperationRows(unittest.TestCase):
         """Every write that closes an operation, with the records before and
         the tick result: each stages the closed operation and the record
         with the reference released."""
-        op = operation("planned", kind="fork_provision")
-        rec = contribution(phase="queued", activity="idle", fork=None,
-                           active_operation_id=op["operation_id"])
-        yield "an open operation of the removed provisioning workflow", op, tick(
-            rec, {op["operation_id"]: op})
         for disposition in ("confirmed", "failed", "not-launched"):
             rec = contribution(activity="waiting_ci")
             op = operation("uncertain")

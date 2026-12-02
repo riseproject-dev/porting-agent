@@ -1240,7 +1240,7 @@ FURTHER_CHANGES: tuple[Item, ...] = (
         "Which outcomes a provisioning pass reports, and what each does.",
         "A pass reports one outcome for the one request it worked on: `provisioned`, `failed` "
         "(a definite failure with a closed code: the repository at the fork's name is not the "
-        "approved fork, the development branch holds work the record does not name, the "
+        "approved fork, the development branch is the one another contribution develops on, the "
         "upstream changed, or GitHub refused a write) or `temporary` (a failed read, a write "
         "that got no definite answer, or a fork GitHub has not finished creating; an App "
         "token that could not be minted is no outcome, it fails the controller run). The controller folds it only for a record in "

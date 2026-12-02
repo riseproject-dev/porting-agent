@@ -279,8 +279,8 @@ PROVISIONING_FAILURE_GUIDANCE = {
                       "the request is bound to.",
     "fork_mismatch": "The fork under `riseproject-upstreaming` is not the bound upstream's fork, "
                      "changed identity, or disappeared after it was recorded.",
-    "branch_conflict": "The contribution's development branch on the fork holds work the pipeline did not record, or "
-                       "is gone; the pipeline never resets it.",
+    "branch_conflict": "The development branch on the fork is the development branch of another "
+                       "contribution, is gone, or does not read back at the expected commit.",
     "settings": "The fork's Actions settings could not be set to read-only CI, or its workflows "
                 "stay unregistered.",
     "workflows": "The fork's inherited workflows could not be inventoried or read within the "
@@ -315,6 +315,9 @@ def _observed(event: dict) -> str:
                f"replaced {_head(details.get('replaced'))} under the exact-head lease"
                if details.get("replaced") else "created")
         parts.append(f"Clean head of the upstream branch: {_head(details.get('head'))} ({how}).")
+    if kind == "provision_fork" and details.get("replaced_head"):
+        parts.append("The development branch was moved to the base commit; an earlier generation "
+                     f"left it at {_head(details['replaced_head'])}.")
     if kind == "accept_clean_head_ci":
         clean = details.get("clean_head") or details.get("head")
         parts.append(f"Clean head: {_head(clean)}; CI of {_head(details.get('head'))}.")

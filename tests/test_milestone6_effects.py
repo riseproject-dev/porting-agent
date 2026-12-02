@@ -5,18 +5,13 @@
 import copy
 import json
 import unittest
-from datetime import datetime
 from pathlib import Path
 
 import yaml
 
-import capacity
-import controller
-import engine
 import fork_push
 import provisioning
 import publisher
-from tests.helpers import policy
 
 ROOT = Path(__file__).parents[1]
 WORKFLOWS = ROOT / ".github/workflows"
@@ -43,67 +38,6 @@ def fixtures():
     )
     project = json.loads((ROOT / "tests/fixtures/canary-m5-project.json").read_text())
     return record, operation, recovery, project
-
-
-class TestStoredProvisioningIntent(unittest.TestCase):
-    def tick(self, record, operation, recovery, project):
-        issue = {
-            "id": record["tracking_issue"]["id"],
-            "number": 1,
-            "title": "[upstreaming] ciso8601 riscv64 wheel support",
-            "body": record["tracking_issue"]["description"],
-            "labels": [{"name": "upstreaming-request"}],
-        }
-        return controller.tick(
-            contributions={"c": record},
-            operations={
-                operation["operation_id"]: operation,
-                recovery["operation_id"]: recovery,
-            },
-            consumed={},
-            projects={project["project_id"]: project},
-            policy=policy(read_only=False),
-            inputs=controller.Inputs(
-                now=datetime.fromisoformat(NOW),
-                pressure=capacity.Pressure(ok=True),
-                tracking_issues={1: issue},
-            ),
-        )
-
-    def test_an_existing_planned_operation_is_closed_and_never_launched(self):
-        stored, operation, recovery, project = fixtures()
-        # The record was stored in `provisioning.idle` with the planned
-        # operation a workflow would run. It is read as `queued.idle`; the
-        # operation, which no workflow runs any more, is closed as failed and
-        # released, and the controller provisions the fork itself.
-        self.assertEqual(engine.state_key(stored), "provisioning.idle")
-        record = engine.with_defaults(stored)[0]
-        self.assertEqual((engine.state_key(record), record["active_operation_id"]),
-                         ("queued.idle", operation["operation_id"]))
-        result = self.tick(record, operation, recovery, project)
-        self.assertNotIn("provision_requests", result.report)
-        self.assertEqual(
-            result.report["provisioning"],
-            [{
-                "contribution": record["contribution_id"],
-                "operation_id": operation["operation_id"],
-                "closed": "no workflow provisions the fork",
-            }],
-        )
-        [staged] = [
-            value for kind, value in result.staged
-            if kind == "operations" and value["operation_id"] == operation["operation_id"]
-        ]
-        self.assertEqual(staged["status"], "failed")
-        self.assertEqual(result.report["selected"], [])
-        self.assertEqual([value["kind"] for kind, value in result.staged if kind == "events"],
-                         ["begin_provisioning"])
-        final = [value for kind, value in result.staged if kind == "contributions"][-1]
-        self.assertEqual((engine.state_key(final), final["active_operation_id"]),
-                         ("queued.provisioning", None))
-        # Nothing of it is planned again in a later tick.
-        later = self.tick(final, staged, recovery, project)
-        self.assertEqual(later.staged, [])
 
 
 class TestDestinationTokenBoundaries(unittest.TestCase):

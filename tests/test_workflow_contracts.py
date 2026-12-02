@@ -15,6 +15,7 @@ from pathlib import Path
 
 import yaml
 
+import provisioning
 import reconcile
 
 ROOT = Path(__file__).parents[1]
@@ -851,10 +852,14 @@ class TestWorkflowContracts(unittest.TestCase):
                 self.assertNotIn("continue-on-error", step)
                 self.assertNotIn("retry", str(step))
         self.assertEqual(sum("create-github-app-token" in str(step.get("uses")) for step in steps), 2)
-        commit = steps[names.index("Publish the migration as one validated state-only commit on main")]
+        commit = steps[names.index("Publish the migration as one validated commit on main")]
         self.assertEqual(commit["env"]["GH_TOKEN"], "${{ steps.migration-token.outputs.token }}")
-        self.assertIn("python -m state_commit", commit["run"])
+        # The same commit removes the one-shot migrations that ran.
+        self.assertIn("python -m state_commit --migration", commit["run"])
         self.assertIn("porting-agent: migrate state (run ${GITHUB_RUN_ID})", commit["run"])
+        # The reconcile job may wait for a fork it created.
+        self.assertGreaterEqual(int(jobs["reconcile"]["timeout-minutes"]) * 60,
+                                provisioning.FORK_WAIT_SECONDS * 2)
         # A migration that was not published fails the job: nothing is launched.
         self.assertIn("grep -Eqx '[0-9a-f]{40}'", commit["run"])
         launch = steps[-1]

@@ -1,0 +1,148 @@
+# SPDX-FileCopyrightText: 2026 The RISE Project
+# SPDX-License-Identifier: MIT
+"""A one-shot migration runs once: the migration job removes its file, and
+its test, in the one commit that publishes the state it wrote."""
+import tempfile
+import unittest
+from pathlib import Path
+from types import SimpleNamespace
+
+import migrate
+import reconcile
+import state
+import state_commit
+from common import canonical_json
+from tests.helpers import commit_files, contribution, git, init_repo, policy
+
+# A one-shot migration that parks nothing and pauses every record.
+MIGRATION = '''
+import json
+import state
+
+
+def migrate(root, policy, *, now, run=None):
+    store = state.StateStore(root, policy, run=run)
+    for rel, record in state._read_kind(root, "contributions"):
+        if not record["paused"]:
+            store.stage("contributions", dict(record, paused=True, paused_at=now,
+                                              paused_reason="one-shot", updated_at=now))
+    return store.write_staged()
+'''
+# One that has nothing to rewrite.
+NOTHING = "def migrate(root, policy, *, now, run=None):\n    return []\n"
+
+
+class TestOneShotMigrations(unittest.TestCase):
+    def setUp(self):
+        self.tmp = tempfile.TemporaryDirectory()
+        self.remote = Path(self.tmp.name) / "remote.git"
+        git(Path(self.tmp.name), "init", "-q", "--bare", "-b", "main", str(self.remote))
+        self.repo = init_repo(Path(self.tmp.name) / "control")
+        git(self.repo, "remote", "add", "origin", str(self.remote))
+        self.p = policy(read_only=False)
+        self.rec = contribution()
+        self.path = state.record_path("contributions", self.rec)
+        self.now = self.rec["created_at"]
+
+    def tearDown(self):
+        self.tmp.cleanup()
+
+    def commit(self, files):
+        base = commit_files(self.repo, {self.path: canonical_json(self.rec), "keep.py": "x\n",
+                                        "tests/test_keep.py": "x\n", **files})
+        git(self.repo, "push", "-q", "origin", "HEAD:refs/heads/main")
+        return base
+
+    def publish(self, removed):
+        records = state_commit.records_from_checkout(self.repo, "HEAD")
+        return state_commit.publish(self.repo, remote="origin", branch="main",
+                                    records_for=lambda tip: records, message="migrate",
+                                    policy=self.p, removed=removed)
+
+    def test_the_state_and_the_removal_are_one_commit(self):
+        base = self.commit({"migrations/pause_all.py": MIGRATION,
+                            "tests/test_migration_pause_all.py": "x\n"})
+        self.assertEqual(migrate.one_shot(self.repo), ["migrations/pause_all.py"])
+        self.assertTrue(migrate.pending(self.repo, self.p))
+        # Nothing reconciles a state that awaits a one-shot migration.
+        args = SimpleNamespace(root=str(self.repo), report=str(self.repo / "report.json"))
+        self.assertEqual(reconcile.cmd_reconcile(args), 1)
+        changed = migrate.run(self.repo, self.p, now=self.now)
+        self.assertEqual(changed, [self.path, "migrations/pause_all.py",
+                                   "tests/test_migration_pause_all.py"])
+        self.assertFalse((self.repo / "migrations/pause_all.py").exists())
+        self.assertFalse((self.repo / "tests/test_migration_pause_all.py").exists())
+        removed = state_commit.removed_migrations(self.repo)
+        self.assertEqual(removed, ("migrations/pause_all.py", "tests/test_migration_pause_all.py"))
+        sha = self.publish(removed)
+        # One commit on the tip: the record rewritten, the migration gone.
+        self.assertEqual(git(self.remote, "rev-parse", "main"), sha)
+        self.assertEqual(git(self.remote, "rev-parse", f"{sha}^"), base)
+        self.assertEqual(
+            sorted(git(self.remote, "diff-tree", "-r", "--name-status", "--no-commit-id",
+                       base, sha).splitlines()),
+            sorted([f"M\t{self.path}", "D\tmigrations/pause_all.py",
+                    "D\ttests/test_migration_pause_all.py"]))
+        # The run that follows finds no migration to run.
+        git(self.repo, "fetch", "-q", "origin", "main")
+        git(self.repo, "reset", "-q", "--hard", sha)
+        self.assertEqual(migrate.one_shot(self.repo), [])
+        self.assertFalse(migrate.pending(self.repo, self.p))
+        self.assertEqual(migrate.run(self.repo, self.p, now=self.now), [])
+
+    def test_a_migration_that_wrote_nothing_is_removed_all_the_same(self):
+        base = self.commit({"migrations/nothing.py": NOTHING})
+        self.assertEqual(migrate.run(self.repo, self.p, now=self.now), ["migrations/nothing.py"])
+        sha = self.publish(state_commit.removed_migrations(self.repo))
+        self.assertEqual(git(self.remote, "diff-tree", "-r", "--name-status", "--no-commit-id",
+                             base, sha), "D\tmigrations/nothing.py")
+
+    def test_the_commit_removes_nothing_but_the_migrations_that_ran(self):
+        base = self.commit({"migrations/nothing.py": NOTHING})
+        migrate.run(self.repo, self.p, now=self.now)
+        # A file that is not a one-shot migration is never removed.
+        for path in ("keep.py", "tests/test_keep.py", ".github/workflows/a.yml",
+                     "migrations/README.md", self.path):
+            with self.subTest(path=path), self.assertRaisesRegex(state_commit.PublishError,
+                                                                 "refusing to remove"):
+                state_commit.build(self.repo, base, {}, "m", removed=(path,))
+        # A removal the publisher was not told of is no state commit.
+        commit = state_commit.build(self.repo, base, {}, "m", removed=("migrations/nothing.py",))
+        self.assertEqual(state.validate_state_diff(self.repo, base, commit, self.p).problems,
+                         ["migrations/nothing.py: outside .state/"])
+        self.assertTrue(state.validate_state_diff(self.repo, base, commit, self.p,
+                                                  ("migrations/nothing.py",)).ok)
+        # A migration that is rewritten instead of removed is refused.
+        edited = commit_files(self.repo, {"migrations/nothing.py": "x\n"})
+        self.assertFalse(state.validate_state_diff(self.repo, base, edited, self.p,
+                                                   ("migrations/nothing.py",)).ok)
+        # Only removed files are named, and only by the migration job.
+        git(self.repo, "reset", "-q", "--hard", base)
+        (self.repo / "keep.py").unlink()
+        self.assertEqual(state_commit.removed_migrations(self.repo), ())
+
+    def test_a_file_that_is_not_a_migration_stops_the_job(self):
+        self.commit({"migrations/Not-A-Name.py": NOTHING})
+        with self.assertRaisesRegex(state.StateError, "not the name of a one-shot migration"):
+            migrate.run(self.repo, self.p, now=self.now)
+        self.assertTrue((self.repo / "migrations/Not-A-Name.py").exists())
+        git(self.repo, "mv", "migrations/Not-A-Name.py", "migrations/empty.py")
+        (self.repo / "migrations/empty.py").write_text("x = 1\n")
+        with self.assertRaisesRegex(state.StateError, "defines migrate"):
+            migrate.run(self.repo, self.p, now=self.now)
+
+    def test_a_one_shot_migration_does_not_share_its_commit(self):
+        """The migrations of ``state`` run in the run that follows."""
+        legacy = dict(self.rec)
+        del legacy["paused_reason"]
+        self.rec = legacy
+        self.commit({"migrations/nothing.py": NOTHING})
+        self.assertEqual(migrate.run(self.repo, self.p, now=self.now), ["migrations/nothing.py"])
+        self.assertTrue(migrate.pending(self.repo, self.p))
+        written = migrate.run(self.repo, self.p, now=self.now)
+        self.assertIn(self.path, written)
+        self.assertFalse(migrate.pending(self.repo, self.p))
+
+
+if __name__ == "__main__":
+    unittest.main()

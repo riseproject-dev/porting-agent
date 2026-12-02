@@ -7,8 +7,9 @@ the other fork writers share. Never executes upstream code.
 
 The pass mints its own App tokens (``app_token``): a creation-only token of
 the fork organization, and a separate token restricted to the one fork for
-the branch and the settings. Existing branches are never reset. No agent and
-no workflow takes part.
+the branch and the settings. The development branch of a record that names
+its fork is never moved; the one a new request or a new generation finds is
+moved to the bound base commit. No agent and no workflow takes part.
 """
 from __future__ import annotations
 
@@ -26,6 +27,7 @@ import yaml
 import app_token
 import collect
 import isolation
+import lifecycle
 from branches import DEV_REF
 from common import FORK_ORG
 
@@ -38,6 +40,7 @@ FAILURES = ("source_changed", "fork_mismatch", "branch_conflict", "settings", "w
 # upstream, as a closed code the outcome, the event and the status entry share.
 CLASHES = ("not_a_fork", "same_network", "other_network", "archived", "id_changed", "other")
 _REPOSITORY = re.compile(r"[A-Za-z0-9_.-]{1,100}/[A-Za-z0-9_.-]{1,100}")
+_SHA = re.compile(r"[0-9a-f]{40}")
 _CONTRIBUTION = re.compile(r"[A-Za-z0-9_.-]{1,200}/[0-9]{1,9}")
 
 
@@ -77,7 +80,9 @@ class WriteApi(collect.Api):
         return ProvisionError("provisioning API redirect refused")
 
     def write(self, method: str, path: str, body: dict) -> dict:
-        if method not in ("POST", "PUT") or not path.startswith("/repos/") or ".." in path:
+        # The one update of a ref is the move of the development branch.
+        if method not in ("POST", "PUT", "PATCH") or not path.startswith("/repos/") or ".." in path \
+                or (method == "PATCH") != path.endswith(f"/git/refs/heads/{DEV_REF}"):
             raise ProvisionError("unsupported provisioning API operation")
         req = urllib.request.Request(self.base + path, data=json.dumps(body).encode(), method=method,
                                      headers={"Accept": "application/vnd.github+json", "Content-Type": "application/json",
@@ -198,6 +203,19 @@ def fork_user(fork: str, contribution_id: str, records, operations) -> str | Non
     return None
 
 
+def branch_user(fork: str, contribution_id: str, records) -> str | None:
+    """The other contribution that develops on the fork ``fork`` now: one
+    whose record names it and is neither parked nor in a terminal state. Its
+    development branch is never moved for another request."""
+    target = fork.lower()
+    for record in sorted(records, key=lambda r: r["contribution_id"]):
+        if record["contribution_id"] != contribution_id \
+                and record.get("phase") not in lifecycle.TERMINAL | {"parked"} \
+                and ((record.get("fork") or {}).get("name") or "").lower() == target:
+            return record["contribution_id"]
+    return None
+
+
 def check_fork(fork: dict, plan: dict) -> None:
     """The existing repository at the fork's name is the approved fork, or
     the run fails definitely with how it clashes."""
@@ -266,10 +284,12 @@ def preflight(api, record: dict, policy: dict) -> dict:
     return plan
 
 
-# The bounded poll after `POST /repos/{upstream}/forks`: GitHub creates a
-# fork in the background, and answers for it only once it exists.
-FORK_POLL_ATTEMPTS = 20
-FORK_POLL_SECONDS = 6
+# The bounded wait after `POST /repos/{upstream}/forks`: GitHub creates a
+# fork in the background, answers for the repository before its git data is
+# copied, and the controller waits in its own run, for at most 15 minutes.
+FORK_WAIT_SECONDS = 900
+FORK_POLL_SECONDS = 10
+FORK_POLL_ATTEMPTS = FORK_WAIT_SECONDS // FORK_POLL_SECONDS + 1
 
 
 def _existing_fork(reader, plan: dict) -> dict | None:
@@ -281,14 +301,33 @@ def _existing_fork(reader, plan: dict) -> dict | None:
         return None
 
 
+def populated(reader, plan: dict, fork: dict) -> bool:
+    """Whether the git data of the fork is readable: its default branch
+    resolves and the bound base commit is read in it. A fork GitHub is still
+    filling answers 404, or 409 for an empty repository."""
+    try:
+        if collect.branch_head(reader, plan["fork"], fork["default_branch"]) is None:
+            return False
+        reader.get(f"/repos/{plan['fork']}/git/commits/{plan['base_sha']}")
+    except collect.CollectError as e:
+        if "HTTP 404" in str(e) or "HTTP 409" in str(e):
+            return False
+        raise
+    return True
+
+
 def create_or_reuse(reader, creator, plan: dict, *, sleep=time.sleep) -> dict:
-    """Create the fork (`POST /repos/{upstream}/forks`) and poll within a
-    bound until it answers, or reuse the matching one. A fork that does not
-    answer within the bound is not a definite failure: the next pass finds
-    and reuses it."""
+    """Create the fork (`POST /repos/{upstream}/forks`) and wait within a
+    bound until it answers with its git data (``populated``), or reuse the
+    matching one. A fork that is not readable within the bound is not a
+    definite failure: the next pass finds and reuses it. A fork found here is
+    not waited for: when its git data is not readable, the next pass reads
+    it again."""
     existing = _existing_fork(reader, plan)
     if existing is not None:
         check_fork(existing, plan)
+        if not populated(reader, plan, existing):
+            raise ProvisionUnconfirmed("the git data of the fork is not readable yet")
         return dict(plan, fork_id=existing["id"], created=False)
     if not plan["create"] or creator is None:
         raise ProvisionError("fork disappeared; not authorized to recreate it",
@@ -302,8 +341,10 @@ def create_or_reuse(reader, creator, plan: dict, *, sleep=time.sleep) -> dict:
         found = _existing_fork(reader, plan)
         if found is not None:
             check_fork(found, dict(plan, fork_id=result["id"]))
-            return dict(plan, fork_id=found["id"], created=True)
-    raise ProvisionUnconfirmed("the fork did not answer within the bound after its creation")
+            if populated(reader, plan, found):
+                return dict(plan, fork_id=found["id"], created=True)
+    raise ProvisionUnconfirmed("the fork did not answer with its git data within the bound "
+                               "after its creation")
 
 
 def _literal_false(value) -> bool:
@@ -667,20 +708,25 @@ def configure_inherited_workflows(api, fork: str, content_ref: str) -> dict[str,
 
 def initialize(api, plan: dict) -> dict:
     """Set the fork's Actions to read-only, disable the inherited workflows
-    that must not run, create the development branch at the base commit or
-    reuse the matching one, and read it back. An existing branch is never
-    reset: for a new request it is reused only at the base commit, and for a
-    record that names its fork the branch must exist and keeps its head."""
+    that must not run, put the development branch at the base commit, and
+    read it back. For a record that names its fork the branch must exist and
+    keeps its head. For any other request the branch is created at the base
+    commit, or, when an earlier generation or request left it at another
+    head, moved there (``replaced_head`` names the head it had), unless
+    another contribution develops on the fork now (``used_by``)."""
     fork = api.get(f"/repos/{plan['fork']}")
     check_fork(fork, plan)
     head = collect.branch_head(api, plan["fork"], DEV_REF)
+    replaced = None
     if plan.get("recorded"):
         if not head:
             raise ProvisionError("recorded branch disappeared; recreation is not authorized",
                                  failure="branch_conflict")
     elif head and head["head"] != plan["base_sha"]:
-        raise ProvisionError(f"unexpected existing {DEV_REF} work; never reset it",
-                             failure="branch_conflict")
+        if plan.get("used_by"):
+            raise ProvisionError(f"{DEV_REF} is the development branch of {plan['used_by']}; "
+                                 "it is not moved", failure="branch_conflict")
+        replaced = head["head"]
     # Avoid requiring repository-administration permission when the organization
     # and newly created fork already have the fail-closed desired settings. If a
     # setting differs, attempt the narrow write and require exact readback.
@@ -701,11 +747,15 @@ def initialize(api, plan: dict) -> dict:
     configured = configure_inherited_workflows(api, plan["fork"], fork["default_branch"])
     if head is None:
         api.write("POST", f"/repos/{plan['fork']}/git/refs", {"ref": f"refs/heads/{DEV_REF}", "sha": plan["base_sha"]})
+    elif replaced:
+        api.write("PATCH", f"/repos/{plan['fork']}/git/refs/heads/{DEV_REF}",
+                  {"sha": plan["base_sha"], "force": True})
     observed = collect.branch_head(api, plan["fork"], DEV_REF)
-    if not observed or observed["head"] != (head["head"] if head else plan["base_sha"]):
+    expected = head["head"] if plan.get("recorded") else plan["base_sha"]
+    if not observed or observed["head"] != expected:
         raise ProvisionError("fork provisioning branch readback failed", failure="branch_conflict")
     return dict(plan, status="provisioned", fork_id=fork["id"], head_sha=observed["head"],
-                actions_read_only=True,
+                replaced_head=replaced, actions_read_only=True,
                 enabled_workflows=configured["enabled"], disabled_workflows=configured["disabled"])
 
 
@@ -720,10 +770,15 @@ def outcome(plan: dict, status: str, *, failure: str | None = None,
     """The outcome of a pass, as the controller folds it. A definite failure
     names its closed code and, for a fork that clashes, what was read of it;
     free text is bounded and only reported. A provisioned fork is not
-    described here: the controller reads it back itself."""
+    described here: the controller reads it back itself. ``replaced_head`` is
+    the head the development branch had before the pass moved it to the
+    base commit."""
     out = {"contribution_id": plan["contribution_id"], "revision": plan["revision"],
            "base_sha": plan.get("base_sha"), "status": status, "failure": failure,
            "run_id": os.environ.get("GITHUB_RUN_ID")}
+    replaced = plan.get("replaced_head")
+    if status == "provisioned" and isinstance(replaced, str) and _SHA.fullmatch(replaced):
+        out["replaced_head"] = replaced
     if error is not None:
         out["reason"] = isolation.clean_text(str(error), 300)
         clash = clean_clash(getattr(error, "clash", None))
@@ -755,8 +810,8 @@ FORK_PERMISSIONS = {"contents": "write", "workflows": "write", "actions": "write
 
 def run(reader, records, policy: dict, mint) -> dict | None:
     """The provisioning pass of a controller run: select the one request
-    that is due, create its fork when it is absent, set the fork up and
-    create the development branch. Returns the outcome the controller folds,
+    that is due, create its fork when it is absent and wait for its git
+    data, set the fork up and put the development branch at the base commit. Returns the outcome the controller folds,
     or ``None`` when no request is due or nothing was attempted.
 
     ``mint(permissions, repositories)`` mints the App token of a step, once.
@@ -769,8 +824,10 @@ def run(reader, records, policy: dict, mint) -> dict | None:
             "base_sha": record["upstream"]["base_sha"]}
     try:
         plan = preflight(reader, record, policy)
-        if plan["create"]:
-            plan = create_or_reuse(reader, WriteApi(mint(CREATION_PERMISSIONS, None)), plan)
+        if not plan["recorded"]:
+            creator = WriteApi(mint(CREATION_PERMISSIONS, None)) if plan["create"] else None
+            plan = create_or_reuse(reader, creator, plan)
+            plan["used_by"] = branch_user(plan["fork"], plan["contribution_id"], records)
         done = initialize(WriteApi(mint(FORK_PERMISSIONS, [plan["fork_name"]])), plan)
     except app_token.MintError:
         raise

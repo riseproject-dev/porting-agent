@@ -2006,67 +2006,11 @@ RETIRED_PENDING_KINDS = {"patch_review_unavailable": "task_failed",
 # starts again instead: the resume of a failed task starts `task_recovery`.
 RETIRED_COUNTERS = {"dispatch_recovery": "task_recovery",
                     "publish_recovery": "task_recovery"}
-# The states before planning of when a separate workflow provisioned the
-# fork after the plan, and the state each record in one goes to: the
-# controller now creates the fork itself, before planning, so the request is
-# provisioned and planned again. So does a record in a state of planning that
-# names no fork (``_moved_before_planning``).
-PROVISIONING_STATES = {
-    "provisioning.idle": "queued.idle",
-    "provisioning.waiting_human": "queued.waiting_human",
-}
-# The pending actions of that wait, each with its replacement and the counter
-# the replacement names.
-PROVISIONING_PENDING_KINDS = {
-    "provisioning_launch_exhausted": (lc.PROVISIONING_EXHAUSTED, "fork_provisioning"),
-    "provisioning_operation_failed": (lc.PROVISIONING_FAILED, None),
-}
-# What the plan admitted, which a request that is planned again names no more.
-_ADMITTED_PLAN: dict[str, Any] = {"plan_evidence_id": None, "admission_class": None,
-                                  "scope_paths": None, "scope_coverage_complete": False}
 # The count of failed reviews in succession, a field of `budget` removed
 # whatever its value.
 RETIRED_BUDGET_FIELD = "review_rejections"
 # A field of `budget.reruns` that is removed whatever its value.
 RETIRED_RERUN_FIELD = "answered_ci_evidence_id"
-
-
-def _moved_before_planning(new: dict, added: list[str], removed: list[str]) -> None:
-    """Move a record out of a state of the retired provisioning phase, and a
-    record in a state of planning that names no fork, to the state before
-    planning it is provisioned from: `queued.idle`, or `queued.waiting_human`
-    for the provisioning wait, whose pending action takes its current name.
-    The plan it was admitted with and its requested task are dropped, since
-    it is planned again once its fork exists. The phase a parked record came
-    from is renamed too."""
-    key = state_key(new)
-    target = PROVISIONING_STATES.get(key)
-    if target is None and new.get("phase") == "planning" and not new.get("fork") \
-            and key in lc.LIFECYCLE:
-        target = "queued.idle"
-    if target:
-        removed.append(f"state {key}")
-        added.append(f"state {target}")
-        new["phase"], new["activity"] = target.split(".")
-        new["active_task"] = None
-        pending = new.get("pending_human_action")
-        if target == "queued.idle":
-            if pending is not None:
-                removed.append("pending_human_action")
-            new["pending_human_action"] = None
-        elif isinstance(pending, dict) and pending.get("kind") in PROVISIONING_PENDING_KINDS:
-            kind, counter = PROVISIONING_PENDING_KINDS[pending["kind"]]
-            removed.append(f"pending_human_action.kind {pending['kind']}")
-            new["pending_human_action"] = dict(pending, kind=kind, counter=counter)
-            added.append(f"pending_human_action.kind {kind}")
-        for name, value in _ADMITTED_PLAN.items():
-            if name in new and new[name] != value:
-                new[name] = copy.deepcopy(value)
-                removed.append(name)
-    if new.get("previous_phase") == "provisioning":
-        new["previous_phase"] = "queued"
-        removed.append("previous_phase provisioning")
-        added.append("previous_phase queued")
 
 
 def with_defaults(record: dict) -> tuple[dict, list[str], list[str]]:
@@ -2079,14 +2023,11 @@ def with_defaults(record: dict) -> tuple[dict, list[str], list[str]]:
     ``state <name>`` and ``pending_human_action.kind <name>``. The retired
     branch fields of the fork (``fork.upstream_ref`` and ``fork.base_ref``,
     from when a fork was shared) are removed: the branches are named in
-    ``branches``. A record in a state of the retired provisioning phase, or
-    in a state of planning with no fork, goes to the state before planning it
-    is provisioned from (``_moved_before_planning``). Raises
-    ``TransitionError`` for a retired field that is set."""
+    ``branches``. Raises ``TransitionError`` for a retired field that is
+    set."""
     new = copy.deepcopy(record)
     added: list[str] = []
     removed: list[str] = []
-    _moved_before_planning(new, added, removed)
     moved = RETIRED_STATES.get(state_key(new))
     if moved:
         removed.append(f"state {state_key(new)}")

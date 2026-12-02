@@ -21,7 +21,7 @@ Committed lifecycle state under `.state/` on `main` is the authority for every c
 
 ## The controller sequence
 
-The controller's `migrate` and `reconcile` jobs are the only jobs that run in the `state` environment. The `migrate` job runs first (see [The migration job]({{ '/state-machine/engine/' | relative_url }}#the-migration-job)): when a migration rewrote a state file, it publishes that state-only commit with its own control token (`contents: write`), starts a follow-up controller run with another (`actions: write`), and the `reconcile` job is skipped. Otherwise the `reconcile` job works in a fixed order.
+The controller's `migrate` and `reconcile` jobs are the only jobs that run in the `state` environment. The `migrate` job runs first (see [The migration job]({{ '/state-machine/engine/' | relative_url }}#the-migration-job)): when a migration rewrote a state file, or a one-shot migration ran, it publishes one commit with its own control token (`contents: write`), the state written and the removal of the one-shot migrations that ran, starts a follow-up controller run with another (`actions: write`), and the `reconcile` job is skipped. Otherwise the `reconcile` job works in a fixed order.
 
 1. **Observe.** The controller observes GitHub with the ordinary read token. In the same step and before that, only if `read_only` is false, it creates and sets up the fork of one request in `queued.provisioning` with destination tokens it mints itself, a write outside this repository whose outcome the tick reads back and folds (see [Fork provisioning]({{ '/state-machine/engine/' | relative_url }}#fork-provisioning)).
 2. **Stage.** It deterministically stages local records.
@@ -32,7 +32,7 @@ The controller's `migrate` and `reconcile` jobs are the only jobs that run in th
 
 ## How a commit is built and checked
 
-`state_commit.py` builds the commit with a private index, so the working tree is never touched and unrelated files cannot ride along. Its parent is the expected `main` tip, and its tree is that tip's tree plus the staged state files.
+`state_commit.py` builds the commit with a private index, so the working tree is never touched and unrelated files cannot ride along. Its parent is the expected `main` tip, and its tree is that tip's tree plus the staged state files. The commit of the `migrate` job (`python -m state_commit --migration`) is the one commit that changes anything outside `.state/`: it also removes the one-shot migrations that ran, the files `migrations/<name>.py` and `tests/test_migration_<name>.py` that the job removed from its checkout (`state.MIGRATION_FILE`). The publisher refuses to remove any other path, and `state.validate_state_diff` accepts outside `.state/` only the removal of exactly the files the job names.
 
 The commit is validated against the trusted parent by `state.validate_state_diff` (the same check is available by hand as `python -m state check-diff`). Publishing is refused unless the reviewed policy has `read_only: false`.
 
@@ -44,7 +44,7 @@ Every reader of the task of a run (the trusted pre-agent steps of the planner an
 
 ## Moving `main`
 
-State publication never force-pushes, deletes, merges, or uses a ruleset bypass. When an unrelated commit lands and moves the tip of `main`, the publisher:
+State publication never force-pushes, deletes a state file, merges, or uses a ruleset bypass. When an unrelated commit lands and moves the tip of `main`, the publisher:
 
 1. fetches the new tip;
 2. rechecks each staged state record against the new tip and defers to a later tick when another writer has already advanced its revision there (records that are new on the tip or have no revision are not compared);

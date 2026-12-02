@@ -790,8 +790,9 @@ REVIEW_REVISION_BUDGETS_REMAIN = "no_progress and task_total remain"
 # The fork and its development branch, which the controller creates before
 # planning, in the pass that takes `provision_fork`. The pass creates the fork
 # of the bound upstream in the fork organization (or reuses the matching one),
-# creates the development branch at the bound base commit (or reuses the
-# matching one, never resetting it), and reads both back.
+# puts the development branch at the bound base commit (creating it, or
+# moving the one an earlier generation left; the branch of a record that
+# names its fork is kept as it is), and reads both back.
 FORK_READ_BACK = ("the fork and its development branch were created or reused in this pass, and "
                   "the controller read both back")
 # A failure of that pass that a later pass may not meet: a read that failed,
@@ -1127,17 +1128,22 @@ LIFECYCLE: dict[str, State] = {
                 (FORK_READ_BACK, UPSTREAM_BOUND, NOT_PAUSED, "no open operation"),
                 _E(sets=("fork",), clears=("budget.fork_provisioning",)),
                 description="In one pass, the controller creates the fork of the bound upstream "
-                            "in the fork organization (`POST /repos/{upstream}/forks`), polls "
-                            "within a bound until the fork answers, sets its Actions to read-only "
+                            "in the fork organization (`POST /repos/{upstream}/forks`), waits "
+                            "in its run, for at most 15 minutes, until the fork answers with its "
+                            "git data, sets its Actions to read-only "
                             "and disables the inherited workflows that must not run, creates the "
                             "development branch `riscv64-dev` at the bound base commit "
                             "(`POST /repos/{fork}/git/refs`), and reads the fork and the branch "
                             "back. No agent and no other workflow takes part. A matching fork "
-                            "and a matching branch are reused: the fork of the bound upstream "
-                            "under the expected name, and a branch at the base commit (for a "
-                            "request that returns here by a refresh, the fork and the branch its "
-                            "record names, whatever the branch head: the recorded fork, head and "
-                            "development PR are kept). An existing branch is never reset. The "
+                            "is reused: the fork of the bound upstream under the expected name. "
+                            "A `riscv64-dev` that an earlier generation or an earlier request "
+                            "left there at another head is moved to the bound base commit, and "
+                            "the event names the head it had (`replaced_head`); it is not moved "
+                            "while the record of another contribution that is neither parked nor "
+                            "closed names the fork. For a request that returns here by a "
+                            "refresh, the fork and the branch its record names are kept, "
+                            "whatever the branch head, with the recorded head and development "
+                            "PR. The "
                             "row records the fork and starts `fork_provisioning` again. Every "
                             "accepted request gets a fork, also one its plan later parks or "
                             "closes."),
@@ -3063,7 +3069,8 @@ DIAGRAM_SECTIONS: tuple[DiagramSection, ...] = (
                      "and is charged to `fork_provisioning`; the next pass tries again and "
                      "reuses what an earlier pass created. A definite failure, or the exhaustion "
                      "of `fork_provisioning`, waits for a human, whose resume returns to "
-                     "`queued.idle`. An existing branch is never reset."),
+                     "`queued.idle`. A branch an earlier generation left is moved to the "
+                     "bound base commit; the branch of a record that names its fork is kept."),
         ),
     ),
     DiagramSection(

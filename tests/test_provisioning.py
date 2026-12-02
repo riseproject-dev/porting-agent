@@ -14,21 +14,17 @@ from pathlib import Path
 
 import capacity
 import collect
-import commands
 import controller
 import engine
 import lifecycle
 import provisioning
 import reconcile
-import schemas
 from tests.helpers import (
     NOW,
     SHA_A,
     SHA_B,
     SHA_C,
-    apply_command,
     contribution,
-    holding_task,
     policy,
     steering_list,
 )
@@ -63,6 +59,9 @@ class Api:
         self.deny_settings = False
         # How many reads of the fork still answer 404 after its creation.
         self.pending_reads = 0
+        # How many reads of the fork's default branch still answer 404 while
+        # GitHub copies its git data.
+        self.unpopulated_reads = 0
         self.source = {"id": 1, "full_name": UP, "default_branch": "main"}
         self.fail_reads = False
 
@@ -84,6 +83,13 @@ class Api:
                 self.pending_reads -= 1
                 raise collect.CollectError("HTTP 404")
             return self.fork()
+        if path == f"/repos/{FORK}/branches/main":
+            if self.unpopulated_reads:
+                self.unpopulated_reads -= 1
+                raise collect.CollectError("HTTP 404")
+            return {"name": "main", "commit": {"sha": SHA_A, "commit": {"tree": {"sha": "d" * 40}}, "parents": []}}
+        if path == f"/repos/{FORK}/git/commits/{SHA_C}":
+            return {"sha": SHA_C}
         if path == f"/repos/{FORK}/branches/riscv64-dev":
             if self.head is None:
                 raise collect.CollectError("HTTP 404")
@@ -122,7 +128,7 @@ class Api:
         if path == f"/repos/{UP}/forks":
             self.exists = True
             return self.fork()
-        if path == f"/repos/{FORK}/git/refs":
+        if path in (f"/repos/{FORK}/git/refs", f"/repos/{FORK}/git/refs/heads/riscv64-dev"):
             self.head = body["sha"]
         if path == f"/repos/{FORK}/actions/permissions/workflow":
             self.defaults = dict(body)
@@ -183,14 +189,47 @@ class TestProvisioning(unittest.TestCase):
         self.assertEqual(done["head_sha"], SHA_C)
         self.assertFalse(any(p.endswith("/forks") or p.endswith("/git/refs") for _, p, _ in api.writes))
 
-    def test_collision_is_rejected_before_any_write(self):
+    def test_a_branch_an_earlier_generation_left_is_moved_to_the_base(self):
         rec = request()
         api = Api(head=SHA_B)
         plan = provisioning.preflight(api, rec, OPEN)
+        done = provisioning.initialize(api, plan)
+        # The head it had is named, so the event of the fold keeps it.
+        self.assertEqual((done["status"], done["head_sha"], done["replaced_head"], api.head),
+                         ("provisioned", SHA_C, SHA_B, SHA_C))
+        self.assertEqual([w for w in api.writes if "/git/refs" in w[1]],
+                         [("PATCH", f"/repos/{FORK}/git/refs/heads/riscv64-dev",
+                           {"sha": SHA_C, "force": True})])
+        self.assertEqual(provisioning.outcome(done, "provisioned")["replaced_head"], SHA_B)
+        # A branch at the base, or one just created, replaced nothing.
+        for head in (SHA_C, None):
+            fresh = provisioning.initialize(Api(head=head), plan)
+            self.assertIsNone(fresh["replaced_head"])
+            self.assertNotIn("replaced_head", provisioning.outcome(fresh, "provisioned"))
+
+    def test_the_branch_of_another_live_contribution_is_never_moved(self):
+        rec = request()
+        other = contribution(contribution_id="other--proj/9", activity="fix_needed")
+        other["fork"] = dict(other["fork"], name=FORK.upper())
+        self.assertEqual(provisioning.branch_user(FORK, rec["contribution_id"], [rec, other]),
+                         "other--proj/9")
+        for phase in ("parked", "closed", "released"):
+            self.assertIsNone(provisioning.branch_user(
+                FORK, rec["contribution_id"], [rec, dict(other, phase=phase, activity="idle")]))
+        self.assertIsNone(provisioning.branch_user(FORK, other["contribution_id"], [rec, other]))
+        api = Api(head=SHA_B)
+        plan = dict(provisioning.preflight(api, rec, OPEN), used_by="other--proj/9")
         with self.assertRaises(provisioning.ProvisionError) as raised:
             provisioning.initialize(api, plan)
         self.assertEqual(raised.exception.failure, "branch_conflict")
         self.assertEqual((api.writes, api.head), ([], SHA_B))
+        # At the base commit there is nothing to move, and nothing clashes.
+        self.assertEqual(provisioning.initialize(Api(head=SHA_C), plan)["status"], "provisioned")
+
+    def test_collision_is_rejected_before_any_write(self):
+        rec = request()
+        api = Api(head=SHA_C)
+        plan = provisioning.preflight(api, rec, OPEN)
         api.parent = 99
         with self.assertRaises(provisioning.ProvisionError) as raised:
             provisioning.preflight(api, rec, OPEN)
@@ -217,6 +256,8 @@ class TestProvisioning(unittest.TestCase):
             provisioning.WriteApi(None)
         writer = provisioning.WriteApi("t")
         for method, path in (("DELETE", f"/repos/{FORK}"), ("PATCH", f"/repos/{FORK}"),
+                             ("PATCH", f"/repos/{FORK}/git/refs/heads/main"),
+                             ("POST", f"/repos/{FORK}/git/refs/heads/riscv64-dev"),
                              ("POST", "/user/repos"), ("PUT", f"/repos/{FORK}/../x")):
             with self.subTest(method=method, path=path), \
                     self.assertRaises(provisioning.ProvisionError):
@@ -361,11 +402,62 @@ class TestProvisioning(unittest.TestCase):
             provisioning.create_or_reuse(api, creator, plan, sleep=naps.append)
         self.assertEqual(len(naps), provisioning.FORK_POLL_ATTEMPTS - 1)
         self.assertEqual(len(creator.writes), 1)
-        self.assertLessEqual(provisioning.FORK_POLL_ATTEMPTS * provisioning.FORK_POLL_SECONDS, 300)
+        # The controller waits in its run, for 15 minutes at most.
+        self.assertEqual(sum(naps), provisioning.FORK_WAIT_SECONDS)
+        self.assertEqual(provisioning.FORK_WAIT_SECONDS, 900)
         api.pending_reads = 0
         again = provisioning.preflight(api, rec, OPEN)
         self.assertFalse(again["create"])
         self.assertFalse(provisioning.create_or_reuse(api, self, again)["created"])
+
+    def test_the_new_fork_is_awaited_until_its_git_data_is_readable(self):
+        rec = request()
+        api = Api(exists=False)
+        plan = provisioning.preflight(api, rec, OPEN)
+        # The repository answers at once; its default branch does not yet.
+        api.unpopulated_reads = 4
+        naps = []
+        done = provisioning.create_or_reuse(api, api, plan, sleep=naps.append)
+        self.assertEqual((done["created"], naps), (True, [provisioning.FORK_POLL_SECONDS] * 4))
+        self.assertEqual(provisioning.initialize(api, done)["head_sha"], SHA_C)
+
+        # An empty repository (409) and a base commit that is not copied yet
+        # (404) are not readable either; another failed read is an error.
+        class Filling(Api):
+            answers = ["HTTP 409", "HTTP 404", None]
+
+            def get(self, path):
+                if path == f"/repos/{FORK}/git/commits/{SHA_C}":
+                    answer = self.answers.pop(0)
+                    if answer:
+                        raise collect.CollectError(answer)
+                return super().get(path)
+
+        filling, naps = Filling(exists=False), []
+        plan = provisioning.preflight(filling, rec, OPEN)
+        self.assertTrue(provisioning.create_or_reuse(filling, filling, plan,
+                                                     sleep=naps.append)["created"])
+        self.assertEqual(len(naps), 2)
+        filling.answers = ["HTTP 502"]
+        with self.assertRaises(collect.CollectError):
+            provisioning.populated(filling, plan, filling.fork())
+        # A fork that is never readable leaves the pass after the bound, and
+        # nothing is written to it.
+        api = Api(exists=False)
+        plan = provisioning.preflight(api, rec, OPEN)
+        api.unpopulated_reads = 10 ** 6
+        naps = []
+        with self.assertRaises(provisioning.ProvisionUnconfirmed):
+            provisioning.create_or_reuse(api, api, plan, sleep=naps.append)
+        self.assertEqual(sum(naps), provisioning.FORK_WAIT_SECONDS)
+        self.assertEqual([path for _m, path, _b in api.writes], [f"/repos/{UP}/forks"])
+        # The next pass finds the fork: it is not waited for again, and
+        # nothing is written until its git data is readable.
+        again = provisioning.preflight(api, rec, OPEN)
+        with self.assertRaises(provisioning.ProvisionUnconfirmed):
+            provisioning.create_or_reuse(api, None, again, sleep=self.fail)
+        api.unpopulated_reads = 0
+        self.assertFalse(provisioning.create_or_reuse(api, None, again, sleep=self.fail)["created"])
 
     def test_a_fork_is_created_only_when_the_plan_says_so(self):
         rec = request()
@@ -564,13 +656,13 @@ class TestOutcomes(unittest.TestCase):
     def test_the_failed_pass_is_folded_without_its_text(self):
         rec = request()
         api = Api(head=SHA_B)
-        plan = provisioning.preflight(api, rec, OPEN)
+        plan = dict(provisioning.preflight(api, rec, OPEN), used_by="other--proj/9")
         try:
             provisioning.initialize(api, plan)
         except provisioning.ProvisionError as error:
             outcome = provisioning.failure_outcome(plan, error)
         self.assertEqual((outcome["status"], outcome["failure"]), ("failed", "branch_conflict"))
-        self.assertIn("never reset", outcome["reason"])
+        self.assertIn("not moved", outcome["reason"])
         snap = reconcile.Snapshot({"c": rec}, {}, {}, {}, {})
         result = reconcile.tick(api, snap, policy=OPEN, now=datetime.fromisoformat(NOW),
                                 publications=[], pressure=capacity.Pressure(ok=True),
@@ -579,122 +671,14 @@ class TestOutcomes(unittest.TestCase):
         [event] = [r for k, r in result.staged if k == "events"]
         self.assertEqual((event["kind"], event["details"]["failure"]),
                          ("require_provisioning_intervention", "branch_conflict"))
-        self.assertNotIn("never reset", json.dumps(event))
+        self.assertNotIn("not moved", json.dumps(event))
         waiting = [r for k, r in result.staged if k == "contributions"][-1]
         self.assertEqual(engine.state_key(waiting), "queued.waiting_human")
         self.assertEqual(waiting["pending_human_action"]["kind"], "provisioning_failed")
-        self.assertNotIn("never reset", json.dumps(waiting))
+        self.assertNotIn("not moved", json.dumps(waiting))
 
 
-class TestMovedBeforePlanning(unittest.TestCase):
-    """Records stored by the pipeline that provisioned the fork after
-    planning are read as records that are provisioned before it."""
-
-    def pending(self, kind, counter):
-        return {"kind": kind, "requested_at": NOW, "reminded_at": None, "escalated_at": None,
-                "counter": counter}
-
-    def stored(self, phase, activity, **over):
-        rec = contribution(phase=phase, activity=activity, fork=None, plan_evidence_id="plan-1",
-                           scope_paths=[".github/workflows/*"], scope_coverage_complete=True)
-        rec.update(over)
-        return rec
-
-    def moved(self, rec):
-        new, added, removed = engine.with_defaults(rec)
-        schemas.validate("contribution", new)
-        self.assertEqual(engine.invariant_problems(new), [], new)
-        # Read again, it is unchanged.
-        self.assertEqual(engine.with_defaults(new), (new, [], []))
-        return new, added, removed
-
-    def test_the_idle_state_of_the_retired_phase_is_queued(self):
-        rec = self.stored("provisioning", "idle", active_operation_id="op-" + "1" * 24)
-        new, added, removed = self.moved(rec)
-        self.assertEqual(engine.state_key(new), "queued.idle")
-        self.assertEqual((new["plan_evidence_id"], new["scope_paths"], new["admission_class"],
-                          new["scope_coverage_complete"]), (None, None, None, False))
-        self.assertIn("state provisioning.idle", removed)
-        self.assertIn("state queued.idle", added)
-        for name in ("plan_evidence_id", "scope_paths", "scope_coverage_complete"):
-            self.assertIn(name, removed)
-        # The open operation stays named until the controller closes it.
-        self.assertEqual(new["active_operation_id"], rec["active_operation_id"])
-        self.assertEqual((new["revision"], new["upstream"], new["tracking_issue"]),
-                         (rec["revision"], rec["upstream"], rec["tracking_issue"]))
-
-    def test_the_wait_of_the_retired_phase_keeps_a_resumable_pending_action(self):
-        cases = (("provisioning_launch_exhausted", "operation_launch",
-                  "provisioning_exhausted", "fork_provisioning"),
-                 ("provisioning_operation_failed", None, "provisioning_failed", None),
-                 ("base_branch_unavailable", "source_reads", "base_branch_unavailable",
-                  "source_reads"),
-                 ("upstream_unavailable", None, "upstream_unavailable", None))
-        for kind, counter, new_kind, new_counter in cases:
-            with self.subTest(kind=kind):
-                rec = self.stored("provisioning", "waiting_human",
-                                  pending_human_action=self.pending(kind, counter))
-                new, added, removed = self.moved(rec)
-                self.assertEqual(engine.state_key(new), "queued.waiting_human")
-                self.assertEqual(new["pending_human_action"],
-                                 self.pending(new_kind, new_counter))
-                self.assertIsNone(new["plan_evidence_id"])
-                if kind != new_kind:
-                    self.assertIn(f"pending_human_action.kind {kind}", removed)
-                    self.assertIn(f"pending_human_action.kind {new_kind}", added)
-                self.assertIn((new_kind, new_counter), controller.PROVISIONING_WAITS)
-                out = apply_command(new, commands.parse(
-                    f'/upstreaming resume revision={new["revision"]} reason="fixed"'),
-                    policy_=OPEN)
-                self.assertEqual((out.accepted, out.verb, engine.state_key(out.record)),
-                                 (True, "resume_provisioning", "queued.idle"), out.reason)
-
-    def test_a_planning_state_without_a_fork_is_provisioned_first(self):
-        task = holding_task(contribution(phase="planning", activity="agent_running"))[0]
-        cases = {
-            "planning.idle": self.stored("planning", "idle"),
-            "planning.agent_running": dict(task, fork=None),
-            "planning.waiting_human": self.stored(
-                "planning", "waiting_human",
-                pending_human_action=self.pending("planning_needs_clarification", None)),
-        }
-        for key, rec in cases.items():
-            with self.subTest(state=key):
-                self.assertEqual(engine.state_key(rec), key)
-                new, added, removed = self.moved(rec)
-                self.assertEqual(engine.state_key(new), "queued.idle")
-                self.assertEqual((new["active_task"], new["pending_human_action"], new["fork"]),
-                                 (None, None, None))
-                self.assertIn(f"state {key}", removed)
-                # The tick then begins its provisioning.
-                tick = controller.tick(
-                    contributions={"c": new}, operations={}, consumed={}, projects={}, policy=OPEN,
-                    inputs=controller.Inputs(now=datetime.fromisoformat(NOW),
-                                             pressure=capacity.Pressure(ok=True)))
-                self.assertEqual([r["kind"] for k, r in tick.staged if k == "events"],
-                                 ["begin_provisioning"])
-                self.assertEqual(tick.requested_effects, [])
-
-    def test_a_record_with_its_fork_or_in_another_phase_is_not_moved(self):
-        for rec in (contribution(phase="planning", activity="idle"),
-                    contribution(phase="queued", activity="idle", fork=None),
-                    contribution(phase="queued", activity="provisioning", fork=None),
-                    contribution(activity="fix_needed")):
-            with self.subTest(state=engine.state_key(rec)):
-                new, added, removed = engine.with_defaults(rec)
-                self.assertEqual((engine.state_key(new), new["plan_evidence_id"], new["fork"]),
-                                 (engine.state_key(rec), rec["plan_evidence_id"], rec["fork"]))
-                self.assertFalse([name for name in removed if name.startswith("state ")])
-
-    def test_a_record_parked_from_the_retired_phase_names_queued(self):
-        rec = contribution(phase="parked", activity="idle", fork=None,
-                           previous_phase="provisioning", parked_reason="x")
-        new, added, removed = engine.with_defaults(rec)
-        self.assertEqual((engine.state_key(new), new["previous_phase"]), ("parked.idle", "queued"))
-        self.assertIn("previous_phase provisioning", removed)
-        self.assertIn("previous_phase queued", added)
-        schemas.validate("contribution", new)
-
+class TestRetiredProvisioningPhase(unittest.TestCase):
     def test_the_removed_names_are_gone_from_the_table(self):
         states = set(lifecycle.LIFECYCLE)
         self.assertEqual({key for key in states if key.startswith("provisioning.")}, set())
