@@ -1,7 +1,7 @@
 {
   "active_operation_id": null,
   "active_task": null,
-  "activity": "waiting_ci",
+  "activity": "awaiting_submission",
   "admission_class": "architecture_correctness",
   "admission_override": null,
   "automatic_refresh_used": true,
@@ -34,8 +34,12 @@
   },
   "generation": 0,
   "handoff_approval": null,
-  "handoff_request": null,
-  "last_ci_evidence_id": null,
+  "handoff_request": {
+    "command_id": "observation-ci-1478286411-46868963690-1",
+    "head": "068aa1f71c92b3b772049f15632c1d768a5f47b0",
+    "revision": 7
+  },
+  "last_ci_evidence_id": "ci-1478286411-46868963690-1",
   "merge": null,
   "owners": {
     "backup": null,
@@ -49,9 +53,15 @@
   "paused_by": null,
   "paused_reason": null,
   "pending_feedback_evidence_ids": [],
-  "pending_human_action": null,
+  "pending_human_action": {
+    "counter": null,
+    "escalated_at": null,
+    "kind": "submit_upstream",
+    "reminded_at": null,
+    "requested_at": "2026-12-02T11:46:05.288380+00:00"
+  },
   "pending_publication": null,
-  "phase": "development",
+  "phase": "handoff",
   "plan_evidence_id": "plan-linka-cloud--d2vm--7-r5",
   "prerequisite_ids": [],
   "previous_phase": null,
@@ -111,7 +121,7 @@
     "number": 7,
     "url": "https://github.com/riseproject-dev/porting-agent/issues/7"
   },
-  "updated_at": "2026-12-02T11:14:35.380106+00:00",
+  "updated_at": "2026-12-02T11:46:05.288380+00:00",
   "upstream": {
     "base_ref": "main",
     "base_sha": "7184ff1d93728355fd8c12d75e11ac4b1ef2c6f0",
