@@ -175,6 +175,10 @@ class TestMigration(unittest.TestCase):
         git(Path(self.tmp.name), "init", "-q", "--bare", "-b", "main", str(self.remote))
         self.repo = init_repo(Path(self.tmp.name) / "control")
         git(self.repo, "remote", "add", "origin", str(self.remote))
+        # CI runners have no global identity; the migrate job sets one with
+        # scripts/git_identity.sh before state_commit runs.
+        git(self.repo, "config", "user.name", "T")
+        git(self.repo, "config", "user.email", "t@example.com")
 
     def tearDown(self):
         self.tmp.cleanup()
