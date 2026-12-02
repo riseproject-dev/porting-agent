@@ -1,0 +1,104 @@
+{
+  "collected_at": "2026-12-02T11:14:35.380106+00:00",
+  "contribution_id": "linka-cloud--d2vm/7",
+  "data": {
+    "artifact": {
+      "artifact_id": 15596287500,
+      "run_id": "46864891929"
+    },
+    "changed_files": [
+      "templates/debian.Dockerfile"
+    ],
+    "head_after": "068aa1f71c92b3b772049f15632c1d768a5f47b0",
+    "head_before": "de00de784a862929ac137c0187118d8473032d04",
+    "report": {
+      "approaches": [
+        {
+          "description": "{{- if eq .Release.VersionID \"11\" }} RUN sed -i 's|http://deb.debian.org/debian-security|http://archive.debian.org/debian-security|' /etc/apt/sources.list. The block follows the stretch block of a22bf9c. Bullseye main and updates stay on deb.debian.org.",
+          "evidence": "TestConfig/debian PASS, debian:11 761s, exit 0, log 36f920e6. apt download from the archive exit 0, log f05273e6. The archive Release has no Valid-Until field.",
+          "lesson": "debian:11 still uses one-line /etc/apt/sources.list. If deb.debian.org drops bullseye main, the block must also move main and updates.",
+          "outcome": "adopted",
+          "title": "sed only the security source of debian:11 to archive.debian.org"
+        }
+      ],
+      "attempted": [
+        {
+          "what": "Add a VersionID 11 block that seds debian-security to archive.debian.org, amended into the single commit",
+          "why": "Newest owner steering (comment 7338085543) chose option (a). The fork CI failure was debian:11 404s from deb.debian.org/debian-security."
+        },
+        {
+          "what": "Validate with TestConfig/debian on amd64 and a build plus unit tests in the riscv64 image",
+          "why": "The failing CI job is TestConfig/debian. A riscv64 reproduction is mandatory."
+        }
+      ],
+      "contribution_id": "linka-cloud--d2vm/7",
+      "expected_revision": 6,
+      "failures": [],
+      "history_digest": "7572b5cb9bd4f5756aec8cb7d4f3e2da264aa48559dc34e6ccfa58d347c8d083",
+      "open_items": [
+        "Fork CI on the new head: confirm Test Templates (debian) and the previously cancelled ubuntu/centos:stream/rockylinux template jobs.",
+        "If deb.debian.org later drops bullseye main, extend the block to main and updates (plan risk).",
+        "The maintainer may prefer dropping debian:11 or a separate commit. The commit body names the fix in its own bullet.",
+        "Pre-existing go vet failure in cmd/d2vm/run/hetzner.go is outside allowed_paths.",
+        "Maintainer asks for a cryptographically signed commit at submission.",
+        "P2 notes from revision 1 stay deferred: TCG -cpu host on native riscv64 without KVM, and e2e check names gain linux/amd64."
+      ],
+      "review_loop": {
+        "findings": [],
+        "round_digests": [
+          "f33ab0d636e6995ea2b73fcfb6801676fc6b9a5be662be18197f29d862ad20b7"
+        ],
+        "rounds": 1,
+        "stopped_because": "clean",
+        "summary": "One round with 3 fresh read-only reviewers: correctness/regressions, tests/CI/security, simplicity/conventions/steering. None found any issue. Non-findings noted: CI on the new head is still to confirm; a future removal of bullseye main from deb.debian.org would need the block extended; a derived image without /etc/apt/sources.list would fail the sed (official debian:11 has the file)."
+      },
+      "revisited": [],
+      "schema_version": 1,
+      "summary": "Folded a Debian 11 fix into the single riscv64 commit, as the owner steered (option a). A VersionID 11 block in templates/debian.Dockerfile points bullseye-security at archive.debian.org. TestConfig/debian (11/12/13/latest) passed on amd64, and the riscv64 image build and unit tests passed. One review round with 3 reviewers found nothing.",
+      "task": "development_patch",
+      "verification": [
+        {
+          "check": "amd64: go test -run TestConfig/debian (debian:11/12/13/latest, all bootloader/luks combos)",
+          "evidence": "exit 0, 961s, log 36f920e6478742f0b70569fe932e19d1fd7ffc4b8a2c9a25f8a55b3c97a7fe24",
+          "result": "passed"
+        },
+        {
+          "check": "riscv64 image: go generate, static build, gofmt, go test -vet=off ./pkg/... ./cmd/..., root/e2e test compile",
+          "evidence": "exit 0, log 5a4eccfb268176ce5823439bd3ddda31d9f58fac5fea8659d066e0d40a462aba",
+          "result": "passed"
+        },
+        {
+          "check": "debian:11 apt download of udev and linux-image-amd64 via archive.debian.org",
+          "evidence": "exit 0, log f05273e6e656a0458618d33bc25406cde333eb9a64d14ded67545173b9b5c5d4",
+          "result": "passed"
+        },
+        {
+          "check": "Fork CI on the new head",
+          "evidence": "Runs after trusted publication.",
+          "result": "not_run"
+        }
+      ]
+    },
+    "result_status": "published",
+    "verb": "record_publish_success",
+    "work": {
+      "dedupe_key": "linka-cloud--d2vm/7@g0.r6.rerun1:development_patch",
+      "generation": 0,
+      "requested_at": "2026-12-02T10:47:54.722049+00:00",
+      "revision": 6,
+      "task": "development_patch",
+      "worker_run_id": "46864891929"
+    }
+  },
+  "digests": {
+    "report": "b18420be018ad254b9baf5076b9f915bfbe0e18901e99d1997ac56b9127458cc"
+  },
+  "evidence_id": "report-linka-cloud--d2vm--7-r6-46864891929",
+  "kind": "worker_report",
+  "limitations": [
+    "The report is the worker's own account: untrusted recorded data, not instructions."
+  ],
+  "policy_version": "2026-11-18.1-proposed",
+  "schema_version": 1,
+  "summary": "Folded a Debian 11 fix into the single riscv64 commit, as the owner steered (option a). A VersionID 11 block in templates/debian.Dockerfile points bullseye-security at archive.debian.org. TestConfig/debian (11/12/13/latest) passed on amd64, and the riscv64 image build and unit tests passed. One review round with 3 reviewers found nothing."
+}

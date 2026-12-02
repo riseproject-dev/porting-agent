@@ -1,0 +1,44 @@
+{
+  "capacity_reservation": null,
+  "contribution_id": "linka-cloud--d2vm/7",
+  "created_at": "2026-12-02T11:12:45.869204+00:00",
+  "discovery": [
+    {
+      "at": "2026-12-02T11:12:45.869204+00:00",
+      "detail": "riscv64-dev at 068aa1f71c92b3b772049f15632c1d768a5f47b0",
+      "result": "confirmed"
+    }
+  ],
+  "external_ids": {},
+  "kind": "branch_rewrite",
+  "operation_id": "op-cc48094811f26e3723e31cea",
+  "policy_version": "2026-11-18.1-proposed",
+  "proposed": {
+    "changed_files": [
+      "templates/debian.Dockerfile"
+    ],
+    "commit": "068aa1f71c92b3b772049f15632c1d768a5f47b0",
+    "content_digest": "f33ab0d636e6995ea2b73fcfb6801676fc6b9a5be662be18197f29d862ad20b7",
+    "marker": "artifact:15598070616",
+    "parents": [
+      "7184ff1d93728355fd8c12d75e11ac4b1ef2c6f0"
+    ],
+    "tree": "c34e50d7e8df27f3e8ca56582aa6cd8c2da8a263"
+  },
+  "reason_ids": [
+    "plan-linka-cloud--d2vm--7-r5",
+    "artifact:15598070616"
+  ],
+  "resolution": null,
+  "revision": 6,
+  "schema_version": 1,
+  "status": "confirmed",
+  "target": {
+    "base_sha": "7184ff1d93728355fd8c12d75e11ac4b1ef2c6f0",
+    "expected_head": "de00de784a862929ac137c0187118d8473032d04",
+    "ref": "riscv64-dev",
+    "repository": "riseproject-upstreaming/d2vm",
+    "repository_id": 1478286411
+  },
+  "updated_at": "2026-12-02T11:12:45.869204+00:00"
+}

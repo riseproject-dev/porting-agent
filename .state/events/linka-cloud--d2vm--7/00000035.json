@@ -1,0 +1,28 @@
+{
+  "at": "2026-12-02T11:14:35.380106+00:00",
+  "cause": {
+    "id": "branch:068aa1f71c92",
+    "type": "observation"
+  },
+  "contribution_id": "linka-cloud--d2vm/7",
+  "details": {
+    "from_state": "development.waiting_ci",
+    "head": "068aa1f71c92b3b772049f15632c1d768a5f47b0",
+    "to_state": "development.waiting_ci",
+    "verb": "record_head_change"
+  },
+  "from": {
+    "revision": 6
+  },
+  "kind": "record_head_change",
+  "revision_bumped": true,
+  "run": {
+    "attempt": 1,
+    "id": 46868978433
+  },
+  "schema_version": 1,
+  "sequence": 35,
+  "to": {
+    "revision": 7
+  }
+}
