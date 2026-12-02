@@ -17,16 +17,13 @@ import json
 import shutil
 import tempfile
 import unittest
-from contextlib import redirect_stderr
-from datetime import datetime
+from contextlib import redirect_stderr, redirect_stdout
 from pathlib import Path
-from types import SimpleNamespace
 from unittest import mock
 
-import collect
 import engine
 import lifecycle
-import reconcile
+import migrate
 import state
 import status_ledger
 from common import canonical_json
@@ -92,18 +89,11 @@ class TestNameMigration(StateCopy):
             store.load_all(kind)
 
     def test_the_controller_commits_only_the_migration(self):
-        report = self.repo / "report.json"
-        stderr = io.StringIO()
-        with redirect_stderr(stderr), mock.patch("reconcile.datetime") as clock, \
-                mock.patch.object(collect, "Api", side_effect=AssertionError("no API")):
-            clock.now.return_value = datetime.fromisoformat(NOW)
-            clock.fromisoformat = datetime.fromisoformat
-            result = reconcile.cmd_reconcile(SimpleNamespace(root=str(self.repo),
-                                                             report=str(report)))
-        self.assertEqual((result, stderr.getvalue()), (0, ""))
-        written = json.loads(report.read_text())
-        self.assertEqual(sorted(written["written"]), MIGRATED)
-        self.assertEqual(written["requested_effects"], [])
+        stdout, stderr = io.StringIO(), io.StringIO()
+        with redirect_stdout(stdout), redirect_stderr(stderr):
+            code = migrate.main(["--root", str(self.repo)])
+        self.assertEqual((code, stderr.getvalue()), (0, ""))
+        self.assertEqual(sorted(stdout.getvalue().split()), MIGRATED)
 
     def test_migration_events_record_the_workflow_run(self):
         env = {"GITHUB_RUN_ID": "4242", "GITHUB_RUN_ATTEMPT": "2"}
@@ -115,13 +105,8 @@ class TestNameMigration(StateCopy):
 
     def test_the_controller_records_its_run_on_migration_events(self):
         env = {"GITHUB_RUN_ID": "4242", "GITHUB_RUN_ATTEMPT": "1"}
-        with redirect_stderr(io.StringIO()), mock.patch.dict("os.environ", env), \
-                mock.patch("reconcile.datetime") as clock, \
-                mock.patch.object(collect, "Api", side_effect=AssertionError("no API")):
-            clock.now.return_value = datetime.fromisoformat(NOW)
-            clock.fromisoformat = datetime.fromisoformat
-            result = reconcile.cmd_reconcile(SimpleNamespace(
-                root=str(self.repo), report=str(self.repo / "report.json")))
+        with redirect_stdout(io.StringIO()), mock.patch.dict("os.environ", env):
+            result = migrate.main(["--root", str(self.repo)])
         self.assertEqual(result, 0)
         for rel in (LIVE_EVENT, PARKED_EVENT, LIVE_TASK_EVENT, PARKED_TASK_EVENT):
             self.assertEqual(self.read(rel)["run"], {"id": 4242, "attempt": 1})

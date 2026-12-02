@@ -19,15 +19,12 @@ import json
 import shutil
 import tempfile
 import unittest
-from contextlib import redirect_stderr
-from datetime import datetime
+from contextlib import redirect_stderr, redirect_stdout
 from pathlib import Path
-from types import SimpleNamespace
-from unittest import mock
 
-import collect
 import engine
 import lifecycle
+import migrate
 import reconcile
 import state
 import status_ledger
@@ -154,18 +151,11 @@ class TestTheRecordMigratesOnce(StateCopy):
             self.assertFalse(state.needs_name_migration("contributions", self.read(rel)))
 
     def test_the_controller_commits_only_the_migration(self):
-        report = self.repo / "report.json"
-        stderr = io.StringIO()
-        with redirect_stderr(stderr), mock.patch("reconcile.datetime") as clock, \
-                mock.patch.object(collect, "Api", side_effect=AssertionError("no API")):
-            clock.now.return_value = datetime.fromisoformat(NOW)
-            clock.fromisoformat = datetime.fromisoformat
-            code = reconcile.cmd_reconcile(SimpleNamespace(root=str(self.repo),
-                                                           report=str(report)))
+        stdout, stderr = io.StringIO(), io.StringIO()
+        with redirect_stdout(stdout), redirect_stderr(stderr):
+            code = migrate.main(["--root", str(self.repo)])
         self.assertEqual((code, stderr.getvalue()), (0, ""))
-        written = json.loads(report.read_text())
-        self.assertEqual(sorted(written["written"]), MIGRATED)
-        self.assertEqual(written["requested_effects"], [])
+        self.assertEqual(sorted(stdout.getvalue().split()), MIGRATED)
         self.assertEqual(self.read(WIDGET)["active_task"]["dedupe_key"], IN_FLIGHT)
 
     def test_the_state_publisher_accepts_the_migration_commit(self):

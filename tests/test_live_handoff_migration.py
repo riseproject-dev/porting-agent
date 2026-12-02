@@ -29,6 +29,7 @@ import collect
 import controller
 import engine
 import lifecycle
+import migrate
 import observe_ci
 import reconcile
 import state
@@ -207,29 +208,26 @@ class TestControllerMigratesByItself(unittest.TestCase):
         stderr = io.StringIO()
         args = SimpleNamespace(root=str(self.repo), report=str(report))
         with redirect_stderr(stderr), \
-             mock.patch("reconcile.datetime") as clock, \
-             mock.patch.object(collect, "Api", side_effect=AssertionError("no API in a migration")):
-            clock.now.return_value = T
-            clock.fromisoformat = datetime.fromisoformat
+             mock.patch.object(collect, "Api", side_effect=AssertionError("no API before a migration")):
             result = reconcile.cmd_reconcile(args)
         return result, (json.loads(report.read_text()) if report.exists() else None), stderr.getvalue()
 
-    def test_reconcile_stages_only_the_record_and_its_event(self):
-        self.assertEqual(state.pending_record_migrations(self.repo, self.p), [RECORD_PATH])
+    def run_migration(self):
+        return migrate.run(self.repo, self.p, now=T.isoformat())
+
+    def test_the_reconciler_refuses_a_state_that_awaits_a_migration(self):
         result, report, stderr = self.run_reconcile()
-        self.assertEqual((result, stderr), (0, ""))
-        self.assertEqual(sorted(report["written"]), [RECORD_PATH, EVENT_PATH, FIELDS_EVENT_PATH])
-        self.assertEqual(report["record_migration"], {"written": report["written"]})
-        # A migration-only tick launches nothing.
-        for key in ("requested_effects", "task_launches", "dev_pr_requests",
-                    "handoff_requests"):
-            self.assertEqual(report[key], [], key)
-        # The controller provisions forks itself: no report key requests it.
-        self.assertNotIn("provision_requests", report)
+        self.assertEqual((result, report), (1, None))
+        self.assertIn("state awaits a migration", stderr)
+        self.assertEqual(git(self.repo, "status", "--porcelain", "--untracked-files=all"), "")
+
+    def test_the_migration_stages_only_the_record_and_its_events(self):
+        self.assertEqual(state.pending_record_migrations(self.repo, self.p), [RECORD_PATH])
+        written = self.run_migration()
+        self.assertEqual(sorted(written), [RECORD_PATH, EVENT_PATH, FIELDS_EVENT_PATH])
         changed = sorted(line.strip() for line in git(
             self.repo, "status", "--porcelain", "--untracked-files=all").split("\n"))
-        self.assertEqual(changed, [f"?? {EVENT_PATH}", f"?? {FIELDS_EVENT_PATH}", "?? report.json",
-                                   f"M {RECORD_PATH}"])
+        self.assertEqual(changed, [f"?? {EVENT_PATH}", f"?? {FIELDS_EVENT_PATH}", f"M {RECORD_PATH}"])
         record = json.loads((self.repo / RECORD_PATH).read_text())
         self.assertEqual(record, state.migrate_record_fields(live(), now=T.isoformat())[0])
         # The names of the task rename first, then the fields of the strict
@@ -244,8 +242,7 @@ class TestControllerMigratesByItself(unittest.TestCase):
                 self.assertEqual((self.repo / path).read_text(), text)
 
     def test_the_state_publisher_accepts_the_migration_commit(self):
-        self.assertEqual(self.run_reconcile()[0], 0)
-        (self.repo / "report.json").unlink()
+        self.run_migration()
         git(self.repo, "add", ".state")
         git(self.repo, "commit", "-q", "-m", "state")
         candidate = git(self.repo, "rev-parse", "HEAD")
@@ -258,7 +255,8 @@ class TestControllerMigratesByItself(unittest.TestCase):
         self.assertTrue(any("awaits the record migration" in p for p in problems), problems)
 
     def test_migration_is_idempotent(self):
-        self.assertEqual(self.run_reconcile()[0], 0)
+        self.run_migration()
+        self.assertEqual(self.run_migration(), [])
         self.assertEqual(state.pending_record_migrations(self.repo, self.p), [])
         self.assertEqual(state.apply_pending_record_migrations(self.repo, self.p, now=NOW), [])
         self.assertFalse((self.repo / ".state/events/closeio--ciso8601--1/00000029.json").exists())

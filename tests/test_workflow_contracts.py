@@ -616,7 +616,7 @@ class TestWorkflowContracts(unittest.TestCase):
         self.assertEqual(restore["with"], {"path": path, "key": key,
                                            "restore-keys": "porting-http-cache-"})
         self.assertEqual(save["with"], {"path": path, "key": key})
-        self.assertEqual(save["if"], "success()")
+        self.assertEqual(save["if"], "success() && steps.migrate.outputs.migrated != 'true'")
         self.assertLess(steps.index(restore), steps.index(save))
         text = (WORKFLOWS / "controller.yml").read_text()
         self.assertIn("# v6.1.0", text)
@@ -821,27 +821,41 @@ class TestWorkflowContracts(unittest.TestCase):
         self.assertNotIn(".state/**", trigger["paths"])
         self.assertIn("github.event_name == 'push'", controller["jobs"]["filter"]["if"])
 
-    def test_migration_only_report_safely_noops_all_controller_jq_consumers(self):
-        report = reconcile.state_text_migration_report([".state/evidence/example.json"])
+    def test_a_run_that_migrated_the_state_only_commits_and_relaunches(self):
         steps = workflow("controller.yml")["jobs"]["reconcile"]["steps"]
-        consumers = {
-            "Launch the planner and worker runs of the committed tasks": [
-                (".task_launches[]?", report["task_launches"]),
-            ],
-            "Launch durable development PR operations": [
-                (".dev_pr_requests[]", report["dev_pr_requests"]),
-            ],
-        }
-        by_name = {step.get("name"): step for step in steps}
-        # No patch is proposed before the fork exists, so nothing publishes one.
-        self.assertFalse(any("proposal_publications" in (step.get("run") or "")
-                             for step in steps))
-        for name, fields in consumers.items():
-            script = by_name[name]["run"]
-            self.assertIn("report.json", script)
-            for jq_path, value in fields:
-                self.assertIn(jq_path, script)
-                self.assertEqual(value, [], f"{name}: {jq_path}")
+        names = [step.get("name") or step.get("uses") for step in steps]
+        migrate = steps[names.index("Migrate the committed state")]
+        self.assertEqual(migrate["id"], "migrate")
+        self.assertNotIn("if", migrate)
+        self.assertNotIn("env", migrate)
+        self.assertIn("python -m migrate", migrate["run"])
+        self.assertIn('echo "migrated=true" >> "$GITHUB_OUTPUT"', migrate["run"])
+        subprocess.run(["bash", "-n"], input=migrate["run"].encode(), check=True)
+        # It runs before any token is minted and before anything reads the state.
+        self.assertEqual(names.index("Migrate the committed state"),
+                         names.index("Is the policy read-only?") + 1)
+        skipped = "steps.migrate.outputs.migrated != 'true'"
+        # After a migration, only these steps run: the state commit with its
+        # token, the launch of the next controller run with its token, and
+        # the upload of the receipts. A step of a second mint attempt or of
+        # a mint report runs only after its mint, so it needs no condition.
+        kept = {"state-token", "state-commit", "dispatch-token"}
+        for step in steps[names.index("Migrate the committed state") + 1:]:
+            name = step.get("name") or step.get("uses")
+            mint_follow_up = name.startswith(("Second attempt of ", "Report the App token mint "))
+            runs = (step.get("id") in kept or name == "Follow up after a state commit"
+                    or name.startswith("actions/upload-artifact@"))
+            with self.subTest(step=name):
+                if mint_follow_up:
+                    self.assertIn(".outcome == 'failure'", step["if"])
+                elif runs:
+                    self.assertNotIn("steps.migrate", str(step.get("if")))
+                else:
+                    self.assertIn(skipped, step["if"])
+        commit = next(step for step in steps if step.get("id") == "state-commit")
+        self.assertIn("${MIGRATED:-reconcile} state (run ${GITHUB_RUN_ID})", commit["run"])
+        self.assertIn("steps.migrate.outputs.migrated == 'true' && 'migrate'",
+                      commit["env"]["MIGRATED"])
 
     def test_controller_posts_append_only_app_authored_issue_ledger(self):
         controller = workflow("controller.yml")
@@ -1625,7 +1639,8 @@ class TestControllerReadToken(unittest.TestCase):
             "owner": "riseproject-dev", "repositories": "porting-agent",
             "permission-contents": "read", "permission-actions": "read",
             "permission-issues": "read"})
-        self.assertNotIn("if", token)
+        # Minted on every run but the one that only publishes a migration.
+        self.assertEqual(token["if"], "steps.migrate.outputs.migrated != 'true'")
         # The job's own GITHUB_TOKEN permissions are the ones the token has.
         job = workflow("controller.yml")["jobs"]["reconcile"]
         self.assertEqual(job["permissions"], {"contents": "read", "actions": "read",

@@ -47,6 +47,7 @@ import engine
 import handoff
 import isolation
 import lifecycle
+import migrate
 import observe_ci
 import pipeline_failure
 import plan_gate
@@ -104,32 +105,6 @@ RESULT_COLLECTION_GRACE_MINUTES = 60
 READ_RETRY = timedelta(minutes=10)
 
 
-
-
-def state_text_migration_report(
-    written: list[str], *, pending: list[str] | None = None
-) -> dict[str, Any]:
-    """Return a workflow-safe no-op report for a migration-only tick."""
-    return migration_report("state_text_migration", written, pending=pending)
-
-
-def migration_report(
-    key: str, written: list[str], *, pending: list[str] | None = None
-) -> dict[str, Any]:
-    """A workflow-safe report of a tick that only migrated state: it requests
-    no effect, so every launcher of the controller workflow does nothing."""
-    migration = {"written": written}
-    if pending is not None:
-        migration["pending"] = pending
-    return {
-        key: migration,
-        "written": written,
-        "controller": {},
-        "requested_effects": [],
-        "task_launches": [],
-        "dev_pr_requests": [],
-        "handoff_requests": [],
-    }
 
 
 def task_run_recovery(contributions: dict[str, dict], *, runs: list[dict] | None,
@@ -3012,60 +2987,17 @@ def cmd_reconcile(args: argparse.Namespace) -> int:
     policy = load_policy()
     root = Path(args.root) if args.root else repository_root()
     now = datetime.now(timezone.utc)
+    # The migration step of the controller (``migrate``) rewrites a state file
+    # the lifecycle table does not describe, in a commit of its own, before
+    # this runs: such a file is never read as ordinary state.
     try:
-        migrated = state.apply_pending_text_migration(
-            root, policy, now=now.isoformat(), run=state.run_from_env())
-    except state.StateError as error:
-        print(f"legacy state text migration refused: {error}", file=sys.stderr)
-        return 1
-    if migrated:
-        # Keep the reviewed legacy repair in its own state-only commit. In
-        # particular, do not disturb an active task while its worker is running.
-        import state_commit
-        try:
-            changed = state_commit.records_from_checkout(root, "HEAD")
-        except state_commit.PublishError as error:
-            print(f"legacy state text migration found unrelated mutation: {error}", file=sys.stderr)
+        if migrate.pending(root, policy):
+            print("state awaits a migration: run `python -m migrate` and publish its "
+                  "commit first", file=sys.stderr)
             return 1
-        if set(changed) != set(migrated):
-            unexpected = sorted(set(changed) ^ set(migrated))
-            print(
-                f"legacy state text migration found unrelated state paths: {unexpected}",
-                file=sys.stderr,
-            )
-            return 1
-        report = state_text_migration_report(migrated)
-        text = json.dumps(report, indent=2)
-        if args.report:
-            Path(args.report).write_text(text)
-        else:
-            print(text)
-        return 0
-    # A record the lifecycle table does not describe is migrated in its own
-    # state-only commit, before anything reads it as ordinary state.
-    try:
-        migrated = state.apply_pending_record_migrations(
-            root, policy, now=now.isoformat(), run=state.run_from_env())
     except state.StateError as error:
         print(f"record migration refused: {error}", file=sys.stderr)
         return 1
-    if migrated:
-        import state_commit
-        try:
-            changed = state_commit.records_from_checkout(root, "HEAD")
-        except state_commit.PublishError as error:
-            print(f"record migration found unrelated mutation: {error}", file=sys.stderr)
-            return 1
-        if set(changed) != set(migrated):
-            unexpected = sorted(set(changed) ^ set(migrated))
-            print(f"record migration found unrelated state paths: {unexpected}", file=sys.stderr)
-            return 1
-        text = json.dumps(migration_report("record_migration", migrated), indent=2)
-        if args.report:
-            Path(args.report).write_text(text)
-        else:
-            print(text)
-        return 0
     store, snapshot = load_snapshot(root, policy, run=state.run_from_env())
     api = collect.Api()
     publications = _publication_outcomes(args.publications)
