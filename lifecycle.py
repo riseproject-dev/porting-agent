@@ -334,32 +334,25 @@ class Trigger(StrEnum):
 
 
 TRIGGER_DESCRIPTIONS = {
-    Trigger.COMMAND: "An authorized `/upstreaming` command. Commands that activate or approve work "
-                     "name the exact current revision; stop commands may name a stale one.",
-    Trigger.OBSERVATION: "A read-only observation by the collector: fork branch, CI runs, pull "
-                         "requests, review comments, or releases.",
-    Trigger.RESULT: "A verified Result of a planner or worker run folded by reconciliation. A Result is folded "
-                    "only when it matches the current generation, revision, and a requested task; "
-                    "any other Result takes `record_late_effect`. Each Result records its token "
-                    "usage in the events.",
+    Trigger.COMMAND: "An authorized `/upstreaming` command. Commands that activate or approve work name the exact current revision; stop commands "
+                     "may name a stale one.",
+    Trigger.OBSERVATION: "A read-only observation by the collector: fork branch, CI runs, pull requests, review comments, or releases.",
+    Trigger.RESULT: "A verified Result of a planner or worker run folded by reconciliation. A Result is folded only when it matches the current "
+                    "generation, revision, and a requested task; any other Result takes `record_late_effect`. Each Result records its token usage in "
+                    "the events.",
     Trigger.OPERATION: "A trusted remote operation receipt and its exact readback.",
-    Trigger.TICK: "A controller decision without new input: task allocation, a budget charge "
-                  "or exhaustion, a deadline, or the stop after an unexpected error while one "
-                  "contribution was processed.",
+    Trigger.TICK: "A controller decision without new input: task allocation, a budget charge or exhaustion, a deadline, or the stop after an "
+                  "unexpected error while one contribution was processed.",
 }
 
 KIND_DESCRIPTIONS = {
-    "auto_wait": "Waits for an automatic trigger; the controller acts without a human. A guard "
-                 "that does not hold yet (a worker slot, capacity) keeps the contribution here; "
-                 "there is no separate capacity wait.",
+    "auto_wait": "Waits for an automatic trigger; the controller acts without a human. A guard that does not hold yet (a worker slot, capacity) "
+                 "keeps the contribution here; there is no separate capacity wait.",
     "running": "A requested task or a trusted operation is in progress.",
-    "human_wait": "A recorded `pending_human_action` names what a human must do; "
-                  "`/upstreaming resume` continues.",
+    "human_wait": "A recorded `pending_human_action` names what a human must do; `/upstreaming resume` continues.",
     "gate": "Waits for a human command that starts the next step.",
-    "locked": "Write-fenced wait: only the listed exits leave it, and no task, patch, "
-              "or branch write happens while here.",
-    "generation_end": "The current generation has ended; the record is kept for audit and "
-                      "late-effect reconciliation until a clean restart with "
+    "locked": "Write-fenced wait: only the listed exits leave it, and no task, patch, or branch write happens while here.",
+    "generation_end": "The current generation has ended; the record is kept for audit and late-effect reconciliation until a clean restart with "
                       "`/upstreaming refresh`.",
     "terminal": "No transition leaves this state.",
 }
@@ -538,8 +531,7 @@ class OperationState:
 
 SELF = "@self"
 ALWAYS = "always"  # the guard of an unconditional transition
-_C, _O, _R, _P, _K = (Trigger.COMMAND, Trigger.OBSERVATION, Trigger.RESULT,
-                 Trigger.OPERATION, Trigger.TICK)
+_C, _O, _R, _P, _K = (Trigger.COMMAND, Trigger.OBSERVATION, Trigger.RESULT, Trigger.OPERATION, Trigger.TICK)
 _E = Effects
 
 PARK = "/upstreaming park"
@@ -570,34 +562,27 @@ UPSTREAM_BOUND = "upstream identity and base bound"
 # (deleted, made private, or no longer readable with the token). GitHub
 # answering for the recorded repository id under another name (renamed or
 # transferred) is definitive too, and leads to the wait at once.
-BASE_BRANCH_UNREAD = ("the upstream repository or its base branch could not be read, and the "
-                      "upstream did not say that the branch is missing")
+BASE_BRANCH_UNREAD = "the upstream repository or its base branch could not be read, and the upstream did not say that the branch is missing"
 BASE_BRANCH_GONE = "the upstream says that the base branch does not exist or was renamed"
-BASE_BRANCH_UNREADABLE = ("source_reads exhausted: reads of the upstream kept failing for the "
-                          "whole retry window, most of them for the base branch")
-UPSTREAM_UNREADABLE = ("source_reads exhausted: reads of the upstream kept failing for the "
-                       "whole retry window, most of them for the repository itself")
+BASE_BRANCH_UNREADABLE = "source_reads exhausted: reads of the upstream kept failing for the whole retry window, most of them for the base branch"
+UPSTREAM_UNREADABLE = "source_reads exhausted: reads of the upstream kept failing for the whole retry window, most of them for the repository itself"
 # GitHub answering for the recorded repository id under another name is a
 # definitive answer, like a missing branch: no read is counted for it.
-UPSTREAM_RENAMED = ("GitHub answers for the recorded upstream repository id under another name "
-                    "(renamed or transferred)")
+UPSTREAM_RENAMED = "GitHub answers for the recorded upstream repository id under another name (renamed or transferred)"
 # The upstream PR the locked wait verifies targets the frozen base, or the
 # name GitHub redirects it to after a rename, when that branch still
 # contains the recorded base commit.
-UPSTREAM_PR_ON_BASE = ("an open PR against the upstream repository and the frozen base, or the "
-                       "name the upstream renamed it to when that branch contains the recorded "
-                       "base commit")
+UPSTREAM_PR_ON_BASE = ("an open PR against the upstream repository and the frozen base, or the name the upstream renamed it to when that branch "
+                       "contains the recorded base commit")
 # The automatic end of a wait that failed reads caused: reads succeed again.
 UPSTREAM_READ_AGAIN = "the upstream repository and its base branch are read again"
 # The automatic end of a wait that failed reads, or a renamed repository,
 # caused: the upstream is read again under its recorded name and id.
-UPSTREAM_READ_WAIT = ("the wait was entered because reads kept failing, or because GitHub named the "
-                      "recorded repository otherwise, not because the upstream said that the "
-                      "branch is missing")
+UPSTREAM_READ_WAIT = ("the wait was entered because reads kept failing, or because GitHub named the recorded repository otherwise, not because the "
+                      "upstream said that the branch is missing")
 # The automatic end of the wait a renamed repository caused: GitHub answers
 # for the recorded repository id under its recorded name again.
-RENAME_CAUSED_WAIT = ("the wait was entered because GitHub named the recorded repository "
-                      "otherwise: its pending action names no counter")
+RENAME_CAUSED_WAIT = "the wait was entered because GitHub named the recorded repository otherwise: its pending action names no counter"
 BASE_BRANCH_UNAVAILABLE = "base_branch_unavailable"
 # `source_reads` is exhausted only once this many minutes have passed since
 # the first failed read of the run and a small count of reads in distinct
@@ -611,8 +596,8 @@ UPSTREAM_UNAVAILABLE = "upstream_unavailable"
 # retargets the PR to the new name. The record follows the rename once the
 # verified PR targets the new name and the history of the new name contains
 # the recorded base commit.
-BASE_RENAMED_IN_PR = ("the upstream renamed the base branch, the open upstream PR now targets "
-                      "the new name, and the new name's history contains the recorded base commit")
+BASE_RENAMED_IN_PR = ("the upstream renamed the base branch, the open upstream PR now targets the new name, and the new name's history contains the "
+                      "recorded base commit")
 REMINDER_KEY = "human_sla_business_days.reminder"
 REMINDER_KINDS = ("gate", "human_wait", "locked")
 INFRASTRUCTURE_KEY = "retries.infrastructure_per_head_failure"
@@ -650,9 +635,8 @@ def pending_is_not(*kinds: str) -> str:
 # A refresh requests complete planning again; a fresh task follows it.
 _REFRESH_EFFECTS = _E(
     revision="bump", sets=("refresh",),
-    clears=("plan_evidence_id", "scope_coverage_complete", "scope_paths",
-            "last_ci_evidence_id", "clean_head_sha", "handoff_request", "handoff_approval",
-            "pending_human_action"))
+    clears=("plan_evidence_id", "scope_coverage_complete", "scope_paths", "last_ci_evidence_id", "clean_head_sha", "handoff_request",
+            "handoff_approval", "pending_human_action"))
 _FLAG_FIELDS = ("paused", "paused_at", "paused_reason", "paused_by", "paused_at_commit")
 # The controller resumes a contribution it paused after a processing error
 # once, after the pipeline code changed (`resume_pause` from the tick):
@@ -671,24 +655,21 @@ PAUSED_FOR_ERROR = "paused by the controller after a processing error"
 # the backoff of a free relaunch passes (30 minutes, 2 hours, 8 hours, at one
 # version of the code), and then a fresh task is allocated without a charge.
 PIPELINE_FAILURE = "the run of the task failed before its agent for a failure of the pipeline"
-NOT_PIPELINE_FAILURE = ("the run of the task did not fail before its agent for a failure "
-                        "of the pipeline")
+NOT_PIPELINE_FAILURE = "the run of the task did not fail before its agent for a failure of the pipeline"
 # A task whose run ended, or never started, without a Result the controller
 # can use: the run was launched, and it completed without a collected
 # Result, or it is not listed `TASK_RUN_START_MINUTES` after the launch.
 TASK_RUN_START_MINUTES = 30
 TASK_WITHOUT_RESULT = "the run of the task ended, or never started, without a usable Result"
-PIPELINE_FAILURE_CLEARED = ("the pipeline code changed since that failure, a human launched "
-                            "the controller, or the backoff of one of its 3 free relaunches "
-                            "passed")
+PIPELINE_FAILURE_CLEARED = ("the pipeline code changed since that failure, a human launched the controller, or the backoff of one of its 3 free "
+                            "relaunches passed")
 PIPELINE_CHANGED = "the pipeline code changed since the pause"
 PAUSE_ALLOWED = "not paused, or paused by the controller"
 # The guard of the controller's stop after a processing error, and the stops
 # set by the controller whose reason the caller states: the engine refuses
 # such a stop without one. Every other controller stop names its reason in
 # the table.
-PROCESSING_ERROR = ("an unexpected error while the controller processed this contribution in "
-                    "the tick")
+PROCESSING_ERROR = "an unexpected error while the controller processed this contribution in the tick"
 CALLER_REASONS = ("pause_on_processing_error",)
 # A stop clears the requested task; a branch its worker run already pushed is
 # recorded by head observation. A stop is a transition that sets a flag or
@@ -700,8 +681,8 @@ CARRIED_FEEDBACK = "carried pending_feedback_evidence_ids"
 QUALIFIED_CLEARS: dict[str, tuple[str, str]] = {
     CARRIED_FEEDBACK: (
         "pending_feedback_evidence_ids",
-        "exactly the ids in `active_task.feedback_evidence_ids`, the pending feedback present "
-        "when the task was allocated; feedback recorded later stays pending"),
+        "exactly the ids in `active_task.feedback_evidence_ids`, the pending feedback present when the task was allocated; feedback recorded later "
+        "stays pending"),
 }
 # The pending feedback a task request carries: the ids present at allocation.
 # A fresh task for the same task carries the same ids.
@@ -716,24 +697,19 @@ PUSHED_VERBS = ("record_pushed_patch", "record_pushed_revision")
 # made after the push: the head is recorded, and the contribution returns to
 # `fix_needed`.
 PUSHED_REJECTED_VERBS = ("reject_pushed_patch", "reject_pushed_revision")
-RERUN_RESTART_VERBS = ("record_pushed_patch", "reject_pushed_patch", "record_head_change",
-                       "confirm_clean_head")
+RERUN_RESTART_VERBS = ("record_pushed_patch", "reject_pushed_patch", "record_head_change", "confirm_clean_head")
 
 # Transitions shared by several states. The key under each state names the
 # verb and the target.
 _REFRESH = Transition(
-    _C, REFRESH,
-    (EXACT_REVISION, QUIESCENT, NO_TASK, "development PR and head recorded"),
-    _REFRESH_EFFECTS,
-    description="Runs complete planning again while keeping the fork and development PR. "
-                "Accepted while paused.")
+    _C, REFRESH, (EXACT_REVISION, QUIESCENT, NO_TASK, "development PR and head recorded"), _REFRESH_EFFECTS,
+    description="Runs complete planning again while keeping the fork and development PR. Accepted while paused.")
 # The exhaustion of the recovery of one failure of the task: a task whose run
 # ended, or never started, without a usable Result (`task_recovery`, or
 # `task_total` for its fresh task), which includes a worker run whose push did
 # not land. The engine derives the pending action and its counter from the
 # failure (``engine.recovery_exhaustion``).
-RECOVERY_EXHAUSTED = ("the recovery of the failure is exhausted: task_recovery or task_total "
-                      "for a task whose run ended without a usable Result")
+RECOVERY_EXHAUSTED = "the recovery of the failure is exhausted: task_recovery or task_total for a task whose run ended without a usable Result"
 # The failures whose recovery `exhaust_recovery` ends, by the fact the caller
 # asserts: the budgets that recover it (the first exhausted one is the
 # counter the wait names, so `task_total` before `task_recovery`) and the
@@ -783,8 +759,7 @@ FAILING_JOB = "a failing CI job is recorded for the head"
 NO_FAILING_JOB = "no failing CI job is recorded for the head"
 NO_PROGRESS_REMAINS = "no_progress remains"
 REPAIR_BUDGETS_REMAIN = "repair_attempts_cluster and no_progress remain"
-REPAIR_BUDGET_EXHAUSTED = ("no_progress is exhausted, or repair_attempts_cluster is exhausted "
-                           "and a failing CI job is recorded for the head")
+REPAIR_BUDGET_EXHAUSTED = "no_progress is exhausted, or repair_attempts_cluster is exhausted and a failing CI job is recorded for the head"
 REVISION_BUDGETS_REMAIN = "repair_attempts_cluster, no_progress, and task_total remain"
 REVIEW_REVISION_BUDGETS_REMAIN = "no_progress and task_total remain"
 # The fork and its development branch, which the controller creates before
@@ -793,26 +768,24 @@ REVIEW_REVISION_BUDGETS_REMAIN = "no_progress and task_total remain"
 # puts the development branch at the bound base commit (creating it, or
 # moving the one an earlier generation left; the branch of a record that
 # names its fork is kept as it is), and reads both back.
-FORK_READ_BACK = ("the fork and its development branch were created or reused in this pass, and "
-                  "the controller read both back")
+FORK_READ_BACK = "the fork and its development branch were created or reused in this pass, and the controller read both back"
 # A failure of that pass that a later pass may not meet: a read that failed,
 # a write whose answer is not a definite refusal, or a fork GitHub has not
 # finished creating. An App token that could not be minted is none: it
 # fails the controller run.
-PROVISIONING_FAILED_TEMPORARILY = ("the fork or its development branch could not be created or "
-                                   "read back in this pass, for a cause a later pass may not meet")
+PROVISIONING_FAILED_TEMPORARILY = ("the fork or its development branch could not be created or read back in this pass, for a cause a later pass may "
+                                   "not meet")
 # The guard of `require_provisioning_intervention`: a definite failure (the
 # repository at the fork's name is not the approved fork, the development
 # branch holds other work, GitHub refuses a write), or a temporary one once
 # `fork_provisioning` is exhausted.
-PROVISIONING_NEEDS_INTERVENTION = ("the fork or its development branch cannot be created or "
-                                   "reused, or a temporary failure of it when fork_provisioning "
-                                   "is exhausted")
+PROVISIONING_NEEDS_INTERVENTION = ("the fork or its development branch cannot be created or reused, or a temporary failure of it when "
+                                   "fork_provisioning is exhausted")
 # The pending human actions of that wait.
 PROVISIONING_FAILED = "provisioning_failed"
 PROVISIONING_EXHAUSTED = "provisioning_exhausted"
-REVISION_BUDGET_EXHAUSTED = ("no_progress or task_total is exhausted, or repair_attempts_cluster "
-                             "is exhausted and a failing CI job is recorded for the head")
+REVISION_BUDGET_EXHAUSTED = ("no_progress or task_total is exhausted, or repair_attempts_cluster is exhausted and a failing CI job is recorded for "
+                             "the head")
 # What leaves the submission gate for repair: a CI failure on the candidate
 # head takes ``return_for_repair``; an actionable review takes
 # ``record_actionable_review`` only when no such failure is observed. A review
@@ -835,21 +808,17 @@ HEAD_NOT_FAILED = "no executed blocking failure on the exact head"
 # was confirmed, a resume, a record migration), when a disabled workflow or
 # a trigger filter that skips the PR's base keeps CI from running.
 HEAD_CI_START_HOURS = 2
-HEAD_CI_MISSING = ("CI on the exact head establishes no verdict and waiting changes nothing: "
-                   "every workflow run on it is complete (a job the recorded contract requires "
-                   "is absent, or no job executed), or no workflow run exists for it "
-                   f"{HEAD_CI_START_HOURS} hours after the record last changed in the wait")
+HEAD_CI_MISSING = ("CI on the exact head establishes no verdict and waiting changes nothing: every workflow run on it is complete (a job the "
+                   f"recorded contract requires is absent, or no job executed), or no workflow run exists for it {HEAD_CI_START_HOURS} hours after "
+                   "the record last changed in the wait")
 HEAD_CI_MISSING_ACTION = "head_ci_missing"
 # The outcomes of the submission rewrite task: the trusted deterministic
 # check of the rewrite, and the review loop the worker ran on it.
-REWRITE_PASSED = ("the rewritten series has the tree of the approved series without its debug "
-                  "commits, every commit passes the upstream-facing validation and the "
-                  "attribution check, the series and description satisfy the plan's "
-                  "measurable rules, and its review loop left no P0 finding open")
-REWRITE_FAILED = ("the rewrite reports the series cannot be shaped without a code change, the "
-                  "rewritten series changes the tree, a commit fails the upstream-facing "
-                  "validation or the attribution check, a measurable rule is broken, or its "
-                  "review loop left a P0 finding open")
+REWRITE_PASSED = ("the rewritten series has the tree of the approved series without its debug commits, every commit passes the upstream-facing "
+                  "validation and the attribution check, the series and description satisfy the plan's measurable rules, and its review loop left no "
+                  "P0 finding open")
+REWRITE_FAILED = ("the rewrite reports the series cannot be shaped without a code change, the rewritten series changes the tree, a commit fails the "
+                  "upstream-facing validation or the attribution check, a measurable rule is broken, or its review loop left a P0 finding open")
 # The rewritten series is held in the worker run's publication artifact,
 # which GitHub keeps 30 days.
 REWRITE_EXPIRED = "the publication artifact of the rewritten series expired or expires within a day"
@@ -857,12 +826,10 @@ REWRITE_EXPIRED = "the publication artifact of the rewritten series expired or e
 # is asked: the upstream branch has no pull request, so the project's CI runs on it
 # only when the trusted build dispatched its workflow or a push triggers it.
 CLEAN_HEAD_CI_WAIT_HOURS = 12
-CLEAN_HEAD_CI_MISSING = ("CI on the clean head is not complete, and either no run exists and its "
-                         "workflow cannot be dispatched, or "
+CLEAN_HEAD_CI_MISSING = ("CI on the clean head is not complete, and either no run exists and its workflow cannot be dispatched, or "
                          f"{CLEAN_HEAD_CI_WAIT_HOURS} hours have passed since the wait began")
 CLEAN_HEAD_MOVED = "the upstream branch of the fork does not resolve to the clean head"
-CLEAN_HEAD_CI_PASSED = ("every required CI job executed and passed on the clean head, or on the "
-                        "candidate head when the clean head has its tree")
+CLEAN_HEAD_CI_PASSED = "every required CI job executed and passed on the clean head, or on the candidate head when the clean head has its tree"
 # A task that carries feedback is never answered by a CI rerun.
 TASK_WITHOUT_FEEDBACK = "the task carries no feedback"
 # Passing CI nominates a head only without pending feedback; with pending
@@ -873,13 +840,12 @@ NO_PENDING_FEEDBACK = "no pending actionable feedback"
 # change) are checked on the exact head before a nomination; unmet ones make
 # a development task due with them as feedback, so a nomination is never
 # blocked in a wait.
-SERIES_REQUIREMENTS_MET = ("every series requirement of the verified plan is met on the exact "
-                           "head, the plan records none, or the series is too large to read")
+SERIES_REQUIREMENTS_MET = ("every series requirement of the verified plan is met on the exact head, the plan records none, or the series is too "
+                           "large to read")
 SERIES_REQUIREMENTS_UNMET = "a series requirement of the verified plan is unmet on the exact head"
 # What returns passing CI to development: pending feedback, or unmet series
 # requirements that become pending feedback (one row, `return_for_feedback`).
-FEEDBACK_OR_UNMET = ("pending actionable feedback, or a series requirement of the verified plan "
-                     "is unmet on the exact head")
+FEEDBACK_OR_UNMET = "pending actionable feedback, or a series requirement of the verified plan is unmet on the exact head"
 EXCLUSIVE_GUARDS: tuple[tuple[tuple[str, ...], tuple[str, ...]], ...] = (
     ((TASK_TOTAL_REMAINS,), (TASK_TOTAL_EXHAUSTED,)),
     ((NOT_PIPELINE_FAILURE,), (PIPELINE_FAILURE,)),
@@ -897,8 +863,7 @@ EXCLUSIVE_GUARDS: tuple[tuple[tuple[str, ...], tuple[str, ...]], ...] = (
     (("operation_launch remains",), ("operation_launch exhausted",)),
     ((FORK_READ_BACK,), (PROVISIONING_FAILED_TEMPORARILY,)),
     ((FORK_READ_BACK,), (PROVISIONING_NEEDS_INTERVENTION,)),
-    ((PROVISIONING_FAILED_TEMPORARILY, "fork_provisioning remains"),
-     (PROVISIONING_NEEDS_INTERVENTION,)),
+    ((PROVISIONING_FAILED_TEMPORARILY, "fork_provisioning remains"), (PROVISIONING_NEEDS_INTERVENTION,)),
 )
 # States in which two observations could apply to the same input; their
 # guards are exclusive, so the order of observation never decides.
@@ -912,38 +877,24 @@ EXCLUSIVE_OBSERVATION_PAIRS = {
 }
 
 _ALLOCATE_TASK_RETRY = Transition(
-    _K, None,
-    (TASK_WITHOUT_RESULT, NOT_PIPELINE_FAILURE,
-     "task_recovery and task_total remain", UPSTREAM_BOUND),
+    _K, None, (TASK_WITHOUT_RESULT, NOT_PIPELINE_FAILURE, "task_recovery and task_total remain", UPSTREAM_BOUND),
     _E(revision="bump", task="reallocate"), ("task_recovery", "task_total"),
-    description="A task whose run ended is never launched again; a fresh task is allocated at "
-                "the next revision. It carries the same feedback ids.")
+    description="A task whose run ended is never launched again; a fresh task is allocated at the next revision. It carries the same feedback ids.")
 _REALLOCATE_AFTER_PIPELINE_FAILURE = Transition(
-    _K, None,
-    (TASK_WITHOUT_RESULT, PIPELINE_FAILURE,
-     PIPELINE_FAILURE_CLEARED, UPSTREAM_BOUND),
-    _E(revision="bump", task="reallocate"),
-    description="A fresh task is allocated for a task whose run failed before its agent for a "
-                "failure of the pipeline (or that no runner picked up), once the pipeline code changed since the "
-                "failure, a human launched the controller, or the backoff of one of its 3 free "
-                "relaunches passed (counted on the task as `pipeline_free`, per version of the "
-                "code). It charges nothing: the "
-                "failure was not caused by the task, so `task_recovery`, `task_total` and the "
-                "attempts counted so far are unchanged. Until then the record is held as it is: "
-                "no row is taken and the failure is reported as an alert. It carries the same "
-                "feedback ids. A submission rewrite that no independent review covers (the "
-                "worker's loop records unavailable reviewers, or the agent's log shows fewer "
-                "successful reviewer launches than the rounds it reports) takes it too, at most "
-                "3 times before each charged retry (`active_task.review_free`).")
+    _K, None, (TASK_WITHOUT_RESULT, PIPELINE_FAILURE, PIPELINE_FAILURE_CLEARED, UPSTREAM_BOUND), _E(revision="bump", task="reallocate"),
+    description="A fresh task is allocated for a task whose run failed before its agent for a failure of the pipeline (or that no runner picked up), "
+                "once the pipeline code changed since the failure, a human launched the controller, or the backoff of one of its 3 free relaunches "
+                "passed (counted on the task as `pipeline_free`, per version of the code). It charges nothing: the failure was not caused by the "
+                "task, so `task_recovery`, `task_total` and the attempts counted so far are unchanged. Until then the record is held as it is: no "
+                "row is taken and the failure is reported as an alert. It carries the same feedback ids. A submission rewrite that no independent "
+                "review covers (the worker's loop records unavailable reviewers, or the agent's log shows fewer successful reviewer launches than "
+                "the rounds it reports) takes it too, at most 3 times before each charged retry (`active_task.review_free`).")
 # The replay fences of the review and comment ids a review row recorded, so
 # the same comments are not read again.
-_PROCESSED_IDS = ("processed_review_ids", "processed_review_comment_ids",
-                  "processed_pr_conversation_comment_ids")
+_PROCESSED_IDS = ("processed_review_ids", "processed_review_comment_ids", "processed_pr_conversation_comment_ids")
 _RECORD_EXPLANATION = Transition(
-    _O, None, ("authorized explanation-only inquiry",),
-    _E(sets=_PROCESSED_IDS),
-    description="Answered on the development PR or recorded without requesting a change; "
-                "revision and CI evidence are kept.")
+    _O, None, ("authorized explanation-only inquiry",), _E(sets=_PROCESSED_IDS),
+    description="Answered on the development PR or recorded without requesting a change; revision and CI evidence are kept.")
 _INTERRUPTED = "a required CI job on the exact head was cancelled or lost its runner"
 # The development PR operation of `development.waiting_ci`: a `dev_pr_create`
 # or `dev_pr_update` operation the controller planned, and the pending human
@@ -962,76 +913,50 @@ DEVELOPMENT_PR_RECORDED = "development PR and head recorded"
 # the CI bootstrap of a recorded PR (`dev_pr_update`) in
 # `development.waiting_ci`, which requires the PR.
 _LAUNCH_DEVELOPMENT_PR = Transition(
-    _K, None,
-    (DEVELOPMENT_PR_PLANNED, "operation_launch remains", NOT_PAUSED),
-    charges=("operation_launch",),
-    description="The controller plans a `dev_pr_create` operation for a published head that "
-                "has no development PR (in `development.agent_running` once the push of the "
-                "worker is confirmed, in `development.fix_needed` for a head on the "
-                "branch that no PR shows), and a `dev_pr_update` operation (the CI bootstrap) "
-                "in `development.waiting_ci` when no CI evidence is recorded and the PR was "
-                "created at the recorded head, or no workflow run showed for the head "
-                "`CI_BOOTSTRAP_MINUTES` (20) after the record last changed, once per head "
-                "(GitHub does not always start a run for a push) (also a `dev_pr_create` there, for a loaded "
-                "record that waits for CI on a head without a PR). It records the intent and takes this row in the "
-                "same tick, and again for each launch after `LAUNCH_INTERVAL_SECONDS` without a "
-                "verified receipt. The trusted workflow creates or adopts the same-fork PR "
-                "from the development branch to the base at exactly the planned head; it never repeats a create "
-                "without discovery.")
+    _K, None, (DEVELOPMENT_PR_PLANNED, "operation_launch remains", NOT_PAUSED), charges=("operation_launch",),
+    description="The controller plans a `dev_pr_create` operation for a published head that has no development PR (in `development.agent_running` "
+                "once the push of the worker is confirmed, in `development.fix_needed` for a head on the branch that no PR shows), and a "
+                "`dev_pr_update` operation (the CI bootstrap) in `development.waiting_ci` when no CI evidence is recorded and the PR was created at "
+                "the recorded head, or no workflow run showed for the head `CI_BOOTSTRAP_MINUTES` (20) after the record last changed, once per head "
+                "(GitHub does not always start a run for a push) (also a `dev_pr_create` there, for a loaded record that waits for CI on a head "
+                "without a PR). It records the intent and takes this row in the same tick, and again for each launch after `LAUNCH_INTERVAL_SECONDS` "
+                "without a verified receipt. The trusted workflow creates or adopts the same-fork PR from the development branch to the base at "
+                "exactly the planned head; it never repeats a create without discovery.")
 _CONFIRM_DEVELOPMENT_PR = Transition(
-    _P, None,
-    ("the receipt matches the operation", "exact development PR readback"),
-    _E(sets=("fork.pr_number",)),
-    description="The verified receipt of the operation, with the exact readback of the open "
-                "same-fork PR carrying this contribution's marker, records the PR number and "
-                "releases the operation; the revision is kept.")
+    _P, None, ("the receipt matches the operation", "exact development PR readback"), _E(sets=("fork.pr_number",)),
+    description="The verified receipt of the operation, with the exact readback of the open same-fork PR carrying this contribution's marker, "
+                "records the PR number and releases the operation; the revision is kept.")
 _EXHAUST_DEVELOPMENT_PR_OPEN = Transition(
-    _K, None,
-    (DEVELOPMENT_PR_PLANNED, "operation_launch exhausted"),
-    _E(sets=(f"pending_human_action={DEVELOPMENT_PR_NOT_OPENED}",
-             f"{PENDING_COUNTER}=operation_launch")),
-    description="No development PR could be opened for the published head: the operation is "
-                "closed as failed and released, so the wait is quiescent, and "
-                "`resume_development` returns to `development.fix_needed`, which plans it again "
-                "(a PR that a lost launch created is adopted).",
+    _K, None, (DEVELOPMENT_PR_PLANNED, "operation_launch exhausted"),
+    _E(sets=(f"pending_human_action={DEVELOPMENT_PR_NOT_OPENED}", f"{PENDING_COUNTER}=operation_launch")),
+    description="No development PR could be opened for the published head: the operation is closed as failed and released, so the wait is quiescent, "
+                "and `resume_development` returns to `development.fix_needed`, which plans it again (a PR that a lost launch created is adopted).",
     exhausts=("operation_launch",))
 _RERUN_INTERRUPTED_CI = Transition(
-    _O, None, (_INTERRUPTED, "interrupted_reruns remains"),
-    charges=("interrupted_reruns",),
-    description="The collector reruns the interrupted jobs on the exact head. It reruns for no "
-                "other conclusion. The collector records a `ci_rerun` operation that the "
-                "trusted workflow executes; a rerun that fails is requested again by this row "
-                "within the budget.")
+    _O, None, (_INTERRUPTED, "interrupted_reruns remains"), charges=("interrupted_reruns",),
+    description="The collector reruns the interrupted jobs on the exact head. It reruns for no other conclusion. The collector records a `ci_rerun` "
+                "operation that the trusted workflow executes; a rerun that fails is requested again by this row within the budget.")
 _EXHAUST_INTERRUPTED_RERUNS = Transition(
     _O, None, (_INTERRUPTED, "interrupted_reruns exhausted"),
-    _E(sets=("pending_human_action=ci_interrupted", f"{PENDING_COUNTER}=interrupted_reruns")),
-    exhausts=("interrupted_reruns",))
-_LEAVE_HANDOFF = ("clean_head_sha", "clean_head_ci_since", "submission_rewrite_id",
-                  "handoff_request", "pending_human_action")
+    _E(sets=("pending_human_action=ci_interrupted", f"{PENDING_COUNTER}=interrupted_reruns")), exhausts=("interrupted_reruns",))
+_LEAVE_HANDOFF = ("clean_head_sha", "clean_head_ci_since", "submission_rewrite_id", "handoff_request", "pending_human_action")
 # The effect of a return to development with no CI verdict: the recorded CI
 # evidence is kept. A return for a CI failure also records its evidence.
 _RETURN_FOR_REPAIR = _E(revision="bump", clears=_LEAVE_HANDOFF)
-_FEEDBACK_NOTE = (" The task request carries the pending feedback ids present at allocation "
-                  "(`active_task.feedback_evidence_ids`).")
+_FEEDBACK_NOTE = " The task request carries the pending feedback ids present at allocation (`active_task.feedback_evidence_ids`)."
 _RESUME_EFFECTS = _E(revision="bump", clears=("pending_human_action",))
-_RESTART_NOTE = ("When an exhausted budget caused the wait, the resume starts again the one "
-                 "counter named in `pending_human_action.counter`, and no other, except that "
-                 "`repair_attempts_cluster` and `no_progress` start again together when one "
-                 "of them is named. The event records the actor, the named counter, and its "
-                 "count at that point.")
+_RESTART_NOTE = ("When an exhausted budget caused the wait, the resume starts again the one counter named in `pending_human_action.counter`, and no "
+                 "other, except that `repair_attempts_cluster` and `no_progress` start again together when one of them is named. The event records "
+                 "the actor, the named counter, and its count at that point.")
 
 
-_RESUME_CI = _E(revision="bump", clears=("pending_human_action",),
-                restarts=("interrupted_reruns", "operation_launch"))
-_RESUME_CI_NOTE = ("CI on the published head is awaited again; no fresh task is requested. After "
-                   "`ci_interrupted` it starts `interrupted_reruns` (`budget.reruns.interrupted`) "
-                   "again for the head, and the first observation after it reruns the "
-                   "interrupted jobs on the exact head through `rerun_interrupted_ci`, charging "
-                   "the restarted counter. After `development_pr_launch_exhausted` it starts "
-                   "`operation_launch` again, and the next tick plans a new development PR "
-                   "operation for the head. After `head_ci_missing` nothing starts again: CI on the "
-                   "head is observed again, and takes `require_head_ci` again while it still "
-                   "establishes no verdict. " + _RESTART_NOTE)
+_RESUME_CI = _E(revision="bump", clears=("pending_human_action",), restarts=("interrupted_reruns", "operation_launch"))
+_RESUME_CI_NOTE = ("CI on the published head is awaited again; no fresh task is requested. After `ci_interrupted` it starts `interrupted_reruns` "
+                   "(`budget.reruns.interrupted`) again for the head, and the first observation after it reruns the interrupted jobs on the exact "
+                   "head through `rerun_interrupted_ci`, charging the restarted counter. After `development_pr_launch_exhausted` it starts "
+                   "`operation_launch` again, and the next tick plans a new development PR operation for the head. After `head_ci_missing` nothing "
+                   "starts again: CI on the head is observed again, and takes `require_head_ci` again while it still establishes no "
+                   "verdict. " + _RESTART_NOTE)
 
 
 def _guarded(t: Transition, *guards: str) -> Transition:
@@ -1053,45 +978,32 @@ def _resume_restarting(*budgets: str) -> Effects:
     """The effects of the resume of a human wait that one exhausted budget caused."""
     return _E(revision="bump", clears=("pending_human_action",), restarts=budgets)
 _CLARIFICATION_NOTE = (
-    "The worker needs a decision that only a human can take (a failure the series does not "
-    "cause, scope or maintainer intent that is unclear): its question, with the options it "
-    "offers, is stored as `worker_question` evidence and posted on the tracking issue, and "
-    "the task is cleared. Nothing is charged: the question is not a rejected proposal, so "
-    "`no_progress` is not spent while a human is asked. The human answers in a comment of the "
-    "tracking issue, which the next task carries as steering, then posts the resume, which "
-    "requests a new task; the pending feedback is kept.")
+    "The worker needs a decision that only a human can take (a failure the series does not cause, scope or maintainer intent that is unclear): its "
+    "question, with the options it offers, is stored as `worker_question` evidence and posted on the tracking issue, and the task is cleared. "
+    "Nothing is charged: the question is not a rejected proposal, so `no_progress` is not spent while a human is asked. The human answers in a "
+    "comment of the tracking issue, which the next task carries as steering, then posts the resume, which requests a new task; the pending feedback "
+    "is kept.")
 DEVELOPMENT_PROPOSAL_REJECTED = (
-    "the proposal is rejected for the current revision, the worker reports it is blocked, or the "
-    "worker reports a failure not caused by the patch and either flaky_reruns is exhausted or "
-    "the task carries feedback")
-REVISION_PUSHED = ("the upstream branch head the controller reads is the head the Result "
-                   "names, and the checks made after the push passed")
-REVISION_PUSHED_REJECTED = ("the upstream branch head the controller reads is the head the "
-                            "Result names, and a check made after the push failed or did not "
-                            "run")
-REVISION_BRANCH_MOVED = ("the Result is stale, and the upstream branch head the controller reads "
-                         "is not the recorded head")
-PATCH_PUSHED = ("the branch head the controller reads is the head the Result names, and the "
-                "checks made after the push passed")
-PATCH_PUSHED_REJECTED = ("the branch head the controller reads is the head the Result names, "
-                         "and a check made after the push failed or did not run")
-CLARIFICATION_NEEDED = (
-    "the worker asks a question that only a human can answer (`needs_clarification`)")
-_ADMISSION = ("verified plan decision develop, or verified plan decision park and a "
-              "recorded admission_override")
+    "the proposal is rejected for the current revision, the worker reports it is blocked, or the worker reports a failure not caused by the patch "
+    "and either flaky_reruns is exhausted or the task carries feedback")
+REVISION_PUSHED = "the upstream branch head the controller reads is the head the Result names, and the checks made after the push passed"
+REVISION_PUSHED_REJECTED = ("the upstream branch head the controller reads is the head the Result names, and a check made after the push failed or "
+                            "did not run")
+REVISION_BRANCH_MOVED = "the Result is stale, and the upstream branch head the controller reads is not the recorded head"
+PATCH_PUSHED = "the branch head the controller reads is the head the Result names, and the checks made after the push passed"
+PATCH_PUSHED_REJECTED = "the branch head the controller reads is the head the Result names, and a check made after the push failed or did not run"
+CLARIFICATION_NEEDED = "the worker asks a question that only a human can answer (`needs_clarification`)"
+_ADMISSION = "verified plan decision develop, or verified plan decision park and a recorded admission_override"
 NO_REFRESH = "no refresh recorded"
-PATCH_SCOPE_COMPLETE = (f"the admitted scope names an admission class and 1 to {SCOPE_PATHS_MAX} safe "
-                        "`scope_paths`, and a plan's own scope matches every path of its "
-                        "`path_coverage`")
+PATCH_SCOPE_COMPLETE = (f"the admitted scope names an admission class and 1 to {SCOPE_PATHS_MAX} safe `scope_paths`, and a plan's own scope matches "
+                        "every path of its `path_coverage`")
 # The trusted confirmation of a decision close: the reconciler reads PyPI
 # itself, since `closed.idle` is final and the plan is worker output. PyPI is
 # the one registry it reads, so a project not released there is never closed
 # by its plan.
-CLOSE_CONFIRMED = ("PyPI serves riscv64 for the latest release of every distribution, and each "
-                   "PyPI project names the upstream repository: a riscv64 wheel, or pure-Python "
-                   "wheels only")
-PLAN_REJECTED = ("the Result has no plan, the plan is invalid, its decision is not "
-                    "develop, park, or close, or PyPI does not confirm a decision close")
+CLOSE_CONFIRMED = ("PyPI serves riscv64 for the latest release of every distribution, and each PyPI project names the upstream repository: a riscv64 "
+                   "wheel, or pure-Python wheels only")
+PLAN_REJECTED = "the Result has no plan, the plan is invalid, its decision is not develop, park, or close, or PyPI does not confirm a decision close"
 
 
 # Removing the intake label withdraws a request that has requested no task,
@@ -1099,708 +1011,474 @@ PLAN_REJECTED = ("the Result has no plan, the plan is invalid, its decision is n
 # A request that returned there by a refresh worked on its fork already and
 # is not withdrawn; the fork a request got before planning is left as it is.
 _WITHDRAW_REQUEST = Transition(
-    _O, None,
-    ("intake label removed", "no task requested", "no plan", NO_REFRESH),
-    _E(sets=("terminal_reason=withdrawn",), clears=_FLAG_FIELDS),
-    description="The fork and the development branch the request got before planning are left "
-                "as they are: nothing here deletes a repository or a branch.")
+    _O, None, ("intake label removed", "no task requested", "no plan", NO_REFRESH), _E(sets=("terminal_reason=withdrawn",), clears=_FLAG_FIELDS),
+    description="The fork and the development branch the request got before planning are left as they are: nothing here deletes a repository or a "
+                "branch.")
 
 LIFECYCLE: dict[str, State] = {
     "queued.idle": State(
         "auto_wait", True, False,
-        "An accepted request is recorded; nothing has started. The controller reads the upstream "
-        "and binds it, then provisions the fork.",
+        "An accepted request is recorded; nothing has started. The controller reads the upstream and binds it, then provisions the fork.",
         transitions={
             ("begin_provisioning", "queued.provisioning"): Transition(
                 _K, None, (UPSTREAM_BOUND, NOT_PAUSED, "no open operation"),
-                description="Taken in the first pass that processes the bound request. The fork "
-                            "is created by a later pass, from the committed "
+                description="Taken in the first pass that processes the bound request. The fork is created by a later pass, from the committed "
                             "`queued.provisioning`: two transitions, written in two commits."),
             ("withdraw_request", "closed.idle"): _WITHDRAW_REQUEST,
         }),
     "queued.provisioning": State(
         "auto_wait", True, False,
-        "The controller creates the fork and the development branch here, itself, before the "
-        "planner runs: planning does not start without them.",
+        "The controller creates the fork and the development branch here, itself, before the planner runs: planning does not start without them.",
         transitions={
             ("provision_fork", "planning.idle"): Transition(
-                _K, None,
-                (FORK_READ_BACK, UPSTREAM_BOUND, NOT_PAUSED, "no open operation"),
-                _E(sets=("fork",), clears=("budget.fork_provisioning",)),
-                description="In one pass, the controller creates the fork of the bound upstream "
-                            "in the fork organization (`POST /repos/{upstream}/forks`), waits "
-                            "in its run, for at most 15 minutes, until the fork answers with its "
-                            "git data, sets its Actions to read-only "
-                            "and disables the inherited workflows that must not run, creates the "
-                            "development branch `riscv64-dev` at the bound base commit "
-                            "(`POST /repos/{fork}/git/refs`), and reads the fork and the branch "
-                            "back. No agent and no other workflow takes part. A matching fork "
-                            "is reused: the fork of the bound upstream under the expected name. "
-                            "A `riscv64-dev` that an earlier generation or an earlier request "
-                            "left there at another head is moved to the bound base commit, and "
-                            "the event names the head it had (`replaced_head`); it is not moved "
-                            "while the record of another contribution that is neither parked nor "
-                            "closed names the fork. For a request that returns here by a "
-                            "refresh, the fork and the branch its record names are kept, "
-                            "whatever the branch head, with the recorded head and development "
-                            "PR. The "
-                            "row records the fork and starts `fork_provisioning` again. Every "
-                            "accepted request gets a fork, also one its plan later parks or "
-                            "closes."),
+                _K, None, (FORK_READ_BACK, UPSTREAM_BOUND, NOT_PAUSED, "no open operation"), _E(sets=("fork",), clears=("budget.fork_provisioning",)),
+                description="In one pass, the controller creates the fork of the bound upstream in the fork organization (`POST "
+                            "/repos/{upstream}/forks`), waits in its run, for at most 15 minutes, until the fork answers with its git data, sets its "
+                            "Actions to read-only and disables the inherited workflows that must not run, creates the development branch "
+                            "`riscv64-dev` at the bound base commit (`POST /repos/{fork}/git/refs`), and reads the fork and the branch back. No "
+                            "agent and no other workflow takes part. A matching fork is reused: the fork of the bound upstream under the expected "
+                            "name. A `riscv64-dev` that an earlier generation or an earlier request left there at another head is moved to the bound "
+                            "base commit, and the event names the head it had (`replaced_head`); it is not moved while the record of another "
+                            "contribution that is neither parked nor closed names the fork. For a request that returns here by a refresh, the fork "
+                            "and the branch its record names are kept, whatever the branch head, with the recorded head and development PR. The row "
+                            "records the fork and starts `fork_provisioning` again. Every accepted request gets a fork, also one its plan later "
+                            "parks or closes."),
             ("record_provisioning_failure", SELF): Transition(
-                _K, None,
-                (PROVISIONING_FAILED_TEMPORARILY, "fork_provisioning remains", NOT_PAUSED,
-                 "no open operation"),
+                _K, None, (PROVISIONING_FAILED_TEMPORARILY, "fork_provisioning remains", NOT_PAUSED, "no open operation"),
                 charges=("fork_provisioning",),
-                description="The request stays, and the next pass of the controller tries "
-                            "again: a fork or a branch an earlier pass created is reused. An App "
-                            "token that could not be minted is no such failure: it fails the "
-                            "controller run, which never uses the workflow token in its place."),
+                description="The request stays, and the next pass of the controller tries again: a fork or a branch an earlier pass created is "
+                            "reused. An App token that could not be minted is no such failure: it fails the controller run, which never uses the "
+                            "workflow token in its place."),
             ("require_provisioning_intervention", "queued.waiting_human"): Transition(
-                _K, None,
-                (PROVISIONING_NEEDS_INTERVENTION, NOT_PAUSED, "no open operation"),
-                _E(sets=("pending_human_action", PENDING_COUNTER)),
-                description="A definite failure takes the row at once, with the pending action "
-                            f"`{PROVISIONING_FAILED}`, its closed failure code, and no counter: "
-                            "the repository at the fork's name is not the approved fork (how it "
-                            "clashes is recorded), the development branch holds work the record "
-                            "does not name, the upstream changed, or GitHub refuses a write. A "
-                            "temporary failure takes it once `fork_provisioning` is exhausted, "
-                            f"with `{PROVISIONING_EXHAUSTED}`, and `pending_human_action.counter` "
-                            "names `fork_provisioning`.",
+                _K, None, (PROVISIONING_NEEDS_INTERVENTION, NOT_PAUSED, "no open operation"), _E(sets=("pending_human_action", PENDING_COUNTER)),
+                description=f"A definite failure takes the row at once, with the pending action `{PROVISIONING_FAILED}`, its closed failure code, "
+                            "and no counter: the repository at the fork's name is not the approved fork (how it clashes is recorded), the "
+                            "development branch holds work the record does not name, the upstream changed, or GitHub refuses a write. A temporary "
+                            f"failure takes it once `fork_provisioning` is exhausted, with `{PROVISIONING_EXHAUSTED}`, and "
+                            "`pending_human_action.counter` names `fork_provisioning`.",
                 exhausts=("fork_provisioning",)),
             ("withdraw_request", "closed.idle"): _WITHDRAW_REQUEST,
         }),
     "planning.idle": State(
         "auto_wait", True, False,
-        "Planning is due on a request whose fork and development branch exist; the controller "
-        "allocates a planning task when a worker slot is free.",
+        "Planning is due on a request whose fork and development branch exist; the controller allocates a planning task when a worker slot is free.",
         transitions={
             ("dispatch_planning", "planning.agent_running"): Transition(
-                _K, None,
-                ("worker slot free", TASK_TOTAL_REMAINS, NOT_PAUSED, "no open operation",
-                 UPSTREAM_BOUND),
-                _E(task="allocate"), ("task_total",)),
+                _K, None, ("worker slot free", TASK_TOTAL_REMAINS, NOT_PAUSED, "no open operation", UPSTREAM_BOUND), _E(task="allocate"),
+                ("task_total",)),
             ("exhaust_task_total", "planning.waiting_human"): Transition(
-                _K, None, (TASK_TOTAL_EXHAUSTED,),
-                _E(sets=("pending_human_action=task_budget_exhausted",
-                        f"{PENDING_COUNTER}=task_total")), exhausts=("task_total",)),
+                _K, None, (TASK_TOTAL_EXHAUSTED,), _E(sets=("pending_human_action=task_budget_exhausted", f"{PENDING_COUNTER}=task_total")),
+                exhausts=("task_total",)),
             ("withdraw_request", "closed.idle"): _WITHDRAW_REQUEST,
         }),
     "planning.agent_running": State(
-        "running", False, False,
-        "A planning task is requested or running and will return a plan.",
+        "running", False, False, "A planning task is requested or running and will return a plan.",
         transitions={
             ("exhaust_recovery", "planning.waiting_human"): _EXHAUST_TASK_RECOVERY,
             ("allocate_task_retry", SELF): _ALLOCATE_TASK_RETRY,
             ("reallocate_after_pipeline_failure", SELF): _REALLOCATE_AFTER_PIPELINE_FAILURE,
             ("reject_plan", "planning.idle"): Transition(
-                _R, None,
-                (PLAN_REJECTED, "planning_attempts remains"),
-                _E(revision="bump", task="clear"), ("planning_attempts",),
+                _R, None, (PLAN_REJECTED, "planning_attempts remains"), _E(revision="bump", task="clear"), ("planning_attempts",),
                 "Trusted validation rejects the Result; a new planning run is due."),
             ("exhaust_planning_recovery", "planning.waiting_human"): Transition(
-                _R, None,
-                ("the Result has no usable plan", "planning_attempts exhausted"),
-                _E(task="clear", sets=("pending_human_action=planning_failed",
-                                       f"{PENDING_COUNTER}=planning_attempts")),
+                _R, None, ("the Result has no usable plan", "planning_attempts exhausted"),
+                _E(task="clear", sets=("pending_human_action=planning_failed", f"{PENDING_COUNTER}=planning_attempts")),
                 exhausts=("planning_attempts",)),
             ("admit_development", "development.fix_needed"): Transition(
-                _R, None,
-                (_ADMISSION, PATCH_SCOPE_COMPLETE),
-                _E(revision="bump", task="clear",
-                  sets=("plan_evidence_id", "admission_class", "scope_paths",
-                        "scope_coverage_complete"),
-                  clears=("refresh", "admission_override")),
-                description="The fork and the development branch exist since `provision_fork`, "
-                            "so the first patch task is due at once. The scope of the patch is "
-                            "checked here: a plan whose scope is incomplete takes `reject_plan`. "
-                            "`scope_coverage_complete` records whether the admitted scope "
-                            "matches every path of the plan's `path_coverage`: always true "
-                            "for a plan's own scope, and for an admission override whatever "
-                            "the human's paths cover. A refreshed planning takes the same row "
-                            "and returns to the fork, the head and the development PR its "
-                            "record names."),
+                _R, None, (_ADMISSION, PATCH_SCOPE_COMPLETE),
+                _E(revision="bump", task="clear", sets=("plan_evidence_id", "admission_class", "scope_paths", "scope_coverage_complete"),
+                   clears=("refresh", "admission_override")),
+                description="The fork and the development branch exist since `provision_fork`, so the first patch task is due at once. The scope of "
+                            "the patch is checked here: a plan whose scope is incomplete takes `reject_plan`. `scope_coverage_complete` records "
+                            "whether the admitted scope matches every path of the plan's `path_coverage`: always true for a plan's own scope, and "
+                            "for an admission override whatever the human's paths cover. A refreshed planning takes the same row and returns to the "
+                            "fork, the head and the development PR its record names."),
             ("park_planning", "parked.idle"): Transition(
-                _R, None,
-                ("verified plan decision park", "no admission_override recorded"),
+                _R, None, ("verified plan decision park", "no admission_override recorded"),
                 _E(task="clear", sets=("parked_reason", "previous_phase"))),
             ("close_planning", "closed.idle"): Transition(
-                _R, None,
-                ("verified plan decision close", CLOSE_CONFIRMED),
-                _E(task="clear", sets=("terminal_reason",), clears=_FLAG_FIELDS),
-                description="The reconciler reads PyPI itself; `terminal_reason` is `already_released` "
-                "when a riscv64 wheel is published, else `no_work`. A project that is not released "
-                "on PyPI is never closed by its plan: it is parked with the evidence. A recorded "
-                "`admission_override` is not applied against a decision close; the reply states so."),
+                _R, None, ("verified plan decision close", CLOSE_CONFIRMED), _E(task="clear", sets=("terminal_reason",), clears=_FLAG_FIELDS),
+                description="The reconciler reads PyPI itself; `terminal_reason` is `already_released` when a riscv64 wheel is published, else "
+                            "`no_work`. A project that is not released on PyPI is never closed by its plan: it is parked with the evidence. A "
+                            "recorded `admission_override` is not applied against a decision close; the reply states so."),
         }),
     "planning.waiting_human": State(
-        "human_wait", False, False,
-        "Planning recovery or a budget is exhausted; a human corrects the cause and resumes.",
+        "human_wait", False, False, "Planning recovery or a budget is exhausted; a human corrects the cause and resumes.",
         transitions={
             ("resume_planning", "planning.idle"): Transition(
-                _C, RESUME,
-                (EXACT_REVISION, QUIESCENT),
-                _resume_restarting("task_total", "task_recovery",
-                                   "planning_attempts", "source_reads"),
+                _C, RESUME, (EXACT_REVISION, QUIESCENT), _resume_restarting("task_total", "task_recovery", "planning_attempts", "source_reads"),
                 description=_RESTART_NOTE),
         }),
     "queued.waiting_human": State(
         "human_wait", False, False,
-        "The fork or its development branch could not be created or reused before planning; a "
-        "human corrects the cause and resumes, or parks. The resume returns to `queued.idle`, "
-        "where the controller tries again.",
+        "The fork or its development branch could not be created or reused before planning; a human corrects the cause and resumes, or parks. The "
+        "resume returns to `queued.idle`, where the controller tries again.",
         transitions={
             ("resume_provisioning", "queued.idle"): Transition(
-                _C, RESUME,
-                (EXACT_REVISION, "the prerequisite is corrected", QUIESCENT),
-                _resume_restarting("fork_provisioning", "source_reads"),
-                description=_RESTART_NOTE + " The authorized `/upstreaming resume` is the "
-                            "statement that the prerequisite is corrected: the controller "
-                            "establishes it for every pending action the pipeline writes in this "
-                            "wait, and for no other, which only `park` leaves."),
+                _C, RESUME, (EXACT_REVISION, "the prerequisite is corrected", QUIESCENT), _resume_restarting("fork_provisioning", "source_reads"),
+                description=_RESTART_NOTE + " The authorized `/upstreaming resume` is the statement that the prerequisite is corrected: the "
+                                            "controller establishes it for every pending action the pipeline writes in this wait, and for no other, "
+                                            "which only `park` leaves."),
         }),
     "development.agent_running": State(
         "running", False, True,
-        "A patch task is requested or running, or its Result is being verified. The worker "
-        "implements the patch, reviews it in its own run with a review loop on the `subagent` tool "
-        "of `pi-subagents` (at most 3 rounds of fresh reviewers), and its run pushes the commits "
-        "to the development branch of the fork. The controller accepts the Result when the "
-        "branch head it reads is the head the Result names; a pushed head that fails a check "
-        "made after the push returns to `development.fix_needed`.",
+        "A patch task is requested or running, or its Result is being verified. The worker implements the patch, reviews it in its own run with a "
+        "review loop on the `subagent` tool of `pi-subagents` (at most 3 rounds of fresh reviewers), and its run pushes the commits to the "
+        "development branch of the fork. The controller accepts the Result when the branch head it reads is the head the Result names; a pushed head "
+        "that fails a check made after the push returns to `development.fix_needed`.",
         transitions={
             ("exhaust_recovery", "development.waiting_human"): _EXHAUST_TASK_RECOVERY,
             ("allocate_task_retry", SELF): _ALLOCATE_TASK_RETRY,
             ("reallocate_after_pipeline_failure", SELF): _REALLOCATE_AFTER_PIPELINE_FAILURE,
             ("record_pushed_patch", "development.waiting_ci"): Transition(
-                _R, None,
-                (PATCH_PUSHED, DEVELOPMENT_PR_RECORDED),
-                _E(task="clear", sets=(RERUNS,), clears=(CARRIED_FEEDBACK, *PUSHED_RESTARTS)),
-                description="The pushed patch answers exactly the feedback its task "
-                            "carried; feedback recorded while the task ran stays pending. The "
-                            "worker run pushed it to `riscv64-dev`, and the controller read the "
-                            "branch head and found the head the Result names. The checks made "
-                            "after the push passed: the review loop ended with no P0 finding "
-                            "open, the riscv64 reproduction is recorded, and the commits meet the "
-                            "commit rules and the admitted scope. The first pushed patch has no "
-                            "development PR yet: it is opened here (`launch_development_pr`), "
-                            "and the Result is folded once the PR is recorded. The new head is "
-                            "recorded by the observation of `development.waiting_ci` "
-                            "(`record_head_change`). The report of the task, with its review "
-                            "loop, is stored as `worker_report` evidence."),
+                _R, None, (PATCH_PUSHED, DEVELOPMENT_PR_RECORDED), _E(task="clear", sets=(RERUNS,), clears=(CARRIED_FEEDBACK, *PUSHED_RESTARTS)),
+                description="The pushed patch answers exactly the feedback its task carried; feedback recorded while the task ran stays pending. The "
+                            "worker run pushed it to `riscv64-dev`, and the controller read the branch head and found the head the Result names. The "
+                            "checks made after the push passed: the review loop ended with no P0 finding open, the riscv64 reproduction is recorded, "
+                            "and the commits meet the commit rules and the admitted scope. The first pushed patch has no development PR yet: it is "
+                            "opened here (`launch_development_pr`), and the Result is folded once the PR is recorded. The new head is recorded by "
+                            "the observation of `development.waiting_ci` (`record_head_change`). The report of the task, with its review loop, is "
+                            "stored as `worker_report` evidence."),
             ("reject_pushed_patch", "development.fix_needed"): Transition(
-                _R, None,
-                (PATCH_PUSHED_REJECTED, "no_progress remains"),
-                _E(revision="bump", task="clear", sets=("fork.head_sha", RERUNS),
-                   clears=("clean_head_sha", "last_ci_evidence_id")),
-                ("no_progress",),
-                "The patch is on the branch, at the head the Result names, but a check made "
-                "after the push failed: its review loop is missing or left a P0 finding open, no "
-                "reviewer launch bears it out, the riscv64 reproduction is not recorded, a commit "
-                "breaks the commit rules, the delivered series is not the pushed commits, or a "
-                "path leaves the admitted scope. A push the push job reports as failed that the "
-                "controller finds on the branch takes this row too: it landed and its checks did "
-                "not run. The pushed head is recorded, so it is not a human push, and the next "
-                "repair task starts from it. The pending feedback is kept, and the stage and "
-                "reason of the check are stored with the report as `worker_report` evidence, "
-                "which the history of the repair carries; a report that is missing or invalid "
-                "never keeps the row from being taken."),
+                _R, None, (PATCH_PUSHED_REJECTED, "no_progress remains"),
+                _E(revision="bump", task="clear", sets=("fork.head_sha", RERUNS), clears=("clean_head_sha", "last_ci_evidence_id")), ("no_progress",),
+                "The patch is on the branch, at the head the Result names, but a check made after the push failed: its review loop is missing or "
+                "left a P0 finding open, no reviewer launch bears it out, the riscv64 reproduction is not recorded, a commit breaks the commit "
+                "rules, the delivered series is not the pushed commits, or a path leaves the admitted scope. A push the push job reports as failed "
+                "that the controller finds on the branch takes this row too: it landed and its checks did not run. The pushed head is recorded, so "
+                "it is not a human push, and the next repair task starts from it. The pending feedback is kept, and the stage and reason of the "
+                "check are stored with the report as `worker_report` evidence, which the history of the repair carries; a report that is missing or "
+                "invalid never keeps the row from being taken."),
             ("reject_patch_proposal", "development.fix_needed"): Transition(
-                _R, None,
-                (DEVELOPMENT_PROPOSAL_REJECTED, "no_progress remains"),
-                _E(revision="bump", task="clear", clears=("clean_head_sha",)),
+                _R, None, (DEVELOPMENT_PROPOSAL_REJECTED, "no_progress remains"), _E(revision="bump", task="clear", clears=("clean_head_sha",)),
                 ("no_progress",),
-                "The pending feedback is kept. The worker's report and patch are kept for the "
-                "history of the later tasks. A Result "
-                "that pushed nothing is rejected here: a malformed proposal, a blocked worker, or "
-                "a failure not caused by the patch that no rerun answers.",
+                "The pending feedback is kept. The worker's report and patch are kept for the history of the later tasks. A Result that pushed "
+                "nothing is rejected here: a malformed proposal, a blocked worker, or a failure not caused by the patch that no rerun answers.",
                 exhausts=("flaky_reruns",)),
             ("require_clarification", "development.waiting_human"): Transition(
-                _R, None,
-                (CLARIFICATION_NEEDED,),
-                _E(task="clear", sets=("pending_human_action=answer_question",)),
-                description=_CLARIFICATION_NOTE),
+                _R, None, (CLARIFICATION_NEEDED,), _E(task="clear", sets=("pending_human_action=answer_question",)), description=_CLARIFICATION_NOTE),
             ("discard_stale_patch", "development.fix_needed"): Transition(
-                _R, None,
-                ("the proposal no longer applies to the fork head",),
-                _E(revision="bump", task="clear"),
-                description="The branch moved away from the head the task started from before "
-                            "the worker run pushed, or after it: the branch head the controller "
-                            "reads is neither. The pending feedback is kept, and the worker's "
-                            "report and patch are kept for the history of the later tasks. "
-                            "A head that moved while the task ran is not "
-                            "recorded in this state; `record_head_change` records it from "
-                            "`development.fix_needed`."),
+                _R, None, ("the proposal no longer applies to the fork head",), _E(revision="bump", task="clear"),
+                description="The branch moved away from the head the task started from before the worker run pushed, or after it: the branch head "
+                            "the controller reads is neither. The pending feedback is kept, and the worker's report and patch are kept for the "
+                            "history of the later tasks. A head that moved while the task ran is not recorded in this state; `record_head_change` "
+                            "records it from `development.fix_needed`."),
             ("request_ci_rerun", "development.waiting_ci"): Transition(
                 _R, None,
-                ("the worker reports a failure not caused by the patch", TASK_WITHOUT_FEEDBACK,
-                 "flaky_reruns remains", DEVELOPMENT_PR_RECORDED),
+                ("the worker reports a failure not caused by the patch", TASK_WITHOUT_FEEDBACK, "flaky_reruns remains", DEVELOPMENT_PR_RECORDED),
                 _E(task="clear", clears=("last_ci_evidence_id",)), ("flaky_reruns",),
-                "The repair worker classifies the failure; the failed jobs are rerun on the exact "
-                "head, and the head and revision are kept. A rerun answers no feedback, so a task "
-                "that carries feedback never takes this row: the same outcome counts as "
-                "`reject_patch_proposal`. The worker run requests the rerun on the exact head "
-                "with a token of its own and reads back the new attempt before the row is taken. "
-                "A rerun that cannot be requested or read back leaves the task without a usable "
-                "Result (`allocate_task_retry`, `exhaust_recovery`). "
+                "The repair worker classifies the failure; the failed jobs are rerun on the exact head, and the head and revision are kept. A rerun "
+                "answers no feedback, so a task that carries feedback never takes this row: the same outcome counts as `reject_patch_proposal`. The "
+                "worker run requests the rerun on the exact head with a token of its own and reads back the new attempt before the row is taken. A "
+                "rerun that cannot be requested or read back leaves the task without a usable Result (`allocate_task_retry`, `exhaust_recovery`). "
                 "The report of the task is stored as `worker_report` evidence."),
             # The first pushed patch has no development PR yet: it is opened
             # here, and its Result is folded once the PR is recorded.
             ("launch_development_pr", SELF): _LAUNCH_DEVELOPMENT_PR,
             ("confirm_development_pr", SELF): _CONFIRM_DEVELOPMENT_PR,
-            ("exhaust_development_pr_launches", "development.waiting_human"): _replace_effects(
-                _EXHAUST_DEVELOPMENT_PR_OPEN, task="clear"),
+            ("exhaust_development_pr_launches", "development.waiting_human"): _replace_effects(_EXHAUST_DEVELOPMENT_PR_OPEN, task="clear"),
         }),
     "development.waiting_ci": State(
         "auto_wait", False, True,
-        "A patch is published to the development PR; CI and review evaluate the exact head. "
-        "Passing CI nominates the head, or returns to `development.fix_needed` while actionable "
-        "feedback is pending or a series requirement of the plan is unmet; passing CI behind an "
-        "open operation keeps the contribution here. The controller opens the development PR of "
-        "the published head through a trusted operation.",
+        "A patch is published to the development PR; CI and review evaluate the exact head. Passing CI nominates the head, or returns to "
+        "`development.fix_needed` while actionable feedback is pending or a series requirement of the plan is unmet; passing CI behind an open "
+        "operation keeps the contribution here. The controller opens the development PR of the published head through a trusted operation.",
         transitions={
-            ("record_ci_failure", "development.fix_needed"): Transition(
-                _O, None,
-                (HEAD_FAILED,),
-                _E(sets=("last_ci_evidence_id",))),
+            ("record_ci_failure", "development.fix_needed"): Transition(_O, None, (HEAD_FAILED,), _E(sets=("last_ci_evidence_id",))),
             ("rerun_interrupted_ci", SELF): _RERUN_INTERRUPTED_CI,
             ("exhaust_interrupted_reruns", "development.waiting_human"): _EXHAUST_INTERRUPTED_RERUNS,
             ("require_head_ci", "development.waiting_human"): Transition(
-                _O, None,
-                (HEAD_CI_MISSING,),
-                _E(sets=(f"pending_human_action={HEAD_CI_MISSING_ACTION}",)),
-                description="CI on the exact head is complete and cannot establish a verdict, "
-                            "or no workflow run exists for the head "
-                            f"{HEAD_CI_START_HOURS} hours after the record last changed in "
-                            "the wait (a workflow of the fork is disabled, or its trigger "
-                            "filters skip the development PR's base), so waiting longer "
-                            "changes nothing: the pending action names the problems (a job "
-                            "the recorded contract requires is absent, no job executed, or "
-                            "which workflows exist, which are disabled and why, and which "
-                            "filters skip the base), and a human fixes the cause (the "
-                            "contract, the workflow, or the CI run) and resumes, which "
-                            "observes CI on the head again, with the wait for a first run "
-                            "counted from the resume. Runs still in progress, and a head "
-                            "with no run for less than that, keep the wait."),
+                _O, None, (HEAD_CI_MISSING,), _E(sets=(f"pending_human_action={HEAD_CI_MISSING_ACTION}",)),
+                description="CI on the exact head is complete and cannot establish a verdict, or no workflow run exists for the head "
+                            f"{HEAD_CI_START_HOURS} hours after the record last changed in the wait (a workflow of the fork is disabled, or its "
+                            "trigger filters skip the development PR's base), so waiting longer changes nothing: the pending action names the "
+                            "problems (a job the recorded contract requires is absent, no job executed, or which workflows exist, which are disabled "
+                            "and why, and which filters skip the base), and a human fixes the cause (the contract, the workflow, or the CI run) and "
+                            "resumes, which observes CI on the head again, with the wait for a first run counted from the resume. Runs still in "
+                            "progress, and a head with no run for less than that, keep the wait."),
             ("launch_development_pr", SELF): _LAUNCH_DEVELOPMENT_PR,
             ("confirm_development_pr", SELF): _CONFIRM_DEVELOPMENT_PR,
             ("exhaust_development_pr_launches", "development.waiting_human"): Transition(
-                _K, None,
-                (DEVELOPMENT_PR_PLANNED, "operation_launch exhausted"),
-                _E(sets=(f"pending_human_action={DEVELOPMENT_PR_LAUNCH_EXHAUSTED}",
-                         f"{PENDING_COUNTER}=operation_launch")),
-                description="The CI bootstrap of the recorded development PR could not be "
-                            "launched: the operation is closed as failed and released, so the "
-                            "wait is quiescent, and `resume_ci` plans it again.",
+                _K, None, (DEVELOPMENT_PR_PLANNED, "operation_launch exhausted"),
+                _E(sets=(f"pending_human_action={DEVELOPMENT_PR_LAUNCH_EXHAUSTED}", f"{PENDING_COUNTER}=operation_launch")),
+                description="The CI bootstrap of the recorded development PR could not be launched: the operation is closed as failed and released, "
+                            "so the wait is quiescent, and `resume_ci` plans it again.",
                 exhausts=("operation_launch",)),
             ("record_actionable_review", "development.fix_needed"): Transition(
-                _O, None,
-                ("authorized actionable review feedback", HEAD_NOT_FAILED),
+                _O, None, ("authorized actionable review feedback", HEAD_NOT_FAILED),
                 _E(revision="bump", sets=("pending_feedback_evidence_ids",) + _PROCESSED_IDS),
-                description="The review is recorded as pending feedback. When CI also failed "
-                            "on the exact head, `record_ci_failure` applies instead, and the "
-                            "review is recorded in the same observation by "
-                            "`record_actionable_review` in `development.fix_needed`, so the "
+                description="The review is recorded as pending feedback. When CI also failed on the exact head, `record_ci_failure` applies instead, "
+                            "and the review is recorded in the same observation by `record_actionable_review` in `development.fix_needed`, so the "
                             "repair task carries the failing job and the review."),
             ("record_explanation", SELF): _RECORD_EXPLANATION,
             ("record_head_change", SELF): Transition(
-                _O, None,
-                ("the observed fork head differs from the recorded head",),
-                _E(revision="bump", sets=("fork.head_sha", RERUNS),
-                  clears=("last_ci_evidence_id",))),
+                _O, None, ("the observed fork head differs from the recorded head",),
+                _E(revision="bump", sets=("fork.head_sha", RERUNS), clears=("last_ci_evidence_id",))),
             ("record_pr_mismatch", "development.waiting_human"): Transition(
-                _O, None,
-                ("the observed development PR does not match the recorded fork, ref, or PR, or is closed",),
+                _O, None, ("the observed development PR does not match the recorded fork, ref, or PR, or is closed",),
                 _E(sets=("pending_human_action=development_pr_mismatch",))),
             ("nominate_for_handoff", "handoff.awaiting_submission"): Transition(
                 _O, None,
-                ("every required CI job executed and passed on the exact head",
-                 NO_PENDING_FEEDBACK, SERIES_REQUIREMENTS_MET, "no requested task",
+                ("every required CI job executed and passed on the exact head", NO_PENDING_FEEDBACK, SERIES_REQUIREMENTS_MET, "no requested task",
                  "no open operation", "development PR and head recorded"),
-                _E(sets=("last_ci_evidence_id", "handoff_request",
-                        "pending_human_action=submit_upstream"))),
+                _E(sets=("last_ci_evidence_id", "handoff_request", "pending_human_action=submit_upstream"))),
             ("return_for_feedback", "development.fix_needed"): Transition(
                 _O, None,
-                ("every required CI job executed and passed on the exact head", FEEDBACK_OR_UNMET,
-                 "no requested task", "no open operation"),
+                ("every required CI job executed and passed on the exact head", FEEDBACK_OR_UNMET, "no requested task", "no open operation"),
                 _E(revision="bump", sets=("last_ci_evidence_id", "pending_feedback_evidence_ids")),
-                description="CI passed on the exact head while actionable feedback is still "
-                            "pending (a push while a task was due for a review, or feedback the "
-                            "published task did not carry), or the series does not meet a "
-                            "series requirement of the verified plan (a path its non-debug "
-                            "commits must change, such as a changelog entry): the passing "
-                            "evidence is recorded, the unmet requirements are recorded as "
-                            "`series_requirements` evidence and join the pending feedback, and "
-                            "a task is due again, so `request_patch` requests a repair that "
-                            "carries the feedback. The pending feedback is kept; only a "
-                            "published Result clears it. Nothing is charged here: the task is "
-                            "bounded by `no_progress` and `task_total`."),
+                description="CI passed on the exact head while actionable feedback is still pending (a push while a task was due for a review, or "
+                            "feedback the published task did not carry), or the series does not meet a series requirement of the verified plan (a "
+                            "path its non-debug commits must change, such as a changelog entry): the passing evidence is recorded, the unmet "
+                            "requirements are recorded as `series_requirements` evidence and join the pending feedback, and a task is due again, so "
+                            "`request_patch` requests a repair that carries the feedback. The pending feedback is kept; only a published Result "
+                            "clears it. Nothing is charged here: the task is bounded by `no_progress` and `task_total`."),
             ("refresh_planning", "queued.idle"): _REFRESH,
         }),
     "development.fix_needed": State(
         "auto_wait", True, True,
-        "A development task is due: the fork is ready for a first patch, or a CI failure, "
-        "actionable review, passing CI with feedback still pending, rejected proposal, "
-        "refreshed plan, or a resume needs a bounded repair. It is the only state in which a patch task is requested, so none is requested "
-        "before `admit_development`.",
+        "A development task is due: the fork is ready for a first patch, or a CI failure, actionable review, passing CI with feedback still pending, "
+        "rejected proposal, refreshed plan, or a resume needs a bounded repair. It is the only state in which a patch task is requested, so none is "
+        "requested before `admit_development`.",
         transitions={
             ("request_patch", "development.agent_running"): Transition(
                 _K, None,
-                (NO_FAILING_JOB, "write admission", "worker slot free",
-                 "capacity available", NO_PROGRESS_REMAINS, TASK_TOTAL_REMAINS, NOT_PAUSED,
+                (NO_FAILING_JOB, "write admission", "worker slot free", "capacity available", NO_PROGRESS_REMAINS, TASK_TOTAL_REMAINS, NOT_PAUSED,
                  "no open operation", UPSTREAM_BOUND),
                 _E(task="allocate", sets=(TASK_FEEDBACK,)), ("task_total",),
-                "Covers the first patch, the patch after a rejected proposal, and a repair "
-                "driven only by review feedback." + _FEEDBACK_NOTE),
+                "Covers the first patch, the patch after a rejected proposal, and a repair driven only by review feedback." + _FEEDBACK_NOTE),
             ("request_repair", "development.agent_running"): Transition(
                 _K, None,
-                (FAILING_JOB, "write admission", "worker slot free", "capacity available",
-                 REPAIR_BUDGETS_REMAIN, TASK_TOTAL_REMAINS, NOT_PAUSED, "no open operation",
-                 UPSTREAM_BOUND),
-                _E(task="allocate", sets=(TASK_FEEDBACK,)),
-                ("repair_attempts_cluster", "task_total"),
+                (FAILING_JOB, "write admission", "worker slot free", "capacity available", REPAIR_BUDGETS_REMAIN, TASK_TOTAL_REMAINS, NOT_PAUSED,
+                 "no open operation", UPSTREAM_BOUND),
+                _E(task="allocate", sets=(TASK_FEEDBACK,)), ("repair_attempts_cluster", "task_total"),
                 "Charges `repair_attempts_cluster` for the failing CI job." + _FEEDBACK_NOTE),
             ("exhaust_repair_attempts", "development.waiting_human"): Transition(
-                _K, None,
-                (REPAIR_BUDGET_EXHAUSTED, TASK_TOTAL_REMAINS, "no open operation"),
+                _K, None, (REPAIR_BUDGET_EXHAUSTED, TASK_TOTAL_REMAINS, "no open operation"),
                 _E(sets=("pending_human_action=repair_budget_exhausted", PENDING_COUNTER)),
-                description="Waits for a human for `repair_attempts_cluster` and `no_progress` "
-                            "only; exhaustion of `task_total` takes `exhaust_task_total` first. "
-                            "`pending_human_action.counter` names the first exhausted counter "
-                            "in the order `repair_attempts_cluster`, `no_progress`, and the "
-                            "event lists every exhausted counter. No planning runs again on "
-                            "its own: the human comments on the tracking issue and posts "
-                            "`/upstreaming resume`, which starts both counters again and "
-                            "requests a task that carries the comment as steering, or posts "
-                            "`/upstreaming refresh`, which runs complete planning again.",
+                description="Waits for a human for `repair_attempts_cluster` and `no_progress` only; exhaustion of `task_total` takes "
+                            "`exhaust_task_total` first. `pending_human_action.counter` names the first exhausted counter in the order "
+                            "`repair_attempts_cluster`, `no_progress`, and the event lists every exhausted counter. No planning runs again on its "
+                            "own: the human comments on the tracking issue and posts `/upstreaming resume`, which starts both counters again and "
+                            "requests a task that carries the comment as steering, or posts `/upstreaming refresh`, which runs complete planning "
+                            "again.",
                 exhausts=("repair_attempts_cluster", "no_progress")),
             ("exhaust_task_total", "development.waiting_human"): Transition(
-                _K, None, (TASK_TOTAL_EXHAUSTED,),
-                _E(sets=("pending_human_action=task_budget_exhausted",
-                        f"{PENDING_COUNTER}=task_total")), exhausts=("task_total",),
-                description="The reply states the number of task allocations spent in this "
-                            "generation and names both `/upstreaming resume`, which starts "
-                            "`task_total` again, and `/upstreaming park`."),
+                _K, None, (TASK_TOTAL_EXHAUSTED,), _E(sets=("pending_human_action=task_budget_exhausted", f"{PENDING_COUNTER}=task_total")),
+                exhausts=("task_total",),
+                description="The reply states the number of task allocations spent in this generation and names both `/upstreaming resume`, which "
+                            "starts `task_total` again, and `/upstreaming park`."),
             ("record_head_change", "development.waiting_ci"): Transition(
-                _O, None,
-                ("the observed fork head differs from the recorded head", DEVELOPMENT_PR_RECORDED),
-                _E(revision="bump", sets=("fork.head_sha", RERUNS),
-                  clears=("last_ci_evidence_id",)),
-                description="A push to the development branch while a task is due (a human "
-                            "push): the new head is recorded and CI is awaited for it, so no "
-                            "task is requested for the head the record names any more. The "
-                            "pending feedback is kept; when CI passes on the new head "
-                            "`return_for_feedback` makes a task due again for it. A resume to "
-                            "this state requests no task in a tick that observed another head "
-                            "than the recorded one, so this row records it first."),
+                _O, None, ("the observed fork head differs from the recorded head", DEVELOPMENT_PR_RECORDED),
+                _E(revision="bump", sets=("fork.head_sha", RERUNS), clears=("last_ci_evidence_id",)),
+                description="A push to the development branch while a task is due (a human push): the new head is recorded and CI is awaited for it, "
+                            "so no task is requested for the head the record names any more. The pending feedback is kept; when CI passes on the new "
+                            "head `return_for_feedback` makes a task due again for it. A resume to this state requests no task in a tick that "
+                            "observed another head than the recorded one, so this row records it first."),
             ("record_actionable_review", SELF): Transition(
-                _O, None,
-                ("authorized actionable review feedback",),
-                _E(revision="bump", sets=("pending_feedback_evidence_ids",) + _PROCESSED_IDS),
-                description="A review on the recorded head while a task is due, including one "
-                            "observed together with the CI failure that left the submission "
-                            "gate or `development.waiting_ci`: it is recorded as pending feedback, so the task requested "
-                            "next carries it. The CI evidence is kept."),
+                _O, None, ("authorized actionable review feedback",), _E(revision="bump", sets=("pending_feedback_evidence_ids",) + _PROCESSED_IDS),
+                description="A review on the recorded head while a task is due, including one observed together with the CI failure that left the "
+                            "submission gate or `development.waiting_ci`: it is recorded as pending feedback, so the task requested next carries it. "
+                            "The CI evidence is kept."),
             # A published head on the branch that no development PR shows (a
             # human push before the first PR, or a head the record names
             # without one): its PR is opened before CI is awaited.
-            ("launch_development_pr", SELF): _guarded(
-                _LAUNCH_DEVELOPMENT_PR, TASK_TOTAL_REMAINS),
+            ("launch_development_pr", SELF): _guarded(_LAUNCH_DEVELOPMENT_PR, TASK_TOTAL_REMAINS),
             ("confirm_development_pr", "development.waiting_ci"): _CONFIRM_DEVELOPMENT_PR,
-            ("exhaust_development_pr_launches", "development.waiting_human"): _guarded(
-                _EXHAUST_DEVELOPMENT_PR_OPEN, TASK_TOTAL_REMAINS),
+            ("exhaust_development_pr_launches", "development.waiting_human"): _guarded(_EXHAUST_DEVELOPMENT_PR_OPEN, TASK_TOTAL_REMAINS),
             ("refresh_planning", "queued.idle"): _REFRESH,
         }),
     "development.waiting_human": State(
         "human_wait", False, False,
-        "Development recovery, or the recovery of a publication, `task_total`, or a repair budget is exhausted, the development PR does not match, CI on "
-        "the head was interrupted repeatedly, the development PR operation could not be "
-        "completed, or the worker asked a question; a human corrects the cause or answers and "
-        "resumes.",
+        "Development recovery, or the recovery of a publication, `task_total`, or a repair budget is exhausted, the development PR does not match, "
+        "CI on the head was interrupted repeatedly, the development PR operation could not be completed, or the worker asked a question; a human "
+        "corrects the cause or answers and resumes.",
         transitions={
             ("resume_ci", "development.waiting_ci"): Transition(
                 _C, RESUME,
-                (EXACT_REVISION, pending_is("ci_interrupted", DEVELOPMENT_PR_LAUNCH_EXHAUSTED,
-                                            HEAD_CI_MISSING_ACTION),
-                 QUIESCENT, DEVELOPMENT_PR_RECORDED),
+                (EXACT_REVISION, pending_is("ci_interrupted", DEVELOPMENT_PR_LAUNCH_EXHAUSTED, HEAD_CI_MISSING_ACTION), QUIESCENT,
+                 DEVELOPMENT_PR_RECORDED),
                 _RESUME_CI, description=_RESUME_CI_NOTE),
             ("resume_development", "development.fix_needed"): Transition(
-                _C, RESUME,
-                (EXACT_REVISION, pending_is_not("ci_interrupted", DEVELOPMENT_PR_LAUNCH_EXHAUSTED,
-                                                HEAD_CI_MISSING_ACTION),
-                 QUIESCENT),
+                _C, RESUME, (EXACT_REVISION, pending_is_not("ci_interrupted", DEVELOPMENT_PR_LAUNCH_EXHAUSTED, HEAD_CI_MISSING_ACTION), QUIESCENT),
                 _E(revision="bump", clears=("pending_human_action",),
-                  restarts=("task_recovery", "task_total", "repair_attempts_cluster",
-                            "no_progress", "source_reads", "operation_launch")),
-                description="A fresh task is requested. After `answer_question` the task carries the human's "
-                            "answer as steering, and after `repair_budget_exhausted` every "
-                            "comment the human wrote on the tracking issue since. The pending "
-                            "feedback is kept. " + _RESTART_NOTE),
+                   restarts=("task_recovery", "task_total", "repair_attempts_cluster", "no_progress", "source_reads", "operation_launch")),
+                description="A fresh task is requested. After `answer_question` the task carries the human's answer as steering, and after "
+                            "`repair_budget_exhausted` every comment the human wrote on the tracking issue since. The pending feedback is "
+                            "kept. " + _RESTART_NOTE),
             ("refresh_planning", "queued.idle"): _REFRESH,
         }),
     "handoff.awaiting_submission": State(
-        "gate", False, False,
-        "Required CI passed on the exact head; a human may request upstream submission.",
+        "gate", False, False, "Required CI passed on the exact head; a human may request upstream submission.",
         transitions={
             ("submit_upstream", "handoff.review_due"): Transition(
-                _C, "/upstreaming submit-upstream",
-                (EXACT_REVISION, "exact candidate head", NOT_PAUSED),
+                _C, "/upstreaming submit-upstream", (EXACT_REVISION, "exact candidate head", NOT_PAUSED),
                 _E(sets=("handoff_approval",), clears=("pending_human_action",)),
-                description="The only submission command; it authorizes the submission rewrite "
-                            "and its review, and the whole deterministic handoff preparation. The development "
-                            "development branch and the development PR are never changed for "
-                            "the submission."),
+                description="The only submission command; it authorizes the submission rewrite and its review, and the whole deterministic handoff "
+                            "preparation. The development development branch and the development PR are never changed for the submission."),
             ("return_for_repair", "development.fix_needed"): Transition(
-                _O, None,
-                (CANDIDATE_FAILED,),
-                _E(revision="bump", sets=("last_ci_evidence_id",), clears=_LEAVE_HANDOFF),
-                description="Only a CI failure takes this row; the evidence of the failure "
-                            "is recorded. An actionable review without a failure takes "
-                            "`record_actionable_review` at the gate; one observed with the "
-                            "failure is recorded by `record_actionable_review` in "
+                _O, None, (CANDIDATE_FAILED,), _E(revision="bump", sets=("last_ci_evidence_id",), clears=_LEAVE_HANDOFF),
+                description="Only a CI failure takes this row; the evidence of the failure is recorded. An actionable review without a failure takes "
+                            "`record_actionable_review` at the gate; one observed with the failure is recorded by `record_actionable_review` in "
                             "`development.fix_needed`."),
             ("record_actionable_review", "development.fix_needed"): Transition(
-                _O, None,
-                ("authorized actionable review feedback", CANDIDATE_NOT_FAILED),
-                _E(revision="bump", sets=("pending_feedback_evidence_ids",) + _PROCESSED_IDS,
-                  clears=_LEAVE_HANDOFF),
-                description="The review is recorded as pending feedback, and the CI evidence "
-                            "of the candidate head is kept. When CI also failed on the candidate "
-                            "head, `return_for_repair` applies instead, and the review is "
-                            "recorded in the same observation by `record_actionable_review` in "
-                            "`development.fix_needed`."),
+                _O, None, ("authorized actionable review feedback", CANDIDATE_NOT_FAILED),
+                _E(revision="bump", sets=("pending_feedback_evidence_ids",) + _PROCESSED_IDS, clears=_LEAVE_HANDOFF),
+                description="The review is recorded as pending feedback, and the CI evidence of the candidate head is kept. When CI also failed on "
+                            "the candidate head, `return_for_repair` applies instead, and the review is recorded in the same observation by "
+                            "`record_actionable_review` in `development.fix_needed`."),
             ("record_explanation", SELF): Transition(
-                _O, None, ("authorized explanation-only inquiry",),
-                _E(sets=_PROCESSED_IDS),
-                description="The comment is recorded and linked from the event log of the "
-                            "website. No task is requested and nothing is answered automatically; the "
-                            "revision, the candidate head, and the CI evidence are kept."),
+                _O, None, ("authorized explanation-only inquiry",), _E(sets=_PROCESSED_IDS),
+                description="The comment is recorded and linked from the event log of the website. No task is requested and nothing is answered "
+                            "automatically; the revision, the candidate head, and the CI evidence are kept."),
             ("record_head_change", "development.waiting_ci"): Transition(
-                _O, None,
-                ("the observed fork head differs from the candidate head",),
-                _E(revision="bump", sets=("fork.head_sha", RERUNS),
-                  clears=("last_ci_evidence_id", "handoff_request", "pending_human_action"))),
+                _O, None, ("the observed fork head differs from the candidate head",),
+                _E(revision="bump", sets=("fork.head_sha", RERUNS), clears=("last_ci_evidence_id", "handoff_request", "pending_human_action"))),
             ("refresh_planning", "queued.idle"): _REFRESH,
         }),
     "handoff.review_due": State(
-        "auto_wait", True, False,
-        "The submission rewrite is due; the controller allocates a rewrite task when a worker slot "
-        "is free.",
+        "auto_wait", True, False, "The submission rewrite is due; the controller allocates a rewrite task when a worker slot is free.",
         transitions={
             ("request_submission_rewrite", "handoff.agent_running"): Transition(
-                _K, None,
-                ("worker slot free", TASK_TOTAL_REMAINS, NOT_PAUSED, "no open operation",
-                 UPSTREAM_BOUND),
-                _E(task="allocate"), ("task_total",),
-                "The uncredentialed rewrite task reads the plan's contribution guidelines and "
-                "the non-debug commits of the approved development series. It reshapes the "
-                "commit messages (squashing only where the project's contributing "
-                "instructions or reviewers require it, never splitting into trees the approved "
-                "series does not have: a split the project requires returns the submission to "
-                "development; the final tree is the same and no content the approved series "
-                "does not have is added) and writes the upstream PR title and "
-                "description after the project's pull request template and contributing "
-                "instructions."),
+                _K, None, ("worker slot free", TASK_TOTAL_REMAINS, NOT_PAUSED, "no open operation", UPSTREAM_BOUND), _E(task="allocate"),
+                ("task_total",),
+                "The uncredentialed rewrite task reads the plan's contribution guidelines and the non-debug commits of the approved development "
+                "series. It reshapes the commit messages (squashing only where the project's contributing instructions or reviewers require it, "
+                "never splitting into trees the approved series does not have: a split the project requires returns the submission to development; "
+                "the final tree is the same and no content the approved series does not have is added) and writes the upstream PR title and "
+                "description after the project's pull request template and contributing instructions."),
             ("exhaust_task_total", "handoff.waiting_human"): Transition(
-                _K, None, (TASK_TOTAL_EXHAUSTED,),
-                _E(sets=("pending_human_action=task_budget_exhausted",
-                        f"{PENDING_COUNTER}=task_total")), exhausts=("task_total",)),
+                _K, None, (TASK_TOTAL_EXHAUSTED,), _E(sets=("pending_human_action=task_budget_exhausted", f"{PENDING_COUNTER}=task_total")),
+                exhausts=("task_total",)),
         }),
     "handoff.agent_running": State(
         "running", False, False,
-        "A submission rewrite task is requested or running; its Result is the rewritten series, "
-        "title, and description, or the reasons the series cannot be shaped without a code "
-        "change.",
+        "A submission rewrite task is requested or running; its Result is the rewritten series, title, and description, or the reasons the series "
+        "cannot be shaped without a code change.",
         transitions={
             ("exhaust_recovery", "handoff.waiting_human"): _EXHAUST_TASK_RECOVERY,
             ("allocate_task_retry", SELF): _ALLOCATE_TASK_RETRY,
             ("reallocate_after_pipeline_failure", SELF): _REALLOCATE_AFTER_PIPELINE_FAILURE,
             ("accept_submission_rewrite", "handoff.building_upstream_branch"): Transition(
-                _R, None,
-                (REWRITE_PASSED,),
-                _E(task="clear", sets=("submission_rewrite_id",)),
-                description="The trusted deterministic check before the Result is folded "
-                            "rebuilds the rewritten series on the frozen base and requires the "
-                            "tree of the approved series without its debug commits, the "
-                            "upstream-facing validation of every commit, attribution trailers "
-                            "of the App or of the approved commits, the plan's measurable "
-                            "commit rules, and every required section of the pull request "
-                            "template in the description. The worker reviewed the series and "
-                            "text in its own run (the review loop), and its report names no "
-                            "P0 finding left open. Nothing is posted. The rewrite evidence "
-                            "records the series, title, description and the artifact that "
-                            "holds the series, which the build of the upstream branch writes. The report "
-                            "of the task is stored as `worker_report` evidence."),
+                _R, None, (REWRITE_PASSED,), _E(task="clear", sets=("submission_rewrite_id",)),
+                description="The trusted deterministic check before the Result is folded rebuilds the rewritten series on the frozen base and "
+                            "requires the tree of the approved series without its debug commits, the upstream-facing validation of every commit, "
+                            "attribution trailers of the App or of the approved commits, the plan's measurable commit rules, and every required "
+                            "section of the pull request template in the description. The worker reviewed the series and text in its own run (the "
+                            "review loop), and its report names no P0 finding left open. Nothing is posted. The rewrite evidence records the series, "
+                            "title, description and the artifact that holds the series, which the build of the upstream branch writes. The report of "
+                            "the task is stored as `worker_report` evidence."),
             ("reject_submission_rewrite", "development.fix_needed"): Transition(
-                _R, None,
-                (REWRITE_FAILED,),
-                _E(revision="bump", task="clear", sets=("pending_feedback_evidence_ids",),
-                  clears=_LEAVE_HANDOFF),
-                description="The reasons are recorded as rewrite evidence and are the pending "
-                            "feedback of the next development task: a P0 finding its review "
-                            "loop left open is one reason. Nothing is posted and the upstream branch is "
-                            "not written. The worker's report is kept for the history of the "
-                            "later tasks."),
+                _R, None, (REWRITE_FAILED,), _E(revision="bump", task="clear", sets=("pending_feedback_evidence_ids",), clears=_LEAVE_HANDOFF),
+                description="The reasons are recorded as rewrite evidence and are the pending feedback of the next development task: a P0 finding "
+                            "its review loop left open is one reason. Nothing is posted and the upstream branch is not written. The worker's report "
+                            "is kept for the history of the later tasks."),
         }),
     "handoff.building_upstream_branch": State(
         "running", False, True,
-        "The upstream branch is created, or replaced under an exact-head lease, from "
-        "the reviewed series, and read back. It is never written while an upstream PR is open "
-        "from it, and the development branch is not changed.",
+        "The upstream branch is created, or replaced under an exact-head lease, from the reviewed series, and read back. It is never written while "
+        "an upstream PR is open from it, and the development branch is not changed.",
         transitions={
             ("retry_upstream_branch", SELF): Transition(
-                _P, None,
-                ("the lease write or its readback failed with an infrastructure error",
-                 "upstream_branch remains"),
+                _P, None, ("the lease write or its readback failed with an infrastructure error", "upstream_branch remains"),
                 charges=("upstream_branch",)),
             ("confirm_clean_head", "handoff.waiting_ci"): Transition(
-                _P, None,
-                ("the lease write and ref readback match the reviewed series",),
-                _E(sets=("clean_head_sha", "clean_head_ci_since", RERUNS)),
-                description="When the clean head has another tree than the candidate head, the "
-                            "same trusted attempt dispatches the project's required CI workflow "
-                            "on the upstream branch if it can be dispatched, and reads its run back by "
-                            "head; the outcome is recorded on the operation."),
+                _P, None, ("the lease write and ref readback match the reviewed series",), _E(sets=("clean_head_sha", "clean_head_ci_since", RERUNS)),
+                description="When the clean head has another tree than the candidate head, the same trusted attempt dispatches the project's "
+                            "required CI workflow on the upstream branch if it can be dispatched, and reads its run back by head; the outcome is "
+                            "recorded on the operation."),
             ("return_for_repair", "development.fix_needed"): Transition(
-                _P, None,
-                ("the reviewed series does not rebuild to the reviewed head, or the lease on "
-                 "the upstream branch conflicts",),
+                _P, None, ("the reviewed series does not rebuild to the reviewed head, or the lease on the upstream branch conflicts",),
                 _RETURN_FOR_REPAIR),
             ("require_branch_intervention", "handoff.waiting_human"): Transition(
                 _P, None,
-                (("a pull request is open from the upstream branch (upstream or in the fork), the development branch is "
-                 "missing, or the record's development branch is not `riscv64-dev`"),),
+                (("a pull request is open from the upstream branch (upstream or in the fork), the development branch is missing, or the record's "
+                  "development branch is not `riscv64-dev`"),),
                 _E(sets=("pending_human_action=upstream_branch_blocked",)),
-                description="The upstream branch is left as it is and the reason is recorded: a human "
-                            "closes the pull request, restores the development branch, or decides "
-                            "otherwise, then resumes."),
+                description="The upstream branch is left as it is and the reason is recorded: a human closes the pull request, restores the "
+                            "development branch, or decides otherwise, then resumes."),
             ("expire_submission_rewrite", "handoff.review_due"): Transition(
-                _K, None, (REWRITE_EXPIRED, "no open operation"),
-                _E(clears=("submission_rewrite_id",)),
-                description="The series the upstream branch would be built from is no longer available: a "
-                            "fresh rewrite is due, also after a long human wait that resumed to "
-                            "this step."),
+                _K, None, (REWRITE_EXPIRED, "no open operation"), _E(clears=("submission_rewrite_id",)),
+                description="The series the upstream branch would be built from is no longer available: a fresh rewrite is due, also after a long "
+                            "human wait that resumed to this step."),
             ("exhaust_upstream_branch_retries", "handoff.waiting_human"): Transition(
-                _P, None,
-                ("upstream_branch exhausted",),
-                _E(sets=("pending_human_action=upstream_branch_failed",
-                        f"{PENDING_COUNTER}=upstream_branch")), exhausts=("upstream_branch",)),
+                _P, None, ("upstream_branch exhausted",),
+                _E(sets=("pending_human_action=upstream_branch_failed", f"{PENDING_COUNTER}=upstream_branch")), exhausts=("upstream_branch",)),
         }),
     "handoff.waiting_ci": State(
-        "auto_wait", False, False,
-        "Required CI runs on the clean head of the upstream branch.",
+        "auto_wait", False, False, "Required CI runs on the clean head of the upstream branch.",
         transitions={
             ("accept_clean_head_ci", "handoff.preparing_submission"): Transition(
-                _O, None,
-                (CLEAN_HEAD_CI_PASSED,),
-                _E(sets=("last_ci_evidence_id",)),
-                description="CI is a function of the tree: when the reviewed series has the "
-                            "tree of the candidate head (the approved series had no debug "
-                            "commit), the CI evidence of the candidate head is CI on the clean "
-                            "head."),
+                _O, None, (CLEAN_HEAD_CI_PASSED,), _E(sets=("last_ci_evidence_id",)),
+                description="CI is a function of the tree: when the reviewed series has the tree of the candidate head (the approved series had no "
+                            "debug commit), the CI evidence of the candidate head is CI on the clean head."),
             ("rerun_interrupted_ci", SELF): Transition(
-                _RERUN_INTERRUPTED_CI.trigger, _RERUN_INTERRUPTED_CI.command,
-                _RERUN_INTERRUPTED_CI.guard, _E(sets=("clean_head_ci_since",)),
+                _RERUN_INTERRUPTED_CI.trigger, _RERUN_INTERRUPTED_CI.command, _RERUN_INTERRUPTED_CI.guard, _E(sets=("clean_head_ci_since",)),
                 charges=_RERUN_INTERRUPTED_CI.charges,
-                description=_RERUN_INTERRUPTED_CI.description + " The bounded wait for CI on "
-                            "the clean head starts again, since CI was started again."),
+                description=_RERUN_INTERRUPTED_CI.description + " The bounded wait for CI on the clean head starts again, since CI was started "
+                                                                "again."),
             ("exhaust_interrupted_reruns", "handoff.waiting_human"): _EXHAUST_INTERRUPTED_RERUNS,
             ("return_for_repair", "development.fix_needed"): Transition(
-                _O, None,
-                ("a blocking CI failure on the clean head, or the observed upstream branch head "
-                 "differs from the clean head",),
+                _O, None, ("a blocking CI failure on the clean head, or the observed upstream branch head differs from the clean head",),
                 _E(revision="bump", sets=("last_ci_evidence_id",), clears=_LEAVE_HANDOFF),
-                description="A blocking failure records the failing evidence of the clean head "
-                            "as `last_ci_evidence_id`, so the repair requested in "
-                            "`development.fix_needed` names the failing job and charges its "
-                            "cluster. An upstream branch head that is not the clean head has no CI "
-                            "verdict: the recorded evidence of the candidate head is kept."),
+                description="A blocking failure records the failing evidence of the clean head as `last_ci_evidence_id`, so the repair requested in "
+                            "`development.fix_needed` names the failing job and charges its cluster. An upstream branch head that is not the clean "
+                            "head has no CI verdict: the recorded evidence of the candidate head is kept."),
             ("require_clean_head_ci", "handoff.waiting_human"): Transition(
-                _O, None,
-                (CLEAN_HEAD_CI_MISSING,),
-                _E(sets=("pending_human_action=clean_head_ci_missing",)),
-                description="The pending action names the missing CI on the clean head; a "
-                            "human runs it (or makes it runnable) and resumes, which observes "
-                            "CI on the clean head again."),
+                _O, None, (CLEAN_HEAD_CI_MISSING,), _E(sets=("pending_human_action=clean_head_ci_missing",)),
+                description="The pending action names the missing CI on the clean head; a human runs it (or makes it runnable) and resumes, which "
+                            "observes CI on the clean head again."),
         }),
     "handoff.preparing_submission": State(
         "running", False, False,
-        "The submission package (title, body, prefilled compare link) is posted to the tracking "
-        "issue. It is posted only while the upstream branch still resolves to the clean head.",
+        "The submission package (title, body, prefilled compare link) is posted to the tracking issue. It is posted only while the upstream branch "
+        "still resolves to the clean head.",
         transitions={
             ("retry_submission_comment", SELF): Transition(
-                _P, None,
-                ("posting the package failed", "submission_comment remains"),
-                charges=("submission_comment",)),
+                _P, None, ("posting the package failed", "submission_comment remains"), charges=("submission_comment",)),
             ("confirm_submission_package", "handoff.waiting_upstream_pr"): Transition(
-                _P, None,
-                ("the package comment is read back",),
-                _E(sets=("pending_human_action=open_upstream_pr", "handoff_request"))),
+                _P, None, ("the package comment is read back",), _E(sets=("pending_human_action=open_upstream_pr", "handoff_request"))),
             ("return_for_repair", "development.fix_needed"): Transition(
-                _P, None,
-                (CLEAN_HEAD_MOVED,),
-                _RETURN_FOR_REPAIR,
-                description="The package is not posted: the final check of the attempt found "
-                            "the upstream branch moved, deleted, or renamed, and the reconciler read the "
-                            "same. The recorded CI evidence is kept, and nothing is written to "
-                            "the upstream branch."),
+                _P, None, (CLEAN_HEAD_MOVED,), _RETURN_FOR_REPAIR,
+                description="The package is not posted: the final check of the attempt found the upstream branch moved, deleted, or renamed, and the "
+                            "reconciler read the same. The recorded CI evidence is kept, and nothing is written to the upstream branch."),
             ("exhaust_comment_retries", "handoff.waiting_human"): Transition(
-                _P, None,
-                ("submission_comment exhausted",),
-                _E(sets=("pending_human_action=submission_comment_failed",
-                        f"{PENDING_COUNTER}=submission_comment")),
+                _P, None, ("submission_comment exhausted",),
+                _E(sets=("pending_human_action=submission_comment_failed", f"{PENDING_COUNTER}=submission_comment")),
                 exhausts=("submission_comment",)),
         }),
     "handoff.waiting_human": State(
         "human_wait", False, False,
-        "A handoff step failed repeatedly or needs a human: the submission rewrite task, "
-        "writing the upstream branch (also while an upstream PR is open from it), CI on the clean head, "
-        "or posting the submission package. A human corrects it and resumes; the resume returns "
-        "to the step named by `pending_human_action` and starts again the counter named in "
-        "`pending_human_action.counter`.",
+        "A handoff step failed repeatedly or needs a human: the submission rewrite task, writing the upstream branch (also while an upstream PR is "
+        "open from it), CI on the clean head, or posting the submission package. A human corrects it and resumes; the resume returns to the step "
+        "named by `pending_human_action` and starts again the counter named in `pending_human_action.counter`.",
         transitions={
             ("resume_submission_review", "handoff.review_due"): Transition(
-                _C, RESUME,
-                (EXACT_REVISION,
-                 pending_is("task_budget_exhausted", "task_failed",
-                            BASE_BRANCH_UNAVAILABLE, UPSTREAM_UNAVAILABLE)),
-                _resume_restarting("task_total", "task_recovery",
-                                   "source_reads"),
-                description="A fresh rewrite task is requested; it reviews its own series in "
-                            "its run. " + _RESTART_NOTE),
+                _C, RESUME, (EXACT_REVISION, pending_is("task_budget_exhausted", "task_failed", BASE_BRANCH_UNAVAILABLE, UPSTREAM_UNAVAILABLE)),
+                _resume_restarting("task_total", "task_recovery", "source_reads"),
+                description="A fresh rewrite task is requested; it reviews its own series in its run. " + _RESTART_NOTE),
             ("resume_upstream_branch", "handoff.building_upstream_branch"): Transition(
-                _C, RESUME,
-                (EXACT_REVISION, pending_is("upstream_branch_failed", "upstream_branch_blocked")),
-                _resume_restarting("upstream_branch")),
+                _C, RESUME, (EXACT_REVISION, pending_is("upstream_branch_failed", "upstream_branch_blocked")), _resume_restarting("upstream_branch")),
             ("resume_ci", "handoff.waiting_ci"): Transition(
                 _C, RESUME, (EXACT_REVISION, pending_is("ci_interrupted", "clean_head_ci_missing")),
-                _E(revision="bump", sets=("clean_head_ci_since",),
-                   clears=("pending_human_action",), restarts=("interrupted_reruns",)),
-                description="CI on the clean head is observed again, and its bounded wait "
-                            "starts again. After `ci_interrupted` it also starts "
-                            "`interrupted_reruns` (`budget.reruns.interrupted`) again for the "
-                            "head; the first observation after it reruns the interrupted jobs "
-                            "through `rerun_interrupted_ci`, charging the restarted counter. "
-                            "`clean_head_ci_missing` names no counter, so nothing else starts "
-                            "again."),
+                _E(revision="bump", sets=("clean_head_ci_since",), clears=("pending_human_action",), restarts=("interrupted_reruns",)),
+                description="CI on the clean head is observed again, and its bounded wait starts again. After `ci_interrupted` it also starts "
+                            "`interrupted_reruns` (`budget.reruns.interrupted`) again for the head; the first observation after it reruns the "
+                            "interrupted jobs through `rerun_interrupted_ci`, charging the restarted counter. `clean_head_ci_missing` names no "
+                            "counter, so nothing else starts again."),
             ("resume_submission_preparation", "handoff.preparing_submission"): Transition(
-                _C, RESUME, (EXACT_REVISION, pending_is("submission_comment_failed")),
-                _resume_restarting("submission_comment")),
+                _C, RESUME, (EXACT_REVISION, pending_is("submission_comment_failed")), _resume_restarting("submission_comment")),
         }),
     "handoff.waiting_upstream_pr": State(
         "locked", False, False,
-        "Waiting for a human to open the upstream PR from the package. Exactly three exits leave "
-        "it: `verify_upstream_pr`, `retract_submission`, and `refresh_planning`; the rule "
-        "`withdraw_deleted_issue` also ends it, like every non-terminal state.",
+        "Waiting for a human to open the upstream PR from the package. Exactly three exits leave it: `verify_upstream_pr`, `retract_submission`, and "
+        "`refresh_planning`; the rule `withdraw_deleted_issue` also ends it, like every non-terminal state.",
         transitions={
             ("record_audit_observation", SELF): Transition(
-                _O, None,
-                ("an observation that does not satisfy verify_upstream_pr",),
+                _O, None, ("an observation that does not satisfy verify_upstream_pr",),
                 description="Recorded for audit only; it never changes phase or activity."),
             ("verify_upstream_pr", "upstream_review.waiting_ci"): Transition(
                 _O, None,
-                (UPSTREAM_PR_ON_BASE,
-                 "its head is the upstream branch of the contribution fork at the exact clean head",
+                (UPSTREAM_PR_ON_BASE, "its head is the upstream branch of the contribution fork at the exact clean head",
                  "a compatible human author"),
                 # The base is kept, unless the upstream renamed the frozen base
                 # before the PR was opened: GitHub redirects the recorded name to
@@ -1809,255 +1487,167 @@ LIFECYCLE: dict[str, State] = {
                 # `UPSTREAM_PR_ON_BASE`). The entry of such an event is written in
                 # plain words (`status_ledger.plain_message`).
                 _E(sets=("upstream_pr", "upstream.base_ref"), clears=("pending_human_action",)),
-                description="The base branch is kept, unless the upstream renamed it before the "
-                            "PR was opened; then the contribution follows the new name."),
+                description="The base branch is kept, unless the upstream renamed it before the PR was opened; then the contribution follows the new "
+                            "name."),
             ("retract_submission", "development.fix_needed"): Transition(
-                _C, "/upstreaming retract-pr",
-                (EXACT_REVISION, "exact clean head", QUIESCENT),
+                _C, "/upstreaming retract-pr", (EXACT_REVISION, "exact clean head", QUIESCENT),
                 _E(revision="bump", clears=("pending_human_action", "handoff_request", "handoff_approval")),
-                description="Stops reminders and unlocks branch work. The upstream branch is left as it "
-                            "is; the next `submit_upstream` replaces it."),
+                description="Stops reminders and unlocks branch work. The upstream branch is left as it is; the next `submit_upstream` replaces it."),
             ("refresh_planning", "queued.idle"): Transition(
-                _C, REFRESH,
-                (EXACT_REVISION, "exact clean head", QUIESCENT),
-                _REFRESH_EFFECTS,
-                description="Returns to complete planning while keeping the fork. "
-                            "Accepted while paused."),
+                _C, REFRESH, (EXACT_REVISION, "exact clean head", QUIESCENT), _REFRESH_EFFECTS,
+                description="Returns to complete planning while keeping the fork. Accepted while paused."),
         }),
     "upstream_review.waiting_ci": State(
         "auto_wait", False, False,
-        "The upstream PR is open; upstream CI, review, and merge are observed. Upstream CI is "
-        "never rerun by the pipeline.",
+        "The upstream PR is open; upstream CI, review, and merge are observed. Upstream CI is never rerun by the pipeline.",
         transitions={
             ("record_upstream_ci_failure", "upstream_review.fix_needed"): Transition(
-                _O, None,
-                ("an executed blocking failure on the upstream PR head",
-                 "not yet recorded for this head and CI run"),
+                _O, None, ("an executed blocking failure on the upstream PR head", "not yet recorded for this head and CI run"),
                 _E(sets=("last_ci_evidence_id",)),
-                description="Fires once per head and CI run, so a failure that was already recorded does not "
-                "request a revision again after a resume. A failure is recorded when a failing job "
-                "of it is not failing in the recorded evidence of the head, so a rerun that fails "
-                "again is recorded, and only record_head_change clears last_ci_evidence_id in "
-                "upstream review."),
+                description="Fires once per head and CI run, so a failure that was already recorded does not request a revision again after a "
+                            "resume. A failure is recorded when a failing job of it is not failing in the recorded evidence of the head, so a rerun "
+                            "that fails again is recorded, and only record_head_change clears last_ci_evidence_id in upstream review."),
             ("record_actionable_review", "upstream_review.fix_needed"): Transition(
-                _O, None,
-                ("authorized actionable review feedback",),
-                _E(revision="bump", sets=("pending_feedback_evidence_ids",) + _PROCESSED_IDS)),
+                _O, None, ("authorized actionable review feedback",), _E(revision="bump", sets=("pending_feedback_evidence_ids",) + _PROCESSED_IDS)),
             ("record_explanation", SELF): Transition(
-                _O, None, ("authorized explanation-only inquiry",),
-                _E(sets=_PROCESSED_IDS),
-                description="Recorded and linked from the event log of the website; "
-                            "nothing is posted on the upstream PR. Revision and CI evidence are kept."),
+                _O, None, ("authorized explanation-only inquiry",), _E(sets=_PROCESSED_IDS),
+                description="Recorded and linked from the event log of the website; nothing is posted on the upstream PR. Revision and CI evidence "
+                            "are kept."),
             ("record_head_change", "upstream_review.waiting_human"): Transition(
-                _O, None,
-                ("the upstream PR head changed and the pipeline did not publish the change",),
-                _E(revision="bump",
-                  sets=("upstream_pr.head_sha", "pending_human_action=upstream_head_changed",
-                        RERUNS),
-                  clears=("last_ci_evidence_id",))),
+                _O, None, ("the upstream PR head changed and the pipeline did not publish the change",),
+                _E(revision="bump", sets=("upstream_pr.head_sha", "pending_human_action=upstream_head_changed", RERUNS),
+                   clears=("last_ci_evidence_id",))),
             ("record_pr_closed_unmerged", "upstream_review.waiting_human"): Transition(
-                _O, None,
-                ("the upstream PR is closed without merge",),
-                _E(sets=("pending_human_action=pr_closed_unmerged",))),
+                _O, None, ("the upstream PR is closed without merge",), _E(sets=("pending_human_action=pr_closed_unmerged",))),
             ("record_merge", "release_wait.idle"): Transition(
-                _O, None,
-                ("the upstream PR is merged",),
-                _E(sets=("merge",), clears=("active_operation_id",))),
+                _O, None, ("the upstream PR is merged",), _E(sets=("merge",), clears=("active_operation_id",))),
         }),
     "upstream_review.fix_needed": State(
-        "auto_wait", True, True,
-        "Upstream CI or actionable review needs a revision of the upstream PR head.",
+        "auto_wait", True, True, "Upstream CI or actionable review needs a revision of the upstream PR head.",
         transitions={
             ("request_upstream_revision", "upstream_review.agent_running"): Transition(
                 _K, None,
-                ("the upstream PR head is the controlled fork ref", FAILING_JOB,
-                 "worker slot free", REVISION_BUDGETS_REMAIN, NOT_PAUSED, "no open operation",
-                 UPSTREAM_BOUND),
-                _E(task="allocate", sets=(TASK_FEEDBACK,)),
-                ("repair_attempts_cluster", "task_total"),
+                ("the upstream PR head is the controlled fork ref", FAILING_JOB, "worker slot free", REVISION_BUDGETS_REMAIN, NOT_PAUSED,
+                 "no open operation", UPSTREAM_BOUND),
+                _E(task="allocate", sets=(TASK_FEEDBACK,)), ("repair_attempts_cluster", "task_total"),
                 "Charges `repair_attempts_cluster` for the failing CI job." + _FEEDBACK_NOTE),
             ("request_review_revision", "upstream_review.agent_running"): Transition(
                 _K, None,
-                ("the upstream PR head is the controlled fork ref", NO_FAILING_JOB,
-                 "worker slot free", REVIEW_REVISION_BUDGETS_REMAIN, NOT_PAUSED,
+                ("the upstream PR head is the controlled fork ref", NO_FAILING_JOB, "worker slot free", REVIEW_REVISION_BUDGETS_REMAIN, NOT_PAUSED,
                  "no open operation", UPSTREAM_BOUND),
                 _E(task="allocate", sets=(TASK_FEEDBACK,)), ("task_total",),
-                "A revision driven only by review feedback; it charges no "
-                "`repair_attempts_cluster`." + _FEEDBACK_NOTE),
+                "A revision driven only by review feedback; it charges no `repair_attempts_cluster`." + _FEEDBACK_NOTE),
             ("exhaust_repair_attempts", "upstream_review.waiting_human"): Transition(
-                _K, None,
-                (REVISION_BUDGET_EXHAUSTED,),
-                _E(sets=("pending_human_action=repair_budget_exhausted", PENDING_COUNTER)),
-                description="`pending_human_action.counter` names the first exhausted counter "
-                            "in the order `no_progress`, `task_total`, "
-                            "`repair_attempts_cluster`, and the event lists every exhausted "
-                            "counter. The resume starts the named counter again, and "
-                            "`repair_attempts_cluster` and `no_progress` together when one of "
-                            "them is named; with `task_total` also exhausted the next tick "
-                            "waits again on it.",
+                _K, None, (REVISION_BUDGET_EXHAUSTED,), _E(sets=("pending_human_action=repair_budget_exhausted", PENDING_COUNTER)),
+                description="`pending_human_action.counter` names the first exhausted counter in the order `no_progress`, `task_total`, "
+                            "`repair_attempts_cluster`, and the event lists every exhausted counter. The resume starts the named counter again, and "
+                            "`repair_attempts_cluster` and `no_progress` together when one of them is named; with `task_total` also exhausted the "
+                            "next tick waits again on it.",
                 exhausts=("task_total", "repair_attempts_cluster", "no_progress")),
         }),
     "upstream_review.agent_running": State(
         "running", False, True,
-        "A revision task for the upstream PR head is requested or running, or its Result is "
-        "being verified. The worker run pushes the revision to `riscv64`, the branch of the "
-        "upstream PR.",
+        "A revision task for the upstream PR head is requested or running, or its Result is being verified. The worker run pushes the revision to "
+        "`riscv64`, the branch of the upstream PR.",
         transitions={
             ("record_pushed_revision", "upstream_review.waiting_ci"): Transition(
-                _R, None,
-                (REVISION_PUSHED,),
-                _E(revision="bump", task="clear", sets=("upstream_pr.head_sha",),
-                  clears=(CARRIED_FEEDBACK, *PUSHED_RESTARTS)),
-                description="The pushed revision answers exactly the feedback its task "
-                            "carried. `upstream_pr.head_sha` records the head the controller "
-                            "read on the upstream branch, which is the head the Result names. "
-                            "The report of the task is stored as `worker_report` evidence."),
+                _R, None, (REVISION_PUSHED,),
+                _E(revision="bump", task="clear", sets=("upstream_pr.head_sha",), clears=(CARRIED_FEEDBACK, *PUSHED_RESTARTS)),
+                description="The pushed revision answers exactly the feedback its task carried. `upstream_pr.head_sha` records the head the "
+                            "controller read on the upstream branch, which is the head the Result names. The report of the task is stored as "
+                            "`worker_report` evidence."),
             ("reject_pushed_revision", "upstream_review.fix_needed"): Transition(
-                _R, None,
-                (REVISION_PUSHED_REJECTED, "no_progress remains"),
-                _E(revision="bump", task="clear", sets=("upstream_pr.head_sha",)),
+                _R, None, (REVISION_PUSHED_REJECTED, "no_progress remains"), _E(revision="bump", task="clear", sets=("upstream_pr.head_sha",)),
                 ("no_progress",),
-                "The revision is on the upstream branch, at the head the Result names, but a "
-                "check made after the push failed (the review loop, the riscv64 reproduction, "
-                "the commit rules, the delivered series, or the admitted scope), or did not run "
-                "(the push job reports a failed push that the controller finds on the branch). "
-                "The pushed head is recorded, so it is not an external change, and the next "
-                "revision starts from it. The pending feedback is kept, and the stage and reason "
-                "of the check are stored with the report as `worker_report` evidence; a report "
-                "that is missing or invalid never keeps the row from being taken."),
+                "The revision is on the upstream branch, at the head the Result names, but a check made after the push failed (the review loop, the "
+                "riscv64 reproduction, the commit rules, the delivered series, or the admitted scope), or did not run (the push job reports a failed "
+                "push that the controller finds on the branch). The pushed head is recorded, so it is not an external change, and the next revision "
+                "starts from it. The pending feedback is kept, and the stage and reason of the check are stored with the report as `worker_report` "
+                "evidence; a report that is missing or invalid never keeps the row from being taken."),
             ("replan_revision", "upstream_review.fix_needed"): Transition(
-                _R, None,
-                (REVISION_BRANCH_MOVED,),
-                _E(revision="bump", task="clear", sets=("upstream_pr.head_sha",)),
-                description="The upstream branch moved while the revision task was due or "
-                            "running, to a head no Result recorded: ahead of the recorded head, "
-                            "rewritten, or on another line (the push of an earlier run whose "
-                            "Result was lost, or a push from outside the pipeline). No state of "
-                            "upstream review observes the branch while a task is due or running, "
-                            "so the fold of the stale Result records the head the controller "
-                            "reads and the next revision task starts again from it. It charges "
-                            "nothing, since the task did not cause the move; each task it leads "
-                            "to still charges `task_total`. The pending feedback is kept, and "
-                            "the worker's report and patch are kept for the history of the "
-                            "later tasks."),
+                _R, None, (REVISION_BRANCH_MOVED,), _E(revision="bump", task="clear", sets=("upstream_pr.head_sha",)),
+                description="The upstream branch moved while the revision task was due or running, to a head no Result recorded: ahead of the "
+                            "recorded head, rewritten, or on another line (the push of an earlier run whose Result was lost, or a push from outside "
+                            "the pipeline). No state of upstream review observes the branch while a task is due or running, so the fold of the stale "
+                            "Result records the head the controller reads and the next revision task starts again from it. It charges nothing, since "
+                            "the task did not cause the move; each task it leads to still charges `task_total`. The pending feedback is kept, and "
+                            "the worker's report and patch are kept for the history of the later tasks."),
             ("reject_patch_proposal", "upstream_review.fix_needed"): Transition(
-                _R, None,
-                ("the proposal is rejected for the current revision, or the worker reports it is "
-                 "blocked",
-                 "no_progress remains"),
+                _R, None, ("the proposal is rejected for the current revision, or the worker reports it is blocked", "no_progress remains"),
                 _E(revision="bump", task="clear"), ("no_progress",),
-                "The pending feedback is kept. The worker's report and patch are kept for the "
-                "history of the later tasks. A Result that "
-                "pushed nothing is rejected here, as is one whose push the controller does not "
-                "find on the upstream branch while the branch is at the recorded head."),
+                "The pending feedback is kept. The worker's report and patch are kept for the history of the later tasks. A Result that pushed "
+                "nothing is rejected here, as is one whose push the controller does not find on the upstream branch while the branch is at the "
+                "recorded head."),
             ("require_reviewer_answer", "upstream_review.waiting_human"): Transition(
-                _R, None,
-                ("the worker reports that no change is needed",),
-                _E(task="clear", sets=("pending_human_action=answer_reviewer",)),
-                description="The worker found that no change is needed: a human answers the "
-                            "reviewer, or, when the task answered an upstream CI failure, "
-                            "judges that failure (the pipeline never reruns upstream CI) and "
-                            "resumes. The failure stays recorded, so the resume requests no "
-                            "revision for it, and a rerun that fails again is recorded anew. "
-                            "The pipeline posts nothing on the upstream PR. The report of the "
-                            "task is stored as `worker_report` evidence."),
+                _R, None, ("the worker reports that no change is needed",), _E(task="clear", sets=("pending_human_action=answer_reviewer",)),
+                description="The worker found that no change is needed: a human answers the reviewer, or, when the task answered an upstream CI "
+                            "failure, judges that failure (the pipeline never reruns upstream CI) and resumes. The failure stays recorded, so the "
+                            "resume requests no revision for it, and a rerun that fails again is recorded anew. The pipeline posts nothing on the "
+                            "upstream PR. The report of the task is stored as `worker_report` evidence."),
             ("require_clarification", "upstream_review.waiting_human"): Transition(
-                _R, None,
-                (CLARIFICATION_NEEDED,),
-                _E(task="clear", sets=("pending_human_action=answer_question",)),
-                description=_CLARIFICATION_NOTE),
+                _R, None, (CLARIFICATION_NEEDED,), _E(task="clear", sets=("pending_human_action=answer_question",)), description=_CLARIFICATION_NOTE),
             ("exhaust_recovery", "upstream_review.waiting_human"): _EXHAUST_TASK_RECOVERY,
             ("allocate_task_retry", SELF): _ALLOCATE_TASK_RETRY,
             ("reallocate_after_pipeline_failure", SELF): _REALLOCATE_AFTER_PIPELINE_FAILURE,
         }),
     "upstream_review.waiting_human": State(
         "human_wait", False, False,
-        "The upstream PR was closed unmerged, its head changed, a reviewer needs an answer, the "
-        "worker asked a question, or recovery or a budget is exhausted; a human triages.",
+        "The upstream PR was closed unmerged, its head changed, a reviewer needs an answer, the worker asked a question, or recovery or a budget is "
+        "exhausted; a human triages.",
         transitions={
             ("resume_upstream_review", "upstream_review.waiting_ci"): Transition(
                 _C, RESUME,
-                (EXACT_REVISION,
-                 pending_is("pr_closed_unmerged", "answer_reviewer", "upstream_head_changed"),
+                (EXACT_REVISION, pending_is("pr_closed_unmerged", "answer_reviewer", "upstream_head_changed"),
                  "for pr_closed_unmerged, the upstream PR is observed open again or merged"),
                 _E(revision="bump", clears=("pending_human_action", "pending_feedback_evidence_ids")),
-                description="No revision task is requested. The pending feedback is cleared: "
-                            "after `answer_reviewer` a human answered it, and this is the one "
-                            "resume that clears feedback; the other two pending actions are "
-                            "entered from `upstream_review.waiting_ci`, which holds none. A PR "
-                            "merged since it was closed is followed: the observation of "
-                            "`upstream_review.waiting_ci` takes `record_merge`."),
+                description="No revision task is requested. The pending feedback is cleared: after `answer_reviewer` a human answered it, and this "
+                            "is the one resume that clears feedback; the other two pending actions are entered from `upstream_review.waiting_ci`, "
+                            "which holds none. A PR merged since it was closed is followed: the observation of `upstream_review.waiting_ci` takes "
+                            "`record_merge`."),
             ("resume_upstream_revision", "upstream_review.fix_needed"): Transition(
                 _C, RESUME,
                 (EXACT_REVISION,
-                 pending_is("task_failed",
-                            "repair_budget_exhausted", "answer_question",
-                            BASE_BRANCH_UNAVAILABLE, UPSTREAM_UNAVAILABLE)),
+                 pending_is("task_failed", "repair_budget_exhausted", "answer_question", BASE_BRANCH_UNAVAILABLE, UPSTREAM_UNAVAILABLE)),
                 _E(revision="bump", clears=("pending_human_action",),
-                  restarts=("repair_attempts_cluster", "no_progress", "task_total",
-                            "task_recovery",
-                            "source_reads")),
-                description="Only when a revision task failed (its run, or a "
-                            "budget) or the worker asked a question (`answer_question`): the "
-                            "next revision task carries the answer as steering. The pending "
-                            "feedback is kept. " + _RESTART_NOTE),
+                   restarts=("repair_attempts_cluster", "no_progress", "task_total", "task_recovery", "source_reads")),
+                description="Only when a revision task failed (its run, or a budget) or the worker asked a question (`answer_question`): the next "
+                            "revision task carries the answer as steering. The pending feedback is kept. " + _RESTART_NOTE),
         }),
     "release_wait.idle": State(
         "auto_wait", False, False,
-        "The upstream PR is merged; the official release is observed: PyPI coverage of a "
-        "recorded target contract, else the first PyPI release of the distributions or the "
-        "first GitHub release of the upstream repository after the merge that has a linux "
-        "riscv64 wheel or asset.",
+        "The upstream PR is merged; the official release is observed: PyPI coverage of a recorded target contract, else the first PyPI release of "
+        "the distributions or the first GitHub release of the upstream repository after the merge that has a linux riscv64 wheel or asset.",
         transitions={
-            ("record_release_incomplete", SELF): Transition(
-                _O, None,
-                ("release evidence does not yet satisfy the acceptance contract",)),
+            ("record_release_incomplete", SELF): Transition(_O, None, ("release evidence does not yet satisfy the acceptance contract",)),
             ("require_release_intervention", "release_wait.waiting_human"): Transition(
-                _O, None,
-                ("release evidence needs operator action",), _E(sets=("pending_human_action",))),
+                _O, None, ("release evidence needs operator action",), _E(sets=("pending_human_action",))),
             ("verify_release", "released.idle"): Transition(
-                _O, None,
-                ("verified release coverage satisfies the acceptance contract",),
-                _E(sets=("release_acceptance",), clears=_FLAG_FIELDS)),
+                _O, None, ("verified release coverage satisfies the acceptance contract",), _E(sets=("release_acceptance",), clears=_FLAG_FIELDS)),
         }),
     "release_wait.waiting_human": State(
-        "human_wait", False, False,
-        "Release evidence needs operator action.",
+        "human_wait", False, False, "Release evidence needs operator action.",
         transitions={
-            ("resume_release_observation", "release_wait.idle"): Transition(
-                _C, RESUME, (EXACT_REVISION,), _RESUME_EFFECTS),
+            ("resume_release_observation", "release_wait.idle"): Transition(_C, RESUME, (EXACT_REVISION,), _RESUME_EFFECTS),
         }),
-    "released.idle": State(
-        "terminal", False, False,
-        "Verified official release coverage satisfies the acceptance contract."),
+    "released.idle": State("terminal", False, False, "Verified official release coverage satisfies the acceptance contract."),
     "parked.idle": State(
-        "generation_end", False, False,
-        "The generation ended without success; a clean restart is possible.",
+        "generation_end", False, False, "The generation ended without success; a clean restart is possible.",
         transitions={
             ("restart_generation", "queued.idle"): Transition(
-                _C, REFRESH,
-                (EXACT_REVISION, QUIESCENT, "no open upstream PR"),
-                _E(revision="bump", generation="bump", task="clear",
-                   sets=("admission_override", "upstream.base_ref")),
-                description="Starts a clean generation that runs complete planning; "
-                            "identity, events, evidence, and replay fences are kept. An optional "
-                            "class and paths, given together, are stored with the reason as "
-                            "`admission_override`; a refresh that names only one of them is "
-                            "refused and changes nothing. "
-                            "`upstream.base_ref` is the optional `branch` of the command, else "
-                            "the target branch the request asked for at intake, else none (the "
-                            "upstream default branch is bound). Accepted while paused."),
+                _C, REFRESH, (EXACT_REVISION, QUIESCENT, "no open upstream PR"),
+                _E(revision="bump", generation="bump", task="clear", sets=("admission_override", "upstream.base_ref")),
+                description="Starts a clean generation that runs complete planning; identity, events, evidence, and replay fences are kept. An "
+                            "optional class and paths, given together, are stored with the reason as `admission_override`; a refresh that names only "
+                            "one of them is refused and changes nothing. `upstream.base_ref` is the optional `branch` of the command, else the "
+                            "target branch the request asked for at intake, else none (the upstream default branch is bound). Accepted while "
+                            "paused."),
             ("abandon", "closed.idle"): Transition(
-                _C, "/upstreaming abandon",
-                ("a reason is given", ANY_REVISION),
-                _E(sets=("terminal_reason=abandoned",), clears=_FLAG_FIELDS),
-                description="Accepted while paused; it ends the pause. `terminal_reason` is "
-                            "`abandoned`; the reason the human gave is kept in the event only."),
+                _C, "/upstreaming abandon", ("a reason is given", ANY_REVISION), _E(sets=("terminal_reason=abandoned",), clears=_FLAG_FIELDS),
+                description="Accepted while paused; it ends the pause. `terminal_reason` is `abandoned`; the reason the human gave is kept in the "
+                            "event only."),
         }),
     "closed.idle": State(
-        "terminal", False, False,
-        "No further work: withdrawn, not applicable, already satisfied, or abandoned. The reason "
-        "is `terminal_reason`."),
+        "terminal", False, False, "No further work: withdrawn, not applicable, already satisfied, or abandoned. The reason is `terminal_reason`."),
 }
 
 # Transitions that apply in many states, keyed by verb.
@@ -2180,61 +1770,42 @@ def _row_clears_task(t: Transition) -> bool:
 
 INVARIANTS: dict[str, Invariant] = {
     "bound": Invariant(
-        "the upstream identity and base are bound", _bound,
-        lambda t, verb: bool(_sets(t) & {"upstream.repository_id", "upstream.base_sha"}),
+        "the upstream identity and base are bound", _bound, lambda t, verb: bool(_sets(t) & {"upstream.repository_id", "upstream.base_sha"}),
         lambda t, verb: _bumps(t)),
     "plan": Invariant(
-        "a verified plan and its admitted scope are recorded", _plan,
-        lambda t, verb: {"plan_evidence_id", "scope_paths"} <= _sets(t),
-        lambda t, verb: _bumps(t) or bool(_clears(t) & {"plan_evidence_id", "scope_paths"})),
-    "fork": Invariant(
-        "the fork is recorded", _fork,
-        lambda t, verb: "fork" in _sets(t),
-        lambda t, verb: _bumps(t) or "fork" in _clears(t)),
+        "a verified plan and its admitted scope are recorded", _plan, lambda t, verb: {"plan_evidence_id", "scope_paths"} <= _sets(t), lambda t,
+        verb: _bumps(t) or bool(_clears(t) & {"plan_evidence_id", "scope_paths"})),
+    "fork": Invariant("the fork is recorded", _fork, lambda t, verb: "fork" in _sets(t), lambda t, verb: _bumps(t) or "fork" in _clears(t)),
     "dev_pr": Invariant(
-        "a development PR and its head are recorded", _dev_pr,
-        lambda t, verb: "fork.pr_number" in _sets(t),
-        lambda t, verb: _bumps(t) or bool(_clears(t) & {"fork", "fork.pr_number"})
-        or "fork" in _sets(t),
+        "a development PR and its head are recorded", _dev_pr, lambda t, verb: "fork.pr_number" in _sets(t), lambda t,
+        verb: _bumps(t) or bool(_clears(t) & {"fork", "fork.pr_number"}) or "fork" in _sets(t),
         heal=("launch_development_pr", "confirm_development_pr", "record_pr_mismatch")),
     "task": Invariant(
-        "A task is requested", _present("active_task", "no task is requested"),
-        lambda t, verb: _row_sets_task(t),
-        lambda t, verb: _row_clears_task(t)),
+        "A task is requested", _present("active_task", "no task is requested"), lambda t, verb: _row_sets_task(t), lambda t,
+        verb: _row_clears_task(t)),
     "pending": Invariant(
-        "a pending human action is recorded",
-        _present("pending_human_action", "no pending human action is recorded"),
-        lambda t, verb: "pending_human_action" in _sets(t),
-        lambda t, verb: _bumps(t) or ("pending_human_action" in _clears(t)
-                                      and "pending_human_action" not in _sets(t))),
+        "a pending human action is recorded", _present("pending_human_action", "no pending human action is recorded"), lambda t,
+        verb: "pending_human_action" in _sets(t), lambda t,
+        verb: _bumps(t) or ("pending_human_action" in _clears(t) and "pending_human_action" not in _sets(t))),
     "no_pending": Invariant(
-        "no pending human action is recorded",
-        _absent("pending_human_action", "a pending human action is recorded"),
-        lambda t, verb: _bumps(t) or ("pending_human_action" in _clears(t)
-                                      and "pending_human_action" not in _sets(t)),
-        lambda t, verb: "pending_human_action" in _sets(t)),
+        "no pending human action is recorded", _absent("pending_human_action", "a pending human action is recorded"), lambda t,
+        verb: _bumps(t) or ("pending_human_action" in _clears(t) and "pending_human_action" not in _sets(t)), lambda t,
+        verb: "pending_human_action" in _sets(t)),
     "candidate": Invariant(
-        "the candidate head of the submission is the recorded fork head", _candidate,
-        lambda t, verb: "handoff_request" in _sets(t),
-        lambda t, verb: _bumps(t) or "handoff_request" in _clears(t)
-        or "fork.head_sha" in _sets(t)),
+        "the candidate head of the submission is the recorded fork head", _candidate, lambda t, verb: "handoff_request" in _sets(t), lambda t,
+        verb: _bumps(t) or "handoff_request" in _clears(t) or "fork.head_sha" in _sets(t)),
     "upstream_pr": Invariant(
-        "the upstream PR is recorded", _present("upstream_pr", "no upstream PR is recorded"),
-        lambda t, verb: "upstream_pr" in _sets(t),
-        lambda t, verb: _bumps(t) or "upstream_pr" in _clears(t)),
+        "the upstream PR is recorded", _present("upstream_pr", "no upstream PR is recorded"), lambda t, verb: "upstream_pr" in _sets(t), lambda t,
+        verb: _bumps(t) or "upstream_pr" in _clears(t)),
     "merge": Invariant(
-        "the merge of the upstream PR is recorded", _present("merge", "no merge is recorded"),
-        lambda t, verb: "merge" in _sets(t),
-        lambda t, verb: _bumps(t) or "merge" in _clears(t)),
+        "the merge of the upstream PR is recorded", _present("merge", "no merge is recorded"), lambda t, verb: "merge" in _sets(t), lambda t,
+        verb: _bumps(t) or "merge" in _clears(t)),
     "parked_reason": Invariant(
-        "the reason of the park is recorded",
-        _present("parked_reason", "no reason of the park is recorded"),
-        lambda t, verb: "parked_reason" in _sets(t),
-        lambda t, verb: _bumps(t) or "parked_reason" in _clears(t)),
+        "the reason of the park is recorded", _present("parked_reason", "no reason of the park is recorded"), lambda t,
+        verb: "parked_reason" in _sets(t), lambda t, verb: _bumps(t) or "parked_reason" in _clears(t)),
     "not_paused": Invariant(
-        "the contribution is not paused", _not_paused,
-        lambda t, verb: "paused" in _clears(t) or verb in FLAGS["paused"].cleared_by,
-        lambda t, verb: verb in FLAGS["paused"].set_by),
+        "the contribution is not paused", _not_paused, lambda t, verb: "paused" in _clears(t) or verb in FLAGS["paused"].cleared_by, lambda t,
+        verb: verb in FLAGS["paused"].set_by),
 }
 
 # The guards that imply an invariant: when the guard holds on the source
@@ -2250,77 +1821,52 @@ RULES: dict[str, Rule] = {
     "park_contribution": Rule(
         "parked.idle",
         Transition(
-            _C, PARK,
-            ("a reason is given", ANY_REVISION, "no open operation"),
-            _E(task="clear", sets=("parked_reason", "previous_phase")),
-            description="Ends the current generation; evidence is kept for audit. Accepted "
-                        "while paused."),
-        "every non-terminal state except `parked.idle`, `handoff.waiting_upstream_pr`, "
-        "`release_wait.*`, and `upstream_review.*` other than `upstream_review.waiting_human`",
+            _C, PARK, ("a reason is given", ANY_REVISION, "no open operation"), _E(task="clear", sets=("parked_reason", "previous_phase")),
+            description="Ends the current generation; evidence is kept for audit. Accepted while paused."),
+        "every non-terminal state except `parked.idle`, `handoff.waiting_upstream_pr`, `release_wait.*`, and `upstream_review.*` other than "
+        "`upstream_review.waiting_human`",
         kinds=("auto_wait", "running", "human_wait", "gate", "locked"),
-        exclude=("handoff.waiting_upstream_pr", "release_wait.*", "upstream_review.*"),
-        include=("upstream_review.waiting_human",)),
+        exclude=("handoff.waiting_upstream_pr", "release_wait.*", "upstream_review.*"), include=("upstream_review.waiting_human",)),
     "record_reminder": Rule(
         SELF,
         Transition(
-            _K, None,
-            ("at least `human_sla_business_days.reminder` business days since the request or the "
-             "last reminder", NOT_PAUSED),
+            _K, None, ("at least `human_sla_business_days.reminder` business days since the request or the last reminder", NOT_PAUSED),
             _E(sets=("pending_human_action.reminded_at",)),
-            description="Posts an append-only reminder of the pending human step. In "
-                        "`handoff.waiting_upstream_pr` the reminder text carries the package "
-                        "link and the exact head, and states when an observed PR does not match. "
-                        "Days are whole days from the exact time of the request or of the last "
-                        "reminder; a day counts when it ends on a weekday (UTC). A reminder that "
-                        "came due during a pause is posted after the resume, in the same tick."),
-        "every state of kind `gate`, `human_wait`, or `locked`",
-        kinds=REMINDER_KINDS),
+            description="Posts an append-only reminder of the pending human step. In `handoff.waiting_upstream_pr` the reminder text carries the "
+                        "package link and the exact head, and states when an observed PR does not match. Days are whole days from the exact time of "
+                        "the request or of the last reminder; a day counts when it ends on a weekday (UTC). A reminder that came due during a pause "
+                        "is posted after the resume, in the same tick."),
+        "every state of kind `gate`, `human_wait`, or `locked`", kinds=REMINDER_KINDS),
     "record_source_unavailable": Rule(
         SELF,
         Transition(
-            _O, None, (BASE_BRANCH_UNREAD, "source_reads remains", NOT_PAUSED, QUIESCENT),
-            charges=("source_reads",),
-            description="A network error, a server error, a rate limit, or a repository that "
-                        "cannot be read: the contribution stays, and a later tick reads the "
-                        "upstream again. A failed read is charged only when it is the first of "
-                        "a run, or when it falls in a later spacing slot than the last charged "
-                        "read (slots of `retries.source_unavailable_minutes` divided by "
-                        "`retries.source_unavailable_reads`, counted from the first failed "
-                        "read, so that a tick a little early or late still counts); a failed "
-                        "read in the same slot writes nothing, so a burst of ticks adds no "
-                        "events, and a read after a long pause counts once. A tick that reads "
-                        "the upstream starts `source_reads` again."),
-        "every state in which the controller needs the upstream base branch: "
-        "`queued.idle`, `queued.provisioning`, `planning.idle`, `development.fix_needed`, "
-        "`handoff.review_due` and `upstream_review.fix_needed`",
-        states=("queued.idle", "queued.provisioning", "planning.idle", "development.fix_needed",
-                "handoff.review_due", "upstream_review.fix_needed")),
+            _O, None, (BASE_BRANCH_UNREAD, "source_reads remains", NOT_PAUSED, QUIESCENT), charges=("source_reads",),
+            description="A network error, a server error, a rate limit, or a repository that cannot be read: the contribution stays, and a later "
+                        "tick reads the upstream again. A failed read is charged only when it is the first of a run, or when it falls in a later "
+                        "spacing slot than the last charged read (slots of `retries.source_unavailable_minutes` divided by "
+                        "`retries.source_unavailable_reads`, counted from the first failed read, so that a tick a little early or late still "
+                        "counts); a failed read in the same slot writes nothing, so a burst of ticks adds no events, and a read after a long pause "
+                        "counts once. A tick that reads the upstream starts `source_reads` again."),
+        "every state in which the controller needs the upstream base branch: `queued.idle`, `queued.provisioning`, `planning.idle`, "
+        "`development.fix_needed`, `handoff.review_due` and `upstream_review.fix_needed`",
+        states=("queued.idle", "queued.provisioning", "planning.idle", "development.fix_needed", "handoff.review_due", "upstream_review.fix_needed")),
     "withdraw_deleted_issue": Rule(
         "closed.idle",
         Transition(
-            _O, None,
-            ("the tracking issue is deleted",),
-            _E(task="clear", sets=("terminal_reason=withdrawn",),
-               clears=(*_FLAG_FIELDS, "active_operation_id")),
-            description="The controller read the tracking issue directly and GitHub answered "
-                        "404 or 410: a failed read of its comments alone never takes this row. "
-                        "`terminal_reason` is `withdrawn`. The requested task and the held "
-                        "Result are cleared, and the record releases the reference to its open "
-                        "operation, which then never launches or fires a row again; a run of "
-                        "the cleared task that still delivers a Result is recorded as a late "
-                        "effect. Nothing is "
-                        "posted on the deleted issue and no label is set. "
-                        "The fork and the development PR are left as they are."),
-        "every state that is not terminal, so that a deleted tracking issue ends the "
-        "contribution wherever it is",
+            _O, None, ("the tracking issue is deleted",),
+            _E(task="clear", sets=("terminal_reason=withdrawn",), clears=(*_FLAG_FIELDS, "active_operation_id")),
+            description="The controller read the tracking issue directly and GitHub answered 404 or 410: a failed read of its comments alone never "
+                        "takes this row. `terminal_reason` is `withdrawn`. The requested task and the held Result are cleared, and the record "
+                        "releases the reference to its open operation, which then never launches or fires a row again; a run of the cleared task "
+                        "that still delivers a Result is recorded as a late effect. Nothing is posted on the deleted issue and no label is set. The "
+                        "fork and the development PR are left as they are."),
+        "every state that is not terminal, so that a deleted tracking issue ends the contribution wherever it is",
         exclude=("closed.*", "released.*")),
     "record_late_effect": Rule(
         SELF,
         Transition(
-            _R, None,
-            ("the Result does not match the current generation, revision, and a requested task",),
-            description="Recorded in the events for audit. The Result is never folded, the "
-                        "publisher refuses it, and the state never changes."),
+            _R, None, ("the Result does not match the current generation, revision, and a requested task",),
+            description="Recorded in the events for audit. The Result is never folded, the publisher refuses it, and the state never changes."),
         "every state"),
 }
 
@@ -2364,49 +1910,38 @@ BASE_BRANCH_WAITS = {
     "handoff.review_due": "handoff.waiting_human",
     "upstream_review.fix_needed": "upstream_review.waiting_human",
 }
-_UNAVAILABLE_NOTE = ("While the contribution waits, the upstream is read again only once an "
-                     "authorized resume is posted.")
+_UNAVAILABLE_NOTE = "While the contribution waits, the upstream is read again only once an authorized resume is posted."
 _REQUIRE_BASE_BRANCH = Transition(
-    _O, None, (BASE_BRANCH_GONE, NOT_PAUSED, QUIESCENT),
-    _E(sets=(f"pending_human_action={BASE_BRANCH_UNAVAILABLE}",)),
-    description="Records whether the branch does not exist or was renamed, and to which name. "
-                + _UNAVAILABLE_NOTE + " Once the branch exists again, a resume continues; to "
-                "continue on another branch, the contribution is parked first and then restarted "
-                "on that branch.")
+    _O, None, (BASE_BRANCH_GONE, NOT_PAUSED, QUIESCENT), _E(sets=(f"pending_human_action={BASE_BRANCH_UNAVAILABLE}",)),
+    description="Records whether the branch does not exist or was renamed, and to which name. " + _UNAVAILABLE_NOTE + " Once the branch exists "
+                                                                                                                      "again, a resume continues; to "
+                                                                                                                      "continue on another branch, "
+                                                                                                                      "the contribution is parked "
+                                                                                                                      "first and then restarted on "
+                                                                                                                      "that branch.")
 _EXHAUST_SOURCE_READS = Transition(
     _O, None, (BASE_BRANCH_UNREADABLE, NOT_PAUSED, QUIESCENT),
-    _E(sets=(f"pending_human_action={BASE_BRANCH_UNAVAILABLE}",
-             f"{PENDING_COUNTER}=source_reads")),
-    description="Records how many failed reads were counted, since when, how many of them "
-                "could not read the repository itself, and the last error. The upstream is "
-                "still read on every tick, and once it can be read again the wait ends without "
-                "a human (`resume_upstream_read`); a resume reads it again at once.",
+    _E(sets=(f"pending_human_action={BASE_BRANCH_UNAVAILABLE}", f"{PENDING_COUNTER}=source_reads")),
+    description="Records how many failed reads were counted, since when, how many of them could not read the repository itself, and the last error. "
+                "The upstream is still read on every tick, and once it can be read again the wait ends without a human (`resume_upstream_read`); a "
+                "resume reads it again at once.",
     exhausts=("source_reads",))
 _REQUIRE_UPSTREAM_ACCESS = Transition(
     _O, None, (UPSTREAM_UNREADABLE, NOT_PAUSED, QUIESCENT),
-    _E(sets=(f"pending_human_action={UPSTREAM_UNAVAILABLE}",
-             f"{PENDING_COUNTER}=source_reads")),
-    description="Taken once failed reads of the repository itself are the majority of the "
-                "retry window (deleted, made private, or no longer readable with the token). "
-                "Records the repository and the counted reads. The upstream is still read on "
-                "every tick, and once it can be read again the wait ends without a human "
-                "(`resume_upstream_read`); a resume reads it again at once.",
+    _E(sets=(f"pending_human_action={UPSTREAM_UNAVAILABLE}", f"{PENDING_COUNTER}=source_reads")),
+    description="Taken once failed reads of the repository itself are the majority of the retry window (deleted, made private, or no longer readable "
+                "with the token). Records the repository and the counted reads. The upstream is still read on every tick, and once it can be read "
+                "again the wait ends without a human (`resume_upstream_read`); a resume reads it again at once.",
     exhausts=("source_reads",))
 _REQUIRE_RENAMED_UPSTREAM = Transition(
-    _O, None, (UPSTREAM_RENAMED, NOT_PAUSED, QUIESCENT),
-    _E(sets=(f"pending_human_action={UPSTREAM_UNAVAILABLE}", "upstream.repository_id")),
-    description="Taken at once, with no counter: the answer cannot change by reading again. "
-                "Records the repository and the name GitHub now gives it, and "
-                "`upstream.repository_id` becomes the id GitHub answered for (the recorded one "
-                "when it is bound; for a request not bound yet, the id of the renamed "
-                "repository, so that no other repository later created under the recorded "
-                "name is taken for it). The upstream is still read on every tick, and once "
-                "GitHub answers for the same repository id under its recorded name again the "
-                "wait ends without a human (`resume_upstream_read`); a resume while it is "
-                "still named otherwise waits again at once. Once it is answered for under its "
-                "recorded name but its base branch is missing, `require_base_branch` replaces "
-                "the wait. A repository that moved is a new request: the contribution is "
-                "parked, then abandoned.")
+    _O, None, (UPSTREAM_RENAMED, NOT_PAUSED, QUIESCENT), _E(sets=(f"pending_human_action={UPSTREAM_UNAVAILABLE}", "upstream.repository_id")),
+    description="Taken at once, with no counter: the answer cannot change by reading again. Records the repository and the name GitHub now gives it, "
+                "and `upstream.repository_id` becomes the id GitHub answered for (the recorded one when it is bound; for a request not bound yet, "
+                "the id of the renamed repository, so that no other repository later created under the recorded name is taken for it). The upstream "
+                "is still read on every tick, and once GitHub answers for the same repository id under its recorded name again the wait ends without "
+                "a human (`resume_upstream_read`); a resume while it is still named otherwise waits again at once. Once it is answered for under its "
+                "recorded name but its base branch is missing, `require_base_branch` replaces the wait. A repository that moved is a new request: "
+                "the contribution is parked, then abandoned.")
 for _state, _wait in BASE_BRANCH_WAITS.items():
     LIFECYCLE[_state].transitions[("require_base_branch", _wait)] = _REQUIRE_BASE_BRANCH
     LIFECYCLE[_state].transitions[("exhaust_source_reads", _wait)] = _EXHAUST_SOURCE_READS
@@ -2425,11 +1960,9 @@ UPSTREAM_READ_RESUMES = {
     "upstream_review.waiting_human": "upstream_review.fix_needed",
 }
 _RESUME_UPSTREAM_READ_DESCRIPTION = (
-    "Ends a wait that failed reads caused once a tick reads the upstream again, and the wait a "
-    "renamed repository caused once a tick reads the repository under its recorded name and id "
-    "again: the step that was due runs again, and the tracking issue states that the "
-    "contribution continues. A wait the upstream's own answer caused (a missing or renamed "
-    "branch) still needs a resume.")
+    "Ends a wait that failed reads caused once a tick reads the upstream again, and the wait a renamed repository caused once a tick reads the "
+    "repository under its recorded name and id again: the step that was due runs again, and the tracking issue states that the contribution "
+    "continues. A wait the upstream's own answer caused (a missing or renamed branch) still needs a resume.")
 
 
 def _resume_upstream_read(*restarts: str) -> Transition:
@@ -2460,14 +1993,11 @@ for _wait, _to in UPSTREAM_READ_RESUMES.items():
 # base branch is missing or was renamed: the wait of the base branch replaces
 # it, with the entry `require_base_branch` posts from the state it was due in.
 _REPLACE_RENAME_WAIT = Transition(
-    _K, None, (RENAME_CAUSED_WAIT, BASE_BRANCH_GONE, NOT_PAUSED, QUIESCENT),
-    _E(sets=(f"pending_human_action={BASE_BRANCH_UNAVAILABLE}",)),
-    description="Taken once the repository is read under its recorded name and id again and the "
-                "upstream says that the base branch does not exist or was renamed: the wait "
-                "stays, and its cause becomes the base branch, as `require_base_branch` records "
-                "it from the state the step was due in. " + _UNAVAILABLE_NOTE + " Once the "
-                "branch exists again, a resume continues; to continue on another branch, the "
-                "contribution is parked first and then restarted on that branch.")
+    _K, None, (RENAME_CAUSED_WAIT, BASE_BRANCH_GONE, NOT_PAUSED, QUIESCENT), _E(sets=(f"pending_human_action={BASE_BRANCH_UNAVAILABLE}",)),
+    description="Taken once the repository is read under its recorded name and id again and the upstream says that the base branch does not exist or "
+                "was renamed: the wait stays, and its cause becomes the base branch, as `require_base_branch` records it from the state the step was "
+                "due in. " + _UNAVAILABLE_NOTE + " Once the branch exists again, a resume continues; to continue on another branch, the contribution "
+                                                 "is parked first and then restarted on that branch.")
 for _wait in UPSTREAM_READ_RESUMES:
     LIFECYCLE[_wait].transitions[("require_base_branch", SELF)] = _REPLACE_RENAME_WAIT
 
@@ -2475,21 +2005,16 @@ for _wait in UPSTREAM_READ_RESUMES:
 # rename, in the states of upstream review that read the base branch, and
 # ends the wait the rename caused. A paused record follows it once resumed.
 _FOLLOW_RENAMED_BASE = Transition(
-    _O, None, (BASE_RENAMED_IN_PR, NOT_PAUSED, QUIESCENT),
-    _E(sets=("upstream.base_ref", "upstream_pr.base_ref")),
-    description="`upstream.base_ref` and the recorded base of the upstream PR become the new "
-                "name; `upstream.base_sha` is kept, since the renamed branch still contains it. "
-                "The tracking issue states the rename.")
+    _O, None, (BASE_RENAMED_IN_PR, NOT_PAUSED, QUIESCENT), _E(sets=("upstream.base_ref", "upstream_pr.base_ref")),
+    description="`upstream.base_ref` and the recorded base of the upstream PR become the new name; `upstream.base_sha` is kept, since the renamed "
+                "branch still contains it. The tracking issue states the rename.")
 for _state in ("upstream_review.waiting_ci", "upstream_review.fix_needed"):
     LIFECYCLE[_state].transitions[("follow_renamed_base", SELF)] = _FOLLOW_RENAMED_BASE
-LIFECYCLE["upstream_review.waiting_human"].transitions[
-    ("resume_renamed_base", "upstream_review.fix_needed")] = Transition(
+LIFECYCLE["upstream_review.waiting_human"].transitions[("resume_renamed_base", "upstream_review.fix_needed")] = Transition(
     _O, None, (pending_is(BASE_BRANCH_UNAVAILABLE), BASE_RENAMED_IN_PR, NOT_PAUSED, QUIESCENT),
-    _E(revision="bump", sets=("upstream.base_ref", "upstream_pr.base_ref"),
-       clears=("pending_human_action",), restarts=("source_reads",)),
-    description="The wait a renamed base branch caused ends without a human: the record follows "
-                "the rename as `follow_renamed_base` does, and the revision task that was due "
-                "is due again. The tracking issue states the rename.")
+    _E(revision="bump", sets=("upstream.base_ref", "upstream_pr.base_ref"), clears=("pending_human_action",), restarts=("source_reads",)),
+    description="The wait a renamed base branch caused ends without a human: the record follows the rename as `follow_renamed_base` does, and the "
+                "revision task that was due is due again. The tracking issue states the rename.")
 
 expand_rules()
 
@@ -2517,8 +2042,7 @@ REQUIRES: dict[str, tuple[str, ...]] = {
     "handoff.waiting_upstream_pr": (*_HANDOFF, "pending"),
     "upstream_review.waiting_ci": (*_DEV, "upstream_pr", "no_pending"),
     "upstream_review.fix_needed": (*_DEV, "upstream_pr", "no_pending"),
-    "upstream_review.agent_running": (*_DEV, "upstream_pr", "task", "no_pending",
-                                      "not_paused"),
+    "upstream_review.agent_running": (*_DEV, "upstream_pr", "task", "no_pending", "not_paused"),
     "upstream_review.waiting_human": (*_DEV, "upstream_pr", "pending"),
     "release_wait.idle": ("merge", "no_pending"),
     "release_wait.waiting_human": ("merge", "pending"),
@@ -2544,72 +2068,44 @@ def requirement_problems(state: str, record: dict) -> list[tuple[str, str]]:
 FLAGS: dict[str, Flag] = {
     "paused": Flag(
         "paused",
-        "A stop of a new task and writer admission, with its reason and who set it (a human or "
-        "the controller) in `paused_reason` and `paused_by`. `pause` accepts an optional reason; "
-        "a pause set by the controller always records one: `pause_on_identity_change` names "
-        "it in the table, and `pause_on_processing_error` records the error. Setting it clears "
-        "the requested "
-        "task and records `paused_at`; a Result that arrives after the stop is not folded. Phase, "
-        "activity, evidence, and pending feedback are kept. "
-        "The one exception: setting it in an `agent_running` state leads to the state in which the "
-        "task is due again, `planning.idle`, `development.fix_needed`, "
-        "`handoff.review_due`, or `upstream_review.fix_needed`; "
-        "In `handoff.awaiting_submission` and `handoff.waiting_upstream_pr`, `resume_pause` "
-        "keeps the plan, candidate head, clean head, `handoff_request`, and the posted "
-        "package. `verify_upstream_pr` binds to the exact head only, so the revision bump "
-        "does not invalidate the posted package; `submit_upstream` and `retract_submission` "
-        "also name the exact revision, so after the bump they name the new revision with the "
-        "same head, as the tracking-issue entries offer them. A row that ends the contribution "
-        "(`closed.idle`, `released.idle`) clears the flag.",
+        "A stop of a new task and writer admission, with its reason and who set it (a human or the controller) in `paused_reason` and `paused_by`. "
+        "`pause` accepts an optional reason; a pause set by the controller always records one: `pause_on_identity_change` names it in the table, and "
+        "`pause_on_processing_error` records the error. Setting it clears the requested task and records `paused_at`; a Result that arrives after "
+        "the stop is not folded. Phase, activity, evidence, and pending feedback are kept. The one exception: setting it in an `agent_running` state "
+        "leads to the state in which the task is due again, `planning.idle`, `development.fix_needed`, `handoff.review_due`, or "
+        "`upstream_review.fix_needed`; In `handoff.awaiting_submission` and `handoff.waiting_upstream_pr`, `resume_pause` keeps the plan, candidate "
+        "head, clean head, `handoff_request`, and the posted package. `verify_upstream_pr` binds to the exact head only, so the revision bump does "
+        "not invalidate the posted package; `submit_upstream` and `retract_submission` also name the exact revision, so after the bump they name the "
+        "new revision with the same head, as the tracking-issue entries offer them. A row that ends the contribution (`closed.idle`, "
+        "`released.idle`) clears the flag.",
         {
             "pause": Transition(
-                _C, "/upstreaming pause",
-                (PAUSE_ALLOWED, "not terminal", ANY_REVISION),
-                _E(task="clear", sets=(*_FLAG_FIELDS[:3], "paused_by=human"),
-                  clears=("paused_at_commit",)),
-                description="A reason is optional; when given it is recorded in `paused_reason`. "
-                            "A pause the controller set is taken over: the stop is then the "
-                            "human's (`paused_by` `human`), and the controller no longer resumes "
-                            "it after a change of the pipeline code."),
+                _C, "/upstreaming pause", (PAUSE_ALLOWED, "not terminal", ANY_REVISION),
+                _E(task="clear", sets=(*_FLAG_FIELDS[:3], "paused_by=human"), clears=("paused_at_commit",)),
+                description="A reason is optional; when given it is recorded in `paused_reason`. A pause the controller set is taken over: the stop "
+                            "is then the human's (`paused_by` `human`), and the controller no longer resumes it after a change of the pipeline "
+                            "code."),
             "pause_on_identity_change": Transition(
-                _O, None,
-                (NOT_PAUSED, "not terminal",
-                 "the observed upstream repository identity differs from the recorded one"),
-                _E(task="clear", sets=("paused", "paused_at",
-                                       "paused_reason=upstream_identity_changed",
-                                       "paused_by=controller"),
-),
-                description="A contribution that is already paused is not paused again: the "
-                            "change sets nothing, so the flag keeps its reason and who set it; "
-                            "no task is selected while the identity differs, and the first "
-                            "tick after the resume takes this row."),
+                _O, None, (NOT_PAUSED, "not terminal", "the observed upstream repository identity differs from the recorded one"),
+                _E(task="clear", sets=("paused", "paused_at", "paused_reason=upstream_identity_changed", "paused_by=controller")),
+                description="A contribution that is already paused is not paused again: the change sets nothing, so the flag keeps its reason and "
+                            "who set it; no task is selected while the identity differs, and the first tick after the resume takes this row."),
             "pause_on_processing_error": Transition(
-                _K, None,
-                (NOT_PAUSED, "not terminal", PROCESSING_ERROR),
-                _E(task="clear", sets=(*_FLAG_FIELDS[:3], "paused_by=controller",
-                                       "paused_at_commit"),
-),
-                description="Everything the tick staged for the contribution and every effect "
-                            "it requested for it are discarded first, so the stop is taken on "
-                            "the record as it was committed before the tick. `paused_reason` "
-                            "states the error class, the bounded and sanitized message, and the "
-                            "run id. The tick continues with the other contributions. A "
-                            "contribution that is already paused is not paused again. Commands "
-                            "posted for the contribution are left unconsumed for the tick. "
-                            "`paused_at_commit` records the version of the pipeline code that "
-                            "ran, so the controller resumes the stop once that code changed."),
+                _K, None, (NOT_PAUSED, "not terminal", PROCESSING_ERROR),
+                _E(task="clear", sets=(*_FLAG_FIELDS[:3], "paused_by=controller", "paused_at_commit")),
+                description="Everything the tick staged for the contribution and every effect it requested for it are discarded first, so the stop "
+                            "is taken on the record as it was committed before the tick. `paused_reason` states the error class, the bounded and "
+                            "sanitized message, and the run id. The tick continues with the other contributions. A contribution that is already "
+                            "paused is not paused again. Commands posted for the contribution are left unconsumed for the tick. `paused_at_commit` "
+                            "records the version of the pipeline code that ran, so the controller resumes the stop once that code changed."),
         },
         {
             "resume_pause": Transition(
-                _C, RESUME, ("paused", EXACT_REVISION),
-                _E(revision="bump", clears=_FLAG_FIELDS),
-                description="A Result that landed during the pause no longer matches and takes "
-                            "`record_late_effect`. In a human wait the resume clears the flag "
-                            "only: the reply states that the contribution still waits for a "
-                            "human and names the pending action, and a second resume leaves "
-                            "the wait. No row leaves an ended contribution paused; a record "
-                            "that is paused and ended all the same has the flag cleared by a "
-                            "resume and nothing else."),
+                _C, RESUME, ("paused", EXACT_REVISION), _E(revision="bump", clears=_FLAG_FIELDS),
+                description="A Result that landed during the pause no longer matches and takes `record_late_effect`. In a human wait the resume "
+                            "clears the flag only: the reply states that the contribution still waits for a human and names the pending action, and "
+                            "a second resume leaves the wait. No row leaves an ended contribution paused; a record that is paused and ended all the "
+                            "same has the flag cleared by a resume and nothing else."),
         },
         {
             "planning.agent_running": "planning.idle",
@@ -2618,116 +2114,80 @@ FLAGS: dict[str, Flag] = {
             "upstream_review.agent_running": "upstream_review.fix_needed",
         },
         {
-            _C: "`resume`, `park`, `refresh`, `retract-pr`, `abandon`, and `resolve-operation` "
-                "apply; other commands are rejected. `resume` clears the flag first: it takes "
-                "`resume_pause`. In a human wait a second `resume` then leaves the wait.",
-            _O: "An observation that keeps the state and the revision is folded and saved (an "
-                "explanation, a review comment fence); one that would move the record to "
-                "another state (but one that ends it), bump the revision, or charge a budget is "
-                "refused and read again after the resume, which takes the next step from what "
-                "was saved.",
-            _R: "The requested task was cleared, so a Result takes `record_late_effect`; a head "
-                "its worker run pushed is recorded by head observation.",
-            _P: "Folded normally: a receipt finishes the operation in flight. The publisher's "
-                "final check reads `paused`; an effect that passed it before the pause may "
-                "finish.",
-            _K: "No launch, no task allocation, no budget charge; reminders are suppressed. "
-                "The one tick row is the controller's resume of its own stop after a processing "
-                "error, once the pipeline code changed.",
+            _C: "`resume`, `park`, `refresh`, `retract-pr`, `abandon`, and `resolve-operation` apply; other commands are rejected. `resume` clears "
+                "the flag first: it takes `resume_pause`. In a human wait a second `resume` then leaves the wait.",
+            _O: "An observation that keeps the state and the revision is folded and saved (an explanation, a review comment fence); one that would "
+                "move the record to another state (but one that ends it), bump the revision, or charge a budget is refused and read again after the "
+                "resume, which takes the next step from what was saved.",
+            _R: "The requested task was cleared, so a Result takes `record_late_effect`; a head its worker run pushed is recorded by head "
+                "observation.",
+            _P: "Folded normally: a receipt finishes the operation in flight. The publisher's final check reads `paused`; an effect that passed it "
+                "before the pause may finish.",
+            _K: "No launch, no task allocation, no budget charge; reminders are suppressed. The one tick row is the controller's resume of its own "
+                "stop after a processing error, once the pipeline code changed.",
         },
         variants={
             "resume_pause": Transition(
-                _K, None,
-                ("paused", PAUSED_FOR_ERROR, PIPELINE_CHANGED, "no open operation"),
-                _E(revision="bump", clears=_FLAG_FIELDS),
-                description="The controller retries a contribution it paused after a "
-                            "processing error once the pipeline code changed since the pause "
-                            "(`paused_at_commit` differs from the version that runs, or the "
-                            "pause recorded none), with no counter: a retry that fails again "
-                            "pauses at the new version and waits for the next change, or for a "
-                            "human `resume`: the tick takes this row and then "
-                            "`pause_on_processing_error` on the committed record. The effects "
-                            "are those of the command."),
+                _K, None, ("paused", PAUSED_FOR_ERROR, PIPELINE_CHANGED, "no open operation"), _E(revision="bump", clears=_FLAG_FIELDS),
+                description="The controller retries a contribution it paused after a processing error once the pipeline code changed since the pause "
+                            "(`paused_at_commit` differs from the version that runs, or the pause recorded none), with no counter: a retry that "
+                            "fails again pauses at the new version and waits for the next change, or for a human `resume`: the tick takes this row "
+                            "and then `pause_on_processing_error` on the committed record. The effects are those of the command."),
         },
     ),
 }
 
 BUDGETS: dict[str, Budget] = {
     "task_total": Budget(
-        "retries.max_attempts_per_contribution", 0,
-        "one task allocation of any kind",
-        "`budget.attempts_used`, counted per generation",
+        "retries.max_attempts_per_contribution", 0, "one task allocation of any kind", "`budget.attempts_used`, counted per generation",
         ("exhaust_task_total", "exhaust_recovery", "exhaust_repair_attempts")),
     "task_recovery": Budget(
-        "retries.task_recovery", 1,
-        "one fresh task after a task whose run ended, or never started, without a usable "
-        "Result",
-        "`active_task.attempt`", ("exhaust_recovery",), infrastructure=True),
+        "retries.task_recovery", 1, "one fresh task after a task whose run ended, or never started, without a usable Result", "`active_task.attempt`",
+        ("exhaust_recovery",), infrastructure=True),
     "planning_attempts": Budget(
-        "retries.planning_attempts", 0,
-        "one planning Result without a usable plan",
-        "`budget.planning_attempts`", ("exhaust_planning_recovery",)),
+        "retries.planning_attempts", 0, "one planning Result without a usable plan", "`budget.planning_attempts`", ("exhaust_planning_recovery",)),
     "repair_attempts_cluster": Budget(
         "retries.patch_attempts_per_cluster", 0,
-        "one repair or revision task allocation for one failing CI job; a task that is due "
-        "without a failing CI job charges none",
-        "`budget.clusters[<job>]`; the failing CI job "
-        "is the first executed blocking job of the recorded CI evidence of the head that did "
-        "not succeed, else the first job that evidence names as failing the runner-label check; "
-        "the counts of other jobs are kept",
+        "one repair or revision task allocation for one failing CI job; a task that is due without a failing CI job charges none",
+        "`budget.clusters[<job>]`; the failing CI job is the first executed blocking job of the recorded CI evidence of the head that did not "
+        "succeed, else the first job that evidence names as failing the runner-label check; the counts of other jobs are kept",
         ("exhaust_repair_attempts",)),
     "no_progress": Budget(
-        "retries.no_progress_review_after", 0,
-        "one successive rejected or blocked outcome without progress",
-        "`budget.no_progress_streak`, started again by `record_pushed_patch` and "
-        "`record_pushed_revision`",
-        ("exhaust_repair_attempts",)),
+        "retries.no_progress_review_after", 0, "one successive rejected or blocked outcome without progress",
+        "`budget.no_progress_streak`, started again by `record_pushed_patch` and `record_pushed_revision`", ("exhaust_repair_attempts",)),
     "flaky_reruns": Budget(
-        "retries.flaky_reruns", 0,
-        "one rerun of the failed CI jobs on the exact head, requested by the repair worker",
-        "`budget.reruns.flaky`, counted for the head in `budget.reruns.head_sha` and started "
-        "again whenever the recorded head changes", ("reject_patch_proposal",)),
+        "retries.flaky_reruns", 0, "one rerun of the failed CI jobs on the exact head, requested by the repair worker",
+        "`budget.reruns.flaky`, counted for the head in `budget.reruns.head_sha` and started again whenever the recorded head changes",
+        ("reject_patch_proposal",)),
     "interrupted_reruns": Budget(
-        INFRASTRUCTURE_KEY, 0,
-        "one rerun by the collector of CI jobs that were cancelled or lost their runner",
-        "`budget.reruns.interrupted`, counted for the head in `budget.reruns.head_sha` and "
-        "started again whenever the recorded head changes and by `resume_ci`",
+        INFRASTRUCTURE_KEY, 0, "one rerun by the collector of CI jobs that were cancelled or lost their runner",
+        "`budget.reruns.interrupted`, counted for the head in `budget.reruns.head_sha` and started again whenever the recorded head changes and by "
+        "`resume_ci`",
         ("exhaust_interrupted_reruns",), infrastructure=True),
     "source_reads": Budget(
         "retries.source_unavailable_reads", 0,
-        "one failed read of the upstream repository or base branch without a definitive "
-        "answer, counted at most once per spacing slot (`retries.source_unavailable_minutes` "
-        "divided by `retries.source_unavailable_reads`, counted from the first failed read)",
-        "`budget.source_unavailable`, the counted failed reads, since "
-        "`budget.source_unavailable_since`, the last at `budget.source_unavailable_at`, of which "
-        "`budget.source_unavailable_repository` could not read the repository itself: a tick "
-        "that reads the upstream starts it again. It is exhausted by the first failed read "
-        "once `retries.source_unavailable_minutes` minutes have passed since the first failed "
-        "read and the count, that read included when it is counted, is reached: that read is "
-        "never held back by the spacing",
+        "one failed read of the upstream repository or base branch without a definitive answer, counted at most once per spacing slot "
+        "(`retries.source_unavailable_minutes` divided by `retries.source_unavailable_reads`, counted from the first failed read)",
+        "`budget.source_unavailable`, the counted failed reads, since `budget.source_unavailable_since`, the last at `budget.source_unavailable_at`, "
+        "of which `budget.source_unavailable_repository` could not read the repository itself: a tick that reads the upstream starts it again. It is "
+        "exhausted by the first failed read once `retries.source_unavailable_minutes` minutes have passed since the first failed read and the count, "
+        "that read included when it is counted, is reached: that read is never held back by the spacing",
         ("exhaust_source_reads", "require_upstream_access")),
     "operation_launch": Budget(
-        INFRASTRUCTURE_KEY, 1,
-        "one launch of a planned development PR operation",
-        "`external_ids.launch_attempts` of the planned operation, started again by the resume "
-        "that names `operation_launch`",
-        ("exhaust_development_pr_launches",),
-        infrastructure=True),
+        INFRASTRUCTURE_KEY, 1, "one launch of a planned development PR operation",
+        "`external_ids.launch_attempts` of the planned operation, started again by the resume that names `operation_launch`",
+        ("exhaust_development_pr_launches",), infrastructure=True),
     "fork_provisioning": Budget(
         "retries.fork_provisioning", 0,
-        "one pass of the controller in which the fork or its development branch could not be "
-        "created or read back for a temporary cause",
-        "`budget.fork_provisioning`, started again by `provision_fork` and by the resume that "
-        "names `fork_provisioning`",
+        "one pass of the controller in which the fork or its development branch could not be created or read back for a temporary cause",
+        "`budget.fork_provisioning`, started again by `provision_fork` and by the resume that names `fork_provisioning`",
         ("require_provisioning_intervention",)),
     "upstream_branch": Budget(
-        INFRASTRUCTURE_KEY, 1,
-        "one lease write and readback of the upstream branch", "the handoff operation's attempts",
+        INFRASTRUCTURE_KEY, 1, "one lease write and readback of the upstream branch", "the handoff operation's attempts",
         ("exhaust_upstream_branch_retries",), infrastructure=True),
     "submission_comment": Budget(
-        INFRASTRUCTURE_KEY, 1,
-        "one attempt to post the submission package", "the handoff operation's attempts",
-        ("exhaust_comment_retries",), infrastructure=True),
+        INFRASTRUCTURE_KEY, 1, "one attempt to post the submission package", "the handoff operation's attempts", ("exhaust_comment_retries",),
+        infrastructure=True),
 }
 
 # The table of one remote operation. An operation is an intent recorded
@@ -2739,12 +2199,9 @@ OPERATION_INITIAL_VERB = "record_intent"
 
 _RESOLVE_GUARD = (EXACT_OPERATION, "a resolution evidence record states the disposition")
 _RESOLVE = {
-    ("resolve_confirmed", "confirmed"): Transition(
-        _C, RESOLVE, (*_RESOLVE_GUARD, "disposition confirmed"), _E(sets=("resolution",))),
-    ("resolve_failed", "failed"): Transition(
-        _C, RESOLVE, (*_RESOLVE_GUARD, "disposition failed"), _E(sets=("resolution",))),
-    ("resolve_not_launched", "not_launched"): Transition(
-        _C, RESOLVE, (*_RESOLVE_GUARD, "disposition not-launched"), _E(sets=("resolution",))),
+    ("resolve_confirmed", "confirmed"): Transition(_C, RESOLVE, (*_RESOLVE_GUARD, "disposition confirmed"), _E(sets=("resolution",))),
+    ("resolve_failed", "failed"): Transition(_C, RESOLVE, (*_RESOLVE_GUARD, "disposition failed"), _E(sets=("resolution",))),
+    ("resolve_not_launched", "not_launched"): Transition(_C, RESOLVE, (*_RESOLVE_GUARD, "disposition not-launched"), _E(sets=("resolution",))),
 }
 
 OPERATIONS: dict[str, OperationState] = {
@@ -2752,42 +2209,31 @@ OPERATIONS: dict[str, OperationState] = {
         True, "The intent is recorded; the remote effect has not been attempted.",
         transitions={
             ("begin_effect", "applying"): Transition(
-                _K, None,
-                ("capacity available", "the contribution is not paused",
-                 "the final check before the effect passes")),
+                _K, None, ("capacity available", "the contribution is not paused", "the final check before the effect passes")),
             **_RESOLVE,
         }),
     "applying": OperationState(
         True, "The remote call is in flight.",
         transitions={
             ("record_response", "uncertain"): Transition(
-                _P, None,
-                ("the remote call succeeded, or its response was lost or ambiguous",),
-                _E(sets=("external_ids",)),
-                description="Even a successful response is provisional until discovery confirms "
-                            "the resource."),
-            ("record_failure", "failed"): Transition(
-                _P, None, ("the remote call returned a definite failure",),
-                _E(sets=("external_ids",))),
+                _P, None, ("the remote call succeeded, or its response was lost or ambiguous",), _E(sets=("external_ids",)),
+                description="Even a successful response is provisional until discovery confirms the resource."),
+            ("record_failure", "failed"): Transition(_P, None, ("the remote call returned a definite failure",), _E(sets=("external_ids",))),
             **_RESOLVE,
         }),
     "uncertain": OperationState(
         True, "The effect may or may not exist; it is discovered, never repeated.",
         transitions={
             ("confirm_by_discovery", "confirmed"): Transition(
-                _P, None, ("discovery finds the exact resource the operation proposed",),
-                _E(sets=("discovery",))),
+                _P, None, ("discovery finds the exact resource the operation proposed",), _E(sets=("discovery",))),
             ("record_discovery", SELF): Transition(
-                _P, None, ("discovery finds the resource absent or an unrelated one",),
-                _E(sets=("discovery",)),
-                description="Absence never proves that the effect did not launch, and elapsed "
-                            "time never closes an operation."),
+                _P, None, ("discovery finds the resource absent or an unrelated one",), _E(sets=("discovery",)),
+                description="Absence never proves that the effect did not launch, and elapsed time never closes an operation."),
             **_RESOLVE,
         }),
     "confirmed": OperationState(False, "The effect exists and was read back."),
     "failed": OperationState(False, "The effect definitely did not succeed."),
-    "not_launched": OperationState(
-        False, "A human established with evidence that the effect was never launched."),
+    "not_launched": OperationState(False, "A human established with evidence that the effect was never launched."),
 }
 
 TERMINAL_STATES = frozenset(k for k, s in LIFECYCLE.items() if s.kind == "terminal")
@@ -2910,103 +2356,93 @@ class DiagramSection:
 
 
 _SIMPLIFIED_NODES = (
-    "queued.idle", "queued.provisioning", "queued.waiting_human",
-    "planning.idle", "planning.agent_running", "planning.waiting_human",
-    "development.fix_needed", "development.agent_running", "development.waiting_ci",
-    "development.waiting_human",
-    "handoff.awaiting_submission", "handoff.review_due", "handoff.agent_running",
-    "handoff.building_upstream_branch", "handoff.waiting_ci", "handoff.preparing_submission",
-    "handoff.waiting_upstream_pr",
-    "upstream_review.waiting_ci", "upstream_review.fix_needed", "upstream_review.agent_running",
-    "upstream_review.waiting_human",
-    "release_wait.idle", "release_wait.waiting_human",
-    "released.idle", "parked.idle", "closed.idle",
+    "queued.idle", "queued.provisioning", "queued.waiting_human", "planning.idle", "planning.agent_running", "planning.waiting_human",
+    "development.fix_needed", "development.agent_running", "development.waiting_ci", "development.waiting_human", "handoff.awaiting_submission",
+    "handoff.review_due", "handoff.agent_running", "handoff.building_upstream_branch", "handoff.waiting_ci", "handoff.preparing_submission",
+    "handoff.waiting_upstream_pr", "upstream_review.waiting_ci", "upstream_review.fix_needed", "upstream_review.agent_running",
+    "upstream_review.waiting_human", "release_wait.idle", "release_wait.waiting_human", "released.idle", "parked.idle", "closed.idle",
 )
 
 DIAGRAM_SECTIONS: tuple[DiagramSection, ...] = (
     DiagramSection(
         "Simplified state diagram",
-        "This is the expected path when the fork is created, planning finds useful work, "
-        "development CI becomes green, upstream accepts the contribution, and an official release "
-        "publishes the required artifacts.",
+        "This is the expected path when the fork is created, planning finds useful work, development CI becomes green, upstream accepts the "
+        "contribution, and an official release publishes the required artifacts.",
         (
-            Diagram(None, _SIMPLIFIED_NODES, (
-                ("queued.idle", "begin_provisioning"),
-                ("queued.provisioning", "provision_fork"),
-                ("queued.provisioning", "require_provisioning_intervention"),
-                ("queued.waiting_human", "resume_provisioning"),
-                ("queued.idle", "withdraw_request"),
-                ("queued.provisioning", "withdraw_request"),
-                ("planning.idle", "withdraw_request"),
-                ("planning.idle", "dispatch_planning"),
-                ("planning.agent_running", "reject_plan"),
-                ("planning.agent_running", "exhaust_planning_recovery"),
-                ("planning.waiting_human", "resume_planning"),
-                ("planning.agent_running", "admit_development"),
-                ("planning.agent_running", "park_planning"),
-                ("planning.agent_running", "close_planning"),
-                ("development.fix_needed", "request_patch"),
-                ("development.fix_needed", "request_repair"),
-                ("development.agent_running", "record_pushed_patch"),
-                ("development.agent_running", "reject_patch_proposal"),
-                ("development.agent_running", "request_ci_rerun"),
-                ("development.waiting_ci", "record_ci_failure"),
-                ("development.waiting_ci", "record_actionable_review"),
-                ("development.fix_needed", "record_actionable_review"),
-                ("development.waiting_ci", "record_explanation"),
-                ("development.waiting_human", "resume_development"),
-                ("development.waiting_ci", "nominate_for_handoff"),
-                ("development.waiting_ci", "return_for_feedback"),
-                ("handoff.awaiting_submission", "submit_upstream"),
-                ("handoff.review_due", "request_submission_rewrite"),
-                ("handoff.agent_running", "accept_submission_rewrite"),
-                ("handoff.building_upstream_branch", "confirm_clean_head"),
-                ("handoff.waiting_ci", "accept_clean_head_ci"),
-                ("handoff.preparing_submission", "confirm_submission_package"),
-                ("handoff.waiting_upstream_pr", "verify_upstream_pr"),
-                ("handoff.awaiting_submission", "record_actionable_review"),
-                ("handoff.awaiting_submission", "record_explanation"),
-                ("handoff.agent_running", "reject_submission_rewrite"),
-                ("handoff.building_upstream_branch", "return_for_repair"),
-                ("handoff.waiting_ci", "return_for_repair"),
-                ("handoff.waiting_upstream_pr", "retract_submission"),
-                ("upstream_review.waiting_ci", "record_upstream_ci_failure"),
-                ("upstream_review.waiting_ci", "record_actionable_review"),
-                ("upstream_review.waiting_ci", "record_explanation"),
-                ("upstream_review.fix_needed", "request_upstream_revision"),
-                ("upstream_review.fix_needed", "request_review_revision"),
-                ("upstream_review.agent_running", "record_pushed_revision"),
-                ("upstream_review.waiting_ci", "record_pr_closed_unmerged"),
-                ("upstream_review.waiting_human", "resume_upstream_review"),
-                ("upstream_review.waiting_human", "resume_upstream_revision"),
-                ("upstream_review.waiting_ci", "record_merge"),
-                ("release_wait.idle", "require_release_intervention"),
-                ("release_wait.waiting_human", "resume_release_observation"),
-                ("release_wait.idle", "verify_release"),
-                ("parked.idle", "restart_generation"),
-                ("parked.idle", "abandon"),
-            ), start=INITIAL_STATE, start_verb=INITIAL_VERB, ends=("released.idle", "closed.idle"),
-                text="On both the development PR and the upstream PR, a CI failure keeps the "
-                     "contribution in its phase while a bounded repair is prepared and tested, and "
-                     "an actionable review comment is included in the next repair. The worker "
-                     "reviews every development patch in its own run before its run pushes it. An "
-                     "explanation-only comment is answered on the development PR; at the "
-                     "submission gate and on the upstream PR it is recorded and linked from the "
-                     "event log of the website, and nothing is answered automatically. Transitions that apply in many states (`park_contribution`, "
-                     "`record_reminder`, `record_late_effect`) are drawn once, "
-                     "under the rules below."),
+            Diagram(None, _SIMPLIFIED_NODES,
+                    (
+                        ("queued.idle", "begin_provisioning"),
+                        ("queued.provisioning", "provision_fork"),
+                        ("queued.provisioning", "require_provisioning_intervention"),
+                        ("queued.waiting_human", "resume_provisioning"),
+                        ("queued.idle", "withdraw_request"),
+                        ("queued.provisioning", "withdraw_request"),
+                        ("planning.idle", "withdraw_request"),
+                        ("planning.idle", "dispatch_planning"),
+                        ("planning.agent_running", "reject_plan"),
+                        ("planning.agent_running", "exhaust_planning_recovery"),
+                        ("planning.waiting_human", "resume_planning"),
+                        ("planning.agent_running", "admit_development"),
+                        ("planning.agent_running", "park_planning"),
+                        ("planning.agent_running", "close_planning"),
+                        ("development.fix_needed", "request_patch"),
+                        ("development.fix_needed", "request_repair"),
+                        ("development.agent_running", "record_pushed_patch"),
+                        ("development.agent_running", "reject_patch_proposal"),
+                        ("development.agent_running", "request_ci_rerun"),
+                        ("development.waiting_ci", "record_ci_failure"),
+                        ("development.waiting_ci", "record_actionable_review"),
+                        ("development.fix_needed", "record_actionable_review"),
+                        ("development.waiting_ci", "record_explanation"),
+                        ("development.waiting_human", "resume_development"),
+                        ("development.waiting_ci", "nominate_for_handoff"),
+                        ("development.waiting_ci", "return_for_feedback"),
+                        ("handoff.awaiting_submission", "submit_upstream"),
+                        ("handoff.review_due", "request_submission_rewrite"),
+                        ("handoff.agent_running", "accept_submission_rewrite"),
+                        ("handoff.building_upstream_branch", "confirm_clean_head"),
+                        ("handoff.waiting_ci", "accept_clean_head_ci"),
+                        ("handoff.preparing_submission", "confirm_submission_package"),
+                        ("handoff.waiting_upstream_pr", "verify_upstream_pr"),
+                        ("handoff.awaiting_submission", "record_actionable_review"),
+                        ("handoff.awaiting_submission", "record_explanation"),
+                        ("handoff.agent_running", "reject_submission_rewrite"),
+                        ("handoff.building_upstream_branch", "return_for_repair"),
+                        ("handoff.waiting_ci", "return_for_repair"),
+                        ("handoff.waiting_upstream_pr", "retract_submission"),
+                        ("upstream_review.waiting_ci", "record_upstream_ci_failure"),
+                        ("upstream_review.waiting_ci", "record_actionable_review"),
+                        ("upstream_review.waiting_ci", "record_explanation"),
+                        ("upstream_review.fix_needed", "request_upstream_revision"),
+                        ("upstream_review.fix_needed", "request_review_revision"),
+                        ("upstream_review.agent_running", "record_pushed_revision"),
+                        ("upstream_review.waiting_ci", "record_pr_closed_unmerged"),
+                        ("upstream_review.waiting_human", "resume_upstream_review"),
+                        ("upstream_review.waiting_human", "resume_upstream_revision"),
+                        ("upstream_review.waiting_ci", "record_merge"),
+                        ("release_wait.idle", "require_release_intervention"),
+                        ("release_wait.waiting_human", "resume_release_observation"),
+                        ("release_wait.idle", "verify_release"),
+                        ("parked.idle", "restart_generation"),
+                        ("parked.idle", "abandon"),
+                    ),
+                    start=INITIAL_STATE, start_verb=INITIAL_VERB, ends=("released.idle", "closed.idle"),
+                    text="On both the development PR and the upstream PR, a CI failure keeps the contribution in its phase while a bounded repair is "
+                         "prepared and tested, and an actionable review comment is included in the next repair. The worker reviews every development "
+                         "patch in its own run before its run pushes it. An explanation-only comment is answered on the development PR; at the "
+                         "submission gate and on the upstream PR it is recorded and linked from the event log of the website, and nothing is "
+                         "answered automatically. Transitions that apply in many states (`park_contribution`, `record_reminder`, "
+                         "`record_late_effect`) are drawn once, under the rules below."),
         ),
     ),
     DiagramSection(
         "Provisioning and planning failure cases",
-        "Provisioning and planning fail in different ways, and each case has its own recovery "
-        "path. An infrastructure failure that exhausts its retries waits for a human; it never "
-        "ends the generation.",
+        "Provisioning and planning fail in different ways, and each case has its own recovery path. An infrastructure failure that exhausts its "
+        "retries waits for a human; it never ends the generation.",
         (
             Diagram(
                 "Failure case 1: planning finds no development path",
-                ("planning.idle", "planning.agent_running", "development.fix_needed",
-                 "parked.idle", "queued.idle", "closed.idle"),
+                ("planning.idle", "planning.agent_running", "development.fix_needed", "parked.idle", "queued.idle", "closed.idle"),
                 (("planning.idle", "dispatch_planning"),
                  ("planning.agent_running", "admit_development"),
                  ("planning.agent_running", "park_planning"),
@@ -3014,29 +2450,23 @@ DIAGRAM_SECTIONS: tuple[DiagramSection, ...] = (
                  ("parked.idle", "restart_generation"),
                  ("parked.idle", "abandon")),
                 start="planning.idle", ends=("closed.idle",),
-                text="The verified plan decides between development, park, and close; a close "
-                     "is confirmed from PyPI by the reconciler, so a project that is not released on PyPI "
-                     "is parked instead. "
-                     "`closed` is the single terminal phase for work that is not needed; the reason "
-                     "is `terminal_reason`. A restart may record an `admission_override`; the new "
-                     "generation still runs complete planning."),
+                text="The verified plan decides between development, park, and close; a close is confirmed from PyPI by the reconciler, so a project "
+                     "that is not released on PyPI is parked instead. `closed` is the single terminal phase for work that is not needed; the reason "
+                     "is `terminal_reason`. A restart may record an `admission_override`; the new generation still runs complete planning."),
             Diagram(
                 "Failure case 2: the Result has no usable plan",
-                ("planning.idle", "planning.agent_running", "planning.waiting_human",
-                 "development.fix_needed"),
+                ("planning.idle", "planning.agent_running", "planning.waiting_human", "development.fix_needed"),
                 (("planning.idle", "dispatch_planning"),
                  ("planning.agent_running", "reject_plan"),
                  ("planning.agent_running", "exhaust_planning_recovery"),
                  ("planning.waiting_human", "resume_planning"),
                  ("planning.agent_running", "admit_development")),
                 start="planning.idle",
-                text="`reject_plan` retries automatically while `planning_attempts` remains; "
-                     "a Result without a plan counts like an invalid one. An incomplete artifact "
-                     "is never adopted by hand."),
+                text="`reject_plan` retries automatically while `planning_attempts` remains; a Result without a plan counts like an invalid one. An "
+                     "incomplete artifact is never adopted by hand."),
             Diagram(
                 "Failure case 3: the planner run has an infrastructure failure",
-                ("planning.idle", "planning.agent_running", "planning.waiting_human",
-                 "parked.idle"),
+                ("planning.idle", "planning.agent_running", "planning.waiting_human", "parked.idle"),
                 (("planning.idle", "dispatch_planning"),
                  ("planning.agent_running", "allocate_task_retry"),
                  ("planning.agent_running", "reallocate_after_pipeline_failure"),
@@ -3045,15 +2475,12 @@ DIAGRAM_SECTIONS: tuple[DiagramSection, ...] = (
                  ("planning.waiting_human", "resume_planning"),
                  ("planning.waiting_human", "park_contribution")),
                 start="planning.idle",
-                text="The recovery of a run that ended, or never started, without a usable Result "
-                     "is automatic within `task_recovery`. A task whose run ended is never "
-                     "launched again under the same identity. Every task allocation also charges "
-                     "`task_total`. A run that failed before its agent for the pipeline, or that "
-                     "no runner picked up, charges nothing (`reallocate_after_pipeline_failure`)."),
+                text="The recovery of a run that ended, or never started, without a usable Result is automatic within `task_recovery`. A task whose "
+                     "run ended is never launched again under the same identity. Every task allocation also charges `task_total`. A run that failed "
+                     "before its agent for the pipeline, or that no runner picked up, charges nothing (`reallocate_after_pipeline_failure`)."),
             Diagram(
                 "Failure case 4: the fork or its development branch cannot be created",
-                ("queued.idle", "queued.provisioning", "queued.waiting_human", "planning.idle",
-                 "parked.idle"),
+                ("queued.idle", "queued.provisioning", "queued.waiting_human", "planning.idle", "parked.idle"),
                 (("queued.idle", "begin_provisioning"),
                  ("queued.provisioning", "provision_fork"),
                  ("queued.provisioning", "record_provisioning_failure"),
@@ -3061,58 +2488,42 @@ DIAGRAM_SECTIONS: tuple[DiagramSection, ...] = (
                  ("queued.waiting_human", "resume_provisioning"),
                  ("queued.waiting_human", "park_contribution")),
                 start="queued.idle",
-                text="The controller creates the fork and the development branch itself, in the "
-                     "pass that takes `provision_fork`, and reads both back: planning does not "
-                     "start without them. A temporary failure (a failed read, a write whose "
-                     "answer is not a definite refusal, a fork GitHub has not finished creating) "
-                     "keeps the request in `queued.provisioning` "
-                     "and is charged to `fork_provisioning`; the next pass tries again and "
-                     "reuses what an earlier pass created. A definite failure, or the exhaustion "
-                     "of `fork_provisioning`, waits for a human, whose resume returns to "
-                     "`queued.idle`. A branch an earlier generation left is moved to the "
-                     "bound base commit; the branch of a record that names its fork is kept."),
+                text="The controller creates the fork and the development branch itself, in the pass that takes `provision_fork`, and reads both "
+                     "back: planning does not start without them. A temporary failure (a failed read, a write whose answer is not a definite "
+                     "refusal, a fork GitHub has not finished creating) keeps the request in `queued.provisioning` and is charged to "
+                     "`fork_provisioning`; the next pass tries again and reuses what an earlier pass created. A definite failure, or the exhaustion "
+                     "of `fork_provisioning`, waits for a human, whose resume returns to `queued.idle`. A branch an earlier generation left is moved "
+                     "to the bound base commit; the branch of a record that names its fork is kept."),
         ),
     ),
     DiagramSection(
         "Development and repair cases",
-        "Development is one bounded loop around the same development PR. A worker implements a "
-        "patch and reviews it with fresh reviewers in the same run (the review loop, at most 3 "
-        "rounds), its run pushes it to the fork, the controller accepts it once it reads the head "
-        "on the branch and the checks made after the push pass, and CI plus authorized review evaluate the exact head. Only "
-        "`nominate_for_handoff` leaves development forward.",
+        "Development is one bounded loop around the same development PR. A worker implements a patch and reviews it with fresh reviewers in the same "
+        "run (the review loop, at most 3 rounds), its run pushes it to the fork, the controller accepts it once it reads the head on the branch and "
+        "the checks made after the push pass, and CI plus authorized review evaluate the exact head. Only `nominate_for_handoff` leaves development "
+        "forward.",
         (
             Diagram(
                 "Success case: patch, review loop, push, CI, and handoff",
-                ("development.fix_needed", "development.agent_running",
-                 "development.waiting_ci", "handoff.awaiting_submission"),
+                ("development.fix_needed", "development.agent_running", "development.waiting_ci", "handoff.awaiting_submission"),
                 (("development.fix_needed", "request_patch"),
                  ("development.agent_running", "record_pushed_patch"),
                  ("development.waiting_ci", "nominate_for_handoff")),
                 start="development.fix_needed",
-                text="Every task carries its history: every plan, the report and the patch of "
-                     "every earlier attempt, the CI runs that followed them with the output of "
-                     "their failing jobs, and the owner's steering from "
-                     "the tracking issue and the pull requests. A repair after failing CI reads "
-                     "the report of the worker whose head failed.\n\n"
-                     "The worker commits the patch and runs a review loop on it with the "
-                     "`subagent` tool of `pi-subagents` (at most 3 rounds: fresh reviewers (read only), then a fix pass "
-                     "while a P0 or a P1 fix worth doing is found); its report records the "
-                     "loop. The worker run pushes the commits to `riscv64-dev` with a token for "
-                     "that one fork, and `record_pushed_patch` folds its Result once the "
-                     "controller reads the head on the branch and the checks made after the "
-                     "push pass.\n\n"
-                     "`development.fix_needed` is the one state in which a development task is due, "
-                     "and it is entered only after `provision_fork` and `admit_development`: no patch is "
-                     "proposed before the fork exists. `request_repair` applies while a failing CI job is "
-                     "recorded for the head and charges `repair_attempts_cluster` for that job; "
-                     "`request_patch` applies otherwise (the first patch, a rejected proposal, a "
-                     "repair driven only by review feedback) and charges `task_total` only. Both "
-                     "need write admission. Every applicable build and test job must execute and "
-                     "pass on the exact head."),
+                text="Every task carries its history: every plan, the report and the patch of every earlier attempt, the CI runs that followed them "
+                     "with the output of their failing jobs, and the owner's steering from the tracking issue and the pull requests. A repair after "
+                     "failing CI reads the report of the worker whose head failed.\n\nThe worker commits the patch and runs a review loop on it with "
+                     "the `subagent` tool of `pi-subagents` (at most 3 rounds: fresh reviewers (read only), then a fix pass while a P0 or a P1 fix "
+                     "worth doing is found); its report records the loop. The worker run pushes the commits to `riscv64-dev` with a token for that "
+                     "one fork, and `record_pushed_patch` folds its Result once the controller reads the head on the branch and the checks made "
+                     "after the push pass.\n\n`development.fix_needed` is the one state in which a development task is due, and it is entered only "
+                     "after `provision_fork` and `admit_development`: no patch is proposed before the fork exists. `request_repair` applies while a "
+                     "failing CI job is recorded for the head and charges `repair_attempts_cluster` for that job; `request_patch` applies otherwise "
+                     "(the first patch, a rejected proposal, a repair driven only by review feedback) and charges `task_total` only. Both need write "
+                     "admission. Every applicable build and test job must execute and pass on the exact head."),
             Diagram(
                 "Failure case 1: patch proposal or task failure",
-                ("development.fix_needed", "development.agent_running",
-                 "development.waiting_human"),
+                ("development.fix_needed", "development.agent_running", "development.waiting_human"),
                 (("development.fix_needed", "request_patch"),
                  ("development.agent_running", "reject_patch_proposal"),
                  ("development.agent_running", "discard_stale_patch"),
@@ -3123,14 +2534,12 @@ DIAGRAM_SECTIONS: tuple[DiagramSection, ...] = (
                  ("development.agent_running", "exhaust_recovery"),
                  ("development.waiting_human", "resume_development")),
                 start="development.fix_needed",
-                text="Task recovery and bounded repair are automatic. A task exhaustion waits "
-                     "for a human in development, and so does a question of the worker "
-                     "(`require_clarification`, charging nothing). A rejected proposal, a "
-                     "replan, and a resume keep the pending feedback."),
+                text="Task recovery and bounded repair are automatic. A task exhaustion waits for a human in development, and so does a question of "
+                     "the worker (`require_clarification`, charging nothing). A rejected proposal, a replan, and a resume keep the pending "
+                     "feedback."),
             Diagram(
                 "Failure case 2: a pushed patch fails a check, or the push does not land",
-                ("development.agent_running", "development.fix_needed",
-                 "development.waiting_human", "development.waiting_ci"),
+                ("development.agent_running", "development.fix_needed", "development.waiting_human", "development.waiting_ci"),
                 (("development.agent_running", "record_pushed_patch"),
                  ("development.agent_running", "reject_pushed_patch"),
                  ("development.agent_running", "allocate_task_retry"),
@@ -3139,16 +2548,13 @@ DIAGRAM_SECTIONS: tuple[DiagramSection, ...] = (
                  ("development.waiting_human", "resume_development"),
                  ("development.fix_needed", "request_repair")),
                 start="development.agent_running",
-                text="The checks that remain after the push (the review loop, the riscv64 "
-                     "reproduction, the commit rules and the admitted scope) run on the pushed "
-                     "head; a failure records that head and returns to `development.fix_needed` "
-                     "(`reject_pushed_patch`), where the next repair starts from it. A push that "
-                     "did not land leaves the task without a usable Result, and a fresh task is "
-                     "allocated within `task_recovery`. A branch that moved away replans."),
+                text="The checks that remain after the push (the review loop, the riscv64 reproduction, the commit rules and the admitted scope) run "
+                     "on the pushed head; a failure records that head and returns to `development.fix_needed` (`reject_pushed_patch`), where the "
+                     "next repair starts from it. A push that did not land leaves the task without a usable Result, and a fresh task is allocated "
+                     "within `task_recovery`. A branch that moved away replans."),
             Diagram(
                 "The development PR operation",
-                ("development.agent_running", "development.fix_needed", "development.waiting_ci",
-                 "development.waiting_human"),
+                ("development.agent_running", "development.fix_needed", "development.waiting_ci", "development.waiting_human"),
                 (("development.agent_running", "launch_development_pr"),
                  ("development.agent_running", "confirm_development_pr"),
                  ("development.agent_running", "exhaust_development_pr_launches"),
@@ -3162,24 +2568,16 @@ DIAGRAM_SECTIONS: tuple[DiagramSection, ...] = (
                  ("development.waiting_human", "resume_ci"),
                  ("development.waiting_human", "resume_development")),
                 start="development.agent_running",
-                text="CI is awaited only on a development PR: `development.waiting_ci` requires "
-                     "it. A pushed head without one gets it through a trusted operation, "
-                     "planned and launched by the controller within `operation_launch` (counted "
-                     "on the operation) in the state the head is in: in "
-                     "`development.agent_running` once the controller reads the pushed head on "
-                     "the branch, where the Result is folded "
-                     "(`record_pushed_patch`) only once the PR is recorded, and in "
-                     "`development.fix_needed` for a head on the branch that no PR shows, where "
-                     "the verified receipt enters the CI wait. A verified receipt with the "
-                     "exact readback takes `confirm_development_pr`. Launches spent without one "
-                     "close the operation as failed and wait for a human "
-                     "(`development_pr_not_opened`); `resume_development` returns to "
-                     "`development.fix_needed`, which plans a new operation that adopts a PR a "
-                     "lost launch created. In `development.waiting_ci` the same rows run the CI "
-                     "bootstrap of a PR created at the recorded head with no CI evidence, and "
-                     "`resume_ci` follows the exhaustion of its launches. A loaded record that waits "
-                     "for CI on a head without a PR runs `dev_pr_create` here too (its "
-                     "invariant is healed by these rows, `record_pr_mismatch` being the "
+                text="CI is awaited only on a development PR: `development.waiting_ci` requires it. A pushed head without one gets it through a "
+                     "trusted operation, planned and launched by the controller within `operation_launch` (counted on the operation) in the state "
+                     "the head is in: in `development.agent_running` once the controller reads the pushed head on the branch, where the Result is "
+                     "folded (`record_pushed_patch`) only once the PR is recorded, and in `development.fix_needed` for a head on the branch that no "
+                     "PR shows, where the verified receipt enters the CI wait. A verified receipt with the exact readback takes "
+                     "`confirm_development_pr`. Launches spent without one close the operation as failed and wait for a human "
+                     "(`development_pr_not_opened`); `resume_development` returns to `development.fix_needed`, which plans a new operation that "
+                     "adopts a PR a lost launch created. In `development.waiting_ci` the same rows run the CI bootstrap of a PR created at the "
+                     "recorded head with no CI evidence, and `resume_ci` follows the exhaustion of its launches. A loaded record that waits for CI "
+                     "on a head without a PR runs `dev_pr_create` here too (its invariant is healed by these rows, `record_pr_mismatch` being the "
                      "fallback)."),
             Diagram(
                 "Failure case 3: the review loop leaves a P0 finding open",
@@ -3189,17 +2587,14 @@ DIAGRAM_SECTIONS: tuple[DiagramSection, ...] = (
                  ("development.agent_running", "record_pushed_patch"),
                  ("development.fix_needed", "request_repair")),
                 start="development.fix_needed",
-                text="The worker reviews its patch with fresh reviewers in at most 3 rounds and "
-                     "records every finding in its report. A P0 finding still open when the "
-                     "loop ends (the third round, or the deadline of the run) is a rejected "
-                     "patch: its head is recorded and `reject_pushed_patch` returns to "
-                     "`development.fix_needed`, charging `no_progress`. Only a later round "
-                     "of fresh reviewers can close a P0 finding; the worker never closes one "
-                     "itself. An accepted pushed patch starts `no_progress` again."),
+                text="The worker reviews its patch with fresh reviewers in at most 3 rounds and records every finding in its report. A P0 finding "
+                     "still open when the loop ends (the third round, or the deadline of the run) is a rejected patch: its head is recorded and "
+                     "`reject_pushed_patch` returns to `development.fix_needed`, charging `no_progress`. Only a later round of fresh reviewers can "
+                     "close a P0 finding; the worker never closes one itself. An accepted pushed patch starts `no_progress` again."),
             Diagram(
                 "Failure case 4: internal PR CI or review failure",
-                ("development.waiting_ci", "development.fix_needed", "development.agent_running",
-                 "development.waiting_human", "handoff.awaiting_submission"),
+                ("development.waiting_ci", "development.fix_needed", "development.agent_running", "development.waiting_human",
+                 "handoff.awaiting_submission"),
                 (("development.waiting_ci", "record_ci_failure"),
                  ("development.waiting_ci", "record_actionable_review"),
                  ("development.fix_needed", "record_actionable_review"),
@@ -3215,128 +2610,94 @@ DIAGRAM_SECTIONS: tuple[DiagramSection, ...] = (
                  ("development.waiting_ci", "record_head_change"),
                  ("development.fix_needed", "record_head_change"),
                  ("development.waiting_ci", "return_for_feedback"),
-                  ("development.waiting_ci", "record_pr_mismatch")),
+                 ("development.waiting_ci", "record_pr_mismatch")),
                 start="development.waiting_ci",
-                text="Build and test failures and actionable comments request repair automatically. "
-                     "The repair worker classifies a failure: one not caused by the patch takes "
-                     "`request_ci_rerun` within `flaky_reruns`. The collector reruns on its own only "
-                     "jobs that were cancelled or lost their runner, within `interrupted_reruns` "
-                     "per head; after that a human resumes with `resume_ci`, after which the "
-                     "collector reruns the jobs again. Both rerun counts are kept for the current head in `budget.reruns` "
-                     "and start again whenever the recorded head changes. The task request "
-                     "carries the pending feedback present at allocation, and "
-                     "`record_pushed_patch` clears exactly that feedback. A task that carries "
-                     "feedback never takes `request_ci_rerun`. Explanation-only comments do not "
-                     "bump the revision, invalidate CI, or request repair. A push to the "
-                     "development branch while CI is awaited or a task is due records the new head "
-                     "and waits for its CI. Passing CI while feedback is pending returns to "
-                     "`development.fix_needed` (`return_for_feedback`), so a push while a task is "
-                     "due for a review never strands the review. Passing CI on a series that "
-                     "does not meet a series requirement of the plan (a path it must change, "
-                     "such as a changelog entry) returns there too "
-                     "(`return_for_feedback`), with the unmet requirements as the "
-                     "feedback of the next task."),
+                text="Build and test failures and actionable comments request repair automatically. The repair worker classifies a failure: one not "
+                     "caused by the patch takes `request_ci_rerun` within `flaky_reruns`. The collector reruns on its own only jobs that were "
+                     "cancelled or lost their runner, within `interrupted_reruns` per head; after that a human resumes with `resume_ci`, after which "
+                     "the collector reruns the jobs again. Both rerun counts are kept for the current head in `budget.reruns` and start again "
+                     "whenever the recorded head changes. The task request carries the pending feedback present at allocation, and "
+                     "`record_pushed_patch` clears exactly that feedback. A task that carries feedback never takes `request_ci_rerun`. "
+                     "Explanation-only comments do not bump the revision, invalidate CI, or request repair. A push to the development branch while "
+                     "CI is awaited or a task is due records the new head and waits for its CI. Passing CI while feedback is pending returns to "
+                     "`development.fix_needed` (`return_for_feedback`), so a push while a task is due for a review never strands the review. Passing "
+                     "CI on a series that does not meet a series requirement of the plan (a path it must change, such as a changelog entry) returns "
+                     "there too (`return_for_feedback`), with the unmet requirements as the feedback of the next task."),
             Diagram(
                 "Failure case 5: a repair budget is exhausted",
-                ("development.fix_needed", "development.agent_running",
-                 "development.waiting_human", "queued.idle"),
+                ("development.fix_needed", "development.agent_running", "development.waiting_human", "queued.idle"),
                 (("development.fix_needed", "request_repair"),
                  ("development.fix_needed", "exhaust_repair_attempts"),
                  ("development.waiting_human", "resume_development"),
                  ("development.waiting_human", "refresh_planning")),
                 start="development.fix_needed",
-                text="Exhaustion is decided at `development.fix_needed`. When "
-                     "`repair_attempts_cluster` or `no_progress` is exhausted while "
-                     "`task_total` remains, `exhaust_repair_attempts` waits for a human; no "
-                     "planning runs again on its own. The human comments on the tracking "
-                     "issue and resumes, which starts both counters again and requests a "
-                     "task that carries the comment, or posts `/upstreaming refresh`, the "
-                     "only way a plan is made again. `repair_attempts_cluster` counts only "
-                     "while a failing CI job is recorded for the head."),
+                text="Exhaustion is decided at `development.fix_needed`. When `repair_attempts_cluster` or `no_progress` is exhausted while "
+                     "`task_total` remains, `exhaust_repair_attempts` waits for a human; no planning runs again on its own. The human comments on "
+                     "the tracking issue and resumes, which starts both counters again and requests a task that carries the comment, or posts "
+                     "`/upstreaming refresh`, the only way a plan is made again. `repair_attempts_cluster` counts only while a failing CI job is "
+                     "recorded for the head."),
             Diagram(
                 "Failure case 6: the task budget is exhausted",
-                ("development.fix_needed", "development.agent_running",
-                 "development.waiting_human", "parked.idle"),
+                ("development.fix_needed", "development.agent_running", "development.waiting_human", "parked.idle"),
                 (("development.fix_needed", "request_repair"),
                  ("development.fix_needed", "exhaust_task_total"),
                  ("development.waiting_human", "resume_development"),
                  ("development.waiting_human", "park_contribution")),
                 start="development.fix_needed",
-                text="When `task_total` is exhausted at `development.fix_needed`, "
-                     "`exhaust_task_total` waits for a human and names `task_total` in "
-                     "`pending_human_action.counter`, whatever the repair budgets hold. The reply states the "
-                     "number of task allocations spent in this generation and names both "
-                     "`/upstreaming resume` and `/upstreaming park`. One resume starts "
-                     "`task_total` again and returns to `development.fix_needed`; the repair "
-                     "budgets are not started again."),
+                text="When `task_total` is exhausted at `development.fix_needed`, `exhaust_task_total` waits for a human and names `task_total` in "
+                     "`pending_human_action.counter`, whatever the repair budgets hold. The reply states the number of task allocations spent in "
+                     "this generation and names both `/upstreaming resume` and `/upstreaming park`. One resume starts `task_total` again and returns "
+                     "to `development.fix_needed`; the repair budgets are not started again."),
             Diagram(
                 "Failure case 7: development must be re-planned",
-                ("development.waiting_ci", "development.fix_needed",
-                 "development.waiting_human", "queued.idle", "planning.agent_running"),
+                ("development.waiting_ci", "development.fix_needed", "development.waiting_human", "queued.idle", "planning.agent_running"),
                 (("development.waiting_ci", "refresh_planning"),
                  ("development.fix_needed", "refresh_planning"),
                  ("development.waiting_human", "refresh_planning"),
                  ("planning.agent_running", "admit_development")),
-                text="`refresh` runs complete planning without deleting the fork or "
-                     "development PR: `provision_fork` reuses them from `queued.provisioning`. A "
-                     "refreshed plan that decides to develop returns to "
-                     "`development.fix_needed` on the existing fork."),
+                text="`refresh` runs complete planning without deleting the fork or development PR: `provision_fork` reuses them from "
+                     "`queued.provisioning`. A refreshed plan that decides to develop returns to `development.fix_needed` on the existing fork."),
         ),
     ),
     DiagramSection(
         "Pause, waiting-human, and park cases",
-        "Pause keeps the lifecycle phase and activity. `waiting_human` is entered automatically "
-        "when a specific failure or external prerequisite needs operator action. Park means the "
-        "approach is not working or a human said stop; it ends the current generation, and refresh "
-        "from parked performs a clean reset. A Result is reused only while the pipeline ran "
-        "continuously: after a pause, a human wait, or a park, the next step is a fresh task. A "
-        "stop therefore clears the requested task, so no Result is folded after it.",
+        "Pause keeps the lifecycle phase and activity. `waiting_human` is entered automatically when a specific failure or external prerequisite "
+        "needs operator action. Park means the approach is not working or a human said stop; it ends the current generation, and refresh from parked "
+        "performs a clean reset. A Result is reused only while the pipeline ran continuously: after a pause, a human wait, or a park, the next step "
+        "is a fresh task. A stop therefore clears the requested task, so no Result is folded after it.",
         (
             Diagram(
-                "Success case 1: temporary pause and resume",
-                ("development.waiting_ci", "development.waiting_ci+paused"),
+                "Success case 1: temporary pause and resume", ("development.waiting_ci", "development.waiting_ci+paused"),
                 (("development.waiting_ci", "pause"),
                  ("development.waiting_ci", "pause_on_identity_change"),
                  ("development.waiting_ci", "pause_on_processing_error"),
                  ("development.waiting_ci+paused", "resume_pause")),
                 start="development.waiting_ci",
-                text="There is one flag, `paused`, with its reason and who set it. A human sets it "
-                     "with `pause`, with an optional reason; the controller sets it when the "
-                     "upstream identity changes, and after an unexpected error while it "
-                     "processed the contribution, and always records the reason. `resume_pause` "
-                     "bumps the revision. An effect that passed its final "
-                     "publication check before the pause may finish and is reconciled normally."),
+                text="There is one flag, `paused`, with its reason and who set it. A human sets it with `pause`, with an optional reason; the "
+                     "controller sets it when the upstream identity changes, and after an unexpected error while it processed the contribution, and "
+                     "always records the reason. `resume_pause` bumps the revision. An effect that passed its final publication check before the "
+                     "pause may finish and is reconciled normally."),
             Diagram(
                 "Success case 2: pause while a task is requested",
-                ("development.agent_running", "development.fix_needed+paused",
-                 "development.fix_needed"),
-                (("development.agent_running", "pause"),
-                 ("development.fix_needed+paused", "resume_pause")),
-                start="development.agent_running",
-                text="Pause clears the requested task, so the state in which that task is due "
-                     "again is entered. A Result that lands during the pause takes "
-                     "`record_late_effect`; after the resume, a fresh task is requested."),
+                ("development.agent_running", "development.fix_needed+paused", "development.fix_needed"),
+                (("development.agent_running", "pause"), ("development.fix_needed+paused", "resume_pause")), start="development.agent_running",
+                text="Pause clears the requested task, so the state in which that task is due again is entered. A Result that lands during the pause "
+                     "takes `record_late_effect`; after the resume, a fresh task is requested."),
             Diagram(
                 "Failure case 1: waiting for operator action or an external prerequisite",
-                ("development.agent_running", "development.waiting_human", "development.fix_needed",
-                 "parked.idle"),
+                ("development.agent_running", "development.waiting_human", "development.fix_needed", "parked.idle"),
                 (("development.agent_running", "exhaust_recovery"),
                  ("development.waiting_human", "resume_development"),
                  ("development.waiting_human", "park_contribution")),
                 start="development.agent_running",
-                text="The controller records the concrete reason in `pending_human_action`. Correct "
-                     "the stated problem first, then resume with the exact revision. A "
-                     "contribution that is also paused needs two resumes: the first clears the "
-                     "flag and its reply names the pending action, the second leaves the wait. "
-                     "When an exhausted budget caused the wait, the resume starts again the one "
-                     "counter named in `pending_human_action.counter` (both repair counters "
-                     "when it names one of them)."),
+                text="The controller records the concrete reason in `pending_human_action`. Correct the stated problem first, then resume with the "
+                     "exact revision. A contribution that is also paused needs two resumes: the first clears the flag and its reply names the "
+                     "pending action, the second leaves the wait. When an exhausted budget caused the wait, the resume starts again the one counter "
+                     "named in `pending_human_action.counter` (both repair counters when it names one of them)."),
             Diagram(
                 "Failure case 2: the upstream base branch is missing or cannot be read",
-                ("queued.idle", "queued.provisioning", "planning.idle",
-                 "planning.waiting_human", "queued.waiting_human", "development.fix_needed",
-                 "development.waiting_human",
-                 "handoff.review_due", "handoff.waiting_human", "upstream_review.fix_needed",
+                ("queued.idle", "queued.provisioning", "planning.idle", "planning.waiting_human", "queued.waiting_human", "development.fix_needed",
+                 "development.waiting_human", "handoff.review_due", "handoff.waiting_human", "upstream_review.fix_needed",
                  "upstream_review.waiting_human"),
                 (("queued.idle", "require_base_branch"),
                  ("queued.idle", "exhaust_source_reads"),
@@ -3360,29 +2721,19 @@ DIAGRAM_SECTIONS: tuple[DiagramSection, ...] = (
                  ("development.waiting_human", "resume_upstream_read"),
                  ("handoff.waiting_human", "resume_upstream_read"),
                  ("upstream_review.waiting_human", "resume_upstream_read")),
-                text="Where a task or the fork provisioning is due, the collector reads the "
-                     "upstream base branch. When GitHub answers that it does not exist, or "
-                     "redirects it to the branch it was renamed to, the contribution waits for a "
-                     "human in its phase at once; a read that fails otherwise (network, server "
-                     "error, rate limit) is retried within `source_reads`, which counts at most "
-                     "one failed read per spacing slot and is exhausted by the first failed read "
-                     "once both its minimum time has passed and its small count is reached, and "
-                     "its exhaustion leads to the same wait. "
-                     "A wait that failed reads caused heals itself: the upstream is still read, "
-                     "and `resume_upstream_read` ends the wait once it can be read again. A wait "
-                     "the upstream's own answer caused is not read again until an authorized "
-                     "resume is posted. A resume once "
-                     "the branch exists again continues; to target another branch, the "
-                     "contribution is parked first and then restarted with "
-                     "`/upstreaming refresh branch=NAME`. In upstream review, a branch renamed "
-                     "while the upstream PR is open is followed without a human (failure case 6 "
-                     "of upstream review)."),
+                text="Where a task or the fork provisioning is due, the collector reads the upstream base branch. When GitHub answers that it does "
+                     "not exist, or redirects it to the branch it was renamed to, the contribution waits for a human in its phase at once; a read "
+                     "that fails otherwise (network, server error, rate limit) is retried within `source_reads`, which counts at most one failed "
+                     "read per spacing slot and is exhausted by the first failed read once both its minimum time has passed and its small count is "
+                     "reached, and its exhaustion leads to the same wait. A wait that failed reads caused heals itself: the upstream is still read, "
+                     "and `resume_upstream_read` ends the wait once it can be read again. A wait the upstream's own answer caused is not read again "
+                     "until an authorized resume is posted. A resume once the branch exists again continues; to target another branch, the "
+                     "contribution is parked first and then restarted with `/upstreaming refresh branch=NAME`. In upstream review, a branch renamed "
+                     "while the upstream PR is open is followed without a human (failure case 6 of upstream review)."),
             Diagram(
                 "Failure case 3: the upstream repository cannot be read",
-                ("queued.idle", "queued.provisioning", "planning.idle",
-                 "planning.waiting_human", "queued.waiting_human", "development.fix_needed",
-                 "development.waiting_human",
-                 "handoff.review_due", "handoff.waiting_human", "upstream_review.fix_needed",
+                ("queued.idle", "queued.provisioning", "planning.idle", "planning.waiting_human", "queued.waiting_human", "development.fix_needed",
+                 "development.waiting_human", "handoff.review_due", "handoff.waiting_human", "upstream_review.fix_needed",
                  "upstream_review.waiting_human"),
                 (("queued.idle", "require_upstream_access"),
                  ("queued.idle", "require_renamed_upstream"),
@@ -3411,22 +2762,15 @@ DIAGRAM_SECTIONS: tuple[DiagramSection, ...] = (
                  ("upstream_review.waiting_human", "resume_upstream_revision"),
                  ("upstream_review.waiting_human", "resume_upstream_read"),
                  ("upstream_review.waiting_human", "require_base_branch")),
-                text="When GitHub answers for the recorded repository id under another name "
-                     "(renamed or transferred), `require_renamed_upstream` waits at once with "
-                     "the pending action `upstream_unavailable` and no counter; when most "
-                     "failed reads of the retry window could not read the repository itself "
-                     "(deleted, made private, or the token lost access), the exhaustion of "
-                     "`source_reads`, `require_upstream_access`, leads to the same waits with "
-                     "the counter `source_reads`. Either wait is still read: once GitHub "
-                     "answers for the same repository under its recorded name again, "
-                     "`resume_upstream_read` ends the first, and once the repository can be "
-                     "read again, the same row (drawn in failure case 2) ends the "
-                     "second. A resume of the first while the repository is still named "
-                     "otherwise waits again at once. Once GitHub answers for the same "
-                     "repository under its recorded name but the upstream says that the base "
-                     "branch is missing or was renamed, `require_base_branch` replaces the "
-                     "first wait with the wait of the base branch. A repository that moved is "
-                     "parked and abandoned, and a new request names its new name."),
+                text="When GitHub answers for the recorded repository id under another name (renamed or transferred), `require_renamed_upstream` "
+                     "waits at once with the pending action `upstream_unavailable` and no counter; when most failed reads of the retry window could "
+                     "not read the repository itself (deleted, made private, or the token lost access), the exhaustion of `source_reads`, "
+                     "`require_upstream_access`, leads to the same waits with the counter `source_reads`. Either wait is still read: once GitHub "
+                     "answers for the same repository under its recorded name again, `resume_upstream_read` ends the first, and once the repository "
+                     "can be read again, the same row (drawn in failure case 2) ends the second. A resume of the first while the repository is still "
+                     "named otherwise waits again at once. Once GitHub answers for the same repository under its recorded name but the upstream says "
+                     "that the base branch is missing or was renamed, `require_base_branch` replaces the first wait with the wait of the base "
+                     "branch. A repository that moved is parked and abandoned, and a new request names its new name."),
             Diagram(
                 "Failure case 4: park, then restart as a clean generation or abandon",
                 ("development.fix_needed", "parked.idle", "queued.idle", "closed.idle"),
@@ -3435,31 +2779,25 @@ DIAGRAM_SECTIONS: tuple[DiagramSection, ...] = (
                  ("parked.idle", "restart_generation"),
                  ("parked.idle", "abandon")),
                 start="development.fix_needed", ends=("closed.idle",),
-                text="`restart_generation` is accepted only when no operation is open, no "
-                     "publication is pending, and no upstream PR is open. It bumps the generation, "
-                     "clears mutable lifecycle state, and starts at `queued.idle`. A requested task "
-                     "carries its generation, so a Result of the ended generation is never folded "
-                     "or published. Nothing here closes PRs, deletes branches, or deletes "
+                text="`restart_generation` is accepted only when no operation is open, no publication is pending, and no upstream PR is open. It "
+                     "bumps the generation, clears mutable lifecycle state, and starts at `queued.idle`. A requested task carries its generation, so "
+                     "a Result of the ended generation is never folded or published. Nothing here closes PRs, deletes branches, or deletes "
                      "repositories."),
         ),
     ),
     DiagramSection(
         "Handoff, upstream review, and release cases",
-        "The submission request is bound to one exact revision and candidate head. Development "
-        "happens on the development branch, which the handoff never changes, and the development PR stays "
-        "open. An uncredentialed worker shapes the series and the pull request text after the "
-        "project's guidelines and reviews them with fresh reviewers; trusted code checks it, "
-        "builds the upstream branch from it, and prepares "
-        "the submission package. The Apps do not open the upstream PR.",
+        "The submission request is bound to one exact revision and candidate head. Development happens on the development branch, which the handoff "
+        "never changes, and the development PR stays open. An uncredentialed worker shapes the series and the pull request text after the project's "
+        "guidelines and reviews them with fresh reviewers; trusted code checks it, builds the upstream branch from it, and prepares the submission "
+        "package. The Apps do not open the upstream PR.",
         (
             Diagram(
-                "Success case 1: one command rewrites and reviews the series, builds the upstream branch, and "
-                "publishes "
-                "a prefilled PR package that a human submits",
-                ("development.waiting_ci", "handoff.awaiting_submission", "handoff.review_due",
-                 "handoff.agent_running", "handoff.building_upstream_branch",
-                 "handoff.waiting_ci", "handoff.preparing_submission",
-                 "handoff.waiting_upstream_pr", "upstream_review.waiting_ci"),
+                "Success case 1: one command rewrites and reviews the series, builds the upstream branch, and publishes a prefilled PR package that "
+                "a human submits",
+                ("development.waiting_ci", "handoff.awaiting_submission", "handoff.review_due", "handoff.agent_running",
+                 "handoff.building_upstream_branch", "handoff.waiting_ci", "handoff.preparing_submission", "handoff.waiting_upstream_pr",
+                 "upstream_review.waiting_ci"),
                 (("development.waiting_ci", "nominate_for_handoff"),
                  ("handoff.awaiting_submission", "record_reminder"),
                  ("handoff.awaiting_submission", "submit_upstream"),
@@ -3470,30 +2808,21 @@ DIAGRAM_SECTIONS: tuple[DiagramSection, ...] = (
                  ("handoff.preparing_submission", "confirm_submission_package"),
                  ("handoff.waiting_upstream_pr", "record_reminder"),
                  ("handoff.waiting_upstream_pr", "verify_upstream_pr")),
-                text="`submit-upstream` is the only submission command. The rewrite task reads "
-                     "the plan's contribution guidelines and the non-debug commits of the "
-                     "approved development series; the project's contributing instructions "
-                     "take precedence over the pipeline's for content and style. It returns the "
-                     "reshaped series and the upstream PR title and description written after "
-                     "the pull request template. Trusted code checks that every commit of the "
-                     "series is valid upstream, that its tree is the tree of the approved series "
-                     "without its debug commits, the attribution trailers, the plan's "
-                     "measurable commit rules, and the template's required sections. In the same "
-                     "run the worker reviewed that series and text with fresh reviewers "
-                     "(the review loop, at most 3 rounds) against the reviewers' "
-                     "expectations, and its report names no P0 finding left open. Trusted code "
-                     "then creates the upstream branch from the series, or "
-                     "replaces it under a lease, never while an upstream PR is open from it. The "
-                     "human follows the prefilled link and opens the PR under their own "
-                     "identity; observation verifies it before `upstream_review`. Both human "
-                     "steps are reminded."),
+                text="`submit-upstream` is the only submission command. The rewrite task reads the plan's contribution guidelines and the non-debug "
+                     "commits of the approved development series; the project's contributing instructions take precedence over the pipeline's for "
+                     "content and style. It returns the reshaped series and the upstream PR title and description written after the pull request "
+                     "template. Trusted code checks that every commit of the series is valid upstream, that its tree is the tree of the approved "
+                     "series without its debug commits, the attribution trailers, the plan's measurable commit rules, and the template's required "
+                     "sections. In the same run the worker reviewed that series and text with fresh reviewers (the review loop, at most 3 rounds) "
+                     "against the reviewers' expectations, and its report names no P0 finding left open. Trusted code then creates the upstream "
+                     "branch from the series, or replaces it under a lease, never while an upstream PR is open from it. The human follows the "
+                     "prefilled link and opens the PR under their own identity; observation verifies it before `upstream_review`. Both human steps "
+                     "are reminded."),
             Diagram(
                 "Failure case 1: pre-submission changes versus the locked upstream-PR wait",
-                ("handoff.awaiting_submission", "handoff.review_due", "handoff.agent_running",
-                 "handoff.building_upstream_branch", "handoff.waiting_ci",
-                 "handoff.preparing_submission",
-                 "handoff.waiting_upstream_pr", "development.fix_needed", "development.waiting_ci",
-                 "queued.idle"),
+                ("handoff.awaiting_submission", "handoff.review_due", "handoff.agent_running", "handoff.building_upstream_branch",
+                 "handoff.waiting_ci", "handoff.preparing_submission", "handoff.waiting_upstream_pr", "development.fix_needed",
+                 "development.waiting_ci", "queued.idle"),
                 (("handoff.awaiting_submission", "submit_upstream"),
                  ("handoff.review_due", "request_submission_rewrite"),
                  ("handoff.agent_running", "accept_submission_rewrite"),
@@ -3514,28 +2843,20 @@ DIAGRAM_SECTIONS: tuple[DiagramSection, ...] = (
                  ("handoff.waiting_upstream_pr", "retract_submission"),
                  ("handoff.waiting_upstream_pr", "refresh_planning")),
                 start="handoff.awaiting_submission",
-                text="Before the package is posted, a changed candidate head, a rewrite that "
-                     "fails the trusted check or leaves a P0 finding of its review open, a rewritten series that does not rebuild, a "
-                     "lease conflict on the upstream branch, blocking CI on the clean head, or an upstream branch "
-                     "that no longer resolves to the clean head when the package is about to "
-                     "be posted returns to development; blocking CI on the clean head records its failing evidence, "
-                     "which names the candidate head it was built from, so the repair names the "
-                     "failing job; a failed rewrite records its reasons as the pending feedback "
-                     "of the next development task, and nothing is posted. At the gate, a CI "
-                     "failure on the candidate head takes `return_for_repair` and records the "
-                     "failing evidence; an actionable review takes `record_actionable_review` "
-                     "and records the feedback; the guards are exclusive, and the failure applies "
-                     "first; a review observed with the failure is then recorded in "
-                     "`development.fix_needed`. An explanation-only comment takes `record_explanation` and keeps the "
-                     "gate. `handoff.waiting_upstream_pr` is locked: only "
-                     "`verify_upstream_pr`, `retract_submission`, and `refresh_planning` "
-                     "leave it, and none of them changes the upstream branch."),
+                text="Before the package is posted, a changed candidate head, a rewrite that fails the trusted check or leaves a P0 finding of its "
+                     "review open, a rewritten series that does not rebuild, a lease conflict on the upstream branch, blocking CI on the clean head, "
+                     "or an upstream branch that no longer resolves to the clean head when the package is about to be posted returns to development; "
+                     "blocking CI on the clean head records its failing evidence, which names the candidate head it was built from, so the repair "
+                     "names the failing job; a failed rewrite records its reasons as the pending feedback of the next development task, and nothing "
+                     "is posted. At the gate, a CI failure on the candidate head takes `return_for_repair` and records the failing evidence; an "
+                     "actionable review takes `record_actionable_review` and records the feedback; the guards are exclusive, and the failure applies "
+                     "first; a review observed with the failure is then recorded in `development.fix_needed`. An explanation-only comment takes "
+                     "`record_explanation` and keeps the gate. `handoff.waiting_upstream_pr` is locked: only `verify_upstream_pr`, "
+                     "`retract_submission`, and `refresh_planning` leave it, and none of them changes the upstream branch."),
             Diagram(
                 "Failure case 2: a handoff step fails repeatedly or needs a human",
-                ("handoff.review_due", "handoff.agent_running",
-                 "handoff.building_upstream_branch",
-                 "handoff.waiting_ci", "handoff.preparing_submission", "handoff.waiting_human",
-                 "handoff.waiting_upstream_pr"),
+                ("handoff.review_due", "handoff.agent_running", "handoff.building_upstream_branch", "handoff.waiting_ci",
+                 "handoff.preparing_submission", "handoff.waiting_human", "handoff.waiting_upstream_pr"),
                 (("handoff.review_due", "exhaust_task_total"),
                  ("handoff.agent_running", "exhaust_recovery"),
                  ("handoff.agent_running", "allocate_task_retry"),
@@ -3558,28 +2879,20 @@ DIAGRAM_SECTIONS: tuple[DiagramSection, ...] = (
                  ("handoff.waiting_human", "resume_submission_preparation"),
                  ("handoff.preparing_submission", "confirm_submission_package")),
                 start="handoff.review_due",
-                text="The rewrite task, the lease write of the upstream branch, the reruns of "
-                     "interrupted CI, and the package each retry within their budget and then "
-                     "wait for a human in the one `handoff.waiting_human`; a pull request that "
-                     "is open from the upstream branch, or a missing development branch, waits there at once. "
-                     "A rewritten series whose artifact expires before the upstream branch is built "
-                     "leads back to a fresh rewrite, never to an endless wait. `pending_human_action` names the step, and "
-                     "exactly one of the five resume verbs applies: it returns to that step. CI that "
-                     "never runs on the clean head of the upstream branch waits there too, after a bounded "
-                     "wait. "
-                     "Recovery does not need another `submit-upstream`."),
+                text="The rewrite task, the lease write of the upstream branch, the reruns of interrupted CI, and the package each retry within "
+                     "their budget and then wait for a human in the one `handoff.waiting_human`; a pull request that is open from the upstream "
+                     "branch, or a missing development branch, waits there at once. A rewritten series whose artifact expires before the upstream "
+                     "branch is built leads back to a fresh rewrite, never to an endless wait. `pending_human_action` names the step, and exactly "
+                     "one of the five resume verbs applies: it returns to that step. CI that never runs on the clean head of the upstream branch "
+                     "waits there too, after a bounded wait. Recovery does not need another `submit-upstream`."),
             Diagram(
-                "Success case 2: upstream review, merge, and release",
-                ("upstream_review.waiting_ci", "release_wait.idle", "released.idle"),
-                (("upstream_review.waiting_ci", "record_merge"),
-                 ("release_wait.idle", "verify_release")),
-                start="upstream_review.waiting_ci", ends=("released.idle",),
-                text="Merge enters `release_wait`; it is not terminal success. Only verified "
-                     "release coverage enters `released`."),
+                "Success case 2: upstream review, merge, and release", ("upstream_review.waiting_ci", "release_wait.idle", "released.idle"),
+                (("upstream_review.waiting_ci", "record_merge"), ("release_wait.idle", "verify_release")), start="upstream_review.waiting_ci",
+                ends=("released.idle",),
+                text="Merge enters `release_wait`; it is not terminal success. Only verified release coverage enters `released`."),
             Diagram(
                 "Failure case 3: upstream CI or actionable review needs a revision",
-                ("upstream_review.waiting_ci", "upstream_review.fix_needed",
-                 "upstream_review.agent_running", "upstream_review.waiting_human"),
+                ("upstream_review.waiting_ci", "upstream_review.fix_needed", "upstream_review.agent_running", "upstream_review.waiting_human"),
                 (("upstream_review.waiting_ci", "record_upstream_ci_failure"),
                  ("upstream_review.waiting_ci", "record_actionable_review"),
                  ("upstream_review.waiting_ci", "record_explanation"),
@@ -3595,32 +2908,24 @@ DIAGRAM_SECTIONS: tuple[DiagramSection, ...] = (
                  ("upstream_review.waiting_human", "resume_upstream_review"),
                  ("upstream_review.waiting_human", "resume_upstream_revision")),
                 start="upstream_review.waiting_ci",
-                text="A revision task carries the same history as a development task, including "
-                     "the reviews of upstream maintainers. "
-                     "Automated upstream revisions require that the upstream PR head is the "
-                     "controlled fork ref. `request_upstream_revision` applies while a failing "
-                     "CI job is recorded for the head and charges `repair_attempts_cluster`; "
-                     "`request_review_revision` applies to a revision driven only by review "
-                     "feedback and charges `task_total` only. An accepted pushed revision clears "
-                     "exactly the feedback its task carried. A rejected proposal is repaired within `no_progress`. "
-                     "When the worker reports that no change is needed, a human answers the "
-                     "reviewer; `resume_upstream_review` then clears the pending feedback and "
-                     "returns to `upstream_review.waiting_ci` without a requesting task. After a "
-                     "budget is exhausted, `resume_upstream_revision` starts again the one "
-                     "counter named in `pending_human_action.counter` (both repair counters "
-                     "when it names one of them). A CI failure is recorded "
-                     "once per head and set of failing jobs. Upstream CI is never rerun by the pipeline."),
+                text="A revision task carries the same history as a development task, including the reviews of upstream maintainers. Automated "
+                     "upstream revisions require that the upstream PR head is the controlled fork ref. `request_upstream_revision` applies while a "
+                     "failing CI job is recorded for the head and charges `repair_attempts_cluster`; `request_review_revision` applies to a revision "
+                     "driven only by review feedback and charges `task_total` only. An accepted pushed revision clears exactly the feedback its task "
+                     "carried. A rejected proposal is repaired within `no_progress`. When the worker reports that no change is needed, a human "
+                     "answers the reviewer; `resume_upstream_review` then clears the pending feedback and returns to `upstream_review.waiting_ci` "
+                     "without a requesting task. After a budget is exhausted, `resume_upstream_revision` starts again the one counter named in "
+                     "`pending_human_action.counter` (both repair counters when it names one of them). A CI failure is recorded once per head and "
+                     "set of failing jobs. Upstream CI is never rerun by the pipeline."),
             Diagram(
                 "Failure case 4: a revision task fails, or its push does not land",
-                ("upstream_review.agent_running", "upstream_review.waiting_human",
-                 "upstream_review.fix_needed"),
+                ("upstream_review.agent_running", "upstream_review.waiting_human", "upstream_review.fix_needed"),
                 (("upstream_review.agent_running", "allocate_task_retry"),
                  ("upstream_review.agent_running", "reallocate_after_pipeline_failure"),
                  ("upstream_review.agent_running", "exhaust_recovery"),
                  ("upstream_review.waiting_human", "resume_upstream_revision")),
                 start="upstream_review.agent_running",
-                text="Every exhaustion in upstream review waits for a human in "
-                     "`upstream_review.waiting_human`; nothing parks from upstream review "
+                text="Every exhaustion in upstream review waits for a human in `upstream_review.waiting_human`; nothing parks from upstream review "
                      "automatically."),
             Diagram(
                 "Failure case 5: the upstream PR is closed or its head changes",
@@ -3630,24 +2935,19 @@ DIAGRAM_SECTIONS: tuple[DiagramSection, ...] = (
                  ("upstream_review.waiting_human", "resume_upstream_review"),
                  ("upstream_review.waiting_human", "park_contribution")),
                 start="upstream_review.waiting_ci",
-                text="The pipeline does not reopen the PR or create a replacement. "
-                     "`resume_upstream_review` returns to `upstream_review.waiting_ci` after a "
-                     "head change, and after a closed PR once it is observed open again or merged. "
-                     "`resume_upstream_revision` applies only when a revision task failed. Human "
-                     "triage either resumes or parks."),
+                text="The pipeline does not reopen the PR or create a replacement. `resume_upstream_review` returns to `upstream_review.waiting_ci` "
+                     "after a head change, and after a closed PR once it is observed open again or merged. `resume_upstream_revision` applies only "
+                     "when a revision task failed. Human triage either resumes or parks."),
             Diagram(
                 "Failure case 6: the base branch is renamed while the upstream PR is open",
-                ("upstream_review.waiting_ci", "upstream_review.fix_needed",
-                 "upstream_review.waiting_human"),
+                ("upstream_review.waiting_ci", "upstream_review.fix_needed", "upstream_review.waiting_human"),
                 (("upstream_review.waiting_ci", "follow_renamed_base"),
                  ("upstream_review.fix_needed", "follow_renamed_base"),
                  ("upstream_review.waiting_human", "resume_renamed_base")),
                 start="upstream_review.waiting_ci",
-                text="GitHub retargets an open PR when its base branch is renamed. Once the "
-                     "verified upstream PR targets the new name and that branch still contains "
-                     "the recorded base commit, the record follows the rename and the tracking "
-                     "issue states it. A contribution that already waits because of the rename "
-                     "leaves the wait the same way, without a resume."),
+                text="GitHub retargets an open PR when its base branch is renamed. Once the verified upstream PR targets the new name and that "
+                     "branch still contains the recorded base commit, the record follows the rename and the tracking issue states it. A contribution "
+                     "that already waits because of the rename leaves the wait the same way, without a resume."),
             Diagram(
                 "Failure case 7: release is missing, incomplete, or waiting for operator action",
                 ("release_wait.idle", "release_wait.waiting_human", "released.idle"),
@@ -3656,50 +2956,41 @@ DIAGRAM_SECTIONS: tuple[DiagramSection, ...] = (
                  ("release_wait.waiting_human", "resume_release_observation"),
                  ("release_wait.idle", "verify_release")),
                 start="release_wait.idle",
-                text="Release observation waits without invoking a worker until the evidence "
-                     "satisfies the frozen acceptance contract."),
+                text="Release observation waits without invoking a worker until the evidence satisfies the frozen acceptance contract."),
         ),
     ),
     DiagramSection(
         "Rules that apply in many states",
-        "Five transitions apply in many states. Each is written once as a rule and expanded into "
-        "the table; each is drawn once here, from a single node that stands for every state the "
-        "rule applies in.",
+        "Five transitions apply in many states. Each is written once as a rule and expanded into the table; each is drawn once here, from a single "
+        "node that stands for every state the rule applies in.",
         (
             Diagram(
                 "Rule: park by command", ("parked.idle",), (), rule="park_contribution",
-                text="Nothing parks from `upstream_review` automatically, and "
-                     "`handoff.waiting_upstream_pr` and `release_wait` cannot be parked."),
+                text="Nothing parks from `upstream_review` automatically, and `handoff.waiting_upstream_pr` and `release_wait` cannot be parked."),
             Diagram(
                 "Rule: reminders of a pending human step", (), (), rule="record_reminder",
-                text="The rule covers the `gate`, `human_wait`, and `locked` kinds. In "
-                     "`handoff.waiting_upstream_pr` the reminder text carries the package link."),
+                text="The rule covers the `gate`, `human_wait`, and `locked` kinds. In `handoff.waiting_upstream_pr` the reminder text carries the "
+                     "package link."),
             Diagram(
-                "Rule: the tracking issue is deleted", ("closed.idle",), (),
-                rule="withdraw_deleted_issue",
+                "Rule: the tracking issue is deleted", ("closed.idle",), (), rule="withdraw_deleted_issue",
                 text="Every non-terminal state, `handoff.waiting_upstream_pr` included."),
+            Diagram("Rule: late Results", (), (), rule="record_late_effect"),
             Diagram(
-                "Rule: late Results", (), (), rule="record_late_effect"),
-            Diagram(
-                "Rule: the upstream base branch cannot be read", (), (),
-                rule="record_source_unavailable",
-                text="A read that fails without a definitive answer charges `source_reads` and "
-                     "keeps the state, at most once per spacing slot; its exhaustion takes "
-                     "`exhaust_source_reads`, or `require_upstream_access` when most failed "
-                     "reads could not read the repository itself, drawn with the human waits."),
+                "Rule: the upstream base branch cannot be read", (), (), rule="record_source_unavailable",
+                text="A read that fails without a definitive answer charges `source_reads` and keeps the state, at most once per spacing slot; its "
+                     "exhaustion takes `exhaust_source_reads`, or `require_upstream_access` when most failed reads could not read the repository "
+                     "itself, drawn with the human waits."),
         ),
     ),
 )
 
 OPERATION_SECTION = (
     "Remote operations",
-    "Every remote effect is an operation with its own small table, held to the same checks. The "
-    "intent is recorded before the effect, and the receipt is confirmed by discovering the actual "
-    "resource. While an operation is open (`planned`, `applying`, `uncertain`) it fences its "
-    "contribution: no park, no refresh, and no second writer. `/upstreaming resolve-operation` "
-    "closes an open operation with a resolution evidence record, which the controller writes "
-    "from the authorized command: who stated the disposition, where, why, and what the pipeline "
-    "held about the operation at that moment.",
+    "Every remote effect is an operation with its own small table, held to the same checks. The intent is recorded before the effect, and the "
+    "receipt is confirmed by discovering the actual resource. While an operation is open (`planned`, `applying`, `uncertain`) it fences its "
+    "contribution: no park, no refresh, and no second writer. `/upstreaming resolve-operation` closes an open operation with a resolution evidence "
+    "record, which the controller writes from the authorized command: who stated the disposition, where, why, and what the pipeline held about the "
+    "operation at that moment.",
 )
 
 # Short node ids used when drawing states (``phase_activity`` otherwise).

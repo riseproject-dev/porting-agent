@@ -285,3 +285,4 @@ One bullet per commit, oldest first: what changed and how.
 - The Controller workflow mints one control App token per job, once and without a retry or report step, and every step of the job uses it: the `reconcile` token has `contents`, `actions` and `issues` write unless the policy is `read_only`, and the `migrate` token serves both the migration commit and the relaunch.
 - Removed the comment on the token mint of the `acknowledge-command` job and the comment above the token mint of the `migrate` job in the Controller workflow.
 - Removed the comments on the token mints of the `migrate` and `reconcile` jobs in the Controller workflow.
+- Reformatted the table statements of `lifecycle.py` to a width of 150 columns, joining argument lines and refilling the wrapped strings; the parsed module is unchanged.
