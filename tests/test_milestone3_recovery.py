@@ -126,19 +126,45 @@ class TestTrustedPublicationWorkflow(unittest.TestCase):
         self.assertNotIn("force-with-lease", state_source)
         self.assertIn('f"{commit}:refs/heads/{branch}"', state_source)
 
-    def test_control_jobs_have_no_model_or_destination_credential(self):
+    def test_control_jobs_have_no_model_credential_and_only_scoped_destination_tokens(self):
+        key = "${{ secrets.RISEPROJECT_UPSTREAMING_APP_PRIVATE_KEY }}"
+        client = "${{ vars.RISEPROJECT_UPSTREAMING_APP_CLIENT_ID }}"
+        for name in ("validate.yml", "website.yml"):
+            text = (WORKFLOWS / name).read_text()
+            self.assertNotIn(key, text)
+            self.assertNotIn(client, text)
         control_workflows = "\n".join(
             (WORKFLOWS / name).read_text()
             for name in ("controller.yml", "validate.yml", "website.yml")
         )
-        self.assertNotIn(
-            "${{ secrets.RISEPROJECT_UPSTREAMING_APP_PRIVATE_KEY }}", control_workflows
-        )
-        self.assertNotIn(
-            "${{ vars.RISEPROJECT_UPSTREAMING_APP_CLIENT_ID }}", control_workflows
-        )
         self.assertNotIn("ANTHROPIC_API_KEY", control_workflows)
         self.assertEqual(CONTROL_REPO, "riseproject-dev/porting-agent")
+        # The controller creates the fork and the development branch itself:
+        # the destination App's key reaches only the mints of its two tokens
+        # (each with one retry), and no other job of the controller.
+        mints = {"creation-token", "creation-token-retry", "fork-token", "fork-token-retry"}
+        for job_name, job in self.controller["jobs"].items():
+            holders = {step.get("id") for step in job.get("steps", [])
+                       if key in str(step) or client in str(step)}
+            self.assertEqual(holders, mints if job_name == "reconcile" else set(), job_name)
+        steps = {step["id"]: step for step in self.controller["jobs"]["reconcile"]["steps"]
+                 if step.get("id") in mints}
+        for step in steps.values():
+            self.assertEqual(step["with"]["owner"], "riseproject-upstreaming")
+            self.assertEqual((step["with"]["client-id"], step["with"]["private-key"]),
+                             (client, key))
+            self.assertIn("actions/create-github-app-token@", step["uses"])
+        for name in ("creation-token", "creation-token-retry"):
+            # It can create a repository in the fork organization and read:
+            # it writes to no repository.
+            self.assertNotIn("repositories", steps[name]["with"])
+            self.assertEqual(steps[name]["env"], {"INPUT_PERMISSION-REPOSITORY-CREATION": "write"})
+            self.assertEqual({k: v for k, v in steps[name]["with"].items()
+                              if k.startswith("permission-")}, {"permission-contents": "read"})
+        for name in ("fork-token", "fork-token-retry"):
+            self.assertEqual(steps[name]["with"]["repositories"],
+                             "${{ steps.provision.outputs.fork_name }}")
+            self.assertNotIn("env", steps[name])
 
     def test_human_projections_follow_state_publication_and_are_retryable(self):
         steps = self.controller["jobs"]["reconcile"]["steps"]

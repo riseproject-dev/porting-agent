@@ -161,14 +161,15 @@ Whether lack of capacity or a planned operation is an activity.
 
 ```mermaid
 flowchart TB
-    subgraph provisioning["provisioning"]
-        provisioning_idle["provisioning.idle"]
+    subgraph planning["planning"]
+        planning_idle["planning.idle"]
+        planning_agent_running["planning.agent_running"]
     end
     subgraph development["development"]
         development_agent_running["development.agent_running"]
     end
 
-    provisioning_idle ==>|start_operation| provisioning_idle
+    planning_idle ==>|dispatch_planning| planning_agent_running
     development_agent_running -->|launch_development_pr| development_agent_running
 ```
 
@@ -288,7 +289,7 @@ flowchart TB
 
 Where a refreshed planning that decides to develop leads.
 
-**Decision.** `readmit_development` leads to `development.fix_needed` on the existing fork. The guard of `admit_development` is the complement: no refresh recorded, or the recorded fork or development PR no longer matches.
+**Decision.** `admit_development` leads to `development.fix_needed` on the fork, the head and the development PR the record names: `provision_fork` reused them before the planning ran. One row admits a first and a refreshed plan.
 
 ```mermaid
 flowchart TB
@@ -301,13 +302,9 @@ flowchart TB
     subgraph planning["planning"]
         planning_agent_running["planning.agent_running"]
     end
-    subgraph provisioning["provisioning"]
-        provisioning_idle["provisioning.idle"]
-    end
 
     development_fix_needed -->|refresh_planning<br/>/upstreaming refresh| queued_idle
-    planning_agent_running ==>|admit_development| provisioning_idle
-    planning_agent_running ==>|readmit_development| development_fix_needed
+    planning_agent_running ==>|admit_development| development_fix_needed
 ```
 
 ### 13. Park by plan decision and park by command
@@ -333,21 +330,23 @@ flowchart TB
 
 ### 14. Beginning the planning
 
-Whether `begin_planning` and `dispatch_planning` are two writes.
+Whether `begin_provisioning`, `provision_fork` and `dispatch_planning` are separate writes.
 
-**Decision.** Two transitions, written in two commits.
+**Decision.** Three transitions, written in three commits.
 
 ```mermaid
 flowchart TB
     subgraph queued["queued"]
         queued_idle["queued.idle"]
+        queued_provisioning["queued.provisioning"]
     end
     subgraph planning["planning"]
         planning_idle["planning.idle"]
         planning_agent_running["planning.agent_running"]
     end
 
-    queued_idle ==>|begin_planning| planning_idle
+    queued_idle ==>|begin_provisioning| queued_provisioning
+    queued_provisioning ==>|provision_fork| planning_idle
     planning_idle ==>|dispatch_planning| planning_agent_running
 ```
 
@@ -355,26 +354,27 @@ flowchart TB
 
 How provisioning failures are recovered, and whether the `approve-scope` and `provision` commands stay.
 
-**Decision.** `approve-scope` and `provision` are retired. The `provisioning_attempts` budget and `exhaust_provisioning_attempts` are removed; a human parks explicitly. `close_planning` no longer leaves `provisioning.idle`. Exhausting `operation_launch` waits for a human and does not park. A definite failure reported by the provisioning workflow waits for a human at once; a failure that is not definite is launched again within `operation_launch`; a refusal before any effect is neither.
+**Decision.** `approve-scope` and `provision` are retired. The `provisioning_attempts` budget and `exhaust_provisioning_attempts` are removed; a human parks explicitly. The controller provisions the fork itself in `queued.provisioning`, before planning. A temporary failure is tried again by the next pass within `fork_provisioning`; exhausting it waits for a human and does not park. A definite failure waits for a human at once. The wait is `queued.waiting_human`: there is no provisioning phase.
 
 ```mermaid
 flowchart TB
-    subgraph provisioning["provisioning"]
-        provisioning_idle["provisioning.idle"]
-        provisioning_waiting_human["provisioning.waiting_human"]
+    subgraph queued["queued"]
+        queued_idle["queued.idle"]
+        queued_provisioning["queued.provisioning"]
+        queued_waiting_human["queued.waiting_human"]
     end
-    subgraph development["development"]
-        development_fix_needed["development.fix_needed"]
+    subgraph planning["planning"]
+        planning_idle["planning.idle"]
     end
     subgraph parked["parked"]
         parked_idle["parked.idle"]
     end
 
-    provisioning_idle -->|start_operation| provisioning_idle
-    provisioning_idle -->|require_provisioning_intervention| provisioning_waiting_human
-    provisioning_waiting_human ==>|resume_provisioning<br/>/upstreaming resume| provisioning_idle
-    provisioning_waiting_human ==>|park_contribution<br/>/upstreaming park| parked_idle
-    provisioning_idle -->|confirm_provisioning| development_fix_needed
+    queued_provisioning -->|provision_fork| planning_idle
+    queued_provisioning -->|record_provisioning_failure| queued_provisioning
+    queued_provisioning -->|require_provisioning_intervention| queued_waiting_human
+    queued_waiting_human ==>|resume_provisioning<br/>/upstreaming resume| queued_idle
+    queued_waiting_human ==>|park_contribution<br/>/upstreaming park| parked_idle
 ```
 
 ### 16. Upstream revision outcomes
@@ -422,13 +422,13 @@ flowchart TB
     subgraph planning["planning"]
         planning_agent_running["planning.agent_running"]
     end
-    subgraph provisioning["provisioning"]
-        provisioning_idle["provisioning.idle"]
+    subgraph development["development"]
+        development_fix_needed["development.fix_needed"]
     end
 
     parked_idle ==>|abandon<br/>/upstreaming abandon| closed_idle
     parked_idle ==>|restart_generation<br/>/upstreaming refresh| queued_idle
-    planning_agent_running -->|admit_development| provisioning_idle
+    planning_agent_running -->|admit_development| development_fix_needed
 ```
 
 ### 18. Observations and outcomes without verbs
@@ -522,15 +522,15 @@ flowchart TB
 
 Which rows bump the revision.
 
-**Decision.** One rule: revision +1 on every transition that invalidates requested or approved work, and on every resume, flags included. No other row bumps; `confirm_provisioning` lost its bump. `python -m lifecycle check` enforces the rule on every row.
+**Decision.** One rule: revision +1 on every transition that invalidates requested or approved work, and on every resume, flags included. No other row bumps; `provision_fork` has no bump. `python -m lifecycle check` enforces the rule on every row.
 
 ```mermaid
 flowchart TB
-    subgraph provisioning["provisioning"]
-        provisioning_idle["provisioning.idle"]
+    subgraph queued["queued"]
+        queued_provisioning["queued.provisioning"]
     end
-    subgraph development["development"]
-        development_fix_needed["development.fix_needed"]
+    subgraph planning["planning"]
+        planning_idle["planning.idle"]
     end
     subgraph handoff["handoff"]
         handoff_building_upstream_branch["handoff.building_upstream_branch"]
@@ -541,7 +541,7 @@ flowchart TB
         release_wait_waiting_human["release_wait.waiting_human"]
     end
 
-    provisioning_idle ==>|confirm_provisioning| development_fix_needed
+    queued_provisioning ==>|provision_fork| planning_idle
     handoff_building_upstream_branch -->|exhaust_upstream_branch_retries| handoff_waiting_human
     handoff_waiting_human ==>|resume_upstream_branch<br/>/upstreaming resume| handoff_building_upstream_branch
     release_wait_idle -->|require_release_intervention| release_wait_waiting_human
@@ -611,12 +611,12 @@ flowchart TB
 
 Whether the two states in which a development task is due become one.
 
-**Decision.** One state, `development.fix_needed`: a development task is due. `confirm_provisioning` enters it. `request_repair` applies while a failing CI job is recorded for the head; `request_patch` applies otherwise. `development.idle` and its own exhaustion row are removed, also from the states that accept `refresh_planning`.
+**Decision.** One state, `development.fix_needed`: a development task is due. `admit_development` enters it. `request_repair` applies while a failing CI job is recorded for the head; `request_patch` applies otherwise. `development.idle` and its own exhaustion row are removed, also from the states that accept `refresh_planning`.
 
 ```mermaid
 flowchart TB
-    subgraph provisioning["provisioning"]
-        provisioning_idle["provisioning.idle"]
+    subgraph planning["planning"]
+        planning_agent_running["planning.agent_running"]
     end
     subgraph development["development"]
         development_fix_needed["development.fix_needed"]
@@ -624,7 +624,7 @@ flowchart TB
         development_waiting_human["development.waiting_human"]
     end
 
-    provisioning_idle ==>|confirm_provisioning| development_fix_needed
+    planning_agent_running ==>|admit_development| development_fix_needed
     development_fix_needed ==>|request_patch| development_agent_running
     development_fix_needed ==>|request_repair| development_agent_running
     development_fix_needed -->|exhaust_repair_attempts| development_waiting_human
@@ -682,12 +682,12 @@ Whether a resume needs quiescence, as `refresh_planning` does.
 
 ```mermaid
 flowchart TB
-    subgraph provisioning["provisioning"]
-        provisioning_idle["provisioning.idle"]
-        provisioning_idle_paused["provisioning.idle, paused=true"]
+    subgraph development["development"]
+        development_waiting_ci["development.waiting_ci"]
+        development_waiting_ci_paused["development.waiting_ci, paused=true"]
     end
 
-    provisioning_idle_paused ==>|resume_pause<br/>/upstreaming resume| provisioning_idle
+    development_waiting_ci_paused ==>|resume_pause<br/>/upstreaming resume| development_waiting_ci
 ```
 
 ### O5. Resume while paused in a human wait
@@ -832,8 +832,8 @@ flowchart TB
     subgraph planning["planning"]
         planning_agent_running["planning.agent_running"]
     end
-    subgraph provisioning["provisioning"]
-        provisioning_idle["provisioning.idle"]
+    subgraph development["development"]
+        development_fix_needed["development.fix_needed"]
     end
     subgraph parked["parked"]
         parked_idle["parked.idle"]
@@ -842,7 +842,7 @@ flowchart TB
         closed_idle["closed.idle"]
     end
 
-    planning_agent_running ==>|admit_development| provisioning_idle
+    planning_agent_running ==>|admit_development| development_fix_needed
     planning_agent_running -->|park_planning| parked_idle
     planning_agent_running ==>|close_planning| closed_idle
 ```
@@ -895,7 +895,7 @@ flowchart TB
 
 Whether `resume_ci` starts `interrupted_reruns` again for the head.
 
-**Decision.** It does, in both `development.waiting_human` and `handoff.waiting_human`. The rule has no exception: every exhaustion that leads to a human wait names its counter in `pending_human_action.counter`, and every resume from that wait starts exactly that counter again. This holds for the budgets spent on infrastructure failures too: `task_recovery`, `operation_launch`, `upstream_branch`, `submission_comment`, and `interrupted_reruns`. `require_provisioning_intervention` names `operation_launch` when that budget is the cause and no counter for its other causes. The check verifies the rule for every exhaustion and every resume.
+**Decision.** It does, in both `development.waiting_human` and `handoff.waiting_human`. The rule has no exception: every exhaustion that leads to a human wait names its counter in `pending_human_action.counter`, and every resume from that wait starts exactly that counter again. This holds for the budgets spent on infrastructure failures too: `task_recovery`, `operation_launch`, `upstream_branch`, `submission_comment`, and `interrupted_reruns`. `require_provisioning_intervention` names `fork_provisioning` when that budget is the cause and no counter for its other causes. The check verifies the rule for every exhaustion and every resume.
 
 ```mermaid
 flowchart TB
@@ -1127,17 +1127,18 @@ flowchart TB
 
 ### O24. A proposal before the fork exists
 
-Whether a patch task can be requested before `confirm_provisioning`.
+Whether a patch task can be requested before the fork exists.
 
-**Decision.** It cannot. A patch task is requested only from `development.fix_needed`, which is entered after `confirm_provisioning`. The guard of `request_patch` is write admission only. The checks on `scope_paths` and `scope_coverage_complete` are a guard of `admit_development`, so an incomplete patch scope is refused before a fork is provisioned. No patch task runs without a fork to push to, and a stop clears the requested task, so a Result that arrives after it is not folded.
+**Decision.** It cannot. The fork and the development branch exist before planning: `provision_fork` is the only row that leaves the request for planning, and every state from planning on requires the fork. A patch task is requested only from `development.fix_needed`, which is entered by `admit_development`. The guard of `request_patch` is write admission only. The checks on `scope_paths` and `scope_coverage_complete` are a guard of `admit_development`, so an incomplete patch scope is refused before a patch task is due. A stop clears the requested task, so a Result that arrives after it is not folded.
 
 ```mermaid
 flowchart TB
-    subgraph planning["planning"]
-        planning_agent_running["planning.agent_running"]
+    subgraph queued["queued"]
+        queued_provisioning["queued.provisioning"]
     end
-    subgraph provisioning["provisioning"]
-        provisioning_idle["provisioning.idle"]
+    subgraph planning["planning"]
+        planning_idle["planning.idle"]
+        planning_agent_running["planning.agent_running"]
     end
     subgraph development["development"]
         development_fix_needed["development.fix_needed"]
@@ -1145,8 +1146,8 @@ flowchart TB
         development_fix_needed_paused["development.fix_needed, paused=true"]
     end
 
-    planning_agent_running ==>|admit_development| provisioning_idle
-    provisioning_idle -->|confirm_provisioning| development_fix_needed
+    queued_provisioning ==>|provision_fork| planning_idle
+    planning_agent_running -->|admit_development| development_fix_needed
     development_fix_needed ==>|request_patch| development_agent_running
     development_agent_running -->|pause<br/>/upstreaming pause| development_fix_needed_paused
 ```
@@ -1344,7 +1345,7 @@ flowchart TB
 
 Which rows of the table take the operation that opens the development PR of a pushed head (`dev_pr_create`) and the CI bootstrap (`dev_pr_update`), and what happens when its launches never return a verified receipt.
 
-**Decision.** Four rows in `development.waiting_ci` and its wait, with no new state, budget or record field. The controller records the intent and takes `launch_development_pr` in the same tick, and again for each launch after 300 seconds without a verified receipt, charging `operation_launch` (counted on the operation, shared with fork provisioning). A verified receipt with the exact readback takes `confirm_development_pr`, which records `fork.pr_number` without a revision bump; it is also taken while paused. Launches spent without one take `exhaust_development_pr_launches` to `development.waiting_human` with `development_pr_launch_exhausted`, and the operation is closed as failed and released so that `park`, `refresh` and the stale resume apply; `resume_ci` returns to `development.waiting_ci` with a new revision and starts `operation_launch` again, and `resume_development` excludes this pending action. The workflow and the reconciler accept an open development branch PR that carries this contribution's marker of any revision or head, so a PR a lost launch left is adopted. A planned operation of a paused contribution, or one that no longer matches the record, is closed as failed and released without a row, and a receipt outside `development.waiting_ci` closes it and keeps the state. While a `Development PR <operation id>` run is queued or in progress, or the run list is unreadable, the operation is neither launched again nor exhausted, for at most 1800 seconds after its last launch.
+**Decision.** Four rows in `development.waiting_ci` and its wait, with no new state, budget or record field. The controller records the intent and takes `launch_development_pr` in the same tick, and again for each launch after 300 seconds without a verified receipt, charging `operation_launch` (counted on the operation). A verified receipt with the exact readback takes `confirm_development_pr`, which records `fork.pr_number` without a revision bump; it is also taken while paused. Launches spent without one take `exhaust_development_pr_launches` to `development.waiting_human` with `development_pr_launch_exhausted`, and the operation is closed as failed and released so that `park`, `refresh` and the stale resume apply; `resume_ci` returns to `development.waiting_ci` with a new revision and starts `operation_launch` again, and `resume_development` excludes this pending action. The workflow and the reconciler accept an open development branch PR that carries this contribution's marker of any revision or head, so a PR a lost launch left is adopted. A planned operation of a paused contribution, or one that no longer matches the record, is closed as failed and released without a row, and a receipt outside `development.waiting_ci` closes it and keeps the state. While a `Development PR <operation id>` run is queued or in progress, or the run list is unreadable, the operation is neither launched again nor exhausted, for at most 1800 seconds after its last launch.
 
 ```mermaid
 flowchart TB
@@ -1365,31 +1366,31 @@ flowchart TB
 
 ### O34. Who records resolution evidence
 
-Who writes the resolution evidence record with which `/upstreaming resolve-operation` closes an open operation, given that the command cannot name a record a human has no way to write? Without a producer every resolution is refused, and since the provisioning wait after exhausted launches keeps its planned operation open, a stale (or paused and stale) wait has `park` and the stale resume fenced for good.
+Who writes the resolution evidence record with which `/upstreaming resolve-operation` closes an open operation, given that the command cannot name a record a human has no way to write? Without a producer every resolution is refused.
 
-**Decision.** The controller is the trusted producer. When it accepts `/upstreaming resolve-operation operation=<id> disposition=confirmed|failed|not-launched reason="..."` from an authorized actor on the tracking issue of the operation's contribution, it writes the `resolution` evidence record (`resolution-<operation id>-<comment id>`) from the authenticated command (actor, comment, issue, body digest, disposition, reason) and its own snapshot of the operation (kind, status, revision, launches, discoveries) and the contribution, in the same state commit as the `resolve_*` row; a refused resolution writes none. The guard checks that the record names the operation and states the disposition. The pipeline does not verify the human's statement: the evidence makes it auditable, and the reason is stored as bounded data and never rendered. The provisioning wait keeps its fence instead of closing the operation on exhaustion as `exhaust_development_pr_launches` does, because provisioning has no in-flight run hold and a lost receipt is not proof that nothing launched: a paused wait is left by resolving the operation, then `park` or `resume`. The entry and reminders of the wait, the next commands of a wait or pause with an open operation, and the reply to a command fenced in a wait or a pause name the exact resolution. A provisioning operation resolved `not-launched` or `confirmed` in `provisioning.idle` closes without a row, so the controller plans the intent again with a new id (`replan:<n>`, as the development PR operations do), each within its own `operation_launch`, and takes `require_provisioning_intervention` once the re-plans at one revision are spent.
+**Decision.** The controller is the trusted producer. When it accepts `/upstreaming resolve-operation operation=<id> disposition=confirmed|failed|not-launched reason="..."` from an authorized actor on the tracking issue of the operation's contribution, it writes the `resolution` evidence record (`resolution-<operation id>-<comment id>`) from the authenticated command (actor, comment, issue, body digest, disposition, reason) and its own snapshot of the operation (kind, status, revision, launches, discoveries) and the contribution, in the same state commit as the `resolve_*` row; a refused resolution writes none. The guard checks that the record names the operation and states the disposition. The pipeline does not verify the human's statement: the evidence makes it auditable, and the reason is stored as bounded data and never rendered. Fork provisioning is no operation, so its wait holds none open, and `park` and `resume` apply there at once.
 
 ```mermaid
 flowchart TB
-    subgraph provisioning["provisioning"]
-        provisioning_idle["provisioning.idle"]
-        provisioning_waiting_human["provisioning.waiting_human"]
+    subgraph development["development"]
+        development_waiting_ci["development.waiting_ci"]
+        development_waiting_human["development.waiting_human"]
     end
 
-    provisioning_idle ==>|require_provisioning_intervention| provisioning_waiting_human
-    provisioning_waiting_human -->|resume_provisioning<br/>/upstreaming resume| provisioning_idle
+    development_waiting_ci ==>|exhaust_development_pr_launches| development_waiting_human
 ```
 
 ### O35. When planning begins
 
-When does a request in `queued.idle` take `begin_planning`, and can it still be withdrawn while it waits for a worker slot?
+When does a request in `queued.idle` take `begin_provisioning`, when does planning begin, and can the request still be withdrawn while it waits?
 
-**Decision.** In the first tick that processes it while it is not paused, whether or not a worker slot is free, and never in the commit that allocates its task: `dispatch_planning` or `exhaust_task_total` is taken from `planning.idle` in a later tick, as decision 14 states (two transitions, written in two commits). A request that waits for a worker slot waits in `planning.idle`, where `withdraw_request` applies with the same guards as in `queued.idle` (intake label removed, no task requested, no plan, no fork), so removing the intake label still withdraws it. This completes decision 14.
+**Decision.** `begin_provisioning` is taken in the first tick that processes the bound request while it is not paused. A later pass creates the fork from `queued.provisioning`, and `provision_fork` leads to `planning.idle` whether or not a worker slot is free, never in the commit that allocates the task: `dispatch_planning` or `exhaust_task_total` is taken from `planning.idle` in a later tick, as decision 14 states. A request that waits for a worker slot waits in `planning.idle`, where `withdraw_request` applies with the same guards as before planning (intake label removed, no task requested, no plan, no refresh recorded), so removing the intake label still withdraws it; the fork it got is left as it is. This completes decision 14.
 
 ```mermaid
 flowchart TB
     subgraph queued["queued"]
         queued_idle["queued.idle"]
+        queued_provisioning["queued.provisioning"]
     end
     subgraph planning["planning"]
         planning_idle["planning.idle"]
@@ -1399,9 +1400,11 @@ flowchart TB
         closed_idle["closed.idle"]
     end
 
-    queued_idle ==>|begin_planning| planning_idle
+    queued_idle ==>|begin_provisioning| queued_provisioning
+    queued_provisioning -->|provision_fork| planning_idle
     planning_idle -->|dispatch_planning| planning_agent_running
     queued_idle -->|withdraw_request| closed_idle
+    queued_provisioning -->|withdraw_request| closed_idle
     planning_idle ==>|withdraw_request| closed_idle
 ```
 
@@ -1433,7 +1436,7 @@ flowchart TB
 
 What does a worker run asked for by `request_patch` or `request_repair` do?
 
-**Decision.** `request_repair` always asks for a repair (`development_repair`). `request_patch` asks for a repair when feedback is pending for the task to answer, and for a patch (`development_patch`) otherwise: it covers the first patch, the patch after a rejected proposal, and a repair driven only by review feedback. A refreshed plan that returns to the fork (`readmit_development`) with no failing CI job and no pending feedback has nothing to diagnose, so a patch against the new plan is the answer.
+**Decision.** `request_repair` always asks for a repair (`development_repair`). `request_patch` asks for a repair when feedback is pending for the task to answer, and for a patch (`development_patch`) otherwise: it covers the first patch, the patch after a rejected proposal, and a repair driven only by review feedback. A refreshed plan that returns to the fork (`admit_development` after a refresh) with no failing CI job and no pending feedback has nothing to diagnose, so a patch against the new plan is the answer.
 
 ```mermaid
 flowchart TB
@@ -1447,7 +1450,7 @@ flowchart TB
 
     development_fix_needed ==>|request_patch| development_agent_running
     development_fix_needed -->|request_repair| development_agent_running
-    planning_agent_running -->|readmit_development| development_fix_needed
+    planning_agent_running -->|admit_development| development_fix_needed
 ```
 
 ### O38. A command field its row does not read
@@ -1590,13 +1593,10 @@ flowchart TB
 
 How do the trusted workflows that write a contribution fork wait for each other?
 
-**Decision.** Fork Provisioning, Development PR and Handoff shared one concurrency group for every fork, with GitHub's single pending slot, so a second queued run cancelled the earlier queued one and a launch was lost until the controller launched it again. The group is now `porting-fork-writer-<fork>` with `queue: max`: the runs of one fork wait in the order they were launched and none is cancelled, and the runs of different forks do not wait for each other. The controller passes the fork of the operation as the `fork` input, and each workflow checks it against the committed state before it mints a token. No row, budget, or record field changes.
+**Decision.** Development PR and Handoff shared one concurrency group for every fork, with GitHub's single pending slot, so a second queued run cancelled the earlier queued one and a launch was lost until the controller launched it again. The group is now `porting-fork-writer-<fork>` with `queue: max`: the runs of one fork wait in the order they were launched and none is cancelled, and the runs of different forks do not wait for each other. The controller passes the fork of the operation as the `fork` input, and each workflow checks it against the committed state before it mints a token. The controller creates the fork and the development branch in its own run, before either workflow writes the fork. No row, budget, or record field changes.
 
 ```mermaid
 flowchart TB
-    subgraph provisioning["provisioning"]
-        provisioning_idle["provisioning.idle"]
-    end
     subgraph development["development"]
         development_waiting_ci["development.waiting_ci"]
     end
@@ -1604,7 +1604,6 @@ flowchart TB
         handoff_building_upstream_branch["handoff.building_upstream_branch"]
     end
 
-    provisioning_idle ==>|start_operation| provisioning_idle
     development_waiting_ci ==>|launch_development_pr| development_waiting_ci
     handoff_building_upstream_branch -->|retry_upstream_branch| handoff_building_upstream_branch
 ```
@@ -1641,11 +1640,8 @@ flowchart TB
         development_fix_needed["development.fix_needed"]
         development_agent_running["development.agent_running"]
     end
-    subgraph provisioning["provisioning"]
-        provisioning_idle["provisioning.idle"]
-    end
 
-    planning_agent_running ==>|admit_development| provisioning_idle
+    planning_agent_running ==>|admit_development| development_fix_needed
     development_fix_needed ==>|request_patch| development_agent_running
 ```
 
@@ -1692,7 +1688,7 @@ flowchart TB
 
 Whether the pipeline makes a new plan on its own after a stop or an exhausted budget.
 
-**Change.** It does not. Planning runs again only by `/upstreaming refresh`: `refresh_planning` keeps the fork and the development PR, and `restart_generation` starts a new generation after a park. A resume, however long the stop lasted, takes the normal resume row of its state, and an exhausted repair budget waits for a human (`exhaust_repair_attempts`). `lifecycle check` verifies that every row that records a refresh or leads to `queued.idle` is taken by that command. The planner of a refresh carries the history of everything before it.
+**Change.** It does not. Planning runs again only by `/upstreaming refresh`: `refresh_planning` keeps the fork and the development PR, and `restart_generation` starts a new generation after a park. A resume, however long the stop lasted, takes the normal resume row of its state, and an exhausted repair budget waits for a human (`exhaust_repair_attempts`). `lifecycle check` verifies that every row that records a refresh or leads to `queued.idle` from a state after the queued phase is taken by that command. The planner of a refresh carries the history of everything before it.
 
 ```mermaid
 flowchart TB
@@ -2000,8 +1996,8 @@ flowchart TB
     subgraph planning["planning"]
         planning_agent_running["planning.agent_running"]
     end
-    subgraph provisioning["provisioning"]
-        provisioning_idle["provisioning.idle"]
+    subgraph development["development"]
+        development_fix_needed["development.fix_needed"]
     end
     subgraph parked["parked"]
         parked_idle["parked.idle"]
@@ -2010,7 +2006,7 @@ flowchart TB
         closed_idle["closed.idle"]
     end
 
-    planning_agent_running -->|admit_development| provisioning_idle
+    planning_agent_running -->|admit_development| development_fix_needed
     planning_agent_running -->|park_planning| parked_idle
     planning_agent_running ==>|close_planning| closed_idle
 ```
@@ -2172,9 +2168,9 @@ flowchart TB
 
 ### The scope guard of a readmission
 
-Whether a refreshed develop plan whose patch scope is incomplete (coverage the scope omits, no admission class, or no scope paths) returns to the recorded fork. `readmit_development` had no scope guard, so such a plan was readmitted with `scope_coverage_complete` false, and the next repair task could change paths outside the admitted scope.
+Whether a refreshed develop plan whose patch scope is incomplete (coverage the scope omits, no admission class, or no scope paths) returns to the recorded fork.
 
-**Change.** No. `readmit_development` has the guard of `admit_development`: "the admitted scope names an admission class and 1 to 64 safe `scope_paths`, and a plan's own scope matches every path of its `path_coverage`". A refreshed plan whose scope is incomplete takes `reject_plan`, which charges `planning_attempts` and keeps the refresh, the fork, and any override, so a new planning run is due; once the attempts are spent `exhaust_planning_recovery` waits for a human, with reminders. The next complete plan returns to the recorded fork. An admission override keeps its reading on both rows. The check reports either admission without the guard. This completes O24 and decision 12: no patch task is requested without a checked scope, on a new fork or on the recorded one.
+**Change.** No. One row, `admit_development`, admits a first and a refreshed plan, with the guard "the admitted scope names an admission class and 1 to 64 safe `scope_paths`, and a plan's own scope matches every path of its `path_coverage`". A refreshed plan whose scope is incomplete takes `reject_plan`, which charges `planning_attempts` and keeps the refresh, the fork, and any override, so a new planning run is due; once the attempts are spent `exhaust_planning_recovery` waits for a human, with reminders. The next complete plan returns to the recorded fork. An admission override keeps its reading. The check reports an admission without the guard. This completes O24 and decision 12: no patch task is requested without a checked scope.
 
 ```mermaid
 flowchart TB
@@ -2186,7 +2182,7 @@ flowchart TB
         development_fix_needed["development.fix_needed"]
     end
 
-    planning_agent_running ==>|readmit_development| development_fix_needed
+    planning_agent_running ==>|admit_development| development_fix_needed
     planning_agent_running ==>|reject_plan| planning_idle
 ```
 
@@ -2441,55 +2437,62 @@ flowchart TB
 
 Where `operation_launch` is counted, how often a launch is repeated, and when its exhaustion is taken.
 
-**Change.** `operation_launch` is counted in `external_ids.launch_attempts` of the planned operation and started again by the resume that names it. A launch is repeated only 300 seconds (`LAUNCH_INTERVAL_SECONDS`) after the last one without a verified receipt; each provisioning launch needs available capacity, and a development PR launch (`launch_development_pr`) has no capacity guard. `require_provisioning_intervention` for exhausted launches is found once the last allowed launch is that old without a receipt, and its guard holds only while the contribution is not paused, so the first tick after the pause ends takes it (pending action `provisioning_launch_exhausted`, counter `operation_launch`). A failed provisioning operation (resolved `failed`, or a verified receipt that reports a definite failure) takes the row at once, also while paused, with `provisioning_operation_failed` and no counter.
+**Change.** `operation_launch` is counted in `external_ids.launch_attempts` of the planned operation and started again by the resume that names it. A launch is repeated only 300 seconds (`LAUNCH_INTERVAL_SECONDS`) after the last one without a verified receipt; a development PR launch (`launch_development_pr`) has no capacity guard. Fork provisioning is no operation: the controller does it in its own pass and counts the temporary failures in `budget.fork_provisioning` (`record_provisioning_failure`). `require_provisioning_intervention` is taken once that budget is exhausted (pending action `provisioning_exhausted`, counter `fork_provisioning`), or at once on a definite failure (`provisioning_failed`, no counter), and never while the contribution is paused.
 
 ```mermaid
 flowchart TB
-    subgraph provisioning["provisioning"]
-        provisioning_idle["provisioning.idle"]
-        provisioning_waiting_human["provisioning.waiting_human"]
+    subgraph development["development"]
+        development_waiting_ci["development.waiting_ci"]
+        development_waiting_human["development.waiting_human"]
+    end
+    subgraph queued["queued"]
+        queued_provisioning["queued.provisioning"]
+        queued_waiting_human["queued.waiting_human"]
     end
 
-    provisioning_idle -->|start_operation| provisioning_idle
-    provisioning_idle ==>|require_provisioning_intervention| provisioning_waiting_human
+    development_waiting_ci -->|launch_development_pr| development_waiting_ci
+    development_waiting_ci -->|exhaust_development_pr_launches| development_waiting_human
+    queued_provisioning -->|record_provisioning_failure| queued_provisioning
+    queued_provisioning ==>|require_provisioning_intervention| queued_waiting_human
 ```
 
 ### The resume of a provisioning wait
 
-What establishes "the prerequisite is corrected", and what the resume of exhausted launches relaunches.
+What establishes "the prerequisite is corrected", and where the resume leads.
 
-**Change.** The authorized human's `/upstreaming resume` is the statement that the prerequisite is corrected. The controller establishes it for every pending action the pipeline writes in `provisioning.waiting_human` (`provisioning_launch_exhausted` with `operation_launch`, `provisioning_operation_failed`, and `base_branch_unavailable` and `upstream_unavailable` with `source_reads` or no counter); any other pending action establishes nothing, so the resume is refused and `park` remains. After the resume of exhausted launches the same open planned operation is launched again from a count of zero at the new revision: the provisioning workflow accepts an operation of an earlier revision when the record names it as active, and its receipt carries the record's revision. A receipt of a launch before the resume carries the earlier revision and is not folded; the receipt of the relaunch, which adopts the fork, is.
+**Change.** The authorized human's `/upstreaming resume` is the statement that the prerequisite is corrected. The controller establishes it for every pending action the pipeline writes in `queued.waiting_human` (`provisioning_exhausted` with `fork_provisioning`, `provisioning_failed`, and `base_branch_unavailable` and `upstream_unavailable` with `source_reads` or no counter); any other pending action establishes nothing, so the resume is refused and `park` remains. The resume returns to `queued.idle` with a new revision and starts the named counter again; the next passes take `begin_provisioning` and try again, reusing a fork or a branch an earlier pass created.
 
 ```mermaid
 flowchart TB
-    subgraph provisioning["provisioning"]
-        provisioning_waiting_human["provisioning.waiting_human"]
-        provisioning_idle["provisioning.idle"]
+    subgraph queued["queued"]
+        queued_waiting_human["queued.waiting_human"]
+        queued_idle["queued.idle"]
+        queued_provisioning["queued.provisioning"]
     end
 
-    provisioning_waiting_human ==>|resume_provisioning<br/>/upstreaming resume| provisioning_idle
-    provisioning_idle -->|start_operation| provisioning_idle
+    queued_waiting_human ==>|resume_provisioning<br/>/upstreaming resume| queued_idle
+    queued_idle -->|begin_provisioning| queued_provisioning
 ```
 
-### A provisioning receipt that reports a failure or a refusal
+### The outcome of a provisioning pass
 
-Which provisioning receipts other than `provisioned` are folded, which of several is folded, and what a receipt or a confirmed resolution does in the provisioning wait.
+Which outcomes a provisioning pass reports, and what each does.
 
-**Change.** A verified receipt `failed` is a definite failure. It is folded only for a `planned` or `applying` `fork_provision` operation that the record names at its revision; for any other operation it is reported `failure not folded`. From `provisioning.idle` it takes `require_provisioning_intervention` (`provisioning_operation_failed`, no counter); in `provisioning.waiting_human` it closes and releases the operation and keeps the wait, with no event. `refused` and any other status are reported and never folded. Of several foldable receipts for one operation only the newest run's is folded; older ones are reported `superseded`, and a newer refusal does not hide an older foldable receipt. A `provisioned` receipt in the wait closes the operation as confirmed and keeps the wait. A human `resolve-operation disposition=confirmed` fires no row, because `confirm_provisioning` needs the receipt and its readback. This completes decision 15.
+**Change.** A pass reports one outcome for the one request it worked on: `provisioned`, `failed` (a definite failure with a closed code: the repository at the fork's name is not the approved fork, the development branch holds work the record does not name, the upstream changed, or GitHub refused a write) or `temporary` (a failed read, a write that got no definite answer, a fork GitHub has not finished creating, or an App token that could not be minted). The controller folds it only for a record in `queued.provisioning` at the revision and the base commit the outcome names, and `provisioned` only after its own read of the fork and the branch: `provisioned` takes `provision_fork`, `temporary` takes `record_provisioning_failure` or, once the budget is spent, `require_provisioning_intervention`, and `failed` takes `require_provisioning_intervention` at once. An outcome that matches no such record is reported and not folded. There is no operation and no receipt. This completes decision 15.
 
 ```mermaid
 flowchart TB
-    subgraph provisioning["provisioning"]
-        provisioning_idle["provisioning.idle"]
-        provisioning_waiting_human["provisioning.waiting_human"]
+    subgraph queued["queued"]
+        queued_provisioning["queued.provisioning"]
+        queued_waiting_human["queued.waiting_human"]
     end
-    subgraph development["development"]
-        development_fix_needed["development.fix_needed"]
+    subgraph planning["planning"]
+        planning_idle["planning.idle"]
     end
 
-    provisioning_idle ==>|require_provisioning_intervention| provisioning_waiting_human
-    provisioning_idle -->|confirm_provisioning| development_fix_needed
-    provisioning_waiting_human -->|resume_provisioning<br/>/upstreaming resume| provisioning_idle
+    queued_provisioning -->|provision_fork| planning_idle
+    queued_provisioning -->|record_provisioning_failure| queued_provisioning
+    queued_provisioning ==>|require_provisioning_intervention| queued_waiting_human
 ```
 
 ### The identity of a re-planned CI bootstrap
@@ -2600,8 +2603,8 @@ flowchart TB
         planning_idle["planning.idle"]
         planning_waiting_human["planning.waiting_human"]
     end
-    subgraph provisioning["provisioning"]
-        provisioning_idle["provisioning.idle"]
+    subgraph development["development"]
+        development_fix_needed["development.fix_needed"]
     end
     subgraph parked["parked"]
         parked_idle["parked.idle"]
@@ -2609,15 +2612,15 @@ flowchart TB
 
     planning_agent_running ==>|reject_plan| planning_idle
     planning_agent_running -->|exhaust_planning_recovery| planning_waiting_human
-    planning_agent_running -->|admit_development| provisioning_idle
+    planning_agent_running -->|admit_development| development_fix_needed
     planning_agent_running -->|park_planning| parked_idle
 ```
 
 ### The scope an admission records
 
-How the scope guard of the admissions is established, and which row writes `scope_coverage_complete`, which the reconciler wrote beside the row.
+How the scope guard of the admission is established, and which row writes `scope_coverage_complete`, which the reconciler wrote beside the row.
 
-**Change.** The guard "the admitted scope names an admission class and 1 to 64 safe `scope_paths`, and a plan's own scope matches every path of its `path_coverage`" is established by `plan_gate.scope_problem`; a plan without `path_coverage` is incomplete. Both admissions set `scope_coverage_complete` as an effect of the row, and `lifecycle check` reports an admission that does not. For an override the class and the paths are required and the coverage is recorded but does not refuse them. A record with `scope_coverage_complete` false gives its repair and revision task `legacy_scope_extension`, under which the scope check made after the push admits only exact, safe, additional paths.
+**Change.** The guard "the admitted scope names an admission class and 1 to 64 safe `scope_paths`, and a plan's own scope matches every path of its `path_coverage`" is established by `plan_gate.scope_problem`; a plan without `path_coverage` is incomplete. The admission sets `scope_coverage_complete` as an effect of the row, and `lifecycle check` reports an admission that does not. For an override the class and the paths are required and the coverage is recorded but does not refuse them. A record with `scope_coverage_complete` false gives its repair and revision task `legacy_scope_extension`, under which the scope check made after the push admits only exact, safe, additional paths.
 
 ```mermaid
 flowchart TB
@@ -2625,15 +2628,11 @@ flowchart TB
         planning_agent_running["planning.agent_running"]
         planning_idle["planning.idle"]
     end
-    subgraph provisioning["provisioning"]
-        provisioning_idle["provisioning.idle"]
-    end
     subgraph development["development"]
         development_fix_needed["development.fix_needed"]
     end
 
-    planning_agent_running ==>|admit_development| provisioning_idle
-    planning_agent_running ==>|readmit_development| development_fix_needed
+    planning_agent_running ==>|admit_development| development_fix_needed
     planning_agent_running -->|reject_plan| planning_idle
 ```
 
@@ -3139,7 +3138,7 @@ flowchart TB
 
 What still runs while a contribution is paused (the owner's decision D2 of 2026-11-24).
 
-**Change.** While paused, observations and receipts still converge, but no new outward work starts and no observation moves the record to its next state; the resume takes that step. The mask of the flag (`lifecycle.masked_while_paused`) refuses, besides the commands other than the stops, the tick rows and the Result rows other than `record_late_effect`, an observation that would move the record to another state (but one that ends the contribution), bump the revision, or charge a budget; it is read again after the resume. An observation that keeps the state and the revision is folded and saved. A head pushed during the pause, CI that fails or passes, and actionable review feedback are therefore recorded by the first observation after the resume. The owner decided on 2026-11-24 (option B) that the one exception is the receipt of an operation launched before the pause: its row (trigger `operation`) is never masked and completes its transition even when it moves the state (a development PR confirmed in `development.agent_running`, a fork provisioned, a clean head confirmed) or bumps the revision, because the effect it reports already happened and leaving it open would fence `park` and the stale resume; nothing new starts with it. The development PR and `ci_rerun` operations a pause finds launched are therefore held, and launched no more, for the time their run needs (`controller.DEV_PR_RUN_SECONDS`, `handoff.RUN_SECONDS` for the rerun in `handoff.waiting_ci`) before the controller closes them as failed; one planned and never launched is closed at once. The revision a resume names is the revision the pause saw unless a stop or a receipt changed it.
+**Change.** While paused, observations and receipts still converge, but no new outward work starts and no observation moves the record to its next state; the resume takes that step. The mask of the flag (`lifecycle.masked_while_paused`) refuses, besides the commands other than the stops, the tick rows and the Result rows other than `record_late_effect`, an observation that would move the record to another state (but one that ends the contribution), bump the revision, or charge a budget; it is read again after the resume. An observation that keeps the state and the revision is folded and saved. A head pushed during the pause, CI that fails or passes, and actionable review feedback are therefore recorded by the first observation after the resume. The owner decided on 2026-11-24 (option B) that the one exception is the receipt of an operation launched before the pause: its row (trigger `operation`) is never masked and completes its transition even when it moves the state (a development PR confirmed in `development.agent_running`, a clean head confirmed) or bumps the revision, because the effect it reports already happened and leaving it open would fence `park` and the stale resume; nothing new starts with it. The development PR and `ci_rerun` operations a pause finds launched are therefore held, and launched no more, for the time their run needs (`controller.DEV_PR_RUN_SECONDS`, `handoff.RUN_SECONDS` for the rerun in `handoff.waiting_ci`) before the controller closes them as failed; one planned and never launched is closed at once. The revision a resume names is the revision the pause saw unless a stop or a receipt changed it.
 
 ```mermaid
 flowchart TB

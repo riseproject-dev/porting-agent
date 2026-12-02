@@ -20,10 +20,11 @@ import schemas
 import state
 from common import CONTROL_REPO
 
-# The pending action of a provisioning operation that failed (`controller`).
-PROVISIONING_FAILED = "provisioning_operation_failed"
-# The pending action of the provisioning wait after exhausted launches.
-LAUNCH_EXHAUSTED = "provisioning_launch_exhausted"
+# The pending action of a provisioning pass that failed definitely (`controller`).
+PROVISIONING_FAILED = lifecycle.PROVISIONING_FAILED
+# The pending action of the provisioning wait after temporary failures spent
+# `fork_provisioning`.
+PROVISIONING_EXHAUSTED = lifecycle.PROVISIONING_EXHAUSTED
 _OPERATION_ID = r"op-[0-9a-f]{24}"
 
 
@@ -245,66 +246,61 @@ def _resolve_template(operation: str, disposition: str) -> str:
             'reason="..."`')
 
 
-def _provisioning_launch_guidance(details: dict) -> str:
-    """What a human does once the launches of the planned provisioning
-    operation are spent without a receipt: the operation stays open, and it
-    fences `park` until it is resolved. Once no open operation is named (a
-    resolution or a receipt closed it, or the re-plans of the intent are
-    spent), `park` applies. Only trusted values are named: the operation id
-    and the launch or re-plan count; no workflow log text."""
-    operation = details.get("operation")
-    named = isinstance(operation, str) and re.fullmatch(_OPERATION_ID, operation)
-    runs = (f"the `Fork Provisioning {operation}` runs" if named
-            else "the `Fork Provisioning` runs of the operation")
-    launches, replans = details.get("launches"), details.get("replans")
-    spent = (f" after {launches} launches" if isinstance(launches, int)
-             and not isinstance(launches, bool) else
-             f" after {replans} re-plans at this revision" if isinstance(replans, int)
-             and not isinstance(replans, bool) else "")
-    text = (f"The provisioning operation got no receipt{spent}. Read {runs} of the control "
-            "repository and correct the cause, then post `/upstreaming resume`.")
-    if named:
-        text += (" To park, first close the operation: "
-                 f"{_resolve_template(operation, 'not-launched')} when no run did anything, "
-                 "`disposition=failed` when a run failed.")
-    else:
-        # No open operation fences the wait: `park` applies.
-        text += " To stop instead, post `/upstreaming park`."
-    return text
+# What failed temporarily in a provisioning pass, for each closed code: fixed
+# sentences, never text from the pass.
+PROVISIONING_TEMPORARY_GUIDANCE = {
+    "token": "An App token of the fork organization could not be minted.",
+    "read": "GitHub could not be read.",
+    "unconfirmed": "A write to GitHub got no definite answer, or the new fork did not answer "
+                   "in time.",
+    "readback": "The fork or its development branch could not be read back.",
+    "error": "The provisioning pass ended with an unexpected error.",
+}
 
 
-# What a human corrects for each closed failure code a provisioning receipt
-# reports: fixed sentences, never text from the receipt.
+def _provisioning_exhausted_guidance(details: dict) -> str:
+    """What a human does once the temporary failures of the provisioning
+    pass spent `fork_provisioning`. Only trusted values are named: the count
+    and the closed code of the last failure; no workflow log text."""
+    attempts = details.get("attempts")
+    spent = (f" {attempts} times" if isinstance(attempts, int)
+             and not isinstance(attempts, bool) else " repeatedly")
+    failure = details.get("failure")
+    cause = PROVISIONING_TEMPORARY_GUIDANCE.get(failure if isinstance(failure, str) else "", "")
+    return (f"The controller could not set up the fork{spent}."
+            + (f" Last cause: {cause}" if cause else "")
+            + " Read the latest `Controller` runs of the control repository and correct the "
+            "cause, then post `/upstreaming resume`. To stop instead, post `/upstreaming park`.")
+
+
+# What a human corrects for each closed failure code a provisioning pass
+# reports: fixed sentences, never text from the pass.
 PROVISIONING_FAILURE_GUIDANCE = {
     "source_changed": "The upstream repository or its base commit no longer has the identity "
-                      "the plan approved.",
-    "fork_mismatch": "The fork under `riseproject-upstreaming` is not the approved upstream's fork, "
+                      "the request is bound to.",
+    "fork_mismatch": "The fork under `riseproject-upstreaming` is not the bound upstream's fork, "
                      "changed identity, or disappeared after it was recorded.",
     "branch_conflict": "The contribution's development branch on the fork holds work the pipeline did not record, or "
-                       "is gone, or its development PR base branch is not at the frozen base; "
-                       "the pipeline never resets them.",
+                       "is gone; the pipeline never resets it.",
     "settings": "The fork's Actions settings could not be set to read-only CI, or its workflows "
                 "stay unregistered.",
     "workflows": "The fork's inherited workflows could not be inventoried or read within the "
                  "bounded setup scan.",
     "write_refused": "GitHub refused a write of the provisioning App to the fork.",
-    "other": "The provisioning workflow failed definitely for another reason.",
+    "other": "The provisioning pass failed definitely for another reason.",
 }
 
 
 def _provisioning_failure_guidance(details: dict) -> str:
-    """What a human does once the provisioning workflow reported a definite
-    failure. Only trusted values are named: the operation id and the closed
-    failure code; never the receipt's reason or workflow log text."""
-    operation = details.get("operation")
-    named = isinstance(operation, str) and re.fullmatch(r"op-[0-9a-f]{24}", operation)
-    run = (f"the `Fork Provisioning {operation}` run" if named
-           else "the `Fork Provisioning` run of the operation")
+    """What a human does once the provisioning pass reported a definite
+    failure. Only the closed failure code is named; never the pass's own
+    reason or workflow log text."""
     failure = details.get("failure")
-    cause = PROVISIONING_FAILURE_GUIDANCE.get(failure if isinstance(failure, str) else "",
-                                              PROVISIONING_FAILURE_GUIDANCE["other"])
-    return (f"{cause} Read {run} of the control repository, correct the cause, then post "
-            "`/upstreaming resume`, or `/upstreaming park`.")
+    # A reminder repeats the wait and carries no code: it names no cause.
+    cause = "" if failure is None else PROVISIONING_FAILURE_GUIDANCE.get(
+        failure if isinstance(failure, str) else "", PROVISIONING_FAILURE_GUIDANCE["other"]) + " "
+    return (f"{cause}Read the `Controller` run of the control repository that reported the "
+            "failure, correct the cause, then post `/upstreaming resume`, or `/upstreaming park`.")
 
 
 def _observed(event: dict) -> str:
@@ -361,12 +357,12 @@ def _observed(event: dict) -> str:
             and details.get("pending_human_action") in (lifecycle.DEVELOPMENT_PR_LAUNCH_EXHAUSTED,
                                                         lifecycle.DEVELOPMENT_PR_NOT_OPENED)):
         parts.append(_development_pr_guidance(details))
-    if (kind == "require_provisioning_intervention"
-            and ("launches" in details or "replans" in details)
-            and not details.get("failure")) or (
-            kind == "record_reminder" and details.get("pending_human_action") == LAUNCH_EXHAUSTED):
-        parts.append(_provisioning_launch_guidance(details))
-    if (kind == "require_provisioning_intervention" and details.get("failure")) or (
+    if (kind == "require_provisioning_intervention" and "attempts" in details) or (
+            kind == "record_reminder"
+            and details.get("pending_human_action") == PROVISIONING_EXHAUSTED):
+        parts.append(_provisioning_exhausted_guidance(details))
+    if (kind == "require_provisioning_intervention" and details.get("failure")
+            and "attempts" not in details) or (
             kind == "record_reminder"
             and details.get("pending_human_action") == PROVISIONING_FAILED):
         parts.append(_provisioning_failure_guidance(details))
@@ -760,14 +756,14 @@ PENDING_ENTRIES = {
     "answer_question": ("The agent needs a decision before it can continue.",
                         "Answer in a comment on this issue, then post {resume}."),
     PROVISIONING_FAILED: ("Setting up the fork failed.",
-                          "Read the `Fork Provisioning` run, fix the cause, then post {resume}, or {park} to stop."),
-    LAUNCH_EXHAUSTED: ("Setting up the fork got no result.",
-                       "Read the `Fork Provisioning` runs, fix the cause, then post {resume}."),
+                          "Read the `Controller` run, fix the cause, then post {resume}, or {park} to stop."),
+    PROVISIONING_EXHAUSTED: ("Setting up the fork kept failing.",
+                             "Read the `Controller` runs, fix the cause, then post {resume}, or {park} to stop."),
 }
 # The same, by the state of a wait the pending action does not name.
 WAIT_ENTRIES = {
     "planning.waiting_human": "Planning stopped.",
-    "provisioning.waiting_human": "Setting up the fork stopped.",
+    "queued.waiting_human": "Setting up the fork stopped.",
     "development.waiting_human": "Development stopped.",
     "handoff.waiting_human": "Preparing the upstream submission stopped.",
     "upstream_review.waiting_human": "The upstream PR needs a person.",
@@ -1125,11 +1121,14 @@ def _entry(event: dict, record: dict) -> tuple[str, str, list[str], str | None]:
         if clash:
             what, action, bullets = clash[0], clash[1], list(clash[2])
         elif kind == "require_provisioning_intervention" and details.get("failure"):
-            bullets.append(PROVISIONING_FAILURE_GUIDANCE.get(
-                details["failure"] if isinstance(details["failure"], str) else "",
-                PROVISIONING_FAILURE_GUIDANCE["other"]))
+            failure = details["failure"] if isinstance(details["failure"], str) else ""
+            bullets.append(
+                PROVISIONING_TEMPORARY_GUIDANCE.get(failure, PROVISIONING_TEMPORARY_GUIDANCE["error"])
+                if pending == PROVISIONING_EXHAUSTED
+                else PROVISIONING_FAILURE_GUIDANCE.get(failure,
+                                                       PROVISIONING_FAILURE_GUIDANCE["other"]))
         if not details.get("failure") and not asked:
-            # A provisioning receipt's own text is never shown: its code is.
+            # A provisioning pass's own text is never shown: its code is.
             bullets += _facts(details, record)
         operation = record.get("active_operation_id")
         if isinstance(operation, str) and re.fullmatch(_OPERATION_ID, operation):

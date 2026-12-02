@@ -87,7 +87,7 @@ class TestAgentWorkflowContracts(unittest.TestCase):
             "body": contribution["tracking_issue"]["description"],
             "labels": [{"name": "upstreaming-request"}],
         }
-        def tick(record):
+        def tick(record, provisions=None):
             return controller.tick(
                 contributions={"c": record},
                 operations={operation["operation_id"]: operation},
@@ -98,15 +98,32 @@ class TestAgentWorkflowContracts(unittest.TestCase):
                     now=datetime.fromisoformat("2026-11-22T02:30:00+00:00"),
                     pressure=capacity.Pressure(ok=True),
                     tracking_issues={1: issue},
+                    provisions=provisions or {},
                 ),
             )
 
-        # Planning begins in a tick of its own; its task is selected in the next.
+        # Provisioning begins in a tick of its own; no task is requested
+        # before the fork exists.
         begun = tick(contribution)
         self.assertEqual(begun.requested_effects, [])
         contribution = [r for k, r in begun.staged if k == "contributions"][-1]
-        self.assertEqual((contribution["phase"], contribution["activity"]), ("planning", "idle"))
-        result = tick(contribution)
+        self.assertEqual((contribution["phase"], contribution["activity"]),
+                         ("queued", "provisioning"))
+        waiting = tick(contribution)
+        self.assertEqual((waiting.requested_effects, waiting.report["selected"]), ([], []))
+        # The pass of the next run creates the fork; its outcome, with the
+        # controller's own read of the fork and the branch, is folded, and
+        # the planning task is selected in that tick.
+        up = contribution["upstream"]
+        fork = "riseproject-upstreaming/ciso8601"
+        result = tick(contribution, {contribution["contribution_id"]: {
+            "contribution_id": contribution["contribution_id"],
+            "revision": contribution["revision"], "base_sha": up["base_sha"],
+            "status": "provisioned", "failure": None, "run_id": "1",
+            "read": {"repository_id": 99, "name": fork, "parent_id": up["repository_id"],
+                     "head_sha": up["base_sha"]}}})
+        self.assertEqual([r["kind"] for k, r in result.staged if k == "events"][0],
+                         "provision_fork")
         self.assertEqual(
             result.report["selected"],
             [{"contribution": "closeio--ciso8601/1", "task": "planning"}],
@@ -202,7 +219,7 @@ class TestPlannerSecurityAndContinuation(unittest.TestCase):
             self.assertEqual(token["with"]["permission-actions"], "write")
             self.assertIn("gh workflow run controller.yml", str(continuation))
 
-    def test_controller_has_artifact_and_schedule_fallback_without_destination_write(self):
+    def test_controller_has_artifact_and_schedule_fallback_and_scoped_destination_write(self):
         controller_text = (WORKFLOWS / "controller.yml").read_text()
         controller_workflow = workflow("controller.yml")
         triggers = controller_workflow.get("on", controller_workflow.get(True))
@@ -212,7 +229,6 @@ class TestPlannerSecurityAndContinuation(unittest.TestCase):
                 "Planner",
                 "Worker",
                 "Reproduction Image",
-                "Fork Provisioning",
                 "Development PR",
                 "Handoff",
             },
@@ -222,8 +238,26 @@ class TestPlannerSecurityAndContinuation(unittest.TestCase):
         self.assertIn("scripts/artifact_index.sh porting-publication", controller_text)
         self.assertIn('gh workflow run "$workflow"', controller_text)
         self.assertNotIn("dispatcher", controller_text)
-        self.assertNotIn("RISEPROJECT_UPSTREAMING_APP_PRIVATE_KEY", controller_text)
-        self.assertNotIn("RISEPROJECT_UPSTREAMING_APP_CLIENT_ID", controller_text)
+        # No workflow provisions the fork: the reconcile job does, with the
+        # two App tokens it mints (each retried once) and no other token.
+        self.assertFalse((WORKFLOWS / "provision.yml").exists())
+        self.assertNotIn("provision.yml", controller_text)
+        self.assertEqual(controller_text.count("secrets.RISEPROJECT_UPSTREAMING_APP_PRIVATE_KEY"), 4)
+        steps = controller_workflow["jobs"]["reconcile"]["steps"]
+        writers = {step["name"]: step["env"] for step in steps
+                   if any(name.startswith("UPSTREAMING_") and name.endswith("_TOKEN")
+                          for name in step.get("env", {}))}
+        self.assertEqual(writers, {
+            "Create the fork and wait until it answers": {
+                "GH_TOKEN": "${{ steps.read-token.outputs.token || steps.read-token-retry.outputs.token }}",
+                "UPSTREAMING_CREATION_TOKEN": "${{ steps.creation-token.outputs.token || steps.creation-token-retry.outputs.token }}"},
+            "Set up the fork and create the development branch": {
+                "GH_TOKEN": "${{ steps.read-token.outputs.token || steps.read-token-retry.outputs.token }}",
+                "UPSTREAMING_FORK_TOKEN": "${{ steps.fork-token.outputs.token || steps.fork-token-retry.outputs.token }}"},
+        })
+        for env in writers.values():
+            self.assertNotIn("github.token", str(env))
+            self.assertNotIn("GITHUB_TOKEN", str(env))
 
 
 if __name__ == "__main__":

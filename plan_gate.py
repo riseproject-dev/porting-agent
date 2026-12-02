@@ -244,7 +244,7 @@ def scope_problem(decision: dict, *, admission_class: str | None,
     reconciler asserts the fact "the admitted scope names an admission
     class and 1 to 64 safe `scope_paths`, and a plan's own scope matches
     every path of its `path_coverage`" (``lifecycle.PATCH_SCOPE_COMPLETE``)
-    of ``admit_development`` and ``readmit_development`` from this: with
+    of ``admit_development`` from this: with
     ``coverage`` for a plan's own scope, without it for an admission
     override, whose coverage is recorded but does not refuse it."""
     if not isinstance(admission_class, str) or not admission_class:

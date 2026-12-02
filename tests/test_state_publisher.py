@@ -283,7 +283,6 @@ class TestStateDiff(unittest.TestCase):
         for key in (
             "requested_effects",
             "task_launches",
-            "provision_requests",
             "dev_pr_requests",
         ):
             self.assertEqual(report[key], [], key)

@@ -1,6 +1,9 @@
 # SPDX-FileCopyrightText: 2026 The RISE Project
 # SPDX-License-Identifier: MIT
-# Trusted lifecycle reconciliation. No model or destination credential is used.
+# Trusted lifecycle reconciliation. No model credential is used. The
+# reconcile job also creates the fork and the development branch of a request
+# before its planning, with two tokens of the fork organization's App: one
+# that can only create a repository there, and one restricted to the one fork.
 name: Controller
 
 on:
@@ -28,7 +31,6 @@ on:
       - Planner
       - Worker
       - Reproduction Image
-      - Fork Provisioning
       - Development PR
       - Handoff
     types: [completed]
@@ -289,36 +291,6 @@ jobs:
           done
           # An inventory missing a run listing is not an inventory.
           [ "$listed" = true ] || rm -f publications/.inventory publications/.listed-at
-      - name: Observe the provisioning runs still in flight
-        env:
-          GH_TOKEN: ${{ steps.read-token.outputs.token || steps.read-token-retry.outputs.token }}
-        run: |
-          set -euo pipefail
-          # Read before the receipts: a run that completes in between is seen
-          # in flight or as a receipt, never as neither. The listing lags, so
-          # the collector of the receipts also adds a run it finds by its
-          # artifact and a direct read that has not completed. Without the list the
-          # controller holds a launched provisioning operation as possibly
-          # in flight.
-          if gh api "/repos/$GITHUB_REPOSITORY/actions/workflows/provision.yml/runs?branch=main&event=workflow_dispatch&per_page=100" \
-            --jq '[.workflow_runs[] | select(.status != "completed") | {id, status, title: .display_title}]' > provision-runs.tmp; then
-            mv provision-runs.tmp provision-runs.json
-          else
-            rm -f provision-runs.tmp provision-runs.json
-            echo "provisioning run inventory unavailable this tick" >&2
-          fi
-      - name: Collect trusted provisioning receipts
-        env:
-          GH_TOKEN: ${{ steps.read-token.outputs.token || steps.read-token-retry.outputs.token }}
-        run: |
-          set -euo pipefail
-          # A failure receipt has nothing to read back: only runs of the
-          # workflow on main that the controller dispatched are collected.
-          # Driven by the artifact index, each run confirmed by a direct
-          # read; a run with an artifact that has not completed is added to
-          # the in-flight inventory the previous step wrote.
-          scripts/collect_receipts.sh porting-provisioning provisions \
-            --in-flight provision-runs.json .github/workflows/provision.yml
       - name: Observe the development PR runs still in flight
         env:
           GH_TOKEN: ${{ steps.read-token.outputs.token || steps.read-token-retry.outputs.token }}
@@ -377,6 +349,117 @@ jobs:
           set -euo pipefail
           scripts/collect_receipts.sh porting-handoff handoffs \
             --in-flight handoff-runs.json .github/workflows/handoff.yml
+      # The controller creates the fork and the development branch of one
+      # request in `queued.provisioning` itself, before its planning
+      # (`fork_setup`). Each step ends the pass with an outcome the reconcile
+      # step folds: `provisioned`, a definite failure, or a temporary one. No
+      # step fails the job, and a token that could not be minted is a
+      # temporary failure, never replaced by another token.
+      - name: Select the request whose fork is due
+        id: provision
+        if: steps.policy.outputs.read_only == 'false'
+        env:
+          GH_TOKEN: ${{ steps.read-token.outputs.token || steps.read-token-retry.outputs.token }}
+        run: uv run --locked python -m fork_setup select --dir provisioning
+      - name: Mint a creation-only token for the fork organization
+        id: creation-token
+        if: steps.provision.outputs.proceed == 'true' && steps.provision.outputs.create == 'true'
+        uses: actions/create-github-app-token@64ab729a6294000f5aa4a4bc0b73d1f32bc45510 # v3.3.0
+        # A failed mint is retried once, and made visible; the workflow
+        # token is never used in its place.
+        continue-on-error: true
+        env:
+          # The pinned action's generic permission-input parser supports this
+          # new App permission even though its static action.yml predates it.
+          INPUT_PERMISSION-REPOSITORY-CREATION: write
+        with:
+          client-id: ${{ vars.RISEPROJECT_UPSTREAMING_APP_CLIENT_ID }}
+          private-key: ${{ secrets.RISEPROJECT_UPSTREAMING_APP_PRIVATE_KEY }}
+          owner: riseproject-upstreaming
+          permission-contents: read
+      - name: Second attempt of Mint a creation-only token for the fork organization
+        id: creation-token-retry
+        if: steps.provision.outputs.proceed == 'true' && steps.provision.outputs.create == 'true' && steps.creation-token.outcome == 'failure'
+        uses: actions/create-github-app-token@64ab729a6294000f5aa4a4bc0b73d1f32bc45510 # v3.3.0
+        # A second failure does not fail the controller: the step that needs
+        # the token finds none and reports a temporary failure of the
+        # provisioning, which is charged and tried again by a later run.
+        continue-on-error: true
+        env:
+          # The pinned action's generic permission-input parser supports this
+          # new App permission even though its static action.yml predates it.
+          INPUT_PERMISSION-REPOSITORY-CREATION: write
+        with:
+          client-id: ${{ vars.RISEPROJECT_UPSTREAMING_APP_CLIENT_ID }}
+          private-key: ${{ secrets.RISEPROJECT_UPSTREAMING_APP_PRIVATE_KEY }}
+          owner: riseproject-upstreaming
+          permission-contents: read
+      - name: Report the App token mint for creation-token
+        if: always() && steps.creation-token.outcome == 'failure'
+        env:
+          RETRY: ${{ steps.creation-token-retry.outcome }}
+        run: |
+          if [ "$RETRY" = success ]; then
+            echo "::warning title=App token::minting the creation-token token failed once and the retry succeeded"
+          else
+            echo "::error title=App token::minting the creation-token installation token of the fork organization's App failed twice; the fork is not created in this run, and the workflow token is never used in its place"
+          fi
+      - name: Create the fork and wait until it answers
+        id: fork
+        if: steps.provision.outputs.proceed == 'true' && steps.provision.outputs.create == 'true'
+        env:
+          GH_TOKEN: ${{ steps.read-token.outputs.token || steps.read-token-retry.outputs.token }}
+          UPSTREAMING_CREATION_TOKEN: ${{ steps.creation-token.outputs.token || steps.creation-token-retry.outputs.token }}
+        run: uv run --locked python -m fork_setup create --dir provisioning
+      - name: Mint a token restricted to the one fork
+        id: fork-token
+        if: steps.provision.outputs.proceed == 'true' && (steps.provision.outputs.create != 'true' || steps.fork.outputs.proceed == 'true')
+        uses: actions/create-github-app-token@64ab729a6294000f5aa4a4bc0b73d1f32bc45510 # v3.3.0
+        # A failed mint is retried once, and made visible; the workflow
+        # token is never used in its place.
+        continue-on-error: true
+        with:
+          client-id: ${{ vars.RISEPROJECT_UPSTREAMING_APP_CLIENT_ID }}
+          private-key: ${{ secrets.RISEPROJECT_UPSTREAMING_APP_PRIVATE_KEY }}
+          owner: riseproject-upstreaming
+          repositories: ${{ steps.provision.outputs.fork_name }}
+          permission-contents: write
+          permission-workflows: write
+          permission-actions: write
+          permission-administration: write
+      - name: Second attempt of Mint a token restricted to the one fork
+        id: fork-token-retry
+        if: steps.provision.outputs.proceed == 'true' && (steps.provision.outputs.create != 'true' || steps.fork.outputs.proceed == 'true') && steps.fork-token.outcome == 'failure'
+        uses: actions/create-github-app-token@64ab729a6294000f5aa4a4bc0b73d1f32bc45510 # v3.3.0
+        # A second failure does not fail the controller: the step that needs
+        # the token finds none and reports a temporary failure of the
+        # provisioning, which is charged and tried again by a later run.
+        continue-on-error: true
+        with:
+          client-id: ${{ vars.RISEPROJECT_UPSTREAMING_APP_CLIENT_ID }}
+          private-key: ${{ secrets.RISEPROJECT_UPSTREAMING_APP_PRIVATE_KEY }}
+          owner: riseproject-upstreaming
+          repositories: ${{ steps.provision.outputs.fork_name }}
+          permission-contents: write
+          permission-workflows: write
+          permission-actions: write
+          permission-administration: write
+      - name: Report the App token mint for fork-token
+        if: always() && steps.fork-token.outcome == 'failure'
+        env:
+          RETRY: ${{ steps.fork-token-retry.outcome }}
+        run: |
+          if [ "$RETRY" = success ]; then
+            echo "::warning title=App token::minting the fork-token token failed once and the retry succeeded"
+          else
+            echo "::error title=App token::minting the fork-token installation token of the fork organization's App failed twice; the fork is not set up in this run, and the workflow token is never used in its place"
+          fi
+      - name: Set up the fork and create the development branch
+        if: steps.provision.outputs.proceed == 'true' && (steps.provision.outputs.create != 'true' || steps.fork.outputs.proceed == 'true')
+        env:
+          GH_TOKEN: ${{ steps.read-token.outputs.token || steps.read-token-retry.outputs.token }}
+          UPSTREAMING_FORK_TOKEN: ${{ steps.fork-token.outputs.token || steps.fork-token-retry.outputs.token }}
+        run: uv run --locked python -m fork_setup initialize --dir provisioning
       - name: Reconcile deterministic state locally
         env:
           GH_TOKEN: ${{ steps.read-token.outputs.token || steps.read-token-retry.outputs.token }}
@@ -390,9 +473,9 @@ jobs:
         run: |
           set -euo pipefail
           uv run --locked python -m reconcile --publications publications \
-            --provisions provisions --development-prs development-prs --handoffs handoffs \
+            --provision provisioning/outcome.json \
+            --development-prs development-prs --handoffs handoffs \
             --handoff-runs handoff-runs.json --development-pr-runs development-pr-runs.json \
-            --provision-runs provision-runs.json \
             --ci-reruns ci-reruns \
             --report report.json \
             ${MANUAL:+--manual}
@@ -608,16 +691,6 @@ jobs:
               || { echo "::error::the launch of the run of $task failed"; failed=1; }
           done < <(jq -r '.task_launches[]? | [.workflow, .contribution_id, .task_id, (.revision|tostring), .task_file] | @tsv' report.json)
           exit "$failed"
-      - name: Launch durable fork provisioning operations
-        if: steps.policy.outputs.read_only == 'false'
-        env:
-          GH_TOKEN: ${{ steps.dispatch-token.outputs.token || steps.dispatch-token-retry.outputs.token }}
-        run: |
-          set -euo pipefail
-          jq -r '.provision_requests[] | "\(.operation_id) \(.fork)"' report.json | while read -r operation fork; do
-            gh workflow run provision.yml --repo "$GITHUB_REPOSITORY" --ref main \
-              -f operation-id="$operation" -f fork="$fork"
-          done
       - name: Launch durable development PR operations
         if: steps.policy.outputs.read_only == 'false'
         env:

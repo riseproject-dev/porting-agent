@@ -8,7 +8,7 @@ permalink: /
 
 [`riseproject-dev/porting-agent`](https://github.com/riseproject-dev/porting-agent) is the trusted control plane for AI-assisted RISC-V porting work. It helps upstream projects of any language build, test, and release for Linux `riscv64` through their own build, test, and release processes; Python wheels are one case among others.
 
-A request starts as an issue labelled `upstreaming-request` in the control repository. The controller records the request in committed lifecycle state under `.state/`, runs planning that produces a verified plan, provisions a fork in `riseproject-upstreaming`, and drives bounded development until continuous integration passes on the exact head.
+A request starts as an issue labelled `upstreaming-request` in the control repository. The controller records the request in committed lifecycle state under `.state/`, creates a fork in `riseproject-upstreaming`, runs planning that produces a verified plan, and drives bounded development until continuous integration passes on the exact head.
 
 A human then requests submission with `/upstreaming submit-upstream`. Trusted workflows check a rewrite of the series with the debug commits removed, build the `riscv64` branch, check CI on the clean head, and post a submission package with a prefilled pull request link on the tracking issue. The human opens the upstream pull request under their own identity, and the controller verifies it by observation. During upstream review the worker revises the upstream pull request for upstream CI failures and actionable maintainer reviews. After the merge, the controller tracks the official release until it verifies coverage with a linux `riscv64` wheel or asset.
 

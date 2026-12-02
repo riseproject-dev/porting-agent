@@ -19,7 +19,7 @@ The pipeline is built to continue after a failure without duplicating a remote e
 
 ## Continuations and fallbacks
 
-Every terminal path of a trusted workflow explicitly continues `controller.yml`: the planner and worker paths, and the `continuation` job of provisioning, development PR, and handoff. Workflow completion events and the schedule are fallbacks if a continuation is lost. Scheduled runs can themselves be delayed or skipped, so a fallback is not a guarantee of timing.
+Every terminal path of a trusted workflow explicitly continues `controller.yml`: the planner and worker paths, and the `continuation` job of development PR and handoff. Fork provisioning runs inside the controller itself, and a state commit of the controller starts a follow-up controller run. Workflow completion events and the schedule are fallbacks if a continuation is lost. Scheduled runs can themselves be delayed or skipped, so a fallback is not a guarantee of timing.
 
 ## Failing closed
 
@@ -90,18 +90,24 @@ A worker that needs a decision only a human can take returns the outcome `needs_
 
 While forks were shared, a contribution developed on `riscv64-<owner>-dev` with its development PR into `riscv64-<owner>-base`. Every fork now develops on `riscv64-dev` into the branch named like the upstream base. A record migration (`state.migrate_branch_names`) names `riscv64-dev` with no development PR, and the next development PR operation creates `riscv64-dev` at the recorded head (a commit of the fork, whatever the old branch holds now), opens the new PR, closes the old one with a link to it, and deletes the old branches still at the recorded head or the frozen base. No human action is needed: a task requested on the old branch is dropped (its `task_total` charge is returned) and is not requested again as such: the controller opens the development PR of the recorded head first (no task is allocated while it is due), its confirmation (`confirm_development_pr`) leads to `development.waiting_ci`, and CI on the head decides what follows: a failure returns to `development.fix_needed` with a repair task, and a pass nominates the head. A wait for the old PR's mismatch ends; a contribution that waits for a human for another reason keeps its wait, and the move happens after its resume. A branch at a commit the pipeline did not record is kept and named in the `Development PR` run's receipt (`kept_branches`): delete it by hand once nothing needs it. See [Record schema and its migration]({{ '/state-machine/engine/' | relative_url }}#record-schema-and-its-migration).
 
+## A fork that could not be provisioned
+
+The controller creates the fork and the development branch of a request before its planning. A temporary failure (a token that could not be minted, a failed read, a write GitHub did not confirm) is tried again by a later controller run and needs nothing from a person; after `retries.fork_provisioning` (3) of them the request waits in `queued.waiting_human` with `provisioning_exhausted`. A definite failure (the fork's name is taken, the development branch holds other work, a setting or a workflow cannot be set, a write is refused) waits at once with `provisioning_failed`. No planning starts while the request waits.
+
+To recover, read the status entry and the `Controller` run it points to, correct the cause (for a refused write or a token that cannot be minted, the installation and the permissions of the forks' organization App; the workflow token is never used instead), then post `/upstreaming resume`: the request returns to `queued.idle` and the next controller runs provision again, reusing whatever an earlier pass created. `/upstreaming park` stops instead. A fork created for a request that is later parked, closed, or withdrawn is left in the organization.
+
 ## Two contributions that share a fork network
 
-GitHub allows one fork per fork network in an organization, and the fork's name derives from the repository name only. When a second contribution targets a repository of a network that already has a fork in `riseproject-upstreaming` (for example `example-org/widget` and `sample-dev/widget`, whose fork `riseproject-upstreaming/widget` belongs to the first), the `Fork Provisioning` run fails in `provisioning.check_fork`. The contribution waits for a human in `provisioning.waiting_human` with `provisioning_operation_failed`, and the pipeline never reuses, renames, deletes, or replaces the fork. The status entry on the tracking issue names the fork, its parent, its network root, and the contribution that uses it. The same wait is entered when the repository at the fork's name is not a fork, is a fork of an unrelated network, is archived, or has another repository ID than the recorded one.
+GitHub allows one fork per fork network in an organization, and the fork's name derives from the repository name only. When a second contribution targets a repository of a network that already has a fork in `riseproject-upstreaming` (for example `example-org/widget` and `sample-dev/widget`, whose fork `riseproject-upstreaming/widget` belongs to the first), the provisioning pass of the `Controller` run fails in `provisioning.check_fork`. The contribution waits for a human in `queued.waiting_human` with `provisioning_failed`, and the pipeline never reuses, renames, deletes, or replaces the fork. The status entry on the tracking issue names the fork, its parent, its network root, and the contribution that uses it. The same wait is entered when the repository at the fork's name is not a fork, is a fork of an unrelated network, is archived, or has another repository ID than the recorded one.
 
 To recover:
 
-1. Read the status entry (or the `Fork Provisioning <operation id>` run) to see which contribution holds the fork.
+1. Read the status entry (or the log of the `Controller` run that provisioned) to see which contribution holds the fork.
 2. Decide which contribution keeps it. If the other contribution still needs the fork, post `/upstreaming park` on the waiting one, or leave it waiting.
 3. If the other contribution is done with the fork, have an organization owner of `riseproject-upstreaming` delete or rename it (for a repository that is not a fork or an unrelated fork, the same; for an archived fork, unarchive it).
-4. Post `/upstreaming resume` on the waiting contribution. Provisioning then runs again and creates the fork, or adopts the one that is now free.
+4. Post `/upstreaming resume` on the waiting contribution. The controller then provisions again and creates the fork, or adopts the one that is now free.
 
-See [Remote operations]({{ '/state-machine/engine/' | relative_url }}#remote-operations) for the receipt.
+See [Fork provisioning]({{ '/state-machine/engine/' | relative_url }}#fork-provisioning) for the outcome and the clash cases.
 
 ## A tracking issue that was deleted
 

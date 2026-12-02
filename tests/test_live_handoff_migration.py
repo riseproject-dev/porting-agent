@@ -172,14 +172,15 @@ class TestRecordMigration(unittest.TestCase):
         # one reads as unknown.
         self.assertEqual(set(schema["properties"]) - set(schema["required"]),
                          set(engine.OPTIONAL_RECORD_FIELDS))
-        # `budget.source_unavailable` and the fields of its run are optional
-        # in the strict schema: an absent count reads 0, so no record is
-        # migrated for them.
+        # `budget.source_unavailable` and the fields of its run, and
+        # `budget.fork_provisioning`, are optional in the strict schema: an
+        # absent count reads 0, so no record is migrated for them.
         self.assertEqual(set(engine.BUDGET_DEFAULTS) | {"reruns", "policy_id", "attempts_used",
                                                         "source_unavailable",
+                                                        "fork_provisioning",
                                                         *engine.SOURCE_READ_FIELDS},
                          set(schema["properties"]["budget"]["properties"]))
-        for name in ("source_unavailable", "source_unavailable_since"):
+        for name in ("source_unavailable", "source_unavailable_since", "fork_provisioning"):
             self.assertNotIn(name, schema["properties"]["budget"]["required"])
 
 
@@ -220,9 +221,11 @@ class TestControllerMigratesByItself(unittest.TestCase):
         self.assertEqual(sorted(report["written"]), [RECORD_PATH, EVENT_PATH, FIELDS_EVENT_PATH])
         self.assertEqual(report["record_migration"], {"written": report["written"]})
         # A migration-only tick launches nothing.
-        for key in ("requested_effects", "task_launches", "provision_requests",
-                    "dev_pr_requests", "handoff_requests"):
+        for key in ("requested_effects", "task_launches", "dev_pr_requests",
+                    "handoff_requests"):
             self.assertEqual(report[key], [], key)
+        # The controller provisions forks itself: no report key requests it.
+        self.assertNotIn("provision_requests", report)
         changed = sorted(line.strip() for line in git(
             self.repo, "status", "--porcelain", "--untracked-files=all").split("\n"))
         self.assertEqual(changed, [f"?? {EVENT_PATH}", f"?? {FIELDS_EVENT_PATH}", "?? report.json",
@@ -327,7 +330,7 @@ class TestMigratedRecordUnderTheOrdinaryController(unittest.TestCase):
                 self.assertEqual(output.report["requested_effects"], [])
                 self.assertEqual(output.report["task_launches"], [])
                 self.assertEqual(output.report["controller"]["selected"], [])
-                for key in ("provision_requests", "dev_pr_requests"):
+                for key in ("provisioning", "dev_pr_requests"):
                     self.assertEqual(output.report[key], [], key)
 
     def test_no_task_is_ever_selected_for_the_gate(self):

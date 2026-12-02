@@ -25,7 +25,6 @@ Display names are title case without a prefix.
 | Planner | `planner.md` | Dispatch by the controller, one run per planning task |
 | Worker | `worker.md` | Dispatch by the controller, one run per development task |
 | Reproduction Image | `image.yml` | Weekly schedule, pushes and pull requests that change `image/`, manual dispatch |
-| Fork Provisioning | `provision.yml` | Dispatch by the controller |
 | Development PR | `dev-pr.yml` | Dispatch by the controller |
 | Handoff | `handoff.yml` | Dispatch by the controller |
 | Agent Validation | `validate.yml` | Pull requests, pushes to `main` that change files outside `.state/`, manual dispatch |
@@ -37,7 +36,9 @@ Each Planner and Worker run has its own concurrency group (`gh-aw-<workflow>-<ru
 
 ## Fork writers
 
-Fork Provisioning, Development PR and Handoff write one contribution fork. Each takes a `fork` input, which the controller fills with the fork named by the record (the repository the operation targets while provisioning has recorded none), and each checks it against the committed state (`fork_writer.py`) before any token is minted. Their concurrency group is `porting-fork-writer-<fork>` with `queue: max` and `cancel-in-progress: false`: the runs of one fork wait for each other in the order they were launched, and a queued run is never cancelled by a later one, while the runs of other forks proceed in parallel. The `push` job of a worker run, which pushes the worker's commits to its fork, is not in the group: its push carries a lease on the head the task started from, so a write that lands first makes the push fail rather than be overwritten, and one task per contribution keeps two worker runs off the same branch.
+Development PR and Handoff write one contribution fork. Each takes a `fork` input, which the controller fills with the fork named by the record, and each checks it against the committed state (`fork_writer.py`) before any token is minted. Their concurrency group is `porting-fork-writer-<fork>` with `queue: max` and `cancel-in-progress: false`: the runs of one fork wait for each other in the order they were launched, and a queued run is never cancelled by a later one, while the runs of other forks proceed in parallel. The `push` job of a worker run, which pushes the worker's commits to its fork, is not in the group: its push carries a lease on the head the task started from, so a write that lands first makes the push fail rather than be overwritten, and one task per contribution keeps two worker runs off the same branch.
+
+The Controller writes a fork too, once: its `reconcile` job creates the fork and the development branch of a request before its planning (`fork_setup.py`, in the steps before the reconcile step), for one request per run. It is not in the group either: the one reconcile at a time is its serialization, and no other writer has a fork that the record does not name yet. See [Fork provisioning]({{ '/state-machine/engine/' | relative_url }}#fork-provisioning).
 
 ## How a task is launched
 
@@ -47,11 +48,11 @@ The Planner and Worker resolve their task in a trusted pre-agent step (`python3 
 
 ## How the controller finds receipts
 
-A run that has a receipt is found through the repository's artifact index (`scripts/artifact_index.sh`), never through a filtered run listing: GitHub's filtered listing (`runs?status=completed&branch=main&event=workflow_dispatch`) lags behind the state of a run by minutes, and a completed provisioning run once uploaded its receipt without showing in it, so the controller collected nothing and launched the same operation again. `scripts/collect_receipts.sh` reads each of the newest 20 indexed runs of a receipt name once (`GET /actions/runs/{id}`, in `scripts/indexed_runs.sh`) and collects the artifact only of a completed run of the expected workflow file, on `main`, started by `workflow_dispatch`, of this repository. The listing of runs that are not completed is kept for the in-flight inventories of provisioning, development PR and handoff runs, and a run found in flight by its artifact is added to them, so the run is in flight or a receipt whichever way the listing lags. The collector of planner and worker Results (the `porting-publication` artifacts) adds the indexed runs that no listing holds to its inventory the same way. See [Remote operations]({{ '/state-machine/engine/' | relative_url }}#remote-operations).
+A run that has a receipt is found through the repository's artifact index (`scripts/artifact_index.sh`), never through a filtered run listing: GitHub's filtered listing (`runs?status=completed&branch=main&event=workflow_dispatch`) lags behind the state of a run by minutes, and a completed run can have uploaded its receipt without showing in it, in which case a collector that read the listing would collect nothing and launch the same operation again. `scripts/collect_receipts.sh` reads each of the newest 20 indexed runs of a receipt name once (`GET /actions/runs/{id}`, in `scripts/indexed_runs.sh`) and collects the artifact only of a completed run of the expected workflow file, on `main`, started by `workflow_dispatch`, of this repository. The listing of runs that are not completed is kept for the in-flight inventories of development PR and handoff runs, and a run found in flight by its artifact is added to them, so the run is in flight or a receipt whichever way the listing lags. The collector of planner and worker Results (the `porting-publication` artifacts) adds the indexed runs that no listing holds to its inventory the same way. See [Remote operations]({{ '/state-machine/engine/' | relative_url }}#remote-operations).
 
 ## Names are load-bearing
 
-`controller.yml` subscribes to completed runs of the Planner, Worker, Reproduction Image, Fork Provisioning, Development PR, and Handoff workflows by display name. The plan comment publisher accepts runs whose `GITHUB_WORKFLOW` is Planner on dispatch, and Controller only when `PORTING_PLAN_RECOVERY=1` is set. Run discovery and dispatch otherwise address workflows by file name.
+`controller.yml` subscribes to completed runs of the Planner, Worker, Reproduction Image, Development PR, and Handoff workflows by display name. The plan comment publisher accepts runs whose `GITHUB_WORKFLOW` is Planner on dispatch, and Controller only when `PORTING_PLAN_RECOVERY=1` is set. Run discovery and dispatch otherwise address workflows by file name.
 
 To rename a workflow:
 

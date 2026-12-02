@@ -793,18 +793,28 @@ class TestTableDecisions(unittest.TestCase):
         self.assertNotIn("proposal or write admission", engine.PREDICATES)
         admit = lc.find_edge("planning.agent_running", "admit_development").transition
         self.assertIn(lc.PATCH_SCOPE_COMPLETE, admit.guard)
-        running = contribution(phase="planning", activity="agent_running", fork=None,
-                               active_task=copy.deepcopy(SAMPLE["active_task"]))
+        # Planning runs on a record that names its fork: the admission goes
+        # straight to the state in which the patch task is due.
+        unprovisioned = contribution(phase="planning", activity="agent_running", fork=None,
+                                     active_task=copy.deepcopy(SAMPLE["active_task"]))
         values = {"plan_evidence_id": "plan-1", "scope_paths": ["pyproject.toml"],
                   "admission_class": "configuration_integration",
                   "scope_coverage_complete": True}
-        facts = {"development_admitted", "fresh_fork_required"}
+        facts = {"development_admitted"}
+        refused = self.request(unprovisioned, "admit_development")
+        self.assertEqual(refused.refused.kind, engine.Refusal.SOURCE_INVALID)
+        self.assertEqual(refused.reason,
+                         "planning.agent_running requires fork: no fork is recorded")
+        running = contribution(phase="planning", activity="agent_running",
+                               active_task=copy.deepcopy(SAMPLE["active_task"]))
         refused = take(running, "admit_development", policy=POLICY, now=NOW,
                                           facts=facts, values=values)
         self.assertFalse(refused.accepted)
         admitted = take(running, "admit_development", policy=POLICY, now=NOW,
                                            facts=facts | {"patch_scope_complete"}, values=values)
-        self.assertEqual(engine.state_key(admitted.record), "provisioning.idle")
+        self.assertTrue(admitted.accepted, admitted.reason)
+        self.assertEqual(engine.state_key(admitted.record), "development.fix_needed")
+        self.assertEqual(admitted.record["fork"], running["fork"])
         # The row sets `scope_coverage_complete`: a value is required, and
         # nothing writes it beside the row.
         partial = {k: v for k, v in values.items() if k != "scope_coverage_complete"}
@@ -817,19 +827,15 @@ class TestTableDecisions(unittest.TestCase):
             values=dict(values, scope_coverage_complete=False))
         self.assertIs(uncovered.record["scope_coverage_complete"], False)
         self.assertNotIn("scope_checked", engine.BESIDE_ROW)
-        # A readmission to the recorded fork checks the scope the same way.
-        readmit = lc.find_edge("planning.agent_running", "readmit_development").transition
-        self.assertIn(lc.PATCH_SCOPE_COMPLETE, readmit.guard)
+        # A request that returned by a refresh is admitted by the same row.
+        self.assertFalse([e for e in lc.table_edges() if e.verb == "readmit_development"])
+        self.assertEqual(lc.current_name("readmit_development"), "admit_development")
         refreshed = contribution(phase="planning", activity="agent_running",
                                  active_task=copy.deepcopy(SAMPLE["active_task"]),
                                  refresh={"command_id": "c", "reason": "r",
                                           "from_phase": "development", "head_sha": SHA_A,
                                           "pr_number": 1})
-        facts = {"development_admitted", "recorded_fork_matches"}
-        refused = take(refreshed, "readmit_development", policy=POLICY,
-                                          now=NOW, facts=facts, values=values)
-        self.assertFalse(refused.accepted)
-        readmitted = take(refreshed, "readmit_development", policy=POLICY,
+        readmitted = take(refreshed, "admit_development", policy=POLICY,
                                              now=NOW, facts=facts | {"patch_scope_complete"},
                                              values=values)
         self.assertTrue(readmitted.accepted, readmitted.reason)
@@ -881,7 +887,7 @@ class TestEngineRefusesWhatTheTableDoesNotState(unittest.TestCase):
                                     facts={"candidate_head_changed"})
 
     def test_task_is_allocated_only_with_the_bound_upstream_identity(self):
-        rec = contribution(phase="planning", activity="idle", fork=None)
+        rec = contribution(phase="planning", activity="idle")
         work = dict(SAMPLE["active_task"])
         for missing in ("repository_id", "base_ref", "base_sha"):
             with self.subTest(missing=missing):
@@ -895,7 +901,7 @@ class TestEngineRefusesWhatTheTableDoesNotState(unittest.TestCase):
                 self.assertEqual(out.record, unbound)
 
     def test_charges_and_external_counters(self):
-        rec = contribution(phase="planning", activity="idle", fork=None)
+        rec = contribution(phase="planning", activity="idle")
         work = dict(SAMPLE["active_task"])
         out = take(rec, "dispatch_planning", policy=POLICY, now=NOW,
                                       facts={"worker_slot_free"}, values={"active_task": work})

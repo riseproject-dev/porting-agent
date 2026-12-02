@@ -71,7 +71,7 @@ def running(**fields):
 
 def tick(rec, publications=(), *, observe=True, verdict="pending", head=SHA_A, feedback=None,
          now=T, evidence=None, runs=(), queue=None, pull=None, ci=None, operations=None,
-         lost=(), api=None, ci_reruns=None):
+         lost=(), api=None, ci_reruns=None, provision=None):
     snapshot = reconcile.Snapshot({"c": copy.deepcopy(rec)}, dict(operations or {}), {}, {},
                                   dict(evidence or {}))
     # ``queue`` names, by task id, the tasks whose run completed (`completed`)
@@ -102,12 +102,14 @@ def tick(rec, publications=(), *, observe=True, verdict="pending", head=SHA_A, f
             mock.patch("observe_ci.collect.ci_snapshot",
                        return_value=ci or ci_snapshot(head, verdict)), \
             mock.patch("observe_ci.collect.classify_runner_loss", side_effect=runner_loss(lost)), \
+            mock.patch("reconcile.read_provision",
+                       side_effect=lambda _api, outcome, _record: outcome), \
             contextlib.redirect_stderr(io.StringIO()):
         return reconcile.tick(api or (helpers.NoReadApi() if observe else None), snapshot,
                               policy=POLICY, now=now, publications=list(publications),
                               pressure=capacity.Pressure(ok=True), observe=observe,
                               task_runs=task_runs, run_readings=readings,
-                              ci_reruns=ci_reruns)
+                              ci_reruns=ci_reruns, provision=provision)
 
 
 def final(output, rec):
@@ -1375,12 +1377,22 @@ class TestRefreshKeepsFeedback(unittest.TestCase):
         self.assertEqual(engine.state_key(refreshed), "queued.idle")
         self.assertEqual(refreshed["pending_feedback_evidence_ids"], ["review-1"])
         out = tick(refreshed, observe=False, now=T + timedelta(minutes=10))
-        self.assertEqual(kinds(out), ["begin_planning"])
+        self.assertEqual(kinds(out), ["begin_provisioning"])
         begun = final(out, refreshed)
-        self.assertEqual(engine.state_key(begun), "planning.idle")
-        out = tick(begun, observe=False, now=T + timedelta(minutes=20))
-        self.assertEqual(kinds(out), ["dispatch_planning"])
+        self.assertEqual(engine.state_key(begun), "queued.provisioning")
+        # The provisioning pass finds the fork the record names, and the
+        # reconciler reads it back: planning is due and its task allocated.
+        fork = begun["fork"]
+        outcome = {"contribution_id": begun["contribution_id"], "revision": begun["revision"],
+                   "base_sha": begun["upstream"]["base_sha"], "status": "provisioned",
+                   "failure": None,
+                   "read": {"repository_id": fork["repository_id"], "name": fork["name"],
+                            "parent_id": begun["upstream"]["repository_id"],
+                            "head_sha": fork["head_sha"]}}
+        out = tick(begun, observe=False, now=T + timedelta(minutes=20), provision=outcome)
+        self.assertEqual(kinds(out), ["provision_fork", "dispatch_planning"])
         after = final(out, begun)
+        self.assertEqual(after["fork"], fork)
         self.assertEqual(after["active_task"]["task"], "planning")
         self.assertEqual(after["active_task"].get("feedback_evidence_ids") or [], [])
         self.assertEqual(after["pending_feedback_evidence_ids"], ["review-1"])

@@ -379,14 +379,18 @@ pre-agent-steps:
       ref=$(jq -r '.ref // "work"' "$task")
       [[ "$upstream" =~ ^[A-Za-z0-9_.-]+/[A-Za-z0-9_.-]+$ ]] || { echo "bad upstream"; exit 1; }
       [[ "$ref" =~ ^[a-z0-9]+(-[a-z0-9]+)*$ ]] || { echo "bad ref"; exit 1; }
+      # The controller creates the fork and its development branch before
+      # planning: a task that names no fork, or whose fork or development
+      # branch does not exist, is not run.
+      [ -n "$fork" ] || { echo "::error::the task names no fork; the controller creates the fork before planning"; exit 1; }
+      [[ "$fork" =~ ^riseproject-upstreaming/[A-Za-z0-9_.-]+$ ]] || { echo "bad fork"; exit 1; }
       mkdir -p "$GITHUB_WORKSPACE/fork"
       cd "$GITHUB_WORKSPACE/fork"
       git init -q
       git remote add upstream "https://github.com/$upstream.git"
-      if [ -n "$fork" ]; then
-        [[ "$fork" =~ ^riseproject-upstreaming/[A-Za-z0-9_.-]+$ ]] || { echo "bad fork"; exit 1; }
-        git remote add origin "https://github.com/$fork.git"
-      fi
+      git remote add origin "https://github.com/$fork.git"
+      git ls-remote --exit-code origin refs/heads/riscv64-dev >/dev/null \
+        || { echo "::error::the fork $fork or its development branch riscv64-dev does not exist"; exit 1; }
       if [ -n "$base" ]; then git fetch -q --no-tags --depth=200 upstream "$base"; fi
       if [ -n "$head" ]; then
         git fetch -q --no-tags --depth=200 origin "$head"
@@ -733,7 +737,10 @@ pipeline. The trusted pre-agent step resolved the immutable task from its task f
 the control repository, checked against the task identity this run was launched with,
 wrote it to `/tmp/gh-aw/agent/task.json` and checked out the contribution's development
 branch the task names in `ref` (the contribution's development branch, or its upstream
-branch for an upstream revision) in `./fork`. The task's
+branch for an upstream revision) in `./fork`. The fork and its development
+branch `riscv64-dev` already exist: the controller created them before the
+planning of this contribution, and the pre-agent step fails when they do not.
+Never create a fork or a branch. The task's
 `instructions` field says what to do; `reason_ids` and `context` say why. For repair and
 revision tasks, read every entry in `context.reason_evidence` before researching
 or editing. A `plan` evidence entry identifies the latest verified plan.

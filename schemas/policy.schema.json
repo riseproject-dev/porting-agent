@@ -147,6 +147,10 @@
         "source_unavailable_minutes": {
           "type": "integer",
           "minimum": 1
+        },
+        "fork_provisioning": {
+          "type": "integer",
+          "minimum": 1
         }
       }
     },

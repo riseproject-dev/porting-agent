@@ -463,31 +463,74 @@ class TestWorkflowContracts(unittest.TestCase):
         self.assertIn("jq -r '.handoff_requests[] | \"\\(.operation_id) \\(.fork)\"' report.json", text)
 
     def test_provisioning_administration_is_restricted_to_one_verified_fork(self):
-        provision = workflow("provision.yml")
-        token = next(
-            step for step in provision["jobs"]["provision"]["steps"]
-            if step.get("id") == "fork-token"
-        )
-        self.assertEqual(token["with"]["permission-administration"], "write")
-        self.assertEqual(token["with"]["repositories"], "${{ steps.create.outputs.fork_name }}")
-        self.assertEqual(token["with"]["owner"], "riseproject-upstreaming")
+        steps = workflow("controller.yml")["jobs"]["reconcile"]["steps"]
+        for sid in ("fork-token", "fork-token-retry"):
+            token = next(step for step in steps if step.get("id") == sid)
+            self.assertEqual(token["with"]["permission-administration"], "write")
+            self.assertEqual(token["with"]["repositories"],
+                             "${{ steps.provision.outputs.fork_name }}")
+            self.assertEqual(token["with"]["owner"], "riseproject-upstreaming")
+        for sid in ("creation-token", "creation-token-retry"):
+            token = next(step for step in steps if step.get("id") == sid)
+            # Creation only: no repository is named and nothing is writable.
+            self.assertEqual(token["with"]["owner"], "riseproject-upstreaming")
+            self.assertNotIn("repositories", token["with"])
+            self.assertEqual({k: v for k, v in token["with"].items()
+                              if k.startswith("permission-")}, {"permission-contents": "read"})
+            self.assertEqual(token["env"], {"INPUT_PERMISSION-REPOSITORY-CREATION": "write"})
 
-    def test_a_failed_provisioning_run_uploads_its_receipt_and_mints_no_later_token(self):
-        steps = workflow("provision.yml")["jobs"]["provision"]["steps"]
-        runs = [step for step in steps if "python -m provisioning" in step.get("run", "")]
-        self.assertEqual(len(runs), 3)
-        for step in runs:
-            self.assertIn("--receipt provisioning/outcome.json", step["run"])
-        [upload] = [step for step in steps if "upload-artifact" in step.get("uses", "")]
-        self.assertEqual(upload["if"], "always()")
-        self.assertEqual(upload["with"]["path"], "provisioning/*.json")
-        for name in ("creator", "fork-token"):
-            step = next(step for step in steps if step.get("id") == name)
-            self.assertNotIn("always()", str(step.get("if", "")))
-            self.assertNotIn("failure()", str(step.get("if", "")))
+    def test_the_controller_provisions_the_fork_before_it_reconciles(self):
+        """The fork and the development branch are created by the controller
+        run itself, before the reconcile step folds the outcome: no workflow
+        is launched for it and no receipt is collected."""
+        self.assertFalse((WORKFLOWS / "provision.yml").exists())
+        steps = workflow("controller.yml")["jobs"]["reconcile"]["steps"]
+        names = [step.get("name") for step in steps]
+        order = ["Select the request whose fork is due",
+                 "Mint a creation-only token for the fork organization",
+                 "Create the fork and wait until it answers",
+                 "Mint a token restricted to the one fork",
+                 "Set up the fork and create the development branch",
+                 "Reconcile deterministic state locally"]
+        self.assertEqual(sorted(order, key=names.index), order)
+        by_name = {step.get("name"): step for step in steps}
+        for name, stage in (("Select the request whose fork is due", "select"),
+                            ("Create the fork and wait until it answers", "create"),
+                            ("Set up the fork and create the development branch", "initialize")):
+            self.assertEqual(by_name[name]["run"],
+                             f"uv run --locked python -m fork_setup {stage} --dir provisioning")
+            # A stage never fails the job: its outcome is a file the
+            # reconcile step folds.
+            self.assertNotIn("continue-on-error", by_name[name])
+            self.assertEqual(by_name[name]["env"]["GH_TOKEN"], READ_TOKEN)
+        select = by_name["Select the request whose fork is due"]
+        self.assertEqual(select["if"], "steps.policy.outputs.read_only == 'false'")
+        self.assertEqual(set(select["env"]), {"GH_TOKEN"})
+        proceed = "steps.provision.outputs.proceed == 'true'"
+        create = by_name["Create the fork and wait until it answers"]
+        self.assertEqual(create["if"], f"{proceed} && steps.provision.outputs.create == 'true'")
+        self.assertEqual(set(create["env"]), {"GH_TOKEN", "UPSTREAMING_CREATION_TOKEN"})
+        setup = by_name["Set up the fork and create the development branch"]
+        self.assertEqual(setup["if"], f"{proceed} && (steps.provision.outputs.create != 'true' "
+                                      "|| steps.fork.outputs.proceed == 'true')")
+        self.assertEqual(set(setup["env"]), {"GH_TOKEN", "UPSTREAMING_FORK_TOKEN"})
+        # Each write token reaches only the stage that needs it.
+        for step in steps:
+            text = json.dumps(step.get("env") or {}) + (step.get("run") or "")
+            if step is not create:
+                self.assertNotIn("steps.creation-token", text.replace(
+                    "steps.creation-token.outcome", "").replace(
+                    "steps.creation-token-retry.outcome", ""), step.get("name"))
+            if step is not setup:
+                self.assertNotIn("steps.fork-token", text.replace(
+                    "steps.fork-token.outcome", "").replace(
+                    "steps.fork-token-retry.outcome", ""), step.get("name"))
+        command = by_name["Reconcile deterministic state locally"]["run"]
+        self.assertIn("--provision provisioning/outcome.json", command)
         text = (WORKFLOWS / "controller.yml").read_text()
-        self.assertIn("scripts/collect_receipts.sh porting-provisioning provisions", text)
-        self.assertNotIn("provision.yml/runs?status=completed", text)
+        self.assertNotIn("provision.yml", text)
+        self.assertNotIn("porting-provisioning", text)
+        self.assertNotIn("provision_requests", text)
 
     def test_receipts_are_collected_from_the_artifact_index_never_from_a_filtered_listing(self):
         """The filtered run listing lags behind the state of a run by minutes
@@ -500,7 +543,6 @@ class TestWorkflowContracts(unittest.TestCase):
         steps = workflow("controller.yml")["jobs"]["reconcile"]["steps"]
         names = [step.get("name") for step in steps]
         collectors = {
-            "Collect trusted provisioning receipts": "porting-provisioning provisions",
             "Collect trusted development PR receipts": "porting-development-pr development-prs",
             "Collect trusted CI rerun receipts": "porting-ci-rerun ci-reruns",
             "Collect trusted handoff receipts": "porting-handoff handoffs",
@@ -511,8 +553,6 @@ class TestWorkflowContracts(unittest.TestCase):
             self.assertNotIn("actions/workflows", run, name)
             self.assertNotIn("status=completed", run, name)
         for observe, collect, flight in (
-                ("Observe the provisioning runs still in flight",
-                 "Collect trusted provisioning receipts", "provision-runs.json"),
                 ("Observe the development PR runs still in flight",
                  "Collect trusted development PR receipts", "development-pr-runs.json"),
                 ("Observe the handoff runs still in flight",
@@ -556,7 +596,7 @@ class TestWorkflowContracts(unittest.TestCase):
 
     def test_destination_tokens_use_only_destination_app_credentials(self):
         paths = [
-            WORKFLOWS / "provision.yml",
+            WORKFLOWS / "controller.yml",
             WORKFLOWS / "dev-pr.yml",
             WORKFLOWS / "worker.md",
             WORKFLOWS / "handoff.yml",
@@ -694,13 +734,12 @@ class TestWorkflowContracts(unittest.TestCase):
                                 "Planner",
                 "Worker",
                 "Reproduction Image",
-                "Fork Provisioning",
                 "Development PR",
                 "Handoff",
             },
         )
         self.assertIn("workflow_run", controller["jobs"]["filter"]["if"])
-        for name in ("provision.yml", "dev-pr.yml", "handoff.yml"):
+        for name in ("dev-pr.yml", "handoff.yml"):
             continuation = workflow(name)["jobs"]["continuation"]
             self.assertEqual(continuation["if"], "always()")
             self.assertIn("gh workflow run controller.yml", str(continuation))
@@ -708,7 +747,7 @@ class TestWorkflowContracts(unittest.TestCase):
     def test_development_writers_do_not_wait_for_environment_review(self):
         worker = source("worker")
         self.assertNotIn("environment", worker["jobs"]["push"])
-        for name in ("provision.yml", "dev-pr.yml", "handoff.yml"):
+        for name in ("dev-pr.yml", "handoff.yml"):
             data = workflow(name)
             for job in data["jobs"].values():
                 self.assertNotIn("environment", job, name)
@@ -831,9 +870,6 @@ class TestWorkflowContracts(unittest.TestCase):
             "Launch the planner and worker runs of the committed tasks": [
                 (".task_launches[]?", report["task_launches"]),
             ],
-            "Launch durable fork provisioning operations": [
-                (".provision_requests[]", report["provision_requests"]),
-            ],
             "Launch durable development PR operations": [
                 (".dev_pr_requests[]", report["dev_pr_requests"]),
             ],
@@ -933,7 +969,6 @@ class TestWorkflowContracts(unittest.TestCase):
                 "worker.md",
                 "worker.lock.yml",
                 "image.yml",
-                "provision.yml",
                 "dev-pr.yml",
                 "handoff.yml",
             },
@@ -942,7 +977,7 @@ class TestWorkflowContracts(unittest.TestCase):
         non_destination = "\n".join(
             (WORKFLOWS / name).read_text()
             for name in (
-                "controller.yml", "planner.md",
+                "planner.md",
                 "image.yml", "validate.yml", "website.yml",
             )
         )
@@ -954,7 +989,7 @@ class TestWorkflowContracts(unittest.TestCase):
             launches,
             {
                 "controller.yml",
-                "provision.yml", "dev-pr.yml",
+                "dev-pr.yml",
                 "handoff.yml",
             },
         )
@@ -1554,30 +1589,6 @@ class TestHandoffRunObservation(unittest.TestCase):
                              {op: 1})
             self.assertEqual(reconcile._handoff_runs(str(path)), {op: 2})
 
-    def test_the_controller_observes_provisioning_runs_before_their_receipts(self):
-        steps = workflow("controller.yml")["jobs"]["reconcile"]["steps"]
-        names = [step.get("name") for step in steps]
-        observe = names.index("Observe the provisioning runs still in flight")
-        self.assertLess(observe, names.index("Collect trusted provisioning receipts"))
-        step = steps[observe]
-        self.assertEqual(step["env"]["GH_TOKEN"], READ_TOKEN)
-        self.assertIn("workflows/provision.yml/runs?branch=main&event=workflow_dispatch",
-                      step["run"])
-        self.assertIn('select(.status != "completed")', step["run"])
-        self.assertIn("rm -f provision-runs.tmp provision-runs.json", step["run"])
-        command = steps[names.index("Reconcile deterministic state locally")]["run"]
-        self.assertIn("--provision-runs provision-runs.json", command)
-        self.assertEqual(workflow("provision.yml")["run-name"],
-                         "Fork Provisioning ${{ inputs.operation-id }}")
-        op = "op-" + "c" * 24
-        with tempfile.TemporaryDirectory() as tmp:
-            path = Path(tmp) / "runs.json"
-            path.write_text(json.dumps([
-                {"id": 1, "status": "queued", "title": f"Fork Provisioning {op}"},
-                {"id": 2, "status": "queued", "title": f"Handoff {op}"}]))
-            self.assertEqual(reconcile._handoff_runs(str(path), reconcile.PROVISION_RUN_PREFIX),
-                             {op: 1})
-
     def test_the_run_list_is_read_strictly(self):
         op = "op-" + "a" * 24
         with tempfile.TemporaryDirectory() as tmp:
@@ -1607,7 +1618,7 @@ class TestHandoffRunObservation(unittest.TestCase):
 
 
 class TestForkWriterGroups(unittest.TestCase):
-    WRITERS = ("provision.yml", "handoff.yml", "dev-pr.yml")
+    WRITERS = ("handoff.yml", "dev-pr.yml")
 
     def test_every_fork_writer_serializes_per_fork_without_cancelling(self):
         for name in self.WRITERS:
@@ -1634,8 +1645,7 @@ class TestForkWriterGroups(unittest.TestCase):
     def test_the_controller_passes_the_fork_of_each_request(self):
         steps = workflow("controller.yml")["jobs"]["reconcile"]["steps"]
         by_name = {step.get("name"): step.get("run", "") for step in steps}
-        for step, field in (("Launch durable fork provisioning operations", ".provision_requests[]"),
-                            ("Launch durable development PR operations", ".dev_pr_requests[]"),
+        for step, field in (("Launch durable development PR operations", ".dev_pr_requests[]"),
                             ("Launch durable handoff operations", ".handoff_requests[]")):
             with self.subTest(step):
                 self.assertIn(field, by_name[step])
@@ -1671,8 +1681,6 @@ class TestControllerReadToken(unittest.TestCase):
                          == READ_TOKEN)
         self.assertLess(mint, first_read)
         for name in ("Collect verified planner and worker outcomes",
-                     "Observe the provisioning runs still in flight",
-                     "Collect trusted provisioning receipts",
                      "Observe the development PR runs still in flight",
                      "Collect trusted development PR receipts",
                      "Observe the handoff runs still in flight",
@@ -1712,7 +1720,13 @@ class TestAppTokenMintsAreRetriedAndVisible(unittest.TestCase):
                     self.assertTrue(first["continue-on-error"])
                     [retry] = [s for s in steps if s.get("id") == f"{sid}-retry"]
                     self.assertEqual(retry["with"], first["with"])
-                    self.assertNotIn("continue-on-error", retry)
+                    self.assertEqual(retry.get("env"), first.get("env"))
+                    # Only the two mints of the fork provisioning may fail
+                    # twice without failing the job: the stage that needs
+                    # the token then reports a temporary failure, which the
+                    # reconcile step charges to the request.
+                    self.assertEqual(bool(retry.get("continue-on-error")),
+                                     sid in ("creation-token", "fork-token"))
                     self.assertIn(f"steps.{sid}.outcome == 'failure'", retry["if"])
                     if "if" in first:
                         self.assertIn(first["if"], retry["if"])

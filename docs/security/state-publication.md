@@ -23,12 +23,12 @@ Committed lifecycle state under `.state/` on `main` is the authority for every c
 
 The controller's `reconcile` job, the only job that runs in the `state` environment, works in a fixed order.
 
-1. **Observe.** The controller observes GitHub with the ordinary read token.
+1. **Observe.** The controller observes GitHub with the ordinary read token. Before that, only if `read_only` is false, it creates and sets up the fork of one request in `queued.provisioning` with destination tokens, a write outside this repository whose outcome the next steps read and fold (see [Fork provisioning]({{ '/state-machine/engine/' | relative_url }}#fork-provisioning)).
 2. **Stage.** It deterministically stages local records.
 3. **Mint.** Only if the policy's `read_only` flag is false, it mints a control-repository App token with `contents: write`.
 4. **Commit.** It publishes one validated plain fast-forward commit that changes `.state/` only.
 5. **Project.** It projects state onto tracking issues with a separate, issues-scoped control token.
-6. **Launch.** Also only if `read_only` is false, it mints a third control token scoped to `actions: write`. It then launches the planner and worker runs of the committed tasks and the durable operations (fork provisioning, publication retries, development PRs, handoffs) that the reconcile report requests. When step 4 published a commit, it also starts a follow-up controller run.
+6. **Launch.** Also only if `read_only` is false, it mints a third control token scoped to `actions: write`. It then launches the planner and worker runs of the committed tasks and the durable operations (publication retries, development PRs, handoffs) that the reconcile report requests. When step 4 published a commit, it also starts a follow-up controller run.
 
 ## How a commit is built and checked
 

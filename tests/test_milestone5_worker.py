@@ -14,7 +14,9 @@ import yaml
 
 import capacity
 import controller
+import engine
 import reconcile
+import schemas
 import worker_gate
 from tests import helpers
 from tests.helpers import contribution, policy
@@ -192,12 +194,20 @@ class TestImageContract(unittest.TestCase):
 
 class TestAutomaticProposalAdmission(unittest.TestCase):
     def test_no_patch_task_is_selected_before_the_fork_exists(self):
-        """A record of an earlier controller that waits for its planned fork
-        intent is migrated to `provisioning.idle`; the intent is launched by
-        the table and no patch task is requested before the fork."""
-        record = json.loads(
+        """A record of an earlier controller that waits in the retired
+        `provisioning.idle` for the fork a workflow would create is read as
+        `queued.idle`, without the plan it was admitted with. Its open
+        operation is closed, provisioning begins, and neither a planning
+        nor a patch task is requested before the fork."""
+        stored = json.loads(
             (ROOT / "tests/fixtures/canary-m5-provisioning-state.json").read_text()
         )
+        self.assertEqual((stored["phase"], stored["activity"]), ("provisioning", "idle"))
+        record, _added, removed = engine.with_defaults(stored)
+        schemas.validate("contribution", record)
+        self.assertEqual(engine.state_key(record), "queued.idle")
+        self.assertEqual((record["plan_evidence_id"], record["scope_paths"]), (None, None))
+        self.assertIn("state provisioning.idle", removed)
         operation = json.loads(
             (ROOT / "tests/fixtures/canary-m5-provisioning-operation.json").read_text()
         )
@@ -229,17 +239,23 @@ class TestAutomaticProposalAdmission(unittest.TestCase):
                 tracking_issues={1: issue},
             ),
         )
-        launched = next(
+        closed = next(
             item for kind, item in result.staged
             if kind == "operations" and item["operation_id"] == operation["operation_id"]
         )
         final = [item for kind, item in result.staged if kind == "contributions"][-1]
-        self.assertEqual(launched["status"], "planned")
-        self.assertEqual(result.report["provision_requests"][0]["operation_id"],
-                         operation["operation_id"])
+        self.assertEqual(closed["status"], "failed")
+        self.assertNotIn("provision_requests", result.report)
+        self.assertEqual(result.report["provisioning"],
+                         [{"contribution": record["contribution_id"],
+                           "operation_id": operation["operation_id"],
+                           "closed": "no workflow provisions the fork"}])
         self.assertEqual(result.report["selected"], [])
         self.assertEqual(result.requested_effects, [])
-        self.assertEqual((final["phase"], final["activity"]), ("provisioning", "idle"))
+        self.assertEqual((final["phase"], final["activity"]), ("queued", "provisioning"))
+        self.assertEqual((final["fork"], final["active_operation_id"]), (None, None))
+        self.assertEqual([item["kind"] for kind, item in result.staged if kind == "events"],
+                         ["begin_provisioning"])
 
 
 class TestWorkerContract(unittest.TestCase):

@@ -41,6 +41,14 @@ class _Store(unittest.TestCase):
         self.events = self.root / ".state/events/example-org--widget--6"
         shutil.copytree(FIXTURE / "events", self.events)
         self.record = engine.with_current_names(json.loads((FIXTURE / "record.json").read_text()))[0]
+        # The live record was planned before its fork existed. A record in
+        # planning names its fork now (one without is moved back to
+        # `queued.idle` before any other migration), so the record of the
+        # test names the fork the controller creates before planning.
+        self.record["fork"] = {"repository_id": 2, "name": "riseproject-upstreaming/widget",
+                               "head_ref": "riscv64-dev",
+                               "head_sha": self.record["upstream"]["base_sha"],
+                               "pr_number": None}
         self.write(self.record)
 
     def write(self, record):

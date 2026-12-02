@@ -128,7 +128,6 @@
       "enum": [
         "queued",
         "planning",
-        "provisioning",
         "development",
         "handoff",
         "upstream_review",
@@ -141,6 +140,7 @@
     "activity": {
       "enum": [
         "idle",
+        "provisioning",
         "agent_running",
         "waiting_human",
         "waiting_ci",
@@ -202,7 +202,6 @@
       "enum": [
         "queued",
         "planning",
-        "provisioning",
         "development",
         "handoff",
         "upstream_review",
@@ -874,6 +873,10 @@
           "type": "integer",
           "minimum": 0
         },
+        "fork_provisioning": {
+          "type": "integer",
+          "minimum": 0
+        },
         "source_unavailable": {
           "type": "integer",
           "minimum": 0
@@ -970,6 +973,7 @@
                 "interrupted_reruns",
                 "source_reads",
                 "operation_launch",
+                "fork_provisioning",
                 "upstream_branch",
                 "submission_comment",
                 null

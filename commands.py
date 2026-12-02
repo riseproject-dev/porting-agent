@@ -115,7 +115,7 @@ RETIRED["block"] = (
     "`block` is retired. Post `/upstreaming pause revision=N reason=\"...\"` to stop, and "
     "`/upstreaming resume revision=N reason=\"...\"` to continue")
 RETIRED["approve-scope"] = (
-    "`approve-scope` is retired. The plan decides, and provisioning starts by itself. To restart "
+    "`approve-scope` is retired. The fork is set up before planning, and the plan decides. To restart "
     f"a parked contribution, post `{REFRESH_FORM}`, or `{BRANCH_FORM}` for another target branch")
 RETIRED["provision"] = (
     "`provision` is retired. The fork is set up by itself. If it waits for you, fix the cause "

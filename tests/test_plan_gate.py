@@ -372,7 +372,8 @@ class TestImmutableTrackingIssue(unittest.TestCase):
         rec = contribution(phase="planning", activity="idle")
         # A record created before the description was frozen at intake.
         rec["tracking_issue"] = {"id": 5000, "number": 12}
-        issue = {"id": 5000, "number": 12, "body": body}
+        issue = {"id": 5000, "number": 12, "body": body,
+                 "labels": [{"name": controller.INTAKE_LABEL}]}
         result = controller.tick(contributions={"c": rec}, operations={}, consumed={}, projects={}, policy=policy(read_only=False),
                                  inputs=controller.Inputs(now=datetime.fromisoformat(NOW), pressure=capacity.Pressure(ok=True),
                                                           tracking_issues={12: issue}))

@@ -535,7 +535,7 @@ class TestDevelopmentPRRows(unittest.TestCase):
         setters = {e.verb for e in lifecycle.table_edges()
                    if any(s.split("=")[0] in ("fork", "fork.pr_number")
                           for s in e.transition.effects.sets)}
-        self.assertEqual(setters, {"confirm_development_pr", "confirm_provisioning"})
+        self.assertEqual(setters, {"confirm_development_pr", "provision_fork"})
 
 
 def controller_tick_with_runs(rec, ops, minutes, runs):

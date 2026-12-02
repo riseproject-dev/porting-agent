@@ -25,9 +25,9 @@ POLICY = policy()
 ROOT = Path(__file__).parents[1]
 CATEGORY = issue_status.CATEGORIES
 EXPECTED = {
-    "queued.idle": "Todo", "planning.idle": "Todo",
+    "queued.idle": "Todo", "queued.provisioning": "In progress",
+    "queued.waiting_human": None, "planning.idle": "Todo",
     "planning.agent_running": "In progress", "planning.waiting_human": None,
-    "provisioning.idle": "In progress", "provisioning.waiting_human": None,
     "development.agent_running": "In progress", "development.waiting_ci": "In progress",
     "development.fix_needed": "In progress", "development.waiting_human": None,
     "handoff.awaiting_submission": "In progress", "handoff.review_due": "In progress",

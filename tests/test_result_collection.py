@@ -28,7 +28,7 @@ from tests.test_task_identity import POLICY, T, requested, result
 
 # One record in each state that holds a task, with its human wait.
 STATES = (
-    ("planning", "agent_running", "planning", {"fork": None}),
+    ("planning", "agent_running", "planning", {}),
     ("development", "agent_running", "development_repair", {"plan_evidence_id": "plan-1"}),
     ("handoff", "agent_running", tasks.SUBMISSION_REWRITE, {}),
     ("upstream_review", "agent_running", "upstream_revision",

@@ -157,13 +157,13 @@ DECISIONS: tuple[Item, ...] = (
     Item(
         "Capacity waits",
         "Whether lack of capacity or a planned operation is an activity.",
-        "It is not. There is no `waiting_capacity` state or flag: the contribution stays in its "
-        "state while a guard such as a free worker slot or available capacity does not hold, and "
-        "the status page shows the unmet guard.",
-        ("provisioning.idle", "development.agent_running"),
-        edges=(("provisioning.idle", "start_operation"),
-               ("development.agent_running", "launch_development_pr")),
-        highlighted=(("provisioning.idle", "start_operation"),),
+        "It is not. There is no `waiting_capacity` state or flag: the contribution stays in "
+        "its state while a guard such as a free worker slot or available capacity does not "
+        "hold, and the status page shows the unmet guard.",
+        ("planning.idle", "planning.agent_running", "development.agent_running"),
+        edges=(("planning.idle", "dispatch_planning"),
+               ("development.agent_running", "launch_development_pr"),),
+        highlighted=(("planning.idle", "dispatch_planning"),),
     ),
     Item(
         "Repair-budget exhaustion",
@@ -256,16 +256,13 @@ DECISIONS: tuple[Item, ...] = (
     Item(
         "Return path after refresh",
         "Where a refreshed planning that decides to develop leads.",
-        "`readmit_development` leads to `development.fix_needed` on the existing fork. The guard "
-        "of `admit_development` is the complement: no refresh recorded, or the recorded fork or "
-        "development PR no longer matches.",
-        ("development.fix_needed", "queued.idle", "planning.agent_running",
-         "provisioning.idle"),
+        "`admit_development` leads to `development.fix_needed` on the fork, the head and the "
+        "development PR the record names: `provision_fork` reused them before the planning "
+        "ran. One row admits a first and a refreshed plan.",
+        ("development.fix_needed", "queued.idle", "planning.agent_running"),
         edges=(("development.fix_needed", "refresh_planning"),
-               ("planning.agent_running", "admit_development"),
-               ("planning.agent_running", "readmit_development")),
-        highlighted=(("planning.agent_running", "admit_development"),
-                     ("planning.agent_running", "readmit_development")),
+               ("planning.agent_running", "admit_development"),),
+        highlighted=(("planning.agent_running", "admit_development"),),
     ),
     Item(
         "Park by plan decision and park by command",
@@ -280,34 +277,39 @@ DECISIONS: tuple[Item, ...] = (
     ),
     Item(
         "Beginning the planning",
-        "Whether `begin_planning` and `dispatch_planning` are two writes.",
-        "Two transitions, written in two commits.",
-        ("queued.idle", "planning.idle", "planning.agent_running"),
-        edges=(("queued.idle", "begin_planning"),
-               ("planning.idle", "dispatch_planning")),
-        highlighted=(("queued.idle", "begin_planning"),
-                     ("planning.idle", "dispatch_planning")),
+        "Whether `begin_provisioning`, `provision_fork` and `dispatch_planning` are separate "
+        "writes.",
+        "Three transitions, written in three commits.",
+        ("queued.idle", "queued.provisioning", "planning.idle", "planning.agent_running"),
+        edges=(("queued.idle", "begin_provisioning"),
+               ("queued.provisioning", "provision_fork"),
+               ("planning.idle", "dispatch_planning"),),
+        highlighted=(("queued.idle", "begin_provisioning"),
+               ("queued.provisioning", "provision_fork"),
+               ("planning.idle", "dispatch_planning"),),
     ),
     Item(
         "Provisioning failures",
-        "How provisioning failures are recovered, and whether the `approve-scope` and `provision` "
-        "commands stay.",
+        "How provisioning failures are recovered, and whether the `approve-scope` and "
+        "`provision` commands stay.",
         "`approve-scope` and `provision` are retired. The `provisioning_attempts` budget and "
-        "`exhaust_provisioning_attempts` are removed; a human parks explicitly. "
-        "`close_planning` no longer leaves `provisioning.idle`. Exhausting "
-        "`operation_launch` waits for a human and does not park. A definite failure reported "
-        "by the provisioning workflow waits for a human at once; a failure that is not "
-        "definite is launched again within `operation_launch`; a refusal before any effect is "
-        "neither.",
-        ("provisioning.idle", "provisioning.waiting_human", "development.fix_needed",
+        "`exhaust_provisioning_attempts` are removed; a human parks explicitly. The "
+        "controller provisions the fork itself in `queued.provisioning`, before planning. A "
+        "temporary failure is tried again by the next pass within `fork_provisioning`; "
+        "exhausting it waits for a human and does not park. A definite failure waits for a "
+        "human at once. The wait is `queued.waiting_human`: there is no provisioning phase.",
+        ("queued.idle",
+         "queued.provisioning",
+         "queued.waiting_human",
+         "planning.idle",
          "parked.idle"),
-        edges=(("provisioning.idle", "start_operation"),
-               ("provisioning.idle", "require_provisioning_intervention"),
-               ("provisioning.waiting_human", "resume_provisioning"),
-               ("provisioning.waiting_human", "park_contribution"),
-               ("provisioning.idle", "confirm_provisioning")),
-        highlighted=(("provisioning.waiting_human", "resume_provisioning"),
-                     ("provisioning.waiting_human", "park_contribution")),
+        edges=(("queued.provisioning", "provision_fork"),
+               ("queued.provisioning", "record_provisioning_failure"),
+               ("queued.provisioning", "require_provisioning_intervention"),
+               ("queued.waiting_human", "resume_provisioning"),
+               ("queued.waiting_human", "park_contribution"),),
+        highlighted=(("queued.waiting_human", "resume_provisioning"),
+               ("queued.waiting_human", "park_contribution"),),
     ),
     Item(
         "Upstream revision outcomes",
@@ -338,19 +340,24 @@ DECISIONS: tuple[Item, ...] = (
     Item(
         "Commands without table rows",
         "Which commands become table rows and which are retired.",
-        "Retired: `request-handoff`, `approve-handoff`, `register-upstream-pr`, `approve-scope`, "
-        "`provision`, `restart`, `clarify`, `revise-scope`, and `force-develop`. `abandon` leads "
-        "from `parked.idle` to `closed.idle` with `terminal_reason=abandoned`. "
-        "`/upstreaming refresh` from `parked.idle` accepts an optional class, paths, and reason, "
-        "stored as `admission_override`; `restart_generation` still runs the complete "
-        "planning, and `admit_development` accepts a verified plan decision develop, or "
-        "a decision park with a recorded override. `authorize-followup` is an intake command outside the table.",
-        ("parked.idle", "closed.idle", "queued.idle", "planning.agent_running",
-         "provisioning.idle"),
+        "Retired: `request-handoff`, `approve-handoff`, `register-upstream-pr`, "
+        "`approve-scope`, `provision`, `restart`, `clarify`, `revise-scope`, and "
+        "`force-develop`. `abandon` leads from `parked.idle` to `closed.idle` with "
+        "`terminal_reason=abandoned`. `/upstreaming refresh` from `parked.idle` accepts an "
+        "optional class, paths, and reason, stored as `admission_override`; "
+        "`restart_generation` still runs the complete planning, and `admit_development` "
+        "accepts a verified plan decision develop, or a decision park with a recorded "
+        "override. `authorize-followup` is an intake command outside the table.",
+        ("parked.idle",
+         "closed.idle",
+         "queued.idle",
+         "planning.agent_running",
+         "development.fix_needed"),
         edges=(("parked.idle", "abandon"),
                ("parked.idle", "restart_generation"),
-               ("planning.agent_running", "admit_development")),
-        highlighted=(("parked.idle", "abandon"), ("parked.idle", "restart_generation")),
+               ("planning.agent_running", "admit_development"),),
+        highlighted=(("parked.idle", "abandon"),
+               ("parked.idle", "restart_generation"),),
     ),
     Item(
         "Observations and outcomes without verbs",
@@ -425,19 +432,23 @@ DECISIONS: tuple[Item, ...] = (
     Item(
         "Revision bumps",
         "Which rows bump the revision.",
-        "One rule: revision +1 on every transition that invalidates requested or approved work, "
-        "and on every resume, flags included. No other row bumps; `confirm_provisioning` lost "
-        "its bump. `python -m lifecycle check` enforces the rule on every row.",
-        ("provisioning.idle", "development.fix_needed", "handoff.building_upstream_branch",
-         "handoff.waiting_human", "release_wait.idle", "release_wait.waiting_human"),
-        edges=(("provisioning.idle", "confirm_provisioning"),
+        "One rule: revision +1 on every transition that invalidates requested or approved "
+        "work, and on every resume, flags included. No other row bumps; `provision_fork` has "
+        "no bump. `python -m lifecycle check` enforces the rule on every row.",
+        ("queued.provisioning",
+         "planning.idle",
+         "handoff.building_upstream_branch",
+         "handoff.waiting_human",
+         "release_wait.idle",
+         "release_wait.waiting_human"),
+        edges=(("queued.provisioning", "provision_fork"),
                ("handoff.building_upstream_branch", "exhaust_upstream_branch_retries"),
                ("handoff.waiting_human", "resume_upstream_branch"),
                ("release_wait.idle", "require_release_intervention"),
-               ("release_wait.waiting_human", "resume_release_observation")),
-        highlighted=(("provisioning.idle", "confirm_provisioning"),
-                     ("handoff.waiting_human", "resume_upstream_branch"),
-                     ("release_wait.waiting_human", "resume_release_observation")),
+               ("release_wait.waiting_human", "resume_release_observation"),),
+        highlighted=(("queued.provisioning", "provision_fork"),
+               ("handoff.waiting_human", "resume_upstream_branch"),
+               ("release_wait.waiting_human", "resume_release_observation"),),
     ),
     Item(
         "Blocked flag",
@@ -472,7 +483,8 @@ FURTHER_CHANGES: tuple[Item, ...] = (
         "generation after a park. A resume, however long the stop lasted, takes the normal "
         "resume row of its state, and an exhausted repair budget waits for a human "
         "(`exhaust_repair_attempts`). `lifecycle check` verifies that every row that records "
-        "a refresh or leads to `queued.idle` is taken by that command. The planner of a "
+        "a refresh or leads to `queued.idle` from a state after the queued phase is taken by "
+        "that command. The planner of a "
         "refresh carries the history of everything before it.",
         ("development.waiting_ci+paused", "development.waiting_ci", "development.waiting_human",
          "development.fix_needed", "queued.idle"),
@@ -735,10 +747,10 @@ FURTHER_CHANGES: tuple[Item, ...] = (
         "stay readable. The path coverage areas and the admission classes keep their names "
         "with a language-neutral meaning. A decision close is still confirmed from PyPI only, "
         "and each PyPI project must name the upstream repository.",
-        ("planning.agent_running", "provisioning.idle", "parked.idle", "closed.idle"),
+        ("planning.agent_running", "development.fix_needed", "parked.idle", "closed.idle"),
         edges=(("planning.agent_running", "admit_development"),
                ("planning.agent_running", "park_planning"),
-               ("planning.agent_running", "close_planning")),
+               ("planning.agent_running", "close_planning"),),
         highlighted=(("planning.agent_running", "close_planning"),),
     ),
     Item(
@@ -986,25 +998,21 @@ FURTHER_CHANGES: tuple[Item, ...] = (
     Item(
         "The scope guard of a readmission",
         "Whether a refreshed develop plan whose patch scope is incomplete (coverage the scope "
-        "omits, no admission class, or no scope paths) returns to the recorded fork. "
-        "`readmit_development` had no scope guard, so such a plan was readmitted with "
-        "`scope_coverage_complete` false, and the next repair task could change paths outside "
-        "the admitted scope.",
-        "No. `readmit_development` has the guard of `admit_development`: \"the admitted scope "
-        "names an admission class and 1 to 64 safe `scope_paths`, and a plan's own scope "
-        "matches every path of its `path_coverage`\". A refreshed plan whose "
-        "scope is incomplete takes `reject_plan`, which charges `planning_attempts` and keeps "
-        "the refresh, the fork, and any override, so a new planning run is due; once the "
-        "attempts are spent `exhaust_planning_recovery` waits for a human, with reminders. "
-        "The next complete plan returns to the recorded fork. An admission override keeps its "
-        "reading on both rows. The check reports either admission without the guard. This "
-        "completes O24 and decision 12: no patch task is requested without a checked scope, "
-        "on a new fork or on the recorded one.",
+        "omits, no admission class, or no scope paths) returns to the recorded fork.",
+        "No. One row, `admit_development`, admits a first and a refreshed plan, with the "
+        "guard \"the admitted scope names an admission class and 1 to 64 safe `scope_paths`, "
+        "and a plan's own scope matches every path of its `path_coverage`\". A refreshed plan "
+        "whose scope is incomplete takes `reject_plan`, which charges `planning_attempts` and "
+        "keeps the refresh, the fork, and any override, so a new planning run is due; once "
+        "the attempts are spent `exhaust_planning_recovery` waits for a human, with "
+        "reminders. The next complete plan returns to the recorded fork. An admission "
+        "override keeps its reading. The check reports an admission without the guard. This "
+        "completes O24 and decision 12: no patch task is requested without a checked scope.",
         ("planning.agent_running", "development.fix_needed", "planning.idle"),
-        edges=(("planning.agent_running", "readmit_development"),
-               ("planning.agent_running", "reject_plan")),
-        highlighted=(("planning.agent_running", "readmit_development"),
-                     ("planning.agent_running", "reject_plan")),
+        edges=(("planning.agent_running", "admit_development"),
+               ("planning.agent_running", "reject_plan"),),
+        highlighted=(("planning.agent_running", "admit_development"),
+               ("planning.agent_running", "reject_plan"),),
     ),
     Item(
         "An identity change while paused",
@@ -1193,61 +1201,61 @@ FURTHER_CHANGES: tuple[Item, ...] = (
         "`operation_launch` is counted in `external_ids.launch_attempts` of the planned "
         "operation and started again by the resume that names it. A launch is repeated only "
         "300 seconds (`LAUNCH_INTERVAL_SECONDS`) after the last one without a verified "
-        "receipt; each provisioning launch needs available capacity, and a development PR "
-        "launch (`launch_development_pr`) has no capacity guard. `require_provisioning_"
-        "intervention` for exhausted launches is found once the last allowed launch is that "
-        "old without a receipt, and its guard holds only while the contribution is not "
-        "paused, so the first tick after the pause ends takes it (pending action "
-        "`provisioning_launch_exhausted`, counter `operation_launch`). A failed provisioning "
-        "operation (resolved `failed`, or a verified receipt that reports a definite failure) "
-        "takes the row at once, also while paused, with `provisioning_operation_failed` and no "
-        "counter.",
-        ("provisioning.idle", "provisioning.waiting_human"),
-        edges=(("provisioning.idle", "start_operation"),
-               ("provisioning.idle", "require_provisioning_intervention")),
-        highlighted=(("provisioning.idle", "require_provisioning_intervention"),),
+        "receipt; a development PR launch (`launch_development_pr`) has no capacity guard. "
+        "Fork provisioning is no operation: the controller does it in its own pass and counts "
+        "the temporary failures in `budget.fork_provisioning` "
+        "(`record_provisioning_failure`). `require_provisioning_intervention` is taken once "
+        "that budget is exhausted (pending action `provisioning_exhausted`, counter "
+        "`fork_provisioning`), or at once on a definite failure (`provisioning_failed`, no "
+        "counter), and never while the contribution is paused.",
+        ("development.waiting_ci",
+         "development.waiting_human",
+         "queued.provisioning",
+         "queued.waiting_human"),
+        edges=(("development.waiting_ci", "launch_development_pr"),
+               ("development.waiting_ci", "exhaust_development_pr_launches"),
+               ("queued.provisioning", "record_provisioning_failure"),
+               ("queued.provisioning", "require_provisioning_intervention"),),
+        highlighted=(("queued.provisioning", "require_provisioning_intervention"),),
     ),
     Item(
         "The resume of a provisioning wait",
-        "What establishes \"the prerequisite is corrected\", and what the resume of exhausted "
-        "launches relaunches.",
+        "What establishes \"the prerequisite is corrected\", and where the resume leads.",
         "The authorized human's `/upstreaming resume` is the statement that the prerequisite "
         "is corrected. The controller establishes it for every pending action the pipeline "
-        "writes in `provisioning.waiting_human` (`provisioning_launch_exhausted` with "
-        "`operation_launch`, `provisioning_operation_failed`, and `base_branch_unavailable` "
-        "and `upstream_unavailable` with `source_reads` or no counter); any other pending "
-        "action establishes nothing, so the resume is refused and `park` remains. After the "
-        "resume of exhausted launches the same open planned operation is launched again from "
-        "a count of zero at the new revision: the provisioning workflow accepts an operation "
-        "of an earlier revision when the record names it as active, and its receipt carries "
-        "the record's revision. A receipt of a launch before the resume carries the earlier "
-        "revision and is not folded; the receipt of the relaunch, which adopts the fork, is.",
-        ("provisioning.waiting_human", "provisioning.idle"),
-        edges=(("provisioning.waiting_human", "resume_provisioning"),
-               ("provisioning.idle", "start_operation")),
-        highlighted=(("provisioning.waiting_human", "resume_provisioning"),),
+        "writes in `queued.waiting_human` (`provisioning_exhausted` with `fork_provisioning`, "
+        "`provisioning_failed`, and `base_branch_unavailable` and `upstream_unavailable` with "
+        "`source_reads` or no counter); any other pending action establishes nothing, so the "
+        "resume is refused and `park` remains. The resume returns to `queued.idle` with a new "
+        "revision and starts the named counter again; the next passes take "
+        "`begin_provisioning` and try again, reusing a fork or a branch an earlier pass "
+        "created.",
+        ("queued.waiting_human", "queued.idle", "queued.provisioning"),
+        edges=(("queued.waiting_human", "resume_provisioning"),
+               ("queued.idle", "begin_provisioning"),),
+        highlighted=(("queued.waiting_human", "resume_provisioning"),),
     ),
     Item(
-        "A provisioning receipt that reports a failure or a refusal",
-        "Which provisioning receipts other than `provisioned` are folded, which of several is "
-        "folded, and what a receipt or a confirmed resolution does in the provisioning wait.",
-        "A verified receipt `failed` is a definite failure. It is folded only for a `planned` "
-        "or `applying` `fork_provision` operation that the record names at its revision; for "
-        "any other operation it is reported `failure not folded`. From `provisioning.idle` it "
-        "takes `require_provisioning_intervention` (`provisioning_operation_failed`, no "
-        "counter); in `provisioning.waiting_human` it closes and releases the operation and "
-        "keeps the wait, with no event. `refused` and any other status are reported and never "
-        "folded. Of several foldable receipts for one operation only the newest run's is "
-        "folded; older ones are reported `superseded`, and a newer refusal does not hide an "
-        "older foldable receipt. A `provisioned` receipt in the wait closes the operation as "
-        "confirmed and keeps the wait. A human `resolve-operation disposition=confirmed` fires "
-        "no row, because `confirm_provisioning` needs the receipt and its readback. This "
-        "completes decision 15.",
-        ("provisioning.idle", "provisioning.waiting_human", "development.fix_needed"),
-        edges=(("provisioning.idle", "require_provisioning_intervention"),
-               ("provisioning.idle", "confirm_provisioning"),
-               ("provisioning.waiting_human", "resume_provisioning")),
-        highlighted=(("provisioning.idle", "require_provisioning_intervention"),),
+        "The outcome of a provisioning pass",
+        "Which outcomes a provisioning pass reports, and what each does.",
+        "A pass reports one outcome for the one request it worked on: `provisioned`, `failed` "
+        "(a definite failure with a closed code: the repository at the fork's name is not the "
+        "approved fork, the development branch holds work the record does not name, the "
+        "upstream changed, or GitHub refused a write) or `temporary` (a failed read, a write "
+        "that got no definite answer, a fork GitHub has not finished creating, or an App "
+        "token that could not be minted). The controller folds it only for a record in "
+        "`queued.provisioning` at the revision and the base commit the outcome names, and "
+        "`provisioned` only after its own read of the fork and the branch: `provisioned` "
+        "takes `provision_fork`, `temporary` takes `record_provisioning_failure` or, once the "
+        "budget is spent, `require_provisioning_intervention`, and `failed` takes "
+        "`require_provisioning_intervention` at once. An outcome that matches no such record "
+        "is reported and not folded. There is no operation and no receipt. This completes "
+        "decision 15.",
+        ("queued.provisioning", "queued.waiting_human", "planning.idle"),
+        edges=(("queued.provisioning", "provision_fork"),
+               ("queued.provisioning", "record_provisioning_failure"),
+               ("queued.provisioning", "require_provisioning_intervention"),),
+        highlighted=(("queued.provisioning", "require_provisioning_intervention"),),
     ),
     Item(
         "The identity of a re-planned CI bootstrap",
@@ -1312,44 +1320,44 @@ FURTHER_CHANGES: tuple[Item, ...] = (
         "What a recorded admission override that names a class without paths, or paths "
         "without a class, does against the plan's decision.",
         "An override applies against a decision park only when it names a class and 1 to 64 "
-        "safe paths. `/upstreaming refresh` refuses any other form (`controller."
-        "PARTIAL_OVERRIDE`), so only a record written before that refusal can hold a partial "
-        "one. Such a record is neither admitted nor parked (the guard of `park_planning` is "
-        "\"no admission_override recorded\"): the Result takes `reject_plan` within "
-        "`planning_attempts`, with the override and the refresh kept, then "
+        "safe paths. `/upstreaming refresh` refuses any other form "
+        "(`controller.PARTIAL_OVERRIDE`), so only a record written before that refusal can "
+        "hold a partial one. Such a record is neither admitted nor parked (the guard of "
+        "`park_planning` is \"no admission_override recorded\"): the Result takes `reject_plan` "
+        "within `planning_attempts`, with the override and the refresh kept, then "
         "`exhaust_planning_recovery` waits for a human. The exit from that wait is "
         "`/upstreaming park` followed by `/upstreaming refresh class=... paths=...`. With a "
         "decision develop the plan's class and paths are admitted and the override is cleared "
         "(event detail `admission_override_cleared`). With a decision close the override is "
         "not applied. This completes O11.",
-        ("planning.agent_running", "planning.idle", "planning.waiting_human",
-         "provisioning.idle", "parked.idle"),
+        ("planning.agent_running",
+         "planning.idle",
+         "planning.waiting_human",
+         "development.fix_needed",
+         "parked.idle"),
         edges=(("planning.agent_running", "reject_plan"),
                ("planning.agent_running", "exhaust_planning_recovery"),
                ("planning.agent_running", "admit_development"),
-               ("planning.agent_running", "park_planning")),
+               ("planning.agent_running", "park_planning"),),
         highlighted=(("planning.agent_running", "reject_plan"),),
     ),
     Item(
         "The scope an admission records",
-        "How the scope guard of the admissions is established, and which row writes "
+        "How the scope guard of the admission is established, and which row writes "
         "`scope_coverage_complete`, which the reconciler wrote beside the row.",
         "The guard \"the admitted scope names an admission class and 1 to 64 safe "
-        "`scope_paths`, and a plan's own scope matches every path of its `path_coverage`\" "
-        "is established by `plan_gate.scope_problem`; a plan without `path_coverage` is "
-        "incomplete. Both admissions set `scope_coverage_complete` as an effect of the row, "
+        "`scope_paths`, and a plan's own scope matches every path of its `path_coverage`\" is "
+        "established by `plan_gate.scope_problem`; a plan without `path_coverage` is "
+        "incomplete. The admission sets `scope_coverage_complete` as an effect of the row, "
         "and `lifecycle check` reports an admission that does not. For an override the class "
         "and the paths are required and the coverage is recorded but does not refuse them. A "
         "record with `scope_coverage_complete` false gives its repair and revision task "
         "`legacy_scope_extension`, under which the scope check made after the push admits "
         "only exact, safe, additional paths.",
-        ("planning.agent_running", "provisioning.idle", "development.fix_needed",
-         "planning.idle"),
+        ("planning.agent_running", "development.fix_needed", "planning.idle"),
         edges=(("planning.agent_running", "admit_development"),
-               ("planning.agent_running", "readmit_development"),
-               ("planning.agent_running", "reject_plan")),
-        highlighted=(("planning.agent_running", "admit_development"),
-                     ("planning.agent_running", "readmit_development")),
+               ("planning.agent_running", "reject_plan"),),
+        highlighted=(("planning.agent_running", "admit_development"),),
     ),
     Item(
         "A worker outcome `proposal`",
@@ -1852,7 +1860,7 @@ FURTHER_CHANGES: tuple[Item, ...] = (
         "the resume. The owner decided on 2026-11-24 (option B) that the one exception is "
         "the receipt of an operation launched before the pause: its row (trigger "
         "`operation`) is never masked and completes its transition even when it moves the "
-        "state (a development PR confirmed in `development.agent_running`, a fork provisioned, "
+        "state (a development PR confirmed in `development.agent_running`, "
         "a clean head confirmed) or bumps the revision, because the effect it reports "
         "already happened and leaving it open would fence `park` and the stale resume; "
         "nothing new starts with it. The development PR and `ci_rerun` operations a pause "
@@ -2143,20 +2151,21 @@ SETTLED_OPEN_ITEMS: tuple[Item, ...] = (
     Item(
         "Merge `development.idle` and `development.fix_needed`",
         "Whether the two states in which a development task is due become one.",
-        "One state, `development.fix_needed`: a development task is due. `confirm_provisioning` "
+        "One state, `development.fix_needed`: a development task is due. `admit_development` "
         "enters it. `request_repair` applies while a failing CI job is recorded for the head; "
-        "`request_patch` applies otherwise. "
-        "`development.idle` and its own exhaustion row are removed, also from the states that "
-        "accept `refresh_planning`.",
-        ("provisioning.idle", "development.fix_needed", "development.agent_running",
+        "`request_patch` applies otherwise. `development.idle` and its own exhaustion row are "
+        "removed, also from the states that accept `refresh_planning`.",
+        ("planning.agent_running",
+         "development.fix_needed",
+         "development.agent_running",
          "development.waiting_human"),
-        edges=(("provisioning.idle", "confirm_provisioning"),
+        edges=(("planning.agent_running", "admit_development"),
                ("development.fix_needed", "request_patch"),
                ("development.fix_needed", "request_repair"),
-               ("development.fix_needed", "exhaust_repair_attempts")),
-        highlighted=(("provisioning.idle", "confirm_provisioning"),
-                     ("development.fix_needed", "request_patch"),
-                     ("development.fix_needed", "request_repair")),
+               ("development.fix_needed", "exhaust_repair_attempts"),),
+        highlighted=(("planning.agent_running", "admit_development"),
+               ("development.fix_needed", "request_patch"),
+               ("development.fix_needed", "request_repair"),),
     ),
     Item(
         "State after a pause that clears a requested task",
@@ -2194,9 +2203,9 @@ SETTLED_OPEN_ITEMS: tuple[Item, ...] = (
         "`resume_pause` clears the flag and the operation goes on. Only `refresh_planning`, "
         "which starts planning again, requires that no task is requested and no operation is "
         "open.",
-        ("provisioning.idle", "provisioning.idle+paused"),
-        edges=(("provisioning.idle+paused", "resume_pause"),),
-        highlighted=(("provisioning.idle+paused", "resume_pause"),),
+        ("development.waiting_ci", "development.waiting_ci+paused"),
+        edges=(("development.waiting_ci+paused", "resume_pause"),),
+        highlighted=(("development.waiting_ci+paused", "resume_pause"),),
     ),
     Item(
         "Resume while paused in a human wait",
@@ -2298,15 +2307,15 @@ SETTLED_OPEN_ITEMS: tuple[Item, ...] = (
     Item(
         "Admission override against a park or close decision",
         "Which plan decisions a recorded `admission_override` overrides.",
-        "A decision park only: with a recorded override, `admit_development` accepts a verified "
-        "plan that decides park. A verified decision close still takes "
+        "A decision park only: with a recorded override, `admit_development` accepts a "
+        "verified plan that decides park. A verified decision close still takes "
         "`close_planning`, and the reply states that the override was not applied.",
-        ("planning.agent_running", "provisioning.idle", "parked.idle", "closed.idle"),
+        ("planning.agent_running", "development.fix_needed", "parked.idle", "closed.idle"),
         edges=(("planning.agent_running", "admit_development"),
                ("planning.agent_running", "park_planning"),
-               ("planning.agent_running", "close_planning")),
+               ("planning.agent_running", "close_planning"),),
         highlighted=(("planning.agent_running", "admit_development"),
-                     ("planning.agent_running", "close_planning")),
+               ("planning.agent_running", "close_planning"),),
     ),
     Item(
         "Resume after a reviewer was answered",
@@ -2356,7 +2365,7 @@ SETTLED_OPEN_ITEMS: tuple[Item, ...] = (
         "counter again. This holds for the budgets spent on infrastructure failures too: "
         "`task_recovery`, `operation_launch`, "
         "`upstream_branch`, `submission_comment`, and "
-        "`interrupted_reruns`. `require_provisioning_intervention` names `operation_launch` "
+        "`interrupted_reruns`. `require_provisioning_intervention` names `fork_provisioning` "
         "when that budget is the cause and no counter for its other causes. The check "
         "verifies the rule for every exhaustion and every resume.",
         ("development.waiting_ci", "development.waiting_human", "handoff.waiting_ci",
@@ -2560,21 +2569,27 @@ SETTLED_OPEN_ITEMS: tuple[Item, ...] = (
     ),
     Item(
         "A proposal before the fork exists",
-        "Whether a patch task can be requested before `confirm_provisioning`.",
-        "It cannot. A patch task is requested only from `development.fix_needed`, which is "
-        "entered after `confirm_provisioning`. The guard of `request_patch` is write admission "
-        "only. The checks on `scope_paths` and `scope_coverage_complete` are a guard of "
-        "`admit_development`, so an incomplete patch scope is refused before a fork is "
-        "provisioned. No patch task runs without a fork to push to, and a stop clears the "
-        "requested task, so a Result that arrives after it is not folded.",
-        ("planning.agent_running", "provisioning.idle", "development.fix_needed",
-         "development.agent_running", "development.fix_needed+paused"),
-        edges=(("planning.agent_running", "admit_development"),
-               ("provisioning.idle", "confirm_provisioning"),
+        "Whether a patch task can be requested before the fork exists.",
+        "It cannot. The fork and the development branch exist before planning: "
+        "`provision_fork` is the only row that leaves the request for planning, and every "
+        "state from planning on requires the fork. A patch task is requested only from "
+        "`development.fix_needed`, which is entered by `admit_development`. The guard of "
+        "`request_patch` is write admission only. The checks on `scope_paths` and "
+        "`scope_coverage_complete` are a guard of `admit_development`, so an incomplete patch "
+        "scope is refused before a patch task is due. A stop clears the requested task, so a "
+        "Result that arrives after it is not folded.",
+        ("queued.provisioning",
+         "planning.idle",
+         "planning.agent_running",
+         "development.fix_needed",
+         "development.agent_running",
+         "development.fix_needed+paused"),
+        edges=(("queued.provisioning", "provision_fork"),
+               ("planning.agent_running", "admit_development"),
                ("development.fix_needed", "request_patch"),
-               ("development.agent_running", "pause")),
-        highlighted=(("planning.agent_running", "admit_development"),
-                     ("development.fix_needed", "request_patch")),
+               ("development.agent_running", "pause"),),
+        highlighted=(("queued.provisioning", "provision_fork"),
+               ("development.fix_needed", "request_patch"),),
     ),
     Item(
         "When a planning run decides close",
@@ -2808,8 +2823,8 @@ SETTLED_OPEN_ITEMS: tuple[Item, ...] = (
         "Four rows in `development.waiting_ci` and its wait, with no new state, budget or "
         "record field. The controller records the intent and takes `launch_development_pr` in "
         "the same tick, and again for each launch after 300 seconds without a verified "
-        "receipt, charging `operation_launch` (counted on the operation, shared with fork "
-        "provisioning). A verified receipt with the exact readback takes "
+        "receipt, charging `operation_launch` (counted on the operation). "
+        "A verified receipt with the exact readback takes "
         "`confirm_development_pr`, which records `fork.pr_number` without a revision bump; it "
         "is also taken while paused. Launches spent without one take "
         "`exhaust_development_pr_launches` to `development.waiting_human` with "
@@ -2839,53 +2854,52 @@ SETTLED_OPEN_ITEMS: tuple[Item, ...] = (
     ),
     Item(
         "Who records resolution evidence",
-        "Who writes the resolution evidence record with which `/upstreaming resolve-operation` "
-        "closes an open operation, given that the command cannot name a record a human has no "
-        "way to write? Without a producer every resolution is refused, and since the "
-        "provisioning wait after exhausted launches keeps its planned operation open, a stale "
-        "(or paused and stale) wait has `park` and the stale resume fenced for good.",
+        "Who writes the resolution evidence record with which `/upstreaming "
+        "resolve-operation` closes an open operation, given that the command cannot name a "
+        "record a human has no way to write? Without a producer every resolution is refused.",
         "The controller is the trusted producer. When it accepts `/upstreaming "
         "resolve-operation operation=<id> disposition=confirmed|failed|not-launched "
         "reason=\"...\"` from an authorized actor on the tracking issue of the operation's "
-        "contribution, it writes the `resolution` evidence record "
-        "(`resolution-<operation id>-<comment id>`) from the authenticated command (actor, "
-        "comment, issue, body digest, disposition, reason) and its own snapshot of the "
-        "operation (kind, status, revision, launches, discoveries) and the contribution, in "
-        "the same state commit as the `resolve_*` row; a refused resolution writes none. The "
-        "guard checks that the record names the operation and states the disposition. The "
-        "pipeline does not verify the human's statement: the evidence makes it auditable, and "
-        "the reason is stored as bounded data and never rendered. The provisioning wait keeps "
-        "its fence instead of closing the operation on exhaustion as "
-        "`exhaust_development_pr_launches` does, because provisioning has no in-flight run "
-        "hold and a lost receipt is not proof that nothing launched: a paused wait "
-        "is left by resolving the operation, then `park` or `resume`. The "
-        "entry and reminders of the wait, the next commands of a wait or pause with an open "
-        "operation, and the reply to a command fenced in a wait or a pause name the exact "
-        "resolution. A provisioning operation resolved `not-launched` or `confirmed` in "
-        "`provisioning.idle` closes without a row, so the controller plans the intent again "
-        "with a new id (`replan:<n>`, as the development PR operations do), each within its "
-        "own `operation_launch`, and takes `require_provisioning_intervention` once the "
-        "re-plans at one revision are spent.",
-        ("provisioning.idle", "provisioning.waiting_human"),
-        edges=(("provisioning.idle", "require_provisioning_intervention"),
-               ("provisioning.waiting_human", "resume_provisioning")),
-        highlighted=(("provisioning.idle", "require_provisioning_intervention"),),
+        "contribution, it writes the `resolution` evidence record (`resolution-<operation "
+        "id>-<comment id>`) from the authenticated command (actor, comment, issue, body "
+        "digest, disposition, reason) and its own snapshot of the operation (kind, status, "
+        "revision, launches, discoveries) and the contribution, in the same state commit as "
+        "the `resolve_*` row; a refused resolution writes none. The guard checks that the "
+        "record names the operation and states the disposition. The pipeline does not verify "
+        "the human's statement: the evidence makes it auditable, and the reason is stored as "
+        "bounded data and never rendered. Fork provisioning is no operation, so its wait "
+        "holds none open, and `park` and `resume` apply there at once.",
+        ("development.waiting_ci", "development.waiting_human"),
+        edges=(("development.waiting_ci", "exhaust_development_pr_launches"),),
+        highlighted=(("development.waiting_ci", "exhaust_development_pr_launches"),),
     ),
     Item(
         "When planning begins",
-        "When does a request in `queued.idle` take `begin_planning`, and can it still be "
-        "withdrawn while it waits for a worker slot?",
-        "In the first tick that processes it while it is not paused, whether or not a worker "
-        "slot is free, and never in the commit that allocates its task: `dispatch_planning` or "
+        "When does a request in `queued.idle` take `begin_provisioning`, when does planning "
+        "begin, and can the request still be withdrawn while it waits?",
+        "`begin_provisioning` is taken in the first tick that processes the bound request "
+        "while it is not paused. A later pass creates the fork from `queued.provisioning`, "
+        "and `provision_fork` leads to `planning.idle` whether or not a worker slot is free, "
+        "never in the commit that allocates the task: `dispatch_planning` or "
         "`exhaust_task_total` is taken from `planning.idle` in a later tick, as decision 14 "
-        "states (two transitions, written in two commits). A request that waits for a worker "
-        "slot waits in `planning.idle`, where `withdraw_request` applies with the same guards "
-        "as in `queued.idle` (intake label removed, no task requested, no plan, no fork), so "
-        "removing the intake label still withdraws it. This completes decision 14.",
-        ("queued.idle", "planning.idle", "planning.agent_running", "closed.idle"),
-        edges=(("queued.idle", "begin_planning"), ("planning.idle", "dispatch_planning"),
-               ("queued.idle", "withdraw_request"), ("planning.idle", "withdraw_request")),
-        highlighted=(("queued.idle", "begin_planning"), ("planning.idle", "withdraw_request")),
+        "states. A request that waits for a worker slot waits in `planning.idle`, where "
+        "`withdraw_request` applies with the same guards as before planning (intake label "
+        "removed, no task requested, no plan, no refresh recorded), so removing the intake "
+        "label still withdraws it; the fork it got is left as it is. This completes decision "
+        "14.",
+        ("queued.idle",
+         "queued.provisioning",
+         "planning.idle",
+         "planning.agent_running",
+         "closed.idle"),
+        edges=(("queued.idle", "begin_provisioning"),
+               ("queued.provisioning", "provision_fork"),
+               ("planning.idle", "dispatch_planning"),
+               ("queued.idle", "withdraw_request"),
+               ("queued.provisioning", "withdraw_request"),
+               ("planning.idle", "withdraw_request"),),
+        highlighted=(("queued.idle", "begin_provisioning"),
+               ("planning.idle", "withdraw_request"),),
     ),
     Item(
         "What `no_progress` counts and what starts it again",
@@ -2915,14 +2929,15 @@ SETTLED_OPEN_ITEMS: tuple[Item, ...] = (
         "What does a worker run asked for by `request_patch` or `request_repair` do?",
         "`request_repair` always asks for a repair (`development_repair`). `request_patch` "
         "asks for a repair when feedback is pending for the task to answer, and for a patch "
-        "(`development_patch`) otherwise: it covers the first patch, the patch after a rejected "
-        "proposal, and a repair driven only by review feedback. A refreshed plan that returns "
-        "to the fork (`readmit_development`) with no failing CI job and no pending feedback has "
-        "nothing to diagnose, so a patch against the new plan is the answer.",
+        "(`development_patch`) otherwise: it covers the first patch, the patch after a "
+        "rejected proposal, and a repair driven only by review feedback. A refreshed plan "
+        "that returns to the fork (`admit_development` after a refresh) with no failing CI "
+        "job and no pending feedback has nothing to diagnose, so a patch against the new plan "
+        "is the answer.",
         ("development.fix_needed", "development.agent_running", "planning.agent_running"),
         edges=(("development.fix_needed", "request_patch"),
                ("development.fix_needed", "request_repair"),
-               ("planning.agent_running", "readmit_development")),
+               ("planning.agent_running", "admit_development"),),
         highlighted=(("development.fix_needed", "request_patch"),),
     ),
     Item(
@@ -3007,21 +3022,20 @@ SETTLED_OPEN_ITEMS: tuple[Item, ...] = (
     Item(
         "Fork writers serialize per fork and never cancel a queued run",
         "How do the trusted workflows that write a contribution fork wait for each other?",
-        "Fork Provisioning, Development PR and Handoff shared one concurrency "
-        "group for every fork, with GitHub's single pending slot, so a second queued run "
-        "cancelled the earlier queued one and a launch was lost until the controller "
-        "launched it again. The group is now `porting-fork-writer-<fork>` with `queue: max`: "
-        "the runs of one fork wait in the order they were launched and none is cancelled, and "
-        "the runs of different forks do not wait for each other. The controller passes the "
-        "fork of the operation as the `fork` "
-        "input, and each workflow checks it against the committed state before it mints a "
-        "token. No row, budget, or record field changes.",
-        ("provisioning.idle", "development.waiting_ci", "handoff.building_upstream_branch"),
-        edges=(("provisioning.idle", "start_operation"),
-               ("development.waiting_ci", "launch_development_pr"),
-               ("handoff.building_upstream_branch", "retry_upstream_branch")),
-        highlighted=(("provisioning.idle", "start_operation"),
-                     ("development.waiting_ci", "launch_development_pr")),
+        "Development PR and Handoff shared one concurrency group for every fork, with "
+        "GitHub's single pending slot, so a second queued run cancelled the earlier queued "
+        "one and a launch was lost until the controller launched it again. The group is now "
+        "`porting-fork-writer-<fork>` with `queue: max`: the runs of one fork wait in the "
+        "order they were launched and none is cancelled, and the runs of different forks do "
+        "not wait for each other. The controller passes the fork of the operation as the "
+        "`fork` input, and each workflow checks it against the committed state before it "
+        "mints a token. The controller creates the fork and the development branch in its own "
+        "run, before either workflow writes the fork. No row, budget, or record field "
+        "changes.",
+        ("development.waiting_ci", "handoff.building_upstream_branch"),
+        edges=(("development.waiting_ci", "launch_development_pr"),
+               ("handoff.building_upstream_branch", "retry_upstream_branch"),),
+        highlighted=(("development.waiting_ci", "launch_development_pr"),),
     ),
     Item(
         "Launches with several tasks in flight",
@@ -3050,12 +3064,11 @@ SETTLED_OPEN_ITEMS: tuple[Item, ...] = (
         "one tick count against the headroom of pending jobs, so several contributions due "
         "together cannot each be admitted against all of it. No row, budget, or record field "
         "changes.",
-        ("planning.agent_running", "development.fix_needed", "provisioning.idle",
-         "development.agent_running"),
+        ("planning.agent_running", "development.fix_needed", "development.agent_running"),
         edges=(("planning.agent_running", "admit_development"),
-               ("development.fix_needed", "request_patch")),
+               ("development.fix_needed", "request_patch"),),
         highlighted=(("planning.agent_running", "admit_development"),
-                     ("development.fix_needed", "request_patch")),
+               ("development.fix_needed", "request_patch"),),
     ),
     Item(
         "The time a run waits for a runner is never charged",
