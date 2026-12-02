@@ -33,10 +33,10 @@ permissions:
   actions: read
 engine:
   id: pi
-  version: "1.5.0"
+  version: "1.7.0"
   extensions:
     - npm:pi-web-access@0.48.0
-    - npm:pi-subagents@0.89.0
+    - npm:pi-subagents@0.90.0
   # A foreground sub-agent loads no ambient extension, so the web tools of
   # pi-subagents' builtin `researcher` and `evidence-auditor` come from this
   # child-only default (the extensions are installed in the agent directory).

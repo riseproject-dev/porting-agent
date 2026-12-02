@@ -1,0 +1,32 @@
+{
+  "at": "2026-12-02T17:06:37.184878+00:00",
+  "cause": {
+    "id": "46926790214",
+    "type": "result"
+  },
+  "contribution_id": "linka-cloud--d2vm/7",
+  "details": {
+    "branch_head": "d4101f71632577e87446836a408c7aa87fcc5e45",
+    "from_state": "development.agent_running",
+    "head": "d4101f71632577e87446836a408c7aa87fcc5e45",
+    "previous_head": "068aa1f71c92b3b772049f15632c1d768a5f47b0",
+    "report_evidence_id": "report-linka-cloud--d2vm--7-r8-46926790214",
+    "result_status": "pushed",
+    "to_state": "development.waiting_ci",
+    "verb": "record_pushed_patch"
+  },
+  "from": {
+    "activity": "agent_running"
+  },
+  "kind": "record_pushed_patch",
+  "revision_bumped": false,
+  "run": {
+    "attempt": 1,
+    "id": 46931318066
+  },
+  "schema_version": 1,
+  "sequence": 40,
+  "to": {
+    "activity": "waiting_ci"
+  }
+}
