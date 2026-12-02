@@ -1,0 +1,35 @@
+{
+  "at": "2026-12-02T20:38:26.744668+00:00",
+  "cause": {
+    "id": "46962342021",
+    "type": "result"
+  },
+  "contribution_id": "linka-cloud--d2vm/7",
+  "details": {
+    "charged": [
+      "no_progress"
+    ],
+    "failure_class": "validation",
+    "from_state": "development.agent_running",
+    "reason": "BLOCKED: the series requirement e2e-coverage (change e2e/e2e_test.go in a non-debug commit) does not apply to this series, because the owner's review explicitly removed the e2e change.\n\nChecklist:\n- series-requirements-1478286411-d4101f716325 (e2e-coverage, path e2e/e2e_test.go): NOT applied, by design. The owner's inline review comment 4772724614 on e2e/e2e_test.go (dev PR riseproject-upstreaming/d2vm#2, review 6154810512, CHANGES_REQUESTED, 2026-12-02) says: \"Remove that parameter. It's not te",
+    "result_status": "rejected",
+    "to_state": "development.fix_needed",
+    "verb": "reject_patch_proposal"
+  },
+  "from": {
+    "activity": "agent_running",
+    "revision": 10
+  },
+  "kind": "reject_patch_proposal",
+  "revision_bumped": true,
+  "run": {
+    "attempt": 1,
+    "id": 46965265978
+  },
+  "schema_version": 1,
+  "sequence": 48,
+  "to": {
+    "activity": "fix_needed",
+    "revision": 11
+  }
+}
