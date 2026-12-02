@@ -9,7 +9,9 @@ existed for the head. `baseplate-admin--resvg-py/54` waited the same way
 with its `CI.yaml` disabled. Once no workflow run exists for the head
 ``lifecycle.HEAD_CI_START_HOURS`` hours after the record last changed,
 `require_head_ci` asks a human with the workflows of the fork, the ones the
-pipeline disables and why, and the trigger filters that skip the base."""
+pipeline disables and why, and the trigger filters that skip the base.
+Before that, a head with no run after ``controller.CI_BOOTSTRAP_MINUTES``
+gets one CI bootstrap of its development PR."""
 
 from __future__ import annotations
 
@@ -99,7 +101,7 @@ class TestTheSilentWait(unittest.TestCase):
 
     def test_the_wait_is_counted_from_the_last_change(self):
         api = ForkApi({"ci.yaml": D2VM_CI}, {"ci.yaml": "active"})
-        out = tick(waiting(hours=1), head=HEAD, ci=no_runs(), api=api)
+        out = tick(waiting(hours=0.25), head=HEAD, ci=no_runs(), api=api)
         self.assertEqual(kinds(out), [])
         # A run in progress, or an open operation, keeps the wait.
         rec = waiting()
@@ -109,6 +111,19 @@ class TestTheSilentWait(unittest.TestCase):
                           "conclusion": None, "workflow_id": 1, "event": "pull_request",
                           "path": ".github/workflows/ci.yaml"})
         self.assertEqual(kinds(tick(rec, head=HEAD, ci=snap, api=api)), [])
+
+    def test_a_silent_head_is_bootstrapped_before_a_human_is_asked(self):
+        """`linka-cloud--d2vm/7` again: the worker pushed d4101f7 to its PR
+        into `main`, `ci.yaml` was active and matched, and GitHub started no
+        run. After ``controller.CI_BOOTSTRAP_MINUTES`` the PR is closed and
+        reopened once (`dev_pr_update`), before the human wait."""
+        api = ForkApi({"ci.yaml": D2VM_CI}, {"ci.yaml": "active"})
+        out = tick(waiting(base_ref="main", hours=1), head=HEAD, ci=no_runs(), api=api)
+        self.assertEqual(kinds(out), ["launch_development_pr"])
+        [op] = [r for kind, r in out.staged if kind == "operations"]
+        self.assertEqual((op["kind"], op["target"]["expected_head"]), ("dev_pr_update", HEAD))
+        [entry] = out.report["observation"]
+        self.assertEqual(entry["ci_silent_head"], HEAD)
 
     def test_unreadable_workflows_still_ask_a_human(self):
         out = tick(waiting(), head=HEAD, ci=no_runs())

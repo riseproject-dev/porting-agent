@@ -2676,6 +2676,9 @@ def _tick(api: collect.Api, snap: Snapshot, *, policy: dict, now: datetime,
                           for item in out.report.get("observation") or []
                           if item.get("development") is True
                           and isinstance(item.get("observed_head"), str)}
+    ci_silent_heads = {item["contribution"]: item["ci_silent_head"]
+                       for item in out.report.get("observation") or []
+                       if isinstance(item.get("ci_silent_head"), str)}
     # A task that returned a Result in this tick, or that has a run already,
     # is never allocated again under the same id.
     spent_tasks = frozenset(list(collected) + [r["name"] for r in task_runs or []
@@ -2688,6 +2691,7 @@ def _tick(api: collect.Api, snap: Snapshot, *, policy: dict, now: datetime,
                                                    upstream_pr_observations=upstream_pr_observations,
                                                    observed_dev_heads=observed_dev_heads,
                                                    pushed_heads=pushed_heads,
+                                                   ci_silent_heads=ci_silent_heads,
                                                    tracking_issues=tracking_issues or {},
                                                    deleted_issues=deleted_issues,
                                                    upstream_snapshots=upstream_snapshots or {},

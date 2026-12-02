@@ -101,6 +101,11 @@ RECORDED_KINDS = {
         "change its branch, so the pipeline creates `riscv64-dev` at the same head, opens a new "
         "development PR, closes the old one with a link to it, and deletes the old branches; "
         "no human action is needed."),
+    "record_ci_wait_resumed": (
+        "Returned this contribution to the CI wait: GitHub started no workflow run for its "
+        "head, and the pipeline now starts CI on such a head itself by closing and reopening "
+        "the development PR. It asks again if CI still does not start; no human action is "
+        "needed."),
     "record_release_observation_resumed": (
         "Returned this contribution to the release wait: it names no release contract, so its "
         "release is observed on its own channel, the PyPI release of its distributions or, with "
@@ -779,6 +784,7 @@ RECORDED_ENTRIES = {
     "record_fields_migrated": "The record of this contribution was updated to the current format.",
     "record_rejections_refunded": "Some rejected patches no longer count against the agent's tries.",
     "record_release_observation_resumed": "The release check of this contribution restarted.",
+    "record_ci_wait_resumed": "CI on the development PR is started again by the pipeline.",
     "record_branches_migrated": ("This contribution moved to the `riscv64-dev` branch; its "
                                  "development PR is opened again."),
     "record_names_migrated": "The record of this contribution was updated to the current names.",
