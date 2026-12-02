@@ -365,25 +365,11 @@ jobs:
         id: creation-token
         if: steps.provision.outputs.proceed == 'true' && steps.provision.outputs.create == 'true'
         uses: actions/create-github-app-token@64ab729a6294000f5aa4a4bc0b73d1f32bc45510 # v3.3.0
-        # A failed mint is retried once, and made visible; the workflow
-        # token is never used in its place.
-        continue-on-error: true
-        env:
-          # The pinned action's generic permission-input parser supports this
-          # new App permission even though its static action.yml predates it.
-          INPUT_PERMISSION-REPOSITORY-CREATION: write
-        with:
-          client-id: ${{ vars.RISEPROJECT_UPSTREAMING_APP_CLIENT_ID }}
-          private-key: ${{ secrets.RISEPROJECT_UPSTREAMING_APP_PRIVATE_KEY }}
-          owner: riseproject-upstreaming
-          permission-contents: read
-      - name: Second attempt of Mint a creation-only token for the fork organization
-        id: creation-token-retry
-        if: steps.provision.outputs.proceed == 'true' && steps.provision.outputs.create == 'true' && steps.creation-token.outcome == 'failure'
-        uses: actions/create-github-app-token@64ab729a6294000f5aa4a4bc0b73d1f32bc45510 # v3.3.0
-        # A second failure does not fail the controller: the step that needs
-        # the token finds none and reports a temporary failure of the
-        # provisioning, which is charged and tried again by a later run.
+        # Minted once. A failed mint does not fail the controller: it is
+        # made visible, the step that needs the token finds none and
+        # reports a temporary failure of the provisioning, which is charged
+        # to the request and tried again by a later run. The workflow token
+        # is never used in its place.
         continue-on-error: true
         env:
           # The pinned action's generic permission-input parser supports this
@@ -396,44 +382,24 @@ jobs:
           permission-contents: read
       - name: Report the App token mint for creation-token
         if: always() && steps.creation-token.outcome == 'failure'
-        env:
-          RETRY: ${{ steps.creation-token-retry.outcome }}
         run: |
-          if [ "$RETRY" = success ]; then
-            echo "::warning title=App token::minting the creation-token token failed once and the retry succeeded"
-          else
-            echo "::error title=App token::minting the creation-token installation token of the fork organization's App failed twice; the fork is not created in this run, and the workflow token is never used in its place"
-          fi
+          echo "::error title=App token::minting the creation-token installation token of the fork organization's App failed; the fork is not created in this run, the failure is charged to the request, and the workflow token is never used in its place"
       - name: Create the fork and wait until it answers
         id: fork
         if: steps.provision.outputs.proceed == 'true' && steps.provision.outputs.create == 'true'
         env:
           GH_TOKEN: ${{ steps.read-token.outputs.token || steps.read-token-retry.outputs.token }}
-          UPSTREAMING_CREATION_TOKEN: ${{ steps.creation-token.outputs.token || steps.creation-token-retry.outputs.token }}
+          UPSTREAMING_CREATION_TOKEN: ${{ steps.creation-token.outputs.token }}
         run: uv run --locked python -m fork_setup create --dir provisioning
       - name: Mint a token restricted to the one fork
         id: fork-token
         if: steps.provision.outputs.proceed == 'true' && (steps.provision.outputs.create != 'true' || steps.fork.outputs.proceed == 'true')
         uses: actions/create-github-app-token@64ab729a6294000f5aa4a4bc0b73d1f32bc45510 # v3.3.0
-        # A failed mint is retried once, and made visible; the workflow
-        # token is never used in its place.
-        continue-on-error: true
-        with:
-          client-id: ${{ vars.RISEPROJECT_UPSTREAMING_APP_CLIENT_ID }}
-          private-key: ${{ secrets.RISEPROJECT_UPSTREAMING_APP_PRIVATE_KEY }}
-          owner: riseproject-upstreaming
-          repositories: ${{ steps.provision.outputs.fork_name }}
-          permission-contents: write
-          permission-workflows: write
-          permission-actions: write
-          permission-administration: write
-      - name: Second attempt of Mint a token restricted to the one fork
-        id: fork-token-retry
-        if: steps.provision.outputs.proceed == 'true' && (steps.provision.outputs.create != 'true' || steps.fork.outputs.proceed == 'true') && steps.fork-token.outcome == 'failure'
-        uses: actions/create-github-app-token@64ab729a6294000f5aa4a4bc0b73d1f32bc45510 # v3.3.0
-        # A second failure does not fail the controller: the step that needs
-        # the token finds none and reports a temporary failure of the
-        # provisioning, which is charged and tried again by a later run.
+        # Minted once. A failed mint does not fail the controller: it is
+        # made visible, the step that needs the token finds none and
+        # reports a temporary failure of the provisioning, which is charged
+        # to the request and tried again by a later run. The workflow token
+        # is never used in its place.
         continue-on-error: true
         with:
           client-id: ${{ vars.RISEPROJECT_UPSTREAMING_APP_CLIENT_ID }}
@@ -446,19 +412,13 @@ jobs:
           permission-administration: write
       - name: Report the App token mint for fork-token
         if: always() && steps.fork-token.outcome == 'failure'
-        env:
-          RETRY: ${{ steps.fork-token-retry.outcome }}
         run: |
-          if [ "$RETRY" = success ]; then
-            echo "::warning title=App token::minting the fork-token token failed once and the retry succeeded"
-          else
-            echo "::error title=App token::minting the fork-token installation token of the fork organization's App failed twice; the fork is not set up in this run, and the workflow token is never used in its place"
-          fi
+          echo "::error title=App token::minting the fork-token installation token of the fork organization's App failed; the fork is not set up in this run, the failure is charged to the request, and the workflow token is never used in its place"
       - name: Set up the fork and create the development branch
         if: steps.provision.outputs.proceed == 'true' && (steps.provision.outputs.create != 'true' || steps.fork.outputs.proceed == 'true')
         env:
           GH_TOKEN: ${{ steps.read-token.outputs.token || steps.read-token-retry.outputs.token }}
-          UPSTREAMING_FORK_TOKEN: ${{ steps.fork-token.outputs.token || steps.fork-token-retry.outputs.token }}
+          UPSTREAMING_FORK_TOKEN: ${{ steps.fork-token.outputs.token }}
         run: uv run --locked python -m fork_setup initialize --dir provisioning
       - name: Reconcile deterministic state locally
         env:

@@ -109,7 +109,7 @@ class TestDestinationTokenBoundaries(unittest.TestCase):
     def test_provisioning_creation_and_one_fork_tokens_are_separate(self):
         steps = workflow("controller.yml")["jobs"]["reconcile"]["steps"]
         by_id = {step["id"]: step for step in steps if "id" in step}
-        for creator in (by_id["creation-token"], by_id["creation-token-retry"]):
+        for creator in (by_id["creation-token"],):
             self.assertEqual(creator["with"]["owner"], "riseproject-upstreaming")
             self.assertNotIn("repositories", creator["with"])
             self.assertEqual(
@@ -118,7 +118,7 @@ class TestDestinationTokenBoundaries(unittest.TestCase):
             self.assertEqual(creator["with"]["permission-contents"], "read")
             # Minted only for a fork that does not exist yet.
             self.assertIn("steps.provision.outputs.create == 'true'", creator["if"])
-        for fork in (by_id["fork-token"], by_id["fork-token-retry"]):
+        for fork in (by_id["fork-token"],):
             self.assertEqual(fork["with"]["repositories"],
                              "${{ steps.provision.outputs.fork_name }}")
             self.assertEqual(fork["with"]["permission-administration"], "write")
@@ -127,7 +127,7 @@ class TestDestinationTokenBoundaries(unittest.TestCase):
             self.assertEqual(fork["with"]["permission-workflows"], "write")
             self.assertNotIn("INPUT_PERMISSION-REPOSITORY-CREATION", str(fork))
 
-    def test_a_failed_mint_is_retried_reported_and_never_replaced(self):
+    def test_a_mint_is_tried_once_reported_and_never_replaced(self):
         steps = workflow("controller.yml")["jobs"]["reconcile"]["steps"]
         by_id = {step["id"]: step for step in steps if "id" in step}
         names = [step.get("name") for step in steps]
@@ -136,21 +136,19 @@ class TestDestinationTokenBoundaries(unittest.TestCase):
                  "UPSTREAMING_CREATION_TOKEN"),
                 ("fork-token", "Set up the fork and create the development branch",
                  "UPSTREAMING_FORK_TOKEN")):
-            first, retry = by_id[mint], by_id[f"{mint}-retry"]
-            # Neither mint fails the controller: the step that needs the
-            # token finds none and ends the pass with a temporary failure.
+            first = by_id[mint]
+            # The token is minted once, and a failed mint does not fail the
+            # controller: the step that needs the token finds none and ends
+            # the pass with a temporary failure.
             self.assertIs(first["continue-on-error"], True)
-            self.assertIs(retry["continue-on-error"], True)
-            self.assertIn(f"steps.{mint}.outcome == 'failure'", retry["if"])
-            self.assertEqual({k: v for k, v in retry.items() if k not in ("id", "if", "name")},
-                             {k: v for k, v in first.items() if k not in ("id", "if", "name")})
+            self.assertNotIn(f"{mint}-retry", by_id)
             report = steps[names.index(f"Report the App token mint for {mint}")]
             self.assertEqual(report["if"], f"always() && steps.{mint}.outcome == 'failure'")
             self.assertIn("::error title=App token::", report["run"])
             self.assertIn("the workflow token is never used in its place", report["run"])
             using = steps[names.index(user)]
             self.assertEqual(using["env"][variable],
-                             f"${{{{ steps.{mint}.outputs.token || steps.{mint}-retry.outputs.token }}}}")
+                             f"${{{{ steps.{mint}.outputs.token }}}}")
             self.assertNotIn("continue-on-error", using)
             self.assertLess(names.index(report["name"]), names.index(user))
         for step in steps:

@@ -239,10 +239,10 @@ class TestPlannerSecurityAndContinuation(unittest.TestCase):
         self.assertIn('gh workflow run "$workflow"', controller_text)
         self.assertNotIn("dispatcher", controller_text)
         # No workflow provisions the fork: the reconcile job does, with the
-        # two App tokens it mints (each retried once) and no other token.
+        # two App tokens it mints (each once) and no other token.
         self.assertFalse((WORKFLOWS / "provision.yml").exists())
         self.assertNotIn("provision.yml", controller_text)
-        self.assertEqual(controller_text.count("secrets.RISEPROJECT_UPSTREAMING_APP_PRIVATE_KEY"), 4)
+        self.assertEqual(controller_text.count("secrets.RISEPROJECT_UPSTREAMING_APP_PRIVATE_KEY"), 2)
         steps = controller_workflow["jobs"]["reconcile"]["steps"]
         writers = {step["name"]: step["env"] for step in steps
                    if any(name.startswith("UPSTREAMING_") and name.endswith("_TOKEN")
@@ -250,10 +250,10 @@ class TestPlannerSecurityAndContinuation(unittest.TestCase):
         self.assertEqual(writers, {
             "Create the fork and wait until it answers": {
                 "GH_TOKEN": "${{ steps.read-token.outputs.token || steps.read-token-retry.outputs.token }}",
-                "UPSTREAMING_CREATION_TOKEN": "${{ steps.creation-token.outputs.token || steps.creation-token-retry.outputs.token }}"},
+                "UPSTREAMING_CREATION_TOKEN": "${{ steps.creation-token.outputs.token }}"},
             "Set up the fork and create the development branch": {
                 "GH_TOKEN": "${{ steps.read-token.outputs.token || steps.read-token-retry.outputs.token }}",
-                "UPSTREAMING_FORK_TOKEN": "${{ steps.fork-token.outputs.token || steps.fork-token-retry.outputs.token }}"},
+                "UPSTREAMING_FORK_TOKEN": "${{ steps.fork-token.outputs.token }}"},
         })
         for env in writers.values():
             self.assertNotIn("github.token", str(env))

@@ -464,13 +464,15 @@ class TestWorkflowContracts(unittest.TestCase):
 
     def test_provisioning_administration_is_restricted_to_one_verified_fork(self):
         steps = workflow("controller.yml")["jobs"]["reconcile"]["steps"]
-        for sid in ("fork-token", "fork-token-retry"):
+        ids = {step.get("id") for step in steps}
+        self.assertFalse(ids & {"fork-token-retry", "creation-token-retry"})
+        for sid in ("fork-token",):
             token = next(step for step in steps if step.get("id") == sid)
             self.assertEqual(token["with"]["permission-administration"], "write")
             self.assertEqual(token["with"]["repositories"],
                              "${{ steps.provision.outputs.fork_name }}")
             self.assertEqual(token["with"]["owner"], "riseproject-upstreaming")
-        for sid in ("creation-token", "creation-token-retry"):
+        for sid in ("creation-token",):
             token = next(step for step in steps if step.get("id") == sid)
             # Creation only: no repository is named and nothing is writable.
             self.assertEqual(token["with"]["owner"], "riseproject-upstreaming")
@@ -519,12 +521,10 @@ class TestWorkflowContracts(unittest.TestCase):
             text = json.dumps(step.get("env") or {}) + (step.get("run") or "")
             if step is not create:
                 self.assertNotIn("steps.creation-token", text.replace(
-                    "steps.creation-token.outcome", "").replace(
-                    "steps.creation-token-retry.outcome", ""), step.get("name"))
+                    "steps.creation-token.outcome", ""), step.get("name"))
             if step is not setup:
                 self.assertNotIn("steps.fork-token", text.replace(
-                    "steps.fork-token.outcome", "").replace(
-                    "steps.fork-token-retry.outcome", ""), step.get("name"))
+                    "steps.fork-token.outcome", ""), step.get("name"))
         command = by_name["Reconcile deterministic state locally"]["run"]
         self.assertIn("--provision provisioning/outcome.json", command)
         text = (WORKFLOWS / "controller.yml").read_text()
@@ -1703,7 +1703,12 @@ class TestControllerReadToken(unittest.TestCase):
 
 class TestAppTokenMintsAreRetriedAndVisible(unittest.TestCase):
     """A failed App mint is tried again once and reported; the workflow token
-    is never used in its place (AGENTS.md)."""
+    is never used in its place (AGENTS.md). The two mints of the fork
+    provisioning are tried once: their failure is a temporary failure of the
+    provisioning, which a later run tries again."""
+
+    # Minted once, never retried in the run.
+    ONCE = ("creation-token", "fork-token")
 
     def jobs(self):
         return workflow("controller.yml")["jobs"]
@@ -1712,7 +1717,8 @@ class TestAppTokenMintsAreRetriedAndVisible(unittest.TestCase):
         for job_name in ("acknowledge-command", "reconcile"):
             steps = self.jobs()[job_name]["steps"]
             mints = [s for s in steps if "create-github-app-token" in str(s.get("uses"))
-                     and not str(s.get("id", "")).endswith("-retry")]
+                     and not str(s.get("id", "")).endswith("-retry")
+                     and s.get("id") not in self.ONCE]
             self.assertTrue(mints, job_name)
             for first in mints:
                 sid = first["id"]
@@ -1720,13 +1726,7 @@ class TestAppTokenMintsAreRetriedAndVisible(unittest.TestCase):
                     self.assertTrue(first["continue-on-error"])
                     [retry] = [s for s in steps if s.get("id") == f"{sid}-retry"]
                     self.assertEqual(retry["with"], first["with"])
-                    self.assertEqual(retry.get("env"), first.get("env"))
-                    # Only the two mints of the fork provisioning may fail
-                    # twice without failing the job: the stage that needs
-                    # the token then reports a temporary failure, which the
-                    # reconcile step charges to the request.
-                    self.assertEqual(bool(retry.get("continue-on-error")),
-                                     sid in ("creation-token", "fork-token"))
+                    self.assertNotIn("continue-on-error", retry)
                     self.assertIn(f"steps.{sid}.outcome == 'failure'", retry["if"])
                     if "if" in first:
                         self.assertIn(first["if"], retry["if"])
@@ -1743,6 +1743,28 @@ class TestAppTokenMintsAreRetriedAndVisible(unittest.TestCase):
                     self.assertTrue(uses)
                     for use in uses:
                         self.assertIn(f"steps.{sid}-retry.outputs.", use)
+
+    def test_the_mints_of_the_fork_provisioning_are_tried_once(self):
+        steps = self.jobs()["reconcile"]["steps"]
+        ids = [s.get("id") for s in steps]
+        names = [s.get("name") for s in steps]
+        text = (WORKFLOWS / "controller.yml").read_text()
+        for sid in self.ONCE:
+            with self.subTest(step=sid):
+                self.assertEqual(ids.count(sid), 1)
+                self.assertNotIn(f"{sid}-retry", text)
+                mint = steps[ids.index(sid)]
+                # A failed mint does not stop the controller for the other
+                # contributions; the stage that needs the token reports it.
+                self.assertIs(mint["continue-on-error"], True)
+                report = steps[names.index(f"Report the App token mint for {sid}")]
+                self.assertEqual(report["if"], f"always() && steps.{sid}.outcome == 'failure'")
+                self.assertIn("::error title=App token::", report["run"])
+                self.assertIn("never used in its place", report["run"])
+                self.assertNotIn("env", report)
+                uses = re.findall(rf"steps\.{re.escape(sid)}\.outputs\.token[^}}]*", text)
+                self.assertEqual([use.strip() for use in uses],
+                                 [f"steps.{sid}.outputs.token"])
 
     def test_no_step_of_the_controller_uses_the_workflow_token(self):
         text = (WORKFLOWS / "controller.yml").read_text()

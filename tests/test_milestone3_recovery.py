@@ -141,8 +141,8 @@ class TestTrustedPublicationWorkflow(unittest.TestCase):
         self.assertEqual(CONTROL_REPO, "riseproject-dev/porting-agent")
         # The controller creates the fork and the development branch itself:
         # the destination App's key reaches only the mints of its two tokens
-        # (each with one retry), and no other job of the controller.
-        mints = {"creation-token", "creation-token-retry", "fork-token", "fork-token-retry"}
+        # (each minted once), and no other job of the controller.
+        mints = {"creation-token", "fork-token"}
         for job_name, job in self.controller["jobs"].items():
             holders = {step.get("id") for step in job.get("steps", [])
                        if key in str(step) or client in str(step)}
@@ -154,14 +154,14 @@ class TestTrustedPublicationWorkflow(unittest.TestCase):
             self.assertEqual((step["with"]["client-id"], step["with"]["private-key"]),
                              (client, key))
             self.assertIn("actions/create-github-app-token@", step["uses"])
-        for name in ("creation-token", "creation-token-retry"):
+        for name in ("creation-token",):
             # It can create a repository in the fork organization and read:
             # it writes to no repository.
             self.assertNotIn("repositories", steps[name]["with"])
             self.assertEqual(steps[name]["env"], {"INPUT_PERMISSION-REPOSITORY-CREATION": "write"})
             self.assertEqual({k: v for k, v in steps[name]["with"].items()
                               if k.startswith("permission-")}, {"permission-contents": "read"})
-        for name in ("fork-token", "fork-token-retry"):
+        for name in ("fork-token",):
             self.assertEqual(steps[name]["with"]["repositories"],
                              "${{ steps.provision.outputs.fork_name }}")
             self.assertNotIn("env", steps[name])
