@@ -92,8 +92,7 @@ class TestCommandsByTheTable(unittest.TestCase):
             cmd = commands.parse(body.format(revision=record["revision"]))
             with self.subTest(state=state, paused=paused, command=verb):
                 self.assertTrue(engine.takes_command(record, cmd.verb))
-                expected, _why = resolve_command(record, cmd, policy=POLICY, now=NOW,
-                                                        open_operations=())
+                expected, _why = resolve_command(record, cmd, policy=POLICY, now=NOW)
                 out = apply_command(record, cmd)
                 self.assertEqual(out.accepted, expected is not None, out.reason)
                 if expected is None:
@@ -346,7 +345,7 @@ class TestLongStopResume(unittest.TestCase):
 
 class TestReminders(unittest.TestCase):
     def ticks(self, record, now):
-        output = reconcile.tick(None, reconcile.Snapshot({"c": copy.deepcopy(record)}, {}, {}, {}, {}),
+        output = reconcile.tick(None, reconcile.Snapshot({"c": copy.deepcopy(record)}, {}, {}, {}),
                                 policy=POLICY, now=datetime.fromisoformat(now), publications=[],
                                 pressure=reconcile.capacity.Pressure(ok=False, reason="none"),
                                 observe=False, task_runs=[])
@@ -406,7 +405,7 @@ class TestReminders(unittest.TestCase):
         resume = {"issue_number": record["tracking_issue"]["number"], "comment": {
             "id": 7, "body": f'/upstreaming resume revision={record["revision"]} reason="back"',
             "user": dict(OWNER)}}
-        output = reconcile.tick(None, reconcile.Snapshot({"c": copy.deepcopy(record)}, {}, {}, {},
+        output = reconcile.tick(None, reconcile.Snapshot({"c": copy.deepcopy(record)}, {}, {},
                                                          {}),
                                 policy=POLICY, now=datetime.fromisoformat(now), publications=[],
                                 comments=[resume],
@@ -513,7 +512,7 @@ class TestControllerStops(unittest.TestCase):
 
     def identity_tick(self, record, comments=()):
         result = controller.tick(
-            contributions={"c": copy.deepcopy(record)}, operations={}, consumed={}, projects={},
+            contributions={"c": copy.deepcopy(record)}, consumed={}, projects={},
             policy=POLICY, inputs=controller.Inputs(
                 now=datetime.fromisoformat(NOW), issues=[], comments=list(comments),
                 pressure=reconcile.capacity.Pressure(ok=True),

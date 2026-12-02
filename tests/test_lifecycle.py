@@ -77,7 +77,6 @@ class TestPublicationCheck(unittest.TestCase):
             "head": (contribution(), {"observed_head": SHA_B}),
             "phase": (contribution(phase="release_wait"), {}),
             "parked": (contribution(phase="parked"), {}),
-            "active op": (contribution(active_operation_id="op-1"), {}),
         }
         for name, (rec, kw) in cases.items():
             with self.subTest(name):
@@ -126,12 +125,6 @@ class TestPauseParkResume(unittest.TestCase):
         self.assertEqual(out.record["revision"], 1)
         self.assertIsNone(out.record["parked_reason"])
 
-    def test_refresh_from_parked_requires_quiescence(self):
-        rec = apply(contribution(), f"/upstreaming park contribution={CID} revision=0 reason=evidence").record
-        busy = dict(rec, active_operation_id="op-1")
-        out = apply(busy, f"/upstreaming refresh contribution={CID} revision=0 reason=r")
-        self.assertFalse(out.accepted)
-
     def test_terminal_rejects(self):
         rec = contribution(phase="closed", activity="idle", terminal_reason="abandoned")
         for text in (f"/upstreaming resume contribution={CID} revision=0 reason=r",
@@ -171,7 +164,6 @@ class TestPlanRefresh(unittest.TestCase):
         cases = [contribution(phase="queued"),
                  contribution(activity="waiting_ci", fork=dict(contribution()["fork"], pr_number=None)),
                  contribution(activity="fix_needed", active_task={"x": 1}),
-                 contribution(activity="waiting_ci", active_operation_id="op-1"),
                  # A state the table does not have: refresh applies in states of the table only.
                  contribution(activity="idle")]
         for rec in cases:
@@ -269,12 +261,6 @@ class TestRestartGeneration(unittest.TestCase):
         self.assertFalse(out.accepted)
         self.assertIn("stale revision 7", out.reason)
 
-    def test_refresh_from_parked_waits_for_writer_quiescence(self):
-        for over in ({"active_operation_id": "op-1"},):
-            with self.subTest(over=over):
-                self.assertFalse(apply(self.parked(**over),
-                    f"/upstreaming refresh contribution={CID} revision=8 reason=r").accepted)
-
     def test_a_resume_in_parked_is_refused_with_the_refresh_form(self):
         parked = self.parked()
         out = apply(parked, f"/upstreaming resume contribution={CID} revision=8 reason=r")
@@ -369,13 +355,13 @@ class TestHandoff(unittest.TestCase):
                           str(raised.exception))
 
     def test_a_moved_branch_before_the_package_returns_for_repair(self):
-        import recovery
         state = "handoff.preparing_submission"
-        self.assertEqual(recovery.FIRES[(state, "submission_comment")]["failed"],
-                         ("retry_submission_comment", "exhaust_comment_retries",
-                          "return_for_repair"))
+        self.assertEqual(sorted(e.verb for e in lifecycle.state_edges(state)
+                                if e.transition.trigger is lifecycle.Trigger.TICK),
+                         ["confirm_submission_package", "exhaust_comment_retries",
+                          "return_for_repair"])
         t = lifecycle.find_edge(state, "return_for_repair").transition
-        self.assertEqual(t.trigger, lifecycle.Trigger.OPERATION)
+        self.assertEqual(t.trigger, lifecycle.Trigger.TICK)
         self.assertEqual(t.guard, (lifecycle.CLEAN_HEAD_MOVED,))
         self.assertIs(t.effects, lifecycle._RETURN_FOR_REPAIR)
         self.assertEqual(t.charges, ())
@@ -393,17 +379,21 @@ class TestHandoff(unittest.TestCase):
     def test_a_write_beside_a_row_names_its_fields(self):
         rec = contribution(activity="agent_running")
         with self.assertRaises(lifecycle.TransitionError):
-            engine.record_beside(rec, "somewhere.else", now=NOW, active_operation_id="op-1")
+            engine.record_beside(rec, "somewhere.else", now=NOW, ci_bootstrap_head=SHA_B)
         with self.assertRaises(lifecycle.TransitionError):
-            engine.record_beside(rec, "operation_planned", now=NOW, fork=None)
+            engine.record_beside(rec, "ci_bootstrap_recorded", now=NOW, fork=None)
         with self.assertRaises(lifecycle.TransitionError):
             engine.record_beside(rec, "patch_published", now=NOW,
                                  budget=dict(rec["budget"], attempts_used=9))
         with self.assertRaises(lifecycle.TransitionError):
-            engine.record_beside(rec, "operation_planned", now=NOW, revision=7)
-        moved = engine.record_beside(rec, "operation_planned", now=NOW, active_operation_id="op-1")
-        self.assertEqual((moved["active_operation_id"], engine.state_key(moved)),
-                         ("op-1", engine.state_key(rec)))
+            engine.record_beside(rec, "ci_bootstrap_recorded", now=NOW, revision=7)
+        with self.assertRaises(lifecycle.TransitionError):
+            engine.record_beside(rec, "github_call_failed", now=NOW,
+                                 budget=dict(rec["budget"], attempts_used=9))
+        moved = engine.record_beside(rec, "ci_bootstrap_recorded", now=NOW,
+                                     ci_bootstrap_head=SHA_B)
+        self.assertEqual((moved["ci_bootstrap_head"], engine.state_key(moved)),
+                         (SHA_B, engine.state_key(rec)))
 
 
 class TestMergeAndRelease(unittest.TestCase):

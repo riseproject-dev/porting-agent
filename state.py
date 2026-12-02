@@ -35,7 +35,6 @@ from typing import Any
 import branches
 import engine
 import lifecycle
-import recovery
 import release
 import schemas
 from common import (
@@ -60,7 +59,6 @@ SECRET_PATTERNS = [
 _ID_KEY = {
     "projects": "project_id",
     "contributions": "contribution_id",
-    "operations": "operation_id",
     "commands": "command_id",
     "evidence": "evidence_id",
 }
@@ -265,13 +263,6 @@ def validate_state_diff(repo: Path, base: str, candidate: str, policy: dict,
         rep.problems.extend(blob_problems)
         if not blob_problems and _awaits_migration(path, json.loads(data)):
             rep.problems.append(f"{path}: written in a shape that awaits the record migration")
-        if not blob_problems and path.startswith(f"{STATE_ROOT}/operations/"):
-            # An operation's status changes only by rows of the operation
-            # table: a closed operation never changes status.
-            before = json.loads(_git(repo, "cat-file", "blob", old_sha)) if status == "M" else None
-            why = recovery.transition_problem(before, json.loads(data))
-            if why:
-                rep.problems.append(f"{path}: {why}")
     # Case-insensitive collisions anywhere in the resulting state tree.
     names = _git(repo, "ls-tree", "-r", "-z", "--name-only", candidate, "--", STATE_ROOT)
     seen: dict[str, str] = {}
@@ -1020,10 +1011,8 @@ def migrate_ci_wait_resume(record: dict, *, now: str) -> tuple[dict, dict]:
 # confirmation leads to `development.waiting_ci`, and CI on the head decides
 # what follows (a failure returns with a repair task).
 # The wait for a development PR that does not match the record ends in
-# `development.waiting_ci`, since that PR is replaced. An open operation
-# targets the old branch: the record releases it and the controller closes it
-# as stale. Any other wait, and `parked.idle`, keep their state; the
-# development state their resume or refresh leads to plans the same operation.
+# `development.waiting_ci`, since that PR is replaced. Any other wait, and
+# `parked.idle`, keep their state.
 # The head, the revision and the evidence are kept. A record on such a branch
 # in another phase has no migration: the controller stops with an error.
 
@@ -1262,43 +1251,17 @@ def apply_pending_record_migrations(root: Path, policy: dict, *, now: str,
     return written
 
 
-def resolution_problems(operations: dict[str, dict], evidence: dict[str, dict]) -> list[str]:
-    """Each resolved operation names the `resolution` evidence record of that
-    operation, which the controller writes in the same commit."""
-    by_id = {e.get("evidence_id"): e for e in evidence.values()}
-    problems = []
-    for op in operations.values():
-        resolution = op.get("resolution")
-        if not resolution:
-            continue
-        record = by_id.get(resolution.get("evidence_id"))
-        if record is None:
-            problems.append(f"operation {op['operation_id']}: its resolution evidence "
-                            f"{resolution.get('evidence_id')} does not exist")
-        elif record.get("kind") != "resolution":
-            problems.append(f"operation {op['operation_id']}: evidence "
-                            f"{record['evidence_id']} is not a resolution record")
-        elif (record.get("resolution") or {}).get("operation_id") != op["operation_id"]:
-            problems.append(f"operation {op['operation_id']}: resolution evidence "
-                            f"{record['evidence_id']} names another operation")
-    return problems
-
-
 def cmd_validate(args: argparse.Namespace) -> int:
     policy = load_policy()
     store = StateStore(Path(args.root) if args.root else repository_root(), policy)
     bad = 0
     loaded: dict[str, dict[str, dict]] = {}
-    for kind in ("projects", "contributions", "operations", "commands", "events", "evidence"):
+    for kind in ("projects", "contributions", "commands", "events", "evidence"):
         try:
             loaded[kind] = store.load_all(kind)
             print(f"{kind}: {len(loaded[kind])} valid")
         except StateError as error:
             print(f"{kind}: INVALID: {error}", file=sys.stderr)
-            bad += 1
-    if "operations" in loaded and "evidence" in loaded:
-        for problem in resolution_problems(loaded["operations"], loaded["evidence"]):
-            print(f"operations: INVALID: {problem}", file=sys.stderr)
             bad += 1
     try:
         awaiting = pending_record_migrations(store.root, policy)

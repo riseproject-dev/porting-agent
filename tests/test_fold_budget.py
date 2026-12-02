@@ -38,7 +38,7 @@ def planning(n: int) -> tuple[dict, dict]:
 
 
 def tick(records: dict, pubs: list[dict]):
-    snap = reconcile.Snapshot(contributions=records, operations={}, consumed={}, projects={},
+    snap = reconcile.Snapshot(contributions=records, consumed={}, projects={},
                               evidence={})
     return reconcile.tick(None, snap, policy=policy(read_only=False), now=T, publications=pubs,
                           pressure=capacity.Pressure(ok=True), observe=False)
@@ -71,7 +71,7 @@ class TestSameTickCapacity(unittest.TestCase):
         # Headroom for one job: 99 pending of 100, none reserved.
         pressure = capacity.Pressure(ok=True, pending=0,
                                      per_entity={capacity.RISE_ENTITY: {"pending": 99}})
-        res = controller.tick(contributions=records, operations={}, consumed={}, projects={},
+        res = controller.tick(contributions=records, consumed={}, projects={},
                               policy=pol, inputs=controller.Inputs(now=T, pressure=pressure))
         self.assertEqual(len(res.requested_effects), 1)
         self.assertEqual(len(res.report["selected"]), 1)
@@ -79,7 +79,7 @@ class TestSameTickCapacity(unittest.TestCase):
         self.assertEqual(len(deferred), 1)
         # With headroom for both, both are admitted.
         roomy = capacity.Pressure(ok=True, per_entity={capacity.RISE_ENTITY: {"pending": 98}})
-        res = controller.tick(contributions=copy.deepcopy(records), operations={}, consumed={},
+        res = controller.tick(contributions=copy.deepcopy(records), consumed={},
                               projects={}, policy=pol,
                               inputs=controller.Inputs(now=T, pressure=roomy))
         self.assertEqual(len(res.requested_effects), 2)

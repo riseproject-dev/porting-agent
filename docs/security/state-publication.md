@@ -23,11 +23,11 @@ Committed lifecycle state under `.state/` on `main` is the authority for every c
 
 The controller's `migrate` and `reconcile` jobs are the only jobs that run in the `state` environment. The `migrate` job runs first (see [The migration job]({{ '/state-machine/engine/' | relative_url }}#the-migration-job)): when a migration rewrote a state file, or a one-shot migration ran, it publishes one commit with its control token (`contents: write`, `actions: write`), the state written and the removal of the one-shot migrations that ran, starts a follow-up controller run with the same token, and the `reconcile` job is skipped. Otherwise the `reconcile` job works in a fixed order, with one control token it mints before its first read: with `contents`, `actions` and `issues` write when the policy's `read_only` flag is false, and read only otherwise.
 
-1. **Observe.** The controller observes GitHub with the control token. In the same step and before that, only if `read_only` is false, it creates and sets up the fork of one request in `queued.provisioning` with destination tokens it mints itself, a write outside this repository whose outcome the tick reads back and folds (see [Fork provisioning]({{ '/state-machine/engine/' | relative_url }}#fork-provisioning)).
+1. **Observe.** The controller observes GitHub with the control token. In the same step and before that, only if `read_only` is false, it creates and sets up the fork of one request in `queued.provisioning` with destination tokens it mints itself, a write outside this repository whose outcome the tick reads back and folds (see [Fork provisioning]({{ '/state-machine/engine/' | relative_url }}#fork-provisioning)). Under the same condition and in the same step it makes at most one remote effect per contribution (a development pull request, a CI start or rerun, the upstream branch, or the submission package), reads the result back, and folds what it read (see [Remote effects]({{ '/state-machine/engine/' | relative_url }}#remote-effects)).
 2. **Stage.** It deterministically stages local records.
 3. **Commit.** Only if the policy's `read_only` flag is false, it publishes one validated plain fast-forward commit that changes `.state/` only.
 4. **Project.** It projects state onto tracking issues.
-5. **Launch.** Also only if `read_only` is false, it launches the planner and worker runs of the committed tasks and the durable operations (publication retries, development PRs, handoffs) that the reconcile report requests. When step 3 published a commit, it also starts a follow-up controller run.
+5. **Launch.** Also only if `read_only` is false, it launches the planner and worker runs of the committed tasks that the reconcile report requests. When step 3 published a commit, it also starts a follow-up controller run.
 
 ## How a commit is built and checked
 
@@ -50,7 +50,7 @@ State publication never force-pushes, deletes a state file, merges, or uses a ru
 3. rebuilds the commit on the new tip and validates the complete candidate tree;
 4. tries again, at most 4 attempts in all (`state_commit.MAX_ATTEMPTS`).
 
-It never repeats a remote effect to obtain a receipt.
+A retry republishes the state commit only. It makes no remote effect again.
 
 ## The ruleset
 

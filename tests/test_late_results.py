@@ -123,7 +123,7 @@ def ci_snapshot(head, verdict):
 
 def tick(record, publications=(), *, observe=False, verdict="pending", head=SHA_A, feedback=None,
          capacity_ok=True, policy=POLICY, now=T, comments=()):
-    snapshot = reconcile.Snapshot({"c": copy.deepcopy(record)}, {}, {}, {}, {})
+    snapshot = reconcile.Snapshot({"c": copy.deepcopy(record)}, {}, {}, {})
     upstream = {"id": UPSTREAM_PR["id"], "number": UPSTREAM_PR["number"], "state": "open",
                 "merged": False, "merged_at": None, "merge_commit_sha": None, "base_ref": "main",
                 "base_repository_id": 1, "head_ref": "riscv64", "head_sha": head,

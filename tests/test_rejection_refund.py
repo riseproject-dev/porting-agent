@@ -46,6 +46,9 @@ class _Store(unittest.TestCase):
         # refund is tested on it under the current names, and its composition
         # with the name migration in `TestComposition`.
         self.record = state.migrate_names("contributions", load("contribution.json"))[0]
+        # It also predates the removal of the operation records: the field
+        # migration that drops their field is not the subject here.
+        self.record.pop("active_operation_id", None)
         self.events = self.root / ".state/events/sample-dev--widget--3"
         shutil.copytree(FIXTURE / "events", self.events)
         self.write(self.record)
@@ -84,15 +87,20 @@ class TestComposition(_Store):
         self.assertEqual(state.pending_record_migrations(self.root, POLICY),
                          [".state/contributions/sample-dev--widget--3.json"])
         written = self.apply()
-        self.assertEqual(len(written), 3)
+        # The record, and one event each for the names, the retired field of
+        # the operation records, and the refund.
+        self.assertEqual(len(written), 4)
         self.assertEqual(self.apply(), [])
         record = self.read()
         self.assertNotIn("active_work", record)
+        self.assertNotIn("active_operation_id", record)
         self.assertEqual((record["phase"], record["activity"]), ("development", "fix_needed"))
-        names, refund = (state.contribution_events(self.root, CID)[-2:])
+        names, fields, refund = (state.contribution_events(self.root, CID)[-3:])
         self.assertEqual((names["sequence"], names["kind"], names["cause"]["id"]),
                          (48, state.NAMES_MIGRATED, "task-rename"))
-        self.assertEqual((refund["sequence"], refund["kind"]), (49, state.REFUND_MIGRATED))
+        self.assertEqual((fields["sequence"], fields["kind"], fields["details"]["removed"]),
+                         (49, state.FIELD_MIGRATED, ["active_operation_id"]))
+        self.assertEqual((refund["sequence"], refund["kind"]), (50, state.REFUND_MIGRATED))
 
 
 class TestRefund(_Store):
@@ -214,7 +222,7 @@ class TestRefund(_Store):
 
     def test_the_next_tick_requests_the_patch_again(self):
         self.apply()
-        snapshot = reconcile.Snapshot({"c": self.read()}, {}, {}, {}, {})
+        snapshot = reconcile.Snapshot({"c": self.read()}, {}, {}, {})
         with contextlib.redirect_stderr(io.StringIO()):
             out = reconcile.tick(None, snapshot, policy=POLICY,
                                  now=datetime.fromisoformat("2026-11-25T12:05:00+00:00"),

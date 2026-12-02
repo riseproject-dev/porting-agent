@@ -25,7 +25,6 @@ PROVISIONING_FAILED = lifecycle.PROVISIONING_FAILED
 # The pending action of the provisioning wait after temporary failures spent
 # `fork_provisioning`.
 PROVISIONING_EXHAUSTED = lifecycle.PROVISIONING_EXHAUSTED
-_OPERATION_ID = r"op-[0-9a-f]{24}"
 
 
 class LedgerError(ValueError):
@@ -48,14 +47,12 @@ class LedgerError(ValueError):
 # was taken.
 GENERIC_GUARDS = frozenset({
     lifecycle.ALWAYS, lifecycle.EXACT_REVISION, lifecycle.ANY_REVISION, lifecycle.NOT_PAUSED,
-    lifecycle.QUIESCENT, "a reason is given", "no open operation",
-    "not terminal", "paused",
+    "a reason is given", "not terminal", "paused",
 })
 TRIGGERS = {
     lifecycle.Trigger.COMMAND: "by the command {command}",
     lifecycle.Trigger.OBSERVATION: "by observation",
     lifecycle.Trigger.RESULT: "by the Result of a requested task",
-    lifecycle.Trigger.OPERATION: "by a remote operation",
     lifecycle.Trigger.TICK: "by the controller",
 }
 # Events the pipeline records outside the table, and earlier kinds that stay
@@ -222,28 +219,16 @@ def _head(value) -> str:
 
 
 def _development_pr_guidance(details: dict) -> str:
-    """What a human does once the launches of a development PR operation are
-    spent without a verified receipt. Only trusted values are named: the
-    operation id, its kind, and the launch count; no PR body or workflow
-    log text."""
-    operation = details.get("operation")
-    named = isinstance(operation, str) and re.fullmatch(r"op-[0-9a-f]{24}", operation)
-    runs = (f"the `Development PR {operation}` runs" if named
-            else "the `Development PR` runs of the operation")
-    launches, replans = details.get("launches"), details.get("replans")
-    spent = (f" after {launches} launches" if isinstance(launches, int)
-             and not isinstance(launches, bool) else
-             f" after {replans} re-plans at this revision" if isinstance(replans, int)
-             and not isinstance(replans, bool) else "")
-    return (f"The development PR operation got no verified receipt{spent}. Read {runs} of the "
-            "control repository, correct the cause (for example, close a pull request open "
-            "from the development branch that is not this contribution's), then post "
-            "`/upstreaming resume`.")
-
-
-def _resolve_template(operation: str, disposition: str) -> str:
-    return (f"`/upstreaming resolve-operation operation={operation} disposition={disposition} "
-            'reason="..."`')
+    """What a human does once the controller could not open the development
+    PR of a published head. Only trusted values are named: the count of
+    failed calls; no PR body or log text."""
+    calls = details.get("github_calls")
+    spent = (f" after {calls} tries" if isinstance(calls, int) and not isinstance(calls, bool)
+             else "")
+    return (f"The controller could not open the development PR and read it back{spent}. Read "
+            "the failed `Controller` runs of the control repository, correct the cause (for "
+            "example, close a pull request open from the development branch that is not this "
+            "contribution's), then post `/upstreaming resume`.")
 
 
 # What failed temporarily in a provisioning pass, for each closed code: fixed
@@ -352,12 +337,12 @@ def _observed(event: dict) -> str:
         parts.append("The controller resumed its own stop after a processing error, since the "
                      "pipeline code changed. A new error pauses the contribution again until "
                      "the next change; `/upstreaming pause` keeps it stopped.")
-    if kind == "confirm_development_pr" and details.get("pr_number") is not None:
+    if kind in ("open_development_pr", "confirm_development_pr") \
+            and details.get("pr_number") is not None:
         parts.append(f"Development PR #{_quotable(details.get('pr_number'), 12)}.")
     if kind == "exhaust_development_pr_launches" or (
             kind == "record_reminder"
-            and details.get("pending_human_action") in (lifecycle.DEVELOPMENT_PR_LAUNCH_EXHAUSTED,
-                                                        lifecycle.DEVELOPMENT_PR_NOT_OPENED)):
+            and details.get("pending_human_action") == lifecycle.DEVELOPMENT_PR_NOT_OPENED):
         parts.append(_development_pr_guidance(details))
     if (kind == "require_provisioning_intervention" and "attempts" in details) or (
             kind == "record_reminder"
@@ -682,13 +667,6 @@ def _table_command_lines(record: dict) -> list[str]:
     lines = [_HEAD_TEMPLATES.get((state, c), _TEMPLATES[c]).format(
                  revision=record["revision"], head=head)
              for c in offered if c in _TEMPLATES and c.split()[-1] in commands.GRAMMAR]
-    operation = record.get("active_operation_id")
-    if isinstance(operation, str) and re.fullmatch(_OPERATION_ID, operation) \
-            and (paused or lifecycle.LIFECYCLE[state].kind == "human_wait"):
-        # `active_operation_id` names an open operation only: in a wait or a
-        # pause, a human who verified what it did closes it.
-        lines.append(f"/upstreaming resolve-operation operation={operation} "
-                     'disposition=failed|not-launched reason="..."')
     if state == "parked.idle":
         lines.append(REFRESH_OVERRIDE.format(
             revision=record["revision"],
@@ -736,11 +714,12 @@ PENDING_ENTRIES = {
     "upstream_branch_blocked": ("The upstream branch holds work the pipeline did not record.",
                                 "Check the upstream branch of the fork, then post {resume}."),
     "upstream_branch_failed": ("Building the upstream branch failed several times.",
-                               "Read the failed handoff runs, fix the cause, then post {resume}."),
+                               "Read the failed controller runs, fix the cause, then post {resume}."),
     "clean_head_ci_missing": ("CI did not run on the upstream branch.",
                               "Check the CI of the fork, then post {resume}."),
     "submission_comment_failed": ("The submission package could not be posted.",
-                                  "Read the failed handoff runs, fix the cause, then post {resume}."),
+                                  "Read the failed controller runs, fix the cause, then post "
+                                  "{resume}."),
     "upstream_head_changed": ("The upstream PR changed under the pipeline.",
                               "Check the PR, then post {resume}, or {park} to stop."),
     "pr_closed_unmerged": ("The upstream PR was closed without a merge.",
@@ -987,8 +966,7 @@ BUDGET_WORDS = {
     "no_progress": "tries without progress", "flaky_reruns": "CI reruns",
     "interrupted_reruns": "reruns of interrupted CI",
     "publish_recovery": "publication retries", "source_reads": "upstream reads",
-    "operation_launch": "operation launches", "upstream_branch": "upstream branch tries",
-    "submission_comment": "tries to post the package",
+    "github_calls": "failed GitHub calls",
 }
 
 
@@ -1132,10 +1110,6 @@ def _entry(event: dict, record: dict) -> tuple[str, str, list[str], str | None]:
         if not details.get("failure") and not asked:
             # A provisioning pass's own text is never shown: its code is.
             bullets += _facts(details, record)
-        operation = record.get("active_operation_id")
-        if isinstance(operation, str) and re.fullmatch(_OPERATION_ID, operation):
-            bullets.append("An operation is still open. To park, first "
-                           f"close it: {_resolve_template(operation, 'not-launched')}.")
         return (_reminder(what) if reminder else what, _fill(action, record), bullets[:2], None)
     if target == "parked.idle":
         what = {"park_planning": "Planning decided not to port this project for now.",

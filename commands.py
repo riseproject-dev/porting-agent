@@ -63,19 +63,12 @@ GRAMMAR: dict[str, dict[str, str]] = {
     # Withdraws the submission package of `handoff.waiting_upstream_pr`; it
     # names the exact revision and the exact clean head.
     "retract-pr": {"contribution": _ID, "revision": _INT, "head": _SHA},
-    # Intake commands, outside the lifecycle table.
-    # Closes an open operation on the word of an authorized human: the
-    # controller records the command itself as the resolution evidence.
-    "resolve-operation": {
-        "operation": _ID,
-        "disposition": r"confirmed|not-launched|failed",
-        "reason": _REASON,
-    },
+    # The intake command, outside the lifecycle table.
     "authorize-followup": {"contribution": _ID, "revision": _INT, "proposal": _ID},
 }
 
-# Commands outside the lifecycle table: they act on intake and on operations.
-INTAKE_COMMANDS = frozenset({"authorize-followup", "resolve-operation"})
+# Commands outside the lifecycle table: they act on intake.
+INTAKE_COMMANDS = frozenset({"authorize-followup"})
 
 SUBMIT_FORM = "/upstreaming submit-upstream revision=N head=FULL_SHA"
 RESUME_FORM = '/upstreaming resume revision=N reason="..."'
@@ -83,8 +76,6 @@ OVERRIDE_FORM = ('/upstreaming refresh revision=N class=configuration_integratio
                  'paths=".github/workflows/*" reason="..."')
 REFRESH_FORM = '/upstreaming refresh revision=N reason="..."'
 BRANCH_FORM = '/upstreaming refresh revision=N branch=NAME reason="..."'
-RESOLVE_FORM = ('/upstreaming resolve-operation operation=OPERATION_ID '
-                'disposition=confirmed|failed|not-launched reason="..."')
 
 # The reply to a resume in `parked.idle` that has no pause to end: a new
 # generation starts with a refresh there.
@@ -101,9 +92,6 @@ MOVED_FIELDS: dict[tuple[str, str], str] = {
                        f"`parked.idle`: `{OVERRIDE_FORM}`")
     for name in ("class", "paths")
 }
-MOVED_FIELDS[("resolve-operation", "evidence")] = (
-    "`evidence` is no longer given: the controller records the command itself. "
-    f"Say what you verified in `reason`: `{RESOLVE_FORM}`")
 
 # Commands the lifecycle no longer has, with what replaced them. They are
 # rejected with this message instead of being reported as unknown.
@@ -137,9 +125,8 @@ URGENT = frozenset({"pause", "park", "abandon"})
 OPTIONAL: dict[str, frozenset[str]] = {
     verb: frozenset({"contribution"} | ({"revision"} if verb in URGENT else set())
                     | ({"reason"} if verb == "pause" else set()))
-    for verb in GRAMMAR if verb != "resolve-operation"
+    for verb in GRAMMAR
 }
-OPTIONAL["resolve-operation"] = frozenset()
 OPTIONAL["refresh"] = OPTIONAL["refresh"] | {"head", "class", "paths", "branch"}
 
 _TOKEN_RE = re.compile(r'\s*([a-z][a-z-]*)=("((?:[^"\\]|\\.)*)"|[^\s"]+)')

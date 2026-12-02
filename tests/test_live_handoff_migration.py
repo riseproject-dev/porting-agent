@@ -54,7 +54,7 @@ SUBMIT = f"/upstreaming submit-upstream revision=6 head={HEAD}"
 # The fields the record migration adds to the live record, and the one it
 # removes.
 ADDED = ["clean_head_ci_since", "submission_rewrite_id", "budget.reruns"]
-REMOVED = ["blocked_reason"]
+REMOVED = ["blocked_reason", "active_operation_id"]
 
 
 def load(name):
@@ -71,14 +71,6 @@ def migrated():
     """The live record after the record migration."""
     record, _event = state.migrate_record_fields(live(), now=NOW)
     return record
-
-
-def canary_operations() -> dict:
-    """The confirmed repair of the tracking issue that the live store holds
-    for the live record's contribution: a closed operation, which changes
-    nothing."""
-    op = json.loads((Path(__file__).parent / "fixtures/canary-recovery-operation.json").read_text())
-    return {op["operation_id"]: op}
 
 
 def comment(body, cid=900):
@@ -104,10 +96,14 @@ class TestRecordMigration(unittest.TestCase):
         after, event = state.migrate_record_fields(before, now=NOW)
         changed = {k for k in set(before) | set(after) if before.get(k, "-") != after.get(k, "-")}
         self.assertEqual(changed, {"clean_head_ci_since", "submission_rewrite_id",
-                                   "blocked_reason", "budget", "updated_at"})
+                                   "blocked_reason", "active_operation_id", "budget",
+                                   "updated_at"})
         for name in ("clean_head_ci_since", "submission_rewrite_id"):
             self.assertIsNone(after[name])
         self.assertNotIn("blocked_reason", after)
+        # The record names no operation any more: the field is retired.
+        self.assertIsNone(before["active_operation_id"])
+        self.assertNotIn("active_operation_id", after)
         self.assertEqual(after["budget"], dict(before["budget"], reruns={
             "head_sha": HEAD, "flaky": 0, "interrupted": 0}))
         # The rerun counts are those the engine read for the absent field.
@@ -173,15 +169,17 @@ class TestRecordMigration(unittest.TestCase):
         # one reads as unknown.
         self.assertEqual(set(schema["properties"]) - set(schema["required"]),
                          set(engine.OPTIONAL_RECORD_FIELDS))
-        # `budget.source_unavailable` and the fields of its run, and
-        # `budget.fork_provisioning`, are optional in the strict schema: an
-        # absent count reads 0, so no record is migrated for them.
+        # `budget.source_unavailable` and the fields of its run,
+        # `budget.fork_provisioning` and `budget.github_calls` are optional
+        # in the strict schema: an absent count reads 0, so no record is
+        # migrated for them.
         self.assertEqual(set(engine.BUDGET_DEFAULTS) | {"reruns", "policy_id", "attempts_used",
                                                         "source_unavailable",
-                                                        "fork_provisioning",
+                                                        "fork_provisioning", "github_calls",
                                                         *engine.SOURCE_READ_FIELDS},
                          set(schema["properties"]["budget"]["properties"]))
-        for name in ("source_unavailable", "source_unavailable_since", "fork_provisioning"):
+        for name in ("source_unavailable", "source_unavailable_since", "fork_provisioning",
+                     "github_calls"):
             self.assertNotIn(name, schema["properties"]["budget"]["required"])
 
 
@@ -293,7 +291,7 @@ class TestMigratedRecordUnderTheOrdinaryController(unittest.TestCase):
              mock.patch("observe_ci.collect.development_review_feedback", return_value=feedback), \
              mock.patch("observe_ci.collect.ci_snapshot", return_value=snapshot or self.passed()):
             return reconcile.tick(
-                helpers.NoReadApi(), reconcile.Snapshot(contributions, canary_operations(), {}, {},
+                helpers.NoReadApi(), reconcile.Snapshot(contributions, {}, {},
                                              {CI_EVIDENCE: load("evidence-ci.json")}),
                 policy=policy(), now=T, publications=list(publications), comments=list(comments),
                 pressure=capacity.Pressure(ok=pressure), task_runs=[])
@@ -328,13 +326,13 @@ class TestMigratedRecordUnderTheOrdinaryController(unittest.TestCase):
                 self.assertEqual(output.report["requested_effects"], [])
                 self.assertEqual(output.report["task_launches"], [])
                 self.assertEqual(output.report["controller"]["selected"], [])
-                for key in ("provisioning", "dev_pr_requests"):
+                for key in ("provisioning", "effects"):
                     self.assertEqual(output.report[key], [], key)
 
     def test_no_task_is_ever_selected_for_the_gate(self):
         for record in (migrated(), dict(migrated(), paused=True, paused_at=NOW, paused_by="human")):
             result = controller.tick(
-                contributions={"c": record}, operations={}, consumed={}, projects={},
+                contributions={"c": record}, consumed={}, projects={},
                 policy=policy(), inputs=controller.Inputs(now=T, pressure=capacity.Pressure(ok=True)))
             self.assertEqual(result.requested_effects, [])
             self.assertEqual(result.staged, [])
@@ -348,19 +346,18 @@ class TestMigratedRecordUnderTheOrdinaryController(unittest.TestCase):
                          ("submit-upstream", "accepted", 6))
         after = self.final(output, record)
         # The rewrite task is allocated in the same tick; nothing is written to
-        # the fork and no handoff operation is launched yet.
+        # the fork and no effect of the handoff is made yet.
         self.assertEqual(engine.state_key(after), "handoff.agent_running")
         self.assertEqual(self.events(output), ["submit_upstream", "request_submission_rewrite"])
         self.assertEqual((after["revision"], after["fork"], after["last_ci_evidence_id"]),
                          (6, FORK, CI_EVIDENCE))
         self.assertEqual(after["handoff_approval"]["head"], HEAD)
         self.assertIsNone(after["pending_human_action"])
-        self.assertIsNone(after["active_operation_id"])
-        self.assertFalse(any(kind == "operations" for kind, _r in output.staged))
+        self.assertNotIn("active_operation_id", after)
         [work] = output.report["requested_effects"]
         self.assertEqual((work["task"], work["expected_head"]),
                          ("submission_rewrite", HEAD))
-        self.assertEqual(output.report["handoff_requests"], [])
+        self.assertEqual(output.report["effects"], [])
         wrong = (
             (f"/upstreaming submit-upstream revision=5 head={HEAD}", "stale revision 5, current is 6"),
             (f"/upstreaming submit-upstream revision=6 head={'c' * 40}",
@@ -372,7 +369,7 @@ class TestMigratedRecordUnderTheOrdinaryController(unittest.TestCase):
                 receipt = next(r for kind, r in output.staged if kind == "commands")
                 self.assertEqual((receipt["result"], receipt["reason"]), ("rejected", reason))
                 self.assertEqual(self.final(output, record), record)
-                self.assertEqual(output.report["handoff_requests"], [])
+                self.assertEqual(output.report["effects"], [])
 
     def test_retired_and_inapplicable_commands_are_rejected_and_change_nothing(self):
         record = migrated()
@@ -612,11 +609,9 @@ class TestMigratedRecordUnderTheOrdinaryController(unittest.TestCase):
                 self.assertEqual(output.report["requested_effects"], [])
 
     def test_observation_leaves_other_handoff_states_alone(self):
-        record = dict(migrated(), activity="cleaning_debug", pending_human_action=None,
-                      active_operation_id="op-1")
+        record = dict(migrated(), activity="cleaning_debug", pending_human_action=None)
         with mock.patch("observe_ci.collect.branch_head", return_value={"head": "c" * 40}):
-            observation = observe_ci.observe(object(), contributions={"c": record}, operations={},
-                                             contracts={}, policy=policy(), now=NOW)
+            observation = observe_ci.observe(object(), contributions={"c": record}, contracts={}, policy=policy(), now=NOW)
         self.assertEqual([kind for kind, _ in observation.staged], [])
         self.assertIn("is not observed here", observation.report[0]["note"])
 

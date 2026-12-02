@@ -86,9 +86,8 @@ class TestPlanningRecordRecovery(unittest.TestCase):
         contribution = json.loads(
             (ROOT / "tests/fixtures/canary-planning-active-state.json").read_text()
         )
-        operation = json.loads(
-            (ROOT / "tests/fixtures/canary-recovery-operation.json").read_text()
-        )
+        # The fixture predates the removal of the operation records.
+        contribution.pop("active_operation_id", None)
         project = json.loads((ROOT / "tests/fixtures/canary-project.json").read_text())
         with tempfile.TemporaryDirectory() as temporary:
             directory = self.directory(temporary)
@@ -98,7 +97,6 @@ class TestPlanningRecordRecovery(unittest.TestCase):
             None,
             reconcile.Snapshot(
                 {"c": contribution},
-                {operation["operation_id"]: operation},
                 {},
                 {project["project_id"]: project},
                 {},

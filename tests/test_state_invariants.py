@@ -80,7 +80,7 @@ class TestEveryRowKeepsTheInvariants(unittest.TestCase):
             rec, kwargs = scenario(state, verb, t)
             ctx = engine.Context(rec, state, POLICY, NOW, kwargs.get("command"),
                                  frozenset(kwargs.get("facts", ())), dict(kwargs["counts"]),
-                                 None, kwargs.get("ci_evidence"))
+                                 kwargs.get("ci_evidence"))
             for guard, name in implied:
                 with self.subTest(state=state, verb=verb, guard=guard, invariant=name):
                     self.assertIsNone(engine.PREDICATES[guard].check(ctx))

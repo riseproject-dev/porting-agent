@@ -28,9 +28,9 @@ The contribution lifecycle is defined by one table in `lifecycle.py`. That table
 - A patch task is requested only from a `fix_needed` state under write admission, `repair_attempts_cluster` is charged exactly when a failing CI job is recorded for the head, and the rows that apply when a task is due exclude each other;
 - exactly the rows that record a new head start the rerun counts of `budget.reruns` again, and a CI failure and a review at the submission gate exclude each other;
 - review feedback is recorded as pending feedback and never as CI evidence, a CI failure at the submission gate records its evidence and no feedback, an explanation keeps the CI evidence, a revision driven only by review feedback charges no `no_progress` and requires the controlled fork ref, the first patch is admitted by write admission only, and the resume of development does not reuse a held publication;
-- the operation table has the same structure, and every state, transition, rule, and flag is drawn below and every decision slice uses table entries.
+- every state, transition, rule, and flag is drawn below and every decision slice uses table entries.
 
-A state is `phase.activity`. Each arrow is a transition verb of the table, labelled with its `/upstreaming` command when a command triggers it; the other transitions are taken on a Result, an observation, an operation receipt, or a controller tick, as the table records.
+A state is `phase.activity`. Each arrow is a transition verb of the table, labelled with its `/upstreaming` command when a command triggers it; the other transitions are taken on a Result, an observation, or a controller tick, as the table records.
 
 <details open markdown="block">
   <summary>Contents</summary>
@@ -339,7 +339,7 @@ flowchart TB
 
 The checks that remain after the push (the review loop, the riscv64 reproduction, the commit rules and the admitted scope) run on the pushed head; a failure records that head and returns to `development.fix_needed` (`reject_pushed_patch`), where the next repair starts from it. A push that did not land leaves the task without a usable Result, and a fresh task is allocated within `task_recovery`. A branch that moved away replans.
 
-### The development PR operation
+### The development PR
 
 ```mermaid
 flowchart TB
@@ -351,21 +351,16 @@ flowchart TB
     end
 
     start_1(( )) --> development_agent_running
-    development_agent_running -->|launch_development_pr| development_agent_running
-    development_agent_running -->|confirm_development_pr| development_agent_running
+    development_agent_running -->|open_development_pr| development_agent_running
     development_agent_running -->|exhaust_development_pr_launches| development_waiting_human
     development_agent_running -->|record_pushed_patch| development_waiting_ci
-    development_fix_needed -->|launch_development_pr| development_fix_needed
-    development_fix_needed -->|confirm_development_pr| development_waiting_ci
+    development_fix_needed -->|open_development_pr| development_waiting_ci
     development_fix_needed -->|exhaust_development_pr_launches| development_waiting_human
-    development_waiting_ci -->|launch_development_pr| development_waiting_ci
-    development_waiting_ci -->|confirm_development_pr| development_waiting_ci
-    development_waiting_ci -->|exhaust_development_pr_launches| development_waiting_human
-    development_waiting_human -->|resume_ci<br/>/upstreaming resume| development_waiting_ci
+    development_waiting_ci -->|open_development_pr| development_waiting_ci
     development_waiting_human -->|resume_development<br/>/upstreaming resume| development_fix_needed
 ```
 
-CI is awaited only on a development PR: `development.waiting_ci` requires it. A pushed head without one gets it through a trusted operation, planned and launched by the controller within `operation_launch` (counted on the operation) in the state the head is in: in `development.agent_running` once the controller reads the pushed head on the branch, where the Result is folded (`record_pushed_patch`) only once the PR is recorded, and in `development.fix_needed` for a head on the branch that no PR shows, where the verified receipt enters the CI wait. A verified receipt with the exact readback takes `confirm_development_pr`. Launches spent without one close the operation as failed and wait for a human (`development_pr_not_opened`); `resume_development` returns to `development.fix_needed`, which plans a new operation that adopts a PR a lost launch created. In `development.waiting_ci` the same rows run the CI bootstrap of a PR created at the recorded head with no CI evidence, and `resume_ci` follows the exhaustion of its launches. A loaded record that waits for CI on a head without a PR runs `dev_pr_create` here too (its invariant is healed by these rows, `record_pr_mismatch` being the fallback).
+CI is awaited only on a development PR: `development.waiting_ci` requires it. The controller opens the PR of a pushed head without one itself, in its own pass and with a token minted for the one fork, in the state the head is in: in `development.agent_running` once it reads the pushed head on the branch, where the Result is folded (`record_pushed_patch`) only once the PR is recorded, and in `development.fix_needed` for a head on the branch that no PR shows, where the row enters the CI wait. The controller reads first and adopts a PR that carries the marker of the contribution; otherwise it creates the PR, and reads it back. `open_development_pr` is taken only on that read-back. A failed call takes no row and is counted in `github_calls`; when the count is spent the contribution waits for a human (`development_pr_not_opened`), and `resume_development` returns to `development.fix_needed`, where the PR is opened again. A loaded record that waits for CI on a head without a PR gets it in `development.waiting_ci` too (its invariant is healed by this row, `record_pr_mismatch` being the fallback). The controller also starts CI on a recorded PR whose head got no workflow run, by closing and reopening the PR once per head, beside the table.
 
 ### Failure case 3: the review loop leaves a P0 finding open
 
@@ -683,7 +678,7 @@ flowchart TB
     closed_idle --> end_2(( ))
 ```
 
-`restart_generation` is accepted only when no operation is open, no publication is pending, and no upstream PR is open. It bumps the generation, clears mutable lifecycle state, and starts at `queued.idle`. A requested task carries its generation, so a Result of the ended generation is never folded or published. Nothing here closes PRs, deletes branches, or deletes repositories.
+`restart_generation` is accepted only when no publication is pending, and no upstream PR is open. It bumps the generation, clears mutable lifecycle state, and starts at `queued.idle`. A requested task carries its generation, so a Result of the ended generation is never folded or published. Nothing here closes PRs, deletes branches, or deletes repositories.
 
 ## Handoff, upstream review, and release cases
 
@@ -791,7 +786,6 @@ flowchart TB
     handoff_review_due -->|request_submission_rewrite| handoff_agent_running
     handoff_agent_running -->|accept_submission_rewrite| handoff_building_upstream_branch
     handoff_building_upstream_branch -->|expire_submission_rewrite| handoff_review_due
-    handoff_building_upstream_branch -->|retry_upstream_branch| handoff_building_upstream_branch
     handoff_building_upstream_branch -->|exhaust_upstream_branch_retries| handoff_waiting_human
     handoff_building_upstream_branch -->|require_branch_intervention| handoff_waiting_human
     handoff_waiting_human -->|resume_upstream_branch<br/>/upstreaming resume| handoff_building_upstream_branch
@@ -800,13 +794,12 @@ flowchart TB
     handoff_waiting_human -->|resume_ci<br/>/upstreaming resume| handoff_waiting_ci
     handoff_waiting_ci -->|require_clean_head_ci| handoff_waiting_human
     handoff_waiting_ci -->|accept_clean_head_ci| handoff_preparing_submission
-    handoff_preparing_submission -->|retry_submission_comment| handoff_preparing_submission
     handoff_preparing_submission -->|exhaust_comment_retries| handoff_waiting_human
     handoff_waiting_human -->|resume_submission_preparation<br/>/upstreaming resume| handoff_preparing_submission
     handoff_preparing_submission -->|confirm_submission_package| handoff_waiting_upstream_pr
 ```
 
-The rewrite task, the lease write of the upstream branch, the reruns of interrupted CI, and the package each retry within their budget and then wait for a human in the one `handoff.waiting_human`; a pull request that is open from the upstream branch, or a missing development branch, waits there at once. A rewritten series whose artifact expires before the upstream branch is built leads back to a fresh rewrite, never to an endless wait. `pending_human_action` names the step, and exactly one of the five resume verbs applies: it returns to that step. CI that never runs on the clean head of the upstream branch waits there too, after a bounded wait. Recovery does not need another `submit-upstream`.
+The rewrite task, the lease write of the upstream branch, the reruns of interrupted CI, and the package are each tried again within their budget (a failed call of the controller takes no row and is counted in `github_calls`) and then wait for a human in the one `handoff.waiting_human`; a pull request that is open from the upstream branch, or a missing development branch, waits there at once. A rewritten series whose artifact expires before the upstream branch is built leads back to a fresh rewrite, never to an endless wait. `pending_human_action` names the step, and exactly one of the five resume verbs applies: it returns to that step. CI that never runs on the clean head of the upstream branch waits there too, after a bounded wait. Recovery does not need another `submit-upstream`.
 
 ### Success case 2: upstream review, merge, and release
 
@@ -1002,43 +995,6 @@ flowchart TB
 
 A read that fails without a definitive answer charges `source_reads` and keeps the state, at most once per spacing slot; its exhaustion takes `exhaust_source_reads`, or `require_upstream_access` when most failed reads could not read the repository itself, drawn with the human waits.
 
-## Remote operations
-
-Every remote effect is an operation with its own small table, held to the same checks. The intent is recorded before the effect, and the receipt is confirmed by discovering the actual resource. While an operation is open (`planned`, `applying`, `uncertain`) it fences its contribution: no park, no refresh, and no second writer. `/upstreaming resolve-operation` closes an open operation with a resolution evidence record, which the controller writes from the authorized command: who stated the disposition, where, why, and what the pipeline held about the operation at that moment.
-
-```mermaid
-flowchart TB
-    subgraph open_operations["open"]
-        op_planned["planned"]
-        op_applying["applying"]
-        op_uncertain["uncertain"]
-    end
-    subgraph closed_operations["closed"]
-        op_confirmed["confirmed"]
-        op_failed["failed"]
-        op_not_launched["not_launched"]
-    end
-
-    start_1(( )) -->|record_intent| op_planned
-    op_planned -->|begin_effect| op_applying
-    op_planned -->|resolve_confirmed<br/>/upstreaming resolve-operation| op_confirmed
-    op_planned -->|resolve_failed<br/>/upstreaming resolve-operation| op_failed
-    op_planned -->|resolve_not_launched<br/>/upstreaming resolve-operation| op_not_launched
-    op_applying -->|record_response| op_uncertain
-    op_applying -->|record_failure| op_failed
-    op_applying -->|resolve_confirmed<br/>/upstreaming resolve-operation| op_confirmed
-    op_applying -->|resolve_failed<br/>/upstreaming resolve-operation| op_failed
-    op_applying -->|resolve_not_launched<br/>/upstreaming resolve-operation| op_not_launched
-    op_uncertain -->|confirm_by_discovery| op_confirmed
-    op_uncertain -->|record_discovery| op_uncertain
-    op_uncertain -->|resolve_confirmed<br/>/upstreaming resolve-operation| op_confirmed
-    op_uncertain -->|resolve_failed<br/>/upstreaming resolve-operation| op_failed
-    op_uncertain -->|resolve_not_launched<br/>/upstreaming resolve-operation| op_not_launched
-    op_confirmed --> end_2(( ))
-    op_failed --> end_3(( ))
-    op_not_launched --> end_4(( ))
-```
-
 ## Command impact summary
 
 Every `/upstreaming` command that the tables accept, with the transitions it triggers.
@@ -1050,9 +1006,6 @@ Every `/upstreaming` command that the tables accept, with the transitions it tri
 | `/upstreaming pause` | `pause` | every non-terminal state | same state |
 | `/upstreaming refresh` | `refresh_planning` | `development.waiting_ci`, `development.fix_needed`, `development.waiting_human`, `handoff.awaiting_submission`, `handoff.waiting_upstream_pr` | `queued.idle` |
 | `/upstreaming refresh` | `restart_generation` | `parked.idle` | `queued.idle` |
-| `/upstreaming resolve-operation` | `resolve_confirmed` | operation `planned`, operation `applying`, operation `uncertain` | operation `confirmed` |
-| `/upstreaming resolve-operation` | `resolve_failed` | operation `planned`, operation `applying`, operation `uncertain` | operation `failed` |
-| `/upstreaming resolve-operation` | `resolve_not_launched` | operation `planned`, operation `applying`, operation `uncertain` | operation `not_launched` |
 | `/upstreaming resume` | `resume_ci` | `development.waiting_human` | `development.waiting_ci` |
 | `/upstreaming resume` | `resume_ci` | `handoff.waiting_human` | `handoff.waiting_ci` |
 | `/upstreaming resume` | `resume_development` | `development.waiting_human` | `development.fix_needed` |

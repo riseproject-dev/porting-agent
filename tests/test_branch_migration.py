@@ -2,9 +2,9 @@
 # SPDX-License-Identifier: MIT
 """The contributions that developed on branches of their own, from when a
 fork was shared, move to `riscv64-dev` through the pipeline: the record
-migration names `riscv64-dev` with no development PR, and the trusted
-development PR operation creates `riscv64-dev` at the recorded head, opens
-the new PR into the branch named like the upstream base, closes the old PR
+migration names `riscv64-dev` with no development PR, and the controller,
+opening the development PR of the recorded head (``dev_pr.open_pr``),
+creates `riscv64-dev` at that head, opens the new PR into the branch named like the upstream base, closes the old PR
 with a link to the new one, and deletes the old branches.
 
 The records are the live ones as committed at f6baa54
@@ -18,13 +18,14 @@ import json
 import shutil
 import tempfile
 import unittest
+from datetime import datetime
 from pathlib import Path
 from unittest.mock import patch
 
 import controller
 import dev_pr
+import effects
 import engine
-import recovery
 import schemas
 import state
 from tests.helpers import NOW, policy
@@ -74,7 +75,9 @@ class TestTheRecordMigration(unittest.TestCase):
                     "name": before["fork"]["name"], "pr_number": None,
                     "repository_id": before["fork"]["repository_id"]})
                 # Nothing else changes: the revision, the head, the budgets.
-                # (the queue fields of its Result's artifact retire with it).
+                # (the queue fields of its Result's artifact retire with it, and
+                # so does the field that named an open remote operation).
+                self.assertNotIn("active_operation_id", record)
                 self.assertEqual({k for k in record if record[k] != before[k]}
                                  - {"proposal_artifact"}, {"fork", "updated_at"})
                 self.assertEqual(event["kind"], state.BRANCH_MIGRATED)
@@ -84,7 +87,7 @@ class TestTheRecordMigration(unittest.TestCase):
                 self.assertEqual(event["details"]["pr_number"], 1)
                 self.assertEqual([r for r in event["details"]["removed"]
                                   if not r.startswith(("queue_", "proposal_artifact."))],
-                                 ["fork.upstream_ref", "fork.base_ref"])
+                                 ["active_operation_id", "fork.upstream_ref", "fork.base_ref"])
         # A record that already develops on `riscv64-dev` only loses the
         # retired fields.
         (_, record), (_, event) = out["closeio--ciso8601/1"]
@@ -120,7 +123,7 @@ class TestTheRecordMigration(unittest.TestCase):
         self.assertEqual(controller.pushed_head_without_pr(new, {}, None),
                          rec["fork"]["head_sha"])
 
-    def test_the_wait_for_the_mismatched_pr_ends_and_an_open_operation_is_released(self):
+    def test_the_wait_for_the_mismatched_pr_ends_and_the_retired_operation_field_goes(self):
         """The live `baseplate-admin--resvg-py/54` at 2758c75 waits for its
         development PR that someone retargeted to `master`."""
         rec = load(RESVG_MISMATCH)
@@ -128,15 +131,24 @@ class TestTheRecordMigration(unittest.TestCase):
         self.assertEqual(engine.state_key(new), "development.waiting_ci")
         self.assertIsNone(new["pending_human_action"])
         self.assertEqual(event["details"]["ended_wait"], "development_pr_mismatch")
+        # A record that named an open operation of the retired operation
+        # machinery loses the field with the branches: nothing fences it.
         opened = dict(copy.deepcopy(load(D2VM)), active_operation_id="op-" + "0" * 24)
         new, event = state.migrate_branch_names(opened, now=NOW)
-        self.assertIsNone(new["active_operation_id"])
-        self.assertEqual(event["details"]["released_operation"], "op-" + "0" * 24)
+        self.assertNotIn("active_operation_id", new)
+        self.assertIn("active_operation_id", event["details"]["removed"])
+        schemas.validate("contribution", new)
 
-    def test_the_controller_plans_the_pr_of_the_recorded_head(self):
+    def test_the_controller_opens_the_pr_of_the_recorded_head(self):
         record = migrated((D2VM,))["linka-cloud--d2vm/7"][0][1]
         self.assertEqual(controller.pushed_head_without_pr(record, {}, None),
                          record["fork"]["head_sha"])
+        # The effects pass names the same head from its read of the branch,
+        # and from the record while `riscv64-dev` does not exist yet.
+        live = policy(read_only=False)
+        self.assertEqual(effects.due(record, live, datetime.fromisoformat(NOW)),
+                         effects.DEVELOPMENT_PR)
+        self.assertEqual(effects.pr_head_due(record, None), record["fork"]["head_sha"])
 
 
 FORK = "riseproject-upstreaming/d2vm"
@@ -152,17 +164,17 @@ class Fork:
     old base branch at the frozen base, the old development branch at the
     head, and the old development PR #1 into the old base branch."""
 
-    def __init__(self, record: dict, op: dict):
+    def __init__(self, record: dict):
         self.branches = {"main": BASE, OLD_BASE: BASE, OLD_DEV: HEAD}
         self.commits = {BASE, HEAD, PUSHED}
         self.writes: list = []
         self.comments: dict[int, list] = {1: []}
-        old_body = dev_pr.body(record, op).replace(f"r{record['revision']}:", "r1:")
+        old_body = dev_pr.body(record, HEAD).replace(f"r{record['revision']}:", "r1:")
         self.pulls = {1: {"id": 101, "number": 1, "state": "open", "body": old_body,
                           "html_url": f"https://github.com/{FORK}/pull/1",
                           "head": {"sha": HEAD, "ref": OLD_DEV, "repo": {"id": 1478286411}},
                           "base": {"ref": OLD_BASE}}}
-        self.body = dev_pr.body(record, op)
+        self.body = dev_pr.body(record, HEAD)
 
     def get(self, path):
         if path == f"/repos/{FORK}":
@@ -231,25 +243,9 @@ class Fork:
         return self.pulls[number]
 
 
-def checkout(root: Path) -> tuple[dict, dict]:
-    """The migrated d2vm record and its planned `dev_pr_create`, committed
-    in a checkout at ``root``."""
-    record = migrated((D2VM,))["linka-cloud--d2vm/7"][0][1]
-    reasons, digest = controller.development_pr_reasons(record, HEAD, {})
-    op = recovery.plan(contribution_id=record["contribution_id"], revision=record["revision"],
-                       kind="dev_pr_create", policy_version="test", reason_ids=reasons,
-                       target={"repository": FORK, "repository_id": 1478286411,
-                               "ref": "riscv64-dev", "expected_head": HEAD, "base_sha": BASE},
-                       proposed={"marker": f"<!-- upstreaming-development:linka-cloud--d2vm/7:"
-                                           f"r{record['revision']}:{HEAD} -->",
-                                 "content_digest": digest}, now=NOW)
-    record = dict(record, active_operation_id=op["operation_id"])
-    for kind, name, value in (("operations", op["operation_id"], op),
-                              ("contributions", "linka-cloud--d2vm--7", record)):
-        path = root / ".state" / kind / f"{name}.json"
-        path.parent.mkdir(parents=True, exist_ok=True)
-        path.write_text(json.dumps(value))
-    return record, op
+def moved_record() -> dict:
+    """The migrated d2vm record: on `riscv64-dev`, with no development PR."""
+    return migrated((D2VM,))["linka-cloud--d2vm/7"][0][1]
 
 
 class TestTheWriteClient(unittest.TestCase):
@@ -276,75 +272,92 @@ class TestTheWriteClient(unittest.TestCase):
             self.assertIn("unsupported", str(raised.exception))
 
 
-class TestTheDevelopmentPrOperation(unittest.TestCase):
-    def publish(self, root, op, fork):
-        with patch("dev_pr.Api", return_value=fork), \
-                patch("dev_pr.provisioning.WriteApi", return_value=fork):
-            return dev_pr.publish(root, op["operation_id"], "token", "99")
+class TestTheDevelopmentPr(unittest.TestCase):
+    def open_pr(self, record, fork):
+        with patch("dev_pr.provisioning.WriteApi", return_value=fork):
+            return dev_pr.open_pr(record, HEAD, "token", api=fork)
 
     def test_the_old_pr_and_branches_give_way_to_riscv64_dev(self):
-        with tempfile.TemporaryDirectory() as td:
-            root = Path(td)
-            record, op = checkout(root)
-            fork = Fork(record, op)
-            receipt = self.publish(root, op, fork)
-            self.assertEqual(fork.writes[0], ("POST", f"/repos/{FORK}/git/refs",
-                                              {"ref": "refs/heads/riscv64-dev", "sha": HEAD}))
-            create = next(w for w in fork.writes if w[1].endswith("/pulls"))
-            self.assertEqual((create[2]["head"], create[2]["base"]), ("riscv64-dev", "main"))
-            self.assertEqual(fork.pulls[1]["state"], "closed")
-            self.assertIn("Superseded by #2", fork.comments[1][0]["body"])
-            self.assertEqual(sorted(fork.branches), ["main", "riscv64-dev"])
-            self.assertEqual((receipt["pr_number"], receipt["base_ref"], receipt["head_sha"]),
-                             (2, "main", HEAD))
-            self.assertEqual((receipt["branch_created"], receipt["superseded_prs"],
-                              receipt["deleted_branches"], receipt["kept_branches"]),
-                             (True, [1], sorted([OLD_DEV, OLD_BASE]), []))
-            # Never a write to the base of the new PR.
-            self.assertFalse(any("main" in w[1] for w in fork.writes))
-            # A retry adopts the new PR and changes nothing on the old one.
-            fork.writes.clear()
-            again = self.publish(root, op, fork)
-            self.assertEqual(again["pr_number"], 2)
-            self.assertEqual([w for w in fork.writes if w[0] in ("POST", "DELETE")], [])
-            self.assertEqual(len(fork.comments[1]), 1)
+        record = moved_record()
+        fork = Fork(record)
+        done = self.open_pr(record, fork)
+        self.assertEqual(fork.writes[0], ("POST", f"/repos/{FORK}/git/refs",
+                                          {"ref": "refs/heads/riscv64-dev", "sha": HEAD}))
+        create = next(w for w in fork.writes if w[1].endswith("/pulls"))
+        self.assertEqual((create[2]["head"], create[2]["base"]), ("riscv64-dev", "main"))
+        self.assertEqual(create[2]["body"], fork.body)
+        self.assertEqual(fork.pulls[1]["state"], "closed")
+        self.assertIn("Superseded by #2", fork.comments[1][0]["body"])
+        self.assertEqual(sorted(fork.branches), ["main", "riscv64-dev"])
+        self.assertEqual((done["pr_number"], done["base_ref"], done["head_sha"], done["adopted"]),
+                         (2, "main", HEAD, False))
+        self.assertEqual((done["branch_created"], done["superseded_prs"],
+                          done["deleted_branches"], done["kept_branches"]),
+                         (True, [1], sorted([OLD_DEV, OLD_BASE]), []))
+        # Never a write to the base of the new PR.
+        self.assertFalse(any("main" in w[1] for w in fork.writes))
+        # A second call adopts the new PR and changes nothing on the old one.
+        fork.writes.clear()
+        again = self.open_pr(record, fork)
+        self.assertEqual((again["pr_number"], again["adopted"]), (2, True))
+        self.assertEqual([w for w in fork.writes if w[0] in ("POST", "DELETE")], [])
+        self.assertEqual(len(fork.comments[1]), 1)
+
+    def test_the_outcome_of_the_pass_carries_what_gave_way(self):
+        """The effects pass reads `riscv64-dev`, which does not exist yet,
+        names the recorded head, and its outcome takes
+        `open_development_pr` with the old PR and branches in its event."""
+        record = moved_record()
+        fork = Fork(record)
+        with patch("dev_pr.Api", return_value=fork), \
+                patch("dev_pr.provisioning.WriteApi", return_value=fork):
+            outcome = effects.run_one(record, effects.DEVELOPMENT_PR, reader=fork, evidence={},
+                                      mint=lambda _permissions, _repositories: "token")
+        self.assertEqual((outcome["status"], outcome["head"], outcome["pr_number"],
+                          outcome["adopted"]), (effects.CONFIRMED, HEAD, 2, False))
+        self.assertEqual(outcome["details"]["superseded_prs"], [1])
+        self.assertEqual(outcome["details"]["deleted_branches"], sorted([OLD_DEV, OLD_BASE]))
+        res = controller.tick(
+            contributions={"c": record}, consumed={}, projects={}, policy=policy(),
+            inputs=controller.Inputs(now=datetime.fromisoformat(NOW),
+                                     effects={record["contribution_id"]: outcome}))
+        [event] = [e for kind, e in res.staged if kind == "events"]
+        self.assertEqual(event["kind"], "open_development_pr")
+        self.assertEqual((event["details"]["pr_number"], event["details"]["superseded_prs"]),
+                         (2, [1]))
+        after = [r for kind, r in res.staged if kind == "contributions"][-1]
+        self.assertEqual((engine.state_key(after), after["fork"]["pr_number"]),
+                         ("development.waiting_ci", 2))
 
     def test_a_branch_away_from_the_recorded_head_is_kept_and_none_is_created_without_it(self):
-        with tempfile.TemporaryDirectory() as td:
-            root = Path(td)
-            record, op = checkout(root)
-            fork = Fork(record, op)
-            fork.branches[OLD_BASE] = HEAD
-            receipt = self.publish(root, op, fork)
-            self.assertEqual(receipt["kept_branches"], [OLD_BASE])
-            self.assertIn(OLD_BASE, fork.branches)
-        with tempfile.TemporaryDirectory() as td:
-            root = Path(td)
-            record, op = checkout(root)
-            fork = Fork(record, op)
-            fork.commits.discard(HEAD)
-            with self.assertRaises(dev_pr.DevPRError):
-                self.publish(root, op, fork)
-            self.assertEqual(fork.writes, [])
+        record = moved_record()
+        fork = Fork(record)
+        fork.branches[OLD_BASE] = HEAD
+        done = self.open_pr(record, fork)
+        self.assertEqual(done["kept_branches"], [OLD_BASE])
+        self.assertIn(OLD_BASE, fork.branches)
+        fork = Fork(record)
+        fork.commits.discard(HEAD)
+        with self.assertRaises(dev_pr.DevPRError):
+            self.open_pr(record, fork)
+        self.assertEqual(fork.writes, [])
 
     def test_a_push_to_the_old_branch_before_the_move_does_not_strand_it(self):
         """A worker run dispatched before the deploy pushed to the old
         branch after the migration: `riscv64-dev` is still created at the
         recorded head, the old PR is closed, and the old branch, which holds
         the push, is kept and reported."""
-        with tempfile.TemporaryDirectory() as td:
-            root = Path(td)
-            record, op = checkout(root)
-            fork = Fork(record, op)
-            fork.branches[OLD_DEV] = PUSHED
-            fork.pulls[1]["head"]["sha"] = PUSHED
-            receipt = self.publish(root, op, fork)
-            self.assertEqual(fork.branches["riscv64-dev"], HEAD)
-            self.assertEqual(fork.pulls[1]["state"], "closed")
-            self.assertEqual((receipt["pr_number"], receipt["branch_created"]), (2, True))
-            self.assertEqual(receipt["kept_branches"], [OLD_DEV])
-            self.assertEqual(fork.branches[OLD_DEV], PUSHED)
-            self.assertNotIn(OLD_BASE, fork.branches)
+        record = moved_record()
+        fork = Fork(record)
+        fork.branches[OLD_DEV] = PUSHED
+        fork.pulls[1]["head"]["sha"] = PUSHED
+        done = self.open_pr(record, fork)
+        self.assertEqual(fork.branches["riscv64-dev"], HEAD)
+        self.assertEqual(fork.pulls[1]["state"], "closed")
+        self.assertEqual((done["pr_number"], done["branch_created"]), (2, True))
+        self.assertEqual(done["kept_branches"], [OLD_DEV])
+        self.assertEqual(fork.branches[OLD_DEV], PUSHED)
+        self.assertNotIn(OLD_BASE, fork.branches)
 
 
 if __name__ == "__main__":

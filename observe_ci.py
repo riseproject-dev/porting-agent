@@ -7,8 +7,7 @@ Deterministic, no model. For each contribution in a phase that watches CI:
 * read the fork's current head of the branch the state watches: the
   development branch ``riscv64-dev`` in development and at the submission
   gate, and ``riscv64`` from CI on the clean head on; a missing branch is
-  reported and changes nothing; resolve uncertain branch operations by
-  discovery;
+  reported and changes nothing;
 * in ``development.fix_needed``, take ``record_head_change`` for a fork head
   that moved while a task is due (to ``development.waiting_ci``, which is then
   observed); on the recorded head, read only the review feedback of the
@@ -19,13 +18,14 @@ Deterministic, no model. For each contribution in a phase that watches CI:
   then for CI on the exact head ``record_ci_failure`` (followed by
   ``record_actionable_review`` in ``development.fix_needed`` for an
   actionable review observed with it), or else ``record_actionable_review``
-  for an actionable review, ``rerun_interrupted_ci`` with a ``ci_rerun``
-  operation (``exhaust_interrupted_reruns`` once its budget is spent), or
+  for an actionable review, ``rerun_interrupted_ci``, which records the
+  rerun the controller requests (``exhaust_interrupted_reruns`` once its
+  budget is spent), or
   ``nominate_for_handoff`` when the series meets the series requirements
   of the verified plan, or ``return_for_feedback`` to
   ``development.fix_needed`` when CI passed while actionable feedback is
-  pending or a series requirement is unmet (passing CI behind an open
-  operation keeps the state);
+  pending or a series requirement is unmet (passing CI behind a rerun
+  still to be requested keeps the state);
 * at ``handoff.awaiting_submission``, take the gate's rows for what is
   observed on the candidate head: ``record_head_change``,
   ``record_explanation`` for an explanation-only comment, then
@@ -35,10 +35,10 @@ Deterministic, no model. For each contribution in a phase that watches CI:
   for an actionable review;
 * in ``handoff.waiting_ci``, take for CI on the clean head of ``riscv64``
   (CI of the candidate head when the clean head has its tree), read with
-  jobs that lost their runner classified: ``rerun_interrupted_ci`` with a
-  ``ci_rerun`` operation (``exhaust_interrupted_reruns`` once its budget is
-  spent), ``accept_clean_head_ci`` (passing CI behind an open operation
-  keeps the state), ``return_for_repair`` (a blocking failure records its
+  jobs that lost their runner classified: ``rerun_interrupted_ci``, which records
+  the rerun the controller requests (``exhaust_interrupted_reruns`` once
+  its budget is spent), ``accept_clean_head_ci`` (passing CI behind a rerun
+  still to be requested keeps the state), ``return_for_repair`` (a blocking failure records its
   evidence, a moved head keeps the recorded one), or ``require_clean_head_ci``
   once the bounded wait for CI that is not complete has passed;
 * in the locked ``handoff.waiting_upstream_pr``, discover the upstream PR
@@ -77,7 +77,6 @@ import engine
 import handoff
 import isolation
 import lifecycle
-import recovery
 import release
 import schemas
 from branches import DEV_REF, UPSTREAM_REF
@@ -141,7 +140,7 @@ def human_wait_without_observation(record: dict) -> bool:
 
 def _observe_clean_head_ci(api: collect.Api, obs: Observation, entry: dict, rec: dict, head: str,
                            contracts: dict[str, dict], *, policy: dict, now: str,
-                           evidence: dict[str, dict], operations: dict[str, dict]) -> None:
+                           evidence: dict[str, dict]) -> None:
     """``handoff.waiting_ci``: CI on the clean head of `riscv64`.
 
     A `riscv64` head that is not the clean head takes ``return_for_repair``
@@ -152,12 +151,12 @@ def _observe_clean_head_ci(api: collect.Api, obs: Observation, entry: dict, rec:
     not executed. In order: nothing is decided while the snapshot is behind
     a confirmed rerun (``ci_rerun.awaited``); a required job that was
     cancelled or lost its runner, with no job failed on its own, takes
-    ``rerun_interrupted_ci`` with a ``ci_rerun`` operation the handoff
-    workflow executes (``exhaust_interrupted_reruns`` once its budget is
+    ``rerun_interrupted_ci``, which records the rerun the controller
+    requests in its next pass (``exhaust_interrupted_reruns`` once its budget is
     spent); CI that is not complete keeps the wait until its bounded wait
     takes ``require_clean_head_ci``; passing CI takes
-    ``accept_clean_head_ci``, except behind an open operation, which keeps
-    the wait; a blocking failure takes ``return_for_repair`` and records its
+    ``accept_clean_head_ci``, except behind a rerun still to be requested,
+    which keeps the wait; a blocking failure takes ``return_for_repair`` and records its
     evidence as ``last_ci_evidence_id``, annotated with the candidate head it
     was built from when the clean head is another commit
     (``ci_evidence.for_clean_head``), so the repair names the failing job."""
@@ -186,21 +185,20 @@ def _observe_clean_head_ci(api: collect.Api, obs: Observation, entry: dict, rec:
         api, rec, clean, contracts=contracts, policy=policy, now=now, repository=fork,
         classify_interrupted=True, debug_present=False)
     entry["ci"] = {"repository": fork, "state": verdict.state, "problems": verdict.problems[:10]}
-    if ci_rerun.awaited(operations, rec["contribution_id"], clean, verdict.attempts):
+    if ci_rerun.awaited(rec, clean, verdict.attempts):
         # A confirmed rerun recorded a newer attempt than this snapshot
         # shows: nothing is decided from the older one.
         entry["note"] = "CI on the clean head is behind a confirmed rerun"
         return
     if verdict.state == "not_executed" and verdict.interrupted_jobs and ev is not None:
-        if _rerun_interrupted(obs, entry, rec, clean, ev, snap, operations, policy=policy,
-                              now=now):
+        if _rerun_interrupted(obs, entry, rec, clean, ev, snap, policy=policy, now=now):
             obs.staged.append(("evidence", ev))
             entry["evidence"] = ev["evidence_id"]
             return
     latest = ci_evidence.latest_attempts([r for r in snap.runs if r["head_sha"] == clean])
     if verdict.state not in ("passed", "failed") or not latest or ev is None:
         entry.setdefault("note", "CI on the clean head is not complete")
-        if handoff.clean_head_ci_missing(rec, operations, now, has_runs=bool(latest)):
+        if handoff.clean_head_ci_missing(rec, now, has_runs=bool(latest)):
             # `riscv64` has no pull request: CI that was not dispatched, or
             # that never completes (also interrupted CI that could not be
             # rerun), waits for a human after a bounded wait.
@@ -209,7 +207,7 @@ def _observe_clean_head_ci(api: collect.Api, obs: Observation, entry: dict, rec:
                     cause_id=f"clean-head-ci-{clean[:12]}", facts={"clean_head_ci_missing"},
                     details={"head": clean, "ci_state": verdict.state,
                              **({"why": why} if (why := handoff.ci_dispatch_reason(
-                                 rec, operations)) else {})}),
+                                 rec)) else {})}),
                     ("observe_ci", "_observe_clean_head_ci")):
                 case engine.Applied() as out:
                     _stage(obs, out)
@@ -226,12 +224,10 @@ def _observe_clean_head_ci(api: collect.Api, obs: Observation, entry: dict, rec:
         ev = ci_evidence.for_clean_head(ev, candidate=rec["fork"]["head_sha"], ref=UPSTREAM_REF,
                                         dev_ref=DEV_REF)
     eid = ev["evidence_id"]
-    if verdict.state == "passed" and recovery.open_operations(
-            rec["contribution_id"], operations, rec.get("active_operation_id")):
-        # As in development: passing CI behind an open operation (a rerun
-        # still to be read back) keeps the wait, bounded by its launches.
-        active = rec.get("active_operation_id") or "of the contribution"
-        entry["accept_deferred"] = f"operation {active} is open"
+    if verdict.state == "passed" and ci_rerun.pending(rec) is not None:
+        # As in development: passing CI behind a rerun still to be requested
+        # keeps the wait.
+        entry["accept_deferred"] = "a rerun of interrupted CI is still to be requested"
         return
     obs.staged.append(("evidence", ev))
     entry["evidence"] = eid
@@ -334,7 +330,7 @@ def _observe_upstream_pr(api: collect.Api, obs: Observation, entry: dict, rec: d
     entry["audit_observation"] = key
 
 
-def observe(api: collect.Api, *, contributions: dict[str, dict], operations: dict[str, dict],
+def observe(api: collect.Api, *, contributions: dict[str, dict],
             contracts: dict[str, dict], policy: dict, now: str,
             evidence: dict[str, dict] | None = None,
             skip: frozenset[str] = frozenset(),
@@ -374,29 +370,10 @@ def observe(api: collect.Api, *, contributions: dict[str, dict], operations: dic
             head = collect.branch_head(api, fork, ref)
             entry: dict[str, Any] = {"contribution": cid, "fork": fork, "ref": ref,
                                      "observed_head": head and head["head"]}
-            # Uncertain branch operations are resolved by discovery first
-            # (`confirm_by_discovery` or `record_discovery` of the operation
-            # table). An operation the store holds as `applying` lost the
-            # response of its push (the publisher records the response before
-            # it hands the operation over): `record_response` makes it
-            # uncertain, then it is discovered.
-            discovered = []
-            for op in list(operations.values()):
-                if op["contribution_id"] == cid and op["status"] in ("applying", "uncertain") and \
-                        op["kind"] in ("branch_update", "branch_rewrite"):
-                    if op["status"] == "applying":
-                        op = recovery.mark_result(op, response_ok=None, external_ids=None, now=now)
-                    result = recovery.discover_branch(op, head)
-                    new = recovery.record_discovery(op, result, f"{ref} at {head and head['head']}", now)
-                    obs.staged.append(("operations", new))
-                    operations[op["operation_id"]] = new
-                    discovered.append(new)
-                    entry["operation"] = {"id": op["operation_id"], "discovery": result}
             if rec["phase"] == "upstream_review" and not human_wait_without_observation(rec):
                 # The upstream PR, not the branch, is what upstream review
                 # observes: a merged PR whose branch was deleted is still
-                # recorded. The branch is read only to discover its
-                # operations above.
+                # recorded.
                 _observe_upstream_review(api, obs, entry, rec, contracts=contracts,
                                          policy=policy, now=now, evidence=evidence)
                 obs.report.append(entry)
@@ -417,8 +394,7 @@ def observe(api: collect.Api, *, contributions: dict[str, dict], operations: dic
                 continue
             if engine.state_key(rec) == "handoff.waiting_ci":
                 _observe_clean_head_ci(api, obs, entry, rec, head["head"], contracts,
-                                       policy=policy, now=now, evidence=evidence,
-                                       operations=operations)
+                                       policy=policy, now=now, evidence=evidence)
                 obs.report.append(entry)
                 continue
             if engine.state_key(rec) == "handoff.waiting_upstream_pr":
@@ -427,19 +403,17 @@ def observe(api: collect.Api, *, contributions: dict[str, dict], operations: dic
                 obs.report.append(entry)
                 continue
             if rec["phase"] == "handoff" and engine.state_key(rec) != "handoff.awaiting_submission":
-                # The other handoff states belong to the handoff operations; this
-                # observation has no table row for them and changes nothing.
+                # The other handoff states belong to the effects of the
+                # controller and to its tasks; this observation has no table row for them and changes nothing.
                 entry["note"] = f"{engine.state_key(rec)} is not observed here"
                 obs.report.append(entry)
                 continue
             if rec["phase"] == "development":
                 _observe_development(api, obs, entry, rec, head["head"], contracts=contracts,
-                                     policy=policy, now=now, operations=operations,
-                                     evidence=evidence)
+                                     policy=policy, now=now, evidence=evidence)
             else:
                 _observe_gate(api, obs, entry, rec, head["head"], contracts=contracts,
-                              policy=policy, now=now, operations=operations,
-                              evidence=evidence)
+                              policy=policy, now=now, evidence=evidence)
             obs.report.append(entry)
     return obs
 
@@ -498,7 +472,7 @@ def _deferred(entry: dict, refused: engine.Refused | engine.Refusals, key: str =
 
 
 def _feedback(api: collect.Api, record: dict, head: str, *, policy: dict, now: str,
-              check_pull: bool = False, operation_open: bool = False) -> tuple[tuple[str, dict, dict] | None, tuple[str, dict, dict, list] | None,
+              check_pull: bool = False) -> tuple[tuple[str, dict, dict] | None, tuple[str, dict, dict, list] | None,
                              str | None]:
     """New authorized feedback on the development PR for the head: the
     actionable review (evidence id, evidence, feedback), the
@@ -506,8 +480,7 @@ def _feedback(api: collect.Api, record: dict, head: str, *, policy: dict, now: s
     its ids added, the comments), each or both ``None``, and why the
     development PR does not match the record (no feedback is read then)."""
     authority = policy["command_authority"]["actor_ids"]
-    feedback = (collect.development_review_feedback(api, record, authority, check_pull=True,
-                                                    operation_open=operation_open)
+    feedback = (collect.development_review_feedback(api, record, authority, check_pull=True)
                 if check_pull else collect.development_review_feedback(api, record, authority))
     if feedback and feedback.get("pr_mismatch"):
         return None, None, str(feedback["pr_mismatch"])
@@ -619,7 +592,6 @@ def _record_review(obs: Observation, entry: dict, record: dict, review: tuple[st
 
 def _observe_development(api: collect.Api, obs: Observation, entry: dict, rec: dict, head: str,
                          *, contracts: dict, policy: dict, now: str,
-                         operations: dict | None = None,
                          evidence: dict[str, dict] | None = None) -> None:
     """Observe a contribution in development by the table's rows.
 
@@ -646,7 +618,7 @@ def _observe_development(api: collect.Api, obs: Observation, entry: dict, rec: d
     requirements are recorded as ``series_requirements`` evidence, which
     joins the pending feedback, and a task carrying the feedback is due again
     in ``development.fix_needed``. Passing CI behind
-    an open operation keeps the contribution in ``development.waiting_ci``,
+    a rerun still to be requested keeps the contribution in ``development.waiting_ci``,
     and a CI run that waits for approval is collector health, not a state.
 
     ``development.agent_running`` (a requested task, or a Result held for
@@ -658,7 +630,6 @@ def _observe_development(api: collect.Api, obs: Observation, entry: dict, rec: d
     keeps the state, so the task requested next carries it. There CI, the
     match of the development PR, and explanation-only comments are not read
     (the state has no row for them), and an inquiry is left unfenced."""
-    operations = {} if operations is None else operations
     state = engine.state_key(rec)
     recorded = rec["fork"].get("head_sha")
     if state not in ("development.waiting_ci", "development.fix_needed"):
@@ -688,10 +659,10 @@ def _observe_development(api: collect.Api, obs: Observation, entry: dict, rec: d
             case engine.Bug(refused):
                 raise engine.TransitionRefused(refused, ("observe_ci", "_observe_development"))
         entry["head_changed"] = True
-    ops = recovery.open_operations(cur["contribution_id"], operations, cur.get("active_operation_id"))
+    rerun_due = ci_rerun.pending(cur) is not None
     if cur["fork"].get("pr_number"):
         review, inquiry, mismatch = _feedback(api, cur, head, policy=policy, now=now,
-                                              check_pull=True, operation_open=bool(ops))
+                                              check_pull=True)
         if mismatch:
             match engine.dispatch(engine.try_apply_transition(
                     cur, "record_pr_mismatch", policy=policy, now=now,
@@ -716,7 +687,7 @@ def _observe_development(api: collect.Api, obs: Observation, entry: dict, rec: d
         repository=cur["fork"]["name"], classify_interrupted=True)
     entry["ci"] = {"repository": cur["fork"]["name"], "state": verdict.state,
                    "problems": verdict.problems[:10]}
-    awaited = ci_rerun.awaited(operations, cur["contribution_id"], head, verdict.attempts)
+    awaited = ci_rerun.awaited(cur, head, verdict.attempts)
     if review and (awaited or verdict.state != "failed" or ev is None):
         # CI did not fail on the exact head (or is behind a confirmed
         # rerun): the review alone is recorded, and nothing is decided from
@@ -734,7 +705,7 @@ def _observe_development(api: collect.Api, obs: Observation, entry: dict, rec: d
         obs.staged.append(("evidence", ev))
         entry["evidence"] = ev["evidence_id"]
     if verdict.state == "not_executed" and verdict.interrupted_jobs and ev is not None:
-        _rerun_interrupted(obs, entry, cur, head, ev, snap, operations, policy=policy, now=now)
+        _rerun_interrupted(obs, entry, cur, head, ev, snap, policy=policy, now=now)
         return
     if verdict.state == "failed" and ev is not None:
         match engine.dispatch(engine.try_apply_transition(
@@ -761,14 +732,14 @@ def _observe_development(api: collect.Api, obs: Observation, entry: dict, rec: d
         return
     if verdict.state == "passed" and ev is not None:
         pending = list(cur.get("pending_feedback_evidence_ids") or [])
-        if ops:
-            entry["handoff_deferred"] = f"operation {ops[0]} is open"
+        if rerun_due:
+            entry["handoff_deferred"] = "a rerun of interrupted CI is still to be requested"
         elif pending:
             # Only a published Result clears pending feedback: a task that
             # carries it is due again rather than the nomination waiting.
             match engine.dispatch(engine.try_apply_transition(
                     cur, "return_for_feedback", policy=policy, now=now,
-                    cause_id=ev["evidence_id"], facts={"ci_passed_on_head"}, open_operations=ops,
+                    cause_id=ev["evidence_id"], facts={"ci_passed_on_head"},
                     values={"last_ci_evidence_id": ev["evidence_id"],
                             "pending_feedback_evidence_ids": pending},
                     details={"evidence_id": ev["evidence_id"], "head": head,
@@ -787,7 +758,7 @@ def _observe_development(api: collect.Api, obs: Observation, entry: dict, rec: d
             if sev is not None:
                 match engine.dispatch(engine.try_apply_transition(
                         cur, "return_for_feedback", policy=policy, now=now,
-                        cause_id=sev["evidence_id"], open_operations=ops,
+                        cause_id=sev["evidence_id"],
                         facts={"ci_passed_on_head", "series_requirements_unmet"},
                         values={"last_ci_evidence_id": ev["evidence_id"],
                                 "pending_feedback_evidence_ids": list(dict.fromkeys(
@@ -813,7 +784,7 @@ def _observe_development(api: collect.Api, obs: Observation, entry: dict, rec: d
             match engine.dispatch(engine.try_apply_transition(
                     cur, "nominate_for_handoff", policy=policy, now=now,
                     cause_id=ev["evidence_id"],
-                    facts={"ci_passed_on_head", "series_requirements_met"}, open_operations=ops,
+                    facts={"ci_passed_on_head", "series_requirements_met"},
                     values={"last_ci_evidence_id": ev["evidence_id"],
                             "handoff_request": {
                                 "command_id": f"observation-{ev['evidence_id']}",
@@ -847,12 +818,12 @@ def _observe_development(api: collect.Api, obs: Observation, entry: dict, rec: d
             case engine.Bug(refused):
                 raise engine.TransitionRefused(refused, ("observe_ci", "_observe_development"))
         return
-    silent = verdict.state == "missing" and ev is None and not ops \
+    silent = verdict.state == "missing" and ev is None and not rerun_due \
         and bool(cur["fork"].get("pr_number")) and not any(r["head_sha"] == head for r in snap.runs)
     if silent and not ci_silent(cur, now):
-        # No workflow run exists for the head yet: the controller bootstraps
-        # CI on the development PR once for the head when the silence lasts
-        # (``controller.CI_BOOTSTRAP_MINUTES``), before a human is asked.
+        # No workflow run exists for the head yet: the controller starts CI
+        # on the development PR once for the head when the silence lasts
+        # (``effects.CI_BOOTSTRAP_MINUTES``), before a human is asked.
         entry["ci_silent_head"] = head
         return
     if silent:
@@ -1011,20 +982,18 @@ def _series_requirements(api: collect.Api, record: dict, head: str, ci: dict,
 
 
 def _rerun_interrupted(obs: Observation, entry: dict, cur: dict, head: str, ev: dict,
-                       snap: collect.CiSnapshot, operations: dict, *, policy: dict,
-                       now: str) -> bool:
+                       snap: collect.CiSnapshot, *, policy: dict, now: str) -> bool:
     """A required job on the exact head was cancelled or lost its runner,
-    and no job failed on its own: ``rerun_interrupted_ci`` records a
-    ``ci_rerun`` operation (the intent, before the effect) that the
-    controller launches, within ``interrupted_reruns``;
+    and no job failed on its own: ``rerun_interrupted_ci`` records the runs
+    to rerun and the attempt each is at (``ci_rerun``), within
+    ``interrupted_reruns``; the next pass of the controller requests the
+    rerun of each and reads the new attempt back.
     ``exhaust_interrupted_reruns`` waits for a human once that budget is
-    spent. An open operation, a pause, or no completed run that holds an
-    interrupted job keeps the state and reads CI again. Returns whether a
-    row was taken."""
-    if recovery.open_operations(cur["contribution_id"], operations,
-                                cur.get("active_operation_id")):
-        entry["note"] = (f"interrupted CI waits for the open operation "
-                         f"{cur.get('active_operation_id') or 'of the contribution'}")
+    spent. A rerun still to be requested, a pause, or no completed run that
+    holds an interrupted job keeps the state and reads CI again. Returns
+    whether a row was taken."""
+    if ci_rerun.pending(cur) is not None:
+        entry["note"] = "interrupted CI waits for the rerun the controller requests"
         return False
     if cur.get("paused"):
         entry["note"] = "interrupted CI is not rerun while the contribution is paused"
@@ -1034,25 +1003,23 @@ def _rerun_interrupted(obs: Observation, entry: dict, cur: dict, head: str, ev: 
     jobs = [str(j["name"])[:200] for j in ev["ci"]["jobs"] if j.get("interrupted")]
     details = {"evidence_id": cause, "head": head, "interrupted_jobs": jobs[:10]}
     runs, _in_progress = ci_rerun.targets(snap, head, interrupted_only=True)
-    count = engine.head_reruns(cur)["interrupted"]
-    op = ci_rerun.operation(cur, head, runs or [], [cause, f"rerun:{count}"], policy, now,
-                            ref=ci_rerun.target_ref(cur, head)) if runs else None
-    if op is not None and op["operation_id"] in operations:
-        raise lifecycle.TransitionError(
-            f"the CI rerun operation {op['operation_id']} of {cause} is already recorded")
+    if not runs:
+        # No completed run on the head holds an interrupted job: nothing to
+        # rerun yet, so no row is taken.
+        if engine.row_admitted(cur, "rerun_interrupted_ci", policy=policy, now=now,
+                               facts=facts) is None:
+            entry["note"] = ("no completed run on the head holds an interrupted job; CI is "
+                             "read again")
+            return False
     rerun = engine.try_apply_transition(
         cur, "rerun_interrupted_ci", policy=policy, now=now, cause_id=cause, facts=facts,
-        details=details | ({"operation": op["operation_id"], "runs": runs} if op else {}))
-    if isinstance(rerun, engine.Applied) and op is None:
-        # No completed run on the head holds an interrupted job: nothing to
-        # rerun yet, so the row is not taken.
-        entry["note"] = "no completed run on the head holds an interrupted job; CI is read again"
-        return False
+        values={"ci_rerun": ci_rerun.recorded(head, runs, cause)} if runs else None,
+        details=details | ({"runs": runs} if runs else {}))
     match engine.dispatch(rerun, ("observe_ci", "_rerun_interrupted")):
         case engine.Applied() as out:
-            cur = _stage(obs, out)
+            _stage(obs, out)
         case engine.Take(verb="exhaust_interrupted_reruns"):
-            cur = _stage(obs, engine.applied(engine.try_apply_transition(
+            _stage(obs, engine.applied(engine.try_apply_transition(
                 cur, "exhaust_interrupted_reruns", policy=policy, now=now, cause_id=cause,
                 facts=facts, details=details), ("observe_ci", "_rerun_interrupted")))
             entry["waiting_for_human"] = "ci_interrupted"
@@ -1062,18 +1029,12 @@ def _rerun_interrupted(obs: Observation, entry: dict, cur: dict, head: str, ev: 
             return False
         case engine.Bug(refused):
             raise engine.TransitionRefused(refused, ("observe_ci", "_rerun_interrupted"))
-    cur = engine.record_beside(cur, "operation_planned", now=now,
-                               active_operation_id=op["operation_id"])
-    operations[op["operation_id"]] = op
-    obs.staged.append(("operations", op))
-    obs.staged.append(("contributions", cur))
-    entry.update(ci_rerun=op["operation_id"], activity="waiting_ci")
+    entry.update(ci_rerun=[r["run_id"] for r in runs], activity="waiting_ci")
     return True
 
 
 def _observe_gate(api: collect.Api, obs: Observation, entry: dict, rec: dict, head: str, *,
                   contracts: dict, policy: dict, now: str,
-                  operations: dict | None = None,
                   evidence: dict[str, dict] | None = None) -> None:
     """Observe ``handoff.awaiting_submission`` by the gate's rows:
     ``record_head_change`` for a new fork head (to ``development.waiting_ci``,
@@ -1101,7 +1062,7 @@ def _observe_gate(api: collect.Api, obs: Observation, entry: dict, rec: dict, he
                 raise engine.TransitionRefused(refused, ("observe_ci", "_observe_gate"))
         entry["head_changed"] = True
         _observe_development(api, obs, entry, cur, head, contracts=contracts, policy=policy,
-                             now=now, operations=operations, evidence=evidence)
+                             now=now, evidence=evidence)
         return
     # The gate has no row for a development PR that does not match; it is
     # not read here.

@@ -274,7 +274,6 @@ class TestProvisioning(unittest.TestCase):
             (dict(rec, activity="idle"), OPEN, "the contribution is not in queued.provisioning"),
             (dict(rec, phase="planning", activity="idle"), OPEN,
              "the contribution is not in queued.provisioning"),
-            (dict(rec, active_operation_id="op-" + "1" * 24), OPEN, "an operation is open"),
             (unbound, OPEN, "the upstream is not bound"),
         )
         for changed, policy_, why in cases:
@@ -505,18 +504,16 @@ class TestProvisioning(unittest.TestCase):
         self.assertEqual(loose.defaults, {"default_workflow_permissions": "read",
                                           "can_approve_pull_request_reviews": False})
 
-    def test_the_controller_begins_without_an_operation_or_a_model(self):
+    def test_the_controller_begins_without_an_effect_or_a_model(self):
         rec = contribution(phase="queued", activity="idle", fork=None)
         rec["owners"] = {"primary": None, "backup": None, "submitter": None, "handoff_reviewer": None}
-        args = dict(operations={}, consumed={}, projects={}, policy=OPEN,
+        args = dict(consumed={}, projects={}, policy=OPEN,
                     inputs=controller.Inputs(now=datetime.fromisoformat(NOW), pressure=capacity.Pressure(ok=True)))
         tick = controller.tick(contributions={"c": rec}, **args)
         self.assertEqual(tick.requested_effects, [])
         self.assertEqual([r["kind"] for k, r in tick.staged if k == "events"], ["begin_provisioning"])
-        self.assertEqual([r for k, r in tick.staged if k == "operations"], [])
         current = [r for k, r in tick.staged if k == "contributions"][-1]
-        self.assertEqual((engine.state_key(current), current["active_operation_id"]),
-                         ("queued.provisioning", None))
+        self.assertEqual(engine.state_key(current), "queued.provisioning")
         self.assertIsNone(provisioning.refusal(current, OPEN))
         # Without the outcome of a pass, the request waits where it is: no
         # planning task is requested before the fork exists.
@@ -530,7 +527,7 @@ class TestProvisioning(unittest.TestCase):
         plan = provisioning.create_or_reuse(api, api, provisioning.preflight(api, rec, OPEN))
         done = provisioning.initialize(api, plan)
         outcome = provisioning.outcome(done, "provisioned")
-        snap = reconcile.Snapshot({"c": rec}, {}, {}, {}, {})
+        snap = reconcile.Snapshot({"c": rec}, {}, {}, {})
         result = reconcile.tick(api, snap, policy=OPEN, now=datetime.fromisoformat(NOW), publications=[],
                                 pressure=capacity.Pressure(ok=True), provision=outcome)
         self.assertEqual(result.report["provisioning"],
@@ -542,7 +539,6 @@ class TestProvisioning(unittest.TestCase):
         final = [r for k, r in result.staged if k == "contributions"][-1]
         self.assertEqual(final["fork"], {"repository_id": 2, "name": FORK, "head_ref": "riscv64-dev",
                                          "head_sha": SHA_C, "pr_number": None})
-        self.assertFalse(any(k == "operations" for k, _ in result.staged))
 
     def test_source_snapshots_bind_only_unspecified_fields(self):
         rec = contribution(phase="queued", activity="idle", fork=None)
@@ -550,7 +546,7 @@ class TestProvisioning(unittest.TestCase):
         rec["upstream"]["base_ref"] = None
         rec["upstream"]["base_sha"] = None
         source = {"repository_id": 1, "base_ref": "main", "base_sha": SHA_C}
-        args = dict(contributions={"c": rec}, operations={}, consumed={}, projects={}, policy=OPEN,
+        args = dict(contributions={"c": rec}, consumed={}, projects={}, policy=OPEN,
                     inputs=controller.Inputs(now=datetime.fromisoformat(NOW), pressure=capacity.Pressure(ok=True), upstream_snapshots={UP: source}))
         tick = controller.tick(**args)
         bound = [r for k, r in tick.staged if k == "contributions"][-1]
@@ -663,11 +659,10 @@ class TestOutcomes(unittest.TestCase):
             outcome = provisioning.failure_outcome(plan, error)
         self.assertEqual((outcome["status"], outcome["failure"]), ("failed", "branch_conflict"))
         self.assertIn("not moved", outcome["reason"])
-        snap = reconcile.Snapshot({"c": rec}, {}, {}, {}, {})
+        snap = reconcile.Snapshot({"c": rec}, {}, {}, {})
         result = reconcile.tick(api, snap, policy=OPEN, now=datetime.fromisoformat(NOW),
                                 publications=[], pressure=capacity.Pressure(ok=True),
                                 provision=outcome, observe=False)
-        self.assertEqual([r for k, r in result.staged if k == "operations"], [])
         [event] = [r for k, r in result.staged if k == "events"]
         self.assertEqual((event["kind"], event["details"]["failure"]),
                          ("require_provisioning_intervention", "branch_conflict"))

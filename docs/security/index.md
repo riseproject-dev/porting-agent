@@ -12,7 +12,7 @@ has_children: true
 The porting agent separates trusted authorization and remote effects from model judgment.
 
 - Trusted code authorizes and performs every remote effect. Models plan, write patches, and review; they never hold a destination credential. The commits a worker writes are pushed to its one fork by a trusted job of its run before their content is checked, which is an accepted risk (see [Agent Isolation]({{ '/security/agents/' | relative_url }}#the-push-of-a-worker-run)).
-- Lifecycle state, tracking issues, workflow runs and their artifacts, and remote operation receipts have distinct ownership.
+- Lifecycle state, tracking issues, workflow runs and their artifacts, and the remote effects of the controller have distinct ownership.
 - Every remote effect binds the exact repository identity, contribution revision, Git head, and verified readback.
 
 ## Trust boundaries at a glance
@@ -37,8 +37,7 @@ The [Known Gaps]({{ '/state-machine/known-gaps/' | relative_url }}) page records
 - [The planner and worker agents run on the runner, outside the sandbox]({{ '/state-machine/known-gaps/' | relative_url }}#the-planner-and-worker-agents-run-on-the-runner-outside-the-sandbox)
 - [The review loop's verdict is reported by the run it reviews]({{ '/state-machine/known-gaps/' | relative_url }}#the-review-loops-verdict-is-reported-by-the-run-it-reviews)
 - [Workflow commands in the agent step's output are not suspended]({{ '/state-machine/known-gaps/' | relative_url }}#workflow-commands-in-the-agent-steps-output-are-not-suspended)
-- [A workflow decision holds until the next development PR run]({{ '/state-machine/known-gaps/' | relative_url }}#a-workflow-decision-holds-until-the-next-development-pr-run)
-- [Development PR operations validate the checked-out state only]({{ '/state-machine/known-gaps/' | relative_url }}#development-pr-operations-validate-the-checked-out-state-only)
+- [A workflow decision holds until the controller configures the workflows again]({{ '/state-machine/known-gaps/' | relative_url }}#a-workflow-decision-holds-until-the-controller-configures-the-workflows-again)
 
 ## Pages
 

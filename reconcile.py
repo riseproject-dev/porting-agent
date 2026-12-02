@@ -42,7 +42,7 @@ import ci_logs
 import ci_rerun
 import collect
 import controller
-import dev_pr
+import effects
 import engine
 import handoff
 import isolation
@@ -52,9 +52,9 @@ import observe_ci
 import pipeline_failure
 import plan_gate
 import provisioning
-import recovery
 import schemas
 import state
+import status_ledger
 import steering
 import submission
 import task_build
@@ -76,7 +76,6 @@ from common import (
 @dataclass
 class Snapshot:
     contributions: dict[str, dict]
-    operations: dict[str, dict]
     consumed: dict[int, dict]
     projects: dict[str, dict]
     evidence: dict[str, dict]
@@ -1601,14 +1600,10 @@ def fold_patch_result(rec: dict, outcome: dict, *, now: str, policy: dict,
                 return _unusable(rec, f"the rerun of the failed jobs: {missing}", now=now,
                                  policy=policy, details=details, outcome=outcome, run=run)
             rerun = outcome["rerun"]
-            op = outcome.get("operation")
-            if op:
-                staged.append(("operations", op))
             details["rerun"] = {
                 "status": rerun["status"],
                 "runs": [{k: int(r[k]) for k in ("run_id", "from_attempt", "run_attempt")}
-                         for r in rerun["runs"][:ci_rerun.MAX_RUNS]],
-                "operation": (op or {}).get("operation_id")}
+                         for r in rerun["runs"][:ci_rerun.MAX_RUNS]]}
     elif status == "needs_clarification":
         # The worker asks a question that only a human can answer: it is no
         # rejected proposal and charges nothing. The question is stored
@@ -1671,14 +1666,18 @@ def fold_patch_result(rec: dict, outcome: dict, *, now: str, policy: dict,
         # admitted for a repair backed by review feedback, which may change a
         # path the plan missed). The row starts `no_progress` again.
         new = engine.record_beside(new, "patch_pushed", now=now, scope_paths=scope)
+    if out.verb == "request_ci_rerun" and outcome["rerun"]["status"] == "rerun":
+        # Beside the row: the attempt each run was read back at, so a CI
+        # snapshot older than the rerun is read again (``ci_rerun.awaited``).
+        new = engine.record_beside(new, "ci_rerun_recorded", now=now, ci_rerun=ci_rerun.recorded(
+            outcome["rerun"]["head_sha"], outcome["rerun"]["runs"]))
     schemas.validate("contribution", new)
     staged.extend([("contributions", new), ("events", out.event)])
     return new, staged
 
 
 # The lists of a tick report that name what the tick asks the workflow to launch.
-_EFFECT_LISTS = ("requested_effects", "task_launches",
-                 "dev_pr_requests", "handoff_requests")
+_EFFECT_LISTS = ("requested_effects", "task_launches")
 
 
 def _touched(out: TickOutput, contribution_id: str) -> list[str]:
@@ -1730,7 +1729,6 @@ def tick(api: collect.Api, snap: Snapshot, *, policy: dict, now: datetime,
         work = copy.deepcopy(snap)
         try:
             out = _tick(api, work, policy=policy, now=now, skip=frozenset(failures), **inputs)
-            check_staged_operations(out.staged, snap.operations)
             break
         except isolation.ContributionFailure as failure:
             if failure.contribution_id in failures:
@@ -1755,7 +1753,7 @@ def tick(api: collect.Api, snap: Snapshot, *, policy: dict, now: datetime,
                                 for d in (isolation.describe(f, run_id) for f in errors)),
                     tuple(errors)) from failure
     # The caller's snapshot follows the attempt that succeeded.
-    for name in ("operations", "consumed", "projects"):
+    for name in ("consumed", "projects"):
         target, source = getattr(snap, name), getattr(work, name)
         target.clear()
         target.update(source)
@@ -1836,22 +1834,6 @@ def tick(api: collect.Api, snap: Snapshot, *, policy: dict, now: datetime,
     return out
 
 
-def check_staged_operations(staged: list[tuple[str, dict]], committed: dict[str, dict]) -> None:
-    """Refuse, as a processing error of its contribution, an operation the
-    tick stages over a committed one along no sequence of rows of the
-    operation table (``recovery.transition_problem``), before the state
-    publisher refuses the whole commit for it. The publisher keeps the same
-    check as the final guard."""
-    for kind, op in staged:
-        if kind != "operations":
-            continue
-        problem = recovery.transition_problem(committed.get(op["operation_id"]), op)
-        if problem:
-            raise isolation.ProcessingError(
-                op["contribution_id"], "operation_check",
-                recovery.RecoveryError(f"{op['operation_id']}: {problem}"))
-
-
 PROCESSING_ERROR_VERB = "pause_on_processing_error"
 
 
@@ -1910,171 +1892,6 @@ def pause_on_processing_error(record: dict, description: dict, *, policy: dict,
                                        details=details)
 
 
-def fold_ci_rerun_receipts(api: collect.Api, receipts: list[dict], contributions: dict[str, dict],
-                           by_cid: dict[str, str], snap: Snapshot, out: TickOutput, *,
-                           now: str, skip: frozenset[str]) -> list[dict]:
-    """Fold the receipts of the ``ci_rerun`` operations the collector planned
-    for interrupted CI, which the development PR workflow executes in
-    development and the handoff workflow in ``handoff.waiting_ci``.
-
-    A receipt is folded only for the open operation the record names as
-    active, at the record's revision. A ``rerun`` receipt is read back with
-    the collector's own reads: when every run of the operation shows a
-    higher attempt on the expected head (``ci_rerun.discover``), the
-    operation is confirmed and released (``ci_rerun_recorded``); otherwise
-    nothing is decided in this tick, and the receipt is read again in the
-    next one. A ``stale`` or ``refused`` receipt closes the operation as
-    failed and releases it. No row of the table is fired: the next
-    observation of interrupted CI takes ``rerun_interrupted_ci`` again, or
-    its exhaustion row."""
-    report = []
-    for receipt in receipts:
-        cid = receipt.get("contribution_id")
-        if cid not in by_cid or cid in skip:
-            continue
-        with isolation.contribution(cid, "ci_rerun_receipt"):
-            key = by_cid[cid]
-            c = contributions[key]
-            op = snap.operations.get(receipt.get("operation_id"))
-            if not op or op["kind"] != "ci_rerun" or op["status"] not in recovery.OPEN \
-                    or c.get("active_operation_id") != op["operation_id"] \
-                    or c["revision"] != receipt.get("revision") \
-                    or receipt.get("repository") != op["target"]["repository"] \
-                    or receipt.get("head_sha") != op["target"]["expected_head"]:
-                continue
-            entry = {"contribution": cid, "operation": op["operation_id"]}
-            status = receipt.get("status")
-            run_id = str(receipt.get("ci_rerun_run_id") or "")[:40]
-            if status in ("stale", "refused"):
-                if op["status"] not in ("planned", "applying"):
-                    report.append(dict(entry, outcome="failure not folded"))
-                    continue
-                new_op = recovery.fold_failure_receipt(
-                    op, external_ids={"ci_rerun_run_id": run_id}, now=now)
-                new = recovery.release(c, new_op, now)
-                report.append(dict(entry, outcome="failed", receipt=status))
-            elif status == "rerun":
-                try:
-                    runs = [ci_rerun.read_run(api, op["target"]["repository"], r["run_id"])
-                            for r in ci_rerun.marker_runs(op)]
-                except collect.CollectError:
-                    # A run that cannot be read (deleted in the fork) is not
-                    # a collector failure for the contribution: the receipt
-                    # stays unread, and the launch budget closes the operation.
-                    runs = None
-                if runs is None or ci_rerun.discover(op, runs) != "confirmed":
-                    report.append(dict(entry, outcome="new attempt not read back yet"))
-                    continue
-                new_op = recovery.fold_receipt(
-                    op, external_ids=ci_rerun.attempt_ids(
-                        [{"run_id": r["id"], "run_attempt": r["run_attempt"]} for r in runs])
-                    | {"ci_rerun_run_id": run_id},
-                    detail=f"new attempts read back on {op['target']['expected_head']}", now=now)
-                new = engine.record_beside(c, "ci_rerun_recorded", now=now,
-                                           active_operation_id=None)
-                out.staged.append(("events", lifecycle._event(
-                    c, new, "ci_rerun_recorded", "observation", op["operation_id"], now, False)))
-                report.append(dict(entry, outcome="confirmed",
-                                   runs=[{"run_id": r["id"], "run_attempt": r["run_attempt"]}
-                                         for r in runs]))
-            else:
-                report.append(dict(entry, outcome=f"not folded: {str(status)[:40]}"))
-                continue
-            contributions[key] = new
-            snap.operations[op["operation_id"]] = new_op
-            out.staged.extend([("operations", new_op), ("contributions", new)])
-    return report
-
-
-def fold_handoff_receipts(api: collect.Api, receipts: list[dict], contributions: dict[str, dict],
-                          by_cid: dict[str, str], snap: Snapshot, out: TickOutput, *,
-                          policy: dict, now: str, skip: frozenset[str]) -> list[dict]:
-    """Fold the verified receipts of the handoff operations.
-
-    A receipt is folded only for the open operation the record runs in the
-    state of its kind. A confirmed receipt is read back independently
-    (the upstream branch at the reviewed head, tree, and series, or the App-authored
-    package comment); the operation then takes `begin_effect`,
-    `record_response`, and `confirm_by_discovery` and fires the confirm row.
-    A failed receipt takes `record_failure` and fires the retry row within the
-    budget of the state, the exhaustion row beyond it, or, for a build of
-    the upstream branch whose reviewed series does not rebuild or whose lease
-    conflicts, `return_for_repair`, and for one that found an upstream PR open
-    from the upstream branch, `require_branch_intervention`. A package attempt that
-    found the upstream branch off the clean head is read back first: when the branch is
-    read moved, deleted, or renamed (under the recorded fork id), it fires
-    `return_for_repair`; when it is read at the clean head or cannot be read,
-    the failure is folded as an infrastructure failure. A receipt of an
-    attempt the workflow refused before any effect is not folded."""
-    report = []
-    for receipt in receipts:
-        cid = receipt.get("contribution_id")
-        if cid not in by_cid or cid in skip:
-            continue
-        with isolation.contribution(cid, "handoff_receipt"):
-            key = by_cid[cid]
-            c = contributions[key]
-            op = snap.operations.get(receipt.get("operation_id"))
-            if not op or handoff.receipt_problem(c, op, receipt):
-                continue
-            kind, result = op["kind"], receipt.get("result")
-            run = {"handoff_run_id": str(receipt.get("run_id") or "")}
-            entry = {"contribution": cid, "operation": op["operation_id"], "kind": kind}
-            if result == "applied":
-                checked = handoff.readback(api, c, op, receipt, snap.evidence)
-                if isinstance(checked, str):
-                    report.append(dict(entry, outcome="readback mismatch", detail=checked))
-                    continue
-                external_ids, values, detail = checked
-                new_op = recovery.fold_receipt(op, external_ids=external_ids, detail=detail, now=now)
-                details = {"attempt": int(handoff.reason_value(op, "attempt") or 0)}
-                if kind == "upstream_branch":
-                    replaced = receipt.get("replaced")
-                    details.update(head=values["clean_head_sha"],
-                                   written=bool(receipt.get("written")),
-                                   replaced=replaced if isinstance(replaced, str)
-                                   and len(replaced) == 40 else None)
-                else:
-                    values = {"handoff_request": {"command_id": op["operation_id"],
-                                                  "head": c["clean_head_sha"],
-                                                  "revision": c["revision"]}}
-                    details.update(package_url=external_ids["comment_url"],
-                                   head=c["clean_head_sha"])
-                outcome = recovery.fire(c, new_op, policy=policy, now=now,
-                                        facts={handoff.CONFIRM_FACTS[kind]}, values=values,
-                                        counts={}, details=details)
-                if outcome is None:
-                    raise lifecycle.TransitionError(
-                        f"{kind} receipt fires no row in {engine.state_key(c)}: none bound")
-                fired = engine.applied(outcome, ("reconcile", "fold_handoff_receipts"))
-            elif result == "failed":
-                failure = str(receipt.get("failure") or "unknown")
-                reason = str(receipt.get("reason") or "")
-                details = None
-                if (kind, failure) == ("submission_comment", handoff.MOVED):
-                    observed = handoff.moved_readback(api, c)
-                    if observed is None:
-                        failure = handoff.INFRASTRUCTURE
-                        reason = (f"{branches.UPSTREAM_REF} is not read back away from the "
-                                  "clean head; " + reason)
-                    else:
-                        details = {"head": observed, "clean_head": c["clean_head_sha"],
-                                   "kept_evidence_id": c.get("last_ci_evidence_id")}
-                new_op, fired = handoff.fail_attempt(
-                    c, op, policy=policy, now=now, failure=failure,
-                    reason=reason, external_ids=run, details=details)
-            else:
-                report.append(dict(entry, outcome=f"not folded: {str(result)[:40]}",
-                                   detail=isolation.clean_text(receipt.get("reason") or "", 300)))
-                continue
-            contributions[key] = fired.record
-            snap.operations[op["operation_id"]] = new_op
-            out.staged.extend([("operations", new_op), ("contributions", fired.record),
-                               ("events", fired.event)])
-            report.append(dict(entry, outcome=new_op["status"], verb=fired.verb))
-    return report
-
-
 def read_provision(api: collect.Api, outcome: dict, record: dict) -> dict:
     """The outcome of the provisioning pass of this run, with the
     reconciler's own read of the fork and its development branch (``read``)
@@ -2123,8 +1940,7 @@ def _resume_after_error(record: dict, *, policy: dict, now: str,
     """The controller's resume of its own stop after a processing error
     (``resume_pause`` taken by the tick): once the pipeline code changed
     since the pause (``paused_at_commit`` differs from ``version``, or the
-    pause recorded none), while no operation is open and the stop is not
-    stale. ``None`` when the row is not taken; a retry that fails again
+    pause recorded none), while the stop is not stale. ``None`` when the row is not taken; a retry that fails again
     pauses at the new version."""
     if not engine.paused_for_error(record):
         return None
@@ -2163,16 +1979,16 @@ def heal_verb(record: dict, name: str) -> str:
 
 
 def _heal_invariant(record: dict, name: str, why: str, *, policy: dict, now: str,
-                    version: str | None, operations: dict | None = None) -> engine.Applied | str:
+                    version: str | None) -> engine.Applied | str:
     """Take the row that heals a loaded record that breaks the invariant
     ``name`` of its state, never an edit by hand: the invariant's row, or
     the controller's stop with the reason `invariant_violation: <state>
     requires <name>`. A record that waits for CI on a published head without
-    its development PR takes no row here: the controller plans the PR of
-    that head and launches it in this tick (`launch_development_pr`), and the
-    verified receipt records it (`confirm_development_pr`); only when no
-    such head exists does it wait for a human (`record_pr_mismatch`). Why
-    not, when no row is taken: ``HEALING`` for the planned PR, a paused
+    its development PR takes no row here: the next pass of the controller
+    opens the PR of that head and reads it back (`open_development_pr`);
+    only when no such head exists, or the calls are spent, does it wait for
+    a human (`record_pr_mismatch`). Why
+    not, when no row is taken: ``HEALING`` for the PR to open, a paused
     record is healed by the first tick after the resume, and a stopped or
     ended one is not stopped again."""
     state = engine.state_key(record)
@@ -2180,7 +1996,7 @@ def _heal_invariant(record: dict, name: str, why: str, *, policy: dict, now: str
     if name == "dev_pr" and not record.get("paused"):
         head = controller.pushed_head_without_pr(record, None, None)
         if head:
-            return f"{HEALING}: the controller opens the development PR of {head} when it plans it"
+            return f"{HEALING}: the controller opens the development PR of {head} in its next pass"
     verb = heal_verb(record, name)
     if verb == DEFAULT_HEAL:
         outcome = engine.try_apply_transition(
@@ -2202,7 +2018,7 @@ def _heal_invariant(record: dict, name: str, why: str, *, policy: dict, now: str
 
 
 # The prefix of what `_heal_invariant` returns for a record that the
-# controller heals by planning an operation, with no row taken in the load.
+# controller heals by an effect of its own, with no row taken in the load.
 HEALING = "healing"
 
 # What a heal row establishes about the record it heals: a record that names
@@ -2231,10 +2047,7 @@ def _tick(api: collect.Api, snap: Snapshot, *, policy: dict, now: datetime,
          deleted_issues: frozenset[int] = frozenset(),
          run_readings: dict[str, dict] | None = None, manual: bool = False,
          upstream_snapshots: dict | None = None, provision: dict | None = None,
-         development_prs: list[dict] | None = None, handoffs: list[dict] | None = None,
-         ci_reruns: list[dict] | None = None,
-         handoff_runs: dict[str, int] | None = None,
-         development_pr_runs: dict[str, int] | None = None,
+         effect_outcomes: dict[str, dict] | None = None,
          skip: frozenset[str] = frozenset(), pypi=None,
          pipeline: str | None = None) -> TickOutput:
     """One attempt at the tick. ``skip`` names the contributions it does not
@@ -2277,20 +2090,19 @@ def _tick(api: collect.Api, snap: Snapshot, *, policy: dict, now: datetime,
                 resumed.append({"contribution": cid, "revision": c["revision"]})
         with isolation.contribution(cid, "invariants"):
             for name, why in engine.invariant_problems(c)[:1]:
-                healed = _heal_invariant(c, name, why, policy=policy, now=iso, version=pipeline,
-                                         operations=snap.operations)
+                healed = _heal_invariant(c, name, why, policy=policy, now=iso, version=pipeline)
                 applied = isinstance(healed, engine.Applied)
                 planned = not applied and healed.startswith(HEALING)
                 entry = {"contribution": cid, "state": engine.state_key(c), "invariant": name,
                          "why": why, "heal": healed.verb if applied else
-                         "launch_development_pr" if planned else None}
+                         "open_development_pr" if planned else None}
                 violations.append(entry)
-                # The alert is made once: not while the operation that heals
-                # it is in flight, and not for a paused record that waits for CI
-                # without a PR (the controller reports the wait as deferred,
-                # and the heal happens after the resume).
-                open_op = recovery.is_open((snap.operations or {}).get(c.get("active_operation_id")))
-                quiet = (c.get("paused") and name == "dev_pr") or (planned and open_op)
+                # The alert is made once: not again while calls of the effect
+                # that heals it were counted, and not for a paused record
+                # that waits for CI without a PR (the heal happens after the
+                # resume).
+                retried = int((c.get("budget") or {}).get("github_calls", 0)) > 0
+                quiet = (c.get("paused") and name == "dev_pr") or (planned and retried)
                 if applied or not quiet:
                     load_alerts.append({
                         "contribution": cid,
@@ -2307,82 +2119,6 @@ def _tick(api: collect.Api, snap: Snapshot, *, policy: dict, now: datetime,
         out.report["resumed_after_error"] = resumed
     if violations:
         out.report["invariant_violations"] = violations
-
-    # Trusted same-fork development PR receipts are independently read back.
-    dev_pr_report = []
-    for receipt in development_prs or []:
-        cid = receipt.get("contribution_id")
-        if cid not in by_cid:
-            continue
-        if cid in skip:
-            continue
-        with isolation.contribution(cid, "development_pr_receipt"):
-            key = by_cid[cid]
-            c = contributions[key]
-            op = snap.operations.get(receipt.get("operation_id"))
-            if not op or op["kind"] not in ("dev_pr_create", "dev_pr_update") or op["status"] not in recovery.OPEN \
-                    or c["phase"] != "development" or c.get("active_operation_id") != op["operation_id"] \
-                    or c["revision"] != receipt.get("revision") or receipt.get("status") != "published":
-                continue
-            if receipt.get("repository") != op["target"]["repository"] \
-                    or receipt.get("repository_id") != op["target"]["repository_id"] \
-                    or receipt.get("head_sha") != op["target"]["expected_head"]:
-                dev_pr_report.append({"contribution": cid, "status": "receipt mismatch"})
-                continue
-            try:
-                pr = api.get(f"/repos/{receipt['repository']}/pulls/{int(receipt['pr_number'])}")
-            except (ValueError, KeyError):
-                dev_pr_report.append({"contribution": cid, "status": "readback unavailable"})
-                continue
-            # The PR carries this contribution's marker, of any revision or
-            # head: a create adopts a PR that an earlier launch left.
-            body_ok = dev_pr.marker_prefix(cid) in (pr.get("body") or "")
-            if pr.get("id") != receipt.get("pr_id") or pr.get("state") != "open" \
-                    or not body_ok \
-                    or (pr.get("head") or {}).get("sha") != op["target"]["expected_head"] \
-                    or (pr.get("head") or {}).get("ref") != op["target"].get("ref") \
-                    or (pr.get("head") or {}).get("repo", {}).get("id") != op["target"]["repository_id"] \
-                    or (pr.get("base") or {}).get("ref") != c["upstream"]["base_ref"]:
-                dev_pr_report.append({"contribution": cid, "status": "PR readback mismatch"})
-                continue
-            new_op = recovery.fold_receipt(
-                op, external_ids={"pr_id": int(pr["id"]), "pr_number": int(pr["number"]),
-                                  "development_pr_run_id": str(receipt["development_pr_run_id"])},
-                detail=f"development PR {pr['number']} verified", now=iso)
-            snap.operations[op["operation_id"]] = new_op
-            out.staged.append(("operations", new_op))
-            if not recovery.fired_verbs(c, new_op):
-                # A receipt that arrives in a state without a row for the
-                # operation closes it and keeps the state; the PR is not
-                # recorded, and the next create adopts it.
-                new = recovery.release(c, new_op, iso)
-                if new is not c:
-                    contributions[key] = new
-                    out.staged.append(("contributions", new))
-                dev_pr_report.append({"contribution": cid,
-                                      "status": "closed in a state without its row",
-                                      "pr_number": pr["number"]})
-                continue
-            outcome = recovery.fire(c, new_op, policy=policy, now=iso,
-                                    facts={"receipt_matches_operation", "development_pr_read_back"},
-                                    values={"fork.pr_number": int(pr["number"])},
-                                    details={"pr_number": int(pr["number"]), "kind": op["kind"]})
-            if outcome is None:
-                raise lifecycle.TransitionError("confirm_development_pr: no row is bound")
-            fired = engine.applied(outcome, ("reconcile", "_tick"), recovery.fired_group(c, new_op))
-            contributions[key] = fired.record
-            out.staged.extend([("contributions", fired.record), ("events", fired.event)])
-            dev_pr_report.append({"contribution": cid, "status": "confirmed", "pr_number": pr["number"]})
-    out.report["development_prs"] = dev_pr_report
-
-    # Receipts of the CI reruns of interrupted CI, read back independently.
-    out.report["ci_reruns"] = fold_ci_rerun_receipts(
-        api, ci_reruns or [], contributions, by_cid, snap, out, now=iso, skip=skip)
-
-    # Verified receipts of the handoff operations, each read back
-    # independently before its operation fires a row of the table.
-    out.report["handoffs"] = fold_handoff_receipts(
-        api, handoffs or [], contributions, by_cid, snap, out, policy=policy, now=iso, skip=skip)
 
     # The outcome of the provisioning pass of this run, read back before the
     # controller folds it for the request it names.
@@ -2503,9 +2239,6 @@ def _tick(api: collect.Api, snap: Snapshot, *, policy: dict, now: datetime,
                 continue
             contributions[key] = rec
             out.staged.extend(staged)
-            for kind, r in staged:
-                if kind == "operations":
-                    snap.operations[r["operation_id"]] = r
             pubs_report.append({"contribution": cid, "status": pub.get("status"), "reason": pub.get("reason")})
     out.report["publications"] = pubs_report
 
@@ -2529,7 +2262,7 @@ def _tick(api: collect.Api, snap: Snapshot, *, policy: dict, now: datetime,
     # 2. Live branch and CI observation.
     if observe:
         contracts = {e["evidence_id"]: e for e in snap.evidence.values() if e.get("kind") == "target_contract"}
-        obs = observe_ci.observe(api, contributions=contributions, operations=snap.operations,
+        obs = observe_ci.observe(api, contributions=contributions,
                                  contracts=contracts, policy=policy, now=iso,
                                  evidence=snap.evidence, skip=skip, audited=snap.audited)
         for kind, r in obs.staged:
@@ -2553,14 +2286,11 @@ def _tick(api: collect.Api, snap: Snapshot, *, policy: dict, now: datetime,
                           for item in out.report.get("observation") or []
                           if item.get("development") is True
                           and isinstance(item.get("observed_head"), str)}
-    ci_silent_heads = {item["contribution"]: item["ci_silent_head"]
-                       for item in out.report.get("observation") or []
-                       if isinstance(item.get("ci_silent_head"), str)}
     # A task that returned a Result in this tick, or that has a run already,
     # is never allocated again under the same id.
     spent_tasks = frozenset(list(collected) + [r["name"] for r in task_runs or []
                                                if isinstance(r.get("name"), str)])
-    res = controller.tick(contributions=contributions, operations=snap.operations, consumed=snap.consumed,
+    res = controller.tick(contributions=contributions, consumed=snap.consumed,
                           projects=snap.projects, policy=policy,
                           inputs=controller.Inputs(now=now, issues=issues or [], comments=comments or [],
                                                    pressure=pressure,
@@ -2568,15 +2298,16 @@ def _tick(api: collect.Api, snap: Snapshot, *, policy: dict, now: datetime,
                                                    upstream_pr_observations=upstream_pr_observations,
                                                    observed_dev_heads=observed_dev_heads,
                                                    pushed_heads=pushed_heads,
-                                                   ci_silent_heads=ci_silent_heads,
                                                    tracking_issues=tracking_issues or {},
                                                    deleted_issues=deleted_issues,
                                                    upstream_snapshots=upstream_snapshots or {},
                                                    acceptances=acceptances or {},
                                                    spent_tasks=spent_tasks,
-                                                   handoff_runs=handoff_runs,
-                                                   development_pr_runs=development_pr_runs,
-                                                   provisions=provisions),
+                                                   provisions=provisions,
+                                                   effects={
+                                                       cid: outcome for cid, outcome
+                                                       in (effect_outcomes or {}).items()
+                                                       if cid not in deferred_cids}),
                           skip=skip, evidence=evidence)
     out.staged.extend(res.staged)
     # The steps below write beside the records as the controller left them,
@@ -2589,8 +2320,7 @@ def _tick(api: collect.Api, snap: Snapshot, *, policy: dict, now: datetime,
     res.report["alerts"].extend(held_alerts)
     out.report["requested_effects"] = res.requested_effects
     out.report["provisioning"] = res.report["provisioning"]
-    out.report["dev_pr_requests"] = res.report["dev_pr_requests"]
-    out.report["handoff_requests"] = res.report["handoff_requests"]
+    out.report["effects"] = res.report["effects"]
     # 5. The history of every requested task that has none yet, normally
     # recorded in the tick that allocates it: the new human steering of the
     # contribution, then the history built from all its evidence. A failed
@@ -2807,9 +2537,6 @@ def load_snapshot(root: Path, policy: dict, run: dict | None = None):
     contributions = dict(store.load_all("contributions"))
     return store, Snapshot(
         contributions=contributions,
-        operations={
-            value["operation_id"]: value for value in store.load_all("operations").values()
-        },
         consumed={
             value["comment_id"]: value for value in store.load_all("commands").values()
         },
@@ -2906,81 +2633,54 @@ def _publication_outcomes(directory: str | None) -> list[dict]:
     return publications
 
 
-# The run names `handoff.yml` and `dev-pr.yml` give a run:
-# `Handoff <operation id>` and `Development PR <operation id>`.
-HANDOFF_RUN_PREFIX = "Handoff "
-DEVELOPMENT_PR_RUN_PREFIX = "Development PR "
+def trusted_run() -> bool:
+    """Whether this is the trusted controller run on `main` of the control
+    repository: the only run that writes to a fork or posts a comment."""
+    return os.environ.get("GITHUB_ACTIONS") == "true" \
+        and os.environ.get("GITHUB_REPOSITORY") == CONTROL_REPO \
+        and os.environ.get("GITHUB_REF") == "refs/heads/main"
 
 
-def _handoff_runs(path: str | None, prefix: str = HANDOFF_RUN_PREFIX) -> dict[str, int] | None:
-    """The workflow runs that are not completed, by operation, from the run
-    list the controller workflow wrote (``id``, ``status``, ``title``) for
-    the workflow whose run names start with ``prefix``, or None when it was
-    not read this tick. An entry of another shape is ignored; the title is
-    only matched, never rendered."""
-    title_pattern = re.compile(re.escape(prefix) + r"(op-[0-9a-f]{24})")
-    if not path:
-        return None
-    try:
-        entries = json.loads(Path(path).read_text())
-    except (OSError, ValueError):
-        return None
-    if not isinstance(entries, list):
-        return None
-    runs: dict[str, int] = {}
-    for entry in entries:
-        if not isinstance(entry, dict):
-            continue
-        status, run_id, title = entry.get("status"), entry.get("id"), entry.get("title")
-        if not isinstance(status, str) or status == "completed":
-            continue
-        if not isinstance(run_id, int) or isinstance(run_id, bool) or not isinstance(title, str):
-            continue
-        match = title_pattern.fullmatch(title)
-        if match:
-            runs[match.group(1)] = run_id
-    return runs
-
-
-def _receipt_outcomes(directory: str | None, *, kind: str) -> list[dict]:
-    receipts = []
-    for path in sorted(Path(directory).glob("*/outcome.json")) if directory else []:
-        receipt = json.loads(path.read_text())
-        artifact_id = path.parent / "artifact-id"
-        if kind == "development_pr":
-            receipt["development_pr_artifact_id"] = (
-                int(artifact_id.read_text()) if artifact_id.exists() else None
-            )
-        elif kind == "handoff":
-            receipt["handoff_artifact_id"] = (
-                int(artifact_id.read_text()) if artifact_id.exists() else None
-            )
-        elif kind == "ci_rerun":
-            receipt["ci_rerun_artifact_id"] = (
-                int(artifact_id.read_text()) if artifact_id.exists() else None
-            )
-        receipts.append(receipt)
-    return receipts
-
-
-def provisioning_pass(snapshot, policy: dict) -> dict | None:
-    """The provisioning pass of this run (``provisioning.run``): the
-    controller creates the fork and the development branch of one request in
-    `queued.provisioning`, with App tokens it mints itself from the fork
-    organization's App. Only the trusted controller run on `main` writes to
-    a fork; anywhere else there is no pass. The App's key leaves the
-    environment before anything else runs."""
+def fork_minter():
+    """``mint(permissions, repositories)`` for the tokens of the fork
+    organization's App, which the controller mints itself, each just before
+    the call that needs it and restricted to the one fork. The App's key
+    leaves the environment before anything else runs."""
     client_id = os.environ.pop("RISEPROJECT_UPSTREAMING_APP_CLIENT_ID", "")
     private_key = os.environ.pop("RISEPROJECT_UPSTREAMING_APP_PRIVATE_KEY", "")
-    if os.environ.get("GITHUB_ACTIONS") != "true" or os.environ.get("GITHUB_REPOSITORY") != CONTROL_REPO \
-            or os.environ.get("GITHUB_REF") != "refs/heads/main":
-        return None
 
     def mint(permissions: dict, repositories: list[str] | None) -> str:
         return app_token.mint(client_id, private_key, FORK_ORG, permissions=permissions,
                               repositories=repositories)
 
+    return mint
+
+
+def provisioning_pass(snapshot, policy: dict, mint) -> dict | None:
+    """The provisioning pass of this run (``provisioning.run``): the
+    controller creates the fork and the development branch of one request in
+    `queued.provisioning`, with App tokens it mints itself from the fork
+    organization's App. Only the trusted controller run on `main` writes to
+    a fork; anywhere else there is no pass."""
+    if not trusted_run():
+        return None
     return provisioning.run(collect.Api(cache=False), snapshot.contributions.values(), policy, mint)
+
+
+def effects_pass(snapshot, policy: dict, mint, issue_token: str, now: datetime) -> dict[str, dict]:
+    """The effects pass of this run (``effects.run``): the controller opens
+    the development PR of a published head, starts or reruns CI on a head,
+    writes the upstream branch and posts the submission package, each read
+    first, written only when absent, and read back. The fork token of an
+    effect is minted just before its first write, for the one fork;
+    ``issue_token`` is the control App token of the job, which posts the
+    package on the tracking issue; without it no package is posted.
+    Only the trusted controller run on `main` makes an effect."""
+    if not trusted_run():
+        return {}
+    issue_api = status_ledger.Api(issue_token) if issue_token else None
+    return effects.run(collect.Api(cache=False), list(snapshot.contributions.values()),
+                       snapshot.evidence, policy, mint, now=now, issue_api=issue_api)
 
 
 def cmd_reconcile(args: argparse.Namespace) -> int:
@@ -3001,21 +2701,22 @@ def cmd_reconcile(args: argparse.Namespace) -> int:
     store, snapshot = load_snapshot(root, policy, run=state.run_from_env())
     api = collect.Api()
     publications = _publication_outcomes(args.publications)
-    development_prs = _receipt_outcomes(args.development_prs, kind="development_pr")
-    ci_reruns = _receipt_outcomes(getattr(args, "ci_reruns", None), kind="ci_rerun")
+    # The credentials of the fork organization's App leave the environment
+    # before anything else runs.
+    mint = fork_minter()
+    # The control App token of the job posts the submission package.
+    issue_token = os.environ.get("GH_TOKEN", "")
     try:
-        provision_outcome = None if args.offline else provisioning_pass(snapshot, policy)
+        provision_outcome = None if args.offline else provisioning_pass(snapshot, policy, mint)
+        effect_outcomes = {} if args.offline else effects_pass(snapshot, policy, mint,
+                                                               issue_token, now)
     except app_token.MintError as error:
         # Minted once, and never replaced by another token: the run fails,
-        # the request stays where it is, and the next run mints again.
+        # the record stays where it is, and the next run mints again.
         print(f"::error title=App token::minting a token of the fork organization's App "
               f"failed; the controller run fails, nothing is committed, and the workflow "
               f"token is never used in its place: {error}", file=sys.stderr)
         return 1
-    handoffs = _receipt_outcomes(getattr(args, "handoffs", None), kind="handoff")
-    handoff_runs = None if args.offline else _handoff_runs(getattr(args, "handoff_runs", None))
-    development_pr_runs = None if args.offline else _handoff_runs(
-        getattr(args, "development_pr_runs", None), DEVELOPMENT_PR_RUN_PREFIX)
     issues = [] if args.offline else collect.intake_issues(api)
     tracking = sorted(
         {record["tracking_issue"]["number"] for record in snapshot.contributions.values()}
@@ -3090,11 +2791,7 @@ def cmd_reconcile(args: argparse.Namespace) -> int:
             deleted_issues=frozenset(deleted_issues),
             upstream_snapshots=source_snapshots,
             provision=provision_outcome,
-            development_prs=development_prs,
-            handoffs=handoffs,
-            ci_reruns=ci_reruns,
-            handoff_runs=handoff_runs,
-            development_pr_runs=development_pr_runs,
+            effect_outcomes=effect_outcomes,
         )
     except isolation.TickFailure as failure:
         # A pipeline failure: nothing is written, so nothing is committed.
@@ -3148,11 +2845,6 @@ def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(prog="python -m reconcile")
     parser.add_argument("--root")
     parser.add_argument("--publications")
-    parser.add_argument("--development-prs")
-    parser.add_argument("--ci-reruns")
-    parser.add_argument("--handoffs")
-    parser.add_argument("--handoff-runs")
-    parser.add_argument("--development-pr-runs")
     parser.add_argument("--report")
     parser.add_argument("--since")
     parser.add_argument("--offline", action="store_true")

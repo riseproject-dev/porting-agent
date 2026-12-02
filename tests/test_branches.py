@@ -74,9 +74,27 @@ class TestConsumers(unittest.TestCase):
         handoff_rec = record("handoff", activity="waiting_ci", clean_head_sha=SHA_B)
         self.assertEqual(ci_rerun.target_ref(handoff_rec, SHA_B), "riscv64")
         self.assertEqual(ci_rerun.target_ref(record(), SHA_A), "riscv64-dev")
-        op = ci_rerun.operation(record(), SHA_A, [{"run_id": 1, "from_attempt": 1}], ["r"],
-                                policy(), NOW)
-        self.assertEqual(op["target"]["ref"], "riscv64-dev")
+        # The rerun of interrupted CI is fenced by the head of the branch its
+        # CI runs on: `riscv64-dev` in development.
+        asked = record(ci_rerun=ci_rerun.recorded(SHA_A, [{"run_id": 1, "from_attempt": 1}]))
+        self.assertEqual(ci_rerun.expected_head(asked, {}), SHA_A)
+        read = []
+
+        class Moved:
+            def get(self, path):
+                read.append(path)
+                if "/branches/" in path or "/git/ref" in path:
+                    raise collect.CollectError(f"GET {path}: HTTP 404")
+                return {"id": 2, "full_name": asked["fork"]["name"], "fork": True,
+                        "parent": {"id": 1}, "default_branch": "main"}
+
+        def mint():
+            raise AssertionError("a rerun on a branch that is gone mints no token")
+
+        receipt = ci_rerun.rerun_interrupted(asked, {}, read_api=Moved(), mint=mint)
+        self.assertEqual(receipt, {"status": "stale", "runs": []})
+        self.assertTrue(any("riscv64-dev" in path for path in read), read)
+        self.assertFalse(any(path.endswith("riscv64") for path in read), read)
 
     def test_the_upstream_pr_comes_from_riscv64(self):
         rec = record("handoff", activity="waiting_upstream_pr", clean_head_sha=SHA_B)
@@ -97,12 +115,35 @@ class TestConsumers(unittest.TestCase):
 
     def test_the_development_pr_is_riscv64_dev_into_the_upstream_base(self):
         rec = record()
-        op = {"kind": "dev_pr_update", "revision": rec["revision"],
-              "target": {"repository": rec["fork"]["name"], "repository_id": 2,
-                         "ref": "riscv64-example-dev", "base_sha": SHA_C, "expected_head": SHA_A}}
-        self.assertIsNotNone(dev_pr.intent_problem(rec, op))
-        op["target"]["ref"] = "riscv64-dev"
-        self.assertIsNone(dev_pr.intent_problem(rec, op))
+        repo = {"id": 2, "full_name": rec["fork"]["name"]}
+        asked = []
+
+        class Pulls:
+            def get(self, path):
+                asked.append(path)
+                return []
+
+        self.assertEqual(dev_pr._open_pulls(Pulls(), repo, "main"), [])
+        self.assertIn("head=riseproject-upstreaming%3Ariscv64-dev&base=main", asked[0])
+        # The read-back accepts only a PR of `riscv64-dev` into that base.
+        prefix = dev_pr.marker_prefix(rec["contribution_id"])
+        good = {"id": 7, "number": 1, "state": "open", "body": dev_pr.marker(rec, SHA_A),
+                "head": {"sha": SHA_A, "ref": "riscv64-dev", "repo": {"id": 2}},
+                "base": {"ref": "main"}}
+
+        def read_back(pr):
+            class One:
+                def get(self, _path):
+                    return pr
+            return dev_pr._read_back(One(), repo, 1, head=SHA_A, base_ref="main", prefix=prefix)
+
+        self.assertEqual(read_back(good), good)
+        for other in (dict(good, head=dict(good["head"], ref="riscv64-example-dev")),
+                      dict(good, head=dict(good["head"], ref="riscv64")),
+                      dict(good, base={"ref": "riscv64-example-base"}),
+                      dict(good, head=dict(good["head"], repo={"id": 3}))):
+            with self.subTest(pr=other), self.assertRaises(dev_pr.DevPRError):
+                read_back(other)
 
         class Api:
             def __init__(self, base):
@@ -175,6 +216,9 @@ class TestRetiredFields(unittest.TestCase):
                 rec = json.loads((frozen / name).read_text())
                 view = state.migrated_view("contributions", copy.deepcopy(rec))
                 self.assertEqual(view["fork"]["head_ref"], "riscv64-dev")
+                # Nothing but the field the record schema retired since is
+                # changed: the branches are the committed ones.
+                self.assertIsNone(rec.pop("active_operation_id"))
                 self.assertEqual(view, rec)
 
 

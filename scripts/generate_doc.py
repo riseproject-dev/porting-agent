@@ -55,7 +55,6 @@ TERMINAL_REASON_LABELS = {
 WAIT_LABELS = {
     lifecycle.Trigger.OBSERVATION: "observation",
     lifecycle.Trigger.RESULT: "the Result of a requested task",
-    lifecycle.Trigger.OPERATION: "a remote operation",
 }
 # The rows a human command or a rule takes in many states say nothing about
 # what a state waits for.

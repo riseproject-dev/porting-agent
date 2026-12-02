@@ -82,7 +82,7 @@ class TestCanonicalIssueBody(unittest.TestCase):
 
     def test_reconciliation_accepts_and_durably_freezes_issue_one(self):
         issue = canonical_issue()
-        snapshot = reconcile.Snapshot({}, {}, {}, {}, {})
+        snapshot = reconcile.Snapshot({}, {}, {}, {})
         result = reconcile.tick(
             None,
             snapshot,
@@ -138,7 +138,7 @@ class TestCanonicalIssueBody(unittest.TestCase):
 
         later = reconcile.tick(
             ForkApi(),
-            reconcile.Snapshot({record["contribution_id"]: record}, {}, {}, {}, {}),
+            reconcile.Snapshot({record["contribution_id"]: record}, {}, {}, {}),
             policy=self.policy,
             now=datetime.fromisoformat(NOW),
             publications=[],

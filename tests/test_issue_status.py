@@ -305,7 +305,7 @@ class TestClosedTrackingIssues(unittest.TestCase):
         closed = dict(issue_object(number, "Not planned", state="closed"),
                       body=record["tracking_issue"]["description"])
         return controller.tick(
-            contributions={"c": copy.deepcopy(record)}, operations={}, consumed={}, projects={},
+            contributions={"c": copy.deepcopy(record)}, consumed={}, projects={},
             policy=POLICY, inputs=controller.Inputs(
                 now=datetime.fromisoformat(NOW), issues=list(issues), comments=list(comments),
                 tracking_issues={number: closed} if tracking is None else tracking,
@@ -332,7 +332,7 @@ class TestClosedTrackingIssues(unittest.TestCase):
                 f"head={record['fork']['head_sha']}")
         number = record["tracking_issue"]["number"]
         output = reconcile.tick(
-            None, reconcile.Snapshot({"c": copy.deepcopy(record)}, {}, {}, {}, {}),
+            None, reconcile.Snapshot({"c": copy.deepcopy(record)}, {}, {}, {}),
             policy=POLICY, now=datetime.fromisoformat(NOW), publications=[],
             pressure=reconcile.capacity.Pressure(ok=False, reason="none"),
             observe=False, task_runs=[], 

@@ -64,6 +64,10 @@ def load(name):
         value["fork"]["head_ref"] = "riscv64-dev"
         # The fixture is a record as committed before the task rename.
         value = engine.with_current_names(value)[0]
+        # It also predates the controller making its remote effects itself:
+        # the field that named an open remote operation (always null here)
+        # is retired (``engine.RETIRED_ANY_FIELDS``).
+        assert value.pop("active_operation_id", None) is None
     return value
 
 
@@ -105,7 +109,7 @@ def tick(record, *, publications=(), runs=None, now="2026-11-22T10:50:00+00:00")
          mock.patch("observe_ci.collect.classify_runner_loss", side_effect=runner_loss()):
         return reconcile.tick(
             helpers.NoReadApi(), reconcile.Snapshot(
-                {"c": copy.deepcopy(record)}, {}, {}, {},
+                {"c": copy.deepcopy(record)}, {}, {},
                 dict(REASONS) | (helpers.committed_history(record)
                                  if (record.get("active_task") or {}).get("generation") is not None
                                  else {})),
@@ -374,7 +378,7 @@ class TestLiveR6SelfHeals(unittest.TestCase):
         def select(rec):
             # Outside the canary's own recovery, which holds this record.
             rec = dict(rec, contribution_id="example--proj/12")
-            res = controller.tick(contributions={"c": rec}, operations={}, consumed={},
+            res = controller.tick(contributions={"c": rec}, consumed={},
                                   projects={}, policy=policy(), inputs=controller.Inputs(
                                       now=datetime.fromisoformat("2026-11-22T11:30:00+00:00"),
                                       pressure=capacity.Pressure(ok=True)))

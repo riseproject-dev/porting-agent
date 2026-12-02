@@ -596,7 +596,7 @@ class TestCollectorFailure(unittest.TestCase):
         class Down:
             def get(self, _path):
                 raise collect.CollectError("HTTP 502")
-        snapshot = reconcile.Snapshot({A: a}, {}, {}, {}, {})
+        snapshot = reconcile.Snapshot({A: a}, {}, {}, {})
         op = {"operation_id": "op-1", "kind": "dev_pr_create", "status": "planned",
               "contribution_id": A,
               "target": {"repository": FORK_A, "repository_id": 2, "expected_head": SHA_A},
@@ -787,7 +787,7 @@ class TestRepeatedErrorAndResume(unittest.TestCase):
                                       "base_sha": "a" * 40}}
 
         def run(patches=()):
-            snapshot = reconcile.Snapshot({}, {}, {}, {}, {})
+            snapshot = reconcile.Snapshot({}, {}, {}, {})
             with contextlib.ExitStack() as stack:
                 for target, replacement in patches:
                     stack.enter_context(mock.patch(target, side_effect=replacement))
@@ -1080,7 +1080,7 @@ class TestObserveStandsAlone(unittest.TestCase):
         a, b = waiting(), other_waiting()
         with mock.patch("observe_ci.collect.branch_head", side_effect=branch_head(FORK_B)), \
                 self.assertRaises(isolation.ProcessingError) as raised:
-            observe_ci.observe(object(), contributions={A: a, B: b}, operations={}, contracts={},
+            observe_ci.observe(object(), contributions={A: a, B: b}, contracts={},
                                policy=POLICY, now=ISO, skip=frozenset({A}))
         self.assertEqual((raised.exception.contribution_id, raised.exception.step),
                          (B, "observation"))

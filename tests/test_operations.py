@@ -677,7 +677,7 @@ class TestProvisioningReadback(unittest.TestCase):
             self.assertEqual(api.calls, [])
 
     def reconcile_tick(self, rec, api, provision):
-        snap = reconcile.Snapshot({"c": rec}, {}, {}, {}, {})
+        snap = reconcile.Snapshot({"c": rec}, {}, {}, {})
         original = collect.repository
         try:
             collect.repository = lambda a, name: {"id": 2, "full_name": name, "parent_id": 1}

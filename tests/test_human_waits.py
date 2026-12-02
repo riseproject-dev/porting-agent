@@ -39,7 +39,7 @@ class World:
     folded back into its snapshot."""
 
     def __init__(self, record: dict, evidence: dict | None = None):
-        self.snap = reconcile.Snapshot({"c": record}, {}, {}, {}, dict(evidence or {}))
+        self.snap = reconcile.Snapshot({"c": record}, {}, {}, dict(evidence or {}))
         self.n = 0
         self.comment_id = 900
 
@@ -235,8 +235,7 @@ class TestLegacyWritersKeepTheWait(unittest.TestCase):
                            return_value=FEEDBACK), \
                 mock.patch("observe_ci.collect.ci_snapshot",
                            return_value=ci_snapshot("f" * 40, "passed")):
-            obs = observe_ci.observe(object(), contributions={"c": record}, operations={},
-                                     contracts={}, policy=P, now=record["updated_at"],
+            obs = observe_ci.observe(object(), contributions={"c": record}, contracts={}, policy=P, now=record["updated_at"],
                                      evidence=world.snap.evidence)
         self.assertEqual(obs.staged, [])
         self.assertIn("waits for a human", obs.report[0]["note"])

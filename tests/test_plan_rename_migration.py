@@ -40,8 +40,12 @@ LIVE_EVENT = ".state/events/closeio--ciso8601--1/00000000.json"
 PARKED_EVENT = ".state/events/sample-dev--widget--3/00000004.json"
 LIVE_TASK_EVENT = ".state/events/closeio--ciso8601--1/00000001.json"
 PARKED_TASK_EVENT = ".state/events/sample-dev--widget--3/00000005.json"
+# The fixture also predates the removal of the operation records: the field
+# migration drops `active_operation_id`, with its own event, after the renames.
+LIVE_FIELD_EVENT = ".state/events/closeio--ciso8601--1/00000002.json"
+PARKED_FIELD_EVENT = ".state/events/sample-dev--widget--3/00000006.json"
 MIGRATED = sorted([LIVE, PARKED, LIVE_PLAN, PARKED_PLAN, *PROJECTS, LIVE_EVENT, PARKED_EVENT,
-                   LIVE_TASK_EVENT, PARKED_TASK_EVENT])
+                   LIVE_TASK_EVENT, PARKED_TASK_EVENT, LIVE_FIELD_EVENT, PARKED_FIELD_EVENT])
 
 
 def flat(value, prefix=""):
@@ -116,11 +120,13 @@ class TestNameMigration(StateCopy):
         self.assertEqual(sorted(written), MIGRATED)
         self.assertEqual(changed(fixture(LIVE), self.read(LIVE)), {
             "active_work": (None, "-"), "active_task": ("-", None),
+            "active_operation_id": (None, "-"), "updated_at": (fixture(LIVE)["updated_at"], NOW),
             "budget.investigation_attempts": (0, "-"), "budget.planning_attempts": ("-", 0),
             "dossier_evidence_id": ("dossier-closeio--ciso8601--1-r2", "-"),
             "plan_evidence_id": ("-", "dossier-closeio--ciso8601--1-r2")})
         self.assertEqual(changed(fixture(PARKED), self.read(PARKED)), {
             "active_work": (None, "-"), "active_task": ("-", None),
+            "active_operation_id": (None, "-"), "updated_at": (fixture(PARKED)["updated_at"], NOW),
             "budget.investigation_attempts": (0, "-"), "budget.planning_attempts": ("-", 0),
             "dossier_evidence_id": (None, "-"), "plan_evidence_id": ("-", None),
             "previous_phase": ("investigation", "planning")})
@@ -165,7 +171,7 @@ class TestNameMigration(StateCopy):
         self.assertEqual(state.apply_pending_record_migrations(self.repo, self.p, now=NOW), [])
         store = state.StateStore(self.repo, self.p)
         self.assertEqual(len(store.load_all("contributions")), 2)
-        self.assertEqual(len(store.load_all("events")), 8)
+        self.assertEqual(len(store.load_all("events")), 10)
 
     def test_the_state_publisher_accepts_the_migration_commit(self):
         state.apply_pending_record_migrations(self.repo, self.p, now=NOW)

@@ -86,7 +86,7 @@ class TestTick(unittest.TestCase):
             "body": "request", "labels": [{"name": "upstreaming-request"}]}
             for r in records.values() if r["tracking_issue"]["number"] not in deleted}
         return controller.tick(
-            contributions=records, operations={}, consumed={}, projects={}, policy=policy(),
+            contributions=records, consumed={}, projects={}, policy=policy(),
             inputs=controller.Inputs(now=T, tracking_issues=raws,
                                      deleted_issues=frozenset(deleted),
                                      pressure=capacity.Pressure(ok=True)))

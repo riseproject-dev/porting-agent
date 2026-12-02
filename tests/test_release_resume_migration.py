@@ -35,6 +35,9 @@ class TestReleaseResumeMigration(unittest.TestCase):
         self.addCleanup(tmp.cleanup)
         self.root = Path(tmp.name)
         self.live = json.loads((FIXTURE / "contribution.json").read_text())
+        # The fixture predates the removal of the operation records: the
+        # field migration that drops their field is not the subject here.
+        self.live.pop("active_operation_id", None)
         shutil.copytree(FIXTURE / "events", self.root / ".state/events/sample-dev--widget--3")
         self.write(self.live)
 

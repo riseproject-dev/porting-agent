@@ -209,7 +209,7 @@ class TestCompletedWorkWaitsForItsResult(unittest.TestCase):
                  "conclusion": "success", "created_at": (T - timedelta(minutes=50)).isoformat()}]
 
         def tick(publications, results):
-            snapshot = reconcile.Snapshot({"c": copy.deepcopy(record)}, {}, {}, {}, {})
+            snapshot = reconcile.Snapshot({"c": copy.deepcopy(record)}, {}, {}, {})
             # The controller reads the branch at the head the Result names.
             with contextlib.redirect_stderr(io.StringIO()), mock.patch(
                     "reconcile.collect.branch_head",

@@ -42,7 +42,7 @@ The reconciler stores the report of every Result it folds as `worker_report` evi
 
 A run that ends without any Result (it crashed or timed out) leaves no report; its event in the ledger says so.
 
-Two [Known Gaps]({{ '/state-machine/known-gaps/' | relative_url }}) concern reports: [an accepted Result whose report cannot be stored]({{ '/state-machine/known-gaps/' | relative_url }}#an-accepted-result-whose-report-cannot-be-stored-pauses-the-contribution), and [a push that landed without a usable Result]({{ '/state-machine/known-gaps/' | relative_url }}#a-push-that-landed-without-a-usable-result-leaves-an-unchecked-head-and-no-report).
+Two [Known Gaps]({{ '/state-machine/known-gaps/' | relative_url }}) concern reports: [an accepted Result whose report cannot be stored]({{ '/state-machine/known-gaps/' | relative_url }}#an-accepted-result-whose-report-cannot-be-stored-pauses-the-contribution), and [a push that landed without a usable Result]({{ '/state-machine/known-gaps/' | relative_url }}#a-push-that-landed-and-whose-result-is-lost-is-recorded-without-its-checks-or-its-report).
 
 ## The patch of each attempt
 

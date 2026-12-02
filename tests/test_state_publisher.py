@@ -178,23 +178,8 @@ class TestStateDiff(unittest.TestCase):
             "cause": {"type": "observation", "id": f"receipt{dash}1"},
             "revision_bumped": False,
         })
-        operation_path = st.stage("operations", {
-            "schema_version": 1,
-            "operation_id": "operation-1",
-            "contribution_id": self.rec["contribution_id"],
-            "revision": self.rec["revision"],
-            "kind": "notification",
-            "policy_version": "test",
-            "target": {"repository": "example/proj"},
-            "proposed": {"marker": f"proposal{dash}receipt"},
-            "status": "confirmed",
-            "discovery": [{"at": self.rec["created_at"], "result": "confirmed",
-                           "detail": f"receipt{dash}accepted"}],
-            "created_at": self.rec["created_at"],
-            "updated_at": self.rec["created_at"],
-        })
         st.write_staged()
-        for path in paths + [event_path, operation_path]:
+        for path in paths + [event_path]:
             text = (self.repo / path).read_text()
             self.assertNotIn(dash, text)
             self.assertIn("--", text)

@@ -1,22 +1,24 @@
 # SPDX-FileCopyrightText: 2026 The RISE Project
 # SPDX-License-Identifier: MIT
-"""Create or discover one controller-authorized same-fork development PR."""
+"""Open, or adopt, the same-fork development PR of a contribution, and start
+CI on a development PR whose head got no workflow run.
+
+The controller calls these itself, in its own pass (``effects``), with a
+token minted for the one fork. Each reads first, writes only what is absent,
+and reads back; a failed or unclear call raises ``DevPRError``, and the next
+pass starts again from the read."""
 from __future__ import annotations
 
 import json
-import os
 import re
 import urllib.error
 import urllib.parse
 import urllib.request
-from pathlib import Path
 
 import collect
 import provisioning
-import schemas
-import state
 from branches import DEV_REF, UPSTREAM_REF
-from common import CONTROL_REPO, contribution_file_id
+from common import CONTROL_REPO
 
 
 class DevPRError(ValueError):
@@ -29,7 +31,13 @@ def marker_prefix(contribution_id: str) -> str:
     return f"<!-- upstreaming-development:{contribution_id}:"
 
 
-def body(record: dict, operation: dict) -> str:
+def marker(record: dict, head: str) -> str:
+    """The marker of the development PR opened for ``head`` at the record's
+    revision."""
+    return f"{marker_prefix(record['contribution_id'])}r{record['revision']}:{head} -->"
+
+
+def body(record: dict, head: str) -> str:
     paths = record["scope_paths"] or []
     return "\n".join([
         "## riscv64 development",
@@ -48,72 +56,15 @@ def body(record: dict, operation: dict) -> str:
         "",
         "</details>",
         "",
-        operation["proposed"]["marker"],
+        marker(record, head),
     ])
 
 
-# The states whose rows launch each kind of development PR operation: the
-# PR of a pushed head is opened before CI is awaited (from the state the
-# head is in; in `development.waiting_ci` for a record that waits for CI
-# without one, which `launch_development_pr` and `confirm_development_pr`
-# heal), and `development.waiting_ci`, which requires the PR, runs the CI
-# bootstrap of the recorded PR.
-INTENT_STATES = {"dev_pr_create": ("development.fix_needed", "development.agent_running",
-                                   "development.waiting_ci"),
-                 "dev_pr_update": ("development.waiting_ci",)}
-
-
-def intent_problem(record: dict, op: dict, pushed: str | None = None) -> str | None:
-    """Why ``op`` is not the current development PR intent of ``record``,
-    or ``None``: a state whose rows launch its kind, the record's revision,
-    fork and base, and the head the intent names: the recorded head for the
-    CI bootstrap of the recorded PR; for the PR of a pushed head, no PR
-    recorded and a head that is not the base, which in
-    `development.agent_running` is a head other than the recorded one: the
-    commit the worker run pushed, ``pushed`` when the tick read it on the
-    branch. The trusted workflow reads the branch and refuses any other
-    head."""
-    fork = record.get("fork") or {}
-    target = op.get("target") or {}
-    state = f"{record['phase']}.{record['activity']}"
-    head = target.get("expected_head")
-    if state not in INTENT_STATES.get(op["kind"], ()) or record["revision"] != op["revision"]:
-        return "the operation is not of the record's state and revision"
-    if target.get("repository") != fork.get("name") \
-            or target.get("repository_id") != fork.get("repository_id") \
-            or target.get("ref") != DEV_REF \
-            or target.get("base_sha") != record["upstream"].get("base_sha"):
-        return "the operation does not target the recorded fork and base"
-    if op["kind"] == "dev_pr_update":
-        if fork.get("pr_number") is None or head != fork.get("head_sha"):
-            return "the CI bootstrap names another head or no PR is recorded"
-        return None
-    if fork.get("pr_number") is not None or not head or head == record["upstream"].get("base_sha"):
-        return "a PR is recorded, or the head is the base"
-    if state == "development.agent_running" and (
-            head == fork.get("head_sha") or (pushed is not None and head != pushed)):
-        return "the head is not the commit the worker run pushed"
-    if state == "development.waiting_ci" and head != fork.get("head_sha"):
-        return "the head is not the recorded head"
-    return None
-
-
-def load_request(root: Path, operation_id: str) -> tuple[dict, dict]:
-    if not re.fullmatch(r"op-[0-9a-f]{24}", operation_id):
-        raise DevPRError("invalid operation ID")
-    op = json.loads((root / ".state/operations" / f"{operation_id}.json").read_text())
-    schemas.validate("operation", op)
-    cid = contribution_file_id(op["contribution_id"])
-    record = state.migrate_names(
-        "contributions", json.loads((root / ".state/contributions" / f"{cid}.json").read_text()))[0]
-    schemas.validate("contribution", record)
-    if op["kind"] not in INTENT_STATES or op["status"] != "planned" \
-            or record.get("active_operation_id") != operation_id or record.get("paused"):
-        raise DevPRError("operation is not the current authorized development PR intent")
-    problem = intent_problem(record, op)
-    if problem:
-        raise DevPRError(f"development PR target does not match current fork/base: {problem}")
-    return record, op
+# The states in which the controller opens the development PR of a pushed
+# head: the state the head is in before CI is awaited, and
+# `development.waiting_ci` for a record that waits for CI without one (which
+# `open_development_pr` heals).
+OPEN_STATES = ("development.fix_needed", "development.agent_running", "development.waiting_ci")
 
 
 class Api(collect.Api):
@@ -238,103 +189,148 @@ def retire(api, repo: dict, record: dict, pulls: list[dict], new_number: int) ->
             "kept_branches": sorted(set(kept))}
 
 
-def publish(root: Path, operation_id: str, token: str, run_id: str) -> dict:
-    record, op = load_request(root, operation_id)
-    api = Api(token=token)
-    repo = collect.repository(api, op["target"]["repository"])
-    if repo["id"] != op["target"]["repository_id"] or repo.get("parent_id") != record["upstream"]["repository_id"]:
+def _fork(api, record: dict) -> dict:
+    fork = record["fork"]
+    repo = collect.repository(api, fork["name"])
+    if repo["id"] != fork["repository_id"] \
+            or repo.get("parent_id") != record["upstream"]["repository_id"]:
         raise DevPRError("fork identity changed")
-    head = collect.branch_head(api, repo["full_name"], DEV_REF)
-    own = own_branch_pulls(api, repo, record) if op["kind"] == "dev_pr_create" else []
+    return repo
+
+
+def _open_pulls(api, repo: dict, base_ref: str) -> list[dict]:
+    owner = repo["full_name"].split("/", 1)[0]
+    query = urllib.parse.urlencode({"state": "open", "head": f"{owner}:{DEV_REF}",
+                                    "base": base_ref, "per_page": 100})
+    pulls = api.get(f"/repos/{repo['full_name']}/pulls?{query}")
+    if not isinstance(pulls, list):
+        raise DevPRError("pull request inventory is malformed")
+    return pulls
+
+
+def _read_back(api, repo: dict, number: int, *, head: str, base_ref: str, prefix: str) -> dict:
+    observed = api.get(f"/repos/{repo['full_name']}/pulls/{number}")
+    if observed.get("state") != "open" or prefix not in (observed.get("body") or "") \
+            or (observed.get("head") or {}).get("sha") != head \
+            or (observed.get("head") or {}).get("ref") != DEV_REF \
+            or ((observed.get("head") or {}).get("repo") or {}).get("id") != repo["id"] \
+            or (observed.get("base") or {}).get("ref") != base_ref:
+        raise DevPRError("development PR readback mismatch")
+    return observed
+
+
+def open_pr(record: dict, head: str, token: str, *, api=None, workflows=None) -> dict:
+    """Open the development PR of ``head``, the head the controller read on
+    `riscv64-dev`, or adopt the open one that carries the contribution's
+    marker, and read it back. ``token`` is the fork token.
+
+    Read first: the fork identity, the branch head (which must be ``head``),
+    and the open same-fork PRs from `riscv64-dev` to the base. A PR that
+    carries this contribution's marker was opened earlier (by a call whose
+    answer was lost, at another head or revision): it is adopted and nothing
+    is created. An unrelated or second PR is refused. Otherwise the PR is
+    created. Either way the PR is read back, and the result is returned only
+    when it is open, carries the marker, and shows ``head`` on `riscv64-dev`
+    of the fork against the base."""
+    api = api or Api(token=token)
+    repo = _fork(api, record)
+    found = collect.branch_head(api, repo["full_name"], DEV_REF)
+    own = own_branch_pulls(api, repo, record)
     if hasattr(api, "comment_prs"):
         api.comment_prs = {int(pr["number"]) for pr in own}
     created = False
-    if head is None and own and commit_exists(api, repo["full_name"], op["target"]["expected_head"]):
+    if found is None and own and commit_exists(api, repo["full_name"], head):
         # A contribution that developed on a branch of its own: `riscv64-dev`
         # is created at the recorded head, whatever its old branch holds now
-        # (a run launched before the move may have pushed to it; ``retire``
-        # then keeps that branch and reports it).
+        # (``retire`` then keeps a branch at another commit and reports it).
         try:
             api.mutate("POST", f"/repos/{repo['full_name']}/git/refs",
-                       {"ref": f"refs/heads/{DEV_REF}", "sha": op["target"]["expected_head"]})
+                       {"ref": f"refs/heads/{DEV_REF}", "sha": head})
         except DevPRError as error:
             if "HTTP 403" in str(error):
                 raise DevPRError("development PR API HTTP 403 creating the development branch: "
                                  "the fork token needs the App permission workflows: write "
                                  "when the series changes workflow files") from None
             raise
-        head = collect.branch_head(api, repo["full_name"], DEV_REF)
+        found = collect.branch_head(api, repo["full_name"], DEV_REF)
         created = True
-    if not head or head["head"] != op["target"]["expected_head"]:
+    if not found or found["head"] != head:
         raise DevPRError("development branch head changed")
-    configured = provisioning.configure_inherited_workflows(
-        provisioning.WriteApi(token=token), repo["full_name"], DEV_REF)
+    configured = (workflows or provisioning.configure_inherited_workflows)(
+        provisioning.WriteApi(token=token) if workflows is None else api,
+        repo["full_name"], DEV_REF)
     base_ref = record["upstream"]["base_ref"]
-    owner = repo["full_name"].split("/", 1)[0]
-    query = urllib.parse.urlencode({"state": "open", "head": f"{owner}:{DEV_REF}", "base": base_ref, "per_page": 100})
-    pulls = api.get(f"/repos/{repo['full_name']}/pulls?{query}")
+    pulls = _open_pulls(api, repo, base_ref)
     # Every development PR of this contribution carries its marker, whatever
     # revision and head it was created at.
     prefix = marker_prefix(record["contribution_id"])
-    if op["kind"] == "dev_pr_update":
-        matching = [pr for pr in pulls if pr.get("number") == (record.get("fork") or {}).get("pr_number")
-                    and prefix in (pr.get("body") or "")]
-        unrelated = [pr for pr in pulls if pr not in matching]
-        if len(matching) != 1 or unrelated:
-            raise DevPRError("recorded development PR is missing, ambiguous or unrelated")
-        expected_body = matching[0]["body"]
-    else:
-        matching = [pr for pr in pulls if prefix in (pr.get("body") or "")]
-        unrelated = [pr for pr in pulls if pr not in matching]
-        if len(matching) > 1 or unrelated:
-            raise DevPRError("existing development-head PR is ambiguous or unrelated")
-        # A create that finds a PR this contribution's marker names was
-        # started earlier, by this operation or by one a lost launch, a head
-        # change or a resume left: it is adopted, and its body is the one
-        # that launch wrote, whatever wording the code had then, so a retry
-        # stays idempotent.
-        expected_body = matching[0]["body"] if matching else body(record, op)
+    matching = [pr for pr in pulls if prefix in (pr.get("body") or "")]
+    if len(matching) > 1 or len(matching) != len(pulls):
+        raise DevPRError("existing development-head PR is ambiguous or unrelated")
     pr = matching[0] if matching else api.mutate("POST", f"/repos/{repo['full_name']}/pulls", {
         "title": "CI: develop riscv64 support",
         "head": DEV_REF,
         "base": base_ref,
-        "body": expected_body,
+        "body": body(record, head),
         "draft": False,
         "maintainer_can_modify": False,
     })
-    if matching and (configured["enabled"] or op["kind"] == "dev_pr_update"):
+    if matching and configured["enabled"]:
+        # Workflows enabled now did not see the PR open: it is closed and
+        # reopened so that they run on its head.
         api.mutate("PATCH", f"/repos/{repo['full_name']}/pulls/{pr['number']}", {"state": "closed"})
-        pr = api.mutate("PATCH", f"/repos/{repo['full_name']}/pulls/{pr['number']}", {"state": "open"})
-    observed = api.get(f"/repos/{repo['full_name']}/pulls/{pr['number']}")
-    if observed.get("state") != "open" or observed.get("body") != expected_body \
-            or (observed.get("head") or {}).get("sha") != op["target"]["expected_head"] \
-            or (observed.get("head") or {}).get("ref") != DEV_REF \
-            or (observed.get("base") or {}).get("ref") != base_ref:
-        raise DevPRError("development PR readback mismatch")
-    receipt = {"schema_version": 1, "status": "published", "operation_id": operation_id,
-            "contribution_id": record["contribution_id"], "revision": record["revision"],
-            "repository": repo["full_name"], "repository_id": repo["id"],
-            "pr_id": observed["id"], "pr_number": observed["number"], "pr_url": observed["html_url"],
-            "head_sha": op["target"]["expected_head"], "base_ref": base_ref,
-            "enabled_workflows": configured["enabled"], "disabled_workflows": configured["disabled"],
-            "development_pr_run_id": int(run_id)}
+        api.mutate("PATCH", f"/repos/{repo['full_name']}/pulls/{pr['number']}", {"state": "open"})
+    observed = _read_back(api, repo, int(pr["number"]), head=head, base_ref=base_ref,
+                          prefix=prefix)
+    result = {"repository": repo["full_name"], "repository_id": repo["id"],
+              "pr_id": observed["id"], "pr_number": int(observed["number"]),
+              "pr_url": observed.get("html_url"), "head_sha": head, "base_ref": base_ref,
+              "adopted": bool(matching),
+              "enabled_workflows": configured["enabled"],
+              "disabled_workflows": configured["disabled"]}
     if own:
         # The old development PR and branches of a contribution that
         # developed on a branch of its own give way to the new PR.
-        receipt["branch_created"] = created
-        receipt.update(retire(api, repo, record, own, observed["number"]))
-    return receipt
+        result["branch_created"] = created
+        result.update(retire(api, repo, record, own, int(observed["number"])))
+    return result
 
 
-if __name__ == "__main__":
-    import argparse
-    parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--operation-id", required=True)
-    parser.add_argument("--out", type=Path, required=True)
-    args = parser.parse_args()
-    if os.environ.get("GITHUB_ACTIONS") != "true" or os.environ.get("GITHUB_REPOSITORY") != CONTROL_REPO \
-            or os.environ.get("GITHUB_REF") != "refs/heads/main":
-        raise DevPRError("development PRs require the trusted control workflow on main")
-    result = publish(Path.cwd(), args.operation_id, os.environ.get("UPSTREAMING_FORK_TOKEN", ""), os.environ["GITHUB_RUN_ID"])
-    args.out.parent.mkdir(parents=True, exist_ok=True)
-    args.out.write_text(json.dumps(result, indent=2))
+def bootstrap_ci(record: dict, token: str, *, api=None, workflows=None) -> dict:
+    """Start CI on the recorded development PR, whose recorded head got no
+    workflow run (GitHub does not always start a run for a push): the
+    inherited workflows are configured, and the PR is closed and reopened,
+    which starts the runs of its head. Read first: the fork identity, the
+    branch head (which must be the recorded head), and the recorded PR,
+    which must be the one open PR of the branch and carry the marker. A run
+    that exists for the head by now is found, and nothing is written. The
+    PR is read back open at the head."""
+    api = api or Api(token=token)
+    fork = record["fork"]
+    head = fork["head_sha"]
+    repo = _fork(api, record)
+    found = collect.branch_head(api, repo["full_name"], DEV_REF)
+    if not found or found["head"] != head:
+        raise DevPRError("development branch head changed")
+    base_ref = record["upstream"]["base_ref"]
+    prefix = marker_prefix(record["contribution_id"])
+    pulls = _open_pulls(api, repo, base_ref)
+    if len(pulls) != 1 or pulls[0].get("number") != fork.get("pr_number") \
+            or prefix not in (pulls[0].get("body") or ""):
+        raise DevPRError("recorded development PR is missing, ambiguous or unrelated")
+    number = int(pulls[0]["number"])
+    query = urllib.parse.urlencode({"head_sha": head, "per_page": 1})
+    runs = (api.get(f"/repos/{repo['full_name']}/actions/runs?{query}") or {}).get("workflow_runs")
+    written = False
+    configured = {"enabled": [], "disabled": []}
+    if not runs:
+        configured = (workflows or provisioning.configure_inherited_workflows)(
+            provisioning.WriteApi(token=token) if workflows is None else api,
+            repo["full_name"], DEV_REF)
+        api.mutate("PATCH", f"/repos/{repo['full_name']}/pulls/{number}", {"state": "closed"})
+        api.mutate("PATCH", f"/repos/{repo['full_name']}/pulls/{number}", {"state": "open"})
+        written = True
+    _read_back(api, repo, number, head=head, base_ref=base_ref, prefix=prefix)
+    return {"repository": repo["full_name"], "pr_number": number, "head_sha": head,
+            "reopened": written, "enabled_workflows": configured["enabled"],
+            "disabled_workflows": configured["disabled"]}

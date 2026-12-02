@@ -29,7 +29,6 @@
     "upstream_pr",
     "target_contract_id",
     "prerequisite_ids",
-    "active_operation_id",
     "debug_commits",
     "clean_head_sha",
     "clean_head_ci_since",
@@ -573,17 +572,6 @@
         "pattern": "^[A-Za-z0-9][A-Za-z0-9._/-]{0,127}$"
       }
     },
-    "active_operation_id": {
-      "anyOf": [
-        {
-          "type": "string",
-          "pattern": "^[A-Za-z0-9][A-Za-z0-9._/-]{0,127}$"
-        },
-        {
-          "type": "null"
-        }
-      ]
-    },
     "debug_commits": {
       "type": "array",
       "items": {
@@ -659,6 +647,10 @@
             },
             "revision": {
               "type": "integer"
+            },
+            "comment_url": {
+              "description": "The submission package comment on the tracking issue, once posted and read back.",
+              "type": "string"
             }
           }
         }
@@ -922,6 +914,11 @@
               "minimum": 0
             }
           }
+        },
+        "github_calls": {
+          "description": "The passes of the controller in which a GitHub call of an effect it makes itself failed, since the effect was last confirmed or a resume started the count again.",
+          "type": "integer",
+          "minimum": 0
         }
       }
     },
@@ -972,10 +969,8 @@
                 "flaky_reruns",
                 "interrupted_reruns",
                 "source_reads",
-                "operation_launch",
+                "github_calls",
                 "fork_provisioning",
-                "upstream_branch",
-                "submission_comment",
                 null
               ]
             }
@@ -1212,6 +1207,113 @@
             "type": "string",
             "minLength": 1,
             "maxLength": 200
+          }
+        }
+      ]
+    },
+    "ci_rerun": {
+      "description": "The rerun of interrupted or flaky jobs asked for on a head: the runs to rerun, the attempt each was at, and the attempt each was read back at once the rerun was requested (null until then). Nothing is decided from CI on the head while an attempt is null.",
+      "anyOf": [
+        {
+          "type": "null"
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "head_sha",
+            "runs"
+          ],
+          "properties": {
+            "head_sha": {
+              "type": "string",
+              "pattern": "^[0-9a-f]{40}$"
+            },
+            "evidence_id": {
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "runs": {
+              "type": "array",
+              "minItems": 1,
+              "items": {
+                "type": "object",
+                "additionalProperties": false,
+                "required": [
+                  "run_id",
+                  "from_attempt",
+                  "run_attempt"
+                ],
+                "properties": {
+                  "run_id": {
+                    "type": "integer",
+                    "minimum": 1
+                  },
+                  "from_attempt": {
+                    "type": "integer",
+                    "minimum": 1
+                  },
+                  "run_attempt": {
+                    "type": [
+                      "integer",
+                      "null"
+                    ],
+                    "minimum": 1
+                  }
+                }
+              }
+            }
+          }
+        }
+      ]
+    },
+    "ci_bootstrap_head": {
+      "description": "The head of the development PR on which the controller started CI by closing and reopening the PR, because no workflow run showed for it: once per head.",
+      "type": [
+        "string",
+        "null"
+      ],
+      "pattern": "^[0-9a-f]{40}$"
+    },
+    "clean_head_ci_dispatch": {
+      "description": "What the controller did to start CI on the clean head of the upstream branch when it wrote the branch: whether a workflow was dispatched, why or why not, and the run read back.",
+      "anyOf": [
+        {
+          "type": "null"
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "head_sha",
+            "dispatched",
+            "reason"
+          ],
+          "properties": {
+            "head_sha": {
+              "type": "string",
+              "pattern": "^[0-9a-f]{40}$"
+            },
+            "dispatched": {
+              "type": "boolean"
+            },
+            "reason": {
+              "type": "string"
+            },
+            "workflow": {
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "run_id": {
+              "type": [
+                "integer",
+                "null"
+              ]
+            }
           }
         }
       ]
