@@ -152,43 +152,22 @@ jobs:
           fi
           rm -f migrated.out
       - name: Mint a control-repository token for the state commit
-        id: state-token
+        id: migration-token
         if: steps.policy.outputs.read_only == 'false' && steps.migrate.outputs.migrated == 'true'
         uses: actions/create-github-app-token@64ab729a6294000f5aa4a4bc0b73d1f32bc45510 # v3.3.0
-        # A failed mint is retried once, and made visible; the workflow
-        # token is never used in its place.
-        continue-on-error: true
+        # Minted once: a failed mint fails the job, and the workflow token is
+        # never used in its place.
         with:
           client-id: ${{ vars.RISEPROJECT_APP_CLIENT_ID }}
           private-key: ${{ secrets.RISEPROJECT_APP_PRIVATE_KEY }}
           owner: riseproject-dev
           repositories: porting-agent
           permission-contents: write
-      - name: Second attempt of Mint a control-repository token for the state commit
-        id: state-token-retry
-        if: steps.policy.outputs.read_only == 'false' && steps.migrate.outputs.migrated == 'true' && steps.state-token.outcome == 'failure'
-        uses: actions/create-github-app-token@64ab729a6294000f5aa4a4bc0b73d1f32bc45510 # v3.3.0
-        with:
-          client-id: ${{ vars.RISEPROJECT_APP_CLIENT_ID }}
-          private-key: ${{ secrets.RISEPROJECT_APP_PRIVATE_KEY }}
-          owner: riseproject-dev
-          repositories: porting-agent
-          permission-contents: write
-      - name: Report the App token mint for state-token
-        if: always() && steps.state-token.outcome == 'failure'
-        env:
-          RETRY: ${{ steps.state-token-retry.outcome }}
-        run: |
-          if [ "$RETRY" = success ]; then
-            echo "::warning title=App token::minting the state-token token failed once and the retry succeeded"
-          else
-            echo "::error title=App token::minting the state-token installation token of the control App failed twice; the step that needs it fails, and the workflow token is never used in its place"
-          fi
       - name: Publish the migration as one validated state-only commit on main
         if: steps.policy.outputs.read_only == 'false' && steps.migrate.outputs.migrated == 'true'
         env:
-          GH_TOKEN: ${{ steps.state-token.outputs.token || steps.state-token-retry.outputs.token }}
-          APP_SLUG: ${{ steps.state-token.outputs.app-slug || steps.state-token-retry.outputs.app-slug }}
+          GH_TOKEN: ${{ steps.migration-token.outputs.token }}
+          APP_SLUG: ${{ steps.migration-token.outputs.app-slug }}
         run: |
           set -euo pipefail
           scripts/git_identity.sh
@@ -198,13 +177,12 @@ jobs:
             | tee state-commit.out
           # state_commit prints a commit sha when it published.
           tail -n 1 state-commit.out | grep -Eqx '[0-9a-f]{40}'
-      - name: Mint the dispatch-token App token
+      - name: Mint a token that launches the controller
         uses: actions/create-github-app-token@64ab729a6294000f5aa4a4bc0b73d1f32bc45510 # v3.3.0
         if: steps.policy.outputs.read_only == 'false' && steps.migrate.outputs.migrated == 'true'
-        id: dispatch-token
-        # A failed mint is retried once, and made visible; the workflow
-        # token is never used in its place.
-        continue-on-error: true
+        id: launch-token
+        # Minted once: a failed mint fails the job, and the workflow token is
+        # never used in its place.
         with:
           client-id: ${{ vars.RISEPROJECT_APP_CLIENT_ID }}
           private-key: ${{ secrets.RISEPROJECT_APP_PRIVATE_KEY }}
@@ -212,31 +190,10 @@ jobs:
           repositories: porting-agent
           permission-contents: read
           permission-actions: write
-      - name: Second attempt of Mint the dispatch-token App token
-        uses: actions/create-github-app-token@64ab729a6294000f5aa4a4bc0b73d1f32bc45510 # v3.3.0
-        if: steps.policy.outputs.read_only == 'false' && steps.migrate.outputs.migrated == 'true' && steps.dispatch-token.outcome == 'failure'
-        id: dispatch-token-retry
-        with:
-          client-id: ${{ vars.RISEPROJECT_APP_CLIENT_ID }}
-          private-key: ${{ secrets.RISEPROJECT_APP_PRIVATE_KEY }}
-          owner: riseproject-dev
-          repositories: porting-agent
-          permission-contents: read
-          permission-actions: write
-      - name: Report the App token mint for dispatch-token
-        if: always() && steps.dispatch-token.outcome == 'failure'
-        env:
-          RETRY: ${{ steps.dispatch-token-retry.outcome }}
-        run: |
-          if [ "$RETRY" = success ]; then
-            echo "::warning title=App token::minting the dispatch-token token failed once and the retry succeeded"
-          else
-            echo "::error title=App token::minting the dispatch-token installation token of the control App failed twice; the step that needs it fails, and the workflow token is never used in its place"
-          fi
       - name: Launch the controller run that reads the migrated state
         if: steps.policy.outputs.read_only == 'false' && steps.migrate.outputs.migrated == 'true'
         env:
-          GH_TOKEN: ${{ steps.dispatch-token.outputs.token || steps.dispatch-token-retry.outputs.token }}
+          GH_TOKEN: ${{ steps.launch-token.outputs.token }}
         run: gh workflow run controller.yml --repo "$GITHUB_REPOSITORY" --ref main
 
   reconcile:

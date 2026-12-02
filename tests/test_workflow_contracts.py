@@ -845,26 +845,27 @@ class TestWorkflowContracts(unittest.TestCase):
         after = steps[names.index("Migrate the committed state") + 1:]
         for step in after:
             with self.subTest(step=step["name"]):
-                if step["name"].startswith("Report the App token mint "):
-                    self.assertIn(".outcome == 'failure'", step["if"])
-                else:
-                    self.assertIn("steps.policy.outputs.read_only == 'false' && "
-                                  "steps.migrate.outputs.migrated == 'true'", step["if"])
+                self.assertEqual(step["if"], "steps.policy.outputs.read_only == 'false' && "
+                                             "steps.migrate.outputs.migrated == 'true'")
+                # An App token is minted once: a failed mint fails the job.
+                self.assertNotIn("continue-on-error", step)
+                self.assertNotIn("retry", str(step))
+        self.assertEqual(sum("create-github-app-token" in str(step.get("uses")) for step in steps), 2)
         commit = steps[names.index("Publish the migration as one validated state-only commit on main")]
-        self.assertIn("steps.state-token.outputs.token", commit["env"]["GH_TOKEN"])
+        self.assertEqual(commit["env"]["GH_TOKEN"], "${{ steps.migration-token.outputs.token }}")
         self.assertIn("python -m state_commit", commit["run"])
         self.assertIn("porting-agent: migrate state (run ${GITHUB_RUN_ID})", commit["run"])
         # A migration that was not published fails the job: nothing is launched.
         self.assertIn("grep -Eqx '[0-9a-f]{40}'", commit["run"])
         launch = steps[-1]
         self.assertGreater(steps.index(launch), steps.index(commit))
-        self.assertIn("steps.dispatch-token.outputs.token", launch["env"]["GH_TOKEN"])
+        self.assertEqual(launch["env"]["GH_TOKEN"], "${{ steps.launch-token.outputs.token }}")
         self.assertEqual(launch["run"],
                          'gh workflow run controller.yml --repo "$GITHUB_REPOSITORY" --ref main')
         self.assertEqual(
             {step["id"]: step["with"].get("permission-contents") for step in steps
-             if step.get("id") in ("state-token", "dispatch-token")},
-            {"state-token": "write", "dispatch-token": "read"})
+             if step.get("id") in ("migration-token", "launch-token")},
+            {"migration-token": "write", "launch-token": "read"})
         # The reconcile job itself migrates nothing.
         self.assertNotIn("python -m migrate", str(reconcile_job["steps"]))
 
