@@ -137,10 +137,9 @@ class TestDestinationTokenBoundaries(unittest.TestCase):
                 ("fork-token", "Set up the fork and create the development branch",
                  "UPSTREAMING_FORK_TOKEN")):
             first = by_id[mint]
-            # The token is minted once, and a failed mint does not fail the
-            # controller: the step that needs the token finds none and ends
-            # the pass with a temporary failure.
-            self.assertIs(first["continue-on-error"], True)
+            # The token is minted once, and a failed mint fails the
+            # controller run: the step that needs it never runs without it.
+            self.assertNotIn("continue-on-error", first)
             self.assertNotIn(f"{mint}-retry", by_id)
             report = steps[names.index(f"Report the App token mint for {mint}")]
             self.assertEqual(report["if"], f"always() && steps.{mint}.outcome == 'failure'")

@@ -1704,8 +1704,7 @@ class TestControllerReadToken(unittest.TestCase):
 class TestAppTokenMintsAreRetriedAndVisible(unittest.TestCase):
     """A failed App mint is tried again once and reported; the workflow token
     is never used in its place (AGENTS.md). The two mints of the fork
-    provisioning are tried once: their failure is a temporary failure of the
-    provisioning, which a later run tries again."""
+    provisioning are tried once: their failure fails the controller run."""
 
     # Minted once, never retried in the run.
     ONCE = ("creation-token", "fork-token")
@@ -1754,9 +1753,9 @@ class TestAppTokenMintsAreRetriedAndVisible(unittest.TestCase):
                 self.assertEqual(ids.count(sid), 1)
                 self.assertNotIn(f"{sid}-retry", text)
                 mint = steps[ids.index(sid)]
-                # A failed mint does not stop the controller for the other
-                # contributions; the stage that needs the token reports it.
-                self.assertIs(mint["continue-on-error"], True)
+                # A failed mint fails the run: no later step runs without
+                # the token, and none takes another in its place.
+                self.assertNotIn("continue-on-error", mint)
                 report = steps[names.index(f"Report the App token mint for {sid}")]
                 self.assertEqual(report["if"], f"always() && steps.{sid}.outcome == 'failure'")
                 self.assertIn("::error title=App token::", report["run"])

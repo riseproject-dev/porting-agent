@@ -514,13 +514,13 @@ class TestProvisioningFold(unittest.TestCase):
         self.assertEqual(limit, 3)
         rec = provisioning_record()
         for attempt in range(1, limit + 1):
-            result = fold(rec, outcome(rec, "temporary", "token"))
+            result = fold(rec, outcome(rec, "temporary", "read"))
             [event] = staged(result, "events")
             self.assertEqual((event["kind"], event["cause"]["id"]),
                              ("record_provisioning_failure",
                               f"provision-r{rec['revision']}-{attempt}"))
             self.assertEqual({k: event["details"][k] for k in ("charged", "failure", "attempt")},
-                             {"charged": ["fork_provisioning"], "failure": "token",
+                             {"charged": ["fork_provisioning"], "failure": "read",
                               "attempt": attempt})
             [rec] = staged(result, "contributions")
             self.assertEqual((engine.state_key(rec), rec["budget"]["fork_provisioning"],
@@ -700,7 +700,7 @@ class TestProvisioningReadback(unittest.TestCase):
         for missing in ((f"/repos/{FORK}",), ("/branches/riscv64-dev",)):
             out = reconcile.read_provision(self.Api(missing=missing), self.reported(rec), rec)
             self.assertNotIn("read", out)
-        for status, failure in (("failed", "settings"), ("temporary", "token")):
+        for status, failure in (("failed", "settings"), ("temporary", "read")):
             api = self.Api()
             reported = self.reported(rec, status=status, failure=failure)
             self.assertEqual(reconcile.read_provision(api, reported, rec), reported)
@@ -765,7 +765,7 @@ def exhausted_wait():
     rec, at = provisioning_record(), T
     while engine.state_key(rec) != "queued.waiting_human":
         at += timedelta(minutes=5)
-        rec = staged(fold(rec, outcome(rec, "temporary", "token"), at), "contributions")[-1]
+        rec = staged(fold(rec, outcome(rec, "temporary", "read"), at), "contributions")[-1]
     return rec, at
 
 

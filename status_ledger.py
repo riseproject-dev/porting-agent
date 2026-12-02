@@ -249,7 +249,6 @@ def _resolve_template(operation: str, disposition: str) -> str:
 # What failed temporarily in a provisioning pass, for each closed code: fixed
 # sentences, never text from the pass.
 PROVISIONING_TEMPORARY_GUIDANCE = {
-    "token": "An App token of the fork organization could not be minted.",
     "read": "GitHub could not be read.",
     "unconfirmed": "A write to GitHub got no definite answer, or the new fork did not answer "
                    "in time.",

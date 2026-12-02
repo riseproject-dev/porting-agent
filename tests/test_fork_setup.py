@@ -16,7 +16,6 @@ from unittest import mock
 
 import capacity
 import collect
-import engine
 import fork_setup
 import provisioning
 import reconcile
@@ -180,20 +179,19 @@ class TestCreate(unittest.TestCase):
         self.assertEqual((world.plan()["created"], world.plan()["fork_id"]), (True, 2))
         self.assertIsNone(world.outcome())
 
-    def test_a_missing_token_is_a_temporary_failure_and_no_other_token_is_used(self):
+    def test_a_missing_token_fails_the_step_and_no_other_token_is_used(self):
         api = Api(exists=False)
         world = self.selected(api)
         for env in (OTHER_TOKENS, dict(OTHER_TOKENS, UPSTREAMING_CREATION_TOKEN=""),
                     dict(OTHER_TOKENS, UPSTREAMING_FORK_TOKEN="fork")):
             with self.subTest(env=sorted(env)), \
                     mock.patch.object(provisioning, "WriteApi", self.fail), \
-                    mock.patch.object(collect, "Api", self.fail):
-                self.assertEqual(world.create(env=env), (False, {"proceed": "false"}))
-                out = world.outcome()
-                self.assertEqual((out["status"], out["failure"], out["contribution_id"],
-                                  out["revision"], out["base_sha"]),
-                                 ("temporary", "token", request()["contribution_id"],
-                                  request()["revision"], SHA_C))
+                    mock.patch.object(collect, "Api", self.fail), \
+                    self.assertRaisesRegex(provisioning.ProvisionError,
+                                           "UPSTREAMING_CREATION_TOKEN is not set"):
+                world.create(env=env)
+            # No outcome is written: nothing is folded or charged.
+            self.assertIsNone(world.outcome())
         self.assertEqual((api.writes, api.exists), ([], False))
 
     def test_a_fork_that_does_not_answer_is_a_temporary_failure(self):
@@ -246,16 +244,17 @@ class TestInitialize(unittest.TestCase):
             "base_sha": SHA_C, "status": "provisioned", "failure": None, "run_id": "77"})
         self.assertEqual(api.head, SHA_C)
 
-    def test_a_missing_token_is_a_temporary_failure_and_no_other_token_is_used(self):
+    def test_a_missing_token_fails_the_step_and_no_other_token_is_used(self):
         api = Api()
         world = self.created(api)
         for env in (OTHER_TOKENS, dict(OTHER_TOKENS, UPSTREAMING_FORK_TOKEN=""),
                     dict(OTHER_TOKENS, UPSTREAMING_CREATION_TOKEN="creation")):
             with self.subTest(env=sorted(env)), \
-                    mock.patch.object(provisioning, "WriteApi", self.fail):
-                self.assertEqual(world.initialize(env=env)[0], False)
-                self.assertEqual((world.outcome()["status"], world.outcome()["failure"]),
-                                 ("temporary", "token"))
+                    mock.patch.object(provisioning, "WriteApi", self.fail), \
+                    self.assertRaisesRegex(provisioning.ProvisionError,
+                                           "UPSTREAMING_FORK_TOKEN is not set"):
+                world.initialize(env=env)
+            self.assertIsNone(world.outcome())
         self.assertEqual((api.writes, api.head), ([], None))
 
     def test_existing_work_is_never_reset(self):
@@ -309,22 +308,19 @@ class TestPass(unittest.TestCase):
         self.assertEqual((final["phase"], final["fork"]["name"], final["fork"]["head_sha"]),
                          ("planning", FORK, SHA_C))
 
-    def test_a_missing_token_is_charged_and_tried_again(self):
+    def test_a_missing_token_charges_nothing_and_the_next_pass_selects_again(self):
         rec = request()
         api = Api()
         world = World(self, rec)
         world.select(api)
-        with mock.patch.object(provisioning, "WriteApi", self.fail):
+        with mock.patch.object(provisioning, "WriteApi", self.fail), \
+                self.assertRaises(provisioning.ProvisionError):
             world.initialize(env=OTHER_TOKENS)
-        result = self.fold(rec, api, world.outcome())
-        [event] = [r for k, r in result.staged if k == "events"]
-        self.assertEqual((event["kind"], event["details"]["failure"], event["details"]["charged"]),
-                         ("record_provisioning_failure", "token", ["fork_provisioning"]))
-        [kept] = [r for k, r in result.staged if k == "contributions"]
-        self.assertEqual((engine.state_key(kept), kept["budget"]["fork_provisioning"]),
-                         ("queued.provisioning", 1))
-        # The next pass selects the request again.
-        again = World(self, kept)
+        # The run failed before it reconciled: no outcome, no event, no
+        # charge, and the committed record is unchanged.
+        self.assertIsNone(world.outcome())
+        self.assertIsNone(reconcile._provision_outcome(str(world.dir / fork_setup.OUTCOME)))
+        again = World(self, rec)
         self.assertTrue(again.select(api)[0])
 
 
@@ -357,9 +353,11 @@ class TestMain(unittest.TestCase):
             self.assertEqual(self.main(["select", "--root", str(world.root), *directory], TRUSTED), 0)
             self.assertEqual(self.main(["create", *directory],
                                        dict(TRUSTED, UPSTREAMING_CREATION_TOKEN="c")), 0)
-            # A definite failure and a missing token end the step, not the job.
-            self.assertEqual(self.main(["initialize", *directory], TRUSTED), 0)
-            self.assertEqual(world.outcome()["failure"], "token")
+            # A missing token fails the step, and with it the job.
+            with self.assertRaises(provisioning.ProvisionError):
+                self.main(["initialize", *directory], TRUSTED)
+            self.assertIsNone(world.outcome())
+            # A definite failure ends the step, not the job.
             self.assertEqual(self.main(["initialize", *directory],
                                        dict(TRUSTED, UPSTREAMING_FORK_TOKEN="f")), 0)
             self.assertEqual((world.outcome()["status"], world.outcome()["failure"]),

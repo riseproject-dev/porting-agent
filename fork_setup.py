@@ -14,10 +14,11 @@ branch of one request in `queued.provisioning`, itself and synchronously:
 
 Each step writes the outcome of the pass when it ends it (`provisioning`):
 ``provisioned``, ``failed`` (a definite failure with its closed code) or
-``temporary``. An App token that is missing is a temporary failure: no step
-ever uses another token in its place. A step never fails the workflow: the
-controller folds the outcome into the lifecycle in the same run, after its
-own read of the fork and the branch.
+``temporary``. A failure of the pass never fails the workflow: the controller
+folds the outcome into the lifecycle in the same run, after its own read of
+the fork and the branch. The one exception is an App token that is missing:
+the step fails, as the mint before it did, and no step ever uses another
+token in its place.
 """
 from __future__ import annotations
 
@@ -83,25 +84,21 @@ def select(root: Path, directory: Path, reader=None) -> bool:
     return True
 
 
-def _token(directory: Path, plan: dict, name: str) -> str | None:
-    """The App token of a step, or ``None`` after the outcome of a missing
-    one: a temporary failure, never another token in its place."""
+def _token(name: str) -> str:
+    """The App token of a step. A step without it fails: it writes no
+    outcome, and never takes another token in its place."""
     token = os.environ.get(name)
     if not token:
-        _write(directory / OUTCOME, provisioning.outcome(plan, "temporary", failure="token"))
-        print(json.dumps({"contribution": plan["contribution_id"], "status": "temporary",
-                          "failure": "token", "token": name}))
-    return token or None
+        raise provisioning.ProvisionError(
+            f"{name} is not set: the step needs this App token and uses no other")
+    return token
 
 
 def create(directory: Path, reader=None, creator=None) -> bool:
     plan = json.loads((directory / PLAN).read_text())
+    token = _token("UPSTREAMING_CREATION_TOKEN") if creator is None else None
     try:
         if creator is None:
-            token = _token(directory, plan, "UPSTREAMING_CREATION_TOKEN")
-            if token is None:
-                _outputs(proceed=False)
-                return False
             creator = provisioning.WriteApi(token=token)
         plan = provisioning.create_or_reuse(reader or collect.Api(cache=False), creator, plan)
     except Exception as error:  # every failure is an outcome
@@ -115,11 +112,9 @@ def create(directory: Path, reader=None, creator=None) -> bool:
 
 def initialize(directory: Path, api=None) -> bool:
     plan = json.loads((directory / PLAN).read_text())
+    token = _token("UPSTREAMING_FORK_TOKEN") if api is None else None
     try:
         if api is None:
-            token = _token(directory, plan, "UPSTREAMING_FORK_TOKEN")
-            if token is None:
-                return False
             api = provisioning.WriteApi(token=token)
         done = provisioning.initialize(api, plan)
     except Exception as error:  # every failure is an outcome

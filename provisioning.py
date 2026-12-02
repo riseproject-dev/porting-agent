@@ -713,7 +713,7 @@ def initialize(api, plan: dict) -> dict:
 # What a pass reports for the one request it worked on.
 OUTCOMES = ("provisioned", "failed", "temporary")
 # Why a pass failed temporarily, as a closed code.
-TEMPORARY = ("token", "read", "unconfirmed", "readback", "error")
+TEMPORARY = ("read", "unconfirmed", "readback", "error")
 
 
 def outcome(plan: dict, status: str, *, failure: str | None = None,

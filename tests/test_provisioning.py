@@ -511,8 +511,10 @@ class TestOutcomes(unittest.TestCase):
             out = provisioning.outcome(done, "provisioned")
         self.assertEqual(out, self.PLAN | {"status": "provisioned", "failure": None,
                                            "run_id": "77"})
-        self.assertEqual(provisioning.outcome(self.PLAN, "temporary", failure="token")["failure"],
-                         "token")
+        self.assertEqual(provisioning.outcome(self.PLAN, "temporary", failure="read")["failure"],
+                         "read")
+        # A token that could not be minted is no outcome: it fails the run.
+        self.assertNotIn("token", provisioning.TEMPORARY)
         self.assertEqual(provisioning.OUTCOMES, ("provisioned", "failed", "temporary"))
         self.assertEqual(set(provisioning.TEMPORARY) & set(provisioning.FAILURES), set())
 

@@ -795,8 +795,9 @@ REVIEW_REVISION_BUDGETS_REMAIN = "no_progress and task_total remain"
 FORK_READ_BACK = ("the fork and its development branch were created or reused in this pass, and "
                   "the controller read both back")
 # A failure of that pass that a later pass may not meet: a read that failed,
-# a write whose answer is not a definite refusal, a fork GitHub has not
-# finished creating, or an App token that could not be minted.
+# a write whose answer is not a definite refusal, or a fork GitHub has not
+# finished creating. An App token that could not be minted is none: it
+# fails the controller run.
 PROVISIONING_FAILED_TEMPORARILY = ("the fork or its development branch could not be created or "
                                    "read back in this pass, for a cause a later pass may not meet")
 # The guard of `require_provisioning_intervention`: a definite failure (the
@@ -1147,8 +1148,8 @@ LIFECYCLE: dict[str, State] = {
                 charges=("fork_provisioning",),
                 description="The request stays, and the next pass of the controller tries "
                             "again: a fork or a branch an earlier pass created is reused. An App "
-                            "token that could not be minted is such a failure: the pass never "
-                            "uses the workflow token in its place."),
+                            "token that could not be minted is no such failure: it fails the "
+                            "controller run, which never uses the workflow token in its place."),
             ("require_provisioning_intervention", "queued.waiting_human"): Transition(
                 _K, None,
                 (PROVISIONING_NEEDS_INTERVENTION, NOT_PAUSED, "no open operation"),
@@ -3057,8 +3058,8 @@ DIAGRAM_SECTIONS: tuple[DiagramSection, ...] = (
                 text="The controller creates the fork and the development branch itself, in the "
                      "pass that takes `provision_fork`, and reads both back: planning does not "
                      "start without them. A temporary failure (a failed read, a write whose "
-                     "answer is not a definite refusal, a fork GitHub has not finished creating, "
-                     "an App token that could not be minted) keeps the request in `queued.provisioning` "
+                     "answer is not a definite refusal, a fork GitHub has not finished creating) "
+                     "keeps the request in `queued.provisioning` "
                      "and is charged to `fork_provisioning`; the next pass tries again and "
                      "reuses what an earlier pass created. A definite failure, or the exhaustion "
                      "of `fork_provisioning`, waits for a human, whose resume returns to "

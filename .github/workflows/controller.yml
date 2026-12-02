@@ -352,9 +352,9 @@ jobs:
       # The controller creates the fork and the development branch of one
       # request in `queued.provisioning` itself, before its planning
       # (`fork_setup`). Each step ends the pass with an outcome the reconcile
-      # step folds: `provisioned`, a definite failure, or a temporary one. No
-      # step fails the job, and a token that could not be minted is a
-      # temporary failure, never replaced by another token.
+      # step folds: `provisioned`, a definite failure, or a temporary one.
+      # A failure of the pass does not fail the job. A token that could not
+      # be minted does: it is minted once, and never replaced by another.
       - name: Select the request whose fork is due
         id: provision
         if: steps.policy.outputs.read_only == 'false'
@@ -365,12 +365,10 @@ jobs:
         id: creation-token
         if: steps.provision.outputs.proceed == 'true' && steps.provision.outputs.create == 'true'
         uses: actions/create-github-app-token@64ab729a6294000f5aa4a4bc0b73d1f32bc45510 # v3.3.0
-        # Minted once. A failed mint does not fail the controller: it is
-        # made visible, the step that needs the token finds none and
-        # reports a temporary failure of the provisioning, which is charged
-        # to the request and tried again by a later run. The workflow token
-        # is never used in its place.
-        continue-on-error: true
+        # Minted once. A failed mint fails the controller run: the step that
+        # needs the token uses this token or does not run, and the workflow
+        # token is never used in its place. The request stays where it is,
+        # and the next run mints again.
         env:
           # The pinned action's generic permission-input parser supports this
           # new App permission even though its static action.yml predates it.
@@ -383,7 +381,7 @@ jobs:
       - name: Report the App token mint for creation-token
         if: always() && steps.creation-token.outcome == 'failure'
         run: |
-          echo "::error title=App token::minting the creation-token installation token of the fork organization's App failed; the fork is not created in this run, the failure is charged to the request, and the workflow token is never used in its place"
+          echo "::error title=App token::minting the creation-token installation token of the fork organization's App failed; the controller run fails, the fork is not created, and the workflow token is never used in its place"
       - name: Create the fork and wait until it answers
         id: fork
         if: steps.provision.outputs.proceed == 'true' && steps.provision.outputs.create == 'true'
@@ -395,12 +393,10 @@ jobs:
         id: fork-token
         if: steps.provision.outputs.proceed == 'true' && (steps.provision.outputs.create != 'true' || steps.fork.outputs.proceed == 'true')
         uses: actions/create-github-app-token@64ab729a6294000f5aa4a4bc0b73d1f32bc45510 # v3.3.0
-        # Minted once. A failed mint does not fail the controller: it is
-        # made visible, the step that needs the token finds none and
-        # reports a temporary failure of the provisioning, which is charged
-        # to the request and tried again by a later run. The workflow token
-        # is never used in its place.
-        continue-on-error: true
+        # Minted once. A failed mint fails the controller run: the step that
+        # needs the token uses this token or does not run, and the workflow
+        # token is never used in its place. The request stays where it is,
+        # and the next run mints again.
         with:
           client-id: ${{ vars.RISEPROJECT_UPSTREAMING_APP_CLIENT_ID }}
           private-key: ${{ secrets.RISEPROJECT_UPSTREAMING_APP_PRIVATE_KEY }}
@@ -413,7 +409,7 @@ jobs:
       - name: Report the App token mint for fork-token
         if: always() && steps.fork-token.outcome == 'failure'
         run: |
-          echo "::error title=App token::minting the fork-token installation token of the fork organization's App failed; the fork is not set up in this run, the failure is charged to the request, and the workflow token is never used in its place"
+          echo "::error title=App token::minting the fork-token installation token of the fork organization's App failed; the controller run fails, the fork is not set up, and the workflow token is never used in its place"
       - name: Set up the fork and create the development branch
         if: steps.provision.outputs.proceed == 'true' && (steps.provision.outputs.create != 'true' || steps.fork.outputs.proceed == 'true')
         env:
