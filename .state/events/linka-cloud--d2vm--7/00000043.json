@@ -1,0 +1,28 @@
+{
+  "at": "2026-12-02T19:20:46.355265+00:00",
+  "cause": {
+    "id": "ci-bootstrap-pushed-head",
+    "type": "migration"
+  },
+  "contribution_id": "linka-cloud--d2vm/7",
+  "details": {
+    "from_state": "development.waiting_human",
+    "head": "d4101f71632577e87446836a408c7aa87fcc5e45",
+    "pending_human_action": "head_ci_missing",
+    "to_state": "development.waiting_ci"
+  },
+  "from": {
+    "activity": "waiting_human"
+  },
+  "kind": "record_ci_wait_resumed",
+  "revision_bumped": false,
+  "run": {
+    "attempt": 1,
+    "id": 46950060838
+  },
+  "schema_version": 1,
+  "sequence": 43,
+  "to": {
+    "activity": "waiting_ci"
+  }
+}
