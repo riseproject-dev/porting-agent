@@ -1,0 +1,32 @@
+{
+  "at": "2026-12-02T22:40:24.726600+00:00",
+  "cause": {
+    "id": "aio-libs--aiokafka/27@g0.r0:planning",
+    "type": "tick"
+  },
+  "contribution_id": "aio-libs--aiokafka/27",
+  "details": {
+    "charged": [
+      "task_total"
+    ],
+    "from_state": "planning.idle",
+    "task": "planning",
+    "to_state": "planning.agent_running",
+    "verb": "dispatch_planning",
+    "work": "aio-libs--aiokafka/27@g0.r0:planning"
+  },
+  "from": {
+    "activity": "idle"
+  },
+  "kind": "dispatch_planning",
+  "revision_bumped": false,
+  "run": {
+    "attempt": 1,
+    "id": 46986752530
+  },
+  "schema_version": 1,
+  "sequence": 3,
+  "to": {
+    "activity": "agent_running"
+  }
+}
