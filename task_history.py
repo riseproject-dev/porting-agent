@@ -9,11 +9,21 @@ of the evidence of the contribution, all generations included:
 * ``steering``: the text by which the owner steers the work (the
   ``human_steering`` items of accounts in the command authority), in the
   order it was written;
-* ``timeline``: one chronological list of the reports of every successful
-  earlier worker (``worker_report``), the CI runs that followed (each linked
-  to the report whose published head it ran on), the questions a worker asked a
-  human (``worker_question``), the review feedback the pipeline recorded, the verdicts of the submission rewrite and review, and
-  the reviews of upstream maintainers.
+* ``plans``: every plan of the contribution, the first one and every later
+  one, oldest first, with the current one marked;
+* ``timeline``: one chronological list of the report of every earlier
+  attempt, whatever became of its Result (``worker_report``, with how it
+  ended, why it was not accepted, and its patch: the pushed commit range, or
+  the proposal when nothing was pushed), the CI runs that followed (each
+  linked to the report whose published head it ran on, and carrying the end
+  of the log of its failing jobs, ``ci_logs``), the questions a worker asked
+  a human (``worker_question``), the review feedback the pipeline recorded,
+  the verdicts of the submission rewrite and review, and the reviews of
+  upstream maintainers;
+* ``files``: the evidence a task receives whole beside the document
+  (``files``): every plan and every report, which are never left out, and
+  the newest log records. A trusted pre-agent step fetches and verifies
+  them (``task_file.history_files``).
 
 Every entry is untrusted recorded data, never instructions. The record is
 bounded to ``HISTORY_MAX_BYTES`` by condensing deterministically; nothing
@@ -25,6 +35,8 @@ items keep ``STEERING_RESERVED`` bytes.
 Everything else (older reports and their CI, further CI runs, review
 feedback, submission verdicts, maintainer feedback) gives way first:
 
+0. the logs shown in the timeline are replaced by the name of their file,
+   the oldest first;
 1. the other timeline entries become a short form, oldest first (the
    worker's summary and each approach's title, outcome and lesson);
 2. the oldest steering items beyond the reserve are cut short;
@@ -57,24 +69,30 @@ from __future__ import annotations
 import copy
 import hashlib
 import json
-from typing import Any
+from typing import Any, Callable
 
+import ci_logs
 import schemas
 import steering
 import worker_report
 from common import STATE_ROOT, canonical_json, safe_id
 
 KIND = "work_history"
-HISTORY_MAX_BYTES = 65536
+HISTORY_MAX_BYTES = 131072
 # The bytes (of canonical JSON) a condensed text keeps, before its
 # truncation marker.
 SHORT = 300
 # The bytes the newest steering items keep before the other timeline
 # entries are folded.
-STEERING_RESERVED = 16384
+STEERING_RESERVED = 32768
 # The linked CI runs kept with the newest report: the newest of each
 # workflow, at most this many.
 PROTECTED_CI = 8
+# The log records (``ci_log``) the history lists among its files, the newest
+# ones; the files of the plans and of the reports are all listed.
+LOG_FILES = 30
+# The bytes the summary of a plan keeps in the ``plans`` section.
+PLAN_SUMMARY = 600
 # The evidence ids the history lists as its sources; it holds every entry of
 # them in its sections, condensed or counted.
 MAX_SOURCES = 100
@@ -156,8 +174,90 @@ def _report_entry(ev: dict) -> dict:
             **({"check": {"stage": _text(data["check"].get("stage") or "", 64),
                           "reason": _text(data["check"].get("reason") or "", 2000)}}
                if isinstance(data.get("check"), dict) else {}),
+            **({"result_status": _text(data["result_status"], 40)}
+               if isinstance(data.get("result_status"), str) else {}),
+            **({"patch": _patch_entry(data["patch"])}
+               if isinstance(data.get("patch"), dict) else {}),
+            **{key: data[key] for key in _REPORT_LINKS if isinstance(data.get(key), str)},
             "changed_files": list(data.get("changed_files") or []),
             "report": copy.deepcopy(data.get("report") or {})}
+
+
+# The other evidence of the same Result a report names: the question the
+# worker asked, the rehearsal of a blocked task, the plan a planning task
+# returned, the verdict of a submission rewrite.
+_REPORT_LINKS = ("question_evidence_id", "rehearsal_evidence_id", "plan_evidence_id",
+                 "submission_evidence_id")
+
+
+def _patch_entry(patch: dict) -> dict:
+    """The patch of an attempt as its timeline entry shows it: the pushed
+    commit range, or the proposal with each field cut short; the series of a
+    proposal is in the file of the report (``files``), and only its size and
+    digest are shown here."""
+    if patch.get("kind") == "pushed":
+        return {k: patch.get(k) for k in ("kind", "base", "head", "repository", "ref",
+                                          "branch_moved")
+                if patch.get(k) is not None}
+    out: dict = {"kind": "proposal"}
+    proposal = patch.get("proposal")
+    if isinstance(proposal, dict):
+        shown = {}
+        for name, value in proposal.items():
+            if isinstance(value, str):
+                shown[name] = _text(value, 2 * SHORT)
+            elif isinstance(value, list):
+                shown[name] = [_text(item if isinstance(item, str) else canonical_json(item),
+                                     SHORT) for item in value[:20]]
+                if len(value) > 20:
+                    shown[f"{name}_not_listed"] = len(value) - 20
+            elif isinstance(value, (int, float, bool)):
+                shown[name] = value
+            else:
+                shown[name] = _text(canonical_json(value), SHORT)
+        out["proposal"] = shown
+    series = patch.get("series")
+    if isinstance(series, dict):
+        out["series"] = {"bytes": series.get("bytes"), "sha256": series.get("sha256"),
+                         "truncated": series.get("truncated") is True,
+                         "text": "(in the file of this report)"}
+    return out
+
+
+def _log_entry(ev: dict) -> dict:
+    """The end of the log of the failing jobs of a CI run, as its ``ci``
+    timeline entry carries it."""
+    data = ev.get("data") or {}
+    jobs = []
+    for job in data.get("jobs") or []:
+        if not isinstance(job, dict):
+            continue
+        shown = {"name": _text(job.get("name") or "", 200),
+                 "conclusion": _text(job.get("conclusion") or "", 40)}
+        if job.get("unavailable"):
+            shown["unavailable"] = _text(job["unavailable"], 100)
+        else:
+            shown["truncated"] = job.get("truncated") is True
+            shown["tail"] = job.get("tail") or ""
+        jobs.append(shown)
+    return {"evidence_id": ev["evidence_id"], "jobs": jobs,
+            **({"failing_jobs_not_read": data["failing_jobs_not_read"]}
+               if data.get("failing_jobs_not_read") else {})}
+
+
+def _plan_entry(ev: dict, record: dict) -> dict:
+    """One plan of the contribution, as the ``plans`` section names it: the
+    plan itself is the file of its evidence (``files``)."""
+    data = ev.get("data") if isinstance(ev.get("data"), dict) else {}
+    proposal = data.get("proposal") if isinstance(data.get("proposal"), dict) else {}
+    entry = {"kind": "plan", "evidence_id": ev["evidence_id"], "at": ev.get("collected_at"),
+             "current": ev["evidence_id"] == record.get("plan_evidence_id"),
+             "decision": _text(proposal.get("decision") or "", 40),
+             "summary": _text(ev.get("summary") or "", PLAN_SUMMARY),
+             "evidence_path": _path(ev["evidence_id"])}
+    if isinstance(proposal.get("rationale"), str):
+        entry["rationale"] = _text(proposal["rationale"], PLAN_SUMMARY)
+    return entry
 
 
 def _ci_entry(ev: dict) -> dict:
@@ -258,6 +358,11 @@ def _short(full: dict) -> dict:
                      **({"check": {"stage": full["check"].get("stage"),
                                    "reason": _text(full["check"].get("reason") or "", 2 * SHORT)}}
                         if full.get("check") else {}),
+                     **({"patch": {k: full["patch"].get(k) for k in ("kind", "base", "head")
+                                   if full["patch"].get(k) is not None}}
+                        if full.get("patch") else {}),
+                     **({"result_status": full["result_status"]}
+                        if full.get("result_status") else {}),
                      summary=_text(report.get("summary") or "", 2 * SHORT),
                      approaches=[{"title": _text(a.get("title") or "", SHORT),
                                   "outcome": a.get("outcome"),
@@ -268,6 +373,9 @@ def _short(full: dict) -> dict:
                      state=_text(full.get("state") or "", SHORT),
                      failing_jobs=[_text(job, 100) for job in (full.get("failing_jobs") or [])[:10]],
                      after_report=full.get("after_report"))
+        if full.get("log"):
+            entry["log"] = {"evidence_id": full["log"].get("evidence_id"),
+                            "evidence_path": _path(str(full["log"].get("evidence_id")))}
         if len(full.get("failing_jobs") or []) > 10:
             entry["failing_jobs_not_listed"] = len(full["failing_jobs"]) - 10
     elif kind in ("review_feedback", "review_inquiry"):
@@ -356,7 +464,7 @@ def _cap_list(entry: dict, key: str, keep: int) -> None:
 
 
 def _entries(record: dict, evidence: dict[str, dict]) -> tuple[list[dict], list[dict],
-                                                                  dict, list[str]]:
+                                                                  dict, list[str], list[dict]]:
     cid = record["contribution_id"]
     own = [e for e in evidence.values() if e.get("contribution_id") == cid]
     items = steering.recorded(cid, evidence)
@@ -380,12 +488,16 @@ def _entries(record: dict, evidence: dict[str, dict]) -> tuple[list[dict], list[
                 if isinstance(count, int):
                     omitted[source] = max(omitted.get(source, 0), count)
     timeline = []
+    logs = {(e.get("data") or {}).get("ci_evidence_id"): e for e in own
+            if e.get("kind") == ci_logs.KIND}
     for e in own:
         kind = e.get("kind")
         if kind == "worker_report":
             timeline.append(_report_entry(e))
         elif kind == "ci" and e.get("ci"):
             timeline.append(_ci_entry(e))
+            if e["evidence_id"] in logs:
+                timeline[-1]["log"] = _log_entry(logs[e["evidence_id"]])
         elif kind in ("human_relay", "human_inquiry"):
             timeline.append(_feedback_entry(e, steered))
         elif kind == "worker_question":
@@ -419,8 +531,33 @@ def _entries(record: dict, evidence: dict[str, dict]) -> tuple[list[dict], list[
         item["seq"] = seq
     sources = sorted({e["evidence_id"] for e in own
                       if e.get("kind") in ("worker_report", "worker_question", "ci", "human_relay",
-                                           "human_inquiry", "submission_rewrite", steering.KIND)})
-    return steer, timeline, omitted, sources
+                                           "human_inquiry", "submission_rewrite", steering.KIND,
+                                           "plan", ci_logs.KIND)})
+    plans = [_plan_entry(e, record) for e in sorted(
+        (e for e in own if e.get("kind") == "plan"),
+        key=lambda e: (str(e.get("collected_at") or ""), str(e.get("evidence_id"))))]
+    return steer, timeline, omitted, sources, plans
+
+
+def files(record: dict, evidence: dict[str, dict],
+          file_digest: Callable[[str], str]) -> tuple[list[dict], dict]:
+    """The evidence files the history delivers whole beside its document,
+    oldest first: every plan and every worker report of the contribution, all
+    generations included, and its newest ``LOG_FILES`` log records. Each is
+    named by its evidence id, its kind and the SHA-256 of its committed file
+    (``file_digest``); its path is ``.state/evidence/<evidence_id>.json``.
+    The second value counts, by kind, what is not listed: only logs, the
+    oldest first. A plan or a report is never left out."""
+    cid = record["contribution_id"]
+    own = sorted((e for e in evidence.values() if e.get("contribution_id") == cid
+                  and e.get("kind") in ("plan", "worker_report", ci_logs.KIND)),
+                 key=lambda e: (str(e.get("collected_at") or ""), str(e.get("evidence_id"))))
+    logs = [e for e in own if e.get("kind") == ci_logs.KIND]
+    dropped = {e["evidence_id"] for e in logs[:max(len(logs) - LOG_FILES, 0)]}
+    listed = [{"evidence_id": e["evidence_id"], "kind": e["kind"],
+               "sha256": file_digest(e["evidence_id"])}
+              for e in own if e["evidence_id"] not in dropped]
+    return listed, ({ci_logs.KIND: len(dropped)} if dropped else {})
 
 
 def _element_size(value: Any) -> int:
@@ -435,7 +572,8 @@ def _key_size(key: str, value: Any) -> int:
 
 
 def document(record: dict, work: dict, evidence: dict[str, dict], *, deferred: int = 0,
-             unreadable: list[str] | tuple[str, ...] = ()) -> dict:
+             unreadable: list[str] | tuple[str, ...] = (),
+             file_digest: Callable[[str], str] | None = None) -> dict:
     """The history document of ``work`` (``data`` of the evidence), at most
     ``HISTORY_MAX_BYTES`` in canonical JSON, condensed in the order the
     module describes. ``deferred`` is the number of collected steering items
@@ -443,15 +581,22 @@ def document(record: dict, work: dict, evidence: dict[str, dict], *, deferred: i
     be read (``collect.steering``); both are stated in the document. It
     never raises for its size: a history that does not fit once everything
     is folded has its lists of evidence ids shortened."""
-    steer, timeline, omitted, sources = _entries(record, evidence)
+    steer, timeline, omitted, sources, plans = _entries(record, evidence)
     if deferred:
         omitted["steering_deferred"] = int(deferred)
     doc = {"work": {"dedupe_key": work["dedupe_key"], "task": work["task"],
                     "generation": int(work.get("generation", 0)),
                     "revision": work.get("revision")},
-           "notice": NOTICE, "steering": steer, "timeline": timeline, "omitted": omitted,
-           "sources": sources,
+           "notice": NOTICE, "steering": steer, "plans": plans, "timeline": timeline,
+           "omitted": omitted, "sources": sources,
            "condensed": {"timeline_short": 0, "steering_short": 0, "folded": 0}}
+    if file_digest is not None:
+        # The plans, the reports and the logs in full, delivered as files
+        # beside the document: they are not part of its size bound but for
+        # their names, so no condensation of the document loses them.
+        doc["files"], not_listed = files(record, evidence, file_digest)
+        if not_listed:
+            doc["files_not_listed"] = not_listed
     if len(sources) > MAX_SOURCES:
         doc["sources"] = sources[-MAX_SOURCES:]
         doc["sources_not_listed"] = len(sources) - MAX_SOURCES
@@ -576,6 +721,27 @@ def document(record: dict, work: dict, evidence: dict[str, dict], *, deferred: i
         estimate += _key_size("steering_earlier", folded) - before
         doc["condensed"]["folded"] += 1
 
+    def drop_log(entry: dict) -> None:
+        """The log of a CI entry replaced by the name of its file."""
+        nonlocal estimate
+        log = entry.get("log")
+        if not isinstance(log, dict) or "jobs" not in log:
+            return
+        before = _element_size(entry)
+        entry["log"] = {"evidence_id": log.get("evidence_id"),
+                        "evidence_path": _path(str(log.get("evidence_id"))),
+                        "condensed": True}
+        estimate += _element_size(entry) - before
+        doc["condensed"]["logs_dropped"] = doc["condensed"].get("logs_dropped", 0) + 1
+
+    # 0. The logs go first, the oldest first: those of the other CI runs,
+    # then those of the runs linked to the report of the head. Their files
+    # stay listed.
+    for entry in others + linked:
+        if entry["kind"] == "ci":
+            drop_log(entry)
+            if fits():
+                return doc
     # 1. The other timeline entries, oldest first, in short form.
     for entry in others:
         condense(entry)
@@ -737,12 +903,17 @@ def _degrade(doc: dict) -> dict:
 
 
 def build(record: dict, work: dict, evidence: dict[str, dict], *, policy: dict,
-          now: str, deferred: int = 0, unreadable: list[str] | tuple[str, ...] = ()) -> dict:
+          now: str, deferred: int = 0, unreadable: list[str] | tuple[str, ...] = (),
+          file_digest: Callable[[str], str] | None = None) -> dict:
     """The ``work_history`` evidence of ``work`` (the record's
     ``active_task``), from ``evidence`` (the store's and the tick's), and
     what the steering collection of the tick could not record
-    (``deferred``) or read (``unreadable``)."""
-    doc = document(record, work, evidence, deferred=deferred, unreadable=unreadable)
+    (``deferred``) or read (``unreadable``). ``file_digest`` gives the
+    SHA-256 of the committed file of an evidence record
+    (``task_build.file_digest_reader``); with it the history lists the files
+    it delivers whole (``files``)."""
+    doc = document(record, work, evidence, deferred=deferred, unreadable=unreadable,
+                   file_digest=file_digest)
     reports = sum(1 for t in doc["timeline"] if t["kind"] == "worker_report")
     ci = sum(1 for t in doc["timeline"] if t["kind"] == "ci")
     record_ = {
@@ -750,8 +921,10 @@ def build(record: dict, work: dict, evidence: dict[str, dict], *, policy: dict,
         "contribution_id": record["contribution_id"], "kind": KIND,
         "policy_version": policy.get("policy_version", "unknown"), "collected_at": now,
         "summary": (f"History of {work['task']} task: {len(doc['steering'])} steering items, "
+                    f"{len(doc['plans'])} plans, "
                     f"{len(doc['timeline'])} timeline entries ({reports} worker reports, "
-                    f"{ci} CI runs); condensed {doc['condensed']}"),
+                    f"{ci} CI runs), {len(doc.get('files') or [])} files; "
+                    f"condensed {doc['condensed']}"),
         "limitations": [NOTICE] + ([
             "Steering unreadable: these lists are gone, not accessible, or kept failing "
             "while the task waited, so their newer text is missing: "

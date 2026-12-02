@@ -736,7 +736,8 @@ class TestWorkflowContracts(unittest.TestCase):
                     self.assertRegex(
                         direct.group(1).strip(),
                         r'^python3 (scripts/pi_provider_credential\.py "\$RUNNER_TEMP/gh-aw/actions"'
-                        r'|task_file\.py resolve --out /tmp/gh-aw/agent/task\.json)',
+                        r'|task_file\.py resolve --out /tmp/gh-aw/agent/task\.json'
+            r'|task_file\.py history-files --task "\$task")',
                     )
 
     def test_controller_follows_up_after_a_state_commit(self):
@@ -1216,7 +1217,34 @@ class TestHistoryAndReports(unittest.TestCase):
         for needle in ("porting-out/report.json", "schemas/worker_report.schema.json",
                        "Do not repeat, and do not revert", "`revisited`", "`head_after`"):
             self.assertIn(needle, worker)
-        self.assertIn("Read its `steering` section\nfirst", planner)
+        flat = {"worker": " ".join(worker.split()), "planner": " ".join(planner.split())}
+        self.assertIn("Read its `steering` section first", flat["planner"])
+        # Every task reads the whole history and its files, every generation
+        # included, and repeats no failed approach without new evidence.
+        for name in ("worker", "planner"):
+            for needle in ("/tmp/gh-aw/agent/history/", "`index.json`", "`plans`",
+                           "every generation of this contribution",
+                           "unless you have new evidence"):
+                self.assertIn(needle, flat[name], (name, needle))
+        self.assertIn("Read it completely before any other research", flat["planner"])
+        self.assertIn("Do not plan again an approach the history records as failed, rejected "
+                      "or abandoned", flat["planner"])
+        self.assertIn("the report of every earlier attempt", flat["worker"])
+        self.assertIn("`files_not_listed`", flat["worker"])
+
+    def test_the_pre_agent_step_fetches_the_files_of_the_history(self):
+        for name in ("worker", "planner"):
+            with self.subTest(workflow=name):
+                front = (WORKFLOWS / f"{name}.md").read_text().split("---", 2)[1]
+                lock = (WORKFLOWS / f"{name}.lock.yml").read_text()
+                for text in (front, lock):
+                    self.assertIn("python3 task_file.py history-files --task", text)
+                    self.assertIn("--history /tmp/gh-aw/agent/history.json "
+                                  "--out /tmp/gh-aw/agent/history", " ".join(
+                                      text.replace("\\\n", " ").replace("\\n", " ").split()))
+                # After the history itself is verified.
+                self.assertLess(front.index("history digest mismatch"),
+                                front.index("task_file.py history-files"))
 
     def test_the_worker_is_told_the_report_size_limit(self):
         # The worker learns the cap the gate and the artifact extraction

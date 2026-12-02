@@ -37,6 +37,7 @@ from typing import Any
 
 import branches
 import capacity
+import ci_logs
 import ci_rerun
 import collect
 import controller
@@ -769,22 +770,27 @@ def late_report_evidence(rec: dict, pub: dict, *, now: str, policy: dict,
     evidence of the task it answers, with the head its push job read back
     (``head_after``; ``head_candidate`` when the controller read the branch
     at another head), and the next repair reads what was tried on that
-    head. A Result that pushed nothing stores nothing. A report that cannot be stored is recorded as
+    head. The report and the patch of a Result that pushed nothing are
+    stored too (``report_evidence``). A report that cannot be stored is recorded as
     such in ``details`` and never stops the fold of the late Result, which
     changes nothing else; an id already in ``known`` is not stored again."""
     pub = pushed_outcome(pub)
-    if pub.get("status") != "pushed":
-        return []
     task = pub.get("task") or {}
     landed = ("record_pushed_revision" if task.get("task") == "upstream_revision"
               else "record_pushed_patch")
-    if worker_report.head_after(pub, landed) is None \
-            and worker_report.head_candidate(pub, landed) is None:
-        return []
     run = str(pub.get("worker_run_id") or (pub.get("artifact") or {}).get("run_id") or "0")
     revision = task.get("revision")
     if not isinstance(revision, int) or isinstance(revision, bool):
         revision = None
+    if pub.get("status") != "pushed" or (
+            worker_report.head_after(pub, landed) is None
+            and worker_report.head_candidate(pub, landed) is None):
+        # Nothing of it is on the branch: the report and the patch of the
+        # attempt are stored all the same, for the history of later tasks.
+        return report_evidence(rec, pub, "record_late_effect", now=now, policy=policy, run=run,
+                               details=details, revision=revision, known=known,
+                               why="the Result was not folded: it arrived after the record "
+                                   "had left its task")
     try:
         evidence = worker_report.evidence(rec, pub, verb="record_late_effect", now=now,
                                           policy=policy, run=run, head_verb=landed,
@@ -832,6 +838,13 @@ def _reject_plan(rec: dict, outcome: dict, *, now: str, policy: dict,
                if isinstance(outcome.get("plan"), dict) else None,
                "why": why[:500],
                **({"evidence_id": evidence["evidence_id"]} if evidence else {})}
+    # Why the plan was rejected, for the planner of the next attempt: the
+    # history of its task carries it beside the rejected plan.
+    staged.extend(report_evidence(
+        rec, outcome, "reject_plan", now=now, policy=policy,
+        run=str(worker_run_id or (outcome.get("artifact") or {}).get("run_id") or "0"),
+        details=details, why=why,
+        extra={"plan_evidence_id": evidence["evidence_id"] if evidence else None}))
     cause = _result_cause(outcome, worker_run_id)
     match engine.dispatch(engine.try_apply_transition(
             rec, "reject_plan", policy=policy, now=now, cause_id=cause, facts=facts,
@@ -1071,18 +1084,23 @@ def _unreviewed_details(aw: dict, why: str) -> dict:
                                  "review_free": used + 1}, "why": why}
 
 
-def _unusable_submission_result(rec: dict, why: str, *, now: str,
-                                policy: dict) -> tuple[dict, list[tuple[str, dict]]]:
+def _unusable_submission_result(rec: dict, why: str, *, now: str, policy: dict,
+                                outcome: dict | None = None, run: str | None = None
+                                ) -> tuple[dict, list[tuple[str, dict]]]:
     """A rewrite Result that is not usable: a task without a usable
-    Result (``allocate_task_retry``, then ``exhaust_recovery``)."""
+    Result (``allocate_task_retry``, then ``exhaust_recovery``). Its report
+    is stored for the history of the next task."""
     aw = rec.get("active_task") or {}
+    extra: dict[str, Any] = {}
+    reports = unusable_report(rec, outcome, why, now=now, policy=policy, run=run,
+                              details=extra)
     new, event, decision = _terminal_task(rec, aw, "result_unusable",
                                           now=datetime.fromisoformat(now), policy=policy)
     if new is None:
         raise lifecycle.TransitionError(f"an unusable submission Result: {decision}")
-    event = dict(event, details=dict(event.get("details") or {},
+    event = dict(event, details=dict(event.get("details") or {}, **extra,
                                      why=isolation.clean_text(why, 300)))
-    return new, [("contributions", new), ("events", event)]
+    return new, [*reports, ("contributions", new), ("events", event)]
 
 
 def _submission_evidence(rec: dict, kind: str, outcome: dict, data: dict, summary: str, *,
@@ -1123,13 +1141,16 @@ def fold_submission_rewrite(rec: dict, outcome: dict, *, now: str, policy: dict,
                                         "the rewrite was not independently reviewed"))
         if new is None:
             raise lifecycle.TransitionError(f"an unreviewed rewrite Result: {decision}")
-        return new, [("contributions", new), ("events", event)]
+        reports = unusable_report(rec, outcome, "the rewrite was not independently reviewed",
+                                  now=now, policy=policy, run=worker_run_id, details={})
+        return new, [*reports, ("contributions", new), ("events", event)]
     why = (_rewrite_problem(rec, outcome, worker_run_id)
            if outcome.get("status") == submission.REWRITE
            else f"the rewrite Result is not usable: {outcome.get('status')}: "
                 f"{outcome.get('reason') or ''}")
     if why:
-        return _unusable_submission_result(rec, why, now=now, policy=policy)
+        return _unusable_submission_result(rec, why, now=now, policy=policy, outcome=outcome,
+                                           run=worker_run_id)
     if outcome["verdict"] == submission.PASS and not (
             isinstance(outcome.get("review_loop_rounds"), int)
             and not isinstance(outcome["review_loop_rounds"], bool)
@@ -1145,7 +1166,10 @@ def fold_submission_rewrite(rec: dict, outcome: dict, *, now: str, policy: dict,
                                         "the rewrite passed a check that read no review loop"))
         if new is None:
             raise lifecycle.TransitionError(f"a rewrite Result of the retired review: {decision}")
-        return new, [("contributions", new), ("events", event)]
+        reports = unusable_report(rec, outcome, "the rewrite passed a check that read no "
+                                  "review loop", now=now, policy=policy, run=worker_run_id,
+                                  details={})
+        return new, [*reports, ("contributions", new), ("events", event)]
     passed = outcome["verdict"] == submission.PASS
     data = {"verdict": outcome["verdict"], "reasons": list(outcome["reasons"]),
             "approved_head": outcome["approved_head"], "base_sha": outcome["base_sha"],
@@ -1177,6 +1201,11 @@ def fold_submission_rewrite(rec: dict, outcome: dict, *, now: str, policy: dict,
             facts={"submission_rewrite_passed"}, values={"submission_rewrite_id": eid},
             details=details)
     else:
+        reports = report_evidence(rec, outcome, "reject_submission_rewrite", now=now,
+                                  policy=policy, run=worker_run_id, details=details,
+                                  why="the submission rewrite did not pass: "
+                                      + "; ".join(str(r) for r in data["reasons"][:8]),
+                                  extra={"submission_evidence_id": eid})
         pending = list(dict.fromkeys((rec.get("pending_feedback_evidence_ids") or []) + [eid]))
         outcome_row = engine.try_apply_transition(
             rec, "reject_submission_rewrite", policy=policy, now=now, cause_id=cause,
@@ -1221,12 +1250,13 @@ def apply_publication(rec: dict, outcome: dict, *, now: str, policy: dict | None
 
 _ARTIFACT_KEYS = ("artifact_id", "name", "digest", "run_id")
 
-# The rows that fold the Result of a successful worker: its Result was
-# accepted and the pipeline acts on it, and the rows that record a pushed
-# head that failed a check made after the push. Only their reports are
-# stored, as `worker_report` evidence that every later task of the
-# contribution carries in its history; the report of any other fold is
-# discarded with the artifact.
+# The rows that fold a Result the pipeline acts on: an accepted Result, or
+# a pushed head a check rejected. The report of an accepted Result is
+# required: a task that carries a history never drops it. The report of
+# every other fold (a pushed head a check rejected, a rejected, stale or
+# blocked proposal, a question, a Result that is not usable) is stored too, with the reason the
+# Result was not accepted, and never keeps its row from being taken. Every
+# later task of the contribution carries them all in its history.
 REPORT_VERBS = frozenset({"record_pushed_patch", "record_pushed_revision",
                           "reject_pushed_patch", "reject_pushed_revision",
                           "accept_submission_rewrite",
@@ -1235,45 +1265,54 @@ REPORT_VERBS = frozenset({"record_pushed_patch", "record_pushed_revision",
 
 def report_evidence(rec: dict, outcome: dict, verb: str, *, now: str, policy: dict,
                     run: str | None, details: dict,
-                    revision: int | None = None) -> list[tuple[str, dict]]:
+                    revision: int | None = None, why: str | None = None,
+                    extra: dict | None = None,
+                    known: dict[str, dict] | None = None) -> list[tuple[str, dict]]:
     """The report of a Result folded by ``verb``, staged as ``worker_report``
-    evidence when ``verb`` is one of ``REPORT_VERBS``; its id is named in
-    ``details``, or that it is absent when the task carries no history and
-    returned no usable report. A success row of a task that carries a history
-    never drops its report: ``worker_report.evidence`` raises when it cannot
-    be stored, so the contribution pauses and the Result stays unfolded.
+    evidence with the patch of the attempt (``worker_report.patch``); its id
+    is named in ``details``, or that it is absent when the task carries no
+    history and returned no usable report.
 
-    A row that records a pushed head a check rejected
-    (``lifecycle.PUSHED_REJECTED_VERBS``) never fails over the report: the
-    push job has checked nothing before the push, so the report may be the
-    very thing that is missing or invalid. Its evidence is stored whatever
-    the report is, with the stage and reason of the failed check, which the
-    history of the next task carries; a report that cannot be used is
-    replaced there by a line that says so, and one that cannot be stored at
-    all is named in ``details`` while the row is still taken.
+    A success row (``REPORT_VERBS`` but the rows of a rejected pushed head)
+    of a task that carries a history never drops its report:
+    ``worker_report.evidence`` raises when it cannot be stored, so the
+    contribution pauses and the Result stays unfolded.
 
-    Nothing is staged for any other row. ``revision`` is the revision of the
-    task when the record has left it."""
-    if verb not in REPORT_VERBS:
-        return []
-    if verb in lifecycle.PUSHED_REJECTED_VERBS:
+    Every other row never fails over the report: nothing accepted it, so the
+    report may be the very thing that is missing or invalid. Its evidence is
+    stored whatever the report is, with the stage and reason the Result was
+    not accepted (the failed check of a pushed head, else ``why`` or the
+    reason of the Result), which the history of the next task carries; a
+    report that cannot be used is replaced there by a line that says so, and
+    one that cannot be stored at all is named in ``details`` while the row
+    is still taken.
+
+    ``revision`` is the revision of the task when the record has left it,
+    ``extra`` names other evidence of the same Result, and an id already in
+    ``known`` is not stored again."""
+    if verb in REPORT_VERBS and verb not in lifecycle.PUSHED_REJECTED_VERBS:
+        evidence = worker_report.evidence(rec, outcome, verb=verb, now=now, policy=policy,
+                                          run=str(run or "0"), revision=revision, extra=extra)
+    else:
+        check = outcome.get("check") if isinstance(outcome.get("check"), dict) else {}
+        stage = details.get("check_stage") or str(
+            outcome.get("failure_class") or outcome.get("status") or "result")
+        reason = check.get("reason") or details.get("check_reason") or why \
+            or outcome.get("reason") or f"the Result was folded by {verb}"
         try:
             evidence = worker_report.evidence(
                 rec, outcome, verb=verb, now=now, policy=policy, run=str(run or "0"),
-                revision=revision, required=False,
-                failed_check={"stage": details.get("check_stage"),
-                              "reason": (outcome.get("check") or {}).get("reason")
-                              or details.get("check_reason")})
+                revision=revision, required=False, extra=extra,
+                failed_check={"stage": stage, "reason": reason})
         except worker_report.ReportError as error:
             details["report"] = f"not stored: {isolation.clean_text(error)}"
             return []
-    else:
-        evidence = worker_report.evidence(rec, outcome, verb=verb, now=now, policy=policy,
-                                          run=str(run or "0"), revision=revision)
     if evidence is None:
         details["report"] = "absent"
         return []
     details["report_evidence_id"] = evidence["evidence_id"]
+    if known is not None and evidence["evidence_id"] in known:
+        return []
     return [("evidence", evidence)]
 
 
@@ -1388,13 +1427,18 @@ def reads_branch(pub: dict) -> bool:
 
 
 def _unusable(rec: dict, why: str, *, now: str, policy: dict,
-              details: dict | None = None) -> tuple[dict, list[tuple[str, dict]]]:
+              details: dict | None = None, outcome: dict | None = None,
+              run: str | None = None) -> tuple[dict, list[tuple[str, dict]]]:
     """A Result of a patch or revision task that left nothing usable: a push
     that did not land, a rerun that could not be requested, or the outcome of
     an earlier pipeline that never reached the branch. The task is
     without a usable Result (``allocate_task_retry``, then
-    ``exhaust_recovery``)."""
+    ``exhaust_recovery``). The report and the patch of the attempt
+    (``outcome``) are stored for the history of the next task."""
     aw = rec.get("active_task") or {}
+    details = dict(details or {})
+    reports = unusable_report(rec, outcome, why, now=now, policy=policy, run=run,
+                              details=details)
     new, event, decision = _terminal_task(rec, aw, "result_unusable",
                                           now=datetime.fromisoformat(now), policy=policy,
                                           details=details)
@@ -1402,7 +1446,22 @@ def _unusable(rec: dict, why: str, *, now: str, policy: dict,
         raise lifecycle.TransitionError(f"an unusable patch Result: {decision}")
     event = dict(event, details=dict(event.get("details") or {},
                                      why=isolation.clean_text(why, 300)))
-    return new, [("contributions", new), ("events", event)]
+    return new, [*reports, ("contributions", new), ("events", event)]
+
+
+def unusable_report(rec: dict, outcome: dict | None, why: str, *, now: str, policy: dict,
+                    run: str | None, details: dict) -> list[tuple[str, dict]]:
+    """The report and the patch of a Result that is not usable, staged for
+    the history of the next task (``report_evidence`` of the row
+    ``allocate_task_retry``, which never fails over the report)."""
+    if not isinstance(outcome, dict):
+        return []
+    revision = (outcome.get("task") or {}).get("revision")
+    if not isinstance(revision, int) or isinstance(revision, bool):
+        revision = None
+    return report_evidence(rec, outcome, "allocate_task_retry", now=now, policy=policy,
+                           run=run or str((outcome.get("artifact") or {}).get("run_id") or "0"),
+                           details=details, revision=revision, why=why)
 
 
 def fold_patch_result(rec: dict, outcome: dict, *, now: str, policy: dict,
@@ -1484,7 +1543,9 @@ def fold_patch_result(rec: dict, outcome: dict, *, now: str, policy: dict,
                 status, "the Result is a patch held for a review that no longer exists")))
         if new is None:
             raise lifecycle.TransitionError(f"a Result of the retired review: {decision}")
-        return new, [("contributions", new), ("events", event)]
+        reports = unusable_report(rec, outcome, "the Result was not independently reviewed",
+                                  now=now, policy=policy, run=run, details={})
+        return new, [*reports, ("contributions", new), ("events", event)]
     observed = outcome.get("branch_head")
     if status == "push_failed" and _SHA.fullmatch(str(outcome.get("head"))) \
             and observed == outcome["head"]:
@@ -1506,7 +1567,7 @@ def fold_patch_result(rec: dict, outcome: dict, *, now: str, policy: dict,
         status, fclass = "rejected", "stale"
     if status in _LEGACY_UNUSABLE or status == "push_failed":
         return _unusable(rec, str(outcome.get("reason") or f"the Result is {status}"),
-                         now=now, policy=policy, details=details)
+                         now=now, policy=policy, details=details, outcome=outcome, run=run)
     if status == "proposal":
         status, fclass = "rejected", "validation"
     staged: list[tuple[str, dict]] = []
@@ -1520,7 +1581,8 @@ def fold_patch_result(rec: dict, outcome: dict, *, now: str, policy: dict,
         details.update(head=head, branch_head=observed)
         if observed == started or observed is None:
             return _unusable(rec, f"the push of {head} is not on the branch, which is at "
-                                  f"{observed}", now=now, policy=policy, details=details)
+                                  f"{observed}", now=now, policy=policy, details=details,
+                             outcome=outcome, run=run)
         if observed != head:
             stale = True
         else:
@@ -1572,7 +1634,7 @@ def fold_patch_result(rec: dict, outcome: dict, *, now: str, policy: dict,
             if missing:
                 details["rerun"] = missing
                 return _unusable(rec, f"the rerun of the failed jobs: {missing}", now=now,
-                                 policy=policy, details=details)
+                                 policy=policy, details=details, outcome=outcome, run=run)
             rerun = outcome["rerun"]
             op = outcome.get("operation")
             if op:
@@ -1603,10 +1665,14 @@ def fold_patch_result(rec: dict, outcome: dict, *, now: str, policy: dict,
         rehearsal = _rehearsal_evidence(rec, outcome, run, policy, now)
         staged.append(("evidence", rehearsal))
         details["evidence_id"] = rehearsal["evidence_id"]
-    # The report of a successful worker, or of a pushed head that failed a
-    # check, is kept for a later task; any other report is discarded.
-    staged.extend(report_evidence(rec, outcome, verb, now=now, policy=policy, run=run,
-                                  details=details, revision=revision))
+    # The report and the patch of every attempt are kept for the later
+    # tasks, whatever row folds the Result.
+    staged.extend(report_evidence(
+        rec, outcome, verb, now=now, policy=policy, run=run, details=details,
+        revision=revision,
+        extra={"question_evidence_id": details.get("question_evidence_id"),
+               "rehearsal_evidence_id": details.get("evidence_id")
+               if status == "worker_blocked" else None}))
     scope = rec.get("scope_paths")
     if verb in lifecycle.PUSHED_VERBS:
         scope, added, problem = extended_scope(rec.get("scope_paths"),
@@ -2572,8 +2638,10 @@ def _tick(api: collect.Api, snap: Snapshot, *, policy: dict, now: datetime,
                 # for audit and never folded, in every state. A branch effect it
                 # carried is seen by head observation.
                 extra: dict[str, Any] = {}
-                reported = late_report_evidence(rec, pub, now=iso, policy=policy,
-                                                known=snap.evidence, details=extra)
+                staged_ids = {r["evidence_id"] for kind, r in out.staged if kind == "evidence"}
+                reported = [item for item in late_report_evidence(
+                    rec, pub, now=iso, policy=policy, known=snap.evidence, details=extra)
+                    if item[1]["evidence_id"] not in staged_ids]
                 out.staged.extend(reported + [("contributions", rec), ("events", _late_effect(
                     rec, pub, unrequested, policy=policy, now=iso, extra=extra))])
                 pubs_report.append({"contribution": cid, "ignored": unrequested})
@@ -2790,7 +2858,9 @@ def task_histories(api: collect.Api, contributions: dict[str, dict], out: TickOu
                    skip: frozenset[str]) -> list[dict]:
     """Stage the ``work_history`` evidence of every requested task that has
     none yet (``task_history.evidence_id`` of its task id), with the
-    ``human_steering`` evidence of the text collected for it first. The
+    ``human_steering`` evidence of the text collected for it first, and the
+    ``ci_log`` evidence of the failing CI runs whose log is not recorded yet
+    (``ci_logs``). The
     record as this tick leaves it is used, so a task allocated in this tick is
     covered. What is staged is bounded in bytes per contribution and per
     tick; a task left out by the bound of the tick gets its history in a
@@ -2865,9 +2935,24 @@ def task_histories(api: collect.Api, contributions: dict[str, dict], out: TickOu
                 if not new["data"]["deferred"]:
                     break
             deferred = steering.pending(record, collected, evidence)
+            # The end of the log of the failing jobs of the newest failing
+            # CI runs that have none recorded yet: read once, kept as
+            # evidence, and carried by this history and every later one.
+            logs, log_report = ci_logs.collect_new(
+                api, cid, evidence, policy=policy, now=now,
+                max_bytes=max(room, 0))
+            for log in logs:
+                size = len(canonical_json(log).encode())
+                evidence[log["evidence_id"]] = log
+                staged.append((("evidence", log), size))
+            digest = task_build.file_digest_reader(
+                snap.root, evidence,
+                frozenset(r["evidence_id"] for kind, r in out.staged if kind == "evidence")
+                | frozenset(item[1]["evidence_id"] for item, _size in staged))
             history = task_history.build(record, record["active_task"], evidence,
                                          policy=policy, now=now, deferred=deferred,
-                                         unreadable=collected.get("unreadable") or [])
+                                         unreadable=collected.get("unreadable") or [],
+                                         file_digest=digest)
             evidence[eid] = history
             out.staged.extend(item for item, _size in staged)
             out.staged.append(("evidence", history))
@@ -2878,7 +2963,11 @@ def task_histories(api: collect.Api, contributions: dict[str, dict], out: TickOu
                      "timeline": len(data["timeline"]),
                      "condensed": data["condensed"],
                      "steering_evidence_ids": recorded,
+                     "ci_log_evidence_ids": [log["evidence_id"] for log in logs],
+                     "files": len(data.get("files") or []),
                      "steering_unreadable": list(collected.get("unreadable") or [])}
+            if log_report["unread"] or log_report["deferred"]:
+                entry["ci_logs_not_read"] = log_report
             if deferred:
                 entry["steering_deferred"] = deferred
             if collected.get("failed"):
@@ -3042,6 +3131,15 @@ def _publication_outcomes(directory: str | None) -> list[dict]:
         else:
             if report is not None:
                 outcome["worker_report"] = report
+        # The series of the attempt (untrusted): kept, bounded, with the
+        # report of a Result that pushed nothing.
+        outcome.pop("patch_series", None)
+        try:
+            series = worker_report.read_series(path.parent / "patches.mbox")
+        except OSError:
+            series = None
+        if series is not None:
+            outcome["patch_series"] = series
         for name, key in (
             ("plan.json", "plan"),
             ("proposal.json", "proposal"),

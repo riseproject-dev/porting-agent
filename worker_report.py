@@ -12,13 +12,16 @@ report is untrusted text.
   A task whose payload carries a history (``context.history``) must return
   a valid report naming that history; a payload dispatched before reports
   existed may return none.
-* ``evidence`` builds the ``worker_report`` evidence of a Result that one of
-  the success rows folds (``reconcile.REPORT_VERBS``). The report of a
-  failed, rejected or blocked worker is never stored: it is discarded with
-  its artifact. The report of a successful task that carries a history is
-  never dropped: the reconciler checks the very bytes the gate checked
-  (``read``), and a report it cannot store raises ``ReportError``, which
-  pauses the contribution before the Result is folded.
+* ``evidence`` builds the ``worker_report`` evidence of every Result the
+  reconciler folds, with the patch of the attempt (``patch``): the pushed
+  commit range, or the proposal and its series when nothing was pushed. The
+  report of a successful task that carries a history
+  (``reconcile.REPORT_VERBS``) is never dropped: the reconciler checks the
+  very bytes the gate checked (``read``), and a report it cannot store
+  raises ``ReportError``, which pauses the contribution before the Result is
+  folded. The report of a failed, rejected or blocked task is stored too,
+  with the reason the Result was not accepted; nothing accepted it, so a
+  report that is missing or invalid is replaced by one line that says so.
 * ``clean`` bounds every untrusted string before it is stored: repository
   text policy, credential patterns redacted, control characters dropped, and
   an explicit truncation marker.
@@ -85,6 +88,43 @@ def clean(text: Any, limit: int) -> str:
         value = value[:limit] + f" [truncated: {more} more characters]"
     # A cut can leave a new match at its edge; redact once more.
     return _redact(value)
+
+
+def _json_bytes(text: str) -> int:
+    """The bytes ``text`` takes in the JSON the state store writes, without
+    its quotes."""
+    return len(json.dumps(text, ensure_ascii=False).encode("utf-8", "surrogatepass")) - 2
+
+
+def bounded(text: Any, limit: int, *, tail: bool = False) -> str:
+    """``text`` cleaned (``clean``) and cut to about ``limit`` bytes of JSON:
+    its beginning, or its end with ``tail`` (a log, whose failure is at the
+    end), with an explicit marker that counts the characters left out."""
+    raw = str(text if text is not None else "")
+    dropped = 0
+    if len(raw) > 4 * limit:
+        # Every character takes at least one byte: nothing beyond ``limit``
+        # characters is kept, so the rest is not cleaned at all.
+        dropped = len(raw) - 4 * limit
+        raw = raw[-4 * limit:] if tail else raw[:4 * limit]
+    full = clean(raw, 1 << 30)
+    if not dropped and _json_bytes(full) <= limit:
+        return full
+    used = keep = 0
+    for char in (reversed(full) if tail else full):
+        used += _json_bytes(char)
+        if used > limit:
+            break
+        keep += 1
+    dropped += len(full) - keep
+    if not dropped:
+        return full
+    if tail:
+        cut = f"[truncated: {dropped} earlier characters] {full[len(full) - keep:]}"
+    else:
+        cut = f"{full[:keep]} [truncated: {dropped} more characters]"
+    # A cut can leave a new credential match at its edge: cleaned again.
+    return clean(cut, 1 << 30)
 
 
 def clean_tree(value: Any, limit: int = MAX_FIELD) -> Any:
@@ -266,10 +306,90 @@ def head_candidate(outcome: dict, verb: str) -> str | None:
     return None
 
 
+# The bytes of the series of a patch that was not pushed, kept with the
+# report of its attempt.
+MAX_SERIES_BYTES = 64 * 1024
+# The fields of a proposal kept with the report of an attempt that pushed
+# nothing: what the worker proposed and why.
+_PROPOSAL_FIELDS = ("outcome", "operation", "expected_head", "head", "proposed_tree",
+                    "patch_digest", "changed_files", "diagnosis", "validation_performed",
+                    "validation_not_performed", "blockers", "failure_cluster", "progress")
+_PROPOSAL_LIST = 100
+
+
+def read_series(path: Path | None) -> dict | None:
+    """The series of a Result (``patches.mbox`` of its publication) as the
+    report of its attempt keeps it: its size, the SHA-256 of the whole file
+    and its first ``MAX_SERIES_BYTES`` as text. ``None`` when there is no
+    such regular file, or it is empty."""
+    if path is None or path.is_symlink() or not path.is_file():
+        return None
+    digest, size, head = hashlib.sha256(), 0, b""
+    with path.open("rb") as handle:
+        while chunk := handle.read(1 << 20):
+            digest.update(chunk)
+            if len(head) <= 4 * MAX_SERIES_BYTES:
+                head += chunk[:4 * MAX_SERIES_BYTES + 1 - len(head)]
+            size += len(chunk)
+    if not size:
+        return None
+    return {"bytes": size, "sha256": digest.hexdigest(),
+            "text": head.decode("utf-8", "replace")}
+
+
+def patch(outcome: dict, verb: str) -> dict | None:
+    """The patch of the attempt whose Result is ``outcome``, as its report
+    keeps it: the pushed commit range (``kind`` ``pushed``: ``base`` and
+    ``head``, on the branch the task names; ``branch_moved`` when the
+    controller read the branch at another head) when the Result pushed a
+    head, or
+    (``kind`` ``proposal``) what was proposed and not pushed: the bounded
+    fields of the proposal and the series (``read_series``), cleaned and cut
+    to ``MAX_SERIES_BYTES``. The series text is for reading: it is cleaned
+    like every stored text, so it is not the bytes of the file, whose size
+    and SHA-256 are kept beside it. ``None`` when the Result carries
+    neither."""
+    task = outcome.get("task") or {}
+    head = head_after(outcome, verb) or head_candidate(outcome, verb) \
+        or (_sha(outcome.get("head")) if outcome.get("status") == "pushed" else None)
+    if head:
+        # A head the controller did not find at the head of the branch (the
+        # branch moved) is still what the attempt pushed or tried to push.
+        landed = head_after(outcome, verb) or head_candidate(outcome, verb)
+        return {"kind": "pushed", "base": _sha(task.get("expected_head")), "head": head,
+                **({} if landed else {"branch_moved": True}),
+                **({"repository": clean(task["fork"], 200)}
+                   if isinstance(task.get("fork"), str) else {}),
+                **({"ref": clean(task["ref"], 200)} if isinstance(task.get("ref"), str) else {})}
+    proposal, series = outcome.get("proposal"), outcome.get("patch_series")
+    out: dict[str, Any] = {"kind": "proposal"}
+    if isinstance(proposal, dict):
+        kept = {}
+        for name in _PROPOSAL_FIELDS:
+            value = proposal.get(name)
+            if value is None or value == [] or value == "":
+                continue
+            if isinstance(value, list):
+                value = value[:_PROPOSAL_LIST]
+            kept[name] = clean_tree(value)
+        if kept:
+            out["proposal"] = kept
+    if isinstance(series, dict) and isinstance(series.get("text"), str) and series["text"]:
+        text = bounded(series["text"], MAX_SERIES_BYTES)
+        size = series.get("bytes")
+        out["series"] = {
+            "bytes": size if isinstance(size, int) and not isinstance(size, bool) else None,
+            "sha256": clean(series.get("sha256") or "", 64),
+            "truncated": text != clean(series["text"], 1 << 30)
+            or (isinstance(size, int) and size > len(series["text"].encode("utf-8", "replace"))),
+            "text": text}
+    return out if len(out) > 1 else None
+
+
 def evidence(rec: dict, outcome: dict, *, verb: str, now: str, policy: dict,
              run: str, head_verb: str | None = None,
              revision: int | None = None, required: bool = True,
-             failed_check: dict | None = None) -> dict | None:
+             failed_check: dict | None = None, extra: dict | None = None) -> dict | None:
     """The ``worker_report`` evidence of a Result folded by ``verb``, or
     ``None`` when the task carries no history and its Result no usable
     report. The report is checked again against the task the Result
@@ -290,12 +410,17 @@ def evidence(rec: dict, outcome: dict, *, verb: str, now: str, policy: dict,
     record has left it; a report whose push the controller did not read on
     the branch records the commit it names as ``head_candidate``.
 
-    ``required`` false is for a row that records a pushed head a check
-    rejected: nothing accepted its report, so a report that is missing,
-    unreadable or invalid is replaced by one line that says so, and the
-    evidence is stored all the same, for the head it records and for
-    ``failed_check``, the stage and reason of the failed check (``data.check``),
-    which the history of the next task carries."""
+    ``required`` false is for every Result that no success row folds (a
+    pushed head a check rejected, a rejected or stale proposal, a blocked
+    task, a question, a Result that is not usable, a rejected plan): nothing
+    accepted its report, so a report that is missing, unreadable or invalid
+    is replaced by one line that says so, and the evidence is stored all the
+    same, for the patch it records and for ``failed_check``, the stage and
+    reason the Result was not accepted (``data.check``), which the history
+    of every later task carries.
+
+    The patch of the attempt (``patch``) is stored as ``data.patch``, and
+    ``extra`` (ids of other evidence of the same Result) beside it."""
     task = outcome.get("task") or {}
     try:
         report = check(task, outcome.get("worker_report"))
@@ -332,6 +457,12 @@ def evidence(rec: dict, outcome: dict, *, verb: str, now: str, policy: dict,
         "report": cleaned,
         "artifact": {"run_id": str(run), "artifact_id": outcome.get("publication_artifact_id")},
     }
+    attempt_patch = patch(outcome, head_verb or verb)
+    if attempt_patch:
+        data["patch"] = attempt_patch
+    for key, value in (extra or {}).items():
+        if isinstance(value, str) and value:
+            data[key] = clean(value, 200)
     candidate = head_candidate(outcome, head_verb or verb)
     if candidate:
         data["head_candidate"] = candidate

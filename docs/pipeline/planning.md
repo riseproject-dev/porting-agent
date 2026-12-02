@@ -57,7 +57,7 @@ Before it allocates a task, the controller checks that it can build the task fil
 
 ## What the planner reads
 
-Its task carries a history (`context.history`), which a trusted pre-agent step fetches at the pinned commit and checks. See [Reports and History]({{ '/pipeline/history/' | relative_url }}). The planner reads, in order:
+Its task carries a history (`context.history`), which a trusted pre-agent step fetches at the pinned commit and checks, with the files it lists: every earlier plan, the report and the patch of every earlier attempt, and the newest logs of failing CI jobs. The history covers every generation, so the plan of a `/upstreaming refresh` starts from everything known before the refresh. The planner must read it completely, account for the earlier plans and attempts, and not plan again an approach the history records as failed, rejected or abandoned unless it has new evidence, which it names in its research. See [Reports and History]({{ '/pipeline/history/' | relative_url }}). The planner reads, in order:
 
 1. The owner's steering: edits of the tracking issue description and comments by accounts in the command authority. This is how the owner steers planning.
 2. The tracking issue comments, as untrusted research.

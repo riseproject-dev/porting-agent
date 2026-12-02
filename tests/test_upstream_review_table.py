@@ -514,8 +514,13 @@ class TestRevisionResults(unittest.TestCase):
                 event = [e for kind, e in out.staged if kind == "events"][0]
                 self.assertEqual((event["details"]["head"], event["details"]["previous_head"]),
                                  (SHA_B, started))
-                self.assertEqual([e for kind, e in out.staged
-                                  if kind == "evidence" and e["kind"] == "worker_report"], [])
+                # The attempt is recorded for the later tasks, never as the
+                # report of a head on the branch.
+                [attempt] = [e for kind, e in out.staged
+                             if kind == "evidence" and e["kind"] == "worker_report"]
+                self.assertEqual(attempt["data"]["verb"], "replan_revision")
+                self.assertIsNone(attempt["data"]["head_after"])
+                self.assertNotIn("head_candidate", attempt["data"])
         # A stale Result whose branch is at the recorded head moved nothing.
         out = tick(rec, [stale], pr=pull(head=started), branch=started)
         self.assertEqual(kinds(out)[0], "reject_patch_proposal")

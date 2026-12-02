@@ -21,6 +21,17 @@ reads the inputs from the environment (``CONTRIBUTION_ID``, ``TASK_ID``,
 ``REVISION``, ``TASK_FILE`` and ``GITHUB_SHA``), prints the evidence id of the
 task file and exits 0; exits 1 when an input or the file is refused, and 3
 when the file cannot be read.
+
+    python3 task_file.py history-files --task TASK.json --history HISTORY.json --out DIR
+
+fetches the evidence files the verified history of the task lists
+(``data.files``: every plan and every worker report of the contribution, and
+its newest CI logs), from the checkout of the control repository when the
+file is there with the digest the history names, else at the commit of the
+history reference, checks each
+against its SHA-256, its id, its kind and the contribution, and writes it to
+``DIR/<evidence_id>.json`` with an ``index.json`` that lists them. Same exit
+codes.
 """
 
 from __future__ import annotations
@@ -49,6 +60,12 @@ _EVIDENCE_PATH = re.compile(r"^\.state/evidence/[A-Za-z0-9._-]+\.json$")
 # What a resolved task adds to the file, and what a task file never holds.
 RESOLVED_FIELDS = ("task_file",)
 _CONTRIBUTION = re.compile(r"^[A-Za-z0-9_.-]+/[1-9][0-9]{0,9}$")
+_EVIDENCE_ID = re.compile(r"^[A-Za-z0-9][A-Za-z0-9._-]{0,127}$")
+# The kinds of evidence a history delivers as files, and how many files and
+# bytes one run fetches at most.
+HISTORY_FILE_KINDS = ("plan", "worker_report", "ci_log")
+MAX_HISTORY_FILES = 2000
+MAX_HISTORY_FILES_BYTES = 64 * 1024 * 1024
 
 
 class Refused(ValueError):
@@ -97,7 +114,7 @@ def gh_fetch(repository: str, ref: str, path: str) -> bytes:
                                     timeout=120) as response:
             return response.read(MAX_FILE_BYTES + 1)
     except (OSError, subprocess.SubprocessError, urllib.error.URLError) as error:
-        raise Unavailable(f"the task file could not be read: {error}") from error
+        raise Unavailable(f"{path} could not be read: {error}") from error
 
 
 def _fill(item: object, ref: str, *, url: bool) -> None:
@@ -206,14 +223,106 @@ def resolve(inputs: object, fetch: Callable[[str, str, str], bytes] | None = Non
     return resolved
 
 
+def _local(root: Path | None, path: str, sha256: str) -> bytes | None:
+    """The bytes of ``path`` in the checkout ``root`` when it is a regular
+    file there with the digest ``sha256``, else ``None``: a file with the
+    digest the verified history names is that file, whatever commit the
+    checkout is at, and reading it there costs no API request."""
+    if root is None:
+        return None
+    file = root / path
+    try:
+        if file.is_symlink() or not file.is_file() or file.stat().st_size > MAX_FILE_BYTES:
+            return None
+        raw = file.read_bytes()
+    except OSError:
+        return None
+    return raw if hashlib.sha256(raw).hexdigest() == sha256 else None
+
+
+def history_files(task: object, history: object, out: Path,
+                  fetch: Callable[[str, str, str], bytes] | None = None,
+                  checkout: Path | None = None) -> list[dict]:
+    """Fetch the files the history of the resolved ``task`` lists
+    (``history["data"]["files"]``) into ``out``, each checked against its
+    SHA-256, its evidence id, its kind and the contribution of the task, and
+    return the index written to ``out/index.json``: ``{"evidence_id",
+    "kind", "file", "bytes"}`` per file, in the order of the history (oldest
+    first). A file is read from ``checkout`` (the checkout of the control
+    repository the run works in) when it is there with the digest the
+    history names, else at the commit of the history reference of the
+    task. Raises ``Refused`` for a list or a file that is not what the
+    history names, and lets ``Unavailable`` of the fetch through."""
+    fetch = fetch or gh_fetch
+    if not isinstance(task, dict) or not isinstance(history, dict):
+        raise Refused("the task or the history is not an object")
+    reference_ = (task.get("context") or {}).get("history")
+    if not isinstance(reference_, dict) or reference_.get("repository") != CONTROL_REPO \
+            or not isinstance(reference_.get("ref"), str) \
+            or not _COMMIT.fullmatch(reference_["ref"]):
+        raise Refused("the task names no resolved history")
+    data = history.get("data")
+    if history.get("kind") != "work_history" \
+            or history.get("evidence_id") != reference_.get("evidence_id") \
+            or not isinstance(data, dict):
+        raise Refused("the history is not the history of the task")
+    listed = data.get("files") or []
+    if not isinstance(listed, list) or len(listed) > MAX_HISTORY_FILES:
+        raise Refused("the list of history files is malformed or over its bound")
+    out.mkdir(parents=True, exist_ok=True)
+    index, total, seen = [], 0, set()
+    for item in listed:
+        if not isinstance(item, dict) or not isinstance(item.get("evidence_id"), str) \
+                or not _EVIDENCE_ID.fullmatch(item["evidence_id"]) \
+                or item["evidence_id"] in seen \
+                or item.get("kind") not in HISTORY_FILE_KINDS \
+                or not isinstance(item.get("sha256"), str) \
+                or not _DIGEST.fullmatch(item["sha256"]):
+            raise Refused("an entry of the history files is malformed")
+        eid = item["evidence_id"]
+        seen.add(eid)
+        raw = _local(checkout, path_of(eid), item["sha256"])
+        if raw is None:
+            raw = fetch(CONTROL_REPO, reference_["ref"], path_of(eid))
+        total += len(raw)
+        if len(raw) > MAX_FILE_BYTES or total > MAX_HISTORY_FILES_BYTES:
+            raise Refused(f"the history file {eid} is over its bound")
+        if hashlib.sha256(raw).hexdigest() != item["sha256"]:
+            raise Refused(f"the history file {eid} does not match its digest")
+        try:
+            document = json.loads(raw)
+        except ValueError as error:
+            raise Refused(f"the history file {eid} is not JSON") from error
+        if not isinstance(document, dict) or document.get("evidence_id") != eid \
+                or document.get("kind") != item["kind"] \
+                or document.get("contribution_id") != task.get("contribution_id"):
+            raise Refused(f"the history file {eid} is not the evidence the history names")
+        (out / f"{eid}.json").write_bytes(raw)
+        index.append({"evidence_id": eid, "kind": item["kind"], "file": f"{eid}.json",
+                      "bytes": len(raw)})
+    (out / "index.json").write_text(json.dumps(index, indent=2))
+    return index
+
+
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(prog="task_file.py")
     sub = parser.add_subparsers(dest="command", required=True)
     one = sub.add_parser("resolve", help="resolve the task of this run from its dispatch "
                                          "inputs in the environment")
     one.add_argument("--out", required=True, type=Path)
+    two = sub.add_parser("history-files", help="fetch and verify the evidence files the "
+                                               "history of the task lists")
+    two.add_argument("--task", required=True, type=Path)
+    two.add_argument("--history", required=True, type=Path)
+    two.add_argument("--out", required=True, type=Path)
     args = parser.parse_args(argv)
     try:
+        if args.command == "history-files":
+            index = history_files(json.loads(args.task.read_text()),
+                                  json.loads(args.history.read_text()), args.out,
+                                  checkout=Path.cwd())
+            print(f"verified {len(index)} history files in {args.out}")
+            return 0
         resolved = resolve(inputs_from(dict(os.environ)))
     except Refused as error:
         print(f"task file refused: {error}", file=sys.stderr)

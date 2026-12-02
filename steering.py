@@ -32,7 +32,7 @@ import worker_report
 from common import canonical_json, fitted_id
 
 KIND = "human_steering"
-MAX_BODY = 4000
+MAX_BODY = 8000
 MAX_ITEMS = 200
 # The bytes of items one evidence record holds, well inside the store's
 # record limit.

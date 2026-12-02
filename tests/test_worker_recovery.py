@@ -96,7 +96,9 @@ class TestWorkerBlockedRecovery(unittest.TestCase):
         fresh = dict(record, processed_results=[
             pid for pid in record["processed_results"] if pid != ARTIFACT_ID])
         output = tick(fresh, "2026-11-22T05:31:00+00:00")
-        self.assertFalse(any(kind == "evidence" for kind, _item in output.staged))
+        # The attempt is recorded for the history of the later tasks.
+        self.assertEqual([item["kind"] for kind, item in output.staged if kind == "evidence"],
+                         ["worker_report"])
         self.assertEqual([item["kind"] for kind, item in output.staged if kind == "events"],
                          ["record_late_effect"])
         final = [item for kind, item in output.staged if kind == "contributions"][-1]

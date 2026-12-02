@@ -211,14 +211,26 @@ class TestResultAfterTheWorkWasStopped(unittest.TestCase):
         self.assertTrue(details.pop("why").startswith("late Result"))
         # A Result that pushed may have left its head on the branch: its
         # report is stored when there is one (none here).
-        if pub["status"] in ("pushed", "published"):
+        pushed = pub["status"] in ("pushed", "published")
+        if pushed:
             self.assertEqual(details.pop("report"), "absent")
+        else:
+            # The attempt of any other Result is recorded for the history of
+            # the later tasks, with the reason it was not folded.
+            self.assertEqual(details.pop("report_evidence_id"),
+                             f"report-example--proj--12-r{record['revision']}-555")
         self.assertEqual(details,
                          {"verb": "record_late_effect", "from_state": state, "to_state": state,
                           "result_status": pub["status"], "task_revision": record["revision"],
                           "task_generation": pub["task"]["generation"],
                           "task_work": pub["task"]["dedupe_key"]})
-        self.assertEqual([k for k, _ in output.staged if k in ("operations", "evidence")], [])
+        self.assertEqual([k for k, _ in output.staged if k == "operations"], [])
+        attempts = [e for k, e in output.staged if k == "evidence"]
+        self.assertEqual([e["kind"] for e in attempts], [] if pushed else ["worker_report"])
+        for attempt in attempts:
+            self.assertEqual(attempt["data"]["verb"], "record_late_effect")
+            self.assertEqual(attempt["data"]["result_status"], pub["status"])
+            self.assertIsNone(attempt["data"]["head_after"])
         self.assertEqual(output.report["requested_effects"], [])
         self.assertTrue(output.report["publications"][0]["ignored"].startswith("late Result"))
         # The same artifact on the next tick: nothing is recorded again.
@@ -318,7 +330,12 @@ class TestResultAfterTheWorkWasStopped(unittest.TestCase):
              after["pending_human_action"], after["budget"], after["processed_results"]),
             (None, None,
              dict(record["budget"], attempts_used=record["budget"]["attempts_used"] + 1), [999]))
-        self.assertEqual([k for k, _ in output.staged if k in ("operations", "evidence")], [])
+        self.assertEqual([k for k, _ in output.staged if k == "operations"], [])
+        # The attempt of a Result that pushed nothing is recorded for the
+        # history of the later tasks.
+        self.assertEqual(
+            [e["kind"] for k, e in output.staged if k == "evidence"],
+            [] if RESULTS[name]["status"] in ("pushed", "published") else ["worker_report"])
 
     def test_requested_task_and_pushed_result_still_fold(self):
         record = running("development")
@@ -431,7 +448,9 @@ class TestStoppedAndUnrequestedResults(unittest.TestCase):
                           now=T + timedelta(minutes=10 * index))
             record = final(output, record)
             kinds.append([e["kind"] for e in events(output)])
-            self.assertEqual([k for k, _ in output.staged if k == "evidence"], [])
+            # The attempt is recorded once, with the late effect.
+            self.assertEqual([e["kind"] for k, e in output.staged if k == "evidence"],
+                             ["worker_report"] if index == 0 else [])
         self.assertEqual(kinds, [["record_late_effect"], [], [], []])
         self.assertEqual((engine.state_key(record), record["revision"],
                           record["processed_results"]),

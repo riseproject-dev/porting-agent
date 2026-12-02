@@ -195,7 +195,8 @@ class TestPatchResults(unittest.TestCase):
             rec, dict(publication(rec, "worker_blocked")), now=NOW, policy=POLICY,
             worker_run_id="555")
         evidence = [e for kind, e in staged if kind == "evidence"]
-        self.assertEqual([e["kind"] for e in evidence], ["rehearsal"])
+        self.assertEqual([e["kind"] for e in evidence], ["rehearsal", "worker_report"])
+        self.assertEqual(evidence[1]["data"]["rehearsal_evidence_id"], evidence[0]["evidence_id"])
         self.assertEqual([e["details"]["evidence_id"] for kind, e in staged if kind == "events"],
                          [evidence[0]["evidence_id"]])
         self.assertEqual(new.get("pending_feedback_evidence_ids") or [], [])

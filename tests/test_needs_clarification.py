@@ -106,7 +106,10 @@ class TestTheRows(unittest.TestCase):
         token = "ghp_" + "a" * 36
         out = tick(rec, [asked(rec, reason=f"QUESTION FOR A HUMAN: use {token}? " + "x" * 5000)])
         stored = [r for kind, r in out.staged if kind == "evidence"]
-        self.assertEqual([r["kind"] for r in stored], ["worker_question"])
+        # The question, and the report of the attempt that asked it.
+        self.assertEqual([r["kind"] for r in stored], ["worker_question", "worker_report"])
+        self.assertEqual(stored[1]["data"]["question_evidence_id"], stored[0]["evidence_id"])
+        self.assertNotIn(token, json.dumps(stored[1]))
         text = stored[0]["summary"]
         self.assertNotIn(token, json.dumps(stored[0]))
         self.assertLessEqual(len(text), worker_report.MAX_QUESTION + 40)
@@ -280,7 +283,7 @@ class TestResume(unittest.TestCase):
         answer = {"evidence_id": "steer-1", "kind": "human_steering",
                   "contribution_id": rec["contribution_id"], "collected_at": NOW,
                   "schema_version": 1, "policy_version": "t", "summary": "x"}
-        _steer, timeline, _omitted, sources = task_history._entries(
+        _steer, timeline, _omitted, sources, _plans = task_history._entries(
             rec, {question["evidence_id"]: question, "steer-1": answer})
         entries = [e for e in timeline if e["kind"] == "worker_question"]
         self.assertEqual(len(entries), 1)

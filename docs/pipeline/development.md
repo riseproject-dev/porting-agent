@@ -34,6 +34,7 @@ It initializes the exact `riscv64-dev` base from the frozen base, and verifies t
 - pinned QEMU and an optional pinned `gh-act`;
 - `rg` (ripgrep 14.1.1) and `fd` (10.2.0), upstream static release binaries checked against pinned SHA-256 values, which the `grep` and `find` tools of the agent and its reviewers run (Pi does not download them offline);
 - a read back of the immutable plan;
+- the history of the contribution and the files it lists (every plan, the report and the patch of every earlier attempt, the logs of the failing CI jobs), fetched and checked by the same pre-agent step: the worker must read them and must not deliver again an approach they record as failed, rejected or abandoned unless it has new evidence (see [Reports and History]({{ '/pipeline/history/' | relative_url }}));
 - direct build and test reproduction in the [reproduction image]({{ '/operations/reproduction-image/' | relative_url }});
 - the review loop of its patch;
 - bounded proposal evidence.
@@ -115,7 +116,7 @@ The first pushed patch has no development PR yet: the controller opens it for th
 Repairs are bounded: `repair_attempts_cluster` counts the repairs of one failing CI job, `no_progress` the rejected or blocked outcomes in succession, and `task_total` every task of the generation. When one of them runs out, the contribution waits for a human in `development.waiting_human` (`exhaust_repair_attempts`, `exhaust_task_total`), and the tracking issue names what to do. The pipeline never makes a new plan on its own:
 
 - a comment on the tracking issue, then `/upstreaming resume`, starts the counter that ran out again and requests a task that carries the comment in its history;
-- `/upstreaming refresh` runs complete planning again on the existing fork;
+- `/upstreaming refresh` runs complete planning again on the existing fork, and its planner receives the whole history: every plan, the report and the patch of every attempt, the logs of the failing CI jobs, and every comment of the owner;
 - `/upstreaming park` stops.
 
 See [Recovery and Retries]({{ '/operations/recovery/' | relative_url }}#an-exhausted-repair-budget).

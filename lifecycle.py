@@ -1254,7 +1254,8 @@ LIFECYCLE: dict[str, State] = {
                 (DEVELOPMENT_PROPOSAL_REJECTED, "no_progress remains"),
                 _E(revision="bump", task="clear", clears=("clean_head_sha",)),
                 ("no_progress",),
-                "The pending feedback is kept. The worker's report is discarded. A Result "
+                "The pending feedback is kept. The worker's report and patch are kept for the "
+                "history of the later tasks. A Result "
                 "that pushed nothing is rejected here: a malformed proposal, a blocked worker, or "
                 "a failure not caused by the patch that no rerun answers.",
                 exhausts=("flaky_reruns",)),
@@ -1269,8 +1270,9 @@ LIFECYCLE: dict[str, State] = {
                 _E(revision="bump", task="clear"),
                 description="The branch moved away from the head the task started from before "
                             "the worker run pushed, or after it: the branch head the controller "
-                            "reads is neither. The pending feedback is kept and the worker's "
-                            "report is discarded. A head that moved while the task ran is not "
+                            "reads is neither. The pending feedback is kept, and the worker's "
+                            "report and patch are kept for the history of the later tasks. "
+                            "A head that moved while the task ran is not "
                             "recorded in this state; `record_head_change` records it from "
                             "`development.fix_needed`."),
             ("request_ci_rerun", "development.waiting_ci"): Transition(
@@ -1581,7 +1583,8 @@ LIFECYCLE: dict[str, State] = {
                 description="The reasons are recorded as rewrite evidence and are the pending "
                             "feedback of the next development task: a P0 finding its review "
                             "loop left open is one reason. Nothing is posted and the upstream branch is "
-                            "not written. The worker's report is discarded."),
+                            "not written. The worker's report is kept for the history of the "
+                            "later tasks."),
         }),
     "handoff.building_upstream_branch": State(
         "running", False, True,
@@ -1876,15 +1879,17 @@ LIFECYCLE: dict[str, State] = {
                             "so the fold of the stale Result records the head the controller "
                             "reads and the next revision task starts again from it. It charges "
                             "nothing, since the task did not cause the move; each task it leads "
-                            "to still charges `task_total`. The pending feedback is kept and the "
-                            "worker's report is discarded."),
+                            "to still charges `task_total`. The pending feedback is kept, and "
+                            "the worker's report and patch are kept for the history of the "
+                            "later tasks."),
             ("reject_patch_proposal", "upstream_review.fix_needed"): Transition(
                 _R, None,
                 ("the proposal is rejected for the current revision, or the worker reports it is "
                  "blocked",
                  "no_progress remains"),
                 _E(revision="bump", task="clear"), ("no_progress",),
-                "The pending feedback is kept. The worker's report is discarded. A Result that "
+                "The pending feedback is kept. The worker's report and patch are kept for the "
+                "history of the later tasks. A Result that "
                 "pushed nothing is rejected here, as is one whose push the controller does not "
                 "find on the upstream branch while the branch is at the recorded head."),
             ("require_reviewer_answer", "upstream_review.waiting_human"): Transition(
@@ -3017,8 +3022,9 @@ DIAGRAM_SECTIONS: tuple[DiagramSection, ...] = (
                  ("development.agent_running", "record_pushed_patch"),
                  ("development.waiting_ci", "nominate_for_handoff")),
                 start="development.fix_needed",
-                text="Every task carries its history: the reports of the earlier successful "
-                     "workers, the CI runs that followed them, and the owner's steering from "
+                text="Every task carries its history: every plan, the report and the patch of "
+                     "every earlier attempt, the CI runs that followed them with the output of "
+                     "their failing jobs, and the owner's steering from "
                      "the tracking issue and the pull requests. A repair after failing CI reads "
                      "the report of the worker whose head failed.\n\n"
                      "The worker commits the patch and runs a review loop on it with the "

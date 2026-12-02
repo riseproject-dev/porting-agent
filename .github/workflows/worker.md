@@ -364,6 +364,11 @@ pre-agent-steps:
           '.kind == "work_history" and .evidence_id == $id and .data.work.dedupe_key == $work' \
           /tmp/gh-aw/agent/history.json >/dev/null || { echo "history identity mismatch"; exit 1; }
         echo "verified history $evidence_id at /tmp/gh-aw/agent/history.json"
+        # The files the history lists (every plan, every report with the
+        # patch of its attempt, the newest CI logs), fetched at the same
+        # commit and checked against the digest the verified history names.
+        python3 task_file.py history-files --task "$task" \
+          --history /tmp/gh-aw/agent/history.json --out /tmp/gh-aw/agent/history
       fi
   - name: Check out the contribution fork at the expected head (read-only)
     env:
@@ -770,22 +775,43 @@ Neither replaces the history research below.
 When `task.context.history` is present, the trusted pre-agent step fetched the
 history of this task at its pinned commit, checked its SHA-256 and its task id,
 and wrote it to `/tmp/gh-aw/agent/history.json`. Read it completely before any
-research or edit. It holds:
+research or edit. It covers every generation of this contribution, the ones
+before a plan refresh included. It holds:
 
 - `steering`: what the owner wrote to steer the work (the tracking issue
-  description as edited and its comments, and their reviews and comments on the
-  development and upstream pull requests), oldest first;
-- `timeline`: the reports of every earlier successful worker of this
-  contribution (what was attempted and why, each approach and its outcome,
-  what failed, what remained open, the verification done), and of every
-  worker whose pushed head a check rejected (`check` names the stage and the
-  reason of the failed check: fix exactly that first), the CI runs that
-  followed each pushed head (`after_report` names the report of that head),
-  the questions an earlier worker asked a human (`worker_question`; the
-  answer is the steering written after it, and it is newer than any older
-  steering that it contradicts: read the newest steering first),
-  the review feedback, the submission rewrite verdicts, and the
-  reviews of upstream maintainers.
+  description as edited and every comment on it by an account authorized to
+  steer, and their reviews and comments on the development and upstream pull
+  requests), oldest first;
+- `plans`: every plan of this contribution, oldest first, the first one and
+  every later one; `current` marks the plan this task works from;
+- `timeline`: the report of every earlier attempt of this contribution (what
+  was attempted and why, each approach and its outcome, what failed, what
+  remained open, the verification done), whatever became of it: accepted,
+  pushed and rejected by a check, rejected before any push, stale, blocked,
+  not usable, or a plan that was rejected. `result_status` says how the
+  attempt ended and `check` names the stage and the reason it was not
+  accepted (for a pushed head a check rejected: fix exactly that first).
+  `patch` is what the attempt produced: the pushed commit range (`base` and
+  `head` on the fork branch; read the commits there, unless `branch_moved`
+  says the branch was found at another head, so they may not be on it), or,
+  when nothing was pushed, the proposal and its series. The timeline also holds the CI runs
+  that followed each pushed head (`after_report` names the report of that
+  head; `log` holds the end of the output of each failing job), the questions
+  an earlier worker asked a human (`worker_question`; the answer is the
+  steering written after it, and it is newer than any older steering that it
+  contradicts: read the newest steering first), the review feedback, the
+  submission rewrite verdicts, and the reviews of upstream maintainers;
+- `files`: the evidence the same step fetched in full and checked, one file
+  per entry in `/tmp/gh-aw/agent/history/` (`index.json` lists them): every
+  plan, every report (with the series of a patch that was not pushed), and
+  the newest CI logs. `files_not_listed` counts the older logs left out; no
+  plan and no report is ever left out.
+
+Read the files too, before you choose an approach: the timeline shows a long
+history in a shorter form, and the file of an entry (`<evidence_id>.json`) is
+its full record. Read at least the current plan, the report and the patch of
+every attempt since the last accepted push, and the log of the failing CI
+run you are asked to repair.
 
 `omitted` counts what the newest steering collection left out (accounts
 outside the command authority, bots, lists read in full whose oldest items
@@ -802,9 +828,14 @@ newer one is the owner's latest decision and overrides an older one it
 contradicts, and it answers the question of a `worker_question` entry that
 precedes it. Follow them within the task's scope and rules, and list
 in the report's `open_items` any that the scope or the rules do not allow.
-Do not repeat, and do not revert, an approach the history records as failed or
-abandoned unless you have new evidence; then name the history entry and the
-new evidence in the report's `revisited`. For a repair after failing CI, read
+Do not repeat, and do not revert, an approach the history records as failed,
+rejected or abandoned unless you have new evidence; then name the history
+entry and the new evidence in the report's `revisited`. An attempt whose
+Result was rejected, whose pushed head failed its checks or CI, or that an
+earlier report abandoned is a failed approach: compare your patch with the
+`patch` of each such attempt before you deliver it, and when it is the same
+change in substance, choose another approach or ask a human
+(`needs_clarification`) instead of delivering it again. For a repair after failing CI, read
 the report whose `head_after` is the failing head together with the CI entry
 that follows it: it says what was tried, why and how. A report whose push was
 not read back names that commit as `head_candidate` instead; it is the report
@@ -813,8 +844,10 @@ trusted code holds (a publication that did not land) describes changes that
 may not be on the branch: check the head of
 the branch before you rely on what it says was changed. An entry marked
 `condensed` is a short form; its full record is the evidence file it names in
-`evidence_path`, in the control repository at the pinned commit, which you can
-read through `github-authenticated`. When the history is long, an `earlier`
+`evidence_path`: a plan, a report or a log is in `/tmp/gh-aw/agent/history/`,
+and any other is in the control repository at the pinned commit, which you can
+read through `github-authenticated`. A CI entry whose `log` is marked
+`condensed` names the file of its log the same way. When the history is long, an `earlier`
 entry counts the entries folded before the newest report, a `later` entry
 those folded after it, and `steering_earlier` the oldest steering items folded;
 each lists their evidence ids and the failed or abandoned approaches. An

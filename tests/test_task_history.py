@@ -67,6 +67,14 @@ def record():
     return contribution(phase="development", activity="agent_running")
 
 
+def small_bound(test):
+    """Run ``test`` with a history bound of 64 KiB and a steering reserve of
+    16 KiB: the order of the condensation does not depend on the bound, and
+    the evidence of these tests is sized for this one."""
+    return mock.patch.object(task_history, "HISTORY_MAX_BYTES", 65536)(
+        mock.patch.object(task_history, "STEERING_RESERVED", 16384)(test))
+
+
 def steering_module():
     import steering
     return steering
@@ -169,6 +177,7 @@ class TestBuild(unittest.TestCase):
                                    now=NOW)
         self.assertEqual(canonical_json(again), canonical_json(history))
 
+    @small_bound
     def test_a_failed_approach_whose_title_has_a_colon_is_listed_when_folded(self):
         evidence = {}
         for i in range(60):
@@ -208,6 +217,7 @@ class TestBuild(unittest.TestCase):
         [entry] = task_history.document(record(), WORK, evidence)["timeline"]
         self.assertEqual(entry["items"][0]["body"], "(in the steering section)")
 
+    @small_bound
     def test_heavy_steering_never_takes_the_place_of_the_newest_report(self):
         """The report of the worker whose head failed CI reaches the repair
         whole, with its CI run linked, however much the owner wrote: the
@@ -296,6 +306,7 @@ class TestBuild(unittest.TestCase):
         self.assertLess(len(whole), 20)
         self.assertLessEqual(len(canonical_json(data).encode()), task_history.HISTORY_MAX_BYTES)
 
+    @small_bound
     def test_a_condensation_cut_never_creates_a_credential_match(self):
         # Each body is clean on its own: the AWS key id is followed by more
         # capitals, so it has no word boundary. The condensation cut at
@@ -612,6 +623,7 @@ class TestCondensationOrder(unittest.TestCase):
         self.assertEqual((out.record["revision"], out.record["generation"]),
                          (5, parked.get("generation", 0) + 1))
 
+    @small_bound
     def test_the_newest_report_is_reduced_before_any_steering_is_folded(self):
         """Thirty owner comments of 1500 bytes and a report of 32 KiB: the
         report takes its reduced form, every section kept, and no steering
@@ -643,6 +655,7 @@ class TestCondensationOrder(unittest.TestCase):
                 doc = self.check(evidence, steering_whole=True)
                 self.assertNotIn("steering_earlier", doc)
 
+    @small_bound
     def test_the_newest_report_outlives_any_tail(self):
         cases = {"150 maintainer comments": self.maintainers(
                      self.reports(2, steering=5, length=500), 150, 1500),

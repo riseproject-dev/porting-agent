@@ -171,7 +171,19 @@ class TestPlanDecisionMatrix(unittest.TestCase):
                 self.assertEqual(event["details"]["verb"], verb)
                 self.assertIsNone(new["active_task"])
                 evidence = [r for kind, r in staged if kind == "evidence"]
-                self.assertEqual(len(evidence), 0 if research is None else 1)
+                # The plan, when there is one, and why a rejected plan was
+                # rejected, for the planner of the next attempt.
+                self.assertEqual([e["kind"] for e in evidence if e["kind"] == "plan"],
+                                 [] if research is None else ["plan"])
+                attempts = [e for e in evidence if e["kind"] == "worker_report"]
+                rejected = verb in ("reject_plan", "exhaust_planning_recovery")
+                self.assertEqual(len(attempts), 1 if rejected else 0)
+                for attempt in attempts:
+                    self.assertEqual(attempt["data"]["check"]["reason"],
+                                     event["details"]["why"])
+                    self.assertEqual(attempt["data"].get("plan_evidence_id"),
+                                     event["details"].get("evidence_id"))
+                self.assertEqual(len(evidence), len(attempts) + (research is not None))
                 self.check(verb, record, new, event, research, override_name, override)
                 count += 1
         self.assertEqual(count, len(DECISIONS) * len(OVERRIDES) * len(REFRESHES))
@@ -404,7 +416,8 @@ class TestCloseConfirmedFromPyPI(unittest.TestCase):
                 self.assertEqual(new["revision"], record["revision"] + 1)
                 self.assertEqual(new["budget"]["planning_attempts"], 1)
                 self.assertIsNone(new["terminal_reason"])
-                self.assertEqual(len([r for kind, r in staged if kind == "evidence"]), 1)
+                self.assertEqual(sorted(r["kind"] for kind, r in staged if kind == "evidence"),
+                                 ["plan", "worker_report"])
                 self.assertEqual((new["admission_override"], new["refresh"]),
                                  (record["admission_override"], record["refresh"]))
                 self.assertTrue(event["details"]["why"].startswith(

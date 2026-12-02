@@ -285,7 +285,7 @@ flowchart TB
     development_waiting_ci -->|nominate_for_handoff| handoff_awaiting_submission
 ```
 
-Every task carries its history: the reports of the earlier successful workers, the CI runs that followed them, and the owner's steering from the tracking issue and the pull requests. A repair after failing CI reads the report of the worker whose head failed.
+Every task carries its history: every plan, the report and the patch of every earlier attempt, the CI runs that followed them with the output of their failing jobs, and the owner's steering from the tracking issue and the pull requests. A repair after failing CI reads the report of the worker whose head failed.
 
 The worker commits the patch and runs a review loop on it with the `subagent` tool of `pi-subagents` (at most 3 rounds: fresh reviewers (read only), then a fix pass while a P0 or a P1 fix worth doing is found); its report records the loop. The worker run pushes the commits to `riscv64-dev` with a token for that one fork, and `record_pushed_patch` folds its Result once the controller reads the head on the branch and the checks made after the push pass.
 

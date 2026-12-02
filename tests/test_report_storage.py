@@ -1,12 +1,13 @@
 # SPDX-FileCopyrightText: 2026 The RISE Project
 # SPDX-License-Identifier: MIT
-"""The report of a worker is stored only when its Result is accepted.
+"""The report of every worker is stored, whatever became of its Result.
 
 The rows of ``reconcile.REPORT_VERBS`` (the success rows, and the rows that
 record a pushed head that failed a check made after the push) store it as
 ``worker_report`` evidence bound to the task and name it in their event;
-every other fold discards it. A late Result whose push landed stores it with
-the head it pushed (``reconcile.late_report_evidence``)."""
+every other fold stores it too, with the reason the Result was not
+accepted, and never fails over it. A late Result whose push landed stores it
+with the head it pushed (``reconcile.late_report_evidence``)."""
 
 from __future__ import annotations
 
@@ -118,21 +119,32 @@ class TestDevelopment(unittest.TestCase):
                 # No record field is written for it.
                 self.assertNotIn("report", json.dumps(sorted(new)))
 
-    def test_every_other_fold_discards_the_report(self):
+    def test_every_other_fold_keeps_the_report_with_the_reason(self):
         for name in ("rejected_validation", "worker_blocked", "rejected_stale", "proposal"):
             with self.subTest(result=name):
                 rec = dev.running()
-                _new, staged = fold(rec, with_report(rec, publication(rec, name)))
-                self.assertEqual(stored(staged), [])
-                self.assertNotIn("report_evidence_id", events(staged)[0]["details"])
+                outcome = with_report(rec, publication(rec, name))
+                _new, staged = fold(rec, outcome)
+                [evidence] = stored(staged)
+                [event] = events(staged)
+                self.assertEqual(event["details"]["report_evidence_id"], evidence["evidence_id"])
+                self.assertEqual(evidence["data"]["verb"], event["kind"])
+                self.assertEqual(evidence["data"]["report"]["summary"],
+                                 outcome["worker_report"]["summary"])
+                self.assertIsNone(evidence["data"]["head_after"])
+                self.assertTrue(evidence["data"]["check"]["reason"])
+                if name == "worker_blocked":
+                    self.assertEqual(evidence["data"]["rehearsal_evidence_id"],
+                                     event["details"]["evidence_id"])
         # A no-change report counted as a rejection (the task carries
-        # feedback) is discarded too.
+        # feedback) is kept too.
         rec = dev.running(active_task=dict(dev.running()["active_task"],
                                            feedback_evidence_ids=["review-1"]),
                           pending_feedback_evidence_ids=["review-1"])
         _new, staged = fold(rec, with_report(rec, publication(rec, "no_change")))
         self.assertEqual([e["kind"] for e in events(staged)], ["reject_patch_proposal"])
-        self.assertEqual(stored(staged), [])
+        [evidence] = stored(staged)
+        self.assertEqual(evidence["data"]["verb"], "reject_patch_proposal")
 
     def test_a_pushed_patch_rejected_for_its_review_loop_keeps_the_findings(self):
         """The check after the push refused the patch for a P0 finding left
@@ -151,10 +163,13 @@ class TestDevelopment(unittest.TestCase):
         self.assertEqual(evidence["data"]["report"]["review_loop"]["findings"][0]["title"],
                          "The riscv64 job skips the tests")
         self.assertEqual(evidence["data"]["head_after"], SHA_B)
-        # A rejection before any push still discards the report.
+        # A rejection before any push keeps the findings too.
         other = dict(publication(rec, "rejected_validation"), stage="worker_gate")
         _new, staged = fold(rec, with_report(rec, other, review_loop=open_p0))
-        self.assertEqual(stored(staged), [])
+        [evidence] = stored(staged)
+        self.assertEqual(evidence["data"]["report"]["review_loop"]["findings"][0]["title"],
+                         "The riscv64 job skips the tests")
+        self.assertIsNone(evidence["data"]["head_after"])
 
     def test_a_late_result_stores_nothing(self):
         rec = dev.running()
@@ -191,7 +206,7 @@ class TestDevelopment(unittest.TestCase):
         self.assertEqual(report_entry["report"]["summary"], "Pinned the QEMU row.")
         self.assertEqual(ci_entry["after_report"], evidence["evidence_id"])
 
-    def test_a_late_result_that_published_nothing_stores_nothing(self):
+    def test_a_late_result_that_published_nothing_keeps_its_report(self):
         rec = dev.running()
         for name in ("rejected_validation", "infra_error"):
             with self.subTest(result=name):
@@ -200,7 +215,11 @@ class TestDevelopment(unittest.TestCase):
                 late["task"]["revision"] = rec["revision"] + 7
                 out = dev.tick(rec, [late], observe=False)
                 self.assertEqual(dev.kinds(out), ["record_late_effect"])
-                self.assertEqual(stored(out.staged), [])
+                [evidence] = stored(out.staged)
+                self.assertEqual(evidence["data"]["verb"], "record_late_effect")
+                self.assertEqual(evidence["data"]["work"]["revision"], rec["revision"] + 7)
+                self.assertIsNone(evidence["data"]["head_after"])
+                self.assertNotIn("head_candidate", evidence["data"])
 
 
     def test_a_late_result_whose_report_cannot_be_stored_is_recorded_as_such(self):
@@ -282,11 +301,12 @@ class TestUpstreamReview(unittest.TestCase):
                 self.assertEqual(evidence["data"]["head_after"],
                                  SHA_B if name == "published" else None)
 
-    def test_a_rejected_revision_discards_the_report(self):
+    def test_a_rejected_revision_keeps_the_report(self):
         rec = self.running()
         _new, staged = fold(rec, with_report(rec, publication(rec, "rejected_validation")))
         self.assertEqual(events(staged)[0]["kind"], "reject_patch_proposal")
-        self.assertEqual(stored(staged), [])
+        [evidence] = stored(staged)
+        self.assertEqual(evidence["data"]["check"]["stage"], "validation")
 
 
 class TestSubmission(unittest.TestCase):
@@ -300,20 +320,24 @@ class TestSubmission(unittest.TestCase):
                       and e["kind"] == "accept_submission_rewrite")
         self.assertEqual(accept["details"]["report_evidence_id"], evidence["evidence_id"])
 
-    def test_a_failed_or_unusable_rewrite_discards_its_report(self):
+    def test_a_failed_or_unusable_rewrite_keeps_its_report(self):
         from tests import test_handoff as th
         world = th.submitted()
         outcome = with_report(world.record, world.rewrite_outcome("fail", ["no changelog"]),
                               task="submission_rewrite")
         out = world.tick(th.at(1), publications=[outcome])
         self.assertIn("reject_submission_rewrite", world.kinds(out))
-        self.assertEqual(stored(out.staged), [])
+        [evidence] = stored(out.staged)
+        self.assertEqual(evidence["data"]["verb"], "reject_submission_rewrite")
+        self.assertIn("no changelog", evidence["data"]["check"]["reason"])
+        self.assertTrue(evidence["data"]["submission_evidence_id"])
         world = th.submitted()
         outcome = with_report(world.record, world.rewrite_outcome(verdict="maybe"),
                               task="submission_rewrite")
         out = world.tick(th.at(1), publications=[outcome])
         self.assertIn("allocate_task_retry", world.kinds(out))
-        self.assertEqual(stored(out.staged), [])
+        [evidence] = stored(out.staged)
+        self.assertEqual(evidence["data"]["verb"], "allocate_task_retry")
 
 
 class TestLargeReport(unittest.TestCase):

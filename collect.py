@@ -373,6 +373,34 @@ class Api:
             raise CollectError("download exceeds size limit")
         return data
 
+    def get_tail(self, path: str, *, tail_bytes: int,
+                 max_bytes: int = 32 * 1024 * 1024) -> tuple[bytes, int, bool]:
+        """GET a text resource that may be large (the log of a job) and keep
+        its end: the last ``tail_bytes`` bytes of what was read, the number
+        of bytes read, and whether the whole resource was read (at most
+        ``max_bytes`` are; the end of a longer one is not reached). Never
+        cached; redirects as ``get_bytes``."""
+        if not _PATH_RE.match(path) or ".." in path:
+            raise CollectError(f"refusing unexpected API path {path!r}")
+        headers = self._headers("application/vnd.github+json")
+        tail, read, complete = b"", 0, True
+        try:
+            with self._downloads.get(self.base + path, headers=headers, timeout=60,
+                                     stream=True) as r:
+                if not 200 <= r.status_code < 300:
+                    raise CollectError(f"GET {path}: HTTP {r.status_code}", status=r.status_code)
+                for chunk in r.iter_content(64 * 1024):
+                    read += len(chunk)
+                    tail = (tail + chunk)[-tail_bytes:]
+                    if read > max_bytes:
+                        complete = False
+                        break
+        except CollectError:
+            raise
+        except _TRANSPORT_ERRORS as e:
+            raise _transport_error(path, e) from e
+        return tail, read, complete
+
     def paginate(self, path: str, *, key: str | None = None, max_pages: int = 10,
                  newest: bool = False, report: dict | None = None) -> list:
         """``_paginate``; a list whose pages GitHub keeps answering with a
