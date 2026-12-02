@@ -284,3 +284,4 @@ One bullet per commit, oldest first: what changed and how.
 - The tests that publish a migration commit give their checkout a git identity, which CI runners lack, as the other publisher tests do.
 - The Controller workflow mints one control App token per job, once and without a retry or report step, and every step of the job uses it: the `reconcile` token has `contents`, `actions` and `issues` write unless the policy is `read_only`, and the `migrate` token serves both the migration commit and the relaunch.
 - Removed the comment on the token mint of the `acknowledge-command` job and the comment above the token mint of the `migrate` job in the Controller workflow.
+- Removed the comments on the token mints of the `migrate` and `reconcile` jobs in the Controller workflow.
