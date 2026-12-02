@@ -1,0 +1,150 @@
+{
+  "collected_at": "2026-12-02T23:02:53.152292+00:00",
+  "contribution_id": "aio-libs--aiokafka/27",
+  "data": {
+    "admission_class": "configuration_integration",
+    "allowed_operations": [
+      "append",
+      "rewrite"
+    ],
+    "allowed_paths": [
+      ".github/workflows/*",
+      "requirements-ci.txt",
+      "requirements-win-test.txt",
+      "CHANGES.rst"
+    ],
+    "base_ref": "master",
+    "base_sha": "b0dcd9eb37f47397afeaf163596c6b417e880b92",
+    "context": {
+      "commit_rules": {
+        "body_line_max_length": null,
+        "body_required": false,
+        "max_commits": null,
+        "signed_off_by_required": false,
+        "title_capitalization": "upper",
+        "title_max_length": null,
+        "title_prefix_required": false,
+        "title_prefixes": [],
+        "title_trailing_period": "forbidden"
+      },
+      "history": {
+        "evidence_id": "history-9b1fd53bb0105daaa12751e0d99bd218",
+        "path": ".state/evidence/history-9b1fd53bb0105daaa12751e0d99bd218.json",
+        "sha256": "f3336d142cd97fa5d5206aaba73f3b2ee7d3ed66cbb8c78963e63c0e4703d581"
+      },
+      "reason_evidence": [
+        {
+          "data": {
+            "dependency_graph": {
+              "assessment": "The graph resolves aiokafka to its PyPI package identity. The identity node itself has no dependency edge (direct_dependencies, dependency_records and transitive_dependencies are empty), but the version node 0.15.0 has three dependsOn records: cramjam, gssapi and typing-extensions, and their transitive closure adds nothing. That matches pyproject.toml, with one loss of detail: the graph does not say that typing-extensions is a runtime dependency only below Python 3.12 and that cramjam and gssapi are optional extras (snappy, lz4, zstd, gssapi, all); it types all three as plain dependsOn. The graph does not model build requirements (setuptools>=77 and Cython>=3.0.5 in [build-system]), the zlib system library the extensions link, or the test requirements (requirements-ci.txt, requirements-win-test.txt); those come from the checkout and were audited on PyPI directly. Reverse edges: 10 package versions depend on aiokafka (faststream, faust-streaming, mlserver, safir, opentelemetry-instrumentation-aiokafka, asyncdb, broadcaster, omnibase-core, matrice-common, matrice-analytics). Files by architecture: x86_64 246, i686 140, aarch64 114 and none for riscv64, in agreement with PyPI. Of the three dependencies only cramjam has riscv64 files in the graph (14, the 2.13.0 and 2.14.0 wheels); typing-extensions is pure Python and gssapi publishes no Linux wheel for any architecture. The graph holds no distribution package for aiokafka (no python3-aiokafka node) and no upstreamRepository edge. No edge was added or inferred beyond these results."
+            },
+            "proposal": {
+              "admission_class": "configuration_integration",
+              "allowed_paths": [
+                ".github/workflows/*",
+                "requirements-ci.txt",
+                "requirements-win-test.txt",
+                "CHANGES.rst"
+              ],
+              "architecture_precedent": "Dedicated native runner rows per architecture, not a shared ubuntu-latest host with an architecture list: 'os: ubuntu-latest, arch: x86_64' and 'os: ubuntu-24.04-arm, arch: aarch64' in package-wheel, with test-wheels-linux and test-wheels-aarch64-linux as their test jobs. QEMU was used for aarch64 from PR 839 until ods replaced it with the native runner in PR 1180. The riscv64 entry follows the aarch64 row and job with the native label ubuntu-24.04-riscv.",
+              "decision": "develop",
+              "fork_guards": "None. No job is conditioned on github.repository. deploy has 'if: github.event_name == release' and the pypi environment, so a workflow_dispatch run on the fork builds and tests without publishing. tests.yml runs on pushes to every branch of a fork. The ubuntu-24.04-riscv jobs are served only where the RISE RISC-V Runners app is installed (fork organization for validation, aio-libs for upstream).",
+              "path_coverage": [
+                {
+                  "area": "build",
+                  "assessment": "The package-wheel matrix in publish.yml needs one riscv64 row next to the aarch64 one (os: ubuntu-24.04-riscv, arch: riscv64); CIBW_ARCHS_LINUX, CIBW_BUILD (cp311 to cp315), the musllinux skip and the zlib-devel before-build line apply unchanged, as the downstream recipe shows. setup.py and pyproject.toml have no architecture condition and need no change. If the pinned setup-python v6.3.0 does not find Python in the runner's tool cache, the same file changes (newer setup-python with the mirror input for the riscv64 jobs).",
+                  "paths": [
+                    ".github/workflows/publish.yml"
+                  ]
+                },
+                {
+                  "area": "test",
+                  "assessment": "publish.yml needs a test-wheels-riscv64-linux job modelled on test-wheels-aarch64-linux (download dist-ubuntu-24.04-riscv-riscv64, install the cpXY manylinux*_riscv64 wheel, 'make ci-test-unit ISOLATED=1'). The test dependencies are the open point: the pinned cramjam==2.12.1 has no riscv64 wheel on PyPI, so either the cramjam pin moves to 2.13.0 or newer in both requirements files (they are kept in step) or the job compiles it. tests.yml has no per-architecture rows and no precedent for one, so it is not expected to change; tests/ and the Makefile are architecture-neutral.",
+                  "paths": [
+                    ".github/workflows/publish.yml",
+                    "requirements-ci.txt",
+                    "requirements-win-test.txt"
+                  ]
+                },
+                {
+                  "area": "release",
+                  "assessment": "The deploy job's needs list must name the new riscv64 test job so a release waits for it; deploy already downloads every dist-* artifact with merge-multiple, so the riscv64 wheels are published with no further change. There is no other release script or repository; PyPI accepts manylinux_2_39 riscv64 wheels.",
+                  "paths": [
+                    ".github/workflows/publish.yml"
+                  ]
+                },
+                {
+                  "area": "packaging",
+                  "assessment": "No change. pyproject.toml metadata is architecture-neutral ('Operating System :: OS Independent'), there is no cibuildwheel table in pyproject.toml, MANIFEST.in and setup.py carry no architecture list, and cibuildwheel's default manylinux image for riscv64 (manylinux_2_39) needs no override.",
+                  "paths": []
+                },
+                {
+                  "area": "documentation",
+                  "assessment": "CHANGES.rst gets one line in the open 0.16.0 section, following 'Build binary packages for Python 3.15' and 'Build mac x86_64 wheels (pr #1029)'. README.rst and docs/ list no platforms or wheels and need nothing.",
+                  "paths": [
+                    "CHANGES.rst"
+                  ]
+                },
+                {
+                  "area": "native_sources",
+                  "assessment": "No change. aiokafka/record/_crecords/crc32c.c compiles its SSE 4.2 path only under WITH_CRC32C_HW, which nothing defines, so every architecture uses the portable table code; hton.pxd uses htonl/ntohl from arpa/inet.h; the .pyx files have no architecture switch. The RISE index wheels were built from unpatched 0.15.0 and passed the unit tests on riscv64.",
+                  "paths": []
+                }
+              ],
+              "risks": "The RISE runner app must be installed on aio-libs before merge, or the riscv64 jobs stay queued and block deploy; the maintainers have not been asked (this pipeline does not ask) and the sibling PR frozenlist 852 is unanswered. An automated review bot is likely to raise the trust question about wheels built on an external runner, as it did there. setup-python v6.3.0 on riscv64 relies on the runner's tool cache (inferred from the image Dockerfile, to be confirmed on the first run). zizmor --pedantic may flag the non-GitHub runner label; existing practice is an inline '# zizmor: ignore[...]' comment. A cramjam bump can change compressed bytes and break the hardcoded CRC expectations in tests/record (issue 1124); it must be verified on all platforms' jobs, not only riscv64. Open PR 1222 edit…",
+              "target_matrix": "linux/riscv64, glibc (manylinux_2_39 from cibuildwheel's default image; musllinux stays skipped as for every other architecture), CPython 3.11, 3.12, 3.13, 3.14 and 3.15, built natively on ubuntu-24.04-riscv and tested there per interpreter with the unit suite."
+            }
+          },
+          "evidence_id": "plan-aio-libs--aiokafka--27-r0",
+          "kind": "plan",
+          "limitations": [],
+          "reference": {
+            "path": ".state/evidence/plan-aio-libs--aiokafka--27-r0.json",
+            "sha256": "794e698848f3ec31d3b210d91da77ccdcaf9dce8f3937a075e9e632e8baad802"
+          },
+          "summary": "Plan: develop (configuration_integration). aiokafka 0.15.0 has no riscv64 wheel on PyPI; upstream has never discussed riscv64 and its source needs no change (unpatched 0.15.0 builds and passes unit tests on riscv64 downstream). The release workflow uses native per-architecture runner rows with a wheel-test job each, so the patch adds an ubuntu-24.04-riscv row and a test-wheels-riscv64-linux job to .github/workflows/publish.yml, wires it into deploy.needs, raises the cramjam test pin from 2.12.1 (no riscv64 wheel) to 2.13.0 or newer in requirements-ci.txt and requirements-win-test.txt (or compiles it), and adds a CHANGES.rst line. Allowed paths: .github/workflows/*, requirements-ci.txt, requirements-win-test.txt, CHANGES.rst. To verify on the fork by workflow_dispatch: setup-python v6.3.0 with the runner tool cache, zizmor --pedantic, CRC tests with the newer cramjam. Main risk: aio-libs has to install the RISE runners app."
+        }
+      ],
+      "requested_at": "2026-12-02T23:02:53.152292+00:00",
+      "tracking_issue": {
+        "description": "### Upstream repository\n\nhttps://github.com/aio-libs/aiokafka\n\n### Packages\n\naiokafka\n\n### Upstream target branch\n\n_No response_\n\n### Additional notes\n\nLevel-0 riscv64 upstreaming candidate from the python-wheels dependency graph (snapshot 2026-11-30, riseproject-dev/python-wheels@1fabedb). All of its runtime, build and test dependencies are on pypi.org as pure-Python or riscv64 wheels (or as sdists RISE doesn't host). Upstream can build and test riscv64 wheels without pypi.riseproject.dev.\n\n- downstream recipe: https://github.com/riseproject-dev/python-wheels/blob/main/.github/workflows/build-aiokafka.yml (cibuildwheel)\n- version analysed: 0.15.0 (no riscv64 wheel on pypi.org)\n- build requirements: `Cython>=3.0.5`, `setuptools>=77`\n- runtime dependencies: none\n- test requirements used downstream: `cramjam`, `docker`, `pytest-asyncio==1.3.0`, `pytest-cov==7.0.0`, `pytest-mock==3.15.1`, `pytest==9.0.2`\n- unblocks 1 other python-wheels ports that need it from pypi.riseproject.dev\n\n---\n_Generated by [Claude Code](https://claude.ai/code)_",
+        "description_digest": "cc261b7d46ca07606f9b46bda34c293f38d598c502690825d58c5a37b8960624",
+        "id": 6703339466,
+        "number": 27,
+        "url": "https://github.com/riseproject-dev/porting-agent/issues/27"
+      }
+    },
+    "contribution_id": "aio-libs--aiokafka/27",
+    "dedupe_key": "aio-libs--aiokafka/27@g0.r1:development_patch",
+    "distributions": [
+      "aiokafka"
+    ],
+    "expected_head": "b0dcd9eb37f47397afeaf163596c6b417e880b92",
+    "feedback_evidence_ids": [],
+    "fork": "riseproject-upstreaming/aiokafka",
+    "fork_name": "aiokafka",
+    "fork_repository_id": 1481378663,
+    "generation": 0,
+    "instructions": "The fork and its development branch riscv64-dev already exist: the controller created them before planning. Write the smallest patch to the fork's riscv64 branch that makes the upstream project build, test and release for Linux riscv64 through its own build, test and release tooling, following the nearest existing architecture pattern. The project's own CI must run on the fork: if a job is guarded to the upstream repository (for example `if: github.repository == 'owner/repo'`), lift the guard in a separate {debug} commit. The project's CI must build and test riscv64 on the fork following the project's runner topology (a native `ubuntu-24.04-riscv` row only where the project uses native per-architecture rows). If the project already has such a job, the fix may be only the {debug} commit. Review the committed series with the review loop of the worker prompt before you return it. Return the proposal and patch series as the artifact.",
+    "legacy_scope_extension": false,
+    "reason_ids": [
+      "plan-aio-libs--aiokafka--27-r0"
+    ],
+    "ref": "riscv64-dev",
+    "review_scope_extension": false,
+    "revision": 1,
+    "task": "development_patch",
+    "tracking_issue": 27,
+    "upstream": "aio-libs/aiokafka",
+    "upstream_facing": false,
+    "upstream_repository_id": 26046938
+  },
+  "digests": {
+    "task_id": "9b1fd53bb0105daaa12751e0d99bd218148e587836c7fa4ff660bb9fd8d045bf"
+  },
+  "evidence_id": "task-9b1fd53bb0105daaa12751e0d99bd218",
+  "kind": "task",
+  "policy_version": "2026-11-18.1-proposed",
+  "schema_version": 1,
+  "summary": "Task file of the development_patch task aio-libs--aiokafka/27@g0.r1:development_patch"
+}

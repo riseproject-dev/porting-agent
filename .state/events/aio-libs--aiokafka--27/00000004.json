@@ -1,0 +1,33 @@
+{
+  "at": "2026-12-02T23:02:53.152292+00:00",
+  "cause": {
+    "id": "46987461727",
+    "type": "result"
+  },
+  "contribution_id": "aio-libs--aiokafka/27",
+  "details": {
+    "decision": "develop",
+    "evidence_id": "plan-aio-libs--aiokafka--27-r0",
+    "from_state": "planning.agent_running",
+    "to_state": "development.fix_needed",
+    "verb": "admit_development"
+  },
+  "from": {
+    "activity": "agent_running",
+    "phase": "planning",
+    "revision": 0
+  },
+  "kind": "admit_development",
+  "revision_bumped": true,
+  "run": {
+    "attempt": 1,
+    "id": 46990724643
+  },
+  "schema_version": 1,
+  "sequence": 4,
+  "to": {
+    "activity": "fix_needed",
+    "phase": "development",
+    "revision": 1
+  }
+}

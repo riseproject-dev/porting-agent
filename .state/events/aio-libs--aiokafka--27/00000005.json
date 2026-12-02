@@ -1,0 +1,32 @@
+{
+  "at": "2026-12-02T23:02:53.152292+00:00",
+  "cause": {
+    "id": "aio-libs--aiokafka/27@g0.r1:development_patch",
+    "type": "tick"
+  },
+  "contribution_id": "aio-libs--aiokafka/27",
+  "details": {
+    "charged": [
+      "task_total"
+    ],
+    "from_state": "development.fix_needed",
+    "task": "development_patch",
+    "to_state": "development.agent_running",
+    "verb": "request_patch",
+    "work": "aio-libs--aiokafka/27@g0.r1:development_patch"
+  },
+  "from": {
+    "activity": "fix_needed"
+  },
+  "kind": "request_patch",
+  "revision_bumped": false,
+  "run": {
+    "attempt": 1,
+    "id": 46990724643
+  },
+  "schema_version": 1,
+  "sequence": 5,
+  "to": {
+    "activity": "agent_running"
+  }
+}

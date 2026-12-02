@@ -1,0 +1,1410 @@
+{
+  "collected_at": "2026-12-02T23:02:53.152292+00:00",
+  "contribution_id": "aio-libs--aiokafka/27",
+  "data": {
+    "ci": {
+      "workflows": [
+        {
+          "actions": [
+            {
+              "name": "actions/checkout",
+              "sha": "d23441a48e516b6c34aea4fa41551a30e30af803",
+              "version": "v6.1.0"
+            },
+            {
+              "name": "actions/setup-python",
+              "sha": "ece7cb06caefa5fff74198d8649806c4678c61a1",
+              "version": "v6.3.0"
+            },
+            {
+              "name": "actions/upload-artifact",
+              "sha": "043fb46d1a93c77aae656e7c1c64a875d1fc6a0a",
+              "version": "v7.0.1"
+            },
+            {
+              "name": "actions/download-artifact",
+              "sha": "3e5f45b2cfb9172054b4087a40e8e0b5a5461e7c",
+              "version": "v8.0.1"
+            },
+            {
+              "name": "pypa/gh-action-pypi-publish",
+              "sha": "7245906fb61fa33a13554f9d5fb856fe61758086",
+              "version": "v1.14.3"
+            },
+            {
+              "name": "cibuildwheel (pip install, unpinned)",
+              "version": "4.3.5 at the time of research"
+            }
+          ],
+          "matrix_change_lines": 2,
+          "matrix_excerpt": "        include:\n          - os: ubuntu-latest\n            arch: x86_64\n          - os: ubuntu-24.04-arm\n            arch: aarch64\n          - os: macos-26-intel\n            arch: x86_64\n          - os: macos-latest\n            arch: arm64\n          - os: windows-latest\n            arch: amd64\n          - os: windows-11-arm\n            arch: arm64",
+          "origin": "hand_written",
+          "path": ".github/workflows/publish.yml",
+          "proposed_change": "@@ jobs.package-wheel.strategy.matrix.include\n           - os: ubuntu-24.04-arm\n             arch: aarch64\n+          - os: ubuntu-24.04-riscv\n+            arch: riscv64\n@@ new job, a copy of test-wheels-aarch64-linux\n+  test-wheels-riscv64-linux:\n+    needs: [package-source, package-wheel]\n+    runs-on: ubuntu-24.04-riscv\n+    strategy:\n+      matrix:\n+        python: [\"3.11\", \"3.12\", \"3.13\", \"3.14\", \"3.15\"]\n+        include:\n+          - python: \"3.11\"\n+            aiokafka_whl: dist/aiokafka-*-cp311-cp311-manylinux*_riscv64.whl\n+          # ... one entry per version, as in the aarch64 job\n+    steps:\n+      # checkout, download-artifact name: dist-ubuntu-24.04-riscv-riscv64,\n+      # setup-python, then:\n+      - run: |\n+          pip install -r requirements-win-test.txt\n+          pip install ${{ matrix.aiokafka_whl }}\n+      - run: make ci-test-unit ISOLATED=1\n@@ jobs.deploy.needs\n       - test-wheels-aarch64-linux\n+      - test-wheels-riscv64-linux",
+          "runners": [
+            {
+              "custom": false,
+              "label": "ubuntu-latest"
+            },
+            {
+              "custom": false,
+              "label": "ubuntu-24.04-arm"
+            },
+            {
+              "custom": false,
+              "label": "macos-26-intel"
+            },
+            {
+              "custom": false,
+              "label": "macos-latest"
+            },
+            {
+              "custom": false,
+              "label": "windows-latest"
+            },
+            {
+              "custom": false,
+              "label": "windows-11-arm"
+            },
+            {
+              "custom": true,
+              "label": "ubuntu-24.04-riscv"
+            }
+          ],
+          "toolchain_setup": [
+            "actions/setup-python",
+            "pip install cibuildwheel (manylinux container)"
+          ]
+        },
+        {
+          "actions": [
+            {
+              "name": "actions/checkout",
+              "sha": "d23441a48e516b6c34aea4fa41551a30e30af803",
+              "version": "v6.1.0"
+            },
+            {
+              "name": "actions/setup-python",
+              "sha": "ece7cb06caefa5fff74198d8649806c4678c61a1",
+              "version": "v6.3.0"
+            },
+            {
+              "name": "codecov/codecov-action",
+              "sha": "fb8b3582c8e4def4969c97caa2f19720cb33a72f",
+              "version": "v7.0.0"
+            }
+          ],
+          "matrix_change_lines": 0,
+          "origin": "hand_written",
+          "path": ".github/workflows/tests.yml",
+          "runners": [
+            {
+              "custom": false,
+              "label": "ubuntu-latest"
+            },
+            {
+              "custom": false,
+              "label": "windows-latest"
+            },
+            {
+              "custom": false,
+              "label": "macos-latest"
+            }
+          ],
+          "toolchain_setup": [
+            "actions/setup-python"
+          ]
+        }
+      ]
+    },
+    "contribution_guidelines": {
+      "commit_conventions": {
+        "examples": [
+          "Add Windows ARM64 build (#1179)",
+          "Use native runners (no QEMU) to build on ARM (#1180)",
+          "Build and test for Python 3.15 (#1203)",
+          "Update & pin github actions in CI (#1183)",
+          "Return back mac x86_64 wheels (#1029)",
+          "Modernize package builds with PEP 517 (#1184)"
+        ],
+        "observations": "Titles are short imperative sentences that name the outcome ('Add Windows ARM64 build', 'Build and test for Python 3.15', 'Use native runners (no QEMU) to build on ARM'), capitalized, without a conventional-commit prefix and without a final period; aim for about 50 characters although no limit is enforced. The maintainer squash-merges, so the pull request title becomes the commit title with '(#number)' appended and the commit list becomes the body; the number of commits in a pull request does not matter, but one or two tidy commits read best. Bodies are optional and, when present, short prose or a bullet list; lines are not wrapped to a fixed width. Issues are referenced as '(issue #N)' or 'Fixes #N' in the description. Signed-off-by is not used. Co-authored-by appears when the maintainer builds on someone else's PR.",
+        "rules": {
+          "body_line_max_length": null,
+          "body_required": false,
+          "max_commits": null,
+          "signed_off_by_required": false,
+          "title_capitalization": "upper",
+          "title_max_length": null,
+          "title_prefix_required": false,
+          "title_prefixes": [],
+          "title_trailing_period": "forbidden"
+        },
+        "sample": {
+          "commits": 150,
+          "range": "79c765bd..b0dcd9eb on master (last 150 non-merge commits), plus the commits of PRs 839, 1029, 1140, 1179, 1180, 1183, 1184, 1203, 1216 and 1218 that touch .github/workflows"
+        },
+        "sources": [
+          {
+            "finding": "Last 150 non-merge commits on master (2023-07-02 to 2026-11-22) measured from the checkout: title length median 37, 90th percentile 54, maximum 97; no title ends with a period; 142 of 150 start with a capital letter; none uses a 'type:' or 'scope:' prefix; 85 end with '(#PR)' added by squash merge; 58 have a body; 2 carry Signed-off-by; 15 carry Co-authored-by.",
+            "url": "https://github.com/aio-libs/aiokafka/commits/b0dcd9eb37f47397afeaf163596c6b417e880b92"
+          },
+          {
+            "finding": "'Add Windows ARM64 build (#1179)': the squash commit of the nearest precedent, title only, one file changed (.github/workflows/publish.yml).",
+            "url": "https://github.com/aio-libs/aiokafka/commit/818db292c559bf7563ba9ece33ac37285a3a36ea"
+          },
+          {
+            "finding": "'Use native runners (no QEMU) to build on ARM (#1180)': a maintainer's workflow change; the body is the bullet list of the squashed commits.",
+            "url": "https://github.com/aio-libs/aiokafka/commit/d6fe5d6"
+          }
+        ],
+        "title_lengths": {
+          "max": 97,
+          "median": 37,
+          "p90": 54
+        }
+      },
+      "contributing": {
+        "documents": [
+          {
+            "path": "README.rst",
+            "summary": "Section 'Running tests': Docker is required for the test suite and a Java installation for keytool; install libkrb5-dev and krb5-user, run 'make setup' (pip install -r requirements-dev.txt and an editable install), 'make cov' for tests with coverage, KAFKA_VERSION and SCALA_VERSION select the broker image, and FLAGS passes pytest options. No rules on commits, sign-off or a CLA.",
+            "url": "https://github.com/aio-libs/aiokafka/blob/b0dcd9eb37f47397afeaf163596c6b417e880b92/README.rst"
+          },
+          {
+            "path": ".github/pull_request_template.md",
+            "summary": "The checklist every pull request description carries: code quality, unit tests, documentation, and a changelog entry. The changelog item still describes a CHANGES folder of news fragments; the folder was removed and entries now go straight into CHANGES.rst.",
+            "url": "https://github.com/aio-libs/aiokafka/blob/b0dcd9eb37f47397afeaf163596c6b417e880b92/.github/pull_request_template.md"
+          }
+        ],
+        "instructions": [
+          "Keep the pull request description in the template's shape: a 'Changes' section with a short brief (and 'Fixes #N' when an issue exists) and the 'Checklist' with each box ticked or marked not applicable with a reason.",
+          "Run 'make lint' before submitting: ruff format --check and ruff check on aiokafka and tests, mypy on the formatted areas, and 'zizmor --pedantic .github/workflows' on the workflow files.",
+          "Workflow edits must pass zizmor in pedantic mode: pin every action by full commit hash with the version as a trailing comment, keep 'persist-credentials: false' on checkout, keep permissions minimal; existing exceptions use an inline '# zizmor: ignore[rule]' comment.",
+          "Run the unit tests the way CI does: 'make ci-test-unit' (add ISOLATED=1 when testing an installed wheel).",
+          "Record a user-visible change in CHANGES.rst, in the open release section at the top, as one full sentence under the matching heading (New features, Bugfixes, Breaking changes, Misc); the CHANGES fragment folder named by the template no longer exists.",
+          "For a change to publish.yml, which does not run on pull requests, show a successful run of the Publish workflow from a fork (workflow_dispatch) in the pull request description.",
+          "No sign-off, CLA or DCO is required; pull requests are squash-merged by the maintainer."
+        ],
+        "searched": [
+          "CONTRIBUTING.md",
+          "CONTRIBUTING.rst",
+          ".github/CONTRIBUTING.md",
+          ".github/CONTRIBUTING.rst",
+          "docs/contributing.rst",
+          "docs/contributing.md",
+          "docs/CONTRIBUTING.md",
+          "DEVELOPMENT.md",
+          "docs/DEVELOPMENT.md",
+          "README.rst (Running tests)",
+          "Makefile",
+          "docs/index.rst"
+        ],
+        "sources": [
+          {
+            "finding": "'Running tests' in README.rst is the only contributor documentation: Docker, 'sudo apt-get install -y libkrb5-dev krb5-user', 'make setup', 'make cov', FLAGS examples.",
+            "url": "https://github.com/aio-libs/aiokafka/blob/b0dcd9eb37f47397afeaf163596c6b417e880b92/README.rst"
+          },
+          {
+            "finding": "Defines the commands a contributor runs: make setup, format, lint (ruff format --check, ruff check, mypy, zizmor --pedantic .github/workflows), test, ci-test-unit, ci-test-all, check-readme.",
+            "url": "https://github.com/aio-libs/aiokafka/blob/b0dcd9eb37f47397afeaf163596c6b417e880b92/Makefile"
+          },
+          {
+            "finding": "The pull request template doubles as the contribution checklist (code quality, unit tests, documentation, changelog entry).",
+            "url": "https://github.com/aio-libs/aiokafka/blob/b0dcd9eb37f47397afeaf163596c6b417e880b92/.github/pull_request_template.md"
+          },
+          {
+            "finding": "Root listing at the base commit: no CONTRIBUTING.md, CONTRIBUTING.rst or DEVELOPMENT.md; docs/ holds only Sphinx user documentation.",
+            "url": "https://github.com/aio-libs/aiokafka/tree/b0dcd9eb37f47397afeaf163596c6b417e880b92"
+          }
+        ],
+        "status": "found"
+      },
+      "pull_request_template": {
+        "searched": [
+          "PULL_REQUEST_TEMPLATE.md",
+          "pull_request_template.md",
+          ".github/PULL_REQUEST_TEMPLATE.md",
+          ".github/pull_request_template.md",
+          ".github/PULL_REQUEST_TEMPLATE/",
+          "docs/PULL_REQUEST_TEMPLATE.md",
+          "docs/pull_request_template.md"
+        ],
+        "sources": [
+          {
+            "finding": "The only pull request template: sections 'Changes' and 'Checklist' with four checkboxes; the last asks for a news fragment in a CHANGES folder.",
+            "url": "https://github.com/aio-libs/aiokafka/blob/b0dcd9eb37f47397afeaf163596c6b417e880b92/.github/pull_request_template.md"
+          },
+          {
+            "finding": "Directory listing of .github at the base commit: ISSUE_TEMPLATE/, pull_request_template.md and workflows/ only; no PULL_REQUEST_TEMPLATE directory.",
+            "url": "https://github.com/aio-libs/aiokafka/tree/b0dcd9eb37f47397afeaf163596c6b417e880b92/.github"
+          },
+          {
+            "finding": "webknjaz notes the template asks for Towncrier fragments although the mechanism no longer exists; the template is known to be stale on that item.",
+            "url": "https://github.com/aio-libs/aiokafka/issues/1217"
+          },
+          {
+            "finding": "A merged PR by an aio-libs member answered the changelog item with 'N/A, the repository has no CHANGES/ folder anymore' for a CI-only change, and ods approved.",
+            "url": "https://github.com/aio-libs/aiokafka/pull/1218"
+          }
+        ],
+        "status": "found",
+        "templates": [
+          {
+            "checklist_items": [
+              "I think the code is well written",
+              "Unit tests for the changes exist",
+              "Documentation reflects the changes",
+              "Add a new news fragment into the `CHANGES` folder (name it `<issue_id>.<type>`, e.g. `588.bugfix`; if you don't have an `issue_id` change it to the pr id after creating the PR; type one of `.feature`, `.bugfix`, `.doc`, `.removal`, `.misc`; use full sentences with correct case and punctuation)"
+            ],
+            "content": "<!-- Thank you for your contribution! \nFeel free to change the template if you feel confused.\n-->\n### Changes\n\nFixes #<!-- Provide issue number if exists -->\n\n<!-- Please give a short brief about these changes. -->\n\n### Checklist\n\n- [ ] I think the code is well written\n- [ ] Unit tests for the changes exist\n- [ ] Documentation reflects the changes\n- [ ] Add a new news fragment into the `CHANGES` folder\n  * name it `<issue_id>.<type>` (e.g. `588.bugfix`)\n  * if you don't have an `issue_id` change it to the pr id after creating the PR\n  * ensure type is one of the following:\n    * `.feature`: Signifying a new feature.\n    * `.bugfix`: Signifying a bug fix.\n    * `.doc`: Signifying a documentation improvement.\n    * `.removal`: Signifying a deprecation or removal of public API.\n    * `.misc`: A ticket has been closed, but it is not of interest to users.\n  * Make sure to use full sentences with correct case and punctuation, for example: `Fix issue with non-ascii contents in doctest text files.`\n",
+            "path": ".github/pull_request_template.md",
+            "required_sections": [
+              "### Changes",
+              "### Checklist"
+            ],
+            "url": "https://github.com/aio-libs/aiokafka/blob/b0dcd9eb37f47397afeaf163596c6b417e880b92/.github/pull_request_template.md"
+          }
+        ]
+      },
+      "reviewers": {
+        "expectations": [
+          "Add the architecture the way the existing ones are written: one row in the package-wheel matrix and one test-wheels job copied from the nearest one, added to deploy.needs; do not restructure the workflow.",
+          "Prove the wheel works: link a successful run of the Publish workflow on a fork, with the riscv64 build and all five riscv64 test jobs green.",
+          "Test what every other wheel is tested with: install the built wheel and run 'make ci-test-unit ISOLATED=1' for Python 3.11 to 3.15.",
+          "Keep the pipeline fast: native runner, binary wheels for test dependencies; raising a pin for that purpose is acceptable when all platforms still pass.",
+          "Keep requirements-ci.txt and requirements-win-test.txt at the same versions when a pin changes.",
+          "Workflow files must pass 'zizmor --pedantic' ('make lint'): hash-pinned actions with version comments, persist-credentials: false.",
+          "Answer automated review comments with evidence from a real run and resolve the thread.",
+          "Describe the change in the template's 'Changes' and 'Checklist' sections and say plainly which checklist items do not apply."
+        ],
+        "paths": [
+          {
+            "codeowners": [],
+            "path": ".github/workflows/*",
+            "reviewers": [
+              {
+                "expectations": "A new architecture comes with its own wheel-test job and evidence that the built wheel was tested (a linked successful run of the Publish workflow on the contributor's fork). Follow the existing job layout instead of restructuring. Native runners, short pipelines.",
+                "login": "ods",
+                "review_urls": [
+                  "https://github.com/aio-libs/aiokafka/pull/757#issuecomment-868221440",
+                  "https://github.com/aio-libs/aiokafka/pull/1179#issuecomment-5552260931",
+                  "https://github.com/aio-libs/aiokafka/pull/1218#pullrequestreview-5940868142"
+                ],
+                "role": "Maintainer; merges and releases; author of most workflow changes"
+              },
+              {
+                "expectations": "Actions pinned by commit hash with the version in a comment, minimal permissions, persist-credentials: false, wheel tests in isolated mode, no redundant install lines.",
+                "login": "webknjaz",
+                "review_urls": [
+                  "https://github.com/aio-libs/aiokafka/pull/1183#pullrequestreview-5148498291",
+                  "https://github.com/aio-libs/aiokafka/pull/1183#discussion_r3963567069"
+                ],
+                "role": "aio-libs member; reviews CI and release tooling"
+              }
+            ]
+          },
+          {
+            "codeowners": [],
+            "path": "requirements-ci.txt",
+            "reviewers": [
+              {
+                "expectations": "Pins may be raised so that a target installs released wheels instead of building from source; requirements-ci.txt and requirements-win-test.txt are kept at the same versions, and every platform's jobs must still pass.",
+                "login": "ods",
+                "review_urls": [
+                  "https://github.com/aio-libs/aiokafka/pull/1179#issuecomment-5552260931",
+                  "https://github.com/aio-libs/aiokafka/pull/1196#issuecomment-6237227598"
+                ],
+                "role": "Maintainer; owns the requirement pins"
+              }
+            ]
+          },
+          {
+            "codeowners": [],
+            "path": "requirements-win-test.txt",
+            "reviewers": [
+              {
+                "expectations": "Pins may be raised so that a target installs released wheels instead of building from source; requirements-ci.txt and requirements-win-test.txt are kept at the same versions, and every platform's jobs must still pass.",
+                "login": "ods",
+                "review_urls": [
+                  "https://github.com/aio-libs/aiokafka/pull/1179#issuecomment-5552260931",
+                  "https://github.com/aio-libs/aiokafka/pull/1196#issuecomment-6237227598"
+                ],
+                "role": "Maintainer; owns the requirement pins"
+              }
+            ]
+          },
+          {
+            "codeowners": [],
+            "path": "CHANGES.rst",
+            "reviewers": [
+              {
+                "expectations": "User-visible changes get one full-sentence bullet in the open release section under the right heading, optionally with '(pr #N by @user)'; CI-only changes need none. New wheel targets have been listed as 'Build binary packages for ...' under New features.",
+                "login": "ods",
+                "review_urls": [
+                  "https://github.com/aio-libs/aiokafka/pull/1162#pullrequestreview-4390530024",
+                  "https://github.com/aio-libs/aiokafka/pull/1218#pullrequestreview-5940868142"
+                ],
+                "role": "Maintainer; edits CHANGES.rst at release time and merges PRs that add entries"
+              }
+            ]
+          }
+        ],
+        "searched": [
+          "CODEOWNERS",
+          ".github/CODEOWNERS",
+          "docs/CODEOWNERS",
+          "git log -- .github/workflows requirements-ci.txt requirements-win-test.txt CHANGES.rst",
+          "reviews and review threads of PRs 757, 839, 1029, 1140, 1162, 1179, 1180, 1183, 1184, 1196, 1203, 1216, 1218"
+        ],
+        "sources": [
+          {
+            "finding": "ods on a new wheel architecture: asks for test pipelines on that architecture and whether the produced wheel was tested.",
+            "url": "https://github.com/aio-libs/aiokafka/pull/757#issuecomment-868221440"
+          },
+          {
+            "finding": "ods on PR 1179: thanks the contributor, prefers native runners to QEMU, 'I see no problem updating the pins to make those jobs a bit faster'.",
+            "url": "https://github.com/aio-libs/aiokafka/pull/1179#issuecomment-5552260931"
+          },
+          {
+            "finding": "webknjaz approved PR 1183 (hash-pinned actions, minimal permissions, zizmor in lint): 'Seems fine overall'.",
+            "url": "https://github.com/aio-libs/aiokafka/pull/1183#pullrequestreview-5148498291"
+          },
+          {
+            "finding": "webknjaz on publish.yml wheel tests: 'Could also set Python in isolated mode..'; ods added ISOLATED=1.",
+            "url": "https://github.com/aio-libs/aiokafka/pull/1183#discussion_r3963567069"
+          },
+          {
+            "finding": "webknjaz on publish.yml: a 'pip install --upgrade pip setuptools' line 'is likely redundant, at least the setuptools bit'.",
+            "url": "https://github.com/aio-libs/aiokafka/pull/1183#discussion_r3963523027"
+          },
+          {
+            "finding": "ods approved a runner-label change in publish.yml whose description states the changelog and tests are not applicable to a CI-only change.",
+            "url": "https://github.com/aio-libs/aiokafka/pull/1218#pullrequestreview-5940868142"
+          },
+          {
+            "finding": "ods closed an outside Python 3.15 CI PR with 'Fixed in #1203', his own version that also updated the Windows cramjam pin an automated review had found missing.",
+            "url": "https://github.com/aio-libs/aiokafka/pull/1196#issuecomment-6237227598"
+          },
+          {
+            "finding": "ods approved PR 1162, whose squash commit 0ff6e71 added its own CHANGES.rst entry ending '(pr #1162 by @vmaurin)'.",
+            "url": "https://github.com/aio-libs/aiokafka/pull/1162#pullrequestreview-4390530024"
+          },
+          {
+            "finding": "Automated review threads are answered by the contributor with a link to a successful fork run and then resolved.",
+            "url": "https://github.com/aio-libs/aiokafka/pull/1179#discussion_r3927392454"
+          },
+          {
+            "finding": "No CODEOWNERS file in .github, the root or docs at the base commit.",
+            "url": "https://github.com/aio-libs/aiokafka/tree/b0dcd9eb37f47397afeaf163596c6b417e880b92/.github"
+          }
+        ],
+        "status": "found"
+      },
+      "series_requirements": [
+        {
+          "description": "The pull request template asks for a changelog entry; the CHANGES folder is gone, so the entry is one line in CHANGES.rst under 0.16.0.",
+          "id": "changelog-entry",
+          "paths": [
+            "CHANGES.rst"
+          ],
+          "source_url": "https://github.com/aio-libs/aiokafka/blob/b0dcd9eb37f47397afeaf163596c6b417e880b92/.github/pull_request_template.md"
+        }
+      ]
+    },
+    "contribution_id": "aio-libs--aiokafka/27",
+    "dependency_graph": {
+      "assessment": "The graph resolves aiokafka to its PyPI package identity. The identity node itself has no dependency edge (direct_dependencies, dependency_records and transitive_dependencies are empty), but the version node 0.15.0 has three dependsOn records: cramjam, gssapi and typing-extensions, and their transitive closure adds nothing. That matches pyproject.toml, with one loss of detail: the graph does not say that typing-extensions is a runtime dependency only below Python 3.12 and that cramjam and gssapi are optional extras (snappy, lz4, zstd, gssapi, all); it types all three as plain dependsOn. The graph does not model build requirements (setuptools>=77 and Cython>=3.0.5 in [build-system]), the zlib system library the extensions link, or the test requirements (requirements-ci.txt, requirements-win-test.txt); those come from the checkout and were audited on PyPI directly. Reverse edges: 10 package versions depend on aiokafka (faststream, faust-streaming, mlserver, safir, opentelemetry-instrumentation-aiokafka, asyncdb, broadcaster, omnibase-core, matrice-common, matrice-analytics). Files by architecture: x86_64 246, i686 140, aarch64 114 and none for riscv64, in agreement with PyPI. Of the three dependencies only cramjam has riscv64 files in the graph (14, the 2.13.0 and 2.14.0 wheels); typing-extensions is pure Python and gssapi publishes no Linux wheel for any architecture. The graph holds no distribution package for aiokafka (no python3-aiokafka node) and no upstreamRepository edge. No edge was added or inferred beyond these results.",
+      "canonical_project": "https://packagegraph.github.io/d/pkg/pypi/index/any/aiokafka",
+      "query": {
+        "arch_nodes": "SELECT DISTINCT ?a WHERE { ?f <https://purl.org/packagegraph/ontology/core#targetArchitecture> ?a } LIMIT 40",
+        "dependency_identities": "SELECT DISTINCT ?s ?n WHERE { ?s <https://purl.org/packagegraph/ontology/core#packageName> ?n ; <https://purl.org/packagegraph/ontology/core#partOfDistribution> <https://packagegraph.github.io/d/distro/pypi> . FILTER(?n IN (\"cramjam\",\"gssapi\",\"typing-extensions\",\"typing_extensions\",\"cython\",\"Cython\")) FILTER(!CONTAINS(SUBSTR(STR(?s), STRLEN(\"https://packagegraph.github.io/d/pkg/pypi/index/any/\")+1), \"/\")) } LIMIT 20",
+        "dependency_records": "SELECT ?d ?type ?target WHERE { <https://packagegraph.github.io/d/pkg/pypi/index/any/aiokafka> <https://purl.org/packagegraph/ontology/core#hasDependency> ?d . OPTIONAL{?d <https://purl.org/packagegraph/ontology/core#dependencyType> ?type} OPTIONAL{?d <https://purl.org/packagegraph/ontology/core#dependencyTarget> ?target} } LIMIT 100",
+        "dependency_riscv64_files": "SELECT ?pkg (COUNT(?f) AS ?n) WHERE { VALUES ?pkg { <https://packagegraph.github.io/d/pkg/pypi/index/any/cramjam> <https://packagegraph.github.io/d/pkg/pypi/index/any/gssapi> <https://packagegraph.github.io/d/pkg/pypi/index/any/typing-extensions> } ?f <https://purl.org/packagegraph/ontology/core#isVersionOf> ?pkg ; <https://purl.org/packagegraph/ontology/core#targetArchitecture> <https://packagegraph.github.io/d/arch/riscv64> } GROUP BY ?pkg",
+        "direct_dependencies": "SELECT DISTINCT ?o WHERE { <https://packagegraph.github.io/d/pkg/pypi/index/any/aiokafka> <https://purl.org/packagegraph/ontology/core#directlyDependsOn> ?o } LIMIT 100",
+        "distribution_packages": "SELECT DISTINCT ?s ?n WHERE { ?s <https://purl.org/packagegraph/ontology/core#packageName> ?n . FILTER(?n IN (\"python3-aiokafka\",\"python-aiokafka\",\"cramjam\",\"python3-cramjam\",\"python3-gssapi\",\"zlib1g-dev\")) } LIMIT 40",
+        "distro_aiokafka": "SELECT DISTINCT ?s WHERE { ?s <https://purl.org/packagegraph/ontology/core#packageName> ?n . FILTER(?n IN (\"python3-aiokafka\",\"python-aiokafka\")) } LIMIT 20",
+        "files_by_architecture": "SELECT ?a (COUNT(?f) AS ?n) WHERE { ?f <https://purl.org/packagegraph/ontology/core#isVersionOf> <https://packagegraph.github.io/d/pkg/pypi/index/any/aiokafka> ; <https://purl.org/packagegraph/ontology/core#targetArchitecture> ?a } GROUP BY ?a",
+        "package_properties": "SELECT ?p ?o WHERE { <https://packagegraph.github.io/d/pkg/pypi/index/any/aiokafka> ?p ?o . FILTER(?p NOT IN (<https://purl.org/packagegraph/ontology/core#hasVersion>, <https://purl.org/packagegraph/ontology/core#hasPackage>)) } LIMIT 60",
+        "resolve": "SELECT ?s ?p ?o WHERE { ?s ?p ?o . FILTER(CONTAINS(LCASE(STR(?s)), \"aiokafka\")) } LIMIT 200",
+        "reverse_dependencies": "SELECT DISTINCT ?s WHERE { ?s <https://purl.org/packagegraph/ontology/core#directlyDependsOn> <https://packagegraph.github.io/d/pkg/pypi/index/any/aiokafka> } LIMIT 300",
+        "reverse_dependency_count": "SELECT (COUNT(DISTINCT ?s) AS ?n) WHERE { ?s <https://purl.org/packagegraph/ontology/core#directlyDependsOn> <https://packagegraph.github.io/d/pkg/pypi/index/any/aiokafka> }",
+        "riscv64_files": "SELECT ?f WHERE { ?f <https://purl.org/packagegraph/ontology/core#isVersionOf> <https://packagegraph.github.io/d/pkg/pypi/index/any/aiokafka> ; <https://purl.org/packagegraph/ontology/core#targetArchitecture> ?a . FILTER(CONTAINS(STR(?a),\"riscv\")) } LIMIT 50",
+        "transitive_dependencies": "SELECT DISTINCT ?o WHERE { <https://packagegraph.github.io/d/pkg/pypi/index/any/aiokafka> <https://purl.org/packagegraph/ontology/core#directlyDependsOn>+ ?o } LIMIT 200",
+        "version_0_15_0": "SELECT ?p ?o WHERE { <https://packagegraph.github.io/d/pkg/pypi/index/any/aiokafka/0.15.0> ?p ?o . FILTER(?p != <https://purl.org/packagegraph/ontology/core#producedBinary>) } LIMIT 40",
+        "version_0_15_0_dependency_records": "SELECT ?d ?p ?o WHERE { <https://packagegraph.github.io/d/pkg/pypi/index/any/aiokafka/0.15.0> <https://purl.org/packagegraph/ontology/core#hasDependency> ?d . ?d ?p ?o } LIMIT 60",
+        "version_0_15_0_transitive": "SELECT DISTINCT ?o WHERE { <https://packagegraph.github.io/d/pkg/pypi/index/any/aiokafka/0.15.0> <https://purl.org/packagegraph/ontology/core#directlyDependsOn>+ ?o } LIMIT 100",
+        "version_level_dependencies": "SELECT DISTINCT ?v ?p ?o WHERE { ?v <https://purl.org/packagegraph/ontology/core#isVersionOf> <https://packagegraph.github.io/d/pkg/pypi/index/any/aiokafka> ; ?p ?o . FILTER(?p IN (<https://purl.org/packagegraph/ontology/core#directlyDependsOn>, <https://purl.org/packagegraph/ontology/core#hasDependency>, <https://purl.org/packagegraph/ontology/core#upstreamRepository>)) } LIMIT 80"
+      },
+      "result": {
+        "arch_nodes": [
+          {
+            "a": "https://packagegraph.github.io/d/arch/ppc64"
+          },
+          {
+            "a": "https://packagegraph.github.io/d/arch/s390x"
+          },
+          {
+            "a": "https://packagegraph.github.io/d/arch/amd64"
+          },
+          {
+            "a": "https://packagegraph.github.io/d/arch/aarch64"
+          },
+          {
+            "a": "https://packagegraph.github.io/d/arch/ppc64le"
+          },
+          {
+            "a": "https://packagegraph.github.io/d/arch/ia64"
+          },
+          {
+            "a": "https://packagegraph.github.io/d/arch/i686"
+          },
+          {
+            "a": "https://packagegraph.github.io/d/arch/riscv64"
+          },
+          {
+            "a": "https://packagegraph.github.io/d/arch/ppc"
+          },
+          {
+            "a": "https://packagegraph.github.io/d/arch/armv7l"
+          },
+          {
+            "a": "https://packagegraph.github.io/d/arch/armv6l"
+          },
+          {
+            "a": "https://packagegraph.github.io/d/arch/x86_64"
+          },
+          {
+            "a": "https://packagegraph.github.io/d/arch/arm64"
+          }
+        ],
+        "dependency_identities": [],
+        "dependency_records": [],
+        "dependency_riscv64_files": [
+          {
+            "n": "14",
+            "pkg": "https://packagegraph.github.io/d/pkg/pypi/index/any/cramjam"
+          }
+        ],
+        "direct_dependencies": [],
+        "distribution_packages": {
+          "note": "all 40 returned rows (LIMIT 40) are PyPI cramjam version nodes; no python3-aiokafka, python-aiokafka, python3-cramjam, python3-gssapi or zlib1g-dev node was returned within the limit",
+          "rows": 40,
+          "sample": [
+            {
+              "n": "cramjam",
+              "s": "https://packagegraph.github.io/d/pkg/pypi/index/any/cramjam/2.6.0"
+            },
+            {
+              "n": "cramjam",
+              "s": "https://packagegraph.github.io/d/pkg/pypi/index/any/cramjam/2.13.0"
+            },
+            {
+              "n": "cramjam",
+              "s": "https://packagegraph.github.io/d/pkg/pypi/index/any/cramjam/2.10.0rc1"
+            }
+          ]
+        },
+        "distro_aiokafka": [],
+        "files_by_architecture": [
+          {
+            "a": "https://packagegraph.github.io/d/arch/aarch64",
+            "n": "114"
+          },
+          {
+            "a": "https://packagegraph.github.io/d/arch/i686",
+            "n": "140"
+          },
+          {
+            "a": "https://packagegraph.github.io/d/arch/x86_64",
+            "n": "246"
+          }
+        ],
+        "package_properties": [
+          {
+            "o": "https://purl.org/packagegraph/ontology/core#PackageIdentity",
+            "p": "http://www.w3.org/1999/02/22-rdf-syntax-ns#type"
+          },
+          {
+            "o": "https://packagegraph.github.io/d/pkg/pypi/index/any/asyncdb/2.16.4",
+            "p": "https://purl.org/packagegraph/ontology/core#isDirectDependencyOf"
+          },
+          {
+            "o": "https://packagegraph.github.io/d/pkg/pypi/index/any/matrice-common/1.0.0",
+            "p": "https://purl.org/packagegraph/ontology/core#isDirectDependencyOf"
+          },
+          {
+            "o": "https://packagegraph.github.io/d/pkg/pypi/index/any/safir/15.2.3",
+            "p": "https://purl.org/packagegraph/ontology/core#isDirectDependencyOf"
+          },
+          {
+            "o": "https://packagegraph.github.io/d/pkg/pypi/index/any/mlserver/1.7.1",
+            "p": "https://purl.org/packagegraph/ontology/core#isDirectDependencyOf"
+          },
+          {
+            "o": "https://packagegraph.github.io/d/pkg/pypi/index/any/omnibase-core/0.47.84",
+            "p": "https://purl.org/packagegraph/ontology/core#isDirectDependencyOf"
+          },
+          {
+            "o": "https://packagegraph.github.io/d/pkg/pypi/index/any/faststream/0.7.9",
+            "p": "https://purl.org/packagegraph/ontology/core#isDirectDependencyOf"
+          },
+          {
+            "o": "https://packagegraph.github.io/d/pkg/pypi/index/any/opentelemetry-instrumentation-aiokafka/0.66b3",
+            "p": "https://purl.org/packagegraph/ontology/core#isDirectDependencyOf"
+          },
+          {
+            "o": "https://packagegraph.github.io/d/pkg/pypi/index/any/broadcaster/0.3.1",
+            "p": "https://purl.org/packagegraph/ontology/core#isDirectDependencyOf"
+          },
+          {
+            "o": "https://packagegraph.github.io/d/pkg/pypi/index/any/faust-streaming/0.15.5",
+            "p": "https://purl.org/packagegraph/ontology/core#isDirectDependencyOf"
+          },
+          {
+            "o": "https://packagegraph.github.io/d/pkg/pypi/index/any/matrice-analytics/0.24.0",
+            "p": "https://purl.org/packagegraph/ontology/core#isDirectDependencyOf"
+          },
+          {
+            "o": "aiokafka",
+            "p": "https://purl.org/packagegraph/ontology/core#identityName"
+          },
+          {
+            "o": "aiokafka Package Identity",
+            "p": "http://www.w3.org/2000/01/rdf-schema#label"
+          }
+        ],
+        "resolve": {
+          "note": "200 rows (the limit), all under https://packagegraph.github.io/d/{pkg,file,ver}/pypi/index/.../aiokafka: version nodes 0.0.1 to 0.15.0, wheel and sdist file nodes with targetArchitecture x86_64, i686 or aarch64 and their PyPI download URLs. The package identity is https://packagegraph.github.io/d/pkg/pypi/index/any/aiokafka.",
+          "rows": 200
+        },
+        "reverse_dependencies": [
+          {
+            "s": "https://packagegraph.github.io/d/pkg/pypi/index/any/asyncdb/2.16.4"
+          },
+          {
+            "s": "https://packagegraph.github.io/d/pkg/pypi/index/any/matrice-common/1.0.0"
+          },
+          {
+            "s": "https://packagegraph.github.io/d/pkg/pypi/index/any/safir/15.2.3"
+          },
+          {
+            "s": "https://packagegraph.github.io/d/pkg/pypi/index/any/mlserver/1.7.1"
+          },
+          {
+            "s": "https://packagegraph.github.io/d/pkg/pypi/index/any/omnibase-core/0.47.84"
+          },
+          {
+            "s": "https://packagegraph.github.io/d/pkg/pypi/index/any/faststream/0.7.9"
+          },
+          {
+            "s": "https://packagegraph.github.io/d/pkg/pypi/index/any/opentelemetry-instrumentation-aiokafka/0.66b3"
+          },
+          {
+            "s": "https://packagegraph.github.io/d/pkg/pypi/index/any/broadcaster/0.3.1"
+          },
+          {
+            "s": "https://packagegraph.github.io/d/pkg/pypi/index/any/faust-streaming/0.15.5"
+          },
+          {
+            "s": "https://packagegraph.github.io/d/pkg/pypi/index/any/matrice-analytics/0.24.0"
+          }
+        ],
+        "reverse_dependency_count": [
+          {
+            "n": "10"
+          }
+        ],
+        "riscv64_files": [],
+        "transitive_dependencies": [],
+        "version_0_15_0": [
+          {
+            "o": "https://packagegraph.github.io/d/ver/pypi/index/aiokafka/0.15.0",
+            "p": "https://purl.org/packagegraph/ontology/core#hasVersion"
+          },
+          {
+            "o": ">=3.11",
+            "p": "https://purl.org/packagegraph/ontology/pypi#requiresPython"
+          },
+          {
+            "o": "Kafka integration with asyncio",
+            "p": "https://purl.org/packagegraph/ontology/core#description"
+          },
+          {
+            "o": "https://packagegraph.github.io/d/distro/pypi",
+            "p": "https://purl.org/packagegraph/ontology/core#partOfDistribution"
+          },
+          {
+            "o": "https://purl.org/packagegraph/ontology/core#Package",
+            "p": "http://www.w3.org/1999/02/22-rdf-syntax-ns#type"
+          },
+          {
+            "o": "https://purl.org/packagegraph/ontology/pypi#PythonPackage",
+            "p": "http://www.w3.org/1999/02/22-rdf-syntax-ns#type"
+          },
+          {
+            "o": "aiokafka",
+            "p": "https://purl.org/packagegraph/ontology/core#packageName"
+          },
+          {
+            "o": "https://packagegraph.github.io/d/pkg/pypi/index/any/aiokafka",
+            "p": "https://purl.org/packagegraph/ontology/core#isVersionOf"
+          },
+          {
+            "o": "b551104cee496814710268bc6a75e68d",
+            "p": "https://purl.org/packagegraph/ontology/core#hasDependency"
+          },
+          {
+            "o": "c582deb431119325d35cbda745e11d00",
+            "p": "https://purl.org/packagegraph/ontology/core#hasDependency"
+          },
+          {
+            "o": "fa685cae8a39df44975b37a650c7bf62",
+            "p": "https://purl.org/packagegraph/ontology/core#hasDependency"
+          },
+          {
+            "o": "false",
+            "p": "https://purl.org/packagegraph/ontology/pypi#yanked"
+          },
+          {
+            "o": "https://packagegraph.github.io/d/pkg/pypi/index/any/cramjam",
+            "p": "https://purl.org/packagegraph/ontology/core#directlyDependsOn"
+          },
+          {
+            "o": "https://packagegraph.github.io/d/pkg/pypi/index/any/gssapi",
+            "p": "https://purl.org/packagegraph/ontology/core#directlyDependsOn"
+          },
+          {
+            "o": "https://packagegraph.github.io/d/pkg/pypi/index/any/typing-extensions",
+            "p": "https://purl.org/packagegraph/ontology/core#directlyDependsOn"
+          }
+        ],
+        "version_0_15_0_dependency_records": [
+          {
+            "d": "b551104cee496814710268bc6a75e68d",
+            "o": "https://purl.org/packagegraph/ontology/core#Dependency",
+            "p": "http://www.w3.org/1999/02/22-rdf-syntax-ns#type"
+          },
+          {
+            "d": "b551104cee496814710268bc6a75e68d",
+            "o": "https://purl.org/packagegraph/ontology/core#dependsOn",
+            "p": "https://purl.org/packagegraph/ontology/core#dependencyType"
+          },
+          {
+            "d": "b551104cee496814710268bc6a75e68d",
+            "o": "https://packagegraph.github.io/d/pkg/pypi/index/any/cramjam",
+            "p": "https://purl.org/packagegraph/ontology/core#dependencyTarget"
+          },
+          {
+            "d": "c582deb431119325d35cbda745e11d00",
+            "o": "https://purl.org/packagegraph/ontology/core#Dependency",
+            "p": "http://www.w3.org/1999/02/22-rdf-syntax-ns#type"
+          },
+          {
+            "d": "c582deb431119325d35cbda745e11d00",
+            "o": "https://purl.org/packagegraph/ontology/core#dependsOn",
+            "p": "https://purl.org/packagegraph/ontology/core#dependencyType"
+          },
+          {
+            "d": "c582deb431119325d35cbda745e11d00",
+            "o": "https://packagegraph.github.io/d/pkg/pypi/index/any/gssapi",
+            "p": "https://purl.org/packagegraph/ontology/core#dependencyTarget"
+          },
+          {
+            "d": "fa685cae8a39df44975b37a650c7bf62",
+            "o": "https://purl.org/packagegraph/ontology/core#Dependency",
+            "p": "http://www.w3.org/1999/02/22-rdf-syntax-ns#type"
+          },
+          {
+            "d": "fa685cae8a39df44975b37a650c7bf62",
+            "o": "https://purl.org/packagegraph/ontology/core#dependsOn",
+            "p": "https://purl.org/packagegraph/ontology/core#dependencyType"
+          },
+          {
+            "d": "fa685cae8a39df44975b37a650c7bf62",
+            "o": "https://packagegraph.github.io/d/pkg/pypi/index/any/typing-extensions",
+            "p": "https://purl.org/packagegraph/ontology/core#dependencyTarget"
+          }
+        ],
+        "version_0_15_0_transitive": [
+          {
+            "o": "https://packagegraph.github.io/d/pkg/pypi/index/any/cramjam"
+          },
+          {
+            "o": "https://packagegraph.github.io/d/pkg/pypi/index/any/typing-extensions"
+          },
+          {
+            "o": "https://packagegraph.github.io/d/pkg/pypi/index/any/gssapi"
+          }
+        ],
+        "version_level_dependencies": [
+          {
+            "o": "b551104cee496814710268bc6a75e68d",
+            "p": "https://purl.org/packagegraph/ontology/core#hasDependency",
+            "v": "https://packagegraph.github.io/d/pkg/pypi/index/any/aiokafka/0.15.0"
+          },
+          {
+            "o": "c582deb431119325d35cbda745e11d00",
+            "p": "https://purl.org/packagegraph/ontology/core#hasDependency",
+            "v": "https://packagegraph.github.io/d/pkg/pypi/index/any/aiokafka/0.15.0"
+          },
+          {
+            "o": "fa685cae8a39df44975b37a650c7bf62",
+            "p": "https://purl.org/packagegraph/ontology/core#hasDependency",
+            "v": "https://packagegraph.github.io/d/pkg/pypi/index/any/aiokafka/0.15.0"
+          },
+          {
+            "o": "https://packagegraph.github.io/d/pkg/pypi/index/any/cramjam",
+            "p": "https://purl.org/packagegraph/ontology/core#directlyDependsOn",
+            "v": "https://packagegraph.github.io/d/pkg/pypi/index/any/aiokafka/0.15.0"
+          },
+          {
+            "o": "https://packagegraph.github.io/d/pkg/pypi/index/any/gssapi",
+            "p": "https://purl.org/packagegraph/ontology/core#directlyDependsOn",
+            "v": "https://packagegraph.github.io/d/pkg/pypi/index/any/aiokafka/0.15.0"
+          },
+          {
+            "o": "https://packagegraph.github.io/d/pkg/pypi/index/any/typing-extensions",
+            "p": "https://purl.org/packagegraph/ontology/core#directlyDependsOn",
+            "v": "https://packagegraph.github.io/d/pkg/pypi/index/any/aiokafka/0.15.0"
+          }
+        ]
+      },
+      "success": true,
+      "tool": "project_graph_query"
+    },
+    "ecosystem_report": {
+      "status": "absent"
+    },
+    "expected_revision": 0,
+    "highlights": [
+      "aiokafka is an asyncio Kafka client with optional Cython extensions, released only on PyPI.",
+      "PyPI has no riscv64 wheel of aiokafka 0.15.0; the source builds and passes unit tests on riscv64 unpatched.",
+      "Upstream has no riscv64 issue or PR; aarch64 and Windows ARM64 were accepted as a native row plus a test job.",
+      "Decision: develop. Add an ubuntu-24.04-riscv row and a riscv64 wheel-test job to publish.yml.",
+      "Raise the cramjam test pin to a version with riscv64 wheels, and add one CHANGES.rst line.",
+      "Risk: aio-libs must install the RISE runners app; a sibling PR asking for it is unanswered."
+    ],
+    "history": [
+      {
+        "decision": "Sibling aio-libs project, not aiokafka: native riscv64 wheel jobs on ubuntu-24.04-riscv proposed on 2026-09-17; no maintainer has answered. The only comment is an automated review asking how wheels built on an external runner are verified before publication. Recorded because the same organization owns aiokafka and has not yet stated a position on RISE runners.",
+        "outcome": "open",
+        "review_urls": [
+          "https://github.com/aio-libs/frozenlist/pull/852#pullrequestreview-5240572917"
+        ],
+        "reviewers": [],
+        "url": "https://github.com/aio-libs/frozenlist/pull/852"
+      },
+      {
+        "decision": "Sibling aio-libs project: riscv64 wheels added to the QEMU matrix and merged on 2026-05-06. webknjaz asked for a packaging (not feature) changelog note and credit for the earlier duplicate PRs, then approved. Shows aio-libs accepts shipping riscv64 wheels.",
+        "outcome": "accepted",
+        "review_urls": [
+          "https://github.com/aio-libs/frozenlist/pull/741#pullrequestreview-4236690764",
+          "https://github.com/aio-libs/frozenlist/pull/741#discussion_r3189134698"
+        ],
+        "reviewers": [
+          "webknjaz"
+        ],
+        "url": "https://github.com/aio-libs/frozenlist/pull/741"
+      },
+      {
+        "decision": "Sibling aio-libs project: a duplicate riscv64 QEMU matrix PR, closed by its author in favour of PR 741, which was opened first.",
+        "outcome": "superseded",
+        "review_urls": [],
+        "reviewers": [],
+        "url": "https://github.com/aio-libs/frozenlist/pull/745"
+      },
+      {
+        "decision": "Sibling aio-libs project: tests for the emulated riscv64 wheels were switched off after a release run hit its 60 minute timeout, because 'There is no native riscv64 runner'. bdraco added that he was tempted to drop the riscv64 wheels. Emulation cost is the organization's main complaint about riscv64.",
+        "outcome": "accepted",
+        "review_urls": [
+          "https://github.com/aio-libs/yarl/pull/1906#issuecomment-5685745198"
+        ],
+        "reviewers": [
+          "bdraco"
+        ],
+        "url": "https://github.com/aio-libs/yarl/pull/1906"
+      }
+    ],
+    "maintainers": [
+      {
+        "name": "Denis Otkidach (ods)",
+        "role": "Active maintainer and release owner of aiokafka: collaborator, author of 64 of the last 100 commits and of most workflow changes, merges pull requests and creates every GitHub release, which triggers the PyPI publication.",
+        "sources": [
+          "https://github.com/aio-libs/aiokafka/pull/1179#issuecomment-5552260931",
+          "https://github.com/aio-libs/aiokafka/pull/1180",
+          "https://github.com/aio-libs/aiokafka/releases/tag/v0.15.0",
+          "https://github.com/aio-libs/aiokafka/pull/757#issuecomment-868221440"
+        ]
+      },
+      {
+        "name": "Sviatoslav Sydorenko (webknjaz)",
+        "role": "aio-libs organization member who maintains CI and release tooling across the organization; set up trusted publishing for aiokafka (PR 1030), reviewed and approved the action pinning (PR 1183), moved the macOS runners (PR 1218) and opened the community-files issue 1217.",
+        "sources": [
+          "https://github.com/aio-libs/aiokafka/pull/1183#pullrequestreview-5148498291",
+          "https://github.com/aio-libs/aiokafka/pull/1218",
+          "https://github.com/aio-libs/aiokafka/issues/1217"
+        ]
+      }
+    ],
+    "project": {
+      "build_and_test": "Build: 'python -m build --sdist' and cibuildwheel (CIBW_BUILD cp311 to cp315, musllinux skipped, 'yum install -y zlib-devel' before build on Linux) in the package-source and package-wheel jobs of .github/workflows/publish.yml. Wheel tests: the test-wheels-* jobs of the same workflow install the wheel and run 'make ci-test-unit ISOLATED=1' (pytest with coverage, broker tests skip themselves without --docker-image). Development CI: .github/workflows/tests.yml runs 'pip install -e .', 'make ci-test-unit' or 'make ci-test-all' with Kafka docker images, 'make lint' (ruff, mypy, zizmor --pedantic), 'make check-readme' and the Sphinx docs.",
+      "build_systems": [
+        "setuptools (PEP 517, setup.py for extensions)",
+        "Cython",
+        "cibuildwheel",
+        "make"
+      ],
+      "languages": [
+        "Python",
+        "Cython",
+        "C"
+      ],
+      "release_channels": [
+        {
+          "evidence": "aiokafka 0.15.0 has 35 wheels (macOS x86_64 and arm64, manylinux_2_28 x86_64 and aarch64, win32, win_amd64, win_arm64, cp311 to cp315) and an sdist; no file name contains riscv64.",
+          "kind": "pypi",
+          "name": "aiokafka",
+          "riscv64": "absent",
+          "url": "https://pypi.org/project/aiokafka/"
+        },
+        {
+          "evidence": "Releases carry notes only and trigger publish.yml; the wheels are uploaded to PyPI, not attached as release assets.",
+          "kind": "github_release",
+          "name": "aio-libs/aiokafka releases",
+          "riscv64": "not_applicable",
+          "url": "https://github.com/aio-libs/aiokafka/releases"
+        }
+      ],
+      "riscv64_toolchain": "CPython lists riscv64 Linux as a tier 3 platform (PEP 11, August 2026). manylinux_2_39 riscv64 images exist and cibuildwheel supports riscv64 since 3.1 (4.3.5 is current); PyPI accepts manylinux riscv64 wheels, as cramjam's show. Cython and setuptools are pure Python. GCC in the manylinux image compiles the extensions unchanged, as the RISE index wheels of 0.15.0 for cp311 to cp315 show. actions/python-versions has no riscv64 builds; the ubuntu-24.04-riscv runner image pre-installs CPython 3.10 to 3.15 in the tool cache, and setup-python v7.1.0 added a mirror input for other versions."
+    },
+    "proposal": {
+      "admission_class": "configuration_integration",
+      "allowed_paths": [
+        ".github/workflows/*",
+        "requirements-ci.txt",
+        "requirements-win-test.txt",
+        "CHANGES.rst"
+      ],
+      "architecture_precedent": "Dedicated native runner rows per architecture, not a shared ubuntu-latest host with an architecture list: 'os: ubuntu-latest, arch: x86_64' and 'os: ubuntu-24.04-arm, arch: aarch64' in package-wheel, with test-wheels-linux and test-wheels-aarch64-linux as their test jobs. QEMU was used for aarch64 from PR 839 until ods replaced it with the native runner in PR 1180. The riscv64 entry follows the aarch64 row and job with the native label ubuntu-24.04-riscv.",
+      "build_and_dependencies": "setuptools.build_meta with setuptools>=77 and Cython>=3.0.5 (both pure wheels on PyPI); four optional Cython/C extensions linked against zlib (yum install -y zlib-devel in the manylinux image); pure-Python fallback when a build fails. Runtime: typing-extensions below Python 3.12 only; extras cramjam and gssapi. Wheel-test dependencies on riscv64 from public PyPI: pytest 9.0.2, pytest-cov 7.0.0 (coverage has riscv64 wheels), pytest-asyncio 1.3.0, pytest-mock 3.15.1, docker 7.1.0, ruff 0.16.6 (riscv64 wheel), mypy 1.19.0 (pure, librt has riscv64 wheels) are all binary; cramjam==2.12.1 is sdist-only on riscv64 (2.13.0 and 2.14.0 have cp311 to cp315 riscv64 wheels). The RISE index has cramjam 2.12.1 for cp312, cp313 and cp314 only, so PIP_EXTRA_INDEX_URL=https://pypi.riseproject.dev/simple with PIP_PREFER_BINARY=true would not cover cp311 and cp315 and is not proposed; if a worker used it anyway it belongs in the env of the riscv64 test job's install step (pip only, no uv). The full requirements-ci.txt additionally needs zizmor 0.10.0, gssapi 1.10.1, cryptography and cffi from source on riscv64 and should not be installed there.",
+      "contribution_rules": "No CONTRIBUTING, CODEOWNERS, CLA or DCO. A pull request template with 'Changes' and 'Checklist' sections; its changelog item names a CHANGES folder that no longer exists, and current practice is a line in CHANGES.rst. PRs are squash-merged with the PR title plus '(#number)'; titles are short, capitalized, imperative, without prefix or period. Workflow edits must pass 'make lint', which runs zizmor --pedantic: actions pinned by full commit hash with a version comment, persist-credentials: false on checkout.",
+      "decision": "develop",
+      "existing_riscv64_work": "None in aio-libs/aiokafka: no issue, PR, commit or workflow line mentions riscv64. Downstream, riseproject-dev/python-wheels builds and tests riscv64 wheels from unpatched tags. In sibling aio-libs projects riscv64 wheels ship under QEMU (frozenlist 741, yarl 1625) and a native-runner PR (frozenlist 852) is open and unanswered.",
+      "fork_guards": "None. No job is conditioned on github.repository. deploy has 'if: github.event_name == release' and the pypi environment, so a workflow_dispatch run on the fork builds and tests without publishing. tests.yml runs on pushes to every branch of a fork. The ubuntu-24.04-riscv jobs are served only where the RISE RISC-V Runners app is installed (fork organization for validation, aio-libs for upstream).",
+      "options": "1. Recommended: native row and test job on ubuntu-24.04-riscv, reduced test requirements (requirements-win-test.txt) with cramjam raised to a version that has riscv64 wheels, CHANGES.rst line. 2. Same jobs but keep every pin and compile cramjam in the test job (slower, no requirements change). 3. QEMU on ubuntu-latest with CIBW_ARCHS_LINUX=riscv64: not recommended, it reverses PR 1180 and the wheel tests would have to move into cibuildwheel, away from the project's test-job pattern. 4. If the maintainers do not want a third-party runner in the release path, the fallback to offer in review is option 3 with tests skipped, as yarl does.",
+      "path_coverage": [
+        {
+          "area": "build",
+          "assessment": "The package-wheel matrix in publish.yml needs one riscv64 row next to the aarch64 one (os: ubuntu-24.04-riscv, arch: riscv64); CIBW_ARCHS_LINUX, CIBW_BUILD (cp311 to cp315), the musllinux skip and the zlib-devel before-build line apply unchanged, as the downstream recipe shows. setup.py and pyproject.toml have no architecture condition and need no change. If the pinned setup-python v6.3.0 does not find Python in the runner's tool cache, the same file changes (newer setup-python with the mirror input for the riscv64 jobs).",
+          "paths": [
+            ".github/workflows/publish.yml"
+          ]
+        },
+        {
+          "area": "test",
+          "assessment": "publish.yml needs a test-wheels-riscv64-linux job modelled on test-wheels-aarch64-linux (download dist-ubuntu-24.04-riscv-riscv64, install the cpXY manylinux*_riscv64 wheel, 'make ci-test-unit ISOLATED=1'). The test dependencies are the open point: the pinned cramjam==2.12.1 has no riscv64 wheel on PyPI, so either the cramjam pin moves to 2.13.0 or newer in both requirements files (they are kept in step) or the job compiles it. tests.yml has no per-architecture rows and no precedent for one, so it is not expected to change; tests/ and the Makefile are architecture-neutral.",
+          "paths": [
+            ".github/workflows/publish.yml",
+            "requirements-ci.txt",
+            "requirements-win-test.txt"
+          ]
+        },
+        {
+          "area": "release",
+          "assessment": "The deploy job's needs list must name the new riscv64 test job so a release waits for it; deploy already downloads every dist-* artifact with merge-multiple, so the riscv64 wheels are published with no further change. There is no other release script or repository; PyPI accepts manylinux_2_39 riscv64 wheels.",
+          "paths": [
+            ".github/workflows/publish.yml"
+          ]
+        },
+        {
+          "area": "packaging",
+          "assessment": "No change. pyproject.toml metadata is architecture-neutral ('Operating System :: OS Independent'), there is no cibuildwheel table in pyproject.toml, MANIFEST.in and setup.py carry no architecture list, and cibuildwheel's default manylinux image for riscv64 (manylinux_2_39) needs no override.",
+          "paths": []
+        },
+        {
+          "area": "documentation",
+          "assessment": "CHANGES.rst gets one line in the open 0.16.0 section, following 'Build binary packages for Python 3.15' and 'Build mac x86_64 wheels (pr #1029)'. README.rst and docs/ list no platforms or wheels and need nothing.",
+          "paths": [
+            "CHANGES.rst"
+          ]
+        },
+        {
+          "area": "native_sources",
+          "assessment": "No change. aiokafka/record/_crecords/crc32c.c compiles its SSE 4.2 path only under WITH_CRC32C_HW, which nothing defines, so every architecture uses the portable table code; hton.pxd uses htonl/ntohl from arpa/inet.h; the .pyx files have no architecture switch. The RISE index wheels were built from unpatched 0.15.0 and passed the unit tests on riscv64.",
+          "paths": []
+        }
+      ],
+      "rationale": "aiokafka releases only through PyPI, and 0.15.0 (2026-10-28) has 35 wheels for x86_64, aarch64 and arm64 targets but none for riscv64, so this is neither a close nor a park: a small patch to the project's own release workflow adds the wheels. The source needs nothing: the four Cython extensions and crc32c.c have no architecture-specific code, and the RISE index already carries unpatched 0.15.0 riscv64 wheels for cp311 to cp315 that passed the unit tests. Upstream's topology is one native runner row per Linux architecture (ubuntu-latest for x86_64, ubuntu-24.04-arm for aarch64); the maintainer removed QEMU in PR 1180 because emulated jobs made the pipeline 'annoyingly slow'. riscv64 therefore goes in as a native row on ubuntu-24.04-riscv, not as an emulated entry: (1) a package-wheel matrix row 'os: ubuntu-24.04-riscv, arch: riscv64'; (2) a test-wheels-riscv64-linux job copied from test-wheels-aarch64-linux; (3) that job in deploy.needs; (4) one line in CHANGES.rst. This is the shape ods accepted for aarch64 (PR 839, after asking in PR 757 for a test pipeline and a tested wheel) and for Windows ARM64 (PR 1179). Two details need care and are why the scope is wider than the workflow file. First, the aarch64 test job installs requirements-ci.txt, which on riscv64 would compile zizmor 0.10.0, cramjam 2.12.1, cryptography and cffi from source; the unit tests need only the reduced set that the Windows jobs already use (requirements-win-test.txt), and of that set only cramjam==2.12.1 lacks a riscv64 wheel, while 2.13.0 and 2.14.0 have one for every interpreter. Recommended: install requirements-win-test.txt in the riscv64 job and raise the cramjam pin in both requirements files (ods: 'I see no problem updating the pins to make those jobs a bit faster'; he did exactly that for Python 3.15 in PR 1203), after checking that the hardcoded CRC tests still pass with the new cramjam (issue 1124); the fallback is to keep the pin and let the job build cramjam with the Rust toolchain on the runner. The RISE index is not needed and would not suffice (it has cramjam 2.12.1 only for cp312 to cp314). Second, the pinned actions/setup-python v6.3.0 has no riscv64 downloads; the runner image pre-fills the tool cache with CPython 3.10 to 3.15, which should satisfy it, and if it does not the fallback is setup-python v7.1.0 or later with the mirror input. The admission class is configuration_integration: only CI configuration, test requirement pins and the changelog change. The publish workflow runs only on a release or workflow_dispatch, so the fork must exercise it by workflow_dispatch (deploy is skipped there) and the upstream PR should link that run, as PRs 1029 and 1179 did. The remaining risk is not technical: aio-libs must install the RISE RISC-V Runners GitHub App for the label to be served, and a sibling PR proposing the same runner (frozenlist 852) has had no maintainer answer since September 2026.",
+      "release_coverage": "PyPI only. aiokafka 0.15.0: cp311 to cp315 wheels for macOS x86_64 and arm64, manylinux_2_28 x86_64 and aarch64, win32, win_amd64 and win_arm64, plus an sdist. No musllinux, no riscv64. The RISE index has 0.15.0 riscv64 wheels for cp311 to cp315 (manylinux_2_31/2_39).",
+      "release_graph": ".github/workflows/publish.yml, triggered by a GitHub release (created) or workflow_dispatch: package-source (sdist, ubuntu-latest) and package-wheel (matrix of six native runners, cibuildwheel) upload dist-* artifacts; test-wheels-linux, test-wheels-aarch64-linux, test-wheels-mac, test-wheels-arm64-mac, test-wheels-windows and test-wheels-arm64-windows install the wheel per Python 3.11 to 3.15 and run 'make ci-test-unit ISOLATED=1'; deploy needs all six, runs only when the event is a release, and publishes all artifacts with pypa/gh-action-pypi-publish through the 'pypi' environment (trusted publishing). tests.yml (push and pull request) and codeql.yml do not build release artifacts.",
+      "risks": "The RISE runner app must be installed on aio-libs before merge, or the riscv64 jobs stay queued and block deploy; the maintainers have not been asked (this pipeline does not ask) and the sibling PR frozenlist 852 is unanswered. An automated review bot is likely to raise the trust question about wheels built on an external runner, as it did there. setup-python v6.3.0 on riscv64 relies on the runner's tool cache (inferred from the image Dockerfile, to be confirmed on the first run). zizmor --pedantic may flag the non-GitHub runner label; existing practice is an inline '# zizmor: ignore[...]' comment. A cramjam bump can change compressed bytes and break the hardcoded CRC expectations in tests/record (issue 1124); it must be verified on all platforms' jobs, not only riscv64. Open PR 1222 edits the same files and may conflict. publish.yml does not run on pull requests, so upstream reviewers see no CI for the new jobs unless the fork run is linked.",
+      "target_matrix": "linux/riscv64, glibc (manylinux_2_39 from cibuildwheel's default image; musllinux stays skipped as for every other architecture), CPython 3.11, 3.12, 3.13, 3.14 and 3.15, built natively on ubuntu-24.04-riscv and tested there per interpreter with the unit suite."
+    },
+    "research": {
+      "blogs": {
+        "coverage": {
+          "complete": true,
+          "scope": "aiokafka has no blog; its announcements are GitHub release notes, which were read. Ecosystem posts that the riscv64 jobs rely on were read in full."
+        },
+        "findings": "No blog post discusses aiokafka on riscv64. The relevant external facts are that native riscv64 runners exist at no cost and that CPython supports the platform officially, which is the argument a maintainer needs for a native row.",
+        "queries": [
+          "web_search: aiokafka blog release announcement wheels aarch64 architecture (provider rate limited, repeated as the two queries below)",
+          "web_search: aiokafka riscv64 wheel",
+          "web_search: aio-libs \"RISC-V\" runners webknjaz riscv64 wheels native runner",
+          "fetch_content https://riseproject.dev/2026/03/24/announcing-the-rise-risc-v-runners-free-native-risc-v-ci-on-github/",
+          "fetch_content https://blog.python.org/2026/08/riscv-now-officially-supported/",
+          "github-authenticated list_releases aio-libs/aiokafka"
+        ],
+        "sources": [
+          {
+            "finding": "Release notes for 0.15.0 by ods repeat CHANGES.rst ('Build binary packages for Python 3.15'); no architecture announcement beyond that. Releases are created by ods, which triggers publish.yml.",
+            "url": "https://github.com/aio-libs/aiokafka/releases/tag/v0.15.0"
+          },
+          {
+            "finding": "RISE announcement: free native riscv64 GitHub Actions runners for open source, enabled by installing a GitHub App and using the label ubuntu-24.04-riscv; no approval or allowlist; Docker available.",
+            "url": "https://riseproject.dev/2026/03/24/announcing-the-rise-risc-v-runners-free-native-risc-v-ci-on-github/"
+          },
+          {
+            "finding": "CPython lists riscv64 Linux as a tier 3 platform in PEP 11 since August 2026, with RISE-provided buildbots.",
+            "url": "https://blog.python.org/2026/08/riscv-now-officially-supported/"
+          }
+        ],
+        "status": "searched"
+      },
+      "ci_history": {
+        "coverage": {
+          "complete": true,
+          "scope": "All three workflows at the base commit, every retained run of the release workflow, the job list of the latest release run, the workflow history since 2022, and the runner and action facts the riscv64 jobs depend on. Job logs were not needed: all release runs succeeded and there is no riscv64 job yet."
+        },
+        "findings": "The release graph is one workflow: package-source and package-wheel build, six test-wheels jobs test, deploy publishes on a GitHub release. Linux architectures use dedicated native runner rows (ubuntu-latest and ubuntu-24.04-arm) since PR 1180; nothing is emulated. riscv64 therefore fits as a seventh row on ubuntu-24.04-riscv plus a seventh test job. Verified facts for that row: Docker, Rust and make are on the runner; cibuildwheel supports riscv64 (first as an opt-in in 3.1; whether the current release still needs an enable setting is for the first run to show) and the same before-build line works in the manylinux riscv64 image downstream. Inferred, to be confirmed by the first run: the pinned actions/setup-python v6.3.0 resolves '3.11' to '3.15' from the runner's pre-filled tool cache; if not, the fallback is setup-python v7.1.0 or later with the mirror input. The workflow does not run on pushes or pull requests, so it must be exercised by workflow_dispatch on the fork.",
+        "queries": [
+          "read .github/workflows/publish.yml, tests.yml and codeql.yml at b0dcd9e",
+          "github-authenticated actions_list list_workflows aio-libs/aiokafka",
+          "actions_list list_workflow_runs publish.yml (all 4 retained runs) and tests.yml (6 newest)",
+          "actions_list list_workflow_jobs run 40729005999 (release v0.15.0, 38 jobs)",
+          "git log --stat for 818db29, d6fe5d6, 271f0af, 13a6400, 03aa3cf, 7b7c4ff",
+          "github-authenticated get_file_contents actions/setup-python action.yml at ece7cb06 and list_releases actions/setup-python",
+          "github-authenticated get_file_contents riseproject-dev/riscv-runner runner/images/Dockerfile.ubuntu and website/docs (faq.md, getting-started/configure.md)",
+          "github-authenticated issue_read actions/setup-python#1288 with all comments"
+        ],
+        "sources": [
+          {
+            "finding": "Release workflow. Triggers: release created and workflow_dispatch only (not push or pull_request). package-wheel matrix uses native rows: ubuntu-latest/x86_64, ubuntu-24.04-arm/aarch64, macos-26-intel/x86_64, macos-latest/arm64, windows-latest/amd64, windows-11-arm/arm64; CIBW_ARCHS_LINUX is the row's arch, CIBW_BUILD cp311 to cp315, musllinux skipped, 'yum install -y zlib-devel' before build, cibuildwheel installed unpinned with pip. Six test-wheels jobs download the row's artifact (dist-<os>-<arch>), install the wheel and run 'make ci-test-unit ISOLATED=1'. deploy needs all six and runs only on the release event with PyPI trusted publishing. No fork guard.",
+            "url": "https://github.com/aio-libs/aiokafka/blob/b0dcd9eb37f47397afeaf163596c6b417e880b92/.github/workflows/publish.yml"
+          },
+          {
+            "finding": "Tests workflow on every push and on pull requests to master: test-sanity (lint with ruff, mypy and 'zizmor --pedantic .github/workflows', docs build), test-windows, test-mac, test-linux (ubuntu-latest with Kafka docker images). No per-architecture rows, so there is no precedent for an architecture row here.",
+            "url": "https://github.com/aio-libs/aiokafka/blob/b0dcd9eb37f47397afeaf163596c6b417e880b92/.github/workflows/tests.yml"
+          },
+          {
+            "finding": "Release run for v0.15.0 (2026-10-28): 38 jobs, all successful; package-wheel on ubuntu-24.04-arm took 5.8 minutes, each test-wheels-aarch64-linux job about 4 minutes.",
+            "url": "https://github.com/aio-libs/aiokafka/actions/runs/40729005999"
+          },
+          {
+            "finding": "Only 4 runs are retained (v0.14.0b1, v0.14.0, v0.15.0rc1, v0.15.0), all triggered by a release and all successful. The workflow has never run on a pull request.",
+            "url": "https://github.com/aio-libs/aiokafka/actions/workflows/publish.yml"
+          },
+          {
+            "finding": "The ubuntu-24.04-riscv runner image sets RUNNER_TOOL_CACHE=/opt/hostedtoolcache and installs CPython 3.10.22, 3.11.18, 3.12.16, 3.13.18, 3.14.10 and 3.15.2 for riscv64 there with the '.complete' markers actions/setup-python looks for; it also carries Rust (rustup), build-essential, zlib1g-dev, Docker and make.",
+            "url": "https://github.com/riseproject-dev/riscv-runner/blob/main/runner/images/Dockerfile.ubuntu"
+          },
+          {
+            "finding": "Runner documentation: label ubuntu-24.04-riscv, available after installing the RISE RISC-V Runners GitHub App on the organization or account; Python 3.10 to 3.15, Rust, Docker and Make are preinstalled; runners are ephemeral.",
+            "url": "https://github.com/riseproject-dev/riscv-runner/blob/main/website/docs/getting-started/configure.md"
+          },
+          {
+            "finding": "actions/python-versions has no riscv64 builds. Closed by PR 1302, which added the 'mirror' input (released in v7.1.0, 2026-10-22); with mirror set to the riseproject-dev/python-versions manifest any version installs on riscv64. The action first looks in the local tool cache.",
+            "url": "https://github.com/actions/setup-python/issues/1288"
+          },
+          {
+            "finding": "The setup-python commit aiokafka pins (v6.3.0) has no 'mirror' input, so on riscv64 it can only use versions already in the runner's tool cache.",
+            "url": "https://github.com/actions/setup-python/blob/ece7cb06caefa5fff74198d8649806c4678c61a1/action.yml"
+          }
+        ],
+        "status": "searched"
+      },
+      "documentation": {
+        "coverage": {
+          "complete": true,
+          "scope": "Every documentation, packaging and contributor file in the checkout at the base commit, including the full changelog and the Sphinx sources under docs/."
+        },
+        "findings": "The repository has no CONTRIBUTING file, no CODEOWNERS and no architecture or platform documentation. Packaging metadata is architecture-neutral. The only document a new wheel platform touches is CHANGES.rst, where earlier wheel additions were sometimes listed. The lint target checks workflow files with zizmor in pedantic mode, which binds any workflow edit (hash-pinned actions, persist-credentials: false).",
+        "queries": [
+          "read README.rst, docs/index.rst, CHANGES.rst, pyproject.toml, setup.py, Makefile, MANIFEST.in, requirements-*.txt, docker/README.rst at b0dcd9e",
+          "git ls-files | grep -i -E 'codeowners|contributing|development|security|authors' (no match)",
+          "grep -rn -i -E 'riscv|aarch64|arm64|s390|ppc64' over the checkout (matches only in publish.yml)",
+          "grep -n -i -E 'arm|wheel|binary|aarch|build' CHANGES.rst"
+        ],
+        "sources": [
+          {
+            "finding": "The only contributor guidance is the 'Running tests' section: Docker is required, 'sudo apt-get install -y libkrb5-dev krb5-user', 'make setup', 'make cov', and FLAGS examples. No platform or architecture list.",
+            "url": "https://github.com/aio-libs/aiokafka/blob/b0dcd9eb37f47397afeaf163596c6b417e880b92/README.rst"
+          },
+          {
+            "finding": "Installation is 'pip install aiokafka' plus optional extras; no list of supported platforms or wheels, so no documentation page needs a riscv64 entry.",
+            "url": "https://github.com/aio-libs/aiokafka/blob/b0dcd9eb37f47397afeaf163596c6b417e880b92/docs/index.rst"
+          },
+          {
+            "finding": "Hand-edited changelog. User-visible packaging changes appear under 'New features' ('Build binary packages for Python 3.15' in 0.15.0, 'Build mac x86_64 wheels (pr #1029)' in 0.12.0). The Windows ARM64 wheels of 0.15.0 have no entry. An unreleased '0.16.0 (2026-??-??)' section is open at the top.",
+            "url": "https://github.com/aio-libs/aiokafka/blob/b0dcd9eb37f47397afeaf163596c6b417e880b92/CHANGES.rst"
+          },
+          {
+            "finding": "Four optional Cython extensions under aiokafka/record/_crecords linked against zlib; a failed build falls back to pure Python. No architecture condition; WITH_CRC32C_HW is never defined, so crc32c.c always uses its portable table implementation.",
+            "url": "https://github.com/aio-libs/aiokafka/blob/b0dcd9eb37f47397afeaf163596c6b417e880b92/setup.py"
+          },
+          {
+            "finding": "Build backend setuptools.build_meta with setuptools>=77 and Cython>=3.0.5; requires-python >=3.11; classifier 'Operating System :: OS Independent'; no cibuildwheel table (all cibuildwheel settings live in publish.yml).",
+            "url": "https://github.com/aio-libs/aiokafka/blob/b0dcd9eb37f47397afeaf163596c6b417e880b92/pyproject.toml"
+          },
+          {
+            "finding": "ci-test-unit runs pytest on tests with coverage; ISOLATED=1 adds 'python -I --import-mode=importlib' so the installed wheel is tested instead of the checkout; lint runs ruff, mypy and 'zizmor --pedantic .github/workflows'.",
+            "url": "https://github.com/aio-libs/aiokafka/blob/b0dcd9eb37f47397afeaf163596c6b417e880b92/Makefile"
+          }
+        ],
+        "status": "searched"
+      },
+      "ecosystem_report": {
+        "coverage": {
+          "complete": true,
+          "scope": "The full listing of project-reports at revision 470af7b2d14c166e70d1fe350c55e53b0208131c, the whole projects.yml (6197 lines) and a code search of the repository."
+        },
+        "findings": "No ecosystem report exists for aiokafka. Upstream research above stands on its own.",
+        "justification": "The project-reports directory was listed in full (544 files) and projects.yml read in full at revision 470af7b; neither contains aio-libs/aiokafka or a synonym, and a code search finds the name only in the project graph's package seed list.",
+        "queries": [
+          "github-authenticated get_file_contents riseproject-dev/sw-ecosystem project-reports/ (544 files at 470af7b), names filtered for kafka, aio, librd, confluent",
+          "github-authenticated get_file_contents riseproject-dev/sw-ecosystem projects.yml, lines filtered for kafka, aio-libs, aiohttp",
+          "github-authenticated search_code 'aiokafka repo:riseproject-dev/sw-ecosystem'"
+        ],
+        "sources": [
+          {
+            "finding": "544 report files; none is named for aiokafka, kafka, aio-libs or a synonym.",
+            "url": "https://github.com/riseproject-dev/sw-ecosystem/tree/470af7b2d14c166e70d1fe350c55e53b0208131c/project-reports"
+          },
+          {
+            "finding": "projects.yml lists aiohttp (aio-libs/aiohttp), Apache Kafka (apache/kafka) and librdkafka, but no entry for aio-libs/aiokafka.",
+            "url": "https://github.com/riseproject-dev/sw-ecosystem/blob/470af7b2d14c166e70d1fe350c55e53b0208131c/projects.yml"
+          },
+          {
+            "finding": "The only file in the repository that mentions aiokafka is the PyPI seed list of the project graph, not a report.",
+            "url": "https://github.com/riseproject-dev/sw-ecosystem/blob/470af7b2d14c166e70d1fe350c55e53b0208131c/project-graph-mcp/pypi-packages.txt"
+          }
+        ],
+        "status": "not_applicable"
+      },
+      "mailing_lists": {
+        "coverage": {
+          "complete": true,
+          "scope": "aiokafka links no mailing list (README links only the aio-libs Gitter lobby). The organization-wide Google Group was found and its listing read: it was archived read-only on 2021-12-04, years before PyPI accepted riscv64 wheels (2025), so it cannot hold a riscv64 wheel decision. Its search view needs JavaScript and was not readable; the web search found no aiokafka or riscv64 thread in it."
+        },
+        "findings": "There is no live mailing list. The archived aio-libs group closed in 2021 and predates riscv64 wheels on PyPI; nothing in it bears on this contribution. Decisions about aiokafka's release workflow are made in GitHub pull requests.",
+        "queries": [
+          "grep -n -i -E 'gitter|matrix|mailing|group|chat|discuss' README.rst docs/index.rst (only the Gitter badge)",
+          "fetch_content https://groups.google.com/g/aio-libs (listing page read)",
+          "fetch_content https://groups.google.com/g/aio-libs/search?q=riscv (not renderable without JavaScript)",
+          "fetch_content https://propcache.aio-libs.org/en/latest/changes/ find 'Google Groups'",
+          "web_search: aio-libs google group mailing list riscv64 wheels"
+        ],
+        "sources": [
+          {
+            "finding": "aio-libs Google Group, 371 threads; newest thread is 'aio-libs group closing' by Andrew Svetlov, 2021-12-04: 'The mailing list is not very active, now it is archived and switched to read-only mode'. The newest listed threads concern janus, aiomysql and aiodocker, none aiokafka wheels.",
+            "url": "https://groups.google.com/g/aio-libs"
+          },
+          {
+            "finding": "A sibling aio-libs changelog calls the Google Groups forum 'defunct' and points to GitHub Discussions instead.",
+            "url": "https://propcache.aio-libs.org/en/latest/changes/"
+          },
+          {
+            "finding": "aiokafka's README links the aio-libs Gitter lobby as its only chat channel and no mailing list.",
+            "url": "https://github.com/aio-libs/aiokafka/blob/b0dcd9eb37f47397afeaf163596c6b417e880b92/README.rst"
+          }
+        ],
+        "status": "searched"
+      },
+      "maintainer_reviews": {
+        "coverage": {
+          "complete": true,
+          "scope": "Every review, review thread and maintainer comment on the PRs that changed the workflows, the requirements files or the release process since 2021, plus recent feature PRs for the general review style. No CODEOWNERS file exists."
+        },
+        "findings": "Denis Otkidach (ods) is the active maintainer: he authored 64 of the last 100 commits, merges every PR, and cuts every release. Sviatoslav Sydorenko (webknjaz) reviews CI and release tooling across aio-libs. For an architecture addition ods expects a wheel-test job for that architecture and proof of a tested wheel (a fork run), favours native runners and fast pipelines, and accepts pin updates that replace source builds with wheels. He re-did or re-based outside CI contributions himself twice (839 from 757, 1203 from 1196), so a small, obviously correct patch is the right shape. An automated review bot posts on each PR and is answered with evidence.",
+        "queries": [
+          "pull_request_read get_reviews and get_review_comments for aio-libs/aiokafka 757, 839, 1162, 1171, 1179, 1180, 1183, 1188, 1196, 1199, 1203, 1213, 1216, 1218, 1222",
+          "pull_request_read get_comments for the same PRs",
+          "git log --no-merges -100 --format=%an (authors) and git log -- .github/workflows (workflow authors)",
+          "list_releases aio-libs/aiokafka (release author)",
+          "issue_read aio-libs/aiokafka#1217"
+        ],
+        "sources": [
+          {
+            "finding": "ods on a new architecture: wants to know the scope, wants a test pipeline for the architecture, and asks whether the produced wheel was tested.",
+            "url": "https://github.com/aio-libs/aiokafka/pull/757#issuecomment-868221440"
+          },
+          {
+            "finding": "ods on Windows ARM64: welcomes it, prefers native runners over QEMU because the emulated jobs make the pipeline 'annoyingly slow', and sees 'no problem updating the pins to make those jobs a bit faster'.",
+            "url": "https://github.com/aio-libs/aiokafka/pull/1179#issuecomment-5552260931"
+          },
+          {
+            "finding": "webknjaz (aio-libs member) approved the action pinning and zizmor change: 'Seems fine overall'; his threads ask to drop redundant setuptools upgrades and to run Python in isolated mode in wheel tests.",
+            "url": "https://github.com/aio-libs/aiokafka/pull/1183#pullrequestreview-5148498291"
+          },
+          {
+            "finding": "ods approved a CI-only runner change whose description marks tests, documentation and changelog as not applicable.",
+            "url": "https://github.com/aio-libs/aiokafka/pull/1218#pullrequestreview-5940868142"
+          },
+          {
+            "finding": "ods on a feature PR: 'LGTM. Please add new annotated modules to FORMATTED_AREAS in Makefile.' Reviews are short and concrete.",
+            "url": "https://github.com/aio-libs/aiokafka/pull/1213#issuecomment-6546153699"
+          },
+          {
+            "finding": "An automated review bot comments on every PR; the contributor answered a wrong finding with a link to a successful fork run and the thread was resolved. Evidence from a real run settles such threads.",
+            "url": "https://github.com/aio-libs/aiokafka/pull/1179#discussion_r3927392454"
+          }
+        ],
+        "status": "searched"
+      },
+      "release_repositories": {
+        "coverage": {
+          "complete": true,
+          "scope": "PyPI is the only release channel (trusted publishing from publish.yml; GitHub releases carry notes only). Actual filenames and tags were read for aiokafka and for every build and test dependency at the pinned and the latest version, on public PyPI and on the RISE index. No separate release repository exists."
+        },
+        "findings": "PyPI is the single channel and has no riscv64 wheel of aiokafka. The build chain is clean on public PyPI: setuptools and Cython are pure wheels and cibuildwheel 4.3.5 is pure Python. The test chain is clean on public PyPI only with the reduced set that Windows uses (requirements-win-test.txt) and a cramjam of 2.13.0 or newer; the full requirements-ci.txt would compile zizmor, cramjam, cryptography and cffi from source on riscv64. The RISE index does not close that gap for cp311 and cp315, so the plan does not rely on PIP_EXTRA_INDEX_URL; if a worker did add it, the paired PIP_EXTRA_INDEX_URL=https://pypi.riseproject.dev/simple and PIP_PREFER_BINARY=true would belong in the env of the riscv64 test job's install step only (pip is the only resolver here; no uv).",
+        "queries": [
+          "https://pypi.org/pypi/aiokafka/json (files of 0.15.0)",
+          "https://pypi.org/simple/ and https://pypi.riseproject.dev/simple/ for aiokafka, cython, setuptools, pytest, pytest-cov, pytest-asyncio, pytest-mock, docker, cramjam, gssapi, coverage, ruff, mypy, librt, zizmor, docutils, pygments, build, twine, cibuildwheel, maturin, nh3, cryptography, cffi",
+          "https://pypi.org/pypi/<name>/<pinned version>/json for every pin in requirements-ci.txt",
+          "read deploy job of publish.yml",
+          "project graph: files_by_architecture, riscv64_files"
+        ],
+        "sources": [
+          {
+            "finding": "0.15.0 (2026-10-28): 35 wheels for cp311 to cp315 on macosx x86_64 and arm64, manylinux_2_28 x86_64 and aarch64, win32, win_amd64, win_arm64, plus the sdist. No riscv64 and no musllinux wheel. Project URLs name github.com/aio-libs/aiokafka.",
+            "url": "https://pypi.org/project/aiokafka/0.15.0/#files"
+          },
+          {
+            "finding": "RISE index: aiokafka-0.15.0-cp311 to cp315 manylinux_2_31_riscv64.manylinux_2_39_riscv64 wheels and 0.14.0 for cp312 to cp314.",
+            "url": "https://pypi.riseproject.dev/simple/aiokafka/"
+          },
+          {
+            "finding": "cramjam 2.12.1 (the version pinned in requirements-ci.txt and requirements-win-test.txt) has no riscv64 wheel on PyPI. cramjam 2.13.0 (2026-09-29) and 2.14.0 (2026-10-13) each have 7: cp311, cp312, cp313, cp314, cp314t, cp315, cp315t manylinux_2_34_riscv64.manylinux_2_39_riscv64.",
+            "url": "https://pypi.org/project/cramjam/2.12.1/#files"
+          },
+          {
+            "finding": "The RISE index has cramjam 2.12.0 and 2.12.1 riscv64 wheels for cp312, cp313, cp314 and cp314t only: not for cp311 or cp315, so the index alone cannot serve the pinned version across upstream's matrix.",
+            "url": "https://pypi.riseproject.dev/simple/cramjam/"
+          },
+          {
+            "finding": "zizmor 0.10.0 (pinned in requirements-ci.txt) is sdist-only for riscv64 on PyPI; the RISE index only has zizmor 1.29 and later. It is a lint tool, not needed to test a wheel.",
+            "url": "https://pypi.org/project/zizmor/0.10.0/#files"
+          },
+          {
+            "finding": "ruff 0.16.6 has ruff-0.16.6-py3-none-manylinux_2_31_riscv64.whl; mypy 1.19.0 is py3-none-any and its librt dependency has riscv64 wheels for cp310 to cp315; coverage 7.18.0 has manylinux riscv64 wheels for cp311 to cp315; pytest 9.0.2, pytest-cov 7.0.0, pytest-asyncio 1.3.0, pytest-mock 3.15.1, docker 7.1.0, build 1.6.1 and Cython 3.3.2 are pure Python wheels.",
+            "url": "https://pypi.org/project/ruff/0.16.6/#files"
+          },
+          {
+            "finding": "gssapi 1.10.1 is sdist-only on every Linux architecture (that is why the Linux test jobs install libkrb5-dev); the Windows requirement file omits it and the unit tests pass without it.",
+            "url": "https://pypi.org/project/gssapi/1.10.1/#files"
+          },
+          {
+            "finding": "cryptography 51.0.0 and cffi 2.1.1 have no riscv64 wheel on PyPI (the RISE index carries builds of both, cffi 2.1.1 for cp312 and newer). They enter requirements-ci.txt through twine -> keyring -> SecretStorage, so installing the whole file on riscv64 means long source builds unrelated to testing a wheel.",
+            "url": "https://pypi.org/project/cryptography/#files"
+          }
+        ],
+        "status": "searched"
+      },
+      "tracking_issue": {
+        "coverage": {
+          "complete": true,
+          "scope": "Full issue description, all issue comments (none exist), the history file of this task (no steering, no earlier plan, empty timeline: generation 0, revision 0), and the downstream recipe the description links."
+        },
+        "findings": "The request is a level-0 candidate: every dependency is on public PyPI as pure Python or as a riscv64 wheel when unpinned. There is no steering and no earlier plan or attempt in the history, and no comment on the tracking issue. The downstream recipe shows that upstream source needs no patch on riscv64: only upstream's own release workflow lacks a riscv64 row. One nuance the description does not state: upstream pins cramjam==2.12.1 in its requirements files, and that version has no riscv64 wheel on public PyPI (2.13.0 and 2.14.0 do).",
+        "queries": [
+          "read task.context.tracking_issue.description in full (github-authenticated task file)",
+          "github-authenticated issue_read get_comments riseproject-dev/porting-agent#27",
+          "read /tmp/gh-aw/agent/history.json (steering, plans, timeline)",
+          "github-authenticated get_file_contents riseproject-dev/python-wheels .github/workflows/build-aiokafka.yml"
+        ],
+        "sources": [
+          {
+            "finding": "Requests riscv64 upstreaming of aio-libs/aiokafka (distribution aiokafka). Says 0.15.0 has no riscv64 wheel on pypi.org, build requirements are Cython>=3.0.5 and setuptools>=77, no runtime dependency, and that upstream can build and test riscv64 wheels without pypi.riseproject.dev. The issue has no comments.",
+            "url": "https://github.com/riseproject-dev/porting-agent/issues/27"
+          },
+          {
+            "finding": "Downstream recipe: cibuildwheel from the upstream tag, CIBW before-build 'yum install -y zlib-devel' (the same line upstream uses), tests run as 'python -m pytest tests' against the installed wheel with pytest==9.0.2, pytest-asyncio==1.3.0, pytest-cov==7.0.0, pytest-mock==3.15.1, docker and an unpinned cramjam (PIP_ONLY_BINARY=cramjam), without a Kafka broker and without gssapi. The recipe passes no patch to the build.",
+            "url": "https://github.com/riseproject-dev/python-wheels/blob/main/.github/workflows/build-aiokafka.yml"
+          },
+          {
+            "finding": "The RISE index serves aiokafka 0.14.0 (cp312 to cp314) and 0.15.0 (cp311 to cp315) wheels tagged manylinux_2_31_riscv64.manylinux_2_39_riscv64, so the unmodified upstream source builds and passes its unit tests on riscv64 with that recipe.",
+            "url": "https://pypi.riseproject.dev/simple/aiokafka/"
+          }
+        ],
+        "status": "searched"
+      },
+      "upstream_issues": {
+        "coverage": {
+          "complete": true,
+          "scope": "All issue states of aio-libs/aiokafka through the authenticated search (every query returned at most 2 results, one page each), the 100 newest open issues by title, a code search of the default branch, and sibling aio-libs repositories for RISC-V history. GitHub Discussions have no tool on the authenticated server; a web search of the discussions page returned no architecture topic."
+        },
+        "findings": "No issue in aio-libs/aiokafka mentions RISC-V, riscv64, rv64 or RVV in any state (0 results for each query; code search for 'riscv' in the repository also returns 0). Nobody has asked for or refused riscv64 wheels. The only architecture request, issue 756 for aarch64, was accepted. Big-endian reports (1097, 1049) are unrelated to riscv64. Issue 1217 records that the pull request template is stale about the changelog.",
+        "queries": [
+          "github-authenticated search_issues repo aio-libs/aiokafka: riscv",
+          "riscv64",
+          "rv64 OR RVV OR \"RISC-V\"",
+          "aarch64",
+          "arm64",
+          "manylinux",
+          "musllinux",
+          "cibuildwheel",
+          "ppc64le OR s390x OR loongarch",
+          "QEMU emulation wheel build",
+          "binary wheels platform support architecture",
+          "musl alpine wheel",
+          "big-endian s390x ppc64le architecture",
+          "github-authenticated list_issues aio-libs/aiokafka state OPEN (first 100, newest first), titles scanned",
+          "github-authenticated search_code 'riscv repo:aio-libs/aiokafka' and 'aarch64 repo:aio-libs/aiokafka'",
+          "github-authenticated search_pull_requests 'riscv64 org:aio-libs' and 'riscv org:aio-libs' (sibling projects)",
+          "web_search: github.com/aio-libs/aiokafka/discussions riscv OR aarch64 OR wheels"
+        ],
+        "sources": [
+          {
+            "finding": "'Add support to release aarch64 wheels' (odidev, 2021, closed as completed by ods through PR 839): the only architecture request in the tracker; it has no comments. It is the aarch64 precedent, not riscv64.",
+            "url": "https://github.com/aio-libs/aiokafka/issues/756"
+          },
+          {
+            "finding": "Open: AIOKafkaConsumer raises CorruptRecordException (invalid CRC) on s390x; big-endian only, no maintainer reply. riscv64 is little-endian, so it does not apply, but it shows the C record code has no per-architecture handling.",
+            "url": "https://github.com/aio-libs/aiokafka/issues/1097"
+          },
+          {
+            "finding": "Closed by ods: test_read_write_serde_v2 CRC mismatch on s390x in Fedora, 'already fixed in PR 1061'. Shows the hardcoded CRC expectations in tests/record depend on the compression library.",
+            "url": "https://github.com/aio-libs/aiokafka/issues/1049"
+          },
+          {
+            "finding": "Open: test_read_write_serde_v2[zstd] fails with cramjam 2.11.0 because the zstd output changed. Relevant to any cramjam pin change in the test requirements; upstream now pins 2.12.1 and passes.",
+            "url": "https://github.com/aio-libs/aiokafka/issues/1124"
+          },
+          {
+            "finding": "Open, by webknjaz (aio-libs member): community files are outdated, 'an inconsistency with the PR template asking for Towncrier fragments but no actual for them existing'. Confirms the CHANGES folder named by the template is gone.",
+            "url": "https://github.com/aio-libs/aiokafka/issues/1217"
+          },
+          {
+            "finding": "Open: importing aiokafka on free-threaded Python re-enables the GIL. Not riscv64, but PRs 1199 and 1222 answering it also edit publish.yml and CHANGES.rst, so they can conflict with this contribution.",
+            "url": "https://github.com/aio-libs/aiokafka/issues/1198"
+          }
+        ],
+        "status": "searched"
+      },
+      "upstream_pull_requests": {
+        "coverage": {
+          "complete": true,
+          "scope": "All PR states of aio-libs/aiokafka through the authenticated search (each query one page, at most 15 results), the newest 100 PRs by title, the full commit history of publish.yml, and the complete conversation, reviews and review threads of every PR that changed the release workflow since 2021. Sibling aio-libs riscv64 PRs were read for the organization's position."
+        },
+        "findings": "No pull request in aio-libs/aiokafka has ever proposed riscv64 (0 results in every state). The architecture history is: aarch64 proposed in PR 757, questioned by ods for lacking tests, re-done and merged by ods as PR 839; Windows ARM64 merged as PR 1179 in the same row-plus-test-job shape; ods then removed QEMU in PR 1180. The accepted pattern is therefore one native runner row in package-wheel plus one test-wheels job that installs the built wheel and runs 'make ci-test-unit ISOLATED=1', wired into deploy.needs, with a successful fork run linked. Nothing was rejected on principle. In sibling aio-libs projects riscv64 wheels are shipped under QEMU and a native RISE runner PR is still unanswered.",
+        "queries": [
+          "github-authenticated search_pull_requests repo:aio-libs/aiokafka: riscv",
+          "riscv64",
+          "rv64 OR RVV OR \"RISC-V\"",
+          "aarch64",
+          "arm64",
+          "manylinux",
+          "musllinux",
+          "cibuildwheel",
+          "ppc64le OR s390x OR loongarch",
+          "wheels architecture",
+          "QEMU",
+          "wheel in:title",
+          "publish.yml OR \"publish pipeline\" OR runner",
+          "musl OR alpine",
+          "github-authenticated list_pull_requests aio-libs/aiokafka state all, newest 100 (1026 to 1222), titles scanned",
+          "git log -- .github/workflows/publish.yml in the checkout (25 commits back to 2022)",
+          "pull_request_read get, get_reviews, get_review_comments, get_comments, get_files for 757, 839, 1029, 1030, 1140, 1179, 1180, 1183, 1184, 1196, 1199, 1203, 1216, 1218, 1222",
+          "pull_request_read for aio-libs/frozenlist 741, 745, 852 and aio-libs/yarl 1625, 1906"
+        ],
+        "sources": [
+          {
+            "finding": "Unmerged 2021 aarch64 PR by odidev. ods asked: 'Is it for Linux only? I'd expect it for Mac OS too. Don't we need add test pipelines on this arch too? Have you tested the wheel produced with this pipeline?' The stated bar for a new architecture: a test job and evidence that the wheel was tested.",
+            "url": "https://github.com/aio-libs/aiokafka/pull/757"
+          },
+          {
+            "finding": "ods re-did 757 himself and merged it in 2022 (QEMU on ubuntu-latest plus a test-wheels-aarch64-linux job). Accepted approach: a build row plus a dedicated wheel-test job per architecture.",
+            "url": "https://github.com/aio-libs/aiokafka/pull/839"
+          },
+          {
+            "finding": "Windows ARM64 (ndabas, merged 2026-09-05): added a windows-11-arm matrix row and a test-wheels-arm64-windows job copied from the existing ones, with a link to a successful run on the author's fork. ods: 'thank you for the contribution', agreed native ARM runners should replace QEMU, and 'I see no problem updating the pins to make those jobs a bit faster'. The checklist left the changelog box unticked and no CHANGES.rst entry was requested.",
+            "url": "https://github.com/aio-libs/aiokafka/pull/1179"
+          },
+          {
+            "finding": "ods, merged 2026-09-05: 'Use native runners (no QEMU) to build on ARM' to make the publish pipeline faster; also made deploy run only on the release event. This fixes the topology: one native runner row per Linux architecture, no emulation.",
+            "url": "https://github.com/aio-libs/aiokafka/pull/1180"
+          },
+          {
+            "finding": "ods pinned every action by commit hash, set minimal permissions and persist-credentials: false, and added zizmor to 'make lint'. webknjaz reviewed and approved ('Seems fine overall'), suggesting Python isolated mode for wheel tests, which ods added (ISOLATED=1).",
+            "url": "https://github.com/aio-libs/aiokafka/pull/1183"
+          },
+          {
+            "finding": "ods, Python 3.15: extended CIBW_BUILD and every test matrix, bumped the cramjam pin so a released wheel exists for the new target. Precedent for bumping a test pin when a target lacks a wheel at the old version. It supersedes PR 1196 by an outside contributor.",
+            "url": "https://github.com/aio-libs/aiokafka/pull/1203"
+          },
+          {
+            "finding": "webknjaz moved macOS jobs to macos-26 runners; ods approved. The PR body marks the changelog box 'N/A, the repository has no CHANGES/ folder anymore'.",
+            "url": "https://github.com/aio-libs/aiokafka/pull/1218"
+          },
+          {
+            "finding": "Open (free-threaded Python): edits publish.yml, tests.yml, CHANGES.rst and requirements-ci.txt. Not riscv64; a likely merge conflict with this contribution if it lands first.",
+            "url": "https://github.com/aio-libs/aiokafka/pull/1222"
+          },
+          {
+            "finding": "Sibling project, open since 2026-09-17 with no maintainer reply: native riscv64 wheel jobs on ubuntu-24.04-riscv (RISE runners). Only an automated review comment so far, on trusting wheels built on an external runner. Shows the organization has not yet decided on RISE runners.",
+            "url": "https://github.com/aio-libs/frozenlist/pull/852"
+          },
+          {
+            "finding": "Sibling project, merged 2026-05-06 after webknjaz's review: riscv64 wheels under QEMU with a packaging changelog note. aio-libs accepts riscv64 wheels in principle.",
+            "url": "https://github.com/aio-libs/frozenlist/pull/741"
+          },
+          {
+            "finding": "Sibling project: bdraco disabled tests for the QEMU riscv64 wheels after a release hit the 60 minute timeout ('There is no native riscv64 runner'), and said he was tempted to drop the wheels. Emulated riscv64 is a known pain point in aio-libs.",
+            "url": "https://github.com/aio-libs/yarl/pull/1906"
+          }
+        ],
+        "status": "searched"
+      },
+      "website": {
+        "coverage": {
+          "complete": true,
+          "scope": "The project's only website (Read the Docs, linked from README and pyproject), plus third-party pages that track its wheel coverage."
+        },
+        "findings": "The official site says nothing about architectures. riscv64 users today get aiokafka either from source (the extensions compile, or fall back to pure Python) or from the RISE index; public PyPI has no riscv64 wheel.",
+        "queries": [
+          "fetch_content https://aiokafka.readthedocs.io/en/stable/ and find riscv, wheel, platform, Installation, compile",
+          "fetch_content https://wheelgap.github.io/tracker/p/aiokafka/",
+          "fetch_content https://pypi.riseproject.dev/project/aiokafka/",
+          "web_search: aiokafka riscv64 wheel; aiokafka RISC-V support pip install build from source"
+        ],
+        "sources": [
+          {
+            "finding": "Official documentation front page: installation by pip and extras only; no mention of riscv, wheels or supported platforms (text search found none).",
+            "url": "https://aiokafka.readthedocs.io/en/stable/"
+          },
+          {
+            "finding": "Independent wheel tracker (scan of 2026-12-01): aiokafka 0.15.0 has wheels for Linux x86_64 and ARM64, macOS and Windows, none for Alpine; riscv64 is not a tracked column.",
+            "url": "https://wheelgap.github.io/tracker/p/aiokafka/"
+          },
+          {
+            "finding": "RISE index page for aiokafka: riscv64 builds of 0.14.0 and 0.15.0 exist downstream (latest build aiokafka-v0.15.0-20261115094854).",
+            "url": "https://pypi.riseproject.dev/project/aiokafka/"
+          }
+        ],
+        "status": "searched"
+      }
+    },
+    "schema_version": 4,
+    "summary": "aiokafka (aio-libs/aiokafka) is an asyncio Kafka client with four optional Cython/C extensions. It releases only to PyPI, from .github/workflows/publish.yml, and 0.15.0 has no riscv64 wheel. Nothing in the source is architecture-specific and unpatched 0.15.0 already builds and passes its unit tests on riscv64 downstream (RISE index wheels for cp311 to cp315). Upstream has never discussed riscv64. Its release workflow uses one native runner row per Linux architecture (QEMU was removed in PR 1180), each with a dedicated wheel-test job that gates the PyPI upload. Decision: develop, class configuration_integration. Add 'os: ubuntu-24.04-riscv, arch: riscv64' to the package-wheel matrix, add a test-wheels-riscv64-linux job copied from the aarch64 one, add it to deploy.needs, and add one line to CHANGES.rst. The riscv64 test job should install the reduced requirement set (requirements-win-test.txt), and the cramjam pin should move from 2.12.1 (no riscv64 wheel on PyPI) to 2.13.0 or newer (riscv64 wheels for cp311 to cp315) in both requirements files, or else the job compiles cramjam. No RISE index setting is needed. Open points for the worker: confirm that the pinned setup-python v6.3.0 finds Python 3.11 to 3.15 in the runner's tool cache (fallback: v7.1.0 or later with the mirror input), that zizmor --pedantic accepts the new label, and that the CRC tests pass with the newer cramjam; validate by a workflow_dispatch run of Publish on the fork, since the workflow does not run on pushes or pull requests. Main risk: aio-libs must install the RISE RISC-V Runners app, and a sibling PR proposing that runner (frozenlist 852) is unanswered. This is the first plan of this contribution; the history holds no steering, no earlier plan and no attempt.",
+    "tracking_issue_description_digest": "cc261b7d46ca07606f9b46bda34c293f38d598c502690825d58c5a37b8960624"
+  },
+  "digests": {
+    "artifact": "sha256:1d7d36071d8edfb1f23b8d2f5e237ae1cbcbbf6c7e2eb2d54c6e32f5b7bec5eb"
+  },
+  "evidence_id": "plan-aio-libs--aiokafka--27-r0",
+  "kind": "plan",
+  "limitations": [],
+  "policy_version": "2026-11-18.1-proposed",
+  "schema_version": 1,
+  "summary": "Plan: develop (configuration_integration). aiokafka 0.15.0 has no riscv64 wheel on PyPI; upstream has never discussed riscv64 and its source needs no change (unpatched 0.15.0 builds and passes unit tests on riscv64 downstream). The release workflow uses native per-architecture runner rows with a wheel-test job each, so the patch adds an ubuntu-24.04-riscv row and a test-wheels-riscv64-linux job to .github/workflows/publish.yml, wires it into deploy.needs, raises the cramjam test pin from 2.12.1 (no riscv64 wheel) to 2.13.0 or newer in requirements-ci.txt and requirements-win-test.txt (or compiles it), and adds a CHANGES.rst line. Allowed paths: .github/workflows/*, requirements-ci.txt, requirements-win-test.txt, CHANGES.rst. To verify on the fork by workflow_dispatch: setup-python v6.3.0 with the runner tool cache, zizmor --pedantic, CRC tests with the newer cramjam. Main risk: aio-libs has to install the RISE runners app."
+}
