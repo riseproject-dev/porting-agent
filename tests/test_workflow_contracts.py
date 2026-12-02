@@ -62,7 +62,7 @@ class TestWorkflowContracts(unittest.TestCase):
         self.assertNotIn("publish", planner["jobs"])
         self.assertEqual(
             planner["engine"]["extensions"],
-            ["npm:pi-web-access@0.48.0", "npm:pi-subagents@0.89.0"],
+            ["npm:pi-web-access@0.48.0", "npm:pi-subagents@0.90.0"],
         )
         github = planner["mcp-servers"]["github-authenticated"]
         self.assertTrue(github["required"])
@@ -991,7 +991,7 @@ def exec_or_write_entries(bash) -> list:
 
 
 def excluded_tools(args: list[str]) -> set[str]:
-    # Pi 1.5.0 (dist/cli/args.js) assigns, not appends, each --exclude-tools
+    # Pi 1.7.0 (dist/cli/args.js) assigns, not appends, each --exclude-tools
     # value: only the last flag counts.
     value = ""
     for i, arg in enumerate(args[:-1]):
@@ -1001,7 +1001,7 @@ def excluded_tools(args: list[str]) -> set[str]:
 
 
 def enabled_tools(args: list[str]) -> set[str]:
-    # The tools Pi 1.5.0 activates at start (dist/core/sdk.js), with the
+    # The tools Pi 1.7.0 activates at start (dist/core/sdk.js), with the
     # defaultTools gh-aw's pi_runtime.cjs writes ("+codemode",
     # "+tool_search" on Pi's read, bash, edit and write) and no other
     # setting: the last --tools, which must hold only +name or -name
@@ -1076,7 +1076,7 @@ class TestPiExtensions(unittest.TestCase):
                 src = source(name)
                 if name != "worker":
                     self.assertEqual(src["engine"]["extensions"],
-                                     ["npm:pi-web-access@0.48.0", "npm:pi-subagents@0.89.0"])
+                                     ["npm:pi-web-access@0.48.0", "npm:pi-subagents@0.90.0"])
                 # Child sessions load no ambient extension, so the web tools
                 # reach the builtin researcher through the child-only default.
                 subagents = json.loads(src["engine"]["config"])["settings"]["subagents"]
@@ -1102,11 +1102,11 @@ class TestPiExtensions(unittest.TestCase):
                     self.assertNotIn("extensions", src["engine"])
                     install = next(s for s in lock["jobs"]["agent"]["steps"]
                                    if s.get("name", "").startswith("Install pinned Pi"))["run"]
-                    for extension in ("npm:pi-web-access@0.48.0", "npm:pi-subagents@0.89.0"):
+                    for extension in ("npm:pi-web-access@0.48.0", "npm:pi-subagents@0.90.0"):
                         self.assertIn(extension, install)
                     self.assertIn("PI_CODING_AGENT_DIR=/tmp/gh-aw/pi-agent-dir", install)
                 else:
-                    for extension in ("npm:pi-web-access@0.48.0", "npm:pi-subagents@0.89.0"):
+                    for extension in ("npm:pi-web-access@0.48.0", "npm:pi-subagents@0.90.0"):
                         self.assertIn(f"Install Pi extension {extension}", step_names)
 
     def test_the_prompt_states_the_review_loop_itself(self):
@@ -1135,7 +1135,7 @@ class TestPiExtensions(unittest.TestCase):
         overrides = subagents["agentOverrides"]
         # Reviewers inherit the parent's model and read only: the series is committed,
         # so the diff is a file, and nothing asks a supervisor who is absent.
-        # `tools` is an array: pi-subagents 0.89.0 refuses the comma-separated string
+        # `tools` is an array: pi-subagents 0.90.0 refuses the comma-separated string
         # (tests/test_pi_subagents_config.py validates the whole config).
         self.assertEqual(overrides["reviewer"], {"tools": ["read", "grep", "find", "ls"]})
         self.assertEqual(overrides["worker"],
@@ -1165,7 +1165,7 @@ class TestPiExtensions(unittest.TestCase):
 
     def test_the_extensions_install_where_the_child_default_points(self):
         # `pi install npm:<name>` puts a package at <agent dir>/npm/node_modules/<name>
-        # (Pi 1.5.0, dist/core/package-manager.js).
+        # (Pi 1.7.0, dist/core/package-manager.js).
         lock = workflow("planner.lock.yml")
         step = next(s for s in lock["jobs"]["agent"]["steps"]
                     if s.get("name") == "Install Pi extension npm:pi-web-access@0.48.0")

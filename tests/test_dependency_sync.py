@@ -23,9 +23,9 @@ class TestDependencySynchronization(unittest.TestCase):
         workflows = self.root / ".github/workflows"
         workflows.mkdir(parents=True)
         for name in ("planner", "worker"):
-            source = 'engine:\n  id: pi\n  version: "1.5.0"\n'
+            source = 'engine:\n  id: pi\n  version: "1.7.0"\n'
             if name == "planner":
-                source += "tools:\n  - npm:pi-web-access@0.48.0\n  - npm:pi-subagents@0.89.0\n"
+                source += "tools:\n  - npm:pi-web-access@0.48.0\n  - npm:pi-subagents@0.90.0\n"
             (workflows / f"{name}.md").write_text(source)
             (workflows / f"{name}.lock.yml").write_text("generated\n")
 

@@ -33,7 +33,7 @@ permissions:
   actions: read
 engine:
   id: pi
-  version: "1.5.0"
+  version: "1.7.0"
   command: /tmp/gh-aw/agent/pi-scrubbed
   # The planner's pinned extensions, installed by the pre-agent step that
   # creates the wrapper: gh-aw's own `engine.extensions` install steps run
@@ -46,7 +46,7 @@ engine:
   # nothing to show); its `worker` child keeps the parent model and loses
   # `contact_supervisor`, which has nobody to answer in a headless run. gh-aw
   # merges this key into Pi's settings whole, so it repeats the child-only
-  # default. `tools` is an array of strings: pi-subagents 0.89.0 refuses the
+  # default. `tools` is an array of strings: pi-subagents 0.90.0 refuses the
   # comma-separated string of an agent file in settings and then loads no
   # `subagent` tool at all (`tests/test_pi_subagents_config.py` checks every
   # override against the package's own rules).
@@ -188,7 +188,7 @@ pre-agent-steps:
   - name: Install pinned Pi and create credential-free unsandboxed engine wrapper
     run: |
       set -euo pipefail
-      npm install -g @earendil-works/pi-coding-agent@1.5.0
+      npm install -g @earendil-works/pi-coding-agent@1.7.0
       real=$(command -v pi)
       [ -x "$real" ] || { echo "Pi installation missing"; exit 1; }
       cat > /tmp/gh-aw/agent/pi-scrubbed <<SH
@@ -255,7 +255,7 @@ pre-agent-steps:
       exec "\$real" "\$@"
       SH
       chmod 0755 /tmp/gh-aw/agent/docker-guard/bin/docker
-      for extension in npm:pi-web-access@0.48.0 npm:pi-subagents@0.89.0; do
+      for extension in npm:pi-web-access@0.48.0 npm:pi-subagents@0.90.0; do
         PI_CODING_AGENT_DIR=/tmp/gh-aw/pi-agent-dir PI_OFFLINE=1 NPM_CONFIG_IGNORE_SCRIPTS=true \
           "$real" install "$extension"
       done
@@ -275,7 +275,7 @@ pre-agent-steps:
       JSON
   # Pi's grep and find tools, which the reviewers use, run rg and fd, which it
   # looks for in $PI_CODING_AGENT_DIR/bin and then on PATH under the names rg,
-  # and fd or fdfind (Pi 1.5.0, dist/utils/tools-manager.js); with PI_OFFLINE,
+  # and fd or fdfind (Pi 1.7.0, dist/utils/tools-manager.js); with PI_OFFLINE,
   # which gh-aw sets, it never downloads them. They are the upstream static
   # release binaries, each archive checked against a pinned SHA-256, so the step
   # does not depend on the runner image's package archive or on its release.

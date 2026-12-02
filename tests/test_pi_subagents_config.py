@@ -11,11 +11,11 @@ comma-separated ``"tools"`` string of an agent file was refused, and every
 reviewer launch returned the settings error).
 
 ``validate_override`` mirrors, rule for rule, ``parseBuiltinOverrideEntry`` of
-pi-subagents 0.89.0 (``src/agents/agents.js`` of the package, which is
-``bundle/chunk-GHJ6BH5U.js`` lines 4899 to 5075 in the published bundle:
+pi-subagents 0.90.0 (``src/agents/agents.js`` of the package, which is
+``bundle/chunk-F4NSLXB2.js`` lines 4900 to 5076 in the published bundle:
 ``parseOverrideStringArrayOrFalse``, ``parseToolsOverride``,
 ``validateOptionalMachine``, ``parseBuiltinOverrideEntry``, with the field list
-``BUILTIN_OVERRIDE_FIELDS`` at line 4314 and ``THINKING_LEVELS`` at line 803).
+``BUILTIN_OVERRIDE_FIELDS`` at line 4312 and ``THINKING_LEVELS`` at line 801).
 The package is not vendored and the tests run offline, so its code is not run;
 a bump of the pin in ``scripts/dependencies/package.json`` means rereading
 those functions."""
@@ -29,7 +29,7 @@ import yaml
 
 ROOT = Path(__file__).parents[1]
 WORKFLOWS = ROOT / ".github/workflows"
-PINNED = "pi-subagents@0.89.0"
+PINNED = "pi-subagents@0.90.0"
 
 FIELDS = {
     "description", "advertise", "machine", "output", "outputMode", "defaultReads", "model",
