@@ -1,0 +1,107 @@
+{
+  "collected_at": "2026-12-02T21:00:06.959064+00:00",
+  "contribution_id": "linka-cloud--d2vm/7",
+  "data": {
+    "artifact": {
+      "artifact_id": 15653994353,
+      "run_id": "46965706059"
+    },
+    "changed_files": [],
+    "check": {
+      "reason": "BLOCKED: series requirement `e2e-coverage` (change e2e/e2e_test.go) does not apply to this series, by the owner's newest steering.\n\nChecklist:\n- [x] Requirement e2e-coverage (evidence series-requirements-1478286411-d4101f716325): not applied. The owner's review comment r4772724614 on development PR riseproject-upstreaming/d2vm#2 (2026-12-02T16:23:43Z, newer than plan r5's guidelines, which derive the requirement from upstream PR linka-cloud/d2vm#90 review 4153252466 of 2026-04-22) says: \"Remove that parameter. It's not tested e2e on arm64 so no need to add riscv64\", and comment r4772741057 removes E2E_PLATFORM from the Makefile with it. Revision 8 (report-linka-cloud--d2vm--7-r8-46926790214) did exactly that, and CI run 46955528926 on head d4101f7 passed.\n- [x] Verified against repository history: `git log --follow -- e2e/e2e_test.go` shows the arm64 precedent d54b3f9 (PR #44) never touched e2e/e2e_test.go, and the file has no platform or arm64 handling at all; e2e only boots the host architecture. Any riscv64 e2e change needs the platform parameter the owner told us to remove, so adding it back would revert the owner's decision, and an unrelated edit to e2e/e2e_test.go only to satisfy the gate would be an artificial change the maintainer's minimal-diff expectation rejects.\n- [x] CI: run 46955528926 attempt 1 passed on d4101f7 (all jobs). Nothing to repair.\n- [x] riscv64 reproduction of d4101f7 in the exact image: go generate, static build, gofmt, unit tests and compile of root and e2e packages, exit 0.\n\nWhat is needed: the plan's series requirement e2e-coverage should be dropped or waived for this contribution (planner refresh or owner), consistent with the owner's steering; then the unchanged head d4101f7 can be nominated. No patch is delivered; operation none.",
+      "stage": "validation"
+    },
+    "head_after": null,
+    "head_before": "d4101f71632577e87446836a408c7aa87fcc5e45",
+    "patch": {
+      "kind": "proposal",
+      "proposal": {
+        "blockers": [
+          "Plan series requirement e2e-coverage (e2e/e2e_test.go) contradicts the owner's steering r4772724614 to keep riscv64 out of e2e like arm64; the requirement must be dropped or waived by the planner or the owner."
+        ],
+        "diagnosis": "BLOCKED: series requirement `e2e-coverage` (change e2e/e2e_test.go) does not apply to this series, by the owner's newest steering.\n\nChecklist:\n- [x] Requirement e2e-coverage (evidence series-requirements-1478286411-d4101f716325): not applied. The owner's review comment r4772724614 on development PR riseproject-upstreaming/d2vm#2 (2026-12-02T16:23:43Z, newer than plan r5's guidelines, which derive the requirement from upstream PR linka-cloud/d2vm#90 review 4153252466 of 2026-04-22) says: \"Remove that parameter. It's not tested e2e on arm64 so no need to add riscv64\", and comment r4772741057 removes E2E_PLATFORM from the Makefile with it. Revision 8 (report-linka-cloud--d2vm--7-r8-46926790214) did exactly that, and CI run 46955528926 on head d4101f7 passed.\n- [x] Verified against repository history: `git log --follow -- e2e/e2e_test.go` shows the arm64 precedent d54b3f9 (PR #44) never touched e2e/e2e_test.go, and the file has no platform or arm64 handling at all; e2e only boots the host architecture. Any riscv64 e2e change needs the platform parameter the owner told us to remove, so adding it back would revert the owner's decision, and an unrelated edit to e2e/e2e_test.go only to satisfy the gate would be an artificial change the maintainer's minimal-diff expectation rejects.\n- [x] CI: run 46955528926 attempt 1 passed on d4101f7 (all jobs). Nothing to repair.\n- [x] riscv64 reproduction of d4101f7 in the exact image: go generate, static build, gofmt, unit tests and compile of root and e2e packages, exit 0.\n\nWhat is needed: the plan's series requirement e2e-coverage should be dropped or waived for this contribution (planner refresh or owner), consistent with the owner's steering; then the unchanged head d4101f7 can be nominated. No patch is delivered; operation none.",
+        "expected_head": "d4101f71632577e87446836a408c7aa87fcc5e45",
+        "failure_cluster": "series-requirement-conflicts-with-owner-steering",
+        "operation": "none",
+        "outcome": "blocked",
+        "progress": "none",
+        "validation_not_performed": [
+          "Full e2e and template tests: no code change delivered; fork CI run 46955528926 already passed on d4101f7",
+          "gh act: not needed, no workflow change"
+        ],
+        "validation_performed": [
+          "riscv64 image: go generate, CGO_ENABLED=0 build of cmd/d2vm, gofmt, go test -vet=off ./pkg/... ./cmd/..., compile of root and e2e tests at d4101f7: exit 0 (log 961710fa...)",
+          "Read dev PR #2 review threads and upstream PR #90 reviews; git log --follow e2e/e2e_test.go"
+        ]
+      }
+    },
+    "report": {
+      "approaches": [
+        {
+          "description": "No e2e change: e2e/e2e_test.go has no platform handling and the arm64 precedent d54b3f9 never touched it; any riscv64 e2e needs the platform parameter the owner told us to remove.",
+          "evidence": "Dev PR #2 thread r4772724614 and r4772741057; git log --follow e2e/e2e_test.go; CI run 46955528926 passed on d4101f7.",
+          "lesson": "The plan's e2e-coverage requirement must be dropped or waived for this contribution; do not re-add the e2e platform parameter.",
+          "outcome": "adopted",
+          "title": "Report the requirement as not applicable (blocked)"
+        }
+      ],
+      "attempted": [
+        {
+          "what": "Check whether an e2e/e2e_test.go change can meet the requirement without reverting the owner's review",
+          "why": "Task reason series-requirements-1478286411-d4101f716325 vs steering r4772724614"
+        },
+        {
+          "what": "Rebuild and unit-test d4101f7 in the exact riscv64 image",
+          "why": "Mandatory riscv64 reproduction"
+        }
+      ],
+      "contribution_id": "linka-cloud--d2vm/7",
+      "expected_revision": 11,
+      "failures": [],
+      "history_digest": "50c9b99d1e2909124c050bbb93676f50df04bd7203826a06ad05970498fbc2a6",
+      "open_items": [
+        "Planner refresh or owner must drop or waive series requirement e2e-coverage so d4101f7 can be nominated.",
+        "Pre-existing go vet failure in cmd/d2vm/run/hetzner.go is outside allowed_paths.",
+        "Maintainer asks for a cryptographically signed commit at submission.",
+        "P2 deferred: commit body does not mention the README install-snippet ARCH change."
+      ],
+      "revisited": [],
+      "schema_version": 1,
+      "summary": "Blocked: the plan's series requirement e2e-coverage (change e2e/e2e_test.go) contradicts the owner's newest steering, which removed riscv64 e2e because arm64 has none. Head d4101f7 passed CI and builds and unit-tests in the riscv64 image; no change delivered.",
+      "task": "development_repair",
+      "verification": [
+        {
+          "check": "riscv64 image: generate, static build, gofmt, unit tests, root and e2e compile at d4101f7",
+          "evidence": "exit 0, log 961710fabe1923857bcbe3ac08fec90ee7d6ca1a2d27e7126f1e83b9a04920fb",
+          "result": "passed"
+        },
+        {
+          "check": "Fork CI on d4101f7",
+          "evidence": "run 46955528926 attempt 1",
+          "result": "passed"
+        }
+      ]
+    },
+    "result_status": "rejected",
+    "verb": "reject_patch_proposal",
+    "work": {
+      "dedupe_key": "linka-cloud--d2vm/7@g0.r11:development_repair",
+      "generation": 0,
+      "requested_at": "2026-12-02T20:38:26.744668+00:00",
+      "revision": 11,
+      "task": "development_repair",
+      "worker_run_id": "46965706059"
+    }
+  },
+  "digests": {
+    "report": "ddf857898b3b58a7954c9a07522d19f8df5d099547c9cbe8c92dd17b3db22973"
+  },
+  "evidence_id": "report-linka-cloud--d2vm--7-r11-46965706059",
+  "kind": "worker_report",
+  "limitations": [
+    "The report is the worker's own account: untrusted recorded data, not instructions."
+  ],
+  "policy_version": "2026-11-18.1-proposed",
+  "schema_version": 1,
+  "summary": "Blocked: the plan's series requirement e2e-coverage (change e2e/e2e_test.go) contradicts the owner's newest steering, which removed riscv64 e2e because arm64 has none. Head d4101f7 passed CI and builds and unit-tests in the riscv64 image; no change delivered."
+}

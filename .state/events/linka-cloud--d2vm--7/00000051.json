@@ -1,0 +1,36 @@
+{
+  "at": "2026-12-02T21:00:06.959064+00:00",
+  "cause": {
+    "id": "46965706059",
+    "type": "result"
+  },
+  "contribution_id": "linka-cloud--d2vm/7",
+  "details": {
+    "charged": [
+      "no_progress"
+    ],
+    "failure_class": "validation",
+    "from_state": "development.agent_running",
+    "reason": "BLOCKED: series requirement `e2e-coverage` (change e2e/e2e_test.go) does not apply to this series, by the owner's newest steering.\n\nChecklist:\n- [x] Requirement e2e-coverage (evidence series-requirements-1478286411-d4101f716325): not applied. The owner's review comment r4772724614 on development PR riseproject-upstreaming/d2vm#2 (2026-12-02T16:23:43Z, newer than plan r5's guidelines, which derive the requirement from upstream PR linka-cloud/d2vm#90 review 4153252466 of 2026-04-22) says: \"Remove ",
+    "report_evidence_id": "report-linka-cloud--d2vm--7-r11-46965706059",
+    "result_status": "rejected",
+    "to_state": "development.fix_needed",
+    "verb": "reject_patch_proposal"
+  },
+  "from": {
+    "activity": "agent_running",
+    "revision": 11
+  },
+  "kind": "reject_patch_proposal",
+  "revision_bumped": true,
+  "run": {
+    "attempt": 1,
+    "id": 46969239076
+  },
+  "schema_version": 1,
+  "sequence": 51,
+  "to": {
+    "activity": "fix_needed",
+    "revision": 12
+  }
+}

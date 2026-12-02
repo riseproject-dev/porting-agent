@@ -1,0 +1,30 @@
+{
+  "at": "2026-12-02T21:00:06.959064+00:00",
+  "cause": {
+    "id": "tick-r12",
+    "type": "tick"
+  },
+  "contribution_id": "linka-cloud--d2vm/7",
+  "details": {
+    "exhausted": [
+      "no_progress"
+    ],
+    "from_state": "development.fix_needed",
+    "to_state": "development.waiting_human",
+    "verb": "exhaust_repair_attempts"
+  },
+  "from": {
+    "activity": "fix_needed"
+  },
+  "kind": "exhaust_repair_attempts",
+  "revision_bumped": false,
+  "run": {
+    "attempt": 1,
+    "id": 46969239076
+  },
+  "schema_version": 1,
+  "sequence": 52,
+  "to": {
+    "activity": "waiting_human"
+  }
+}
