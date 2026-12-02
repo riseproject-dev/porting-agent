@@ -477,7 +477,8 @@ DECISIONS: tuple[Item, ...] = (
         "have no table of their own. The human waits of "
         "the handoff effects are one `handoff.waiting_human`.",
         ("development.agent_running", "handoff.building_upstream_branch",
-         "handoff.preparing_submission", "handoff.waiting_human"),
+         "handoff.waiting_ci", "handoff.preparing_submission",
+         "handoff.waiting_upstream_pr", "handoff.waiting_human"),
         edges=(("development.agent_running", "open_development_pr"),
                ("handoff.building_upstream_branch", "confirm_clean_head"),
                ("handoff.preparing_submission", "confirm_submission_package"),
@@ -2773,7 +2774,8 @@ SETTLED_OPEN_ITEMS: tuple[Item, ...] = (
         "from being made resumes the wait, and the next pass reads what exists and writes "
         "only what is absent. Fork provisioning follows the same rule, and `park` and "
         "`resume` apply in its wait at once.",
-        ("development.waiting_human", "handoff.waiting_human"),
+        ("development.waiting_human", "development.fix_needed", "handoff.waiting_human",
+         "handoff.building_upstream_branch", "handoff.preparing_submission"),
         edges=(("development.waiting_human", "resume_development"),
                ("handoff.waiting_human", "resume_upstream_branch"),
                ("handoff.waiting_human", "resume_submission_preparation"),),

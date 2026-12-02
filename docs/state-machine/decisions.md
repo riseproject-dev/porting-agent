@@ -579,7 +579,9 @@ flowchart TB
     end
     subgraph handoff["handoff"]
         handoff_building_upstream_branch["handoff.building_upstream_branch"]
+        handoff_waiting_ci["handoff.waiting_ci"]
         handoff_preparing_submission["handoff.preparing_submission"]
+        handoff_waiting_upstream_pr["handoff.waiting_upstream_pr"]
         handoff_waiting_human["handoff.waiting_human"]
     end
 
@@ -1356,9 +1358,12 @@ Whether a human can close a remote effect by stating its outcome.
 flowchart TB
     subgraph development["development"]
         development_waiting_human["development.waiting_human"]
+        development_fix_needed["development.fix_needed"]
     end
     subgraph handoff["handoff"]
         handoff_waiting_human["handoff.waiting_human"]
+        handoff_building_upstream_branch["handoff.building_upstream_branch"]
+        handoff_preparing_submission["handoff.preparing_submission"]
     end
 
     development_waiting_human -->|resume_development<br/>/upstreaming resume| development_fix_needed
