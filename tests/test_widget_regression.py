@@ -157,15 +157,10 @@ class TestThePauseHoldsTheHead(unittest.TestCase):
         self.assertEqual((moved.kind, moved.guard),
                          (engine.Refusal.GUARD_UNMET, lc.DEVELOPMENT_PR_RECORDED))
         # ... and the controller opens the PR of the observed head first:
-        # the effect of its next pass, for the head it reads on the branch,
-        # and no task is requested on the branch before that.
+        # the effect of its next pass, for the head it reads on the branch.
         self.assertEqual(controller.pushed_head_without_pr(resumed.record, None, HEAD), HEAD)
         self.assertEqual(effects.due(resumed.record, POLICY, T), effects.DEVELOPMENT_PR)
         self.assertEqual(effects.pr_head_due(resumed.record, HEAD), HEAD)
-        out = tick(resumed.record, observe=True)
-        self.assertEqual((kinds(out), out.report["requested_effects"]), ([], []))
-        self.assertIn(f"the development PR of {HEAD} is opened first",
-                      [d["why"] for d in out.report["controller"]["deferred"]])
         # Its read-back records the PR and CI is awaited on the head.
         out = tick(resumed.record, effect_outcomes=opened(resumed.record))
         self.assertEqual(kinds(out), ["open_development_pr"])
@@ -229,7 +224,8 @@ class TestTheLiveRecordHeals(unittest.TestCase):
 
     def test_the_heal_rows_are_the_development_pr_row_with_the_wait_as_the_fallback(self):
         self.assertEqual(lc.INVARIANTS["dev_pr"].heal,
-                         ("open_development_pr", "record_pr_mismatch"))
+                         ("open_development_pr", "exhaust_development_pr_launches",
+                          "record_pr_mismatch"))
 
     def test_a_head_that_cannot_get_a_pr_waits_for_a_human(self):
         rec = live()
@@ -261,22 +257,23 @@ class TestTheLiveRecordHeals(unittest.TestCase):
             out = tick(rec, now=T + timedelta(minutes=10 * count), effect_outcomes=failed(rec))
             rec = final(out, rec)
             self.assertEqual(rec["budget"]["github_calls"], count)
-            self.assertEqual(kinds(out), [] if count < limit else ["record_pr_mismatch"])
+            self.assertEqual(kinds(out),
+                             [] if count < limit else ["exhaust_development_pr_launches"])
         waiting = rec
-        self.assertEqual((engine.state_key(waiting), waiting["pending_human_action"]["kind"]),
-                         ("development.waiting_human", "development_pr_mismatch"))
-        [event] = [e for k, e in out.staged if k == "events"]
-        self.assertEqual(event["details"]["github_calls"], limit)
+        pending = waiting["pending_human_action"]
+        self.assertEqual((engine.state_key(waiting), pending["kind"], pending["counter"]),
+                         ("development.waiting_human", lc.DEVELOPMENT_PR_NOT_OPENED,
+                          "github_calls"))
         self.assertIsNone(effects.due(waiting, POLICY, T))
         resumed = apply_command(waiting, commands.parse(
             f"/upstreaming resume contribution={CID} revision={waiting['revision']} "
             "reason=retry"), actor=OWNER, now=T.isoformat())
         self.assertTrue(resumed.accepted, resumed.reason)
         self.assertEqual(engine.state_key(resumed.record), "development.fix_needed")
-        # The resume starts the count again, and the PR is due again.
+        # The resume starts the count again and opens the PR again: it is the
+        # effect of the next pass.
         self.assertEqual(resumed.record["budget"]["github_calls"], 0)
         self.assertEqual(effects.due(resumed.record, POLICY, T), effects.DEVELOPMENT_PR)
-
 
 class TestTheAutomaticResume(unittest.TestCase):
     def test_once_per_change_of_the_pipeline_code(self):
@@ -361,8 +358,6 @@ class TestTheSpentWorkTotal(unittest.TestCase):
         self.assertEqual(kinds(out), ["exhaust_task_total"])
         self.assertIsNone(out.report.get("processing_errors"))
         self.assertEqual(engine.state_key(final(out, rec)), "development.waiting_human")
-        self.assertTrue([d for d in out.report["controller"]["deferred"]
-                         if "task_total" in d["why"]])
         # Nothing is left to do in the next tick.
         again = tick(final(out, rec))
         self.assertEqual((kinds(again), again.report.get("processing_errors")), ([], None))

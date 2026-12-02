@@ -214,7 +214,7 @@ class TestLifecycleTable(unittest.TestCase):
         self.assertEqual((edge.target, t.trigger, t.command, t.charges),
                          ("development.fix_needed", lc.Trigger.OBSERVATION, None, ()))
         self.assertEqual(t.guard, ("every required CI job executed and passed on the exact head",
-                                   lc.FEEDBACK_OR_UNMET, "no requested task", "no open operation"))
+                                   lc.FEEDBACK_OR_UNMET, "no requested task"))
         self.assertEqual((t.effects.sets, t.effects.clears, t.effects.revision, t.effects.task),
                          (("last_ci_evidence_id", "pending_feedback_evidence_ids"), (), "bump",
                           "keep"))
@@ -546,13 +546,15 @@ class TestLifecycleTable(unittest.TestCase):
                  ("handoff.waiting_ci", "exhaust_interrupted_reruns", "resume_ci",
                   {"interrupted_reruns"}),
                  ("handoff.building_upstream_branch", "exhaust_upstream_branch_retries",
-                  "resume_upstream_branch", {"upstream_branch"}),
+                  "resume_upstream_branch", {"github_calls"}),
                  ("handoff.review_due", "exhaust_task_total", "resume_submission_review",
                   {"task_total"}),
                  ("handoff.agent_running", "exhaust_recovery", "resume_submission_review",
                   {"task_recovery", "task_total"}),
                  ("handoff.preparing_submission", "exhaust_comment_retries",
-                  "resume_submission_preparation", {"submission_comment"}),
+                  "resume_submission_preparation", {"github_calls"}),
+                 ("development.fix_needed", "exhaust_development_pr_launches",
+                  "resume_development", {"github_calls"}),
                  ("upstream_review.fix_needed", "exhaust_repair_attempts", "resume_upstream_revision",
                   {"repair_attempts_cluster", "no_progress", "task_total"}))
         for state, verb, resume, counters in cases:
@@ -652,7 +654,7 @@ class TestLifecycleTable(unittest.TestCase):
         self.assertEqual([e.verb for e in lc.due_task_edges("development.fix_needed")],
                          ["request_patch", "request_repair",
                           "exhaust_repair_attempts", "exhaust_task_total",
-                          "launch_development_pr", "exhaust_development_pr_launches"])
+                          "open_development_pr", "exhaust_development_pr_launches"])
         for state in ("planning.idle", "development.fix_needed", "upstream_review.fix_needed"):
             edges = lc.due_task_edges(state)
             self.assertGreater(len(edges), 1, state)
@@ -729,7 +731,18 @@ class TestLifecycleTable(unittest.TestCase):
                 self.assertGreater(lc.budget_limit(name, POLICY), 0, name)
                 exhaustion = [x for x in lc.exhaustion_edges(name) if x.source in (e.source, e.target)]
                 self.assertTrue(exhaustion, (e.source, e.verb, name))
-        self.assertEqual(charged, set(lc.BUDGETS))
+        # A failed call of an effect takes no row: its budget is counted
+        # beside the table, and only its exhaustion is a row.
+        self.assertEqual(lc.BESIDE_BUDGETS, {"github_calls"})
+        self.assertEqual(charged, set(lc.BUDGETS) - lc.BESIDE_BUDGETS)
+        for name in lc.BESIDE_BUDGETS:
+            self.assertEqual({(e.source, e.verb) for e in lc.exhaustion_edges(name)},
+                             {("development.agent_running", "exhaust_development_pr_launches"),
+                              ("development.fix_needed", "exhaust_development_pr_launches"),
+                              ("development.waiting_ci", "exhaust_development_pr_launches"),
+                              ("handoff.building_upstream_branch",
+                               "exhaust_upstream_branch_retries"),
+                              ("handoff.preparing_submission", "exhaust_comment_retries")})
 
     def test_budget_table(self):
         infrastructure = "retries.infrastructure_per_head_failure"
@@ -741,8 +754,7 @@ class TestLifecycleTable(unittest.TestCase):
             "no_progress": "retries.no_progress_review_after",
             "flaky_reruns": "retries.flaky_reruns",
             "interrupted_reruns": infrastructure,
-            "operation_launch": infrastructure, "upstream_branch": infrastructure,
-            "submission_comment": infrastructure,
+            "github_calls": infrastructure,
             "source_reads": "retries.source_unavailable_reads",
             "fork_provisioning": "retries.fork_provisioning",
         })
@@ -799,16 +811,6 @@ class TestLifecycleTable(unittest.TestCase):
                          "upstream_review.fix_needed+paused")
         self.assertEqual(lc.resolve_node("development.waiting_human+paused", "resume_pause")[1],
                          "development.waiting_human")
-
-    def test_operation_table(self):
-        import recovery
-
-        self.assertEqual(set(lc.OPERATIONS), set(recovery.STATUSES))
-        self.assertEqual({k for k, s in lc.OPERATIONS.items() if s.open}, set(recovery.OPEN))
-        for key, state in lc.OPERATIONS.items():
-            targets = {e.target for e in lc.state_edges(key, lc.OPERATIONS)
-                       if e.transition.command == lc.RESOLVE}
-            self.assertEqual(targets, {"confirmed", "failed", "not_launched"} if state.open else set())
 
     def test_existing_constants_agree_with_the_table(self):
         writes = {lc.state_phase(s) for s, spec in lc.LIFECYCLE.items() if spec.writes}
@@ -883,25 +885,6 @@ class TestConsistencyCheckViolations(unittest.TestCase):
             self.with_row("development.fix_needed", "request_patch", charges=()),
             "development.fix_needed --request_patch--> development.agent_running: allocates a task "
             "without charging 'task_total'")
-
-    def test_task_allocation_without_the_operation_guard(self):
-        guard = tuple(g for g in lc.find_edge("upstream_review.fix_needed",
-                                              "request_review_revision").transition.guard
-                      if g != "no open operation")
-        self.assertReports(
-            self.with_row("upstream_review.fix_needed", "request_review_revision", guard=guard),
-            "upstream_review.fix_needed --request_review_revision--> "
-            "upstream_review.agent_running: allocates a task without the guard "
-            "'no open operation'")
-
-    def test_acting_on_passing_ci_without_the_operation_guard(self):
-        guard = tuple(g for g in lc.find_edge("development.waiting_ci",
-                                              "nominate_for_handoff").transition.guard
-                      if g != "no open operation")
-        self.assertReports(
-            self.with_row("development.waiting_ci", "nominate_for_handoff", guard=guard),
-            "development.waiting_ci --nominate_for_handoff-->: passing CI is acted on only "
-            "while no operation of the contribution is open: requires 'no open operation'")
 
     def test_a_row_that_ends_the_contribution_without_clearing_the_flag(self):
         edge = lc.find_edge("parked.idle", "abandon")
@@ -1075,9 +1058,16 @@ class TestConsistencyCheckViolations(unittest.TestCase):
         problems = lc.check_table(policy)
         self.assertIn("budget task_recovery: policy.json has no integer retries.task_recovery", problems)
         self.assertIn("policy.json has no integer human_sla_business_days.reminder", problems)
-        budget = dataclasses.replace(lc.BUDGETS["upstream_branch"], infrastructure=False)
-        with mock.patch.dict(lc.BUDGETS, {"upstream_branch": budget}):
+        budget = dataclasses.replace(lc.BUDGETS["github_calls"], infrastructure=False)
+        with mock.patch.dict(lc.BUDGETS, {"github_calls": budget}):
             self.assertTrue(any("is not marked infrastructure" in p for p in lc.check_table(POLICY)))
+        # A budget is charged by a transition or beside the table, never both
+        # and never neither.
+        with mock.patch.object(lc, "BESIDE_BUDGETS", frozenset()):
+            self.assertIn("budget github_calls: no transition charges it", lc.check_table(POLICY))
+        with mock.patch.object(lc, "BESIDE_BUDGETS", frozenset({"github_calls", "task_total"})):
+            self.assertIn("budget task_total: charged beside the table and by a transition",
+                          lc.check_table(POLICY))
 
     def test_flag_violations(self):
         flag = lc.FLAGS["paused"]
@@ -1136,13 +1126,6 @@ class TestConsistencyCheckViolations(unittest.TestCase):
         with mock.patch.dict(lc.FLAGS, {"paused": removed}):
             self.assertIn("flag paused: pause_on_processing_error is not a set verb",
                           lc.check_table(POLICY))
-
-    def test_operation_table_violations(self):
-        broken = dataclasses.replace(lc.OPERATIONS["uncertain"], transitions={})
-        with mock.patch.dict(lc.OPERATIONS, {"uncertain": broken}):
-            problems = lc.check_table(POLICY)
-        self.assertIn("operation uncertain: not an end state but no transition leaves it", problems)
-        self.assertIn("operation uncertain: no end state is reachable from this state", problems)
 
     def assertReports(self, states: dict, *fragments: str) -> None:
         problems = self.problems(states)
@@ -1280,7 +1263,7 @@ class TestDiagrams(unittest.TestCase):
         self.assertEqual(len(DECISIONS), 24)
         for d in (*DECISIONS, *FURTHER_CHANGES):
             self.assertTrue(d.text and not d.options and not d.candidates, d.title)
-            self.assertTrue(d.operations or d.highlighted, d.title)
+            self.assertTrue(d.highlighted, d.title)
         self.assertEqual(len(SETTLED_OPEN_ITEMS), 49)
         self.assertEqual(OPEN_ITEMS, ())
         for d in SETTLED_OPEN_ITEMS:

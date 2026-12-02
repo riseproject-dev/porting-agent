@@ -124,16 +124,11 @@ class TestOutcome(unittest.TestCase):
     def test_the_fork_user_is_the_record_that_names_the_fork(self):
         used = load("sample-dev--widget--3.json")
         rec = load("example-org--widget--6.json")
-        self.assertEqual(provisioning.fork_user(FORK.upper(), rec["contribution_id"], [rec, used], []),
+        self.assertEqual(provisioning.fork_user(FORK.upper(), rec["contribution_id"], [rec, used]),
                          "sample-dev--widget/3")
-        self.assertIsNone(provisioning.fork_user(FORK, used["contribution_id"], [rec, used], []))
-        # A record written before forks were recorded: the confirmed
-        # provisioning of the fork names its contribution.
-        op = load("op-8808c6cf242319067b0e3ce0.json")
-        confirmed = dict(op, status="confirmed", contribution_id="sample-dev--widget/3")
-        self.assertEqual(provisioning.fork_user(FORK, rec["contribution_id"], [rec], [confirmed]),
-                         "sample-dev--widget/3")
-        self.assertIsNone(provisioning.fork_user(FORK, rec["contribution_id"], [rec], [op]))
+        self.assertIsNone(provisioning.fork_user(FORK, used["contribution_id"], [rec, used]))
+        # Only a record names the user of a fork.
+        self.assertIsNone(provisioning.fork_user(FORK, rec["contribution_id"], [rec]))
 
 
 def live_record() -> dict:
@@ -181,7 +176,6 @@ class TestFolded(unittest.TestCase):
     def test_the_live_case_reaches_the_event_and_the_entry(self):
         result, staged = world("same_network")
         event = staged["events"]
-        self.assertNotIn("operations", staged)
         self.assertEqual(event["kind"], "require_provisioning_intervention")
         self.assertEqual(engine.state_key(staged["contributions"]), "queued.waiting_human")
         clash = {"case": "same_network", "fork": FORK, "parent": "sample-dev/widget", "source": UP,

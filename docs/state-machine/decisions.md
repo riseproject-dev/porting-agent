@@ -1331,7 +1331,7 @@ flowchart TB
 
 Which rows of the table open the development PR of a pushed head and start its CI, and what happens when the calls never return a matching read-back.
 
-**Decision.** Two rows, with no state or record field of their own. In its pass before the tick, the controller reads the development branch and its open PRs, opens the PR when none carries this contribution's marker, configures the inherited workflows, and reads the PR back; the matching read-back takes `open_development_pr`, which records `fork.pr_number`. An open PR of the development branch that carries the marker, of any revision or head, is adopted, so a PR an earlier failed call left is never opened twice. A failed call takes no row and is counted in `github_calls`; at the limit `exhaust_development_pr_launches` leads to `development.waiting_human` with `development_pr_not_opened`, and `resume_development` returns to `development.fix_needed` with a new revision and starts `github_calls` again. A record that waits for CI without a PR takes `record_pr_mismatch` instead. CI on a recorded PR whose head got no workflow run is started once per head, by closing and reopening the PR (`ci_bootstrap_recorded`, beside the table); it is not counted in `github_calls`. Nothing is opened or started for a paused contribution.
+**Decision.** Two rows, with no state or record field of their own. In its pass before the tick, the controller reads the development branch and its open PRs, opens the PR when none carries this contribution's marker, configures the inherited workflows, and reads the PR back; the matching read-back takes `open_development_pr`, which records `fork.pr_number`. An open PR of the development branch that carries the marker, of any revision or head, is adopted, so a PR an earlier failed call left is never opened twice. A failed call takes no row and is counted in `github_calls`; at the limit `exhaust_development_pr_launches` leads to `development.waiting_human` with `development_pr_not_opened`, and `resume_development` returns to `development.fix_needed` with a new revision and starts `github_calls` again. A record that waits for CI without a PR takes the same rows from `development.waiting_ci`, and `record_pr_mismatch` when its head is the base. CI on a recorded PR whose head got no workflow run is started once per head, by closing and reopening the PR (`ci_bootstrap_recorded`, beside the table); it is not counted in `github_calls`. Nothing is opened or started for a paused contribution.
 
 ```mermaid
 flowchart TB
@@ -1366,8 +1366,8 @@ flowchart TB
         handoff_preparing_submission["handoff.preparing_submission"]
     end
 
-    development_waiting_human -->|resume_development<br/>/upstreaming resume| development_fix_needed
-    handoff_waiting_human -->|resume_upstream_branch<br/>/upstreaming resume| handoff_building_upstream_branch
+    development_waiting_human ==>|resume_development<br/>/upstreaming resume| development_fix_needed
+    handoff_waiting_human ==>|resume_upstream_branch<br/>/upstreaming resume| handoff_building_upstream_branch
     handoff_waiting_human -->|resume_submission_preparation<br/>/upstreaming resume| handoff_preparing_submission
 ```
 
@@ -2989,7 +2989,7 @@ flowchart TB
 
 What the tick does with a committed record that breaks an invariant of its state (the owner's default D6 of 2026-11-24).
 
-**Change.** The invariants are soft at load and hard at write. At the start of every tick, after the controller's resume of its own stop, a record for which `engine.invariant_problems` names a broken invariant is listed under `invariant_violations` in the tick report, with an alert, and takes the row that heals it: the existing verbs the invariant names (`Invariant.heal`, which a record that breaks it may still take; the last is the one taken at load) when its state has that row, else the controller's stop `pause_on_processing_error` with the reason `invariant_violation: <state> requires <invariant>: <why>`, which the controller resumes after the next change of the code. The development PR of `development.waiting_ci` heals by `open_development_pr`, with `record_pr_mismatch` as the fallback: a record that waits for CI on a head that is not the base takes no row at load, the report and the alert say that the development PR of the head is due, and the next pass of the controller opens it, or adopts the one that exists, and records it in place. Calls spent without a read-back take `record_pr_mismatch` (whose resume `resume_development` opens the PR again from `development.fix_needed`) and not `exhaust_development_pr_launches`. A record whose head is the base cannot get one and takes the wait `development_pr_mismatch` at once, which explains in plain words that CI is awaited only on a development PR. A paused record is healed by the first tick after its resume. Nothing is added to `state.validate`, so one broken record never blocks the commit of the others; every other row refuses it (`source_invalid`). The live record sample-dev--widget/3 (paused by the controller in `development.waiting_ci` at revision 4 without a PR) heals this way in its first tick, with no hand edit: it resumes, and its development PR is opened by the next pass.
+**Change.** The invariants are soft at load and hard at write. At the start of every tick, after the controller's resume of its own stop, a record for which `engine.invariant_problems` names a broken invariant is listed under `invariant_violations` in the tick report, with an alert, and takes the row that heals it: the existing verbs the invariant names (`Invariant.heal`, which a record that breaks it may still take; the last is the one taken at load) when its state has that row, else the controller's stop `pause_on_processing_error` with the reason `invariant_violation: <state> requires <invariant>: <why>`, which the controller resumes after the next change of the code. The development PR of `development.waiting_ci` heals by `open_development_pr`, with `record_pr_mismatch` as the fallback: a record that waits for CI on a head that is not the base takes no row at load, the report and the alert say that the development PR of the head is due, and the next pass of the controller opens it, or adopts the one that exists, and records it in place. Calls spent without a read-back take `exhaust_development_pr_launches` (whose resume `resume_development` opens the PR again from `development.fix_needed`). A record whose head is the base cannot get one and takes the wait `development_pr_mismatch` at once, which explains in plain words that CI is awaited only on a development PR. A paused record is healed by the first tick after its resume. Nothing is added to `state.validate`, so one broken record never blocks the commit of the others; every other row refuses it (`source_invalid`). The live record sample-dev--widget/3 (paused by the controller in `development.waiting_ci` at revision 4 without a PR) heals this way in its first tick, with no hand edit: it resumes, and its development PR is opened by the next pass.
 
 ```mermaid
 flowchart TB
@@ -3153,24 +3153,18 @@ Which process opens the development PR, starts and reruns CI, writes the upstrea
 ```mermaid
 flowchart TB
     subgraph development["development"]
-        development_agent_running["development.agent_running"]
         development_fix_needed["development.fix_needed"]
         development_waiting_ci["development.waiting_ci"]
         development_waiting_human["development.waiting_human"]
     end
     subgraph handoff["handoff"]
         handoff_building_upstream_branch["handoff.building_upstream_branch"]
-        handoff_preparing_submission["handoff.preparing_submission"]
         handoff_waiting_ci["handoff.waiting_ci"]
-        handoff_waiting_upstream_pr["handoff.waiting_upstream_pr"]
         handoff_waiting_human["handoff.waiting_human"]
     end
 
-    development_agent_running -->|open_development_pr| development_agent_running
     development_fix_needed ==>|open_development_pr| development_waiting_ci
     development_fix_needed -->|exhaust_development_pr_launches| development_waiting_human
     handoff_building_upstream_branch ==>|confirm_clean_head| handoff_waiting_ci
     handoff_building_upstream_branch -->|exhaust_upstream_branch_retries| handoff_waiting_human
-    handoff_preparing_submission ==>|confirm_submission_package| handoff_waiting_upstream_pr
-    handoff_preparing_submission -->|exhaust_comment_retries| handoff_waiting_human
 ```

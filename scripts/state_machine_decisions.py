@@ -1812,9 +1812,9 @@ FURTHER_CHANGES: tuple[Item, ...] = (
         "as the fallback: a record that waits for CI on a head that is not the base takes no "
         "row at load, the report and the alert say that the development PR of the head is "
         "due, and the next pass of the controller opens it, or adopts the one that exists, "
-        "and records it in place. Calls spent without a read-back take `record_pr_mismatch` "
-        "(whose resume `resume_development` opens the PR again from "
-        "`development.fix_needed`) and not `exhaust_development_pr_launches`. A record "
+        "and records it in place. Calls spent without a read-back take "
+        "`exhaust_development_pr_launches` (whose resume `resume_development` opens the PR "
+        "again from `development.fix_needed`). A record "
         "whose head is the base cannot get one and takes the wait `development_pr_mismatch` "
         "at once, which explains in plain words that CI is awaited only on a development PR. "
         "A paused record is healed by the first tick after "
@@ -2056,20 +2056,14 @@ FURTHER_CHANGES: tuple[Item, ...] = (
         "policy. The fork token of an effect is minted once, for the one fork, just before "
         "the first write, and a mint that fails ends the controller run; the workflow token "
         "is never used in its place.",
-        ("development.agent_running", "development.fix_needed", "development.waiting_ci",
-         "development.waiting_human", "handoff.building_upstream_branch",
-         "handoff.preparing_submission", "handoff.waiting_ci", "handoff.waiting_upstream_pr",
-         "handoff.waiting_human"),
-        edges=(("development.agent_running", "open_development_pr"),
-               ("development.fix_needed", "open_development_pr"),
+        ("development.fix_needed", "development.waiting_ci", "development.waiting_human",
+         "handoff.building_upstream_branch", "handoff.waiting_ci", "handoff.waiting_human"),
+        edges=(("development.fix_needed", "open_development_pr"),
                ("development.fix_needed", "exhaust_development_pr_launches"),
                ("handoff.building_upstream_branch", "confirm_clean_head"),
-               ("handoff.building_upstream_branch", "exhaust_upstream_branch_retries"),
-               ("handoff.preparing_submission", "confirm_submission_package"),
-               ("handoff.preparing_submission", "exhaust_comment_retries"),),
+               ("handoff.building_upstream_branch", "exhaust_upstream_branch_retries"),),
         highlighted=(("development.fix_needed", "open_development_pr"),
-                     ("handoff.building_upstream_branch", "confirm_clean_head"),
-                     ("handoff.preparing_submission", "confirm_submission_package"),),
+                     ("handoff.building_upstream_branch", "confirm_clean_head"),),
     ),
 )
 
@@ -2753,7 +2747,8 @@ SETTLED_OPEN_ITEMS: tuple[Item, ...] = (
         "limit `exhaust_development_pr_launches` leads to `development.waiting_human` with "
         "`development_pr_not_opened`, and `resume_development` returns to "
         "`development.fix_needed` with a new revision and starts `github_calls` again. A "
-        "record that waits for CI without a PR takes `record_pr_mismatch` instead. CI on a "
+        "record that waits for CI without a PR takes the same rows from "
+        "`development.waiting_ci`, and `record_pr_mismatch` when its head is the base. CI on a "
         "recorded PR whose head got no workflow run is started once per head, by closing and "
         "reopening the PR (`ci_bootstrap_recorded`, beside the table); it is not counted in "
         "`github_calls`. Nothing is opened or started for a paused contribution.",
@@ -2779,7 +2774,8 @@ SETTLED_OPEN_ITEMS: tuple[Item, ...] = (
         edges=(("development.waiting_human", "resume_development"),
                ("handoff.waiting_human", "resume_upstream_branch"),
                ("handoff.waiting_human", "resume_submission_preparation"),),
-        highlighted=(),
+        highlighted=(("development.waiting_human", "resume_development"),
+                     ("handoff.waiting_human", "resume_upstream_branch"),),
     ),
     Item(
         "When planning begins",

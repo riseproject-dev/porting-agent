@@ -58,7 +58,11 @@ class TestGrammarIsTheTable(unittest.TestCase):
             *(t.command for flag in lc.FLAGS.values()
               for t in (*flag.set_by.values(), *flag.cleared_by.values()))) if text}
         self.assertEqual(table, set(engine.TABLE_COMMANDS))
-        self.assertEqual(commands.INTAKE_COMMANDS, {"authorize-followup", "resolve-operation"})
+        self.assertEqual(commands.INTAKE_COMMANDS, {"authorize-followup"})
+        self.assertNotIn("resolve-operation", commands.GRAMMAR)
+        with self.assertRaises(commands.CommandError):
+            commands.parse('/upstreaming resolve-operation operation=op-' + "a" * 24
+                           + ' disposition=failed reason="r"')
         self.assertEqual(set(commands.GRAMMAR), table | commands.INTAKE_COMMANDS)
         self.assertFalse(hasattr(commands, "DEPRECATED"))
         self.assertFalse(set(commands.RETIRED) & set(commands.GRAMMAR))
@@ -100,26 +104,6 @@ class TestGrammarIsTheTable(unittest.TestCase):
                              commands.MOVED_FIELDS[("resume", "class" if "class" in text
                                                     else "paths")])
 
-    def test_resolve_operation_states_a_reason_instead_of_evidence(self):
-        op = "op-" + "a" * 24
-        cmd = commands.parse(f'/upstreaming resolve-operation operation={op} '
-                             'disposition=not-launched reason="no run started"')
-        self.assertEqual(cmd.args, {"operation": op, "disposition": "not-launched",
-                                    "reason": "no run started"})
-        self.assertEqual(commands.OPTIONAL["resolve-operation"], frozenset())
-        for text in (f"/upstreaming resolve-operation operation={op} disposition=failed",
-                     f'/upstreaming resolve-operation operation={op} reason="r"',
-                     '/upstreaming resolve-operation disposition=failed reason="r"',
-                     f'/upstreaming resolve-operation operation={op} disposition=lost reason="r"'):
-            with self.subTest(text=text), self.assertRaises(commands.CommandError):
-                commands.parse(text)
-        with self.assertRaises(commands.CommandError) as raised:
-            commands.parse(f'/upstreaming resolve-operation operation={op} disposition=failed '
-                           'evidence=ev-9 reason="r"')
-        self.assertEqual(str(raised.exception),
-                         commands.MOVED_FIELDS[("resolve-operation", "evidence")])
-        self.assertIn(commands.RESOLVE_FORM, str(raised.exception))
-
     def test_a_reason_is_bounded_by_its_stored_length(self):
         """Each U+2014 is stored as two hyphens, so the bound is on the
         stored reason: a receipt that keeps it always fits the schemas."""
@@ -130,8 +114,7 @@ class TestGrammarIsTheTable(unittest.TestCase):
         import state
         dash = "\u2014"
         for verb, extra in (("park", "revision=1 "),
-                            ("resolve-operation",
-                             "operation=op-" + "a" * 24 + " disposition=failed ")):
+                            ("refresh", "revision=1 ")):
             fits = dash * 1000
             cmd = commands.parse(f'/upstreaming {verb} {extra}reason="{fits}"')
             self.assertEqual(len(state.normalize_state_text(cmd.args["reason"])), 2000)

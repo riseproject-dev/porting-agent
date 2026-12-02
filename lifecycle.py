@@ -913,7 +913,7 @@ DEVELOPMENT_PR_RECORDED = "development PR and head recorded"
 _OPEN_DEVELOPMENT_PR = Transition(
     _K, None,
     (DEVELOPMENT_PR_READ_BACK, "github_calls remains"),
-    _E(sets=("fork.pr_number",), clears=("budget.github_calls",)),
+    _E(sets=("fork.pr_number",), clears=("budget.github_calls", "ci_bootstrap_head")),
     description="The controller opens the development PR of a published head that has none "
                 "(`POST /repos/{fork}/pulls`): in `development.agent_running` once it reads "
                 "a pushed head on the branch, in `development.fix_needed` for a head on the "
@@ -953,7 +953,7 @@ _EXHAUST_INTERRUPTED_RERUNS = Transition(
     _E(sets=("pending_human_action=ci_interrupted", f"{PENDING_COUNTER}=interrupted_reruns"),
        clears=("ci_rerun",)),
     exhausts=("interrupted_reruns",))
-_LEAVE_HANDOFF = ("clean_head_sha", "clean_head_ci_since", "clean_head_ci_dispatch",
+_LEAVE_HANDOFF = ("clean_head_sha", "clean_head_ci_since", "clean_head_ci_dispatch", "ci_rerun",
                   "submission_rewrite_id",
                   "handoff_request", "pending_human_action")
 # The effect of a return to development with no CI verdict: the recorded CI
@@ -1272,6 +1272,7 @@ LIFECYCLE: dict[str, State] = {
             ("record_pr_mismatch", "development.waiting_human"): Transition(
                 _O, None, ("the observed development PR does not match the recorded fork, ref, or PR, or is closed",),
                 _E(sets=("pending_human_action=development_pr_mismatch",))),
+            ("exhaust_development_pr_launches", "development.waiting_human"): _EXHAUST_DEVELOPMENT_PR_OPEN,
             ("nominate_for_handoff", "handoff.awaiting_submission"): Transition(
                 _O, None,
                 ("every required CI job executed and passed on the exact head",
@@ -1502,7 +1503,7 @@ LIFECYCLE: dict[str, State] = {
                 description="CI is a function of the tree: when the reviewed series has the tree of the candidate head (the approved series had no "
                             "debug commit), the CI evidence of the candidate head is CI on the clean head."),
             ("rerun_interrupted_ci", SELF): Transition(
-                _RERUN_INTERRUPTED_CI.trigger, _RERUN_INTERRUPTED_CI.command, _RERUN_INTERRUPTED_CI.guard, _E(sets=("clean_head_ci_since",)),
+                _RERUN_INTERRUPTED_CI.trigger, _RERUN_INTERRUPTED_CI.command, _RERUN_INTERRUPTED_CI.guard, _E(sets=("ci_rerun", "clean_head_ci_since")),
                 charges=_RERUN_INTERRUPTED_CI.charges,
                 description=_RERUN_INTERRUPTED_CI.description + " The bounded wait for CI on the clean head starts again, since CI was started "
                                                                 "again."),
@@ -1901,7 +1902,7 @@ INVARIANTS: dict[str, Invariant] = {
         lambda t, verb: "fork.pr_number" in _sets(t),
         lambda t, verb: _bumps(t) or bool(_clears(t) & {"fork", "fork.pr_number"})
         or "fork" in _sets(t),
-        heal=("open_development_pr", "record_pr_mismatch")),
+        heal=("open_development_pr", "exhaust_development_pr_launches", "record_pr_mismatch")),
     "task": Invariant(
         "A task is requested", _present("active_task", "no task is requested"), lambda t, verb: _row_sets_task(t), lambda t,
         verb: _row_clears_task(t)),
@@ -2686,6 +2687,7 @@ DIAGRAM_SECTIONS: tuple[DiagramSection, ...] = (
                  ("development.fix_needed", "open_development_pr"),
                  ("development.fix_needed", "exhaust_development_pr_launches"),
                  ("development.waiting_ci", "open_development_pr"),
+                 ("development.waiting_ci", "exhaust_development_pr_launches"),
                  ("development.waiting_human", "resume_development")),
                 start="development.agent_running",
                 text="CI is awaited only on a development PR: `development.waiting_ci` requires "
@@ -2703,7 +2705,7 @@ DIAGRAM_SECTIONS: tuple[DiagramSection, ...] = (
                      "`resume_development` returns to `development.fix_needed`, where the PR "
                      "is opened again. A loaded record that waits for CI on a head without a "
                      "PR gets it in `development.waiting_ci` too (its invariant is healed by "
-                     "this row, `record_pr_mismatch` being the fallback). The controller also "
+                     "this row, and the same wait is taken there once the calls are spent). The controller also "
                      "starts CI on a recorded PR whose head got no workflow run, by closing "
                      "and reopening the PR once per head, beside the table."),
             Diagram(

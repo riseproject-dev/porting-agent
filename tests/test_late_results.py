@@ -222,7 +222,6 @@ class TestResultAfterTheWorkWasStopped(unittest.TestCase):
                           "result_status": pub["status"], "task_revision": record["revision"],
                           "task_generation": pub["task"]["generation"],
                           "task_work": pub["task"]["dedupe_key"]})
-        self.assertEqual([k for k, _ in output.staged if k == "operations"], [])
         attempts = [e for k, e in output.staged if k == "evidence"]
         self.assertEqual([e["kind"] for e in attempts], [] if pushed else ["worker_report"])
         for attempt in attempts:
@@ -328,7 +327,6 @@ class TestResultAfterTheWorkWasStopped(unittest.TestCase):
              after["pending_human_action"], after["budget"], after["processed_results"]),
             (None, None,
              dict(record["budget"], attempts_used=record["budget"]["attempts_used"] + 1), [999]))
-        self.assertEqual([k for k, _ in output.staged if k == "operations"], [])
         # The attempt of a Result that pushed nothing is recorded for the
         # history of the later tasks.
         self.assertEqual(

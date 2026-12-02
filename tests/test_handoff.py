@@ -23,6 +23,7 @@ import os
 import re
 import tempfile
 import unittest
+import urllib.error
 import urllib.parse
 import zipfile
 from datetime import datetime, timedelta
@@ -102,6 +103,8 @@ class FakeGitHub:
         self.ci_heads: list[str] = []
         self.calls: list[tuple[str, str]] = []
         self.fail_post = False
+        # The HTTP status a rerun request is refused with, when set.
+        self.rerun_error: int | None = None
         # What the push of `riscv64` does instead of writing the branch:
         # an exception to raise, or ``"lost"`` (the push is accepted and the
         # branch reads back as it was).
@@ -142,6 +145,8 @@ class FakeGitHub:
     def mutate(self, method: str, path: str):
         """The rerun request of the fork token: a new attempt."""
         self.calls.append((method, path))
+        if self.rerun_error:
+            raise urllib.error.HTTPError(path, self.rerun_error, "refused", None, None)
         self.ci_attempt += 1
 
     def branch_head(self, _api, full_name, ref):
@@ -495,7 +500,7 @@ class TestLivePath(unittest.TestCase):
                             "reason": "not_needed: the clean head has the tree of the candidate "
                                       "head"}})
         self.assertEqual(world.minted, [(effects.FORK_PERMISSIONS, ["ciso8601"])])
-        self.assertEqual(world.kinds(out)[0], "confirm_clean_head")
+        self.assertEqual(world.kinds(out), ["confirm_clean_head"])
         self.assertEqual(out.report["effects"], [
             {"contribution": CID, "effect": "upstream_branch", "status": "confirmed",
              "folded": True, "verb": "confirm_clean_head"}])
@@ -512,9 +517,9 @@ class TestLivePath(unittest.TestCase):
                          world.outcomes[CID]["ci_dispatch"])
         # CI on the clean head: the evidence of the candidate head, which has
         # the same tree, is accepted.
-        while world.state == "handoff.waiting_ci":
-            out = world.tick(at(3))
-        self.assertIn("accept_clean_head_ci", [e["kind"] for e in world.events])
+        self.assertEqual(world.state, "handoff.waiting_ci")
+        out = world.tick(at(3))
+        self.assertEqual(world.kinds(out), ["accept_clean_head_ci"])
         self.assertEqual(world.record["last_ci_evidence_id"], CI_EVIDENCE)
         self.assertEqual(world.gh.ci_heads[-1], HEAD)
         self.assertEqual(world.state, PACKAGE_STATE)
@@ -1423,3 +1428,2089 @@ class TestCleanHeadCiDispatch(unittest.TestCase):
         late = at(600).isoformat()
         self.assertFalse(missing({"clean_head_sha": CLEAN, "clean_head_ci_since": None,
                                   "updated_at": late}, hours * 60, False))
+
+
+def no_runs(world):
+    """No workflow run exists for any head of the fork."""
+    world.gh.ci_snapshot = lambda _api, name, head: collect.CiSnapshot(
+        repository={"id": FORK["repository_id"], "full_name": name}, head_sha=head, runs=[],
+        jobs_by_run={}, artifacts_by_run={})
+
+
+class TestCleanHeadCi(unittest.TestCase):
+    def built(self, world, minute=2):
+        """The run that builds `riscv64`: the wait for CI on the clean head
+        starts, and the next run observes it."""
+        out = world.tick(at(minute))
+        self.assertEqual(world.kinds(out), ["confirm_clean_head"])
+        self.assertEqual((world.state, world.record["clean_head_ci_since"]),
+                         ("handoff.waiting_ci", at(minute).isoformat()))
+        return out
+
+    def test_a_failure_or_a_moved_head_returns_for_repair(self):
+        world = reviewed()
+        gate_evidence = world.record["last_ci_evidence_id"]
+        world.gh.ci_state = "failure"
+        # A failure after a pass is a new attempt: its evidence has a new id.
+        world.gh.ci_attempt = 2
+        self.built(world)
+        out = world.tick(at(3))
+        # The repair is requested in the same tick, on `riscv64-dev`.
+        self.assertEqual(world.kinds(out), ["return_for_repair", "request_repair"])
+        self.assertEqual(world.state, "development.agent_running")
+        self.assertEqual(world.record["active_task"]["task"], "development_repair")
+        failed = world.record["last_ci_evidence_id"]
+        self.assertNotEqual(failed, gate_evidence)
+        self.assertEqual(world.evidence[failed]["ci"]["head_sha"], HEAD)
+        self.assertNotIn("candidate_head_sha", world.evidence[failed]["ci"])
+        self.assertIn(failed, world.record["active_task"]["reason_ids"])
+        self.assertIsNone(world.record.get("clean_head_ci_dispatch"))
+        world = reviewed()
+        no_runs(world)
+        self.built(world)
+        # `riscv64-dev` moving changes nothing here; `riscv64` moving does.
+        world.gh.branches["riscv64-dev"] = "b" * 40
+        self.assertEqual(world.kinds(world.tick(at(3))), [])
+        # Pending CI on the clean head changes no record, tick after tick,
+        # and no pass makes an effect for it.
+        before = copy.deepcopy(world.record)
+        world.tick(at(4))
+        world.tick(at(5))
+        self.assertEqual((world.record, world.outcomes), (before, {}))
+        world.gh.branches["riscv64"] = "e" * 40
+        world.gh.ci_snapshot = FakeGitHub.ci_snapshot.__get__(world.gh)
+        kept = world.record["last_ci_evidence_id"]
+        out = world.tick(at(6))
+        # No CI verdict: the passing evidence of the candidate head is kept.
+        self.assertEqual(world.kinds(out), ["return_for_repair", "request_patch"])
+        returned = next(e for e in world.events if e["kind"] == "return_for_repair")
+        self.assertEqual(returned["details"]["head"], "e" * 40)
+        self.assertEqual(returned["details"]["kept_evidence_id"], kept)
+        self.assertEqual(world.record["last_ci_evidence_id"], kept)
+
+    def test_a_failure_on_another_tree_records_its_evidence(self):
+        world = other_tree()
+        gate_evidence = world.record["last_ci_evidence_id"]
+        world.gh.ci_state = "failure"
+        world.gh.ci_attempt = 3
+        self.built(world)
+        out = world.tick(at(3))
+        self.assertEqual(world.kinds(out), ["return_for_repair", "request_repair"])
+        self.assertEqual(world.gh.ci_heads[-1], CLEAN)
+        returned = next(e for e in world.events if e["kind"] == "return_for_repair")
+        failed = world.record["last_ci_evidence_id"]
+        self.assertEqual(failed, returned["details"]["evidence_id"])
+        self.assertNotEqual(failed, gate_evidence)
+        ci = world.evidence[failed]["ci"]
+        self.assertEqual((ci["head_sha"], ci["candidate_head_sha"]),
+                         (CLEAN, world.record["fork"]["head_sha"]))
+        self.assertTrue(world.evidence[failed]["limitations"][0].startswith(
+            f"CI ran on the clean head {CLEAN} of `riscv64`"))
+        self.assertIn(failed, world.record["active_task"]["reason_ids"])
+        self.assertEqual(world.record["budget"]["clusters"]
+                         .get("Build - ubuntu-24.04-riscv (riscv64)"), 1)
+
+    def test_another_tree_needs_ci_on_the_clean_head(self):
+        world = other_tree()
+        self.built(world)
+        # The build dispatched the required workflow on `riscv64` with the
+        # token of the push: one mint for the effect.
+        self.assertEqual(world.record["clean_head_ci_dispatch"], {
+            "head_sha": CLEAN, "dispatched": True, "run_id": 31,
+            "workflow": ".github/workflows/lint.yml",
+            "reason": "dispatched: the required workflow was dispatched on the upstream branch"})
+        self.assertEqual(world.gh.writes(), [
+            ("PUSH", f"riscv64:->{CLEAN}"),
+            ("POST", f"/repos/{FORK['name']}/actions/workflows/lint.yml/dispatches")])
+        self.assertEqual(len(world.minted), 1)
+        confirmed = world.events[-1]
+        self.assertEqual(confirmed["details"]["ci_dispatch"],
+                         world.record["clean_head_ci_dispatch"]["reason"])
+        out = world.tick(at(3))
+        self.assertEqual(world.kinds(out), ["accept_clean_head_ci"])
+        self.assertEqual(world.gh.ci_heads[-1], CLEAN)
+        self.assertEqual(world.evidence[world.record["last_ci_evidence_id"]]["ci"]["head_sha"], CLEAN)
+
+    LOST = [{"annotation_level": "failure",
+             "message": "The runner has received a shutdown signal."}]
+
+    def interrupted(self, world, minute=3):
+        """The observation of interrupted CI on the clean head: the row
+        records the rerun the next pass requests."""
+        out = world.tick(at(minute))
+        self.assertEqual(world.kinds(out), ["rerun_interrupted_ci"])
+        self.assertEqual(world.state, "handoff.waiting_ci")
+        return out
+
+    def test_a_cancelled_job_is_rerun_on_the_ci_head(self):
+        world = reviewed()
+        world.gh.ci_state = "cancelled"
+        self.built(world)
+        self.interrupted(world)
+        self.assertEqual(engine.head_reruns(world.record)["interrupted"], 1)
+        # CI was started again: the bounded wait for it starts again.
+        self.assertEqual(world.record["clean_head_ci_since"], at(3).isoformat())
+        self.assertNotIn("next_poll_at", world.record)
+        # The reviewed series has the tree of the candidate head: its CI,
+        # on `riscv64-dev`, is CI on the clean head.
+        asked = world.record["ci_rerun"]
+        self.assertEqual(asked, {"head_sha": HEAD, "evidence_id": asked["evidence_id"],
+                                 "runs": [{"run_id": RUN_ID, "from_attempt": 1,
+                                           "run_attempt": None}]})
+        self.assertEqual(ci_rerun.pending(world.record), asked)
+        self.assertEqual(effects.due(world.record, world.policy, at(4)), effects.CI_RERUN)
+        self.assertEqual(ci_rerun.target_ref(world.record, HEAD), "riscv64-dev")
+        # The next pass requests the rerun with a token of the one fork and
+        # reads the new attempt back; the tick records it beside the table.
+        minted = len(world.minted)
+        world.gh.ci_state = "success"
+        out = world.tick(at(4))
+        rerun = f"/repos/{FORK['name']}/actions/runs/{RUN_ID}/rerun-failed-jobs"
+        self.assertEqual(world.gh.writes()[-1], ("POST", rerun))
+        self.assertEqual(len(world.minted), minted + 1)
+        self.assertEqual(world.outcomes[CID], {
+            "effect": "ci_rerun", "status": "confirmed", "contribution_id": CID,
+            "revision": 6, "state": "handoff.waiting_ci", "head": HEAD,
+            "runs": [{"run_id": RUN_ID, "from_attempt": 1, "run_attempt": 2}]})
+        self.assertEqual(out.report["effects"], [
+            {"contribution": CID, "effect": "ci_rerun", "status": "confirmed", "folded": True,
+             "verb": "ci_rerun_recorded"}])
+        self.assertEqual(world.record["ci_rerun"]["runs"],
+                         [{"run_id": RUN_ID, "from_attempt": 1, "run_attempt": 2}])
+        self.assertIsNone(ci_rerun.pending(world.record))
+        # The snapshot of the new attempt decides, and nothing is requested
+        # a second time.
+        out = world.tick(at(5))
+        self.assertEqual(world.kinds(out), ["accept_clean_head_ci"])
+        self.assertEqual(world.state, PACKAGE_STATE)
+        self.assertEqual([c for c in world.gh.writes() if c[1] == rerun], [("POST", rerun)])
+
+    def test_a_snapshot_behind_the_rerun_and_passing_ci_behind_an_open_one_decide_nothing(self):
+        world = reviewed()
+        world.gh.ci_state = "cancelled"
+        self.built(world)
+        self.interrupted(world)
+        # Passing CI while the rerun is still to be requested keeps the wait.
+        world.gh.ci_state = "success"
+        out = world.tick(at(4), outcomes={})
+        self.assertEqual(world.kinds(out), [])
+        self.assertEqual(out.report["observation"][0]["note"],
+                         "CI on the clean head is behind a confirmed rerun")
+        world.gh.ci_state = "cancelled"
+        world.tick(at(5))
+        self.assertEqual(world.record["ci_rerun"]["runs"][0]["run_attempt"], 2)
+        snapshot = FakeGitHub.ci_snapshot
+
+        def behind(gh, api, name, head):
+            snap = snapshot(gh, api, name, head)
+            snap.runs[0]["run_attempt"] = 1
+            return snap
+
+        # The new attempt is read back, but the snapshot still shows the
+        # attempt before the rerun: nothing is decided from it.
+        with mock.patch.object(FakeGitHub, "ci_snapshot", behind):
+            out = world.tick(at(6))
+        self.assertEqual((world.kinds(out), world.outcomes), ([], {}))
+        self.assertEqual(out.report["observation"][0]["note"],
+                         "CI on the clean head is behind a confirmed rerun")
+        self.assertEqual(world.state, "handoff.waiting_ci")
+
+    def test_a_lost_runner_is_rerun_and_a_failure_returns_for_repair(self):
+        world = reviewed()
+        world.gh.ci_state = "failure"
+        world.gh.annotations[1] = self.LOST
+        self.built(world)
+        self.interrupted(world)
+        # Interrupted and failed: the failure returns for repair.
+        world = reviewed()
+        world.gh.ci_state = "cancelled"
+        world.gh.ci_extra_jobs = [("Lint", "failure")]
+        self.built(world)
+        out = world.tick(at(3))
+        self.assertEqual(world.kinds(out), ["return_for_repair", "request_repair"])
+
+    def test_a_rerun_that_fails_is_asked_for_again_and_never_counted_in_github_calls(self):
+        world = reviewed()
+        world.gh.ci_state = "cancelled"
+        self.built(world)
+        self.interrupted(world)
+        world.gh.rerun_error = 502
+        out = world.tick(at(4))
+        self.assertEqual((world.outcomes[CID]["status"], world.outcomes[CID]["reason"]),
+                         (effects.FAILED, "the rerun is unconfirmed"))
+        # No row; the request is cleared beside the table, so the next
+        # observation of the interrupted jobs asks again within the budget.
+        self.assertEqual((world.kinds(out), world.record["ci_rerun"], world.calls),
+                         ([], None, 0))
+        world.gh.rerun_error = None
+        self.interrupted(world, 5)
+        self.assertEqual(engine.head_reruns(world.record)["interrupted"], 2)
+
+    def test_the_budget_then_the_resume_restarts_the_count_and_the_wait(self):
+        world = reviewed()
+        world.gh.ci_state = "cancelled"
+        self.built(world)
+        confirmed = world.record["clean_head_ci_since"]
+        minute = 3
+        for _ in range(lifecycle.budget_limit("interrupted_reruns", world.policy)):
+            self.interrupted(world, minute)
+            out = world.tick(at(minute + 1))
+            self.assertEqual((world.kinds(out), world.outcomes[CID]["status"]),
+                             ([], effects.CONFIRMED))
+            minute += 2
+        out = world.tick(at(minute))
+        self.assertEqual(world.kinds(out), ["exhaust_interrupted_reruns"])
+        self.assertEqual(world.state, "handoff.waiting_human")
+        pending = world.record["pending_human_action"]
+        self.assertEqual((pending["kind"], pending["counter"]),
+                         ("ci_interrupted", "interrupted_reruns"))
+        self.assertIsNone(world.record["ci_rerun"])
+        # The resume, 13 hours after the confirm: the counter and the
+        # bounded wait start again, and the next observation reruns.
+        late = at(2 + 13 * 60)
+        out = world.tick(late, comments=[comment(
+            f'/upstreaming resume revision={world.record["revision"]} reason="runners back"',
+            cid=993)])
+        self.assertEqual(world.kinds(out), ["resume_ci"])
+        self.assertEqual(engine.head_reruns(world.record)["interrupted"], 0)
+        self.assertEqual(world.record["clean_head_ci_since"], late.isoformat())
+        self.assertNotEqual(confirmed, late.isoformat())
+        out = world.tick(late + timedelta(minutes=1))
+        self.assertEqual(world.kinds(out), ["rerun_interrupted_ci"])
+        self.assertEqual(world.state, "handoff.waiting_ci")
+
+    def test_a_pending_rerun_is_asked_for_once_and_not_requested_while_paused(self):
+        world = reviewed()
+        world.gh.ci_state = "cancelled"
+        self.built(world)
+        self.interrupted(world)
+        asked = copy.deepcopy(world.record["ci_rerun"])
+        writes = world.gh.writes()
+        # A run without an effects pass: the observation takes no second row
+        # for the same interrupted jobs.
+        out = world.tick(at(4), outcomes={})
+        self.assertEqual((world.kinds(out), world.record["ci_rerun"]), ([], asked))
+        self.assertEqual(engine.head_reruns(world.record)["interrupted"], 1)
+        out = world.tick(at(5), outcomes={}, comments=[comment(
+            f'/upstreaming pause revision={world.record["revision"]} reason="x"', cid=994)])
+        self.assertIn("pause", world.kinds(out))
+        # While paused the pass requests nothing.
+        self.assertIsNone(effects.due(world.record, world.policy, at(6)))
+        out = world.tick(at(6))
+        self.assertEqual((world.kinds(out), world.outcomes, world.gh.writes()), ([], {}, writes))
+        self.assertEqual(world.record["ci_rerun"], asked)
+        out = world.tick(at(7), comments=[comment(
+            f'/upstreaming resume revision={world.record["revision"]} reason="x"', cid=995)])
+        self.assertEqual(world.kinds(out), ["resume_pause"])
+        out = world.tick(at(8))
+        self.assertEqual(world.outcomes[CID]["status"], effects.CONFIRMED)
+        self.assertEqual(world.record["ci_rerun"]["runs"][0]["run_attempt"], 2)
+
+    def test_interrupted_ci_with_no_completed_run_waits_twelve_hours(self):
+        world = reviewed()
+        world.gh.ci_state = "cancelled"
+        snapshot = FakeGitHub.ci_snapshot
+
+        def running(gh, api, name, head):
+            snap = snapshot(gh, api, name, head)
+            snap.runs[0]["status"] = "in_progress"
+            return snap
+
+        with mock.patch.object(FakeGitHub, "ci_snapshot", running):
+            self.built(world)
+            self.assertEqual(world.kinds(world.tick(at(3))), [])
+            out = world.tick(at(3 + 12 * 60))
+        self.assertEqual(world.kinds(out), ["require_clean_head_ci"])
+
+    def test_a_workflow_that_cannot_be_dispatched_waits_for_a_human_at_once(self):
+        world = other_tree()
+        no_runs(world)
+        world.gh.ci_dispatch = {"ci_dispatch": handoff.UNSUPPORTED,
+                                "ci_workflow": ".github/workflows/lint.yml"}
+        self.built(world)
+        recorded = world.record["clean_head_ci_dispatch"]
+        self.assertEqual((recorded["head_sha"], recorded["dispatched"], recorded["reason"]),
+                         (CLEAN, False,
+                          "unsupported: the required workflow cannot be dispatched"))
+        out = world.tick(at(3))
+        self.assertEqual(world.kinds(out), ["require_clean_head_ci"])
+        self.assertEqual((world.state, world.record["pending_human_action"]["kind"]),
+                         ("handoff.waiting_human", "clean_head_ci_missing"))
+        self.assertEqual(world.events[-1]["details"]["why"],
+                         "the required workflow cannot be dispatched")
+        # Reminders apply; the resume observes CI on the clean head again.
+        out = world.tick(at(0, "2026-11-27"))
+        self.assertEqual(world.kinds(out), ["record_reminder"])
+        world.gh.ci_snapshot = FakeGitHub.ci_snapshot.__get__(world.gh)
+        out = world.tick(at(1, "2026-11-27"), comments=[comment(
+            f'/upstreaming resume revision={world.record["revision"]} reason="ran CI"', cid=991)])
+        self.assertEqual(world.kinds(out), ["resume_ci"])
+        out = world.tick(at(2, "2026-11-27"))
+        self.assertEqual(world.kinds(out)[0], "accept_clean_head_ci")
+        self.assertEqual(world.state, PACKAGE_STATE)
+
+    def test_a_workflow_the_build_refuses_to_dispatch_names_why(self):
+        world = other_tree()
+        no_runs(world)
+        why = ".github/workflows/lint.yml is not dispatched: the job publish writes"
+        world.gh.ci_dispatch = {"ci_dispatch": handoff.UNSUPPORTED, "ci_reason": why,
+                                "ci_workflow": ".github/workflows/lint.yml"}
+        self.built(world)
+        out = world.tick(at(3))
+        self.assertEqual(world.kinds(out), ["require_clean_head_ci"])
+        self.assertEqual(world.events[-1]["details"]["why"], why)
+
+    def test_a_dispatched_run_that_never_completes_waits_after_the_bounded_wait(self):
+        world = other_tree()
+        no_runs(world)
+        self.built(world)
+        since = world.record["clean_head_ci_since"]
+        self.assertEqual(world.kinds(world.tick(at(2 + 11 * 60))), [])
+        out = world.tick(at(3 + 12 * 60))
+        self.assertEqual(world.kinds(out), ["require_clean_head_ci"])
+        out = world.tick(at(4 + 12 * 60), comments=[comment(
+            f'/upstreaming resume revision={world.record["revision"]} reason="x"', cid=992)])
+        self.assertEqual(world.kinds(out), ["resume_ci"])
+        self.assertNotEqual(world.record["clean_head_ci_since"], since)
+        self.assertEqual(world.state, "handoff.waiting_ci")
+
+
+class TestCleanHeadRerun(unittest.TestCase):
+    """The rerun of interrupted CI on the clean head, as the effects pass
+    makes it: fenced by the head the CI is on and by `riscv64`."""
+
+    def waiting(self, world, head):
+        """``world`` waiting for CI on the clean head with a rerun of the run
+        on ``head`` asked for."""
+        no_runs(world)
+        out = world.tick(at(2))
+        self.assertEqual(world.kinds(out), ["confirm_clean_head"])
+        world.record = dict(world.record, ci_rerun=ci_rerun.recorded(
+            head, [{"run_id": RUN_ID, "from_attempt": 1}], "ci-1"))
+        world.gh.ci_heads.append(head)
+        return world
+
+    def rerun(self, world, record=None, mint=None):
+        minted = []
+        with world.patched():
+            receipt = ci_rerun.rerun_interrupted(
+                record or world.record, world.evidence, read_api=world.gh,
+                mint=mint or (lambda: minted.append(1) or "t"), sleep=lambda _s: None)
+        return receipt, len(minted)
+
+    def test_another_tree_reruns_on_riscv64_fenced_by_the_clean_head(self):
+        world = self.waiting(other_tree(), CLEAN)
+        self.assertEqual(ci_rerun.expected_head(world.record, world.evidence), CLEAN)
+        self.assertEqual(ci_rerun.target_ref(world.record, CLEAN), "riscv64")
+        # A moved `riscv64-dev` does not block it; a moved `riscv64` is stale.
+        world.gh.branches["riscv64-dev"] = "b" * 40
+        receipt, minted = self.rerun(world)
+        self.assertEqual((receipt, minted), ({"status": "rerun", "runs": [
+            {"run_id": RUN_ID, "from_attempt": 1, "run_attempt": 2}]}, 1))
+        # The attempt already landed: it is recorded, with no request and no
+        # token.
+        writes = world.gh.writes()
+        receipt, minted = self.rerun(world, mint=lambda: self.fail("minted"))
+        self.assertEqual((receipt["status"], receipt["runs"][0]["run_attempt"], minted),
+                         ("rerun", 2, 0))
+        self.assertEqual(world.gh.writes(), writes)
+        world.gh.ci_attempt = 1
+        world.gh.branches["riscv64"] = "e" * 40
+        receipt, minted = self.rerun(world, mint=lambda: self.fail("minted"))
+        self.assertEqual((receipt, world.gh.writes()), ({"status": "stale", "runs": []}, writes))
+
+    def test_the_same_tree_reruns_the_candidate_head(self):
+        world = self.waiting(reviewed(), HEAD)
+        self.assertEqual(ci_rerun.expected_head(world.record, world.evidence), HEAD)
+        self.assertEqual(ci_rerun.target_ref(world.record, HEAD), "riscv64-dev")
+        receipt, minted = self.rerun(world)
+        self.assertEqual((receipt["status"], minted), ("rerun", 1))
+
+    def test_only_the_rerun_of_the_current_clean_head_is_requested(self):
+        world = self.waiting(reviewed(), HEAD)
+        good = copy.deepcopy(world.record)
+        stale = {
+            "another state": {"phase": "handoff", "activity": "preparing_submission"},
+            "a rerun of the clean head, whose CI is the candidate head's": {
+                "ci_rerun": ci_rerun.recorded(CLEAN, [{"run_id": RUN_ID, "from_attempt": 1}])},
+            "no clean head": {"clean_head_sha": None},
+        }
+        for name, change in stale.items():
+            with self.subTest(change=name):
+                receipt, minted = self.rerun(world, dict(good, **change),
+                                             mint=lambda: self.fail("minted"))
+                self.assertEqual(receipt, {"status": "stale", "runs": []})
+        # The run is on another head than the rerun names.
+        world.gh.ci_heads.append("e" * 40)
+        receipt, _ = self.rerun(world, mint=lambda: self.fail("minted"))
+        self.assertEqual(receipt["status"], "stale")
+        world.gh.ci_heads.append(HEAD)
+        # A fork that is not read under its recorded identity is refused.
+        other = copy.deepcopy(good)
+        other["fork"]["repository_id"] = 1
+        with self.assertRaisesRegex(ci_rerun.RerunError, "fork identity changed"):
+            self.rerun(world, other, mint=lambda: self.fail("minted"))
+        self.assertEqual([c for c in world.gh.writes() if "rerun" in c[1]], [])
+        with self.assertRaises(ci_rerun.RerunError):
+            self.rerun(world, dict(good, ci_rerun=None))
+        # Through the pass: a stale rerun is an outcome that mints nothing.
+        world.gh.branches["riscv64"] = "e" * 40
+        minted = len(world.minted)
+        outcome = world.effects(at(3))[CID]
+        self.assertEqual((outcome["effect"], outcome["status"], outcome["head"]),
+                         (effects.CI_RERUN, effects.STALE, HEAD))
+        self.assertEqual(len(world.minted), minted)
+
+    def test_a_stale_or_failed_rerun_clears_the_request_beside_the_table(self):
+        world = self.waiting(reviewed(), HEAD)
+        asked = copy.deepcopy(world.record)
+        for status in (effects.STALE, effects.FAILED):
+            with self.subTest(status=status):
+                world.record = copy.deepcopy(asked)
+                out = world.tick(at(3), outcomes=world.outcome(
+                    effects.CI_RERUN, status, head=HEAD, reason=f"the rerun is {status}"))
+                self.assertEqual(world.kinds(out), [])
+                self.assertEqual((world.record["ci_rerun"], world.calls, world.state),
+                                 (None, 0, "handoff.waiting_ci"))
+                self.assertTrue(out.report["effects"][0]["folded"])
+        # A confirmed rerun records the attempts that were read back.
+        world.record = copy.deepcopy(asked)
+        runs = [{"run_id": RUN_ID, "from_attempt": 1, "run_attempt": 2}]
+        world.tick(at(3), outcomes=world.outcome(effects.CI_RERUN, effects.CONFIRMED, head=HEAD,
+                                                 runs=runs))
+        self.assertEqual(world.record["ci_rerun"],
+                         {"head_sha": HEAD, "evidence_id": "ci-1", "runs": runs})
+        self.assertTrue(ci_rerun.awaited(world.record, HEAD, {RUN_ID: 1}))
+        self.assertFalse(ci_rerun.awaited(world.record, HEAD, {RUN_ID: 2}))
+
+
+class TestLockedWait(unittest.TestCase):
+    def test_the_table_gives_it_exactly_four_exits(self):
+        exits = sorted(e.verb for e in lifecycle.state_edges("handoff.waiting_upstream_pr")
+                       if e.target != "handoff.waiting_upstream_pr")
+        self.assertEqual(exits, ["refresh_planning", "retract_submission", "verify_upstream_pr",
+                                 "withdraw_deleted_issue"])
+        self.assertEqual(lifecycle.LIFECYCLE["handoff.waiting_upstream_pr"].kind, "locked")
+
+    def test_nothing_else_leaves_it(self):
+        world = through("handoff.waiting_upstream_pr")
+        before = copy.deepcopy(world.record)
+        revision = before["revision"]
+        refused = {
+            f'/upstreaming park revision={revision} reason="x"': "does not apply",
+            f'/upstreaming abandon revision={revision} reason="x"': "does not apply",
+            f'/upstreaming resume revision={revision} reason="x"': "not paused",
+            f"/upstreaming submit-upstream revision={revision} head={HEAD}": "does not apply",
+            f"/upstreaming retract-pr revision={revision} head={HEAD}": "not the clean head",
+            f'/upstreaming refresh revision={revision} reason="x"': "not the clean head",
+        }
+        for n, (body, why) in enumerate(refused.items()):
+            with self.subTest(body=body):
+                out = world.tick(at(30 + n), comments=[comment(body, cid=960 + n)])
+                receipt = next(r for k, r in out.staged if k == "commands")
+                self.assertEqual(receipt["result"], "rejected")
+                self.assertIn(why, receipt["reason"])
+                self.assertEqual(world.record, before)
+        world.gh.branches["riscv64"] = "f" * 40
+        world.gh.upstream = [upstream_pr(user={"id": STRANGER["id"], "login": "stranger"}),
+                             upstream_pr(number=206, base={"ref": "main"})]
+        writes = world.gh.writes()
+        out = world.tick(at(40))
+        self.assertEqual(world.kinds(out), ["record_audit_observation"])
+        self.assertEqual(world.record, before)
+        self.assertEqual(world.kinds(world.tick(at(41))), [])
+        # The wait makes no effect: the moved branch is neither rewritten nor
+        # is a second package posted.
+        self.assertIsNone(effects.due(world.record, world.policy, at(41),
+                                      evidence=world.evidence))
+        for key in ("effects", "requested_effects"):
+            self.assertEqual(world.reports[-1][key], [], key)
+        self.assertEqual(world.gh.writes(), writes)
+        self.assertIsNone(refusal(world.record, "record_late_effect", policy=world.policy,
+                                         now=T0, facts={"result_mismatch"}))
+        # An outcome of an effect is not folded there.
+        out = world.tick(at(42), outcomes=world.outcome(effects.UPSTREAM_BRANCH, effects.REPAIR,
+                                                        reason="x"))
+        self.assertEqual((world.kinds(out), world.record), ([], before))
+
+    def test_retract_leaves_riscv64_and_the_next_submission_replaces_it(self):
+        world = through("handoff.waiting_upstream_pr")
+        out = world.tick(at(30), comments=[comment(
+            f"/upstreaming retract-pr revision=6 head={CLEAN}", cid=970)])
+        self.assertEqual(world.kinds(out), ["retract_submission", "request_patch"])
+        self.assertEqual((world.state, world.record["revision"]), ("development.agent_running", 7))
+        for name in ("pending_human_action", "handoff_request", "handoff_approval"):
+            self.assertIsNone(world.record[name])
+        self.assertEqual(world.gh.branches, {"riscv64-dev": HEAD, "riscv64": CLEAN})
+        self.assertNotIn("reminders", world.tick(at(0, "2026-12-01")).report["controller"])
+        self.assertEqual([c[0] for c in world.gh.writes()], ["PUSH", "POST"])
+
+        world = through("handoff.waiting_upstream_pr")
+        out = world.tick(at(30), comments=[comment(
+            f'/upstreaming refresh revision=6 head={CLEAN} reason="new base"', cid=971)])
+        self.assertEqual(world.kinds(out), ["refresh_planning", "begin_provisioning"])
+        self.assertEqual(world.state, "queued.provisioning")
+        self.assertEqual(world.record["refresh"]["head_sha"], HEAD)
+        self.assertEqual(world.record["fork"], FORK)
+        self.assertEqual(world.gh.branches["riscv64"], CLEAN)
+
+    def test_a_second_submission_replaces_riscv64_under_the_lease(self):
+        world = through("handoff.waiting_upstream_pr")
+        world.tick(at(30), comments=[comment(
+            f"/upstreaming retract-pr revision=6 head={CLEAN}", cid=970)])
+        # Development continues on `riscv64-dev`, CI passes again, and a new
+        # submission is reviewed and built.
+        self.assertEqual(world.state, "development.agent_running")
+        world.record = take(
+            world.record, "record_pushed_patch", policy=world.policy, now=T0,
+            facts={"patch_pushed"}).record
+        out = world.tick(at(31))
+        self.assertEqual(world.state, "handoff.awaiting_submission", world.kinds(out))
+        out = world.tick(at(32), comments=[comment(
+            f"/upstreaming submit-upstream revision={world.record['revision']} head={HEAD}", cid=972)])
+        second = "c2" * 20
+        world.gh.messages[second] = REVIEWED_MESSAGE + "\n\nSigned-off-by: a <a@b.c>"
+        world.gh.trees[second] = TREE
+        out = world.tick(at(33), publications=[world.rewrite_outcome(
+            head=second, commits=[{"message": world.gh.messages[second], "tree": TREE}])])
+        self.assertEqual(world.kinds(out), ["accept_submission_rewrite"])
+        out = world.tick(at(34))
+        self.assertEqual(world.kinds(out)[0], "confirm_clean_head")
+        self.assertEqual(world.gh.fork_writes()[-1], ("PUSH", f"riscv64:{CLEAN}->{second}"))
+        # The package of the first submission is not the package of this one.
+        world.tick(at(35))
+        out = world.tick(at(36))
+        self.assertEqual(world.kinds(out), ["confirm_submission_package"])
+        self.assertEqual((len(world.gh.comments), world.outcomes[CID]["existing"]), (2, False))
+
+    def test_pause_keeps_the_wait_and_suppresses_reminders(self):
+        world = through("handoff.waiting_upstream_pr")
+        out = world.tick(at(30), comments=[comment('/upstreaming pause reason="away"', cid=972)])
+        self.assertEqual((world.kinds(out), world.state), (["pause"], "handoff.waiting_upstream_pr"))
+        self.assertNotIn("reminders", world.tick(at(0, "2026-12-03")).report["controller"])
+        # While paused the opened PR is read but not verified (that moves the
+        # record on); the resume takes the next step.
+        world.gh.upstream = [upstream_pr()]
+        out = world.tick(at(1, "2026-12-03"))
+        self.assertEqual(world.kinds(out), [])
+        revision = world.record["revision"]
+        out = world.tick(at(2, "2026-12-03"), comments=[comment(
+            f'/upstreaming resume revision={revision} reason="back"', cid=973)])
+        self.assertEqual(world.kinds(out)[0], "resume_pause")
+        out = world.tick(at(3, "2026-12-03"))
+        self.assertEqual(world.kinds(out), ["verify_upstream_pr"])
+
+
+class TestReminders(unittest.TestCase):
+    def test_the_locked_wait_reminder_carries_the_package_and_the_head(self):
+        world = through("handoff.waiting_upstream_pr")
+        [posted] = world.gh.comments.values()
+        package_url = world.record["handoff_request"]["comment_url"]
+        self.assertEqual(package_url, posted["html_url"])
+        self.assertEqual(world.kinds(world.tick(at(0, "2026-11-25"))), [])
+        out = world.tick(at(5, "2026-11-26"))
+        self.assertEqual(world.kinds(out), ["record_reminder"])
+        event = world.events[-1]
+        self.assertEqual((event["details"]["package_url"], event["details"]["submitter"],
+                          event["details"]["mismatch"]), (package_url, OWNER["login"], None))
+        self.assertEqual(event["details"]["bound_to"], {"revision": 6, "head": CLEAN})
+        self.assertEqual(controller.reminder_details(world.record, None, world.policy)
+                         ["package_url"], package_url)
+        text = status_ledger.render(event, world.record, "https://run")
+        self.assertIn(f"Submitter: @{OWNER['login']}.", text)
+        self.assertIn(f"]({package_url})", text)
+        self.assertIn(f"`{CLEAN}`", text)
+        self.assertIn("Pending human action: `open_upstream_pr`", text)
+        self.assertNotIn("Observed:", text)
+        self.assertIn(f"/upstreaming retract-pr revision=6 head={CLEAN}", text)
+        world.gh.branches["riscv64"] = "f" * 40
+        world.tick(at(0, "2026-12-02"))
+        out = world.tick(at(10, "2026-12-01"))
+        reminder = [e for e in world.events if e["kind"] == "record_reminder"][-1]
+        self.assertIn("`riscv64` resolves to", reminder["details"]["mismatch"] or "")
+        text = status_ledger.render(reminder, world.record, "https://run")
+        self.assertIn("Observed: `", text)
+        self.assertIn("'riscv64' resolves to", text)
+        self.assertNotIn(chr(0x2014), text)
+
+
+class TestPullRequestDiscovery(unittest.TestCase):
+    def setUp(self):
+        self.record = through("handoff.waiting_upstream_pr").record
+        self.authority = policy()["command_authority"]["actor_ids"]
+
+    def test_each_filter(self):
+        cases = {
+            "repository": upstream_pr(base={"repo": {"id": 1}}),
+            "base": upstream_pr(base={"ref": "master2"}),
+            "fork": upstream_pr(head={"repo": {"id": 2}}),
+            "development branch": upstream_pr(head={"ref": "riscv64-dev", "sha": HEAD}),
+            "ref": upstream_pr(head={"ref": "main"}),
+            "head": upstream_pr(head={"sha": HEAD}),
+            "author": upstream_pr(user={"id": STRANGER["id"], "login": "stranger", "type": "User"}),
+            "bot": upstream_pr(user={"id": OWNER["id"], "login": "x[bot]", "type": "Bot"}),
+            "closed": upstream_pr(state="closed"),
+            "merged": upstream_pr(merged_at="2026-11-24T00:00:00Z"),
+        }
+        for name, pr in cases.items():
+            with self.subTest(rejected=name):
+                matching, rejected = handoff.matching_upstream_prs(
+                    self.record, [handoff.normalize_pull(pr)], self.authority)
+                self.assertEqual((matching, len(rejected)), ([], 1))
+        matching, rejected = handoff.matching_upstream_prs(
+            self.record, [handoff.normalize_pull(upstream_pr())], self.authority)
+        self.assertEqual((len(matching), rejected), (1, []))
+        self.assertEqual(handoff.upstream_pr_value(matching[0]), {
+            "id": 777, "number": 205, "url": "https://github.com/closeio/ciso8601/pull/205",
+            "head_repository_id": FORK["repository_id"], "head_ref": "riscv64", "head_sha": CLEAN,
+            "base_ref": "master", "registered_by": {"id": OWNER["id"], "login": OWNER["login"]}})
+
+    def test_each_mismatch_names_its_reason(self):
+        why = lambda **over: handoff.pull_mismatch(  # noqa: E731
+            self.record, handoff.normalize_pull(upstream_pr(**over)), self.authority)
+        self.assertIsNone(why())
+        self.assertEqual(why(state="closed"), "#205 is not open")
+        self.assertEqual(why(base={"repo": {"id": 1}}),
+                         "#205 is not against the upstream repository")
+        self.assertEqual(why(base={"ref": "main"}), "#205 targets the base 'main', not 'master'")
+        self.assertEqual(why(head={"repo": {"id": 2}}), "#205 is not from the contribution fork")
+        self.assertEqual(why(head={"ref": "riscv64-dev"}),
+                         "#205 is from the branch 'riscv64-dev', not 'riscv64'")
+        self.assertEqual(why(head={"sha": HEAD}), f"#205 is at the head {HEAD}, not the clean head")
+        self.assertEqual(why(user={"type": "Bot"}), "#205 is not authored by an authorized human")
+
+    def test_a_renamed_base_is_a_candidate_only_under_its_new_name(self):
+        renamed = handoff.normalize_pull(upstream_pr(base={"ref": "main"}))
+        exact = handoff.normalize_pull(upstream_pr())
+        stranger = handoff.normalize_pull(upstream_pr(
+            base={"ref": "main"}, user={"id": STRANGER["id"], "login": "stranger"}))
+        self.assertEqual(handoff.renamed_base_candidates(
+            self.record, [renamed, exact, stranger], self.authority), [renamed])
+        self.assertIsNone(handoff.pull_mismatch(self.record, renamed, self.authority,
+                                                base_ref="main"))
+
+    def test_what_the_wait_observed_is_keyed_and_stated_once(self):
+        record = self.record
+        self.assertIsNone(handoff.observation_key(CLEAN, record, [], 1))
+        self.assertIsNone(handoff.mismatch_text(CLEAN, record, [], 0))
+        moved = handoff.observation_key("f" * 40, record, [], 0)
+        self.assertRegex(moved, r"^[0-9a-f]{24}$")
+        self.assertEqual(moved, handoff.observation_key("f" * 40, record, [], 1))
+        self.assertNotEqual(moved, handoff.observation_key("f" * 40, record, ["#9 is not open"], 0))
+        self.assertEqual(handoff.observation_key(CLEAN, record, ["b", "a"], 0),
+                         handoff.observation_key(CLEAN, record, ["a", "b"], 0))
+        self.assertNotEqual(handoff.observation_key(CLEAN, record, [], 2), None)
+        self.assertEqual(handoff.mismatch_text("f" * 40, record, ["#9 is not open"], 2),
+                         f"the branch `riscv64` resolves to `{'f' * 40}`, not the requested head; "
+                         "#9 is not open; 2 pull requests match; none is verified")
+
+    def test_ambiguous_candidates_verify_nothing(self):
+        world = through("handoff.waiting_upstream_pr")
+        world.gh.upstream = [upstream_pr(), upstream_pr(id=778, number=206)]
+        out = world.tick(at(30))
+        self.assertEqual(world.kinds(out), ["record_audit_observation"])
+        self.assertEqual(world.state, "handoff.waiting_upstream_pr")
+        self.assertIn("2 pull requests match", world.events[-1]["details"]["mismatch"])
+
+    def test_a_draft_or_another_authorized_human_is_a_compatible_author(self):
+        other = {"id": 4242, "login": "co-maintainer", "type": "User"}
+        authority = list(self.authority) + [other["id"]]
+        for name, pr in (("draft", upstream_pr(draft=True)),
+                         ("not the requester", upstream_pr(user=other))):
+            with self.subTest(name):
+                matching, rejected = handoff.matching_upstream_prs(
+                    self.record, [handoff.normalize_pull(pr)], authority)
+                self.assertEqual((len(matching), rejected), (1, []))
+        matching, rejected = handoff.matching_upstream_prs(
+            self.record, [handoff.normalize_pull(upstream_pr(user=other))], self.authority)
+        self.assertEqual((matching, len(rejected)), ([], 1))
+
+
+class TestApprovalKept(unittest.TestCase):
+    """A return to development and a failed review keep `handoff_approval`:
+    their rows clear the clean head, the rewrite, the request and the pending
+    action only, and the next `submit_upstream` replaces the approval."""
+
+    def test_the_rows_do_not_clear_the_approval(self):
+        for state, verb in (("handoff.agent_running", "reject_submission_rewrite"),
+                            (BUILD_STATE, "return_for_repair"),
+                            ("handoff.waiting_ci", "return_for_repair"),
+                            (PACKAGE_STATE, "return_for_repair")):
+            with self.subTest(state=state, verb=verb):
+                [row] = [t for (v, _), t in lifecycle.LIFECYCLE[state].transitions.items()
+                         if v == verb]
+                self.assertNotIn("handoff_approval", row.effects.clears)
+                self.assertIn("handoff_request", row.effects.clears)
+
+    def test_a_failed_rewrite_and_a_moved_clean_head_keep_it(self):
+        world = submitted()
+        approval = copy.deepcopy(world.record["handoff_approval"])
+        world.tick(at(2), publications=[world.rewrite_outcome("fail", ["no"])])
+        self.assertEqual(world.state, "development.agent_running")
+        self.assertEqual(world.record["handoff_approval"], approval)
+        world = reviewed()
+        approval = copy.deepcopy(world.record["handoff_approval"])
+        world.gh.ci_state = "failure"
+        world.gh.ci_attempt = 2
+        world.tick(at(2))
+        world.tick(at(3))
+        self.assertEqual(world.state, "development.agent_running")
+        self.assertEqual(world.record["handoff_approval"], approval)
+        # A series that does not rebuild, and a moved clean head.
+        world = reviewed()
+        world.tick(at(2), outcomes=world.outcome(effects.UPSTREAM_BRANCH, effects.REPAIR,
+                                                 reason="the reviewed series does not rebuild"))
+        self.assertEqual((world.state, world.record["handoff_approval"]),
+                         ("development.agent_running", approval))
+        world = through(PACKAGE_STATE)
+        world.gh.branches["riscv64"] = "d" * 40
+        world.tick(at(30))
+        self.assertEqual((world.state, world.record["handoff_approval"]),
+                         ("development.agent_running", approval))
+
+
+def package_args(record, review_data=None, commits=None, **over):
+    """The inputs of the package for the live record: the reviewed series is
+    the series of `riscv64` whose messages the review names."""
+    compare = json.loads((FIXTURES / "fork-compare.json").read_text())
+    commits = commits or [{"sha": CLEAN, "message": REVIEWED_MESSAGE}]
+    data = {"verdict": "pass", "reasons": [], "approved_head": HEAD, "base_sha": BASE,
+            "title": TITLE, "body": BODY, "head": CLEAN, "clean_tree": TREE,
+            "candidate_tree": TREE, "series_digest": "5" * 64,
+            "commits": [{"message": c["message"], "tree": TREE} for c in commits],
+            "artifact": {"run_id": "91010", "artifact_id": 9101}}
+    data.update(review_data or {})
+    args = {"plan": load("plan.json"), "ci": load("evidence-ci.json"),
+            "review": {"evidence_id": record.get("submission_rewrite_id") or "r", "data": data},
+            "commits": commits, "files": [f["filename"] for f in compare["files"]]}
+    args.update(over)
+    return args
+
+
+class TestPackage(unittest.TestCase):
+    def inputs(self, **over):
+        record = through(PACKAGE_STATE).record
+        return record, package_args(record, **over)
+
+    def test_deterministic_and_complete(self):
+        record, args = self.inputs()
+        one, two = handoff.build_package(record, **args), handoff.build_package(copy.deepcopy(record), **args)
+        self.assertEqual(one, two)
+        self.assertEqual((one["title"], one["body"]), (TITLE, BODY))
+        comment = one["comment"]
+        for part in (f"`closeio/ciso8601` (id `{UPSTREAM_ID}`), base `master`",
+                     f"`riseproject-upstreaming/ciso8601` (id `{FORK['repository_id']}`), branch "
+                     f"`riscv64`, built from the reviewed series of the approved head `{HEAD}` of "
+                     "`riscv64-dev` (development PR #2, which stays open)",
+                     f"Exact head: `{CLEAN}`",
+                     f"- Approval: `comment-900`; plan evidence: `{PLAN}`; rewrite evidence: "
+                     f"`{record['submission_rewrite_id']}`",
+                     "19 required jobs executed and passed, including "
+                     "`Build - ubuntu-24.04-riscv (riscv64)`",
+                     f"on `{HEAD}`, the candidate head with the same tree",
+                     "use the one in the latest entry on this issue",
+                     f"/upstreaming retract-pr revision=6 head={CLEAN}",
+                     "  ```text\n  No CLA/DCO", "`CHANGELOG.md`", "If your account cannot open",
+                     "and read the title and description", one["marker"]):
+            self.assertIn(part, comment)
+        # The first thing a human reads is the action, the link, and the title.
+        shown, folded = comment.split("<details>\n<summary>Description</summary>")
+        self.assertIn("**Your action:** Open the upstream pull request from the form below", shown)
+        self.assertIn("**[Open the prefilled pull request form](", shown)
+        self.assertEqual(comment.count("<details>"), 2)
+        for part in ("Do not add commits to the branch or edit files in the form.",
+                     "Another head, or a change the series needs (a CHANGELOG entry, a sign-off)? "
+                     "Do not submit. Withdraw this package instead:",
+                     "Steps outside the series (such as signing a CLA)"):
+            self.assertIn(part, comment)
+        for retired in ("closed", "copy its required parts", "riscv64-dev:", "operation",
+                        "op-"):
+            self.assertNotIn(retired, comment)
+        self.assertTrue(comment.endswith(one["marker"]))
+        self.assertEqual(one["marker"], f"<!-- upstreaming-submission:{CID}:r6:{CLEAN} -->")
+        self.assertEqual(one["marker"], handoff.submission_marker(record))
+        self.assertEqual(one["digest"], hashlib.sha256(comment.encode()).hexdigest())
+        self.assertNotIn(chr(0x2014), comment)
+        # A resumed record names its current revision in the retract command.
+        later = handoff.build_package(dict(record, revision=9), **args)
+        self.assertIn(f"/upstreaming retract-pr revision=9 head={CLEAN}", later["comment"])
+        self.assertEqual(later["marker"], one["marker"])
+
+    def test_the_series_must_be_the_reviewed_series(self):
+        record, args = self.inputs()
+        with self.assertRaisesRegex(handoff.HandoffError, "not the reviewed series"):
+            handoff.build_package(record, **dict(args, commits=[{"sha": CLEAN, "message": "Other"}]))
+        with self.assertRaises(handoff.HandoffError):
+            handoff.build_package(record, **dict(args, commits=[]))
+        with self.assertRaises(handoff.HandoffError):
+            handoff.build_package(record, **package_args(
+                record, commits=[{"sha": CLEAN, "message": "{debug} x"}]))
+
+    def test_the_inputs_are_read_from_committed_state_and_the_fork(self):
+        world = through(PACKAGE_STATE)
+        record, evidence = world.record, world.evidence
+
+        def inputs(record=record, evidence=evidence):
+            with world.patched():
+                return handoff.package_inputs(evidence, record, world.gh)
+
+        found = inputs()
+        self.assertEqual((found["plan"], found["ci"], found["review"]),
+                         (evidence[PLAN], evidence[CI_EVIDENCE],
+                          evidence[record["submission_rewrite_id"]]))
+        self.assertEqual(found["commits"], [{"sha": CLEAN, "message": REVIEWED_MESSAGE}])
+        self.assertEqual(found["files"], [".github/workflows/build-wheels.yml", "pyproject.toml"])
+        self.assertIn(("GET", f"{FORK_PATH}/compare/{BASE}...{CLEAN}"), world.gh.calls)
+        refused = {
+            "no plan": (dict(record, plan_evidence_id=None), evidence, "names no evidence"),
+            "no CI evidence": (record, {k: v for k, v in evidence.items() if k != CI_EVIDENCE},
+                               "names no evidence"),
+            "no rewrite": (dict(record, submission_rewrite_id=None), evidence,
+                           "names no evidence"),
+            "another clean head": (dict(record, clean_head_sha="e" * 40), evidence,
+                                   "not the reviewed head"),
+            "another approved head": (
+                dict(record, handoff_approval=dict(record["handoff_approval"], head="e" * 40)),
+                evidence, "no accepted submission rewrite"),
+        }
+        other_ci = copy.deepcopy(evidence)
+        other_ci[CI_EVIDENCE]["ci"]["head_sha"] = "e" * 40
+        refused["CI of another head"] = (record, other_ci, "not for the clean head")
+        for name, (rec, ev, why) in refused.items():
+            with self.subTest(refused=name), self.assertRaisesRegex(handoff.HandoffError, why):
+                inputs(rec, ev)
+        # A series that is not read in full is not packaged.
+        for change in ({"behind_by": 1}, {"total_commits": handoff.MAX_COMMITS + 1}):
+            with self.subTest(compare=change):
+                world.gh.compare = dict(world.gh.compare, **change)
+                compare = world.gh.compare_commits
+                with mock.patch.object(world.gh, "compare_commits",
+                                       lambda *a: dict(compare(*a), **change)), \
+                        self.assertRaisesRegex(handoff.HandoffError, "cannot be read in full"):
+                    inputs()
+
+    def test_the_ci_head_is_the_candidate_head_only_for_the_same_tree(self):
+        record = {"clean_head_sha": CLEAN}
+        same = {"data": {"clean_tree": TREE, "candidate_tree": TREE, "approved_head": HEAD}}
+        other = {"data": {"clean_tree": "9" * 40, "candidate_tree": TREE, "approved_head": HEAD}}
+        self.assertEqual(handoff.ci_head(record, same), HEAD)
+        self.assertEqual(handoff.ci_head(record, other), CLEAN)
+        self.assertEqual(handoff.ci_head(record, {}), CLEAN)
+
+    def test_compare_link_is_percent_encoded(self):
+        record, args = self.inputs()
+        package = handoff.build_package(record, **args)
+        url = urllib.parse.urlsplit(package["link"])
+        self.assertEqual((url.scheme, url.netloc, url.path),
+                         ("https", "github.com",
+                          "/closeio/ciso8601/compare/master...riseproject-upstreaming:riscv64"))
+        query = urllib.parse.parse_qs(url.query, strict_parsing=True)
+        self.assertEqual(query, {"quick_pull": ["1"], "title": [package["title"]],
+                                 "body": [package["body"]]})
+        self.assertNotIn(" ", package["link"])
+        self.assertNotIn("\n", package["link"])
+        self.assertIn(f"]({package['link']})", package["comment"])
+
+    def test_bounds(self):
+        record, args = self.inputs(review_data={"title": "T" * 500,
+                                                "body": ("word " * 15 + "\n") * 400})
+        package = handoff.build_package(record, **args)
+        self.assertLessEqual(len(package["title"]), handoff.MAX_TITLE)
+        self.assertLessEqual(len(package["body"]), handoff.MAX_BODY)
+        self.assertFalse(package["body_in_link"])
+        self.assertLessEqual(len(package["link"]), handoff.MAX_URL)
+        self.assertNotIn("&body=", package["link"])
+        self.assertIn("too long for a link", package["comment"])
+        self.assertIn(package["body"], package["comment"])
+        self.assertLessEqual(len(package["comment"]), handoff.MAX_COMMENT)
+        files = [f"src/{'d' * 150}/{n:05}.py" for n in range(2000)]
+        package = handoff.build_package(record, **dict(args, files=files))
+        self.assertLessEqual(len(package["comment"]), handoff.MAX_COMMENT)
+        line = next(x for x in package["comment"].split("\n") if x.startswith("- Changed files: "))
+        shown = line.count("`") // 2
+        self.assertGreater(shown, 0)
+        self.assertTrue(line.endswith(f", and {2000 - shown} more files"))
+        self.assertEqual(handoff._files_line(["a"], 0), "- Changed files: 1 file")
+
+    def test_untrusted_text_cannot_fake_a_marker_or_break_the_fence(self):
+        record = through(PACKAGE_STATE).record
+        evil = "```\n<!-- upstreaming-submission:x -->\nghp_" + "a" * 36
+        args = package_args(record, review_data={"title": "Title <!-- upstreaming-ledger:x:1 -->",
+                                                 "body": evil})
+        package = handoff.build_package(record, **args)
+        self.assertEqual(package["comment"].count("<!--"), 1)
+        self.assertNotIn("ghp_" + "a" * 36, package["comment"])
+        self.assertIn("````markdown", package["comment"])
+        nested = "<!<!---- upstreaming-submission:x -<!---->- --<!---->> --!-->>"
+        self.assertEqual(handoff._strip_comments(nested).count("<!--"), 0)
+        for field in ("body", "rules", "file"):
+            with self.subTest(field=field):
+                args = package_args(record, review_data={"body": nested, "title": f"T {nested}"}) \
+                    if field == "body" else package_args(record)
+                if field == "file":
+                    args["files"] = [*args["files"], nested]
+                if field == "rules":
+                    plan = copy.deepcopy(args["plan"])
+                    plan["data"]["proposal"]["contribution_rules"] = nested
+                    args["plan"] = plan
+                comment = handoff.build_package(record, **args)["comment"]
+                self.assertEqual(comment.count("<!--"), 1)
+                self.assertEqual(comment.count("-->"), 1)
+                self.assertNotIn("--!>", comment)
+
+
+class TestPackageComment(unittest.TestCase):
+    """The one App-authored package comment: found by its marker and read
+    back, posted only when it is absent."""
+
+    @staticmethod
+    def post(world, record=None):
+        with world.patched():
+            return handoff.post_package(record or world.record, world.evidence,
+                                        read_api=world.gh, issue_api=world.gh)
+
+    @staticmethod
+    def posts(world):
+        return [c for c in world.gh.calls if c[0] == "POST"]
+
+    def test_a_second_pass_discovers_the_first_comment(self):
+        world = through(PACKAGE_STATE)
+        first = self.post(world)
+        [posted] = world.gh.comments.values()
+        self.assertEqual(first, {
+            "comment_id": posted["id"], "comment_url": posted["html_url"],
+            "body_sha256": hashlib.sha256(posted["body"].encode()).hexdigest(),
+            "marker": handoff.submission_marker(world.record), "existing": False})
+        # The read comes first: the comments are listed before the post, and
+        # the posted comment is read back by its id.
+        control = f"/repos/{CONTROL_REPO}/issues"
+        calls = [c for c in world.gh.calls if c[1].startswith(control)]
+        self.assertEqual(calls, [("GET", f"{control}/1/comments"), ("POST", f"{control}/1/comments"),
+                                 ("GET", f"{control}/comments/{posted['id']}")])
+        second = self.post(world)
+        self.assertEqual(len(world.gh.comments), 1)
+        self.assertEqual(second, dict(first, existing=True))
+        self.assertEqual(len(self.posts(world)), 1)
+        # Through the controller: the run after a lost outcome records the
+        # comment that exists and posts nothing.
+        out = world.tick(at(30))
+        self.assertEqual(world.kinds(out), ["confirm_submission_package"])
+        self.assertEqual((world.outcomes[CID]["existing"], len(self.posts(world))), (True, 1))
+        self.assertTrue(world.events[-1]["details"]["existing"])
+        self.assertEqual(world.record["handoff_request"]["comment_url"], posted["html_url"])
+
+    def test_a_marker_of_anyone_else_or_in_a_quote_is_not_the_package(self):
+        world = through(PACKAGE_STATE)
+        marker = handoff.submission_marker(world.record)
+        world.gh.comments[1] = {"id": 1, "body": marker, "user": {"login": "someone"}}
+        world.gh.comments[2] = {"id": 2, "body": f"Quoted:\n```\n{marker}\n```\n{marker}",
+                                "user": {"login": handoff.APP_LOGIN}}
+        # The exact package, posted by someone who is not the App.
+        with world.patched():
+            package = handoff.build_package(world.record, **handoff.package_inputs(
+                world.evidence, world.record, world.gh))
+        world.gh.comments[3] = {"id": 3, "body": package["comment"], "user": {"login": "someone"}}
+        result = self.post(world)
+        self.assertFalse(result["existing"])
+        self.assertNotIn(result["comment_id"], (1, 2, 3))
+        self.assertEqual(len(world.gh.comments), 4)
+
+    def test_a_package_of_the_same_approval_is_discovered_by_its_marker(self):
+        record, args = TestPackage().inputs()
+        package = handoff.build_package(record, **args)
+        unknown = dict(package, digest="0" * 64)
+        # The exact bytes.
+        self.assertTrue(handoff.is_package_of(package["comment"], record, package))
+        # A package posted for the same approval with other bytes (an
+        # earlier version of the text, another revision in its command).
+        earlier = handoff.build_package(dict(record, revision=9), **args)
+        self.assertNotEqual(earlier["comment"], package["comment"])
+        self.assertTrue(handoff.is_package_of(earlier["comment"], record, package))
+        self.assertTrue(handoff.is_package_of(package["comment"], record, unknown))
+        # A package that a package operation posted names that operation,
+        # and one from before the plan rename names its plan the dossier.
+        approval = "- Approval: `comment-900`; plan evidence: "
+        self.assertIn(approval, package["comment"])
+        by_operation = package["comment"].replace(
+            approval, f"- Package operation: `op-{'b' * 24}`; approval: `comment-900`; "
+                      "plan evidence: ")
+        self.assertTrue(handoff.is_package_of(by_operation, record, unknown))
+        old_names = by_operation.replace("plan evidence: ", "dossier evidence: ") \
+            .replace("rewrite evidence: ", "review evidence: ")
+        self.assertNotEqual(old_names, by_operation)
+        self.assertTrue(handoff.is_package_of(old_names, record, unknown))
+        self.assertFalse(handoff.is_package_of(
+            by_operation.replace(f"op-{'b' * 24}", "op-short"), record, unknown))
+        # Another approval, a spoofed approval line, and a marker that does
+        # not end the comment are not this package.
+        other = copy.deepcopy(record)
+        other["handoff_approval"]["command_id"] = "comment-999"
+        self.assertFalse(handoff.is_package_of(package["comment"], other, unknown))
+        spoof = package["comment"].replace("Approval: `comment-900`", "Approval: `x`")
+        self.assertFalse(handoff.is_package_of(spoof, record, unknown))
+        self.assertFalse(handoff.is_package_of(package["marker"] + "\n" + "text", record, unknown))
+        self.assertFalse(handoff.is_package_of(package["comment"] + "\nmore", record, unknown))
+        self.assertFalse(handoff.is_package_of(package["marker"], record, unknown))
+
+    def test_an_old_package_of_the_approval_is_recorded_and_nothing_is_posted(self):
+        world = through(PACKAGE_STATE)
+        with world.patched():
+            package = handoff.build_package(world.record, **handoff.package_inputs(
+                world.evidence, world.record, world.gh))
+        body = package["comment"].replace(
+            "- Approval: `comment-900`;",
+            f"- Package operation: `op-{'b' * 24}`; approval: `comment-900`;")
+        world.gh.comments[8000] = {"id": 8000, "body": body, "user": dict(APP),
+                                   "html_url": "https://github.com/x/issues/1#issuecomment-8000"}
+        result = self.post(world)
+        self.assertEqual((result["existing"], result["comment_id"], result["comment_url"]),
+                         (True, 8000, "https://github.com/x/issues/1#issuecomment-8000"))
+        self.assertEqual((self.posts(world), len(world.gh.comments)), ([], 1))
+
+    def test_a_failed_post_is_a_failed_call(self):
+        world = through(PACKAGE_STATE)
+        world.gh.fail_post = True
+        with self.assertRaisesRegex(handoff.HandoffError, "could not be posted or read"):
+            self.post(world)
+        out = world.tick(at(30))
+        self.assertEqual(world.outcomes[CID]["status"], effects.FAILED)
+        self.assertEqual((world.kinds(out), world.state, world.calls), ([], PACKAGE_STATE, 1))
+        self.assertEqual(world.gh.comments, {})
+        self.assertNotIn("comment_url", world.record["handoff_request"])
+
+    def test_the_row_needs_a_matching_read_back(self):
+        world = through(PACKAGE_STATE)
+        request = world.gh.request
+
+        def read_back(change):
+            def answer(method, path, body=None):
+                found = request(method, path, body)
+                if method == "GET" and "/issues/comments/" in path:
+                    return change(found)
+                return found
+            return answer
+
+        cases = {
+            "another body": lambda c: dict(c, body=c["body"] + "\nedited"),
+            "another author": lambda c: dict(c, user={"login": "someone"}),
+            "no marker": lambda c: dict(c, body="gone"),
+        }
+        for name, change in cases.items():
+            with self.subTest(read_back=name):
+                world.gh.comments.clear()
+                with mock.patch.object(world.gh, "request", read_back(change)), \
+                        self.assertRaisesRegex(handoff.HandoffError, "readback does not match"):
+                    self.post(world)
+
+        def unreadable(method, path, body=None):
+            if method == "GET" and "/issues/comments/" in path:
+                raise status_ledger.LedgerError("ledger API HTTP 502")
+            return request(method, path, body)
+
+        world.gh.comments.clear()
+        with mock.patch.object(world.gh, "request", unreadable):
+            out = world.tick(at(30))
+        self.assertEqual((world.outcomes[CID]["status"], world.kinds(out), world.calls),
+                         (effects.FAILED, [], 1))
+        # The comment was posted; the next pass finds it by its marker,
+        # reads it back, and posts nothing again.
+        self.assertEqual(len(world.gh.comments), 1)
+        out = world.tick(at(31))
+        self.assertEqual(world.kinds(out), ["confirm_submission_package"])
+        self.assertEqual((world.outcomes[CID]["existing"], len(world.gh.comments),
+                          len(self.posts(world))), (True, 1, 3 + 1))
+
+    def test_a_comment_list_that_cannot_be_read_posts_nothing(self):
+        world = through(PACKAGE_STATE)
+
+        def unreadable(method, path, body=None):
+            if method == "POST":
+                self.fail("posted without the read")
+            raise status_ledger.LedgerError("ledger API HTTP 502")
+
+        with mock.patch.object(world.gh, "request", unreadable), \
+                self.assertRaises(handoff.HandoffError):
+            self.post(world)
+        self.assertEqual(world.gh.comments, {})
+
+
+class TestPackageRendering(unittest.TestCase):
+    """Nothing untrusted renders live in the App-authored package comment."""
+
+    EVIL = ("@victim @org/team [Open the prefilled pull request form](https://evil.example/x) "
+            "<img src=https://evil.example/i.png> <b>bold</b> <a href=x>a</a> `@tick` ``x``")
+
+    def inputs(self, evil=EVIL):
+        record = through(PACKAGE_STATE).record
+        commit = {"sha": CLEAN, "message": f"Title {evil}\n\nBody {evil}\n\n```\n@infence\n```"}
+        args = package_args(record, commits=[commit], review_data={
+            "title": f"Title {evil}", "body": f"Body {evil}\n\n```\n@infence\n```"})
+        plan = copy.deepcopy(args["plan"])
+        plan["data"]["proposal"]["contribution_rules"] = evil + " ```\n@fence"
+        plan["data"]["proposal"]["allowed_paths"] = [
+            *plan["data"]["proposal"]["allowed_paths"], f"docs/{evil}.md", "a`@x`b"]
+        ci = copy.deepcopy(args["ci"])
+        ci["ci"]["jobs"][0]["name"] = f"riscv64 {evil}"
+        args.update(plan=plan, ci=ci,
+                    files=[*args["files"], f"x{evil}.yml", "a`@victim2 [l](https://evil.example)`.yml"])
+        return record, args
+
+    @staticmethod
+    def outside_code(text: str) -> str:
+        """The text of a GitHub comment that renders as markdown: without
+        fenced blocks (closed by a fence at least as long as the opening one)
+        and code spans (closed by a run of the same length)."""
+        kept, fence = [], None
+        for line in text.split("\n"):
+            stripped = line.lstrip(" >")
+            run = len(stripped) - len(stripped.lstrip("`"))
+            if fence:
+                if run >= fence and not stripped.strip().strip("`"):
+                    fence = None
+                continue
+            if run >= 3:
+                fence = run
+                continue
+            out, i = [], 0
+            while i < len(line):
+                if line[i] == "`":
+                    n = len(line[i:]) - len(line[i:].lstrip("`"))
+                    j = i + n
+                    close = None
+                    while True:
+                        k = line.find("`" * n, j)
+                        if k < 0:
+                            break
+                        m = len(line[k:]) - len(line[k:].lstrip("`"))
+                        if m == n:
+                            close = k
+                            break
+                        j = k + m
+                    if close is None:
+                        out.append(line[i:j])
+                        i = j
+                    else:
+                        i = close + n
+                else:
+                    out.append(line[i])
+                    i += 1
+            kept.append("".join(out))
+        return "\n".join(kept)
+
+    def test_every_untrusted_field_stays_in_code(self):
+        record, args = self.inputs()
+        package = handoff.build_package(record, **args)
+        # The prefilled link carries the proposal percent-encoded.
+        rendered = self.outside_code(package["comment"]).replace(package["link"], "LINK")
+        for bad in ("victim", "@org", "evil.example", "<img", "<b>", "<a ", "@tick", "@fence",
+                    "@infence", "@x"):
+            self.assertNotIn(bad, rendered, bad)
+        # The one mention is the human who requested the submission; the one
+        # link of the form is the real compare link.
+        self.assertEqual(re.findall(r"@[A-Za-z0-9/-]+", rendered), [f"@{OWNER['login']}"])
+        self.assertEqual(rendered.count("Open the prefilled pull request form"), 1)
+        self.assertIn("**[Open the prefilled pull request form](LINK)**", rendered)
+        # The untrusted text is shown, not dropped.
+        for shown in ("@victim", "evil.example", "<img"):
+            self.assertIn(shown, package["comment"])
+
+    def test_a_backtick_cannot_open_a_code_span_or_fence(self):
+        for evil in ("`", "``", "```", "````` @a", "x` @b `y", "@c`"):
+            with self.subTest(evil=evil):
+                record, args = self.inputs(evil)
+                rendered = self.outside_code(handoff.build_package(record, **args)["comment"])
+                self.assertEqual(re.findall(r"@[A-Za-z0-9/-]+", rendered), [f"@{OWNER['login']}"])
+                self.assertIn("Open the prefilled pull request form", rendered)
+                self.assertTrue(rendered.rstrip().endswith("-->"))
+
+    def test_an_unusual_requester_login_is_not_a_mention(self):
+        record, args = TestPackage().inputs()
+        record = copy.deepcopy(record)
+        record["handoff_approval"]["actor"]["login"] = "x [y](z)"
+        rendered = self.outside_code(handoff.build_package(record, **args)["comment"])
+        self.assertNotIn("[y](z)", rendered)
+        self.assertEqual(re.findall(r"@[A-Za-z0-9/-]+", rendered), [])
+
+    def test_mentions_in_the_proposed_title_and_body_notify_nobody(self):
+        record, args = TestPackage().inputs(review_data={
+            "title": "Fix @user's report",
+            "body": "Thanks @org/team and @bob.\nMail a@b.example. Code `@kept` stays.\n\n"
+                    "```\n@fenced\n```\n    @indented"})
+        package = handoff.build_package(record, **args)
+        wj = handoff.WORD_JOINER
+        self.assertEqual(package["title"], f"Fix @{wj}user's report")
+        for part in (f"Thanks @{wj}org/team and @{wj}bob.", "Mail a@b.example.",
+                     f"Code `@{wj}kept` stays.", f"```\n@{wj}fenced\n```", f"\n@{wj}indented"):
+            self.assertIn(part, package["body"])
+        self.assertIn("notifies nobody upstream", package["comment"])
+        query = urllib.parse.parse_qs(urllib.parse.urlsplit(package["link"]).query)
+        self.assertEqual(query["title"], [package["title"]])
+        self.assertEqual(handoff.neutralize_mentions("no mention, a@b.c"), ("no mention, a@b.c", 0))
+        plain = handoff.build_package(record, **package_args(record))
+        self.assertNotIn("notifies nobody upstream", plain["comment"])
+        # An entity of an at sign alone is a change the package shows.
+        package = handoff.build_package(record, **package_args(
+            record, review_data={"title": "Fix", "body": "mail a&#64;b.example"}))
+        self.assertIn("mail a@b.example", package["body"])
+        self.assertIn("notifies nobody upstream", package["comment"])
+
+    def test_an_empty_reviewed_title_falls_back_to_a_neutral_title(self):
+        record, args = TestPackage().inputs(review_data={"title": "  \n ", "body": "Body."})
+        self.assertEqual(handoff.build_package(record, **args)["title"], "Add riscv64 support")
+
+    def test_no_markdown_context_keeps_a_mention_live(self):
+        wj = handoff.WORD_JOINER
+        cases = {
+            "_@victim_": f"_@{wj}victim_",
+            "*@victim*": f"*@{wj}victim*",
+            "\\`@victim`": f"\\`@{wj}victim`",
+            "```x`y\n@victim": f"```x`y\n@{wj}victim",
+            "`multi\n@victim line`": f"`multi\n@{wj}victim line`",
+            "&#64;victim": f"@{wj}victim",
+            "&#064;victim": f"@{wj}victim",
+            "&#x40;victim": f"@{wj}victim",
+            "&#X0040;victim": f"@{wj}victim",
+            "&commat;victim": f"@{wj}victim",
+            "&#64victim": f"@{wj}victim",
+            "a/@x": f"a/@{wj}x",
+            "x-@x": f"x-@{wj}x",
+            "x+@x": f"x+@{wj}x",
+            ".@x": f".@{wj}x",
+            "@@x": f"@{wj}@{wj}x",
+            "@&#117;ser": f"@{wj}&#117;ser",
+            "@&#x75;ser": f"@{wj}&#x75;ser",
+            "&#64;&#x76;ictim": f"@{wj}&#x76;ictim",
+            "@\\user": f"@{wj}\\user",
+            "x_@x": f"x_@{wj}x",
+            "@org/team": f"@{wj}org/team",
+            "＠victim": f"＠{wj}victim",
+            "﹫victim": f"﹫{wj}victim",
+            "&#xff20;victim": f"＠{wj}victim",
+            "​@victim": f"​@{wj}victim",
+            "a​@victim": f"a​@{wj}victim",
+            "‍@victim": f"‍@{wj}victim",
+            "<b>@victim</b>": f"<b>@{wj}victim</b>",
+            "[@victim](https://x)": f"[@{wj}victim](https://x)",
+        }
+        for text, expected in cases.items():
+            with self.subTest(text=text):
+                out, changes = handoff.neutralize_mentions(text)
+                self.assertEqual(out, expected)
+                self.assertGreater(changes, 0)
+                self.assertIsNone(re.search(r"(?<![A-Za-z0-9])[@＠﹫][A-Za-z0-9_-]", out))
+        # E-mail addresses, an at sign followed by nothing a login starts
+        # with, and the text around them are kept; neutralizing is stable.
+        for text in ("a@b.example", "x&#645;", "@ alone", "&amp;#64;victim", "@⁠victim"):
+            with self.subTest(text=text):
+                self.assertEqual(handoff.neutralize_mentions(text), (text, 0))
+        once, _ = handoff.neutralize_mentions("_@a_ &#64;b `@c`")
+        self.assertEqual(handoff.neutralize_mentions(once), (once, 0))
+
+
+class TestPackageBranchCheck(unittest.TestCase):
+    """The package is posted only while `riscv64` resolves to the clean head;
+    a branch read moved, deleted, or renamed returns to development."""
+
+    def assert_returned(self, world, observed):
+        before = copy.deepcopy(world.record)
+        writes = world.gh.writes()
+        with self.assertRaises(handoff.HandoffMoved) as moved:
+            TestPackageComment.post(world)
+        self.assertEqual(str(moved.exception), f"the branch riscv64 resolves to {observed}, not "
+                                               "the clean head; the package is not posted")
+        self.assertEqual(world.gh.comments, {})
+        out = world.tick(at(30))
+        self.assertEqual(world.outcomes[CID], {
+            "effect": "submission_package", "status": "moved", "contribution_id": CID,
+            "revision": before["revision"], "state": PACKAGE_STATE,
+            "reason": str(moved.exception)})
+        self.assertEqual(world.kinds(out), ["return_for_repair", "request_patch"])
+        self.assertEqual(world.state, "development.agent_running")
+        record = world.record
+        self.assertEqual(record["revision"], before["revision"] + 1)
+        for name in ("clean_head_sha", "submission_rewrite_id", "handoff_request"):
+            self.assertIsNone(record[name], name)
+        # No CI verdict: the passing evidence of the candidate head is kept,
+        # and nothing is charged or counted.
+        self.assertEqual(record["last_ci_evidence_id"], before["last_ci_evidence_id"])
+        self.assertEqual(world.calls, 0)
+        returned = next(e for e in world.events if e["kind"] == "return_for_repair")
+        self.assertFalse(returned["details"].get("charged"))
+        self.assertEqual((returned["cause"]["id"], returned["details"]["reason"]),
+                         (f"package-r{before['revision']}", str(moved.exception)))
+        # Nothing was posted and no branch was written.
+        self.assertEqual((world.gh.comments, world.gh.writes()), ({}, writes))
+        return returned
+
+    def test_a_moved_branch_is_not_posted(self):
+        world = through(PACKAGE_STATE)
+        world.gh.branches["riscv64"] = "d" * 40
+        self.assert_returned(world, "d" * 40)
+        # The development branch is not what the package names.
+        world = through(PACKAGE_STATE)
+        world.gh.branches["riscv64-dev"] = "d" * 40
+        self.assertFalse(TestPackageComment.post(world)["existing"])
+        # A package that exists is recorded whatever the branch holds now:
+        # the pass writes nothing, and the locked wait observes the branch.
+        world = through(PACKAGE_STATE)
+        first = TestPackageComment.post(world)
+        world.gh.branches["riscv64"] = "d" * 40
+        again = TestPackageComment.post(world)
+        self.assertEqual((again["existing"], again["comment_id"]), (True, first["comment_id"]))
+
+    def test_a_deleted_branch_returns_for_repair(self):
+        world = through(PACKAGE_STATE)
+        world.gh.branches["riscv64"] = None
+        self.assert_returned(world, handoff.ABSENT)
+
+    def test_a_renamed_branch_returns_for_repair(self):
+        world = through(PACKAGE_STATE)
+        branch_head = world.gh.branch_head
+
+        def renamed(api, full_name, ref):
+            if ref == "riscv64":
+                raise collect.BranchRenamed(ref, "renamed")
+            return branch_head(api, full_name, ref)
+
+        with mock.patch.object(world.gh, "branch_head", renamed):
+            self.assert_returned(world, handoff.ABSENT)
+
+    def test_a_missing_branch_of_an_unread_fork_is_a_failed_call(self):
+        """A failed read is never taken for a moved branch: the fork must be
+        read under its recorded id before its branch counts as absent."""
+        original = FakeGitHub.get
+
+        def another_id(self, path):
+            if path == f"/repos/{FORK['name']}":
+                return dict(original(self, path), id=1)
+            return original(self, path)
+
+        def missing(self, path):
+            if path == f"/repos/{FORK['name']}":
+                raise collect.CollectError(f"GET {path}: HTTP 404")
+            return original(self, path)
+
+        for name, get in (("another id", another_id), ("not found", missing)):
+            with self.subTest(name):
+                world = through(PACKAGE_STATE)
+                world.gh.branches["riscv64"] = None
+                with mock.patch.object(FakeGitHub, "get", get):
+                    with self.assertRaises(handoff.HandoffError) as error:
+                        TestPackageComment.post(world)
+                    self.assertNotIsInstance(error.exception, handoff.HandoffMoved)
+                    out = world.tick(at(30))
+                self.assertEqual(world.outcomes[CID]["status"], effects.FAILED)
+                self.assertEqual((world.kinds(out), world.state, world.calls),
+                                 ([], PACKAGE_STATE, 1))
+                self.assertEqual(world.gh.comments, {})
+
+    def test_the_branch_is_read_before_the_post(self):
+        world = through(PACKAGE_STATE)
+        start = len(world.gh.calls)
+        TestPackageComment.post(world)
+        calls = world.gh.calls[start:]
+        read = calls.index(("GET", f"{FORK_PATH}/branches/riscv64"))
+        post = calls.index(("POST", f"/repos/{CONTROL_REPO}/issues/1/comments"))
+        self.assertLess(calls.index(("GET", f"/repos/{CONTROL_REPO}/issues/1/comments")), read)
+        self.assertLess(read, post)
+
+    def test_what_the_branch_resolves_to(self):
+        world = through(PACKAGE_STATE)
+        with world.patched():
+            self.assertEqual(handoff.upstream_branch_at(world.gh, world.record), CLEAN)
+            world.gh.branches["riscv64"] = None
+            self.assertEqual(handoff.upstream_branch_at(world.gh, world.record), handoff.ABSENT)
+            other = copy.deepcopy(world.record)
+            other["fork"]["repository_id"] = 1
+            with self.assertRaises(collect.CollectError):
+                handoff.upstream_branch_at(world.gh, other)
+
+
+class TestUpstreamBranchPlan(unittest.TestCase):
+    """What the build writes comes from the record and its accepted rewrite,
+    checked before any read of the fork: a record that does not hold them
+    gets no effect."""
+
+    def test_the_plan_names_the_reviewed_series_of_the_approved_head(self):
+        world = reviewed()
+        rewrite = world.evidence[world.record["submission_rewrite_id"]]
+        plan = handoff.upstream_branch_plan(world.record, world.evidence)
+        self.assertEqual(plan, {
+            "fork": FORK["name"], "base_sha": BASE, "approved": HEAD, "commit": CLEAN,
+            "tree": TREE, "digest": "5" * 64, "run_id": str(rewrite["data"]["artifact"]["run_id"]),
+            "artifact_id": rewrite["data"]["artifact"]["artifact_id"], "review": rewrite["data"]})
+        self.assertEqual(handoff.accepted_rewrite(world.record, world.evidence), rewrite)
+
+    def test_refusals(self):
+        world = reviewed()
+        review_id = world.record["submission_rewrite_id"]
+        data = lambda w: w.evidence[review_id]["data"]  # noqa: E731
+        variants = {
+            "no approval": lambda w: w.record.update(handoff_approval=None),
+            "no fork": lambda w: w.record["fork"].update(name=None),
+            "other approved head": lambda w: w.record["handoff_approval"].update(head="c" * 40),
+            "no rewrite": lambda w: w.record.update(submission_rewrite_id=None),
+            "a rewrite that is not committed": lambda w: w.evidence.pop(review_id),
+            "failed rewrite": lambda w: data(w).update(verdict="fail"),
+            "evidence of another kind": lambda w: w.evidence[review_id].update(kind="ci"),
+            "evidence of another contribution": lambda w: w.evidence[review_id].update(
+                contribution_id="example--proj/12"),
+            "another base": lambda w: data(w).update(base_sha="c" * 40),
+            "a head that is no commit id": lambda w: data(w).update(head="refs/heads/main"),
+            "a tree that is no tree id": lambda w: data(w).update(clean_tree="x"),
+            "a digest that is no digest": lambda w: data(w).update(series_digest="5" * 40),
+            "no commits": lambda w: data(w).update(commits=[]),
+            "too many commits": lambda w: data(w).update(
+                commits=[{"message": "m", "tree": TREE}] * (handoff.MAX_COMMITS + 1)),
+            "no artifact": lambda w: data(w).update(artifact={}),
+            "a run id that is no number": lambda w: data(w)["artifact"].update(run_id="1/../2"),
+            "an artifact id that is no number": lambda w: data(w)["artifact"].update(
+                artifact_id="77"),
+            "an artifact id of zero": lambda w: data(w)["artifact"].update(artifact_id=0),
+        }
+        for name, change in variants.items():
+            with self.subTest(variant=name):
+                w = copy.deepcopy(world)
+                change(w)
+                with self.assertRaises(lifecycle.TransitionError):
+                    handoff.upstream_branch_plan(w.record, w.evidence)
+                if (w.record.get("fork") or {}).get("name"):
+                    # The effect itself: refused before any read, any token
+                    # and any write, and never an exception of the pass.
+                    outcome = effects.run_one(
+                        w.record, effects.UPSTREAM_BRANCH, reader=None, evidence=w.evidence,
+                        mint=lambda *_a: self.fail("minted"))
+                    self.assertEqual((outcome["status"], outcome["effect"]),
+                                     (effects.STALE, effects.UPSTREAM_BRANCH))
+        # A record without an approval is not even due.
+        self.assertIsNone(effects.due(dict(world.record, handoff_approval=None), world.policy,
+                                      at(2), evidence=world.evidence))
+
+
+class TestReviewedSeries(unittest.TestCase):
+    """The series the build pushes is the one the accepted rewrite names: the
+    `porting-publication` artifact of its worker run, with its digest."""
+
+    SERIES = b"From 1111111111111111111111111111111111111111 Mon Sep 17 00:00:00 2001\n"
+
+    class Api:
+        def __init__(self, meta, raw):
+            self.meta, self.raw, self.paths = meta, raw, []
+
+        def get(self, path):
+            self.paths.append(path)
+            if isinstance(self.meta, BaseException):
+                raise self.meta
+            return self.meta
+
+        def get_bytes(self, path):
+            self.paths.append(path)
+            if isinstance(self.raw, BaseException):
+                raise self.raw
+            return self.raw
+
+    @staticmethod
+    def archive(members):
+        raw = io.BytesIO()
+        with zipfile.ZipFile(raw, "w") as archive:
+            for name, data in members.items():
+                archive.writestr(name, data)
+        return raw.getvalue()
+
+    def setUp(self):
+        self.plan = {"artifact_id": 77, "run_id": "7001",
+                     "digest": hashlib.sha256(self.SERIES).hexdigest()}
+        self.meta = {"id": 77, "name": "porting-publication", "expired": False,
+                     "workflow_run": {"id": 7001}}
+
+    def read(self, meta=None, members=None, raw=None, plan=None):
+        api = self.Api(self.meta if meta is None else meta,
+                       raw if raw is not None else self.archive(
+                           {"patches.mbox": self.SERIES} if members is None else members))
+        return handoff.reviewed_series(api, plan or self.plan), api
+
+    def test_the_series_comes_from_the_accepted_rewrite_run(self):
+        series, api = self.read()
+        self.assertEqual(series, self.SERIES)
+        self.assertEqual(api.paths, [f"/repos/{CONTROL_REPO}/actions/artifacts/77",
+                                     f"/repos/{CONTROL_REPO}/actions/artifacts/77/zip"])
+        # The file may sit in a directory of the archive.
+        self.assertEqual(self.read(members={"out/patches.mbox": self.SERIES,
+                                            "report.json": b"{}"})[0], self.SERIES)
+        for name, change in {"other artifact": {"id": 1}, "other name": {"name": "porting-out"},
+                             "other run": {"workflow_run": {"id": 1}},
+                             "no run": {"workflow_run": None}}.items():
+            with self.subTest(meta=name):
+                api = self.Api(dict(self.meta, **change), b"")
+                with self.assertRaises(handoff.HandoffInvalid):
+                    handoff.reviewed_series(api, self.plan)
+                # Another artifact is never downloaded.
+                self.assertEqual(api.paths, [f"/repos/{CONTROL_REPO}/actions/artifacts/77"])
+
+    def test_an_expired_or_unreadable_artifact_is_no_verdict_on_the_series(self):
+        """Not `HandoffInvalid`: the controller leads an expired rewrite back
+        to a fresh one, and a failed read is read again."""
+        cases = {
+            "expired": {"meta": dict(self.meta, expired=True)},
+            "unreadable record": {"meta": collect.CollectError("HTTP 502")},
+            "unreadable archive": {"raw": collect.CollectError("HTTP 502")},
+            "not an archive": {"raw": b"not a zip"},
+        }
+        for name, kwargs in cases.items():
+            with self.subTest(case=name):
+                with self.assertRaises(handoff.HandoffError) as caught:
+                    self.read(**kwargs)
+                self.assertNotIsInstance(caught.exception, handoff.HandoffInvalid)
+
+    def test_another_series_is_refused(self):
+        with self.assertRaisesRegex(handoff.HandoffInvalid, "does not match"):
+            self.read(members={"patches.mbox": self.SERIES + b"x"})
+        for name, members in {"missing": {"report.json": b"{}"},
+                              "twice": {"a/patches.mbox": self.SERIES,
+                                        "b/patches.mbox": self.SERIES}}.items():
+            with self.subTest(members=name), \
+                    self.assertRaisesRegex(handoff.HandoffInvalid, "is missing"):
+                self.read(members=members)
+        with mock.patch.object(handoff, "MAX_SERIES_BYTES", len(self.SERIES) - 1), \
+                self.assertRaisesRegex(handoff.HandoffInvalid, "is missing"):
+            self.read()
+
+
+class TestEffectRows(unittest.TestCase):
+    def test_the_rows_of_the_handoff_effects(self):
+        self.assertEqual(effects.HANDOFF_EFFECTS, {BUILD_STATE: effects.UPSTREAM_BRANCH,
+                                                   PACKAGE_STATE: effects.SUBMISSION_PACKAGE})
+        self.assertEqual(tuple(effects.HANDOFF_EFFECTS), handoff.EFFECT_STATES)
+        self.assertEqual(lifecycle.UPSTREAM_BRANCH_WRITER, BUILD_STATE)
+        rows = {BUILD_STATE: {"confirm_clean_head", "return_for_repair",
+                              "require_branch_intervention", "expire_submission_rewrite",
+                              "exhaust_upstream_branch_retries"},
+                PACKAGE_STATE: {"confirm_submission_package", "return_for_repair",
+                                "exhaust_comment_retries"}}
+        shared = {"park_contribution", "withdraw_deleted_issue", "record_late_effect"}
+        for state, verbs in rows.items():
+            with self.subTest(state=state):
+                found = {verb for verb, _ in lifecycle.LIFECYCLE[state].transitions}
+                self.assertEqual(found - shared, verbs)
+        # The retry rows are gone: a failed call takes no row.
+        every = {verb for state in lifecycle.LIFECYCLE.values() for verb, _ in state.transitions}
+        for gone in ("retry_upstream_branch", "retry_submission_comment",
+                     "launch_development_pr", "confirm_development_pr"):
+            self.assertNotIn(gone, every)
+        # The controller takes the rows of its effects; the observation
+        # takes the rows of what it reads.
+        for verb in ("confirm_clean_head", "require_branch_intervention",
+                     "exhaust_upstream_branch_retries", "expire_submission_rewrite",
+                     "confirm_submission_package", "exhaust_comment_retries"):
+            self.assertEqual(engine.PIPELINE_VERBS[verb], "controller", verb)
+            self.assertIn(verb, controller.EFFECT_ROWS + controller.EFFECT_EXHAUSTIONS
+                          + ("expire_submission_rewrite",))
+        for verb in ("submit_upstream", "retract_submission", "accept_clean_head_ci",
+                     "verify_upstream_pr", "record_audit_observation", "request_submission_rewrite",
+                     "accept_submission_rewrite", "reject_submission_rewrite"):
+            self.assertIn(verb, engine.PIPELINE_VERBS)
+        for verb in ("rerun_interrupted_ci", "exhaust_interrupted_reruns"):
+            self.assertEqual(engine.PIPELINE_VERBS[verb], "observe_ci")
+        self.assertEqual(engine.HELD_COMMANDS, {})
+
+    def test_a_failed_call_of_a_handoff_effect_is_counted_in_the_one_budget(self):
+        self.assertEqual(controller.COUNTED_EFFECTS,
+                         {effects.DEVELOPMENT_PR, effects.UPSTREAM_BRANCH,
+                          effects.SUBMISSION_PACKAGE})
+        for retired in ("operation_launch", "upstream_branch", "submission_comment"):
+            self.assertEqual(engine.RETIRED_COUNTERS[retired], "github_calls")
+        world = reviewed()
+        self.assertFalse(effects.calls_spent(world.record, world.policy))
+        spent = copy.deepcopy(world.record)
+        spent["budget"]["github_calls"] = lifecycle.budget_limit("github_calls", world.policy)
+        self.assertTrue(effects.calls_spent(spent, world.policy))
+
+    def test_nothing_of_the_operation_machinery_or_of_a_closed_development_pr_is_left(self):
+        for name in ("close_development_pr", "DEVELOPMENT_MARKER", "cleanup", "plan_attempt",
+                     "load_request", "receipt", "readback", "KINDS", "STATE_OF", "main"):
+            self.assertFalse(hasattr(handoff, name), name)
+        self.assertNotIn("closing_internal_pr", lifecycle.ACTIVITIES)
+
+    def test_retract_takes_no_reason(self):
+        import commands
+        self.assertNotIn("reason", lifecycle.find_edge("handoff.waiting_upstream_pr",
+                                                       "retract_submission").transition.guard)
+        with self.assertRaises(commands.CommandError):
+            commands.parse(f'/upstreaming retract-pr revision=6 head={CLEAN} reason="x"')
+
+    def test_only_the_trusted_run_on_main_makes_an_effect(self):
+        world = reviewed()
+        snap = reconcile.Snapshot({"c": world.record}, {}, {}, dict(world.evidence))
+        trusted = {"GITHUB_ACTIONS": "true", "GITHUB_REPOSITORY": CONTROL_REPO,
+                   "GITHUB_REF": "refs/heads/main"}
+        untrusted = {
+            "a local run": {},
+            "a pull request": dict(trusted, GITHUB_REF="refs/pull/7/merge"),
+            "another branch": dict(trusted, GITHUB_REF="refs/heads/topic"),
+            "another repository": dict(trusted, GITHUB_REPOSITORY="someone/porting-agent"),
+        }
+        for name, env in untrusted.items():
+            with self.subTest(run=name), mock.patch.dict("os.environ", env, clear=True), \
+                    mock.patch("effects.run", side_effect=AssertionError("an effect")):
+                self.assertFalse(reconcile.trusted_run())
+                self.assertEqual(reconcile.effects_pass(
+                    snap, world.policy, lambda *_a: self.fail("minted"), "issue-token",
+                    at(2)), {})
+        with mock.patch.dict("os.environ", trusted, clear=True), \
+                mock.patch("effects.run", return_value={CID: {"status": "confirmed"}}) as run:
+            self.assertTrue(reconcile.trusted_run())
+            mint = object()
+            self.assertEqual(reconcile.effects_pass(snap, world.policy, mint, "issue-token",
+                                                    at(2)), {CID: {"status": "confirmed"}})
+            args, kwargs = run.call_args
+            self.assertEqual((args[1], args[2], args[3], args[4], kwargs["now"]),
+                             ([world.record], snap.evidence, world.policy, mint, at(2)))
+            self.assertIsInstance(kwargs["issue_api"], status_ledger.Api)
+            # Without the issue token of the run, the pass posts no package.
+            reconcile.effects_pass(snap, world.policy, mint, "", at(2))
+            self.assertIsNone(run.call_args.kwargs["issue_api"])
+
+
+class TestUpstreamBranchWithGit(unittest.TestCase):
+    """The build of `riscv64` against a local bare fork: the reviewed series
+    is rebuilt and checked again with no credential, `riscv64` is created or
+    replaced under the exact-head lease, never while an upstream PR is open
+    from it, and `riscv64-dev` is only read. The fork token is minted once,
+    after every check, and only when something has to be written."""
+
+    def setUp(self):
+        import fork_push
+        from tests.helpers import commit_files, contribution, git, init_repo
+
+        self.git, self.commit_files = git, commit_files
+        self.tmp = tempfile.TemporaryDirectory()
+        root = Path(self.tmp.name)
+        self.saved = (fork_push.URL_TEMPLATE, list(fork_push.TEST_EXTRA_CONFIG))
+        fork_push.URL_TEMPLATE = f"file://{root}/{{}}.git"
+        fork_push.TEST_EXTRA_CONFIG[:] = ["-c", "protocol.file.allow=always"]
+        self.work = init_repo(root / "work")
+        self.base = commit_files(self.work, {"setup.py": "a\n", "ci.yml": "jobs: []\n"}, msg="base")
+        self.bare = root / "riseproject-upstreaming/proj.git"
+        self.bare.parent.mkdir(parents=True)
+        git(root, "init", "-q", "--bare", "-b", "main", str(self.bare))
+        (root / "example").mkdir()
+        git(root, "clone", "-q", "--bare", str(self.bare), str(root / "example/proj.git"))
+        self.root = root
+        self.contribution = contribution
+        self.upstream_prs: list[dict] = []
+        self.fork_prs: list[dict] = []
+        self.minted: list[str] = []
+        self.events: list[str] = []
+
+    def tearDown(self):
+        import fork_push
+        fork_push.URL_TEMPLATE, extra = self.saved
+        fork_push.TEST_EXTRA_CONFIG[:] = extra
+        self.tmp.cleanup()
+
+    def development(self, *commits):
+        """The approved series on `riscv64-dev`, and the base on the upstream."""
+        for message, files in commits:
+            self.commit_files(self.work, files, msg=message)
+        head = self.git(self.work, "rev-parse", "HEAD")
+        self.git(self.work, "push", "-q", "-f", str(self.bare), "HEAD:refs/heads/riscv64-dev")
+        self.git(self.work, "push", "-q", "-f", str(self.root / "example/proj.git"),
+                 f"{self.base}:refs/heads/main")
+        return head
+
+    def reviewed_series(self, approved, *messages, squash=False):
+        """The reviewed series: the non-debug commits of the approved series
+        cherry-picked on the base with new messages."""
+        work = self.root / f"review-{len(messages)}-{squash}"
+        self.git(self.root, "clone", "-q", str(self.bare), str(work))
+        self.git(work, "checkout", "-q", "-B", "review", self.base)
+        picks = [s for s in self.git(work, "rev-list", "--reverse", f"{self.base}..{approved}").split()
+                 if not self.git(work, "log", "-1", "--format=%s", s).startswith("{debug}")]
+        for sha, message in zip(picks, messages):
+            self.git(work, "-c", "user.name=t", "-c", "user.email=t@t", "cherry-pick", sha)
+            self.git(work, "-c", "user.name=t", "-c", "user.email=t@t", "commit", "-q", "--amend",
+                     "-m", message)
+        if squash:
+            self.git(work, "reset", "-q", "--soft", self.base)
+            self.git(work, "-c", "user.name=t", "-c", "user.email=t@t", "commit", "-q", "-m",
+                     messages[0])
+        return self.git(work, "format-patch", "--stdout", self.base).encode() + b"\n"
+
+    def branch(self, ref="riscv64"):
+        out = self.git(self.root, "--git-dir", str(self.bare), "for-each-ref", "--format=%(objectname)",
+                       f"refs/heads/{ref}")
+        return out or None
+
+    def state(self, approved, mbox, *, scope=("setup.py", "ci.yml")):
+        """The record and the committed evidence of a rewrite that passed:
+        the check the worker's publish job runs, folded by the controller."""
+        task = {"task": "submission_rewrite", "contribution_id": "example--proj/12", "revision": 4,
+                "expected_head": approved, "base_sha": self.base, "fork": "riseproject-upstreaming/proj",
+                "upstream": "example/proj", "allowed_paths": list(scope), "context": {}}
+        rewrite = {"schema_version": 1, "contribution_id": "example--proj/12", "expected_revision": 4,
+                   "expected_head": approved, "verdict": "pass", "reasons": [], "title": "Build",
+                   "body": "Body", "series_digest": hashlib.sha256(mbox).hexdigest()}
+        with mock.patch("review_loop.check", return_value={"rounds": 2}):
+            checked = submission.check_rewrite(task, rewrite, mbox,
+                                               workdir=self.root / f"check-{approved[:6]}")
+        self.assertEqual((checked["verdict"], checked["reasons"]), ("pass", []))
+        record = self.contribution(phase="handoff", activity="agent_running", revision=4,
+                                   scope_paths=list(scope),
+                                   upstream={"repository_id": 1, "full_name": "example/proj",
+                                             "base_ref": "main", "base_sha": self.base})
+        record["fork"]["head_sha"] = approved
+        record["handoff_approval"] = {"command_id": "c-1", "actor": dict(OWNER), "head": approved,
+                                      "revision": 4, "evidence_ids": []}
+        record["active_task"] = {"dedupe_key": "k", "task": "submission_rewrite", "generation": 0,
+                                 "revision": 4, "attempt": 1, "requested_at": T0,
+                                 "deadline_at": T0, "launched_at": None, "reason_ids": [], "feedback_evidence_ids": []}
+        record, staged = reconcile.fold_submission_rewrite(
+            record, dict(checked, publication_artifact_id=77), now=T0, policy=policy(),
+            worker_run_id="7001")
+        self.assertEqual(engine.state_key(record), BUILD_STATE)
+        evidence = {r["evidence_id"]: r for k, r in staged if k == "evidence"}
+        return record, evidence, checked
+
+    def mint(self):
+        self.events.append("mint")
+        self.minted.append("t")
+        return "t"
+
+    def build(self, state, mbox, *, observed=None, **kwargs):
+        record, evidence, _checked = state
+
+        def branch_head(_api, _name, ref):
+            self.events.append(f"read {ref}")
+            # `riscv64-dev` is read by the guard before the lease's reads.
+            if observed and ref != "riscv64-dev":
+                return {"head": observed.pop(0)}
+            head = self.branch(ref)
+            return {"head": head} if head else None
+
+        def upstream_prs(*_a, **_k):
+            self.events.append("upstream prs")
+            return list(self.upstream_prs)
+
+        def fork_prs(*_a, **_k):
+            self.events.append("fork prs")
+            return list(self.fork_prs)
+
+        with mock.patch("collect.branch_head", branch_head), \
+                mock.patch("collect.upstream_pull_requests", upstream_prs), \
+                mock.patch("collect.fork_pull_requests", fork_prs):
+            return handoff.build_upstream_branch(record, evidence, read_api=object(),
+                                                 mint=self.mint, series=mbox, **kwargs)
+
+    def test_riscv64_is_not_written_while_it_heads_a_fork_pr_or_without_riscv64_dev(self):
+        approved = self.development(("Build riscv64", {"setup.py": "b\n"}))
+        mbox = self.reviewed_series(approved, "ci: Build riscv64 wheels")
+        record, evidence, checked = self.state(approved, mbox)
+        state = (record, evidence, checked)
+        # A pull request of the fork is open from `riscv64`.
+        self.fork_prs = [{"number": 1, "state": "open", "head": {"ref": "riscv64"}}]
+        with self.assertRaisesRegex(handoff.HandoffBlocked, "open from riscv64: #1"):
+            self.build(state, mbox)
+        self.fork_prs = []
+        # `riscv64-dev` is missing. (The anonymous rebuild needs the approved
+        # head on the fork: it is kept under another ref.)
+        bare = ("--git-dir", str(self.bare))
+        self.git(self.root, *bare, "update-ref", "refs/heads/kept", approved)
+        self.git(self.root, *bare, "update-ref", "-d", "refs/heads/riscv64-dev")
+        with self.assertRaisesRegex(handoff.HandoffBlocked, "riscv64-dev is missing"):
+            self.build(state, mbox)
+        self.git(self.root, *bare, "update-ref", "refs/heads/riscv64-dev", approved)
+        # The record names another development branch.
+        other = copy.deepcopy(record)
+        other["fork"]["head_ref"] = "riscv64"
+        with self.assertRaisesRegex(handoff.HandoffBlocked, "development branch is 'riscv64'"):
+            self.build((other, evidence, checked), mbox)
+        # Nothing was written and no token was minted for any of them.
+        self.assertEqual((self.branch(), self.minted), (None, []))
+
+    def test_riscv64_is_created_from_the_reviewed_series(self):
+        approved = self.development(("Build riscv64", {"setup.py": "b\n"}),
+                                    ("{debug} trace", {"ci.yml": "jobs: [debug]\n"}),
+                                    ("Test riscv64", {"setup.py": "c\n"}))
+        mbox = self.reviewed_series(approved, "ci: Build riscv64 wheels", "ci: Test riscv64 wheels")
+        state = self.state(approved, mbox)
+        checked = state[2]
+        result = self.build(state, mbox)
+        self.assertEqual((result["clean_head"], result["written"], result["replaced"]),
+                         (checked["head"], True, None))
+        self.assertEqual((self.branch(), self.minted), (checked["head"], ["t"]))
+        self.assertEqual(self.branch("riscv64-dev"), approved)
+        log = self.git(self.root, "--git-dir", str(self.bare), "log", "--format=%s|%an",
+                       f"{self.base}..riscv64").splitlines()
+        self.assertEqual(log, ["ci: Test riscv64 wheels|riseproject-upstreaming[bot]",
+                               "ci: Build riscv64 wheels|riseproject-upstreaming[bot]"])
+        self.assertEqual(self.git(self.root, "--git-dir", str(self.bare), "show", "riscv64:ci.yml"),
+                         "jobs: []")
+        # A second pass finds it written and adopts it: no write, no token.
+        # An upstream PR open from `riscv64` blocks a write only: the branch
+        # already at the reviewed head is read back without it.
+        pushes = []
+        self.upstream_prs = [{"number": 9}]
+        self.events.clear()
+        again = self.build(state, mbox, push=lambda *a: pushes.append(a))
+        self.assertEqual((again["written"], again["clean_head"], again["replaced"], pushes),
+                         (False, checked["head"], checked["head"], []))
+        self.assertEqual(self.minted, ["t"])
+        self.assertEqual(self.events, ["read riscv64-dev", "fork prs", "read riscv64",
+                                       "read riscv64"])
+
+    def test_the_series_is_checked_then_the_branch_is_read_then_the_token_is_minted(self):
+        import fork_push
+        approved = self.development(("Build riscv64", {"setup.py": "b\n"}))
+        mbox = self.reviewed_series(approved, "Build riscv64 wheels")
+        state = self.state(approved, mbox)
+        checked = state[2]
+        check = handoff.check_upstream_series
+
+        def checking(*args, **kwargs):
+            # The rebuild and every check of the series run with no token.
+            out = check(*args, **kwargs)
+            self.assertEqual(self.minted, [])
+            self.events.append("check")
+            return out
+
+        def push(work, args, auth):
+            self.events.append("push")
+            self.assertEqual(auth, fork_push._auth_env("t"))
+            return handoff._git(work, "push", "--porcelain",
+                                fork_push._url("riseproject-upstreaming/proj"), *args, check=False,
+                                env=auth)
+
+        with mock.patch("handoff.check_upstream_series", checking):
+            result = self.build(state, mbox, push=push)
+        self.assertEqual(self.events, ["check", "read riscv64-dev", "fork prs", "read riscv64",
+                                       "upstream prs", "mint", "push", "read riscv64"])
+        self.assertEqual((result["written"], self.branch()), (True, checked["head"]))
+        # A token that cannot be minted writes nothing, and the error leaves
+        # as it is.
+        self.git(self.root, "--git-dir", str(self.bare), "update-ref", "-d", "refs/heads/riscv64")
+
+        def no_token():
+            raise app_token.MintError("HTTP 403")
+
+        record, evidence, _ = state
+        with mock.patch("collect.branch_head",
+                        lambda _a, _n, ref: {"head": self.branch(ref)} if self.branch(ref) else None), \
+                mock.patch("collect.upstream_pull_requests", lambda *_a, **_k: []), \
+                mock.patch("collect.fork_pull_requests", lambda *_a, **_k: []), \
+                self.assertRaises(app_token.MintError):
+            handoff.build_upstream_branch(record, evidence, read_api=object(), mint=no_token,
+                                          series=mbox, push=lambda *_a: self.fail("pushed"))
+        self.assertIsNone(self.branch())
+
+    def test_the_branch_is_read_back_before_the_build_is_confirmed(self):
+        approved = self.development(("Build riscv64", {"setup.py": "b\n"}))
+        mbox = self.reviewed_series(approved, "Build riscv64 wheels")
+        state = self.state(approved, mbox)
+        checked = state[2]
+        # The push is reported done, but the read-back shows another head.
+        with self.assertRaisesRegex(handoff.HandoffError, "readback does not show") as caught:
+            self.build(state, mbox, observed=[None, "e" * 40])
+        self.assertNotIsInstance(caught.exception, (handoff.HandoffInvalid, handoff.HandoffBlocked))
+        self.assertEqual(self.branch(), checked["head"])
+        # A push that fails for another reason than the lease is a failed
+        # call, not a verdict on the series.
+        self.git(self.root, "--git-dir", str(self.bare), "update-ref", "-d", "refs/heads/riscv64")
+        failed = mock.Mock(returncode=1, stderr=b"fatal: unable to access", stdout=b"")
+        with self.assertRaisesRegex(handoff.HandoffError, "the lease write failed") as caught:
+            self.build(state, mbox, push=lambda *_a: failed)
+        self.assertNotIsInstance(caught.exception, handoff.HandoffInvalid)
+        self.assertIsNone(self.branch())
+
+    def test_the_ci_dispatch_uses_the_one_token_of_the_build(self):
+        approved = self.development(("Build riscv64", {"setup.py": "b\n"}),
+                                    ("{debug} trace", {"ci.yml": "jobs: [debug]\n"}))
+        mbox = self.reviewed_series(approved, "Build riscv64 wheels")
+        state = self.state(approved, mbox)
+        checked = state[2]
+        dispatched, seen = [], []
+
+        def fake_dispatch_ci(_api, *, fork, head, workflow_path, dispatch, wait=None):
+            seen.append((fork, head, workflow_path))
+            dispatch(f"/repos/{fork}/actions/workflows/build.yml/dispatches",
+                     {"ref": "refs/heads/riscv64"})
+            return {"ci_dispatch": handoff.DISPATCHED, "ci_workflow": ".github/workflows/build.yml"}
+
+        with mock.patch("handoff.dispatch_clean_head_ci", fake_dispatch_ci):
+            result = self.build(state, mbox,
+                                dispatch=lambda token, path, body: dispatched.append((token, path)))
+            # The clean head has another tree than the candidate head: CI is
+            # dispatched on it, after the read-back, with the token that
+            # pushed.
+            self.assertEqual(seen, [("riseproject-upstreaming/proj", checked["head"], None)])
+            self.assertEqual(dispatched, [
+                ("t", "/repos/riseproject-upstreaming/proj/actions/workflows/build.yml/dispatches")])
+            self.assertEqual((self.minted, result["ci_dispatch"], result["written"]),
+                             (["t"], handoff.DISPATCHED, True))
+            self.assertEqual(self.branch(), checked["head"])
+            # The pass after a lost dispatch adopts the branch and mints for
+            # the dispatch alone.
+            again = self.build(state, mbox, push=lambda *_a: self.fail("pushed"),
+                               dispatch=lambda token, path, body: dispatched.append((token, path)))
+        self.assertEqual((again["written"], len(self.minted), len(dispatched)), (False, 2, 2))
+
+    def test_a_squashed_series_with_the_same_tree_is_built(self):
+        approved = self.development(("Build riscv64", {"setup.py": "b\n"}),
+                                    ("Test riscv64", {"setup.py": "c\n"}))
+        mbox = self.reviewed_series(approved, "Build and test riscv64 wheels", "x", squash=True)
+        state = self.state(approved, mbox)
+        self.assertEqual(len(state[2]["commits"]), 1)
+        result = self.build(state, mbox)
+        self.assertEqual((result["clean_head"], result["ci_dispatch"]),
+                         (self.branch(), handoff.NOT_NEEDED))
+
+    def test_riscv64_is_replaced_under_the_lease_and_never_under_an_open_pr(self):
+        approved = self.development(("Build riscv64", {"setup.py": "b\n"}))
+        mbox = self.reviewed_series(approved, "Build riscv64 wheels")
+        self.git(self.work, "push", "-q", str(self.bare), f"{self.base}:refs/heads/riscv64")
+        state = self.state(approved, mbox)
+        checked = state[2]
+        self.upstream_prs = [{"number": 9}]
+        with self.assertRaisesRegex(handoff.HandoffBlocked, "an upstream PR is open from riscv64: #9"):
+            self.build(state, mbox)
+        self.assertEqual((self.branch(), self.minted), (self.base, []))
+        self.upstream_prs = []
+        # The branch moves between the read and the push: the lease refuses
+        # the write.
+        moved = self.development(("Other", {"ci.yml": "jobs: [x]\n"}))
+        self.git(self.work, "push", "-q", "-f", str(self.bare), f"{moved}:refs/heads/riscv64")
+        self.git(self.work, "push", "-q", "-f", str(self.bare), f"{approved}:refs/heads/riscv64-dev")
+        with self.assertRaisesRegex(handoff.HandoffInvalid, "the lease on riscv64 conflicts"):
+            self.build(state, mbox, observed=[self.base, self.base])
+        self.assertEqual(self.branch(), moved)
+        result = self.build(state, mbox)
+        self.assertEqual((result["replaced"], result["written"], self.branch()),
+                         (moved, True, checked["head"]))
+        self.assertEqual(self.branch("riscv64-dev"), approved)
+
+    def test_a_series_that_is_not_the_reviewed_one_is_invalid(self):
+        approved = self.development(("Build riscv64", {"setup.py": "b\n"}))
+        mbox = self.reviewed_series(approved, "Build riscv64 wheels")
+        state = self.state(approved, mbox)
+        with self.assertRaisesRegex(handoff.HandoffInvalid, "accepted rewrite"):
+            self.build(state, mbox + b"\n")
+        # The series has the digest, but the rewrite names another head.
+        record, evidence, checked = state
+        other = copy.deepcopy(evidence)
+        other[record["submission_rewrite_id"]]["data"]["head"] = "e" * 40
+        with self.assertRaisesRegex(handoff.HandoffInvalid, "does not rebuild to the reviewed head"):
+            self.build((record, other, checked), mbox)
+        # Neither read the branch, minted a token, or wrote.
+        self.assertEqual((self.branch(), self.minted, self.events), (None, [], []))
+
+    def test_the_token_never_reaches_a_command_line(self):
+        import subprocess as sp
+
+        import fork_push
+        approved = self.development(("Build riscv64", {"setup.py": "b\n"}))
+        mbox = self.reviewed_series(approved, "Build riscv64 wheels")
+        state = self.state(approved, mbox)
+        calls, real = [], sp.run
+
+        def run(argv, *args, **kwargs):
+            calls.append((argv, kwargs.get("env") or {}))
+            return real(argv, *args, **kwargs)
+
+        with mock.patch.object(fork_push.subprocess, "run", run):
+            self.build(state, mbox)
+        secret = fork_push._auth_env("t")["GIT_CONFIG_VALUE_0"]
+        self.assertTrue(calls)
+        self.assertFalse([argv for argv, _ in calls if any("extraheader" in a or secret in a for a in argv)])
+        pushes = [argv for argv, env in calls if "push" in argv]
+        self.assertTrue(all(env.get("GIT_CONFIG_VALUE_0") == secret
+                            for argv, env in calls if "push" in argv))
+        self.assertEqual(len(pushes), 1)
+        self.assertIn("--force-with-lease=refs/heads/riscv64:", pushes[0])
+        # The write token is never a read token: every fetch is anonymous.
+        self.assertTrue([argv for argv, _ in calls if "fetch" in argv])
+        self.assertFalse([argv for argv, env in calls if "push" not in argv
+                          and env.get("GIT_CONFIG_VALUE_0") == secret])
+
+    def test_the_series_is_checked_with_no_credential(self):
+        """The series is rebuilt and checked without any token; what is
+        pushed afterwards is verified by its digest, head and tree, and
+        nothing is fetched for it."""
+        import fork_push
+        approved = self.development(("Build riscv64", {"setup.py": "b\n"}),
+                                    ("Test riscv64", {"setup.py": "c\n"}))
+        mbox = self.reviewed_series(approved, "Build riscv64 wheels", "Test riscv64 wheels")
+        record, evidence, checked = self.state(approved, mbox)
+        plan = handoff.upstream_branch_plan(record, evidence)
+        work = self.root / "prepared"
+        real_auth = fork_push._auth_env
+
+        def anonymous(token):
+            self.assertIsNone(token)
+            return real_auth(token)
+
+        with mock.patch("fork_push._auth_env", anonymous):
+            out = handoff.check_upstream_series(record, plan, series=mbox, workdir=work)
+        self.assertEqual(out, {"head": checked["head"], "needs_ci": False})
+        self.assertEqual(handoff.verify_prepared(work, plan, mbox), checked["head"])
+        # A series that is not the reviewed one, a work directory that was
+        # not prepared, and a prepared head with another tree are not pushed.
+        with self.assertRaisesRegex(handoff.HandoffInvalid, "accepted rewrite"):
+            handoff.verify_prepared(work, plan, mbox + b"x")
+        with self.assertRaisesRegex(handoff.HandoffInvalid, "accepted rewrite"):
+            handoff.check_upstream_series(record, plan, series=mbox + b"x",
+                                          workdir=self.root / "other")
+        with self.assertRaisesRegex(handoff.HandoffError, "not prepared"):
+            handoff.verify_prepared(self.root / "nothing", plan, mbox)
+        with self.assertRaisesRegex(handoff.HandoffError, "not prepared"):
+            handoff.verify_prepared(work, dict(plan, commit="e" * 40), mbox)
+        with self.assertRaisesRegex(handoff.HandoffInvalid, "reviewed tree"):
+            handoff.verify_prepared(work, dict(plan, tree="e" * 40), mbox)
+        self.assertEqual((self.branch(), self.minted), (None, []))
+        # A fork that cannot be fetched is a failed call, not a verdict.
+        gone = copy.deepcopy(record)
+        gone["fork"]["name"] = "riseproject-upstreaming/gone"
+        with self.assertRaises(handoff.HandoffError) as caught:
+            handoff.check_upstream_series(gone, handoff.upstream_branch_plan(gone, evidence),
+                                          series=mbox, workdir=self.root / "gone")
+        self.assertNotIsInstance(caught.exception, handoff.HandoffInvalid)
+
+
+class TestCollector(unittest.TestCase):
+    def test_compare_accepts_exact_commits_only(self):
+        class Api:
+            base = "https://api.github.com"
+
+            def __init__(self):
+                self.urls = []
+
+            def _request(self, url):
+                self.urls.append(url)
+                return {"commits": []}, {}
+
+        api = Api()
+        self.assertEqual(collect.compare_commits(api, FORK["name"], BASE, HEAD), {"commits": []})
+        self.assertEqual(api.urls, [f"https://api.github.com{FORK_PATH}/compare/{BASE}...{HEAD}?per_page=100"])
+        for name, base, head in ((FORK["name"], "main", HEAD), (FORK["name"], BASE, "../x"),
+                                 ("a/../b", BASE, HEAD), ("riseproject-upstreaming", BASE, HEAD)):
+            with self.subTest(name=name, base=base, head=head), self.assertRaises(collect.CollectError):
+                collect.compare_commits(api, name, base, head)
+
+    def test_upstream_candidates_are_read_from_the_upstream_repository(self):
+        record = migrated()
+        api = mock.Mock()
+        api.get.return_value = [upstream_pr()]
+        prs = collect.upstream_pull_requests(api, record)
+        api.get.assert_called_once_with(
+            "/repos/closeio/ciso8601/pulls?state=open&head=riseproject-upstreaming%3Ariscv64&per_page=100")
+        self.assertEqual(prs, [handoff.normalize_pull(upstream_pr())])
+        # Whoever opened it: a pull request of another account is returned too.
+        api.get.return_value = [upstream_pr(user={"id": 4242, "login": "someone", "type": "User"})]
+        self.assertEqual(collect.upstream_pull_requests(api, record),
+                         [handoff.normalize_pull(upstream_pr(
+                             user={"id": 4242, "login": "someone", "type": "User"}))])
+        api.get.return_value = {"message": "x"}
+        with self.assertRaises(collect.CollectError):
+            collect.upstream_pull_requests(api, record)
+
+
+if __name__ == "__main__":
+    unittest.main()

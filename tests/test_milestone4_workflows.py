@@ -11,6 +11,7 @@ import yaml
 
 import capacity
 import controller
+import engine
 import tasks
 from common import load_policy
 from tests.helpers import task_node
@@ -71,12 +72,11 @@ class TestAgentWorkflowContracts(unittest.TestCase):
                 self.assertNotIn("queue", group)
 
     def test_current_queued_canary_is_selected_without_manual_intervention(self):
-        contribution = json.loads(
+        # The record as the state store loads it: the fixture was written
+        # when a record still named an open operation.
+        contribution = engine.with_defaults(json.loads(
             (ROOT / "tests/fixtures/canary-queued-state.json").read_text()
-        )
-        operation = json.loads(
-            (ROOT / "tests/fixtures/canary-recovery-operation.json").read_text()
-        )
+        ))[0]
         project = json.loads(
             (ROOT / "tests/fixtures/canary-project.json").read_text()
         )
@@ -90,7 +90,6 @@ class TestAgentWorkflowContracts(unittest.TestCase):
         def tick(record, provisions=None):
             return controller.tick(
                 contributions={"c": record},
-                operations={operation["operation_id"]: operation},
                 consumed={},
                 projects={project["project_id"]: project},
                 policy=load_policy(),
@@ -229,10 +228,16 @@ class TestPlannerSecurityAndContinuation(unittest.TestCase):
                 "Planner",
                 "Worker",
                 "Reproduction Image",
-                "Development PR",
-                "Handoff",
             },
         )
+        # No workflow makes a remote effect for the controller any more: it
+        # opens the development PR, writes the upstream branch and posts the
+        # submission package itself, in the reconcile step.
+        for removed in ("dev-pr.yml", "handoff.yml"):
+            self.assertFalse((WORKFLOWS / removed).exists(), removed)
+            self.assertNotIn(removed, controller_text)
+        self.assertNotIn("collect_receipts", controller_text)
+        self.assertNotIn("operation", controller_text.lower())
         self.assertIn('workflows="planner.lock.yml worker.lock.yml"', controller_text)
         self.assertIn("actions/workflows/$workflow/runs?per_page=100", controller_text)
         self.assertIn("scripts/artifact_index.sh porting-publication", controller_text)
@@ -244,10 +249,33 @@ class TestPlannerSecurityAndContinuation(unittest.TestCase):
         self.assertNotIn("provision.yml", controller_text)
         self.assertEqual(controller_text.count("secrets.RISEPROJECT_UPSTREAMING_APP_PRIVATE_KEY"), 1)
         steps = controller_workflow["jobs"]["reconcile"]["steps"]
-        self.assertEqual([step["name"] for step in steps
+        names = [step.get("name") for step in steps]
+        reconcile = names.index("Reconcile deterministic state locally")
+        # The reconcile step posts the submission package with the control
+        # App token of the job; no fork token and no workflow token is handed
+        # to any step.
+        self.assertFalse([step["name"] for step in steps
                           if any(name.startswith("UPSTREAMING_") and name.endswith("_TOKEN")
-                                 for name in step.get("env", {}))], [])
-
+                                 for name in step.get("env", {}))])
+        self.assertEqual(steps[reconcile]["env"]["GH_TOKEN"],
+                         "${{ steps.control-token.outputs.token }}")
+        for step in steps:
+            for name, value in step.get("env", {}).items():
+                if name.endswith("_TOKEN"):
+                    self.assertNotIn("github.token", str(value), step["name"])
+                    self.assertNotIn("secrets.GITHUB_TOKEN", str(value), step["name"])
+        # The one App token of the job is minted once, before the step that
+        # uses it: no second attempt, no retry step, and a failed mint fails
+        # the job.
+        mints = [step for step in steps
+                 if str(step.get("uses", "")).startswith("actions/create-github-app-token@")]
+        self.assertEqual([step["id"] for step in mints], ["control-token"])
+        [mint] = mints
+        self.assertLess(steps.index(mint), reconcile)
+        self.assertNotIn("continue-on-error", mint)
+        self.assertNotIn("if", mint)
+        self.assertEqual(mint["with"]["repositories"], "porting-agent")
+        self.assertNotIn("issue-token", controller_text)
 
 if __name__ == "__main__":
     unittest.main()

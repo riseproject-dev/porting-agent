@@ -941,7 +941,7 @@ def migrate_release_resume(record: dict, *, now: str) -> tuple[dict, dict]:
 # GitHub does not always start a `pull_request` run for the push of a new
 # head to a development PR. The controller now bootstraps CI on such a head
 # (closing and reopening the PR) once no workflow run showed for it after
-# ``controller.CI_BOOTSTRAP_MINUTES``. Before that, the contribution waited
+# ``effects.CI_BOOTSTRAP_MINUTES``. Before that, the contribution waited
 # ``lifecycle.HEAD_CI_START_HOURS`` and asked a human (`head_ci_missing`). The
 # record migration returns a contribution asked before
 # ``engine.CI_BOOTSTRAP_CUTOFF`` to `development.waiting_ci` with the action

@@ -14,8 +14,10 @@ import contextlib
 import copy
 import io
 import os
+import tempfile
 import unittest
 from datetime import datetime, timedelta
+from pathlib import Path
 from types import SimpleNamespace
 from unittest import mock
 
@@ -459,6 +461,23 @@ class TestRun(PassCase):
                 self.assertEqual(self.run_pass(rec, reader=reader), {})
                 self.assertEqual(len(self.reader.calls), 1)
                 self.assertEqual(self.mint.calls, [])
+
+    def test_a_development_pr_that_already_exists_is_adopted_with_one_token(self):
+        """The open PR that carries the contribution's marker is found by
+        the read: it is adopted and nothing is written. The fork token, which
+        also configures the inherited workflows of the fork, is minted
+        once."""
+        from tests.test_dev_pr import FakeApi, published
+
+        rec = published()
+        fork = FakeApi(rec, existing=True)
+        with mock.patch.object(dev_pr, "Api", return_value=fork), \
+                mock.patch.object(provisioning, "WriteApi", return_value=fork):
+            out = self.run_pass(rec, reader=fork)[rec["contribution_id"]]
+        self.assertEqual((out["status"], out["pr_number"], out["adopted"]),
+                         (effects.CONFIRMED, 4, True))
+        self.assertEqual(fork.writes, [])
+        self.assertEqual(self.mint.calls, [(effects.FORK_PERMISSIONS, ["proj"])])
 
     def test_ci_is_started_on_a_head_without_a_run(self):
         rec = silent()
@@ -937,20 +956,19 @@ class TestFoldDevelopmentPR(unittest.TestCase):
         at_base["fork"] = dict(at_base["fork"], head_sha=SHA_C)
         self.assertEqual(kinds(tick(at_base)), ["request_patch"])
 
-    def test_a_ci_wait_without_a_pr_records_the_mismatch_when_spent(self):
+    def test_a_ci_wait_without_a_pr_waits_for_a_human_when_spent(self):
         rec = unpublished("waiting_ci")
         rec["budget"] = dict(rec["budget"], github_calls=LIMIT - 1)
         result = tick(rec, failed(rec, effects.DEVELOPMENT_PR))
-        self.assertEqual(kinds(result), ["record_pr_mismatch"])
+        self.assertEqual(kinds(result), ["exhaust_development_pr_launches"])
         wait = final(result, rec)
-        self.assertEqual((engine.state_key(wait), wait["pending_human_action"]["kind"]),
-                         ("development.waiting_human", "development_pr_mismatch"))
-        [event] = staged(result, "events")
-        self.assertEqual(event["details"]["github_calls"], LIMIT)
-        self.assertIn("no PR is recorded", event["details"]["mismatch"])
-        # `development.waiting_ci` has no exhaustion row of its own.
-        self.assertFalse(any(e.verb == "exhaust_development_pr_launches"
-                             for e in lifecycle.state_edges("development.waiting_ci")))
+        pending = wait["pending_human_action"]
+        self.assertEqual((engine.state_key(wait), pending["kind"], pending["counter"]),
+                         ("development.waiting_human", lifecycle.DEVELOPMENT_PR_NOT_OPENED,
+                          "github_calls"))
+        # The row leaves a state whose invariant the record breaks: it is one
+        # of the rows that heal it.
+        self.assertIn("exhaust_development_pr_launches", lifecycle.INVARIANTS["dev_pr"].heal)
 
     def test_a_task_waits_for_the_pr_of_the_head(self):
         """`development.fix_needed` requests no task on a head no PR shows:
@@ -1208,6 +1226,106 @@ class TestFoldHandoff(unittest.TestCase):
 
 
 # --------------------------------------------------------------------------
+# Nothing is durable between two passes
+
+
+class TestNoOperationRecord(unittest.TestCase):
+    """An effect leaves no record of its own: what it did is read from the
+    remote again, and `.state/operations/` is no state."""
+
+    def test_operations_is_no_state_kind(self):
+        import common
+        import state
+
+        self.assertNotIn("operations", common.STATE_KINDS)
+        self.assertEqual(set(common.STATE_KINDS),
+                         {"projects", "contributions", "commands", "events", "evidence"})
+        path = ".state/operations/op-020bafef652385afa2495733.json"
+        self.assertEqual(state.check_blob(path, b"{}", OPEN),
+                         [f"{path}: not under an allowed .state/<kind>/ directory"])
+        for kind in ("operations", "receipts", "tokens"):
+            with self.subTest(kind=kind), tempfile.TemporaryDirectory() as directory:
+                store = state.StateStore(Path(directory), OPEN)
+                with self.assertRaises(KeyError):
+                    store.stage(kind, {"operation_id": "op-1"})
+                self.assertFalse((Path(directory) / ".state" / kind).exists())
+
+    def test_a_commit_that_writes_an_operation_is_refused(self):
+        import state
+        from tests.helpers import git
+
+        with tempfile.TemporaryDirectory() as directory:
+            repo = Path(directory)
+            git(repo, "init", "-q")
+            (repo / "README").write_text("x")
+            git(repo, "add", "-A")
+            git(repo, "commit", "-qm", "base")
+            base = git(repo, "rev-parse", "HEAD")
+            path = repo / ".state/operations/op-020bafef652385afa2495733.json"
+            path.parent.mkdir(parents=True)
+            path.write_text("{}")
+            git(repo, "add", "-A")
+            git(repo, "commit", "-qm", "candidate")
+            report = state.validate_state_diff(repo, base, "HEAD", OPEN)
+        self.assertTrue(any("not under an allowed" in problem for problem in report.problems),
+                        report.problems)
+
+    def test_the_tick_stages_no_other_kind_than_the_state_has(self):
+        import common
+
+        rec = unpublished()
+        for out in (pr_outcome(rec), failed(rec, effects.DEVELOPMENT_PR), None):
+            result = tick(rec, out)
+            self.assertLessEqual({kind for kind, _record in result.staged},
+                                 set(common.STATE_KINDS))
+        self.assertNotIn("dev_pr_requests", tick(rec).report)
+        self.assertNotIn("handoff_requests", tick(rec).report)
+
+    def test_a_record_keeps_no_reference_to_an_operation(self):
+        rec = unpublished()
+        self.assertNotIn("active_operation_id", rec)
+        old = dict(rec, active_operation_id="op-020bafef652385afa2495733")
+        with self.assertRaises(schemas.SchemaError):
+            schemas.validate("contribution", old)
+        # A record written before is read without it, whatever it named.
+        loaded, _added, removed = engine.with_defaults(old)
+        self.assertNotIn("active_operation_id", loaded)
+        self.assertIn("active_operation_id", removed)
+        schemas.validate("contribution", loaded)
+
+    def test_the_counters_of_the_operations_are_the_one_count_of_failed_calls(self):
+        self.assertEqual({name: engine.RETIRED_COUNTERS[name] for name in
+                          ("operation_launch", "upstream_branch", "submission_comment")},
+                         dict.fromkeys(("operation_launch", "upstream_branch",
+                                        "submission_comment"), "github_calls"))
+        self.assertEqual(engine.RETIRED_PENDING_KINDS["development_pr_launch_exhausted"],
+                         lifecycle.DEVELOPMENT_PR_NOT_OPENED)
+
+    def test_no_command_resolves_an_operation(self):
+        import commands
+
+        with self.assertRaisesRegex(commands.CommandError, "unknown command"):
+            commands.parse("/upstreaming resolve-operation operation=op-"
+                           "020bafef652385afa2495733 disposition=failed reason=x")
+
+    def test_the_operation_machinery_is_gone(self):
+        import importlib.util
+
+        root = Path(__file__).resolve().parents[1]
+        for module in ("recovery", "fork_writer"):
+            self.assertIsNone(importlib.util.find_spec(module), module)
+        for path in ("schemas/operation.schema.json", "scripts/collect_receipts.sh",
+                     ".github/workflows/dev-pr.yml", ".github/workflows/handoff.yml"):
+            self.assertFalse((root / path).exists(), path)
+        for name in ("OPERATIONS", "QUIESCENT"):
+            self.assertFalse(hasattr(lifecycle, name), name)
+        self.assertFalse(hasattr(lifecycle.Trigger, "OPERATION"))
+        guards = {guard for edge in lifecycle.table_edges() for guard in edge.transition.guard
+                  if isinstance(guard, str)}
+        self.assertFalse({g for g in guards if "no open operation" in g})
+
+
+# --------------------------------------------------------------------------
 # Where the pass runs (``reconcile``)
 
 TRUSTED = {"GITHUB_ACTIONS": "true", "GITHUB_REPOSITORY": CONTROL_REPO,
@@ -1302,7 +1420,6 @@ class TestTrustedRun(unittest.TestCase):
                                    ["proj"])])
 
     def test_the_pass_reads_no_workflow_token(self):
-        from pathlib import Path
         root = Path(__file__).resolve().parents[1]
         for name in ("effects.py", "dev_pr.py", "app_token.py"):
             source = (root / name).read_text()
@@ -1315,7 +1432,6 @@ class TestFailedMintFailsTheRun(unittest.TestCase):
     folded or committed, and the workflow token is never used instead."""
 
     def reconcile(self, env, snap, *, reader=None):
-        import tempfile
         with tempfile.TemporaryDirectory() as directory:
             args = SimpleNamespace(root=directory, report=f"{directory}/report.json",
                                    publications=None, since=None, offline=False, manual=False)
@@ -1338,7 +1454,7 @@ class TestFailedMintFailsTheRun(unittest.TestCase):
     def test_a_failed_mint_of_the_effects_pass_fails_the_run(self):
         # No App credentials: the development PR that is due cannot get its
         # fork token, and neither workflow token is taken in its place.
-        env = dict(TRUSTED, **OTHER_TOKENS, UPSTREAMING_ISSUE_TOKEN="issue-token")
+        env = dict(TRUSTED, **OTHER_TOKENS)
         code, stderr, left, reported = self.reconcile(env, snapshot(unpublished()))
         self.assertEqual(code, 1)
         [line] = [line for line in stderr.splitlines() if line.startswith("::error ")]
@@ -1346,8 +1462,7 @@ class TestFailedMintFailsTheRun(unittest.TestCase):
         self.assertIn("the workflow token is never used in its place", line)
         self.assertIn("not set", line)
         self.assertFalse(reported)
-        # The credentials of the passes left the environment.
-        self.assertNotIn("UPSTREAMING_ISSUE_TOKEN", left)
+        # The credentials of the fork organization's App left the environment.
         self.assertFalse(set(APP) & set(left))
 
     def test_a_refused_mint_is_tried_once(self):

@@ -133,11 +133,10 @@ def ci(repository, head, verdict):
 
 
 def tick(records, *, publications=(), comments=(), issues=(), observe=True, verdict="pending",
-         head=None, patches=(), policy=POLICY, run_id="4242", operations=None,
-         pipeline=None):
+         head=None, patches=(), policy=POLICY, run_id="4242", pipeline=None):
     """One tick over ``records``; ``patches`` are (target, replacement)."""
     snapshot = reconcile.Snapshot({r["contribution_id"]: copy.deepcopy(r) for r in records},
-                                  copy.deepcopy(operations or {}), {}, {}, {})
+                                  {}, {}, {})
     with contextlib.ExitStack() as stack:
         stack.enter_context(mock.patch("observe_ci.collect.branch_head",
                                        side_effect=head or branch_head()))
@@ -153,8 +152,7 @@ def tick(records, *, publications=(), comments=(), issues=(), observe=True, verd
         return reconcile.tick(helpers.NoReadApi(), snapshot, policy=policy, now=T, run_id=run_id,
                               publications=list(publications), comments=list(comments),
                               issues=list(issues), pressure=capacity.Pressure(ok=True),
-                              observe=observe, task_runs=[], 
-                              pipeline=pipeline)
+                              observe=observe, task_runs=[], pipeline=pipeline)
 
 
 def staged_for(output, cid):
@@ -590,29 +588,6 @@ class TestCollectorFailure(unittest.TestCase):
         self.assertEqual([(r["comment_id"], r["result"]) for r in receipts], [(900, "accepted")])
         self.assertFalse(record_of(later, A)["paused"])
 
-    def test_receipt_readback_failure_skips_the_contribution(self):
-        a = waiting()
-
-        class Down:
-            def get(self, _path):
-                raise collect.CollectError("HTTP 502")
-        snapshot = reconcile.Snapshot({A: a}, {}, {}, {})
-        op = {"operation_id": "op-1", "kind": "dev_pr_create", "status": "planned",
-              "contribution_id": A,
-              "target": {"repository": FORK_A, "repository_id": 2, "expected_head": SHA_A},
-              "proposed": {"marker": "m"}}
-        snapshot.operations["op-1"] = op
-        snapshot.contributions[A] = dict(a, active_operation_id="op-1")
-        receipt = {"contribution_id": A, "operation_id": "op-1", "revision": 0,
-                   "status": "published", "repository": FORK_A, "repository_id": 2,
-                   "head_sha": SHA_A, "pr_number": 1}
-        with contextlib.redirect_stderr(io.StringIO()):
-            output = reconcile.tick(Down(), snapshot, policy=POLICY, now=T, publications=[],
-                                    pressure=capacity.Pressure(ok=True), observe=False,
-                                    development_prs=[receipt])
-        self.assertEqual(staged_for(output, A), [])
-        self.assertEqual([(s["contribution"], s["step"]) for s in
-                          output.report["skipped_contributions"]], [(A, "development_pr_receipt")])
 
 
 class TestTruncatedReadOnTheLiveHandoffRecord(unittest.TestCase):
@@ -779,6 +754,8 @@ class TestRepeatedErrorAndResume(unittest.TestCase):
         later = tick([a, b], comments=resume)
         self.assertEqual(kinds(later, A), ["resume_pause"])
         self.assertFalse(record_of(later, A)["paused"])
+
+
 
     def test_an_error_in_a_contribution_the_tick_would_create(self):
         from tests.test_commands_intake import issue

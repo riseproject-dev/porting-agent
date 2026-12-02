@@ -1317,16 +1317,6 @@ def pushed_head_without_pr(record: dict, pushed: str | None,
     return None
 
 
-_NO_PR_MISMATCH = ("the development PR of the recorded head could not be opened: no PR is "
-                   "recorded")
-
-
-def _waits_without_pr(record: dict) -> bool:
-    """Whether the record waits for CI on a head without a development PR."""
-    return engine.state_key(record) == "development.waiting_ci" \
-        and (record.get("fork") or {}).get("pr_number") is None
-
-
 def _count_failed_call(c: dict, by_id: dict, res: TickResult, now: str) -> dict:
     """Count one pass in which a call of an effect failed in
     `github_calls`, beside the table: no row is taken for it."""
@@ -1498,9 +1488,7 @@ def _effect_waits(c: dict, inputs: Inputs, by_id: dict, res: TickResult, now: st
     series the upstream branch is built from expired, and, once
     `github_calls` is spent, the row into the human wait of the state
     (`exhaust_development_pr_launches`, `exhaust_upstream_branch_retries`,
-    `exhaust_comment_retries`). A record that waits for CI on a head without
-    a development PR takes `record_pr_mismatch` instead, whose resume opens
-    the PR again from `development.fix_needed`."""
+    `exhaust_comment_retries`)."""
     cid, state = c["contribution_id"], engine.state_key(c)
     if c.get("paused") or state not in lifecycle.LIFECYCLE:
         return
@@ -1523,14 +1511,6 @@ def _effect_waits(c: dict, inputs: Inputs, by_id: dict, res: TickResult, now: st
         head = pushed_head_without_pr(c, inputs.pushed_heads.get(cid),
                                       inputs.observed_dev_heads.get(cid))
         if head is None:
-            return
-        if _waits_without_pr(c):
-            out = engine.applied(engine.try_apply_transition(
-                c, "record_pr_mismatch", policy=policy, now=now,
-                cause_id=f"github-calls-r{c['revision']}", facts={"development_pr_mismatch"},
-                details={"mismatch": _NO_PR_MISMATCH, "github_calls": calls}),
-                ("controller", "_effect_waits"))
-            _stage(res, by_id, out)
             return
         verbs, facts = ("exhaust_development_pr_launches",), {"development_pr_due"}
     taken = _take_effect_row(c, verbs, cause_id=f"github-calls-r{c['revision']}", facts=facts,

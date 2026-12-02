@@ -218,26 +218,25 @@ class TestPublicationAndPRContracts(unittest.TestCase):
             self.assertNotIn(removed, text, removed)
         steps = workflow("controller.yml")["jobs"]["reconcile"]["steps"]
         names = [step.get("name") for step in steps]
-        # The issue token of the package comment is minted once, before the
-        # reconcile step, and a failed mint fails the job: no second attempt
-        # and no `continue-on-error`.
-        [mint] = [step for step in steps if step.get("id") == "issue-token"]
+        # The package comment is posted with the one App token of the job,
+        # minted once before the reconcile step: a failed mint fails the job,
+        # with no second attempt and no `continue-on-error`.
+        [mint] = [step for step in steps
+                  if str(step.get("uses", "")).startswith("actions/create-github-app-token@")]
+        self.assertEqual(mint["id"], "control-token")
         self.assertNotIn("continue-on-error", mint)
-        self.assertEqual(mint["if"], "steps.policy.outputs.read_only == 'false'")
+        write = "${{ steps.policy.outputs.read_only == 'false' && 'write' || 'read' }}"
         self.assertEqual({k: v for k, v in mint["with"].items() if k.startswith("permission-")},
-                         {"permission-contents": "read", "permission-issues": "write"})
-        self.assertFalse([step for step in steps
-                          if "issue-token" in str(step.get("id") or "") and step is not mint])
-        self.assertFalse([name for name in names if "issue-token" in str(name)
-                          and name != mint["name"]])
+                         {"permission-contents": write, "permission-actions": write,
+                          "permission-issues": write})
+        self.assertFalse([name for name in names if "retry" in str(name).lower()])
         reconcile = next(step for step in steps
                          if step.get("name") == "Reconcile deterministic state locally")
         self.assertLess(steps.index(mint), steps.index(reconcile))
-        self.assertEqual(reconcile["env"]["UPSTREAMING_ISSUE_TOKEN"],
-                         "${{ steps.issue-token.outputs.token }}")
+        self.assertEqual(reconcile["env"]["GH_TOKEN"], "${{ steps.control-token.outputs.token }}")
+        self.assertNotIn("UPSTREAMING_ISSUE_TOKEN", text)
         self.assertNotIn("continue-on-error", reconcile)
-        # Every later use of the issue token names that one mint.
-        self.assertNotIn("issue-token-retry", text)
+        self.assertNotIn("issue-token", text)
 
 if __name__ == "__main__":
     unittest.main()

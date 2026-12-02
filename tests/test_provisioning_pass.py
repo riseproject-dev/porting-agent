@@ -318,7 +318,8 @@ class TestReconcilerPass(unittest.TestCase):
         source = (ROOT / "reconcile.py").read_text()
         command = source[source.index("def cmd_reconcile("):]
         self.assertEqual(command.count("fork_minter()"), 1)
-        self.assertEqual(source.count('os.environ.pop("UPSTREAMING_ISSUE_TOKEN", "")'), 1)
+        self.assertEqual(command.count('os.environ.get("GH_TOKEN", "")'), 1)
+        self.assertNotIn("UPSTREAMING_ISSUE_TOKEN", source)
         self.assertLess(command.index("fork_minter()"), command.index("provisioning_pass("))
         self.assertLess(command.index("provisioning_pass("), command.index("effects_pass("))
         for token in ("GITHUB_TOKEN", "GH_TOKEN", "github.token"):

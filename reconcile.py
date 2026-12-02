@@ -2304,10 +2304,7 @@ def _tick(api: collect.Api, snap: Snapshot, *, policy: dict, now: datetime,
                                                    acceptances=acceptances or {},
                                                    spent_tasks=spent_tasks,
                                                    provisions=provisions,
-                                                   effects={
-                                                       cid: outcome for cid, outcome
-                                                       in (effect_outcomes or {}).items()
-                                                       if cid not in deferred_cids}),
+                                                   effects=effect_outcomes or {}),
                           skip=skip, evidence=evidence)
     out.staged.extend(res.staged)
     # The steps below write beside the records as the controller left them,

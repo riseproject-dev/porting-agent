@@ -2617,7 +2617,7 @@ def release_observation_resumed(record: dict) -> dict:
 
 # The time before which a contribution asked a human for CI that never started
 # on its head (`head_ci_missing`) without the CI bootstrap of a pushed head
-# (``controller.CI_BOOTSTRAP_MINUTES``): the deploy of that bootstrap plus a
+# (``effects.CI_BOOTSTRAP_MINUTES``): the deploy of that bootstrap plus a
 # few hours. Never moved.
 CI_BOOTSTRAP_CUTOFF = "2026-12-02T23:00:00+00:00"
 
@@ -2906,16 +2906,6 @@ handles("reconcile", "_resume_after_error", "resume_pause", D_TICK)
 handles("reconcile", "_heal_invariant", "record_pr_mismatch", D_OBS)
 handles("reconcile", "_heal_invariant", "pause_on_processing_error", _ALL_BUG,
         PAUSED=SKIP, GUARD_UNMET=SKIP)
-handles("reconcile", "fold_handoff_receipts", ("confirm_clean_head", "confirm_submission_package"),
-        _ALL_BUG)
-handles("reconcile", "_tick", "confirm_development_pr", _ALL_BUG)
-
-# handoff: a failed attempt fires the one row of its state.
-handles("handoff", "fail_attempt",
-        ("retry_upstream_branch|exhaust_upstream_branch_retries|return_for_repair"
-         "|require_branch_intervention",
-         "retry_submission_comment|exhaust_comment_retries|return_for_repair"), _ALL_BUG)
-
 # controller: the tick, the commands, and the rows of its own effects.
 handles("controller", "_bind_source", "pause_on_identity_change", D_OBS)
 handles("controller", "_follow_renamed_base", ("follow_renamed_base", "resume_renamed_base"),
@@ -2963,7 +2953,6 @@ handles("controller", "_take_effect_row",
          "exhaust_development_pr_launches", "exhaust_upstream_branch_retries",
          "exhaust_comment_retries"),
         D_TICK, NOT_APPLICABLE=SKIP, GUARD_UNMET=SKIP, BUDGET_EXHAUSTED=SKIP)
-handles("controller", "_effect_waits", "record_pr_mismatch", _ALL_BUG)
 handles("controller", "_apply_table_command", "command", D_COMMAND)
 
 

@@ -31,8 +31,11 @@ The pass works on the committed records, before the tick, like the
 provisioning pass. It makes at most one effect per contribution, and none
 for a paused contribution or under a read-only policy. The fork token of an
 effect is minted by the controller from the fork organization's App,
-restricted to the one fork, once, and only just before the first write of
-the effect: an effect that finds everything in place mints nothing. A token
+restricted to the one fork, once, and only when the effect needs it: once a
+published head is found without its development PR (the effect configures
+the inherited workflows of the fork with it, then opens or adopts the PR),
+and for the other effects just before the first write, so that one that
+finds everything in place mints nothing. A token
 that cannot be minted (``app_token.MintError``) is no outcome: it leaves the
 pass and fails the controller run, and the workflow token is never used in
 its place. The package comment is posted with the control App token
