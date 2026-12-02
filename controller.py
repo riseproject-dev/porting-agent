@@ -79,7 +79,7 @@ class Inputs:
     # (run id); None when the run list was not read this tick.
     development_pr_runs: dict[str, int] | None = None
     # The outcome of the provisioning pass of this run, by contribution
-    # (``fork_setup``), with what the reconciler read back of the fork and
+    # (``provisioning.run``), with what the reconciler read back of the fork and
     # its development branch (``read``).
     provisions: dict[str, dict] = field(default_factory=dict)
     # The head of the development branch the observation of this tick read,

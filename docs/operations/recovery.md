@@ -96,7 +96,7 @@ The controller creates the fork and the development branch of a request before i
 
 To recover, read the status entry and the `Controller` run it points to, correct the cause (for a refused write, the installation and the permissions of the forks' organization App), then post `/upstreaming resume`: the request returns to `queued.idle` and the next controller runs provision again, reusing whatever an earlier pass created. `/upstreaming park` stops instead. A fork created for a request that is later parked, closed, or withdrawn is left in the organization.
 
-A token of the forks' organization App that cannot be minted is not such a failure. Each of the two tokens is minted once, and a failed mint fails the `Controller` run at that step, with an `App token` error annotation: the run reconciles nothing, for any contribution, and the workflow token is never used instead. The request stays in `queued.provisioning` and every later run mints again, so the controller stays failed until the mint works. Correct the installation and the permissions of the App; nothing is posted on the issue, and no resume is needed.
+A token of the forks' organization App that cannot be minted is not such a failure. Each of the two tokens is minted once, and a failed mint fails the `Controller` run at its reconcile step, which mints them itself, with an `App token` error annotation: the run reconciles nothing, for any contribution, and the workflow token is never used instead. The request stays in `queued.provisioning` and every later run mints again, so the controller stays failed until the mint works. Correct the installation and the permissions of the App; nothing is posted on the issue, and no resume is needed.
 
 ## Two contributions that share a fork network
 

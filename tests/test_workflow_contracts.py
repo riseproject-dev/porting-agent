@@ -462,75 +462,34 @@ class TestWorkflowContracts(unittest.TestCase):
         self.assertIn("--handoffs handoffs", text)
         self.assertIn("jq -r '.handoff_requests[] | \"\\(.operation_id) \\(.fork)\"' report.json", text)
 
-    def test_provisioning_administration_is_restricted_to_one_verified_fork(self):
-        steps = workflow("controller.yml")["jobs"]["reconcile"]["steps"]
-        ids = {step.get("id") for step in steps}
-        self.assertFalse(ids & {"fork-token-retry", "creation-token-retry"})
-        for sid in ("fork-token",):
-            token = next(step for step in steps if step.get("id") == sid)
-            self.assertEqual(token["with"]["permission-administration"], "write")
-            self.assertEqual(token["with"]["repositories"],
-                             "${{ steps.provision.outputs.fork_name }}")
-            self.assertEqual(token["with"]["owner"], "riseproject-upstreaming")
-        for sid in ("creation-token",):
-            token = next(step for step in steps if step.get("id") == sid)
-            # Creation only: no repository is named and nothing is writable.
-            self.assertEqual(token["with"]["owner"], "riseproject-upstreaming")
-            self.assertNotIn("repositories", token["with"])
-            self.assertEqual({k: v for k, v in token["with"].items()
-                              if k.startswith("permission-")}, {"permission-contents": "read"})
-            self.assertEqual(token["env"], {"INPUT_PERMISSION-REPOSITORY-CREATION": "write"})
-
-    def test_the_controller_provisions_the_fork_before_it_reconciles(self):
-        """The fork and the development branch are created by the controller
-        run itself, before the reconcile step folds the outcome: no workflow
-        is launched for it and no receipt is collected."""
+    def test_the_reconcile_step_alone_holds_the_fork_app_credentials(self):
+        """The reconciler creates the fork and the development branch itself
+        and mints the tokens of the fork organization's App in Python
+        (`provisioning.run`, `app_token`): no step of the workflow creates,
+        sets up or mints for a fork."""
         self.assertFalse((WORKFLOWS / "provision.yml").exists())
-        steps = workflow("controller.yml")["jobs"]["reconcile"]["steps"]
-        names = [step.get("name") for step in steps]
-        order = ["Select the request whose fork is due",
-                 "Mint a creation-only token for the fork organization",
-                 "Create the fork and wait until it answers",
-                 "Mint a token restricted to the one fork",
-                 "Set up the fork and create the development branch",
-                 "Reconcile deterministic state locally"]
-        self.assertEqual(sorted(order, key=names.index), order)
-        by_name = {step.get("name"): step for step in steps}
-        for name, stage in (("Select the request whose fork is due", "select"),
-                            ("Create the fork and wait until it answers", "create"),
-                            ("Set up the fork and create the development branch", "initialize")):
-            self.assertEqual(by_name[name]["run"],
-                             f"uv run --locked python -m fork_setup {stage} --dir provisioning")
-            # A stage never fails the job: its outcome is a file the
-            # reconcile step folds.
-            self.assertNotIn("continue-on-error", by_name[name])
-            self.assertEqual(by_name[name]["env"]["GH_TOKEN"], READ_TOKEN)
-        select = by_name["Select the request whose fork is due"]
-        self.assertEqual(select["if"], "steps.policy.outputs.read_only == 'false'")
-        self.assertEqual(set(select["env"]), {"GH_TOKEN"})
-        proceed = "steps.provision.outputs.proceed == 'true'"
-        create = by_name["Create the fork and wait until it answers"]
-        self.assertEqual(create["if"], f"{proceed} && steps.provision.outputs.create == 'true'")
-        self.assertEqual(set(create["env"]), {"GH_TOKEN", "UPSTREAMING_CREATION_TOKEN"})
-        setup = by_name["Set up the fork and create the development branch"]
-        self.assertEqual(setup["if"], f"{proceed} && (steps.provision.outputs.create != 'true' "
-                                      "|| steps.fork.outputs.proceed == 'true')")
-        self.assertEqual(set(setup["env"]), {"GH_TOKEN", "UPSTREAMING_FORK_TOKEN"})
-        # Each write token reaches only the stage that needs it.
-        for step in steps:
-            text = json.dumps(step.get("env") or {}) + (step.get("run") or "")
-            if step is not create:
-                self.assertNotIn("steps.creation-token", text.replace(
-                    "steps.creation-token.outcome", ""), step.get("name"))
-            if step is not setup:
-                self.assertNotIn("steps.fork-token", text.replace(
-                    "steps.fork-token.outcome", ""), step.get("name"))
-        command = by_name["Reconcile deterministic state locally"]["run"]
-        self.assertIn("--provision provisioning/outcome.json", command)
         text = (WORKFLOWS / "controller.yml").read_text()
-        self.assertNotIn("provision.yml", text)
-        self.assertNotIn("porting-provisioning", text)
-        self.assertNotIn("provision_requests", text)
+        for gone in ("fork_setup", "provision.yml", "porting-provisioning", "provision_requests",
+                     "--provision", "owner: riseproject-upstreaming", "creation-token",
+                     "fork-token", "UPSTREAMING_CREATION_TOKEN", "UPSTREAMING_FORK_TOKEN"):
+            self.assertNotIn(gone, text)
+        guard = "steps.policy.outputs.read_only == 'false' && "
+        credentials = {
+            "RISEPROJECT_UPSTREAMING_APP_CLIENT_ID":
+                "${{ " + guard + "vars.RISEPROJECT_UPSTREAMING_APP_CLIENT_ID || '' }}",
+            "RISEPROJECT_UPSTREAMING_APP_PRIVATE_KEY":
+                "${{ " + guard + "secrets.RISEPROJECT_UPSTREAMING_APP_PRIVATE_KEY || '' }}"}
+        for job_name, job in workflow("controller.yml")["jobs"].items():
+            holders = [step.get("name") for step in job.get("steps", [])
+                       if "RISEPROJECT_UPSTREAMING_APP" in str(step)]
+            self.assertEqual(holders, ["Reconcile deterministic state locally"]
+                             if job_name == "reconcile" else [], job_name)
+        steps = workflow("controller.yml")["jobs"]["reconcile"]["steps"]
+        step = next(s for s in steps if s.get("name") == "Reconcile deterministic state locally")
+        self.assertEqual({k: v for k, v in step["env"].items() if k in credentials}, credentials)
+        self.assertIn("python -m reconcile", step["run"])
+        # A failed mint fails the step, and with it the run.
+        self.assertNotIn("continue-on-error", step)
 
     def test_receipts_are_collected_from_the_artifact_index_never_from_a_filtered_listing(self):
         """The filtered run listing lags behind the state of a run by minutes
@@ -596,7 +555,6 @@ class TestWorkflowContracts(unittest.TestCase):
 
     def test_destination_tokens_use_only_destination_app_credentials(self):
         paths = [
-            WORKFLOWS / "controller.yml",
             WORKFLOWS / "dev-pr.yml",
             WORKFLOWS / "worker.md",
             WORKFLOWS / "handoff.yml",
@@ -1703,11 +1661,8 @@ class TestControllerReadToken(unittest.TestCase):
 
 class TestAppTokenMintsAreRetriedAndVisible(unittest.TestCase):
     """A failed App mint is tried again once and reported; the workflow token
-    is never used in its place (AGENTS.md). The two mints of the fork
-    provisioning are tried once: their failure fails the controller run."""
-
-    # Minted once, never retried in the run.
-    ONCE = ("creation-token", "fork-token")
+    is never used in its place (AGENTS.md). The tokens of the fork
+    provisioning are minted by the reconciler itself (`app_token`), once."""
 
     def jobs(self):
         return workflow("controller.yml")["jobs"]
@@ -1716,8 +1671,7 @@ class TestAppTokenMintsAreRetriedAndVisible(unittest.TestCase):
         for job_name in ("acknowledge-command", "reconcile"):
             steps = self.jobs()[job_name]["steps"]
             mints = [s for s in steps if "create-github-app-token" in str(s.get("uses"))
-                     and not str(s.get("id", "")).endswith("-retry")
-                     and s.get("id") not in self.ONCE]
+                     and not str(s.get("id", "")).endswith("-retry")]
             self.assertTrue(mints, job_name)
             for first in mints:
                 sid = first["id"]
@@ -1742,28 +1696,6 @@ class TestAppTokenMintsAreRetriedAndVisible(unittest.TestCase):
                     self.assertTrue(uses)
                     for use in uses:
                         self.assertIn(f"steps.{sid}-retry.outputs.", use)
-
-    def test_the_mints_of_the_fork_provisioning_are_tried_once(self):
-        steps = self.jobs()["reconcile"]["steps"]
-        ids = [s.get("id") for s in steps]
-        names = [s.get("name") for s in steps]
-        text = (WORKFLOWS / "controller.yml").read_text()
-        for sid in self.ONCE:
-            with self.subTest(step=sid):
-                self.assertEqual(ids.count(sid), 1)
-                self.assertNotIn(f"{sid}-retry", text)
-                mint = steps[ids.index(sid)]
-                # A failed mint fails the run: no later step runs without
-                # the token, and none takes another in its place.
-                self.assertNotIn("continue-on-error", mint)
-                report = steps[names.index(f"Report the App token mint for {sid}")]
-                self.assertEqual(report["if"], f"always() && steps.{sid}.outcome == 'failure'")
-                self.assertIn("::error title=App token::", report["run"])
-                self.assertIn("never used in its place", report["run"])
-                self.assertNotIn("env", report)
-                uses = re.findall(rf"steps\.{re.escape(sid)}\.outputs\.token[^}}]*", text)
-                self.assertEqual([use.strip() for use in uses],
-                                 [f"steps.{sid}.outputs.token"])
 
     def test_no_step_of_the_controller_uses_the_workflow_token(self):
         text = (WORKFLOWS / "controller.yml").read_text()

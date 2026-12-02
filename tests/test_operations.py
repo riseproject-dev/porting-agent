@@ -742,18 +742,6 @@ class TestProvisioningReadback(unittest.TestCase):
             result = self.reconcile_tick(rec, self.Api(), provision)
             self.assertEqual((result.report["provisioning"], staged(result, "events")), ([], []))
 
-    def test_the_outcome_file_is_read_only_when_it_is_one(self):
-        with tempfile.TemporaryDirectory() as directory:
-            path = Path(directory) / "outcome.json"
-            self.assertIsNone(reconcile._provision_outcome(None))
-            self.assertIsNone(reconcile._provision_outcome(str(path)))
-            path.write_text("not json")
-            self.assertIsNone(reconcile._provision_outcome(str(path)))
-            path.write_text("[1]")
-            self.assertIsNone(reconcile._provision_outcome(str(path)))
-            path.write_text(json.dumps({"status": "temporary"}))
-            self.assertEqual(reconcile._provision_outcome(str(path)), {"status": "temporary"})
-
 
 # --------------------------------------------------------------------------
 # Every wait of provisioning has a human exit

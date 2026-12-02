@@ -21,7 +21,7 @@ Development turns a verified plan into a patch that passes CI on the fork. The w
 
 Development starts on a fork and a development branch that already exist. The controller creates them itself for every accepted request, in `queued.provisioning`, before the request is planned; no agent and no other workflow takes part, and a verified plan that decides to develop goes straight to the first patch task (`development.fix_needed`). A request whose plan later parks or closes it has a fork all the same.
 
-The `reconcile` job of `controller.yml` provisions one request per run, with two separate tokens of the forks' organization App:
+The reconcile step of `controller.yml` provisions one request per run in its Python code, with two separate tokens of the forks' organization App that it mints itself:
 
 1. A creation-only token, minted only when the fork is absent.
 2. A token for the one fork, with Administration, Actions, Contents, and Workflows write.

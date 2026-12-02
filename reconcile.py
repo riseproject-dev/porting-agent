@@ -35,6 +35,7 @@ from datetime import datetime, timedelta, timezone
 from pathlib import Path
 from typing import Any
 
+import app_token
 import branches
 import capacity
 import ci_logs
@@ -60,6 +61,8 @@ import task_history
 import tasks
 import worker_report
 from common import (
+    CONTROL_REPO,
+    FORK_ORG,
     INTAKE_LABEL,
     load_policy,
     repository_root,
@@ -2985,16 +2988,24 @@ def _receipt_outcomes(directory: str | None, *, kind: str) -> list[dict]:
     return receipts
 
 
-def _provision_outcome(path: str | None) -> dict | None:
-    """The outcome the provisioning pass of this run wrote, or ``None`` when
-    it wrote none (no request was due, or nothing was attempted)."""
-    if not path or not Path(path).is_file():
+def provisioning_pass(snapshot, policy: dict) -> dict | None:
+    """The provisioning pass of this run (``provisioning.run``): the
+    controller creates the fork and the development branch of one request in
+    `queued.provisioning`, with App tokens it mints itself from the fork
+    organization's App. Only the trusted controller run on `main` writes to
+    a fork; anywhere else there is no pass. The App's key leaves the
+    environment before anything else runs."""
+    client_id = os.environ.pop("RISEPROJECT_UPSTREAMING_APP_CLIENT_ID", "")
+    private_key = os.environ.pop("RISEPROJECT_UPSTREAMING_APP_PRIVATE_KEY", "")
+    if os.environ.get("GITHUB_ACTIONS") != "true" or os.environ.get("GITHUB_REPOSITORY") != CONTROL_REPO \
+            or os.environ.get("GITHUB_REF") != "refs/heads/main":
         return None
-    try:
-        outcome = json.loads(Path(path).read_text())
-    except ValueError:
-        return None
-    return outcome if isinstance(outcome, dict) else None
+
+    def mint(permissions: dict, repositories: list[str] | None) -> str:
+        return app_token.mint(client_id, private_key, FORK_ORG, permissions=permissions,
+                              repositories=repositories)
+
+    return provisioning.run(collect.Api(cache=False), snapshot.contributions.values(), policy, mint)
 
 
 def cmd_reconcile(args: argparse.Namespace) -> int:
@@ -3060,7 +3071,15 @@ def cmd_reconcile(args: argparse.Namespace) -> int:
     publications = _publication_outcomes(args.publications)
     development_prs = _receipt_outcomes(args.development_prs, kind="development_pr")
     ci_reruns = _receipt_outcomes(getattr(args, "ci_reruns", None), kind="ci_rerun")
-    provision = _provision_outcome(getattr(args, "provision", None))
+    try:
+        provision_outcome = None if args.offline else provisioning_pass(snapshot, policy)
+    except app_token.MintError as error:
+        # Minted once, and never replaced by another token: the run fails,
+        # the request stays where it is, and the next run mints again.
+        print(f"::error title=App token::minting a token of the fork organization's App "
+              f"failed; the controller run fails, nothing is committed, and the workflow "
+              f"token is never used in its place: {error}", file=sys.stderr)
+        return 1
     handoffs = _receipt_outcomes(getattr(args, "handoffs", None), kind="handoff")
     handoff_runs = None if args.offline else _handoff_runs(getattr(args, "handoff_runs", None))
     development_pr_runs = None if args.offline else _handoff_runs(
@@ -3138,7 +3157,7 @@ def cmd_reconcile(args: argparse.Namespace) -> int:
             tracking_issues=issue_snapshots,
             deleted_issues=frozenset(deleted_issues),
             upstream_snapshots=source_snapshots,
-            provision=provision,
+            provision=provision_outcome,
             development_prs=development_prs,
             handoffs=handoffs,
             ci_reruns=ci_reruns,
@@ -3197,8 +3216,6 @@ def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(prog="python -m reconcile")
     parser.add_argument("--root")
     parser.add_argument("--publications")
-    parser.add_argument("--provision",
-                        help="the outcome of the provisioning pass of this run")
     parser.add_argument("--development-prs")
     parser.add_argument("--ci-reruns")
     parser.add_argument("--handoffs")

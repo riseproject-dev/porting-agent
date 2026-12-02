@@ -1,13 +1,14 @@
 # SPDX-FileCopyrightText: 2026 The RISE Project
 # SPDX-License-Identifier: MIT
-"""Fork provisioning: the plain functions of the controller's pass that
-creates the fork and the development branch of a request before planning
-(`fork_setup` calls them from the controller workflow), and the checks of
-inherited workflows the other fork writers share. Never executes upstream code.
+"""Fork provisioning: the controller's pass that creates the fork and the
+development branch of a request before planning (``run``, which the
+reconciler calls in its own process), and the checks of inherited workflows
+the other fork writers share. Never executes upstream code.
 
-Creation uses a creation-only destination App token. Branch/settings operations
-use a separately minted single-fork token. Existing branches are never reset.
-No agent and no other workflow takes part.
+The pass mints its own App tokens (``app_token``): a creation-only token of
+the fork organization, and a separate token restricted to the one fork for
+the branch and the settings. Existing branches are never reset. No agent and
+no workflow takes part.
 """
 from __future__ import annotations
 
@@ -22,6 +23,7 @@ import urllib.request
 
 import yaml
 
+import app_token
 import collect
 import isolation
 from branches import DEV_REF
@@ -31,9 +33,6 @@ from common import FORK_ORG
 # names one of these, never free text the controller would act on.
 FAILURES = ("source_changed", "fork_mismatch", "branch_conflict", "settings", "workflows",
             "write_refused", "other")
-# The steps of a pass.
-STAGES = ("select", "create", "initialize")
-
 
 # How an existing repository at the fork's name clashes with the approved
 # upstream, as a closed code the outcome, the event and the status entry share.
@@ -745,3 +744,36 @@ def failure_outcome(plan: dict, error: BaseException) -> dict | None:
     code = ("unconfirmed" if isinstance(error, ProvisionUnconfirmed)
             else "read" if isinstance(error, collect.CollectError) else "error")
     return outcome(plan, "temporary", failure=code, error=error)
+
+
+# The permissions of the two App tokens of a pass. The creation token names
+# no repository and writes to none; the fork token is restricted to the fork.
+CREATION_PERMISSIONS = {"contents": "read", "repository_creation": "write"}
+FORK_PERMISSIONS = {"contents": "write", "workflows": "write", "actions": "write",
+                    "administration": "write"}
+
+
+def run(reader, records, policy: dict, mint) -> dict | None:
+    """The provisioning pass of a controller run: select the one request
+    that is due, create its fork when it is absent, set the fork up and
+    create the development branch. Returns the outcome the controller folds,
+    or ``None`` when no request is due or nothing was attempted.
+
+    ``mint(permissions, repositories)`` mints the App token of a step, once.
+    A token that cannot be minted (``app_token.MintError``) is no outcome:
+    it leaves the pass and fails the controller run."""
+    record = select(records, policy)
+    if record is None:
+        return None
+    plan = {"contribution_id": record["contribution_id"], "revision": record["revision"],
+            "base_sha": record["upstream"]["base_sha"]}
+    try:
+        plan = preflight(reader, record, policy)
+        if plan["create"]:
+            plan = create_or_reuse(reader, WriteApi(mint(CREATION_PERMISSIONS, None)), plan)
+        done = initialize(WriteApi(mint(FORK_PERMISSIONS, [plan["fork_name"]])), plan)
+    except app_token.MintError:
+        raise
+    except Exception as error:  # every other failure is an outcome
+        return failure_outcome(plan, error)
+    return outcome(done, "provisioned")
