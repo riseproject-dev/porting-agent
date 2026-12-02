@@ -149,11 +149,6 @@ def record_path(kind: str, record: dict) -> str:
     return f"{STATE_ROOT}/{kind}/{name}.json"
 
 
-def _limit(kind: str, policy: dict) -> int:
-    s = policy["storage"]
-    return s["max_event_bytes"] if kind in ("events", "commands") else s["max_record_bytes"]
-
-
 def check_blob(path: str, data: bytes, policy: dict) -> list[str]:
     """Validate one file's content as committed state."""
     problems: list[str] = []
@@ -164,8 +159,6 @@ def check_blob(path: str, data: bytes, policy: dict) -> list[str]:
     expected_depth = 4 if kind == "events" else 3
     if len(parts) != expected_depth or not parts[-1].endswith(".json"):
         problems.append(f"{path}: unexpected path shape")
-    if len(data) > _limit(kind, policy):
-        problems.append(f"{path}: {len(data)} bytes exceeds the {kind} limit")
     try:
         text = data.decode("utf-8")
         record = json.loads(text)
@@ -267,8 +260,6 @@ def validate_state_diff(repo: Path, base: str, candidate: str, policy: dict) -> 
             why = recovery.transition_problem(before, json.loads(data))
             if why:
                 rep.problems.append(f"{path}: {why}")
-    if rep.total_bytes > policy["storage"]["max_commit_bytes"]:
-        rep.problems.append(f"state commit is {rep.total_bytes} bytes, over the limit")
     # Case-insensitive collisions anywhere in the resulting state tree.
     names = _git(repo, "ls-tree", "-r", "-z", "--name-only", candidate, "--", STATE_ROOT)
     seen: dict[str, str] = {}
@@ -410,10 +401,6 @@ class StateStore:
             written.append(rel)
         self._staged.clear()
         return written
-
-    def total_bytes(self) -> int:
-        base = self.root / STATE_ROOT
-        return sum(p.stat().st_size for p in base.rglob("*") if p.is_file()) if base.exists() else 0
 
 
 def _pending_text_migration_records(
@@ -710,15 +697,14 @@ def contribution_events(root: Path, contribution_id: str) -> list[dict]:
 def needs_rejection_refund(record: Any) -> bool:
     """Whether a record may hold charges of the contradiction: it was created
     before ``engine.CONTRADICTION_CUTOFF`` and counts a streak of
-    `no_progress`, is parked for exhausted repair budgets, or used its
-    automatic refresh. Only then are its events read."""
+    `no_progress`, or is parked for exhausted repair budgets. Only then are
+    its events read."""
     if not isinstance(record, dict) or not isinstance(record.get("budget"), dict):
         return False
     if not engine.before_cutoff(record.get("created_at")):
         return False
     reason = record.get("parked_reason")
     return int(record["budget"].get("no_progress_streak") or 0) > 0 \
-        or bool(record.get("automatic_refresh_used")) \
         or (isinstance(reason, str) and reason.startswith(engine.REPAIR_PARK_PREFIX))
 
 
@@ -726,7 +712,7 @@ def migrate_rejection_refund(record: dict, events: list[dict], *, policy: dict, 
                              ) -> tuple[dict, dict] | None:
     """The record with the charges of the rejections of the contradiction
     returned, and the event that records them (`details.refunded` names their
-    sequences, `details.refresh_event` the refresh it returned), or ``None``
+    sequences), or ``None``
     when nothing unrefunded is counted. Raises ``StateError`` for a result the
     schema or the table refuses."""
     done = set()
@@ -826,9 +812,8 @@ def migrate_plan_gate_refund(record: dict, events: list[dict], *, policy: dict, 
 # `needs_clarification` with its question. The pipeline folded it as
 # `reject_patch_proposal` (``engine.CLARIFICATION_REASON``), which charged
 # `no_progress`, so the question was never shown, and the repairs that
-# followed spent the budget, the automatic refresh, and parked the
-# contribution. The record migration returns the charges of that streak and
-# the refresh, stores the question as evidence, and moves the record to the
+# followed spent the budget and stopped the contribution. The record
+# migration returns the charges of that streak, stores the question as evidence, and moves the record to the
 # wait for the answer (``engine.refund_clarification``). The sequences it
 # refunded are in the event it appends (`details.refunded`), so it never
 # refunds one twice, and a record that waits for the answer no longer
@@ -841,7 +826,8 @@ CLARIFICATION_MIGRATED = "record_clarification_recovered"
 def needs_clarification_recovery(record: Any) -> bool:
     """Whether a record may hold the rejections of a question: it was created
     before ``engine.CLARIFICATION_CUTOFF``, and is parked after development or
-    waits in `upstream_review.waiting_human`. Only then are its events read."""
+    waits in `development.waiting_human` or `upstream_review.waiting_human`.
+    Only then are its events read."""
     if not isinstance(record, dict) or not isinstance(record.get("budget"), dict):
         return False
     try:
@@ -850,7 +836,8 @@ def needs_clarification_recovery(record: Any) -> bool:
             return False
     except ValueError:
         return False
-    return record.get("phase") == "parked" or engine.state_key(record) == "upstream_review.waiting_human"
+    return record.get("phase") == "parked" or engine.state_key(record) in (
+        "development.waiting_human", "upstream_review.waiting_human")
 
 
 def migrate_clarification_recovery(record: dict, events: list[dict], *, policy: dict, now: str
@@ -1309,12 +1296,6 @@ def cmd_validate(args: argparse.Namespace) -> int:
     else:
         for path in awaiting:
             print(f"{path}: awaits a record migration by the controller")
-    total = store.total_bytes()
-    if total > policy["storage"]["warn_total_bytes"]:
-        print(
-            f"warning: {total} bytes of live state; pause expansion and review storage policy",
-            file=sys.stderr,
-        )
     return 1 if bad else 0
 
 

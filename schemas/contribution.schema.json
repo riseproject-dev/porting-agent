@@ -23,7 +23,6 @@
     "owners",
     "admission_class",
     "admission_override",
-    "automatic_refresh_used",
     "distributions",
     "upstream",
     "fork",
@@ -400,9 +399,6 @@
           }
         }
       ]
-    },
-    "automatic_refresh_used": {
-      "type": "boolean"
     },
     "distributions": {
       "type": "array",

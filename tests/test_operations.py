@@ -447,15 +447,19 @@ class TestProvisioningLaunch(unittest.TestCase):
                           waiting["pending_human_action"]["counter"]),
                          (controller.LAUNCH_EXHAUSTED, "operation_launch"))
         # The wait is left only by its rows: no launch, and the open operation
-        # fences park and the stale resume.
+        # fences park. A resume, however late, takes the row of the wait.
         later = tick(waiting, ops, at + timedelta(days=1))
         self.assertEqual(later.report["provision_requests"], [])
-        for text in ('/upstreaming park reason="x"',
-                     f'/upstreaming resume revision={waiting["revision"]} reason="x"'):
-            out = apply_command(waiting, commands.parse(text), operations=ops, policy_=POLICY,
-                                now=(at + timedelta(days=30)).isoformat())
-            self.assertFalse(out.accepted)
-            self.assertIn(op["operation_id"], out.reason)
+        late = (at + timedelta(days=30)).isoformat()
+        out = apply_command(waiting, commands.parse('/upstreaming park reason="x"'),
+                            operations=ops, policy_=POLICY, now=late)
+        self.assertFalse(out.accepted)
+        self.assertIn(op["operation_id"], out.reason)
+        out = apply_command(waiting, commands.parse(
+            f'/upstreaming resume revision={waiting["revision"]} reason="x"'),
+            operations=ops, policy_=POLICY, now=late)
+        self.assertEqual((out.accepted, out.verb), (True, "resume_provisioning"))
+        self.assertIsNone(out.record["refresh"])
 
     def test_no_launch_while_paused_or_without_capacity(self):
         _result, rec, op = self.first()
@@ -822,14 +826,16 @@ class TestProvisioningWaitExits(ReceiptWorld, unittest.TestCase):
                 self.assertEqual((second.accepted, second.verb), (True, "resume_provisioning"))
                 park = apply_command(rec, commands.parse('/upstreaming park reason="x"'),
                                      operations=ops, policy_=POLICY)
-                stale = apply_command(rec, commands.parse(resume), operations=ops, policy_=POLICY,
-                                      now=(T + timedelta(days=30)).isoformat())
+                # A resume after a long wait takes the same row: nothing is
+                # planned again.
+                late = apply_command(rec, commands.parse(resume), operations=ops, policy_=POLICY,
+                                     now=(T + timedelta(days=30)).isoformat())
+                self.assertEqual((late.accepted, late.verb), (True, "resume_provisioning"))
+                self.assertIsNone(late.record["refresh"])
                 if operation_open:
                     self.assertFalse(park.accepted)
-                    self.assertFalse(stale.accepted)
                 else:
                     self.assertTrue(park.accepted, park.reason)
-                    self.assertEqual((stale.accepted, stale.verb), (True, "resume_stale"))
 
 
 class TestOperationIdentity(unittest.TestCase):
@@ -969,22 +975,29 @@ class TestFiresBindings(unittest.TestCase):
 
 
 class TestOpenOperationFence(unittest.TestCase):
-    def test_park_refresh_and_stale_resume_name_the_open_operation(self):
+    def test_park_and_refresh_name_the_open_operation(self):
         for status in sorted(recovery.OPEN):
             op = operation(status)
             ops = {op["operation_id"]: op}
             cases = [
                 (contribution(activity="waiting_ci"), '/upstreaming park reason="x"'),
                 (contribution(activity="waiting_ci"), '/upstreaming refresh revision=0 reason="x"'),
-                (contribution(activity="fix_needed", paused=True, paused_at="2026-10-01T00:00:00+00:00",
-                              paused_by="human", paused_reason="x"),
-                 '/upstreaming resume revision=0 reason="x"'),
             ]
             for rec, text in cases:
                 with self.subTest(status=status, state=engine.state_key(rec), command=text):
                     out = apply_command(rec, commands.parse(text), operations=ops, policy_=POLICY)
                     self.assertFalse(out.accepted)
                     self.assertIn(op["operation_id"], out.reason)
+            # A resume of a long pause clears the flag and nothing else: the
+            # operation stays open and no planning runs again.
+            paused = contribution(activity="fix_needed", paused=True,
+                                  paused_at="2026-10-01T00:00:00+00:00", paused_by="human",
+                                  paused_reason="x")
+            out = apply_command(paused, commands.parse('/upstreaming resume revision=0 reason="x"'),
+                                operations=ops, policy_=POLICY)
+            self.assertEqual((out.accepted, out.verb), (True, "resume_pause"))
+            self.assertEqual(engine.state_key(out.record), "development.fix_needed")
+            self.assertIsNone(out.record["refresh"])
             closed = dict(op, status="confirmed")
             out = apply_command(contribution(activity="waiting_ci"),
                                 commands.parse('/upstreaming park reason="x"'),
@@ -1312,12 +1325,13 @@ class TestResolutionStateValidation(unittest.TestCase):
         self.assertEqual(self.validate([op, other], []), (0, ""))
 
 
-class TestStaleProvisioningWait(unittest.TestCase):
+class TestLongProvisioningWait(unittest.TestCase):
     """The provisioning wait after exhausted launches keeps its open planned
-    operation: once the wait is stale, `park` and the resume are fenced
-    until an authorized human closes it with `resolve-operation`."""
+    operation: `park` is fenced until an authorized human closes it with
+    `resolve-operation`, and a resume, however long the wait lasted, takes
+    the normal row and plans nothing again."""
 
-    STALE = T + timedelta(days=POLICY["refresh"]["stale_after_days"] + 1)
+    STALE = T + timedelta(days=8)
 
     def world(self, paused=False):
         op = operation("planned", kind="fork_provision")
@@ -1345,16 +1359,15 @@ class TestStaleProvisioningWait(unittest.TestCase):
                 f'disposition={disposition} reason="no run did anything"')
         return self.post(rec, ops, body, at, 50)
 
-    def test_park_and_resume_are_fenced_and_name_the_resolution(self):
+    def test_park_is_fenced_and_names_the_resolution(self):
         for paused in (False, True):
             rec, ops, op = self.world(paused)
-            for body in ('/upstreaming park reason="x"',
-                         f'/upstreaming resume revision={rec["revision"]} reason="x"'):
-                with self.subTest(paused=paused, command=body):
-                    _r, receipt, final, _ops = self.post(rec, ops, body, self.STALE, 40)
-                    self.assertEqual(receipt["result"], "rejected")
-                    self.assertIn(controller.resolve_line(op["operation_id"]), receipt["reason"])
-                    self.assertEqual(engine.state_key(final), "provisioning.waiting_human")
+            with self.subTest(paused=paused):
+                _r, receipt, final, _ops = self.post(rec, ops, '/upstreaming park reason="x"',
+                                                     self.STALE, 40)
+                self.assertEqual(receipt["result"], "rejected")
+                self.assertIn(controller.resolve_line(op["operation_id"]), receipt["reason"])
+                self.assertEqual(engine.state_key(final), "provisioning.waiting_human")
 
     def test_a_resolution_closes_the_operation_then_park_or_resume_leave_the_wait(self):
         for paused in (False, True):
@@ -1383,21 +1396,23 @@ class TestStaleProvisioningWait(unittest.TestCase):
                     self.assertEqual(resumed["result"], "accepted", resumed)
                     [event] = [e for e in staged(_r, "events")
                                if e["cause"]["type"] == "command"]
-                    self.assertEqual((event["kind"], event["details"]["to_state"]),
-                                     ("resume_stale", "queued.idle"))
+                    self.assertEqual(
+                        (event["kind"], event["details"]["to_state"]),
+                        ("resume_pause", "provisioning.waiting_human") if paused
+                        else ("resume_provisioning", "provisioning.idle"))
                     self.assertFalse(final.get("paused"))
+                    self.assertIsNone(final["refresh"])
 
     def test_the_reminder_names_the_open_operation(self):
         rec, ops, op = self.world()
         [reminder] = staged(tick(rec, ops, at=self.STALE), "events")
         self.assertEqual(reminder["kind"], "record_reminder")
-        self.assertEqual({k: reminder["details"].get(k) for k in
-                          ("operation", "launches", "stale_after_days")},
+        self.assertEqual({k: reminder["details"].get(k) for k in ("operation", "launches")},
                          {"operation": op["operation_id"],
-                          "launches": recovery.launch_attempts(op),
-                          "stale_after_days": POLICY["refresh"]["stale_after_days"]})
+                          "launches": recovery.launch_attempts(op)})
+        self.assertNotIn("stale_after_days", reminder["details"])
 
-    def test_within_the_stale_window_the_resume_relaunches_the_open_operation(self):
+    def test_the_resume_relaunches_the_open_operation(self):
         rec, ops, op = self.world()
         at = T + timedelta(days=1)
         result, receipt, final, new_ops = self.post(

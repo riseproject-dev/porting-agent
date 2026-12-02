@@ -16,7 +16,6 @@
     "concurrency",
     "retries",
     "capacity",
-    "storage",
     "human_sla_business_days",
     "recovery_minutes",
     "allowed_state_root"
@@ -151,19 +150,6 @@
         }
       }
     },
-    "refresh": {
-      "type": "object",
-      "additionalProperties": false,
-      "required": [
-        "stale_after_days"
-      ],
-      "properties": {
-        "stale_after_days": {
-          "type": "integer",
-          "minimum": 1
-        }
-      }
-    },
     "capacity": {
       "type": "object",
       "additionalProperties": false,
@@ -184,30 +170,6 @@
           "type": "integer"
         },
         "max_pending_age_seconds": {
-          "type": "integer"
-        }
-      }
-    },
-    "storage": {
-      "type": "object",
-      "additionalProperties": false,
-      "required": [
-        "max_record_bytes",
-        "max_event_bytes",
-        "max_commit_bytes",
-        "warn_total_bytes"
-      ],
-      "properties": {
-        "max_record_bytes": {
-          "type": "integer"
-        },
-        "max_event_bytes": {
-          "type": "integer"
-        },
-        "max_commit_bytes": {
-          "type": "integer"
-        },
-        "warn_total_bytes": {
           "type": "integer"
         }
       }

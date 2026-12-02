@@ -5,12 +5,10 @@ that commits it beside the history."""
 
 from __future__ import annotations
 
-import copy
 import hashlib
 import unittest
 from unittest import mock
 
-import reconcile
 import schemas
 import state
 import task_build
@@ -61,10 +59,8 @@ class TestBuild(unittest.TestCase):
         self.assertEqual(new, old)
         self.assertEqual(new["context"]["history"]["evidence_id"], live.HISTORY)
 
-    def test_the_task_is_valid_and_bounded(self):
-        data = self.data()
-        schemas.validate("task", data)
-        self.assertLess(len(canonical_json(data).encode()), task_build.TASK_FILE_MAX_BYTES)
+    def test_the_task_is_valid(self):
+        schemas.validate("task", self.data())
 
     def test_the_nested_references_name_no_commit(self):
         data = self.data()
@@ -103,61 +99,27 @@ class TestBuild(unittest.TestCase):
         record["upstream"]["base_sha"] = None
         self.assertIn("not bound", task_build.dry_run(record, evidence))
 
-    def test_an_oversized_task_condenses_the_oldest_reason_evidence_it_may(self):
-        data = copy.deepcopy(self.data())
-        items = data["context"]["reason_evidence"]
-        items[:0] = [{"evidence_id": f"ci-{index}", "kind": "ci", "summary": "s" * 1600,
-                      "limitations": [], "data": {"blob": "x" * 30000}} for index in range(4)]
-        small = task_build.condensed(copy.deepcopy(data), limit=len(canonical_json(data)) - 70000)
-        kept = small["context"]["reason_evidence"]
-        self.assertEqual(small["context"]["reason_evidence_condensed"], 3)
-        self.assertEqual([i["evidence_id"] for i in kept[:4]], [f"ci-{n}" for n in range(4)])
-        self.assertTrue(all(i.get("condensed") for i in kept[:3]))
-        self.assertFalse(kept[3].get("condensed"))
-        self.assertEqual(kept[0]["evidence_path"], ".state/evidence/ci-0.json")
-        # The plan and the relayed feedback are never reduced.
-        self.assertEqual([i for i in kept[4:]], [i for i in items[4:]])
-        with self.assertRaises(task_build.TaskFileError):
-            task_build.condensed(copy.deepcopy(data), limit=1000)
-
-
 class TestAlwaysBuildable(unittest.TestCase):
     """A task of schema-valid input is always built: a hold that no change of
     the code could release would hold the task forever."""
 
-    def test_an_oversized_plan_is_reduced_to_its_reference(self):
+    def test_a_large_plan_and_large_feedback_are_kept_whole(self):
         record, evidence = live.fresh()
         plan = evidence[live.PLAN]
-        plan["data"]["proposal"]["architecture_precedent"] = ["x" * 799] * 400
-        plan["data"]["proposal"]["risks"] = [{"r": "y" * 500}] * 600
         plan["data"]["proposal"]["path_coverage"] = [
             {"area": f"a{i}", "paths": ["p"] * 20, "assessment": "z" * 599} for i in range(400)]
-        data = task_build.build_data(record, evidence, file_digest=digest(evidence))
-        # ...with the plan item over the bound on its own.
-        plain = tasks.payload_inputs(tasks.request_from_active(record), record, evidence,
-                                    plan_reference=lambda eid: {})[1]
-        self.assertGreater(len(canonical_json(plain).encode()), task_build.TASK_FILE_MAX_BYTES)
-        [item] = [i for i in data["context"]["reason_evidence"] if i["kind"] == "plan"]
-        self.assertTrue(item["condensed"])
-        self.assertEqual(set(item["reference"]), {"path", "sha256"})
-        self.assertLess(len(canonical_json(data).encode()), task_build.TASK_FILE_MAX_BYTES)
-        self.assertEqual(data["context"]["reason_evidence_condensed"], 1)
-        # The relayed feedback keeps its ids, and the plan is reduced after
-        # the other evidence.
-        [relay] = [i for i in data["context"]["reason_evidence"] if i["kind"] == "human_relay"]
-        self.assertFalse(relay.get("condensed"))
-        self.assertIsNone(task_build.dry_run(record, evidence))
-
-    def test_relayed_feedback_is_cut_short_last_and_keeps_its_ids(self):
-        record, evidence = live.fresh()
         relay = evidence[live.REVIEW]
         relay["data"]["comments"] = [{"id": i, "body": "b" * 1200} for i in range(400)]
         relay["data"]["comment_ids"] = list(range(400))
         data = task_build.build_data(record, evidence, file_digest=digest(evidence))
+        self.assertGreater(len(canonical_json(data).encode()), 400_000)
+        [item] = [i for i in data["context"]["reason_evidence"] if i["kind"] == "plan"]
+        self.assertEqual(set(item["reference"]), {"path", "sha256"})
         [item] = [i for i in data["context"]["reason_evidence"] if i["kind"] == "human_relay"]
         self.assertEqual(item["data"]["comment_ids"], list(range(400)))
-        self.assertEqual([c["id"] for c in item["data"]["comments"]], list(range(400)))
-        self.assertLessEqual(len(item["data"]["comments"][0]["body"]), 200)
+        self.assertEqual([len(c["body"]) for c in item["data"]["comments"]], [1200] * 400)
+        self.assertNotIn("reason_evidence_condensed", data["context"])
+        self.assertIsNone(task_build.dry_run(record, evidence))
 
     def test_the_longest_contribution_id_the_record_schema_admits_is_a_valid_task(self):
         record, evidence = live.fresh()
@@ -231,23 +193,7 @@ class TestTick(unittest.TestCase):
         self.assertTrue([e for k, e in again.staged if k == "evidence" and e["kind"] == "task"])
         self.assertEqual(out.report["task_launches"], [])
 
-    def test_the_task_files_share_the_byte_bound_of_the_histories(self):
-        """A tick that spent its bytes on steering and histories records the
-        task file in a later tick, so the commit stays within its bound."""
-        with mock.patch("reconcile.HISTORY_BYTES_PER_TICK",
-                        reconcile.HISTORY_RECORD_BYTES + 1000):
-            out = self.allocate()
-        kinds = [e["kind"] for k, e in out.staged if k == "evidence"]
-        self.assertIn("work_history", kinds)
-        self.assertNotIn("task", kinds)
-        [entry] = out.report["work_task"]
-        self.assertIn("byte bound", entry["deferred"])
-        again = dev.tick(dev.final(out, None), evidence=dict(
-            self.evidence(), **{e["evidence_id"]: e for k, e in out.staged if k == "evidence"}))
-        self.assertTrue([e for k, e in again.staged if k == "evidence" and e["kind"] == "task"])
-
     def test_a_deferred_history_defers_the_task_file(self):
-        from unittest import mock
 
         import collect
         with mock.patch("collect.steering", side_effect=collect.CollectError("HTTP 502")):

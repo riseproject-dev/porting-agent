@@ -119,14 +119,10 @@ def scenario(state, verb, t):
     guards = set(t.guard)
     if "paused" in guards or "paused, or waiting for a human" in guards:
         rec.update(paused=True, paused_at=NOW, paused_by="human")
-    if lc.STALE in guards:
-        rec["paused_at"] = LONG_AGO
     if any(g.startswith("at least `human_sla") for g in guards):
         rec["pending_human_action"]["requested_at"] = LONG_AGO
     if lc.FAILING_JOB in guards:
         rec["last_ci_evidence_id"] = "ci-2-7-1"
-    if lc.REFRESH_USED in guards:
-        rec["automatic_refresh_used"] = True
     if lc.FEEDBACK_OR_UNMET in guards:
         rec["pending_feedback_evidence_ids"] = ["review-1"]
     if "exact clean head" in guards:
@@ -532,7 +528,7 @@ class TestTableDecisions(unittest.TestCase):
         rec = self.fix_needed(pending_feedback_evidence_ids=["review-1"])
         running = self.request(rec, "request_patch").record
         for verb, facts in (("reject_patch_proposal", {"proposal_rejected_or_blocked"}),
-                            ("replan_development", {"proposal_stale"})):
+                            ("discard_stale_patch", {"proposal_stale"})):
             out = take(running, verb, policy=POLICY, now=NOW, facts=facts)
             self.assertTrue(out.accepted, out.reason)
             self.assertEqual(out.record["pending_feedback_evidence_ids"], ["review-1"])
@@ -996,20 +992,14 @@ class TestEngineRefusesWhatTheTableDoesNotState(unittest.TestCase):
         self.assertEqual(engine.state_key(out.record), "development.fix_needed")
 
 
-    def test_a_long_stop_in_development_resumes_into_a_refresh(self):
-        stale = contribution(phase="development", activity="fix_needed", paused=True,
-                             paused_at=LONG_AGO, paused_by="human")
+    def test_a_long_stop_in_development_resumes_through_the_normal_row(self):
+        stopped = contribution(phase="development", activity="fix_needed", paused=True,
+                               paused_at=LONG_AGO, paused_by="human")
         resume = commands.parse("/upstreaming resume revision=0 reason=r")
-        refresh = dict(SAMPLE["refresh"])
-        out = take_command(stale, resume, policy=POLICY, now=NOW, command_id="c",
-                                   values={"refresh": refresh})
-        self.assertEqual(out.verb, "resume_stale")
-        self.assertEqual(engine.state_key(out.record), "queued.idle")
-        self.assertEqual((out.record["paused"], out.record["refresh"]), (False, refresh))
-        fresh = dict(stale, paused_at=NOW)
-        self.assertEqual(resolve_command(fresh, resume, policy=POLICY, now=NOW)[0],
-                         "resume_pause")
-        # The handoff gate is never refreshed by a resume.
+        out = take_command(stopped, resume, policy=POLICY, now=NOW, command_id="c")
+        self.assertEqual(out.verb, "resume_pause")
+        self.assertEqual(engine.state_key(out.record), "development.fix_needed")
+        self.assertEqual((out.record["paused"], out.record["refresh"]), (False, None))
         gate = awaiting_submission(paused=True, paused_at=LONG_AGO, paused_by="human")
         self.assertEqual(resolve_command(gate, resume, policy=POLICY, now=NOW)[0],
                          "resume_pause")

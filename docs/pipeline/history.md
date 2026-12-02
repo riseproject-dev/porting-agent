@@ -8,7 +8,7 @@ permalink: /pipeline/history/
 # Reports and History
 {: .no_toc }
 
-Each worker reports what it attempted, and every task receives the contribution's history. Together they let a repair start from what was already tried instead of from nothing.
+Each worker reports what it attempted, and every task, planning included, receives everything known about the earlier attempts of its contribution: the plans, the reports, the patches, the output of the failing tests, and what the owner wrote. A task starts from what was already tried instead of from nothing.
 
 <details open markdown="block">
   <summary>Contents</summary>
@@ -30,16 +30,30 @@ Every patch, repair, revision, and submission rewrite task also uploads `report.
 
 ## When a report is required
 
-The worker gate and the submission checks (`--report`) require the report whenever the task carries `context.history` or the Result delivers a series (a patch, or a passing rewrite). A delivered series is accepted only when its report records a review loop whose last round reviewed exactly that series and left no P0 finding open (see [The review loop]({{ '/pipeline/development/' | relative_url }}#the-review-loop)). It must name the contribution, revision, task, and the digest of the history the task carried. The push job of the worker run passes it on in `porting-publication`; a pushed head that a check after the push rejected keeps its report too, with the reason, for the repair that starts from it.
+The worker gate and the submission checks (`--report`) require the report whenever the task carries `context.history` or the Result delivers a series (a patch, or a passing rewrite). A delivered series is accepted only when its report records a review loop whose last round reviewed exactly that series and left no P0 finding open (see [The review loop]({{ '/pipeline/development/' | relative_url }}#the-review-loop)). It must name the contribution, revision, task, and the digest of the history the task carried. The push job of the worker run passes it on in `porting-publication`.
 
 ## How reports are stored
 
-- The reconciler stores the report as `worker_report` evidence when the Result is accepted by a success row (and in the rejected cases below), and checks the bytes of the file as the gate did.
-- A success Result of a task that carries a history, whose report cannot be stored, pauses that one contribution (`pause_on_processing_error`, naming the task and the reason) instead of being folded without it. It never stops the tick for the others.
-- A Result that arrives late although its push landed stores its report too, so the repair of a failing head reads what was tried on it.
-- A patch rejected for its review loop (an open P0 finding, or no loop) keeps its report, so the repair that follows reads the findings. A revision retry rejected as stale behind an earlier attempt whose push landed, or may have landed, keeps its report with the commit it proposed (a retry that proposed no commit stores nothing). The report of any other failed, rejected, or blocked worker is discarded.
+The reconciler stores the report of every Result it folds as `worker_report` evidence, whatever became of the attempt:
+
+- A Result accepted by a success row keeps its report, and the reconciler checks the bytes of the file as the gate did. A success Result of a task that carries a history, whose report cannot be stored, pauses that one contribution (`pause_on_processing_error`, naming the task and the reason) instead of being folded without it. It never stops the tick for the others.
+- A Result that was not accepted keeps its report too: a pushed head a check rejected, a proposal rejected before any push, a stale or blocked one, a question for a human, a Result that is not usable, a failed submission rewrite, and a Result that arrives after the record left its task. The evidence names how the attempt ended (`result_status`) and the stage and reason it was not accepted (`check`). Nothing accepted such a report, so one that is missing or invalid is replaced by a line that says so, and never keeps the row from being taken.
+- A rejected plan is recorded the same way: the planner writes no report, so the evidence holds the reason of the rejection and names the rejected plan.
+
+A run that ends without any Result (it crashed or timed out) leaves no report; its event in the ledger says so.
 
 Two [Known Gaps]({{ '/state-machine/known-gaps/' | relative_url }}) concern reports: [an accepted Result whose report cannot be stored]({{ '/state-machine/known-gaps/' | relative_url }}#an-accepted-result-whose-report-cannot-be-stored-pauses-the-contribution), and [a push that landed without a usable Result]({{ '/state-machine/known-gaps/' | relative_url }}#a-push-that-landed-without-a-usable-result-leaves-an-unchecked-head-and-no-report).
+
+## The patch of each attempt
+
+The report evidence also holds the patch of its attempt (`patch`):
+
+- for a Result that pushed a head, the commit range on the fork branch (`base` and `head`); the commits themselves are on the branch, unless the controller read the branch at another head (`branch_moved`), and then the proposal and the series below are kept beside the range;
+- for a Result that pushed nothing, the proposal (its outcome, operation, diagnosis, changed files, validation and blockers) and the series (`patches.mbox`), cut to 64 KiB, with the size and SHA-256 of the whole file. The series text is cleaned like every stored text, so it is for reading, not for applying.
+
+## The output of failing CI jobs
+
+A `ci` evidence record names the jobs of a run and how each ended. When a history is built, the controller also reads the end of the log of every failing job of the newest failing runs that have none recorded yet, and stores one `ci_log` evidence record per run (`ci_logs.py`). Each log keeps its last 12 KiB, at most six jobs per run are read, and at most three runs and twelve logs per history. A log GitHub no longer has (HTTP 410) is recorded as unavailable. A read that fails for another reason, HTTP 404 included, records nothing, and the next history of the contribution reads the run again. While the log of the run a task repairs (`last_ci_evidence_id`) cannot be read, the history of that task waits, like for a steering list that cannot be read; once the task has waited one hour (`STEERING_FAILURE_GRACE`), the failed read is recorded as unavailable and the history is built.
 
 ## The contribution history
 
@@ -49,10 +63,18 @@ Every task, planning included, carries `context.history` in its task file:
 - the path, `.state/evidence/history-<32 hex>.json`;
 - the SHA-256 and the evidence id of the `work_history` evidence the controller recorded when it allocated the task.
 
-A trusted pre-agent step fetches the file at that commit, verifies it, and writes `/tmp/gh-aw/agent/history.json`. It holds:
+A trusted pre-agent step fetches the file at that commit, verifies it, and writes `/tmp/gh-aw/agent/history.json`. The history is built from all the evidence of the contribution, every generation included, so the planner of a `/upstreaming refresh` receives everything from before the refresh. It holds:
 
-- the owner's steering (below);
-- the chronological reports, CI outcomes, reviews, and submission verdicts of the contribution.
+- `steering`: the owner's steering (below);
+- `plans`: every plan of the contribution, the first one and every later one, oldest first, with the current one marked;
+- `timeline`: in chronological order, the report of every earlier attempt with its patch, the CI runs that followed with the end of the log of their failing jobs, the questions asked of a human, the review feedback, and the submission verdicts;
+- `sources`: the id of every evidence record the history was built from.
+
+### Nothing is trimmed
+
+The history has no size bound. Nothing in it is condensed, folded or left out to make it fit, so a long contribution has a long history. A timeline entry shows some long fields cut, each cut marked in the text, and names its evidence record by `evidence_id`.
+
+The planner and the worker run in a checkout of the control repository, so the whole state is in their working directory: the full record of an entry is the file `.state/evidence/<evidence_id>.json` (a plan, a report with the series of a patch that was not pushed, the log of a CI run). The skill `skills/reading-state/SKILL.md` tells the agent how to find the files of its contribution and how to read a file that is too large to load at once: its outline first, then the entries and fields it needs.
 
 ## Steering
 
@@ -61,7 +83,7 @@ Steering is the `human_steering` evidence of:
 - the tracking issue description edits and comments;
 - the development and upstream PR reviews and comments;
 
-by accounts in the command authority. The reviews of upstream maintainers are included as feedback. See [Worker reports, history and steering]({{ '/state-machine/engine/' | relative_url }}#worker-reports-history-and-steering) in the transition engine.
+by accounts in the command authority. Every comment of such an account on the tracking issue is recorded, commands included, and stays in the history of every later task, across generations. Two bounds apply when the text is read from GitHub, and what they leave out is counted: a comment keeps its first 8000 characters, and a list is read up to its newest 500 items. Once recorded, no steering is cut or left out of a history. The reviews of upstream maintainers are included as feedback. See [Worker reports, history and steering]({{ '/state-machine/engine/' | relative_url }}#worker-reports-history-and-steering) in the transition engine.
 
 ## Treated as untrusted
 

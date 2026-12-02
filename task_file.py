@@ -40,8 +40,6 @@ from typing import Callable
 
 CONTROL_REPO = "riseproject-dev/porting-agent"
 KIND = "task"
-# The bytes of a task file, at most (the bound of a state record).
-MAX_FILE_BYTES = 262144
 _COMMIT = re.compile(r"^[0-9a-f]{40}$")
 _DIGEST = re.compile(r"^[0-9a-f]{64}$")
 _TASK_ID = re.compile(r"^task-[0-9a-f]{32}$")
@@ -95,9 +93,9 @@ def gh_fetch(repository: str, ref: str, path: str) -> bytes:
             headers["Authorization"] = f"Bearer {token}"
         with urllib.request.urlopen(urllib.request.Request(url, headers=headers),
                                     timeout=120) as response:
-            return response.read(MAX_FILE_BYTES + 1)
+            return response.read()
     except (OSError, subprocess.SubprocessError, urllib.error.URLError) as error:
-        raise Unavailable(f"the task file could not be read: {error}") from error
+        raise Unavailable(f"{path} could not be read: {error}") from error
 
 
 def _fill(item: object, ref: str, *, url: bool) -> None:
@@ -165,8 +163,6 @@ def resolve(inputs: object, fetch: Callable[[str, str, str], bytes] | None = Non
     given = check_inputs(inputs)
     path = path_of(given["task_file"])
     raw = fetch(CONTROL_REPO, given["ref"], path)
-    if len(raw) > MAX_FILE_BYTES:
-        raise Refused("the task file is over its bound")
     try:
         document = json.loads(raw)
     except ValueError as error:

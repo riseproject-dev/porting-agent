@@ -35,12 +35,11 @@ from tests.helpers import (
     apply_command,
     awaiting_submission,
     contribution,
-    plan,
     policy,
     resolve_command,
     take,
 )
-from tests.test_late_results import RESULTS, WORK, events, final, publication, running, tick
+from tests.test_late_results import RESULTS, events, final, publication, running, tick
 from tests.test_live_handoff_migration import HEAD, migrated
 
 POLICY = policy()
@@ -123,7 +122,7 @@ class TestCommandsByTheTable(unittest.TestCase):
                     reached.add(edge.verb)
         self.assertEqual(reached - set(engine.PIPELINE_VERBS), set())
         self.assertIn("restart_generation", reached)
-        self.assertIn("resume_stale", reached)
+        self.assertNotIn("resume_stale", reached)
 
     def test_pause_from_agent_running_leads_to_the_state_where_task_is_due(self):
         for phase, target in (("planning", "planning.idle"),
@@ -300,78 +299,48 @@ class TestPauseMask(unittest.TestCase):
                          ["development_patch"])
 
 
-class TestStaleResume(unittest.TestCase):
-    LATER = (datetime.fromisoformat(NOW) + timedelta(days=8)).isoformat()
+class TestLongStopResume(unittest.TestCase):
+    """A resume takes the normal row of its state however long the stop
+    lasted: no planning runs again without `/upstreaming refresh`."""
+    LATER = (datetime.fromisoformat(NOW) + timedelta(days=60)).isoformat()
 
     def resume(self, record, now):
         return apply_command(record, commands.parse(
             f'/upstreaming resume revision={record["revision"]} reason="long stop"'), now=now)
 
-    def test_development_and_provisioning_refresh_after_a_long_stop(self):
+    def test_a_paused_record_resumes_in_place_after_a_long_stop(self):
         for state in ("development.waiting_ci", "development.fix_needed", "provisioning.idle"):
             record = table_record(state, paused=True)
             with self.subTest(state=state):
-                fresh = self.resume(record, NOW)
-                self.assertEqual(fresh.event["kind"], "resume_pause")
-                self.assertEqual(engine.state_key(fresh.record), state)
-                stale = self.resume(record, self.LATER)
-                self.assertEqual(stale.event["kind"], "resume_stale")
-                self.assertEqual(engine.state_key(stale.record), "queued.idle")
-                self.assertFalse(stale.record["paused"])
-                refresh = stale.record["refresh"]
-                self.assertEqual(refresh["from_phase"], record["phase"])
-                self.assertEqual(refresh["head_sha"], (record["fork"] or {}).get("head_sha"))
-                self.assertEqual(refresh["pr_number"], (record["fork"] or {}).get("pr_number"))
-                self.assertIsNone(stale.record["plan_evidence_id"])
-                self.assertEqual(stale.record["fork"], record["fork"])
+                for now in (NOW, self.LATER):
+                    out = self.resume(record, now)
+                    self.assertEqual(out.event["kind"], "resume_pause")
+                    self.assertEqual(engine.state_key(out.record), state)
+                    self.assertFalse(out.record["paused"])
+                    self.assertIsNone(out.record["refresh"])
+                    self.assertEqual(out.record["plan_evidence_id"], record["plan_evidence_id"])
+                    self.assertEqual(out.record["fork"], record["fork"])
 
-    def test_a_human_wait_in_development_refreshes_after_a_long_wait(self):
+    def test_a_human_wait_in_development_resumes_through_its_row_after_a_long_wait(self):
         record = table_record("development.waiting_human", pending="task_failed")
-        self.assertEqual(self.resume(record, NOW).event["kind"], "resume_development")
-        self.assertEqual(self.resume(record, self.LATER).event["kind"], "resume_stale")
+        for now in (NOW, self.LATER):
+            out = self.resume(record, now)
+            self.assertEqual(out.event["kind"], "resume_development")
+            self.assertEqual(engine.state_key(out.record), "development.fix_needed")
+            self.assertIsNone(out.record["refresh"])
 
-    def test_never_in_handoff(self):
+    def test_handoff_too(self):
         record = dict(awaiting_submission(), paused=True, paused_at=NOW, paused_by="human")
-        out = self.resume(record, (datetime.fromisoformat(NOW) + timedelta(days=60)).isoformat())
+        out = self.resume(record, self.LATER)
         self.assertEqual(out.event["kind"], "resume_pause")
         self.assertEqual(engine.state_key(out.record), "handoff.awaiting_submission")
         for name in ("handoff_request", "fork", "last_ci_evidence_id", "plan_evidence_id",
                      "pending_human_action"):
             self.assertEqual(out.record[name], record[name])
 
-    def test_a_stale_resume_without_a_fork_records_a_provisioning_refresh(self):
-        record = table_record("provisioning.waiting_human", paused=True)
-        self.assertIsNone(record["fork"])
-        stale = self.resume(record, self.LATER)
-        self.assertEqual(stale.event["kind"], "resume_stale")
-        refresh = stale.record["refresh"]
-        self.assertEqual((refresh["from_phase"], refresh["head_sha"], refresh["pr_number"]),
-                         ("provisioning", None, None))
-        self.assertEqual(refresh["reason"], "long stop")
-
-    def test_a_refreshed_plan_whose_development_pr_changed_is_admitted_afresh(self):
-        stale = self.resume(table_record("development.waiting_ci", paused=True),
-                            self.LATER).record
-        self.assertIsNotNone(stale["refresh"]["head_sha"])
-        fork = dict(stale["fork"], pr_number=(stale["fork"]["pr_number"] or 0) + 5)
-        rec = dict(stale, phase="planning", activity="agent_running", fork=fork,
-                   active_task=dict(WORK, task="planning"))
-        new, staged = reconcile.apply_publication(
-            rec, {"status": "planning", "plan": plan("develop")},
-            now=NOW, policy=policy(), worker_run_id="7")
-        self.assertEqual([e["kind"] for k, e in staged if k == "events"], ["admit_development"])
-        self.assertEqual(engine.state_key(new), "provisioning.idle")
-        self.assertIsNone(new["refresh"])
-
-    def test_a_refreshed_plan_without_a_development_pr_is_admitted_afresh(self):
-        stale = self.resume(table_record("provisioning.idle", paused=True), self.LATER).record
-        rec = dict(stale, phase="planning", activity="agent_running",
-                   active_task=dict(WORK, task="planning"))
-        new, _staged = reconcile.apply_publication(
-            rec, {"status": "planning", "plan": plan("develop")},
-            now=NOW, policy=policy(), worker_run_id="7")
-        self.assertEqual(engine.state_key(new), "provisioning.idle")
-        self.assertIsNone(new["refresh"])
+    def test_no_row_is_named_resume_stale(self):
+        self.assertNotIn("resume_stale", {e.verb for e in lc.table_edges()})
+        self.assertNotIn("resume_stale", lc.RULES)
 
 
 class TestReminders(unittest.TestCase):
@@ -470,14 +439,6 @@ class TestReminders(unittest.TestCase):
                 self.assertEqual([e["kind"] for e in
                                   self.ticks(after, "2026-11-25T10:00:00+00:00")[1]],
                                  ["record_reminder"])
-
-    def test_a_stale_resume_of_a_development_wait_posts_no_reminder(self):
-        record = table_record("development.waiting_human", paused=True, pending="task_failed")
-        record["pending_human_action"]["requested_at"] = "2026-11-02T10:00:00+00:00"
-        after, evs = self.resume_tick(record, "2026-12-01T10:00:00+00:00")
-        self.assertEqual([e["kind"] for e in evs][:1], ["resume_stale"])
-        self.assertNotIn("record_reminder", [e["kind"] for e in evs])
-        self.assertIsNone(after["pending_human_action"])
 
     def test_every_reminder_state_and_no_other(self):
         states = set(lc.rule_states("record_reminder"))

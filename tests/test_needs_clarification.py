@@ -106,7 +106,10 @@ class TestTheRows(unittest.TestCase):
         token = "ghp_" + "a" * 36
         out = tick(rec, [asked(rec, reason=f"QUESTION FOR A HUMAN: use {token}? " + "x" * 5000)])
         stored = [r for kind, r in out.staged if kind == "evidence"]
-        self.assertEqual([r["kind"] for r in stored], ["worker_question"])
+        # The question, and the report of the attempt that asked it.
+        self.assertEqual([r["kind"] for r in stored], ["worker_question", "worker_report"])
+        self.assertEqual(stored[1]["data"]["question_evidence_id"], stored[0]["evidence_id"])
+        self.assertNotIn(token, json.dumps(stored[1]))
         text = stored[0]["summary"]
         self.assertNotIn(token, json.dumps(stored[0]))
         self.assertLessEqual(len(text), worker_report.MAX_QUESTION + 40)
@@ -280,15 +283,12 @@ class TestResume(unittest.TestCase):
         answer = {"evidence_id": "steer-1", "kind": "human_steering",
                   "contribution_id": rec["contribution_id"], "collected_at": NOW,
                   "schema_version": 1, "policy_version": "t", "summary": "x"}
-        _steer, timeline, _omitted, sources = task_history._entries(
+        _steer, timeline, _omitted, sources, _plans = task_history._entries(
             rec, {question["evidence_id"]: question, "steer-1": answer})
         entries = [e for e in timeline if e["kind"] == "worker_question"]
         self.assertEqual(len(entries), 1)
         self.assertIn("QUESTION FOR A HUMAN", entries[0]["question"])
         self.assertIn(question["evidence_id"], sources)
-        short = task_history._short(dict(entries[0], seq=1))
-        self.assertEqual(short["kind"], "worker_question")
-        self.assertTrue(short["condensed"])
 
 
 class TestTheIssue(unittest.TestCase):
@@ -391,7 +391,6 @@ class TestTheMigration(unittest.TestCase):
         self.assertEqual((self.record["phase"], self.record["previous_phase"]),
                          ("parked", "development"))
         self.assertEqual(self.record["budget"]["no_progress_streak"], 2)
-        self.assertTrue(self.record["automatic_refresh_used"])
         reasons = {e["sequence"]: (e["details"] or {}).get("reason", "")[:27]
                    for e in state.contribution_events(self.root, CID)
                    if e["kind"] == "reject_patch_proposal"}
@@ -408,10 +407,10 @@ class TestTheMigration(unittest.TestCase):
         self.assertEqual(after["pending_human_action"],
                          {"kind": "answer_question", "requested_at": MIGRATION_AT,
                           "reminded_at": None, "escalated_at": None, "counter": None})
-        self.assertEqual((after["budget"]["no_progress_streak"], after["automatic_refresh_used"],
+        self.assertEqual((after["budget"]["no_progress_streak"],
                           after["parked_reason"], after["previous_phase"]),
-                         (0, False, None, None))
-        # Only the wait, the budgets and the refresh changed: the revision,
+                         (0, None, None))
+        # Only the wait and the budgets changed: the revision,
         # the head, the plan and the history of work are the record's.
         keep = ("revision", "fork", "plan_evidence_id", "scope_paths", "generation",
                 "processed_results", "pending_feedback_evidence_ids", "active_task")
@@ -420,12 +419,26 @@ class TestTheMigration(unittest.TestCase):
         self.assertIsNone(engine.state_problem(after))
         schemas.validate("contribution", after)
 
+    def test_a_record_waiting_for_an_exhausted_repair_budget_waits_for_its_answer(self):
+        self.write(dict(self.record, phase="development", activity="waiting_human",
+                        parked_reason=None, previous_phase=None,
+                        pending_human_action={
+                            "kind": "repair_budget_exhausted", "requested_at": MIGRATION_AT,
+                            "reminded_at": None, "escalated_at": None,
+                            "counter": "no_progress"}))
+        self.apply()
+        after = self.read()
+        self.assertEqual(engine.state_key(after), "development.waiting_human")
+        self.assertEqual(after["pending_human_action"]["kind"], "answer_question")
+        self.assertEqual(after["budget"]["no_progress_streak"], 0)
+        self.assertEqual(len(self.recovered()), 1)
+
     def test_the_event_and_the_evidence_carry_the_question(self):
         self.apply()
         (event,) = self.recovered()
         self.assertEqual(event["cause"], {"type": "migration", "id": state.CLARIFICATION_MIGRATION})
         self.assertEqual(event["details"]["refunded"], [18, 20, 26, 28])
-        self.assertEqual(event["details"]["refresh_event"], 21)
+        self.assertNotIn("refresh_event", event["details"])
         self.assertEqual(event["details"]["returned"], {"no_progress": 2})
         self.assertEqual(event["details"]["returned_to"], "development.waiting_human")
         self.assertIn("QUESTION FOR A HUMAN: fork CI job", event["details"]["question"])

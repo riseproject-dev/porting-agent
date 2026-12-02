@@ -1,20 +1,18 @@
 # SPDX-FileCopyrightText: 2026 The RISE Project
 # SPDX-License-Identifier: MIT
-"""Several Results in one tick: the folds share the state commit, so a tick
-folds the Results that fit and reads the others again in the next one."""
+"""Several Results in one tick are all folded, whatever their size, and the
+write tasks admitted in one tick share the runner headroom."""
 
 from __future__ import annotations
 
 import copy
 import unittest
 from datetime import datetime, timezone
-from unittest import mock
 
 import capacity
 import controller
 import reconcile
-from common import canonical_json
-from tests.helpers import contribution, ended_without_result, policy
+from tests.helpers import contribution, policy
 from tests.test_plan_gate import plan
 
 T = datetime(2026, 11, 20, 12, tzinfo=timezone.utc)
@@ -39,87 +37,26 @@ def planning(n: int) -> tuple[dict, dict]:
     return rec, pub
 
 
-def tick(records: dict, pubs: list[dict], *, limit: int | None = None, runs=None, readings=None):
-    pol = policy(read_only=False)
-    if limit is not None:
-        pol["storage"] = dict(pol["storage"], max_commit_bytes=limit)
+def tick(records: dict, pubs: list[dict]):
     snap = reconcile.Snapshot(contributions=records, operations={}, consumed={}, projects={},
                               evidence={})
-    with mock.patch.object(reconcile, "HISTORY_BYTES_PER_TICK", 0), \
-            mock.patch.object(reconcile, "FOLD_MARGIN_BYTES", 0):
-        return reconcile.tick(None, snap, policy=pol, now=T, publications=pubs,
-                              pressure=capacity.Pressure(ok=True), observe=False,
-                              task_runs=runs, run_readings=readings)
+    return reconcile.tick(None, snap, policy=policy(read_only=False), now=T, publications=pubs,
+                          pressure=capacity.Pressure(ok=True), observe=False)
 
 
 def committed(out) -> dict[str, dict]:
     return {r["contribution_id"]: r for k, r in out.staged if k == "contributions"}
 
 
-class TestFoldBudget(unittest.TestCase):
-    def setUp(self):
-        self.pairs = [planning(n) for n in (1, 2, 3)]
-        self.records = {f"c{i + 1}": rec for i, (rec, _pub) in enumerate(self.pairs)}
-        self.pubs = [pub for _rec, pub in self.pairs]
-        # What folding one plan takes in the commit.
-        one = tick({"c1": copy.deepcopy(self.records["c1"])}, [self.pubs[0]])
-        self.one = sum(len(canonical_json(r).encode()) for _k, r in one.staged)
-        self.assertGreater(self.one, 10_000)
-
-    def test_without_the_budget_every_result_is_folded(self):
-        out = tick(copy.deepcopy(self.records), self.pubs)
-        self.assertEqual(len([p for p in out.report["publications"] if "deferred" in p]), 0)
+class TestFolds(unittest.TestCase):
+    def test_every_result_of_a_tick_is_folded_whatever_its_size(self):
+        pairs = [planning(n) for n in (1, 2, 3)]
+        for _rec, pub in pairs:
+            pub["plan"]["upstream_history"] = [{"note": "x" * 800}] * 1500
+        records = {f"c{n}": rec for n, (rec, _pub) in enumerate(pairs)}
+        out = tick(records, [pub for _rec, pub in pairs])
         self.assertEqual(len(committed(out)), 3)
-
-    def test_three_large_plans_in_one_tick_fold_two_and_defer_one(self):
-        limit = int(self.one * 2.6)
-        out = tick(copy.deepcopy(self.records), self.pubs, limit=limit)
-        deferred = [p for p in out.report["publications"] if "deferred" in p]
-        self.assertEqual(len(deferred), 1)
-        self.assertIn("state commit of this tick", deferred[0]["deferred"])
-        folded = {cid: r for cid, r in committed(out).items() if r["phase"] != "planning"}
-        self.assertEqual(len(folded), 2)
-        self.assertLessEqual(sum(len(canonical_json(r).encode()) for _k, r in out.staged), limit)
-        # The deferred artifact is read again: no record holds its id.
-        waiting = [r for cid, r in committed(out).items() if r["phase"] == "planning"]
-        for record in waiting:
-            self.assertEqual(record.get("processed_results") or [], [])
-
-    def test_the_deferred_result_is_folded_by_the_next_tick(self):
-        limit = int(self.one * 2.6)
-        records = copy.deepcopy(self.records)
-        out = tick(records, self.pubs, limit=limit)
-        after = {r["contribution_id"]: r for r in records.values()}
-        after.update(committed(out))
-        waiting = [r for r in after.values() if r["phase"] == "planning"]
-        self.assertEqual(len(waiting), 1)
-        again = tick({f"c{i}": r for i, r in enumerate(after.values())}, self.pubs, limit=limit)
-        done = committed(again)
-        self.assertEqual(done[waiting[0]["contribution_id"]]["phase"], "provisioning")
-        self.assertEqual([p for p in again.report["publications"] if "deferred" in p], [])
-
-    def test_a_single_result_over_the_budget_is_still_folded(self):
-        out = tick(copy.deepcopy({"c1": self.records["c1"]}), [self.pubs[0]], limit=1)
-        self.assertEqual(committed(out)["example--proj1/12"]["phase"], "provisioning")
-
-    def test_a_deferred_result_charges_nothing_in_task_recovery(self):
-        limit = int(self.one * 2.6)
-        records = copy.deepcopy(self.records)
-        for record in records.values():
-            record["active_task"]["launched_at"] = NOW
-        runs, readings = ended_without_result(
-            *[r["active_task"]["dedupe_key"] for r in records.values()])
-        # With no Result collected, each task ended without one and the
-        # table decides it: the control of what a deferred task is spared.
-        control = tick(copy.deepcopy(records), [], runs=runs, readings=readings)
-        self.assertEqual(len([r for k, r in control.staged if k == "events"]), 3)
-        out = tick(copy.deepcopy(records), self.pubs, limit=limit, runs=runs, readings=readings)
-        deferred = [p["contribution"] for p in out.report["publications"] if "deferred" in p]
-        self.assertEqual(len(deferred), 1)
-        events = [r for k, r in out.staged if k == "events"
-                  and r["contribution_id"] == deferred[0]]
-        self.assertEqual(events, [])
-        self.assertEqual(out.report["requested_effects"], [])
+        self.assertFalse([p for p in out.report["publications"] if p.get("deferred")])
 
 
 class TestSameTickCapacity(unittest.TestCase):

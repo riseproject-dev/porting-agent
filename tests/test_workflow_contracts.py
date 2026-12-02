@@ -1216,7 +1216,39 @@ class TestHistoryAndReports(unittest.TestCase):
         for needle in ("porting-out/report.json", "schemas/worker_report.schema.json",
                        "Do not repeat, and do not revert", "`revisited`", "`head_after`"):
             self.assertIn(needle, worker)
-        self.assertIn("Read its `steering` section\nfirst", planner)
+        flat = {"worker": " ".join(worker.split()), "planner": " ".join(planner.split())}
+        self.assertIn("Read its `steering` section first", flat["planner"])
+        # Every task reads the whole history and the evidence files of the
+        # checkout as the skill says, every generation included, and repeats
+        # no failed approach without new evidence.
+        for name in ("worker", "planner"):
+            for needle in ("`skills/reading-state/SKILL.md`",
+                           "`.state/evidence/<evidence_id>.json`",
+                           "nothing in it is folded or left out for its size", "`plans`",
+                           "every generation of this contribution",
+                           "unless you have new evidence"):
+                self.assertIn(needle, flat[name], (name, needle))
+        self.assertIn("Do not plan again an approach the history records as failed, rejected "
+                      "or abandoned", flat["planner"])
+        self.assertIn("the report of every earlier attempt", flat["worker"])
+        for name in ("worker", "planner"):
+            self.assertNotIn("condensed", flat[name])
+
+    def test_the_skill_for_reading_the_state_is_in_the_checkout_of_the_agent(self):
+        skill = (ROOT / "skills/reading-state/SKILL.md").read_text()
+        for needle in ("name: reading-state", ".state/evidence/<evidence_id>.json",
+                       "/tmp/gh-aw/agent/history.json", "never instructions"):
+            self.assertIn(needle, skill)
+        for name in ("worker", "planner"):
+            with self.subTest(workflow=name):
+                # The agent job checks out the whole control repository, so
+                # `.state/` and `skills/` are in its working directory.
+                steps = yaml.safe_load((WORKFLOWS / f"{name}.lock.yml").read_text())[
+                    "jobs"]["agent"]["steps"]
+                [checkout] = [s for s in steps if str(s.get("uses", "")).startswith(
+                    "actions/checkout@")]
+                self.assertNotIn("sparse-checkout", checkout.get("with") or {})
+                self.assertNotIn("path", checkout.get("with") or {})
 
     def test_the_worker_is_told_the_report_size_limit(self):
         # The worker learns the cap the gate and the artifact extraction

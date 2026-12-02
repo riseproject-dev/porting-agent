@@ -371,13 +371,6 @@ def _not_terminal(ctx: Context) -> str | None:
     return f"contribution is terminal ({ctx.state})" if state and state.kind == "terminal" else None
 
 
-@_record("paused, or waiting for a human", "stopped")
-def _stopped(ctx: Context) -> str | None:
-    if ctx.record.get("paused") or lc.LIFECYCLE[ctx.state].kind == "human_wait":
-        return None
-    return "nothing to resume"
-
-
 def _no_open_operation(ctx: Context) -> str | None:
     ops = open_operations(ctx)
     return f"operation {ops[0]} is open" if ops else None
@@ -402,39 +395,6 @@ _record("no task requested", "no_task_requested")(_no_task)
 @_record("development PR and head recorded", "development_pr_recorded")
 def _development_pr_recorded(ctx: Context) -> str | None:
     return lc.dev_pr_problem(ctx.record)
-
-
-def stopped_since(record: dict) -> datetime | None:
-    """When the current stop began: the older of ``paused_at`` and
-    ``pending_human_action.requested_at``."""
-    stamps = [record.get("paused_at"), (record.get("pending_human_action") or {}).get("requested_at")]
-    times = [datetime.fromisoformat(s) for s in stamps if s]
-    return min(times) if times else None
-
-
-def is_stale(ctx: Context) -> bool:
-    since = stopped_since(ctx.record)
-    if since is None:
-        return False
-    days = int(lc.policy_value(ctx.policy, lc.STALE_KEY))
-    return datetime.fromisoformat(ctx.now) - since > timedelta(days=days)
-
-
-@_record(lc.STALE, "stale")
-def _stale(ctx: Context) -> str | None:
-    return None if is_stale(ctx) else "the stop is not longer than refresh.stale_after_days"
-
-
-@_record(lc.NOT_STALE, "not_stale")
-def _not_stale(ctx: Context) -> str | None:
-    return "the stop is longer than refresh.stale_after_days" if is_stale(ctx) else None
-
-
-@_record(lc.FLAG_NOT_STALE, "flag_not_stale")
-def _flag_not_stale(ctx: Context) -> str | None:
-    if lc.state_phase(ctx.state) not in lc.STALE_PHASES:
-        return None
-    return _not_stale(ctx)
 
 
 def _utc(t: datetime) -> datetime:
@@ -535,16 +495,6 @@ def _feedback_or_unmet(ctx: Context) -> str | None:
 @_record(lc.TASK_WITHOUT_FEEDBACK, "task_without_feedback")
 def _task_without_feedback(ctx: Context) -> str | None:
     return "the task carries feedback" if carried_feedback(ctx.record) else None
-
-
-@_record(lc.REFRESH_UNUSED, "automatic_refresh_unused")
-def _refresh_unused(ctx: Context) -> str | None:
-    return "the automatic refresh is used" if ctx.record.get("automatic_refresh_used") else None
-
-
-@_record(lc.REFRESH_USED, "automatic_refresh_used")
-def _refresh_used(ctx: Context) -> str | None:
-    return None if ctx.record.get("automatic_refresh_used") else "the automatic refresh is unused"
 
 
 @_record("no plan", "no_plan")
@@ -1104,7 +1054,7 @@ PIPELINE_VERBS: dict[str, str] = {
     "record_pushed_patch": "reconcile",
     "reject_pushed_patch": "reconcile",
     "reject_patch_proposal": "reconcile",
-    "replan_development": "reconcile",
+    "discard_stale_patch": "reconcile",
     # A failure the repair worker reports not caused by the patch, once the
     # worker run reran the failed jobs on the exact head and read the new
     # attempt back (or found nothing to rerun).
@@ -1123,7 +1073,6 @@ PIPELINE_VERBS: dict[str, str] = {
     "request_upstream_revision": "controller",
     "request_review_revision": "controller",
     "exhaust_task_total": "controller",
-    "refresh_on_exhaustion": "controller",
     "exhaust_repair_attempts": "controller",
     # A task whose run ended without a usable Result (taken by
     # `controller.terminal_task` for the reconciler and for an allocation
@@ -1149,7 +1098,6 @@ PIPELINE_VERBS: dict[str, str] = {
     "abandon": "controller",
     "pause": "controller",
     "resume_pause": "controller",
-    "resume_stale": "controller",
     "park_contribution": "controller",
     "refresh_planning": "controller",
     "restart_generation": "controller",
@@ -1494,8 +1442,6 @@ def _derived(name: str, ctx: Context) -> tuple[bool, Any]:
         return True, ctx.now
     if name == "previous_phase":
         return True, ctx.record["phase"]
-    if name == "automatic_refresh_used":
-        return True, True
     if name == "upstream.base_ref" and ctx is not None and ctx.command is not None \
             and ctx.command.verb == "refresh":
         # The target branch of a new generation: the command's `branch`, else
@@ -1551,7 +1497,6 @@ def reset_generation(record: dict) -> dict:
         "owners": {"primary": None, "backup": None, "submitter": None,
                    "handoff_reviewer": None},
         "admission_class": None, "admission_override": None,
-        "automatic_refresh_used": False,
         "upstream": {"repository_id": None, "full_name": record["upstream"]["full_name"],
                      "base_ref": intake.requested_target_branch(record["tracking_issue"]),
                      "base_sha": None},
@@ -1670,6 +1615,13 @@ def _apply_effects(ctx: Context, verb: str, t: lc.Transition, target: str,
         rec["revision"] = before["revision"] + 1
     if restarted:
         _restart_counter(rec, restarted["counter"])
+        repair = ("repair_attempts_cluster", "no_progress")
+        if restarted["counter"] in repair:
+            # Both repair budgets can be spent at once and the wait names
+            # one: a resume starts both again.
+            for other in repair:
+                if other in e.restarts:
+                    _restart_counter(rec, other)
 
     carried = carried_feedback(before)
     for name in e.clears:
@@ -1853,8 +1805,9 @@ def command_verbs(record: dict, command: Command) -> list[str]:
                   if t.command == text]
     rows = [e.verb for e in lc.state_edges(state) if e.transition.command == text]
     if record.get("paused") and text == lc.RESUME:
-        # A resume clears the flag first: resume_pause, or resume_stale.
-        rows = [verb for verb in rows if verb == "resume_stale"]
+        # A resume clears the flag first (`resume_pause`); a second one
+        # leaves the wait.
+        rows = []
     return flag_verbs + rows
 
 
@@ -1957,7 +1910,7 @@ def record_late_effect(record: dict, *, policy: dict, now: str, cause_id: str | 
 RECORD_DEFAULTS: dict[str, Any] = {
     "generation": 0, "refresh": None, "paused_at": None, "paused_reason": None,
     "paused_by": None, "parked_reason": None, "terminal_reason": None, "previous_phase": None,
-    "admission_class": None, "admission_override": None, "automatic_refresh_used": False,
+    "admission_class": None, "admission_override": None,
     "distributions": [], "fork": None, "upstream_pr": None, "target_contract_id": None,
     "prerequisite_ids": [], "active_operation_id": None,
     "processed_results": [], "processed_review_ids": [],
@@ -2011,9 +1964,14 @@ RETIRED_FIELDS = ("blocked_reason",)
 # `proposal_artifact` and `publication_operation_id` named the artifact and
 # the branch operation of the last patch a separate trusted job published;
 # the worker run now pushes its own commits, so neither exists.
+#
+# `automatic_refresh_used` recorded that the one planning the pipeline ran
+# again on its own in a generation was spent. Planning runs again only by
+# `/upstreaming refresh`, so nothing reads it.
 RETIRED_ANY_FIELDS = ("next_poll_at", "held_patch", "review_comments", "submission_review_id",
                       "proposal_artifact", "publication_operation_id",
-                      "queue_work_id", "queue_claim_handle", "queue_result_id")
+                      "queue_work_id", "queue_claim_handle", "queue_result_id",
+                      "automatic_refresh_used")
 # The replay fence of the folded result artifacts, under its earlier name.
 RENAMED_FIELDS = {"processed_publications": "processed_results"}
 # A Result held for a publish-only retry (`pending_publication`), which no
@@ -2280,7 +2238,7 @@ CONTRADICTED_REJECTIONS = ("mbox paths do not match proposal changed_files",
 # folded after the deploy is still covered. Never move it.
 CONTRADICTION_CUTOFF = "2026-11-25T14:00:00+00:00"
 REPAIR_PARK_PREFIX = "repair budgets exhausted"
-# The budgets whose exhaustion parks a development record after the refresh.
+# The budgets whose exhaustion once parked a development record.
 REPAIR_PARK_BUDGETS = ("no_progress", "task_total", "repair_attempts_cluster")
 
 
@@ -2308,27 +2266,6 @@ def _charged_no_progress(event: dict) -> bool:
     return "no_progress" in ((event.get("details") or {}).get("charged") or [])
 
 
-def contradicted_refresh(events: list[dict], refunded_before: set[int], *, policy: dict
-                         ) -> int | None:
-    """The sequence of the latest `refresh_on_exhaustion` that the
-    contradiction spent, or ``None``: it exhausted `no_progress` alone, no
-    refund returned it before, and every one of the `no_progress` charges
-    before it that filled the budget was a contradicted rejection."""
-    refreshes = [e for e in events if e.get("kind") == "refresh_on_exhaustion"]
-    if not refreshes:
-        return None
-    refresh = refreshes[-1]
-    if refresh["sequence"] in refunded_before \
-            or (refresh.get("details") or {}).get("exhausted") != ["no_progress"]:
-        return None
-    limit = lc.budget_limit("no_progress", policy)
-    before = [e for e in events if e["sequence"] < refresh["sequence"] and _charged_no_progress(e)]
-    filled = before[len(before) - limit:]
-    if len(filled) < limit or not all(contradicted_rejection(e) for e in filled):
-        return None
-    return refresh["sequence"]
-
-
 def refund_contradicted(record: dict, events: list[dict], refunded_before: set[int], *,
                         policy: dict, now: str) -> tuple[dict, dict] | None:
     """``record`` with the charges of the contradicted rejections among
@@ -2340,11 +2277,8 @@ def refund_contradicted(record: dict, events: list[dict], refunded_before: set[i
     `no_progress` is the number of its charges since it last started again,
     so only the contradicted rejections among the newest
     `budget.no_progress_streak` charges that were not refunded are refunded,
-    and no count goes below zero. When the `no_progress` streak that the
-    latest `refresh_on_exhaustion` started again was made of contradicted
-    rejections alone, the automatic refresh it used is returned too
-    (`automatic_refresh_used` is cleared, once: the sequence of that refresh
-    is in ``refunded_before`` afterwards). A record parked
+    and no count goes below zero. A record parked, or waiting in
+    `development.waiting_human`,
     for exhausted repair budgets after a development patch whose budgets all
     remain after the refund returns to `development.fix_needed` with no task
     (the next tick requests it), and keeps everything else; the invariants of
@@ -2366,29 +2300,23 @@ def refund_contradicted(record: dict, events: list[dict], refunded_before: set[i
         before = int(new["budget"].get("no_progress_streak", 0))
         new["budget"]["no_progress_streak"] = max(0, before - len(refunded))
         returned["no_progress"] = before - new["budget"]["no_progress_streak"]
-    refresh = contradicted_refresh(events, refunded_before, policy=policy) \
-        if new.get("automatic_refresh_used") else None
-    if refresh is not None:
-        new["automatic_refresh_used"] = False
-    if not returned.get("no_progress") and refresh is None:
+    if not returned.get("no_progress"):
         return None
     unparked = False
     reason = new.get("parked_reason")
-    if (new.get("phase") == "parked" and new.get("previous_phase") == "development"
-            and isinstance(reason, str) and reason.startswith(REPAIR_PARK_PREFIX)
-            and not new.get("active_task")):
+    parked = (new.get("phase") == "parked" and new.get("previous_phase") == "development"
+              and isinstance(reason, str) and reason.startswith(REPAIR_PARK_PREFIX))
+    waiting = (state_key(new) == "development.waiting_human"
+               and (new.get("pending_human_action") or {}).get("kind") in CLARIFICATION_WAITS)
+    if (parked or waiting) and not new.get("active_task"):
         ctx = Context(new, "development.fix_needed", policy, now)
         if all(remains(name, ctx) for name in REPAIR_PARK_BUDGETS):
             moved = dict(new, phase="development", activity="fix_needed",
-                         parked_reason=None, previous_phase=None)
+                         parked_reason=None, previous_phase=None, pending_human_action=None)
             if not lc.requirement_problems("development.fix_needed", moved) \
                     and state_problem(moved) is None:
                 new, unparked = moved, True
-    facts = {"returned": returned, "refunded": refunded, "unparked": unparked}
-    if refresh is not None:
-        facts["refresh_returned"] = True
-        facts["refresh_event"] = refresh
-    return new, facts
+    return new, {"returned": returned, "refunded": refunded, "unparked": unparked}
 
 
 # The planning gate (`plan_gate.check_stage`) read the task from the payload
@@ -2523,7 +2451,7 @@ def refund_plan_gate(record: dict, events: list[dict], refunded_before: set[int]
 # `reject_patch_proposal`, which charged `no_progress` and moved to
 # `development.fix_needed`: the human never saw the question, and the repair
 # tasks that followed could not change anything, so the next rejections spent
-# the budget, the automatic refresh, and parked the contribution. The row
+# the budget and stopped the contribution. The row
 # `require_clarification` folds it now. The record migration
 # (`refund_clarification`) returns a record the rejections of such a question
 # exhausted to the wait for the answer, for a rejection recorded before this
@@ -2561,9 +2489,10 @@ def clarification_rejection(event: dict) -> bool:
 def clarification_streak(events: list[dict], refunded_before: set[int]) -> list[dict]:
     """The `no_progress` charges of the streak the events end with, oldest
     first: every unrefunded `reject_patch_proposal` charge since the last
-    event of progress (``PROGRESS_KINDS``). A `refresh_on_exhaustion` starts
-    the counter again but not the streak: the repairs that followed the
-    question could not change anything either."""
+    event of progress (``PROGRESS_KINDS``). A planning the pipeline once ran
+    again on its own (`refresh_on_exhaustion`) started the counter again but
+    not the streak: the repairs that followed the question could not change
+    anything either."""
     chain: list[dict] = []
     for event in events:
         if event["sequence"] in refunded_before:
@@ -2588,8 +2517,8 @@ def refund_clarification(record: dict, events: list[dict], refunded_before: set[
     that rejections once folded, and what changed, or ``None``.
 
     It applies to a record parked for exhausted repair budgets after
-    development (or waiting in `upstream_review.waiting_human` for an
-    exhausted repair budget) with no task and no held Result, whose streak of
+    development (or waiting in `development.waiting_human` or
+    `upstream_review.waiting_human` for an exhausted repair budget) with no task and no held Result, whose streak of
     `no_progress` charges (``clarification_streak``) started with a
     ``clarification_rejection``: the question was never shown to a person.
 
@@ -2598,10 +2527,8 @@ def refund_clarification(record: dict, events: list[dict], refunded_before: set[
       number of its charges since it last started again, so only the newest
       `budget.no_progress_streak` unrefunded charges are, and no count goes
       below zero.
-    * The automatic refresh is returned (`automatic_refresh_used` is
-      cleared) when a `refresh_on_exhaustion` after the question spent it.
-    * The record moves to `development.waiting_human`
-      (`upstream_review.waiting_human` stays) with the pending action
+    * A parked record moves to `development.waiting_human` (a waiting one
+      stays in its state) with the pending action
       `answer_question` at the same revision, carrying the question; the
       invariants of that state are checked, and a record that would violate
       them stays as it is."""
@@ -2611,7 +2538,8 @@ def refund_clarification(record: dict, events: list[dict], refunded_before: set[
     reason = record.get("parked_reason")
     parked = (record.get("phase") == "parked" and record.get("previous_phase") == "development"
               and isinstance(reason, str) and reason.startswith(REPAIR_PARK_PREFIX))
-    waiting = (state_key(record) == "upstream_review.waiting_human"
+    waiting = (state_key(record) in ("development.waiting_human",
+                                     "upstream_review.waiting_human")
                and (record.get("pending_human_action") or {}).get("kind") in CLARIFICATION_WAITS)
     if not (parked or waiting):
         return None
@@ -2630,20 +2558,12 @@ def refund_clarification(record: dict, events: list[dict], refunded_before: set[
     new["budget"]["no_progress_streak"] = max(0, streak - still)
     if still:
         returned["no_progress"] = streak - new["budget"]["no_progress_streak"]
-    refresh = None
-    if new.get("automatic_refresh_used"):
-        refreshes = [e["sequence"] for e in events if e.get("kind") == "refresh_on_exhaustion"
-                     and e["sequence"] > chain[0]["sequence"]
-                     and e["sequence"] not in refunded_before]
-        if refreshes:
-            refresh = refreshes[-1]
-            new["automatic_refresh_used"] = False
     if parked:
         new.update(phase="development", activity="waiting_human", parked_reason=None,
                    previous_phase=None)
         target = "development.waiting_human"
     else:
-        target = "upstream_review.waiting_human"
+        target = state_key(record)
     new["pending_human_action"] = {"kind": "answer_question", "requested_at": now,
                                    "reminded_at": None, "escalated_at": None, "counter": None}
     if lc.requirement_problems(target, new) or state_problem(new) is not None:
@@ -2651,9 +2571,6 @@ def refund_clarification(record: dict, events: list[dict], refunded_before: set[
     facts = {"returned": returned, "refunded": refunded, "returned_to": target,
              "question_event": chain[0]["sequence"],
              "question": clarification_question(chain[0])}
-    if refresh is not None:
-        facts["refresh_returned"] = True
-        facts["refresh_event"] = refresh
     return new, facts
 
 
@@ -2986,7 +2903,7 @@ handles("reconcile", "fold_patch_result", "record_pushed_patch", D_RESULT,
         GUARD_UNMET=SKIP)
 handles("reconcile", "fold_patch_result",
         ("reject_patch_proposal", "reject_pushed_patch", "reject_pushed_revision",
-         "replan_development", "replan_revision", "request_ci_rerun", "record_pushed_revision",
+         "discard_stale_patch", "replan_revision", "request_ci_rerun", "record_pushed_revision",
          "require_reviewer_answer", "require_clarification"), D_RESULT)
 # The stop after a processing error is the last resort: a refusal (already
 # paused or terminal) is reported, never raised.
@@ -3025,7 +2942,7 @@ handles("controller", "tick", "withdraw_request", D_OBS, FACT_MISSING=SKIP)
 handles("controller", "tick", "withdraw_deleted_issue", D_OBS, FACT_MISSING=SKIP)
 handles("controller", "tick", "record_reminder", D_TICK)
 handles("controller", "tick",
-        ("exhaust_task_total", "exhaust_task_total|refresh_on_exhaustion|exhaust_repair_attempts",
+        ("exhaust_task_total", "exhaust_task_total|exhaust_repair_attempts",
          "exhaust_repair_attempts"), D_TICK, BUDGET_EXHAUSTED=SKIP)
 handles("controller", "_due_allocation",
         ("dispatch_planning", "request_repair|request_patch",

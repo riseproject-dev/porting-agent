@@ -47,7 +47,7 @@ class LedgerError(ValueError):
 # was taken.
 GENERIC_GUARDS = frozenset({
     lifecycle.ALWAYS, lifecycle.EXACT_REVISION, lifecycle.ANY_REVISION, lifecycle.NOT_PAUSED,
-    lifecycle.QUIESCENT, lifecycle.NOT_STALE, "a reason is given", "no open operation",
+    lifecycle.QUIESCENT, "a reason is given", "no open operation",
     "not terminal", "paused",
 })
 TRIGGERS = {
@@ -84,8 +84,8 @@ RECORDED_KINDS = {
         "contribution wait for a human, it is due for planning again; no human action is "
         "needed."),
     "record_clarification_recovered": (
-        "Returned the charges of rejections that folded a question of the agent for a human, "
-        "and the automatic refresh they used, and moved this contribution to the wait for the "
+        "Returned the charges of rejections that folded a question of the agent for a human "
+        "and moved this contribution to the wait for the "
         "answer: the pipeline once folded `needs_clarification` as a rejected proposal, so "
         "the question was never shown to a person and the repairs that followed could not "
         "change anything. The question is stored as evidence and posted on this issue."),
@@ -248,11 +248,10 @@ def _resolve_template(operation: str, disposition: str) -> str:
 def _provisioning_launch_guidance(details: dict) -> str:
     """What a human does once the launches of the planned provisioning
     operation are spent without a receipt: the operation stays open, and it
-    fences `park` and the stale resume until it is resolved. Once no open
-    operation is named (a resolution or a receipt closed it, or the re-plans
-    of the intent are spent), `park` applies. Only trusted values are named:
-    the operation id, the launch or re-plan count, and the stale limit; no
-    workflow log text."""
+    fences `park` until it is resolved. Once no open operation is named (a
+    resolution or a receipt closed it, or the re-plans of the intent are
+    spent), `park` applies. Only trusted values are named: the operation id
+    and the launch or re-plan count; no workflow log text."""
     operation = details.get("operation")
     named = isinstance(operation, str) and re.fullmatch(_OPERATION_ID, operation)
     runs = (f"the `Fork Provisioning {operation}` runs" if named
@@ -262,18 +261,14 @@ def _provisioning_launch_guidance(details: dict) -> str:
              and not isinstance(launches, bool) else
              f" after {replans} re-plans at this revision" if isinstance(replans, int)
              and not isinstance(replans, bool) else "")
-    days = details.get("stale_after_days")
-    limit = (f"{days} days" if isinstance(days, int) and not isinstance(days, bool)
-             else "`refresh.stale_after_days` days")
     text = (f"The provisioning operation got no receipt{spent}. Read {runs} of the control "
             "repository and correct the cause, then post `/upstreaming resume`.")
     if named:
-        text += (f" To park, or to resume after more than {limit}, first close the operation: "
+        text += (" To park, first close the operation: "
                  f"{_resolve_template(operation, 'not-launched')} when no run did anything, "
                  "`disposition=failed` when a run failed.")
     else:
-        # No open operation fences the wait: `park` applies, and `resume`
-        # also once the wait is stale.
+        # No open operation fences the wait: `park` applies.
         text += " To stop instead, post `/upstreaming park`."
     return text
 
@@ -684,8 +679,6 @@ def _table_command_lines(record: dict) -> list[str]:
             continue
         if paused and command not in engine.PAUSED_COMMANDS:
             continue
-        if command == lifecycle.RESUME and edge.verb == "resume_stale":
-            continue
         offered.append(command)
     head = _HEADS.get(state, lambda r: None)(record)
     lines = [_HEAD_TEMPLATES.get((state, c), _TEMPLATES[c]).format(
@@ -756,6 +749,12 @@ PENDING_ENTRIES = {
                            "Read why, then post {park} to stop here."),
     "repair_budget_exhausted": ("The agent could not fix the upstream PR in its tries.",
                                 "Fix it by hand on the PR, or post {park} to stop."),
+    # The same pending action in development: no plan is made again on its
+    # own, so a person says what to try next.
+    "development.repair_budget_exhausted": (
+        "The agent could not fix the failure in its tries.",
+        "Comment here on what to try next, then post {resume}. To have the plan made again, "
+        "post {refresh}. To stop, post {park}."),
     "answer_reviewer": ("A reviewer asked something the agent cannot answer.",
                         "Answer the reviewer on the upstream PR, then post {resume}."),
     "answer_question": ("The agent needs a decision before it can continue.",
@@ -1094,9 +1093,10 @@ def _entry(event: dict, record: dict) -> tuple[str, str, list[str], str | None]:
                 else f"To submit it upstream, post {_command(record, 'submit-upstream')}.",
                 [], submit_command(record["revision"], head) if valid else None)
     if target in engine.HUMAN_WAITS:
-        what, action = PENDING_ENTRIES.get(pending or "", (
-            WAIT_ENTRIES.get(target, "This contribution needs a person."),
-            "Fix the cause, then post {resume}, or {park} to stop."))
+        what, action = PENDING_ENTRIES.get(
+            f"{target.split('.')[0]}.{pending}", PENDING_ENTRIES.get(pending or "", (
+                WAIT_ENTRIES.get(target, "This contribution needs a person."),
+                "Fix the cause, then post {resume}, or {park} to stop.")))
         bullets = []
         asked = pending == "answer_question"
         if asked and not reminder:
@@ -1133,7 +1133,7 @@ def _entry(event: dict, record: dict) -> tuple[str, str, list[str], str | None]:
             bullets += _facts(details, record)
         operation = record.get("active_operation_id")
         if isinstance(operation, str) and re.fullmatch(_OPERATION_ID, operation):
-            bullets.append("An operation is still open. To park, or to resume after a long wait, first "
+            bullets.append("An operation is still open. To park, first "
                            f"close it: {_resolve_template(operation, 'not-launched')}.")
         return (_reminder(what) if reminder else what, _fill(action, record), bullets[:2], None)
     if target == "parked.idle":
