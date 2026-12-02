@@ -1,0 +1,29 @@
+{
+  "at": "2026-12-02T19:44:05.076429+00:00",
+  "cause": {
+    "id": "op-9b79007ccdb1b77aac9e8642",
+    "type": "tick"
+  },
+  "contribution_id": "linka-cloud--d2vm/7",
+  "details": {
+    "attempt": 1,
+    "charged": [
+      "operation_launch"
+    ],
+    "from_state": "development.waiting_ci",
+    "kind": "dev_pr_update",
+    "operation": "op-9b79007ccdb1b77aac9e8642",
+    "to_state": "development.waiting_ci",
+    "verb": "launch_development_pr"
+  },
+  "from": {},
+  "kind": "launch_development_pr",
+  "revision_bumped": false,
+  "run": {
+    "attempt": 1,
+    "id": 46955101857
+  },
+  "schema_version": 1,
+  "sequence": 44,
+  "to": {}
+}
