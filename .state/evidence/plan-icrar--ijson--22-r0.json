@@ -1,0 +1,986 @@
+{
+  "collected_at": "2026-12-02T18:21:01.874942+00:00",
+  "contribution_id": "icrar--ijson/22",
+  "data": {
+    "ci": {
+      "workflows": [
+        {
+          "actions": [
+            {
+              "name": "actions/checkout",
+              "version": "v7"
+            },
+            {
+              "name": "astral-sh/setup-uv",
+              "sha": "1db35dd8eee11c5894872e0b383ae6c406cf738d",
+              "version": "v10.4.0"
+            },
+            {
+              "name": "pypa/cibuildwheel",
+              "version": "v4.3.5"
+            },
+            {
+              "name": "actions/upload-artifact",
+              "version": "v7"
+            },
+            {
+              "name": "actions/upload-artifact/merge",
+              "version": "v7"
+            },
+            {
+              "name": "actions/download-artifact",
+              "version": "v8"
+            },
+            {
+              "name": "pypa/gh-action-pypi-publish",
+              "version": "master"
+            }
+          ],
+          "matrix_change_lines": 0,
+          "origin": "hand_written",
+          "path": ".github/workflows/deploy-to-pypi.yml",
+          "runners": [
+            {
+              "custom": false,
+              "label": "ubuntu-latest"
+            },
+            {
+              "custom": false,
+              "label": "ubuntu-24.04"
+            },
+            {
+              "custom": false,
+              "label": "ubuntu-24.04-arm"
+            },
+            {
+              "custom": true,
+              "label": "ubuntu-24.04-riscv"
+            },
+            {
+              "custom": false,
+              "label": "macos-15"
+            },
+            {
+              "custom": false,
+              "label": "windows-2025"
+            },
+            {
+              "custom": false,
+              "label": "windows-11-arm"
+            }
+          ],
+          "toolchain_setup": [
+            "astral-sh/setup-uv",
+            "pypa/cibuildwheel (build[uv] frontend)"
+          ]
+        },
+        {
+          "actions": [
+            {
+              "name": "actions/checkout",
+              "version": "v7"
+            },
+            {
+              "name": "astral-sh/setup-uv",
+              "sha": "1db35dd8eee11c5894872e0b383ae6c406cf738d",
+              "version": "v10.4.0"
+            }
+          ],
+          "matrix_change_lines": 0,
+          "origin": "hand_written",
+          "path": ".github/workflows/fast-built-and-test.yml",
+          "runners": [
+            {
+              "custom": false,
+              "label": "ubuntu-latest"
+            },
+            {
+              "custom": false,
+              "label": "ubuntu-24.04-arm"
+            },
+            {
+              "custom": true,
+              "label": "ubuntu-24.04-riscv"
+            },
+            {
+              "custom": false,
+              "label": "windows-2025"
+            },
+            {
+              "custom": false,
+              "label": "macos-15"
+            }
+          ],
+          "toolchain_setup": [
+            "astral-sh/setup-uv"
+          ]
+        },
+        {
+          "actions": [
+            {
+              "name": "actions/checkout",
+              "version": "v7"
+            },
+            {
+              "name": "astral-sh/setup-uv",
+              "sha": "1db35dd8eee11c5894872e0b383ae6c406cf738d",
+              "version": "v10.4.0"
+            }
+          ],
+          "matrix_change_lines": 0,
+          "origin": "hand_written",
+          "path": ".github/workflows/memleak-tests.yml",
+          "runners": [
+            {
+              "custom": false,
+              "label": "ubuntu-latest"
+            },
+            {
+              "custom": false,
+              "label": "macos-15"
+            }
+          ],
+          "toolchain_setup": [
+            "astral-sh/setup-uv"
+          ]
+        }
+      ]
+    },
+    "contribution_guidelines": {
+      "commit_conventions": {
+        "examples": [
+          "workflows: deploy-to-pypi: add riscv64 build",
+          "workflows: fast-built-and-test: add riscv64 build",
+          "workflows: deploy-to-pypi.yml: use prebuilt uv with cibuildwheel",
+          "Add support for building and releasing ijson for Windows ARM64",
+          "Bump macOS runner on GHA",
+          "Use Python 3.14.5+ for memory leak tests",
+          "Move cibuildwheel configuration to pyproject.toml"
+        ],
+        "observations": "Titles are short, imperative and usually capitalized ('Bump macOS runner on GHA', 'Always release buffer in yajl2_c's reading generator'); a lower-case scope prefix is used by some contributors ('workflows: ...', 'python backend: ...') and accepted but not required. Most commits have a body explaining why; bodies wrap at about 72 columns except generated dependency-update text. A Signed-off-by trailer is customary (77 percent of the sample, including the maintainer's own commits and all commits of the riscv64 pull requests) but no document requires it and commits without it are merged. History is linear: the maintainer rebases or cherry-picks, so each commit should stand alone and build. Issue or pull request numbers appear in CHANGELOG entries rather than in commit titles. One logical change per commit and per pull request (PR 182 was asked to be split).",
+        "rules": {
+          "body_line_max_length": null,
+          "body_required": false,
+          "max_commits": null,
+          "signed_off_by_required": false,
+          "title_capitalization": "any",
+          "title_max_length": null,
+          "title_prefix_required": false,
+          "title_prefixes": [
+            "workflows:"
+          ],
+          "title_trailing_period": "forbidden"
+        },
+        "sample": {
+          "commits": 150,
+          "range": "339c13c..f7bacc7 on master (the last 150 non-merge commits, 2024-09-21 to 2026-12-02), including the commits of PRs 168, 182, 191 and 203 on .github/workflows"
+        },
+        "sources": [
+          {
+            "finding": "Measured with git log --no-merges -n 150 on master at f7bacc7 (back to 339c13c, 2024-09-21): no merge commits in the range; 115 of 150 commits carry Signed-off-by; 136 have a body; 130 titles start with an upper-case letter and 19 with a lower-case one; 1 title ends with a period; 7 titles use a scope prefix.",
+            "url": "https://github.com/ICRAR/ijson/commits/f7bacc7d5aac9fd98e839231a487413dc7691418"
+          },
+          {
+            "finding": "Commit of PR 182 on .github/workflows/deploy-to-pypi.yml: title 'workflows: deploy-to-pypi: add riscv64 build', a wrapped explanatory body and a Signed-off-by trailer.",
+            "url": "https://github.com/ICRAR/ijson/commit/e363884af5d701cab2d3f5b07cadee5510aff41c"
+          },
+          {
+            "finding": "Commit of PR 182 on .github/workflows/fast-built-and-test.yml: scope-prefixed title, body with a bullet list of the riscv64-only settings and their reasons, Signed-off-by trailer.",
+            "url": "https://github.com/ICRAR/ijson/commit/433d67647c1ec7670eb8118e940baf9ad618e8ec"
+          },
+          {
+            "finding": "rtobar: cherry-picks instead of merging 'to keep a linear history and avoid having empty commits'.",
+            "url": "https://github.com/ICRAR/ijson/pull/36#issuecomment-711107111"
+          }
+        ],
+        "title_lengths": {
+          "max": 100,
+          "median": 44,
+          "p90": 54
+        }
+      },
+      "contributing": {
+        "documents": [],
+        "instructions": [],
+        "searched": [
+          "CONTRIBUTING.md",
+          "CONTRIBUTING.rst",
+          ".github/CONTRIBUTING.md",
+          ".github/CONTRIBUTING.rst",
+          "docs/contributing* (no docs directory exists)",
+          "DEVELOPMENT.md",
+          "README.rst (developer and contribution sections)",
+          "notes/design_notes.rst"
+        ],
+        "sources": [
+          {
+            "finding": "Root listing shows no CONTRIBUTING or DEVELOPMENT file and no docs directory.",
+            "url": "https://github.com/ICRAR/ijson/tree/f7bacc7d5aac9fd98e839231a487413dc7691418"
+          },
+          {
+            "finding": ".github has no CONTRIBUTING file.",
+            "url": "https://github.com/ICRAR/ijson/tree/f7bacc7d5aac9fd98e839231a487413dc7691418/.github"
+          },
+          {
+            "finding": "The README has no contributing or development section; it documents usage, backends, FAQ and acknowledgements only.",
+            "url": "https://github.com/ICRAR/ijson/blob/f7bacc7d5aac9fd98e839231a487413dc7691418/README.rst"
+          },
+          {
+            "finding": "[tool.tox] defines the local test entry points (pytest -v with test-requirements.txt, a memleaks environment, a readme check), the only developer instructions in the repository.",
+            "url": "https://github.com/ICRAR/ijson/blob/f7bacc7d5aac9fd98e839231a487413dc7691418/pyproject.toml"
+          }
+        ],
+        "status": "none_found"
+      },
+      "pull_request_template": {
+        "searched": [
+          "PULL_REQUEST_TEMPLATE.md",
+          "pull_request_template.md",
+          ".github/PULL_REQUEST_TEMPLATE.md",
+          ".github/pull_request_template.md",
+          ".github/PULL_REQUEST_TEMPLATE/",
+          "docs/PULL_REQUEST_TEMPLATE.md",
+          "docs/pull_request_template.md"
+        ],
+        "sources": [
+          {
+            "finding": "Root listing: .coveragerc, .github, .gitignore, .gitmodules, CHANGELOG.md, LICENSE.txt, MANIFEST.in, README.rst, cextern, notes, pyproject.toml, pytest.ini, setup.py, src, test-requirements.txt, tests. No pull request template and no docs directory.",
+            "url": "https://github.com/ICRAR/ijson/tree/f7bacc7d5aac9fd98e839231a487413dc7691418"
+          },
+          {
+            "finding": ".github contains only ISSUE_TEMPLATE, dependabot.yml, tools and workflows; no pull request template file or PULL_REQUEST_TEMPLATE directory.",
+            "url": "https://github.com/ICRAR/ijson/tree/f7bacc7d5aac9fd98e839231a487413dc7691418/.github"
+          }
+        ],
+        "status": "none_found",
+        "templates": []
+      },
+      "reviewers": {
+        "expectations": [
+          "Keep each pull request to one change; split unrelated tooling migrations into their own pull request.",
+          "Scope architecture-specific environment variables to the jobs of that architecture, never workflow-wide.",
+          "Avoid runner-specific workarounds; when one is needed, comment the reason in the workflow so it can be removed later.",
+          "Show a passing run of the changed workflows on a fork and wait for all upstream CI jobs to pass; the maintainer merges only on green.",
+          "Watch job duration on riscv64 runners; hours-long jobs are not acceptable.",
+          "Verify the produced wheels are usable (tests run inside cibuildwheel; the maintainer also asks contributors to try them)."
+        ],
+        "paths": [
+          {
+            "codeowners": [],
+            "path": ".github/workflows/*",
+            "reviewers": [
+              {
+                "expectations": "One change per pull request; settings for one architecture scoped to that architecture's jobs rather than workflow-wide; as few runner-specific workarounds as possible, each with a comment saying why; all CI jobs green before merge; job durations kept tolerable; evidence of a test run on the contributor's fork; the produced wheels tried out.",
+                "login": "rtobar",
+                "review_urls": [
+                  "https://github.com/ICRAR/ijson/pull/182#pullrequestreview-5640770793",
+                  "https://github.com/ICRAR/ijson/pull/182#discussion_r4369090780",
+                  "https://github.com/ICRAR/ijson/pull/182#discussion_r4470640716",
+                  "https://github.com/ICRAR/ijson/pull/182#issuecomment-6896475646",
+                  "https://github.com/ICRAR/ijson/pull/203#issuecomment-7181273827",
+                  "https://github.com/ICRAR/ijson/pull/168#issuecomment-4175718957"
+                ],
+                "role": "Sole maintainer; reviews and merges every workflow change"
+              }
+            ]
+          },
+          {
+            "codeowners": [],
+            "path": "pyproject.toml",
+            "reviewers": [
+              {
+                "expectations": "cibuildwheel configuration lives in pyproject.toml; architecture-specific environment goes in a [[tool.cibuildwheel.overrides]] block with a comment; changes to the build path must leave the generated wheels and sdist unchanged.",
+                "login": "rtobar",
+                "review_urls": [
+                  "https://github.com/ICRAR/ijson/pull/182#pullrequestreview-5772424786",
+                  "https://github.com/ICRAR/ijson/pull/191#issuecomment-6285643609"
+                ],
+                "role": "Sole maintainer; reviews and merges packaging and cibuildwheel configuration"
+              }
+            ]
+          }
+        ],
+        "searched": [
+          "CODEOWNERS",
+          ".github/CODEOWNERS",
+          "docs/CODEOWNERS (no docs directory)",
+          "reviews and review threads of pull requests 168, 182, 191 and 203, which changed .github/workflows/* and pyproject.toml",
+          "git log --format=%cn -n150 for committers"
+        ],
+        "sources": [
+          {
+            "finding": "No CODEOWNERS file in the root or in .github; the repository has no docs directory.",
+            "url": "https://github.com/ICRAR/ijson/tree/f7bacc7d5aac9fd98e839231a487413dc7691418/.github"
+          },
+          {
+            "finding": "rtobar reviewed and merged the riscv64 workflow and pyproject.toml changes; see the review threads cited under paths.",
+            "url": "https://github.com/ICRAR/ijson/pull/182"
+          },
+          {
+            "finding": "rtobar merged the follow-up after CI was green again and checked the job duration.",
+            "url": "https://github.com/ICRAR/ijson/pull/203"
+          },
+          {
+            "finding": "rtobar compared the generated wheels and sdist before and after the change and found no differences before merging.",
+            "url": "https://github.com/ICRAR/ijson/pull/191"
+          },
+          {
+            "finding": "rtobar merged the Windows ARM64 row the same day and asked the author to try the produced wheels.",
+            "url": "https://github.com/ICRAR/ijson/pull/168"
+          }
+        ],
+        "status": "found"
+      },
+      "series_requirements": []
+    },
+    "contribution_id": "icrar--ijson/22",
+    "dependency_graph": {
+      "assessment": "The graph resolves ijson to the PyPI package identity node and records no dependency edge for it at the identity or at any version node (directlyDependsOn, hasDependency and the transitive closure all return no rows). That agrees with the checkout: pyproject.toml declares no runtime dependency. The graph does not model the build requirement (setuptools>=77.0 in [build-system]), the test requirements (pytest, and cffi below Python 3.13, in test-requirements.txt), or the vendored C library (the cextern/yajl submodule from rtobar/yajl, built with cmake by .github/tools/install_yajl.sh in the Linux cibuildwheel containers); these are omissions of the graph, taken from the checkout instead, not evidence that they do not exist. The graph holds no upstreamRepository edge for ijson either. Reverse edges: 37 package versions directly depend on ijson (for example matrix-synapse, skypilot, airbyte-cdk, acryl-datahub, inspect-ai, vllm, label-studio, frictionless), which is why a riscv64 wheel on PyPI matters downstream. Binary files by architecture are x86_64 759, i686 361 and aarch64 316, and none for riscv64, which matches PyPI (ijson 3.6.0 has no riscv64 wheel). The Ubuntu resolute nodes show python3-ijson 3.4.0-1build1, libyajl2 and libyajl-dev 2.1.0-5.1 built for riscv64, so the system yajl path used by a non-embedded build exists on riscv64. Runtime, build, test and optional dependencies cannot be told apart from graph data because it holds no edges; the split above comes from pyproject.toml, test-requirements.txt and setup.py.",
+      "canonical_project": "https://packagegraph.github.io/d/pkg/pypi/index/any/ijson",
+      "query": {
+        "dependency_records": "SELECT ?d ?type ?target WHERE { <https://packagegraph.github.io/d/pkg/pypi/index/any/ijson> <https://purl.org/packagegraph/ontology/core#hasDependency> ?d . OPTIONAL{?d <https://purl.org/packagegraph/ontology/core#dependencyType> ?type} OPTIONAL{?d <https://purl.org/packagegraph/ontology/core#dependencyTarget> ?target} } LIMIT 100",
+        "direct_dependencies": "SELECT DISTINCT ?o WHERE { <https://packagegraph.github.io/d/pkg/pypi/index/any/ijson> <https://purl.org/packagegraph/ontology/core#directlyDependsOn> ?o } LIMIT 100",
+        "distribution_packages": "SELECT DISTINCT ?s ?n WHERE { ?s <https://purl.org/packagegraph/ontology/core#packageName> ?n . FILTER(?n IN (\"python3-ijson\",\"libyajl2\",\"libyajl-dev\",\"yajl\")) } LIMIT 20",
+        "files_by_architecture": "SELECT ?a (COUNT(?f) AS ?n) WHERE { ?f <https://purl.org/packagegraph/ontology/core#isVersionOf> <https://packagegraph.github.io/d/pkg/pypi/index/any/ijson> ; <https://purl.org/packagegraph/ontology/core#targetArchitecture> ?a } GROUP BY ?a",
+        "package_properties": "SELECT ?p ?o WHERE { <https://packagegraph.github.io/d/pkg/pypi/index/any/ijson> ?p ?o . FILTER(?p NOT IN (<https://purl.org/packagegraph/ontology/core#hasVersion>, <https://purl.org/packagegraph/ontology/core#hasPackage>)) } LIMIT 60",
+        "resolve": "SELECT ?s ?p ?o WHERE { ?s ?p ?o . FILTER(CONTAINS(LCASE(STR(?s)), \"ijson\")) } LIMIT 100",
+        "reverse_dependencies": "SELECT DISTINCT ?s WHERE { ?s <https://purl.org/packagegraph/ontology/core#directlyDependsOn> <https://packagegraph.github.io/d/pkg/pypi/index/any/ijson> } LIMIT 300",
+        "reverse_dependency_count": "SELECT (COUNT(DISTINCT ?s) AS ?n) WHERE { ?s <https://purl.org/packagegraph/ontology/core#directlyDependsOn> <https://packagegraph.github.io/d/pkg/pypi/index/any/ijson> }",
+        "riscv64_files": "SELECT ?f WHERE { ?f <https://purl.org/packagegraph/ontology/core#isVersionOf> <https://packagegraph.github.io/d/pkg/pypi/index/any/ijson> ; <https://purl.org/packagegraph/ontology/core#targetArchitecture> ?a . FILTER(CONTAINS(STR(?a),\"riscv\")) } LIMIT 50",
+        "transitive_dependencies": "SELECT DISTINCT ?o WHERE { <https://packagegraph.github.io/d/pkg/pypi/index/any/ijson> <https://purl.org/packagegraph/ontology/core#directlyDependsOn>+ ?o } LIMIT 200",
+        "version_3_6_0": "SELECT ?p ?o WHERE { <https://packagegraph.github.io/d/pkg/pypi/index/any/ijson/3.6.0> ?p ?o . FILTER(?p != <https://purl.org/packagegraph/ontology/core#producedBinary>) } LIMIT 40",
+        "version_level_dependencies": "SELECT DISTINCT ?v ?p ?o WHERE { ?v <https://purl.org/packagegraph/ontology/core#isVersionOf> <https://packagegraph.github.io/d/pkg/pypi/index/any/ijson> ; ?p ?o . FILTER(?p IN (<https://purl.org/packagegraph/ontology/core#directlyDependsOn>, <https://purl.org/packagegraph/ontology/core#hasDependency>, <https://purl.org/packagegraph/ontology/core#upstreamRepository>)) } LIMIT 40"
+      },
+      "result": {
+        "dependency_records": [],
+        "direct_dependencies": [],
+        "distribution_packages": [
+          "https://packagegraph.github.io/d/pkg/debian/resolute/riscv64/python3-ijson/3.4.0-1build1",
+          "https://packagegraph.github.io/d/pkg/debian/resolute/arm64/python3-ijson/3.4.0-1build1",
+          "https://packagegraph.github.io/d/pkg/debian/resolute/amd64/python3-ijson/3.4.0-1build1",
+          "https://packagegraph.github.io/d/pkg/debian/resolute/riscv64/libyajl2/2.1.0-5.1",
+          "https://packagegraph.github.io/d/pkg/debian/resolute/riscv64/libyajl-dev/2.1.0-5.1",
+          "https://packagegraph.github.io/d/pkg/debian/resolute/arm64/libyajl2/2.1.0-5.1",
+          "https://packagegraph.github.io/d/pkg/debian/resolute/amd64/libyajl2/2.1.0-5.1",
+          "https://packagegraph.github.io/d/pkg/debian/resolute/arm64/libyajl-dev/2.1.0-5.1",
+          "https://packagegraph.github.io/d/pkg/debian/resolute/amd64/libyajl-dev/2.1.0-5.1",
+          "https://packagegraph.github.io/d/src/debian/resolute/yajl/2.1.0-5.1"
+        ],
+        "files_by_architecture": {
+          "aarch64": 316,
+          "i686": 361,
+          "x86_64": 759
+        },
+        "package_properties": {
+          "identityName": "ijson",
+          "isDirectDependencyOf_count": 37,
+          "label": "ijson Package Identity",
+          "type": "https://purl.org/packagegraph/ontology/core#PackageIdentity"
+        },
+        "reverse_dependencies": [
+          "https://packagegraph.github.io/d/pkg/pypi/index/any/matrix-synapse/1.166.0",
+          "https://packagegraph.github.io/d/pkg/pypi/index/any/spider-client/0.1.93",
+          "https://packagegraph.github.io/d/pkg/pypi/index/any/ir-datasets/0.6.3",
+          "https://packagegraph.github.io/d/pkg/pypi/index/any/skypilot/0.14.3",
+          "https://packagegraph.github.io/d/pkg/pypi/index/any/galaxy/26.1.2",
+          "https://packagegraph.github.io/d/pkg/pypi/index/any/pantsbuild-pants/2.17.1",
+          "https://packagegraph.github.io/d/pkg/pypi/index/any/pysnow/0.7.17",
+          "https://packagegraph.github.io/d/pkg/pypi/index/any/label-studio/1.23.2",
+          "https://packagegraph.github.io/d/pkg/pypi/index/any/atomate2/0.1.7",
+          "https://packagegraph.github.io/d/pkg/pypi/index/any/thriftpy2/0.7.2",
+          "https://packagegraph.github.io/d/pkg/pypi/index/any/ndex2/3.12.0",
+          "https://packagegraph.github.io/d/pkg/pypi/index/any/unstructured-ingest/1.12.11",
+          "https://packagegraph.github.io/d/pkg/pypi/index/any/port-ocean/0.65.1",
+          "https://packagegraph.github.io/d/pkg/pypi/index/any/vllm-tpu/0.34.0",
+          "https://packagegraph.github.io/d/pkg/pypi/index/any/skypilot-nightly/1.0.0.dev20261202",
+          "https://packagegraph.github.io/d/pkg/pypi/index/any/codecov-cli/11.3.2",
+          "https://packagegraph.github.io/d/pkg/pypi/index/any/openmetadata-ingestion/2.1.1.0",
+          "https://packagegraph.github.io/d/pkg/pypi/index/any/vllm/0.34.0",
+          "https://packagegraph.github.io/d/pkg/pypi/index/any/frictionless/5.21.0",
+          "https://packagegraph.github.io/d/pkg/pypi/index/any/vllm-cpu/0.34.0",
+          "https://packagegraph.github.io/d/pkg/pypi/index/any/kwcoco/0.9.1",
+          "https://packagegraph.github.io/d/pkg/pypi/index/any/inspect-ai/0.3.294",
+          "https://packagegraph.github.io/d/pkg/pypi/index/any/datalab-python-sdk/0.15.0",
+          "https://packagegraph.github.io/d/pkg/pypi/index/any/tabulator/1.53.5",
+          "https://packagegraph.github.io/d/pkg/pypi/index/any/dataflows-tabulator/1.54.3",
+          "https://packagegraph.github.io/d/pkg/pypi/index/any/airbyte-cdk/7.49.0",
+          "https://packagegraph.github.io/d/pkg/pypi/index/any/statsig/0.72.1",
+          "https://packagegraph.github.io/d/pkg/pypi/index/any/aiopenapi3/0.11.0",
+          "https://packagegraph.github.io/d/pkg/pypi/index/any/hdx-python-utilities/4.2.8",
+          "https://packagegraph.github.io/d/pkg/pypi/index/any/tm1py/2.6.0",
+          "https://packagegraph.github.io/d/pkg/pypi/index/any/sqlalchemy-drill/1.1.10",
+          "https://packagegraph.github.io/d/pkg/pypi/index/any/qianfan/0.4.12.3",
+          "https://packagegraph.github.io/d/pkg/pypi/index/any/azure-kusto-data/6.0.6",
+          "https://packagegraph.github.io/d/pkg/pypi/index/any/inspect-scout/0.7.0",
+          "https://packagegraph.github.io/d/pkg/pypi/index/any/label-studio-sdk/2.1.6",
+          "https://packagegraph.github.io/d/pkg/pypi/index/any/galaxy-data/26.1.2",
+          "https://packagegraph.github.io/d/pkg/pypi/index/any/acryl-datahub/1.9.0.2"
+        ],
+        "reverse_dependency_count": 37,
+        "riscv64_files": [],
+        "transitive_dependencies": [],
+        "version_3_6_0": {
+          "description": "Iterative JSON parser with standard Python iterator interfaces",
+          "packageName": "ijson",
+          "partOfDistribution": "https://packagegraph.github.io/d/distro/pypi",
+          "requiresPython": ">=3.10",
+          "yanked": "false"
+        },
+        "version_level_dependencies": []
+      },
+      "success": true,
+      "tool": "project_graph_query"
+    },
+    "ecosystem_report": {
+      "status": "absent"
+    },
+    "expected_revision": 0,
+    "highlights": [
+      "ijson is a streaming JSON parser for Python with a C extension over yajl, released on PyPI by one maintainer.",
+      "Upstream master already builds and tests riscv64 wheels on RISE native runners (PRs 182 and 203, merged November 2026).",
+      "PyPI's latest release 3.6.0 predates that work and has no riscv64 wheel; the next tag will publish them.",
+      "Decision: park. No repository file needs a riscv64 change; only a maintainer release is missing.",
+      "Next: close this contribution once a release after 3.6.0 with riscv64 wheels is on PyPI."
+    ],
+    "history": [
+      {
+        "decision": "Merged 2026-11-12 by rtobar (commits e363884 and 433d676) after the uv migration was split out, the RISE index settings were scoped to riscv64 jobs, and the RISE runners app was enabled for the repository. Adds native riscv64 wheel builds and fast tests on ubuntu-24.04-riscv.",
+        "outcome": "accepted",
+        "review_urls": [
+          "https://github.com/ICRAR/ijson/pull/182#pullrequestreview-5640770793",
+          "https://github.com/ICRAR/ijson/pull/182#pullrequestreview-5772424786",
+          "https://github.com/ICRAR/ijson/pull/182#pullrequestreview-5780640318",
+          "https://github.com/ICRAR/ijson/pull/182#discussion_r4470640716"
+        ],
+        "reviewers": [
+          "rtobar"
+        ],
+        "url": "https://github.com/ICRAR/ijson/pull/182"
+      },
+      {
+        "decision": "Merged 2026-11-26 by rtobar. Installs a prebuilt uv with setup-uv before cibuildwheel so the riscv64 wheel job no longer compiles uv from source; the job went from about 4 hours to about 35 minutes.",
+        "outcome": "accepted",
+        "review_urls": [
+          "https://github.com/ICRAR/ijson/pull/203#issuecomment-7181273827"
+        ],
+        "reviewers": [
+          "rtobar"
+        ],
+        "url": "https://github.com/ICRAR/ijson/pull/203"
+      },
+      {
+        "decision": "Merged 2026-10-20 by rtobar. The uv migration that was first part of the riscv64 pull request, split out at the maintainer's request so that each pull request carries one change; a prerequisite of the riscv64 work as merged.",
+        "outcome": "accepted",
+        "review_urls": [
+          "https://github.com/ICRAR/ijson/pull/191#issuecomment-6285643609",
+          "https://github.com/ICRAR/ijson/pull/182#issuecomment-6256581875"
+        ],
+        "reviewers": [
+          "rtobar"
+        ],
+        "url": "https://github.com/ICRAR/ijson/pull/191"
+      },
+      {
+        "decision": "Sibling project of the same maintainer: riscv64 wheels on RISE runners merged 2026-09-11 and released two days later; rtobar there invited the same contribution for ijson, which became PR 182.",
+        "outcome": "accepted",
+        "review_urls": [
+          "https://github.com/ICRAR/crc32c/pull/92#issuecomment-5628504479",
+          "https://github.com/ICRAR/crc32c/pull/92#issuecomment-5650005066"
+        ],
+        "reviewers": [
+          "rtobar"
+        ],
+        "url": "https://github.com/ICRAR/crc32c/pull/92"
+      }
+    ],
+    "maintainers": [
+      {
+        "name": "Rodrigo Tobar (rtobar)",
+        "role": "Sole maintainer, reviewer, committer and release owner since the 2019 hand-over: first author in pyproject.toml, committer of every non-dependency commit in the last 150, reviewer and merger of every pull request read, and the person who tags releases and owns the PyPI upload secret.",
+        "sources": [
+          "https://github.com/ICRAR/ijson/blob/f7bacc7d5aac9fd98e839231a487413dc7691418/pyproject.toml",
+          "https://github.com/ICRAR/ijson/blob/f7bacc7d5aac9fd98e839231a487413dc7691418/README.rst",
+          "https://github.com/ICRAR/ijson/pull/182",
+          "https://github.com/ICRAR/ijson/issues/185",
+          "https://github.com/ICRAR/ijson/issues/3"
+        ]
+      },
+      {
+        "name": "Trevor Gamblin (threexc)",
+        "role": "Outside contributor working on behalf of RISE; author of the merged riscv64 pull requests 182, 191 and 203. Not a maintainer.",
+        "sources": [
+          "https://github.com/ICRAR/ijson/pull/182",
+          "https://github.com/ICRAR/ijson/pull/203"
+        ]
+      },
+      {
+        "name": "Ivan Sagalaev",
+        "role": "Original author, listed in pyproject.toml; handed over maintenance and PyPI ownership in 2019 and is no longer active in the project.",
+        "sources": [
+          "https://github.com/ICRAR/ijson/blob/f7bacc7d5aac9fd98e839231a487413dc7691418/README.rst"
+        ]
+      }
+    ],
+    "project": {
+      "build_and_test": "Build: 'uv pip install .' (setuptools.build_meta, setup.py compiles ijson.backends._yajl2 against a system yajl or, with IJSON_EMBED_YAJL=1, the cextern/yajl submodule). Wheels: pypa/cibuildwheel@v4.3.5 in the build_wheels job of .github/workflows/deploy-to-pypi.yml, which builds yajl with .github/tools/install_yajl.sh and runs 'pytest -vv {project}/tests' in each wheel. Tests: 'pytest -vv' and 'pytest --doctest-modules --doctest-ignore-import-errors src' in the fast_tests job of fast-built-and-test.yml; 'pytest --memleaks-only -v' in memleak-tests.yml; tox environments in pyproject.toml for local runs.",
+      "build_systems": [
+        "setuptools",
+        "cibuildwheel",
+        "uv",
+        "cmake (vendored yajl)"
+      ],
+      "languages": [
+        "Python",
+        "C"
+      ],
+      "release_channels": [
+        {
+          "evidence": "Latest release 3.6.0 (2026-10-12): 102 wheels for x86_64, i686, aarch64, macOS and Windows plus an sdist; no file of any release has riscv64 in its name. master builds riscv64 wheels since 2026-11-12 and will publish them on the next v* tag.",
+          "kind": "pypi",
+          "name": "ijson",
+          "riscv64": "absent",
+          "url": "https://pypi.org/project/ijson/"
+        },
+        {
+          "evidence": "Not an upstream channel: ijson-3.5.1 wheels for cp312, cp313, cp314 and cp314t tagged manylinux_2_31_riscv64.manylinux_2_39_riscv64, built downstream by riseproject-dev/python-wheels.",
+          "kind": "other",
+          "name": "RISE Python wheel index (third party)",
+          "riscv64": "published",
+          "url": "https://pypi.riseproject.dev/simple/ijson/"
+        },
+        {
+          "evidence": "Not an upstream channel: py3-ijson 3.5.0-r0 for riscv64 in Alpine edge community. Ubuntu resolute also has python3-ijson 3.4.0-1build1 for riscv64 per the project graph.",
+          "kind": "distribution_package",
+          "name": "Alpine py3-ijson (third party)",
+          "riscv64": "published",
+          "url": "https://pkgs.alpinelinux.org/package/edge/community/riscv64/py3-ijson"
+        }
+      ],
+      "riscv64_toolchain": "CPython 3.10 to 3.15 for linux/riscv64 is installed by uv (astral-sh/setup-uv) on the RISE ubuntu-24.04-riscv runners, and manylinux_2_39_riscv64 and musllinux riscv64 images are supported by cibuildwheel 4.3.5. The runner's default gcc-13 rejects -mno-omit-leaf-frame-pointer used by Python 3.15 builds on riscv64, so the fast test job sets CC=gcc-14; the manylinux image ships gcc 14. The C code needs nothing architecture-specific. All riscv64 jobs pass at f7bacc7."
+    },
+    "proposal": {
+      "admission_class": null,
+      "allowed_paths": [],
+      "architecture_precedent": "Dedicated native runner rows per Linux architecture (ubuntu-24.04 for x86_64 and i686, ubuntu-24.04-arm for aarch64), not a shared ubuntu-latest host with QEMU. riscv64 already follows it with ubuntu-24.04-riscv (RISE runners), as Windows ARM64 did with windows-11-arm in PR 168.",
+      "build_and_dependencies": "setuptools>=77.0 build backend with one C extension (ijson.backends._yajl2) linked against yajl 2: a system libyajl when present, or the vendored cextern/yajl submodule when IJSON_EMBED_YAJL=1; Linux wheel builds compile the submodule with cmake in the manylinux and musllinux containers. No runtime dependency. Test dependencies: pytest (pure Python on PyPI) and cffi for Python below 3.13. cffi 2.1.1 has no riscv64 wheel on public PyPI; the RISE index has cffi 2.0.0 for cp310, cp311 and cp312 and cffi 2.1.x for cp312 and newer. Upstream resolves with uv, so the merged configuration sets UV_EXTRA_INDEX_URL=https://pypi.riseproject.dev/simple/ and UV_INDEX_STRATEGY=unsafe-best-match in the riscv64 step of fast-built-and-test.yml and in the *linux_riscv64 cibuildwheel override of pyproject.toml (pip's PIP_EXTRA_INDEX_URL and PIP_PREFER_BINARY do not apply because no pip resolution remains). uv itself has riscv64 wheels on PyPI (uv-0.13.12-py3-none-manylinux_2_31_riscv64.whl) and is installed by astral-sh/setup-uv.",
+      "contribution_rules": "No CONTRIBUTING, CLA, DCO document, CODEOWNERS or pull request template. Practice: one change per pull request, linear history (the maintainer rebases or cherry-picks), most commits carry a Signed-off-by trailer, short imperative titles.",
+      "decision": "park",
+      "existing_riscv64_work": "PR 182 and PR 203 (merged), with PR 191 as their prerequisite; crc32c PR 92 as the sibling precedent. Nothing open, nothing rejected.",
+      "fork_guards": "None. No job is conditioned on github.repository; the only condition is startsWith(github.event.ref, 'refs/tags/v') on upload_pypi, which also needs the pypi_password secret. On a fork the riscv64 rows queue forever unless the RISE runners app is installed.",
+      "options": "1. Park and close once a release with riscv64 wheels is on PyPI (recommended). 2. A human may ask the maintainer for a release, as users did in issues 111 and 185; this pipeline does not ask upstream. 3. If an owner wants further work regardless (for example a riscv64 row in memleak-tests.yml), restart with class configuration_integration and path .github/workflows/*.",
+      "path_coverage": [
+        {
+          "area": "build",
+          "assessment": "No change needed. .github/workflows/deploy-to-pypi.yml already has ARCHS_LINUX_RISCV_BASE and ARCHS_LINUX_RISCV_FULL set to [\"riscv64\"] and the (ubuntu-24.04-riscv, ARCHS_LINUX_RISCV) row; pyproject.toml already has the *linux_riscv64 cibuildwheel override; .github/tools/install_yajl.sh builds yajl with cmake for any Linux architecture; setup.py has no architecture switch. The riscv64 wheel job succeeded at f7bacc7.",
+          "paths": []
+        },
+        {
+          "area": "test",
+          "assessment": "No change needed. .github/workflows/fast-built-and-test.yml already runs ubuntu-24.04-riscv for Python 3.10 to 3.15 and all six jobs pass at f7bacc7; cibuildwheel runs pytest in every riscv64 wheel. .github/workflows/memleak-tests.yml has no per-architecture rows (ubuntu-latest and macos-15 only), so there is no precedent for a riscv64 row. tests/ and test-requirements.txt are architecture-neutral.",
+          "paths": []
+        },
+        {
+          "area": "release",
+          "assessment": "No change needed. The upload_pypi job of deploy-to-pypi.yml publishes the merged artifacts of every build_wheels row, including riscv64, on any v* tag. The only missing step is the maintainer pushing a tag after v3.6.0; there is no separate release repository or release script.",
+          "paths": []
+        },
+        {
+          "area": "packaging",
+          "assessment": "No change needed. pyproject.toml metadata and classifiers are architecture-neutral, MANIFEST.in ships the patched yajl sources in the sdist, and the cibuildwheel configuration selects no architecture itself (CIBW_ARCHS comes from the workflow matrix, which includes riscv64).",
+          "paths": []
+        },
+        {
+          "area": "documentation",
+          "assessment": "No change needed. README.rst says wheels are provided for 'major platforms' without listing architectures, and CHANGELOG.md has not recorded wheel platform additions since 2020 (none for Windows ARM64 in 2026). No support matrix exists to update.",
+          "paths": []
+        },
+        {
+          "area": "native_sources",
+          "assessment": "No change needed. The C extension in src/ijson/backends/ext/_yajl2 and the vendored yajl in cextern/yajl are portable C with no assembly, intrinsics or architecture tables (a grep for riscv, aarch64, x86 and arm macros and asm in src and setup.py finds nothing), and the extension passes its tests on riscv64 in CI.",
+          "paths": []
+        }
+      ],
+      "rationale": "Upstream master already builds, tests and is set up to publish riscv64. PR 182 (merged 2026-11-12) added ubuntu-24.04-riscv with riscv64 to the wheel matrix of deploy-to-pypi.yml (both the BASE and the FULL, tag-time, variants), to the fast test matrix for Python 3.10 to 3.15, and a cibuildwheel override in pyproject.toml; PR 203 (merged 2026-11-26) brought the wheel job to about 35 minutes. At the base commit f7bacc7 both workflows are green on riscv64 and the wheel run uploaded the artifact wheels-ubuntu-24.04-riscv-riscv64. What is missing is only a release: PyPI's latest ijson is 3.6.0, uploaded 2026-10-12 before those commits, and none of its 102 wheels is for riscv64 (Linux wheels are x86_64, i686 and aarch64, for example ijson-3.6.0-cp313-cp313-manylinux2014_aarch64.manylinux_2_17_aarch64.manylinux_2_28_aarch64.whl). The upload_pypi job publishes all built wheels on the next v* tag, so the next release ships riscv64 wheels with no further change. Tagging is the maintainer's manual act and no patch can perform it. This is therefore not a close (PyPI does not serve riscv64 yet; the work is unreleased on a branch) and not a develop (no bounded patch advances riscv64 support: every build, test, release and packaging path already carries its riscv64 entry, the C sources have no architecture-specific code, and the documentation makes no per-architecture claim). The remaining candidates were weighed and set aside: memleak-tests.yml covers only x86_64 Linux and macOS, so adding riscv64 there has no precedent and the maintainer has said he wants fewer runner-specific tweaks; removing the RISE index from the riscv64 jobs is not possible while cffi, a test requirement below Python 3.13, has no riscv64 wheel on public PyPI; a changelog line for the new wheels is something the project has not written for Windows ARM64 either. Recommended follow-up outside this pipeline's patch scope: once a release after 3.6.0 appears on PyPI with riscv64 wheels, this contribution can be closed on that evidence. The maintainer has released within a day when asked before (issues 111 and 185) and released crc32c two days after its riscv64 change.",
+      "release_coverage": "PyPI only. ijson 3.6.0: CPython 3.10 to 3.15 (plus free-threaded 3.14t and 3.15t) and PyPy 3.11 wheels for manylinux and musllinux x86_64, i686 and aarch64, macOS x86_64, arm64 and universal2, Windows x86, AMD64 and ARM64, and an sdist. No riscv64 wheel. The RISE index has ijson 3.5.1 riscv64 wheels for cp312 to cp314t.",
+      "release_graph": "deploy-to-pypi.yml runs on every push, pull request and weekly schedule: calculate_wheels_to_build, build_wheels (matrix), build_sdist, test_sdist, merge_artifacts, and upload_pypi only when the ref is a v* tag. Tags, weekly schedules and fullci_* branches use the FULL architecture lists. fast-built-and-test.yml and memleak-tests.yml are test-only.",
+      "risks": "The release date is the maintainer's choice. The riscv64 jobs depend on the RISE runner service and the RISE index; the maintainer has said he would drop the riscv64 row for a release if the runner were unavailable. An automated review note about UV_INDEX_STRATEGY=unsafe-best-match on release builds is unresolved.",
+      "target_matrix": "Already in place upstream: linux/riscv64, CPython 3.10 to 3.15 and PyPy via cibuildwheel 4.3.5 on ubuntu-24.04-riscv; fast tests on CPython 3.10 to 3.15."
+    },
+    "research": {
+      "blogs": {
+        "coverage": {
+          "complete": true,
+          "scope": "Web search for announcements and posts about ijson and riscv64, the original author's blog (the only blog linked from the README), and the two external pages the riscv64 pull request cites."
+        },
+        "findings": "No blog post or announcement discusses riscv64 support in ijson. Release notes exist only as CHANGELOG.md and git tags. One third-party weekly digest about recent ijson commits turned up in the search (blog.decaf200.com) but the page refused the fetch (HTTP 403); it is not a project channel and nothing is taken from it.",
+        "queries": [
+          "web_search: ijson riscv64 wheel",
+          "web_search: ijson python ICRAR mailing list OR forum OR blog release announcement",
+          "web_search: ijson riscv64 \"ijson\" RISC-V wheels dashboard",
+          "web fetch_content https://softwaremaniacs.org/blog/2012/10/25/ijson-10/, https://stanfromireland.github.io/riscv-wheels/, https://riscv-runners.riseproject.dev/"
+        ],
+        "sources": [
+          {
+            "finding": "The original author's 2012 announcement of ijson 1.0 (YAJL 2, pure Python parser). Historical only; nothing on architectures. The current maintainer keeps no blog for the project.",
+            "url": "https://softwaremaniacs.org/blog/2012/10/25/ijson-10/"
+          },
+          {
+            "finding": "The RISC-V Wheels dashboard cited in PR 182: tracks which of the top PyPI packages with extensions ship riscv64 wheels on PyPI or only in the RISE registry, and recommends adding riscv64 to cibuildwheel's Linux architectures.",
+            "url": "https://stanfromireland.github.io/riscv-wheels/"
+          },
+          {
+            "finding": "RISE RISC-V Runners: a free managed runner service for open source, label ubuntu-24.04-riscv on physical boards, enabled by installing a GitHub App on the organization. This is the runner the merged ijson workflows use.",
+            "url": "https://riscv-runners.riseproject.dev/"
+          }
+        ],
+        "status": "searched"
+      },
+      "ci_history": {
+        "coverage": {
+          "complete": true,
+          "scope": "All three workflows at the base commit, the complete git history of .github/workflows, the latest 15 master runs of both riscv64-carrying workflows, and every job and artifact of the runs at the base commit."
+        },
+        "findings": "riscv64 is built and tested on every push, pull request and weekly schedule of master since 2026-11-12, natively on RISE runners, and is green at the base commit. The Linux topology is one dedicated native runner label per architecture (ubuntu-24.04, ubuntu-24.04-arm, ubuntu-24.04-riscv), not a shared host with QEMU; riscv64 follows that precedent already. Wheel tests run inside cibuildwheel for riscv64 as for every other target. No workflow has a fork guard; the only condition is the tag check on upload_pypi. The names of the wheels inside the riscv64 artifact were not opened; cibuildwheel 4.3.5 defaults imply manylinux and musllinux riscv64 wheels for CPython 3.10 to 3.15 and PyPy, which is an inference.",
+        "queries": [
+          "read fork/.github/workflows/deploy-to-pypi.yml, fast-built-and-test.yml, memleak-tests.yml, .github/tools/install_yajl.sh and pyproject.toml [tool.cibuildwheel] at f7bacc7",
+          "git log -- .github/workflows (full history of the directory) and git log -i --grep=risc",
+          "github-authenticated actions_list list_workflows; list_workflow_runs for deploy-to-pypi.yml and fast-built-and-test.yml on master (latest 15 each); list_workflow_jobs and list_workflow_run_artifacts for runs 46879271255 and 46879271261"
+        ],
+        "sources": [
+          {
+            "finding": "A python step computes the matrix from ARCHS_* variables: ubuntu-24.04 (x86_64, plus i686 on full builds), ubuntu-24.04-arm (aarch64), ubuntu-24.04-riscv (riscv64, in both BASE and FULL), macos-15, windows-2025, windows-11-arm. build_wheels runs pypa/cibuildwheel@v4.3.5 with CIBW_ARCHS per row after astral-sh/setup-uv. upload_pypi runs only for refs/tags/v* and publishes all merged artifacts with pypa/gh-action-pypi-publish. No repository guard.",
+            "url": "https://github.com/ICRAR/ijson/blob/f7bacc7d5aac9fd98e839231a487413dc7691418/.github/workflows/deploy-to-pypi.yml"
+          },
+          {
+            "finding": "Matrix os includes ubuntu-24.04-riscv for Python 3.10 to 3.15. A riscv64-only step sets UV_EXTRA_INDEX_URL=https://pypi.riseproject.dev/simple/, UV_INDEX_STRATEGY=unsafe-best-match and CC=gcc-14; test dependencies install with --only-binary cffi on riscv64.",
+            "url": "https://github.com/ICRAR/ijson/blob/f7bacc7d5aac9fd98e839231a487413dc7691418/.github/workflows/fast-built-and-test.yml"
+          },
+          {
+            "finding": "Memory leak tests run on ubuntu-latest and macos-15 only; no aarch64, Windows or riscv64 rows, so there is no per-architecture precedent to extend.",
+            "url": "https://github.com/ICRAR/ijson/blob/f7bacc7d5aac9fd98e839231a487413dc7691418/.github/workflows/memleak-tests.yml"
+          },
+          {
+            "finding": "[tool.cibuildwheel]: before-all builds yajl with cmake, build-frontend build[uv], tests run in every built wheel (pytest -vv tests), and an override for *linux_riscv64 sets the RISE index for uv.",
+            "url": "https://github.com/ICRAR/ijson/blob/f7bacc7d5aac9fd98e839231a487413dc7691418/pyproject.toml"
+          },
+          {
+            "finding": "deploy-to-pypi.yml on master at f7bacc7 (2026-12-02): success. Job 'Build wheels for ubuntu-24.04-riscv / riscv64' ran on a rise-riscv-runner in about 36 minutes and uploaded artifact wheels-ubuntu-24.04-riscv-riscv64 (2.4 MB); upload_pypi was skipped because the ref is not a tag. 13 of the latest 15 master runs succeeded, 2 scheduled runs of 2026-11-07 were cancelled before riscv64 was merged.",
+            "url": "https://github.com/ICRAR/ijson/actions/runs/46879271255"
+          },
+          {
+            "finding": "The riscv64 wheel job: checkout, setup-uv, Build wheels, upload-artifact all succeeded.",
+            "url": "https://github.com/ICRAR/ijson/actions/runs/46879271255/job/143453701286"
+          },
+          {
+            "finding": "fast-built-and-test.yml on master at f7bacc7: success, including the six ubuntu-24.04-riscv jobs (Python 3.10 to 3.15), each building ijson with the embedded yajl and passing unit tests and doctests in about 2 minutes.",
+            "url": "https://github.com/ICRAR/ijson/actions/runs/46879271261"
+          }
+        ],
+        "status": "searched"
+      },
+      "documentation": {
+        "coverage": {
+          "complete": true,
+          "scope": "Every documentation file of the repository at the base commit (README.rst, CHANGELOG.md, notes/, issue templates) and the directory listings that show which contribution documents do not exist."
+        },
+        "findings": "The documentation makes no per-architecture statement that riscv64 would have to be added to; the README's 'major platforms' wording needs no change. There is no contributing guide, governance file, CODEOWNERS or pull request template anywhere in the repository.",
+        "queries": [
+          "read fork/README.rst in full for installation, backends, platform and contribution text",
+          "read fork/CHANGELOG.md (grep wheel, arm64, aarch64, musl, riscv)",
+          "find in checkout and github-authenticated get_file_contents for /, .github, docs, .github/PULL_REQUEST_TEMPLATE, .github/ISSUE_TEMPLATE: CONTRIBUTING*, DEVELOPMENT*, CODEOWNERS, pull request templates",
+          "read fork/notes/design_notes.rst file list, setup.py, MANIFEST.in, test-requirements.txt, pytest.ini, .gitmodules"
+        ],
+        "sources": [
+          {
+            "finding": "Installation: binary wheels are provided for major platforms and Python versions, built and published automatically with cibuildwheel through GitHub Actions. No list of architectures to update. Backends: yajl2_c (C extension), yajl2_cffi, yajl2, yajl, python. Acknowledgements: maintenance and PyPI ownership handed over in 2019; the bundled yajl is the fork rtobar/yajl. No contributing, mailing list, chat or website section.",
+            "url": "https://github.com/ICRAR/ijson/blob/f7bacc7d5aac9fd98e839231a487413dc7691418/README.rst"
+          },
+          {
+            "finding": "The Development section lists parser fixes only. Wheel platform additions are rarely recorded (arm wheels once, in 2020); Windows ARM64 wheels (PR 168) and riscv64 (PR 182) have no entry.",
+            "url": "https://github.com/ICRAR/ijson/blob/f7bacc7d5aac9fd98e839231a487413dc7691418/CHANGELOG.md"
+          },
+          {
+            "finding": ".github holds ISSUE_TEMPLATE (bug_report.md, feature_request.md, usage-question.md), dependabot.yml (weekly github-actions updates), tools/install_yajl.sh and workflows. No CONTRIBUTING, CODEOWNERS or pull request template; the repository has no docs directory.",
+            "url": "https://github.com/ICRAR/ijson/tree/f7bacc7d5aac9fd98e839231a487413dc7691418/.github"
+          }
+        ],
+        "status": "searched"
+      },
+      "ecosystem_report": {
+        "coverage": {
+          "complete": true,
+          "scope": "The complete listing of project-reports and the whole projects.yml registry at revision 470af7b2d14c166e70d1fe350c55e53b0208131c."
+        },
+        "findings": "No ecosystem report exists for ijson, its repository or a synonym, and the registry entry for its native dependency yajl carries no report. Upstream research was done in full regardless.",
+        "justification": "The project-reports directory was listed completely (544 files) and projects.yml was read completely at revision 470af7b2d14c166e70d1fe350c55e53b0208131c: neither contains ijson or ICRAR/ijson, and the only related registry entry (yajl) has no report. A code search of the repository was also attempted and was refused by the search rate limit, which the complete listing and full file read make unnecessary.",
+        "queries": [
+          "github-authenticated get_file_contents riseproject-dev/sw-ecosystem path=project-reports (544 entries), filtered for ijson, yajl, icrar, json and all names starting with i",
+          "github-authenticated get_file_contents riseproject-dev/sw-ecosystem projects.yml (172502 characters), searched for ijson, yajl, icrar",
+          "github-authenticated list_commits riseproject-dev/sw-ecosystem (head revision)"
+        ],
+        "sources": [
+          {
+            "finding": "544 files; none named for ijson, ICRAR or yajl. The only names containing 'json' are go-jsonnet.md, jsonnet.md and redisjson.md, which are unrelated projects.",
+            "url": "https://github.com/riseproject-dev/sw-ecosystem/tree/470af7b2d14c166e70d1fe350c55e53b0208131c/project-reports"
+          },
+          {
+            "finding": "No entry for ijson or ICRAR. The native library has an entry 'name: yajl, repo: https://github.com/lloyd/yajl' with no report field and no synonyms.",
+            "url": "https://github.com/riseproject-dev/sw-ecosystem/blob/470af7b2d14c166e70d1fe350c55e53b0208131c/projects.yml"
+          }
+        ],
+        "status": "not_applicable"
+      },
+      "mailing_lists": {
+        "coverage": {
+          "complete": true,
+          "scope": "All authoritative project sources that could name a discussion channel, plus a web search for one."
+        },
+        "findings": "The project has no mailing list or forum. Discussion happens in GitHub issues and pull requests, which were read in full.",
+        "justification": "README.rst, pyproject.toml project URLs, the issue templates and the PyPI metadata name no mailing list, forum or chat, and a web search for one returned only the GitHub repository, PyPI and unrelated pages. The GitHub issue tracker is the only discussion channel and it is covered by the upstream_issues and upstream_pull_requests research.",
+        "queries": [
+          "README.rst, pyproject.toml [project.urls], issue templates and PyPI metadata scanned for mailing list, forum, chat or discussion links",
+          "web_search: ijson python ICRAR mailing list OR forum OR blog release announcement"
+        ],
+        "sources": [
+          {
+            "finding": "No mailing list, forum, chat or discussion link; the only project URLs are the GitHub repository, PyPI and the yajl fork.",
+            "url": "https://github.com/ICRAR/ijson/blob/f7bacc7d5aac9fd98e839231a487413dc7691418/README.rst"
+          },
+          {
+            "finding": "PyPI metadata lists only the Homepage link to the GitHub repository and the author e-mail addresses.",
+            "url": "https://pypi.org/project/ijson/"
+          }
+        ],
+        "status": "not_applicable"
+      },
+      "maintainer_reviews": {
+        "coverage": {
+          "complete": true,
+          "scope": "Every review and review thread of the riscv64 pull requests and of the nearest architecture precedents, the committer statistics of the last 150 commits, and the issue linked from the review."
+        },
+        "findings": "Rodrigo Tobar (rtobar) is the only maintainer, reviewer, committer and release owner; he invited riscv64 support, reviewed it closely and merged it. His stated constraints: one change per pull request, architecture-specific settings scoped to the architecture's jobs, as few infrastructure workarounds as possible, CI green before merge, and tolerable job times. No objection of his is open. The one unresolved thread is the automated note about the index strategy on release builds.",
+        "queries": [
+          "pull_request_read get_reviews and get_review_comments for ICRAR/ijson #182, #203, #191, #168 and get_reviews for #36",
+          "git log -n150 --format=%an and %cn at f7bacc7 for authors and committers",
+          "read [project] authors in pyproject.toml; searched for CODEOWNERS (none)",
+          "pull_request_read get_comments ICRAR/crc32c#92",
+          "issue_read riseproject-dev/riscv-runner#65 with comments (linked from a PR 182 review thread)"
+        ],
+        "sources": [
+          {
+            "finding": "rtobar: wants one change at a time; asked that the uv migration be removed from the riscv64 pull request and submitted separately.",
+            "url": "https://github.com/ICRAR/ijson/pull/182#issuecomment-6256581875"
+          },
+          {
+            "finding": "rtobar: asked that the RISE index variables be defined only for the jobs on the riscv64 runners, not workflow-wide. Done before merge.",
+            "url": "https://github.com/ICRAR/ijson/pull/182#discussion_r4369090780"
+          },
+          {
+            "finding": "rtobar: wants to avoid small environment patches (CC=gcc-14) that are hard to maintain without visibility into the runner infrastructure, and offered the alternative of not running the fast tests on riscv64 as in crc32c; accepted the patch after learning an ubuntu-26.04-riscv label with a newer gcc is planned, and intends to revisit it then.",
+            "url": "https://github.com/ICRAR/ijson/pull/182#discussion_r4470640716"
+          },
+          {
+            "finding": "rtobar on the cffi install line: first thought --only-binary was good for all platforms, then asked to restore the riscv64-only form because of PyPy.",
+            "url": "https://github.com/ICRAR/ijson/pull/182#discussion_r4477212413"
+          },
+          {
+            "finding": "rtobar enabled the RISE runners GitHub App for the ijson repository (it had been enabled only for crc32c) and merged once all jobs passed.",
+            "url": "https://github.com/ICRAR/ijson/pull/182#issuecomment-6803372503"
+          },
+          {
+            "finding": "rtobar noticed riscv64 cibuildwheel jobs took about 4 hours because uv was built from source, and asked for a fix or a return to build and pip; fixed by PR 203.",
+            "url": "https://github.com/ICRAR/ijson/pull/182#issuecomment-6896475646"
+          },
+          {
+            "finding": "rtobar merged PR 203 after bringing CI back to green: riscv64 builds are down to about 35 minutes, 'much more tolerable'.",
+            "url": "https://github.com/ICRAR/ijson/pull/203#issuecomment-7181273827"
+          },
+          {
+            "finding": "An automated review bot flagged UV_INDEX_STRATEGY=unsafe-best-match as letting a second index influence release artifacts. The thread is unresolved; the maintainer narrowed the setting to riscv64 jobs and merged.",
+            "url": "https://github.com/ICRAR/ijson/pull/182#discussion_r4360294249"
+          },
+          {
+            "finding": "rtobar on Windows ARM64: 'simple and works well', merged the same day and asked the author to try the generated wheels.",
+            "url": "https://github.com/ICRAR/ijson/pull/168#issuecomment-4175718957"
+          },
+          {
+            "finding": "rtobar released crc32c with riscv64 wheels two days after merging, and invited a riscv64 pull request for ijson, which he also maintains.",
+            "url": "https://github.com/ICRAR/crc32c/pull/92#issuecomment-5650005066"
+          },
+          {
+            "finding": "Runner images keep gcc-13 as the default to match GitHub's ubuntu-24.04 images; gcc-14 is installed and must be selected by the workflow. This is why the fast test job sets CC=gcc-14.",
+            "url": "https://github.com/riseproject-dev/riscv-runner/issues/65"
+          }
+        ],
+        "status": "searched"
+      },
+      "release_repositories": {
+        "coverage": {
+          "complete": true,
+          "scope": "The PyPI release files of every ijson version, the RISE index, the repository's tags, GitHub releases and branches, the publishing job, and distribution packages for riscv64."
+        },
+        "findings": "PyPI is the only upstream release channel and it has no riscv64 wheel yet: the latest release 3.6.0 predates the riscv64 workflow changes. The next v* tag will build and publish riscv64 wheels through the unchanged tag path, since ARCHS_LINUX_RISCV_FULL is [\"riscv64\"]. Distribution packages already exist for riscv64 (Alpine py3-ijson 3.5.0, Ubuntu resolute python3-ijson 3.4.0).",
+        "queries": [
+          "curl https://pypi.org/pypi/ijson/json: info.version, info.project_urls, every file of the latest release, and a scan of every release for riscv in a file name",
+          "curl https://pypi.riseproject.dev/simple/ijson/ and web fetch https://pypi.riseproject.dev/packages/ijson.html",
+          "github-authenticated list_tags, list_releases, list_branches ICRAR/ijson",
+          "read upload_pypi job of deploy-to-pypi.yml",
+          "web fetch https://pkgs.alpinelinux.org/package/edge/community/riscv64/py3-ijson; project graph query for python3-ijson"
+        ],
+        "sources": [
+          {
+            "finding": "PyPI JSON for ijson 3.6.0 (uploaded 2026-10-12) lists 102 wheels and one sdist; Linux wheels are manylinux and musllinux for x86_64, i686 and aarch64 (for example ijson-3.6.0-cp313-cp313-manylinux2014_aarch64.manylinux_2_17_aarch64.manylinux_2_28_aarch64.whl and ijson-3.6.0-cp313-cp313-musllinux_1_2_aarch64.whl); no file name of any release contains riscv64. project_urls links Homepage to https://github.com/ICRAR/ijson.",
+            "url": "https://pypi.org/pypi/ijson/json"
+          },
+          {
+            "finding": "RISE index: ijson-3.5.1 cp312, cp313, cp314 and cp314t wheels tagged manylinux_2_31_riscv64.manylinux_2_39_riscv64 (build of 2026-09-02). No 3.6.0 build.",
+            "url": "https://pypi.riseproject.dev/simple/ijson/"
+          },
+          {
+            "finding": "Latest tag v3.6.0 (6c4432b, 2026-10-13), before the riscv64 commits (merged 2026-11-12 and 2026-11-26). The repository has no GitHub releases and no release branch; branches are master, bytes-prefix and one dependabot branch.",
+            "url": "https://github.com/ICRAR/ijson/tags"
+          },
+          {
+            "finding": "The release path is in this repository only: pushing a v* tag runs the same wheel matrix (FULL variant) and upload_pypi publishes every wheel and the sdist to PyPI with the pypi_password secret. There is no separate release repository.",
+            "url": "https://github.com/ICRAR/ijson/blob/f7bacc7d5aac9fd98e839231a487413dc7691418/.github/workflows/deploy-to-pypi.yml"
+          },
+          {
+            "finding": "Alpine edge ships py3-ijson 3.5.0-r0 for riscv64 (distribution build, independent of upstream wheels).",
+            "url": "https://pkgs.alpinelinux.org/package/edge/community/riscv64/py3-ijson"
+          }
+        ],
+        "status": "searched"
+      },
+      "tracking_issue": {
+        "coverage": {
+          "complete": true,
+          "scope": "The full frozen description, the history file, the live issue and all of its comments (there are none), and the downstream recipe the description links."
+        },
+        "findings": "No steering and no earlier work exist for this contribution. The description analysed 3.5.1; the current release is 3.6.0 and it still has no riscv64 wheel on PyPI. The description's claim that upstream can build and test riscv64 wheels without pypi.riseproject.dev is only partly right: the build needs only setuptools, but the test requirement cffi (Python below 3.13) has no riscv64 wheel on public PyPI, and upstream's merged riscv64 jobs use the RISE index for it. Most importantly the description does not reflect that upstream merged riscv64 CI and wheel builds on 2026-11-12 (PR 182) and 2026-11-26 (PR 203); the request is already implemented on master and waits only for a release.",
+        "queries": [
+          "read task.context.tracking_issue.description in /tmp/gh-aw/agent/task.json",
+          "read /tmp/gh-aw/agent/history.json (steering and timeline)",
+          "github-authenticated issue_read get and get_comments riseproject-dev/porting-agent#22",
+          "github-authenticated get_file_contents riseproject-dev/python-wheels .github/workflows/build-ijson.yml"
+        ],
+        "sources": [
+          {
+            "finding": "Request to upstream riscv64 for ICRAR/ijson, package ijson, no target branch given. Notes: analysed version 3.5.1 with no riscv64 wheel on pypi.org, build requirement setuptools>=77.0, no runtime dependencies, downstream recipe uses cibuildwheel, unblocks 2 other python-wheels ports. The issue has no comments as of 2026-12-02. history.json has an empty steering list and an empty timeline (generation 0, revision 0).",
+            "url": "https://github.com/riseproject-dev/porting-agent/issues/22"
+          },
+          {
+            "finding": "Downstream recipe: builds upstream tags with cibuildwheel in quay.io/pypa/manylinux_2_39_riscv64 with submodules checked out, and carries the comment that cffi (a test requirement below Python 3.13) has no riscv64 wheel on PyPI.",
+            "url": "https://github.com/riseproject-dev/python-wheels/blob/main/.github/workflows/build-ijson.yml"
+          }
+        ],
+        "status": "searched"
+      },
+      "upstream_issues": {
+        "coverage": {
+          "complete": true,
+          "scope": "Every issue of ICRAR/ijson in every state (108, the complete list by pagination) by title, the keyword searches listed, and the full discussion of each relevant issue. The search API rate limit cut the keyword list short for issues after 'wheels', so the complete listing was used instead of further keyword searches."
+        },
+        "findings": "No issue mentions RISC-V, riscv64 or rv64 (keyword searches return zero issues, and no title in the complete list does). Architecture and wheel requests are rare and were all accepted: arm64 wheels (#35) and wheels for new Python versions (#63, #69, #80, #105, #131, #185). No architecture request was ever refused. Release requests (#111, #185) were answered with a release within a day.",
+        "queries": [
+          "github-authenticated search_issues owner=ICRAR repo=ijson: riscv64; riscv; RISC-V; rv64; aarch64; arm64; ppc64le; s390x; musllinux; wheels",
+          "github-authenticated list_issues ICRAR/ijson, all states, 100 per page with cursor pagination until hasNextPage was false (108 issues), titles scanned for architecture, platform, wheel, release and yajl build topics",
+          "issue_read get and get_comments for #35, #185, #111, #3"
+        ],
+        "sources": [
+          {
+            "finding": "Arm64 wheel request (2020, closed). Maintainer rtobar welcomed a PR, required that it cover what CI already supported and that uploads happen only on tag pushes; resolved by PR 36 and released as 3.1.2.post0 within a day of the change landing.",
+            "url": "https://github.com/ICRAR/ijson/issues/35"
+          },
+          {
+            "finding": "Python 3.15 wheels (2026-10-12, closed). rtobar released 3.6.0 the same day on request. Shows that a release with new wheels is cut by the maintainer by hand, promptly, when asked.",
+            "url": "https://github.com/ICRAR/ijson/issues/185"
+          },
+          {
+            "finding": "Make new release (2024, closed). rtobar released 3.3.0 the day after being asked; releases are irregular and on demand.",
+            "url": "https://github.com/ICRAR/ijson/issues/111"
+          },
+          {
+            "finding": "rtobar confirms the package is published from ICRAR/ijson since the 2019 hand-over from the original author.",
+            "url": "https://github.com/ICRAR/ijson/issues/3"
+          }
+        ],
+        "status": "searched"
+      },
+      "upstream_pull_requests": {
+        "coverage": {
+          "complete": true,
+          "scope": "Every pull request of ICRAR/ijson in every state (101, the complete list) by title, keyword searches, and the full conversation, reviews and review threads of each riscv64 or architecture pull request, plus the sibling crc32c pull request named in the reviews."
+        },
+        "findings": "riscv64 support was proposed once and accepted: PR 182 (CI and wheel build on RISE native runners) with the follow-up PR 203 (build time). Nothing riscv64 was rejected and nothing is open. Other pull requests that match the keywords (#199, #186, #144, #143) only mention riscv64 inside dependency update notes or unrelated text. No ppc64le, s390x or loongarch pull request exists. PR 211 (open) concerns yajl options on Apple arm64 and is unrelated.",
+        "queries": [
+          "github-authenticated search_pull_requests repo:ICRAR/ijson with: riscv64; riscv; RISC-V; rv64; aarch64; arm64; ppc64le; s390x; musllinux",
+          "github-authenticated list_pull_requests ICRAR/ijson state=all, 100 per page, 2 pages (101 pull requests), titles scanned",
+          "pull_request_read get, get_comments, get_reviews, get_review_comments, get_commits for #182, #203, #191, #168; get, get_comments, get_reviews for #36",
+          "search_pull_requests repo:ICRAR/crc32c riscv and pull_request_read of ICRAR/crc32c#92 (the sibling precedent the maintainer cites)"
+        ],
+        "sources": [
+          {
+            "finding": "workflows: add riscv64 builds, by threexc (Trevor Gamblin) on behalf of RISE, opened 2026-09-15, merged 2026-11-12 as commits e363884 and 433d676. Adds ubuntu-24.04-riscv with CIBW arch riscv64 to deploy-to-pypi.yml, ubuntu-24.04-riscv to the fast-built-and-test.yml matrix, and a cibuildwheel override in pyproject.toml that sets UV_EXTRA_INDEX_URL and UV_INDEX_STRATEGY for *linux_riscv64.",
+            "url": "https://github.com/ICRAR/ijson/pull/182"
+          },
+          {
+            "finding": "workflows: deploy-to-pypi.yml: use prebuilt uv with cibuildwheel, by threexc, merged 2026-11-26 as 49eb40c. Fixes the about 4 hour riscv64 wheel job (uv was compiled from source) by installing uv with astral-sh/setup-uv; rtobar: riscv64 builds are down to about 35 minutes.",
+            "url": "https://github.com/ICRAR/ijson/pull/203"
+          },
+          {
+            "finding": "workflows: use uv for Python setup and invocation, by threexc, merged 2026-10-20. Split out of PR 182 at the maintainer's request to introduce one change at a time.",
+            "url": "https://github.com/ICRAR/ijson/pull/191"
+          },
+          {
+            "finding": "Windows ARM64 wheels (merged 2026-04-02): the nearest architecture precedent, a new native runner label plus ARCHS_*_BASE and ARCHS_*_FULL variables in deploy-to-pypi.yml. rtobar asked the author to try the produced wheels.",
+            "url": "https://github.com/ICRAR/ijson/pull/168"
+          },
+          {
+            "finding": "Arm64 wheels using travis.com (2020). rtobar tested it, then cherry-picked the commit instead of merging, to keep a linear history; the pull request shows as closed although the work was incorporated.",
+            "url": "https://github.com/ICRAR/ijson/pull/36"
+          },
+          {
+            "finding": "Sibling project of the same maintainer: riscv64 added with RISE runners, merged 2026-09-11, released as crc32c 2.9.post0 two days later; rtobar there invited a riscv64 pull request for ijson.",
+            "url": "https://github.com/ICRAR/crc32c/pull/92"
+          }
+        ],
+        "status": "searched"
+      },
+      "website": {
+        "coverage": {
+          "complete": true,
+          "scope": "The project's declared homepage and its PyPI project page; the README was checked for any other official site."
+        },
+        "findings": "ijson has no website apart from the GitHub repository and the PyPI page; neither says anything about architecture support beyond 'major platforms'.",
+        "queries": [
+          "read [project.urls] in fork/pyproject.toml and the PyPI JSON info.project_urls",
+          "web fetch_content https://pypi.org/project/ijson/",
+          "README.rst scanned for a documentation or project site"
+        ],
+        "sources": [
+          {
+            "finding": "The PyPI page renders the README; its only project link is Homepage: https://github.com/ICRAR/ijson. Latest version 3.6.0. The page text has no mention of riscv.",
+            "url": "https://pypi.org/project/ijson/"
+          },
+          {
+            "finding": "The declared homepage is the GitHub repository itself; the README there is the whole user documentation.",
+            "url": "https://github.com/ICRAR/ijson"
+          }
+        ],
+        "status": "searched"
+      }
+    },
+    "schema_version": 4,
+    "summary": "ijson (ICRAR/ijson) is an iterative JSON parser for Python with an optional C extension over yajl, released only on PyPI. Its maintainer invited riscv64 support and merged it: since 2026-11-12 master builds riscv64 wheels with cibuildwheel and runs the test suite for Python 3.10 to 3.15 on RISE native runners (PR 182, PR 203), and both workflows are green on riscv64 at the base commit f7bacc7. PyPI does not serve riscv64 yet only because the latest release, 3.6.0 of 2026-10-12, predates those commits; the next v* tag publishes the riscv64 wheels through the existing upload job. No file in the repository needs a riscv64 change, so the decision is park: there is nothing to patch, and a close is not possible until a release with riscv64 wheels is on PyPI. No ecosystem report exists for the project. The tracking issue's description does not reflect the merged upstream work.",
+    "tracking_issue_description_digest": "658541e72440f034a431e1c95640e0ffb1d2b44c33fad7a28c86b4cf72cf7302"
+  },
+  "digests": {
+    "artifact": "sha256:0593add8676df6036004f32a891deb85dc0678df87f58e64ef864178bf6ffb8e"
+  },
+  "evidence_id": "plan-icrar--ijson--22-r0",
+  "kind": "plan",
+  "limitations": [],
+  "policy_version": "2026-11-18.1-proposed",
+  "schema_version": 1,
+  "summary": "Plan decision: park. ICRAR/ijson master already carries complete riscv64 support: PR 182 (merged 2026-11-12) added ubuntu-24.04-riscv rows to the wheel build (deploy-to-pypi.yml, cibuildwheel) and to the fast test matrix plus a cibuildwheel override in pyproject.toml, and PR 203 (merged 2026-11-26) cut the wheel job to about 35 minutes. Both workflows pass on riscv64 at f7bacc7. PyPI has no riscv64 wheel only because the latest release 3.6.0 (2026-10-12) predates these commits; the next v* tag publishes them through the existing upload job. No bounded patch can advance this further, and close is not allowed until PyPI serves a riscv64 wheel. Recommendation: close once a release after 3.6.0 with riscv64 wheels is on PyPI."
+}

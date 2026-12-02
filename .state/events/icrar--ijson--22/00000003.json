@@ -1,0 +1,33 @@
+{
+  "at": "2026-12-02T18:21:01.874942+00:00",
+  "cause": {
+    "id": "46935364983",
+    "type": "result"
+  },
+  "contribution_id": "icrar--ijson/22",
+  "details": {
+    "decision": "park",
+    "evidence_id": "plan-icrar--ijson--22-r0",
+    "from_state": "planning.agent_running",
+    "to_state": "parked.idle",
+    "verb": "park_planning"
+  },
+  "from": {
+    "activity": "agent_running",
+    "parked_reason": null,
+    "phase": "planning"
+  },
+  "kind": "park_planning",
+  "revision_bumped": false,
+  "run": {
+    "attempt": 1,
+    "id": 46938336536
+  },
+  "schema_version": 1,
+  "sequence": 3,
+  "to": {
+    "activity": "idle",
+    "parked_reason": "Upstream master already builds, tests and is set up to publish riscv64. PR 182 (merged 2026-11-12) added ubuntu-24.04-riscv with riscv64 to the wheel matrix of deploy-to-pypi.yml (both the BASE and the FULL, tag-time, variants), to the fast test matrix for Python 3.10 to 3.15, and a cibuildwheel override in pyproject.toml; PR 203 (merged 2026-11-26) brought the wheel job to about 35 minutes. At the base commit f7bacc7 both workflows are green on riscv64 and the wheel run uploaded the artifact wheels-ubuntu-24.04-riscv-riscv64. What is missing is only a release: PyPI's latest ijson is 3.6.0, uploaded 2026-10-12 before those commits, and none of its 102 wheels is for riscv64 (Linux wheels are x86_64, i686 and aarch64, for example ijson-3.6.0-cp313-cp313-manylinux2014_aarch64.manylinux_2_17_aarch64.manylinux_2_28_aarch64.whl). The upload_pypi job publishes all built wheels on the next v* tag, so the next release ships riscv64 wheels with no further change. Tagging is the maintainer's manual act and no patch can perform it. This is therefore not a close (PyPI does not serve riscv64 yet; the work is unreleased on a branch) and not a develop (no bounded patch advances riscv64 support: every build, test, release and packaging path already carries its riscv64 entry, the C sources have no architecture-specific code, and the documentation makes no per-architecture claim). The remaining candidates were weighed and set aside: memleak-tests.yml covers only x86_64 Linux and macOS, so adding riscv64 there has no precedent and the maintainer has said he wants fewer runner-specific tweaks; removing the RISE index from the riscv64 jobs is not possible while cffi, a test requirement below Python 3.13, has no riscv64 wheel on public PyPI; a changelog line for the new wheels is something the project has not written for Windows ARM64 either. Recommended follow-up outside this pipeline's patch scope: once a release after 3.6.0 appears on PyPI with riscv64 wheels, this contribution can be ",
+    "phase": "parked"
+  }
+}
