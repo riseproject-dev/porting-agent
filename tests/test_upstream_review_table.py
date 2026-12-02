@@ -489,35 +489,36 @@ class TestRevisionResults(unittest.TestCase):
                 if verb == "require_reviewer_answer":
                     self.assertEqual(after["pending_human_action"]["kind"], "answer_reviewer")
 
-    def test_a_lost_push_is_recorded_when_a_later_result_is_stale_behind_it(self):
+    def test_a_branch_that_moved_is_recorded_and_the_revision_starts_again(self):
         """No state of upstream review observes the branch while a task is
-        due or running: a branch ahead of the head the task started from is
-        recorded by the fold of the stale Result, so the next revision starts
-        from it instead of being stale again."""
+        due or running: the fold of a stale Result records the head the
+        controller reads, wherever the branch moved, and charges nothing, so
+        the next revision starts from it instead of being stale again."""
         rec = self.running()
         started = lifecycle.recorded_head(rec)
         stale = publication(rec, "rejected_stale")
         stale["task"] = dict(stale["task"], expected_head=started)
-        with mock.patch("reconcile.collect.compare_commits",
-                        return_value={"status": "ahead"}) as compare:
-            out = tick(rec, [stale], pr=pull(head=SHA_B), branch=SHA_B)
-        self.assertEqual(compare.call_args.args[2:], (started, SHA_B))
-        self.assertEqual((out.failures, kinds(out)[0]), ([], "reject_pushed_revision"))
-        after = final(out, rec)
-        self.assertEqual((engine.state_key(after), after["upstream_pr"]["head_sha"],
-                          after["active_task"]),
-                         ("upstream_review.fix_needed", SHA_B, None))
-        event = [e for kind, e in out.staged if kind == "events"][0]
-        self.assertTrue(event["details"]["unrecorded_push"])
-        self.assertEqual(event["details"]["previous_head"], started)
-        self.assertEqual([e for kind, e in out.staged
-                          if kind == "evidence" and e["kind"] == "worker_report"], [])
-        # A branch that is not ahead (rewritten, or another line) is not adopted.
-        with mock.patch("reconcile.collect.compare_commits",
-                        return_value={"status": "diverged"}):
-            out = tick(rec, [stale], pr=pull(head=SHA_B), branch=SHA_B)
+        elsewhere = dict(published(rec, SHA_B), head=SHA_C)
+        for name, result in (("stale before the push", stale), ("pushed elsewhere", elsewhere)):
+            with self.subTest(result=name):
+                out = tick(rec, [result], pr=pull(head=SHA_B), branch=SHA_B)
+                self.assertEqual((out.failures, kinds(out)[0]), ([], "replan_revision"))
+                after = final(out, rec)
+                self.assertEqual((engine.state_key(after), after["upstream_pr"]["head_sha"],
+                                  after["active_task"], after["revision"]),
+                                 ("upstream_review.fix_needed", SHA_B, None, rec["revision"] + 1))
+                # Nothing is charged, and the pending feedback is kept.
+                self.assertEqual(after["budget"], rec["budget"])
+                self.assertEqual(after["pending_feedback_evidence_ids"],
+                                 rec["pending_feedback_evidence_ids"])
+                event = [e for kind, e in out.staged if kind == "events"][0]
+                self.assertEqual((event["details"]["head"], event["details"]["previous_head"]),
+                                 (SHA_B, started))
+                self.assertEqual([e for kind, e in out.staged
+                                  if kind == "evidence" and e["kind"] == "worker_report"], [])
+        # A stale Result whose branch is at the recorded head moved nothing.
+        out = tick(rec, [stale], pr=pull(head=started), branch=started)
         self.assertEqual(kinds(out)[0], "reject_patch_proposal")
-        self.assertEqual(final(out, rec)["upstream_pr"]["head_sha"], started)
         # A failed push that landed is a pushed head whose checks did not run.
         failed = dict(published(rec, SHA_B), status="push_failed", reason="HTTP 502")
         del failed["check"]

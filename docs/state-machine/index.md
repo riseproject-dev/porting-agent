@@ -885,6 +885,7 @@ flowchart TB
     upstream_agent_running -->|record_pushed_revision| upstream_waiting_ci
     upstream_agent_running -->|reject_patch_proposal| upstream_fix_needed
     upstream_agent_running -->|reject_pushed_revision| upstream_fix_needed
+    upstream_agent_running -->|replan_revision| upstream_fix_needed
     upstream_agent_running -->|require_reviewer_answer| upstream_waiting_human
     upstream_agent_running -->|require_clarification| upstream_waiting_human
     upstream_fix_needed -->|exhaust_repair_attempts| upstream_waiting_human

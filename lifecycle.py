@@ -1047,8 +1047,9 @@ REVISION_PUSHED = ("the upstream branch head the controller reads is the head th
                    "names, and the checks made after the push passed")
 REVISION_PUSHED_REJECTED = ("the upstream branch head the controller reads is the head the "
                             "Result names, and a check made after the push failed or did not "
-                            "run; or it is ahead of the head the task started from, at a head "
-                            "no Result recorded")
+                            "run")
+REVISION_BRANCH_MOVED = ("the Result is stale, and the upstream branch head the controller reads "
+                         "is not the recorded head")
 PATCH_PUSHED = ("the branch head the controller reads is the head the Result names, and the "
                 "checks made after the push passed")
 PATCH_PUSHED_REJECTED = ("the branch head the controller reads is the head the Result names, "
@@ -1879,12 +1880,21 @@ LIFECYCLE: dict[str, State] = {
                 "The pushed head is recorded, so it is not an external change, and the next "
                 "revision starts from it. The pending feedback is kept, and the stage and reason "
                 "of the check are stored with the report as `worker_report` evidence; a report "
-                "that is missing or invalid never keeps the row from being taken. The row also "
-                "records a branch that is ahead of the head the task started from, at a head no "
-                "Result recorded: the push of an earlier run whose Result was lost, found when a "
-                "later Result is stale behind it. No state of upstream review observes the "
-                "branch while a task is due or running, so without it every later revision "
-                "would be stale. No report is stored then."),
+                "that is missing or invalid never keeps the row from being taken."),
+            ("replan_revision", "upstream_review.fix_needed"): Transition(
+                _R, None,
+                (REVISION_BRANCH_MOVED,),
+                _E(revision="bump", task="clear", sets=("upstream_pr.head_sha",)),
+                description="The upstream branch moved while the revision task was due or "
+                            "running, to a head no Result recorded: ahead of the recorded head, "
+                            "rewritten, or on another line (the push of an earlier run whose "
+                            "Result was lost, or a push from outside the pipeline). No state of "
+                            "upstream review observes the branch while a task is due or running, "
+                            "so the fold of the stale Result records the head the controller "
+                            "reads and the next revision task starts again from it. It charges "
+                            "nothing, since the task did not cause the move; each task it leads "
+                            "to still charges `task_total`. The pending feedback is kept and the "
+                            "worker's report is discarded."),
             ("reject_patch_proposal", "upstream_review.fix_needed"): Transition(
                 _R, None,
                 ("the proposal is rejected for the current revision, or the worker reports it is "
@@ -1893,8 +1903,7 @@ LIFECYCLE: dict[str, State] = {
                 _E(revision="bump", task="clear"), ("no_progress",),
                 "The pending feedback is kept. The worker's report is discarded. A Result that "
                 "pushed nothing is rejected here, as is one whose push the controller does not "
-                "find on the upstream branch because the branch moved to a head that is not "
-                "ahead of the head the task started from."),
+                "find on the upstream branch while the branch is at the recorded head."),
             ("require_reviewer_answer", "upstream_review.waiting_human"): Transition(
                 _R, None,
                 ("the worker reports that no change is needed",),
@@ -3556,6 +3565,7 @@ DIAGRAM_SECTIONS: tuple[DiagramSection, ...] = (
                  ("upstream_review.agent_running", "record_pushed_revision"),
                  ("upstream_review.agent_running", "reject_patch_proposal"),
                  ("upstream_review.agent_running", "reject_pushed_revision"),
+                 ("upstream_review.agent_running", "replan_revision"),
                  ("upstream_review.agent_running", "require_reviewer_answer"),
                  ("upstream_review.agent_running", "require_clarification"),
                  ("upstream_review.fix_needed", "exhaust_repair_attempts"),

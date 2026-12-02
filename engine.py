@@ -1013,6 +1013,7 @@ for _guard, _name in (
     ("the upstream PR is merged", "upstream_pr_merged"),
     (lc.REVISION_PUSHED, "revision_pushed"),
     (lc.REVISION_PUSHED_REJECTED, "pushed_revision_rejected"),
+    (lc.REVISION_BRANCH_MOVED, "revision_branch_moved"),
     ("the proposal is rejected for the current revision, or the worker reports it is blocked",
      "proposal_rejected_or_blocked"),
     ("the worker reports that no change is needed", "no_change_needed"),
@@ -1234,6 +1235,7 @@ PIPELINE_VERBS: dict[str, str] = {
     "record_pr_closed_unmerged": "observe_ci",
     "record_pushed_revision": "reconcile",
     "reject_pushed_revision": "reconcile",
+    "replan_revision": "reconcile",
     "require_reviewer_answer": "reconcile",
     "require_clarification": "reconcile",
     # The official release, by observation (`release.decide` decides the row).
@@ -2966,7 +2968,7 @@ handles("reconcile", "fold_patch_result", "record_pushed_patch", D_RESULT,
         GUARD_UNMET=SKIP)
 handles("reconcile", "fold_patch_result",
         ("reject_patch_proposal", "reject_pushed_patch", "reject_pushed_revision",
-         "replan_development", "request_ci_rerun", "record_pushed_revision",
+         "replan_development", "replan_revision", "request_ci_rerun", "record_pushed_revision",
          "require_reviewer_answer", "require_clarification"), D_RESULT)
 # The stop after a processing error is the last resort: a refusal (already
 # paused or terminal) is reported, never raised.
