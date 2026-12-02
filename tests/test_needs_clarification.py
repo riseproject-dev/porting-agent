@@ -289,9 +289,6 @@ class TestResume(unittest.TestCase):
         self.assertEqual(len(entries), 1)
         self.assertIn("QUESTION FOR A HUMAN", entries[0]["question"])
         self.assertIn(question["evidence_id"], sources)
-        short = task_history._short(dict(entries[0], seq=1))
-        self.assertEqual(short["kind"], "worker_question")
-        self.assertTrue(short["condensed"])
 
 
 class TestTheIssue(unittest.TestCase):

@@ -68,22 +68,13 @@ A trusted pre-agent step fetches the file at that commit, verifies it, and write
 - `steering`: the owner's steering (below);
 - `plans`: every plan of the contribution, the first one and every later one, oldest first, with the current one marked;
 - `timeline`: in chronological order, the report of every earlier attempt with its patch, the CI runs that followed with the end of the log of their failing jobs, the questions asked of a human, the review feedback, and the submission verdicts;
-- `files`: the evidence delivered in full beside the document.
+- `sources`: the id of every evidence record the history was built from.
 
-### The files of a history
+### Nothing is trimmed
 
-The document is bounded (128 KiB), and plans alone are larger than that. So the history lists, in `files`, the evidence the task receives whole: every plan, every worker report (with the patch of its attempt), and the newest 30 log records. Each entry names the evidence id, its kind, and the SHA-256 of the committed file. The same pre-agent step (`task_file.py history-files`) takes each file from the checkout of the control repository when it is there with that digest, else fetches it at the pinned commit, checks it against its digest, its id, its kind and the contribution, and writes it to `/tmp/gh-aw/agent/history/<evidence_id>.json`, with an `index.json`.
+The history has no size bound. Nothing in it is condensed, folded or left out to make it fit, so a long contribution has a long history. A timeline entry shows some long fields cut, each cut marked in the text, and names its evidence record by `evidence_id`.
 
-### What is trimmed, and in which order
-
-A history that does not fit its bound is condensed in a fixed order, and everything left out is counted:
-
-1. the logs shown in the timeline, the oldest first (their files stay listed);
-2. the older timeline entries, which take a short form and are then folded into a count;
-3. the oldest steering beyond a reserve of 32 KiB;
-4. last, the newest report and the report of the head CI ran on.
-
-Only logs ever leave the list of files, the oldest first (`files_not_listed`). The file of a plan or of a report is never left out, so a task always receives every plan and every report in full, however short their entries in the timeline are.
+The planner and the worker run in a checkout of the control repository, so the whole state is in their working directory: the full record of an entry is the file `.state/evidence/<evidence_id>.json` (a plan, a report with the series of a patch that was not pushed, the log of a CI run). The skill `skills/reading-state/SKILL.md` tells the agent how to find the files of its contribution and how to read a file that is too large to load at once: its outline first, then the entries and fields it needs.
 
 ## Steering
 
@@ -92,7 +83,7 @@ Steering is the `human_steering` evidence of:
 - the tracking issue description edits and comments;
 - the development and upstream PR reviews and comments;
 
-by accounts in the command authority. Every comment of such an account on the tracking issue is recorded, commands included, and stays in the history of every later task, across generations. Nothing is left out except by a size bound, and what a bound leaves out is counted: a comment keeps its first 8000 characters, a list is read up to its newest 500 items, and the oldest steering of a history over its bound is cut short, then folded into a count. The reviews of upstream maintainers are included as feedback. See [Worker reports, history and steering]({{ '/state-machine/engine/' | relative_url }}#worker-reports-history-and-steering) in the transition engine.
+by accounts in the command authority. Every comment of such an account on the tracking issue is recorded, commands included, and stays in the history of every later task, across generations. Two bounds apply when the text is read from GitHub, and what they leave out is counted: a comment keeps its first 8000 characters, and a list is read up to its newest 500 items. Once recorded, no steering is cut or left out of a history. The reviews of upstream maintainers are included as feedback. See [Worker reports, history and steering]({{ '/state-machine/engine/' | relative_url }}#worker-reports-history-and-steering) in the transition engine.
 
 ## Treated as untrusted
 

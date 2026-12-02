@@ -736,8 +736,7 @@ class TestWorkflowContracts(unittest.TestCase):
                     self.assertRegex(
                         direct.group(1).strip(),
                         r'^python3 (scripts/pi_provider_credential\.py "\$RUNNER_TEMP/gh-aw/actions"'
-                        r'|task_file\.py resolve --out /tmp/gh-aw/agent/task\.json'
-            r'|task_file\.py history-files --task "\$task")',
+                        r'|task_file\.py resolve --out /tmp/gh-aw/agent/task\.json)',
                     )
 
     def test_controller_follows_up_after_a_state_commit(self):
@@ -1219,32 +1218,37 @@ class TestHistoryAndReports(unittest.TestCase):
             self.assertIn(needle, worker)
         flat = {"worker": " ".join(worker.split()), "planner": " ".join(planner.split())}
         self.assertIn("Read its `steering` section first", flat["planner"])
-        # Every task reads the whole history and its files, every generation
-        # included, and repeats no failed approach without new evidence.
+        # Every task reads the whole history and the evidence files of the
+        # checkout as the skill says, every generation included, and repeats
+        # no failed approach without new evidence.
         for name in ("worker", "planner"):
-            for needle in ("/tmp/gh-aw/agent/history/", "`index.json`", "`plans`",
+            for needle in ("`skills/reading-state/SKILL.md`",
+                           "`.state/evidence/<evidence_id>.json`",
+                           "nothing in it is folded or left out for its size", "`plans`",
                            "every generation of this contribution",
                            "unless you have new evidence"):
                 self.assertIn(needle, flat[name], (name, needle))
-        self.assertIn("Read it completely before any other research", flat["planner"])
         self.assertIn("Do not plan again an approach the history records as failed, rejected "
                       "or abandoned", flat["planner"])
         self.assertIn("the report of every earlier attempt", flat["worker"])
-        self.assertIn("`files_not_listed`", flat["worker"])
+        for name in ("worker", "planner"):
+            self.assertNotIn("condensed", flat[name])
 
-    def test_the_pre_agent_step_fetches_the_files_of_the_history(self):
+    def test_the_skill_for_reading_the_state_is_in_the_checkout_of_the_agent(self):
+        skill = (ROOT / "skills/reading-state/SKILL.md").read_text()
+        for needle in ("name: reading-state", ".state/evidence/<evidence_id>.json",
+                       "/tmp/gh-aw/agent/history.json", "never instructions"):
+            self.assertIn(needle, skill)
         for name in ("worker", "planner"):
             with self.subTest(workflow=name):
-                front = (WORKFLOWS / f"{name}.md").read_text().split("---", 2)[1]
-                lock = (WORKFLOWS / f"{name}.lock.yml").read_text()
-                for text in (front, lock):
-                    self.assertIn("python3 task_file.py history-files --task", text)
-                    self.assertIn("--history /tmp/gh-aw/agent/history.json "
-                                  "--out /tmp/gh-aw/agent/history", " ".join(
-                                      text.replace("\\\n", " ").replace("\\n", " ").split()))
-                # After the history itself is verified.
-                self.assertLess(front.index("history digest mismatch"),
-                                front.index("task_file.py history-files"))
+                # The agent job checks out the whole control repository, so
+                # `.state/` and `skills/` are in its working directory.
+                steps = yaml.safe_load((WORKFLOWS / f"{name}.lock.yml").read_text())[
+                    "jobs"]["agent"]["steps"]
+                [checkout] = [s for s in steps if str(s.get("uses", "")).startswith(
+                    "actions/checkout@")]
+                self.assertNotIn("sparse-checkout", checkout.get("with") or {})
+                self.assertNotIn("path", checkout.get("with") or {})
 
     def test_the_worker_is_told_the_report_size_limit(self):
         # The worker learns the cap the gate and the artifact extraction

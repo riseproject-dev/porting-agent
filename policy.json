@@ -39,12 +39,6 @@
     "max_pending_jobs_rise": 100,
     "max_pending_age_seconds": 7200
   },
-  "storage": {
-    "max_record_bytes": 262144,
-    "max_event_bytes": 65536,
-    "max_commit_bytes": 2097152,
-    "warn_total_bytes": 104857600
-  },
   "human_sla_business_days": {
     "acknowledge": 2,
     "reminder": 3,

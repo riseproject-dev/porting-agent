@@ -473,14 +473,12 @@ class TestEvidence(unittest.TestCase):
         self.assertIn("[truncated:", body)
         self.assertLess(len(body), steering.MAX_BODY + 60)
 
-    def test_many_items_are_recorded_in_bounded_records(self):
+    def test_many_items_are_recorded_in_one_record(self):
         rec = record()
         many = [item(i, body="z" * 3900) for i in range(1, 300)]
         out = steering.new_evidence(rec, {"items": many}, {}, policy=POLICY, now=NOW)
-        self.assertGreater(out["data"]["deferred"], 0)
-        self.assertLessEqual(len(out["data"]["items"]), steering.MAX_ITEMS)
-        import json
-        self.assertLess(len(json.dumps(out)), POLICY["storage"]["max_record_bytes"])
+        self.assertEqual(len(out["data"]["items"]), len(many))
+        self.assertNotIn("deferred", out["data"])
 
     def test_steering_changes_no_record_field(self):
         rec = record()

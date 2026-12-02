@@ -166,11 +166,6 @@ pre-agent-steps:
           '.kind == "work_history" and .evidence_id == $id and .data.work.dedupe_key == $work' \
           /tmp/gh-aw/agent/history.json >/dev/null || { echo "history identity mismatch"; exit 1; }
         echo "verified history $evidence_id at /tmp/gh-aw/agent/history.json"
-        # The files the history lists (every plan, every report with the
-        # patch of its attempt, the newest CI logs), fetched at the same
-        # commit and checked against the digest the verified history names.
-        python3 task_file.py history-files --task "$task" \
-          --history /tmp/gh-aw/agent/history.json --out /tmp/gh-aw/agent/history
       fi
   # No token in this step: it fetches and checks out upstream code.
   - name: Check out the upstream project (read-only)
@@ -429,8 +424,8 @@ use mutation tools or omit inaccessible history.
 Read the ENTIRE issue description in `task.context.tracking_issue.description`.
 When `task.context.history` is present, the trusted pre-agent step fetched the
 history of this task at its pinned commit, checked its SHA-256 and its task id,
-and wrote it to `/tmp/gh-aw/agent/history.json`. Read it completely before
-any other research. It covers every generation of this contribution, so the
+and wrote it to `/tmp/gh-aw/agent/history.json`. Read it before any other
+research. It covers every generation of this contribution, so the
 plan of a refresh starts from everything that was known before the refresh.
 Read its `steering` section first: the edits of the issue description and
 every comment by the accounts authorized to steer this contribution, oldest
@@ -444,11 +439,13 @@ rejected: `result_status` and `check` say how it ended and why), the patch
 of each attempt (`patch`: the pushed commit range, or the proposal that was
 not pushed), the CI runs that followed with the end of the output of their
 failing jobs (`log`), the questions asked of a human, and the review
-feedback. The same step fetched and checked the full record of every plan,
-every report and the newest CI logs into `/tmp/gh-aw/agent/history/`
-(`index.json` lists them, one `<evidence_id>.json` per entry of the history's
-`files`): read every earlier plan and every report there, since the timeline
-shows a long history in a shorter form.
+feedback. The history is whole: nothing in it is folded or left out for
+its size, so it can be too large to read at once. The control repository is
+checked out in your working directory, with its committed state in `.state/`.
+Read `skills/reading-state/SKILL.md` there before you open the history: it
+says how to list the history, read it in parts, and read the full record of
+an entry, the file `.state/evidence/<evidence_id>.json`. Read every earlier
+plan and every report there: a timeline entry shows some long fields cut.
 
 When the history holds earlier plans or attempts, the new plan must account
 for them. Do not plan again an approach the history records as failed,

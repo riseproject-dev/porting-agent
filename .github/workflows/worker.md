@@ -364,11 +364,6 @@ pre-agent-steps:
           '.kind == "work_history" and .evidence_id == $id and .data.work.dedupe_key == $work' \
           /tmp/gh-aw/agent/history.json >/dev/null || { echo "history identity mismatch"; exit 1; }
         echo "verified history $evidence_id at /tmp/gh-aw/agent/history.json"
-        # The files the history lists (every plan, every report with the
-        # patch of its attempt, the newest CI logs), fetched at the same
-        # commit and checked against the digest the verified history names.
-        python3 task_file.py history-files --task "$task" \
-          --history /tmp/gh-aw/agent/history.json --out /tmp/gh-aw/agent/history
       fi
   - name: Check out the contribution fork at the expected head (read-only)
     env:
@@ -774,7 +769,7 @@ Neither replaces the history research below.
 
 When `task.context.history` is present, the trusted pre-agent step fetched the
 history of this task at its pinned commit, checked its SHA-256 and its task id,
-and wrote it to `/tmp/gh-aw/agent/history.json`. Read it completely before any
+and wrote it to `/tmp/gh-aw/agent/history.json`. Read it before any
 research or edit. It covers every generation of this contribution, the ones
 before a plan refresh included. It holds:
 
@@ -800,22 +795,26 @@ before a plan refresh included. It holds:
   an earlier worker asked a human (`worker_question`; the answer is the
   steering written after it, and it is newer than any older steering that it
   contradicts: read the newest steering first), the review feedback, the
-  submission rewrite verdicts, and the reviews of upstream maintainers;
-- `files`: the evidence the same step fetched in full and checked, one file
-  per entry in `/tmp/gh-aw/agent/history/` (`index.json` lists them): every
-  plan, every report (with the series of a patch that was not pushed), and
-  the newest CI logs. `files_not_listed` counts the older logs left out; no
-  plan and no report is ever left out.
+  submission rewrite verdicts, and the reviews of upstream maintainers.
 
-Read the files too, before you choose an approach: the timeline shows a long
-history in a shorter form, and the file of an entry (`<evidence_id>.json`) is
-its full record. Read at least the current plan, the report and the patch of
-every attempt since the last accepted push, and the log of the failing CI
-run you are asked to repair.
+The history is whole: nothing in it is folded or left out for its size, so it
+can be too large to read at once. The control repository is checked out in
+your working directory, with its committed state in `.state/`. Read
+`skills/reading-state/SKILL.md` there before you open the history: it says how
+to list the history, read it in parts, and read the full record of an entry,
+the file `.state/evidence/<evidence_id>.json` (a plan, a report with the
+series of a patch that was not pushed, the log of a CI run). A timeline entry
+shows some long fields cut, each cut marked; its evidence file is not cut.
+
+Read, before you choose an approach: all the steering, the current plan, the
+report and the patch of every attempt since the last accepted push, and the
+log of the failing CI run you are asked to repair. Read the older entries at
+least in outline (one line each), and in full those that touch what you are
+about to change.
 
 `omitted` counts what the newest steering collection left out (accounts
 outside the command authority, bots, lists read in full whose oldest items
-may be unread, items not recorded yet), and `steering_unreadable` names the
+may be unread), and `steering_unreadable` names the
 lists that are gone, not accessible, or kept failing while the task waited:
 newer text there is missing from the history.
 
@@ -842,21 +841,11 @@ not read back names that commit as `head_candidate` instead; it is the report
 of the failing head only when the failing head is that commit. A report that
 trusted code holds (a publication that did not land) describes changes that
 may not be on the branch: check the head of
-the branch before you rely on what it says was changed. An entry marked
-`condensed` is a short form; its full record is the evidence file it names in
-`evidence_path`: a plan, a report or a log is in `/tmp/gh-aw/agent/history/`,
-and any other is in the control repository at the pinned commit, which you can
-read through `github-authenticated`. A CI entry whose `log` is marked
-`condensed` names the file of its log the same way. When the history is long, an `earlier`
-entry counts the entries folded before the newest report, a `later` entry
-those folded after it, and `steering_earlier` the oldest steering items folded;
-each lists their evidence ids and the failed or abandoned approaches. An
+the branch before you rely on what it says was changed. An
 `unverified_edit` entry is a comment or review on the upstream PR of an
 account that steers, edited after it was written: the upstream maintainers
 can edit it and GitHub does not say who did, so it is not steering, and only
-the version recorded before the edit steers. A report entry marked `reduced`
-keeps every section with each field cut; its full record is the evidence
-file it names in `evidence_path`.
+the version recorded before the edit steers.
 
 ## A question for a human
 

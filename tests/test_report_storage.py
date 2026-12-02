@@ -435,8 +435,7 @@ class TestLargeReport(unittest.TestCase):
                 import task_history
                 entry = task_history._report_entry(evidence)
                 self.assertEqual(entry["check"]["reason"], "the worker report is missing")
-                self.assertEqual(task_history._short(dict(entry, seq=1))["check"]["stage"],
-                                 "review_loop")
+                self.assertEqual(entry["check"]["stage"], "review_loop")
                 out = dev.tick(rec, [outcome], observe=False, head=SHA_B)
                 self.assertEqual((dev.kinds(out)[0], out.failures), ("reject_pushed_patch", []))
 

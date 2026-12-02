@@ -32,16 +32,6 @@ import worker_report
 from common import STATE_ROOT, canonical_json, safe_id
 
 KIND = "task"
-# The bytes a task file takes at most: below the bound of a state record
-# (``storage.max_record_bytes``) with the fields around the task.
-TASK_FILE_MAX_BYTES = 192 * 1024
-# The kinds of reason evidence a task file reduces last: the plan (its
-# reference is fetched by the trusted pre-agent step, so only its inlined
-# index is cut) and the relayed human feedback, whose review and comment ids
-# the trusted gates read.
-KEPT_WHOLE = ("plan", "human_relay")
-# The bytes the summary of a condensed reason evidence keeps.
-CONDENSED_SUMMARY = 300
 
 
 class TaskFileError(ValueError):
@@ -87,71 +77,6 @@ def _reference(eid: str, digest: Callable[[str], str]) -> dict:
     return {"path": path(eid), "sha256": digest(eid)}
 
 
-def _condense(item: dict) -> dict:
-    reduced = {"evidence_id": item.get("evidence_id"), "kind": item.get("kind"),
-               "summary": tasks._short(item.get("summary") or "", CONDENSED_SUMMARY),
-               "evidence_path": path(str(item.get("evidence_id"))), "condensed": True}
-    if item.get("reference") is not None:
-        # The plan is committed evidence the pre-agent step fetches by this
-        # reference and digest: the reference stays.
-        reduced["reference"] = item["reference"]
-    return reduced
-
-
-def _shrink_relay(item: dict) -> dict:
-    """A relayed human feedback with its bodies cut short: the ids the
-    trusted gates read stay."""
-    item = dict(item)
-    data = dict(item.get("data") or {})
-    for key in ("reviews", "comments", "conversation_comments"):
-        data[key] = [dict(i, body=tasks._short(i.get("body") or "", 200))
-                     for i in data.get(key) or []]
-    item["data"] = data
-    item["summary"] = tasks._short(item.get("summary") or "", CONDENSED_SUMMARY)
-    return item
-
-
-def _size(data: dict) -> int:
-    return len(canonical_json(data).encode())
-
-
-def condensed(data: dict, limit: int = TASK_FILE_MAX_BYTES) -> dict:
-    """``data`` within ``limit`` bytes: the oldest reason evidence is reduced
-    to its id, kind, a short summary and the path of its evidence file, one
-    by one, until the task fits (``context.reason_evidence_condensed`` counts
-    them). The evidence that is not the plan or the relayed human feedback
-    goes first, then the plan (its reference to the committed file stays),
-    and last the bodies of the relayed feedback (its ids stay). Raises
-    ``TaskFileError`` only when that is not enough."""
-    if _size(data) <= limit:
-        return data
-    context = dict(data["context"])
-    items = [dict(i) for i in context.get("reason_evidence") or []]
-    count = 0
-
-    def fits() -> bool:
-        nonlocal data
-        context["reason_evidence"], context["reason_evidence_condensed"] = items, max(count, 1)
-        data = dict(data, context=context)
-        return _size(data) <= limit
-    for kinds in (lambda k: k not in KEPT_WHOLE, lambda k: k == "plan"):
-        for index, item in enumerate(items):
-            if not kinds(item.get("kind")) or item.get("condensed"):
-                continue
-            items[index] = _condense(item)
-            count += 1
-            if fits():
-                return data
-    for index, item in enumerate(items):
-        if item.get("kind") == "human_relay":
-            items[index] = _shrink_relay(item)
-            count += 1
-            if fits():
-                return data
-    raise TaskFileError(f"the task takes {_size(data)} bytes, over {limit}, and its reason "
-                        "evidence cannot be condensed further")
-
-
 def build_data(record: dict, evidence: dict[str, dict], *,
                file_digest: Callable[[str], str]) -> dict:
     """The content of the task the record requests (``active_task``), from the
@@ -175,7 +100,6 @@ def build_data(record: dict, evidence: dict[str, dict], *,
         data = tasks.task_data(request, record, allowed_paths=allowed_paths, context=context)
     except (KeyError, TypeError, ValueError) as error:
         raise TaskFileError(str(error)[:300]) from error
-    data = condensed(data)
     try:
         schemas.validate("task", data)
     except schemas.SchemaError as error:
@@ -208,10 +132,9 @@ def build(record: dict, evidence: dict[str, dict], *, policy: dict, now: str,
 def dry_run(record: dict, evidence: dict[str, dict]) -> str | None:
     """Why the content of the task ``record`` requests cannot be built, or
     ``None`` when it can: the controller asks before it allocates the task,
-    with the history it would record in the same commit (the history is
-    bounded, so it stands in for itself), and the task run recovery asks for
-    a task that was allocated without. The digests are those of a task built
-    later, and have the same size."""
+    with the history it would record in the same commit (the task names
+    it only by reference), and the task run recovery asks for a task that
+    was allocated without."""
     request = tasks.request_from_active(record)
     if request is None:
         return None
@@ -219,13 +142,7 @@ def dry_run(record: dict, evidence: dict[str, dict]) -> str | None:
     if history_id not in evidence:
         evidence = dict(evidence, **{history_id: {"evidence_id": history_id}})
     try:
-        data = build_data(record, evidence, file_digest=lambda eid: "0" * 64)
-        probe = {"schema_version": 1, "evidence_id": evidence_id(data["dedupe_key"]),
-                 "contribution_id": record["contribution_id"], "kind": KIND,
-                 "policy_version": "x", "collected_at": record["updated_at"],
-                 "summary": "x", "data": data, "digests": {"task_id": "0" * 64}}
-        if len(canonical_json(probe).encode()) > TASK_FILE_MAX_BYTES + 4096:
-            return "the task file is over its size bound"
+        build_data(record, evidence, file_digest=lambda eid: "0" * 64)
     except TaskFileError as error:
         return str(error)
     return None

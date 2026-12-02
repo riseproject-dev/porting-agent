@@ -19,7 +19,6 @@ import ci_logs
 import collect
 import reconcile
 import state
-import task_file
 import task_history
 import worker_report
 from common import canonical_json
@@ -199,8 +198,7 @@ class TestCiLogs(unittest.TestCase):
         ci = self.ci()
         api = FakeLogs({1: b"setup\n" * 50000 + b"E   assert 1 == 2\n"})
         evidence = {ci["evidence_id"]: ci}
-        [record], report = ci_logs.collect_new(api, CID, evidence, policy=POLICY, now=NOW,
-                                               max_bytes=1 << 20)
+        [record], report = ci_logs.collect_new(api, CID, evidence, policy=POLICY, now=NOW)
         self.assertEqual(report, {"unread": 0, "deferred": 0})
         self.assertEqual(api.requested, ["/repos/riseproject-upstreaming/proj/actions/jobs/1/logs"])
         [job] = record["data"]["jobs"]
@@ -211,44 +209,43 @@ class TestCiLogs(unittest.TestCase):
         self.assertEqual(record["data"]["ci_evidence_id"], "ci-1")
         state.find_secrets(canonical_json(record))
         evidence[record["evidence_id"]] = record
-        again, _report = ci_logs.collect_new(api, CID, evidence, policy=POLICY, now=NOW,
-                                             max_bytes=1 << 20)
+        again, _report = ci_logs.collect_new(api, CID, evidence, policy=POLICY, now=NOW)
         self.assertEqual(again, [])
 
     def test_a_passing_run_has_no_log(self):
         ci = th.ci_evidence("ci-1", SHA_B, at=NOW, failing=None)
         records, _report = ci_logs.collect_new(FakeLogs({}), CID, {"ci-1": ci}, policy=POLICY,
-                                               now=NOW, max_bytes=1 << 20)
+                                               now=NOW)
         self.assertEqual(records, [])
 
     def test_an_expired_log_is_recorded_as_unavailable_and_a_failed_read_is_retried(self):
         ci = self.ci()
         [record], _report = ci_logs.collect_new(FakeLogs({1: 410}), CID, {"ci-1": ci},
-                                                policy=POLICY, now=NOW, max_bytes=1 << 20)
+                                                policy=POLICY, now=NOW)
         self.assertEqual(record["data"]["jobs"][0]["unavailable"], "HTTP 410")
         records, report = ci_logs.collect_new(FakeLogs({1: 502}), CID, {"ci-1": ci},
-                                              policy=POLICY, now=NOW, max_bytes=1 << 20)
+                                              policy=POLICY, now=NOW)
         self.assertEqual((records, report), ([], {"unread": 1, "deferred": 0}))
 
     def test_the_newest_runs_are_read_first_and_the_rest_deferred(self):
         runs = {f"ci-{i}": self.ci(f"ci-{i}", at=f"2026-11-2{i}T10:00:00+00:00")
                 for i in range(5)}
         records, report = ci_logs.collect_new(FakeLogs({1: b"x"}), CID, runs, policy=POLICY,
-                                              now=NOW, max_bytes=1 << 20)
+                                              now=NOW)
         self.assertEqual([r["data"]["ci_evidence_id"] for r in records],
                          ["ci-4", "ci-3", "ci-2"])
         self.assertEqual(report["deferred"], 2)
 
     def test_a_client_without_logs_defers_every_run(self):
         records, report = ci_logs.collect_new(object(), CID, {"ci-1": self.ci()}, policy=POLICY,
-                                              now=NOW, max_bytes=1 << 20)
+                                              now=NOW)
         self.assertEqual((records, report), ([], {"unread": 0, "deferred": 1}))
 
     def test_the_log_text_is_redacted(self):
         token = "ghp_" + "b" * 36
         api = FakeLogs({1: f"export TOKEN={token}\nFAILED\n".encode()})
         [record], _report = ci_logs.collect_new(api, CID, {"ci-1": self.ci()}, policy=POLICY,
-                                                now=NOW, max_bytes=1 << 20)
+                                                now=NOW)
         self.assertNotIn(token, canonical_json(record))
 
 
@@ -272,8 +269,8 @@ class TestHistory(unittest.TestCase):
 
     def build(self, evidence, record=None, work=None):
         record = record or dict(th.record(), plan_evidence_id="plan-2")
-        return task_history.build(record, work or th.WORK, evidence, policy=POLICY, now=NOW,
-                                  file_digest=digest(evidence))["data"]
+        return task_history.build(record, work or th.WORK, evidence, policy=POLICY,
+                                  now=NOW)["data"]
 
     def test_every_plan_report_patch_and_log_is_in_the_history(self):
         evidence = self.evidence()
@@ -288,14 +285,10 @@ class TestHistory(unittest.TestCase):
         self.assertNotIn("+y", canonical_json(reports["report-2"]["patch"]))
         [ci] = [t for t in doc["timeline"] if t["kind"] == "ci"]
         self.assertEqual(ci["log"]["jobs"][0]["tail"], "E   assert 1 == 2")
-        self.assertEqual(
-            [(f["evidence_id"], f["kind"]) for f in doc["files"]],
-            [("plan-1", "plan"), ("report-1", "worker_report"),
-             (ci_logs.evidence_id("ci-1"), "ci_log"), ("report-2", "worker_report"),
-             ("plan-2", "plan")])
-        for item in doc["files"]:
-            self.assertEqual(item["sha256"], digest(evidence)(item["evidence_id"]))
-        self.assertNotIn("files_not_listed", doc)
+        self.assertEqual(ci["log"]["evidence_id"], ci_logs.evidence_id("ci-1"))
+        # Every record the history was built from is named, and none is cut.
+        self.assertEqual(set(doc["sources"]), set(evidence))
+        self.assertNotIn("files", doc)
 
     def test_the_planner_of_a_refresh_receives_the_earlier_generations(self):
         evidence = self.evidence()
@@ -315,145 +308,6 @@ class TestHistory(unittest.TestCase):
         self.assertEqual(len(doc["plans"]), 2)
         self.assertEqual({t["generation"] for t in doc["timeline"]
                           if t["kind"] == "worker_report"}, {0})
-        self.assertEqual(len(doc["files"]), 5)
-
-    def test_logs_are_trimmed_first_and_no_plan_or_report_file_is_left_out(self):
-        evidence = self.evidence()
-        for i in range(40):
-            at = f"2026-11-22T{i // 6:02d}:{i % 6}0:00+00:00"
-            ci = th.ci_evidence(f"ci-x{i:02d}", th._sha(i), at=at)
-            evidence[ci["evidence_id"]] = ci
-            log = log_evidence(ci, at=at, tail=f"run {i} " + "x" * 11000)
-            evidence[log["evidence_id"]] = log
-            report = th.report_evidence(f"report-x{i:02d}", at=at, head_after=th._sha(i),
-                                        **th._big_report())
-            evidence[report["evidence_id"]] = report
-        doc = self.build(evidence)
-        self.assertLessEqual(len(canonical_json(doc).encode()), task_history.HISTORY_MAX_BYTES)
-        self.assertGreater(doc["condensed"]["logs_dropped"], 0)
-        listed = {f["evidence_id"] for f in doc["files"]}
-        for eid, record in evidence.items():
-            if record["kind"] in ("plan", "worker_report"):
-                self.assertIn(eid, listed)
-        logs = [f for f in doc["files"] if f["kind"] == "ci_log"]
-        self.assertEqual(len(logs), task_history.LOG_FILES)
-        self.assertEqual(doc["files_not_listed"], {"ci_log": 41 - task_history.LOG_FILES})
-        # The oldest log is the one left out.
-        self.assertNotIn(ci_logs.evidence_id("ci-1"), listed)
-        self.assertEqual(len(doc["plans"]), 2)
-
-    def test_a_dropped_log_names_its_file(self):
-        evidence = self.evidence()
-        for i in range(30):
-            ci = th.ci_evidence(f"ci-x{i:02d}", th._sha(i), at=f"2026-11-22T10:{i:02d}:00+00:00")
-            evidence[ci["evidence_id"]] = ci
-            log = log_evidence(ci, at=ci["collected_at"], tail="y" * 11000)
-            evidence[log["evidence_id"]] = log
-        doc = self.build(evidence)
-        dropped = [t["log"] for t in doc["timeline"]
-                   if t["kind"] == "ci" and (t.get("log") or {}).get("condensed")]
-        self.assertTrue(dropped)
-        self.assertEqual(dropped[0]["evidence_path"],
-                         f".state/evidence/{dropped[0]['evidence_id']}.json")
-
-    def test_a_history_built_without_digests_lists_no_files(self):
-        evidence = self.evidence()
-        doc = task_history.build(th.record(), th.WORK, evidence, policy=POLICY, now=NOW)["data"]
-        self.assertNotIn("files", doc)
-        self.assertEqual(len(doc["plans"]), 2)
-
-
-class TestTickCollectsLogs(unittest.TestCase):
-    def test_the_history_of_a_repair_carries_the_log_of_the_failing_run(self):
-        evidence = {"report-1": th.report_evidence("report-1", at="2026-11-20T10:00:00+00:00",
-                                                   head_after=SHA_A)}
-        out = dev.tick(dev.record("waiting_ci"), verdict="failed", evidence=evidence)
-        rec = dev.final(out, None)
-        eid = task_history.evidence_id(rec["active_task"]["dedupe_key"])
-        [history] = [e for k, e in out.staged if k == "evidence" and e["evidence_id"] == eid]
-        staged = {e["evidence_id"]: e for k, e in out.staged if k == "evidence"}
-        listed = {f["evidence_id"]: f for f in history["data"]["files"]}
-        self.assertIn("report-1", listed)
-        for item in listed.values():
-            if item["evidence_id"] in staged:
-                self.assertEqual(item["sha256"], hashlib.sha256(
-                    canonical_json(state.normalize_state_text(staged[item["evidence_id"]]))
-                    .encode()).hexdigest())
-
-
-class TestHistoryFiles(unittest.TestCase):
-    def setUp(self):
-        self.files = {
-            "plan-1": plan_evidence("plan-1", at=NOW),
-            "report-1": th.report_evidence("report-1", at=NOW),
-        }
-        self.raw = {task_file.path_of(eid): json.dumps(record).encode()
-                    for eid, record in self.files.items()}
-        self.task = {"contribution_id": CID, "context": {"history": {
-            "repository": task_file.CONTROL_REPO, "ref": "c" * 40,
-            "path": ".state/evidence/history-" + "0" * 32 + ".json", "sha256": "1" * 64,
-            "evidence_id": "history-" + "0" * 32}}}
-        self.history = {"kind": "work_history", "evidence_id": "history-" + "0" * 32,
-                        "data": {"files": [
-                            {"evidence_id": eid, "kind": record["kind"],
-                             "sha256": hashlib.sha256(self.raw[task_file.path_of(eid)]).hexdigest()}
-                            for eid, record in self.files.items()]}}
-
-    def fetch(self, repository, ref, path):
-        self.assertEqual((repository, ref), (task_file.CONTROL_REPO, "c" * 40))
-        return self.raw[path]
-
-    def test_every_listed_file_is_fetched_and_verified(self):
-        with tempfile.TemporaryDirectory() as tmp:
-            index = task_file.history_files(self.task, self.history, Path(tmp) / "h", self.fetch)
-            self.assertEqual([i["evidence_id"] for i in index], ["plan-1", "report-1"])
-            self.assertEqual(json.loads((Path(tmp) / "h" / "plan-1.json").read_text()),
-                             self.files["plan-1"])
-            self.assertEqual(json.loads((Path(tmp) / "h" / "index.json").read_text()), index)
-
-    def test_a_file_of_the_checkout_with_the_named_digest_is_not_fetched(self):
-        fetched = []
-
-        def fetch(repository, ref, path):
-            fetched.append(path)
-            return self.fetch(repository, ref, path)
-
-        with tempfile.TemporaryDirectory() as tmp:
-            checkout = Path(tmp) / "repo"
-            (checkout / ".state" / "evidence").mkdir(parents=True)
-            (checkout / task_file.path_of("plan-1")).write_bytes(
-                self.raw[task_file.path_of("plan-1")])
-            # A file of the checkout that is not the named one is fetched.
-            (checkout / task_file.path_of("report-1")).write_text("{}")
-            index = task_file.history_files(self.task, self.history, Path(tmp) / "h", fetch,
-                                            checkout=checkout)
-            self.assertEqual(fetched, [task_file.path_of("report-1")])
-            self.assertEqual(len(index), 2)
-            self.assertEqual(json.loads((Path(tmp) / "h" / "report-1.json").read_text()),
-                             self.files["report-1"])
-
-    def test_a_history_without_files_fetches_nothing(self):
-        self.history["data"].pop("files")
-        with tempfile.TemporaryDirectory() as tmp:
-            self.assertEqual(task_file.history_files(self.task, self.history, Path(tmp),
-                                                     self.fetch), [])
-
-    def test_a_file_that_is_not_what_the_history_names_is_refused(self):
-        def refused(change):
-            history = json.loads(json.dumps(self.history))
-            task = json.loads(json.dumps(self.task))
-            change(history, task)
-            with tempfile.TemporaryDirectory() as tmp, self.assertRaises(task_file.Refused):
-                task_file.history_files(task, history, Path(tmp), self.fetch)
-
-        refused(lambda h, t: h["data"]["files"][0].update(sha256="2" * 64))
-        refused(lambda h, t: h["data"]["files"][0].update(kind="worker_report"))
-        refused(lambda h, t: h["data"]["files"][0].update(kind="task"))
-        refused(lambda h, t: h["data"]["files"][0].update(evidence_id="../../x"))
-        refused(lambda h, t: h["data"]["files"].append(dict(h["data"]["files"][0])))
-        refused(lambda h, t: t.update(contribution_id="other--proj/1"))
-        refused(lambda h, t: h.update(evidence_id="history-" + "9" * 32))
-        refused(lambda h, t: t["context"]["history"].update(ref="main"))
 
 
 if __name__ == "__main__":

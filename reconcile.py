@@ -61,7 +61,6 @@ import tasks
 import worker_report
 from common import (
     INTAKE_LABEL,
-    canonical_json,
     load_policy,
     repository_root,
     safe_id,
@@ -2600,12 +2599,6 @@ def _tick(api: collect.Api, snap: Snapshot, *, policy: dict, now: datetime,
     # The heads of the pushed Results deferred in this tick, read on the
     # branch: the controller opens the development PR of each.
     pushed_heads: dict[str, str] = {}
-    # The Results folded in one tick share the state commit with the rest of
-    # the tick: a fold that would take the bytes staged by the folds so far
-    # past ``fold_budget`` is read again in a later tick.
-    fold_budget = fold_bytes_budget(policy)
-    folded_bytes = 0
-    folds = 0
     for pub in publications:
         cid = (pub.get("task") or {}).get("contribution_id")
         if cid not in by_cid:
@@ -2678,20 +2671,6 @@ def _tick(api: collect.Api, snap: Snapshot, *, policy: dict, now: datetime,
                 pubs_report.append({"contribution": cid, "status": pub.get("status"),
                                     "deferred": deferred.reason[:500]})
                 continue
-            cost = staged_bytes([("contributions", rec), *staged])
-            if folds and folded_bytes + cost > fold_budget:
-                # Not folded: its artifact is collected again next tick, and
-                # dispatch recovery leaves its task alone meanwhile. The first
-                # fold of a tick is always taken, so a tick makes progress.
-                contributions[key] = before
-                deferred_cids.add(cid)
-                pubs_report.append({"contribution": cid, "status": pub.get("status"),
-                                    "deferred": f"the state commit of this tick has room for "
-                                                f"{max(fold_budget - folded_bytes, 0)} more bytes of "
-                                                f"Results and this one takes {cost}"})
-                continue
-            folds += 1
-            folded_bytes += cost
             contributions[key] = rec
             out.staged.extend(staged)
             for kind, r in staged:
@@ -2801,38 +2780,6 @@ def _tick(api: collect.Api, snap: Snapshot, *, policy: dict, now: datetime,
     return out
 
 
-# The bounds of what the histories of one tick stage, in bytes of canonical
-# JSON, so that the state commit always fits ``storage.max_commit_bytes``
-# (2 MiB) with the rest of the tick: the new ``human_steering`` records of
-# one contribution, and the steering and histories of the whole tick. The
-# history of a task that does not fit is built by a later tick; steering
-# beyond the bound of one contribution is recorded by later ticks and
-# counted as ``steering_deferred`` meanwhile.
-STEERING_BYTES_PER_CONTRIBUTION = 256 * 1024
-HISTORY_BYTES_PER_TICK = 1024 * 1024
-# What the folds of Results leave out of the commit besides the histories of
-# the tick: the other records the tick writes.
-FOLD_MARGIN_BYTES = 128 * 1024
-
-
-def staged_bytes(staged: list[tuple[str, dict]]) -> int:
-    """The bytes of canonical JSON the staged records take in the commit."""
-    return sum(len(canonical_json(record).encode()) for _kind, record in staged)
-
-
-def fold_bytes_budget(policy: dict) -> int:
-    """The bytes the folds of Results may stage in one tick: the commit limit
-    less the share of the histories and task files and a margin. Most Results
-    take a fraction of it; several large plans in one tick do not fit and are
-    folded over a few ticks."""
-    return max(policy["storage"]["max_commit_bytes"] - HISTORY_BYTES_PER_TICK
-               - FOLD_MARGIN_BYTES, 0)
-# The bytes a ``work_history`` record takes at most (the document and the
-# fields around it).
-HISTORY_RECORD_BYTES = task_history.HISTORY_MAX_BYTES + 8 * 1024
-# The bound of the ``human_steering`` records one contribution stages in one
-# tick (the byte bounds above are reached first).
-STEERING_RECORDS_PER_TICK = 64
 # How long a task waits for its history while a steering list fails with an
 # error that is not final (a 403, a 5xx, a rate limit): after that, the list
 # is recorded as unreadable and the task proceeds without it.
@@ -2862,9 +2809,7 @@ def task_histories(api: collect.Api, contributions: dict[str, dict], out: TickOu
     ``ci_log`` evidence of the failing CI runs whose log is not recorded yet
     (``ci_logs``). The
     record as this tick leaves it is used, so a task allocated in this tick is
-    covered. What is staged is bounded in bytes per contribution and per
-    tick; a task left out by the bound of the tick gets its history in a
-    later tick. A steering list that fails with an error that is not final
+    covered. A steering list that fails with an error that is not final
     defers the history, never the allocation, which the tick commits; it is
     read without, with an alert, once the task has waited
     ``STEERING_FAILURE_GRACE`` since its committed ``requested_at``, so one
@@ -2878,7 +2823,6 @@ def task_histories(api: collect.Api, contributions: dict[str, dict], out: TickOu
     evidence.update({r["evidence_id"]: r for kind, r in out.staged if kind == "evidence"})
     authority = policy["command_authority"]["actor_ids"]
     report = []
-    budget = HISTORY_BYTES_PER_TICK
     for cid in sorted(latest):
         if cid in skip:
             continue
@@ -2889,10 +2833,6 @@ def task_histories(api: collect.Api, contributions: dict[str, dict], out: TickOu
                 continue
             eid = task_history.evidence_id(request["dedupe_key"])
             if eid in evidence:
-                continue
-            if budget < HISTORY_RECORD_BYTES:
-                report.append({"contribution": cid, "work": request["dedupe_key"],
-                               "deferred": "the histories of this tick reached their byte bound"})
                 continue
             waited = _waited(record, now)
             degrade = waited >= STEERING_FAILURE_GRACE
@@ -2915,61 +2855,33 @@ def task_histories(api: collect.Api, contributions: dict[str, dict], out: TickOu
                                 f"has waited {STEERING_FAILURE_GRACE} its history is built "
                                 "without the lists that still fail"})
                 continue
-            # One record holds at most ``steering.MAX_ITEMS`` items; the
-            # rest are recorded in further records of the same tick, within
-            # the byte bounds, so the history holds the newest steering too.
-            room = min(STEERING_BYTES_PER_CONTRIBUTION, budget - HISTORY_RECORD_BYTES)
-            recorded, staged = [], []
-            for _ in range(STEERING_RECORDS_PER_TICK):
-                if room < steering.MAX_RECORD_ITEM_BYTES:
-                    break
-                new = steering.new_evidence(record, collected, evidence, policy=policy,
-                                            now=now, max_bytes=room - 4096, newest=True)
-                if new is None:
-                    break
-                size = len(canonical_json(new).encode())
-                room -= size
+            staged = []
+            new = steering.new_evidence(record, collected, evidence, policy=policy, now=now)
+            if new is not None:
                 evidence[new["evidence_id"]] = new
-                staged.append((("evidence", new), size))
-                recorded.append(new["evidence_id"])
-                if not new["data"]["deferred"]:
-                    break
-            deferred = steering.pending(record, collected, evidence)
+                staged.append(("evidence", new))
             # The end of the log of the failing jobs of the newest failing
             # CI runs that have none recorded yet: read once, kept as
             # evidence, and carried by this history and every later one.
-            logs, log_report = ci_logs.collect_new(
-                api, cid, evidence, policy=policy, now=now,
-                max_bytes=max(room, 0))
+            logs, log_report = ci_logs.collect_new(api, cid, evidence, policy=policy, now=now)
             for log in logs:
-                size = len(canonical_json(log).encode())
                 evidence[log["evidence_id"]] = log
-                staged.append((("evidence", log), size))
-            digest = task_build.file_digest_reader(
-                snap.root, evidence,
-                frozenset(r["evidence_id"] for kind, r in out.staged if kind == "evidence")
-                | frozenset(item[1]["evidence_id"] for item, _size in staged))
+                staged.append(("evidence", log))
             history = task_history.build(record, record["active_task"], evidence,
-                                         policy=policy, now=now, deferred=deferred,
-                                         unreadable=collected.get("unreadable") or [],
-                                         file_digest=digest)
+                                         policy=policy, now=now,
+                                         unreadable=collected.get("unreadable") or [])
             evidence[eid] = history
-            out.staged.extend(item for item, _size in staged)
+            out.staged.extend(staged)
             out.staged.append(("evidence", history))
-            budget -= sum(size for _item, size in staged) + len(canonical_json(history).encode())
             data = history["data"]
             entry = {"contribution": cid, "work": request["dedupe_key"],
                      "evidence_id": eid, "steering": len(data["steering"]),
                      "timeline": len(data["timeline"]),
-                     "condensed": data["condensed"],
-                     "steering_evidence_ids": recorded,
+                     "steering_evidence_ids": [new["evidence_id"]] if new is not None else [],
                      "ci_log_evidence_ids": [log["evidence_id"] for log in logs],
-                     "files": len(data.get("files") or []),
                      "steering_unreadable": list(collected.get("unreadable") or [])}
             if log_report["unread"] or log_report["deferred"]:
                 entry["ci_logs_not_read"] = log_report
-            if deferred:
-                entry["steering_deferred"] = deferred
             if collected.get("failed"):
                 entry["steering_failed"] = dict(collected["failed"])
                 out.report["controller"]["alerts"].append({
@@ -3003,13 +2915,6 @@ def task_files(contributions: dict[str, dict], out: TickOutput, snap: Snapshot, 
         snap.root, evidence,
         frozenset(r["evidence_id"] for kind, r in out.staged if kind == "evidence"))
     report = []
-    # The task files share the byte bound of the steering and the histories
-    # of the tick (``HISTORY_BYTES_PER_TICK``): the state commit fits
-    # ``storage.max_commit_bytes`` with the rest of the tick. A task file
-    # that does not fit is recorded by a later tick.
-    budget = HISTORY_BYTES_PER_TICK - sum(
-        len(canonical_json(r).encode()) for kind, r in out.staged
-        if kind == "evidence" and r.get("kind") in ("human_steering", "work_history", "task"))
     for cid in sorted(latest):
         if cid in skip:
             continue
@@ -3025,10 +2930,6 @@ def task_files(contributions: dict[str, dict], out: TickOutput, snap: Snapshot, 
                 report.append({"contribution": cid, "work": request["dedupe_key"],
                                "deferred": "the history of the task is not recorded yet"})
                 continue
-            if budget < task_build.TASK_FILE_MAX_BYTES + 4096:
-                report.append({"contribution": cid, "work": request["dedupe_key"],
-                               "deferred": "the task files of this tick reached their byte bound"})
-                continue
             try:
                 task_record = task_build.build(record, evidence, policy=policy, now=now,
                                               file_digest=digest)
@@ -3042,7 +2943,6 @@ def task_files(contributions: dict[str, dict], out: TickOutput, snap: Snapshot, 
                 continue
             evidence[eid] = task_record
             out.staged.append(("evidence", task_record))
-            budget -= len(canonical_json(task_record).encode())
             report.append({"contribution": cid, "work": request["dedupe_key"],
                            "evidence_id": eid})
     return report

@@ -149,11 +149,6 @@ def record_path(kind: str, record: dict) -> str:
     return f"{STATE_ROOT}/{kind}/{name}.json"
 
 
-def _limit(kind: str, policy: dict) -> int:
-    s = policy["storage"]
-    return s["max_event_bytes"] if kind in ("events", "commands") else s["max_record_bytes"]
-
-
 def check_blob(path: str, data: bytes, policy: dict) -> list[str]:
     """Validate one file's content as committed state."""
     problems: list[str] = []
@@ -164,8 +159,6 @@ def check_blob(path: str, data: bytes, policy: dict) -> list[str]:
     expected_depth = 4 if kind == "events" else 3
     if len(parts) != expected_depth or not parts[-1].endswith(".json"):
         problems.append(f"{path}: unexpected path shape")
-    if len(data) > _limit(kind, policy):
-        problems.append(f"{path}: {len(data)} bytes exceeds the {kind} limit")
     try:
         text = data.decode("utf-8")
         record = json.loads(text)
@@ -267,8 +260,6 @@ def validate_state_diff(repo: Path, base: str, candidate: str, policy: dict) -> 
             why = recovery.transition_problem(before, json.loads(data))
             if why:
                 rep.problems.append(f"{path}: {why}")
-    if rep.total_bytes > policy["storage"]["max_commit_bytes"]:
-        rep.problems.append(f"state commit is {rep.total_bytes} bytes, over the limit")
     # Case-insensitive collisions anywhere in the resulting state tree.
     names = _git(repo, "ls-tree", "-r", "-z", "--name-only", candidate, "--", STATE_ROOT)
     seen: dict[str, str] = {}
@@ -410,10 +401,6 @@ class StateStore:
             written.append(rel)
         self._staged.clear()
         return written
-
-    def total_bytes(self) -> int:
-        base = self.root / STATE_ROOT
-        return sum(p.stat().st_size for p in base.rglob("*") if p.is_file()) if base.exists() else 0
 
 
 def _pending_text_migration_records(
@@ -1247,12 +1234,6 @@ def cmd_validate(args: argparse.Namespace) -> int:
     else:
         for path in awaiting:
             print(f"{path}: awaits a record migration by the controller")
-    total = store.total_bytes()
-    if total > policy["storage"]["warn_total_bytes"]:
-        print(
-            f"warning: {total} bytes of live state; pause expansion and review storage policy",
-            file=sys.stderr,
-        )
     return 1 if bad else 0
 
 

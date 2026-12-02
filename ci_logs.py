@@ -140,14 +140,12 @@ def collect_run(api, ci_evidence: dict, *, policy: dict, now: str,
 
 
 def collect_new(api, contribution_id: str, evidence: dict[str, dict], *, policy: dict,
-                now: str, max_bytes: int) -> tuple[list[dict], dict]:
+                now: str) -> tuple[list[dict], dict]:
     """The ``ci_log`` evidence of the newest failing runs of the contribution
-    that have none (at most ``RUNS_PER_BUILD`` runs, ``JOBS_PER_BUILD`` logs
-    and ``max_bytes`` of records), and what was left: ``{"unread": runs
+    that have none (at most ``RUNS_PER_BUILD`` runs and ``JOBS_PER_BUILD``
+    logs, which bound the requests of one tick), and what was left: ``{"unread": runs
     whose read failed, "deferred": runs left to a later history}``. A client
     that reads no logs (``get_tail``) leaves every run deferred."""
-    from common import canonical_json
-
     runs = unread(contribution_id, evidence)
     report = {"unread": 0, "deferred": 0}
     records: list[dict] = []
@@ -157,8 +155,7 @@ def collect_new(api, contribution_id: str, evidence: dict[str, dict], *, policy:
         return records, report
     for index, run in enumerate(runs):
         if index >= RUNS_PER_BUILD \
-                or jobs_left < min(JOBS_PER_RUN, len(failing_jobs(run))) \
-                or max_bytes < JOBS_PER_RUN * (TAIL_BYTES + 1024) + 4096:
+                or jobs_left < min(JOBS_PER_RUN, len(failing_jobs(run))):
             report["deferred"] = len(runs) - index
             break
         record, requests = collect_run(api, run, policy=policy, now=now,
@@ -167,6 +164,5 @@ def collect_new(api, contribution_id: str, evidence: dict[str, dict], *, policy:
         if record is None:
             report["unread"] += 1
             continue
-        max_bytes -= len(canonical_json(record).encode())
         records.append(record)
     return records, report
