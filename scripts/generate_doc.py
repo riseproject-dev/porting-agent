@@ -28,7 +28,6 @@ GITHUB = "https://github.com"
 PHASE_LABELS = {
     "queued": "Requested",
     "planning": "Planning",
-    "provisioning": "Preparing fork",
     "development": "Development",
     "handoff": "Ready for upstream",
     "upstream_review": "Upstream review",
@@ -37,6 +36,10 @@ PHASE_LABELS = {
     "parked": "Parked",
     "closed": "Closed",
 }
+
+# The name of a phase only older events carry: the fork was once prepared in
+# a phase of its own, and is now prepared while the request is queued.
+HISTORIC_PHASE_LABELS = {"provisioning": "Preparing fork"}
 
 # Why a contribution is closed (`terminal_reason` of `closed.idle`).
 TERMINAL_REASON_LABELS = {
@@ -844,7 +847,8 @@ def phase_path(rows: list[Row]) -> str:
                 phase = lifecycle.current_name(str(state).split(".", 1)[0])
                 if not phases or phases[-1] != phase:
                     phases.append(phase)
-    return " &rarr; ".join(escape_cell(PHASE_LABELS.get(phase, phase.replace("_", " ")))
+    labels = {**HISTORIC_PHASE_LABELS, **PHASE_LABELS}
+    return " &rarr; ".join(escape_cell(labels.get(phase, phase.replace("_", " ")))
                            for phase in phases)
 
 

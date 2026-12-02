@@ -67,14 +67,29 @@ def result(record, name="published", **task):
     return pub
 
 
-def select(record, *, evidence=None, now=T, slots=1):
+def select(record, *, evidence=None, now=T, slots=1, provisioned=False):
+    """One controller tick on ``record``; with ``provisioned``, the tick has
+    the outcome of a provisioning pass that created the fork, read back."""
+    provisions = {record["contribution_id"]: provision(record)} if provisioned else {}
     res = controller.tick(contributions={"c": record}, operations={}, consumed={}, projects={},
                           policy=policy(concurrency=dict(POLICY["concurrency"],
                                                          coding_workers=slots)),
-                          inputs=controller.Inputs(now=now, pressure=capacity.Pressure(ok=True)),
+                          inputs=controller.Inputs(now=now, pressure=capacity.Pressure(ok=True),
+                                                   provisions=provisions),
                           evidence=evidence or {})
     staged = [r for kind, r in res.staged if kind == "contributions"]
     return res, (staged[-1] if staged else record)
+
+
+def provision(record):
+    """The outcome of a pass that provisioned the fork of ``record``, with the
+    reconciler's own read of the fork and its development branch."""
+    upstream = record["upstream"]
+    return {"contribution_id": record["contribution_id"], "revision": record["revision"],
+            "base_sha": upstream["base_sha"], "status": "provisioned", "failure": None,
+            "run_id": "91",
+            "read": {"repository_id": 2, "name": "riseproject-upstreaming/proj",
+                     "parent_id": upstream["repository_id"], "head_sha": upstream["base_sha"]}}
 
 
 def kinds(res):
@@ -282,41 +297,61 @@ class TestLateResultMatrix(unittest.TestCase):
 class TestAllocation(unittest.TestCase):
     """A task is allocated by the table's rows; each allocation charges once."""
 
-    def test_planning_begins_in_a_commit_of_its_own(self):
+    def test_provisioning_begins_in_a_commit_of_its_own(self):
         record = contribution(phase="queued", activity="idle", fork=None)
         res, begun = select(record)
-        self.assertEqual(kinds(res), ["begin_planning"])
-        self.assertEqual(engine.state_key(begun), "planning.idle")
+        self.assertEqual(kinds(res), ["begin_provisioning"])
+        self.assertEqual(engine.state_key(begun), "queued.provisioning")
+        self.assertIsNone(begun["fork"])
         self.assertIsNone(begun["active_task"])
         self.assertEqual(begun["budget"]["attempts_used"], 0)
         self.assertEqual(res.requested_effects, [])
-        # The task is allocated from `planning.idle` in a later tick.
-        res, after = select(begun)
-        self.assertEqual(kinds(res), ["dispatch_planning"])
+        # Without the outcome of a provisioning pass nothing moves.
+        res, same = select(begun)
+        self.assertEqual((kinds(res), same), ([], begun))
+        # The fork read back begins planning, and the task is allocated from
+        # `planning.idle` when a worker slot is free.
+        res, after = select(begun, provisioned=True)
+        self.assertEqual(kinds(res), ["provision_fork", "dispatch_planning"])
         self.assertEqual(engine.state_key(after), "planning.agent_running")
+        self.assertEqual((after["fork"]["name"], after["fork"]["head_sha"],
+                          after["fork"]["pr_number"]),
+                         ("riseproject-upstreaming/proj", record["upstream"]["base_sha"], None))
         self.assertEqual(after["budget"]["attempts_used"], 1)
         self.assertEqual(after["active_task"]["dedupe_key"], "example--proj/12@g0.r0:planning")
         self.assertEqual(res.requested_effects[0]["generation"], 0)
-        # Without a worker slot planning still begins, and waits in `planning.idle`.
+        # Without a worker slot the request is still provisioned, and waits
+        # in `planning.idle` with no task.
         res, waiting = select(record, slots=0)
         self.assertEqual((kinds(res), engine.state_key(waiting)),
-                         (["begin_planning"], "planning.idle"))
+                         (["begin_provisioning"], "queued.provisioning"))
+        res, waiting = select(waiting, slots=0, provisioned=True)
+        self.assertEqual((kinds(res), engine.state_key(waiting)),
+                         (["provision_fork"], "planning.idle"))
+        self.assertIsNone(waiting["active_task"])
+        self.assertEqual(waiting["budget"]["attempts_used"], 0)
+        self.assertEqual(res.requested_effects, [])
         res, still = select(waiting, slots=0)
         self.assertEqual((kinds(res), still), ([], waiting))
+        res, after = select(waiting)
+        self.assertEqual(kinds(res), ["dispatch_planning"])
+        self.assertEqual(engine.state_key(after), "planning.agent_running")
         # A paused request changes nothing.
         paused = dict(record, paused=True, paused_at=NOW, paused_reason="x", paused_by="u")
         res, same = select(paused)
         self.assertEqual((kinds(res), same), ([], paused))
 
-    def test_task_total_spent_waits_after_planning_begins(self):
+    def test_task_total_spent_waits_once_the_fork_is_provisioned(self):
         limit = lc.budget_limit("task_total", POLICY)
         record = contribution(phase="queued", activity="idle", fork=None)
         record = dict(record, budget=dict(record["budget"], attempts_used=limit))
         res, begun = select(record)
-        self.assertEqual(kinds(res), ["begin_planning"])
-        res, waiting = select(begun)
-        self.assertEqual(kinds(res), ["exhaust_task_total"])
-        self.assertEqual(waiting["activity"], "waiting_human")
+        self.assertEqual(kinds(res), ["begin_provisioning"])
+        # Provisioning requests no task: a spent `task_total` does not stop it.
+        res, waiting = select(begun, provisioned=True)
+        self.assertEqual(kinds(res), ["provision_fork", "exhaust_task_total"])
+        self.assertEqual(engine.state_key(waiting), "planning.waiting_human")
+        self.assertEqual(waiting["fork"]["name"], "riseproject-upstreaming/proj")
 
     def test_the_task_follows_the_row_and_the_pending_feedback(self):
         # A refreshed plan that returns to the fork with no failing CI job and
@@ -450,7 +485,7 @@ class TestExhaustion(unittest.TestCase):
 
     def test_task_total_waits_for_a_human_and_resume_restarts_it(self):
         limit = lc.budget_limit("task_total", POLICY)
-        for record in (contribution(phase="planning", activity="idle", fork=None),
+        for record in (contribution(phase="planning", activity="idle"),
                        contribution(phase="queued", activity="idle", fork=None),
                        contribution(activity="fix_needed")):
             with self.subTest(state=engine.state_key(record)):
@@ -458,9 +493,10 @@ class TestExhaustion(unittest.TestCase):
                                     planning_attempts=1)
                 res, waiting = select(record)
                 if engine.state_key(record) == "queued.idle":
-                    # Planning begins first, in a commit of its own.
-                    self.assertEqual(kinds(res), ["begin_planning"])
-                    res, waiting = select(waiting)
+                    # Provisioning begins first, in a commit of its own.
+                    self.assertEqual(kinds(res), ["begin_provisioning"])
+                    res, waiting = select(waiting, provisioned=True)
+                    self.assertEqual(kinds(res)[0], "provision_fork")
                 self.assertEqual(res.requested_effects, [])
                 self.assertEqual(kinds(res)[-1], "exhaust_task_total")
                 self.assertEqual(waiting["activity"], "waiting_human")
@@ -567,7 +603,7 @@ class TestExhaustion(unittest.TestCase):
         self.assertEqual([e["kind"] for k, e in staged if k == "events"], ["allocate_task_retry"])
 
     def test_planning_without_a_usable_plan(self):
-        record = requested(contribution(phase="planning", fork=None), "planning")
+        record = requested(contribution(phase="planning"), "planning")
         limit = lc.budget_limit("planning_attempts", POLICY)
         for decision in (None, "maybe"):
             with self.subTest(decision=decision):

@@ -29,7 +29,7 @@ from common import SCOPE_PATHS_MAX
 TERMINAL = frozenset({"released", "closed"})
 
 # Phases in which automated contribution writes to the fork may happen.
-WRITE_PHASES = frozenset({"provisioning", "development", "handoff", "upstream_review"})
+WRITE_PHASES = frozenset({"development", "handoff", "upstream_review"})
 
 
 class TransitionError(ValueError):
@@ -227,7 +227,7 @@ PLAN_RENAME_NAMES: dict[str, str] = {
     "investigation.agent_running": "planning.agent_running",
     "investigation.waiting_human": "planning.waiting_human",
     # The verbs of its rows.
-    "begin_investigation": "begin_planning",
+    "begin_investigation": "begin_provisioning",
     "dispatch_investigation": "dispatch_planning",
     "reject_dossier": "reject_plan",
     "exhaust_investigation_recovery": "exhaust_planning_recovery",
@@ -284,6 +284,13 @@ HISTORIC_NAMES: dict[str, str] = {
     "return_for_series_requirements": "return_for_feedback",
     # The row requests a new patch task and plans nothing (2026-12-02).
     "replan_development": "discard_stale_patch",
+    # The controller creates the fork and the development branch before
+    # planning (2026-12-02): the row that leaves the request for planning
+    # records the fork, and one row admits development on it. The rows of
+    # the removed state `provisioning.idle` (`start_operation`,
+    # `confirm_provisioning`) have no current name.
+    "begin_planning": "begin_provisioning",
+    "readmit_development": "admit_development",
     **TASK_RENAME_NAMES,
 }
 
@@ -780,11 +787,30 @@ REPAIR_BUDGET_EXHAUSTED = ("no_progress is exhausted, or repair_attempts_cluster
                            "and a failing CI job is recorded for the head")
 REVISION_BUDGETS_REMAIN = "repair_attempts_cluster, no_progress, and task_total remain"
 REVIEW_REVISION_BUDGETS_REMAIN = "no_progress and task_total remain"
-# The guard of `require_provisioning_intervention`: the exhaustion form is not
-# taken while the contribution is paused; the failure and blocked forms are.
-PROVISIONING_NEEDS_INTERVENTION = ("a prerequisite cannot be satisfied, an uncertain operation "
-                                   "has no discovery, or operation_launch is exhausted while the "
-                                   "contribution is not paused")
+# The fork and its development branch, which the controller creates before
+# planning, in the pass that takes `provision_fork`. The pass creates the fork
+# of the bound upstream in the fork organization (or reuses the matching one),
+# puts the development branch at the bound base commit (creating it, or
+# moving the one an earlier generation left; the branch of a record that
+# names its fork is kept as it is), and reads both back.
+FORK_READ_BACK = ("the fork and its development branch were created or reused in this pass, and "
+                  "the controller read both back")
+# A failure of that pass that a later pass may not meet: a read that failed,
+# a write whose answer is not a definite refusal, or a fork GitHub has not
+# finished creating. An App token that could not be minted is none: it
+# fails the controller run.
+PROVISIONING_FAILED_TEMPORARILY = ("the fork or its development branch could not be created or "
+                                   "read back in this pass, for a cause a later pass may not meet")
+# The guard of `require_provisioning_intervention`: a definite failure (the
+# repository at the fork's name is not the approved fork, the development
+# branch holds other work, GitHub refuses a write), or a temporary one once
+# `fork_provisioning` is exhausted.
+PROVISIONING_NEEDS_INTERVENTION = ("the fork or its development branch cannot be created or "
+                                   "reused, or a temporary failure of it when fork_provisioning "
+                                   "is exhausted")
+# The pending human actions of that wait.
+PROVISIONING_FAILED = "provisioning_failed"
+PROVISIONING_EXHAUSTED = "provisioning_exhausted"
 REVISION_BUDGET_EXHAUSTED = ("no_progress or task_total is exhausted, or repair_attempts_cluster "
                              "is exhausted and a failing CI job is recorded for the head")
 # What leaves the submission gate for repair: a CI failure on the candidate
@@ -869,6 +895,10 @@ EXCLUSIVE_GUARDS: tuple[tuple[tuple[str, ...], tuple[str, ...]], ...] = (
     # PR of a published head comes first: a task waits for it.
     (("no open operation",), ("a development PR operation is planned",)),
     (("operation_launch remains",), ("operation_launch exhausted",)),
+    ((FORK_READ_BACK,), (PROVISIONING_FAILED_TEMPORARILY,)),
+    ((FORK_READ_BACK,), (PROVISIONING_NEEDS_INTERVENTION,)),
+    ((PROVISIONING_FAILED_TEMPORARILY, "fork_provisioning remains"),
+     (PROVISIONING_NEEDS_INTERVENTION,)),
 )
 # States in which two observations could apply to the same input; their
 # guards are exclusive, so the order of observation never decides.
@@ -1049,6 +1079,7 @@ CLARIFICATION_NEEDED = (
     "the worker asks a question that only a human can answer (`needs_clarification`)")
 _ADMISSION = ("verified plan decision develop, or verified plan decision park and a "
               "recorded admission_override")
+NO_REFRESH = "no refresh recorded"
 PATCH_SCOPE_COMPLETE = (f"the admitted scope names an admission class and 1 to {SCOPE_PATHS_MAX} safe "
                         "`scope_paths`, and a plan's own scope matches every path of its "
                         "`path_coverage`")
@@ -1064,23 +1095,86 @@ PLAN_REJECTED = ("the Result has no plan, the plan is invalid, its decision is n
 
 
 # Removing the intake label withdraws a request that has requested no task,
-# in `queued.idle` and in `planning.idle`, where it waits for a worker slot.
+# before planning and in `planning.idle`, where it waits for a worker slot.
+# A request that returned there by a refresh worked on its fork already and
+# is not withdrawn; the fork a request got before planning is left as it is.
 _WITHDRAW_REQUEST = Transition(
     _O, None,
-    ("intake label removed", "no task requested", "no plan", "no fork"),
-    _E(sets=("terminal_reason=withdrawn",), clears=_FLAG_FIELDS))
+    ("intake label removed", "no task requested", "no plan", NO_REFRESH),
+    _E(sets=("terminal_reason=withdrawn",), clears=_FLAG_FIELDS),
+    description="The fork and the development branch the request got before planning are left "
+                "as they are: nothing here deletes a repository or a branch.")
 
 LIFECYCLE: dict[str, State] = {
     "queued.idle": State(
         "auto_wait", True, False,
-        "An accepted request is recorded; planning has not started.",
+        "An accepted request is recorded; nothing has started. The controller reads the upstream "
+        "and binds it, then provisions the fork.",
         transitions={
-            ("begin_planning", "planning.idle"): Transition(_K, None, (NOT_PAUSED,)),
+            ("begin_provisioning", "queued.provisioning"): Transition(
+                _K, None, (UPSTREAM_BOUND, NOT_PAUSED, "no open operation"),
+                description="Taken in the first pass that processes the bound request. The fork "
+                            "is created by a later pass, from the committed "
+                            "`queued.provisioning`: two transitions, written in two commits."),
+            ("withdraw_request", "closed.idle"): _WITHDRAW_REQUEST,
+        }),
+    "queued.provisioning": State(
+        "auto_wait", True, False,
+        "The controller creates the fork and the development branch here, itself, before the "
+        "planner runs: planning does not start without them.",
+        transitions={
+            ("provision_fork", "planning.idle"): Transition(
+                _K, None,
+                (FORK_READ_BACK, UPSTREAM_BOUND, NOT_PAUSED, "no open operation"),
+                _E(sets=("fork",), clears=("budget.fork_provisioning",)),
+                description="In one pass, the controller creates the fork of the bound upstream "
+                            "in the fork organization (`POST /repos/{upstream}/forks`), waits "
+                            "in its run, for at most 15 minutes, until the fork answers with its "
+                            "git data, sets its Actions to read-only "
+                            "and disables the inherited workflows that must not run, creates the "
+                            "development branch `riscv64-dev` at the bound base commit "
+                            "(`POST /repos/{fork}/git/refs`), and reads the fork and the branch "
+                            "back. No agent and no other workflow takes part. A matching fork "
+                            "is reused: the fork of the bound upstream under the expected name. "
+                            "A `riscv64-dev` that an earlier generation or an earlier request "
+                            "left there at another head is moved to the bound base commit, and "
+                            "the event names the head it had (`replaced_head`); it is not moved "
+                            "while the record of another contribution that is neither parked nor "
+                            "closed names the fork. For a request that returns here by a "
+                            "refresh, the fork and the branch its record names are kept, "
+                            "whatever the branch head, with the recorded head and development "
+                            "PR. The "
+                            "row records the fork and starts `fork_provisioning` again. Every "
+                            "accepted request gets a fork, also one its plan later parks or "
+                            "closes."),
+            ("record_provisioning_failure", SELF): Transition(
+                _K, None,
+                (PROVISIONING_FAILED_TEMPORARILY, "fork_provisioning remains", NOT_PAUSED,
+                 "no open operation"),
+                charges=("fork_provisioning",),
+                description="The request stays, and the next pass of the controller tries "
+                            "again: a fork or a branch an earlier pass created is reused. An App "
+                            "token that could not be minted is no such failure: it fails the "
+                            "controller run, which never uses the workflow token in its place."),
+            ("require_provisioning_intervention", "queued.waiting_human"): Transition(
+                _K, None,
+                (PROVISIONING_NEEDS_INTERVENTION, NOT_PAUSED, "no open operation"),
+                _E(sets=("pending_human_action", PENDING_COUNTER)),
+                description="A definite failure takes the row at once, with the pending action "
+                            f"`{PROVISIONING_FAILED}`, its closed failure code, and no counter: "
+                            "the repository at the fork's name is not the approved fork (how it "
+                            "clashes is recorded), the development branch holds work the record "
+                            "does not name, the upstream changed, or GitHub refuses a write. A "
+                            "temporary failure takes it once `fork_provisioning` is exhausted, "
+                            f"with `{PROVISIONING_EXHAUSTED}`, and `pending_human_action.counter` "
+                            "names `fork_provisioning`.",
+                exhausts=("fork_provisioning",)),
             ("withdraw_request", "closed.idle"): _WITHDRAW_REQUEST,
         }),
     "planning.idle": State(
         "auto_wait", True, False,
-        "Planning is due; the controller allocates a planning task when a worker slot is free.",
+        "Planning is due on a request whose fork and development branch exist; the controller "
+        "allocates a planning task when a worker slot is free.",
         transitions={
             ("dispatch_planning", "planning.agent_running"): Transition(
                 _K, None,
@@ -1111,31 +1205,22 @@ LIFECYCLE: dict[str, State] = {
                 _E(task="clear", sets=("pending_human_action=planning_failed",
                                        f"{PENDING_COUNTER}=planning_attempts")),
                 exhausts=("planning_attempts",)),
-            ("admit_development", "provisioning.idle"): Transition(
+            ("admit_development", "development.fix_needed"): Transition(
                 _R, None,
-                (_ADMISSION, PATCH_SCOPE_COMPLETE,
-                 "no refresh recorded, or the recorded fork or development PR no longer matches"),
+                (_ADMISSION, PATCH_SCOPE_COMPLETE),
                 _E(revision="bump", task="clear",
                   sets=("plan_evidence_id", "admission_class", "scope_paths",
                         "scope_coverage_complete"),
                   clears=("refresh", "admission_override")),
-                description="The scope of the patch is checked here, before a fork exists: "
-                            "no patch task is requested before `confirm_provisioning`. "
+                description="The fork and the development branch exist since `provision_fork`, "
+                            "so the first patch task is due at once. The scope of the patch is "
+                            "checked here: a plan whose scope is incomplete takes `reject_plan`. "
                             "`scope_coverage_complete` records whether the admitted scope "
                             "matches every path of the plan's `path_coverage`: always true "
                             "for a plan's own scope, and for an admission override whatever "
-                            "the human's paths cover."),
-            ("readmit_development", "development.fix_needed"): Transition(
-                _R, None,
-                (_ADMISSION, PATCH_SCOPE_COMPLETE,
-                 "refresh recorded", "the recorded fork and development PR still match"),
-                _E(revision="bump", task="clear",
-                  sets=("plan_evidence_id", "admission_class", "scope_paths",
-                        "scope_coverage_complete"),
-                  clears=("refresh", "admission_override")),
-                description="A refreshed planning returns to the existing fork for repair. The "
-                            "scope is checked as for `admit_development`: a refreshed plan "
-                            "whose scope is incomplete takes `reject_plan`."),
+                            "the human's paths cover. A refreshed planning takes the same row "
+                            "and returns to the fork, the head and the development PR its "
+                            "record names."),
             ("park_planning", "parked.idle"): Transition(
                 _R, None,
                 ("verified plan decision park", "no admission_override recorded"),
@@ -1160,49 +1245,16 @@ LIFECYCLE: dict[str, State] = {
                                    "planning_attempts", "source_reads"),
                 description=_RESTART_NOTE),
         }),
-    "provisioning.idle": State(
-        "running", True, True,
-        "The fork provisioning operation is planned or running through the trusted workflow.",
-        transitions={
-            ("start_operation", SELF): Transition(
-                _K, None,
-                ("fork_provision operation planned", "capacity available", "operation_launch remains",
-                 NOT_PAUSED),
-                charges=("operation_launch",),
-                description="Launches the planned operation; an uncertain launch is never repeated "
-                            "without discovery. A launch is repeated only 300 seconds "
-                            "(`LAUNCH_INTERVAL_SECONDS`) after the last one without a verified "
-                            "receipt, and each launch needs available capacity."),
-            ("require_provisioning_intervention", "provisioning.waiting_human"): Transition(
-                _P, None,
-                (PROVISIONING_NEEDS_INTERVENTION,),
-                _E(sets=("pending_human_action", PENDING_COUNTER)),
-                description="`pending_human_action.counter` names `operation_launch` when that "
-                            "budget is exhausted, and no counter otherwise. The controller finds "
-                            "the exhaustion once the last allowed launch is "
-                            "`LAUNCH_INTERVAL_SECONDS` old without a verified receipt, and "
-                            "records `provisioning_launch_exhausted` with the counter "
-                            "`operation_launch`. A failed operation (resolved `failed`, or a "
-                            "verified receipt that reports a definite failure) takes the row at "
-                            "once, also while paused, with `provisioning_operation_failed` and "
-                            "no counter.",
-                exhausts=("operation_launch",)),
-            ("confirm_provisioning", "development.fix_needed"): Transition(
-                _P, None,
-                ("the receipt matches the operation", "exact fork and ref readback"),
-                _E(sets=("fork", "upstream.repository_id", "upstream.base_ref",
-                        "upstream.base_sha"))),
-        }),
-    "provisioning.waiting_human": State(
+    "queued.waiting_human": State(
         "human_wait", False, False,
-        "Provisioning cannot continue safely; a human corrects the prerequisite and resumes, "
-        "or parks. While the planned operation of exhausted launches is open, `park` first "
-        "needs it closed with `/upstreaming resolve-operation`.",
+        "The fork or its development branch could not be created or reused before planning; a "
+        "human corrects the cause and resumes, or parks. The resume returns to `queued.idle`, "
+        "where the controller tries again.",
         transitions={
-            ("resume_provisioning", "provisioning.idle"): Transition(
+            ("resume_provisioning", "queued.idle"): Transition(
                 _C, RESUME,
-                (EXACT_REVISION, "the prerequisite is corrected"),
-                _resume_restarting("operation_launch", "source_reads"),
+                (EXACT_REVISION, "the prerequisite is corrected", QUIESCENT),
+                _resume_restarting("fork_provisioning", "source_reads"),
                 description=_RESTART_NOTE + " The authorized `/upstreaming resume` is the "
                             "statement that the prerequisite is corrected: the controller "
                             "establishes it for every pending action the pipeline writes in this "
@@ -1390,7 +1442,7 @@ LIFECYCLE: dict[str, State] = {
         "A development task is due: the fork is ready for a first patch, or a CI failure, "
         "actionable review, passing CI with feedback still pending, rejected proposal, "
         "refreshed plan, or a resume needs a bounded repair. It is the only state in which a patch task is requested, so none is requested "
-        "before `confirm_provisioning`.",
+        "before `admit_development`.",
         transitions={
             ("request_patch", "development.agent_running"): Transition(
                 _K, None,
@@ -2191,9 +2243,6 @@ IMPLIES: dict[str, tuple[str, ...]] = {
     UPSTREAM_BOUND: ("bound",),
     NOT_PAUSED: ("not_paused",),
     "development PR and head recorded": ("dev_pr",),
-    # A refresh is recorded only from a state with the fork and its
-    # development PR, and a new generation clears it.
-    "refresh recorded": ("fork",),
 }
 
 
@@ -2242,9 +2291,9 @@ RULES: dict[str, Rule] = {
                         "events, and a read after a long pause counts once. A tick that reads "
                         "the upstream starts `source_reads` again."),
         "every state in which the controller needs the upstream base branch: "
-        "`queued.idle`, `planning.idle`, `provisioning.idle`, `development.fix_needed`, "
+        "`queued.idle`, `queued.provisioning`, `planning.idle`, `development.fix_needed`, "
         "`handoff.review_due` and `upstream_review.fix_needed`",
-        states=("queued.idle", "planning.idle", "provisioning.idle", "development.fix_needed",
+        states=("queued.idle", "queued.provisioning", "planning.idle", "development.fix_needed",
                 "handoff.review_due", "upstream_review.fix_needed")),
     "withdraw_deleted_issue": Rule(
         "closed.idle",
@@ -2305,12 +2354,12 @@ def expand_rules() -> None:
 # The states in which the controller needs the upstream base branch (a task or
 # the fork provisioning is due), each with the human wait it leads to when
 # the base branch is unavailable: the wait of its phase, and for a request
-# in `queued.idle`, which has none, the wait of planning, the phase it is
-# about to begin.
+# before planning, the wait of its phase, whose resume returns to
+# `queued.idle`.
 BASE_BRANCH_WAITS = {
-    "queued.idle": "planning.waiting_human",
+    "queued.idle": "queued.waiting_human",
+    "queued.provisioning": "queued.waiting_human",
     "planning.idle": "planning.waiting_human",
-    "provisioning.idle": "provisioning.waiting_human",
     "development.fix_needed": "development.waiting_human",
     "handoff.review_due": "handoff.waiting_human",
     "upstream_review.fix_needed": "upstream_review.waiting_human",
@@ -2370,7 +2419,7 @@ for _state, _wait in BASE_BRANCH_WAITS.items():
 # Each wait returns to the state its posted resume returns to.
 UPSTREAM_READ_RESUMES = {
     "planning.waiting_human": "planning.idle",
-    "provisioning.waiting_human": "provisioning.idle",
+    "queued.waiting_human": "queued.idle",
     "development.waiting_human": "development.fix_needed",
     "handoff.waiting_human": "handoff.review_due",
     "upstream_review.waiting_human": "upstream_review.fix_needed",
@@ -2399,9 +2448,9 @@ def _resume_upstream_read(*restarts: str) -> Transition:
 
 for _wait, _to in UPSTREAM_READ_RESUMES.items():
     # The wait of provisioning is also entered by the exhaustion of
-    # `operation_launch`; the row restarts only the counter the pending action
+    # `fork_provisioning`; the row restarts only the counter the pending action
     # names, which is `source_reads` whenever its guards hold.
-    _restarts = (*(("operation_launch",) if _wait == "provisioning.waiting_human" else ()),
+    _restarts = (*(("fork_provisioning",) if _wait == "queued.waiting_human" else ()),
                  "source_reads")
     _row = _resume_upstream_read(*_restarts)
     LIFECYCLE[_wait].transitions[("resume_upstream_read", _to)] = _row
@@ -2449,11 +2498,11 @@ _DEV = ("bound", "plan", "fork")
 _HANDOFF = (*_DEV, "dev_pr")
 REQUIRES: dict[str, tuple[str, ...]] = {
     "queued.idle": ("no_pending",),
-    "planning.idle": ("no_pending",),
-    "planning.agent_running": ("bound", "task", "no_pending", "not_paused"),
-    "planning.waiting_human": ("pending",),
-    "provisioning.idle": ("plan", "no_pending"),
-    "provisioning.waiting_human": ("plan", "pending"),
+    "planning.idle": ("fork", "no_pending"),
+    "planning.agent_running": ("bound", "fork", "task", "no_pending", "not_paused"),
+    "planning.waiting_human": ("fork", "pending"),
+    "queued.provisioning": ("bound", "no_pending"),
+    "queued.waiting_human": ("pending",),
     "development.fix_needed": (*_DEV, "no_pending"),
     "development.agent_running": (*_DEV, "task", "no_pending", "not_paused"),
     "development.waiting_ci": (*_DEV, "dev_pr", "no_pending"),
@@ -2659,11 +2708,18 @@ BUDGETS: dict[str, Budget] = {
         ("exhaust_source_reads", "require_upstream_access")),
     "operation_launch": Budget(
         INFRASTRUCTURE_KEY, 1,
-        "one launch of a planned fork provisioning or development PR operation",
+        "one launch of a planned development PR operation",
         "`external_ids.launch_attempts` of the planned operation, started again by the resume "
         "that names `operation_launch`",
-        ("require_provisioning_intervention", "exhaust_development_pr_launches"),
+        ("exhaust_development_pr_launches",),
         infrastructure=True),
+    "fork_provisioning": Budget(
+        "retries.fork_provisioning", 0,
+        "one pass of the controller in which the fork or its development branch could not be "
+        "created or read back for a temporary cause",
+        "`budget.fork_provisioning`, started again by `provision_fork` and by the resume that "
+        "names `fork_provisioning`",
+        ("require_provisioning_intervention",)),
     "upstream_branch": Budget(
         INFRASTRUCTURE_KEY, 1,
         "one lease write and readback of the upstream branch", "the handoff operation's attempts",
@@ -2854,9 +2910,8 @@ class DiagramSection:
 
 
 _SIMPLIFIED_NODES = (
-    "queued.idle",
+    "queued.idle", "queued.provisioning", "queued.waiting_human",
     "planning.idle", "planning.agent_running", "planning.waiting_human",
-    "provisioning.idle", "provisioning.waiting_human",
     "development.fix_needed", "development.agent_running", "development.waiting_ci",
     "development.waiting_human",
     "handoff.awaiting_submission", "handoff.review_due", "handoff.agent_running",
@@ -2871,13 +2926,17 @@ _SIMPLIFIED_NODES = (
 DIAGRAM_SECTIONS: tuple[DiagramSection, ...] = (
     DiagramSection(
         "Simplified state diagram",
-        "This is the expected path when planning finds useful work, provisioning succeeds, "
+        "This is the expected path when the fork is created, planning finds useful work, "
         "development CI becomes green, upstream accepts the contribution, and an official release "
         "publishes the required artifacts.",
         (
             Diagram(None, _SIMPLIFIED_NODES, (
-                ("queued.idle", "begin_planning"),
+                ("queued.idle", "begin_provisioning"),
+                ("queued.provisioning", "provision_fork"),
+                ("queued.provisioning", "require_provisioning_intervention"),
+                ("queued.waiting_human", "resume_provisioning"),
                 ("queued.idle", "withdraw_request"),
+                ("queued.provisioning", "withdraw_request"),
                 ("planning.idle", "withdraw_request"),
                 ("planning.idle", "dispatch_planning"),
                 ("planning.agent_running", "reject_plan"),
@@ -2886,9 +2945,6 @@ DIAGRAM_SECTIONS: tuple[DiagramSection, ...] = (
                 ("planning.agent_running", "admit_development"),
                 ("planning.agent_running", "park_planning"),
                 ("planning.agent_running", "close_planning"),
-                ("provisioning.idle", "require_provisioning_intervention"),
-                ("provisioning.waiting_human", "resume_provisioning"),
-                ("provisioning.idle", "confirm_provisioning"),
                 ("development.fix_needed", "request_patch"),
                 ("development.fix_needed", "request_repair"),
                 ("development.agent_running", "record_pushed_patch"),
@@ -2942,14 +2998,14 @@ DIAGRAM_SECTIONS: tuple[DiagramSection, ...] = (
         ),
     ),
     DiagramSection(
-        "Planning and provisioning failure cases",
-        "Planning and provisioning fail in different ways, and each case has its own recovery "
-        "path. An infrastructure failure that exhausts its retries waits for a human in the same "
-        "phase; it never ends the generation.",
+        "Provisioning and planning failure cases",
+        "Provisioning and planning fail in different ways, and each case has its own recovery "
+        "path. An infrastructure failure that exhausts its retries waits for a human; it never "
+        "ends the generation.",
         (
             Diagram(
                 "Failure case 1: planning finds no development path",
-                ("planning.idle", "planning.agent_running", "provisioning.idle",
+                ("planning.idle", "planning.agent_running", "development.fix_needed",
                  "parked.idle", "queued.idle", "closed.idle"),
                 (("planning.idle", "dispatch_planning"),
                  ("planning.agent_running", "admit_development"),
@@ -2967,7 +3023,7 @@ DIAGRAM_SECTIONS: tuple[DiagramSection, ...] = (
             Diagram(
                 "Failure case 2: the Result has no usable plan",
                 ("planning.idle", "planning.agent_running", "planning.waiting_human",
-                 "provisioning.idle"),
+                 "development.fix_needed"),
                 (("planning.idle", "dispatch_planning"),
                  ("planning.agent_running", "reject_plan"),
                  ("planning.agent_running", "exhaust_planning_recovery"),
@@ -2995,21 +3051,26 @@ DIAGRAM_SECTIONS: tuple[DiagramSection, ...] = (
                      "`task_total`. A run that failed before its agent for the pipeline, or that "
                      "no runner picked up, charges nothing (`reallocate_after_pipeline_failure`)."),
             Diagram(
-                "Failure case 4: fork provisioning fails or its outcome is uncertain",
-                ("provisioning.idle", "provisioning.waiting_human", "development.fix_needed",
+                "Failure case 4: the fork or its development branch cannot be created",
+                ("queued.idle", "queued.provisioning", "queued.waiting_human", "planning.idle",
                  "parked.idle"),
-                (("provisioning.idle", "start_operation"),
-                 ("provisioning.idle", "require_provisioning_intervention"),
-                 ("provisioning.waiting_human", "resume_provisioning"),
-                 ("provisioning.idle", "confirm_provisioning"),
-                 ("provisioning.waiting_human", "park_contribution")),
-                start="provisioning.idle",
-                text="`confirm_provisioning` follows fork creation, configuration, receipt "
-                     "validation, and exact readback. `start_operation` relaunches within "
-                     "`operation_launch`. A lost receipt is not proof that an operation did not "
-                     "launch; an uncertain effect is resolved by discovery or "
-                     "`/upstreaming resolve-operation`, never repeated blindly. A human corrects "
-                     "the prerequisite and resumes, or parks."),
+                (("queued.idle", "begin_provisioning"),
+                 ("queued.provisioning", "provision_fork"),
+                 ("queued.provisioning", "record_provisioning_failure"),
+                 ("queued.provisioning", "require_provisioning_intervention"),
+                 ("queued.waiting_human", "resume_provisioning"),
+                 ("queued.waiting_human", "park_contribution")),
+                start="queued.idle",
+                text="The controller creates the fork and the development branch itself, in the "
+                     "pass that takes `provision_fork`, and reads both back: planning does not "
+                     "start without them. A temporary failure (a failed read, a write whose "
+                     "answer is not a definite refusal, a fork GitHub has not finished creating) "
+                     "keeps the request in `queued.provisioning` "
+                     "and is charged to `fork_provisioning`; the next pass tries again and "
+                     "reuses what an earlier pass created. A definite failure, or the exhaustion "
+                     "of `fork_provisioning`, waits for a human, whose resume returns to "
+                     "`queued.idle`. A branch an earlier generation left is moved to the "
+                     "bound base commit; the branch of a record that names its fork is kept."),
         ),
     ),
     DiagramSection(
@@ -3041,8 +3102,8 @@ DIAGRAM_SECTIONS: tuple[DiagramSection, ...] = (
                      "controller reads the head on the branch and the checks made after the "
                      "push pass.\n\n"
                      "`development.fix_needed` is the one state in which a development task is due, "
-                     "and it is entered only after `confirm_provisioning`: no patch is proposed "
-                     "before the fork exists. `request_repair` applies while a failing CI job is "
+                     "and it is entered only after `provision_fork` and `admit_development`: no patch is "
+                     "proposed before the fork exists. `request_repair` applies while a failing CI job is "
                      "recorded for the head and charges `repair_attempts_cluster` for that job; "
                      "`request_patch` applies otherwise (the first patch, a rejected proposal, a "
                      "repair driven only by review feedback) and charges `task_total` only. Both "
@@ -3215,9 +3276,10 @@ DIAGRAM_SECTIONS: tuple[DiagramSection, ...] = (
                 (("development.waiting_ci", "refresh_planning"),
                  ("development.fix_needed", "refresh_planning"),
                  ("development.waiting_human", "refresh_planning"),
-                 ("planning.agent_running", "readmit_development")),
+                 ("planning.agent_running", "admit_development")),
                 text="`refresh` runs complete planning without deleting the fork or "
-                     "development PR. A refreshed plan that decides to develop returns to "
+                     "development PR: `provision_fork` reuses them from `queued.provisioning`. A "
+                     "refreshed plan that decides to develop returns to "
                      "`development.fix_needed` on the existing fork."),
         ),
     ),
@@ -3271,19 +3333,19 @@ DIAGRAM_SECTIONS: tuple[DiagramSection, ...] = (
                      "when it names one of them)."),
             Diagram(
                 "Failure case 2: the upstream base branch is missing or cannot be read",
-                ("queued.idle", "planning.idle", "planning.waiting_human", "provisioning.idle",
-                 "provisioning.waiting_human", "development.fix_needed",
+                ("queued.idle", "queued.provisioning", "planning.idle",
+                 "planning.waiting_human", "queued.waiting_human", "development.fix_needed",
                  "development.waiting_human",
                  "handoff.review_due", "handoff.waiting_human", "upstream_review.fix_needed",
                  "upstream_review.waiting_human"),
                 (("queued.idle", "require_base_branch"),
                  ("queued.idle", "exhaust_source_reads"),
+                 ("queued.provisioning", "require_base_branch"),
+                 ("queued.provisioning", "exhaust_source_reads"),
                  ("planning.idle", "require_base_branch"),
                  ("planning.idle", "exhaust_source_reads"),
                  ("planning.waiting_human", "resume_planning"),
-                 ("provisioning.idle", "require_base_branch"),
-                 ("provisioning.idle", "exhaust_source_reads"),
-                 ("provisioning.waiting_human", "resume_provisioning"),
+                 ("queued.waiting_human", "resume_provisioning"),
                  ("development.fix_needed", "require_base_branch"),
                  ("development.fix_needed", "exhaust_source_reads"),
                  ("development.waiting_human", "resume_development"),
@@ -3294,7 +3356,7 @@ DIAGRAM_SECTIONS: tuple[DiagramSection, ...] = (
                  ("upstream_review.fix_needed", "exhaust_source_reads"),
                  ("upstream_review.waiting_human", "resume_upstream_revision"),
                  ("planning.waiting_human", "resume_upstream_read"),
-                 ("provisioning.waiting_human", "resume_upstream_read"),
+                 ("queued.waiting_human", "resume_upstream_read"),
                  ("development.waiting_human", "resume_upstream_read"),
                  ("handoff.waiting_human", "resume_upstream_read"),
                  ("upstream_review.waiting_human", "resume_upstream_read")),
@@ -3317,23 +3379,23 @@ DIAGRAM_SECTIONS: tuple[DiagramSection, ...] = (
                      "of upstream review)."),
             Diagram(
                 "Failure case 3: the upstream repository cannot be read",
-                ("queued.idle", "planning.idle", "planning.waiting_human", "provisioning.idle",
-                 "provisioning.waiting_human", "development.fix_needed",
+                ("queued.idle", "queued.provisioning", "planning.idle",
+                 "planning.waiting_human", "queued.waiting_human", "development.fix_needed",
                  "development.waiting_human",
                  "handoff.review_due", "handoff.waiting_human", "upstream_review.fix_needed",
                  "upstream_review.waiting_human"),
                 (("queued.idle", "require_upstream_access"),
                  ("queued.idle", "require_renamed_upstream"),
+                 ("queued.provisioning", "require_upstream_access"),
+                 ("queued.provisioning", "require_renamed_upstream"),
                  ("planning.idle", "require_upstream_access"),
                  ("planning.idle", "require_renamed_upstream"),
                  ("planning.waiting_human", "resume_planning"),
                  ("planning.waiting_human", "resume_upstream_read"),
                  ("planning.waiting_human", "require_base_branch"),
-                 ("provisioning.idle", "require_upstream_access"),
-                 ("provisioning.idle", "require_renamed_upstream"),
-                 ("provisioning.waiting_human", "resume_provisioning"),
-                 ("provisioning.waiting_human", "resume_upstream_read"),
-                 ("provisioning.waiting_human", "require_base_branch"),
+                 ("queued.waiting_human", "resume_provisioning"),
+                 ("queued.waiting_human", "resume_upstream_read"),
+                 ("queued.waiting_human", "require_base_branch"),
                  ("development.fix_needed", "require_upstream_access"),
                  ("development.fix_needed", "require_renamed_upstream"),
                  ("development.waiting_human", "resume_development"),
@@ -4156,22 +4218,30 @@ def _check_patch_task(problems: list[str]) -> None:
         if any("proposal" in g and "admission" in g for g in e.transition.guard):
             problems.append(f"{e.source} --{e.verb}-->: a proposal admission guard; no patch is "
                             "proposed before the fork exists")
-        if e.verb in ("admit_development", "readmit_development") \
+        if e.verb == "admit_development" \
                 and PATCH_SCOPE_COMPLETE not in e.transition.guard:
             problems.append(f"{e.source} --{e.verb}-->: without the guard "
                             f"{PATCH_SCOPE_COMPLETE!r}")
-        if e.verb in ("admit_development", "readmit_development") \
+        if e.verb == "admit_development" \
                 and "scope_coverage_complete" not in e.transition.effects.sets:
             problems.append(f"{e.source} --{e.verb}-->: does not set scope_coverage_complete")
     if not any(e.verb == "admit_development" for e in table_edges()):
         problems.append("admit_development: missing")
-    # The first entry into development is the confirmed fork.
-    first = [e for e in table_edges() if state_phase(e.source) == "provisioning"
-             and state_phase(e.target) == "development"]
-    if not first or any(e.transition.trigger != Trigger.OPERATION or "fork" not in
-                        e.transition.effects.sets for e in first):
-        problems.append("development is entered from provisioning only by a confirmed fork "
-                        "operation that records the fork")
+    # Planning does not start without the fork: the one row that leaves the
+    # request for planning records it, and every state of planning, and so
+    # every state after it, requires it.
+    first = [e for e in table_edges() if state_phase(e.source) == state_phase(INITIAL_STATE)
+             and state_phase(e.target) not in (state_phase(INITIAL_STATE),
+                                               "parked", "closed")]
+    if [(e.verb, e.target) for e in first] != [("provision_fork", "planning.idle")] \
+            or "fork" not in first[0].transition.effects.sets \
+            or FORK_READ_BACK not in first[0].transition.guard:
+        problems.append(f"{INITIAL_STATE} is left for planning only by provision_fork, which "
+                        "records the fork the controller created and read back")
+    for key, state in LIFECYCLE.items():
+        if state_phase(key) in ("planning", "development", "handoff", "upstream_review") \
+                and "fork" not in state.requires:
+            problems.append(f"{key}: a state from planning on requires the fork")
 
 
 def _check_submission(problems: list[str]) -> None:
@@ -4261,12 +4331,15 @@ def _check_reminder_policy(policy: dict, problems: list[str]) -> None:
 
 def _check_no_automatic_planning(problems: list[str]) -> None:
     """Planning runs again only by a command: every row that records a
-    refresh, or that leads to `queued.idle`, is taken by `/upstreaming
-    refresh`."""
+    refresh, or that leads to `queued.idle` from a state after the queued
+    phase, is taken by `/upstreaming refresh`. A request in the queued phase
+    has no plan yet: its return to `queued.idle` (the resume of the wait for
+    its fork) plans nothing again."""
+    queued = state_phase(INITIAL_STATE)
     for e in table_edges():
         where = f"{e.source} --{e.verb}--> {e.target}"
         replans = "refresh" in e.transition.effects.sets \
-            or (e.target == INITIAL_STATE and e.source != INITIAL_STATE)
+            or (e.target == INITIAL_STATE and state_phase(e.source) != queued)
         if replans and e.transition.command != REFRESH:
             problems.append(f"{where}: planning runs again only by `{REFRESH}`")
 

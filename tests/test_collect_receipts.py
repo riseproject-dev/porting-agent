@@ -2,8 +2,8 @@
 # SPDX-License-Identifier: MIT
 """Receipts are collected from the artifact index, not from a filtered run
 listing, with a fake `gh` whose filtered listing lags: it omits a completed
-run whose artifact is indexed (provision run 46446863516 of the live
-repository, completed at 15:09:18Z and still missing from
+run whose artifact is indexed (run 46446863516 of the live repository,
+completed at 15:09:18Z and still missing from
 `runs?status=completed&branch=main&event=workflow_dispatch` minutes later)."""
 
 from __future__ import annotations
@@ -24,7 +24,7 @@ import reconcile
 
 ROOT = Path(__file__).parents[1]
 REPO = "o/r"
-PROVISION = ".github/workflows/provision.yml"
+DEV_PR = ".github/workflows/dev-pr.yml"
 FAKE_GH = """#!/bin/sh
 # gh api PATH [--jq EXPR] over the files of $FAKE.
 echo "$2" >> "$FAKE/calls"
@@ -49,9 +49,9 @@ if [ "${3:-}" = --jq ]; then jq -r "$4" "$file"; else cat "$file"; fi
 """
 
 
-def run_body(run: int, *, path: str = PROVISION, status: str = "completed", branch: str = "main",
+def run_body(run: int, *, path: str = DEV_PR, status: str = "completed", branch: str = "main",
              event: str = "workflow_dispatch", repo: str = REPO, head_repo: str | None = None,
-             title: str = "Fork Provisioning op-0123456789abcdef01234567") -> dict:
+             title: str = "Development PR op-0123456789abcdef01234567") -> dict:
     return {"id": run, "path": path, "status": status, "head_branch": branch, "event": event,
             "repository": {"full_name": repo},
             "head_repository": {"full_name": head_repo or repo}, "display_title": title}
@@ -60,7 +60,7 @@ def run_body(run: int, *, path: str = PROVISION, status: str = "completed", bran
 def receipt_zip(run: int) -> bytes:
     buffer = io.BytesIO()
     with zipfile.ZipFile(buffer, "w") as archive:
-        archive.writestr("outcome.json", json.dumps({"status": "provisioned", "run": run}))
+        archive.writestr("outcome.json", json.dumps({"status": "created", "run": run}))
     return buffer.getvalue()
 
 
@@ -104,17 +104,17 @@ class Fixture(unittest.TestCase):
 
 class TestCollectReceipts(Fixture):
     def collect(self, *extra: str, **env) -> subprocess.CompletedProcess:
-        return self.sh("scripts/collect_receipts.sh", "porting-provisioning", "provisions",
-                       *(extra or (PROVISION,)), **env)
+        return self.sh("scripts/collect_receipts.sh", "porting-development-pr", "development-prs",
+                       *(extra or (DEV_PR,)), **env)
 
     def test_a_completed_run_the_filtered_listing_omits_is_still_collected(self):
-        self.index("porting-provisioning", [(46446863516, 9001)])
+        self.index("porting-development-pr", [(46446863516, 9001)])
         self.run_on(46446863516, artifact=9001)
         result = self.collect()
         self.assertEqual(result.returncode, 0, result.stderr)
-        directory = self.work / "provisions/46446863516"
+        directory = self.work / "development-prs/46446863516"
         self.assertEqual(json.loads((directory / "outcome.json").read_text())["status"],
-                         "provisioned")
+                         "created")
         self.assertEqual((directory / "artifact-id").read_text(), "9001")
         # The listing is not consulted: one read of the run, none of the lagging list.
         self.assertFalse([call for call in self.calls() if "/workflows/" in call])
@@ -132,47 +132,47 @@ class TestCollectReceipts(Fixture):
         }
         for number, (why, body) in enumerate(cases.items(), start=1):
             self.run_on(number, body, artifact=9000 + number)
-        self.index("porting-provisioning", [(n, 9000 + n) for n in range(1, len(cases) + 1)])
+        self.index("porting-development-pr", [(n, 9000 + n) for n in range(1, len(cases) + 1)])
         result = self.collect()
         self.assertEqual(result.returncode, 0, result.stderr)
-        self.assertEqual(list((self.work / "provisions").iterdir()), [], cases.keys())
+        self.assertEqual(list((self.work / "development-prs").iterdir()), [], cases.keys())
 
     def test_a_run_in_flight_with_an_artifact_joins_the_in_flight_inventory_once(self):
-        self.index("porting-provisioning", [(7, 9007), (8, 9008)])
+        self.index("porting-development-pr", [(7, 9007), (8, 9008)])
         self.run_on(7, run_body(7, status="in_progress"), artifact=9007)
-        self.run_on(8, run_body(8, status="queued", title="Fork Provisioning op-aaaaaaaaaaaaaaaaaaaaaaaa"),
+        self.run_on(8, run_body(8, status="queued", title="Development PR op-aaaaaaaaaaaaaaaaaaaaaaaa"),
                     artifact=9008)
-        flight = self.work / "provision-runs.json"
+        flight = self.work / "development-pr-runs.json"
         flight.write_text(json.dumps([{"id": 8, "status": "queued",
-                                       "title": "Fork Provisioning op-aaaaaaaaaaaaaaaaaaaaaaaa"}]))
-        result = self.sh("scripts/collect_receipts.sh", "porting-provisioning", "provisions",
-                         "--in-flight", "provision-runs.json", PROVISION)
+                                       "title": "Development PR op-aaaaaaaaaaaaaaaaaaaaaaaa"}]))
+        result = self.sh("scripts/collect_receipts.sh", "porting-development-pr", "development-prs",
+                         "--in-flight", "development-pr-runs.json", DEV_PR)
         self.assertEqual(result.returncode, 0, result.stderr)
-        self.assertEqual(list((self.work / "provisions").iterdir()), [])
+        self.assertEqual(list((self.work / "development-prs").iterdir()), [])
         entries = json.loads(flight.read_text())
         self.assertEqual(sorted(entry["id"] for entry in entries), [7, 8])
         # The reconciler reads it as the run of its operation, in flight.
         self.assertEqual(
-            reconcile._handoff_runs(str(flight), reconcile.PROVISION_RUN_PREFIX),
+            reconcile._handoff_runs(str(flight), reconcile.DEVELOPMENT_PR_RUN_PREFIX),
             {"op-0123456789abcdef01234567": 7, "op-aaaaaaaaaaaaaaaaaaaaaaaa": 8})
 
     def test_an_unobserved_in_flight_inventory_stays_unobserved(self):
-        self.index("porting-provisioning", [(7, 9007)])
+        self.index("porting-development-pr", [(7, 9007)])
         self.run_on(7, run_body(7, status="in_progress"), artifact=9007)
-        result = self.sh("scripts/collect_receipts.sh", "porting-provisioning", "provisions",
-                         "--in-flight", "provision-runs.json", PROVISION)
+        result = self.sh("scripts/collect_receipts.sh", "porting-development-pr", "development-prs",
+                         "--in-flight", "development-pr-runs.json", DEV_PR)
         self.assertEqual(result.returncode, 0, result.stderr)
-        self.assertFalse((self.work / "provision-runs.json").exists())
+        self.assertFalse((self.work / "development-pr-runs.json").exists())
 
     def test_reads_are_bounded_newest_first_and_one_failed_read_does_not_stop_the_rest(self):
         artifacts = [(100 + n, 9100 + n) for n in range(25)]
-        self.index("porting-provisioning", artifacts)
+        self.index("porting-development-pr", artifacts)
         for run, artifact in artifacts:
             if run != 124:  # the newest run cannot be read
                 self.run_on(run, artifact=artifact)
         result = self.collect()
         self.assertEqual(result.returncode, 0, result.stderr)
-        collected = sorted(int(path.name) for path in (self.work / "provisions").iterdir())
+        collected = sorted(int(path.name) for path in (self.work / "development-prs").iterdir())
         # 20 reads of the newest runs; the unreadable one is among them.
         self.assertEqual(collected, list(range(105, 124)))
         self.assertIn("run 124 could not be read", result.stderr)
@@ -191,7 +191,7 @@ class TestCollectReceipts(Fixture):
         result = self.collect()  # no index file: the fake answers 404
         self.assertEqual(result.returncode, 0, result.stderr)
         self.assertIn("artifact index unavailable", result.stderr)
-        self.assertEqual(list((self.work / "provisions").iterdir()), [])
+        self.assertEqual(list((self.work / "development-prs").iterdir()), [])
 
 
 class TestPublicationCollector(Fixture):
@@ -223,7 +223,7 @@ class TestPublicationCollector(Fixture):
 
     def test_a_run_of_another_workflow_is_not_added(self):
         self.index("porting-publication", [(556, 9556)])
-        self.run_on(556, run_body(556, path=".github/workflows/provision.yml"))
+        self.run_on(556, run_body(556, path=".github/workflows/dev-pr.yml"))
         result = self.sh("bash", "-c", self.step_script(), GH_TOKEN="t")
         self.assertEqual(result.returncode, 0, result.stderr)
         self.assertNotIn("556", (self.work / "publications/.inventory").read_text().split())

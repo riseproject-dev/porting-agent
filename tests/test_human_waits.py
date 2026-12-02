@@ -140,10 +140,9 @@ class TestDevelopmentHumanWaitIsStable(unittest.TestCase):
                 "park": ("/upstreaming park reason=done", "park_contribution", {"parked.idle"}),
                 "refresh": ("/upstreaming refresh revision={r} reason=again",
                             "refresh_planning",
-                            # `task_total` is not started again by a refresh: once
-                            # it is spent, the planning takes `exhaust_task_total`.
-                            {"queued.idle", "planning.idle", "planning.agent_running",
-                             "planning.waiting_human"}),
+                            # The refreshed request begins its provisioning in
+                            # the same tick; planning follows the fork read-back.
+                            {"queued.idle", "queued.provisioning"}),
             }
             for name, (body, row, targets) in exits.items():
                 with self.subTest(entered_by=verb, command=name):

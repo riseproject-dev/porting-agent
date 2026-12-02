@@ -212,12 +212,22 @@ class DiffReport:
         return not self.problems
 
 
-def validate_state_diff(repo: Path, base: str, candidate: str, policy: dict) -> DiffReport:
+# A one-shot migration of the committed state (``migrate``) and its test:
+# the only files outside ``.state/`` a state commit may touch, and only to
+# remove them, in the commit of the migration that ran them.
+MIGRATION_FILE = re.compile(r"migrations/[a-z0-9_]+\.py|tests/test_migration_[a-z0-9_]+\.py")
+
+
+def validate_state_diff(repo: Path, base: str, candidate: str, policy: dict,
+                        removed: tuple[str, ...] = ()) -> DiffReport:
     """Check that ``candidate`` differs from ``base`` only by valid state.
 
     Uses ``git diff-tree --no-renames`` so a rename is seen as a delete plus
     an add, and both sides are checked. Deletions are rejected: lifecycle
     history is append/update only, retention is a reviewed migration.
+    ``removed`` names the one-shot migrations the commit removes
+    (``MIGRATION_FILE``), which the migration job passes: the removal of
+    exactly these files is accepted, and nothing else outside ``.state/``.
     """
     rep = DiffReport()
     parents = _git(repo, "rev-list", "--parents", "-n1", candidate).decode().split()[1:]
@@ -234,6 +244,8 @@ def validate_state_diff(repo: Path, base: str, candidate: str, policy: dict) -> 
         i += 2
         old_mode, new_mode, old_sha, new_sha, status = meta.lstrip(":").split()
         rep.changed.append(path)
+        if path in removed and status == "D" and MIGRATION_FILE.fullmatch(path):
+            continue
         if not path.startswith(STATE_ROOT + "/"):
             rep.problems.append(f"{path}: outside {STATE_ROOT}/")
             continue

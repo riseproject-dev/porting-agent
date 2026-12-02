@@ -7,14 +7,13 @@ import json
 import re
 import tempfile
 import unittest
-from datetime import datetime
 from pathlib import Path
 
 import yaml
 
 import capacity
-import controller
 import reconcile
+import schemas
 import worker_gate
 from tests import helpers
 from tests.helpers import contribution, policy
@@ -188,58 +187,6 @@ class TestImageContract(unittest.TestCase):
         self.assertIn("REPRO_TIMEOUT_SECONDS", launcher)
         self.assertIn("--memory", launcher)
         self.assertIn("--pids-limit", launcher)
-
-
-class TestAutomaticProposalAdmission(unittest.TestCase):
-    def test_no_patch_task_is_selected_before_the_fork_exists(self):
-        """A record of an earlier controller that waits for its planned fork
-        intent is migrated to `provisioning.idle`; the intent is launched by
-        the table and no patch task is requested before the fork."""
-        record = json.loads(
-            (ROOT / "tests/fixtures/canary-m5-provisioning-state.json").read_text()
-        )
-        operation = json.loads(
-            (ROOT / "tests/fixtures/canary-m5-provisioning-operation.json").read_text()
-        )
-        recovery_operation = json.loads(
-            (ROOT / "tests/fixtures/canary-recovery-operation.json").read_text()
-        )
-        project = json.loads(
-            (ROOT / "tests/fixtures/canary-m5-project.json").read_text()
-        )
-        issue = {
-            "id": record["tracking_issue"]["id"],
-            "number": record["tracking_issue"]["number"],
-            "title": "[upstreaming] ciso8601 riscv64 wheel support",
-            "body": record["tracking_issue"]["description"],
-            "labels": [{"name": "upstreaming-request"}],
-        }
-        result = controller.tick(
-            contributions={"c": record},
-            operations={
-                operation["operation_id"]: operation,
-                recovery_operation["operation_id"]: recovery_operation,
-            },
-            consumed={},
-            projects={project["project_id"]: project},
-            policy=policy(read_only=False),
-            inputs=controller.Inputs(
-                now=datetime.fromisoformat("2026-11-22T03:00:00+00:00"),
-                pressure=capacity.Pressure(ok=True),
-                tracking_issues={1: issue},
-            ),
-        )
-        launched = next(
-            item for kind, item in result.staged
-            if kind == "operations" and item["operation_id"] == operation["operation_id"]
-        )
-        final = [item for kind, item in result.staged if kind == "contributions"][-1]
-        self.assertEqual(launched["status"], "planned")
-        self.assertEqual(result.report["provision_requests"][0]["operation_id"],
-                         operation["operation_id"])
-        self.assertEqual(result.report["selected"], [])
-        self.assertEqual(result.requested_effects, [])
-        self.assertEqual((final["phase"], final["activity"]), ("provisioning", "idle"))
 
 
 class TestWorkerContract(unittest.TestCase):
@@ -611,7 +558,6 @@ class TestWorkerGate(unittest.TestCase):
         self.assertEqual(report["status"], "infrastructure_blocked")
 
     def test_stored_evidence_with_runner_mappings_stays_valid(self):
-        import schemas
         fixtures = ROOT / "tests/fixtures"
         stored = {name: json.loads((fixtures / name / "proposal.json").read_text())
                   for name in ("worker-docker-blocked", "worker-no-change-rejected")}

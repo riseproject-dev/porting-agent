@@ -263,8 +263,8 @@ class TestLifecycleTable(unittest.TestCase):
         self.assertFalse(verbs & {"retry_dispatch", "rearm_dispatch"})
         self.assertNotIn("dispatch_recovery", lc.BUDGETS)
 
-    def test_both_admissions_set_the_scope_coverage(self):
-        for verb in ("admit_development", "readmit_development"):
+    def test_the_admission_sets_the_scope_coverage(self):
+        for verb in ("admit_development",):
             with self.subTest(verb=verb):
                 sets = lc.find_edge("planning.agent_running", verb).transition.effects.sets
                 self.assertIn("scope_coverage_complete", sets)
@@ -360,7 +360,6 @@ class TestLifecycleTable(unittest.TestCase):
         review = lc.find_edge("upstream_review.fix_needed", "request_review_revision").transition
         patch = lc.find_edge("development.fix_needed", "request_patch").transition
         admit = lc.find_edge("planning.agent_running", "admit_development").transition
-        readmit = lc.find_edge("planning.agent_running", "readmit_development").transition
         gate = lc.find_edge("handoff.awaiting_submission", "record_actionable_review").transition
         cases = (
             ("development.waiting_ci", "record_head_change",
@@ -378,10 +377,6 @@ class TestLifecycleTable(unittest.TestCase):
             ("planning.agent_running", "admit_development",
              {"guard": self.without(admit.guard, lc.PATCH_SCOPE_COMPLETE)},
              lc.PATCH_SCOPE_COMPLETE),
-            ("planning.agent_running", "readmit_development",
-             {"guard": self.without(readmit.guard, lc.PATCH_SCOPE_COMPLETE)},
-             f"planning.agent_running --readmit_development-->: without the guard "
-             f"{lc.PATCH_SCOPE_COMPLETE!r}"),
         )
         for state, verb, change, expected in cases:
             with self.subTest(verb=verb, expected=expected):
@@ -419,7 +414,7 @@ class TestLifecycleTable(unittest.TestCase):
             self.assertEqual(e.transition.effects.revision == "bump", lc.must_bump(e), (e.source, e.verb))
             if e.transition.command == lc.RESUME:
                 self.assertEqual(e.transition.effects.revision, "bump", (e.source, e.verb))
-        self.assertEqual(lc.find_edge("provisioning.idle", "confirm_provisioning").transition.effects.revision,
+        self.assertEqual(lc.find_edge("queued.provisioning", "provision_fork").transition.effects.revision,
                          "keep")
         for state, verb in (("handoff.waiting_human", "resume_upstream_branch"),
                             ("handoff.waiting_human", "resume_submission_review"),
@@ -430,7 +425,7 @@ class TestLifecycleTable(unittest.TestCase):
     def test_planning_runs_again_only_by_the_refresh_command(self):
         for e in lc.table_edges():
             replans = "refresh" in e.transition.effects.sets \
-                or (e.target == lc.INITIAL_STATE and e.source != lc.INITIAL_STATE)
+                or (e.target == lc.INITIAL_STATE and lc.state_phase(e.source) != "queued")
             if replans:
                 self.assertEqual(e.transition.command, lc.REFRESH, (e.source, e.verb))
         verbs = {e.verb for e in lc.table_edges()}
@@ -473,8 +468,13 @@ class TestLifecycleTable(unittest.TestCase):
 
     def test_one_state_in_which_development_task_is_due(self):
         self.assertNotIn("development.idle", lc.LIFECYCLE)
-        self.assertEqual(lc.find_edge("provisioning.idle", "confirm_provisioning").target,
+        # The fork exists before planning: the admitted plan is the one row
+        # that enters the state, with no provisioning between them.
+        self.assertEqual(lc.find_edge("queued.provisioning", "provision_fork").target,
+                         "planning.idle")
+        self.assertEqual(lc.find_edge("planning.agent_running", "admit_development").target,
                          "development.fix_needed")
+        self.assertNotIn("provisioning", lc.PHASES)
         patch = lc.find_edge("development.fix_needed", "request_patch")
         repair = lc.find_edge("development.fix_needed", "request_repair")
         self.assertEqual(patch.target, repair.target)
@@ -537,8 +537,8 @@ class TestLifecycleTable(unittest.TestCase):
                   "resume_planning", {"planning_attempts"}),
                  ("planning.agent_running", "exhaust_recovery",
                   "resume_planning", {"task_recovery", "task_total"}),
-                 ("provisioning.idle", "require_provisioning_intervention",
-                  "resume_provisioning", {"operation_launch"}),
+                 ("queued.provisioning", "require_provisioning_intervention",
+                  "resume_provisioning", {"fork_provisioning"}),
                  ("development.agent_running", "exhaust_recovery",
                   "resume_development", {"task_recovery", "task_total"}),
                  ("development.waiting_ci", "exhaust_interrupted_reruns", "resume_ci",
@@ -593,7 +593,7 @@ class TestLifecycleTable(unittest.TestCase):
                       if e.transition.effects.restarts and not lc.is_rule_row(e)}
         self.assertEqual(restarting, {
             ("planning.waiting_human", "resume_planning"),
-            ("provisioning.waiting_human", "resume_provisioning"),
+            ("queued.waiting_human", "resume_provisioning"),
             ("development.waiting_human", "resume_ci"),
             ("development.waiting_human", "resume_development"),
             ("handoff.waiting_human", "resume_submission_review"),
@@ -694,7 +694,7 @@ class TestLifecycleTable(unittest.TestCase):
 
     def test_admission_override_applies_against_park_only(self):
         state = "planning.agent_running"
-        for verb in ("admit_development", "readmit_development"):
+        for verb in ("admit_development",):
             self.assertIn("verified plan decision develop, or verified plan decision park and "
                           "a recorded admission_override", lc.find_edge(state, verb).transition.guard)
         self.assertIn("no admission_override recorded",
@@ -744,15 +744,16 @@ class TestLifecycleTable(unittest.TestCase):
             "operation_launch": infrastructure, "upstream_branch": infrastructure,
             "submission_comment": infrastructure,
             "source_reads": "retries.source_unavailable_reads",
+            "fork_provisioning": "retries.fork_provisioning",
         })
+        self.assertEqual(policy_value("retries.fork_provisioning"), 3)
         self.assertEqual(policy_value("retries.source_unavailable_reads"), 3)
         # The base branch is needed in each state of `BASE_BRANCH_WAITS`; its
-        # wait is that of the phase, or of planning for a request in `queued`.
+        # wait is that of the phase.
         for state, wait in lc.BASE_BRANCH_WAITS.items():
             edge = lc.find_edge(state, "require_base_branch")
             self.assertEqual(edge.target, wait)
-            self.assertEqual(lc.state_phase(wait),
-                             "planning" if state == "queued.idle" else lc.state_phase(state))
+            self.assertEqual(lc.state_phase(wait), lc.state_phase(state))
         self.assertEqual(policy_value("retries.planning_attempts"), 3)
         self.assertGreater(policy_value("retries.max_attempts_per_contribution"), 12)
         for name, b in lc.BUDGETS.items():
@@ -874,7 +875,7 @@ class TestConsistencyCheckViolations(unittest.TestCase):
     def test_a_declared_exhaustion_of_another_budget(self):
         self.assertReports(
             self.with_row("queued.idle", "require_renamed_upstream", exhausts=("task_total",)),
-            "queued.idle --require_renamed_upstream--> planning.waiting_human: declares the "
+            "queued.idle --require_renamed_upstream--> queued.waiting_human: declares the "
             "exhaustion of 'task_total', which does not name 'require_renamed_upstream'")
 
     def test_work_allocation_without_task_total(self):
@@ -912,13 +913,13 @@ class TestConsistencyCheckViolations(unittest.TestCase):
             "paused_by")
 
     def test_a_row_that_clears_the_pending_action_of_a_human_wait(self):
-        edge = lc.find_edge("provisioning.idle", "require_provisioning_intervention")
+        edge = lc.find_edge("queued.provisioning", "require_provisioning_intervention")
         self.assertReports(
-            self.with_row("provisioning.idle", "require_provisioning_intervention",
+            self.with_row("queued.provisioning", "require_provisioning_intervention",
                           effects=dataclasses.replace(edge.transition.effects, sets=(),
                                                       clears=("pending_human_action",))),
-            "provisioning.idle --require_provisioning_intervention--> "
-            "provisioning.waiting_human: clears pending_human_action in a human wait without "
+            "queued.provisioning --require_provisioning_intervention--> "
+            "queued.waiting_human: clears pending_human_action in a human wait without "
             "setting it")
 
     def test_no_head_row_while_task_runs(self):
@@ -936,11 +937,11 @@ class TestConsistencyCheckViolations(unittest.TestCase):
                           effects=dataclasses.replace(edge.transition.effects, revision="keep")),
             "resume_submission_preparation--> handoff.preparing_submission: the revision rule "
             "requires a revision bump")
-        edge = lc.find_edge("provisioning.idle", "confirm_provisioning")
+        edge = lc.find_edge("queued.provisioning", "provision_fork")
         self.assertReports(
-            self.with_row("provisioning.idle", "confirm_provisioning",
+            self.with_row("queued.provisioning", "provision_fork",
                           effects=dataclasses.replace(edge.transition.effects, revision="bump")),
-            "confirm_provisioning--> development.fix_needed: bumps the revision although")
+            "provision_fork--> planning.idle: bumps the revision although")
 
     def test_fourth_exit_from_the_locked_wait(self):
         self.assertReports(
@@ -1194,12 +1195,12 @@ class TestConsistencyCheckViolations(unittest.TestCase):
 
     def test_empty_guard_and_missing_command(self):
         transitions = dict(lc.LIFECYCLE["queued.idle"].transitions)
-        transitions[("begin_planning", "planning.idle")] = lc.Transition(lc.Trigger.TICK)
+        transitions[("begin_provisioning", "queued.provisioning")] = lc.Transition(lc.Trigger.TICK)
         transitions[("withdraw_request", "closed.idle")] = lc.Transition(
             lc.Trigger.COMMAND, None, ("any revision, current or stale",))
         self.assertReports(
             _with_state("queued.idle", transitions=transitions),
-            "queued.idle --begin_planning--> planning.idle: empty guard",
+            "queued.idle --begin_provisioning--> queued.provisioning: empty guard",
             "queued.idle --withdraw_request--> closed.idle: command trigger without")
 
     def test_unknown_budget_and_missing_revision_bump(self):

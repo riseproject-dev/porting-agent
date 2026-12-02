@@ -495,34 +495,33 @@ class TestWordingIsTheTable(unittest.TestCase):
         import provisioning
         self.assertEqual(set(status_ledger.PROVISIONING_FAILURE_GUIDANCE),
                          set(provisioning.FAILURES))
-        op = "op-" + "b" * 24
-        waiting = contribution(phase="provisioning", activity="waiting_human", fork=None,
+        waiting = contribution(phase="queued", activity="waiting_human", fork=None,
                                pending_human_action={
                                    "kind": status_ledger.PROVISIONING_FAILED, "requested_at": NOW,
                                    "reminded_at": None, "escalated_at": None, "counter": None})
         for code, sentence in status_ledger.PROVISIONING_FAILURE_GUIDANCE.items():
-            event = table_event("require_provisioning_intervention", "provisioning.idle",
-                                "provisioning.waiting_human")
-            event["details"].update(operation=op, receipt_status="failed", failure=code,
-                                    stage="initialize", reason="@everyone **x**")
-            reminder = table_event("record_reminder", "provisioning.waiting_human",
-                                   "provisioning.waiting_human")
-            reminder["details"].update(pending_human_action=status_ledger.PROVISIONING_FAILED,
-                                       operation=op, failure=code)
-            for entry in (event, reminder):
-                with self.subTest(code=code, kind=entry["kind"]):
-                    body = status_ledger.render(entry, waiting, "https://github.com/run")
-                    self.assertIn(sentence, body)
-                    self.assertIn(f"Read the `Fork Provisioning {op}` run", body)
-                    self.assertIn("`/upstreaming park`", body)
-                    self.assertNotIn("@everyone", body)
-        # An unknown code and a value that is not an operation id render
-        # nothing of their own.
-        reminder["details"].update(failure="<b>x</b>", operation="<b>`x`</b>")
-        body = status_ledger.render(reminder, waiting, "https://github.com/run")
+            event = table_event("require_provisioning_intervention", "queued.provisioning",
+                                "queued.waiting_human")
+            event["details"].update(failure=code, reason="@everyone **x**")
+            with self.subTest(code=code):
+                body = status_ledger.render(event, waiting, "https://github.com/run")
+                self.assertIn(sentence, body)
+                self.assertIn("Read the `Controller` run of the control repository", body)
+                self.assertIn("`/upstreaming park`", body)
+                self.assertNotIn("@everyone", body)
+        # An unknown code renders the sentence of `other`, never itself.
+        event["details"].update(failure="<b>x</b>")
+        body = status_ledger.render(event, waiting, "https://github.com/run")
         self.assertNotIn("<b>", body.split("<details>")[0])
         self.assertIn(status_ledger.PROVISIONING_FAILURE_GUIDANCE["other"], body)
-        self.assertIn("the `Fork Provisioning` run of the operation", body)
+        # A reminder repeats the wait without a code, and names no cause.
+        reminder = table_event("record_reminder", "queued.waiting_human",
+                               "queued.waiting_human")
+        reminder["details"].update(pending_human_action=status_ledger.PROVISIONING_FAILED)
+        body = status_ledger.render(reminder, waiting, "https://github.com/run")
+        self.assertIn("Read the `Controller` run of the control repository", body)
+        for sentence in status_ledger.PROVISIONING_FAILURE_GUIDANCE.values():
+            self.assertNotIn(sentence, body)
 
     def test_an_exhausted_repair_budget_in_development_asks_what_to_try_next(self):
         waiting = contribution(phase="development", activity="waiting_human",
@@ -540,74 +539,55 @@ class TestWordingIsTheTable(unittest.TestCase):
         self.assertIn("/upstreaming refresh", visible)
         self.assertNotIn("upstream PR", visible)
 
-    def test_exhausted_provisioning_launches_name_the_operation_and_the_resolution(self):
-        op = "op-" + "c" * 24
-        resolve = (f"/upstreaming resolve-operation operation={op} disposition=not-launched "
-                   'reason="..."')
-        waiting = contribution(phase="provisioning", activity="waiting_human", fork=None,
-                               active_operation_id=op, pending_human_action={
-                                   "kind": status_ledger.LAUNCH_EXHAUSTED, "requested_at": NOW,
-                                   "reminded_at": None, "escalated_at": None,
-                                   "counter": "operation_launch"})
-        event = table_event("require_provisioning_intervention", "provisioning.idle",
-                            "provisioning.waiting_human")
-        event["details"].update(operation=op, launches=3)
-        reminder = table_event("record_reminder", "provisioning.waiting_human",
-                               "provisioning.waiting_human")
-        reminder["details"].update(pending_human_action=status_ledger.LAUNCH_EXHAUSTED,
-                                   operation=op, launches=3)
-        for entry in (event, reminder):
-            with self.subTest(kind=entry["kind"]):
-                body = status_ledger.render(entry, waiting, "https://github.com/run")
+    def test_spent_provisioning_attempts_name_the_count_and_the_last_cause(self):
+        import provisioning
+        self.assertEqual(set(status_ledger.PROVISIONING_TEMPORARY_GUIDANCE),
+                         set(provisioning.TEMPORARY))
+        waiting = contribution(phase="queued", activity="waiting_human", fork=None,
+                               pending_human_action={
+                                   "kind": status_ledger.PROVISIONING_EXHAUSTED,
+                                   "requested_at": NOW, "reminded_at": None,
+                                   "escalated_at": None, "counter": "fork_provisioning"})
+        for code, sentence in status_ledger.PROVISIONING_TEMPORARY_GUIDANCE.items():
+            event = table_event("require_provisioning_intervention", "queued.provisioning",
+                                "queued.waiting_human")
+            event["details"].update(failure=code, attempts=3)
+            with self.subTest(code=code):
+                body = status_ledger.render(event, waiting, "https://github.com/run")
                 visible = body.split("<details>")[1].split("Possible next commands")[0]
-                self.assertIn("got no receipt after 3 launches", visible)
-                self.assertIn(f"Read the `Fork Provisioning {op}` runs", visible)
-                self.assertIn(f"`{resolve}`", visible)
-                self.assertIn("`disposition=failed`", visible)
-        # A value that is not an operation id is never rendered, nor is a
-        # resolution offered for it.
-        reminder["details"].update(operation="<b>`x`</b>", launches="3")
-        body = status_ledger.render(reminder, waiting, "https://github.com/run")
-        visible = body.split("<details>")[1].split("Possible next commands")[0]
-        self.assertNotIn("<b>", visible)
-        self.assertNotIn("resolve-operation operation=", visible)
-        self.assertIn("the `Fork Provisioning` runs of the operation", visible)
-        self.assertNotIn("after 3 launches", visible)
-        # With no open operation named, nothing fences `park`.
-        self.assertIn("To stop instead, post `/upstreaming park`.", visible)
-
-    def test_spent_provisioning_replans_name_the_count_and_park(self):
-        waiting = contribution(phase="provisioning", activity="waiting_human", fork=None,
-                               active_operation_id=None, pending_human_action={
-                                   "kind": status_ledger.LAUNCH_EXHAUSTED, "requested_at": NOW,
-                                   "reminded_at": None, "escalated_at": None,
-                                   "counter": "operation_launch"})
-        event = table_event("require_provisioning_intervention", "provisioning.idle",
-                            "provisioning.waiting_human")
-        event["details"].update(replans=20)
+                self.assertIn("The controller could not set up the fork 3 times.", visible)
+                self.assertIn(f"Last cause: {sentence}", visible)
+                self.assertIn("then post `/upstreaming resume`", visible)
+                self.assertIn("To stop instead, post `/upstreaming park`.", visible)
+                self.assertNotIn("resolve-operation operation=", visible)
+                for definite in status_ledger.PROVISIONING_FAILURE_GUIDANCE.values():
+                    self.assertNotIn(definite, visible)
+        # A count that is not a number and a code that is not known are
+        # never rendered.
+        event["details"].update(failure="<b>x</b>", attempts="<b>3</b>")
         body = status_ledger.render(event, waiting, "https://github.com/run")
-        visible = body.split("<details>")[1].split("Possible next commands")[0]
-        self.assertIn("**Your action:** Read the `Fork Provisioning` runs", body)
-        self.assertIn("got no receipt after 20 re-plans at this revision", visible)
-        self.assertIn("then post `/upstreaming resume`", visible)
-        self.assertIn("To stop instead, post `/upstreaming park`.", visible)
-        self.assertNotIn("resolve-operation operation=", visible)
+        self.assertNotIn("<b>", body.split("<details>")[0])
+        reminder = table_event("record_reminder", "queued.waiting_human",
+                               "queued.waiting_human")
+        reminder["details"].update(pending_human_action=status_ledger.PROVISIONING_EXHAUSTED)
+        body = status_ledger.render(reminder, waiting, "https://github.com/run")
+        self.assertIn("The controller could not set up the fork repeatedly.", body)
 
     def test_next_commands_offer_the_resolution_only_for_an_open_operation_in_a_wait(self):
         op = "op-" + "d" * 24
         line = (f"/upstreaming resolve-operation operation={op} "
                 'disposition=failed|not-launched reason="..."')
-        pending = {"kind": status_ledger.LAUNCH_EXHAUSTED, "requested_at": NOW,
+        pending = {"kind": lifecycle.DEVELOPMENT_PR_LAUNCH_EXHAUSTED, "requested_at": NOW,
                    "reminded_at": None, "escalated_at": None, "counter": "operation_launch"}
         cases = [
-            (contribution(phase="provisioning", activity="waiting_human", fork=None,
+            (contribution(activity="waiting_human",
                           active_operation_id=op, pending_human_action=pending), True),
             (contribution(activity="waiting_ci", active_operation_id=op, paused=True,
                           paused_at=NOW, paused_by="human", paused_reason="x"), True),
-            (contribution(phase="provisioning", activity="waiting_human", fork=None,
+            (contribution(activity="waiting_human",
                           active_operation_id=None, pending_human_action=pending), False),
             (contribution(activity="waiting_ci", active_operation_id=op), False),
-            (contribution(phase="provisioning", activity="waiting_human", fork=None,
+            (contribution(activity="waiting_human",
                           active_operation_id="op-<b>", pending_human_action=pending), False),
         ]
         for record, offered in cases:

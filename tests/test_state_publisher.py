@@ -10,6 +10,7 @@ from pathlib import Path
 from types import SimpleNamespace
 from unittest.mock import patch
 
+import migrate
 import publisher
 import reconcile
 import state
@@ -247,7 +248,7 @@ class TestStateDiff(unittest.TestCase):
         self.assertEqual(event["cause"], {"type": "migration", "id": migration.migration_id})
         self.assertEqual(event["run"], {"id": 77, "attempt": 1})
 
-    def test_controller_migration_report_has_no_downstream_effects(self):
+    def test_the_migration_step_migrates_and_the_reconciler_refuses_before_it(self):
         dash = chr(0x2014)
         evidence = {
             "schema_version": 1,
@@ -269,24 +270,19 @@ class TestStateDiff(unittest.TestCase):
             contribution_id=self.rec["contribution_id"],
             migration_id="test-u2014-migration",
         )
-        report_path = self.repo / "report.json"
-        args = SimpleNamespace(root=str(self.repo), report=str(report_path))
+        args = SimpleNamespace(root=str(self.repo), report=str(self.repo / "report.json"))
         with patch.object(state, "LEGACY_TEXT_MIGRATIONS", (migration,)):
-            self.assertEqual(reconcile.cmd_reconcile(args), 0)
-        report = json.loads(report_path.read_text())
-        self.assertEqual(report["state_text_migration"]["written"], report["written"])
-        self.assertEqual(len(report["written"]), 2)
-        self.assertIn(path, report["written"])
-        event_path = next(item for item in report["written"] if item != path)
+            # The reconciler refuses a state that awaits a migration.
+            self.assertEqual(reconcile.cmd_reconcile(args), 1)
+            self.assertFalse((self.repo / "report.json").exists())
+            written = migrate.run(self.repo, self.p, now=self.rec["created_at"])
+            # Idempotent and repeatable: a second run writes nothing.
+            self.assertEqual(migrate.run(self.repo, self.p, now=self.rec["created_at"]), [])
+            self.assertFalse(migrate.pending(self.repo, self.p))
+        self.assertEqual(len(written), 2)
+        self.assertIn(path, written)
+        event_path = next(item for item in written if item != path)
         self.assertRegex(event_path, r"^\.state/events/.+/[0-9]{8}\.json$")
-        self.assertEqual(report["controller"], {})
-        for key in (
-            "requested_effects",
-            "task_launches",
-            "provision_requests",
-            "dev_pr_requests",
-        ):
-            self.assertEqual(report[key], [], key)
 
     def test_controller_migration_refuses_unrelated_state_changes(self):
         dash = chr(0x2014)
@@ -313,11 +309,9 @@ class TestStateDiff(unittest.TestCase):
             contribution_id=self.rec["contribution_id"],
             migration_id="test-u2014-migration",
         )
-        report = self.repo / "report.json"
-        args = SimpleNamespace(root=str(self.repo), report=str(report))
         with patch.object(state, "LEGACY_TEXT_MIGRATIONS", (migration,)):
-            self.assertEqual(reconcile.cmd_reconcile(args), 1)
-        self.assertFalse(report.exists())
+            with self.assertRaisesRegex(state.StateError, "unrelated state paths"):
+                migrate.run(self.repo, self.p, now=self.rec["created_at"])
         self.assertIn(dash, data.decode())
         self.assertNotIn(dash, target.read_text())
 

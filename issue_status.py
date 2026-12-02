@@ -72,10 +72,10 @@ def status_of_state(key: str) -> str | None:
         return None                      # what the human must do is on the issue
     match phase:
         case "queued":
-            return TODO
+            return IN_PROGRESS if activity == "provisioning" else TODO
         case "planning":
             return TODO if activity == "idle" else IN_PROGRESS
-        case "provisioning" | "development":
+        case "development":
             return IN_PROGRESS
         case "handoff":
             # The development PR is the active one until the upstream PR is
@@ -105,7 +105,7 @@ STATE_STATUS = {key: status_of_state(key) for key in lifecycle.LIFECYCLE}
 # current status (`status_of_state` is ``None``) when the issue is closed: a
 # contribution that left `parked` (or any other closed status) for a wait of a
 # human is not finished. The status it is given reopens the issue.
-ACTIVE_STATUS = {"queued": TODO, "planning": IN_PROGRESS, "provisioning": IN_PROGRESS,
+ACTIVE_STATUS = {"queued": TODO, "planning": IN_PROGRESS,
                  "development": IN_PROGRESS, "handoff": IN_PROGRESS,
                  "upstream_review": IN_REVIEW}
 # The categories of a closed issue.

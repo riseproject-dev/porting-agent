@@ -16,7 +16,6 @@ allocated, notifications). Nothing is executed here.
 
 from __future__ import annotations
 
-import json
 from dataclasses import dataclass, field
 from datetime import datetime, timedelta
 from typing import Any
@@ -42,7 +41,6 @@ import tasks
 from commands import URGENT, Command
 from common import (
     CONTROL_REPO,
-    FORK_ORG,
     INTAKE_LABEL,
     contribution_file_id,
     validate_scope_paths,
@@ -80,9 +78,10 @@ class Inputs:
     # The development PR workflow runs that are not completed, by operation
     # (run id); None when the run list was not read this tick.
     development_pr_runs: dict[str, int] | None = None
-    # The fork provisioning workflow runs that are not completed, by
-    # operation (run id); None when the run list was not read this tick.
-    provision_runs: dict[str, int] | None = None
+    # The outcome of the provisioning pass of this run, by contribution
+    # (``provisioning.run``), with what the reconciler read back of the fork and
+    # its development branch (``read``).
+    provisions: dict[str, dict] = field(default_factory=dict)
     # The head of the development branch the observation of this tick read,
     # by contribution, in every state it reads the branch (a human wait
     # too). A development task is not requested on a recorded head this read
@@ -157,8 +156,8 @@ WRITE_KINDS = {"upstream_revision", "development_repair", "development_patch"}
 
 # The rows of the table that allocate a due task, by the state it is due in, in
 # the order they are tried; their guards are exclusive. A request in
-# `queued.idle` takes `begin_planning` in a tick of its own, before any of
-# these rows is taken from `planning.idle` in a later tick.
+# `queued.idle` takes `begin_provisioning` and then gets its fork, each in a
+# tick of its own, before any of these rows is taken from `planning.idle`.
 ALLOCATIONS = {
     "planning.idle": ("dispatch_planning",),
     "development.fix_needed": ("request_repair", "request_patch"),
@@ -620,10 +619,12 @@ def tick(*, contributions: dict[str, dict], operations: dict[str, dict], consume
         res.stage("projects", proj)
 
     # Removing the intake label withdraws only an accepted request that has
-    # not requested any task yet, in `queued.idle` or while it waits for a
-    # worker slot in `planning.idle` (`withdraw_request`, guarded by no task,
-    # no plan, and no fork). Once a task exists, explicit lifecycle commands are
-    # required so an unlabeled event cannot silently stop work.
+    # not requested any task yet: in `queued.idle`, while its fork is
+    # provisioned in `queued.provisioning`, or while it waits for a worker
+    # slot in `planning.idle` (`withdraw_request`, guarded by no task, no
+    # plan, and no refresh). The fork of a withdrawn request stays. Once a
+    # task exists, explicit lifecycle commands are required so an unlabeled
+    # event cannot silently stop work.
     for cid, c in list(by_id.items()):
         if cid in skip:
             continue
@@ -632,7 +633,8 @@ def tick(*, contributions: dict[str, dict], operations: dict[str, dict], consume
             labels = {label.get("name") if isinstance(label, dict) else label
                       for label in (issue or {}).get("labels", [])}
             if issue is None or INTAKE_LABEL in labels \
-                    or engine.state_key(c) not in ("queued.idle", "planning.idle"):
+                    or engine.state_key(c) not in ("queued.idle", "queued.provisioning",
+                                                   "planning.idle"):
                 continue
             match engine.dispatch(engine.try_apply_transition(
                     c, "withdraw_request", policy=policy, now=now,
@@ -830,85 +832,16 @@ def tick(*, contributions: dict[str, dict], operations: dict[str, dict], consume
         with isolation.contribution(cid, "handoff_operation"):
             _launch_handoff(c, by_id, operations, res, inputs, now, policy, evidence or {})
 
-    # Provisioning is a trusted administrative workflow, not a model task.
-    # Persist its normal operation intent before dispatch, with no second queue.
-    # In `provisioning.idle` the table's rows launch it: `start_operation`
-    # within `operation_launch` (counted on the operation), and
-    # `require_provisioning_intervention` once that budget is exhausted.
-    res.report["provision_requests"] = []
-    for cid, c in list(by_id.items()):
-        if cid in skip:
+    # The fork and the development branch, which the controller creates
+    # itself before planning: the outcome of the pass of this run is folded
+    # for the request in `queued.provisioning` it names.
+    res.report["provisioning"] = []
+    for cid, outcome in inputs.provisions.items():
+        if cid in skip or cid not in by_id:
             continue
         with isolation.contribution(cid, "provisioning"):
-            operation = operations.get(c.get("active_operation_id"))
-            if operation and operation.get("kind") == "fork_provision" \
-                    and operation.get("status") == "planned":
-                attempts = recovery.launch_attempts(operation)
-                due = attempts == 0 or (
-                    (inputs.now - datetime.fromisoformat(operation["updated_at"])).total_seconds()
-                    >= LAUNCH_INTERVAL_SECONDS)
-                # Only `provisioning.idle` has a row that launches it; a wait
-                # of the table is left only by its own rows.
-                if due and _launch_provisioning(c, operation, by_id, operations, inputs, res, now,
-                                                policy):
-                    break
-    for cid, c in list(by_id.items()):
-        if res.report["provision_requests"]:
-            break
-        if cid in skip:
-            continue
-        with isolation.contribution(cid, "provisioning"):
-            if engine.state_key(c) != "provisioning.idle" or c.get("paused") \
-                    or recovery.is_open(operations.get(c.get("active_operation_id"))) \
-                    or (c.get("active_operation_id") and c["active_operation_id"] not in operations) \
-                    or cid in source_blocked:
-                continue
-            if not c.get("plan_evidence_id") or not c.get("admission_class") \
-                    or not c.get("scope_paths") \
-                    or not c["upstream"].get("repository_id") or not c["upstream"].get("base_sha"):
-                rep["deferred"].append({"contribution": cid, "why": "provisioning prerequisites missing"})
-                continue
-            ok, why = capacity.admit_expensive(inputs.pressure or capacity.Pressure(ok=False, reason="no usage data"),
-                                               reserved=capacity.reserved_jobs(operations.values()), estimated_jobs=1, policy=policy)
-            if not ok:
-                rep["deferred"].append({"contribution": cid, "why": why})
-                continue
-            fork = c.get("fork") or {}
-            fork_name = f"{FORK_ORG}/" + c["upstream"]["full_name"].split('/', 1)[1]
-            op = None
-            for n in range(MAX_REPLANS + 1):
-                # A re-plan after a closed operation of the same intent at the
-                # same revision (one a human resolved in `provisioning.idle`)
-                # is a new operation: an operation id is never reused once it
-                # closed.
-                op = recovery.plan(contribution_id=cid, revision=c["revision"], kind="fork_provision",
-                                   policy_version=policy["policy_version"],
-                                   reason_ids=[c["plan_evidence_id"]] + ([f"replan:{n}"] if n else []),
-                                   target={"repository": fork_name,
-                                           "repository_id": fork.get("repository_id"), "ref": branches.DEV_REF,
-                                           "expected_head": fork.get("head_sha"), "base_sha": c["upstream"]["base_sha"]},
-                                   proposed={"commit": c["upstream"]["base_sha"], "marker": f"provision:{cid}:{c['revision']}"},
-                                   capacity={"selector": "ubuntu-24.04-riscv", "estimated_jobs": 1,
-                                             "estimated_minutes": 10, "observed_run_ids": []}, now=now)
-                prior = operations.get(op["operation_id"])
-                if prior is None or recovery.is_open(prior):
-                    break
-            prior = operations.get(op["operation_id"])
-            if prior is not None and not recovery.is_open(prior):
-                # Every re-plan of this intent at this revision is spent: the
-                # human wait, whose resume starts a new revision.
-                _exhaust_provisioning_replans(c, prior, by_id, operations, res, now, policy)
-                continue
-            if prior is not None:
-                rep["deferred"].append({"contribution": cid, "why": "existing provisioning operation requires reconciliation"})
-                continue
-            # The intent is recorded and launched in the same tick.
-            planned = engine.record_beside(c, "operation_planned", now=now,
-                                           active_operation_id=op["operation_id"])
-            if not _launch_provisioning(planned, op, by_id, operations, inputs, res, now, policy,
-                                        capacity_checked=True):
-                raise lifecycle.TransitionError(
-                    f"start_operation refused for a new provisioning intent of {cid}")
+            _fold_provisioning(by_id[cid], outcome, by_id, operations, res, now, policy,
+                               blocked=cid in source_blocked)
 
     # A published development head gets a same-fork development PR before CI
     # is awaited (`development.waiting_ci` requires it). Persist intent first;
@@ -1119,23 +1052,26 @@ def tick(*, contributions: dict[str, dict], operations: dict[str, dict], consume
     # state of the table, a task is allocated by the row the table names for
     # it, and an exhausted budget takes its exhaustion row instead.
     evidence = evidence or {}
-    # Planning begins: a request in `queued.idle` that is not paused takes
-    # `begin_planning` in a commit of its own, whatever the worker slot,
-    # capacity, upstream binding or source read. Its task is allocated from
-    # `planning.idle` in a later tick.
+    # Provisioning begins: a bound request in `queued.idle` that is not
+    # paused takes `begin_provisioning` in a commit of its own. The pass of a
+    # later run creates its fork from the committed `queued.provisioning`,
+    # and its planning task is allocated from `planning.idle` after that.
     begun: set[str] = set()
     for cid, c in list(by_id.items()):
-        if cid in skip or engine.state_key(c) != "queued.idle":
+        if cid in skip or cid in source_blocked or engine.state_key(c) != "queued.idle":
             continue
-        with isolation.contribution(cid, "begin_planning"):
+        with isolation.contribution(cid, "begin_provisioning"):
             match engine.dispatch(engine.try_apply_transition(
-                    c, "begin_planning", policy=policy, now=now,
-                    cause_id=f"tick-r{c['revision']}"), ("controller", "tick")):
+                    c, "begin_provisioning", policy=policy, now=now,
+                    cause_id=f"tick-r{c['revision']}",
+                    open_operations=_open_operations(c, operations)), ("controller", "tick")):
                 case engine.Applied() as out:
                     _stage(res, by_id, out)
                     begun.add(cid)
-                case engine.Skip():
-                    pass
+                case engine.Skip(refused):
+                    # The request waits in `queued.idle`: the report says on what.
+                    res.report.setdefault("deferred", []).append(
+                        {"contribution": cid, "why": refused.detail})
                 case engine.Bug(refused):
                     raise engine.TransitionRefused(refused, ("controller", "tick"))
     candidates = []
@@ -1563,14 +1499,6 @@ def _task_request(record: dict, kind: str, inputs: Inputs, now: str) -> dict:
     return request
 
 
-def _stored_clash(text) -> dict | None:
-    """The fork clash a provisioning receipt stored on its operation."""
-    try:
-        return provisioning.clean_clash(json.loads(text)) if isinstance(text, str) else None
-    except ValueError:
-        return None
-
-
 def reminder_details(record: dict, operations: dict | None = None,
                      observation: dict | None = None, policy: dict | None = None) -> dict:
     """What a reminder repeats: the pending human action, when it was
@@ -1597,30 +1525,6 @@ def reminder_details(record: dict, operations: dict | None = None,
             latest = max(spent, key=lambda op: op["updated_at"])
             details["operation"] = latest["operation_id"]
             details["launches"] = recovery.launch_attempts(latest)
-    if pending["kind"] == LAUNCH_EXHAUSTED:
-        # The planned provisioning operation whose launches were spent: it
-        # stays open, and the reminder names it and the resolution.
-        op = (operations or {}).get(record.get("active_operation_id"))
-        if op is not None and recovery.is_open(op):
-            details["operation"] = op["operation_id"]
-            details["launches"] = recovery.launch_attempts(op)
-    if pending["kind"] == PROVISIONING_FAILED:
-        # The provisioning operation that failed: the latest failed fork
-        # provisioning operation of the contribution, with the closed code
-        # its receipt reported.
-        failed = [op for op in (operations or {}).values()
-                  if op["contribution_id"] == record["contribution_id"]
-                  and op["kind"] == "fork_provision" and op["status"] == "failed"
-                  and op["revision"] <= record["revision"]]
-        if failed:
-            latest = max(failed, key=lambda op: op["updated_at"])
-            details["operation"] = latest["operation_id"]
-            ids = latest.get("external_ids") or {}
-            details["failure"] = ids.get("provision_failure")
-            clash = _stored_clash(ids.get("provision_clash"))
-            if clash:
-                details["clash"] = clash
-                details["why"] = provisioning.clash_why(clash, record["upstream"]["full_name"])
     if state == "handoff.waiting_upstream_pr":
         package = (operations or {}).get((record.get("handoff_request") or {}).get("command_id"))
         details["package_url"] = ((package or {}).get("external_ids") or {}).get("comment_url")
@@ -1744,13 +1648,6 @@ DEVELOPMENT_PR_LAUNCH_EXHAUSTED = lifecycle.DEVELOPMENT_PR_LAUNCH_EXHAUSTED
 # shares its concurrency group, one per fork, with the handoff workflow,
 # whose run can hold the group for most of this time.
 DEV_PR_RUN_SECONDS = 1800
-# A launched fork provisioning operation whose run is still queued or in
-# progress (or whose run list was not read) is neither launched again nor
-# exhausted for at most this long after its last launch: `provision.yml`
-# shares the concurrency group of its fork, `porting-fork-writer-<fork>`,
-# with the handoff workflow, so its run can be queued behind a handoff run for as long as
-# `handoff.RUN_SECONDS`, and then runs for its own timeout (15 minutes).
-PROVISION_RUN_SECONDS = handoff.RUN_SECONDS + 900
 # The bound on re-plans of one development PR intent at one revision.
 MAX_REPLANS = 20
 
@@ -2038,99 +1935,115 @@ def _spent_rerun(record: dict, op: dict, attempts: int, waited: bool, policy: di
     if waited and attempts >= lifecycle.budget_limit("operation_launch", policy):
         return "operation_launch is spent without a receipt"
     return None
-# The pending human action of `require_provisioning_intervention` when
-# `operation_launch` is exhausted.
-LAUNCH_EXHAUSTED = "provisioning_launch_exhausted"
-# The pending human action of `require_provisioning_intervention` when the
-# provisioning operation failed.
-PROVISIONING_FAILED = "provisioning_operation_failed"
+def _provisioned_fork(c: dict, outcome: dict) -> dict | None:
+    """The fork the record names once `provision_fork` is taken, when the
+    controller's own read of the fork and the development branch confirms
+    the outcome; ``None`` otherwise. A record that names its fork (a request
+    that returned by a refresh) keeps it, with its head and development PR:
+    the read must find that repository and its branch. A new request gets
+    the fork of its upstream with the branch at the base commit."""
+    read, recorded = outcome.get("read") or {}, c.get("fork")
+    name = provisioning.fork_name(c)
+    if not isinstance(read.get("repository_id"), int) or not isinstance(read.get("head_sha"), str) \
+            or (read.get("name") or "").lower() != name.lower() \
+            or read.get("parent_id") != c["upstream"]["repository_id"]:
+        return None
+    if recorded:
+        return dict(recorded) if recorded.get("repository_id") == read["repository_id"] else None
+    if read["head_sha"] != c["upstream"]["base_sha"]:
+        return None
+    return {"repository_id": read["repository_id"], "name": read["name"],
+            "head_ref": branches.DEV_REF, "head_sha": read["head_sha"], "pr_number": None}
 
 
-def _launch_provisioning(c: dict, operation: dict, by_id: dict, operations: dict, inputs: Inputs,
-                         res: TickResult, now: str, policy: dict, *,
-                         capacity_checked: bool = False) -> bool:
-    """Launch the planned fork provisioning operation of a record in
-    `provisioning.idle` by the table: `start_operation`, which charges
-    `operation_launch` (counted on the operation), or, once that budget is
-    exhausted, `require_provisioning_intervention`. A launched operation
-    whose run is still listed in flight, or whose run list was not read, is
-    held for at most `PROVISION_RUN_SECONDS` after its last launch, so a run
-    queued behind another fork write is neither launched again nor charged
-    toward the exhaustion. Returns whether a launch was requested."""
-    cid, oid = c["contribution_id"], operation["operation_id"]
-    if engine.state_key(c) != "provisioning.idle":
-        return False  # no other state has a row that launches it
-    counts = recovery.launch_count(operation)
-    attempts = recovery.launch_attempts(operation)
-    if attempts:
-        runs = inputs.provision_runs
-        run = None if runs is None else runs.get(oid)
-        age = (inputs.now - datetime.fromisoformat(operation["updated_at"])).total_seconds()
-        if (runs is None or run is not None) and age < PROVISION_RUN_SECONDS:
-            why = ("provisioning run status not observed" if runs is None
-                   else f"provisioning run {run} is still in flight")
-            _hold(res, cid, oid, why)
-            return False
-    open_ops = recovery.open_operations(cid, {**operations, oid: operation}, oid)
-    facts = {"fork_provision_planned"}
-    if capacity_checked:
-        facts.add("capacity_available")
+def _fold_provisioning(c: dict, outcome: dict, by_id: dict, operations: dict, res: TickResult,
+                       now: str, policy: dict, *, blocked: bool = False) -> None:
+    """Fold the outcome of the provisioning pass of this run for the request
+    it names: `provision_fork` once the fork and the branch are read back,
+    `record_provisioning_failure` for a temporary failure within
+    `fork_provisioning` and `require_provisioning_intervention` beyond it,
+    and `require_provisioning_intervention` at once for a definite failure.
+    An outcome that does not name the record's state, revision and base, or
+    whose upstream could not be read in this tick, is reported and not
+    folded: the next pass works on the request again."""
+    cid, status = c["contribution_id"], outcome.get("status")
+    report = {"contribution": cid, "status": status, "failure": outcome.get("failure")}
+    res.report["provisioning"].append(report)
+    if blocked or engine.state_key(c) != "queued.provisioning" \
+            or outcome.get("revision") != c["revision"] \
+            or outcome.get("base_sha") != c["upstream"].get("base_sha") \
+            or status not in provisioning.OUTCOMES:
+        report["folded"] = False
+        return
+    tried = int((c.get("budget") or {}).get("fork_provisioning", 0)) + 1
+    common = {"policy": policy, "now": now, "cause_id": f"provision-r{c['revision']}-{tried}",
+              "open_operations": _open_operations(c, operations)}
+    failure = outcome.get("failure")
+    fork = _provisioned_fork(c, outcome) if status == "provisioned" else None
+    if status == "provisioned" and fork is None:
+        # The pass reported the fork, and the controller's own read does not
+        # confirm it: a temporary failure, tried again by the next pass.
+        status, failure = "temporary", "readback"
+        report |= {"status": status, "failure": failure}
+    values: dict[str, Any] | None = None
+    if status == "provisioned":
+        verb, facts, values = "provision_fork", {"fork_and_ref_read_back"}, {"fork": fork}
+        details: dict[str, Any] = {"fork": fork["name"], "head": fork["head_sha"],
+                                   "reused": bool(c.get("fork"))}
+        if outcome.get("replaced_head"):
+            # The head an earlier generation or request left on the branch,
+            # which the pass moved to the base commit.
+            details["replaced_head"] = outcome["replaced_head"]
+    elif status == "temporary":
+        failure = failure if failure in provisioning.TEMPORARY else "error"
+        verb, facts = "record_provisioning_failure", {"provisioning_failed_temporarily"}
+        details = {"failure": failure, "attempt": tried}
     else:
-        others = [op for op in operations.values() if op["operation_id"] != oid]
-        ok, _why = capacity.admit_expensive(
-            inputs.pressure or capacity.Pressure(ok=False, reason="no usage data"),
-            reserved=capacity.reserved_jobs(others), estimated_jobs=1, policy=policy)
-        if ok:
-            facts.add("capacity_available")
+        # A definite failure, with its closed code and, for a fork that
+        # clashes, what the pass read of it and which other contribution
+        # uses it.
+        failure = failure if failure in provisioning.FAILURES else "other"
+        verb, facts = "require_provisioning_intervention", {"provisioning_blocked"}
+        values = {"pending_human_action": lifecycle.PROVISIONING_FAILED}
+        details = {"failure": failure}
+        clash = provisioning.clean_clash(outcome.get("clash")) \
+            if failure == "fork_mismatch" else None
+        if clash:
+            used = provisioning.fork_user(clash["fork"], cid, by_id.values(),
+                                          operations.values()) if clash.get("fork") else None
+            if used:
+                clash = provisioning.clean_clash(dict(clash, used_by=used)) or clash
+            details["clash"] = clash
+            details["why"] = provisioning.clash_why(clash, c["upstream"]["full_name"])
     match engine.dispatch(engine.try_apply_transition(
-            c, "start_operation", policy=policy, now=now, cause_id=oid, facts=facts,
-            counts=counts, open_operations=open_ops,
-            details={"operation": oid, "attempt": attempts + 1}),
-            ("controller", "_launch_provisioning")):
+            c, verb, facts=facts, values=values, details=details, **common),
+            ("controller", "_fold_provisioning")):
         case engine.Applied() as out:
-            if out.charged != ("operation_launch",):
-                raise lifecycle.TransitionError(f"start_operation charged {out.charged}")
-            launched = recovery.charge_launch(operation, now)
-            operations[oid] = launched
-            res.stage("operations", launched)
             _stage(res, by_id, out)
-            res.report["provision_requests"].append({
-                "operation_id": oid, "contribution_id": cid,
-                "fork": fork_writer.fork_of(c, operation), "attempt": attempts + 1})
-            return True
+            report["folded"] = True
         case engine.Take(verb="require_provisioning_intervention"):
-            # The exhausted launches, not while paused, by the row's guard.
-            _stage(res, by_id, engine.applied(engine.try_apply_transition(
-                c, "require_provisioning_intervention", policy=policy, now=now, cause_id=oid,
-                counts=counts, open_operations=open_ops,
-                values={"pending_human_action": LAUNCH_EXHAUSTED,
-                        lifecycle.PENDING_COUNTER: "operation_launch"},
-                details={"operation": oid, "launches": attempts}),
-                ("controller", "_launch_provisioning")))
-            return False
+            # The temporary failures spent `fork_provisioning`.
+            match engine.dispatch(engine.try_apply_transition(
+                    c, "require_provisioning_intervention", facts=facts,
+                    values={"pending_human_action": lifecycle.PROVISIONING_EXHAUSTED,
+                            lifecycle.PENDING_COUNTER: "fork_provisioning"},
+                    details={"failure": failure, "attempts": tried - 1}, **common),
+                    ("controller", "_fold_provisioning")):
+                case engine.Applied() as out:
+                    _stage(res, by_id, out)
+                    report["folded"] = True
+                case engine.Skip(refused):
+                    report["folded"] = False
+                    res.report.setdefault("deferred", []).append(
+                        {"contribution": cid, "why": refused.detail})
+                case engine.Bug(refused):
+                    raise engine.TransitionRefused(refused, ("controller", "_fold_provisioning"))
         case engine.Skip(refused):
+            report["folded"] = False
             res.report.setdefault("deferred", []).append({"contribution": cid,
                                                           "why": refused.detail})
-            return False
         case engine.Bug(refused):
-            raise engine.TransitionRefused(refused, ("controller", "_launch_provisioning"))
-
-
-def _exhaust_provisioning_replans(c: dict, last: dict, by_id: dict, operations: dict,
-                                  res: TickResult, now: str, policy: dict) -> None:
-    """`require_provisioning_intervention` once `MAX_REPLANS` re-plans of the
-    provisioning intent at one revision have all closed without provisioning
-    the fork: the launches of the intent are spent (`operation_launch`), and
-    the resume of the wait starts a new revision, whose operations have new
-    ids."""
-    limit = lifecycle.budget_limit("operation_launch", policy)
-    _stage(res, by_id, engine.applied(engine.try_apply_transition(
-        c, "require_provisioning_intervention", policy=policy, now=now,
-        cause_id=last["operation_id"], counts={"operation_launch": limit},
-        open_operations=_open_operations(c, operations),
-        values={"pending_human_action": LAUNCH_EXHAUSTED,
-                lifecycle.PENDING_COUNTER: "operation_launch"},
-        details={"replans": MAX_REPLANS}), ("controller", "_exhaust_provisioning_replans")))
+            raise engine.TransitionRefused(refused, ("controller", "_fold_provisioning"))
 
 
 def _command_target(decision, by_id: dict, operations: dict) -> str | None:
@@ -2240,13 +2153,13 @@ def _unread_field(cmd: Command, verb: str, state: str) -> str | None:
 
 
 # The pending actions with which the controller leaves a record in
-# `provisioning.waiting_human`, each with the counter it names: exhausted
-# launches of the planned operation, a provisioning operation that failed,
-# and an upstream that could not be read: a missing or renamed base branch,
+# `queued.waiting_human`, each with the counter it names: temporary failures
+# of the provisioning pass that spent `fork_provisioning`, a definite failure
+# of it, and an upstream that could not be read: a missing or renamed base branch,
 # failed reads, and a renamed repository (`require_renamed_upstream`, with no
 # counter), whose resume waits again at once while it is still renamed.
-PROVISIONING_WAITS = frozenset({(LAUNCH_EXHAUSTED, "operation_launch"),
-                                (PROVISIONING_FAILED, None),
+PROVISIONING_WAITS = frozenset({(lifecycle.PROVISIONING_EXHAUSTED, "fork_provisioning"),
+                                (lifecycle.PROVISIONING_FAILED, None),
                                 (lifecycle.BASE_BRANCH_UNAVAILABLE, "source_reads"),
                                 (lifecycle.BASE_BRANCH_UNAVAILABLE, None),
                                 (lifecycle.UPSTREAM_UNAVAILABLE, "source_reads"),
@@ -2264,7 +2177,7 @@ def _command_facts(rec: dict, cmd: Command, upstream_pr: dict | None = None) -> 
     closed or merged."""
     pending = rec.get("pending_human_action") or {}
     state = engine.state_key(rec)
-    if cmd.verb == "resume" and state == "provisioning.waiting_human" \
+    if cmd.verb == "resume" and state == "queued.waiting_human" \
             and (pending.get("kind"), pending.get("counter")) in PROVISIONING_WAITS:
         return frozenset({"prerequisite_corrected"})
     if upstream_pr is not None:
@@ -2387,12 +2300,9 @@ def authorize_followup(record: dict, cmd: Command, *, command_id: str,
 # What a human resolution, or a trusted receipt of a definite failure,
 # establishes for the lifecycle row an operation fires, by operation kind and
 # closed status: the facts and the values of the fields the row sets. A row
-# whose guards a resolution does not establish (`confirm_provisioning` needs
-# the receipt and its readback) is not taken.
-RESOLUTION_FIRES: dict[tuple[str, str], tuple[frozenset[str], dict]] = {
-    ("fork_provision", "failed"): (frozenset({"provisioning_blocked"}),
-                                   {"pending_human_action": PROVISIONING_FAILED}),
-}
+# whose guards a resolution does not establish is not taken. No operation
+# has such a row now.
+RESOLUTION_FIRES: dict[tuple[str, str], tuple[frozenset[str], dict]] = {}
 
 
 def resolution_evidence(op: dict, cmd: Command, receipt: dict, record: dict | None,

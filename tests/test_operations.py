@@ -331,25 +331,38 @@ class TestSingleWritePath(unittest.TestCase):
 
 
 # --------------------------------------------------------------------------
-# The fork provisioning operation and the lifecycle rows it takes
+# Fork provisioning: the rows the controller takes itself, with no operation
+
+FORK = "riseproject-upstreaming/proj"
 
 
 def provisioning_record(**over):
-    rec = contribution(phase="provisioning", activity="idle", fork=None,
-                       plan_evidence_id="plan-1", scope_paths=[".github/workflows/*"])
+    """A bound request in `queued.provisioning`: it names no fork yet."""
+    rec = contribution(phase="queued", activity="provisioning", fork=None)
     rec.update(over)
     return rec
 
 
-def inputs(at=T, ok=True, comments=(), provision_runs=None):
-    """``provision_runs`` is the provisioning run list: read and empty by
-    default."""
+def outcome(rec, status="provisioned", failure=None, **over):
+    """The outcome of the provisioning pass for ``rec`` as the controller
+    folds it: a provisioned one carries the reconciler's own read of the fork
+    and the development branch."""
+    out = {"contribution_id": rec["contribution_id"], "revision": rec["revision"],
+           "base_sha": rec["upstream"]["base_sha"], "status": status, "failure": failure,
+           "run_id": "77"}
+    if status == "provisioned":
+        out["read"] = {"repository_id": 2, "name": FORK, "parent_id": 1, "head_sha": SHA_C}
+    out.update(over)
+    return out
+
+
+def inputs(at=T, ok=True, comments=(), provisions=None):
     return controller.Inputs(now=at, pressure=capacity.Pressure(ok=ok), comments=list(comments),
-                             provision_runs={} if provision_runs is None else provision_runs)
+                             provisions=provisions or {})
 
 
-def tick(rec, operations, at=T, ok=True, comments=(), provision_runs=None):
-    i = inputs(at, ok, comments, provision_runs)
+def tick(rec, operations, at=T, ok=True, comments=(), provisions=None):
+    i = inputs(at, ok, comments, provisions)
     return controller.tick(contributions={"c": copy.deepcopy(rec)},
                            operations=copy.deepcopy(operations), consumed={}, projects={},
                            policy=POLICY, inputs=i)
@@ -359,301 +372,359 @@ def staged(result, kind):
     return [r for k, r in result.staged if k == kind]
 
 
-class TestProvisioningLaunch(unittest.TestCase):
-    def first(self):
-        result = tick(provisioning_record(), {})
-        [op] = staged(result, "operations")
-        rec = staged(result, "contributions")[-1]
-        return result, rec, op
+def fold(rec, out, at=T, operations=None):
+    """One tick that folds the outcome ``out`` of the pass for ``rec``."""
+    return tick(rec, operations or {}, at, provisions={rec["contribution_id"]: out})
 
-    def test_the_intent_is_recorded_and_launched_by_start_operation(self):
-        result, rec, op = self.first()
-        self.assertEqual((op["kind"], op["status"], recovery.launch_attempts(op)),
-                         ("fork_provision", "planned", 1))
-        self.assertEqual(engine.state_key(rec), "provisioning.idle")
-        self.assertEqual(rec["active_operation_id"], op["operation_id"])
-        self.assertEqual(rec["revision"], provisioning_record()["revision"])
+
+def paused(rec):
+    return dict(rec, paused=True, paused_at=NOW, paused_by="human", paused_reason="x")
+
+
+def waiting(kind, counter, **over):
+    """A record in the provisioning wait with the pending action ``kind``."""
+    return provisioning_record(activity="waiting_human", pending_human_action={
+        "kind": kind, "requested_at": NOW, "reminded_at": None, "escalated_at": None,
+        "counter": counter}, **over)
+
+
+class TestProvisioningBegins(unittest.TestCase):
+    def idle(self, **over):
+        return contribution(phase="queued", activity="idle", fork=None, **over)
+
+    def test_a_bound_request_begins_provisioning_without_an_operation(self):
+        rec = self.idle()
+        result = tick(rec, {})
         [event] = staged(result, "events")
-        self.assertEqual((event["kind"], event["cause"]["type"]), ("start_operation", "tick"))
-        self.assertEqual(event["details"]["charged"], ["operation_launch"])
-        self.assertEqual(result.report["provision_requests"],
-                         [{"operation_id": op["operation_id"], "contribution_id": rec["contribution_id"],
-                           "fork": op["target"]["repository"], "attempt": 1}])
-
-    def test_a_run_in_flight_holds_the_launches_and_the_exhaustion(self):
-        _result, rec, op = self.first()
-        oid = op["operation_id"]
-        ops = {oid: op}
-        limit = lc.budget_limit("operation_launch", POLICY)
-        # A run queued behind another fork write: relaunched never, however
-        # long the launch interval has passed, until the hold ends.
-        at = T + timedelta(seconds=controller.LAUNCH_INTERVAL_SECONDS)
-        for runs, why in (({oid: 7}, "provisioning run 7 is still in flight"),
-                          (None, None)):
-            held = tick(rec, ops, at, provision_runs=runs) if runs else \
-                controller.tick(contributions={"c": copy.deepcopy(rec)},
-                                operations=copy.deepcopy(ops), consumed={}, projects={},
-                                policy=POLICY, inputs=controller.Inputs(
-                                    now=at, pressure=capacity.Pressure(ok=True)))
-            self.assertEqual((held.report["provision_requests"], staged(held, "operations"),
-                              staged(held, "events")), ([], [], []))
-            [deferred] = [d for d in held.report["deferred"] if d.get("operation") == oid]
-            self.assertEqual(deferred["why"], why or "provisioning run status not observed")
-            [listed] = [o for o in held.report["operations"] if o["id"] == oid]
-            self.assertEqual(listed["held"], deferred["why"])
-        # The hold also covers the exhaustion: the spent launches of a run
-        # that is still queued are not a failure of the operation.
-        spent = dict(op, external_ids={**op["external_ids"], "launch_attempts": limit})
-        spent_rec = rec
-        late = T + timedelta(seconds=controller.PROVISION_RUN_SECONDS - 1)
-        out = tick(spent_rec, {oid: spent}, late, provision_runs={oid: 7})
-        self.assertEqual(staged(out, "events"), [])
-        # After the hold the exhaustion row and the relaunch apply as before.
-        after = T + timedelta(seconds=controller.PROVISION_RUN_SECONDS)
-        out = tick(spent_rec, {oid: spent}, after, provision_runs={oid: 7})
-        [event] = staged(out, "events")
-        self.assertEqual(event["kind"], "require_provisioning_intervention")
-        out = tick(rec, ops, after, provision_runs={oid: 7})
-        self.assertEqual(out.report["provision_requests"][0]["attempt"], 2)
-        # A run that is gone from the list ends the hold at once.
-        out = tick(rec, ops, at, provision_runs={})
-        self.assertEqual(out.report["provision_requests"][0]["attempt"], 2)
-
-    def test_launches_are_counted_until_operation_launch_is_exhausted(self):
-        _result, rec, op = self.first()
-        limit = lc.budget_limit("operation_launch", POLICY)
-        at = T
-        ops = {op["operation_id"]: op}
-        # Not again before the launch interval.
-        self.assertEqual(tick(rec, ops, at + timedelta(seconds=60)).report["provision_requests"], [])
-        for attempt in range(2, limit + 1):
-            at += timedelta(seconds=controller.LAUNCH_INTERVAL_SECONDS)
-            result = tick(rec, ops, at)
-            [op] = staged(result, "operations")
-            ops = {op["operation_id"]: op}
-            rec = staged(result, "contributions")[-1]
-            self.assertEqual(result.report["provision_requests"][0]["attempt"], attempt)
-            self.assertEqual(recovery.launch_attempts(op), attempt)
-        at += timedelta(seconds=controller.LAUNCH_INTERVAL_SECONDS)
-        result = tick(rec, ops, at)
-        self.assertEqual(result.report["provision_requests"], [])
+        self.assertEqual((event["kind"], event["cause"]),
+                         ("begin_provisioning", {"type": "tick", "id": f"tick-r{rec['revision']}"}))
+        self.assertFalse(event["revision_bumped"])
+        [begun] = staged(result, "contributions")
+        self.assertEqual(engine.state_key(begun), "queued.provisioning")
+        self.assertEqual((begun["fork"], begun["active_operation_id"], begun["revision"]),
+                         (None, None, rec["revision"]))
+        # No operation is planned and nothing is launched: the pass of a
+        # later run creates the fork from the committed state.
         self.assertEqual(staged(result, "operations"), [])
+        self.assertEqual(result.report["provisioning"], [])
+        self.assertNotIn("provision_requests", result.report)
+
+    def test_not_begun_while_paused_unbound_or_with_an_open_operation(self):
+        op = operation("planned")
+        unbound = self.idle()
+        unbound["upstream"] = dict(unbound["upstream"], repository_id=None, base_sha=None)
+        for name, rec, ops, why in (
+                ("paused", paused(self.idle()), {}, "contribution is paused"),
+                ("open operation", self.idle(active_operation_id=op["operation_id"]),
+                 {op["operation_id"]: op}, f"operation {op['operation_id']} is open"),
+                ("unbound", unbound, {}, "upstream identity and base not bound")):
+            with self.subTest(case=name):
+                result = tick(rec, ops)
+                self.assertEqual((staged(result, "events"), staged(result, "contributions")),
+                                 ([], []))
+                [deferred] = result.report["deferred"]
+                self.assertIn(why, deferred["why"])
+
+    def test_an_outcome_is_not_folded_in_the_tick_that_begins(self):
+        rec = self.idle()
+        result = fold(rec, outcome(rec))
+        self.assertEqual([e["kind"] for e in staged(result, "events")], ["begin_provisioning"])
+        self.assertEqual(result.report["provisioning"],
+                         [{"contribution": rec["contribution_id"], "status": "provisioned",
+                           "failure": None, "folded": False}])
+        self.assertIsNone(staged(result, "contributions")[-1]["fork"])
+
+
+class TestProvisioningFold(unittest.TestCase):
+    HOSTILE = "@everyone **pwned** [x](https://evil.example) " + "<!-- -->" * 80
+
+    def test_a_provisioned_outcome_takes_provision_fork(self):
+        rec = provisioning_record()
+        rec["budget"] = dict(rec["budget"], fork_provisioning=2)
+        result = fold(rec, outcome(rec))
+        self.assertEqual(result.report["provisioning"],
+                         [{"contribution": rec["contribution_id"], "status": "provisioned",
+                           "failure": None, "folded": True}])
+        event = staged(result, "events")[0]
+        self.assertEqual((event["kind"], event["cause"]),
+                         ("provision_fork", {"type": "tick", "id": f"provision-r{rec['revision']}-3"}))
+        self.assertEqual({k: event["details"][k] for k in ("to_state", "fork", "head", "reused")},
+                         {"to_state": "planning.idle", "fork": FORK, "head": SHA_C,
+                          "reused": False})
+        self.assertFalse(event["revision_bumped"])
+        provisioned = staged(result, "contributions")[0]
+        self.assertEqual(engine.state_key(provisioned), "planning.idle")
+        self.assertEqual(provisioned["fork"], {"repository_id": 2, "name": FORK,
+                                               "head_ref": "riscv64-dev", "head_sha": SHA_C,
+                                               "pr_number": None})
+        # The row starts `fork_provisioning` again, and no operation exists.
+        self.assertEqual(provisioned["budget"]["fork_provisioning"], 0)
+        self.assertEqual(provisioned["revision"], rec["revision"])
+        self.assertEqual(staged(result, "operations"), [])
+        # Planning is requested only now that the fork exists.
+        self.assertEqual([e["kind"] for e in staged(result, "events")][1:], ["dispatch_planning"])
+        self.assertEqual(staged(result, "contributions")[-1]["fork"], provisioned["fork"])
+
+    def test_a_recorded_fork_is_kept_with_its_head_and_pr(self):
+        rec = contribution(phase="queued", activity="provisioning")
+        rec["fork"] = dict(rec["fork"], pr_number=4)
+        out = outcome(rec)
+        out["read"] = dict(out["read"], head_sha=SHA_A)
+        result = fold(rec, out)
+        event = staged(result, "events")[0]
+        self.assertEqual((event["kind"], event["details"]["reused"], event["details"]["head"]),
+                         ("provision_fork", True, SHA_A))
+        self.assertEqual(staged(result, "contributions")[0]["fork"], rec["fork"])
+        # Another repository at the name is not the recorded fork.
+        other = outcome(rec)
+        other["read"] = dict(other["read"], repository_id=9)
+        result = fold(rec, other)
+        [event] = staged(result, "events")
+        self.assertEqual((event["kind"], event["details"]["failure"]),
+                         ("record_provisioning_failure", "readback"))
+
+    def test_an_outcome_the_controller_cannot_read_back_is_a_temporary_failure(self):
+        rec = provisioning_record()
+        good = outcome(rec)["read"]
+        for name, read in (("no read", None),
+                           ("another head", dict(good, head_sha=SHA_A)),
+                           ("another parent", dict(good, parent_id=7)),
+                           ("another name", dict(good, name="riseproject-upstreaming/other")),
+                           ("no repository id", dict(good, repository_id=None)),
+                           ("no head", dict(good, head_sha=None))):
+            with self.subTest(case=name):
+                out = outcome(rec)
+                if read is None:
+                    del out["read"]
+                else:
+                    out["read"] = read
+                result = fold(rec, out)
+                self.assertEqual(result.report["provisioning"],
+                                 [{"contribution": rec["contribution_id"], "status": "temporary",
+                                   "failure": "readback", "folded": True}])
+                [event] = staged(result, "events")
+                self.assertEqual((event["kind"], event["details"]["failure"]),
+                                 ("record_provisioning_failure", "readback"))
+                [kept] = staged(result, "contributions")
+                self.assertEqual((engine.state_key(kept), kept["fork"]),
+                                 ("queued.provisioning", None))
+
+    def test_temporary_failures_are_counted_until_fork_provisioning_is_exhausted(self):
+        limit = lc.budget_limit("fork_provisioning", POLICY)
+        self.assertEqual(limit, 3)
+        rec = provisioning_record()
+        for attempt in range(1, limit + 1):
+            result = fold(rec, outcome(rec, "temporary", "read"))
+            [event] = staged(result, "events")
+            self.assertEqual((event["kind"], event["cause"]["id"]),
+                             ("record_provisioning_failure",
+                              f"provision-r{rec['revision']}-{attempt}"))
+            self.assertEqual({k: event["details"][k] for k in ("charged", "failure", "attempt")},
+                             {"charged": ["fork_provisioning"], "failure": "read",
+                              "attempt": attempt})
+            [rec] = staged(result, "contributions")
+            self.assertEqual((engine.state_key(rec), rec["budget"]["fork_provisioning"],
+                              rec["pending_human_action"]),
+                             ("queued.provisioning", attempt, None))
+        # The next temporary failure waits for a human, and names the counter.
+        result = fold(rec, outcome(rec, "temporary", "unconfirmed"))
+        self.assertEqual(result.report["provisioning"],
+                         [{"contribution": rec["contribution_id"], "status": "temporary",
+                           "failure": "unconfirmed", "folded": True}])
         [event] = staged(result, "events")
         self.assertEqual((event["kind"], event["cause"]["type"]),
-                         ("require_provisioning_intervention", "operation"))
-        waiting = staged(result, "contributions")[-1]
-        self.assertEqual(engine.state_key(waiting), "provisioning.waiting_human")
-        self.assertEqual((waiting["pending_human_action"]["kind"],
-                          waiting["pending_human_action"]["counter"]),
-                         (controller.LAUNCH_EXHAUSTED, "operation_launch"))
-        # The wait is left only by its rows: no launch, and the open operation
-        # fences park. A resume, however late, takes the row of the wait.
-        later = tick(waiting, ops, at + timedelta(days=1))
-        self.assertEqual(later.report["provision_requests"], [])
-        late = (at + timedelta(days=30)).isoformat()
-        out = apply_command(waiting, commands.parse('/upstreaming park reason="x"'),
-                            operations=ops, policy_=POLICY, now=late)
-        self.assertFalse(out.accepted)
-        self.assertIn(op["operation_id"], out.reason)
-        out = apply_command(waiting, commands.parse(
-            f'/upstreaming resume revision={waiting["revision"]} reason="x"'),
-            operations=ops, policy_=POLICY, now=late)
-        self.assertEqual((out.accepted, out.verb), (True, "resume_provisioning"))
-        self.assertIsNone(out.record["refresh"])
+                         ("require_provisioning_intervention", "tick"))
+        self.assertEqual({k: event["details"][k] for k in ("failure", "attempts")},
+                         {"failure": "unconfirmed", "attempts": limit})
+        [wait] = staged(result, "contributions")
+        self.assertEqual(engine.state_key(wait), "queued.waiting_human")
+        self.assertEqual((wait["pending_human_action"]["kind"],
+                          wait["pending_human_action"]["counter"]),
+                         (lc.PROVISIONING_EXHAUSTED, "fork_provisioning"))
+        self.assertEqual(wait["budget"]["fork_provisioning"], limit)
+        # The wait is left only by its rows: a later outcome is not folded.
+        late = fold(wait, outcome(wait), T + timedelta(hours=1))
+        self.assertEqual((staged(late, "events"), late.report["provisioning"][0]["folded"]),
+                         ([], False))
 
-    def test_no_launch_while_paused_or_without_capacity(self):
-        _result, rec, op = self.first()
-        ops = {op["operation_id"]: op}
-        at = T + timedelta(seconds=controller.LAUNCH_INTERVAL_SECONDS)
-        self.assertEqual(tick(rec, ops, at, ok=False).report["provision_requests"], [])
-        paused = dict(rec, paused=True, paused_at=NOW, paused_by="human", paused_reason="x")
-        exhausted = dict(op, external_ids={recovery.LAUNCH_COUNTER: 3})
-        result = tick(paused, {op["operation_id"]: exhausted}, at)
-        self.assertEqual((result.report["provision_requests"], staged(result, "events")), ([], []))
+    def test_a_definite_failure_waits_at_once(self):
+        rec = provisioning_record()
+        result = fold(rec, outcome(rec, "failed", "branch_conflict", reason="unexpected work"))
+        self.assertEqual(result.report["provisioning"],
+                         [{"contribution": rec["contribution_id"], "status": "failed",
+                           "failure": "branch_conflict", "folded": True}])
+        [event] = staged(result, "events")
+        self.assertEqual((event["kind"], event["cause"]["type"], event["details"]["failure"]),
+                         ("require_provisioning_intervention", "tick", "branch_conflict"))
+        [wait] = staged(result, "contributions")
+        self.assertEqual(engine.state_key(wait), "queued.waiting_human")
+        self.assertEqual((wait["pending_human_action"]["kind"],
+                          wait["pending_human_action"]["counter"]),
+                         (lc.PROVISIONING_FAILED, None))
+        # A definite failure is not charged.
+        self.assertEqual(wait["budget"].get("fork_provisioning", 0), 0)
+        self.assertEqual(staged(result, "operations"), [])
+        self.assertEqual(controller.reminder_details(wait, {}), {
+            "pending_human_action": lc.PROVISIONING_FAILED, "requested_at": NOW,
+            "previous_reminder_at": None})
 
-    def test_a_resume_that_names_operation_launch_starts_the_launches_again(self):
-        rec = provisioning_record(activity="waiting_human", pending_human_action={
-            "kind": controller.LAUNCH_EXHAUSTED, "requested_at": NOW, "reminded_at": None,
-            "escalated_at": None, "counter": "operation_launch"})
-        op = operation(kind="fork_provision")
-        for _ in range(3):
-            op = recovery.charge_launch(op, NOW)
-        rec["active_operation_id"] = op["operation_id"]
-        ops = {op["operation_id"]: op}
-        cmd = commands.parse(f'/upstreaming resume revision={rec["revision"]} reason="fixed"')
-        # The human resume of the wait asserts that the prerequisite is
-        # corrected.
-        out = apply_command(rec, cmd, operations=ops, policy_=POLICY)
-        self.assertTrue(out.accepted, out.reason)
-        self.assertEqual(out.verb, "resume_provisioning")
-        self.assertEqual(out.restarted, {"counter": "operation_launch", "count": 3})
+    def test_an_unknown_code_is_closed_and_the_reason_is_never_stored(self):
+        rec = provisioning_record()
+        result = fold(rec, outcome(rec, "failed", "../../x", reason=self.HOSTILE,
+                                   clash={"case": "not_a_fork", "fork": "@everyone"}))
+        [event] = staged(result, "events")
+        self.assertEqual(event["details"]["failure"], "other")
+        self.assertNotIn("clash", event["details"])
+        result2 = fold(rec, outcome(rec, "temporary", "<script>", reason=self.HOSTILE))
+        [event2] = staged(result2, "events")
+        self.assertEqual(event2["details"]["failure"], "error")
+        stored = json.dumps(result.staged) + json.dumps(result2.staged)
+        for fragment in ("@everyone", "pwned", "evil.example", "../../x", "<script>"):
+            self.assertNotIn(fragment, stored)
+
+    def test_an_outcome_that_does_not_name_the_record_is_not_folded(self):
+        rec = provisioning_record()
+        cases = {
+            "another revision": (rec, outcome(rec, revision=rec["revision"] + 1)),
+            "another base": (rec, outcome(rec, base_sha=SHA_A)),
+            "refused": (rec, outcome(rec, "refused")),
+            "unknown status": (rec, outcome(rec, "exploded")),
+            "not in queued.provisioning": (waiting(lc.PROVISIONING_FAILED, None),
+                                           outcome(rec, "failed", "settings")),
+        }
+        for name, (record, out) in cases.items():
+            with self.subTest(case=name):
+                result = fold(record, out)
+                self.assertEqual((staged(result, "events"), staged(result, "contributions"),
+                                  staged(result, "operations")), ([], [], []))
+                self.assertEqual(result.report["provisioning"],
+                                 [{"contribution": rec["contribution_id"], "status": out["status"],
+                                   "failure": out["failure"], "folded": False}])
+
+    def test_an_outcome_is_not_folded_while_the_upstream_is_unread(self):
+        rec = provisioning_record()
         res = controller.TickResult()
-        controller._restart_launches(out, ops, res, NOW)
-        [restarted] = staged(res, "operations")
-        self.assertEqual(recovery.launch_attempts(restarted), 0)
-        self.assertEqual(restarted["status"], "planned")
+        res.report["provisioning"] = []
+        controller._fold_provisioning(rec, outcome(rec), {"c": rec}, {}, res, NOW, POLICY,
+                                      blocked=True)
+        self.assertEqual((res.staged, res.report["provisioning"][0]["folded"]), ([], False))
 
+    def test_no_row_is_taken_while_paused(self):
+        rec = paused(provisioning_record())
+        for out in (outcome(rec), outcome(rec, "temporary", "read"),
+                    outcome(rec, "failed", "settings")):
+            with self.subTest(status=out["status"]):
+                result = fold(rec, out)
+                self.assertEqual((staged(result, "events"), staged(result, "contributions")),
+                                 ([], []))
+                self.assertFalse(result.report["provisioning"][0]["folded"])
+                self.assertIn({"contribution": rec["contribution_id"],
+                               "why": "contribution is paused"}, result.report["deferred"])
+        for facts in ({"provisioning_blocked"}, {"provisioning_failed_temporarily"}):
+            self.assertIn("paused", refusal(rec, "require_provisioning_intervention",
+                                            policy=POLICY, now=NOW, facts=facts))
 
-class ReceiptWorld:
-    def receipt_world(self, rec):
-        op = recovery.charge_launch(recovery.plan(
-            contribution_id=rec["contribution_id"], revision=rec["revision"], kind="fork_provision",
-            policy_version="test", reason_ids=["plan-1"],
-            target={"repository": "riseproject-upstreaming/proj", "repository_id": None,
-                    "ref": "riscv64-dev", "base_sha": SHA_C, "expected_head": None},
-            proposed={"commit": SHA_C, "marker": "provision"}, now=NOW), NOW)
-        rec = dict(rec, active_operation_id=op["operation_id"])
-        receipt = {"contribution_id": rec["contribution_id"], "operation_id": op["operation_id"],
-                   "revision": rec["revision"], "status": "provisioned",
-                   "fork": "riseproject-upstreaming/proj", "upstream_id": 1, "base_sha": SHA_C,
-                   "actions_read_only": True, "head_sha": SHA_C, "fork_id": 2,
-                   "provision_run_id": "77", "provision_artifact_id": 88}
+    def test_the_rows_need_their_facts(self):
+        rec = provisioning_record()
+        self.assertIn("read both back", refusal(rec, "provision_fork", policy=POLICY, now=NOW))
+        self.assertIsNotNone(refusal(rec, "record_provisioning_failure", policy=POLICY, now=NOW))
+        self.assertIsNotNone(refusal(rec, "require_provisioning_intervention", policy=POLICY,
+                                     now=NOW))
+        # A temporary failure takes the intervention only once the budget is spent.
+        self.assertIsNotNone(refusal(rec, "require_provisioning_intervention", policy=POLICY,
+                                     now=NOW, facts={"provisioning_failed_temporarily"}))
 
-        class Api:
-            def get(self, path):
-                if path.endswith("/branches/riscv64-dev"):
-                    return {"name": "riscv64-dev", "commit": {"sha": SHA_C, "commit": {"tree": {"sha": "d" * 40}},
-                                       "parents": []}}
-                return {"id": 2, "full_name": "riseproject-upstreaming/proj", "fork": True,
-                        "parent": {"id": 1}, "default_branch": "main", "archived": False}
-        return rec, op, receipt, Api()
+class TestProvisioningReadback(unittest.TestCase):
+    """The reconciler reads the fork and the development branch itself before
+    the controller takes `provision_fork`."""
 
-    def fold(self, rec, op, receipt, api):
-        snap = reconcile.Snapshot({"c": rec}, {op["operation_id"]: op}, {}, {}, {})
+    class Api:
+        def __init__(self, head=SHA_C, parent=1, missing=()):
+            self.head, self.parent, self.missing, self.calls = head, parent, missing, []
+
+        def get(self, path):
+            self.calls.append(path)
+            if any(path.endswith(m) for m in self.missing):
+                raise collect.CollectError(f"GET {path}: HTTP 404")
+            if path.endswith("/branches/riscv64-dev"):
+                return {"name": "riscv64-dev", "commit": {
+                    "sha": self.head, "commit": {"tree": {"sha": "d" * 40}}, "parents": []}}
+            return {"id": 2, "full_name": FORK, "fork": True, "parent": {"id": self.parent},
+                    "default_branch": "main", "archived": False}
+
+    def reported(self, rec, **over):
+        out = outcome(rec, **over)
+        out.pop("read", None)
+        return out
+
+    def test_the_read_is_of_the_fork_of_the_bound_upstream(self):
+        rec = provisioning_record()
+        api = self.Api()
+        out = reconcile.read_provision(api, self.reported(rec), rec)
+        self.assertEqual(out["read"], {"repository_id": 2, "name": FORK, "parent_id": 1,
+                                       "head_sha": SHA_C})
+        self.assertEqual(api.calls, [f"/repos/{FORK}", f"/repos/{FORK}/branches/riscv64-dev"])
+
+    def test_a_failed_read_or_a_failed_pass_adds_no_read(self):
+        rec = provisioning_record()
+        for missing in ((f"/repos/{FORK}",), ("/branches/riscv64-dev",)):
+            out = reconcile.read_provision(self.Api(missing=missing), self.reported(rec), rec)
+            self.assertNotIn("read", out)
+        for status, failure in (("failed", "settings"), ("temporary", "read")):
+            api = self.Api()
+            reported = self.reported(rec, status=status, failure=failure)
+            self.assertEqual(reconcile.read_provision(api, reported, rec), reported)
+            self.assertEqual(api.calls, [])
+
+    def reconcile_tick(self, rec, api, provision):
+        snap = reconcile.Snapshot({"c": rec}, {}, {}, {}, {})
         original = collect.repository
         try:
             collect.repository = lambda a, name: {"id": 2, "full_name": name, "parent_id": 1}
             return reconcile.tick(api, snap, policy=POLICY, now=T, publications=[],
-                                  pressure=capacity.Pressure(ok=True), provisions=[receipt],
+                                  pressure=capacity.Pressure(ok=True), provision=provision,
                                   observe=False)
         finally:
             collect.repository = original
 
+    def test_the_tick_folds_the_outcome_on_its_own_read(self):
+        rec = provisioning_record()
+        result = self.reconcile_tick(rec, self.Api(), self.reported(rec))
+        self.assertEqual(result.report["provisioning"],
+                         [{"contribution": rec["contribution_id"], "status": "provisioned",
+                           "failure": None, "folded": True}])
+        self.assertEqual(staged(result, "events")[0]["kind"], "provision_fork")
+        self.assertEqual(staged(result, "contributions")[-1]["fork"]["name"], FORK)
+        self.assertEqual(staged(result, "operations"), [])
 
-class TestProvisioningReceipt(ReceiptWorld, unittest.TestCase):
-    def test_the_confirmed_operation_fires_confirm_provisioning(self):
-        rec, op, receipt, api = self.receipt_world(provisioning_record())
-        result = self.fold(rec, op, receipt, api)
-        self.assertEqual(result.report["provisions"], [{"contribution": rec["contribution_id"],
-                                                        "status": "provisioned"}])
-        [confirmed] = [r for k, r in result.staged if k == "operations"]
-        self.assertEqual(confirmed["status"], "confirmed")
-        self.assertEqual(confirmed["external_ids"], {"launch_attempts": 1, "provision_run_id": "77",
-                                                     "provision_artifact_id": 88})
-        self.assertEqual([d["result"] for d in confirmed["discovery"]], ["confirmed"])
-        events = [r for k, r in result.staged if k == "events"]
-        self.assertEqual(events[0]["kind"], "confirm_provisioning")
-        self.assertEqual(events[0]["cause"]["type"], "operation")
-        self.assertFalse(events[0]["revision_bumped"])
-        final = [r for k, r in result.staged if k == "contributions"][-1]
-        self.assertEqual(final["fork"]["name"], "riseproject-upstreaming/proj")
-        self.assertIsNone(final["active_operation_id"])
-        # No revision bump: `confirm_provisioning` enters the state where the
-        # first patch is due, and that patch is requested at this revision.
-        self.assertEqual(final["revision"], rec["revision"])
-        self.assertIn(engine.state_key(final), ("development.fix_needed",
-                                                "development.agent_running"))
+    def test_a_branch_that_is_not_at_the_base_is_not_provisioned(self):
+        rec = provisioning_record()
+        for api in (self.Api(head=SHA_A), self.Api(parent=7),
+                    self.Api(missing=("/branches/riscv64-dev",))):
+            result = self.reconcile_tick(rec, api, self.reported(rec))
+            [event] = staged(result, "events")
+            self.assertEqual((event["kind"], event["details"]["failure"]),
+                             ("record_provisioning_failure", "readback"))
 
-    def test_a_receipt_in_the_human_wait_closes_the_operation_only(self):
-        rec, op, receipt, api = self.receipt_world(provisioning_record(
-            activity="waiting_human", pending_human_action={
-                "kind": controller.LAUNCH_EXHAUSTED, "requested_at": NOW, "reminded_at": None,
-                "escalated_at": None, "counter": "operation_launch"}))
-        result = self.fold(rec, op, receipt, api)
-        [confirmed] = [r for k, r in result.staged if k == "operations"]
-        self.assertEqual(confirmed["status"], "confirmed")
-        final = [r for k, r in result.staged if k == "contributions"][-1]
-        self.assertEqual(engine.state_key(final), "provisioning.waiting_human")
-        self.assertIsNone(final["active_operation_id"])
-        self.assertEqual([r for k, r in result.staged if k == "events"], [])
+    def test_no_outcome_or_one_of_an_unknown_request_folds_nothing(self):
+        rec = provisioning_record()
+        for provision in (None, "text", self.reported(rec, contribution_id="other--proj/1")):
+            result = self.reconcile_tick(rec, self.Api(), provision)
+            self.assertEqual((result.report["provisioning"], staged(result, "events")), ([], []))
 
 
 # --------------------------------------------------------------------------
 # Every wait of provisioning has a human exit
 
 
-class TestProvisioningFailureReceipts(ReceiptWorld, unittest.TestCase):
-    HOSTILE = "@everyone **pwned** [x](https://evil.example) " + "<!-- -->" * 80
-
-    def fold_all(self, rec, op, receipts, api):
-        snap = reconcile.Snapshot({"c": rec}, {op["operation_id"]: op}, {}, {}, {})
-        original = collect.repository
-        try:
-            collect.repository = lambda a, name: {"id": 2, "full_name": name, "parent_id": 1}
-            return reconcile.tick(api, snap, policy=POLICY, now=T, publications=[],
-                                  pressure=capacity.Pressure(ok=True), provisions=receipts,
-                                  observe=False)
-        finally:
-            collect.repository = original
-
-    def failure(self, receipt, run, **over):
-        return receipt | {"status": "failed", "failure": "branch_conflict", "stage": "initialize",
-                          "reason": "unexpected work", "provision_run_id": str(run)} | over
-
-    def test_a_refusal_or_an_unknown_status_is_not_folded(self):
-        rec, op, receipt, api = self.receipt_world(provisioning_record())
-        for status in ("refused", "exploded"):
-            with self.subTest(status=status):
-                result = self.fold_all(rec, op, [dict(receipt, status=status, failure=None,
-                                                      reason="paused")], api)
-                self.assertEqual(staged(result, "operations"), [])
-                self.assertEqual(staged(result, "contributions"), [])
-                [entry] = result.report["provisions"]
-                self.assertEqual(entry["status"], f"not folded: {status}")
-
-    def test_an_unknown_code_is_other_and_the_reason_is_never_stored(self):
-        rec, op, receipt, api = self.receipt_world(provisioning_record())
-        result = self.fold_all(rec, op, [self.failure(receipt, 77, failure="../../x",
-                                                       stage="evil", reason=self.HOSTILE)], api)
-        [failed] = staged(result, "operations")
-        self.assertEqual(failed["external_ids"]["provision_failure"], "other")
-        [event] = staged(result, "events")
-        self.assertEqual((event["details"]["failure"], event["details"]["stage"]), ("other", None))
-        stored = json.dumps(result.staged)
-        for fragment in ("@everyone", "pwned", "evil.example", "../../x"):
-            self.assertNotIn(fragment, stored)
-
-    def test_the_reminder_names_the_failed_operation_and_its_code(self):
-        rec, op, receipt, api = self.receipt_world(provisioning_record())
-        result = self.fold_all(rec, op, [self.failure(receipt, 77)], api)
-        [failed] = staged(result, "operations")
-        waiting = staged(result, "contributions")[-1]
-        details = controller.reminder_details(waiting, {failed["operation_id"]: failed})
-        self.assertEqual((details["pending_human_action"], details["operation"],
-                          details["failure"]),
-                         (controller.PROVISIONING_FAILED, failed["operation_id"],
-                          "branch_conflict"))
-
-    def test_only_the_newest_run_is_folded(self):
-        rec, op, receipt, api = self.receipt_world(provisioning_record())
-        result = self.fold_all(rec, op, [self.failure(receipt, 76),
-                                         dict(receipt, provision_run_id="77")], api)
-        self.assertEqual([o["status"] for o in staged(result, "operations")], ["confirmed"])
-        self.assertEqual(sorted(e["status"] for e in result.report["provisions"]),
-                         ["provisioned", "superseded"])
-        result = self.fold_all(rec, op, [dict(receipt, provision_run_id="76"),
-                                         self.failure(receipt, 77)], api)
-        self.assertEqual([o["status"] for o in staged(result, "operations")], ["failed"])
-        # A newer refusal does not hide an older foldable receipt.
-        result = self.fold_all(rec, op, [self.failure(receipt, 76),
-                                         dict(receipt, status="refused", provision_run_id="77")],
-                               api)
-        self.assertEqual([o["status"] for o in staged(result, "operations")], ["failed"])
-
-
 def exhausted_wait():
-    """Launches without a receipt until `operation_launch` is exhausted: the
-    record in `provisioning.waiting_human`, its planned operation open."""
-    result = tick(provisioning_record(), {})
-    [op] = staged(result, "operations")
-    rec = staged(result, "contributions")[-1]
-    at = T
-    while engine.state_key(rec) != "provisioning.waiting_human":
-        at += timedelta(seconds=controller.LAUNCH_INTERVAL_SECONDS)
-        result = tick(rec, {op["operation_id"]: op}, at)
-        op = (staged(result, "operations") or [op])[-1]
-        rec = staged(result, "contributions")[-1]
-    return rec, op, at
+    """Temporary failures until `fork_provisioning` is exhausted: the record
+    in `queued.waiting_human`."""
+    rec, at = provisioning_record(), T
+    while engine.state_key(rec) != "queued.waiting_human":
+        at += timedelta(minutes=5)
+        rec = staged(fold(rec, outcome(rec, "temporary", "read"), at), "contributions")[-1]
+    return rec, at
 
 
 def human(text, cid=50):
@@ -672,202 +743,88 @@ def command_tick(rec, ops, at, text):
     return receipt, (records[-1] if records else rec), ops, result
 
 
-class TestProvisioningWaitExits(ReceiptWorld, unittest.TestCase):
-    def receipt_for(self, rec, op, status="provisioned"):
-        _rec, _op, receipt, api = self.receipt_world(rec)
-        receipt = dict(receipt, operation_id=op["operation_id"], revision=rec["revision"],
-                       status=status)
-        return receipt, api
-
-    def test_exhausted_launches_resume_relaunch_and_confirm(self):
-        import provisioning
-        rec, op, at = exhausted_wait()
-        self.assertEqual((rec["pending_human_action"]["kind"], rec["pending_human_action"]["counter"]),
-                         (controller.LAUNCH_EXHAUSTED, "operation_launch"))
-        self.assertEqual(recovery.launch_attempts(op), lc.budget_limit("operation_launch", POLICY))
-        ops = {op["operation_id"]: op}
-        # Park is fenced by the open operation; the resume is the exit.
-        out = apply_command(rec, commands.parse('/upstreaming park reason="x"'), operations=ops,
-                            policy_=POLICY, now=(at + timedelta(days=1)).isoformat())
-        self.assertFalse(out.accepted)
-        self.assertIn(op["operation_id"], out.reason)
-        at += timedelta(days=1)
-        receipt, resumed, ops, result = command_tick(
-            rec, ops, at, f'/upstreaming resume revision={rec["revision"]} reason="workflow fixed"')
-        self.assertEqual(receipt["result"], "accepted", receipt)
-        self.assertEqual([e["kind"] for e in staged(result, "events")][:2],
-                         ["resume_provisioning", "start_operation"])
-        self.assertEqual(engine.state_key(resumed), "provisioning.idle")
-        self.assertEqual(resumed["revision"], rec["revision"] + 1)
-        self.assertIsNone(resumed["pending_human_action"])
-        # The same open operation, launched again from a restarted count.
-        relaunched = ops[op["operation_id"]]
-        self.assertEqual(list(ops), [op["operation_id"]])
-        self.assertEqual((relaunched["status"], recovery.launch_attempts(relaunched)), ("planned", 1))
-        self.assertEqual(result.report["provision_requests"][0]["attempt"], 1)
-        self.assertEqual(resumed["active_operation_id"], op["operation_id"])
-        # The trusted workflow accepts the operation of the earlier revision
-        # that the record names.
-        provisioning.validate_request(resumed, relaunched, POLICY)
-        receipt, api = self.receipt_for(resumed, relaunched)
-        folded = self.fold(resumed, relaunched, receipt, api)
-        [confirmed] = [r for k, r in folded.staged if k == "operations"]
-        self.assertEqual(confirmed["status"], "confirmed")
-        final = [r for k, r in folded.staged if k == "contributions"][-1]
-        self.assertEqual([r["kind"] for k, r in folded.staged if k == "events"][0],
-                         "confirm_provisioning")
-        self.assertIn(engine.state_key(final), ("development.fix_needed",
-                                                "development.agent_running"))
-
-    def test_a_definite_failure_receipt_fails_the_operation_and_waits(self):
-        rec, op, receipt, api = self.receipt_world(provisioning_record())
-        result = self.fold(rec, op, dict(receipt, status="failed"), api)
-        # A receipt that names no closed failure code is stored as `other`.
-        self.assertEqual(result.report["provisions"],
-                         [{"contribution": rec["contribution_id"], "status": "failed",
-                           "failure": "other", "detail": ""}])
-        [failed] = [r for k, r in result.staged if k == "operations"]
-        self.assertEqual(failed["status"], "failed")
-        self.assertEqual(failed["external_ids"], {"launch_attempts": 1, "provision_run_id": "77",
-                                                  "provision_artifact_id": 88,
-                                                  "provision_failure": "other"})
-        [event] = [r for k, r in result.staged if k == "events"]
-        self.assertEqual((event["kind"], event["cause"]["type"]),
-                         ("require_provisioning_intervention", "operation"))
-        waiting = [r for k, r in result.staged if k == "contributions"][-1]
-        self.assertEqual(engine.state_key(waiting), "provisioning.waiting_human")
-        self.assertEqual((waiting["pending_human_action"]["kind"],
-                          waiting["pending_human_action"]["counter"]),
-                         (controller.PROVISIONING_FAILED, None))
-        self.assertIsNone(waiting["active_operation_id"])
-        ops = {failed["operation_id"]: failed}
-        # Quiescent: park is admitted.
-        out = apply_command(waiting, commands.parse('/upstreaming park reason="x"'), operations=ops,
-                            policy_=POLICY)
-        self.assertTrue(out.accepted, out.reason)
-        self.assertEqual(engine.state_key(out.record), "parked.idle")
-        # The resume plans a fresh operation with a new id and launches it.
-        receipt, resumed, ops, result = command_tick(
-            waiting, ops, T, f'/upstreaming resume revision={waiting["revision"]} reason="x"')
-        self.assertEqual(receipt["result"], "accepted", receipt)
-        self.assertEqual(resumed["revision"], waiting["revision"] + 1)
-        self.assertEqual(engine.state_key(resumed), "provisioning.idle")
-        [fresh] = [o for o in ops.values() if o["operation_id"] != failed["operation_id"]]
-        self.assertEqual((fresh["status"], fresh["revision"], recovery.launch_attempts(fresh)),
-                         ("planned", resumed["revision"], 1))
-        self.assertEqual(ops[failed["operation_id"]], failed)
-        self.assertEqual(resumed["active_operation_id"], fresh["operation_id"])
-
-    def test_a_failure_receipt_in_the_wait_closes_the_operation_and_keeps_the_wait(self):
-        rec, op, _at = exhausted_wait()
-        receipt, api = self.receipt_for(rec, op, "failed")
-        result = self.fold(rec, op, receipt, api)
-        [failed] = staged(result, "operations")
-        self.assertEqual(failed["status"], "failed")
-        final = staged(result, "contributions")[-1]
-        self.assertEqual(engine.state_key(final), "provisioning.waiting_human")
-        self.assertIsNone(final["active_operation_id"])
-        self.assertEqual(final["pending_human_action"], rec["pending_human_action"])
-        self.assertEqual(final["revision"], rec["revision"])
-        self.assertEqual(staged(result, "events"), [])
-
-    def test_a_failure_receipt_for_an_uncertain_operation_is_not_folded(self):
-        rec, op, receipt, api = self.receipt_world(provisioning_record())
-        op = dict(op, status="uncertain")
-        result = self.fold(rec, op, dict(receipt, status="failed"), api)
-        self.assertEqual(staged(result, "operations"), [])
-        self.assertEqual(staged(result, "contributions"), [])
-        self.assertEqual(staged(result, "events"), [])
-        self.assertEqual(result.report["provisions"],
-                         [{"contribution": rec["contribution_id"], "status": "failure not folded"}])
-
+class TestProvisioningWaitExits(unittest.TestCase):
     def waits(self):
-        """Every wait of provisioning the pipeline reaches, with its store."""
-        rec, op, at = exhausted_wait()
-        yield "launches exhausted", rec, {op["operation_id"]: op}, True
-        for status in ("provisioned", "failed"):
-            receipt, api = self.receipt_for(rec, op, status)
-            folded = self.fold(rec, op, receipt, api)
-            [closed] = [r for k, r in folded.staged if k == "operations"]
-            later = [r for k, r in folded.staged if k == "contributions"][-1]
-            self.assertEqual(engine.state_key(later), "provisioning.waiting_human")
-            yield f"launches exhausted, then {closed['status']}", later, \
-                {closed["operation_id"]: closed}, False
-        first, op1, receipt, api = self.receipt_world(provisioning_record())
-        folded = self.fold(first, op1, dict(receipt, status="failed"), api)
-        [failed] = [r for k, r in folded.staged if k == "operations"]
-        yield "operation failed", [r for k, r in folded.staged if k == "contributions"][-1], \
-            {failed["operation_id"]: failed}, False
+        """Every wait of provisioning the pipeline reaches."""
+        rec, _at = exhausted_wait()
+        yield "fork_provisioning exhausted", rec, "fork_provisioning"
+        failed = provisioning_record()
+        folded = fold(failed, outcome(failed, "failed", "fork_mismatch"))
+        yield "definite failure", staged(folded, "contributions")[-1], None
 
     def test_every_provisioning_wait_has_a_human_exit(self):
-        for name, rec, ops, operation_open in self.waits():
+        for name, rec, counter in self.waits():
             with self.subTest(wait=name):
-                self.assertEqual(engine.state_key(rec), "provisioning.waiting_human")
+                self.assertEqual(engine.state_key(rec), "queued.waiting_human")
+                self.assertEqual(rec["pending_human_action"]["counter"], counter)
                 resume = f'/upstreaming resume revision={rec["revision"]} reason="x"'
-                receipt, resumed, after, result = command_tick(rec, ops, T + timedelta(days=1),
-                                                               resume)
+                receipt, resumed, ops, result = command_tick(rec, {}, T + timedelta(days=1),
+                                                             resume)
                 self.assertEqual(receipt["result"], "accepted", receipt)
-                self.assertEqual(engine.state_key(resumed), "provisioning.idle")
-                self.assertEqual(len(result.report["provision_requests"]), 1)
-                launched = after[result.report["provision_requests"][0]["operation_id"]]
-                self.assertEqual((launched["status"], recovery.launch_attempts(launched)),
-                                 ("planned", 1))
-                self.assertEqual(launched["operation_id"] in ops, operation_open)
+                # The resume returns to `queued.idle`, and the same tick begins
+                # provisioning again, with no operation.
+                self.assertEqual([e["kind"] for e in staged(result, "events")],
+                                 ["resume_provisioning", "begin_provisioning"])
+                self.assertEqual([engine.state_key(r) for r in staged(result, "contributions")],
+                                 ["queued.idle", "queued.provisioning"])
+                self.assertEqual(resumed["revision"], rec["revision"] + 1)
+                self.assertIsNone(resumed["pending_human_action"])
+                self.assertEqual(resumed["budget"].get("fork_provisioning", 0), 0)
+                self.assertEqual(ops, {})
+                # The next pass is folded at the new revision only.
+                old = fold(resumed, outcome(rec))
+                self.assertEqual((staged(old, "events"), old.report["provisioning"][0]["folded"]),
+                                 ([], False))
+                new = fold(resumed, outcome(resumed))
+                self.assertEqual(staged(new, "events")[0]["kind"], "provision_fork")
                 # Paused in the wait: one resume clears the flag, the next one
                 # leaves the wait.
-                paused = apply_command(rec, commands.parse('/upstreaming pause reason="x"'),
-                                       operations=ops, policy_=POLICY).record
-                first = apply_command(paused, commands.parse(resume), operations=ops,
-                                      policy_=POLICY)
+                held = apply_command(rec, commands.parse('/upstreaming pause reason="x"'),
+                                     policy_=POLICY).record
+                first = apply_command(held, commands.parse(resume), policy_=POLICY)
                 self.assertEqual((first.accepted, first.verb), (True, "resume_pause"))
                 second = apply_command(first.record, commands.parse(
                     f'/upstreaming resume revision={first.record["revision"]} reason="x"'),
-                    operations=ops, policy_=POLICY)
+                    policy_=POLICY)
                 self.assertEqual((second.accepted, second.verb), (True, "resume_provisioning"))
+                self.assertEqual(engine.state_key(second.record), "queued.idle")
                 park = apply_command(rec, commands.parse('/upstreaming park reason="x"'),
-                                     operations=ops, policy_=POLICY)
-                # A resume after a long wait takes the same row: nothing is
-                # planned again.
-                late = apply_command(rec, commands.parse(resume), operations=ops, policy_=POLICY,
-                                     now=(T + timedelta(days=30)).isoformat())
-                self.assertEqual((late.accepted, late.verb), (True, "resume_provisioning"))
-                self.assertIsNone(late.record["refresh"])
-                if operation_open:
-                    self.assertFalse(park.accepted)
-                else:
-                    self.assertTrue(park.accepted, park.reason)
+                                     policy_=POLICY)
+                self.assertTrue(park.accepted, park.reason)
+                self.assertEqual(engine.state_key(park.record), "parked.idle")
 
+    def test_the_resume_restarts_only_the_counter_the_wait_names(self):
+        rec, _at = exhausted_wait()
+        cmd = commands.parse(f'/upstreaming resume revision={rec["revision"]} reason="fixed"')
+        out = apply_command(rec, cmd, policy_=POLICY)
+        self.assertEqual((out.accepted, out.verb), (True, "resume_provisioning"), out.reason)
+        self.assertEqual(out.restarted, {"counter": "fork_provisioning",
+                                         "count": lc.budget_limit("fork_provisioning", POLICY)})
+        self.assertEqual(out.record["budget"]["fork_provisioning"], 0)
+        failed = waiting(lc.PROVISIONING_FAILED, None)
+        failed["budget"] = dict(failed["budget"], fork_provisioning=2)
+        out = apply_command(failed, commands.parse(
+            f'/upstreaming resume revision={failed["revision"]} reason="fixed"'), policy_=POLICY)
+        self.assertEqual((out.accepted, out.verb), (True, "resume_provisioning"), out.reason)
+        self.assertEqual(out.record["budget"]["fork_provisioning"], 2)
 
-class TestOperationIdentity(unittest.TestCase):
-    """An operation id is never reused once the operation closed."""
-
-    def bootstrap_world(self, *prior_status):
-        rec = contribution(activity="waiting_ci")
-        created = operation("confirmed", kind="dev_pr_create")
-        created["target"]["expected_head"] = SHA_A
-        ops = {created["operation_id"]: created}
-        for status in prior_status:
-            result = tick(rec, ops)
-            [planned] = staged(result, "operations")
-            self.assertEqual((planned["kind"], planned["operation_id"] in ops),
-                             ("dev_pr_update", False))
-            closed = dict(planned, status=status)
-            ops[closed["operation_id"]] = closed
-        return rec, ops
-
-    def test_a_ci_bootstrap_replan_after_a_closed_operation_is_a_new_operation(self):
-        rec, ops = self.bootstrap_world("failed", "not_launched")
-        result = tick(rec, ops)
-        [fresh] = staged(result, "operations")
-        self.assertNotIn(fresh["operation_id"], ops)
-        self.assertEqual((fresh["kind"], fresh["status"]), ("dev_pr_update", "planned"))
-        self.assertIn("replan:2", fresh["reason_ids"])
-        for op in staged(result, "operations"):
-            self.assertIsNone(recovery.transition_problem(ops.get(op["operation_id"]), op))
-        # The first plan keeps the identity it always had.
-        first, _ops = self.bootstrap_world()
-        [original] = staged(tick(first, _ops), "operations")
-        self.assertEqual(original["reason_ids"], [f"ci-bootstrap-event-v2:{SHA_A}"])
+    def test_a_stale_wait_is_resumed_and_reminded_like_a_fresh_one(self):
+        # However long the wait of provisioning lasted, its resume returns
+        # to `queued.idle` by `resume_provisioning`, and no operation fences
+        # it or `park`.
+        rec, _at = exhausted_wait()
+        stale = T + timedelta(days=60)
+        [reminder] = staged(tick(rec, {}, stale), "events")
+        self.assertEqual((reminder["kind"], reminder["details"]["pending_human_action"]),
+                         ("record_reminder", lc.PROVISIONING_EXHAUSTED))
+        self.assertNotIn("operation", reminder["details"])
+        out = apply_command(rec, commands.parse(
+            f'/upstreaming resume revision={rec["revision"]} reason="x"'), policy_=POLICY,
+            now=stale.isoformat())
+        self.assertEqual((out.accepted, out.verb), (True, "resume_provisioning"), out.reason)
+        park = apply_command(rec, commands.parse('/upstreaming park reason="x"'), policy_=POLICY,
+                             now=stale.isoformat())
+        self.assertTrue(park.accepted, park.reason)
 
 
 class TestSilentPushedHead(unittest.TestCase):
@@ -1087,8 +1044,8 @@ class TestResolveOperation(unittest.TestCase):
     def test_the_reason_is_bounded_data_and_never_rendered(self):
         import state
         import status_ledger
-        op = operation("planned", kind="fork_provision")
-        rec = provisioning_record(active_operation_id=op["operation_id"])
+        op = operation("planned")
+        rec = contribution(activity="waiting_ci", active_operation_id=op["operation_id"])
         reason = "**bold** @someone [x](https://example.com) a \u2014 b"
         result, receipt = self.run_resolve(rec, op, reason=reason, disposition="failed")
         self.assertEqual(receipt["result"], "accepted", receipt)
@@ -1100,10 +1057,15 @@ class TestResolveOperation(unittest.TestCase):
         self.assertNotIn("\u2014", json.dumps(stored, ensure_ascii=False))
         self.assertNotIn("someone", stored["summary"])
         final = staged(result, "contributions")[-1]
-        [event] = staged(result, "events")
-        text = status_ledger.render(dict(event, sequence=3), final, "https://example.com/run")
+        # Only the evidence and the receipt of the command hold the reason:
+        # no other record, and no entry of the status ledger.
+        others = json.dumps([r for k, r in result.staged if k not in ("evidence", "commands")])
         for fragment in ("someone", "bold", "example.com) a"):
-            self.assertNotIn(fragment, text)
+            self.assertNotIn(fragment, others)
+            for event in staged(result, "events"):
+                text = status_ledger.render(dict(event, sequence=3), final,
+                                            "https://example.com/run")
+                self.assertNotIn(fragment, text)
 
 
     def test_an_authorized_resolution_closes_the_operation_and_releases_the_record(self):
@@ -1123,30 +1085,24 @@ class TestResolveOperation(unittest.TestCase):
         self.assertEqual((receipt["result"], receipt["reason"]), ("rejected", "unauthorized actor"))
         self.assertEqual(staged(result, "operations"), [])
 
-    def test_a_failed_provisioning_operation_fires_the_intervention(self):
-        op = operation("planned", kind="fork_provision")
-        rec = provisioning_record(active_operation_id=op["operation_id"])
-        result, receipt = self.run_resolve(rec, op, disposition="failed")
-        self.assertEqual(receipt["result"], "accepted", receipt)
-        [event] = staged(result, "events")
-        self.assertEqual(event["kind"], "require_provisioning_intervention")
-        final = staged(result, "contributions")[-1]
-        self.assertEqual(engine.state_key(final), "provisioning.waiting_human")
-        self.assertEqual((final["pending_human_action"]["kind"],
-                          final["pending_human_action"]["counter"]),
-                         ("provisioning_operation_failed", None))
-        self.assertIsNone(final["active_operation_id"])
-
-    def test_a_confirmed_resolution_does_not_confirm_provisioning_without_readback(self):
-        op = operation("planned", kind="fork_provision")
-        rec = provisioning_record(active_operation_id=op["operation_id"])
-        result, receipt = self.run_resolve(rec, op, disposition="confirmed")
-        self.assertEqual(receipt["result"], "accepted", receipt)
-        self.assertNotIn("confirm_provisioning", [e["kind"] for e in staged(result, "events")])
-        self.assertEqual(staged(result, "operations")[0]["status"], "confirmed")
-        released = staged(result, "contributions")[0]
-        self.assertEqual(engine.state_key(released), "provisioning.idle")
-        self.assertIsNone(released["active_operation_id"])
+    def test_a_resolved_provisioning_operation_fires_no_row(self):
+        # An operation of the removed provisioning workflow whose effect is
+        # unknown is closed by a human; no row is bound to a resolution, so
+        # the request stays where the controller provisions its fork itself.
+        self.assertEqual(controller.RESOLUTION_FIRES, {})
+        self.assertNotIn("fork_provision", {kind for _state, kind in recovery.FIRES})
+        for disposition, status in (("failed", "failed"), ("confirmed", "confirmed"),
+                                    ("not-launched", "not_launched")):
+            with self.subTest(disposition=disposition):
+                op = operation("uncertain", kind="fork_provision")
+                rec = provisioning_record(active_operation_id=op["operation_id"])
+                result, receipt = self.run_resolve(rec, op, disposition=disposition)
+                self.assertEqual(receipt["result"], "accepted", receipt)
+                self.assertEqual(staged(result, "events"), [])
+                self.assertEqual(staged(result, "operations")[0]["status"], status)
+                released = staged(result, "contributions")[-1]
+                self.assertEqual((engine.state_key(released), released["active_operation_id"],
+                                  released["fork"]), ("queued.provisioning", None, None))
 
     def test_a_resolved_development_pr_operation_only_closes_and_releases(self):
         for disposition, status in (("confirmed", "confirmed"), ("failed", "failed")):
@@ -1165,96 +1121,6 @@ class TestResolveOperation(unittest.TestCase):
                                   released["fork"]["pr_number"]),
                                  ("development.waiting_ci", None, rec["fork"]["pr_number"]))
 
-
-
-class TestResolvedProvisioningIntent(unittest.TestCase):
-    """A provisioning operation a human resolves in `provisioning.idle` (as
-    `not-launched` or `confirmed`) closes and is released without a row; the
-    next tick re-plans the intent as a new operation (`replan:<n>`) and
-    launches it, so the contribution never stalls on the closed id."""
-
-    def comment(self, op, disposition, cid=60):
-        return {"issue_number": 12, "comment": {
-            "id": cid, "user": dict(OWNER), "created_at": NOW,
-            "body": (f"/upstreaming resolve-operation operation={op['operation_id']} "
-                     f'disposition={disposition} reason="no run did anything"')}}
-
-    def launched(self):
-        result = tick(provisioning_record(), {})
-        [op] = staged(result, "operations")
-        return staged(result, "contributions")[-1], {op["operation_id"]: op}, op
-
-    def step(self, rec, ops, at, comments=()):
-        result = tick(rec, ops, at=at, comments=comments)
-        rec = (staged(result, "contributions") or [rec])[-1]
-        ops = dict(ops, **{o["operation_id"]: o for o in staged(result, "operations")})
-        return result, rec, ops
-
-    def test_a_resolved_operation_is_planned_again_and_launched(self):
-        for disposition in ("not-launched", "confirmed"):
-            with self.subTest(disposition=disposition):
-                rec, ops, op = self.launched()
-                result, rec, ops = self.step(rec, ops, T + timedelta(minutes=5),
-                                             [self.comment(op, disposition)])
-                [receipt] = staged(result, "commands")
-                self.assertEqual(receipt["result"], "accepted", receipt)
-                self.assertNotIn(ops[op["operation_id"]]["status"], recovery.OPEN)
-                # The same tick re-plans the intent and launches it.
-                [event] = staged(result, "events")
-                self.assertEqual(event["kind"], "start_operation")
-                self.assertEqual(engine.state_key(rec), "provisioning.idle")
-                new = ops[rec["active_operation_id"]]
-                self.assertNotEqual(new["operation_id"], op["operation_id"])
-                self.assertEqual(new["reason_ids"], op["reason_ids"] + ["replan:1"])
-                self.assertEqual((new["status"], recovery.launch_attempts(new), new["revision"]),
-                                 ("planned", 1, rec["revision"]))
-
-    def test_a_paused_resolution_then_resume_launches_a_new_operation(self):
-        rec, ops, op = self.launched()
-        pause = {"issue_number": 12, "comment": {"id": 61, "user": dict(OWNER), "created_at": NOW,
-                                                 "body": '/upstreaming pause reason="hold"'}}
-        _r, rec, ops = self.step(rec, ops, T + timedelta(minutes=1), [pause])
-        self.assertTrue(rec["paused"])
-        _r, rec, ops = self.step(rec, ops, T + timedelta(minutes=2),
-                                 [self.comment(op, "not-launched", cid=62)])
-        self.assertIsNone(rec["active_operation_id"])
-        resume = {"issue_number": 12, "comment": {
-            "id": 63, "user": dict(OWNER), "created_at": NOW,
-            "body": f'/upstreaming resume revision={rec["revision"]} reason="go"'}}
-        result, rec, ops = self.step(rec, ops, T + timedelta(minutes=3), [resume])
-        self.assertFalse(rec.get("paused"))
-        self.assertIn("start_operation", [e["kind"] for e in staged(result, "events")])
-        self.assertNotEqual(rec["active_operation_id"], op["operation_id"])
-
-    def test_spent_replans_take_the_human_wait_whose_resume_plans_anew(self):
-        rec, ops, op = self.launched()
-        closed = {}
-        for n in range(controller.MAX_REPLANS + 1):
-            o = recovery.plan(contribution_id=op["contribution_id"], revision=op["revision"],
-                              kind="fork_provision", policy_version=op["policy_version"],
-                              reason_ids=op["reason_ids"] + ([f"replan:{n}"] if n else []),
-                              target=op["target"], proposed=op["proposed"],
-                              capacity=op["capacity_reservation"], now=NOW)
-            closed[o["operation_id"]] = dict(o, status="not_launched")
-        rec = dict(rec, active_operation_id=None)
-        result, rec, ops = self.step(rec, closed, T + timedelta(days=1))
-        [event] = staged(result, "events")
-        self.assertEqual((event["kind"], event["details"].get("replans")),
-                         ("require_provisioning_intervention", controller.MAX_REPLANS))
-        self.assertEqual(engine.state_key(rec), "provisioning.waiting_human")
-        self.assertEqual((rec["pending_human_action"]["kind"],
-                          rec["pending_human_action"]["counter"]),
-                         (controller.LAUNCH_EXHAUSTED, "operation_launch"))
-        # A reminder is due later, and the resume plans at a new revision.
-        [reminder] = staged(tick(rec, ops, at=T + timedelta(days=7)), "events")
-        self.assertEqual(reminder["kind"], "record_reminder")
-        resume = {"issue_number": 12, "comment": {
-            "id": 64, "user": dict(OWNER), "created_at": NOW,
-            "body": f'/upstreaming resume revision={rec["revision"]} reason="fixed"'}}
-        result, final, ops = self.step(rec, ops, T + timedelta(days=2), [resume])
-        kinds = [e["kind"] for e in staged(result, "events")]
-        self.assertEqual(kinds[:2], ["resume_provisioning", "start_operation"])
-        self.assertEqual(ops[final["active_operation_id"]]["reason_ids"], op["reason_ids"])
 
 
 class TestResolveIntakeReplies(unittest.TestCase):
@@ -1325,107 +1191,6 @@ class TestResolutionStateValidation(unittest.TestCase):
         self.assertEqual(self.validate([op, other], []), (0, ""))
 
 
-class TestLongProvisioningWait(unittest.TestCase):
-    """The provisioning wait after exhausted launches keeps its open planned
-    operation: `park` is fenced until an authorized human closes it with
-    `resolve-operation`, and a resume, however long the wait lasted, takes
-    the normal row and plans nothing again."""
-
-    STALE = T + timedelta(days=8)
-
-    def world(self, paused=False):
-        op = operation("planned", kind="fork_provision")
-        for _ in range(lc.budget_limit("operation_launch", POLICY)):
-            op = recovery.charge_launch(op, NOW)
-        rec = provisioning_record(activity="waiting_human", active_operation_id=op["operation_id"],
-                                  pending_human_action={
-                                      "kind": controller.LAUNCH_EXHAUSTED, "requested_at": NOW,
-                                      "reminded_at": None, "escalated_at": None,
-                                      "counter": "operation_launch"})
-        if paused:
-            rec.update(paused=True, paused_at=NOW, paused_by="human", paused_reason="x")
-        return rec, {op["operation_id"]: op}, op
-
-    def post(self, rec, ops, body, at, cid):
-        result = tick(rec, ops, at=at, comments=[{"issue_number": 12, "comment": {
-            "id": cid, "user": dict(OWNER), "created_at": NOW, "body": body}}])
-        [receipt] = staged(result, "commands")
-        final = (staged(result, "contributions") or [rec])[-1]
-        new_ops = dict(ops, **{o["operation_id"]: o for o in staged(result, "operations")})
-        return result, receipt, final, new_ops
-
-    def resolve(self, rec, ops, op, disposition, at):
-        body = (f"/upstreaming resolve-operation operation={op['operation_id']} "
-                f'disposition={disposition} reason="no run did anything"')
-        return self.post(rec, ops, body, at, 50)
-
-    def test_park_is_fenced_and_names_the_resolution(self):
-        for paused in (False, True):
-            rec, ops, op = self.world(paused)
-            with self.subTest(paused=paused):
-                _r, receipt, final, _ops = self.post(rec, ops, '/upstreaming park reason="x"',
-                                                     self.STALE, 40)
-                self.assertEqual(receipt["result"], "rejected")
-                self.assertIn(controller.resolve_line(op["operation_id"]), receipt["reason"])
-                self.assertEqual(engine.state_key(final), "provisioning.waiting_human")
-
-    def test_a_resolution_closes_the_operation_then_park_or_resume_leave_the_wait(self):
-        for paused in (False, True):
-            for disposition in ("not-launched", "failed"):
-                with self.subTest(paused=paused, disposition=disposition):
-                    rec, ops, op = self.world(paused)
-                    result, receipt, released, ops = self.resolve(rec, ops, op, disposition,
-                                                                  self.STALE)
-                    self.assertEqual(receipt["result"], "accepted", receipt)
-                    # No row fires (a reminder of the wait may be due in the tick).
-                    self.assertEqual([e["kind"] for e in staged(result, "events")
-                                      if e["kind"] != "record_reminder"], [])
-                    self.assertEqual(engine.state_key(released), "provisioning.waiting_human")
-                    self.assertIsNone(released["active_operation_id"])
-                    self.assertEqual(bool(released.get("paused")), paused)
-                    self.assertNotIn(ops[op["operation_id"]]["status"], recovery.OPEN)
-                    if not paused:
-                        _r, parked, final, _ops = self.post(
-                            released, ops, '/upstreaming park reason="x"', self.STALE, 51)
-                        self.assertEqual(parked["result"], "accepted", parked)
-                        self.assertEqual(engine.state_key(final), "parked.idle")
-                    _r, resumed, final, _ops = self.post(
-                        released, ops,
-                        f'/upstreaming resume revision={released["revision"]} reason="x"',
-                        self.STALE, 52)
-                    self.assertEqual(resumed["result"], "accepted", resumed)
-                    [event] = [e for e in staged(_r, "events")
-                               if e["cause"]["type"] == "command"]
-                    self.assertEqual(
-                        (event["kind"], event["details"]["to_state"]),
-                        ("resume_pause", "provisioning.waiting_human") if paused
-                        else ("resume_provisioning", "provisioning.idle"))
-                    self.assertFalse(final.get("paused"))
-                    self.assertIsNone(final["refresh"])
-
-    def test_the_reminder_names_the_open_operation(self):
-        rec, ops, op = self.world()
-        [reminder] = staged(tick(rec, ops, at=self.STALE), "events")
-        self.assertEqual(reminder["kind"], "record_reminder")
-        self.assertEqual({k: reminder["details"].get(k) for k in ("operation", "launches")},
-                         {"operation": op["operation_id"],
-                          "launches": recovery.launch_attempts(op)})
-        self.assertNotIn("stale_after_days", reminder["details"])
-
-    def test_the_resume_relaunches_the_open_operation(self):
-        rec, ops, op = self.world()
-        at = T + timedelta(days=1)
-        result, receipt, final, new_ops = self.post(
-            rec, ops, f'/upstreaming resume revision={rec["revision"]} reason="fixed"', at, 53)
-        self.assertEqual(receipt["result"], "accepted", receipt)
-        kinds = [e["kind"] for e in staged(result, "events")]
-        self.assertEqual(kinds[0], "resume_provisioning")
-        self.assertEqual(final["active_operation_id"], op["operation_id"])
-        relaunched = new_ops[op["operation_id"]]
-        self.assertEqual(relaunched["status"], "planned")
-        self.assertLess(recovery.launch_attempts(relaunched), recovery.launch_attempts(op))
-
-
 if __name__ == "__main__":
     unittest.main()
 
@@ -1434,7 +1199,7 @@ if __name__ == "__main__":
 # Decided readings of the operation rows
 
 
-class TestDecidedOperationRows(ReceiptWorld, unittest.TestCase):
+class TestDecidedOperationRows(unittest.TestCase):
     def test_a_receipt_takes_the_three_rows_together(self):
         """A planned operation stays `planned` across its launches; its
         verified receipt takes `begin_effect`, `record_response`, and
@@ -1458,15 +1223,6 @@ class TestDecidedOperationRows(ReceiptWorld, unittest.TestCase):
         """Every write that closes an operation, with the records before and
         the tick result: each stages the closed operation and the record
         with the reference released."""
-        rec, op, receipt, api = self.receipt_world(provisioning_record())
-        yield "receipt in provisioning.idle", op, self.fold(rec, op, receipt, api)
-        waiting, op, receipt, api = self.receipt_world(provisioning_record(
-            activity="waiting_human", pending_human_action={
-                "kind": controller.LAUNCH_EXHAUSTED, "requested_at": NOW, "reminded_at": None,
-                "escalated_at": None, "counter": "operation_launch"}))
-        yield "receipt in provisioning.waiting_human", op, self.fold(waiting, op, receipt, api)
-        rec, op, receipt, api = self.receipt_world(provisioning_record())
-        yield "failure receipt", op, self.fold(rec, op, dict(receipt, status="failed"), api)
         for disposition in ("confirmed", "failed", "not-launched"):
             rec = contribution(activity="waiting_ci")
             op = operation("uncertain")
@@ -1510,66 +1266,47 @@ class TestDecidedOperationRows(ReceiptWorld, unittest.TestCase):
                                                + e.transition.effects.clears}}
         self.assertEqual(naming, {"record_merge", "withdraw_deleted_issue"})
 
-    def test_a_relaunch_without_capacity_charges_nothing(self):
-        result = tick(provisioning_record(), {})
-        [op] = staged(result, "operations")
-        rec = staged(result, "contributions")[-1]
-        at = T + timedelta(seconds=controller.LAUNCH_INTERVAL_SECONDS)
-        later = tick(rec, {op["operation_id"]: op}, at, ok=False)
-        self.assertEqual((later.report["provision_requests"], staged(later, "operations"),
-                          staged(later, "events")), ([], [], []))
-
-    def test_exhaustion_waits_for_the_interval_and_the_end_of_a_pause(self):
-        result = tick(provisioning_record(), {})
-        [op] = staged(result, "operations")
-        rec = staged(result, "contributions")[-1]
-        limit = lc.budget_limit("operation_launch", POLICY)
-        spent = dict(op, external_ids={recovery.LAUNCH_COUNTER: limit})
-        ops = {op["operation_id"]: spent}
-        # Not before the interval after the last allowed launch.
-        early = tick(rec, ops, T + timedelta(seconds=60))
-        self.assertEqual(early.staged, [])
-        # Not while paused, by the row's guard; the failure form is.
-        at = T + timedelta(seconds=controller.LAUNCH_INTERVAL_SECONDS)
-        paused = dict(rec, paused=True, paused_at=NOW, paused_by="human", paused_reason="x")
-        self.assertEqual(tick(paused, ops, at).staged, [])
-        counts = recovery.launch_count(spent)
-        self.assertIn("paused", refusal(paused, "require_provisioning_intervention",
-                                               policy=POLICY, now=NOW, counts=counts))
-        self.assertIsNone(refusal(paused, "require_provisioning_intervention",
-                                         policy=POLICY, now=NOW, counts=counts,
-                                         facts={"provisioning_blocked"}))
-        # The first tick after the pause ends takes the row.
-        out = apply_command(paused, commands.parse(
-            f'/upstreaming resume revision={paused["revision"]} reason="x"'),
-            operations=ops, policy_=POLICY)
+    def test_exhaustion_waits_for_the_end_of_a_pause(self):
+        limit = lc.budget_limit("fork_provisioning", POLICY)
+        spent = provisioning_record()
+        spent["budget"] = dict(spent["budget"], fork_provisioning=limit)
+        held = paused(spent)
+        # Not while paused, by the row's guard, whatever the failure.
+        result = fold(held, outcome(held, "temporary", "read"))
+        self.assertEqual(result.staged, [])
+        self.assertIn("paused", refusal(held, "require_provisioning_intervention",
+                                        policy=POLICY, now=NOW,
+                                        facts={"provisioning_failed_temporarily"}))
+        # Within the budget the same fact does not take the row.
+        self.assertIsNotNone(refusal(provisioning_record(), "require_provisioning_intervention",
+                                     policy=POLICY, now=NOW,
+                                     facts={"provisioning_failed_temporarily"}))
+        # The first failed pass after the pause ends takes the row.
+        out = apply_command(held, commands.parse(
+            f'/upstreaming resume revision={held["revision"]} reason="x"'), policy_=POLICY)
         self.assertEqual((out.accepted, out.verb), (True, "resume_pause"))
-        result = tick(out.record, ops, at)
+        result = fold(out.record, outcome(out.record, "temporary", "read"))
         [event] = staged(result, "events")
         self.assertEqual(event["kind"], "require_provisioning_intervention")
-        waiting = staged(result, "contributions")[-1]
-        self.assertEqual((waiting["pending_human_action"]["kind"],
-                          waiting["pending_human_action"]["counter"]),
-                         (controller.LAUNCH_EXHAUSTED, "operation_launch"))
+        wait = staged(result, "contributions")[-1]
+        self.assertEqual((wait["pending_human_action"]["kind"],
+                          wait["pending_human_action"]["counter"]),
+                         (lc.PROVISIONING_EXHAUSTED, "fork_provisioning"))
 
     def test_every_pending_action_of_the_provisioning_wait_is_resumable(self):
         written = {kind for kind, _counter in controller.PROVISIONING_WAITS}
-        self.assertEqual(written, (lc.pending_kinds("provisioning.waiting_human") - {""})
-                         | {controller.LAUNCH_EXHAUSTED, controller.PROVISIONING_FAILED})
-
-        def waiting(kind, counter):
-            return provisioning_record(activity="waiting_human", pending_human_action={
-                "kind": kind, "requested_at": NOW, "reminded_at": None, "escalated_at": None,
-                "counter": counter})
-
+        self.assertEqual(written, (lc.pending_kinds("queued.waiting_human") - {""})
+                         | {lc.PROVISIONING_EXHAUSTED, lc.PROVISIONING_FAILED})
         for kind, counter in sorted(controller.PROVISIONING_WAITS, key=str):
             rec = waiting(kind, counter)
             with self.subTest(kind=kind, counter=counter):
+                schemas.validate("contribution", rec)
                 out = apply_command(rec, commands.parse(
                     f'/upstreaming resume revision={rec["revision"]} reason="fixed"'),
                     policy_=POLICY)
                 self.assertEqual((out.accepted, out.verb), (True, "resume_provisioning"),
                                  out.reason)
+                self.assertEqual(engine.state_key(out.record), "queued.idle")
         rec = waiting("something_else", None)
         out = apply_command(rec, commands.parse(
             f'/upstreaming resume revision={rec["revision"]} reason="fixed"'), policy_=POLICY)
@@ -1577,20 +1314,3 @@ class TestDecidedOperationRows(ReceiptWorld, unittest.TestCase):
         self.assertIn("not established: the prerequisite is corrected", out.reason)
         self.assertTrue(apply_command(rec, commands.parse('/upstreaming park reason="x"'),
                                       policy_=POLICY).accepted)
-
-    def test_a_receipt_of_a_launch_before_the_resume_is_not_folded(self):
-        rec, op, at = exhausted_wait()
-        receipt, resumed, ops, _result = command_tick(
-            rec, {op["operation_id"]: op}, at + timedelta(days=1),
-            f'/upstreaming resume revision={rec["revision"]} reason="fixed"')
-        self.assertEqual(receipt["result"], "accepted", receipt)
-        relaunched = ops[op["operation_id"]]
-        _rec, _op, old, api = self.receipt_world(rec)
-        old = dict(old, operation_id=op["operation_id"], revision=rec["revision"])
-        folded = self.fold(resumed, relaunched, old, api)
-        self.assertEqual(folded.staged, [])
-        self.assertEqual(relaunched["status"], "planned")
-        new = dict(old, revision=resumed["revision"])
-        folded = self.fold(resumed, relaunched, new, api)
-        [confirmed] = staged(folded, "operations")
-        self.assertEqual(confirmed["status"], "confirmed")

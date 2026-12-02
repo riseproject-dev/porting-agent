@@ -2,7 +2,7 @@
 # SPDX-License-Identifier: MIT
 """The verified plan decides through the table's rows of
 ``planning.agent_running``: ``admit_development``,
-``readmit_development``, ``park_planning``, ``close_planning``, or
+``park_planning``, ``close_planning``, or
 ``reject_plan`` (``exhaust_planning_recovery`` once the attempts are
 spent). The matrix covers every decision, with and without a recorded
 ``admission_override``, with and without a recorded refresh."""
@@ -19,21 +19,22 @@ import capacity
 import collect
 import commands
 import engine
-import provisioning
 import reconcile
 import schemas
 import status_ledger
 import tasks
 from tests.helpers import NOW, SHA_A, SHA_C, apply_command, contribution, plan, policy, task_node
-from tests.test_provisioning import Api as ProvisioningApi
 
 POLICY = policy(read_only=False)
 OVERRIDE = {"class": "optimized_backend", "paths": ["src/*", "setup.py"], "reason": "reviewed"}
-# Refreshes: none, one that began with the fork and development PR the record
-# still holds, and one whose development PR no longer matches.
+# Refreshes: none (the fork the controller created before planning, with its
+# development branch at the base), one that began with the fork and
+# development PR the record still holds, and one whose development PR no
+# longer matches. Every plan is admitted on the fork the record names.
 FORK = {"repository_id": 2, "name": "riseproject-upstreaming/proj", "head_ref": "riscv64-dev",         "head_sha": SHA_A, "pr_number": 1}
+FRESH_FORK = dict(FORK, head_sha=SHA_C, pr_number=None)
 REFRESHES = {
-    "none": (None, None),
+    "none": (None, FRESH_FORK),
     "matching": ({"command_id": "c", "reason": "r", "from_phase": "development",
                   "head_sha": SHA_A, "pr_number": 1}, FORK),
     "stale": ({"command_id": "c", "reason": "r", "from_phase": "development",
@@ -132,8 +133,8 @@ OVERRIDES = {"none": None, "full": OVERRIDE,
 
 
 def expected(decision, override, refresh):
-    """The verb the table takes, by the decision, the override and the refresh."""
-    readmit = refresh == "matching"
+    """The verb the table takes, by the decision and the override; a refresh
+    changes none of it."""
     if decision in ("unknown_decision", "no_plan"):
         return "reject_plan"
     if decision == "close":
@@ -143,12 +144,11 @@ def expected(decision, override, refresh):
     if decision == "park" and override == "class_only":
         return "reject_plan"  # no scope paths: the admitted scope is incomplete
     if decision == "develop_incomplete_scope":
-        return "reject_plan"  # both admissions check the scope
-    return "readmit_development" if readmit else "admit_development"
+        return "reject_plan"  # the admission checks the scope
+    return "admit_development"
 
 
-TARGETS = {"admit_development": "provisioning.idle",
-           "readmit_development": "development.fix_needed",
+TARGETS = {"admit_development": "development.fix_needed",
            "park_planning": "parked.idle",
            "close_planning": "closed.idle",
            "reject_plan": "planning.idle",
@@ -190,7 +190,7 @@ class TestPlanDecisionMatrix(unittest.TestCase):
 
     def check(self, verb, record, new, event, research, override_name, override):
         decision = (research or {}).get("proposal") or {}
-        if verb in ("admit_development", "readmit_development"):
+        if verb == "admit_development":
             self.assertEqual(new["revision"], record["revision"] + 1)
             self.assertIsNone(new["admission_override"])
             self.assertIsNone(new["refresh"])
@@ -211,8 +211,8 @@ class TestPlanDecisionMatrix(unittest.TestCase):
             complete = all(any(fnmatch.fnmatchcase(p, g) for g in new["scope_paths"])
                            for p in covered)
             self.assertEqual(new["scope_coverage_complete"], complete)
-            if verb == "readmit_development":
-                self.assertEqual(new["fork"], record["fork"])
+            # The fork, its head and its development PR are those recorded.
+            self.assertEqual(new["fork"], record["fork"])
         elif verb == "park_planning":
             self.assertEqual(new["revision"], record["revision"])
             self.assertEqual((new["parked_reason"], new["previous_phase"]),
@@ -257,7 +257,7 @@ class TestPlanDecisionMatrix(unittest.TestCase):
                                  ("resume_planning", "planning.idle", 0))
 
     def test_a_refreshed_plan_with_an_incomplete_scope_is_rejected(self):
-        """`readmit_development` has the scope guard of `admit_development`:
+        """`admit_development` has its scope guard for a refreshed plan too:
         a refreshed develop plan whose scope is incomplete takes
         `reject_plan` and keeps the refresh and the fork, so no repair task
         is requested with a scope the worker could widen; the next complete
@@ -281,7 +281,7 @@ class TestPlanDecisionMatrix(unittest.TestCase):
                 # The next complete plan returns to the recorded fork.
                 again = planning(refresh="matching", attempts=1)
                 readmitted, staged = fold(again, copy.deepcopy(DECISIONS["develop"]))
-                self.assertEqual(verb_of(staged), "readmit_development")
+                self.assertEqual(verb_of(staged), "admit_development")
                 self.assertEqual(engine.state_key(readmitted), "development.fix_needed")
                 self.assertTrue(readmitted["scope_coverage_complete"])
                 self.assertEqual(readmitted["fork"], record["fork"])
@@ -469,7 +469,7 @@ class TestCloseConfirmedFromPyPI(unittest.TestCase):
         reader = Reader()
         new, staged = fold(record, research, pypi=reader)
         self.assertEqual(verb_of(staged), "admit_development")
-        self.assertEqual(engine.state_key(new), "provisioning.idle")
+        self.assertEqual(engine.state_key(new), "development.fix_needed")
         self.assertEqual((new["admission_class"], new["scope_paths"]),
                          ("architecture_correctness", [".goreleaser.yaml", "internal/arch/*"]))
         self.assertEqual(reader.calls, [])
@@ -510,23 +510,41 @@ class TestCloseConfirmedFromPyPI(unittest.TestCase):
         self.assertIn(5, records[-1]["processed_results"])
 
 
-class TestOverrideEndToEnd(unittest.TestCase):
-    """A plan park, `refresh class= paths=` from `parked.idle`, a new
-    planning that decides park again, and the admission that the
-    recorded override makes: the fork is provisioned with the override's
-    class and paths."""
+class ForkApi:
+    """The reads of the fork and its development branch the reconciler makes
+    before `provision_fork` is taken."""
 
-    def tick(self, record, publications=(), comments=(), now="2026-11-23T10:00:00+00:00"):
+    def __init__(self, head=SHA_C):
+        self.head = head
+
+    def get(self, path):
+        if path == f"/repos/{FORK['name']}":
+            return {"id": 2, "full_name": FORK["name"], "parent": {"id": 1}}
+        if path == f"/repos/{FORK['name']}/branches/riscv64-dev":
+            return {"name": "riscv64-dev",
+                    "commit": {"sha": self.head, "commit": {"tree": {"sha": "d" * 40}},
+                               "parents": []}}
+        raise collect.CollectError(f"GET {path}: HTTP 404")
+
+
+class TestOverrideEndToEnd(unittest.TestCase):
+    """A plan park, `refresh class= paths=` from `parked.idle`, the fork
+    provisioned again before the new planning, a planning that decides park
+    again, and the admission that the recorded override makes: development
+    begins on the recorded fork with the override's class and paths."""
+
+    def tick(self, record, publications=(), comments=(), now="2026-11-23T10:00:00+00:00",
+             api=None, provision=None):
         snapshot = reconcile.Snapshot({"c": copy.deepcopy(record)}, {}, {}, {}, {})
-        out = reconcile.tick(None, snapshot, policy=POLICY, now=datetime.fromisoformat(now),
+        out = reconcile.tick(api, snapshot, policy=POLICY, now=datetime.fromisoformat(now),
                              publications=list(publications), comments=list(comments),
                              pressure=capacity.Pressure(ok=True), observe=False,
-                             task_runs=[], 
+                             task_runs=[], provision=provision,
                              upstream_snapshots={"example/proj": SOURCE})
         staged = [r for kind, r in out.staged if kind == "contributions"]
         return (staged[-1] if staged else record), out
 
-    def test_park_override_admit_provision(self):
+    def test_park_override_provision_admit(self):
         record = planning()
         parked, staged = fold(record, copy.deepcopy(DECISIONS["park"]))
         self.assertEqual(engine.state_key(parked), "parked.idle")
@@ -540,63 +558,66 @@ class TestOverrideEndToEnd(unittest.TestCase):
         self.assertEqual((resumed.verb, engine.state_key(resumed.record)),
                          ("restart_generation", "queued.idle"))
         self.assertEqual(resumed.record["admission_override"], OVERRIDE)
-        # The new generation's planning is requested, then answered by a park.
-        begun, out = self.tick(resumed.record)
-        self.assertEqual(engine.state_key(begun), "planning.idle")
-        running, out = self.tick(begun)
+        # A clean generation names no fork: the controller reads it again.
+        self.assertIsNone(resumed.record["fork"])
+        # The new generation provisions before it plans.
+        provisioning_, out = self.tick(resumed.record)
+        self.assertEqual(engine.state_key(provisioning_), "queued.provisioning")
+        self.assertEqual(kinds_of(out), ["begin_provisioning"])
+        outcome = {"contribution_id": provisioning_["contribution_id"],
+                   "revision": provisioning_["revision"], "base_sha": SHA_C,
+                   "status": "provisioned", "failure": None, "run_id": "91"}
+        # A readback whose development branch is not at the base leaves the
+        # request where it is, as a temporary failure the next pass works on
+        # again.
+        moved, out = self.tick(provisioning_, api=ForkApi(head=SHA_A), provision=outcome)
+        self.assertEqual(engine.state_key(moved), "queued.provisioning")
+        self.assertEqual(kinds_of(out), ["record_provisioning_failure"])
+        self.assertEqual(out.report["provisioning"],
+                         [{"contribution": record["contribution_id"], "status": "temporary",
+                           "failure": "readback", "folded": True}])
+        self.assertEqual(moved["budget"]["fork_provisioning"], 1)
+        # The fork read back exactly: the record names it, with the branch at
+        # the base, and the planning of the new generation is requested.
+        running, out = self.tick(moved, api=ForkApi(), provision=outcome)
+        self.assertEqual(kinds_of(out)[0], "provision_fork")
+        self.assertEqual(out.report["provisioning"],
+                         [{"contribution": record["contribution_id"], "status": "provisioned",
+                           "failure": None, "folded": True}])
+        self.assertEqual(running["fork"], FRESH_FORK)
+        # The count of failed passes ends with the fork.
+        self.assertFalse(running["budget"].get("fork_provisioning"))
+        if engine.state_key(running) == "planning.idle":
+            running, out = self.tick(running)
         self.assertEqual(engine.state_key(running), "planning.agent_running")
         task = {"contribution_id": running["contribution_id"], "revision": running["revision"],
                 "generation": running["generation"],
                 "dedupe_key": running["active_task"]["dedupe_key"], "task": "planning"}
         publication = dict(result(running, copy.deepcopy(DECISIONS["park"])), task=task,
                            publication_artifact_id=6)
-        admitted, out = self.tick(running, [publication])
-        kinds = [r["kind"] for kind, r in out.staged if kind == "events"]
-        self.assertEqual(kinds[:2], ["admit_development", "start_operation"])
-        self.assertEqual(engine.state_key(admitted), "provisioning.idle")
+        final, out = self.tick(running, [publication])
+        kinds = kinds_of(out)
+        self.assertEqual(kinds[:2], ["admit_development", "request_patch"])
+        admission = [r for kind, r in out.staged if kind == "events"][0]
+        self.assertEqual(admission["details"]["to_state"], "development.fix_needed")
+        admitted = final
         self.assertEqual((admitted["admission_class"], admitted["scope_paths"],
                           admitted["admission_override"]),
                          ("optimized_backend", ["src/*", "setup.py"], None))
-        self.assertEqual(len(out.report["provision_requests"]), 1)
-        self.assertEqual(out.report["requested_effects"], [])
-        operation = [r for kind, r in out.staged if kind == "operations"][-1]
-        self.provision(admitted, operation)
-
-    def provision(self, admitted, operation):
-        """The trusted workflow's receipt, read back exactly, fires
-        `confirm_provisioning`; then a patch task on the fork is due."""
-        api = ProvisioningApi(exists=False)
-        plan = provisioning.create_or_reuse(
-            api, api, provisioning.preflight(api, admitted, operation, POLICY))
-        receipt = dict(provisioning.initialize(api, plan), provision_run_id="91")
-        operations = {operation["operation_id"]: operation}
-        # A readback that does not match leaves everything as it was.
-        moved = ProvisioningApi(exists=True, head=SHA_A)
-        out = reconcile.tick(moved, reconcile.Snapshot({"c": copy.deepcopy(admitted)},
-                                                       dict(operations), {}, {}, {}),
-                             policy=POLICY, now=datetime.fromisoformat("2026-11-23T10:10:00+00:00"),
-                             publications=[], pressure=capacity.Pressure(ok=False, reason="x"),
-                             observe=False, provisions=[receipt], task_runs=[])
-        self.assertEqual(out.report["provisions"],
-                         [{"contribution": admitted["contribution_id"],
-                           "status": "fork identity/ref mismatch"}])
-        self.assertFalse([r for kind, r in out.staged if kind in ("operations", "contributions")])
-        out = reconcile.tick(api, reconcile.Snapshot({"c": copy.deepcopy(admitted)},
-                                                     dict(operations), {}, {}, {}),
-                             policy=POLICY, now=datetime.fromisoformat("2026-11-23T10:10:00+00:00"),
-                             publications=[], pressure=capacity.Pressure(ok=True),
-                             observe=False, provisions=[receipt], task_runs=[])
-        kinds = [r["kind"] for kind, r in out.staged if kind == "events"]
-        self.assertEqual(kinds[:2], ["confirm_provisioning", "request_patch"])
-        confirmed = [r for kind, r in out.staged if kind == "operations"][0]
-        self.assertEqual(confirmed["status"], "confirmed")
-        final = [r for kind, r in out.staged if kind == "contributions"][-1]
+        self.assertEqual(admitted["fork"], FRESH_FORK)
+        self.assertNotIn("provision_requests", out.report)
+        self.assertFalse([r for kind, r in out.staged if kind == "operations"])
+        # A patch task on the recorded fork is due at once.
         self.assertEqual(engine.state_key(final), "development.agent_running")
         self.assertEqual((final["fork"]["name"], final["active_operation_id"]),
                          ("riseproject-upstreaming/proj", None))
         effect = out.report["requested_effects"][0]
         self.assertEqual((effect["task"], effect["expected_head"]),
                          ("development_patch", SHA_C))
+
+
+def kinds_of(out) -> list[str]:
+    return [r["kind"] for kind, r in out.staged if kind == "events"]
 
 
 if __name__ == "__main__":

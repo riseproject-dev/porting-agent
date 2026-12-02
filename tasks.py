@@ -188,6 +188,8 @@ _INSTRUCTIONS = {
         "and findings for every category. Missing or unavailable required research is incomplete work: "
         "do not finish completed. Do not modify any repository. Return the plan JSON as the proposal artifact."),
     "development_patch": (
+        "The fork and its development branch riscv64-dev already exist: the controller created "
+        "them before planning. "
         "Write the smallest patch to the fork's riscv64 branch that makes the upstream project build, "
         "test and release for Linux riscv64 through its own build, test and release tooling, "
         "following the nearest existing architecture pattern. The project's own CI must run on the "

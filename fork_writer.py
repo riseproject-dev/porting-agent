@@ -2,10 +2,12 @@
 # SPDX-License-Identifier: MIT
 """The fork a trusted writer workflow serializes on.
 
-``provision.yml``, ``handoff.yml`` and ``dev-pr.yml`` write one contribution
-fork. (The push job of a worker run pushes with a lease on the head its task
-started from, so it needs no serialization: a write of another writer in
-between makes its push fail, never overwrite.) Their concurrency group is
+``handoff.yml`` and ``dev-pr.yml`` write one contribution fork. (The push
+job of a worker run pushes with a lease on the head its task started from,
+so it needs no serialization: a write of another writer in between makes its
+push fail, never overwrite. The controller sets the fork up before the first
+task of a request, creates the development branch of a new request only,
+and never moves a branch.) Their concurrency group is
 ``porting-fork-writer-<fork>`` with ``queue: max``, so the writers of one
 fork run one after another, in the order they were launched, and those of
 other forks run in parallel. The group is built from the ``fork`` input,

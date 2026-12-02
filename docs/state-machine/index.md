@@ -41,21 +41,19 @@ A state is `phase.activity`. Each arrow is a transition verb of the table, label
 
 ## Simplified state diagram
 
-This is the expected path when planning finds useful work, provisioning succeeds, development CI becomes green, upstream accepts the contribution, and an official release publishes the required artifacts.
+This is the expected path when the fork is created, planning finds useful work, development CI becomes green, upstream accepts the contribution, and an official release publishes the required artifacts.
 
 ```mermaid
 flowchart TB
     subgraph queued["queued"]
         queued_idle["queued.idle"]
+        queued_provisioning["queued.provisioning"]
+        queued_waiting_human["queued.waiting_human"]
     end
     subgraph planning["planning"]
         planning_idle["planning.idle"]
         planning_agent_running["planning.agent_running"]
         planning_waiting_human["planning.waiting_human"]
-    end
-    subgraph provisioning["provisioning"]
-        provisioning_idle["provisioning.idle"]
-        provisioning_waiting_human["provisioning.waiting_human"]
     end
     subgraph development["development"]
         development_fix_needed["development.fix_needed"]
@@ -93,19 +91,20 @@ flowchart TB
     end
 
     start_1(( )) -->|accept_request| queued_idle
-    queued_idle -->|begin_planning| planning_idle
+    queued_idle -->|begin_provisioning| queued_provisioning
+    queued_provisioning -->|provision_fork| planning_idle
+    queued_provisioning -->|require_provisioning_intervention| queued_waiting_human
+    queued_waiting_human -->|resume_provisioning<br/>/upstreaming resume| queued_idle
     queued_idle -->|withdraw_request| closed_idle
+    queued_provisioning -->|withdraw_request| closed_idle
     planning_idle -->|withdraw_request| closed_idle
     planning_idle -->|dispatch_planning| planning_agent_running
     planning_agent_running -->|reject_plan| planning_idle
     planning_agent_running -->|exhaust_planning_recovery| planning_waiting_human
     planning_waiting_human -->|resume_planning<br/>/upstreaming resume| planning_idle
-    planning_agent_running -->|admit_development| provisioning_idle
+    planning_agent_running -->|admit_development| development_fix_needed
     planning_agent_running -->|park_planning| parked_idle
     planning_agent_running -->|close_planning| closed_idle
-    provisioning_idle -->|require_provisioning_intervention| provisioning_waiting_human
-    provisioning_waiting_human -->|resume_provisioning<br/>/upstreaming resume| provisioning_idle
-    provisioning_idle -->|confirm_provisioning| development_fix_needed
     development_fix_needed -->|request_patch| development_agent_running
     development_fix_needed -->|request_repair| development_agent_running
     development_agent_running -->|record_pushed_patch| development_waiting_ci
@@ -152,9 +151,9 @@ flowchart TB
 
 On both the development PR and the upstream PR, a CI failure keeps the contribution in its phase while a bounded repair is prepared and tested, and an actionable review comment is included in the next repair. The worker reviews every development patch in its own run before its run pushes it. An explanation-only comment is answered on the development PR; at the submission gate and on the upstream PR it is recorded and linked from the event log of the website, and nothing is answered automatically. Transitions that apply in many states (`park_contribution`, `record_reminder`, `record_late_effect`) are drawn once, under the rules below.
 
-## Planning and provisioning failure cases
+## Provisioning and planning failure cases
 
-Planning and provisioning fail in different ways, and each case has its own recovery path. An infrastructure failure that exhausts its retries waits for a human in the same phase; it never ends the generation.
+Provisioning and planning fail in different ways, and each case has its own recovery path. An infrastructure failure that exhausts its retries waits for a human; it never ends the generation.
 
 ### Failure case 1: planning finds no development path
 
@@ -164,8 +163,8 @@ flowchart TB
         planning_idle["planning.idle"]
         planning_agent_running["planning.agent_running"]
     end
-    subgraph provisioning["provisioning"]
-        provisioning_idle["provisioning.idle"]
+    subgraph development["development"]
+        development_fix_needed["development.fix_needed"]
     end
     subgraph parked["parked"]
         parked_idle["parked.idle"]
@@ -179,7 +178,7 @@ flowchart TB
 
     start_1(( )) --> planning_idle
     planning_idle -->|dispatch_planning| planning_agent_running
-    planning_agent_running -->|admit_development| provisioning_idle
+    planning_agent_running -->|admit_development| development_fix_needed
     planning_agent_running -->|park_planning| parked_idle
     planning_agent_running -->|close_planning| closed_idle
     parked_idle -->|restart_generation<br/>/upstreaming refresh| queued_idle
@@ -198,8 +197,8 @@ flowchart TB
         planning_agent_running["planning.agent_running"]
         planning_waiting_human["planning.waiting_human"]
     end
-    subgraph provisioning["provisioning"]
-        provisioning_idle["provisioning.idle"]
+    subgraph development["development"]
+        development_fix_needed["development.fix_needed"]
     end
 
     start_1(( )) --> planning_idle
@@ -207,7 +206,7 @@ flowchart TB
     planning_agent_running -->|reject_plan| planning_idle
     planning_agent_running -->|exhaust_planning_recovery| planning_waiting_human
     planning_waiting_human -->|resume_planning<br/>/upstreaming resume| planning_idle
-    planning_agent_running -->|admit_development| provisioning_idle
+    planning_agent_running -->|admit_development| development_fix_needed
 ```
 
 `reject_plan` retries automatically while `planning_attempts` remains; a Result without a plan counts like an invalid one. An incomplete artifact is never adopted by hand.
@@ -237,30 +236,32 @@ flowchart TB
 
 The recovery of a run that ended, or never started, without a usable Result is automatic within `task_recovery`. A task whose run ended is never launched again under the same identity. Every task allocation also charges `task_total`. A run that failed before its agent for the pipeline, or that no runner picked up, charges nothing (`reallocate_after_pipeline_failure`).
 
-### Failure case 4: fork provisioning fails or its outcome is uncertain
+### Failure case 4: the fork or its development branch cannot be created
 
 ```mermaid
 flowchart TB
-    subgraph provisioning["provisioning"]
-        provisioning_idle["provisioning.idle"]
-        provisioning_waiting_human["provisioning.waiting_human"]
+    subgraph queued["queued"]
+        queued_idle["queued.idle"]
+        queued_provisioning["queued.provisioning"]
+        queued_waiting_human["queued.waiting_human"]
     end
-    subgraph development["development"]
-        development_fix_needed["development.fix_needed"]
+    subgraph planning["planning"]
+        planning_idle["planning.idle"]
     end
     subgraph parked["parked"]
         parked_idle["parked.idle"]
     end
 
-    start_1(( )) --> provisioning_idle
-    provisioning_idle -->|start_operation| provisioning_idle
-    provisioning_idle -->|require_provisioning_intervention| provisioning_waiting_human
-    provisioning_waiting_human -->|resume_provisioning<br/>/upstreaming resume| provisioning_idle
-    provisioning_idle -->|confirm_provisioning| development_fix_needed
-    provisioning_waiting_human -->|park_contribution<br/>/upstreaming park| parked_idle
+    start_1(( )) --> queued_idle
+    queued_idle -->|begin_provisioning| queued_provisioning
+    queued_provisioning -->|provision_fork| planning_idle
+    queued_provisioning -->|record_provisioning_failure| queued_provisioning
+    queued_provisioning -->|require_provisioning_intervention| queued_waiting_human
+    queued_waiting_human -->|resume_provisioning<br/>/upstreaming resume| queued_idle
+    queued_waiting_human -->|park_contribution<br/>/upstreaming park| parked_idle
 ```
 
-`confirm_provisioning` follows fork creation, configuration, receipt validation, and exact readback. `start_operation` relaunches within `operation_launch`. A lost receipt is not proof that an operation did not launch; an uncertain effect is resolved by discovery or `/upstreaming resolve-operation`, never repeated blindly. A human corrects the prerequisite and resumes, or parks.
+The controller creates the fork and the development branch itself, in the pass that takes `provision_fork`, and reads both back: planning does not start without them. A temporary failure (a failed read, a write whose answer is not a definite refusal, a fork GitHub has not finished creating) keeps the request in `queued.provisioning` and is charged to `fork_provisioning`; the next pass tries again and reuses what an earlier pass created. A definite failure, or the exhaustion of `fork_provisioning`, waits for a human, whose resume returns to `queued.idle`. A branch an earlier generation left is moved to the bound base commit; the branch of a record that names its fork is kept.
 
 ## Development and repair cases
 
@@ -289,7 +290,7 @@ Every task carries its history: every plan, the report and the patch of every ea
 
 The worker commits the patch and runs a review loop on it with the `subagent` tool of `pi-subagents` (at most 3 rounds: fresh reviewers (read only), then a fix pass while a P0 or a P1 fix worth doing is found); its report records the loop. The worker run pushes the commits to `riscv64-dev` with a token for that one fork, and `record_pushed_patch` folds its Result once the controller reads the head on the branch and the checks made after the push pass.
 
-`development.fix_needed` is the one state in which a development task is due, and it is entered only after `confirm_provisioning`: no patch is proposed before the fork exists. `request_repair` applies while a failing CI job is recorded for the head and charges `repair_attempts_cluster` for that job; `request_patch` applies otherwise (the first patch, a rejected proposal, a repair driven only by review feedback) and charges `task_total` only. Both need write admission. Every applicable build and test job must execute and pass on the exact head.
+`development.fix_needed` is the one state in which a development task is due, and it is entered only after `provision_fork` and `admit_development`: no patch is proposed before the fork exists. `request_repair` applies while a failing CI job is recorded for the head and charges `repair_attempts_cluster` for that job; `request_patch` applies otherwise (the first patch, a rejected proposal, a repair driven only by review feedback) and charges `task_total` only. Both need write admission. Every applicable build and test job must execute and pass on the exact head.
 
 ### Failure case 1: patch proposal or task failure
 
@@ -483,10 +484,10 @@ flowchart TB
     development_waiting_ci -->|refresh_planning<br/>/upstreaming refresh| queued_idle
     development_fix_needed -->|refresh_planning<br/>/upstreaming refresh| queued_idle
     development_waiting_human -->|refresh_planning<br/>/upstreaming refresh| queued_idle
-    planning_agent_running -->|readmit_development| development_fix_needed
+    planning_agent_running -->|admit_development| development_fix_needed
 ```
 
-`refresh` runs complete planning without deleting the fork or development PR. A refreshed plan that decides to develop returns to `development.fix_needed` on the existing fork.
+`refresh` runs complete planning without deleting the fork or development PR: `provision_fork` reuses them from `queued.provisioning`. A refreshed plan that decides to develop returns to `development.fix_needed` on the existing fork.
 
 ## Pause, waiting-human, and park cases
 
@@ -554,14 +555,12 @@ The controller records the concrete reason in `pending_human_action`. Correct th
 flowchart TB
     subgraph queued["queued"]
         queued_idle["queued.idle"]
+        queued_provisioning["queued.provisioning"]
+        queued_waiting_human["queued.waiting_human"]
     end
     subgraph planning["planning"]
         planning_idle["planning.idle"]
         planning_waiting_human["planning.waiting_human"]
-    end
-    subgraph provisioning["provisioning"]
-        provisioning_idle["provisioning.idle"]
-        provisioning_waiting_human["provisioning.waiting_human"]
     end
     subgraph development["development"]
         development_fix_needed["development.fix_needed"]
@@ -576,14 +575,14 @@ flowchart TB
         upstream_waiting_human["upstream_review.waiting_human"]
     end
 
-    queued_idle -->|require_base_branch| planning_waiting_human
-    queued_idle -->|exhaust_source_reads| planning_waiting_human
+    queued_idle -->|require_base_branch| queued_waiting_human
+    queued_idle -->|exhaust_source_reads| queued_waiting_human
+    queued_provisioning -->|require_base_branch| queued_waiting_human
+    queued_provisioning -->|exhaust_source_reads| queued_waiting_human
     planning_idle -->|require_base_branch| planning_waiting_human
     planning_idle -->|exhaust_source_reads| planning_waiting_human
     planning_waiting_human -->|resume_planning<br/>/upstreaming resume| planning_idle
-    provisioning_idle -->|require_base_branch| provisioning_waiting_human
-    provisioning_idle -->|exhaust_source_reads| provisioning_waiting_human
-    provisioning_waiting_human -->|resume_provisioning<br/>/upstreaming resume| provisioning_idle
+    queued_waiting_human -->|resume_provisioning<br/>/upstreaming resume| queued_idle
     development_fix_needed -->|require_base_branch| development_waiting_human
     development_fix_needed -->|exhaust_source_reads| development_waiting_human
     development_waiting_human -->|resume_development<br/>/upstreaming resume| development_fix_needed
@@ -594,7 +593,7 @@ flowchart TB
     upstream_fix_needed -->|exhaust_source_reads| upstream_waiting_human
     upstream_waiting_human -->|resume_upstream_revision<br/>/upstreaming resume| upstream_fix_needed
     planning_waiting_human -->|resume_upstream_read| planning_idle
-    provisioning_waiting_human -->|resume_upstream_read| provisioning_idle
+    queued_waiting_human -->|resume_upstream_read| queued_idle
     development_waiting_human -->|resume_upstream_read| development_fix_needed
     handoff_waiting_human -->|resume_upstream_read| handoff_review_due
     upstream_waiting_human -->|resume_upstream_read| upstream_fix_needed
@@ -608,14 +607,12 @@ Where a task or the fork provisioning is due, the collector reads the upstream b
 flowchart TB
     subgraph queued["queued"]
         queued_idle["queued.idle"]
+        queued_provisioning["queued.provisioning"]
+        queued_waiting_human["queued.waiting_human"]
     end
     subgraph planning["planning"]
         planning_idle["planning.idle"]
         planning_waiting_human["planning.waiting_human"]
-    end
-    subgraph provisioning["provisioning"]
-        provisioning_idle["provisioning.idle"]
-        provisioning_waiting_human["provisioning.waiting_human"]
     end
     subgraph development["development"]
         development_fix_needed["development.fix_needed"]
@@ -630,18 +627,18 @@ flowchart TB
         upstream_waiting_human["upstream_review.waiting_human"]
     end
 
-    queued_idle -->|require_upstream_access| planning_waiting_human
-    queued_idle -->|require_renamed_upstream| planning_waiting_human
+    queued_idle -->|require_upstream_access| queued_waiting_human
+    queued_idle -->|require_renamed_upstream| queued_waiting_human
+    queued_provisioning -->|require_upstream_access| queued_waiting_human
+    queued_provisioning -->|require_renamed_upstream| queued_waiting_human
     planning_idle -->|require_upstream_access| planning_waiting_human
     planning_idle -->|require_renamed_upstream| planning_waiting_human
     planning_waiting_human -->|resume_planning<br/>/upstreaming resume| planning_idle
     planning_waiting_human -->|resume_upstream_read| planning_idle
     planning_waiting_human -->|require_base_branch| planning_waiting_human
-    provisioning_idle -->|require_upstream_access| provisioning_waiting_human
-    provisioning_idle -->|require_renamed_upstream| provisioning_waiting_human
-    provisioning_waiting_human -->|resume_provisioning<br/>/upstreaming resume| provisioning_idle
-    provisioning_waiting_human -->|resume_upstream_read| provisioning_idle
-    provisioning_waiting_human -->|require_base_branch| provisioning_waiting_human
+    queued_waiting_human -->|resume_provisioning<br/>/upstreaming resume| queued_idle
+    queued_waiting_human -->|resume_upstream_read| queued_idle
+    queued_waiting_human -->|require_base_branch| queued_waiting_human
     development_fix_needed -->|require_upstream_access| development_waiting_human
     development_fix_needed -->|require_renamed_upstream| development_waiting_human
     development_waiting_human -->|resume_development<br/>/upstreaming resume| development_fix_needed
@@ -998,7 +995,7 @@ flowchart TB
 
 ```mermaid
 flowchart TB
-    any["every state in which the controller needs the upstream base branch: queued.idle, planning.idle, provisioning.idle, development.fix_needed, handoff.review_due and upstream_review.fix_needed"]
+    any["every state in which the controller needs the upstream base branch: queued.idle, queued.provisioning, planning.idle, development.fix_needed, handoff.review_due and upstream_review.fix_needed"]
 
     any -->|record_source_unavailable| any
 ```
@@ -1061,7 +1058,7 @@ Every `/upstreaming` command that the tables accept, with the transitions it tri
 | `/upstreaming resume` | `resume_development` | `development.waiting_human` | `development.fix_needed` |
 | `/upstreaming resume` | `resume_pause` | every non-terminal state | same state |
 | `/upstreaming resume` | `resume_planning` | `planning.waiting_human` | `planning.idle` |
-| `/upstreaming resume` | `resume_provisioning` | `provisioning.waiting_human` | `provisioning.idle` |
+| `/upstreaming resume` | `resume_provisioning` | `queued.waiting_human` | `queued.idle` |
 | `/upstreaming resume` | `resume_release_observation` | `release_wait.waiting_human` | `release_wait.idle` |
 | `/upstreaming resume` | `resume_submission_preparation` | `handoff.waiting_human` | `handoff.preparing_submission` |
 | `/upstreaming resume` | `resume_submission_review` | `handoff.waiting_human` | `handoff.review_due` |

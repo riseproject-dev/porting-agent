@@ -115,13 +115,29 @@ class TestCanonicalIssueBody(unittest.TestCase):
             record["tracking_issue"]["notes"],
             REQUEST_FIXTURE["fields"]["additional-notes"],
         )
-        # Planning begins in the tick that accepts the request; its task is
-        # requested in the next tick, from the description frozen at intake.
-        self.assertEqual((record["phase"], record["activity"]), ("planning", "idle"))
+        # Provisioning begins in the tick that accepts the request; the
+        # planning task is requested once the fork is read back, from the
+        # description frozen at intake.
+        self.assertEqual((record["phase"], record["activity"]), ("queued", "provisioning"))
+        self.assertIsNone(record["fork"])
         self.assertIsNone(record["active_task"])
         issue["body"] = "edited after intake"
+
+        class ForkApi:
+            """The fork and its development branch, as the reconciler reads
+            them back after the provisioning pass."""
+
+            def get(self, path):
+                if path == "/repos/riseproject-upstreaming/ciso8601":
+                    return {"id": 5151, "full_name": "riseproject-upstreaming/ciso8601",
+                            "parent": {"id": 4242}}
+                if path.startswith("/repos/riseproject-upstreaming/ciso8601/"):
+                    return {"name": "riscv64-dev", "commit": {
+                        "sha": SHA_C, "commit": {"tree": {"sha": SHA_C}}, "parents": []}}
+                raise AssertionError(path)
+
         later = reconcile.tick(
-            None,
+            ForkApi(),
             reconcile.Snapshot({record["contribution_id"]: record}, {}, {}, {}, {}),
             policy=self.policy,
             now=datetime.fromisoformat(NOW),
@@ -139,8 +155,14 @@ class TestCanonicalIssueBody(unittest.TestCase):
                     "base_sha": SHA_C,
                 }
             },
+            provision={"contribution_id": record["contribution_id"],
+                       "revision": record["revision"], "base_sha": SHA_C,
+                       "status": "provisioned", "failure": None},
         )
         requested = [r for kind, r in later.staged if kind == "contributions"][-1]
+        self.assertEqual(requested["fork"], {
+            "repository_id": 5151, "name": "riseproject-upstreaming/ciso8601",
+            "head_ref": "riscv64-dev", "head_sha": SHA_C, "pr_number": None})
         self.assertEqual(
             requested["active_task"]["tracking_issue"]["description_digest"], BODY_SHA256
         )

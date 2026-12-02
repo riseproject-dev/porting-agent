@@ -8,7 +8,7 @@ permalink: /pipeline/development/
 # Development
 {: .no_toc }
 
-Development turns a verified plan into a patch that passes CI on the fork. The worker model writes and commits the patch; trusted workflows provision, push, check, and observe.
+Development turns a verified plan into a patch that passes CI on the fork. The worker model writes and commits the patch; trusted workflows push, check, and observe, on the fork the controller created before planning.
 
 <details open markdown="block">
   <summary>Contents</summary>
@@ -19,12 +19,16 @@ Development turns a verified plan into a patch that passes CI on the fork. The w
 
 ## Fork provisioning
 
-`provision.yml` creates or verifies the contribution's fork in `riseproject-upstreaming` with two separate tokens:
+Development starts on a fork and a development branch that already exist. The controller creates them itself for every accepted request, in `queued.provisioning`, before the request is planned; no agent and no other workflow takes part, and a verified plan that decides to develop goes straight to the first patch task (`development.fix_needed`). A request whose plan later parks or closes it has a fork all the same.
+
+The reconcile step of `controller.yml` provisions one request per run in its Python code, with two separate tokens of the forks' organization App that it mints itself:
 
 1. A creation-only token, minted only when the fork is absent.
 2. A token for the one fork, with Administration, Actions, Contents, and Workflows write.
 
-It initializes the exact `riscv64-dev` base from the frozen base, and verifies the fork's parent, the repository ids, the settings, workflow registration, and that base. A repository at the fork's name that is not a fork of the upstream, including a fork of another repository of the upstream's fork network (GitHub allows one fork per network in the organization), is never reused: provisioning stops and the tracking issue explains the clash to a human. A definite failure uploads a failure receipt that sends the contribution to a human at once.
+It creates the fork in `riseproject-upstreaming`, sets its Actions settings and inherited workflows, waits in its run, for at most 15 minutes, until a fork it created answers with its git data, puts `riscv64-dev` at the bound base commit, and verifies the fork's parent, the repository ids, the settings, the workflow registration, and that branch; the controller reads the fork and the branch back before it records them. A matching fork is reused. A `riscv64-dev` that an earlier generation or an earlier request left at another head is moved to the bound base commit, and the event names the head it had; the branch of a request that returned by a refresh, whose record names its fork, is kept as it is, and so is a branch another contribution develops on. A repository at the fork's name that is not a fork of the upstream, including a fork of another repository of the upstream's fork network (GitHub allows one fork per network in the organization), is never reused: provisioning stops and the tracking issue explains the clash to a human.
+
+A definite failure sends the request to a human at once (`queued.waiting_human` with `provisioning_failed`). A temporary one is tried again by a later controller run, up to `retries.fork_provisioning` (3) failures, then waits for a human with `provisioning_exhausted`. A token that could not be minted fails the controller run itself: each token is minted once, and the next run tries again. `/upstreaming resume` provisions again once the cause is corrected; `/upstreaming park` stops. The worker run does not create anything: its step before the agent fails when the task names no fork or the fork has no `riscv64-dev`. The rules are in the [Transition Engine]({{ '/state-machine/engine/' | relative_url }}#fork-provisioning).
 
 ## The worker
 

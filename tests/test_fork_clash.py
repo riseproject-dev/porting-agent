@@ -1,7 +1,7 @@
 # SPDX-FileCopyrightText: 2026 The RISE Project
 # SPDX-License-Identifier: MIT
 """A fork that clashes with the approved upstream is reported to a human with
-what it is: the receipt, the event, the operation, and the status entry.
+what it is: the outcome of the pass, the event, and the status entry.
 
 The live case is ``example-org--widget/6``: ``riseproject-upstreaming/widget`` is
 a fork of ``sample-dev/widget`` (``sample-dev--widget/3``), not of the upstream
@@ -18,8 +18,10 @@ from pathlib import Path
 import capacity
 import comment_links
 import controller
+import engine
 import provisioning
 import reconcile
+import schemas
 import status_ledger
 from tests.helpers import policy
 
@@ -67,16 +69,16 @@ def failure(fork: dict, **kwargs) -> provisioning.ProvisionError:
     raise AssertionError("the fork was accepted")
 
 
-class TestReceipt(unittest.TestCase):
-    META = {"operation_id": "op-" + "a" * 24, "contribution_id": "example-org--widget/6",
-            "revision": 2, "run_id": "46417988748"}
+class TestOutcome(unittest.TestCase):
+    PLAN = {"contribution_id": "example-org--widget/6", "revision": 2, "base_sha": "7" * 40}
 
     def clash(self, case: str) -> dict:
         error = failure(CASES[case], **({"fork_id": 99} if case == "id_changed" else {}))
         self.assertEqual(error.failure, "fork_mismatch")
-        receipt = provisioning.failure_receipt(self.META, "preflight", error)
-        self.assertEqual((receipt["status"], receipt["failure"]), ("failed", "fork_mismatch"))
-        return receipt["clash"]
+        out = provisioning.failure_outcome(self.PLAN, error)
+        self.assertEqual((out["status"], out["failure"]), ("failed", "fork_mismatch"))
+        self.assertEqual({k: out[k] for k in self.PLAN}, self.PLAN)
+        return out["clash"]
 
     def test_each_case_names_the_fork_its_parent_and_its_network_root(self):
         self.assertEqual(self.clash("not_a_fork"), {"case": "not_a_fork", "fork": FORK})
@@ -111,28 +113,56 @@ class TestReceipt(unittest.TestCase):
             {"case": "same_network", "fork": FORK, "parent": "p/" + "q" * 98, "used_by": "c/1"})), 300)
 
     def test_other_failures_carry_no_clash(self):
-        receipt = provisioning.failure_receipt(
-            self.META, "initialize", provisioning.ProvisionError("x", failure="branch_conflict"))
-        self.assertNotIn("clash", receipt)
+        out = provisioning.failure_outcome(
+            self.PLAN, provisioning.ProvisionError("x", failure="branch_conflict"))
+        self.assertNotIn("clash", out)
+        # A clash is carried only with the code it belongs to.
+        error = provisioning.ProvisionError("x", failure="settings",
+                                            clash={"case": "archived", "fork": FORK})
+        self.assertNotIn("clash", provisioning.failure_outcome(self.PLAN, error))
+
+    def test_the_fork_user_is_the_record_that_names_the_fork(self):
+        used = load("sample-dev--widget--3.json")
+        rec = load("example-org--widget--6.json")
+        self.assertEqual(provisioning.fork_user(FORK.upper(), rec["contribution_id"], [rec, used], []),
+                         "sample-dev--widget/3")
+        self.assertIsNone(provisioning.fork_user(FORK, used["contribution_id"], [rec, used], []))
+        # A record written before forks were recorded: the confirmed
+        # provisioning of the fork names its contribution.
+        op = load("op-8808c6cf242319067b0e3ce0.json")
+        confirmed = dict(op, status="confirmed", contribution_id="sample-dev--widget/3")
+        self.assertEqual(provisioning.fork_user(FORK, rec["contribution_id"], [rec], [confirmed]),
+                         "sample-dev--widget/3")
+        self.assertIsNone(provisioning.fork_user(FORK, rec["contribution_id"], [rec], [op]))
+
+
+def live_record() -> dict:
+    """The live record, committed in the wait of the retired provisioning
+    phase, in the wait before planning it is in now."""
+    rec = load("example-org--widget--6.json")
+    rec.update(phase="queued", plan_evidence_id=None, admission_class=None, scope_paths=None,
+               scope_coverage_complete=False,
+               pending_human_action=dict(rec["pending_human_action"],
+                                         kind="provisioning_failed", counter=None))
+    rec = engine.with_defaults(rec)[0]
+    schemas.validate("contribution", rec)
+    return rec
 
 
 def world(case: str, *, other: bool = True):
-    """The live record before its receipt: provisioning, idle, the operation
-    planned; and the record of the contribution that holds the fork."""
-    rec, op, used = load("example-org--widget--6.json"), load("op-8808c6cf242319067b0e3ce0.json"), \
-        load("sample-dev--widget--3.json")
-    rec.update(activity="idle", pending_human_action=None, active_operation_id=op["operation_id"])
-    op.update(status="planned", external_ids={"launch_attempts": 1})
+    """The live record before the outcome of its pass: `queued.provisioning`;
+    and the record of the contribution that holds the fork."""
+    rec, used = live_record(), load("sample-dev--widget--3.json")
+    rec.update(activity="provisioning", pending_human_action=None)
     error = failure(CASES[case], **({"fork_id": 99} if case == "id_changed" else {}))
-    receipt = provisioning.failure_receipt(
-        {"operation_id": op["operation_id"], "contribution_id": rec["contribution_id"],
-         "revision": rec["revision"], "run_id": "46417988748"}, "preflight", error)
-    receipt = dict(receipt, provision_run_id="46417988748", provision_artifact_id=15378072073)
+    out = provisioning.failure_outcome(
+        {"contribution_id": rec["contribution_id"], "revision": rec["revision"],
+         "base_sha": rec["upstream"]["base_sha"]}, error)
     records = {"a": rec} | ({"b": used} if other else {})
-    snap = reconcile.Snapshot(records, {op["operation_id"]: op}, {}, {}, {})
+    snap = reconcile.Snapshot(records, {}, {}, {}, {})
     result = reconcile.tick(object(), snap, policy=policy(read_only=False),
                             now=datetime.fromisoformat(NOW), publications=[],
-                            pressure=capacity.Pressure(ok=True), provisions=[receipt], observe=False)
+                            pressure=capacity.Pressure(ok=True), provision=out, observe=False)
     staged = {}
     for kind, item in result.staged:
         staged[kind] = item
@@ -148,18 +178,21 @@ def visible(text: str) -> str:
 
 
 class TestFolded(unittest.TestCase):
-    def test_the_live_case_reaches_the_event_the_operation_and_the_entry(self):
+    def test_the_live_case_reaches_the_event_and_the_entry(self):
         result, staged = world("same_network")
-        event, op = staged["events"], staged["operations"]
+        event = staged["events"]
+        self.assertNotIn("operations", staged)
         self.assertEqual(event["kind"], "require_provisioning_intervention")
+        self.assertEqual(engine.state_key(staged["contributions"]), "queued.waiting_human")
         clash = {"case": "same_network", "fork": FORK, "parent": "sample-dev/widget", "source": UP,
                  "used_by": "sample-dev--widget/3"}
         self.assertEqual(event["details"]["clash"], clash)
         self.assertEqual(event["details"]["why"],
                          f"{FORK} is a fork of sample-dev/widget, in the fork network of {UP}; "
                          "used by sample-dev--widget/3")
-        self.assertEqual(json.loads(op["external_ids"]["provision_clash"]), clash)
-        self.assertEqual(result.report["provisions"][0]["why"], event["details"]["why"])
+        self.assertEqual(result.report["provisioning"],
+                         [{"contribution": "example-org--widget/6", "status": "failed",
+                           "failure": "fork_mismatch", "folded": True}])
         text = visible(render(staged))
         self.assertEqual(text.split("\n")[0],
                          f"The fork `{FORK}` already belongs to another contribution.")
@@ -175,14 +208,19 @@ class TestFolded(unittest.TestCase):
         self.assertEqual(comment_links.linkify(text), text)
         self.assertIn("Observed:", render(staged))
 
-    def test_the_reminder_repeats_the_entry_from_the_operation(self):
+    def test_the_reminder_keeps_the_short_entry_of_the_wait(self):
+        # No operation holds the clash any more: only the event of the wait
+        # names it, and the reminder repeats the pending action.
         _, staged = world("same_network")
-        rec, op = staged["contributions"], staged["operations"]
-        details = controller.reminder_details(rec, {op["operation_id"]: op})
-        self.assertEqual(details["clash"]["used_by"], "sample-dev--widget/3")
-        self.assertIn("already belongs to another contribution",
-                      visible(status_ledger.render(
-                          dict(staged["events"], kind="record_reminder", details=details), rec, RUN)))
+        rec = staged["contributions"]
+        details = controller.reminder_details(rec, {})
+        self.assertEqual(details["pending_human_action"], "provisioning_failed")
+        self.assertNotIn("clash", details)
+        text = visible(status_ledger.render(
+            dict(staged["events"], kind="record_reminder", details=details), rec, RUN))
+        self.assertTrue(text.startswith("Reminder: setting up the fork failed."), text)
+        self.assertIn("**Your action:** Read the `Controller` run", text)
+        self.assertNotIn("sample-dev", text)
 
     def test_each_case_has_its_entry(self):
         expected = {
@@ -206,7 +244,7 @@ class TestFolded(unittest.TestCase):
                 self.assertEqual(comment_links.linkify(text), text)
                 self.assertNotRegex(text, r"(?<!\()https?://")
 
-    def test_a_clash_the_receipt_does_not_name_keeps_the_generic_entry(self):
+    def test_a_clash_the_outcome_does_not_name_keeps_the_generic_entry(self):
         _, staged = world("same_network")
         event = copy.deepcopy(staged["events"])
         event["details"].pop("clash")

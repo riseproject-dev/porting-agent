@@ -55,7 +55,7 @@ def table_record(state, *, paused=False, pending=None):
     phase, activity = state.split(".")
     record = contribution(phase=phase, activity=activity, plan_evidence_id="plan-1",
                           scope_paths=["a"], scope_coverage_complete=True)
-    if phase in ("queued", "planning", "provisioning"):
+    if phase == "queued":
         record["fork"] = None
     if phase in ("upstream_review", "release_wait", "released"):
         record["upstream_pr"] = {"id": 9, "number": 9, "url": "https://github.com/example/proj/pull/9",
@@ -199,6 +199,7 @@ class TestEndedContributions(unittest.TestCase):
                          {k for k, s in lc.LIFECYCLE.items() if s.kind != "terminal"})
         self.assertEqual({(e.source, e.verb) for e in ending} - deleted,
                          {("queued.idle", "withdraw_request"),
+                          ("queued.provisioning", "withdraw_request"),
                           ("planning.idle", "withdraw_request"),
                           ("planning.agent_running", "close_planning"),
                           ("release_wait.idle", "verify_release"),
@@ -309,7 +310,7 @@ class TestLongStopResume(unittest.TestCase):
             f'/upstreaming resume revision={record["revision"]} reason="long stop"'), now=now)
 
     def test_a_paused_record_resumes_in_place_after_a_long_stop(self):
-        for state in ("development.waiting_ci", "development.fix_needed", "provisioning.idle"):
+        for state in ("development.waiting_ci", "development.fix_needed"):
             record = table_record(state, paused=True)
             with self.subTest(state=state):
                 for now in (NOW, self.LATER):

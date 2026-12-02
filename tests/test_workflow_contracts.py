@@ -15,6 +15,7 @@ from pathlib import Path
 
 import yaml
 
+import provisioning
 import reconcile
 
 ROOT = Path(__file__).parents[1]
@@ -462,32 +463,34 @@ class TestWorkflowContracts(unittest.TestCase):
         self.assertIn("--handoffs handoffs", text)
         self.assertIn("jq -r '.handoff_requests[] | \"\\(.operation_id) \\(.fork)\"' report.json", text)
 
-    def test_provisioning_administration_is_restricted_to_one_verified_fork(self):
-        provision = workflow("provision.yml")
-        token = next(
-            step for step in provision["jobs"]["provision"]["steps"]
-            if step.get("id") == "fork-token"
-        )
-        self.assertEqual(token["with"]["permission-administration"], "write")
-        self.assertEqual(token["with"]["repositories"], "${{ steps.create.outputs.fork_name }}")
-        self.assertEqual(token["with"]["owner"], "riseproject-upstreaming")
-
-    def test_a_failed_provisioning_run_uploads_its_receipt_and_mints_no_later_token(self):
-        steps = workflow("provision.yml")["jobs"]["provision"]["steps"]
-        runs = [step for step in steps if "python -m provisioning" in step.get("run", "")]
-        self.assertEqual(len(runs), 3)
-        for step in runs:
-            self.assertIn("--receipt provisioning/outcome.json", step["run"])
-        [upload] = [step for step in steps if "upload-artifact" in step.get("uses", "")]
-        self.assertEqual(upload["if"], "always()")
-        self.assertEqual(upload["with"]["path"], "provisioning/*.json")
-        for name in ("creator", "fork-token"):
-            step = next(step for step in steps if step.get("id") == name)
-            self.assertNotIn("always()", str(step.get("if", "")))
-            self.assertNotIn("failure()", str(step.get("if", "")))
+    def test_the_reconcile_step_alone_holds_the_fork_app_credentials(self):
+        """The reconciler creates the fork and the development branch itself
+        and mints the tokens of the fork organization's App in Python
+        (`provisioning.run`, `app_token`): no step of the workflow creates,
+        sets up or mints for a fork."""
+        self.assertFalse((WORKFLOWS / "provision.yml").exists())
         text = (WORKFLOWS / "controller.yml").read_text()
-        self.assertIn("scripts/collect_receipts.sh porting-provisioning provisions", text)
-        self.assertNotIn("provision.yml/runs?status=completed", text)
+        for gone in ("fork_setup", "provision.yml", "porting-provisioning", "provision_requests",
+                     "--provision", "owner: riseproject-upstreaming", "creation-token",
+                     "fork-token", "UPSTREAMING_CREATION_TOKEN", "UPSTREAMING_FORK_TOKEN"):
+            self.assertNotIn(gone, text)
+        guard = "steps.policy.outputs.read_only == 'false' && "
+        credentials = {
+            "RISEPROJECT_UPSTREAMING_APP_CLIENT_ID":
+                "${{ " + guard + "vars.RISEPROJECT_UPSTREAMING_APP_CLIENT_ID || '' }}",
+            "RISEPROJECT_UPSTREAMING_APP_PRIVATE_KEY":
+                "${{ " + guard + "secrets.RISEPROJECT_UPSTREAMING_APP_PRIVATE_KEY || '' }}"}
+        for job_name, job in workflow("controller.yml")["jobs"].items():
+            holders = [step.get("name") for step in job.get("steps", [])
+                       if "RISEPROJECT_UPSTREAMING_APP" in str(step)]
+            self.assertEqual(holders, ["Reconcile deterministic state locally"]
+                             if job_name == "reconcile" else [], job_name)
+        steps = workflow("controller.yml")["jobs"]["reconcile"]["steps"]
+        step = next(s for s in steps if s.get("name") == "Reconcile deterministic state locally")
+        self.assertEqual({k: v for k, v in step["env"].items() if k in credentials}, credentials)
+        self.assertIn("python -m reconcile", step["run"])
+        # A failed mint fails the step, and with it the run.
+        self.assertNotIn("continue-on-error", step)
 
     def test_receipts_are_collected_from_the_artifact_index_never_from_a_filtered_listing(self):
         """The filtered run listing lags behind the state of a run by minutes
@@ -500,7 +503,6 @@ class TestWorkflowContracts(unittest.TestCase):
         steps = workflow("controller.yml")["jobs"]["reconcile"]["steps"]
         names = [step.get("name") for step in steps]
         collectors = {
-            "Collect trusted provisioning receipts": "porting-provisioning provisions",
             "Collect trusted development PR receipts": "porting-development-pr development-prs",
             "Collect trusted CI rerun receipts": "porting-ci-rerun ci-reruns",
             "Collect trusted handoff receipts": "porting-handoff handoffs",
@@ -511,8 +513,6 @@ class TestWorkflowContracts(unittest.TestCase):
             self.assertNotIn("actions/workflows", run, name)
             self.assertNotIn("status=completed", run, name)
         for observe, collect, flight in (
-                ("Observe the provisioning runs still in flight",
-                 "Collect trusted provisioning receipts", "provision-runs.json"),
                 ("Observe the development PR runs still in flight",
                  "Collect trusted development PR receipts", "development-pr-runs.json"),
                 ("Observe the handoff runs still in flight",
@@ -556,7 +556,6 @@ class TestWorkflowContracts(unittest.TestCase):
 
     def test_destination_tokens_use_only_destination_app_credentials(self):
         paths = [
-            WORKFLOWS / "provision.yml",
             WORKFLOWS / "dev-pr.yml",
             WORKFLOWS / "worker.md",
             WORKFLOWS / "handoff.yml",
@@ -694,13 +693,12 @@ class TestWorkflowContracts(unittest.TestCase):
                                 "Planner",
                 "Worker",
                 "Reproduction Image",
-                "Fork Provisioning",
                 "Development PR",
                 "Handoff",
             },
         )
         self.assertIn("workflow_run", controller["jobs"]["filter"]["if"])
-        for name in ("provision.yml", "dev-pr.yml", "handoff.yml"):
+        for name in ("dev-pr.yml", "handoff.yml"):
             continuation = workflow(name)["jobs"]["continuation"]
             self.assertEqual(continuation["if"], "always()")
             self.assertIn("gh workflow run controller.yml", str(continuation))
@@ -708,7 +706,7 @@ class TestWorkflowContracts(unittest.TestCase):
     def test_development_writers_do_not_wait_for_environment_review(self):
         worker = source("worker")
         self.assertNotIn("environment", worker["jobs"]["push"])
-        for name in ("provision.yml", "dev-pr.yml", "handoff.yml"):
+        for name in ("dev-pr.yml", "handoff.yml"):
             data = workflow(name)
             for job in data["jobs"].values():
                 self.assertNotIn("environment", job, name)
@@ -824,30 +822,57 @@ class TestWorkflowContracts(unittest.TestCase):
         self.assertNotIn(".state/**", trigger["paths"])
         self.assertIn("github.event_name == 'push'", controller["jobs"]["filter"]["if"])
 
-    def test_migration_only_report_safely_noops_all_controller_jq_consumers(self):
-        report = reconcile.state_text_migration_report([".state/evidence/example.json"])
-        steps = workflow("controller.yml")["jobs"]["reconcile"]["steps"]
-        consumers = {
-            "Launch the planner and worker runs of the committed tasks": [
-                (".task_launches[]?", report["task_launches"]),
-            ],
-            "Launch durable fork provisioning operations": [
-                (".provision_requests[]", report["provision_requests"]),
-            ],
-            "Launch durable development PR operations": [
-                (".dev_pr_requests[]", report["dev_pr_requests"]),
-            ],
-        }
-        by_name = {step.get("name"): step for step in steps}
-        # No patch is proposed before the fork exists, so nothing publishes one.
-        self.assertFalse(any("proposal_publications" in (step.get("run") or "")
-                             for step in steps))
-        for name, fields in consumers.items():
-            script = by_name[name]["run"]
-            self.assertIn("report.json", script)
-            for jq_path, value in fields:
-                self.assertIn(jq_path, script)
-                self.assertEqual(value, [], f"{name}: {jq_path}")
+    def test_a_run_that_migrated_the_state_commits_relaunches_and_skips_the_reconcile_job(self):
+        jobs = workflow("controller.yml")["jobs"]
+        job, reconcile_job = jobs["migrate"], jobs["reconcile"]
+        self.assertEqual(job["needs"], "filter")
+        self.assertEqual(reconcile_job["needs"], "migrate")
+        self.assertEqual(reconcile_job["if"], "needs.migrate.outputs.migrated != 'true'")
+        self.assertEqual(job["outputs"], {"migrated": "${{ steps.migrate.outputs.migrated }}"})
+        # It never commits while a reconciliation of another run is in progress.
+        self.assertEqual(job["concurrency"], reconcile_job["concurrency"])
+        self.assertEqual(job["environment"], "state")
+        self.assertEqual(job["permissions"], {"contents": "read"})
+        steps = job["steps"]
+        names = [step.get("name") or step.get("uses") for step in steps]
+        migrate = steps[names.index("Migrate the committed state")]
+        self.assertEqual(migrate["id"], "migrate")
+        self.assertNotIn("if", migrate)
+        self.assertNotIn("env", migrate)
+        self.assertIn("python -m migrate", migrate["run"])
+        self.assertIn('echo "migrated=true" >> "$GITHUB_OUTPUT"', migrate["run"])
+        subprocess.run(["bash", "-n"], input=migrate["run"].encode(), check=True)
+        # Everything after it runs only for a migration that may be published.
+        after = steps[names.index("Migrate the committed state") + 1:]
+        for step in after:
+            with self.subTest(step=step["name"]):
+                self.assertEqual(step["if"], "steps.policy.outputs.read_only == 'false' && "
+                                             "steps.migrate.outputs.migrated == 'true'")
+                # An App token is minted once: a failed mint fails the job.
+                self.assertNotIn("continue-on-error", step)
+                self.assertNotIn("retry", str(step))
+        self.assertEqual(sum("create-github-app-token" in str(step.get("uses")) for step in steps), 2)
+        commit = steps[names.index("Publish the migration as one validated commit on main")]
+        self.assertEqual(commit["env"]["GH_TOKEN"], "${{ steps.migration-token.outputs.token }}")
+        # The same commit removes the one-shot migrations that ran.
+        self.assertIn("python -m state_commit --migration", commit["run"])
+        self.assertIn("porting-agent: migrate state (run ${GITHUB_RUN_ID})", commit["run"])
+        # The reconcile job may wait for a fork it created.
+        self.assertGreaterEqual(int(jobs["reconcile"]["timeout-minutes"]) * 60,
+                                provisioning.FORK_WAIT_SECONDS * 2)
+        # A migration that was not published fails the job: nothing is launched.
+        self.assertIn("grep -Eqx '[0-9a-f]{40}'", commit["run"])
+        launch = steps[-1]
+        self.assertGreater(steps.index(launch), steps.index(commit))
+        self.assertEqual(launch["env"]["GH_TOKEN"], "${{ steps.launch-token.outputs.token }}")
+        self.assertEqual(launch["run"],
+                         'gh workflow run controller.yml --repo "$GITHUB_REPOSITORY" --ref main')
+        self.assertEqual(
+            {step["id"]: step["with"].get("permission-contents") for step in steps
+             if step.get("id") in ("migration-token", "launch-token")},
+            {"migration-token": "write", "launch-token": "read"})
+        # The reconcile job itself migrates nothing.
+        self.assertNotIn("python -m migrate", str(reconcile_job["steps"]))
 
     def test_controller_posts_append_only_app_authored_issue_ledger(self):
         controller = workflow("controller.yml")
@@ -933,7 +958,6 @@ class TestWorkflowContracts(unittest.TestCase):
                 "worker.md",
                 "worker.lock.yml",
                 "image.yml",
-                "provision.yml",
                 "dev-pr.yml",
                 "handoff.yml",
             },
@@ -942,7 +966,7 @@ class TestWorkflowContracts(unittest.TestCase):
         non_destination = "\n".join(
             (WORKFLOWS / name).read_text()
             for name in (
-                "controller.yml", "planner.md",
+                "planner.md",
                 "image.yml", "validate.yml", "website.yml",
             )
         )
@@ -954,7 +978,7 @@ class TestWorkflowContracts(unittest.TestCase):
             launches,
             {
                 "controller.yml",
-                "provision.yml", "dev-pr.yml",
+                "dev-pr.yml",
                 "handoff.yml",
             },
         )
@@ -1554,30 +1578,6 @@ class TestHandoffRunObservation(unittest.TestCase):
                              {op: 1})
             self.assertEqual(reconcile._handoff_runs(str(path)), {op: 2})
 
-    def test_the_controller_observes_provisioning_runs_before_their_receipts(self):
-        steps = workflow("controller.yml")["jobs"]["reconcile"]["steps"]
-        names = [step.get("name") for step in steps]
-        observe = names.index("Observe the provisioning runs still in flight")
-        self.assertLess(observe, names.index("Collect trusted provisioning receipts"))
-        step = steps[observe]
-        self.assertEqual(step["env"]["GH_TOKEN"], READ_TOKEN)
-        self.assertIn("workflows/provision.yml/runs?branch=main&event=workflow_dispatch",
-                      step["run"])
-        self.assertIn('select(.status != "completed")', step["run"])
-        self.assertIn("rm -f provision-runs.tmp provision-runs.json", step["run"])
-        command = steps[names.index("Reconcile deterministic state locally")]["run"]
-        self.assertIn("--provision-runs provision-runs.json", command)
-        self.assertEqual(workflow("provision.yml")["run-name"],
-                         "Fork Provisioning ${{ inputs.operation-id }}")
-        op = "op-" + "c" * 24
-        with tempfile.TemporaryDirectory() as tmp:
-            path = Path(tmp) / "runs.json"
-            path.write_text(json.dumps([
-                {"id": 1, "status": "queued", "title": f"Fork Provisioning {op}"},
-                {"id": 2, "status": "queued", "title": f"Handoff {op}"}]))
-            self.assertEqual(reconcile._handoff_runs(str(path), reconcile.PROVISION_RUN_PREFIX),
-                             {op: 1})
-
     def test_the_run_list_is_read_strictly(self):
         op = "op-" + "a" * 24
         with tempfile.TemporaryDirectory() as tmp:
@@ -1607,7 +1607,7 @@ class TestHandoffRunObservation(unittest.TestCase):
 
 
 class TestForkWriterGroups(unittest.TestCase):
-    WRITERS = ("provision.yml", "handoff.yml", "dev-pr.yml")
+    WRITERS = ("handoff.yml", "dev-pr.yml")
 
     def test_every_fork_writer_serializes_per_fork_without_cancelling(self):
         for name in self.WRITERS:
@@ -1634,8 +1634,7 @@ class TestForkWriterGroups(unittest.TestCase):
     def test_the_controller_passes_the_fork_of_each_request(self):
         steps = workflow("controller.yml")["jobs"]["reconcile"]["steps"]
         by_name = {step.get("name"): step.get("run", "") for step in steps}
-        for step, field in (("Launch durable fork provisioning operations", ".provision_requests[]"),
-                            ("Launch durable development PR operations", ".dev_pr_requests[]"),
+        for step, field in (("Launch durable development PR operations", ".dev_pr_requests[]"),
                             ("Launch durable handoff operations", ".handoff_requests[]")):
             with self.subTest(step):
                 self.assertIn(field, by_name[step])
@@ -1671,8 +1670,6 @@ class TestControllerReadToken(unittest.TestCase):
                          == READ_TOKEN)
         self.assertLess(mint, first_read)
         for name in ("Collect verified planner and worker outcomes",
-                     "Observe the provisioning runs still in flight",
-                     "Collect trusted provisioning receipts",
                      "Observe the development PR runs still in flight",
                      "Collect trusted development PR receipts",
                      "Observe the handoff runs still in flight",
@@ -1695,7 +1692,8 @@ class TestControllerReadToken(unittest.TestCase):
 
 class TestAppTokenMintsAreRetriedAndVisible(unittest.TestCase):
     """A failed App mint is tried again once and reported; the workflow token
-    is never used in its place (AGENTS.md)."""
+    is never used in its place (AGENTS.md). The tokens of the fork
+    provisioning are minted by the reconciler itself (`app_token`), once."""
 
     def jobs(self):
         return workflow("controller.yml")["jobs"]

@@ -453,10 +453,6 @@ def launch_count(op: dict | None) -> dict[str, int]:
 # several are listed, the one whose guards hold is taken (a retry within its
 # budget, or the exhaustion of that budget).
 FIRES: dict[tuple[str, str], dict[str, tuple[str, ...]]] = {
-    ("provisioning.idle", "fork_provision"): {
-        "confirmed": ("confirm_provisioning",),
-        "failed": ("require_provisioning_intervention",),
-    },
     # The development PR operation: the PR of a published head, opened from
     # `development.fix_needed` or `development.agent_running` before CI is
     # awaited, and the CI bootstrap of a recorded PR in

@@ -790,6 +790,18 @@ class TestTriggers(unittest.TestCase):
         )
 
 
+def provisioned(rec):
+    """The outcome of a provisioning pass that created (or found) the fork of
+    ``rec`` and its development branch, with the reconciler's read of them."""
+    upstream, fork = rec["upstream"], rec.get("fork") or {}
+    return {"contribution_id": rec["contribution_id"], "revision": rec["revision"],
+            "base_sha": upstream["base_sha"], "status": "provisioned", "failure": None,
+            "read": {"repository_id": fork.get("repository_id", 2),
+                     "name": "riseproject-upstreaming/" + upstream["full_name"].split("/", 1)[1],
+                     "parent_id": upstream["repository_id"],
+                     "head_sha": fork.get("head_sha") or upstream["base_sha"]}}
+
+
 class TestTick(unittest.TestCase):
     def test_removed_intake_label_cancels_only_pre_task_request(self):
         rec = contribution(phase="queued", activity="idle", fork=None, plan_evidence_id=None,
@@ -824,9 +836,18 @@ class TestTick(unittest.TestCase):
         self.assertFalse(any(kind == "contributions" and value["phase"] == "closed"
                              for kind, value in tick.staged))
 
-    def test_removed_intake_label_withdraws_a_request_waiting_for_a_worker_slot(self):
-        rec = contribution(phase="planning", activity="idle", fork=None, plan_evidence_id=None,
-                           admission_class=None)
+    def test_removed_intake_label_withdraws_a_request_before_its_planning_task(self):
+        # `withdraw_request` applies in the three states before the planning
+        # task: with or without the fork the request got before planning.
+        before = (
+            contribution(phase="queued", activity="idle", fork=None, plan_evidence_id=None,
+                         admission_class=None),
+            contribution(phase="queued", activity="provisioning", fork=None,
+                         plan_evidence_id=None, admission_class=None),
+            contribution(phase="planning", activity="idle", plan_evidence_id=None,
+                         admission_class=None),
+        )
+        rec = before[0]
         raw = {"id": rec["tracking_issue"]["id"], "number": rec["tracking_issue"]["number"],
                "body": "request", "labels": []}
 
@@ -837,17 +858,22 @@ class TestTick(unittest.TestCase):
                     now=T, tracking_issues={raw["number"]: raw},
                     pressure=capacity.Pressure(ok=True)))
 
-        res = tick(rec)
-        final = [value for kind, value in res.staged if kind == "contributions"][-1]
-        self.assertEqual((final["phase"], final["activity"], final["terminal_reason"]),
-                         ("closed", "idle", "withdrawn"))
-        self.assertEqual([value["kind"] for kind, value in res.staged if kind == "events"],
-                         ["withdraw_request"])
-        self.assertEqual(res.requested_effects, [])
-        # A plan or a fork keeps it: the guard requires no plan and no fork.
-        for held in (dict(rec, plan_evidence_id="plan-1"),
-                     contribution(phase="planning", activity="idle", plan_evidence_id=None,
-                                  admission_class=None)):
+        for rec in before:
+            with self.subTest(state=f"{rec['phase']}.{rec['activity']}"):
+                res = tick(rec)
+                final = [value for kind, value in res.staged if kind == "contributions"][-1]
+                self.assertEqual((final["phase"], final["activity"], final["terminal_reason"]),
+                                 ("closed", "idle", "withdrawn"))
+                self.assertEqual([value["kind"] for kind, value in res.staged if kind == "events"],
+                                 ["withdraw_request"])
+                self.assertEqual(res.requested_effects, [])
+                # The fork is left as it is: nothing deletes it.
+                self.assertEqual(final["fork"], rec["fork"])
+        # A plan or a recorded refresh keeps it: the guard requires neither.
+        for held in (dict(before[2], plan_evidence_id="plan-1"),
+                     dict(before[2], refresh={
+                         "command_id": "comment-9", "reason": "audit",
+                         "from_phase": "development", "head_sha": SHA_A, "pr_number": 1})):
             res = tick(held)
             self.assertFalse(any(kind == "contributions" and value["phase"] == "closed"
                                  for kind, value in res.staged))
@@ -918,7 +944,8 @@ class TestTick(unittest.TestCase):
         from datetime import timedelta
 
         import reconcile
-        rec = contribution(phase="queued", activity="idle")
+        rec = contribution(phase="planning", activity="idle", plan_evidence_id=None,
+                           admission_class=None)
         contribs = {"c": rec}
         dispatched = []
         for i in range(4):
@@ -969,24 +996,27 @@ class TestTick(unittest.TestCase):
         self.assertEqual(ev[0]["data"], plan())
         final = [r for k, r in out.staged if k == "contributions"][-1]
         self.assertEqual(final["plan_evidence_id"], ev[0]["evidence_id"])
-        # `admit_development`: the fork is provisioned before any patch task.
+        # `admit_development` leads to `development.fix_needed` on the fork the
+        # request got before planning, and `request_patch` follows in the tick.
         self.assertEqual(
             (final["phase"], final["activity"], final["revision"]),
-            ("provisioning", "idle", 1),
+            ("development", "agent_running", 1),
         )
+        self.assertEqual(final["fork"], rec["fork"])
         self.assertEqual(final["admission_class"], "configuration_integration")
         self.assertEqual(final["scope_paths"], [".github/workflows/*", "README.rst"])
         self.assertTrue(final["scope_coverage_complete"])
         self.assertIsNone(final["pending_human_action"])
-        self.assertEqual(len(out.report["provision_requests"]), 1)
-        self.assertEqual(final["active_operation_id"],
-                         out.report["provision_requests"][0]["operation_id"])
+        self.assertEqual(out.report["provisioning"], [])
+        self.assertIsNone(final["active_operation_id"])
         self.assertTrue(any(item.get("ignored") == "superseded publication artifact"
                             for item in out.report["publications"]))
-        self.assertEqual(out.report["requested_effects"], [])
+        self.assertEqual([e["task"] for e in out.report["requested_effects"]],
+                         ["development_patch"])
         kinds = [r["kind"] for k, r in out.staged if k == "events"]
         self.assertIn("admit_development", kinds)
-        self.assertIn("start_operation", kinds)
+        self.assertEqual(kinds[-1], "request_patch")
+        self.assertNotIn("start_operation", kinds)
 
     def test_refresh_plan_returns_to_existing_pr_and_requires_worker_pass(self):
         import commands
@@ -1024,7 +1054,7 @@ class TestTick(unittest.TestCase):
         # `request_patch` asks for a patch against the refreshed plan.
         self.assertEqual(out.report["controller"]["selected"][0]["task"], "development_patch")
         self.assertIn(evidence["evidence_id"], out.report["requested_effects"][0]["reason_ids"])
-        self.assertEqual(out.report["provision_requests"], [])
+        self.assertEqual(out.report["provisioning"], [])
 
     def test_planning_can_park_without_human_gate(self):
         import reconcile
@@ -1047,7 +1077,7 @@ class TestTick(unittest.TestCase):
         self.assertEqual((final["phase"], final["activity"], final["active_task"], final["revision"]),
                          ("parked", "idle", None, 0))
         self.assertIn("No concrete upstream patch", final["parked_reason"])
-        self.assertEqual(out.report["provision_requests"], [])
+        self.assertEqual(out.report["provisioning"], [])
 
     def test_command_resolves_contribution_from_issue(self):
         rec = contribution(activity="waiting_ci")
@@ -1076,24 +1106,39 @@ class TestTick(unittest.TestCase):
         kinds = [k for k, _ in res.staged]
         self.assertIn("contributions", kinds)
         self.assertIn("projects", kinds)
-        # Planning begins in the tick that accepts the request, and its task
-        # is requested in the next one; it needs no write admission.
+        # Provisioning begins in the tick that accepts the request; the fork
+        # is created by a later pass, and the planning task is requested once
+        # its outcome is folded. It needs no write admission.
         begun = [r for k, r in res.staged if k == "contributions"][-1]
-        self.assertEqual((begun["phase"], begun["activity"]), ("planning", "idle"))
+        self.assertEqual((begun["phase"], begun["activity"]), ("queued", "provisioning"))
+        self.assertIsNone(begun["fork"])
         self.assertEqual(res.requested_effects, [])
+        snapshots = {"example/proj": {"repository_id": 99, "base_ref": "main",
+                                      "base_sha": "a" * 40}}
+        waiting = controller.tick(contributions={begun["contribution_id"]: begun}, operations={},
+                                  consumed={}, projects={}, policy=policy(),
+                                  inputs=controller.Inputs(now=T, upstream_snapshots=snapshots))
+        self.assertEqual(waiting.requested_effects, [])
+        self.assertEqual([r for k, r in waiting.staged if k == "contributions"], [])
         later = controller.tick(contributions={begun["contribution_id"]: begun}, operations={},
                                 consumed={}, projects={}, policy=policy(),
-                                inputs=controller.Inputs(now=T, upstream_snapshots={
-                                    "example/proj": {"repository_id": 99, "base_ref": "main",
-                                                     "base_sha": "a" * 40}}))
+                                inputs=controller.Inputs(
+                                    now=T, upstream_snapshots=snapshots,
+                                    provisions={begun["contribution_id"]: provisioned(begun)}))
+        self.assertEqual([e["kind"] for k, e in later.staged if k == "events"],
+                         ["provision_fork", "dispatch_planning"])
+        final = [r for k, r in later.staged if k == "contributions"][-1]
+        self.assertEqual(final["fork"], {
+            "repository_id": 2, "name": "riseproject-upstreaming/proj",
+            "head_ref": "riscv64-dev", "head_sha": "a" * 40, "pr_number": None})
         self.assertEqual(later.requested_effects[0]["task"], "planning")
 
     def test_task_waits_for_a_bound_upstream_identity(self):
-        # Every row that allocates a task is guarded by the bound upstream
-        # identity and base: planning begins in the tick that accepts the
-        # request, whatever the upstream; without a snapshot no task is
-        # requested and the record is deferred with that guard; a later tick
-        # binds them and requests it.
+        # Every row that leaves `queued.idle` towards planning is guarded by
+        # the bound upstream identity and base: without a snapshot the request
+        # stays in `queued.idle` and is deferred with that guard; a later tick
+        # binds them and begins provisioning, and the planning task is
+        # requested once the fork is read back.
         from tests.test_commands_intake import issue
         res = controller.tick(contributions={}, operations={}, consumed={}, projects={},
                               policy=policy(), inputs=controller.Inputs(
@@ -1101,11 +1146,11 @@ class TestTick(unittest.TestCase):
         self.assertEqual(res.requested_effects, [])
         why = [d["why"] for d in res.report["deferred"] if d["contribution"] == "example--proj/12"]
         self.assertEqual(len(why), 1)
-        self.assertIn("planning began in this tick", why[0])
-        begun = [r for k, r in res.staged if k == "contributions"][-1]
-        self.assertEqual((begun["phase"], begun["activity"], begun["active_task"]),
-                         ("planning", "idle", None))
-        waiting = controller.tick(contributions={begun["contribution_id"]: begun}, operations={},
+        self.assertIn("upstream identity and base not bound", why[0])
+        queued = [r for k, r in res.staged if k == "contributions"][-1]
+        self.assertEqual((queued["phase"], queued["activity"], queued["active_task"]),
+                         ("queued", "idle", None))
+        waiting = controller.tick(contributions={queued["contribution_id"]: queued}, operations={},
                                   consumed={}, projects={}, policy=policy(),
                                   inputs=controller.Inputs(now=T))
         self.assertEqual(waiting.requested_effects, [])
@@ -1113,12 +1158,20 @@ class TestTick(unittest.TestCase):
                if d["contribution"] == "example--proj/12"]
         self.assertEqual(len(why), 1)
         self.assertIn("upstream identity and base not bound", why[0])
-        again = controller.tick(contributions={begun["contribution_id"]: begun}, operations={},
-                                consumed={}, projects={}, policy=policy(), inputs=controller.Inputs(
-                                    now=T, upstream_snapshots={"example/proj": {
-                                        "repository_id": 99, "base_ref": "main",
-                                        "base_sha": "a" * 40}}))
-        self.assertEqual(len(again.requested_effects), 1)
+        snapshots = {"example/proj": {"repository_id": 99, "base_ref": "main",
+                                      "base_sha": "a" * 40}}
+        again = controller.tick(contributions={queued["contribution_id"]: queued}, operations={},
+                                consumed={}, projects={}, policy=policy(),
+                                inputs=controller.Inputs(now=T, upstream_snapshots=snapshots))
+        begun = [r for k, r in again.staged if k == "contributions"][-1]
+        self.assertEqual((begun["phase"], begun["activity"]), ("queued", "provisioning"))
+        self.assertEqual(again.requested_effects, [])
+        planned = controller.tick(contributions={begun["contribution_id"]: begun}, operations={},
+                                  consumed={}, projects={}, policy=policy(),
+                                  inputs=controller.Inputs(
+                                      now=T, upstream_snapshots=snapshots,
+                                      provisions={begun["contribution_id"]: provisioned(begun)}))
+        self.assertEqual([e["task"] for e in planned.requested_effects], ["planning"])
 
 
 class TestRefreshFromParkedBindsIdentity(unittest.TestCase):
@@ -1146,25 +1199,35 @@ class TestRefreshFromParkedBindsIdentity(unittest.TestCase):
         return [r for k, r in res.staged if k == "contributions"][-1]
 
     def next_tick(self, rec, snapshots):
-        """The tick after the restart: planning has begun and its task is
-        allocated."""
+        """The tick after the restart, with the outcome of the provisioning
+        pass when provisioning has begun: the fork is read back and the
+        planning task is allocated."""
+        provisions = {rec["contribution_id"]: provisioned(rec)} \
+            if engine.state_key(rec) == "queued.provisioning" else {}
         return controller.tick(
             contributions={rec["contribution_id"]: rec}, operations={}, consumed={}, projects={},
-            policy=policy(), inputs=controller.Inputs(now=T, upstream_snapshots=snapshots))
+            policy=policy(), inputs=controller.Inputs(now=T, upstream_snapshots=snapshots,
+                                                      provisions=provisions))
 
-    def test_refresh_begins_planning_with_identity_and_requests_it_in_the_next_tick(self):
+    def test_refresh_begins_provisioning_with_identity_and_plans_once_the_fork_is_read(self):
         res = self.tick(self.parked(), {"example/proj": dict(self.SNAPSHOT)})
         self.assertEqual(res.report["commands"][0]["result"], "accepted")
         self.assertEqual([e["kind"] for k, e in res.staged if k == "events"],
-                         ["restart_generation", "begin_planning"])
+                         ["restart_generation", "begin_provisioning"])
         begun = self.final(res)
         self.assertEqual((begun["phase"], begun["activity"], begun["generation"]),
-                         ("planning", "idle", 2))
+                         ("queued", "provisioning", 2))
         self.assertEqual(res.requested_effects, [])
         res = self.next_tick(begun, {"example/proj": dict(self.SNAPSHOT)})
         self.assertEqual([e["kind"] for k, e in res.staged if k == "events"],
-                         ["dispatch_planning"])
+                         ["provision_fork", "dispatch_planning"])
         final = self.final(res)
+        # The restart cleared the fork; the new generation names the fork
+        # that was read back, at the bound base commit.
+        self.assertIsNone(begun["fork"])
+        self.assertEqual(final["fork"], {
+            "repository_id": 2, "name": "riseproject-upstreaming/proj",
+            "head_ref": "riscv64-dev", "head_sha": SHA_B, "pr_number": None})
         self.assertEqual((final["phase"], final["activity"], final["generation"]),
                          ("planning", "agent_running", 2))
         self.assertEqual(final["upstream"], {"repository_id": 1, "full_name": "example/proj",
@@ -1180,19 +1243,24 @@ class TestRefreshFromParkedBindsIdentity(unittest.TestCase):
                 res = self.tick(self.parked(), snapshots)
                 self.assertEqual(res.report["commands"][0]["result"], "accepted")
                 final = self.final(res)
-                self.assertEqual((final["phase"], final["activity"]), ("planning", "idle"))
+                self.assertEqual((final["phase"], final["activity"]), ("queued", "idle"))
                 self.assertIsNone(final["active_task"])
                 self.assertEqual(final["upstream"]["repository_id"], None)
                 self.assertEqual(res.requested_effects, [])
                 self.assertTrue(any(d["contribution"] == final["contribution_id"]
                                     for d in res.report["deferred"]))
-                # A later tick with the snapshot binds them and requests the task.
+                # A later tick with the snapshot binds them and begins
+                # provisioning; the task is requested once the fork is read.
                 later = controller.tick(
                     contributions={final["contribution_id"]: final}, operations={}, consumed={},
                     projects={}, policy=policy(), inputs=controller.Inputs(
                         now=T, upstream_snapshots={"example/proj": dict(self.SNAPSHOT)}))
-                self.assertEqual(len(later.requested_effects), 1)
-                self.assertEqual(self.final(later)["upstream"]["base_sha"], SHA_B)
+                self.assertEqual(later.requested_effects, [])
+                begun = self.final(later)
+                self.assertEqual(engine.state_key(begun), "queued.provisioning")
+                self.assertEqual(begun["upstream"]["base_sha"], SHA_B)
+                planned = self.next_tick(begun, {"example/proj": dict(self.SNAPSHOT)})
+                self.assertEqual([e["task"] for e in planned.requested_effects], ["planning"])
 
     def test_a_parked_record_is_not_bound_or_paused_without_a_restart(self):
         rec = self.parked()
@@ -1297,9 +1365,9 @@ class TestRefreshFromParkedBindsIdentity(unittest.TestCase):
         final = self.final(res)
         self.assertEqual(final["upstream"], {"repository_id": 1, "full_name": "example/proj",
                                              "base_ref": "release-2", "base_sha": SHA_B})
-        self.assertEqual(engine.state_key(final), "planning.idle")
+        self.assertEqual(engine.state_key(final), "queued.provisioning")
         res = self.next_tick(final, {"example/proj": snapshot})
-        self.assertEqual(self.final(res)["activity"], "agent_running")
+        self.assertEqual(engine.state_key(self.final(res)), "planning.agent_running")
         self.assertEqual(len(res.requested_effects), 1)
         # A snapshot of another branch binds nothing: the record waits.
         res = self.tick(rec, {"example/proj": dict(self.SNAPSHOT)})
@@ -1402,10 +1470,21 @@ class TestBaseBranchUnavailable(unittest.TestCase):
         rec.update(over)
         return rec
 
+    def provisioning(self, **over):
+        """A bound request whose provisioning began: it waits in
+        `queued.provisioning` for its fork, where the same base-branch rows
+        apply as in `queued.idle`."""
+        return self.queued(activity="provisioning",
+                           upstream={"repository_id": 1, "full_name": "example/proj",
+                                     "base_ref": "main", "base_sha": SHA_C}, **over)
+
     def idle(self, **over):
-        """A request whose planning began: it waits in `planning.idle` for its
-        task, where the same base-branch rows apply as in `queued.idle`."""
-        return self.queued(phase="planning", **over)
+        """A request whose fork exists: it waits in `planning.idle` for its
+        task, where the base-branch rows lead to the wait of planning."""
+        rec = contribution(phase="planning", activity="idle", plan_evidence_id=None,
+                           admission_class=None)
+        rec.update(over)
+        return rec
 
     def reviewing(self, activity="fix_needed", **over):
         """A record in upstream review on `master`, its PR open."""
@@ -1432,13 +1511,17 @@ class TestBaseBranchUnavailable(unittest.TestCase):
         pr.update(over)
         return pr
 
-    def tick(self, rec, snapshot, comments=(), consumed=None, now=T):
+    def tick(self, rec, snapshot, comments=(), consumed=None, now=T, provision=False):
+        """One tick; with ``provision``, the provisioning pass of this run
+        created the fork of ``rec`` and it is read back."""
         return controller.tick(
             contributions={rec["contribution_id"]: rec}, operations={},
             consumed={} if consumed is None else consumed, projects={}, policy=policy(),
             inputs=controller.Inputs(now=now, comments=list(comments),
                                      upstream_snapshots={"example/proj": snapshot}
-                                     if snapshot is not None else {}))
+                                     if snapshot is not None else {},
+                                     provisions={rec["contribution_id"]: provisioned(rec)}
+                                     if provision else {}))
 
     def final(self, res, rec):
         staged = [r for k, r in res.staged if k == "contributions"]
@@ -1545,12 +1628,27 @@ class TestBaseBranchUnavailable(unittest.TestCase):
 
     # The controller
 
-    def test_a_missing_branch_waits_for_a_human_in_planning_at_once(self):
+    def test_a_missing_branch_waits_for_a_human_at_once_in_the_wait_of_the_phase(self):
+        # Before the fork exists the wait is `queued.waiting_human`; once it
+        # exists, the wait of planning.
+        for rec, target in ((self.provisioning(), "queued.waiting_human"),
+                            (self.idle(), "planning.waiting_human")):
+            with self.subTest(state=engine.state_key(rec)):
+                res = self.tick(rec, dict(self.MISSING))
+                final = self.final(res, rec)
+                self.assertEqual(engine.state_key(final), target)
+                self.assertEqual(final["pending_human_action"]["kind"],
+                                 "base_branch_unavailable")
+                self.assertEqual(final["fork"], rec["fork"])
+                self.assertEqual([e["kind"] for e in self.events(res)], ["require_base_branch"])
+                self.assertEqual(res.requested_effects, [])
+
+    def test_a_missing_branch_waits_for_a_human_before_planning_at_once(self):
         import status_ledger
         rec = self.queued()
         res = self.tick(rec, dict(self.MISSING))
         final = self.final(res, rec)
-        self.assertEqual(engine.state_key(final), "planning.waiting_human")
+        self.assertEqual(engine.state_key(final), "queued.waiting_human")
         self.assertEqual(final["pending_human_action"]["kind"], "base_branch_unavailable")
         self.assertIsNone(final["pending_human_action"]["counter"])
         self.assertEqual(final["revision"], rec["revision"])
@@ -1563,7 +1661,7 @@ class TestBaseBranchUnavailable(unittest.TestCase):
                          [{"contribution": rec["contribution_id"],
                            "why": "source verification unavailable"}])
         self.assertTrue(status_ledger.notifies(dict(event, sequence=1), "queued.idle",
-                                               "planning.waiting_human"))
+                                               "queued.waiting_human"))
         text = self.render(event, final)
         self.assertIn("Cause: the upstream says the base branch `main` does not exist.", text)
         self.assertNotIn("pending_human_action.counter", text)
@@ -1668,7 +1766,7 @@ class TestBaseBranchUnavailable(unittest.TestCase):
             for b in range(burst + 1):
                 res = self.tick(rec, dict(self.TRANSIENT), now=at + timedelta(seconds=15 * b))
                 rec = self.final(res, rec)
-                if engine.state_key(rec) == "planning.waiting_human":
+                if engine.state_key(rec) == "queued.waiting_human":
                     return at + timedelta(seconds=15 * b), rec
                 if b:
                     self.assertEqual(res.staged, [], (at, b))
@@ -1770,14 +1868,14 @@ class TestBaseBranchUnavailable(unittest.TestCase):
             with self.subTest(cause):
                 res = self.tick(rec, snapshot)
                 final = self.final(res, rec)
-                self.assertEqual(engine.state_key(final), "planning.waiting_human")
+                self.assertEqual(engine.state_key(final), "queued.waiting_human")
                 self.assertEqual((final["pending_human_action"]["kind"],
                                   final["pending_human_action"]["counter"]),
                                  ("upstream_unavailable", counter))
                 [event] = self.events(res)
                 self.assertEqual(event["kind"], verb)
                 self.assertTrue(status_ledger.notifies(dict(event, sequence=1), "queued.idle",
-                                                       "planning.waiting_human"))
+                                                       "queued.waiting_human"))
                 text = self.render(event, final)
                 self.assertIn(cause, text)
                 self.assertIn(guidance, text)
@@ -1785,11 +1883,12 @@ class TestBaseBranchUnavailable(unittest.TestCase):
                 self.assertIn("park, then abandon", text)
                 self.assertNotIn("branch=", text)
                 self.assertNotIn("base branch", text.split("Cause:", 1)[1].split("[Workflow", 1)[0])
-                # Its resume continues once the repository is read again.
+                # Its resume continues once the repository is read again:
+                # the request is bound and its provisioning begins.
                 again = self.tick(final, dict(self.SNAPSHOT), self.resume(final))
                 self.assertEqual(again.report["commands"][0]["result"], "accepted")
                 self.assertEqual(engine.state_key(self.final(again, final)),
-                                 "planning.agent_running")
+                                 "queued.provisioning")
 
     def test_a_read_starts_the_count_again(self):
         rec = self.queued()
@@ -1803,7 +1902,9 @@ class TestBaseBranchUnavailable(unittest.TestCase):
         for key in engine.SOURCE_READ_FIELDS:
             self.assertNotIn(key, final["budget"])
         self.assertEqual(final["upstream"]["base_sha"], SHA_B)
-        self.assertEqual(len(res.requested_effects), 1)
+        # Bound again, the request begins its provisioning.
+        self.assertEqual(engine.state_key(final), "queued.provisioning")
+        self.assertEqual(res.requested_effects, [])
 
     def test_a_snapshot_of_another_branch_never_escalates(self):
         rec = self.idle(upstream={"repository_id": None, "full_name": "example/proj",
@@ -1828,18 +1929,32 @@ class TestBaseBranchUnavailable(unittest.TestCase):
         return [{"issue_number": 12, "comment": comment(
             f"/upstreaming resume revision={rec['revision']} reason=restored", cid=cid)}]
 
-    def test_a_resume_once_the_branch_exists_allocates_the_task(self):
+    def test_a_resume_once_the_branch_exists_begins_provisioning(self):
         rec = self.final(self.tick(self.queued(), dict(self.MISSING)), self.queued())
+        res = self.tick(rec, dict(self.SNAPSHOT), self.resume(rec))
+        self.assertEqual(res.report["commands"][0]["result"], "accepted")
+        final = self.final(res, rec)
+        self.assertEqual(engine.state_key(final), "queued.provisioning")
+        self.assertIsNone(final["pending_human_action"])
+        self.assertEqual(final["upstream"]["base_sha"], SHA_B)
+        self.assertEqual(res.requested_effects, [])
+        # The task is allocated once the fork is read back.
+        res = self.tick(final, dict(self.SNAPSHOT), provision=True)
+        self.assertEqual(engine.state_key(self.final(res, final)), "planning.agent_running")
+        self.assertEqual([e["task"] for e in res.requested_effects], ["planning"])
+
+    def test_a_resume_in_planning_once_the_branch_exists_allocates_the_task(self):
+        rec = self.final(self.tick(self.idle(), dict(self.MISSING)), self.idle())
+        self.assertEqual(engine.state_key(rec), "planning.waiting_human")
         res = self.tick(rec, dict(self.SNAPSHOT), self.resume(rec))
         self.assertEqual(res.report["commands"][0]["result"], "accepted")
         final = self.final(res, rec)
         self.assertEqual(engine.state_key(final), "planning.agent_running")
         self.assertIsNone(final["pending_human_action"])
-        self.assertEqual(final["upstream"]["base_sha"], SHA_B)
         self.assertEqual(len(res.requested_effects), 1)
 
     def test_the_resume_of_every_phase_leaves_the_wait(self):
-        cases = (("provisioning.waiting_human", "resume_provisioning", "provisioning.idle",
+        cases = (("queued.waiting_human", "resume_provisioning", "queued.idle",
                   {"fork": None}),
                  ("development.waiting_human", "resume_development", "development.fix_needed", {}),
                  ("handoff.waiting_human", "resume_submission_review", "handoff.review_due", {}),
@@ -1885,10 +2000,10 @@ class TestBaseBranchUnavailable(unittest.TestCase):
         res = self.tick(rec, dict(self.MISSING), self.resume(rec))
         self.assertEqual(res.report["commands"][0]["result"], "accepted")
         final = self.final(res, rec)
-        self.assertEqual(engine.state_key(final), "planning.waiting_human")
+        self.assertEqual(engine.state_key(final), "queued.waiting_human")
         self.assertEqual(final["revision"], rec["revision"] + 1)
         self.assertEqual([e["kind"] for e in self.events(res)],
-                         ["resume_planning", "require_base_branch"])
+                         ["resume_provisioning", "require_base_branch"])
 
     def test_a_resume_after_the_bound_starts_the_count_again(self):
         rec = self.queued()
@@ -1901,10 +2016,10 @@ class TestBaseBranchUnavailable(unittest.TestCase):
         self.assertEqual(final["budget"]["source_unavailable"], 0)
         # The read of this tick already started the count again, before the
         # resume restarts the counter its wait names.
-        resumed = [e for e in self.events(res) if e["kind"] == "resume_planning"]
+        resumed = [e for e in self.events(res) if e["kind"] == "resume_provisioning"]
         self.assertEqual(resumed[0]["details"]["restarted"],
                          {"counter": "source_reads", "count": 0})
-        self.assertEqual(engine.state_key(final), "planning.agent_running")
+        self.assertEqual(engine.state_key(final), "queued.provisioning")
 
     def test_a_restart_from_parked_on_another_branch(self):
         rec = contribution(phase="parked", activity="idle", parked_reason="base branch renamed",
@@ -1916,10 +2031,11 @@ class TestBaseBranchUnavailable(unittest.TestCase):
         final = self.final(res, rec)
         self.assertEqual(final["upstream"], {"repository_id": 1, "full_name": "example/proj",
                                              "base_ref": "trunk", "base_sha": SHA_B})
-        # Planning begins in that tick; its task is requested in the next one.
-        self.assertEqual(engine.state_key(final), "planning.idle")
+        # Provisioning begins in that tick; the planning task is requested
+        # once the fork is read back.
+        self.assertEqual(engine.state_key(final), "queued.provisioning")
         self.assertEqual(res.requested_effects, [])
-        res = self.tick(final, dict(self.SNAPSHOT, base_ref="trunk"))
+        res = self.tick(final, dict(self.SNAPSHOT, base_ref="trunk"), provision=True)
         self.assertEqual(len(res.requested_effects), 1)
         for body, cid in (("/upstreaming refresh revision=4 branch=a..b reason=r", 65),):
             with self.subTest(body=body):
@@ -2172,7 +2288,7 @@ class TestBaseBranchUnavailable(unittest.TestCase):
     def test_a_wait_failed_reads_caused_ends_once_the_upstream_is_read(self):
         import status_ledger
         cases = (("planning.waiting_human", "planning.idle", {}),
-                 ("provisioning.waiting_human", "provisioning.idle", {"fork": None}),
+                 ("queued.waiting_human", "queued.idle", {"fork": None}),
                  ("development.waiting_human", "development.fix_needed", {}),
                  ("handoff.waiting_human", "handoff.review_due", {}),
                  ("upstream_review.waiting_human", "upstream_review.fix_needed",
@@ -2303,7 +2419,7 @@ class TestBaseBranchUnavailable(unittest.TestCase):
         # Without an id from GitHub, nothing is bound and the wait stays
         # until a human resumes it; its entry says so.
         unknown = self.final(self.tick(rec, dict(self.MOVED, renamed_repository_id=None)), rec)
-        self.assertEqual(engine.state_key(unknown), "planning.waiting_human")
+        self.assertEqual(engine.state_key(unknown), "queued.waiting_human")
         self.assertIsNone(unknown["upstream"]["repository_id"])
         [event] = self.events(self.tick(rec, dict(self.MOVED, renamed_repository_id=None)))
         self.assertIn("does not continue on its own", self.render(event, unknown))
@@ -2318,7 +2434,14 @@ class TestBaseBranchUnavailable(unittest.TestCase):
                                   "resume continues"}, res.report["deferred"])
         res = self.tick(unknown, dict(self.SNAPSHOT), self.resume(unknown))
         self.assertEqual(res.report["commands"][0]["result"], "accepted")
-        self.assertEqual(engine.state_key(self.final(res, unknown)), "planning.idle")
+        resumed = self.final(res, unknown)
+        self.assertEqual(engine.state_key(resumed), "queued.idle")
+        # The next read binds the request, and its provisioning begins.
+        res = self.tick(resumed, dict(self.SNAPSHOT))
+        begun = self.final(res, resumed)
+        self.assertEqual(engine.state_key(begun), "queued.provisioning")
+        self.assertEqual((begun["upstream"]["repository_id"], begun["upstream"]["base_sha"]),
+                         (1, SHA_B))
 
     def test_a_renamed_repository_back_without_its_branch_waits_for_the_branch(self):
         import status_ledger
@@ -2422,7 +2545,7 @@ class TestBaseBranchUnavailable(unittest.TestCase):
         failed = collect.upstream_snapshots(self.Api(fail="HTTP 503"), [rec], [],
                                             policy())["example/proj"]
         wait = self.final(self.tick(rec, failed), rec)
-        self.assertEqual(engine.state_key(wait), "planning.waiting_human")
+        self.assertEqual(engine.state_key(wait), "queued.waiting_human")
         self.assertEqual(wait["pending_human_action"]["counter"], "source_reads")
         self.assertEqual(wait["upstream"], rec["upstream"])
         api = self.Api()
@@ -2430,7 +2553,7 @@ class TestBaseBranchUnavailable(unittest.TestCase):
         self.assertTrue(api.paths)
         res = self.tick(wait, snapshot, now=T + timedelta(minutes=1))
         [event] = [e for e in self.events(res) if e["kind"] == "resume_upstream_read"]
-        self.assertEqual(event["details"]["to_state"], "planning.idle")
+        self.assertEqual(event["details"]["to_state"], "queued.idle")
         final = self.final(res, wait)
         self.assertIsNone(final["pending_human_action"])
         self.assertEqual(final["upstream"], dict(rec["upstream"], repository_id=1,

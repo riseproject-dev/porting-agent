@@ -157,8 +157,6 @@ def running(phase):
     task = "planning" if phase == "planning" else "development_repair"
     record = contribution(phase=phase, activity="agent_running", plan_evidence_id="plan-1",
                           scope_paths=["a"], scope_coverage_complete=True)
-    if phase == "planning":
-        record["fork"] = None
     if phase == "upstream_review":
         record["upstream_pr"] = copy.deepcopy(UPSTREAM_PR)
     record["active_task"] = dict(WORK, task=task, dedupe_key=f"example--proj/12@0:{task}")
@@ -297,22 +295,22 @@ class TestResultAfterTheWorkWasStopped(unittest.TestCase):
                                   result=name):
                     self.assert_recorded_only(rec, name)
 
-        idle = contribution(phase="planning", activity="idle", fork=None)
+        idle = contribution(phase="planning", activity="idle")
         for name in RESULTS:
             with self.subTest(state="planning.idle", result=name):
                 self.assert_recorded_before_new_task(idle, name)
 
     def assert_recorded_before_planning_begins(self, record, name):
-        """A request in `queued.idle` begins its planning in the tick that
-        records the Result, in a commit of its own, and requests no task in
-        it. Nothing of the Result reaches the record."""
+        """A request in `queued.idle` begins its provisioning in the tick
+        that records the Result, in a commit of its own, and requests no task
+        in it. Nothing of the Result reaches the record."""
         output = tick(record, [publication(record, name)])
         after = final(output, record)
         self.assertEqual([e["kind"] for e in events(output)],
-                         ["record_late_effect", "begin_planning"])
-        self.assertEqual(engine.state_key(after), "planning.idle")
+                         ["record_late_effect", "begin_provisioning"])
+        self.assertEqual(engine.state_key(after), "queued.provisioning")
         self.assertEqual(output.report["requested_effects"], [])
-        self.assertEqual(dict(after, phase="queued", processed_results=[]),
+        self.assertEqual(dict(after, activity="idle", processed_results=[]),
                          dict(record, processed_results=[], updated_at=after["updated_at"]))
         self.assertEqual(after["processed_results"], [999])
 
@@ -492,7 +490,7 @@ class TestNoReachableRecordStopsTheTick(unittest.TestCase):
             phase, activity = state.split(".")
             record = contribution(phase=phase, activity=activity, plan_evidence_id="plan-1",
                                   scope_paths=["a"], scope_coverage_complete=True)
-            if phase in ("queued", "planning", "provisioning"):
+            if phase == "queued":
                 record["fork"] = None
             if phase in ("upstream_review", "release_wait", "released"):
                 record["upstream_pr"] = copy.deepcopy(UPSTREAM_PR)

@@ -5,17 +5,13 @@
 import copy
 import json
 import unittest
-from datetime import datetime
 from pathlib import Path
 
 import yaml
 
-import capacity
-import controller
-import engine
 import fork_push
+import provisioning
 import publisher
-from tests.helpers import policy
 
 ROOT = Path(__file__).parents[1]
 WORKFLOWS = ROOT / ".github/workflows"
@@ -44,72 +40,21 @@ def fixtures():
     return record, operation, recovery, project
 
 
-class TestDurableProvisioningLaunch(unittest.TestCase):
-    def tick(self, record, operation, recovery, project):
-        issue = {
-            "id": record["tracking_issue"]["id"],
-            "number": 1,
-            "title": "[upstreaming] ciso8601 riscv64 wheel support",
-            "body": record["tracking_issue"]["description"],
-            "labels": [{"name": "upstreaming-request"}],
-        }
-        return controller.tick(
-            contributions={"c": record},
-            operations={
-                operation["operation_id"]: operation,
-                recovery["operation_id"]: recovery,
-            },
-            consumed={},
-            projects={project["project_id"]: project},
-            policy=policy(read_only=False),
-            inputs=controller.Inputs(
-                now=datetime.fromisoformat(NOW),
-                pressure=capacity.Pressure(ok=True),
-                tracking_issues={1: issue},
-            ),
-        )
-
-    def test_existing_planned_operation_is_launched_without_replanning(self):
-        record, operation, recovery, project = fixtures()
-        # The record waits in `provisioning.idle` with the planned operation,
-        # which the table's row then launches.
-        self.assertEqual(engine.state_key(record), "provisioning.idle")
-        result = self.tick(record, operation, recovery, project)
-        self.assertEqual(
-            result.report["provision_requests"],
-            [{
-                "operation_id": operation["operation_id"],
-                "contribution_id": record["contribution_id"],
-                "fork": operation["target"]["repository"],
-                "attempt": 1,
-            }],
-        )
-        staged = next(
-            value for kind, value in result.staged
-            if kind == "operations" and value["operation_id"] == operation["operation_id"]
-        )
-        self.assertEqual(staged["status"], "planned")
-        self.assertEqual(staged["external_ids"]["launch_attempts"], 1)
-        self.assertEqual(result.report["selected"], [])
-        self.assertIn("start_operation", [value["kind"] for kind, value in result.staged
-                                          if kind == "events"])
-
-
 class TestDestinationTokenBoundaries(unittest.TestCase):
     def test_provisioning_creation_and_one_fork_tokens_are_separate(self):
-        steps = workflow("provision.yml")["jobs"]["provision"]["steps"]
-        creator = next(step for step in steps if step.get("id") == "creator")
-        fork = next(step for step in steps if step.get("id") == "fork-token")
-        self.assertEqual(creator["with"]["owner"], "riseproject-upstreaming")
-        self.assertNotIn("repositories", creator["with"])
-        self.assertEqual(
-            creator["env"]["INPUT_PERMISSION-REPOSITORY-CREATION"], "write"
-        )
-        self.assertEqual(fork["with"]["repositories"], "${{ steps.create.outputs.fork_name }}")
-        self.assertEqual(fork["with"]["permission-administration"], "write")
-        self.assertEqual(fork["with"]["permission-actions"], "write")
-        self.assertEqual(fork["with"]["permission-contents"], "write")
-        self.assertEqual(fork["with"]["permission-workflows"], "write")
+        # The reconciler mints both itself: creation names no repository and
+        # writes to none, and only the fork token can administer the fork.
+        self.assertEqual(provisioning.CREATION_PERMISSIONS,
+                         {"contents": "read", "repository_creation": "write"})
+        self.assertEqual(provisioning.FORK_PERMISSIONS,
+                         {"contents": "write", "workflows": "write", "actions": "write",
+                          "administration": "write"})
+        for job in workflow("controller.yml")["jobs"].values():
+            for step in job.get("steps", []):
+                text = str(step.get("env", {})) + str(step.get("with", {}))
+                self.assertNotIn("secrets.GITHUB_TOKEN", text, step.get("name"))
+                if "RISEPROJECT_UPSTREAMING_APP" in text:
+                    self.assertNotIn("github.token", text, step.get("name"))
 
     def test_worker_model_boundary_has_no_destination_secret(self):
         worker = source("worker")
@@ -236,21 +181,23 @@ class TestPublicationAndPRContracts(unittest.TestCase):
         self.assertEqual(dev["concurrency"]["group"], "porting-fork-writer-${{ inputs.fork }}")
         create_text = str(dev["jobs"]["create"])
         self.assertIn("python -m dev_pr", create_text)
-        for name in ("provision.yml", "dev-pr.yml"):
-            continuation = workflow(name)["jobs"]["continuation"]
-            self.assertEqual(continuation["if"], "always()")
-            self.assertIn("gh workflow run controller.yml", str(continuation))
+        self.assertFalse((WORKFLOWS / "provision.yml").exists())
+        continuation = dev["jobs"]["continuation"]
+        self.assertEqual(continuation["if"], "always()")
+        self.assertIn("gh workflow run controller.yml", str(continuation))
 
     def test_controller_collects_receipts_and_launches_only_durable_requests(self):
         text = (WORKFLOWS / "controller.yml").read_text()
         for required in (
-            "porting-provisioning",
             "porting-development-pr",
-            "provision_requests",
             "dev_pr_requests",
         ):
             self.assertIn(required, text)
-        self.assertIn("gh workflow run provision.yml", text)
+        # The fork is provisioned by the controller itself: nothing of it is
+        # launched, and it leaves no receipt to collect.
+        for removed in ("porting-provisioning", "provision_requests", "provision.yml",
+                        "provision-runs", "Fork Provisioning"):
+            self.assertNotIn(removed, text)
         self.assertNotIn("publish-retry", text)
         self.assertIn("gh workflow run dev-pr.yml", text)
         self.assertNotIn("proposal_publications", text)

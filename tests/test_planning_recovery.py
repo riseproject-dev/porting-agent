@@ -119,12 +119,14 @@ class TestPlanningRecordRecovery(unittest.TestCase):
         final = [record for kind, record in output.staged if kind == "contributions"][-1]
         self.assertEqual(plan["contribution_id"], "closeio--ciso8601/1")
         self.assertEqual(final["plan_evidence_id"], plan["evidence_id"])
-        # The plan admits development: the fork is provisioned first
-        # (without capacity, no launch yet), and no patch task is requested.
-        self.assertEqual((final["phase"], final["activity"]), ("provisioning", "idle"))
+        # The plan admits development on the fork the record names since
+        # before planning: a patch is due, and without capacity no patch
+        # task is requested yet.
+        self.assertEqual((final["phase"], final["activity"]), ("development", "fix_needed"))
+        self.assertEqual(final["fork"], contribution["fork"])
         self.assertIsNone(final["active_task"])
         self.assertEqual(output.report["controller"]["selected"], [])
-        self.assertEqual(output.report["provision_requests"], [])
+        self.assertEqual(output.report["provisioning"], [])
 
     def test_wrong_run_task_result_or_plan_fails_closed(self):
         with tempfile.TemporaryDirectory() as temporary:

@@ -1,6 +1,9 @@
 # SPDX-FileCopyrightText: 2026 The RISE Project
 # SPDX-License-Identifier: MIT
-# Trusted lifecycle reconciliation. No model or destination credential is used.
+# Trusted lifecycle reconciliation. No model credential is used. The
+# reconcile job also creates the fork and the development branch of a request
+# before its planning, with two tokens of the fork organization's App: one
+# that can only create a repository there, and one restricted to the one fork.
 name: Controller
 
 on:
@@ -28,7 +31,6 @@ on:
       - Planner
       - Worker
       - Reproduction Image
-      - Fork Provisioning
       - Development PR
       - Handoff
     types: [completed]
@@ -104,10 +106,106 @@ jobs:
     steps:
       - run: echo "event accepted for reconciliation"
 
-  reconcile:
+  # The migrations of `.state` (docs/state-machine/engine.md, "The migration
+  # job"), before anything reads the state. When one rewrote a file, or a
+  # one-shot migration ran, this job publishes one commit on `main`, with the
+  # state written and the removal of the one-shot migrations that ran, and
+  # launches the controller again, which then reads the migrated state, and
+  # the reconcile job is skipped.
+  # It shares the concurrency group of the reconcile job, so it never commits
+  # while a reconciliation of another run is in progress.
+  migrate:
     needs: filter
     runs-on: ubuntu-latest
-    timeout-minutes: 15
+    timeout-minutes: 5
+    concurrency:
+      group: porting-agent-controller
+      cancel-in-progress: false
+    environment: state
+    permissions:
+      contents: read
+    outputs:
+      migrated: ${{ steps.migrate.outputs.migrated }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: main
+          persist-credentials: false
+          fetch-depth: 1
+      - uses: astral-sh/setup-uv@20cfd1bf945f4377ade1205e4dbc17946fc9a30d # v10.0.1
+        with:
+          enable-cache: false
+      - name: Is the policy read-only?
+        id: policy
+        run: echo "read_only=$(jq -r .read_only policy.json)" >> "$GITHUB_OUTPUT"
+      - name: Migrate the committed state
+        id: migrate
+        run: |
+          set -euo pipefail
+          uv run --locked python -m migrate | tee migrated.out
+          if [ -s migrated.out ]; then
+            echo "migrated=true" >> "$GITHUB_OUTPUT"
+            {
+              echo '## State migration'
+              echo '```'
+              cat migrated.out
+              echo '```'
+            } >> "$GITHUB_STEP_SUMMARY"
+          fi
+          rm -f migrated.out
+      - name: Mint a control-repository token for the state commit
+        id: migration-token
+        if: steps.policy.outputs.read_only == 'false' && steps.migrate.outputs.migrated == 'true'
+        uses: actions/create-github-app-token@64ab729a6294000f5aa4a4bc0b73d1f32bc45510 # v3.3.0
+        # Minted once: a failed mint fails the job, and the workflow token is
+        # never used in its place.
+        with:
+          client-id: ${{ vars.RISEPROJECT_APP_CLIENT_ID }}
+          private-key: ${{ secrets.RISEPROJECT_APP_PRIVATE_KEY }}
+          owner: riseproject-dev
+          repositories: porting-agent
+          permission-contents: write
+      - name: Publish the migration as one validated commit on main
+        if: steps.policy.outputs.read_only == 'false' && steps.migrate.outputs.migrated == 'true'
+        env:
+          GH_TOKEN: ${{ steps.migration-token.outputs.token }}
+          APP_SLUG: ${{ steps.migration-token.outputs.app-slug }}
+        run: |
+          set -euo pipefail
+          scripts/git_identity.sh
+          git remote set-url origin "https://x-access-token:${GH_TOKEN}@github.com/${GITHUB_REPOSITORY}.git"
+          uv run --locked python -m state_commit --migration \
+            --message "porting-agent: migrate state (run ${GITHUB_RUN_ID})" \
+            | tee state-commit.out
+          # state_commit prints a commit sha when it published.
+          tail -n 1 state-commit.out | grep -Eqx '[0-9a-f]{40}'
+      - name: Mint a token that launches the controller
+        uses: actions/create-github-app-token@64ab729a6294000f5aa4a4bc0b73d1f32bc45510 # v3.3.0
+        if: steps.policy.outputs.read_only == 'false' && steps.migrate.outputs.migrated == 'true'
+        id: launch-token
+        # Minted once: a failed mint fails the job, and the workflow token is
+        # never used in its place.
+        with:
+          client-id: ${{ vars.RISEPROJECT_APP_CLIENT_ID }}
+          private-key: ${{ secrets.RISEPROJECT_APP_PRIVATE_KEY }}
+          owner: riseproject-dev
+          repositories: porting-agent
+          permission-contents: read
+          permission-actions: write
+      - name: Launch the controller run that reads the migrated state
+        if: steps.policy.outputs.read_only == 'false' && steps.migrate.outputs.migrated == 'true'
+        env:
+          GH_TOKEN: ${{ steps.launch-token.outputs.token }}
+        run: gh workflow run controller.yml --repo "$GITHUB_REPOSITORY" --ref main
+
+  reconcile:
+    needs: migrate
+    # A run that migrated the state does not reconcile: the run it launched does.
+    if: needs.migrate.outputs.migrated != 'true'
+    runs-on: ubuntu-latest
+    # The reconcile step may wait up to 15 minutes for a fork it created to
+    # answer with its git data (`provisioning.FORK_WAIT_SECONDS`).
+    timeout-minutes: 30
     concurrency:
       group: porting-agent-controller
       cancel-in-progress: false
@@ -289,36 +387,6 @@ jobs:
           done
           # An inventory missing a run listing is not an inventory.
           [ "$listed" = true ] || rm -f publications/.inventory publications/.listed-at
-      - name: Observe the provisioning runs still in flight
-        env:
-          GH_TOKEN: ${{ steps.read-token.outputs.token || steps.read-token-retry.outputs.token }}
-        run: |
-          set -euo pipefail
-          # Read before the receipts: a run that completes in between is seen
-          # in flight or as a receipt, never as neither. The listing lags, so
-          # the collector of the receipts also adds a run it finds by its
-          # artifact and a direct read that has not completed. Without the list the
-          # controller holds a launched provisioning operation as possibly
-          # in flight.
-          if gh api "/repos/$GITHUB_REPOSITORY/actions/workflows/provision.yml/runs?branch=main&event=workflow_dispatch&per_page=100" \
-            --jq '[.workflow_runs[] | select(.status != "completed") | {id, status, title: .display_title}]' > provision-runs.tmp; then
-            mv provision-runs.tmp provision-runs.json
-          else
-            rm -f provision-runs.tmp provision-runs.json
-            echo "provisioning run inventory unavailable this tick" >&2
-          fi
-      - name: Collect trusted provisioning receipts
-        env:
-          GH_TOKEN: ${{ steps.read-token.outputs.token || steps.read-token-retry.outputs.token }}
-        run: |
-          set -euo pipefail
-          # A failure receipt has nothing to read back: only runs of the
-          # workflow on main that the controller dispatched are collected.
-          # Driven by the artifact index, each run confirmed by a direct
-          # read; a run with an artifact that has not completed is added to
-          # the in-flight inventory the previous step wrote.
-          scripts/collect_receipts.sh porting-provisioning provisions \
-            --in-flight provision-runs.json .github/workflows/provision.yml
       - name: Observe the development PR runs still in flight
         env:
           GH_TOKEN: ${{ steps.read-token.outputs.token || steps.read-token-retry.outputs.token }}
@@ -387,12 +455,18 @@ jobs:
           # A controller run a human launched acts on everything due at that
           # moment, and releases every hold for a failure of the pipeline once.
           MANUAL: ${{ github.event_name == 'workflow_dispatch' && github.triggering_actor != env.PORTING_APP_ACTOR && 'true' || '' }}
+          # The reconciler creates the fork and the development branch of one
+          # request in `queued.provisioning` itself (`provisioning.run`), and
+          # mints the two tokens of the fork organization's App for it, each
+          # once. A failed mint fails this step: the workflow token is never
+          # used in its place.
+          RISEPROJECT_UPSTREAMING_APP_CLIENT_ID: ${{ steps.policy.outputs.read_only == 'false' && vars.RISEPROJECT_UPSTREAMING_APP_CLIENT_ID || '' }}
+          RISEPROJECT_UPSTREAMING_APP_PRIVATE_KEY: ${{ steps.policy.outputs.read_only == 'false' && secrets.RISEPROJECT_UPSTREAMING_APP_PRIVATE_KEY || '' }}
         run: |
           set -euo pipefail
           uv run --locked python -m reconcile --publications publications \
-            --provisions provisions --development-prs development-prs --handoffs handoffs \
+            --development-prs development-prs --handoffs handoffs \
             --handoff-runs handoff-runs.json --development-pr-runs development-pr-runs.json \
-            --provision-runs provision-runs.json \
             --ci-reruns ci-reruns \
             --report report.json \
             ${MANUAL:+--manual}
@@ -608,16 +682,6 @@ jobs:
               || { echo "::error::the launch of the run of $task failed"; failed=1; }
           done < <(jq -r '.task_launches[]? | [.workflow, .contribution_id, .task_id, (.revision|tostring), .task_file] | @tsv' report.json)
           exit "$failed"
-      - name: Launch durable fork provisioning operations
-        if: steps.policy.outputs.read_only == 'false'
-        env:
-          GH_TOKEN: ${{ steps.dispatch-token.outputs.token || steps.dispatch-token-retry.outputs.token }}
-        run: |
-          set -euo pipefail
-          jq -r '.provision_requests[] | "\(.operation_id) \(.fork)"' report.json | while read -r operation fork; do
-            gh workflow run provision.yml --repo "$GITHUB_REPOSITORY" --ref main \
-              -f operation-id="$operation" -f fork="$fork"
-          done
       - name: Launch durable development PR operations
         if: steps.policy.outputs.read_only == 'false'
         env:

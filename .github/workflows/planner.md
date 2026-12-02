@@ -713,8 +713,8 @@ call: `{"path": "porting-out"}` (the native handler names the artifact
     validation, and release/publish consumers. Do not scope only the first file
     that appears sufficient.
 
-  A `develop` decision automatically provisions the fork and starts development;
-  it does not wait for scope approval. A `park` decision stops work; an
+  A `develop` decision starts development on the fork the controller created
+  before this planning; it does not wait for scope approval. A `park` decision stops work; an
   authorized human can later restart the parked contribution with an admission
   class and paths (`refresh class=... paths=...`), which a new planning run's
   `park` decision then admits. A `close` decision ends the contribution for

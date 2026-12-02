@@ -81,8 +81,15 @@ class TestParallelTasks(unittest.TestCase):
         out = reconcile.tick(None, snap, policy=pol, now=T, publications=pubs,
                              pressure=capacity.Pressure(ok=True), observe=False)
         folded = {r["contribution_id"]: r for k, r in out.staged if k == "contributions"}
-        self.assertEqual({cid: (r["phase"], r["active_task"]) for cid, r in folded.items()},
-                         {cid: ("provisioning", None) for cid in selected})
+        # Each plan admits development on the fork its record names, and the
+        # patch task of each is requested in the same tick.
+        self.assertEqual({cid: (r["phase"], r["activity"], r["active_task"]["task"], r["fork"])
+                          for cid, r in folded.items()},
+                         {cid: ("development", "agent_running", "development_patch",
+                                claimed[cid]["fork"]) for cid in selected})
+        self.assertEqual(sorted(e["contribution_id"] for k, e in out.staged
+                                if k == "events" and e["kind"] == "admit_development"),
+                         sorted(selected))
         self.assertEqual([p for p in out.report["publications"] if "deferred" in p], [])
 
 

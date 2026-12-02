@@ -502,14 +502,9 @@ def _no_plan(ctx: Context) -> str | None:
     return "a plan is recorded" if ctx.record.get("plan_evidence_id") else None
 
 
-@_record("no fork", "no_fork")
-def _no_fork(ctx: Context) -> str | None:
-    return "a fork is recorded" if ctx.record.get("fork") else None
-
-
-@_record("refresh recorded", "refresh_recorded")
-def _refresh_recorded(ctx: Context) -> str | None:
-    return None if ctx.record.get("refresh") else "no refresh is recorded"
+@_record(lc.NO_REFRESH, "no_refresh")
+def _no_refresh(ctx: Context) -> str | None:
+    return "a refresh is recorded" if ctx.record.get("refresh") else None
 
 
 @_record("no admission_override recorded", "no_admission_override")
@@ -586,6 +581,8 @@ def budget_count(name: str, ctx: Context) -> int | None:
         return int(budget.get("no_progress_streak", 0))
     if name == "planning_attempts":
         return int(budget.get("planning_attempts", 0))
+    if name == "fork_provisioning":
+        return int(budget.get("fork_provisioning", 0))
     if name == "repair_attempts_cluster":
         clusters = budget.get("clusters") or {}
         if ctx.cluster is not None:
@@ -620,7 +617,7 @@ def head_reruns(record: dict) -> dict:
 
 
 # Budgets whose counter is a field of the contribution record.
-RECORD_COUNTERS = ("task_total", "no_progress", "planning_attempts",
+RECORD_COUNTERS = ("task_total", "no_progress", "planning_attempts", "fork_provisioning",
                    "repair_attempts_cluster", "task_recovery",
                    "source_reads", *RERUN_COUNTERS)
 
@@ -871,11 +868,10 @@ def _not_pipeline_failure(ctx: Context) -> str | None:
 def _provisioning_needs_intervention(ctx: Context) -> str | None:
     if _asserted(ctx, "provisioning_blocked"):
         return None
-    if remains("operation_launch", ctx) is False:
-        if ctx.record.get("paused"):
-            return "operation_launch is exhausted but the contribution is paused"
+    if _asserted(ctx, "provisioning_failed_temporarily") \
+            and remains("fork_provisioning", ctx) is False:
         return None
-    return "provisioning is not blocked and operation_launch remains"
+    return "provisioning is not blocked and fork_provisioning remains"
 
 
 @_record(lc.DEVELOPMENT_PROPOSAL_REJECTED, "development_proposal_rejected")
@@ -896,11 +892,11 @@ for _guard, _name in (
     (lc.PIPELINE_CHANGED, "pipeline_changed_since_pause"),
     ("intake label removed", "intake_label_removed"),
     ("the tracking issue is deleted", "tracking_issue_deleted"),
-    ("fork_provision operation planned", "fork_provision_planned"),
     (lc.DEVELOPMENT_PR_PLANNED, "development_pr_operation_planned"),
     ("exact development PR readback", "development_pr_read_back"),
     ("the receipt matches the operation", "receipt_matches_operation"),
-    ("exact fork and ref readback", "fork_and_ref_read_back"),
+    (lc.FORK_READ_BACK, "fork_and_ref_read_back"),
+    (lc.PROVISIONING_FAILED_TEMPORARILY, "provisioning_failed_temporarily"),
     ("the prerequisite is corrected", "prerequisite_corrected"),
     (lc.TASK_WITHOUT_RESULT, "task_terminal_without_result"),
     (lc.PIPELINE_FAILURE, "pipeline_failure"),
@@ -909,9 +905,6 @@ for _guard, _name in (
     ("the Result has no usable plan", "no_usable_plan"),
     (lc._ADMISSION, "development_admitted"),
     (lc.PATCH_SCOPE_COMPLETE, "patch_scope_complete"),
-    ("no refresh recorded, or the recorded fork or development PR no longer matches",
-     "fresh_fork_required"),
-    ("the recorded fork and development PR still match", "recorded_fork_matches"),
     ("verified plan decision park", "plan_decision_park"),
     ("verified plan decision close", "plan_decision_close"),
     (lc.CLOSE_CONFIRMED, "close_confirmed_by_pypi"),
@@ -1066,7 +1059,7 @@ PIPELINE_VERBS: dict[str, str] = {
     "record_late_effect": "reconcile",
     # Task allocation, by the table's rows, and the exhaustion of its budgets
     # where a task is due.
-    "begin_planning": "controller",
+    "begin_provisioning": "controller",
     "dispatch_planning": "controller",
     "request_patch": "controller",
     "request_repair": "controller",
@@ -1088,7 +1081,6 @@ PIPELINE_VERBS: dict[str, str] = {
     # The verified plan decides: development on a new fork or on the
     # recorded one, a park, or a close.
     "admit_development": "reconcile",
-    "readmit_development": "reconcile",
     "park_planning": "reconcile",
     "close_planning": "reconcile",
     # The submission command, the stop and resume commands, and refresh, on a
@@ -1136,13 +1128,13 @@ PIPELINE_VERBS: dict[str, str] = {
     # and the wait a renamed repository caused once GitHub answers for it
     # under its recorded name again.
     "resume_upstream_read": "controller",
-    # The fork provisioning operation: its launches within `operation_launch`,
-    # the wait once that budget is exhausted or the operation failed, and its
-    # confirmation by the receipt and readback (rows the operation fires
-    # through ``recovery.fire``).
-    "start_operation": "controller",
+    # The fork and the development branch, which the controller creates
+    # itself before planning: the outcome of its pass, the retries within
+    # `fork_provisioning`, and the wait once that budget is exhausted or the
+    # failure is definite.
+    "provision_fork": "controller",
+    "record_provisioning_failure": "controller",
     "require_provisioning_intervention": "controller",
-    "confirm_provisioning": "recovery",
     # The development PR operation of `development.waiting_ci` (the PR and
     # the CI bootstrap): its launches within `operation_launch`, the wait once
     # that budget is exhausted, and its confirmation by the receipt and
@@ -1466,7 +1458,7 @@ REASON_VALUES = frozenset({"parked_reason", "paused_reason"})
 
 _EMPTY: dict[str, Any] = {
     "pending_feedback_evidence_ids": [], "scope_coverage_complete": False, "paused": False,
-    "budget.clusters": {}, "budget.no_progress_streak": 0,
+    "budget.clusters": {}, "budget.no_progress_streak": 0, "budget.fork_provisioning": 0,
 }
 
 
@@ -1529,6 +1521,8 @@ def _restart_counter(rec: dict, name: str) -> None:
         budget["no_progress_streak"] = 0
     elif name == "planning_attempts":
         budget["planning_attempts"] = 0
+    elif name == "fork_provisioning":
+        budget["fork_provisioning"] = 0
     elif name == "repair_attempts_cluster":
         budget["clusters"] = {}
     elif name == "source_reads":
@@ -1549,6 +1543,8 @@ def _charge(rec: dict, name: str, ctx: Context) -> bool:
         budget["no_progress_streak"] = int(budget.get("no_progress_streak", 0)) + 1
     elif name == "planning_attempts":
         budget["planning_attempts"] = int(budget.get("planning_attempts", 0)) + 1
+    elif name == "fork_provisioning":
+        budget["fork_provisioning"] = int(budget.get("fork_provisioning", 0)) + 1
     elif name == "repair_attempts_cluster":
         if not ctx.cluster:
             raise TransitionError("charging repair_attempts_cluster needs the failing CI job")
@@ -2893,7 +2889,7 @@ handles("reconcile", "_reject_plan", "reject_plan", D_RESULT,
         BUDGET_EXHAUSTED=TAKE("exhaust_planning_recovery"))
 handles("reconcile", "_reject_plan", "exhaust_planning_recovery", _ALL_BUG)
 handles("reconcile", "fold_plan",
-        ("close_planning", "park_planning", "readmit_development", "admit_development"), D_RESULT)
+        ("close_planning", "park_planning", "admit_development"), D_RESULT)
 handles("reconcile", "fold_submission_rewrite",
         ("accept_submission_rewrite", "reject_submission_rewrite"), D_RESULT)
 # The first pushed patch is folded once its development PR is open
@@ -2919,8 +2915,6 @@ handles("reconcile", "_heal_invariant", "pause_on_processing_error", _ALL_BUG,
         PAUSED=SKIP, GUARD_UNMET=SKIP)
 handles("reconcile", "fold_handoff_receipts", ("confirm_clean_head", "confirm_submission_package"),
         _ALL_BUG)
-handles("reconcile", "fold_provisioning_receipts",
-        ("confirm_provisioning", "require_provisioning_intervention"), _ALL_BUG)
 handles("reconcile", "_tick", "confirm_development_pr", _ALL_BUG)
 
 # handoff: a failed attempt fires the one row of its state.
@@ -2948,8 +2942,13 @@ handles("controller", "_due_allocation",
         ("dispatch_planning", "request_repair|request_patch",
          "request_submission_rewrite",
          "request_upstream_revision|request_review_revision"), D_TICK, BUDGET_EXHAUSTED=SKIP)
-# A paused request does not begin planning.
-handles("controller", "tick", "begin_planning", D_TICK)
+# A paused request does not begin provisioning, and the outcome of a
+# provisioning pass is not folded for one.
+handles("controller", "tick", "begin_provisioning", D_TICK)
+handles("controller", "_fold_provisioning", "provision_fork", D_TICK)
+handles("controller", "_fold_provisioning", "record_provisioning_failure", D_TICK,
+        BUDGET_EXHAUSTED=TAKE("require_provisioning_intervention"))
+handles("controller", "_fold_provisioning", "require_provisioning_intervention", D_TICK)
 handles("controller", "tick",
         ("dispatch_planning", "request_repair", "request_patch",
          "request_submission_rewrite",
@@ -2969,16 +2968,11 @@ handles("controller", "_launch_development_pr",
         ("exhaust_development_pr_launches", "record_pr_mismatch"), _ALL_BUG)
 handles("controller", "_exhaust_development_pr_replans",
         ("exhaust_development_pr_launches", "record_pr_mismatch"), _ALL_BUG)
-handles("controller", "_launch_provisioning", "start_operation", D_TICK,
-        BUDGET_EXHAUSTED=TAKE("require_provisioning_intervention"))
-handles("controller", "_launch_provisioning", "require_provisioning_intervention", _ALL_BUG)
-handles("controller", "_exhaust_provisioning_replans", "require_provisioning_intervention",
-        _ALL_BUG)
 handles("controller", "_apply_table_command", "command", D_COMMAND)
 # A resolution that does not establish the guards of the row its operation
 # fires releases the operation without a row.
 handles("controller", "_resolve_operation",
-        ("confirm_provisioning", "require_provisioning_intervention", "confirm_development_pr",
+        ("confirm_development_pr",
          "confirm_clean_head",
          "retry_upstream_branch|exhaust_upstream_branch_retries|return_for_repair"
          "|require_branch_intervention",

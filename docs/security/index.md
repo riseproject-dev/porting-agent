@@ -23,7 +23,7 @@ The porting agent separates trusted authorization and remote effects from model 
 | Planner | Agentic workflow | None, operator-approved | Scoped read-only `GITHUB_TOKEN`; no App key | One `porting-out` artifact |
 | Worker | Agentic workflow | None, operator-approved | No destination credential; the model provider key is removed before tools run | One `porting-out` artifact, whose commits its run's push job pushes |
 | Worker review children | Foreground sub-agents of the worker process | None, read-only tools | None; they inherit the provider and the credential-free environment | Findings returned to the worker |
-| Worker push job, handoff, provisioning, and development PR jobs | Trusted workflows, no model | n/a | Destination tokens for one fork, except an organization-wide token that only creates a missing fork; each after state checks (the worker push job checks the content of what it pushes after the push). Control App tokens for the tracking-issue comment and the follow-up controller dispatch | The fork and its pull requests, the tracking issue for the package, and one follow-up controller dispatch |
+| Worker push job, handoff, and development PR jobs, and the provisioning pass of the controller's reconcile step | Trusted workflows, no model | n/a | Destination tokens for one fork, except an organization-wide token of the controller that only creates a missing fork; each after state checks (the worker push job checks the content of what it pushes after the push). Control App tokens for the tracking-issue comment and the follow-up controller dispatch | The fork and its pull requests, the tracking issue for the package, and one follow-up controller dispatch |
 | Website | Trusted workflow, no model | Jekyll safe mode for previews | Pages and read tokens | The Pages deployment, and one preview comment |
 
 Pull-request validation is read-only. It receives no App private key, destination token, package credential, or state-publisher environment.
@@ -37,8 +37,8 @@ The [Known Gaps]({{ '/state-machine/known-gaps/' | relative_url }}) page records
 - [The planner and worker agents run on the runner, outside the sandbox]({{ '/state-machine/known-gaps/' | relative_url }}#the-planner-and-worker-agents-run-on-the-runner-outside-the-sandbox)
 - [The review loop's verdict is reported by the run it reviews]({{ '/state-machine/known-gaps/' | relative_url }}#the-review-loops-verdict-is-reported-by-the-run-it-reviews)
 - [Workflow commands in the agent step's output are not suspended]({{ '/state-machine/known-gaps/' | relative_url }}#workflow-commands-in-the-agent-steps-output-are-not-suspended)
-- [A workflow decision holds until the next provisioning or development PR run]({{ '/state-machine/known-gaps/' | relative_url }}#a-workflow-decision-holds-until-the-next-provisioning-or-development-pr-run)
-- [Provisioning and development PR operations validate the checked-out state only]({{ '/state-machine/known-gaps/' | relative_url }}#provisioning-and-development-pr-operations-validate-the-checked-out-state-only)
+- [A workflow decision holds until the next development PR run]({{ '/state-machine/known-gaps/' | relative_url }}#a-workflow-decision-holds-until-the-next-development-pr-run)
+- [Development PR operations validate the checked-out state only]({{ '/state-machine/known-gaps/' | relative_url }}#development-pr-operations-validate-the-checked-out-state-only)
 
 ## Pages
 

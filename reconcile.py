@@ -35,6 +35,7 @@ from datetime import datetime, timedelta, timezone
 from pathlib import Path
 from typing import Any
 
+import app_token
 import branches
 import capacity
 import ci_logs
@@ -46,6 +47,7 @@ import engine
 import handoff
 import isolation
 import lifecycle
+import migrate
 import observe_ci
 import pipeline_failure
 import plan_gate
@@ -60,6 +62,8 @@ import task_history
 import tasks
 import worker_report
 from common import (
+    CONTROL_REPO,
+    FORK_ORG,
     INTAKE_LABEL,
     load_policy,
     repository_root,
@@ -101,33 +105,6 @@ RESULT_COLLECTION_GRACE_MINUTES = 60
 READ_RETRY = timedelta(minutes=10)
 
 
-
-
-def state_text_migration_report(
-    written: list[str], *, pending: list[str] | None = None
-) -> dict[str, Any]:
-    """Return a workflow-safe no-op report for a migration-only tick."""
-    return migration_report("state_text_migration", written, pending=pending)
-
-
-def migration_report(
-    key: str, written: list[str], *, pending: list[str] | None = None
-) -> dict[str, Any]:
-    """A workflow-safe report of a tick that only migrated state: it requests
-    no effect, so every launcher of the controller workflow does nothing."""
-    migration = {"written": written}
-    if pending is not None:
-        migration["pending"] = pending
-    return {
-        key: migration,
-        "written": written,
-        "controller": {},
-        "requested_effects": [],
-        "task_launches": [],
-        "provision_requests": [],
-        "dev_pr_requests": [],
-        "handoff_requests": [],
-    }
 
 
 def task_run_recovery(contributions: dict[str, dict], *, runs: list[dict] | None,
@@ -664,7 +641,7 @@ TASK_PHASE = {"planning": "planning", "development_patch": "development",
 SUBMISSION_REWRITE_STATE = lifecycle.SUBMISSION_REWRITE
 SUBMISSION_TASK_STATES = (SUBMISSION_REWRITE_STATE,)
 # The phases whose states can request a task outside the handoff phase.
-TASK_PHASES = frozenset({"planning", "provisioning", "development", "upstream_review"})
+TASK_PHASES = frozenset({"planning", "development", "upstream_review"})
 
 
 def result_mismatch(rec: dict, pub: dict) -> str | None:
@@ -879,15 +856,15 @@ def fold_plan(rec: dict, outcome: dict, *, now: str, policy: dict,
     ``planning.agent_running``.
 
     * no plan, a decision that is none of develop, park, and close, a
-      patch scope that is incomplete where ``admit_development`` and
-      ``readmit_development`` check it, or a decision close that PyPI does
+      patch scope that is incomplete where ``admit_development`` checks
+      it, or a decision close that PyPI does
       not confirm: ``reject_plan``
       (``exhaust_planning_recovery`` once ``planning_attempts`` is
       exhausted);
     * develop, or park with a recorded ``admission_override``:
-      ``readmit_development`` to the recorded fork when a refresh began with
-      the fork and development PR the record still holds, otherwise
-      ``admit_development`` to provisioning. Both clear the override;
+      ``admit_development`` to ``development.fix_needed``, on the fork the
+      record names since ``provision_fork`` (for a refreshed plan, with the
+      head and the development PR it recorded). It clears the override;
     * park without an override: ``park_planning``;
     * close, confirmed from PyPI: ``close_planning``. ``pypi`` reads
       the PyPI document of each recorded distribution
@@ -963,14 +940,10 @@ def fold_plan(rec: dict, outcome: dict, *, now: str, policy: dict,
             details=details)
     else:
         admission_class, paths = _admitted_scope(rec, decision)
-        refresh = rec.get("refresh") or {}
-        fork = rec.get("fork") or {}
-        readmit = bool(refresh and refresh.get("head_sha") and fork.get("repository_id")
-                       and fork.get("pr_number") == refresh.get("pr_number"))
-        # The scope is a guard of both admissions: a refreshed plan whose
-        # scope is incomplete is rejected as a plan for a fresh fork is, so
-        # no patch task is requested without a checked scope. An override is
-        # checked whichever row admits it, since nothing else names its
+        # The scope is a guard of the admission: a refreshed plan whose
+        # scope is incomplete is rejected as a first plan is, so no patch
+        # task is requested without a checked scope. An override is
+        # checked too, since nothing else names its
         # class and paths; its paths are the human's scope, so the plan's
         # coverage is recorded for it but does not refuse it.
         problem = plan_gate.scope_problem(decision, admission_class=admission_class,
@@ -990,17 +963,10 @@ def fold_plan(rec: dict, outcome: dict, *, now: str, policy: dict,
                   "admission_class": admission_class,
                   "scope_paths": list(paths) if isinstance(paths, list) else paths,
                   "scope_coverage_complete": problem is None}
-        if readmit:
-            outcome_row = engine.try_apply_transition(
-                rec, "readmit_development", policy=policy, now=now, cause_id=cause,
-                facts={"development_admitted", "patch_scope_complete", "recorded_fork_matches"},
-                values=values,
-                details=details)
-        else:
-            outcome_row = engine.try_apply_transition(
-                rec, "admit_development", policy=policy, now=now, cause_id=cause,
-                facts={"development_admitted", "patch_scope_complete", "fresh_fork_required"},
-                values=values, details=details)
+        outcome_row = engine.try_apply_transition(
+            rec, "admit_development", policy=policy, now=now, cause_id=cause,
+            facts={"development_admitted", "patch_scope_complete"},
+            values=values, details=details)
     match engine.dispatch(outcome_row, ("reconcile", "fold_plan")):
         case engine.Applied() as out:
             new = out.record
@@ -1711,7 +1677,7 @@ def fold_patch_result(rec: dict, outcome: dict, *, now: str, policy: dict,
 
 
 # The lists of a tick report that name what the tick asks the workflow to launch.
-_EFFECT_LISTS = ("requested_effects", "task_launches", "provision_requests",
+_EFFECT_LISTS = ("requested_effects", "task_launches",
                  "dev_pr_requests", "handoff_requests")
 
 
@@ -2109,164 +2075,25 @@ def fold_handoff_receipts(api: collect.Api, receipts: list[dict], contributions:
     return report
 
 
-# The statuses of a provisioning receipt the reconciler folds. A `refused`
-# receipt (the workflow's final check did not pass, nothing was attempted)
-# and any other status are reported and not folded.
-PROVISIONING_FOLDED = ("provisioned", "failed")
-
-
-def _provision_run(receipt: dict) -> int:
-    run = str(receipt.get("provision_run_id") or "")
-    return int(run) if run.isdecimal() else -1
-
-
-def fold_provisioning_receipts(api: collect.Api, receipts: list[dict], contributions: dict[str, dict],
-                               by_cid: dict[str, str], snap: Snapshot, out: TickOutput, *,
-                               policy: dict, now: str, skip: frozenset[str]) -> list[dict]:
-    """Fold the verified receipts of the fork provisioning operations.
-
-    A receipt is folded only for the open `fork_provision` operation the
-    record names at the record's revision, and of several foldable receipts
-    for one operation only the newest run's. `provisioned` is read back (the
-    fork's identity and network, the development branch at the expected head) and
-    fires `confirm_provisioning`. `failed` is a definite failure reported by
-    the trusted workflow: the operation takes `record_failure` and, from
-    `provisioning.idle`, fires `require_provisioning_intervention` with
-    `provisioning_operation_failed`; in the provisioning wait the state is
-    kept. The closed failure code is stored on the operation; the receipt's
-    free-text reason reaches only this report."""
-    report = []
-    newest: dict[str, dict] = {}
-    for receipt in receipts:
-        if receipt.get("status") in PROVISIONING_FOLDED:
-            key = str(receipt.get("operation_id"))
-            if key not in newest or _provision_run(receipt) > _provision_run(newest[key]):
-                newest[key] = receipt
-    for receipt in receipts:
-        cid = receipt.get("contribution_id")
-        if cid not in by_cid or cid in skip:
-            continue
-        key = by_cid[cid]
-        with isolation.contribution(cid, "provisioning_receipt"):
-            c = contributions[key]
-            op = snap.operations.get(receipt.get("operation_id"))
-            if not op or op["kind"] != "fork_provision" or op["status"] not in recovery.OPEN \
-                    or c["phase"] != "provisioning" or c.get("active_operation_id") != op["operation_id"] \
-                    or c["revision"] != receipt.get("revision") or not isinstance(receipt.get("status"), str):
-                continue
-            status = receipt["status"]
-            if status not in PROVISIONING_FOLDED:
-                entry = {"contribution": cid, "status": f"not folded: {status[:40]}"}
-                if status == "refused":
-                    entry["detail"] = isolation.clean_text(receipt.get("reason") or "", 300)
-                report.append(entry)
-                continue
-            if newest.get(op["operation_id"]) is not receipt:
-                report.append({"contribution": cid, "status": "superseded"})
-                continue
-            external_ids = {}
-            if receipt.get("provision_run_id"):
-                external_ids["provision_run_id"] = str(receipt["provision_run_id"])
-            if receipt.get("provision_artifact_id"):
-                external_ids["provision_artifact_id"] = int(receipt["provision_artifact_id"])
-            if status == "failed":
-                # The trusted workflow reports a definite failure: the
-                # operation takes `record_failure` and, from
-                # `provisioning.idle`, fires `require_provisioning_intervention`;
-                # in the provisioning wait the state is kept.
-                fired = None
-                if op["status"] not in ("planned", "applying"):
-                    # Only a launched operation fails by a receipt.
-                    report.append({"contribution": cid, "status": "failure not folded"})
-                    continue
-                code = receipt.get("failure") if receipt.get("failure") in provisioning.FAILURES \
-                    else "other"
-                stage = receipt.get("stage") if receipt.get("stage") in provisioning.STAGES else None
-                external_ids["provision_failure"] = code
-                # A fork that clashes: what the receipt read of it, and the
-                # other contribution of the state that uses it, which only
-                # the controller can tell.
-                clash = provisioning.clean_clash(receipt.get("clash")) if code == "fork_mismatch" else None
-                clash_details = {}
-                if clash:
-                    clash.pop("used_by", None)
-                    used = provisioning.fork_user(clash["fork"], cid, contributions.values(),
-                                                  snap.operations.values())
-                    if used:
-                        clash["used_by"] = used
-                    external_ids["provision_clash"] = json.dumps(clash, sort_keys=True,
-                                                                 separators=(",", ":"))
-                    clash_details = {"clash": clash, "why": provisioning.clash_why(
-                        clash, c["upstream"]["full_name"])}
-                new_op = recovery.fold_failure_receipt(op, external_ids=external_ids, now=now)
-                if recovery.fired_verbs(c, new_op):
-                    facts, values = controller.RESOLUTION_FIRES[(new_op["kind"], new_op["status"])]
-                    fired = engine.applied(recovery.fire(
-                        c, new_op, policy=policy, now=now, facts=facts, values=values,
-                        details={"receipt_status": "failed", "failure": code, "stage": stage,
-                                 **clash_details}),
-                        ("reconcile", "fold_provisioning_receipts"),
-                        recovery.fired_group(c, new_op))
-                    new = fired.record
-                else:
-                    new = recovery.release(c, new_op, now)
-                schemas.validate("contribution", new)
-                contributions[key] = new
-                snap.operations[op["operation_id"]] = new_op
-                out.staged.extend([("operations", new_op), ("contributions", new)])
-                if fired is not None:
-                    out.staged.append(("events", fired.event))
-                entry = {"contribution": cid, "status": "failed", "failure": code,
-                         "detail": isolation.clean_text(receipt.get("reason") or "", 300)}
-                if clash_details:
-                    entry["why"] = clash_details["why"]
-                report.append(entry)
-                continue
-            if receipt.get("fork") != op["target"]["repository"] \
-                    or op["target"].get("ref") != branches.DEV_REF \
-                    or receipt.get("dev_ref", branches.DEV_REF) != branches.DEV_REF \
-                    or receipt.get("upstream_id") != c["upstream"]["repository_id"] \
-                    or receipt.get("base_sha") != c["upstream"]["base_sha"] \
-                    or receipt.get("actions_read_only") is not True:
-                report.append({"contribution": cid, "status": "receipt mismatch"})
-                continue
-            repo = collect.repository(api, receipt["fork"])
-            head = collect.branch_head(api, receipt["fork"], branches.DEV_REF)
-            expected = op["target"].get("expected_head") or op["target"]["base_sha"]
-            if not head or head["head"] != receipt.get("head_sha") or head["head"] != expected \
-                    or repo["id"] != receipt.get("fork_id") \
-                    or repo.get("parent_id") != c["upstream"]["repository_id"]:
-                report.append({"contribution": cid, "status": "fork identity/ref mismatch"})
-                continue
-            new_op = recovery.fold_receipt(
-                op, external_ids=external_ids,
-                detail="fork/source identity, branch and trusted setup receipt verified", now=now)
-            fork = {"repository_id": repo["id"], "name": repo["full_name"],
-                    "head_ref": branches.DEV_REF, "head_sha": head["head"], "pr_number": None}
-            if recovery.fired_verbs(c, new_op):
-                # The receipt matches the operation and the fork and ref were
-                # read back: the operation fires `confirm_provisioning`.
-                fired = engine.applied(recovery.fire(
-                    c, new_op, policy=policy, now=now,
-                    facts={"receipt_matches_operation", "fork_and_ref_read_back"},
-                    values={"fork": fork,
-                            "upstream.repository_id": c["upstream"]["repository_id"],
-                            "upstream.base_ref": c["upstream"]["base_ref"],
-                            "upstream.base_sha": c["upstream"]["base_sha"]}),
-                    ("reconcile", "fold_provisioning_receipts"), recovery.fired_group(c, new_op))
-                new, event = fired.record, fired.event
-            else:
-                # The provisioning wait has no row for the operation: the
-                # state is kept and the closed operation is released.
-                new, event = recovery.release(c, new_op, now), None
-            schemas.validate("contribution", new)
-            contributions[key] = new
-            snap.operations[op["operation_id"]] = new_op
-            out.staged.extend([("operations", new_op), ("contributions", new)])
-            if event is not None:
-                out.staged.append(("events", event))
-            report.append({"contribution": cid, "status": "provisioned"})
-    return report
+def read_provision(api: collect.Api, outcome: dict, record: dict) -> dict:
+    """The outcome of the provisioning pass of this run, with the
+    reconciler's own read of the fork and its development branch (``read``)
+    when the pass reported them: the controller takes `provision_fork` only
+    on this read. A read that fails adds nothing, which the controller folds
+    as a temporary failure."""
+    if outcome.get("status") != "provisioned":
+        return outcome
+    name = provisioning.fork_name(record)
+    try:
+        repo = api.get(f"/repos/{name}")
+        head = collect.branch_head(api, name, branches.DEV_REF)
+    except collect.CollectError:
+        return outcome
+    if not isinstance(repo, dict) or not head:
+        return outcome
+    return dict(outcome, read={"repository_id": repo.get("id"), "name": repo.get("full_name"),
+                               "parent_id": (repo.get("parent") or {}).get("id"),
+                               "head_sha": head["head"]})
 
 
 # The phases in which a record holds the fork it develops on.
@@ -2403,12 +2230,11 @@ def _tick(api: collect.Api, snap: Snapshot, *, policy: dict, now: datetime,
          tracking_issues: dict | None = None,
          deleted_issues: frozenset[int] = frozenset(),
          run_readings: dict[str, dict] | None = None, manual: bool = False,
-         upstream_snapshots: dict | None = None, provisions: list[dict] | None = None,
+         upstream_snapshots: dict | None = None, provision: dict | None = None,
          development_prs: list[dict] | None = None, handoffs: list[dict] | None = None,
          ci_reruns: list[dict] | None = None,
          handoff_runs: dict[str, int] | None = None,
          development_pr_runs: dict[str, int] | None = None,
-         provision_runs: dict[str, int] | None = None,
          skip: frozenset[str] = frozenset(), pypi=None,
          pipeline: str | None = None) -> TickOutput:
     """One attempt at the tick. ``skip`` names the contributions it does not
@@ -2558,10 +2384,14 @@ def _tick(api: collect.Api, snap: Snapshot, *, policy: dict, now: datetime,
     out.report["handoffs"] = fold_handoff_receipts(
         api, handoffs or [], contributions, by_cid, snap, out, policy=policy, now=iso, skip=skip)
 
-    # Verified administrative provisioning receipts are separate from model
-    # artifact Results. Re-read the actual fork/ref before advancing state.
-    out.report["provisions"] = fold_provisioning_receipts(
-        api, provisions or [], contributions, by_cid, snap, out, policy=policy, now=iso, skip=skip)
+    # The outcome of the provisioning pass of this run, read back before the
+    # controller folds it for the request it names.
+    provisions: dict[str, dict] = {}
+    if isinstance(provision, dict) and provision.get("contribution_id") in by_cid \
+            and provision["contribution_id"] not in skip:
+        cid = provision["contribution_id"]
+        with isolation.contribution(cid, "provisioning_readback"):
+            provisions[cid] = read_provision(api, provision, contributions[by_cid[cid]])
 
     # 1. Publication outcomes from finished workers. A development reset or an
     # infrastructure retry can leave multiple artifacts for the same immutable
@@ -2746,7 +2576,7 @@ def _tick(api: collect.Api, snap: Snapshot, *, policy: dict, now: datetime,
                                                    spent_tasks=spent_tasks,
                                                    handoff_runs=handoff_runs,
                                                    development_pr_runs=development_pr_runs,
-                                                   provision_runs=provision_runs),
+                                                   provisions=provisions),
                           skip=skip, evidence=evidence)
     out.staged.extend(res.staged)
     # The steps below write beside the records as the controller left them,
@@ -2758,7 +2588,7 @@ def _tick(api: collect.Api, snap: Snapshot, *, policy: dict, now: datetime,
     res.report["alerts"][:0] = load_alerts
     res.report["alerts"].extend(held_alerts)
     out.report["requested_effects"] = res.requested_effects
-    out.report["provision_requests"] = res.report["provision_requests"]
+    out.report["provisioning"] = res.report["provisioning"]
     out.report["dev_pr_requests"] = res.report["dev_pr_requests"]
     out.report["handoff_requests"] = res.report["handoff_requests"]
     # 5. The history of every requested task that has none yet, normally
@@ -3077,11 +2907,9 @@ def _publication_outcomes(directory: str | None) -> list[dict]:
 
 
 # The run names `handoff.yml` and `dev-pr.yml` give a run:
-# `Handoff <operation id>`, `Development PR <operation id>` and
-# `Fork Provisioning <operation id>`.
+# `Handoff <operation id>` and `Development PR <operation id>`.
 HANDOFF_RUN_PREFIX = "Handoff "
 DEVELOPMENT_PR_RUN_PREFIX = "Development PR "
-PROVISION_RUN_PREFIX = "Fork Provisioning "
 
 
 def _handoff_runs(path: str | None, prefix: str = HANDOFF_RUN_PREFIX) -> dict[str, int] | None:
@@ -3131,85 +2959,63 @@ def _receipt_outcomes(directory: str | None, *, kind: str) -> list[dict]:
             receipt["ci_rerun_artifact_id"] = (
                 int(artifact_id.read_text()) if artifact_id.exists() else None
             )
-        else:
-            receipt["provision_run_id"] = path.parent.name
-            receipt["provision_artifact_id"] = (
-                int(artifact_id.read_text()) if artifact_id.exists() else None
-            )
         receipts.append(receipt)
     return receipts
+
+
+def provisioning_pass(snapshot, policy: dict) -> dict | None:
+    """The provisioning pass of this run (``provisioning.run``): the
+    controller creates the fork and the development branch of one request in
+    `queued.provisioning`, with App tokens it mints itself from the fork
+    organization's App. Only the trusted controller run on `main` writes to
+    a fork; anywhere else there is no pass. The App's key leaves the
+    environment before anything else runs."""
+    client_id = os.environ.pop("RISEPROJECT_UPSTREAMING_APP_CLIENT_ID", "")
+    private_key = os.environ.pop("RISEPROJECT_UPSTREAMING_APP_PRIVATE_KEY", "")
+    if os.environ.get("GITHUB_ACTIONS") != "true" or os.environ.get("GITHUB_REPOSITORY") != CONTROL_REPO \
+            or os.environ.get("GITHUB_REF") != "refs/heads/main":
+        return None
+
+    def mint(permissions: dict, repositories: list[str] | None) -> str:
+        return app_token.mint(client_id, private_key, FORK_ORG, permissions=permissions,
+                              repositories=repositories)
+
+    return provisioning.run(collect.Api(cache=False), snapshot.contributions.values(), policy, mint)
 
 
 def cmd_reconcile(args: argparse.Namespace) -> int:
     policy = load_policy()
     root = Path(args.root) if args.root else repository_root()
     now = datetime.now(timezone.utc)
+    # The migration job of the controller (``migrate``) rewrites a state file
+    # the lifecycle table does not describe, in a commit of its own, before
+    # this runs: such a file is never read as ordinary state.
     try:
-        migrated = state.apply_pending_text_migration(
-            root, policy, now=now.isoformat(), run=state.run_from_env())
-    except state.StateError as error:
-        print(f"legacy state text migration refused: {error}", file=sys.stderr)
-        return 1
-    if migrated:
-        # Keep the reviewed legacy repair in its own state-only commit. In
-        # particular, do not disturb an active task while its worker is running.
-        import state_commit
-        try:
-            changed = state_commit.records_from_checkout(root, "HEAD")
-        except state_commit.PublishError as error:
-            print(f"legacy state text migration found unrelated mutation: {error}", file=sys.stderr)
+        if migrate.pending(root, policy):
+            print("state awaits a migration: run `python -m migrate` and publish its "
+                  "commit first", file=sys.stderr)
             return 1
-        if set(changed) != set(migrated):
-            unexpected = sorted(set(changed) ^ set(migrated))
-            print(
-                f"legacy state text migration found unrelated state paths: {unexpected}",
-                file=sys.stderr,
-            )
-            return 1
-        report = state_text_migration_report(migrated)
-        text = json.dumps(report, indent=2)
-        if args.report:
-            Path(args.report).write_text(text)
-        else:
-            print(text)
-        return 0
-    # A record the lifecycle table does not describe is migrated in its own
-    # state-only commit, before anything reads it as ordinary state.
-    try:
-        migrated = state.apply_pending_record_migrations(
-            root, policy, now=now.isoformat(), run=state.run_from_env())
     except state.StateError as error:
         print(f"record migration refused: {error}", file=sys.stderr)
         return 1
-    if migrated:
-        import state_commit
-        try:
-            changed = state_commit.records_from_checkout(root, "HEAD")
-        except state_commit.PublishError as error:
-            print(f"record migration found unrelated mutation: {error}", file=sys.stderr)
-            return 1
-        if set(changed) != set(migrated):
-            unexpected = sorted(set(changed) ^ set(migrated))
-            print(f"record migration found unrelated state paths: {unexpected}", file=sys.stderr)
-            return 1
-        text = json.dumps(migration_report("record_migration", migrated), indent=2)
-        if args.report:
-            Path(args.report).write_text(text)
-        else:
-            print(text)
-        return 0
     store, snapshot = load_snapshot(root, policy, run=state.run_from_env())
     api = collect.Api()
     publications = _publication_outcomes(args.publications)
     development_prs = _receipt_outcomes(args.development_prs, kind="development_pr")
     ci_reruns = _receipt_outcomes(getattr(args, "ci_reruns", None), kind="ci_rerun")
-    provisions = _receipt_outcomes(args.provisions, kind="provision")
+    try:
+        provision_outcome = None if args.offline else provisioning_pass(snapshot, policy)
+    except app_token.MintError as error:
+        # Minted once, and never replaced by another token: the run fails,
+        # the request stays where it is, and the next run mints again.
+        print(f"::error title=App token::minting a token of the fork organization's App "
+              f"failed; the controller run fails, nothing is committed, and the workflow "
+              f"token is never used in its place: {error}", file=sys.stderr)
+        return 1
     handoffs = _receipt_outcomes(getattr(args, "handoffs", None), kind="handoff")
     handoff_runs = None if args.offline else _handoff_runs(getattr(args, "handoff_runs", None))
     development_pr_runs = None if args.offline else _handoff_runs(
         getattr(args, "development_pr_runs", None), DEVELOPMENT_PR_RUN_PREFIX)
-    provision_runs = None if args.offline else _handoff_runs(
-        getattr(args, "provision_runs", None), PROVISION_RUN_PREFIX)
     issues = [] if args.offline else collect.intake_issues(api)
     tracking = sorted(
         {record["tracking_issue"]["number"] for record in snapshot.contributions.values()}
@@ -3283,13 +3089,12 @@ def cmd_reconcile(args: argparse.Namespace) -> int:
             tracking_issues=issue_snapshots,
             deleted_issues=frozenset(deleted_issues),
             upstream_snapshots=source_snapshots,
-            provisions=provisions,
+            provision=provision_outcome,
             development_prs=development_prs,
             handoffs=handoffs,
             ci_reruns=ci_reruns,
             handoff_runs=handoff_runs,
             development_pr_runs=development_pr_runs,
-            provision_runs=provision_runs,
         )
     except isolation.TickFailure as failure:
         # A pipeline failure: nothing is written, so nothing is committed.
@@ -3343,13 +3148,11 @@ def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(prog="python -m reconcile")
     parser.add_argument("--root")
     parser.add_argument("--publications")
-    parser.add_argument("--provisions")
     parser.add_argument("--development-prs")
     parser.add_argument("--ci-reruns")
     parser.add_argument("--handoffs")
     parser.add_argument("--handoff-runs")
     parser.add_argument("--development-pr-runs")
-    parser.add_argument("--provision-runs")
     parser.add_argument("--report")
     parser.add_argument("--since")
     parser.add_argument("--offline", action="store_true")

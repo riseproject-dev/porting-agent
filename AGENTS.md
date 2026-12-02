@@ -11,3 +11,4 @@ These rules are mandatory for every change to this repository.
 - Fix the pipeline, never the resources it manages by hand.
 - `.state/`, committed on a git branch of this repository, is the ledger of the pipeline and must remain it. This rule requires that the ledger exists; it does not fix what the ledger records.
 - **CRITICAL: never fall back to the workflow `GITHUB_TOKEN` (`github.token`, `secrets.GITHUB_TOKEN`) when an App installation token fails to mint or lacks a permission.** A step that needs an App token uses that token or fails. Fix the App's permissions or installation, or make the failure visible and recoverable; never swap in the workflow token.
+- **Never mint an App installation token twice.** A step, job or function that needs an App token mints it once and fails when that mint fails: no second attempt, no retry step, no `continue-on-error` on the mint.
