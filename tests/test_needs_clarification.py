@@ -180,7 +180,7 @@ class TestTheGate(unittest.TestCase):
     def test_the_workflow_passes_the_verdict_on_without_a_rejection(self):
         text = (Path(__file__).parents[1] / ".github/workflows/worker.md").read_text()
         branch = text.index('"$gate_status" = needs_clarification')
-        step = text[branch:text.index("elif", branch)]
+        step = text[branch:text.index("else", branch)]
         self.assertIn('status:"needs_clarification"', step)
         self.assertNotIn("rejected", step)
 
@@ -414,7 +414,7 @@ class TestTheMigration(unittest.TestCase):
         # Only the wait, the budgets and the refresh changed: the revision,
         # the head, the plan and the history of work are the record's.
         keep = ("revision", "fork", "plan_evidence_id", "scope_paths", "generation",
-                "processed_publications", "pending_feedback_evidence_ids", "active_task")
+                "processed_results", "pending_feedback_evidence_ids", "active_task")
         self.assertEqual({k: after[k] for k in keep}, {k: self.record[k] for k in keep})
         self.assertEqual(after["budget"]["attempts_used"], self.record["budget"]["attempts_used"])
         self.assertIsNone(engine.state_problem(after))
@@ -476,7 +476,7 @@ class TestTheMigration(unittest.TestCase):
         events_ = state.contribution_events(self.root, CID)
         self.assertEqual([e["sequence"] for e in engine.clarification_streak(events_, set())],
                          [18, 20, 26, 28])
-        later = [dict(e, kind="record_publish_success") if e["sequence"] == 22 else e
+        later = [dict(e, kind="record_pushed_patch") if e["sequence"] == 22 else e
                  for e in events_]
         self.assertEqual([e["sequence"] for e in engine.clarification_streak(later, set())],
                          [26, 28])

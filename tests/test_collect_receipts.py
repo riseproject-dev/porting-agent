@@ -210,7 +210,7 @@ class TestPublicationCollector(Fixture):
                                   status="in_progress", event="workflow_dispatch"))
         state = self.work / ".state/contributions"
         state.mkdir(parents=True)
-        (state / "c.json").write_text(json.dumps({"processed_publications": [str(artifact)]}))
+        (state / "c.json").write_text(json.dumps({"processed_results": [str(artifact)]}))
         result = self.sh("bash", "-c", self.step_script(), GH_TOKEN="t")
         self.assertEqual(result.returncode, 0, result.stderr)
         inventory = (self.work / "publications/.inventory").read_text().split()

@@ -257,16 +257,19 @@ class TestWorkerContract(unittest.TestCase):
                 "actions": "read",
             },
         )
-        self.assertEqual(set(worker["jobs"]), {"agent", "publish", "continuation"})
+        self.assertEqual(set(worker["jobs"]), {"agent", "push", "continuation"})
         # The agent job is gh-aw's own; the source only bounds its length.
         self.assertEqual(worker["jobs"]["agent"], {"timeout-minutes": 350})
         for boundary in (worker["pre-agent-steps"],):
             text = str(boundary)
             self.assertNotIn("${{ secrets.RISEPROJECT_UPSTREAMING_APP_PRIVATE_KEY }}", text)
             self.assertNotIn("${{ vars.RISEPROJECT_UPSTREAMING_APP_CLIENT_ID }}", text)
-        publish = worker["jobs"]["publish"]
-        self.assertNotIn("environment", publish)
-        token = next(step for step in publish["steps"] if step.get("id") == "fork-token")
+        push = worker["jobs"]["push"]
+        self.assertNotIn("environment", push)
+        # The push runs in its own job, on a fresh runner, after the agent job
+        # ended: the token is minted there, never where the agent runs.
+        self.assertEqual(push["needs"], ["safe_outputs"])
+        token = next(step for step in push["steps"] if step.get("id") == "push-token")
         self.assertEqual(token["with"]["repositories"], "${{ steps.result.outputs.fork_name }}")
         wrapper = next(
             step for step in worker["pre-agent-steps"]
@@ -279,7 +282,7 @@ class TestWorkerContract(unittest.TestCase):
         self.assertNotIn("awf --config", lock)
         self.assertIn("docker pull --platform linux/riscv64", lock)
         continuation = worker["jobs"]["continuation"]
-        self.assertEqual(set(continuation["needs"]), {"safe_outputs", "publish"})
+        self.assertEqual(set(continuation["needs"]), {"safe_outputs", "push"})
         self.assertEqual(continuation["if"], "always()")
         self.assertIn("gh workflow run controller.yml", str(continuation))
 
@@ -444,8 +447,6 @@ class TestProposalOnlyReconciliation(unittest.TestCase):
         self.assertEqual((updated["activity"], updated["revision"]), ("fix_needed", 4))
         # `reject_patch_proposal` sets no proposal artifact: only a published
         # Result is recorded there.
-        self.assertIsNone(updated["proposal_artifact"])
-        self.assertIsNone(updated["pending_publication"])
         self.assertEqual([r["kind"] for kind, r in staged if kind == "events"],
                          ["reject_patch_proposal"])
         self.assertFalse(any(kind == "operations" for kind, _record in staged))
@@ -464,6 +465,23 @@ class TestWorkerGate(unittest.TestCase):
         self.assertEqual(report["status"], "accepted")
         self.assertEqual(report["changed_files"], [".github/workflows/build-wheels.yml"])
         self.assertTrue(report["image"].startswith(IMAGE + "@sha256:"))
+
+    def test_a_review_scope_extension_admits_exact_paths_only(self):
+        outside = mbox("setup.py")
+        with tempfile.TemporaryDirectory() as directory:
+            path = Path(directory) / "patches.mbox"
+            path.write_bytes(outside)
+            for flag in ("review_scope_extension", "legacy_scope_extension"):
+                report = worker_gate.validate(task() | {flag: True},
+                                              proposal(outside, "setup.py"), path)
+                self.assertEqual((report["status"], report["changed_files"]),
+                                 ("accepted", ["setup.py"]))
+            # A pattern never joins the scope through an extension.
+            globbed = mbox("docs/*")
+            path.write_bytes(globbed)
+            with self.assertRaisesRegex(worker_gate.WorkerGateError, "outside approved scope"):
+                worker_gate.validate(task() | {"review_scope_extension": True},
+                                     proposal(globbed, "docs/*"), path)
 
     def test_scope_digest_debug_and_workflow_injection_fail_closed(self):
         cases = []

@@ -58,18 +58,19 @@ RULES_BEHIND: tuple[str, ...] = (
     "Every row with a `Task: allocate` or `Task: reallocate` effect charges one per-generation "
     "counter, `task_total`. `lifecycle check` verifies this.",
     "Prefer a guard or a derived status over a new state or flag.",
-    "Every stop that clears the requested task also clears `pending_publication`: the flag "
-    "set verbs, `park_contribution`, `abandon`, and every other transition that ends the "
-    "generation. `lifecycle check` verifies this.",
+    "Every stop clears the requested task: the flag set verbs, `park_contribution`, "
+    "`abandon`, and every other transition that ends the generation. A Result that arrives "
+    "after the stop is not folded, and a branch its worker run already pushed is recorded by "
+    "head observation.",
 )
 
 DECISIONS: tuple[Item, ...] = (
     Item(
         "Pause semantics",
         "What `pause` stops, and whether `resume_pause` changes the revision.",
-        "`pause` clears the requested task and the pending publication, and records `paused_at`. "
-        "A Result held for publication is invalidated: it is not published, and no publish "
-        "retry is launched while paused. `resume_pause` bumps the "
+        "`pause` clears the requested task and records `paused_at`. A Result that arrives "
+        "after the pause is not folded, and a head its worker run pushed is recorded by head "
+        "observation. `resume_pause` bumps the "
         "revision, so a Result that lands during the pause no longer matches and takes "
         "`record_late_effect`. While paused, observations and receipts still converge, but "
         "no new outward work starts and no observation moves the record to its next state: an "
@@ -79,7 +80,7 @@ DECISIONS: tuple[Item, ...] = (
         "after the resume. The receipt of an operation launched before the pause is the "
         "owner's intended exception: it completes its transition even when that moves the "
         "state or bumps the revision (see \"A pause holds back what would move the record\"). "
-        "The publisher's final check reads `paused`.",
+        "The final check before a fork write reads `paused`.",
         ("development.agent_running", "development.fix_needed+paused", "development.fix_needed",
          "development.waiting_ci", "development.waiting_ci+paused"),
         edges=(("development.agent_running", "pause"),
@@ -95,12 +96,11 @@ DECISIONS: tuple[Item, ...] = (
         "How `restart_generation` knows the ended generation is quiescent, and how a late Result "
         "of that generation is kept out of the new one.",
         "The generation is part of the task identity. A Result of another generation is never "
-        "folded and the publisher refuses it; it takes `record_late_effect`. A task and the "
-        "pending publication are cleared at park and at abandon, so a publication that was "
-        "pending when the generation ended never keeps `restart_generation` from applying; a "
-        "branch its worker run already pushed is recorded by head observation in the phases "
-        "that observe the head. Quiescence for `restart_generation` is: no open operation and "
-        "no pending publication.",
+        "folded and the final check before a fork write refuses it; it takes "
+        "`record_late_effect`. The task is cleared at park and at abandon, so a worker run "
+        "that was running when the generation ended never keeps `restart_generation` from "
+        "applying; a branch it already pushed is recorded by head observation in the phases "
+        "that observe the head. Quiescence for `restart_generation` is: no open operation.",
         ("development.agent_running", "parked.idle", "queued.idle"),
         edges=(("development.agent_running", "park_contribution"),
                ("parked.idle", "record_late_effect"),
@@ -157,16 +157,14 @@ DECISIONS: tuple[Item, ...] = (
     ),
     Item(
         "Capacity waits",
-        "Whether lack of capacity, a planned operation, or a pending publication retry is an "
-        "activity.",
+        "Whether lack of capacity or a planned operation is an activity.",
         "It is not. There is no `waiting_capacity` state or flag: the contribution stays in its "
         "state while a guard such as a free worker slot or available capacity does not hold, and "
         "the status page shows the unmet guard.",
         ("provisioning.idle", "development.agent_running"),
         edges=(("provisioning.idle", "start_operation"),
-               ("development.agent_running", "schedule_publish_retry")),
-        highlighted=(("provisioning.idle", "start_operation"),
-                     ("development.agent_running", "schedule_publish_retry")),
+               ("development.agent_running", "launch_development_pr")),
+        highlighted=(("provisioning.idle", "start_operation"),),
     ),
     Item(
         "Repair-budget exhaustion",
@@ -198,15 +196,17 @@ DECISIONS: tuple[Item, ...] = (
                      ("planning.agent_running", "exhaust_planning_recovery")),
     ),
     Item(
-        "Publication recovery exhaustion and its resume",
-        "From which states the exhaustion of `publish_recovery` (`exhaust_recovery`) is taken, "
-        "and where `resume_development` leads.",
-        "In development, the exhaustion of `publish_recovery` leaves only the states that hold "
-        "a publication, `development.agent_running` and `development.publishing`. "
-        "`resume_development` leads to `development.fix_needed`, clears `pending_publication`, "
-        "and requests a fresh task. Automatic publish retries still reuse the Result.",
+        "A push that does not land, and its resume",
+        "What a worker run whose push did not land takes, and where `resume_development` "
+        "leads after its recovery is exhausted.",
+        "A worker run whose push did not land on the branch is a task graph terminal without a "
+        "usable Result: `allocate_task_retry` requests the task again within `task_recovery` "
+        "and `task_total`, and once those are spent `exhaust_recovery` waits for a human with "
+        "`task_failed`. `resume_development` leads to `development.fix_needed` and requests a "
+        "fresh task. A push that landed is accepted only from the branch head the controller "
+        "reads.",
         ("development.agent_running", "development.fix_needed", "development.waiting_human"),
-        edges=(("development.agent_running", "schedule_publish_retry"),
+        edges=(("development.agent_running", "allocate_task_retry"),
                ("development.agent_running", "exhaust_recovery"),
                ("development.waiting_human", "resume_development")),
         highlighted=(("development.agent_running", "exhaust_recovery"),
@@ -310,21 +310,24 @@ DECISIONS: tuple[Item, ...] = (
         "A rejected proposal takes `reject_patch_proposal` to `upstream_review.fix_needed` and "
         "charges `no_progress`. When no change is needed, `require_reviewer_answer` leads to "
         "`upstream_review.waiting_human` with a pending action to answer the reviewer. "
-        "`upstream_review.agent_running` has `schedule_publish_retry` and "
+        "A pushed revision that fails a check made after the push takes "
+        "`reject_pushed_revision` to `upstream_review.fix_needed` and charges `no_progress`. "
+        "`upstream_review.agent_running` has `allocate_task_retry` and "
         "`exhaust_recovery`. Every exhaustion in upstream review leads to "
         "`upstream_review.waiting_human`.",
         ("upstream_review.waiting_ci", "upstream_review.fix_needed", "upstream_review.agent_running",
          "upstream_review.waiting_human"),
         edges=(("upstream_review.fix_needed", "request_upstream_revision"),
-               ("upstream_review.agent_running", "record_revision_publish_success"),
+               ("upstream_review.agent_running", "record_pushed_revision"),
                ("upstream_review.agent_running", "reject_patch_proposal"),
+               ("upstream_review.agent_running", "reject_pushed_revision"),
                ("upstream_review.agent_running", "require_reviewer_answer"),
-               ("upstream_review.agent_running", "schedule_publish_retry"),
+               ("upstream_review.agent_running", "allocate_task_retry"),
                ("upstream_review.agent_running", "exhaust_recovery"),
                ("upstream_review.fix_needed", "exhaust_repair_attempts")),
         highlighted=(("upstream_review.agent_running", "reject_patch_proposal"),
+                     ("upstream_review.agent_running", "reject_pushed_revision"),
                      ("upstream_review.agent_running", "require_reviewer_answer"),
-                     ("upstream_review.agent_running", "schedule_publish_retry"),
                      ("upstream_review.agent_running", "exhaust_recovery")),
     ),
     Item(
@@ -353,7 +356,7 @@ DECISIONS: tuple[Item, ...] = (
         "state. An obsolete repair is not withdrawn; its Result is judged stale on arrival and "
         "takes `record_late_effect`.",
         ("development.agent_running", "development.waiting_ci", "handoff.awaiting_submission"),
-        edges=(("development.agent_running", "record_publish_success"),
+        edges=(("development.agent_running", "record_pushed_patch"),
                ("development.agent_running", "record_late_effect"),
                ("development.waiting_ci", "nominate_for_handoff")),
         highlighted=(("development.agent_running", "record_late_effect"),),
@@ -450,8 +453,7 @@ DECISIONS: tuple[Item, ...] = (
         "Whether remote operations get their own table.",
         "They do: an operation table with the states planned, applying, uncertain, confirmed, "
         "failed, and not launched, under the same checks. `/upstreaming resolve-operation` lives "
-        "there. The human waits of the handoff operations are one `handoff.waiting_human`. "
-        "Later: publication retries move into the operation table.",
+        "there. The human waits of the handoff operations are one `handoff.waiting_human`.",
         operations=True,
     ),
 )
@@ -466,7 +468,7 @@ FURTHER_CHANGES: tuple[Item, ...] = (
         "to `queued.idle` with the effects of `refresh_planning`; the clock is the older of "
         "`paused_at` and `pending_human_action.requested_at`, and the normal resume verbs carry "
         "the complementary guard, so exactly one applies. `resume_stale` also requires that no "
-        "task is requested, no operation is open, and no publication is pending. A pause in "
+        "task is requested and no operation is open. A pause in "
         "planning needs no "
         "rule because the task was cleared. Handoff, upstream review, and release waits are "
         "never refreshed automatically; in `handoff.awaiting_submission` and "
@@ -541,15 +543,15 @@ FURTHER_CHANGES: tuple[Item, ...] = (
     Item(
         "Head change in upstream review",
         "`upstream_review.waiting_ci` had no head-change row.",
-        "A head change that the pipeline did not publish takes `record_head_change` to "
-        "`upstream_review.waiting_human`. The head a revision of the pipeline published is "
-        "recorded by `record_revision_publish_success`, at a new revision, from the head the "
-        "publisher read back on the upstream branch; a publication whose push was not read back is a "
-        "failed publication.",
+        "A head change that the pipeline did not push takes `record_head_change` to "
+        "`upstream_review.waiting_human`. The head a revision task of the pipeline pushed is "
+        "recorded by `record_pushed_revision` (or by `reject_pushed_revision` when a check made "
+        "after the push failed), at a new revision, from the head the controller read on the "
+        "upstream branch; a push that did not land leaves the task without a usable Result.",
         ("upstream_review.agent_running", "upstream_review.waiting_ci",
          "upstream_review.waiting_human"),
         edges=(("upstream_review.waiting_ci", "record_head_change"),
-               ("upstream_review.agent_running", "record_revision_publish_success")),
+               ("upstream_review.agent_running", "record_pushed_revision")),
         highlighted=(("upstream_review.waiting_ci", "record_head_change"),),
     ),
     Item(
@@ -613,7 +615,7 @@ FURTHER_CHANGES: tuple[Item, ...] = (
         "before the tick: a set verb of `paused` that applies in every non-terminal state and "
         "keeps the state. It records the error class, the message, and the run id in "
         "`paused_reason`, `paused_by=controller`, and `paused_at`, and follows the pause "
-        "semantics: the requested task and the pending publication are cleared, and `resume_pause` bumps the revision. The error is posted on the tracking "
+        "semantics: the requested task is cleared, and `resume_pause` bumps the revision. The error is posted on the tracking "
         "issue and listed in the tick report under `alerts`. Errors in two or more "
         "contributions in one tick are a pipeline failure: the whole tick stops, nothing is "
         "committed, and no contribution is paused. An error outside any contribution (state "
@@ -639,7 +641,7 @@ FURTHER_CHANGES: tuple[Item, ...] = (
         "closed at submission, and how the upstream PR follows the project's pull request "
         "template, contributing instructions, commit conventions, and reviewers.",
         "Development happens on the development branch: fork provisioning creates it from the base, and "
-        "a worker task, publication, the development PR, its CI, and head observation use it. It "
+        "a worker task and its push, the development PR, its CI, and head observation use it. It "
         "is never changed for upstreaming, and the development PR is never closed: the "
         "development PR closure, its operation, budget, state, and resume are removed. "
         "`submit_upstream` leads to `handoff.review_due`, where `request_submission_rewrite` "
@@ -794,20 +796,18 @@ FURTHER_CHANGES: tuple[Item, ...] = (
         "acceptable Result without a valid report is rejected by the trusted gate "
         "(`reject_patch_proposal`, or a task without a usable Result at submission), while a "
         "blocked Result stays `worker_blocked` whatever its report. The report "
-        "is stored as `worker_report` evidence only when one of five rows folds the Result: "
-        "`record_publish_success`, `record_revision_publish_success`, "
-        "`accept_submission_rewrite`, and the two accepted "
-        "no-change rows `request_ci_rerun` and `require_reviewer_answer`. Such a row never "
+        "is stored as `worker_report` evidence only when one of seven rows folds the Result: "
+        "`record_pushed_patch`, `record_pushed_revision`, "
+        "`accept_submission_rewrite`, the two accepted "
+        "no-change rows `request_ci_rerun` and `require_reviewer_answer`, and the two rows of "
+        "a pushed head that failed a check made after the push, `reject_pushed_patch` and "
+        "`reject_pushed_revision`, whose head is on the branch. Such a row never "
         "drops the report of a task that carries a history: the reconciler checks the bytes "
         "the gate checked, and a report it cannot store pauses the contribution instead of "
         "folding the Result without it. A worker counts as "
         "successful when its own Result is accepted, whatever CI says afterwards: \"if the CI "
         "fails after a worker pass, the report from the worker should absolutely be used\", so "
-        "the CI entry of the history names the report of the head it ran on. A Result whose "
-        "push may have landed (an `uncertain` Result held for a publish-only retry, or a retry "
-        "rejected as stale behind the operation of an earlier attempt) stores its report when "
-        "it is folded, with the commit it proposed, since its artifact is never read again "
-        "whatever ends the hold; a later success fold of the same run upgrades that record. "
+        "the CI entry of the history names the report of the head it ran on. "
         "Every other fold discards the report, and the rejection reasons of a failed worker are not fed forward "
         "either; a rewrite or review with a fail verdict is a rejection, while its verdict and "
         "reasons stay recorded as submission evidence. Planning writes no report: the verified "
@@ -817,11 +817,10 @@ FURTHER_CHANGES: tuple[Item, ...] = (
         "and reviews that followed, and the submission verdicts, all generations included. It "
         "is capped at 64 KiB and condensed deterministically, never dropped uncounted: two "
         "reports are kept longest, the newest by the task it describes and the report of the "
-        "head CI ran on (so a CI rerun or a reviewer answer, which publish nothing, never "
+        "head CI ran on (so a CI rerun or a reviewer answer, which push nothing, never "
         "displaces the report of the worker whose head failed), with the CI linked to it; "
-        "the head a report left is the commit of the confirmed operation its row names, and a "
-        "report whose push was not read back records the commit it proposed, which "
-        "matches only a head that is that very commit; "
+        "the head a report left is the head its row records, the one the controller read on "
+        "the branch; "
         "they take a reduced form, every section kept, before any of the owner's steering is "
         "folded, and everything else gives way first, oldest first. The task file of the task "
         "(`task` evidence, committed with it) names it by SHA-256, the run of the task is "
@@ -833,10 +832,10 @@ FURTHER_CHANGES: tuple[Item, ...] = (
         "the run. No record field changes.",
         ("development.agent_running", "development.waiting_ci",
          "handoff.agent_running", "handoff.building_upstream_branch"),
-        edges=(("development.agent_running", "record_publish_success"),
+        edges=(("development.agent_running", "record_pushed_patch"),
                ("development.agent_running", "request_ci_rerun"),
                ("handoff.agent_running", "accept_submission_rewrite")),
-        highlighted=(("development.agent_running", "record_publish_success"),
+        highlighted=(("development.agent_running", "record_pushed_patch"),
                      ("handoff.agent_running", "accept_submission_rewrite")),
     ),
     Item(
@@ -902,7 +901,7 @@ FURTHER_CHANGES: tuple[Item, ...] = (
         "`operation_launch`, not while paused, and spent launches are a failed infrastructure "
         "attempt within `upstream_branch` or `submission_comment`, then a human wait. A change "
         "committed after that last read is not seen: the table already says that an effect "
-        "that passed the publisher's final check before a pause may finish, and the reconciler "
+        "that passed the final check before a pause may finish, and the reconciler "
         "reads every effect back. No row, budget, or record field changes.",
         ("handoff.building_upstream_branch", "handoff.waiting_ci", "handoff.preparing_submission",
          "handoff.waiting_upstream_pr"),
@@ -940,14 +939,14 @@ FURTHER_CHANGES: tuple[Item, ...] = (
         "No. A task payload names its identity only with an integer `generation` and a string "
         "`dedupe_key`; one that lacks either, also one that names neither, names no task "
         "identity in any generation. Its Result is late and takes `record_late_effect`, and "
-        "the publisher refuses its write as stale. A requested task whose recorded generation "
+        "the final check before a fork write refuses its write as stale. A requested task whose recorded generation "
         "is absent or not the record's is never dispatched and matches no Result; the field "
         "migration carries a task recorded without a generation as generation 0. The task such "
         "a Result leaves requested is terminal without a usable Result and is answered by "
         "`allocate_task_retry` within `task_recovery` and `task_total`, then "
         "`exhaust_recovery` to the human wait of the phase. This completes decision 2 "
         "(the generation fence) and decision 19 (late Results): a Result that differs in the "
-        "generation, the revision, or the task id is never folded and never published.",
+        "generation, the revision, or the task id is never folded.",
         ("development.agent_running", "development.waiting_human"),
         edges=(("development.agent_running", "record_late_effect"),
                ("development.agent_running", "allocate_task_retry"),
@@ -1080,7 +1079,7 @@ FURTHER_CHANGES: tuple[Item, ...] = (
         "Which job names the cluster that `repair_attempts_cluster` counts.",
         "The failing CI job is the first executed blocking job of the evidence at "
         "`last_ci_evidence_id` (for the head, or the clean head built from it) that did not "
-        "succeed, leaving out the publication jobs that run without credentials; else the "
+        "succeed, leaving out the package publishing jobs that run without credentials; else the "
         "first job a `limitations` entry of that evidence names as failing the runner-label "
         "check; else none, and the task charges no cluster. The job name is the key of "
         "`budget.clusters`: a charge increments only that key, and the counts of other jobs "
@@ -1093,18 +1092,15 @@ FURTHER_CHANGES: tuple[Item, ...] = (
     ),
     Item(
         "A fork head that moves while a task runs",
-        "Whether a changed fork head is recorded while a task or a held Result is pending.",
-        "No head row is added to a state that requests a task or holds a Result for "
-        "publication (`development.agent_running`, `development.review_pending`, "
-        "`development.reviewing`, `development.publishing`): recording the head there would "
+        "Whether a changed fork head is recorded while a task runs.",
+        "No head row is added to the state that requests a task "
+        "(`development.agent_running`): recording the head there would "
         "race the Result and need a second writer of `fork.head_sha`. The moved head heals "
-        "without a human. The publisher's final check rejects a Result built on the old head "
-        "as stale, which takes `replan_development` to `development.fix_needed` and charges "
+        "without a human. A Result whose branch moved away (the branch head the controller "
+        "reads is neither the head the task started from nor the head the Result names) "
+        "takes `replan_development` to `development.fix_needed` and charges "
         "nothing; the observation that follows, in the same tick, takes `record_head_change` "
-        "there before any task is requested. A publish-only retry reads the branch first and never pushes over a push "
-        "that landed; a confirmed earlier push takes `record_publish_success`, and a later "
-        "head is recorded by `record_head_change`. Branch operation discovery runs in every "
-        "state. No row, state, or record field changes.",
+        "there before any task is requested. No row, state, or record field changes.",
         ("development.agent_running", "development.fix_needed", "development.waiting_ci"),
         edges=(("development.agent_running", "replan_development"),
                ("development.fix_needed", "record_head_change")),
@@ -1155,21 +1151,18 @@ FURTHER_CHANGES: tuple[Item, ...] = (
         highlighted=(("development.fix_needed", "exhaust_task_total"),),
     ),
     Item(
-        "The operation rows a receipt and a push take",
-        "How a planned operation run by a trusted workflow, a branch operation stored as "
-        "`applying`, and a publisher final check that fails go through the operation table.",
+        "The operation rows a receipt takes",
+        "How a planned operation run by a trusted workflow, and a final check of that "
+        "workflow that fails, go through the operation table.",
         "A planned operation that a trusted workflow runs stays `planned` across its launches. "
         "Its verified receipt, with the exact readback, takes `begin_effect`, "
         "`record_response`, and `confirm_by_discovery` together: the receipt establishes the "
         "facts of `begin_effect`, because the workflow's own final check read the record not "
         "paused and the operation current, and capacity was admitted when the controller "
         "launched it. A push establishes \"capacity available\" without a runner reservation. "
-        "A branch operation that the store holds as `applying` lost the response of its push "
-        "(the publisher hands an operation over only after recording the response): the "
-        "observation takes `record_response` (\"its response was lost\") and discovers it, "
-        "and never pushes again. When the publisher's final re-read of the head before a push "
-        "fails or finds it moved, no intent is recorded and the outcome carries no operation, "
-        "because `planned` has no row to `failed` other than a resolution.",
+        "When the workflow's final re-read before its effect "
+        "fails or finds the state moved, no intent is recorded and the outcome carries no "
+        "operation, because `planned` has no row to `failed` other than a resolution.",
         operations=True,
     ),
     Item(
@@ -1248,15 +1241,9 @@ FURTHER_CHANGES: tuple[Item, ...] = (
         highlighted=(("provisioning.idle", "require_provisioning_intervention"),),
     ),
     Item(
-        "The identity of a retried publication and of a re-planned CI bootstrap",
-        "Which attempt makes the operation of a publish-only retry its own, and how a CI "
-        "bootstrap `dev_pr_update` planned again is told apart from the earlier ones.",
-        "An operation id is never reused once closed. A publish-only retry adds "
-        "`publish-attempt:<n>` from the second attempt on, n being the attempt the controller "
-        "dispatched the retry with (`pending_publication.attempts + 1`, passed as "
-        "`UPSTREAMING_PUBLISH_ATTEMPT` and read by `fork_publish.dispatched_attempt`, never "
-        "below 1). The first attempt keeps the id of the Result alone. The `ci_rerun` "
-        "operation of a publication job always names the attempt. A CI bootstrap "
+        "The identity of a re-planned CI bootstrap",
+        "How a CI bootstrap `dev_pr_update` planned again is told apart from the earlier ones.",
+        "An operation id is never reused once closed. A CI bootstrap "
         "`dev_pr_update` planned again after a failed or never-launched one adds "
         "`replan:<n>`, n being the number of earlier bootstrap operations for the same head "
         "in the store, whatever their revision. A re-plan needs a closed predecessor, which "
@@ -1345,8 +1332,8 @@ FURTHER_CHANGES: tuple[Item, ...] = (
         "and `lifecycle check` reports an admission that does not. For an override the class "
         "and the paths are required and the coverage is recorded but does not refuse them. A "
         "record with `scope_coverage_complete` false gives its repair and revision task "
-        "`legacy_scope_extension`, under which the trusted publisher admits only exact, safe, "
-        "additional paths.",
+        "`legacy_scope_extension`, under which the scope check made after the push admits "
+        "only exact, safe, additional paths.",
         ("planning.agent_running", "provisioning.idle", "development.fix_needed",
          "planning.idle"),
         edges=(("planning.agent_running", "admit_development"),
@@ -1357,13 +1344,12 @@ FURTHER_CHANGES: tuple[Item, ...] = (
     ),
     Item(
         "A worker outcome `proposal`",
-        "What a publication artifact whose status is `proposal` does.",
-        "No trusted publication job writes the status `proposal` any more. An artifact that "
+        "What a worker Result whose status is `proposal` does.",
+        "No trusted job writes the status `proposal` any more. A Result that "
         "still carries it (a run on older trusted code within the collection window) is "
         "folded as rejected in trusted validation: `reject_patch_proposal` in "
         "`development.agent_running` and `upstream_review.agent_running`, charging "
-        "`no_progress`, with the pending feedback kept and nothing held or published; in "
-        "`development.publishing` it is folded as a rejected publication. It is bounded by "
+        "`no_progress`, with the pending feedback kept and nothing pushed. It is bounded by "
         "`no_progress`.",
         ("development.agent_running", "development.fix_needed"),
         edges=(("development.agent_running", "reject_patch_proposal"),),
@@ -1371,15 +1357,13 @@ FURTHER_CHANGES: tuple[Item, ...] = (
     ),
     Item(
         "A Result of a task of another phase",
-        "Which Results are late although the record holds a task, and which phase folds the "
-        "Result of a held publication?",
+        "Which Results are late although the record holds a task?",
         "Each phase requests its own task only (`reconcile.TASK_PHASE`): a planning task in "
         "`planning`, a patch task in `development`, a revision task in "
         "`upstream_review`, and the submission rewrite and review in `handoff`. A Result of a task "
         "the record holds whose task belongs to another phase takes `record_late_effect`, and so "
-        "do a plan outside `planning`, any other Result in `planning`, a submission Result "
-        "outside `handoff`, a review of a held patch outside `development.reviewing`, and the "
-        "Result of a held publication outside `development` and `upstream_review`. The event "
+        "do a plan outside `planning`, any other Result in `planning`, and a submission Result "
+        "outside `handoff`. The event "
         "names why (`late Result: <task> a task is not requested in the <phase> phase`, and so "
         "on). This completes decision 2.",
         ("development.agent_running",),
@@ -1387,72 +1371,27 @@ FURTHER_CHANGES: tuple[Item, ...] = (
         highlighted=(("development.agent_running", "record_late_effect"),),
     ),
     Item(
-        "An exhausted held publication and the resumes",
-        "Does a held publication whose `publish_recovery` is exhausted keep the resumes of its "
-        "wait from applying?",
-        "No. A held publication marked `pending_publication.exhausted` by "
-        "`exhaust_recovery` launches nothing more and is not a pending publication for "
-        "the guard \"quiescent: no open operation and no pending publication\" "
-        "(`engine.publication_pending`). So `resume_development`, `resume_upstream_revision`, "
-        "`resume_stale`, and `refresh_planning` apply in the wait `exhaust_recovery` "
-        "entered, and each clears it: the refresh rows list `pending_publication` among their "
-        "clears like the resumes, and `lifecycle check` verifies the rows of "
-        "`development.waiting_human`. A fresh task is requested; the held Result is never reused. "
-        "A publication that is still pending refuses `resume_stale` and `refresh_planning`. "
-        "This completes decision 9.",
-        ("development.agent_running", "development.waiting_human", "development.fix_needed",
-         "queued.idle"),
-        edges=(("development.agent_running", "exhaust_recovery"),
-               ("development.waiting_human", "resume_development"),
-               ("development.waiting_human", "resume_stale")),
-        highlighted=(("development.waiting_human", "resume_development"),
-                     ("development.waiting_human", "resume_stale")),
-    ),
-    Item(
-        "A folded Result ends the held publication",
-        "Which rows clear `pending_publication` when the Result of a publish-only retry is "
-        "folded?",
-        "The rows themselves. In every state that has `schedule_publish_retry` "
-        "(`development.agent_running`, `development.publishing`, "
-        "`upstream_review.agent_running`), every row that folds a Result lists "
-        "`pending_publication` among its clears: `hold_patch_for_review`, "
-        "`record_publish_success`, `reject_patch_proposal`, `replan_development`, "
-        "`request_ci_rerun`, `record_revision_publish_success`, and `require_reviewer_answer`. "
-        "Only `schedule_publish_retry` (which holds the Result), `exhaust_recovery` "
-        "(which marks it exhausted), and `record_late_effect` keep it. `lifecycle check` "
-        "verifies this, and no write beside the row clears it any more; the launch of a retry "
-        "(`publish_retry_launched`) is still recorded beside the table.",
-        ("development.agent_running", "development.waiting_ci", "development.fix_needed"),
-        edges=(("development.agent_running", "schedule_publish_retry"),
-               ("development.agent_running", "record_publish_success"),
-               ("development.agent_running", "reject_patch_proposal"),
-               ("development.agent_running", "request_ci_rerun")),
-        highlighted=(("development.agent_running", "record_publish_success"),
-                     ("development.agent_running", "reject_patch_proposal"),
-                     ("development.agent_running", "request_ci_rerun")),
-    ),
-    Item(
-        "What a published patch adds to the admitted scope",
-        "Which files of a published patch join `scope_paths`?",
-        "Only the published files that no admitted path matches (matched as the trusted "
-        "publisher matches them), once each and in order: the scope extension the publisher "
+        "What an accepted pushed patch adds to the admitted scope",
+        "Which files of an accepted pushed patch join `scope_paths`?",
+        "Only the pushed files that no admitted path matches (matched as the scope check made "
+        "after the push matches them), once each and in order: the scope extension that check "
         "admitted, as exact paths, for a task backed by a human review or with "
         "`legacy_scope_extension`. Files an admitted glob already matches are not added, so a "
-        "normal publication never overflows the bound of 64 paths (`common.SCOPE_PATHS_MAX`, "
+        "normal patch never overflows the bound of 64 paths (`common.SCOPE_PATHS_MAX`, "
         "which the record schema states for `scope_paths` and `admission_override.paths`, and "
         "every schema for the `changed_files` of one patch, since they become scope paths once "
-        "it is published; a plan names at most 32). Every scope check matches with the same "
+        "it is accepted; a plan names at most 32). Every scope check matches with the same "
         "rule (`common.scope_covers`), and the extension is `common.widen_scope`. An extension "
         "that would leave the scope invalid (over 64 paths, or an unsafe path) is not "
         "recorded: the scope "
         "is kept, the event names it (`scope_extension_not_recorded`), and the Result is "
         "folded; a record without an admitted scope keeps none. The write stays beside "
-        "`record_publish_success` and `record_revision_publish_success` (`patch_published`), "
+        "`record_pushed_patch` and `record_pushed_revision` (`patch_pushed`), "
         "since a row that sets `scope_paths` bumps the revision and these rows keep it (the head "
         "change that follows is recorded by `record_head_change`).",
         ("development.agent_running", "development.waiting_ci"),
-        edges=(("development.agent_running", "record_publish_success"),),
-        highlighted=(("development.agent_running", "record_publish_success"),),
+        edges=(("development.agent_running", "record_pushed_patch"),),
+        highlighted=(("development.agent_running", "record_pushed_patch"),),
     ),
     Item(
         "A `no_change` report of a development task",
@@ -1466,46 +1405,12 @@ FURTHER_CHANGES: tuple[Item, ...] = (
         "evidence is stored and named in the event and is never pending feedback. A rehearsal "
         "id that an older record still holds as pending feedback is answered like any "
         "feedback (`return_for_feedback` when CI passes, then a task that carries it, cleared "
-        "when its Result is published), so it heals without a migration. This completes the "
+        "when its pushed Result is accepted), so it heals without a migration. This completes the "
         "CI rerun decision.",
         ("development.agent_running", "development.waiting_ci", "development.fix_needed"),
         edges=(("development.agent_running", "request_ci_rerun"),
                ("development.agent_running", "reject_patch_proposal")),
         highlighted=(("development.agent_running", "request_ci_rerun"),),
-    ),
-    Item(
-        "What `publish_recovery` counts",
-        "Is `publish_recovery` charged per launch of a publish-only retry, or per failed "
-        "publication?",
-        "Per failed publication of the held Result (`pending_publication.attempts`), the "
-        "worker's own publication being the first, each charged by `schedule_publish_retry`. "
-        "The launch of a retry charges nothing (`publish_retry_launched`, beside the table). A "
-        "Result is therefore published at most `retries.infrastructure_per_head_failure` plus "
-        "two times (4 with the policy) before `exhaust_recovery`, and the retries are "
-        "launched 15, 60, then 240 minutes after each failure.",
-        ("development.agent_running", "development.waiting_human"),
-        edges=(("development.agent_running", "schedule_publish_retry"),
-               ("development.agent_running", "exhaust_recovery")),
-        highlighted=(("development.agent_running", "schedule_publish_retry"),),
-    ),
-    Item(
-        "A publish-only retry that returns no Result",
-        "What happens to a launched publish-only retry whose Result never arrives, and to its "
-        "Result when it arrives late?",
-        "A launched retry whose Result is not folded within `PUBLISH_RESULT_WAIT_MINUTES` (60) "
-        "of `pending_publication.launched_at` is \"publication failed with an infrastructure "
-        "error\": `schedule_publish_retry`, or `exhaust_recovery` once the budget is "
-        "spent. Its Result arriving later is folded by its row while the Result is still held "
-        "and no human is waited for, and takes `record_late_effect` in the wait, which is "
-        "kept. An `infra_error` it reports was already charged (`reconcile._charged_launch`: "
-        "its attempt is not above `attempts`, or no retry is launched) and takes "
-        "`record_late_effect` without a charge.",
-        ("development.agent_running", "development.waiting_human"),
-        edges=(("development.agent_running", "schedule_publish_retry"),
-               ("development.agent_running", "exhaust_recovery"),
-               ("development.agent_running", "record_late_effect")),
-        highlighted=(("development.agent_running", "schedule_publish_retry"),
-                     ("development.agent_running", "record_late_effect")),
     ),
     Item(
         "An allocation that names a spent task",
@@ -1763,7 +1668,8 @@ FURTHER_CHANGES: tuple[Item, ...] = (
     ),
     Item(
         "The expiry of a submission rewrite",
-        "When is the rewritten series held in a publication artifact treated as expired?",
+        "When is the rewritten series held in the artifact of the rewrite task treated as "
+        "expired?",
         "At the earliest of the expiry GitHub reported for its artifact, recorded as "
         "`artifact.expires_at` of the rewrite evidence when the controller collected it, and "
         "the retention (30 days or `GH_AW_DEFAULT_ARTIFACT_RETENTION_DAYS`) after it was "
@@ -1886,21 +1792,21 @@ FURTHER_CHANGES: tuple[Item, ...] = (
     ),
     Item(
         "CI is awaited only on a development PR",
-        "Which state opens the development PR of a published head, now that "
+        "Which state opens the development PR of a pushed head, now that "
         "`development.waiting_ci` requires one (the owner's decision D1 of 2026-11-24).",
         "`development.waiting_ci` requires an existing development PR (the invariant "
-        "`dev_pr`), so the PR of a published head is opened from the state the head is in, "
+        "`dev_pr`), so the PR of a pushed head is opened from the state the head is in, "
         "before CI is awaited, by the rows the CI wait already had: `launch_development_pr`, "
         "`confirm_development_pr` and `exhaust_development_pr_launches`, with no new verb. In "
-        "`development.agent_running` the controller plans the `dev_pr_create` operation once a "
-        "branch operation confirmed the push of the worker; the Result of the publication "
-        "is folded by `record_publish_success` only once the PR is recorded (until then the "
-        "reconciler defers it and reads it again, and no publish-only retry is launched). In "
+        "`development.agent_running` the controller plans the `dev_pr_create` operation once it "
+        "read the head the worker run pushed on the branch; the Result "
+        "is folded by `record_pushed_patch` only once the PR is recorded (until then the "
+        "reconciler defers it and reads it again). In "
         "`development.fix_needed`, a head on the branch that no PR shows (a human push before "
         "the first PR, or a record that names a head without one) gets its PR first, and the "
         "receipt takes `confirm_development_pr` to `development.waiting_ci`; a task and the "
         "exhaustion rows there wait while the operation is open. The rows that entered the CI "
-        "wait without a PR (`record_publish_success`, `request_ci_rerun`, `record_head_change` "
+        "wait without a PR (`record_pushed_patch`, `request_ci_rerun`, `record_head_change` "
         "of `development.fix_needed`, `resume_ci` of `development.waiting_human`) are guarded "
         "by \"development PR and head recorded\". Launches spent without a PR wait for a "
         "human with the new pending action `development_pr_not_opened`; `resume_development` "
@@ -1911,7 +1817,7 @@ FURTHER_CHANGES: tuple[Item, ...] = (
          "development.waiting_human"),
         edges=(("development.agent_running", "launch_development_pr"),
                ("development.agent_running", "confirm_development_pr"),
-               ("development.agent_running", "record_publish_success"),
+               ("development.agent_running", "record_pushed_patch"),
                ("development.agent_running", "exhaust_development_pr_launches"),
                ("development.fix_needed", "launch_development_pr"),
                ("development.fix_needed", "confirm_development_pr"),
@@ -1937,7 +1843,7 @@ FURTHER_CHANGES: tuple[Item, ...] = (
         "the resume. The owner decided on 2026-11-24 (option B) that the one exception is "
         "the receipt of an operation launched before the pause: its row (trigger "
         "`operation`) is never masked and completes its transition even when it moves the "
-        "state (a development PR confirmed in `development.publishing`, a fork provisioned, "
+        "state (a development PR confirmed in `development.agent_running`, a fork provisioned, "
         "a clean head confirmed) or bumps the revision, because the effect it reports "
         "already happened and leaving it open would fence `park` and the stale resume; "
         "nothing new starts with it. The development PR and `ci_rerun` operations a pause "
@@ -2034,11 +1940,10 @@ FURTHER_CHANGES: tuple[Item, ...] = (
         "the cause. `exhaust_dispatch_recovery`, `exhaust_work_recovery` and "
         "`exhaust_publish_recovery` are `exhaust_recovery`, one row per state for the "
         "recovery budgets of the failures that can occur there: the caller establishes the "
-        "failure (a task whose run ended without a usable Result, a failed publication), and the engine derives the pending action and the counter from it "
-        "(`engine.recovery_exhaustion`); the set `pending_human_action=a|b` names the actions "
-        "it may record, and `pending_publication.exhausted` is set only while a publication is "
-        "pending (`lifecycle.QUALIFIED_SETS`). It is a tick row; the exhaustion of "
-        "`publish_recovery` was a Result row, and its event is now caused by the tick. "
+        "failure (a task whose run ended without a usable Result, which includes a worker run "
+        "whose push did not land), and the engine derives the pending action and the counter "
+        "from it (`engine.recovery_exhaustion`); the set `pending_human_action=a|b` names the "
+        "actions it may record. It is a tick row. "
         "`return_for_series_requirements` is `return_for_feedback`, guarded by \"pending "
         "actionable feedback, or a series requirement of the verified plan is unmet on the "
         "exact head\": it records the pending feedback (with the unmet requirements) and so "
@@ -2091,24 +1996,21 @@ FURTHER_CHANGES: tuple[Item, ...] = (
         "the series, the worker fixes what a P0 or a worthwhile P1 finding asks, and the "
         "loop stops after 3 rounds at most. Its report records the rounds and every finding. "
         "A P0 finding is closed only by a later round of fresh reviewers, never by the "
-        "worker itself; trusted code rejects the Result while one is open, which is "
-        "`reject_patch_proposal` (a rejected proposal, charged to `no_progress`) and "
-        "publishes nothing. Otherwise the worker's publication job pushes the patch in the "
-        "same run and posts the summary of the loop as a comment on the pushed commit. So "
+        "worker itself. The worker run pushes the patch to the development branch in the same "
+        "run, and trusted code checks the pushed head after the push: while a P0 finding is "
+        "open the Result takes `reject_pushed_patch` to `development.fix_needed` (charged to "
+        "`no_progress`), with the pushed head recorded for the repair. So "
         "the states `development.review_pending`, `development.reviewing` and "
         "`development.publishing`, the task kind `development_review`, the budget "
         "`dev_reviews` and the record fields `held_patch` and `review_comments` are gone, and "
-        "`record_publish_success` of `development.agent_running` is the only row that "
-        "publishes a development patch. It folds the Result once the development PR of the "
+        "`record_pushed_patch` of `development.agent_running` is the only row that "
+        "accepts a development patch. It folds the Result once the development PR of the "
         "pushed head is recorded: the three rows that open it (`launch_development_pr`, "
         "`confirm_development_pr`, `exhaust_development_pr_launches`) are rows of "
         "`development.agent_running` too, with no new verb. A record written in one of the "
         "removed states is not refused: the record migration drops its held patch and review "
         "comments, moves it to `development.fix_needed` with no task, and turns the pending "
-        "action `patch_review_unavailable` into `task_failed`. A Result held for a "
-        "publish-only retry whose report records no review loop at all is of a worker run of "
-        "the earlier pipeline: `reallocate_after_pipeline_failure` takes it, charging "
-        "nothing, and drops the held Result. A Result with a review loop "
+        "action `patch_review_unavailable` into `task_failed`. A Result with a review loop "
         "must also say which series its last round reviewed: the SHA-256 of that series is "
         "the `patch_digest` of the proposal, so a patch changed after its last review is "
         "rejected. The submission rewrite reviews its own series and text the same way: its "
@@ -2126,15 +2028,15 @@ FURTHER_CHANGES: tuple[Item, ...] = (
          "development.waiting_human", "handoff.agent_running",
          "handoff.building_upstream_branch"),
         edges=(("development.fix_needed", "request_patch"),
-               ("development.agent_running", "record_publish_success"),
-               ("development.agent_running", "reject_patch_proposal"),
+               ("development.agent_running", "record_pushed_patch"),
+               ("development.agent_running", "reject_pushed_patch"),
                ("development.agent_running", "launch_development_pr"),
                ("development.agent_running", "confirm_development_pr"),
                ("development.agent_running", "exhaust_development_pr_launches"),
                ("handoff.agent_running", "accept_submission_rewrite"),
                ("handoff.agent_running", "reject_submission_rewrite")),
-        highlighted=(("development.agent_running", "record_publish_success"),
-                     ("development.agent_running", "reject_patch_proposal"),
+        highlighted=(("development.agent_running", "record_pushed_patch"),
+                     ("development.agent_running", "reject_pushed_patch"),
                      ("handoff.agent_running", "accept_submission_rewrite")),
     ),
     Item(
@@ -2186,7 +2088,47 @@ FURTHER_CHANGES: tuple[Item, ...] = (
                ("development.waiting_human", "resume_ci")),
         highlighted=(("development.waiting_ci", "require_head_ci"),),
     ),
-)
+    Item(
+        "The worker run pushes its patch",
+        "Who pushes the commits of a patch or revision task, and what the controller accepts.",
+        "A separate trusted publication path is gone: no job rebuilds the series from an mbox "
+        "and pushes it under a lease, no publish-only retry exists, and the budget "
+        "`publish_recovery`, the row `schedule_publish_retry`, and the record fields "
+        "`proposal_artifact`, `publication_operation_id` and `pending_publication` are "
+        "removed (`processed_publications` is `processed_results`, the same fence of folded "
+        "Results). The worker writes its commits as a git bundle, and a job of the worker run "
+        "pushes them, with their SHAs, to `riscv64-dev` of its fork (`riscv64` in upstream "
+        "review), with an App token minted for exactly that one fork with `contents: write` "
+        "only, plus `workflows: write` only when the pushed commits touch "
+        "`.github/workflows/`. The Result names the pushed head. The controller accepts it by "
+        "reading the branch head and comparing it with that head; the checks that remain "
+        "(the shape of the review loop, no open P0 finding, reviewer launches that bear out "
+        "the rounds, the recorded riscv64 reproduction, the commit rules, and the admitted "
+        "scope) run on the pushed head after the push. They pass: `record_pushed_patch` or "
+        "`record_pushed_revision`. One fails: `reject_pushed_patch` or "
+        "`reject_pushed_revision` records the pushed head and returns to `fix_needed`, "
+        "charging `no_progress`. A Result that pushed nothing takes `reject_patch_proposal`, "
+        "a branch that moved away takes `replan_development`, and a push that did not land "
+        "is a task graph terminal without a usable Result (`allocate_task_retry`, then "
+        "`exhaust_recovery`). The quiescence guard is \"no open operation\", and a stop "
+        "clears only the requested task. The accepted risk: a prompt-injected worker can push "
+        "arbitrary content to one throwaway fork in riseproject-upstreaming; a human gate "
+        "(`submit_upstream`) sits before any upstream PR. Committed events keep their old names (`lifecycle.HISTORIC_NAMES`).",
+        ("development.agent_running", "development.waiting_ci", "development.fix_needed",
+         "upstream_review.agent_running", "upstream_review.waiting_ci",
+         "upstream_review.fix_needed"),
+        edges=(("development.agent_running", "record_pushed_patch"),
+               ("development.agent_running", "reject_pushed_patch"),
+               ("development.agent_running", "reject_patch_proposal"),
+               ("development.agent_running", "replan_development"),
+               ("development.agent_running", "allocate_task_retry"),
+               ("upstream_review.agent_running", "record_pushed_revision"),
+               ("upstream_review.agent_running", "reject_pushed_revision")),
+        highlighted=(("development.agent_running", "record_pushed_patch"),
+                     ("development.agent_running", "reject_pushed_patch"),
+                     ("upstream_review.agent_running", "record_pushed_revision"),
+                     ("upstream_review.agent_running", "reject_pushed_revision")),
+    ),)
 
 SETTLED_OPEN_ITEMS: tuple[Item, ...] = (
     Item(
@@ -2239,8 +2181,8 @@ SETTLED_OPEN_ITEMS: tuple[Item, ...] = (
     Item(
         "`resume_stale` with an open operation",
         "Whether `resume_stale` needs quiescence, as `refresh_planning` does.",
-        "It does: `resume_stale` requires that no task is requested, no operation is open, and "
-        "no publication is pending. Until then no resume applies, and the rejection names the "
+        "It does: `resume_stale` requires that no task is requested and no operation is open. "
+        "Until then no resume applies, and the rejection names the "
         "open operation.",
         ("provisioning.idle", "provisioning.idle+paused", "queued.idle"),
         edges=(("provisioning.idle+paused", "resume_pause"),
@@ -2367,7 +2309,7 @@ SETTLED_OPEN_ITEMS: tuple[Item, ...] = (
         "`resume_upstream_review` is the one resume that clears it, because a human answered "
         "it (the other two pending actions are entered from `upstream_review.waiting_ci`, "
         "which holds none). `resume_upstream_revision` leads to `upstream_review.fix_needed` "
-        "only when a revision task failed: dispatch, a task, publication, or budget exhaustion. "
+        "only when a revision task failed: dispatch, a task, or budget exhaustion. "
         "`record_upstream_ci_failure` fires once per head and CI run, so the failure that was "
         "answered does not request a revision again.",
         ("upstream_review.waiting_ci", "upstream_review.fix_needed",
@@ -2403,7 +2345,7 @@ SETTLED_OPEN_ITEMS: tuple[Item, ...] = (
         "no exception: every exhaustion that leads to a human wait names its counter in "
         "`pending_human_action.counter`, and every resume from that wait starts exactly that "
         "counter again. This holds for the budgets spent on infrastructure failures too: "
-        "`task_recovery`, `publish_recovery`, `operation_launch`, "
+        "`task_recovery`, `operation_launch`, "
         "`upstream_branch`, `submission_comment`, and "
         "`interrupted_reruns`. `require_provisioning_intervention` names `operation_launch` "
         "when that budget is the cause and no counter for its other causes. `resume_stale` "
@@ -2508,24 +2450,25 @@ SETTLED_OPEN_ITEMS: tuple[Item, ...] = (
         "Pending feedback and the task that answers it",
         "Which row clears `pending_feedback_evidence_ids` in development and upstream review.",
         "The task request carries the pending feedback ids present at allocation, in "
-        "`active_task.feedback_evidence_ids`. `record_publish_success` clears exactly those "
-        "ids, and `record_revision_publish_success` does the same in upstream review; feedback "
+        "`active_task.feedback_evidence_ids`. `record_pushed_patch` clears exactly those "
+        "ids, and `record_pushed_revision` does the same in upstream review; feedback "
         "recorded while the task ran stays pending. `reject_patch_proposal`, "
+        "`reject_pushed_patch`, `reject_pushed_revision`, "
         "`replan_development`, `record_head_change`, and both refresh verbs keep the pending "
         "feedback, and every resume that requests a task again keeps the pending feedback; "
         "`resume_upstream_review` is the one resume that clears it, because a human answered "
-        "it. A fresh task and a publish retry carry the same ids. A task "
+        "it. A fresh task for the same task carries the same ids. A task "
         "that carries feedback cannot take `request_ci_rerun`: that outcome counts as "
         "`reject_patch_proposal`. The check verifies each of these.",
         ("development.fix_needed", "development.agent_running", "development.waiting_ci"),
         edges=(("development.waiting_ci", "record_actionable_review"),
                ("development.fix_needed", "request_patch"),
                ("development.fix_needed", "request_repair"),
-               ("development.agent_running", "record_publish_success"),
+               ("development.agent_running", "record_pushed_patch"),
                ("development.agent_running", "reject_patch_proposal"),
                ("development.agent_running", "replan_development"),
                ("development.agent_running", "request_ci_rerun")),
-        highlighted=(("development.agent_running", "record_publish_success"),
+        highlighted=(("development.agent_running", "record_pushed_patch"),
                      ("development.agent_running", "request_ci_rerun"),
                      ("development.agent_running", "reject_patch_proposal")),
     ),
@@ -2569,13 +2512,13 @@ SETTLED_OPEN_ITEMS: tuple[Item, ...] = (
         "Where the rerun counts of a head are kept",
         "Which record field holds the counts of `flaky_reruns` and `interrupted_reruns`.",
         "`budget.reruns = {head_sha, flaky, interrupted}`, for the current head only. It starts "
-        "again whenever the recorded head changes: on `record_publish_success`, "
+        "again whenever the recorded head changes: on `record_pushed_patch`, "
         "`record_head_change`, and `confirm_clean_head`. `request_ci_rerun` counts `flaky`, "
         "`rerun_interrupted_ci` counts `interrupted`, and `resume_ci` starts `interrupted` "
         "again. Counts recorded for another head are counts of zero for the current one.",
         ("development.agent_running", "development.waiting_ci", "development.waiting_human",
          "handoff.building_upstream_branch", "handoff.waiting_ci"),
-        edges=(("development.agent_running", "record_publish_success"),
+        edges=(("development.agent_running", "record_pushed_patch"),
                ("development.agent_running", "request_ci_rerun"),
                ("development.waiting_ci", "record_head_change"),
                ("development.waiting_ci", "rerun_interrupted_ci"),
@@ -2583,7 +2526,7 @@ SETTLED_OPEN_ITEMS: tuple[Item, ...] = (
                ("development.waiting_human", "resume_ci"),
                ("handoff.building_upstream_branch", "confirm_clean_head"),
                ("handoff.waiting_ci", "rerun_interrupted_ci")),
-        highlighted=(("development.agent_running", "record_publish_success"),
+        highlighted=(("development.agent_running", "record_pushed_patch"),
                      ("development.waiting_ci", "record_head_change"),
                      ("handoff.building_upstream_branch", "confirm_clean_head")),
     ),
@@ -2616,8 +2559,8 @@ SETTLED_OPEN_ITEMS: tuple[Item, ...] = (
         "entered after `confirm_provisioning`. The guard of `request_patch` is write admission "
         "only. The checks on `scope_paths` and `scope_coverage_complete` are a guard of "
         "`admit_development`, so an incomplete patch scope is refused before a fork is "
-        "provisioned. No proposal is held without a write to the fork, so a stop clears the "
-        "pending publication and nothing is published after it.",
+        "provisioned. No patch task runs without a fork to push to, and a stop clears the "
+        "requested task, so a Result that arrives after it is not folded.",
         ("planning.agent_running", "provisioning.idle", "development.fix_needed",
          "development.agent_running", "development.fix_needed+paused"),
         edges=(("planning.agent_running", "admit_development"),
@@ -2653,17 +2596,17 @@ SETTLED_OPEN_ITEMS: tuple[Item, ...] = (
         "Which credential reruns the jobs of a fork's workflow run, how a rerun is recorded, "
         "and which row applies when it fails.",
         "No new workflow. A failure the repair worker reports not "
-        "caused by the patch (`no_change`) is rerun by the trusted publication job of the "
-        "worker run, or of its publish-only retry, with a token for the one verified fork that "
-        "carries only `actions: write`, bound to the exact head and attempt. Interrupted CI is "
+        "caused by the patch (`no_change`) is rerun by the worker run itself, which requests "
+        "the rerun with a token of its own for the one verified fork, bound to the exact head "
+        "and attempt. Interrupted CI is "
         "rerun by the development PR workflow in `development.waiting_ci`, and in "
         "`handoff.waiting_ci` by the handoff workflow, launched by the controller, with the "
         "same kind of token; each workflow executes only the reruns of its own phase. A rerun is an operation of kind `ci_rerun` whose receipt is the readback of "
         "the new run attempt; the attempt is a monotonic counter, so every retry reads it first "
         "and a rerun operation is never left `uncertain`. `request_ci_rerun` is taken only once "
         "the rerun is read back or nothing needed rerunning; a rerun that is refused or not "
-        "read back, and a `no_change` Result without the receipt, is a failed publication "
-        "(`schedule_publish_retry`, then `exhaust_recovery`), and a moved head takes "
+        "read back, and a `no_change` Result without the receipt, leaves the task without a "
+        "usable Result (`allocate_task_retry`, then `exhaust_recovery`), and a moved head takes "
         "`replan_development`. A failed interrupted rerun fires no row: the next observation "
         "takes `rerun_interrupted_ci` again within `interrupted_reruns`, then "
         "`exhaust_interrupted_reruns`; a planned rerun of a paused contribution is closed "
@@ -2680,7 +2623,7 @@ SETTLED_OPEN_ITEMS: tuple[Item, ...] = (
         ("development.agent_running", "development.waiting_ci", "development.waiting_human",
          "development.fix_needed"),
         edges=(("development.agent_running", "request_ci_rerun"),
-               ("development.agent_running", "schedule_publish_retry"),
+               ("development.agent_running", "allocate_task_retry"),
                ("development.agent_running", "exhaust_recovery"),
                ("development.agent_running", "replan_development"),
                ("development.waiting_ci", "rerun_interrupted_ci"),
@@ -2695,11 +2638,11 @@ SETTLED_OPEN_ITEMS: tuple[Item, ...] = (
         "Pending feedback when CI passes",
         "What happens in `development.waiting_ci` when CI passes on the exact head while "
         "actionable feedback is still pending (after a push while a task was due for a review, or "
-        "feedback the published task did not carry).",
+        "feedback the task of the pushed head did not carry).",
         "`return_for_feedback` leads to `development.fix_needed`: it records the passing CI "
         "evidence, keeps the revision and the pending feedback, and `request_patch` then "
         "requests a repair that carries the feedback. A head change never clears pending "
-        "feedback; only a published Result does. The guards of `nominate_for_handoff` and "
+        "feedback; only an accepted pushed Result does. The guards of `nominate_for_handoff` and "
         "`return_for_feedback` are exclusive, and the check verifies that every state that "
         "blocks a nomination on pending feedback has such a row.",
         ("development.fix_needed", "development.waiting_ci", "development.agent_running",
@@ -2708,33 +2651,39 @@ SETTLED_OPEN_ITEMS: tuple[Item, ...] = (
                ("development.waiting_ci", "return_for_feedback"),
                ("development.waiting_ci", "nominate_for_handoff"),
                ("development.fix_needed", "request_patch"),
-               ("development.agent_running", "record_publish_success")),
+               ("development.agent_running", "record_pushed_patch")),
         highlighted=(("development.waiting_ci", "return_for_feedback"),),
     ),
     Item(
-        "An uncertain publication in development",
-        "What a Result whose push was not read back (`uncertain`) takes in "
-        "`development.agent_running`.",
-        "In development, an uncertain Result is a failed publication, exactly as in upstream "
-        "review: it takes `schedule_publish_retry` (or `exhaust_recovery`), which clears "
-        "the task and holds the Result, so no task recovery takes its completed run. "
-        "`record_publish_success` is taken only when the publication is confirmed: by a "
-        "`published` Result (its own operation confirmed), by the publish-only retry reading "
-        "back the head the lost push left (it confirms the open operation of the earlier "
-        "attempt when its Result is folded), or by the operation of an earlier attempt of the "
-        "held Result being confirmed in the operation store, including a retry rejected as "
-        "stale behind it. The row then names the confirmed operation, which the development PR "
-        "request requires. The retry is bounded by `publish_recovery`, then "
-        "`exhaust_recovery` leads to `development.waiting_human` with the pending action "
-        "`publication_infrastructure_failure` and the reminders of every human wait. No new "
-        "state, verb, budget, flag, or record field.",
+        "A pushed patch that fails a check made after the push",
+        "What a Result whose patch is on the branch but fails a check made after the push "
+        "takes in `development.agent_running`.",
+        "The worker run pushes its commits before trusted code checks them, so a failed check "
+        "cannot hold the push back. The controller reads the branch head and compares it with "
+        "the head the Result names. When they match and the checks made on the pushed head "
+        "pass (the review loop ended with no P0 finding open, the reviewer launches bear out "
+        "its rounds, the riscv64 reproduction is recorded, and the commits meet the commit "
+        "rules and the admitted scope), `record_pushed_patch` is taken. When one fails, "
+        "`reject_pushed_patch` leads to `development.fix_needed`: it records the pushed head "
+        "in `fork.head_sha` and starts its rerun counts, so the head is not taken for a human "
+        "push, charges `no_progress`, keeps the pending feedback, and stores the report with "
+        "the reason as `worker_report` evidence for the repair. A Result that pushed nothing "
+        "takes `reject_patch_proposal`, a branch that moved away takes `replan_development`, "
+        "and a push that did not land leaves the task without a usable Result "
+        "(`allocate_task_retry`, then `exhaust_recovery`). Upstream review does the same with "
+        "`reject_pushed_revision`, which records `upstream_pr.head_sha`.",
         ("development.agent_running", "development.waiting_ci", "development.waiting_human",
-         "development.fix_needed"),
-        edges=(("development.agent_running", "schedule_publish_retry"),
+         "development.fix_needed", "upstream_review.agent_running",
+         "upstream_review.fix_needed"),
+        edges=(("development.agent_running", "record_pushed_patch"),
+               ("development.agent_running", "reject_pushed_patch"),
+               ("development.agent_running", "reject_patch_proposal"),
+               ("development.agent_running", "replan_development"),
+               ("development.agent_running", "allocate_task_retry"),
                ("development.agent_running", "exhaust_recovery"),
-               ("development.agent_running", "record_publish_success"),
-               ("development.agent_running", "replan_development")),
-        highlighted=(("development.agent_running", "record_publish_success"),),
+               ("upstream_review.agent_running", "reject_pushed_revision")),
+        highlighted=(("development.agent_running", "reject_pushed_patch"),
+                     ("upstream_review.agent_running", "reject_pushed_revision")),
     ),
     Item(
         "A CI failure on the clean head",
@@ -2804,17 +2753,17 @@ SETTLED_OPEN_ITEMS: tuple[Item, ...] = (
                ("development.waiting_ci", "return_for_feedback"),
                ("development.fix_needed", "request_patch"),
                ("development.agent_running", "reject_patch_proposal"),
-               ("development.agent_running", "record_publish_success")),
+               ("development.agent_running", "record_pushed_patch")),
         highlighted=(("development.waiting_ci", "nominate_for_handoff"),
                      ("development.waiting_ci", "return_for_feedback")),
     ),
     Item(
         "Result of a completed run",
         "When the completed run of a task is without a usable Result. The run completes once "
-        "its `publish` (or `record`) job uploaded the `porting-publication` artifact, and "
+        "its `push` (or `record`) job uploaded the `porting-publication` artifact, and "
         "`task_recovery` allows a single retry, so a tick that read the run before its "
         "artifact was collected must not retry a healthy task.",
-        "A completed run is without a usable Result when a publication collected in the tick "
+        "A completed run is without a usable Result when a Result collected in the tick "
         "names the task and left it requested, when the run ended or is gone without an "
         "unexpired `porting-publication` artifact, or when the artifact of the ended run was "
         "not collected within 60 minutes of the end of the run. A launched task whose run is "
@@ -2848,7 +2797,7 @@ SETTLED_OPEN_ITEMS: tuple[Item, ...] = (
     Item(
         "Where the development PR operation sits",
         "Which rows of the table take the operation that opens the development PR of a "
-        "published head (`dev_pr_create`) and the CI bootstrap (`dev_pr_update`), and what "
+        "pushed head (`dev_pr_create`) and the CI bootstrap (`dev_pr_update`), and what "
         "happens when its launches never return a verified receipt.",
         "Four rows in `development.waiting_ci` and its wait, with no new state, budget or "
         "record field. The controller records the intent and takes `launch_development_pr` in "
@@ -2871,7 +2820,7 @@ SETTLED_OPEN_ITEMS: tuple[Item, ...] = (
         "again nor exhausted, for at most 1800 seconds after its last launch.",
         ("development.agent_running", "development.waiting_ci", "development.waiting_human",
          "development.fix_needed"),
-        edges=(("development.agent_running", "record_publish_success"),
+        edges=(("development.agent_running", "record_pushed_patch"),
                ("development.waiting_ci", "launch_development_pr"),
                ("development.waiting_ci", "confirm_development_pr"),
                ("development.waiting_ci", "exhaust_development_pr_launches"),
@@ -2935,21 +2884,24 @@ SETTLED_OPEN_ITEMS: tuple[Item, ...] = (
     Item(
         "What `no_progress` counts and what starts it again",
         "Which outcomes charge `no_progress`, and what starts it again?",
-        "Every rejected or blocked worker outcome (`reject_patch_proposal`) charges "
+        "Every rejected or blocked worker outcome (`reject_patch_proposal`, and "
+        "`reject_pushed_patch` or `reject_pushed_revision` for a pushed head that failed a "
+        "check made after the push) charges "
         "`no_progress`, whatever `progress` the proposal reports: that field is the worker's "
         "own untrusted claim, and letting it stop the streak would let a worker extend its own "
-        "retries without bound. A published Result starts `no_progress` "
-        "again as an effect of its row (`record_publish_success`, "
-        "`record_revision_publish_success`), which `lifecycle check` enforces; only "
+        "retries without bound. An accepted pushed Result starts `no_progress` "
+        "again as an effect of its row (`record_pushed_patch`, "
+        "`record_pushed_revision`), which `lifecycle check` enforces; only "
         "`scope_paths` stays beside the row. `refresh_on_exhaustion` starts it again too.",
         ("development.agent_running", "development.fix_needed",
          "development.waiting_ci", "upstream_review.agent_running",
          "upstream_review.waiting_ci"),
         edges=(("development.agent_running", "reject_patch_proposal"),
-               ("development.agent_running", "record_publish_success"),
-               ("upstream_review.agent_running", "record_revision_publish_success")),
+               ("development.agent_running", "reject_pushed_patch"),
+               ("development.agent_running", "record_pushed_patch"),
+               ("upstream_review.agent_running", "record_pushed_revision")),
         highlighted=(("development.agent_running", "reject_patch_proposal"),
-                     ("development.agent_running", "record_publish_success")),
+                     ("development.agent_running", "record_pushed_patch")),
     ),
     Item(
         "The task a development allocation asks for",
@@ -2989,7 +2941,7 @@ SETTLED_OPEN_ITEMS: tuple[Item, ...] = (
     Item(
         'Where the commit messages of a series are read',
         'From what does each check read the commit messages of a series?',
-        'The worker gate reads the commit messages of a proposed series from its mbox as `git am` would: the subject without its `[PATCH]` prefix and the body up to the first `---` line. The submission check reads them from the rebuilt commits.',
+        'The check made after the push reads the commit messages from the pushed commits of the worker run, and the submission check reads them from the rebuilt commits.',
         ('handoff.agent_running', 'handoff.building_upstream_branch'),
         edges=(('handoff.agent_running', 'accept_submission_rewrite'),),
         highlighted=(('handoff.agent_running', 'accept_submission_rewrite'),),
@@ -3048,13 +3000,13 @@ SETTLED_OPEN_ITEMS: tuple[Item, ...] = (
     Item(
         "Fork writers serialize per fork and never cancel a queued run",
         "How do the trusted workflows that write a contribution fork wait for each other?",
-        "Fork Provisioning, Development PR, Handoff and Publish Retry shared one concurrency "
+        "Fork Provisioning, Development PR and Handoff shared one concurrency "
         "group for every fork, with GitHub's single pending slot, so a second queued run "
         "cancelled the earlier queued one and a launch was lost until the controller "
         "launched it again. The group is now `porting-fork-writer-<fork>` with `queue: max`: "
         "the runs of one fork wait in the order they were launched and none is cancelled, and "
         "the runs of different forks do not wait for each other. The controller passes the "
-        "fork of the operation (or of the record, for a publication retry) as the `fork` "
+        "fork of the operation as the `fork` "
         "input, and each workflow checks it against the committed state before it mints a "
         "token. No row, budget, or record field changes.",
         ("provisioning.idle", "development.waiting_ci", "handoff.building_upstream_branch"),

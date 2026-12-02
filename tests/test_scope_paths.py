@@ -108,15 +108,15 @@ class TestWidening(unittest.TestCase):
 class TestTheFold(unittest.TestCase):
     def publish(self, rec, changed):
         return reconcile.apply_publication(
-            rec, dict(publication(rec, "published"),
-                      operation={"operation_id": "op-1", "proposed": {"changed_files": changed}}),
+            rec, dict(publication(rec, "pushed"), head="b" * 40, branch_head="b" * 40,
+                      changed_files=list(changed), check={"status": "accepted"}),
             now=NOW, policy=POLICY, worker_run_id="555")
 
     def test_the_widget_publication_folds_with_its_scope_unchanged(self):
         rec = running(WIDGET_SCOPE)
         new, staged = self.publish(rec, WIDGET_CHANGED)
         self.assertEqual([e["kind"] for kind, e in staged if kind == "events"],
-                         ["record_publish_success"])
+                         ["record_pushed_patch"])
         self.assertEqual(new["scope_paths"], WIDGET_SCOPE)
         self.assertEqual(new["activity"], "waiting_ci")
 
@@ -125,7 +125,7 @@ class TestTheFold(unittest.TestCase):
         rec = running(full)
         new, staged = self.publish(rec, ["f1", "outside"])
         [event] = [e for kind, e in staged if kind == "events"]
-        self.assertEqual(event["kind"], "record_publish_success")
+        self.assertEqual(event["kind"], "record_pushed_patch")
         self.assertEqual(new["scope_paths"], full)
         self.assertIn(f"1..{SCOPE_PATHS_MAX}", event["details"]["scope_extension_not_recorded"])
 

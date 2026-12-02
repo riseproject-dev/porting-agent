@@ -17,7 +17,7 @@ import json
 import re
 from pathlib import Path
 
-import fork_publish
+import fork_push
 import schemas
 import state
 import worker_gate
@@ -31,7 +31,7 @@ class WorkerRecoveryError(ValueError):
 def _load(directory: Path, name: str) -> dict:
     path = directory / name
     if path.is_symlink() or not path.is_file() or path.stat().st_size > 512 * 1024:
-        raise WorkerRecoveryError(f"{name}: invalid trusted publication file")
+        raise WorkerRecoveryError(f"{name}: invalid trusted result file")
     value = json.loads(path.read_text())
     if not isinstance(value, dict):
         raise WorkerRecoveryError(f"{name}: expected object")
@@ -102,20 +102,16 @@ def _recover_no_change(directory: Path, run_id: str, task: dict, proposal: dict,
     if report.get("status") != "accepted":
         return outcome
 
-    def no_fork_lookup(_name: str) -> dict:
-        raise WorkerRecoveryError("no-change recovery never reads the fork")
-
     try:
-        preflight = fork_publish.preflight(record=record, task=task, proposal=proposal,
-                                           fork_lookup=no_fork_lookup)
-    except WorkerRecoveryError:
+        fork_push.check_proposal(proposal, record, task, allow_no_change=True)
+    except (fork_push.PushRejected, schemas.SchemaError):
         return outcome
-    if preflight.get("status") != "no_change" or preflight.get("publish") is not False:
+    if proposal.get("outcome") != "no_change":
         return outcome
     normalized = {
         "status": "no_change",
         "failure_class": None,
-        "reason": preflight.get("reason"),
+        "reason": proposal.get("diagnosis"),
         "stage": "preflight",
     }
     (directory / "outcome.json").write_text(canonical_json(normalized))

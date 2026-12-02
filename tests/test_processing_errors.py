@@ -47,6 +47,7 @@ from tests.helpers import (
     NOW,
     OWNER,
     SHA_A,
+    SHA_B,
     awaiting_submission,
     contribution,
     policy,
@@ -183,7 +184,6 @@ class TestOneContributionErrors(unittest.TestCase):
                          (True, "controller", ISO))
         self.assertEqual(paused["revision"], before["revision"])
         self.assertIsNone(paused["active_task"])
-        self.assertIsNone(paused["pending_publication"])
         for text in ("processing_error", "Boom", "injected failure", "run 4242", f"step {step}"):
             self.assertIn(text, paused["paused_reason"])
         self.assertEqual((event["kind"], event["cause"]), (VERB, {"type": "tick", "id": "4242"}))
@@ -210,44 +210,20 @@ class TestOneContributionErrors(unittest.TestCase):
     def test_publication_fold(self):
         a = contribution(activity="agent_running", active_task=dict(WORK))
         b = other_waiting()
-        pubs = [publication(a, "published")]
-        baseline = tick([a, b], publications=pubs)
+        pubs = [dict(publication(a, "pushed"), head=SHA_B)]
+        pushed = branch_head()
+
+        def head(api, fork, ref):
+            return {"head": SHA_B} if fork == FORK_A else pushed(api, fork, ref)
+        baseline = tick([a, b], publications=pubs, head=head)
         self.assertEqual(record_of(baseline, A)["activity"], "waiting_ci")
-        output = tick([a, b], publications=pubs, patches=[
+        output = tick([a, b], publications=pubs, head=head, patches=[
             ("reconcile.apply_publication", only_for(A, REAL["apply_publication"]))])
         self.assert_isolated(output, a, baseline, "publication")
         # The artifact is not marked as processed: the next tick reads it again.
-        self.assertEqual(record_of(output, A)["processed_publications"],
-                         a.get("processed_publications") or [])
+        self.assertEqual(record_of(output, A)["processed_results"],
+                         a.get("processed_results") or [])
 
-    def test_an_operation_staged_over_a_closed_one_pauses_only_its_contribution(self):
-        import recovery
-        a = contribution(activity="agent_running", active_task=dict(WORK))
-        b = other_waiting()
-        failed = recovery.plan(contribution_id=A, revision=0, kind="branch_update",
-                               policy_version="p", reason_ids=["r"],
-                               target={"repository": FORK_A, "ref": "riscv64",
-                                       "expected_head": SHA_A}, now=NOW)
-        failed["status"] = "failed"
-        ops = {failed["operation_id"]: failed}
-        reused = dict(failed, status="confirmed")
-        baseline = tick([a, b], publications=[publication(a, "published")], operations=ops)
-        output = tick([a, b], publications=[dict(publication(a, "published"), operation=reused)],
-                      operations=ops)
-        self.assertEqual([(f.contribution_id, f.step, type(f)) for f in output.failures],
-                         [(A, "operation_check", isolation.ProcessingError)])
-        staged = staged_for(output, A)
-        self.assertEqual([kind for kind, _r in staged], ["contributions", "events"], staged)
-        paused = staged[0][1]
-        self.assertEqual((paused["paused"], paused["paused_by"]), (True, "controller"))
-        self.assertIn("failed cannot become confirmed", paused["paused_reason"])
-        self.assertIn("step operation_check", paused["paused_reason"])
-        self.assertEqual(staged_for(output, B), staged_for(baseline, B))
-        self.assertNotIn("operations", [kind for kind, _r in output.staged])
-        # What remains to commit passes the store's own check.
-        for kind, r in output.staged:
-            if kind == "operations":
-                self.assertIsNone(recovery.transition_problem(ops.get(r["operation_id"]), r))
 
     def test_task_recovery(self):
         a = contribution(activity="agent_running", active_task=dict(WORK, launched_at=T.isoformat()))
@@ -401,21 +377,6 @@ class TestOneContributionErrors(unittest.TestCase):
         self.assertEqual((event["details"]["from_state"], event["details"]["to_state"]),
                          ("handoff.awaiting_submission",) * 2)
 
-    def test_what_is_held_is_cleared_like_other_stops(self):
-        held = {"worker_run_id": "555", "attempts": 1, "last_reason": "x",
-                "next_attempt_at": "2026-11-24T09:00:00+00:00", "exhausted": False}
-        artifact = {"artifact_id": 5, "name": "n",
-                    "digest": "sha256:" + "0" * 64, "run_id": "555",
-                    "outcome": "published"}
-        a = waiting(activity="agent_running", pending_publication=held,
-                    proposal_artifact=artifact)
-        output = tick([a, other_waiting()], head=branch_head(FORK_A))
-        paused = record_of(output, A)
-        # The published Result is kept; what is held for publication is not.
-        self.assertEqual((paused["paused"], paused["pending_publication"],
-                          paused["proposal_artifact"]), (True, None, artifact))
-        self.assertEqual(output.report["publication_retries"], [])
-
 
 class TestPipelineFailures(unittest.TestCase):
     """What stops the whole tick: nothing is returned, so nothing is committed."""
@@ -520,7 +481,7 @@ class TestReportPauses(unittest.TestCase):
         second = tick([paused], publications=[pub])
         self.assertEqual(kinds(second, A), ["record_late_effect"])
         after = record_of(second, A)
-        self.assertIn(7, after["processed_publications"])
+        self.assertIn(7, after["processed_results"])
         third = tick([after], publications=[pub])
         self.assertNotIn("record_late_effect", kinds(third, A))
 

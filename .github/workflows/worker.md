@@ -113,7 +113,9 @@ safe-outputs:
   upload-artifact:
     max-uploads: 1
     retention-days: 30
-    max-size-bytes: 4194304
+    # The one upload holds the series twice, as `patches.mbox` and as
+    # `series.bundle`: the bound of `artifact.MAX_TOTAL`.
+    max-size-bytes: 8388608
     allowed-paths:
       - porting-out/*
   noop:
@@ -415,10 +417,11 @@ jobs:
   # (about 1 minute), which upload the Result, and 10 minutes under the cap.
   agent:
     timeout-minutes: 350
-  publish:
-    # Trusted reconstruction and destination mutation occur only after the
-    # Result of this run, bounded worker gate, current state, fork identity, scope,
-    # and exact expected head are independently revalidated.
+  push:
+    # The worker run pushes the worker's own commits to its fork, once the
+    # Result of this run is verified, with a token minted for that one fork.
+    # The checks that remain run on the pushed commits; a failure returns the
+    # contribution to repair from the pushed head, it never blocks the push.
     needs: [safe_outputs]
     if: needs.safe_outputs.result == 'success' && needs.safe_outputs.outputs.upload_artifact_count == '1'
     runs-on: ubuntu-latest
@@ -445,7 +448,7 @@ jobs:
         with:
           name: agent
           path: agent-artifact
-      - name: Resolve exact Result and gate the uncredentialed proposal
+      - name: Resolve the exact Result and prepare the push without a token
         id: result
         working-directory: control
         env:
@@ -462,7 +465,7 @@ jobs:
           uv run --locked python -m run_result --run-id "$GITHUB_RUN_ID" \
             --repo "$GITHUB_REPOSITORY" --out ../in || rc=$?
           if [ "$rc" != 0 ]; then
-            echo "publish=false" >> "$GITHUB_OUTPUT"
+            echo "push=false" >> "$GITHUB_OUTPUT"
             exit 0
           fi
           [ "$(jq -r .task ../in/task.json)" != planning ] \
@@ -470,17 +473,17 @@ jobs:
           task_name=$(jq -r .task ../in/task.json)
           # The agent's own log, at its exact path (the artifact also holds
           # files the agent wrote). Its tool events must bear out the review
-          # rounds the report claims: no successful launch of the `reviewer`
-          # agent for them is no review, a failure of the pipeline.
+          # rounds the report claims.
           agent_log=../agent-artifact/agent-stdio.log
           log_args=()
           if [ -f "$agent_log" ] && [ ! -L "$agent_log" ]; then
             log_args=(--agent-log "$agent_log")
+            cp "$agent_log" ../in/agent-stdio.log
           else
             echo "::warning::the agent log was not downloaded (step ${AGENT_LOG_OUTCOME}), so the review loop is judged by the worker report alone"
             echo "The agent log was not available: the review loop was judged by the worker report alone." >> "$GITHUB_STEP_SUMMARY"
           fi
-          if [ "$rc" = 0 ] && [ "$task_name" = submission_rewrite ]; then
+          if [ "$task_name" = submission_rewrite ]; then
             # The submission rewrite writes nothing: the rewritten series and
             # pull request text, and the review loop the worker ran on them,
             # are checked here without any token, and only the trusted
@@ -489,7 +492,7 @@ jobs:
             # verdict. The step's token was only for reading the Result; the
             # check runs without it.
             unset GH_TOKEN
-            echo "publish=false" >> "$GITHUB_OUTPUT"
+            echo "push=false" >> "$GITHUB_OUTPUT"
             check_rc=0
             uv run --locked python -m artifact extract ../in/proposal.zip ../in || check_rc=$?
             if [ "$check_rc" != 0 ]; then
@@ -503,67 +506,63 @@ jobs:
             jq . ../in/outcome.json >> "$GITHUB_STEP_SUMMARY"
             exit 0
           fi
-          if [ "$rc" = 0 ]; then
-            uv run --locked python -m artifact extract ../in/proposal.zip ../in
+          uv run --locked python -m artifact extract ../in/proposal.zip ../in
+          if [ "$(jq -r .outcome ../in/proposal.json)" = patch ]; then
+            # A patch is pushed first; every check of its content runs on the
+            # pushed commits in the step after the push.
+            uv run --locked python -m fork_push prepare \
+              --record ../in/record.json --task ../in/task.json \
+              --proposal ../in/proposal.json --bundle ../in/series.bundle \
+              --work ../work --out ../in/prepared.json
+            jq -r '"fork_name=" + .fork_name, "push=" + (.push|tostring), "workflows=" + (.workflows|tostring)' \
+              ../in/prepared.json >> "$GITHUB_OUTPUT"
+            if [ "$(jq -r .push ../in/prepared.json)" != true ]; then
+              jq '{status, failure_class, reason, stage:"prepare"}' ../in/prepared.json > ../in/outcome.json
+            fi
+          else
+            echo "push=false" >> "$GITHUB_OUTPUT"
             gate_rc=0
             uv run --locked python -m worker_gate --task ../in/task.json \
               --proposal ../in/proposal.json --mbox ../in/patches.mbox \
               --report ../in/report.json "${log_args[@]}" --out ../in/worker-gate.json || gate_rc=$?
             gate_status=$(jq -r .status ../in/worker-gate.json)
-            if [ "$gate_rc" = 0 ] && [ "$gate_status" = accepted ]; then
-              uv run --locked python -m fork_publish preflight \
+            reason=$(jq -r '.reason // ""' ../in/worker-gate.json)
+            if [ "$gate_rc" = 0 ] && [ "$gate_status" = accepted ] \
+                && [ "$(jq -r .outcome ../in/proposal.json)" = no_change ]; then
+              jq -n --arg reason "$(jq -r '.diagnosis // ""' ../in/proposal.json)" \
+                '{status:"no_change", failure_class:null, reason:$reason, stage:"worker_gate"}' \
+                > ../in/outcome.json
+              # A failure the development worker found not caused by the
+              # patch: the failed jobs are rerun on the exact head when
+              # `request_ci_rerun` applies, with a token of its own.
+              uv run --locked python -m ci_rerun preflight \
                 --record ../in/record.json --task ../in/task.json \
-                --proposal ../in/proposal.json --report ../in/report.json \
-                --out ../in/preflight.json
-              jq -r '"fork_name=" + .fork_name, "publish=" + (.publish|tostring)' \
-                ../in/preflight.json >> "$GITHUB_OUTPUT"
-              if [ "$(jq -r .publish ../in/preflight.json)" != true ]; then
-                jq '{status:(.status // "rejected"), failure_class, reason, stage:"preflight"}' \
-                  ../in/preflight.json > ../in/outcome.json
-              fi
-              if [ "$(jq -r .status ../in/preflight.json)" = no_change ]; then
-                # A failure the development worker found not caused by the patch:
-                # trusted code reruns the failed jobs on the exact head when
-                # `request_ci_rerun` applies, with a token of its own.
-                uv run --locked python -m ci_rerun preflight \
-                  --record ../in/record.json --task ../in/task.json \
-                  --proposal ../in/proposal.json --out ../in/rerun.json
-                jq -r '"rerun=" + (.rerun|tostring), "rerun_fork=" + .fork_name' \
-                  ../in/rerun.json >> "$GITHUB_OUTPUT"
-              fi
+                --proposal ../in/proposal.json --out ../in/rerun.json
+              jq -r '"rerun=" + (.rerun|tostring), "rerun_fork=" + .fork_name' \
+                ../in/rerun.json >> "$GITHUB_OUTPUT"
             elif [ "$gate_rc" = 0 ] && [ "$gate_status" = infrastructure_blocked ]; then
-              echo "publish=false" >> "$GITHUB_OUTPUT"
-              jq -n --arg reason "$(jq -r .reason ../in/worker-gate.json)" \
+              jq -n --arg reason "$reason" \
                 '{status:"worker_blocked", failure_class:"infrastructure", reason:$reason, stage:"worker_gate"}' \
                 > ../in/outcome.json
             elif [ "$gate_rc" = 0 ] && [ "$gate_status" = needs_clarification ]; then
-              # The worker asks a question that only a human can answer: no
-              # patch is published, and the pipeline waits for the human
-              # without charging the task.
-              echo "publish=false" >> "$GITHUB_OUTPUT"
-              jq -n --arg reason "$(jq -r .reason ../in/worker-gate.json)" \
+              # The worker asks a question that only a human can answer: the
+              # pipeline waits for the human without charging the task.
+              jq -n --arg reason "$reason" \
                 '{status:"needs_clarification", failure_class:null, reason:$reason, stage:"worker_gate"}' \
                 > ../in/outcome.json
-            elif [ "$gate_status" = unreviewed ]; then
-              # No review ran (the reviewers were unavailable, or the worker
-              # reviewed the series itself): a failure of the pipeline, free.
-              echo "publish=false" >> "$GITHUB_OUTPUT"
-              jq -n --arg reason "$(jq -r .reason ../in/worker-gate.json)" \
-                --arg stage "$(jq -r '.stage // "review_loop"' ../in/worker-gate.json)" \
-                '{status:"unreviewed", failure_class:null, reason:$reason, stage:$stage}' \
-                > ../in/outcome.json
             else
-              echo "publish=false" >> "$GITHUB_OUTPUT"
-              jq -n --arg reason "$(jq -r .reason ../in/worker-gate.json)" \
+              jq -n --arg reason "$reason" \
                 --arg stage "$(jq -r '.stage // "worker_gate"' ../in/worker-gate.json)" \
                 '{status:"rejected", failure_class:"validation", reason:$reason, stage:$stage}' \
                 > ../in/outcome.json
             fi
           fi
           [ -f ../in/outcome.json ] && jq . ../in/outcome.json >> "$GITHUB_STEP_SUMMARY" || true
-      - name: Mint a token for exactly this verified fork
-        id: fork-token
-        if: steps.result.outputs.publish == 'true'
+      - name: Mint a push token for exactly this fork
+        id: push-token
+        if: steps.result.outputs.push == 'true'
+        # `contents: write` only; `workflows: write` only when the pushed
+        # commits create, change or delete a workflow file.
         uses: actions/create-github-app-token@64ab729a6294000f5aa4a4bc0b73d1f32bc45510  # v3.3.0
         with:
           client-id: ${{ vars.RISEPROJECT_UPSTREAMING_APP_CLIENT_ID }}
@@ -571,48 +570,57 @@ jobs:
           owner: riseproject-upstreaming
           repositories: ${{ steps.result.outputs.fork_name }}
           permission-contents: write
-          permission-workflows: write
-          permission-pull-requests: write
-      - name: Rebuild, validate and push with the exact-head lease
+          permission-workflows: ${{ steps.result.outputs.workflows == 'true' && 'write' || '' }}
+      - name: Push the worker's commits with a lease on the expected head
         id: push
-        if: steps.result.outputs.publish == 'true'
+        if: steps.result.outputs.push == 'true'
         working-directory: control
         env:
-          UPSTREAMING_FORK_TOKEN: ${{ steps.fork-token.outputs.token }}
+          UPSTREAMING_FORK_TOKEN: ${{ steps.push-token.outputs.token }}
         run: |
           set -euo pipefail
-          rc=0
-          uv run --locked python -m fork_publish publish \
-            --record ../in/record.json --task ../in/task.json \
-            --proposal ../in/proposal.json --mbox ../in/patches.mbox \
-            --result ../in/result.json --out ../in/outcome.json || rc=$?
+          uv run --locked python -m fork_push push --prepared ../in/prepared.json \
+            --work ../work --out ../in/outcome.json || true
           jq . ../in/outcome.json >> "$GITHUB_STEP_SUMMARY"
-          # Answering the feedback follows a confirmed push of a task that
+      - name: Check the pushed commits
+        id: check
+        if: steps.result.outputs.push == 'true'
+        working-directory: control
+        run: |
+          set -euo pipefail
+          log_args=()
+          [ -f ../in/agent-stdio.log ] && log_args=(--agent-log ../in/agent-stdio.log)
+          uv run --locked python -m fork_push check \
+            --record ../in/record.json --task ../in/task.json --proposal ../in/proposal.json \
+            --prepared ../in/prepared.json --work ../work --mbox ../in/patches.mbox \
+            --report ../in/report.json "${log_args[@]}" --outcome ../in/outcome.json
+          jq . ../in/outcome.json >> "$GITHUB_STEP_SUMMARY"
+          # Answering the feedback follows an accepted push of a task that
           # carried review feedback, and nothing else.
-          if [ "$(jq -r .status ../in/outcome.json)" = published ] \
+          if [ "$(jq -r .status ../in/outcome.json)" = pushed ] \
+            && [ "$(jq -r '.check.status // ""' ../in/outcome.json)" = accepted ] \
             && jq -e '[.context.reason_evidence[]? | select(.kind == "human_relay")] | length > 0' \
               ../in/task.json > /dev/null; then
             echo "respond=true" >> "$GITHUB_OUTPUT"
           fi
-          exit $(( rc == 1 || rc == 3 ? 0 : rc ))
       - name: Post the review loop summary on the pushed commit
-        if: steps.result.outputs.publish == 'true'
+        if: steps.result.outputs.push == 'true'
         continue-on-error: true
         working-directory: control
         env:
-          UPSTREAMING_FORK_TOKEN: ${{ steps.fork-token.outputs.token }}
+          UPSTREAMING_FORK_TOKEN: ${{ steps.push-token.outputs.token }}
         run: |
           set -euo pipefail
           # Once, after the push, with no retry: a failed post is only logged.
-          if [ "$(jq -r .status ../in/outcome.json)" = published ] && [ -f ../in/report.json ]; then
+          if [ "$(jq -r .status ../in/outcome.json)" = pushed ] && [ -f ../in/report.json ]; then
             uv run --locked python -m review_loop comment --task ../in/task.json \
               --report ../in/report.json --fork "$(jq -r .fork ../in/task.json)" \
-              --head "$(jq -r .candidate ../in/outcome.json)"
+              --head "$(jq -r .head ../in/outcome.json)"
           fi
       - name: Mint a feedback response token for exactly this fork
         id: response-token
-        if: steps.push.outputs.respond == 'true'
-        # Best effort: a token that cannot be minted never fails a publication.
+        if: steps.check.outputs.respond == 'true'
+        # Best effort: a token that cannot be minted never fails the push.
         continue-on-error: true
         uses: actions/create-github-app-token@64ab729a6294000f5aa4a4bc0b73d1f32bc45510  # v3.3.0
         with:
@@ -622,7 +630,7 @@ jobs:
           repositories: ${{ steps.result.outputs.fork_name }}
           permission-pull-requests: write
       - name: Answer the addressed feedback and resolve its inline threads
-        if: steps.push.outputs.respond == 'true' && steps.response-token.outcome == 'success'
+        if: steps.check.outputs.respond == 'true' && steps.response-token.outcome == 'success'
         continue-on-error: true
         working-directory: control
         env:
@@ -631,15 +639,15 @@ jobs:
           set -uo pipefail
           # Best effort and idempotent (each reply carries a marker of the
           # feedback item and the head): an error is a warning, never a
-          # failed publication, and the actions taken are kept in the
-          # publication artifact.
+          # failed push, and the actions taken are kept in the result
+          # artifact.
           rc=0
           uv run --locked python -m review_response --record ../in/record.json \
             --task ../in/task.json --proposal ../in/proposal.json \
             --outcome ../in/outcome.json --out ../in/feedback-responses.json || rc=$?
           if [ "$rc" != 0 ]; then
-            echo "::warning::the feedback was not fully answered or resolved (exit ${rc}); the publication stands"
-            echo "The feedback was not fully answered or resolved (exit ${rc}): see feedback-responses.json in the publication artifact." >> "$GITHUB_STEP_SUMMARY"
+            echo "::warning::the feedback was not fully answered or resolved (exit ${rc}); the push stands"
+            echo "The feedback was not fully answered or resolved (exit ${rc}): see feedback-responses.json in the result artifact." >> "$GITHUB_STEP_SUMMARY"
           fi
           [ -f ../in/feedback-responses.json ] && jq . ../in/feedback-responses.json >> "$GITHUB_STEP_SUMMARY" || true
           exit 0
@@ -679,14 +687,14 @@ jobs:
             in/patches.mbox
             in/report.json
             in/worker-gate.json
-            in/preflight.json
+            in/prepared.json
             in/record.json
             in/rerun.json
             in/feedback-responses.json
           if-no-files-found: ignore
           retention-days: 30
   continuation:
-    needs: [safe_outputs, publish]
+    needs: [safe_outputs, push]
     if: always()
     runs-on: ubuntu-latest
     timeout-minutes: 5
@@ -769,8 +777,10 @@ research or edit. It holds:
   development and upstream pull requests), oldest first;
 - `timeline`: the reports of every earlier successful worker of this
   contribution (what was attempted and why, each approach and its outcome,
-  what failed, what remained open, the verification done), the CI runs that
-  followed each published head (`after_report` names the report of that head),
+  what failed, what remained open, the verification done), and of every
+  worker whose pushed head a check rejected (`check` names the stage and the
+  reason of the failed check: fix exactly that first), the CI runs that
+  followed each pushed head (`after_report` names the report of that head),
   the questions an earlier worker asked a human (`worker_question`; the
   answer is the steering written after it, and it is newer than any older
   steering that it contradicts: read the newest steering first),
@@ -839,7 +849,7 @@ answer, within the task's scope and rules.
 ## The review loop
 
 Every patch, repair and revision you deliver, and every submission rewrite you
-pass, is reviewed in this run before trusted code publishes or accepts it. Run
+pass, is reviewed in this run before trusted code accepts it. Run
 the loop below once the series is committed in `./fork` and, for a patch,
 repair or revision, validated in the image. The `subagent` tool of the
 installed extension gives you two builtin children, `reviewer` (read only) and
@@ -863,11 +873,12 @@ launch of a `reviewer` child returns an error (a settings or extension error,
 a refused launch, a child that never started) instead of a review, you do not
 review the series yourself, and you do not describe your own reading of it as
 a review, a round or a finding. Stop the loop at once, deliver the committed
-series as usual (`porting-out/patches.mbox` and the proposal), and record
+series as usual (`porting-out/patches.mbox`, `series.bundle` and the
+proposal), and record
 `review_loop` with `rounds: 0`, `round_digests: []`, no findings,
 `stopped_because: "reviewers_unavailable"` and a `summary` that says which
-call failed and how. Trusted code then publishes nothing, charges the task
-nothing and runs it again. A reviewer that ran and found nothing is a review;
+call failed and how. A patch is still pushed, and the contribution goes back to
+repair from it; a submission rewrite is run again at no charge. A reviewer that ran and found nothing is a review;
 an error result is not.
 
 **Roles.** This session is the loop controller and the only decision-maker.
@@ -941,14 +952,14 @@ the `text.md` of that round and record in `review_loop.text_digest` the output o
 
 **Report.** Record the loop in `report.json` as `review_loop` (see "The worker
 report"), with the commits, validation and fixes of its rounds in the report's
-own sections. When a P0 finding is still open at the end, record it open:
-trusted code then pushes nothing and the Result is a rejected proposal.
-Trusted code publishes the series only when a round ran, the last round
-reviewed that series and no P0 finding is open, and posts your summary of the
-loop on the pushed commit. A loop that records `reviewers_unavailable`, or
-that reports rounds the log of this run does not bear out (it shows fewer
-successful launches of the `reviewer` agent than rounds), is no review: nothing
-is published and the task is run again at no charge.
+own sections. When a P0 finding is still open at the end, record it open.
+The controller accepts a pushed patch only when a round ran, the last round
+reviewed that series and no P0 finding is open, and trusted code posts your
+summary of the loop on the pushed commit. A loop that left a P0 finding open,
+that records `reviewers_unavailable`, or that reports rounds the log of this run
+does not bear out (it shows fewer successful launches of the `reviewer` agent
+than rounds), is no accepted review: the contribution goes back to repair from
+the pushed head, with your report and the reason.
 
 ## The worker report
 
@@ -1114,8 +1125,8 @@ call: `{"path": "porting-out"}` (the native handler names the artifact
   from `expected_head`), and a file the series drops from the branch is in the
   delta although no patch of the mbox names it. A file that a series changes
   and then reverts is not in it. A `rewrite` that only rewords commits has an
-  empty list. The trusted publisher compares the list with
-  that diff exactly. For a repair or
+  empty list. Trusted code compares the list with
+  that diff of the pushed commits exactly. For a repair or
   revision task, `reason_ids` must include every task `reason_ids` entry.
   Include `reproduction` with the exact image digest, `architecture: riscv64`,
   exact commands/exit statuses/log digests, enforced resource limits, and,
@@ -1131,12 +1142,18 @@ call: `{"path": "porting-out"}` (the native handler names the artifact
   description of the implemented change: one or two short, simple sentences
   of at most 200 characters, with no paragraph (a longer text is cut at 300
   characters). Trusted code posts these responses
-  only after publication and resolves inline review threads. Do not claim a
+  only after an accepted push and resolves inline review threads. Do not claim a
   change was made unless it is present in the delivered series.
-  `patch_digest` is the sha256 of `patches.mbox`, or null.
+  `patch_digest` is the sha256 of `patches.mbox`, or null. `head` is the
+  full SHA of the last commit of your series (`git -C fork rev-parse HEAD`
+  once the series is final), or null when `operation` is `none`.
 - `patches.mbox`: for `append`, run `git -C fork format-patch --stdout` from
   `expected_head`; for `rewrite`, use `base_sha`. Omit it
   when `operation` is `none`.
+- `series.bundle`: your commits, exactly as committed, for the push:
+  `git -C fork bundle create ../porting-out/series.bundle <start>..HEAD`, where
+  `<start>` is `expected_head` for `append` and `base_sha` for `rewrite`.
+  Omit it when `operation` is `none`.
 - `report.json`: the worker report (see "The worker report"), for every
   outcome, including a blocked or no-change one.
 
@@ -1153,17 +1170,23 @@ validation you could not complete named in `validation_not_performed`. Never
 start a command or a wait (`sleep`, a polling loop, a long test suite) that
 can run past that point; bound each one with a timeout.
 
-You cannot push, open PRs, comment or change any repository. A trusted job
-re-applies your series in a fresh repository, validates it against the
-approved scope and pushes it to the task's `ref` itself, after your review loop
-left no P0 finding open. Anything outside
+You hold no credential: you cannot push, open PRs, comment or change any
+repository yourself. A job of this run pushes the commits of `series.bundle`,
+exactly as you committed them, to the task's `ref` on the fork, with a lease
+on `expected_head`, and the Result names that head. The checks run after the
+push, on the pushed commits: a review loop that left a P0 finding open, a
+missing reproduction, a commit that breaks the commit rules, anything outside
 `allowed_paths`, any `{debug}` commit when `upstream_facing` is true, any
 `pull_request_target`, new secret, or interpolation of untrusted event text into
-scripts is rejected. For a repair backed by authorized review feedback,
+scripts sends the contribution back to repair from the head you pushed, and the
+next task reads why (`check` of your report in its history). `patches.mbox`
+must be the unedited `git format-patch --stdout` of the very commits of
+`series.bundle`: a series whose messages or diffs differ from the pushed
+commits is rejected the same way. For a repair backed by authorized review feedback,
 `review_scope_extension` is true. Natural-language review feedback may require
 an exact file that the original plan missed. Research the request, include
 that exact repository-relative path in `changed_files`, and make the requested
-change without asking the reviewer to use command syntax. The trusted publisher
+change without asking the reviewer to use command syntax. Trusted code
 will admit only the exact changed paths in this repair and persist verified
 additions to contribution scope. This does not permit globs or unrelated files.
 Inline review comment paths are present in the human-relay evidence data.

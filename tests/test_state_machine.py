@@ -117,44 +117,6 @@ class TestLifecycleTable(unittest.TestCase):
         self.assertIn("no open upstream PR", lc.find_edge("parked.idle", "restart_generation").transition.guard)
         self.assertEqual(lc.find_edge("parked.idle", "abandon").target, "closed.idle")
 
-    def test_every_stop_clears_the_pending_publication(self):
-        stops = dict(lc.stop_transitions())
-        for where in ("flag paused pause", "flag paused pause_on_identity_change",
-                      "flag paused pause_on_processing_error",
-                      "development.agent_running --park_contribution-->",
-                      "development.waiting_human --park_contribution-->",
-                      "upstream_review.waiting_human --park_contribution-->",
-                      "planning.agent_running --park_planning-->",
-                      "planning.agent_running --close_planning-->",
-                      "development.fix_needed --exhaust_repair_attempts-->",
-                      "parked.idle --abandon-->"):
-            self.assertIn(lc.HELD_RESULT, stops[where].effects.clears, where)
-        for where, t in stops.items():
-            if t.effects.task == "clear" or t.trigger == lc.Trigger.COMMAND:
-                self.assertIn(lc.HELD_RESULT, t.effects.clears, where)
-            # `proposal_artifact` holds a published Result only; no stop clears it.
-            self.assertNotIn("proposal_artifact", t.effects.clears, where)
-        self.assertFalse(hasattr(lc, "HELD_PROPOSAL"))
-        # The check reports a stop row, a rule, or a flag verb that keeps it.
-        keep = lc.Effects(task="clear", sets=("parked_reason", "previous_phase"))
-        park = lc.RULES["park_contribution"].transition
-        key = ("park_contribution", "parked.idle")
-        with mock.patch.dict(lc.LIFECYCLE["development.agent_running"].transitions,
-                             {key: dataclasses.replace(park, effects=keep)}):
-            self.assertTrue(any(
-                p.startswith("development.agent_running --park_contribution-->: a stop")
-                and lc.HELD_RESULT in p for p in lc.check_table(POLICY)))
-        abandon = lc.find_edge("parked.idle", "abandon").transition
-        with mock.patch.dict(lc.LIFECYCLE["parked.idle"].transitions, {("abandon", "closed.idle"): (
-                dataclasses.replace(abandon, effects=lc.Effects(sets=abandon.effects.sets)))}):
-            self.assertTrue(any(p.startswith("parked.idle --abandon-->: a stop")
-                                for p in lc.check_table(POLICY)))
-        pause = lc.FLAGS["paused"].set_by["pause"]
-        effects = dataclasses.replace(pause.effects, clears=())
-        with mock.patch.dict(lc.FLAGS["paused"].set_by,
-                             {"pause": dataclasses.replace(pause, effects=effects)}):
-            self.assertTrue(any(p.startswith("flag paused pause: a stop")
-                                for p in lc.check_table(POLICY)))
 
     def test_a_generation_end_restarts_by_refresh_and_never_by_resume(self):
         key = ("restart_generation", "queued.idle")
@@ -168,10 +130,10 @@ class TestLifecycleTable(unittest.TestCase):
                                          "`/upstreaming resume` row") for p in problems), problems)
 
     def test_a_published_row_starts_no_progress_again(self):
-        for state, verb in (("development.agent_running", "record_publish_success"),
-                            ("upstream_review.agent_running", "record_revision_publish_success")):
+        for state, verb in (("development.agent_running", "record_pushed_patch"),
+                            ("upstream_review.agent_running", "record_pushed_revision")):
             clears = lc.find_edge(state, verb).transition.effects.clears
-            for name in lc.PUBLISHED_RESTARTS:
+            for name in lc.PUSHED_RESTARTS:
                 with self.subTest(state=state, verb=verb, field=name):
                     problems = self.mutated(state, verb, clears=self.without(clears, name))
                     self.assertTrue(any(p.startswith(f"{state} --{verb}-->") and name in p
@@ -219,15 +181,15 @@ class TestLifecycleTable(unittest.TestCase):
 
     def test_the_check_holds_the_feedback_rules(self):
         patch = lc.find_edge("development.fix_needed", "request_patch").transition
-        published = lc.find_edge("development.agent_running", "record_publish_success").transition
+        published = lc.find_edge("development.agent_running", "record_pushed_patch").transition
         rerun = lc.find_edge("development.agent_running", "request_ci_rerun").transition
         resume = lc.find_edge("development.waiting_human", "resume_development").transition
         cases = (
             ("development.fix_needed", "request_patch",
              {"sets": self.without(patch.effects.sets, lc.TASK_FEEDBACK)}, lc.TASK_FEEDBACK),
-            ("development.agent_running", "record_publish_success",
+            ("development.agent_running", "record_pushed_patch",
              {"clears": self.without(published.effects.clears, lc.CARRIED_FEEDBACK)},
-             "rows that record a published Result"),
+             "rows that accept a pushed Result"),
             ("development.agent_running", "request_ci_rerun",
              {"guard": self.without(rerun.guard, lc.TASK_WITHOUT_FEEDBACK)},
              "a CI rerun without the guard"),
@@ -297,28 +259,6 @@ class TestLifecycleTable(unittest.TestCase):
         self.assertTrue(any("record_ci_failure and record_actionable_review can apply together"
                             in p for p in problems), problems)
 
-    def test_every_row_that_folds_a_held_result_clears_it(self):
-        rows = {
-            "development.agent_running": ("record_publish_success",
-                                          "reject_patch_proposal", "replan_development",
-                                          "request_ci_rerun"),
-            "upstream_review.agent_running": ("record_revision_publish_success",
-                                              "reject_patch_proposal", "require_reviewer_answer"),
-        }
-        for state, verbs in rows.items():
-            for verb in verbs:
-                with self.subTest(state=state, verb=verb):
-                    t = lc.find_edge(state, verb).transition
-                    self.assertIn(lc.HELD_RESULT, t.effects.clears)
-        for state, verb in (("development.agent_running", "request_ci_rerun"),
-                            ("development.agent_running", "record_publish_success"),
-                            ("upstream_review.agent_running", "require_reviewer_answer")):
-            with self.subTest(dropped=verb):
-                t = lc.find_edge(state, verb).transition
-                problems = self.mutated(state, verb,
-                                        clears=self.without(t.effects.clears, lc.HELD_RESULT))
-                self.assertIn(f"{state} --{verb}-->: folds a Result without clearing "
-                              f"{lc.HELD_RESULT}", problems)
 
     def test_no_row_launches_or_recovers_a_dispatch(self):
         verbs = {e.verb for e in lc.table_edges()}
@@ -351,7 +291,6 @@ class TestLifecycleTable(unittest.TestCase):
         explain = lc.find_edge(gate, "record_explanation").transition
         revision = lc.find_edge("upstream_review.fix_needed", "request_review_revision").transition
         patch = lc.find_edge("development.fix_needed", "request_patch").transition
-        resume = lc.find_edge("development.waiting_human", "resume_development").transition
         cases = (
             (gate, "record_actionable_review",
              {"sets": self.without(review.effects.sets, "pending_feedback_evidence_ids")},
@@ -392,9 +331,6 @@ class TestLifecycleTable(unittest.TestCase):
              {"guard": self.without(revision.guard, lc.CONTROLLED_REF)}, "controlled fork ref"),
             ("development.fix_needed", "request_patch",
              {"guard": (*patch.guard, "a proposal is admitted")}, "write admission only"),
-            ("development.waiting_human", "resume_development",
-             {"clears": self.without(resume.effects.clears, lc.HELD_RESULT)},
-             f"clears {lc.HELD_RESULT}"),
         )
         for state, verb, change, expected in cases:
             with self.subTest(verb=verb, expected=expected):
@@ -513,8 +449,7 @@ class TestLifecycleTable(unittest.TestCase):
         revision = lc.find_edge("upstream_review.waiting_human", "resume_upstream_revision").transition
         for kind in ("pr_closed_unmerged", "answer_reviewer", "upstream_head_changed"):
             self.assertTrue(lc._admits(review, kind) and not lc._admits(revision, kind), kind)
-        for kind in ("task_failed", "publication_infrastructure_failure",
-                     "repair_budget_exhausted"):
+        for kind in ("task_failed", "repair_budget_exhausted"):
             self.assertTrue(lc._admits(revision, kind) and not lc._admits(review, kind), kind)
         self.assertIn("pending_feedback_evidence_ids", review.effects.clears)
         self.assertNotIn("pending_feedback_evidence_ids", revision.effects.clears)
@@ -597,7 +532,7 @@ class TestLifecycleTable(unittest.TestCase):
                  ("provisioning.idle", "require_provisioning_intervention",
                   "resume_provisioning", {"operation_launch"}),
                  ("development.agent_running", "exhaust_recovery",
-                  "resume_development", {"publish_recovery"}),
+                  "resume_development", {"task_recovery", "task_total"}),
                  ("development.waiting_ci", "exhaust_interrupted_reruns", "resume_ci",
                   {"interrupted_reruns"}),
                  ("handoff.waiting_ci", "exhaust_interrupted_reruns", "resume_ci",
@@ -798,7 +733,6 @@ class TestLifecycleTable(unittest.TestCase):
             "repair_attempts_cluster": "retries.patch_attempts_per_cluster",
             "no_progress": "retries.no_progress_review_after",
             "flaky_reruns": "retries.flaky_reruns",
-            "publish_recovery": infrastructure,
             "interrupted_reruns": infrastructure,
             "operation_launch": infrastructure, "upstream_branch": infrastructure,
             "submission_comment": infrastructure,
@@ -966,7 +900,7 @@ class TestConsistencyCheckViolations(unittest.TestCase):
         edge = lc.find_edge("parked.idle", "abandon")
         self.assertReports(
             self.with_row("parked.idle", "abandon", effects=dataclasses.replace(
-                edge.transition.effects, clears=lc._HELD)),
+                edge.transition.effects, clears=())),
             "parked.idle --abandon--> closed.idle: ends the contribution without clearing paused",
             "parked.idle --abandon--> closed.idle: ends the contribution without clearing "
             "paused_by")
@@ -1019,7 +953,7 @@ class TestConsistencyCheckViolations(unittest.TestCase):
         self.assertReports(
             self.with_row("development.agent_running", "exhaust_recovery", "parked.idle",
                           effects=lc.Effects(task="clear", sets=("parked_reason", "previous_phase"))),
-            "exhaustion of infrastructure budget 'publish_recovery' must lead to a human wait "
+            "exhaustion of infrastructure budget 'task_recovery' must lead to a human wait "
             "of the same phase")
 
     def test_missing_rule_rows(self):
@@ -1177,7 +1111,7 @@ class TestConsistencyCheckViolations(unittest.TestCase):
         self.assertEqual(stop.effects, lc.Effects(
             task="clear", sets=("paused", "paused_at", "paused_reason", "paused_by=controller",
                             "paused_at_commit"),
-            clears=(lc.HELD_RESULT,)))
+            clears=()))
         self.assertEqual(lc.CALLER_REASONS, ("pause_on_processing_error",))
 
         def problems_with(**changes):
@@ -1195,9 +1129,6 @@ class TestConsistencyCheckViolations(unittest.TestCase):
             "paused", "paused_at", "paused_reason=error", "paused_by=controller"))
         self.assertTrue(any(p.startswith(f"{where}: a stop whose reason the caller states")
                             for p in problems_with(effects=named)))
-        kept = dataclasses.replace(stop.effects, clears=())
-        self.assertTrue(any(p.startswith(f"{where}: a stop that clears the requested task")
-                            for p in problems_with(effects=kept)))
         bumped = dataclasses.replace(stop.effects, revision="bump")
         self.assertIn(f"{where}: a stop must not bump the revision",
                       problems_with(effects=bumped))

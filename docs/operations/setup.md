@@ -42,6 +42,7 @@ The reviewed repository settings are declared in `.github/repository-settings.js
 | Organization secrets | `ANTHROPIC_API_KEY` and the private keys of the two Apps, selected for this repository. |
 | Organization variables | The control App's id and client id, and the destination App's client id. |
 | Repository secrets and variables | None. |
+| Forks' organization, `riseproject-upstreaming` | No organization or repository Actions secrets, no variables that hold secret values, and no other credential that a fork's CI can read. A worker run pushes commits before they are checked, and those commits may change a fork's workflows, so anything fork CI can read is within reach of a prompt-injected worker. Neither the audit nor the pipeline verifies this setting; an operator checks it whenever the organization's settings change. See [Credentials]({{ '/security/credentials/' | relative_url }}#what-the-forks-organization-must-not-hold). |
 | App installations | Control, `riseproject-dev`, on all repositories. Runner, declared without a slug, on all repositories; no workflow mints a token from it. Destination, `riseproject-upstreaming`, on all repositories of that organization, with administration, actions, contents, pull requests, and workflows write, and repository creation. |
 
 The two-App boundary is described in [Credentials]({{ '/security/credentials/' | relative_url }}).

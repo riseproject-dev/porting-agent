@@ -16,11 +16,8 @@ from __future__ import annotations
 import contextlib
 import copy
 import io
-import json
-import tempfile
 import unittest
 from datetime import datetime, timedelta
-from pathlib import Path
 from unittest import mock
 
 import capacity
@@ -60,8 +57,6 @@ REVIEW = {"review_ids": [77], "comment_ids": [], "conversation_comment_ids": [],
           "inquiry_conversation_comments": []}
 FROZEN_ISSUE = {"id": 5000, "number": 12, "description": "d", "description_digest": "d" * 64,
                 "url": "https://github.com/riseproject-dev/porting-agent/issues/12"}
-HELD = {"worker_run_id": "555", "attempts": 1, "last_reason": "HTTP 502",
-        "next_attempt_at": NOW, "exhausted": False}
 
 
 def record(activity="waiting_ci", **fields):
@@ -125,8 +120,8 @@ def kinds(output):
 
 
 def rerun_outcome(rec, status="rerun", runs=((777, 1, 2),)):
-    """The outcome of a `no_change` Result whose trusted publication job
-    reran the failed jobs (``ci_rerun.publish``): ``rerun`` with a confirmed
+    """The outcome of a `no_change` Result whose worker run reran the failed
+    jobs (``ci_rerun.publish``): ``rerun`` with a confirmed
     operation, or ``superseded`` or ``nothing_to_rerun`` without one."""
     out = dict(publication(rec, "no_change"), stage="ci_rerun",
                rerun={"status": status, "runs": []})
@@ -135,44 +130,63 @@ def rerun_outcome(rec, status="rerun", runs=((777, 1, 2),)):
                                 for r, f, a in runs]
         op = ci_rerun.operation(rec, rec["fork"]["head_sha"],
                                 [{"run_id": r, "from_attempt": f} for r, f, _a in runs],
-                                ["ci-0", "work:x", "publish-attempt:1"], POLICY, NOW)
+                                ["ci-0", "work:x"], POLICY, NOW)
         out["operation"] = recovery.fold_receipt(
             op, external_ids=ci_rerun.attempt_ids(out["rerun"]["runs"]), detail="read back",
             now=NOW)
     return out
 
 
+def pushed(rec, check="accepted", *, head=SHA_B, branch=SHA_B, files=("b",), **fields):
+    """The outcome of a worker run that pushed ``head`` over the recorded
+    head, with the branch head the tick read (``branch``) and the verdict of
+    the checks made after the push."""
+    out = dict(publication(rec, "pushed"), head=head, branch_head=branch,
+               check={"status": check} if check == "accepted"
+               else {"status": "rejected", "stage": "review_loop", "reason": check},
+               changed_files=list(files), **fields)
+    out["task"] = dict(out["task"], expected_head=rec["fork"]["head_sha"])
+    return out
+
+
 class TestPatchResults(unittest.TestCase):
     """Every Result of a patch task takes a row of `development.agent_running`."""
 
-    def test_each_publisher_result_takes_its_row(self):
+    def test_each_result_takes_its_row(self):
         expected = {
-            "published": ("record_publish_success", "development.waiting_ci", False),
-            # A push that was not read back is a failed publication.
-            "uncertain": ("schedule_publish_retry", "development.agent_running", False),
+            "pushed": ("record_pushed_patch", "development.waiting_ci", False),
+            # A pushed head that failed a check made after the push.
+            "pushed_rejected": ("reject_pushed_patch", "development.fix_needed", True),
+            # A push that did not land leaves the task without a usable
+            # Result: a fresh graph.
+            "push_failed": ("allocate_task_retry", "development.agent_running", True),
+            "uncertain": ("allocate_task_retry", "development.agent_running", True),
             "proposal": ("reject_patch_proposal", "development.fix_needed", True),
-            # A `no_change` report without the receipt of the trusted rerun
-            # is a failed publication; with it, see the next test.
-            "no_change": ("schedule_publish_retry", "development.agent_running", False),
+            # A `no_change` report without the receipt of the rerun is not
+            # usable either; with it, see the next test.
+            "no_change": ("allocate_task_retry", "development.agent_running", True),
             "rejected_validation": ("reject_patch_proposal", "development.fix_needed", True),
             "worker_blocked": ("reject_patch_proposal", "development.fix_needed", True),
             "rejected_stale": ("replan_development", "development.fix_needed", True),
-            "infra_error": ("schedule_publish_retry", "development.agent_running", False),
+            "infra_error": ("allocate_task_retry", "development.agent_running", True),
         }
         for name, (verb, target, bumped) in expected.items():
             with self.subTest(result=name):
                 rec = running()
+                result = (pushed(rec) if name == "pushed"
+                          else pushed(rec, "P0 open") if name == "pushed_rejected"
+                          else dict(publication(rec, name)))
                 new, staged = reconcile.apply_publication(
-                    rec, dict(publication(rec, name)), now=NOW, policy=POLICY,
-                    worker_run_id="555")
+                    rec, result, now=NOW, policy=POLICY, worker_run_id="555")
                 events = [e for kind, e in staged if kind == "events"]
                 self.assertEqual([e["kind"] for e in events], [verb])
                 self.assertEqual(engine.state_key(new), target)
                 self.assertEqual(events[0]["revision_bumped"], bumped)
-                self.assertIsNone(new["active_task"])
+                self.assertEqual(new["active_task"] is None, verb != "allocate_task_retry")
                 self.assertIsNone(engine.state_problem(new))
                 charged = events[0]["details"].get("charged", [])
-                self.assertEqual("no_progress" in charged, verb == "reject_patch_proposal")
+                self.assertEqual("no_progress" in charged,
+                                 verb in ("reject_patch_proposal", "reject_pushed_patch"))
                 self.assertEqual("flaky_reruns" in charged, verb == "request_ci_rerun")
         # A blocked Result records its rehearsal evidence and names it in the
         # event; no row records it as pending feedback.
@@ -265,15 +279,12 @@ class TestPatchResults(unittest.TestCase):
                 self.assertIsNone(engine.state_problem(new))
                 self.assertEqual(kinds(tick(new, verdict="passed")), ["nominate_for_handoff"])
 
-    def test_a_published_patch_clears_exactly_the_feedback_its_task_carried(self):
+    def test_an_accepted_push_clears_exactly_the_feedback_its_task_carried(self):
         rec = running(pending_feedback_evidence_ids=["review-1", "review-2"])
         rec["active_task"]["feedback_evidence_ids"] = ["review-1"]
         new, staged = reconcile.apply_publication(
-            rec, dict(publication(rec, "published"),
-                      operation={"operation_id": "op-1", "proposed": {"changed_files": ["b"]}}),
-            now=NOW, policy=POLICY, worker_run_id="555")
+            rec, pushed(rec), now=NOW, policy=POLICY, worker_run_id="555")
         self.assertEqual(new["pending_feedback_evidence_ids"], ["review-2"])
-        self.assertEqual(new["publication_operation_id"], "op-1")
         self.assertEqual(new["scope_paths"], ["a", "b"])
         self.assertEqual(new["budget"]["reruns"],
                          {"head_sha": SHA_A, "flaky": 0, "interrupted": 0})
@@ -290,17 +301,16 @@ class TestPatchResults(unittest.TestCase):
         out = tick(cleared, verdict="passed")
         self.assertEqual(kinds(out), ["nominate_for_handoff"])
 
-    def test_only_published_files_outside_the_scope_join_it(self):
-        """A published patch adds to `scope_paths` only the files no admitted
+    def test_only_pushed_files_outside_the_scope_join_it(self):
+        """An accepted pushed patch adds to `scope_paths` only the files no admitted
         path matches; an extension that would leave the scope invalid is
         named in the event and not recorded, and the Result is folded."""
         scope = ["cmd/widget/*", "pkg/qemu/*", "Makefile", "go.mod"] + [
             f"pkg/part{i}/*" for i in range(26)]
         self.assertEqual(len(scope), 30)
 
-        def fold(rec, files, verb="record_publish_success"):
-            result = dict(publication(rec, "published"),
-                          operation={"operation_id": "op-1", "proposed": {"changed_files": files}})
+        def fold(rec, files, verb="record_pushed_patch"):
+            result = pushed(rec, files=files)
             new, staged = reconcile.apply_publication(rec, result, now=NOW, policy=POLICY,
                                                       worker_run_id="555")
             [event] = [e for kind, e in staged if kind == "events"]
@@ -322,344 +332,105 @@ class TestPatchResults(unittest.TestCase):
         self.assertIn("did not join the scope", event["details"]["scope_extension_not_recorded"])
         self.assertEqual(engine.state_key(new), "development.waiting_ci")
 
-    def test_publish_retries_then_the_human_wait_then_fresh_task(self):
+
+class TestPushedResults(unittest.TestCase):
+    """The worker run pushes its own commits; the controller accepts the
+    Result by reading the branch head and comparing it with the head the
+    Result names."""
+
+    def test_the_tick_reads_the_branch_and_compares(self):
         rec = running()
-        out = tick(rec, [dict(publication(rec, "infra_error"), publication_artifact_id=1)],
-                   observe=False)
-        held = final(out, rec)
-        self.assertEqual(kinds(out), ["schedule_publish_retry"])
-        self.assertEqual((engine.state_key(held), held["active_task"],
-                          held["pending_publication"]["attempts"]),
-                         ("development.agent_running", None, 1))
-        # The retry is launched once it is due, without a new charge.
-        self.assertEqual(held["pending_publication"]["next_attempt_at"],
-                         (T + timedelta(minutes=15)).isoformat())
-        later = T + timedelta(hours=1)
-        out = tick(held, observe=False, now=later)
-        self.assertEqual(out.report["publication_retries"],
-                         [{"type": "retry_publication", "contribution_id": held["contribution_id"],
-                           "fork": held["fork"]["name"], "worker_run_id": "555", "attempt": 2}])
-        launched = final(out, held)
-        self.assertEqual(launched["pending_publication"]["attempts"], 1)
-        self.assertEqual(launched["pending_publication"]["launched_at"], later.isoformat())
+        result = pushed(rec, branch=None)
+        result.pop("branch_head")
+        # The branch is at the pushed head: the Result is accepted.
+        out = tick(rec, [result], head=SHA_B, observe=False)
+        self.assertEqual(kinds(out), ["record_pushed_patch"])
+        # The branch is still at the head the task started from: the push did
+        # not land, and a fresh graph is allocated.
+        out = tick(rec, [result], head=rec["fork"]["head_sha"], observe=False)
+        self.assertEqual(kinds(out), ["allocate_task_retry"])
+        self.assertEqual(final(out, rec)["active_task"]["attempt"], 2)
+        # The branch moved elsewhere: the proposal no longer applies.
+        out = tick(rec, [result], head="e" * 40, observe=False)
+        self.assertEqual(kinds(out)[:1], ["replan_development"])
+
+    def test_a_failed_push_is_decided_by_the_branch(self):
+        """What the push job reports about a failed push proves nothing
+        about the branch: the controller reads it."""
+        rec = running()
+        result = dict(pushed(rec), status="push_failed", failure_class="infrastructure",
+                      reason="the branch could not be read back: HTTP 502")
+        del result["branch_head"], result["check"]
+        # The push landed: the head is recorded and the repair starts from it.
+        out = tick(rec, [result], head=SHA_B, observe=False)
+        self.assertEqual(kinds(out)[0], "reject_pushed_patch")
+        event = [e for kind, e in out.staged if kind == "events"][0]
+        self.assertEqual(event["details"]["check_stage"], "check")
+        self.assertIn("did not run", event["details"]["check_reason"])
+        self.assertEqual(final(out, rec)["fork"]["head_sha"], SHA_B)
+        # The push did not land: a fresh task.
+        out = tick(rec, [result], head=rec["fork"]["head_sha"], observe=False)
+        self.assertEqual(kinds(out), ["allocate_task_retry"])
+        # The branch moved elsewhere: the proposal no longer applies.
+        out = tick(rec, [result], head="e" * 40, observe=False)
+        self.assertEqual(kinds(out)[:1], ["replan_development"])
+        # A branch that cannot be read decides nothing.
+        with mock.patch("reconcile.collect.branch_head",
+                        side_effect=collect.CollectError("HTTP 502")):
+            snapshot = reconcile.Snapshot({"c": copy.deepcopy(rec)}, {}, {}, {}, {})
+            with contextlib.redirect_stderr(io.StringIO()):
+                out = reconcile.tick(None, snapshot, policy=POLICY, now=T,
+                                     publications=[result],
+                                     pressure=capacity.Pressure(ok=True), observe=False)
         self.assertEqual(kinds(out), [])
-        limit = lifecycle.budget_limit("publish_recovery", POLICY)
-        self.assertEqual(limit, POLICY["retries"]["infrastructure_per_head_failure"] + 1)
-        current = launched
-        publications = 1  # the worker's own
-        for artifact in range(2, limit + 2):
-            # Each retry is dispatched with the attempt after the charged ones.
-            attempt = current["pending_publication"]["attempts"] + 1
-            out = tick(current, [dict(publication(current, "infra_error"), attempt=attempt,
-                                      publication_artifact_id=artifact)], observe=False, now=later)
-            current = final(out, current)
-            publications += 1
-        # A Result is published at most `infrastructure_per_head_failure` + 2
-        # times: each failed publication is charged, the launches are not.
-        self.assertEqual(publications, limit + 1)
-        self.assertEqual(current["pending_publication"]["attempts"], limit)
-        self.assertEqual(kinds(out), ["exhaust_recovery"])
-        self.assertEqual((engine.state_key(current), current["pending_human_action"]["kind"],
-                          current["pending_human_action"]["counter"]),
-                         ("development.waiting_human", "publication_infrastructure_failure",
-                          "publish_recovery"))
-        self.assertTrue(current["pending_publication"]["exhausted"])
-        self.assertEqual(tick(current, observe=False, now=later).report["publication_retries"], [])
-        # The exhausted publication launches nothing more and does not keep
-        # the resume from applying: a fresh task is due.
-        resumed = apply_command(current, commands.parse(
-            f"/upstreaming resume revision={current['revision']} reason=fixed"))
-        self.assertTrue(resumed.accepted, resumed.reason)
-        self.assertEqual(resumed.event["kind"], "resume_development")
-        self.assertEqual((engine.state_key(resumed.record), resumed.record["pending_publication"]),
-                         ("development.fix_needed", None))
-        self.assertEqual(resumed.event["details"]["restarted"]["counter"], "publish_recovery")
 
-    def test_a_retry_without_a_result_is_a_failed_publication(self):
-        """A launched publish-only retry whose Result is not folded within its
-        wait counts as a failed publication: `publish_recovery` is charged
-        each time, so `exhaust_recovery` is reached and the human wait
-        and its resume follow."""
+    def test_a_branch_that_cannot_be_read_defers_the_fold(self):
         rec = running()
-        current = final(tick(rec, [dict(publication(rec, "infra_error"),
-                                        publication_artifact_id=1)], observe=False), rec)
-        now = T
-        launches, charged = [], []
-        for _ in range(200):
-            now += timedelta(minutes=10)
-            out = tick(current, observe=False, now=now)
-            current = final(out, current)
-            launches += [(now, r["attempt"]) for r in out.report["publication_retries"]]
-            charged += [(now, k) for k in kinds(out)]
-            if engine.state_key(current) != "development.agent_running":
-                break
-        limit = lifecycle.budget_limit("publish_recovery", POLICY)
-        self.assertEqual([k for _at, k in charged],
-                         ["schedule_publish_retry"] * (limit - 1) + ["exhaust_recovery"])
-        self.assertEqual([attempt for _at, attempt in launches], list(range(2, limit + 2)))
-        # Each lost launch is charged once its wait is over, and the next one
-        # follows the backoff.
-        for (launched, _attempt), (charge, _kind) in zip(launches, charged):
-            self.assertEqual(charge - launched,
-                             timedelta(minutes=reconcile.PUBLISH_RESULT_WAIT_MINUTES))
-        for (charge, _kind), (launched, _attempt), attempts in zip(
-                charged, launches[1:], range(2, limit + 1)):
-            self.assertGreaterEqual(launched - charge,
-                                    timedelta(minutes=reconcile.publish_retry_delay(attempts)))
-        self.assertEqual((engine.state_key(current), current["pending_human_action"]["kind"],
-                          current["pending_human_action"]["counter"]),
-                         ("development.waiting_human", "publication_infrastructure_failure",
-                          "publish_recovery"))
-        self.assertTrue(current["pending_publication"]["exhausted"])
-        self.assertEqual(tick(current, observe=False, now=now + timedelta(days=1))
-                         .report["publication_retries"], [])
-        # The Result of the last retry arrives in the wait: it is recorded
-        # late and the wait is kept.
-        late = tick(current, [dict(publication(rec, "published"), attempt=limit + 1,
-                                   publication_artifact_id=77)], observe=False,
-                    now=now + timedelta(minutes=5))
-        self.assertEqual(kinds(late), ["record_late_effect"])
-        self.assertEqual((engine.state_key(final(late, current)),
-                          final(late, current)["pending_human_action"],
-                          final(late, current)["pending_publication"]),
-                         ("development.waiting_human", current["pending_human_action"],
-                          current["pending_publication"]))
-        resumed = apply_command(current, commands.parse(
-            f"/upstreaming resume revision={current['revision']} reason=fixed"))
-        self.assertTrue(resumed.accepted, resumed.reason)
-        self.assertEqual(engine.state_key(resumed.record), "development.fix_needed")
-
-    def test_the_result_of_a_launched_retry_is_folded_before_its_wait_ends(self):
-        rec = running()
-        held = final(tick(rec, [dict(publication(rec, "infra_error"),
-                                     publication_artifact_id=1)], observe=False), rec)
-        launched = final(tick(held, observe=False, now=T + timedelta(minutes=20)), held)
-        self.assertIn("launched_at", launched["pending_publication"])
-        # The retry run's artifact names the worker run it publishes.
-        with tempfile.TemporaryDirectory() as tmp:
-            directory = Path(tmp) / "9001"
-            directory.mkdir()
-            (directory / "outcome.json").write_text(json.dumps(
-                {"status": "published", "failure_class": None, "reason": None}))
-            (directory / "task.json").write_text(json.dumps(publication(rec, "published")["task"]))
-            (directory / "worker-run-id").write_text("555")
-            (directory / "artifact-id").write_text("2")
-            publications = reconcile._publication_outcomes(tmp)
-        self.assertEqual(publications[0]["worker_run_id"], "555")
-        out = tick(launched, publications, observe=False, now=T + timedelta(minutes=30))
-        self.assertEqual(kinds(out), ["record_publish_success"])
-        self.assertEqual((engine.state_key(final(out, launched)),
-                          final(out, launched)["pending_publication"]),
-                         ("development.waiting_ci", None))
-
-    def test_every_row_that_folds_a_held_result_clears_it(self):
-        """The Result of a publish-only retry ends the held publication: the
-        row that folds it clears `pending_publication` itself."""
-        rec = running()
-        held = final(tick(rec, [dict(publication(rec, "infra_error"), publication_artifact_id=1)],
-                          observe=False), rec)
-        self.assertIsNotNone(held["pending_publication"])
-        cases = (("published", "record_publish_success"),
-                 ("rejected_validation", "reject_patch_proposal"),
-                 ("rejected_stale", "replan_development"),
-                 ("no_change", "request_ci_rerun"))
-        for name, verb in cases:
-            with self.subTest(result=name):
-                result = (rerun_outcome(held) if name == "no_change"
-                          else dict(publication(held, name), attempt=2))
-                new, staged = reconcile.apply_publication(
-                    held, result, now=NOW, policy=POLICY, worker_run_id="555")
-                events = [e for kind, e in staged if kind == "events"]
-                self.assertEqual([e["kind"] for e in events], [verb])
-                self.assertIsNone(new["pending_publication"])
-        # Taken through the engine alone, the row clears it.
-        for verb, facts in (("record_publish_success", {"result_published"}),
-                            ("replan_development", {"proposal_stale"})):
-            with self.subTest(row=verb):
-                out = take(
-                    held, verb, policy=POLICY, now=NOW, facts=facts,
-                    values={"proposal_artifact": None, "publication_operation_id": None}
-                    if verb == "record_publish_success" else None)
-                self.assertTrue(out.accepted, out.reason)
-                self.assertIsNone(out.record["pending_publication"])
-
-    def test_a_pause_clears_the_held_publication_and_no_retry_is_launched(self):
-        held = record("agent_running", pending_publication=dict(HELD))
-        paused = apply_command(held, commands.parse('/upstreaming pause reason="hold"'))
-        self.assertTrue(paused.accepted)
-        self.assertEqual((engine.state_key(paused.record), paused.record["pending_publication"]),
-                         ("development.fix_needed", None))
-        out = tick(paused.record, observe=False, now=T + timedelta(hours=5))
-        self.assertEqual((out.report["publication_retries"], out.report["requested_effects"],
-                          out.report["task_launches"]), ([], [], []))
-
-
-
-ARTIFACT = {"artifact_id": 4242, "name": "result",
-            "digest": "sha256:" + "1" * 64, "run_id": "555"}
-
-
-def branch_operation(rec, *, confirmed=False, attempt=1):
-    """The branch operation a publication of the Result with ``ARTIFACT``
-    recorded on `riscv64-dev`, pushing ``SHA_B`` over the recorded head:
-    uncertain (its push was not read back) or confirmed."""
-    import fork_publish
-    op = recovery.plan(contribution_id=rec["contribution_id"], revision=rec["revision"],
-                       kind="branch_update", policy_version=POLICY["policy_version"],
-                       reason_ids=[f"artifact:{ARTIFACT['artifact_id']}"]
-                       + fork_publish.publish_attempt_reasons(attempt),
-                       target={"repository_id": 2, "repository": rec["fork"]["name"],
-                               "ref": "riscv64-dev", "expected_head": SHA_A,
-                               "base_sha": rec["upstream"]["base_sha"]},
-                       proposed={"commit": SHA_B, "tree": "d" * 40, "parents": [SHA_A],
-                                 "marker": f"artifact:{ARTIFACT['artifact_id']}",
-                                 "content_digest": "0" * 64, "changed_files": ["b"]}, now=NOW)
-    op = recovery.mark_applying(op, NOW, facts=fork_publish.PUSH_FACTS)
-    op = recovery.mark_result(op, response_ok=None, external_ids={}, now=NOW)
-    if confirmed:
-        op = recovery.record_discovery(op, "confirmed", f"riscv64-dev at {SHA_B}", NOW)
-    return op
-
-
-def uncertain(rec, op):
-    """The Result of a patch task whose push was not read back."""
-    return dict(publication(rec, "uncertain"), candidate=SHA_B, operation=op,
-                artifact=dict(ARTIFACT), reason="push outcome not yet observable")
-
-
-def retried(rec, status="published", attempt=2, artifact_id=1000, **fields):
-    """The Result of the publish-only retry of the held Result: ``published``
-    when it read the earlier push back on the branch (no operation of its
-    own), or as given."""
-    out = dict(publication(rec, status, artifact_id=artifact_id), attempt=attempt,
-               artifact=dict(ARTIFACT), **fields)
-    if status == "published" and "candidate" not in fields:
-        out["candidate"] = SHA_B
-    return out
-
-
-class TestUncertainPublication(unittest.TestCase):
-    """In development a Result whose push was not read back (`uncertain`) is
-    a failed publication: it is held in `development.agent_running`
-    (`schedule_publish_retry`) and `record_publish_success` is taken once
-    the publication is confirmed. (A first publication has its PR opened from
-    `development.agent_running`.)"""
-
-    def setUp(self):
-        self.rec = running()
-
-    def staged_ops(self, output):
-        return [o for kind, o in output.staged if kind == "operations"]
-
-    def hold(self):
-        op = branch_operation(self.rec)
-        out = tick(self.rec, [uncertain(self.rec, op)], observe=False)
-        self.assertEqual(kinds(out), ["schedule_publish_retry"])
-        return final(out, self.rec), {op["operation_id"]: op}, op
-
-    def test_an_uncertain_publication_is_held_until_it_is_confirmed(self):
-        rec = self.rec
-        key = rec["active_task"]["dedupe_key"]
-        held, ops, op = self.hold()
-        self.assertEqual((engine.state_key(held), held["active_task"],
-                          held["pending_publication"]["attempts"], held["proposal_artifact"],
-                          held["fork"]["head_sha"], held["revision"]),
-                         ("development.agent_running", None, 1, rec["proposal_artifact"],
-                          SHA_A, rec["revision"]))
-        self.assertIsNone(engine.state_problem(held))
-        # No task recovery takes the completed graph of the task whose
-        # Result is held.
-        out = tick(held, observe=False, operations=ops, queue={key: "completed"})
-        self.assertNotIn("allocate_task_retry", kinds(out))
-        self.assertNotIn("exhaust_recovery", kinds(out))
-        self.assertEqual(final(out, held), held)
-        # The branch observation confirms the operation; the state is kept.
-        out = tick(held, head=SHA_B, operations=ops)
-        self.assertEqual([(o["operation_id"], o["status"]) for o in self.staged_ops(out)],
-                         [(op["operation_id"], "confirmed")])
+        result = pushed(rec)
+        result.pop("branch_head")
+        with mock.patch("reconcile.collect.branch_head",
+                        side_effect=collect.CollectError("HTTP 502")):
+            snapshot = reconcile.Snapshot({"c": copy.deepcopy(rec)}, {}, {}, {}, {})
+            with contextlib.redirect_stderr(io.StringIO()):
+                out = reconcile.tick(None, snapshot, policy=POLICY, now=T,
+                                     publications=[result],
+                                     pressure=capacity.Pressure(ok=True), observe=False)
         self.assertEqual(kinds(out), [])
-        self.assertEqual(engine.state_key(final(out, held)), "development.agent_running")
-        ops = {op["operation_id"]: self.staged_ops(out)[0]}
-        # The retry reads the push back: the publication is confirmed and the
-        # head the push left is recorded by the observation of the same tick,
-        # on the recorded development PR.
-        out = tick(held, [retried(held)], head=SHA_B, operations=ops)
-        self.assertEqual(kinds(out), ["record_publish_success", "record_head_change"])
-        after = final(out, held)
-        self.assertEqual((engine.state_key(after), after["publication_operation_id"],
-                          after["proposal_artifact"]["outcome"], after["pending_publication"],
-                          after["fork"]["head_sha"]),
-                         ("development.waiting_ci", op["operation_id"], "published", None, SHA_B))
-        self.assertEqual(after["scope_paths"], ["a", "b"])
+        self.assertIn("could not be read", out.report["publications"][0]["deferred"])
 
-    def test_a_retry_that_reads_the_lost_push_back_confirms_the_open_operation(self):
-        held, ops, op = self.hold()
-        for status in ("uncertain", "applying"):
-            with self.subTest(open=status):
-                if status == "applying":
-                    lost = recovery.mark_applying(
-                        recovery.plan(**{k: op[k] for k in (
-                            "contribution_id", "revision", "kind", "policy_version",
-                            "reason_ids", "target", "proposed")}, now=NOW),
-                        NOW, facts=__import__("fork_publish").PUSH_FACTS)
-                    ops = {lost["operation_id"]: lost}
-                out = tick(held, [retried(held)], observe=False, operations=ops)
-                self.assertEqual(kinds(out), ["record_publish_success"])
-                self.assertEqual(out.failures, [])
-                [confirmed] = [o for o in self.staged_ops(out) if o["kind"] == "branch_update"]
-                self.assertEqual((confirmed["operation_id"], confirmed["status"]),
-                                 (op["operation_id"], "confirmed"))
-                reconcile.check_staged_operations(out.staged, ops)
-                after = final(out, held)
-                self.assertEqual((after["publication_operation_id"],
-                                  after["proposal_artifact"]["outcome"]),
-                                 (op["operation_id"], "published"))
-                self.assertEqual(after["scope_paths"], ["a", "b"])
+    def test_a_rejected_push_records_the_head_and_the_repair_starts_from_it(self):
+        rec = running(pending_feedback_evidence_ids=["review-1"])
+        rec["active_task"]["feedback_evidence_ids"] = ["review-1"]
+        new, staged = reconcile.apply_publication(
+            rec, pushed(rec, "the review loop left a P0 finding open"), now=NOW,
+            policy=POLICY, worker_run_id="555")
+        [event] = [e for kind, e in staged if kind == "events"]
+        self.assertEqual(event["kind"], "reject_pushed_patch")
+        self.assertEqual((event["details"]["check_stage"], event["details"]["head"]),
+                         ("review_loop", SHA_B))
+        self.assertIn("P0", event["details"]["check_reason"])
+        self.assertEqual((engine.state_key(new), new["fork"]["head_sha"],
+                          new["pending_feedback_evidence_ids"], new["budget"]["reruns"]),
+                         ("development.fix_needed", SHA_B, ["review-1"],
+                          {"head_sha": SHA_B, "flaky": 0, "interrupted": 0}))
+        self.assertEqual(new["budget"]["no_progress_streak"],
+                         rec["budget"]["no_progress_streak"] + 1)
+        # The pushed files never join the scope of a rejected push.
+        self.assertEqual(new["scope_paths"], rec["scope_paths"])
+        # The head is recorded, so the observation sees no human push.
+        out = tick(new, head=SHA_B)
+        self.assertNotIn("record_head_change", kinds(out))
 
-    def test_a_retry_that_publishes_the_same_commit_names_its_own_operation(self):
-        held, ops, op = self.hold()
-        own = branch_operation(held, confirmed=True, attempt=2)
-        out = tick(held, [retried(held, operation=own)], observe=False, operations=ops)
-        self.assertEqual(kinds(out), ["record_publish_success"])
-        self.assertEqual(final(out, held)["publication_operation_id"], own["operation_id"])
-        # The earlier operation is confirmed by the next branch observation.
-        after = final(out, held)
-        ops[own["operation_id"]] = own
-        out = tick(after, head=SHA_B, operations=ops)
-        self.assertEqual([(o["operation_id"], o["status"]) for o in self.staged_ops(out)],
-                         [(op["operation_id"], "confirmed")])
+    def test_a_confirmed_publication_of_an_earlier_pipeline_is_a_pushed_head(self):
+        rec = running()
+        legacy = dict(publication(rec, "published"), candidate=SHA_B, branch_head=SHA_B,
+                      operation={"operation_id": "op-1", "proposed": {"changed_files": ["b"]}})
+        new, staged = reconcile.apply_publication(rec, legacy, now=NOW, policy=POLICY,
+                                                  worker_run_id="555")
+        self.assertEqual([e["kind"] for kind, e in staged if kind == "events"],
+                         ["record_pushed_patch"])
+        self.assertEqual(new["scope_paths"], ["a", "b"])
 
-    def test_a_stale_retry_behind_a_confirmed_operation_is_a_published_result(self):
-        held, ops, op = self.hold()
-        stale = retried(held, "rejected_stale")
-        out = tick(held, [stale], observe=False, operations=ops)
-        self.assertEqual(kinds(out), ["replan_development"])
-        confirmed = {op["operation_id"]: branch_operation(self.rec, confirmed=True)}
-        out = tick(held, [stale], observe=False, operations=confirmed)
-        self.assertEqual(kinds(out), ["record_publish_success"])
-        [event] = [e for kind, e in out.staged if kind == "events"]
-        self.assertEqual(event["details"]["confirmed_by"], op["operation_id"])
-        after = final(out, held)
-        self.assertEqual((engine.state_key(after), after["publication_operation_id"],
-                          after["proposal_artifact"]["outcome"], after["pending_publication"],
-                          after["revision"]),
-                         ("development.waiting_ci", op["operation_id"], "published", None,
-                          held["revision"]))
-
-    def test_an_uncertain_publication_that_never_lands_waits_for_a_human(self):
-        current, ops, _op = self.hold()
-        now = T
-        for _ in range(200):
-            now += timedelta(minutes=10)
-            out = tick(current, observe=False, now=now, operations=ops)
-            current = final(out, current)
-            if engine.state_key(current) != "development.agent_running":
-                break
-        self.assertEqual(kinds(out), ["exhaust_recovery"])
-        self.assertEqual((engine.state_key(current), current["pending_human_action"]["kind"],
-                          current["pending_human_action"]["counter"]),
-                         ("development.waiting_human", "publication_infrastructure_failure",
-                          "publish_recovery"))
 
 class TestObservation(unittest.TestCase):
     """`development.waiting_ci` is observed by its rows; `development.fix_needed`
@@ -1191,41 +962,19 @@ class TestFlakyRerun(unittest.TestCase):
         self.assertEqual(kinds(out)[:2], ["request_ci_rerun", "record_ci_failure"])
         self.assertEqual(engine.state_key(final(out, self.running)), "development.agent_running")
 
-    def test_a_result_without_a_receipt_is_a_failed_publication(self):
+    def test_a_result_without_a_receipt_is_not_usable(self):
+        """A `no_change` Result whose run could not rerun the failed jobs
+        leaves the task without a usable Result: a fresh graph is allocated
+        within `task_recovery`, and no human wait follows the first one."""
         rec = running(last_ci_evidence_id="ci-0")
         new, staged = reconcile.apply_publication(
             rec, dict(publication(rec, "no_change")), now=NOW, policy=POLICY,
             worker_run_id="555")
         events = [e for kind, e in staged if kind == "events"]
-        self.assertEqual([e["kind"] for e in events], ["schedule_publish_retry"])
-        self.assertEqual(events[0]["details"]["rerun"], "the Result carries no CI rerun receipt")
-        self.assertEqual((engine.state_key(new), new["pending_publication"]["attempts"]),
-                         ("development.agent_running", 1))
-        # Each launched retry that reruns nothing is charged, until the
-        # human wait.
-        verbs = []
-        for attempt in range(2, 6):
-            held = new["pending_publication"]
-            new = dict(new, pending_publication=dict(held, launched_at=NOW))
-            new, staged = reconcile.apply_publication(
-                new, dict(publication(new, "no_change"), attempt=attempt), now=NOW,
-                policy=POLICY, worker_run_id="555")
-            verbs += [e["kind"] for kind, e in staged if kind == "events"]
-            if engine.state_key(new) == "development.waiting_human":
-                break
-        self.assertEqual(verbs[-1], "exhaust_recovery")
-        self.assertEqual(new["pending_human_action"]["kind"], "publication_infrastructure_failure")
-        # A retry that reruns the jobs ends the held publication.
-        rec = running(last_ci_evidence_id="ci-0")
-        held, _ = reconcile.apply_publication(rec, dict(publication(rec, "no_change")),
-                                              now=NOW, policy=POLICY, worker_run_id="555")
-        held = dict(held, pending_publication=dict(held["pending_publication"], launched_at=NOW))
-        new, staged = reconcile.apply_publication(
-            held, dict(rerun_outcome(held), attempt=2), now=NOW, policy=POLICY,
-            worker_run_id="555")
-        self.assertEqual([e["kind"] for kind, e in staged if kind == "events"],
-                         ["request_ci_rerun"])
-        self.assertIsNone(new["pending_publication"])
+        self.assertEqual([e["kind"] for e in events], ["allocate_task_retry"])
+        self.assertIn("the Result carries no CI rerun receipt", events[0]["details"]["why"])
+        self.assertEqual((engine.state_key(new), new["active_task"]["attempt"]),
+                         ("development.agent_running", 2))
 
     def test_a_receipt_for_another_head_is_not_a_receipt(self):
         rec = running(last_ci_evidence_id="ci-0")
@@ -1234,7 +983,7 @@ class TestFlakyRerun(unittest.TestCase):
         new, staged = reconcile.apply_publication(rec, outcome, now=NOW, policy=POLICY,
                                                   worker_run_id="555")
         self.assertEqual([e["kind"] for kind, e in staged if kind == "events"],
-                         ["schedule_publish_retry"])
+                         ["allocate_task_retry"])
 
     def test_task_that_returned_a_result_is_never_allocated_again(self):
         """An allocation that would name a task whose run ended, or that
@@ -1614,40 +1363,6 @@ class TestSpentWork(unittest.TestCase):
         self.assertEqual(submitted(out), ["example--proj/12@g0.r4:upstream_revision"])
 
 
-class TestLateRetryResult(unittest.TestCase):
-    def test_a_late_result_of_a_charged_launch_charges_nothing_again(self):
-        """A retry whose Result is not folded within its wait is charged by
-        the wait; its own `infra_error` Result arriving later is recorded
-        once and charges nothing again."""
-        rec = running()
-        held = final(tick(rec, [dict(publication(rec, "infra_error"),
-                                     publication_artifact_id=1)], observe=False), rec)
-        launched = final(tick(held, observe=False, now=T + timedelta(minutes=20)), held)
-        lost = final(tick(launched, observe=False, now=T + timedelta(minutes=80)), launched)
-        self.assertEqual(lost["pending_publication"]["attempts"], 2)
-        self.assertNotIn("launched_at", lost["pending_publication"])
-        for late in ({}, {"attempt": 2}):
-            out = tick(lost, [dict(publication(lost, "infra_error"), publication_artifact_id=2,
-                                   **late)], observe=False, now=T + timedelta(minutes=90))
-            after = final(out, lost)
-            self.assertEqual(kinds(out), ["record_late_effect"])
-            self.assertEqual(after["pending_publication"], lost["pending_publication"])
-            self.assertEqual(after["processed_publications"][-1], 2)
-        # The next launch's own Result is charged, and a late Result of the
-        # charged launch is not, although a retry is launched now.
-        relaunched = final(tick(lost, observe=False, now=T + timedelta(hours=3)), lost)
-        self.assertIn("launched_at", relaunched["pending_publication"])
-        out = tick(relaunched, [dict(publication(relaunched, "infra_error"), attempt=2,
-                                     publication_artifact_id=3)],
-                   observe=False, now=T + timedelta(hours=3, minutes=10))
-        self.assertEqual(kinds(out), ["record_late_effect"])
-        out = tick(relaunched, [dict(publication(relaunched, "infra_error"), attempt=3,
-                                     publication_artifact_id=4)],
-                   observe=False, now=T + timedelta(hours=3, minutes=10))
-        self.assertEqual(kinds(out), ["schedule_publish_retry"])
-        self.assertEqual(final(out, relaunched)["pending_publication"]["attempts"], 3)
-
-
 class TestRefreshKeepsFeedback(unittest.TestCase):
     """Both refresh verbs keep the pending feedback; the planning that
     follows carries none, and only patch and revision task carry it."""
@@ -1692,8 +1407,8 @@ class TestRefreshKeepsFeedback(unittest.TestCase):
 
 class TestNoLegacyDevelopmentWrites(unittest.TestCase):
     def test_development_has_no_legacy_state_or_write_site(self):
-        for verb in ("record_publish_success", "reject_patch_proposal", "replan_development",
-                     "schedule_publish_retry", "exhaust_recovery",
+        for verb in ("record_pushed_patch", "reject_patch_proposal", "replan_development",
+                     "reject_pushed_patch", "exhaust_recovery",
                      "record_ci_failure", "record_pr_mismatch",
                      "record_actionable_review", "record_explanation", "record_head_change",
                      "return_for_feedback"):

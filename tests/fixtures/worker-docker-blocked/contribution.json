@@ -40,28 +40,13 @@
   "parked_reason": null,
   "paused": false,
   "pending_human_action": null,
-  "pending_publication": null,
   "phase": "development",
   "prerequisite_ids": [],
   "previous_phase": null,
   "processed_pr_conversation_comment_ids": [],
-  "processed_publications": [
-    14734929090,
-    14736190358,
-    14735532559,
-    14738278252
-  ],
   "processed_review_comment_ids": [],
   "processed_review_ids": [],
   "project_id": "closeio--ciso8601",
-  "proposal_artifact": {
-    "artifact_id": 14738782255,
-    "digest": "sha256:3b601b8dfbaf6ebc2c39796642b69d9457d0aa4d9863f1f98375fdc4bd153798",
-    "name": "claim-ae61549f1be59ba28ae689c29c99e585ae27ef6f79b071c016b0c5e4a7334fd8-porting-out",
-    "outcome": "proposal",
-    "run_id": "44982902579"
-  },
-  "publication_operation_id": null,
   "refresh": null,
   "release_acceptance": null,
   "retirement": null,
@@ -98,5 +83,11 @@
   "automatic_refresh_used": false,
   "pending_feedback_evidence_ids": [],
   "clean_head_ci_since": null,
-  "submission_rewrite_id": null
+  "submission_rewrite_id": null,
+  "processed_results": [
+    14734929090,
+    14736190358,
+    14735532559,
+    14738278252
+  ]
 }

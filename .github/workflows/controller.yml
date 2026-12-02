@@ -30,7 +30,6 @@ on:
       - Reproduction Image
       - Fork Provisioning
       - Development PR
-      - Publish Retry
       - Handoff
     types: [completed]
   workflow_dispatch:
@@ -186,7 +185,7 @@ jobs:
           path: ${{ runner.temp }}/porting-http-cache
           key: porting-http-cache-${{ github.run_id }}-${{ github.run_attempt }}
           restore-keys: porting-http-cache-
-      - name: Collect verified planner, worker, and publish-only retry outcomes
+      - name: Collect verified planner and worker outcomes
         env:
           GH_TOKEN: ${{ steps.read-token.outputs.token || steps.read-token-retry.outputs.token }}
         run: |
@@ -201,24 +200,21 @@ jobs:
           # inventory for want of being listed, not for being out of reach.
           date -u +%Y-%m-%dT%H:%M:%SZ > publications/.listed-at
           # The artifacts the state already holds: an artifact a record lists
-          # in `processed_publications` was folded (or recorded as a late
-          # effect) by an earlier tick, so it is neither downloaded nor
+          # in `processed_results` (`processed_publications` in a record the
+          # field migration has not rewritten yet) was folded (or recorded as
+          # a late effect) by an earlier tick, so it is neither downloaded nor
           # verified again.
-          { jq -r '.processed_publications[]?' .state/contributions/*.json 2>/dev/null || true; } \
+          { jq -r '(.processed_results // .processed_publications // [])[]' \
+              .state/contributions/*.json 2>/dev/null || true; } \
             | sort -u > "$RUNNER_TEMP/processed-publications"
           # One listing of the repository's publication artifacts, keyed by
           # run, instead of a listing per run.
           if index=$(scripts/artifact_index.sh porting-publication); then :; else
             echo "publication artifact index unavailable this tick" >&2; index=; listed=false
           fi
-          workflows="planner.lock.yml worker.lock.yml publish-retry.yml"
+          workflows="planner.lock.yml worker.lock.yml"
           for workflow in $workflows; do
-            filter=
-            if [ "$workflow" = publish-retry.yml ]; then
-              # A retry the controller launched on main, once it completed.
-              filter='&status=completed&branch=main&event=workflow_dispatch'
-            fi
-            runs=$(gh api "/repos/$GITHUB_REPOSITORY/actions/workflows/$workflow/runs?per_page=100$filter" \
+            runs=$(gh api "/repos/$GITHUB_REPOSITORY/actions/workflows/$workflow/runs?per_page=100" \
               --jq '.workflow_runs[].id') \
               || { echo "$workflow run inventory unavailable this tick" >&2; runs=; listed=false; }
             printf '%s\n' "$runs" > "$RUNNER_TEMP/listing-$workflow"
@@ -226,8 +222,7 @@ jobs:
           # The listing lags behind the state of a run by minutes, and a run
           # that has a publication artifact is a run the collector knows
           # exists: an indexed run no listing holds is confirmed by a direct
-          # read (its workflow file, this repository, and for a retry
-          # completed on main by dispatch) and added to its workflow's runs
+          # read (its workflow file and this repository) and added to its workflow's runs
           # and to the inventory, so it is neither missed nor called outside
           # the inventory. At most MAX_RUN_READS (20) runs are read, newest first.
           cat "$RUNNER_TEMP"/listing-* | sort -u > "$RUNNER_TEMP/listed-all"
@@ -237,8 +232,6 @@ jobs:
             [ -n "$run" ] || continue
             case "$path" in
               .github/workflows/planner.lock.yml|.github/workflows/worker.lock.yml) ;;
-              .github/workflows/publish-retry.yml)
-                [ "$status" = completed ] && [ "$branch" = main ] && [ "$event" = workflow_dispatch ] || continue ;;
               *) continue ;;
             esac
             printf '%s\n' "$run" >> "$RUNNER_TEMP/listing-${path##*/}"
@@ -257,8 +250,7 @@ jobs:
               fi
               id=${mine%% *}
               expires=${mine#* }
-              if [ "$workflow" != publish-retry.yml ] \
-                  && grep -qx "$id" "$RUNNER_TEMP/processed-publications"; then
+              if grep -qx "$id" "$RUNNER_TEMP/processed-publications"; then
                 printf '%s %s\n' "$run" "$id" >> publications/.processed
                 continue
               fi
@@ -271,19 +263,9 @@ jobs:
               # When GitHub deletes the artifact: a rewrite expires with it.
               printf '%s' "$expires" > "publications/$run/artifact-expires-at"
               task=$(jq -r '.task // empty' "publications/$run/task.json" 2>/dev/null || true)
-              # A retry's Result is the Result of the worker run it publishes.
-              # Only a publish-only retry names another run: a planner or
-              # worker artifact is the Result of its own run, whatever it
-              # holds. The directory stays named by the run that owns the
-              # artifact.
+              # A planner or worker artifact is the Result of its own run.
               worker_run=$run
-              if [ "$workflow" = publish-retry.yml ]; then
-                worker_run=$(cat "publications/$run/worker-run-id" 2>/dev/null || true)
-                [[ "$worker_run" =~ ^[1-9][0-9]{0,19}$ ]] \
-                  || { echo "publish-only retry $run names no worker run" >&2; rm -rf "publications/$run"; continue; }
-              else
-                rm -f "publications/$run/worker-run-id"
-              fi
+              rm -f "publications/$run/worker-run-id"
               if [ ! -f "publications/$run/outcome.json" ]; then
                 if [ "$task" = planning ] && [ -f "publications/$run/result.json" ] \
                     && [ -f "publications/$run/proposal.json" ] && [ -f "publications/$run/plan.json" ]; then
@@ -636,17 +618,6 @@ jobs:
             gh workflow run provision.yml --repo "$GITHUB_REPOSITORY" --ref main \
               -f operation-id="$operation" -f fork="$fork"
           done
-      - name: Launch due publication retries
-        if: steps.policy.outputs.read_only == 'false'
-        env:
-          GH_TOKEN: ${{ steps.dispatch-token.outputs.token || steps.dispatch-token-retry.outputs.token }}
-        run: |
-          set -euo pipefail
-          jq -r '.publication_retries[] | "\(.worker_run_id) \(.attempt) \(.fork)"' report.json \
-            | while read -r run attempt fork; do
-              gh workflow run publish-retry.yml --repo "$GITHUB_REPOSITORY" --ref main \
-                -f worker-run-id="$run" -f attempt="$attempt" -f fork="$fork"
-            done
       - name: Launch durable development PR operations
         if: steps.policy.outputs.read_only == 'false'
         env:

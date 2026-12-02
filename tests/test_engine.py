@@ -55,11 +55,7 @@ SAMPLE = {
     "handoff_request": {"command_id": "observation-ci-2-8-1", "head": SHA_A, "revision": 0},
     "handoff_approval": {"command_id": "comment-1", "actor": OWNER, "head": SHA_A, "revision": 0,
                          "evidence_ids": ["ci-2-7-1"]},
-    "active_operation_id": "op-handoff-1", "publication_operation_id": "op-publish-1",
-    "proposal_artifact": {"artifact_id": 1, "name": "n",
-                          "digest": "sha256:" + "0" * 64, "run_id": "1"},
-    "pending_publication": {"worker_run_id": "1", "attempts": 1, "last_reason": "push failed",
-                            "next_attempt_at": NOW, "exhausted": False},
+    "active_operation_id": "op-handoff-1",
     "pending_feedback_evidence_ids": ["review-2-1-5"],
     "processed_review_ids": [5], "processed_review_comment_ids": [6],
     "processed_pr_conversation_comment_ids": [7],
@@ -143,15 +139,14 @@ def scenario(state, verb, t):
         counts.update(task_recovery=1, task_total=0)
     if lc.RECOVERY_EXHAUSTED in guards:
         # The first failure the row names: a task whose run ended without a
-        # Result, or a failed publication.
+        # Result.
         kinds = next(x.partition("=")[2] for x in t.effects.sets
                      if x.startswith("pending_human_action="))
         failure = next((f for f, (_b, kind) in lc.RECOVERY_FAILURES.items()
                         if kind in kinds.split("|")), "task_terminal_without_result")
         facts.add(failure)
         budget = lc.RECOVERY_FAILURES[failure][0][-1]
-        if failure != "publication_infrastructure_error":
-            rec["active_task"] = copy.deepcopy(SAMPLE["active_task"])
+        rec["active_task"] = copy.deepcopy(SAMPLE["active_task"])
         counts[budget] = lc.budget_limit(budget, POLICY)
     if guards & {lc.REPAIR_BUDGETS_REMAIN, lc.REVISION_BUDGETS_REMAIN,
                  lc.REVIEW_REVISION_BUDGETS_REMAIN}:
@@ -179,11 +174,9 @@ def scenario(state, verb, t):
         facts.add("proposal_rejected_or_blocked")
     # The invariants the state requires (``lifecycle.REQUIRES``).
     requires = lc.LIFECYCLE[state].requires
-    if {"task", "task_or_publication"} & set(requires) \
+    if "task" in requires \
             and not {lc.NO_TASK, "no task requested"} & set(t.guard):
         rec["active_task"] = copy.deepcopy(SAMPLE["active_task"])
-    if "publication" in requires:
-        rec["pending_publication"] = copy.deepcopy(SAMPLE["pending_publication"])
     if "merge" in requires:
         rec["merge"] = copy.deepcopy(SAMPLE["merge"])
     if "parked_reason" in requires:
@@ -197,13 +190,6 @@ def scenario(state, verb, t):
             values[name] = copy.deepcopy(SAMPLE[name])
     if e.task in ("allocate", "reallocate"):
         values["active_task"] = copy.deepcopy(SAMPLE["active_task"])
-    if "pending_publication.exhausted" in e.sets or "publish_recovery" in t.charges:
-        rec["pending_publication"] = copy.deepcopy(SAMPLE["pending_publication"])
-    if lc.HELD_RESULT in e.clears:
-        # The row discards a held Result: one is held (an exhausted one for
-        # the rows guarded by quiescence, which admits no pending one).
-        rec["pending_publication"] = dict(copy.deepcopy(SAMPLE["pending_publication"]),
-                                          exhausted=lc.QUIESCENT in guards)
     if "task_recovery" in t.charges:
         rec["active_task"] = copy.deepcopy(SAMPLE["active_task"])
     schemas.validate("contribution", rec)
@@ -317,9 +303,6 @@ class TestTableIsExercised(unittest.TestCase):
                         self.assertEqual(new[name]["requested_at"], NOW)
                     elif literal:
                         self.assertEqual(get(new, name), value)
-                    elif name == "pending_publication" and "publish_recovery" in t.charges:
-                        # The charge counts the retry in the value it was given.
-                        self.assertEqual(new[name], dict(kwargs["values"][name], attempts=2))
                     elif name in kwargs["values"]:
                         self.assertEqual(get(new, name), kwargs["values"][name])
                 self.assertEqual(out.event["kind"], verb)
@@ -435,13 +418,11 @@ class TestProcessingErrorStop(unittest.TestCase):
 
     def test_follows_the_pause_semantics(self):
         rec = contribution(phase="development", activity="agent_running",
-                           active_task=dict(SAMPLE["active_task"]),
-                           pending_publication=dict(SAMPLE["pending_publication"]))
+                           active_task=dict(SAMPLE["active_task"]))
         paused = self.take(rec).record
-        # A task cleared: the state in which it is due again; nothing held is kept.
+        # A task cleared: the state in which it is due again.
         self.assertEqual(engine.state_key(paused), "development.fix_needed")
-        self.assertEqual((paused["active_task"], paused["pending_publication"],
-                          paused["revision"]), (None, None, rec["revision"]))
+        self.assertEqual((paused["active_task"], paused["revision"]), (None, rec["revision"]))
         resumed = take_command(
             paused, commands.parse("/upstreaming resume revision=0 reason=fixed"), policy=POLICY,
             now=NOW, command_id="c")
@@ -502,16 +483,14 @@ class TestTableDecisions(unittest.TestCase):
         self.assertEqual(out.record["pending_feedback_evidence_ids"], ["review-1", "review-2"])
         self.assertEqual(out.event["details"]["charged"], ["task_total"])
 
-    def test_publish_success_clears_exactly_the_carried_feedback(self):
+    def test_an_accepted_push_clears_exactly_the_carried_feedback(self):
         rec = self.fix_needed(pending_feedback_evidence_ids=["review-1"])
         running = self.request(rec, "request_patch").record
         # Feedback recorded while the task runs is not answered by its Result.
         running = dict(running, pending_feedback_evidence_ids=["review-1", "review-9"])
         published = take(
-            running, "record_publish_success", policy=POLICY, now=NOW,
-            facts={"result_published"},
-            values={"proposal_artifact": dict(SAMPLE["proposal_artifact"]),
-                    "publication_operation_id": "op-publish-1"})
+            running, "record_pushed_patch", policy=POLICY, now=NOW,
+            facts={"patch_pushed"})
         self.assertTrue(published.accepted, published.reason)
         self.assertEqual(published.record["pending_feedback_evidence_ids"], ["review-9"])
         self.assertIsNone(published.record["active_task"])
@@ -522,32 +501,26 @@ class TestTableDecisions(unittest.TestCase):
                                 active_task=dict(SAMPLE["active_task"],
                                                  feedback_evidence_ids=["review-1"]))
         revised = take(
-            upstream, "record_revision_publish_success", policy=POLICY, now=NOW,
-            facts={"revision_published"},
-            values={"proposal_artifact": dict(SAMPLE["proposal_artifact"]),
-                    "publication_operation_id": "op-publish-1",
-                    "upstream_pr.head_sha": SHA_C})
+            upstream, "record_pushed_revision", policy=POLICY, now=NOW,
+            facts={"revision_pushed"},
+            values={"upstream_pr.head_sha": SHA_C})
         self.assertTrue(revised.accepted, revised.reason)
         # It records the published head at a new revision.
         self.assertEqual((revised.record["upstream_pr"]["head_sha"], revised.record["revision"]),
                          (SHA_C, upstream["revision"] + 1))
         self.assertEqual(revised.record["pending_feedback_evidence_ids"], ["review-9"])
 
-    def test_a_publish_retry_and_a_fresh_task_graph_carry_the_same_feedback(self):
+    def test_a_rejected_push_keeps_and_a_fresh_task_graph_carries_the_feedback(self):
         running = self.request(self.fix_needed(pending_feedback_evidence_ids=["review-1"]),
                                "request_patch").record
-        retry = take(
-            running, "schedule_publish_retry", policy=POLICY, now=NOW,
-            facts={"publication_infrastructure_error"},
-            values={"pending_publication": dict(SAMPLE["pending_publication"], attempts=0)})
-        self.assertTrue(retry.accepted, retry.reason)
-        self.assertEqual(retry.record["pending_publication"]["feedback_evidence_ids"], ["review-1"])
-        published = take(
-            retry.record, "record_publish_success", policy=POLICY, now=NOW,
-            facts={"result_published"},
-            values={"proposal_artifact": dict(SAMPLE["proposal_artifact"]),
-                    "publication_operation_id": "op-publish-1"})
-        self.assertEqual(published.record["pending_feedback_evidence_ids"], [])
+        rejected = take(
+            running, "reject_pushed_patch", policy=POLICY, now=NOW,
+            facts={"pushed_patch_rejected"}, values={"fork.head_sha": SHA_C})
+        self.assertTrue(rejected.accepted, rejected.reason)
+        self.assertEqual((engine.state_key(rejected.record),
+                          rejected.record["fork"]["head_sha"],
+                          rejected.record["pending_feedback_evidence_ids"]),
+                         ("development.fix_needed", SHA_C, ["review-1"]))
         again = take(
             running, "allocate_task_retry", policy=POLICY, now=NOW,
             facts={"task_terminal_without_result"},
@@ -995,99 +968,10 @@ class TestEngineRefusesWhatTheTableDoesNotState(unittest.TestCase):
         self.assertEqual(second.verb, "resume_development")
         self.assertEqual(engine.state_key(second.record), "development.fix_needed")
 
-    def test_every_stop_clears_the_pending_publication(self):
-        pending = {"worker_run_id": "555", "attempts": 1, "last_reason": "x",
-                   "next_attempt_at": NOW, "exhausted": False}
-        held = contribution(phase="development", activity="agent_running",
-                            pending_publication=dict(pending))
-        park = commands.parse('/upstreaming park reason="stop"')
-        pause = commands.parse("/upstreaming pause")
-        refresh = commands.parse("/upstreaming refresh revision=0 reason=r")
-        self.assertEqual(
-            refusal(dict(held, phase="parked", activity="idle"), "restart_generation",
-                           policy=POLICY, now=NOW, command=refresh, open_operations=()),
-            "a publication is pending")
-
-        parked = take_command(held, park, policy=POLICY, now=NOW, command_id="c",
-                                      open_operations=())
-        self.assertEqual((parked.verb, engine.state_key(parked.record)),
-                         ("park_contribution", "parked.idle"))
-        self.assertIsNone(parked.record["pending_publication"])
-        self.assertEqual(parked.record["revision"], held["revision"])
-        restarted = take_command(parked.record, refresh, policy=POLICY, now=NOW,
-                                         command_id="c", open_operations=())
-        self.assertEqual((restarted.verb, engine.state_key(restarted.record)),
-                         ("restart_generation", "queued.idle"))
-
-        paused = take_command(held, pause, policy=POLICY, now=NOW, command_id="c")
-        self.assertEqual((paused.verb, engine.state_key(paused.record)),
-                         ("pause", "development.fix_needed"))
-        self.assertEqual((paused.record["paused"], paused.record["pending_publication"]),
-                         (True, None))
-        # A publication whose retries are exhausted is cleared by the stop as well.
-        waiting = contribution(phase="development", activity="waiting_human",
-                               pending_publication=dict(pending, exhausted=True))
-        waiting["pending_human_action"] = {
-            "kind": "publication_infrastructure_failure", "requested_at": NOW,
-            "reminded_at": None, "escalated_at": None, "counter": "publish_recovery"}
-        for command in (pause, park):
-            out = take_command(waiting, command, policy=POLICY, now=NOW, command_id="c",
-                                       open_operations=())
-            self.assertTrue(out.accepted, out.reason)
-            self.assertIsNone(out.record["pending_publication"])
-
-        identity = take(held, "pause_on_identity_change", policy=POLICY,
-                                           now=NOW, facts={"upstream_identity_changed"})
-        self.assertEqual((identity.record["paused_by"], identity.record["pending_publication"]),
-                         ("controller", None))
-        # A record parked before the stop cleared the publication is still abandoned cleanly.
-        left = contribution(phase="parked", activity="idle", parked_reason="x",
-                            previous_phase="development", pending_publication=dict(pending))
-        abandoned = take_command(left, commands.parse('/upstreaming abandon reason="x"'),
-                                         policy=POLICY, now=NOW, command_id="c")
-        self.assertEqual((engine.state_key(abandoned.record),
-                          abandoned.record["pending_publication"]), ("closed.idle", None))
-
-    def test_the_resumes_of_an_exhausted_publication_discard_it(self):
-        """An exhausted held publication launches nothing and is not pending
-        for the quiescence guard: the resumes and the refresh of its wait
-        apply and discard it, and a fresh task is requested. A publication
-        that is still pending refuses them."""
-        pending = {"worker_run_id": "555", "attempts": 4, "last_reason": "x",
-                   "next_attempt_at": NOW, "exhausted": True}
-        resume = commands.parse("/upstreaming resume revision=0 reason=r")
-        for phase, fresh_verb in (("development", "resume_development"),
-                                  ("upstream_review", "resume_upstream_revision")):
-            for stopped, verb in ((NOW, fresh_verb), (LONG_AGO, "resume_stale")):
-                if phase == "upstream_review" and verb == "resume_stale":
-                    continue  # upstream review is never refreshed by a resume
-                with self.subTest(phase=phase, verb=verb):
-                    waiting = contribution(phase=phase, activity="waiting_human",
-                                           pending_publication=dict(pending))
-                    waiting["pending_human_action"] = {
-                        "kind": "publication_infrastructure_failure", "requested_at": stopped,
-                        "reminded_at": None, "escalated_at": None,
-                        "counter": "publish_recovery"}
-                    values = {"refresh": dict(SAMPLE["refresh"])} if verb == "resume_stale" \
-                        else None
-                    out = take_command(waiting, resume, policy=POLICY, now=NOW,
-                                               command_id="c", open_operations=(),
-                                               values=values)
-                    self.assertTrue(out.accepted, out.reason)
-                    self.assertEqual(out.verb, verb)
-                    self.assertIsNone(out.record["pending_publication"])
-                    if verb == "resume_upstream_revision":
-                        continue  # guarded by the pending action alone
-                    held = dict(waiting, pending_publication=dict(pending, exhausted=False))
-                    refused = take_command(held, resume, policy=POLICY, now=NOW,
-                                                   command_id="c", open_operations=(),
-                                                   values=values)
-                    self.assertFalse(refused.accepted)
-                    self.assertIn("a publication is pending", refused.reason)
 
     def test_removed_writes_beside_a_row_are_refused(self):
         rec = contribution(phase="development", activity="agent_running")
-        for write, fields in (("publication_answered", {"pending_publication": None}),
+        for write, fields in (("publish_retry_launched", {"active_task": None}),
                               ("dispatcher_run_decided", {"active_task": None})):
             with self.subTest(write=write):
                 with self.assertRaises(lc.TransitionError):
@@ -1111,24 +995,6 @@ class TestEngineRefusesWhatTheTableDoesNotState(unittest.TestCase):
         self.assertTrue(out.accepted, out.reason)
         self.assertEqual(engine.state_key(out.record), "development.fix_needed")
 
-    def test_every_stop_keeps_a_published_result(self):
-        """`proposal_artifact` only ever holds a published Result: no stop
-        clears it, and no row clears a part of it."""
-        self.assertNotIn("held proposal_artifact", lc.QUALIFIED_CLEARS)
-        published = contribution(phase="development", activity="fix_needed",
-                                 proposal_artifact=dict(SAMPLE["proposal_artifact"],
-                                                        outcome="published"))
-        for command in (commands.parse('/upstreaming park reason="stop"'),
-                        commands.parse("/upstreaming pause")):
-            with self.subTest(command=command.verb):
-                kept = take_command(published, command, policy=POLICY, now=NOW,
-                                            command_id="c", open_operations=())
-                self.assertTrue(kept.accepted, kept.reason)
-                self.assertEqual(kept.record["proposal_artifact"],
-                                 published["proposal_artifact"])
-        identity = take(published, "pause_on_identity_change", policy=POLICY,
-                                           now=NOW, facts={"upstream_identity_changed"})
-        self.assertEqual(identity.record["proposal_artifact"], published["proposal_artifact"])
 
     def test_a_long_stop_in_development_resumes_into_a_refresh(self):
         stale = contribution(phase="development", activity="fix_needed", paused=True,
@@ -1167,7 +1033,7 @@ class TestEngineRefusesWhatTheTableDoesNotState(unittest.TestCase):
     def test_restart_starts_a_clean_generation(self):
         rec = contribution(phase="parked", activity="idle", parked_reason="x", revision=7,
                            plan_evidence_id="plan-1", last_ci_evidence_id="ci-1",
-                           processed_publications=[5])
+                           processed_results=[5])
         refresh = commands.parse("/upstreaming refresh revision=7 reason=r")
         out = take_command(rec, refresh, policy=POLICY, now=NOW, command_id="c")
         new = out.record
@@ -1176,7 +1042,7 @@ class TestEngineRefusesWhatTheTableDoesNotState(unittest.TestCase):
                          ("queued.idle", 1, 8))
         self.assertEqual((new["fork"], new["plan_evidence_id"], new["parked_reason"],
                           new["admission_override"]), (None, None, None, None))
-        self.assertEqual(new["processed_publications"], [5])
+        self.assertEqual(new["processed_results"], [5])
         self.assertEqual(new["contribution_id"], rec["contribution_id"])
         with_pr = dict(rec, upstream_pr=SAMPLE["upstream_pr"])
         refused = take_command(with_pr, refresh, policy=POLICY, now=NOW, command_id="c")
@@ -1408,7 +1274,7 @@ class TestSingleWritePath(unittest.TestCase):
         self.assertEqual(lc.publication_check(rec, **args, **dict(identity, task_key="other")),
                          "the requested task is another task")
         self.assertEqual(lc.publication_check(dict(rec, active_task=None), **args, **identity),
-                         "no requested task or pending publication")
+                         "no requested task")
         # The task identity is required: no call skips the task id.
         for missing in ("task_key", "expected_generation"):
             with self.subTest(missing=missing), self.assertRaises(TypeError):

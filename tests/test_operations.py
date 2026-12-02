@@ -836,9 +836,7 @@ class TestOperationIdentity(unittest.TestCase):
     """An operation id is never reused once the operation closed."""
 
     def bootstrap_world(self, *prior_status):
-        rec = contribution(activity="waiting_ci", proposal_artifact={
-            "artifact_id": 1, "name": "n", "digest": "sha256:" + "d" * 64,
-            "run_id": "5", "outcome": "published"})
+        rec = contribution(activity="waiting_ci")
         created = operation("confirmed", kind="dev_pr_create")
         created["target"]["expected_head"] = SHA_A
         ops = {created["operation_id"]: created}
@@ -871,7 +869,7 @@ class TestBranchDiscovery(unittest.TestCase):
         from unittest import mock
 
         import observe_ci
-        rec = contribution(activity="waiting_ci", publication_operation_id=op["operation_id"])
+        rec = contribution(activity="waiting_ci")
         operations = {op["operation_id"]: op}
         with mock.patch("observe_ci.collect.branch_head", return_value={"head": head}), \
                 mock.patch("observe_ci.collect.development_review_feedback", return_value=None), \
@@ -895,14 +893,11 @@ class TestBranchDiscovery(unittest.TestCase):
         self.assertEqual(self.observe(operation("planned"), "b" * 40)["status"], "planned")
 
     def test_a_stored_applying_operation_lost_its_response_and_is_not_pushed_again(self):
-        # The publisher hands an operation over only after it recorded the
-        # response, so `applying` in the store is a lost response: the
-        # observation takes `record_response` and discovers, and never pushes.
-        from unittest import mock
+        # A branch operation an earlier pipeline stored as `applying` lost
+        # its response: the observation takes `record_response` and
+        # discovers, and nothing pushes.
         before = operation("applying")
-        with mock.patch("fork_publish.publish", side_effect=AssertionError("pushed")) as push:
-            found = self.observe(copy.deepcopy(before), "b" * 40)
-        push.assert_not_called()
+        found = self.observe(copy.deepcopy(before), "b" * 40)
         self.assertEqual(found["status"], "confirmed")
         self.assertIsNone(recovery.transition_problem(before, found))
         self.assertEqual((found["proposed"], found["target"]), (before["proposed"], before["target"]))
@@ -1404,11 +1399,9 @@ class TestDecidedOperationRows(ReceiptWorld, unittest.TestCase):
         self.assertEqual([d["result"] for d in folded["discovery"]], ["confirmed"])
         self.assertEqual(recovery.launch_attempts(folded), 2)
         self.assertIsNone(recovery.transition_problem(op, folded))
-        import fork_publish
         begin = lc.find_edge("planned", "begin_effect", lc.OPERATIONS)
         names = {recovery.PREDICATES[guard].name for guard in begin.transition.guard}
         self.assertEqual(recovery.RECEIPT_FACTS, names)
-        self.assertEqual(fork_publish.PUSH_FACTS, names)
 
     def closes(self):
         """Every write that closes an operation, with the records before and

@@ -9,10 +9,9 @@ revision bump (``abandon`` then closes a parked contribution), so the Result of 
 carries the record's own revision. It must be recorded, change nothing, and
 never stop the tick.
 
-A stop also clears the pending publication: the Result held for publication is
-invalidated, so its publication Result is recorded like any other late Result,
-no publish retry is launched for a stopped record, and the stop never keeps a
-later resume from applying.
+A Result whose worker run pushed is late like any other once the task is
+stopped: a head it pushed is recorded by head observation, and the stop never
+keeps a later resume from applying.
 """
 
 from __future__ import annotations
@@ -28,7 +27,6 @@ from unittest import mock
 import capacity
 import collect
 import commands
-import controller
 import engine
 import lifecycle
 import reconcile
@@ -50,10 +48,16 @@ def _plan(decision):
                          "path_coverage": coverage}}
 
 
-# One Result of every outcome status the publisher and the queue produce, and
-# the outcome `proposal` that no publisher produces any more.
+# One Result of every outcome status the push job and the queue produce, the
+# outcome `proposal` that no job produces any more, and the outcomes of the
+# separate publication job of an earlier pipeline.
 RESULTS = {
-    "published": {"status": "published"},
+    "pushed": {"status": "pushed", "head": SHA_B, "check": {"status": "accepted"},
+               "changed_files": ["a"]},
+    "pushed_rejected": {"status": "pushed", "head": SHA_B,
+                        "check": {"status": "rejected", "stage": "review_loop", "reason": "P0"}},
+    "push_failed": {"status": "push_failed", "head": SHA_B, "reason": "x"},
+    "published": {"status": "published", "candidate": SHA_B},
     "uncertain": {"status": "uncertain"},
     "proposal": {"status": "proposal"},
     "no_change": {"status": "no_change"},
@@ -194,9 +198,9 @@ class TestResultAfterTheWorkWasStopped(unittest.TestCase):
         output = tick(record, [pub], capacity_ok=False)
         after = final(output, record)
         # Only the replay fence changes.
-        self.assertEqual(dict(after, processed_publications=[]),
-                         dict(record, processed_publications=[]))
-        self.assertIn(999, after["processed_publications"])
+        self.assertEqual(dict(after, processed_results=[]),
+                         dict(record, processed_results=[]))
+        self.assertIn(999, after["processed_results"])
         late = events(output)
         self.assertEqual([e["kind"] for e in late], ["record_late_effect"])
         self.assertEqual((late[0]["from"], late[0]["to"], late[0]["revision_bumped"]),
@@ -205,6 +209,10 @@ class TestResultAfterTheWorkWasStopped(unittest.TestCase):
         state = engine.state_key(record)
         details = dict(late[0]["details"])
         self.assertTrue(details.pop("why").startswith("late Result"))
+        # A Result that pushed may have left its head on the branch: its
+        # report is stored when there is one (none here).
+        if pub["status"] in ("pushed", "published"):
+            self.assertEqual(details.pop("report"), "absent")
         self.assertEqual(details,
                          {"verb": "record_late_effect", "from_state": state, "to_state": state,
                           "result_status": pub["status"], "task_revision": record["revision"],
@@ -292,9 +300,9 @@ class TestResultAfterTheWorkWasStopped(unittest.TestCase):
                          ["record_late_effect", "begin_planning"])
         self.assertEqual(engine.state_key(after), "planning.idle")
         self.assertEqual(output.report["requested_effects"], [])
-        self.assertEqual(dict(after, phase="queued", processed_publications=[]),
-                         dict(record, processed_publications=[], updated_at=after["updated_at"]))
-        self.assertEqual(after["processed_publications"], [999])
+        self.assertEqual(dict(after, phase="queued", processed_results=[]),
+                         dict(record, processed_results=[], updated_at=after["updated_at"]))
+        self.assertEqual(after["processed_results"], [999])
 
     def assert_recorded_before_new_task(self, record, name):
         """Where a planning run is due, the same tick requests it after the
@@ -306,38 +314,31 @@ class TestResultAfterTheWorkWasStopped(unittest.TestCase):
         self.assertEqual((after["active_task"]["task"], after["revision"]),
                          ("planning", record["revision"]))
         self.assertEqual(
-            (after["plan_evidence_id"], after["proposal_artifact"],
-             after["pending_publication"], after["publication_operation_id"],
-             after["pending_human_action"], after["budget"], after["processed_publications"]),
-            (None, None, None, None, None,
+            (after["plan_evidence_id"],
+             after["pending_human_action"], after["budget"], after["processed_results"]),
+            (None, None,
              dict(record["budget"], attempts_used=record["budget"]["attempts_used"] + 1), [999]))
         self.assertEqual([k for k, _ in output.staged if k in ("operations", "evidence")], [])
 
-    def test_requested_task_and_trusted_publication_still_fold(self):
+    def test_requested_task_and_pushed_result_still_fold(self):
         record = running("development")
-        output = tick(record, [publication(record, "published")])
-        self.assertEqual([e["kind"] for e in events(output)], ["record_publish_success"])
+        # The controller reads the branch at the head the Result names.
+        output = tick(record, [publication(record, "pushed")], head=SHA_B)
+        self.assertEqual([e["kind"] for e in events(output)], ["record_pushed_patch"])
         self.assertEqual((final(output, record)["activity"], final(output, record)["active_task"]),
                          ("waiting_ci", None))
-        # A publish-only retry of the same worker run answers the pending publication.
-        pending = {"worker_run_id": "555", "attempts": 1, "last_reason": "x",
-                   "next_attempt_at": "2026-11-24T09:00:00+00:00", "exhausted": False}
-        retry = contribution(activity="agent_running", pending_publication=pending)
-        after = final(tick(retry, [publication(retry, "published")]), retry)
-        self.assertEqual((after["activity"], after["pending_publication"]), ("waiting_ci", None))
-        # Another worker run does not.
-        other = dict(publication(retry, "published"), worker_run_id="556")
-        output = tick(retry, [other])
-        self.assertEqual([e["kind"] for e in events(output)], ["record_late_effect"])
-        self.assertEqual(final(output, retry)["pending_publication"], pending)
+        # A push that failed a check made after it returns to repair from it.
+        output = tick(record, [publication(record, "pushed_rejected")], head=SHA_B,
+                      capacity_ok=False)
+        self.assertEqual([e["kind"] for e in events(output)], ["reject_pushed_patch"])
+        after = final(output, record)
+        self.assertEqual((after["activity"], after["fork"]["head_sha"]), ("fix_needed", SHA_B))
 
     def test_a_result_of_task_of_another_phase_is_late(self):
         """Each phase requests its own task only (`reconcile.TASK_PHASE`)."""
         import submission
         development = running("development")
         planning = running("planning")
-        held = {"worker_run_id": "555", "attempts": 1, "last_reason": "x",
-                "next_attempt_at": NOW, "exhausted": False}
         planning_task = dict(planning["active_task"])
         cases = (
             # A task the record holds whose task belongs to another phase.
@@ -355,14 +356,6 @@ class TestResultAfterTheWorkWasStopped(unittest.TestCase):
             # A submission Result outside handoff.
             ("a submission rewrite in development", development, submission.REWRITE,
              "late Result: a submission rewrite has no row in the development phase"),
-            # The Result of a held publication outside development and
-            # upstream review.
-            ("a held publication in planning",
-             dict(planning, active_task=None, pending_publication=dict(held)), "published",
-             "late Result: a published Result has no row in the planning phase"),
-            ("a held publication's plan in planning",
-             dict(planning, active_task=None, pending_publication=dict(held)), "planning",
-             "late Result without matching a requested task"),
         )
         for name, record, status, why in cases:
             with self.subTest(case=name):
@@ -421,121 +414,15 @@ class TestResultAfterTheWorkWasStopped(unittest.TestCase):
                                                 "to_state": state, **details})
 
 
-ARTIFACT = {"artifact_id": 5, "name": "n",
-            "digest": "sha256:" + "0" * 64, "run_id": "555"}
-PENDING = {"worker_run_id": "555", "attempts": 1, "last_reason": "x", "next_attempt_at": NOW,
-           "exhausted": False}
-# What the trusted publisher can return for a launched publication.
-PUBLISHER_RESULTS = ("published", "uncertain", "proposal", "no_change", "rejected_validation",
-                     "rejected_stale", "infra_error", "worker_blocked")
-# The command that continues after each stop: a refresh restarts a parked
-# contribution, a resume ends a pause.
-RESUME = {"park": "refresh", "pause": "resume"}
-
-
 def command(record, body):
     return apply_command(record, commands.parse(body))
 
 
-class TestStopWithAPendingPublication(unittest.TestCase):
-    def ticks(self, record, publications, count):
-        """``count`` reconciliations of ``record``, 40 minutes apart, with the
-        same publication artifacts collected every time."""
-        outputs = []
-        for index in range(count):
-            output = tick(record, copy.deepcopy(publications), observe=True, policy=WRITES,
-                          now=T + timedelta(minutes=40 * index))
-            record = final(output, record)
-            outputs.append(output)
-        return record, outputs
-
-    def pending(self, kind="retry"):
-        """A development record whose verified Result waits for a publish-only
-        retry after an infrastructure error."""
-        record = running("development")
-        result = dict(publication(record, "infra_error"), artifact=dict(ARTIFACT))
-        record, outputs = self.ticks(record, [result], 2)
-        self.assertEqual(record["pending_publication"]["worker_run_id"], "555")
-        self.assertIsNone(record["active_task"])
-        self.assertIsNone(record["proposal_artifact"])
-        launched = [o.report["publication_retries"] for o in outputs]
-        self.assertTrue(any(launched), "the publication is launched while the record runs")
-        return record, result
-
-    def test_stop_clears_it_and_every_publisher_result_is_recorded_once(self):
-        for kind, verb in itertools.product(("retry",), RESUME):
-            pending, first = self.pending(kind)
-            out = command(pending, f'/upstreaming {verb} reason="stop"')
-            self.assertTrue(out.accepted, out.reason)
-            stopped_record = out.record
-            self.assertIsNone(stopped_record["pending_publication"])
-            self.assertEqual(stopped_record["revision"], pending["revision"])
-            self.assertTrue(engine.stopped(stopped_record))
-            for name in PUBLISHER_RESULTS:
-                with self.subTest(pending=kind, verb=verb, result=name):
-                    result = dict(publication(pending, name, artifact_id=1000),
-                                  artifact=dict(ARTIFACT))
-                    record, outputs = self.ticks(stopped_record, [first, result], 4)
-                    late = [e for o in outputs for e in events(o)
-                            if e["kind"] == "record_late_effect"]
-                    self.assertEqual(len(late), 1)
-                    self.assertEqual(late[0]["details"]["result_status"], result["status"])
-                    self.assertEqual([e["kind"] for e in events(outputs[0])
-                                      if e["kind"] != "activity"], ["record_late_effect"])
-                    for output in outputs:
-                        self.assertEqual(output.report["publication_retries"], [])
-                        self.assertEqual(output.report["requested_effects"], [])
-                        self.assertEqual([k for k, _ in output.staged
-                                          if k in ("operations", "evidence")], [])
-                    self.assertIsNone(record["pending_publication"])
-                    self.assertIsNone(record["active_task"])
-                    self.assertTrue(engine.stopped(record))
-                    self.assertEqual((record["revision"], record["budget"]),
-                                     (pending["revision"], pending["budget"]))
-                    # The stop no longer keeps the contribution from continuing.
-                    resumed = command(record, f"/upstreaming {RESUME[verb]} "
-                                              f"revision={record['revision']} reason=go")
-                    self.assertTrue(resumed.accepted, resumed.reason)
-                    self.assertEqual(resumed.record["revision"], record["revision"] + 1)
-                    self.assertFalse(engine.stopped(resumed.record))
-                    if verb == "park":
-                        self.assertEqual(engine.state_key(resumed.record), "queued.idle")
-                        self.assertEqual(resumed.record["generation"], record["generation"] + 1)
-
-    def test_a_stop_keeps_a_published_result(self):
-        """`proposal_artifact` only ever holds a published Result, which a stop
-        keeps; nothing is held unpublished."""
-        published = dict(ARTIFACT, outcome="published")
-        kept = command(contribution(phase="development", activity="waiting_ci",
-                                    proposal_artifact=dict(published)),
-                       '/upstreaming pause reason="stop"').record
-        self.assertEqual(kept["proposal_artifact"], published)
-        parked = command(contribution(phase="development", activity="waiting_ci",
-                                      proposal_artifact=dict(published)),
-                         '/upstreaming park reason="stop"').record
-        self.assertEqual(engine.state_key(parked), "parked.idle")
-        self.assertEqual(parked["proposal_artifact"], published)
-
-    def test_no_publish_retry_while_paused(self):
-        for kind in ("retry",):
-            with self.subTest(pending=kind):
-                # A record that was stopped before the stop cleared the publication.
-                pending, first = self.pending(kind)
-                record = dict(pending, paused=True, paused_at=NOW, paused_by="human")
-                record, outputs = self.ticks(record, [first], 6)
-                for output in outputs:
-                    self.assertEqual(output.report["publication_retries"], [])
-                self.assertEqual(record["pending_publication"], pending["pending_publication"])
-        # The same record, not stopped, is retried.
-        pending, first = self.pending("retry")
-        _record, outputs = self.ticks(pending, [first], 6)
-        self.assertTrue(any(o.report["publication_retries"] for o in outputs))
-
+class TestStoppedAndUnrequestedResults(unittest.TestCase):
     def test_recovered_worker_blocker_is_recorded_once(self):
         # The rejected proposal of run 555 is recorded; its blocker report for
         # an older revision is collected on every tick.
-        record = contribution(activity="fix_needed", revision=3, plan_evidence_id="plan-1",
-                              proposal_artifact=dict(ARTIFACT, outcome="rejected"))
+        record = contribution(activity="fix_needed", revision=3, plan_evidence_id="plan-1")
         blocker = dict(publication(record, "worker_blocked"),
                        task={"contribution_id": record["contribution_id"], "revision": 2})
         kinds = []
@@ -547,7 +434,7 @@ class TestStopWithAPendingPublication(unittest.TestCase):
             self.assertEqual([k for k, _ in output.staged if k == "evidence"], [])
         self.assertEqual(kinds, [["record_late_effect"], [], [], []])
         self.assertEqual((engine.state_key(record), record["revision"],
-                          record["processed_publications"]),
+                          record["processed_results"]),
                          ("development.fix_needed", 3, [999]))
 
     def test_task_state_without_recorded_task_folds_nothing(self):
@@ -620,8 +507,6 @@ class TestNoReachableRecordStopsTheTick(unittest.TestCase):
                                                              for k, v in kwargs.items()}):
                     after = final(tick(record, pubs, **kwargs), record)
                     self.assertIsNone(engine.state_problem(after))
-                    if engine.stopped(after):
-                        self.assertIsNone(after["pending_publication"])
                     count += 1
         self.assertGreater(count, 2000)
 
@@ -670,48 +555,10 @@ class TestNoReachableRecordStopsTheTick(unittest.TestCase):
                                      ["contributions", "events"])
                     self.assertEqual(events(output)[0]["kind"], "pause_on_processing_error")
                     self.assertEqual((after["paused_by"], after["active_task"],
-                                      after["pending_publication"], after["revision"]),
-                                     ("controller", None, None, record["revision"]))
+                                      after["revision"]),
+                                     ("controller", None, record["revision"]))
         self.assertGreater(count, 650)
         self.assertGreater(errored, 250)
-
-    def test_no_stopped_state_retains_a_pending_publication(self):
-        """From every admitted state with a pending publication, every stop
-        clears it, and no later Result or publish step sets it again."""
-        stops = ('/upstreaming park reason="x"', '/upstreaming abandon reason="x"',
-                 "/upstreaming pause")
-        held = {"retry": {"pending_publication": dict(PENDING)}}
-        count = 0
-        for (key, record), (kind, fields) in itertools.product(self.records(), held.items()):
-            if "|None|work=False" not in key:
-                continue
-            record = dict(record, **copy.deepcopy(fields))
-            for body in stops:
-                cmd = commands.parse(body)
-                out = command(record, body)
-                if not out.accepted:
-                    # The table does not take this stop here (no row, or a
-                    # guard; `abandon` applies in states of the table only),
-                    # or the record is terminal.
-                    self.assertTrue(engine.takes_command(record, cmd.verb)
-                                    or cmd.verb not in controller.FOLLOWUP_COMMANDS
-                                    or record["phase"] in lifecycle.TERMINAL, out.reason)
-                    continue
-                stopped_record = out.record
-                with self.subTest(record=key, pending=kind, stop=cmd.verb):
-                    self.assertTrue(engine.stopped(stopped_record))
-                    self.assertIsNone(stopped_record["pending_publication"])
-                for name in RESULTS:
-                    with self.subTest(record=key, pending=kind, stop=cmd.verb, result=name):
-                        output = tick(stopped_record, [publication(record, name)], observe=True,
-                                      policy=WRITES)
-                        after = final(output, stopped_record)
-                        self.assertIsNone(engine.state_problem(after))
-                        self.assertTrue(engine.stopped(after))
-                        self.assertIsNone(after["pending_publication"])
-                        self.assertEqual(output.report["publication_retries"], [])
-                        count += 1
-        self.assertGreater(count, 450)
 
 
 if __name__ == "__main__":

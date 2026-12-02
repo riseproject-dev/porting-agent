@@ -152,6 +152,10 @@ def _report_entry(ev: dict) -> dict:
             "head_before": data.get("head_before"), "head_after": data.get("head_after"),
             **({"head_candidate": data["head_candidate"]}
                if isinstance(data.get("head_candidate"), str) else {}),
+            # Why trusted code rejected the head this task pushed.
+            **({"check": {"stage": _text(data["check"].get("stage") or "", 64),
+                          "reason": _text(data["check"].get("reason") or "", 2000)}}
+               if isinstance(data.get("check"), dict) else {}),
             "changed_files": list(data.get("changed_files") or []),
             "report": copy.deepcopy(data.get("report") or {})}
 
@@ -251,6 +255,9 @@ def _short(full: dict) -> dict:
                      head_before=full.get("head_before"), head_after=full.get("head_after"),
                      **({"head_candidate": full["head_candidate"]}
                         if full.get("head_candidate") else {}),
+                     **({"check": {"stage": full["check"].get("stage"),
+                                   "reason": _text(full["check"].get("reason") or "", 2 * SHORT)}}
+                        if full.get("check") else {}),
                      summary=_text(report.get("summary") or "", 2 * SHORT),
                      approaches=[{"title": _text(a.get("title") or "", SHORT),
                                   "outcome": a.get("outcome"),

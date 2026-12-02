@@ -108,7 +108,7 @@ flowchart TB
     provisioning_idle -->|confirm_provisioning| development_fix_needed
     development_fix_needed -->|request_patch| development_agent_running
     development_fix_needed -->|request_repair| development_agent_running
-    development_agent_running -->|record_publish_success| development_waiting_ci
+    development_agent_running -->|record_pushed_patch| development_waiting_ci
     development_agent_running -->|reject_patch_proposal| development_fix_needed
     development_agent_running -->|request_ci_rerun| development_waiting_ci
     development_waiting_ci -->|record_ci_failure| development_fix_needed
@@ -136,7 +136,7 @@ flowchart TB
     upstream_waiting_ci -->|record_explanation| upstream_waiting_ci
     upstream_fix_needed -->|request_upstream_revision| upstream_agent_running
     upstream_fix_needed -->|request_review_revision| upstream_agent_running
-    upstream_agent_running -->|record_revision_publish_success| upstream_waiting_ci
+    upstream_agent_running -->|record_pushed_revision| upstream_waiting_ci
     upstream_waiting_ci -->|record_pr_closed_unmerged| upstream_waiting_human
     upstream_waiting_human -->|resume_upstream_review<br/>/upstreaming resume| upstream_waiting_ci
     upstream_waiting_human -->|resume_upstream_revision<br/>/upstreaming resume| upstream_fix_needed
@@ -150,7 +150,7 @@ flowchart TB
     closed_idle --> end_3(( ))
 ```
 
-On both the development PR and the upstream PR, a CI failure keeps the contribution in its phase while a bounded repair is prepared and tested, and an actionable review comment is included in the next repair. The worker reviews every development patch in its own run before it publishes it. An explanation-only comment is answered on the development PR; at the submission gate and on the upstream PR it is recorded and linked from the event log of the website, and nothing is answered automatically. Transitions that apply in many states (`park_contribution`, `resume_stale`, `record_reminder`, `record_late_effect`) are drawn once, under the rules below.
+On both the development PR and the upstream PR, a CI failure keeps the contribution in its phase while a bounded repair is prepared and tested, and an actionable review comment is included in the next repair. The worker reviews every development patch in its own run before its run pushes it. An explanation-only comment is answered on the development PR; at the submission gate and on the upstream PR it is recorded and linked from the event log of the website, and nothing is answered automatically. Transitions that apply in many states (`park_contribution`, `resume_stale`, `record_reminder`, `record_late_effect`) are drawn once, under the rules below.
 
 ## Planning and provisioning failure cases
 
@@ -264,9 +264,9 @@ flowchart TB
 
 ## Development and repair cases
 
-Development is one bounded loop around the same development PR. A worker implements a patch and reviews it with fresh reviewers in the same run (the review loop, at most 3 rounds), trusted code validates it and publishes it unless a P0 finding is still open, and CI plus authorized review evaluate the exact head. Only `nominate_for_handoff` leaves development forward.
+Development is one bounded loop around the same development PR. A worker implements a patch and reviews it with fresh reviewers in the same run (the review loop, at most 3 rounds), its run pushes it to the fork, the controller accepts it once it reads the head on the branch and the checks made after the push pass, and CI plus authorized review evaluate the exact head. Only `nominate_for_handoff` leaves development forward.
 
-### Success case: patch, review loop, publish, CI, and handoff
+### Success case: patch, review loop, push, CI, and handoff
 
 ```mermaid
 flowchart TB
@@ -281,13 +281,13 @@ flowchart TB
 
     start_1(( )) --> development_fix_needed
     development_fix_needed -->|request_patch| development_agent_running
-    development_agent_running -->|record_publish_success| development_waiting_ci
+    development_agent_running -->|record_pushed_patch| development_waiting_ci
     development_waiting_ci -->|nominate_for_handoff| handoff_awaiting_submission
 ```
 
 Every task carries its history: the reports of the earlier successful workers, the CI runs that followed them, and the owner's steering from the tracking issue and the pull requests. A repair after failing CI reads the report of the worker whose head failed.
 
-The worker commits the patch and runs a review loop on it with the `subagent` tool of `pi-subagents` (at most 3 rounds: fresh reviewers (read only), then a fix pass while a P0 or a P1 fix worth doing is found); its report records the loop. Trusted code publishes the patch only when no P0 finding is left open, and `record_publish_success` folds its Result.
+The worker commits the patch and runs a review loop on it with the `subagent` tool of `pi-subagents` (at most 3 rounds: fresh reviewers (read only), then a fix pass while a P0 or a P1 fix worth doing is found); its report records the loop. The worker run pushes the commits to `riscv64-dev` with a token for that one fork, and `record_pushed_patch` folds its Result once the controller reads the head on the branch and the checks made after the push pass.
 
 `development.fix_needed` is the one state in which a development task is due, and it is entered only after `confirm_provisioning`: no patch is proposed before the fork exists. `request_repair` applies while a failing CI job is recorded for the head and charges `repair_attempts_cluster` for that job; `request_patch` applies otherwise (the first patch, a rejected proposal, a repair driven only by review feedback) and charges `task_total` only. Both need write admission. Every applicable build and test job must execute and pass on the exact head.
 
@@ -315,7 +315,7 @@ flowchart TB
 
 Task recovery and bounded repair are automatic. A task exhaustion waits for a human in development, and so does a question of the worker (`require_clarification`, charging nothing). A rejected proposal, a replan, and a resume keep the pending feedback.
 
-### Failure case 2: trusted publication failure
+### Failure case 2: a pushed patch fails a check, or the push does not land
 
 ```mermaid
 flowchart TB
@@ -327,16 +327,16 @@ flowchart TB
     end
 
     start_1(( )) --> development_agent_running
-    development_agent_running -->|record_publish_success| development_waiting_ci
-    development_agent_running -->|schedule_publish_retry| development_agent_running
+    development_agent_running -->|record_pushed_patch| development_waiting_ci
+    development_agent_running -->|reject_pushed_patch| development_fix_needed
+    development_agent_running -->|allocate_task_retry| development_agent_running
     development_agent_running -->|exhaust_recovery| development_waiting_human
     development_agent_running -->|replan_development| development_fix_needed
-    development_agent_running -->|reject_patch_proposal| development_fix_needed
     development_waiting_human -->|resume_development<br/>/upstreaming resume| development_fix_needed
     development_fix_needed -->|request_repair| development_agent_running
 ```
 
-An infrastructure failure of the publication runs the same trusted step again for the same Result within `publish_recovery`, with no model call. A fork head that moved replans, and a patch that no longer rebuilds, or whose review loop left a P0 finding open, is rejected. After exhaustion and a resume, a fresh task is requested; the held Result is not reused.
+The checks that remain after the push (the review loop, the riscv64 reproduction, the commit rules and the admitted scope) run on the pushed head; a failure records that head and returns to `development.fix_needed` (`reject_pushed_patch`), where the next repair starts from it. A push that did not land leaves the task without a usable Result, and a fresh task is allocated within `task_recovery`. A branch that moved away replans.
 
 ### The development PR operation
 
@@ -353,7 +353,7 @@ flowchart TB
     development_agent_running -->|launch_development_pr| development_agent_running
     development_agent_running -->|confirm_development_pr| development_agent_running
     development_agent_running -->|exhaust_development_pr_launches| development_waiting_human
-    development_agent_running -->|record_publish_success| development_waiting_ci
+    development_agent_running -->|record_pushed_patch| development_waiting_ci
     development_fix_needed -->|launch_development_pr| development_fix_needed
     development_fix_needed -->|confirm_development_pr| development_waiting_ci
     development_fix_needed -->|exhaust_development_pr_launches| development_waiting_human
@@ -364,7 +364,7 @@ flowchart TB
     development_waiting_human -->|resume_development<br/>/upstreaming resume| development_fix_needed
 ```
 
-CI is awaited only on a development PR: `development.waiting_ci` requires it. A published head without one gets it through a trusted operation, planned and launched by the controller within `operation_launch` (counted on the operation) in the state the head is in: in `development.agent_running` once the push of the worker is confirmed, where the Result of the publication is folded (`record_publish_success`) only once the PR is recorded, and in `development.fix_needed` for a head on the branch that no PR shows, where the verified receipt enters the CI wait. A verified receipt with the exact readback takes `confirm_development_pr`. Launches spent without one close the operation as failed and wait for a human (`development_pr_not_opened`); `resume_development` returns to `development.fix_needed`, which plans a new operation that adopts a PR a lost launch created. In `development.waiting_ci` the same rows run the CI bootstrap of a PR created at the recorded head with no CI evidence, and `resume_ci` follows the exhaustion of its launches. A loaded record that waits for CI on a head without a PR runs `dev_pr_create` here too (its invariant is healed by these rows, `record_pr_mismatch` being the fallback).
+CI is awaited only on a development PR: `development.waiting_ci` requires it. A pushed head without one gets it through a trusted operation, planned and launched by the controller within `operation_launch` (counted on the operation) in the state the head is in: in `development.agent_running` once the controller reads the pushed head on the branch, where the Result is folded (`record_pushed_patch`) only once the PR is recorded, and in `development.fix_needed` for a head on the branch that no PR shows, where the verified receipt enters the CI wait. A verified receipt with the exact readback takes `confirm_development_pr`. Launches spent without one close the operation as failed and wait for a human (`development_pr_not_opened`); `resume_development` returns to `development.fix_needed`, which plans a new operation that adopts a PR a lost launch created. In `development.waiting_ci` the same rows run the CI bootstrap of a PR created at the recorded head with no CI evidence, and `resume_ci` follows the exhaustion of its launches. A loaded record that waits for CI on a head without a PR runs `dev_pr_create` here too (its invariant is healed by these rows, `record_pr_mismatch` being the fallback).
 
 ### Failure case 3: the review loop leaves a P0 finding open
 
@@ -378,12 +378,12 @@ flowchart TB
 
     start_1(( )) --> development_fix_needed
     development_fix_needed -->|request_patch| development_agent_running
-    development_agent_running -->|reject_patch_proposal| development_fix_needed
-    development_agent_running -->|record_publish_success| development_waiting_ci
+    development_agent_running -->|reject_pushed_patch| development_fix_needed
+    development_agent_running -->|record_pushed_patch| development_waiting_ci
     development_fix_needed -->|request_repair| development_agent_running
 ```
 
-The worker reviews its patch with fresh reviewers in at most 3 rounds and records every finding in its report. A P0 finding still open when the loop ends (the third round, or the deadline of the run) is a rejected proposal: trusted code pushes nothing and `reject_patch_proposal` returns to `development.fix_needed`, charging `no_progress`. Only a later round of fresh reviewers can close a P0 finding; the worker never closes one itself. A published patch starts `no_progress` again.
+The worker reviews its patch with fresh reviewers in at most 3 rounds and records every finding in its report. A P0 finding still open when the loop ends (the third round, or the deadline of the run) is a rejected patch: its head is recorded and `reject_pushed_patch` returns to `development.fix_needed`, charging `no_progress`. Only a later round of fresh reviewers can close a P0 finding; the worker never closes one itself. An accepted pushed patch starts `no_progress` again.
 
 ### Failure case 4: internal PR CI or review failure
 
@@ -405,7 +405,7 @@ flowchart TB
     development_fix_needed -->|record_actionable_review| development_fix_needed
     development_waiting_ci -->|record_explanation| development_waiting_ci
     development_fix_needed -->|request_repair| development_agent_running
-    development_agent_running -->|record_publish_success| development_waiting_ci
+    development_agent_running -->|record_pushed_patch| development_waiting_ci
     development_agent_running -->|request_ci_rerun| development_waiting_ci
     development_waiting_ci -->|nominate_for_handoff| handoff_awaiting_submission
     development_waiting_ci -->|rerun_interrupted_ci| development_waiting_ci
@@ -418,7 +418,7 @@ flowchart TB
     development_waiting_ci -->|record_pr_mismatch| development_waiting_human
 ```
 
-Build and test failures and actionable comments request repair automatically. The repair worker classifies a failure: one not caused by the patch takes `request_ci_rerun` within `flaky_reruns`. The collector reruns on its own only jobs that were cancelled or lost their runner, within `interrupted_reruns` per head; after that a human resumes with `resume_ci`, after which the collector reruns the jobs again. Both rerun counts are kept for the current head in `budget.reruns` and start again whenever the recorded head changes. The task request carries the pending feedback present at allocation, and `record_publish_success` clears exactly that feedback. A task that carries feedback never takes `request_ci_rerun`. Explanation-only comments do not bump the revision, invalidate CI, or request repair. A push to the development branch while CI is awaited or a task is due records the new head and waits for its CI. Passing CI while feedback is pending returns to `development.fix_needed` (`return_for_feedback`), so a push while a task is due for a review never strands the review. Passing CI on a series that does not meet a series requirement of the plan (a path it must change, such as a changelog entry) returns there too (`return_for_feedback`), with the unmet requirements as the feedback of the next task.
+Build and test failures and actionable comments request repair automatically. The repair worker classifies a failure: one not caused by the patch takes `request_ci_rerun` within `flaky_reruns`. The collector reruns on its own only jobs that were cancelled or lost their runner, within `interrupted_reruns` per head; after that a human resumes with `resume_ci`, after which the collector reruns the jobs again. Both rerun counts are kept for the current head in `budget.reruns` and start again whenever the recorded head changes. The task request carries the pending feedback present at allocation, and `record_pushed_patch` clears exactly that feedback. A task that carries feedback never takes `request_ci_rerun`. Explanation-only comments do not bump the revision, invalidate CI, or request repair. A push to the development branch while CI is awaited or a task is due records the new head and waits for its CI. Passing CI while feedback is pending returns to `development.fix_needed` (`return_for_feedback`), so a push while a task is due for a review never strands the review. Passing CI on a series that does not meet a series requirement of the plan (a path it must change, such as a changelog entry) returns there too (`return_for_feedback`), with the unmet requirements as the feedback of the next task.
 
 ### Failure case 5: a repair budget is exhausted
 
@@ -498,7 +498,7 @@ flowchart TB
 
 ## Pause, waiting-human, and park cases
 
-Pause keeps the lifecycle phase and activity. `waiting_human` is entered automatically when a specific failure or external prerequisite needs operator action. Park means the approach is not working or a human said stop; it ends the current generation, and refresh from parked performs a clean reset. A Result is reused only while the pipeline ran continuously: after a pause, a human wait, or a park, the next step is a fresh task. A stop therefore clears the requested task and the pending publication, so nothing is published after it.
+Pause keeps the lifecycle phase and activity. `waiting_human` is entered automatically when a specific failure or external prerequisite needs operator action. Park means the approach is not working or a human said stop; it ends the current generation, and refresh from parked performs a clean reset. A Result is reused only while the pipeline ran continuously: after a pause, a human wait, or a park, the next step is a fresh task. A stop therefore clears the requested task, so no Result is folded after it.
 
 ### Success case 1: temporary pause and resume
 
@@ -882,8 +882,10 @@ flowchart TB
     upstream_waiting_ci -->|record_explanation| upstream_waiting_ci
     upstream_fix_needed -->|request_upstream_revision| upstream_agent_running
     upstream_fix_needed -->|request_review_revision| upstream_agent_running
-    upstream_agent_running -->|record_revision_publish_success| upstream_waiting_ci
+    upstream_agent_running -->|record_pushed_revision| upstream_waiting_ci
     upstream_agent_running -->|reject_patch_proposal| upstream_fix_needed
+    upstream_agent_running -->|reject_pushed_revision| upstream_fix_needed
+    upstream_agent_running -->|replan_revision| upstream_fix_needed
     upstream_agent_running -->|require_reviewer_answer| upstream_waiting_human
     upstream_agent_running -->|require_clarification| upstream_waiting_human
     upstream_fix_needed -->|exhaust_repair_attempts| upstream_waiting_human
@@ -891,9 +893,9 @@ flowchart TB
     upstream_waiting_human -->|resume_upstream_revision<br/>/upstreaming resume| upstream_fix_needed
 ```
 
-A revision task carries the same history as a development task, including the reviews of upstream maintainers. Automated upstream revisions require that the upstream PR head is the controlled fork ref. `request_upstream_revision` applies while a failing CI job is recorded for the head and charges `repair_attempts_cluster`; `request_review_revision` applies to a revision driven only by review feedback and charges `task_total` only. A published revision clears exactly the feedback its task carried. A rejected proposal is repaired within `no_progress`. When the worker reports that no change is needed, a human answers the reviewer; `resume_upstream_review` then clears the pending feedback and returns to `upstream_review.waiting_ci` without a requesting task. After a budget is exhausted, `resume_upstream_revision` starts again the one counter named in `pending_human_action.counter`. A CI failure is recorded once per head and set of failing jobs. Upstream CI is never rerun by the pipeline.
+A revision task carries the same history as a development task, including the reviews of upstream maintainers. Automated upstream revisions require that the upstream PR head is the controlled fork ref. `request_upstream_revision` applies while a failing CI job is recorded for the head and charges `repair_attempts_cluster`; `request_review_revision` applies to a revision driven only by review feedback and charges `task_total` only. An accepted pushed revision clears exactly the feedback its task carried. A rejected proposal is repaired within `no_progress`. When the worker reports that no change is needed, a human answers the reviewer; `resume_upstream_review` then clears the pending feedback and returns to `upstream_review.waiting_ci` without a requesting task. After a budget is exhausted, `resume_upstream_revision` starts again the one counter named in `pending_human_action.counter`. A CI failure is recorded once per head and set of failing jobs. Upstream CI is never rerun by the pipeline.
 
-### Failure case 4: a revision task or its publication fails
+### Failure case 4: a revision task fails, or its push does not land
 
 ```mermaid
 flowchart TB
@@ -906,7 +908,6 @@ flowchart TB
     start_1(( )) --> upstream_agent_running
     upstream_agent_running -->|allocate_task_retry| upstream_agent_running
     upstream_agent_running -->|reallocate_after_pipeline_failure| upstream_agent_running
-    upstream_agent_running -->|schedule_publish_retry| upstream_agent_running
     upstream_agent_running -->|exhaust_recovery| upstream_waiting_human
     upstream_waiting_human -->|resume_upstream_revision<br/>/upstreaming resume| upstream_fix_needed
 ```

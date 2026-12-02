@@ -83,7 +83,7 @@ class TestFoldBudget(unittest.TestCase):
         # The deferred artifact is read again: no record holds its id.
         waiting = [r for cid, r in committed(out).items() if r["phase"] == "planning"]
         for record in waiting:
-            self.assertEqual(record.get("processed_publications") or [], [])
+            self.assertEqual(record.get("processed_results") or [], [])
 
     def test_the_deferred_result_is_folded_by_the_next_tick(self):
         limit = int(self.one * 2.6)

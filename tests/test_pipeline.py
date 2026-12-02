@@ -20,9 +20,8 @@ from unittest import mock
 import artifact
 import capacity
 import controller
-import fork_publish
+import fork_push
 import observe_ci
-import publisher
 import reconcile
 import run_result
 import schemas
@@ -92,25 +91,25 @@ class TestPipeline(unittest.TestCase):
             git(root, "init", "-q", "--bare", "-b", "main", str(bare))
             git(up, "push", "-q", str(bare), "HEAD:refs/heads/main", "HEAD:refs/heads/riscv64-dev")
         self.fork_bare = root / "riseproject-upstreaming/proj.git"
-        self._saved = (fork_publish.URL_TEMPLATE, list(fork_publish.TEST_EXTRA_CONFIG))
-        fork_publish.URL_TEMPLATE = f"file://{root}/{{}}.git"
-        fork_publish.TEST_EXTRA_CONFIG[:] = ["-c", "protocol.file.allow=always"]
+        self._saved = (fork_push.URL_TEMPLATE, list(fork_push.TEST_EXTRA_CONFIG))
+        fork_push.URL_TEMPLATE = f"file://{root}/{{}}.git"
+        fork_push.TEST_EXTRA_CONFIG[:] = ["-c", "protocol.file.allow=always"]
         self.rec = contribution(activity="fix_needed", last_ci_evidence_id=None)
         self.rec["upstream"]["base_sha"] = self.base
         self.rec["fork"]["head_sha"] = self.base
         self.now = datetime(2026, 11, 18, 12, tzinfo=timezone.utc)
 
     def tearDown(self):
-        fork_publish.URL_TEMPLATE, extra = self._saved
-        fork_publish.TEST_EXTRA_CONFIG[:] = extra
+        fork_push.URL_TEMPLATE, extra = self._saved
+        fork_push.TEST_EXTRA_CONFIG[:] = extra
         self.tmp.cleanup()
 
     def fork_head(self):
         return git(self.fork_bare, "rev-parse", "refs/heads/riscv64-dev")
 
     def test_full_loop(self):
-        """The worker reviews its patch in its own run and the trusted
-        publication job publishes it there."""
+        """The worker reviews its patch in its own run and the run pushes its
+        commits; the controller reads the head on the branch."""
         pol = policy(read_only=False)
         # 1. Controller selects a development patch; tasks.py names its run.
         res = controller.tick(contributions={"c": self.rec}, operations={}, consumed={}, projects={}, policy=pol,
@@ -136,9 +135,13 @@ class TestPipeline(unittest.TestCase):
         commit_files(agent, {".github/workflows/wheels.yml": "on: [push]\njobs: {riscv64: {runs-on: ubuntu-24.04-riscv}}\n"},
                      msg="BLD: build riscv64 wheels")
         mbox = git(agent, "format-patch", "--stdout", self.base).encode() + b"\n"
+        committed = git(agent, "rev-parse", "HEAD")
+        bundle = self.root / "series.bundle"
+        git(agent, "bundle", "create", "-q", str(bundle), f"{self.base}..HEAD")
         proposal = {"schema_version": 1, "contribution_id": task["contribution_id"], "outcome": "patch",
                     "expected_revision": task["revision"], "expected_head": task["expected_head"],
-                    "ref": "riscv64", "reconstruction_base": task["expected_head"], "operation": "append",
+                    "ref": task["ref"], "reconstruction_base": task["expected_head"],
+                    "operation": "append", "head": committed,
                     "fork_repository_id": 2, "changed_files": [".github/workflows/wheels.yml"],
                     "patch_digest": hashlib.sha256(mbox).hexdigest(), "diagnosis": "add riscv64 row",
                     "progress": "requirement_fixed"}
@@ -146,6 +149,7 @@ class TestPipeline(unittest.TestCase):
         with zipfile.ZipFile(buf, "w") as z:
             z.writestr("porting-out/proposal.json", json.dumps(proposal))
             z.writestr("porting-out/patches.mbox", mbox)
+            z.writestr("porting-out/series.bundle", bundle.read_bytes())
         zdata = buf.getvalue()
         digest = "sha256:" + hashlib.sha256(zdata).hexdigest()
 
@@ -160,25 +164,29 @@ class TestPipeline(unittest.TestCase):
         zpath.write_bytes(zdata)
         artifact.extract(zpath, out)
 
-        # 4. Publish job: preflight, then rebuild + validate + leased push.
+        # 4. The push job: prepare without a token, push with the lease on the
+        # expected head, then the checks on the pushed commits.
         self.assertEqual((task["generation"], task["dedupe_key"]),
                          (0, claimed["active_task"]["dedupe_key"]))
-        pf = fork_publish.preflight(record=claimed, task=task, proposal=proposal,
-                                    report_path=helpers.accepted_loop(self),
-                                    fork_lookup=lambda n: {"id": 2, "full_name": n, "archived": False})
-        publishing = claimed
-        self.assertEqual((pf["publish"], pf["status"], pf["fork_name"]), (True, "publish", "proj"))
-        ops = []
-        outcome = fork_publish.publish(
-            record=publishing, task=task, proposal=json.loads((out / "proposal.json").read_text()),
-            mbox=(out / "patches.mbox").read_bytes(), token=None, observe_head=self.fork_head,
-            scope=publisher.Scope(allowed_globs=task["allowed_paths"]), policy=pol,
-            now=self.now.isoformat(), save_operation=ops.append, workdir=self.root / "pub",
-            artifact=art.__dict__)
-        self.assertEqual(outcome.status, "published", outcome.reason)
+        work = self.root / "push"
+        prepared = fork_push.prepare(
+            record=claimed, task=task, proposal=json.loads((out / "proposal.json").read_text()),
+            bundle=out / "series.bundle", work=work,
+            fork_lookup=lambda n: {"id": 2, "full_name": n, "archived": False},
+            observe_head=self.fork_head)
+        self.assertEqual((prepared["push"], prepared["fork_name"], prepared["workflows"]),
+                         (True, "proj", True), prepared)
+        outcome = fork_push.push(prepared, work=work, token=None)
+        self.assertEqual(outcome["status"], "pushed", outcome)
         new_head = self.fork_head()
-        self.assertNotEqual(new_head, self.base)
-        self.assertIn("artifact:900", outcome.operation["reason_ids"])
+        # The commit on the branch is the worker's own.
+        self.assertEqual(new_head, committed)
+        with mock.patch("worker_gate.validate", return_value={"status": "accepted"}):
+            outcome["check"] = fork_push.check(
+                record=claimed, task=task, proposal=proposal, prepared=prepared, work=work,
+                mbox=out / "patches.mbox", report=None, agent_log=None)
+        self.assertEqual(outcome["check"]["status"], "accepted", outcome["check"])
+        publishing = claimed
 
         # 5. Reconcile: fold the publication, observe the new head and its CI.
         rec = publishing
@@ -188,8 +196,9 @@ class TestPipeline(unittest.TestCase):
                      "conclusion": "success", "started_at": "x", "labels": ["ubuntu-24.04-riscv"]}]}
         api = FakeApi({"riseproject-upstreaming/proj": new_head}, runs, jobs)
         snap = reconcile.Snapshot(contributions={"c": rec}, operations={}, consumed={}, projects={}, evidence={})
-        pub = {"status": outcome.status, "operation": ops[-1], "artifact": art.__dict__, "task": task,
-               "worker_run_id": "4242", "publication_artifact_id": 903, "candidate": outcome.candidate}
+        pub = dict(outcome, artifact=art.__dict__, task=task, worker_run_id="4242",
+                   publication_artifact_id=903,
+                   changed_files=outcome["check"].pop("changed_files"))
         tick = reconcile.tick(api, snap, policy=pol, now=self.now, publications=[pub],
                               pressure=capacity.Pressure(ok=True))
         kinds = [k for k, _ in tick.staged]
@@ -198,17 +207,13 @@ class TestPipeline(unittest.TestCase):
         # head change = new work revision
         self.assertEqual(final["revision"], self.rec["revision"] + 1)
         self.assertEqual([e["kind"] for k, e in tick.staged if k == "events"],
-                         ["record_publish_success", "record_head_change", "nominate_for_handoff"])
-        self.assertIsNone(final["pending_publication"])
-        self.assertEqual(final["proposal_artifact"]["artifact_id"], 900)
-        self.assertEqual(final["publication_operation_id"], ops[-1]["operation_id"])
+                         ["record_pushed_patch", "record_head_change", "nominate_for_handoff"])
         self.assertTrue(final["last_ci_evidence_id"].startswith("ci-2-7-1"))
         self.assertIsNone(final["active_task"])
         self.assertEqual((final["phase"], final["activity"]), ("handoff", "awaiting_submission"))
         self.assertEqual(final["pending_human_action"]["kind"], "submit_upstream")
         self.assertEqual(final["handoff_request"]["head"], new_head)
         self.assertIn("evidence", kinds)
-        self.assertIn("operations", kinds)
         # Passed CI on the new head: nothing more for an agent to do right now.
         self.assertEqual(tick.report["requested_effects"], [])
 
@@ -230,7 +235,7 @@ if __name__ == "__main__":
     unittest.main()
 
 
-class TestPublicationRetry(unittest.TestCase):
+class TestPushResults(unittest.TestCase):
     def setUp(self):
         self.rec = contribution(activity="agent_running", active_task={
             "dedupe_key": "example--proj/12@g0.r0:development_patch", "task": "development_patch",
@@ -243,48 +248,41 @@ class TestPublicationRetry(unittest.TestCase):
 
     def tick(self, rec, pubs, now=None):
         snap = reconcile.Snapshot(contributions={"c": rec}, operations={}, consumed={}, projects={}, evidence={})
-        return reconcile.tick(None, snap, policy=policy(read_only=False), now=now or self.now, publications=pubs,
-                              pressure=capacity.Pressure(ok=True), observe=False)
+        # The controller reads the branch for a pushed, failed or stale push:
+        # here it is still at the head the task started from.
+        with mock.patch("reconcile.collect.branch_head",
+                        return_value={"head": self.task.get("expected_head")}):
+            return reconcile.tick(None, snap, policy=policy(read_only=False), now=now or self.now,
+                                  publications=pubs, pressure=capacity.Pressure(ok=True),
+                                  observe=False)
 
     def final(self, t):
         return [r for k, r in t.staged if k == "contributions"][-1]
 
-    def test_infra_error_schedules_publish_only_retry_then_waits_for_human(self):
-        pub = {"status": "infra_error", "failure_class": "infrastructure", "reason": "HTTP 502",
+    def test_a_failed_push_is_retried_as_a_fresh_task_then_waits_for_human(self):
+        """A push that did not land leaves the task without a usable Result:
+        a fresh graph within `task_recovery`, never a retry of the same
+        Result, then the human wait once that budget is spent."""
+        pub = {"status": "push_failed", "failure_class": "infrastructure", "reason": "HTTP 502",
                "task": self.task, "worker_run_id": "4242", "publication_artifact_id": 1}
         t = self.tick(self.rec, [pub])
         rec = self.final(t)
-        self.assertEqual(rec["pending_publication"]["attempts"], 1)
-        # `schedule_publish_retry` keeps `development.agent_running` and
-        # charges `publish_recovery`; the task is cleared.
-        self.assertEqual(rec["activity"], "agent_running")
-        self.assertIsNone(rec["active_task"])
         self.assertEqual([e["kind"] for k, e in t.staged if k == "events"],
-                         ["schedule_publish_retry"])
-        self.assertEqual(t.report["publication_retries"], [])          # backoff not elapsed
-        self.assertEqual(t.report["requested_effects"], [])            # never a new agent task
-        later = self.now.replace(hour=13)
-        t2 = self.tick(rec, [pub], now=later)                          # same artifact: ignored
-        self.assertEqual(t2.report["publication_retries"],
-                         [{"type": "retry_publication", "contribution_id": rec["contribution_id"],
-                           "fork": rec["fork"]["name"], "worker_run_id": "4242", "attempt": 2}])
-        self.assertEqual(self.final(t2)["pending_publication"]["attempts"], 1)
-        rec2 = rec
-        for n, aid in ((2, 2), (3, 3)):
-            rec2 = self.final(self.tick(rec2, [dict(pub, publication_artifact_id=aid, attempt=n)], now=later))
-            self.assertEqual((rec2["activity"], rec2["pending_publication"]["attempts"]),
-                             ("agent_running", n))
-        # `publish_recovery` allows three publish-only retries; the next
-        # infrastructure error exhausts it.
-        t3 = self.tick(rec2, [dict(pub, publication_artifact_id=4, attempt=4)], now=later)
-        rec2 = self.final(t3)
-        self.assertEqual([e["kind"] for k, e in t3.staged if k == "events"],
-                         ["exhaust_recovery"])
-        self.assertTrue(rec2["pending_publication"]["exhausted"])
-        self.assertEqual(rec2["activity"], "waiting_human")
-        self.assertEqual(rec2["pending_human_action"]["kind"], "publication_infrastructure_failure")
-        self.assertEqual(rec2["pending_human_action"]["counter"], "publish_recovery")
-        self.assertEqual(self.tick(rec2, [], now=later.replace(hour=20)).report["publication_retries"], [])
+                         ["allocate_task_retry"])
+        self.assertEqual((rec["activity"], rec["active_task"]["attempt"]), ("agent_running", 2))
+        self.assertNotIn("publication_retries", t.report)
+        current, verbs = rec, []
+        for artifact_id in range(2, 8):
+            task = dict(self.task, revision=current["revision"],
+                        dedupe_key=current["active_task"]["dedupe_key"])
+            out = self.tick(current, [dict(pub, task=task, publication_artifact_id=artifact_id)])
+            current = self.final(out)
+            verbs += [e["kind"] for k, e in out.staged if k == "events"]
+            if current["activity"] != "agent_running":
+                break
+        self.assertEqual(verbs[-1], "exhaust_recovery")
+        self.assertEqual((current["activity"], current["pending_human_action"]["kind"]),
+                         ("waiting_human", "task_failed"))
 
     def test_validation_rejection_asks_agent_stale_does_not(self):
         rej = {"status": "rejected", "failure_class": "validation", "reason": "outside scope", "task": self.task,
@@ -317,9 +315,9 @@ class TestPublicationRetry(unittest.TestCase):
                 t = self.tick(rec, [pub])
                 final = self.final(t)
                 # Only the replay fence changes: the Result is recorded, never folded.
-                self.assertEqual(dict(final, processed_publications=[]),
-                                 dict(rec, processed_publications=[]))
-                self.assertIn(88, final["processed_publications"])
+                self.assertEqual(dict(final, processed_results=[]),
+                                 dict(rec, processed_results=[]))
+                self.assertIn(88, final["processed_results"])
                 self.assertEqual(t.report["publications"][0]["ignored"],
                                  "late Result during handoff")
                 events = [e for k, e in t.staged if k == "events"]
@@ -328,18 +326,12 @@ class TestPublicationRetry(unittest.TestCase):
                 self.assertEqual(events[0]["details"]["result_status"], status)
                 self.assertEqual(t.report["requested_effects"], [])
 
-    def test_success_after_retry_clears_pending(self):
-        rec = dict(self.rec, pending_publication={"worker_run_id": "4242", "attempts": 1, "last_reason": "x",
-                                                  "next_attempt_at": self.now.isoformat()})
-        ok = {"status": "published", "task": self.task, "worker_run_id": "4242", "publication_artifact_id": 5,
-              "operation": None, "artifact": None}
-        self.assertIsNone(self.final(self.tick(rec, [ok]))["pending_publication"])
-
     def test_verified_review_paths_are_persisted_in_contribution_scope(self):
         self.rec["scope_paths"] = ["build.yml"]
         op = {"operation_id": "op-1", "proposed": {"changed_files": ["build.yml", "test.yml"]}}
         updated, _ = reconcile.apply_publication(
-            self.rec, {"status": "published", "operation": op}, now=self.now.isoformat())
+            self.rec, {"status": "published", "operation": op, "candidate": "b" * 40,
+                       "branch_head": "b" * 40}, now=self.now.isoformat())
         self.assertEqual(updated["scope_paths"], ["build.yml", "test.yml"])
 
 

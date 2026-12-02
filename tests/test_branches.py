@@ -130,12 +130,6 @@ class TestConsumers(unittest.TestCase):
             with self.subTest(ref=ref), self.assertRaises(ValueError):
                 publisher.lease_refspec(SHA_A, None, ref)
 
-    def test_the_published_revision_is_read_on_riscv64(self):
-        op = {"status": "confirmed", "kind": "branch_update", "target": {"ref": "riscv64"},
-              "proposed": {"commit": SHA_A}}
-        self.assertEqual(reconcile.published_head({"operation": op}), SHA_A)
-        with self.assertRaises(lifecycle.TransitionError):
-            reconcile.published_head({"operation": dict(op, target={"ref": "riscv64-dev"})})
 
     def test_the_record_shape_is_checked(self):
         rec = record()

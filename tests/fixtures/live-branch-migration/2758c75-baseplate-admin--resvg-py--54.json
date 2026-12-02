@@ -60,30 +60,14 @@
     "reminded_at": null,
     "requested_at": "2026-12-01T09:51:44.073084+00:00"
   },
-  "pending_publication": null,
   "phase": "development",
   "plan_evidence_id": "plan-baseplate-admin--resvg-py--54-r0",
   "prerequisite_ids": [],
   "previous_phase": null,
   "processed_pr_conversation_comment_ids": [],
-  "processed_publications": [
-    15411116831,
-    15420454185
-  ],
   "processed_review_comment_ids": [],
   "processed_review_ids": [],
   "project_id": "baseplate-admin--resvg-py",
-  "proposal_artifact": {
-    "artifact_id": 15420084620,
-    "claim_id": "c_5de6c28d73a0808c7786fa799e1994ae31621fde9c80236573582472f5a7497f_1",
-    "digest": "sha256:3b90a2ab1c4b18cffeb07f82ea01ad5501183821a092857c764ed3784f566761",
-    "name": "claim-e3d0efa17a9bea3eceb1d3c0eebff6bf8e3e958da16d31d8fead3abaaccc5306-porting-out",
-    "outcome": "published",
-    "result_commit": "q_0ec84a664a509702dfe493c1e0327fb66ee9fcb472ed0ac92ad91913a9caaeaa",
-    "run_id": "46490395032",
-    "work_id": "8e634dd85e5bd8943c1a0d0e1c334297be66fd801028d48f60601299f5579485"
-  },
-  "publication_operation_id": "op-871ee9fa71ba69f52da44286",
   "queue_claim_handle": null,
   "queue_result_id": null,
   "queue_work_id": null,
@@ -115,5 +99,9 @@
     "full_name": "baseplate-admin/resvg-py",
     "repository_id": 762566657
   },
-  "upstream_pr": null
+  "upstream_pr": null,
+  "processed_results": [
+    15411116831,
+    15420454185
+  ]
 }

@@ -88,7 +88,7 @@ class Refusal(StrEnum):
     NOT_APPLICABLE = "not_applicable"      # no row for this verb in this state
     PAUSED = "paused"                      # the mask of the paused flag, or "not paused"
     COMMAND_MISMATCH = "command_mismatch"  # wrong revision, head or operation, no reason
-    FENCED = "fenced"                      # an open operation, a pending publication, a task
+    FENCED = "fenced"                      # an open operation, a requested task
     BUDGET_EXHAUSTED = "budget_exhausted"  # a "remains" guard is false
     FACT_MISSING = "fact_missing"          # a fact the row needs was not asserted
     GUARD_UNMET = "guard_unmet"            # another record predicate of the row is false
@@ -386,19 +386,9 @@ def _no_open_operation(ctx: Context) -> str | None:
 _record("no open operation", "no_open_operation")(_no_open_operation)
 
 
-def publication_pending(record: dict) -> bool:
-    """Whether a Result is held for publication and may still be published.
-    A held publication whose ``publish_recovery`` is exhausted
-    (``pending_publication.exhausted``) launches nothing more: it is kept for
-    the human wait it caused and is not pending."""
-    pending = record.get("pending_publication")
-    return bool(pending) and not pending.get("exhausted")
-
-
 @_record(lc.QUIESCENT, "quiescent")
 def _quiescent(ctx: Context) -> str | None:
-    return _no_open_operation(ctx) or (
-        "a publication is pending" if publication_pending(ctx.record) else None)
+    return _no_open_operation(ctx)
 
 
 def _no_task(ctx: Context) -> str | None:
@@ -522,10 +512,10 @@ def _no_failing_job(ctx: Context) -> str | None:
 
 def carried_feedback(record: dict) -> list[str]:
     """The pending feedback the requested task carries: the ids present when
-    it was allocated. A Result held for publication carries those of its task."""
-    for holder in (record.get("active_task"), record.get("pending_publication")):
-        if holder and holder.get("feedback_evidence_ids"):
-            return list(holder["feedback_evidence_ids"])
+    it was allocated."""
+    task = record.get("active_task")
+    if task and task.get("feedback_evidence_ids"):
+        return list(task["feedback_evidence_ids"])
     return []
 
 
@@ -653,8 +643,6 @@ def budget_count(name: str, ctx: Context) -> int | None:
         return max((int(v) for v in clusters.values()), default=0)
     if name == "task_recovery":
         return int((record.get("active_task") or {}).get("attempt", 1))
-    if name == "publish_recovery":
-        return int((record.get("pending_publication") or {}).get("attempts", 0))
     if name == "source_reads":
         return int(budget.get("source_unavailable", 0))
     if name in RERUN_COUNTERS:
@@ -683,7 +671,7 @@ def head_reruns(record: dict) -> dict:
 
 # Budgets whose counter is a field of the contribution record.
 RECORD_COUNTERS = ("task_total", "no_progress", "planning_attempts",
-                   "repair_attempts_cluster", "task_recovery", "publish_recovery",
+                   "repair_attempts_cluster", "task_recovery",
                    "source_reads", *RERUN_COUNTERS)
 
 
@@ -895,17 +883,14 @@ def _rename_caused_wait(ctx: Context) -> str | None:
 def recovery_exhaustion(ctx: Context) -> tuple[str, str] | str:
     """The pending action and counter of ``exhaust_recovery`` for the failure
     the caller asserts, or why the row does not apply: exactly one failure is
-    asserted, the task or the publication it concerns is held, and one of
+    asserted, the task it concerns is held, and one of
     the budgets that recover it is exhausted (``task_total`` is named before
     ``task_recovery``, so the resume starts the budget of the generation)."""
     failures = [fact for fact in lc.RECOVERY_FAILURES if _asserted(ctx, fact)]
     if len(failures) != 1:
         return "the failure whose recovery is exhausted is not established"
     budgets, kind = lc.RECOVERY_FAILURES[failures[0]]
-    if failures[0] == "publication_infrastructure_error":
-        if not publication_pending(ctx.record):
-            return "no publication is pending"
-    elif not ctx.record.get("active_task"):
+    if not ctx.record.get("active_task"):
         return "no task is requested"
     unknown = None
     for name in budgets:
@@ -980,10 +965,10 @@ for _guard, _name in (
     ("verified plan decision park", "plan_decision_park"),
     ("verified plan decision close", "plan_decision_close"),
     (lc.CLOSE_CONFIRMED, "close_confirmed_by_pypi"),
-    ("the Result is published, or uncertain and later confirmed", "result_published"),
+    (lc.PATCH_PUSHED, "patch_pushed"),
+    (lc.PATCH_PUSHED_REJECTED, "pushed_patch_rejected"),
     ("the proposal no longer applies to the fork head", "proposal_stale"),
     ("the worker reports a failure not caused by the patch", "failure_not_caused_by_patch"),
-    ("publication failed with an infrastructure error", "publication_infrastructure_error"),
     (lc.HEAD_FAILED, "ci_failed_on_head"),
     (lc.HEAD_NOT_FAILED, "head_not_failed"),
     (lc._INTERRUPTED, "ci_interrupted_on_head"),
@@ -1026,7 +1011,9 @@ for _guard, _name in (
      "upstream_head_changed_externally"),
     ("the upstream PR is closed without merge", "upstream_pr_closed_unmerged"),
     ("the upstream PR is merged", "upstream_pr_merged"),
-    ("the revision is published to the upstream PR head", "revision_published"),
+    (lc.REVISION_PUSHED, "revision_pushed"),
+    (lc.REVISION_PUSHED_REJECTED, "pushed_revision_rejected"),
+    (lc.REVISION_BRANCH_MOVED, "revision_branch_moved"),
     ("the proposal is rejected for the current revision, or the worker reports it is blocked",
      "proposal_rejected_or_blocked"),
     ("the worker reports that no change is needed", "no_change_needed"),
@@ -1111,21 +1098,20 @@ PIPELINE_VERBS: dict[str, str] = {
     "exhaust_interrupted_reruns": "observe_ci",
     # CI on the exact head that is complete and establishes no verdict.
     "require_head_ci": "observe_ci",
-    # The Result of a patch task: published, rejected, no longer applicable to
-    # the fork head, or held for a publish-only retry within
-    # `publish_recovery`, and the wait once that budget is exhausted.
-    "record_publish_success": "reconcile",
+    # The Result of a patch task: pushed and accepted, pushed and rejected by
+    # a check made after the push, rejected with nothing pushed, or no longer
+    # applicable to the fork head.
+    "record_pushed_patch": "reconcile",
+    "reject_pushed_patch": "reconcile",
     "reject_patch_proposal": "reconcile",
     "replan_development": "reconcile",
-    "schedule_publish_retry": "reconcile",
     # A failure the repair worker reports not caused by the patch, once the
-    # trusted publication job reran the failed jobs on the exact head and
-    # read the new attempt back (or found nothing to rerun).
+    # worker run reran the failed jobs on the exact head and read the new
+    # attempt back (or found nothing to rerun).
     "request_ci_rerun": "reconcile",
     # The exhaustion of the recovery of a task whose run ended without a
-    # usable Result (taken by `controller.terminal_task`), or of a failed
-    # publication: the wait for a human.
-    "exhaust_recovery": "reconcile",
+    # usable Result: the wait for a human.
+    "exhaust_recovery": "controller",
     # A worker Result that matches no request of the record, in any state.
     "record_late_effect": "reconcile",
     # Task allocation, by the table's rows, and the exhaustion of its budgets
@@ -1247,7 +1233,9 @@ PIPELINE_VERBS: dict[str, str] = {
     "record_upstream_ci_failure": "observe_ci",
     "record_merge": "observe_ci",
     "record_pr_closed_unmerged": "observe_ci",
-    "record_revision_publish_success": "reconcile",
+    "record_pushed_revision": "reconcile",
+    "reject_pushed_revision": "reconcile",
+    "replan_revision": "reconcile",
     "require_reviewer_answer": "reconcile",
     "require_clarification": "reconcile",
     # The official release, by observation (`release.decide` decides the row).
@@ -1506,7 +1494,7 @@ def _derived(name: str, ctx: Context) -> tuple[bool, Any]:
         return True, ctx.now
     if name == "previous_phase":
         return True, ctx.record["phase"]
-    if name in ("pending_publication.exhausted", "automatic_refresh_used"):
+    if name == "automatic_refresh_used":
         return True, True
     if name == "upstream.base_ref" and ctx is not None and ctx.command is not None \
             and ctx.command.verb == "refresh":
@@ -1569,9 +1557,7 @@ def reset_generation(record: dict) -> dict:
                      "base_sha": None},
         "fork": None, "upstream_pr": None, "target_contract_id": None,
         "prerequisite_ids": [], "active_operation_id": None,
-        "proposal_artifact": None, "publication_operation_id": None,
-        "pending_publication": None,
-        # processed_publications is kept as a replay fence against old run artifacts.
+        # processed_results is kept as a replay fence against old run artifacts.
         "processed_review_ids": [], "processed_review_comment_ids": [],
         "processed_pr_conversation_comment_ids": [],
         "pending_feedback_evidence_ids": [], "active_task": None,
@@ -1626,9 +1612,6 @@ def _charge(rec: dict, name: str, ctx: Context) -> bool:
     elif name == "task_recovery":
         before = int((ctx.record.get("active_task") or {}).get("attempt", 1))
         rec["active_task"] = dict(rec["active_task"], attempt=before + 1)
-    elif name == "publish_recovery":
-        before = int((ctx.record.get("pending_publication") or {}).get("attempts", 0))
-        rec["pending_publication"] = dict(rec["pending_publication"], attempts=before + 1)
     elif name == "source_reads":
         # The first failed read of a run starts its clock. The time of the
         # last counted read spaces the next one, and the reads that could
@@ -1766,16 +1749,6 @@ def _apply_effects(ctx: Context, verb: str, t: lc.Transition, target: str,
         raise TransitionError(f"{verb} names a counter without a pending human action")
     if lc.RERUNS in e.sets:
         rec["budget"] = dict(rec["budget"], reruns=fresh_reruns(rec))
-    if "pending_publication" in values and carried and rec.get("pending_publication"):
-        # A Result held for publication carries the feedback of its task.
-        rec["pending_publication"] = dict(rec["pending_publication"],
-                                          feedback_evidence_ids=carried)
-    if "pending_publication" in values and rec.get("pending_publication"):
-        # ... and the free relaunches of a missing review it has had.
-        free = (before.get("active_task") or {}).get("review_free") \
-            or (before.get("pending_publication") or {}).get("review_free")
-        if free:
-            rec["pending_publication"] = dict(rec["pending_publication"], review_free=free)
 
     charged_elsewhere = tuple(name for name in t.charges if not _charge(rec, name, ctx))
     rec["phase"], rec["activity"] = target.split(".", 1)
@@ -1928,10 +1901,6 @@ def state_problem(record: dict) -> str | None:
     state = lc.LIFECYCLE.get(key)
     if state is None:
         return f"{key} is not a lifecycle state"
-    if key.endswith(".fix_needed") and record.get("pending_publication"):
-        # A task is requested again from here, and a held publication is read
-        # nowhere in it: the record would wait forever.
-        return f"{key} holds the publication of a Result"
     if state.kind == "human_wait" and not (record.get("pending_human_action") or {}).get("kind"):
         # Every row into a human wait sets the pending action, and no row in
         # it clears the action without setting it (`lifecycle check`).
@@ -1990,9 +1959,8 @@ RECORD_DEFAULTS: dict[str, Any] = {
     "paused_by": None, "parked_reason": None, "terminal_reason": None, "previous_phase": None,
     "admission_class": None, "admission_override": None, "automatic_refresh_used": False,
     "distributions": [], "fork": None, "upstream_pr": None, "target_contract_id": None,
-    "prerequisite_ids": [], "active_operation_id": None, "proposal_artifact": None,
-    "publication_operation_id": None, "pending_publication": None,
-    "processed_publications": [], "processed_review_ids": [],
+    "prerequisite_ids": [], "active_operation_id": None,
+    "processed_results": [], "processed_review_ids": [],
     "processed_review_comment_ids": [], "processed_pr_conversation_comment_ids": [],
     "pending_feedback_evidence_ids": [], "active_task": None, "plan_evidence_id": None,
     "scope_coverage_complete": False, "scope_paths": None, "debug_commits": [],
@@ -2039,8 +2007,24 @@ RETIRED_FIELDS = ("blocked_reason",)
 # review task that no longer exists, `review_comments` the comments due on
 # development PRs for the same review, and `submission_review_id` the accepted
 # review of a submission rewrite, which the rewrite's own review loop replaced.
+#
+# `proposal_artifact` and `publication_operation_id` named the artifact and
+# the branch operation of the last patch a separate trusted job published;
+# the worker run now pushes its own commits, so neither exists.
 RETIRED_ANY_FIELDS = ("next_poll_at", "held_patch", "review_comments", "submission_review_id",
+                      "proposal_artifact", "publication_operation_id",
                       "queue_work_id", "queue_claim_handle", "queue_result_id")
+# The replay fence of the folded result artifacts, under its earlier name.
+RENAMED_FIELDS = {"processed_publications": "processed_results"}
+# A Result held for a publish-only retry (`pending_publication`), which no
+# longer exists: a record that holds one is drained to the state that
+# requests a task again, and the held Result is dropped (its worker run's
+# push, if any landed, is recorded by head observation).
+RETIRED_HELD_RESULT = "pending_publication"
+DRAINED_STATES = {
+    "development.agent_running": "development.fix_needed",
+    "upstream_review.agent_running": "upstream_review.fix_needed",
+}
 # The branch fields of a fork that the contributions of its fork network
 # shared, each on branches of its own: the upstream branch and the base of the
 # development PR. Every fork now develops on `riscv64-dev` and submits from
@@ -2058,13 +2042,16 @@ RETIRED_STATES = {
 }
 # The pending action of a review of a held patch that could not run, which
 # now is a failed task.
+# So is the wait after the publish-only retries of a held Result were spent.
 RETIRED_PENDING_KINDS = {"patch_review_unavailable": "task_failed",
+                         "publication_infrastructure_failure": "task_failed",
                          # A lost dispatch of the queue that once dispatched
                          # the runs: a task whose run never started.
                          "dispatch_failed": "task_failed"}
 # A counter a wait may name that no longer exists, and the one its resume
-# starts again instead.
-RETIRED_COUNTERS = {"dispatch_recovery": "task_recovery"}
+# starts again instead: the resume of a failed task starts `task_recovery`.
+RETIRED_COUNTERS = {"dispatch_recovery": "task_recovery",
+                    "publish_recovery": "task_recovery"}
 # The count of failed reviews in succession, a field of `budget` removed
 # whatever its value.
 RETIRED_BUDGET_FIELD = "review_rejections"
@@ -2093,14 +2080,26 @@ def with_defaults(record: dict) -> tuple[dict, list[str], list[str]]:
         new["phase"], new["activity"] = moved.split(".")
         added.append(f"state {moved}")
         new["active_task"] = None
-        # The held Result of a publication is the held patch's: nothing in
-        # `development.fix_needed` reads it, so it would strand the record.
-        if new.get("pending_publication") is not None:
-            removed.append("pending_publication")
-        new["pending_publication"] = None
         if moved == "handoff.review_due":
             # The accepted rewrite is made again with the task.
             new["submission_rewrite_id"] = None
+    if RETIRED_HELD_RESULT in new:
+        held = new.pop(RETIRED_HELD_RESULT)
+        removed.append(RETIRED_HELD_RESULT)
+        drained = DRAINED_STATES.get(state_key(new))
+        if held is not None and drained and not new.get("active_task"):
+            # Drained: the held Result is dropped and a fresh task is
+            # requested from the state that requests one.
+            removed.append(f"state {state_key(new)}")
+            new["phase"], new["activity"] = drained.split(".")
+            added.append(f"state {drained}")
+    for old, current in RENAMED_FIELDS.items():
+        if old in new:
+            value = new.pop(old)
+            removed.append(old)
+            if current not in new:
+                new[current] = value
+                added.append(current)
     pending = new.get("pending_human_action")
     if isinstance(pending, dict) and pending.get("kind") in RETIRED_PENDING_KINDS:
         replacement = RETIRED_PENDING_KINDS[pending["kind"]]
@@ -2162,12 +2161,6 @@ def with_defaults(record: dict) -> tuple[dict, list[str], list[str]]:
         # `riscv64-dev` and submits from `riscv64` (``branches``).
         new["fork"] = {k: v for k, v in fork.items() if k not in RETIRED_FORK_FIELDS}
         removed.extend(f"fork.{name}" for name in RETIRED_FORK_FIELDS if name in fork)
-    artifact = new.get("proposal_artifact")
-    if isinstance(artifact, dict) and set(RETIRED_ARTIFACT_FIELDS) & set(artifact):
-        new["proposal_artifact"] = {k: v for k, v in artifact.items()
-                                    if k not in RETIRED_ARTIFACT_FIELDS}
-        removed.extend(f"proposal_artifact.{name}" for name in RETIRED_ARTIFACT_FIELDS
-                       if name in artifact)
     work = new.get("active_task")
     if isinstance(work, dict):
         work = new["active_task"] = dict(work)
@@ -2383,7 +2376,7 @@ def refund_contradicted(record: dict, events: list[dict], refunded_before: set[i
     reason = new.get("parked_reason")
     if (new.get("phase") == "parked" and new.get("previous_phase") == "development"
             and isinstance(reason, str) and reason.startswith(REPAIR_PARK_PREFIX)
-            and not new.get("pending_publication") and not new.get("active_task")):
+            and not new.get("active_task")):
         ctx = Context(new, "development.fix_needed", policy, now)
         if all(remains(name, ctx) for name in REPAIR_PARK_BUDGETS):
             moved = dict(new, phase="development", activity="fix_needed",
@@ -2511,7 +2504,7 @@ def refund_plan_gate(record: dict, events: list[dict], refunded_before: set[int]
     if last is not None and last["sequence"] not in refunded_before \
             and plan_gate_exhaustion(last) and new.get("activity") == "waiting_human" \
             and (new.get("pending_human_action") or {}).get("kind") in PLAN_GATE_WAITS \
-            and not new.get("active_task") and not new.get("pending_publication"):
+            and not new.get("active_task"):
         idle = dict(new, activity="idle", pending_human_action=None)
         if remains("task_total", Context(idle, "planning.idle", policy, now)) \
                 and not lc.requirement_problems("planning.idle", idle) \
@@ -2540,8 +2533,8 @@ def refund_plan_gate(record: dict, events: list[dict], refunded_before: set[int]
 CLARIFICATION_REASON = "Outcome needs_clarification"
 CLARIFICATION_CUTOFF = "2026-12-01T16:00:00+00:00"
 # The events that start the streak of a contribution without progress again:
-# a published patch, and a resume of the repair that restarts `no_progress`.
-PROGRESS_KINDS = ("record_publish_success", "record_revision_publish_success",
+# an accepted pushed patch, and a resume of the repair that restarts `no_progress`.
+PROGRESS_KINDS = ("record_pushed_patch", "record_pushed_revision",
                   "resume_development", "resume_upstream_revision")
 # The waits the exhaustion of `no_progress` leaves, besides the park.
 CLARIFICATION_WAITS = ("repair_budget_exhausted",)
@@ -2613,8 +2606,7 @@ def refund_clarification(record: dict, events: list[dict], refunded_before: set[
       invariants of that state are checked, and a record that would violate
       them stays as it is."""
     budget = record.get("budget")
-    if not isinstance(budget, dict) or record.get("active_task") \
-            or record.get("pending_publication"):
+    if not isinstance(budget, dict) or record.get("active_task"):
         return None
     reason = record.get("parked_reason")
     parked = (record.get("phase") == "parked" and record.get("previous_phase") == "development"
@@ -2700,9 +2692,7 @@ def development_branch_moved(record: dict) -> tuple[dict, dict]:
                 budget = new["budget"] = dict(new["budget"])
                 budget["attempts_used"] = max(0, int(budget.get("attempts_used", 0)) - 1)
                 changed["returned"] = {"task_total": 1}
-        if new.get("pending_publication"):
-            changed["dropped_publication"] = True
-        new.update(activity="fix_needed", active_task=None, pending_publication=None)
+        new.update(activity="fix_needed", active_task=None)
     elif new.get("phase") == "development" and new.get("activity") == "waiting_human" \
             and (new.get("pending_human_action") or {}).get("kind") == "development_pr_mismatch":
         changed["ended_wait"] = "development_pr_mismatch"
@@ -2746,13 +2736,11 @@ BESIDE_ROW: dict[str, tuple[str, ...]] = {
                       "budget.source_unavailable_at", "budget.source_unavailable_repository"),
     # A task held in a handoff state that requests none is dropped.
     "handoff_task_dropped": ("active_task",),
-    # A published patch: its files join the admitted scope.
-    "patch_published": ("scope_paths",),
+    # An accepted pushed patch: its files join the admitted scope.
+    "patch_pushed": ("scope_paths",),
     # A verified receipt of a `ci_rerun` operation the collector planned
     # releases it; no row is fired by it.
     "ci_rerun_recorded": ("active_operation_id",),
-    # The publish-only retry of the held Result is launched.
-    "publish_retry_launched": ("pending_publication",),
     # The run of the requested task is launched, once its task file is
     # committed and a run slot is free: its launch time.
     "task_launched": ("active_task.launched_at",),
@@ -2973,17 +2961,14 @@ handles("reconcile", "fold_plan",
         ("close_planning", "park_planning", "readmit_development", "admit_development"), D_RESULT)
 handles("reconcile", "fold_submission_rewrite",
         ("accept_submission_rewrite", "reject_submission_rewrite"), D_RESULT)
-handles("reconcile", "_fail_publication", "schedule_publish_retry", _ALL_BUG,
-        BUDGET_EXHAUSTED=TAKE("exhaust_recovery"))
-handles("reconcile", "_fail_publication", "exhaust_recovery", _ALL_BUG)
-# The first published patch is folded once its development PR is open
+# The first pushed patch is folded once its development PR is open
 # (`development.waiting_ci` requires it): a Result refused for want of the
 # PR is deferred in `development.agent_running`, and a bug elsewhere.
-handles("reconcile", "fold_patch_result", "record_publish_success", D_RESULT,
+handles("reconcile", "fold_patch_result", "record_pushed_patch", D_RESULT,
         GUARD_UNMET=SKIP)
 handles("reconcile", "fold_patch_result",
-        ("reject_patch_proposal",
-         "replan_development", "request_ci_rerun", "record_revision_publish_success",
+        ("reject_patch_proposal", "reject_pushed_patch", "reject_pushed_revision",
+         "replan_development", "replan_revision", "request_ci_rerun", "record_pushed_revision",
          "require_reviewer_answer", "require_clarification"), D_RESULT)
 # The stop after a processing error is the last resort: a refusal (already
 # paused or terminal) is reported, never raised.

@@ -146,7 +146,19 @@ def validate(task: dict, proposal: dict, mbox_path: Path, report_path: Path | No
     if len(changed) != len(set(changed)) or len({path.casefold() for path in changed}) != len(changed):
         raise WorkerGateError("proposal changed_files contains duplicates or case collisions")
     validate_scope_paths(changed) if changed else None
-    outside = [path for path in changed if not any(fnmatch.fnmatchcase(path, item) for item in allowed)]
+    # A repair backed by review feedback may change exact paths the plan
+    # missed (`review_scope_extension`, or `legacy_scope_extension`): a path
+    # outside the scope is admitted there when it is an exact path, never a
+    # pattern. The check of the pushed commits (`fork_push.check`) validates
+    # the extension and the controller records it.
+    extension = bool(task.get("review_scope_extension") or task.get("legacy_scope_extension"))
+
+    def out_of_scope(paths: list[str]) -> list[str]:
+        return [path for path in paths
+                if not any(fnmatch.fnmatchcase(path, item) for item in allowed)
+                and not (extension and not set("*?[]") & set(path))]
+
+    outside = out_of_scope(changed)
     if outside:
         raise WorkerGateError(f"proposal paths outside approved scope: {outside[:3]}")
 
@@ -171,8 +183,7 @@ def validate(task: dict, proposal: dict, mbox_path: Path, report_path: Path | No
         # the claim with the delta exactly, empty or not. A rewrite is built on ``base_sha``,
         # so its delta also names the files it drops from the branch, which
         # no mbox shows; the publisher alone checks those.
-        outside = [path for path in actual_paths
-                   if not any(fnmatch.fnmatchcase(path, item) for item in allowed)]
+        outside = out_of_scope(actual_paths)
         if outside:
             raise WorkerGateError(f"mbox paths outside approved scope: {outside[:3]}")
         unknown = sorted(set(changed) - set(actual_paths))

@@ -268,18 +268,13 @@ class RecordMigration(unittest.TestCase):
     def test_queue_fields_are_retired(self):
         rec = running()
         old = copy.deepcopy(rec)
-        old.update(queue_work_id=None, queue_claim_handle="h", queue_result_id=None,
-                   proposal_artifact={"work_id": "w", "claim_id": "c", "artifact_id": 1,
-                                      "name": "claim-x-porting-out", "digest": "sha256:" + "0" * 64,
-                                      "run_id": "1", "result_commit": "q", "outcome": "published"})
+        old.update(queue_work_id=None, queue_claim_handle="h", queue_result_id=None)
         task = dict(old["active_task"], dispatched_run_id="9", dispatch_counted_from=NOW)
         del task["launched_at"]
         old["active_task"] = task
         self.assertTrue(state.needs_field_migration(old))
         new, event = state.migrate_record_fields(old, now=NOW)
         self.assertNotIn("queue_claim_handle", new)
-        self.assertEqual(set(new["proposal_artifact"]),
-                         {"artifact_id", "name", "digest", "run_id", "outcome"})
         self.assertNotIn("dispatched_run_id", new["active_task"])
         # A task from before counts as launched when it was requested.
         self.assertEqual(new["active_task"]["launched_at"], new["active_task"]["requested_at"])

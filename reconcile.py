@@ -6,18 +6,18 @@ Inputs, all read-only:
 * committed ``.state/``;
 * GitHub: intake issues, command comments, verified PRs, fork branch heads,
   live CI on the exact head;
-* worker publication outcomes (``porting-publication`` artifacts of
-  finished worker runs), which carry the native Result's artifact identity
-  and the independent branch operation receipt;
+* worker result outcomes (``porting-publication`` artifacts of finished
+  worker runs), which carry the Result's artifact identity and the
+  head the run pushed;
 * runner pressure.
 
 Output: the set of state records to commit (by ``state_commit.publish``)
 and a report. Remote effects are never performed here: the controller
 workflow launches the runs the report names (``task_launches``) after the
-state commit, and pushing is the worker publish job's job.
+state commit, and pushing is the job of the worker run.
 
-A Result alone never advances the fork head or enters ``waiting_ci``; only
-the publication receipt plus an observed branch head does.
+A Result alone never advances the fork head or enters ``waiting_ci``; only a
+pushed head that the tick reads on the branch does.
 """
 
 from __future__ import annotations
@@ -33,7 +33,6 @@ import traceback
 from dataclasses import dataclass, field
 from datetime import datetime, timedelta, timezone
 from pathlib import Path
-from types import SimpleNamespace
 from typing import Any
 
 import branches
@@ -43,7 +42,6 @@ import collect
 import controller
 import dev_pr
 import engine
-import fork_writer
 import handoff
 import isolation
 import lifecycle
@@ -95,26 +93,12 @@ class TickOutput:
     failures: list[isolation.ContributionFailure] = field(default_factory=list)
 
 
-# The wait before the next publish-only retry, by the publications that
-# failed so far (`pending_publication.attempts`): 15 minutes after the first,
-# 60 after the second, 240 after every later one.
-RETRY_BACKOFF_MINUTES = (15, 60, 240)
-# A launched publish-only retry whose Result is not folded by then counts as a
-# failed publication. The retry workflow's jobs time out after 30 minutes.
-PUBLISH_RESULT_WAIT_MINUTES = 60
-# A publication artifact of an ended worker run that no tick collected by
-# then (its download failed, the trusted recovery rejected it, or the run is
-# outside the run inventory) is no usable Result: the task of the run is
-# then retried. It reuses the wait of a launched publish-only retry.
-RESULT_COLLECTION_GRACE_MINUTES = PUBLISH_RESULT_WAIT_MINUTES
+# A result artifact of an ended worker run that no tick collected by then (its
+# download failed, the trusted recovery rejected it, or the run is outside the
+# run inventory) is no usable Result: the task of the run is then retried.
+RESULT_COLLECTION_GRACE_MINUTES = 60
 # A wait for a read that failed this tick looks again after this long.
 READ_RETRY = timedelta(minutes=10)
-
-
-def publish_retry_delay(attempts: int) -> int:
-    """Minutes before the next publish-only retry once ``attempts``
-    publications of the held Result have failed."""
-    return RETRY_BACKOFF_MINUTES[min(max(attempts, 1), len(RETRY_BACKOFF_MINUTES)) - 1]
 
 
 
@@ -141,7 +125,6 @@ def migration_report(
         "requested_effects": [],
         "task_launches": [],
         "provision_requests": [],
-        "publication_retries": [],
         "dev_pr_requests": [],
         "handoff_requests": [],
     }
@@ -504,7 +487,7 @@ def _result_missing(reading: dict | None, *, collected: bool, now: datetime
     if status == "gone" or (status == "completed" and reading.get("publication") is False):
         return True, "", details | {"result": "missing"}
     if status != "completed":
-        return False, f"waiting for run {run_id} to publish its Result", {}
+        return False, f"waiting for run {run_id} to deliver its Result", {}
     if reading.get("processed"):
         return True, "", details | {"result": "collected"}
     if reading.get("never_collected"):
@@ -555,7 +538,7 @@ def publication_collection(directory: str | None
 
 def processed_runs(directory: str | None) -> frozenset[str]:
     """The ids of the runs whose publication artifact the collector did not
-    download because a record already holds it in ``processed_publications``
+    download because a record already holds it in ``processed_results``
     (``.processed``, lines ``<run> <artifact id>``). Such a Result was folded,
     or recorded as a late effect, by an earlier tick."""
     path = Path(directory) / ".processed" if directory else None
@@ -689,11 +672,9 @@ def result_mismatch(rec: dict, pub: dict) -> str | None:
 
     A Result is folded only when it matches the task identity: the current
     generation and revision of the record, and the requested task, which is
-    the task the record holds (its task id), or the held Result of the same
-    worker run (a publish-only retry). Everything else takes
-    ``record_late_effect``. Park, abandon, and
-    pause clear the task and the pending publication, so a matching revision
-    alone does not prove a match.
+    the task the record holds (its task id). Everything else takes
+    ``record_late_effect``. Park, abandon, and pause clear the task, so a
+    matching revision alone does not prove a match.
     """
     if rec["phase"] == "handoff" and engine.state_key(rec) not in SUBMISSION_TASK_STATES:
         return "late Result during handoff"
@@ -717,7 +698,6 @@ def result_mismatch(rec: dict, pub: dict) -> str | None:
     if generation != current:
         return f"late Result of generation {generation}, current is {current}"
     revision = task.get("revision")
-    run = str(pub.get("worker_run_id"))
     if revision != rec["revision"]:
         return f"late Result of revision {revision}, current is {rec['revision']}"
     if (pub.get("status") == "planning") != (rec["phase"] == "planning"):
@@ -740,10 +720,6 @@ def result_mismatch(rec: dict, pub: dict) -> str | None:
         # The task id names the task; a plan answers a planning task
         # only, and a planning task is answered by a plan only.
         return None
-    if (rec.get("pending_publication") or {}).get("worker_run_id") == run \
-            and rec["phase"] in ("development", "upstream_review"):
-        # A Result is held for a publish retry only where a patch task runs.
-        return None
     return "late Result without matching a requested task"
 
 
@@ -760,17 +736,18 @@ def _late_effect(rec: dict, pub: dict, why: str, *, policy: dict, now: str,
 
 
 class ResultDeferred(Exception):
-    """The published Result of a patch whose development PR is not open yet
-    is not folded in this tick: ``development.waiting_ci`` requires the PR,
-    which the controller opens from ``development.agent_running`` once the
-    push is confirmed. The Result is
-    read again until the PR is recorded; ``staged`` holds the branch
-    operation it confirmed."""
+    """The pushed Result of a patch whose development PR is not open yet is
+    not folded in this tick: ``development.waiting_ci`` requires the PR,
+    which the controller opens from ``development.agent_running`` for the
+    pushed ``head`` the tick read on the branch. The Result is read again
+    until the PR is recorded; ``staged`` holds what the fold staged before
+    it stopped."""
 
-    def __init__(self, reason: str, staged: list[tuple[str, dict]]):
+    def __init__(self, reason: str, staged: list[tuple[str, dict]], head: str | None = None):
         super().__init__(reason)
         self.reason = reason
         self.staged = staged
+        self.head = head
 
 
 def late_fold(rec: dict, outcome: dict, refused: engine.Refused | engine.Refusals, *, now: str,
@@ -787,20 +764,20 @@ def late_fold(rec: dict, outcome: dict, refused: engine.Refused | engine.Refusal
 def late_report_evidence(rec: dict, pub: dict, *, now: str, policy: dict,
                          known: dict[str, dict], details: dict) -> list[tuple[str, dict]]:
     """The report of a Result that takes ``record_late_effect`` although its
-    push landed or may have landed (a ``published`` Result whose head was
-    read back, or an ``uncertain`` one that names the commit it pushed): the
-    head may be on the branch and CI run on it, so the report is stored as
-    ``worker_report`` evidence of the task it answers, with ``head_after``,
-    or with ``head_candidate`` when the push was not read back, and the
-    next repair reads what was tried on that head. A Result that published
-    nothing stores nothing. A report that cannot be stored is recorded as
+    push landed or may have landed (a ``pushed`` Result): the head may be on
+    the branch and CI run on it, so the report is stored as ``worker_report``
+    evidence of the task it answers, with the head its push job read back
+    (``head_after``; ``head_candidate`` when the controller read the branch
+    at another head), and the next repair reads what was tried on that
+    head. A Result that pushed nothing stores nothing. A report that cannot be stored is recorded as
     such in ``details`` and never stops the fold of the late Result, which
     changes nothing else; an id already in ``known`` is not stored again."""
-    if pub.get("status") not in ("published", "uncertain"):
+    pub = pushed_outcome(pub)
+    if pub.get("status") != "pushed":
         return []
     task = pub.get("task") or {}
-    landed = ("record_revision_publish_success" if task.get("task") == "upstream_revision"
-              else "record_publish_success")
+    landed = ("record_pushed_revision" if task.get("task") == "upstream_revision"
+              else "record_pushed_patch")
     if worker_report.head_after(pub, landed) is None \
             and worker_report.head_candidate(pub, landed) is None:
         return []
@@ -1126,7 +1103,7 @@ def fold_submission_rewrite(rec: dict, outcome: dict, *, now: str, policy: dict,
     """Fold the Result of the submission rewrite task through the table's
     rows of ``handoff.agent_running``.
 
-    The worker's publish job ran the trusted deterministic check
+    The worker run's push job ran the trusted deterministic check
     (``submission.check_rewrite``) without a token: its outcome is the
     verdict, which includes the review loop the worker ran on its series. A
     pass takes ``accept_submission_rewrite`` with the rewritten series,
@@ -1219,9 +1196,9 @@ def fold_submission_rewrite(rec: dict, outcome: dict, *, now: str, policy: dict,
 
 def apply_publication(rec: dict, outcome: dict, *, now: str, policy: dict | None = None,
                       worker_run_id: str | None = None, evidence: dict | None = None,
-                      pypi=None, operations: dict[str, dict] | None = None
-                      ) -> tuple[dict, list[tuple[str, dict]]]:
-    """Fold one Result (from fork_publish / run_result) into the record.
+                      pypi=None) -> tuple[dict, list[tuple[str, dict]]]:
+    """Fold one Result (the outcome of the worker run's push job, or of the
+    planner) into the record.
 
     * A planning task: the plan decides, by the table (``fold_plan``);
     * the submission rewrite task: its trusted check decides
@@ -1230,9 +1207,7 @@ def apply_publication(rec: dict, outcome: dict, *, now: str, policy: dict | None
       table's rows (``fold_patch_result``).
 
     ``pypi`` reads a PyPI document for the confirmation of a decision close
-    (``collect.pypi_project`` by default). ``operations`` is the tick's
-    operation store, read to find the branch operation of an earlier attempt
-    of a held Result (``held_publication_operation``).
+    (``collect.pypi_project`` by default).
     """
     if outcome.get("status") == "planning":
         return fold_plan(rec, outcome, now=now, policy=policy or {},
@@ -1241,74 +1216,60 @@ def apply_publication(rec: dict, outcome: dict, *, now: str, policy: dict | None
         return fold_submission_rewrite(rec, outcome, now=now, policy=policy or {},
                                        worker_run_id=worker_run_id)
     return fold_patch_result(rec, outcome, now=now, policy=policy or {},
-                             worker_run_id=worker_run_id, operations=operations,
-                             evidence=evidence)
+                             worker_run_id=worker_run_id, evidence=evidence)
 
 
 _ARTIFACT_KEYS = ("artifact_id", "name", "digest", "run_id")
 
 # The rows that fold the Result of a successful worker: its Result was
-# accepted and the pipeline acts on it. Only their reports are stored, as
-# `worker_report` evidence that every later task of the contribution
-# carries in its history. A Result whose push may have landed stores it too
-# (`pushed_report_evidence`); the report of any other fold is discarded
-# with the artifact.
-REPORT_VERBS = frozenset({"record_publish_success", "record_revision_publish_success",
+# accepted and the pipeline acts on it, and the rows that record a pushed
+# head that failed a check made after the push. Only their reports are
+# stored, as `worker_report` evidence that every later task of the
+# contribution carries in its history; the report of any other fold is
+# discarded with the artifact.
+REPORT_VERBS = frozenset({"record_pushed_patch", "record_pushed_revision",
+                          "reject_pushed_patch", "reject_pushed_revision",
                           "accept_submission_rewrite",
                           "request_ci_rerun", "require_reviewer_answer"})
 
 
 def report_evidence(rec: dict, outcome: dict, verb: str, *, now: str, policy: dict,
                     run: str | None, details: dict,
-                    operation: dict | None = None, head_verb: str | None = None,
                     revision: int | None = None) -> list[tuple[str, dict]]:
     """The report of a Result folded by ``verb``, staged as ``worker_report``
-    evidence when ``verb`` is a success row; its id is named in
+    evidence when ``verb`` is one of ``REPORT_VERBS``; its id is named in
     ``details``, or that it is absent when the task carries no history and
     returned no usable report. A success row of a task that carries a history
     never drops its report: ``worker_report.evidence`` raises when it cannot
     be stored, so the contribution pauses and the Result stays unfolded.
-    Nothing is staged for any other row. ``operation`` is the branch
-    operation the row names, whose commit the report records as the head
-    the task left. ``head_verb`` names the success row whose head the
-    report records when ``verb`` holds a patch it did not publish, and
-    ``revision`` the revision of the task when the record has left it."""
+
+    A row that records a pushed head a check rejected
+    (``lifecycle.PUSHED_REJECTED_VERBS``) never fails over the report: the
+    push job has checked nothing before the push, so the report may be the
+    very thing that is missing or invalid. Its evidence is stored whatever
+    the report is, with the stage and reason of the failed check, which the
+    history of the next task carries; a report that cannot be used is
+    replaced there by a line that says so, and one that cannot be stored at
+    all is named in ``details`` while the row is still taken.
+
+    Nothing is staged for any other row. ``revision`` is the revision of the
+    task when the record has left it."""
     if verb not in REPORT_VERBS:
         return []
-    evidence = worker_report.evidence(rec, outcome, verb=verb, now=now, policy=policy,
-                                      run=str(run or "0"), operation=operation,
-                                      head_verb=head_verb, revision=revision)
-    if evidence is None:
-        details["report"] = "absent"
-        return []
-    details["report_evidence_id"] = evidence["evidence_id"]
-    return [("evidence", evidence)]
-
-
-def pushed_report_evidence(rec: dict, outcome: dict, verb: str, *, now: str, policy: dict,
-                           run: str, details: dict,
-                           operation: dict | None = None,
-                           revision: int | None = None) -> list[tuple[str, dict]]:
-    """The report of a Result of patch or revision task that a row other
-    than the success row folds although its push may have landed: an
-    ``uncertain`` Result held for a publish-only retry, or a retry rejected
-    as stale behind the operation of an earlier attempt (``operation``).
-    The Result is marked processed by this fold, so its report is stored
-    now, as ``worker_report`` evidence with the commit it proposed as
-    ``head_candidate``, whatever ends the hold later (a retry, its
-    exhaustion, a pause, a park); the success fold of a retry of the same
-    worker run stores the same evidence id again with ``head_after``. A
-    Result that proposed no commit stores nothing. Like a success row, a
-    report the gate accepted that cannot be stored raises
-    ``worker_report.ReportError``, so the contribution pauses and the
-    Result stays unfolded."""
-    landed = TASK_RESULT_STATES[engine.state_key(rec)]["published"]
-    if worker_report.head_after(outcome, landed, operation) is None \
-            and worker_report.head_candidate(outcome, landed, operation) is None:
-        return []
-    evidence = worker_report.evidence(rec, outcome, verb=verb, now=now, policy=policy,
-                                      run=str(run), head_verb=landed, operation=operation,
-                                      revision=revision)
+    if verb in lifecycle.PUSHED_REJECTED_VERBS:
+        try:
+            evidence = worker_report.evidence(
+                rec, outcome, verb=verb, now=now, policy=policy, run=str(run or "0"),
+                revision=revision, required=False,
+                failed_check={"stage": details.get("check_stage"),
+                              "reason": (outcome.get("check") or {}).get("reason")
+                              or details.get("check_reason")})
+        except worker_report.ReportError as error:
+            details["report"] = f"not stored: {isolation.clean_text(error)}"
+            return []
+    else:
+        evidence = worker_report.evidence(rec, outcome, verb=verb, now=now, policy=policy,
+                                          run=str(run or "0"), revision=revision)
     if evidence is None:
         details["report"] = "absent"
         return []
@@ -1342,168 +1303,63 @@ def _rehearsal_evidence(rec: dict, outcome: dict, run: str, policy: dict, now: s
     return evidence
 
 
-def _fail_publication(rec: dict, run: str, reason: str, *, now: str, policy: dict,
-                      cause: str | None, details: dict) -> engine.Applied:
-    """A publication of the Result of ``run`` failed: ``schedule_publish_retry``
-    holds the Result for a publish-only retry and charges ``publish_recovery``;
-    ``exhaust_recovery`` once it is spent."""
-    held = rec.get("pending_publication") or {}
-    before = int(held.get("attempts", 0))
-    pending = {"worker_run_id": run, "attempts": before + 1, "last_reason": reason[:2000],
-               "next_attempt_at": (datetime.fromisoformat(now) + timedelta(
-                   minutes=publish_retry_delay(before + 1))).isoformat()}
-    match engine.dispatch(engine.try_apply_transition(
-            rec, "schedule_publish_retry", policy=policy, now=now, cause_id=cause,
-            facts={"publication_infrastructure_error"}, values={"pending_publication": pending},
-            details=details | {"next_attempt_at": pending["next_attempt_at"]}),
-            ("reconcile", "_fail_publication")):
-        case engine.Applied() as out:
-            return out
-        case engine.Take(verb="exhaust_recovery"):
-            return engine.applied(engine.try_apply_transition(
-                rec, "exhaust_recovery", policy=policy, now=now, cause_id=cause,
-                facts={"publication_infrastructure_error"},
-                details=details | {"attempts": before}), ("reconcile", "_fail_publication"))
-        case engine.Bug(refused):
-            raise engine.TransitionRefused(refused, ("reconcile", "_fail_publication"))
-
-
-def _charged_launch(held: dict, outcome: dict) -> bool:
-    """Whether the publication failure an ``infra_error`` Result reports is
-    already charged to the held publication.
-
-    Every failed publication is charged once (``schedule_publish_retry``):
-    the worker's own as attempt 1, and each launched publish-only retry,
-    dispatched with attempt ``pending_publication.attempts + 1``, either by
-    its Result or, when none is folded within the wait, by the wait. So a
-    Result of an attempt not above ``attempts`` is charged already, and so
-    is any Result while no retry is launched (``launched_at`` absent): the
-    launches before were all charged."""
-    attempt = outcome.get("attempt")
-    if isinstance(attempt, int) and not isinstance(attempt, bool) and attempt > 1:
-        return attempt <= int(held.get("attempts", 0))
-    return not held.get("launched_at")
-
-
 # The states whose Results ``fold_patch_result`` folds, and the rows that
-# differ between them: the success row, the Result statuses it folds, what a
-# `no_change` report and a stale proposal take, and the statuses that are a
-# failed publication. The success row is taken only for a publication that
-# was read back, so in both states a publication whose push was not read back
-# (`uncertain`) is a failed publication: the Result stays held, and the
-# publish-only retry reads back the head a lost push left.
-# The publication artifacts a record remembers as folded: the controller
-# lists the 100 newest runs of each of three workflows (planner, worker,
-# publish-only retry) and downloads again only the artifacts no record holds
-# (a retry's is always downloaded); the fence of one record keeps more than
-# twice as many as a listing holds.
-PROCESSED_PUBLICATIONS = 256
+# differ between them: the row that accepts a pushed head, the row that
+# records a pushed head that failed a check made after the push, what a
+# `no_change` report and a branch that moved away take.
+# The result artifacts a record remembers as folded: the controller lists the
+# 100 newest runs of each of two workflows (planner, worker) and downloads
+# again only the artifacts no record holds; the fence of one record keeps more
+# than twice as many as a listing holds.
+PROCESSED_RESULTS = 256
 TASK_RESULT_STATES = {
-    "development.agent_running": {"published": "record_publish_success",
-                                  "success": ("published",),
-                                  "failed": ("infra_error", "uncertain"),
+    "development.agent_running": {"pushed": "record_pushed_patch",
+                                  "pushed_rejected": "reject_pushed_patch",
                                   "stale": "replan_development",
                                   "clarify": "require_clarification"},
-    "upstream_review.agent_running": {"published": "record_revision_publish_success",
-                                      "success": ("published",),
-                                      "failed": ("infra_error", "uncertain"),
+    "upstream_review.agent_running": {"pushed": "record_pushed_revision",
+                                      "pushed_rejected": "reject_pushed_revision",
+                                      "moved": "replan_revision",
                                       "no_change": "require_reviewer_answer",
                                       "clarify": "require_clarification"},
 }
 
 _SHA = re.compile(r"[0-9a-f]{40}")
+# Outcomes of the worker runs that began before the worker run pushed its own
+# patch: a confirmed publication of the separate job is a pushed head, which
+# the branch read decides like any other; one that was not confirmed is a
+# Result that left nothing usable.
+_LEGACY_PUSHED = ("published",)
+_LEGACY_UNUSABLE = ("uncertain", "infra_error")
+# The outcome status of a worker run that pushed (a Result, not an operation).
+_PUSHED_STATUS = {"status": "pushed"}
 
 
-def published_head(outcome: dict) -> str:
-    """The head a published Result read back on `riscv64`, which
-    ``record_revision_publish_success`` records in ``upstream_pr.head_sha``:
-    the commit of its branch operation, which the publisher confirmed by
-    reading the branch back after the push, or, for a publish-only retry
-    that found the push of an earlier attempt on the branch (no operation),
-    the candidate it read there. A head that was not read back is refused."""
-    op = outcome.get("operation")
-    candidate = outcome.get("candidate")
-    head = candidate
-    if op:
-        head = (op.get("proposed") or {}).get("commit")
-        if op.get("status") != "confirmed" or op.get("kind") not in (
-                "branch_update", "branch_rewrite") \
-                or (op.get("target") or {}).get("ref") != branches.UPSTREAM_REF \
-                or (candidate is not None and candidate != head):
-            head = None
-    if not (isinstance(head, str) and _SHA.fullmatch(head)):
-        raise lifecycle.TransitionError(
-            f"the published revision names no head read back on {branches.UPSTREAM_REF}")
-    return head
-
-
-_BRANCH_KINDS = ("branch_update", "branch_rewrite")
-
-
-def held_publication_operation(rec: dict, outcome: dict,
-                               operations: dict[str, dict] | None) -> dict | None:
-    """The branch operation an earlier attempt of the held Result recorded:
-    of the contribution and its revision, on the branch of the phase
-    (``lifecycle.work_ref``) with the recorded head as its lease, carrying the
-    marker of the Result's artifact when the outcome carries one, and
-    proposing the outcome's candidate when it names one. A ``confirmed``
-    operation is preferred to an open one (``applying``, ``uncertain``); the
-    newest wins. None without the operation store, without a held Result, or
-    when none matches."""
-    if not operations or not rec.get("pending_publication"):
-        return None
-    artifact_id = (outcome.get("artifact") or {}).get("artifact_id")
-    candidate = outcome.get("candidate")
-    ref, head = lifecycle.work_ref(rec), lifecycle.recorded_head(rec)
-    found = []
-    for op in operations.values():
-        target, proposed = op.get("target") or {}, op.get("proposed") or {}
-        if op.get("contribution_id") != rec["contribution_id"] \
-                or op.get("kind") not in _BRANCH_KINDS or op.get("revision") != rec["revision"] \
-                or target.get("ref") != ref or target.get("expected_head") != head \
-                or op.get("status") not in ("confirmed", "applying", "uncertain"):
-            continue
-        if artifact_id and proposed.get("marker") != f"artifact:{artifact_id}":
-            continue
-        if candidate and proposed.get("commit") != candidate:
-            continue
-        found.append(op)
-    if not found:
-        return None
-    return max(found, key=lambda op: (op["status"] == "confirmed", str(op.get("created_at") or "")))
-
-
-def _confirm_read_back(op: dict, candidate: str, attempt: Any, *, now: str) -> dict:
-    """Close the open branch operation of an earlier attempt that a
-    publish-only retry read back on the branch, by the rule the branch
-    observation uses (``recovery.discover_branch``): an ``applying``
-    operation lost the response of its push and takes ``record_response``
-    first. The operation is returned unchanged when the head read back is
-    not its commit."""
-    if op["status"] == "applying":
-        op = recovery.mark_result(op, response_ok=None, external_ids=None, now=now)
-    if recovery.discover_branch(op, {"head": candidate}) != "confirmed":
-        return op
-    return recovery.record_discovery(
-        op, "confirmed",
-        f"{op['target']['ref']} at {candidate}, read back by publish attempt {attempt}", now)
+def pushed_outcome(outcome: dict) -> dict:
+    """``outcome`` in the shape of the worker run's push job: a confirmed
+    publication of an earlier pipeline becomes ``pushed`` at the head it
+    read back, its checks passed."""
+    if outcome.get("status") in _LEGACY_PUSHED and _SHA.fullmatch(str(outcome.get("candidate"))):
+        changed = ((outcome.get("operation") or {}).get("proposed") or {}).get("changed_files")
+        return dict(outcome, head=outcome["candidate"], check={"status": "accepted"},
+                    changed_files=changed or [], **_PUSHED_STATUS)
+    return outcome
 
 
 def extended_scope(scope_paths: list[str] | None, changed_files: list[str] | None
                    ) -> tuple[list[str] | None, list[str], str | None]:
-    """The admitted scope after a published patch that changed
+    """The admitted scope after an accepted pushed patch that changed
     ``changed_files``: (the scope, the paths that joined it, why an
     extension was not recorded). Only the files that no admitted path
     matches join it, as exact paths, once each and in order
     (``common.widen_scope``, with the matching rule of every scope check,
     ``common.scope_covers``). A record without an admitted scope keeps none:
     the payload then falls back to the contract, which a scope made only of
-    the published files would narrow. An extension that would leave the
-    scope invalid (more than ``common.SCOPE_PATHS_MAX`` paths, or an unsafe
-    one) is not recorded and the scope is kept, with the reason; the
-    publisher validated it before it pushed, so this is defensive, and the
-    fold never fails over a patch that is already published. Never
-    raises."""
+    the pushed files would narrow. An extension that would leave the scope
+    invalid (more than ``common.SCOPE_PATHS_MAX`` paths, or an unsafe one)
+    is not recorded and the scope is kept, with the reason; the check after
+    the push validated it, so this is defensive, and the fold never fails
+    over a patch that is already on the branch. Never raises."""
     if not scope_paths:
         return scope_paths, [], None
     changed = [path for path in changed_files or [] if isinstance(path, str)]
@@ -1511,304 +1367,279 @@ def extended_scope(scope_paths: list[str] | None, changed_files: list[str] | Non
         widened = widen_scope(scope_paths, changed)
     except ValueError as error:
         added = [path for path in dict.fromkeys(changed) if not scope_covers(path, scope_paths)]
-        return scope_paths, [], f"the published files {added} did not join the scope: {error}"
+        return scope_paths, [], f"the pushed files {added} did not join the scope: {error}"
     return widened, widened[len(scope_paths):], None
 
 
+# The tasks whose run pushes nothing to a branch of the fork.
+NO_PUSH_TASKS = ("planning", tasks.SUBMISSION_REWRITE)
+
+
+def reads_branch(pub: dict) -> bool:
+    """Whether the tick reads the branch of the fork before it folds the
+    Result ``pub``: a Result of a task that pushes which says it pushed, says
+    its push failed, or says the branch moved. What the push job reports
+    about the branch is never taken on its word."""
+    if (pub.get("task") or {}).get("task") in NO_PUSH_TASKS:
+        return False
+    status = pub.get("status")
+    return status in ("pushed", "push_failed") \
+        or (status == "rejected" and pub.get("failure_class") == "stale")
+
+
+def _unusable(rec: dict, why: str, *, now: str, policy: dict,
+              details: dict | None = None) -> tuple[dict, list[tuple[str, dict]]]:
+    """A Result of a patch or revision task that left nothing usable: a push
+    that did not land, a rerun that could not be requested, or the outcome of
+    an earlier pipeline that never reached the branch. The task is
+    without a usable Result (``allocate_task_retry``, then
+    ``exhaust_recovery``)."""
+    aw = rec.get("active_task") or {}
+    new, event, decision = _terminal_task(rec, aw, "result_unusable",
+                                          now=datetime.fromisoformat(now), policy=policy,
+                                          details=details)
+    if new is None:
+        raise lifecycle.TransitionError(f"an unusable patch Result: {decision}")
+    event = dict(event, details=dict(event.get("details") or {},
+                                     why=isolation.clean_text(why, 300)))
+    return new, [("contributions", new), ("events", event)]
+
+
 def fold_patch_result(rec: dict, outcome: dict, *, now: str, policy: dict,
-                      worker_run_id: str | None, operations: dict[str, dict] | None = None,
-                      evidence: dict[str, dict] | None = None
+                      worker_run_id: str | None, evidence: dict[str, dict] | None = None
                       ) -> tuple[dict, list[tuple[str, dict]]]:
     """Fold the Result of a patch task through the rows of
     ``development.agent_running``, or of a revision task through the rows of
     ``upstream_review.agent_running``.
 
-    In both states the success row is taken only for a confirmed
-    publication: a published Result (its own branch operation confirmed),
-    a publish-only retry that read the push of an earlier attempt back on the
-    branch (it confirms the open operation of that attempt, found in
-    ``operations`` by ``held_publication_operation``, and the row names it),
-    and, in development, a retry rejected as stale while the operation of an
-    earlier attempt of the held Result is confirmed. A Result whose push was
-    not read back (``uncertain``) is a failed publication like an
-    infrastructure error.
+    The worker run pushed its own commits (``fork_push``); its outcome names
+    the head it pushed, and the tick read the branch head
+    (``outcome["branch_head"]``) before this fold. The branch decides, not
+    what the push job reports about it:
 
-    In upstream review the rows are the same but three: a published Result
-    takes ``record_revision_publish_success`` (which also clears exactly the
-    carried feedback, records the head read back on the upstream branch in
-    ``upstream_pr.head_sha``, and bumps the revision), a ``no_change`` report takes
-    ``require_reviewer_answer`` (a human answers the reviewer; nothing is
-    posted on the upstream PR), and a proposal rejected as stale takes
-    ``reject_patch_proposal`` like any other rejection, as no row replans
-    there. Upstream CI is never rerun.
+    * ``pushed`` and the branch is at that head: the checks made after the
+      push decide. Passed: ``record_pushed_patch`` (clears exactly the
+      feedback the task carried; the pushed files that no admitted path
+      matches join ``scope_paths`` beside the row, and the row starts
+      ``no_progress`` again), or ``record_pushed_revision``, which also
+      records the head in ``upstream_pr.head_sha``. Failed:
+      ``reject_pushed_patch`` or ``reject_pushed_revision``, which record the
+      head and return to ``fix_needed``; the report is kept for the repair,
+      with the stage and reason of the check, and a report that is missing
+      or invalid never keeps the row from being taken.
+    * ``push_failed`` and the branch is at the head the Result names: the
+      push landed and its checks did not run, so it is a pushed head that no
+      check accepted (``reject_pushed_patch``, ``reject_pushed_revision``).
+    * ``pushed`` or ``push_failed`` and the branch is still at the head the
+      task started from (or was not read): the push did not land, and the
+      task is without a usable Result (``allocate_task_retry``, then
+      ``exhaust_recovery``).
+    * ``pushed`` or ``push_failed`` and the branch is elsewhere, or rejected
+      as stale: the branch moved; ``replan_development`` in development,
+      where the observation records the head. Upstream review observes no
+      branch while a task is due or running, so a branch the controller
+      reads at another head than the recorded one is recorded by
+      ``replan_revision``, which charges nothing, and the next revision
+      starts again from it; a stale Result whose branch is at the recorded
+      head takes ``reject_patch_proposal``.
+    * rejected in validation, blocked, or a ``proposal``:
+      ``reject_patch_proposal``; a blocked Result's rehearsal evidence is
+      recorded and named in the event.
+    * a ``no_change`` report: ``request_ci_rerun`` in development when the
+      task carries no feedback, ``flaky_reruns`` remains, and the outcome
+      carries the receipt of the rerun the worker run requested
+      (``ci_rerun.receipt_problem``; without it the Result is not usable),
+      ``reject_patch_proposal`` otherwise; ``require_reviewer_answer`` in
+      upstream review.
+    * ``needs_clarification``: ``require_clarification``.
 
-    * published (confirmed, as above): ``record_publish_success`` (clears
-      exactly the feedback the task carried); the published files that no
-      admitted path matches join ``scope_paths`` (``extended_scope``) beside
-      the row, and the row starts ``no_progress`` again;
-    * rejected in trusted validation, blocked, or a ``proposal`` (no
-      publisher produces one any more): ``reject_patch_proposal``; a blocked
-      Result's rehearsal evidence is recorded and named in the event;
-    * a ``no_change`` report (the repair worker found a failure not caused
-      by the patch): ``request_ci_rerun`` when the task carries no feedback
-      and ``flaky_reruns`` remains and the outcome carries the receipt of
-      the trusted rerun (``ci_rerun.receipt_problem``), a failed publication
-      when it carries none, ``reject_patch_proposal`` otherwise;
-    * rejected as stale (the fork head moved): ``replan_development``,
-      unless the Result is held and the operation of an earlier attempt is
-      confirmed (the patch landed and the head moved after it): then
-      ``record_publish_success``;
-    * an infrastructure error of the publication, or an uncertain Result:
-      ``schedule_publish_retry`` holds the same Result for
-      a publish-only retry within ``publish_recovery``,
-      ``exhaust_recovery`` once it is spent; an uncertain Result
-      stores its report at the hold (``pushed_report_evidence``), as does a
-      stale retry behind the operation of an earlier attempt.
-
-    The Result of a publish-only retry ends the held publication: every row
-    that folds it clears ``pending_publication``.
-    A refused row raises ``TransitionError``.
-    """
+    A refused row raises ``TransitionError``."""
     rows = TASK_RESULT_STATES.get(engine.state_key(rec))
     if rows is None:
         raise lifecycle.TransitionError(
             f"the Result of patch or revision task is folded in "
             f"{' or '.join(TASK_RESULT_STATES)} only, not in {engine.state_key(rec)}")
+    outcome = pushed_outcome(outcome)
     status, fclass = outcome.get("status"), outcome.get("failure_class")
-    if status in ("verified", "unreviewed"):
-        # The Result of a worker run that began before the review loop: its
-        # publication job held the patch for a review that no longer exists
-        # and pushed nothing (``verified``), or the retry of its held Result
-        # found a report with no review loop (``unreviewed``). It is a task without a usable Result of the
-        # pipeline that dispatched it, relaunched with nothing charged.
-        aw = rec.get("active_task")
-        if aw is None and rec.get("pending_publication"):
-            # A Result held for a publish-only retry: its task was cleared when
-            # it was held, so the request that replaces it is rebuilt from the
-            # record, like an allocation of the same task.
-            task = (outcome.get("task") or {}).get("task") or "development_repair"
-            aw = controller._task_request(
-                rec, task, SimpleNamespace(now=datetime.fromisoformat(now), tracking_issues={},
-                                           issues=[]), now)
-            aw["feedback_evidence_ids"] = list(rec.get("pending_feedback_evidence_ids") or [])
-            # The count of the held task is the one it had when it was held.
-            if (rec.get("pending_publication") or {}).get("review_free"):
-                aw["review_free"] = rec["pending_publication"]["review_free"]
-        new, event, decision = _terminal_task(
-            rec, aw or {}, "result_unusable",
-            now=datetime.fromisoformat(now), policy=policy,
-            details=_unreviewed_details(aw or {}, _UNREVIEWED_WHY.get(
-                status, "the Result is a patch held for a review that no longer exists")))
-        if new is None:
-            raise lifecycle.TransitionError(f"a Result of the retired review: {decision}")
-        return new, [("contributions", new), ("events", event)]
-    if status == "proposal":
-        status, fclass = "rejected", "validation"
-    held = rec.get("pending_publication")
-    run = str(worker_run_id or (held or {}).get("worker_run_id")
-              or (outcome.get("artifact") or {}).get("run_id") or "0")
+    run = str(worker_run_id or (outcome.get("artifact") or {}).get("run_id") or "0")
     cause = _result_cause(outcome, worker_run_id)
     # The revision of the task the Result answers.
     revision = (outcome.get("task") or {}).get("revision")
     if not isinstance(revision, int) or isinstance(revision, bool):
         revision = None
-    staged: list[tuple[str, dict]] = []
-    op = outcome.get("operation")
-    if op:
-        staged.append(("operations", op))
-    earlier = None
-    if held and not op and status in ("published", "rejected"):
-        earlier = held_publication_operation(rec, outcome, operations)
-    candidate = outcome.get("candidate")
-    if earlier and status == "published" and isinstance(candidate, str) \
-            and _SHA.fullmatch(candidate):
-        # The publish-only retry read the push of an earlier attempt back on
-        # the branch: the open operation of that attempt is confirmed, and
-        # the row names it.
-        if earlier["status"] != "confirmed":
-            earlier = _confirm_read_back(earlier, candidate, outcome.get("attempt"), now=now)
-            if earlier["status"] == "confirmed":
-                staged.append(("operations", earlier))
-        if earlier["status"] == "confirmed":
-            op = earlier
     details: dict[str, Any] = {"result_status": status}
     if fclass:
         details["failure_class"] = fclass
     if outcome.get("reason"):
         details["reason"] = str(outcome["reason"])[:500]
-    failed = status in rows["failed"]
-    rerun_missing = None
-    if status == "no_change" and "no_change" not in rows and not engine.row_admitted(
-            rec, "request_ci_rerun", policy=policy, now=now,
-            facts={"failure_not_caused_by_patch"}):
-        # `request_ci_rerun` reruns the failed jobs: the trusted publication
-        # job requests the rerun and reads the new attempt back before the
-        # row is taken. A Result without that receipt (a publication job of
-        # older trusted code, or one that died) is a failed publication,
-        # so the publish-only retry performs the rerun.
-        rerun_missing = ci_rerun.receipt_problem(outcome, rec)
-        if rerun_missing:
-            failed = True
-            details["rerun"] = rerun_missing
-    if failed and held and not rec.get("active_task") \
-            and _charged_launch(held, outcome):
-        # The failed publication of this launch is already charged, by the
-        # wait for its Result: the late Result is recorded once, for audit,
-        # and charges nothing again.
-        late = {"result_status": status, "task_revision": rec["revision"],
-                "task_generation": int(rec.get("generation", 0)),
-                "task_work": (outcome.get("task") or {}).get("dedupe_key"),
-                "why": "the failed publication of this publish-only retry was already "
-                       "charged when its Result did not arrive within "
-                       f"{PUBLISH_RESULT_WAIT_MINUTES} minutes"}
-        # The push of an uncertain retry may have landed: its report is kept
-        # all the same (`late_report_evidence`, which never fails the fold of
-        # the late Result), as the hold of that retry would have kept it.
-        reported = late_report_evidence(
-            rec, dict(outcome, worker_run_id=run), now=now, policy=policy,
-            known=evidence or {}, details=late) if status == "uncertain" else []
-        event = engine.record_late_effect(rec, policy=policy, now=now, cause_id=cause,
-                                          details=late)
-        return rec, staged + reported + [("contributions", rec), ("events", event)]
-    scope = rec.get("scope_paths")
-    if failed:
-        if status == "uncertain":
-            # The push may have landed: the report is kept whatever ends
-            # the hold (`pushed_report_evidence`).
-            holds = "exhaust_recovery" if engine.row_admitted(
-                rec, "schedule_publish_retry", policy=policy, now=now,
-                facts={"publication_infrastructure_error"}) else "schedule_publish_retry"
-            staged.extend(pushed_report_evidence(
-                rec, outcome, holds, now=now, policy=policy, run=run, details=details,
-                revision=revision))
-        out = _fail_publication(rec, run, rerun_missing or str(outcome.get("reason") or ""),
-                                now=now, policy=policy, cause=cause, details=details)
-    else:
-        if status in rows["success"]:
-            verb = rows["published"]
-            facts = {"result_published" if verb == "record_publish_success" else "revision_published"}
-        elif status == "rejected" and fclass == "stale" and "stale" in rows \
-                and earlier and earlier["status"] == "confirmed":
-            # The publication of the held Result landed (an earlier attempt's
-            # operation is confirmed) and the head moved after it: the patch
-            # is published, not replanned; the later head is recorded by
-            # `record_head_change`.
-            verb, facts, op = rows["published"], {"result_published"}, earlier
-            details["confirmed_by"] = earlier["operation_id"]
-        elif status == "rejected" and fclass == "stale" and "stale" in rows:
-            verb, facts = rows["stale"], {"proposal_stale"}
-            if earlier:
-                # The operation of an earlier attempt is still open: its
-                # push may have landed, so the report is kept with the
-                # commit it proposed.
-                staged.extend(pushed_report_evidence(
-                    rec, outcome, verb, now=now, policy=policy, run=run, details=details,
-                    operation=earlier, revision=revision))
-        elif status == "no_change" and "no_change" in rows:
-            verb, facts = rows["no_change"], {"no_change_needed"}
-        elif status == "no_change":
-            # The repair worker reports a failure not caused by the patch:
-            # `request_ci_rerun` when the task carries no feedback and
-            # `flaky_reruns` remains (the outcome then carries the receipt of
-            # the rerun), else the outcome counts as `reject_patch_proposal`,
-            # as both rows state.
-            facts = {"failure_not_caused_by_patch"}
-            verb = ("reject_patch_proposal" if engine.row_admitted(
-                rec, "request_ci_rerun", policy=policy, now=now, facts=facts)
-                else "request_ci_rerun")
-            if verb == "request_ci_rerun":
-                rerun = outcome["rerun"]
-                details["rerun"] = {
-                    "status": rerun["status"],
-                    "runs": [{k: int(r[k]) for k in ("run_id", "from_attempt", "run_attempt")}
-                             for r in rerun["runs"][:ci_rerun.MAX_RUNS]],
-                    "operation": (op or {}).get("operation_id")}
-        elif status == "needs_clarification":
-            # The worker asks a question that only a human can answer: it is
-            # no rejected proposal and charges nothing. The question is
-            # stored (bounded and redacted) as evidence and named in the
-            # event, which the tracking issue shows; the human's answer is
-            # steering that the next task carries.
-            verb, facts = rows["clarify"], {"clarification_needed"}
-            question = worker_report.question_evidence(
-                rec, outcome.get("reason"), now=now, policy=policy, run=str(run or "0"),
-                task=outcome.get("task"), revision=revision)
-            staged.append(("evidence", question))
-            details["question_evidence_id"] = question["evidence_id"]
-            details["question"] = question["summary"]
-        elif status in ("rejected", "worker_blocked"):
-            verb, facts = "reject_patch_proposal", {"proposal_rejected_or_blocked"}
-            if status == "rejected" and outcome.get("stage") == "review_loop":
-                # The patch was refused for its review loop (an open P0
-                # finding, or no loop): its report holds the findings, so it
-                # is kept for the repair that follows.
-                evidence = worker_report.evidence(rec, outcome, verb=verb, now=now, policy=policy,
-                                                  run=str(run or "0"), revision=revision)
-                if evidence is not None:
-                    details["report_evidence_id"] = evidence["evidence_id"]
-                    staged.append(("evidence", evidence))
-            if status == "rejected" and fclass == "stale" and earlier:
-                # A revision retry rejected as stale behind the operation of
-                # an earlier attempt: that push landed or may have, so the
-                # report is kept with the commit it proposed.
-                staged.extend(pushed_report_evidence(
-                    rec, outcome, verb, now=now, policy=policy, run=run, details=details,
-                    operation=earlier, revision=revision))
+    if status in ("verified", "unreviewed"):
+        # The Result of a worker run that began before the review loop, or
+        # whose review the gate found missing before any push: a failure of
+        # the pipeline, relaunched with nothing charged a bounded number of
+        # times (``_unreviewed_details``).
+        aw = rec.get("active_task") or {}
+        new, event, decision = _terminal_task(
+            rec, aw, "result_unusable", now=datetime.fromisoformat(now), policy=policy,
+            details=_unreviewed_details(aw, _UNREVIEWED_WHY.get(
+                status, "the Result is a patch held for a review that no longer exists")))
+        if new is None:
+            raise lifecycle.TransitionError(f"a Result of the retired review: {decision}")
+        return new, [("contributions", new), ("events", event)]
+    observed = outcome.get("branch_head")
+    if status == "push_failed" and _SHA.fullmatch(str(outcome.get("head"))) \
+            and observed == outcome["head"]:
+        # The push job reports a failed push (the push or its read-back
+        # failed), and the controller finds the head on the branch: the push
+        # landed. Its checks did not run, so it is a pushed head that no
+        # check accepted, recorded so that the next task starts from it.
+        outcome = dict(outcome, check={
+            "status": "rejected", "stage": "check",
+            "reason": "the checks after the push did not run: the push job reported "
+                      f"{isolation.clean_text(outcome.get('reason') or 'a failed push', 300)}"},
+            **_PUSHED_STATUS)
+        status = "pushed"
+    started = (outcome.get("task") or {}).get("expected_head")
+    if status == "push_failed" and observed is not None \
+            and _SHA.fullmatch(str(started)) and observed != started:
+        # Neither the pushed head nor the head the task started from: the
+        # branch moved, as for a stale Result.
+        status, fclass = "rejected", "stale"
+    if status in _LEGACY_UNUSABLE or status == "push_failed":
+        return _unusable(rec, str(outcome.get("reason") or f"the Result is {status}"),
+                         now=now, policy=policy, details=details)
+    if status == "proposal":
+        status, fclass = "rejected", "validation"
+    staged: list[tuple[str, dict]] = []
+    values: dict[str, Any] = {}
+    stale = False
+    if status == "pushed":
+        head = outcome.get("head")
+        started = (outcome.get("task") or {}).get("expected_head")
+        if not (isinstance(head, str) and _SHA.fullmatch(head)):
+            raise lifecycle.TransitionError("a pushed Result names no head")
+        details.update(head=head, branch_head=observed)
+        if observed == started or observed is None:
+            return _unusable(rec, f"the push of {head} is not on the branch, which is at "
+                                  f"{observed}", now=now, policy=policy, details=details)
+        if observed != head:
+            stale = True
         else:
-            raise lifecycle.TransitionError(f"no row folds a patch Result with status {status!r}")
-        values: dict[str, Any] = {}
-        if verb in ("record_publish_success", "record_revision_publish_success"):
-            art = outcome.get("artifact") or {}
-            artifact = rec.get("proposal_artifact")
-            if all(k in art for k in _ARTIFACT_KEYS):
-                artifact = {k: art[k] for k in _ARTIFACT_KEYS} | {"outcome": "published"}
-            values = {"proposal_artifact": artifact,
-                      "publication_operation_id": (op or {}).get("operation_id")
-                      or rec.get("publication_operation_id")}
-        if verb == "record_revision_publish_success":
-            head = published_head(outcome)
-            values["upstream_pr.head_sha"] = head
-            details.update(head=head, previous_head=lifecycle.recorded_head(rec))
-        if status == "worker_blocked":
-            evidence = _rehearsal_evidence(rec, outcome, run, policy, now)
-            staged.append(("evidence", evidence))
-            details["evidence_id"] = evidence["evidence_id"]
-        # The report of a successful worker is kept for a later task; any
-        # other report is discarded.
-        staged.extend(report_evidence(rec, outcome, verb, now=now, policy=policy, run=run,
-                                      details=details, operation=op, revision=revision))
-        if verb in ("record_publish_success", "record_revision_publish_success"):
-            scope, added, problem = extended_scope(
-                rec.get("scope_paths"), ((op or {}).get("proposed") or {}).get("changed_files"))
-            if added:
-                details["scope_extension"] = added
-            elif problem:
-                details["scope_extension_not_recorded"] = problem[:200]
-        match engine.dispatch(engine.try_apply_transition(
-                rec, verb, policy=policy, now=now, cause_id=cause, facts=facts, values=values,
-                details=details), ("reconcile", "fold_patch_result")):
-            case engine.Applied() as out:
-                pass
-            case engine.Skip(refused) if verb == "record_publish_success":
-                # The first published patch: its development PR is opened
-                # before CI is awaited, and the Result is folded then.
-                raise ResultDeferred(
-                    f"the Result is folded once the development PR is open: {refused.detail}",
-                    [item for item in staged if item[0] == "operations"])
-            case engine.Skip(refused):
-                raise engine.TransitionRefused(refused, ("reconcile", "fold_patch_result"))
-            case engine.LateEffect(refused):
-                return late_fold(rec, outcome, refused, now=now, policy=policy,
-                                 worker_run_id=worker_run_id, staged=staged)
-            case engine.Bug(refused):
-                raise engine.TransitionRefused(refused, ("reconcile", "fold_patch_result"))
+            check = outcome.get("check") or {}
+            if check.get("status") == "accepted":
+                verb = rows["pushed"]
+                facts = {"patch_pushed" if verb == "record_pushed_patch" else "revision_pushed"}
+            else:
+                verb = rows["pushed_rejected"]
+                facts = {"pushed_patch_rejected" if verb == "reject_pushed_patch"
+                         else "pushed_revision_rejected"}
+                details.update(check_stage=str(check.get("stage") or "check")[:64],
+                               check_reason=str(check.get("reason") or "")[:500])
+            values["fork.head_sha" if verb == "reject_pushed_patch" else "upstream_pr.head_sha"] = head
+            if verb == "record_pushed_patch":
+                values = {}
+            details["previous_head"] = lifecycle.recorded_head(rec)
+    if status == "rejected" and fclass == "stale":
+        stale = True
+    if stale and status in ("pushed", "rejected"):
+        if "stale" in rows:
+            verb, facts = rows["stale"], {"proposal_stale"}
+        elif _SHA.fullmatch(str(observed)) and observed != lifecycle.recorded_head(rec):
+            # Upstream review has no observation of a branch that moved while
+            # a task was due or running, so the head is recorded here,
+            # wherever it moved (ahead, rewritten, another line), and the
+            # next revision starts again from it. Nothing is charged.
+            verb, facts = rows["moved"], {"revision_branch_moved"}
+            values = {"upstream_pr.head_sha": observed}
+            details.update(head=observed, previous_head=lifecycle.recorded_head(rec))
+        else:
+            verb, facts = "reject_patch_proposal", {"proposal_rejected_or_blocked"}
+    elif status == "pushed":
+        pass
+    elif status == "no_change" and "no_change" in rows:
+        verb, facts = rows["no_change"], {"no_change_needed"}
+    elif status == "no_change":
+        # The repair worker reports a failure not caused by the patch:
+        # `request_ci_rerun` when the task carries no feedback and
+        # `flaky_reruns` remains (the outcome then carries the receipt of the
+        # rerun its run requested), else the outcome counts as
+        # `reject_patch_proposal`, as both rows state.
+        facts = {"failure_not_caused_by_patch"}
+        verb = ("reject_patch_proposal" if engine.row_admitted(
+            rec, "request_ci_rerun", policy=policy, now=now, facts=facts)
+            else "request_ci_rerun")
+        if verb == "request_ci_rerun":
+            missing = ci_rerun.receipt_problem(outcome, rec)
+            if missing:
+                details["rerun"] = missing
+                return _unusable(rec, f"the rerun of the failed jobs: {missing}", now=now,
+                                 policy=policy, details=details)
+            rerun = outcome["rerun"]
+            op = outcome.get("operation")
+            if op:
+                staged.append(("operations", op))
+            details["rerun"] = {
+                "status": rerun["status"],
+                "runs": [{k: int(r[k]) for k in ("run_id", "from_attempt", "run_attempt")}
+                         for r in rerun["runs"][:ci_rerun.MAX_RUNS]],
+                "operation": (op or {}).get("operation_id")}
+    elif status == "needs_clarification":
+        # The worker asks a question that only a human can answer: it is no
+        # rejected proposal and charges nothing. The question is stored
+        # (bounded and redacted) as evidence and named in the event, which
+        # the tracking issue shows; the human's answer is steering that the
+        # next task carries.
+        verb, facts = rows["clarify"], {"clarification_needed"}
+        question = worker_report.question_evidence(
+            rec, outcome.get("reason"), now=now, policy=policy, run=run,
+            task=outcome.get("task"), revision=revision)
+        staged.append(("evidence", question))
+        details["question_evidence_id"] = question["evidence_id"]
+        details["question"] = question["summary"]
+    elif status in ("rejected", "worker_blocked"):
+        verb, facts = "reject_patch_proposal", {"proposal_rejected_or_blocked"}
+    else:
+        raise lifecycle.TransitionError(f"no row folds a patch Result with status {status!r}")
+    if status == "worker_blocked":
+        rehearsal = _rehearsal_evidence(rec, outcome, run, policy, now)
+        staged.append(("evidence", rehearsal))
+        details["evidence_id"] = rehearsal["evidence_id"]
+    # The report of a successful worker, or of a pushed head that failed a
+    # check, is kept for a later task; any other report is discarded.
+    staged.extend(report_evidence(rec, outcome, verb, now=now, policy=policy, run=run,
+                                  details=details, revision=revision))
+    scope = rec.get("scope_paths")
+    if verb in lifecycle.PUSHED_VERBS:
+        scope, added, problem = extended_scope(rec.get("scope_paths"),
+                                               outcome.get("changed_files"))
+        if added:
+            details["scope_extension"] = added
+        elif problem:
+            details["scope_extension_not_recorded"] = problem[:200]
+    match engine.dispatch(engine.try_apply_transition(
+            rec, verb, policy=policy, now=now, cause_id=cause, facts=facts, values=values,
+            details=details), ("reconcile", "fold_patch_result")):
+        case engine.Applied() as out:
+            pass
+        case engine.Skip(refused) if verb == "record_pushed_patch":
+            # The first pushed patch: its development PR is opened before CI
+            # is awaited, and the Result is folded then.
+            raise ResultDeferred(
+                f"the Result is folded once the development PR is open: {refused.detail}",
+                [], head=outcome["head"])
+        case engine.Skip(refused):
+            raise engine.TransitionRefused(refused, ("reconcile", "fold_patch_result"))
+        case engine.LateEffect(refused):
+            return late_fold(rec, outcome, refused, now=now, policy=policy,
+                             worker_run_id=worker_run_id, staged=staged)
+        case engine.Bug(refused):
+            raise engine.TransitionRefused(refused, ("reconcile", "fold_patch_result"))
     new = out.record
-    if out.verb in ("record_publish_success", "record_revision_publish_success"):
-        # Beside the row: the published files that no admitted path matches
-        # join the admitted scope (the extension the trusted publisher
-        # admitted for a repair backed by review feedback, which may change
-        # a path the plan missed). The row starts `no_progress` again.
-        new = engine.record_beside(new, "patch_published", now=now, scope_paths=scope)
+    if out.verb in lifecycle.PUSHED_VERBS:
+        # Beside the row: the pushed files that no admitted path matches
+        # join the admitted scope (the extension the check after the push
+        # admitted for a repair backed by review feedback, which may change a
+        # path the plan missed). The row starts `no_progress` again.
+        new = engine.record_beside(new, "patch_pushed", now=now, scope_paths=scope)
     schemas.validate("contribution", new)
     staged.extend([("contributions", new), ("events", out.event)])
     return new, staged
@@ -1816,7 +1647,7 @@ def fold_patch_result(rec: dict, outcome: dict, *, now: str, policy: dict,
 
 # The lists of a tick report that name what the tick asks the workflow to launch.
 _EFFECT_LISTS = ("requested_effects", "task_launches", "provision_requests",
-                 "dev_pr_requests", "publication_retries", "handoff_requests")
+                 "dev_pr_requests", "handoff_requests")
 
 
 def _touched(out: TickOutput, contribution_id: str) -> list[str]:
@@ -2031,8 +1862,7 @@ def pause_on_processing_error(record: dict, description: dict, *, policy: dict,
     """Take the table's ``pause_on_processing_error`` on the committed record.
 
     It sets ``paused`` with the error as ``paused_reason``, ``paused_by``
-    ``controller`` and ``paused_at``, and clears the requested task and the
-    pending publication; from an ``agent_running`` state
+    ``controller`` and ``paused_at``, and clears the requested task; from an ``agent_running`` state
     it leads to the state in which the task is due. ``paused_at_commit``
     records ``version``, the pipeline code that ran, so the controller
     resumes the stop once that code changed. The row is refused,
@@ -2456,7 +2286,7 @@ def _heal_invariant(record: dict, name: str, why: str, *, policy: dict, now: str
     state = engine.state_key(record)
     reason = f"invariant_violation: {state} requires {name}: {why}"[:2000]
     if name == "dev_pr" and not record.get("paused"):
-        head = controller.published_head_without_pr(record, operations or {}, None)
+        head = controller.pushed_head_without_pr(record, None, None)
         if head:
             return f"{HEALING}: the controller opens the development PR of {head} when it plans it"
     verb = heal_verb(record, name)
@@ -2701,6 +2531,9 @@ def _tick(api: collect.Api, snap: Snapshot, *, policy: dict, now: datetime,
     # missing, the artifact is read again once the development PR is open,
     # so dispatch recovery leaves them alone.
     deferred_cids: set[str] = set()
+    # The heads of the pushed Results deferred in this tick, read on the
+    # branch: the controller opens the development PR of each.
+    pushed_heads: dict[str, str] = {}
     # The Results folded in one tick share the state commit with the rest of
     # the tick: a fold that would take the bytes staged by the folds so far
     # past ``fold_budget`` is read again in a later tick.
@@ -2718,7 +2551,7 @@ def _tick(api: collect.Api, snap: Snapshot, *, policy: dict, now: datetime,
             key = by_cid[cid]
             rec = contributions[key]
             pid = pub.get("publication_artifact_id")
-            if bool(pid) and pid in (rec.get("processed_publications") or []):
+            if bool(pid) and pid in (rec.get("processed_results") or []):
                 # Already folded in by an earlier tick, or already recorded as a
                 # late effect: the audit event is written once per artifact.
                 continue
@@ -2728,8 +2561,8 @@ def _tick(api: collect.Api, snap: Snapshot, *, policy: dict, now: datetime,
                 continue
             before = rec
             if pid:
-                rec = dict(rec, processed_publications=(
-                    (rec.get("processed_publications") or []) + [pid])[-PROCESSED_PUBLICATIONS:])
+                rec = dict(rec, processed_results=(
+                    (rec.get("processed_results") or []) + [pid])[-PROCESSED_RESULTS:])
                 contributions[key] = rec
             unrequested = ("superseded publication artifact" if pub.get("superseded")
                            else result_mismatch(rec, pub))
@@ -2745,17 +2578,34 @@ def _tick(api: collect.Api, snap: Snapshot, *, policy: dict, now: datetime,
                     rec, pub, unrequested, policy=policy, now=iso, extra=extra))])
                 pubs_report.append({"contribution": cid, "ignored": unrequested})
                 continue
+            pub = pushed_outcome(pub)
+            if reads_branch(pub):
+                # The controller accepts a pushed Result by reading the branch
+                # head itself and comparing it with the head the Result names,
+                # and it trusts no report of a push that failed or of a
+                # branch that moved: it reads the branch for those too.
+                task = pub.get("task") or {}
+                try:
+                    found = collect.branch_head(api, str(task.get("fork")),
+                                                str(task.get("ref") or lifecycle.work_ref(rec)))
+                    pub = dict(pub, branch_head=(found or {}).get("head"))
+                except (collect.CollectError, OSError) as error:
+                    contributions[key] = before
+                    deferred_cids.add(cid)
+                    pubs_report.append({"contribution": cid, "status": pub.get("status"),
+                                        "deferred": f"the branch head could not be read: "
+                                                    f"{isolation.clean_text(error, 300)}"})
+                    continue
             try:
                 rec, staged = apply_publication(rec, pub, now=iso, policy=policy,
                                                 worker_run_id=pub.get("worker_run_id"),
-                                                evidence=snap.evidence, pypi=pypi,
-                                                operations=snap.operations)
+                                                evidence=snap.evidence, pypi=pypi)
             except ResultDeferred as deferred:
                 # Not folded: the artifact is read again in a later tick.
                 contributions[key] = before
                 out.staged.extend(deferred.staged)
-                for _kind, r in deferred.staged:
-                    snap.operations[r["operation_id"]] = r
+                if deferred.head:
+                    pushed_heads[cid] = deferred.head
                 deferred_cids.add(cid)
                 pubs_report.append({"contribution": cid, "status": pub.get("status"),
                                     "deferred": deferred.reason[:500]})
@@ -2837,6 +2687,7 @@ def _tick(api: collect.Api, snap: Snapshot, *, policy: dict, now: datetime,
                                                    handoff_observations=handoff_observations,
                                                    upstream_pr_observations=upstream_pr_observations,
                                                    observed_dev_heads=observed_dev_heads,
+                                                   pushed_heads=pushed_heads,
                                                    tracking_issues=tracking_issues or {},
                                                    deleted_issues=deleted_issues,
                                                    upstream_snapshots=upstream_snapshots or {},
@@ -2859,53 +2710,6 @@ def _tick(api: collect.Api, snap: Snapshot, *, policy: dict, now: datetime,
     out.report["provision_requests"] = res.report["provision_requests"]
     out.report["dev_pr_requests"] = res.report["dev_pr_requests"]
     out.report["handoff_requests"] = res.report["handoff_requests"]
-    # 4. Publish-only retries due now (infrastructure failures; no model call).
-    retries = []
-    for key, c in list(contributions.items()):
-        if c["contribution_id"] in skip:
-            continue
-        with isolation.contribution(c["contribution_id"], "publication_retry"):
-            pp = c.get("pending_publication")
-            if pp and controller.published_head_without_pr(c, snap.operations, None):
-                # The push of the worker landed and its development PR
-                # is being opened: its Result is folded once the PR is
-                # recorded, so nothing is retried or expired meanwhile.
-                continue
-            if pp and not pp.get("exhausted") and not engine.stopped(c) \
-                    and engine.state_key(c) in TASK_RESULT_STATES \
-                    and datetime.fromisoformat(pp["next_attempt_at"]) <= now:
-                # `schedule_publish_retry` held the Result and charged
-                # `publish_recovery` when its publication failed; the retry
-                # is launched once it is due, and the launch time is
-                # recorded. The retry's own Result is folded by the table's
-                # rows. A launched retry whose Result is not folded within
-                # PUBLISH_RESULT_WAIT_MINUTES is a failed publication, like
-                # a Result that reports one: `schedule_publish_retry` charges
-                # `publish_recovery` again, or `exhaust_recovery`
-                # waits for a human once it is spent.
-                if pp.get("launched_at"):
-                    fired = _fail_publication(
-                        c, pp["worker_run_id"],
-                        f"the publish-only retry launched at {pp['launched_at']} returned no "
-                        f"Result within {PUBLISH_RESULT_WAIT_MINUTES} minutes",
-                        now=now.isoformat(), policy=policy, cause=pp["worker_run_id"],
-                        details={"result_status": "no_result", "launched_at": pp["launched_at"]})
-                    schemas.validate("contribution", fired.record)
-                    contributions[key] = fired.record
-                    out.staged.extend([("contributions", fired.record), ("events", fired.event)])
-                    continue
-                attempt = pp["attempts"] + 1
-                changed = engine.record_beside(c, "publish_retry_launched", now=now.isoformat(),
-                                               pending_publication=dict(
-                    pp, launched_at=now.isoformat(),
-                    next_attempt_at=(now + timedelta(
-                        minutes=PUBLISH_RESULT_WAIT_MINUTES)).isoformat()))
-                contributions[key] = changed
-                out.staged.append(("contributions", changed))
-                retries.append({"type": "retry_publication", "contribution_id": c["contribution_id"],
-                                "fork": fork_writer.fork_of(c),
-                                "worker_run_id": pp["worker_run_id"], "attempt": attempt})
-    out.report["publication_retries"] = retries
     # 5. The history of every requested task that has none yet, normally
     # recorded in the tick that allocates it: the new human steering of the
     # contribution, then the history built from all its evidence. A failed

@@ -8,7 +8,7 @@ permalink: /security/credentials/
 # Credentials
 {: .no_toc }
 
-No workflow holds a credential that can write an upstream repository, and no model holds a destination credential. This page lists every token the workflows mint, and when.
+No workflow holds a credential that can write an upstream repository, and no model holds a destination credential. A worker run's push job, which runs after the agent job, holds a token for one fork; what a prompt-injected worker can push with it is an [accepted risk]({{ '/security/agents/' | relative_url }}#the-push-of-a-worker-run). This page lists every token the workflows mint, and when.
 
 <details open markdown="block">
   <summary>Contents</summary>
@@ -38,16 +38,14 @@ A mint of the Controller workflow that fails is tried once more, and a step repo
 | Controller, `reconcile`: reads | Control | This repository | `contents: read`, `actions: read`, `issues: read` | On every reconcile run, before the first read: the runs, artifacts and jobs of the pipeline, the issues, and the commits. These are the permissions the job's `GITHUB_TOKEN` had; the token draws on the App installation's rate budget, not on the repository's `GITHUB_TOKEN`, which every planner and worker run shares for its own reads. It writes nothing. |
 | Controller, `reconcile`: state commit | Control | This repository | `contents: write` | Only when the policy is not `read_only`, after state is staged. Environment `state`. |
 | Controller, `reconcile`: projection | Control | This repository | `contents: read`, `issues: write` | On every reconcile run whose policy is not `read_only`, once the state commit step succeeds. It posts or edits the plan comments of recovered verified planning runs, marks command receipts complete, appends lifecycle entries to tracking issues, sets the status and the parked and abandoned labels of the tracking issues (`issue_status`, with API version 2026-03-10, the version the issue status field needs), and explains rejected commands. The status step writes only the status and the labels of the issues of this repository, and fails when the token could not be minted: the workflow token is never used in its place. A failure in any of these steps does not fail the run. |
-| Controller, `reconcile`: launches | Control | This repository | `contents: read`, `actions: write` | On every reconcile run whose policy is not `read_only`. Once the state commit succeeded, it launches one planner or worker run for each task the commit launched (`task_launches` of the report), then provisioning, publication retries, development PR and handoff operations, and, after a state commit, one follow-up controller run. |
+| Controller, `reconcile`: launches | Control | This repository | `contents: read`, `actions: write` | On every reconcile run whose policy is not `read_only`. Once the state commit succeeded, it launches one planner or worker run for each task the commit launched (`task_launches` of the report), then provisioning, development PR and handoff operations, and, after a state commit, one follow-up controller run. |
 | Fork Provisioning | Destination | The organization | `contents: read` and repository creation write | Only when the fork is absent. |
 | Fork Provisioning | Destination | The one fork | `contents`, `workflows`, `actions`, `administration`: write | After verifying the fork. |
 | Development PR | Destination | The one fork | `contents`, `workflows`, `pull-requests`, `actions`, `administration`: write | To create or discover the development PR, or to close and reopen the recorded one so its CI starts on the recorded head. Workflows write lets the ref point at a commit that changes `.github/workflows/*`. Contents write creates `riscv64-dev` at the recorded head and deletes the old branches when a contribution that developed on a branch of its own moves to it; the code writes no other ref. |
 | Development PR, CI rerun | Destination | The one fork | `actions: write` | To rerun the interrupted jobs the collector recorded. |
-| Worker, publish job | Destination | The one fork | `contents`, `workflows`, `pull-requests`: write | To push a verified proposal, and to post the summary of its review loop on the pushed commit. |
-| Worker, publish job, feedback response | Destination | The one fork | `pull-requests: write` | After a confirmed push of a task that carried review feedback, to reply to each feedback item and resolve the inline review threads (GraphQL `resolveReviewThread`). It is handed to that one step only, never to the agent, and a failure to mint or use it never fails the publication. |
-| Worker, publish job, rerun | Destination | The one fork | `actions: write` | To rerun the failed jobs for a failure not caused by the patch. |
-| Publish Retry, `publish` | Destination | The one fork | As the worker's publish job, feedback response and rerun | When the job's preflight says to publish. A separate token is minted for a rerun. |
-| Publish Retry, `notify` | Control | This repository | `contents: read`, `issues: write` | To post, edit in place, or find again, the plan comment of a retried verified plan. |
+| Worker, `push` | Destination | The one fork | `contents: write`, and `workflows: write` only when a commit of the series touches `.github/workflows/` | After the agent job ended, on a fresh runner, once the native Result is verified and the checks that need no token passed (`fork_push prepare`: the proposal against the trusted task and record, the final check against the branch head, the fork's identity, the unbundled commits). To push the worker's commits with a lease on the expected head and read the branch back, and to post the summary of its review loop on the pushed commit. The checks of the content run after the push, without a token. |
+| Worker, `push`, feedback response | Destination | The one fork | `pull-requests: write` | After a push whose checks passed, of a task that carried review feedback, to reply to each feedback item and resolve the inline review threads (GraphQL `resolveReviewThread`). It is handed to that one step only, never to the agent, and a failure to mint or use it never fails the push. |
+| Worker, `push`, rerun | Destination | The one fork | `actions: write` | For a `no_change` Result, to rerun the failed jobs for a failure not caused by the patch. |
 | Planner, `notify` | Control | This repository | `contents: read`, `issues: write` | To post the plan comment, or edit the existing one in place. |
 | Handoff, `upstream-branch` | Destination | The one fork | `contents`, `workflows`: write | To build the upstream branch. |
 | Handoff, `upstream-branch`, CI | Destination | The one fork | `actions: write` | Only when the clean head needs its own CI dispatched. |
@@ -66,8 +64,12 @@ Every handoff job mints its token only after checking that the state it checked 
 - A model credential or destination App credential in the Controller or Website workflows.
 - An App private key, destination token, or package credential in pull-request validation, which is read-only.
 
+## What the forks' organization must not hold
+
+The forks live in the `riseproject-upstreaming` organization, where the destination App is installed. A worker run pushes commits that no check has read yet, and those commits can add or change a workflow of the fork, which then runs on the fork's own CI. The organization must therefore hold no Actions secrets, variables with secret values, or environments that a fork's workflow can read, and no other credential that fork CI can reach. This is an organization setting: the pipeline does not verify it automatically, and the [repository audit]({{ '/operations/setup/' | relative_url }}#declared-settings-and-the-audit) covers the control repository only. An operator checks it when the organization's settings change.
+
 ## Agents
 
 The planner uses the scoped `GITHUB_TOKEN` and a server-enforced read-only GitHub MCP server. It has no control App private key, destination token, package credential, fork writer, or repository mutation tool.
 
-The worker holds no destination credential either, nor do the review children it runs. How each is isolated is on [Agent Isolation]({{ '/security/agents/' | relative_url }}).
+The worker holds no destination credential either, nor do the review children it runs: the push token is minted in a separate job after the agent job ended. How each is isolated is on [Agent Isolation]({{ '/security/agents/' | relative_url }}).

@@ -205,7 +205,6 @@ class TestPlanDecisionMatrix(unittest.TestCase):
             self.assertEqual(new["revision"], record["revision"])
             self.assertEqual((new["parked_reason"], new["previous_phase"]),
                              (RATIONALE, "planning"))
-            self.assertIsNone(new["pending_publication"])
             # A recorded refresh and the fork it began with are kept, inert in
             # `parked.idle` until `restart_generation` resets the generation.
             self.assertEqual((new["refresh"], new["fork"]), (record["refresh"], record["fork"]))
@@ -495,7 +494,7 @@ class TestCloseConfirmedFromPyPI(unittest.TestCase):
         records = [r for kind, r in closed.staged if kind == "contributions"]
         self.assertEqual((engine.state_key(records[-1]), records[-1]["terminal_reason"]),
                          ("closed.idle", "already_released"))
-        self.assertIn(5, records[-1]["processed_publications"])
+        self.assertIn(5, records[-1]["processed_results"])
 
 
 class TestOverrideEndToEnd(unittest.TestCase):

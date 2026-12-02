@@ -89,12 +89,12 @@ class TestWorkerBlockedRecovery(unittest.TestCase):
             )
 
         # Its artifact was received before: nothing is folded or recorded again.
-        self.assertIn(ARTIFACT_ID, record["processed_publications"])
+        self.assertIn(ARTIFACT_ID, record["processed_results"])
         output = tick(record, "2026-11-22T05:30:00+00:00")
         self.assertFalse(any(kind in ("evidence", "events") for kind, _item in output.staged))
         # A first receipt of the same Result is recorded as late, once.
-        fresh = dict(record, processed_publications=[
-            pid for pid in record["processed_publications"] if pid != ARTIFACT_ID])
+        fresh = dict(record, processed_results=[
+            pid for pid in record["processed_results"] if pid != ARTIFACT_ID])
         output = tick(fresh, "2026-11-22T05:31:00+00:00")
         self.assertFalse(any(kind == "evidence" for kind, _item in output.staged))
         self.assertEqual([item["kind"] for kind, item in output.staged if kind == "events"],

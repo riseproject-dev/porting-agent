@@ -246,6 +246,13 @@
       ],
       "pattern": "^[0-9a-f]{40}$"
     },
+    "head": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "pattern": "^[0-9a-f]{40}$"
+    },
     "proposed_tree": {
       "type": [
         "string",

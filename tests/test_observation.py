@@ -193,11 +193,6 @@ class TestExactHeadCiReconciliation(unittest.TestCase):
         rec["fork"] = dict(rec["fork"], repository_id=1467208233,
                            name="riseproject-upstreaming/ciso8601", head_sha=self.HEAD,
                            pr_number=1)
-        rec["proposal_artifact"] = {
-            "artifact_id": 14748243901,
-            "name": "porting-out", "digest": "sha256:" + "0" * 64,
-            "run_id": "45006566517", "outcome": "published",
-        }
         rec["plan_evidence_id"] = "plan-closeio--ciso8601--1-r2"
         rec["pending_feedback_evidence_ids"] = []
         return rec
@@ -282,16 +277,11 @@ class TestExactHeadCiReconciliation(unittest.TestCase):
                 self.assertNotIn("obsolete_repair_withdrawn", observation.report[0])
 
     def test_a_moved_head_is_not_recorded_while_task_is_requested(self):
-        """No state that requests a task or holds a Result for publication has
-        a head row: a moved fork head is recorded from
-        `development.fix_needed` once the stale Result is replanned."""
-        held = self.undispatched_repair()
-        held["active_task"] = None
-        held["pending_publication"] = {"worker_run_id": "5", "attempts": 1, "last_reason": "x",
-                                       "next_attempt_at": NOW, "exhausted": False}
+        """No state that requests a task has a head row: a moved fork head is
+        recorded from `development.fix_needed` once the stale Result is
+        replanned."""
         moved = "c" * 40
-        for label, rec in (("A requested task", self.undispatched_repair()),
-                           ("held publication", held)):
+        for label, rec in (("A requested task", self.undispatched_repair()),):
             with self.subTest(case=label):
                 self.assertNotEqual(rec["fork"]["head_sha"], moved)
                 with mock.patch("observe_ci.collect.branch_head", return_value={"head": moved}), \
@@ -988,7 +978,6 @@ class TestTick(unittest.TestCase):
         self.assertEqual(final["scope_paths"], [".github/workflows/*", "README.rst"])
         self.assertTrue(final["scope_coverage_complete"])
         self.assertIsNone(final["pending_human_action"])
-        self.assertIsNone(final["proposal_artifact"])
         self.assertEqual(len(out.report["provision_requests"]), 1)
         self.assertEqual(final["active_operation_id"],
                          out.report["provision_requests"][0]["operation_id"])

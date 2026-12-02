@@ -52,30 +52,14 @@
   "paused_reason": null,
   "pending_feedback_evidence_ids": [],
   "pending_human_action": null,
-  "pending_publication": null,
   "phase": "development",
   "plan_evidence_id": "plan-linka-cloud--d2vm--7-r0",
   "prerequisite_ids": [],
   "previous_phase": null,
   "processed_pr_conversation_comment_ids": [],
-  "processed_publications": [
-    15408919433,
-    15419251979
-  ],
   "processed_review_comment_ids": [],
   "processed_review_ids": [],
   "project_id": "linka-cloud--d2vm",
-  "proposal_artifact": {
-    "artifact_id": 15419321760,
-    "claim_id": "c_30396d179cedc5c6e3c47a20048f64e06861a7c3f08c7acf442b51ff73a9bf09_1",
-    "digest": "sha256:6551e735844660ce800125ba60ecd11650906bd36599c30e0dbeee6fe530aca0",
-    "name": "claim-4434f9d787c54d92f616b5e406ad82f7e1a1bea2b8b9a54939eb672adcce2adc-porting-out",
-    "outcome": "published",
-    "result_commit": "q_94a136b682f17650a8efe58cdb1bb557ec4dc52d4ef938fe3901b658efd09058",
-    "run_id": "46487705486",
-    "work_id": "4ebf8e7dd20f58cd0f8e3565295153747034d190318008190877b58b7a1020fa"
-  },
-  "publication_operation_id": "op-cda169d2cca514c146c70bbe",
   "queue_claim_handle": null,
   "queue_result_id": null,
   "queue_work_id": null,
@@ -121,5 +105,9 @@
     "full_name": "linka-cloud/d2vm",
     "repository_id": 483227586
   },
-  "upstream_pr": null
+  "upstream_pr": null,
+  "processed_results": [
+    15408919433,
+    15419251979
+  ]
 }

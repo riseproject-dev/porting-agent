@@ -329,7 +329,7 @@ def plan(decision="develop", *, allowed_paths=None, admission_class="configurati
 
 def accepted_loop(testcase) -> Path:
     """A report path whose review loop passes the trusted check, for tests of
-    another step of the publication (``fork_publish.preflight``)."""
+    another step of the publication (``fork_push.preflight``)."""
     from unittest import mock
 
     testcase.enterContext(mock.patch("worker_report.check_path", return_value={"review_loop": {}}))

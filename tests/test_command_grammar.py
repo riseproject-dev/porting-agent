@@ -230,9 +230,6 @@ class TestCommandsApplyWhereTheTableSays(unittest.TestCase):
             with self.subTest(text=text):
                 out = self.take(rec, text)
                 self.assertEqual((out.accepted, out.reason), (False, reason))
-        busy = dict(rec, pending_publication={"x": 1})
-        self.assertEqual(self.take(busy, f"/upstreaming retract-pr revision=3 head={SHA_A}").reason,
-                         "a publication is pending")
         for state, other in admitted_states():
             if state == "handoff.waiting_upstream_pr":
                 continue

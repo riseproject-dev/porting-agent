@@ -2,7 +2,8 @@
 # SPDX-License-Identifier: MIT
 """Answer addressed development-PR feedback and resolve inline threads.
 
-This runs only in the trusted post-publication job with a one-fork App token.
+This runs only in the trusted push job of the worker run, after an accepted
+push, with a one-fork App token that carries only ``pull-requests: write``.
 The worker supplies bounded response text but never receives the token.
 Nothing is answered for a contribution in upstream review: a human answers
 the reviewers on the upstream PR.
@@ -129,7 +130,8 @@ def apply(api: Api, *, record: dict, task: dict, proposal: dict, outcome: dict,
     """Answer and resolve; returns the actions taken. A caller that passes
     ``actions`` keeps those taken before an error."""
     actions = [] if actions is None else actions
-    if outcome.get("status") != "published" or not outcome.get("candidate"):
+    if outcome.get("status") != "pushed" or not outcome.get("head") \
+            or (outcome.get("check") or {}).get("status") != "accepted":
         return actions
     if record.get("upstream_pr") is not None or record.get("phase") == "upstream_review":
         # In upstream review a human answers the reviewer: nothing is posted
@@ -146,7 +148,7 @@ def apply(api: Api, *, record: dict, task: dict, proposal: dict, outcome: dict,
     if missing:
         raise ResponseError(f"missing feedback responses: {sorted(missing)}")
     owner, name = repository.split("/", 1)
-    head = outcome["candidate"]
+    head = outcome["head"]
     inline_comments = api.call("GET", f"/repos/{repository}/pulls/{number}/comments?per_page=100")
     conversation = api.call("GET", f"/repos/{repository}/issues/{number}/comments?per_page=100")
     existing_bodies = [item.get("body") or "" for item in inline_comments + conversation]
@@ -191,7 +193,7 @@ def main(argv=None) -> int:
         if not token:
             raise ResponseError("UPSTREAMING_FORK_TOKEN is missing")
         apply(Api(token), actions=actions, **values)
-    except Exception as exc:  # noqa: BLE001 - never fails the publication
+    except Exception as exc:  # noqa: BLE001 - never fails the push
         error = " ".join(str(exc).split())[:500]
         print(f"feedback was not fully answered: {error}", file=sys.stderr)
     args.out.parent.mkdir(parents=True, exist_ok=True)

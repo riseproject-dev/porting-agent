@@ -104,7 +104,6 @@ class TestRetiredStates(unittest.TestCase):
                                            "last_reason": "infra", "next_attempt_at": NOW})
         new, event = self.migrate(record)
         self.assertEqual(engine.state_key(new), "development.fix_needed")
-        self.assertIsNone(new["pending_publication"])
         self.assertIn("pending_publication", event["details"]["removed"])
         fixtures = Path(__file__).parent / "fixtures" / "live-handoff-r6"
         evidence = {item["evidence_id"]: item for item in (
@@ -117,22 +116,35 @@ class TestRetiredStates(unittest.TestCase):
         kinds = [e["kind"] for k, e in out.staged if k == "events"]
         self.assertIn("request_patch", kinds)
 
-    def test_fix_needed_never_holds_a_publication(self):
-        import lifecycle as lc
-
+    def test_a_held_publication_is_drained_by_the_field_migration(self):
+        """A Result held for a publish-only retry, which no longer exists, is
+        dropped, and the record returns to the state that requests a task
+        again; the retired fields go, and the replay fence keeps its ids
+        under its new name."""
         record = state.migrate_record_fields(live(), now=NOW)[0]
-        record.update(phase="development", activity="fix_needed", handoff_approval=None,
-                      clean_head_sha=None, submission_rewrite_id=None, active_task=None)
-        self.assertIsNone(engine.state_problem(record))
-        self.assertIn("holds the publication",
-                      engine.state_problem(dict(record, pending_publication={"worker_run_id": "7"})))
-        # Every row that leaves a running task for a state that requests a task
-        # again drops the held Result with it.
-        for edge in lc.table_edges():
-            if edge.source in ("development.agent_running", "upstream_review.agent_running") \
-                    and edge.target.endswith(".fix_needed"):
-                self.assertIn(lc.HELD_RESULT, edge.transition.effects.clears,
-                              f"{edge.source} --{edge.verb}--> {edge.target}")
+        record.update(phase="development", activity="agent_running", handoff_approval=None,
+                      pending_human_action=None, clean_head_sha=None,
+                      submission_rewrite_id=None, active_task=None,
+                      pending_publication={"worker_run_id": "777", "attempts": 1,
+                                           "last_reason": "infra", "next_attempt_at": NOW},
+                      proposal_artifact={"artifact_id": 5}, publication_operation_id="op-1")
+        record["processed_publications"] = record.pop("processed_results")
+        new, event = self.migrate(record)
+        self.assertEqual(engine.state_key(new), "development.fix_needed")
+        for name in ("pending_publication", "proposal_artifact", "publication_operation_id",
+                     "processed_publications"):
+            self.assertNotIn(name, new)
+            self.assertIn(name, event["details"]["removed"])
+        self.assertEqual(new["processed_results"], record["processed_publications"])
+        self.assertIsNone(engine.state_problem(new))
+        # The wait an exhausted publication caused is a failed task now.
+        waiting = dict(record, activity="waiting_human", pending_publication=None,
+                       pending_human_action={"kind": "publication_infrastructure_failure",
+                                             "requested_at": NOW, "reminded_at": None,
+                                             "escalated_at": None, "counter": "publish_recovery"})
+        new, _event = self.migrate(waiting)
+        self.assertEqual((engine.state_key(new), new["pending_human_action"]["kind"]),
+                         ("development.waiting_human", "task_failed"))
 
     def test_a_review_that_could_not_run_becomes_a_failed_task(self):
         record = state.migrate_record_fields(live(), now=NOW)[0]

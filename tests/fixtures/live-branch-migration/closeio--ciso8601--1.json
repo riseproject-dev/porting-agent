@@ -72,39 +72,14 @@
   "paused_reason": null,
   "pending_feedback_evidence_ids": [],
   "pending_human_action": null,
-  "pending_publication": null,
   "phase": "upstream_review",
   "plan_evidence_id": "dossier-closeio--ciso8601--1-r2",
   "prerequisite_ids": [],
   "previous_phase": null,
   "processed_pr_conversation_comment_ids": [],
-  "processed_publications": [
-    14734929090,
-    14736190358,
-    14735532559,
-    14738278252,
-    14749100233,
-    14750552358,
-    14752196025,
-    14745208383,
-    14739124343,
-    14739685413,
-    15178170466
-  ],
   "processed_review_comment_ids": [],
   "processed_review_ids": [],
   "project_id": "closeio--ciso8601",
-  "proposal_artifact": {
-    "artifact_id": 14751906562,
-    "claim_id": "c_f0e2c8378c28347bdfaca0f7ac90b0583a6ddc20e625a829fecfb6b1cbe11aaf_1",
-    "digest": "sha256:ab8a73a04fc36cce6ae184bb7eed35502933175167e5e10a468f80e9d21284d6",
-    "name": "claim-65146eff34112c62a93f6792727da5e9c01062a17ffd50448bb06702959913af-porting-out",
-    "outcome": "no_change",
-    "result_commit": "q_1fca898d5ab61baedda32007ea093f2f2e51bad1db93b9a8550ac3963337be1c",
-    "run_id": "45013412209",
-    "work_id": "efc1ff042bf495a678e32c136fe216e1c486510eb782aebd110a402df3b98350"
-  },
-  "publication_operation_id": "op-0b54d1e289a0b1bd1b4797e5",
   "queue_claim_handle": null,
   "queue_result_id": null,
   "queue_work_id": null,
@@ -149,5 +124,18 @@
       "login": "luhenry"
     },
     "url": "https://github.com/closeio/ciso8601/pull/198"
-  }
+  },
+  "processed_results": [
+    14734929090,
+    14736190358,
+    14735532559,
+    14738278252,
+    14749100233,
+    14750552358,
+    14752196025,
+    14745208383,
+    14739124343,
+    14739685413,
+    15178170466
+  ]
 }

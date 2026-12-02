@@ -12,7 +12,7 @@ import unittest.mock
 from pathlib import Path
 
 import commit_rules
-import fork_publish
+import fork_push
 import lifecycle as lc
 import review_loop
 import submission
@@ -30,9 +30,9 @@ class TestCheck(unittest.TestCase):
     def setUp(self):
         self.tmp = tempfile.TemporaryDirectory()
         root = self.root = Path(self.tmp.name)
-        self.saved = (fork_publish.URL_TEMPLATE, list(fork_publish.TEST_EXTRA_CONFIG))
-        fork_publish.URL_TEMPLATE = f"file://{root}/{{}}.git"
-        fork_publish.TEST_EXTRA_CONFIG[:] = ["-c", "protocol.file.allow=always"]
+        self.saved = (fork_push.URL_TEMPLATE, list(fork_push.TEST_EXTRA_CONFIG))
+        fork_push.URL_TEMPLATE = f"file://{root}/{{}}.git"
+        fork_push.TEST_EXTRA_CONFIG[:] = ["-c", "protocol.file.allow=always"]
         self.work = init_repo(root / "work")
         self.base = commit_files(self.work, {"setup.py": "a\n", "ci.yml": "jobs: []\n"}, msg="base")
         for name in ("riseproject-upstreaming/proj", "example/proj"):
@@ -50,8 +50,8 @@ class TestCheck(unittest.TestCase):
         self.loop = self.enterContext(unittest.mock.patch("review_loop.check", return_value={"rounds": 2}))
 
     def tearDown(self):
-        fork_publish.URL_TEMPLATE, extra = self.saved
-        fork_publish.TEST_EXTRA_CONFIG[:] = extra
+        fork_push.URL_TEMPLATE, extra = self.saved
+        fork_push.TEST_EXTRA_CONFIG[:] = extra
         self.tmp.cleanup()
 
     def series(self, *messages, change=None, debug=False, squash=False):
@@ -284,7 +284,7 @@ class TestCheck(unittest.TestCase):
                 unittest.mock.patch("submission.intermediate_problems", never), \
                 unittest.mock.patch("handoff.rebuild_without_debug", never):
             # The mbox is counted before anything is rebuilt.
-            with unittest.mock.patch("fork_publish.rebuild", never):
+            with unittest.mock.patch("fork_push.rebuild", never):
                 started = time.monotonic()
                 out = self.check(mbox)
                 self.assertLess(time.monotonic() - started, 2)

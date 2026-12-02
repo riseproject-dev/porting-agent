@@ -65,34 +65,13 @@
     "reminded_at": null,
     "requested_at": "2026-11-22T22:54:12.110885+00:00"
   },
-  "pending_publication": null,
   "phase": "handoff",
   "prerequisite_ids": [],
   "previous_phase": null,
   "processed_pr_conversation_comment_ids": [],
-  "processed_publications": [
-    14734929090,
-    14736190358,
-    14735532559,
-    14738278252,
-    14749100233,
-    14750552358,
-    14752196025,
-    14745208383,
-    14739124343,
-    14739685413
-  ],
   "processed_review_comment_ids": [],
   "processed_review_ids": [],
   "project_id": "closeio--ciso8601",
-  "proposal_artifact": {
-    "artifact_id": 14751906562,
-    "digest": "sha256:ab8a73a04fc36cce6ae184bb7eed35502933175167e5e10a468f80e9d21284d6",
-    "name": "claim-65146eff34112c62a93f6792727da5e9c01062a17ffd50448bb06702959913af-porting-out",
-    "outcome": "no_change",
-    "run_id": "45013412209"
-  },
-  "publication_operation_id": "op-0b54d1e289a0b1bd1b4797e5",
   "refresh": null,
   "release_acceptance": null,
   "retirement": null,
@@ -122,5 +101,17 @@
     "full_name": "closeio/ciso8601",
     "repository_id": 20633992
   },
-  "upstream_pr": null
+  "upstream_pr": null,
+  "processed_results": [
+    14734929090,
+    14736190358,
+    14735532559,
+    14738278252,
+    14749100233,
+    14750552358,
+    14752196025,
+    14745208383,
+    14739124343,
+    14739685413
+  ]
 }

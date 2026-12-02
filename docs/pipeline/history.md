@@ -30,7 +30,7 @@ Every patch, repair, revision, and submission rewrite task also uploads `report.
 
 ## When a report is required
 
-The worker gate and the submission checks (`--report`) require the report whenever the task carries `context.history` or the Result delivers a series (a patch, or a passing rewrite). A delivered series is accepted only when its report records a review loop whose last round reviewed exactly that series and left no P0 finding open (see [The review loop]({{ '/pipeline/development/' | relative_url }}#the-review-loop)). It must name the contribution, revision, task, and the digest of the history the task carried. The publish job and the publish-only retry pass it on in `porting-publication`.
+The worker gate and the submission checks (`--report`) require the report whenever the task carries `context.history` or the Result delivers a series (a patch, or a passing rewrite). A delivered series is accepted only when its report records a review loop whose last round reviewed exactly that series and left no P0 finding open (see [The review loop]({{ '/pipeline/development/' | relative_url }}#the-review-loop)). It must name the contribution, revision, task, and the digest of the history the task carried. The push job of the worker run passes it on in `porting-publication`; a pushed head that a check after the push rejected keeps its report too, with the reason, for the repair that starts from it.
 
 ## How reports are stored
 
@@ -39,7 +39,7 @@ The worker gate and the submission checks (`--report`) require the report whenev
 - A Result that arrives late although its push landed stores its report too, so the repair of a failing head reads what was tried on it.
 - A patch rejected for its review loop (an open P0 finding, or no loop) keeps its report, so the repair that follows reads the findings. A revision retry rejected as stale behind an earlier attempt whose push landed, or may have landed, keeps its report with the commit it proposed (a retry that proposed no commit stores nothing). The report of any other failed, rejected, or blocked worker is discarded.
 
-Two [Known Gaps]({{ '/state-machine/known-gaps/' | relative_url }}) concern reports: [an accepted Result whose report cannot be stored]({{ '/state-machine/known-gaps/' | relative_url }}#an-accepted-result-whose-report-cannot-be-stored-pauses-the-contribution), and [a publication job lost after its push]({{ '/state-machine/known-gaps/' | relative_url }}#a-publication-job-lost-after-its-push-leaves-no-report).
+Two [Known Gaps]({{ '/state-machine/known-gaps/' | relative_url }}) concern reports: [an accepted Result whose report cannot be stored]({{ '/state-machine/known-gaps/' | relative_url }}#an-accepted-result-whose-report-cannot-be-stored-pauses-the-contribution), and [a push that landed without a usable Result]({{ '/state-machine/known-gaps/' | relative_url }}#a-push-that-landed-without-a-usable-result-leaves-an-unchecked-head-and-no-report).
 
 ## The contribution history
 

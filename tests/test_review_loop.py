@@ -12,7 +12,6 @@ is recorded."""
 
 from __future__ import annotations
 
-import copy
 import json
 import tempfile
 import unittest
@@ -22,12 +21,9 @@ from pathlib import Path
 import capacity
 import dev_pr
 import engine
-import fork_publish
-import lifecycle as lc
 import reconcile
 import review_loop
 import worker_gate
-from tests import helpers
 from tests.helpers import NOW, SHA_A, contribution, policy
 from tests.test_worker_report import CID, HISTORY, report
 
@@ -484,12 +480,16 @@ def running(task="development_patch", revision=3, **over):
         "reason_ids": ["plan-1"], "feedback_evidence_ids": []}, plan_evidence_id="plan-1", **over)
 
 
-def tick(rec, pubs=(), *, operations=None):
+def tick(rec, pubs=(), *, operations=None, branch=CANDIDATE):
+    """One tick; the controller reads the development branch at ``branch``."""
+    from unittest import mock
+
     snap = reconcile.Snapshot(contributions={"c": rec}, operations=dict(operations or {}),
                               consumed={}, projects={}, evidence={})
-    return reconcile.tick(None, snap, policy=POLICY, now=datetime.fromisoformat(NOW),
-                          publications=list(pubs), pressure=capacity.Pressure(ok=True),
-                          observe=False)
+    with mock.patch("reconcile.collect.branch_head", return_value={"head": branch}):
+        return reconcile.tick(None, snap, policy=POLICY, now=datetime.fromisoformat(NOW),
+                              publications=list(pubs), pressure=capacity.Pressure(ok=True),
+                              observe=False)
 
 
 def final(out):
@@ -518,9 +518,9 @@ def published(rec, *, run="4242", artifact=903):
 
 
 class TestFirstPatch(unittest.TestCase):
-    """The first published patch has no development PR: the controller opens it
-    from `development.agent_running` once the push is confirmed, and the Result
-    is folded once the PR is recorded."""
+    """The first pushed patch has no development PR: the controller opens it
+    from `development.agent_running` for the head it read on the branch, and
+    the Result is folded once the PR is recorded."""
 
     def first(self):
         rec = running()
@@ -542,8 +542,6 @@ class TestFirstPatch(unittest.TestCase):
         with_pr = dict(pending, fork=dict(pending["fork"], pr_number=7), active_operation_id=None)
         done = final(tick(with_pr, [result]))
         self.assertEqual(engine.state_key(done), "development.waiting_ci")
-        self.assertIsNone(done["pending_publication"])
-        self.assertEqual(done["proposal_artifact"]["artifact_id"], 903)
 
     def test_a_deferred_result_is_not_task_without_a_usable_result(self):
         """The queue says the graph completed and the artifact is collected,
@@ -561,30 +559,27 @@ class TestFirstPatch(unittest.TestCase):
 
     def test_the_intent_names_the_commit_the_worker_pushed_only(self):
         rec = self.first()
-        op = published(rec)["operation"]
-        self.assertEqual(dev_pr.pushed_head(rec, [op]), CANDIDATE)
-        # Another revision, an open operation, another lease, or the recorded head is no push.
-        for bad in (dict(op, revision=2), dict(op, status="applying"),
-                    dict(op, target={"ref": "riscv64-dev", "expected_head": "f" * 40}),
-                    dict(op, proposed={"commit": rec["fork"]["head_sha"]})):
-            self.assertIsNone(dev_pr.pushed_head(rec, [bad]))
         planned = {"kind": "dev_pr_create", "revision": rec["revision"],
                    "target": {"repository": rec["fork"]["name"],
                               "repository_id": rec["fork"]["repository_id"], "ref": "riscv64-dev",
                               "base_sha": rec["upstream"]["base_sha"],
                               "expected_head": CANDIDATE}}
-        self.assertIsNone(dev_pr.intent_problem(rec, planned, [op]))
-        self.assertEqual(dev_pr.intent_problem(rec, planned, []),
-                         "the head is not the commit the worker pushed")
+        self.assertIsNone(dev_pr.intent_problem(rec, planned, CANDIDATE))
+        # Without the head of this tick, any head but the recorded one; the
+        # trusted workflow reads the branch and refuses any other head.
+        self.assertIsNone(dev_pr.intent_problem(rec, planned))
+        recorded = dict(planned, target=dict(planned["target"],
+                                             expected_head=rec["fork"]["head_sha"]))
+        self.assertIsNotNone(dev_pr.intent_problem(rec, recorded))
         self.assertEqual(dev_pr.intent_problem(rec, dict(
-            planned, target=dict(planned["target"], expected_head="e" * 40)), [op]),
-            "the head is not the commit the worker pushed")
+            planned, target=dict(planned["target"], expected_head="e" * 40)), CANDIDATE),
+            "the head is not the commit the worker run pushed")
 
 
-class TestPublishJobGate(unittest.TestCase):
-    """The worker's publish job turns an unreviewed Result into the free path."""
+class TestPushJobGate(unittest.TestCase):
+    """The worker's push job judges the review loop by the agent's log."""
 
-    def test_the_publish_job_reads_the_agent_log_and_maps_unreviewed(self):
+    def test_the_push_job_reads_the_agent_log(self):
         import yaml
         root = Path(__file__).resolve().parents[1]
         for name in (".github/workflows/worker.md", ".github/workflows/worker.lock.yml"):
@@ -594,15 +589,13 @@ class TestPublishJobGate(unittest.TestCase):
             self.assertNotIn("find ../agent-artifact", text, name)
             self.assertIn("--agent-log", text, name)
             self.assertIn("::warning::", text, name)
-            self.assertIn('{status:"unreviewed", failure_class:null, reason:$reason, '
-                          'stage:$stage}', text, name)
         lock = yaml.safe_load((root / ".github/workflows/worker.lock.yml").read_text())
-        steps = lock["jobs"]["publish"]["steps"]
+        steps = lock["jobs"]["push"]["steps"]
         names = [s.get("name") for s in steps]
         download = steps[names.index("Download the agent log")]
         self.assertEqual(download["with"], {"name": "agent", "path": "agent-artifact"})
         self.assertLess(names.index("Download the agent log"),
-                        names.index("Resolve exact Result and gate the uncredentialed proposal"))
+                        names.index("Resolve the exact Result and prepare the push without a token"))
         # The log is the one the gh-aw steps parse and upload with the agent artifact.
         agent = lock["jobs"]["agent"]["steps"]
         upload = next(s for s in agent if s.get("name") == "Upload agent artifacts")
@@ -619,19 +612,6 @@ class TestPublishJobGate(unittest.TestCase):
             self.assertIn(needle, flat)
 
 
-class TestPublishRetryGate(unittest.TestCase):
-    """The publish-only retry reaches the push without the worker gate: the
-    preflight both paths run refuses a patch without a usable review loop
-    (the checks of the proposal itself are in ``test_fork_publish.py``)."""
-
-    def test_both_publishing_jobs_pass_the_report_to_the_preflight(self):
-        root = Path(__file__).resolve().parents[1]
-        for name in (".github/workflows/publish-retry.yml", ".github/workflows/worker.md"):
-            text = (root / name).read_text()
-            start = text.index("python -m fork_publish preflight")
-            self.assertIn("--report ../in/report.json", text[start:start + 400], name)
-
-
 class TestOldWork(unittest.TestCase):
     def test_a_result_of_the_retired_review_is_task_without_a_usable_result_nothing_charged(self):
         rec = running()
@@ -645,25 +625,6 @@ class TestOldWork(unittest.TestCase):
         self.assertEqual(new["active_task"]["attempt"], 1)
         self.assertNotEqual(new["active_task"]["dedupe_key"], None)
 
-    def test_a_held_result_of_the_earlier_contract_is_relaunched_nothing_charged(self):
-        """The publish-only retry of a Result held before the deploy finds a
-        report with no review loop: `unreviewed`, a free relaunch like
-        `verified`, and the held Result goes with it."""
-        held = {"worker_run_id": "4242", "attempts": 1, "last_reason": "infra",
-                "next_attempt_at": NOW}
-        # The task was cleared when the Result was held.
-        work_ = running()
-        rec = dict(work_, pending_publication=held, active_task=None)
-        result = dict(published(work_), status="unreviewed")
-        result.pop("operation")
-        out = tick(rec, [result])
-        self.assertEqual(kinds(out), ["reallocate_after_pipeline_failure"])
-        new = final(out)
-        self.assertEqual(engine.state_key(new), "development.agent_running")
-        self.assertIsNone(new["pending_publication"])
-        self.assertEqual(new["budget"], rec["budget"])
-        self.assertEqual(new["active_task"]["attempt"], 1)
-        self.assertEqual(new["revision"], rec["revision"] + 1)
 
     def test_a_patch_with_no_review_is_relaunched_nothing_charged_a_bounded_number_of_times(self):
         """`unreviewed` (the reviewers could not run) takes the free path, and
@@ -709,20 +670,6 @@ class TestOldWork(unittest.TestCase):
         self.assertEqual(used, 3)
         self.assertEqual(kinds(out), ["allocate_task_retry"])
 
-    def test_a_held_result_keeps_the_review_count_of_its_task(self):
-        """The task is cleared when its Result is held for a publish-only retry,
-        and the rebuilt task must not start the free relaunches again."""
-        work_ = running()
-        held = {"worker_run_id": "4242", "attempts": 1, "last_reason": "infra",
-                "next_attempt_at": NOW, "review_free": 3}
-        rec = dict(work_, pending_publication=held, active_task=None)
-        result = dict(published(work_), status="unreviewed")
-        result.pop("operation")
-        self.assertEqual(kinds(tick(rec, [result])), ["allocate_task_retry"])
-        rec["pending_publication"] = dict(held, review_free=2)
-        out = tick(rec, [result])
-        self.assertEqual(kinds(out), ["reallocate_after_pipeline_failure"])
-        self.assertEqual(final(out)["active_task"]["review_free"], 3)
 
     def test_the_gate_of_a_failure_before_the_agent_keeps_the_review_count(self):
         import controller
@@ -732,22 +679,6 @@ class TestOldWork(unittest.TestCase):
             policy=POLICY, details={"pipeline_failure": {"version": "abc", "free_count": 1}})
         self.assertEqual((new["active_task"]["review_free"], new["active_task"]["pipeline_free"]),
                          (2, {"version": "abc", "count": 1}))
-
-    def test_task_that_carries_the_review_contract_publishes_like_any_other(self):
-        rec = running()
-        task = {"task": "development_patch", "review": "required", "contribution_id": CID,
-                "revision": 3, "expected_head": SHA_A, "fork": "riseproject-upstreaming/proj"}
-        proposal = {"outcome": "patch", "operation": "append", "expected_head": SHA_A,
-                    "ref": "riscv64-dev", "contribution_id": rec["contribution_id"],
-                    "expected_revision": 3, "fork_repository_id": rec["fork"]["repository_id"]}
-        result = fork_publish.preflight(
-            record=dict(rec, contribution_id=CID), task=task, proposal=copy.deepcopy(proposal),
-            report_path=helpers.accepted_loop(self),
-            fork_lookup=lambda name: {"id": rec["fork"]["repository_id"], "full_name": name,
-                                      "archived": False})
-        self.assertNotEqual(result["status"], "verify")
-        self.assertFalse(hasattr(fork_publish, "verify"))
-        self.assertNotIn("development.publishing", lc.LIFECYCLE)
 
 
 if __name__ == "__main__":
