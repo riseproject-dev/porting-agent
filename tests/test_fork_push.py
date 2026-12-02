@@ -302,7 +302,8 @@ class TestChecksAfterThePush(_ForkFixture, unittest.TestCase):
         git(self.agent, "reset", "-q", "--hard", self.base)
         commit_files(self.agent, {"src/b.c": "int b;\n"}, msg="[riscv64] BLD: add b\n\n"
                      "A body that is long enough to be wrapped by nothing at all, with\n"
-                     "two lines.\n\nSigned-off-by: A <a@example.org>")
+                     "two lines.\n---\nA line after a separator.\n\n"
+                     "Signed-off-by: A <a@example.org>")
         git(self.agent, "rm", "-q", "src/a.c")
         git(self.agent, "commit", "-q", "-m", "BLD: drop a")
         head = git(self.agent, "rev-parse", "HEAD").strip()

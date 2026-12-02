@@ -34,11 +34,12 @@ Three steps, each its own command of the worker run's ``push`` job:
    controller records the head and returns the contribution to
    ``fix_needed`` (``reject_pushed_patch``).
 
-Every step can run again. A branch that is already at the head the Result
-names is a push that landed: ``prepare`` accepts it, ``push`` reads the
-branch before it pushes and pushes nothing, and ``check`` runs as usual. The
-controller reads the branch itself whatever this job reports, so a push that
-landed is recorded even when its read-back failed.
+A branch that is already at the head the Result names is a push that landed:
+``prepare`` accepts it and ``push`` reads the branch before it pushes and
+pushes nothing. The workflow uses only the first attempt of a run
+(``run_result``), so a re-run of the job does nothing; a push that landed is
+recovered by the controller, which reads the branch itself whatever this job
+reports.
 
 The git helpers (``_git``, ``_auth_env``, ``_url``, ``rebuild``) are shared
 with the trusted handoff and submission checks, which rebuild a reviewed
@@ -435,8 +436,10 @@ def series_problem(work: Path, start: str, head: str, mbox: bytes) -> str | None
 
     * the commits the mails name (their ``From <sha>`` lines) are the pushed
       commits, in order;
-    * the message of each mail (``git mailinfo``) is the message of its
-      commit, white space aside;
+    * the message of each mail is the message of the mail ``git
+      format-patch`` writes for its commit, both read with ``git mailinfo``
+      and white space aside (so a message that mailinfo cuts, at a ``---``
+      line for example, is cut the same way on both sides);
     * the diff of each mail, applied in order from the tree of ``start``
       (``git apply --cached`` on an index of its own), gives the tree of its
       commit.
@@ -460,16 +463,25 @@ def series_problem(work: Path, start: str, head: str, mbox: bytes) -> str | None
             return "the reviewed series does not hold one mail for each pushed commit"
         index = {"GIT_INDEX_FILE": str(root / "index")}
         _git(work, "read-tree", start, env=index)
-        for sha, mail in zip(pushed, mails):
-            msg, patch = root / "msg", root / "patch"
-            info = _git(work, "mailinfo", "-b", "--encoding=UTF-8", str(msg), str(patch),
-                        input=mail.read_bytes(), check=False)
+        msg, patch = root / "msg", root / "patch"
+
+        def message(mail: bytes, diff: Path) -> bytes | None:
+            """The subject and message ``git mailinfo`` reads in ``mail``,
+            whose diff it writes to ``diff``."""
+            info = _git(work, "mailinfo", "-b", "--encoding=UTF-8", str(msg), str(diff),
+                        input=mail, check=False)
             if info.returncode:
-                return f"the mail of commit {sha[:12]} of the reviewed series cannot be read"
+                return None
             subject = b" ".join(line.split(b":", 1)[1] for line in info.stdout.splitlines()
                                 if line.startswith(b"Subject:"))
-            message = _git(work, "show", "-s", "--format=%B", sha).stdout
-            if _words(subject + b" " + msg.read_bytes()) != _words(message):
+            return _words(subject + b" " + msg.read_bytes())
+
+        for sha, mail in zip(pushed, mails):
+            own = _git(work, "format-patch", "--stdout", "--no-stat", "-1", sha).stdout
+            reviewed_message = message(mail.read_bytes(), patch)
+            if reviewed_message is None:
+                return f"the mail of commit {sha[:12]} of the reviewed series cannot be read"
+            if reviewed_message != message(own, root / "own"):
                 return (f"the message of commit {sha[:12]} is not the message of its mail in "
                         "the reviewed series")
             if patch.stat().st_size:
