@@ -1,0 +1,87 @@
+{
+  "collected_at": "2026-12-02T16:34:13.296454+00:00",
+  "contribution_id": "linka-cloud--d2vm/7",
+  "data": {
+    "comment_ids": [
+      4772712069,
+      4772724614,
+      4772735520,
+      4772741057,
+      4772749036
+    ],
+    "comments": [
+      {
+        "body": "Move `linux/riscv64` into its own `case` branch.",
+        "commit_id": "068aa1f71c92b3b772049f15632c1d768a5f47b0",
+        "id": 4772712069,
+        "intent": "repair",
+        "line": 62,
+        "path": "cmd/d2vm/flags.go",
+        "review_id": 6154810512,
+        "reviewer": "luhenry",
+        "url": "https://github.com/riseproject-upstreaming/d2vm/pull/2#discussion_r4772712069"
+      },
+      {
+        "body": "Remove that parameter. It's not tested e2e on arm64 so no need to add riscv64. Remove the `platform` parameter in https://github.com/riseproject-upstreaming/d2vm/pull/2/changes#diff-944291df2c9c06359d37cc8833d182d705c9e8c3108e7cfe132d61a06e9133ddR109 too.",
+        "commit_id": "068aa1f71c92b3b772049f15632c1d768a5f47b0",
+        "id": 4772724614,
+        "intent": "repair",
+        "line": 68,
+        "path": "e2e/e2e_test.go",
+        "review_id": 6154810512,
+        "reviewer": "luhenry",
+        "url": "https://github.com/riseproject-upstreaming/d2vm/pull/2#discussion_r4772724614"
+      },
+      {
+        "body": "Need to exclude `windows` and `macos` on `riscv64`.",
+        "commit_id": "068aa1f71c92b3b772049f15632c1d768a5f47b0",
+        "id": 4772735520,
+        "intent": "repair",
+        "line": 33,
+        "path": ".goreleaser.yaml",
+        "review_id": 6154810512,
+        "reviewer": "luhenry",
+        "url": "https://github.com/riseproject-upstreaming/d2vm/pull/2#discussion_r4772735520"
+      },
+      {
+        "body": "Remove that alongside https://github.com/riseproject-upstreaming/d2vm/pull/2/changes#r4772724614",
+        "commit_id": "068aa1f71c92b3b772049f15632c1d768a5f47b0",
+        "id": 4772741057,
+        "intent": "repair",
+        "line": 74,
+        "path": "Makefile",
+        "review_id": 6154810512,
+        "reviewer": "luhenry",
+        "url": "https://github.com/riseproject-upstreaming/d2vm/pull/2#discussion_r4772741057"
+      },
+      {
+        "body": "Remove that line, it's too much unnecessary information.",
+        "commit_id": "068aa1f71c92b3b772049f15632c1d768a5f47b0",
+        "id": 4772749036,
+        "intent": "repair",
+        "line": 39,
+        "path": "README.md",
+        "review_id": 6154810512,
+        "reviewer": "luhenry",
+        "url": "https://github.com/riseproject-upstreaming/d2vm/pull/2#discussion_r4772749036"
+      }
+    ],
+    "conversation_comment_ids": [],
+    "conversation_comments": [],
+    "inquiry_comment_ids": [],
+    "inquiry_comments": [],
+    "inquiry_conversation_comment_ids": [],
+    "inquiry_conversation_comments": [],
+    "review_ids": [],
+    "reviews": []
+  },
+  "digests": {
+    "head": "068aa1f71c92b3b772049f15632c1d768a5f47b0"
+  },
+  "evidence_id": "review-1478286411-2-4772749036",
+  "kind": "human_relay",
+  "limitations": [],
+  "policy_version": "2026-11-18.1-proposed",
+  "schema_version": 1,
+  "summary": "Move `linux/riscv64` into its own `case` branch.\n\nRemove that parameter. It's not tested e2e on arm64 so no need to add riscv64. Remove the `platform` parameter in https://github.com/riseproject-upstreaming/d2vm/pull/2/changes#diff-944291df2c9c06359d37cc8833d182d705c9e8c3108e7cfe132d61a06e9133ddR109 too.\n\nNeed to exclude `windows` and `macos` on `riscv64`.\n\nRemove that alongside https://github.com/riseproject-upstreaming/d2vm/pull/2/changes#r4772724614\n\nRemove that line, it's too much unnecessary information."
+}
