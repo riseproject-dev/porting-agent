@@ -1,0 +1,32 @@
+{
+  "collected_at": "2026-12-02T20:20:30.138647+00:00",
+  "contribution_id": "linka-cloud--d2vm/7",
+  "data": {
+    "base_sha": "7184ff1d93728355fd8c12d75e11ac4b1ef2c6f0",
+    "ci_evidence_id": "ci-1478286411-46955528926-1",
+    "head": "d4101f71632577e87446836a408c7aa87fcc5e45",
+    "met": [
+      "cli-reference-docs"
+    ],
+    "unmet": [
+      {
+        "description": "A feature change must be covered by the end-to-end tests in e2e/e2e_test.go, as the maintainer requires in review.",
+        "id": "e2e-coverage",
+        "paths": [
+          "e2e/e2e_test.go"
+        ]
+      }
+    ]
+  },
+  "digests": {
+    "head": "d4101f71632577e87446836a408c7aa87fcc5e45"
+  },
+  "evidence_id": "series-requirements-1478286411-d4101f716325",
+  "kind": "series_requirements",
+  "limitations": [
+    "A path changed only by a {debug} commit, or reverted later in the series, does not count."
+  ],
+  "policy_version": "2026-11-18.1-proposed",
+  "schema_version": 1,
+  "summary": "CI passed on the exact head, but the non-debug commits of the series do not change a path the plan's contribution guidelines require. Change a matching path in a non-debug commit for each requirement below, or report blocked with the reason it does not apply:\n- `e2e-coverage`: change `e2e/e2e_test.go`: A feature change must be covered by the end-to-end tests in e2e/e2e_test.go, as the maintainer requires in review."
+}
