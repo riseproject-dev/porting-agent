@@ -49,41 +49,20 @@ jobs:
     permissions:
       contents: read
     steps:
-      - name: Mint the control-token App token
+      - name: Mint the control App token
         uses: actions/create-github-app-token@64ab729a6294000f5aa4a4bc0b73d1f32bc45510 # v3.3.0
         id: control-token
-        # A failed mint is retried once, and made visible; the workflow
-        # token is never used in its place.
-        continue-on-error: true
+        # Minted once: a failed mint fails the job, and the workflow token is
+        # never used in its place.
         with:
           client-id: ${{ vars.RISEPROJECT_APP_CLIENT_ID }}
           private-key: ${{ secrets.RISEPROJECT_APP_PRIVATE_KEY }}
           owner: riseproject-dev
           repositories: porting-agent
           permission-issues: write
-      - name: Second attempt of Mint the control-token App token
-        if: steps.control-token.outcome == 'failure'
-        uses: actions/create-github-app-token@64ab729a6294000f5aa4a4bc0b73d1f32bc45510 # v3.3.0
-        id: control-token-retry
-        with:
-          client-id: ${{ vars.RISEPROJECT_APP_CLIENT_ID }}
-          private-key: ${{ secrets.RISEPROJECT_APP_PRIVATE_KEY }}
-          owner: riseproject-dev
-          repositories: porting-agent
-          permission-issues: write
-      - name: Report the App token mint for control-token
-        if: always() && steps.control-token.outcome == 'failure'
-        env:
-          RETRY: ${{ steps.control-token-retry.outcome }}
-        run: |
-          if [ "$RETRY" = success ]; then
-            echo "::warning title=App token::minting the control-token token failed once and the retry succeeded"
-          else
-            echo "::error title=App token::minting the control-token installation token of the control App failed twice; the step that needs it fails, and the workflow token is never used in its place"
-          fi
       - name: Acknowledge a visible upstreaming command
         env:
-          GH_TOKEN: ${{ steps.control-token.outputs.token || steps.control-token-retry.outputs.token }}
+          GH_TOKEN: ${{ steps.control-token.outputs.token }}
           COMMENT_ID: ${{ github.event.comment.id }}
           COMMENT_BODY: ${{ github.event.comment.body }}
         run: |
@@ -153,8 +132,10 @@ jobs:
             } >> "$GITHUB_STEP_SUMMARY"
           fi
           rm -f migrated.out
-      - name: Mint a control-repository token for the state commit
-        id: migration-token
+      # One token of the control App for the migration commit and the launch
+      # of the controller run that reads the migrated state.
+      - name: Mint the control App token
+        id: control-token
         if: steps.policy.outputs.read_only == 'false' && steps.migrate.outputs.migrated == 'true'
         uses: actions/create-github-app-token@64ab729a6294000f5aa4a4bc0b73d1f32bc45510 # v3.3.0
         # Minted once: a failed mint fails the job, and the workflow token is
@@ -165,11 +146,12 @@ jobs:
           owner: riseproject-dev
           repositories: porting-agent
           permission-contents: write
+          permission-actions: write
       - name: Publish the migration as one validated commit on main
         if: steps.policy.outputs.read_only == 'false' && steps.migrate.outputs.migrated == 'true'
         env:
-          GH_TOKEN: ${{ steps.migration-token.outputs.token }}
-          APP_SLUG: ${{ steps.migration-token.outputs.app-slug }}
+          GH_TOKEN: ${{ steps.control-token.outputs.token }}
+          APP_SLUG: ${{ steps.control-token.outputs.app-slug }}
         run: |
           set -euo pipefail
           scripts/git_identity.sh
@@ -179,23 +161,10 @@ jobs:
             | tee state-commit.out
           # state_commit prints a commit sha when it published.
           tail -n 1 state-commit.out | grep -Eqx '[0-9a-f]{40}'
-      - name: Mint a token that launches the controller
-        uses: actions/create-github-app-token@64ab729a6294000f5aa4a4bc0b73d1f32bc45510 # v3.3.0
-        if: steps.policy.outputs.read_only == 'false' && steps.migrate.outputs.migrated == 'true'
-        id: launch-token
-        # Minted once: a failed mint fails the job, and the workflow token is
-        # never used in its place.
-        with:
-          client-id: ${{ vars.RISEPROJECT_APP_CLIENT_ID }}
-          private-key: ${{ secrets.RISEPROJECT_APP_PRIVATE_KEY }}
-          owner: riseproject-dev
-          repositories: porting-agent
-          permission-contents: read
-          permission-actions: write
       - name: Launch the controller run that reads the migrated state
         if: steps.policy.outputs.read_only == 'false' && steps.migrate.outputs.migrated == 'true'
         env:
-          GH_TOKEN: ${{ steps.launch-token.outputs.token }}
+          GH_TOKEN: ${{ steps.control-token.outputs.token }}
         run: gh workflow run controller.yml --repo "$GITHUB_REPOSITORY" --ref main
 
   reconcile:
@@ -216,9 +185,7 @@ jobs:
       issues: read
     env:
       # The actor of the dispatches this workflow makes with the App token,
-      # which are not a human launching the controller. The App's
-      # token is minted only after the reconcile step, so its slug is not at
-      # hand there.
+      # which are not a human launching the controller.
       PORTING_APP_ACTOR: riseproject-dev[bot]
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -232,51 +199,28 @@ jobs:
       - name: Is the policy read-only?
         id: policy
         run: echo "read_only=$(jq -r .read_only policy.json)" >> "$GITHUB_OUTPUT"
-      # The controller's reads of GitHub (runs, artifacts, jobs, issues,
-      # commits) draw on the rate budget of this token, not
-      # on the repository's `GITHUB_TOKEN`, which every planner and worker run
-      # shares for its own reads. It carries the read permissions the job's
-      # `GITHUB_TOKEN` had and no write permission.
-      - name: Mint a read-only token for the controller's reads
-        id: read-token
+      # One token of the control App serves every step of the job: the reads
+      # of GitHub (runs, artifacts, jobs, issues, commits), the state commit,
+      # the projections onto the tracking issues and the launches. The reads
+      # draw on its rate budget, not on the repository's `GITHUB_TOKEN`, which
+      # every planner and worker run shares for its own reads. Under a
+      # `read_only` policy it carries only the read permissions the job's
+      # `GITHUB_TOKEN` has.
+      - name: Mint the control App token
+        id: control-token
         uses: actions/create-github-app-token@64ab729a6294000f5aa4a4bc0b73d1f32bc45510 # v3.3.0
-        # A failed mint is retried once, and made visible; the workflow
-        # token is never used in its place.
-        continue-on-error: true
+        # Minted once: a failed mint fails the job, and the workflow token is
+        # never used in its place.
         with:
           client-id: ${{ vars.RISEPROJECT_APP_CLIENT_ID }}
           private-key: ${{ secrets.RISEPROJECT_APP_PRIVATE_KEY }}
           owner: riseproject-dev
           repositories: porting-agent
-          permission-contents: read
-          permission-actions: read
-          permission-issues: read
+          permission-contents: ${{ steps.policy.outputs.read_only == 'false' && 'write' || 'read' }}
+          permission-actions: ${{ steps.policy.outputs.read_only == 'false' && 'write' || 'read' }}
+          permission-issues: ${{ steps.policy.outputs.read_only == 'false' && 'write' || 'read' }}
       # The HTTP cache of the reads (docs/state-machine/engine.md, "HTTP
       # cache"): the newest entry saved by an earlier run.
-      - name: Second attempt of Mint a read-only token for the controller's reads
-        id: read-token-retry
-        if: steps.read-token.outcome == 'failure'
-        uses: actions/create-github-app-token@64ab729a6294000f5aa4a4bc0b73d1f32bc45510 # v3.3.0
-        with:
-          client-id: ${{ vars.RISEPROJECT_APP_CLIENT_ID }}
-          private-key: ${{ secrets.RISEPROJECT_APP_PRIVATE_KEY }}
-          owner: riseproject-dev
-          repositories: porting-agent
-          permission-contents: read
-          permission-actions: read
-          permission-issues: read
-      # The HTTP cache of the reads (docs/state-machine/engine.md, "HTTP
-      # cache"): the newest entry saved by an earlier run.
-      - name: Report the App token mint for read-token
-        if: always() && steps.read-token.outcome == 'failure'
-        env:
-          RETRY: ${{ steps.read-token-retry.outcome }}
-        run: |
-          if [ "$RETRY" = success ]; then
-            echo "::warning title=App token::minting the read-token token failed once and the retry succeeded"
-          else
-            echo "::error title=App token::minting the read-token installation token of the control App failed twice; the step that needs it fails, and the workflow token is never used in its place"
-          fi
       - name: Restore the HTTP cache
         uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
         with:
@@ -285,7 +229,7 @@ jobs:
           restore-keys: porting-http-cache-
       - name: Collect verified planner and worker outcomes
         env:
-          GH_TOKEN: ${{ steps.read-token.outputs.token || steps.read-token-retry.outputs.token }}
+          GH_TOKEN: ${{ steps.control-token.outputs.token }}
         run: |
           set -euo pipefail
           mkdir -p publications
@@ -389,7 +333,7 @@ jobs:
           [ "$listed" = true ] || rm -f publications/.inventory publications/.listed-at
       - name: Observe the development PR runs still in flight
         env:
-          GH_TOKEN: ${{ steps.read-token.outputs.token || steps.read-token-retry.outputs.token }}
+          GH_TOKEN: ${{ steps.control-token.outputs.token }}
         run: |
           set -euo pipefail
           # Read before the receipts: a run that completes in between is seen
@@ -407,14 +351,14 @@ jobs:
           fi
       - name: Collect trusted development PR receipts
         env:
-          GH_TOKEN: ${{ steps.read-token.outputs.token || steps.read-token-retry.outputs.token }}
+          GH_TOKEN: ${{ steps.control-token.outputs.token }}
         run: |
           set -euo pipefail
           scripts/collect_receipts.sh porting-development-pr development-prs \
             --in-flight development-pr-runs.json .github/workflows/dev-pr.yml
       - name: Collect trusted CI rerun receipts
         env:
-          GH_TOKEN: ${{ steps.read-token.outputs.token || steps.read-token-retry.outputs.token }}
+          GH_TOKEN: ${{ steps.control-token.outputs.token }}
         run: |
           set -euo pipefail
           # The development PR workflow reruns CI in development, the
@@ -423,7 +367,7 @@ jobs:
             .github/workflows/dev-pr.yml .github/workflows/handoff.yml
       - name: Observe the handoff runs still in flight
         env:
-          GH_TOKEN: ${{ steps.read-token.outputs.token || steps.read-token-retry.outputs.token }}
+          GH_TOKEN: ${{ steps.control-token.outputs.token }}
         run: |
           set -euo pipefail
           # Read before the receipts: a run that completes in between is seen
@@ -440,14 +384,14 @@ jobs:
           fi
       - name: Collect trusted handoff receipts
         env:
-          GH_TOKEN: ${{ steps.read-token.outputs.token || steps.read-token-retry.outputs.token }}
+          GH_TOKEN: ${{ steps.control-token.outputs.token }}
         run: |
           set -euo pipefail
           scripts/collect_receipts.sh porting-handoff handoffs \
             --in-flight handoff-runs.json .github/workflows/handoff.yml
       - name: Reconcile deterministic state locally
         env:
-          GH_TOKEN: ${{ steps.read-token.outputs.token || steps.read-token-retry.outputs.token }}
+          GH_TOKEN: ${{ steps.control-token.outputs.token }}
           PORTING_HTTP_CACHE: ${{ runner.temp }}/porting-http-cache/http-cache.sqlite
           # The retention of the worker's publication artifact, as its
           # generated lock sets it, for the expiry of a submission rewrite.
@@ -487,45 +431,12 @@ jobs:
         run: |
           set -euo pipefail
           jq -r '(.task_recovery // [])[] | select(.held) | "::warning title=Held for a failure of the pipeline::\(.contribution): \(.alert)"' report.json
-      - name: Mint a control-repository token for the state commit
-        id: state-token
-        if: steps.policy.outputs.read_only == 'false'
-        uses: actions/create-github-app-token@64ab729a6294000f5aa4a4bc0b73d1f32bc45510 # v3.3.0
-        # A failed mint is retried once, and made visible; the workflow
-        # token is never used in its place.
-        continue-on-error: true
-        with:
-          client-id: ${{ vars.RISEPROJECT_APP_CLIENT_ID }}
-          private-key: ${{ secrets.RISEPROJECT_APP_PRIVATE_KEY }}
-          owner: riseproject-dev
-          repositories: porting-agent
-          permission-contents: write
-      - name: Second attempt of Mint a control-repository token for the state commit
-        id: state-token-retry
-        if: steps.policy.outputs.read_only == 'false' && steps.state-token.outcome == 'failure'
-        uses: actions/create-github-app-token@64ab729a6294000f5aa4a4bc0b73d1f32bc45510 # v3.3.0
-        with:
-          client-id: ${{ vars.RISEPROJECT_APP_CLIENT_ID }}
-          private-key: ${{ secrets.RISEPROJECT_APP_PRIVATE_KEY }}
-          owner: riseproject-dev
-          repositories: porting-agent
-          permission-contents: write
-      - name: Report the App token mint for state-token
-        if: always() && steps.state-token.outcome == 'failure'
-        env:
-          RETRY: ${{ steps.state-token-retry.outcome }}
-        run: |
-          if [ "$RETRY" = success ]; then
-            echo "::warning title=App token::minting the state-token token failed once and the retry succeeded"
-          else
-            echo "::error title=App token::minting the state-token installation token of the control App failed twice; the step that needs it fails, and the workflow token is never used in its place"
-          fi
       - name: Publish one validated state-only commit on main
         id: state-commit
         if: steps.policy.outputs.read_only == 'false'
         env:
-          GH_TOKEN: ${{ steps.state-token.outputs.token || steps.state-token-retry.outputs.token }}
-          APP_SLUG: ${{ steps.state-token.outputs.app-slug || steps.state-token-retry.outputs.app-slug }}
+          GH_TOKEN: ${{ steps.control-token.outputs.token }}
+          APP_SLUG: ${{ steps.control-token.outputs.app-slug }}
         run: |
           set -euo pipefail
           scripts/git_identity.sh
@@ -538,46 +449,11 @@ jobs:
           if tail -n 1 state-commit.out | grep -Eqx '[0-9a-f]{40}'; then
             echo "committed=true" >> "$GITHUB_OUTPUT"
           fi
-      - name: Mint the issue-token App token
-        uses: actions/create-github-app-token@64ab729a6294000f5aa4a4bc0b73d1f32bc45510 # v3.3.0
-        if: steps.policy.outputs.read_only == 'false'
-        id: issue-token
-        # A failed mint is retried once, and made visible; the workflow
-        # token is never used in its place.
-        continue-on-error: true
-        with:
-          client-id: ${{ vars.RISEPROJECT_APP_CLIENT_ID }}
-          private-key: ${{ secrets.RISEPROJECT_APP_PRIVATE_KEY }}
-          owner: riseproject-dev
-          repositories: porting-agent
-          permission-contents: read
-          permission-issues: write
-      - name: Second attempt of Mint the issue-token App token
-        uses: actions/create-github-app-token@64ab729a6294000f5aa4a4bc0b73d1f32bc45510 # v3.3.0
-        if: steps.policy.outputs.read_only == 'false' && steps.issue-token.outcome == 'failure'
-        id: issue-token-retry
-        with:
-          client-id: ${{ vars.RISEPROJECT_APP_CLIENT_ID }}
-          private-key: ${{ secrets.RISEPROJECT_APP_PRIVATE_KEY }}
-          owner: riseproject-dev
-          repositories: porting-agent
-          permission-contents: read
-          permission-issues: write
-      - name: Report the App token mint for issue-token
-        if: always() && steps.issue-token.outcome == 'failure'
-        env:
-          RETRY: ${{ steps.issue-token-retry.outcome }}
-        run: |
-          if [ "$RETRY" = success ]; then
-            echo "::warning title=App token::minting the issue-token token failed once and the retry succeeded"
-          else
-            echo "::error title=App token::minting the issue-token installation token of the control App failed twice; the step that needs it fails, and the workflow token is never used in its place"
-          fi
       - name: Publish comments for recovered verified planning runs
         if: steps.policy.outputs.read_only == 'false'
         continue-on-error: true
         env:
-          GH_TOKEN: ${{ steps.issue-token.outputs.token || steps.issue-token-retry.outputs.token }}
+          GH_TOKEN: ${{ steps.control-token.outputs.token }}
           PORTING_COMMENT_AUTHOR: riseproject-dev[bot]
           PORTING_PLAN_RECOVERY: '1'
         run: |
@@ -599,13 +475,13 @@ jobs:
         if: steps.policy.outputs.read_only == 'false'
         continue-on-error: true
         env:
-          GH_TOKEN: ${{ steps.issue-token.outputs.token || steps.issue-token-retry.outputs.token }}
+          GH_TOKEN: ${{ steps.control-token.outputs.token }}
         run: uv run --locked python -m command_reactions --out command-reactions/receipts.json
       - name: Append lifecycle entries to tracking issues
         if: steps.policy.outputs.read_only == 'false'
         continue-on-error: true
         env:
-          GH_TOKEN: ${{ steps.issue-token.outputs.token || steps.issue-token-retry.outputs.token }}
+          GH_TOKEN: ${{ steps.control-token.outputs.token }}
           RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
         run: >-
           uv run --locked python -m status_ledger --report report.json --run-url "$RUN_URL"
@@ -614,49 +490,14 @@ jobs:
         if: steps.policy.outputs.read_only == 'false'
         continue-on-error: true
         env:
-          GH_TOKEN: ${{ steps.issue-token.outputs.token || steps.issue-token-retry.outputs.token }}
+          GH_TOKEN: ${{ steps.control-token.outputs.token }}
         run: uv run --locked python -m issue_status --out issue-status/receipts.json
       - name: Explain rejected commands on their tracking issues
         if: steps.policy.outputs.read_only == 'false'
         continue-on-error: true
         env:
-          GH_TOKEN: ${{ steps.issue-token.outputs.token || steps.issue-token-retry.outputs.token }}
+          GH_TOKEN: ${{ steps.control-token.outputs.token }}
         run: uv run --locked python -m command_feedback --out command-feedback/receipts.json
-      - name: Mint the dispatch-token App token
-        uses: actions/create-github-app-token@64ab729a6294000f5aa4a4bc0b73d1f32bc45510 # v3.3.0
-        if: steps.policy.outputs.read_only == 'false'
-        id: dispatch-token
-        # A failed mint is retried once, and made visible; the workflow
-        # token is never used in its place.
-        continue-on-error: true
-        with:
-          client-id: ${{ vars.RISEPROJECT_APP_CLIENT_ID }}
-          private-key: ${{ secrets.RISEPROJECT_APP_PRIVATE_KEY }}
-          owner: riseproject-dev
-          repositories: porting-agent
-          permission-contents: read
-          permission-actions: write
-      - name: Second attempt of Mint the dispatch-token App token
-        uses: actions/create-github-app-token@64ab729a6294000f5aa4a4bc0b73d1f32bc45510 # v3.3.0
-        if: steps.policy.outputs.read_only == 'false' && steps.dispatch-token.outcome == 'failure'
-        id: dispatch-token-retry
-        with:
-          client-id: ${{ vars.RISEPROJECT_APP_CLIENT_ID }}
-          private-key: ${{ secrets.RISEPROJECT_APP_PRIVATE_KEY }}
-          owner: riseproject-dev
-          repositories: porting-agent
-          permission-contents: read
-          permission-actions: write
-      - name: Report the App token mint for dispatch-token
-        if: always() && steps.dispatch-token.outcome == 'failure'
-        env:
-          RETRY: ${{ steps.dispatch-token-retry.outcome }}
-        run: |
-          if [ "$RETRY" = success ]; then
-            echo "::warning title=App token::minting the dispatch-token token failed once and the retry succeeded"
-          else
-            echo "::error title=App token::minting the dispatch-token installation token of the control App failed twice; the step that needs it fails, and the workflow token is never used in its place"
-          fi
       - name: Launch the planner and worker runs of the committed tasks
         # One run per task, after the state commit that records the task
         # file and the launch (`active_task.launched_at`): a run reads its
@@ -666,7 +507,7 @@ jobs:
           steps.policy.outputs.read_only == 'false' &&
           steps.state-commit.outputs.committed == 'true'
         env:
-          GH_TOKEN: ${{ steps.dispatch-token.outputs.token || steps.dispatch-token-retry.outputs.token }}
+          GH_TOKEN: ${{ steps.control-token.outputs.token }}
         run: |
           set -euo pipefail
           failed=0
@@ -685,7 +526,7 @@ jobs:
       - name: Launch durable development PR operations
         if: steps.policy.outputs.read_only == 'false'
         env:
-          GH_TOKEN: ${{ steps.dispatch-token.outputs.token || steps.dispatch-token-retry.outputs.token }}
+          GH_TOKEN: ${{ steps.control-token.outputs.token }}
         run: |
           set -euo pipefail
           jq -r '.dev_pr_requests[] | "\(.operation_id) \(.fork)"' report.json | while read -r operation fork; do
@@ -695,7 +536,7 @@ jobs:
       - name: Launch durable handoff operations
         if: steps.policy.outputs.read_only == 'false'
         env:
-          GH_TOKEN: ${{ steps.dispatch-token.outputs.token || steps.dispatch-token-retry.outputs.token }}
+          GH_TOKEN: ${{ steps.control-token.outputs.token }}
         run: |
           set -euo pipefail
           jq -r '.handoff_requests[] | "\(.operation_id) \(.fork)"' report.json | while read -r operation fork; do
@@ -712,7 +553,7 @@ jobs:
           steps.policy.outputs.read_only == 'false' &&
           steps.state-commit.outputs.committed == 'true'
         env:
-          GH_TOKEN: ${{ steps.dispatch-token.outputs.token || steps.dispatch-token-retry.outputs.token }}
+          GH_TOKEN: ${{ steps.control-token.outputs.token }}
         run: gh workflow run controller.yml --repo "$GITHUB_REPOSITORY" --ref main
       - uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7.0.1
         if: always()
