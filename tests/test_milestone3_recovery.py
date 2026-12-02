@@ -111,10 +111,10 @@ class TestTrustedPublicationWorkflow(unittest.TestCase):
         reconcile = self.controller["jobs"]["reconcile"]
         self.assertEqual(reconcile["environment"], "state")
         steps = reconcile["steps"]
-        token = next(step for step in steps if step.get("id") == "state-token")
+        token = next(step for step in steps if step.get("id") == "control-token")
         self.assertEqual(token["with"]["repositories"], "porting-agent")
-        self.assertEqual(token["with"]["permission-contents"], "write")
-        self.assertNotIn("permission-actions", token["with"])
+        self.assertEqual(token["with"]["permission-contents"],
+                         "${{ steps.policy.outputs.read_only == 'false' && 'write' || 'read' }}")
         publish = next(
             step
             for step in steps

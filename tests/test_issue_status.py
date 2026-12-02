@@ -414,13 +414,13 @@ class TestDeclarations(unittest.TestCase):
         self.assertTrue(any("upstreaming-parked differs" in p
                             for p in audit_repository_settings.label_problems(settings)))
 
-    def test_the_controller_sets_statuses_with_the_issue_token(self):
+    def test_the_controller_sets_statuses_with_the_control_token(self):
         import yaml
         controller_yml = yaml.safe_load((ROOT / ".github/workflows/controller.yml").read_text())
         step = next(s for s in controller_yml["jobs"]["reconcile"]["steps"]
                     if s.get("name") == "Set the status and labels of the tracking issues")
         self.assertEqual(step["env"]["GH_TOKEN"],
-                         "${{ steps.issue-token.outputs.token || steps.issue-token-retry.outputs.token }}")
+                         "${{ steps.control-token.outputs.token }}")
         self.assertTrue(step["continue-on-error"])
         self.assertIn("python -m issue_status", step["run"])
         self.assertNotIn("github.token", json.dumps(step))
