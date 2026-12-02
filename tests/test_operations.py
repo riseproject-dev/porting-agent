@@ -870,6 +870,42 @@ class TestOperationIdentity(unittest.TestCase):
         self.assertEqual(original["reason_ids"], [f"ci-bootstrap-event-v2:{SHA_A}"])
 
 
+class TestSilentPushedHead(unittest.TestCase):
+    """A head pushed to a development PR that was not created at it gets one
+    CI bootstrap when GitHub started no workflow run for it."""
+
+    def run_tick(self, rec, ops, *, silent, minutes):
+        i = inputs(T + timedelta(minutes=minutes))
+        if silent:
+            i.ci_silent_heads = {rec["contribution_id"]: rec["fork"]["head_sha"]}
+        return controller.tick(contributions={"c": copy.deepcopy(rec)},
+                               operations=copy.deepcopy(ops), consumed={}, projects={},
+                               policy=POLICY, inputs=i)
+
+    def world(self):
+        rec = contribution(activity="waiting_ci", updated_at=NOW)
+        created = operation("confirmed", kind="dev_pr_create")
+        created["target"]["expected_head"] = SHA_C
+        return rec, {created["operation_id"]: created}
+
+    def test_a_silent_pushed_head_is_bootstrapped_once_after_the_wait(self):
+        rec, ops = self.world()
+        self.assertEqual(staged(self.run_tick(rec, ops, silent=False, minutes=60), "operations"),
+                         [])
+        early = controller.CI_BOOTSTRAP_MINUTES - 1
+        self.assertEqual(staged(self.run_tick(rec, ops, silent=True, minutes=early),
+                                "operations"), [])
+        result = self.run_tick(rec, ops, silent=True, minutes=controller.CI_BOOTSTRAP_MINUTES)
+        [planned] = staged(result, "operations")
+        self.assertEqual(planned["kind"], "dev_pr_update")
+        self.assertEqual(planned["reason_ids"], [f"ci-bootstrap-event-v2:{SHA_A}"])
+        self.assertEqual(planned["target"]["expected_head"], SHA_A)
+        # Confirmed, it is never planned again for the head.
+        ops[planned["operation_id"]] = dict(planned, status="confirmed")
+        self.assertEqual(staged(self.run_tick(rec, ops, silent=True, minutes=600),
+                                "operations"), [])
+
+
 class TestBranchDiscovery(unittest.TestCase):
     def observe(self, op, head):
         from unittest import mock

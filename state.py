@@ -931,6 +931,60 @@ def migrate_release_resume(record: dict, *, now: str) -> tuple[dict, dict]:
 
 
 # --------------------------------------------------------------------------
+# CI that never started on a pushed head
+#
+# GitHub does not always start a `pull_request` run for the push of a new
+# head to a development PR. The controller now bootstraps CI on such a head
+# (closing and reopening the PR) once no workflow run showed for it after
+# ``controller.CI_BOOTSTRAP_MINUTES``. Before that, the contribution waited
+# ``lifecycle.HEAD_CI_START_HOURS`` and asked a human (`head_ci_missing`). The
+# record migration returns a contribution asked before
+# ``engine.CI_BOOTSTRAP_CUTOFF`` to `development.waiting_ci` with the action
+# cleared, at the same revision, so the bootstrap runs; CI that still does not
+# start asks again.
+
+CI_WAIT_MIGRATION = "ci-bootstrap-pushed-head"
+CI_WAIT_MIGRATED = "record_ci_wait_resumed"
+
+
+def needs_ci_wait_resume(record: Any) -> bool:
+    """Whether a record waits in `development.waiting_human` with the pending
+    action `head_ci_missing` requested before ``engine.CI_BOOTSTRAP_CUTOFF``."""
+    if not isinstance(record, dict) or engine.state_key(record) != "development.waiting_human":
+        return False
+    pending = record.get("pending_human_action") or {}
+    if pending.get("kind") != lifecycle.HEAD_CI_MISSING_ACTION:
+        return False
+    try:
+        return datetime.fromisoformat(str(pending.get("requested_at"))) \
+            < datetime.fromisoformat(engine.CI_BOOTSTRAP_CUTOFF)
+    except ValueError:
+        return False
+
+
+def migrate_ci_wait_resume(record: dict, *, now: str) -> tuple[dict, dict]:
+    """The record back in `development.waiting_ci` with no pending action, and
+    its event. Raises ``StateError`` when the record does not wait for CI on
+    its head, or when the result violates the schema or the table."""
+    if not needs_ci_wait_resume(record):
+        raise StateError("the record needs no CI wait migration")
+    new = engine.ci_wait_resumed(record)
+    new["updated_at"] = now
+    errors = schemas.errors("contribution", new)
+    if errors:
+        raise StateError("no reviewed CI wait migration for this record: " + "; ".join(errors[:5]))
+    problem = engine.state_problem(new)
+    if problem:
+        raise StateError(f"no reviewed CI wait migration for this record: {problem}")
+    event = lifecycle._event(record, new, CI_WAIT_MIGRATED, "migration", CI_WAIT_MIGRATION, now, False)
+    event["details"] = {"from_state": engine.state_key(record), "to_state": engine.state_key(new),
+                        "pending_human_action": record["pending_human_action"]["kind"],
+                        "head": (record.get("fork") or {}).get("head_sha")}
+    schemas.validate("event", event)
+    return new, event
+
+
+# --------------------------------------------------------------------------
 # One fork per upstream, on `riscv64-dev`
 #
 # While forks were shared, a contribution developed on a branch of its own
@@ -1115,6 +1169,12 @@ def _pending_record_migrations(root: Path, policy: dict, *, now: str | None = No
                     raise StateError("; ".join(errors[:5]))
             if needs_release_resume(current):
                 current, event = migrate_release_resume(current, now=stamp)
+                pending = [entry for entry in pending
+                           if not (entry[0] == rel and entry[1] == "contributions")]
+                pending.append((rel, "contributions", current))
+                pending.append(("", "events", event))
+            if needs_ci_wait_resume(current):
+                current, event = migrate_ci_wait_resume(current, now=stamp)
                 pending = [entry for entry in pending
                            if not (entry[0] == rel and entry[1] == "contributions")]
                 pending.append((rel, "contributions", current))

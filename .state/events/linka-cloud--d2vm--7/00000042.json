@@ -1,0 +1,44 @@
+{
+  "at": "2026-12-02T19:09:25.439744+00:00",
+  "cause": {
+    "id": "ci-silent-d4101f716325-r9",
+    "type": "observation"
+  },
+  "contribution_id": "linka-cloud--d2vm/7",
+  "details": {
+    "base_ref": "main",
+    "from_state": "development.waiting_ci",
+    "head": "d4101f71632577e87446836a408c7aa87fcc5e45",
+    "problems": [
+      "no workflow run for this head"
+    ],
+    "silent_hours": 2,
+    "to_state": "development.waiting_human",
+    "verb": "require_head_ci",
+    "workflows": [
+      {
+        "path": ".github/workflows/ci.yaml",
+        "state": "active"
+      },
+      {
+        "path": ".github/workflows/docs.yaml",
+        "state": "active",
+        "trigger": "no pull_request trigger"
+      }
+    ]
+  },
+  "from": {
+    "activity": "waiting_ci"
+  },
+  "kind": "require_head_ci",
+  "revision_bumped": false,
+  "run": {
+    "attempt": 1,
+    "id": 46947786497
+  },
+  "schema_version": 1,
+  "sequence": 42,
+  "to": {
+    "activity": "waiting_human"
+  }
+}

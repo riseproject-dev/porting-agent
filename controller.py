@@ -91,6 +91,10 @@ class Inputs:
     # The head each pushed Result names whose fold waits for its development
     # PR, read on the branch by this tick, by contribution.
     pushed_heads: dict[str, str] = field(default_factory=dict)
+    # The recorded head of a development PR for which the observation of this
+    # tick found no workflow run, by contribution (``observe_ci``): its CI is
+    # bootstrapped once after ``CI_BOOTSTRAP_MINUTES``.
+    ci_silent_heads: dict[str, str] = field(default_factory=dict)
 
 
 @dataclass
@@ -141,6 +145,10 @@ def _actionable(c: dict) -> str | None:
 # whose run ends without a usable Result is recovered by
 # `allocate_task_retry` and `exhaust_recovery`.
 TASK_DEADLINE_HOURS = 18
+# The minutes a development PR head may show no workflow run before its CI
+# is bootstrapped (closing and reopening the PR, `dev_pr_update`), once per
+# head; `observe_ci` asks a human after `lifecycle.HEAD_CI_START_HOURS`.
+CI_BOOTSTRAP_MINUTES = 20
 
 PRIORITY = {"upstream_revision": 0, "submission_rewrite": 0,
             "development_repair": 1,
@@ -1074,8 +1082,13 @@ def tick(*, contributions: dict[str, dict], operations: dict[str, dict], consume
                                   and op["status"] == "confirmed"
                                   and op["target"].get("expected_head") == fork.get("head_sha")
                                   for op in operations.values())
-            if not created_at_head:
-                continue  # later patch pushes already emit pull_request:synchronize
+            # A later push emits pull_request:synchronize, but GitHub does not
+            # always start a run for it: a head with no workflow run after
+            # CI_BOOTSTRAP_MINUTES is bootstrapped too, once.
+            silent = inputs.ci_silent_heads.get(cid) == fork.get("head_sha") \
+                and _waited(c, now, CI_BOOTSTRAP_MINUTES)
+            if not created_at_head and not silent:
+                continue
             reason = f"ci-bootstrap-event-v2:{fork['head_sha']}"
             prior = [op for op in operations.values() if op["contribution_id"] == cid \
                      and op["kind"] == "dev_pr_update" and reason in op["reason_ids"] \
@@ -1744,6 +1757,14 @@ MAX_REPLANS = 20
 
 # Why a launched operation of a paused contribution is held.
 PAUSED_HOLD = "the contribution is paused: the receipt of the launched operation is still awaited"
+
+
+def _waited(record: dict, now: str, minutes: int) -> bool:
+    """Whether ``minutes`` have passed since the record last changed."""
+    since = record.get("updated_at")
+    if not isinstance(since, str):
+        return False
+    return datetime.fromisoformat(now) - datetime.fromisoformat(since) >= timedelta(minutes=minutes)
 
 
 def _hold(res: TickResult, cid: str, oid: str, why: str) -> None:

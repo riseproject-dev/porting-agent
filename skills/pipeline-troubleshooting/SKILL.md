@@ -53,7 +53,8 @@ This session's GitHub API reaches only `riseproject-dev/porting-agent`. For fork
 - **CI never starts on a development PR.** `report.json` shows `ci.state: missing` with "no workflow run for this head". Causes:
   - the project's `pull_request.branches` filter does not match the PR base (the PR must go from `riscv64-dev` into the upstream base branch name);
   - the fork workflow was disabled by the safety check (`disabled_workflows` in the dev PR receipt; rule in `provisioning.workflow_problem`: writing jobs must be gated to tags, release, or a `workflow_dispatch`/boolean-false input).
-  The controller asks a human after `HEAD_CI_START_HOURS` (2h).
+  - GitHub started no `pull_request` run for a push (workflow active and matching): the controller bootstraps CI once per head (close/reopen, `dev_pr_update`) after `CI_BOOTSTRAP_MINUTES` (`ci_silent_head` in the observation).
+  The controller asks a human after `HEAD_CI_START_HOURS` (2h); the `require_head_ci` event lists the fork workflows with their Actions state.
 - **CI `missing` with all jobs green** means a recorded contract names a job pattern no job matches; with no contract every executed job must pass.
 - **Planner or worker Result rejected in `safe_outputs`.** Read the failed step log. A failure of "Resolve the task of the run for the completeness gate" is a pipeline failure (`pipeline_failure.SAFE_OUTPUTS_STEPS`). `plan_gate` errors name the check. Nothing staged means no upload, and `record`/`publish` are skipped unless `upload_artifact_count` is `1`.
 - **Worker ends without a Result after finishing its work.** The agent log shows every `safeoutputs` call failing with `fetch failed`, and the gateway stop step says `Gateway process ... is not running`: the gateway container was killed, typically by an agent Docker sweep. The `docker` shim of `pi-scrubbed` refuses to stop containers running when Pi started; the controller recovers the task (`task_recovery`, `allocate_task_retry`).

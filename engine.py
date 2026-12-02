@@ -2616,6 +2616,24 @@ def release_observation_resumed(record: dict) -> dict:
     return new
 
 
+# The time before which a contribution asked a human for CI that never started
+# on its head (`head_ci_missing`) without the CI bootstrap of a pushed head
+# (``controller.CI_BOOTSTRAP_MINUTES``): the deploy of that bootstrap plus a
+# few hours. Never moved.
+CI_BOOTSTRAP_CUTOFF = "2026-12-02T23:00:00+00:00"
+
+
+def ci_wait_resumed(record: dict) -> dict:
+    """``record`` back in `development.waiting_ci` with no pending action: the
+    record migration of a contribution that asked a human for CI on its head
+    before the CI bootstrap of a pushed head existed
+    (`state.migrate_ci_wait_resume`). Nothing else changes; the caller checks
+    the invariants of the result."""
+    new = copy.deepcopy(record)
+    new.update(activity="waiting_ci", pending_human_action=None)
+    return new
+
+
 # --------------------------------------------------------------------------
 # Writes beside a row
 #

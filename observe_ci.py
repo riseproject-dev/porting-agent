@@ -847,8 +847,15 @@ def _observe_development(api: collect.Api, obs: Observation, entry: dict, rec: d
             case engine.Bug(refused):
                 raise engine.TransitionRefused(refused, ("observe_ci", "_observe_development"))
         return
-    if verdict.state == "missing" and ev is None and not ops and cur["fork"].get("pr_number") \
-            and not any(r["head_sha"] == head for r in snap.runs) and ci_silent(cur, now):
+    silent = verdict.state == "missing" and ev is None and not ops \
+        and bool(cur["fork"].get("pr_number")) and not any(r["head_sha"] == head for r in snap.runs)
+    if silent and not ci_silent(cur, now):
+        # No workflow run exists for the head yet: the controller bootstraps
+        # CI on the development PR once for the head when the silence lasts
+        # (``controller.CI_BOOTSTRAP_MINUTES``), before a human is asked.
+        entry["ci_silent_head"] = head
+        return
+    if silent:
         # No workflow run exists for the head long after its development PR
         # showed it: a disabled workflow, or a trigger filter that skips the
         # PR's base, keeps CI from starting, so a human is asked.
