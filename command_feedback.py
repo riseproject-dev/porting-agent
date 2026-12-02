@@ -46,6 +46,10 @@ MOVED = {
        if verb == "resume"},
     commands.MOVED_FIELDS[("resolve-operation", "evidence")]: "resolve-operation",
 }
+# A well-formed command no row of the current state takes (`engine.not_applicable`):
+# posting it again changes nothing until the contribution reaches a state that
+# takes it, so the reply never offers it again as the form to post.
+NOT_APPLICABLE = re.compile(r"`/upstreaming [a-z][a-z-]*` does not apply in `[a-z_.]+`")
 
 
 def _verb(body: str, receipt: dict) -> str:
@@ -94,6 +98,10 @@ def render(receipt: dict, original: dict) -> str:
     if reason in engine.HELD_COMMANDS.values():
         return reply("nothing changed: the command is well-formed, and no other form of it is "
                      "accepted.", "Nothing to do.")
+    if reason not in MOVED and NOT_APPLICABLE.match(reason):
+        return reply("this command does not apply now, and nothing changed.",
+                     "Do not post it again yet: it is accepted only in the states named in the "
+                     "reason. The latest status entry on this issue says what to do now.")
     template = TEMPLATES.get(MOVED.get(reason) or REPLACEMENTS.get(verb, verb))
     if template:
         head = re.search(r"(?:^|\s)head=([0-9a-f]{40})(?:\s|$)", body)

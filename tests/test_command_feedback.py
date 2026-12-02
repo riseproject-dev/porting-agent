@@ -71,6 +71,19 @@ class TestCommandFeedback(unittest.TestCase):
         self.assertIn("```text\n/upstreaming refresh revision=3 class=configuration_integration",
                       body)
 
+    def test_a_command_of_another_state_is_not_offered_again(self):
+        import engine
+        reason = engine.not_applicable("submit-upstream", "development.waiting_human")
+        receipt = {"comment_id": 42, "actor": {"login": "luhenry"}, "verb": "submit-upstream",
+                   "reason": reason, "revision": 14}
+        text = "/upstreaming submit-upstream revision=14 head=" + "a" * 40
+        body = command_feedback.render(receipt, {"body": text, "user": {"login": "luhenry"}})
+        self.assertIn("this command does not apply now, and nothing changed.", body)
+        self.assertIn("**Your action:** Do not post it again yet", body)
+        self.assertIn("`handoff.awaiting_submission`", body)
+        self.assertNotIn("in this form", body)
+        self.assertNotIn("```text", body)
+
     def test_a_resume_of_an_ended_contribution_changes_nothing(self):
         import commands
         receipt = {"comment_id": 42, "actor": {"login": "luhenry"}, "verb": "resume",
