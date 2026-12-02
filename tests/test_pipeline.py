@@ -295,13 +295,13 @@ class TestPushResults(unittest.TestCase):
         self.assertEqual(self.final(t)["active_task"]["task"], "development_patch")
         self.assertEqual(self.final(t)["budget"]["no_progress_streak"], 1)
         self.assertEqual(self.final(t)["revision"], self.rec["revision"] + 1)
-        # Stale: `replan_development` returns to `development.fix_needed` at
+        # Stale: `discard_stale_patch` returns to `development.fix_needed` at
         # a new revision without charging `no_progress`; the next task is
         # requested for the new revision.
         stale = dict(rej, failure_class="stale", publication_artifact_id=10)
         t = self.tick(self.rec, [stale])
         events = [e for k, e in t.staged if k == "events"]
-        self.assertEqual([e["kind"] for e in events], ["replan_development", "request_patch"])
+        self.assertEqual([e["kind"] for e in events], ["discard_stale_patch", "request_patch"])
         self.assertEqual(events[0]["to"]["activity"], "fix_needed")
         self.assertEqual(self.final(t)["budget"]["no_progress_streak"], 0)
         self.assertEqual(self.final(t)["revision"], self.rec["revision"] + 1)

@@ -154,7 +154,6 @@ def new_contribution(*, contribution_id: str, project_id: str, issue: dict, upst
         "owners": {"primary": None, "backup": None, "submitter": None, "handoff_reviewer": None},
         "admission_class": None,
         "admission_override": None,
-        "automatic_refresh_used": False,
         "distributions": distributions,
         "upstream": {"repository_id": None, "full_name": upstream, "base_ref": base_ref,
                      "base_sha": None},
@@ -283,6 +282,8 @@ HISTORIC_NAMES: dict[str, str] = {
     "record_publish_success": "record_pushed_patch",
     "record_revision_publish_success": "record_pushed_revision",
     "return_for_series_requirements": "return_for_feedback",
+    # The row requests a new patch task and plans nothing (2026-12-02).
+    "replan_development": "discard_stale_patch",
     **TASK_RENAME_NAMES,
 }
 
@@ -605,17 +606,6 @@ UPSTREAM_UNAVAILABLE = "upstream_unavailable"
 # the recorded base commit.
 BASE_RENAMED_IN_PR = ("the upstream renamed the base branch, the open upstream PR now targets "
                       "the new name, and the new name's history contains the recorded base commit")
-# A stop is stale when it lasted longer than ``refresh.stale_after_days``,
-# counted from the older of ``paused_at`` and
-# ``pending_human_action.requested_at``. ``resume_stale`` requires it; every
-# other resume from the same states requires the complement, so exactly one
-# of them applies.
-STALE = "stopped for longer than `refresh.stale_after_days` days"
-NOT_STALE = "stopped for at most `refresh.stale_after_days` days"
-FLAG_NOT_STALE = ("stopped for at most `refresh.stale_after_days` days, or the phase is not "
-                  "provisioning or development")
-STALE_PHASES = ("provisioning", "development")
-STALE_KEY = "refresh.stale_after_days"
 REMINDER_KEY = "human_sla_business_days.reminder"
 REMINDER_KINDS = ("gate", "human_wait", "locked")
 INFRASTRUCTURE_KEY = "retries.infrastructure_per_head_failure"
@@ -788,8 +778,6 @@ NO_PROGRESS_REMAINS = "no_progress remains"
 REPAIR_BUDGETS_REMAIN = "repair_attempts_cluster and no_progress remain"
 REPAIR_BUDGET_EXHAUSTED = ("no_progress is exhausted, or repair_attempts_cluster is exhausted "
                            "and a failing CI job is recorded for the head")
-REFRESH_UNUSED = "the automatic refresh is unused in this generation"
-REFRESH_USED = "the automatic refresh is used in this generation"
 REVISION_BUDGETS_REMAIN = "repair_attempts_cluster, no_progress, and task_total remain"
 REVIEW_REVISION_BUDGETS_REMAIN = "no_progress and task_total remain"
 # The guard of `require_provisioning_intervention`: the exhaustion form is not
@@ -872,7 +860,6 @@ EXCLUSIVE_GUARDS: tuple[tuple[tuple[str, ...], tuple[str, ...]], ...] = (
     ((NO_FAILING_JOB,), (FAILING_JOB,)),
     ((NO_FAILING_JOB, NO_PROGRESS_REMAINS), (REPAIR_BUDGET_EXHAUSTED,)),
     ((REPAIR_BUDGETS_REMAIN,), (REPAIR_BUDGET_EXHAUSTED,)),
-    ((REFRESH_UNUSED,), (REFRESH_USED,)),
     ((REVISION_BUDGETS_REMAIN,), (REVISION_BUDGET_EXHAUSTED,)),
     ((NO_FAILING_JOB, REVIEW_REVISION_BUDGETS_REMAIN), (REVISION_BUDGET_EXHAUSTED,)),
     ((CANDIDATE_FAILED,), (CANDIDATE_NOT_FAILED,)),
@@ -1205,13 +1192,12 @@ LIFECYCLE: dict[str, State] = {
     "provisioning.waiting_human": State(
         "human_wait", False, False,
         "Provisioning cannot continue safely; a human corrects the prerequisite and resumes, "
-        "or parks. While the planned operation of exhausted launches is open, `park` and a "
-        "resume after `refresh.stale_after_days` days first need it closed with "
-        "`/upstreaming resolve-operation`.",
+        "or parks. While the planned operation of exhausted launches is open, `park` first "
+        "needs it closed with `/upstreaming resolve-operation`.",
         transitions={
             ("resume_provisioning", "provisioning.idle"): Transition(
                 _C, RESUME,
-                (EXACT_REVISION, "the prerequisite is corrected", NOT_STALE),
+                (EXACT_REVISION, "the prerequisite is corrected"),
                 _resume_restarting("operation_launch", "source_reads"),
                 description=_RESTART_NOTE + " The authorized `/upstreaming resume` is the "
                             "statement that the prerequisite is corrected: the controller "
@@ -1277,7 +1263,7 @@ LIFECYCLE: dict[str, State] = {
                 (CLARIFICATION_NEEDED,),
                 _E(task="clear", sets=("pending_human_action=answer_question",)),
                 description=_CLARIFICATION_NOTE),
-            ("replan_development", "development.fix_needed"): Transition(
+            ("discard_stale_patch", "development.fix_needed"): Transition(
                 _R, None,
                 ("the proposal no longer applies to the fork head",),
                 _E(revision="bump", task="clear"),
@@ -1416,24 +1402,19 @@ LIFECYCLE: dict[str, State] = {
                 _E(task="allocate", sets=(TASK_FEEDBACK,)),
                 ("repair_attempts_cluster", "task_total"),
                 "Charges `repair_attempts_cluster` for the failing CI job." + _FEEDBACK_NOTE),
-            ("refresh_on_exhaustion", "queued.idle"): Transition(
+            ("exhaust_repair_attempts", "development.waiting_human"): Transition(
                 _K, None,
-                (REPAIR_BUDGET_EXHAUSTED, TASK_TOTAL_REMAINS, REFRESH_UNUSED, NOT_PAUSED,
-                 "no open operation"),
-                _E(revision="bump", sets=("refresh", "automatic_refresh_used"),
-                  clears=(*_REFRESH_EFFECTS.clears, "budget.clusters",
-                          "budget.no_progress_streak")),
-                description="One automatic refresh per generation: complete planning runs "
-                            "again on the existing fork. The per-job and no-progress counters "
-                            "start again; `task_total` does not.",
-                exhausts=("repair_attempts_cluster", "no_progress")),
-            ("exhaust_repair_attempts", "parked.idle"): Transition(
-                _K, None,
-                (REPAIR_BUDGET_EXHAUSTED, TASK_TOTAL_REMAINS, REFRESH_USED, "no open operation"),
-                _E(task="clear", sets=("parked_reason", "previous_phase")),
-                description="Parks for `repair_attempts_cluster` and `no_progress` only, after "
-                            "`refresh_on_exhaustion` is used. Exhaustion of `task_total` takes "
-                            "`exhaust_task_total` first.",
+                (REPAIR_BUDGET_EXHAUSTED, TASK_TOTAL_REMAINS, "no open operation"),
+                _E(sets=("pending_human_action=repair_budget_exhausted", PENDING_COUNTER)),
+                description="Waits for a human for `repair_attempts_cluster` and `no_progress` "
+                            "only; exhaustion of `task_total` takes `exhaust_task_total` first. "
+                            "`pending_human_action.counter` names the first exhausted counter "
+                            "in the order `repair_attempts_cluster`, `no_progress`, and the "
+                            "event lists every exhausted counter. No planning runs again on "
+                            "its own: the human comments on the tracking issue and posts "
+                            "`/upstreaming resume`, which starts the named counter again and "
+                            "requests a task that carries the comment as steering, or posts "
+                            "`/upstreaming refresh`, which runs complete planning again.",
                 exhausts=("repair_attempts_cluster", "no_progress")),
             ("exhaust_task_total", "development.waiting_human"): Transition(
                 _K, None, (TASK_TOTAL_EXHAUSTED,),
@@ -1474,7 +1455,7 @@ LIFECYCLE: dict[str, State] = {
         }),
     "development.waiting_human": State(
         "human_wait", False, False,
-        "Development recovery, or the recovery of a publication, or `task_total` is exhausted, the development PR does not match, CI on "
+        "Development recovery, or the recovery of a publication, `task_total`, or a repair budget is exhausted, the development PR does not match, CI on "
         "the head was interrupted repeatedly, the development PR operation could not be "
         "completed, or the worker asked a question; a human corrects the cause or answers and "
         "resumes.",
@@ -1483,18 +1464,20 @@ LIFECYCLE: dict[str, State] = {
                 _C, RESUME,
                 (EXACT_REVISION, pending_is("ci_interrupted", DEVELOPMENT_PR_LAUNCH_EXHAUSTED,
                                             HEAD_CI_MISSING_ACTION),
-                 QUIESCENT, NOT_STALE, DEVELOPMENT_PR_RECORDED),
+                 QUIESCENT, DEVELOPMENT_PR_RECORDED),
                 _RESUME_CI, description=_RESUME_CI_NOTE),
             ("resume_development", "development.fix_needed"): Transition(
                 _C, RESUME,
                 (EXACT_REVISION, pending_is_not("ci_interrupted", DEVELOPMENT_PR_LAUNCH_EXHAUSTED,
                                                 HEAD_CI_MISSING_ACTION),
-                 QUIESCENT, NOT_STALE),
+                 QUIESCENT),
                 _E(revision="bump", clears=("pending_human_action",),
-                  restarts=("task_recovery", "task_total",
-                            "source_reads", "operation_launch")),
+                  restarts=("task_recovery", "task_total", "repair_attempts_cluster",
+                            "no_progress", "source_reads", "operation_launch")),
                 description="A fresh task is requested. After `answer_question` the task carries the human's "
-                            "answer as steering. The pending feedback is kept. " + _RESTART_NOTE),
+                            "answer as steering, and after `repair_budget_exhausted` every "
+                            "comment the human wrote on the tracking issue since. The pending "
+                            "feedback is kept. " + _RESTART_NOTE),
             ("refresh_planning", "queued.idle"): _REFRESH,
         }),
     "handoff.awaiting_submission": State(
@@ -2217,24 +2200,6 @@ RULES: dict[str, Rule] = {
         kinds=("auto_wait", "running", "human_wait", "gate", "locked"),
         exclude=("handoff.waiting_upstream_pr", "release_wait.*", "upstream_review.*"),
         include=("upstream_review.waiting_human",)),
-    "resume_stale": Rule(
-        "queued.idle",
-        Transition(
-            _C, RESUME,
-            (EXACT_REVISION, "paused, or waiting for a human", STALE, QUIESCENT, NO_TASK),
-            _E(revision="bump", sets=_REFRESH_EFFECTS.sets,
-              clears=(*_REFRESH_EFFECTS.clears, *_FLAG_FIELDS),
-              restarts=("operation_launch", "interrupted_reruns",
-                        "task_recovery", "task_total", "source_reads")),
-            description="After a long stop the plan is refreshed: complete planning "
-                        "runs again while the fork and development PR are kept. The stop is "
-                        "counted from the older of `paused_at` and "
-                        "`pending_human_action.requested_at`. While an operation is open no "
-                        "resume applies, and the rejection names the open operation. From a "
-                        "human wait that an exhausted budget caused, it starts again the "
-                        "counter named in `pending_human_action.counter`, like every resume."),
-        "every `provisioning.*` and `development.*` state",
-        states=tuple(f"{phase}.*" for phase in STALE_PHASES)),
     "record_reminder": Rule(
         SELF,
         Transition(
@@ -2576,7 +2541,7 @@ FLAGS: dict[str, Flag] = {
         },
         {
             "resume_pause": Transition(
-                _C, RESUME, ("paused", EXACT_REVISION, FLAG_NOT_STALE),
+                _C, RESUME, ("paused", EXACT_REVISION),
                 _E(revision="bump", clears=_FLAG_FIELDS),
                 description="A Result that landed during the pause no longer matches and takes "
                             "`record_late_effect`. In a human wait the resume clears the flag "
@@ -2595,8 +2560,7 @@ FLAGS: dict[str, Flag] = {
         {
             _C: "`resume`, `park`, `refresh`, `retract-pr`, `abandon`, and `resolve-operation` "
                 "apply; other commands are rejected. `resume` clears the flag first: it takes "
-                "`resume_pause` or `resume_stale`. In a human wait a second `resume` then leaves "
-                "the wait.",
+                "`resume_pause`. In a human wait a second `resume` then leaves the wait.",
             _O: "An observation that keeps the state and the revision is folded and saved (an "
                 "explanation, a review comment fence); one that would move the record to "
                 "another state (but one that ends it), bump the revision, or charge a budget is "
@@ -2614,8 +2578,7 @@ FLAGS: dict[str, Flag] = {
         variants={
             "resume_pause": Transition(
                 _K, None,
-                ("paused", PAUSED_FOR_ERROR, PIPELINE_CHANGED, FLAG_NOT_STALE,
-                 "no open operation"),
+                ("paused", PAUSED_FOR_ERROR, PIPELINE_CHANGED, "no open operation"),
                 _E(revision="bump", clears=_FLAG_FIELDS),
                 description="The controller retries a contribution it paused after a "
                             "processing error once the pipeline code changed since the pause "
@@ -2648,17 +2611,17 @@ BUDGETS: dict[str, Budget] = {
         "retries.patch_attempts_per_cluster", 0,
         "one repair or revision task allocation for one failing CI job; a task that is due "
         "without a failing CI job charges none",
-        "`budget.clusters[<job>]`, started again by `refresh_on_exhaustion`; the failing CI job "
+        "`budget.clusters[<job>]`; the failing CI job "
         "is the first executed blocking job of the recorded CI evidence of the head that did "
         "not succeed, else the first job that evidence names as failing the runner-label check; "
         "the counts of other jobs are kept",
-        ("refresh_on_exhaustion", "exhaust_repair_attempts")),
+        ("exhaust_repair_attempts",)),
     "no_progress": Budget(
         "retries.no_progress_review_after", 0,
         "one successive rejected or blocked outcome without progress",
-        "`budget.no_progress_streak`, started again by `record_pushed_patch`, "
-        "`record_pushed_revision`, and `refresh_on_exhaustion`",
-        ("refresh_on_exhaustion", "exhaust_repair_attempts")),
+        "`budget.no_progress_streak`, started again by `record_pushed_patch` and "
+        "`record_pushed_revision`",
+        ("exhaust_repair_attempts",)),
     "flaky_reruns": Budget(
         "retries.flaky_reruns", 0,
         "one rerun of the failed CI jobs on the exact head, requested by the repair worker",
@@ -2963,7 +2926,7 @@ DIAGRAM_SECTIONS: tuple[DiagramSection, ...] = (
                      "explanation-only comment is answered on the development PR; at the "
                      "submission gate and on the upstream PR it is recorded and linked from the "
                      "event log of the website, and nothing is answered automatically. Transitions that apply in many states (`park_contribution`, "
-                     "`resume_stale`, `record_reminder`, `record_late_effect`) are drawn once, "
+                     "`record_reminder`, `record_late_effect`) are drawn once, "
                      "under the rules below."),
         ),
     ),
@@ -3079,7 +3042,7 @@ DIAGRAM_SECTIONS: tuple[DiagramSection, ...] = (
                  "development.waiting_human"),
                 (("development.fix_needed", "request_patch"),
                  ("development.agent_running", "reject_patch_proposal"),
-                 ("development.agent_running", "replan_development"),
+                 ("development.agent_running", "discard_stale_patch"),
                  ("development.agent_running", "require_clarification"),
                  ("development.fix_needed", "request_repair"),
                  ("development.agent_running", "allocate_task_retry"),
@@ -3099,7 +3062,7 @@ DIAGRAM_SECTIONS: tuple[DiagramSection, ...] = (
                  ("development.agent_running", "reject_pushed_patch"),
                  ("development.agent_running", "allocate_task_retry"),
                  ("development.agent_running", "exhaust_recovery"),
-                 ("development.agent_running", "replan_development"),
+                 ("development.agent_running", "discard_stale_patch"),
                  ("development.waiting_human", "resume_development"),
                  ("development.fix_needed", "request_repair")),
                 start="development.agent_running",
@@ -3202,21 +3165,21 @@ DIAGRAM_SECTIONS: tuple[DiagramSection, ...] = (
                      "feedback of the next task."),
             Diagram(
                 "Failure case 5: a repair budget is exhausted",
-                ("development.fix_needed", "development.agent_running", "queued.idle",
-                 "planning.idle", "planning.agent_running", "parked.idle"),
+                ("development.fix_needed", "development.agent_running",
+                 "development.waiting_human", "queued.idle"),
                 (("development.fix_needed", "request_repair"),
-                 ("development.fix_needed", "refresh_on_exhaustion"),
-                 ("queued.idle", "begin_planning"),
-                 ("planning.idle", "dispatch_planning"),
-                 ("planning.agent_running", "readmit_development"),
-                 ("development.fix_needed", "exhaust_repair_attempts")),
+                 ("development.fix_needed", "exhaust_repair_attempts"),
+                 ("development.waiting_human", "resume_development"),
+                 ("development.waiting_human", "refresh_planning")),
                 start="development.fix_needed",
-                text="Exhaustion is decided at `development.fix_needed`. The first time "
-                     "`repair_attempts_cluster` or `no_progress` is exhausted in a generation, "
-                     "`refresh_on_exhaustion` runs complete planning again on the existing "
-                     "fork. After that, `exhaust_repair_attempts` parks. Both apply only while "
-                     "`task_total` remains. `repair_attempts_cluster` counts only while a failing "
-                     "CI job is recorded for the head."),
+                text="Exhaustion is decided at `development.fix_needed`. When "
+                     "`repair_attempts_cluster` or `no_progress` is exhausted while "
+                     "`task_total` remains, `exhaust_repair_attempts` waits for a human; no "
+                     "planning runs again on its own. The human comments on the tracking "
+                     "issue and resumes, which starts the named counter again and requests a "
+                     "task that carries the comment, or posts `/upstreaming refresh`, the "
+                     "only way a plan is made again. `repair_attempts_cluster` counts only "
+                     "while a failing CI job is recorded for the head."),
             Diagram(
                 "Failure case 6: the task budget is exhausted",
                 ("development.fix_needed", "development.agent_running",
@@ -3279,21 +3242,6 @@ DIAGRAM_SECTIONS: tuple[DiagramSection, ...] = (
                 text="Pause clears the requested task, so the state in which that task is due "
                      "again is entered. A Result that lands during the pause takes "
                      "`record_late_effect`; after the resume, a fresh task is requested."),
-            Diagram(
-                "Success case 3: resume after a long stop refreshes the plan",
-                ("development.waiting_ci", "development.waiting_ci+paused",
-                 "development.waiting_human", "development.fix_needed", "queued.idle"),
-                (("development.waiting_ci", "pause"),
-                 ("development.waiting_ci+paused", "resume_pause"),
-                 ("development.waiting_ci+paused", "resume_stale"),
-                 ("development.waiting_human", "resume_development"),
-                 ("development.waiting_human", "resume_stale")),
-                start="development.waiting_ci",
-                text="In provisioning and development, a pause or human wait longer than "
-                     "`refresh.stale_after_days` days resumes through `resume_stale`, which runs "
-                     "the planning again. The normal resume verbs carry the complementary "
-                     "guard, so exactly one applies. Handoff, upstream review, and release waits "
-                     "are never refreshed automatically."),
             Diagram(
                 "Failure case 1: waiting for operator action or an external prerequisite",
                 ("development.agent_running", "development.waiting_human", "development.fix_needed",
@@ -3638,7 +3586,7 @@ DIAGRAM_SECTIONS: tuple[DiagramSection, ...] = (
     ),
     DiagramSection(
         "Rules that apply in many states",
-        "Six transitions apply in many states. Each is written once as a rule and expanded into "
+        "Five transitions apply in many states. Each is written once as a rule and expanded into "
         "the table; each is drawn once here, from a single node that stands for every state the "
         "rule applies in.",
         (
@@ -3646,8 +3594,6 @@ DIAGRAM_SECTIONS: tuple[DiagramSection, ...] = (
                 "Rule: park by command", ("parked.idle",), (), rule="park_contribution",
                 text="Nothing parks from `upstream_review` automatically, and "
                      "`handoff.waiting_upstream_pr` and `release_wait` cannot be parked."),
-            Diagram(
-                "Rule: resume after a long stop", ("queued.idle",), (), rule="resume_stale"),
             Diagram(
                 "Rule: reminders of a pending human step", (), (), rule="record_reminder",
                 text="The rule covers the `gate`, `human_wait`, and `locked` kinds. In "
@@ -4290,51 +4236,25 @@ def _check_exclusive_observations(problems: list[str]) -> None:
                                     "guards are not exclusive")
 
 
-def _check_stale_resume(policy: dict, problems: list[str]) -> None:
-    """``resume_stale`` and the other resumes of the same states carry
-    complementary guards, so exactly one applies."""
-    rule = RULES.get("resume_stale")
-    if rule is None:
-        problems.append("rule resume_stale: missing")
-        return
-    stale_states = set(rule_states("resume_stale"))
-    expected = {k for k in LIFECYCLE if state_phase(k) in STALE_PHASES}
-    if stale_states != expected:
-        problems.append(f"rule resume_stale: applies in {sorted(stale_states)}, not in every "
-                        f"state of {', '.join(STALE_PHASES)}")
-    t = rule.transition
-    if t.command != RESUME or STALE not in t.guard or NOT_STALE in t.guard:
-        problems.append(f"rule resume_stale: must be `{RESUME}` guarded by {STALE!r}")
-    refresh = {e.transition.guard for e in table_edges() if e.verb == "refresh_planning"}
-    for guard in (QUIESCENT, NO_TASK):
-        if guard not in t.guard:
-            problems.append(f"rule resume_stale: without the guard {guard!r}")
-        if not any(guard in g for g in refresh):
-            problems.append(f"refresh_planning: no row with the guard {guard!r}")
-    if not set(_REFRESH_EFFECTS.sets) <= set(t.effects.sets) \
-            or not set(_REFRESH_EFFECTS.clears) <= set(t.effects.clears):
-        problems.append("rule resume_stale: does not have the effects of refresh_planning")
+def _check_reminder_policy(policy: dict, problems: list[str]) -> None:
+    """The policy key of the reminders is a positive integer."""
+    try:
+        if int(policy_value(policy, REMINDER_KEY)) <= 0:
+            problems.append(f"policy.json: {REMINDER_KEY} is not positive")
+    except (KeyError, TypeError, ValueError):
+        problems.append(f"policy.json has no integer {REMINDER_KEY}")
+
+
+def _check_no_automatic_planning(problems: list[str]) -> None:
+    """Planning runs again only by a command: every row that records a
+    refresh, or that leads to `queued.idle`, is taken by `/upstreaming
+    refresh`."""
     for e in table_edges():
-        if e.transition.command != RESUME or e.verb == "resume_stale":
-            continue
         where = f"{e.source} --{e.verb}--> {e.target}"
-        if STALE in e.transition.guard:
-            problems.append(f"{where}: only resume_stale may be guarded by {STALE!r}")
-        declared = NOT_STALE in e.transition.guard
-        if e.source in stale_states and not declared:
-            problems.append(f"{where}: a resume beside resume_stale without the guard {NOT_STALE!r}")
-        if e.source not in stale_states and declared:
-            problems.append(f"{where}: guard {NOT_STALE!r} in a state without resume_stale")
-    for name, f in FLAGS.items():
-        for verb, clear in f.cleared_by.items():
-            if clear.command == RESUME and FLAG_NOT_STALE not in clear.guard:
-                problems.append(f"flag {name} {verb}: a resume without the guard {FLAG_NOT_STALE!r}")
-    for key in (STALE_KEY, REMINDER_KEY):
-        try:
-            if int(policy_value(policy, key)) <= 0:
-                problems.append(f"policy.json: {key} is not positive")
-        except (KeyError, TypeError, ValueError):
-            problems.append(f"policy.json has no integer {key}")
+        replans = "refresh" in e.transition.effects.sets \
+            or (e.target == INITIAL_STATE and e.source != INITIAL_STATE)
+        if replans and e.transition.command != REFRESH:
+            problems.append(f"{where}: planning runs again only by `{REFRESH}`")
 
 
 def _check_flags(problems: list[str]) -> None:
@@ -4402,8 +4322,6 @@ def _check_flags(problems: list[str]) -> None:
                 problems.append(f"{where}: a variant must have another trigger and no command")
             elif t.effects != clear.effects:
                 problems.append(f"{where}: a variant must have the effects of {verb}")
-            if t.trigger != Trigger.COMMAND and FLAG_NOT_STALE not in t.guard:
-                problems.append(f"{where}: a resume without the guard {FLAG_NOT_STALE!r}")
         holding = set(allocated)
         if set(f.set_moves) != holding:
             problems.append(f"flag {name}: set_moves {sorted(f.set_moves)} differ from the states "
@@ -5159,7 +5077,8 @@ def check_table(policy: dict | None = None) -> list[str]:
     _check_patch_task(problems)
     _check_exclusive_observations(problems)
     _check_submission(problems)
-    _check_stale_resume(policy, problems)
+    _check_reminder_policy(policy, problems)
+    _check_no_automatic_planning(problems)
     _check_flags(problems)
     _check_budgets(policy, problems)
     _check_due_task(problems)
@@ -5179,7 +5098,7 @@ def check_table(policy: dict | None = None) -> list[str]:
     phases = {state_phase(k) for k in LIFECYCLE}
     if INITIAL_VERB in {e.verb for e in table_edges()}:
         problems.append(f"initial verb {INITIAL_VERB!r} is also a table transition")
-    for phase in (*DIAGRAM_PHASE_IDS, *STALE_PHASES, *NO_AUTOMATIC_PARK):
+    for phase in (*DIAGRAM_PHASE_IDS, *NO_AUTOMATIC_PARK):
         if phase not in phases:
             problems.append(f"unknown phase {phase!r} in a table constant")
     _check_diagrams(problems)

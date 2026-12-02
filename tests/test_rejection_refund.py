@@ -115,11 +115,8 @@ class TestRefund(_Store):
         self.assertTrue(event["details"]["unparked"])
         self.assertEqual(event["cause"], {"type": "migration", "id": state.REFUND_MIGRATION})
         self.assertEqual(event["sequence"], 48)
-        # The refresh that events 31 and 33 used up is returned with them.
-        self.assertFalse(record["automatic_refresh_used"])
-        self.assertTrue(self.record["automatic_refresh_used"])
-        self.assertTrue(event["details"]["refresh_returned"])
-        self.assertEqual(event["details"]["refresh_event"], 34)
+        self.assertNotIn("refresh_returned", event["details"])
+        self.assertNotIn("automatic_refresh_used", record)
 
     def test_the_invariants_of_development_fix_needed_hold(self):
         self.apply()
@@ -188,22 +185,6 @@ class TestRefund(_Store):
         self.apply()
         [event] = self.refunds()
         self.assertEqual(event["details"]["refunded"], [44])
-
-    def test_a_refresh_spent_by_other_rejections_is_not_returned(self):
-        self.event(33, reason="the series breaks the project's commit conventions: y")
-        self.apply()
-        [event] = self.refunds()
-        self.assertNotIn("refresh_returned", event["details"])
-        self.assertTrue(self.read()["automatic_refresh_used"])
-        self.assertEqual(state.pending_record_migrations(self.root, POLICY), [])
-
-    def test_a_refresh_is_returned_once_and_a_later_one_is_not_confused_with_it(self):
-        self.apply()
-        record = self.read()
-        # A later refresh in the same generation, spent by something else.
-        record["automatic_refresh_used"] = True
-        self.write(record)
-        self.assertEqual(state.pending_record_migrations(self.root, POLICY), [])
 
     def test_task_total_is_not_refunded(self):
         self.event(46, charged=["no_progress", "task_total"])

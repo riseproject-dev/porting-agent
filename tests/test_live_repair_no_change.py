@@ -363,7 +363,7 @@ class TestLiveR6SelfHeals(unittest.TestCase):
         self.assertEqual([item["kind"] for kind, item in staged if kind == "events"],
                          ["reject_patch_proposal"])
 
-    def test_rejection_exhaustion_refreshes_then_parks_and_resumes_clean(self):
+    def test_rejection_exhaustion_waits_for_a_human_and_a_park_restarts_clean(self):
         record = load("contribution-r6.json")
         rejected = {"status": "rejected", "failure_class": "validation", "reason": "patch digest mismatch",
                     "stage": "worker_gate", "proposal": dict(load("proposal.json"), outcome="patch")}
@@ -380,16 +380,20 @@ class TestLiveR6SelfHeals(unittest.TestCase):
                                       pressure=capacity.Pressure(ok=True)))
             return res, [item for kind, item in res.staged if kind == "contributions"][-1]
 
-        res, refreshed = select(fix_needed)
+        res, waiting = select(fix_needed)
         self.assertEqual(res.requested_effects, [])
         self.assertEqual([e["kind"] for k, e in res.staged if k == "events"],
-                         ["refresh_on_exhaustion"])
-        self.assertEqual((refreshed["phase"], refreshed["activity"]), ("queued", "idle"))
-        self.assertEqual(refreshed["refresh"]["from_phase"], "development")
-        res, parked = select(dict(fix_needed, automatic_refresh_used=True))
-        self.assertEqual(res.requested_effects, [])
+                         ["exhaust_repair_attempts"])
+        self.assertEqual((waiting["phase"], waiting["activity"]),
+                         ("development", "waiting_human"))
+        self.assertEqual(waiting["pending_human_action"]["kind"], "repair_budget_exhausted")
+        self.assertIsNone(waiting["refresh"])
+        self.assertIsNone(waiting["active_task"])
+        parked = apply_command(
+            waiting, commands.parse("/upstreaming park reason=stop"),
+            command_id="comment-0", actor={"login": "owner", "id": 1},
+            now="2026-11-22T11:35:00+00:00").record
         self.assertEqual((parked["phase"], parked["activity"]), ("parked", "idle"))
-        self.assertIsNone(parked["active_task"])
         parked = dict(parked, contribution_id=record["contribution_id"])
         output = tick(parked, runs=self.RUNS, now="2026-11-22T11:30:00+00:00")
         result = final(output, parked)

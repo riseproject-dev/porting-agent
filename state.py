@@ -710,15 +710,14 @@ def contribution_events(root: Path, contribution_id: str) -> list[dict]:
 def needs_rejection_refund(record: Any) -> bool:
     """Whether a record may hold charges of the contradiction: it was created
     before ``engine.CONTRADICTION_CUTOFF`` and counts a streak of
-    `no_progress`, is parked for exhausted repair budgets, or used its
-    automatic refresh. Only then are its events read."""
+    `no_progress`, or is parked for exhausted repair budgets. Only then are
+    its events read."""
     if not isinstance(record, dict) or not isinstance(record.get("budget"), dict):
         return False
     if not engine.before_cutoff(record.get("created_at")):
         return False
     reason = record.get("parked_reason")
     return int(record["budget"].get("no_progress_streak") or 0) > 0 \
-        or bool(record.get("automatic_refresh_used")) \
         or (isinstance(reason, str) and reason.startswith(engine.REPAIR_PARK_PREFIX))
 
 
@@ -726,7 +725,7 @@ def migrate_rejection_refund(record: dict, events: list[dict], *, policy: dict, 
                              ) -> tuple[dict, dict] | None:
     """The record with the charges of the rejections of the contradiction
     returned, and the event that records them (`details.refunded` names their
-    sequences, `details.refresh_event` the refresh it returned), or ``None``
+    sequences), or ``None``
     when nothing unrefunded is counted. Raises ``StateError`` for a result the
     schema or the table refuses."""
     done = set()
@@ -826,9 +825,8 @@ def migrate_plan_gate_refund(record: dict, events: list[dict], *, policy: dict, 
 # `needs_clarification` with its question. The pipeline folded it as
 # `reject_patch_proposal` (``engine.CLARIFICATION_REASON``), which charged
 # `no_progress`, so the question was never shown, and the repairs that
-# followed spent the budget, the automatic refresh, and parked the
-# contribution. The record migration returns the charges of that streak and
-# the refresh, stores the question as evidence, and moves the record to the
+# followed spent the budget and stopped the contribution. The record
+# migration returns the charges of that streak, stores the question as evidence, and moves the record to the
 # wait for the answer (``engine.refund_clarification``). The sequences it
 # refunded are in the event it appends (`details.refunded`), so it never
 # refunds one twice, and a record that waits for the answer no longer

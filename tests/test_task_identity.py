@@ -593,21 +593,31 @@ class TestExhaustion(unittest.TestCase):
                 self.assertEqual(out.record["budget"],
                                  dict(new["budget"], planning_attempts=0))
 
-    def test_repair_budgets_refresh_once_then_park(self):
+    def test_an_exhausted_repair_budget_waits_for_a_human(self):
         evidence = {"ci-9": ci_record("ci-9", SHA_A, failing="build riscv64")}
         limit = lc.budget_limit("repair_attempts_cluster", POLICY)
         record = contribution(activity="fix_needed", last_ci_evidence_id="ci-9")
         record["budget"]["clusters"] = {"build riscv64": limit, "other job": 1}
-        res, refreshed = select(record, evidence=evidence)
-        self.assertEqual(kinds(res), ["refresh_on_exhaustion"])
-        self.assertEqual(engine.state_key(refreshed), "queued.idle")
-        self.assertEqual((refreshed["budget"]["clusters"], refreshed["automatic_refresh_used"]),
-                         ({}, True))
-        self.assertEqual(refreshed["refresh"]["head_sha"], SHA_A)
-        res, parked = select(dict(record, automatic_refresh_used=True), evidence=evidence)
+        res, waiting = select(record, evidence=evidence)
         self.assertEqual(kinds(res), ["exhaust_repair_attempts"])
-        self.assertEqual(engine.state_key(parked), "parked.idle")
-        self.assertIn("repair_attempts_cluster", parked["parked_reason"])
+        self.assertEqual(engine.state_key(waiting), "development.waiting_human")
+        self.assertEqual((waiting["pending_human_action"]["kind"],
+                          waiting["pending_human_action"]["counter"]),
+                         ("repair_budget_exhausted", "repair_attempts_cluster"))
+        [event] = [e for k, e in res.staged if k == "events"]
+        self.assertEqual((event["details"]["exhausted"], event["details"]["cluster"]),
+                         (["repair_attempts_cluster"], "build riscv64"))
+        # Nothing is planned again and no count is started again by the wait.
+        self.assertIsNone(waiting["refresh"])
+        self.assertIsNone(waiting["parked_reason"])
+        self.assertEqual(waiting["budget"]["clusters"], record["budget"]["clusters"])
+        self.assertEqual(waiting["plan_evidence_id"], record["plan_evidence_id"])
+        # The resume starts the named counter again, and no other.
+        out = self.resume(waiting)
+        self.assertEqual(out.event["kind"], "resume_development")
+        self.assertEqual(engine.state_key(out.record), "development.fix_needed")
+        self.assertEqual(out.record["budget"],
+                         dict(waiting["budget"], clusters={}))
         # Another failing job has its own count: a task is requested.
         other = dict(record, last_ci_evidence_id="ci-10")
         res, after = select(other, evidence={"ci-10": ci_record("ci-10", SHA_A, failing="other job")})
@@ -697,7 +707,7 @@ class TestFailingJob(unittest.TestCase):
         # This job at its limit takes the exhaustion row.
         record["budget"]["clusters"] = {"lint": 1, "build riscv64": limit}
         res, _after = select(record, evidence=evidence)
-        self.assertEqual(kinds(res), ["refresh_on_exhaustion"])
+        self.assertEqual(kinds(res), ["exhaust_repair_attempts"])
 
     def test_an_executed_failure_comes_before_a_runner_label_limitation(self):
         failing = ci_record("ci-1", SHA_A, failing="test")

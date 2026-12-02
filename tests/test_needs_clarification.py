@@ -391,7 +391,6 @@ class TestTheMigration(unittest.TestCase):
         self.assertEqual((self.record["phase"], self.record["previous_phase"]),
                          ("parked", "development"))
         self.assertEqual(self.record["budget"]["no_progress_streak"], 2)
-        self.assertTrue(self.record["automatic_refresh_used"])
         reasons = {e["sequence"]: (e["details"] or {}).get("reason", "")[:27]
                    for e in state.contribution_events(self.root, CID)
                    if e["kind"] == "reject_patch_proposal"}
@@ -408,10 +407,10 @@ class TestTheMigration(unittest.TestCase):
         self.assertEqual(after["pending_human_action"],
                          {"kind": "answer_question", "requested_at": MIGRATION_AT,
                           "reminded_at": None, "escalated_at": None, "counter": None})
-        self.assertEqual((after["budget"]["no_progress_streak"], after["automatic_refresh_used"],
+        self.assertEqual((after["budget"]["no_progress_streak"],
                           after["parked_reason"], after["previous_phase"]),
-                         (0, False, None, None))
-        # Only the wait, the budgets and the refresh changed: the revision,
+                         (0, None, None))
+        # Only the wait and the budgets changed: the revision,
         # the head, the plan and the history of work are the record's.
         keep = ("revision", "fork", "plan_evidence_id", "scope_paths", "generation",
                 "processed_results", "pending_feedback_evidence_ids", "active_task")
@@ -425,7 +424,7 @@ class TestTheMigration(unittest.TestCase):
         (event,) = self.recovered()
         self.assertEqual(event["cause"], {"type": "migration", "id": state.CLARIFICATION_MIGRATION})
         self.assertEqual(event["details"]["refunded"], [18, 20, 26, 28])
-        self.assertEqual(event["details"]["refresh_event"], 21)
+        self.assertNotIn("refresh_event", event["details"])
         self.assertEqual(event["details"]["returned"], {"no_progress": 2})
         self.assertEqual(event["details"]["returned_to"], "development.waiting_human")
         self.assertIn("QUESTION FOR A HUMAN: fork CI job", event["details"]["question"])

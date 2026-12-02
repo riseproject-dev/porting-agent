@@ -104,7 +104,7 @@ class TestWorkerBlockedRecovery(unittest.TestCase):
         repeated = tick(final, "2026-11-22T05:32:00+00:00")
         self.assertFalse(any(kind == "events" for kind, _item in repeated.staged))
 
-    def test_blocked_outcomes_charge_no_progress_and_its_exhaustion_refreshes_then_parks(self):
+    def test_blocked_outcomes_charge_no_progress_and_its_exhaustion_waits_for_a_human(self):
         import controller
 
         record = contribution(phase="development", activity="agent_running")
@@ -154,22 +154,21 @@ class TestWorkerBlockedRecovery(unittest.TestCase):
                                       pressure=capacity.Pressure(ok=True)))
             return res, [item for kind, item in res.staged if kind == "contributions"][-1]
 
-        # `no_progress` is exhausted where the next task is due: the one
-        # automatic refresh of the generation runs complete planning.
-        res, refreshed = select(record)
-        self.assertEqual([e["kind"] for k, e in res.staged if k == "events"][:1],
-                         ["refresh_on_exhaustion"])
-        self.assertTrue(refreshed["automatic_refresh_used"])
-        self.assertEqual(refreshed["budget"]["no_progress_streak"], 0)
-        # After it, the same exhaustion parks.
-        again = dict(record, automatic_refresh_used=True)
-        res, parked = select(again)
+        # `no_progress` is exhausted where the next task is due: the
+        # contribution waits for a human, and no planning runs again.
+        res, waiting = select(record)
         self.assertEqual([e["kind"] for k, e in res.staged if k == "events"],
                          ["exhaust_repair_attempts"])
-        self.assertEqual((parked["phase"], parked["activity"]), ("parked", "idle"))
-        self.assertEqual(parked["previous_phase"], "development")
-        self.assertIn("no_progress", parked["parked_reason"])
-        self.assertIsNone(parked["active_task"])
+        self.assertEqual((waiting["phase"], waiting["activity"]),
+                         ("development", "waiting_human"))
+        self.assertEqual((waiting["pending_human_action"]["kind"],
+                          waiting["pending_human_action"]["counter"]),
+                         ("repair_budget_exhausted", "no_progress"))
+        self.assertEqual(waiting["budget"]["no_progress_streak"],
+                         record["budget"]["no_progress_streak"])
+        self.assertIsNone(waiting["refresh"])
+        self.assertIsNone(waiting["parked_reason"])
+        self.assertIsNone(waiting["active_task"])
 
     def test_other_blocked_or_mutated_proposals_are_not_reclassified(self):
         with tempfile.TemporaryDirectory() as temporary:

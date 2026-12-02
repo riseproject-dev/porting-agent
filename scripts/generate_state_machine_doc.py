@@ -231,9 +231,8 @@ def render_index() -> str:
         "nothing ends the generation from `upstream_review` without a command;",
         "- the revision is bumped by every resume and by every transition that invalidates "
         "requested or approved work, and by no other transition;",
-        "- `resume_stale` and the other resumes of the same states carry complementary guards, "
-        "so exactly one applies, and `resume_stale` requires the quiescence of "
-        "`refresh_planning`;",
+        "- planning runs again only by `/upstreaming refresh`: no other row records a refresh "
+        "or leads to `queued.idle`;",
         "- the resumes of one human wait are guarded by `pending_human_action` so that exactly "
         "one applies for every pending action with which the wait is entered;",
         "- every budget exhaustion that leads to a human wait names its counter in "
@@ -432,9 +431,7 @@ def render_table(policy: dict) -> str:
         lines.append(f"| `{name}` | {cell(b.unit)} | {cell(b.counter)} | {limit} | "
                      f"{'yes' if b.infrastructure else 'no'} | {'; '.join(charged)} | "
                      f"{'; '.join(exhaustion)} |")
-    lines += ["", "Two more limits are read from `policy.json`: "
-              f"`{lc.STALE_KEY}` ({lc.policy_value(policy, lc.STALE_KEY)}) is the length of a stop "
-              "after which `resume_stale` applies, and "
+    lines += ["", "One more limit is read from `policy.json`: "
               f"`{lc.REMINDER_KEY}` ({lc.policy_value(policy, lc.REMINDER_KEY)}) is the interval of "
               "`record_reminder`.", ""]
     title, text = lc.OPERATION_SECTION

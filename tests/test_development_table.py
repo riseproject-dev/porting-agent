@@ -167,7 +167,7 @@ class TestPatchResults(unittest.TestCase):
             "no_change": ("allocate_task_retry", "development.agent_running", True),
             "rejected_validation": ("reject_patch_proposal", "development.fix_needed", True),
             "worker_blocked": ("reject_patch_proposal", "development.fix_needed", True),
-            "rejected_stale": ("replan_development", "development.fix_needed", True),
+            "rejected_stale": ("discard_stale_patch", "development.fix_needed", True),
             "infra_error": ("allocate_task_retry", "development.agent_running", True),
         }
         for name, (verb, target, bumped) in expected.items():
@@ -352,7 +352,7 @@ class TestPushedResults(unittest.TestCase):
         self.assertEqual(final(out, rec)["active_task"]["attempt"], 2)
         # The branch moved elsewhere: the proposal no longer applies.
         out = tick(rec, [result], head="e" * 40, observe=False)
-        self.assertEqual(kinds(out)[:1], ["replan_development"])
+        self.assertEqual(kinds(out)[:1], ["discard_stale_patch"])
 
     def test_a_failed_push_is_decided_by_the_branch(self):
         """What the push job reports about a failed push proves nothing
@@ -373,7 +373,7 @@ class TestPushedResults(unittest.TestCase):
         self.assertEqual(kinds(out), ["allocate_task_retry"])
         # The branch moved elsewhere: the proposal no longer applies.
         out = tick(rec, [result], head="e" * 40, observe=False)
-        self.assertEqual(kinds(out)[:1], ["replan_development"])
+        self.assertEqual(kinds(out)[:1], ["discard_stale_patch"])
         # A branch that cannot be read decides nothing.
         with mock.patch("reconcile.collect.branch_head",
                         side_effect=collect.CollectError("HTTP 502")):
@@ -440,11 +440,11 @@ class TestObservation(unittest.TestCase):
         rec = running()
         self.assertNotEqual(rec["fork"]["head_sha"], SHA_B)
         stale = publication(rec, "rejected_stale")
-        # The stale Result is folded first (`replan_development`, nothing
+        # The stale Result is folded first (`discard_stale_patch`, nothing
         # charged); the observation of the same tick then records the head in
         # `development.fix_needed` before any task is requested.
         out = tick(rec, [stale], head=SHA_B)
-        self.assertEqual(kinds(out), ["replan_development", "record_head_change"])
+        self.assertEqual(kinds(out), ["discard_stale_patch", "record_head_change"])
         self.assertEqual(out.report["requested_effects"], [])
         after = final(out, rec)
         self.assertEqual(engine.state_key(after), "development.waiting_ci")
@@ -715,14 +715,16 @@ class TestObservation(unittest.TestCase):
 
     def test_passing_ci_with_pending_feedback_is_bounded_by_the_budgets(self):
         """The cycle through `return_for_feedback` is bounded by the
-        existing budgets: `no_progress` ends in the automatic refresh, and
-        `task_total` in the human wait."""
+        existing budgets: `no_progress` and `task_total` both end in the
+        human wait."""
         limit = lifecycle.budget_limit("no_progress", POLICY)
         rec = record(pending_feedback_evidence_ids=["review-1"],
                      budget=dict(record()["budget"], no_progress_streak=limit))
         out = tick(rec, verdict="passed")
-        self.assertEqual(kinds(out), ["return_for_feedback", "refresh_on_exhaustion"])
-        self.assertEqual(engine.state_key(final(out, rec)), "queued.idle")
+        self.assertEqual(kinds(out), ["return_for_feedback", "exhaust_repair_attempts"])
+        waiting = final(out, rec)
+        self.assertEqual(engine.state_key(waiting), "development.waiting_human")
+        self.assertEqual(waiting["pending_human_action"]["counter"], "no_progress")
         total = lifecycle.budget_limit("task_total", POLICY)
         rec = record(pending_feedback_evidence_ids=["review-1"],
                      budget=dict(record()["budget"], attempts_used=total))
@@ -1246,16 +1248,17 @@ class TestInterruptedRerun(unittest.TestCase):
             policy_=POLICY, operations=ops, now=NOW)
         self.assertIsNotNone(parked.event, parked)
         self.assertEqual(engine.state_key(parked.record).split(".")[0], "parked")
-        # Resume after more than refresh.stale_after_days is accepted (the
-        # stale stop restarts from planning).
+        # A resume after a long stop takes the same row as one at once: no
+        # planning runs again.
         late = (datetime.fromisoformat(NOW) + timedelta(days=8)).isoformat()
         resumed = apply_command(after, commands.parse(
             f"/upstreaming resume revision={after['revision']} reason=back"),
             policy_=POLICY, operations=ops, now=late)
-        self.assertEqual(resumed.event["kind"], "resume_stale")
+        self.assertEqual(resumed.event["kind"], "resume_pause")
         self.assertFalse(resumed.record.get("paused"))
-        # A resume within it keeps the state, and the first observation after
-        # it reruns within the budget.
+        self.assertIsNone(resumed.record["refresh"])
+        # A resume keeps the state, and the first observation after it
+        # reruns within the budget.
         resumed = apply_command(after, commands.parse(
             f"/upstreaming resume revision={after['revision']} reason=back"),
             policy_=POLICY, operations=ops, now=NOW)
@@ -1382,13 +1385,38 @@ class TestRefreshKeepsFeedback(unittest.TestCase):
         self.assertEqual(after["pending_feedback_evidence_ids"], ["review-1"])
         self.assertNotIn("processing_errors", out.report)
 
-    def test_refresh_on_exhaustion_then_planning(self):
+    def test_an_exhausted_repair_budget_waits_for_a_human_and_plans_nothing(self):
         limit = lifecycle.budget_limit("no_progress", POLICY)
         due = record("fix_needed", pending_feedback_evidence_ids=["review-1"],
                      budget=dict(contribution()["budget"], no_progress_streak=limit))
         out = tick(due, observe=False)
-        self.assertEqual(kinds(out), ["refresh_on_exhaustion"])
-        self.assert_planning_follows(final(out, due))
+        self.assertEqual(kinds(out), ["exhaust_repair_attempts"])
+        waiting = final(out, due)
+        self.assertEqual(engine.state_key(waiting), "development.waiting_human")
+        self.assertEqual((waiting["pending_human_action"]["kind"],
+                          waiting["pending_human_action"]["counter"]),
+                         ("repair_budget_exhausted", "no_progress"))
+        self.assertIsNone(waiting["refresh"])
+        self.assertEqual(waiting["pending_feedback_evidence_ids"], ["review-1"])
+        schemas.validate("contribution", waiting)
+        # Nothing follows on its own: no planning, no task.
+        again = tick(waiting, observe=False, now=T + timedelta(minutes=10))
+        self.assertEqual([k for k in kinds(again) if k != "record_reminder"], [])
+        # The resume starts exactly the named counter again and a task is due.
+        resumed = apply_command(waiting, commands.parse(
+            f"/upstreaming resume revision={waiting['revision']} reason=try"))
+        self.assertTrue(resumed.accepted, resumed.reason)
+        self.assertEqual(resumed.event["kind"], "resume_development")
+        self.assertEqual(engine.state_key(resumed.record), "development.fix_needed")
+        self.assertEqual(resumed.record["budget"]["no_progress_streak"], 0)
+        self.assertEqual(resumed.event["details"]["restarted"]["counter"], "no_progress")
+        self.assertIsNone(resumed.record["refresh"])
+        # `/upstreaming refresh` from the wait is the one way to plan again.
+        refreshed = apply_command(waiting, commands.parse(
+            f'/upstreaming refresh revision={waiting["revision"]} reason="again"'))
+        self.assertTrue(refreshed.accepted, refreshed.reason)
+        self.assertEqual(refreshed.event["kind"], "refresh_planning")
+        self.assert_planning_follows(refreshed.record)
 
     def test_refresh_planning_then_planning(self):
         waiting = record(pending_feedback_evidence_ids=["review-1"])
@@ -1407,7 +1435,7 @@ class TestRefreshKeepsFeedback(unittest.TestCase):
 
 class TestNoLegacyDevelopmentWrites(unittest.TestCase):
     def test_development_has_no_legacy_state_or_write_site(self):
-        for verb in ("record_pushed_patch", "reject_patch_proposal", "replan_development",
+        for verb in ("record_pushed_patch", "reject_patch_proposal", "discard_stale_patch",
                      "reject_pushed_patch", "exhaust_recovery",
                      "record_ci_failure", "record_pr_mismatch",
                      "record_actionable_review", "record_explanation", "record_head_change",

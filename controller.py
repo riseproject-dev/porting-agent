@@ -161,8 +161,7 @@ ALLOCATIONS = {
 # worker slot and are taken as soon as their guard holds.
 EXHAUSTIONS = {
     "planning.idle": ("exhaust_task_total",),
-    "development.fix_needed": ("exhaust_task_total", "refresh_on_exhaustion",
-                               "exhaust_repair_attempts"),
+    "development.fix_needed": ("exhaust_task_total", "exhaust_repair_attempts"),
     "handoff.review_due": ("exhaust_task_total",),
     "upstream_review.fix_needed": ("exhaust_repair_attempts",),
 }
@@ -1465,18 +1464,13 @@ def _exhaustion_values(record: dict, verb: str, ci: dict | None, policy: dict,
         spent = engine.exhausted(record, ("no_progress", "task_total", "repair_attempts_cluster"),
                                  policy=policy, now=now, ci_evidence=ci)
         return {lifecycle.PENDING_COUNTER: spent[0]}, {"exhausted": spent}
+    # Development: the human wait names the first exhausted counter, which
+    # its resume starts again; the event lists every exhausted one.
     spent = engine.exhausted(record, ("repair_attempts_cluster", "no_progress"), policy=policy,
                              now=now, ci_evidence=ci)
     cluster = engine.recorded_failing_job(record, ci)[1]
     details = {"exhausted": spent, **({"cluster": cluster} if cluster else {})}
-    text = f"repair budgets exhausted: {', '.join(spent)}"
-    if verb == "refresh_on_exhaustion":
-        fork = record.get("fork") or {}
-        return {"refresh": {"command_id": f"refresh_on_exhaustion:r{record['revision']}",
-                            "reason": text, "from_phase": record["phase"],
-                            "head_sha": fork.get("head_sha"),
-                            "pr_number": fork.get("pr_number")}}, details
-    return {"parked_reason": f"{text}, after the automatic refresh"}, details
+    return {lifecycle.PENDING_COUNTER: spent[0]}, details
 
 
 def _due_allocation(due: dict, allocations: tuple[str, ...], facts: frozenset, ci: dict | None,
@@ -1597,8 +1591,6 @@ def reminder_details(record: dict, operations: dict | None = None,
         if op is not None and recovery.is_open(op):
             details["operation"] = op["operation_id"]
             details["launches"] = recovery.launch_attempts(op)
-            if policy is not None:
-                details["stale_after_days"] = policy["refresh"]["stale_after_days"]
     if pending["kind"] == PROVISIONING_FAILED:
         # The provisioning operation that failed: the latest failed fork
         # provisioning operation of the contribution, with the closed code
@@ -2092,8 +2084,7 @@ def _launch_provisioning(c: dict, operation: dict, by_id: dict, operations: dict
                 counts=counts, open_operations=open_ops,
                 values={"pending_human_action": LAUNCH_EXHAUSTED,
                         lifecycle.PENDING_COUNTER: "operation_launch"},
-                details={"operation": oid, "launches": attempts,
-                         "stale_after_days": policy["refresh"]["stale_after_days"]}),
+                details={"operation": oid, "launches": attempts}),
                 ("controller", "_launch_provisioning")))
             return False
         case engine.Skip(refused):
@@ -2193,14 +2184,14 @@ def admission_override(cmd: Command) -> dict | None:
 def _command_values(rec: dict, verb: str, cmd: Command, receipt: dict, operations: dict,
                     policy: dict, now: str) -> dict:
     """The values of the fields a command's row sets that the engine cannot
-    derive: the refresh a refresh or a stale resume records, the admission
-    override of a restart, and the approval of a submission."""
+    derive: the refresh a refresh records, the admission override of a
+    restart, and the approval of a submission."""
     if verb == "restart_generation":
         return {"admission_override": admission_override(cmd)}
     if verb == "submit_upstream":
         return {"handoff_approval": handoff.approval(
             rec, command_id=receipt["command_id"], actor=receipt["actor"], head=cmd.args["head"])}
-    if verb not in ("refresh_planning", "resume_stale"):
+    if verb != "refresh_planning":
         return {}
     fork = rec.get("fork") or {}
     return {"refresh": {"command_id": receipt["command_id"], "reason": cmd.args["reason"],

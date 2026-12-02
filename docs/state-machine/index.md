@@ -18,7 +18,7 @@ The contribution lifecycle is defined by one table in `lifecycle.py`. That table
 - every transition that allocates a task, or a fresh graph for it, is guarded by `upstream identity and base bound`: the task names the verified upstream repository and base;
 - exhaustion of an infrastructure budget leads to a human wait of the same phase, and nothing ends the generation from `upstream_review` without a command;
 - the revision is bumped by every resume and by every transition that invalidates requested or approved work, and by no other transition;
-- `resume_stale` and the other resumes of the same states carry complementary guards, so exactly one applies, and `resume_stale` requires the quiescence of `refresh_planning`;
+- planning runs again only by `/upstreaming refresh`: no other row records a refresh or leads to `queued.idle`;
 - the resumes of one human wait are guarded by `pending_human_action` so that exactly one applies for every pending action with which the wait is entered;
 - every budget exhaustion that leads to a human wait names its counter in `pending_human_action.counter`, every resume from that wait starts exactly that counter again, and no other transition starts a counter again;
 - every state of kind `gate`, `human_wait`, or `locked` has a reminder from the rule, and a late Result is recorded in every state without changing it;
@@ -150,7 +150,7 @@ flowchart TB
     closed_idle --> end_3(( ))
 ```
 
-On both the development PR and the upstream PR, a CI failure keeps the contribution in its phase while a bounded repair is prepared and tested, and an actionable review comment is included in the next repair. The worker reviews every development patch in its own run before its run pushes it. An explanation-only comment is answered on the development PR; at the submission gate and on the upstream PR it is recorded and linked from the event log of the website, and nothing is answered automatically. Transitions that apply in many states (`park_contribution`, `resume_stale`, `record_reminder`, `record_late_effect`) are drawn once, under the rules below.
+On both the development PR and the upstream PR, a CI failure keeps the contribution in its phase while a bounded repair is prepared and tested, and an actionable review comment is included in the next repair. The worker reviews every development patch in its own run before its run pushes it. An explanation-only comment is answered on the development PR; at the submission gate and on the upstream PR it is recorded and linked from the event log of the website, and nothing is answered automatically. Transitions that apply in many states (`park_contribution`, `record_reminder`, `record_late_effect`) are drawn once, under the rules below.
 
 ## Planning and provisioning failure cases
 
@@ -304,7 +304,7 @@ flowchart TB
     start_1(( )) --> development_fix_needed
     development_fix_needed -->|request_patch| development_agent_running
     development_agent_running -->|reject_patch_proposal| development_fix_needed
-    development_agent_running -->|replan_development| development_fix_needed
+    development_agent_running -->|discard_stale_patch| development_fix_needed
     development_agent_running -->|require_clarification| development_waiting_human
     development_fix_needed -->|request_repair| development_agent_running
     development_agent_running -->|allocate_task_retry| development_agent_running
@@ -331,7 +331,7 @@ flowchart TB
     development_agent_running -->|reject_pushed_patch| development_fix_needed
     development_agent_running -->|allocate_task_retry| development_agent_running
     development_agent_running -->|exhaust_recovery| development_waiting_human
-    development_agent_running -->|replan_development| development_fix_needed
+    development_agent_running -->|discard_stale_patch| development_fix_needed
     development_waiting_human -->|resume_development<br/>/upstreaming resume| development_fix_needed
     development_fix_needed -->|request_repair| development_agent_running
 ```
@@ -427,28 +427,20 @@ flowchart TB
     subgraph development["development"]
         development_fix_needed["development.fix_needed"]
         development_agent_running["development.agent_running"]
+        development_waiting_human["development.waiting_human"]
     end
     subgraph queued["queued"]
         queued_idle["queued.idle"]
     end
-    subgraph planning["planning"]
-        planning_idle["planning.idle"]
-        planning_agent_running["planning.agent_running"]
-    end
-    subgraph parked["parked"]
-        parked_idle["parked.idle"]
-    end
 
     start_1(( )) --> development_fix_needed
     development_fix_needed -->|request_repair| development_agent_running
-    development_fix_needed -->|refresh_on_exhaustion| queued_idle
-    queued_idle -->|begin_planning| planning_idle
-    planning_idle -->|dispatch_planning| planning_agent_running
-    planning_agent_running -->|readmit_development| development_fix_needed
-    development_fix_needed -->|exhaust_repair_attempts| parked_idle
+    development_fix_needed -->|exhaust_repair_attempts| development_waiting_human
+    development_waiting_human -->|resume_development<br/>/upstreaming resume| development_fix_needed
+    development_waiting_human -->|refresh_planning<br/>/upstreaming refresh| queued_idle
 ```
 
-Exhaustion is decided at `development.fix_needed`. The first time `repair_attempts_cluster` or `no_progress` is exhausted in a generation, `refresh_on_exhaustion` runs complete planning again on the existing fork. After that, `exhaust_repair_attempts` parks. Both apply only while `task_total` remains. `repair_attempts_cluster` counts only while a failing CI job is recorded for the head.
+Exhaustion is decided at `development.fix_needed`. When `repair_attempts_cluster` or `no_progress` is exhausted while `task_total` remains, `exhaust_repair_attempts` waits for a human; no planning runs again on its own. The human comments on the tracking issue and resumes, which starts the named counter again and requests a task that carries the comment, or posts `/upstreaming refresh`, the only way a plan is made again. `repair_attempts_cluster` counts only while a failing CI job is recorded for the head.
 
 ### Failure case 6: the task budget is exhausted
 
@@ -534,30 +526,6 @@ flowchart TB
 ```
 
 Pause clears the requested task, so the state in which that task is due again is entered. A Result that lands during the pause takes `record_late_effect`; after the resume, a fresh task is requested.
-
-### Success case 3: resume after a long stop refreshes the plan
-
-```mermaid
-flowchart TB
-    subgraph development["development"]
-        development_waiting_ci["development.waiting_ci"]
-        development_waiting_ci_paused["development.waiting_ci, paused=true"]
-        development_waiting_human["development.waiting_human"]
-        development_fix_needed["development.fix_needed"]
-    end
-    subgraph queued["queued"]
-        queued_idle["queued.idle"]
-    end
-
-    start_1(( )) --> development_waiting_ci
-    development_waiting_ci -->|pause<br/>/upstreaming pause| development_waiting_ci_paused
-    development_waiting_ci_paused -->|resume_pause<br/>/upstreaming resume| development_waiting_ci
-    development_waiting_ci_paused -->|resume_stale<br/>/upstreaming resume| queued_idle
-    development_waiting_human -->|resume_development<br/>/upstreaming resume| development_fix_needed
-    development_waiting_human -->|resume_stale<br/>/upstreaming resume| queued_idle
-```
-
-In provisioning and development, a pause or human wait longer than `refresh.stale_after_days` days resumes through `resume_stale`, which runs the planning again. The normal resume verbs carry the complementary guard, so exactly one applies. Handoff, upstream review, and release waits are never refreshed automatically.
 
 ### Failure case 1: waiting for operator action or an external prerequisite
 
@@ -976,7 +944,7 @@ Release observation waits without invoking a worker until the evidence satisfies
 
 ## Rules that apply in many states
 
-Six transitions apply in many states. Each is written once as a rule and expanded into the table; each is drawn once here, from a single node that stands for every state the rule applies in.
+Five transitions apply in many states. Each is written once as a rule and expanded into the table; each is drawn once here, from a single node that stands for every state the rule applies in.
 
 ### Rule: park by command
 
@@ -991,18 +959,6 @@ flowchart TB
 ```
 
 Nothing parks from `upstream_review` automatically, and `handoff.waiting_upstream_pr` and `release_wait` cannot be parked.
-
-### Rule: resume after a long stop
-
-```mermaid
-flowchart TB
-    any["every provisioning.* and development.* state"]
-    subgraph queued["queued"]
-        queued_idle["queued.idle"]
-    end
-
-    any -->|resume_stale<br/>/upstreaming resume| queued_idle
-```
 
 ### Rule: reminders of a pending human step
 
@@ -1107,7 +1063,6 @@ Every `/upstreaming` command that the tables accept, with the transitions it tri
 | `/upstreaming resume` | `resume_planning` | `planning.waiting_human` | `planning.idle` |
 | `/upstreaming resume` | `resume_provisioning` | `provisioning.waiting_human` | `provisioning.idle` |
 | `/upstreaming resume` | `resume_release_observation` | `release_wait.waiting_human` | `release_wait.idle` |
-| `/upstreaming resume` | `resume_stale` | every `provisioning.*` and `development.*` state | `queued.idle` |
 | `/upstreaming resume` | `resume_submission_preparation` | `handoff.waiting_human` | `handoff.preparing_submission` |
 | `/upstreaming resume` | `resume_submission_review` | `handoff.waiting_human` | `handoff.review_due` |
 | `/upstreaming resume` | `resume_upstream_branch` | `handoff.waiting_human` | `handoff.building_upstream_branch` |

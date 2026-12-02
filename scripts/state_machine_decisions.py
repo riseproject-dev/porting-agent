@@ -51,10 +51,9 @@ RULES_BEHIND: tuple[str, ...] = (
     "`upstream_review` automatically.",
     "A Result is reused only while the pipeline ran continuously. Any stop of unknown length "
     "(pause, human wait, park) invalidates it; the next step is a fresh task.",
-    "The plan is refreshed after a park, and after a pause or human wait longer than 7 days "
-    "in provisioning or development. It is never refreshed automatically from "
-    "`handoff.awaiting_submission` or `handoff.waiting_upstream_pr`; there a human uses "
-    "`/upstreaming refresh`.",
+    "The pipeline never plans again on its own. Planning runs again only by "
+    "`/upstreaming refresh`: after a park it starts a new generation, and elsewhere it keeps "
+    "the fork and the development PR. An exhausted budget waits for a human.",
     "Every row with a `Task: allocate` or `Task: reallocate` effect charges one per-generation "
     "counter, `task_total`. `lifecycle check` verifies this.",
     "Prefer a guard or a derived status over a new state or flag.",
@@ -169,17 +168,23 @@ DECISIONS: tuple[Item, ...] = (
     Item(
         "Repair-budget exhaustion",
         "Where repair-budget exhaustion is decided, and what it does.",
-        "Exhaustion is decided at `development.fix_needed` only. The first time "
-        "`repair_attempts_cluster` or `no_progress` is exhausted in a generation, the tick row "
-        "`refresh_on_exhaustion` leads to `queued.idle` and starts both counters again, but not "
-        "`task_total`. Once that automatic refresh is used, `exhaust_repair_attempts` parks.",
-        ("development.agent_running", "development.fix_needed", "queued.idle", "parked.idle"),
+        "Exhaustion is decided at `development.fix_needed` only. When "
+        "`repair_attempts_cluster` or `no_progress` is exhausted while `task_total` remains, "
+        "the tick row `exhaust_repair_attempts` leads to `development.waiting_human` with the "
+        "pending action `repair_budget_exhausted` and the exhausted counter in "
+        "`pending_human_action.counter`. No planning runs again on its own and nothing parks: "
+        "a human comments on the tracking issue and posts `/upstreaming resume`, which starts "
+        "that counter again and requests a task that carries the comment as steering, or "
+        "posts `/upstreaming refresh`, which runs complete planning again.",
+        ("development.agent_running", "development.fix_needed", "development.waiting_human",
+         "queued.idle"),
         edges=(("development.agent_running", "reject_patch_proposal"),
                ("development.fix_needed", "request_repair"),
-               ("development.fix_needed", "refresh_on_exhaustion"),
-               ("development.fix_needed", "exhaust_repair_attempts")),
-        highlighted=(("development.fix_needed", "refresh_on_exhaustion"),
-                     ("development.fix_needed", "exhaust_repair_attempts")),
+               ("development.fix_needed", "exhaust_repair_attempts"),
+               ("development.waiting_human", "resume_development"),
+               ("development.waiting_human", "refresh_planning")),
+        highlighted=(("development.fix_needed", "exhaust_repair_attempts"),
+                     ("development.waiting_human", "resume_development")),
     ),
     Item(
         "Planning retry budget",
@@ -460,27 +465,23 @@ DECISIONS: tuple[Item, ...] = (
 
 FURTHER_CHANGES: tuple[Item, ...] = (
     Item(
-        "Plan refresh after a stop",
-        "When a stop of unknown length makes the plan stale.",
-        "The plan is refreshed after a park (`restart_generation`, `/upstreaming refresh`, "
-        "always runs the complete planning) and after a pause or human wait longer than `refresh.stale_after_days` "
-        "(7) in provisioning or development. There, `resume_stale` (`/upstreaming resume`) leads "
-        "to `queued.idle` with the effects of `refresh_planning`; the clock is the older of "
-        "`paused_at` and `pending_human_action.requested_at`, and the normal resume verbs carry "
-        "the complementary guard, so exactly one applies. `resume_stale` also requires that no "
-        "task is requested and no operation is open. A pause in "
-        "planning needs no "
-        "rule because the task was cleared. Handoff, upstream review, and release waits are "
-        "never refreshed automatically; in `handoff.awaiting_submission` and "
-        "`handoff.waiting_upstream_pr` a human uses `/upstreaming refresh`.",
-        ("provisioning.waiting_human", "provisioning.idle", "development.waiting_ci+paused",
-         "development.waiting_ci", "queued.idle"),
-        edges=(("provisioning.waiting_human", "resume_provisioning"),
-               ("provisioning.waiting_human", "resume_stale"),
-               ("development.waiting_ci+paused", "resume_pause"),
-               ("development.waiting_ci+paused", "resume_stale")),
-        highlighted=(("provisioning.waiting_human", "resume_stale"),
-                     ("development.waiting_ci+paused", "resume_stale")),
+        "Planning runs again only by command",
+        "Whether the pipeline makes a new plan on its own after a stop or an exhausted budget.",
+        "It does not. Planning runs again only by `/upstreaming refresh`: `refresh_planning` "
+        "keeps the fork and the development PR, and `restart_generation` starts a new "
+        "generation after a park. A resume, however long the stop lasted, takes the normal "
+        "resume row of its state, and an exhausted repair budget waits for a human "
+        "(`exhaust_repair_attempts`). `lifecycle check` verifies that every row that records "
+        "a refresh or leads to `queued.idle` is taken by that command. The planner of a "
+        "refresh carries the history of everything before it.",
+        ("development.waiting_ci+paused", "development.waiting_ci", "development.waiting_human",
+         "development.fix_needed", "queued.idle"),
+        edges=(("development.waiting_ci+paused", "resume_pause"),
+               ("development.waiting_human", "resume_development"),
+               ("development.waiting_human", "refresh_planning"),
+               ("development.waiting_ci", "refresh_planning")),
+        highlighted=(("development.waiting_human", "refresh_planning"),
+                     ("development.waiting_ci", "refresh_planning")),
     ),
     Item(
         "Budgets",
@@ -521,14 +522,14 @@ FURTHER_CHANGES: tuple[Item, ...] = (
         "`request_patch` and `record_no_change` charged nothing, so the first patch could "
         "loop without bound, and with CI evidence on the head it had no automatic exit.",
         "`request_patch` charges `task_total`, `request_ci_rerun` replaces `record_no_change`, "
-        "and `replan_development` leads to `development.fix_needed`.",
+        "and `discard_stale_patch` leads to `development.fix_needed`.",
         ("development.agent_running", "development.waiting_ci", "development.fix_needed"),
         edges=(("development.fix_needed", "request_patch"),
-               ("development.agent_running", "replan_development"),
+               ("development.agent_running", "discard_stale_patch"),
                ("development.agent_running", "request_ci_rerun"),
                ("development.fix_needed", "request_repair")),
         highlighted=(("development.fix_needed", "request_patch"),
-                     ("development.agent_running", "replan_development")),
+                     ("development.agent_running", "discard_stale_patch")),
     ),
     Item(
         "Reminders for every human step",
@@ -1083,8 +1084,8 @@ FURTHER_CHANGES: tuple[Item, ...] = (
         "first job a `limitations` entry of that evidence names as failing the runner-label "
         "check; else none, and the task charges no cluster. The job name is the key of "
         "`budget.clusters`: a charge increments only that key, and the counts of other jobs "
-        "are kept across heads until `refresh_on_exhaustion` or a new generation starts them "
-        "again. A job named by a limitation is used as a key and in event details only. No "
+        "are kept across heads until the resume of a wait for that counter or a new "
+        "generation starts them again. A job named by a limitation is used as a key and in event details only. No "
         "row, state, or record field changes.",
         ("development.fix_needed", "development.agent_running"),
         edges=(("development.fix_needed", "request_repair"),),
@@ -1098,13 +1099,13 @@ FURTHER_CHANGES: tuple[Item, ...] = (
         "race the Result and need a second writer of `fork.head_sha`. The moved head heals "
         "without a human. A Result whose branch moved away (the branch head the controller "
         "reads is neither the head the task started from nor the head the Result names) "
-        "takes `replan_development` to `development.fix_needed` and charges "
+        "takes `discard_stale_patch` to `development.fix_needed` and charges "
         "nothing; the observation that follows, in the same tick, takes `record_head_change` "
         "there before any task is requested. No row, state, or record field changes.",
         ("development.agent_running", "development.fix_needed", "development.waiting_ci"),
-        edges=(("development.agent_running", "replan_development"),
+        edges=(("development.agent_running", "discard_stale_patch"),
                ("development.fix_needed", "record_head_change")),
-        highlighted=(("development.agent_running", "replan_development"),
+        highlighted=(("development.agent_running", "discard_stale_patch"),
                      ("development.fix_needed", "record_head_change")),
     ),
     Item(
@@ -2108,7 +2109,7 @@ FURTHER_CHANGES: tuple[Item, ...] = (
         "`record_pushed_revision`. One fails: `reject_pushed_patch` or "
         "`reject_pushed_revision` records the pushed head and returns to `fix_needed`, "
         "charging `no_progress`. A Result that pushed nothing takes `reject_patch_proposal`, "
-        "a branch that moved away takes `replan_development`, and a push that did not land "
+        "a branch that moved away takes `discard_stale_patch`, and a push that did not land "
         "is a task graph terminal without a usable Result (`allocate_task_retry`, then "
         "`exhaust_recovery`). The quiescence guard is \"no open operation\", and a stop "
         "clears only the requested task. The accepted risk: a prompt-injected worker can push "
@@ -2120,7 +2121,7 @@ FURTHER_CHANGES: tuple[Item, ...] = (
         edges=(("development.agent_running", "record_pushed_patch"),
                ("development.agent_running", "reject_pushed_patch"),
                ("development.agent_running", "reject_patch_proposal"),
-               ("development.agent_running", "replan_development"),
+               ("development.agent_running", "discard_stale_patch"),
                ("development.agent_running", "allocate_task_retry"),
                ("upstream_review.agent_running", "record_pushed_revision"),
                ("upstream_review.agent_running", "reject_pushed_revision")),
@@ -2140,7 +2141,7 @@ SETTLED_OPEN_ITEMS: tuple[Item, ...] = (
         "`development.idle` and its own exhaustion row are removed, also from the states that "
         "accept `refresh_planning`.",
         ("provisioning.idle", "development.fix_needed", "development.agent_running",
-         "parked.idle"),
+         "development.waiting_human"),
         edges=(("provisioning.idle", "confirm_provisioning"),
                ("development.fix_needed", "request_patch"),
                ("development.fix_needed", "request_repair"),
@@ -2179,15 +2180,15 @@ SETTLED_OPEN_ITEMS: tuple[Item, ...] = (
                      ("development.waiting_ci", "pause_on_identity_change")),
     ),
     Item(
-        "`resume_stale` with an open operation",
-        "Whether `resume_stale` needs quiescence, as `refresh_planning` does.",
-        "It does: `resume_stale` requires that no task is requested and no operation is open. "
-        "Until then no resume applies, and the rejection names the "
-        "open operation.",
-        ("provisioning.idle", "provisioning.idle+paused", "queued.idle"),
-        edges=(("provisioning.idle+paused", "resume_pause"),
-               ("provisioning.idle+paused", "resume_stale")),
-        highlighted=(("provisioning.idle+paused", "resume_stale"),),
+        "A resume with an open operation",
+        "Whether a resume needs quiescence, as `refresh_planning` does.",
+        "It does not. A resume never starts planning again, so it keeps the open operation: "
+        "`resume_pause` clears the flag and the operation goes on. Only `refresh_planning`, "
+        "which starts planning again, requires that no task is requested and no operation is "
+        "open.",
+        ("provisioning.idle", "provisioning.idle+paused"),
+        edges=(("provisioning.idle+paused", "resume_pause"),),
+        highlighted=(("provisioning.idle+paused", "resume_pause"),),
     ),
     Item(
         "Resume while paused in a human wait",
@@ -2329,14 +2330,14 @@ SETTLED_OPEN_ITEMS: tuple[Item, ...] = (
         "a change of scope, feedback, refresh, handoff request, approval, or clean head, "
         "a recorded head change (observed, or read back by a Result), and a rejected Result "
         "after which the same task is due again. "
-        "Under it `replan_development` bumps and `park_planning` does not, because a park "
+        "Under it `discard_stale_patch` bumps and `park_planning` does not, because a park "
         "is a stop and the restart bumps.",
         ("planning.agent_running", "parked.idle", "development.agent_running",
          "development.fix_needed"),
         edges=(("planning.agent_running", "park_planning"),
-               ("development.agent_running", "replan_development")),
+               ("development.agent_running", "discard_stale_patch")),
         highlighted=(("planning.agent_running", "park_planning"),
-                     ("development.agent_running", "replan_development")),
+                     ("development.agent_running", "discard_stale_patch")),
     ),
     Item(
         "The rerun counter after `resume_ci`",
@@ -2348,9 +2349,8 @@ SETTLED_OPEN_ITEMS: tuple[Item, ...] = (
         "`task_recovery`, `operation_launch`, "
         "`upstream_branch`, `submission_comment`, and "
         "`interrupted_reruns`. `require_provisioning_intervention` names `operation_launch` "
-        "when that budget is the cause and no counter for its other causes. `resume_stale` "
-        "starts the named counter again like every other resume. The check verifies the rule "
-        "for every exhaustion and every resume.",
+        "when that budget is the cause and no counter for its other causes. The check "
+        "verifies the rule for every exhaustion and every resume.",
         ("development.waiting_ci", "development.waiting_human", "handoff.waiting_ci",
          "handoff.building_upstream_branch", "handoff.waiting_human"),
         edges=(("development.waiting_ci", "exhaust_interrupted_reruns"),
@@ -2369,11 +2369,10 @@ SETTLED_OPEN_ITEMS: tuple[Item, ...] = (
         "`request_patch`: a rejected proposal records no failing CI job for the head. "
         "`request_patch` charges `task_total` and requires that `no_progress` remains; it does "
         "not charge `repair_attempts_cluster`.",
-        ("development.fix_needed", "development.agent_running", "queued.idle", "parked.idle"),
+        ("development.fix_needed", "development.agent_running", "development.waiting_human"),
         edges=(("development.fix_needed", "request_patch"),
                ("development.agent_running", "reject_patch_proposal"),
                ("development.fix_needed", "request_repair"),
-               ("development.fix_needed", "refresh_on_exhaustion"),
                ("development.fix_needed", "exhaust_repair_attempts")),
         highlighted=(("development.fix_needed", "request_patch"),
                      ("development.agent_running", "reject_patch_proposal")),
@@ -2427,17 +2426,16 @@ SETTLED_OPEN_ITEMS: tuple[Item, ...] = (
         "To the human wait, as in the other phases. At `development.fix_needed`, exhaustion of "
         "`task_total` takes `exhaust_task_total` to `development.waiting_human` with "
         "`pending_human_action.counter=task_total`, and one resume starts it again. "
-        "`exhaust_repair_attempts` parks only for `repair_attempts_cluster` and `no_progress`, "
-        "after `refresh_on_exhaustion` is used. The reply at exhaustion states the number of "
+        "`exhaust_repair_attempts` leads to the same wait for `repair_attempts_cluster` and "
+        "`no_progress` only, and names the one it found. The reply at exhaustion states the number of "
         "task allocations spent and names both `/upstreaming resume` and `/upstreaming park`. "
-        "The guards of `request_patch`, `request_repair`, `refresh_on_exhaustion`, "
+        "The guards of `request_patch`, `request_repair`, "
         "`exhaust_repair_attempts`, and `exhaust_task_total` are mutually exclusive, and the "
-        "check verifies it: the first four require that `task_total` remains.",
+        "check verifies it: the first three require that `task_total` remains.",
         ("development.fix_needed", "development.agent_running", "development.waiting_human",
-         "queued.idle", "parked.idle"),
+         "parked.idle"),
         edges=(("development.fix_needed", "request_patch"),
                ("development.fix_needed", "request_repair"),
-               ("development.fix_needed", "refresh_on_exhaustion"),
                ("development.fix_needed", "exhaust_repair_attempts"),
                ("development.fix_needed", "exhaust_task_total"),
                ("development.waiting_human", "resume_development"),
@@ -2454,7 +2452,7 @@ SETTLED_OPEN_ITEMS: tuple[Item, ...] = (
         "ids, and `record_pushed_revision` does the same in upstream review; feedback "
         "recorded while the task ran stays pending. `reject_patch_proposal`, "
         "`reject_pushed_patch`, `reject_pushed_revision`, "
-        "`replan_development`, `record_head_change`, and both refresh verbs keep the pending "
+        "`discard_stale_patch`, `record_head_change`, and both refresh verbs keep the pending "
         "feedback, and every resume that requests a task again keeps the pending feedback; "
         "`resume_upstream_review` is the one resume that clears it, because a human answered "
         "it. A fresh task for the same task carries the same ids. A task "
@@ -2466,7 +2464,7 @@ SETTLED_OPEN_ITEMS: tuple[Item, ...] = (
                ("development.fix_needed", "request_repair"),
                ("development.agent_running", "record_pushed_patch"),
                ("development.agent_running", "reject_patch_proposal"),
-               ("development.agent_running", "replan_development"),
+               ("development.agent_running", "discard_stale_patch"),
                ("development.agent_running", "request_ci_rerun")),
         highlighted=(("development.agent_running", "record_pushed_patch"),
                      ("development.agent_running", "request_ci_rerun"),
@@ -2607,7 +2605,7 @@ SETTLED_OPEN_ITEMS: tuple[Item, ...] = (
         "the rerun is read back or nothing needed rerunning; a rerun that is refused or not "
         "read back, and a `no_change` Result without the receipt, leaves the task without a "
         "usable Result (`allocate_task_retry`, then `exhaust_recovery`), and a moved head takes "
-        "`replan_development`. A failed interrupted rerun fires no row: the next observation "
+        "`discard_stale_patch`. A failed interrupted rerun fires no row: the next observation "
         "takes `rerun_interrupted_ci` again within `interrupted_reruns`, then "
         "`exhaust_interrupted_reruns`; a planned rerun of a paused contribution is closed "
         "the same way, since no receipt can arrive while paused. The wait after `request_ci_rerun` has no pending action "
@@ -2625,7 +2623,7 @@ SETTLED_OPEN_ITEMS: tuple[Item, ...] = (
         edges=(("development.agent_running", "request_ci_rerun"),
                ("development.agent_running", "allocate_task_retry"),
                ("development.agent_running", "exhaust_recovery"),
-               ("development.agent_running", "replan_development"),
+               ("development.agent_running", "discard_stale_patch"),
                ("development.waiting_ci", "rerun_interrupted_ci"),
                ("development.waiting_ci", "exhaust_interrupted_reruns"),
                ("development.waiting_ci", "record_ci_failure"),
@@ -2668,7 +2666,7 @@ SETTLED_OPEN_ITEMS: tuple[Item, ...] = (
         "in `fork.head_sha` and starts its rerun counts, so the head is not taken for a human "
         "push, charges `no_progress`, keeps the pending feedback, and stores the report with "
         "the reason as `worker_report` evidence for the repair. A Result that pushed nothing "
-        "takes `reject_patch_proposal`, a branch that moved away takes `replan_development`, "
+        "takes `reject_patch_proposal`, a branch that moved away takes `discard_stale_patch`, "
         "and a push that did not land leaves the task without a usable Result "
         "(`allocate_task_retry`, then `exhaust_recovery`). Upstream review does the same with "
         "`reject_pushed_revision`, which records `upstream_pr.head_sha`.",
@@ -2678,7 +2676,7 @@ SETTLED_OPEN_ITEMS: tuple[Item, ...] = (
         edges=(("development.agent_running", "record_pushed_patch"),
                ("development.agent_running", "reject_pushed_patch"),
                ("development.agent_running", "reject_patch_proposal"),
-               ("development.agent_running", "replan_development"),
+               ("development.agent_running", "discard_stale_patch"),
                ("development.agent_running", "allocate_task_retry"),
                ("development.agent_running", "exhaust_recovery"),
                ("upstream_review.agent_running", "reject_pushed_revision")),
@@ -2742,8 +2740,8 @@ SETTLED_OPEN_ITEMS: tuple[Item, ...] = (
         "and bumps the revision; `request_patch` then requests a repair that carries it, and "
         "the trusted worker gate rejects a patch whose non-debug commits still do not change a "
         "matching path while the fork head is the head the evidence names. No budget is "
-        "charged by the row: the task is bounded by `no_progress` and `task_total`, then the "
-        "automatic refresh, park, or a human wait. Qualitative items stay with the submission "
+        "charged by the row: the task is bounded by `no_progress` and `task_total`, then a "
+        "human wait. Qualitative items stay with the submission "
         "rewrite and its review loop (`reject_submission_rewrite`). A "
         "plan of an earlier version records none. The check verifies that every state that "
         "blocks a nomination on the requirements has such a row.",
@@ -2851,8 +2849,8 @@ SETTLED_OPEN_ITEMS: tuple[Item, ...] = (
         "the reason is stored as bounded data and never rendered. The provisioning wait keeps "
         "its fence instead of closing the operation on exhaustion as "
         "`exhaust_development_pr_launches` does, because provisioning has no in-flight run "
-        "hold and a lost receipt is not proof that nothing launched: a stale or paused wait "
-        "is left by resolving the operation, then `park` or `resume` (`resume_stale`). The "
+        "hold and a lost receipt is not proof that nothing launched: a paused wait "
+        "is left by resolving the operation, then `park` or `resume`. The "
         "entry and reminders of the wait, the next commands of a wait or pause with an open "
         "operation, and the reply to a command fenced in a wait or a pause name the exact "
         "resolution. A provisioning operation resolved `not-launched` or `confirmed` in "
@@ -2892,7 +2890,8 @@ SETTLED_OPEN_ITEMS: tuple[Item, ...] = (
         "retries without bound. An accepted pushed Result starts `no_progress` "
         "again as an effect of its row (`record_pushed_patch`, "
         "`record_pushed_revision`), which `lifecycle check` enforces; only "
-        "`scope_paths` stays beside the row. `refresh_on_exhaustion` starts it again too.",
+        "`scope_paths` stays beside the row. The resume of a wait for `no_progress` starts it "
+        "again too.",
         ("development.agent_running", "development.fix_needed",
          "development.waiting_ci", "upstream_review.agent_running",
          "upstream_review.waiting_ci"),

@@ -82,7 +82,7 @@ class TestLifecycleTable(unittest.TestCase):
                          lc.find_edge("handoff.waiting_upstream_pr", "retract_submission").transition.guard)
 
     def test_rules_expand_into_the_table(self):
-        self.assertEqual(set(lc.RULES), {"park_contribution", "resume_stale", "record_reminder",
+        self.assertEqual(set(lc.RULES), {"park_contribution", "record_reminder",
                                          "record_late_effect", "record_source_unavailable",
                                          "withdraw_deleted_issue"})
         self.assertEqual(set(lc.rule_states("record_source_unavailable")),
@@ -102,8 +102,6 @@ class TestLifecycleTable(unittest.TestCase):
                       "release_wait.idle", "release_wait.waiting_human", "upstream_review.waiting_ci",
                       "upstream_review.fix_needed", "upstream_review.agent_running"):
             self.assertNotIn(state, parks)
-        self.assertEqual(set(lc.rule_states("resume_stale")),
-                         {k for k in lc.LIFECYCLE if lc.state_phase(k) in ("provisioning", "development")})
         for verb, rule in lc.RULES.items():
             for state in lc.rule_states(verb):
                 edge = lc.find_edge(state, verb)
@@ -202,7 +200,7 @@ class TestLifecycleTable(unittest.TestCase):
                 problems = self.mutated(state, verb, **change)
                 self.assertTrue(any(p.startswith(f"{state} --{verb}-->") and expected in p
                                     for p in problems), problems)
-        for verb in ("reject_patch_proposal", "replan_development"):
+        for verb in ("reject_patch_proposal", "discard_stale_patch"):
             clears = lc.find_edge("development.agent_running", verb).transition.effects.clears
             self.assertFalse({"pending_feedback_evidence_ids", lc.CARRIED_FEEDBACK} & set(clears))
         self.assertEqual(lc.FEEDBACK_ANSWERED_BY, ("resume_upstream_review",))
@@ -429,14 +427,31 @@ class TestLifecycleTable(unittest.TestCase):
                             ("release_wait.waiting_human", "resume_release_observation")):
             self.assertEqual(lc.find_edge(state, verb).transition.effects.revision, "bump")
 
-    def test_stale_and_normal_resumes_are_complementary(self):
-        stale = set(lc.rule_states("resume_stale"))
-        self.assertIn(lc.STALE, lc.RULES["resume_stale"].transition.guard)
+    def test_planning_runs_again_only_by_the_refresh_command(self):
         for e in lc.table_edges():
-            if e.transition.command == lc.RESUME and e.verb != "resume_stale":
-                self.assertEqual(lc.NOT_STALE in e.transition.guard, e.source in stale, (e.source, e.verb))
-        self.assertIn(lc.FLAG_NOT_STALE, lc.FLAGS["paused"].cleared_by["resume_pause"].guard)
-        self.assertEqual(policy_value(lc.STALE_KEY), 7)
+            replans = "refresh" in e.transition.effects.sets \
+                or (e.target == lc.INITIAL_STATE and e.source != lc.INITIAL_STATE)
+            if replans:
+                self.assertEqual(e.transition.command, lc.REFRESH, (e.source, e.verb))
+        verbs = {e.verb for e in lc.table_edges()}
+        self.assertFalse(verbs & {"resume_stale", "refresh_on_exhaustion"})
+        self.assertNotIn("refresh", POLICY)
+        for name in ("STALE", "NOT_STALE", "FLAG_NOT_STALE", "STALE_KEY", "REFRESH_USED"):
+            self.assertFalse(hasattr(lc, name), name)
+
+    def test_an_exhausted_repair_budget_in_development_waits_for_a_human(self):
+        edge = lc.find_edge("development.fix_needed", "exhaust_repair_attempts")
+        self.assertEqual(edge.target, "development.waiting_human")
+        self.assertEqual(edge.transition.trigger, lc.Trigger.TICK)
+        self.assertIn("pending_human_action=repair_budget_exhausted", edge.transition.effects.sets)
+        self.assertIn(lc.PENDING_COUNTER, edge.transition.effects.sets)
+        self.assertEqual(lc.counters_named(edge), {"repair_attempts_cluster", "no_progress"})
+        resume = lc.find_edge("development.waiting_human", "resume_development").transition
+        for name in ("repair_attempts_cluster", "no_progress"):
+            self.assertIn(name, resume.effects.restarts)
+        self.assertFalse([e for name in ("repair_attempts_cluster", "no_progress")
+                          for e in lc.exhaustion_edges(name)
+                          if lc.LIFECYCLE[e.target].kind != "human_wait"])
 
     def test_resume_targets_in_upstream_review(self):
         self.assertEqual(lc.find_edge("upstream_review.waiting_human", "resume_upstream_review").target,
@@ -474,13 +489,6 @@ class TestLifecycleTable(unittest.TestCase):
                          ["development.waiting_ci", "development.fix_needed",
                           "development.waiting_human", "handoff.awaiting_submission",
                           "handoff.waiting_upstream_pr"])
-
-    def test_resume_stale_requires_quiescence(self):
-        guard = lc.RULES["resume_stale"].transition.guard
-        refresh = lc.find_edge("development.fix_needed", "refresh_planning").transition.guard
-        for condition in (lc.QUIESCENT, lc.NO_TASK):
-            self.assertIn(condition, guard)
-            self.assertIn(condition, refresh)
 
     def test_resumes_of_a_human_wait_are_mutually_exclusive(self):
         waits = {k for k, s in lc.LIFECYCLE.items() if s.kind == "human_wait"}
@@ -596,7 +604,7 @@ class TestLifecycleTable(unittest.TestCase):
         ("upstream_review.waiting_human", "resume_renamed_base"),
         *((wait, "resume_upstream_read") for wait in lc.UPSTREAM_READ_RESUMES)})
         self.assertEqual({v for v, r in lc.RULES.items() if r.transition.effects.restarts},
-                         {"resume_stale"})
+                         set())
 
     def test_task_total_found_while_work_runs_takes_one_resume(self):
         resumes = {"planning": "resume_planning", "development": "resume_development",
@@ -628,10 +636,10 @@ class TestLifecycleTable(unittest.TestCase):
         self.assertIn("task_total", resume.transition.effects.restarts)
         self.assertEqual(resume.target, state)
         self.assertEqual(lc.find_edge(edge.target, "park_contribution").target, "parked.idle")
-        park = lc.find_edge(state, "exhaust_repair_attempts")
-        self.assertEqual(park.target, "parked.idle")
-        self.assertEqual(lc.exhausted_budgets(park), ["repair_attempts_cluster", "no_progress"])
-        self.assertIn(lc.REFRESH_USED, park.transition.guard)
+        repair = lc.find_edge(state, "exhaust_repair_attempts")
+        self.assertEqual(repair.target, "development.waiting_human")
+        self.assertEqual(lc.exhausted_budgets(repair), ["repair_attempts_cluster", "no_progress"])
+        self.assertIn(lc.TASK_TOTAL_REMAINS, repair.transition.guard)
         self.assertEqual([(e.source, e.verb, e.target) for e in lc.exhaustion_edges("task_total")
                           if lc.state_phase(e.source) == "development"],
                          [("development.agent_running", "exhaust_recovery",
@@ -642,7 +650,7 @@ class TestLifecycleTable(unittest.TestCase):
 
     def test_transitions_of_a_state_in_which_task_is_due_are_mutually_exclusive(self):
         self.assertEqual([e.verb for e in lc.due_task_edges("development.fix_needed")],
-                         ["request_patch", "request_repair", "refresh_on_exhaustion",
+                         ["request_patch", "request_repair",
                           "exhaust_repair_attempts", "exhaust_task_total",
                           "launch_development_pr", "exhaust_development_pr_launches"])
         for state in ("planning.idle", "development.fix_needed", "upstream_review.fix_needed"):
@@ -652,8 +660,7 @@ class TestLifecycleTable(unittest.TestCase):
                 for b in edges:
                     self.assertEqual(lc.excluded(a.transition, b.transition), a is not b,
                                      (state, a.verb, b.verb))
-        for verb in ("request_patch", "request_repair", "refresh_on_exhaustion",
-                     "exhaust_repair_attempts"):
+        for verb in ("request_patch", "request_repair", "exhaust_repair_attempts"):
             self.assertIn(lc.TASK_TOTAL_REMAINS,
                           lc.find_edge("development.fix_needed", verb).transition.guard)
 
@@ -791,7 +798,6 @@ class TestLifecycleTable(unittest.TestCase):
                          "upstream_review.fix_needed+paused")
         self.assertEqual(lc.resolve_node("development.waiting_human+paused", "resume_pause")[1],
                          "development.waiting_human")
-        self.assertEqual(lc.resolve_node("development.waiting_ci+paused", "resume_stale")[1], "queued.idle")
 
     def test_operation_table(self):
         import recovery
@@ -965,17 +971,21 @@ class TestConsistencyCheckViolations(unittest.TestCase):
             "rule record_reminder: applies in handoff.awaiting_submission but the table has no such row",
             "rule record_late_effect: applies in handoff.awaiting_submission but the table has no such row")
 
-    def test_resume_without_the_complementary_guard(self):
+    def test_planning_again_without_the_refresh_command(self):
+        # A tick row that leads to `queued.idle`.
+        self.assertReports(
+            self.with_row("development.fix_needed", "exhaust_repair_attempts", "queued.idle"),
+            "development.fix_needed --exhaust_repair_attempts--> queued.idle: planning runs "
+            "again only by `/upstreaming refresh`")
+        # A resume that records a refresh.
         edge = lc.find_edge("development.waiting_human", "resume_development")
-        guard = tuple(g for g in edge.transition.guard if g != lc.NOT_STALE)
+        effects = dataclasses.replace(edge.transition.effects,
+                                      sets=(*edge.transition.effects.sets, "refresh"))
         self.assertReports(
-            self.with_row("development.waiting_human", "resume_development", guard=guard),
-            "resume_development--> development.fix_needed: a resume beside resume_stale without")
-        edge = lc.find_edge("planning.waiting_human", "resume_planning")
-        self.assertReports(
-            self.with_row("planning.waiting_human", "resume_planning",
-                          guard=(*edge.transition.guard, lc.NOT_STALE)),
-            "in a state without resume_stale")
+            self.with_row("development.waiting_human", "resume_development", effects=effects),
+            "development.waiting_human --resume_development--> development.fix_needed: "
+            "planning runs again only by `/upstreaming refresh`")
+        self.assertFalse([p for p in lc.check_table(POLICY) if "planning runs again" in p])
 
     def test_reminder_row_beside_the_rule(self):
         rule = lc.RULES["record_reminder"].transition
@@ -1056,28 +1066,14 @@ class TestConsistencyCheckViolations(unittest.TestCase):
         self.assertReports(
             self.with_row("development.agent_running", "exhaust_recovery", description=""),
             "pending_human_action.counter names no counter, so the description must state")
-        rule = lc.RULES["resume_stale"]
-        stale = dataclasses.replace(rule, transition=dataclasses.replace(
-            rule.transition, effects=dataclasses.replace(rule.transition.effects, restarts=())))
-        with mock.patch.dict(lc.RULES, {"resume_stale": stale}):
-            self.assertTrue(any(p.startswith("rule resume_stale: does not start")
-                                for p in lc.check_table(POLICY)))
-
-    def test_resume_stale_without_quiescence(self):
-        rule = lc.RULES["resume_stale"]
-        guard = tuple(g for g in rule.transition.guard if g != lc.QUIESCENT)
-        broken = dataclasses.replace(rule, transition=dataclasses.replace(rule.transition, guard=guard))
-        with mock.patch.dict(lc.RULES, {"resume_stale": broken}):
-            problems = lc.check_table(POLICY)
-        self.assertIn(f"rule resume_stale: without the guard {lc.QUIESCENT!r}", problems)
 
     def test_budget_table_violations(self):
         policy = json.loads(json.dumps(POLICY))
         del policy["retries"]["task_recovery"]
-        del policy["refresh"]
+        del policy["human_sla_business_days"]["reminder"]
         problems = lc.check_table(policy)
         self.assertIn("budget task_recovery: policy.json has no integer retries.task_recovery", problems)
-        self.assertIn("policy.json has no integer refresh.stale_after_days", problems)
+        self.assertIn("policy.json has no integer human_sla_business_days.reminder", problems)
         budget = dataclasses.replace(lc.BUDGETS["upstream_branch"], infrastructure=False)
         with mock.patch.dict(lc.BUDGETS, {"upstream_branch": budget}):
             self.assertTrue(any("is not marked infrastructure" in p for p in lc.check_table(POLICY)))

@@ -151,19 +151,6 @@
         }
       }
     },
-    "refresh": {
-      "type": "object",
-      "additionalProperties": false,
-      "required": [
-        "stale_after_days"
-      ],
-      "properties": {
-        "stale_after_days": {
-          "type": "integer",
-          "minimum": 1
-        }
-      }
-    },
     "capacity": {
       "type": "object",
       "additionalProperties": false,

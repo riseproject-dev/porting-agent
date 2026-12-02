@@ -258,6 +258,24 @@ class TestRerunFenceMigration(unittest.TestCase):
                 schemas.validate("contribution", new)
                 self.assertFalse(state.needs_field_migration(new))
 
+    def test_the_retired_refresh_flag_is_removed_whatever_its_value(self):
+        import schemas
+        for value in (True, False):
+            with self.subTest(value=value):
+                rec = contribution()
+                legacy = dict(rec, automatic_refresh_used=value)
+                self.assertTrue(schemas.errors("contribution", legacy))
+                self.assertTrue(state.needs_field_migration(legacy))
+                self.assertEqual(state.migrated_view("contributions", legacy), rec)
+                new, event = state.migrate_record_fields(legacy, now="2026-11-23T13:00:00+00:00")
+                self.assertNotIn("automatic_refresh_used", new)
+                self.assertEqual(event["details"]["removed"], ["automatic_refresh_used"])
+                self.assertEqual(event["details"]["added"], [])
+                self.assertEqual({k: v for k, v in new.items() if k != "updated_at"},
+                                 {k: v for k, v in rec.items() if k != "updated_at"})
+                schemas.validate("contribution", new)
+                self.assertFalse(state.needs_field_migration(new))
+
     def test_the_live_record_needs_no_field_beyond_the_retired_ones(self):
         path = ROOT / "tests/fixtures/live-ciso8601-gate/contribution.json"
         import schemas

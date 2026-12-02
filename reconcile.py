@@ -1315,7 +1315,7 @@ PROCESSED_RESULTS = 256
 TASK_RESULT_STATES = {
     "development.agent_running": {"pushed": "record_pushed_patch",
                                   "pushed_rejected": "reject_pushed_patch",
-                                  "stale": "replan_development",
+                                  "stale": "discard_stale_patch",
                                   "clarify": "require_clarification"},
     "upstream_review.agent_running": {"pushed": "record_pushed_revision",
                                       "pushed_rejected": "reject_pushed_revision",
@@ -1435,7 +1435,7 @@ def fold_patch_result(rec: dict, outcome: dict, *, now: str, policy: dict,
       task is without a usable Result (``allocate_task_retry``, then
       ``exhaust_recovery``).
     * ``pushed`` or ``push_failed`` and the branch is elsewhere, or rejected
-      as stale: the branch moved; ``replan_development`` in development,
+      as stale: the branch moved; ``discard_stale_patch`` in development,
       where the observation records the head. Upstream review observes no
       branch while a task is due or running, so a branch the controller
       reads at another head than the recorded one is recorded by
