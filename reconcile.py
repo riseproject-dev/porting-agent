@@ -2768,7 +2768,8 @@ def _tick(api: collect.Api, snap: Snapshot, *, policy: dict, now: datetime,
     # its run is not launched until a later tick records its history;
     # a steering list that is gone for good is recorded as unreadable, and
     # one that still fails once the task has waited
-    # ``STEERING_FAILURE_GRACE`` is read without.
+    # ``STEERING_FAILURE_GRACE`` is read without. The log of the failing CI
+    # run the task repairs is waited for the same way.
     if observe:
         out.report["work_history"] = task_histories(
             api, contributions, out, snap, policy=policy, now=iso,
@@ -2860,17 +2861,32 @@ def task_histories(api: collect.Api, contributions: dict[str, dict], out: TickOu
                                 "without the lists that still fail"})
                 continue
             staged = []
+            # The end of the log of the failing jobs of the newest failing
+            # CI runs that have none recorded yet: read once, kept as
+            # evidence, and carried by this history and every later one.
+            last_ci = record.get("last_ci_evidence_id")
+            logs, log_report = ci_logs.collect_new(api, cid, evidence, policy=policy, now=now,
+                                                   final=last_ci if degrade else None)
+            for log in logs:
+                evidence[log["evidence_id"]] = log
+                staged.append(("evidence", log))
+            if log_report["unread"] and isinstance(last_ci, str) \
+                    and last_ci in ci_logs.unread_ids(cid, evidence):
+                # The log of the run the task repairs could not be read: the
+                # history waits for it like for a steering list, and after
+                # the grace the failed read is recorded as unavailable.
+                out.staged.extend(staged)
+                report.append({
+                    "contribution": cid, "work": request["dedupe_key"],
+                    "deferred": "the log of the failing CI run could not be read; the task "
+                                f"has waited {int(waited.total_seconds()) // 60} minutes, and "
+                                f"once it has waited {STEERING_FAILURE_GRACE} its history is "
+                                "built with the log recorded as unavailable"})
+                continue
             new = steering.new_evidence(record, collected, evidence, policy=policy, now=now)
             if new is not None:
                 evidence[new["evidence_id"]] = new
                 staged.append(("evidence", new))
-            # The end of the log of the failing jobs of the newest failing
-            # CI runs that have none recorded yet: read once, kept as
-            # evidence, and carried by this history and every later one.
-            logs, log_report = ci_logs.collect_new(api, cid, evidence, policy=policy, now=now)
-            for log in logs:
-                evidence[log["evidence_id"]] = log
-                staged.append(("evidence", log))
             history = task_history.build(record, record["active_task"], evidence,
                                          policy=policy, now=now,
                                          unreadable=collected.get("unreadable") or [])

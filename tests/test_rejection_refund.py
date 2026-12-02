@@ -118,6 +118,19 @@ class TestRefund(_Store):
         self.assertNotIn("refresh_returned", event["details"])
         self.assertNotIn("automatic_refresh_used", record)
 
+    def test_a_record_waiting_for_an_exhausted_repair_budget_returns_to_repair(self):
+        self.write(dict(self.record, phase="development", activity="waiting_human",
+                        parked_reason=None, previous_phase=None,
+                        pending_human_action={
+                            "kind": "repair_budget_exhausted", "requested_at": NOW,
+                            "reminded_at": None, "escalated_at": None,
+                            "counter": "no_progress"}))
+        self.apply()
+        record = self.read()
+        self.assertEqual((record["phase"], record["activity"]), ("development", "fix_needed"))
+        self.assertIsNone(record["pending_human_action"])
+        self.assertTrue(self.refunds()[0]["details"]["unparked"])
+
     def test_the_invariants_of_development_fix_needed_hold(self):
         self.apply()
         record = self.read()

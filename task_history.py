@@ -117,14 +117,14 @@ _REPORT_LINKS = ("question_evidence_id", "rehearsal_evidence_id", "plan_evidence
 
 def _patch_entry(patch: dict) -> dict:
     """The patch of an attempt as its timeline entry shows it: the pushed
-    commit range, or the proposal with each field cut short; the series of a
-    proposal is in the evidence file of the report, and only its size and
-    digest are shown here."""
-    if patch.get("kind") == "pushed":
-        return {k: patch.get(k) for k in ("kind", "base", "head", "repository", "ref",
-                                          "branch_moved")
-                if patch.get(k) is not None}
+    commit range, or the proposal with each field cut short (both for a
+    pushed head the branch does not hold); the series is in the evidence
+    file of the report, and only its size and digest are shown here."""
     out: dict = {"kind": "proposal"}
+    if patch.get("kind") == "pushed":
+        out = {k: patch.get(k) for k in ("kind", "base", "head", "repository", "ref",
+                                         "branch_moved")
+               if patch.get(k) is not None}
     proposal = patch.get("proposal")
     if isinstance(proposal, dict):
         shown = {}

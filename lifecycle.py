@@ -985,8 +985,10 @@ _FEEDBACK_NOTE = (" The task request carries the pending feedback ids present at
                   "(`active_task.feedback_evidence_ids`).")
 _RESUME_EFFECTS = _E(revision="bump", clears=("pending_human_action",))
 _RESTART_NOTE = ("When an exhausted budget caused the wait, the resume starts again the one "
-                 "counter named in `pending_human_action.counter`, and no other. The event "
-                 "records the actor, the counter, and its count at that point.")
+                 "counter named in `pending_human_action.counter`, and no other, except that "
+                 "`repair_attempts_cluster` and `no_progress` start again together when one "
+                 "of them is named. The event records the actor, the named counter, and its "
+                 "count at that point.")
 
 
 _RESUME_CI = _E(revision="bump", clears=("pending_human_action",),
@@ -1416,7 +1418,7 @@ LIFECYCLE: dict[str, State] = {
                             "in the order `repair_attempts_cluster`, `no_progress`, and the "
                             "event lists every exhausted counter. No planning runs again on "
                             "its own: the human comments on the tracking issue and posts "
-                            "`/upstreaming resume`, which starts the named counter again and "
+                            "`/upstreaming resume`, which starts both counters again and "
                             "requests a task that carries the comment as steering, or posts "
                             "`/upstreaming refresh`, which runs complete planning again.",
                 exhausts=("repair_attempts_cluster", "no_progress")),
@@ -1837,8 +1839,10 @@ LIFECYCLE: dict[str, State] = {
                 description="`pending_human_action.counter` names the first exhausted counter "
                             "in the order `no_progress`, `task_total`, "
                             "`repair_attempts_cluster`, and the event lists every exhausted "
-                            "counter. The resume starts only the named counter again, so with "
-                            "several exhausted the next tick waits again on the next one.",
+                            "counter. The resume starts the named counter again, and "
+                            "`repair_attempts_cluster` and `no_progress` together when one of "
+                            "them is named; with `task_total` also exhausted the next tick "
+                            "waits again on it.",
                 exhausts=("task_total", "repair_attempts_cluster", "no_progress")),
         }),
     "upstream_review.agent_running": State(
@@ -3184,7 +3188,7 @@ DIAGRAM_SECTIONS: tuple[DiagramSection, ...] = (
                      "`repair_attempts_cluster` or `no_progress` is exhausted while "
                      "`task_total` remains, `exhaust_repair_attempts` waits for a human; no "
                      "planning runs again on its own. The human comments on the tracking "
-                     "issue and resumes, which starts the named counter again and requests a "
+                     "issue and resumes, which starts both counters again and requests a "
                      "task that carries the comment, or posts `/upstreaming refresh`, the "
                      "only way a plan is made again. `repair_attempts_cluster` counts only "
                      "while a failing CI job is recorded for the head."),
@@ -3263,7 +3267,8 @@ DIAGRAM_SECTIONS: tuple[DiagramSection, ...] = (
                      "contribution that is also paused needs two resumes: the first clears the "
                      "flag and its reply names the pending action, the second leaves the wait. "
                      "When an exhausted budget caused the wait, the resume starts again the one "
-                     "counter named in `pending_human_action.counter`."),
+                     "counter named in `pending_human_action.counter` (both repair counters "
+                     "when it names one of them)."),
             Diagram(
                 "Failure case 2: the upstream base branch is missing or cannot be read",
                 ("queued.idle", "planning.idle", "planning.waiting_human", "provisioning.idle",
@@ -3540,7 +3545,8 @@ DIAGRAM_SECTIONS: tuple[DiagramSection, ...] = (
                      "reviewer; `resume_upstream_review` then clears the pending feedback and "
                      "returns to `upstream_review.waiting_ci` without a requesting task. After a "
                      "budget is exhausted, `resume_upstream_revision` starts again the one "
-                     "counter named in `pending_human_action.counter`. A CI failure is recorded "
+                     "counter named in `pending_human_action.counter` (both repair counters "
+                     "when it names one of them). A CI failure is recorded "
                      "once per head and set of failing jobs. Upstream CI is never rerun by the pipeline."),
             Diagram(
                 "Failure case 4: a revision task fails, or its push does not land",

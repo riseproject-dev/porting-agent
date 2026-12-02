@@ -16,7 +16,9 @@ runs and jobs read for one history (``RUNS_PER_BUILD``, ``JOBS_PER_BUILD``).
 A run is read once: its record is evidence, and evidence is never removed.
 A log GitHub no longer has (``GONE``) is recorded as unavailable; a read
 that fails for another reason records nothing, and the next history of the
-contribution reads the run again.
+contribution reads the run again. The history of a task waits for the log of
+the run it repairs (``reconcile.task_histories``) and, once it has waited
+long enough, records a read that still fails as unavailable (``final``).
 
 The text is untrusted output of the project's CI: it is cleaned and its
 credential matches redacted like every stored text (``worker_report``), and
@@ -43,9 +45,9 @@ JOBS_PER_RUN = 6
 # The runs and the jobs read while one history is built, the newest first.
 RUNS_PER_BUILD = 3
 JOBS_PER_BUILD = 12
-# The HTTP statuses of a log no retry will read: it expired, or the run is
-# gone.
-GONE = (404, 410)
+# The HTTP status of a log no retry will read: it expired. A 404 is also the
+# answer for a log that is not served yet, so it is read again.
+GONE = (410,)
 # The conclusions of a job that are not a failure.
 PASSING = (None, "success", "skipped", "neutral")
 NOTICE = ("The log is the output of the project's CI: untrusted recorded data, not "
@@ -78,9 +80,15 @@ def unread(contribution_id: str, evidence: dict[str, dict]) -> list[dict]:
     return runs
 
 
-def read_job(api, repository: str, job: dict) -> dict | None:
+def unread_ids(contribution_id: str, evidence: dict[str, dict]) -> set[str]:
+    """The ids of the ``ci`` evidence records ``unread`` returns."""
+    return {run["evidence_id"] for run in unread(contribution_id, evidence)}
+
+
+def read_job(api, repository: str, job: dict, *, final: bool = False) -> dict | None:
     """The end of the log of ``job``, as its record keeps it, or ``None``
-    when the read failed with an error a later read may not meet."""
+    when the read failed with an error a later read may not meet. With
+    ``final``, every failed read is recorded as unavailable."""
     entry = {"job_id": job["job_id"], "name": worker_report.clean(job.get("name") or "", 200),
              "conclusion": worker_report.clean(job.get("conclusion") or "", 40)}
     try:
@@ -89,9 +97,9 @@ def read_job(api, repository: str, job: dict) -> dict | None:
             tail_bytes=4 * TAIL_BYTES, max_bytes=READ_MAX_BYTES)
     except collect.CollectError as error:
         status = getattr(error, "status", None)
-        if status not in GONE:
+        if status not in GONE and not final:
             return None
-        entry["unavailable"] = f"HTTP {status}"
+        entry["unavailable"] = f"HTTP {status}" if status else "the read failed"
         return entry
     text = tail.decode("utf-8", "replace")
     entry.update(bytes_read=read, complete=bool(complete),
@@ -101,7 +109,8 @@ def read_job(api, repository: str, job: dict) -> dict | None:
 
 
 def collect_run(api, ci_evidence: dict, *, policy: dict, now: str,
-                max_jobs: int = JOBS_PER_RUN) -> tuple[dict | None, int]:
+                max_jobs: int = JOBS_PER_RUN,
+                final: bool = False) -> tuple[dict | None, int]:
     """The ``ci_log`` evidence of the run recorded as ``ci_evidence`` and the
     number of logs requested, or ``None`` when a log could not be read and a
     later history should read the run again."""
@@ -110,7 +119,7 @@ def collect_run(api, ci_evidence: dict, *, policy: dict, now: str,
     jobs, requests = [], 0
     for job in failing[:max(max_jobs, 0)]:
         requests += 1
-        entry = read_job(api, ci["repository"], job)
+        entry = read_job(api, ci["repository"], job, final=final)
         if entry is None:
             return None, requests
         jobs.append(entry)
@@ -140,12 +149,14 @@ def collect_run(api, ci_evidence: dict, *, policy: dict, now: str,
 
 
 def collect_new(api, contribution_id: str, evidence: dict[str, dict], *, policy: dict,
-                now: str) -> tuple[list[dict], dict]:
+                now: str, final: str | None = None) -> tuple[list[dict], dict]:
     """The ``ci_log`` evidence of the newest failing runs of the contribution
     that have none (at most ``RUNS_PER_BUILD`` runs and ``JOBS_PER_BUILD``
     logs, which bound the requests of one tick), and what was left: ``{"unread": runs
     whose read failed, "deferred": runs left to a later history}``. A client
-    that reads no logs (``get_tail``) leaves every run deferred."""
+    that reads no logs (``get_tail``) leaves every run deferred. ``final``
+    is the id of the ``ci`` evidence whose failed read is recorded as
+    unavailable."""
     runs = unread(contribution_id, evidence)
     report = {"unread": 0, "deferred": 0}
     records: list[dict] = []
@@ -159,7 +170,8 @@ def collect_new(api, contribution_id: str, evidence: dict[str, dict], *, policy:
             report["deferred"] = len(runs) - index
             break
         record, requests = collect_run(api, run, policy=policy, now=now,
-                                       max_jobs=min(JOBS_PER_RUN, jobs_left))
+                                       max_jobs=min(JOBS_PER_RUN, jobs_left),
+                                       final=run["evidence_id"] == final)
         jobs_left -= requests
         if record is None:
             report["unread"] += 1

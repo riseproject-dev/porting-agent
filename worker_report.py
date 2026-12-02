@@ -341,8 +341,8 @@ def patch(outcome: dict, verb: str) -> dict | None:
     """The patch of the attempt whose Result is ``outcome``, as its report
     keeps it: the pushed commit range (``kind`` ``pushed``: ``base`` and
     ``head``, on the branch the task names; ``branch_moved`` when the
-    controller read the branch at another head) when the Result pushed a
-    head, or
+    controller read the branch at another head, and then also the proposal
+    and the series below) when the Result pushed a head, or
     (``kind`` ``proposal``) what was proposed and not pushed: the bounded
     fields of the proposal and the series (``read_series``), cleaned and cut
     to ``MAX_SERIES_BYTES``. The series text is for reading: it is cleaned
@@ -352,17 +352,21 @@ def patch(outcome: dict, verb: str) -> dict | None:
     task = outcome.get("task") or {}
     head = head_after(outcome, verb) or head_candidate(outcome, verb) \
         or (_sha(outcome.get("head")) if outcome.get("status") == "pushed" else None)
+    out: dict[str, Any] = {"kind": "proposal"}
     if head:
         # A head the controller did not find at the head of the branch (the
         # branch moved) is still what the attempt pushed or tried to push.
         landed = head_after(outcome, verb) or head_candidate(outcome, verb)
-        return {"kind": "pushed", "base": _sha(task.get("expected_head")), "head": head,
-                **({} if landed else {"branch_moved": True}),
-                **({"repository": clean(task["fork"], 200)}
-                   if isinstance(task.get("fork"), str) else {}),
-                **({"ref": clean(task["ref"], 200)} if isinstance(task.get("ref"), str) else {})}
+        out = {"kind": "pushed", "base": _sha(task.get("expected_head")), "head": head,
+               **({} if landed else {"branch_moved": True}),
+               **({"repository": clean(task["fork"], 200)}
+                  if isinstance(task.get("fork"), str) else {}),
+               **({"ref": clean(task["ref"], 200)} if isinstance(task.get("ref"), str) else {})}
+        if landed:
+            return out
+        # The commits may not be on the branch: the proposal and the series
+        # are kept beside the range.
     proposal, series = outcome.get("proposal"), outcome.get("patch_series")
-    out: dict[str, Any] = {"kind": "proposal"}
     if isinstance(proposal, dict):
         kept = {}
         for name in _PROPOSAL_FIELDS:
@@ -383,7 +387,7 @@ def patch(outcome: dict, verb: str) -> dict | None:
             "truncated": text != clean(series["text"], 1 << 30)
             or (isinstance(size, int) and size > len(series["text"].encode("utf-8", "replace"))),
             "text": text}
-    return out if len(out) > 1 else None
+    return out if len(out) > 1 else None  # a pushed range always has more than its kind
 
 
 def evidence(rec: dict, outcome: dict, *, verb: str, now: str, policy: dict,

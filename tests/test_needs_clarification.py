@@ -419,6 +419,20 @@ class TestTheMigration(unittest.TestCase):
         self.assertIsNone(engine.state_problem(after))
         schemas.validate("contribution", after)
 
+    def test_a_record_waiting_for_an_exhausted_repair_budget_waits_for_its_answer(self):
+        self.write(dict(self.record, phase="development", activity="waiting_human",
+                        parked_reason=None, previous_phase=None,
+                        pending_human_action={
+                            "kind": "repair_budget_exhausted", "requested_at": MIGRATION_AT,
+                            "reminded_at": None, "escalated_at": None,
+                            "counter": "no_progress"}))
+        self.apply()
+        after = self.read()
+        self.assertEqual(engine.state_key(after), "development.waiting_human")
+        self.assertEqual(after["pending_human_action"]["kind"], "answer_question")
+        self.assertEqual(after["budget"]["no_progress_streak"], 0)
+        self.assertEqual(len(self.recovered()), 1)
+
     def test_the_event_and_the_evidence_carry_the_question(self):
         self.apply()
         (event,) = self.recovered()

@@ -440,7 +440,7 @@ flowchart TB
     development_waiting_human -->|refresh_planning<br/>/upstreaming refresh| queued_idle
 ```
 
-Exhaustion is decided at `development.fix_needed`. When `repair_attempts_cluster` or `no_progress` is exhausted while `task_total` remains, `exhaust_repair_attempts` waits for a human; no planning runs again on its own. The human comments on the tracking issue and resumes, which starts the named counter again and requests a task that carries the comment, or posts `/upstreaming refresh`, the only way a plan is made again. `repair_attempts_cluster` counts only while a failing CI job is recorded for the head.
+Exhaustion is decided at `development.fix_needed`. When `repair_attempts_cluster` or `no_progress` is exhausted while `task_total` remains, `exhaust_repair_attempts` waits for a human; no planning runs again on its own. The human comments on the tracking issue and resumes, which starts both counters again and requests a task that carries the comment, or posts `/upstreaming refresh`, the only way a plan is made again. `repair_attempts_cluster` counts only while a failing CI job is recorded for the head.
 
 ### Failure case 6: the task budget is exhausted
 
@@ -546,7 +546,7 @@ flowchart TB
     development_waiting_human -->|park_contribution<br/>/upstreaming park| parked_idle
 ```
 
-The controller records the concrete reason in `pending_human_action`. Correct the stated problem first, then resume with the exact revision. A contribution that is also paused needs two resumes: the first clears the flag and its reply names the pending action, the second leaves the wait. When an exhausted budget caused the wait, the resume starts again the one counter named in `pending_human_action.counter`.
+The controller records the concrete reason in `pending_human_action`. Correct the stated problem first, then resume with the exact revision. A contribution that is also paused needs two resumes: the first clears the flag and its reply names the pending action, the second leaves the wait. When an exhausted budget caused the wait, the resume starts again the one counter named in `pending_human_action.counter` (both repair counters when it names one of them).
 
 ### Failure case 2: the upstream base branch is missing or cannot be read
 
@@ -861,7 +861,7 @@ flowchart TB
     upstream_waiting_human -->|resume_upstream_revision<br/>/upstreaming resume| upstream_fix_needed
 ```
 
-A revision task carries the same history as a development task, including the reviews of upstream maintainers. Automated upstream revisions require that the upstream PR head is the controlled fork ref. `request_upstream_revision` applies while a failing CI job is recorded for the head and charges `repair_attempts_cluster`; `request_review_revision` applies to a revision driven only by review feedback and charges `task_total` only. An accepted pushed revision clears exactly the feedback its task carried. A rejected proposal is repaired within `no_progress`. When the worker reports that no change is needed, a human answers the reviewer; `resume_upstream_review` then clears the pending feedback and returns to `upstream_review.waiting_ci` without a requesting task. After a budget is exhausted, `resume_upstream_revision` starts again the one counter named in `pending_human_action.counter`. A CI failure is recorded once per head and set of failing jobs. Upstream CI is never rerun by the pipeline.
+A revision task carries the same history as a development task, including the reviews of upstream maintainers. Automated upstream revisions require that the upstream PR head is the controlled fork ref. `request_upstream_revision` applies while a failing CI job is recorded for the head and charges `repair_attempts_cluster`; `request_review_revision` applies to a revision driven only by review feedback and charges `task_total` only. An accepted pushed revision clears exactly the feedback its task carried. A rejected proposal is repaired within `no_progress`. When the worker reports that no change is needed, a human answers the reviewer; `resume_upstream_review` then clears the pending feedback and returns to `upstream_review.waiting_ci` without a requesting task. After a budget is exhausted, `resume_upstream_revision` starts again the one counter named in `pending_human_action.counter` (both repair counters when it names one of them). A CI failure is recorded once per head and set of failing jobs. Upstream CI is never rerun by the pipeline.
 
 ### Failure case 4: a revision task fails, or its push does not land
 

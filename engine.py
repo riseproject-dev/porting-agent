@@ -1615,6 +1615,13 @@ def _apply_effects(ctx: Context, verb: str, t: lc.Transition, target: str,
         rec["revision"] = before["revision"] + 1
     if restarted:
         _restart_counter(rec, restarted["counter"])
+        repair = ("repair_attempts_cluster", "no_progress")
+        if restarted["counter"] in repair:
+            # Both repair budgets can be spent at once and the wait names
+            # one: a resume starts both again.
+            for other in repair:
+                if other in e.restarts:
+                    _restart_counter(rec, other)
 
     carried = carried_feedback(before)
     for name in e.clears:
@@ -2270,7 +2277,8 @@ def refund_contradicted(record: dict, events: list[dict], refunded_before: set[i
     `no_progress` is the number of its charges since it last started again,
     so only the contradicted rejections among the newest
     `budget.no_progress_streak` charges that were not refunded are refunded,
-    and no count goes below zero. A record parked
+    and no count goes below zero. A record parked, or waiting in
+    `development.waiting_human`,
     for exhausted repair budgets after a development patch whose budgets all
     remain after the refund returns to `development.fix_needed` with no task
     (the next tick requests it), and keeps everything else; the invariants of
@@ -2296,13 +2304,15 @@ def refund_contradicted(record: dict, events: list[dict], refunded_before: set[i
         return None
     unparked = False
     reason = new.get("parked_reason")
-    if (new.get("phase") == "parked" and new.get("previous_phase") == "development"
-            and isinstance(reason, str) and reason.startswith(REPAIR_PARK_PREFIX)
-            and not new.get("active_task")):
+    parked = (new.get("phase") == "parked" and new.get("previous_phase") == "development"
+              and isinstance(reason, str) and reason.startswith(REPAIR_PARK_PREFIX))
+    waiting = (state_key(new) == "development.waiting_human"
+               and (new.get("pending_human_action") or {}).get("kind") in CLARIFICATION_WAITS)
+    if (parked or waiting) and not new.get("active_task"):
         ctx = Context(new, "development.fix_needed", policy, now)
         if all(remains(name, ctx) for name in REPAIR_PARK_BUDGETS):
             moved = dict(new, phase="development", activity="fix_needed",
-                         parked_reason=None, previous_phase=None)
+                         parked_reason=None, previous_phase=None, pending_human_action=None)
             if not lc.requirement_problems("development.fix_needed", moved) \
                     and state_problem(moved) is None:
                 new, unparked = moved, True
@@ -2507,8 +2517,8 @@ def refund_clarification(record: dict, events: list[dict], refunded_before: set[
     that rejections once folded, and what changed, or ``None``.
 
     It applies to a record parked for exhausted repair budgets after
-    development (or waiting in `upstream_review.waiting_human` for an
-    exhausted repair budget) with no task and no held Result, whose streak of
+    development (or waiting in `development.waiting_human` or
+    `upstream_review.waiting_human` for an exhausted repair budget) with no task and no held Result, whose streak of
     `no_progress` charges (``clarification_streak``) started with a
     ``clarification_rejection``: the question was never shown to a person.
 
@@ -2517,8 +2527,8 @@ def refund_clarification(record: dict, events: list[dict], refunded_before: set[
       number of its charges since it last started again, so only the newest
       `budget.no_progress_streak` unrefunded charges are, and no count goes
       below zero.
-    * The record moves to `development.waiting_human`
-      (`upstream_review.waiting_human` stays) with the pending action
+    * A parked record moves to `development.waiting_human` (a waiting one
+      stays in its state) with the pending action
       `answer_question` at the same revision, carrying the question; the
       invariants of that state are checked, and a record that would violate
       them stays as it is."""
@@ -2528,7 +2538,8 @@ def refund_clarification(record: dict, events: list[dict], refunded_before: set[
     reason = record.get("parked_reason")
     parked = (record.get("phase") == "parked" and record.get("previous_phase") == "development"
               and isinstance(reason, str) and reason.startswith(REPAIR_PARK_PREFIX))
-    waiting = (state_key(record) == "upstream_review.waiting_human"
+    waiting = (state_key(record) in ("development.waiting_human",
+                                     "upstream_review.waiting_human")
                and (record.get("pending_human_action") or {}).get("kind") in CLARIFICATION_WAITS)
     if not (parked or waiting):
         return None
@@ -2552,7 +2563,7 @@ def refund_clarification(record: dict, events: list[dict], refunded_before: set[
                    previous_phase=None)
         target = "development.waiting_human"
     else:
-        target = "upstream_review.waiting_human"
+        target = state_key(record)
     new["pending_human_action"] = {"kind": "answer_question", "requested_at": now,
                                    "reminded_at": None, "escalated_at": None, "counter": None}
     if lc.requirement_problems(target, new) or state_problem(new) is not None:

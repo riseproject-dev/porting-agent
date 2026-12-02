@@ -48,12 +48,12 @@ Two [Known Gaps]({{ '/state-machine/known-gaps/' | relative_url }}) concern repo
 
 The report evidence also holds the patch of its attempt (`patch`):
 
-- for a Result that pushed a head, the commit range on the fork branch (`base` and `head`); the commits themselves are on the branch, unless the controller read the branch at another head (`branch_moved`);
+- for a Result that pushed a head, the commit range on the fork branch (`base` and `head`); the commits themselves are on the branch, unless the controller read the branch at another head (`branch_moved`), and then the proposal and the series below are kept beside the range;
 - for a Result that pushed nothing, the proposal (its outcome, operation, diagnosis, changed files, validation and blockers) and the series (`patches.mbox`), cut to 64 KiB, with the size and SHA-256 of the whole file. The series text is cleaned like every stored text, so it is for reading, not for applying.
 
 ## The output of failing CI jobs
 
-A `ci` evidence record names the jobs of a run and how each ended. When a history is built, the controller also reads the end of the log of every failing job of the newest failing runs that have none recorded yet, and stores one `ci_log` evidence record per run (`ci_logs.py`). Each log keeps its last 12 KiB, at most six jobs per run are read, and at most three runs and twelve logs per history. A log GitHub no longer has is recorded as unavailable. A read that fails for another reason records nothing, and the next history of the contribution reads the run again.
+A `ci` evidence record names the jobs of a run and how each ended. When a history is built, the controller also reads the end of the log of every failing job of the newest failing runs that have none recorded yet, and stores one `ci_log` evidence record per run (`ci_logs.py`). Each log keeps its last 12 KiB, at most six jobs per run are read, and at most three runs and twelve logs per history. A log GitHub no longer has (HTTP 410) is recorded as unavailable. A read that fails for another reason, HTTP 404 included, records nothing, and the next history of the contribution reads the run again. While the log of the run a task repairs (`last_ci_evidence_id`) cannot be read, the history of that task waits, like for a steering list that cannot be read; once the task has waited one hour (`STEERING_FAILURE_GRACE`), the failed read is recorded as unavailable and the history is built.
 
 ## The contribution history
 

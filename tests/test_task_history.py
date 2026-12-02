@@ -294,6 +294,27 @@ class TestTick(unittest.TestCase):
         [entry] = out.report["work_history"]
         self.assertIn("a steering list could not be read: HTTP 502", entry["deferred"])
 
+    def test_an_unread_log_of_the_failing_run_defers_the_history_within_the_grace(self):
+        rec, evidence, finals = dev.record("waiting_ci"), self.evidence(), []
+
+        def read(api, cid, known, *, policy, now, final=None):
+            finals.append(final)
+            return [], {"unread": 1, "deferred": 0}
+        with mock.patch("ci_logs.collect_new", side_effect=read):
+            for minutes in (0, 61):
+                out = dev.tick(rec, verdict="failed", evidence=evidence,
+                               now=dev.T + timedelta(minutes=minutes))
+                rec = dev.final(out, rec)
+                evidence.update({e["evidence_id"]: e for k, e in out.staged if k == "evidence"})
+                if not minutes:
+                    [entry] = out.report["work_history"]
+                    self.assertIn("the log of the failing CI run could not be read",
+                                  entry["deferred"])
+                    self.assertFalse([e for e in evidence.values()
+                                      if e["kind"] == "work_history"])
+        # After the grace the read is final for the run the task repairs.
+        self.assertEqual(finals, [None, rec["last_ci_evidence_id"]])
+
     def test_an_unexpected_error_pauses_the_contribution(self):
         with mock.patch("task_history.build", side_effect=RuntimeError("boom")):
             out = dev.tick(dev.record("waiting_ci"), verdict="failed", evidence=self.evidence())

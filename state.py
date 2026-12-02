@@ -826,7 +826,8 @@ CLARIFICATION_MIGRATED = "record_clarification_recovered"
 def needs_clarification_recovery(record: Any) -> bool:
     """Whether a record may hold the rejections of a question: it was created
     before ``engine.CLARIFICATION_CUTOFF``, and is parked after development or
-    waits in `upstream_review.waiting_human`. Only then are its events read."""
+    waits in `development.waiting_human` or `upstream_review.waiting_human`.
+    Only then are its events read."""
     if not isinstance(record, dict) or not isinstance(record.get("budget"), dict):
         return False
     try:
@@ -835,7 +836,8 @@ def needs_clarification_recovery(record: Any) -> bool:
             return False
     except ValueError:
         return False
-    return record.get("phase") == "parked" or engine.state_key(record) == "upstream_review.waiting_human"
+    return record.get("phase") == "parked" or engine.state_key(record) in (
+        "development.waiting_human", "upstream_review.waiting_human")
 
 
 def migrate_clarification_recovery(record: dict, events: list[dict], *, policy: dict, now: str

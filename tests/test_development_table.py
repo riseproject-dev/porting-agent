@@ -1412,6 +1412,14 @@ class TestRefreshKeepsFeedback(unittest.TestCase):
         self.assertEqual(resumed.record["budget"]["no_progress_streak"], 0)
         self.assertEqual(resumed.event["details"]["restarted"]["counter"], "no_progress")
         self.assertIsNone(resumed.record["refresh"])
+        # Both repair budgets can be spent at once: a resume starts both again.
+        both = dict(waiting, pending_human_action=dict(waiting["pending_human_action"],
+                                                       counter="repair_attempts_cluster"))
+        resumed = apply_command(both, commands.parse(
+            f"/upstreaming resume revision={both['revision']} reason=try"))
+        self.assertTrue(resumed.accepted, resumed.reason)
+        self.assertEqual(resumed.record["budget"]["no_progress_streak"], 0)
+        self.assertEqual(resumed.record["budget"]["clusters"], {})
         # `/upstreaming refresh` from the wait is the one way to plan again.
         refreshed = apply_command(waiting, commands.parse(
             f'/upstreaming refresh revision={waiting["revision"]} reason="again"'))

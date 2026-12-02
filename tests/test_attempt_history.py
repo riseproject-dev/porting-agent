@@ -117,6 +117,18 @@ class TestEveryReportIsStored(unittest.TestCase):
         self.assertEqual(evidence["data"]["patch"],
                          {"kind": "pushed", "base": SHA_A, "head": SHA_B})
 
+    def test_a_pushed_head_the_branch_does_not_hold_keeps_its_series(self):
+        outcome = {"status": "pushed", "head": SHA_B, "task": {"expected_head": SHA_A},
+                   "proposal": {"diagnosis": "d"}, "patch_series": series()}
+        patch = worker_report.patch(outcome, "allocate_task_retry")
+        self.assertEqual((patch["kind"], patch["base"], patch["head"], patch["branch_moved"]),
+                         ("pushed", SHA_A, SHA_B, True))
+        self.assertEqual(patch["proposal"], {"diagnosis": "d"})
+        self.assertEqual(patch["series"]["sha256"], series()["sha256"])
+        shown = task_history._patch_entry(patch)
+        self.assertEqual((shown["kind"], shown["series"]["sha256"]),
+                         ("pushed", series()["sha256"]))
+
     def test_a_late_result_that_pushed_nothing_keeps_its_report(self):
         rec = late.running("development")
         pub = with_report(rec, late.publication(rec, "rejected_validation"))
@@ -226,6 +238,15 @@ class TestCiLogs(unittest.TestCase):
         records, report = ci_logs.collect_new(FakeLogs({1: 502}), CID, {"ci-1": ci},
                                               policy=POLICY, now=NOW)
         self.assertEqual((records, report), ([], {"unread": 1, "deferred": 0}))
+
+    def test_a_404_is_retried_and_recorded_as_unavailable_only_when_final(self):
+        ci = self.ci()
+        records, report = ci_logs.collect_new(FakeLogs({1: 404}), CID, {"ci-1": ci},
+                                              policy=POLICY, now=NOW)
+        self.assertEqual((records, report), ([], {"unread": 1, "deferred": 0}))
+        [record], _report = ci_logs.collect_new(FakeLogs({1: 404}), CID, {"ci-1": ci},
+                                                policy=POLICY, now=NOW, final="ci-1")
+        self.assertEqual(record["data"]["jobs"][0]["unavailable"], "HTTP 404")
 
     def test_the_newest_runs_are_read_first_and_the_rest_deferred(self):
         runs = {f"ci-{i}": self.ci(f"ci-{i}", at=f"2026-11-2{i}T10:00:00+00:00")
