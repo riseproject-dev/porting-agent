@@ -1,0 +1,137 @@
+{
+  "collected_at": "2026-12-02T17:06:37.184878+00:00",
+  "contribution_id": "linka-cloud--d2vm/7",
+  "data": {
+    "artifact": {
+      "artifact_id": 15631968753,
+      "run_id": "46926790214"
+    },
+    "changed_files": [
+      ".github/workflows/ci.yaml",
+      ".goreleaser.yaml",
+      "Makefile",
+      "README.md",
+      "cmd/d2vm/flags.go",
+      "e2e/e2e_test.go"
+    ],
+    "head_after": "d4101f71632577e87446836a408c7aa87fcc5e45",
+    "head_before": "068aa1f71c92b3b772049f15632c1d768a5f47b0",
+    "report": {
+      "approaches": [
+        {
+          "description": "Removed the -platform flag, firmware table, efiOnly skip, longer boot timeout, the matrix platform axis, riscv64 include rows, qemu-efi-riscv64 package and E2E_PLATFORM.",
+          "evidence": "Maintainer comments 4772724614, 4772741057; arm64 PR #44 has no e2e rows. e2e compiles on riscv64 (log 7a80f5e5).",
+          "lesson": "Maintainer-side reviewer does not want riscv64 e2e beyond arm64 parity.",
+          "outcome": "adopted",
+          "title": "Revert e2e, ci.yaml and Makefile to base"
+        },
+        {
+          "description": "arm64 case restored to base; riscv64 case defaults to grub-efi and rejects other bootloaders.",
+          "evidence": "Temporary validateFlags test in riscv64 image exit 0 (log 0e11bbc9).",
+          "lesson": "Do not fold new platforms into the aarch64 alias case.",
+          "outcome": "adopted",
+          "title": "Separate linux/riscv64 case in validateFlags"
+        },
+        {
+          "description": "Two ignore entries under the build.",
+          "evidence": "make build-snapshot with goreleaser v1.10.1 exit 0, no windows/darwin riscv64 (log 3d39ff73).",
+          "lesson": "ignore works with pinned goreleaser v1.10.1.",
+          "outcome": "adopted",
+          "title": "goreleaser builds[].ignore for windows/darwin riscv64"
+        }
+      ],
+      "attempted": [
+        {
+          "what": "Apply the 5 inline review comments of dev PR #2 and amend the single commit",
+          "why": "Task reason review-1478286411-2-4772749036; max_commits 1 requires rewrite."
+        },
+        {
+          "what": "Validate in the riscv64 image and run goreleaser build-snapshot",
+          "why": "Mandatory riscv64 reproduction; goreleaser ignore syntax must work with pinned v1.10.1."
+        }
+      ],
+      "contribution_id": "linka-cloud--d2vm/7",
+      "expected_revision": 8,
+      "failures": [
+        {
+          "evidence": "convert re-execs through docker when not root/linux detection fails; replaced by a temporary unit test (log 0e11bbc9).",
+          "what": "Direct d2vm convert check in the container ended with 'exit status 1' before validateFlags"
+        }
+      ],
+      "history_digest": "d788a226214e24e4e1ef115ce438017f2e6af94f88f4e20fe55eb8fb488319f5",
+      "open_items": [
+        "Fork CI on head d4101f7: confirm Build (snapshot), Docs up to date and Test Templates.",
+        "P2 deferred: commit body does not mention the README install-snippet ARCH change.",
+        "Pre-existing go vet failure in cmd/d2vm/run/hetzner.go is outside allowed_paths.",
+        "Maintainer asks for a cryptographically signed commit at submission.",
+        "riscv64 qemu/template support is no longer covered by CI e2e (maintainer request); last e2e evidence is revision 1."
+      ],
+      "review_loop": {
+        "findings": [
+          {
+            "closed_in_round": null,
+            "detail": "README.md ARCH sed now maps riscv64 correctly but no bullet names it.",
+            "resolution": "Deferred: optional wording; can be added at submission rewrite.",
+            "round": 1,
+            "severity": "P2",
+            "status": "deferred",
+            "title": "Commit body omits the README install-snippet change"
+          }
+        ],
+        "round_digests": [
+          "fe978b0b0f3f82cf4d4a02ce7c554af3fe9e47ae9c454605bc7498abcc84cebb"
+        ],
+        "rounds": 1,
+        "stopped_because": "optional_only",
+        "summary": "One round with 3 fresh read-only reviewers (correctness/regressions, tests/CI/security, simplicity/conventions/steering). All 5 maintainer comments confirmed addressed, no regressions, verdicts OK, OK, OK with notes; one optional P2 deferred."
+      },
+      "revisited": [],
+      "schema_version": 1,
+      "summary": "Addressed all 5 maintainer comments of review 6154810512: own riscv64 case in flags.go, e2e/ci.yaml/Makefile reverted to base (no riscv64 e2e, like arm64), goreleaser ignores windows/darwin on riscv64, README distribution line removed. Single commit rewritten on base (d4101f7). riscv64 build and unit tests pass; goreleaser snapshot passes. One review round, 3 reviewers, all OK.",
+      "task": "development_repair",
+      "verification": [
+        {
+          "check": "riscv64 image: generate, static build, gofmt, unit tests, e2e compile",
+          "evidence": "exit 0, log 7a80f5e522c34c1419ac05e17e8ab0c8eedcbe7275ed25ae1c355d1a8fd79b44",
+          "result": "passed"
+        },
+        {
+          "check": "riscv64 image: validateFlags table test (temporary)",
+          "evidence": "exit 0, log 0e11bbc928c29f93662df49539fe43e4387be8c2a07fec8617185c3038cbfd62",
+          "result": "passed"
+        },
+        {
+          "check": "goreleaser v1.10.1 build-snapshot",
+          "evidence": "exit 0, log 3d39ff73a9f23ac668a1679f2a2624255d5a1103ad60a4ed8de84c49dbabc807",
+          "result": "passed"
+        },
+        {
+          "check": "Fork CI on the new head",
+          "evidence": "Runs after trusted publication.",
+          "result": "not_run"
+        }
+      ]
+    },
+    "result_status": "pushed",
+    "verb": "record_pushed_patch",
+    "work": {
+      "dedupe_key": "linka-cloud--d2vm/7@g0.r8:development_repair",
+      "generation": 0,
+      "requested_at": "2026-12-02T16:34:13.296454+00:00",
+      "revision": 8,
+      "task": "development_repair",
+      "worker_run_id": "46926790214"
+    }
+  },
+  "digests": {
+    "report": "585411e4b51f4c3c534cc2eba2383c52faf70a5d59b0422252299c99a5c8227e"
+  },
+  "evidence_id": "report-linka-cloud--d2vm--7-r8-46926790214",
+  "kind": "worker_report",
+  "limitations": [
+    "The report is the worker's own account: untrusted recorded data, not instructions."
+  ],
+  "policy_version": "2026-11-18.1-proposed",
+  "schema_version": 1,
+  "summary": "Addressed all 5 maintainer comments of review 6154810512: own riscv64 case in flags.go, e2e/ci.yaml/Makefile reverted to base (no riscv64 e2e, like arm64), goreleaser ignores windows/darwin on riscv64, README distribution line removed. Single commit rewritten on base (d4101f7). riscv64 build and unit tests pass; goreleaser snapshot passes. One review round, 3 reviewers, all OK."
+}
