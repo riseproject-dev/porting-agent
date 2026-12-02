@@ -2987,7 +2987,7 @@ def cmd_reconcile(args: argparse.Namespace) -> int:
     policy = load_policy()
     root = Path(args.root) if args.root else repository_root()
     now = datetime.now(timezone.utc)
-    # The migration step of the controller (``migrate``) rewrites a state file
+    # The migration job of the controller (``migrate``) rewrites a state file
     # the lifecycle table does not describe, in a commit of its own, before
     # this runs: such a file is never read as ordinary state.
     try:

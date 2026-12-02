@@ -106,8 +106,143 @@ jobs:
     steps:
       - run: echo "event accepted for reconciliation"
 
-  reconcile:
+  # The migrations of `.state` (docs/state-machine/engine.md, "The migration
+  # job"), before anything reads the state. When one rewrote a file, this job
+  # publishes that state commit on `main` and launches the controller again,
+  # which then reads the migrated state, and the reconcile job is skipped.
+  # It shares the concurrency group of the reconcile job, so it never commits
+  # while a reconciliation of another run is in progress.
+  migrate:
     needs: filter
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    concurrency:
+      group: porting-agent-controller
+      cancel-in-progress: false
+    environment: state
+    permissions:
+      contents: read
+    outputs:
+      migrated: ${{ steps.migrate.outputs.migrated }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: main
+          persist-credentials: false
+          fetch-depth: 1
+      - uses: astral-sh/setup-uv@20cfd1bf945f4377ade1205e4dbc17946fc9a30d # v10.0.1
+        with:
+          enable-cache: false
+      - name: Is the policy read-only?
+        id: policy
+        run: echo "read_only=$(jq -r .read_only policy.json)" >> "$GITHUB_OUTPUT"
+      - name: Migrate the committed state
+        id: migrate
+        run: |
+          set -euo pipefail
+          uv run --locked python -m migrate | tee migrated.out
+          if [ -s migrated.out ]; then
+            echo "migrated=true" >> "$GITHUB_OUTPUT"
+            {
+              echo '## State migration'
+              echo '```'
+              cat migrated.out
+              echo '```'
+            } >> "$GITHUB_STEP_SUMMARY"
+          fi
+          rm -f migrated.out
+      - name: Mint a control-repository token for the state commit
+        id: state-token
+        if: steps.policy.outputs.read_only == 'false' && steps.migrate.outputs.migrated == 'true'
+        uses: actions/create-github-app-token@64ab729a6294000f5aa4a4bc0b73d1f32bc45510 # v3.3.0
+        # A failed mint is retried once, and made visible; the workflow
+        # token is never used in its place.
+        continue-on-error: true
+        with:
+          client-id: ${{ vars.RISEPROJECT_APP_CLIENT_ID }}
+          private-key: ${{ secrets.RISEPROJECT_APP_PRIVATE_KEY }}
+          owner: riseproject-dev
+          repositories: porting-agent
+          permission-contents: write
+      - name: Second attempt of Mint a control-repository token for the state commit
+        id: state-token-retry
+        if: steps.policy.outputs.read_only == 'false' && steps.migrate.outputs.migrated == 'true' && steps.state-token.outcome == 'failure'
+        uses: actions/create-github-app-token@64ab729a6294000f5aa4a4bc0b73d1f32bc45510 # v3.3.0
+        with:
+          client-id: ${{ vars.RISEPROJECT_APP_CLIENT_ID }}
+          private-key: ${{ secrets.RISEPROJECT_APP_PRIVATE_KEY }}
+          owner: riseproject-dev
+          repositories: porting-agent
+          permission-contents: write
+      - name: Report the App token mint for state-token
+        if: always() && steps.state-token.outcome == 'failure'
+        env:
+          RETRY: ${{ steps.state-token-retry.outcome }}
+        run: |
+          if [ "$RETRY" = success ]; then
+            echo "::warning title=App token::minting the state-token token failed once and the retry succeeded"
+          else
+            echo "::error title=App token::minting the state-token installation token of the control App failed twice; the step that needs it fails, and the workflow token is never used in its place"
+          fi
+      - name: Publish the migration as one validated state-only commit on main
+        if: steps.policy.outputs.read_only == 'false' && steps.migrate.outputs.migrated == 'true'
+        env:
+          GH_TOKEN: ${{ steps.state-token.outputs.token || steps.state-token-retry.outputs.token }}
+          APP_SLUG: ${{ steps.state-token.outputs.app-slug || steps.state-token-retry.outputs.app-slug }}
+        run: |
+          set -euo pipefail
+          scripts/git_identity.sh
+          git remote set-url origin "https://x-access-token:${GH_TOKEN}@github.com/${GITHUB_REPOSITORY}.git"
+          uv run --locked python -m state_commit \
+            --message "porting-agent: migrate state (run ${GITHUB_RUN_ID})" \
+            | tee state-commit.out
+          # state_commit prints a commit sha when it published.
+          tail -n 1 state-commit.out | grep -Eqx '[0-9a-f]{40}'
+      - name: Mint the dispatch-token App token
+        uses: actions/create-github-app-token@64ab729a6294000f5aa4a4bc0b73d1f32bc45510 # v3.3.0
+        if: steps.policy.outputs.read_only == 'false' && steps.migrate.outputs.migrated == 'true'
+        id: dispatch-token
+        # A failed mint is retried once, and made visible; the workflow
+        # token is never used in its place.
+        continue-on-error: true
+        with:
+          client-id: ${{ vars.RISEPROJECT_APP_CLIENT_ID }}
+          private-key: ${{ secrets.RISEPROJECT_APP_PRIVATE_KEY }}
+          owner: riseproject-dev
+          repositories: porting-agent
+          permission-contents: read
+          permission-actions: write
+      - name: Second attempt of Mint the dispatch-token App token
+        uses: actions/create-github-app-token@64ab729a6294000f5aa4a4bc0b73d1f32bc45510 # v3.3.0
+        if: steps.policy.outputs.read_only == 'false' && steps.migrate.outputs.migrated == 'true' && steps.dispatch-token.outcome == 'failure'
+        id: dispatch-token-retry
+        with:
+          client-id: ${{ vars.RISEPROJECT_APP_CLIENT_ID }}
+          private-key: ${{ secrets.RISEPROJECT_APP_PRIVATE_KEY }}
+          owner: riseproject-dev
+          repositories: porting-agent
+          permission-contents: read
+          permission-actions: write
+      - name: Report the App token mint for dispatch-token
+        if: always() && steps.dispatch-token.outcome == 'failure'
+        env:
+          RETRY: ${{ steps.dispatch-token-retry.outcome }}
+        run: |
+          if [ "$RETRY" = success ]; then
+            echo "::warning title=App token::minting the dispatch-token token failed once and the retry succeeded"
+          else
+            echo "::error title=App token::minting the dispatch-token installation token of the control App failed twice; the step that needs it fails, and the workflow token is never used in its place"
+          fi
+      - name: Launch the controller run that reads the migrated state
+        if: steps.policy.outputs.read_only == 'false' && steps.migrate.outputs.migrated == 'true'
+        env:
+          GH_TOKEN: ${{ steps.dispatch-token.outputs.token || steps.dispatch-token-retry.outputs.token }}
+        run: gh workflow run controller.yml --repo "$GITHUB_REPOSITORY" --ref main
+
+  reconcile:
+    needs: migrate
+    # A run that migrated the state does not reconcile: the run it launched does.
+    if: needs.migrate.outputs.migrated != 'true'
     runs-on: ubuntu-latest
     timeout-minutes: 15
     concurrency:
@@ -136,33 +271,12 @@ jobs:
       - name: Is the policy read-only?
         id: policy
         run: echo "read_only=$(jq -r .read_only policy.json)" >> "$GITHUB_OUTPUT"
-      # The migrations of `.state` (docs/state-machine/engine.md, "Record
-      # schema and its migration"), before anything reads the state. When
-      # one rewrote a file, this run does nothing but publish that state
-      # commit on `main` and launch the controller again, which then reads
-      # the migrated state: every step between is skipped.
-      - name: Migrate the committed state
-        id: migrate
-        run: |
-          set -euo pipefail
-          uv run --locked python -m migrate | tee migrated.out
-          if [ -s migrated.out ]; then
-            echo "migrated=true" >> "$GITHUB_OUTPUT"
-            {
-              echo '## State migration'
-              echo '```'
-              cat migrated.out
-              echo '```'
-            } >> "$GITHUB_STEP_SUMMARY"
-          fi
-          rm -f migrated.out
       # The controller's reads of GitHub (runs, artifacts, jobs, issues,
       # commits) draw on the rate budget of this token, not
       # on the repository's `GITHUB_TOKEN`, which every planner and worker run
       # shares for its own reads. It carries the read permissions the job's
       # `GITHUB_TOKEN` had and no write permission.
       - name: Mint a read-only token for the controller's reads
-        if: steps.migrate.outputs.migrated != 'true'
         id: read-token
         uses: actions/create-github-app-token@64ab729a6294000f5aa4a4bc0b73d1f32bc45510 # v3.3.0
         # A failed mint is retried once, and made visible; the workflow
@@ -180,7 +294,7 @@ jobs:
       # cache"): the newest entry saved by an earlier run.
       - name: Second attempt of Mint a read-only token for the controller's reads
         id: read-token-retry
-        if: steps.migrate.outputs.migrated != 'true' && steps.read-token.outcome == 'failure'
+        if: steps.read-token.outcome == 'failure'
         uses: actions/create-github-app-token@64ab729a6294000f5aa4a4bc0b73d1f32bc45510 # v3.3.0
         with:
           client-id: ${{ vars.RISEPROJECT_APP_CLIENT_ID }}
@@ -203,14 +317,12 @@ jobs:
             echo "::error title=App token::minting the read-token installation token of the control App failed twice; the step that needs it fails, and the workflow token is never used in its place"
           fi
       - name: Restore the HTTP cache
-        if: steps.migrate.outputs.migrated != 'true'
         uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
         with:
           path: ${{ runner.temp }}/porting-http-cache
           key: porting-http-cache-${{ github.run_id }}-${{ github.run_attempt }}
           restore-keys: porting-http-cache-
       - name: Collect verified planner and worker outcomes
-        if: steps.migrate.outputs.migrated != 'true'
         env:
           GH_TOKEN: ${{ steps.read-token.outputs.token || steps.read-token-retry.outputs.token }}
         run: |
@@ -315,7 +427,6 @@ jobs:
           # An inventory missing a run listing is not an inventory.
           [ "$listed" = true ] || rm -f publications/.inventory publications/.listed-at
       - name: Observe the development PR runs still in flight
-        if: steps.migrate.outputs.migrated != 'true'
         env:
           GH_TOKEN: ${{ steps.read-token.outputs.token || steps.read-token-retry.outputs.token }}
         run: |
@@ -334,7 +445,6 @@ jobs:
             echo "development PR run inventory unavailable this tick" >&2
           fi
       - name: Collect trusted development PR receipts
-        if: steps.migrate.outputs.migrated != 'true'
         env:
           GH_TOKEN: ${{ steps.read-token.outputs.token || steps.read-token-retry.outputs.token }}
         run: |
@@ -342,7 +452,6 @@ jobs:
           scripts/collect_receipts.sh porting-development-pr development-prs \
             --in-flight development-pr-runs.json .github/workflows/dev-pr.yml
       - name: Collect trusted CI rerun receipts
-        if: steps.migrate.outputs.migrated != 'true'
         env:
           GH_TOKEN: ${{ steps.read-token.outputs.token || steps.read-token-retry.outputs.token }}
         run: |
@@ -352,7 +461,6 @@ jobs:
           scripts/collect_receipts.sh porting-ci-rerun ci-reruns \
             .github/workflows/dev-pr.yml .github/workflows/handoff.yml
       - name: Observe the handoff runs still in flight
-        if: steps.migrate.outputs.migrated != 'true'
         env:
           GH_TOKEN: ${{ steps.read-token.outputs.token || steps.read-token-retry.outputs.token }}
         run: |
@@ -370,7 +478,6 @@ jobs:
             echo "handoff run inventory unavailable this tick" >&2
           fi
       - name: Collect trusted handoff receipts
-        if: steps.migrate.outputs.migrated != 'true'
         env:
           GH_TOKEN: ${{ steps.read-token.outputs.token || steps.read-token-retry.outputs.token }}
         run: |
@@ -378,7 +485,6 @@ jobs:
           scripts/collect_receipts.sh porting-handoff handoffs \
             --in-flight handoff-runs.json .github/workflows/handoff.yml
       - name: Reconcile deterministic state locally
-        if: steps.migrate.outputs.migrated != 'true'
         env:
           GH_TOKEN: ${{ steps.read-token.outputs.token || steps.read-token-retry.outputs.token }}
           PORTING_HTTP_CACHE: ${{ runner.temp }}/porting-http-cache/http-cache.sqlite
@@ -411,13 +517,12 @@ jobs:
           } >> "$GITHUB_STEP_SUMMARY"
       # Saved only when the reconcile step succeeded: a failed run hands on no file.
       - name: Save the HTTP cache
-        if: success() && steps.migrate.outputs.migrated != 'true'
+        if: success()
         uses: actions/cache/save@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
         with:
           path: ${{ runner.temp }}/porting-http-cache
           key: porting-http-cache-${{ github.run_id }}-${{ github.run_attempt }}
       - name: Report a task held for a failure of the pipeline
-        if: steps.migrate.outputs.migrated != 'true'
         run: |
           set -euo pipefail
           jq -r '(.task_recovery // [])[] | select(.held) | "::warning title=Held for a failure of the pipeline::\(.contribution): \(.alert)"' report.json
@@ -460,14 +565,12 @@ jobs:
         env:
           GH_TOKEN: ${{ steps.state-token.outputs.token || steps.state-token-retry.outputs.token }}
           APP_SLUG: ${{ steps.state-token.outputs.app-slug || steps.state-token-retry.outputs.app-slug }}
-          # Set when this run migrated the state: the commit is the migration.
-          MIGRATED: ${{ steps.migrate.outputs.migrated == 'true' && 'migrate' || '' }}
         run: |
           set -euo pipefail
           scripts/git_identity.sh
           git remote set-url origin "https://x-access-token:${GH_TOKEN}@github.com/${GITHUB_REPOSITORY}.git"
           uv run --locked python -m state_commit \
-            --message "porting-agent: ${MIGRATED:-reconcile} state (run ${GITHUB_RUN_ID})" \
+            --message "porting-agent: reconcile state (run ${GITHUB_RUN_ID})" \
             | tee state-commit.out
           # state_commit prints a commit sha when it published and
           # "no state changes" when it did not.
@@ -476,7 +579,7 @@ jobs:
           fi
       - name: Mint the issue-token App token
         uses: actions/create-github-app-token@64ab729a6294000f5aa4a4bc0b73d1f32bc45510 # v3.3.0
-        if: steps.policy.outputs.read_only == 'false' && steps.migrate.outputs.migrated != 'true'
+        if: steps.policy.outputs.read_only == 'false'
         id: issue-token
         # A failed mint is retried once, and made visible; the workflow
         # token is never used in its place.
@@ -490,7 +593,7 @@ jobs:
           permission-issues: write
       - name: Second attempt of Mint the issue-token App token
         uses: actions/create-github-app-token@64ab729a6294000f5aa4a4bc0b73d1f32bc45510 # v3.3.0
-        if: steps.policy.outputs.read_only == 'false' && steps.migrate.outputs.migrated != 'true' && steps.issue-token.outcome == 'failure'
+        if: steps.policy.outputs.read_only == 'false' && steps.issue-token.outcome == 'failure'
         id: issue-token-retry
         with:
           client-id: ${{ vars.RISEPROJECT_APP_CLIENT_ID }}
@@ -510,7 +613,7 @@ jobs:
             echo "::error title=App token::minting the issue-token installation token of the control App failed twice; the step that needs it fails, and the workflow token is never used in its place"
           fi
       - name: Publish comments for recovered verified planning runs
-        if: steps.policy.outputs.read_only == 'false' && steps.migrate.outputs.migrated != 'true'
+        if: steps.policy.outputs.read_only == 'false'
         continue-on-error: true
         env:
           GH_TOKEN: ${{ steps.issue-token.outputs.token || steps.issue-token-retry.outputs.token }}
@@ -532,13 +635,13 @@ jobs:
       # committed receipts/events and is idempotent, so a later tick repairs a
       # failure between the state commit and its human-facing projection.
       - name: Mark command receipts complete
-        if: steps.policy.outputs.read_only == 'false' && steps.migrate.outputs.migrated != 'true'
+        if: steps.policy.outputs.read_only == 'false'
         continue-on-error: true
         env:
           GH_TOKEN: ${{ steps.issue-token.outputs.token || steps.issue-token-retry.outputs.token }}
         run: uv run --locked python -m command_reactions --out command-reactions/receipts.json
       - name: Append lifecycle entries to tracking issues
-        if: steps.policy.outputs.read_only == 'false' && steps.migrate.outputs.migrated != 'true'
+        if: steps.policy.outputs.read_only == 'false'
         continue-on-error: true
         env:
           GH_TOKEN: ${{ steps.issue-token.outputs.token || steps.issue-token-retry.outputs.token }}
@@ -547,13 +650,13 @@ jobs:
           uv run --locked python -m status_ledger --report report.json --run-url "$RUN_URL"
           --out status-ledger/receipts.json
       - name: Set the status and labels of the tracking issues
-        if: steps.policy.outputs.read_only == 'false' && steps.migrate.outputs.migrated != 'true'
+        if: steps.policy.outputs.read_only == 'false'
         continue-on-error: true
         env:
           GH_TOKEN: ${{ steps.issue-token.outputs.token || steps.issue-token-retry.outputs.token }}
         run: uv run --locked python -m issue_status --out issue-status/receipts.json
       - name: Explain rejected commands on their tracking issues
-        if: steps.policy.outputs.read_only == 'false' && steps.migrate.outputs.migrated != 'true'
+        if: steps.policy.outputs.read_only == 'false'
         continue-on-error: true
         env:
           GH_TOKEN: ${{ steps.issue-token.outputs.token || steps.issue-token-retry.outputs.token }}
@@ -600,8 +703,7 @@ jobs:
         # run never appears, which the task recovery of a later tick retries.
         if: >-
           steps.policy.outputs.read_only == 'false' &&
-          steps.state-commit.outputs.committed == 'true' &&
-          steps.migrate.outputs.migrated != 'true'
+          steps.state-commit.outputs.committed == 'true'
         env:
           GH_TOKEN: ${{ steps.dispatch-token.outputs.token || steps.dispatch-token-retry.outputs.token }}
         run: |
@@ -620,7 +722,7 @@ jobs:
           done < <(jq -r '.task_launches[]? | [.workflow, .contribution_id, .task_id, (.revision|tostring), .task_file] | @tsv' report.json)
           exit "$failed"
       - name: Launch durable development PR operations
-        if: steps.policy.outputs.read_only == 'false' && steps.migrate.outputs.migrated != 'true'
+        if: steps.policy.outputs.read_only == 'false'
         env:
           GH_TOKEN: ${{ steps.dispatch-token.outputs.token || steps.dispatch-token-retry.outputs.token }}
         run: |
@@ -630,7 +732,7 @@ jobs:
               -f operation-id="$operation" -f fork="$fork"
           done
       - name: Launch durable handoff operations
-        if: steps.policy.outputs.read_only == 'false' && steps.migrate.outputs.migrated != 'true'
+        if: steps.policy.outputs.read_only == 'false'
         env:
           GH_TOKEN: ${{ steps.dispatch-token.outputs.token || steps.dispatch-token-retry.outputs.token }}
         run: |
@@ -644,7 +746,6 @@ jobs:
         # run commits only if it changes something, so the chain stops by
         # itself, and the concurrency group coalesces it with any other
         # pending run.
-        # After a migration commit it is the run that reads the migrated state.
         if: >-
           !cancelled() &&
           steps.policy.outputs.read_only == 'false' &&

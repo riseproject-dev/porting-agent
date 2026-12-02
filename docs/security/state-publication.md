@@ -21,9 +21,7 @@ Committed lifecycle state under `.state/` on `main` is the authority for every c
 
 ## The controller sequence
 
-The controller's `reconcile` job, the only job that runs in the `state` environment, works in a fixed order.
-
-Before that order, a step migrates the committed state (see [The migration step]({{ '/state-machine/engine/' | relative_url }}#the-migration-step)). When it rewrote a file, the run skips steps 1, 2 and 5, publishes the migration as the commit of steps 3 and 4, and of step 6 only starts the follow-up controller run.
+The controller's `migrate` and `reconcile` jobs are the only jobs that run in the `state` environment. The `migrate` job runs first (see [The migration job]({{ '/state-machine/engine/' | relative_url }}#the-migration-job)): when a migration rewrote a state file, it publishes that state-only commit with its own control token (`contents: write`), starts a follow-up controller run with another (`actions: write`), and the `reconcile` job is skipped. Otherwise the `reconcile` job works in a fixed order.
 
 1. **Observe.** The controller observes GitHub with the ordinary read token. In the same step and before that, only if `read_only` is false, it creates and sets up the fork of one request in `queued.provisioning` with destination tokens it mints itself, a write outside this repository whose outcome the tick reads back and folds (see [Fork provisioning]({{ '/state-machine/engine/' | relative_url }}#fork-provisioning)).
 2. **Stage.** It deterministically stages local records.

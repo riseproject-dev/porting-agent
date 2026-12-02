@@ -1,6 +1,6 @@
 # SPDX-FileCopyrightText: 2026 The RISE Project
 # SPDX-License-Identifier: MIT
-"""The migrations of the committed state (``.state``), as the migration step
+"""The migrations of the committed state (``.state``), as the migration job
 of the controller runs them before anything reads the state.
 
 ``python -m migrate`` rewrites, in the checkout, every state file that a
@@ -15,8 +15,8 @@ awaits a migration.
 * Repeatable: it reads nothing but the checkout, so a run that failed, or
   whose commit was not published, is simply run again.
 
-The step publishes the paths as one state-only commit on ``main`` and
-launches the controller again; nothing else happens in that run. The legacy
+The job publishes the paths as one state-only commit on ``main`` and
+launches the controller again; the reconcile job of that run is skipped. The legacy
 text migration and the record migrations never share a commit: the run that
 follows the first applies the second.
 """
