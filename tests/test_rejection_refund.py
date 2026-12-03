@@ -5,8 +5,9 @@ contradiction.
 
 The worker gate and the fork publisher once required different sets for the
 `changed_files` of a rewrite, so the live ``sample-dev--widget/3`` was rejected
-twice (events 44 and 46), charged `failed_tasks` both times, and parked with
-"repair budgets exhausted: failed_tasks". The migration returns the charges
+twice (events 44 and 46), charged the count that `failed_tasks` replaced
+both times, and parked with "repair budgets exhausted: no_progress". The
+migration returns the charges
 and the record, once.
 """
 
@@ -90,8 +91,9 @@ class TestComposition(_Store):
         self.assertEqual(state.pending_record_migrations(self.root, POLICY),
                          [".state/contributions/sample-dev--widget--3.json"])
         written = self.apply()
-        # The record, and one event each for the names, the retired field of
-        # the operation records, and the refund.
+        # The record, and one event each for the names, the fields (the
+        # retired field of the operation records and the counters the four
+        # replaced), and the refund.
         self.assertEqual(len(written), 4)
         self.assertEqual(self.apply(), [])
         record = self.read()
@@ -102,7 +104,15 @@ class TestComposition(_Store):
         self.assertEqual((names["sequence"], names["kind"], names["cause"]["id"]),
                          (48, state.NAMES_MIGRATED, "task-rename"))
         self.assertEqual((fields["sequence"], fields["kind"], fields["details"]["removed"]),
-                         (49, state.FIELD_MIGRATED, ["active_operation_id"]))
+                         (49, state.FIELD_MIGRATED,
+                          ["active_operation_id", "budget.no_progress_streak",
+                           "budget.planning_attempts", "budget.clusters",
+                           "budget.reruns.flaky", "budget.reruns.interrupted"]))
+        self.assertEqual(fields["details"]["added"],
+                         ["budget.failed_tasks", "budget.github_failures",
+                          "budget.reruns.count"])
+        self.assertEqual((refund["details"]["returned"], record["budget"]["failed_tasks"]),
+                         ({"failed_tasks": 2}, 0))
         self.assertEqual((refund["sequence"], refund["kind"]), (50, state.REFUND_MIGRATED))
 
 
@@ -181,15 +191,17 @@ class TestRefund(_Store):
         self.assertEqual(state.pending_record_migrations(self.root, POLICY), [])
 
     def test_a_record_still_exhausted_after_the_refund_stays_parked(self):
-        # Two other rejections of the streak are not of the contradiction.
-        for sequence in (50, 51):
+        # The other rejections of the streak are not of the contradiction,
+        # and spend `failed_tasks` on their own.
+        limit = lifecycle.budget_limit("failed_tasks", POLICY)
+        for sequence in range(50, 50 + limit):
             self.event(sequence, reason="the series breaks the project's commit conventions: y")
         record = copy.deepcopy(self.record)
-        record["budget"]["failed_tasks"] = 4
+        record["budget"]["failed_tasks"] = limit + 2
         self.write(record)
         self.apply()
         record = self.read()
-        self.assertEqual(record["budget"]["failed_tasks"], 2)
+        self.assertEqual(record["budget"]["failed_tasks"], limit)
         self.assertEqual(record["phase"], "parked")
         [event] = self.refunds()
         self.assertEqual(event["details"]["refunded"], [44, 46])

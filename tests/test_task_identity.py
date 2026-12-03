@@ -519,7 +519,7 @@ class TestExhaustion(unittest.TestCase):
                 self.assertEqual(out.record["budget"],
                                  dict(waiting["budget"], attempts_used=0))
 
-    def test_terminal_task_recovery_waits_naming_its_counter(self):
+    def test_a_task_that_ended_without_a_result_waits_naming_its_counter(self):
         record = requested(contribution(revision=2))
         attempts = []
         for _ in range(lc.budget_limit("failed_tasks", POLICY)):

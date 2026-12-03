@@ -103,11 +103,14 @@ class TaskRunRecovery(unittest.TestCase):
         self.assertEqual(staged, [])
         self.assertIn("to be listed", report[0]["decision"])
 
-    def test_run_that_never_started_is_retried_within_task_recovery(self):
+    def test_run_that_never_started_is_retried_within_failed_tasks(self):
         rec = running()
         new, staged, report = self.recover(rec, runs=[], now=T0 + timedelta(minutes=31))
         self.assertEqual(new["revision"], rec["revision"] + 1)
         self.assertEqual(new["active_task"]["attempt"], 2)
+        self.assertEqual(new["budget"], dict(
+            rec["budget"], failed_tasks=rec["budget"]["failed_tasks"] + 1,
+            attempts_used=rec["budget"]["attempts_used"] + 1))
         self.assertIsNone(new["active_task"]["launched_at"])
         self.assertNotEqual(new["active_task"]["dedupe_key"], rec["active_task"]["dedupe_key"])
         event = [r for kind, r in staged if kind == "events"][0]

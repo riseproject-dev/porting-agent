@@ -601,44 +601,50 @@ class TestLifecycleTable(unittest.TestCase):
         cases = (("planning.idle", "exhaust_task_total", "resume_planning", {"task_total"}),
                  ("development.fix_needed", "exhaust_task_total", "resume_development",
                   {"task_total"}),
-                 ("planning.agent_running", "exhaust_planning_recovery",
-                  "resume_planning", {"planning_attempts"}),
-                 ("planning.agent_running", "exhaust_recovery",
-                  "resume_planning", {"task_recovery", "task_total"}),
-                 ("queued.provisioning", "require_provisioning_intervention",
-                  "resume_provisioning", {"fork_provisioning"}),
-                 ("development.agent_running", "exhaust_recovery",
-                  "resume_development", {"task_recovery", "task_total"}),
-                 ("development.waiting_ci", "exhaust_interrupted_reruns", "resume_ci",
-                  {"interrupted_reruns"}),
-                 (lc.SUBMISSION_PREPARING, "exhaust_interrupted_reruns", "resume_handoff",
-                  {"interrupted_reruns"}),
-                 (lc.SUBMISSION_PREPARING, "exhaust_upstream_branch_retries",
-                  "resume_handoff", {"github_calls"}),
+                 ("planning.idle", "exhaust_failed_tasks", "resume_planning",
+                  {"failed_tasks"}),
+                 ("planning.agent_running", "exhaust_failed_tasks",
+                  "resume_planning", {"failed_tasks", "task_total"}),
+                 ("queued.provisioning", "exhaust_github_failures",
+                  "resume_provisioning", {"github_failures"}),
+                 ("development.agent_running", "exhaust_failed_tasks",
+                  "resume_development", {"failed_tasks", "task_total"}),
+                 ("development.fix_needed", "exhaust_failed_tasks", "resume_development",
+                  {"failed_tasks"}),
+                 ("development.waiting_ci", "exhaust_test_reruns", "resume_ci",
+                  {"test_reruns"}),
+                 (lc.SUBMISSION_PREPARING, "exhaust_test_reruns", "resume_handoff",
+                  {"test_reruns"}),
+                 (lc.SUBMISSION_PREPARING, "exhaust_github_failures", "resume_handoff",
+                  {"github_failures"}),
                  (lc.SUBMISSION_PREPARING, "exhaust_task_total", "resume_handoff",
                   {"task_total"}),
-                 (lc.SUBMISSION_PREPARING, "exhaust_recovery", "resume_handoff",
-                  {"task_recovery", "task_total"}),
-                 (lc.SUBMISSION_PREPARING, "exhaust_comment_retries",
-                  "resume_handoff", {"github_calls"}),
-                 ("development.fix_needed", "exhaust_development_pr_launches",
-                  "resume_development", {"github_calls"}),
-                 ("upstream_review.fix_needed", "exhaust_repair_attempts", "resume_upstream_revision",
-                  {"repair_attempts_cluster", "no_progress", "task_total"}))
+                 (lc.SUBMISSION_PREPARING, "exhaust_failed_tasks", "resume_handoff",
+                  {"failed_tasks", "task_total"}),
+                 ("development.fix_needed", "exhaust_github_failures",
+                  "resume_development", {"github_failures"}),
+                 ("upstream_review.fix_needed", "exhaust_task_total",
+                  "resume_upstream_revision", {"task_total"}),
+                 ("upstream_review.fix_needed", "exhaust_failed_tasks",
+                  "resume_upstream_revision", {"failed_tasks"}))
         for state, verb, resume, counters in cases:
             edge = lc.find_edge(state, verb)
-            if verb == "exhaust_recovery":
-                # One row for the recovery of every failure of the task and
-                # its publication: it names the counter of the failure.
-                self.assertLessEqual(counters, lc.counters_named(edge), (state, verb))
-                self.assertLessEqual(counters, set(lc.find_edge(edge.target, resume)
-                                                   .transition.effects.restarts))
-                continue
             self.assertEqual(lc.counters_named(edge), counters, (state, verb))
-            if len(counters) == 1 and verb != "require_provisioning_intervention":
+            if len(counters) == 1:
                 self.assertIn(f"{lc.PENDING_COUNTER}={next(iter(counters))}",
                               edge.transition.effects.sets)
+            else:
+                # The exhaustion of a task whose run ended without a usable
+                # Result: the engine names the counter the failure spent.
+                self.assertIn(lc.PENDING_COUNTER, edge.transition.effects.sets)
             self.assertLessEqual(counters, set(lc.find_edge(edge.target, resume).transition.effects.restarts))
+        # One exhaustion verb for each counter, and no other.
+        self.assertEqual(
+            {e.verb for e in lc.table_edges() if lc.exhausted_budgets(e)
+             and e.target != e.source and lc.LIFECYCLE[e.target].kind == "human_wait"},
+            {f"exhaust_{name}" for name in lc.BUDGETS})
+        self.assertEqual(set(lc.BUDGETS),
+                         {"task_total", "failed_tasks", "test_reruns", "github_failures"})
         self.assertIn("starts again the counter named in `pending_human_action.counter`",
                       gen.render_table(POLICY))
 
@@ -646,7 +652,7 @@ class TestLifecycleTable(unittest.TestCase):
         exhaustions = [e for e in lc.table_edges() if lc.exhausted_budgets(e)
                        and e.target != e.source and lc.LIFECYCLE[e.target].kind == "human_wait"]
         self.assertEqual({b for e in exhaustions for b in lc.exhausted_budgets(e)},
-                         set(lc.BUDGETS) - {"flaky_reruns"})
+                         set(lc.BUDGETS))
         for e in exhaustions:
             named = lc.counters_named(e)
             self.assertTrue(named, (e.source, e.verb))
@@ -677,15 +683,17 @@ class TestLifecycleTable(unittest.TestCase):
         resumes = {"planning": "resume_planning", "development": "resume_development",
                    "upstream_review": "resume_upstream_revision"}
         for phase, resume in resumes.items():
-            edge = lc.find_edge(f"{phase}.agent_running", "exhaust_recovery")
+            edge = lc.find_edge(f"{phase}.agent_running", "exhaust_failed_tasks")
             self.assertEqual(edge.target, f"{phase}.waiting_human")
-            self.assertLessEqual({"task_total", "task_recovery"}, lc.counters_named(edge))
+            self.assertEqual({"task_total", "failed_tasks"}, lc.counters_named(edge))
             self.assertIn("with `task_total` when that budget is exhausted (also when "
-                          "`task_recovery` is exhausted too) and `task_recovery` otherwise",
+                          "`failed_tasks` is spent too) and `failed_tasks` otherwise",
                           edge.transition.description)
+            # The failure that reaches the limit is counted by the row.
+            self.assertIn("failed_tasks", edge.transition.charges)
             restarts = lc.find_edge(edge.target, resume).transition.effects.restarts
             self.assertIn("task_total", restarts)
-            self.assertIn("task_recovery", restarts)
+            self.assertIn("failed_tasks", restarts)
 
     def test_task_total_found_when_development_work_is_due_waits_for_a_human(self):
         state = "development.fix_needed"
@@ -703,13 +711,14 @@ class TestLifecycleTable(unittest.TestCase):
         self.assertIn("task_total", resume.transition.effects.restarts)
         self.assertEqual(resume.target, state)
         self.assertEqual(lc.find_edge(edge.target, "park_contribution").target, "parked.idle")
-        repair = lc.find_edge(state, "exhaust_repair_attempts")
+        repair = lc.find_edge(state, "exhaust_failed_tasks")
         self.assertEqual(repair.target, "development.waiting_human")
-        self.assertEqual(lc.exhausted_budgets(repair), ["repair_attempts_cluster", "no_progress"])
+        self.assertEqual(lc.exhausted_budgets(repair), ["failed_tasks"])
+        self.assertIn(lc.FAILED_TASKS_EXHAUSTED, repair.transition.guard)
         self.assertIn(lc.TASK_TOTAL_REMAINS, repair.transition.guard)
         self.assertEqual([(e.source, e.verb, e.target) for e in lc.exhaustion_edges("task_total")
                           if lc.state_phase(e.source) == "development"],
-                         [("development.agent_running", "exhaust_recovery",
+                         [("development.agent_running", "exhaust_failed_tasks",
                            "development.waiting_human"),
                           (state, "exhaust_task_total", "development.waiting_human")])
         self.assertFalse([e for e in lc.exhaustion_edges("task_total")
@@ -718,9 +727,10 @@ class TestLifecycleTable(unittest.TestCase):
     def test_transitions_of_a_state_in_which_task_is_due_are_mutually_exclusive(self):
         self.assertEqual([e.verb for e in lc.due_task_edges("development.fix_needed")],
                          ["request_patch", "request_repair",
-                          "exhaust_repair_attempts", "exhaust_task_total",
-                          "open_development_pr", "exhaust_development_pr_launches"])
-        for state in ("planning.idle", "development.fix_needed", "upstream_review.fix_needed"):
+                          "exhaust_failed_tasks", "exhaust_task_total",
+                          "open_development_pr"])
+        for state in ("planning.idle", "development.fix_needed", "handoff.review_due",
+                      "upstream_review.fix_needed"):
             edges = lc.due_task_edges(state)
             self.assertGreater(len(edges), 1, state)
             for a in edges:

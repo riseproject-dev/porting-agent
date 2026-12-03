@@ -57,7 +57,8 @@ def fixture(rel: str) -> dict:
 
 def renamed(record: dict) -> dict:
     """``record`` as the migration rewrites it: the field `active_work` is
-    called `active_task` and the retired `active_operation_id` is dropped,
+    called `active_task`, the retired `active_operation_id` is dropped, and
+    the counters of the budget are merged into the four the table has;
     nothing else changes."""
     record = copy.deepcopy(record)
     record["active_task"] = record.pop("active_work")

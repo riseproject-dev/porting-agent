@@ -1041,7 +1041,10 @@ def _facts(details: dict, record: dict) -> list[str]:
             found.append("Why: " + _span(said) + ".")
     exhausted = details.get("exhausted")
     if isinstance(exhausted, list) and exhausted:
-        names = [BUDGET_WORDS.get(n, "tries") for n in exhausted[:3] if isinstance(n, str)]
+        # An event written before the counters were merged names an earlier one.
+        names = list(dict.fromkeys(
+            BUDGET_WORDS.get(engine.RETIRED_COUNTERS.get(n, n), "tries")
+            for n in exhausted[:3] if isinstance(n, str)))
         found.append("Used up: " + ", ".join(names) + ".")
     elif isinstance(details.get("count"), int) and isinstance(details.get("limit"), int) \
             and not reason:

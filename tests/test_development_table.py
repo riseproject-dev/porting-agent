@@ -922,7 +922,7 @@ def submitted(output):
             if e["type"] == "submit_task"]
 
 
-class TestFlakyRerun(unittest.TestCase):
+class TestCiRerun(unittest.TestCase):
     """`request_ci_rerun` is taken once the trusted publication job reran the
     failed jobs on the exact head and read the new attempt back (or found
     nothing to rerun); a `no_change` Result without that receipt is a
@@ -1349,7 +1349,7 @@ class TestSpentWork(unittest.TestCase):
         self.assertNotIn(key, submitted(out))
         self.assertEqual(out.report["controller"]["spent_task"][0]["work"], key)
 
-    def test_spent_work_without_task_recovery_waits_for_a_human(self):
+    def test_a_spent_task_with_task_total_spent_waits_for_a_human(self):
         waiting, key, queue = self.spent_repair()
         limit = lifecycle.budget_limit("task_total", POLICY)
         waiting = dict(waiting, budget=dict(waiting["budget"], attempts_used=limit - 1))
