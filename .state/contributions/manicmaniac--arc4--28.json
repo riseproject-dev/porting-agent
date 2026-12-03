@@ -16,12 +16,22 @@
     "reruns": {
       "flaky": 0,
       "head_sha": "067d0669de621591992619487d3dacc233c5e6ca",
-      "interrupted": 0
+      "interrupted": 1
     },
     "spent_estimate_usd_cents": 0
   },
   "ci_bootstrap_head": null,
-  "ci_rerun": null,
+  "ci_rerun": {
+    "evidence_id": "ci-1481983731-47113971378-1",
+    "head_sha": "067d0669de621591992619487d3dacc233c5e6ca",
+    "runs": [
+      {
+        "from_attempt": 1,
+        "run_attempt": null,
+        "run_id": 47113971378
+      }
+    ]
+  },
   "clean_head_ci_dispatch": null,
   "clean_head_ci_since": null,
   "clean_head_sha": null,
@@ -91,7 +101,7 @@
     "number": 28,
     "url": "https://github.com/riseproject-dev/porting-agent/issues/28"
   },
-  "updated_at": "2026-12-03T13:17:23.956548+00:00",
+  "updated_at": "2026-12-03T13:37:23.628482+00:00",
   "upstream": {
     "base_ref": "master",
     "base_sha": "b4bd4940a0d68df0941f31ddac69cd711f5ae5b6",
