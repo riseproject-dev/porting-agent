@@ -89,7 +89,11 @@ class TestLinks(unittest.TestCase):
             # (null in every record of it). One of the records is in a state
             # that was retired too, which no field migration covers.
             self.assertIsNone(committed.pop("active_operation_id", None))
-            record = state.migrated_view("contributions", committed)
+            record = state.migrate_names("contributions", committed)[0]
+            if record["phase"] != "provisioning":
+                # The counters of the budget are read as the four that
+                # replaced them.
+                record = state.migrated_view("contributions", committed)
             for event, (source, target) in zip(sorted(own, key=lambda e: e["sequence"]),
                                                status_ledger.event_states(own)):
                 if not status_ledger.notifies(event, source, target):

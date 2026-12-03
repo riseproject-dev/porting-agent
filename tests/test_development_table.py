@@ -180,8 +180,12 @@ class TestPatchResults(unittest.TestCase):
                 self.assertEqual(new["active_task"] is None, verb != "allocate_task_retry")
                 self.assertIsNone(engine.state_problem(new))
                 charged = events[0]["details"].get("charged", [])
-                self.assertEqual("failed_tasks" in charged,
-                                 verb in ("reject_patch_proposal", "reject_pushed_patch"))
+                # Every task that ends is counted until tests pass on a head;
+                # a patch that no longer applies to the branch is not.
+                self.assertEqual("failed_tasks" in charged, verb != "discard_stale_patch")
+                self.assertEqual(new["budget"]["failed_tasks"],
+                                 rec["budget"]["failed_tasks"]
+                                 + (verb != "discard_stale_patch"))
                 self.assertEqual("test_reruns" in charged, verb == "request_ci_rerun")
         # A blocked Result records its rehearsal evidence and names it in the
         # event; no row records it as pending feedback.
@@ -196,7 +200,7 @@ class TestPatchResults(unittest.TestCase):
                          [evidence[0]["evidence_id"]])
         self.assertEqual(new.get("pending_feedback_evidence_ids") or [], [])
 
-    def test_a_no_change_report_reruns_ci_within_flaky_reruns_without_feedback(self):
+    def test_a_no_change_report_reruns_ci_within_test_reruns_without_feedback(self):
         """The repair worker classifies: a `no_change` Result reports a failure
         not caused by the patch. Without carried feedback and within
         `test_reruns` it takes `request_ci_rerun`; CI on the head is read
@@ -222,14 +226,18 @@ class TestPatchResults(unittest.TestCase):
                           new["active_task"], new["pending_human_action"]),
                          ("development.waiting_ci", rec["revision"], None, None, None))
         self.assertEqual(new["budget"]["reruns"], {"head_sha": SHA_A, "count": 1})
-        self.assertEqual(new["budget"]["failed_tasks"], rec["budget"]["failed_tasks"])
+        # The task did not end in a head whose tests pass: it is counted.
+        self.assertEqual(sorted(events[0]["details"]["charged"]), ["failed_tasks", "test_reruns"])
+        self.assertEqual(new["budget"]["failed_tasks"], rec["budget"]["failed_tasks"] + 1)
         # The attempt before the rerun decides nothing; the new attempt
         # nominates when it passes and is a failure again when it fails.
         self.assertEqual(kinds(tick(new, verdict="passed")), [])
         self.assertEqual(kinds(attempt_tick(new, 2, "passed")), ["nominate_for_handoff"])
         self.assertEqual(kinds(attempt_tick(new, 2, "failed"))[:1], ["record_ci_failure"])
         # `test_reruns` is spent for this head: the next report is rejected.
-        again = dict(running(), budget=new["budget"])
+        spent = lifecycle.budget_limit("test_reruns", POLICY)
+        again = dict(running(), budget=dict(
+            new["budget"], reruns={"head_sha": SHA_A, "count": spent}))
         rejected, staged = reconcile.apply_publication(
             again, rerun_outcome(again), now=NOW, policy=POLICY, worker_run_id="555")
         self.assertEqual([e["kind"] for kind, e in staged if kind == "events"],
@@ -453,7 +461,6 @@ class TestObservation(unittest.TestCase):
         self.assertEqual(engine.state_key(after), "development.waiting_ci")
         self.assertEqual(after["fork"]["head_sha"], SHA_B)
         self.assertEqual(after["budget"]["attempts_used"], rec["budget"]["attempts_used"])
-        self.assertEqual(after["budget"]["clusters"], rec["budget"]["clusters"])
         self.assertEqual(after["budget"]["failed_tasks"], rec["budget"]["failed_tasks"])
         # The next tick waits for CI on the recorded head.
         later = tick(after, head=SHA_B)
@@ -534,9 +541,12 @@ class TestObservation(unittest.TestCase):
                          ("development_repair", ["review-2-1-77"]))
         self.assertIn(evidence[0]["evidence_id"], work["reason_ids"])
         self.assertEqual(after["processed_review_ids"], [77])
-        # The repair is charged to the failing job's cluster.
-        self.assertEqual(sum(after["budget"]["clusters"].values()),
-                         sum(rec["budget"]["clusters"].values()) + 1)
+        # The request charges `task_total` only: the failing job has no
+        # count of its own, and `failed_tasks` is charged when the task ends.
+        request = [e for kind, e in out.staged if kind == "events"][2]
+        self.assertEqual(request["details"]["charged"], ["task_total"])
+        self.assertEqual(after["budget"]["attempts_used"], rec["budget"]["attempts_used"] + 1)
+        self.assertEqual(after["budget"]["failed_tasks"], rec["budget"]["failed_tasks"])
 
     def test_a_review_without_a_ci_failure_is_recorded_alone(self):
         for name, kw in (("pending", {"verdict": "pending"}), ("passed", {"verdict": "passed"}),
@@ -711,18 +721,25 @@ class TestObservation(unittest.TestCase):
         self.assertEqual(kinds(pending), ["record_head_change"])
         self.assertEqual(engine.state_key(final(pending, rec)), "development.waiting_ci")
 
-    def test_passing_ci_with_pending_feedback_is_bounded_by_the_budgets(self):
-        """The cycle through `return_for_feedback` is bounded by the
-        existing budgets: `failed_tasks` and `task_total` both end in the
-        human wait."""
+    def test_passing_ci_with_pending_feedback_is_bounded_by_task_total(self):
+        """Tests that pass on the head start `failed_tasks` again, also when
+        feedback is pending (`return_for_feedback`), so the task the feedback
+        asks for is requested; the cycle through `return_for_feedback` is
+        bounded by `task_total`, which ends in the human wait."""
         limit = lifecycle.budget_limit("failed_tasks", POLICY)
         rec = record(pending_feedback_evidence_ids=["review-1"],
                      budget=dict(record()["budget"], failed_tasks=limit))
         out = tick(rec, verdict="passed")
-        self.assertEqual(kinds(out), ["return_for_feedback", "exhaust_failed_tasks"])
-        waiting = final(out, rec)
-        self.assertEqual(engine.state_key(waiting), "development.waiting_human")
-        self.assertEqual(waiting["pending_human_action"]["counter"], "failed_tasks")
+        self.assertEqual(kinds(out), ["return_for_feedback", "request_patch"])
+        requested = final(out, rec)
+        self.assertEqual(engine.state_key(requested), "development.agent_running")
+        self.assertEqual(requested["budget"]["failed_tasks"], 0)
+        # Without passing tests the spent counter waits for a human.
+        due = record("fix_needed", pending_feedback_evidence_ids=["review-1"],
+                     budget=dict(record()["budget"], failed_tasks=limit))
+        out = tick(due, observe=False)
+        self.assertEqual(kinds(out), ["exhaust_failed_tasks"])
+        self.assertEqual(final(out, due)["pending_human_action"]["counter"], "failed_tasks")
         total = lifecycle.budget_limit("task_total", POLICY)
         rec = record(pending_feedback_evidence_ids=["review-1"],
                      budget=dict(record()["budget"], attempts_used=total))
@@ -1397,7 +1414,7 @@ class TestRefreshKeepsFeedback(unittest.TestCase):
         self.assertEqual(after["pending_feedback_evidence_ids"], ["review-1"])
         self.assertNotIn("processing_errors", out.report)
 
-    def test_an_exhausted_repair_budget_waits_for_a_human_and_plans_nothing(self):
+    def test_spent_failed_tasks_wait_for_a_human_and_plan_nothing(self):
         limit = lifecycle.budget_limit("failed_tasks", POLICY)
         due = record("fix_needed", pending_feedback_evidence_ids=["review-1"],
                      budget=dict(contribution()["budget"], failed_tasks=limit))
@@ -1423,14 +1440,10 @@ class TestRefreshKeepsFeedback(unittest.TestCase):
         self.assertEqual(resumed.record["budget"]["failed_tasks"], 0)
         self.assertEqual(resumed.event["details"]["restarted"]["counter"], "failed_tasks")
         self.assertIsNone(resumed.record["refresh"])
-        # Both repair budgets can be spent at once: a resume starts both again.
-        both = dict(waiting, pending_human_action=dict(waiting["pending_human_action"],
-                                                       counter="failed_tasks"))
-        resumed = apply_command(both, commands.parse(
-            f"/upstreaming resume revision={both['revision']} reason=try"))
-        self.assertTrue(resumed.accepted, resumed.reason)
-        self.assertEqual(resumed.record["budget"]["failed_tasks"], 0)
-        self.assertEqual(resumed.record["budget"]["clusters"], {})
+        # The resume starts no other counter again.
+        self.assertEqual(resumed.record["budget"]["attempts_used"],
+                         waiting["budget"]["attempts_used"])
+        self.assertEqual(resumed.record["budget"]["reruns"], waiting["budget"]["reruns"])
         # `/upstreaming refresh` from the wait is the one way to plan again.
         refreshed = apply_command(waiting, commands.parse(
             f'/upstreaming refresh revision={waiting["revision"]} reason="again"'))

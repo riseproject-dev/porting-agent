@@ -496,7 +496,7 @@ class TestPreflight(unittest.TestCase):
         carried = repair_record()
         carried["active_task"]["feedback_evidence_ids"] = ["review-1"]
         exhausted = repair_record(budget=dict(repair_record()["budget"], reruns={
-            "head_sha": SHA_A, "count": 1}))
+            "head_sha": SHA_A, "count": lifecycle.budget_limit("test_reruns", POLICY)}))
         paused = repair_record(paused=True, paused_reason="hold", paused_by="human",
                                paused_at=NOW)
         cases = {

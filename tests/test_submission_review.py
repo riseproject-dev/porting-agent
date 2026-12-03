@@ -442,7 +442,13 @@ class TestReviewWork(unittest.TestCase):
         self.assertIn("pending_feedback_evidence_ids", reject.transition.effects.sets)
         self.assertEqual(reject.transition.effects.revision, "bump")
         self.assertEqual(lc.find_edge(state, "allocate_task_retry").target, state)
-        self.assertEqual(lc.find_edge(state, "exhaust_recovery").target, "handoff.waiting_human")
+        self.assertEqual(lc.find_edge(state, "exhaust_failed_tasks").target,
+                         "handoff.waiting_human")
+        # A rejected rewrite is counted in `failed_tasks`, and an accepted one
+        # starts the counter again.
+        self.assertIn("failed_tasks", reject.transition.charges)
+        self.assertIn(lc.FAILED_TASKS, accept.transition.effects.clears)
+        self.assertNotIn("failed_tasks", accept.transition.charges)
         # An expired rewrite leads back to a fresh rewrite: the row of the
         # build clears the accepted rewrite, so the rewrite is due again.
         expire = lc.find_edge(state, "expire_submission_rewrite")

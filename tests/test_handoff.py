@@ -361,8 +361,8 @@ class World:
 
     @property
     def calls(self):
-        """The failed calls counted for the record (`budget.github_calls`)."""
-        return int(self.record["budget"].get("github_calls", 0))
+        """The failed calls counted for the record (`budget.github_failures`)."""
+        return int(self.record["budget"]["github_failures"]["count"])
 
     def outcome(self, effect, status, **values):
         """An outcome of the effects pass for the record as it is, as
@@ -666,31 +666,40 @@ class TestLivePath(unittest.TestCase):
         for step, state in (("rewrite", REWRITE_STATE),):
             with self.subTest(step=step):
                 world = submitted()
+                world.record["budget"]["failed_tasks"] = 0
+                limit = lifecycle.budget_limit("failed_tasks", world.policy)
                 make = world.rewrite_outcome
                 first = world.record["active_task"]["dedupe_key"]
-                for outcome in ({"status": "rejected", "failure_class": "validation",
-                                 "reason": "the review is malformed"},
-                                {"verdict": "pass", "commits": []}):
-                    out = world.tick(at(2), publications=[make(**outcome)])
+                unusable = ({"status": "rejected", "failure_class": "validation",
+                             "reason": "the review is malformed"},
+                            {"verdict": "pass", "commits": []})
+                # Every failure but the one that reaches the limit gets a
+                # fresh task, and each is counted in `failed_tasks`.
+                for failed in range(1, limit):
+                    out = world.tick(at(2), publications=[make(**unusable[failed % 2])])
                     self.assertEqual(world.kinds(out), ["allocate_task_retry"])
                     self.assertEqual(world.state, state)
+                    self.assertEqual(world.record["budget"]["failed_tasks"], failed)
                     self.assertNotEqual(world.record["active_task"]["dedupe_key"], first)
                     first = world.record["active_task"]["dedupe_key"]
-                # Once `task_recovery` is spent, a human resumes a fresh rewrite.
+                # Once `failed_tasks` is spent, a human resumes a fresh rewrite.
                 out = world.tick(at(3), publications=[make(verdict="maybe")])
-                self.assertEqual(world.kinds(out), ["exhaust_recovery"])
-                self.assertEqual((world.state, world.record["pending_human_action"]["kind"]),
-                                 ("handoff.waiting_human", "task_failed"))
+                self.assertEqual(world.kinds(out), ["exhaust_failed_tasks"])
+                pending = world.record["pending_human_action"]
+                self.assertEqual((world.state, pending["kind"], pending["counter"]),
+                                 ("handoff.waiting_human", "task_failed", "failed_tasks"))
+                self.assertEqual(world.record["budget"]["failed_tasks"], limit)
                 revision = world.record["revision"]
                 out = world.tick(at(4), comments=[comment(
                     f'/upstreaming resume revision={revision} reason="x"', cid=940)])
                 self.assertEqual(world.kinds(out),
                                  ["resume_handoff", "request_submission_rewrite"])
-                self.assertEqual(world.state, REWRITE_STATE)
+                self.assertEqual((world.state, world.record["budget"]["failed_tasks"]),
+                                 (REWRITE_STATE, 0))
 
     def test_an_unreviewed_rewrite_is_relaunched_free_a_bounded_number_of_times(self):
         """No reviewer ran on the rewrite: the failure is the pipeline's, so
-        nothing is charged (`task_recovery` stays), until its free relaunches
+        nothing is charged (`failed_tasks` stays), until its free relaunches
         are spent."""
         world = submitted()
         make = world.rewrite_outcome
@@ -748,8 +757,9 @@ class TestLivePath(unittest.TestCase):
                 self.assertIsNone(due(dict(world.record, paused=True), world.policy))
                 self.assertIsNone(due(dict(world.record, handoff_approval=None), world.policy))
                 spent = copy.deepcopy(world.record)
-                spent["budget"]["github_calls"] = lifecycle.budget_limit("github_calls",
-                                                                         world.policy)
+                spent["budget"]["github_failures"] = dict(
+                    lifecycle.fresh_github_failures(),
+                    count=lifecycle.budget_limit("github_failures", world.policy))
                 self.assertIsNone(due(spent, world.policy))
                 world.policy = policy(read_only=True)
                 self.assertEqual(world.effects(at(20)), {})
@@ -982,13 +992,13 @@ class TestRewriteExpiry(unittest.TestCase):
 
 class TestFailedCalls(unittest.TestCase):
     """Each effect of the handoff: a pass in which a call failed takes no row
-    and is counted in `github_calls`, the exhaustion names the budget in a
+    and is counted in `github_failures`, the exhaustion names the budget in a
     human wait, and the resume starts that budget again."""
 
     CASES = ((BUILD_STATE, effects.UPSTREAM_BRANCH, "upstream_branch_failed",
-              "exhaust_upstream_branch_retries", "resume_handoff"),
+              "exhaust_github_failures", "resume_handoff"),
              (PACKAGE_STATE, effects.SUBMISSION_PACKAGE, "submission_comment_failed",
-              "exhaust_comment_retries", "resume_handoff"))
+              "exhaust_github_failures", "resume_handoff"))
 
     @staticmethod
     def fail(world, state, failing=True):
@@ -1000,8 +1010,7 @@ class TestFailedCalls(unittest.TestCase):
             world.gh.fail_post = failing
 
     def test_failure_count_exhaustion_and_resume(self):
-        limit = lifecycle.budget_limit("github_calls", policy())
-        self.assertEqual(limit, 3)
+        limit = lifecycle.budget_limit("github_failures", policy())
         for state, effect, pending, exhaust, resume in self.CASES:
             with self.subTest(effect=effect):
                 world = through(state)
@@ -1020,7 +1029,7 @@ class TestFailedCalls(unittest.TestCase):
                                     outcome["reason"])
                     self.assertEqual(out.report["effects"], [
                         {"contribution": CID, "effect": effect, "status": "failed",
-                         "reason": outcome["reason"], "github_calls": failures, "folded": True}])
+                         "reason": outcome["reason"], "github_failures": failures, "folded": True}])
                     self.assertEqual(world.calls, failures)
                     if failures < limit:
                         # No row: the count is the only change of the record.
@@ -1031,17 +1040,24 @@ class TestFailedCalls(unittest.TestCase):
                              if k not in ("budget", "updated_at")},
                             {k: v for k, v in before.items()
                              if k not in ("budget", "updated_at")})
+                        counted = world.record["budget"]["github_failures"]
                         self.assertEqual(world.record["budget"],
-                                         dict(before["budget"], github_calls=failures))
+                                         dict(before["budget"], github_failures=counted))
+                        # A failed call, not a failed read of the upstream.
+                        self.assertEqual((counted["count"], counted["reads"],
+                                          counted["repository"]), (failures, 0, 0))
+                        self.assertIsNotNone(counted["since"])
                     else:
                         self.assertEqual(world.kinds(out), [exhaust])
                 self.assertEqual(world.state, "handoff.waiting_human")
                 self.assertEqual((world.record["pending_human_action"]["kind"],
                                   world.record["pending_human_action"]["counter"]),
-                                 (pending, "github_calls"))
-                self.assertEqual(world.events[-1]["details"]["github_calls"], limit)
+                                 (pending, "github_failures"))
+                self.assertEqual((world.events[-1]["details"]["github_failures"],
+                                  world.events[-1]["details"]["pending_human_action"]),
+                                 (limit, pending))
                 self.assertIn({"contribution": CID,
-                               "alert": f"github_calls is spent without a read-back: {exhaust}"},
+                               "alert": f"github_failures is spent without a read-back: {exhaust}"},
                               out.report["controller"]["alerts"])
                 # In the human wait no pass makes the effect.
                 attempts = len([c for c in world.gh.writes()])
@@ -1054,7 +1070,7 @@ class TestFailedCalls(unittest.TestCase):
                     f'/upstreaming resume revision={revision} reason="fixed"', cid=950)])
                 self.assertEqual(world.kinds(out), [resume])
                 self.assertEqual(world.events[-1]["details"]["restarted"],
-                                 {"counter": "github_calls", "count": limit})
+                                 {"counter": "github_failures", "count": limit})
                 self.assertEqual((world.state, world.record["revision"], world.calls),
                                  (state, revision + 1, 0))
                 out = world.tick(at(minute + 12))
@@ -1102,7 +1118,7 @@ class TestFailedCalls(unittest.TestCase):
         self.assertEqual((world.gh.fork_writes(), world.minted), ([], []))
         world.tick(at(3))
         out = world.tick(at(4))
-        self.assertEqual(world.kinds(out), ["exhaust_upstream_branch_retries"])
+        self.assertEqual(world.kinds(out), ["exhaust_github_failures"])
 
     def test_a_token_that_cannot_be_minted_is_a_failed_call(self):
         """A failed mint is a failed call of this contribution: counted,
@@ -1523,8 +1539,8 @@ class TestCleanHeadCi(unittest.TestCase):
         self.assertTrue(world.evidence[failed]["limitations"][0].startswith(
             f"CI ran on the clean head {CLEAN} of `riscv64`"))
         self.assertIn(failed, world.record["active_task"]["reason_ids"])
-        self.assertEqual(world.record["budget"]["clusters"]
-                         .get("Build - ubuntu-24.04-riscv (riscv64)"), 1)
+        self.assertEqual(engine.recorded_failing_job(world.record, world.evidence[failed])[1],
+                         "Build - ubuntu-24.04-riscv (riscv64)")
 
     def test_another_tree_needs_ci_on_the_clean_head(self):
         world = other_tree()
@@ -1563,7 +1579,7 @@ class TestCleanHeadCi(unittest.TestCase):
         world.gh.ci_state = "cancelled"
         self.built(world)
         self.interrupted(world)
-        self.assertEqual(engine.head_reruns(world.record)["interrupted"], 1)
+        self.assertEqual(engine.head_reruns(world.record)["count"], 1)
         # CI was started again: the bounded wait for it starts again.
         self.assertEqual(world.record["clean_head_ci_since"], at(3).isoformat())
         self.assertNotIn("next_poll_at", world.record)
@@ -1645,7 +1661,7 @@ class TestCleanHeadCi(unittest.TestCase):
         out = world.tick(at(3))
         self.assertEqual(world.kinds(out), ["return_for_repair", "request_repair"])
 
-    def test_a_rerun_that_fails_is_asked_for_again_and_never_counted_in_github_calls(self):
+    def test_a_rerun_that_fails_is_asked_for_again_and_never_counted_in_github_failures(self):
         world = reviewed()
         world.gh.ci_state = "cancelled"
         self.built(world)
@@ -1660,7 +1676,7 @@ class TestCleanHeadCi(unittest.TestCase):
                          ([], None, 0))
         world.gh.rerun_error = None
         self.interrupted(world, 5)
-        self.assertEqual(engine.head_reruns(world.record)["interrupted"], 2)
+        self.assertEqual(engine.head_reruns(world.record)["count"], 2)
 
     def test_the_budget_then_the_resume_restarts_the_count_and_the_wait(self):
         world = reviewed()
@@ -1668,18 +1684,18 @@ class TestCleanHeadCi(unittest.TestCase):
         self.built(world)
         confirmed = world.record["clean_head_ci_since"]
         minute = 3
-        for _ in range(lifecycle.budget_limit("interrupted_reruns", world.policy)):
+        for _ in range(lifecycle.budget_limit("test_reruns", world.policy)):
             self.interrupted(world, minute)
             out = world.tick(at(minute + 1))
             self.assertEqual((world.kinds(out), world.outcomes[CID]["status"]),
                              ([], effects.CONFIRMED))
             minute += 2
         out = world.tick(at(minute))
-        self.assertEqual(world.kinds(out), ["exhaust_interrupted_reruns"])
+        self.assertEqual(world.kinds(out), ["exhaust_test_reruns"])
         self.assertEqual(world.state, "handoff.waiting_human")
         pending = world.record["pending_human_action"]
         self.assertEqual((pending["kind"], pending["counter"]),
-                         ("ci_interrupted", "interrupted_reruns"))
+                         ("ci_interrupted", "test_reruns"))
         self.assertIsNone(world.record["ci_rerun"])
         # The resume, 13 hours after the confirm: the counter and the
         # bounded wait start again, and the next observation reruns.
@@ -1688,7 +1704,7 @@ class TestCleanHeadCi(unittest.TestCase):
             f'/upstreaming resume revision={world.record["revision"]} reason="runners back"',
             cid=993)])
         self.assertEqual(world.kinds(out), ["resume_handoff"])
-        self.assertEqual(engine.head_reruns(world.record)["interrupted"], 0)
+        self.assertEqual(engine.head_reruns(world.record)["count"], 0)
         self.assertEqual(world.record["clean_head_ci_since"], late.isoformat())
         self.assertNotEqual(confirmed, late.isoformat())
         out = world.tick(late + timedelta(minutes=1))
@@ -1706,7 +1722,7 @@ class TestCleanHeadCi(unittest.TestCase):
         # for the same interrupted jobs.
         out = world.tick(at(4), outcomes={})
         self.assertEqual((world.kinds(out), world.record["ci_rerun"]), ([], asked))
-        self.assertEqual(engine.head_reruns(world.record)["interrupted"], 1)
+        self.assertEqual(engine.head_reruns(world.record)["count"], 1)
         out = world.tick(at(5), outcomes={}, comments=[comment(
             f'/upstreaming pause revision={world.record["revision"]} reason="x"', cid=994)])
         self.assertIn("pause", world.kinds(out))
@@ -2997,11 +3013,12 @@ class TestEffectRows(unittest.TestCase):
                           lifecycle.STEP_PACKAGE: effects.SUBMISSION_PACKAGE})
         self.assertEqual(lifecycle.UPSTREAM_BRANCH_WRITER, PREPARING)
         # The rows of each step of an effect, by the guard of the step. The
-        # one `return_for_repair` holds at every step after the rewrite.
+        # one `return_for_repair` holds at every step after the rewrite, and
+        # the one `exhaust_github_failures` at every step.
         rows = {lifecycle.UPSTREAM_BRANCH_DUE: {
                     "confirm_clean_head", "require_branch_intervention",
-                    "expire_submission_rewrite", "exhaust_upstream_branch_retries"},
-                lifecycle.PACKAGE_DUE: {"confirm_submission_package", "exhaust_comment_retries"}}
+                    "expire_submission_rewrite"},
+                lifecycle.PACKAGE_DUE: {"confirm_submission_package"}}
         transitions = lifecycle.LIFECYCLE[PREPARING].transitions
         for guard, verbs in rows.items():
             with self.subTest(step=guard):
@@ -3019,8 +3036,8 @@ class TestEffectRows(unittest.TestCase):
         # The controller takes the rows of its effects; the observation
         # takes the rows of what it reads.
         for verb in ("confirm_clean_head", "require_branch_intervention",
-                     "exhaust_upstream_branch_retries", "expire_submission_rewrite",
-                     "confirm_submission_package", "exhaust_comment_retries"):
+                     "exhaust_github_failures", "expire_submission_rewrite",
+                     "confirm_submission_package", "exhaust_github_failures"):
             self.assertEqual(engine.PIPELINE_VERBS[verb], "controller", verb)
             self.assertIn(verb, controller.EFFECT_ROWS + controller.EFFECT_EXHAUSTIONS
                           + ("expire_submission_rewrite",))
@@ -3028,7 +3045,7 @@ class TestEffectRows(unittest.TestCase):
                      "verify_upstream_pr", "record_audit_observation", "request_submission_rewrite",
                      "accept_submission_rewrite", "reject_submission_rewrite"):
             self.assertIn(verb, engine.PIPELINE_VERBS)
-        for verb in ("rerun_interrupted_ci", "exhaust_interrupted_reruns"):
+        for verb in ("rerun_interrupted_ci", "exhaust_test_reruns"):
             self.assertEqual(engine.PIPELINE_VERBS[verb], "observe_ci")
         self.assertEqual(engine.HELD_COMMANDS, {})
 
@@ -3037,11 +3054,13 @@ class TestEffectRows(unittest.TestCase):
                          {effects.DEVELOPMENT_PR, effects.UPSTREAM_BRANCH,
                           effects.SUBMISSION_PACKAGE})
         for retired in ("operation_launch", "upstream_branch", "submission_comment"):
-            self.assertEqual(engine.RETIRED_COUNTERS[retired], "github_calls")
+            self.assertEqual(engine.RETIRED_COUNTERS[retired], "github_failures")
         world = reviewed()
         self.assertFalse(effects.calls_spent(world.record, world.policy))
         spent = copy.deepcopy(world.record)
-        spent["budget"]["github_calls"] = lifecycle.budget_limit("github_calls", world.policy)
+        spent["budget"]["github_failures"] = dict(
+            lifecycle.fresh_github_failures(),
+            count=lifecycle.budget_limit("github_failures", world.policy))
         self.assertTrue(effects.calls_spent(spent, world.policy))
 
     def test_nothing_of_the_operation_machinery_or_of_a_closed_development_pr_is_left(self):

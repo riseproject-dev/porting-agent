@@ -49,6 +49,9 @@ class _Store(unittest.TestCase):
         # It also predates the removal of the operation records: the field
         # migration that drops their field is not the subject here.
         self.record.pop("active_operation_id", None)
+        # It predates the four retry counters too: the record of the test is
+        # the one the field migration leaves (``engine.merged_budget``).
+        self.record = engine.with_defaults(self.record)[0]
         self.events = self.root / ".state/events/sample-dev--widget--3"
         shutil.copytree(FIXTURE / "events", self.events)
         self.write(self.record)

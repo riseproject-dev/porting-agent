@@ -21,6 +21,7 @@ import artifact
 import capacity
 import controller
 import fork_push
+import lifecycle
 import observe_ci
 import reconcile
 import run_result
@@ -261,15 +262,18 @@ class TestPushResults(unittest.TestCase):
 
     def test_a_failed_push_is_retried_as_a_fresh_task_then_waits_for_human(self):
         """A push that did not land leaves the task without a usable Result:
-        a fresh graph within `task_recovery`, never a retry of the same
+        a fresh graph within `failed_tasks`, never a retry of the same
         Result, then the human wait once that budget is spent."""
+        limit = lifecycle.budget_limit("failed_tasks", policy())
+        self.assertEqual(self.rec["budget"]["failed_tasks"], 0)
         pub = {"status": "push_failed", "failure_class": "infrastructure", "reason": "HTTP 502",
                "task": self.task, "worker_run_id": "4242", "publication_artifact_id": 1}
         t = self.tick(self.rec, [pub])
         rec = self.final(t)
         self.assertEqual([e["kind"] for k, e in t.staged if k == "events"],
                          ["allocate_task_retry"])
-        self.assertEqual((rec["activity"], rec["active_task"]["attempt"]), ("agent_running", 2))
+        self.assertEqual((rec["activity"], rec["active_task"]["attempt"],
+                          rec["budget"]["failed_tasks"]), ("agent_running", 2, 1))
         self.assertNotIn("publication_retries", t.report)
         current, verbs = rec, []
         for artifact_id in range(2, 8):
@@ -280,9 +284,12 @@ class TestPushResults(unittest.TestCase):
             verbs += [e["kind"] for k, e in out.staged if k == "events"]
             if current["activity"] != "agent_running":
                 break
-        self.assertEqual(verbs[-1], "exhaust_recovery")
-        self.assertEqual((current["activity"], current["pending_human_action"]["kind"]),
-                         ("waiting_human", "task_failed"))
+        # Every failure but the one that reaches the limit got a fresh task.
+        self.assertEqual(verbs, ["allocate_task_retry"] * (limit - 2) + ["exhaust_failed_tasks"])
+        pending = current["pending_human_action"]
+        self.assertEqual((current["activity"], pending["kind"], pending["counter"],
+                          current["budget"]["failed_tasks"]),
+                         ("waiting_human", "task_failed", "failed_tasks", limit))
 
     def test_validation_rejection_asks_agent_stale_does_not(self):
         rej = {"status": "rejected", "failure_class": "validation", "reason": "outside scope", "task": self.task,
@@ -293,17 +300,17 @@ class TestPushResults(unittest.TestCase):
         # `request_patch` applies.
         self.assertEqual([e["task"] for e in t.report["requested_effects"]], ["development_patch"])
         self.assertEqual(self.final(t)["active_task"]["task"], "development_patch")
-        self.assertEqual(self.final(t)["budget"]["no_progress_streak"], 1)
+        self.assertEqual(self.final(t)["budget"]["failed_tasks"], 1)
         self.assertEqual(self.final(t)["revision"], self.rec["revision"] + 1)
         # Stale: `discard_stale_patch` returns to `development.fix_needed` at
-        # a new revision without charging `no_progress`; the next task is
+        # a new revision without charging `failed_tasks`; the next task is
         # requested for the new revision.
         stale = dict(rej, failure_class="stale", publication_artifact_id=10)
         t = self.tick(self.rec, [stale])
         events = [e for k, e in t.staged if k == "events"]
         self.assertEqual([e["kind"] for e in events], ["discard_stale_patch", "request_patch"])
         self.assertEqual(events[0]["to"]["activity"], "fix_needed")
-        self.assertEqual(self.final(t)["budget"]["no_progress_streak"], 0)
+        self.assertEqual(self.final(t)["budget"]["failed_tasks"], 0)
         self.assertEqual(self.final(t)["revision"], self.rec["revision"] + 1)
 
     def test_late_no_change_cannot_regress_exact_head_handoff(self):
@@ -400,7 +407,7 @@ class TestTaskPayloadBudget(unittest.TestCase):
 
 class TestTaskRunRecovery(unittest.TestCase):
     """A requested task is launched once its task file is committed, waited
-    for while its run is in flight, and retried within `task_recovery` when
+    for while its run is in flight, and retried within `failed_tasks` when
     its run never starts or ends without a usable Result, then handed to a
     human."""
 

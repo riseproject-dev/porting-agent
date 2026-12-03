@@ -14,6 +14,7 @@ import tempfile
 import unittest
 from pathlib import Path
 
+import engine
 import state
 from common import canonical_json
 from tests.helpers import contribution
@@ -297,14 +298,23 @@ class TestRerunFenceMigration(unittest.TestCase):
         rec = state.migrate_names("contributions", json.loads(path.read_text()))[0]
         # The retired fields (`next_poll_at`, the held patch, the review
         # comments, the count of failed reviews and the open operation) are removed by the
-        # evented field migration, and nothing else changes.
+        # evented field migration, the counters of the budget are merged into
+        # the four that replaced them, and nothing else changes.
         if state.needs_field_migration(rec):
             new, event = state.migrate_record_fields(rec, now="2026-11-23T13:00:00+00:00")
-            self.assertEqual(event["details"]["added"], [])
+            self.assertEqual(event["details"]["added"],
+                             ["budget.failed_tasks", "budget.github_failures",
+                              "budget.reruns.count"])
+            merged = {f"budget.{name}" for name in (
+                *engine.MERGED_STREAK_FIELDS, *engine.MERGED_READ_FIELDS,
+                *engine.MERGED_CALL_FIELDS)} \
+                | {f"budget.reruns.{name}" for name in engine.MERGED_RERUN_FIELDS}
             self.assertLessEqual(set(event["details"]["removed"]),
                                  {"next_poll_at", "held_patch", "review_comments",
                                   "budget.review_rejections", "submission_review_id",
-                                  "active_operation_id"})
+                                  "active_operation_id"} | merged)
+            self.assertEqual({k for k in new if new[k] != rec.get(k)}
+                             - {"updated_at"}, {"budget"})
             rec = new
         schemas.validate("contribution", rec)
         self.assertFalse(state.needs_field_migration(rec))

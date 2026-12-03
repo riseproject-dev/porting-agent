@@ -81,9 +81,9 @@ The controller reads the upstream repository and base branch on every tick while
 
 Failed reads are counted at most once per slot:
 
-- A slot is `retries.source_unavailable_minutes` divided by `retries.source_unavailable_reads`, measured from the first failure. With the current 60 minutes and 3 reads, a slot is 20 minutes.
+- A slot is `retries.source_unavailable_minutes` divided by `retries.github_failures`, measured from the first counted failure. With the current 60 minutes and limit of 3, a slot is 20 minutes.
 - Ticks that come early, late, or in bursts count once per slot.
-- The retries continue until both thresholds are met: at least 60 minutes since the first failure, and 3 counted reads.
+- The retries continue until both thresholds are met: at least 60 minutes since the first counted failure, and 3 counted failures (`github_failures`).
 - The read that meets both is counted at once.
 
 Then the contribution waits with `base_branch_unavailable`, or with `upstream_unavailable` when most of the counted reads could not read the repository itself.

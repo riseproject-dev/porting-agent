@@ -63,6 +63,15 @@ def renamed(record: dict) -> dict:
     record["active_task"] = record.pop("active_work")
     del record["active_operation_id"]
     record["updated_at"] = NOW
+    old = record["budget"]
+    record["budget"] = {
+        "policy_id": old["policy_id"], "attempts_used": old["attempts_used"],
+        "failed_tasks": max(old["no_progress_streak"], old["planning_attempts"],
+                            *old["clusters"].values()),
+        "reruns": {"head_sha": old["reruns"]["head_sha"],
+                   "count": old["reruns"]["flaky"] + old["reruns"]["interrupted"]},
+        "github_failures": lifecycle.fresh_github_failures(),
+        "spent_estimate_usd_cents": old["spent_estimate_usd_cents"]}
     charged = (record["active_task"] or {}).get("charged")
     if charged is not None:
         record["active_task"]["charged"] = [e.replace("work_total", "task_total") for e in charged]
@@ -238,7 +247,10 @@ class TestTheOtherStoredNames(unittest.TestCase):
         verbs = {e.verb for e in lifecycle.table_edges()}
         self.assertTrue({"allocate_task_retry", "exhaust_task_total"} <= verbs)
         self.assertFalse({"allocate_work_retry", "exhaust_work_total"} & verbs)
-        self.assertTrue({"task_total", "task_recovery"} <= set(lifecycle.BUDGETS))
+        # `task_recovery` was merged into `failed_tasks` since.
+        self.assertTrue({"task_total", "failed_tasks"} <= set(lifecycle.BUDGETS))
+        self.assertNotIn("task_recovery", lifecycle.BUDGETS)
+        self.assertEqual(engine.RETIRED_COUNTERS["task_recovery"], "failed_tasks")
 
     def test_a_historic_event_is_read_under_the_current_verb(self):
         event = fixture(".state/events/sample-dev--widget--3/00000039.json")
@@ -266,10 +278,16 @@ class TestAnInFlightTaskStillFoldsItsResult(StateCopy):
         loaded = state.StateStore(self.repo, self.p).load_all("contributions")[WIDGET]
         self.assertEqual(loaded["active_task"]["dedupe_key"], IN_FLIGHT)
         # The record is read under the current names; the retired field of
-        # the operation records is dropped by the field migration alone, and
-        # the strict schema refuses a row on a record that still holds it.
-        before, _added, removed = engine.with_defaults(loaded)
-        self.assertEqual(removed, ["active_operation_id"])
+        # the operation records is dropped, and the counters are merged into
+        # the four the table has, by the field migration alone, and the
+        # strict schema refuses a row on a record that still holds them.
+        before, added, removed = engine.with_defaults(loaded)
+        self.assertEqual(removed, [
+            "active_operation_id", "budget.no_progress_streak", "budget.planning_attempts",
+            "budget.clusters", "budget.reruns.flaky", "budget.reruns.interrupted"])
+        self.assertEqual(added, ["budget.failed_tasks", "budget.github_failures",
+                                 "budget.reruns.count"])
+        self.assertEqual(before["budget"], renamed(fixture(WIDGET))["budget"])
         folded_before = self.folded(before)
         self.assertIsNone(folded_before[0]["active_task"])
         state.apply_pending_record_migrations(self.repo, self.p, now=NOW)

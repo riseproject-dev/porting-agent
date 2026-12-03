@@ -153,13 +153,22 @@ class TestCompletedWorkWaitsForItsResult(unittest.TestCase):
                 self.assertEqual((event["details"]["worker_run"], event["details"]["result"],
                                   event["details"]["run_conclusion"]),
                                  ("4242", "missing", "success"))
-                # With `failed_tasks` spent, the phase's human wait.
+                new = [r for kind, r in staged if kind == "contributions"][-1]
+                self.assertEqual(new["budget"], dict(
+                    record["budget"],
+                    failed_tasks=record["budget"]["failed_tasks"] + 1,
+                    attempts_used=record["budget"]["attempts_used"] + 1))
+                # The failure that spends `failed_tasks` gets no fresh task:
+                # the phase's human wait.
+                limit = lc.budget_limit("failed_tasks", POLICY)
                 spent = copy.deepcopy(record)
-                spent["active_task"]["attempt"] = lc.budget_limit("failed_tasks", POLICY)
+                spent["budget"]["failed_tasks"] = limit - 1
                 _, staged, _ = recover(spent, results={graph(record): reading()})
                 self.assertEqual(kinds(staged), ["exhaust_failed_tasks"])
                 new = [r for kind, r in staged if kind == "contributions"][-1]
                 self.assertEqual(engine.state_key(new), f"{spec[0]}.waiting_human")
+                self.assertEqual((new["pending_human_action"]["counter"],
+                                  new["budget"]["failed_tasks"]), ("failed_tasks", limit))
 
     def test_an_uncollected_artifact_is_waited_for(self):
         record = held(*STATES[1])
@@ -229,9 +238,13 @@ class TestCompletedWorkWaitsForItsResult(unittest.TestCase):
         self.assertNotIn("record_late_effect", found)
         after = [r for kind, r in out.staged if kind == "contributions"][-1]
         self.assertEqual(engine.state_key(after), "development.waiting_ci")
-        # `failed_tasks` was never charged: the task was never reallocated.
+        # The task was never reallocated: `task_total` is unchanged, and
+        # `failed_tasks` holds the one count of the patch that was pushed.
         self.assertEqual(after["revision"], record["revision"])
-        self.assertEqual(dict(after["budget"], reruns=None), dict(record["budget"], reruns=None))
+        self.assertEqual(
+            dict(after["budget"], reruns=None),
+            dict(record["budget"], reruns=None,
+                 failed_tasks=record["budget"]["failed_tasks"] + 1))
 
 
 def listed(*records, run_ids=None):

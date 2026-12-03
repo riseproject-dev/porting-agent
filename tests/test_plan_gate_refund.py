@@ -44,6 +44,9 @@ class _Store(unittest.TestCase):
         # The fixture predates the removal of the operation records: the
         # field migration that drops their field is not the subject here.
         self.record.pop("active_operation_id", None)
+        # It predates the four retry counters too: the record of the test is
+        # the one the field migration leaves (``engine.merged_budget``).
+        self.record = engine.with_defaults(self.record)[0]
         # The live record was planned before its fork existed. A record in
         # planning names its fork now (one without is moved back to
         # `queued.idle` before any other migration), so the record of the

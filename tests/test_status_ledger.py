@@ -9,6 +9,7 @@ import unittest
 from pathlib import Path
 from unittest.mock import patch
 
+import engine
 import lifecycle
 import status_ledger
 from state import migrated_view
@@ -308,14 +309,14 @@ class TestOnlyHumanStepsReachTheIssue(unittest.TestCase):
                 self.assertFalse(self.notifies(table_event(verb, source, target)))
 
     def test_interrupted_ci_waits_for_a_human_with_an_entry_and_reminders(self):
-        """`exhaust_interrupted_reruns` posts the wait with its pending
+        """`exhaust_test_reruns` posts the wait with its pending
         action, and the wait gets the reminders of every human wait."""
-        event = table_event("exhaust_interrupted_reruns", "development.waiting_ci",
+        event = table_event("exhaust_test_reruns", "development.waiting_ci",
                             "development.waiting_human")
         self.assertTrue(self.notifies(event))
         record = contribution(activity="waiting_human", pending_human_action={
             "kind": "ci_interrupted", "requested_at": NOW, "reminded_at": None,
-            "escalated_at": None, "counter": "interrupted_reruns"})
+            "escalated_at": None, "counter": "test_reruns"})
         text = status_ledger.table_message(event, record)
         self.assertIn("Pending human action: `ci_interrupted`", text)
         self.assertIn("development.waiting_human", lifecycle.rule_states("record_reminder"))
@@ -470,25 +471,54 @@ class TestWordingIsTheTable(unittest.TestCase):
         self.assertIn("Development PR #4.", body)
         waiting = contribution(activity="waiting_human", pending_human_action={
             "kind": lifecycle.DEVELOPMENT_PR_NOT_OPENED, "requested_at": NOW,
-            "reminded_at": None, "escalated_at": None, "counter": "github_calls"})
-        event = table_event("exhaust_development_pr_launches", "development.fix_needed",
-                            "development.waiting_human")
-        event["details"].update(github_calls=3)
-        body = status_ledger.render(event, waiting, "https://github.com/run")
-        self.assertIn("could not open the development PR and read it back after 3 tries", body)
-        self.assertIn("Read the failed `Controller` runs of the control repository", body)
-        self.assertIn("`/upstreaming resume`", body)
-        self.assertNotIn("resolve-operation", body)
-        self.assertNotIn("`Development PR", body)
+            "reminded_at": None, "escalated_at": None, "counter": "github_failures"})
+        # The one exhaustion verb of failed GitHub calls names what kept
+        # failing in its event; an event written before the counters were
+        # merged names it by its verb.
+        current = table_event("exhaust_github_failures", "development.fix_needed",
+                              "development.waiting_human")
+        current["details"].update(pending_human_action=lifecycle.DEVELOPMENT_PR_NOT_OPENED,
+                                  github_failures=3)
+        historic = table_event("exhaust_development_pr_launches", "development.fix_needed",
+                               "development.waiting_human")
+        historic["details"].update(github_calls=3)
+        for event in (current, historic):
+            with self.subTest(kind=event["kind"]):
+                self.assertEqual(status_ledger.failed_step(event),
+                                 lifecycle.DEVELOPMENT_PR_NOT_OPENED)
+                body = status_ledger.render(event, waiting, "https://github.com/run")
+                self.assertIn("`exhaust_github_failures` by the controller", body)
+                self.assertIn(
+                    "could not open the development PR and read it back after 3 tries", body)
+                self.assertIn("Read the failed `Controller` runs of the control repository", body)
+                self.assertIn("`/upstreaming resume`", body)
+                self.assertNotIn("resolve-operation", body)
+                self.assertNotIn("`Development PR", body)
+        # The exhaustion of another step is not worded as a development PR.
+        other = table_event("exhaust_github_failures", "handoff.preparing_submission",
+                            "handoff.waiting_human")
+        other["details"].update(pending_human_action="submission_comment_failed",
+                                github_failures=3)
+        self.assertEqual(status_ledger.failed_step(other), "submission_comment_failed")
+        self.assertNotIn("could not open the development PR",
+                         status_ledger.table_message(other, awaiting_submission(
+                             activity="waiting_human", pending_human_action={
+                                 "kind": "submission_comment_failed", "requested_at": NOW,
+                                 "reminded_at": None, "escalated_at": None,
+                                 "counter": "github_failures"})))
+        self.assertIsNone(status_ledger.failed_step(
+            table_event("open_development_pr", "development.waiting_ci",
+                        "development.waiting_ci")))
         # A count that is not a number is never rendered.
-        event["details"]["github_calls"] = "<b>`x`</b>"
+        event = current
+        event["details"]["github_failures"] = "<b>`x`</b>"
         body = status_ledger.render(event, waiting, "https://github.com/run")
         self.assertNotIn("<b>", body.split("<details>")[0])
         self.assertIn("read it back. Read the failed `Controller` runs", body)
         reminder = table_event("record_reminder", "development.waiting_human",
                                "development.waiting_human")
         reminder["details"].update(pending_human_action=lifecycle.DEVELOPMENT_PR_NOT_OPENED,
-                                   github_calls=3)
+                                   github_failures=3)
         body = status_ledger.render(reminder, waiting, "https://github.com/run")
         self.assertIn("Read the failed `Controller` runs of the control repository", body)
 
@@ -498,9 +528,10 @@ class TestWordingIsTheTable(unittest.TestCase):
                 _what, action = status_ledger.PENDING_ENTRIES[pending]
                 self.assertIn("Read the failed controller runs", action)
                 self.assertNotIn("handoff runs", action)
-        self.assertEqual(status_ledger.BUDGET_WORDS["github_calls"], "failed GitHub calls")
-        for retired in ("operation_launch", "upstream_branch", "submission_comment"):
-            self.assertNotIn(retired, status_ledger.BUDGET_WORDS)
+        # The words of the counters are those of the four the table has.
+        self.assertEqual(set(status_ledger.BUDGET_WORDS), set(lifecycle.BUDGETS))
+        self.assertEqual(status_ledger.BUDGET_WORDS["github_failures"],
+                         "tries of GitHub calls and reads")
 
     def test_a_provisioning_failure_renders_a_fixed_sentence_per_code(self):
         import provisioning
@@ -539,10 +570,10 @@ class TestWordingIsTheTable(unittest.TestCase):
                                pending_human_action={
                                    "kind": "repair_budget_exhausted", "requested_at": NOW,
                                    "reminded_at": None, "escalated_at": None,
-                                   "counter": "no_progress"})
-        event = table_event("exhaust_repair_attempts", "development.fix_needed",
+                                   "counter": "failed_tasks"})
+        event = table_event("exhaust_failed_tasks", "development.fix_needed",
                             "development.waiting_human")
-        event["details"].update(exhausted=["no_progress"], cluster=None)
+        event["details"].update(counter="failed_tasks", count=3, limit=3)
         body = status_ledger.render(event, waiting, "https://github.com/run")
         visible = body.split("<details>")[0]
         self.assertIn("The agent could not fix the failure in its tries.", visible)
@@ -558,12 +589,17 @@ class TestWordingIsTheTable(unittest.TestCase):
                                pending_human_action={
                                    "kind": status_ledger.PROVISIONING_EXHAUSTED,
                                    "requested_at": NOW, "reminded_at": None,
-                                   "escalated_at": None, "counter": "fork_provisioning"})
+                                   "escalated_at": None, "counter": "github_failures"})
         for code, sentence in status_ledger.PROVISIONING_TEMPORARY_GUIDANCE.items():
-            event = table_event("require_provisioning_intervention", "queued.provisioning",
-                                "queued.waiting_human")
+          # The exhaustion row, and the row that recorded the same wait
+          # before the counters were merged.
+          for verb, named in (("exhaust_github_failures", status_ledger.PROVISIONING_EXHAUSTED),
+                              ("require_provisioning_intervention", None)):
+            event = table_event(verb, "queued.provisioning", "queued.waiting_human")
             event["details"].update(failure=code, attempts=3)
-            with self.subTest(code=code):
+            if named:
+                event["details"]["pending_human_action"] = named
+            with self.subTest(code=code, verb=verb):
                 body = status_ledger.render(event, waiting, "https://github.com/run")
                 visible = body.split("<details>")[1].split("Possible next commands")[0]
                 self.assertIn("The controller could not set up the fork 3 times.", visible)
@@ -586,7 +622,7 @@ class TestWordingIsTheTable(unittest.TestCase):
 
     def test_next_commands_never_offer_the_removed_resolution(self):
         pending = {"kind": lifecycle.DEVELOPMENT_PR_NOT_OPENED, "requested_at": NOW,
-                   "reminded_at": None, "escalated_at": None, "counter": "github_calls"}
+                   "reminded_at": None, "escalated_at": None, "counter": "github_failures"}
         for record in (contribution(activity="waiting_human", pending_human_action=pending),
                        contribution(activity="waiting_ci", paused=True, paused_at=NOW,
                                     paused_by="human", paused_reason="x")):
@@ -649,12 +685,15 @@ class TestTheShortEntry(unittest.TestCase):
         for cid_file in sorted({path.parent.name for path in events}):
             own = [json.loads(path.read_text()) for path in events if path.parent.name == cid_file]
             frozen = json.loads((LEDGER / "contributions" / f"{cid_file}.json").read_text())
-            # The frozen state predates the removal of the operation records,
-            # and one of its records is in a phase the table no longer has,
-            # which the field migration refuses: the retired field is
-            # dropped here, the record only shapes the entry of each event.
-            frozen.pop("active_operation_id", None)
-            record = migrated_view("contributions", frozen)
+            # The frozen state predates the removal of the operation records
+            # and the four retry counters, and one of its records is in a
+            # phase the table no longer has, which the field migration
+            # refuses: the fields are rewritten here without its checks, the
+            # record only shapes the entry of each event.
+            record = engine.with_defaults(migrated_view("contributions", dict(
+                frozen, phase="queued" if frozen["phase"] == "provisioning"
+                else frozen["phase"])))[0]
+            record["phase"] = frozen["phase"]
             for event, (source, target) in zip(sorted(own, key=lambda e: e["sequence"]),
                                                status_ledger.event_states(own)):
                 if not status_ledger.notifies(event, source, target):
@@ -685,7 +724,7 @@ class TestTheShortEntry(unittest.TestCase):
                               pending_human_action={
                                   "kind": "planning_failed", "requested_at": NOW, "reminded_at": None,
                                   "escalated_at": None, "counter": None})
-        event = table_event("exhaust_planning_recovery", "planning.agent_running",
+        event = table_event("exhaust_failed_tasks", "planning.idle",
                             "planning.waiting_human")
         body = status_ledger.render(event, record, "https://github.com/run")
         self.assertIn("**Your action:** Read the failed `Planner` runs, fix the cause, then post "
@@ -737,14 +776,15 @@ class TestTheShortEntry(unittest.TestCase):
         self.assertIn("- Why: `nothing to do`.", shown)
         # A budget that ran out, and a run that never started.
         parked = contribution(phase="parked", activity="idle", revision=4)
-        event = table_event("exhaust_repair_attempts", "development.fix_needed", "parked.idle")
-        event["details"]["exhausted"] = ["no_progress"]
+        event = table_event("exhaust_failed_tasks", "development.fix_needed", "parked.idle")
+        event["details"]["exhausted"] = ["failed_tasks"]
         shown = self.check(status_ledger.render(event, parked, "https://github.com/run"))
-        self.assertIn("- Used up: tries without progress.", shown)
+        self.assertIn("- Used up: tries in a row that did not succeed.", shown)
         waiting = contribution(activity="waiting_human", revision=5, pending_human_action={
             "kind": "task_failed", "requested_at": NOW, "reminded_at": None,
-            "escalated_at": None, "counter": "task_recovery"})
-        event = table_event("exhaust_recovery", "development.agent_running", "development.waiting_human")
+            "escalated_at": None, "counter": "failed_tasks"})
+        event = table_event("exhaust_failed_tasks", "development.agent_running",
+                            "development.waiting_human")
         event["details"].update(count=3, limit=3, result="unstarted", why="the payload is " + "x" * 400)
         shown = self.check(status_ledger.render(event, waiting, "https://github.com/run"))
         self.assertTrue(shown.startswith("The run of the task did not start."), shown)

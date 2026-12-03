@@ -289,7 +289,8 @@ class TestProvisioning(unittest.TestCase):
     def test_one_request_a_pass_the_least_failed_then_the_oldest(self):
         def due(cid, failures=0, created="2026-01-02T00:00:00+00:00", **over):
             rec = request(contribution_id=cid, created_at=created, **over)
-            rec["budget"] = dict(rec["budget"], fork_provisioning=failures)
+            rec["budget"] = dict(rec["budget"], github_failures=dict(
+                rec["budget"]["github_failures"], count=failures))
             return rec
 
         old, new = due("b--b/2", created="2026-01-01T00:00:00+00:00"), due("a--a/1")

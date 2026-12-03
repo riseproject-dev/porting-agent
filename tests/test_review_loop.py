@@ -589,7 +589,7 @@ class TestFirstPatch(unittest.TestCase):
     def test_a_deferred_result_is_not_task_without_a_usable_result(self):
         """The queue says the graph completed and the artifact is collected,
         but the Result is only deferred: dispatch recovery must not allocate
-        a retry, bump the revision or charge `task_recovery`."""
+        a retry, bump the revision or charge `failed_tasks`."""
 
         rec = self.first()
         out = tick(rec, [published(rec)])

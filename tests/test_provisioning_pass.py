@@ -93,7 +93,8 @@ class TestRun(unittest.TestCase):
 
     def test_one_request_a_pass_the_least_failed_first(self):
         failing = request(contribution_id="a--a/1")
-        failing["budget"] = dict(failing["budget"], fork_provisioning=2)
+        failing["budget"] = dict(failing["budget"], github_failures=dict(
+            failing["budget"]["github_failures"], count=2))
         done = Pass(Api(), failing, request())
         self.assertEqual(done.outcome["contribution_id"], request()["contribution_id"])
         self.assertEqual(len(done.mints), 1)

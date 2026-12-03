@@ -558,7 +558,12 @@ class TestTableDecisions(unittest.TestCase):
                                         facts=fact)
         self.assertTrue(rerun.accepted, rerun.reason)
         self.assertEqual(rerun.record["budget"]["reruns"],
-                         {"head_sha": plain["fork"]["head_sha"], "flaky": 1, "interrupted": 0})
+                         {"head_sha": plain["fork"]["head_sha"], "count": 1})
+        # A rerun asked for instead of a patch is a task that did not end in
+        # a head whose tests pass.
+        self.assertEqual(rerun.record["budget"]["failed_tasks"], 1)
+        self.assertEqual(sorted(rerun.event["details"]["charged"]),
+                         ["failed_tasks", "test_reruns"])
         rejected = take(plain, "reject_patch_proposal", policy=POLICY,
                                            now=NOW, facts=fact)
         self.assertFalse(rejected.accepted)
@@ -571,7 +576,7 @@ class TestTableDecisions(unittest.TestCase):
                                           now=NOW, facts=fact)
         self.assertTrue(counted.accepted, counted.reason)
         self.assertEqual(engine.state_key(counted.record), "development.fix_needed")
-        self.assertEqual(counted.record["budget"]["no_progress_streak"], 1)
+        self.assertEqual(counted.record["budget"]["failed_tasks"], 1)
 
     def test_gate_review_and_ci_failure_are_exclusive_and_record_their_cause(self):
         gate = awaiting_submission()
@@ -701,34 +706,40 @@ class TestTableDecisions(unittest.TestCase):
         self.assertEqual(once.record["ci_rerun"], rerun["ci_rerun"])
         self.assertTrue(once.accepted, once.reason)
         self.assertEqual(once.charged, ())
-        self.assertEqual(once.record["budget"]["reruns"],
-                         {"head_sha": head, "flaky": 0, "interrupted": 1})
+        self.assertEqual(once.record["budget"]["reruns"], {"head_sha": head, "count": 1})
         twice = take(once.record, "rerun_interrupted_ci", policy=POLICY,
                                         now=NOW, facts=fact, values=rerun).record
-        limit = lc.budget_limit("interrupted_reruns", POLICY)
-        self.assertEqual(twice["budget"]["reruns"]["interrupted"], limit)
+        limit = lc.budget_limit("test_reruns", POLICY)
+        self.assertEqual(twice["budget"]["reruns"]["count"], limit)
         refused = take(twice, "rerun_interrupted_ci", policy=POLICY, now=NOW,
                                           facts=fact, values=rerun)
-        self.assertEqual(refused.reason, "interrupted_reruns is exhausted")
-        waited = take(twice, "exhaust_interrupted_reruns", policy=POLICY,
+        self.assertEqual(refused.reason, "test_reruns is exhausted")
+        waited = take(twice, "exhaust_test_reruns", policy=POLICY,
                                          now=NOW, facts=fact).record
-        self.assertEqual(waited["pending_human_action"]["counter"], "interrupted_reruns")
+        self.assertEqual(waited["pending_human_action"]["counter"], "test_reruns")
+        # The resume starts the one rerun count again, and no other counter.
         resumed = take_command(
-            dict(waited, budget=dict(waited["budget"],
-                                     reruns=dict(waited["budget"]["reruns"], flaky=1))),
+            dict(waited, budget=dict(waited["budget"], failed_tasks=2)),
             commands.parse("/upstreaming resume revision=0 reason=r"), policy=POLICY, now=NOW,
             command_id="c")
         self.assertEqual(resumed.verb, "resume_ci")
-        self.assertEqual(resumed.record["budget"]["reruns"],
-                         {"head_sha": head, "flaky": 1, "interrupted": 0})
+        self.assertEqual(resumed.record["budget"]["reruns"], {"head_sha": head, "count": 0})
+        self.assertEqual(resumed.record["budget"]["failed_tasks"], 2)
         self.assertEqual(resumed.event["details"]["restarted"],
-                         {"counter": "interrupted_reruns", "count": limit})
-        # A new recorded head starts both counts again.
+                         {"counter": "test_reruns", "count": limit})
+        # A rerun the worker asked for and a rerun of interrupted jobs share
+        # the count of the head.
+        asked = dict(once.record, activity="agent_running",
+                     active_task=copy.deepcopy(SAMPLE["active_task"]))
+        shared = take(asked, "request_ci_rerun", policy=POLICY, now=NOW,
+                      facts={"failure_not_caused_by_patch"})
+        self.assertTrue(shared.accepted, shared.reason)
+        self.assertEqual(shared.record["budget"]["reruns"], {"head_sha": head, "count": 2})
+        # A new recorded head starts the count again.
         moved = take(twice, "record_head_change", policy=POLICY, now=NOW,
                                         facts={"fork_head_changed"},
                                         values={"fork.head_sha": SHA_B})
-        self.assertEqual(moved.record["budget"]["reruns"],
-                         {"head_sha": SHA_B, "flaky": 0, "interrupted": 0})
+        self.assertEqual(moved.record["budget"]["reruns"], {"head_sha": SHA_B, "count": 0})
         # Counts recorded for another head are not counts of this one.
         other = dict(twice, fork=dict(twice["fork"], head_sha=SHA_C))
         self.assertTrue(take(other, "rerun_interrupted_ci", policy=POLICY,
@@ -737,40 +748,44 @@ class TestTableDecisions(unittest.TestCase):
         bare = dict(waiting, budget={k: v for k, v in waiting["budget"].items() if k != "reruns"})
         self.assertEqual(take(
             bare, "rerun_interrupted_ci", policy=POLICY, now=NOW,
-            facts=fact, values=rerun).record["budget"]["reruns"]["interrupted"], 1)
+            facts=fact, values=rerun).record["budget"]["reruns"]["count"], 1)
         setters = {e.verb for e in lc.table_edges() if lc.RERUNS in e.transition.effects.sets}
         self.assertEqual(setters, set(lc.RERUN_RESTART_VERBS))
 
-    def test_the_cluster_budget_is_charged_only_for_a_failing_ci_job(self):
+    def test_the_failing_ci_job_decides_the_row_and_no_budget(self):
         review_only = self.fix_needed(pending_feedback_evidence_ids=["review-1"],
                                       last_ci_evidence_id="ci-2-7-1")
-        review_only["budget"]["clusters"] = {"build riscv64": 99}
         passing = ci_record("ci-2-7-1", SHA_A)
         # Without the evidence the record names, neither row is decided.
         self.assertEqual(self.request(review_only, "request_patch").reason,
                          engine.UNKNOWN_EVIDENCE)
         self.assertEqual(self.request(review_only, "request_repair").reason,
                          engine.UNKNOWN_EVIDENCE)
-        # Passing evidence of the head names no failing job: no cluster.
+        # Passing evidence of the head names no failing job: no repair.
         self.assertEqual(self.request(review_only, "request_repair", ci_evidence=passing).reason,
                          "no failing CI job is recorded for the head")
         patch = self.request(review_only, "request_patch", ci_evidence=passing)
         self.assertTrue(patch.accepted, patch.reason)
-        self.assertEqual(patch.record["budget"]["clusters"], {"build riscv64": 99})
+        self.assertEqual(patch.event["details"]["charged"], ["task_total"])
         self.assertEqual(patch.record["budget"]["attempts_used"], 1)
+        self.assertEqual(patch.record["budget"]["failed_tasks"], 0)
         failing = self.fix_needed(last_ci_evidence_id="ci-2-7-1")
         bad = failing_evidence(failing)
         self.assertEqual(self.request(failing, "request_patch", ci_evidence=bad).reason,
                          "a failing CI job is recorded for the head")
         repair = self.request(failing, "request_repair", ci_evidence=bad)
-        self.assertEqual(repair.record["budget"]["clusters"], {"build riscv64": 1})
-        self.assertEqual(repair.event["details"]["charged"],
-                         ["repair_attempts_cluster", "task_total"])
-        # Both need that no_progress remains.
-        stuck = dict(review_only, budget=dict(review_only["budget"], no_progress_streak=lc.budget_limit(
-            "no_progress", POLICY)))
+        # The request charges `task_total` only: the task is counted in
+        # `failed_tasks` when it ends.
+        self.assertEqual(repair.event["details"]["charged"], ["task_total"])
+        self.assertEqual(repair.record["budget"]["failed_tasks"], 0)
+        # Both need that failed_tasks remains.
+        stuck = dict(review_only, budget=dict(review_only["budget"], failed_tasks=lc.budget_limit(
+            "failed_tasks", POLICY)))
         self.assertEqual(self.request(stuck, "request_patch", ci_evidence=passing).reason,
-                         "no_progress is exhausted")
+                         "failed_tasks is exhausted")
+        stuck_failing = dict(failing, budget=dict(stuck["budget"]))
+        self.assertEqual(self.request(stuck_failing, "request_repair", ci_evidence=bad).reason,
+                         "failed_tasks is exhausted")
         # Exactly one of the rows of the state applies in each case.
         for rec, evidence in ((review_only, passing), (failing, bad), (stuck, passing)):
             applying = [e.verb for e in lc.due_task_edges("development.fix_needed")
@@ -778,11 +793,10 @@ class TestTableDecisions(unittest.TestCase):
                                           ci_evidence=evidence) is None]
             self.assertEqual(len(applying), 1, applying)
 
-    def test_a_review_only_upstream_revision_charges_task_total_only(self):
+    def test_an_upstream_revision_charges_task_total_only_at_its_request(self):
         rec = contribution(phase="upstream_review", activity="fix_needed",
                            upstream_pr=copy.deepcopy(SAMPLE["upstream_pr"]),
                            pending_feedback_evidence_ids=["review-1"])
-        rec["budget"]["clusters"] = {"build riscv64": 99}
         facts = {"worker_slot_free"}
         args = dict(policy=POLICY, now=NOW, facts=facts,
                     values={"active_task": dict(SAMPLE["active_task"])})
@@ -792,14 +806,13 @@ class TestTableDecisions(unittest.TestCase):
         self.assertEqual(out.event["details"]["charged"], ["task_total"])
         self.assertEqual(out.record["active_task"]["feedback_evidence_ids"], ["review-1"])
         self.assertEqual(engine.state_key(out.record), "upstream_review.agent_running")
-        failing = dict(rec, last_ci_evidence_id="ci-1-7-1", budget=dict(rec["budget"], clusters={}))
+        failing = dict(rec, last_ci_evidence_id="ci-1-7-1")
         bad = failing_evidence(failing, "ci-1-7-1")
         self.assertFalse(take(failing, "request_review_revision",
                                                  ci_evidence=bad, **args).accepted)
         revision = take(failing, "request_upstream_revision",
                                            ci_evidence=bad, **args)
-        self.assertEqual(revision.event["details"]["charged"],
-                         ["repair_attempts_cluster", "task_total"])
+        self.assertEqual(revision.event["details"]["charged"], ["task_total"])
         for record, evidence in ((rec, None), (failing, bad)):
             applying = [e.verb for e in lc.due_task_edges("upstream_review.fix_needed")
                         if refusal(record, e.verb, policy=POLICY, now=NOW, facts=facts,
@@ -949,7 +962,8 @@ class TestEngineRefusesWhatTheTableDoesNotState(unittest.TestCase):
 
     def test_resume_starts_only_the_counter_the_wait_names(self):
         rec = contribution(phase="planning", activity="waiting_human")
-        rec["budget"].update(attempts_used=24, planning_attempts=3, no_progress_streak=2)
+        reads = dict(lc.fresh_github_failures(), count=1, reads=1, since=NOW, at=NOW)
+        rec["budget"].update(attempts_used=24, failed_tasks=2, github_failures=reads)
         rec["pending_human_action"] = {"kind": "task_budget_exhausted", "requested_at": NOW,
                                        "reminded_at": None, "escalated_at": None,
                                        "counter": "task_total"}
@@ -958,8 +972,8 @@ class TestEngineRefusesWhatTheTableDoesNotState(unittest.TestCase):
                                    actor=OWNER)
         self.assertEqual(out.verb, "resume_planning")
         self.assertEqual(out.record["budget"]["attempts_used"], 0)
-        self.assertEqual(out.record["budget"]["planning_attempts"], 3)
-        self.assertEqual(out.record["budget"]["no_progress_streak"], 2)
+        self.assertEqual(out.record["budget"]["failed_tasks"], 2)
+        self.assertEqual(out.record["budget"]["github_failures"], reads)
         self.assertEqual(out.event["details"]["restarted"], {"counter": "task_total", "count": 24})
         self.assertEqual(out.event["details"]["actor"], OWNER)
         self.assertEqual(out.event["cause"], {"type": "command", "id": "comment-9"})
@@ -986,7 +1000,7 @@ class TestEngineRefusesWhatTheTableDoesNotState(unittest.TestCase):
                                paused_at=NOW, paused_by="human")
         waiting["pending_human_action"] = {"kind": "task_failed", "requested_at": NOW,
                                            "reminded_at": None, "escalated_at": None,
-                                           "counter": "task_recovery"}
+                                           "counter": "failed_tasks"}
         resume = commands.parse("/upstreaming resume revision=0 reason=r")
         first = take_command(waiting, resume, policy=POLICY, now=NOW, command_id="c3")
         self.assertEqual(first.verb, "resume_pause")

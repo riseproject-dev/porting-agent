@@ -81,6 +81,17 @@ def paused(rec):
     return dict(rec, paused=True, paused_at=NOW, paused_by="human", paused_reason="x")
 
 
+def failures(rec, count):
+    """``rec`` with ``count`` failed calls counted in `github_failures`."""
+    return dict(rec, budget=dict(rec["budget"], github_failures=dict(
+        lc.fresh_github_failures(), count=count, since=NOW if count else None,
+        at=NOW if count else None)))
+
+
+def failed_calls(rec):
+    return rec["budget"]["github_failures"]["count"]
+
+
 def waiting(kind, counter, **over):
     """A record in the provisioning wait with the pending action ``kind``."""
     return provisioning_record(activity="waiting_human", pending_human_action={
@@ -137,8 +148,7 @@ class TestProvisioningFold(unittest.TestCase):
     HOSTILE = "@everyone **pwned** [x](https://evil.example) " + "<!-- -->" * 80
 
     def test_a_provisioned_outcome_takes_provision_fork(self):
-        rec = provisioning_record()
-        rec["budget"] = dict(rec["budget"], fork_provisioning=2)
+        rec = failures(provisioning_record(), 2)
         result = fold(rec, outcome(rec))
         self.assertEqual(result.report["provisioning"],
                          [{"contribution": rec["contribution_id"], "status": "provisioned",
@@ -155,8 +165,8 @@ class TestProvisioningFold(unittest.TestCase):
         self.assertEqual(provisioned["fork"], {"repository_id": 2, "name": FORK,
                                                "head_ref": "riscv64-dev", "head_sha": SHA_C,
                                                "pr_number": None})
-        # The row starts `fork_provisioning` again.
-        self.assertEqual(provisioned["budget"]["fork_provisioning"], 0)
+        # The row starts `github_failures` again.
+        self.assertEqual(provisioned["budget"]["github_failures"], lc.fresh_github_failures())
         self.assertEqual(provisioned["revision"], rec["revision"])
         # Planning is requested only now that the fork exists.
         self.assertEqual([e["kind"] for e in staged(result, "events")][1:], ["dispatch_planning"])
@@ -206,8 +216,8 @@ class TestProvisioningFold(unittest.TestCase):
                 self.assertEqual((engine.state_key(kept), kept["fork"]),
                                  ("queued.provisioning", None))
 
-    def test_temporary_failures_are_counted_until_fork_provisioning_is_exhausted(self):
-        limit = lc.budget_limit("fork_provisioning", POLICY)
+    def test_temporary_failures_are_counted_until_github_failures_is_exhausted(self):
+        limit = lc.budget_limit("github_failures", POLICY)
         self.assertEqual(limit, 3)
         rec = provisioning_record()
         for attempt in range(1, limit + 1):
@@ -217,12 +227,16 @@ class TestProvisioningFold(unittest.TestCase):
                              ("record_provisioning_failure",
                               f"provision-r{rec['revision']}-{attempt}"))
             self.assertEqual({k: event["details"][k] for k in ("charged", "failure", "attempt")},
-                             {"charged": ["fork_provisioning"], "failure": "read",
+                             {"charged": ["github_failures"], "failure": "read",
                               "attempt": attempt})
             [rec] = staged(result, "contributions")
-            self.assertEqual((engine.state_key(rec), rec["budget"]["fork_provisioning"],
+            self.assertEqual((engine.state_key(rec), failed_calls(rec),
                               rec["pending_human_action"]),
                              ("queued.provisioning", attempt, None))
+            # A failed call of the pass is no failed read of the upstream.
+            self.assertEqual((rec["budget"]["github_failures"]["reads"],
+                              rec["budget"]["github_failures"]["repository"]), (0, 0))
+            self.assertFalse(engine.only_reads_counted(rec))
         # The next temporary failure waits for a human, and names the counter.
         result = fold(rec, outcome(rec, "temporary", "unconfirmed"))
         self.assertEqual(result.report["provisioning"],
@@ -230,15 +244,18 @@ class TestProvisioningFold(unittest.TestCase):
                            "failure": "unconfirmed", "folded": True}])
         [event] = staged(result, "events")
         self.assertEqual((event["kind"], event["cause"]["type"]),
-                         ("require_provisioning_intervention", "tick"))
-        self.assertEqual({k: event["details"][k] for k in ("failure", "attempts")},
-                         {"failure": "unconfirmed", "attempts": limit})
+                         ("exhaust_github_failures", "tick"))
+        self.assertEqual({k: event["details"][k]
+                          for k in ("failure", "attempts", "pending_human_action")},
+                         {"failure": "unconfirmed", "attempts": limit,
+                          "pending_human_action": lc.PROVISIONING_EXHAUSTED})
+        self.assertNotIn("charged", event["details"])
         [wait] = staged(result, "contributions")
         self.assertEqual(engine.state_key(wait), "queued.waiting_human")
         self.assertEqual((wait["pending_human_action"]["kind"],
                           wait["pending_human_action"]["counter"]),
-                         (lc.PROVISIONING_EXHAUSTED, "fork_provisioning"))
-        self.assertEqual(wait["budget"]["fork_provisioning"], limit)
+                         (lc.PROVISIONING_EXHAUSTED, "github_failures"))
+        self.assertEqual(failed_calls(wait), limit)
         # The wait is left only by its rows: a later outcome is not folded.
         late = fold(wait, outcome(wait), T + timedelta(hours=1))
         self.assertEqual((staged(late, "events"), late.report["provisioning"][0]["folded"]),
@@ -259,7 +276,7 @@ class TestProvisioningFold(unittest.TestCase):
                           wait["pending_human_action"]["counter"]),
                          (lc.PROVISIONING_FAILED, None))
         # A definite failure is not charged.
-        self.assertEqual(wait["budget"].get("fork_provisioning", 0), 0)
+        self.assertEqual(wait["budget"]["github_failures"], lc.fresh_github_failures())
         self.assertEqual(controller.reminder_details(wait), {
             "pending_human_action": lc.PROVISIONING_FAILED, "requested_at": NOW,
             "previous_reminder_at": None})
@@ -412,7 +429,7 @@ class TestProvisioningReadback(unittest.TestCase):
 
 
 def exhausted_wait():
-    """Temporary failures until `fork_provisioning` is exhausted: the record
+    """Temporary failures until `github_failures` is exhausted: the record
     in `queued.waiting_human`."""
     rec, at = provisioning_record(), T
     while engine.state_key(rec) != "queued.waiting_human":
@@ -438,7 +455,7 @@ class TestProvisioningWaitExits(unittest.TestCase):
     def waits(self):
         """Every wait of provisioning the pipeline reaches."""
         rec, _at = exhausted_wait()
-        yield "fork_provisioning exhausted", rec, "fork_provisioning"
+        yield "github_failures exhausted", rec, "github_failures"
         failed = provisioning_record()
         folded = fold(failed, outcome(failed, "failed", "fork_mismatch"))
         yield "definite failure", staged(folded, "contributions")[-1], None
@@ -459,7 +476,7 @@ class TestProvisioningWaitExits(unittest.TestCase):
                                  ["queued.idle", "queued.provisioning"])
                 self.assertEqual(resumed["revision"], rec["revision"] + 1)
                 self.assertIsNone(resumed["pending_human_action"])
-                self.assertEqual(resumed["budget"].get("fork_provisioning", 0), 0)
+                self.assertEqual(failed_calls(resumed), 0)
                 # The next pass is folded at the new revision only.
                 old = fold(resumed, outcome(rec))
                 self.assertEqual((staged(old, "events"), old.report["provisioning"][0]["folded"]),
@@ -487,15 +504,14 @@ class TestProvisioningWaitExits(unittest.TestCase):
         cmd = commands.parse(f'/upstreaming resume revision={rec["revision"]} reason="fixed"')
         out = apply_command(rec, cmd, policy_=POLICY)
         self.assertEqual((out.accepted, out.verb), (True, "resume_provisioning"), out.reason)
-        self.assertEqual(out.restarted, {"counter": "fork_provisioning",
-                                         "count": lc.budget_limit("fork_provisioning", POLICY)})
-        self.assertEqual(out.record["budget"]["fork_provisioning"], 0)
-        failed = waiting(lc.PROVISIONING_FAILED, None)
-        failed["budget"] = dict(failed["budget"], fork_provisioning=2)
+        self.assertEqual(out.restarted, {"counter": "github_failures",
+                                         "count": lc.budget_limit("github_failures", POLICY)})
+        self.assertEqual(out.record["budget"]["github_failures"], lc.fresh_github_failures())
+        failed = failures(waiting(lc.PROVISIONING_FAILED, None), 2)
         out = apply_command(failed, commands.parse(
             f'/upstreaming resume revision={failed["revision"]} reason="fixed"'), policy_=POLICY)
         self.assertEqual((out.accepted, out.verb), (True, "resume_provisioning"), out.reason)
-        self.assertEqual(out.record["budget"]["fork_provisioning"], 2)
+        self.assertEqual(failed_calls(out.record), 2)
 
     def test_a_stale_wait_is_resumed_and_reminded_like_a_fresh_one(self):
         # However long the wait of provisioning lasted, its resume returns
@@ -518,18 +534,23 @@ class TestProvisioningWaitExits(unittest.TestCase):
 
 class TestProvisioningBudget(unittest.TestCase):
     def test_exhaustion_waits_for_the_end_of_a_pause(self):
-        limit = lc.budget_limit("fork_provisioning", POLICY)
-        spent = provisioning_record()
-        spent["budget"] = dict(spent["budget"], fork_provisioning=limit)
+        limit = lc.budget_limit("github_failures", POLICY)
+        spent = failures(provisioning_record(), limit)
         held = paused(spent)
         # Not while paused, by the row's guard, whatever the failure.
         result = fold(held, outcome(held, "temporary", "read"))
         self.assertEqual(result.staged, [])
-        self.assertIn("paused", refusal(held, "require_provisioning_intervention",
+        self.assertIn("paused", refusal(held, "exhaust_github_failures",
                                         policy=POLICY, now=NOW,
                                         facts={"provisioning_failed_temporarily"}))
         # Within the budget the same fact does not take the row.
-        self.assertIsNotNone(refusal(provisioning_record(), "require_provisioning_intervention",
+        self.assertEqual(refusal(provisioning_record(), "exhaust_github_failures",
+                                 policy=POLICY, now=NOW,
+                                 facts={"provisioning_failed_temporarily"}),
+                         "github_failures remains")
+        # A temporary failure never takes the row of a definite one, whatever
+        # the count.
+        self.assertIsNotNone(refusal(spent, "require_provisioning_intervention",
                                      policy=POLICY, now=NOW,
                                      facts={"provisioning_failed_temporarily"}))
         # The first failed pass after the pause ends takes the row.
@@ -538,11 +559,11 @@ class TestProvisioningBudget(unittest.TestCase):
         self.assertEqual((out.accepted, out.verb), (True, "resume_pause"))
         result = fold(out.record, outcome(out.record, "temporary", "read"))
         [event] = staged(result, "events")
-        self.assertEqual(event["kind"], "require_provisioning_intervention")
+        self.assertEqual(event["kind"], "exhaust_github_failures")
         wait = staged(result, "contributions")[-1]
         self.assertEqual((wait["pending_human_action"]["kind"],
                           wait["pending_human_action"]["counter"]),
-                         (lc.PROVISIONING_EXHAUSTED, "fork_provisioning"))
+                         (lc.PROVISIONING_EXHAUSTED, "github_failures"))
 
     def test_every_pending_action_of_the_provisioning_wait_is_resumable(self):
         written = {kind for kind, _counter in controller.PROVISIONING_WAITS}

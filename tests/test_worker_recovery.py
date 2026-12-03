@@ -11,6 +11,7 @@ from datetime import datetime
 from pathlib import Path
 
 import capacity
+import lifecycle
 import reconcile
 import worker_recovery
 from tests.helpers import contribution, policy
@@ -47,8 +48,10 @@ class TestWorkerBlockedRecovery(unittest.TestCase):
                 "pr_number": None,
             },
         )
-        # The fixture predates the removal of the operation records.
+        # The fixture predates the removal of the operation records and the
+        # four retry counters.
         record.pop("active_operation_id", None)
+        record["budget"] = lifecycle.fresh_budget(record["budget"]["policy_id"])
         project = json.loads((FIXTURE / "project.json").read_text())
         return record, project
 
@@ -97,13 +100,14 @@ class TestWorkerBlockedRecovery(unittest.TestCase):
         repeated = tick(final, "2026-11-22T05:32:00+00:00")
         self.assertFalse(any(kind == "events" for kind, _item in repeated.staged))
 
-    def test_blocked_outcomes_charge_no_progress_and_its_exhaustion_waits_for_a_human(self):
+    def test_blocked_outcomes_charge_failed_tasks_and_its_exhaustion_waits_for_a_human(self):
         import controller
 
         record = contribution(phase="development", activity="agent_running")
         proposal = json.loads((FIXTURE / "proposal.json").read_text())
         before = copy.deepcopy(record["budget"])
-        for attempt in (1, 2):
+        limit = lifecycle.budget_limit("failed_tasks", policy())
+        for attempt in range(1, limit + 1):
             outcome = {
                 "status": "worker_blocked",
                 "failure_class": "infrastructure",
@@ -127,16 +131,13 @@ class TestWorkerBlockedRecovery(unittest.TestCase):
             record, _staged = reconcile.apply_publication(
                 record,
                 outcome,
-                now=f"2026-11-22T05:3{attempt}:00+00:00",
+                now=f"2026-11-22T05:{30 + attempt:02d}:00+00:00",
                 policy=policy(read_only=False),
                 worker_run_id=str(100 + attempt),
             )
-        # Each blocked outcome charges `failed_tasks` only; `task_total` and
-        # the clusters are charged when a task is allocated.
-        self.assertEqual(record["budget"]["failed_tasks"],
-                         before["failed_tasks"] + 2)
-        self.assertEqual(record["budget"]["attempts_used"], before["attempts_used"])
-        self.assertEqual(record["budget"]["clusters"], before["clusters"])
+        # Each blocked outcome charges `failed_tasks` only; `task_total` is
+        # charged when a task is allocated.
+        self.assertEqual(record["budget"], dict(before, failed_tasks=limit))
         self.assertEqual((record["phase"], record["activity"]), ("development", "fix_needed"))
 
         def select(record):

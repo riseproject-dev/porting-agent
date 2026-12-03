@@ -268,6 +268,14 @@ class TestWorkPayload(unittest.TestCase):
         self.assertLess(len(json.dumps(largest, separators=(",", ":"))), 2600)
 
 
+# The counters of the budget that the four retry counters replaced, as the
+# field migration names them.
+MERGED_COUNTERS = frozenset(
+    {f"budget.{name}" for name in (*engine.MERGED_STREAK_FIELDS, *engine.MERGED_READ_FIELDS,
+                                   *engine.MERGED_CALL_FIELDS)}
+    | {f"budget.reruns.{name}" for name in engine.MERGED_RERUN_FIELDS})
+
+
 class TestLiveRecord(unittest.TestCase):
     """The live contribution at the submission gate needs at most the field
     migration that adds the held patch of a development review (the
@@ -282,10 +290,12 @@ class TestLiveRecord(unittest.TestCase):
             self.assertEqual(engine.with_defaults(copy.deepcopy(rec))[2], ["next_poll_at"])
         rec.pop("next_poll_at", None)  # retired; the field migration removes it
         added, removed = engine.with_defaults(copy.deepcopy(rec))[1:]
-        self.assertEqual(added, [])
+        # Added: the counters that replaced the earlier ones of the budget.
+        self.assertEqual(added, ["budget.failed_tasks", "budget.github_failures",
+                                 "budget.reruns.count"])
         self.assertLessEqual(set(removed), {"held_patch", "review_comments",
                                             "budget.review_rejections", "submission_review_id",
-                                            "active_operation_id"})
+                                            "active_operation_id", *MERGED_COUNTERS})
         self.assertEqual(engine.state_key(rec), "handoff.awaiting_submission")
         plan = json.loads((frozen / "evidence" / f"{rec['plan_evidence_id']}.json").read_text())
         self.assertEqual(commit_rules.series_requirements_from_plan(plan["data"]), [])

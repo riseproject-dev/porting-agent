@@ -54,11 +54,15 @@ CID = "sample-dev--widget/3"
 
 def live() -> dict:
     """The live record, as the controller reads it under the current names
-    and without the field the record schema retired since it was committed
-    (`active_operation_id`, null in it)."""
+    without the field the record schema retired since it was committed
+    (`active_operation_id`, null in it), and with the counters of its budget
+    merged into the four that remain."""
     named = engine.with_current_names(json.loads((FIXTURES / "contribution.json").read_text()))[0]
     record, added, removed = engine.with_defaults(named)
-    assert (added, removed) == ([], ["active_operation_id"]), (added, removed)
+    assert (added, removed) == (
+        ["budget.failed_tasks", "budget.github_failures", "budget.reruns.count"],
+        ["active_operation_id", "budget.no_progress_streak", "budget.planning_attempts",
+         "budget.clusters", "budget.reruns.flaky", "budget.reruns.interrupted"]), (added, removed)
     return record
 
 
@@ -224,7 +228,7 @@ class TestTheLiveRecordHeals(unittest.TestCase):
 
     def test_the_heal_rows_are_the_development_pr_row_with_the_wait_as_the_fallback(self):
         self.assertEqual(lc.INVARIANTS["dev_pr"].heal,
-                         ("open_development_pr", "exhaust_development_pr_launches",
+                         ("open_development_pr", "exhaust_github_failures",
                           "record_pr_mismatch"))
 
     def test_a_head_that_cannot_get_a_pr_waits_for_a_human(self):
@@ -249,21 +253,21 @@ class TestTheLiveRecordHeals(unittest.TestCase):
     def test_calls_spent_without_a_read_back_wait_for_a_human_who_resumes_to_fix_needed(self):
         first = tick(live())
         rec = final(first, live())
-        limit = lc.budget_limit("github_calls", POLICY)
+        limit = lc.budget_limit("github_failures", POLICY)
         for count in range(1, limit + 1):
             # A failed call takes no row: the pass is counted, and the next
             # one starts again from the read.
             self.assertEqual(effects.due(rec, POLICY, T), effects.DEVELOPMENT_PR)
             out = tick(rec, now=T + timedelta(minutes=10 * count), effect_outcomes=failed(rec))
             rec = final(out, rec)
-            self.assertEqual(rec["budget"]["github_calls"], count)
+            self.assertEqual(rec["budget"]["github_failures"]["count"], count)
             self.assertEqual(kinds(out),
-                             [] if count < limit else ["exhaust_development_pr_launches"])
+                             [] if count < limit else ["exhaust_github_failures"])
         waiting = rec
         pending = waiting["pending_human_action"]
         self.assertEqual((engine.state_key(waiting), pending["kind"], pending["counter"]),
                          ("development.waiting_human", lc.DEVELOPMENT_PR_NOT_OPENED,
-                          "github_calls"))
+                          "github_failures"))
         self.assertIsNone(effects.due(waiting, POLICY, T))
         resumed = apply_command(waiting, commands.parse(
             f"/upstreaming resume contribution={CID} revision={waiting['revision']} "
@@ -272,7 +276,7 @@ class TestTheLiveRecordHeals(unittest.TestCase):
         self.assertEqual(engine.state_key(resumed.record), "development.fix_needed")
         # The resume starts the count again and opens the PR again: it is the
         # effect of the next pass.
-        self.assertEqual(resumed.record["budget"]["github_calls"], 0)
+        self.assertEqual(resumed.record["budget"]["github_failures"]["count"], 0)
         self.assertEqual(effects.due(resumed.record, POLICY, T), effects.DEVELOPMENT_PR)
 
 class TestTheAutomaticResume(unittest.TestCase):
@@ -450,7 +454,7 @@ class TestTheHealAlert(unittest.TestCase):
         self.assertIn(f"healing: the controller opens the development PR of {HEAD}", alert)
         rec = final(first, start)
         counted = final(tick(rec, now=T + timedelta(minutes=10), effect_outcomes=failed(rec)), rec)
-        self.assertEqual(counted["budget"]["github_calls"], 1)
+        self.assertEqual(counted["budget"]["github_failures"]["count"], 1)
         third = tick(counted, now=T + timedelta(minutes=20))
         self.assertEqual(self.alerts(third), [])
         self.assertEqual(len(third.report["invariant_violations"]), 1)

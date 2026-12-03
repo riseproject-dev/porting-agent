@@ -89,8 +89,15 @@ class TestTheRecordMigration(unittest.TestCase):
                 self.assertEqual(event["details"]["base_ref"], before["fork"]["base_ref"])
                 self.assertEqual(event["details"]["pr_number"], 1)
                 self.assertEqual([r for r in event["details"]["removed"]
-                                  if not r.startswith(("queue_", "proposal_artifact."))],
+                                  if not r.startswith(("queue_", "proposal_artifact.",
+                                                       "budget."))],
                                  ["active_operation_id", "fork.upstream_ref", "fork.base_ref"])
+                # The counters the four retry counters replaced are removed.
+                self.assertEqual([r for r in event["details"]["removed"]
+                                  if r.startswith("budget.")],
+                                 ["budget.no_progress_streak", "budget.planning_attempts",
+                                  "budget.clusters", "budget.reruns.flaky",
+                                  "budget.reruns.interrupted"])
         # A record that already develops on `riscv64-dev` only loses the
         # retired fields.
         (_, record), (_, event) = out["closeio--ciso8601/1"]
