@@ -1,0 +1,36 @@
+{
+  "at": "2026-12-03T15:51:09.887954+00:00",
+  "cause": {
+    "id": "run-completed",
+    "type": "tick"
+  },
+  "contribution_id": "linka-cloud--d2vm/7",
+  "details": {
+    "charged": [
+      "failed_tasks",
+      "task_total"
+    ],
+    "from_state": "planning.agent_running",
+    "result": "missing",
+    "run_conclusion": "failure",
+    "run_state": "completed",
+    "to_state": "planning.agent_running",
+    "verb": "allocate_task_retry",
+    "work": "linka-cloud--d2vm/7@g0.r16:planning",
+    "worker_run": "47142026737"
+  },
+  "from": {
+    "revision": 16
+  },
+  "kind": "allocate_task_retry",
+  "revision_bumped": true,
+  "run": {
+    "attempt": 1,
+    "id": 47143265557
+  },
+  "schema_version": 1,
+  "sequence": 66,
+  "to": {
+    "revision": 17
+  }
+}
