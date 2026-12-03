@@ -82,15 +82,25 @@ def interrupted(**over):
 
 
 def building(**over):
-    """A record in `handoff.building_upstream_branch`."""
-    return awaiting_submission(activity="building_upstream_branch", pending_human_action=None,
+    """A record in `handoff.preparing` at the step of the upstream branch."""
+    return awaiting_submission(activity="preparing", pending_human_action=None,
                                handoff_approval=dict(APPROVAL),
                                submission_rewrite_id="rewrite-1", **over)
 
 
 def preparing(**over):
-    """A record in `handoff.preparing_submission`: `riscv64` at ``SHA_B``."""
-    return awaiting_submission(activity="preparing_submission", pending_human_action=None,
+    """A record in `handoff.preparing` at the step of the package: `riscv64`
+    at ``SHA_B``, whose tests passed."""
+    return awaiting_submission(activity="preparing", pending_human_action=None,
+                               handoff_approval=dict(APPROVAL),
+                               submission_rewrite_id="rewrite-1", clean_head_sha=SHA_B,
+                               clean_head_ci_evidence_id="ci-2-8-1", **over)
+
+
+def testing(**over):
+    """A record in `handoff.preparing` at the step of the tests of the clean
+    head ``SHA_B``."""
+    return awaiting_submission(activity="preparing", pending_human_action=None,
                                handoff_approval=dict(APPROVAL),
                                submission_rewrite_id="rewrite-1", clean_head_sha=SHA_B, **over)
 
@@ -119,7 +129,7 @@ DUE = {
 class TestFixtures(unittest.TestCase):
     def test_every_record_is_a_valid_record_of_its_state(self):
         for make in (*DUE.values(), lambda: unpublished("agent_running"),
-                     lambda: unpublished("waiting_ci")):
+                     lambda: unpublished("waiting_ci"), testing):
             rec = make()
             with self.subTest(state=engine.state_key(rec)):
                 schemas.validate("contribution", rec)
@@ -146,13 +156,23 @@ class TestDue(unittest.TestCase):
             with self.subTest(activity=activity):
                 self.assertEqual(self.due(unpublished(activity)), effects.DEVELOPMENT_PR)
         # The rerun is requested in both states that rerun interrupted CI.
-        handoff_wait = awaiting_submission(
-            activity="waiting_ci", pending_human_action=None, clean_head_sha=SHA_B,
-            ci_rerun=ci_rerun.recorded(SHA_B, RUNS))
+        handoff_wait = testing(ci_rerun=ci_rerun.recorded(SHA_B, RUNS))
+        self.assertEqual(lifecycle.submission_step(handoff_wait), lifecycle.STEP_TESTS)
         self.assertEqual(self.due(handoff_wait), effects.CI_RERUN)
         self.assertEqual(effects.HANDOFF_EFFECTS,
-                         {"handoff.building_upstream_branch": effects.UPSTREAM_BRANCH,
-                          "handoff.preparing_submission": effects.SUBMISSION_PACKAGE})
+                         {lifecycle.STEP_UPSTREAM_BRANCH: effects.UPSTREAM_BRANCH,
+                          lifecycle.STEP_PACKAGE: effects.SUBMISSION_PACKAGE})
+        # The step of the record names the effect, and no other step has one.
+        self.assertEqual([(lifecycle.submission_step(rec), effects.handoff_effect(rec))
+                          for rec in (dict(building(), submission_rewrite_id=None), building(),
+                                      testing(), preparing())],
+                         [(lifecycle.STEP_REWRITE, None),
+                          (lifecycle.STEP_UPSTREAM_BRANCH, effects.UPSTREAM_BRANCH),
+                          (lifecycle.STEP_TESTS, None),
+                          (lifecycle.STEP_PACKAGE, effects.SUBMISSION_PACKAGE)])
+        # Outside `handoff.preparing` the fields of a step name no effect.
+        for rec in (building(), preparing()):
+            self.assertIsNone(effects.handoff_effect(dict(rec, activity="waiting_upstream_pr")))
 
     def test_a_state_without_an_effect_names_none(self):
         for rec in (contribution(),                                   # CI awaited on its PR
@@ -160,8 +180,8 @@ class TestDue(unittest.TestCase):
                     contribution(phase="planning", activity="idle"),
                     contribution(phase="queued", activity="provisioning", fork=None),
                     awaiting_submission(),
-                    awaiting_submission(activity="waiting_ci", pending_human_action=None,
-                                        clean_head_sha=SHA_B),
+                    testing(),                                        # the tests are awaited
+                    dict(building(), submission_rewrite_id=None),             # the rewrite is due
                     contribution(phase="parked", activity="idle")):
             with self.subTest(state=engine.state_key(rec)):
                 self.assertIsNone(self.due(rec))
@@ -327,9 +347,8 @@ class TestBootstrapDue(unittest.TestCase):
             "started on this head": silent(ci_bootstrap_head=SHA_A),
             "a pending rerun": silent(ci_rerun=ci_rerun.recorded(SHA_A, RUNS)),
             "another state": silent(activity="fix_needed"),
-            "handoff": awaiting_submission(
-                activity="waiting_ci", pending_human_action=None, clean_head_sha=SHA_B,
-                last_ci_evidence_id=None, updated_at=(T - timedelta(hours=5)).isoformat()),
+            "handoff": testing(last_ci_evidence_id=None,
+                               updated_at=(T - timedelta(hours=5)).isoformat()),
             "no time": {k: v for k, v in silent().items() if k != "updated_at"},
             "a malformed time": silent() | {"updated_at": "yesterday"},
         }
@@ -589,7 +608,7 @@ class TestRun(PassCase):
         self.assertEqual(out, {
             "effect": effects.UPSTREAM_BRANCH, "status": effects.CONFIRMED,
             "contribution_id": rec["contribution_id"], "revision": rec["revision"],
-            "state": "handoff.building_upstream_branch", "clean_head": SHA_B, "written": True,
+            "state": "handoff.preparing", "clean_head": SHA_B, "written": True,
             "ci_dispatch": {"head_sha": SHA_B, "dispatched": True, "workflow": "ci.yml",
                             "run_id": 88,
                             "reason": "dispatched: the required workflow was dispatched on "
@@ -626,7 +645,7 @@ class TestRun(PassCase):
         self.assertEqual(out[rec["contribution_id"]], {
             "effect": effects.SUBMISSION_PACKAGE, "status": effects.CONFIRMED,
             "contribution_id": rec["contribution_id"], "revision": rec["revision"],
-            "state": "handoff.preparing_submission", **posted})
+            "state": "handoff.preparing", **posted})
         self.assertEqual(self.mint.calls, [])
         # A branch that moved off the clean head: nothing is posted.
         with mock.patch.object(handoff, "post_package",
@@ -1178,9 +1197,10 @@ class TestFoldHandoff(unittest.TestCase):
         self.assertEqual(kinds(result)[0], "confirm_clean_head")
         self.assertEqual(result.report["effects"][0]["verb"], "confirm_clean_head")
         confirmed = staged(result, "contributions")[0]
-        self.assertEqual((engine.state_key(confirmed), confirmed["clean_head_sha"],
+        self.assertEqual((engine.state_key(confirmed), lifecycle.submission_step(confirmed),
+                          confirmed["clean_head_sha"],
                           confirmed["clean_head_ci_since"], confirmed["clean_head_ci_dispatch"]),
-                         ("handoff.waiting_ci", SHA_B, NOW, self.DISPATCH))
+                         ("handoff.preparing", lifecycle.STEP_TESTS, SHA_B, NOW, self.DISPATCH))
         self.assertEqual(confirmed["budget"].get("github_calls", 0), 0)
         event = staged(result, "events")[0]
         self.assertEqual((event["cause"]["id"], event["details"]["head"],
@@ -1261,8 +1281,9 @@ class TestFoldHandoff(unittest.TestCase):
         result = tick(rec, evidence=old)
         self.assertEqual(kinds(result)[0], "expire_submission_rewrite")
         expired = staged(result, "contributions")[0]
-        self.assertEqual((engine.state_key(expired), expired["submission_rewrite_id"]),
-                         ("handoff.review_due", None))
+        self.assertEqual((engine.state_key(expired), lifecycle.submission_step(expired),
+                          expired["submission_rewrite_id"]),
+                         ("handoff.preparing", lifecycle.STEP_REWRITE, None))
         # A rewrite that is still available keeps the state.
         self.assertEqual(kinds(tick(rec, evidence=rewrite())), [])
 

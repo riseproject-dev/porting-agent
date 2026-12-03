@@ -355,15 +355,20 @@ class TestHandoff(unittest.TestCase):
                           str(raised.exception))
 
     def test_a_moved_branch_before_the_package_returns_for_repair(self):
-        state = "handoff.preparing_submission"
+        state = lifecycle.SUBMISSION_PREPARING
+        # The rows of the step of the package.
         self.assertEqual(sorted(e.verb for e in lifecycle.state_edges(state)
-                                if e.transition.trigger is lifecycle.Trigger.TICK),
-                         ["confirm_submission_package", "exhaust_comment_retries",
-                          "return_for_repair"])
+                                if lifecycle.step_guard(e.transition) == lifecycle.PACKAGE_DUE),
+                         ["confirm_submission_package", "exhaust_comment_retries"])
+        # One row returns the submission, from whichever step after the
+        # rewrite finds the cause.
         t = lifecycle.find_edge(state, "return_for_repair").transition
-        self.assertEqual(t.trigger, lifecycle.Trigger.TICK)
-        self.assertEqual(t.guard, (lifecycle.CLEAN_HEAD_MOVED,))
-        self.assertIs(t.effects, lifecycle._RETURN_FOR_REPAIR)
+        self.assertEqual(t.trigger, lifecycle.Trigger.OBSERVATION)
+        self.assertEqual(t.guard, (lifecycle.REWRITE_ACCEPTED, lifecycle.SUBMISSION_NEEDS_REPAIR))
+        self.assertIsNone(lifecycle.step_guard(t))
+        self.assertEqual((t.effects.revision, t.effects.sets), ("bump", ("last_ci_evidence_id",)))
+        self.assertLessEqual({*lifecycle.SUBMISSION_PROGRESS, "handoff_request"},
+                             set(t.effects.clears))
         self.assertEqual(t.charges, ())
         self.assertEqual(lifecycle.find_edge(state, "return_for_repair").target,
                          "development.fix_needed")

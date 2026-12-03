@@ -33,7 +33,8 @@ Deterministic, no model. For each contribution in a phase that watches CI:
   ``record_actionable_review`` in ``development.fix_needed`` for an
   actionable review observed with it, or else ``record_actionable_review``
   for an actionable review;
-* in ``handoff.waiting_ci``, take for CI on the clean head of ``riscv64``
+* in ``handoff.preparing``, once a clean head is recorded and until its
+  tests passed, take for CI on the clean head of ``riscv64``
   (CI of the candidate head when the clean head has its tree), read with
   jobs that lost their runner classified: ``rerun_interrupted_ci``, which records
   the rerun the controller requests (``exhaust_interrupted_reruns`` once
@@ -83,15 +84,24 @@ from branches import DEV_REF, UPSTREAM_REF
 from common import safe_id
 
 WATCH_PHASES = {"development", "handoff", "upstream_review"}
-# The states that watch `riscv64`, the upstream branch: CI on its clean head,
-# the locked wait for the upstream PR from it, and upstream review. Every
-# other watched state watches the development branch `riscv64-dev`.
-UPSTREAM_BRANCH_STATES = ("handoff.waiting_ci", "handoff.waiting_upstream_pr")
+# The states that watch `riscv64`, the upstream branch: the locked wait for
+# the upstream PR from it, upstream review, and `handoff.preparing` while the
+# tests of its clean head are due. Every other watched state watches the
+# development branch `riscv64-dev`.
+UPSTREAM_BRANCH_STATES = ("handoff.waiting_upstream_pr",)
+
+
+def watches_clean_head(record: dict) -> bool:
+    """Whether ``record`` waits for the tests of the clean head of
+    `riscv64`: the step of `handoff.preparing` between the recorded clean
+    head and its passing CI."""
+    return lifecycle.in_submission_step(record, lifecycle.STEP_TESTS)
 
 
 def watched_ref(record: dict) -> str:
     """The fork branch the observation of ``record`` reads."""
-    if record["phase"] == "upstream_review" or engine.state_key(record) in UPSTREAM_BRANCH_STATES:
+    if record["phase"] == "upstream_review" or engine.state_key(record) in UPSTREAM_BRANCH_STATES \
+            or watches_clean_head(record):
         return UPSTREAM_REF
     return DEV_REF
 
@@ -141,7 +151,8 @@ def human_wait_without_observation(record: dict) -> bool:
 def _observe_clean_head_ci(api: collect.Api, obs: Observation, entry: dict, rec: dict, head: str,
                            contracts: dict[str, dict], *, policy: dict, now: str,
                            evidence: dict[str, dict]) -> None:
-    """``handoff.waiting_ci``: CI on the clean head of `riscv64`.
+    """``handoff.preparing``, the tests of the clean head: CI on the clean
+    head of `riscv64`.
 
     A `riscv64` head that is not the clean head takes ``return_for_repair``
     and keeps the recorded CI evidence of the candidate head.
@@ -166,7 +177,7 @@ def _observe_clean_head_ci(api: collect.Api, obs: Observation, entry: dict, rec:
         kept = rec.get("last_ci_evidence_id")
         match engine.dispatch(engine.try_apply_transition(
                 rec, "return_for_repair", policy=policy, now=now, cause_id=f"branch:{head[:12]}",
-                facts={"clean_head_needs_repair"}, values={"last_ci_evidence_id": kept},
+                facts={"submission_needs_repair"}, values={"last_ci_evidence_id": kept},
                 details={"head": head, "clean_head": clean, "kept_evidence_id": kept}),
                 ("observe_ci", "_observe_clean_head_ci")):
             case engine.Applied() as out:
@@ -234,12 +245,13 @@ def _observe_clean_head_ci(api: collect.Api, obs: Observation, entry: dict, rec:
     if verdict.state == "passed":
         outcome = engine.try_apply_transition(
             rec, "accept_clean_head_ci", policy=policy, now=now, cause_id=eid,
-            facts={"ci_passed_on_clean_head"}, values={"last_ci_evidence_id": eid},
+            facts={"ci_passed_on_clean_head"},
+            values={"last_ci_evidence_id": eid, "clean_head_ci_evidence_id": eid},
             details={"evidence_id": eid, "head": clean, "clean_head": rec["clean_head_sha"]})
     else:
         outcome = engine.try_apply_transition(
             rec, "return_for_repair", policy=policy, now=now, cause_id=eid,
-            facts={"clean_head_needs_repair"}, values={"last_ci_evidence_id": eid},
+            facts={"submission_needs_repair"}, values={"last_ci_evidence_id": eid},
             details={"evidence_id": eid, "head": clean,
                      "candidate_head": rec["fork"]["head_sha"]})
     match engine.dispatch(outcome, ("observe_ci", "_observe_clean_head_ci")):
@@ -392,7 +404,7 @@ def observe(api: collect.Api, *, contributions: dict[str, dict],
                 entry["note"] = f"{engine.state_key(rec)} waits for a human and is not observed"
                 obs.report.append(entry)
                 continue
-            if engine.state_key(rec) == "handoff.waiting_ci":
+            if watches_clean_head(rec):
                 _observe_clean_head_ci(api, obs, entry, rec, head["head"], contracts,
                                        policy=policy, now=now, evidence=evidence)
                 obs.report.append(entry)
@@ -403,9 +415,13 @@ def observe(api: collect.Api, *, contributions: dict[str, dict],
                 obs.report.append(entry)
                 continue
             if rec["phase"] == "handoff" and engine.state_key(rec) != "handoff.awaiting_submission":
-                # The other handoff states belong to the effects of the
-                # controller and to its tasks; this observation has no table row for them and changes nothing.
-                entry["note"] = f"{engine.state_key(rec)} is not observed here"
+                # The other steps of the preparation belong to the effects
+                # of the controller and to its task; this observation has no
+                # table row for them and changes nothing.
+                key = engine.state_key(rec)
+                entry["note"] = (f"{key} is not observed at the step {lifecycle.submission_step(rec)}"
+                                 if key == lifecycle.SUBMISSION_PREPARING
+                                 else f"{key} is not observed here")
                 obs.report.append(entry)
                 continue
             if rec["phase"] == "development":

@@ -9,15 +9,17 @@ happens on ``riscv64-dev``; nothing here changes it, and the development PR
 is never closed. After the submission rewrite task, which reviews its own
 series, and its trusted check (``submission``,
 ``accept_submission_rewrite``), the controller makes one remote effect in
-each of two states of the lifecycle table, itself and in its own pass
+each of two steps of ``handoff.preparing``, itself and in its own pass
 (``effects``):
 
-* ``handoff.building_upstream_branch`` (``build_upstream_branch``): the
+* the upstream branch (``build_upstream_branch``), once a rewrite is
+  accepted and until a clean head is recorded: the
   reviewed series is rebuilt on the frozen base and checked again with no
   credential, and ``riscv64`` is created at its head, or replaced under an
   exact-head lease, never while a pull request is open from it, and read
   back.
-* ``handoff.preparing_submission`` (``post_package``): one App-authored
+* the submission package (``post_package``), once the tests of the clean
+  head passed: one App-authored
   tracking-issue comment carries the submission package (the reviewed title
   and description, and a prefilled compare link from ``riscv64``) and is
   read back. It is posted only while ``riscv64`` still resolves to the clean
@@ -57,9 +59,6 @@ import isolation
 import lifecycle
 from branches import DEV_REF, UPSTREAM_REF
 from common import CONTROL_REPO, DEBUG_PREFIX
-
-# The handoff states in which the controller makes a remote effect itself.
-EFFECT_STATES = ("handoff.building_upstream_branch", "handoff.preparing_submission")
 
 APP_LOGIN = "riseproject-dev[bot]"
 _SHA = re.compile(r"^[0-9a-f]{40}$")

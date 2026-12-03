@@ -255,10 +255,10 @@ def asking(runs=({"run_id": 5, "from_attempt": 1},), head=SHA_A, **over):
 
 
 def handoff_asking(review=None, head=SHA_B):
-    """A record in `handoff.waiting_ci` whose clean head is ``SHA_B`` on
-    `riscv64`, asking for a rerun on ``head``, and the evidence of its
-    accepted submission rewrite."""
-    record = contribution(phase="handoff", activity="waiting_ci", clean_head_sha=SHA_B,
+    """A record in `handoff.preparing` at the step of the tests, whose clean
+    head is ``SHA_B`` on `riscv64`, asking for a rerun on ``head``, and the
+    evidence of its accepted submission rewrite."""
+    record = contribution(phase="handoff", activity="preparing", clean_head_sha=SHA_B,
                           submission_rewrite_id="rewrite-1",
                           ci_rerun=ci_rerun.recorded(head, [{"run_id": 5, "from_attempt": 1}]))
     return record, {"rewrite-1": {"evidence_id": "rewrite-1", "data": review or {}}}
@@ -633,12 +633,31 @@ class TestStates(unittest.TestCase):
     def test_the_states_that_rerun_interrupted_ci_are_the_table_rows(self):
         rows = {state for state in lifecycle.LIFECYCLE
                 if any(e.verb == "rerun_interrupted_ci" for e in lifecycle.state_edges(state))}
-        self.assertEqual(set(ci_rerun.INTERRUPTED_STATES), rows)
+        self.assertEqual(rows, {"development.waiting_ci", "handoff.preparing"})
+        # In `handoff.preparing` the row is one of the step of the tests.
+        edge = lifecycle.find_edge("handoff.preparing", "rerun_interrupted_ci")
+        self.assertEqual(lifecycle.step_guard(edge.transition), lifecycle.CLEAN_HEAD_TESTS_DUE)
+        record, _evidence = handoff_asking()
+        steps = {
+            lifecycle.STEP_REWRITE: dict(record, submission_rewrite_id=None, clean_head_sha=None),
+            lifecycle.STEP_UPSTREAM_BRANCH: dict(record, clean_head_sha=None),
+            lifecycle.STEP_TESTS: record,
+            lifecycle.STEP_PACKAGE: dict(record, clean_head_ci_evidence_id="ci-2-8-1"),
+        }
+        for step, rec in steps.items():
+            with self.subTest(step=step):
+                self.assertEqual(lifecycle.submission_step(rec), step)
+                self.assertEqual(ci_rerun.watches_interrupted(rec), step == lifecycle.STEP_TESTS)
+        self.assertTrue(ci_rerun.watches_interrupted(contribution(activity="waiting_ci")))
+        for activity in ("fix_needed", "agent_running"):
+            self.assertFalse(ci_rerun.watches_interrupted(contribution(activity=activity)))
+        self.assertFalse(ci_rerun.watches_interrupted(
+            dict(record, activity="waiting_upstream_pr")))
 
     def test_the_row_needs_the_rerun_it_records(self):
         """`rerun_interrupted_ci` records the runs and the attempt each is at
         in ``ci_rerun``; the controller requests the rerun in its next pass."""
-        for state in ci_rerun.INTERRUPTED_STATES:
+        for state in ("development.waiting_ci", "handoff.preparing"):
             edge = lifecycle.find_edge(state, "rerun_interrupted_ci")
             with self.subTest(state=state):
                 self.assertIn("ci_rerun", {s.split("=", 1)[0]

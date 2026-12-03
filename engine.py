@@ -374,6 +374,32 @@ def _development_pr_recorded(ctx: Context) -> str | None:
     return lc.dev_pr_problem(ctx.record)
 
 
+def _step_guard(guard: str, name: str, step: str, *, task: bool | None = None):
+    """Register the guard of a step of `handoff.preparing`: the first step
+    that is not done for the record is ``step`` and, for the rewrite, its
+    task is requested (``task``) or not."""
+    def check(ctx: Context) -> str | None:
+        current = lc.submission_step(ctx.record)
+        if current != step:
+            return f"the step that is due is {current}, not {step}"
+        if task is not None and bool(ctx.record.get("active_task")) != task:
+            return "A task is requested" if not task else "no task is requested"
+        return None
+    _record(guard, name)(check)
+
+
+_step_guard(lc.REWRITE_DUE, "submission_rewrite_due", lc.STEP_REWRITE, task=False)
+_step_guard(lc.REWRITE_REQUESTED, "submission_rewrite_requested", lc.STEP_REWRITE, task=True)
+_step_guard(lc.UPSTREAM_BRANCH_DUE, "upstream_branch_due", lc.STEP_UPSTREAM_BRANCH)
+_step_guard(lc.CLEAN_HEAD_TESTS_DUE, "clean_head_tests_due", lc.STEP_TESTS)
+_step_guard(lc.PACKAGE_DUE, "submission_package_due", lc.STEP_PACKAGE)
+
+
+@_record(lc.REWRITE_ACCEPTED, "submission_rewrite_accepted")
+def _rewrite_accepted(ctx: Context) -> str | None:
+    return None if ctx.record.get("submission_rewrite_id") else "no submission rewrite is accepted"
+
+
 def _utc(t: datetime) -> datetime:
     """``t`` in UTC; a naive value is read as UTC."""
     return t.replace(tzinfo=timezone.utc) if t.tzinfo is None else t.astimezone(timezone.utc)
@@ -915,8 +941,7 @@ for _guard, _name in (
     (lc.CANDIDATE_NOT_FAILED, "candidate_head_not_failed"),
     ("the observed fork head differs from the candidate head", "candidate_head_changed"),
     ("the lease write and ref readback match the reviewed series", "clean_head_read_back"),
-    ("the reviewed series does not rebuild to the reviewed head, or the lease on the upstream branch "
-     "conflicts", "upstream_branch_invalid"),
+    (lc.SUBMISSION_NEEDS_REPAIR, "submission_needs_repair"),
     (("a pull request is open from the upstream branch (upstream or in the fork), the development branch is "
                  "missing, or the record's development branch is not `riscv64-dev`"), "upstream_branch_blocked"),
     (lc.REWRITE_PASSED, "submission_rewrite_passed"),
@@ -924,9 +949,6 @@ for _guard, _name in (
     (lc.REWRITE_EXPIRED, "submission_rewrite_expired"),
     (lc.CLEAN_HEAD_CI_PASSED, "ci_passed_on_clean_head"),
     (lc.CLEAN_HEAD_CI_MISSING, "clean_head_ci_missing"),
-    ("a blocking CI failure on the clean head, or the observed upstream branch head differs from the "
-     "clean head", "clean_head_needs_repair"),
-    (lc.CLEAN_HEAD_MOVED, "clean_head_moved"),
     ("the package comment is read back", "submission_package_read_back"),
     ("an observation that does not satisfy verify_upstream_pr", "unverified_upstream_observation"),
     (lc.UPSTREAM_PR_ON_BASE, "upstream_pr_open_on_base"),
@@ -1004,9 +1026,10 @@ PAUSED_COMMANDS = lc.PAUSED_COMMANDS
 
 # Verbs that pipeline code takes through ``try_apply_transition``, with the module
 # that takes them. ``return_for_repair`` is taken by observation at the gate
-# and in ``handoff.waiting_ci``, and fired by a build of the upstream branch whose
-# reviewed series does not rebuild or whose lease conflicts, and by a package
-# attempt that finds the upstream branch off the clean head.
+# and of the tests of the clean head in ``handoff.preparing``, and there by
+# the controller for a build of the upstream branch whose reviewed series
+# does not rebuild or whose lease conflicts, and for a package attempt that
+# finds the upstream branch off the clean head.
 PIPELINE_VERBS: dict[str, str] = {
     # Entering and leaving the submission gate, by observation, and the
     # review comments observed at the gate.
@@ -1084,9 +1107,7 @@ PIPELINE_VERBS: dict[str, str] = {
     "resume_provisioning": "controller",
     "resume_ci": "controller",
     "resume_development": "controller",
-    "resume_submission_review": "controller",
-    "resume_upstream_branch": "controller",
-    "resume_submission_preparation": "controller",
+    "resume_handoff": "controller",
     "resume_upstream_review": "controller",
     "resume_upstream_revision": "controller",
     "resume_release_observation": "controller",
@@ -1408,7 +1429,15 @@ def row_admitted(record: dict, verb: str, *, policy: dict, now: str, facts=(),
 def _derived(name: str, ctx: Context) -> tuple[bool, Any]:
     if name == "paused":
         return True, True
-    if name in ("paused_at", "pending_human_action.reminded_at", "clean_head_ci_since"):
+    if name == "clean_head_ci_since":
+        # The bounded wait for CI on the clean head: it starts with the row
+        # that records the clean head, and again with a rerun and with the
+        # resume of the handoff wait, which records none without a clean head.
+        if ctx is None:
+            return True, None
+        waits = ctx.state != "handoff.waiting_human" or ctx.record.get("clean_head_sha")
+        return True, ctx.now if waits else None
+    if name in ("paused_at", "pending_human_action.reminded_at"):
         return True, ctx.now
     if name == "previous_phase":
         return True, ctx.record["phase"]
@@ -1480,6 +1509,7 @@ def reset_generation(record: dict) -> dict:
         "plan_evidence_id": None, "scope_coverage_complete": False,
         "scope_paths": None, "debug_commits": [], "clean_head_sha": None,
         "clean_head_ci_since": None, "clean_head_ci_dispatch": None,
+        "clean_head_ci_evidence_id": None,
         "ci_rerun": None, "ci_bootstrap_head": None,
         "submission_rewrite_id": None,
         "handoff_request": None, "handoff_approval": None,
@@ -1903,9 +1933,10 @@ RECORD_DEFAULTS: dict[str, Any] = {
 # error ran (the controller resumes the stop once that code changed).
 # `ci_rerun`, `ci_bootstrap_head` and `clean_head_ci_dispatch` record what an
 # effect of the controller did on a head: an absent one reads as nothing
-# recorded.
+# recorded. `clean_head_ci_evidence_id` is the CI evidence that passed on the
+# clean head: an absent one reads as tests that have not passed.
 OPTIONAL_RECORD_FIELDS = ("paused_at_commit", "ci_rerun", "ci_bootstrap_head",
-                          "clean_head_ci_dispatch")
+                          "clean_head_ci_dispatch", "clean_head_ci_evidence_id")
 # The counts of `budget` a record may lack; `reruns` starts for the recorded
 # head (``fresh_reruns``), as the engine reads absent rerun counts.
 BUDGET_DEFAULTS: dict[str, Any] = {
@@ -1980,8 +2011,8 @@ RETIRED_STATES = {
     "development.review_pending": "development.fix_needed",
     "development.reviewing": "development.fix_needed",
     "development.publishing": "development.fix_needed",
-    "handoff.review_pending": "handoff.review_due",
-    "handoff.reviewing": "handoff.review_due",
+    "handoff.review_pending": lc.SUBMISSION_PREPARING,
+    "handoff.reviewing": lc.SUBMISSION_PREPARING,
 }
 # The pending action of a review of a held patch that could not run, which
 # now is a failed task.
@@ -2033,7 +2064,7 @@ def with_defaults(record: dict) -> tuple[dict, list[str], list[str]]:
         new["phase"], new["activity"] = moved.split(".")
         added.append(f"state {moved}")
         new["active_task"] = None
-        if moved == "handoff.review_due":
+        if moved == lc.SUBMISSION_PREPARING:
             # The accepted rewrite is made again with the task.
             new["submission_rewrite_id"] = None
     if RETIRED_HELD_RESULT in new:
@@ -2651,7 +2682,8 @@ BESIDE_ROW: dict[str, tuple[str, ...]] = {
     # consecutive ticks only.
     "upstream_read": ("budget.source_unavailable", "budget.source_unavailable_since",
                       "budget.source_unavailable_at", "budget.source_unavailable_repository"),
-    # A task held in a handoff state that requests none is dropped.
+    # A task held in a handoff state, or at a step of `handoff.preparing`,
+    # that requests none is dropped.
     "handoff_task_dropped": ("active_task",),
     # An accepted pushed patch: its files join the admitted scope.
     "patch_pushed": ("scope_paths",),
@@ -2852,6 +2884,10 @@ handles("engine", "record_late_effect", "record_late_effect", _ALL_BUG)
 # observe_ci: observations. A row an observation does not take now is read
 # again on the next tick (``Skip``).
 handles("observe_ci", "_observe_clean_head_ci", "return_for_repair", _OBS_STRICT)
+# The outcome of an effect of the controller that returns the submission to
+# development: left for the next pass when the record changed in this tick.
+handles("controller", "_take_effect_row", "return_for_repair", D_OBS,
+        NOT_APPLICABLE=SKIP, GUARD_UNMET=SKIP, FACT_MISSING=SKIP)
 handles("observe_ci", "_observe_clean_head_ci", ("require_clean_head_ci", "accept_clean_head_ci"),
         D_OBS)
 handles("observe_ci", "_observe_upstream_pr", ("verify_upstream_pr", "record_audit_observation"),
@@ -2949,7 +2985,7 @@ handles("controller", "terminal_task", "exhaust_recovery", _ALL_BUG)
 # record changed in this tick) is left for the next pass, which reads again.
 handles("controller", "_take_effect_row",
         ("open_development_pr", "confirm_clean_head", "confirm_submission_package",
-         "return_for_repair", "require_branch_intervention", "expire_submission_rewrite",
+         "require_branch_intervention", "expire_submission_rewrite",
          "exhaust_development_pr_launches", "exhaust_upstream_branch_retries",
          "exhaust_comment_retries"),
         D_TICK, NOT_APPLICABLE=SKIP, GUARD_UNMET=SKIP, BUDGET_EXHAUSTED=SKIP)

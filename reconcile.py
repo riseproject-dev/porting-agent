@@ -155,7 +155,7 @@ def task_run_recovery(contributions: dict[str, dict], *, runs: list[dict] | None
             continue
         with isolation.contribution(c["contribution_id"], "task_recovery"):
             aw = c["active_task"]
-            if c["phase"] == "handoff" and engine.state_key(c) not in SUBMISSION_TASK_STATES:
+            if c["phase"] == "handoff" and not holds_rewrite_task(c):
                 new = engine.record_beside(c, "handoff_task_dropped", now=iso, active_task=None)
                 contributions[key] = new
                 staged.append(("contributions", new))
@@ -618,16 +618,15 @@ def _may_hold_task(rec: dict) -> bool:
     """Whether the record is in a state that can request a task at all: a
     working phase, or the submission rewrite of the handoff phase, and not
     paused."""
-    return (rec["phase"] in TASK_PHASES or engine.state_key(rec) in SUBMISSION_TASK_STATES) \
+    return (rec["phase"] in TASK_PHASES or holds_rewrite_task(rec)) \
         and not rec.get("paused")
 
 
 def _holds_task(rec: dict) -> bool:
     """Whether the record holds a requested task whose run may be launched:
-    in a working phase, or in a submission task state of the handoff
-    phase."""
+    in a working phase, or at the rewrite step of the handoff phase."""
     return rec.get("active_task") is not None and (
-        rec["phase"] != "handoff" or engine.state_key(rec) in SUBMISSION_TASK_STATES)
+        rec["phase"] != "handoff" or holds_rewrite_task(rec))
 
 
 # The phase in which the table requests a task of each task.
@@ -635,10 +634,18 @@ TASK_PHASE = {"planning": "planning", "development_patch": "development",
               "development_repair": "development",
               "upstream_revision": "upstream_review",
               tasks.SUBMISSION_REWRITE: "handoff"}
-# The states of the handoff phase that hold a requested task: the rewrite of
-# the submission.
+# The state of the handoff phase that holds a requested task: the rewrite of
+# the submission, at the first step of `handoff.preparing`.
 SUBMISSION_REWRITE_STATE = lifecycle.SUBMISSION_REWRITE
-SUBMISSION_TASK_STATES = (SUBMISSION_REWRITE_STATE,)
+
+
+def holds_rewrite_task(rec: dict) -> bool:
+    """Whether the record is at the step of the handoff phase that can
+    request a task: the rewrite of `handoff.preparing`, before one is
+    accepted."""
+    return lifecycle.in_submission_step(rec, lifecycle.STEP_REWRITE)
+
+
 # The phases whose states can request a task outside the handoff phase.
 TASK_PHASES = frozenset({"planning", "development", "upstream_review"})
 
@@ -652,7 +659,7 @@ def result_mismatch(rec: dict, pub: dict) -> str | None:
     ``record_late_effect``. Park, abandon, and pause clear the task, so a
     matching revision alone does not prove a match.
     """
-    if rec["phase"] == "handoff" and engine.state_key(rec) not in SUBMISSION_TASK_STATES:
+    if rec["phase"] == "handoff" and not holds_rewrite_task(rec):
         return "late Result during handoff"
     if not _may_hold_task(rec):
         return "late Result for a stopped contribution"
@@ -1083,7 +1090,7 @@ def _submission_evidence(rec: dict, kind: str, outcome: dict, data: dict, summar
 def fold_submission_rewrite(rec: dict, outcome: dict, *, now: str, policy: dict,
                             worker_run_id: str | None) -> tuple[dict, list[tuple[str, dict]]]:
     """Fold the Result of the submission rewrite task through the table's
-    rows of ``handoff.agent_running``.
+    rows of ``handoff.preparing``.
 
     The worker run's push job ran the trusted deterministic check
     (``submission.check_rewrite``) without a token: its outcome is the

@@ -73,8 +73,15 @@ REVIEWED_MESSAGE = ("Build riscv64 wheels on Linux\n\nAdd a native riscv64 row t
 TITLE = "Build riscv64 wheels on Linux"
 BODY = ("## Summary\n\nAdd a native riscv64 row to the wheel build matrix.\n\n## Testing\n\n"
         "- [x] CI on the fork")
-BUILD_STATE = "handoff.building_upstream_branch"
-PACKAGE_STATE = "handoff.preparing_submission"
+# Where a record stands in the submission: `handoff.preparing` and the step
+# that is due there (``World.state``), the rewrite step with or without its
+# requested task.
+PREPARING = "handoff.preparing"
+REWRITE_DUE = f"{PREPARING}:rewrite"
+REWRITE_STATE = f"{PREPARING}:rewrite:task"
+BUILD_STATE = f"{PREPARING}:upstream_branch"
+CI_STATE = f"{PREPARING}:tests"
+PACKAGE_STATE = f"{PREPARING}:package"
 RUN_ID = 45008094068
 
 
@@ -343,7 +350,14 @@ class World:
 
     @property
     def state(self):
-        return engine.state_key(self.record)
+        """The state of the record and, in `handoff.preparing`, the step that
+        is due (and whether the rewrite task is requested)."""
+        key = engine.state_key(self.record)
+        if key != PREPARING:
+            return key
+        step = lifecycle.submission_step(self.record)
+        held = step == lifecycle.STEP_REWRITE and self.record.get("active_task")
+        return f"{key}:{step}" + (":task" if held else "")
 
     @property
     def calls(self):
@@ -389,7 +403,7 @@ def contextlib_stack(*managers):
 def failed_call(world: World, reason="HandoffError: HTTP 502") -> dict:
     """The outcome of a pass in which a call of the effect of the record's
     state failed."""
-    return world.outcome(effects.HANDOFF_EFFECTS[world.state], effects.FAILED, reason=reason)
+    return world.outcome(effects.handoff_effect(world.record), effects.FAILED, reason=reason)
 
 
 def submitted(world: World | None = None) -> World:
@@ -455,7 +469,7 @@ class TestLivePath(unittest.TestCase):
         self.assertEqual(world.record["fork"]["head_ref"], "riscv64-dev")
         out = world.tick(at(0), comments=[comment(SUBMIT)])
         self.assertEqual(world.kinds(out), ["submit_upstream", "request_submission_rewrite"])
-        self.assertEqual(world.state, "handoff.agent_running")
+        self.assertEqual(world.state, REWRITE_STATE)
         approval = world.record["handoff_approval"]
         self.assertEqual((approval["head"], approval["revision"], approval["actor"]),
                          (HEAD, 6, {"id": OWNER["id"], "login": OWNER["login"]}))
@@ -495,7 +509,7 @@ class TestLivePath(unittest.TestCase):
         out = world.tick(at(2))
         self.assertEqual(world.outcomes[CID], {
             "effect": "upstream_branch", "status": "confirmed", "contribution_id": CID,
-            "revision": 6, "state": BUILD_STATE, "clean_head": CLEAN, "written": True,
+            "revision": 6, "state": PREPARING, "clean_head": CLEAN, "written": True,
             "ci_dispatch": {"head_sha": CLEAN, "dispatched": False, "workflow": None,
                             "run_id": None,
                             "reason": "not_needed: the clean head has the tree of the candidate "
@@ -518,7 +532,7 @@ class TestLivePath(unittest.TestCase):
                          world.outcomes[CID]["ci_dispatch"])
         # CI on the clean head: the evidence of the candidate head, which has
         # the same tree, is accepted.
-        self.assertEqual(world.state, "handoff.waiting_ci")
+        self.assertEqual(world.state, CI_STATE)
         out = world.tick(at(3))
         self.assertEqual(world.kinds(out), ["accept_clean_head_ci"])
         self.assertEqual(world.record["last_ci_evidence_id"], CI_EVIDENCE)
@@ -532,7 +546,7 @@ class TestLivePath(unittest.TestCase):
         [posted] = world.gh.comments.values()
         self.assertEqual(world.outcomes[CID], {
             "effect": "submission_package", "status": "confirmed", "contribution_id": CID,
-            "revision": 6, "state": PACKAGE_STATE, "comment_id": posted["id"],
+            "revision": 6, "state": PREPARING, "comment_id": posted["id"],
             "comment_url": posted["html_url"], "existing": False})
         self.assertEqual(world.kinds(out), ["confirm_submission_package"])
         self.assertEqual(world.state, "handoff.waiting_upstream_pr")
@@ -625,7 +639,7 @@ class TestLivePath(unittest.TestCase):
         outcome.pop("review_loop_rounds")
         out = world.tick(at(1), publications=[outcome])
         self.assertEqual(world.kinds(out), ["reallocate_after_pipeline_failure"])
-        self.assertEqual(world.state, "handoff.agent_running")
+        self.assertEqual(world.state, REWRITE_STATE)
         self.assertIsNone(world.record["submission_rewrite_id"])
         self.assertEqual(world.record["budget"], before["budget"])
         self.assertNotEqual(world.record["active_task"]["dedupe_key"],
@@ -649,7 +663,7 @@ class TestLivePath(unittest.TestCase):
         self.assertEqual(world.gh.branches["riscv64"], None)
 
     def test_an_unusable_rewrite_is_a_work_retry(self):
-        for step, state in (("rewrite", "handoff.agent_running"),):
+        for step, state in (("rewrite", REWRITE_STATE),):
             with self.subTest(step=step):
                 world = submitted()
                 make = world.rewrite_outcome
@@ -671,8 +685,8 @@ class TestLivePath(unittest.TestCase):
                 out = world.tick(at(4), comments=[comment(
                     f'/upstreaming resume revision={revision} reason="x"', cid=940)])
                 self.assertEqual(world.kinds(out),
-                                 ["resume_submission_review", "request_submission_rewrite"])
-                self.assertEqual(world.state, "handoff.agent_running")
+                                 ["resume_handoff", "request_submission_rewrite"])
+                self.assertEqual(world.state, REWRITE_STATE)
 
     def test_an_unreviewed_rewrite_is_relaunched_free_a_bounded_number_of_times(self):
         """No reviewer ran on the rewrite: the failure is the pipeline's, so
@@ -686,7 +700,7 @@ class TestLivePath(unittest.TestCase):
             out = world.tick(at(2), publications=[make(status="unreviewed", failure_class=None,
                                                        reason="no reviewer ran")])
             self.assertEqual(world.kinds(out), ["reallocate_after_pipeline_failure"])
-            self.assertEqual(world.state, "handoff.agent_running")
+            self.assertEqual(world.state, REWRITE_STATE)
             self.assertEqual(world.record["budget"], budget)
             self.assertNotEqual(world.record["active_task"]["dedupe_key"], first)
             self.assertEqual(world.record["active_task"]["review_free"], used + 1)
@@ -700,7 +714,7 @@ class TestLivePath(unittest.TestCase):
         late["task"]["revision"] = 5
         out = world.tick(at(1), publications=[late])
         self.assertEqual(world.kinds(out), ["record_late_effect"])
-        self.assertEqual(world.state, "handoff.agent_running")
+        self.assertEqual(world.state, REWRITE_STATE)
         world = through(PACKAGE_STATE)
         out = world.tick(at(20), outcomes={},
                          publications=[dict(late, task=dict(late["task"], revision=7),
@@ -762,11 +776,11 @@ class TestLivePath(unittest.TestCase):
         before = copy.deepcopy(world.record)
         for name, outcome in {
                 "another revision": dict(good, revision=5),
-                "another state": dict(good, state=PACKAGE_STATE),
+                "another state": dict(good, state="handoff.waiting_upstream_pr"),
                 "a failed call of another revision": dict(
                     good, status=effects.FAILED, revision=7, reason="HTTP 502"),
                 "a return of another state": dict(good, status=effects.REPAIR,
-                                                  state="handoff.waiting_ci"),
+                                                  state="handoff.waiting_human"),
                 "another contribution": dict(good, contribution_id="example--proj/12")}.items():
             with self.subTest(outcome=name):
                 cid = outcome["contribution_id"]
@@ -915,7 +929,7 @@ class TestRewriteExpiry(unittest.TestCase):
         self.assertTrue(handoff.rewrite_expired(world.record, world.evidence, late))
         out = world.tick(late)
         self.assertEqual(world.kinds(out), ["expire_submission_rewrite", "request_submission_rewrite"])
-        self.assertEqual(world.state, "handoff.agent_running")
+        self.assertEqual(world.state, REWRITE_STATE)
 
     def test_an_expired_rewrite_is_never_built(self):
         world = rewritten()
@@ -933,7 +947,7 @@ class TestRewriteExpiry(unittest.TestCase):
         out = world.tick(at(2))
         self.assertEqual(world.kinds(out), ["expire_submission_rewrite", "request_submission_rewrite"])
         self.assertEqual((world.state, world.record["submission_rewrite_id"]),
-                         ("handoff.agent_running", None))
+                         (REWRITE_STATE, None))
         self.assertEqual((world.gh.fork_writes(), world.minted), ([], []))
         expired = next(e for e in world.events if e["kind"] == "expire_submission_rewrite")
         self.assertTrue(expired["cause"]["id"].startswith("expired-"))
@@ -946,7 +960,7 @@ class TestRewriteExpiry(unittest.TestCase):
         self.age(world, 29)
         out = world.tick(at(2), outcomes=outcome)
         self.assertEqual(world.kinds(out), ["expire_submission_rewrite", "request_submission_rewrite"])
-        self.assertEqual(world.state, "handoff.agent_running")
+        self.assertEqual(world.state, REWRITE_STATE)
 
     def test_a_long_human_wait_before_the_build_leads_to_a_fresh_rewrite(self):
         world = reviewed()
@@ -959,9 +973,9 @@ class TestRewriteExpiry(unittest.TestCase):
         out = world.tick(at(3), comments=[comment(
             f'/upstreaming resume revision={world.record["revision"]} reason="closed"', cid=990)])
         # The fresh rewrite is requested in the same tick.
-        self.assertEqual(world.kinds(out), ["resume_upstream_branch", "expire_submission_rewrite",
+        self.assertEqual(world.kinds(out), ["resume_handoff", "expire_submission_rewrite",
                                             "request_submission_rewrite"])
-        self.assertEqual(world.state, "handoff.agent_running")
+        self.assertEqual(world.state, REWRITE_STATE)
         self.assertIsNone(world.record["submission_rewrite_id"])
         self.assertEqual((world.gh.fork_writes(), world.minted), ([], []))
 
@@ -972,9 +986,9 @@ class TestFailedCalls(unittest.TestCase):
     human wait, and the resume starts that budget again."""
 
     CASES = ((BUILD_STATE, effects.UPSTREAM_BRANCH, "upstream_branch_failed",
-              "exhaust_upstream_branch_retries", "resume_upstream_branch"),
+              "exhaust_upstream_branch_retries", "resume_handoff"),
              (PACKAGE_STATE, effects.SUBMISSION_PACKAGE, "submission_comment_failed",
-              "exhaust_comment_retries", "resume_submission_preparation"))
+              "exhaust_comment_retries", "resume_handoff"))
 
     @staticmethod
     def fail(world, state, failing=True):
@@ -1001,7 +1015,7 @@ class TestFailedCalls(unittest.TestCase):
                     outcome = world.outcomes[CID]
                     self.assertEqual((outcome["effect"], outcome["status"], outcome["state"],
                                       outcome["revision"]),
-                                     (effect, effects.FAILED, state, revision))
+                                     (effect, effects.FAILED, PREPARING, revision))
                     self.assertTrue(outcome["reason"].startswith("HandoffError: "),
                                     outcome["reason"])
                     self.assertEqual(out.report["effects"], [
@@ -1142,7 +1156,7 @@ class TestFailedCalls(unittest.TestCase):
         revision = world.record["revision"]
         out = world.tick(at(3), comments=[comment(
             f'/upstreaming resume revision={revision} reason="closed"', cid=951)])
-        self.assertEqual(world.kinds(out), ["resume_upstream_branch"])
+        self.assertEqual(world.kinds(out), ["resume_handoff"])
         out = world.tick(at(4))
         self.assertEqual(world.kinds(out)[0], "confirm_clean_head")
 
@@ -1205,10 +1219,10 @@ class TestFailedCalls(unittest.TestCase):
                 self.assertNotIn(world.state, (state, "handoff.waiting_human"))
 
     def test_the_rewrite_task_has_an_exit(self):
-        for world, state in ((submitted(), "handoff.agent_running"),):
+        for world, state in ((submitted(), REWRITE_STATE),):
             self.assertEqual(world.state, state)
             out = world.tick(at(1), comments=[comment("/upstreaming pause", cid=930)])
-            self.assertEqual((world.kinds(out), world.state), (["pause"], "handoff.review_due"))
+            self.assertEqual((world.kinds(out), world.state), (["pause"], REWRITE_DUE))
             self.assertIsNone(world.record["active_task"])
             revision = world.record["revision"]
             out = world.tick(at(2), comments=[comment(
@@ -1235,7 +1249,7 @@ class TestSubmitWithoutAFreeSlot(unittest.TestCase):
         world = World(p=busy)
         out = world.tick(at(0), comments=[comment(SUBMIT)])
         self.assertEqual(world.kinds(out), ["submit_upstream"])
-        self.assertEqual(world.state, "handoff.review_due")
+        self.assertEqual(world.state, REWRITE_DUE)
         self.assertEqual(world.record["handoff_approval"]["evidence_ids"], [CI_EVIDENCE, PLAN])
         # Nothing of the handoff is due before the rewrite is accepted.
         self.assertIsNone(effects.due(world.record, world.policy, at(1),
@@ -1244,7 +1258,7 @@ class TestSubmitWithoutAFreeSlot(unittest.TestCase):
         world.policy = policy()
         out = world.tick(at(1))
         self.assertEqual(world.kinds(out), ["request_submission_rewrite"])
-        self.assertEqual(world.state, "handoff.agent_running")
+        self.assertEqual(world.state, REWRITE_STATE)
         self.assertEqual((world.gh.writes(), world.minted), ([], []))
 
 
@@ -1446,7 +1460,7 @@ class TestCleanHeadCi(unittest.TestCase):
         out = world.tick(at(minute))
         self.assertEqual(world.kinds(out), ["confirm_clean_head"])
         self.assertEqual((world.state, world.record["clean_head_ci_since"]),
-                         ("handoff.waiting_ci", at(minute).isoformat()))
+                         (CI_STATE, at(minute).isoformat()))
         return out
 
     def test_a_failure_or_a_moved_head_returns_for_repair(self):
@@ -1541,7 +1555,7 @@ class TestCleanHeadCi(unittest.TestCase):
         records the rerun the next pass requests."""
         out = world.tick(at(minute))
         self.assertEqual(world.kinds(out), ["rerun_interrupted_ci"])
-        self.assertEqual(world.state, "handoff.waiting_ci")
+        self.assertEqual(world.state, CI_STATE)
         return out
 
     def test_a_cancelled_job_is_rerun_on_the_ci_head(self):
@@ -1572,7 +1586,7 @@ class TestCleanHeadCi(unittest.TestCase):
         self.assertEqual(len(world.minted), minted + 1)
         self.assertEqual(world.outcomes[CID], {
             "effect": "ci_rerun", "status": "confirmed", "contribution_id": CID,
-            "revision": 6, "state": "handoff.waiting_ci", "head": HEAD,
+            "revision": 6, "state": PREPARING, "head": HEAD,
             "runs": [{"run_id": RUN_ID, "from_attempt": 1, "run_attempt": 2}]})
         self.assertEqual(out.report["effects"], [
             {"contribution": CID, "effect": "ci_rerun", "status": "confirmed", "folded": True,
@@ -1615,7 +1629,7 @@ class TestCleanHeadCi(unittest.TestCase):
         self.assertEqual((world.kinds(out), world.outcomes), ([], {}))
         self.assertEqual(out.report["observation"][0]["note"],
                          "CI on the clean head is behind a confirmed rerun")
-        self.assertEqual(world.state, "handoff.waiting_ci")
+        self.assertEqual(world.state, CI_STATE)
 
     def test_a_lost_runner_is_rerun_and_a_failure_returns_for_repair(self):
         world = reviewed()
@@ -1673,13 +1687,13 @@ class TestCleanHeadCi(unittest.TestCase):
         out = world.tick(late, comments=[comment(
             f'/upstreaming resume revision={world.record["revision"]} reason="runners back"',
             cid=993)])
-        self.assertEqual(world.kinds(out), ["resume_ci"])
+        self.assertEqual(world.kinds(out), ["resume_handoff"])
         self.assertEqual(engine.head_reruns(world.record)["interrupted"], 0)
         self.assertEqual(world.record["clean_head_ci_since"], late.isoformat())
         self.assertNotEqual(confirmed, late.isoformat())
         out = world.tick(late + timedelta(minutes=1))
         self.assertEqual(world.kinds(out), ["rerun_interrupted_ci"])
-        self.assertEqual(world.state, "handoff.waiting_ci")
+        self.assertEqual(world.state, CI_STATE)
 
     def test_a_pending_rerun_is_asked_for_once_and_not_requested_while_paused(self):
         world = reviewed()
@@ -1746,7 +1760,7 @@ class TestCleanHeadCi(unittest.TestCase):
         world.gh.ci_snapshot = FakeGitHub.ci_snapshot.__get__(world.gh)
         out = world.tick(at(1, "2026-11-27"), comments=[comment(
             f'/upstreaming resume revision={world.record["revision"]} reason="ran CI"', cid=991)])
-        self.assertEqual(world.kinds(out), ["resume_ci"])
+        self.assertEqual(world.kinds(out), ["resume_handoff"])
         out = world.tick(at(2, "2026-11-27"))
         self.assertEqual(world.kinds(out)[0], "accept_clean_head_ci")
         self.assertEqual(world.state, PACKAGE_STATE)
@@ -1772,9 +1786,9 @@ class TestCleanHeadCi(unittest.TestCase):
         self.assertEqual(world.kinds(out), ["require_clean_head_ci"])
         out = world.tick(at(4 + 12 * 60), comments=[comment(
             f'/upstreaming resume revision={world.record["revision"]} reason="x"', cid=992)])
-        self.assertEqual(world.kinds(out), ["resume_ci"])
+        self.assertEqual(world.kinds(out), ["resume_handoff"])
         self.assertNotEqual(world.record["clean_head_ci_since"], since)
-        self.assertEqual(world.state, "handoff.waiting_ci")
+        self.assertEqual(world.state, CI_STATE)
 
 
 class TestCleanHeadRerun(unittest.TestCase):
@@ -1832,7 +1846,8 @@ class TestCleanHeadRerun(unittest.TestCase):
         world = self.waiting(reviewed(), HEAD)
         good = copy.deepcopy(world.record)
         stale = {
-            "another state": {"phase": "handoff", "activity": "preparing_submission"},
+            "another state": {"phase": "handoff", "activity": "waiting_upstream_pr"},
+            "another step": {"clean_head_ci_evidence_id": "ci-1-2-1"},
             "a rerun of the clean head, whose CI is the candidate head's": {
                 "ci_rerun": ci_rerun.recorded(CLEAN, [{"run_id": RUN_ID, "from_attempt": 1}])},
             "no clean head": {"clean_head_sha": None},
@@ -1873,7 +1888,7 @@ class TestCleanHeadRerun(unittest.TestCase):
                     effects.CI_RERUN, status, head=HEAD, reason=f"the rerun is {status}"))
                 self.assertEqual(world.kinds(out), [])
                 self.assertEqual((world.record["ci_rerun"], world.calls, world.state),
-                                 (None, 0, "handoff.waiting_ci"))
+                                 (None, 0, CI_STATE))
                 self.assertTrue(out.report["effects"][0]["folded"])
         # A confirmed rerun records the attempts that were read back.
         world.record = copy.deepcopy(asked)
@@ -2134,12 +2149,9 @@ class TestApprovalKept(unittest.TestCase):
     action only, and the next `submit_upstream` replaces the approval."""
 
     def test_the_rows_do_not_clear_the_approval(self):
-        for state, verb in (("handoff.agent_running", "reject_submission_rewrite"),
-                            (BUILD_STATE, "return_for_repair"),
-                            ("handoff.waiting_ci", "return_for_repair"),
-                            (PACKAGE_STATE, "return_for_repair")):
-            with self.subTest(state=state, verb=verb):
-                [row] = [t for (v, _), t in lifecycle.LIFECYCLE[state].transitions.items()
+        for verb in ("reject_submission_rewrite", "return_for_repair"):
+            with self.subTest(verb=verb):
+                [row] = [t for (v, _), t in lifecycle.LIFECYCLE[PREPARING].transitions.items()
                          if v == verb]
                 self.assertNotIn("handoff_approval", row.effects.clears)
                 self.assertIn("handoff_request", row.effects.clears)
@@ -2724,7 +2736,7 @@ class TestPackageBranchCheck(unittest.TestCase):
         out = world.tick(at(30))
         self.assertEqual(world.outcomes[CID], {
             "effect": "submission_package", "status": "moved", "contribution_id": CID,
-            "revision": before["revision"], "state": PACKAGE_STATE,
+            "revision": before["revision"], "state": PREPARING,
             "reason": str(moved.exception)})
         self.assertEqual(world.kinds(out), ["return_for_repair", "request_patch"])
         self.assertEqual(world.state, "development.agent_running")
@@ -2980,20 +2992,25 @@ class TestReviewedSeries(unittest.TestCase):
 
 class TestEffectRows(unittest.TestCase):
     def test_the_rows_of_the_handoff_effects(self):
-        self.assertEqual(effects.HANDOFF_EFFECTS, {BUILD_STATE: effects.UPSTREAM_BRANCH,
-                                                   PACKAGE_STATE: effects.SUBMISSION_PACKAGE})
-        self.assertEqual(tuple(effects.HANDOFF_EFFECTS), handoff.EFFECT_STATES)
-        self.assertEqual(lifecycle.UPSTREAM_BRANCH_WRITER, BUILD_STATE)
-        rows = {BUILD_STATE: {"confirm_clean_head", "return_for_repair",
-                              "require_branch_intervention", "expire_submission_rewrite",
-                              "exhaust_upstream_branch_retries"},
-                PACKAGE_STATE: {"confirm_submission_package", "return_for_repair",
-                                "exhaust_comment_retries"}}
-        shared = {"park_contribution", "withdraw_deleted_issue", "record_late_effect"}
-        for state, verbs in rows.items():
-            with self.subTest(state=state):
-                found = {verb for verb, _ in lifecycle.LIFECYCLE[state].transitions}
-                self.assertEqual(found - shared, verbs)
+        self.assertEqual(effects.HANDOFF_EFFECTS,
+                         {lifecycle.STEP_UPSTREAM_BRANCH: effects.UPSTREAM_BRANCH,
+                          lifecycle.STEP_PACKAGE: effects.SUBMISSION_PACKAGE})
+        self.assertEqual(lifecycle.UPSTREAM_BRANCH_WRITER, PREPARING)
+        # The rows of each step of an effect, by the guard of the step. The
+        # one `return_for_repair` holds at every step after the rewrite.
+        rows = {lifecycle.UPSTREAM_BRANCH_DUE: {
+                    "confirm_clean_head", "require_branch_intervention",
+                    "expire_submission_rewrite", "exhaust_upstream_branch_retries"},
+                lifecycle.PACKAGE_DUE: {"confirm_submission_package", "exhaust_comment_retries"}}
+        transitions = lifecycle.LIFECYCLE[PREPARING].transitions
+        for guard, verbs in rows.items():
+            with self.subTest(step=guard):
+                found = {verb for (verb, _), t in transitions.items()
+                         if lifecycle.step_guard(t) == guard}
+                self.assertEqual(found, verbs)
+        [repair] = [t for (verb, _), t in transitions.items() if verb == "return_for_repair"]
+        self.assertEqual((lifecycle.step_guard(repair), lifecycle.REWRITE_ACCEPTED in repair.guard),
+                         (None, True))
         # The retry rows are gone: a failed call takes no row.
         every = {verb for state in lifecycle.LIFECYCLE.values() for verb, _ in state.transitions}
         for gone in ("retry_upstream_branch", "retry_submission_comment",
@@ -3156,7 +3173,7 @@ class TestUpstreamBranchWithGit(unittest.TestCase):
             checked = submission.check_rewrite(task, rewrite, mbox,
                                                workdir=self.root / f"check-{approved[:6]}")
         self.assertEqual((checked["verdict"], checked["reasons"]), ("pass", []))
-        record = self.contribution(phase="handoff", activity="agent_running", revision=4,
+        record = self.contribution(phase="handoff", activity="preparing", revision=4,
                                    scope_paths=list(scope),
                                    upstream={"repository_id": 1, "full_name": "example/proj",
                                              "base_ref": "main", "base_sha": self.base})
@@ -3169,7 +3186,8 @@ class TestUpstreamBranchWithGit(unittest.TestCase):
         record, staged = reconcile.fold_submission_rewrite(
             record, dict(checked, publication_artifact_id=77), now=T0, policy=policy(),
             worker_run_id="7001")
-        self.assertEqual(engine.state_key(record), BUILD_STATE)
+        self.assertEqual((engine.state_key(record), lifecycle.submission_step(record)),
+                         (PREPARING, lifecycle.STEP_UPSTREAM_BRANCH))
         evidence = {r["evidence_id"]: r for k, r in staged if k == "evidence"}
         return record, evidence, checked
 

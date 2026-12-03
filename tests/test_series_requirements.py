@@ -296,8 +296,9 @@ class TestQualitativeOnlyPlan(unittest.TestCase):
         gh = FakeGitHub([], [])
         out = observed(record(), gh, plan_evidence())
         self.assertEqual(kinds(out), ["nominate_for_handoff"])
-        edge = lifecycle.find_edge("handoff.agent_running", "reject_submission_rewrite")
+        edge = lifecycle.find_edge(lifecycle.SUBMISSION_PREPARING, "reject_submission_rewrite")
         self.assertEqual(edge.target, "development.fix_needed")
+        self.assertEqual(lifecycle.step_guard(edge.transition), lifecycle.REWRITE_REQUESTED)
         self.assertIn("pending_feedback_evidence_ids", edge.transition.effects.sets)
 
 

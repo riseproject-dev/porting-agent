@@ -27,6 +27,17 @@ At the submission gate the tracking issue names the candidate head on which CI p
 
 See [Requesting upstream submission]({{ '/state-machine/engine/' | relative_url }}#requesting-upstream-submission) for the exact rules.
 
+## One state, four steps
+
+After the command, everything automatic happens in one state, `handoff.preparing`. The record holds which step is done, and each pass of the controller does the first step that is not done:
+
+1. the rewrite task, until a rewrite is accepted;
+2. the upstream branch `riscv64`, until its clean head is recorded;
+3. the tests on the clean head, until they passed;
+4. the submission package, after which the contribution waits for the upstream pull request.
+
+The status page shows the step in progress. A step that needs a person leads to one human wait, whose pending action names the cause; `/upstreaming resume` returns to `handoff.preparing`, and the step that is not done is done again. See [The submission rewrite]({{ '/state-machine/engine/' | relative_url }}#the-submission-rewrite).
+
 ## The rewrite
 
 An uncredentialed rewrite task reshapes the non-debug commits of the approved `riscv64-dev` series after the plan's commit conventions. It also writes the pull request title and description after the project's template and contributing instructions.

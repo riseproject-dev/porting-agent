@@ -88,9 +88,19 @@ SUBMISSION_PACKAGE = "submission_package"
 CONFIRMED, FAILED, STALE = "confirmed", "failed", "stale"
 REPAIR, BLOCKED, MOVED = "repair", "blocked", "moved"
 
-# The handoff effect of each handoff state that makes one.
-HANDOFF_EFFECTS = {"handoff.building_upstream_branch": UPSTREAM_BRANCH,
-                   "handoff.preparing_submission": SUBMISSION_PACKAGE}
+# The handoff effect of each step of `handoff.preparing` that makes one: the
+# rewrite is a task and the tests are observed.
+HANDOFF_EFFECTS = {lifecycle.STEP_UPSTREAM_BRANCH: UPSTREAM_BRANCH,
+                   lifecycle.STEP_PACKAGE: SUBMISSION_PACKAGE}
+
+
+def handoff_effect(record: dict) -> str | None:
+    """The effect the step of `handoff.preparing` that is due for ``record``
+    makes, or ``None``: the upstream branch once a rewrite is accepted, the
+    submission package once the tests of the clean head passed."""
+    if engine.state_key(record) != lifecycle.SUBMISSION_PREPARING:
+        return None
+    return HANDOFF_EFFECTS.get(lifecycle.submission_step(record))
 
 
 def calls_spent(record: dict, policy: dict) -> bool:
@@ -158,7 +168,7 @@ def due(record: dict, policy: dict, now: datetime, *, evidence: dict | None = No
     fork = record.get("fork") or {}
     if not fork.get("name") or not fork.get("repository_id"):
         return None
-    if ci_rerun.pending(record) is not None and state in ci_rerun.INTERRUPTED_STATES:
+    if ci_rerun.pending(record) is not None and ci_rerun.watches_interrupted(record):
         # A rerun asked for in a state the record has left is not made: the
         # effect of the state it is in now is.
         return CI_RERUN
@@ -169,10 +179,11 @@ def due(record: dict, policy: dict, now: datetime, *, evidence: dict | None = No
         return DEVELOPMENT_PR
     if bootstrap_due(record, now):
         return CI_BOOTSTRAP
-    if state in HANDOFF_EFFECTS:
+    effect = handoff_effect(record)
+    if effect is not None:
         if calls_spent(record, policy) or not record.get("handoff_approval"):
             return None
-        if state == "handoff.building_upstream_branch":
+        if effect == UPSTREAM_BRANCH:
             # An expired rewrite leads back to a fresh one
             # (`expire_submission_rewrite`), which the tick takes.
             if handoff.rewrite_expired(record, evidence or {}, now):

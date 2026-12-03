@@ -51,6 +51,7 @@ SAMPLE = {
     "scope_paths": ["pyproject.toml"], "scope_coverage_complete": True,
     "parked_reason": "no bounded patch",
     "terminal_reason": "not applicable", "last_ci_evidence_id": "ci-2-8-1",
+    "clean_head_ci_evidence_id": "ci-2-8-1",
     "clean_head_sha": SHA_B, "submission_review_id": "submission-review-1",
     "submission_rewrite_id": "submission-rewrite-1",
     "handoff_request": {"command_id": "observation-ci-2-8-1", "head": SHA_A, "revision": 0},
@@ -174,6 +175,18 @@ def scenario(state, verb, t):
                              source_unavailable_since=LONG_AGO)
     if verb == "reject_patch_proposal" and state == "development.agent_running":
         facts.add("proposal_rejected_or_blocked")
+    # The step of `handoff.preparing` the row is guarded by: what the record
+    # holds of the steps before it.
+    step = lc.step_guard(t)
+    if step == lc.REWRITE_REQUESTED:
+        rec["active_task"] = copy.deepcopy(SAMPLE["active_task"])
+    if lc.REWRITE_ACCEPTED in guards \
+            or step in (lc.UPSTREAM_BRANCH_DUE, lc.CLEAN_HEAD_TESTS_DUE, lc.PACKAGE_DUE):
+        rec["submission_rewrite_id"] = SAMPLE["submission_rewrite_id"]
+    if step in (lc.CLEAN_HEAD_TESTS_DUE, lc.PACKAGE_DUE):
+        rec["clean_head_sha"] = SHA_B
+    if step == lc.PACKAGE_DUE:
+        rec["clean_head_ci_evidence_id"] = "ci-2-8-1"
     # The invariants the state requires (``lifecycle.REQUIRES``).
     requires = lc.LIFECYCLE[state].requires
     if "task" in requires \
@@ -613,43 +626,48 @@ class TestTableDecisions(unittest.TestCase):
             values=values).accepted)
 
     def test_a_failure_on_the_clean_head_records_its_evidence(self):
-        waiting = awaiting_submission(activity="waiting_ci", pending_human_action=None,
+        waiting = awaiting_submission(activity="preparing", pending_human_action=None,
+                                      submission_rewrite_id="rewrite-1",
                                       clean_head_sha=SHA_B, clean_head_ci_since=NOW)
+        self.assertEqual(lc.submission_step(waiting), lc.STEP_TESTS)
+        fact = {"submission_needs_repair"}
         failed = take(
             waiting, "return_for_repair", policy=POLICY, now=NOW,
-            facts={"clean_head_needs_repair"}, values={"last_ci_evidence_id": "ci-2-9-1"})
+            facts=fact, values={"last_ci_evidence_id": "ci-2-9-1"})
         self.assertTrue(failed.accepted, failed.reason)
         self.assertEqual(engine.state_key(failed.record), "development.fix_needed")
         self.assertEqual(failed.record["revision"], waiting["revision"] + 1)
         self.assertEqual(failed.record["last_ci_evidence_id"], "ci-2-9-1")
         for name in lc._LEAVE_HANDOFF:
             self.assertIsNone(failed.record.get(name), name)
+        # One row returns from every step after the rewrite: the caller
+        # states the evidence the record holds after it, the failing run of
+        # the clean head or the evidence it held (a return that read no CI).
         with self.assertRaisesRegex(lc.TransitionError, "a value is required"):
-            take(waiting, "return_for_repair", policy=POLICY, now=NOW,
-                                    facts={"clean_head_needs_repair"})
-        # The return from the build of `riscv64` read no CI: it sets none.
-        building = dict(waiting, activity="building_upstream_branch", clean_head_sha=None,
-                        clean_head_ci_since=None)
-        with self.assertRaisesRegex(lc.TransitionError, "does not set last_ci_evidence_id"):
-            take(building, "return_for_repair", policy=POLICY, now=NOW,
-                                    facts={"upstream_branch_invalid"},
-                                    values={"last_ci_evidence_id": "ci-2-9-1"})
-        back = take(building, "return_for_repair", policy=POLICY, now=NOW,
-                                       facts={"upstream_branch_invalid"})
+            take(waiting, "return_for_repair", policy=POLICY, now=NOW, facts=fact)
+        self.assertFalse(take(waiting, "return_for_repair", policy=POLICY, now=NOW, facts=set(),
+                              values={"last_ci_evidence_id": "ci-2-9-1"}).accepted)
+        # The return from the build of `riscv64` read no CI.
+        building = dict(waiting, clean_head_sha=None, clean_head_ci_since=None)
+        self.assertEqual(lc.submission_step(building), lc.STEP_UPSTREAM_BRANCH)
+        back = take(building, "return_for_repair", policy=POLICY, now=NOW, facts=fact,
+                    values={"last_ci_evidence_id": building["last_ci_evidence_id"]})
         self.assertTrue(back.accepted, back.reason)
         self.assertEqual(back.record["last_ci_evidence_id"], "ci-2-7-1")
+        # Before a rewrite is accepted nothing was written or read: the row
+        # does not apply, with or without the task.
+        for task in (None, copy.deepcopy(SAMPLE["active_task"])):
+            rewriting = dict(building, submission_rewrite_id=None, active_task=task)
+            self.assertEqual(lc.submission_step(rewriting), lc.STEP_REWRITE)
+            self.assertFalse(take(rewriting, "return_for_repair", policy=POLICY, now=NOW,
+                                  facts=fact,
+                                  values={"last_ci_evidence_id": "ci-2-9-1"}).accepted)
         # A package attempt that finds `riscv64` off the clean head returns
-        # without a CI verdict too, only with that fact.
-        preparing = dict(waiting, activity="preparing_submission", clean_head_ci_since=None)
-        self.assertFalse(take(
-            preparing, "return_for_repair", policy=POLICY, now=NOW,
-            facts={"upstream_branch_invalid"}).accepted)
-        with self.assertRaisesRegex(lc.TransitionError, "does not set last_ci_evidence_id"):
-            take(preparing, "return_for_repair", policy=POLICY, now=NOW,
-                                    facts={"clean_head_moved"},
-                                    values={"last_ci_evidence_id": "ci-2-9-1"})
-        moved = take(preparing, "return_for_repair", policy=POLICY, now=NOW,
-                                        facts={"clean_head_moved"})
+        # without a CI verdict too.
+        preparing = dict(waiting, clean_head_ci_since=None, clean_head_ci_evidence_id="ci-2-8-1")
+        self.assertEqual(lc.submission_step(preparing), lc.STEP_PACKAGE)
+        moved = take(preparing, "return_for_repair", policy=POLICY, now=NOW, facts=fact,
+                     values={"last_ci_evidence_id": preparing["last_ci_evidence_id"]})
         self.assertTrue(moved.accepted, moved.reason)
         self.assertEqual(engine.state_key(moved.record), "development.fix_needed")
         self.assertEqual(moved.record["revision"], preparing["revision"] + 1)
@@ -847,7 +865,14 @@ class TestTableDecisions(unittest.TestCase):
         self.assertEqual(engine.state_key(readmitted.record), "development.fix_needed")
         sources = {e.source for e in lc.table_edges()
                    if e.transition.effects.task == "allocate" and lc.LIFECYCLE[e.source].writes}
-        self.assertEqual(sources, {"development.fix_needed", "upstream_review.fix_needed"})
+        # `handoff.preparing` writes the fork too, but its task is the
+        # rewrite, which pushes nothing: the state admits a fork write only
+        # at the step after it (``lifecycle.publication_check``).
+        self.assertEqual(sources, {"development.fix_needed", "upstream_review.fix_needed",
+                                   lc.SUBMISSION_PREPARING})
+        self.assertEqual(
+            {lc.step_guard(e.transition) for e in lc.state_edges(lc.SUBMISSION_PREPARING)
+             if e.transition.effects.task == "allocate"}, {lc.REWRITE_DUE})
 
 
 class TestEngineRefusesWhatTheTableDoesNotState(unittest.TestCase):
@@ -1078,7 +1103,8 @@ class TestSubmitUpstream(unittest.TestCase):
         self.assertTrue(out.accepted, out.reason)
         self.assertEqual(out.verb, "submit_upstream")
         new = out.record
-        self.assertEqual(engine.state_key(new), "handoff.review_due")
+        self.assertEqual((engine.state_key(new), lc.submission_step(new), new["active_task"]),
+                         ("handoff.preparing", lc.STEP_REWRITE, None))
         self.assertEqual(new["handoff_approval"], self.VALUES["handoff_approval"])
         self.assertIsNone(new["pending_human_action"])
         self.assertEqual(new["revision"], rec["revision"])
@@ -1241,15 +1267,24 @@ class TestSingleWritePath(unittest.TestCase):
         self.assertIsNone(lc.publication_check(running, **args))
         self.assertEqual(lc.publication_check(awaiting_submission(), **args),
                          "state handoff.awaiting_submission does not permit fork writes")
-        for activity in ("review_due", "agent_running", "waiting_ci", "preparing_submission"):
-            other = awaiting_submission(activity=activity, pending_human_action=None)
-            self.assertEqual(lc.publication_check(other, **args),
-                             f"state handoff.{activity} does not permit fork writes")
-        # The build of `riscv64` is the one handoff state that writes, and only
-        # `riscv64`: never the development branch.
-        building = dict(awaiting_submission(activity="building_upstream_branch",
-                                            pending_human_action=None),
-                        active_task=running["active_task"])
+        # `handoff.preparing` writes `riscv64` in one step only, the build of
+        # the upstream branch: never while its task runs, never once the
+        # clean head is recorded, and never the development branch.
+        preparing = dict(awaiting_submission(activity="preparing", pending_human_action=None),
+                         active_task=running["active_task"])
+        steps = {lc.STEP_REWRITE: {},
+                 lc.STEP_TESTS: {"submission_rewrite_id": "rewrite-1", "clean_head_sha": SHA_B},
+                 lc.STEP_PACKAGE: {"submission_rewrite_id": "rewrite-1", "clean_head_sha": SHA_B,
+                                   "clean_head_ci_evidence_id": "ci-2-8-1"}}
+        for step, fields in steps.items():
+            other = dict(preparing, **fields)
+            self.assertEqual(lc.submission_step(other), step)
+            for ref in ("riscv64-dev", "riscv64"):
+                self.assertEqual(lc.publication_check(other, **dict(args, ref=ref)),
+                                 f"state handoff.preparing does not permit fork writes at the "
+                                 f"step {step}")
+        building = dict(preparing, submission_rewrite_id="rewrite-1")
+        self.assertEqual(lc.submission_step(building), lc.STEP_UPSTREAM_BRANCH)
         self.assertEqual(lc.publication_check(building, **args),
                          "ref 'riscv64-dev' is not 'riscv64'")
         self.assertIsNone(lc.publication_check(building, **dict(args, ref="riscv64")))

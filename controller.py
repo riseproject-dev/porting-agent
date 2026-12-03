@@ -119,8 +119,11 @@ def _actionable(c: dict) -> str | None:
         return None
     if c["phase"] == "upstream_review" and c["activity"] == "fix_needed":
         return "upstream_revision"
-    if engine.state_key(c) == "handoff.review_due":
-        return tasks.SUBMISSION_REWRITE
+    if engine.state_key(c) == lifecycle.SUBMISSION_PREPARING:
+        # The rewrite is the one step of the preparation that requests a
+        # task; the other steps are effects of the controller and CI.
+        return tasks.SUBMISSION_REWRITE \
+            if lifecycle.submission_step(c) == lifecycle.STEP_REWRITE else None
     if c["phase"] == "development" and c["activity"] == "fix_needed":
         return "development_repair"
     if engine.state_key(c) == "planning.idle":
@@ -146,7 +149,7 @@ WRITE_KINDS = {"upstream_revision", "development_repair", "development_patch"}
 ALLOCATIONS = {
     "planning.idle": ("dispatch_planning",),
     "development.fix_needed": ("request_repair", "request_patch"),
-    "handoff.review_due": ("request_submission_rewrite",),
+    lifecycle.SUBMISSION_PREPARING: ("request_submission_rewrite",),
     "upstream_review.fix_needed": ("request_upstream_revision", "request_review_revision"),
 }
 # The rows taken instead when a budget of that task is exhausted. They need no
@@ -154,7 +157,7 @@ ALLOCATIONS = {
 EXHAUSTIONS = {
     "planning.idle": ("exhaust_task_total",),
     "development.fix_needed": ("exhaust_task_total", "exhaust_repair_attempts"),
-    "handoff.review_due": ("exhaust_task_total",),
+    lifecycle.SUBMISSION_PREPARING: ("exhaust_task_total",),
     "upstream_review.fix_needed": ("exhaust_repair_attempts",),
 }
 # The facts the controller establishes for an allocation it is about to take.
@@ -421,7 +424,9 @@ def _defer(res: TickResult, cid: str, why: str) -> None:
 def _source_unavailable(c: dict, snapshot: dict, by_id: dict[str, dict],
                         res: TickResult, policy: dict, now: str) -> None:
     """Take the row for an upstream repository or base branch that could not
-    be read in this tick, in a state of ``lifecycle.BASE_BRANCH_WAITS``. A
+    be read in this tick, where the record needs it
+    (``lifecycle.needs_base_branch``: a state of ``BASE_BRANCH_WAITS``, and
+    in `handoff.preparing` only while the rewrite task is due). A
     request in `queued.idle` takes it from there; only a paused or
     non-quiescent contribution, or one in another state, stays deferred.
 
@@ -432,7 +437,7 @@ def _source_unavailable(c: dict, snapshot: dict, by_id: dict[str, dict],
     if _upstream_read_resume(c) == "renamed":
         _replace_rename_wait(c, snapshot, by_id, res, policy, now)
         return
-    if engine.state_key(c) not in lifecycle.BASE_BRANCH_WAITS:
+    if not lifecycle.needs_base_branch(c):
         return
     if "ref" in snapshot and snapshot["ref"] != c["upstream"].get("base_ref"):
         _defer(res, cid, "upstream snapshot is not of the recorded base branch")
@@ -1361,6 +1366,9 @@ EFFECT_ROWS = ("open_development_pr", "confirm_clean_head", "confirm_submission_
 # The rows taken once `github_calls` is spent without a read-back.
 EFFECT_EXHAUSTIONS = ("exhaust_development_pr_launches", "exhaust_upstream_branch_retries",
                       "exhaust_comment_retries")
+# The one of them of each handoff effect.
+EFFECT_EXHAUSTION = {effects.UPSTREAM_BRANCH: "exhaust_upstream_branch_retries",
+                     effects.SUBMISSION_PACKAGE: "exhaust_comment_retries"}
 # The effects whose failed call is counted in `github_calls`; a rerun that
 # fails is asked for again by the observation, within `interrupted_reruns`,
 # and CI is started on a head once.
@@ -1374,14 +1382,16 @@ def _fold_effect(c: dict, outcome: dict, by_id: dict, res: TickResult, now: str,
     record (``effects.run``): the row of a matching read-back
     (`open_development_pr`, `confirm_clean_head`,
     `confirm_submission_package`), the row of what the effect read instead
-    (`return_for_repair`, `require_branch_intervention`), or the write
+    (`return_for_repair`, which keeps the recorded CI evidence, and
+    `require_branch_intervention`), or the write
     beside the table of a rerun or a CI start. A failed or unclear call
     takes no row: it is counted in `github_calls`, and once the count is
     spent the row into the human wait is taken (``_effect_waits``). A CI
     start or a rerun that failed before its fork token is not folded. An
     outcome that does not name the record's state and revision (a command
-    of this tick changed it) is reported and not folded: the next pass reads
-    again."""
+    of this tick changed it), or that is of another step of
+    `handoff.preparing` than the one that is due, is reported and not
+    folded: the next pass reads again."""
     cid = c["contribution_id"]
     effect, status = outcome.get("effect"), outcome.get("status")
     report = {"contribution": cid, "effect": effect, "status": status,
@@ -1389,6 +1399,10 @@ def _fold_effect(c: dict, outcome: dict, by_id: dict, res: TickResult, now: str,
     res.report["effects"].append(report)
     if outcome.get("revision") != c["revision"] or outcome.get("state") != engine.state_key(c) \
             or c.get("paused"):
+        report["folded"] = False
+        return
+    if effect in effects.HANDOFF_EFFECTS.values() and effect != effects.handoff_effect(c):
+        # A row of this tick moved `handoff.preparing` to another step.
         report["folded"] = False
         return
     taken: str | None = None
@@ -1452,10 +1466,12 @@ def _fold_effect(c: dict, outcome: dict, by_id: dict, res: TickResult, now: str,
             details={"head": head, "written": bool(outcome.get("written")),
                      "ci_dispatch": outcome["ci_dispatch"]["reason"]}, **common)
     elif effect == effects.UPSTREAM_BRANCH and status == effects.REPAIR:
+        # No CI verdict: the recorded evidence of the candidate head is kept.
+        kept = c.get("last_ci_evidence_id")
         taken = _take_effect_row(
             c, ("return_for_repair",), cause_id=f"upstream-branch-r{c['revision']}",
-            facts={"upstream_branch_invalid"}, details={"reason": outcome.get("reason")},
-            **common)
+            facts={"submission_needs_repair"}, values={"last_ci_evidence_id": kept},
+            details={"reason": outcome.get("reason"), "kept_evidence_id": kept}, **common)
     elif effect == effects.UPSTREAM_BRANCH and status == effects.BLOCKED:
         taken = _take_effect_row(
             c, ("require_branch_intervention",), cause_id=f"upstream-branch-r{c['revision']}",
@@ -1472,9 +1488,11 @@ def _fold_effect(c: dict, outcome: dict, by_id: dict, res: TickResult, now: str,
             details={"package_url": outcome["comment_url"], "head": c["clean_head_sha"],
                      "existing": bool(outcome.get("existing"))}, **common)
     elif effect == effects.SUBMISSION_PACKAGE and status == effects.MOVED:
+        kept = c.get("last_ci_evidence_id")
         taken = _take_effect_row(
             c, ("return_for_repair",), cause_id=f"package-r{c['revision']}",
-            facts={"clean_head_moved"}, details={"reason": outcome.get("reason")}, **common)
+            facts={"submission_needs_repair"}, values={"last_ci_evidence_id": kept},
+            details={"reason": outcome.get("reason"), "kept_evidence_id": kept}, **common)
     else:
         raise lifecycle.TransitionError(f"unknown outcome {status!r} of the effect {effect!r}")
     report["folded"] = taken is not None
@@ -1495,13 +1513,15 @@ def _effect_waits(c: dict, inputs: Inputs, by_id: dict, res: TickResult, now: st
     its read-back: `expire_submission_rewrite` when the artifact of the
     series the upstream branch is built from expired, and, once
     `github_calls` is spent, the row into the human wait of the state
-    (`exhaust_development_pr_launches`, `exhaust_upstream_branch_retries`,
-    `exhaust_comment_retries`)."""
+    (`exhaust_development_pr_launches`) or of the step of
+    `handoff.preparing` that makes the effect
+    (`exhaust_upstream_branch_retries`, `exhaust_comment_retries`)."""
     cid, state = c["contribution_id"], engine.state_key(c)
     if c.get("paused") or state not in lifecycle.LIFECYCLE:
         return
     common = {"by_id": by_id, "res": res, "now": now, "policy": policy}
-    if state == lifecycle.UPSTREAM_BRANCH_WRITER and handoff.rewrite_expired(c, evidence,
+    handoff_effect = effects.handoff_effect(c)
+    if handoff_effect == effects.UPSTREAM_BRANCH and handoff.rewrite_expired(c, evidence,
                                                                              inputs.now):
         # The series the upstream branch would be built from is no longer
         # available: a fresh rewrite is due, never an endless wait.
@@ -1512,8 +1532,11 @@ def _effect_waits(c: dict, inputs: Inputs, by_id: dict, res: TickResult, now: st
     if not effects.calls_spent(c, policy):
         return
     calls = int((c.get("budget") or {}).get("github_calls", 0))
-    if state in effects.HANDOFF_EFFECTS:
-        verbs = ("exhaust_upstream_branch_retries", "exhaust_comment_retries")
+    if state == lifecycle.SUBMISSION_PREPARING:
+        if handoff_effect is None:
+            # The rewrite and the tests make no call that is counted.
+            return
+        verbs = (EFFECT_EXHAUSTION[handoff_effect],)
         facts: set[str] = set()
     else:
         # The head the effect of this run read on the branch decides, as it

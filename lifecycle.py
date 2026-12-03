@@ -68,8 +68,8 @@ def work_ref(record: dict) -> str:
     """The fork branch an automated writer of the record's phase writes
     (``branches``): the development branch ``riscv64-dev`` before the
     submission, and ``riscv64``, the branch of the upstream pull request,
-    from it on. In the handoff phase only ``handoff.building_upstream_branch``
-    writes it."""
+    from it on. In the handoff phase only ``handoff.preparing`` writes it,
+    and only the controller: no task of the handoff phase pushes."""
     if record.get("phase") in ("handoff", "upstream_review"):
         return branches.UPSTREAM_REF
     return branches.DEV_REF
@@ -105,6 +105,12 @@ def publication_check(record: dict, *, expected_revision: int, expected_head: st
         # Every handoff state is a table state; the table says which of them
         # an automated writer may write the fork in.
         return f"state {record['phase']}.{record['activity']} does not permit fork writes"
+    if state_name == SUBMISSION_PREPARING and submission_step(record) != STEP_UPSTREAM_BRANCH:
+        # The state writes the upstream branch in one step only: no fork
+        # write is admitted while its task runs or once the clean head is
+        # recorded.
+        return (f"state {state_name} does not permit fork writes at the step "
+                f"{submission_step(record)}")
     if record.get("paused"):
         return "paused"
     expected_ref = work_ref(record)
@@ -172,6 +178,7 @@ def new_contribution(*, contribution_id: str, project_id: str, issue: dict, upst
         "clean_head_sha": None,
         "clean_head_ci_since": None,
         "clean_head_ci_dispatch": None,
+        "clean_head_ci_evidence_id": None,
         "ci_rerun": None,
         "ci_bootstrap_head": None,
         "submission_rewrite_id": None,
@@ -291,8 +298,35 @@ HISTORIC_NAMES: dict[str, str] = {
     # `confirm_provisioning`) have no current name.
     "begin_planning": "begin_provisioning",
     "readmit_development": "admit_development",
+    # The automatic part of a submission is one state (2026-12-03): the
+    # states of its steps are `handoff.preparing`, and the resumes of the
+    # handoff wait one row. The resume of its CI wait was named `resume_ci`,
+    # which development still has: an event of it from the handoff wait is
+    # read by its row (``HISTORIC_ROWS``).
+    "handoff.review_due": "handoff.preparing",
+    "handoff.agent_running": "handoff.preparing",
+    "handoff.building_upstream_branch": "handoff.preparing",
+    "handoff.waiting_ci": "handoff.preparing",
+    "handoff.preparing_submission": "handoff.preparing",
+    "resume_submission_review": "resume_handoff",
+    "resume_upstream_branch": "resume_handoff",
+    "resume_submission_preparation": "resume_handoff",
     **TASK_RENAME_NAMES,
 }
+
+
+# A verb a committed event may carry that still names a row elsewhere: the
+# row that replaced it from the state the event left.
+HISTORIC_ROWS: dict[tuple[str, str], str] = {
+    ("handoff.waiting_human", "resume_ci"): "resume_handoff",
+}
+
+
+def current_verb(verb, source):
+    """The current name of the verb of a committed event that left
+    ``source`` (a current state name)."""
+    verb = current_name(verb)
+    return HISTORIC_ROWS.get((source, verb), verb)
 
 
 def current_name(name):
@@ -622,8 +656,8 @@ def pending_is_not(*kinds: str) -> str:
 # A refresh requests complete planning again; a fresh task follows it.
 _REFRESH_EFFECTS = _E(
     revision="bump", sets=("refresh",),
-    clears=("plan_evidence_id", "scope_coverage_complete", "scope_paths", "last_ci_evidence_id", "clean_head_sha", "handoff_request",
-            "handoff_approval", "pending_human_action"))
+    clears=("plan_evidence_id", "scope_coverage_complete", "scope_paths", "last_ci_evidence_id", "clean_head_sha", "clean_head_ci_evidence_id",
+            "submission_rewrite_id", "handoff_request", "handoff_approval", "pending_human_action"))
 _FLAG_FIELDS = ("paused", "paused_at", "paused_reason", "paused_by", "paused_at_commit")
 # The controller resumes a contribution it paused after a processing error
 # once, after the pipeline code changed (`resume_pause` from the tick):
@@ -820,6 +854,64 @@ CLEAN_HEAD_CI_MISSING = ("CI on the clean head is not complete, and either no ru
                          f"{CLEAN_HEAD_CI_WAIT_HOURS} hours have passed since the wait began")
 CLEAN_HEAD_MOVED = "the upstream branch of the fork does not resolve to the clean head"
 CLEAN_HEAD_CI_PASSED = "every required CI job executed and passed on the clean head, or on the candidate head when the clean head has its tree"
+# The automatic part of a submission is one state, `handoff.preparing`. The
+# record holds which of its steps are done: the accepted rewrite
+# (`submission_rewrite_id`), the clean head read back on the upstream branch
+# (`clean_head_sha`), and the CI evidence that passed on it
+# (`clean_head_ci_evidence_id`); the posted package leaves the state. On each
+# pass the controller does the first step that is not done
+# (``submission_step``), and every row of the state is guarded by its step.
+SUBMISSION_PREPARING = "handoff.preparing"
+STEP_REWRITE, STEP_UPSTREAM_BRANCH, STEP_TESTS, STEP_PACKAGE = (
+    "rewrite", "upstream_branch", "tests", "package")
+SUBMISSION_STEP_ORDER = (STEP_REWRITE, STEP_UPSTREAM_BRANCH, STEP_TESTS, STEP_PACKAGE)
+# The fields that record the steps done. Every row that returns a submission
+# to development or to planning clears them, so the next `submit_upstream`
+# starts at the rewrite.
+SUBMISSION_PROGRESS = ("submission_rewrite_id", "clean_head_sha", "clean_head_ci_evidence_id")
+REWRITE_DUE = "no submission rewrite is accepted and no task is requested"
+REWRITE_REQUESTED = "no submission rewrite is accepted and its task is requested"
+REWRITE_ACCEPTED = "a submission rewrite is accepted"
+UPSTREAM_BRANCH_DUE = "a submission rewrite is accepted and no clean head is recorded"
+CLEAN_HEAD_TESTS_DUE = "a clean head is recorded and its tests have not passed"
+PACKAGE_DUE = "the tests of the recorded clean head passed"
+# The guard of each step. The rewrite has two: before its task is requested,
+# and while it is requested. Two rows that carry different step guards never
+# apply together (``excluded``).
+SUBMISSION_STEP_GUARDS = {
+    REWRITE_DUE: STEP_REWRITE,
+    REWRITE_REQUESTED: STEP_REWRITE,
+    UPSTREAM_BRANCH_DUE: STEP_UPSTREAM_BRANCH,
+    CLEAN_HEAD_TESTS_DUE: STEP_TESTS,
+    PACKAGE_DUE: STEP_PACKAGE,
+}
+# What returns a submission in preparation to development: the reviewed
+# series cannot be put on the upstream branch, its tests fail there, or the
+# branch no longer holds it.
+SUBMISSION_NEEDS_REPAIR = (
+    "the reviewed series does not rebuild to the reviewed head, the lease on the upstream branch conflicts, a blocking CI failure on the clean "
+    "head, or the upstream branch of the fork does not resolve to the clean head")
+
+
+def submission_step(record: dict) -> str:
+    """The first step of `handoff.preparing` that is not done for
+    ``record``: the rewrite, the upstream branch, the tests on the clean
+    head, or the package."""
+    if not record.get("submission_rewrite_id"):
+        return STEP_REWRITE
+    if not record.get("clean_head_sha"):
+        return STEP_UPSTREAM_BRANCH
+    if not record.get("clean_head_ci_evidence_id"):
+        return STEP_TESTS
+    return STEP_PACKAGE
+
+
+def in_submission_step(record: dict, step: str) -> bool:
+    """Whether ``record`` is in `handoff.preparing` at ``step``."""
+    return f"{record.get('phase')}.{record.get('activity')}" == SUBMISSION_PREPARING \
+        and submission_step(record) == step
+
+
 # A task that carries feedback is never answered by a CI rerun.
 TASK_WITHOUT_FEEDBACK = "the task carries no feedback"
 # Passing CI nominates a head only without pending feedback; with pending
@@ -953,8 +1045,8 @@ _EXHAUST_INTERRUPTED_RERUNS = Transition(
     _E(sets=("pending_human_action=ci_interrupted", f"{PENDING_COUNTER}=interrupted_reruns"),
        clears=("ci_rerun",)),
     exhausts=("interrupted_reruns",))
-_LEAVE_HANDOFF = ("clean_head_sha", "clean_head_ci_since", "clean_head_ci_dispatch", "ci_rerun",
-                  "submission_rewrite_id",
+_LEAVE_HANDOFF = ("clean_head_sha", "clean_head_ci_since", "clean_head_ci_dispatch",
+                  "clean_head_ci_evidence_id", "ci_rerun", "submission_rewrite_id",
                   "handoff_request", "pending_human_action")
 # The effect of a return to development with no CI verdict: the recorded CI
 # evidence is kept. A return for a CI failure also records its evidence.
@@ -990,6 +1082,14 @@ def _replace_effects(t: Transition, **changes) -> Transition:
     from dataclasses import replace
 
     return replace(t, effects=replace(t.effects, **changes))
+
+
+def _in_step(step: str, t: Transition) -> Transition:
+    """The shared transition ``t`` as a row of `handoff.preparing`, guarded
+    by its step."""
+    from dataclasses import replace
+
+    return replace(t, guard=(step, *t.guard))
 
 
 def _resume_restarting(*budgets: str) -> Effects:
@@ -1377,11 +1477,12 @@ LIFECYCLE: dict[str, State] = {
     "handoff.awaiting_submission": State(
         "gate", False, False, "Required CI passed on the exact head; a human may request upstream submission.",
         transitions={
-            ("submit_upstream", "handoff.review_due"): Transition(
+            ("submit_upstream", "handoff.preparing"): Transition(
                 _C, "/upstreaming submit-upstream", (EXACT_REVISION, "exact candidate head", NOT_PAUSED),
                 _E(sets=("handoff_approval",), clears=("pending_human_action",)),
                 description="The only submission command; it authorizes the submission rewrite and its review, and the whole deterministic handoff "
-                            "preparation. The development development branch and the development PR are never changed for the submission."),
+                            "preparation, which starts at the rewrite: no step of an earlier submission is recorded here. The development "
+                            "branch and the development PR are never changed for the submission."),
             ("return_for_repair", "development.fix_needed"): Transition(
                 _O, None, (CANDIDATE_FAILED,), _E(revision="bump", sets=("last_ci_evidence_id",), clears=_LEAVE_HANDOFF),
                 description="Only a CI failure takes this row; the evidence of the failure is recorded. An actionable review without a failure takes "
@@ -1402,15 +1503,19 @@ LIFECYCLE: dict[str, State] = {
                 _E(revision="bump", sets=("fork.head_sha", RERUNS), clears=("last_ci_evidence_id", "handoff_request", "pending_human_action"))),
             ("refresh_planning", "queued.idle"): _REFRESH,
         }),
-    "handoff.review_due": State(
-        "auto_wait", True, False, "The submission rewrite is due; the controller allocates a rewrite task when a worker slot is free.",
+    "handoff.preparing": State(
+        "auto_wait", True, True,
+        "Everything automatic between the submission command and the package: the rewrite task, the upstream branch, the tests on the clean head, "
+        "and the submission comment. The record holds which step is done (`submission_rewrite_id`, `clean_head_sha`, "
+        "`clean_head_ci_evidence_id`), and on each pass the controller does the first step that is not done. The upstream branch is the only "
+        "branch written here, by the controller, never while an upstream PR is open from it; the development branch is not changed.",
         transitions={
-            ("request_submission_rewrite", "handoff.agent_running"): Transition(
+            ("request_submission_rewrite", SELF): Transition(
                 _K, None,
-                ("worker slot free", TASK_TOTAL_REMAINS, NOT_PAUSED,
+                (REWRITE_DUE, "worker slot free", TASK_TOTAL_REMAINS, NOT_PAUSED,
                  UPSTREAM_BOUND),
                 _E(task="allocate"), ("task_total",),
-                "The uncredentialed rewrite task reads the plan's contribution guidelines and "
+                "Step 1. The uncredentialed rewrite task reads the plan's contribution guidelines and "
                 "the non-debug commits of the approved development series. It reshapes the "
                 "commit messages (squashing only where the project's contributing "
                 "instructions or reviewers require it, never splitting into trees the approved "
@@ -1420,45 +1525,34 @@ LIFECYCLE: dict[str, State] = {
                 "description after the project's pull request template and contributing "
                 "instructions."),
             ("exhaust_task_total", "handoff.waiting_human"): Transition(
-                _K, None, (TASK_TOTAL_EXHAUSTED,), _E(sets=("pending_human_action=task_budget_exhausted", f"{PENDING_COUNTER}=task_total")),
+                _K, None, (REWRITE_DUE, TASK_TOTAL_EXHAUSTED),
+                _E(sets=("pending_human_action=task_budget_exhausted", f"{PENDING_COUNTER}=task_total")),
                 exhausts=("task_total",)),
-        }),
-    "handoff.agent_running": State(
-        "running", False, False,
-        "A submission rewrite task is requested or running; its Result is the rewritten series, title, and description, or the reasons the series "
-        "cannot be shaped without a code change.",
-        transitions={
-            ("exhaust_recovery", "handoff.waiting_human"): _EXHAUST_TASK_RECOVERY,
-            ("allocate_task_retry", SELF): _ALLOCATE_TASK_RETRY,
-            ("reallocate_after_pipeline_failure", SELF): _REALLOCATE_AFTER_PIPELINE_FAILURE,
-            ("accept_submission_rewrite", "handoff.building_upstream_branch"): Transition(
-                _R, None, (REWRITE_PASSED,), _E(task="clear", sets=("submission_rewrite_id",)),
+            ("exhaust_recovery", "handoff.waiting_human"): _in_step(REWRITE_REQUESTED, _EXHAUST_TASK_RECOVERY),
+            ("allocate_task_retry", SELF): _in_step(REWRITE_REQUESTED, _ALLOCATE_TASK_RETRY),
+            ("reallocate_after_pipeline_failure", SELF): _in_step(REWRITE_REQUESTED, _REALLOCATE_AFTER_PIPELINE_FAILURE),
+            ("accept_submission_rewrite", SELF): Transition(
+                _R, None, (REWRITE_REQUESTED, REWRITE_PASSED), _E(task="clear", sets=("submission_rewrite_id",)),
                 description="The trusted deterministic check before the Result is folded rebuilds the rewritten series on the frozen base and "
                             "requires the tree of the approved series without its debug commits, the upstream-facing validation of every commit, "
                             "attribution trailers of the App or of the approved commits, the plan's measurable commit rules, and every required "
                             "section of the pull request template in the description. The worker reviewed the series and text in its own run (the "
                             "review loop), and its report names no P0 finding left open. Nothing is posted. The rewrite evidence records the series, "
                             "title, description and the artifact that holds the series, which the build of the upstream branch writes. The report of "
-                            "the task is stored as `worker_report` evidence."),
+                            "the task is stored as `worker_report` evidence. The accepted rewrite makes the upstream branch due."),
             ("reject_submission_rewrite", "development.fix_needed"): Transition(
-                _R, None, (REWRITE_FAILED,), _E(revision="bump", task="clear", sets=("pending_feedback_evidence_ids",), clears=_LEAVE_HANDOFF),
+                _R, None, (REWRITE_REQUESTED, REWRITE_FAILED),
+                _E(revision="bump", task="clear", sets=("pending_feedback_evidence_ids",), clears=_LEAVE_HANDOFF),
                 description="The reasons are recorded as rewrite evidence and are the pending feedback of the next development task: a P0 finding "
                             "its review loop left open is one reason. Nothing is posted and the upstream branch is not written. The worker's report "
                             "is kept for the history of the later tasks."),
-        }),
-    "handoff.building_upstream_branch": State(
-        "running", False, True,
-        "The controller creates the upstream branch, or replaces it under an exact-head "
-        "lease, from the reviewed series, and reads it back. It is never written while an upstream PR is open "
-        "from it, and the development branch is not changed.",
-        transitions={
-            ("confirm_clean_head", "handoff.waiting_ci"): Transition(
+            ("confirm_clean_head", SELF): Transition(
                 _K, None,
-                ("the lease write and ref readback match the reviewed series",),
+                (UPSTREAM_BRANCH_DUE, "the lease write and ref readback match the reviewed series"),
                 _E(sets=("clean_head_sha", "clean_head_ci_since", "clean_head_ci_dispatch",
                          RERUNS),
                    clears=("budget.github_calls",)),
-                description="The controller rebuilds the reviewed series from the artifact of "
+                description="Step 2. The controller rebuilds the reviewed series from the artifact of "
                             "the rewrite and checks it with no credential, then reads the "
                             "upstream branch. A branch that already holds the rebuilt head is "
                             "recorded and nothing is written; otherwise the controller pushes "
@@ -1470,111 +1564,89 @@ LIFECYCLE: dict[str, State] = {
                             "dispatched, unless a run already exists for the head, and reads "
                             "the run back by head; the outcome is recorded as "
                             "`clean_head_ci_dispatch`. A failed call takes no row and is "
-                            "counted in `github_calls`; the next pass reads again."),
-            ("return_for_repair", "development.fix_needed"): Transition(
-                _K, None,
-                ("the reviewed series does not rebuild to the reviewed head, or the lease on "
-                 "the upstream branch conflicts",),
-                _RETURN_FOR_REPAIR),
+                            "counted in `github_calls`; the next pass reads again. The recorded "
+                            "clean head makes its tests due."),
             ("require_branch_intervention", "handoff.waiting_human"): Transition(
                 _K, None,
-                (("a pull request is open from the upstream branch (upstream or in the fork), the development branch is "
-                 "missing, or the record's development branch is not `riscv64-dev`"),),
+                (UPSTREAM_BRANCH_DUE,
+                 ("a pull request is open from the upstream branch (upstream or in the fork), the development branch is "
+                  "missing, or the record's development branch is not `riscv64-dev`")),
                 _E(sets=("pending_human_action=upstream_branch_blocked",)),
                 description="The upstream branch is left as it is and the reason is recorded: a human closes the pull request, restores the "
                             "development branch, or decides otherwise, then resumes."),
-            ("expire_submission_rewrite", "handoff.review_due"): Transition(
-                _K, None, (REWRITE_EXPIRED,),
+            ("expire_submission_rewrite", SELF): Transition(
+                _K, None, (UPSTREAM_BRANCH_DUE, REWRITE_EXPIRED),
                 _E(clears=("submission_rewrite_id",)),
-                description="The series the upstream branch would be built from is no longer available: a "
-                            "fresh rewrite is due, also after a long human wait that resumed to "
-                            "this step."),
+                description="The series the upstream branch would be built from is no longer available. The accepted rewrite is cleared, which "
+                            "makes the rewrite due again, also after a long human wait that resumed to this step."),
             ("exhaust_upstream_branch_retries", "handoff.waiting_human"): Transition(
                 _K, None,
-                ("github_calls exhausted",),
+                (UPSTREAM_BRANCH_DUE, "github_calls exhausted"),
                 _E(sets=("pending_human_action=upstream_branch_failed",
                         f"{PENDING_COUNTER}=github_calls")), exhausts=("github_calls",)),
-        }),
-    "handoff.waiting_ci": State(
-        "auto_wait", False, False, "Required CI runs on the clean head of the upstream branch.",
-        transitions={
-            ("accept_clean_head_ci", "handoff.preparing_submission"): Transition(
-                _O, None, (CLEAN_HEAD_CI_PASSED,), _E(sets=("last_ci_evidence_id",)),
-                description="CI is a function of the tree: when the reviewed series has the tree of the candidate head (the approved series had no "
-                            "debug commit), the CI evidence of the candidate head is CI on the clean head."),
+            ("accept_clean_head_ci", SELF): Transition(
+                _O, None, (CLEAN_HEAD_TESTS_DUE, CLEAN_HEAD_CI_PASSED), _E(sets=("last_ci_evidence_id", "clean_head_ci_evidence_id")),
+                description="Step 3. CI is a function of the tree: when the reviewed series has the tree of the candidate head (the approved "
+                            "series had no debug commit), the CI evidence of the candidate head is CI on the clean head. The recorded evidence "
+                            "makes the package due."),
             ("rerun_interrupted_ci", SELF): Transition(
-                _RERUN_INTERRUPTED_CI.trigger, _RERUN_INTERRUPTED_CI.command, _RERUN_INTERRUPTED_CI.guard, _E(sets=("ci_rerun", "clean_head_ci_since")),
+                _RERUN_INTERRUPTED_CI.trigger, _RERUN_INTERRUPTED_CI.command, (CLEAN_HEAD_TESTS_DUE, *_RERUN_INTERRUPTED_CI.guard),
+                _E(sets=("ci_rerun", "clean_head_ci_since")),
                 charges=_RERUN_INTERRUPTED_CI.charges,
                 description=_RERUN_INTERRUPTED_CI.description + " The bounded wait for CI on the clean head starts again, since CI was started "
                                                                 "again."),
-            ("exhaust_interrupted_reruns", "handoff.waiting_human"): _EXHAUST_INTERRUPTED_RERUNS,
-            ("return_for_repair", "development.fix_needed"): Transition(
-                _O, None, ("a blocking CI failure on the clean head, or the observed upstream branch head differs from the clean head",),
-                _E(revision="bump", sets=("last_ci_evidence_id",), clears=_LEAVE_HANDOFF),
-                description="A blocking failure records the failing evidence of the clean head as `last_ci_evidence_id`, so the repair requested in "
-                            "`development.fix_needed` names the failing job and charges its cluster. An upstream branch head that is not the clean "
-                            "head has no CI verdict: the recorded evidence of the candidate head is kept."),
+            ("exhaust_interrupted_reruns", "handoff.waiting_human"): _in_step(CLEAN_HEAD_TESTS_DUE, _EXHAUST_INTERRUPTED_RERUNS),
             ("require_clean_head_ci", "handoff.waiting_human"): Transition(
-                _O, None, (CLEAN_HEAD_CI_MISSING,), _E(sets=("pending_human_action=clean_head_ci_missing",)),
+                _O, None, (CLEAN_HEAD_TESTS_DUE, CLEAN_HEAD_CI_MISSING), _E(sets=("pending_human_action=clean_head_ci_missing",)),
                 description="The pending action names the missing CI on the clean head; a human runs it (or makes it runnable) and resumes, which "
                             "observes CI on the clean head again."),
-        }),
-    "handoff.preparing_submission": State(
-        "running", False, False,
-        "The controller posts the submission package (title, body, prefilled compare link) to "
-        "the tracking issue. It is posted only while the upstream branch still resolves to the clean head.",
-        transitions={
             ("confirm_submission_package", "handoff.waiting_upstream_pr"): Transition(
                 _K, None,
-                ("the package comment is read back",),
+                (PACKAGE_DUE, "the package comment is read back"),
                 _E(sets=("pending_human_action=open_upstream_pr", "handoff_request"),
                    clears=("budget.github_calls",)),
-                description="The controller reads the upstream branch and the comments of the "
+                description="Step 4. The controller reads the upstream branch and the comments of the "
                             "tracking issue. A comment that carries the marker of this package "
                             "(contribution, revision, clean head) is recorded and nothing is "
-                            "posted; otherwise the controller posts the package and reads the "
+                            "posted; otherwise the controller posts the package (title, body, "
+                            "prefilled compare link) and reads the "
                             "comment back. This row is taken only on that read-back, and "
                             "records the comment in `handoff_request`. A failed call takes no "
                             "row and is counted in `github_calls`; the next pass reads again, "
                             "so the package is never posted twice."),
-            ("return_for_repair", "development.fix_needed"): Transition(
-                _K, None,
-                (CLEAN_HEAD_MOVED,),
-                _RETURN_FOR_REPAIR,
-                description="The package is not posted: the controller read the upstream "
-                            "branch moved, deleted, or renamed. The recorded CI evidence is kept, and nothing is written to "
-                            "the upstream branch."),
             ("exhaust_comment_retries", "handoff.waiting_human"): Transition(
                 _K, None,
-                ("github_calls exhausted",),
+                (PACKAGE_DUE, "github_calls exhausted"),
                 _E(sets=("pending_human_action=submission_comment_failed",
                         f"{PENDING_COUNTER}=github_calls")),
                 exhausts=("github_calls",)),
+            ("return_for_repair", "development.fix_needed"): Transition(
+                _O, None, (REWRITE_ACCEPTED, SUBMISSION_NEEDS_REPAIR),
+                _E(revision="bump", sets=("last_ci_evidence_id",), clears=_LEAVE_HANDOFF),
+                description="Taken by whichever step finds it: the build of the upstream branch whose reviewed series does not rebuild or whose "
+                            "lease conflicts, the tests of the clean head, or the package that finds the upstream branch moved, deleted, or "
+                            "renamed. Nothing more is written to the upstream branch and no package is posted. A blocking CI failure records the "
+                            "failing evidence of the clean head as `last_ci_evidence_id`, so the repair requested in `development.fix_needed` "
+                            "names the failing job and charges its cluster. Every other cause has no CI verdict: the recorded evidence of the "
+                            "candidate head is kept."),
         }),
     "handoff.waiting_human": State(
         "human_wait", False, False,
-        "A handoff step failed repeatedly or needs a human: the submission rewrite task, writing the upstream branch (also while an upstream PR is "
-        "open from it), CI on the clean head, or posting the submission package. A human corrects it and resumes; the resume returns to the step "
-        "named by `pending_human_action` and starts again the counter named in `pending_human_action.counter`.",
+        "A step of `handoff.preparing` failed repeatedly or needs a human: the submission rewrite task, writing the upstream branch (also while "
+        "an upstream PR is open from it), CI on the clean head, or posting the submission package. A human corrects it and resumes. The resume "
+        "returns to `handoff.preparing`, where the step to do again follows from what the record holds, and starts again the counter named in "
+        "`pending_human_action.counter`.",
         transitions={
-            ("resume_submission_review", "handoff.review_due"): Transition(
-                _C, RESUME, (EXACT_REVISION, pending_is("task_budget_exhausted", "task_failed", BASE_BRANCH_UNAVAILABLE, UPSTREAM_UNAVAILABLE)),
-                _resume_restarting("task_total", "task_recovery", "source_reads"),
-                description="A fresh rewrite task is requested; it reviews its own series in its run. " + _RESTART_NOTE),
-            ("resume_upstream_branch", "handoff.building_upstream_branch"): Transition(
-                _C, RESUME,
-                (EXACT_REVISION, pending_is("upstream_branch_failed", "upstream_branch_blocked")),
-                _resume_restarting("github_calls")),
-            ("resume_ci", "handoff.waiting_ci"): Transition(
-                _C, RESUME, (EXACT_REVISION, pending_is("ci_interrupted", "clean_head_ci_missing")),
-                _E(revision="bump", sets=("clean_head_ci_since",), clears=("pending_human_action",), restarts=("interrupted_reruns",)),
-                description="CI on the clean head is observed again, and its bounded wait starts again. After `ci_interrupted` it also starts "
-                            "`interrupted_reruns` (`budget.reruns.interrupted`) again for the head; the first observation after it reruns the "
-                            "interrupted jobs through `rerun_interrupted_ci`, charging the restarted counter. `clean_head_ci_missing` names no "
-                            "counter, so nothing else starts again."),
-            ("resume_submission_preparation", "handoff.preparing_submission"): Transition(
-                _C, RESUME, (EXACT_REVISION, pending_is("submission_comment_failed")),
-                _resume_restarting("github_calls")),
+            ("resume_handoff", "handoff.preparing"): Transition(
+                _C, RESUME, (EXACT_REVISION,),
+                _E(revision="bump", sets=("clean_head_ci_since",), clears=("pending_human_action",),
+                   restarts=("task_total", "task_recovery", "source_reads", "github_calls", "interrupted_reruns")),
+                description="The one resume of the wait, whatever its pending action: the step that is not done is done again. After a failed "
+                            "or exhausted rewrite task a fresh one is requested, which reviews its own series in its run; after a failed or "
+                            "blocked upstream branch it is read and written again; after `ci_interrupted` or `clean_head_ci_missing` CI on the "
+                            "clean head is observed again, its bounded wait starts again (`clean_head_ci_since`, set when a clean head is "
+                            "recorded), and the first observation reruns interrupted jobs through `rerun_interrupted_ci`; after a failed "
+                            "package comment it is read and posted again. " + _RESTART_NOTE),
         }),
     "handoff.waiting_upstream_pr": State(
         "locked", False, False,
@@ -1600,8 +1672,9 @@ LIFECYCLE: dict[str, State] = {
             ("retract_submission", "development.fix_needed"): Transition(
                 _C, "/upstreaming retract-pr",
                 (EXACT_REVISION, "exact clean head"),
-                _E(revision="bump", clears=("pending_human_action", "handoff_request", "handoff_approval")),
-                description="Stops reminders and unlocks branch work. The upstream branch is left as it is; the next `submit_upstream` replaces it."),
+                _E(revision="bump", clears=(*_LEAVE_HANDOFF, "handoff_approval")),
+                description="Stops reminders and unlocks branch work. The upstream branch is left as it is; the next `submit_upstream` replaces it, "
+                            "starting at a fresh rewrite: the steps recorded for this submission are cleared."),
             ("refresh_planning", "queued.idle"): Transition(
                 _C, REFRESH,
                 (EXACT_REVISION, "exact clean head"),
@@ -1980,9 +2053,10 @@ RULES: dict[str, Rule] = {
                         "the upstream starts `source_reads` again."),
         "every state in which the controller needs the upstream base branch: "
         "`queued.idle`, `queued.provisioning`, `planning.idle`, `development.fix_needed`, "
-        "`handoff.review_due` and `upstream_review.fix_needed`",
+        "and `upstream_review.fix_needed`; `handoff.preparing` has the same row of its own, "
+        "guarded by the step in which the rewrite task is due",
         states=("queued.idle", "queued.provisioning", "planning.idle", "development.fix_needed",
-                "handoff.review_due", "upstream_review.fix_needed")),
+                "upstream_review.fix_needed")),
     "withdraw_deleted_issue": Rule(
         "closed.idle",
         Transition(
@@ -2040,15 +2114,28 @@ def expand_rules() -> None:
 # the fork provisioning is due), each with the human wait it leads to when
 # the base branch is unavailable: the wait of its phase, and for a request
 # before planning, the wait of its phase, whose resume returns to
-# `queued.idle`.
+# `queued.idle`. `handoff.preparing` needs the base branch only while its
+# rewrite task is due: its rows carry that step guard (`REWRITE_DUE`).
 BASE_BRANCH_WAITS = {
     "queued.idle": "queued.waiting_human",
     "queued.provisioning": "queued.waiting_human",
     "planning.idle": "planning.waiting_human",
     "development.fix_needed": "development.waiting_human",
-    "handoff.review_due": "handoff.waiting_human",
+    SUBMISSION_PREPARING: "handoff.waiting_human",
     "upstream_review.fix_needed": "upstream_review.waiting_human",
 }
+
+
+def needs_base_branch(record: dict) -> bool:
+    """Whether the controller needs the upstream base branch for ``record``
+    now: a task or the fork provisioning is due (``BASE_BRANCH_WAITS``)."""
+    state = f"{record.get('phase')}.{record.get('activity')}"
+    if state == SUBMISSION_PREPARING:
+        return submission_step(record) == STEP_REWRITE and not record.get("active_task")
+    return state in BASE_BRANCH_WAITS
+
+
+
 _UNAVAILABLE_NOTE = "While the contribution waits, the upstream is read again only once an authorized resume is posted."
 _REQUIRE_BASE_BRANCH = Transition(
     _O, None, (BASE_BRANCH_GONE, NOT_PAUSED),
@@ -2092,11 +2179,17 @@ _REQUIRE_RENAMED_UPSTREAM = Transition(
                 "the wait. A repository that moved is a new request: the contribution is "
                 "parked, then abandoned.")
 for _state, _wait in BASE_BRANCH_WAITS.items():
-    LIFECYCLE[_state].transitions[("require_base_branch", _wait)] = _REQUIRE_BASE_BRANCH
-    LIFECYCLE[_state].transitions[("exhaust_source_reads", _wait)] = _EXHAUST_SOURCE_READS
-    LIFECYCLE[_state].transitions[("require_upstream_access", _wait)] = _REQUIRE_UPSTREAM_ACCESS
-    LIFECYCLE[_state].transitions[("require_renamed_upstream", _wait)] = \
-        _REQUIRE_RENAMED_UPSTREAM
+    _rows = {"require_base_branch": _REQUIRE_BASE_BRANCH,
+             "exhaust_source_reads": _EXHAUST_SOURCE_READS,
+             "require_upstream_access": _REQUIRE_UPSTREAM_ACCESS,
+             "require_renamed_upstream": _REQUIRE_RENAMED_UPSTREAM}
+    for _verb, _row in _rows.items():
+        LIFECYCLE[_state].transitions[(_verb, _wait)] = \
+            _in_step(REWRITE_DUE, _row) if _state == SUBMISSION_PREPARING else _row
+# The failed read within `source_reads`, where the rewrite task is due: the
+# row of the rule `record_source_unavailable`, guarded by its step.
+LIFECYCLE[SUBMISSION_PREPARING].transitions[("record_source_unavailable", SELF)] = _in_step(
+    REWRITE_DUE, RULES["record_source_unavailable"].transition)
 
 # The wait that failed reads caused ends once the upstream is read again: the
 # same transition as the resume a human would post, taken by the controller.
@@ -2105,7 +2198,7 @@ UPSTREAM_READ_RESUMES = {
     "planning.waiting_human": "planning.idle",
     "queued.waiting_human": "queued.idle",
     "development.waiting_human": "development.fix_needed",
-    "handoff.waiting_human": "handoff.review_due",
+    "handoff.waiting_human": SUBMISSION_PREPARING,
     "upstream_review.waiting_human": "upstream_review.fix_needed",
 }
 _RESUME_UPSTREAM_READ_DESCRIPTION = (
@@ -2190,11 +2283,9 @@ REQUIRES: dict[str, tuple[str, ...]] = {
     "development.waiting_ci": (*_DEV, "dev_pr", "no_pending"),
     "development.waiting_human": (*_DEV, "pending"),
     "handoff.awaiting_submission": (*_HANDOFF, "candidate", "pending"),
-    "handoff.review_due": (*_HANDOFF, "no_pending"),
-    "handoff.agent_running": (*_HANDOFF, "task", "no_pending", "not_paused"),
-    "handoff.building_upstream_branch": (*_HANDOFF, "no_pending"),
-    "handoff.waiting_ci": (*_HANDOFF, "no_pending"),
-    "handoff.preparing_submission": (*_HANDOFF, "no_pending"),
+    # The requested rewrite task is a guard of the rows that fold its Result
+    # (`REWRITE_REQUESTED`), not a requirement of the state.
+    "handoff.preparing": (*_HANDOFF, "no_pending"),
     "handoff.waiting_human": (*_HANDOFF, "pending"),
     "handoff.waiting_upstream_pr": (*_HANDOFF, "pending"),
     "upstream_review.waiting_ci": (*_DEV, "upstream_pr", "no_pending"),
@@ -2229,8 +2320,8 @@ FLAGS: dict[str, Flag] = {
         "`pause` accepts an optional reason; a pause set by the controller always records one: `pause_on_identity_change` names it in the table, and "
         "`pause_on_processing_error` records the error. Setting it clears the requested task and records `paused_at`; a Result that arrives after "
         "the stop is not folded. Phase, activity, evidence, and pending feedback are kept. The one exception: setting it in an `agent_running` state "
-        "leads to the state in which the task is due again, `planning.idle`, `development.fix_needed`, `handoff.review_due`, or "
-        "`upstream_review.fix_needed`; In `handoff.awaiting_submission` and `handoff.waiting_upstream_pr`, `resume_pause` keeps the plan, candidate "
+        "leads to the state in which the task is due again, `planning.idle`, `development.fix_needed`, or `upstream_review.fix_needed`; "
+        "`handoff.preparing` is kept, since its cleared rewrite task is due again there. In `handoff.awaiting_submission` and `handoff.waiting_upstream_pr`, `resume_pause` keeps the plan, candidate "
         "head, clean head, `handoff_request`, and the posted package. `verify_upstream_pr` binds to the exact head only, so the revision bump does "
         "not invalidate the posted package; `submit_upstream` and `retract_submission` also name the exact revision, so after the bump they name the "
         "new revision with the same head, as the tracking-issue entries offer them. A row that ends the contribution (`closed.idle`, "
@@ -2267,7 +2358,6 @@ FLAGS: dict[str, Flag] = {
         {
             "planning.agent_running": "planning.idle",
             "development.agent_running": "development.fix_needed",
-            "handoff.agent_running": "handoff.review_due",
             "upstream_review.agent_running": "upstream_review.fix_needed",
         },
         {
@@ -2483,8 +2573,7 @@ class DiagramSection:
 _SIMPLIFIED_NODES = (
     "queued.idle", "queued.provisioning", "queued.waiting_human", "planning.idle", "planning.agent_running", "planning.waiting_human",
     "development.fix_needed", "development.agent_running", "development.waiting_ci", "development.waiting_human", "handoff.awaiting_submission",
-    "handoff.review_due", "handoff.agent_running", "handoff.building_upstream_branch", "handoff.waiting_ci", "handoff.preparing_submission",
-    "handoff.waiting_upstream_pr", "upstream_review.waiting_ci", "upstream_review.fix_needed", "upstream_review.agent_running",
+    "handoff.preparing", "handoff.waiting_upstream_pr", "upstream_review.waiting_ci", "upstream_review.fix_needed", "upstream_review.agent_running",
     "upstream_review.waiting_human", "release_wait.idle", "release_wait.waiting_human", "released.idle", "parked.idle", "closed.idle",
 )
 
@@ -2523,17 +2612,16 @@ DIAGRAM_SECTIONS: tuple[DiagramSection, ...] = (
                         ("development.waiting_ci", "nominate_for_handoff"),
                         ("development.waiting_ci", "return_for_feedback"),
                         ("handoff.awaiting_submission", "submit_upstream"),
-                        ("handoff.review_due", "request_submission_rewrite"),
-                        ("handoff.agent_running", "accept_submission_rewrite"),
-                        ("handoff.building_upstream_branch", "confirm_clean_head"),
-                        ("handoff.waiting_ci", "accept_clean_head_ci"),
-                        ("handoff.preparing_submission", "confirm_submission_package"),
+                        ("handoff.preparing", "request_submission_rewrite"),
+                        ("handoff.preparing", "accept_submission_rewrite"),
+                        ("handoff.preparing", "confirm_clean_head"),
+                        ("handoff.preparing", "accept_clean_head_ci"),
+                        ("handoff.preparing", "confirm_submission_package"),
                         ("handoff.waiting_upstream_pr", "verify_upstream_pr"),
                         ("handoff.awaiting_submission", "record_actionable_review"),
                         ("handoff.awaiting_submission", "record_explanation"),
-                        ("handoff.agent_running", "reject_submission_rewrite"),
-                        ("handoff.building_upstream_branch", "return_for_repair"),
-                        ("handoff.waiting_ci", "return_for_repair"),
+                        ("handoff.preparing", "reject_submission_rewrite"),
+                        ("handoff.preparing", "return_for_repair"),
                         ("handoff.waiting_upstream_pr", "retract_submission"),
                         ("upstream_review.waiting_ci", "record_upstream_ci_failure"),
                         ("upstream_review.waiting_ci", "record_actionable_review"),
@@ -2826,7 +2914,7 @@ DIAGRAM_SECTIONS: tuple[DiagramSection, ...] = (
             Diagram(
                 "Failure case 2: the upstream base branch is missing or cannot be read",
                 ("queued.idle", "queued.provisioning", "planning.idle", "planning.waiting_human", "queued.waiting_human", "development.fix_needed",
-                 "development.waiting_human", "handoff.review_due", "handoff.waiting_human", "upstream_review.fix_needed",
+                 "development.waiting_human", "handoff.preparing", "handoff.waiting_human", "upstream_review.fix_needed",
                  "upstream_review.waiting_human"),
                 (("queued.idle", "require_base_branch"),
                  ("queued.idle", "exhaust_source_reads"),
@@ -2839,9 +2927,10 @@ DIAGRAM_SECTIONS: tuple[DiagramSection, ...] = (
                  ("development.fix_needed", "require_base_branch"),
                  ("development.fix_needed", "exhaust_source_reads"),
                  ("development.waiting_human", "resume_development"),
-                 ("handoff.review_due", "require_base_branch"),
-                 ("handoff.review_due", "exhaust_source_reads"),
-                 ("handoff.waiting_human", "resume_submission_review"),
+                 ("handoff.preparing", "record_source_unavailable"),
+                 ("handoff.preparing", "require_base_branch"),
+                 ("handoff.preparing", "exhaust_source_reads"),
+                 ("handoff.waiting_human", "resume_handoff"),
                  ("upstream_review.fix_needed", "require_base_branch"),
                  ("upstream_review.fix_needed", "exhaust_source_reads"),
                  ("upstream_review.waiting_human", "resume_upstream_revision"),
@@ -2862,7 +2951,7 @@ DIAGRAM_SECTIONS: tuple[DiagramSection, ...] = (
             Diagram(
                 "Failure case 3: the upstream repository cannot be read",
                 ("queued.idle", "queued.provisioning", "planning.idle", "planning.waiting_human", "queued.waiting_human", "development.fix_needed",
-                 "development.waiting_human", "handoff.review_due", "handoff.waiting_human", "upstream_review.fix_needed",
+                 "development.waiting_human", "handoff.preparing", "handoff.waiting_human", "upstream_review.fix_needed",
                  "upstream_review.waiting_human"),
                 (("queued.idle", "require_upstream_access"),
                  ("queued.idle", "require_renamed_upstream"),
@@ -2881,9 +2970,9 @@ DIAGRAM_SECTIONS: tuple[DiagramSection, ...] = (
                  ("development.waiting_human", "resume_development"),
                  ("development.waiting_human", "resume_upstream_read"),
                  ("development.waiting_human", "require_base_branch"),
-                 ("handoff.review_due", "require_upstream_access"),
-                 ("handoff.review_due", "require_renamed_upstream"),
-                 ("handoff.waiting_human", "resume_submission_review"),
+                 ("handoff.preparing", "require_upstream_access"),
+                 ("handoff.preparing", "require_renamed_upstream"),
+                 ("handoff.waiting_human", "resume_handoff"),
                  ("handoff.waiting_human", "resume_upstream_read"),
                  ("handoff.waiting_human", "require_base_branch"),
                  ("upstream_review.fix_needed", "require_upstream_access"),
@@ -2926,17 +3015,16 @@ DIAGRAM_SECTIONS: tuple[DiagramSection, ...] = (
             Diagram(
                 "Success case 1: one command rewrites and reviews the series, builds the upstream branch, and publishes a prefilled PR package that "
                 "a human submits",
-                ("development.waiting_ci", "handoff.awaiting_submission", "handoff.review_due", "handoff.agent_running",
-                 "handoff.building_upstream_branch", "handoff.waiting_ci", "handoff.preparing_submission", "handoff.waiting_upstream_pr",
+                ("development.waiting_ci", "handoff.awaiting_submission", "handoff.preparing", "handoff.waiting_upstream_pr",
                  "upstream_review.waiting_ci"),
                 (("development.waiting_ci", "nominate_for_handoff"),
                  ("handoff.awaiting_submission", "record_reminder"),
                  ("handoff.awaiting_submission", "submit_upstream"),
-                 ("handoff.review_due", "request_submission_rewrite"),
-                 ("handoff.agent_running", "accept_submission_rewrite"),
-                 ("handoff.building_upstream_branch", "confirm_clean_head"),
-                 ("handoff.waiting_ci", "accept_clean_head_ci"),
-                 ("handoff.preparing_submission", "confirm_submission_package"),
+                 ("handoff.preparing", "request_submission_rewrite"),
+                 ("handoff.preparing", "accept_submission_rewrite"),
+                 ("handoff.preparing", "confirm_clean_head"),
+                 ("handoff.preparing", "accept_clean_head_ci"),
+                 ("handoff.preparing", "confirm_submission_package"),
                  ("handoff.waiting_upstream_pr", "record_reminder"),
                  ("handoff.waiting_upstream_pr", "verify_upstream_pr")),
                 text="`submit-upstream` is the only submission command. The rewrite task reads the plan's contribution guidelines and the non-debug "
@@ -2951,24 +3039,21 @@ DIAGRAM_SECTIONS: tuple[DiagramSection, ...] = (
                      "are reminded."),
             Diagram(
                 "Failure case 1: pre-submission changes versus the locked upstream-PR wait",
-                ("handoff.awaiting_submission", "handoff.review_due", "handoff.agent_running", "handoff.building_upstream_branch",
-                 "handoff.waiting_ci", "handoff.preparing_submission", "handoff.waiting_upstream_pr", "development.fix_needed",
+                ("handoff.awaiting_submission", "handoff.preparing", "handoff.waiting_upstream_pr", "development.fix_needed",
                  "development.waiting_ci", "queued.idle"),
                 (("handoff.awaiting_submission", "submit_upstream"),
-                 ("handoff.review_due", "request_submission_rewrite"),
-                 ("handoff.agent_running", "accept_submission_rewrite"),
-                 ("handoff.building_upstream_branch", "confirm_clean_head"),
-                 ("handoff.waiting_ci", "rerun_interrupted_ci"),
+                 ("handoff.preparing", "request_submission_rewrite"),
+                 ("handoff.preparing", "accept_submission_rewrite"),
+                 ("handoff.preparing", "confirm_clean_head"),
+                 ("handoff.preparing", "rerun_interrupted_ci"),
                  ("handoff.awaiting_submission", "return_for_repair"),
                  ("handoff.awaiting_submission", "record_actionable_review"),
                  ("development.fix_needed", "record_actionable_review"),
                  ("handoff.awaiting_submission", "record_explanation"),
                  ("handoff.awaiting_submission", "record_head_change"),
-                 ("handoff.agent_running", "reject_submission_rewrite"),
-                 ("handoff.building_upstream_branch", "return_for_repair"),
-                 ("handoff.waiting_ci", "return_for_repair"),
-                 ("handoff.waiting_ci", "accept_clean_head_ci"),
-                 ("handoff.preparing_submission", "return_for_repair"),
+                 ("handoff.preparing", "reject_submission_rewrite"),
+                 ("handoff.preparing", "return_for_repair"),
+                 ("handoff.preparing", "accept_clean_head_ci"),
                  ("handoff.awaiting_submission", "refresh_planning"),
                  ("handoff.waiting_upstream_pr", "record_audit_observation"),
                  ("handoff.waiting_upstream_pr", "retract_submission"),
@@ -2986,28 +3071,24 @@ DIAGRAM_SECTIONS: tuple[DiagramSection, ...] = (
                      "`retract_submission`, and `refresh_planning` leave it, and none of them changes the upstream branch."),
             Diagram(
                 "Failure case 2: a handoff step fails repeatedly or needs a human",
-                ("handoff.review_due", "handoff.agent_running", "handoff.building_upstream_branch", "handoff.waiting_ci",
-                 "handoff.preparing_submission", "handoff.waiting_human", "handoff.waiting_upstream_pr"),
-                (("handoff.review_due", "exhaust_task_total"),
-                 ("handoff.agent_running", "exhaust_recovery"),
-                 ("handoff.agent_running", "allocate_task_retry"),
-                 ("handoff.agent_running", "reallocate_after_pipeline_failure"),
-                 ("handoff.waiting_human", "resume_submission_review"),
-                 ("handoff.review_due", "request_submission_rewrite"),
-                 ("handoff.agent_running", "accept_submission_rewrite"),
-                 ("handoff.building_upstream_branch", "expire_submission_rewrite"),
-                 ("handoff.building_upstream_branch", "exhaust_upstream_branch_retries"),
-                 ("handoff.building_upstream_branch", "require_branch_intervention"),
-                 ("handoff.waiting_human", "resume_upstream_branch"),
-                 ("handoff.building_upstream_branch", "confirm_clean_head"),
-                 ("handoff.waiting_ci", "exhaust_interrupted_reruns"),
-                 ("handoff.waiting_human", "resume_ci"),
-                 ("handoff.waiting_ci", "require_clean_head_ci"),
-                 ("handoff.waiting_ci", "accept_clean_head_ci"),
-                 ("handoff.preparing_submission", "exhaust_comment_retries"),
-                 ("handoff.waiting_human", "resume_submission_preparation"),
-                 ("handoff.preparing_submission", "confirm_submission_package")),
-                start="handoff.review_due",
+                ("handoff.preparing", "handoff.waiting_human", "handoff.waiting_upstream_pr"),
+                (("handoff.preparing", "exhaust_task_total"),
+                 ("handoff.preparing", "exhaust_recovery"),
+                 ("handoff.preparing", "allocate_task_retry"),
+                 ("handoff.preparing", "reallocate_after_pipeline_failure"),
+                 ("handoff.waiting_human", "resume_handoff"),
+                 ("handoff.preparing", "request_submission_rewrite"),
+                 ("handoff.preparing", "accept_submission_rewrite"),
+                 ("handoff.preparing", "expire_submission_rewrite"),
+                 ("handoff.preparing", "exhaust_upstream_branch_retries"),
+                 ("handoff.preparing", "require_branch_intervention"),
+                 ("handoff.preparing", "confirm_clean_head"),
+                 ("handoff.preparing", "exhaust_interrupted_reruns"),
+                 ("handoff.preparing", "require_clean_head_ci"),
+                 ("handoff.preparing", "accept_clean_head_ci"),
+                 ("handoff.preparing", "exhaust_comment_retries"),
+                 ("handoff.preparing", "confirm_submission_package")),
+                start="handoff.preparing",
                 text="The rewrite task, the lease write of the upstream branch, the reruns of "
                      "interrupted CI, and the package are each tried again within their budget "
                      "(a failed call of the controller takes no row and is counted in "
@@ -3015,8 +3096,9 @@ DIAGRAM_SECTIONS: tuple[DiagramSection, ...] = (
                      "wait for a human in the one `handoff.waiting_human`; a pull request that "
                      "is open from the upstream branch, or a missing development branch, waits there at once. "
                      "A rewritten series whose artifact expires before the upstream branch is built "
-                     "leads back to a fresh rewrite, never to an endless wait. `pending_human_action` names the step, and "
-                     "exactly one of the five resume verbs applies: it returns to that step. CI that "
+                     "leads back to a fresh rewrite, never to an endless wait. `pending_human_action` names the cause, and "
+                     "the one resume, `resume_handoff`, returns to `handoff.preparing`, where the step to do again "
+                     "follows from what the record holds. CI that "
                      "never runs on the clean head of the upstream branch waits there too, after a bounded "
                      "wait. "
                      "Recovery does not need another `submit-upstream`."),
@@ -3146,20 +3228,28 @@ LOCKED_EXITS = {"handoff.waiting_upstream_pr": ("verify_upstream_pr", "retract_s
                                                 "withdraw_deleted_issue")}
 # Phases from which only a command may end the generation.
 NO_AUTOMATIC_PARK = ("upstream_review",)
-# The steps every submission passes, in order, from the gate to the locked
-# upstream-PR wait: the rewrite task is due and runs (it reviews its own
-# series), the upstream branch is built from its series, CI runs on its head, and the
-# package is posted. The one state that writes the fork in the handoff phase
-# writes the upstream branch; the rewrite's Result leaves for that state, or returns to
-# development with the reasons as pending feedback.
+# Every submission passes, from the gate to the locked upstream-PR wait, the
+# one state `handoff.preparing`, whose steps are ordered by what the record
+# holds (``submission_step``): the rewrite task is due and runs (it reviews
+# its own series), the upstream branch is built from its series, CI runs on
+# its head, and the package is posted. It is the one state of the handoff
+# phase that writes the fork: the controller writes the upstream branch
+# there. The rewrite's Result keeps the state, or returns to development
+# with the reasons as pending feedback.
 SUBMISSION_GATE = "handoff.awaiting_submission"
-SUBMISSION_STEPS = ("handoff.review_due", "handoff.agent_running",
-                    "handoff.building_upstream_branch", "handoff.waiting_ci",
-                    "handoff.preparing_submission", "handoff.waiting_upstream_pr")
-# The rewrite task, and where a Result of it that passes leads.
-SUBMISSION_REWRITE = "handoff.agent_running"
-SUBMISSION_TASK = {SUBMISSION_REWRITE: "handoff.building_upstream_branch"}
-UPSTREAM_BRANCH_WRITER = "handoff.building_upstream_branch"
+SUBMISSION_STEPS = (SUBMISSION_PREPARING, "handoff.waiting_upstream_pr")
+# The state of the rewrite task, and where a Result of it that passes leads.
+SUBMISSION_REWRITE = SUBMISSION_PREPARING
+SUBMISSION_TASK = {SUBMISSION_REWRITE: SUBMISSION_PREPARING}
+UPSTREAM_BRANCH_WRITER = SUBMISSION_PREPARING
+# The row of each step that records it done, in the order of the steps, and
+# the field (or the state) that records it.
+SUBMISSION_STEP_ROWS = (
+    ("accept_submission_rewrite", "submission_rewrite_id"),
+    ("confirm_clean_head", "clean_head_sha"),
+    ("accept_clean_head_ci", "clean_head_ci_evidence_id"),
+    ("confirm_submission_package", "handoff_request"),
+)
 # The one resume that clears pending feedback: a human answered it.
 FEEDBACK_ANSWERED_BY = ("resume_upstream_review",)
 
@@ -3413,8 +3503,11 @@ def stop_transitions():
 
 
 def _is_patch_task(edge: Edge) -> bool:
-    """Whether ``edge`` allocates a task that writes the fork."""
-    return edge.transition.effects.task == "allocate" and LIFECYCLE[edge.source].writes
+    """Whether ``edge`` allocates a task that writes the fork. The rewrite
+    task of `handoff.preparing` writes nothing: the controller writes the
+    upstream branch there."""
+    return edge.transition.effects.task == "allocate" and LIFECYCLE[edge.source].writes \
+        and edge.source != SUBMISSION_PREPARING
 
 
 def _check_feedback(problems: list[str]) -> None:
@@ -3536,7 +3629,10 @@ def _check_settled_rows(problems: list[str]) -> None:
                             "last_ci_evidence_id")
         if state == gate and not set(_LEAVE_HANDOFF) <= set(t.effects.clears):
             problems.append(f"{where}: leaving the gate clears {', '.join(_LEAVE_HANDOFF)}")
-    for state in (gate, "handoff.waiting_ci"):
+    # A return from the preparation records the failing evidence of a CI
+    # failure on the clean head; the caller gives the recorded evidence back
+    # for a return without a CI verdict, which keeps it.
+    for state in (gate, SUBMISSION_PREPARING):
         t = row(state, "return_for_repair")
         if t is None:
             continue
@@ -3549,18 +3645,8 @@ def _check_settled_rows(problems: list[str]) -> None:
             problems.append(f"{where}: a CI failure records no pending feedback")
         if not set(_LEAVE_HANDOFF) <= set(t.effects.clears):
             problems.append(f"{where}: leaving the handoff clears {', '.join(_LEAVE_HANDOFF)}")
-    # A return without a CI verdict keeps the recorded evidence.
-    for state in ("handoff.building_upstream_branch", "handoff.preparing_submission"):
-        t = row(state, "return_for_repair")
-        if t is None:
-            continue
-        where = f"{state} --return_for_repair-->"
-        if not set(_LEAVE_HANDOFF) <= set(t.effects.clears):
-            problems.append(f"{where}: leaving the handoff clears {', '.join(_LEAVE_HANDOFF)}")
         if t.effects.revision != "bump":
             problems.append(f"{where}: a return to development bumps the revision")
-        if "last_ci_evidence_id" in touched(t):
-            problems.append(f"{where}: a return without a CI verdict keeps last_ci_evidence_id")
     t = row(gate, "record_explanation")
     if t is not None and "last_ci_evidence_id" in touched(t):
         problems.append(f"{gate} --record_explanation-->: an explanation keeps "
@@ -3653,10 +3739,15 @@ def _check_patch_task(problems: list[str]) -> None:
 
 
 def _check_submission(problems: list[str]) -> None:
-    """Every submission passes the rewrite (which reviews its own series), the
-    build of the upstream branch, CI on its head, and the package, in that order; a
-    failed rewrite returns to development with its reasons and posts nothing; and the one handoff state
-    that writes the fork is the build of the upstream branch."""
+    """Every submission passes `handoff.preparing`, whose steps are the
+    rewrite (which reviews its own series), the build of the upstream branch,
+    CI on its head, and the package, in that order: every row of the state
+    carries the guard of its step, each step has the row that records it
+    done, and that row is guarded by the step before it being done. A failed
+    rewrite returns to development with its reasons and posts nothing; the
+    one handoff state that writes the fork is `handoff.preparing`; and every
+    row that returns a submission to development or to planning clears the
+    recorded steps, so the next submission starts at the rewrite."""
     missing = [k for k in (SUBMISSION_GATE, *SUBMISSION_STEPS) if k not in LIFECYCLE]
     if missing:
         problems.append(f"submission: {missing} are not table states")
@@ -3691,6 +3782,50 @@ def _check_submission(problems: list[str]) -> None:
     for earlier, later in zip(SUBMISSION_STEPS, SUBMISSION_STEPS[1:]):
         if later not in successors[earlier]:
             problems.append(f"submission: no row leads from {earlier} to {later}")
+    order = list(SUBMISSION_STEP_ORDER)
+    for e in state_edges(SUBMISSION_PREPARING):
+        where = f"{e.source} --{e.verb}--> {e.target}"
+        steps = [SUBMISSION_STEP_GUARDS[g] for g in e.transition.guard
+                 if g in SUBMISSION_STEP_GUARDS]
+        if is_rule_row(e) or e.transition.trigger == Trigger.COMMAND:
+            continue
+        if e.verb == "return_for_repair":
+            # Taken by every step after the rewrite.
+            if REWRITE_ACCEPTED not in e.transition.guard:
+                problems.append(f"{where}: requires {REWRITE_ACCEPTED!r}")
+            continue
+        if len(steps) != 1:
+            problems.append(f"{where}: a row of {SUBMISSION_PREPARING} carries the guard of "
+                            "exactly one step")
+    for e in table_edges():
+        if e.source != SUBMISSION_PREPARING and any(
+                g in SUBMISSION_STEP_GUARDS or g == REWRITE_ACCEPTED for g in e.transition.guard):
+            problems.append(f"{e.source} --{e.verb}--> {e.target}: a step guard outside "
+                            f"{SUBMISSION_PREPARING}")
+    for (verb, recorded), step in zip(SUBMISSION_STEP_ROWS, order):
+        try:
+            e = find_edge(SUBMISSION_PREPARING, verb)
+        except KeyError:
+            problems.append(f"submission: the row {verb} of the step {step} is missing")
+            continue
+        steps = [SUBMISSION_STEP_GUARDS[g] for g in e.transition.guard
+                 if g in SUBMISSION_STEP_GUARDS]
+        if steps != [step]:
+            problems.append(f"submission: {verb} is not guarded by the step {step}")
+        if recorded not in {_field_name(f) for f in e.transition.effects.sets}:
+            problems.append(f"submission: {verb} does not record its step in {recorded}")
+        last = step == order[-1]
+        if last != (e.target != SUBMISSION_PREPARING) or (last and e.target != final):
+            problems.append(f"submission: {verb} keeps the state unless it is the last step, "
+                            f"which leads to {final}")
+    for e in table_edges():
+        # The gate holds no step yet: `submit_upstream` starts them.
+        if state_phase(e.source) in ("handoff", "upstream_review") \
+                and e.source != SUBMISSION_GATE \
+                and state_phase(e.target) in ("queued", "planning", "development") \
+                and not set(SUBMISSION_PROGRESS) <= set(e.transition.effects.clears):
+            problems.append(f"{e.source} --{e.verb}--> {e.target}: returns a submission without "
+                            f"clearing {', '.join(SUBMISSION_PROGRESS)}")
     writers = [k for k, st in LIFECYCLE.items() if state_phase(k) == "handoff" and st.writes]
     if writers != [UPSTREAM_BRANCH_WRITER]:
         problems.append(f"submission: the handoff states that write the fork are {writers}, not "
@@ -3759,7 +3894,10 @@ def _check_flags(problems: list[str]) -> None:
                 if field not in e.transition.effects.clears:
                     problems.append(f"{e.source} --{e.verb}--> {e.target}: ends the contribution "
                                     f"without clearing {field}")
-    allocated = {e.target for e in table_edges() if e.transition.effects.task == "allocate"}
+    # A state that requests its task and keeps the state (`handoff.preparing`)
+    # is kept by the stop too: its cleared task is due again there.
+    allocated = {e.target for e in table_edges()
+                 if e.transition.effects.task == "allocate" and e.target != e.source}
     table_verbs = {e.verb for e in table_edges()}
     for name, f in FLAGS.items():
         if not f.set_by or not f.cleared_by:
@@ -3907,9 +4045,17 @@ def _check_human_waits(problems: list[str]) -> None:
                                 f"is {kind}")
 
 
+def step_guard(t: Transition) -> str | None:
+    """The step guard of a row of `handoff.preparing`, or ``None``."""
+    return next((g for g in t.guard if g in SUBMISSION_STEP_GUARDS), None)
+
+
 def excluded(a: Transition, b: Transition) -> bool:
     """Whether the guards of ``a`` and ``b`` cannot hold together, by
-    ``EXCLUSIVE_GUARDS``."""
+    ``EXCLUSIVE_GUARDS``, or because they carry the guards of different
+    steps of `handoff.preparing`."""
+    if step_guard(a) and step_guard(b) and step_guard(a) != step_guard(b):
+        return True
     return any((set(x) <= set(a.guard) and set(y) <= set(b.guard))
                or (set(y) <= set(a.guard) and set(x) <= set(b.guard))
                for x, y in EXCLUSIVE_GUARDS)
@@ -3926,8 +4072,11 @@ def _check_due_task(problems: list[str]) -> None:
     """In a state in which the controller allocates a task, at most one of its
     controller transitions applies: every two of them carry guards that
     ``EXCLUSIVE_GUARDS`` lists as exclusive. Exhaustion of ``task_total``
-    is one transition, guarded by nothing else, so that it applies whatever
-    the other budgets hold."""
+    is one transition, guarded by nothing else but its step, so that it
+    applies whatever the other budgets hold. In `handoff.preparing` the rows
+    of a step in which no task is requested are not compared with each
+    other: they are the rows of an effect of the controller or of an
+    observation, decided by what it read."""
     guards = {g for e in table_edges() for g in e.transition.guard}
     for x, y in EXCLUSIVE_GUARDS:
         for g in (*x, *y):
@@ -3937,14 +4086,20 @@ def _check_due_task(problems: list[str]) -> None:
         edges = due_task_edges(key)
         if not any(e.transition.effects.task == "allocate" for e in edges):
             continue
+        allocating = {step_guard(e.transition) for e in edges
+                      if e.transition.effects.task == "allocate"}
         for i, a in enumerate(edges):
             for b in edges[i + 1:]:
+                if step_guard(a.transition) == step_guard(b.transition) \
+                        and step_guard(a.transition) not in allocating:
+                    continue
                 if not excluded(a.transition, b.transition):
                     problems.append(f"{key}: {a.verb} and {b.verb} can apply together; their "
                                     "guards are not exclusive")
         for e in edges:
+            own = tuple(g for g in e.transition.guard if g not in SUBMISSION_STEP_GUARDS)
             if TASK_TOTAL_EXHAUSTED in e.transition.guard and (
-                    e.verb != "exhaust_task_total" or e.transition.guard != (TASK_TOTAL_EXHAUSTED,)
+                    e.verb != "exhaust_task_total" or own != (TASK_TOTAL_EXHAUSTED,)
                     or LIFECYCLE[e.target].kind != "human_wait"):
                 problems.append(f"{key} --{e.verb}--> {e.target}: exhaustion of task_total where "
                                 "a task is due is exhaust_task_total, guarded by nothing else, and "

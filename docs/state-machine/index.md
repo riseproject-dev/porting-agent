@@ -63,11 +63,7 @@ flowchart TB
     end
     subgraph handoff["handoff"]
         handoff_awaiting_submission["handoff.awaiting_submission"]
-        handoff_review_due["handoff.review_due"]
-        handoff_agent_running["handoff.agent_running"]
-        handoff_building_upstream_branch["handoff.building_upstream_branch"]
-        handoff_waiting_ci["handoff.waiting_ci"]
-        handoff_preparing_submission["handoff.preparing_submission"]
+        handoff_preparing["handoff.preparing"]
         handoff_waiting_upstream_pr["handoff.waiting_upstream_pr"]
     end
     subgraph upstream_review["upstream_review"]
@@ -117,18 +113,17 @@ flowchart TB
     development_waiting_human -->|resume_development<br/>/upstreaming resume| development_fix_needed
     development_waiting_ci -->|nominate_for_handoff| handoff_awaiting_submission
     development_waiting_ci -->|return_for_feedback| development_fix_needed
-    handoff_awaiting_submission -->|submit_upstream<br/>/upstreaming submit-upstream| handoff_review_due
-    handoff_review_due -->|request_submission_rewrite| handoff_agent_running
-    handoff_agent_running -->|accept_submission_rewrite| handoff_building_upstream_branch
-    handoff_building_upstream_branch -->|confirm_clean_head| handoff_waiting_ci
-    handoff_waiting_ci -->|accept_clean_head_ci| handoff_preparing_submission
-    handoff_preparing_submission -->|confirm_submission_package| handoff_waiting_upstream_pr
+    handoff_awaiting_submission -->|submit_upstream<br/>/upstreaming submit-upstream| handoff_preparing
+    handoff_preparing -->|request_submission_rewrite| handoff_preparing
+    handoff_preparing -->|accept_submission_rewrite| handoff_preparing
+    handoff_preparing -->|confirm_clean_head| handoff_preparing
+    handoff_preparing -->|accept_clean_head_ci| handoff_preparing
+    handoff_preparing -->|confirm_submission_package| handoff_waiting_upstream_pr
     handoff_waiting_upstream_pr -->|verify_upstream_pr| upstream_waiting_ci
     handoff_awaiting_submission -->|record_actionable_review| development_fix_needed
     handoff_awaiting_submission -->|record_explanation| handoff_awaiting_submission
-    handoff_agent_running -->|reject_submission_rewrite| development_fix_needed
-    handoff_building_upstream_branch -->|return_for_repair| development_fix_needed
-    handoff_waiting_ci -->|return_for_repair| development_fix_needed
+    handoff_preparing -->|reject_submission_rewrite| development_fix_needed
+    handoff_preparing -->|return_for_repair| development_fix_needed
     handoff_waiting_upstream_pr -->|retract_submission<br/>/upstreaming retract-pr| development_fix_needed
     upstream_waiting_ci -->|record_upstream_ci_failure| upstream_fix_needed
     upstream_waiting_ci -->|record_actionable_review| upstream_fix_needed
@@ -563,7 +558,7 @@ flowchart TB
         development_waiting_human["development.waiting_human"]
     end
     subgraph handoff["handoff"]
-        handoff_review_due["handoff.review_due"]
+        handoff_preparing["handoff.preparing"]
         handoff_waiting_human["handoff.waiting_human"]
     end
     subgraph upstream_review["upstream_review"]
@@ -582,16 +577,17 @@ flowchart TB
     development_fix_needed -->|require_base_branch| development_waiting_human
     development_fix_needed -->|exhaust_source_reads| development_waiting_human
     development_waiting_human -->|resume_development<br/>/upstreaming resume| development_fix_needed
-    handoff_review_due -->|require_base_branch| handoff_waiting_human
-    handoff_review_due -->|exhaust_source_reads| handoff_waiting_human
-    handoff_waiting_human -->|resume_submission_review<br/>/upstreaming resume| handoff_review_due
+    handoff_preparing -->|record_source_unavailable| handoff_preparing
+    handoff_preparing -->|require_base_branch| handoff_waiting_human
+    handoff_preparing -->|exhaust_source_reads| handoff_waiting_human
+    handoff_waiting_human -->|resume_handoff<br/>/upstreaming resume| handoff_preparing
     upstream_fix_needed -->|require_base_branch| upstream_waiting_human
     upstream_fix_needed -->|exhaust_source_reads| upstream_waiting_human
     upstream_waiting_human -->|resume_upstream_revision<br/>/upstreaming resume| upstream_fix_needed
     planning_waiting_human -->|resume_upstream_read| planning_idle
     queued_waiting_human -->|resume_upstream_read| queued_idle
     development_waiting_human -->|resume_upstream_read| development_fix_needed
-    handoff_waiting_human -->|resume_upstream_read| handoff_review_due
+    handoff_waiting_human -->|resume_upstream_read| handoff_preparing
     upstream_waiting_human -->|resume_upstream_read| upstream_fix_needed
 ```
 
@@ -615,7 +611,7 @@ flowchart TB
         development_waiting_human["development.waiting_human"]
     end
     subgraph handoff["handoff"]
-        handoff_review_due["handoff.review_due"]
+        handoff_preparing["handoff.preparing"]
         handoff_waiting_human["handoff.waiting_human"]
     end
     subgraph upstream_review["upstream_review"]
@@ -640,10 +636,10 @@ flowchart TB
     development_waiting_human -->|resume_development<br/>/upstreaming resume| development_fix_needed
     development_waiting_human -->|resume_upstream_read| development_fix_needed
     development_waiting_human -->|require_base_branch| development_waiting_human
-    handoff_review_due -->|require_upstream_access| handoff_waiting_human
-    handoff_review_due -->|require_renamed_upstream| handoff_waiting_human
-    handoff_waiting_human -->|resume_submission_review<br/>/upstreaming resume| handoff_review_due
-    handoff_waiting_human -->|resume_upstream_read| handoff_review_due
+    handoff_preparing -->|require_upstream_access| handoff_waiting_human
+    handoff_preparing -->|require_renamed_upstream| handoff_waiting_human
+    handoff_waiting_human -->|resume_handoff<br/>/upstreaming resume| handoff_preparing
+    handoff_waiting_human -->|resume_upstream_read| handoff_preparing
     handoff_waiting_human -->|require_base_branch| handoff_waiting_human
     upstream_fix_needed -->|require_upstream_access| upstream_waiting_human
     upstream_fix_needed -->|require_renamed_upstream| upstream_waiting_human
@@ -694,11 +690,7 @@ flowchart TB
     end
     subgraph handoff["handoff"]
         handoff_awaiting_submission["handoff.awaiting_submission"]
-        handoff_review_due["handoff.review_due"]
-        handoff_agent_running["handoff.agent_running"]
-        handoff_building_upstream_branch["handoff.building_upstream_branch"]
-        handoff_waiting_ci["handoff.waiting_ci"]
-        handoff_preparing_submission["handoff.preparing_submission"]
+        handoff_preparing["handoff.preparing"]
         handoff_waiting_upstream_pr["handoff.waiting_upstream_pr"]
     end
     subgraph upstream_review["upstream_review"]
@@ -707,12 +699,12 @@ flowchart TB
 
     development_waiting_ci -->|nominate_for_handoff| handoff_awaiting_submission
     handoff_awaiting_submission -->|record_reminder| handoff_awaiting_submission
-    handoff_awaiting_submission -->|submit_upstream<br/>/upstreaming submit-upstream| handoff_review_due
-    handoff_review_due -->|request_submission_rewrite| handoff_agent_running
-    handoff_agent_running -->|accept_submission_rewrite| handoff_building_upstream_branch
-    handoff_building_upstream_branch -->|confirm_clean_head| handoff_waiting_ci
-    handoff_waiting_ci -->|accept_clean_head_ci| handoff_preparing_submission
-    handoff_preparing_submission -->|confirm_submission_package| handoff_waiting_upstream_pr
+    handoff_awaiting_submission -->|submit_upstream<br/>/upstreaming submit-upstream| handoff_preparing
+    handoff_preparing -->|request_submission_rewrite| handoff_preparing
+    handoff_preparing -->|accept_submission_rewrite| handoff_preparing
+    handoff_preparing -->|confirm_clean_head| handoff_preparing
+    handoff_preparing -->|accept_clean_head_ci| handoff_preparing
+    handoff_preparing -->|confirm_submission_package| handoff_waiting_upstream_pr
     handoff_waiting_upstream_pr -->|record_reminder| handoff_waiting_upstream_pr
     handoff_waiting_upstream_pr -->|verify_upstream_pr| upstream_waiting_ci
 ```
@@ -725,11 +717,7 @@ flowchart TB
 flowchart TB
     subgraph handoff["handoff"]
         handoff_awaiting_submission["handoff.awaiting_submission"]
-        handoff_review_due["handoff.review_due"]
-        handoff_agent_running["handoff.agent_running"]
-        handoff_building_upstream_branch["handoff.building_upstream_branch"]
-        handoff_waiting_ci["handoff.waiting_ci"]
-        handoff_preparing_submission["handoff.preparing_submission"]
+        handoff_preparing["handoff.preparing"]
         handoff_waiting_upstream_pr["handoff.waiting_upstream_pr"]
     end
     subgraph development["development"]
@@ -741,21 +729,19 @@ flowchart TB
     end
 
     start_1(( )) --> handoff_awaiting_submission
-    handoff_awaiting_submission -->|submit_upstream<br/>/upstreaming submit-upstream| handoff_review_due
-    handoff_review_due -->|request_submission_rewrite| handoff_agent_running
-    handoff_agent_running -->|accept_submission_rewrite| handoff_building_upstream_branch
-    handoff_building_upstream_branch -->|confirm_clean_head| handoff_waiting_ci
-    handoff_waiting_ci -->|rerun_interrupted_ci| handoff_waiting_ci
+    handoff_awaiting_submission -->|submit_upstream<br/>/upstreaming submit-upstream| handoff_preparing
+    handoff_preparing -->|request_submission_rewrite| handoff_preparing
+    handoff_preparing -->|accept_submission_rewrite| handoff_preparing
+    handoff_preparing -->|confirm_clean_head| handoff_preparing
+    handoff_preparing -->|rerun_interrupted_ci| handoff_preparing
     handoff_awaiting_submission -->|return_for_repair| development_fix_needed
     handoff_awaiting_submission -->|record_actionable_review| development_fix_needed
     development_fix_needed -->|record_actionable_review| development_fix_needed
     handoff_awaiting_submission -->|record_explanation| handoff_awaiting_submission
     handoff_awaiting_submission -->|record_head_change| development_waiting_ci
-    handoff_agent_running -->|reject_submission_rewrite| development_fix_needed
-    handoff_building_upstream_branch -->|return_for_repair| development_fix_needed
-    handoff_waiting_ci -->|return_for_repair| development_fix_needed
-    handoff_waiting_ci -->|accept_clean_head_ci| handoff_preparing_submission
-    handoff_preparing_submission -->|return_for_repair| development_fix_needed
+    handoff_preparing -->|reject_submission_rewrite| development_fix_needed
+    handoff_preparing -->|return_for_repair| development_fix_needed
+    handoff_preparing -->|accept_clean_head_ci| handoff_preparing
     handoff_awaiting_submission -->|refresh_planning<br/>/upstreaming refresh| queued_idle
     handoff_waiting_upstream_pr -->|record_audit_observation| handoff_waiting_upstream_pr
     handoff_waiting_upstream_pr -->|retract_submission<br/>/upstreaming retract-pr| development_fix_needed
@@ -769,38 +755,31 @@ Before the package is posted, a changed candidate head, a rewrite that fails the
 ```mermaid
 flowchart TB
     subgraph handoff["handoff"]
-        handoff_review_due["handoff.review_due"]
-        handoff_agent_running["handoff.agent_running"]
-        handoff_building_upstream_branch["handoff.building_upstream_branch"]
-        handoff_waiting_ci["handoff.waiting_ci"]
-        handoff_preparing_submission["handoff.preparing_submission"]
+        handoff_preparing["handoff.preparing"]
         handoff_waiting_human["handoff.waiting_human"]
         handoff_waiting_upstream_pr["handoff.waiting_upstream_pr"]
     end
 
-    start_1(( )) --> handoff_review_due
-    handoff_review_due -->|exhaust_task_total| handoff_waiting_human
-    handoff_agent_running -->|exhaust_recovery| handoff_waiting_human
-    handoff_agent_running -->|allocate_task_retry| handoff_agent_running
-    handoff_agent_running -->|reallocate_after_pipeline_failure| handoff_agent_running
-    handoff_waiting_human -->|resume_submission_review<br/>/upstreaming resume| handoff_review_due
-    handoff_review_due -->|request_submission_rewrite| handoff_agent_running
-    handoff_agent_running -->|accept_submission_rewrite| handoff_building_upstream_branch
-    handoff_building_upstream_branch -->|expire_submission_rewrite| handoff_review_due
-    handoff_building_upstream_branch -->|exhaust_upstream_branch_retries| handoff_waiting_human
-    handoff_building_upstream_branch -->|require_branch_intervention| handoff_waiting_human
-    handoff_waiting_human -->|resume_upstream_branch<br/>/upstreaming resume| handoff_building_upstream_branch
-    handoff_building_upstream_branch -->|confirm_clean_head| handoff_waiting_ci
-    handoff_waiting_ci -->|exhaust_interrupted_reruns| handoff_waiting_human
-    handoff_waiting_human -->|resume_ci<br/>/upstreaming resume| handoff_waiting_ci
-    handoff_waiting_ci -->|require_clean_head_ci| handoff_waiting_human
-    handoff_waiting_ci -->|accept_clean_head_ci| handoff_preparing_submission
-    handoff_preparing_submission -->|exhaust_comment_retries| handoff_waiting_human
-    handoff_waiting_human -->|resume_submission_preparation<br/>/upstreaming resume| handoff_preparing_submission
-    handoff_preparing_submission -->|confirm_submission_package| handoff_waiting_upstream_pr
+    start_1(( )) --> handoff_preparing
+    handoff_preparing -->|exhaust_task_total| handoff_waiting_human
+    handoff_preparing -->|exhaust_recovery| handoff_waiting_human
+    handoff_preparing -->|allocate_task_retry| handoff_preparing
+    handoff_preparing -->|reallocate_after_pipeline_failure| handoff_preparing
+    handoff_waiting_human -->|resume_handoff<br/>/upstreaming resume| handoff_preparing
+    handoff_preparing -->|request_submission_rewrite| handoff_preparing
+    handoff_preparing -->|accept_submission_rewrite| handoff_preparing
+    handoff_preparing -->|expire_submission_rewrite| handoff_preparing
+    handoff_preparing -->|exhaust_upstream_branch_retries| handoff_waiting_human
+    handoff_preparing -->|require_branch_intervention| handoff_waiting_human
+    handoff_preparing -->|confirm_clean_head| handoff_preparing
+    handoff_preparing -->|exhaust_interrupted_reruns| handoff_waiting_human
+    handoff_preparing -->|require_clean_head_ci| handoff_waiting_human
+    handoff_preparing -->|accept_clean_head_ci| handoff_preparing
+    handoff_preparing -->|exhaust_comment_retries| handoff_waiting_human
+    handoff_preparing -->|confirm_submission_package| handoff_waiting_upstream_pr
 ```
 
-The rewrite task, the lease write of the upstream branch, the reruns of interrupted CI, and the package are each tried again within their budget (a failed call of the controller takes no row and is counted in `github_calls`) and then wait for a human in the one `handoff.waiting_human`; a pull request that is open from the upstream branch, or a missing development branch, waits there at once. A rewritten series whose artifact expires before the upstream branch is built leads back to a fresh rewrite, never to an endless wait. `pending_human_action` names the step, and exactly one of the five resume verbs applies: it returns to that step. CI that never runs on the clean head of the upstream branch waits there too, after a bounded wait. Recovery does not need another `submit-upstream`.
+The rewrite task, the lease write of the upstream branch, the reruns of interrupted CI, and the package are each tried again within their budget (a failed call of the controller takes no row and is counted in `github_calls`) and then wait for a human in the one `handoff.waiting_human`; a pull request that is open from the upstream branch, or a missing development branch, waits there at once. A rewritten series whose artifact expires before the upstream branch is built leads back to a fresh rewrite, never to an endless wait. `pending_human_action` names the cause, and the one resume, `resume_handoff`, returns to `handoff.preparing`, where the step to do again follows from what the record holds. CI that never runs on the clean head of the upstream branch waits there too, after a bounded wait. Recovery does not need another `submit-upstream`.
 
 ### Success case 2: upstream review, merge, and release
 
@@ -989,7 +968,7 @@ flowchart TB
 
 ```mermaid
 flowchart TB
-    any["every state in which the controller needs the upstream base branch: queued.idle, queued.provisioning, planning.idle, development.fix_needed, handoff.review_due and upstream_review.fix_needed"]
+    any["every state in which the controller needs the upstream base branch: queued.idle, queued.provisioning, planning.idle, development.fix_needed, and upstream_review.fix_needed; handoff.preparing has the same row of its own, guarded by the step in which the rewrite task is due"]
 
     any -->|record_source_unavailable| any
 ```
@@ -1008,16 +987,13 @@ Every `/upstreaming` command that the tables accept, with the transitions it tri
 | `/upstreaming refresh` | `refresh_planning` | `development.waiting_ci`, `development.fix_needed`, `development.waiting_human`, `handoff.awaiting_submission`, `handoff.waiting_upstream_pr` | `queued.idle` |
 | `/upstreaming refresh` | `restart_generation` | `parked.idle` | `queued.idle` |
 | `/upstreaming resume` | `resume_ci` | `development.waiting_human` | `development.waiting_ci` |
-| `/upstreaming resume` | `resume_ci` | `handoff.waiting_human` | `handoff.waiting_ci` |
 | `/upstreaming resume` | `resume_development` | `development.waiting_human` | `development.fix_needed` |
+| `/upstreaming resume` | `resume_handoff` | `handoff.waiting_human` | `handoff.preparing` |
 | `/upstreaming resume` | `resume_pause` | every non-terminal state | same state |
 | `/upstreaming resume` | `resume_planning` | `planning.waiting_human` | `planning.idle` |
 | `/upstreaming resume` | `resume_provisioning` | `queued.waiting_human` | `queued.idle` |
 | `/upstreaming resume` | `resume_release_observation` | `release_wait.waiting_human` | `release_wait.idle` |
-| `/upstreaming resume` | `resume_submission_preparation` | `handoff.waiting_human` | `handoff.preparing_submission` |
-| `/upstreaming resume` | `resume_submission_review` | `handoff.waiting_human` | `handoff.review_due` |
-| `/upstreaming resume` | `resume_upstream_branch` | `handoff.waiting_human` | `handoff.building_upstream_branch` |
 | `/upstreaming resume` | `resume_upstream_review` | `upstream_review.waiting_human` | `upstream_review.waiting_ci` |
 | `/upstreaming resume` | `resume_upstream_revision` | `upstream_review.waiting_human` | `upstream_review.fix_needed` |
 | `/upstreaming retract-pr` | `retract_submission` | `handoff.waiting_upstream_pr` | `development.fix_needed` |
-| `/upstreaming submit-upstream` | `submit_upstream` | `handoff.awaiting_submission` | `handoff.review_due` |
+| `/upstreaming submit-upstream` | `submit_upstream` | `handoff.awaiting_submission` | `handoff.preparing` |

@@ -347,7 +347,9 @@ class TestMigratedRecordUnderTheOrdinaryController(unittest.TestCase):
         after = self.final(output, record)
         # The rewrite task is allocated in the same tick; nothing is written to
         # the fork and no effect of the handoff is made yet.
-        self.assertEqual(engine.state_key(after), "handoff.agent_running")
+        self.assertEqual((engine.state_key(after), lifecycle.submission_step(after)),
+                         ("handoff.preparing", lifecycle.STEP_REWRITE))
+        self.assertIsNotNone(after["active_task"])
         self.assertEqual(self.events(output), ["submit_upstream", "request_submission_rewrite"])
         self.assertEqual((after["revision"], after["fork"], after["last_ci_evidence_id"]),
                          (6, FORK, CI_EVIDENCE))
@@ -609,11 +611,12 @@ class TestMigratedRecordUnderTheOrdinaryController(unittest.TestCase):
                 self.assertEqual(output.report["requested_effects"], [])
 
     def test_observation_leaves_other_handoff_states_alone(self):
-        record = dict(migrated(), activity="cleaning_debug", pending_human_action=None)
+        record = dict(migrated(), activity="preparing", pending_human_action=None)
         with mock.patch("observe_ci.collect.branch_head", return_value={"head": "c" * 40}):
             observation = observe_ci.observe(object(), contributions={"c": record}, contracts={}, policy=policy(), now=NOW)
         self.assertEqual([kind for kind, _ in observation.staged], [])
-        self.assertIn("is not observed here", observation.report[0]["note"])
+        self.assertEqual(observation.report[0]["note"],
+                         "handoff.preparing is not observed at the step rewrite")
 
 
 class TestRealStateDryRun(unittest.TestCase):
