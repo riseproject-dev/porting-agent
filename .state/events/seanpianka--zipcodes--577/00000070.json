@@ -1,0 +1,38 @@
+{
+  "at": "2026-12-03T15:54:49.422793+00:00",
+  "cause": {
+    "id": "run-completed",
+    "type": "tick"
+  },
+  "contribution_id": "seanpianka--zipcodes/577",
+  "details": {
+    "charged": [
+      "failed_tasks"
+    ],
+    "exhausted": [
+      "failed_tasks"
+    ],
+    "from_state": "handoff.preparing",
+    "result": "missing",
+    "run_conclusion": "failure",
+    "run_state": "completed",
+    "to_state": "handoff.waiting_human",
+    "verb": "exhaust_failed_tasks",
+    "work": "seanpianka--zipcodes/577@g0.r18:submission_rewrite",
+    "worker_run": "47143056755"
+  },
+  "from": {
+    "activity": "preparing"
+  },
+  "kind": "exhaust_failed_tasks",
+  "revision_bumped": false,
+  "run": {
+    "attempt": 1,
+    "id": 47144061590
+  },
+  "schema_version": 1,
+  "sequence": 70,
+  "to": {
+    "activity": "waiting_human"
+  }
+}

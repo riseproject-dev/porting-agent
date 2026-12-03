@@ -1,0 +1,36 @@
+{
+  "at": "2026-12-03T15:54:49.422793+00:00",
+  "cause": {
+    "id": "run-completed",
+    "type": "tick"
+  },
+  "contribution_id": "manicmaniac--arc4/28",
+  "details": {
+    "charged": [
+      "failed_tasks",
+      "task_total"
+    ],
+    "from_state": "planning.agent_running",
+    "result": "missing",
+    "run_conclusion": "failure",
+    "run_state": "completed",
+    "to_state": "planning.agent_running",
+    "verb": "allocate_task_retry",
+    "work": "manicmaniac--arc4/28@g0.r7.rerun2:planning",
+    "worker_run": "47142394084"
+  },
+  "from": {
+    "revision": 7
+  },
+  "kind": "allocate_task_retry",
+  "revision_bumped": true,
+  "run": {
+    "attempt": 1,
+    "id": 47144061590
+  },
+  "schema_version": 1,
+  "sequence": 29,
+  "to": {
+    "revision": 8
+  }
+}
