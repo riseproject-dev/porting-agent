@@ -143,6 +143,16 @@ class TestLifecycleTable(unittest.TestCase):
                      if e.verb == "refresh_planning"}
         self.assertTrue(refreshes)
         self.assertLessEqual(refreshes, restarting)
+        # A review recorded while CI is awaited starts it again: the task that
+        # follows answers a review, not a failed test.
+        reviews = set(lc.FAILED_TASKS_RESTART_ROWS)
+        self.assertEqual(reviews, {
+            ("development.waiting_ci", "record_actionable_review"),
+            ("upstream_review.waiting_ci", "record_actionable_review")})
+        self.assertLessEqual(reviews, restarting)
+        self.assertNotIn(lc.FAILED_TASKS, lc.find_edge(
+            "development.fix_needed", "record_actionable_review").transition.effects.clears)
+        restarting -= reviews
         self.assertEqual(restarting - refreshes, {
             ("planning.agent_running", "admit_development"),
             ("handoff.preparing", "accept_submission_rewrite"),

@@ -741,12 +741,18 @@ RERUNS = "budget.reruns"
 # as an effect of the row, when tests pass on a head or a plan or a
 # submission rewrite is accepted, and when a human asks for complete
 # planning again (a refresh, which would otherwise wait again at once after
-# a wait for this counter): on every row of ``FAILED_TASKS_RESTART_VERBS``,
-# and on no other row but the resume that names the counter.
+# a wait for this counter): on every row of ``FAILED_TASKS_RESTART_VERBS``.
+# It also starts again when an actionable review is recorded while CI is
+# awaited and no failure is recorded for the head
+# (``FAILED_TASKS_RESTART_ROWS``): the task that follows answers a review, not
+# a failed test. No other row starts it again but the resume that names the
+# counter.
 FAILED_TASKS = "budget.failed_tasks"
 FAILED_TASKS_RESTART_VERBS = ("admit_development", "accept_submission_rewrite",
                               "nominate_for_handoff", "return_for_feedback",
                               "record_upstream_ci_pass", "refresh_planning")
+FAILED_TASKS_RESTART_ROWS = (("development.waiting_ci", "record_actionable_review"),
+                             ("upstream_review.waiting_ci", "record_actionable_review"))
 # The count of failed GitHub calls and reads in a row. A row that confirms
 # the effect of a call starts it again.
 GITHUB_FAILURES = "budget.github_failures"
@@ -1137,8 +1143,9 @@ _LEAVE_HANDOFF = ("clean_head_sha", "clean_head_ci_since", "clean_head_ci_dispat
 # evidence is kept. A return for a CI failure also records its evidence.
 _RETURN_FOR_REPAIR = _E(revision="bump", clears=_LEAVE_HANDOFF)
 _FEEDBACK_NOTE = " The task request carries the pending feedback ids present at allocation (`active_task.feedback_evidence_ids`)."
-_PUSHED_NOTE = ("The task is counted in `failed_tasks` until tests pass on a head: passing CI starts the counter again, and a head whose "
-                "tests fail leaves the count as it is, so the repairs that follow add to it. ")
+_PUSHED_NOTE = ("The task is counted in `failed_tasks` until tests pass on a head: passing CI starts the counter again, and so does an "
+                "actionable review recorded while no failure is recorded for the head; a head whose tests fail leaves the count as it is, so "
+                "the repairs that follow add to it. ")
 _RESUME_EFFECTS = _E(revision="bump", clears=("pending_human_action",))
 _RESTART_NOTE = ("When an exhausted budget caused the wait, the resume starts again the one counter named in `pending_human_action.counter`, and no "
                  "other. The event records the actor, the named counter, and its count at that point.")
@@ -1450,8 +1457,9 @@ LIFECYCLE: dict[str, State] = {
             ("open_development_pr", SELF): _OPEN_DEVELOPMENT_PR,
             ("record_actionable_review", "development.fix_needed"): Transition(
                 _O, None, ("authorized actionable review feedback", HEAD_NOT_FAILED),
-                _E(revision="bump", sets=("pending_feedback_evidence_ids",) + _PROCESSED_IDS),
-                description="The review is recorded as pending feedback. When CI also failed on the exact head, `record_ci_failure` applies instead, "
+                _E(revision="bump", sets=("pending_feedback_evidence_ids",) + _PROCESSED_IDS, clears=(FAILED_TASKS,)),
+                description="The review is recorded as pending feedback, and `failed_tasks` starts again: the task that follows answers a "
+                            "review, not a failed test. When CI also failed on the exact head, `record_ci_failure` applies instead, "
                             "and the review is recorded in the same observation by `record_actionable_review` in `development.fix_needed`, so the "
                             "repair task carries the failing job and the review."),
             ("record_explanation", SELF): _RECORD_EXPLANATION,
@@ -1774,7 +1782,10 @@ LIFECYCLE: dict[str, State] = {
                             "resume. A failure is recorded when a failing job of it is not failing in the recorded evidence of the head, so a rerun "
                             "that fails again is recorded, and only record_head_change clears last_ci_evidence_id in upstream review."),
             ("record_actionable_review", "upstream_review.fix_needed"): Transition(
-                _O, None, ("authorized actionable review feedback",), _E(revision="bump", sets=("pending_feedback_evidence_ids",) + _PROCESSED_IDS)),
+                _O, None, ("authorized actionable review feedback",),
+                _E(revision="bump", sets=("pending_feedback_evidence_ids",) + _PROCESSED_IDS, clears=(FAILED_TASKS,)),
+                description="The review is recorded as pending feedback, and `failed_tasks` starts again: the revision that follows answers "
+                            "a review, not a failed test, whether or not upstream CI can be read on the head."),
             ("record_explanation", SELF): Transition(
                 _O, None, ("authorized explanation-only inquiry",), _E(sets=_PROCESSED_IDS),
                 description="Recorded and linked from the event log of the website; nothing is posted on the upstream PR. Revision and CI evidence "
@@ -2486,7 +2497,8 @@ BUDGETS: dict[str, Budget] = {
         "without a usable Result. A failure of the pipeline before the agent starts is not counted, and neither is a task that ends with a "
         "question for a human or whose branch moved under it",
         "`budget.failed_tasks`, the count of such tasks in a row: started again when tests pass on a head (`nominate_for_handoff`, "
-        "`return_for_feedback`, `record_upstream_ci_pass`), when a plan or a submission rewrite is accepted (`admit_development`, "
+        "`return_for_feedback`, `record_upstream_ci_pass`), when an actionable review is recorded while CI is awaited and no failure is recorded "
+        "for the head (`record_actionable_review` in `development.waiting_ci` and `upstream_review.waiting_ci`), when a plan or a submission rewrite is accepted (`admit_development`, "
         "`accept_submission_rewrite`), by `/upstreaming refresh` (`refresh_planning`), and by the resume that names `failed_tasks`. A task is requested only while the count is below the limit, "
         "and a run without a usable Result gets a fresh task only while the count stays below it with that failure",
         ("exhaust_failed_tasks",)),
@@ -4221,7 +4233,8 @@ def counters_named(edge: Edge) -> set[str]:
 def _check_failed_task_restarts(problems: list[str]) -> None:
     """`failed_tasks` starts again, as an effect of the row, exactly when
     tests pass on a head or a plan or a submission rewrite is accepted
-    (``FAILED_TASKS_RESTART_VERBS``). A pushed head does not start it again:
+    (``FAILED_TASKS_RESTART_VERBS``), or a review is recorded while CI is
+    awaited (``FAILED_TASKS_RESTART_ROWS``). A pushed head does not start it again:
     the row that folds it counts the task, like every row that folds a
     Result of a task that did not end well."""
     verbs = {e.verb for e in table_edges()}
@@ -4231,9 +4244,10 @@ def _check_failed_task_restarts(problems: list[str]) -> None:
     for e in table_edges():
         where = f"{e.source} --{e.verb}--> {e.target}"
         clears = FAILED_TASKS in e.transition.effects.clears
-        if clears != (e.verb in FAILED_TASKS_RESTART_VERBS):
+        if clears != (e.verb in FAILED_TASKS_RESTART_VERBS
+                      or (e.source, e.verb) in FAILED_TASKS_RESTART_ROWS):
             problems.append(f"{where}: exactly the rows of {_one_of(FAILED_TASKS_RESTART_VERBS)} "
-                            f"clear {FAILED_TASKS}")
+                            f"and the review rows while CI is awaited clear {FAILED_TASKS}")
         if clears and "failed_tasks" in e.transition.charges:
             problems.append(f"{where}: starts failed_tasks again and charges it")
         if e.verb in (*PUSHED_VERBS, *PUSHED_REJECTED_VERBS) \

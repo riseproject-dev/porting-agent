@@ -753,7 +753,7 @@ class TestExhaustion(unittest.TestCase):
                 out = take(rec, edge.verb, **kwargs)
                 self.assertTrue(out.accepted, out.reason)
                 self.assertEqual(out.record["budget"]["failed_tasks"], 0)
-        self.assertEqual(seen, set(lc.FAILED_TASKS_RESTART_VERBS))
+        self.assertEqual(seen, set(lc.FAILED_TASKS_RESTART_VERBS) | {"record_actionable_review"})
         # The write beside the row keeps to the admitted scope.
         with self.assertRaises(lc.TransitionError):
             engine.record_beside(contribution(), "patch_published", now=NOW,
