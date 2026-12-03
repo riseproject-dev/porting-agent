@@ -1,0 +1,27 @@
+{
+  "at": "2026-12-03T10:25:41.655949+00:00",
+  "cause": {
+    "id": "remove-operations",
+    "type": "migration"
+  },
+  "contribution_id": "linka-cloud--d2vm/7",
+  "details": {
+    "added": [],
+    "closed_operations": [],
+    "from_state": "development.waiting_human",
+    "removed": [
+      "active_operation_id"
+    ],
+    "to_state": "development.waiting_human"
+  },
+  "from": {},
+  "kind": "record_fields_migrated",
+  "revision_bumped": false,
+  "run": {
+    "attempt": 1,
+    "id": 47085887302
+  },
+  "schema_version": 1,
+  "sequence": 56,
+  "to": {}
+}
