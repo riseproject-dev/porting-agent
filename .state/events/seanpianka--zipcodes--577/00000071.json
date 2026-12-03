@@ -1,0 +1,37 @@
+{
+  "at": "2026-12-03T21:12:47.560535+00:00",
+  "cause": {
+    "id": "comment-7392420130",
+    "type": "command"
+  },
+  "contribution_id": "seanpianka--zipcodes/577",
+  "details": {
+    "actor": {
+      "id": 660779,
+      "login": "luhenry"
+    },
+    "from_state": "handoff.waiting_human",
+    "restarted": {
+      "count": 3,
+      "counter": "failed_tasks"
+    },
+    "to_state": "handoff.preparing",
+    "verb": "resume_handoff"
+  },
+  "from": {
+    "activity": "waiting_human",
+    "revision": 18
+  },
+  "kind": "resume_handoff",
+  "revision_bumped": true,
+  "run": {
+    "attempt": 1,
+    "id": 47204001162
+  },
+  "schema_version": 1,
+  "sequence": 71,
+  "to": {
+    "activity": "preparing",
+    "revision": 19
+  }
+}
