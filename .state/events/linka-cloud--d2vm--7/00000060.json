@@ -1,0 +1,32 @@
+{
+  "at": "2026-12-03T15:19:10.513280+00:00",
+  "cause": {
+    "id": "47131051709",
+    "type": "result"
+  },
+  "contribution_id": "linka-cloud--d2vm/7",
+  "details": {
+    "from_state": "development.agent_running",
+    "question": "QUESTION FOR A HUMAN: You chose option (a), waive series requirement e2e-coverage, but posted /upstreaming resume. A resume keeps plan r5 and its series requirements, so this task (r14) again requires a non-debug change to e2e/e2e_test.go for head d4101f7, and a worker cannot waive a plan requirement. The pipeline drops it only through a plan refresh: please post /upstreaming refresh asking the planner to remove e2e-coverage (your review r4772724614 removed riscv64 e2e because arm64 has none), so the unchanged head d4101f7, green in CI run 46955528926, can be nominated.\nOptions:\n(a) Post /upstreaming refresh with that reason (your chosen option, done the way the pipeline supports).\n(b) Keep the requirement and let a worker change only e2e/e2e_test.go to be host-architecture aware (no flag, Makefile or CI change); CI would not run it.\n(c) Restore the riscv64 e2e parameter and CI rows of revision 1, reversing your review.\nRecommendation: (a). Delivering blocked again would only repeat the rejected r11 report.\n\nChecklist:\n- [ ] series-requirements-1478286411-d4101f716325: not met by design, per owner answer (a); needs a plan refresh.\n- [x] ci-1478286411-46955528926-1: passed on d4101f7; nothing to repair.\n- [x] plan-linka-cloud--d2vm--7-r5: read; requirement source is upstream PR #90 review, an x86 feature; arm64 port d54b3f9 added no e2e.\n- [x] riscv64 image: build, unit tests, root and e2e compile of d4101f7 pass (exit 0).",
+    "question_evidence_id": "question-linka-cloud--d2vm--7-r14-47131051709",
+    "reason": "QUESTION FOR A HUMAN: You chose option (a), waive series requirement e2e-coverage, but posted /upstreaming resume. A resume keeps plan r5 and its series requirements, so this task (r14) again requires a non-debug change to e2e/e2e_test.go for head d4101f7, and a worker cannot waive a plan requirement. The pipeline drops it only through a plan refresh: please post /upstreaming refresh asking the planner to remove e2e-coverage (your review r4772724614 removed riscv64 e2e because arm64 has none), s",
+    "report_evidence_id": "report-linka-cloud--d2vm--7-r14-47131051709",
+    "result_status": "needs_clarification",
+    "to_state": "development.waiting_human",
+    "verb": "require_clarification"
+  },
+  "from": {
+    "activity": "agent_running"
+  },
+  "kind": "require_clarification",
+  "revision_bumped": false,
+  "run": {
+    "attempt": 1,
+    "id": 47136797381
+  },
+  "schema_version": 1,
+  "sequence": 60,
+  "to": {
+    "activity": "waiting_human"
+  }
+}
