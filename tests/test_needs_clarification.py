@@ -122,8 +122,8 @@ class TestTheRows(unittest.TestCase):
         rec = running("development")
         out = tick(rec, [asked(rec)])
         self.assertNotIn("reject_patch_proposal", [e["kind"] for e in events(out)])
-        self.assertEqual(final(out, rec)["budget"]["no_progress_streak"],
-                         rec["budget"]["no_progress_streak"])
+        self.assertEqual(final(out, rec)["budget"]["failed_tasks"],
+                         rec["budget"]["failed_tasks"])
         # A question that arrives after the work was stopped is recorded only.
         stopped = copy.deepcopy(rec)
         stopped["active_task"] = None
@@ -267,9 +267,9 @@ class TestResume(unittest.TestCase):
         self.assertIsNone(out.record["pending_human_action"])
         self.assertEqual(out.record["pending_feedback_evidence_ids"], ["review-1"])
         self.assertEqual(out.record["revision"], waiting["revision"] + 1)
-        # No no_progress was spent while the human was asked.
-        self.assertEqual(out.record["budget"]["no_progress_streak"],
-                         rec["budget"]["no_progress_streak"])
+        # No failed_tasks was spent while the human was asked.
+        self.assertEqual(out.record["budget"]["failed_tasks"],
+                         rec["budget"]["failed_tasks"])
 
     def test_a_resume_in_upstream_review_requests_a_revision(self):
         rec = running("upstream_review")
@@ -400,7 +400,7 @@ class TestTheMigration(unittest.TestCase):
     def test_the_fixture_is_the_parked_record(self):
         self.assertEqual((self.record["phase"], self.record["previous_phase"]),
                          ("parked", "development"))
-        self.assertEqual(self.record["budget"]["no_progress_streak"], 2)
+        self.assertEqual(self.record["budget"]["failed_tasks"], 2)
         reasons = {e["sequence"]: (e["details"] or {}).get("reason", "")[:27]
                    for e in state.contribution_events(self.root, CID)
                    if e["kind"] == "reject_patch_proposal"}
@@ -417,7 +417,7 @@ class TestTheMigration(unittest.TestCase):
         self.assertEqual(after["pending_human_action"],
                          {"kind": "answer_question", "requested_at": MIGRATION_AT,
                           "reminded_at": None, "escalated_at": None, "counter": None})
-        self.assertEqual((after["budget"]["no_progress_streak"],
+        self.assertEqual((after["budget"]["failed_tasks"],
                           after["parked_reason"], after["previous_phase"]),
                          (0, None, None))
         # Only the wait and the budgets changed: the revision,
@@ -451,12 +451,12 @@ class TestTheMigration(unittest.TestCase):
                         pending_human_action={
                             "kind": "repair_budget_exhausted", "requested_at": MIGRATION_AT,
                             "reminded_at": None, "escalated_at": None,
-                            "counter": "no_progress"}))
+                            "counter": "failed_tasks"}))
         self.apply()
         after = self.read()
         self.assertEqual(engine.state_key(after), "development.waiting_human")
         self.assertEqual(after["pending_human_action"]["kind"], "answer_question")
-        self.assertEqual(after["budget"]["no_progress_streak"], 0)
+        self.assertEqual(after["budget"]["failed_tasks"], 0)
         self.assertEqual(len(self.recovered()), 1)
 
     def test_the_event_and_the_evidence_carry_the_question(self):
@@ -465,7 +465,7 @@ class TestTheMigration(unittest.TestCase):
         self.assertEqual(event["cause"], {"type": "migration", "id": state.CLARIFICATION_MIGRATION})
         self.assertEqual(event["details"]["refunded"], [18, 20, 26, 28])
         self.assertNotIn("refresh_event", event["details"])
-        self.assertEqual(event["details"]["returned"], {"no_progress": 2})
+        self.assertEqual(event["details"]["returned"], {"failed_tasks": 2})
         self.assertEqual(event["details"]["returned_to"], "development.waiting_human")
         self.assertIn("QUESTION FOR A HUMAN: fork CI job", event["details"]["question"])
         self.assertFalse(event["details"]["question"].startswith("Outcome"))
@@ -525,7 +525,7 @@ class TestTheMigration(unittest.TestCase):
     def test_other_records_are_unchanged(self):
         other = copy.deepcopy(self.record)
         other.update(contribution_id="example-org--other/3", project_id="example-org--other",
-                     budget=dict(other["budget"], no_progress_streak=1), phase="development",
+                     budget=dict(other["budget"], failed_tasks=1), phase="development",
                      activity="fix_needed", parked_reason=None, previous_phase=None)
         self.assertFalse(state.needs_clarification_recovery(other))
         waiting = copy.deepcopy(self.record)

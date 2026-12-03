@@ -127,7 +127,7 @@ def select(records, policy: dict) -> dict | None:
     failed passes goes first, then the oldest, so one that keeps failing does
     not hold the others back."""
     due = [r for r in records if refusal(r, policy) is None]
-    return min(due, key=lambda r: (int((r.get("budget") or {}).get("fork_provisioning", 0)),
+    return min(due, key=lambda r: (int(((r.get("budget") or {}).get("github_failures") or {}).get("count", 0)),
                                    r.get("created_at") or "", r["contribution_id"]),
                default=None)
 

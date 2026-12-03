@@ -135,6 +135,26 @@ def publication_check(record: dict, *, expected_revision: int, expected_head: st
     return None
 
 
+def fresh_reruns(head_sha: str | None = None) -> dict:
+    """The rerun count of a head on which no test was rerun."""
+    return {"head_sha": head_sha, "count": 0}
+
+
+def fresh_github_failures() -> dict:
+    """The count of failed GitHub calls and reads once it starts again:
+    `count` failures in a row, the first at `since` and the last at `at`, of
+    which `reads` were failed reads of the upstream and `repository` of
+    those could not read the repository itself."""
+    return {"count": 0, "since": None, "at": None, "reads": 0, "repository": 0}
+
+
+def fresh_budget(policy_id: str) -> dict:
+    """The budget of a generation that has spent nothing."""
+    return {"policy_id": policy_id, "attempts_used": 0, "failed_tasks": 0,
+            "reruns": fresh_reruns(), "github_failures": fresh_github_failures(),
+            "spent_estimate_usd_cents": 0}
+
+
 def new_contribution(*, contribution_id: str, project_id: str, issue: dict, upstream: str,
                      distributions: list[str], base_ref: str | None, policy_id: str,
                      now: str, follows: str | None = None) -> dict:
@@ -188,10 +208,7 @@ def new_contribution(*, contribution_id: str, project_id: str, issue: dict, upst
         "merge": None,
         "retirement": None,
         "release_acceptance": None,
-        "budget": {"policy_id": policy_id, "attempts_used": 0, "no_progress_streak": 0,
-                   "clusters": {}, "planning_attempts": 0,
-                   "reruns": {"head_sha": None, "flaky": 0, "interrupted": 0},
-                   "spent_estimate_usd_cents": 0},
+        "budget": fresh_budget(policy_id),
         "pending_human_action": None,
         "follows": follows,
         "created_at": now,
@@ -281,9 +298,21 @@ HISTORIC_NAMES: dict[str, str] = {
     "resume_clean_head_ci": "resume_ci",
     "resume_development_pr": "resume_ci",
     "resume_renamed_upstream": "resume_upstream_read",
-    "exhaust_dispatch_recovery": "exhaust_recovery",
-    "exhaust_work_recovery": "exhaust_recovery",
-    "exhaust_publish_recovery": "exhaust_recovery",
+    "exhaust_dispatch_recovery": "exhaust_failed_tasks",
+    "exhaust_work_recovery": "exhaust_failed_tasks",
+    "exhaust_publish_recovery": "exhaust_failed_tasks",
+    # The retry counters were merged into four (2026-12-03): one exhaustion
+    # verb per counter replaced the ones of the earlier counters.
+    "exhaust_recovery": "exhaust_failed_tasks",
+    "exhaust_planning_recovery": "exhaust_failed_tasks",
+    "exhaust_investigation_recovery": "exhaust_failed_tasks",
+    "exhaust_repair_attempts": "exhaust_failed_tasks",
+    "exhaust_interrupted_reruns": "exhaust_test_reruns",
+    "exhaust_source_reads": "exhaust_github_failures",
+    "require_upstream_access": "exhaust_github_failures",
+    "exhaust_development_pr_launches": "exhaust_github_failures",
+    "exhaust_upstream_branch_retries": "exhaust_github_failures",
+    "exhaust_comment_retries": "exhaust_github_failures",
     # The publication of a worker's patch by a separate trusted job was
     # replaced by the push of the worker run (2026-12-01).
     "record_publish_success": "record_pushed_patch",
@@ -531,22 +560,20 @@ class Flag:
 class Budget:
     """A retry budget.
 
-    The limit is the value at ``policy_key`` in ``policy.json`` plus
-    ``offset`` (``offset=1`` for budgets whose first try is free). ``unit``
-    is what one charge is, ``counter`` where the count lives. When the count
-    reaches the limit, one of ``exhaustion_verbs`` is taken instead of the
-    charging verb, from the charging state or the state the charging verb
-    leads to; its row declares the budget in ``Transition.exhausts``.
-    ``infrastructure`` marks a budget spent on infrastructure failures: its
-    exhaustion always leads to a human wait of the same phase and never ends
-    the generation. Every exhaustion
-    that leads to a human wait names its counter in
+    The limit is the value at ``policy_key`` in ``policy.json``. ``unit``
+    is what one charge is, ``counter`` where the count lives and what starts
+    it again. When the count reaches the limit, one of ``exhaustion_verbs``
+    is taken instead of the charging verb, from the charging state or the
+    state the charging verb leads to; its row declares the budget in
+    ``Transition.exhausts``. ``infrastructure`` marks a budget spent on
+    infrastructure failures: its exhaustion always leads to a human wait of
+    the same phase and never ends the generation. Every exhaustion that
+    leads to a human wait names its counter in
     ``pending_human_action.counter``, and the resume from that wait starts
     exactly that counter again.
     """
 
     policy_key: str
-    offset: int
     unit: str
     counter: str
     exhaustion_verbs: tuple[str, ...]
@@ -579,15 +606,13 @@ UPSTREAM_BOUND = "upstream identity and base bound"
 # states that need them (`BASE_BRANCH_WAITS`). A definitive answer about the
 # branch (it does not exist, or GitHub redirects it to the branch it was
 # renamed to) leads to the human wait at once; any other failed read is
-# charged to `source_reads`, and its exhaustion leads to the same wait, with
+# charged to `github_failures`, and its exhaustion leads to the same wait, with
 # the pending action of the cause: the base branch, or the repository itself
 # (deleted, made private, or no longer readable with the token). GitHub
 # answering for the recorded repository id under another name (renamed or
 # transferred) is definitive too, and leads to the wait at once.
 BASE_BRANCH_UNREAD = "the upstream repository or its base branch could not be read, and the upstream did not say that the branch is missing"
 BASE_BRANCH_GONE = "the upstream says that the base branch does not exist or was renamed"
-BASE_BRANCH_UNREADABLE = "source_reads exhausted: reads of the upstream kept failing for the whole retry window, most of them for the base branch"
-UPSTREAM_UNREADABLE = "source_reads exhausted: reads of the upstream kept failing for the whole retry window, most of them for the repository itself"
 # GitHub answering for the recorded repository id under another name is a
 # definitive answer, like a missing branch: no read is counted for it.
 UPSTREAM_RENAMED = "GitHub answers for the recorded upstream repository id under another name (renamed or transferred)"
@@ -606,14 +631,16 @@ UPSTREAM_READ_WAIT = ("the wait was entered because reads kept failing, or becau
 # for the recorded repository id under its recorded name again.
 RENAME_CAUSED_WAIT = "the wait was entered because GitHub named the recorded repository otherwise: its pending action names no counter"
 BASE_BRANCH_UNAVAILABLE = "base_branch_unavailable"
-# `source_reads` is exhausted only once this many minutes have passed since
-# the first failed read of the run and a small count of reads in distinct
-# spacing slots failed: the controller ticks on issue, comment, and push
-# events too, so a count of ticks alone can be spent in minutes, and a
+# A failed read exhausts `github_failures` only once this many minutes have
+# passed since the first counted failure and a small count of reads in
+# distinct spacing slots failed: the controller ticks on issue, comment, and
+# push events too, so a count of ticks alone can be spent in minutes, and a
 # scheduled tick may come hours apart, so a large count alone would wait
 # for days.
 SOURCE_READS_MINUTES_KEY = "retries.source_unavailable_minutes"
 UPSTREAM_UNAVAILABLE = "upstream_unavailable"
+# The pending actions of a wait that failed reads of the upstream caused.
+UPSTREAM_READ_KINDS = (BASE_BRANCH_UNAVAILABLE, UPSTREAM_UNAVAILABLE)
 # The upstream renamed the base branch while the upstream PR is open: GitHub
 # retargets the PR to the new name. The record follows the rename once the
 # verified PR targets the new name and the history of the new name contains
@@ -622,7 +649,6 @@ BASE_RENAMED_IN_PR = ("the upstream renamed the base branch, the open upstream P
                       "recorded base commit")
 REMINDER_KEY = "human_sla_business_days.reminder"
 REMINDER_KINDS = ("gate", "human_wait", "locked")
-INFRASTRUCTURE_KEY = "retries.infrastructure_per_head_failure"
 
 # Guards on the recorded ``pending_human_action``, as (negated, kinds). The
 # resumes of a human wait that are guarded by it are mutually exclusive, and
@@ -708,11 +734,21 @@ QUALIFIED_CLEARS: dict[str, tuple[str, str]] = {
 # The pending feedback a task request carries: the ids present at allocation.
 # A fresh task for the same task carries the same ids.
 TASK_FEEDBACK = "active_task.feedback_evidence_ids"
-# Rerun counts of the current head. They start again whenever the recorded
+# The rerun count of the current head. It starts again whenever the recorded
 # head changes: on every row of ``RERUN_RESTART_VERBS``.
 RERUNS = "budget.reruns"
-# An accepted pushed Result starts the streaks of rejected outcomes again.
-PUSHED_RESTARTS = ("budget.no_progress_streak",)
+# The count of agent tasks in a row that did not end well. It starts again,
+# as an effect of the row, when tests pass on a head or a plan or a
+# submission rewrite is accepted: on every row of
+# ``FAILED_TASKS_RESTART_VERBS``, and on no other row but the resume that
+# names the counter.
+FAILED_TASKS = "budget.failed_tasks"
+FAILED_TASKS_RESTART_VERBS = ("admit_development", "accept_submission_rewrite",
+                              "nominate_for_handoff", "return_for_feedback",
+                              "record_upstream_ci_pass")
+# The count of failed GitHub calls and reads in a row. A row that confirms
+# the effect of a call starts it again.
+GITHUB_FAILURES = "budget.github_failures"
 PUSHED_VERBS = ("record_pushed_patch", "record_pushed_revision")
 # The rows that fold a Result whose patch is on the branch but failed a check
 # made after the push: the head is recorded, and the contribution returns to
@@ -728,18 +764,22 @@ _REFRESH = Transition(
     _REFRESH_EFFECTS,
     description="Runs complete planning again while keeping the fork and development PR. "
                 "Accepted while paused.")
-# The exhaustion of the recovery of one failure of the task: a task whose run
-# ended, or never started, without a usable Result (`task_recovery`, or
-# `task_total` for its fresh task), which includes a worker run whose push did
-# not land. The engine derives the pending action and its counter from the
-# failure (``engine.recovery_exhaustion``).
-RECOVERY_EXHAUSTED = "the recovery of the failure is exhausted: task_recovery or task_total for a task whose run ended without a usable Result"
-# The failures whose recovery `exhaust_recovery` ends, by the fact the caller
-# asserts: the budgets that recover it (the first exhausted one is the
-# counter the wait names, so `task_total` before `task_recovery`) and the
-# pending action of the wait.
+# A task whose run ended, or never started, without a usable Result is a
+# failed task like any other: the failure is counted in `failed_tasks` by the
+# row taken for it, which is `allocate_task_retry` (a fresh task) while the
+# count stays below the limit with this failure and `task_total` remains, and
+# `exhaust_failed_tasks` otherwise. A worker run whose push did not land is
+# such a task. The engine derives the pending action and its counter from
+# the failure (``engine.recovery_exhaustion``).
+TASK_RETRY_REMAINS = "failed_tasks remains once this failure is counted, and task_total remains"
+RECOVERY_EXHAUSTED = ("the recovery of the failure is exhausted for a task whose run ended without a usable Result: this failure spends "
+                      "failed_tasks, or task_total is exhausted")
+# The failures whose recovery `exhaust_failed_tasks` ends in a state with a
+# requested task, by the fact the caller asserts: the budgets that recover
+# it (the first exhausted one is the counter the wait names, so `task_total`
+# before `failed_tasks`) and the pending action of the wait.
 RECOVERY_FAILURES: dict[str, tuple[tuple[str, ...], str]] = {
-    "task_terminal_without_result": (("task_total", "task_recovery"), "task_failed"),
+    "task_terminal_without_result": (("task_total", "failed_tasks"), "task_failed"),
 }
 # A set entry ``field=a|b`` takes one of the listed values, which the engine
 # derives; a qualified set applies only where its condition holds.
@@ -747,8 +787,8 @@ QUALIFIED_SETS: dict[str, str] = {}
 
 
 def _exhaust_recovery(*failures: str) -> Transition:
-    """The row of ``exhaust_recovery`` in a state where ``failures`` (facts
-    of ``RECOVERY_FAILURES``) can occur."""
+    """The row of ``exhaust_failed_tasks`` in a state with a requested task,
+    where ``failures`` (facts of ``RECOVERY_FAILURES``) can occur."""
     kinds = [RECOVERY_FAILURES[f][1] for f in failures]
     budgets = tuple(b for f in failures for b in RECOVERY_FAILURES[f][0])
     return Transition(
@@ -756,16 +796,17 @@ def _exhaust_recovery(*failures: str) -> Transition:
                    *((NOT_PIPELINE_FAILURE,) if "task_terminal_without_result" in failures
                      else ())),
         _E(task="clear", sets=("pending_human_action=" + "|".join(kinds), PENDING_COUNTER)),
-        description="The pending action names the failure, and `pending_human_action.counter` "
+        ("failed_tasks",),
+        description="The failure is counted in `failed_tasks` like any other failed task. The "
+                    "pending action names the failure, and `pending_human_action.counter` "
                     "the budget it spent: " + "; ".join({
                         "task_terminal_without_result":
                             "`task_failed` for a task whose run ended without a usable Result, "
                             "with `task_total` when that budget is exhausted (also when "
-                            "`task_recovery` is exhausted too) and `task_recovery` otherwise; "
+                            "`failed_tasks` is spent too) and `failed_tasks` otherwise; "
                             "a worker run whose push did not land on the branch is such a "
                             "task"}[f] for f in failures)
-                    + ". The resume starts that counter again; `task_recovery` starts again "
-                    "with the fresh task.",
+                    + ". The resume starts that counter again.",
         exhausts=budgets)
 
 
@@ -774,18 +815,26 @@ _EXHAUST_TASK_RECOVERY = _exhaust_recovery("task_terminal_without_result")
 # lists the combinations that cannot hold together.
 TASK_TOTAL_REMAINS = "task_total remains"
 TASK_TOTAL_EXHAUSTED = "task_total exhausted"
-# ``repair_attempts_cluster`` counts repairs per failing CI job, so it is
-# charged, and its exhaustion applies, only while a failing CI job is recorded
-# for the head. A task that is due without one (the first patch, a rejected
-# proposal, a repair driven only by review feedback) charges ``task_total``
-# only.
+# A failing CI job recorded for the head decides which row requests the task
+# (a repair of the failing job, or a patch or a revision driven by something
+# else); it decides no budget.
 FAILING_JOB = "a failing CI job is recorded for the head"
 NO_FAILING_JOB = "no failing CI job is recorded for the head"
-NO_PROGRESS_REMAINS = "no_progress remains"
-REPAIR_BUDGETS_REMAIN = "repair_attempts_cluster and no_progress remain"
-REPAIR_BUDGET_EXHAUSTED = "no_progress is exhausted, or repair_attempts_cluster is exhausted and a failing CI job is recorded for the head"
-REVISION_BUDGETS_REMAIN = "repair_attempts_cluster, no_progress, and task_total remain"
-REVIEW_REVISION_BUDGETS_REMAIN = "no_progress and task_total remain"
+# Where a task is due, it is requested only while `failed_tasks` remains;
+# once it is spent, `exhaust_failed_tasks` waits for a human instead.
+FAILED_TASKS_REMAINS = "failed_tasks remains"
+FAILED_TASKS_EXHAUSTED = "failed_tasks exhausted"
+# The guard of the row that starts `failed_tasks` again in a state it keeps.
+FAILED_TASKS_COUNTED = "failed_tasks counts at least one task"
+# The count of failed GitHub calls and reads of the step the contribution is
+# in. A failed call is counted by the pass that made it, and a failed read
+# by `record_source_unavailable`; a call exhausts it by the count alone, a
+# read also needs the retry window (``SOURCE_READS_MINUTES_KEY``). The
+# engine derives the pending action of `exhaust_github_failures` from what
+# failed (``engine.github_exhaustion``).
+GITHUB_FAILURES_REMAINS = "github_failures remains"
+GITHUB_FAILURES_EXHAUSTED = ("github_failures exhausted for the step: the calls of the effect that is due kept failing, or reads of the upstream "
+                             "kept failing for the whole retry window")
 # The fork and its development branch, which the controller creates before
 # planning, in the pass that takes `provision_fork`. The pass creates the fork
 # of the bound upstream in the fork organization (or reuses the matching one),
@@ -802,14 +851,11 @@ PROVISIONING_FAILED_TEMPORARILY = ("the fork or its development branch could not
 # The guard of `require_provisioning_intervention`: a definite failure (the
 # repository at the fork's name is not the approved fork, the development
 # branch holds other work, GitHub refuses a write), or a temporary one once
-# `fork_provisioning` is exhausted.
-PROVISIONING_NEEDS_INTERVENTION = ("the fork or its development branch cannot be created or reused, or a temporary failure of it when "
-                                   "fork_provisioning is exhausted")
+# `github_failures` is exhausted (`exhaust_github_failures`).
+PROVISIONING_NEEDS_INTERVENTION = "the fork or its development branch cannot be created or reused"
 # The pending human actions of that wait.
 PROVISIONING_FAILED = "provisioning_failed"
 PROVISIONING_EXHAUSTED = "provisioning_exhausted"
-REVISION_BUDGET_EXHAUSTED = ("no_progress or task_total is exhausted, or repair_attempts_cluster is exhausted and a failing CI job is recorded for "
-                             "the head")
 # What leaves the submission gate for repair: a CI failure on the candidate
 # head takes ``return_for_repair``; an actionable review takes
 # ``record_actionable_review`` only when no such failure is observed. A review
@@ -938,21 +984,17 @@ NO_DEVELOPMENT_PR_DUE = "no published head awaits its development PR"
 DEVELOPMENT_PR_READ_BACK = "exact development PR readback"
 EXCLUSIVE_GUARDS: tuple[tuple[tuple[str, ...], tuple[str, ...]], ...] = (
     ((NO_DEVELOPMENT_PR_DUE,), (DEVELOPMENT_PR_READ_BACK,)),
-    ((NO_DEVELOPMENT_PR_DUE,), (DEVELOPMENT_PR_DUE,)),
-    (("github_calls remains",), ("github_calls exhausted",)),
     ((TASK_TOTAL_REMAINS,), (TASK_TOTAL_EXHAUSTED,)),
     ((NOT_PIPELINE_FAILURE,), (PIPELINE_FAILURE,)),
     ((NO_FAILING_JOB,), (FAILING_JOB,)),
-    ((NO_FAILING_JOB, NO_PROGRESS_REMAINS), (REPAIR_BUDGET_EXHAUSTED,)),
-    ((REPAIR_BUDGETS_REMAIN,), (REPAIR_BUDGET_EXHAUSTED,)),
-    ((REVISION_BUDGETS_REMAIN,), (REVISION_BUDGET_EXHAUSTED,)),
-    ((NO_FAILING_JOB, REVIEW_REVISION_BUDGETS_REMAIN), (REVISION_BUDGET_EXHAUSTED,)),
+    ((FAILED_TASKS_REMAINS,), (FAILED_TASKS_EXHAUSTED,)),
+    ((TASK_RETRY_REMAINS,), (RECOVERY_EXHAUSTED,)),
     ((CANDIDATE_FAILED,), (CANDIDATE_NOT_FAILED,)),
     ((HEAD_FAILED,), (HEAD_NOT_FAILED,)),
     ((NO_PENDING_FEEDBACK, SERIES_REQUIREMENTS_MET), (FEEDBACK_OR_UNMET,)),
     ((FORK_READ_BACK,), (PROVISIONING_FAILED_TEMPORARILY,)),
     ((FORK_READ_BACK,), (PROVISIONING_NEEDS_INTERVENTION,)),
-    ((PROVISIONING_FAILED_TEMPORARILY, "fork_provisioning remains"), (PROVISIONING_NEEDS_INTERVENTION,)),
+    ((PROVISIONING_FAILED_TEMPORARILY,), (PROVISIONING_NEEDS_INTERVENTION,)),
 )
 # States in which two observations could apply to the same input; their
 # guards are exclusive, so the order of observation never decides.
@@ -966,15 +1008,18 @@ EXCLUSIVE_OBSERVATION_PAIRS = {
 }
 
 _ALLOCATE_TASK_RETRY = Transition(
-    _K, None, (TASK_WITHOUT_RESULT, NOT_PIPELINE_FAILURE, "task_recovery and task_total remain", UPSTREAM_BOUND),
-    _E(revision="bump", task="reallocate"), ("task_recovery", "task_total"),
-    description="A task whose run ended is never launched again; a fresh task is allocated at the next revision. It carries the same feedback ids.")
+    _K, None, (TASK_WITHOUT_RESULT, NOT_PIPELINE_FAILURE, TASK_RETRY_REMAINS, UPSTREAM_BOUND),
+    _E(revision="bump", task="reallocate"), ("failed_tasks", "task_total"),
+    description="A task whose run ended is never launched again; a fresh task is allocated at the next revision. It carries the same feedback ids. "
+                "The failure is counted in `failed_tasks` like any other failed task, and the fresh task in `task_total`; the attempt of the task "
+                "(`active_task.attempt`) is one more than that of the task it replaces. The row is taken only while the count stays below the "
+                "limit with this failure: the failure that reaches the limit takes `exhaust_failed_tasks`.")
 _REALLOCATE_AFTER_PIPELINE_FAILURE = Transition(
     _K, None, (TASK_WITHOUT_RESULT, PIPELINE_FAILURE, PIPELINE_FAILURE_CLEARED, UPSTREAM_BOUND), _E(revision="bump", task="reallocate"),
     description="A fresh task is allocated for a task whose run failed before its agent for a failure of the pipeline (or that no runner picked up), "
                 "once the pipeline code changed since the failure, a human launched the controller, or the backoff of one of its 3 free relaunches "
                 "passed (counted on the task as `pipeline_free`, per version of the code). It charges nothing: the failure was not caused by the "
-                "task, so `task_recovery`, `task_total` and the attempts counted so far are unchanged. Until then the record is held as it is: no "
+                "task, so `failed_tasks`, `task_total` and the attempt of the task are unchanged. Until then the record is held as it is: no "
                 "row is taken and the failure is reported as an alert. It carries the same feedback ids. A submission rewrite that no independent "
                 "review covers (the worker's loop records unavailable reviewers, or the agent's log shows fewer successful reviewer launches than "
                 "the rounds it reports) takes it too, at most 3 times before each charged retry (`active_task.review_free`).")
@@ -989,9 +1034,10 @@ _INTERRUPTED = "a required CI job on the exact head was cancelled or lost its ru
 # mints for the one fork (``effects``): each reads first, writes only what is
 # absent, and reads back, and its row is taken on a matching read-back only.
 # A call that failed, or whose read-back did not match, takes no row: it is
-# counted in `budget.github_calls` beside the table (``BESIDE_BUDGETS``), the
-# next pass starts again from the read, and once the count reaches the limit
-# the row into the human wait of the state is taken.
+# counted in `budget.github_failures` beside the table (``BESIDE_BUDGETS``),
+# the next pass starts again from the read, and once the count reaches the
+# limit the row into the human wait of the state is taken
+# (`exhaust_github_failures`).
 # The pending action once the calls that open the development PR of a
 # published head are spent: no development PR exists, so
 # `development.waiting_ci` cannot be entered; `resume_development` asks for
@@ -1004,8 +1050,8 @@ DEVELOPMENT_PR_RECORDED = "development PR and head recorded"
 # record that waits for CI without one.
 _OPEN_DEVELOPMENT_PR = Transition(
     _K, None,
-    (DEVELOPMENT_PR_READ_BACK, "github_calls remains"),
-    _E(sets=("fork.pr_number",), clears=("budget.github_calls", "ci_bootstrap_head")),
+    (DEVELOPMENT_PR_READ_BACK,),
+    _E(sets=("fork.pr_number",), clears=(GITHUB_FAILURES, "ci_bootstrap_head")),
     description="The controller opens the development PR of a published head that has none "
                 "(`POST /repos/{fork}/pulls`): in `development.agent_running` once it reads "
                 "a pushed head on the branch, in `development.fix_needed` for a head on the "
@@ -1015,23 +1061,59 @@ _OPEN_DEVELOPMENT_PR = Transition(
                 "contribution's marker and adopts it, writing nothing; otherwise it creates "
                 "the PR. Either way it reads the PR back, and this row is taken only when "
                 "the PR is open, carries the marker, and shows the head the controller read "
-                "on the branch. It records the PR number and starts `github_calls` again; "
+                "on the branch. It records the PR number and starts `github_failures` again; "
                 "the revision is kept. A failed call takes no row and is counted in "
-                "`github_calls`; the next pass reads again, so a PR an unclear call created "
+                "`github_failures`; the next pass reads again, so a PR an unclear call created "
                 "is adopted, never created twice.")
-_EXHAUST_DEVELOPMENT_PR_OPEN = Transition(
-    _K, None,
-    (DEVELOPMENT_PR_DUE, "github_calls exhausted"),
-    _E(sets=(f"pending_human_action={DEVELOPMENT_PR_NOT_OPENED}",
-             f"{PENDING_COUNTER}=github_calls")),
-    description="No development PR could be opened for the published head: "
-                "`resume_development` returns to `development.fix_needed`, where the "
-                "controller opens it again (a PR that an unclear call created is adopted).",
-    exhausts=("github_calls",))
+# The pending actions of the wait `exhaust_github_failures` leads to, by what
+# kept failing; each row lists the ones that can fail in its state.
+GITHUB_FAILURE_NOTES = {
+    BASE_BRANCH_UNAVAILABLE:
+        "`base_branch_unavailable` when reads of the upstream kept failing for the whole "
+        "retry window (`retries.source_unavailable_minutes` since the first counted failure, "
+        "and the count reached), most of them for the base branch",
+    UPSTREAM_UNAVAILABLE:
+        "`upstream_unavailable` when most of those failed reads could not read the repository "
+        "itself (deleted, made private, or no longer readable with the token)",
+    PROVISIONING_EXHAUSTED:
+        "`provisioning_exhausted` when the fork or its development branch could not be "
+        "created or read back, for a temporary cause, in as many passes as the limit",
+    DEVELOPMENT_PR_NOT_OPENED:
+        "`development_pr_not_opened` when no development PR could be opened for the published "
+        "head: `resume_development` returns to `development.fix_needed`, where the controller "
+        "opens it again (a PR that an unclear call created is adopted)",
+    "upstream_branch_failed":
+        "`upstream_branch_failed` when the upstream branch could not be written or read back",
+    "submission_comment_failed":
+        "`submission_comment_failed` when the submission package could not be posted or read "
+        "back",
+}
+
+
+def _exhaust_github_failures(*kinds: str, task: str = "keep", note: str = "") -> Transition:
+    """The row of ``exhaust_github_failures`` in a state where the calls or
+    reads behind the pending actions ``kinds`` can fail."""
+    reads = BASE_BRANCH_UNAVAILABLE in kinds
+    return Transition(
+        _K, None, (GITHUB_FAILURES_EXHAUSTED,),
+        _E(task=task, sets=("pending_human_action=" + "|".join(kinds),
+                            f"{PENDING_COUNTER}=github_failures")),
+        description="The pending action names what kept failing: "
+                    + "; ".join(GITHUB_FAILURE_NOTES[k] for k in kinds) + "."
+                    + (" The event records how many failures were counted, since when, how "
+                       "many of them were reads that could not read the repository itself, and "
+                       "the last error. The upstream is still read on every tick, and once it "
+                       "can be read again a wait that failed reads caused ends without a human "
+                       "(`resume_upstream_read`); a resume reads it again at once."
+                       if reads else "")
+                    + note,
+        exhausts=("github_failures",))
+
+
 _RERUN_INTERRUPTED_CI = Transition(
-    _O, None, (_INTERRUPTED, "interrupted_reruns remains"),
+    _O, None, (_INTERRUPTED, "test_reruns remains"),
     _E(sets=("ci_rerun",)),
-    charges=("interrupted_reruns",),
+    charges=("test_reruns",),
     description="The interrupted jobs are rerun on the exact head, and for no other "
                 "conclusion. The row records the runs that hold an interrupted job and the "
                 "attempt each is at (`ci_rerun`); the next pass of the controller reads each "
@@ -1040,11 +1122,13 @@ _RERUN_INTERRUPTED_CI = Transition(
                 "is decided from CI on the head until then. A rerun that fails or is not "
                 "read back clears `ci_rerun`, and the next observation of the interrupted "
                 "jobs takes this row again within the budget.")
-_EXHAUST_INTERRUPTED_RERUNS = Transition(
-    _O, None, (_INTERRUPTED, "interrupted_reruns exhausted"),
-    _E(sets=("pending_human_action=ci_interrupted", f"{PENDING_COUNTER}=interrupted_reruns"),
+_EXHAUST_TEST_RERUNS = Transition(
+    _O, None, (_INTERRUPTED, "test_reruns exhausted"),
+    _E(sets=("pending_human_action=ci_interrupted", f"{PENDING_COUNTER}=test_reruns"),
        clears=("ci_rerun",)),
-    exhausts=("interrupted_reruns",))
+    description="The tests of the head were rerun as often as `test_reruns` allows, whoever asked for the reruns, and a required job was "
+                "interrupted again.",
+    exhausts=("test_reruns",))
 _LEAVE_HANDOFF = ("clean_head_sha", "clean_head_ci_since", "clean_head_ci_dispatch",
                   "clean_head_ci_evidence_id", "ci_rerun", "submission_rewrite_id",
                   "handoff_request", "pending_human_action")
@@ -1052,16 +1136,17 @@ _LEAVE_HANDOFF = ("clean_head_sha", "clean_head_ci_since", "clean_head_ci_dispat
 # evidence is kept. A return for a CI failure also records its evidence.
 _RETURN_FOR_REPAIR = _E(revision="bump", clears=_LEAVE_HANDOFF)
 _FEEDBACK_NOTE = " The task request carries the pending feedback ids present at allocation (`active_task.feedback_evidence_ids`)."
+_PUSHED_NOTE = ("The task is counted in `failed_tasks` until tests pass on a head: passing CI starts the counter again, and a head whose "
+                "tests fail leaves the count as it is, so the repairs that follow add to it. ")
 _RESUME_EFFECTS = _E(revision="bump", clears=("pending_human_action",))
 _RESTART_NOTE = ("When an exhausted budget caused the wait, the resume starts again the one counter named in `pending_human_action.counter`, and no "
-                 "other, except that `repair_attempts_cluster` and `no_progress` start again together when one of them is named. The event records "
-                 "the actor, the named counter, and its count at that point.")
+                 "other. The event records the actor, the named counter, and its count at that point.")
 
 
 _RESUME_CI = _E(revision="bump", clears=("pending_human_action",),
-                restarts=("interrupted_reruns",))
+                restarts=("test_reruns",))
 _RESUME_CI_NOTE = ("CI on the published head is awaited again; no fresh task is requested. After "
-                   "`ci_interrupted` it starts `interrupted_reruns` (`budget.reruns.interrupted`) "
+                   "`ci_interrupted` it starts `test_reruns` (`budget.reruns`) "
                    "again for the head, and the first observation after it reruns the "
                    "interrupted jobs on the exact head through `rerun_interrupted_ci`, charging "
                    "the restarted counter. After `head_ci_missing` nothing starts again: CI on the "
@@ -1098,12 +1183,12 @@ def _resume_restarting(*budgets: str) -> Effects:
 _CLARIFICATION_NOTE = (
     "The worker needs a decision that only a human can take (a failure the series does not cause, scope or maintainer intent that is unclear): its "
     "question, with the options it offers, is stored as `worker_question` evidence and posted on the tracking issue, and the task is cleared. "
-    "Nothing is charged: the question is not a rejected proposal, so `no_progress` is not spent while a human is asked. The human answers in a "
+    "Nothing is charged: the question is not a failed task, so `failed_tasks` is not spent while a human is asked. The human answers in a "
     "comment of the tracking issue, which the next task carries as steering, then posts the resume, which requests a new task; the pending feedback "
     "is kept.")
 DEVELOPMENT_PROPOSAL_REJECTED = (
     "the proposal is rejected for the current revision, the worker reports it is blocked, or the worker reports a failure not caused by the patch "
-    "and either flaky_reruns is exhausted or the task carries feedback")
+    "and either test_reruns is exhausted or the task carries feedback")
 REVISION_PUSHED = "the upstream branch head the controller reads is the head the Result names, and the checks made after the push passed"
 REVISION_PUSHED_REJECTED = ("the upstream branch head the controller reads is the head the Result names, and a check made after the push failed or "
                             "did not run")
@@ -1152,7 +1237,7 @@ LIFECYCLE: dict[str, State] = {
             ("provision_fork", "planning.idle"): Transition(
                 _K, None,
                 (FORK_READ_BACK, UPSTREAM_BOUND, NOT_PAUSED),
-                _E(sets=("fork",), clears=("budget.fork_provisioning",)),
+                _E(sets=("fork",), clears=(GITHUB_FAILURES,)),
                 description="In one pass, the controller creates the fork of the bound upstream "
                             "in the fork organization (`POST /repos/{upstream}/forks`), waits "
                             "in its run, for at most 15 minutes, until the fork answers with its "
@@ -1170,29 +1255,28 @@ LIFECYCLE: dict[str, State] = {
                             "refresh, the fork and the branch its record names are kept, "
                             "whatever the branch head, with the recorded head and development "
                             "PR. The "
-                            "row records the fork and starts `fork_provisioning` again. Every "
+                            "row records the fork and starts `github_failures` again. Every "
                             "accepted request gets a fork, also one its plan later parks or "
                             "closes."),
             ("record_provisioning_failure", SELF): Transition(
                 _K, None,
-                (PROVISIONING_FAILED_TEMPORARILY, "fork_provisioning remains", NOT_PAUSED),
-                charges=("fork_provisioning",),
+                (PROVISIONING_FAILED_TEMPORARILY, GITHUB_FAILURES_REMAINS, NOT_PAUSED),
+                charges=("github_failures",),
                 description="The request stays, and the next pass of the controller tries again: a fork or a branch an earlier pass created is "
                             "reused. An App token that could not be minted is no such failure: it fails the controller run, which never uses the "
                             "workflow token in its place."),
             ("require_provisioning_intervention", "queued.waiting_human"): Transition(
                 _K, None,
                 (PROVISIONING_NEEDS_INTERVENTION, NOT_PAUSED),
-                _E(sets=("pending_human_action", PENDING_COUNTER)),
+                _E(sets=(f"pending_human_action={PROVISIONING_FAILED}",)),
                 description="A definite failure takes the row at once, with the pending action "
                             f"`{PROVISIONING_FAILED}`, its closed failure code, and no counter: "
                             "the repository at the fork's name is not the approved fork (how it "
                             "clashes is recorded), the development branch holds work the record "
                             "does not name, the upstream changed, or GitHub refuses a write. A "
-                            "temporary failure takes it once `fork_provisioning` is exhausted, "
-                            f"with `{PROVISIONING_EXHAUSTED}`, and `pending_human_action.counter` "
-                            "names `fork_provisioning`.",
-                exhausts=("fork_provisioning",)),
+                            "temporary failure is counted in `github_failures` "
+                            "(`record_provisioning_failure`), and its exhaustion takes "
+                            "`exhaust_github_failures`."),
             ("withdraw_request", "closed.idle"): _WITHDRAW_REQUEST,
         }),
     "planning.idle": State(
@@ -1201,32 +1285,36 @@ LIFECYCLE: dict[str, State] = {
         transitions={
             ("dispatch_planning", "planning.agent_running"): Transition(
                 _K, None,
-                ("worker slot free", TASK_TOTAL_REMAINS, NOT_PAUSED,
+                ("worker slot free", FAILED_TASKS_REMAINS, TASK_TOTAL_REMAINS, NOT_PAUSED,
                  UPSTREAM_BOUND),
                 _E(task="allocate"), ("task_total",)),
             ("exhaust_task_total", "planning.waiting_human"): Transition(
                 _K, None, (TASK_TOTAL_EXHAUSTED,), _E(sets=("pending_human_action=task_budget_exhausted", f"{PENDING_COUNTER}=task_total")),
                 exhausts=("task_total",)),
+            ("exhaust_failed_tasks", "planning.waiting_human"): Transition(
+                _K, None, (FAILED_TASKS_EXHAUSTED, TASK_TOTAL_REMAINS),
+                _E(sets=("pending_human_action=planning_failed", f"{PENDING_COUNTER}=failed_tasks")),
+                description="As many planning tasks in a row as `failed_tasks` allows ended without an accepted plan (a rejected plan, or a "
+                            "run without a usable Result): no planning task is requested, and a human corrects the cause and resumes.",
+                exhausts=("failed_tasks",)),
             ("withdraw_request", "closed.idle"): _WITHDRAW_REQUEST,
         }),
     "planning.agent_running": State(
         "running", False, False, "A planning task is requested or running and will return a plan.",
         transitions={
-            ("exhaust_recovery", "planning.waiting_human"): _EXHAUST_TASK_RECOVERY,
+            ("exhaust_failed_tasks", "planning.waiting_human"): _EXHAUST_TASK_RECOVERY,
             ("allocate_task_retry", SELF): _ALLOCATE_TASK_RETRY,
             ("reallocate_after_pipeline_failure", SELF): _REALLOCATE_AFTER_PIPELINE_FAILURE,
             ("reject_plan", "planning.idle"): Transition(
-                _R, None, (PLAN_REJECTED, "planning_attempts remains"), _E(revision="bump", task="clear"), ("planning_attempts",),
-                "Trusted validation rejects the Result; a new planning run is due."),
-            ("exhaust_planning_recovery", "planning.waiting_human"): Transition(
-                _R, None, ("the Result has no usable plan", "planning_attempts exhausted"),
-                _E(task="clear", sets=("pending_human_action=planning_failed", f"{PENDING_COUNTER}=planning_attempts")),
-                exhausts=("planning_attempts",)),
+                _R, None, (PLAN_REJECTED,), _E(revision="bump", task="clear"), ("failed_tasks",),
+                "Trusted validation rejects the Result; a new planning run is due while `failed_tasks` remains, and "
+                "`exhaust_failed_tasks` waits for a human from `planning.idle` once it is spent."),
             ("admit_development", "development.fix_needed"): Transition(
                 _R, None, (_ADMISSION, PATCH_SCOPE_COMPLETE),
                 _E(revision="bump", task="clear", sets=("plan_evidence_id", "admission_class", "scope_paths", "scope_coverage_complete"),
-                   clears=("refresh", "admission_override")),
-                description="The fork and the development branch exist since `provision_fork`, so the first patch task is due at once. The scope of "
+                   clears=("refresh", "admission_override", FAILED_TASKS)),
+                description="An accepted plan starts `failed_tasks` again. "
+                            "The fork and the development branch exist since `provision_fork`, so the first patch task is due at once. The scope of "
                             "the patch is checked here: a plan whose scope is incomplete takes `reject_plan`. `scope_coverage_complete` records "
                             "whether the admitted scope matches every path of the plan's `path_coverage`: always true for a plan's own scope, and "
                             "for an admission override whatever the human's paths cover. A refreshed planning takes the same row and returns to the "
@@ -1246,8 +1334,7 @@ LIFECYCLE: dict[str, State] = {
             ("resume_planning", "planning.idle"): Transition(
                 _C, RESUME,
                 (EXACT_REVISION,),
-                _resume_restarting("task_total", "task_recovery",
-                                   "planning_attempts", "source_reads"),
+                _resume_restarting("task_total", "failed_tasks", "github_failures"),
                 description=_RESTART_NOTE),
         }),
     "queued.waiting_human": State(
@@ -1258,7 +1345,7 @@ LIFECYCLE: dict[str, State] = {
             ("resume_provisioning", "queued.idle"): Transition(
                 _C, RESUME,
                 (EXACT_REVISION, "the prerequisite is corrected"),
-                _resume_restarting("fork_provisioning", "source_reads"),
+                _resume_restarting("github_failures"),
                 description=_RESTART_NOTE + " The authorized `/upstreaming resume` is the "
                             "statement that the prerequisite is corrected: the controller "
                             "establishes it for every pending action the pipeline writes in this "
@@ -1271,14 +1358,14 @@ LIFECYCLE: dict[str, State] = {
         "development branch of the fork. The controller accepts the Result when the branch head it reads is the head the Result names; a pushed head "
         "that fails a check made after the push returns to `development.fix_needed`.",
         transitions={
-            ("exhaust_recovery", "development.waiting_human"): _EXHAUST_TASK_RECOVERY,
+            ("exhaust_failed_tasks", "development.waiting_human"): _EXHAUST_TASK_RECOVERY,
             ("allocate_task_retry", SELF): _ALLOCATE_TASK_RETRY,
             ("reallocate_after_pipeline_failure", SELF): _REALLOCATE_AFTER_PIPELINE_FAILURE,
             ("record_pushed_patch", "development.waiting_ci"): Transition(
                 _R, None,
                 (PATCH_PUSHED, DEVELOPMENT_PR_RECORDED),
-                _E(task="clear", sets=(RERUNS,), clears=(CARRIED_FEEDBACK, *PUSHED_RESTARTS)),
-                description="The pushed patch answers exactly the feedback its task "
+                _E(task="clear", sets=(RERUNS,), clears=(CARRIED_FEEDBACK,)), ("failed_tasks",),
+                description=_PUSHED_NOTE + "The pushed patch answers exactly the feedback its task "
                             "carried; feedback recorded while the task ran stays pending. The "
                             "worker run pushed it to `riscv64-dev`, and the controller read the "
                             "branch head and found the head the Result names. The checks made "
@@ -1291,8 +1378,8 @@ LIFECYCLE: dict[str, State] = {
                             "(`record_head_change`). The report of the task, with its review "
                             "loop, is stored as `worker_report` evidence."),
             ("reject_pushed_patch", "development.fix_needed"): Transition(
-                _R, None, (PATCH_PUSHED_REJECTED, "no_progress remains"),
-                _E(revision="bump", task="clear", sets=("fork.head_sha", RERUNS), clears=("clean_head_sha", "last_ci_evidence_id")), ("no_progress",),
+                _R, None, (PATCH_PUSHED_REJECTED,),
+                _E(revision="bump", task="clear", sets=("fork.head_sha", RERUNS), clears=("clean_head_sha", "last_ci_evidence_id")), ("failed_tasks",),
                 "The patch is on the branch, at the head the Result names, but a check made after the push failed: its review loop is missing or "
                 "left a P0 finding open, no reviewer launch bears it out, the riscv64 reproduction is not recorded, a commit breaks the commit "
                 "rules, the delivered series is not the pushed commits, or a path leaves the admitted scope. A push the push job reports as failed "
@@ -1301,11 +1388,11 @@ LIFECYCLE: dict[str, State] = {
                 "check are stored with the report as `worker_report` evidence, which the history of the repair carries; a report that is missing or "
                 "invalid never keeps the row from being taken."),
             ("reject_patch_proposal", "development.fix_needed"): Transition(
-                _R, None, (DEVELOPMENT_PROPOSAL_REJECTED, "no_progress remains"), _E(revision="bump", task="clear", clears=("clean_head_sha",)),
-                ("no_progress",),
+                _R, None, (DEVELOPMENT_PROPOSAL_REJECTED,), _E(revision="bump", task="clear", clears=("clean_head_sha",)),
+                ("failed_tasks",),
                 "The pending feedback is kept. The worker's report and patch are kept for the history of the later tasks. A Result that pushed "
                 "nothing is rejected here: a malformed proposal, a blocked worker, or a failure not caused by the patch that no rerun answers.",
-                exhausts=("flaky_reruns",)),
+                exhausts=("test_reruns",)),
             ("require_clarification", "development.waiting_human"): Transition(
                 _R, None, (CLARIFICATION_NEEDED,), _E(task="clear", sets=("pending_human_action=answer_question",)), description=_CLARIFICATION_NOTE),
             ("discard_stale_patch", "development.fix_needed"): Transition(
@@ -1316,18 +1403,19 @@ LIFECYCLE: dict[str, State] = {
                             "records it from `development.fix_needed`."),
             ("request_ci_rerun", "development.waiting_ci"): Transition(
                 _R, None,
-                ("the worker reports a failure not caused by the patch", TASK_WITHOUT_FEEDBACK, "flaky_reruns remains", DEVELOPMENT_PR_RECORDED),
-                _E(task="clear", clears=("last_ci_evidence_id",)), ("flaky_reruns",),
-                "The repair worker classifies the failure; the failed jobs are rerun on the exact head, and the head and revision are kept. A rerun "
+                ("the worker reports a failure not caused by the patch", TASK_WITHOUT_FEEDBACK, "test_reruns remains", DEVELOPMENT_PR_RECORDED),
+                _E(task="clear", clears=("last_ci_evidence_id",)), ("test_reruns", "failed_tasks"),
+                "The repair worker classifies the failure; the failed jobs are rerun on the exact head, and the head and revision are kept. The task "
+                "did not end in a head whose tests pass, so it counts in `failed_tasks` until they do. A rerun "
                 "answers no feedback, so a task that carries feedback never takes this row: the same outcome counts as `reject_patch_proposal`. The "
                 "worker run requests the rerun on the exact head with a token of its own and reads back the new attempt before the row is taken. A "
-                "rerun that cannot be requested or read back leaves the task without a usable Result (`allocate_task_retry`, `exhaust_recovery`). "
+                "rerun that cannot be requested or read back leaves the task without a usable Result (`allocate_task_retry`, `exhaust_failed_tasks`). "
                 "The report of the task is stored as `worker_report` evidence."),
             # The first pushed patch has no development PR yet: it is opened
             # here, and its Result is folded once the PR is recorded.
             ("open_development_pr", SELF): _OPEN_DEVELOPMENT_PR,
-            ("exhaust_development_pr_launches", "development.waiting_human"): _replace_effects(
-                _EXHAUST_DEVELOPMENT_PR_OPEN, task="clear"),
+            ("exhaust_github_failures", "development.waiting_human"): _exhaust_github_failures(
+                DEVELOPMENT_PR_NOT_OPENED, task="clear"),
         }),
     "development.waiting_ci": State(
         "auto_wait", False, True,
@@ -1340,7 +1428,7 @@ LIFECYCLE: dict[str, State] = {
         transitions={
             ("record_ci_failure", "development.fix_needed"): Transition(_O, None, (HEAD_FAILED,), _E(sets=("last_ci_evidence_id",))),
             ("rerun_interrupted_ci", SELF): _RERUN_INTERRUPTED_CI,
-            ("exhaust_interrupted_reruns", "development.waiting_human"): _EXHAUST_INTERRUPTED_RERUNS,
+            ("exhaust_test_reruns", "development.waiting_human"): _EXHAUST_TEST_RERUNS,
             ("require_head_ci", "development.waiting_human"): Transition(
                 _O, None,
                 (HEAD_CI_MISSING,),
@@ -1372,24 +1460,27 @@ LIFECYCLE: dict[str, State] = {
             ("record_pr_mismatch", "development.waiting_human"): Transition(
                 _O, None, ("the observed development PR does not match the recorded fork, ref, or PR, or is closed",),
                 _E(sets=("pending_human_action=development_pr_mismatch",))),
-            ("exhaust_development_pr_launches", "development.waiting_human"): _EXHAUST_DEVELOPMENT_PR_OPEN,
+            ("exhaust_github_failures", "development.waiting_human"): _exhaust_github_failures(
+                DEVELOPMENT_PR_NOT_OPENED),
             ("nominate_for_handoff", "handoff.awaiting_submission"): Transition(
                 _O, None,
                 ("every required CI job executed and passed on the exact head",
                  NO_PENDING_FEEDBACK, SERIES_REQUIREMENTS_MET, "no requested task", "development PR and head recorded"),
                 _E(sets=("last_ci_evidence_id", "handoff_request",
-                        "pending_human_action=submit_upstream"))),
+                        "pending_human_action=submit_upstream"), clears=(FAILED_TASKS,)),
+                description="Tests pass on the head, so `failed_tasks` starts again."),
             ("return_for_feedback", "development.fix_needed"): Transition(
                 _O, None,
                 ("every required CI job executed and passed on the exact head", FEEDBACK_OR_UNMET,
                  "no requested task"),
-                _E(revision="bump", sets=("last_ci_evidence_id", "pending_feedback_evidence_ids")),
+                _E(revision="bump", sets=("last_ci_evidence_id", "pending_feedback_evidence_ids"), clears=(FAILED_TASKS,)),
                 description="CI passed on the exact head while actionable feedback is still pending (a push while a task was due for a review, or "
                             "feedback the published task did not carry), or the series does not meet a series requirement of the verified plan (a "
                             "path its non-debug commits must change, such as a changelog entry): the passing evidence is recorded, the unmet "
                             "requirements are recorded as `series_requirements` evidence and join the pending feedback, and a task is due again, so "
                             "`request_patch` requests a repair that carries the feedback. The pending feedback is kept; only a published Result "
-                            "clears it. Nothing is charged here: the task is bounded by `no_progress` and `task_total`."),
+                            "clears it. Nothing is charged here, and `failed_tasks` starts again, since tests pass on the head: the tasks that follow "
+                            "are bounded by `failed_tasks` and `task_total`."),
             ("refresh_planning", "queued.idle"): _REFRESH,
         }),
     "development.fix_needed": State(
@@ -1401,29 +1492,30 @@ LIFECYCLE: dict[str, State] = {
             ("request_patch", "development.agent_running"): Transition(
                 _K, None,
                 (NO_FAILING_JOB, "write admission", "worker slot free",
-                 "capacity available", NO_PROGRESS_REMAINS, TASK_TOTAL_REMAINS, NOT_PAUSED,
+                 "capacity available", FAILED_TASKS_REMAINS, TASK_TOTAL_REMAINS, NOT_PAUSED,
                  UPSTREAM_BOUND, NO_DEVELOPMENT_PR_DUE),
                 _E(task="allocate", sets=(TASK_FEEDBACK,)), ("task_total",),
                 "Covers the first patch, the patch after a rejected proposal, and a repair driven only by review feedback." + _FEEDBACK_NOTE),
             ("request_repair", "development.agent_running"): Transition(
                 _K, None,
                 (FAILING_JOB, "write admission", "worker slot free", "capacity available",
-                 REPAIR_BUDGETS_REMAIN, TASK_TOTAL_REMAINS, NOT_PAUSED,
+                 FAILED_TASKS_REMAINS, TASK_TOTAL_REMAINS, NOT_PAUSED,
                  UPSTREAM_BOUND, NO_DEVELOPMENT_PR_DUE),
                 _E(task="allocate", sets=(TASK_FEEDBACK,)),
-                ("repair_attempts_cluster", "task_total"),
-                "Charges `repair_attempts_cluster` for the failing CI job." + _FEEDBACK_NOTE),
-            ("exhaust_repair_attempts", "development.waiting_human"): Transition(
+                ("task_total",),
+                "A repair of the failing CI job recorded for the head. The request charges `task_total` only: the task that pushed the failing "
+                "head was counted in `failed_tasks` when its Result was folded." + _FEEDBACK_NOTE),
+            ("exhaust_failed_tasks", "development.waiting_human"): Transition(
                 _K, None,
-                (REPAIR_BUDGET_EXHAUSTED, TASK_TOTAL_REMAINS, NO_DEVELOPMENT_PR_DUE),
-                _E(sets=("pending_human_action=repair_budget_exhausted", PENDING_COUNTER)),
-                description="Waits for a human for `repair_attempts_cluster` and `no_progress` only; exhaustion of `task_total` takes "
-                            "`exhaust_task_total` first. `pending_human_action.counter` names the first exhausted counter in the order "
-                            "`repair_attempts_cluster`, `no_progress`, and the event lists every exhausted counter. No planning runs again on its "
-                            "own: the human comments on the tracking issue and posts `/upstreaming resume`, which starts both counters again and "
+                (FAILED_TASKS_EXHAUSTED, TASK_TOTAL_REMAINS, NO_DEVELOPMENT_PR_DUE),
+                _E(sets=("pending_human_action=repair_budget_exhausted", f"{PENDING_COUNTER}=failed_tasks")),
+                description="As many tasks in a row as `failed_tasks` allows ended without a head whose tests pass, whatever each failed for (a "
+                            "rejected proposal, a pushed head whose checks or tests failed, a run without a usable Result). Exhaustion of "
+                            "`task_total` takes `exhaust_task_total` first. No planning runs again on its "
+                            "own: the human comments on the tracking issue and posts `/upstreaming resume`, which starts the counter again and "
                             "requests a task that carries the comment as steering, or posts `/upstreaming refresh`, which runs complete planning "
                             "again.",
-                exhausts=("repair_attempts_cluster", "no_progress")),
+                exhausts=("failed_tasks",)),
             ("exhaust_task_total", "development.waiting_human"): Transition(
                 _K, None, (TASK_TOTAL_EXHAUSTED,), _E(sets=("pending_human_action=task_budget_exhausted", f"{PENDING_COUNTER}=task_total")),
                 exhausts=("task_total",),
@@ -1446,13 +1538,11 @@ LIFECYCLE: dict[str, State] = {
             # without one): its PR is opened before CI is awaited.
             ("open_development_pr", "development.waiting_ci"): _guarded(
                 _OPEN_DEVELOPMENT_PR, TASK_TOTAL_REMAINS),
-            ("exhaust_development_pr_launches", "development.waiting_human"): _guarded(
-                _EXHAUST_DEVELOPMENT_PR_OPEN, TASK_TOTAL_REMAINS),
             ("refresh_planning", "queued.idle"): _REFRESH,
         }),
     "development.waiting_human": State(
         "human_wait", False, False,
-        "Development recovery, or the recovery of a publication, `task_total`, or a repair budget is exhausted, the development PR does not match, CI on "
+        "A budget is exhausted (`failed_tasks`, `task_total`, `test_reruns`, or `github_failures`), the development PR does not match, CI on "
         "the head was interrupted repeatedly, the development PR could not be "
         "opened, or the worker asked a question; a human corrects the cause or answers and "
         "resumes.",
@@ -1466,8 +1556,7 @@ LIFECYCLE: dict[str, State] = {
                 _C, RESUME,
                 (EXACT_REVISION, pending_is_not("ci_interrupted", HEAD_CI_MISSING_ACTION)),
                 _E(revision="bump", clears=("pending_human_action",),
-                  restarts=("task_recovery", "task_total", "repair_attempts_cluster",
-                            "no_progress", "source_reads", "github_calls")),
+                  restarts=("task_total", "failed_tasks", "github_failures")),
                 description="A fresh task is requested. After `answer_question` the task carries the human's "
                             "answer as steering, and after `repair_budget_exhausted` every "
                             "comment the human wrote on the tracking issue since. The pending "
@@ -1528,12 +1617,13 @@ LIFECYCLE: dict[str, State] = {
                 _K, None, (REWRITE_DUE, TASK_TOTAL_EXHAUSTED),
                 _E(sets=("pending_human_action=task_budget_exhausted", f"{PENDING_COUNTER}=task_total")),
                 exhausts=("task_total",)),
-            ("exhaust_recovery", "handoff.waiting_human"): _in_step(REWRITE_REQUESTED, _EXHAUST_TASK_RECOVERY),
+            ("exhaust_failed_tasks", "handoff.waiting_human"): _in_step(REWRITE_REQUESTED, _EXHAUST_TASK_RECOVERY),
             ("allocate_task_retry", SELF): _in_step(REWRITE_REQUESTED, _ALLOCATE_TASK_RETRY),
             ("reallocate_after_pipeline_failure", SELF): _in_step(REWRITE_REQUESTED, _REALLOCATE_AFTER_PIPELINE_FAILURE),
             ("accept_submission_rewrite", SELF): Transition(
-                _R, None, (REWRITE_REQUESTED, REWRITE_PASSED), _E(task="clear", sets=("submission_rewrite_id",)),
-                description="The trusted deterministic check before the Result is folded rebuilds the rewritten series on the frozen base and "
+                _R, None, (REWRITE_REQUESTED, REWRITE_PASSED),
+                _E(task="clear", sets=("submission_rewrite_id",), clears=(FAILED_TASKS,)),
+                description="An accepted rewrite starts `failed_tasks` again. The trusted deterministic check before the Result is folded rebuilds the rewritten series on the frozen base and "
                             "requires the tree of the approved series without its debug commits, the upstream-facing validation of every commit, "
                             "attribution trailers of the App or of the approved commits, the plan's measurable commit rules, and every required "
                             "section of the pull request template in the description. The worker reviewed the series and text in its own run (the "
@@ -1543,7 +1633,8 @@ LIFECYCLE: dict[str, State] = {
             ("reject_submission_rewrite", "development.fix_needed"): Transition(
                 _R, None, (REWRITE_REQUESTED, REWRITE_FAILED),
                 _E(revision="bump", task="clear", sets=("pending_feedback_evidence_ids",), clears=_LEAVE_HANDOFF),
-                description="The reasons are recorded as rewrite evidence and are the pending feedback of the next development task: a P0 finding "
+                ("failed_tasks",),
+                description="The task did not end in an accepted rewrite, so it counts in `failed_tasks`. The reasons are recorded as rewrite evidence and are the pending feedback of the next development task: a P0 finding "
                             "its review loop left open is one reason. Nothing is posted and the upstream branch is not written. The worker's report "
                             "is kept for the history of the later tasks."),
             ("confirm_clean_head", SELF): Transition(
@@ -1551,7 +1642,7 @@ LIFECYCLE: dict[str, State] = {
                 (UPSTREAM_BRANCH_DUE, "the lease write and ref readback match the reviewed series"),
                 _E(sets=("clean_head_sha", "clean_head_ci_since", "clean_head_ci_dispatch",
                          RERUNS),
-                   clears=("budget.github_calls",)),
+                   clears=(GITHUB_FAILURES,)),
                 description="Step 2. The controller rebuilds the reviewed series from the artifact of "
                             "the rewrite and checks it with no credential, then reads the "
                             "upstream branch. A branch that already holds the rebuilt head is "
@@ -1564,7 +1655,7 @@ LIFECYCLE: dict[str, State] = {
                             "dispatched, unless a run already exists for the head, and reads "
                             "the run back by head; the outcome is recorded as "
                             "`clean_head_ci_dispatch`. A failed call takes no row and is "
-                            "counted in `github_calls`; the next pass reads again. The recorded "
+                            "counted in `github_failures`; the next pass reads again. The recorded "
                             "clean head makes its tests due."),
             ("require_branch_intervention", "handoff.waiting_human"): Transition(
                 _K, None,
@@ -1579,11 +1670,6 @@ LIFECYCLE: dict[str, State] = {
                 _E(clears=("submission_rewrite_id",)),
                 description="The series the upstream branch would be built from is no longer available. The accepted rewrite is cleared, which "
                             "makes the rewrite due again, also after a long human wait that resumed to this step."),
-            ("exhaust_upstream_branch_retries", "handoff.waiting_human"): Transition(
-                _K, None,
-                (UPSTREAM_BRANCH_DUE, "github_calls exhausted"),
-                _E(sets=("pending_human_action=upstream_branch_failed",
-                        f"{PENDING_COUNTER}=github_calls")), exhausts=("github_calls",)),
             ("accept_clean_head_ci", SELF): Transition(
                 _O, None, (CLEAN_HEAD_TESTS_DUE, CLEAN_HEAD_CI_PASSED), _E(sets=("last_ci_evidence_id", "clean_head_ci_evidence_id")),
                 description="Step 3. CI is a function of the tree: when the reviewed series has the tree of the candidate head (the approved "
@@ -1595,7 +1681,7 @@ LIFECYCLE: dict[str, State] = {
                 charges=_RERUN_INTERRUPTED_CI.charges,
                 description=_RERUN_INTERRUPTED_CI.description + " The bounded wait for CI on the clean head starts again, since CI was started "
                                                                 "again."),
-            ("exhaust_interrupted_reruns", "handoff.waiting_human"): _in_step(CLEAN_HEAD_TESTS_DUE, _EXHAUST_INTERRUPTED_RERUNS),
+            ("exhaust_test_reruns", "handoff.waiting_human"): _in_step(CLEAN_HEAD_TESTS_DUE, _EXHAUST_TEST_RERUNS),
             ("require_clean_head_ci", "handoff.waiting_human"): Transition(
                 _O, None, (CLEAN_HEAD_TESTS_DUE, CLEAN_HEAD_CI_MISSING), _E(sets=("pending_human_action=clean_head_ci_missing",)),
                 description="The pending action names the missing CI on the clean head; a human runs it (or makes it runnable) and resumes, which "
@@ -1604,7 +1690,7 @@ LIFECYCLE: dict[str, State] = {
                 _K, None,
                 (PACKAGE_DUE, "the package comment is read back"),
                 _E(sets=("pending_human_action=open_upstream_pr", "handoff_request"),
-                   clears=("budget.github_calls",)),
+                   clears=(GITHUB_FAILURES,)),
                 description="Step 4. The controller reads the upstream branch and the comments of the "
                             "tracking issue. A comment that carries the marker of this package "
                             "(contribution, revision, clean head) is recorded and nothing is "
@@ -1612,14 +1698,8 @@ LIFECYCLE: dict[str, State] = {
                             "prefilled compare link) and reads the "
                             "comment back. This row is taken only on that read-back, and "
                             "records the comment in `handoff_request`. A failed call takes no "
-                            "row and is counted in `github_calls`; the next pass reads again, "
+                            "row and is counted in `github_failures`; the next pass reads again, "
                             "so the package is never posted twice."),
-            ("exhaust_comment_retries", "handoff.waiting_human"): Transition(
-                _K, None,
-                (PACKAGE_DUE, "github_calls exhausted"),
-                _E(sets=("pending_human_action=submission_comment_failed",
-                        f"{PENDING_COUNTER}=github_calls")),
-                exhausts=("github_calls",)),
             ("return_for_repair", "development.fix_needed"): Transition(
                 _O, None, (REWRITE_ACCEPTED, SUBMISSION_NEEDS_REPAIR),
                 _E(revision="bump", sets=("last_ci_evidence_id",), clears=_LEAVE_HANDOFF),
@@ -1627,7 +1707,7 @@ LIFECYCLE: dict[str, State] = {
                             "lease conflicts, the tests of the clean head, or the package that finds the upstream branch moved, deleted, or "
                             "renamed. Nothing more is written to the upstream branch and no package is posted. A blocking CI failure records the "
                             "failing evidence of the clean head as `last_ci_evidence_id`, so the repair requested in `development.fix_needed` "
-                            "names the failing job and charges its cluster. Every other cause has no CI verdict: the recorded evidence of the "
+                            "names the failing job. Every other cause has no CI verdict: the recorded evidence of the "
                             "candidate head is kept."),
         }),
     "handoff.waiting_human": State(
@@ -1640,7 +1720,7 @@ LIFECYCLE: dict[str, State] = {
             ("resume_handoff", "handoff.preparing"): Transition(
                 _C, RESUME, (EXACT_REVISION,),
                 _E(revision="bump", sets=("clean_head_ci_since",), clears=("pending_human_action",),
-                   restarts=("task_total", "task_recovery", "source_reads", "github_calls", "interrupted_reruns")),
+                   restarts=("task_total", "failed_tasks", "github_failures", "test_reruns")),
                 description="The one resume of the wait, whatever its pending action: the step that is not done is done again. After a failed "
                             "or exhausted rewrite task a fresh one is requested, which reviews its own series in its run; after a failed or "
                             "blocked upstream branch it is read and written again; after `ci_interrupted` or `clean_head_ci_missing` CI on the "
@@ -1704,6 +1784,13 @@ LIFECYCLE: dict[str, State] = {
                    clears=("last_ci_evidence_id",))),
             ("record_pr_closed_unmerged", "upstream_review.waiting_human"): Transition(
                 _O, None, ("the upstream PR is closed without merge",), _E(sets=("pending_human_action=pr_closed_unmerged",))),
+            ("record_upstream_ci_pass", SELF): Transition(
+                _O, None,
+                ("every required CI job executed and passed on the upstream PR head", FAILED_TASKS_COUNTED),
+                _E(clears=(FAILED_TASKS,)),
+                description="Tests pass on the head of the upstream PR, so `failed_tasks` starts again: the revisions that later reviews ask "
+                            "for are not counted with the tasks before it. Taken once, while the counter holds a count; the state, the "
+                            "revision and the CI evidence are kept."),
             ("record_merge", "release_wait.idle"): Transition(
                 _O, None,
                 ("the upstream PR is merged",),
@@ -1715,24 +1802,26 @@ LIFECYCLE: dict[str, State] = {
             ("request_upstream_revision", "upstream_review.agent_running"): Transition(
                 _K, None,
                 ("the upstream PR head is the controlled fork ref", FAILING_JOB,
-                 "worker slot free", REVISION_BUDGETS_REMAIN, NOT_PAUSED,
+                 "worker slot free", FAILED_TASKS_REMAINS, TASK_TOTAL_REMAINS, NOT_PAUSED,
                  UPSTREAM_BOUND),
                 _E(task="allocate", sets=(TASK_FEEDBACK,)),
-                ("repair_attempts_cluster", "task_total"),
-                "Charges `repair_attempts_cluster` for the failing CI job." + _FEEDBACK_NOTE),
+                ("task_total",),
+                "A revision for the failing CI job recorded for the head." + _FEEDBACK_NOTE),
             ("request_review_revision", "upstream_review.agent_running"): Transition(
                 _K, None,
                 ("the upstream PR head is the controlled fork ref", NO_FAILING_JOB,
-                 "worker slot free", REVIEW_REVISION_BUDGETS_REMAIN, NOT_PAUSED, UPSTREAM_BOUND),
+                 "worker slot free", FAILED_TASKS_REMAINS, TASK_TOTAL_REMAINS, NOT_PAUSED, UPSTREAM_BOUND),
                 _E(task="allocate", sets=(TASK_FEEDBACK,)), ("task_total",),
-                "A revision driven only by review feedback; it charges no `repair_attempts_cluster`." + _FEEDBACK_NOTE),
-            ("exhaust_repair_attempts", "upstream_review.waiting_human"): Transition(
-                _K, None, (REVISION_BUDGET_EXHAUSTED,), _E(sets=("pending_human_action=repair_budget_exhausted", PENDING_COUNTER)),
-                description="`pending_human_action.counter` names the first exhausted counter in the order `no_progress`, `task_total`, "
-                            "`repair_attempts_cluster`, and the event lists every exhausted counter. The resume starts the named counter again, and "
-                            "`repair_attempts_cluster` and `no_progress` together when one of them is named; with `task_total` also exhausted the "
-                            "next tick waits again on it.",
-                exhausts=("task_total", "repair_attempts_cluster", "no_progress")),
+                "A revision driven only by review feedback." + _FEEDBACK_NOTE),
+            ("exhaust_task_total", "upstream_review.waiting_human"): Transition(
+                _K, None, (TASK_TOTAL_EXHAUSTED,), _E(sets=("pending_human_action=task_budget_exhausted", f"{PENDING_COUNTER}=task_total")),
+                exhausts=("task_total",)),
+            ("exhaust_failed_tasks", "upstream_review.waiting_human"): Transition(
+                _K, None, (FAILED_TASKS_EXHAUSTED, TASK_TOTAL_REMAINS),
+                _E(sets=("pending_human_action=repair_budget_exhausted", f"{PENDING_COUNTER}=failed_tasks")),
+                description="As many revision tasks in a row as `failed_tasks` allows ended without a head whose tests pass. The resume starts "
+                            "the counter again.",
+                exhausts=("failed_tasks",)),
         }),
     "upstream_review.agent_running": State(
         "running", False, True,
@@ -1741,13 +1830,13 @@ LIFECYCLE: dict[str, State] = {
         transitions={
             ("record_pushed_revision", "upstream_review.waiting_ci"): Transition(
                 _R, None, (REVISION_PUSHED,),
-                _E(revision="bump", task="clear", sets=("upstream_pr.head_sha",), clears=(CARRIED_FEEDBACK, *PUSHED_RESTARTS)),
-                description="The pushed revision answers exactly the feedback its task carried. `upstream_pr.head_sha` records the head the "
+                _E(revision="bump", task="clear", sets=("upstream_pr.head_sha",), clears=(CARRIED_FEEDBACK,)), ("failed_tasks",),
+                description=_PUSHED_NOTE + "The pushed revision answers exactly the feedback its task carried. `upstream_pr.head_sha` records the head the "
                             "controller read on the upstream branch, which is the head the Result names. The report of the task is stored as "
                             "`worker_report` evidence."),
             ("reject_pushed_revision", "upstream_review.fix_needed"): Transition(
-                _R, None, (REVISION_PUSHED_REJECTED, "no_progress remains"), _E(revision="bump", task="clear", sets=("upstream_pr.head_sha",)),
-                ("no_progress",),
+                _R, None, (REVISION_PUSHED_REJECTED,), _E(revision="bump", task="clear", sets=("upstream_pr.head_sha",)),
+                ("failed_tasks",),
                 "The revision is on the upstream branch, at the head the Result names, but a check made after the push failed (the review loop, the "
                 "riscv64 reproduction, the commit rules, the delivered series, or the admitted scope), or did not run (the push job reports a failed "
                 "push that the controller finds on the branch). The pushed head is recorded, so it is not an external change, and the next revision "
@@ -1762,8 +1851,8 @@ LIFECYCLE: dict[str, State] = {
                             "the task did not cause the move; each task it leads to still charges `task_total`. The pending feedback is kept, and "
                             "the worker's report and patch are kept for the history of the later tasks."),
             ("reject_patch_proposal", "upstream_review.fix_needed"): Transition(
-                _R, None, ("the proposal is rejected for the current revision, or the worker reports it is blocked", "no_progress remains"),
-                _E(revision="bump", task="clear"), ("no_progress",),
+                _R, None, ("the proposal is rejected for the current revision, or the worker reports it is blocked",),
+                _E(revision="bump", task="clear"), ("failed_tasks",),
                 "The pending feedback is kept. The worker's report and patch are kept for the history of the later tasks. A Result that pushed "
                 "nothing is rejected here, as is one whose push the controller does not find on the upstream branch while the branch is at the "
                 "recorded head."),
@@ -1775,7 +1864,7 @@ LIFECYCLE: dict[str, State] = {
                             "upstream PR. The report of the task is stored as `worker_report` evidence."),
             ("require_clarification", "upstream_review.waiting_human"): Transition(
                 _R, None, (CLARIFICATION_NEEDED,), _E(task="clear", sets=("pending_human_action=answer_question",)), description=_CLARIFICATION_NOTE),
-            ("exhaust_recovery", "upstream_review.waiting_human"): _EXHAUST_TASK_RECOVERY,
+            ("exhaust_failed_tasks", "upstream_review.waiting_human"): _EXHAUST_TASK_RECOVERY,
             ("allocate_task_retry", SELF): _ALLOCATE_TASK_RETRY,
             ("reallocate_after_pipeline_failure", SELF): _REALLOCATE_AFTER_PIPELINE_FAILURE,
         }),
@@ -1796,9 +1885,10 @@ LIFECYCLE: dict[str, State] = {
             ("resume_upstream_revision", "upstream_review.fix_needed"): Transition(
                 _C, RESUME,
                 (EXACT_REVISION,
-                 pending_is("task_failed", "repair_budget_exhausted", "answer_question", BASE_BRANCH_UNAVAILABLE, UPSTREAM_UNAVAILABLE)),
+                 pending_is("task_failed", "repair_budget_exhausted", "task_budget_exhausted", "answer_question", BASE_BRANCH_UNAVAILABLE,
+                            UPSTREAM_UNAVAILABLE)),
                 _E(revision="bump", clears=("pending_human_action",),
-                   restarts=("repair_attempts_cluster", "no_progress", "task_total", "task_recovery", "source_reads")),
+                   restarts=("task_total", "failed_tasks", "github_failures")),
                 description="Only when a revision task failed (its run, or a budget) or the worker asked a question (`answer_question`): the next "
                             "revision task carries the answer as steering. The pending feedback is kept. " + _RESTART_NOTE),
         }),
@@ -1975,7 +2065,7 @@ INVARIANTS: dict[str, Invariant] = {
         lambda t, verb: "fork.pr_number" in _sets(t),
         lambda t, verb: _bumps(t) or bool(_clears(t) & {"fork", "fork.pr_number"})
         or "fork" in _sets(t),
-        heal=("open_development_pr", "exhaust_development_pr_launches", "record_pr_mismatch")),
+        heal=("open_development_pr", "exhaust_github_failures", "record_pr_mismatch")),
     "task": Invariant(
         "A task is requested", _present("active_task", "no task is requested"), lambda t, verb: _row_sets_task(t), lambda t,
         verb: _row_clears_task(t)),
@@ -2039,18 +2129,19 @@ RULES: dict[str, Rule] = {
     "record_source_unavailable": Rule(
         SELF,
         Transition(
-            _O, None, (BASE_BRANCH_UNREAD, "source_reads remains", NOT_PAUSED),
-            charges=("source_reads",),
+            _O, None, (BASE_BRANCH_UNREAD, GITHUB_FAILURES_REMAINS, NOT_PAUSED),
+            charges=("github_failures",),
             description="A network error, a server error, a rate limit, or a repository that "
                         "cannot be read: the contribution stays, and a later tick reads the "
                         "upstream again. A failed read is charged only when it is the first of "
                         "a run, or when it falls in a later spacing slot than the last charged "
                         "read (slots of `retries.source_unavailable_minutes` divided by "
-                        "`retries.source_unavailable_reads`, counted from the first failed "
-                        "read, so that a tick a little early or late still counts); a failed "
+                        "`retries.github_failures`, counted from the first counted "
+                        "failure, so that a tick a little early or late still counts); a failed "
                         "read in the same slot writes nothing, so a burst of ticks adds no "
                         "events, and a read after a long pause counts once. A tick that reads "
-                        "the upstream starts `source_reads` again."),
+                        "the upstream starts `github_failures` again, unless it counts a "
+                        "failed call of the step."),
         "every state in which the controller needs the upstream base branch: "
         "`queued.idle`, `queued.provisioning`, `planning.idle`, `development.fix_needed`, "
         "and `upstream_review.fix_needed`; `handoff.preparing` has the same row of its own, "
@@ -2136,6 +2227,17 @@ def needs_base_branch(record: dict) -> bool:
 
 
 
+# The failed calls that `exhaust_github_failures` also ends in a state that
+# reads the upstream, by the pending action of each.
+STEP_FAILURES = {
+    "queued.provisioning": (PROVISIONING_EXHAUSTED,),
+    "development.fix_needed": (DEVELOPMENT_PR_NOT_OPENED,),
+    SUBMISSION_PREPARING: ("upstream_branch_failed", "submission_comment_failed"),
+}
+STEP_FAILURE_NOTES = {
+    "development.fix_needed": " The calls that open the development PR of a head on the branch that no PR shows end here only while "
+                              "`task_total` remains: its exhaustion takes `exhaust_task_total` first.",
+}
 _UNAVAILABLE_NOTE = "While the contribution waits, the upstream is read again only once an authorized resume is posted."
 _REQUIRE_BASE_BRANCH = Transition(
     _O, None, (BASE_BRANCH_GONE, NOT_PAUSED),
@@ -2144,25 +2246,6 @@ _REQUIRE_BASE_BRANCH = Transition(
                 + _UNAVAILABLE_NOTE + " Once the branch exists again, a resume continues; to "
                 "continue on another branch, the contribution is parked first and then restarted "
                 "on that branch.")
-_EXHAUST_SOURCE_READS = Transition(
-    _O, None, (BASE_BRANCH_UNREADABLE, NOT_PAUSED),
-    _E(sets=(f"pending_human_action={BASE_BRANCH_UNAVAILABLE}",
-             f"{PENDING_COUNTER}=source_reads")),
-    description="Records how many failed reads were counted, since when, how many of them "
-                "could not read the repository itself, and the last error. The upstream is "
-                "still read on every tick, and once it can be read again the wait ends without "
-                "a human (`resume_upstream_read`); a resume reads it again at once.",
-    exhausts=("source_reads",))
-_REQUIRE_UPSTREAM_ACCESS = Transition(
-    _O, None, (UPSTREAM_UNREADABLE, NOT_PAUSED),
-    _E(sets=(f"pending_human_action={UPSTREAM_UNAVAILABLE}",
-             f"{PENDING_COUNTER}=source_reads")),
-    description="Taken once failed reads of the repository itself are the majority of the "
-                "retry window (deleted, made private, or no longer readable with the token). "
-                "Records the repository and the counted reads. The upstream is still read on "
-                "every tick, and once it can be read again the wait ends without a human "
-                "(`resume_upstream_read`); a resume reads it again at once.",
-    exhausts=("source_reads",))
 _REQUIRE_RENAMED_UPSTREAM = Transition(
     _O, None, (UPSTREAM_RENAMED, NOT_PAUSED),
     _E(sets=(f"pending_human_action={UPSTREAM_UNAVAILABLE}", "upstream.repository_id")),
@@ -2180,13 +2263,16 @@ _REQUIRE_RENAMED_UPSTREAM = Transition(
                 "parked, then abandoned.")
 for _state, _wait in BASE_BRANCH_WAITS.items():
     _rows = {"require_base_branch": _REQUIRE_BASE_BRANCH,
-             "exhaust_source_reads": _EXHAUST_SOURCE_READS,
-             "require_upstream_access": _REQUIRE_UPSTREAM_ACCESS,
              "require_renamed_upstream": _REQUIRE_RENAMED_UPSTREAM}
     for _verb, _row in _rows.items():
         LIFECYCLE[_state].transitions[(_verb, _wait)] = \
             _in_step(REWRITE_DUE, _row) if _state == SUBMISSION_PREPARING else _row
-# The failed read within `source_reads`, where the rewrite task is due: the
+    # One row for the failed reads and the failed calls of the state: in
+    # `handoff.preparing` the step that is due decides which can fail.
+    LIFECYCLE[_state].transitions[("exhaust_github_failures", _wait)] = _exhaust_github_failures(
+        BASE_BRANCH_UNAVAILABLE, UPSTREAM_UNAVAILABLE, *STEP_FAILURES.get(_state, ()),
+        note=STEP_FAILURE_NOTES.get(_state, ""))
+# The failed read within `github_failures`, where the rewrite task is due: the
 # row of the rule `record_source_unavailable`, guarded by its step.
 LIFECYCLE[SUBMISSION_PREPARING].transitions[("record_source_unavailable", SELF)] = _in_step(
     REWRITE_DUE, RULES["record_source_unavailable"].transition)
@@ -2210,7 +2296,7 @@ _RESUME_UPSTREAM_READ_DESCRIPTION = (
 def _resume_upstream_read(*restarts: str) -> Transition:
     # A tick row: the wait has no observation row, so
     # the head and CI are not observed while it lasts. It ends the wait that
-    # failed reads caused (the counter `source_reads`) and the wait a renamed
+    # failed reads caused (the counter `github_failures`) and the wait a renamed
     # repository caused (`upstream_unavailable` with no counter, whose resume
     # starts nothing).
     return Transition(
@@ -2222,12 +2308,7 @@ def _resume_upstream_read(*restarts: str) -> Transition:
 
 
 for _wait, _to in UPSTREAM_READ_RESUMES.items():
-    # The wait of provisioning is also entered by the exhaustion of
-    # `fork_provisioning`; the row restarts only the counter the pending action
-    # names, which is `source_reads` whenever its guards hold.
-    _restarts = (*(("fork_provisioning",) if _wait == "queued.waiting_human" else ()),
-                 "source_reads")
-    _row = _resume_upstream_read(*_restarts)
+    _row = _resume_upstream_read("github_failures")
     LIFECYCLE[_wait].transitions[("resume_upstream_read", _to)] = _row
 
 # The wait a renamed repository caused, once GitHub answers for the recorded
@@ -2261,7 +2342,7 @@ LIFECYCLE["upstream_review.waiting_human"].transitions[
     ("resume_renamed_base", "upstream_review.fix_needed")] = Transition(
     _O, None, (pending_is(BASE_BRANCH_UNAVAILABLE), BASE_RENAMED_IN_PR, NOT_PAUSED),
     _E(revision="bump", sets=("upstream.base_ref", "upstream_pr.base_ref"),
-       clears=("pending_human_action",), restarts=("source_reads",)),
+       clears=("pending_human_action",), restarts=("github_failures",)),
     description="The wait a renamed base branch caused ends without a human: the record follows "
                 "the rename as `follow_renamed_base` does, and the revision task that was due "
                 "is due again. The tracking issue states the rename.")
@@ -2394,62 +2475,48 @@ FLAGS: dict[str, Flag] = {
 
 BUDGETS: dict[str, Budget] = {
     "task_total": Budget(
-        "retries.max_attempts_per_contribution", 0, "one task allocation of any kind", "`budget.attempts_used`, counted per generation",
-        ("exhaust_task_total", "exhaust_recovery", "exhaust_repair_attempts")),
-    "task_recovery": Budget(
-        "retries.task_recovery", 1, "one fresh task after a task whose run ended, or never started, without a usable Result", "`active_task.attempt`",
-        ("exhaust_recovery",), infrastructure=True),
-    "planning_attempts": Budget(
-        "retries.planning_attempts", 0, "one planning Result without a usable plan", "`budget.planning_attempts`", ("exhaust_planning_recovery",)),
-    "repair_attempts_cluster": Budget(
-        "retries.patch_attempts_per_cluster", 0,
-        "one repair or revision task allocation for one failing CI job; a task that is due without a failing CI job charges none",
-        "`budget.clusters[<job>]`; the failing CI job is the first executed blocking job of the recorded CI evidence of the head that did not "
-        "succeed, else the first job that evidence names as failing the runner-label check; the counts of other jobs are kept",
-        ("exhaust_repair_attempts",)),
-    "no_progress": Budget(
-        "retries.no_progress_review_after", 0, "one successive rejected or blocked outcome without progress",
-        "`budget.no_progress_streak`, started again by `record_pushed_patch` and `record_pushed_revision`", ("exhaust_repair_attempts",)),
-    "flaky_reruns": Budget(
-        "retries.flaky_reruns", 0, "one rerun of the failed CI jobs on the exact head, requested by the repair worker",
-        "`budget.reruns.flaky`, counted for the head in `budget.reruns.head_sha` and started again whenever the recorded head changes",
-        ("reject_patch_proposal",)),
-    "interrupted_reruns": Budget(
-        INFRASTRUCTURE_KEY, 0, "one rerun by the collector of CI jobs that were cancelled or lost their runner",
-        "`budget.reruns.interrupted`, counted for the head in `budget.reruns.head_sha` and started again whenever the recorded head changes and by "
-        "`resume_ci`",
-        ("exhaust_interrupted_reruns",), infrastructure=True),
-    "source_reads": Budget(
-        "retries.source_unavailable_reads", 0,
-        "one failed read of the upstream repository or base branch without a definitive answer, counted at most once per spacing slot "
-        "(`retries.source_unavailable_minutes` divided by `retries.source_unavailable_reads`, counted from the first failed read)",
-        "`budget.source_unavailable`, the counted failed reads, since `budget.source_unavailable_since`, the last at `budget.source_unavailable_at`, "
-        "of which `budget.source_unavailable_repository` could not read the repository itself: a tick that reads the upstream starts it again. It is "
-        "exhausted by the first failed read once `retries.source_unavailable_minutes` minutes have passed since the first failed read and the count, "
-        "that read included when it is counted, is reached: that read is never held back by the spacing",
-        ("exhaust_source_reads", "require_upstream_access")),
-    "github_calls": Budget(
-        INFRASTRUCTURE_KEY, 1,
-        "one pass of the controller in which a GitHub call of an effect it makes itself "
-        "(opening the development PR, writing the upstream branch, posting the submission "
-        "package) failed, or its read-back did not match",
-        "`budget.github_calls`, counted beside the table by the pass that made the call, "
-        "started again by the row that confirms the effect and by the resume that names "
-        "`github_calls`",
-        ("exhaust_development_pr_launches", "exhaust_upstream_branch_retries",
-         "exhaust_comment_retries"),
+        "retries.max_tasks_per_contribution", "one task allocation of any kind",
+        "`budget.attempts_used`, counted per generation and started again by the resume that names `task_total`",
+        ("exhaust_task_total", "exhaust_failed_tasks")),
+    "failed_tasks": Budget(
+        "retries.failed_tasks",
+        "one agent task that did not end in a head whose tests pass, or in an accepted plan or submission rewrite: a rejected plan, proposal or "
+        "rewrite, a pushed head (its tests are not known to pass yet), a rerun the worker asked for, or a run that ended, or never started, "
+        "without a usable Result. A failure of the pipeline before the agent starts is not counted, and neither is a task that ends with a "
+        "question for a human or whose branch moved under it",
+        "`budget.failed_tasks`, the count of such tasks in a row: started again when tests pass on a head (`nominate_for_handoff`, "
+        "`return_for_feedback`, `record_upstream_ci_pass`), when a plan or a submission rewrite is accepted (`admit_development`, "
+        "`accept_submission_rewrite`), and by the resume that names `failed_tasks`. A task is requested only while the count is below the limit, "
+        "and a run without a usable Result gets a fresh task only while the count stays below it with that failure",
+        ("exhaust_failed_tasks",)),
+    "test_reruns": Budget(
+        "retries.test_reruns",
+        "one rerun of CI jobs on the exact head, for any reason: the failed jobs a repair worker asks to rerun, or jobs that were cancelled or "
+        "lost their runner, which the collector reruns",
+        "`budget.reruns.count`, counted for the head in `budget.reruns.head_sha` and started again whenever the recorded head changes and by "
+        "the resume that names `test_reruns`",
+        ("exhaust_test_reruns", "reject_patch_proposal")),
+    "github_failures": Budget(
+        "retries.github_failures",
+        "one failed GitHub call or read of the step the contribution is in: a pass of the controller in which a call of an effect it makes "
+        "itself (creating the fork and its development branch, opening the development PR, writing the upstream branch, posting the submission "
+        "package) failed or its read-back did not match, or one failed read of the upstream repository or base branch without a definitive "
+        "answer. Failed reads are counted at most once per spacing slot (`retries.source_unavailable_minutes` divided by "
+        "`retries.github_failures`, counted from the first counted failure)",
+        "`budget.github_failures.count`, the failures in a row since `budget.github_failures.since`, the last at `budget.github_failures.at`, of "
+        "which `budget.github_failures.reads` were failed reads and `budget.github_failures.repository` of those could not read the repository "
+        "itself. It starts again on the first success: the row that confirms the effect, a tick that reads the upstream while only failed reads "
+        "are counted, and the resume that names `github_failures`. A failed call exhausts it by the count alone; a failed read exhausts it "
+        "once `retries.source_unavailable_minutes` minutes have passed since the first counted failure and the count, that read included when it "
+        "is counted, is reached: that read is never held back by the spacing",
+        ("exhaust_github_failures",),
         infrastructure=True),
-    "fork_provisioning": Budget(
-        "retries.fork_provisioning", 0,
-        "one pass of the controller in which the fork or its development branch could not be created or read back for a temporary cause",
-        "`budget.fork_provisioning`, started again by `provision_fork` and by the resume that names `fork_provisioning`",
-        ("require_provisioning_intervention",)),
 }
 
-# The budgets charged beside the table: a failed call of an effect takes no
-# row, so no transition charges the counter; the pass that made the call
-# counts it, and the exhaustion rows read it.
-BESIDE_BUDGETS = frozenset({"github_calls"})
+# The budgets also charged beside the table: a failed call of an effect takes
+# no row, so no transition charges the counter for it; the pass that made the
+# call counts it, and the exhaustion row reads it.
+BESIDE_BUDGETS = frozenset({"github_failures"})
 
 TERMINAL_STATES = frozenset(k for k, s in LIFECYCLE.items() if s.kind == "terminal")
 # The phases and activities of the table's states, in table order: the record
@@ -2538,8 +2605,7 @@ def policy_value(policy: dict, key: str) -> Any:
 
 
 def budget_limit(name: str, policy: dict) -> int:
-    budget = BUDGETS[name]
-    return int(policy_value(policy, budget.policy_key)) + budget.offset
+    return int(policy_value(policy, BUDGETS[name].policy_key))
 
 
 # --------------------------------------------------------------------------
@@ -2594,7 +2660,7 @@ DIAGRAM_SECTIONS: tuple[DiagramSection, ...] = (
                         ("planning.idle", "withdraw_request"),
                         ("planning.idle", "dispatch_planning"),
                         ("planning.agent_running", "reject_plan"),
-                        ("planning.agent_running", "exhaust_planning_recovery"),
+                        ("planning.agent_running", "exhaust_failed_tasks"),
                         ("planning.waiting_human", "resume_planning"),
                         ("planning.agent_running", "admit_development"),
                         ("planning.agent_running", "park_planning"),
@@ -2671,24 +2737,25 @@ DIAGRAM_SECTIONS: tuple[DiagramSection, ...] = (
                 ("planning.idle", "planning.agent_running", "planning.waiting_human", "development.fix_needed"),
                 (("planning.idle", "dispatch_planning"),
                  ("planning.agent_running", "reject_plan"),
-                 ("planning.agent_running", "exhaust_planning_recovery"),
+                 ("planning.idle", "exhaust_failed_tasks"),
                  ("planning.waiting_human", "resume_planning"),
                  ("planning.agent_running", "admit_development")),
                 start="planning.idle",
-                text="`reject_plan` retries automatically while `planning_attempts` remains; a Result without a plan counts like an invalid one. An "
-                     "incomplete artifact is never adopted by hand."),
+                text="`reject_plan` counts the run in `failed_tasks` and returns to `planning.idle`, where planning runs again while the counter "
+                     "remains and `exhaust_failed_tasks` waits for a human once it is spent; a Result without a plan counts like an invalid one. "
+                     "An incomplete artifact is never adopted by hand."),
             Diagram(
                 "Failure case 3: the planner run has an infrastructure failure",
                 ("planning.idle", "planning.agent_running", "planning.waiting_human", "parked.idle"),
                 (("planning.idle", "dispatch_planning"),
                  ("planning.agent_running", "allocate_task_retry"),
                  ("planning.agent_running", "reallocate_after_pipeline_failure"),
-                 ("planning.agent_running", "exhaust_recovery"),
+                 ("planning.agent_running", "exhaust_failed_tasks"),
                  ("planning.idle", "exhaust_task_total"),
                  ("planning.waiting_human", "resume_planning"),
                  ("planning.waiting_human", "park_contribution")),
                 start="planning.idle",
-                text="The recovery of a run that ended, or never started, without a usable Result is automatic within `task_recovery`. A task whose "
+                text="The recovery of a run that ended, or never started, without a usable Result is automatic within `failed_tasks`. A task whose "
                      "run ended is never launched again under the same identity. Every task allocation also charges `task_total`. A run that failed "
                      "before its agent for the pipeline, or that no runner picked up, charges nothing (`reallocate_after_pipeline_failure`)."),
             Diagram(
@@ -2704,8 +2771,8 @@ DIAGRAM_SECTIONS: tuple[DiagramSection, ...] = (
                 text="The controller creates the fork and the development branch itself, in the pass that takes `provision_fork`, and reads both "
                      "back: planning does not start without them. A temporary failure (a failed read, a write whose answer is not a definite "
                      "refusal, a fork GitHub has not finished creating) keeps the request in `queued.provisioning` and is charged to "
-                     "`fork_provisioning`; the next pass tries again and reuses what an earlier pass created. A definite failure, or the exhaustion "
-                     "of `fork_provisioning`, waits for a human, whose resume returns to `queued.idle`. A branch an earlier generation left is moved "
+                     "`github_failures`; the next pass tries again and reuses what an earlier pass created. A definite failure, or the exhaustion "
+                     "of `github_failures`, waits for a human, whose resume returns to `queued.idle`. A branch an earlier generation left is moved "
                      "to the bound base commit; the branch of a record that names its fork is kept."),
         ),
     ),
@@ -2731,8 +2798,8 @@ DIAGRAM_SECTIONS: tuple[DiagramSection, ...] = (
                      "one fork, and `record_pushed_patch` folds its Result once the controller reads the head on the branch and the checks made "
                      "after the push pass.\n\n`development.fix_needed` is the one state in which a development task is due, and it is entered only "
                      "after `provision_fork` and `admit_development`: no patch is proposed before the fork exists. `request_repair` applies while a "
-                     "failing CI job is recorded for the head and charges `repair_attempts_cluster` for that job; `request_patch` applies otherwise "
-                     "(the first patch, a rejected proposal, a repair driven only by review feedback) and charges `task_total` only. Both need write "
+                     "failing CI job is recorded for the head; `request_patch` applies otherwise "
+                     "(the first patch, a rejected proposal, a repair driven only by review feedback). Both charge `task_total` and need write "
                      "admission. Every applicable build and test job must execute and pass on the exact head."),
             Diagram(
                 "Failure case 1: patch proposal or task failure",
@@ -2744,7 +2811,7 @@ DIAGRAM_SECTIONS: tuple[DiagramSection, ...] = (
                  ("development.fix_needed", "request_repair"),
                  ("development.agent_running", "allocate_task_retry"),
                  ("development.agent_running", "reallocate_after_pipeline_failure"),
-                 ("development.agent_running", "exhaust_recovery"),
+                 ("development.agent_running", "exhaust_failed_tasks"),
                  ("development.waiting_human", "resume_development")),
                 start="development.fix_needed",
                 text="Task recovery and bounded repair are automatic. A task exhaustion waits for a human in development, and so does a question of "
@@ -2756,7 +2823,7 @@ DIAGRAM_SECTIONS: tuple[DiagramSection, ...] = (
                 (("development.agent_running", "record_pushed_patch"),
                  ("development.agent_running", "reject_pushed_patch"),
                  ("development.agent_running", "allocate_task_retry"),
-                 ("development.agent_running", "exhaust_recovery"),
+                 ("development.agent_running", "exhaust_failed_tasks"),
                  ("development.agent_running", "discard_stale_patch"),
                  ("development.waiting_human", "resume_development"),
                  ("development.fix_needed", "request_repair")),
@@ -2764,18 +2831,18 @@ DIAGRAM_SECTIONS: tuple[DiagramSection, ...] = (
                 text="The checks that remain after the push (the review loop, the riscv64 reproduction, the commit rules and the admitted scope) run "
                      "on the pushed head; a failure records that head and returns to `development.fix_needed` (`reject_pushed_patch`), where the "
                      "next repair starts from it. A push that did not land leaves the task without a usable Result, and a fresh task is allocated "
-                     "within `task_recovery`. A branch that moved away replans."),
+                     "within `failed_tasks`. A branch that moved away replans."),
             Diagram(
                 "The development PR",
                 ("development.agent_running", "development.fix_needed", "development.waiting_ci",
                  "development.waiting_human"),
                 (("development.agent_running", "open_development_pr"),
-                 ("development.agent_running", "exhaust_development_pr_launches"),
+                 ("development.agent_running", "exhaust_github_failures"),
                  ("development.agent_running", "record_pushed_patch"),
                  ("development.fix_needed", "open_development_pr"),
-                 ("development.fix_needed", "exhaust_development_pr_launches"),
+                 ("development.fix_needed", "exhaust_github_failures"),
                  ("development.waiting_ci", "open_development_pr"),
-                 ("development.waiting_ci", "exhaust_development_pr_launches"),
+                 ("development.waiting_ci", "exhaust_github_failures"),
                  ("development.waiting_human", "resume_development")),
                 start="development.agent_running",
                 text="CI is awaited only on a development PR: `development.waiting_ci` requires "
@@ -2788,7 +2855,7 @@ DIAGRAM_SECTIONS: tuple[DiagramSection, ...] = (
                      "controller reads first and adopts a PR that carries the marker of the "
                      "contribution; otherwise it creates the PR, and reads it back. "
                      "`open_development_pr` is taken only on that read-back. A failed call "
-                     "takes no row and is counted in `github_calls`; when the count is spent "
+                     "takes no row and is counted in `github_failures`; when the count is spent "
                      "the contribution waits for a human (`development_pr_not_opened`), and "
                      "`resume_development` returns to `development.fix_needed`, where the PR "
                      "is opened again. A loaded record that waits for CI on a head without a "
@@ -2806,8 +2873,9 @@ DIAGRAM_SECTIONS: tuple[DiagramSection, ...] = (
                 start="development.fix_needed",
                 text="The worker reviews its patch with fresh reviewers in at most 3 rounds and records every finding in its report. A P0 finding "
                      "still open when the loop ends (the third round, or the deadline of the run) is a rejected patch: its head is recorded and "
-                     "`reject_pushed_patch` returns to `development.fix_needed`, charging `no_progress`. Only a later round of fresh reviewers can "
-                     "close a P0 finding; the worker never closes one itself. An accepted pushed patch starts `no_progress` again."),
+                     "`reject_pushed_patch` returns to `development.fix_needed`, charging `failed_tasks`. Only a later round of fresh reviewers can "
+                     "close a P0 finding; the worker never closes one itself. An accepted pushed patch is counted too: only tests that pass on a "
+                     "head start `failed_tasks` again."),
             Diagram(
                 "Failure case 4: internal PR CI or review failure",
                 ("development.waiting_ci", "development.fix_needed", "development.agent_running", "development.waiting_human",
@@ -2821,7 +2889,7 @@ DIAGRAM_SECTIONS: tuple[DiagramSection, ...] = (
                  ("development.agent_running", "request_ci_rerun"),
                  ("development.waiting_ci", "nominate_for_handoff"),
                  ("development.waiting_ci", "rerun_interrupted_ci"),
-                 ("development.waiting_ci", "exhaust_interrupted_reruns"),
+                 ("development.waiting_ci", "exhaust_test_reruns"),
                  ("development.waiting_ci", "require_head_ci"),
                  ("development.waiting_human", "resume_ci"),
                  ("development.waiting_ci", "record_head_change"),
@@ -2830,9 +2898,9 @@ DIAGRAM_SECTIONS: tuple[DiagramSection, ...] = (
                  ("development.waiting_ci", "record_pr_mismatch")),
                 start="development.waiting_ci",
                 text="Build and test failures and actionable comments request repair automatically. The repair worker classifies a failure: one not "
-                     "caused by the patch takes `request_ci_rerun` within `flaky_reruns`. The collector reruns on its own only jobs that were "
-                     "cancelled or lost their runner, within `interrupted_reruns` per head; after that a human resumes with `resume_ci`, after which "
-                     "the collector reruns the jobs again. Both rerun counts are kept for the current head in `budget.reruns` and start again "
+                     "caused by the patch takes `request_ci_rerun` within `test_reruns`. The collector reruns on its own only jobs that were "
+                     "cancelled or lost their runner, within the same `test_reruns` per head; after that a human resumes with `resume_ci`, after which "
+                     "the collector reruns the jobs again. The one rerun count is kept for the current head in `budget.reruns` and starts again "
                      "whenever the recorded head changes. The task request carries the pending feedback present at allocation, and "
                      "`record_pushed_patch` clears exactly that feedback. A task that carries feedback never takes `request_ci_rerun`. "
                      "Explanation-only comments do not bump the revision, invalidate CI, or request repair. A push to the development branch while "
@@ -2841,18 +2909,18 @@ DIAGRAM_SECTIONS: tuple[DiagramSection, ...] = (
                      "CI on a series that does not meet a series requirement of the plan (a path it must change, such as a changelog entry) returns "
                      "there too (`return_for_feedback`), with the unmet requirements as the feedback of the next task."),
             Diagram(
-                "Failure case 5: a repair budget is exhausted",
+                "Failure case 5: tasks keep failing",
                 ("development.fix_needed", "development.agent_running", "development.waiting_human", "queued.idle"),
                 (("development.fix_needed", "request_repair"),
-                 ("development.fix_needed", "exhaust_repair_attempts"),
+                 ("development.fix_needed", "exhaust_failed_tasks"),
                  ("development.waiting_human", "resume_development"),
                  ("development.waiting_human", "refresh_planning")),
                 start="development.fix_needed",
-                text="Exhaustion is decided at `development.fix_needed`. When `repair_attempts_cluster` or `no_progress` is exhausted while "
-                     "`task_total` remains, `exhaust_repair_attempts` waits for a human; no planning runs again on its own. The human comments on "
-                     "the tracking issue and resumes, which starts both counters again and requests a task that carries the comment, or posts "
-                     "`/upstreaming refresh`, the only way a plan is made again. `repair_attempts_cluster` counts only while a failing CI job is "
-                     "recorded for the head."),
+                text="Exhaustion is decided at `development.fix_needed`. When `failed_tasks` is exhausted while "
+                     "`task_total` remains, `exhaust_failed_tasks` waits for a human; no planning runs again on its own. The human comments on "
+                     "the tracking issue and resumes, which starts the counter again and requests a task that carries the comment, or posts "
+                     "`/upstreaming refresh`, the only way a plan is made again. `failed_tasks` counts every task since tests last passed on a "
+                     "head, whatever job failed."),
             Diagram(
                 "Failure case 6: the task budget is exhausted",
                 ("development.fix_needed", "development.agent_running", "development.waiting_human", "parked.idle"),
@@ -2862,9 +2930,9 @@ DIAGRAM_SECTIONS: tuple[DiagramSection, ...] = (
                  ("development.waiting_human", "park_contribution")),
                 start="development.fix_needed",
                 text="When `task_total` is exhausted at `development.fix_needed`, `exhaust_task_total` waits for a human and names `task_total` in "
-                     "`pending_human_action.counter`, whatever the repair budgets hold. The reply states the number of task allocations spent in "
+                     "`pending_human_action.counter`, whatever `failed_tasks` holds. The reply states the number of task allocations spent in "
                      "this generation and names both `/upstreaming resume` and `/upstreaming park`. One resume starts `task_total` again and returns "
-                     "to `development.fix_needed`; the repair budgets are not started again."),
+                     "to `development.fix_needed`; `failed_tasks` is not started again."),
             Diagram(
                 "Failure case 7: development must be re-planned",
                 ("development.waiting_ci", "development.fix_needed", "development.waiting_human", "queued.idle", "planning.agent_running"),
@@ -2903,7 +2971,7 @@ DIAGRAM_SECTIONS: tuple[DiagramSection, ...] = (
             Diagram(
                 "Failure case 1: waiting for operator action or an external prerequisite",
                 ("development.agent_running", "development.waiting_human", "development.fix_needed", "parked.idle"),
-                (("development.agent_running", "exhaust_recovery"),
+                (("development.agent_running", "exhaust_failed_tasks"),
                  ("development.waiting_human", "resume_development"),
                  ("development.waiting_human", "park_contribution")),
                 start="development.agent_running",
@@ -2917,22 +2985,22 @@ DIAGRAM_SECTIONS: tuple[DiagramSection, ...] = (
                  "development.waiting_human", "handoff.preparing", "handoff.waiting_human", "upstream_review.fix_needed",
                  "upstream_review.waiting_human"),
                 (("queued.idle", "require_base_branch"),
-                 ("queued.idle", "exhaust_source_reads"),
+                 ("queued.idle", "exhaust_github_failures"),
                  ("queued.provisioning", "require_base_branch"),
-                 ("queued.provisioning", "exhaust_source_reads"),
+                 ("queued.provisioning", "exhaust_github_failures"),
                  ("planning.idle", "require_base_branch"),
-                 ("planning.idle", "exhaust_source_reads"),
+                 ("planning.idle", "exhaust_github_failures"),
                  ("planning.waiting_human", "resume_planning"),
                  ("queued.waiting_human", "resume_provisioning"),
                  ("development.fix_needed", "require_base_branch"),
-                 ("development.fix_needed", "exhaust_source_reads"),
+                 ("development.fix_needed", "exhaust_github_failures"),
                  ("development.waiting_human", "resume_development"),
                  ("handoff.preparing", "record_source_unavailable"),
                  ("handoff.preparing", "require_base_branch"),
-                 ("handoff.preparing", "exhaust_source_reads"),
+                 ("handoff.preparing", "exhaust_github_failures"),
                  ("handoff.waiting_human", "resume_handoff"),
                  ("upstream_review.fix_needed", "require_base_branch"),
-                 ("upstream_review.fix_needed", "exhaust_source_reads"),
+                 ("upstream_review.fix_needed", "exhaust_github_failures"),
                  ("upstream_review.waiting_human", "resume_upstream_revision"),
                  ("planning.waiting_human", "resume_upstream_read"),
                  ("queued.waiting_human", "resume_upstream_read"),
@@ -2941,7 +3009,7 @@ DIAGRAM_SECTIONS: tuple[DiagramSection, ...] = (
                  ("upstream_review.waiting_human", "resume_upstream_read")),
                 text="Where a task or the fork provisioning is due, the collector reads the upstream base branch. When GitHub answers that it does "
                      "not exist, or redirects it to the branch it was renamed to, the contribution waits for a human in its phase at once; a read "
-                     "that fails otherwise (network, server error, rate limit) is retried within `source_reads`, which counts at most one failed "
+                     "that fails otherwise (network, server error, rate limit) is retried within `github_failures`, which counts at most one failed "
                      "read per spacing slot and is exhausted by the first failed read once both its minimum time has passed and its small count is "
                      "reached, and its exhaustion leads to the same wait. A wait that failed reads caused heals itself: the upstream is still read, "
                      "and `resume_upstream_read` ends the wait once it can be read again. A wait the upstream's own answer caused is not read again "
@@ -2953,11 +3021,11 @@ DIAGRAM_SECTIONS: tuple[DiagramSection, ...] = (
                 ("queued.idle", "queued.provisioning", "planning.idle", "planning.waiting_human", "queued.waiting_human", "development.fix_needed",
                  "development.waiting_human", "handoff.preparing", "handoff.waiting_human", "upstream_review.fix_needed",
                  "upstream_review.waiting_human"),
-                (("queued.idle", "require_upstream_access"),
+                (("queued.idle", "exhaust_github_failures"),
                  ("queued.idle", "require_renamed_upstream"),
-                 ("queued.provisioning", "require_upstream_access"),
+                 ("queued.provisioning", "exhaust_github_failures"),
                  ("queued.provisioning", "require_renamed_upstream"),
-                 ("planning.idle", "require_upstream_access"),
+                 ("planning.idle", "exhaust_github_failures"),
                  ("planning.idle", "require_renamed_upstream"),
                  ("planning.waiting_human", "resume_planning"),
                  ("planning.waiting_human", "resume_upstream_read"),
@@ -2965,25 +3033,25 @@ DIAGRAM_SECTIONS: tuple[DiagramSection, ...] = (
                  ("queued.waiting_human", "resume_provisioning"),
                  ("queued.waiting_human", "resume_upstream_read"),
                  ("queued.waiting_human", "require_base_branch"),
-                 ("development.fix_needed", "require_upstream_access"),
+                 ("development.fix_needed", "exhaust_github_failures"),
                  ("development.fix_needed", "require_renamed_upstream"),
                  ("development.waiting_human", "resume_development"),
                  ("development.waiting_human", "resume_upstream_read"),
                  ("development.waiting_human", "require_base_branch"),
-                 ("handoff.preparing", "require_upstream_access"),
+                 ("handoff.preparing", "exhaust_github_failures"),
                  ("handoff.preparing", "require_renamed_upstream"),
                  ("handoff.waiting_human", "resume_handoff"),
                  ("handoff.waiting_human", "resume_upstream_read"),
                  ("handoff.waiting_human", "require_base_branch"),
-                 ("upstream_review.fix_needed", "require_upstream_access"),
+                 ("upstream_review.fix_needed", "exhaust_github_failures"),
                  ("upstream_review.fix_needed", "require_renamed_upstream"),
                  ("upstream_review.waiting_human", "resume_upstream_revision"),
                  ("upstream_review.waiting_human", "resume_upstream_read"),
                  ("upstream_review.waiting_human", "require_base_branch")),
                 text="When GitHub answers for the recorded repository id under another name (renamed or transferred), `require_renamed_upstream` "
                      "waits at once with the pending action `upstream_unavailable` and no counter; when most failed reads of the retry window could "
-                     "not read the repository itself (deleted, made private, or the token lost access), the exhaustion of `source_reads`, "
-                     "`require_upstream_access`, leads to the same waits with the counter `source_reads`. Either wait is still read: once GitHub "
+                     "not read the repository itself (deleted, made private, or the token lost access), the exhaustion of `github_failures`, "
+                     "`exhaust_github_failures`, leads to the same waits with the counter `github_failures`. Either wait is still read: once GitHub "
                      "answers for the same repository under its recorded name again, `resume_upstream_read` ends the first, and once the repository "
                      "can be read again, the same row (drawn in failure case 2) ends the second. A resume of the first while the repository is still "
                      "named otherwise waits again at once. Once GitHub answers for the same repository under its recorded name but the upstream says "
@@ -3073,26 +3141,25 @@ DIAGRAM_SECTIONS: tuple[DiagramSection, ...] = (
                 "Failure case 2: a handoff step fails repeatedly or needs a human",
                 ("handoff.preparing", "handoff.waiting_human", "handoff.waiting_upstream_pr"),
                 (("handoff.preparing", "exhaust_task_total"),
-                 ("handoff.preparing", "exhaust_recovery"),
+                 ("handoff.preparing", "exhaust_failed_tasks"),
                  ("handoff.preparing", "allocate_task_retry"),
                  ("handoff.preparing", "reallocate_after_pipeline_failure"),
                  ("handoff.waiting_human", "resume_handoff"),
                  ("handoff.preparing", "request_submission_rewrite"),
                  ("handoff.preparing", "accept_submission_rewrite"),
                  ("handoff.preparing", "expire_submission_rewrite"),
-                 ("handoff.preparing", "exhaust_upstream_branch_retries"),
+                 ("handoff.preparing", "exhaust_github_failures"),
                  ("handoff.preparing", "require_branch_intervention"),
                  ("handoff.preparing", "confirm_clean_head"),
-                 ("handoff.preparing", "exhaust_interrupted_reruns"),
+                 ("handoff.preparing", "exhaust_test_reruns"),
                  ("handoff.preparing", "require_clean_head_ci"),
                  ("handoff.preparing", "accept_clean_head_ci"),
-                 ("handoff.preparing", "exhaust_comment_retries"),
                  ("handoff.preparing", "confirm_submission_package")),
                 start="handoff.preparing",
                 text="The rewrite task, the lease write of the upstream branch, the reruns of "
                      "interrupted CI, and the package are each tried again within their budget "
                      "(a failed call of the controller takes no row and is counted in "
-                     "`github_calls`) and then "
+                     "`github_failures`) and then "
                      "wait for a human in the one `handoff.waiting_human`; a pull request that "
                      "is open from the upstream branch, or a missing development branch, waits there at once. "
                      "A rewritten series whose artifact expires before the upstream branch is built "
@@ -3111,6 +3178,7 @@ DIAGRAM_SECTIONS: tuple[DiagramSection, ...] = (
                 "Failure case 3: upstream CI or actionable review needs a revision",
                 ("upstream_review.waiting_ci", "upstream_review.fix_needed", "upstream_review.agent_running", "upstream_review.waiting_human"),
                 (("upstream_review.waiting_ci", "record_upstream_ci_failure"),
+                 ("upstream_review.waiting_ci", "record_upstream_ci_pass"),
                  ("upstream_review.waiting_ci", "record_actionable_review"),
                  ("upstream_review.waiting_ci", "record_explanation"),
                  ("upstream_review.fix_needed", "request_upstream_revision"),
@@ -3121,25 +3189,27 @@ DIAGRAM_SECTIONS: tuple[DiagramSection, ...] = (
                  ("upstream_review.agent_running", "replan_revision"),
                  ("upstream_review.agent_running", "require_reviewer_answer"),
                  ("upstream_review.agent_running", "require_clarification"),
-                 ("upstream_review.fix_needed", "exhaust_repair_attempts"),
+                 ("upstream_review.fix_needed", "exhaust_failed_tasks"),
+                 ("upstream_review.fix_needed", "exhaust_task_total"),
                  ("upstream_review.waiting_human", "resume_upstream_review"),
                  ("upstream_review.waiting_human", "resume_upstream_revision")),
                 start="upstream_review.waiting_ci",
                 text="A revision task carries the same history as a development task, including the reviews of upstream maintainers. Automated "
                      "upstream revisions require that the upstream PR head is the controlled fork ref. `request_upstream_revision` applies while a "
-                     "failing CI job is recorded for the head and charges `repair_attempts_cluster`; `request_review_revision` applies to a revision "
-                     "driven only by review feedback and charges `task_total` only. An accepted pushed revision clears exactly the feedback its task "
-                     "carried. A rejected proposal is repaired within `no_progress`. When the worker reports that no change is needed, a human "
+                     "failing CI job is recorded for the head; `request_review_revision` applies to a revision "
+                     "driven only by review feedback. Both charge `task_total`. An accepted pushed revision clears exactly the feedback its task "
+                     "carried. Every revision task is counted in `failed_tasks` until tests pass on the upstream PR head "
+                     "(`record_upstream_ci_pass`). When the worker reports that no change is needed, a human "
                      "answers the reviewer; `resume_upstream_review` then clears the pending feedback and returns to `upstream_review.waiting_ci` "
                      "without a requesting task. After a budget is exhausted, `resume_upstream_revision` starts again the one counter named in "
-                     "`pending_human_action.counter` (both repair counters when it names one of them). A CI failure is recorded once per head and "
+                     "`pending_human_action.counter`. A CI failure is recorded once per head and "
                      "set of failing jobs. Upstream CI is never rerun by the pipeline."),
             Diagram(
                 "Failure case 4: a revision task fails, or its push does not land",
                 ("upstream_review.agent_running", "upstream_review.waiting_human", "upstream_review.fix_needed"),
                 (("upstream_review.agent_running", "allocate_task_retry"),
                  ("upstream_review.agent_running", "reallocate_after_pipeline_failure"),
-                 ("upstream_review.agent_running", "exhaust_recovery"),
+                 ("upstream_review.agent_running", "exhaust_failed_tasks"),
                  ("upstream_review.waiting_human", "resume_upstream_revision")),
                 start="upstream_review.agent_running",
                 text="Every exhaustion in upstream review waits for a human in `upstream_review.waiting_human`; nothing parks from upstream review "
@@ -3194,9 +3264,9 @@ DIAGRAM_SECTIONS: tuple[DiagramSection, ...] = (
             Diagram("Rule: late Results", (), (), rule="record_late_effect"),
             Diagram(
                 "Rule: the upstream base branch cannot be read", (), (), rule="record_source_unavailable",
-                text="A read that fails without a definitive answer charges `source_reads` and keeps the state, at most once per spacing slot; its "
-                     "exhaustion takes `exhaust_source_reads`, or `require_upstream_access` when most failed reads could not read the repository "
-                     "itself, drawn with the human waits."),
+                text="A read that fails without a definitive answer charges `github_failures` and keeps the state, at most once per spacing slot; "
+                     "its exhaustion takes `exhaust_github_failures`, which names the repository when most failed reads could not read the "
+                     "repository itself, drawn with the human waits."),
         ),
     ),
 )
@@ -3323,7 +3393,10 @@ def _check_transition(where: str, t: Transition, problems: list[str], *,
     for name in t.charges:
         if name not in BUDGETS:
             problems.append(f"{where}: charges unknown budget {name!r}")
-        elif name not in guard_text:
+        elif name not in guard_text and not (name == "failed_tasks"
+                                             and t.trigger == Trigger.RESULT):
+            # A row that folds the Result of a task counts the task whatever
+            # the count is: the limit is read where the next task is due.
             problems.append(f"{where}: charges {name!r} but its guard does not mention it")
 
 
@@ -3531,11 +3604,11 @@ def _check_feedback(problems: list[str]) -> None:
             problems.append(f"{where}: clears {field}; only an accepted pushed Result "
                             f"clears the feedback its task carried, and {_one_of(FEEDBACK_ANSWERED_BY)} "
                             "clears feedback a human answered")
-        if "flaky_reruns" in t.charges:
+        if "test_reruns" in t.charges and t.trigger == Trigger.RESULT:
             if TASK_WITHOUT_FEEDBACK not in t.guard:
                 problems.append(f"{where}: a CI rerun without the guard {TASK_WITHOUT_FEEDBACK!r}")
             if not any("the task carries feedback" in g for x in state_edges(e.source)
-                       if x.verb in BUDGETS["flaky_reruns"].exhaustion_verbs
+                       if x.verb in BUDGETS["test_reruns"].exhaustion_verbs
                        for g in x.transition.guard):
                 problems.append(f"{where}: no row of {e.source} takes the same outcome of a task "
                                 "that carries feedback")
@@ -3579,7 +3652,7 @@ def _check_feedback(problems: list[str]) -> None:
 # The guards of `request_patch`: write admission and the guards every task
 # allocation of development shares; no proposal or scope admission.
 REQUEST_PATCH_GUARDS = frozenset({NO_FAILING_JOB, "write admission", "worker slot free",
-                                  "capacity available", NO_PROGRESS_REMAINS, TASK_TOTAL_REMAINS,
+                                  "capacity available", FAILED_TASKS_REMAINS, TASK_TOTAL_REMAINS,
                                   NOT_PAUSED, UPSTREAM_BOUND, NO_DEVELOPMENT_PR_DUE})
 CONTROLLED_REF = "the upstream PR head is the controlled fork ref"
 PASSED_CI_GUARD = "every required CI job executed and passed on the exact head"
@@ -3591,7 +3664,7 @@ def _check_settled_rows(problems: list[str]) -> None:
     evidence; a CI failure at the gate or on the clean head records its
     evidence and no feedback and leaves the handoff;
     an explanation keeps the CI evidence; a feedback-only upstream revision
-    charges no `no_progress` and keeps the controlled-ref guard; the first
+    charges no `failed_tasks` and keeps the controlled-ref guard; the first
     patch is admitted by write admission only."""
     def row(state: str, verb: str) -> Transition | None:
         try:
@@ -3654,9 +3727,9 @@ def _check_settled_rows(problems: list[str]) -> None:
     t = row("upstream_review.fix_needed", "request_review_revision")
     if t is not None:
         where = "upstream_review.fix_needed --request_review_revision-->"
-        if "no_progress" in t.charges:
+        if "failed_tasks" in t.charges:
             problems.append(f"{where}: a revision driven by review feedback charges no "
-                            "no_progress")
+                            "failed_tasks")
         if CONTROLLED_REF not in t.guard:
             problems.append(f"{where}: requires {CONTROLLED_REF!r}")
     t = row("development.fix_needed", "request_patch")
@@ -3667,8 +3740,8 @@ def _check_settled_rows(problems: list[str]) -> None:
 
 
 def _check_reruns(problems: list[str]) -> None:
-    """Rerun counts are kept for the current head: exactly the rows that
-    record a new head start them again, and both rerun budgets count there."""
+    """The rerun count is kept for the current head: exactly the rows that
+    record a new head start it again."""
     for e in table_edges():
         if (RERUNS in e.transition.effects.sets) != (e.verb in RERUN_RESTART_VERBS):
             problems.append(f"{e.source} --{e.verb}--> {e.target}: exactly the rows of "
@@ -3677,22 +3750,19 @@ def _check_reruns(problems: list[str]) -> None:
     for verb in RERUN_RESTART_VERBS:
         if verb not in verbs:
             problems.append(f"{RERUNS}: {verb} is not a table verb")
-    for name in ("flaky_reruns", "interrupted_reruns"):
-        budget = BUDGETS.get(name)
-        if budget is None or f"`{RERUNS}." not in budget.counter:
-            problems.append(f"budget {name}: its counter is not a field of {RERUNS}")
+    budget = BUDGETS.get("test_reruns")
+    if budget is None or f"`{RERUNS}." not in budget.counter:
+        problems.append(f"budget test_reruns: its counter is not a field of {RERUNS}")
 
 
 def _check_patch_task(problems: list[str]) -> None:
     """Patch and a revision task is requested only where a task is due on an
-    existing fork, under write admission; ``repair_attempts_cluster`` is
-    charged only for a failing CI job; every such request requires that
-    ``no_progress`` remains. The patch scope is checked at admission."""
+    existing fork, under write admission; each request states whether a
+    failing CI job is recorded for the head, charges ``task_total`` only, and
+    requires that ``failed_tasks`` remains. The patch scope is checked at
+    admission."""
     for e in table_edges():
         if not _is_patch_task(e):
-            if "repair_attempts_cluster" in e.transition.charges:
-                problems.append(f"{e.source} --{e.verb}-->: charges repair_attempts_cluster "
-                                "without allocating a patch task")
             continue
         where = f"{e.source} --{e.verb}--> {e.target}"
         guard = e.transition.guard
@@ -3701,13 +3771,21 @@ def _check_patch_task(problems: list[str]) -> None:
             problems.append(f"{where}: a patch task is requested only from a fix_needed state")
         if state_phase(e.source) == "development" and "write admission" not in guard:
             problems.append(f"{where}: a patch task without the guard 'write admission'")
-        charged = "repair_attempts_cluster" in e.transition.charges
-        if charged != (FAILING_JOB in guard) or charged == (NO_FAILING_JOB in guard):
-            problems.append(f"{where}: repair_attempts_cluster is charged exactly when the "
-                            f"guard is {FAILING_JOB!r}; the other requests state "
+        if (FAILING_JOB in guard) == (NO_FAILING_JOB in guard):
+            problems.append(f"{where}: a request states exactly one of {FAILING_JOB!r} and "
                             f"{NO_FAILING_JOB!r}")
-        if not any("no_progress" in g and "remain" in g for g in guard):
-            problems.append(f"{where}: requests a task without requiring that no_progress remains")
+        if "failed_tasks" in e.transition.charges:
+            problems.append(f"{where}: a request charges no failed_tasks; a task is counted "
+                            "when it ends")
+    for e in table_edges():
+        # The rewrite task is the exception: a submission starts after tests
+        # passed, which starts `failed_tasks` again, a rejected rewrite
+        # returns to development, and a run without a usable Result is ended
+        # by `exhaust_failed_tasks` of the requested task.
+        if e.transition.effects.task == "allocate" and e.source != SUBMISSION_PREPARING \
+                and FAILED_TASKS_REMAINS not in e.transition.guard:
+            problems.append(f"{e.source} --{e.verb}--> {e.target}: requests a task without "
+                            f"the guard {FAILED_TASKS_REMAINS!r}")
     for e in table_edges():
         if any("proposal" in g and "admission" in g for g in e.transition.guard):
             problems.append(f"{e.source} --{e.verb}-->: a proposal admission guard; no patch is "
@@ -3793,6 +3871,9 @@ def _check_submission(problems: list[str]) -> None:
             # Taken by every step after the rewrite.
             if REWRITE_ACCEPTED not in e.transition.guard:
                 problems.append(f"{where}: requires {REWRITE_ACCEPTED!r}")
+            continue
+        if e.verb == "exhaust_github_failures":
+            # One row for the failed reads and calls of every step.
             continue
         if len(steps) != 1:
             problems.append(f"{where}: a row of {SUBMISSION_PREPARING} carries the guard of "
@@ -4063,9 +4144,13 @@ def excluded(a: Transition, b: Transition) -> bool:
 
 def due_task_edges(state: str) -> list[Edge]:
     """The controller transitions of a state in which a task is due: the rows
-    of the table, without the expansions of rules."""
+    of the table, without the expansions of rules and without
+    ``exhaust_github_failures``, which is taken for a call or a read that
+    failed in the pass, before any task is considered: the controller
+    requests no task for the contribution in that pass."""
     return [e for e in state_edges(state)
-            if e.transition.trigger == Trigger.TICK and not is_rule_row(e)]
+            if e.transition.trigger == Trigger.TICK and not is_rule_row(e)
+            and "github_failures" not in e.transition.exhausts]
 
 
 def _check_due_task(problems: list[str]) -> None:
@@ -4132,21 +4217,28 @@ def counters_named(edge: Edge) -> set[str]:
     return {value} if value else set(exhausted_budgets(edge))
 
 
-def _check_pushed_restarts(problems: list[str]) -> None:
-    """An accepted pushed Result starts the streaks of rejected outcomes
-    again, as an effect of its row: every row that accepts one clears the
-    streak, and no other row taken on a worker Result clears it."""
+def _check_failed_task_restarts(problems: list[str]) -> None:
+    """`failed_tasks` starts again, as an effect of the row, exactly when
+    tests pass on a head or a plan or a submission rewrite is accepted
+    (``FAILED_TASKS_RESTART_VERBS``). A pushed head does not start it again:
+    the row that folds it counts the task, like every row that folds a
+    Result of a task that did not end well."""
+    verbs = {e.verb for e in table_edges()}
+    for verb in FAILED_TASKS_RESTART_VERBS:
+        if verb not in verbs:
+            problems.append(f"{FAILED_TASKS}: {verb} is not a table verb")
     for e in table_edges():
         where = f"{e.source} --{e.verb}--> {e.target}"
-        clears = set(e.transition.effects.clears)
-        if e.verb in PUSHED_VERBS:
-            for name in PUSHED_RESTARTS:
-                if name not in clears:
-                    problems.append(f"{where}: an accepted pushed Result starts {name} again: "
-                                    "it must be cleared by this row")
-        elif e.transition.trigger == _R and "budget.no_progress_streak" in clears:
-            problems.append(f"{where}: only {_one_of(PUSHED_VERBS)} start "
-                            "budget.no_progress_streak again on a worker Result")
+        clears = FAILED_TASKS in e.transition.effects.clears
+        if clears != (e.verb in FAILED_TASKS_RESTART_VERBS):
+            problems.append(f"{where}: exactly the rows of {_one_of(FAILED_TASKS_RESTART_VERBS)} "
+                            f"clear {FAILED_TASKS}")
+        if clears and "failed_tasks" in e.transition.charges:
+            problems.append(f"{where}: starts failed_tasks again and charges it")
+        if e.verb in (*PUSHED_VERBS, *PUSHED_REJECTED_VERBS) \
+                and "failed_tasks" not in e.transition.charges:
+            problems.append(f"{where}: a pushed head counts in failed_tasks until its tests "
+                            "pass")
 
 
 def _check_counter_restarts(problems: list[str]) -> None:
@@ -4182,7 +4274,13 @@ def _check_counter_restarts(problems: list[str]) -> None:
         kinds = [s.partition("=")[2] for s in e.transition.effects.sets
                  if s.startswith("pending_human_action=")]
         choices = kinds[0].split("|") if len(kinds) == 1 else []
-        if len(choices) > 1:
+        if value and len(choices) > 1:
+            # One of several failures of one counter: each pending action
+            # names it.
+            for kind in choices:
+                entries.setdefault(e.target, []).append(({value}, [kind]))
+            continue
+        if len(choices) > 1 or RECOVERY_EXHAUSTED in e.transition.guard:
             # One of several failures: each pending action names the
             # counters of its own failure (`RECOVERY_FAILURES`).
             for budgets, kind in RECOVERY_FAILURES.values():
@@ -4242,16 +4340,11 @@ def _check_budgets(policy: dict, problems: list[str]) -> None:
             continue
         if limit <= 0:
             problems.append(f"budget {name}: limit {limit} is not positive")
-        if name not in charged and name not in BESIDE_BUDGETS:
+        if name not in charged:
             problems.append(f"budget {name}: no transition charges it")
-        if name in charged and name in BESIDE_BUDGETS:
-            problems.append(f"budget {name}: charged beside the table and by a transition")
         for verb in b.exhaustion_verbs:
             if not any(e.verb == verb for e in exhaustion_edges(name)):
                 problems.append(f"budget {name}: no transition {verb!r} declares its exhaustion")
-        if b.policy_key == INFRASTRUCTURE_KEY and not b.infrastructure:
-            problems.append(f"budget {name}: uses {INFRASTRUCTURE_KEY} but is not marked "
-                            "infrastructure")
         for x in exhaustion_edges(name):
             where = f"{x.source} --{x.verb}--> {x.target}"
             target = LIFECYCLE[x.target]
@@ -4263,16 +4356,15 @@ def _check_budgets(policy: dict, problems: list[str]) -> None:
             if state_phase(x.source) in NO_AUTOMATIC_PARK and not same_phase_wait:
                 problems.append(f"{where}: exhaustion of {name!r} in {state_phase(x.source)} must "
                                 "lead to its human wait")
-            if name in x.transition.charges:
+            if name in x.transition.charges and RECOVERY_EXHAUSTED not in x.transition.guard:
+                # The row that ends the recovery of a task without a usable
+                # Result counts that failure itself.
                 problems.append(f"{where}: exhaustion charges {name!r}")
     try:
         if int(policy_value(policy, SOURCE_READS_MINUTES_KEY)) <= 0:
-            problems.append(f"budget source_reads: {SOURCE_READS_MINUTES_KEY} is not positive")
+            problems.append(f"budget github_failures: {SOURCE_READS_MINUTES_KEY} is not positive")
     except (KeyError, TypeError, ValueError):
-        problems.append(f"budget source_reads: policy.json has no integer {SOURCE_READS_MINUTES_KEY}")
-    shared = sorted(n for n, b in BUDGETS.items() if b.policy_key == INFRASTRUCTURE_KEY)
-    if len(shared) < 2:
-        problems.append(f"budgets: {INFRASTRUCTURE_KEY} is shared by {shared}")
+        problems.append(f"budget github_failures: policy.json has no integer {SOURCE_READS_MINUTES_KEY}")
     for e in edges:
         for name in e.transition.exhausts:
             if name not in BUDGETS or e.verb not in BUDGETS[name].exhaustion_verbs:
@@ -4687,7 +4779,7 @@ def check_table(policy: dict | None = None) -> list[str]:
     _check_rules(problems)
     _check_feedback(problems)
     _check_reruns(problems)
-    _check_pushed_restarts(problems)
+    _check_failed_task_restarts(problems)
     _check_settled_rows(problems)
     _check_patch_task(problems)
     _check_exclusive_observations(problems)

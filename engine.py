@@ -227,10 +227,7 @@ PREDICATE_REFUSALS: dict[str, Refusal] = {
     "pause_allowed": Refusal.PAUSED,
     "no_requested_task": Refusal.FENCED,
     "no_task_requested": Refusal.FENCED,
-    "repair_budgets_remain": Refusal.BUDGET_EXHAUSTED,
-    "revision_budgets_remain": Refusal.BUDGET_EXHAUSTED,
-    "review_revision_budgets_remain": Refusal.BUDGET_EXHAUSTED,
-    "task_recovery_and_task_total_remain": Refusal.BUDGET_EXHAUSTED,
+    "task_retry_remains": Refusal.BUDGET_EXHAUSTED,
 }
 
 
@@ -572,67 +569,88 @@ for _guard, (_negated, _kinds) in lc.PENDING_GUARDS.items():
 # Budgets. A budget remains while its count is below its limit.
 
 def budget_count(name: str, ctx: Context) -> int | None:
-    """The count of a budget, or ``None`` when it lives outside the record
-    and the caller did not supply it in ``counts``."""
+    """The count of a budget, or ``None`` for a name that is no budget and
+    that the caller did not supply in ``counts``."""
     if name in ctx.counts:
         return ctx.counts[name]
     record = ctx.record
     budget = record.get("budget") or {}
     if name == "task_total":
         return int(budget.get("attempts_used", 0))
-    if name == "no_progress":
-        return int(budget.get("no_progress_streak", 0))
-    if name == "planning_attempts":
-        return int(budget.get("planning_attempts", 0))
-    if name == "fork_provisioning":
-        return int(budget.get("fork_provisioning", 0))
-    if name == "github_calls":
-        return int(budget.get("github_calls", 0))
-    if name == "repair_attempts_cluster":
-        clusters = budget.get("clusters") or {}
-        if ctx.cluster is not None:
-            return int(clusters.get(ctx.cluster, 0))
-        return max((int(v) for v in clusters.values()), default=0)
-    if name == "task_recovery":
-        return int((record.get("active_task") or {}).get("attempt", 1))
-    if name == "source_reads":
-        return int(budget.get("source_unavailable", 0))
-    if name in RERUN_COUNTERS:
-        return int(head_reruns(record)[RERUN_COUNTERS[name]])
+    if name == "failed_tasks":
+        return int(budget.get("failed_tasks", 0))
+    if name == "test_reruns":
+        return int(head_reruns(record)["count"])
+    if name == "github_failures":
+        return int(github_failures(record)["count"])
     return None
 
 
-# The rerun budgets and their count in ``budget.reruns``.
-RERUN_COUNTERS = {"flaky_reruns": "flaky", "interrupted_reruns": "interrupted"}
-
-
 def fresh_reruns(record: dict) -> dict:
-    """Rerun counts that start again for the head the record names."""
-    return {"head_sha": (record.get("fork") or {}).get("head_sha"), "flaky": 0, "interrupted": 0}
+    """The rerun count that starts again for the head the record names."""
+    return lc.fresh_reruns((record.get("fork") or {}).get("head_sha"))
 
 
 def head_reruns(record: dict) -> dict:
-    """The rerun counts of the current head. Counts recorded for another
-    head, or none at all, are counts of zero for this one."""
+    """The rerun count of the current head. A count recorded for another
+    head, or none at all, is a count of zero for this one."""
     reruns = (record.get("budget") or {}).get("reruns")
     fresh = fresh_reruns(record)
     if not reruns or reruns.get("head_sha") != fresh["head_sha"]:
         return fresh
-    return dict(reruns)
+    return dict(fresh, **reruns)
 
 
-# Budgets whose counter is a field of the contribution record.
-RECORD_COUNTERS = ("task_total", "no_progress", "planning_attempts", "fork_provisioning",
-                   "github_calls",
-                   "repair_attempts_cluster", "task_recovery",
-                   "source_reads", *RERUN_COUNTERS)
+def github_failures(record: dict) -> dict:
+    """The count of failed GitHub calls and reads of the record, with every
+    field: an absent one reads as nothing counted."""
+    counted = (record.get("budget") or {}).get("github_failures")
+    fresh = lc.fresh_github_failures()
+    return dict(fresh, **counted) if isinstance(counted, dict) else fresh
+
+
+def count_github_failure(record: dict, now: str, *, read: bool = False,
+                         repository: bool = False) -> dict:
+    """``budget.github_failures`` of ``record`` with one more failure at
+    ``now``: a failed call, or a failed read of the upstream (``read``),
+    which could not read the repository itself (``repository``). The first
+    failure of a run starts its clock; the time of the last one spaces the
+    next counted read."""
+    counted = github_failures(record)
+    if not int(counted["count"]) or not counted["since"]:
+        counted = dict(lc.fresh_github_failures(), count=int(counted["count"]), since=now)
+    counted["count"] = int(counted["count"]) + 1
+    counted["at"] = now
+    if read:
+        counted["reads"] = int(counted["reads"]) + 1
+        if repository:
+            counted["repository"] = int(counted["repository"]) + 1
+    return counted
+
+
+def only_reads_counted(record: dict) -> bool:
+    """Whether every counted failure is a failed read of the upstream: then a
+    tick that reads the upstream starts the counter again. A failed call of
+    the step is not answered by a read."""
+    counted = github_failures(record)
+    return int(counted["count"]) > 0 and int(counted["reads"]) >= int(counted["count"])
+
+
+# Budgets whose counter is a field of the contribution record: all of them.
+RECORD_COUNTERS = tuple(lc.BUDGETS)
 
 
 def remains(name: str, ctx: Context) -> bool | None:
+    """Whether the budget remains. ``github_failures`` is read for what
+    failed: for a failed read of the upstream (the caller asserts
+    ``base_branch_unread``) it remains until the retry window passed
+    (``source_reads_spent``), and for a failed call while the count is below
+    the limit."""
     count = budget_count(name, ctx)
     if count is None:
         return None
-    if name == "source_reads" and name not in ctx.counts:
+    if name == "github_failures" and name not in ctx.counts \
+            and _asserted(ctx, "base_branch_unread"):
         return not source_reads_spent(ctx.record, ctx.policy, ctx.now)
     return count < lc.budget_limit(name, ctx.policy)
 
@@ -643,27 +661,28 @@ def task_total_spent(record: dict, policy: dict) -> bool:
     return remains("task_total", ctx) is False
 
 
-# The fields beside `budget.source_unavailable` that a run of failed reads
-# records, cleared with it.
-SOURCE_READ_FIELDS = ("source_unavailable_since", "source_unavailable_at",
-                      "source_unavailable_repository")
+def task_retry_left(ctx: Context) -> bool:
+    """Whether ``failed_tasks`` remains once the failure of the requested
+    task is counted: the failure that reaches the limit gets no fresh task."""
+    return int(budget_count("failed_tasks", ctx) or 0) + 1 \
+        < lc.budget_limit("failed_tasks", ctx.policy)
 
 
 # Ticks do not come on time: a scheduled run is delayed or skipped, and most
 # ticks come from issue, comment, and push events. The time since the first
-# failed read of a run (`budget.source_unavailable_since`) is cut into slots
+# counted failure of a run (`budget.github_failures.since`) is cut into slots
 # of `retries.source_unavailable_minutes` divided by
-# `retries.source_unavailable_reads`, and a failed read is counted when it
-# falls in a later slot than the last counted one: a burst of ticks counts
+# `retries.github_failures`, and a failed read is counted when it
+# falls in a later slot than the last counted failure: a burst of ticks counts
 # once, a tick a little early or late still counts, and a regular tick
 # counts at most once per slot whatever its jitter.
 
 
 def source_read_slot_length(policy: dict) -> timedelta:
     """The length of a spacing slot: ``retries.source_unavailable_minutes``
-    divided by the count of ``source_reads``."""
+    divided by the limit of ``github_failures``."""
     minutes = int(lc.policy_value(policy, lc.SOURCE_READS_MINUTES_KEY))
-    return timedelta(minutes=minutes) / max(1, lc.budget_limit("source_reads", policy))
+    return timedelta(minutes=minutes) / max(1, lc.budget_limit("github_failures", policy))
 
 
 def _source_read_slot(since: str, at: str, policy: dict) -> int:
@@ -672,30 +691,30 @@ def _source_read_slot(since: str, at: str, policy: dict) -> int:
 
 
 def source_read_counted(record: dict, policy: dict, now: str) -> bool:
-    """Whether a failed read at ``now`` is counted: the first of a run, or
-    one in a later spacing slot since ``budget.source_unavailable_since``
-    than the last counted read (``budget.source_unavailable_at``). A read in
-    the same slot writes nothing, so a burst of ticks adds no events."""
-    budget = record.get("budget") or {}
-    since, last = budget.get("source_unavailable_since"), budget.get("source_unavailable_at")
-    if not int(budget.get("source_unavailable", 0)) or not since or not last:
+    """Whether a failed read at ``now`` is counted: the first failure of a
+    run, or one in a later spacing slot since
+    ``budget.github_failures.since`` than the last counted failure
+    (``budget.github_failures.at``). A read in the same slot writes nothing,
+    so a burst of ticks adds no events."""
+    counted = github_failures(record)
+    since, last = counted["since"], counted["at"]
+    if not int(counted["count"]) or not since or not last:
         return True
     return _source_read_slot(since, now, policy) > _source_read_slot(since, last, policy)
 
 
 def source_reads_spent(record: dict, policy: dict, now: str) -> bool:
-    """Whether a failed read at ``now`` exhausts ``source_reads``: at least
-    ``retries.source_unavailable_minutes`` minutes passed since the first
-    failed read of the run (``budget.source_unavailable_since``), and the
-    counted failed reads (``budget.source_unavailable``), this one included
-    when it is counted (``source_read_counted``), reached
-    ``retries.source_unavailable_reads``. A read that meets both is not held
-    back by the spacing, and a burst of ticks (issue, comment, and push
-    events tick too) never exhausts it alone. A count recorded without its
-    start time is not exhausted: the next charge records the start."""
-    budget = record.get("budget") or {}
-    since = budget.get("source_unavailable_since")
-    count = int(budget.get("source_unavailable", 0))
+    """Whether a failed read at ``now`` exhausts ``github_failures``: at
+    least ``retries.source_unavailable_minutes`` minutes passed since the
+    first counted failure of the run (``budget.github_failures.since``), and
+    the counted failures (``budget.github_failures.count``), this one
+    included when it is counted (``source_read_counted``), reached
+    ``retries.github_failures``. A read that meets both is not held back by
+    the spacing, and a burst of ticks (issue, comment, and push events tick
+    too) never exhausts it alone. A count recorded without its start time is
+    not exhausted: the next charge records the start."""
+    counted = github_failures(record)
+    since, count = counted["since"], int(counted["count"])
     if not count or not since:
         return False
     minutes = int(lc.policy_value(policy, lc.SOURCE_READS_MINUTES_KEY))
@@ -703,18 +722,15 @@ def source_reads_spent(record: dict, policy: dict, now: str) -> bool:
         return False
     if source_read_counted(record, policy, now):
         count += 1
-    return count >= lc.budget_limit("source_reads", policy)
+    return count >= lc.budget_limit("github_failures", policy)
 
 
 def exhausted(record: dict, names: tuple[str, ...], *, policy: dict, now: str,
               ci_evidence: dict | None = None) -> list[str]:
     """The budgets among ``names`` whose count has reached its limit, in that
-    order. ``repair_attempts_cluster`` counts only for the failing CI job
-    recorded for the head."""
+    order."""
     ctx = Context(record, state_key(record), policy, now, ci_evidence=ci_evidence)
-    return [name for name in names
-            if (name != "repair_attempts_cluster" or ctx.cluster)
-            and remains(name, ctx) is False]
+    return [name for name in names if remains(name, ctx) is False]
 
 
 def _remain(*names: str) -> Callable[[Context], str | None]:
@@ -748,76 +764,99 @@ for _name in lc.BUDGETS:
     _register(f"{_name} remains", f"{_name}_remains", "record", _remain(_name))
     _register(f"{_name} exhausted", f"{_name}_exhausted", "record", _any_exhausted(_name))
 
-_register("task_recovery and task_total remain", "task_recovery_and_task_total_remain", "record",
-          _remain("task_recovery", "task_total"))
-_register(lc.REPAIR_BUDGETS_REMAIN, "repair_budgets_remain", "record",
-          _remain("repair_attempts_cluster", "no_progress"))
-_register(lc.REVISION_BUDGETS_REMAIN, "revision_budgets_remain", "record",
-          _remain("repair_attempts_cluster", "no_progress", "task_total"))
-_register(lc.REVIEW_REVISION_BUDGETS_REMAIN, "review_revision_budgets_remain", "record",
-          _remain("no_progress", "task_total"))
 
-
-def _cluster_exhausted(ctx: Context) -> bool | None:
-    """``repair_attempts_cluster`` counts only for a recorded failing CI job;
-    ``None`` when that job is not known."""
-    known, job = recorded_failing_job(ctx.record, ctx.ci_evidence)
-    if not known:
-        return None
-    return bool(job) and remains("repair_attempts_cluster", ctx) is False
-
-
-@_record(lc.REVISION_BUDGET_EXHAUSTED, "revision_budget_exhausted")
-def _revision_budget_exhausted(ctx: Context) -> str | None:
-    if remains("no_progress", ctx) is False or remains("task_total", ctx) is False:
-        return None
-    cluster = _cluster_exhausted(ctx)
-    if cluster is None:
-        return UNKNOWN_EVIDENCE
-    return None if cluster else "no_progress, task_total, and repair_attempts_cluster remain"
-
-
-@_record(lc.REPAIR_BUDGET_EXHAUSTED, "repair_budget_exhausted")
-def _repair_budget_exhausted(ctx: Context) -> str | None:
-    if remains("no_progress", ctx) is False:
-        return None
-    cluster = _cluster_exhausted(ctx)
-    if cluster is None:
-        return UNKNOWN_EVIDENCE
-    return None if cluster else "no_progress and repair_attempts_cluster remain"
-
-
-@_record(lc.BASE_BRANCH_UNREADABLE, "base_branch_unreadable")
-def _base_branch_unreadable(ctx: Context) -> str | None:
-    if _asserted(ctx, "upstream_repository_unread"):
-        return "the upstream repository itself could not be read"
-    if not _asserted(ctx, "base_branch_unread"):
-        return "the base branch was not read without an answer"
-    if remains("source_reads", ctx) is not False:
-        return "source_reads remains"
+@_record(lc.TASK_RETRY_REMAINS, "task_retry_remains")
+def _task_retry_remains(ctx: Context) -> str | None:
+    if remains("task_total", ctx) is False:
+        return "task_total is exhausted"
+    if not task_retry_left(ctx):
+        return "this failure spends failed_tasks"
     return None
 
 
-@_record(lc.UPSTREAM_UNREADABLE, "upstream_unreadable")
-def _upstream_unreadable(ctx: Context) -> str | None:
-    if not _asserted(ctx, "upstream_repository_unread") or not _asserted(ctx, "base_branch_unread"):
-        return "the upstream repository was read"
-    # A renamed repository is a definitive answer (`require_renamed_upstream`),
-    # never the exhaustion of `source_reads`.
-    if _asserted(ctx, "upstream_repository_renamed"):
-        return "GitHub answered for the repository under another name"
-    if remains("source_reads", ctx) is not False:
-        return "source_reads remains"
-    return None
+@_record(lc.FAILED_TASKS_COUNTED, "failed_tasks_counted")
+def _failed_tasks_counted(ctx: Context) -> str | None:
+    return None if int(budget_count("failed_tasks", ctx) or 0) > 0 \
+        else "failed_tasks counts no task"
+
+
+# The pending action of `exhaust_github_failures` for a failed call, by the
+# step of `handoff.preparing` whose effect the call makes.
+CALL_FAILURES = {
+    lc.STEP_UPSTREAM_BRANCH: "upstream_branch_failed",
+    lc.STEP_PACKAGE: "submission_comment_failed",
+}
+
+
+def github_exhaustion(ctx: Context) -> tuple[str, str] | str:
+    """The pending action and counter of ``exhaust_github_failures`` for what
+    the caller established as failed, or why the row does not apply.
+
+    * A failed read of the upstream (``base_branch_unread``): once the retry
+      window passed (``source_reads_spent``), `upstream_unavailable` when
+      the caller found most failed reads could not read the repository
+      itself (``upstream_repository_unread``), else
+      `base_branch_unavailable`. A renamed repository is a definitive answer
+      (`require_renamed_upstream`), never an exhaustion.
+    * A failed call, once the count reached the limit: of the provisioning
+      pass (``provisioning_failed_temporarily``), of the development PR of a
+      published head (``development_pr_due``; in `development.fix_needed`
+      only while `task_total` remains, whose exhaustion comes first), or of
+      the effect of the step of `handoff.preparing` (``CALL_FAILURES``)."""
+    counter = "github_failures"
+    if _asserted(ctx, "base_branch_unread"):
+        if _asserted(ctx, "upstream_repository_renamed"):
+            return "GitHub answered for the repository under another name"
+        if not source_reads_spent(ctx.record, ctx.policy, ctx.now):
+            return "github_failures remains"
+        if _asserted(ctx, "upstream_repository_unread"):
+            return lc.UPSTREAM_UNAVAILABLE, counter
+        return lc.BASE_BRANCH_UNAVAILABLE, counter
+    if _asserted(ctx, "provisioning_failed_temporarily"):
+        kind = lc.PROVISIONING_EXHAUSTED
+    elif _asserted(ctx, "development_pr_due"):
+        if ctx.state == "development.fix_needed" and remains("task_total", ctx) is False:
+            return "task_total is exhausted first"
+        kind = lc.DEVELOPMENT_PR_NOT_OPENED
+    elif ctx.state == lc.SUBMISSION_PREPARING and lc.submission_step(ctx.record) in CALL_FAILURES:
+        kind = CALL_FAILURES[lc.submission_step(ctx.record)]
+    else:
+        return "no failed call or read of the step is established"
+    left = remains(counter, ctx)
+    if left is None:
+        return f"the count of {counter} is not known"
+    if left:
+        return f"{counter} remains"
+    return kind, counter
+
+
+@_record(lc.GITHUB_FAILURES_EXHAUSTED, "github_failures_exhausted_for_step")
+def _github_failures_exhausted(ctx: Context) -> str | None:
+    found = github_exhaustion(ctx)
+    if isinstance(found, str):
+        return found
+    listed = _pending_kinds(ctx, "exhaust_github_failures")
+    return None if found[0] in listed else f"{found[0]} is not a failure of {ctx.state}"
+
+
+def _pending_kinds(ctx: Context, verb: str) -> tuple[str, ...]:
+    """The pending actions the row ``verb`` of the state lists."""
+    try:
+        sets = lc.find_edge(ctx.state, verb).transition.effects.sets
+    except KeyError:
+        return ()
+    return tuple(kind for entry in sets if entry.startswith("pending_human_action=")
+                 for kind in entry.partition("=")[2].split("|"))
 
 
 @_record(lc.UPSTREAM_READ_WAIT, "upstream_read_wait")
 def _upstream_read_wait(ctx: Context) -> str | None:
-    # Failed reads name the counter `source_reads`; `require_renamed_upstream`
+    # Failed reads name the counter `github_failures` with a pending action of
+    # the upstream (the guard beside this one); `require_renamed_upstream`
     # is the only row that records `upstream_unavailable` without a counter.
     pending = ctx.record.get("pending_human_action") or {}
-    if pending.get("counter") == "source_reads" or (
-            pending.get("kind") == lc.UPSTREAM_UNAVAILABLE and pending.get("counter") is None):
+    if pending.get("kind") in lc.UPSTREAM_READ_KINDS and pending.get("counter") in (
+            "github_failures", None):
         return None
     return ("the wait was entered neither because reads kept failing nor because GitHub named "
             "the repository otherwise")
@@ -834,11 +873,13 @@ def _rename_caused_wait(ctx: Context) -> str | None:
 
 
 def recovery_exhaustion(ctx: Context) -> tuple[str, str] | str:
-    """The pending action and counter of ``exhaust_recovery`` for the failure
+    """The pending action and counter of ``exhaust_failed_tasks`` for the failure
     the caller asserts, or why the row does not apply: exactly one failure is
     asserted, the task it concerns is held, and one of
     the budgets that recover it is exhausted (``task_total`` is named before
-    ``task_recovery``, so the resume starts the budget of the generation)."""
+    ``failed_tasks``, so the resume starts the budget of the generation).
+    ``failed_tasks`` is exhausted when this failure, once counted, reaches
+    its limit (``task_retry_left``)."""
     failures = [fact for fact in lc.RECOVERY_FAILURES if _asserted(ctx, fact)]
     if len(failures) != 1:
         return "the failure whose recovery is exhausted is not established"
@@ -847,7 +888,7 @@ def recovery_exhaustion(ctx: Context) -> tuple[str, str] | str:
         return "no task is requested"
     unknown = None
     for name in budgets:
-        left = remains(name, ctx)
+        left = task_retry_left(ctx) if name == "failed_tasks" else remains(name, ctx)
         if left is False:
             return kind, name
         if left is None:
@@ -883,10 +924,7 @@ def _not_pipeline_failure(ctx: Context) -> str | None:
 def _provisioning_needs_intervention(ctx: Context) -> str | None:
     if _asserted(ctx, "provisioning_blocked"):
         return None
-    if _asserted(ctx, "provisioning_failed_temporarily") \
-            and remains("fork_provisioning", ctx) is False:
-        return None
-    return "provisioning is not blocked and fork_provisioning remains"
+    return "provisioning is not blocked"
 
 
 @_record(lc.DEVELOPMENT_PROPOSAL_REJECTED, "development_proposal_rejected")
@@ -894,7 +932,7 @@ def _development_proposal_rejected(ctx: Context) -> str | None:
     if _asserted(ctx, "proposal_rejected_or_blocked"):
         return None
     if _asserted(ctx, "failure_not_caused_by_patch") and (
-            remains("flaky_reruns", ctx) is False or carried_feedback(ctx.record)):
+            remains("test_reruns", ctx) is False or carried_feedback(ctx.record)):
         return None
     return "the proposal is not rejected and the worker is not blocked"
 
@@ -907,7 +945,6 @@ for _guard, _name in (
     (lc.PIPELINE_CHANGED, "pipeline_changed_since_pause"),
     ("intake label removed", "intake_label_removed"),
     ("the tracking issue is deleted", "tracking_issue_deleted"),
-    (lc.DEVELOPMENT_PR_DUE, "development_pr_due"),
     (lc.DEVELOPMENT_PR_READ_BACK, "development_pr_read_back"),
     (lc.FORK_READ_BACK, "fork_and_ref_read_back"),
     (lc.PROVISIONING_FAILED_TEMPORARILY, "provisioning_failed_temporarily"),
@@ -916,7 +953,6 @@ for _guard, _name in (
     (lc.PIPELINE_FAILURE, "pipeline_failure"),
     (lc.PIPELINE_FAILURE_CLEARED, "pipeline_failure_cleared"),
     (lc.PLAN_REJECTED, "plan_rejected"),
-    ("the Result has no usable plan", "no_usable_plan"),
     (lc._ADMISSION, "development_admitted"),
     (lc.PATCH_SCOPE_COMPLETE, "patch_scope_complete"),
     ("verified plan decision park", "plan_decision_park"),
@@ -956,6 +992,7 @@ for _guard, _name in (
      "upstream_pr_at_clean_head"),
     ("a compatible human author", "upstream_pr_human_author"),
     ("an executed blocking failure on the upstream PR head", "upstream_ci_failed"),
+    ("every required CI job executed and passed on the upstream PR head", "upstream_ci_passed"),
     ("not yet recorded for this head and CI run", "upstream_failure_not_recorded"),
     ("the upstream PR head changed and the pipeline did not publish the change",
      "upstream_head_changed_externally"),
@@ -995,7 +1032,8 @@ _register("for pr_closed_unmerged, the upstream PR is observed open again or mer
 
 # Facts read by a record predicate in addition to the fact predicates above.
 EXTRA_FACTS = frozenset({"upstream_pr_not_open", "provisioning_blocked",
-                         "upstream_repository_unread", "series_requirements_unmet"})
+                         "upstream_repository_unread", "series_requirements_unmet",
+                         "development_pr_due"})
 FACT_NAMES = frozenset(p.name for p in PREDICATES.values() if p.kind == "fact") | EXTRA_FACTS
 # Facts that state the opposite of each other; a caller that asserts both has
 # established neither.
@@ -1044,9 +1082,9 @@ PIPELINE_VERBS: dict[str, str] = {
     "return_for_feedback": "observe_ci",
     "record_pr_mismatch": "observe_ci",
     # A required job that was cancelled or lost its runner: a rerun
-    # within `interrupted_reruns`, and the wait once it is spent.
+    # within `test_reruns`, and the wait once it is spent.
     "rerun_interrupted_ci": "observe_ci",
-    "exhaust_interrupted_reruns": "observe_ci",
+    "exhaust_test_reruns": "observe_ci",
     # CI on the exact head that is complete and establishes no verdict.
     "require_head_ci": "observe_ci",
     # The Result of a patch task: pushed and accepted, pushed and rejected by
@@ -1060,9 +1098,9 @@ PIPELINE_VERBS: dict[str, str] = {
     # worker run reran the failed jobs on the exact head and read the new
     # attempt back (or found nothing to rerun).
     "request_ci_rerun": "reconcile",
-    # The exhaustion of the recovery of a task whose run ended without a
-    # usable Result: the wait for a human.
-    "exhaust_recovery": "controller",
+    # The wait for a human once `failed_tasks` is spent: where a task is
+    # due, and for a task whose run ended without a usable Result.
+    "exhaust_failed_tasks": "controller",
     # A worker Result that matches no request of the record, in any state.
     "record_late_effect": "reconcile",
     # Task allocation, by the table's rows, and the exhaustion of its budgets
@@ -1074,7 +1112,6 @@ PIPELINE_VERBS: dict[str, str] = {
     "request_upstream_revision": "controller",
     "request_review_revision": "controller",
     "exhaust_task_total": "controller",
-    "exhaust_repair_attempts": "controller",
     # A task whose run ended without a usable Result (taken by
     # `controller.terminal_task` for the reconciler and for an allocation
     # that names a spent task), and a planning run Result without a
@@ -1085,7 +1122,6 @@ PIPELINE_VERBS: dict[str, str] = {
     # launched the controller): nothing is charged.
     "reallocate_after_pipeline_failure": "controller",
     "reject_plan": "reconcile",
-    "exhaust_planning_recovery": "reconcile",
     # The verified plan decides: development on a new fork or on the
     # recorded one, a park, or a close.
     "admit_development": "reconcile",
@@ -1119,12 +1155,13 @@ PIPELINE_VERBS: dict[str, str] = {
     "withdraw_request": "controller",
     "withdraw_deleted_issue": "controller",
     # The upstream base branch, read where a task or provisioning is due: a
-    # failed read within `source_reads`, and the human wait once the
-    # upstream answers that the branch is missing or the budget is spent.
+    # failed read within `github_failures`, and the human wait once the
+    # upstream answers that the branch is missing. The wait once
+    # `github_failures` is spent, for failed reads and for the failed calls
+    # of an effect the controller makes itself.
     "record_source_unavailable": "controller",
     "require_base_branch": "controller",
-    "exhaust_source_reads": "controller",
-    "require_upstream_access": "controller",
+    "exhaust_github_failures": "controller",
     "require_renamed_upstream": "controller",
     # A base branch the upstream renamed while the upstream PR is open: the
     # record follows the rename the verified PR shows.
@@ -1136,16 +1173,13 @@ PIPELINE_VERBS: dict[str, str] = {
     "resume_upstream_read": "controller",
     # The fork and the development branch, which the controller creates
     # itself before planning: the outcome of its pass, the retries within
-    # `fork_provisioning`, and the wait once that budget is exhausted or the
-    # failure is definite.
+    # `github_failures`, and the wait once the failure is definite.
     "provision_fork": "controller",
     "record_provisioning_failure": "controller",
     "require_provisioning_intervention": "controller",
     # The development PR of a published head, which the controller opens
-    # itself (``effects``): the row taken on its read-back, and the wait once
-    # `github_calls` is exhausted.
+    # itself (``effects``): the row taken on its read-back.
     "open_development_pr": "controller",
-    "exhaust_development_pr_launches": "controller",
     # The submission rewrite task: its allocation and the exhaustion of
     # `task_total` where it is due, its Results, which the trusted checks
     # decide, and a rewrite whose artifact expired.
@@ -1155,13 +1189,10 @@ PIPELINE_VERBS: dict[str, str] = {
     "expire_submission_rewrite": "controller",
     # The handoff effects the controller makes itself (``effects``): the
     # upstream branch and the submission package, each taken on its
-    # read-back, and the waits once `github_calls` is exhausted or a human
-    # is needed.
+    # read-back, and the wait once a human is needed.
     "confirm_clean_head": "controller",
-    "exhaust_upstream_branch_retries": "controller",
     "require_branch_intervention": "controller",
     "confirm_submission_package": "controller",
-    "exhaust_comment_retries": "controller",
     # CI on the clean head, and the locked wait for the upstream PR, by
     # observation.
     "accept_clean_head_ci": "observe_ci",
@@ -1173,6 +1204,7 @@ PIPELINE_VERBS: dict[str, str] = {
     # (its head change and review comments are the verbs above); the Result
     # of a revision task.
     "record_upstream_ci_failure": "observe_ci",
+    "record_upstream_ci_pass": "observe_ci",
     "record_merge": "observe_ci",
     "record_pr_closed_unmerged": "observe_ci",
     "record_pushed_revision": "reconcile",
@@ -1465,8 +1497,7 @@ REASON_VALUES = frozenset({"parked_reason", "paused_reason"})
 
 _EMPTY: dict[str, Any] = {
     "pending_feedback_evidence_ids": [], "scope_coverage_complete": False, "paused": False,
-    "budget.clusters": {}, "budget.no_progress_streak": 0, "budget.fork_provisioning": 0,
-    "budget.github_calls": 0,
+    lc.FAILED_TASKS: 0, lc.GITHUB_FAILURES: lc.fresh_github_failures(),
 }
 
 
@@ -1516,10 +1547,7 @@ def reset_generation(record: dict) -> dict:
         "last_ci_evidence_id": None, "merge": None, "retirement": None,
         "release_acceptance": None, "pending_human_action": None,
     })
-    rec["budget"] = {"policy_id": record["budget"]["policy_id"], "attempts_used": 0,
-                     "no_progress_streak": 0, "clusters": {}, "planning_attempts": 0,
-                     "reruns": {"head_sha": None, "flaky": 0, "interrupted": 0},
-                     "spent_estimate_usd_cents": 0}
+    rec["budget"] = lc.fresh_budget(record["budget"]["policy_id"])
     return rec
 
 
@@ -1527,22 +1555,12 @@ def _restart_counter(rec: dict, name: str) -> None:
     budget = rec["budget"] = dict(rec["budget"])
     if name == "task_total":
         budget["attempts_used"] = 0
-    elif name == "no_progress":
-        budget["no_progress_streak"] = 0
-    elif name == "planning_attempts":
-        budget["planning_attempts"] = 0
-    elif name == "fork_provisioning":
-        budget["fork_provisioning"] = 0
-    elif name == "github_calls":
-        budget["github_calls"] = 0
-    elif name == "repair_attempts_cluster":
-        budget["clusters"] = {}
-    elif name == "source_reads":
-        budget["source_unavailable"] = 0
-        for key in SOURCE_READ_FIELDS:
-            budget.pop(key, None)
-    elif name in RERUN_COUNTERS:
-        budget["reruns"] = dict(head_reruns(rec), **{RERUN_COUNTERS[name]: 0})
+    elif name == "failed_tasks":
+        budget["failed_tasks"] = 0
+    elif name == "test_reruns":
+        budget["reruns"] = fresh_reruns(rec)
+    elif name == "github_failures":
+        budget["github_failures"] = lc.fresh_github_failures()
 
 
 def _charge(rec: dict, name: str, ctx: Context) -> bool:
@@ -1551,37 +1569,19 @@ def _charge(rec: dict, name: str, ctx: Context) -> bool:
     budget = rec["budget"] = dict(rec["budget"])
     if name == "task_total":
         budget["attempts_used"] = int(budget.get("attempts_used", 0)) + 1
-    elif name == "no_progress":
-        budget["no_progress_streak"] = int(budget.get("no_progress_streak", 0)) + 1
-    elif name == "planning_attempts":
-        budget["planning_attempts"] = int(budget.get("planning_attempts", 0)) + 1
-    elif name == "fork_provisioning":
-        budget["fork_provisioning"] = int(budget.get("fork_provisioning", 0)) + 1
-    elif name == "repair_attempts_cluster":
-        if not ctx.cluster:
-            raise TransitionError("charging repair_attempts_cluster needs the failing CI job")
-        clusters = budget["clusters"] = dict(budget.get("clusters") or {})
-        clusters[ctx.cluster] = int(clusters.get(ctx.cluster, 0)) + 1
-    elif name == "task_recovery":
-        before = int((ctx.record.get("active_task") or {}).get("attempt", 1))
-        rec["active_task"] = dict(rec["active_task"], attempt=before + 1)
-    elif name == "source_reads":
-        # The first failed read of a run starts its clock. The time of the
-        # last counted read spaces the next one, and the reads that could
-        # not read the repository itself are counted apart, so that the
-        # exhaustion names the cause of most of the run.
-        if not int(budget.get("source_unavailable", 0)) or not budget.get("source_unavailable_since"):
-            budget["source_unavailable_since"] = ctx.now
-            budget.pop("source_unavailable_repository", None)
-        budget["source_unavailable"] = int(budget.get("source_unavailable", 0)) + 1
-        budget["source_unavailable_at"] = ctx.now
-        if _asserted(ctx, "upstream_repository_unread"):
-            budget["source_unavailable_repository"] = \
-                int(budget.get("source_unavailable_repository", 0)) + 1
-    elif name in RERUN_COUNTERS:
-        # Counted for the current head: counts of another head start again.
-        reruns, key = head_reruns(rec), RERUN_COUNTERS[name]
-        budget["reruns"] = dict(reruns, **{key: int(reruns[key]) + 1})
+    elif name == "failed_tasks":
+        budget["failed_tasks"] = int(budget.get("failed_tasks", 0)) + 1
+    elif name == "github_failures":
+        # A failed read of the upstream is counted as one, and the reads that
+        # could not read the repository itself apart, so that the exhaustion
+        # names the cause of most of the run.
+        budget["github_failures"] = count_github_failure(
+            rec, ctx.now, read=_asserted(ctx, "base_branch_unread"),
+            repository=_asserted(ctx, "upstream_repository_unread"))
+    elif name == "test_reruns":
+        # Counted for the current head: the count of another head starts again.
+        reruns = head_reruns(rec)
+        budget["reruns"] = dict(reruns, count=int(reruns["count"]) + 1)
     else:
         return False
     return True
@@ -1623,13 +1623,6 @@ def _apply_effects(ctx: Context, verb: str, t: lc.Transition, target: str,
         rec["revision"] = before["revision"] + 1
     if restarted:
         _restart_counter(rec, restarted["counter"])
-        repair = ("repair_attempts_cluster", "no_progress")
-        if restarted["counter"] in repair:
-            # Both repair budgets can be spent at once and the wait names
-            # one: a resume starts both again.
-            for other in repair:
-                if other in e.restarts:
-                    _restart_counter(rec, other)
 
     carried = carried_feedback(before)
     for name in e.clears:
@@ -1648,7 +1641,11 @@ def _apply_effects(ctx: Context, verb: str, t: lc.Transition, target: str,
     pending_kind = None
     counter: Any = None
     counter_declared = False
-    exhaustion = recovery_exhaustion(ctx) if lc.RECOVERY_EXHAUSTED in t.guard else None
+    exhaustion = None
+    if lc.RECOVERY_EXHAUSTED in t.guard:
+        exhaustion = recovery_exhaustion(ctx)
+    elif lc.GITHUB_FAILURES_EXHAUSTED in t.guard:
+        exhaustion = github_exhaustion(ctx)
     for entry in e.sets:
         name, literal, value = entry.partition("=")
         if name == "pending_human_action":
@@ -1711,6 +1708,10 @@ def _apply_effects(ctx: Context, verb: str, t: lc.Transition, target: str,
         rec["budget"] = dict(rec["budget"], reruns=fresh_reruns(rec))
 
     charged_elsewhere = tuple(name for name in t.charges if not _charge(rec, name, ctx))
+    if e.task == "reallocate" and "failed_tasks" in t.charges:
+        # The fresh task of a failed one is its next attempt.
+        attempt = int((before.get("active_task") or {}).get("attempt", 1))
+        rec["active_task"] = dict(rec["active_task"], attempt=attempt + 1)
     rec["phase"], rec["activity"] = target.split(".", 1)
     return rec, charged_elsewhere, restarted
 
@@ -1734,6 +1735,9 @@ def _apply_transition(evaluation: _Evaluation, record: dict, *, now: str,
         info["charged"] = list(t.charges)
     if evaluation.restarted:
         info["restarted"] = evaluation.restarted
+    if lc.GITHUB_FAILURES_EXHAUSTED in t.guard:
+        # What kept failing, which one verb records for every step.
+        info["pending_human_action"] = rec["pending_human_action"]["kind"]
     if actor:
         info["actor"] = {"id": actor["id"], "login": actor["login"]}
     info.update(details or {})
@@ -1938,11 +1942,81 @@ RECORD_DEFAULTS: dict[str, Any] = {
 OPTIONAL_RECORD_FIELDS = ("paused_at_commit", "ci_rerun", "ci_bootstrap_head",
                           "clean_head_ci_dispatch", "clean_head_ci_evidence_id")
 # The counts of `budget` a record may lack; `reruns` starts for the recorded
-# head (``fresh_reruns``), as the engine reads absent rerun counts.
+# head (``fresh_reruns``), as the engine reads absent rerun counts, and
+# `failed_tasks` and `github_failures` are merged from the counters they
+# replaced (``merged_budget``).
 BUDGET_DEFAULTS: dict[str, Any] = {
-    "no_progress_streak": 0, "clusters": {}, "planning_attempts": 0,
     "spent_estimate_usd_cents": 0,
 }
+# The counters of `budget` that `failed_tasks` replaced: the count of tasks
+# in a row without an accepted patch, the planning runs without a usable
+# plan, and the repair tasks of each failing CI job. The attempts of the
+# requested task after its first were the fourth (``active_task.attempt``).
+MERGED_STREAK_FIELDS = ("no_progress_streak", "planning_attempts", "clusters")
+# The counts of failed reads of the upstream that `github_failures` replaced,
+# and the field of `budget.github_failures` each becomes.
+MERGED_READ_FIELDS = {"source_unavailable": "count", "source_unavailable_since": "since",
+                      "source_unavailable_at": "at",
+                      "source_unavailable_repository": "repository"}
+# The counts of failed calls that `github_failures` replaced. They are
+# dropped: the step counts its failures again from zero.
+MERGED_CALL_FIELDS = ("fork_provisioning", "github_calls")
+# The two rerun counts of a head that `budget.reruns.count` replaced.
+MERGED_RERUN_FIELDS = ("flaky", "interrupted")
+
+
+def merged_budget(record: dict) -> tuple[dict, list[str], list[str]]:
+    """``record["budget"]`` with the counters four counters replaced merged
+    into them, and the names added and removed.
+
+    * `failed_tasks` is the largest of the streaks it replaced: the tasks
+      without an accepted patch, the planning runs without a usable plan,
+      the repair tasks of any one failing CI job, and the attempts of the
+      requested task after its first.
+    * `reruns.count` is the sum of the two rerun counts of the recorded
+      head.
+    * `github_failures` is the count of failed reads of the upstream, with
+      the times of its first and last. The counts of failed calls are
+      dropped."""
+    budget = dict(record["budget"])
+    added: list[str] = []
+    removed: list[str] = []
+    if "failed_tasks" not in budget:
+        clusters = budget.get("clusters") or {}
+        attempt = int((record.get("active_task") or {}).get("attempt") or 1)
+        budget["failed_tasks"] = max(
+            int(budget.get("no_progress_streak") or 0), int(budget.get("planning_attempts") or 0),
+            max((int(v) for v in clusters.values()), default=0), attempt - 1, 0)
+        added.append("budget.failed_tasks")
+    for name in MERGED_STREAK_FIELDS:
+        if name in budget:
+            del budget[name]
+            removed.append(f"budget.{name}")
+    if "github_failures" not in budget:
+        counted = lc.fresh_github_failures()
+        for old, current in MERGED_READ_FIELDS.items():
+            if budget.get(old):
+                counted[current] = budget[old]
+        counted["reads"] = counted["count"] = int(counted["count"])
+        counted["repository"] = min(int(counted["repository"]), counted["count"])
+        if not counted["count"]:
+            counted = lc.fresh_github_failures()
+        budget["github_failures"] = counted
+        added.append("budget.github_failures")
+    for name in (*MERGED_READ_FIELDS, *MERGED_CALL_FIELDS):
+        if name in budget:
+            del budget[name]
+            removed.append(f"budget.{name}")
+    reruns = budget.get("reruns")
+    if isinstance(reruns, dict) and (set(MERGED_RERUN_FIELDS) & set(reruns)
+                                     or "count" not in reruns):
+        budget["reruns"] = {
+            "head_sha": reruns.get("head_sha"),
+            "count": int(reruns.get("count") or 0)
+            + sum(int(reruns.get(name) or 0) for name in MERGED_RERUN_FIELDS)}
+        removed.extend(f"budget.reruns.{name}" for name in MERGED_RERUN_FIELDS if name in reruns)
+        added.append("budget.reruns.count")
+    return budget, added, removed
 # The fields of a requested task a record may lack: a task recorded without a
 # generation is carried as generation 0 by the field migration, as its first
 # attempt, and with no reason or feedback.
@@ -2027,15 +2101,19 @@ RETIRED_PENDING_KINDS = {"patch_review_unavailable": "task_failed",
                          # for a development PR that could not be opened.
                          "development_pr_launch_exhausted": lc.DEVELOPMENT_PR_NOT_OPENED}
 # A counter a wait may name that no longer exists, and the one its resume
-# starts again instead: the resume of a failed task starts `task_recovery`.
-RETIRED_COUNTERS = {"dispatch_recovery": "task_recovery",
-                    "publish_recovery": "task_recovery",
-                    # The counters of the launches and attempts of the remote
-                    # operations, which one counter of failed GitHub calls
-                    # replaced.
-                    "operation_launch": "github_calls",
-                    "upstream_branch": "github_calls",
-                    "submission_comment": "github_calls"}
+# starts again instead.
+RETIRED_COUNTERS = {
+    # The counters of tasks that failed, each for one kind of failure.
+    "dispatch_recovery": "failed_tasks", "publish_recovery": "failed_tasks",
+    "task_recovery": "failed_tasks", "planning_attempts": "failed_tasks",
+    "no_progress": "failed_tasks", "repair_attempts_cluster": "failed_tasks",
+    # The two counters of test reruns on one head.
+    "flaky_reruns": "test_reruns", "interrupted_reruns": "test_reruns",
+    # The counters of failed reads and calls, and of the launches and
+    # attempts of the remote operations before them.
+    "source_reads": "github_failures", "fork_provisioning": "github_failures",
+    "github_calls": "github_failures", "operation_launch": "github_failures",
+    "upstream_branch": "github_failures", "submission_comment": "github_failures"}
 # The count of failed reviews in succession, a field of `budget` removed
 # whatever its value.
 RETIRED_BUDGET_FIELD = "review_rejections"
@@ -2117,7 +2195,11 @@ def with_defaults(record: dict) -> tuple[dict, list[str], list[str]]:
         if "reruns" not in budget:
             budget["reruns"] = fresh_reruns(new)
             added.append("budget.reruns")
-        elif isinstance(budget["reruns"], dict) and RETIRED_RERUN_FIELD in budget["reruns"]:
+        merged, merged_added, merged_removed = merged_budget(dict(new, budget=budget))
+        budget = new["budget"] = merged
+        added.extend(merged_added)
+        removed.extend(merged_removed)
+        if isinstance(budget["reruns"], dict) and RETIRED_RERUN_FIELD in budget["reruns"]:
             # The fence of the CI run a `request_ci_rerun` answered, from
             # before the trusted rerun: the recorded rerun (`ci_rerun`) replaces
             # it (``ci_rerun.awaited``).
@@ -2252,20 +2334,20 @@ def with_current_names(record: dict, migration: str | None = None) -> tuple[dict
 # fork publisher with the net delta from `expected_head`, so no rewrite whose
 # series touches a file already on the branch could pass both. Each side
 # rejected such a proposal with one of these reasons, as `reject_patch_proposal`,
-# which charged `no_progress`. One contract (the net delta) replaced both, and
+# which charged `failed_tasks`. One contract (the net delta) replaced both, and
 # the record migration refunds the charges of these rejections.
 CONTRADICTED_REJECTIONS = ("mbox paths do not match proposal changed_files",
                            "proposal claims files ")
 # The publisher still rejects a claim that differs from the delta with the
 # second reason, and under the one contract that is a genuine mistake of the
-# worker, which `no_progress` must limit. Only a rejection recorded before this
+# worker, which `failed_tasks` must limit. Only a rejection recorded before this
 # time is the contradiction's: the time is a few hours after the change that
 # ended it ships, so that a worker run that began under the earlier code and is
 # folded after the deploy is still covered. Never move it.
 CONTRADICTION_CUTOFF = "2026-11-25T14:00:00+00:00"
 REPAIR_PARK_PREFIX = "repair budgets exhausted"
 # The budgets whose exhaustion once parked a development record.
-REPAIR_PARK_BUDGETS = ("no_progress", "task_total", "repair_attempts_cluster")
+REPAIR_PARK_BUDGETS = ("failed_tasks", "task_total")
 
 
 def before_cutoff(at: Any) -> bool:
@@ -2278,18 +2360,24 @@ def before_cutoff(at: Any) -> bool:
 
 def contradicted_rejection(event: dict) -> bool:
     """Whether a committed event is a `reject_patch_proposal` recorded before
-    ``CONTRADICTION_CUTOFF`` that charged `no_progress` for one of
+    ``CONTRADICTION_CUTOFF`` that charged `failed_tasks` for one of
     ``CONTRADICTED_REJECTIONS``."""
     details = event.get("details") if isinstance(event, dict) else None
     if not isinstance(details, dict) or event.get("kind") != "reject_patch_proposal":
         return False
     reason = details.get("reason")
     return isinstance(reason, str) and reason.startswith(CONTRADICTED_REJECTIONS) \
-        and "no_progress" in (details.get("charged") or []) and before_cutoff(event.get("at"))
+        and _charged_no_progress(event) and before_cutoff(event.get("at"))
+
+
+# The names under which an event recorded a charge of `failed_tasks`: its own,
+# and the counters it replaced.
+STREAK_CHARGES = frozenset({"failed_tasks", "no_progress"})
+RECOVERY_CHARGES = frozenset({"failed_tasks", "task_recovery"})
 
 
 def _charged_no_progress(event: dict) -> bool:
-    return "no_progress" in ((event.get("details") or {}).get("charged") or [])
+    return bool(STREAK_CHARGES & set((event.get("details") or {}).get("charged") or []))
 
 
 def refund_contradicted(record: dict, events: list[dict], refunded_before: set[int], *,
@@ -2300,9 +2388,9 @@ def refund_contradicted(record: dict, events: list[dict], refunded_before: set[i
     nothing is returned.
 
     A charge is returned only while it still counts: the count of
-    `no_progress` is the number of its charges since it last started again,
+    `failed_tasks` is the number of its charges since it last started again,
     so only the contradicted rejections among the newest
-    `budget.no_progress_streak` charges that were not refunded are refunded,
+    `budget.failed_tasks` charges that were not refunded are refunded,
     and no count goes below zero. A record parked, or waiting in
     `development.waiting_human`,
     for exhausted repair budgets after a development patch whose budgets all
@@ -2313,7 +2401,7 @@ def refund_contradicted(record: dict, events: list[dict], refunded_before: set[i
     budget = record.get("budget")
     if not isinstance(budget, dict):
         return None
-    streak = int(budget.get("no_progress_streak", 0))
+    streak = int(budget.get("failed_tasks", 0))
     charging = [e for e in events if e["sequence"] not in refunded_before
                 and _charged_no_progress(e)]
     counted = {e["sequence"] for e in charging[len(charging) - streak:]} if streak else set()
@@ -2323,10 +2411,10 @@ def refund_contradicted(record: dict, events: list[dict], refunded_before: set[i
     returned = {}
     if refunded:
         new["budget"] = dict(new["budget"])
-        before = int(new["budget"].get("no_progress_streak", 0))
-        new["budget"]["no_progress_streak"] = max(0, before - len(refunded))
-        returned["no_progress"] = before - new["budget"]["no_progress_streak"]
-    if not returned.get("no_progress"):
+        before = int(new["budget"].get("failed_tasks", 0))
+        new["budget"]["failed_tasks"] = max(0, before - len(refunded))
+        returned["failed_tasks"] = before - new["budget"]["failed_tasks"]
+    if not returned.get("failed_tasks"):
         return None
     unparked = False
     reason = new.get("parked_reason")
@@ -2350,8 +2438,8 @@ def refund_contradicted(record: dict, events: list[dict], refunded_before: set[i
 # task file (`task_file`) held no frozen tracking-issue description, so no plan
 # could pass it and every planner run failed in `safe_outputs` after its agent
 # succeeded. The failed run is a task whose run ended without a usable Result,
-# which the table charges to `task_recovery` and `task_total`
-# (`allocate_task_retry`) and, once spent, to a human wait (`exhaust_recovery`,
+# which the table charges to `failed_tasks` and `task_total`
+# (`allocate_task_retry`) and, once spent, to a human wait (`exhaust_failed_tasks`,
 # `exhaust_task_total`). Every one of those charges of a planning task, recorded
 # in the window below, was caused by the pipeline, not the task, and the record
 # migration (`refund_plan_gate`) returns them. The window opens when the
@@ -2394,7 +2482,7 @@ def plan_gate_charge(event: dict, generation: Any) -> bool:
 def plan_gate_exhaustion(event: dict) -> bool:
     """Whether a committed event is the exhaustion of a planning task recorded
     in the window, which waits for a human."""
-    return _planning_event(event, ("exhaust_recovery", "exhaust_task_total")) \
+    return _planning_event(event, ("exhaust_recovery", "exhaust_failed_tasks", "exhaust_task_total")) \
         and event["details"].get("to_state") == "planning.waiting_human"
 
 
@@ -2416,9 +2504,9 @@ def refund_plan_gate(record: dict, events: list[dict], refunded_before: set[int]
     Each `allocate_task_retry` of a planning task of the record's generation
     recorded in the window (``PLAN_GATE_WINDOW_START`` to
     ``PLAN_GATE_CUTOFF``) that is not refunded returns the `task_total` it
-    charged from `budget.attempts_used` and the `task_recovery` it charged from
+    charged from `budget.attempts_used` and the `failed_tasks` it charged from
     the attempt of the task in flight, only while the charge still counts (no
-    counter below its start: a charge before a resume, or for `task_recovery`
+    counter below its start: a charge before a resume, or for `failed_tasks`
     before the allocation of the task, was started again) and never below the
     start of the count. A record that the exhaustion of a planning task of the
     window moved to a human wait (`task_failed` or `task_budget_exhausted`),
@@ -2436,8 +2524,10 @@ def refund_plan_gate(record: dict, events: list[dict], refunded_before: set[int]
                 default=-1)
     total = [e for e in charges if "task_total" in (e["details"].get("charged") or [])
              and e["sequence"] > _restarted(events, "task_total")]
-    recovery = [e for e in charges if "task_recovery" in (e["details"].get("charged") or [])
-                and e["sequence"] > max(fresh, _restarted(events, "task_recovery"))]
+    recovery = [e for e in charges
+                if RECOVERY_CHARGES & set(e["details"].get("charged") or [])
+                and e["sequence"] > max(fresh, _restarted(events, "task_recovery"),
+                                        _restarted(events, "failed_tasks"))]
     new = copy.deepcopy(record)
     returned: dict[str, int] = {}
     new_budget = new["budget"] = dict(new["budget"])
@@ -2450,7 +2540,9 @@ def refund_plan_gate(record: dict, events: list[dict], refunded_before: set[int]
         attempt = int(task.get("attempt", 1))
         if attempt > 1:
             new["active_task"] = dict(task, attempt=max(1, attempt - len(recovery)))
-            returned["task_recovery"] = attempt - new["active_task"]["attempt"]
+            returned["failed_tasks"] = attempt - new["active_task"]["attempt"]
+            new_budget["failed_tasks"] = max(
+                0, int(new_budget.get("failed_tasks", 0)) - returned["failed_tasks"])
     refunded = sorted({e["sequence"] for e in (*total, *recovery)})
     last = next((e for e in reversed(events)
                  if (e.get("cause") or {}).get("type") != "migration"), None)
@@ -2474,7 +2566,7 @@ def refund_plan_gate(record: dict, events: list[dict], refunded_before: set[int]
 # A worker that needs a decision only a human can take returns the outcome
 # `needs_clarification`, with its question in `diagnosis`. The worker gate
 # classified it as a blocked outcome and the pipeline folded it as
-# `reject_patch_proposal`, which charged `no_progress` and moved to
+# `reject_patch_proposal`, which charged `failed_tasks` and moved to
 # `development.fix_needed`: the human never saw the question, and the repair
 # tasks that followed could not change anything, so the next rejections spent
 # the budget and stopped the contribution. The row
@@ -2487,17 +2579,17 @@ def refund_plan_gate(record: dict, events: list[dict], refunded_before: set[int]
 CLARIFICATION_REASON = "Outcome needs_clarification"
 CLARIFICATION_CUTOFF = "2026-12-01T16:00:00+00:00"
 # The events that start the streak of a contribution without progress again:
-# an accepted pushed patch, and a resume of the repair that restarts `no_progress`.
+# an accepted pushed patch, and a resume of the repair that restarts `failed_tasks`.
 PROGRESS_KINDS = ("record_pushed_patch", "record_pushed_revision",
                   "resume_development", "resume_upstream_revision")
-# The waits the exhaustion of `no_progress` leaves, besides the park.
+# The waits the exhaustion of `failed_tasks` leaves, besides the park.
 CLARIFICATION_WAITS = ("repair_budget_exhausted",)
 _CLARIFICATION_PREFIX = re.compile(r"^Outcome needs_clarification[^:]*:\s*")
 
 
 def clarification_rejection(event: dict) -> bool:
     """Whether a committed event is a `reject_patch_proposal` recorded before
-    ``CLARIFICATION_CUTOFF`` that charged `no_progress` for a worker's
+    ``CLARIFICATION_CUTOFF`` that charged `failed_tasks` for a worker's
     `needs_clarification` outcome."""
     details = event.get("details") if isinstance(event, dict) else None
     if not isinstance(details, dict) or event.get("kind") != "reject_patch_proposal":
@@ -2513,7 +2605,7 @@ def clarification_rejection(event: dict) -> bool:
 
 
 def clarification_streak(events: list[dict], refunded_before: set[int]) -> list[dict]:
-    """The `no_progress` charges of the streak the events end with, oldest
+    """The `failed_tasks` charges of the streak the events end with, oldest
     first: every unrefunded `reject_patch_proposal` charge since the last
     event of progress (``PROGRESS_KINDS``). A planning the pipeline once ran
     again on its own (`refresh_on_exhaustion`) started the counter again but
@@ -2545,13 +2637,13 @@ def refund_clarification(record: dict, events: list[dict], refunded_before: set[
     It applies to a record parked for exhausted repair budgets after
     development (or waiting in `development.waiting_human` or
     `upstream_review.waiting_human` for an exhausted repair budget) with no task and no held Result, whose streak of
-    `no_progress` charges (``clarification_streak``) started with a
+    `failed_tasks` charges (``clarification_streak``) started with a
     ``clarification_rejection``: the question was never shown to a person.
 
-    * Every `no_progress` charge of that streak (the rejection and the ones
+    * Every `failed_tasks` charge of that streak (the rejection and the ones
       after it) is returned, as far as it still counts: the count is the
       number of its charges since it last started again, so only the newest
-      `budget.no_progress_streak` unrefunded charges are, and no count goes
+      `budget.failed_tasks` unrefunded charges are, and no count goes
       below zero.
     * A parked record moves to `development.waiting_human` (a waiting one
       stays in its state) with the pending action
@@ -2572,7 +2664,7 @@ def refund_clarification(record: dict, events: list[dict], refunded_before: set[
     chain = clarification_streak(events, refunded_before)
     if not chain or not clarification_rejection(chain[0]):
         return None
-    streak = int(budget.get("no_progress_streak", 0))
+    streak = int(budget.get("failed_tasks", 0))
     charging = [e for e in events if e["sequence"] not in refunded_before
                 and _charged_no_progress(e)]
     counted = {e["sequence"] for e in charging[len(charging) - streak:]} if streak else set()
@@ -2581,9 +2673,9 @@ def refund_clarification(record: dict, events: list[dict], refunded_before: set[
     returned = {}
     still = sum(1 for n in refunded if n in counted)
     new["budget"] = dict(new["budget"])
-    new["budget"]["no_progress_streak"] = max(0, streak - still)
+    new["budget"]["failed_tasks"] = max(0, streak - still)
     if still:
-        returned["no_progress"] = streak - new["budget"]["no_progress_streak"]
+        returned["failed_tasks"] = streak - new["budget"]["failed_tasks"]
     if parked:
         new.update(phase="development", activity="waiting_human", parked_reason=None,
                    previous_phase=None)
@@ -2678,10 +2770,10 @@ BESIDE_ROW: dict[str, tuple[str, ...]] = {
     # The upstream identity and base, bound from trusted API data once.
     "upstream_identity_bound": ("upstream.repository_id", "upstream.base_ref",
                                 "upstream.base_sha"),
-    # A tick that read the upstream starts `source_reads` again: it counts
-    # consecutive ticks only.
-    "upstream_read": ("budget.source_unavailable", "budget.source_unavailable_since",
-                      "budget.source_unavailable_at", "budget.source_unavailable_repository"),
+    # A tick that read the upstream starts `github_failures` again when it
+    # counts failed reads only (``only_reads_counted``): it counts
+    # consecutive failures.
+    "upstream_read": ("budget.github_failures",),
     # A task held in a handoff state, or at a step of `handoff.preparing`,
     # that requests none is dropped.
     "handoff_task_dropped": ("active_task",),
@@ -2689,8 +2781,8 @@ BESIDE_ROW: dict[str, tuple[str, ...]] = {
     "patch_pushed": ("scope_paths",),
     # A call of an effect the controller makes itself failed, or its
     # read-back did not match: no row is taken, and the pass is counted in
-    # `github_calls`.
-    "github_call_failed": ("budget.github_calls",),
+    # `github_failures`.
+    "github_call_failed": ("budget.github_failures",),
     # The rerun of the interrupted jobs that `rerun_interrupted_ci` or
     # `request_ci_rerun` asked for: the attempt each run was read back at,
     # or the rerun cleared when it could not be requested or read back.
@@ -2903,20 +2995,19 @@ handles("observe_ci", "_observe_development", ("record_pr_mismatch", "record_ci_
 handles("observe_ci", "_observe_development",
         ("return_for_feedback", "nominate_for_handoff", "require_head_ci"), D_OBS)
 handles("observe_ci", "_rerun_interrupted", "rerun_interrupted_ci", D_OBS,
-        BUDGET_EXHAUSTED=TAKE("exhaust_interrupted_reruns"))
-handles("observe_ci", "_rerun_interrupted", "exhaust_interrupted_reruns", _ALL_BUG)
+        BUDGET_EXHAUSTED=TAKE("exhaust_test_reruns"))
+handles("observe_ci", "_rerun_interrupted", "exhaust_test_reruns", _ALL_BUG)
 handles("observe_ci", "_observe_gate", ("record_head_change", "return_for_repair"), _OBS_STRICT)
 handles("observe_ci", "_observe_upstream_review",
         ("record_merge", "record_pr_closed_unmerged", "record_head_change",
          "record_upstream_ci_failure"), _OBS_STRICT)
+handles("observe_ci", "_observe_upstream_review", "record_upstream_ci_pass", D_OBS)
 handles("observe_ci", "_observe_release", "record_release_incomplete", _ALL_BUG)
 handles("observe_ci", "_observe_release", ("require_release_intervention", "verify_release"),
         _ALL_BUG, PAUSED=SKIP)
 
 # reconcile: Results, receipts and the recovery of a task.
-handles("reconcile", "_reject_plan", "reject_plan", D_RESULT,
-        BUDGET_EXHAUSTED=TAKE("exhaust_planning_recovery"))
-handles("reconcile", "_reject_plan", "exhaust_planning_recovery", _ALL_BUG)
+handles("reconcile", "_reject_plan", "reject_plan", D_RESULT)
 handles("reconcile", "fold_plan",
         ("close_planning", "park_planning", "admit_development"), D_RESULT)
 handles("reconcile", "fold_submission_rewrite",
@@ -2949,14 +3040,14 @@ handles("controller", "_follow_renamed_base", ("follow_renamed_base", "resume_re
 handles("controller", "_resume_upstream_read", "resume_upstream_read", D_TICK)
 handles("controller", "_replace_rename_wait", "require_base_branch", D_TICK)
 handles("controller", "_source_unavailable",
-        ("record_source_unavailable", "require_base_branch", "exhaust_source_reads",
-         "require_upstream_access", "require_renamed_upstream"), D_TICK)
+        ("record_source_unavailable", "require_base_branch", "exhaust_github_failures",
+         "require_renamed_upstream"), D_TICK)
 handles("controller", "tick", "withdraw_request", D_OBS, FACT_MISSING=SKIP)
 handles("controller", "tick", "withdraw_deleted_issue", D_OBS, FACT_MISSING=SKIP)
 handles("controller", "tick", "record_reminder", D_TICK)
 handles("controller", "tick",
-        ("exhaust_task_total", "exhaust_task_total|exhaust_repair_attempts",
-         "exhaust_repair_attempts"), D_TICK, BUDGET_EXHAUSTED=SKIP)
+        ("exhaust_task_total", "exhaust_task_total|exhaust_failed_tasks",
+         "exhaust_failed_tasks"), D_TICK, BUDGET_EXHAUSTED=SKIP)
 handles("controller", "_due_allocation",
         ("dispatch_planning", "request_repair|request_patch",
          "request_submission_rewrite",
@@ -2966,8 +3057,9 @@ handles("controller", "_due_allocation",
 handles("controller", "tick", "begin_provisioning", D_TICK)
 handles("controller", "_fold_provisioning", "provision_fork", D_TICK)
 handles("controller", "_fold_provisioning", "record_provisioning_failure", D_TICK,
-        BUDGET_EXHAUSTED=TAKE("require_provisioning_intervention"))
-handles("controller", "_fold_provisioning", "require_provisioning_intervention", D_TICK)
+        BUDGET_EXHAUSTED=TAKE("exhaust_github_failures"))
+handles("controller", "_fold_provisioning",
+        ("require_provisioning_intervention", "exhaust_github_failures"), D_TICK)
 handles("controller", "tick",
         ("dispatch_planning", "request_repair", "request_patch",
          "request_submission_rewrite",
@@ -2975,19 +3067,18 @@ handles("controller", "tick",
 # A record that breaks its state is left to the heal of its tick (nothing is
 # decided for its task).
 handles("controller", "terminal_task", "allocate_task_retry", D_TICK,
-        BUDGET_EXHAUSTED=TAKE("exhaust_recovery"), SOURCE_INVALID=SKIP)
+        BUDGET_EXHAUSTED=TAKE("exhaust_failed_tasks"), SOURCE_INVALID=SKIP)
 handles("controller", "terminal_task", "reallocate_after_pipeline_failure", D_TICK,
         SOURCE_INVALID=SKIP)
-handles("controller", "terminal_task", "exhaust_recovery", _ALL_BUG)
+handles("controller", "terminal_task", "exhaust_failed_tasks", _ALL_BUG)
 # The effects the controller makes itself: the row of a read-back, the row
-# of what the effect read instead, and the wait once `github_calls` is
+# of what the effect read instead, and the wait once `github_failures` is
 # exhausted or the rewrite expired. A row the table does not take now (the
 # record changed in this tick) is left for the next pass, which reads again.
 handles("controller", "_take_effect_row",
         ("open_development_pr", "confirm_clean_head", "confirm_submission_package",
          "require_branch_intervention", "expire_submission_rewrite",
-         "exhaust_development_pr_launches", "exhaust_upstream_branch_retries",
-         "exhaust_comment_retries"),
+         "exhaust_github_failures"),
         D_TICK, NOT_APPLICABLE=SKIP, GUARD_UNMET=SKIP, BUDGET_EXHAUSTED=SKIP)
 handles("controller", "_apply_table_command", "command", D_COMMAND)
 

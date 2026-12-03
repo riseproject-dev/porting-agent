@@ -2,7 +2,7 @@
 # SPDX-License-Identifier: MIT
 """The controller launches one planner or worker run per task and recovers a
 task from its own run: the run is named by the task id, a run that never
-starts or ends without a usable Result is retried within `task_recovery`, and
+starts or ends without a usable Result is retried within `failed_tasks`, and
 the runs in flight are capped by `concurrency.coding_workers`."""
 
 from __future__ import annotations
@@ -289,7 +289,7 @@ class RecordMigration(unittest.TestCase):
                                        "pipeline_version": "v", "credit": ["task_total"]}
         new, _added, _removed = engine.with_defaults(rec)
         self.assertEqual(new["pending_human_action"]["kind"], "task_failed")
-        self.assertEqual(new["pending_human_action"]["counter"], "task_recovery")
+        self.assertEqual(new["pending_human_action"]["counter"], "failed_tasks")
         self.assertNotIn("credit", new["pending_human_action"])
         schemas.validate("contribution", new)
 

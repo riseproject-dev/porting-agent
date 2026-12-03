@@ -23,16 +23,11 @@
     "writer_operations_per_fork": 1
   },
   "retries": {
-    "infrastructure_per_head_failure": 2,
-    "flaky_reruns": 1,
-    "patch_attempts_per_cluster": 3,
-    "no_progress_review_after": 2,
-    "max_attempts_per_contribution": 36,
-    "planning_attempts": 3,
-    "task_recovery": 2,
-    "source_unavailable_reads": 3,
-    "source_unavailable_minutes": 60,
-    "fork_provisioning": 3
+    "max_tasks_per_contribution": 36,
+    "failed_tasks": 3,
+    "test_reruns": 2,
+    "github_failures": 3,
+    "source_unavailable_minutes": 60
   },
   "capacity": {
     "usage_url": "https://riseriscvrunnerappqdvknz9s-scheduler.functions.fnc.fr-par.scw.cloud/usage.json",

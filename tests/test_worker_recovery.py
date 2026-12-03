@@ -131,10 +131,10 @@ class TestWorkerBlockedRecovery(unittest.TestCase):
                 policy=policy(read_only=False),
                 worker_run_id=str(100 + attempt),
             )
-        # Each blocked outcome charges `no_progress` only; `task_total` and
+        # Each blocked outcome charges `failed_tasks` only; `task_total` and
         # the clusters are charged when a task is allocated.
-        self.assertEqual(record["budget"]["no_progress_streak"],
-                         before["no_progress_streak"] + 2)
+        self.assertEqual(record["budget"]["failed_tasks"],
+                         before["failed_tasks"] + 2)
         self.assertEqual(record["budget"]["attempts_used"], before["attempts_used"])
         self.assertEqual(record["budget"]["clusters"], before["clusters"])
         self.assertEqual((record["phase"], record["activity"]), ("development", "fix_needed"))
@@ -147,18 +147,18 @@ class TestWorkerBlockedRecovery(unittest.TestCase):
                                       pressure=capacity.Pressure(ok=True)))
             return res, [item for kind, item in res.staged if kind == "contributions"][-1]
 
-        # `no_progress` is exhausted where the next task is due: the
+        # `failed_tasks` is exhausted where the next task is due: the
         # contribution waits for a human, and no planning runs again.
         res, waiting = select(record)
         self.assertEqual([e["kind"] for k, e in res.staged if k == "events"],
-                         ["exhaust_repair_attempts"])
+                         ["exhaust_failed_tasks"])
         self.assertEqual((waiting["phase"], waiting["activity"]),
                          ("development", "waiting_human"))
         self.assertEqual((waiting["pending_human_action"]["kind"],
                           waiting["pending_human_action"]["counter"]),
-                         ("repair_budget_exhausted", "no_progress"))
-        self.assertEqual(waiting["budget"]["no_progress_streak"],
-                         record["budget"]["no_progress_streak"])
+                         ("repair_budget_exhausted", "failed_tasks"))
+        self.assertEqual(waiting["budget"]["failed_tasks"],
+                         record["budget"]["failed_tasks"])
         self.assertIsNone(waiting["refresh"])
         self.assertIsNone(waiting["parked_reason"])
         self.assertIsNone(waiting["active_task"])

@@ -663,18 +663,18 @@ class TestRevisionWork(unittest.TestCase):
         self.assertEqual((after["budget"]["attempts_used"], after["budget"]["clusters"]), (1, {}))
 
     def test_exhaustion_waits_for_a_human_and_never_parks(self):
-        limit = lifecycle.budget_limit("no_progress", POLICY)
+        limit = lifecycle.budget_limit("failed_tasks", POLICY)
         reviewed = record("fix_needed", pending_feedback_evidence_ids=["review-1"])
-        reviewed["budget"] = dict(reviewed["budget"], no_progress_streak=limit)
+        reviewed["budget"] = dict(reviewed["budget"], failed_tasks=limit)
         out = tick(reviewed)
-        self.assertEqual(kinds(out), ["exhaust_repair_attempts"])
+        self.assertEqual(kinds(out), ["exhaust_failed_tasks"])
         after = final(out, reviewed)
         self.assertEqual(engine.state_key(after), "upstream_review.waiting_human")
-        self.assertEqual(after["pending_human_action"]["counter"], "no_progress")
+        self.assertEqual(after["pending_human_action"]["counter"], "failed_tasks")
 
     def test_exhaustion_names_the_first_spent_counter_in_order(self):
-        """`exhaust_repair_attempts` names the first spent counter of
-        `no_progress`, `task_total`, `repair_attempts_cluster`; the event
+        """`exhaust_failed_tasks` names the first spent counter of
+        `failed_tasks`, `task_total`, `failed_tasks`; the event
         lists every spent one, and each resume restarts only the named one."""
         rec = record("waiting_ci")
         failed = tick(rec, verdict="failed")
@@ -683,11 +683,11 @@ class TestRevisionWork(unittest.TestCase):
         cluster = next(iter(final(tick(observed, evidence=evidence, capacity_ok=True),
                                   observed)["budget"]["clusters"]))
         limits = {name: lifecycle.budget_limit(name, POLICY)
-                  for name in ("no_progress", "task_total", "repair_attempts_cluster")}
-        fields = {"no_progress": {"no_progress_streak": limits["no_progress"]},
+                  for name in ("failed_tasks", "task_total", "failed_tasks")}
+        fields = {"failed_tasks": {"failed_tasks": limits["failed_tasks"]},
                   "task_total": {"attempts_used": limits["task_total"]},
-                  "repair_attempts_cluster": {
-                      "clusters": {cluster: limits["repair_attempts_cluster"]}}}
+                  "failed_tasks": {
+                      "clusters": {cluster: limits["failed_tasks"]}}}
 
         def spent(*names):
             out = copy.deepcopy(observed)
@@ -697,30 +697,30 @@ class TestRevisionWork(unittest.TestCase):
 
         def exhaust(rec):
             out = tick(rec, evidence=evidence)
-            self.assertEqual(kinds(out), ["exhaust_repair_attempts"])
+            self.assertEqual(kinds(out), ["exhaust_failed_tasks"])
             event = staged(out, "events")[0]
             return final(out, rec), event
 
-        for names, first in ((tuple(fields), "no_progress"),
-                             (("task_total", "repair_attempts_cluster"), "task_total"),
-                             (("repair_attempts_cluster",), "repair_attempts_cluster")):
+        for names, first in ((tuple(fields), "failed_tasks"),
+                             (("task_total", "failed_tasks"), "task_total"),
+                             (("failed_tasks",), "failed_tasks")):
             with self.subTest(spent=names):
                 after, event = exhaust(spent(*names))
                 self.assertEqual(engine.state_key(after), "upstream_review.waiting_human")
                 self.assertEqual(after["pending_human_action"]["counter"], first)
                 self.assertEqual(event["details"]["exhausted"], list(names))
 
-        after, _event = exhaust(spent("task_total", "repair_attempts_cluster"))
+        after, _event = exhaust(spent("task_total", "failed_tasks"))
         out = apply_command(after, commands.parse(
             f'/upstreaming resume revision={after["revision"]} reason="go"'))
         self.assertTrue(out.accepted, out.reason)
         self.assertEqual(engine.state_key(out.record), "upstream_review.fix_needed")
         self.assertEqual(out.record["budget"]["attempts_used"], 0)
         self.assertEqual(out.record["budget"]["clusters"][cluster],
-                         limits["repair_attempts_cluster"])
+                         limits["failed_tasks"])
         again, event = exhaust(out.record)
-        self.assertEqual(again["pending_human_action"]["counter"], "repair_attempts_cluster")
-        self.assertEqual(event["details"]["exhausted"], ["repair_attempts_cluster"])
+        self.assertEqual(again["pending_human_action"]["counter"], "failed_tasks")
+        self.assertEqual(event["details"]["exhausted"], ["failed_tasks"])
 
     def test_no_park_from_upstream_review_without_a_command(self):
         for edge in lifecycle.table_edges():

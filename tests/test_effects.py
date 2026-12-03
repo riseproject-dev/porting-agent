@@ -6,7 +6,7 @@ and where the pass runs (``reconcile.effects_pass``).
 
 Every effect is "read, then write if absent, then read back"; the row is
 taken only on a matching read-back, a failed or unclear call takes no row
-and is counted in `github_calls`, and the fork token of an effect is minted
+and is counted in `github_failures`, and the fork token of an effect is minted
 once, just before its first write, for the one fork."""
 from __future__ import annotations
 
@@ -51,7 +51,7 @@ from tests.helpers import (
 OPEN = policy(read_only=False)
 T = datetime.fromisoformat(NOW)
 FORK = "riseproject-upstreaming/proj"
-LIMIT = lifecycle.budget_limit("github_calls", OPEN)
+LIMIT = lifecycle.budget_limit("github_failures", OPEN)
 RUNS = [{"run_id": 5, "from_attempt": 1}]
 APPROVAL = {"command_id": "comment-7", "actor": {"id": OWNER["id"], "login": OWNER["login"]},
             "head": SHA_A, "revision": 0, "evidence_ids": ["ci-2-7-1", "plan-1"]}
@@ -105,8 +105,14 @@ def testing(**over):
                                submission_rewrite_id="rewrite-1", clean_head_sha=SHA_B, **over)
 
 
+def counted(count):
+    """``budget.github_failures`` with ``count`` failed calls counted."""
+    return dict(lifecycle.fresh_github_failures(), count=count,
+                since=NOW if count else None, at=NOW if count else None)
+
+
 def spent(rec):
-    return dict(rec, budget=dict(rec["budget"], github_calls=LIMIT))
+    return dict(rec, budget=dict(rec["budget"], github_failures=counted(LIMIT)))
 
 
 def rewrite(collected_at=NOW):
@@ -210,19 +216,20 @@ class TestDue(unittest.TestCase):
                 with self.subTest(effect=effect, fork=name):
                     self.assertIsNone(self.due(dict(rec, fork=fork)))
 
-    def test_spent_github_calls_attempt_no_counted_effect(self):
+    def test_spent_github_failures_attempt_no_counted_effect(self):
         for effect in (effects.DEVELOPMENT_PR, effects.UPSTREAM_BRANCH,
                        effects.SUBMISSION_PACKAGE):
             rec = DUE[effect]()
             with self.subTest(effect=effect):
                 self.assertFalse(effects.calls_spent(rec, OPEN))
-                almost = dict(rec, budget=dict(rec["budget"], github_calls=LIMIT - 1))
+                almost = dict(rec, budget=dict(rec["budget"],
+                                               github_failures=counted(LIMIT - 1)))
                 self.assertEqual(self.due(almost), effect)
                 self.assertTrue(effects.calls_spent(spent(rec), OPEN))
                 self.assertIsNone(self.due(spent(rec)))
         for activity in ("agent_running", "waiting_ci"):
             self.assertIsNone(self.due(spent(unpublished(activity))))
-        # The effects that are not counted in `github_calls` stay due.
+        # The effects that are not counted in `github_failures` stay due.
         for effect in (effects.CI_BOOTSTRAP, effects.CI_RERUN):
             with self.subTest(effect=effect):
                 self.assertEqual(self.due(spent(DUE[effect]())), effect)
@@ -897,7 +904,7 @@ class TestFoldDevelopmentPR(unittest.TestCase):
                                  ("waiting_ci", "development.waiting_ci"),
                                  ("agent_running", "development.agent_running")):
             rec = unpublished(activity)
-            rec["budget"] = dict(rec["budget"], github_calls=LIMIT - 1)
+            rec["budget"] = dict(rec["budget"], github_failures=counted(LIMIT - 1))
             with self.subTest(activity=activity):
                 result = tick(rec, pr_outcome(rec, adopted=True,
                                               details={"enabled_workflows": ["ci.yml"]}))
@@ -918,8 +925,9 @@ class TestFoldDevelopmentPR(unittest.TestCase):
                                 if r["fork"]["pr_number"] is not None)
                 self.assertEqual((engine.state_key(recorded), recorded["fork"]["pr_number"],
                                   recorded["revision"]), (target, 4, rec["revision"]))
-                # The row starts `github_calls` again.
-                self.assertEqual(recorded["budget"].get("github_calls", 0), 0)
+                # The row starts `github_failures` again.
+                self.assertEqual(recorded["budget"]["github_failures"],
+                                 lifecycle.fresh_github_failures())
                 self.assertEqual(final(result, rec)["fork"]["pr_number"], 4)
 
     def test_the_row_is_the_only_writer_of_the_pr_number(self):
@@ -950,11 +958,11 @@ class TestFoldDevelopmentPR(unittest.TestCase):
             self.assertEqual(kinds(result), [])
             self.assertEqual(result.report["effects"], [{
                 "contribution": rec["contribution_id"], "effect": effects.DEVELOPMENT_PR,
-                "status": effects.FAILED, "folded": True, "github_calls": count,
+                "status": effects.FAILED, "folded": True, "github_failures": count,
                 "reason": "DevPRError: development PR API HTTP 502"}])
             [counted] = staged(result, "contributions")
             self.assertEqual((engine.state_key(counted), counted["fork"]["pr_number"],
-                              counted["revision"], counted["budget"]["github_calls"],
+                              counted["revision"], counted["budget"]["github_failures"]["count"],
                               counted["pending_human_action"]),
                              ("development.fix_needed", None, rec["revision"], count, None))
             # No task is requested on a head no PR shows.
@@ -962,44 +970,44 @@ class TestFoldDevelopmentPR(unittest.TestCase):
             # The count is what changed, and the next pass reads again.
             self.assertEqual(effects.due(counted, OPEN, T), effects.DEVELOPMENT_PR)
             rec = counted
-        self.assertEqual(engine.BESIDE_ROW["github_call_failed"], ("budget.github_calls",))
+        self.assertEqual(engine.BESIDE_ROW["github_call_failed"], ("budget.github_failures",))
 
     def test_spent_calls_wait_for_a_human(self):
         rec = unpublished()
-        rec["budget"] = dict(rec["budget"], github_calls=LIMIT - 1)
+        rec["budget"] = dict(rec["budget"], github_failures=counted(LIMIT - 1))
         # The last failed call is counted, and the same tick takes the row
         # into the human wait.
         result = tick(rec, failed(rec, effects.DEVELOPMENT_PR))
-        self.assertEqual(kinds(result), ["exhaust_development_pr_launches"])
+        self.assertEqual(kinds(result), ["exhaust_github_failures"])
         wait = final(result, rec)
         self.assertEqual(engine.state_key(wait), "development.waiting_human")
         self.assertEqual((wait["pending_human_action"]["kind"],
                           wait["pending_human_action"]["counter"],
-                          wait["budget"]["github_calls"], wait["fork"]["pr_number"]),
-                         (lifecycle.DEVELOPMENT_PR_NOT_OPENED, "github_calls", LIMIT, None))
+                          wait["budget"]["github_failures"]["count"], wait["fork"]["pr_number"]),
+                         (lifecycle.DEVELOPMENT_PR_NOT_OPENED, "github_failures", LIMIT, None))
         [event] = staged(result, "events")
-        self.assertEqual((event["cause"]["id"], event["details"]["github_calls"]),
-                         (f"github-calls-r{rec['revision']}", LIMIT))
+        self.assertEqual((event["cause"]["id"], event["details"]["github_failures"]),
+                         (f"github-failures-r{rec['revision']}", LIMIT))
         self.assertIn({"contribution": rec["contribution_id"],
-                       "alert": "github_calls is spent without a read-back: "
-                                "exhaust_development_pr_launches"}, result.report["alerts"])
+                       "alert": "github_failures is spent without a read-back: "
+                                "exhaust_github_failures"}, result.report["alerts"])
         # A record loaded with the count spent takes the row with no outcome.
         result = tick(spent(unpublished()))
-        self.assertEqual(kinds(result), ["exhaust_development_pr_launches"])
+        self.assertEqual(kinds(result), ["exhaust_github_failures"])
         self.assertEqual(result.report["effects"], [])
 
     def test_the_exhaustion_needs_a_head_whose_pr_is_due(self):
         # A recorded PR: nothing waits for a development PR, whatever the count.
         recorded = spent(contribution(activity="fix_needed"))
-        self.assertNotIn("exhaust_development_pr_launches", kinds(tick(recorded)))
+        self.assertNotIn("exhaust_github_failures", kinds(tick(recorded)))
         rec = spent(unpublished())
-        self.assertIsNotNone(engine.row_admitted(rec, "exhaust_development_pr_launches",
+        self.assertIsNotNone(engine.row_admitted(rec, "exhaust_github_failures",
                                                  policy=OPEN, now=NOW))
-        self.assertIsNone(engine.row_admitted(rec, "exhaust_development_pr_launches",
+        self.assertIsNone(engine.row_admitted(rec, "exhaust_github_failures",
                                               policy=OPEN, now=NOW,
                                               facts={"development_pr_due"}))
         # Within the budget the same fact does not take the row.
-        self.assertIsNotNone(engine.row_admitted(unpublished(), "exhaust_development_pr_launches",
+        self.assertIsNotNone(engine.row_admitted(unpublished(), "exhaust_github_failures",
                                                  policy=OPEN, now=NOW,
                                                  facts={"development_pr_due"}))
         # A branch at the base has no head to show: the task is requested.
@@ -1013,23 +1021,23 @@ class TestFoldDevelopmentPR(unittest.TestCase):
         # row for the head the effect read.
         rec = unpublished()
         rec["fork"] = dict(rec["fork"], head_sha=SHA_C)
-        rec["budget"] = dict(rec["budget"], github_calls=LIMIT - 1)
+        rec["budget"] = dict(rec["budget"], github_failures=counted(LIMIT - 1))
         result = tick(rec, failed(rec, effects.DEVELOPMENT_PR) | {"head": SHA_B})
-        self.assertEqual(kinds(result), ["exhaust_development_pr_launches"])
+        self.assertEqual(kinds(result), ["exhaust_github_failures"])
 
     def test_a_ci_wait_without_a_pr_waits_for_a_human_when_spent(self):
         rec = unpublished("waiting_ci")
-        rec["budget"] = dict(rec["budget"], github_calls=LIMIT - 1)
+        rec["budget"] = dict(rec["budget"], github_failures=counted(LIMIT - 1))
         result = tick(rec, failed(rec, effects.DEVELOPMENT_PR))
-        self.assertEqual(kinds(result), ["exhaust_development_pr_launches"])
+        self.assertEqual(kinds(result), ["exhaust_github_failures"])
         wait = final(result, rec)
         pending = wait["pending_human_action"]
         self.assertEqual((engine.state_key(wait), pending["kind"], pending["counter"]),
                          ("development.waiting_human", lifecycle.DEVELOPMENT_PR_NOT_OPENED,
-                          "github_calls"))
+                          "github_failures"))
         # The row leaves a state whose invariant the record breaks: it is one
         # of the rows that heal it.
-        self.assertIn("exhaust_development_pr_launches", lifecycle.INVARIANTS["dev_pr"].heal)
+        self.assertIn("exhaust_github_failures", lifecycle.INVARIANTS["dev_pr"].heal)
 
     def test_a_task_waits_for_the_pr_of_the_head(self):
         """`development.fix_needed` requests no task on a head no PR shows:
@@ -1099,7 +1107,7 @@ class TestFoldDevelopmentPR(unittest.TestCase):
 
 class TestFoldBesideTheTable(unittest.TestCase):
     """CI started or rerun on a head is recorded beside the table: no row,
-    no event, and no count of `github_calls`."""
+    no event, and no count of `github_failures`."""
 
     def test_a_ci_start_records_the_head_it_was_made_on(self):
         rec = silent()
@@ -1124,10 +1132,10 @@ class TestFoldBesideTheTable(unittest.TestCase):
         self.assertEqual(kinds(result), [])
         [recorded] = staged(result, "contributions")
         self.assertEqual(recorded["ci_bootstrap_head"], SHA_A)
-        # Not counted in `github_calls`: the head waits for a run, then for
+        # Not counted in `github_failures`: the head waits for a run, then for
         # a human (`require_head_ci`).
-        self.assertEqual(recorded["budget"].get("github_calls", 0), 0)
-        self.assertNotIn("github_calls", result.report["effects"][0])
+        self.assertEqual(recorded["budget"]["github_failures"]["count"], 0)
+        self.assertNotIn("github_failures", result.report["effects"][0])
         self.assertTrue(result.report["effects"][0]["folded"])
         self.assertTrue(any("CI could not be started" in a["alert"]
                             for a in result.report["alerts"]))
@@ -1170,19 +1178,19 @@ class TestFoldBesideTheTable(unittest.TestCase):
                 self.assertEqual(kinds(result), [])
                 [cleared] = staged(result, "contributions")
                 # The next observation of the interrupted jobs asks again,
-                # within `interrupted_reruns`.
+                # within `test_reruns`.
                 self.assertIsNone(cleared["ci_rerun"])
-                self.assertEqual(cleared["budget"].get("github_calls", 0), 0)
+                self.assertEqual(cleared["budget"]["github_failures"]["count"], 0)
                 [report] = result.report["effects"]
                 self.assertEqual((report["folded"], report["reason"]),
                                  (True, "the rerun is unconfirmed"))
-                self.assertNotIn("github_calls", report)
+                self.assertNotIn("github_failures", report)
 
-    def test_only_the_counted_effects_charge_github_calls(self):
+    def test_only_the_counted_effects_charge_github_failures(self):
         self.assertEqual(controller.COUNTED_EFFECTS,
                          {effects.DEVELOPMENT_PR, effects.UPSTREAM_BRANCH,
                           effects.SUBMISSION_PACKAGE})
-        self.assertEqual(lifecycle.BESIDE_BUDGETS, {"github_calls"})
+        self.assertEqual(lifecycle.BESIDE_BUDGETS, {"github_failures"})
 
 
 class TestFoldHandoff(unittest.TestCase):
@@ -1191,7 +1199,7 @@ class TestFoldHandoff(unittest.TestCase):
 
     def test_a_branch_read_back_takes_confirm_clean_head(self):
         rec = spent(building())
-        rec["budget"]["github_calls"] = LIMIT - 1
+        rec["budget"]["github_failures"] = counted(LIMIT - 1)
         result = tick(rec, outcome(rec, effects.UPSTREAM_BRANCH, clean_head=SHA_B, written=True,
                                    ci_dispatch=self.DISPATCH), evidence=rewrite())
         self.assertEqual(kinds(result)[0], "confirm_clean_head")
@@ -1201,7 +1209,7 @@ class TestFoldHandoff(unittest.TestCase):
                           confirmed["clean_head_sha"],
                           confirmed["clean_head_ci_since"], confirmed["clean_head_ci_dispatch"]),
                          ("handoff.preparing", lifecycle.STEP_TESTS, SHA_B, NOW, self.DISPATCH))
-        self.assertEqual(confirmed["budget"].get("github_calls", 0), 0)
+        self.assertEqual(confirmed["budget"]["github_failures"]["count"], 0)
         event = staged(result, "events")[0]
         self.assertEqual((event["cause"]["id"], event["details"]["head"],
                           event["details"]["written"]),
@@ -1222,7 +1230,7 @@ class TestFoldHandoff(unittest.TestCase):
                                  "what was read")
                 self.assertEqual(result.report["effects"][0]["verb"], verb)
                 # Neither is a failed call.
-                self.assertEqual(after["budget"].get("github_calls", 0), 0)
+                self.assertEqual(after["budget"]["github_failures"]["count"], 0)
 
     def test_a_package_read_back_takes_confirm_submission_package(self):
         rec = preparing()
@@ -1250,9 +1258,9 @@ class TestFoldHandoff(unittest.TestCase):
 
     def test_failed_and_stale_calls_are_counted_until_the_human_wait(self):
         for make, effect, verb, pending in (
-                (building, effects.UPSTREAM_BRANCH, "exhaust_upstream_branch_retries",
+                (building, effects.UPSTREAM_BRANCH, "exhaust_github_failures",
                  "upstream_branch_failed"),
-                (preparing, effects.SUBMISSION_PACKAGE, "exhaust_comment_retries",
+                (preparing, effects.SUBMISSION_PACKAGE, "exhaust_github_failures",
                  "submission_comment_failed")):
             for status in (effects.FAILED, effects.STALE):
                 rec = make()
@@ -1262,8 +1270,8 @@ class TestFoldHandoff(unittest.TestCase):
                                       evidence=rewrite())
                         self.assertEqual(kinds(result), [])
                         [rec] = staged(result, "contributions")
-                        self.assertEqual((rec["budget"]["github_calls"],
-                                          result.report["effects"][0]["github_calls"],
+                        self.assertEqual((rec["budget"]["github_failures"]["count"],
+                                          result.report["effects"][0]["github_failures"],
                                           result.report["effects"][0]["folded"]),
                                          (count, count, True))
                     result = tick(rec, outcome(rec, effect, status, reason="why"),
@@ -1273,7 +1281,11 @@ class TestFoldHandoff(unittest.TestCase):
                     self.assertEqual((engine.state_key(wait),
                                       wait["pending_human_action"]["kind"],
                                       wait["pending_human_action"]["counter"]),
-                                     ("handoff.waiting_human", pending, "github_calls"))
+                                     ("handoff.waiting_human", pending, "github_failures"))
+                    # The one verb records what kept failing.
+                    event = staged(result, "events")[-1]
+                    self.assertEqual((event["details"]["pending_human_action"],
+                                      event["details"]["github_failures"]), (pending, LIMIT))
 
     def test_an_expired_rewrite_leads_back_to_a_fresh_one(self):
         rec = building()
@@ -1293,7 +1305,7 @@ class TestFoldHandoff(unittest.TestCase):
         self.assertEqual(set(controller.EFFECT_EXHAUSTIONS) - verbs, set())
         for verb in controller.EFFECT_EXHAUSTIONS:
             edges = [e for e in lifecycle.table_edges() if e.verb == verb]
-            self.assertTrue(all("github_calls" in e.transition.exhausts for e in edges), verb)
+            self.assertTrue(all("github_failures" in e.transition.exhausts for e in edges), verb)
 
 
 # --------------------------------------------------------------------------
@@ -1368,7 +1380,7 @@ class TestNoOperationRecord(unittest.TestCase):
         self.assertEqual({name: engine.RETIRED_COUNTERS[name] for name in
                           ("operation_launch", "upstream_branch", "submission_comment")},
                          dict.fromkeys(("operation_launch", "upstream_branch",
-                                        "submission_comment"), "github_calls"))
+                                        "submission_comment"), "github_failures"))
         self.assertEqual(engine.RETIRED_PENDING_KINDS["development_pr_launch_exhausted"],
                          lifecycle.DEVELOPMENT_PR_NOT_OPENED)
 

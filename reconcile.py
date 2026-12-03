@@ -138,7 +138,7 @@ def task_run_recovery(contributions: dict[str, dict], *, runs: list[dict] | None
 
     A task that ends this way takes the table's row
     (``controller.terminal_task``): `allocate_task_retry` within
-    `task_recovery` and `task_total`, `exhaust_recovery` once they are
+    `failed_tasks` and `task_total`, `exhaust_failed_tasks` once they are
     spent, or, for a run that failed before its agent for a failure of the
     pipeline (or that no runner ever picked up), `reallocate_after_pipeline_failure`
     once ``_pipeline_gate`` releases it, which charges nothing. The fresh
@@ -808,13 +808,12 @@ _DISTRIBUTION_NAME = re.compile(r"[A-Za-z0-9._-]+")
 def _reject_plan(rec: dict, outcome: dict, *, now: str, policy: dict,
                     worker_run_id: str | None, evidence: dict | None,
                     why: str) -> tuple[dict, list[tuple[str, dict]]]:
-    """Take ``reject_plan``, or ``exhaust_planning_recovery`` once
-    ``planning_attempts`` is exhausted, for a planning run Result
-    without a usable plan: no plan, an invalid one (an incomplete
+    """Take ``reject_plan``, which counts the run in ``failed_tasks``, for
+    a planning run Result without a usable plan: no plan, an invalid one (an incomplete
     patch scope included), a decision that is none of develop, park, and
     close, or a decision close that PyPI does not confirm."""
     staged: list[tuple[str, dict]] = [("evidence", evidence)] if evidence else []
-    facts = {"plan_rejected", "no_usable_plan"}
+    facts = {"plan_rejected"}
     details = {"result_status": outcome.get("status"),
                "decision": ((outcome.get("plan") or {}).get("proposal") or {}).get("decision")
                if isinstance(outcome.get("plan"), dict) else None,
@@ -833,10 +832,6 @@ def _reject_plan(rec: dict, outcome: dict, *, now: str, policy: dict,
             details=details), ("reconcile", "_reject_plan")):
         case engine.Applied() as out:
             pass
-        case engine.Take(verb="exhaust_planning_recovery"):
-            out = engine.applied(engine.try_apply_transition(
-                rec, "exhaust_planning_recovery", policy=policy, now=now, cause_id=cause,
-                facts=facts, details=details), ("reconcile", "_reject_plan"))
         case engine.LateEffect(refused):
             return late_fold(rec, outcome, refused, now=now, policy=policy,
                              worker_run_id=worker_run_id, staged=staged)
@@ -864,9 +859,9 @@ def fold_plan(rec: dict, outcome: dict, *, now: str, policy: dict,
     * no plan, a decision that is none of develop, park, and close, a
       patch scope that is incomplete where ``admit_development`` checks
       it, or a decision close that PyPI does
-      not confirm: ``reject_plan``
-      (``exhaust_planning_recovery`` once ``planning_attempts`` is
-      exhausted);
+      not confirm: ``reject_plan``, which counts the run in
+      ``failed_tasks`` (the tick takes ``exhaust_failed_tasks`` from
+      ``planning.idle`` once it is exhausted);
     * develop, or park with a recorded ``admission_override``:
       ``admit_development`` to ``development.fix_needed``, on the fork the
       record names since ``provision_fork`` (for a refreshed plan, with the
@@ -1047,7 +1042,7 @@ def _unreviewed_details(aw: dict, why: str) -> dict:
     which the version gate of the failures before the agent resets) and are at
     most ``REVIEW_FREE_MAX`` before each charged retry: the next Result with no
     review is a task without a usable Result, charged by ``allocate_task_retry``
-    (which, within ``task_recovery``, starts the count again)."""
+    (which, within ``failed_tasks``, starts the count again)."""
     used = int(aw.get("review_free") or 0)
     if used >= REVIEW_FREE_MAX:
         return {"why": f"{why}; its {REVIEW_FREE_MAX} free relaunches are spent"}
@@ -1059,7 +1054,7 @@ def _unusable_submission_result(rec: dict, why: str, *, now: str, policy: dict,
                                 outcome: dict | None = None, run: str | None = None
                                 ) -> tuple[dict, list[tuple[str, dict]]]:
     """A rewrite Result that is not usable: a task without a usable
-    Result (``allocate_task_retry``, then ``exhaust_recovery``). Its report
+    Result (``allocate_task_retry``, then ``exhaust_failed_tasks``). Its report
     is stored for the history of the next task."""
     aw = rec.get("active_task") or {}
     extra: dict[str, Any] = {}
@@ -1404,7 +1399,7 @@ def _unusable(rec: dict, why: str, *, now: str, policy: dict,
     that did not land, a rerun that could not be requested, or the outcome of
     an earlier pipeline that never reached the branch. The task is
     without a usable Result (``allocate_task_retry``, then
-    ``exhaust_recovery``). The report and the patch of the attempt
+    ``exhaust_failed_tasks``). The report and the patch of the attempt
     (``outcome``) are stored for the history of the next task."""
     aw = rec.get("active_task") or {}
     details = dict(details or {})
@@ -1450,8 +1445,8 @@ def fold_patch_result(rec: dict, outcome: dict, *, now: str, policy: dict,
     * ``pushed`` and the branch is at that head: the checks made after the
       push decide. Passed: ``record_pushed_patch`` (clears exactly the
       feedback the task carried; the pushed files that no admitted path
-      matches join ``scope_paths`` beside the row, and the row starts
-      ``no_progress`` again), or ``record_pushed_revision``, which also
+      matches join ``scope_paths`` beside the row; the task is counted in
+      ``failed_tasks`` until tests pass on a head), or ``record_pushed_revision``, which also
       records the head in ``upstream_pr.head_sha``. Failed:
       ``reject_pushed_patch`` or ``reject_pushed_revision``, which record the
       head and return to ``fix_needed``; the report is kept for the repair,
@@ -1463,7 +1458,7 @@ def fold_patch_result(rec: dict, outcome: dict, *, now: str, policy: dict,
     * ``pushed`` or ``push_failed`` and the branch is still at the head the
       task started from (or was not read): the push did not land, and the
       task is without a usable Result (``allocate_task_retry``, then
-      ``exhaust_recovery``).
+      ``exhaust_failed_tasks``).
     * ``pushed`` or ``push_failed`` and the branch is elsewhere, or rejected
       as stale: the branch moved; ``discard_stale_patch`` in development,
       where the observation records the head. Upstream review observes no
@@ -1476,7 +1471,7 @@ def fold_patch_result(rec: dict, outcome: dict, *, now: str, policy: dict,
       ``reject_patch_proposal``; a blocked Result's rehearsal evidence is
       recorded and named in the event.
     * a ``no_change`` report: ``request_ci_rerun`` in development when the
-      task carries no feedback, ``flaky_reruns`` remains, and the outcome
+      task carries no feedback, ``test_reruns`` remains, and the outcome
       carries the receipt of the rerun the worker run requested
       (``ci_rerun.receipt_problem``; without it the Result is not usable),
       ``reject_patch_proposal`` otherwise; ``require_reviewer_answer`` in
@@ -1593,7 +1588,7 @@ def fold_patch_result(rec: dict, outcome: dict, *, now: str, policy: dict,
     elif status == "no_change":
         # The repair worker reports a failure not caused by the patch:
         # `request_ci_rerun` when the task carries no feedback and
-        # `flaky_reruns` remains (the outcome then carries the receipt of the
+        # `test_reruns` remains (the outcome then carries the receipt of the
         # rerun its run requested), else the outcome counts as
         # `reject_patch_proposal`, as both rows state.
         facts = {"failure_not_caused_by_patch"}
@@ -1671,7 +1666,7 @@ def fold_patch_result(rec: dict, outcome: dict, *, now: str, policy: dict,
         # Beside the row: the pushed files that no admitted path matches
         # join the admitted scope (the extension the check after the push
         # admitted for a repair backed by review feedback, which may change a
-        # path the plan missed). The row starts `no_progress` again.
+        # path the plan missed).
         new = engine.record_beside(new, "patch_pushed", now=now, scope_paths=scope)
     if out.verb == "request_ci_rerun" and outcome["rerun"]["status"] == "rerun":
         # Beside the row: the attempt each run was read back at, so a CI
@@ -2108,7 +2103,7 @@ def _tick(api: collect.Api, snap: Snapshot, *, policy: dict, now: datetime,
                 # that heals it were counted, and not for a paused record
                 # that waits for CI without a PR (the heal happens after the
                 # resume).
-                retried = int((c.get("budget") or {}).get("github_calls", 0)) > 0
+                retried = int(engine.github_failures(c)["count"]) > 0
                 quiet = (c.get("paused") and name == "dev_pr") or (planned and retried)
                 if applied or not quiet:
                     load_alerts.append({

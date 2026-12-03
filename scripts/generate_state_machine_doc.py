@@ -230,14 +230,15 @@ def render_index() -> str:
         "published Result clears the feedback its task carried, a task that carries feedback "
         "takes no CI rerun, and passing CI with pending feedback always makes a task due;",
         "- A patch task is requested only from a `fix_needed` state under write admission, "
-        "`repair_attempts_cluster` is charged exactly when a failing CI job is recorded for the "
-        "head, and the rows that apply when a task is due exclude each other;",
-        "- exactly the rows that record a new head start the rerun counts of `budget.reruns` "
+        "`failed_tasks` is started again exactly when tests pass on a head or a plan or a "
+        "rewrite is accepted, "
+        "and the rows that apply when a task is due exclude each other;",
+        "- exactly the rows that record a new head start the rerun count of `budget.reruns` "
         "again, and a CI failure and a review at the submission gate exclude each other;",
         "- review feedback is recorded as pending feedback and never as CI evidence, a CI "
         "failure at the submission gate records its evidence and no feedback, an explanation "
-        "keeps the CI evidence, a revision driven only by review feedback charges no "
-        "`no_progress` and requires the controlled fork ref, the first patch is admitted by "
+        "keeps the CI evidence, a revision driven only by review feedback "
+        "requires the controlled fork ref, the first patch is admitted by "
         "write admission only, and the resume of development does not reuse a held "
         "publication;",
         "- every state, transition, rule, and "
@@ -396,14 +397,12 @@ def render_table(policy: dict) -> str:
               "| Budget | One charge | Counter | Limit | Infrastructure | Charged by | Exhaustion |",
               "|:-------|:-----------|:--------|:------|:---------------|:-----------|:-----------|"]
     for name, b in lc.BUDGETS.items():
-        value = lc.budget_limit(name, policy) - b.offset
-        limit = f"`{b.policy_key}` ({value})"
-        if b.offset:
-            limit = f"{b.offset} + {limit} = {value + b.offset}"
+        limit = f"`{b.policy_key}` ({lc.budget_limit(name, policy)})"
         charged = sorted({f"`{e.verb}` from `{e.source}`" for e in lc.table_edges()
                           if name in e.transition.charges})
         if name in lc.BESIDE_BUDGETS:
-            charged = ["beside the table, by the pass of the controller that made the call"]
+            charged.append("beside the table, by the pass of the controller that made a call "
+                           "that failed")
         exhaustion = [f"`{e.verb}`: `{e.source}` to `{e.target}`" for e in lc.exhaustion_edges(name)]
         lines.append(f"| `{name}` | {cell(b.unit)} | {cell(b.counter)} | {limit} | "
                      f"{'yes' if b.infrastructure else 'no'} | {'; '.join(charged)} | "

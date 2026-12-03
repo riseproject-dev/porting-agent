@@ -3,7 +3,7 @@
 """The verified plan decides through the table's rows of
 ``planning.agent_running``: ``admit_development``,
 ``park_planning``, ``close_planning``, or
-``reject_plan`` (``exhaust_planning_recovery`` once the attempts are
+``reject_plan`` (``exhaust_failed_tasks`` once the attempts are
 spent). The matrix covers every decision, with and without a recorded
 ``admission_override``, with and without a recorded refresh."""
 
@@ -57,7 +57,7 @@ def planning(*, override=None, refresh="none", attempts=0):
                              "attempt": 1, "requested_at": NOW,
                              "deadline_at": "2026-11-24T09:00:00+00:00",
                              "launched_at": None, "reason_ids": [], "feedback_evidence_ids": []}
-    record["budget"]["planning_attempts"] = attempts
+    record["budget"]["failed_tasks"] = attempts
     schemas.validate("contribution", record)
     return record
 
@@ -152,7 +152,7 @@ TARGETS = {"admit_development": "development.fix_needed",
            "park_planning": "parked.idle",
            "close_planning": "closed.idle",
            "reject_plan": "planning.idle",
-           "exhaust_planning_recovery": "planning.waiting_human"}
+           "exhaust_failed_tasks": "planning.waiting_human"}
 
 
 class TestPlanDecisionMatrix(unittest.TestCase):
@@ -176,7 +176,7 @@ class TestPlanDecisionMatrix(unittest.TestCase):
                 self.assertEqual([e["kind"] for e in evidence if e["kind"] == "plan"],
                                  [] if research is None else ["plan"])
                 attempts = [e for e in evidence if e["kind"] == "worker_report"]
-                rejected = verb in ("reject_plan", "exhaust_planning_recovery")
+                rejected = verb in ("reject_plan", "exhaust_failed_tasks")
                 self.assertEqual(len(attempts), 1 if rejected else 0)
                 for attempt in attempts:
                     self.assertEqual(attempt["data"]["check"]["reason"],
@@ -235,25 +235,25 @@ class TestPlanDecisionMatrix(unittest.TestCase):
                 self.assertNotIn("admission_override_not_applied", event["details"])
         else:
             self.assertEqual(new["revision"], record["revision"] + 1)
-            self.assertEqual(new["budget"]["planning_attempts"], 1)
+            self.assertEqual(new["budget"]["failed_tasks"], 1)
             # A rejected plan changes neither the override nor the refresh.
             self.assertEqual((new["admission_override"], new["refresh"]),
                              (record["admission_override"], record["refresh"]))
 
     def test_exhausted_attempts_wait_for_a_human(self):
-        limit = POLICY["retries"]["planning_attempts"]
+        limit = POLICY["retries"]["failed_tasks"]
         for decision in ("unknown_decision", "no_plan", "develop_incomplete_scope"):
             with self.subTest(decision=decision):
                 record = planning(attempts=limit)
                 new, staged = fold(record, copy.deepcopy(DECISIONS[decision]))
-                self.assertEqual(verb_of(staged), "exhaust_planning_recovery")
+                self.assertEqual(verb_of(staged), "exhaust_failed_tasks")
                 self.assertEqual(engine.state_key(new), "planning.waiting_human")
                 self.assertEqual(new["pending_human_action"]["counter"],
-                                 "planning_attempts")
+                                 "failed_tasks")
                 resumed = apply_command(new, commands.parse(
                     f'/upstreaming resume revision={new["revision"]} reason="looked"'))
                 self.assertEqual((resumed.verb, engine.state_key(resumed.record),
-                                  resumed.record["budget"]["planning_attempts"]),
+                                  resumed.record["budget"]["failed_tasks"]),
                                  ("resume_planning", "planning.idle", 0))
 
     def test_a_refreshed_plan_with_an_incomplete_scope_is_rejected(self):
@@ -268,7 +268,7 @@ class TestPlanDecisionMatrix(unittest.TestCase):
             "no admission class": plan("develop", admission_class=None, rationale=RATIONALE),
             "no scope paths": plan("develop", allowed_paths=[], rationale=RATIONALE),
         }
-        limit = POLICY["retries"]["planning_attempts"]
+        limit = POLICY["retries"]["failed_tasks"]
         for name, research in incomplete.items():
             with self.subTest(scope=name):
                 record = planning(refresh="matching")
@@ -277,7 +277,7 @@ class TestPlanDecisionMatrix(unittest.TestCase):
                 self.assertEqual(engine.state_key(new), "planning.idle")
                 self.assertEqual((new["refresh"], new["fork"]),
                                  (record["refresh"], record["fork"]))
-                self.assertEqual(new["budget"]["planning_attempts"], 1)
+                self.assertEqual(new["budget"]["failed_tasks"], 1)
                 # The next complete plan returns to the recorded fork.
                 again = planning(refresh="matching", attempts=1)
                 readmitted, staged = fold(again, copy.deepcopy(DECISIONS["develop"]))
@@ -288,7 +288,7 @@ class TestPlanDecisionMatrix(unittest.TestCase):
                 # Spent attempts wait for a human with reminders.
                 spent = planning(refresh="matching", attempts=limit)
                 waiting, staged = fold(spent, copy.deepcopy(research))
-                self.assertEqual(verb_of(staged), "exhaust_planning_recovery")
+                self.assertEqual(verb_of(staged), "exhaust_failed_tasks")
                 self.assertEqual(engine.state_key(waiting), "planning.waiting_human")
                 self.assertEqual(waiting["refresh"], record["refresh"])
 
@@ -356,10 +356,10 @@ class TestPlanDecisionReadings(unittest.TestCase):
                          ("park_planning", "the plan decided park"))
 
     def test_a_partial_override_waits_for_a_human_and_park_then_refresh_exits(self):
-        limit = POLICY["retries"]["planning_attempts"]
+        limit = POLICY["retries"]["failed_tasks"]
         record = planning(override=OVERRIDES["class_only"], attempts=limit)
         waiting, staged = fold(record, copy.deepcopy(DECISIONS["park"]))
-        self.assertEqual(verb_of(staged), "exhaust_planning_recovery")
+        self.assertEqual(verb_of(staged), "exhaust_failed_tasks")
         self.assertEqual(engine.state_key(waiting), "planning.waiting_human")
         self.assertEqual(waiting["admission_override"], OVERRIDES["class_only"])
         parked = apply_command(waiting, commands.parse('/upstreaming park reason="partial"'))
@@ -414,7 +414,7 @@ class TestCloseConfirmedFromPyPI(unittest.TestCase):
                 self.assertEqual(verb_of(staged), "reject_plan")
                 self.assertEqual(engine.state_key(new), "planning.idle")
                 self.assertEqual(new["revision"], record["revision"] + 1)
-                self.assertEqual(new["budget"]["planning_attempts"], 1)
+                self.assertEqual(new["budget"]["failed_tasks"], 1)
                 self.assertIsNone(new["terminal_reason"])
                 self.assertEqual(sorted(r["kind"] for kind, r in staged if kind == "evidence"),
                                  ["plan", "worker_report"])
@@ -424,10 +424,10 @@ class TestCloseConfirmedFromPyPI(unittest.TestCase):
                     "PyPI does not confirm the decision close: "), event["details"]["why"])
 
     def test_an_unconfirmed_close_with_spent_attempts_waits_for_a_human(self):
-        limit = POLICY["retries"]["planning_attempts"]
+        limit = POLICY["retries"]["failed_tasks"]
         new, staged = fold(planning(attempts=limit), copy.deepcopy(DECISIONS["close"]),
                            pypi=Reader({"proj": X86_ONLY}))
-        self.assertEqual(verb_of(staged), "exhaust_planning_recovery")
+        self.assertEqual(verb_of(staged), "exhaust_failed_tasks")
         self.assertEqual(engine.state_key(new), "planning.waiting_human")
         self.assertEqual(new["pending_human_action"]["kind"], "planning_failed")
 
@@ -576,7 +576,7 @@ class TestOverrideEndToEnd(unittest.TestCase):
         self.assertEqual(out.report["provisioning"],
                          [{"contribution": record["contribution_id"], "status": "temporary",
                            "failure": "readback", "folded": True}])
-        self.assertEqual(moved["budget"]["fork_provisioning"], 1)
+        self.assertEqual(moved["budget"]["github_failures"], 1)
         # The fork read back exactly: the record names it, with the branch at
         # the base, and the planning of the new generation is requested.
         running, out = self.tick(moved, api=ForkApi(), provision=outcome)
@@ -586,7 +586,7 @@ class TestOverrideEndToEnd(unittest.TestCase):
                            "failure": None, "folded": True}])
         self.assertEqual(running["fork"], FRESH_FORK)
         # The count of failed passes ends with the fork.
-        self.assertFalse(running["budget"].get("fork_provisioning"))
+        self.assertFalse(running["budget"].get("github_failures"))
         if engine.state_key(running) == "planning.idle":
             running, out = self.tick(running)
         self.assertEqual(engine.state_key(running), "planning.agent_running")

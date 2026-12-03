@@ -709,7 +709,7 @@ def migrate_record_fields(record: dict, *, now: str) -> tuple[dict, dict]:
 #
 # The worker gate and the fork publisher once disagreed about the
 # `changed_files` of a rewrite, so a valid proposal was rejected by one of
-# them and charged `no_progress` (``engine.CONTRADICTED_REJECTIONS``). The
+# them and charged `failed_tasks` (``engine.CONTRADICTED_REJECTIONS``). The
 # record migration reads the committed events of a contribution, returns the
 # charges of those rejections (``engine.refund_contradicted``) and, for a
 # record parked only because they exhausted the repair budgets, returns it to
@@ -741,14 +741,14 @@ def contribution_events(root: Path, contribution_id: str) -> list[dict]:
 def needs_rejection_refund(record: Any) -> bool:
     """Whether a record may hold charges of the contradiction: it was created
     before ``engine.CONTRADICTION_CUTOFF`` and counts a streak of
-    `no_progress`, or is parked for exhausted repair budgets. Only then are
+    `failed_tasks`, or is parked for exhausted repair budgets. Only then are
     its events read."""
     if not isinstance(record, dict) or not isinstance(record.get("budget"), dict):
         return False
     if not engine.before_cutoff(record.get("created_at")):
         return False
     reason = record.get("parked_reason")
-    return int(record["budget"].get("no_progress_streak") or 0) > 0 \
+    return int(record["budget"].get("failed_tasks") or 0) > 0 \
         or (isinstance(reason, str) and reason.startswith(engine.REPAIR_PARK_PREFIX))
 
 
@@ -855,7 +855,7 @@ def migrate_plan_gate_refund(record: dict, events: list[dict], *, policy: dict, 
 # A worker that needs a decision only a human can take returns
 # `needs_clarification` with its question. The pipeline folded it as
 # `reject_patch_proposal` (``engine.CLARIFICATION_REASON``), which charged
-# `no_progress`, so the question was never shown, and the repairs that
+# `failed_tasks`, so the question was never shown, and the repairs that
 # followed spent the budget and stopped the contribution. The record
 # migration returns the charges of that streak, stores the question as evidence, and moves the record to the
 # wait for the answer (``engine.refund_clarification``). The sequences it

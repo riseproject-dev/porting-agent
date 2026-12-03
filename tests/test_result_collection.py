@@ -153,11 +153,11 @@ class TestCompletedWorkWaitsForItsResult(unittest.TestCase):
                 self.assertEqual((event["details"]["worker_run"], event["details"]["result"],
                                   event["details"]["run_conclusion"]),
                                  ("4242", "missing", "success"))
-                # With `task_recovery` spent, the phase's human wait.
+                # With `failed_tasks` spent, the phase's human wait.
                 spent = copy.deepcopy(record)
-                spent["active_task"]["attempt"] = lc.budget_limit("task_recovery", POLICY)
+                spent["active_task"]["attempt"] = lc.budget_limit("failed_tasks", POLICY)
                 _, staged, _ = recover(spent, results={graph(record): reading()})
-                self.assertEqual(kinds(staged), ["exhaust_recovery"])
+                self.assertEqual(kinds(staged), ["exhaust_failed_tasks"])
                 new = [r for kind, r in staged if kind == "contributions"][-1]
                 self.assertEqual(engine.state_key(new), f"{spec[0]}.waiting_human")
 
@@ -229,7 +229,7 @@ class TestCompletedWorkWaitsForItsResult(unittest.TestCase):
         self.assertNotIn("record_late_effect", found)
         after = [r for kind, r in out.staged if kind == "contributions"][-1]
         self.assertEqual(engine.state_key(after), "development.waiting_ci")
-        # `task_recovery` was never charged: the task was never reallocated.
+        # `failed_tasks` was never charged: the task was never reallocated.
         self.assertEqual(after["revision"], record["revision"])
         self.assertEqual(dict(after["budget"], reruns=None), dict(record["budget"], reruns=None))
 

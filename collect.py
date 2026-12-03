@@ -990,7 +990,7 @@ def upstream_snapshots(api: Api, contributions: Iterable[dict], issues: list[dic
     (``pending_human_action`` ``base_branch_unavailable`` or
     ``upstream_unavailable``) is not read, unless its tracking issue carries
     a resume in ``comments``, failed reads caused the wait
-    (``pending_human_action.counter`` ``source_reads``: the controller ends
+    (``pending_human_action.counter`` ``github_failures``: the controller ends
     it once the upstream is read again), or it waits in upstream review for a
     base branch renamed while the upstream PR is open (the controller ends
     that wait once the PR follows the rename). A parked contribution is read only
@@ -1029,7 +1029,8 @@ def upstream_snapshots(api: Api, contributions: Iterable[dict], issues: list[dic
         # and so is the wait a renamed repository caused (no counter), which
         # ends once GitHub answers for it under its recorded name again
         # (`resume_upstream_read`).
-        reads_wait = pending.get("counter") == "source_reads"
+        reads_wait = pending.get("counter") == "github_failures" \
+            and pending.get("kind") in lifecycle.UPSTREAM_READ_KINDS
         moved_wait = pending.get("kind") == lifecycle.UPSTREAM_UNAVAILABLE \
             and pending.get("counter") is None
         if pending.get("kind") in (lifecycle.BASE_BRANCH_UNAVAILABLE,

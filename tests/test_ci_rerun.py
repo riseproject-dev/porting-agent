@@ -496,7 +496,7 @@ class TestPreflight(unittest.TestCase):
         carried = repair_record()
         carried["active_task"]["feedback_evidence_ids"] = ["review-1"]
         exhausted = repair_record(budget=dict(repair_record()["budget"], reruns={
-            "head_sha": SHA_A, "flaky": 1, "interrupted": 0}))
+            "head_sha": SHA_A, "count": 1}))
         paused = repair_record(paused=True, paused_reason="hold", paused_by="human",
                                paused_at=NOW)
         cases = {
@@ -670,7 +670,7 @@ class TestEngineWiring(unittest.TestCase):
         self.assertEqual(engine.UNWIRED_VERBS, frozenset())
         for verb, module in (("request_ci_rerun", "reconcile"),
                              ("rerun_interrupted_ci", "observe_ci"),
-                             ("exhaust_interrupted_reruns", "observe_ci")):
+                             ("exhaust_test_reruns", "observe_ci")):
             self.assertEqual(engine.PIPELINE_VERBS[verb], module)
         self.assertNotIn("answered_ci_run", engine.BESIDE_ROW)
         self.assertEqual(engine.BESIDE_ROW["ci_rerun_recorded"], ("ci_rerun",))

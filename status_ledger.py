@@ -23,8 +23,42 @@ from common import CONTROL_REPO
 # The pending action of a provisioning pass that failed definitely (`controller`).
 PROVISIONING_FAILED = lifecycle.PROVISIONING_FAILED
 # The pending action of the provisioning wait after temporary failures spent
-# `fork_provisioning`.
+# `github_failures`.
 PROVISIONING_EXHAUSTED = lifecycle.PROVISIONING_EXHAUSTED
+# One verb, `exhaust_github_failures`, records the exhaustion of failed
+# GitHub calls and reads for every step; its event names what kept failing
+# (`details.pending_human_action`). An event written before the counters
+# were merged names it by its verb.
+GITHUB_EXHAUSTION = "exhaust_github_failures"
+HISTORIC_GITHUB_EXHAUSTIONS = {
+    "exhaust_source_reads": lifecycle.BASE_BRANCH_UNAVAILABLE,
+    "require_upstream_access": lifecycle.UPSTREAM_UNAVAILABLE,
+    "exhaust_development_pr_launches": lifecycle.DEVELOPMENT_PR_NOT_OPENED,
+    "exhaust_upstream_branch_retries": "upstream_branch_failed",
+    "exhaust_comment_retries": "submission_comment_failed",
+}
+# The kinds this module gives the exhaustion of failed reads, which is
+# worded in plain words: of the base branch, and of the repository itself.
+READS_EXHAUSTED = f"{GITHUB_EXHAUSTION}/{lifecycle.BASE_BRANCH_UNAVAILABLE}"
+REPOSITORY_EXHAUSTED = f"{GITHUB_EXHAUSTION}/{lifecycle.UPSTREAM_UNAVAILABLE}"
+
+
+def failed_step(event: dict) -> str | None:
+    """The pending action an `exhaust_github_failures` event recorded: what
+    kept failing. ``None`` for any other event."""
+    if lifecycle.current_name(event["kind"]) != GITHUB_EXHAUSTION:
+        return None
+    named = (event.get("details") or {}).get("pending_human_action")
+    return named if isinstance(named, str) else HISTORIC_GITHUB_EXHAUSTIONS.get(event["kind"])
+
+
+def _kind(event: dict) -> str:
+    """The current verb of an event; the exhaustion of failed reads of the
+    upstream is told apart by what could not be read (``READS_EXHAUSTED``,
+    ``REPOSITORY_EXHAUSTED``)."""
+    kind = lifecycle.current_name(event["kind"])
+    step = failed_step(event)
+    return f"{kind}/{step}" if step in UNAVAILABLE_PENDING else kind
 
 
 class LedgerError(ValueError):
@@ -222,7 +256,7 @@ def _development_pr_guidance(details: dict) -> str:
     """What a human does once the controller could not open the development
     PR of a published head. Only trusted values are named: the count of
     failed calls; no PR body or log text."""
-    calls = details.get("github_calls")
+    calls = details.get("github_failures", details.get("github_calls"))
     spent = (f" after {calls} tries" if isinstance(calls, int) and not isinstance(calls, bool)
              else "")
     return (f"The controller could not open the development PR and read it back{spent}. Read "
@@ -244,7 +278,7 @@ PROVISIONING_TEMPORARY_GUIDANCE = {
 
 def _provisioning_exhausted_guidance(details: dict) -> str:
     """What a human does once the temporary failures of the provisioning
-    pass spent `fork_provisioning`. Only trusted values are named: the count
+    pass spent `github_failures`. Only trusted values are named: the count
     and the closed code of the last failure; no workflow log text."""
     attempts = details.get("attempts")
     spent = (f" {attempts} times" if isinstance(attempts, int)
@@ -291,7 +325,7 @@ def _observed(event: dict) -> str:
     """What the event observed, as bounded data: heads, links the pipeline
     recorded, the upstream pull request, a mismatch, release data."""
     details = event.get("details") or {}
-    kind = lifecycle.current_name(event["kind"])
+    kind = _kind(event)
     state = lifecycle.current_name(details.get("from_state"))
     parts = []
     if kind == "confirm_clean_head":
@@ -340,11 +374,12 @@ def _observed(event: dict) -> str:
     if kind in ("open_development_pr", "confirm_development_pr") \
             and details.get("pr_number") is not None:
         parts.append(f"Development PR #{_quotable(details.get('pr_number'), 12)}.")
-    if kind == "exhaust_development_pr_launches" or (
+    if failed_step(event) == lifecycle.DEVELOPMENT_PR_NOT_OPENED or (
             kind == "record_reminder"
             and details.get("pending_human_action") == lifecycle.DEVELOPMENT_PR_NOT_OPENED):
         parts.append(_development_pr_guidance(details))
-    if (kind == "require_provisioning_intervention" and "attempts" in details) or (
+    if (kind == "require_provisioning_intervention" and "attempts" in details) \
+            or failed_step(event) == PROVISIONING_EXHAUSTED or (
             kind == "record_reminder"
             and details.get("pending_human_action") == PROVISIONING_EXHAUSTED):
         parts.append(_provisioning_exhausted_guidance(details))
@@ -403,9 +438,9 @@ def _observed(event: dict) -> str:
 # entries, and the reminders of their waits, are written in plain words
 # (`plain_message`): they name no verb, budget, field, state, or pending
 # action of the table.
-UNAVAILABLE_KINDS = frozenset({"require_base_branch", "exhaust_source_reads",
-                               "require_upstream_access", "require_renamed_upstream"})
-REPOSITORY_KINDS = frozenset({"require_upstream_access", "require_renamed_upstream"})
+UNAVAILABLE_KINDS = frozenset({"require_base_branch", READS_EXHAUSTED,
+                               REPOSITORY_EXHAUSTED, "require_renamed_upstream"})
+REPOSITORY_KINDS = frozenset({REPOSITORY_EXHAUSTED, "require_renamed_upstream"})
 RENAMED_BASE_KINDS = frozenset({"follow_renamed_base", "resume_renamed_base"})
 READ_AGAIN_KINDS = frozenset({"resume_upstream_read"})
 UNAVAILABLE_PENDING = frozenset({lifecycle.BASE_BRANCH_UNAVAILABLE, lifecycle.UPSTREAM_UNAVAILABLE})
@@ -471,7 +506,7 @@ def _unavailable_guidance(record: dict, event: dict) -> str:
             or pending.get("kind") not in UNAVAILABLE_PENDING:
         return ""
     revision = record["revision"]
-    by_reads = pending.get("counter") == "source_reads"
+    by_reads = pending.get("counter") == "github_failures"
     moved = (" A repository that was renamed or transferred is a new request: park, then "
              "abandon, and file a request for its new name.")
     if pending["kind"] == lifecycle.UPSTREAM_UNAVAILABLE and by_reads:
@@ -518,7 +553,7 @@ def plain_message(event: dict, record: dict) -> str | None:
     observed, and what a human can do. It names no verb, budget, field, or
     pending action of the table; the commands below the entry are the only
     names a human types."""
-    kind = lifecycle.current_name(event["kind"])
+    kind = _kind(event)
     details = event.get("details") or {}
     # The error of a counted read; a definitive answer is the cause itself.
     observed = (f" Last error: `{_quotable(details['why'], 600)}`."
@@ -957,23 +992,20 @@ def _plain_unavailable(event: dict, record: dict, kind: str, details: dict):
     if details.get("renamed_repository"):
         action = ("This is a new request: post {park}, then {abandon}, and file a request for the "
                   "new name.")
-    elif (waiting and pending.get("counter") == "source_reads") or kind == "exhaust_source_reads":
+    elif (waiting and pending.get("counter") == "github_failures") \
+            or kind in (READS_EXHAUSTED, REPOSITORY_EXHAUSTED):
         action = "Nothing to do: the pipeline keeps reading it. Post {resume} to read it now."
     else:
         action = "Once it can be read again, post {resume}."
     cause = _first_sentence(_unavailable_cause(
         kind if kind in UNAVAILABLE_KINDS
-        else "require_upstream_access" if repository else "require_base_branch", details))
+        else REPOSITORY_EXHAUSTED if repository else "require_base_branch", details))
     return what, _fill(action, record), [cause]
 
 
 BUDGET_WORDS = {
-    "task_total": "all task tries", "task_recovery": "task recovery tries",
-    "planning_attempts": "planning tries", "repair_attempts_cluster": "repairs of the same failure",
-    "no_progress": "tries without progress", "flaky_reruns": "CI reruns",
-    "interrupted_reruns": "reruns of interrupted CI",
-    "publish_recovery": "publication retries", "source_reads": "upstream reads",
-    "github_calls": "failed GitHub calls",
+    "task_total": "all task tries", "failed_tasks": "tries in a row that did not succeed",
+    "test_reruns": "CI reruns on this head", "github_failures": "tries of GitHub calls and reads",
 }
 
 
@@ -1025,7 +1057,7 @@ def _entry(event: dict, record: dict) -> tuple[str, str, list[str], str | None]:
     """What happened, what to do, the context, and the command to post (a
     code block), for one event."""
     details = event.get("details") or {}
-    kind = lifecycle.current_name(event["kind"])
+    kind = _kind(event)
     source = lifecycle.current_name(details.get("from_state"))
     target = lifecycle.current_name(details.get("to_state")) or engine.state_key(record)
     plain = _plain_unavailable(event, record, kind, details)
@@ -1107,7 +1139,8 @@ def _entry(event: dict, record: dict) -> tuple[str, str, list[str], str | None]:
             if pending == PROVISIONING_FAILED else None
         if clash:
             what, action, bullets = clash[0], clash[1], list(clash[2])
-        elif kind == "require_provisioning_intervention" and details.get("failure"):
+        elif (kind == "require_provisioning_intervention"
+              or failed_step(event) == PROVISIONING_EXHAUSTED) and details.get("failure"):
             failure = details["failure"] if isinstance(details["failure"], str) else ""
             bullets.append(
                 PROVISIONING_TEMPORARY_GUIDANCE.get(failure, PROVISIONING_TEMPORARY_GUIDANCE["error"])
@@ -1120,7 +1153,7 @@ def _entry(event: dict, record: dict) -> tuple[str, str, list[str], str | None]:
         return (_reminder(what) if reminder else what, _fill(action, record), bullets[:2], None)
     if target == "parked.idle":
         what = {"park_planning": "Planning decided not to port this project for now.",
-                "exhaust_repair_attempts": "The agent made no progress after repeated tries, so work stopped."
+                "exhaust_failed_tasks": "The agent made no progress after repeated tries, so work stopped."
                 }.get(kind, "Work on this contribution stopped.")
         bullets = _facts(details, record)
         if record.get("parked_reason"):
@@ -1266,7 +1299,7 @@ def notifies(event: dict, source: str | None, target: str | None) -> bool:
     # A wait for an unavailable upstream is announced even when it replaces
     # another wait of the same state (a renamed repository that is back
     # under its recorded name, its base branch missing).
-    if lifecycle.current_name(event["kind"]) in UNAVAILABLE_KINDS:
+    if _kind(event) in UNAVAILABLE_KINDS:
         return True
     if lifecycle.current_name(event["kind"]) == "verify_upstream_pr" \
             and (event.get("details") or {}).get("renamed_to"):

@@ -77,9 +77,12 @@ class TestTheRecordMigration(unittest.TestCase):
                 # Nothing else changes: the revision, the head, the budgets.
                 # (the queue fields of its Result's artifact retire with it, and
                 # so does the field that named an open remote operation).
+                # The budget is in the shape of the four retry counters, as
+                # the field migration writes it.
                 self.assertNotIn("active_operation_id", record)
+                self.assertEqual(record["budget"], engine.with_defaults(before)[0]["budget"])
                 self.assertEqual({k for k in record if record[k] != before[k]}
-                                 - {"proposal_artifact"}, {"fork", "updated_at"})
+                                 - {"proposal_artifact"}, {"fork", "updated_at", "budget"})
                 self.assertEqual(event["kind"], state.BRANCH_MIGRATED)
                 self.assertEqual(event["cause"]["id"], state.BRANCH_MIGRATION)
                 self.assertEqual(event["details"]["head_ref"], before["fork"]["head_ref"])

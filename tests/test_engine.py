@@ -138,8 +138,10 @@ def scenario(state, verb, t):
         rec["fork"] = None
     if "refresh recorded" in guards:
         rec["refresh"] = dict(SAMPLE["refresh"])
-    if "task_recovery and task_total remain" in guards:
-        counts.update(task_recovery=1, task_total=0)
+    if lc.TASK_RETRY_REMAINS in guards:
+        counts.update(failed_tasks=0, task_total=0)
+    if lc.FAILED_TASKS_COUNTED in guards:
+        counts["failed_tasks"] = 1
     if lc.RECOVERY_EXHAUSTED in guards:
         # The first failure the row names: a task whose run ended without a
         # Result.
@@ -151,28 +153,26 @@ def scenario(state, verb, t):
         budget = lc.RECOVERY_FAILURES[failure][0][-1]
         rec["active_task"] = copy.deepcopy(SAMPLE["active_task"])
         counts[budget] = lc.budget_limit(budget, POLICY)
-    if guards & {lc.REPAIR_BUDGETS_REMAIN, lc.REVISION_BUDGETS_REMAIN,
-                 lc.REVIEW_REVISION_BUDGETS_REMAIN}:
-        counts.update(repair_attempts_cluster=0, no_progress=0, task_total=0)
-    if lc.REPAIR_BUDGET_EXHAUSTED in guards:
-        counts["no_progress"] = lc.budget_limit("no_progress", POLICY)
-    if lc.REVISION_BUDGET_EXHAUSTED in guards:
-        counts.update(repair_attempts_cluster=0, no_progress=0,
-                      task_total=lc.budget_limit("task_total", POLICY))
     if lc.UPSTREAM_READ_WAIT in guards:
-        rec["pending_human_action"]["counter"] = "source_reads"
+        rec["pending_human_action"].update(kind=lc.BASE_BRANCH_UNAVAILABLE,
+                                           counter="github_failures")
     if lc.RENAME_CAUSED_WAIT in guards:
         rec["pending_human_action"].update(kind=lc.UPSTREAM_UNAVAILABLE, counter=None)
     if verb == "require_provisioning_intervention":
         facts.add("provisioning_blocked")
-    if verb in ("exhaust_source_reads", "require_upstream_access"):
-        # Exhausted: the count is reached and the minimum time has passed.
-        facts.add("base_branch_unread")
-        if verb == "require_upstream_access":
-            facts.add("upstream_repository_unread")
-        rec["budget"] = dict(rec["budget"],
-                             source_unavailable=lc.budget_limit("source_reads", POLICY),
-                             source_unavailable_since=LONG_AGO)
+    if verb == "exhaust_github_failures":
+        limit = lc.budget_limit("github_failures", POLICY)
+        if state in lc.BASE_BRANCH_WAITS:
+            # Failed reads: the count is reached and the minimum time has passed.
+            facts.add("base_branch_unread")
+            rec["budget"] = dict(rec["budget"], github_failures=dict(
+                lc.fresh_github_failures(), count=limit, reads=limit, since=LONG_AGO,
+                at=LONG_AGO))
+        else:
+            # Failed calls: of the development PR, or of the effect of the state.
+            if state.startswith("development."):
+                facts.add("development_pr_due")
+            counts["github_failures"] = limit
     if verb == "reject_patch_proposal" and state == "development.agent_running":
         facts.add("proposal_rejected_or_blocked")
     # The step of `handoff.preparing` the row is guarded by: what the record
@@ -205,7 +205,7 @@ def scenario(state, verb, t):
             values[name] = copy.deepcopy(SAMPLE[name])
     if e.task in ("allocate", "reallocate"):
         values["active_task"] = copy.deepcopy(SAMPLE["active_task"])
-    if "task_recovery" in t.charges:
+    if e.task == "reallocate":
         rec["active_task"] = copy.deepcopy(SAMPLE["active_task"])
     schemas.validate("contribution", rec)
     kwargs = dict(policy=POLICY, now=NOW, command=command, facts=facts, counts=counts,
@@ -302,7 +302,8 @@ class TestTableIsExercised(unittest.TestCase):
                     if name in lc.QUALIFIED_CLEARS:
                         continue  # a part of a field, tested in TestTableDecisions
                     if name not in sets:
-                        self.assertFalse(get(new, name), f"{name} is not cleared")
+                        self.assertEqual(get(new, name) or None, engine._EMPTY.get(name) or None,
+                                         f"{name} is not cleared")
                 if lc.TASK_FEEDBACK in e.sets:
                     self.assertEqual(new["active_task"]["feedback_evidence_ids"],
                                      rec.get("pending_feedback_evidence_ids") or [])
@@ -331,7 +332,7 @@ class TestTableIsExercised(unittest.TestCase):
     def test_no_task_is_requested_while_a_published_head_awaits_its_pr(self):
         """The task rows of `development.fix_needed` wait while the caller
         read a published head without its development PR."""
-        waiting = {"request_patch", "request_repair", "exhaust_repair_attempts"}
+        waiting = {"request_patch", "request_repair", "exhaust_failed_tasks"}
         seen = set()
         for state, verb, t, _target in all_rows():
             if lc.NO_DEVELOPMENT_PR_DUE not in t.guard:
@@ -357,10 +358,8 @@ class TestTableIsExercised(unittest.TestCase):
                     if verb == "resume_upstream_review" and fact == "upstream_pr_open_or_merged":
                         continue  # required for pr_closed_unmerged only, tested below
                     fewer = dict(kwargs, facts=kwargs["facts"] - {fact})
-                    if verb == "require_provisioning_intervention":
-                        fewer["counts"] = {"fork_provisioning": 0}
                     if verb == "reject_patch_proposal":
-                        fewer["counts"] = dict(kwargs["counts"], flaky_reruns=0)
+                        fewer["counts"] = dict(kwargs["counts"], test_reruns=0)
                     out = take(rec, verb, **fewer)
                     self.assertFalse(out.accepted)
                     self.assertIs(out.record, rec)

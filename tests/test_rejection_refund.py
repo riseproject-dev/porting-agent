@@ -5,8 +5,8 @@ contradiction.
 
 The worker gate and the fork publisher once required different sets for the
 `changed_files` of a rewrite, so the live ``sample-dev--widget/3`` was rejected
-twice (events 44 and 46), charged `no_progress` both times, and parked with
-"repair budgets exhausted: no_progress". The migration returns the charges
+twice (events 44 and 46), charged `failed_tasks` both times, and parked with
+"repair budgets exhausted: failed_tasks". The migration returns the charges
 and the record, once.
 """
 
@@ -106,12 +106,12 @@ class TestComposition(_Store):
 class TestRefund(_Store):
     def test_the_parked_record_returns_to_repair_with_its_charges_refunded(self):
         self.assertEqual(self.record["phase"], "parked")
-        self.assertEqual(self.record["budget"]["no_progress_streak"], 2)
+        self.assertEqual(self.record["budget"]["failed_tasks"], 2)
         written = self.apply()
         self.assertEqual(len(written), 2)
         record = self.read()
         self.assertEqual((record["phase"], record["activity"]), ("development", "fix_needed"))
-        self.assertEqual(record["budget"]["no_progress_streak"], 0)
+        self.assertEqual(record["budget"]["failed_tasks"], 0)
         self.assertEqual(record["budget"]["attempts_used"], self.record["budget"]["attempts_used"])
         self.assertIsNone(record["parked_reason"])
         self.assertIsNone(record["previous_phase"])
@@ -119,7 +119,7 @@ class TestRefund(_Store):
         self.assertEqual(record["revision"], self.record["revision"])
         [event] = self.refunds()
         self.assertEqual(event["details"]["refunded"], [44, 46])
-        self.assertEqual(event["details"]["returned"], {"no_progress": 2})
+        self.assertEqual(event["details"]["returned"], {"failed_tasks": 2})
         self.assertTrue(event["details"]["unparked"])
         self.assertEqual(event["cause"], {"type": "migration", "id": state.REFUND_MIGRATION})
         self.assertEqual(event["sequence"], 48)
@@ -132,7 +132,7 @@ class TestRefund(_Store):
                         pending_human_action={
                             "kind": "repair_budget_exhausted", "requested_at": NOW,
                             "reminded_at": None, "escalated_at": None,
-                            "counter": "no_progress"}))
+                            "counter": "failed_tasks"}))
         self.apply()
         record = self.read()
         self.assertEqual((record["phase"], record["activity"]), ("development", "fix_needed"))
@@ -157,19 +157,19 @@ class TestRefund(_Store):
     def test_a_charge_that_a_later_publication_started_again_is_not_refunded(self):
         # The streak started again after the rejections: nothing counts.
         record = copy.deepcopy(self.record)
-        record["budget"]["no_progress_streak"] = 0
+        record["budget"]["failed_tasks"] = 0
         self.write(record)
         self.other_refresh()
         self.assertEqual(state.pending_record_migrations(self.root, POLICY), [])
 
     def test_only_the_rejections_still_counted_are_refunded(self):
         record = copy.deepcopy(self.record)
-        record["budget"]["no_progress_streak"] = 1
+        record["budget"]["failed_tasks"] = 1
         self.write(record)
         self.apply()
         [event] = self.refunds()
         self.assertEqual(event["details"]["refunded"], [46])
-        self.assertEqual(self.read()["budget"]["no_progress_streak"], 0)
+        self.assertEqual(self.read()["budget"]["failed_tasks"], 0)
 
     def test_a_rejection_for_another_reason_is_not_refunded(self):
         self.other_refresh()
@@ -182,11 +182,11 @@ class TestRefund(_Store):
         for sequence in (50, 51):
             self.event(sequence, reason="the series breaks the project's commit conventions: y")
         record = copy.deepcopy(self.record)
-        record["budget"]["no_progress_streak"] = 4
+        record["budget"]["failed_tasks"] = 4
         self.write(record)
         self.apply()
         record = self.read()
-        self.assertEqual(record["budget"]["no_progress_streak"], 2)
+        self.assertEqual(record["budget"]["failed_tasks"], 2)
         self.assertEqual(record["phase"], "parked")
         [event] = self.refunds()
         self.assertEqual(event["details"]["refunded"], [44, 46])
@@ -208,11 +208,11 @@ class TestRefund(_Store):
         self.assertEqual(event["details"]["refunded"], [44])
 
     def test_task_total_is_not_refunded(self):
-        self.event(46, charged=["no_progress", "task_total"])
+        self.event(46, charged=["failed_tasks", "task_total"])
         self.apply()
         record = self.read()
         self.assertEqual(record["budget"]["attempts_used"], self.record["budget"]["attempts_used"])
-        self.assertEqual(self.refunds()[0]["details"]["returned"], {"no_progress": 2})
+        self.assertEqual(self.refunds()[0]["details"]["returned"], {"failed_tasks": 2})
 
     def test_a_record_created_after_the_cutoff_reads_no_events(self):
         record = copy.deepcopy(self.record)
@@ -232,7 +232,7 @@ class TestRefund(_Store):
         self.assertEqual(verbs, ["request_patch"])
         [record] = [r for kind, r in out.staged if kind == "contributions"]
         self.assertEqual(record["activity"], "agent_running")
-        self.assertEqual(record["budget"]["no_progress_streak"], 0)
+        self.assertEqual(record["budget"]["failed_tasks"], 0)
 
     def test_the_status_ledger_words_the_event(self):
         import status_ledger

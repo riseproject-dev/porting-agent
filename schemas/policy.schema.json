@@ -110,45 +110,30 @@
       "type": "object",
       "additionalProperties": false,
       "required": [
-        "infrastructure_per_head_failure",
-        "flaky_reruns",
-        "patch_attempts_per_cluster",
-        "no_progress_review_after",
-        "max_attempts_per_contribution"
+        "max_tasks_per_contribution",
+        "failed_tasks",
+        "test_reruns",
+        "github_failures",
+        "source_unavailable_minutes"
       ],
       "properties": {
-        "infrastructure_per_head_failure": {
-          "type": "integer"
-        },
-        "flaky_reruns": {
-          "type": "integer"
-        },
-        "patch_attempts_per_cluster": {
-          "type": "integer"
-        },
-        "no_progress_review_after": {
-          "type": "integer"
-        },
-        "max_attempts_per_contribution": {
-          "type": "integer"
-        },
-        "planning_attempts": {
+        "max_tasks_per_contribution": {
           "type": "integer",
           "minimum": 1
         },
-        "task_recovery": {
+        "failed_tasks": {
           "type": "integer",
-          "minimum": 0
+          "minimum": 1
         },
-        "source_unavailable_reads": {
+        "test_reruns": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "github_failures": {
           "type": "integer",
           "minimum": 1
         },
         "source_unavailable_minutes": {
-          "type": "integer",
-          "minimum": 1
-        },
-        "fork_provisioning": {
           "type": "integer",
           "minimum": 1
         }
