@@ -1,0 +1,40 @@
+{
+  "at": "2026-12-03T16:01:55.003282+00:00",
+  "cause": {
+    "id": "run-completed",
+    "type": "tick"
+  },
+  "contribution_id": "linka-cloud--d2vm/7",
+  "details": {
+    "from_state": "planning.agent_running",
+    "pipeline_failure": {
+      "free_count": null,
+      "job": "agent",
+      "release": "changed",
+      "run_id": "47143672970",
+      "step": "Execute Pi CLI: the model provider answered no request",
+      "version": "e38107290d0e49f18e90ea39477fed0a18350f20fbf50157b28c1775d74f9223"
+    },
+    "result": "missing",
+    "run_conclusion": "failure",
+    "run_state": "completed",
+    "to_state": "planning.agent_running",
+    "verb": "reallocate_after_pipeline_failure",
+    "work": "linka-cloud--d2vm/7@g0.r17:planning",
+    "worker_run": "47143672970"
+  },
+  "from": {
+    "revision": 17
+  },
+  "kind": "reallocate_after_pipeline_failure",
+  "revision_bumped": true,
+  "run": {
+    "attempt": 1,
+    "id": 47145388320
+  },
+  "schema_version": 1,
+  "sequence": 67,
+  "to": {
+    "revision": 18
+  }
+}
