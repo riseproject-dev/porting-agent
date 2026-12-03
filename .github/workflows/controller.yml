@@ -439,28 +439,42 @@ jobs:
       - name: Launch the planner and worker runs of the committed tasks
         # One run per task, after the state commit that records the task
         # file and the launch (`active_task.launched_at`): a run reads its
-        # task at the commit it runs. A launch that fails leaves a task whose
-        # run never appears, which the task recovery of a later tick retries.
+        # task at the commit it runs. A launch that fails does not stop the
+        # others and fails the step; its task has no run, which the task
+        # recovery of a later tick retries. The dispatch API answers with the
+        # id of the run it created, which `task_launch` writes into the
+        # checkout as `run_id` of the task file for the next step to publish.
+        id: launch
         if: >-
           steps.policy.outputs.read_only == 'false' &&
           steps.state-commit.outputs.committed == 'true'
         env:
           GH_TOKEN: ${{ steps.control-token.outputs.token }}
+        run: uv run --locked python -m task_launch launch --report report.json
+      - name: Record the run ids of the launched runs in the state
+        # Published as every state commit is: the identity of the App, its
+        # token on the remote, and a commit sha printed by `state_commit`.
+        # It runs when a launch failed too, so the runs that started are
+        # recorded.
+        # When this commit is not published, the next tick that lists the
+        # run records its id (`reconcile.listed_run_ids`).
+        if: >-
+          !cancelled() &&
+          steps.policy.outputs.read_only == 'false' &&
+          steps.launch.outcome != 'skipped'
+        env:
+          GH_TOKEN: ${{ steps.control-token.outputs.token }}
+          APP_SLUG: ${{ steps.control-token.outputs.app-slug }}
         run: |
           set -euo pipefail
-          failed=0
-          while IFS=$'\t' read -r workflow contribution task revision file; do
-            case "$workflow" in
-              planner.lock.yml|worker.lock.yml) ;;
-              *) echo "::error::unexpected task workflow $workflow"; failed=1; continue ;;
-            esac
-            # A failed launch does not stop the others.
-            gh workflow run "$workflow" --repo "$GITHUB_REPOSITORY" --ref main \
-              -f contribution_id="$contribution" -f task_id="$task" \
-              -f revision="$revision" -f task_file="$file" \
-              || { echo "::error::the launch of the run of $task failed"; failed=1; }
-          done < <(jq -r '.task_launches[]? | [.workflow, .contribution_id, .task_id, (.revision|tostring), .task_file] | @tsv' report.json)
-          exit "$failed"
+          scripts/git_identity.sh
+          git remote set-url origin "https://x-access-token:${GH_TOKEN}@github.com/${GITHUB_REPOSITORY}.git"
+          uv run --locked python -m state_commit \
+            --message "porting-agent: record launched runs (run ${GITHUB_RUN_ID})" \
+            | tee state-commit.out
+          # state_commit prints a commit sha when it published and
+          # "no state changes" when no launch answered with a run id.
+          tail -n 1 state-commit.out | grep -Eqx '[0-9a-f]{40}|no state changes'
       - name: Follow up after a state commit
         # A commit can make a task due that only a later tick sees. The follow-up
         # run commits only if it changes something, so the chain stops by

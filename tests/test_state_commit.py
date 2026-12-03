@@ -59,6 +59,17 @@ class TestStateCommit(unittest.TestCase):
         self.assertIn(self.path, files)
         self.assertEqual(git(self.origin, "rev-parse", "main"), sha)
 
+    def test_records_the_tip_holds_already_publish_nothing(self):
+        """The commit of the launched runs re-reads every record the tick
+        wrote: when none took a run id, no empty commit is pushed."""
+        publish = lambda: state_commit.publish(  # noqa: E731
+            self.pub, remote="origin", branch="main", records_for=lambda tip: {self.path: self.rec},
+            message="state", policy=self.p)
+        sha = publish()
+        self.assertEqual(git(self.origin, "rev-parse", "main"), sha)
+        self.assertIsNone(publish())
+        self.assertEqual(git(self.origin, "rev-parse", "main"), sha)
+
     def test_recheck_failure_defers(self):
         with self.assertRaises(state_commit.PublishError):
             state_commit.publish(self.pub, remote="origin", branch="main",

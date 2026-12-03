@@ -42,7 +42,7 @@ The kinds of evidence, and the prefix of their file name:
 | `human_relay`, `human_inquiry` | `review-...` | Review feedback relayed to a worker. |
 | `submission_rewrite` | `submission-rewrite-...` | The verdict on the series proposed upstream. |
 | `work_history` | `history-<hex>.json` | The history built for one task (below). |
-| `task` | `task-<hex>.json` | The task file of one planner or worker run. |
+| `task` | `task-<hex>.json` | The task file of one planner or worker run, with the id of that run in `run_id` (absent before the launch, `null` when not known). |
 
 ## List before you read
 

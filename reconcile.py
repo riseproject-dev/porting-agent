@@ -2345,8 +2345,29 @@ def _tick(api: collect.Api, snap: Snapshot, *, policy: dict, now: datetime,
     out.report["task_launches"] = task_launches(
         contributions, out, snap.evidence, runs=task_runs if observe else None,
         policy=policy, now=iso, skip=skip) if observe else []
+    # 7. The run ids a tick launched and did not publish.
+    out.staged.extend(listed_run_ids(snap.evidence, task_runs if observe else None))
     out.staged = observe_ci.dedupe(out.staged)
     return out
+
+
+def listed_run_ids(evidence: dict[str, dict], runs: list[dict] | None
+                   ) -> list[tuple[str, dict]]:
+    """The committed task files without a run id whose run is listed in
+    ``runs`` under its task id (``tasks.run_name``), each with the id of that
+    run, the newest when several are. The launch step records the run id in
+    a state commit of its own (``task_launch``); when that commit is not
+    published, the next tick that lists the run records it here."""
+    staged: dict[str, dict] = {}
+    for run in runs or []:
+        eid = task_build.evidence_id(run["name"]) if run.get("name") else None
+        task = evidence.get(eid)
+        if eid in staged or not task or task.get("kind") != task_build.KIND \
+                or task["data"].get("dedupe_key") != run["name"] \
+                or task.get("run_id") is not None:
+            continue
+        staged[eid] = dict(task, run_id=run["id"])
+    return [("evidence", record) for record in staged.values()]
 
 
 # How long a task waits for its history while a steering list fails with an

@@ -241,7 +241,7 @@ class TestPlannerSecurityAndContinuation(unittest.TestCase):
         self.assertIn('workflows="planner.lock.yml worker.lock.yml"', controller_text)
         self.assertIn("actions/workflows/$workflow/runs?per_page=100", controller_text)
         self.assertIn("scripts/artifact_index.sh porting-publication", controller_text)
-        self.assertIn('gh workflow run "$workflow"', controller_text)
+        self.assertIn("python -m task_launch launch --report report.json", controller_text)
         self.assertNotIn("dispatcher", controller_text)
         # No workflow provisions the fork: the reconcile step does, with the
         # two App tokens it mints itself (each once) and no other token.
