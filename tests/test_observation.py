@@ -222,6 +222,33 @@ class TestPullRequestCheckSelection(unittest.TestCase):
             required_job_patterns=[], expected_wheels=[], produced_wheels=[])
         self.assertEqual(verdict.state, "access_wait")
 
+    def test_a_run_of_a_pull_request_from_a_fork_lists_no_pull_request(self):
+        outer = self
+
+        class Api(self.Api):
+            def paginate(self, path, **_kwargs):
+                self.paths.append(path)
+                if "check-runs" in path:
+                    return [{"id": 106, "name": "tests", "status": "completed",
+                             "conclusion": "success", "app": {"slug": "github-actions"}}]
+                if "/actions/runs?" in path:
+                    return [
+                        {**run(6), "pull_requests": [],
+                         "head_repository": {"full_name": "fork/project"}},
+                        {**run(7, conclusion="failure"), "pull_requests": [],
+                         "head_repository": {"full_name": "Example/Project"}},
+                    ]
+                if "/actions/runs/6/attempts/1/jobs" in path:
+                    return [{**job(106, "tests"), "run_id": 6, "run_attempt": 1}]
+                if "/artifacts" in path or "/statuses" in path:
+                    return []
+                raise outer.failureException(path)
+
+        api = Api()
+        snap = collect.ci_snapshot(api, "example/project", SHA_A)
+        self.assertEqual([r["id"] for r in snap.runs], [6])
+        self.assertFalse(any("/actions/runs/7/" in path for path in api.paths))
+
 
 class TestExactHeadCiReconciliation(unittest.TestCase):
     HEAD = "b29a8f49374004d650cf312e9c31848953e5ae60"

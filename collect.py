@@ -1597,6 +1597,19 @@ def _norm_run(r: dict) -> dict:
             "workflow_sha": None}
 
 
+def _pull_request_run(r: dict, full_name: str) -> bool:
+    """Whether a workflow run of ``full_name`` is a ``pull_request`` run of a
+    pull request. GitHub lists the pull requests of a run only when their
+    head is in the same repository: a run whose head repository is another
+    one (a pull request from a fork) never lists any, and is one."""
+    if r.get("event") != "pull_request":
+        return False
+    if r.get("pull_requests"):
+        return True
+    head = (r.get("head_repository") or {}).get("full_name")
+    return isinstance(head, str) and head.lower() != full_name.lower()
+
+
 def _norm_job(j: dict) -> dict:
     return {"id": j["id"], "run_id": j["run_id"], "run_attempt": j.get("run_attempt", 1),
             "name": j["name"], "status": j["status"], "conclusion": j.get("conclusion"),
@@ -1613,7 +1626,8 @@ def ci_snapshot(api: Api, full_name: str, head_sha: str, *, max_runs: int = 30) 
     """The latest pull-request checks shown by GitHub for one exact head.
 
     Only Actions runs triggered by ``pull_request`` and associated with a
-    pull request are considered. Their jobs are retained only when the
+    pull request are considered; a run whose head is in another repository
+    is one, although GitHub lists no pull request for it. Their jobs are retained only when the
     commit check-runs endpoint with ``filter=latest`` returns the same check
     id, which matches the checks shown on the pull request web UI. Push,
     dispatch and superseded check runs do not participate in the verdict.
@@ -1638,7 +1652,7 @@ def ci_snapshot(api: Api, full_name: str, head_sha: str, *, max_runs: int = 30) 
                         key="workflow_runs", max_pages=2)
     pull_request_runs = [
         _norm_run(r) for r in runs
-        if r.get("event") == "pull_request" and bool(r.get("pull_requests"))
+        if _pull_request_run(r, full_name)
     ][:max_runs]
     for r in ci_evidence.latest_attempts(pull_request_runs):
         jobs = api.paginate(f"/repos/{full_name}/actions/runs/{r['id']}/attempts/{r['run_attempt']}/jobs?per_page=100",
