@@ -118,18 +118,33 @@ class TestNameMigration(StateCopy):
     def test_only_the_names_change(self):
         written = state.apply_pending_record_migrations(self.repo, self.p, now=NOW)
         self.assertEqual(sorted(written), MIGRATED)
-        self.assertEqual(changed(fixture(LIVE), self.read(LIVE)), {
+        def outside_budget(rel):
+            return {k: v for k, v in changed(fixture(rel), self.read(rel)).items()
+                    if not k.startswith("budget.")}
+
+        self.assertEqual(outside_budget(LIVE), {
             "active_work": (None, "-"), "active_task": ("-", None),
             "active_operation_id": (None, "-"), "updated_at": (fixture(LIVE)["updated_at"], NOW),
-            "budget.investigation_attempts": (0, "-"), "budget.planning_attempts": ("-", 0),
             "dossier_evidence_id": ("dossier-closeio--ciso8601--1-r2", "-"),
             "plan_evidence_id": ("-", "dossier-closeio--ciso8601--1-r2")})
-        self.assertEqual(changed(fixture(PARKED), self.read(PARKED)), {
+        self.assertEqual(outside_budget(PARKED), {
             "active_work": (None, "-"), "active_task": ("-", None),
             "active_operation_id": (None, "-"), "updated_at": (fixture(PARKED)["updated_at"], NOW),
-            "budget.investigation_attempts": (0, "-"), "budget.planning_attempts": ("-", 0),
             "dossier_evidence_id": (None, "-"), "plan_evidence_id": ("-", None),
             "previous_phase": ("investigation", "planning")})
+        # The budget: the renamed count of planning runs is one of the
+        # streaks the field migration then merges into `failed_tasks`, with
+        # the other counters the four retry counters replaced.
+        for rel, failed in ((LIVE, 1), (PARKED, 0)):
+            before = fixture(rel)["budget"]
+            self.assertEqual(before["investigation_attempts"], 0)
+            self.assertEqual(self.read(rel)["budget"], {
+                "policy_id": before["policy_id"], "attempts_used": before["attempts_used"],
+                "failed_tasks": failed,
+                "reruns": {"head_sha": before["reruns"]["head_sha"], "count": 0},
+                "github_failures": lifecycle.fresh_github_failures(),
+                "spent_estimate_usd_cents": before["spent_estimate_usd_cents"]})
+        self.assertEqual(fixture(LIVE)["budget"]["no_progress_streak"], 1)
         for rel in (LIVE_PLAN, PARKED_PLAN):
             self.assertEqual(changed(fixture(rel), self.read(rel)), {"kind": ("dossier", "plan")})
         for rel in PROJECTS:
@@ -253,7 +268,11 @@ class TestHistoricEvents(unittest.TestCase):
         verbs = {e.verb for e in lifecycle.table_edges()}
         for old, new in lifecycle.HISTORIC_NAMES.items():
             self.assertNotIn(old, verbs | set(lifecycle.LIFECYCLE) | set(lifecycle.BUDGETS))
+            # A counter of the renames that the four retry counters replaced
+            # since is mapped on by the field migration
+            # (``engine.RETIRED_COUNTERS``).
             self.assertTrue(new in verbs or new in lifecycle.LIFECYCLE or new in lifecycle.BUDGETS
+                            or lifecycle.BUDGETS.get(engine.RETIRED_COUNTERS.get(new))
                             or new in ("planning", "planning_failed", "plan", "plan_evidence_id",
                                        "active_task", "task_failed", "task_budget_exhausted"),
                             new)

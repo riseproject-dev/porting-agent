@@ -95,7 +95,7 @@ flowchart TB
         upstream_fix_needed["upstream_review.fix_needed"]
     end
 
-    upstream_agent_running -->|exhaust_recovery| upstream_waiting_human
+    upstream_agent_running -->|exhaust_failed_tasks| upstream_waiting_human
     upstream_waiting_ci -->|record_pr_closed_unmerged| upstream_waiting_human
     upstream_waiting_human ==>|resume_upstream_review<br/>/upstreaming resume| upstream_waiting_ci
     upstream_waiting_human ==>|resume_upstream_revision<br/>/upstreaming resume| upstream_fix_needed
@@ -177,7 +177,7 @@ flowchart TB
 
 Where repair-budget exhaustion is decided, and what it does.
 
-**Decision.** Exhaustion is decided at `development.fix_needed` only. When `repair_attempts_cluster` or `no_progress` is exhausted while `task_total` remains, the tick row `exhaust_repair_attempts` leads to `development.waiting_human` with the pending action `repair_budget_exhausted` and the exhausted counter in `pending_human_action.counter`. No planning runs again on its own and nothing parks: a human comments on the tracking issue and posts `/upstreaming resume`, which starts that counter again and requests a task that carries the comment as steering, or posts `/upstreaming refresh`, which runs complete planning again.
+**Decision.** Exhaustion is decided at `development.fix_needed` only. When `failed_tasks` is exhausted while `task_total` remains, the tick row `exhaust_failed_tasks` leads to `development.waiting_human` with the pending action `repair_budget_exhausted` and the exhausted counter in `pending_human_action.counter`. No planning runs again on its own and nothing parks: a human comments on the tracking issue and posts `/upstreaming resume`, which starts that counter again and requests a task that carries the comment as steering, or posts `/upstreaming refresh`, which runs complete planning again.
 
 ```mermaid
 flowchart TB
@@ -192,7 +192,7 @@ flowchart TB
 
     development_agent_running -->|reject_patch_proposal| development_fix_needed
     development_fix_needed -->|request_repair| development_agent_running
-    development_fix_needed ==>|exhaust_repair_attempts| development_waiting_human
+    development_fix_needed ==>|exhaust_failed_tasks| development_waiting_human
     development_waiting_human ==>|resume_development<br/>/upstreaming resume| development_fix_needed
     development_waiting_human -->|refresh_planning<br/>/upstreaming refresh| queued_idle
 ```
@@ -201,7 +201,7 @@ flowchart TB
 
 Which budget `reject_plan` charges.
 
-**Decision.** A dedicated `planning_attempts` budget with the key `retries.planning_attempts` (3) and its own counter. A Result without a plan charges it too instead of going straight to `planning.waiting_human`.
+**Decision.** `failed_tasks`, the count of agent tasks in a row that did not succeed, with the key `retries.failed_tasks` (3). A Result without a plan charges it too instead of going straight to `planning.waiting_human`.
 
 ```mermaid
 flowchart TB
@@ -213,7 +213,7 @@ flowchart TB
 
     planning_idle -->|dispatch_planning| planning_agent_running
     planning_agent_running ==>|reject_plan| planning_idle
-    planning_agent_running ==>|exhaust_planning_recovery| planning_waiting_human
+    planning_agent_running ==>|exhaust_failed_tasks| planning_waiting_human
     planning_waiting_human -->|resume_planning<br/>/upstreaming resume| planning_idle
 ```
 
@@ -221,7 +221,7 @@ flowchart TB
 
 What a worker run whose push did not land takes, and where `resume_development` leads after its recovery is exhausted.
 
-**Decision.** A worker run whose push did not land on the branch is a task graph terminal without a usable Result: `allocate_task_retry` requests the task again within `task_recovery` and `task_total`, and once those are spent `exhaust_recovery` waits for a human with `task_failed`. `resume_development` leads to `development.fix_needed` and requests a fresh task. A push that landed is accepted only from the branch head the controller reads.
+**Decision.** A worker run whose push did not land on the branch is a task graph terminal without a usable Result: `allocate_task_retry` requests the task again within `failed_tasks` and `task_total`, and once those are spent `exhaust_failed_tasks` waits for a human with `task_failed`. `resume_development` leads to `development.fix_needed` and requests a fresh task. A push that landed is accepted only from the branch head the controller reads.
 
 ```mermaid
 flowchart TB
@@ -232,7 +232,7 @@ flowchart TB
     end
 
     development_agent_running -->|allocate_task_retry| development_agent_running
-    development_agent_running ==>|exhaust_recovery| development_waiting_human
+    development_agent_running ==>|exhaust_failed_tasks| development_waiting_human
     development_waiting_human ==>|resume_development<br/>/upstreaming resume| development_fix_needed
 ```
 
@@ -240,7 +240,7 @@ flowchart TB
 
 Whether a run that never started and a run without a Result lead to the same place.
 
-**Decision.** Both wait for a human: a task whose run never started is recovered like one whose run ended without a usable Result, within `task_recovery`, and its exhaustion leads to the phase's `waiting_human` in planning, development, and upstream review (one row, `exhaust_recovery`). An observed development PR that does not match the record takes `record_pr_mismatch` to `development.waiting_human`.
+**Decision.** Both wait for a human: a task whose run never started is recovered like one whose run ended without a usable Result, within `failed_tasks`, and its exhaustion leads to the phase's `waiting_human` in planning, development, and upstream review (one row, `exhaust_failed_tasks`). An observed development PR that does not match the record takes `record_pr_mismatch` to `development.waiting_human`.
 
 ```mermaid
 flowchart TB
@@ -250,7 +250,7 @@ flowchart TB
         development_waiting_human["development.waiting_human"]
     end
 
-    development_agent_running ==>|exhaust_recovery| development_waiting_human
+    development_agent_running ==>|exhaust_failed_tasks| development_waiting_human
     development_waiting_ci ==>|record_pr_mismatch| development_waiting_human
 ```
 
@@ -354,7 +354,7 @@ flowchart TB
 
 How provisioning failures are recovered, and whether the `approve-scope` and `provision` commands stay.
 
-**Decision.** `approve-scope` and `provision` are retired. The `provisioning_attempts` budget and `exhaust_provisioning_attempts` are removed; a human parks explicitly. The controller provisions the fork itself in `queued.provisioning`, before planning. A temporary failure is tried again by the next pass within `fork_provisioning`; exhausting it waits for a human and does not park. A definite failure waits for a human at once. The wait is `queued.waiting_human`: there is no provisioning phase.
+**Decision.** `approve-scope` and `provision` are retired. The `provisioning_attempts` budget and `exhaust_provisioning_attempts` are removed; a human parks explicitly. The controller provisions the fork itself in `queued.provisioning`, before planning. A temporary failure is tried again by the next pass within `github_failures`; exhausting it waits for a human and does not park. A definite failure waits for a human at once. The wait is `queued.waiting_human`: there is no provisioning phase.
 
 ```mermaid
 flowchart TB
@@ -381,7 +381,7 @@ flowchart TB
 
 What happens when a revision task in upstream review is rejected or reports no change.
 
-**Decision.** A rejected proposal takes `reject_patch_proposal` to `upstream_review.fix_needed` and charges `no_progress`. When no change is needed, `require_reviewer_answer` leads to `upstream_review.waiting_human` with a pending action to answer the reviewer. A pushed revision that fails a check made after the push takes `reject_pushed_revision` to `upstream_review.fix_needed` and charges `no_progress`. `upstream_review.agent_running` has `allocate_task_retry` and `exhaust_recovery`. Every exhaustion in upstream review leads to `upstream_review.waiting_human`.
+**Decision.** A rejected proposal takes `reject_patch_proposal` to `upstream_review.fix_needed` and charges `failed_tasks`. When no change is needed, `require_reviewer_answer` leads to `upstream_review.waiting_human` with a pending action to answer the reviewer. A pushed revision that fails a check made after the push takes `reject_pushed_revision` to `upstream_review.fix_needed` and charges `failed_tasks`. `upstream_review.agent_running` has `allocate_task_retry` and `exhaust_failed_tasks`. Every exhaustion in upstream review leads to `upstream_review.waiting_human`.
 
 ```mermaid
 flowchart TB
@@ -398,8 +398,8 @@ flowchart TB
     upstream_agent_running ==>|reject_pushed_revision| upstream_fix_needed
     upstream_agent_running ==>|require_reviewer_answer| upstream_waiting_human
     upstream_agent_running -->|allocate_task_retry| upstream_agent_running
-    upstream_agent_running ==>|exhaust_recovery| upstream_waiting_human
-    upstream_fix_needed -->|exhaust_repair_attempts| upstream_waiting_human
+    upstream_agent_running ==>|exhaust_failed_tasks| upstream_waiting_human
+    upstream_fix_needed -->|exhaust_failed_tasks| upstream_waiting_human
 ```
 
 ### 17. Commands without table rows
@@ -478,7 +478,7 @@ flowchart TB
 
 Whether budgets get their own `policy.json` keys.
 
-**Decision.** Keys are split by what is spent. `task_total` reads `retries.max_attempts_per_contribution`, `task_recovery` reads `retries.task_recovery`, `planning_attempts` reads `retries.planning_attempts`, and the infrastructure budgets share `retries.infrastructure_per_head_failure`. The reminder interval reads `human_sla_business_days.reminder`. Each Result records its token usage in the events.
+**Decision.** Keys are split by what is spent. `task_total` reads `retries.max_tasks_per_contribution`, `failed_tasks` reads `retries.failed_tasks`, `test_reruns` reads `retries.test_reruns`, and `github_failures` reads `retries.github_failures`. The reminder interval reads `human_sla_business_days.reminder`. Each Result records its token usage in the events.
 
 ```mermaid
 flowchart TB
@@ -490,7 +490,7 @@ flowchart TB
 
     planning_agent_running ==>|allocate_task_retry| planning_agent_running
     planning_agent_running ==>|reject_plan| planning_idle
-    planning_agent_running -->|exhaust_recovery| planning_waiting_human
+    planning_agent_running -->|exhaust_failed_tasks| planning_waiting_human
     planning_waiting_human ==>|record_reminder| planning_waiting_human
 ```
 
@@ -498,7 +498,7 @@ flowchart TB
 
 How a CI failure is classified before a rerun.
 
-**Decision.** The repair worker classifies. A Result reporting a failure not caused by the patch takes `request_ci_rerun` from `development.agent_running` to `development.waiting_ci` and charges `flaky_reruns`; it replaces `record_no_change`. When `flaky_reruns` is exhausted, or the task carries feedback, the outcome counts as `reject_patch_proposal`. The collector reruns on its own only jobs that were cancelled or lost their runner, in `development.waiting_ci` and `handoff.preparing`, within `interrupted_reruns` per head. Upstream CI is never rerun.
+**Decision.** The repair worker classifies. A Result reporting a failure not caused by the patch takes `request_ci_rerun` from `development.agent_running` to `development.waiting_ci` and charges `test_reruns`; it replaces `record_no_change`. When `test_reruns` is exhausted, or the task carries feedback, the outcome counts as `reject_patch_proposal`. The collector reruns on its own only jobs that were cancelled or lost their runner, in `development.waiting_ci` and `handoff.preparing`, within the same `test_reruns` of the head. Upstream CI is never rerun.
 
 ```mermaid
 flowchart TB
@@ -542,7 +542,7 @@ flowchart TB
     end
 
     queued_provisioning ==>|provision_fork| planning_idle
-    handoff_preparing -->|exhaust_upstream_branch_retries| handoff_waiting_human
+    handoff_preparing -->|exhaust_github_failures| handoff_waiting_human
     handoff_waiting_human ==>|resume_handoff<br/>/upstreaming resume| handoff_preparing
     release_wait_idle -->|require_release_intervention| release_wait_waiting_human
     release_wait_waiting_human ==>|resume_release_observation<br/>/upstreaming resume| release_wait_idle
@@ -570,7 +570,7 @@ flowchart TB
 
 Whether remote effects get their own table.
 
-**Decision.** They do not. The controller makes every remote effect itself, in a pass of its reconcile step before the tick: it reads, writes only what is absent, and reads back. A matching read-back takes a row of this table (`open_development_pr`, `confirm_clean_head`, `confirm_submission_package`); a failed call takes none and is counted in `github_calls`. Nothing about an effect is stored between runs, so they have no table of their own. The human waits of the handoff effects are one `handoff.waiting_human`.
+**Decision.** They do not. The controller makes every remote effect itself, in a pass of its reconcile step before the tick: it reads, writes only what is absent, and reads back. A matching read-back takes a row of this table (`open_development_pr`, `confirm_clean_head`, `confirm_submission_package`); a failed call takes none and is counted in `github_failures`. Nothing about an effect is stored between runs, so they have no table of their own. The human waits of the handoff effects are one `handoff.waiting_human`.
 
 ```mermaid
 flowchart TB
@@ -586,8 +586,7 @@ flowchart TB
     development_agent_running -->|open_development_pr| development_agent_running
     handoff_preparing ==>|confirm_clean_head| handoff_preparing
     handoff_preparing ==>|confirm_submission_package| handoff_waiting_upstream_pr
-    handoff_preparing -->|exhaust_upstream_branch_retries| handoff_waiting_human
-    handoff_preparing -->|exhaust_comment_retries| handoff_waiting_human
+    handoff_preparing -->|exhaust_github_failures| handoff_waiting_human
 ```
 
 ## Settled open items
@@ -612,7 +611,7 @@ flowchart TB
     planning_agent_running ==>|admit_development| development_fix_needed
     development_fix_needed ==>|request_patch| development_agent_running
     development_fix_needed ==>|request_repair| development_agent_running
-    development_fix_needed -->|exhaust_repair_attempts| development_waiting_human
+    development_fix_needed -->|exhaust_failed_tasks| development_waiting_human
 ```
 
 ### O2. State after a pause that clears a requested task
@@ -697,7 +696,7 @@ flowchart TB
 
 What a resume does to the counter whose exhaustion caused the human wait.
 
-**Decision.** The resume starts again the one counter named in `pending_human_action.counter`, and no other. The event records the actor, the counter, and its count at that point. It was settled for `exhaust_task_total`, `exhaust_planning_recovery`, and `exhaust_repair_attempts` in upstream review; O14 extends it to every exhaustion that leads to a human wait.
+**Decision.** The resume starts again the one counter named in `pending_human_action.counter`, and no other. The event records the actor, the counter, and its count at that point. It was settled for `exhaust_task_total`, `exhaust_failed_tasks`, and `exhaust_failed_tasks` in upstream review; O14 extends it to every exhaustion that leads to a human wait.
 
 ```mermaid
 flowchart TB
@@ -712,9 +711,9 @@ flowchart TB
     end
 
     planning_idle -->|exhaust_task_total| planning_waiting_human
-    planning_agent_running -->|exhaust_planning_recovery| planning_waiting_human
+    planning_agent_running -->|exhaust_failed_tasks| planning_waiting_human
     planning_waiting_human ==>|resume_planning<br/>/upstreaming resume| planning_idle
-    upstream_fix_needed -->|exhaust_repair_attempts| upstream_waiting_human
+    upstream_fix_needed -->|exhaust_failed_tasks| upstream_waiting_human
     upstream_waiting_human ==>|resume_upstream_revision<br/>/upstreaming resume| upstream_fix_needed
 ```
 
@@ -722,7 +721,7 @@ flowchart TB
 
 Whether reruns of cancelled or runner-lost jobs are bounded.
 
-**Decision.** They are: `rerun_interrupted_ci` charges the budget `interrupted_reruns`, counted per head, which reads the shared `retries.infrastructure_per_head_failure`. When it is exhausted, `exhaust_interrupted_reruns` leads to the human wait of the phase with `pending_human_action=ci_interrupted`, and the resume (`resume_ci` in development, `resume_handoff` in the handoff) returns to the state that waits for CI, reruns the jobs, and starts `interrupted_reruns` again for the head (O14).
+**Decision.** They are: `rerun_interrupted_ci` charges the budget `test_reruns`, counted per head, which reads `retries.test_reruns`. When it is exhausted, `exhaust_test_reruns` leads to the human wait of the phase with `pending_human_action=ci_interrupted`, and the resume (`resume_ci` in development, `resume_handoff` in the handoff) returns to the state that waits for CI, reruns the jobs, and starts `test_reruns` again for the head (O14).
 
 ```mermaid
 flowchart TB
@@ -736,10 +735,10 @@ flowchart TB
     end
 
     development_waiting_ci -->|rerun_interrupted_ci| development_waiting_ci
-    development_waiting_ci ==>|exhaust_interrupted_reruns| development_waiting_human
+    development_waiting_ci ==>|exhaust_test_reruns| development_waiting_human
     development_waiting_human ==>|resume_ci<br/>/upstreaming resume| development_waiting_ci
     handoff_preparing -->|rerun_interrupted_ci| handoff_preparing
-    handoff_preparing ==>|exhaust_interrupted_reruns| handoff_waiting_human
+    handoff_preparing ==>|exhaust_test_reruns| handoff_waiting_human
     handoff_waiting_human ==>|resume_handoff<br/>/upstreaming resume| handoff_preparing
 ```
 
@@ -747,7 +746,7 @@ flowchart TB
 
 Values and names the decisions left open.
 
-**Decision.** `retries.max_attempts_per_contribution` stays 24, `retries.task_recovery` stays 2, and the verb names stay. The human waits of handoff are one `handoff.waiting_human`: one resume verb, `resume_handoff`, leaves it for `handoff.preparing`, whatever the pending action. The step to do again (the submission rewrite, the branch write, CI on the clean head, or the package) follows from the fields the record holds, and the resume starts again the counter the pending action names.
+**Decision.** The limits are the values of `retries` in `policy.json`, and the verb names stay. The human waits of handoff are one `handoff.waiting_human`: one resume verb, `resume_handoff`, leaves it for `handoff.preparing`, whatever the pending action. The step to do again (the submission rewrite, the branch write, CI on the clean head, or the package) follows from the fields the record holds, and the resume starts again the counter the pending action names.
 
 ```mermaid
 flowchart TB
@@ -757,10 +756,9 @@ flowchart TB
     end
 
     handoff_preparing -->|exhaust_task_total| handoff_waiting_human
-    handoff_preparing -->|exhaust_recovery| handoff_waiting_human
-    handoff_preparing -->|exhaust_upstream_branch_retries| handoff_waiting_human
-    handoff_preparing -->|exhaust_interrupted_reruns| handoff_waiting_human
-    handoff_preparing -->|exhaust_comment_retries| handoff_waiting_human
+    handoff_preparing -->|exhaust_failed_tasks| handoff_waiting_human
+    handoff_preparing -->|exhaust_github_failures| handoff_waiting_human
+    handoff_preparing -->|exhaust_test_reruns| handoff_waiting_human
     handoff_waiting_human ==>|resume_handoff<br/>/upstreaming resume| handoff_preparing
 ```
 
@@ -871,9 +869,9 @@ flowchart TB
 
 ### O14. The rerun counter after a resume of interrupted CI
 
-Whether the resume of a wait entered with `ci_interrupted` starts `interrupted_reruns` again for the head.
+Whether the resume of a wait entered with `ci_interrupted` starts `test_reruns` again for the head.
 
-**Decision.** It does: `resume_ci` in `development.waiting_human` and `resume_handoff` in `handoff.waiting_human`. The rule has no exception: every exhaustion that leads to a human wait names its counter in `pending_human_action.counter`, and every resume from that wait starts exactly that counter again. This holds for the budgets spent on infrastructure failures too: `task_recovery`, `github_calls`, and `interrupted_reruns`. `require_provisioning_intervention` names `fork_provisioning` when that budget is the cause and no counter for its other causes. The check verifies the rule for every exhaustion and every resume.
+**Decision.** It does: `resume_ci` in `development.waiting_human` and `resume_handoff` in `handoff.waiting_human`. The rule has no exception: every exhaustion that leads to a human wait names its counter in `pending_human_action.counter`, and every resume from that wait starts exactly that counter again. This holds for the budgets spent on infrastructure failures too: `failed_tasks`, `github_failures`, and `test_reruns`. `require_provisioning_intervention` names `github_failures` when that budget is the cause and no counter for its other causes. The check verifies the rule for every exhaustion and every resume.
 
 ```mermaid
 flowchart TB
@@ -886,18 +884,18 @@ flowchart TB
         handoff_waiting_human["handoff.waiting_human"]
     end
 
-    development_waiting_ci -->|exhaust_interrupted_reruns| development_waiting_human
+    development_waiting_ci -->|exhaust_test_reruns| development_waiting_human
     development_waiting_human ==>|resume_ci<br/>/upstreaming resume| development_waiting_ci
-    handoff_preparing -->|exhaust_interrupted_reruns| handoff_waiting_human
+    handoff_preparing -->|exhaust_test_reruns| handoff_waiting_human
     handoff_waiting_human ==>|resume_handoff<br/>/upstreaming resume| handoff_preparing
-    handoff_preparing -->|exhaust_upstream_branch_retries| handoff_waiting_human
+    handoff_preparing -->|exhaust_github_failures| handoff_waiting_human
 ```
 
 ### O15. The first patch after a rejected proposal
 
 Which verb requests a task when a proposal was rejected before the head had any CI evidence.
 
-**Decision.** `request_patch`: a rejected proposal records no failing CI job for the head. `request_patch` charges `task_total` and requires that `no_progress` remains; it does not charge `repair_attempts_cluster`.
+**Decision.** `request_patch`: a rejected proposal records no failing CI job for the head. `request_patch` charges `task_total` and requires that `failed_tasks` remains; it does not charge `failed_tasks`.
 
 ```mermaid
 flowchart TB
@@ -910,14 +908,14 @@ flowchart TB
     development_fix_needed ==>|request_patch| development_agent_running
     development_agent_running ==>|reject_patch_proposal| development_fix_needed
     development_fix_needed -->|request_repair| development_agent_running
-    development_fix_needed -->|exhaust_repair_attempts| development_waiting_human
+    development_fix_needed -->|exhaust_failed_tasks| development_waiting_human
 ```
 
 ### O16. Exhaustion of `task_total` found while a task is running
 
-Whether the resume after `exhaust_recovery` starts `task_total` again when `task_total` was the exhausted budget.
+Whether the resume after `exhaust_failed_tasks` starts `task_total` again when `task_total` was the exhausted budget.
 
-**Decision.** It does. When a task retry cannot be allocated because `task_total` is exhausted, `exhaust_recovery` records `pending_human_action.counter=task_total`, and one resume starts it again, in planning, development, and upstream review. When `task_recovery` itself is exhausted, it names `task_recovery`. The slice shows planning and development; in upstream review `resume_upstream_revision` does the same.
+**Decision.** It does. When a task retry cannot be allocated because `task_total` is exhausted, `exhaust_failed_tasks` records `pending_human_action.counter=task_total`, and one resume starts it again, in planning, development, and upstream review. When `failed_tasks` itself is exhausted, it names `failed_tasks`. The slice shows planning and development; in upstream review `resume_upstream_revision` does the same.
 
 ```mermaid
 flowchart TB
@@ -932,9 +930,9 @@ flowchart TB
         development_fix_needed["development.fix_needed"]
     end
 
-    planning_agent_running ==>|exhaust_recovery| planning_waiting_human
+    planning_agent_running ==>|exhaust_failed_tasks| planning_waiting_human
     planning_waiting_human ==>|resume_planning<br/>/upstreaming resume| planning_idle
-    development_agent_running ==>|exhaust_recovery| development_waiting_human
+    development_agent_running ==>|exhaust_failed_tasks| development_waiting_human
     development_waiting_human ==>|resume_development<br/>/upstreaming resume| development_fix_needed
 ```
 
@@ -942,7 +940,7 @@ flowchart TB
 
 Names and values the decisions left open.
 
-**Decision.** They stay. `interrupted_reruns` allows as many reruns per head as `retries.infrastructure_per_head_failure` (2), without a free first one. Its exhaustion verb is `exhaust_interrupted_reruns`; the resume verb is `resume_ci` in `development.waiting_human` and `resume_handoff` in `handoff.waiting_human`. The pending actions of the handoff wait are `upstream_branch_failed`, `upstream_branch_blocked`, `submission_comment_failed`, `ci_interrupted`, and those of the rewrite task (`task_budget_exhausted`, `task_failed`). An exhaustion names its counter in `pending_human_action.counter`.
+**Decision.** They stay. `test_reruns` allows as many reruns per head as `retries.test_reruns` (2), without a free first one. Its exhaustion verb is `exhaust_test_reruns`; the resume verb is `resume_ci` in `development.waiting_human` and `resume_handoff` in `handoff.waiting_human`. The pending actions of the handoff wait are `upstream_branch_failed`, `upstream_branch_blocked`, `submission_comment_failed`, `ci_interrupted`, and those of the rewrite task (`task_budget_exhausted`, `task_failed`). An exhaustion names its counter in `pending_human_action.counter`.
 
 ```mermaid
 flowchart TB
@@ -951,10 +949,9 @@ flowchart TB
         handoff_waiting_human["handoff.waiting_human"]
     end
 
-    handoff_preparing -->|exhaust_upstream_branch_retries| handoff_waiting_human
+    handoff_preparing -->|exhaust_github_failures| handoff_waiting_human
     handoff_preparing ==>|rerun_interrupted_ci| handoff_preparing
-    handoff_preparing ==>|exhaust_interrupted_reruns| handoff_waiting_human
-    handoff_preparing -->|exhaust_comment_retries| handoff_waiting_human
+    handoff_preparing ==>|exhaust_test_reruns| handoff_waiting_human
     handoff_waiting_human ==>|resume_handoff<br/>/upstreaming resume| handoff_preparing
 ```
 
@@ -962,7 +959,7 @@ flowchart TB
 
 Where `task_total` exhaustion leads when it is found at `development.fix_needed`.
 
-**Decision.** To the human wait, as in the other phases. At `development.fix_needed`, exhaustion of `task_total` takes `exhaust_task_total` to `development.waiting_human` with `pending_human_action.counter=task_total`, and one resume starts it again. `exhaust_repair_attempts` leads to the same wait for `repair_attempts_cluster` and `no_progress` only, and names the one it found. The reply at exhaustion states the number of task allocations spent and names both `/upstreaming resume` and `/upstreaming park`. The guards of `request_patch`, `request_repair`, `exhaust_repair_attempts`, and `exhaust_task_total` are mutually exclusive, and the check verifies it: the first three require that `task_total` remains.
+**Decision.** To the human wait, as in the other phases. At `development.fix_needed`, exhaustion of `task_total` takes `exhaust_task_total` to `development.waiting_human` with `pending_human_action.counter=task_total`, and one resume starts it again. `exhaust_failed_tasks` leads to the same wait for `failed_tasks` only, and names it. The reply at exhaustion states the number of task allocations spent and names both `/upstreaming resume` and `/upstreaming park`. The guards of `request_patch`, `request_repair`, `exhaust_failed_tasks`, and `exhaust_task_total` are mutually exclusive, and the check verifies it: the first three require that `task_total` remains.
 
 ```mermaid
 flowchart TB
@@ -977,7 +974,7 @@ flowchart TB
 
     development_fix_needed -->|request_patch| development_agent_running
     development_fix_needed -->|request_repair| development_agent_running
-    development_fix_needed ==>|exhaust_repair_attempts| development_waiting_human
+    development_fix_needed ==>|exhaust_failed_tasks| development_waiting_human
     development_fix_needed ==>|exhaust_task_total| development_waiting_human
     development_waiting_human ==>|resume_development<br/>/upstreaming resume| development_fix_needed
     development_waiting_human -->|park_contribution<br/>/upstreaming park| parked_idle
@@ -1048,9 +1045,9 @@ flowchart TB
 
 ### O22. Where the rerun counts of a head are kept
 
-Which record field holds the counts of `flaky_reruns` and `interrupted_reruns`.
+Which record field holds the count of `test_reruns`.
 
-**Decision.** `budget.reruns = {head_sha, flaky, interrupted}`, for the current head only. It starts again whenever the recorded head changes: on `record_pushed_patch`, `record_head_change`, and `confirm_clean_head`. `request_ci_rerun` counts `flaky`, `rerun_interrupted_ci` counts `interrupted`, and the resume of a wait that names `interrupted_reruns` (`resume_ci`, `resume_handoff`) starts `interrupted` again. Counts recorded for another head are counts of zero for the current one.
+**Decision.** `budget.reruns = {head_sha, count}`, for the current head only. It starts again whenever the recorded head changes: on `record_pushed_patch`, `record_head_change`, and `confirm_clean_head`. `request_ci_rerun` and `rerun_interrupted_ci` both count in `count`, and the resume of a wait that names `test_reruns` (`resume_ci`, `resume_handoff`) starts it again. A count recorded for another head is a count of zero for the current one.
 
 ```mermaid
 flowchart TB
@@ -1067,7 +1064,7 @@ flowchart TB
     development_agent_running -->|request_ci_rerun| development_waiting_ci
     development_waiting_ci ==>|record_head_change| development_waiting_ci
     development_waiting_ci -->|rerun_interrupted_ci| development_waiting_ci
-    development_waiting_ci -->|exhaust_interrupted_reruns| development_waiting_human
+    development_waiting_ci -->|exhaust_test_reruns| development_waiting_human
     development_waiting_human -->|resume_ci<br/>/upstreaming resume| development_waiting_ci
     handoff_preparing ==>|confirm_clean_head| handoff_preparing
     handoff_preparing -->|rerun_interrupted_ci| handoff_preparing
@@ -1075,9 +1072,9 @@ flowchart TB
 
 ### O23. The budget of a repair driven only by review feedback
 
-Which cluster a repair charges when no CI job failed.
+Which row requests a repair when no CI job failed.
 
-**Decision.** None: `repair_attempts_cluster` is charged only when a failing CI job is recorded for the head. In development, `request_repair` is guarded by that, and `request_patch` by its complement: it covers the first patch, a rejected proposal, and a repair driven only by feedback, and charges `task_total` only. In upstream review, `request_upstream_revision` keeps the failing-job guard and the cluster charge, and `request_review_revision` covers a revision driven only by feedback and charges `task_total` only. All four require that `no_progress` remains. Exhaustion of `repair_attempts_cluster` applies only while a failing CI job is recorded, so in each state exactly one of the rows applies; the check verifies it.
+**Decision.** The failing CI job recorded for the head decides the row, never a budget. In development, `request_repair` is guarded by that, and `request_patch` by its complement: it covers the first patch, a rejected proposal, and a repair driven only by feedback, and charges `task_total` only. In upstream review, `request_upstream_revision` keeps the failing-job guard, and `request_review_revision` covers a revision driven only by feedback and charges `task_total` only. All four require that `failed_tasks` remains, so in each state exactly one of the rows applies; the check verifies it.
 
 ```mermaid
 flowchart TB
@@ -1095,7 +1092,7 @@ flowchart TB
     development_fix_needed -->|request_repair| development_agent_running
     upstream_fix_needed -->|request_upstream_revision| upstream_agent_running
     upstream_fix_needed ==>|request_review_revision| upstream_agent_running
-    upstream_fix_needed -->|exhaust_repair_attempts| upstream_waiting_human
+    upstream_fix_needed -->|exhaust_failed_tasks| upstream_waiting_human
 ```
 
 ### O24. A proposal before the fork exists
@@ -1129,7 +1126,7 @@ flowchart TB
 
 When a plan may decide close, and who confirms it.
 
-**Decision.** Only when no riscv64 work is needed because PyPI already serves riscv64 for the latest release of every distribution of the request: a riscv64 wheel, or pure-Python wheels only. The reconciler reads PyPI itself before it takes `close_planning` and sets `terminal_reason` `already_released` when a riscv64 wheel is published, else `no_work`; a close that PyPI does not confirm takes `reject_plan` within `planning_attempts`. PyPI is the one registry a close is confirmed from: each PyPI project must name the upstream repository, and a project that is not released on PyPI is parked with the evidence that riscv64 is served. Every other reason to stop is a park, which a human can restart with `/upstreaming refresh`.
+**Decision.** Only when no riscv64 work is needed because PyPI already serves riscv64 for the latest release of every distribution of the request: a riscv64 wheel, or pure-Python wheels only. The reconciler reads PyPI itself before it takes `close_planning` and sets `terminal_reason` `already_released` when a riscv64 wheel is published, else `no_work`; a close that PyPI does not confirm takes `reject_plan` within `failed_tasks`. PyPI is the one registry a close is confirmed from: each PyPI project must name the upstream repository, and a project that is not released on PyPI is parked with the evidence that riscv64 is served. Every other reason to stop is a park, which a human can restart with `/upstreaming refresh`.
 
 ```mermaid
 flowchart TB
@@ -1144,14 +1141,14 @@ flowchart TB
 
     planning_agent_running ==>|close_planning| closed_idle
     planning_agent_running ==>|reject_plan| planning_idle
-    planning_agent_running ==>|exhaust_planning_recovery| planning_waiting_human
+    planning_agent_running ==>|exhaust_failed_tasks| planning_waiting_human
 ```
 
 ### O26. Trusted CI rerun
 
 Which credential reruns the jobs of a fork's workflow run, how a rerun is recorded, and which row applies when it fails.
 
-**Decision.** No new workflow. A failure the repair worker reports not caused by the patch (`no_change`) is rerun by the worker run itself, which requests the rerun with a token of its own for the one verified fork, bound to the exact head and attempt. Interrupted CI is rerun by the controller itself, in `development.waiting_ci` and in `handoff.preparing`, in the pass after `rerun_interrupted_ci` recorded the rerun (`ci_rerun`), with a token of the destination App for the one fork. The rerun is confirmed by the read-back of the new run attempt (`ci_rerun_recorded`, beside the table); the attempt is a monotonic counter, so every pass reads it first and a rerun is never requested twice. `request_ci_rerun` is taken only once the rerun is read back or nothing needed rerunning; a rerun that is refused or not read back, and a `no_change` Result without the receipt, leaves the task without a usable Result (`allocate_task_retry`, then `exhaust_recovery`), and a moved head takes `discard_stale_patch`. A failed interrupted rerun fires no row: the next observation takes `rerun_interrupted_ci` again within `interrupted_reruns`, then `exhaust_interrupted_reruns`; no rerun is requested for a paused contribution. The wait after `request_ci_rerun` has no pending action and no reminder; CI ends it. `resume_ci` requests nothing: it restarts `interrupted_reruns`, and the first observation after it reruns. Interrupted means a required job that was cancelled, or a blocking job that failed with a runner-loss annotation, so a head whose CI the gate would read as failed is never nominated; `timed_out` and every other executed failure are real failures and win over a rerun. Only `development.waiting_ci` and `handoff.preparing` classify lost runners. Each run is rerun with `rerun-failed-jobs`, at most 5 runs per request, and a rerun reserves no runner capacity. The repair attempt charged at allocation is not refunded.
+**Decision.** No new workflow. A failure the repair worker reports not caused by the patch (`no_change`) is rerun by the worker run itself, which requests the rerun with a token of its own for the one verified fork, bound to the exact head and attempt. Interrupted CI is rerun by the controller itself, in `development.waiting_ci` and in `handoff.preparing`, in the pass after `rerun_interrupted_ci` recorded the rerun (`ci_rerun`), with a token of the destination App for the one fork. The rerun is confirmed by the read-back of the new run attempt (`ci_rerun_recorded`, beside the table); the attempt is a monotonic counter, so every pass reads it first and a rerun is never requested twice. `request_ci_rerun` is taken only once the rerun is read back or nothing needed rerunning; a rerun that is refused or not read back, and a `no_change` Result without the receipt, leaves the task without a usable Result (`allocate_task_retry`, then `exhaust_failed_tasks`), and a moved head takes `discard_stale_patch`. A failed interrupted rerun fires no row: the next observation takes `rerun_interrupted_ci` again within `test_reruns`, then `exhaust_test_reruns`; no rerun is requested for a paused contribution. The wait after `request_ci_rerun` has no pending action and no reminder; CI ends it. `resume_ci` requests nothing: it restarts `test_reruns`, and the first observation after it reruns. Interrupted means a required job that was cancelled, or a blocking job that failed with a runner-loss annotation, so a head whose CI the gate would read as failed is never nominated; `timed_out` and every other executed failure are real failures and win over a rerun. Only `development.waiting_ci` and `handoff.preparing` classify lost runners. Each run is rerun with `rerun-failed-jobs`, at most 5 runs per request, and a rerun reserves no runner capacity. The repair attempt charged at allocation is not refunded.
 
 ```mermaid
 flowchart TB
@@ -1164,10 +1161,10 @@ flowchart TB
 
     development_agent_running ==>|request_ci_rerun| development_waiting_ci
     development_agent_running -->|allocate_task_retry| development_agent_running
-    development_agent_running -->|exhaust_recovery| development_waiting_human
+    development_agent_running -->|exhaust_failed_tasks| development_waiting_human
     development_agent_running -->|discard_stale_patch| development_fix_needed
     development_waiting_ci ==>|rerun_interrupted_ci| development_waiting_ci
-    development_waiting_ci ==>|exhaust_interrupted_reruns| development_waiting_human
+    development_waiting_ci ==>|exhaust_test_reruns| development_waiting_human
     development_waiting_ci -->|record_ci_failure| development_fix_needed
     development_waiting_human -->|resume_ci<br/>/upstreaming resume| development_waiting_ci
 ```
@@ -1200,7 +1197,7 @@ flowchart TB
 
 What a Result whose patch is on the branch but fails a check made after the push takes in `development.agent_running`.
 
-**Decision.** The worker run pushes its commits before trusted code checks them, so a failed check cannot hold the push back. The controller reads the branch head and compares it with the head the Result names. When they match and the checks made on the pushed head pass (the review loop ended with no P0 finding open, the reviewer launches bear out its rounds, the riscv64 reproduction is recorded, and the commits meet the commit rules and the admitted scope), `record_pushed_patch` is taken. When one fails, `reject_pushed_patch` leads to `development.fix_needed`: it records the pushed head in `fork.head_sha` and starts its rerun counts, so the head is not taken for a human push, charges `no_progress`, keeps the pending feedback, and stores the report with the reason as `worker_report` evidence for the repair. A Result that pushed nothing takes `reject_patch_proposal`, a branch that moved away takes `discard_stale_patch`, and a push that did not land leaves the task without a usable Result (`allocate_task_retry`, then `exhaust_recovery`). Upstream review does the same with `reject_pushed_revision`, which records `upstream_pr.head_sha`.
+**Decision.** The worker run pushes its commits before trusted code checks them, so a failed check cannot hold the push back. The controller reads the branch head and compares it with the head the Result names. When they match and the checks made on the pushed head pass (the review loop ended with no P0 finding open, the reviewer launches bear out its rounds, the riscv64 reproduction is recorded, and the commits meet the commit rules and the admitted scope), `record_pushed_patch` is taken. When one fails, `reject_pushed_patch` leads to `development.fix_needed`: it records the pushed head in `fork.head_sha` and starts its rerun counts, so the head is not taken for a human push, charges `failed_tasks`, keeps the pending feedback, and stores the report with the reason as `worker_report` evidence for the repair. A Result that pushed nothing takes `reject_patch_proposal`, a branch that moved away takes `discard_stale_patch`, and a push that did not land leaves the task without a usable Result (`allocate_task_retry`, then `exhaust_failed_tasks`). Upstream review does the same with `reject_pushed_revision`, which records `upstream_pr.head_sha`.
 
 ```mermaid
 flowchart TB
@@ -1220,7 +1217,7 @@ flowchart TB
     development_agent_running -->|reject_patch_proposal| development_fix_needed
     development_agent_running -->|discard_stale_patch| development_fix_needed
     development_agent_running -->|allocate_task_retry| development_agent_running
-    development_agent_running -->|exhaust_recovery| development_waiting_human
+    development_agent_running -->|exhaust_failed_tasks| development_waiting_human
     upstream_agent_running ==>|reject_pushed_revision| upstream_fix_needed
 ```
 
@@ -1228,7 +1225,7 @@ flowchart TB
 
 What a blocking CI failure on the clean head of the upstream branch records when it returns the contribution to development.
 
-**Decision.** Its evidence. `return_for_repair` from `handoff.preparing` sets `last_ci_evidence_id` to the failing evidence of the clean head. When the clean head is another commit than the development head, that evidence names the candidate head it was built from (`ci.candidate_head_sha`), so the failing job is the job of the head and `request_repair` charges its cluster. A moved upstream branch has no CI verdict and keeps the recorded evidence of the candidate head. So does a reviewed series that does not rebuild and a lease conflict on the upstream branch: the build of the upstream branch reads no CI.
+**Decision.** Its evidence. `return_for_repair` from `handoff.preparing` sets `last_ci_evidence_id` to the failing evidence of the clean head. When the clean head is another commit than the development head, that evidence names the candidate head it was built from (`ci.candidate_head_sha`), so the failing job is the job of the head and `request_repair` names it. A moved upstream branch has no CI verdict and keeps the recorded evidence of the candidate head. So does a reviewed series that does not rebuild and a lease conflict on the upstream branch: the build of the upstream branch reads no CI.
 
 ```mermaid
 flowchart TB
@@ -1248,7 +1245,7 @@ flowchart TB
 
 What a package attempt in `handoff.preparing` takes when its final check finds that the upstream branch no longer resolves to the clean head (moved, deleted, or renamed). The package step had no row for it, so the attempt failed as an infrastructure failure and ended in a human wait whose resume led to the same step.
 
-**Decision.** `return_for_repair` to `development.fix_needed`, guarded by the upstream branch of the fork not resolving to the clean head: the one row every step of `handoff.preparing` takes for it. Nothing is posted and nothing is written to the upstream branch. The row bumps the revision, clears the handoff fields, and keeps the recorded CI evidence, since a moved branch has no CI verdict; it counts no failed call. The effect reads the upstream branch itself before it posts and reports `moved`; a branch that cannot be read is a failed call, counted in `github_calls` (then `exhaust_comment_retries`). A missing branch counts as moved only when the fork is read under its recorded repository id.
+**Decision.** `return_for_repair` to `development.fix_needed`, guarded by the upstream branch of the fork not resolving to the clean head: the one row every step of `handoff.preparing` takes for it. Nothing is posted and nothing is written to the upstream branch. The row bumps the revision, clears the handoff fields, and keeps the recorded CI evidence, since a moved branch has no CI verdict; it counts no failed call. The effect reads the upstream branch itself before it posts and reports `moved`; a branch that cannot be read is a failed call, counted in `github_failures` (then `exhaust_github_failures`). A missing branch counts as moved only when the fork is read under its recorded repository id.
 
 ```mermaid
 flowchart TB
@@ -1261,14 +1258,14 @@ flowchart TB
     end
 
     handoff_preparing ==>|return_for_repair| development_fix_needed
-    handoff_preparing -->|exhaust_comment_retries| handoff_waiting_human
+    handoff_preparing -->|exhaust_github_failures| handoff_waiting_human
 ```
 
 ### O31. Series requirements of the plan are met before nomination
 
 Whether a contribution-policy item of the plan that needs a change to the series (for example a changelog entry) blocks the nomination for handoff, or is requested as a development task. Before, nothing checked it until the submission rewrite and its review, which sent the series back after a human had asked for `submit-upstream`.
 
-**Decision.** It is requested as a development task. A plan of schema version 4 records its measurable items as `contribution_guidelines.series_requirements`, each a path the non-debug commits of the series must change, and each path is one of the plan's `allowed_paths`. When CI passes on the exact head without pending feedback, the observation reads the changed paths of the series once: `nominate_for_handoff` requires every requirement met (or none recorded, or a series too large to read, which the event says), and `return_for_feedback` leads to `development.fix_needed` otherwise. That row records the passing CI evidence, records the unmet requirements as `series_requirements` evidence, sets it as pending feedback, and bumps the revision; `request_patch` then requests a repair that carries it, and the trusted worker gate rejects a patch whose non-debug commits still do not change a matching path while the fork head is the head the evidence names. No budget is charged by the row: the task is bounded by `no_progress` and `task_total`, then a human wait. Qualitative items stay with the submission rewrite and its review loop (`reject_submission_rewrite`). A plan of an earlier version records none. The check verifies that every state that blocks a nomination on the requirements has such a row.
+**Decision.** It is requested as a development task. A plan of schema version 4 records its measurable items as `contribution_guidelines.series_requirements`, each a path the non-debug commits of the series must change, and each path is one of the plan's `allowed_paths`. When CI passes on the exact head without pending feedback, the observation reads the changed paths of the series once: `nominate_for_handoff` requires every requirement met (or none recorded, or a series too large to read, which the event says), and `return_for_feedback` leads to `development.fix_needed` otherwise. That row records the passing CI evidence, records the unmet requirements as `series_requirements` evidence, sets it as pending feedback, and bumps the revision; `request_patch` then requests a repair that carries it, and the trusted worker gate rejects a patch whose non-debug commits still do not change a matching path while the fork head is the head the evidence names. No budget is charged by the row: the task is bounded by `failed_tasks` and `task_total`, then a human wait. Qualitative items stay with the submission rewrite and its review loop (`reject_submission_rewrite`). A plan of an earlier version records none. The check verifies that every state that blocks a nomination on the requirements has such a row.
 
 ```mermaid
 flowchart TB
@@ -1290,9 +1287,9 @@ flowchart TB
 
 ### O32. Result of a completed run
 
-When the completed run of a task is without a usable Result. The run completes once its `push` (or `record`) job uploaded the `porting-publication` artifact, and `task_recovery` allows a single retry, so a tick that read the run before its artifact was collected must not retry a healthy task.
+When the completed run of a task is without a usable Result. The run completes once its `push` (or `record`) job uploaded the `porting-publication` artifact, and `failed_tasks` allows a single retry, so a tick that read the run before its artifact was collected must not retry a healthy task.
 
-**Decision.** A completed run is without a usable Result when a Result collected in the tick names the task and left it requested, when the run ended or is gone without an unexpired `porting-publication` artifact, or when the artifact of the ended run was not collected within 60 minutes of the end of the run. A launched task whose run is not listed 30 minutes after the launch never started, and is recovered the same way. While the run has not ended, or was not read in the tick, nothing is decided and nothing is charged: the wait is derived from the run each tick, with no new state, flag or deadline, and GitHub's job timeouts bound it. The event of `allocate_task_retry` or `exhaust_recovery` names `worker_run`, `run_conclusion` and `result`. A Result collected after the retry still takes `record_late_effect`. The same reading applies in `planning.agent_running` and `upstream_review.agent_running`.
+**Decision.** A completed run is without a usable Result when a Result collected in the tick names the task and left it requested, when the run ended or is gone without an unexpired `porting-publication` artifact, or when the artifact of the ended run was not collected within 60 minutes of the end of the run. A launched task whose run is not listed 30 minutes after the launch never started, and is recovered the same way. While the run has not ended, or was not read in the tick, nothing is decided and nothing is charged: the wait is derived from the run each tick, with no new state, flag or deadline, and GitHub's job timeouts bound it. The event of `allocate_task_retry` or `exhaust_failed_tasks` names `worker_run`, `run_conclusion` and `result`. A Result collected after the retry still takes `record_late_effect`. The same reading applies in `planning.agent_running` and `upstream_review.agent_running`.
 
 ```mermaid
 flowchart TB
@@ -1306,10 +1303,10 @@ flowchart TB
     end
 
     development_agent_running ==>|allocate_task_retry| development_agent_running
-    development_agent_running ==>|exhaust_recovery| development_waiting_human
+    development_agent_running ==>|exhaust_failed_tasks| development_waiting_human
     development_agent_running ==>|record_late_effect| development_agent_running
     handoff_preparing ==>|allocate_task_retry| handoff_preparing
-    handoff_preparing ==>|exhaust_recovery| handoff_waiting_human
+    handoff_preparing ==>|exhaust_failed_tasks| handoff_waiting_human
     handoff_preparing ==>|record_late_effect| handoff_preparing
 ```
 
@@ -1317,7 +1314,7 @@ flowchart TB
 
 Which rows of the table open the development PR of a pushed head and start its CI, and what happens when the calls never return a matching read-back.
 
-**Decision.** Two rows, with no state or record field of their own. In its pass before the tick, the controller reads the development branch and its open PRs, opens the PR when none carries this contribution's marker, configures the inherited workflows, and reads the PR back; the matching read-back takes `open_development_pr`, which records `fork.pr_number`. An open PR of the development branch that carries the marker, of any revision or head, is adopted, so a PR an earlier failed call left is never opened twice. A failed call takes no row and is counted in `github_calls`; at the limit `exhaust_development_pr_launches` leads to `development.waiting_human` with `development_pr_not_opened`, and `resume_development` returns to `development.fix_needed` with a new revision and starts `github_calls` again. A record that waits for CI without a PR takes the same rows from `development.waiting_ci`, and `record_pr_mismatch` when its head is the base. CI on a recorded PR whose head got no workflow run is started once per head, by closing and reopening the PR (`ci_bootstrap_recorded`, beside the table); it is not counted in `github_calls`. Nothing is opened or started for a paused contribution.
+**Decision.** Two rows, with no state or record field of their own. In its pass before the tick, the controller reads the development branch and its open PRs, opens the PR when none carries this contribution's marker, configures the inherited workflows, and reads the PR back; the matching read-back takes `open_development_pr`, which records `fork.pr_number`. An open PR of the development branch that carries the marker, of any revision or head, is adopted, so a PR an earlier failed call left is never opened twice. A failed call takes no row and is counted in `github_failures`; at the limit `exhaust_github_failures` leads to `development.waiting_human` with `development_pr_not_opened`, and `resume_development` returns to `development.fix_needed` with a new revision and starts `github_failures` again. A record that waits for CI without a PR takes the same rows from `development.waiting_ci`, and `record_pr_mismatch` when its head is the base. CI on a recorded PR whose head got no workflow run is started once per head, by closing and reopening the PR (`ci_bootstrap_recorded`, beside the table); it is not counted in `github_failures`. Nothing is opened or started for a paused contribution.
 
 ```mermaid
 flowchart TB
@@ -1383,11 +1380,11 @@ flowchart TB
     planning_idle ==>|withdraw_request| closed_idle
 ```
 
-### O36. What `no_progress` counts and what starts it again
+### O36. What `failed_tasks` counts and what starts it again
 
-Which outcomes charge `no_progress`, and what starts it again?
+Which outcomes charge `failed_tasks`, and what starts it again?
 
-**Decision.** Every rejected or blocked worker outcome (`reject_patch_proposal`, and `reject_pushed_patch` or `reject_pushed_revision` for a pushed head that failed a check made after the push) charges `no_progress`, whatever `progress` the proposal reports: that field is the worker's own untrusted claim, and letting it stop the streak would let a worker extend its own retries without bound. An accepted pushed Result starts `no_progress` again as an effect of its row (`record_pushed_patch`, `record_pushed_revision`), which `lifecycle check` enforces; only `scope_paths` stays beside the row. The resume of a wait for `no_progress` starts it again too.
+**Decision.** Every rejected or blocked worker outcome (`reject_patch_proposal`, and `reject_pushed_patch` or `reject_pushed_revision` for a pushed head that failed a check made after the push) charges `failed_tasks`, whatever `progress` the proposal reports: that field is the worker's own untrusted claim, and letting it stop the streak would let a worker extend its own retries without bound. An accepted pushed Result starts `failed_tasks` again as an effect of its row (`record_pushed_patch`, `record_pushed_revision`), which `lifecycle check` enforces; only `scope_paths` stays beside the row. The resume of a wait for `failed_tasks` starts it again too.
 
 ```mermaid
 flowchart TB
@@ -1484,7 +1481,7 @@ flowchart TB
 
 How are the attempts, the count, and the failures of the upstream branch write and of the submission package read?
 
-**Decision.** Each is made by the controller without a row, at most one effect per contribution in a pass and none while the contribution is paused. An attempt reads first: an upstream branch already at the rebuilt clean head, or a package comment that carries the marker of the approval, is recorded and nothing is written. A failed or unclear call takes no row and is counted in `github_calls`; at `retries.infrastructure_per_head_failure` plus one the exhaustion row is taken, the resume starts the count again, and a pause does not. A reviewed series that does not rebuild, or a lease conflict on the upstream branch, is not counted: it takes `return_for_repair`, whatever the count, and a pull request open from the upstream branch, a missing development branch, or a development branch other than `riscv64-dev` takes `require_branch_intervention`.
+**Decision.** Each is made by the controller without a row, at most one effect per contribution in a pass and none while the contribution is paused. An attempt reads first: an upstream branch already at the rebuilt clean head, or a package comment that carries the marker of the approval, is recorded and nothing is written. A failed or unclear call takes no row and is counted in `github_failures`; at `retries.github_failures` the exhaustion row is taken, the resume starts the count again, and a pause does not. A reviewed series that does not rebuild, or a lease conflict on the upstream branch, is not counted: it takes `return_for_repair`, whatever the count, and a pull request open from the upstream branch, a missing development branch, or a development branch other than `riscv64-dev` takes `require_branch_intervention`.
 
 ```mermaid
 flowchart TB
@@ -1496,7 +1493,7 @@ flowchart TB
         development_fix_needed["development.fix_needed"]
     end
 
-    handoff_preparing -->|exhaust_upstream_branch_retries| handoff_waiting_human
+    handoff_preparing -->|exhaust_github_failures| handoff_waiting_human
     handoff_preparing ==>|return_for_repair| development_fix_needed
     handoff_preparing -->|require_branch_intervention| handoff_waiting_human
 ```
@@ -1589,7 +1586,7 @@ flowchart TB
     end
 
     development_agent_running ==>|allocate_task_retry| development_agent_running
-    development_agent_running -->|exhaust_recovery| development_waiting_human
+    development_agent_running -->|exhaust_failed_tasks| development_waiting_human
 ```
 
 ### O47. Several Results and write tasks in one tick
@@ -1655,7 +1652,7 @@ flowchart TB
 
 Whether the pipeline makes a new plan on its own after a stop or an exhausted budget.
 
-**Change.** It does not. Planning runs again only by `/upstreaming refresh`: `refresh_planning` keeps the fork and the development PR, and `restart_generation` starts a new generation after a park. A resume, however long the stop lasted, takes the normal resume row of its state, and an exhausted repair budget waits for a human (`exhaust_repair_attempts`). `lifecycle check` verifies that every row that records a refresh or leads to `queued.idle` from a state after the queued phase is taken by that command. The planner of a refresh carries the history of everything before it.
+**Change.** It does not. Planning runs again only by `/upstreaming refresh`: `refresh_planning` keeps the fork and the development PR, and `restart_generation` starts a new generation after a park. A resume, however long the stop lasted, takes the normal resume row of its state, and an exhausted repair budget waits for a human (`exhaust_failed_tasks`). `lifecycle check` verifies that every row that records a refresh or leads to `queued.idle` from a state after the queued phase is taken by that command. The planner of a refresh carries the history of everything before it.
 
 ```mermaid
 flowchart TB
@@ -1692,14 +1689,14 @@ flowchart TB
     planning_idle ==>|dispatch_planning| planning_agent_running
     planning_idle ==>|exhaust_task_total| planning_waiting_human
     planning_agent_running -->|allocate_task_retry| planning_agent_running
-    planning_agent_running ==>|exhaust_recovery| planning_waiting_human
+    planning_agent_running ==>|exhaust_failed_tasks| planning_waiting_human
 ```
 
 ### No automatic park from upstream review
 
 A generation restarted after an automatic park would write the fork ref that is the upstream PR head.
 
-**Change.** `exhaust_recovery` and `exhaust_repair_attempts` no longer park from `upstream_review`; they wait for a human. `restart_generation` requires that no upstream PR is open.
+**Change.** `exhaust_failed_tasks` no longer parks from `upstream_review`; it waits for a human. `restart_generation` requires that no upstream PR is open.
 
 ```mermaid
 flowchart TB
@@ -1715,8 +1712,8 @@ flowchart TB
         queued_idle["queued.idle"]
     end
 
-    upstream_agent_running ==>|exhaust_recovery| upstream_waiting_human
-    upstream_fix_needed ==>|exhaust_repair_attempts| upstream_waiting_human
+    upstream_agent_running ==>|exhaust_failed_tasks| upstream_waiting_human
+    upstream_fix_needed ==>|exhaust_failed_tasks| upstream_waiting_human
     upstream_waiting_human -->|park_contribution<br/>/upstreaming park| parked_idle
     parked_idle ==>|restart_generation<br/>/upstreaming refresh| queued_idle
 ```
@@ -1795,7 +1792,7 @@ flowchart TB
 
 Which row a failed write of the upstream branch takes in `handoff.preparing`.
 
-**Change.** None while calls remain: a failed or unclear call of the lease write is counted in `github_calls` beside the table, and the next pass reads the branch and writes only what is absent. Once the count is spent, `exhaust_upstream_branch_retries` leads to the human wait `handoff.waiting_human`, like the other handoff effect, and `resume_handoff` starts the count again.
+**Change.** None while calls remain: a failed or unclear call of the lease write is counted in `github_failures` beside the table, and the next pass reads the branch and writes only what is absent. Once the count is spent, `exhaust_github_failures` leads to the human wait `handoff.waiting_human`, like the other handoff effect, and `resume_handoff` starts the count again.
 
 ```mermaid
 flowchart TB
@@ -1804,7 +1801,7 @@ flowchart TB
         handoff_waiting_human["handoff.waiting_human"]
     end
 
-    handoff_preparing ==>|exhaust_upstream_branch_retries| handoff_waiting_human
+    handoff_preparing ==>|exhaust_github_failures| handoff_waiting_human
     handoff_waiting_human ==>|resume_handoff<br/>/upstreaming resume| handoff_preparing
     handoff_preparing -->|confirm_clean_head| handoff_preparing
 ```
@@ -1822,7 +1819,7 @@ flowchart TB
         handoff_waiting_human["handoff.waiting_human"]
     end
 
-    handoff_preparing -->|exhaust_comment_retries| handoff_waiting_human
+    handoff_preparing -->|exhaust_github_failures| handoff_waiting_human
     handoff_waiting_human ==>|resume_handoff<br/>/upstreaming resume| handoff_preparing
 ```
 
@@ -1878,7 +1875,7 @@ flowchart TB
 
 Which branches development and the upstream PR use, whether the development PR is closed at submission, and how the upstream PR follows the project's pull request template, contributing instructions, commit conventions, and reviewers.
 
-**Change.** Development happens on the development branch: fork provisioning creates it from the base, and a worker task and its push, the development PR, its CI, and head observation use it. It is never changed for upstreaming, and the development PR is never closed. `submit_upstream` leads to `handoff.preparing`, where `request_submission_rewrite` allocates an uncredentialed rewrite task. The rewrite reshapes the non-debug commits of the approved series after the plan's measured commit conventions (squashing only where the contributing instructions or reviewers require it) and writes the upstream PR title and description after the pull request template and contributing instructions, which take precedence over the pipeline's instructions for content and style. Trusted code checks every commit, the same final tree, the attribution trailers, the measurable rules, and the template's required sections, and that the worker's review loop left no P0 finding open: `accept_submission_rewrite` records the accepted rewrite in `handoff.preparing`, which makes the upstream branch due: the controller creates the upstream branch from the rewritten series or replaces it under a lease, never while an upstream PR is open from it (`require_branch_intervention`). The worker reviewed the series and text in the same run with fresh reviewers (the review loop of `pi-subagents`) against the template, the contributing instructions, the commit conventions, and the reviewers' expectations. A failed rewrite check or a P0 finding left open (`reject_submission_rewrite`) returns to development with the reasons as pending feedback and posts nothing; a Result that is not usable is a task retry (`allocate_task_retry`, `exhaust_recovery`), not a verdict. A rewrite whose artifact expires before the upstream branch is built (`expire_submission_rewrite`) is cleared, which makes the rewrite due again. CI runs on the clean head of the upstream branch as before, the package names the upstream branch and the reviewed title and description, and verification, reminders, and the retraction refer to the upstream branch. A retraction leaves the upstream branch as it is.
+**Change.** Development happens on the development branch: fork provisioning creates it from the base, and a worker task and its push, the development PR, its CI, and head observation use it. It is never changed for upstreaming, and the development PR is never closed. `submit_upstream` leads to `handoff.preparing`, where `request_submission_rewrite` allocates an uncredentialed rewrite task. The rewrite reshapes the non-debug commits of the approved series after the plan's measured commit conventions (squashing only where the contributing instructions or reviewers require it) and writes the upstream PR title and description after the pull request template and contributing instructions, which take precedence over the pipeline's instructions for content and style. Trusted code checks every commit, the same final tree, the attribution trailers, the measurable rules, and the template's required sections, and that the worker's review loop left no P0 finding open: `accept_submission_rewrite` records the accepted rewrite in `handoff.preparing`, which makes the upstream branch due: the controller creates the upstream branch from the rewritten series or replaces it under a lease, never while an upstream PR is open from it (`require_branch_intervention`). The worker reviewed the series and text in the same run with fresh reviewers (the review loop of `pi-subagents`) against the template, the contributing instructions, the commit conventions, and the reviewers' expectations. A failed rewrite check or a P0 finding left open (`reject_submission_rewrite`) returns to development with the reasons as pending feedback and posts nothing; a Result that is not usable is a task retry (`allocate_task_retry`, `exhaust_failed_tasks`), not a verdict. A rewrite whose artifact expires before the upstream branch is built (`expire_submission_rewrite`) is cleared, which makes the rewrite due again. CI runs on the clean head of the upstream branch as before, the package names the upstream branch and the reviewed title and description, and verification, reminders, and the retraction refer to the upstream branch. A retraction leaves the upstream branch as it is.
 
 ```mermaid
 flowchart TB
@@ -1999,7 +1996,7 @@ flowchart TB
 
 How CI on the clean head is read, and what reruns a job that was cancelled or lost its runner in `handoff.preparing`.
 
-**Change.** CI on the clean head is read with lost runners classified. A required job that was cancelled or lost its runner, with no job failed on its own, takes `rerun_interrupted_ci`, which records the rerun the record asks for (`ci_rerun`: the runs on the head they are on, the upstream branch at the clean head, or the development branch at the approved candidate head whose tree it has). The next pass of the controller requests it with a token of the destination App for the one fork and reads the new run attempts back (`ci_rerun_recorded`, beside the table); `exhaust_interrupted_reruns` waits for a human with `ci_interrupted` once `interrupted_reruns` is spent. The stale fence of the rerun is that the upstream branch still resolves to the clean head. Interrupted CI takes a row before the bounded wait, which applies only when no row could be taken; `rerun_interrupted_ci` and `resume_handoff` start that wait again (`clean_head_ci_since`), so one incident never needs two human resumes. Passing CI while a recorded rerun is still to be requested keeps the wait. An executed blocking failure still takes `return_for_repair`. The rerun counts stay keyed on the fork head, which `confirm_clean_head` starts again.
+**Change.** CI on the clean head is read with lost runners classified. A required job that was cancelled or lost its runner, with no job failed on its own, takes `rerun_interrupted_ci`, which records the rerun the record asks for (`ci_rerun`: the runs on the head they are on, the upstream branch at the clean head, or the development branch at the approved candidate head whose tree it has). The next pass of the controller requests it with a token of the destination App for the one fork and reads the new run attempts back (`ci_rerun_recorded`, beside the table); `exhaust_test_reruns` waits for a human with `ci_interrupted` once `test_reruns` is spent. The stale fence of the rerun is that the upstream branch still resolves to the clean head. Interrupted CI takes a row before the bounded wait, which applies only when no row could be taken; `rerun_interrupted_ci` and `resume_handoff` start that wait again (`clean_head_ci_since`), so one incident never needs two human resumes. Passing CI while a recorded rerun is still to be requested keeps the wait. An executed blocking failure still takes `return_for_repair`. The rerun counts stay keyed on the fork head, which `confirm_clean_head` starts again.
 
 ```mermaid
 flowchart TB
@@ -2009,7 +2006,7 @@ flowchart TB
     end
 
     handoff_preparing ==>|rerun_interrupted_ci| handoff_preparing
-    handoff_preparing ==>|exhaust_interrupted_reruns| handoff_waiting_human
+    handoff_preparing ==>|exhaust_test_reruns| handoff_waiting_human
     handoff_waiting_human ==>|resume_handoff<br/>/upstreaming resume| handoff_preparing
 ```
 
@@ -2060,7 +2057,7 @@ flowchart TB
 
 Whether a task payload that names neither `generation` nor `dedupe_key`, or a requested task recorded without a generation, is still read as generation 0.
 
-**Change.** No. A task payload names its identity only with an integer `generation` and a string `dedupe_key`; one that lacks either, also one that names neither, names no task identity in any generation. Its Result is late and takes `record_late_effect`, and the final check before a fork write refuses its write as stale. A requested task whose recorded generation is absent or not the record's is never dispatched and matches no Result; the field migration carries a task recorded without a generation as generation 0. The task such a Result leaves requested is terminal without a usable Result and is answered by `allocate_task_retry` within `task_recovery` and `task_total`, then `exhaust_recovery` to the human wait of the phase. This completes decision 2 (the generation fence) and decision 19 (late Results): a Result that differs in the generation, the revision, or the task id is never folded.
+**Change.** No. A task payload names its identity only with an integer `generation` and a string `dedupe_key`; one that lacks either, also one that names neither, names no task identity in any generation. Its Result is late and takes `record_late_effect`, and the final check before a fork write refuses its write as stale. A requested task whose recorded generation is absent or not the record's is never dispatched and matches no Result; the field migration carries a task recorded without a generation as generation 0. The task such a Result leaves requested is terminal without a usable Result and is answered by `allocate_task_retry` within `failed_tasks` and `task_total`, then `exhaust_failed_tasks` to the human wait of the phase. This completes decision 2 (the generation fence) and decision 19 (late Results): a Result that differs in the generation, the revision, or the task id is never folded.
 
 ```mermaid
 flowchart TB
@@ -2071,7 +2068,7 @@ flowchart TB
 
     development_agent_running ==>|record_late_effect| development_agent_running
     development_agent_running ==>|allocate_task_retry| development_agent_running
-    development_agent_running -->|exhaust_recovery| development_waiting_human
+    development_agent_running -->|exhaust_failed_tasks| development_waiting_human
 ```
 
 ### The review fences are effects of the review row
@@ -2095,7 +2092,7 @@ flowchart TB
 
 Whether a refreshed develop plan whose patch scope is incomplete (coverage the scope omits, no admission class, or no scope paths) returns to the recorded fork.
 
-**Change.** No. One row, `admit_development`, admits a first and a refreshed plan, with the guard "the admitted scope names an admission class and 1 to 64 safe `scope_paths`, and a plan's own scope matches every path of its `path_coverage`". A refreshed plan whose scope is incomplete takes `reject_plan`, which charges `planning_attempts` and keeps the refresh, the fork, and any override, so a new planning run is due; once the attempts are spent `exhaust_planning_recovery` waits for a human, with reminders. The next complete plan returns to the recorded fork. An admission override keeps its reading. The check reports an admission without the guard. This completes O24 and decision 12: no patch task is requested without a checked scope.
+**Change.** No. One row, `admit_development`, admits a first and a refreshed plan, with the guard "the admitted scope names an admission class and 1 to 64 safe `scope_paths`, and a plan's own scope matches every path of its `path_coverage`". A refreshed plan whose scope is incomplete takes `reject_plan`, which charges `failed_tasks` and keeps the refresh, the fork, and any override, so a new planning run is due; once the attempts are spent `exhaust_failed_tasks` waits for a human, with reminders. The next complete plan returns to the recorded fork. An admission override keeps its reading. The check reports an admission without the guard. This completes O24 and decision 12: no patch task is requested without a checked scope.
 
 ```mermaid
 flowchart TB
@@ -2196,11 +2193,11 @@ flowchart TB
     development_waiting_ci_paused -->|resume_pause<br/>/upstreaming resume| development_waiting_ci
 ```
 
-### Which CI job a repair is charged to
+### Which CI job a repair names
 
-Which job names the cluster that `repair_attempts_cluster` counts.
+Which job is the failing CI job of a head.
 
-**Change.** The failing CI job is the first executed blocking job of the evidence at `last_ci_evidence_id` (for the head, or the clean head built from it) that did not succeed, leaving out the package publishing jobs that run without credentials; else the first job a `limitations` entry of that evidence names as failing the runner-label check; else none, and the task charges no cluster. The job name is the key of `budget.clusters`: a charge increments only that key, and the counts of other jobs are kept across heads until the resume of a wait for that counter or a new generation starts them again. A job named by a limitation is used as a key and in event details only. No row, state, or record field changes.
+**Change.** The failing CI job is the first executed blocking job of the evidence at `last_ci_evidence_id` (for the head, or the clean head built from it) that did not succeed, leaving out the package publishing jobs that run without credentials; else the first job a `limitations` entry of that evidence names as failing the runner-label check; else none. It decides which row requests the task (`request_repair` or `request_patch`) and is named in event details; it decides no budget: every task is counted in the one `failed_tasks`, whatever job failed. No row, state, or record field changes.
 
 ```mermaid
 flowchart TB
@@ -2232,9 +2229,9 @@ flowchart TB
 
 ### The counter a failed task recovery names
 
-Which counter `exhaust_recovery` names for a task whose run ended without a usable Result when both of its budgets are spent.
+Which counter `exhaust_failed_tasks` names for a task whose run ended without a usable Result when both of its budgets are spent.
 
-**Change.** `pending_human_action.counter` names `task_total` when that budget is exhausted, also when `task_recovery` is exhausted too, and `task_recovery` otherwise. A resume starts exactly the counter the wait names. `task_recovery` is counted in `active_task.attempt`, which the exhaustion clears with the task, so the next task starts at attempt 1 anyway; naming `task_total` is the only choice with which one resume makes a task possible again. No row, state, or record field changes.
+**Change.** `pending_human_action.counter` names `task_total` when that budget is exhausted, also when `failed_tasks` is exhausted too, and `failed_tasks` otherwise. A resume starts exactly the counter the wait names; naming `task_total` is the only choice with which one resume makes a task possible again, since no task is requested while it is spent. No row, state, or record field changes.
 
 ```mermaid
 flowchart TB
@@ -2243,14 +2240,14 @@ flowchart TB
         development_waiting_human["development.waiting_human"]
     end
 
-    development_agent_running ==>|exhaust_recovery| development_waiting_human
+    development_agent_running ==>|exhaust_failed_tasks| development_waiting_human
 ```
 
 ### The counter an exhausted upstream revision names
 
-Which counter `exhaust_repair_attempts` names in upstream review when several revision budgets are spent at once.
+Which counter `exhaust_failed_tasks` names in upstream review when several revision budgets are spent at once.
 
-**Change.** It names the first spent counter in the order `no_progress`, `task_total`, `repair_attempts_cluster` (the order of its guard), and its event lists every spent counter. The resume (`resume_upstream_revision`) starts only the named counter again, so with several spent the next tick waits again on the next one: one bounded human decision per budget.
+**Change.** It names the first spent counter in the order `failed_tasks`, `task_total`, `failed_tasks` (the order of its guard), and its event lists every spent counter. The resume (`resume_upstream_revision`) starts only the named counter again, so with several spent the next tick waits again on the next one: one bounded human decision per budget.
 
 ```mermaid
 flowchart TB
@@ -2259,7 +2256,7 @@ flowchart TB
         upstream_waiting_human["upstream_review.waiting_human"]
     end
 
-    upstream_fix_needed ==>|exhaust_repair_attempts| upstream_waiting_human
+    upstream_fix_needed ==>|exhaust_failed_tasks| upstream_waiting_human
     upstream_waiting_human -->|resume_upstream_revision<br/>/upstreaming resume| upstream_fix_needed
 ```
 
@@ -2284,7 +2281,7 @@ flowchart TB
 
 Where the failed calls of the controller's remote effects and of fork provisioning are counted, and when the exhaustion row is taken.
 
-**Change.** A failed call of a development PR, an upstream branch or a submission package is counted in `budget.github_calls`, beside the table, by the pass that made it (`github_call_failed`); the rows that open or confirm the effect and the resumes of its waits start the count again. Opening a development PR (`open_development_pr`) has no capacity guard. Fork provisioning is counted on its own: the controller does it in its own pass and counts the temporary failures in `budget.fork_provisioning` (`record_provisioning_failure`). `require_provisioning_intervention` is taken once that budget is exhausted (pending action `provisioning_exhausted`, counter `fork_provisioning`), or at once on a definite failure (`provisioning_failed`, no counter), and never while the contribution is paused.
+**Change.** A failed call of a development PR, an upstream branch or a submission package is counted in `budget.github_calls`, beside the table, by the pass that made it (`github_call_failed`); the rows that open or confirm the effect and the resumes of its waits start the count again. Opening a development PR (`open_development_pr`) has no capacity guard. Fork provisioning is counted on its own: the controller does it in its own pass and counts the temporary failures in `budget.fork_provisioning` (`record_provisioning_failure`). `require_provisioning_intervention` is taken once that budget is exhausted (pending action `provisioning_exhausted`, counter `github_failures`), or at once on a definite failure (`provisioning_failed`, no counter), and never while the contribution is paused.
 
 ```mermaid
 flowchart TB
@@ -2306,7 +2303,7 @@ flowchart TB
 
 What establishes "the prerequisite is corrected", and where the resume leads.
 
-**Change.** The authorized human's `/upstreaming resume` is the statement that the prerequisite is corrected. The controller establishes it for every pending action the pipeline writes in `queued.waiting_human` (`provisioning_exhausted` with `fork_provisioning`, `provisioning_failed`, and `base_branch_unavailable` and `upstream_unavailable` with `source_reads` or no counter); any other pending action establishes nothing, so the resume is refused and `park` remains. The resume returns to `queued.idle` with a new revision and starts the named counter again; the next passes take `begin_provisioning` and try again, reusing a fork or a branch an earlier pass created.
+**Change.** The authorized human's `/upstreaming resume` is the statement that the prerequisite is corrected. The controller establishes it for every pending action the pipeline writes in `queued.waiting_human` (`provisioning_exhausted` with `github_failures`, `provisioning_failed`, and `base_branch_unavailable` and `upstream_unavailable` with `github_failures` or no counter); any other pending action establishes nothing, so the resume is refused and `park` remains. The resume returns to `queued.idle` with a new revision and starts the named counter again; the next passes take `begin_provisioning` and try again, reusing a fork or a branch an earlier pass created.
 
 ```mermaid
 flowchart TB
@@ -2384,7 +2381,7 @@ flowchart TB
 
 What a recorded admission override that names a class without paths, or paths without a class, does against the plan's decision.
 
-**Change.** An override applies against a decision park only when it names a class and 1 to 64 safe paths. `/upstreaming refresh` refuses any other form (`controller.PARTIAL_OVERRIDE`), so only a record written before that refusal can hold a partial one. Such a record is neither admitted nor parked (the guard of `park_planning` is "no admission_override recorded"): the Result takes `reject_plan` within `planning_attempts`, with the override and the refresh kept, then `exhaust_planning_recovery` waits for a human. The exit from that wait is `/upstreaming park` followed by `/upstreaming refresh class=... paths=...`. With a decision develop the plan's class and paths are admitted and the override is cleared (event detail `admission_override_cleared`). With a decision close the override is not applied. This completes O11.
+**Change.** An override applies against a decision park only when it names a class and 1 to 64 safe paths. `/upstreaming refresh` refuses any other form (`controller.PARTIAL_OVERRIDE`), so only a record written before that refusal can hold a partial one. Such a record is neither admitted nor parked (the guard of `park_planning` is "no admission_override recorded"): the Result takes `reject_plan` within `failed_tasks`, with the override and the refresh kept, then `exhaust_failed_tasks` waits for a human. The exit from that wait is `/upstreaming park` followed by `/upstreaming refresh class=... paths=...`. With a decision develop the plan's class and paths are admitted and the override is cleared (event detail `admission_override_cleared`). With a decision close the override is not applied. This completes O11.
 
 ```mermaid
 flowchart TB
@@ -2401,7 +2398,7 @@ flowchart TB
     end
 
     planning_agent_running ==>|reject_plan| planning_idle
-    planning_agent_running -->|exhaust_planning_recovery| planning_waiting_human
+    planning_agent_running -->|exhaust_failed_tasks| planning_waiting_human
     planning_agent_running -->|admit_development| development_fix_needed
     planning_agent_running -->|park_planning| parked_idle
 ```
@@ -2430,7 +2427,7 @@ flowchart TB
 
 What a worker Result whose status is `proposal` does.
 
-**Change.** No trusted job writes the status `proposal` any more. A Result that still carries it (a run on older trusted code within the collection window) is folded as rejected in trusted validation: `reject_patch_proposal` in `development.agent_running` and `upstream_review.agent_running`, charging `no_progress`, with the pending feedback kept and nothing pushed. It is bounded by `no_progress`.
+**Change.** No trusted job writes the status `proposal` any more. A Result that still carries it (a run on older trusted code within the collection window) is folded as rejected in trusted validation: `reject_patch_proposal` in `development.agent_running` and `upstream_review.agent_running`, charging `failed_tasks`, with the pending feedback kept and nothing pushed. It is bounded by `failed_tasks`.
 
 ```mermaid
 flowchart TB
@@ -2477,7 +2474,7 @@ flowchart TB
 
 How is the worker's `no_change` report of a development task folded?
 
-**Change.** As "a failure not caused by the patch": `request_ci_rerun` when the task carries no feedback (`active_task.feedback_evidence_ids` is empty; the task's `reason_ids` are not feedback) and `flaky_reruns` remains for the head, and `reject_patch_proposal` otherwise. The rerun row keeps the revision, so from the first rerun on the task id names the head's rerun count (`.rerun<n>`), and the repair task requested after a rerun is never the task whose Result asked for it. A blocked Result's rehearsal evidence is stored and named in the event and is never pending feedback. A rehearsal id that an older record still holds as pending feedback is answered like any feedback (`return_for_feedback` when CI passes, then a task that carries it, cleared when its pushed Result is accepted), so it heals without a migration. This completes the CI rerun decision.
+**Change.** As "a failure not caused by the patch": `request_ci_rerun` when the task carries no feedback (`active_task.feedback_evidence_ids` is empty; the task's `reason_ids` are not feedback) and `test_reruns` remains for the head, and `reject_patch_proposal` otherwise. The rerun row keeps the revision, so from the first rerun on the task id names the head's rerun count (`.rerun<n>`), and the repair task requested after a rerun is never the task whose Result asked for it. A blocked Result's rehearsal evidence is stored and named in the event and is never pending feedback. A rehearsal id that an older record still holds as pending feedback is answered like any feedback (`return_for_feedback` when CI passes, then a task that carries it, cleared when its pushed Result is accepted), so it heals without a migration. This completes the CI rerun decision.
 
 ```mermaid
 flowchart TB
@@ -2495,7 +2492,7 @@ flowchart TB
 
 What happens when a row that keeps the revision allocates a task that already returned a Result or has a run?
 
-**Change.** That task is "the run of the task ended, or never started, without a usable Result": the allocation row is taken, and then `allocate_task_retry` or `exhaust_recovery` in the same tick. The allocation charges `task_total` (and its own budgets), and the fresh task charges `task_recovery` and `task_total` again; the spent task is never launched again.
+**Change.** That task is "the run of the task ended, or never started, without a usable Result": the allocation row is taken, and then `allocate_task_retry` or `exhaust_failed_tasks` in the same tick. The allocation charges `task_total` (and its own budgets), and the fresh task charges `failed_tasks` and `task_total` again; the spent task is never launched again.
 
 ```mermaid
 flowchart TB
@@ -2507,14 +2504,14 @@ flowchart TB
 
     development_fix_needed -->|request_repair| development_agent_running
     development_agent_running ==>|allocate_task_retry| development_agent_running
-    development_agent_running -->|exhaust_recovery| development_waiting_human
+    development_agent_running -->|exhaust_failed_tasks| development_waiting_human
 ```
 
 ### A launch that shows no run
 
 How does the controller launch the run of a task, and what happens to a launch that never shows up as a run?
 
-**Change.** The controller launches one planner or worker run per task with a plain `workflow_dispatch` whose inputs name the contribution, the task id, the revision and the evidence id of the task file. It records the launch beside the rows (`task_launched`, `active_task.launched_at`) in the state commit and launches the run after that commit; the run is named by the task id (`run-name`), so the controller finds it in the listing of the planner and worker runs, and its Result by its run id. A launched task whose run is not listed 30 minutes after the launch (`lifecycle.TASK_RUN_START_MINUTES`) is a task whose run never started: it is recovered like a run that ended without a usable Result, by `allocate_task_retry` within `task_recovery` and `task_total`, and by `exhaust_recovery` once they are spent. There is no separate launch budget.
+**Change.** The controller launches one planner or worker run per task with a plain `workflow_dispatch` whose inputs name the contribution, the task id, the revision and the evidence id of the task file. It records the launch beside the rows (`task_launched`, `active_task.launched_at`) in the state commit and launches the run after that commit; the run is named by the task id (`run-name`), so the controller finds it in the listing of the planner and worker runs, and its Result by its run id. A launched task whose run is not listed 30 minutes after the launch (`lifecycle.TASK_RUN_START_MINUTES`) is a task whose run never started: it is recovered like a run that ended without a usable Result, by `allocate_task_retry` within `failed_tasks` and `task_total`, and by `exhaust_failed_tasks` once they are spent. There is no separate launch budget.
 
 ```mermaid
 flowchart TB
@@ -2524,14 +2521,14 @@ flowchart TB
     end
 
     development_agent_running ==>|allocate_task_retry| development_agent_running
-    development_agent_running -->|exhaust_recovery| development_waiting_human
+    development_agent_running -->|exhaust_failed_tasks| development_waiting_human
 ```
 
 ### A failure of the pipeline before the agent is not charged to the task
 
 What happens to a task whose run failed before its agent ran, for a step that does not depend on the contribution?
 
-**Change.** The failure is the pipeline's, not the task's, so none of the budgets of the task is charged. A run is such a failure when it concluded `failure` and its `activation` job failed, or its `agent` job failed in a step while the step `Execute Pi CLI` was skipped and the first failed step is not one that reads the contribution (the checkout of its fork or of the upstream project, the task and its history, the reproduction image). A cancelled or timed-out run, a lost runner, a failed agent and a failed contribution step are the task's. The failure carries the version of the pipeline code the run ran, the one the controller resumes its own stop at. While that is the version running now, the task is held: nothing is launched, staged or charged, and an alert and a warning say why. A transient failure heals by itself: the task is launched again free by the first controller run after 30 minutes, 2 hours and 8 hours at one version of the code, and then stays held. Once the pipeline code changes, or a human launches the controller, the task takes `reallocate_after_pipeline_failure`, which allocates a fresh task at the next revision and charges nothing, so `task_recovery`, `task_total` and the attempts counted so far are unchanged. `allocate_task_retry` and `exhaust_recovery` are refused for such a failure. The record stays in its state instead of pausing: a pause clears the task, and its resume would charge the repair again.
+**Change.** The failure is the pipeline's, not the task's, so none of the budgets of the task is charged. A run is such a failure when it concluded `failure` and its `activation` job failed, or its `agent` job failed in a step while the step `Execute Pi CLI` was skipped and the first failed step is not one that reads the contribution (the checkout of its fork or of the upstream project, the task and its history, the reproduction image). A cancelled or timed-out run, a lost runner, a failed agent and a failed contribution step are the task's. The failure carries the version of the pipeline code the run ran, the one the controller resumes its own stop at. While that is the version running now, the task is held: nothing is launched, staged or charged, and an alert and a warning say why. A transient failure heals by itself: the task is launched again free by the first controller run after 30 minutes, 2 hours and 8 hours at one version of the code, and then stays held. Once the pipeline code changes, or a human launches the controller, the task takes `reallocate_after_pipeline_failure`, which allocates a fresh task at the next revision and charges nothing, so `failed_tasks`, `task_total` and the attempts counted so far are unchanged. `allocate_task_retry` and `exhaust_failed_tasks` are refused for such a failure. The record stays in its state instead of pausing: a pause clears the task, and its resume would charge the repair again.
 
 ```mermaid
 flowchart TB
@@ -2547,7 +2544,7 @@ flowchart TB
 
 In `development.waiting_ci`, which row applies when an actionable review and an executed CI failure on the exact head are observed in the same tick?
 
-**Change.** The failure first, as at the submission gate (O20): `record_ci_failure` is taken, and the review is recorded in the same observation by `record_actionable_review` in `development.fix_needed`, so the repair task carries the failing job and the review (`request_repair` charges `repair_attempts_cluster` for the failing job). `record_actionable_review` in `development.waiting_ci` is guarded by "no executed blocking failure on the exact head", exclusive with the guard of `record_ci_failure`, which `lifecycle check` verifies; a review observed while CI is pending, passed, interrupted, or behind a confirmed rerun takes it alone, and nothing else is decided from CI in that observation. This completes O20.
+**Change.** The failure first, as at the submission gate (O20): `record_ci_failure` is taken, and the review is recorded in the same observation by `record_actionable_review` in `development.fix_needed`, so the repair task carries the failing job and the review (`request_repair` charges `failed_tasks` for the failing job). `record_actionable_review` in `development.waiting_ci` is guarded by "no executed blocking failure on the exact head", exclusive with the guard of `record_ci_failure`, which `lifecycle check` verifies; a review observed while CI is pending, passed, interrupted, or behind a confirmed rerun takes it alone, and nothing else is decided from CI in that observation. This completes O20.
 
 ```mermaid
 flowchart TB
@@ -2567,7 +2564,7 @@ flowchart TB
 
 Whether a required job that was cancelled, skipped, or lost its runner is a CI failure when the project's contract names a runner label.
 
-**Change.** No. An executed blocking failure is a blocking job that executed without success, or an executed required job that ran on a runner without the contract's runner label. The runner-label check counts only for a job that executed: a job that was cancelled, skipped, or lost its runner did not execute, so it is never a failure, with or without a label contract. A cancelled or runner-lost job takes `rerun_interrupted_ci` within `interrupted_reruns`, and a skipped job waits. An executed job on the wrong runner stays a failure (`record_ci_failure`, `return_for_repair`), so a repair fixes the workflow's runner.
+**Change.** No. An executed blocking failure is a blocking job that executed without success, or an executed required job that ran on a runner without the contract's runner label. The runner-label check counts only for a job that executed: a job that was cancelled, skipped, or lost its runner did not execute, so it is never a failure, with or without a label contract. A cancelled or runner-lost job takes `rerun_interrupted_ci` within `test_reruns`, and a skipped job waits. An executed job on the wrong runner stays a failure (`record_ci_failure`, `return_for_repair`), so a repair fixes the workflow's runner.
 
 ```mermaid
 flowchart TB
@@ -2602,7 +2599,7 @@ flowchart TB
 
 Which rows wait while a head on the development branch has no development PR.
 
-**Change.** The task allocations of `development.fix_needed` (`request_patch`, `request_repair`) and `exhaust_repair_attempts` carry the guard "no published head awaits its development PR": the PR is opened first, by `open_development_pr`. The rows of `development.waiting_ci` that act on passing CI need no such guard, since the state requires a recorded development PR; `nominate_for_handoff` and `return_for_feedback` (also for unmet series requirements) are guarded by "no requested task". Rows that reallocate a task (task recovery) do not wait.
+**Change.** The task allocations of `development.fix_needed` (`request_patch`, `request_repair`) and `exhaust_failed_tasks` carry the guard "no published head awaits its development PR": the PR is opened first, by `open_development_pr`. The rows of `development.waiting_ci` that act on passing CI need no such guard, since the state requires a recorded development PR; `nominate_for_handoff` and `return_for_feedback` (also for unmet series requirements) are guarded by "no requested task". Rows that reallocate a task (task recovery) do not wait.
 
 ```mermaid
 flowchart TB
@@ -2894,7 +2891,7 @@ flowchart TB
 
 Which state opens the development PR of a pushed head, given that `development.waiting_ci` requires one (the owner's decision D1 of 2026-11-24).
 
-**Change.** `development.waiting_ci` requires an existing development PR (the invariant `dev_pr`), so the PR of a pushed head is opened from the state the head is in, before CI is awaited, by `open_development_pr`, with `exhaust_development_pr_launches` as its exhaustion. In `development.agent_running` the controller opens the PR in the pass after it read the head the worker run pushed on the branch; the Result is folded by `record_pushed_patch` only once the PR is recorded (until then the reconciler defers it and reads it again). In `development.fix_needed`, a head on the branch that no PR shows (a human push before the first PR, or a record that names a head without one) gets its PR first, and its read-back takes `open_development_pr` to `development.waiting_ci`; a task and the repair exhaustion wait for it there. The rows that enter the CI wait (`record_pushed_patch`, `request_ci_rerun`, `record_head_change` of `development.fix_needed`, `resume_ci` of `development.waiting_human`) are guarded by "development PR and head recorded". Calls spent without a PR wait for a human with the pending action `development_pr_not_opened`; `resume_development` returns to `development.fix_needed`, where the next pass reads again and adopts a PR an earlier call created. In `development.waiting_ci` the controller only starts CI on a recorded PR whose head got no workflow run.
+**Change.** `development.waiting_ci` requires an existing development PR (the invariant `dev_pr`), so the PR of a pushed head is opened from the state the head is in, before CI is awaited, by `open_development_pr`, with `exhaust_github_failures` as its exhaustion. In `development.agent_running` the controller opens the PR in the pass after it read the head the worker run pushed on the branch; the Result is folded by `record_pushed_patch` only once the PR is recorded (until then the reconciler defers it and reads it again). In `development.fix_needed`, a head on the branch that no PR shows (a human push before the first PR, or a record that names a head without one) gets its PR first, and its read-back takes `open_development_pr` to `development.waiting_ci`; a task and the repair exhaustion wait for it there. The rows that enter the CI wait (`record_pushed_patch`, `request_ci_rerun`, `record_head_change` of `development.fix_needed`, `resume_ci` of `development.waiting_human`) are guarded by "development PR and head recorded". Calls spent without a PR wait for a human with the pending action `development_pr_not_opened`; `resume_development` returns to `development.fix_needed`, where the next pass reads again and adopts a PR an earlier call created. In `development.waiting_ci` the controller only starts CI on a recorded PR whose head got no workflow run.
 
 ```mermaid
 flowchart TB
@@ -2907,9 +2904,9 @@ flowchart TB
 
     development_agent_running ==>|open_development_pr| development_agent_running
     development_agent_running -->|record_pushed_patch| development_waiting_ci
-    development_agent_running -->|exhaust_development_pr_launches| development_waiting_human
+    development_agent_running -->|exhaust_github_failures| development_waiting_human
     development_fix_needed ==>|open_development_pr| development_waiting_ci
-    development_fix_needed ==>|exhaust_development_pr_launches| development_waiting_human
+    development_fix_needed ==>|exhaust_github_failures| development_waiting_human
     development_waiting_human -->|resume_development<br/>/upstreaming resume| development_fix_needed
 ```
 
@@ -2953,7 +2950,7 @@ flowchart TB
 
 What the tick does with a committed record that breaks an invariant of its state (the owner's default D6 of 2026-11-24).
 
-**Change.** The invariants are soft at load and hard at write. At the start of every tick, after the controller's resume of its own stop, a record for which `engine.invariant_problems` names a broken invariant is listed under `invariant_violations` in the tick report, with an alert, and takes the row that heals it: the existing verbs the invariant names (`Invariant.heal`, which a record that breaks it may still take; the last is the one taken at load) when its state has that row, else the controller's stop `pause_on_processing_error` with the reason `invariant_violation: <state> requires <invariant>: <why>`, which the controller resumes after the next change of the code. The development PR of `development.waiting_ci` heals by `open_development_pr`, with `record_pr_mismatch` as the fallback: a record that waits for CI on a head that is not the base takes no row at load, the report and the alert say that the development PR of the head is due, and the next pass of the controller opens it, or adopts the one that exists, and records it in place. Calls spent without a read-back take `exhaust_development_pr_launches` (whose resume `resume_development` opens the PR again from `development.fix_needed`). A record whose head is the base cannot get one and takes the wait `development_pr_mismatch` at once, which explains in plain words that CI is awaited only on a development PR. A paused record is healed by the first tick after its resume. Nothing is added to `state.validate`, so one broken record never blocks the commit of the others; every other row refuses it (`source_invalid`). The live record sample-dev--widget/3 (paused by the controller in `development.waiting_ci` at revision 4 without a PR) heals this way in its first tick, with no hand edit: it resumes, and its development PR is opened by the next pass.
+**Change.** The invariants are soft at load and hard at write. At the start of every tick, after the controller's resume of its own stop, a record for which `engine.invariant_problems` names a broken invariant is listed under `invariant_violations` in the tick report, with an alert, and takes the row that heals it: the existing verbs the invariant names (`Invariant.heal`, which a record that breaks it may still take; the last is the one taken at load) when its state has that row, else the controller's stop `pause_on_processing_error` with the reason `invariant_violation: <state> requires <invariant>: <why>`, which the controller resumes after the next change of the code. The development PR of `development.waiting_ci` heals by `open_development_pr`, with `record_pr_mismatch` as the fallback: a record that waits for CI on a head that is not the base takes no row at load, the report and the alert say that the development PR of the head is due, and the next pass of the controller opens it, or adopts the one that exists, and records it in place. Calls spent without a read-back take `exhaust_github_failures` (whose resume `resume_development` opens the PR again from `development.fix_needed`). A record whose head is the base cannot get one and takes the wait `development_pr_mismatch` at once, which explains in plain words that CI is awaited only on a development PR. A paused record is healed by the first tick after its resume. Nothing is added to `state.validate`, so one broken record never blocks the commit of the others; every other row refuses it (`source_invalid`). The live record sample-dev--widget/3 (paused by the controller in `development.waiting_ci` at revision 4 without a PR) heals this way in its first tick, with no hand edit: it resumes, and its development PR is opened by the next pass.
 
 ```mermaid
 flowchart TB
@@ -2973,7 +2970,7 @@ flowchart TB
 
 Which verbs of the table name the same transition under two names, and may be one row each (the owner's decision of 2026-11-24)?
 
-**Change.** Seven verbs are merged into three, so a caller handles one verb per transition and a failure case that an existing verb covers gets no new one. `resume_clean_head_ci` and `resume_development_pr` are one resume of the CI wait of their phase. In `development.waiting_human` it is `resume_ci`, which returns to `development.waiting_ci` after `ci_interrupted` or `head_ci_missing`. In `handoff.waiting_human` it is `resume_handoff`, the one resume of that wait, which returns to `handoff.preparing` after `ci_interrupted` or `clean_head_ci_missing`, where CI on the clean head is observed again. Both start again the counter the wait names (`interrupted_reruns`). `resume_renamed_upstream` is `resume_upstream_read`, guarded by "the wait was entered because reads kept failing, or because GitHub named the recorded repository otherwise"; the event names the cause. `exhaust_dispatch_recovery`, `exhaust_work_recovery` and `exhaust_publish_recovery` are `exhaust_recovery`, one row per state for the recovery budgets of the failures that can occur there: the caller establishes the failure (a task whose run ended without a usable Result, which includes a worker run whose push did not land), and the engine derives the pending action and the counter from it (`engine.recovery_exhaustion`); the set `pending_human_action=a|b` names the actions it may record. It is a tick row. `return_for_series_requirements` is `return_for_feedback`, guarded by "pending actionable feedback, or a series requirement of the verified plan is unmet on the exact head": it records the pending feedback (with the unmet requirements) and so bumps the revision also when only feedback was pending. Committed events keep the names they were written with, and every reader translates them (`lifecycle.HISTORIC_NAMES`, `lifecycle.current_name`).
+**Change.** Seven verbs are merged into three, so a caller handles one verb per transition and a failure case that an existing verb covers gets no new one. `resume_clean_head_ci` and `resume_development_pr` are one resume of the CI wait of their phase. In `development.waiting_human` it is `resume_ci`, which returns to `development.waiting_ci` after `ci_interrupted` or `head_ci_missing`. In `handoff.waiting_human` it is `resume_handoff`, the one resume of that wait, which returns to `handoff.preparing` after `ci_interrupted` or `clean_head_ci_missing`, where CI on the clean head is observed again. Both start again the counter the wait names (`test_reruns`). `resume_renamed_upstream` is `resume_upstream_read`, guarded by "the wait was entered because reads kept failing, or because GitHub named the recorded repository otherwise"; the event names the cause. `exhaust_dispatch_recovery`, `exhaust_work_recovery` and `exhaust_publish_recovery` are `exhaust_failed_tasks`, one row per state for the recovery budgets of the failures that can occur there: the caller establishes the failure (a task whose run ended without a usable Result, which includes a worker run whose push did not land), and the engine derives the pending action and the counter from it (`engine.recovery_exhaustion`); the set `pending_human_action=a|b` names the actions it may record. It is a tick row. `return_for_series_requirements` is `return_for_feedback`, guarded by "pending actionable feedback, or a series requirement of the verified plan is unmet on the exact head": it records the pending feedback (with the unmet requirements) and so bumps the revision also when only feedback was pending. Committed events keep the names they were written with, and every reader translates them (`lifecycle.HISTORIC_NAMES`, `lifecycle.current_name`).
 
 ```mermaid
 flowchart TB
@@ -2988,7 +2985,7 @@ flowchart TB
         handoff_waiting_human["handoff.waiting_human"]
     end
 
-    development_agent_running ==>|exhaust_recovery| development_waiting_human
+    development_agent_running ==>|exhaust_failed_tasks| development_waiting_human
     development_waiting_human ==>|resume_ci<br/>/upstreaming resume| development_waiting_ci
     development_waiting_ci ==>|return_for_feedback| development_fix_needed
     handoff_waiting_human ==>|resume_handoff<br/>/upstreaming resume| handoff_preparing
@@ -2999,7 +2996,7 @@ flowchart TB
 
 How does a task reach its agent, and who pays for a run that never starts (the owner's decisions of 2026-11-24 and 2026-12-01)?
 
-**Change.** The owner's decision: everything the agents need is committed by the controller into `.state` as one task file (addressed by the task id), and the controller launches the planner or worker run of the task directly, with the contribution, the task id, the revision and the evidence id of the task file as its dispatch inputs. The controller commits the file (`task` evidence, derived from the task id) in the commit that records the task and its history, launches the run only once both are committed, and every reader resolves the task from the inputs (`task_file.resolve`) at the commit the run runs. The controller builds the task before it takes a row that requests a task, and takes none when it cannot: it is a failure of the pipeline, held with an alert, never charged to the contribution. A run that never starts is recovered within `task_recovery` like a run that ends without a usable Result. No new verb, state or flag.
+**Change.** The owner's decision: everything the agents need is committed by the controller into `.state` as one task file (addressed by the task id), and the controller launches the planner or worker run of the task directly, with the contribution, the task id, the revision and the evidence id of the task file as its dispatch inputs. The controller commits the file (`task` evidence, derived from the task id) in the commit that records the task and its history, launches the run only once both are committed, and every reader resolves the task from the inputs (`task_file.resolve`) at the commit the run runs. The controller builds the task before it takes a row that requests a task, and takes none when it cannot: it is a failure of the pipeline, held with an alert, never charged to the contribution. A run that never starts is recovered within `failed_tasks` like a run that ends without a usable Result. No new verb, state or flag.
 
 ```mermaid
 flowchart TB
@@ -3011,14 +3008,14 @@ flowchart TB
 
     development_fix_needed -->|request_patch| development_agent_running
     development_agent_running ==>|allocate_task_retry| development_agent_running
-    development_agent_running ==>|exhaust_recovery| development_waiting_human
+    development_agent_running ==>|exhaust_failed_tasks| development_waiting_human
 ```
 
 ### Development and review run in one workflow
 
 Whether a development patch and a submission rewrite are reviewed by a separate task, or by the worker that wrote them.
 
-**Change.** The worker implements the patch and reviews it in its own run with a review loop on the `subagent` tool of `pi-subagents`: after it commits, fresh reviewers (read only, on the development model) review the series, the worker fixes what a P0 or a worthwhile P1 finding asks, and the loop stops after 3 rounds at most. Its report records the rounds and every finding. A P0 finding is closed only by a later round of fresh reviewers, never by the worker itself. The worker run pushes the patch to the development branch in the same run, and trusted code checks the pushed head after the push: while a P0 finding is open the Result takes `reject_pushed_patch` to `development.fix_needed` (charged to `no_progress`), with the pushed head recorded for the repair. So the states `development.review_pending`, `development.reviewing` and `development.publishing`, the task kind `development_review`, the budget `dev_reviews` and the record fields `held_patch` and `review_comments` are gone, and `record_pushed_patch` of `development.agent_running` is the only row that accepts a development patch. It folds the Result once the development PR of the pushed head is recorded: the rows that open it (`open_development_pr`, `exhaust_development_pr_launches`) are rows of `development.agent_running` too, with no new verb. A record written in one of the removed states is not refused: the record migration drops its held patch and review comments, moves it to `development.fix_needed` with no task, and turns the pending action `patch_review_unavailable` into `task_failed`. A Result with a review loop must also say which series its last round reviewed: the SHA-256 of that series is the `patch_digest` of the proposal, so a patch changed after its last review is rejected. The submission rewrite reviews its own series and text the same way: its trusted check also requires a review loop with no P0 finding open (an open one is a `fail` verdict with one reason per finding, a missing or unusable loop is a Result that is not usable), and `accept_submission_rewrite` records the accepted rewrite in `handoff.preparing` without bumping the revision, which makes the upstream branch due. The states `handoff.review_pending` and `handoff.reviewing`, the task kind `submission_review`, the verbs `request_submission_review`, `accept_submission_review` and `reject_submission_review`, and the record field `submission_review_id` are gone: the accepted rewrite evidence is what the build of the upstream branch and the package read. A record in a removed handoff state is moved to `handoff.preparing` by the record migration, where the rewrite task is requested again.
+**Change.** The worker implements the patch and reviews it in its own run with a review loop on the `subagent` tool of `pi-subagents`: after it commits, fresh reviewers (read only, on the development model) review the series, the worker fixes what a P0 or a worthwhile P1 finding asks, and the loop stops after 3 rounds at most. Its report records the rounds and every finding. A P0 finding is closed only by a later round of fresh reviewers, never by the worker itself. The worker run pushes the patch to the development branch in the same run, and trusted code checks the pushed head after the push: while a P0 finding is open the Result takes `reject_pushed_patch` to `development.fix_needed` (charged to `failed_tasks`), with the pushed head recorded for the repair. So the states `development.review_pending`, `development.reviewing` and `development.publishing`, the task kind `development_review`, the budget `dev_reviews` and the record fields `held_patch` and `review_comments` are gone, and `record_pushed_patch` of `development.agent_running` is the only row that accepts a development patch. It folds the Result once the development PR of the pushed head is recorded: the rows that open it (`open_development_pr`, `exhaust_github_failures`) are rows of `development.agent_running` too, with no new verb. A record written in one of the removed states is not refused: the record migration drops its held patch and review comments, moves it to `development.fix_needed` with no task, and turns the pending action `patch_review_unavailable` into `task_failed`. A Result with a review loop must also say which series its last round reviewed: the SHA-256 of that series is the `patch_digest` of the proposal, so a patch changed after its last review is rejected. The submission rewrite reviews its own series and text the same way: its trusted check also requires a review loop with no P0 finding open (an open one is a `fail` verdict with one reason per finding, a missing or unusable loop is a Result that is not usable), and `accept_submission_rewrite` records the accepted rewrite in `handoff.preparing` without bumping the revision, which makes the upstream branch due. The states `handoff.review_pending` and `handoff.reviewing`, the task kind `submission_review`, the verbs `request_submission_review`, `accept_submission_review` and `reject_submission_review`, and the record field `submission_review_id` are gone: the accepted rewrite evidence is what the build of the upstream branch and the package read. A record in a removed handoff state is moved to `handoff.preparing` by the record migration, where the rewrite task is requested again.
 
 ```mermaid
 flowchart TB
@@ -3036,7 +3033,7 @@ flowchart TB
     development_agent_running ==>|record_pushed_patch| development_waiting_ci
     development_agent_running ==>|reject_pushed_patch| development_fix_needed
     development_agent_running -->|open_development_pr| development_agent_running
-    development_agent_running -->|exhaust_development_pr_launches| development_waiting_human
+    development_agent_running -->|exhaust_github_failures| development_waiting_human
     handoff_preparing ==>|accept_submission_rewrite| handoff_preparing
     handoff_preparing -->|reject_submission_rewrite| development_fix_needed
 ```
@@ -3045,7 +3042,7 @@ flowchart TB
 
 Which jobs does CI on the exact head require when no contract names one, and what happens when complete CI still establishes no verdict?
 
-**Change.** A required job pattern applies only when a recorded target contract names one. With no contract, or a contract with no pattern, CI on the exact head passes when every job of the latest attempt of every workflow run on the head executed and passed, and at least one job executed (`ci_evidence.evaluate`); the default pattern `riscv64` is gone, since it stranded a project whose jobs carry no such name (`sample-dev--widget/3` waited forever with passing CI). A skipped, neutral or stale job is ignored, as a job no pattern names always was; a cancelled job, or one that lost its runner, did not execute and is interrupted (`not_executed`), so a part-cancelled run never passes; a publishing job never counts. The rule holds wherever CI on a head is read: development, the gate, the clean head of the upstream branch, and the upstream PR. CI that is complete (every run on the head and every job of it) and still `missing` (a job the recorded contract requires is absent, or no job executed) took no row and waited silently: `require_head_ci` now leads from `development.waiting_ci` to `development.waiting_human` with the pending action `head_ci_missing`, and the event records the problems. No existing row fits: `exhaust_interrupted_reruns` names a spent budget and `ci_interrupted`, `require_clean_head_ci` is a row of the handoff, and `record_pr_mismatch` is about the development PR. `resume_ci` returns to `development.waiting_ci` and observes CI again; it restarts no counter, and the row is taken again while CI still establishes no verdict. In `handoff.preparing` the bounded wait of `require_clean_head_ci` already asks a human, and the gate and the upstream PR wait for a human or the merge anyway.
+**Change.** A required job pattern applies only when a recorded target contract names one. With no contract, or a contract with no pattern, CI on the exact head passes when every job of the latest attempt of every workflow run on the head executed and passed, and at least one job executed (`ci_evidence.evaluate`); the default pattern `riscv64` is gone, since it stranded a project whose jobs carry no such name (`sample-dev--widget/3` waited forever with passing CI). A skipped, neutral or stale job is ignored, as a job no pattern names always was; a cancelled job, or one that lost its runner, did not execute and is interrupted (`not_executed`), so a part-cancelled run never passes; a publishing job never counts. The rule holds wherever CI on a head is read: development, the gate, the clean head of the upstream branch, and the upstream PR. CI that is complete (every run on the head and every job of it) and still `missing` (a job the recorded contract requires is absent, or no job executed) took no row and waited silently: `require_head_ci` now leads from `development.waiting_ci` to `development.waiting_human` with the pending action `head_ci_missing`, and the event records the problems. No existing row fits: `exhaust_test_reruns` names a spent budget and `ci_interrupted`, `require_clean_head_ci` is a row of the handoff, and `record_pr_mismatch` is about the development PR. `resume_ci` returns to `development.waiting_ci` and observes CI again; it restarts no counter, and the row is taken again while CI still establishes no verdict. In `handoff.preparing` the bounded wait of `require_clean_head_ci` already asks a human, and the gate and the upstream PR wait for a human or the merge anyway.
 
 ```mermaid
 flowchart TB
@@ -3083,7 +3080,7 @@ flowchart TB
 
 Who pushes the commits of a patch or revision task, and what the controller accepts.
 
-**Change.** A separate trusted publication path is gone: no job rebuilds the series from an mbox and pushes it under a lease, no publish-only retry exists, and the budget `publish_recovery`, the row `schedule_publish_retry`, and the record fields `proposal_artifact`, `publication_operation_id` and `pending_publication` are removed (`processed_publications` is `processed_results`, the same fence of folded Results). The worker writes its commits as a git bundle, and a job of the worker run pushes them, with their SHAs, to `riscv64-dev` of its fork (`riscv64` in upstream review), with an App token minted for exactly that one fork with `contents: write` only, plus `workflows: write` only when the pushed commits touch `.github/workflows/`. The Result names the pushed head. The controller accepts it by reading the branch head and comparing it with that head; the checks that remain (the shape of the review loop, no open P0 finding, reviewer launches that bear out the rounds, the recorded riscv64 reproduction, the commit rules, and the admitted scope) run on the pushed head after the push. They pass: `record_pushed_patch` or `record_pushed_revision`. One fails: `reject_pushed_patch` or `reject_pushed_revision` records the pushed head and returns to `fix_needed`, charging `no_progress`. A Result that pushed nothing takes `reject_patch_proposal`, a branch that moved away takes `discard_stale_patch`, and a push that did not land is a task graph terminal without a usable Result (`allocate_task_retry`, then `exhaust_recovery`). A stop clears only the requested task. The accepted risk: a prompt-injected worker can push arbitrary content to one throwaway fork in riseproject-upstreaming; a human gate (`submit_upstream`) sits before any upstream PR. Committed events keep their old names (`lifecycle.HISTORIC_NAMES`).
+**Change.** A separate trusted publication path is gone: no job rebuilds the series from an mbox and pushes it under a lease, no publish-only retry exists, and the budget `publish_recovery`, the row `schedule_publish_retry`, and the record fields `proposal_artifact`, `publication_operation_id` and `pending_publication` are removed (`processed_publications` is `processed_results`, the same fence of folded Results). The worker writes its commits as a git bundle, and a job of the worker run pushes them, with their SHAs, to `riscv64-dev` of its fork (`riscv64` in upstream review), with an App token minted for exactly that one fork with `contents: write` only, plus `workflows: write` only when the pushed commits touch `.github/workflows/`. The Result names the pushed head. The controller accepts it by reading the branch head and comparing it with that head; the checks that remain (the shape of the review loop, no open P0 finding, reviewer launches that bear out the rounds, the recorded riscv64 reproduction, the commit rules, and the admitted scope) run on the pushed head after the push. They pass: `record_pushed_patch` or `record_pushed_revision`. One fails: `reject_pushed_patch` or `reject_pushed_revision` records the pushed head and returns to `fix_needed`, charging `failed_tasks`. A Result that pushed nothing takes `reject_patch_proposal`, a branch that moved away takes `discard_stale_patch`, and a push that did not land is a task graph terminal without a usable Result (`allocate_task_retry`, then `exhaust_failed_tasks`). A stop clears only the requested task. The accepted risk: a prompt-injected worker can push arbitrary content to one throwaway fork in riseproject-upstreaming; a human gate (`submit_upstream`) sits before any upstream PR. Committed events keep their old names (`lifecycle.HISTORIC_NAMES`).
 
 ```mermaid
 flowchart TB
@@ -3111,7 +3108,7 @@ flowchart TB
 
 Which process opens the development PR, starts and reruns CI, writes the upstream branch, and posts the submission package, and how a call that fails is retried.
 
-**Change.** The controller, in a pass of its reconcile step before the tick, with direct GitHub calls: no separate workflow is launched for an effect and nothing about one is stored between runs. Every effect follows one rule: read, write if absent, read back. What already exists and matches is recorded and nothing is written; a row is taken only on a matching read-back (`open_development_pr`, `confirm_clean_head`, `confirm_submission_package`), and a CI start or rerun is recorded beside the table. A failed or unclear call takes no row, and the next pass starts again from the read, so nothing is repeated blindly. Failed calls of a development PR, an upstream branch and a submission package share one budget, `github_calls`, counted beside the table (`github_call_failed`) with the limit `retries.infrastructure_per_head_failure` plus one; at the limit the exhaustion row of the state asks a human (`exhaust_development_pr_launches`, `exhaust_upstream_branch_retries`, `exhaust_comment_retries`), and the confirming rows and the resumes start the count again. The pass runs only in the trusted controller run on `main`, makes at most one effect per contribution, and none for a paused contribution or under a `read_only` policy. The fork token of an effect is minted once, for the one fork, just before the first write, and a mint that fails ends the controller run; the workflow token is never used in its place.
+**Change.** The controller, in a pass of its reconcile step before the tick, with direct GitHub calls: no separate workflow is launched for an effect and nothing about one is stored between runs. Every effect follows one rule: read, write if absent, read back. What already exists and matches is recorded and nothing is written; a row is taken only on a matching read-back (`open_development_pr`, `confirm_clean_head`, `confirm_submission_package`), and a CI start or rerun is recorded beside the table. A failed or unclear call takes no row, and the next pass starts again from the read, so nothing is repeated blindly. Failed calls of a development PR, an upstream branch and a submission package share one budget, `github_failures`, counted beside the table (`github_call_failed`) with the limit `retries.github_failures`; at the limit the exhaustion row of the state asks a human (`exhaust_github_failures`), and the confirming rows and the resumes start the count again. The pass runs only in the trusted controller run on `main`, makes at most one effect per contribution, and none for a paused contribution or under a `read_only` policy. The fork token of an effect is minted once, for the one fork, just before the first write, and a mint that fails ends the controller run; the workflow token is never used in its place.
 
 ```mermaid
 flowchart TB
@@ -3126,7 +3123,38 @@ flowchart TB
     end
 
     development_fix_needed ==>|open_development_pr| development_waiting_ci
-    development_fix_needed -->|exhaust_development_pr_launches| development_waiting_human
+    development_fix_needed -->|exhaust_github_failures| development_waiting_human
     handoff_preparing ==>|confirm_clean_head| handoff_preparing
-    handoff_preparing -->|exhaust_upstream_branch_retries| handoff_waiting_human
+    handoff_preparing -->|exhaust_github_failures| handoff_waiting_human
+```
+
+### Four retry counters
+
+How many counters limit the retries of a contribution, and what each counts.
+
+**Change.** Four. `task_total` counts every agent task of the generation. `failed_tasks` counts the agent tasks in a row that did not end in a head whose tests pass, or in an accepted plan or rewrite: a rejected plan, a patch or a revision whether it was pushed or rejected, a rerun asked for instead of a patch, a rejected rewrite, and a task whose run ended without a usable Result. It starts again when tests pass on a head (`nominate_for_handoff`, `return_for_feedback`, `record_upstream_ci_pass`) or a plan or a rewrite is accepted (`admit_development`, `accept_submission_rewrite`), and when a human asks for complete planning again (`refresh_planning`). An actionable review recorded while CI is awaited and no failure is recorded for the head starts it again too (`record_actionable_review` in `development.waiting_ci` and `upstream_review.waiting_ci`): the task that follows answers a review, not a failed test, so review rounds are bounded by `task_total` alone. So a pushed patch whose tests fail does not start it again, and the failing job no longer has a count of its own. `test_reruns` counts the reruns of tests on one head for any reason, and `github_failures` the failed GitHub calls and reads in a row of the step the contribution is in; a failed read of the upstream keeps its spacing in time (`retries.source_unavailable_minutes`). Each counter has one exhaustion verb, a wait names one of the four in `pending_human_action.counter`, and every resume starts exactly that one again. A failure of the pipeline before the agent is still not counted (`reallocate_after_pipeline_failure`). Several unrelated failing jobs reach a human sooner than when each had its own count, and the limits are not tuned per kind of failure. The earlier decisions on this page that name a counter read on these four.
+
+```mermaid
+flowchart TB
+    subgraph development["development"]
+        development_fix_needed["development.fix_needed"]
+        development_agent_running["development.agent_running"]
+        development_waiting_ci["development.waiting_ci"]
+        development_waiting_human["development.waiting_human"]
+    end
+    subgraph handoff["handoff"]
+        handoff_awaiting_submission["handoff.awaiting_submission"]
+    end
+    subgraph upstream_review["upstream_review"]
+        upstream_waiting_ci["upstream_review.waiting_ci"]
+    end
+
+    development_fix_needed -->|request_repair| development_agent_running
+    development_agent_running -->|record_pushed_patch| development_waiting_ci
+    development_waiting_ci -->|nominate_for_handoff| handoff_awaiting_submission
+    development_fix_needed ==>|exhaust_failed_tasks| development_waiting_human
+    development_waiting_ci ==>|exhaust_test_reruns| development_waiting_human
+    development_fix_needed ==>|exhaust_github_failures| development_waiting_human
+    development_waiting_human -->|resume_development<br/>/upstreaming resume| development_fix_needed
+    upstream_waiting_ci ==>|record_upstream_ci_pass| upstream_waiting_ci
 ```

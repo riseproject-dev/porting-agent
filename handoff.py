@@ -75,7 +75,7 @@ MAX_COMMITS = 50
 
 class HandoffError(RuntimeError):
     """A failed or unclear call of an effect: no row is taken, the pass is
-    counted in `github_calls`, and the next pass reads again."""
+    counted in `github_failures`, and the next pass reads again."""
 
 
 class HandoffInvalid(HandoffError):

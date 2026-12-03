@@ -2,7 +2,7 @@
 # SPDX-License-Identifier: MIT
 """The controller launches one planner or worker run per task and recovers a
 task from its own run: the run is named by the task id, a run that never
-starts or ends without a usable Result is retried within `task_recovery`, and
+starts or ends without a usable Result is retried within `failed_tasks`, and
 the runs in flight are capped by `concurrency.coding_workers`."""
 
 from __future__ import annotations
@@ -103,11 +103,14 @@ class TaskRunRecovery(unittest.TestCase):
         self.assertEqual(staged, [])
         self.assertIn("to be listed", report[0]["decision"])
 
-    def test_run_that_never_started_is_retried_within_task_recovery(self):
+    def test_run_that_never_started_is_retried_within_failed_tasks(self):
         rec = running()
         new, staged, report = self.recover(rec, runs=[], now=T0 + timedelta(minutes=31))
         self.assertEqual(new["revision"], rec["revision"] + 1)
         self.assertEqual(new["active_task"]["attempt"], 2)
+        self.assertEqual(new["budget"], dict(
+            rec["budget"], failed_tasks=rec["budget"]["failed_tasks"] + 1,
+            attempts_used=rec["budget"]["attempts_used"] + 1))
         self.assertIsNone(new["active_task"]["launched_at"])
         self.assertNotEqual(new["active_task"]["dedupe_key"], rec["active_task"]["dedupe_key"])
         event = [r for kind, r in staged if kind == "events"][0]
@@ -289,7 +292,7 @@ class RecordMigration(unittest.TestCase):
                                        "pipeline_version": "v", "credit": ["task_total"]}
         new, _added, _removed = engine.with_defaults(rec)
         self.assertEqual(new["pending_human_action"]["kind"], "task_failed")
-        self.assertEqual(new["pending_human_action"]["counter"], "task_recovery")
+        self.assertEqual(new["pending_human_action"]["counter"], "failed_tasks")
         self.assertNotIn("credit", new["pending_human_action"])
         schemas.validate("contribution", new)
 

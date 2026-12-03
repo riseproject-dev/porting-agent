@@ -223,10 +223,13 @@ class TestRetiredFields(unittest.TestCase):
                 rec = json.loads((frozen / name).read_text())
                 view = state.migrated_view("contributions", copy.deepcopy(rec))
                 self.assertEqual(view["fork"]["head_ref"], "riscv64-dev")
-                # Nothing but the field the record schema retired since is
-                # changed: the branches are the committed ones.
+                # Nothing but the field the record schema retired since, and
+                # the counters of the budget the four retry counters
+                # replaced, is changed: the branches are the committed ones.
                 self.assertIsNone(rec.pop("active_operation_id"))
-                self.assertEqual(view, rec)
+                self.assertEqual(view["budget"], engine.merged_budget(rec)[0])
+                self.assertEqual({k: v for k, v in view.items() if k != "budget"},
+                                 {k: v for k, v in rec.items() if k != "budget"})
 
 
 if __name__ == "__main__":

@@ -447,10 +447,13 @@ class TestExactHeadCiReconciliation(unittest.TestCase):
             evidence=evidence)
         self.assertEqual(selected.requested_effects[0]["task"], "development_repair")
         self.assertIn(final["last_ci_evidence_id"], selected.requested_effects[0]["reason_ids"])
-        # The failing job of the head is the cluster the repair charges.
+        # The repair is one more task of the total; no count is kept per
+        # failing job, and nothing failed yet for `failed_tasks`.
         claimed = [r for kind, r in selected.staged if kind == "contributions"][-1]
-        self.assertEqual(claimed["budget"]["clusters"],
-                         {"Build - ubuntu-24.04-riscv (riscv64)": 1})
+        self.assertEqual(claimed["budget"], dict(
+            final["budget"], attempts_used=final["budget"]["attempts_used"] + 1))
+        self.assertEqual(claimed["budget"]["failed_tasks"], 0)
+        self.assertNotIn("clusters", claimed["budget"])
         # Evidence the record names but the store does not hold is an
         # unexpected error of the contribution, never a silent deferral.
         with self.assertRaises(isolation.ProcessingError) as raised:
@@ -1319,7 +1322,7 @@ class TestRefreshFromParkedBindsIdentity(unittest.TestCase):
 class TestBaseBranchUnavailable(unittest.TestCase):
     """An upstream base branch that cannot be read where a task is due: a
     definitive answer (missing, renamed) leads to the human wait of the
-    phase at once, any other failure only once `source_reads` is exhausted
+    phase at once, any other failure only once `github_failures` is exhausted
     (a count of consecutive failed reads and a minimum time); the collector
     stops reading while the contribution waits, and a resume or a restart on
     another branch continues. A branch renamed while the upstream PR is open
@@ -1416,6 +1419,15 @@ class TestBaseBranchUnavailable(unittest.TestCase):
         rec.update(over)
         return rec
 
+    def failed_reads(self, rec, count=12, since=NOW, repository=0):
+        """``rec`` with ``count`` counted failed reads of the upstream since
+        ``since``, ``repository`` of which could not read the repository
+        itself, and no failed call."""
+        rec["budget"] = dict(rec["budget"], github_failures=dict(
+            lifecycle.fresh_github_failures(), count=count, reads=count,
+            repository=repository, since=since))
+        return rec
+
     def pull(self, **over):
         """The upstream PR as GitHub reports it after the rename."""
         pr = {"id": 77, "number": 5, "state": "open", "merged": False,
@@ -1482,7 +1494,7 @@ class TestBaseBranchUnavailable(unittest.TestCase):
     def test_a_repository_that_is_gone_or_forbidden_stays_a_failed_read(self):
         # HTTP 404 and 403 for the repository say nothing definitive about the
         # branch: the token may have lost access. The read is charged, and
-        # the contribution waits only once `source_reads` is exhausted.
+        # the contribution waits only once `github_failures` is exhausted.
         for status in ("HTTP 404", "HTTP 403"):
             with self.subTest(status):
                 got = collect.upstream_snapshots(self.Api(repo_fail=status),
@@ -1503,7 +1515,7 @@ class TestBaseBranchUnavailable(unittest.TestCase):
         resume = {"issue_number": 12, "comment": comment(
             "/upstreaming resume revision=0 reason=restored", cid=61)}
         # Every `upstream_unavailable` wait is read on every tick: with the
-        # counter `source_reads` failed reads caused it, and with none a
+        # counter `github_failures` failed reads caused it, and with none a
         # renamed repository did (below).
         for kind in ("base_branch_unavailable",):
             rec = self.waiting("development.waiting_human", kind)
@@ -1619,7 +1631,7 @@ class TestBaseBranchUnavailable(unittest.TestCase):
             res = self.tick(rec, dict(self.TRANSIENT), now=start + timedelta(seconds=10 * i))
             rec = self.final(res, rec)
             self.assertEqual(engine.state_key(rec), "planning.idle", i)
-            self.assertEqual(rec["budget"]["source_unavailable"], 1)
+            self.assertEqual(rec["budget"]["github_failures"]["count"], 1)
             self.assertEqual(res.requested_effects, [])
             if i == 0:
                 self.assertEqual([e["kind"] for e in self.events(res)],
@@ -1641,10 +1653,10 @@ class TestBaseBranchUnavailable(unittest.TestCase):
             res = self.tick(rec, dict(self.TRANSIENT), now=start + n * slot)
             rec = self.final(res, rec)
             self.assertEqual([e["kind"] for e in self.events(res)], ["record_source_unavailable"])
-            self.assertEqual(rec["budget"]["source_unavailable"], n + 1)
+            self.assertEqual(rec["budget"]["github_failures"]["count"], n + 1)
             self.assertEqual(engine.state_key(rec), "planning.idle")
-        self.assertEqual(rec["budget"]["source_unavailable_since"], start.isoformat())
-        self.assertEqual(rec["budget"]["source_unavailable_at"],
+        self.assertEqual(rec["budget"]["github_failures"]["since"], start.isoformat())
+        self.assertEqual(rec["budget"]["github_failures"]["at"],
                          (start + (limit - 1) * slot).isoformat())
         # A read just before the minimum time, in the slot already counted,
         # writes nothing.
@@ -1657,11 +1669,11 @@ class TestBaseBranchUnavailable(unittest.TestCase):
         self.assertEqual(engine.state_key(final), "planning.waiting_human")
         self.assertEqual(final["pending_human_action"],
                          dict(final["pending_human_action"], kind="base_branch_unavailable",
-                              counter="source_reads"))
+                              counter="github_failures"))
         [event] = self.events(res)
         self.assertEqual((event["kind"], event["details"]["count"], event["details"]["limit"],
                           event["details"]["repository_failures"]),
-                         ("exhaust_source_reads", limit + 1, limit, 0))
+                         ("exhaust_github_failures", limit + 1, limit, 0))
         text = self.render(event, final)
         self.assertIn("Cause: the upstream base branch `main` could not be read. Reads have "
                       f"failed since {start.isoformat()}: {limit + 1} counted failures, 0 of "
@@ -1698,7 +1710,7 @@ class TestBaseBranchUnavailable(unittest.TestCase):
         self.assertLess(expected - start, timedelta(minutes=66))
         entered, rec = self._entered(times, burst=2)
         self.assertEqual(entered, expected)
-        self.assertEqual(rec["pending_human_action"]["counter"], "source_reads")
+        self.assertEqual(rec["pending_human_action"]["counter"], "github_failures")
 
     def test_jittered_late_and_frequent_ticks_wait_at_the_minimum_time(self):
         # Spacing slots are counted from the first failed read, not from the
@@ -1720,7 +1732,7 @@ class TestBaseBranchUnavailable(unittest.TestCase):
                 entered, rec = self._entered(times)
                 self.assertEqual(entered, expected)
                 self.assertLess(entered - start, timedelta(minutes=65))
-                self.assertEqual(rec["pending_human_action"]["counter"], "source_reads")
+                self.assertEqual(rec["pending_human_action"]["counter"], "github_failures")
 
     def test_reads_hours_apart_each_count_once(self):
         # GitHub's schedule may skip runs for hours: each read after a long
@@ -1734,42 +1746,39 @@ class TestBaseBranchUnavailable(unittest.TestCase):
             rec = self.final(self.tick(rec, dict(self.TRANSIENT), now=at), rec)
             if n < 2:
                 self.assertEqual(engine.state_key(rec), "planning.idle", n)
-                self.assertEqual(rec["budget"]["source_unavailable"], n + 1)
+                self.assertEqual(rec["budget"]["github_failures"]["count"], n + 1)
                 res = self.tick(rec, dict(self.TRANSIENT), now=at + timedelta(seconds=30))
                 self.assertEqual(res.staged, [])
         self.assertEqual(engine.state_key(rec), "planning.waiting_human")
-        self.assertEqual(rec["pending_human_action"]["counter"], "source_reads")
+        self.assertEqual(rec["pending_human_action"]["counter"], "github_failures")
 
     def test_the_count_alone_reached_after_a_long_run_waits(self):
         rec = self.idle()
-        rec["budget"] = dict(rec["budget"], source_unavailable=3,
-                             source_unavailable_since=(T - timedelta(hours=2)).isoformat())
+        self.failed_reads(rec, 3, (T - timedelta(hours=2)).isoformat())
         res = self.tick(rec, dict(self.TRANSIENT))
-        self.assertEqual([e["kind"] for e in self.events(res)], ["exhaust_source_reads"])
+        self.assertEqual([e["kind"] for e in self.events(res)], ["exhaust_github_failures"])
         # The read that exhausts the budget is not held back by the spacing:
         # the last counted read is in the same slot.
-        rec["budget"].update(source_unavailable_since=(T - timedelta(minutes=130)).isoformat(),
-                             source_unavailable_at=(T - timedelta(minutes=1)).isoformat())
+        rec["budget"]["github_failures"].update(
+            since=(T - timedelta(minutes=130)).isoformat(),
+            at=(T - timedelta(minutes=1)).isoformat())
         self.assertFalse(engine.source_read_counted(rec, policy(), T.isoformat()))
         res = self.tick(rec, dict(self.TRANSIENT))
         [event] = self.events(res)
-        self.assertEqual((event["kind"], event["details"]["count"]), ("exhaust_source_reads", 3))
+        self.assertEqual((event["kind"], event["details"]["count"]), ("exhaust_github_failures", 3))
         # A count recorded without its start time starts its clock first.
-        rec["budget"] = dict(rec["budget"], source_unavailable=3)
-        del rec["budget"]["source_unavailable_since"]
+        self.failed_reads(rec, 3, None)
         res = self.tick(rec, dict(self.TRANSIENT))
         final = self.final(res, rec)
         self.assertEqual([e["kind"] for e in self.events(res)], ["record_source_unavailable"])
-        self.assertEqual(final["budget"]["source_unavailable_since"], T.isoformat())
+        self.assertEqual(final["budget"]["github_failures"]["since"], T.isoformat())
 
     def test_a_repository_that_cannot_be_read_waits_with_its_own_cause(self):
         import status_ledger
         spent = self.queued()
-        spent["budget"] = dict(spent["budget"], source_unavailable=12,
-                               source_unavailable_repository=12,
-                               source_unavailable_since=(T - timedelta(hours=2)).isoformat())
+        self.failed_reads(spent, 12, (T - timedelta(hours=2)).isoformat(), repository=12)
         for rec, snapshot, verb, counter, cause, guidance in (
-                (spent, dict(self.REPOSITORY), "require_upstream_access", "source_reads",
+                (spent, dict(self.REPOSITORY), "exhaust_github_failures", "github_failures",
                  "Cause: the upstream repository `example/proj` could not be read",
                  "a resume reads it again at once"),
                 # GitHub names the same repository otherwise: at once, and no
@@ -1807,12 +1816,11 @@ class TestBaseBranchUnavailable(unittest.TestCase):
         for n in range(3):
             rec = self.final(self.tick(rec, dict(self.TRANSIENT), now=T + timedelta(minutes=20 * n)),
                              rec)
-        self.assertEqual(rec["budget"]["source_unavailable"], 3)
+        self.assertEqual(rec["budget"]["github_failures"]["count"], 3)
         res = self.tick(rec, dict(self.SNAPSHOT))
         final = self.final(res, rec)
-        self.assertEqual(final["budget"]["source_unavailable"], 0)
-        for key in engine.SOURCE_READ_FIELDS:
-            self.assertNotIn(key, final["budget"])
+        self.assertEqual(final["budget"]["github_failures"]["count"], 0)
+        self.assertEqual(final["budget"]["github_failures"], lifecycle.fresh_github_failures())
         self.assertEqual(final["upstream"]["base_sha"], SHA_B)
         # Bound again, the request begins its provisioning.
         self.assertEqual(engine.state_key(final), "queued.provisioning")
@@ -1821,8 +1829,7 @@ class TestBaseBranchUnavailable(unittest.TestCase):
     def test_a_snapshot_of_another_branch_never_escalates(self):
         rec = self.idle(upstream={"repository_id": None, "full_name": "example/proj",
                                     "base_ref": "release-2", "base_sha": None})
-        rec["budget"] = dict(rec["budget"], source_unavailable=12,
-                             source_unavailable_since=(T - timedelta(hours=2)).isoformat())
+        self.failed_reads(rec, 12, (T - timedelta(hours=2)).isoformat())
         for snapshot in (dict(self.MISSING), dict(self.TRANSIENT), dict(self.REPOSITORY)):
             with self.subTest(snapshot["error"]):
                 res = self.tick(rec, snapshot)
@@ -1874,12 +1881,11 @@ class TestBaseBranchUnavailable(unittest.TestCase):
                   "upstream_review.fix_needed", {"upstream_pr": dict(self.PR, base_ref="main")}))
         for state, verb, target, over in cases:
             for kind, counter in (("base_branch_unavailable", None),
-                                  ("base_branch_unavailable", "source_reads"),
-                                  ("upstream_unavailable", "source_reads")):
+                                  ("base_branch_unavailable", "github_failures"),
+                                  ("upstream_unavailable", "github_failures")):
                 with self.subTest(state=state, kind=kind, counter=counter):
                     rec = self.waiting(state, kind, counter, **over)
-                    rec["budget"] = dict(rec["budget"], source_unavailable=12,
-                                         source_unavailable_since=NOW)
+                    self.failed_reads(rec, 12, NOW)
                     res = self.tick(rec, None, self.resume(rec))
                     self.assertEqual(res.report["commands"][0]["result"], "accepted",
                                      res.report["commands"])
@@ -1888,8 +1894,8 @@ class TestBaseBranchUnavailable(unittest.TestCase):
                     final = [r for k, r in res.staged if k == "contributions"][0]
                     self.assertIsNone(final["pending_human_action"])
                     if counter:
-                        self.assertEqual(final["budget"]["source_unavailable"], 0)
-                        self.assertNotIn("source_unavailable_since", final["budget"])
+                        self.assertEqual(final["budget"]["github_failures"]["count"], 0)
+                        self.assertIsNone(final["budget"]["github_failures"]["since"])
 
     def test_a_paused_wait_needs_two_resumes(self):
         rec = self.waiting("development.waiting_human", paused=True, paused_at=NOW,
@@ -1919,18 +1925,17 @@ class TestBaseBranchUnavailable(unittest.TestCase):
 
     def test_a_resume_after_the_bound_starts_the_count_again(self):
         rec = self.queued()
-        rec["budget"] = dict(rec["budget"], source_unavailable=12,
-                             source_unavailable_since=(T - timedelta(hours=2)).isoformat())
+        self.failed_reads(rec, 12, (T - timedelta(hours=2)).isoformat())
         rec = self.final(self.tick(rec, dict(self.TRANSIENT)), rec)
-        self.assertEqual(rec["pending_human_action"]["counter"], "source_reads")
+        self.assertEqual(rec["pending_human_action"]["counter"], "github_failures")
         res = self.tick(rec, dict(self.SNAPSHOT), self.resume(rec))
         final = self.final(res, rec)
-        self.assertEqual(final["budget"]["source_unavailable"], 0)
+        self.assertEqual(final["budget"]["github_failures"]["count"], 0)
         # The read of this tick already started the count again, before the
         # resume restarts the counter its wait names.
         resumed = [e for e in self.events(res) if e["kind"] == "resume_provisioning"]
         self.assertEqual(resumed[0]["details"]["restarted"],
-                         {"counter": "source_reads", "count": 0})
+                         {"counter": "github_failures", "count": 0})
         self.assertEqual(engine.state_key(final), "queued.provisioning")
 
     def test_a_restart_from_parked_on_another_branch(self):
@@ -2114,12 +2119,12 @@ class TestBaseBranchUnavailable(unittest.TestCase):
         final = self.final(res, rec)
         self.assertEqual(engine.state_key(final), "upstream_review.fix_needed")
         self.assertEqual(final["upstream"], rec["upstream"])
-        self.assertEqual(final["budget"]["source_unavailable"], 1)
+        self.assertEqual(final["budget"]["github_failures"]["count"], 1)
 
     def test_a_wait_with_another_pending_action_does_not_follow_the_rename(self):
         rec = self.reviewing("waiting_human", pending_human_action={
             "kind": "task_failed", "requested_at": NOW, "reminded_at": None,
-            "escalated_at": None, "counter": "task_recovery"})
+            "escalated_at": None, "counter": "failed_tasks"})
         snapshot = collect.upstream_snapshots(self.renamed_api(), [rec], [],
                                               policy())["example/proj"]
         self.assertIn("pr_base", snapshot)
@@ -2162,29 +2167,35 @@ class TestBaseBranchUnavailable(unittest.TestCase):
         self.assertEqual([e["kind"] for e in self.events(res)], ["record_source_unavailable"])
 
     def test_the_exhaustion_names_the_cause_of_most_reads(self):
-        for repository_failures, snapshot, verb in (
-                (3, self.REPOSITORY, "exhaust_source_reads"),
-                (10, self.TRANSIENT, "require_upstream_access"),
-                (6, self.REPOSITORY, "require_upstream_access"),
-                (6, self.TRANSIENT, "exhaust_source_reads")):
+        # One verb exhausts the counter; the pending action it records
+        # names the cause of most counted reads.
+        for repository_failures, snapshot, cause in (
+                (3, self.REPOSITORY, "base_branch_unavailable"),
+                (10, self.TRANSIENT, "upstream_unavailable"),
+                (6, self.REPOSITORY, "upstream_unavailable"),
+                (6, self.TRANSIENT, "base_branch_unavailable")):
             with self.subTest(repository_failures=repository_failures, snapshot=snapshot["scope"]):
                 rec = self.queued()
-                rec["budget"] = dict(rec["budget"], source_unavailable=12,
-                                     source_unavailable_repository=repository_failures,
-                                     source_unavailable_since=(T - timedelta(hours=2)).isoformat())
+                self.failed_reads(rec, 12, (T - timedelta(hours=2)).isoformat(), repository=repository_failures)
                 res = self.tick(rec, dict(snapshot))
                 [event] = self.events(res)
                 current = 1 if snapshot["scope"] == "repository" else 0
                 self.assertEqual((event["kind"], event["details"]["count"],
                                   event["details"]["repository_failures"]),
-                                 (verb, 13, repository_failures + current))
+                                 ("exhaust_github_failures", 13,
+                                  repository_failures + current))
+                self.assertEqual(event["details"]["pending_human_action"], cause)
+                self.assertEqual(self.final(res, rec)["pending_human_action"],
+                                 dict(self.final(res, rec)["pending_human_action"],
+                                      kind=cause, counter="github_failures"))
 
     def test_a_counted_read_records_its_cause(self):
         rec = self.queued()
         rec = self.final(self.tick(rec, dict(self.REPOSITORY)), rec)
         rec = self.final(self.tick(rec, dict(self.TRANSIENT), now=T + timedelta(minutes=20)), rec)
-        self.assertEqual((rec["budget"]["source_unavailable"],
-                          rec["budget"]["source_unavailable_repository"]), (2, 1))
+        self.assertEqual(rec["budget"]["github_failures"], {
+            "count": 2, "reads": 2, "repository": 1, "since": T.isoformat(),
+            "at": (T + timedelta(minutes=20)).isoformat()})
 
     # A wait that failed reads caused heals itself
 
@@ -2199,9 +2210,8 @@ class TestBaseBranchUnavailable(unittest.TestCase):
         for state, target, over in cases:
             for kind in ("base_branch_unavailable", "upstream_unavailable"):
                 with self.subTest(state=state, kind=kind):
-                    rec = self.waiting(state, kind, "source_reads", **over)
-                    rec["budget"] = dict(rec["budget"], source_unavailable=12,
-                                         source_unavailable_since=NOW)
+                    rec = self.waiting(state, kind, "github_failures", **over)
+                    self.failed_reads(rec, 12, NOW)
                     api = self.Api()
                     snapshot = collect.upstream_snapshots(api, [rec], [], policy())["example/proj"]
                     self.assertTrue(api.paths)
@@ -2209,7 +2219,7 @@ class TestBaseBranchUnavailable(unittest.TestCase):
                     [event] = [e for e in self.events(res) if e["kind"] == "resume_upstream_read"]
                     self.assertEqual(event["details"]["to_state"], target)
                     self.assertEqual(event["details"]["restarted"],
-                                     {"counter": "source_reads", "count": 0})
+                                     {"counter": "github_failures", "count": 0})
                     resumed = [r for k, r in res.staged if k == "contributions"
                                and r["revision"] == rec["revision"] + 1][0]
                     self.assertIsNone(resumed["pending_human_action"])
@@ -2442,13 +2452,12 @@ class TestBaseBranchUnavailable(unittest.TestCase):
     def test_a_queued_request_on_the_default_branch_heals_through_the_tick(self):
         rec = self.queued(upstream={"repository_id": None, "full_name": "example/proj",
                                     "base_ref": None, "base_sha": None})
-        rec["budget"] = dict(rec["budget"], source_unavailable=12,
-                             source_unavailable_since=(T - timedelta(hours=2)).isoformat())
+        self.failed_reads(rec, 12, (T - timedelta(hours=2)).isoformat())
         failed = collect.upstream_snapshots(self.Api(fail="HTTP 503"), [rec], [],
                                             policy())["example/proj"]
         wait = self.final(self.tick(rec, failed), rec)
         self.assertEqual(engine.state_key(wait), "queued.waiting_human")
-        self.assertEqual(wait["pending_human_action"]["counter"], "source_reads")
+        self.assertEqual(wait["pending_human_action"]["counter"], "github_failures")
         self.assertEqual(wait["upstream"], rec["upstream"])
         api = self.Api()
         snapshot = collect.upstream_snapshots(api, [wait], [], policy())["example/proj"]
@@ -2460,11 +2469,11 @@ class TestBaseBranchUnavailable(unittest.TestCase):
         self.assertIsNone(final["pending_human_action"])
         self.assertEqual(final["upstream"], dict(rec["upstream"], repository_id=1,
                                                  base_ref="main", base_sha=SHA_B))
-        self.assertEqual(final["budget"]["source_unavailable"], 0)
+        self.assertEqual(final["budget"]["github_failures"]["count"], 0)
 
     def test_a_paused_reads_wait_ends_once_the_pause_is_resumed(self):
         rec = self.waiting("development.waiting_human", "base_branch_unavailable",
-                           "source_reads", paused=True, paused_at=NOW, paused_by="human")
+                           "github_failures", paused=True, paused_at=NOW, paused_by="human")
         api = self.Api()
         snapshot = collect.upstream_snapshots(api, [rec], [], policy())["example/proj"]
         self.assertTrue(api.paths)
@@ -2480,11 +2489,11 @@ class TestBaseBranchUnavailable(unittest.TestCase):
     def test_a_wait_the_upstream_answer_caused_needs_a_resume(self):
         for counter, over, snapshot in (
                 (None, {}, dict(self.SNAPSHOT)),
-                ("source_reads", {"paused": True, "paused_at": NOW, "paused_by": "human"},
+                ("github_failures", {"paused": True, "paused_at": NOW, "paused_by": "human"},
                  dict(self.SNAPSHOT)),
-                ("source_reads", {}, dict(self.SNAPSHOT, base_ref="trunk")),
-                ("source_reads", {}, dict(self.TRANSIENT)),
-                ("source_reads", {}, dict(self.MOVED))):
+                ("github_failures", {}, dict(self.SNAPSHOT, base_ref="trunk")),
+                ("github_failures", {}, dict(self.TRANSIENT)),
+                ("github_failures", {}, dict(self.MOVED))):
             with self.subTest(counter=counter, over=over, snapshot=snapshot):
                 rec = self.waiting("development.waiting_human", "base_branch_unavailable",
                                    counter, **over)
@@ -2494,7 +2503,7 @@ class TestBaseBranchUnavailable(unittest.TestCase):
                                  "development.waiting_human")
 
     def test_a_posted_resume_in_the_same_tick_is_taken_as_posted(self):
-        rec = self.waiting("development.waiting_human", "base_branch_unavailable", "source_reads")
+        rec = self.waiting("development.waiting_human", "base_branch_unavailable", "github_failures")
         res = self.tick(rec, dict(self.SNAPSHOT), self.resume(rec))
         self.assertEqual(res.report["commands"][0]["result"], "accepted")
         kinds = [e["kind"] for e in self.events(res)]
@@ -2606,24 +2615,22 @@ class TestBaseBranchUnavailable(unittest.TestCase):
                 if status_ledger.plain_message(dict(event, sequence=1), final) is not None:
                     entries.append((event, final))
 
-        spent = {"source_unavailable": 12, "source_unavailable_repository": 1,
-                 "source_unavailable_since": (T - timedelta(hours=2)).isoformat()}
+        since = (T - timedelta(hours=2)).isoformat()
         for rec, snapshot in (
                 (self.queued(), self.MISSING),
                 (contribution(phase="development", activity="fix_needed",
                               upstream={"repository_id": 1, "full_name": "example/proj",
                                         "base_ref": "master", "base_sha": SHA_B}), self.RENAMED),
-                (self.queued(budget=dict(self.queued()["budget"], **spent)), self.TRANSIENT),
-                (self.queued(budget=dict(self.queued()["budget"], **dict(
-                    spent, source_unavailable_repository=12))), self.REPOSITORY),
+                (self.failed_reads(self.queued(), 12, since, repository=1), self.TRANSIENT),
+                (self.failed_reads(self.queued(), 12, since, repository=12), self.REPOSITORY),
                 (self.queued(), self.MOVED),
                 (self.reviewing(), self.RENAMED),
                 (contribution(phase="handoff", activity="preparing",
                               upstream_pr=dict(self.PR, base_ref="main")), self.MISSING)):
             collect_entries(self.tick(rec, dict(snapshot)), rec)
         for kind, counter in (("base_branch_unavailable", None),
-                              ("base_branch_unavailable", "source_reads"),
-                              ("upstream_unavailable", "source_reads"),
+                              ("base_branch_unavailable", "github_failures"),
+                              ("upstream_unavailable", "github_failures"),
                               ("upstream_unavailable", None)):
             rec = self.waiting("development.waiting_human", kind, counter)
             rec["pending_human_action"]["requested_at"] = (T - timedelta(days=30)).isoformat()
@@ -2645,8 +2652,12 @@ class TestBaseBranchUnavailable(unittest.TestCase):
         entries.extend((event, final) for event in events
                        if status_ledger.plain_message(dict(event, sequence=1), final) is not None)
         kinds = {e["kind"] for e, _r in entries}
-        self.assertEqual(kinds, {"require_base_branch", "exhaust_source_reads",
-                                 "require_upstream_access", "require_renamed_upstream",
+        # Both causes of the exhaustion are among the entries.
+        self.assertEqual({e["details"]["pending_human_action"] for e, _r in entries
+                          if e["kind"] == "exhaust_github_failures"},
+                         set(lifecycle.UPSTREAM_READ_KINDS))
+        self.assertEqual(kinds, {"require_base_branch", "exhaust_github_failures",
+                                 "require_renamed_upstream",
                                  "record_reminder", "resume_upstream_read",
                                  "follow_renamed_base",
                                  "resume_renamed_base", "verify_upstream_pr"})
@@ -2655,7 +2666,7 @@ class TestBaseBranchUnavailable(unittest.TestCase):
                        | set(lifecycle.BUDGETS) | set(lifecycle.LIFECYCLE)
                        | {lifecycle.BASE_BRANCH_UNAVAILABLE, lifecycle.UPSTREAM_UNAVAILABLE,
                           "pending_human_action", "upstream_pr", "base_ref", "base_sha",
-                          "repository_id", "source_unavailable", "budget", "counter",
+                          "repository_id", "budget", "counter",
                           "retries"})
         for event, record in entries:
             with self.subTest(kind=event["kind"], state=event["details"]["from_state"]):

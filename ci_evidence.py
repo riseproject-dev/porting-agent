@@ -252,8 +252,8 @@ def failing_job(evidence: dict | None, head_sha: str | None) -> str | None:
     succeed, else the first job the evidence names as failing the
     runner-label check. ``None`` for evidence of another head, for passing
     evidence, and for evidence that is not CI evidence (review feedback, a
-    rehearsal). This name is the cluster that ``repair_attempts_cluster``
-    counts."""
+    rehearsal). The job decides which row requests the repair, and is named
+    in its event."""
     if not evidence or evidence.get("kind") != "ci" or not head_sha:
         return None
     ci = evidence.get("ci") or {}

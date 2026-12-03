@@ -67,7 +67,7 @@ class Inputs:
     # The task ids (``active_task.dedupe_key``) of a task that returned a
     # Result in this tick or that has a run already. Such a task is never
     # launched again: a task allocated under one takes `allocate_task_retry`
-    # or `exhaust_recovery` in the same tick.
+    # or `exhaust_failed_tasks` in the same tick.
     spent_tasks: frozenset[str] = frozenset()
     # The outcome of the provisioning pass of this run, by contribution
     # (``provisioning.run``), with what the reconciler read back of the fork and
@@ -135,7 +135,7 @@ def _actionable(c: dict) -> str | None:
 # worker run of up to 350 minutes (the agent job bound of `worker.md`), with
 # time to spare for a run that waits for a runner. No row reads it: a task
 # whose run ends without a usable Result is recovered by
-# `allocate_task_retry` and `exhaust_recovery`.
+# `allocate_task_retry` and `exhaust_failed_tasks`.
 TASK_DEADLINE_HOURS = 18
 PRIORITY = {"upstream_revision": 0, "submission_rewrite": 0,
             "development_repair": 1,
@@ -155,10 +155,10 @@ ALLOCATIONS = {
 # The rows taken instead when a budget of that task is exhausted. They need no
 # worker slot and are taken as soon as their guard holds.
 EXHAUSTIONS = {
-    "planning.idle": ("exhaust_task_total",),
-    "development.fix_needed": ("exhaust_task_total", "exhaust_repair_attempts"),
+    "planning.idle": ("exhaust_task_total", "exhaust_failed_tasks"),
+    "development.fix_needed": ("exhaust_task_total", "exhaust_failed_tasks"),
     lifecycle.SUBMISSION_PREPARING: ("exhaust_task_total",),
-    "upstream_review.fix_needed": ("exhaust_repair_attempts",),
+    "upstream_review.fix_needed": ("exhaust_task_total", "exhaust_failed_tasks"),
 }
 # The facts the controller establishes for an allocation it is about to take.
 ALLOCATION_FACTS = frozenset({"worker_slot_free", "capacity_available"})
@@ -188,7 +188,8 @@ def _bind_source(c: dict, inputs: Inputs, by_id: dict[str, dict], res: TickResul
     source that cannot be verified blocks it for the tick. ``source_blocked``
     maps each blocked contribution to the snapshot that could not be read,
     or ``None``; a contribution is reported as deferred once, when it is
-    blocked. A snapshot that was read starts ``source_reads`` again."""
+    blocked. A snapshot that was read starts ``github_failures`` again when
+    it counts failed reads only."""
     cid = c["contribution_id"]
     rep = res.report
     snapshot = inputs.upstream_snapshots.get(c["upstream"]["full_name"])
@@ -208,11 +209,10 @@ def _bind_source(c: dict, inputs: Inputs, by_id: dict[str, dict], res: TickResul
                                 "why": "the renamed upstream repository has no recorded id; "
                                        "a resume continues"})
         return
-    budget = c.get("budget") or {}
-    if budget.get("source_unavailable") or any(k in budget for k in engine.SOURCE_READ_FIELDS):
-        restarted = {k: v for k, v in budget.items() if k not in engine.SOURCE_READ_FIELDS}
-        c = engine.record_beside(c, "upstream_read", now=now,
-                                 budget=dict(restarted, source_unavailable=0))
+    if engine.only_reads_counted(c):
+        c = engine.record_beside(
+            c, "upstream_read", now=now,
+            budget=dict(c["budget"], github_failures=lifecycle.fresh_github_failures()))
         by_id[cid] = c
         res.stage("contributions", c)
     current = c["upstream"].get("repository_id")
@@ -296,14 +296,16 @@ def _follow_renamed_base(c: dict, snapshot: dict, by_id: dict[str, dict],
 
 def _upstream_read_resume(c: dict) -> str | None:
     """What caused the wait of ``c`` that ``resume_upstream_read`` ends once
-    the upstream is read again: ``reads`` for a wait failed reads caused (the
-    counter ``source_reads``), ``renamed`` for the wait a renamed repository
+    the upstream is read again: ``reads`` for a wait failed reads caused (a
+    pending action of ``lifecycle.UPSTREAM_READ_KINDS`` that names the
+    counter ``github_failures``), ``renamed`` for the wait a renamed repository
     caused (``upstream_unavailable`` with no counter), and ``None`` for any
     other wait."""
     pending = c.get("pending_human_action") or {}
     if engine.state_key(c) not in lifecycle.UPSTREAM_READ_RESUMES:
         return None
-    if pending.get("counter") == "source_reads":
+    if pending.get("counter") == "github_failures" \
+            and pending.get("kind") in lifecycle.UPSTREAM_READ_KINDS:
         return "reads"
     if pending.get("kind") == lifecycle.UPSTREAM_UNAVAILABLE and pending.get("counter") is None:
         return "renamed"
@@ -469,9 +471,9 @@ def _source_unavailable(c: dict, snapshot: dict, by_id: dict[str, dict],
             details["repository_id"] = values["upstream.repository_id"]
     else:
         current_repository = snapshot.get("scope") == "repository"
-        budget = c.get("budget") or {}
-        count = int(budget.get("source_unavailable", 0))
-        limit = lifecycle.budget_limit("source_reads", policy)
+        budget = engine.github_failures(c)
+        count = int(budget["count"])
+        limit = lifecycle.budget_limit("github_failures", policy)
         spent = engine.source_reads_spent(c, policy, now)
         counted = engine.source_read_counted(c, policy, now)
         if not counted and not spent:
@@ -485,18 +487,18 @@ def _source_unavailable(c: dict, snapshot: dict, by_id: dict[str, dict],
         # itself: the exhaustion names the cause of most of the run, not of
         # the last read only.
         failures = count + (1 if counted else 0)
-        repository_failures = int(budget.get("source_unavailable_repository", 0)) \
+        repository_failures = int(budget["repository"]) \
             + (1 if current_repository and counted else 0)
         if spent:
             repository = 2 * repository_failures > failures
-            verb = "require_upstream_access" if repository else "exhaust_source_reads"
+            verb = "exhaust_github_failures"
         else:
             repository = current_repository
             verb = "record_source_unavailable"
         facts = {"base_branch_unread"} | ({"upstream_repository_unread"} if repository else set())
         details.update({"count": failures, "repository_failures": repository_failures,
                         "limit": limit,
-                        "since": budget.get("source_unavailable_since") or now,
+                        "since": budget["since"] or now,
                         "minutes": int(lifecycle.policy_value(
                             policy, lifecycle.SOURCE_READS_MINUTES_KEY))})
         if repository or current_repository:
@@ -737,9 +739,9 @@ def tick(*, contributions: dict[str, dict], consumed: dict[int, dict],
     # (`follow_renamed_base`, `resume_renamed_base`). Where a task or the fork
     # provisioning is due otherwise: `require_base_branch` once the upstream
     # answered that it is missing, `require_renamed_upstream` at once when
-    # GitHub names the same repository otherwise, `exhaust_source_reads` (or
-    # `require_upstream_access` when most counted reads could not read the
-    # repository itself) once `source_reads` is exhausted, the charge of
+    # GitHub names the same repository otherwise, `exhaust_github_failures`
+    # (naming the repository when most counted reads could not read the
+    # repository itself) once `github_failures` is exhausted, the charge of
     # `record_source_unavailable` otherwise, at most once per spacing.
     for cid, snapshot in list(source_blocked.items()):
         if cid in skip or snapshot is None:
@@ -807,7 +809,7 @@ def tick(*, contributions: dict[str, dict], consumed: dict[int, dict],
     # or rerun on a head, the upstream branch, and the submission package.
     # Each outcome is folded for the contribution it names: the row of a
     # read-back, a write beside the table, or, for a failed call, no row and
-    # one count of `github_calls`.
+    # one count of `github_failures`.
     res.report["effects"] = []
     for cid, outcome in inputs.effects.items():
         if cid in skip or cid not in by_id:
@@ -815,7 +817,7 @@ def tick(*, contributions: dict[str, dict], consumed: dict[int, dict],
         with isolation.contribution(cid, "effect"):
             _fold_effect(by_id[cid], outcome, by_id, res, now, policy)
     # The waits of those effects: a rewrite whose artifact expired, and
-    # `github_calls` spent without a read-back.
+    # `github_failures` spent without a read-back.
     for cid in list(by_id):
         if cid in skip:
             continue
@@ -979,8 +981,8 @@ def tick(*, contributions: dict[str, dict], consumed: dict[int, dict],
             # A row that keeps the revision can name a task that already
             # returned a Result or has a run. That task has no usable Result
             # left: it is never launched again, and a fresh task is allocated
-            # within `task_recovery` (`allocate_task_retry`), or the
-            # contribution waits for a human (`exhaust_recovery`).
+            # within `failed_tasks` (`allocate_task_retry`), or the
+            # contribution waits for a human (`exhaust_failed_tasks`).
             claimed = _retry_spent_task(claimed, inputs, res, policy)
             by_id[c["contribution_id"]] = claimed
             if not claimed.get("active_task"):
@@ -1073,14 +1075,15 @@ def terminal_task(c: dict, aw: dict, run_state: str, *, now: datetime,
             facts=facts, values={"active_task": fresh}, details=details),
             ("controller", "terminal_task")):
         case engine.Applied() as out:
-            attempt = out.record["active_task"]["attempt"]
-            limit = lifecycle.budget_limit("task_recovery", policy)
+            failed = out.record["budget"]["failed_tasks"]
+            limit = lifecycle.budget_limit("failed_tasks", policy)
             return (out.record, out.event,
-                    f"new revision for a terminal task, attempt {attempt} of {limit}")
-        case engine.Take(verb="exhaust_recovery"):
-            spent = engine.exhausted(c, ("task_total", "task_recovery"), policy=policy, now=iso)
+                    f"new revision for a terminal task, failed task {failed} of {limit}")
+        case engine.Take(verb="exhaust_failed_tasks"):
+            spent = engine.exhausted(c, ("task_total",), policy=policy, now=iso) \
+                or ["failed_tasks"]
             out = engine.applied(engine.try_apply_transition(
-                c, "exhaust_recovery", policy=policy, now=iso, cause_id=f"run-{run_state}",
+                c, "exhaust_failed_tasks", policy=policy, now=iso, cause_id=f"run-{run_state}",
                 facts=facts, details=details | {"exhausted": spent}),
                 ("controller", "terminal_task"))
             return out.record, out.event, "automatic task recovery exhausted; waiting for a human"
@@ -1098,7 +1101,7 @@ def _fresh_task(c: dict, aw: dict, now: datetime) -> dict:
     # `reallocate_after_pipeline_failure` carries them on (`terminal_task`).
     aw = {k: v for k, v in aw.items() if k not in ("pipeline_free", "review_free")}
     return dict(aw, dedupe_key=tasks.task_key(c["contribution_id"], generation, revision,
-                                                   aw["task"], engine.head_reruns(c)["flaky"]),
+                                                   aw["task"], engine.head_reruns(c)["count"]),
                 generation=generation, revision=revision, requested_at=now.isoformat(),
                 deadline_at=(now + timedelta(hours=TASK_DEADLINE_HOURS)).isoformat(),
                 launched_at=None)
@@ -1107,7 +1110,7 @@ def _fresh_task(c: dict, aw: dict, now: datetime) -> dict:
 def _retry_spent_task(record: dict, inputs: Inputs, res: TickResult, policy: dict) -> dict:
     """``record`` once the task it was just allocated no longer names a task
     in ``inputs.spent_tasks``: each spent task takes ``allocate_task_retry``
-    (a fresh task at a new revision) or ``exhaust_recovery``, which
+    (a fresh task at a new revision) or ``exhaust_failed_tasks``, which
     clears the task."""
     while record.get("active_task") and \
             record["active_task"]["dedupe_key"] in inputs.spent_tasks:
@@ -1176,17 +1179,11 @@ def _exhaustion_values(record: dict, verb: str, ci: dict | None, policy: dict,
         return {}, {"counter": "task_total",
                     "count": int(record["budget"].get("attempts_used", 0)),
                     "limit": lifecycle.budget_limit("task_total", policy)}
-    if engine.state_key(record) == "upstream_review.fix_needed":
-        spent = engine.exhausted(record, ("no_progress", "task_total", "repair_attempts_cluster"),
-                                 policy=policy, now=now, ci_evidence=ci)
-        return {lifecycle.PENDING_COUNTER: spent[0]}, {"exhausted": spent}
-    # Development: the human wait names the first exhausted counter, which
-    # its resume starts again; the event lists every exhausted one.
-    spent = engine.exhausted(record, ("repair_attempts_cluster", "no_progress"), policy=policy,
-                             now=now, ci_evidence=ci)
     cluster = engine.recorded_failing_job(record, ci)[1]
-    details = {"exhausted": spent, **({"cluster": cluster} if cluster else {})}
-    return {lifecycle.PENDING_COUNTER: spent[0]}, details
+    return {}, {"counter": "failed_tasks",
+                "count": int(record["budget"].get("failed_tasks", 0)),
+                "limit": lifecycle.budget_limit("failed_tasks", policy),
+                **({"cluster": cluster} if cluster else {})}
 
 
 def _due_allocation(due: dict, allocations: tuple[str, ...], facts: frozenset, ci: dict | None,
@@ -1247,7 +1244,7 @@ def _task_request(record: dict, kind: str, inputs: Inputs, now: str) -> dict:
         reason_ids = [record["plan_evidence_id"]]
     request = {
         "dedupe_key": tasks.task_key(record["contribution_id"], generation, revision, kind,
-                                          engine.head_reruns(record)["flaky"]),
+                                          engine.head_reruns(record)["count"]),
         "task": kind, "generation": generation, "revision": revision, "attempt": 1,
         "requested_at": now,
         "deadline_at": (inputs.now + timedelta(hours=TASK_DEADLINE_HOURS)).isoformat(),
@@ -1324,9 +1321,8 @@ def pushed_head_without_pr(record: dict, pushed: str | None,
 
 def _count_failed_call(c: dict, by_id: dict, res: TickResult, now: str) -> dict:
     """Count one pass in which a call of an effect failed in
-    `github_calls`, beside the table: no row is taken for it."""
-    budget = dict(c["budget"])
-    budget["github_calls"] = int(budget.get("github_calls", 0)) + 1
+    `github_failures`, beside the table: no row is taken for it."""
+    budget = dict(c["budget"], github_failures=engine.count_github_failure(c, now))
     counted = engine.record_beside(c, "github_call_failed", now=now, budget=budget)
     by_id[c["contribution_id"]] = counted
     res.stage("contributions", counted)
@@ -1363,14 +1359,10 @@ def _take_effect_row(c: dict, verbs: tuple[str, ...], by_id: dict, res: TickResu
 # read instead.
 EFFECT_ROWS = ("open_development_pr", "confirm_clean_head", "confirm_submission_package",
                "return_for_repair", "require_branch_intervention")
-# The rows taken once `github_calls` is spent without a read-back.
-EFFECT_EXHAUSTIONS = ("exhaust_development_pr_launches", "exhaust_upstream_branch_retries",
-                      "exhaust_comment_retries")
-# The one of them of each handoff effect.
-EFFECT_EXHAUSTION = {effects.UPSTREAM_BRANCH: "exhaust_upstream_branch_retries",
-                     effects.SUBMISSION_PACKAGE: "exhaust_comment_retries"}
-# The effects whose failed call is counted in `github_calls`; a rerun that
-# fails is asked for again by the observation, within `interrupted_reruns`,
+# The row taken once `github_failures` is spent without a read-back.
+EFFECT_EXHAUSTIONS = ("exhaust_github_failures",)
+# The effects whose failed call is counted in `github_failures`; a rerun that
+# fails is asked for again by the observation, within `test_reruns`,
 # and CI is started on a head once.
 COUNTED_EFFECTS = frozenset({effects.DEVELOPMENT_PR, effects.UPSTREAM_BRANCH,
                              effects.SUBMISSION_PACKAGE})
@@ -1385,7 +1377,7 @@ def _fold_effect(c: dict, outcome: dict, by_id: dict, res: TickResult, now: str,
     (`return_for_repair`, which keeps the recorded CI evidence, and
     `require_branch_intervention`), or the write
     beside the table of a rerun or a CI start. A failed or unclear call
-    takes no row: it is counted in `github_calls`, and once the count is
+    takes no row: it is counted in `github_failures`, and once the count is
     spent the row into the human wait is taken (``_effect_waits``). A CI
     start or a rerun that failed before its fork token is not folded. An
     outcome that does not name the record's state and revision (a command
@@ -1420,10 +1412,10 @@ def _fold_effect(c: dict, outcome: dict, by_id: dict, res: TickResult, now: str,
         # silent loop.
         if effect in COUNTED_EFFECTS:
             c = _count_failed_call(c, by_id, res, now)
-            report["github_calls"] = c["budget"]["github_calls"]
+            report["github_failures"] = c["budget"]["github_failures"]["count"]
         elif effect == effects.CI_RERUN:
             # The next observation of the interrupted jobs takes
-            # `rerun_interrupted_ci` again within `interrupted_reruns`.
+            # `rerun_interrupted_ci` again within `test_reruns`.
             _beside(c, "ci_rerun_recorded", by_id, res, now, ci_rerun=None)
         elif effect == effects.CI_BOOTSTRAP:
             # CI is started on a head once: a head whose start failed waits
@@ -1512,10 +1504,9 @@ def _effect_waits(c: dict, inputs: Inputs, by_id: dict, res: TickResult, now: st
     """The rows that end the wait for an effect of the controller without
     its read-back: `expire_submission_rewrite` when the artifact of the
     series the upstream branch is built from expired, and, once
-    `github_calls` is spent, the row into the human wait of the state
-    (`exhaust_development_pr_launches`) or of the step of
-    `handoff.preparing` that makes the effect
-    (`exhaust_upstream_branch_retries`, `exhaust_comment_retries`)."""
+    `github_failures` is spent, the row into the human wait of the state,
+    or of the step of `handoff.preparing` that makes the effect
+    (`exhaust_github_failures`)."""
     cid, state = c["contribution_id"], engine.state_key(c)
     if c.get("paused") or state not in lifecycle.LIFECYCLE:
         return
@@ -1531,12 +1522,11 @@ def _effect_waits(c: dict, inputs: Inputs, by_id: dict, res: TickResult, now: st
         return
     if not effects.calls_spent(c, policy):
         return
-    calls = int((c.get("budget") or {}).get("github_calls", 0))
+    calls = int(engine.github_failures(c)["count"])
     if state == lifecycle.SUBMISSION_PREPARING:
         if handoff_effect is None:
             # The rewrite and the tests make no call that is counted.
             return
-        verbs = (EFFECT_EXHAUSTION[handoff_effect],)
         facts: set[str] = set()
     else:
         # The head the effect of this run read on the branch decides, as it
@@ -1547,13 +1537,13 @@ def _effect_waits(c: dict, inputs: Inputs, by_id: dict, res: TickResult, now: st
             c, inputs.pushed_heads.get(cid), inputs.observed_dev_heads.get(cid))
         if head is None:
             return
-        verbs, facts = ("exhaust_development_pr_launches",), {"development_pr_due"}
-    taken = _take_effect_row(c, verbs, cause_id=f"github-calls-r{c['revision']}", facts=facts,
-                             details={"github_calls": calls}, **common)
+        facts = {"development_pr_due"}
+    taken = _take_effect_row(c, EFFECT_EXHAUSTIONS, cause_id=f"github-failures-r{c['revision']}",
+                             facts=facts, details={"github_failures": calls}, **common)
     if taken:
         res.report["alerts"].append(
             {"contribution": cid,
-             "alert": f"github_calls is spent without a read-back: {taken}"})
+             "alert": f"github_failures is spent without a read-back: {taken}"})
 
 
 def _provisioned_fork(c: dict, outcome: dict) -> dict | None:
@@ -1582,8 +1572,8 @@ def _fold_provisioning(c: dict, outcome: dict, by_id: dict, res: TickResult,
     """Fold the outcome of the provisioning pass of this run for the request
     it names: `provision_fork` once the fork and the branch are read back,
     `record_provisioning_failure` for a temporary failure within
-    `fork_provisioning` and `require_provisioning_intervention` beyond it,
-    and `require_provisioning_intervention` at once for a definite failure.
+    `github_failures` and `exhaust_github_failures` beyond it, and
+    `require_provisioning_intervention` at once for a definite failure.
     An outcome that does not name the record's state, revision and base, or
     whose upstream could not be read in this tick, is reported and not
     folded: the next pass works on the request again."""
@@ -1596,7 +1586,7 @@ def _fold_provisioning(c: dict, outcome: dict, by_id: dict, res: TickResult,
             or status not in provisioning.OUTCOMES:
         report["folded"] = False
         return
-    tried = int((c.get("budget") or {}).get("fork_provisioning", 0)) + 1
+    tried = int(engine.github_failures(c)["count"]) + 1
     common = {"policy": policy, "now": now, "cause_id": f"provision-r{c['revision']}-{tried}"}
     failure = outcome.get("failure")
     fork = _provisioned_fork(c, outcome) if status == "provisioned" else None
@@ -1624,7 +1614,6 @@ def _fold_provisioning(c: dict, outcome: dict, by_id: dict, res: TickResult,
         # uses it.
         failure = failure if failure in provisioning.FAILURES else "other"
         verb, facts = "require_provisioning_intervention", {"provisioning_blocked"}
-        values = {"pending_human_action": lifecycle.PROVISIONING_FAILED}
         details = {"failure": failure}
         clash = provisioning.clean_clash(outcome.get("clash")) \
             if failure == "fork_mismatch" else None
@@ -1641,12 +1630,10 @@ def _fold_provisioning(c: dict, outcome: dict, by_id: dict, res: TickResult,
         case engine.Applied() as out:
             _stage(res, by_id, out)
             report["folded"] = True
-        case engine.Take(verb="require_provisioning_intervention"):
-            # The temporary failures spent `fork_provisioning`.
+        case engine.Take(verb="exhaust_github_failures"):
+            # The temporary failures spent `github_failures`.
             match engine.dispatch(engine.try_apply_transition(
-                    c, "require_provisioning_intervention", facts=facts,
-                    values={"pending_human_action": lifecycle.PROVISIONING_EXHAUSTED,
-                            lifecycle.PENDING_COUNTER: "fork_provisioning"},
+                    c, "exhaust_github_failures", facts=facts,
                     details={"failure": failure, "attempts": tried - 1}, **common),
                     ("controller", "_fold_provisioning")):
                 case engine.Applied() as out:
@@ -1750,15 +1737,15 @@ def _unread_field(cmd: Command, verb: str, state: str) -> str | None:
 
 # The pending actions with which the controller leaves a record in
 # `queued.waiting_human`, each with the counter it names: temporary failures
-# of the provisioning pass that spent `fork_provisioning`, a definite failure
+# of the provisioning pass that spent `github_failures`, a definite failure
 # of it, and an upstream that could not be read: a missing or renamed base branch,
 # failed reads, and a renamed repository (`require_renamed_upstream`, with no
 # counter), whose resume waits again at once while it is still renamed.
-PROVISIONING_WAITS = frozenset({(lifecycle.PROVISIONING_EXHAUSTED, "fork_provisioning"),
+PROVISIONING_WAITS = frozenset({(lifecycle.PROVISIONING_EXHAUSTED, "github_failures"),
                                 (lifecycle.PROVISIONING_FAILED, None),
-                                (lifecycle.BASE_BRANCH_UNAVAILABLE, "source_reads"),
+                                (lifecycle.BASE_BRANCH_UNAVAILABLE, "github_failures"),
                                 (lifecycle.BASE_BRANCH_UNAVAILABLE, None),
-                                (lifecycle.UPSTREAM_UNAVAILABLE, "source_reads"),
+                                (lifecycle.UPSTREAM_UNAVAILABLE, "github_failures"),
                                 (lifecycle.UPSTREAM_UNAVAILABLE, None)})
 
 

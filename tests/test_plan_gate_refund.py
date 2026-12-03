@@ -3,7 +3,7 @@
 """The record migration that refunds the charges of the planning gate failure.
 
 The planner runs of ``example-org--widget/6`` failed in the research gate after
-their agent succeeded, so the controller charged `task_recovery` and
+their agent succeeded, so the controller charged `failed_tasks` and
 `task_total` for each (event 3 of the live record) and, once spent, would wait
 for a human. The migration returns them, once, until the fix is deployed
 (``engine.PLAN_GATE_CUTOFF``)."""
@@ -44,6 +44,9 @@ class _Store(unittest.TestCase):
         # The fixture predates the removal of the operation records: the
         # field migration that drops their field is not the subject here.
         self.record.pop("active_operation_id", None)
+        # It predates the four retry counters too: the record of the test is
+        # the one the field migration leaves (``engine.merged_budget``).
+        self.record = engine.with_defaults(self.record)[0]
         # The live record was planned before its fork existed. A record in
         # planning names its fork now (one without is moved back to
         # `queued.idle` before any other migration), so the record of the
@@ -96,7 +99,7 @@ class TestLiveRecord(_Store):
         self.apply()
         [event] = self.migrations()
         self.assertEqual(event["details"]["refunded"], [3])
-        self.assertEqual(event["details"]["returned"], {"task_total": 1, "task_recovery": 1})
+        self.assertEqual(event["details"]["returned"], {"task_total": 1, "failed_tasks": 1})
         self.assertIsNone(event["details"]["returned_to"])
         record = self.read()
         self.assertEqual((record["budget"]["attempts_used"], record["active_task"]["attempt"]), (1, 1))
@@ -148,7 +151,7 @@ class TestLiveRecord(_Store):
         self.apply()
         record = self.read()
         self.assertEqual(record["budget"]["attempts_used"], 1)
-        self.assertEqual(self.migrations()[0]["details"]["returned"], {"task_recovery": 1})
+        self.assertEqual(self.migrations()[0]["details"]["returned"], {"failed_tasks": 1})
 
     def test_the_status_ledger_words_the_event(self):
         import status_ledger
@@ -158,7 +161,7 @@ class TestLiveRecord(_Store):
 class TestExhaustion(_Store):
     def exhaust(self):
         self.retry("2026-11-30T13:00:00+00:00")
-        self.take("exhaust_recovery", "2026-11-30T14:00:00+00:00")
+        self.take("exhaust_failed_tasks", "2026-11-30T14:00:00+00:00")
         record = self.read()
         self.assertEqual((record["activity"], record["pending_human_action"]["kind"]),
                          ("waiting_human", "task_failed"))

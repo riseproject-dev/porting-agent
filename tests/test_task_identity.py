@@ -206,8 +206,8 @@ class TestLateResultMatrix(unittest.TestCase):
     def test_task_left_by_a_result_without_identity_is_retried_then_waits(self):
         """The task an identity-less Result leaves requested is without a
         usable Result once its run completed: it takes
-        ``allocate_task_retry`` within ``task_recovery``, then
-        ``exhaust_recovery`` to the human wait of the phase."""
+        ``allocate_task_retry`` within ``failed_tasks``, then
+        ``exhaust_failed_tasks`` to the human wait of the phase."""
         record = self.record(generation=0, revision=5)
         pub = dict(publication(record, "published"),
                    task={"contribution_id": record["contribution_id"], "revision": 5})
@@ -224,20 +224,25 @@ class TestLateResultMatrix(unittest.TestCase):
         retried = [r for kind, r in staged if kind == "contributions"][-1]
         self.assertNotEqual(retried["active_task"]["dedupe_key"],
                             after["active_task"]["dedupe_key"])
-        # `task_recovery` counts the attempts of the task, `task_total` the
-        # attempts of the contribution: each is charged once.
+        # `failed_tasks` counts the tasks in a row that failed, `task_total`
+        # the tasks of the contribution: each is charged once.
         self.assertEqual(retried["active_task"]["attempt"], after["active_task"]["attempt"] + 1)
+        self.assertEqual(retried["budget"]["failed_tasks"],
+                         after["budget"]["failed_tasks"] + 1)
         self.assertEqual(retried["budget"]["attempts_used"],
                          after["budget"]["attempts_used"] + 1)
+        # The failure that reaches the limit gets no fresh task.
         exhausted = copy.deepcopy(after)
-        exhausted["active_task"]["attempt"] = lc.budget_limit("task_recovery", POLICY)
+        exhausted["budget"]["failed_tasks"] = lc.budget_limit("failed_tasks", POLICY) - 1
         staged, _ = reconcile.task_run_recovery(
             {"c": exhausted}, runs=runs, readings={}, now=T,
             policy=POLICY, collected=frozenset({graph}))
         self.assertEqual([e["kind"] for kind, e in staged if kind == "events"],
-                         ["exhaust_recovery"])
+                         ["exhaust_failed_tasks"])
         waiting = [r for kind, r in staged if kind == "contributions"][-1]
         self.assertEqual(engine.state_key(waiting), "development.waiting_human")
+        self.assertEqual(waiting["budget"]["failed_tasks"],
+                         lc.budget_limit("failed_tasks", POLICY))
 
     def test_no_pre_identity_reading_is_left(self):
         self.assertFalse(hasattr(tasks, "work_generation"))
@@ -376,7 +381,7 @@ class TestAllocation(unittest.TestCase):
         self.assertEqual(kinds(res), ["request_repair"])
         self.assertEqual(after["active_task"]["task"], "development_repair")
 
-    def test_a_rejected_outcome_charges_no_progress_whatever_progress_it_reports(self):
+    def test_a_rejected_outcome_charges_failed_tasks_whatever_progress_it_reports(self):
         for name in ("rejected_validation", "worker_blocked"):
             for phase in ("development", "upstream_review"):
                 with self.subTest(result=name, phase=phase):
@@ -394,39 +399,42 @@ class TestAllocation(unittest.TestCase):
                                      "dedupe_key": record["active_task"]["dedupe_key"]})
                     folded, _staged = reconcile.apply_publication(record, pub, now=NOW,
                                                                   policy=POLICY)
-                    self.assertEqual(folded["budget"]["no_progress_streak"],
-                                     record["budget"]["no_progress_streak"] + 1)
+                    self.assertEqual(folded["budget"]["failed_tasks"],
+                                     record["budget"]["failed_tasks"] + 1)
 
-    def test_repair_charges_its_failing_job_once_at_allocation(self):
+    def test_repair_charges_task_total_at_allocation_and_failed_tasks_at_its_end(self):
         record = contribution(activity="fix_needed", last_ci_evidence_id="ci-9",
                               plan_evidence_id="plan-1")
         evidence = {"ci-9": ci_record("ci-9", SHA_A, failing="build riscv64")}
         res, after = select(record, evidence=evidence)
         self.assertEqual(kinds(res), ["request_repair"])
-        self.assertEqual(after["budget"]["clusters"], {"build riscv64": 1})
-        self.assertEqual(after["budget"]["attempts_used"], 1)
+        # The failing job is named and has no count of its own.
+        self.assertEqual(after["budget"],
+                         dict(record["budget"], attempts_used=1))
         details = [e for k, e in res.staged if k == "events"][0]["details"]
         self.assertEqual((details["cluster"], details["charged"]),
-                         ("build riscv64", ["repair_attempts_cluster", "task_total"]))
+                         ("build riscv64", ["task_total"]))
         # The next tick holds the task: nothing is charged again.
         res, again = select(after, evidence=evidence)
         self.assertEqual((kinds(res), again["budget"]), ([], after["budget"]))
-        # The rejected outcome charges `no_progress` only.
+        # The rejected outcome charges `failed_tasks` only.
         rejected = dict(publication(after, "rejected_validation"),
                         task={"contribution_id": after["contribution_id"],
                               "revision": after["revision"], "generation": 0,
                               "dedupe_key": after["active_task"]["dedupe_key"]})
         folded, _staged = reconcile.apply_publication(after, rejected, now=NOW, policy=POLICY)
-        self.assertEqual(folded["budget"], dict(after["budget"], no_progress_streak=1))
+        self.assertEqual(folded["budget"], dict(after["budget"], failed_tasks=1))
 
-    def test_a_review_only_repair_charges_no_cluster(self):
+    def test_a_review_only_repair_charges_task_total_only(self):
         record = contribution(activity="fix_needed", last_ci_evidence_id="review-1",
                               pending_feedback_evidence_ids=["review-1"])
         review = {"evidence_id": "review-1", "kind": "human_relay"}
         res, after = select(record, evidence={"review-1": review})
         self.assertEqual(kinds(res), ["request_patch"])
         self.assertEqual(after["active_task"]["task"], "development_repair")
-        self.assertEqual(after["budget"]["clusters"], {})
+        self.assertEqual(after["budget"], dict(record["budget"], attempts_used=1))
+        [event] = [e for k, e in res.staged if k == "events"]
+        self.assertEqual(event["details"]["charged"], ["task_total"])
 
     def test_the_first_patch_after_a_pause_is_a_patch(self):
         record = requested(contribution(plan_evidence_id="plan-1"), "development_patch")
@@ -489,8 +497,7 @@ class TestExhaustion(unittest.TestCase):
                        contribution(phase="queued", activity="idle", fork=None),
                        contribution(activity="fix_needed")):
             with self.subTest(state=engine.state_key(record)):
-                record = self.spent(record, attempts_used=limit, no_progress_streak=1,
-                                    planning_attempts=1)
+                record = self.spent(record, attempts_used=limit, failed_tasks=1)
                 res, waiting = select(record)
                 if engine.state_key(record) == "queued.idle":
                     # Provisioning begins first, in a commit of its own.
@@ -512,24 +519,31 @@ class TestExhaustion(unittest.TestCase):
                 self.assertEqual(out.record["budget"],
                                  dict(waiting["budget"], attempts_used=0))
 
-    def test_terminal_task_recovery_waits_naming_its_counter(self):
+    def test_a_task_that_ended_without_a_result_waits_naming_its_counter(self):
         record = requested(contribution(revision=2))
         attempts = []
-        for _ in range(lc.budget_limit("task_recovery", POLICY)):
+        for _ in range(lc.budget_limit("failed_tasks", POLICY)):
             new, event, decision = reconcile._terminal_task(record, record["active_task"],
                                                             "completed", now=T, policy=POLICY)
             attempts.append(event["kind"])
             record = new
-        self.assertEqual(attempts, ["allocate_task_retry", "allocate_task_retry",
-                                    "exhaust_recovery"])
+        # Every failure is counted: the one that reaches the limit gets no
+        # fresh task.
+        limit = lc.budget_limit("failed_tasks", POLICY)
+        self.assertEqual(attempts, ["allocate_task_retry"] * (limit - 1)
+                         + ["exhaust_failed_tasks"])
         self.assertEqual((record["pending_human_action"]["kind"],
-                          record["pending_human_action"]["counter"]), ("task_failed", "task_recovery"))
-        self.assertEqual(record["budget"]["attempts_used"], 2)
-        self.assertEqual(record["revision"], 4)
+                          record["pending_human_action"]["counter"]), ("task_failed", "failed_tasks"))
+        self.assertEqual(record["budget"]["failed_tasks"], limit)
+        self.assertEqual(record["budget"]["attempts_used"], limit - 1)
+        self.assertEqual(record["revision"], 2 + limit - 1)
         # A fresh graph each time: generation and revision in the task id.
         out = self.resume(record)
         self.assertTrue(out.accepted, out.reason)
         self.assertEqual(engine.state_key(out.record), "development.fix_needed")
+        self.assertEqual(out.event["details"]["restarted"],
+                         {"counter": "failed_tasks", "count": limit})
+        self.assertEqual(out.record["budget"], dict(record["budget"], failed_tasks=0))
         # With `task_total` exhausted the wait names `task_total`.
         spent = self.spent(requested(contribution(revision=2)),
                            attempts_used=lc.budget_limit("task_total", POLICY))
@@ -539,22 +553,26 @@ class TestExhaustion(unittest.TestCase):
 
     def test_exhausted_recovery_names_task_total_when_both_are_spent(self):
         total = lc.budget_limit("task_total", POLICY)
-        recovery = lc.budget_limit("task_recovery", POLICY)
-        cases = (("both", total, recovery, "task_total", ["task_total", "task_recovery"]),
-                 ("task_recovery", 1, recovery, "task_recovery", ["task_recovery"]),
-                 ("task_total", total, 1, "task_total", ["task_total"]))
-        for label, used, attempt, counter, exhausted in cases:
+        recovery = lc.budget_limit("failed_tasks", POLICY)
+        # `failed_tasks` is spent by the failure that reaches its limit.
+        cases = (("both", total, recovery - 1, "task_total", ["task_total"]),
+                 ("failed_tasks", 1, recovery - 1, "failed_tasks", ["failed_tasks"]),
+                 ("task_total", total, 0, "task_total", ["task_total"]))
+        for label, used, failed, counter, exhausted in cases:
             with self.subTest(spent=label):
-                record = self.spent(requested(contribution(revision=2)), attempts_used=used)
-                record["active_task"]["attempt"] = attempt
+                record = self.spent(requested(contribution(revision=2)), attempts_used=used,
+                                    failed_tasks=failed)
                 new, event, _decision = controller.terminal_task(
                     record, record["active_task"], "completed", now=T, policy=POLICY)
-                self.assertEqual(event["kind"], "exhaust_recovery")
+                self.assertEqual(event["kind"], "exhaust_failed_tasks")
                 self.assertEqual(new["pending_human_action"]["counter"], counter)
                 self.assertEqual(sorted(event["details"]["exhausted"]), sorted(exhausted))
-        # One resume from the wait with both spent makes a task possible again.
-        record = self.spent(requested(contribution(revision=2)), attempts_used=total)
-        record["active_task"]["attempt"] = recovery
+                # The failure itself is counted.
+                self.assertEqual(new["budget"]["failed_tasks"], failed + 1)
+        # One resume from the wait with both spent makes a task possible
+        # again: no task is requested while `task_total` is spent.
+        record = self.spent(requested(contribution(revision=2)), attempts_used=total,
+                            failed_tasks=0)
         waiting, _event, _decision = controller.terminal_task(
             record, record["active_task"], "completed", now=T, policy=POLICY)
         out = self.resume(waiting)
@@ -564,9 +582,13 @@ class TestExhaustion(unittest.TestCase):
         res, allocated = select(out.record)
         self.assertEqual(kinds(res), ["request_patch"])
         self.assertEqual(allocated["active_task"]["attempt"], 1)
-        _new, event, _decision = controller.terminal_task(
+        retried, event, _decision = controller.terminal_task(
             allocated, allocated["active_task"], "completed", now=T, policy=POLICY)
         self.assertEqual(event["kind"], "allocate_task_retry")
+        self.assertEqual(sorted(event["details"]["charged"]), ["failed_tasks", "task_total"])
+        self.assertEqual(retried["active_task"]["attempt"], 2)
+        self.assertEqual(retried["budget"]["failed_tasks"],
+                         allocated["budget"]["failed_tasks"] + 1)
 
     def test_terminal_work_retry_is_refused_without_the_bound_identity(self):
         # A record holding a task always has the identity bound (see
@@ -604,7 +626,7 @@ class TestExhaustion(unittest.TestCase):
 
     def test_planning_without_a_usable_plan(self):
         record = requested(contribution(phase="planning"), "planning")
-        limit = lc.budget_limit("planning_attempts", POLICY)
+        limit = lc.budget_limit("failed_tasks", POLICY)
         for decision in (None, "maybe"):
             with self.subTest(decision=decision):
                 name = "planning_without_plan" if decision is None else "planning_develop"
@@ -615,50 +637,66 @@ class TestExhaustion(unittest.TestCase):
                                                           worker_run_id="555")
                 self.assertEqual([e["kind"] for k, e in staged if k == "events"], ["reject_plan"])
                 self.assertEqual(engine.state_key(new), "planning.idle")
-                self.assertEqual(new["budget"]["planning_attempts"], 1)
+                self.assertEqual(new["budget"]["failed_tasks"], 1)
                 self.assertEqual(new["revision"], record["revision"] + 1)
-                exhausted = self.spent(record, planning_attempts=limit)
-                new, staged = reconcile.apply_publication(exhausted, pub, now=NOW, policy=POLICY,
+                # Planning runs again while the counter remains.
+                res, again = select(new)
+                self.assertEqual(kinds(res), ["dispatch_planning"])
+                # The rejection that reaches the limit is counted like the
+                # others, and the tick waits for a human from `planning.idle`.
+                last = self.spent(record, failed_tasks=limit - 1)
+                new, staged = reconcile.apply_publication(last, pub, now=NOW, policy=POLICY,
                                                           worker_run_id="555")
-                self.assertEqual([e["kind"] for k, e in staged if k == "events"],
-                                 ["exhaust_planning_recovery"])
-                self.assertEqual((new["pending_human_action"]["kind"],
-                                  new["pending_human_action"]["counter"]),
-                                 ("planning_failed", "planning_attempts"))
-                out = self.resume(new)
+                self.assertEqual([e["kind"] for k, e in staged if k == "events"], ["reject_plan"])
+                self.assertEqual((engine.state_key(new), new["budget"]["failed_tasks"]),
+                                 ("planning.idle", limit))
+                res, waiting = select(new)
+                self.assertEqual(kinds(res), ["exhaust_failed_tasks"])
+                self.assertEqual(res.requested_effects, [])
+                self.assertEqual((engine.state_key(waiting),
+                                  waiting["pending_human_action"]["kind"],
+                                  waiting["pending_human_action"]["counter"]),
+                                 ("planning.waiting_human", "planning_failed", "failed_tasks"))
+                out = self.resume(waiting)
+                self.assertTrue(out.accepted, out.reason)
                 self.assertEqual(out.record["budget"],
-                                 dict(new["budget"], planning_attempts=0))
+                                 dict(waiting["budget"], failed_tasks=0))
 
-    def test_an_exhausted_repair_budget_waits_for_a_human(self):
+    def test_spent_failed_tasks_wait_for_a_human_where_a_repair_is_due(self):
         evidence = {"ci-9": ci_record("ci-9", SHA_A, failing="build riscv64")}
-        limit = lc.budget_limit("repair_attempts_cluster", POLICY)
+        limit = lc.budget_limit("failed_tasks", POLICY)
         record = contribution(activity="fix_needed", last_ci_evidence_id="ci-9")
-        record["budget"]["clusters"] = {"build riscv64": limit, "other job": 1}
+        record["budget"]["failed_tasks"] = limit
         res, waiting = select(record, evidence=evidence)
-        self.assertEqual(kinds(res), ["exhaust_repair_attempts"])
+        self.assertEqual(kinds(res), ["exhaust_failed_tasks"])
         self.assertEqual(engine.state_key(waiting), "development.waiting_human")
         self.assertEqual((waiting["pending_human_action"]["kind"],
                           waiting["pending_human_action"]["counter"]),
-                         ("repair_budget_exhausted", "repair_attempts_cluster"))
+                         ("repair_budget_exhausted", "failed_tasks"))
         [event] = [e for k, e in res.staged if k == "events"]
-        self.assertEqual((event["details"]["exhausted"], event["details"]["cluster"]),
-                         (["repair_attempts_cluster"], "build riscv64"))
+        self.assertEqual((event["details"]["counter"], event["details"]["count"],
+                          event["details"]["limit"], event["details"]["cluster"]),
+                         ("failed_tasks", limit, limit, "build riscv64"))
         # Nothing is planned again and no count is started again by the wait.
         self.assertIsNone(waiting["refresh"])
         self.assertIsNone(waiting["parked_reason"])
-        self.assertEqual(waiting["budget"]["clusters"], record["budget"]["clusters"])
+        self.assertEqual(waiting["budget"], record["budget"])
         self.assertEqual(waiting["plan_evidence_id"], record["plan_evidence_id"])
         # The resume starts the named counter again, and no other.
         out = self.resume(waiting)
         self.assertEqual(out.event["kind"], "resume_development")
         self.assertEqual(engine.state_key(out.record), "development.fix_needed")
         self.assertEqual(out.record["budget"],
-                         dict(waiting["budget"], clusters={}))
-        # Another failing job has its own count: a task is requested.
+                         dict(waiting["budget"], failed_tasks=0))
+        # Another failing job has no count of its own: it waits too.
         other = dict(record, last_ci_evidence_id="ci-10")
         res, after = select(other, evidence={"ci-10": ci_record("ci-10", SHA_A, failing="other job")})
+        self.assertEqual(kinds(res), ["exhaust_failed_tasks"])
+        # Below the limit a repair is requested, whatever job fails.
+        below = self.spent(other, failed_tasks=limit - 1)
+        res, after = select(below, evidence={"ci-10": ci_record("ci-10", SHA_A, failing="other job")})
         self.assertEqual(kinds(res), ["request_repair"])
-        self.assertEqual(after["budget"]["clusters"]["other job"], 2)
+        self.assertEqual(after["budget"], dict(below["budget"], attempts_used=1))
         # Evidence missing from the store is an error of the contribution.
         with self.assertRaises(isolation.ProcessingError) as raised:
             select(record)
@@ -668,41 +706,58 @@ class TestExhaustion(unittest.TestCase):
         record = contribution(phase="upstream_review", activity="fix_needed",
                               upstream_pr=copy.deepcopy(UPSTREAM_PR),
                               pending_feedback_evidence_ids=["review-1"])
-        record["budget"]["no_progress_streak"] = lc.budget_limit("no_progress", POLICY)
+        record["budget"]["failed_tasks"] = lc.budget_limit("failed_tasks", POLICY)
         res, waiting = select(record)
-        self.assertEqual(kinds(res), ["exhaust_repair_attempts"])
+        self.assertEqual(kinds(res), ["exhaust_failed_tasks"])
         self.assertEqual((waiting["pending_human_action"]["kind"],
                           waiting["pending_human_action"]["counter"]),
-                         ("repair_budget_exhausted", "no_progress"))
+                         ("repair_budget_exhausted", "failed_tasks"))
         out = self.resume(waiting)
         self.assertTrue(out.accepted, out.reason)
-        self.assertEqual(out.record["budget"], dict(waiting["budget"], no_progress_streak=0))
-        fresh = dict(record, budget=dict(record["budget"], no_progress_streak=0))
+        self.assertEqual(out.record["budget"], dict(waiting["budget"], failed_tasks=0))
+        fresh = dict(record, budget=dict(record["budget"], failed_tasks=0))
         res, after = select(fresh)
         self.assertEqual(kinds(res), ["request_review_revision"])
         self.assertEqual(after["budget"]["attempts_used"], 1)
 
-    def test_a_published_patch_starts_no_progress_again(self):
+    def test_a_published_patch_is_counted_until_tests_pass(self):
         record = requested(contribution(revision=3))
-        record["budget"]["no_progress_streak"] = 1
+        record["budget"]["failed_tasks"] = 1
         new, _staged = reconcile.apply_publication(record, result(record, "published"), now=NOW,
                                                    policy=POLICY)
-        self.assertEqual(new["budget"]["no_progress_streak"], 0)
+        self.assertEqual(new["budget"]["failed_tasks"], 2)
 
-    def test_every_published_row_starts_the_streaks_again_as_a_row_effect(self):
+    def test_every_published_row_counts_the_task_as_a_row_effect(self):
         for source, verb in (("development.agent_running", "record_pushed_patch"),
                             ("upstream_review.agent_running", "record_pushed_revision")):
             with self.subTest(state=source, verb=verb):
                 edge = lc.find_edge(source, verb)
                 rec, kwargs = scenario(source, verb, edge.transition)
-                rec["budget"] = dict(rec["budget"], no_progress_streak=2)
+                rec["budget"] = dict(rec["budget"], failed_tasks=1)
                 out = take(rec, verb, **kwargs)
                 self.assertTrue(out.accepted, out.reason)
-                self.assertEqual(out.record["budget"]["no_progress_streak"], 0)
+                self.assertEqual(out.record["budget"]["failed_tasks"], 2)
+                self.assertIn("failed_tasks", out.event["details"]["charged"])
+
+    def test_only_passing_tests_or_an_accepted_plan_or_rewrite_start_failed_tasks_again(self):
+        seen = set()
+        for edge in lc.table_edges():
+            if lc.FAILED_TASKS not in edge.transition.effects.clears:
+                continue
+            seen.add(edge.verb)
+            with self.subTest(state=edge.source, verb=edge.verb):
+                rec, kwargs = scenario(edge.source, edge.verb, edge.transition)
+                rec["budget"] = dict(rec["budget"], failed_tasks=2)
+                kwargs["counts"] = {k: v for k, v in kwargs["counts"].items()
+                                    if k != "failed_tasks"}
+                out = take(rec, edge.verb, **kwargs)
+                self.assertTrue(out.accepted, out.reason)
+                self.assertEqual(out.record["budget"]["failed_tasks"], 0)
+        self.assertEqual(seen, set(lc.FAILED_TASKS_RESTART_VERBS) | {"record_actionable_review"})
         # The write beside the row keeps to the admitted scope.
         with self.assertRaises(lc.TransitionError):
             engine.record_beside(contribution(), "patch_published", now=NOW,
-                                 budget=dict(contribution()["budget"], no_progress_streak=0))
+                                 budget=dict(contribution()["budget"], failed_tasks=0))
 
 
 class TestFailingJob(unittest.TestCase):
@@ -727,23 +782,21 @@ class TestFailingJob(unittest.TestCase):
             "job 'build riscv64' failed runner-label check 'ubuntu-24.04-riscv': labels []"]
         self.assertEqual(ci_evidence.failing_job(label, SHA_A), "build riscv64")
 
-    def test_a_charge_keeps_the_counts_of_other_jobs(self):
-        limit = lc.budget_limit("repair_attempts_cluster", POLICY)
-        evidence = {"ci-9": ci_record("ci-9", SHA_A, failing="build riscv64")}
-        record = contribution(activity="fix_needed", last_ci_evidence_id="ci-9")
-        record["budget"]["clusters"] = {"lint": 2}
-        res, after = select(record, evidence=evidence)
-        self.assertEqual(kinds(res), ["request_repair"])
-        self.assertEqual(after["budget"]["clusters"], {"lint": 2, "build riscv64": 1})
-        # Another job at its limit does not stop the repair of this one.
-        record["budget"]["clusters"] = {"lint": limit}
-        res, after = select(record, evidence=evidence)
-        self.assertEqual(kinds(res), ["request_repair"])
-        self.assertEqual(after["budget"]["clusters"], {"lint": limit, "build riscv64": 1})
-        # This job at its limit takes the exhaustion row.
-        record["budget"]["clusters"] = {"lint": 1, "build riscv64": limit}
-        res, _after = select(record, evidence=evidence)
-        self.assertEqual(kinds(res), ["exhaust_repair_attempts"])
+    def test_the_failing_job_has_no_count_of_its_own(self):
+        """One counter limits the repairs, whatever job fails: the tasks
+        that failed for another job count for this one too."""
+        limit = lc.budget_limit("failed_tasks", POLICY)
+        for job in ("build riscv64", "lint"):
+            with self.subTest(job=job):
+                evidence = {"ci-9": ci_record("ci-9", SHA_A, failing=job)}
+                record = contribution(activity="fix_needed", last_ci_evidence_id="ci-9")
+                record["budget"]["failed_tasks"] = limit - 1
+                res, after = select(record, evidence=evidence)
+                self.assertEqual(kinds(res), ["request_repair"])
+                self.assertEqual(after["budget"], dict(record["budget"], attempts_used=1))
+                record["budget"]["failed_tasks"] = limit
+                res, _after = select(record, evidence=evidence)
+                self.assertEqual(kinds(res), ["exhaust_failed_tasks"])
 
     def test_an_executed_failure_comes_before_a_runner_label_limitation(self):
         failing = ci_record("ci-1", SHA_A, failing="test")
@@ -751,7 +804,7 @@ class TestFailingJob(unittest.TestCase):
             "job 'build riscv64' failed runner-label check 'ubuntu-24.04-riscv': labels []"]
         self.assertEqual(ci_evidence.failing_job(failing, SHA_A), "test")
 
-    def test_a_job_named_by_a_limitation_is_a_key_only(self):
+    def test_a_job_named_by_a_limitation_is_an_event_detail_only(self):
         name = "build riscv64; rm -rf /"
         label = ci_record("ci-9", SHA_A)
         label["limitations"] = [
@@ -759,10 +812,10 @@ class TestFailingJob(unittest.TestCase):
         record = contribution(activity="fix_needed", last_ci_evidence_id="ci-9")
         res, after = select(record, evidence={"ci-9": label})
         self.assertEqual(kinds(res), ["request_repair"])
-        self.assertEqual(after["budget"]["clusters"], {name: 1})
+        self.assertNotIn(name, repr(after["budget"]))
         details = [e for k, e in res.staged if k == "events"][0]["details"]
         self.assertEqual(details["cluster"], name)
-        # The name is a counter key and an event detail; the task request
+        # The name is an event detail; the task request
         # carries no job to run.
         self.assertNotIn(name, repr(res.requested_effects))
 

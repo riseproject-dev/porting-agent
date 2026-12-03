@@ -3,7 +3,7 @@
 """A wait for a human is left only by the rows the table lists for it.
 
 Multi-tick loops through ``reconcile.tick``: the development human wait that
-``exhaust_task_total`` and ``exhaust_recovery`` enter stays as it is
+``exhaust_task_total`` and ``exhaust_failed_tasks`` enter stays as it is
 under failing, pending, and passing CI, posts nothing again, and is left by
 ``resume_development``, ``park_contribution``, or ``refresh_planning``.
 """
@@ -99,23 +99,23 @@ def wait_from_task_total() -> World:
 
 
 def wait_from_task_recovery() -> World:
-    """``exhaust_recovery`` after the run of the task ended without a Result
-    on every attempt ``task_recovery`` allows."""
+    """``exhaust_failed_tasks`` after the run of the task ended without a Result
+    on every attempt ``failed_tasks`` allows."""
     record, evidence = failing_record()
     world = World(record, evidence)
-    for _ in range(2 * lifecycle.budget_limit("task_recovery", P) + 2):
+    for _ in range(2 * lifecycle.budget_limit("failed_tasks", P) + 2):
         aw = world.rec.get("active_task")
         runs, readings = helpers.ended_without_result(aw["dedupe_key"]) \
             if aw and aw.get("launched_at") else ([], {})
         events, _ = world.tick(runs=runs, readings=readings)
         if engine.state_key(world.rec) == "development.waiting_human":
-            assert "exhaust_recovery" in [e["kind"] for e in events], events
+            assert "exhaust_failed_tasks" in [e["kind"] for e in events], events
             return world
     raise AssertionError(f"never exhausted: {engine.state_key(world.rec)}")
 
 
 WAITS = {"exhaust_task_total": wait_from_task_total,
-         "exhaust_recovery": wait_from_task_recovery}
+         "exhaust_failed_tasks": wait_from_task_recovery}
 
 
 class TestDevelopmentHumanWaitIsStable(unittest.TestCase):
@@ -173,7 +173,7 @@ class TestLegacyWritersKeepTheWait(unittest.TestCase):
                        "pending_human_action": {"kind": "task_failed",
                                                 "requested_at": record["updated_at"],
                                                 "reminded_at": None, "escalated_at": None,
-                                                "counter": "task_recovery"}, **fields})
+                                                "counter": "failed_tasks"}, **fields})
         return record
 
     def test_a_write_beside_a_row_cannot_leave_a_wait_of_the_table(self):

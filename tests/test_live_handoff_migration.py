@@ -53,8 +53,10 @@ T = datetime.fromisoformat(NOW)
 SUBMIT = f"/upstreaming submit-upstream revision=6 head={HEAD}"
 # The fields the record migration adds to the live record, and the one it
 # removes.
-ADDED = ["clean_head_ci_since", "submission_rewrite_id", "budget.reruns"]
-REMOVED = ["blocked_reason", "active_operation_id"]
+ADDED = ["clean_head_ci_since", "submission_rewrite_id", "budget.reruns",
+         "budget.failed_tasks", "budget.github_failures"]
+REMOVED = ["blocked_reason", "active_operation_id", "budget.no_progress_streak",
+           "budget.planning_attempts", "budget.clusters"]
 
 
 def load(name):
@@ -104,8 +106,17 @@ class TestRecordMigration(unittest.TestCase):
         # The record names no operation any more: the field is retired.
         self.assertIsNone(before["active_operation_id"])
         self.assertNotIn("active_operation_id", after)
-        self.assertEqual(after["budget"], dict(before["budget"], reruns={
-            "head_sha": HEAD, "flaky": 0, "interrupted": 0}))
+        # The budget is rewritten to the four retry counters: the largest
+        # earlier streak is the count of failed tasks, and the rerun count of
+        # the head starts at zero.
+        earlier = before["budget"]
+        self.assertEqual(after["budget"], {
+            "policy_id": earlier["policy_id"], "attempts_used": earlier["attempts_used"],
+            "failed_tasks": max(earlier["no_progress_streak"], earlier["planning_attempts"],
+                                *earlier["clusters"].values()),
+            "reruns": {"head_sha": HEAD, "count": 0},
+            "github_failures": lifecycle.fresh_github_failures(),
+            "spent_estimate_usd_cents": earlier["spent_estimate_usd_cents"]})
         # The rerun counts are those the engine read for the absent field.
         self.assertEqual(engine.head_reruns(before), engine.head_reruns(after))
         self.assertEqual((engine.state_key(after), after["revision"], after["generation"],
@@ -169,18 +180,17 @@ class TestRecordMigration(unittest.TestCase):
         # one reads as unknown.
         self.assertEqual(set(schema["properties"]) - set(schema["required"]),
                          set(engine.OPTIONAL_RECORD_FIELDS))
-        # `budget.source_unavailable` and the fields of its run,
-        # `budget.fork_provisioning` and `budget.github_calls` are optional
-        # in the strict schema: an absent count reads 0, so no record is
-        # migrated for them.
+        # Every count of `budget` is required in the strict schema: the
+        # field migration adds the ones a record lacks, merged from the
+        # counters they replaced (``engine.merged_budget``).
+        budget = schema["properties"]["budget"]
         self.assertEqual(set(engine.BUDGET_DEFAULTS) | {"reruns", "policy_id", "attempts_used",
-                                                        "source_unavailable",
-                                                        "fork_provisioning", "github_calls",
-                                                        *engine.SOURCE_READ_FIELDS},
-                         set(schema["properties"]["budget"]["properties"]))
-        for name in ("source_unavailable", "source_unavailable_since", "fork_provisioning",
-                     "github_calls"):
-            self.assertNotIn(name, schema["properties"]["budget"]["required"])
+                                                        "failed_tasks", "github_failures"},
+                         set(budget["properties"]))
+        self.assertEqual(set(budget["required"]), set(budget["properties"]))
+        for name in (*engine.MERGED_STREAK_FIELDS, *engine.MERGED_READ_FIELDS,
+                     *engine.MERGED_CALL_FIELDS):
+            self.assertNotIn(name, budget["properties"])
 
 
 class TestControllerMigratesByItself(unittest.TestCase):

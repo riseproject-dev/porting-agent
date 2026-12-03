@@ -24,7 +24,7 @@ comment by its marker, the run by its attempt number. What already exists
 and matches is recorded and nothing is written. Otherwise it writes, reads
 back, and reports ``confirmed`` only on a matching read-back. A failed or
 unclear call is the outcome ``failed``: the controller takes no row for it
-and counts the pass in `github_calls`, and the next pass starts again from
+and counts the pass in `github_failures`, and the next pass starts again from
 the read, so nothing is ever repeated blindly. A failed outcome says whether
 the fork token was obtained (``wrote``): a CI start or a rerun that failed
 before it wrote nothing and is not spent. A failed read of the development
@@ -104,11 +104,11 @@ def handoff_effect(record: dict) -> str | None:
 
 
 def calls_spent(record: dict, policy: dict) -> bool:
-    """Whether `github_calls` is exhausted for the record: no effect that
+    """Whether `github_failures` is exhausted for the record: no effect that
     charges it is attempted, and the tick takes the row into the human
     wait."""
     ctx = engine.Context(record, engine.state_key(record), policy, "")
-    return engine.remains("github_calls", ctx) is False
+    return engine.remains("github_failures", ctx) is False
 
 
 def pr_head_due(record: dict, branch_head: str | None) -> str | None:

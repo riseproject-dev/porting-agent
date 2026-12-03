@@ -28,6 +28,7 @@ import capacity
 import commands
 import controller
 import engine
+import lifecycle
 import reconcile
 import worker_gate
 import worker_recovery
@@ -68,6 +69,11 @@ def load(name):
         # the field that named an open remote operation (always null here)
         # is retired (``engine.RETIRED_ANY_FIELDS``).
         assert value.pop("active_operation_id", None) is None
+        # And the four retry counters: its budget is merged as the record
+        # migration merges it (``engine.merged_budget``), one task without
+        # an accepted patch counted in `failed_tasks`.
+        value["budget"] = engine.merged_budget(value)[0]
+        assert value["budget"]["failed_tasks"] == 1, value["budget"]
     return value
 
 
@@ -277,12 +283,13 @@ class TestLiveR6SelfHeals(unittest.TestCase):
         """The repair worker reports a failure not caused by the patch, and
         the r6 a task carries no feedback (`active_task.feedback_evidence_ids`
         is unset; its `reason_ids` are not feedback), so `request_ci_rerun`
-        applies within `flaky_reruns`. The r6 worker ran trusted code from
+        applies within `test_reruns`. The r6 worker ran trusted code from
         before the trusted rerun: its Result carries no rerun receipt, so it
         leaves the task without a usable Result (`allocate_task_retry`). A run
         that reran the jobs (CI on the head passed, so it found nothing to
         rerun) takes `request_ci_rerun`, `development.waiting_ci` at the same
-        revision, nothing charged but `flaky_reruns`. CI on the head is read again
+        revision, charged to `test_reruns` and, as a task that did not end in
+        a head whose tests pass, to `failed_tasks`. CI on the head is read again
         there: while actionable feedback is pending, a task that carries it is
         due again; the contribution is nominated without a new task once no
         actionable feedback is pending."""
@@ -314,7 +321,7 @@ class TestLiveR6SelfHeals(unittest.TestCase):
         self.assertEqual(rerun["cause"], {"type": "result", "id": R6_RUN})
         self.assertFalse(rerun["revision_bumped"])
         self.assertEqual(rerun["details"]["result_status"], "no_change")
-        self.assertEqual(rerun["details"]["charged"], ["flaky_reruns"])
+        self.assertEqual(rerun["details"]["charged"], ["test_reruns", "failed_tasks"])
         self.assertEqual(rerun["details"]["rerun"]["status"], "nothing_to_rerun")
         self.assertEqual(rerun["to"]["activity"], "waiting_ci")
         # Green CI on the head is read again in the same tick. The rehearsal
@@ -329,7 +336,9 @@ class TestLiveR6SelfHeals(unittest.TestCase):
         self.assertEqual((result["phase"], result["activity"], result["revision"]),
                          ("development", "agent_running", 7))
         self.assertEqual(result["fork"]["head_sha"], HEAD)
-        self.assertEqual(result["budget"]["reruns"], {"head_sha": HEAD, "flaky": 1, "interrupted": 0})
+        self.assertEqual(result["budget"]["reruns"], {"head_sha": HEAD, "count": 1})
+        # Tests passed on the head: `failed_tasks` started again.
+        self.assertEqual(result["budget"]["failed_tasks"], 0)
         self.assertEqual(result["active_task"]["feedback_evidence_ids"],
                          record["pending_feedback_evidence_ids"])
         self.assertNotEqual(result["active_task"]["dedupe_key"], R6_KEY)
@@ -347,9 +356,9 @@ class TestLiveR6SelfHeals(unittest.TestCase):
         self.assertIsNone(result["active_task"])
         self.assertEqual(output.report["requested_effects"], [])
 
-    def test_genuine_r6_rejection_charges_no_progress_only(self):
+    def test_genuine_r6_rejection_charges_failed_tasks_only(self):
         record = load("contribution-r6.json")
-        self.assertEqual(record["budget"]["no_progress_streak"], 1)
+        self.assertEqual(record["budget"]["failed_tasks"], 1)
         rejected = {"status": "rejected", "failure_class": "validation", "reason": "patch digest mismatch",
                     "stage": "worker_gate", "proposal": dict(load("proposal.json"), outcome="patch")}
         new, staged = reconcile.apply_publication(
@@ -357,11 +366,10 @@ class TestLiveR6SelfHeals(unittest.TestCase):
             policy=policy(read_only=False), worker_run_id=R6_RUN)
         self.assertEqual(new["revision"], 7)
         # `task_total` was charged when the task was allocated; the rejected
-        # outcome charges `no_progress`, now exhausted. Its exhaustion is
+        # outcome charges `failed_tasks` and nothing else. Its exhaustion is
         # taken where the next task is due.
+        self.assertEqual(new["budget"], dict(record["budget"], failed_tasks=2))
         self.assertEqual(new["budget"]["attempts_used"], 1)
-        self.assertEqual(new["budget"]["no_progress_streak"], 2)
-        self.assertEqual(new["budget"]["clusters"], record["budget"]["clusters"])
         self.assertEqual((new["phase"], new["activity"]), ("development", "fix_needed"))
         self.assertIsNone(new["active_task"])
         self.assertEqual([item["kind"] for kind, item in staged if kind == "events"],
@@ -369,6 +377,9 @@ class TestLiveR6SelfHeals(unittest.TestCase):
 
     def test_rejection_exhaustion_waits_for_a_human_and_a_park_restarts_clean(self):
         record = load("contribution-r6.json")
+        # The rejection is the task that spends `failed_tasks`.
+        limit = lifecycle.budget_limit("failed_tasks", policy())
+        record["budget"]["failed_tasks"] = limit - 1
         rejected = {"status": "rejected", "failure_class": "validation", "reason": "patch digest mismatch",
                     "stage": "worker_gate", "proposal": dict(load("proposal.json"), outcome="patch")}
         fix_needed, _staged = reconcile.apply_publication(
@@ -387,10 +398,13 @@ class TestLiveR6SelfHeals(unittest.TestCase):
         res, waiting = select(fix_needed)
         self.assertEqual(res.requested_effects, [])
         self.assertEqual([e["kind"] for k, e in res.staged if k == "events"],
-                         ["exhaust_repair_attempts"])
+                         ["exhaust_failed_tasks"])
         self.assertEqual((waiting["phase"], waiting["activity"]),
                          ("development", "waiting_human"))
-        self.assertEqual(waiting["pending_human_action"]["kind"], "repair_budget_exhausted")
+        self.assertEqual((waiting["pending_human_action"]["kind"],
+                          waiting["pending_human_action"]["counter"],
+                          waiting["budget"]["failed_tasks"]),
+                         ("repair_budget_exhausted", "failed_tasks", limit))
         self.assertIsNone(waiting["refresh"])
         self.assertIsNone(waiting["active_task"])
         parked = apply_command(
@@ -413,7 +427,7 @@ class TestLiveR6SelfHeals(unittest.TestCase):
         self.assertEqual((out["phase"], out["activity"]), ("queued", "idle"))
         self.assertEqual(out["generation"], parked["generation"] + 1)
         self.assertEqual(out["revision"], parked["revision"] + 1)
-        self.assertEqual(out["budget"]["attempts_used"], 0)
+        self.assertEqual(out["budget"], lifecycle.fresh_budget(parked["budget"]["policy_id"]))
         self.assertIsNone(out["parked_reason"])
         self.assertIsNone(out["fork"])
         self.assertIsNone(out["plan_evidence_id"])

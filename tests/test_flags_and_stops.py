@@ -92,7 +92,11 @@ class TestCommandsByTheTable(unittest.TestCase):
             cmd = commands.parse(body.format(revision=record["revision"]))
             with self.subTest(state=state, paused=paused, command=verb):
                 self.assertTrue(engine.takes_command(record, cmd.verb))
-                expected, _why = resolve_command(record, cmd, policy=POLICY, now=NOW)
+                # The facts the controller establishes for the command: a
+                # resume of a provisioning wait states that the prerequisite
+                # is corrected.
+                expected, _why = resolve_command(record, cmd, policy=POLICY, now=NOW,
+                                                 facts=controller._command_facts(record, cmd))
                 out = apply_command(record, cmd)
                 self.assertEqual(out.accepted, expected is not None, out.reason)
                 if expected is None:

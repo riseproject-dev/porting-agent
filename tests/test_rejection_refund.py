@@ -5,8 +5,9 @@ contradiction.
 
 The worker gate and the fork publisher once required different sets for the
 `changed_files` of a rewrite, so the live ``sample-dev--widget/3`` was rejected
-twice (events 44 and 46), charged `no_progress` both times, and parked with
-"repair budgets exhausted: no_progress". The migration returns the charges
+twice (events 44 and 46), charged the count that `failed_tasks` replaced
+both times, and parked with "repair budgets exhausted: no_progress". The
+migration returns the charges
 and the record, once.
 """
 
@@ -49,6 +50,9 @@ class _Store(unittest.TestCase):
         # It also predates the removal of the operation records: the field
         # migration that drops their field is not the subject here.
         self.record.pop("active_operation_id", None)
+        # It predates the four retry counters too: the record of the test is
+        # the one the field migration leaves (``engine.merged_budget``).
+        self.record = engine.with_defaults(self.record)[0]
         self.events = self.root / ".state/events/sample-dev--widget--3"
         shutil.copytree(FIXTURE / "events", self.events)
         self.write(self.record)
@@ -87,8 +91,9 @@ class TestComposition(_Store):
         self.assertEqual(state.pending_record_migrations(self.root, POLICY),
                          [".state/contributions/sample-dev--widget--3.json"])
         written = self.apply()
-        # The record, and one event each for the names, the retired field of
-        # the operation records, and the refund.
+        # The record, and one event each for the names, the fields (the
+        # retired field of the operation records and the counters the four
+        # replaced), and the refund.
         self.assertEqual(len(written), 4)
         self.assertEqual(self.apply(), [])
         record = self.read()
@@ -99,19 +104,27 @@ class TestComposition(_Store):
         self.assertEqual((names["sequence"], names["kind"], names["cause"]["id"]),
                          (48, state.NAMES_MIGRATED, "task-rename"))
         self.assertEqual((fields["sequence"], fields["kind"], fields["details"]["removed"]),
-                         (49, state.FIELD_MIGRATED, ["active_operation_id"]))
+                         (49, state.FIELD_MIGRATED,
+                          ["active_operation_id", "budget.no_progress_streak",
+                           "budget.planning_attempts", "budget.clusters",
+                           "budget.reruns.flaky", "budget.reruns.interrupted"]))
+        self.assertEqual(fields["details"]["added"],
+                         ["budget.failed_tasks", "budget.github_failures",
+                          "budget.reruns.count"])
+        self.assertEqual((refund["details"]["returned"], record["budget"]["failed_tasks"]),
+                         ({"failed_tasks": 2}, 0))
         self.assertEqual((refund["sequence"], refund["kind"]), (50, state.REFUND_MIGRATED))
 
 
 class TestRefund(_Store):
     def test_the_parked_record_returns_to_repair_with_its_charges_refunded(self):
         self.assertEqual(self.record["phase"], "parked")
-        self.assertEqual(self.record["budget"]["no_progress_streak"], 2)
+        self.assertEqual(self.record["budget"]["failed_tasks"], 2)
         written = self.apply()
         self.assertEqual(len(written), 2)
         record = self.read()
         self.assertEqual((record["phase"], record["activity"]), ("development", "fix_needed"))
-        self.assertEqual(record["budget"]["no_progress_streak"], 0)
+        self.assertEqual(record["budget"]["failed_tasks"], 0)
         self.assertEqual(record["budget"]["attempts_used"], self.record["budget"]["attempts_used"])
         self.assertIsNone(record["parked_reason"])
         self.assertIsNone(record["previous_phase"])
@@ -119,7 +132,7 @@ class TestRefund(_Store):
         self.assertEqual(record["revision"], self.record["revision"])
         [event] = self.refunds()
         self.assertEqual(event["details"]["refunded"], [44, 46])
-        self.assertEqual(event["details"]["returned"], {"no_progress": 2})
+        self.assertEqual(event["details"]["returned"], {"failed_tasks": 2})
         self.assertTrue(event["details"]["unparked"])
         self.assertEqual(event["cause"], {"type": "migration", "id": state.REFUND_MIGRATION})
         self.assertEqual(event["sequence"], 48)
@@ -132,7 +145,7 @@ class TestRefund(_Store):
                         pending_human_action={
                             "kind": "repair_budget_exhausted", "requested_at": NOW,
                             "reminded_at": None, "escalated_at": None,
-                            "counter": "no_progress"}))
+                            "counter": "failed_tasks"}))
         self.apply()
         record = self.read()
         self.assertEqual((record["phase"], record["activity"]), ("development", "fix_needed"))
@@ -157,19 +170,19 @@ class TestRefund(_Store):
     def test_a_charge_that_a_later_publication_started_again_is_not_refunded(self):
         # The streak started again after the rejections: nothing counts.
         record = copy.deepcopy(self.record)
-        record["budget"]["no_progress_streak"] = 0
+        record["budget"]["failed_tasks"] = 0
         self.write(record)
         self.other_refresh()
         self.assertEqual(state.pending_record_migrations(self.root, POLICY), [])
 
     def test_only_the_rejections_still_counted_are_refunded(self):
         record = copy.deepcopy(self.record)
-        record["budget"]["no_progress_streak"] = 1
+        record["budget"]["failed_tasks"] = 1
         self.write(record)
         self.apply()
         [event] = self.refunds()
         self.assertEqual(event["details"]["refunded"], [46])
-        self.assertEqual(self.read()["budget"]["no_progress_streak"], 0)
+        self.assertEqual(self.read()["budget"]["failed_tasks"], 0)
 
     def test_a_rejection_for_another_reason_is_not_refunded(self):
         self.other_refresh()
@@ -178,15 +191,17 @@ class TestRefund(_Store):
         self.assertEqual(state.pending_record_migrations(self.root, POLICY), [])
 
     def test_a_record_still_exhausted_after_the_refund_stays_parked(self):
-        # Two other rejections of the streak are not of the contradiction.
-        for sequence in (50, 51):
+        # The other rejections of the streak are not of the contradiction,
+        # and spend `failed_tasks` on their own.
+        limit = lifecycle.budget_limit("failed_tasks", POLICY)
+        for sequence in range(50, 50 + limit):
             self.event(sequence, reason="the series breaks the project's commit conventions: y")
         record = copy.deepcopy(self.record)
-        record["budget"]["no_progress_streak"] = 4
+        record["budget"]["failed_tasks"] = limit + 2
         self.write(record)
         self.apply()
         record = self.read()
-        self.assertEqual(record["budget"]["no_progress_streak"], 2)
+        self.assertEqual(record["budget"]["failed_tasks"], limit)
         self.assertEqual(record["phase"], "parked")
         [event] = self.refunds()
         self.assertEqual(event["details"]["refunded"], [44, 46])
@@ -208,11 +223,11 @@ class TestRefund(_Store):
         self.assertEqual(event["details"]["refunded"], [44])
 
     def test_task_total_is_not_refunded(self):
-        self.event(46, charged=["no_progress", "task_total"])
+        self.event(46, charged=["failed_tasks", "task_total"])
         self.apply()
         record = self.read()
         self.assertEqual(record["budget"]["attempts_used"], self.record["budget"]["attempts_used"])
-        self.assertEqual(self.refunds()[0]["details"]["returned"], {"no_progress": 2})
+        self.assertEqual(self.refunds()[0]["details"]["returned"], {"failed_tasks": 2})
 
     def test_a_record_created_after_the_cutoff_reads_no_events(self):
         record = copy.deepcopy(self.record)
@@ -232,7 +247,7 @@ class TestRefund(_Store):
         self.assertEqual(verbs, ["request_patch"])
         [record] = [r for kind, r in out.staged if kind == "contributions"]
         self.assertEqual(record["activity"], "agent_running")
-        self.assertEqual(record["budget"]["no_progress_streak"], 0)
+        self.assertEqual(record["budget"]["failed_tasks"], 0)
 
     def test_the_status_ledger_words_the_event(self):
         import status_ledger

@@ -3,7 +3,7 @@
 """The verified plan decides through the table's rows of
 ``planning.agent_running``: ``admit_development``,
 ``park_planning``, ``close_planning``, or
-``reject_plan`` (``exhaust_planning_recovery`` once the attempts are
+``reject_plan`` (``exhaust_failed_tasks`` once the attempts are
 spent). The matrix covers every decision, with and without a recorded
 ``admission_override``, with and without a recorded refresh."""
 
@@ -19,6 +19,7 @@ import capacity
 import collect
 import commands
 import engine
+import lifecycle
 import reconcile
 import schemas
 import status_ledger
@@ -57,7 +58,7 @@ def planning(*, override=None, refresh="none", attempts=0):
                              "attempt": 1, "requested_at": NOW,
                              "deadline_at": "2026-11-24T09:00:00+00:00",
                              "launched_at": None, "reason_ids": [], "feedback_evidence_ids": []}
-    record["budget"]["planning_attempts"] = attempts
+    record["budget"]["failed_tasks"] = attempts
     schemas.validate("contribution", record)
     return record
 
@@ -112,6 +113,31 @@ def fold(record, research, pypi=None):
                                        pypi=pypi or Reader())
 
 
+def reject_then_wait(case, record, research, pypi=None):
+    """The rejection that spends `failed_tasks` is `reject_plan` like every
+    other, back to `planning.idle`; the next tick takes
+    `exhaust_failed_tasks` from there. Returns the record that waits."""
+    limit = lifecycle.budget_limit("failed_tasks", POLICY)
+    case.assertEqual(record["budget"]["failed_tasks"], limit - 1)
+    rejected, staged = fold(record, research, pypi=pypi)
+    case.assertEqual(verb_of(staged), "reject_plan")
+    case.assertEqual((engine.state_key(rejected), rejected["budget"]["failed_tasks"]),
+                     ("planning.idle", limit))
+    snapshot = reconcile.Snapshot({"c": copy.deepcopy(rejected)}, {}, {}, {})
+    out = reconcile.tick(None, snapshot, policy=POLICY,
+                         now=datetime.fromisoformat("2026-11-23T10:00:00+00:00"),
+                         publications=[], pressure=capacity.Pressure(ok=True),
+                         observe=False, task_runs=[])
+    case.assertEqual([r["kind"] for kind, r in out.staged if kind == "events"],
+                     ["exhaust_failed_tasks"])
+    [waiting] = [r for kind, r in out.staged if kind == "contributions"]
+    case.assertEqual(engine.state_key(waiting), "planning.waiting_human")
+    case.assertEqual((waiting["pending_human_action"]["kind"],
+                      waiting["pending_human_action"]["counter"]),
+                     ("planning_failed", "failed_tasks"))
+    return rejected, waiting
+
+
 def verb_of(staged):
     kinds = [r["kind"] for kind, r in staged if kind == "events"]
     assert len(kinds) == 1, kinds
@@ -152,7 +178,7 @@ TARGETS = {"admit_development": "development.fix_needed",
            "park_planning": "parked.idle",
            "close_planning": "closed.idle",
            "reject_plan": "planning.idle",
-           "exhaust_planning_recovery": "planning.waiting_human"}
+           "exhaust_failed_tasks": "planning.waiting_human"}
 
 
 class TestPlanDecisionMatrix(unittest.TestCase):
@@ -176,7 +202,7 @@ class TestPlanDecisionMatrix(unittest.TestCase):
                 self.assertEqual([e["kind"] for e in evidence if e["kind"] == "plan"],
                                  [] if research is None else ["plan"])
                 attempts = [e for e in evidence if e["kind"] == "worker_report"]
-                rejected = verb in ("reject_plan", "exhaust_planning_recovery")
+                rejected = verb in ("reject_plan", "exhaust_failed_tasks")
                 self.assertEqual(len(attempts), 1 if rejected else 0)
                 for attempt in attempts:
                     self.assertEqual(attempt["data"]["check"]["reason"],
@@ -235,25 +261,22 @@ class TestPlanDecisionMatrix(unittest.TestCase):
                 self.assertNotIn("admission_override_not_applied", event["details"])
         else:
             self.assertEqual(new["revision"], record["revision"] + 1)
-            self.assertEqual(new["budget"]["planning_attempts"], 1)
+            self.assertEqual(new["budget"]["failed_tasks"], 1)
             # A rejected plan changes neither the override nor the refresh.
             self.assertEqual((new["admission_override"], new["refresh"]),
                              (record["admission_override"], record["refresh"]))
 
-    def test_exhausted_attempts_wait_for_a_human(self):
-        limit = POLICY["retries"]["planning_attempts"]
+    def test_spent_failed_tasks_wait_for_a_human_on_the_next_tick(self):
+        limit = lifecycle.budget_limit("failed_tasks", POLICY)
         for decision in ("unknown_decision", "no_plan", "develop_incomplete_scope"):
             with self.subTest(decision=decision):
-                record = planning(attempts=limit)
-                new, staged = fold(record, copy.deepcopy(DECISIONS[decision]))
-                self.assertEqual(verb_of(staged), "exhaust_planning_recovery")
-                self.assertEqual(engine.state_key(new), "planning.waiting_human")
-                self.assertEqual(new["pending_human_action"]["counter"],
-                                 "planning_attempts")
+                record = planning(attempts=limit - 1)
+                _rejected, new = reject_then_wait(self, record,
+                                                  copy.deepcopy(DECISIONS[decision]))
                 resumed = apply_command(new, commands.parse(
                     f'/upstreaming resume revision={new["revision"]} reason="looked"'))
                 self.assertEqual((resumed.verb, engine.state_key(resumed.record),
-                                  resumed.record["budget"]["planning_attempts"]),
+                                  resumed.record["budget"]["failed_tasks"]),
                                  ("resume_planning", "planning.idle", 0))
 
     def test_a_refreshed_plan_with_an_incomplete_scope_is_rejected(self):
@@ -261,14 +284,15 @@ class TestPlanDecisionMatrix(unittest.TestCase):
         a refreshed develop plan whose scope is incomplete takes
         `reject_plan` and keeps the refresh and the fork, so no repair task
         is requested with a scope the worker could widen; the next complete
-        plan returns to the fork, and spent attempts wait for a human."""
+        plan returns to the fork, and a spent `failed_tasks` waits for a
+        human on the next tick."""
         incomplete = {
             "coverage the scope omits": plan("develop", covered=("a", "docs/index.md"),
                                              rationale=RATIONALE),
             "no admission class": plan("develop", admission_class=None, rationale=RATIONALE),
             "no scope paths": plan("develop", allowed_paths=[], rationale=RATIONALE),
         }
-        limit = POLICY["retries"]["planning_attempts"]
+        limit = lifecycle.budget_limit("failed_tasks", POLICY)
         for name, research in incomplete.items():
             with self.subTest(scope=name):
                 record = planning(refresh="matching")
@@ -277,7 +301,7 @@ class TestPlanDecisionMatrix(unittest.TestCase):
                 self.assertEqual(engine.state_key(new), "planning.idle")
                 self.assertEqual((new["refresh"], new["fork"]),
                                  (record["refresh"], record["fork"]))
-                self.assertEqual(new["budget"]["planning_attempts"], 1)
+                self.assertEqual(new["budget"]["failed_tasks"], 1)
                 # The next complete plan returns to the recorded fork.
                 again = planning(refresh="matching", attempts=1)
                 readmitted, staged = fold(again, copy.deepcopy(DECISIONS["develop"]))
@@ -285,12 +309,13 @@ class TestPlanDecisionMatrix(unittest.TestCase):
                 self.assertEqual(engine.state_key(readmitted), "development.fix_needed")
                 self.assertTrue(readmitted["scope_coverage_complete"])
                 self.assertEqual(readmitted["fork"], record["fork"])
-                # Spent attempts wait for a human with reminders.
-                spent = planning(refresh="matching", attempts=limit)
-                waiting, staged = fold(spent, copy.deepcopy(research))
-                self.assertEqual(verb_of(staged), "exhaust_planning_recovery")
-                self.assertEqual(engine.state_key(waiting), "planning.waiting_human")
-                self.assertEqual(waiting["refresh"], record["refresh"])
+                # An accepted plan starts `failed_tasks` again.
+                self.assertEqual(readmitted["budget"]["failed_tasks"], 0)
+                # The rejection that spends the counter waits for a human.
+                spent = planning(refresh="matching", attempts=limit - 1)
+                _rejected, waiting = reject_then_wait(self, spent, copy.deepcopy(research))
+                self.assertEqual((waiting["refresh"], waiting["fork"]),
+                                 (record["refresh"], record["fork"]))
 
     def test_a_result_outside_the_running_planning_is_never_folded_by_the_plan(self):
         record = planning()
@@ -356,11 +381,9 @@ class TestPlanDecisionReadings(unittest.TestCase):
                          ("park_planning", "the plan decided park"))
 
     def test_a_partial_override_waits_for_a_human_and_park_then_refresh_exits(self):
-        limit = POLICY["retries"]["planning_attempts"]
-        record = planning(override=OVERRIDES["class_only"], attempts=limit)
-        waiting, staged = fold(record, copy.deepcopy(DECISIONS["park"]))
-        self.assertEqual(verb_of(staged), "exhaust_planning_recovery")
-        self.assertEqual(engine.state_key(waiting), "planning.waiting_human")
+        limit = lifecycle.budget_limit("failed_tasks", POLICY)
+        record = planning(override=OVERRIDES["class_only"], attempts=limit - 1)
+        _rejected, waiting = reject_then_wait(self, record, copy.deepcopy(DECISIONS["park"]))
         self.assertEqual(waiting["admission_override"], OVERRIDES["class_only"])
         parked = apply_command(waiting, commands.parse('/upstreaming park reason="partial"'))
         self.assertTrue(parked.accepted, parked.reason)
@@ -404,7 +427,7 @@ class TestCloseConfirmedFromPyPI(unittest.TestCase):
         self.assertEqual((engine.state_key(new), new["terminal_reason"]),
                          ("closed.idle", "no_work"))
 
-    def test_an_unconfirmed_close_is_rejected_within_the_attempts(self):
+    def test_an_unconfirmed_close_is_rejected_and_charges_failed_tasks(self):
         for name, documents in (("x86_64 only", {"proj": X86_ONLY}), ("no project", {})):
             with self.subTest(pypi=name):
                 record = planning(override=OVERRIDE, refresh="matching")
@@ -414,7 +437,7 @@ class TestCloseConfirmedFromPyPI(unittest.TestCase):
                 self.assertEqual(verb_of(staged), "reject_plan")
                 self.assertEqual(engine.state_key(new), "planning.idle")
                 self.assertEqual(new["revision"], record["revision"] + 1)
-                self.assertEqual(new["budget"]["planning_attempts"], 1)
+                self.assertEqual(new["budget"]["failed_tasks"], 1)
                 self.assertIsNone(new["terminal_reason"])
                 self.assertEqual(sorted(r["kind"] for kind, r in staged if kind == "evidence"),
                                  ["plan", "worker_report"])
@@ -423,13 +446,13 @@ class TestCloseConfirmedFromPyPI(unittest.TestCase):
                 self.assertTrue(event["details"]["why"].startswith(
                     "PyPI does not confirm the decision close: "), event["details"]["why"])
 
-    def test_an_unconfirmed_close_with_spent_attempts_waits_for_a_human(self):
-        limit = POLICY["retries"]["planning_attempts"]
-        new, staged = fold(planning(attempts=limit), copy.deepcopy(DECISIONS["close"]),
-                           pypi=Reader({"proj": X86_ONLY}))
-        self.assertEqual(verb_of(staged), "exhaust_planning_recovery")
-        self.assertEqual(engine.state_key(new), "planning.waiting_human")
-        self.assertEqual(new["pending_human_action"]["kind"], "planning_failed")
+    def test_an_unconfirmed_close_that_spends_failed_tasks_waits_for_a_human(self):
+        limit = lifecycle.budget_limit("failed_tasks", POLICY)
+        rejected, waiting = reject_then_wait(
+            self, planning(attempts=limit - 1), copy.deepcopy(DECISIONS["close"]),
+            pypi=Reader({"proj": X86_ONLY}))
+        self.assertIsNone(rejected["terminal_reason"])
+        self.assertIsNone(waiting["terminal_reason"])
 
     def test_the_reader_is_called_for_a_decision_close_only(self):
         for decision in ("develop", "park", "unknown_decision", "no_plan"):
@@ -576,7 +599,7 @@ class TestOverrideEndToEnd(unittest.TestCase):
         self.assertEqual(out.report["provisioning"],
                          [{"contribution": record["contribution_id"], "status": "temporary",
                            "failure": "readback", "folded": True}])
-        self.assertEqual(moved["budget"]["fork_provisioning"], 1)
+        self.assertEqual(moved["budget"]["github_failures"]["count"], 1)
         # The fork read back exactly: the record names it, with the branch at
         # the base, and the planning of the new generation is requested.
         running, out = self.tick(moved, api=ForkApi(), provision=outcome)
@@ -586,7 +609,8 @@ class TestOverrideEndToEnd(unittest.TestCase):
                            "failure": None, "folded": True}])
         self.assertEqual(running["fork"], FRESH_FORK)
         # The count of failed passes ends with the fork.
-        self.assertFalse(running["budget"].get("fork_provisioning"))
+        self.assertEqual(running["budget"]["github_failures"],
+                         lifecycle.fresh_github_failures())
         if engine.state_key(running) == "planning.idle":
             running, out = self.tick(running)
         self.assertEqual(engine.state_key(running), "planning.agent_running")

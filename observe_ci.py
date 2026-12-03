@@ -19,7 +19,7 @@ Deterministic, no model. For each contribution in a phase that watches CI:
   ``record_actionable_review`` in ``development.fix_needed`` for an
   actionable review observed with it), or else ``record_actionable_review``
   for an actionable review, ``rerun_interrupted_ci``, which records the
-  rerun the controller requests (``exhaust_interrupted_reruns`` once its
+  rerun the controller requests (``exhaust_test_reruns`` once its
   budget is spent), or
   ``nominate_for_handoff`` when the series meets the series requirements
   of the verified plan, or ``return_for_feedback`` to
@@ -37,7 +37,7 @@ Deterministic, no model. For each contribution in a phase that watches CI:
   tests passed, take for CI on the clean head of ``riscv64``
   (CI of the candidate head when the clean head has its tree), read with
   jobs that lost their runner classified: ``rerun_interrupted_ci``, which records
-  the rerun the controller requests (``exhaust_interrupted_reruns`` once
+  the rerun the controller requests (``exhaust_test_reruns`` once
   its budget is spent), ``accept_clean_head_ci`` (passing CI behind a rerun
   still to be requested keeps the state), ``return_for_repair`` (a blocking failure records its
   evidence, a moved head keeps the recorded one), or ``require_clean_head_ci``
@@ -163,7 +163,7 @@ def _observe_clean_head_ci(api: collect.Api, obs: Observation, entry: dict, rec:
     a confirmed rerun (``ci_rerun.awaited``); a required job that was
     cancelled or lost its runner, with no job failed on its own, takes
     ``rerun_interrupted_ci``, which records the rerun the controller
-    requests in its next pass (``exhaust_interrupted_reruns`` once its budget is
+    requests in its next pass (``exhaust_test_reruns`` once its budget is
     spent); CI that is not complete keeps the wait until its bounded wait
     takes ``require_clean_head_ci``; passing CI takes
     ``accept_clean_head_ci``, except behind a rerun still to be requested,
@@ -623,7 +623,7 @@ def _observe_development(api: collect.Api, obs: Observation, entry: dict, rec: d
     fail (the observation then ends in ``development.fix_needed``, and
     nothing else is decided from CI); nothing while the snapshot is behind
     a confirmed rerun (``ci_rerun.awaited``), but the review alone;
-    ``rerun_interrupted_ci`` (or ``exhaust_interrupted_reruns``)
+    ``rerun_interrupted_ci`` (or ``exhaust_test_reruns``)
     when a required job was cancelled or lost its runner and no job failed
     on its own, ``nominate_for_handoff`` when every required job passed,
     no actionable feedback is pending, and the series meets the series
@@ -1002,9 +1002,9 @@ def _rerun_interrupted(obs: Observation, entry: dict, cur: dict, head: str, ev: 
     """A required job on the exact head was cancelled or lost its runner,
     and no job failed on its own: ``rerun_interrupted_ci`` records the runs
     to rerun and the attempt each is at (``ci_rerun``), within
-    ``interrupted_reruns``; the next pass of the controller requests the
+    ``test_reruns``; the next pass of the controller requests the
     rerun of each and reads the new attempt back.
-    ``exhaust_interrupted_reruns`` waits for a human once that budget is
+    ``exhaust_test_reruns`` waits for a human once that budget is
     spent. A rerun still to be requested, a pause, or no completed run that
     holds an interrupted job keeps the state and reads CI again. Returns
     whether a row was taken."""
@@ -1034,9 +1034,9 @@ def _rerun_interrupted(obs: Observation, entry: dict, cur: dict, head: str, ev: 
     match engine.dispatch(rerun, ("observe_ci", "_rerun_interrupted")):
         case engine.Applied() as out:
             _stage(obs, out)
-        case engine.Take(verb="exhaust_interrupted_reruns"):
+        case engine.Take(verb="exhaust_test_reruns"):
             _stage(obs, engine.applied(engine.try_apply_transition(
-                cur, "exhaust_interrupted_reruns", policy=policy, now=now, cause_id=cause,
+                cur, "exhaust_test_reruns", policy=policy, now=now, cause_id=cause,
                 facts=facts, details=details), ("observe_ci", "_rerun_interrupted")))
             entry["waiting_for_human"] = "ci_interrupted"
             return True
@@ -1267,6 +1267,22 @@ def _observe_upstream_review(api: collect.Api, obs: Observation, entry: dict, re
             case engine.Applied() as out:
                 _stage(obs, out)
                 entry["activity"] = "fix_needed"
+            case engine.Skip(refused):
+                _deferred(entry, refused)
+            case engine.Bug(refused):
+                raise engine.TransitionRefused(refused, ("observe_ci", "_observe_upstream_review"))
+        return
+    if verdict.state == "passed" and ev is not None \
+            and engine.state_key(cur) == "upstream_review.waiting_ci" \
+            and int(cur["budget"].get("failed_tasks", 0)) > 0:
+        # Tests pass on the upstream PR head: `failed_tasks` starts again.
+        match engine.dispatch(engine.try_apply_transition(
+                cur, "record_upstream_ci_pass", policy=policy, now=now,
+                cause_id=ev["evidence_id"], facts={"upstream_ci_passed"},
+                details={"evidence_id": ev["evidence_id"]}),
+                ("observe_ci", "_observe_upstream_review")):
+            case engine.Applied() as out:
+                _stage(obs, out)
             case engine.Skip(refused):
                 _deferred(entry, refused)
             case engine.Bug(refused):

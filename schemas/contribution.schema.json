@@ -834,11 +834,10 @@
       "required": [
         "policy_id",
         "attempts_used",
-        "no_progress_streak",
-        "clusters",
-        "planning_attempts",
-        "spent_estimate_usd_cents",
-        "reruns"
+        "failed_tasks",
+        "reruns",
+        "github_failures",
+        "spent_estimate_usd_cents"
       ],
       "properties": {
         "policy_id": {
@@ -848,42 +847,7 @@
           "type": "integer",
           "minimum": 0
         },
-        "no_progress_streak": {
-          "type": "integer",
-          "minimum": 0
-        },
-        "clusters": {
-          "type": "object",
-          "additionalProperties": {
-            "type": "integer",
-            "minimum": 0
-          }
-        },
-        "planning_attempts": {
-          "type": "integer",
-          "minimum": 0
-        },
-        "fork_provisioning": {
-          "type": "integer",
-          "minimum": 0
-        },
-        "source_unavailable": {
-          "type": "integer",
-          "minimum": 0
-        },
-        "source_unavailable_since": {
-          "type": "string",
-          "format": "date-time"
-        },
-        "source_unavailable_at": {
-          "type": "string",
-          "format": "date-time"
-        },
-        "source_unavailable_repository": {
-          "type": "integer",
-          "minimum": 0
-        },
-        "spent_estimate_usd_cents": {
+        "failed_tasks": {
           "type": "integer",
           "minimum": 0
         },
@@ -892,8 +856,7 @@
           "additionalProperties": false,
           "required": [
             "head_sha",
-            "flaky",
-            "interrupted"
+            "count"
           ],
           "properties": {
             "head_sha": {
@@ -903,18 +866,60 @@
               ],
               "pattern": "^[0-9a-f]{40}$"
             },
-            "flaky": {
-              "type": "integer",
-              "minimum": 0
-            },
-            "interrupted": {
+            "count": {
               "type": "integer",
               "minimum": 0
             }
           }
         },
-        "github_calls": {
-          "description": "The passes of the controller in which a GitHub call of an effect it makes itself failed, since the effect was last confirmed or a resume started the count again.",
+        "github_failures": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "count",
+            "since",
+            "at",
+            "reads",
+            "repository"
+          ],
+          "properties": {
+            "count": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "since": {
+              "anyOf": [
+                {
+                  "type": "null"
+                },
+                {
+                  "type": "string",
+                  "format": "date-time"
+                }
+              ]
+            },
+            "at": {
+              "anyOf": [
+                {
+                  "type": "null"
+                },
+                {
+                  "type": "string",
+                  "format": "date-time"
+                }
+              ]
+            },
+            "reads": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "repository": {
+              "type": "integer",
+              "minimum": 0
+            }
+          }
+        },
+        "spent_estimate_usd_cents": {
           "type": "integer",
           "minimum": 0
         }
@@ -960,15 +965,9 @@
             "counter": {
               "enum": [
                 "task_total",
-                "task_recovery",
-                "planning_attempts",
-                "repair_attempts_cluster",
-                "no_progress",
-                "flaky_reruns",
-                "interrupted_reruns",
-                "source_reads",
-                "github_calls",
-                "fork_provisioning",
+                "failed_tasks",
+                "test_reruns",
+                "github_failures",
                 null
               ]
             }

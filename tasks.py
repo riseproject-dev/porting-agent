@@ -133,8 +133,8 @@ def launch(request: dict) -> dict:
 def task_key(contribution_id: str, generation: int, revision: int, task: str,
              reruns: int = 0) -> str:
     """The task id of one allocation: the contribution, the generation, the
-    revision, the flaky CI reruns requested for the head so far
-    (``budget.reruns.flaky``, from the first one on), and the task. A task
+    revision, the CI reruns requested for the head so far
+    (``budget.reruns.count``, from the first one on), and the task. A task
     of another generation or revision is another task, and a task whose run
     ended is never launched again. ``request_ci_rerun`` keeps the revision, so the rerun
     count tells apart the repair task requested after a rerun from the task

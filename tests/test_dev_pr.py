@@ -497,10 +497,10 @@ def failed(rec):
 
 
 def exhausted(rec=None):
-    """Failed calls until `github_calls` is spent: the record in the human
+    """Failed calls until `github_failures` is spent: the record in the human
     wait."""
     rec = rec or published()
-    for _ in range(lifecycle.budget_limit("github_calls", OPEN)):
+    for _ in range(lifecycle.budget_limit("github_failures", OPEN)):
         _res, rec, events = run(rec, failed(rec))
     return rec, events
 
@@ -543,7 +543,7 @@ class TestDevelopmentPRRows(unittest.TestCase):
         self.assertIn("ambiguous or unrelated", outcome["reason"])
         _res, current, events = run(rec, outcome)
         self.assertEqual(events, [])
-        self.assertEqual((current["fork"]["pr_number"], current["budget"]["github_calls"],
+        self.assertEqual((current["fork"]["pr_number"], current["budget"]["github_failures"]["count"],
                           engine.state_key(current)), (None, 1, "development.fix_needed"))
 
     def test_nothing_is_opened_or_folded_while_paused(self):
@@ -555,13 +555,13 @@ class TestDevelopmentPRRows(unittest.TestCase):
 
     def test_spent_calls_wait_for_a_human(self):
         rec, events = exhausted()
-        self.assertEqual([e["kind"] for e in events], ["exhaust_development_pr_launches"])
+        self.assertEqual([e["kind"] for e in events], ["exhaust_github_failures"])
         self.assertEqual(engine.state_key(rec), "development.waiting_human")
         self.assertEqual((rec["pending_human_action"]["kind"],
                           rec["pending_human_action"]["counter"]),
-                         (lifecycle.DEVELOPMENT_PR_NOT_OPENED, "github_calls"))
-        self.assertEqual(events[0]["details"]["github_calls"],
-                         lifecycle.budget_limit("github_calls", OPEN))
+                         (lifecycle.DEVELOPMENT_PR_NOT_OPENED, "github_failures"))
+        self.assertEqual(events[0]["details"]["github_failures"],
+                         lifecycle.budget_limit("github_failures", OPEN))
         self.assertIsNone(rec["fork"]["pr_number"])
         # Nothing is opened from the wait.
         self.assertIsNone(effects.due(rec, OPEN, T0))
@@ -583,8 +583,8 @@ class TestDevelopmentPRRows(unittest.TestCase):
         self.assertEqual(out.event["kind"], "resume_development")
         self.assertEqual(engine.state_key(out.record), "development.fix_needed")
         self.assertEqual(out.record["revision"], rec["revision"] + 1)
-        self.assertEqual(out.restarted["counter"], "github_calls")
-        self.assertEqual(out.record["budget"].get("github_calls", 0), 0)
+        self.assertEqual(out.restarted["counter"], "github_failures")
+        self.assertEqual(out.record["budget"]["github_failures"]["count"], 0)
         # The next pass opens the PR again, and adopts one an unclear call
         # left.
         self.assertEqual(effects.due(out.record, OPEN, T0), effects.DEVELOPMENT_PR)

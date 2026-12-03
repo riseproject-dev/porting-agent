@@ -183,10 +183,11 @@ class TestRestartGeneration(unittest.TestCase):
             processed_pr_conversation_comment_ids=[23],
             pending_feedback_evidence_ids=["review-old"],
             last_ci_evidence_id="ci-old",
-            budget={"policy_id": "test", "attempts_used": 3, "no_progress_streak": 2,
-                    "clusters": {"x": 2}, "spent_estimate_usd_cents": 99,
-                    "planning_attempts": 0,
-                    "reruns": {"head_sha": None, "flaky": 0, "interrupted": 0}})
+            budget={"policy_id": "test", "attempts_used": 3, "failed_tasks": 2,
+                    "spent_estimate_usd_cents": 99,
+                    "reruns": {"head_sha": None, "count": 1},
+                    "github_failures": {"count": 2, "since": NOW, "at": NOW, "reads": 2,
+                                        "repository": 0}})
         rec.update(over)
         return rec
 
@@ -206,7 +207,8 @@ class TestRestartGeneration(unittest.TestCase):
         self.assertEqual(restarted["processed_results"], [11, 12])
         self.assertEqual(restarted["processed_review_comment_ids"], [])
         self.assertEqual(restarted["pending_feedback_evidence_ids"], [])
-        self.assertEqual(restarted["budget"]["attempts_used"], 0)
+        # A new generation starts every counter again.
+        self.assertEqual(restarted["budget"], lifecycle.fresh_budget("test"))
         self.assertEqual(out.event["kind"], "restart_generation")
         self.assertTrue(out.event["revision_bumped"])
         self.assertNotIn("admission_override", out.event["details"])
@@ -359,7 +361,7 @@ class TestHandoff(unittest.TestCase):
         # The rows of the step of the package.
         self.assertEqual(sorted(e.verb for e in lifecycle.state_edges(state)
                                 if lifecycle.step_guard(e.transition) == lifecycle.PACKAGE_DUE),
-                         ["confirm_submission_package", "exhaust_comment_retries"])
+                         ["confirm_submission_package"])
         # One row returns the submission, from whichever step after the
         # rewrite finds the cause.
         t = lifecycle.find_edge(state, "return_for_repair").transition
