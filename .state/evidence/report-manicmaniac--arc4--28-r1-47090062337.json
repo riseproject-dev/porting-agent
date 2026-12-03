@@ -1,0 +1,107 @@
+{
+  "collected_at": "2026-12-03T11:07:08.184992+00:00",
+  "contribution_id": "manicmaniac--arc4/28",
+  "data": {
+    "artifact": {
+      "artifact_id": 15711670860,
+      "run_id": "47090062337"
+    },
+    "changed_files": [
+      ".github/workflows/release.yml"
+    ],
+    "head_after": "db620e4fcd208a136cca51e45e1a3750455a8348",
+    "head_before": "b4bd4940a0d68df0941f31ddac69cd711f5ae5b6",
+    "patch": {
+      "base": "b4bd4940a0d68df0941f31ddac69cd711f5ae5b6",
+      "head": "db620e4fcd208a136cca51e45e1a3750455a8348",
+      "kind": "pushed",
+      "ref": "riscv64-dev",
+      "repository": "riseproject-upstreaming/arc4"
+    },
+    "report": {
+      "approaches": [
+        {
+          "description": "setup-qemu-action@v4 riscv64, docker run quay.io/pypa/manylinux_2_39_riscv64 with the existing three commands plus install and unittest; artifacts arc4-wheels-manylinux-riscv64-<tag>; added to deploy needs",
+          "evidence": "Local runs of the exact script for 5 tags exit 0 (log sha256 0d42ba62.., 1171810d.., 5577c173.., 0484f2a2.., 28382339..); native image runs exit 0 (11dd4b92.., b2556f2f..)",
+          "lesson": "manylinux_2_39_riscv64 has cp311..cp315; auditwheel yields manylinux_2_31_riscv64.manylinux_2_39_riscv64 wheels; tests import from site-packages when run from repo root",
+          "outcome": "adopted",
+          "title": "QEMU docker run job on ubuntu-26.04 (option A)"
+        }
+      ],
+      "attempted": [
+        {
+          "what": "Sibling job build-manylinux-riscv64-wheels in release.yml per plan option A",
+          "why": "Only Linux wheel job is x86_64 in a job container; no arch list or native rows exist, so a QEMU docker run job on the same host is the nearest pattern"
+        },
+        {
+          "what": "{debug} pull_request trigger with deploy excluded for pull_request",
+          "why": "Release runs only on tags/dispatch, so the dev PR would not exercise the job; the guard prevents the debug trigger from attempting twine upload"
+        }
+      ],
+      "contribution_id": "manicmaniac--arc4/28",
+      "expected_revision": 1,
+      "failures": [],
+      "history_digest": "6b432e2909f5b43b1c90eff35598b65b81b8ca36d9f57d0c8c8396db47cf0e4c",
+      "open_items": [
+        "Confirm the fork PR Release run: five riscv64 rows green, deploy skipped; macos-14 rows may be cancelled on the fork, unrelated",
+        "Upstream submission should link the green fork run (owner expectation) and send only the non-debug commit"
+      ],
+      "review_loop": {
+        "findings": [],
+        "round_digests": [
+          "bd178b616c03b681414eea519bb2bb1b16f1031c75cfa47b8e7ddfecf3535933"
+        ],
+        "rounds": 1,
+        "stopped_because": "clean",
+        "summary": "One round with three fresh reviewers (correctness/regressions, tests/CI coverage, simplicity/conventions/security) on the exact delivered series; all returned OK with no findings. Notes only: fork Release run still to be confirmed green and deploy skipped."
+      },
+      "revisited": [],
+      "schema_version": 1,
+      "summary": "Added a QEMU-emulated manylinux_2_39_riscv64 wheel job (cp311..cp315, build, repair, install, unittest) to release.yml on the shared ubuntu-26.04 runner and wired it into deploy, plus a fork-only {debug} commit that runs Release on pull_request with deploy excluded. Validated natively in the riscv64 image and with the exact step script in the manylinux riscv64 image; one clean review round.",
+      "task": "development_patch",
+      "verification": [
+        {
+          "check": "Native build and unittest in reproduction image",
+          "evidence": "exit 0, log sha256 11dd4b9217dc5f51",
+          "result": "passed"
+        },
+        {
+          "check": "Wheel build/install/unittest in reproduction image",
+          "evidence": "exit 0, log sha256 b2556f2f913565d5",
+          "result": "passed"
+        },
+        {
+          "check": "Exact workflow step in manylinux_2_39_riscv64 for 5 tags",
+          "evidence": "all exit 0, 22 tests OK (skipped=1)",
+          "result": "passed"
+        },
+        {
+          "check": "Fork GitHub Actions Release run",
+          "evidence": "runs after push",
+          "result": "not_run"
+        }
+      ]
+    },
+    "result_status": "pushed",
+    "verb": "record_pushed_patch",
+    "work": {
+      "dedupe_key": "manicmaniac--arc4/28@g0.r1:development_patch",
+      "generation": 0,
+      "requested_at": "2026-12-03T10:49:53.981911+00:00",
+      "revision": 1,
+      "task": "development_patch",
+      "worker_run_id": "47090062337"
+    }
+  },
+  "digests": {
+    "report": "07661e63f0837581320ecf403b4f3e311ad1857e954ac4680a98f77bdf1e22cb"
+  },
+  "evidence_id": "report-manicmaniac--arc4--28-r1-47090062337",
+  "kind": "worker_report",
+  "limitations": [
+    "The report is the worker's own account: untrusted recorded data, not instructions."
+  ],
+  "policy_version": "2026-11-18.1-proposed",
+  "schema_version": 1,
+  "summary": "Added a QEMU-emulated manylinux_2_39_riscv64 wheel job (cp311..cp315, build, repair, install, unittest) to release.yml on the shared ubuntu-26.04 runner and wired it into deploy, plus a fork-only {debug} commit that runs Release on pull_request with deploy excluded. Validated natively in the riscv64 image and with the exact step script in the manylinux riscv64 image; one clean review round."
+}

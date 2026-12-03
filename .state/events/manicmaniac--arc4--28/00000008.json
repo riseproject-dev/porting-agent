@@ -1,0 +1,28 @@
+{
+  "at": "2026-12-03T11:07:08.184992+00:00",
+  "cause": {
+    "id": "branch:db620e4fcd20",
+    "type": "observation"
+  },
+  "contribution_id": "manicmaniac--arc4/28",
+  "details": {
+    "from_state": "development.waiting_ci",
+    "head": "db620e4fcd208a136cca51e45e1a3750455a8348",
+    "to_state": "development.waiting_ci",
+    "verb": "record_head_change"
+  },
+  "from": {
+    "revision": 1
+  },
+  "kind": "record_head_change",
+  "revision_bumped": true,
+  "run": {
+    "attempt": 1,
+    "id": 47092388432
+  },
+  "schema_version": 1,
+  "sequence": 8,
+  "to": {
+    "revision": 2
+  }
+}
