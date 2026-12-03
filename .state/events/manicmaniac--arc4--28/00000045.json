@@ -1,0 +1,31 @@
+{
+  "at": "2026-12-03T20:07:15.702675+00:00",
+  "cause": {
+    "id": "ci-1481983731-47190064560-2",
+    "type": "observation"
+  },
+  "contribution_id": "manicmaniac--arc4/28",
+  "details": {
+    "from_state": "development.waiting_ci",
+    "head": "39944a1c962baa1ddcced1c0a2c90fe784508a06",
+    "revision": 18,
+    "to_state": "handoff.awaiting_submission",
+    "verb": "nominate_for_handoff"
+  },
+  "from": {
+    "activity": "waiting_ci",
+    "phase": "development"
+  },
+  "kind": "nominate_for_handoff",
+  "revision_bumped": false,
+  "run": {
+    "attempt": 1,
+    "id": 47192057716
+  },
+  "schema_version": 1,
+  "sequence": 45,
+  "to": {
+    "activity": "awaiting_submission",
+    "phase": "handoff"
+  }
+}
