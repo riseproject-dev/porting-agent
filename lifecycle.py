@@ -700,7 +700,8 @@ _FLAG_FIELDS = ("paused", "paused_at", "paused_reason", "paused_by", "paused_at_
 PAUSED_FOR_ERROR = "paused by the controller after a processing error"
 # A task whose run failed before its agent ran, for a step of the pipeline
 # that does not depend on the contribution (a gateway that did not start, a
-# failed activation), or that no runner ever picked up, failed for the
+# failed activation), whose agent was answered no request by the model
+# provider (it ran no turn), or that no runner ever picked up, failed for the
 # pipeline, not for the task: it spends none of the budgets of the task. It is
 # held until the pipeline code changes, a human launches the controller, or
 # the backoff of a free relaunch passes (30 minutes, 2 hours, 8 hours, at one

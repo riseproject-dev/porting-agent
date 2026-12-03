@@ -7,11 +7,13 @@ a failure of the task (worker run 45397386038 of sample-dev--widget/3 failed at
 from __future__ import annotations
 
 import copy
+import io
 import json
 import re
 import subprocess
 import tempfile
 import unittest
+import zipfile
 from pathlib import Path
 from unittest import mock
 
@@ -29,6 +31,22 @@ WORKFLOWS = ROOT / ".github" / "workflows"
 def live():
     data = json.loads((FIXTURE / "worker-run-45397386038.json").read_text())
     return data["run"], data["jobs"]
+
+
+REFUSED = {"items": [{
+    "type": "report_incomplete", "reason": "infrastructure_error", "output_id": "so_1",
+    "details": "All 1 Pi provider requests failed before safe outputs were emitted. Last "
+               "provider failure: HTTP 400; message=\"credit balance is too low\"."}],
+    "errors": []}
+
+
+def output_zip(output) -> bytes:
+    """The artifact of a run that holds ``output`` as its agent output."""
+    data = io.BytesIO()
+    with zipfile.ZipFile(data, "w") as archive:
+        archive.writestr(pipeline_failure.OUTPUT_FILE, json.dumps(output))
+        archive.writestr("agent_execution_exit_code.txt", "1")
+    return data.getvalue()
 
 
 def fail_step(jobs, job, step, conclusion="failure"):
@@ -293,6 +311,18 @@ class TestVersion(unittest.TestCase):
             collect.pipeline_version_at(api, "not a commit")
 
 
+def agent_failed():
+    """The live run with its agent step as the only failed step."""
+    run, jobs = live()
+    jobs = copy.deepcopy(jobs)
+    for step in next(j for j in jobs if j["name"] == "agent")["steps"]:
+        if step["name"] == pipeline_failure.AGENT_STEP:
+            step["conclusion"] = "failure"
+        elif step["conclusion"] == "failure":
+            step["conclusion"] = "success"
+    return run, jobs
+
+
 class TestRunRead(unittest.TestCase):
     def test_the_live_run_is_read_from_its_run_and_its_jobs(self):
         run, jobs = live()
@@ -322,6 +352,59 @@ class TestRunRead(unittest.TestCase):
             collect.agent_run_failure(api, "1")
         with self.assertRaises(collect.CollectError):
             collect.agent_run_failure(api, "12; rm")
+
+    def test_a_run_the_model_provider_refused_is_the_pipelines(self):
+        """The agent step failed and the harness reported, as the only item
+        of the agent output, that no provider request was answered: the
+        output is read from the artifact of the run."""
+        run, jobs = agent_failed()
+        api = mock.Mock()
+        api.get.return_value = run
+        api.paginate.side_effect = lambda path, **_: (
+            [{"id": 9, "name": pipeline_failure.OUTPUT_ARTIFACT, "expired": False},
+             {"id": 8, "name": "agent", "expired": False}] if "/artifacts" in path else jobs)
+        api.get_bytes.return_value = output_zip(REFUSED)
+        found = collect.agent_run_failure(api, "45397386038")
+        self.assertEqual(found, {"pipeline": True, "job": "agent",
+                                 "step": pipeline_failure.PROVIDER_STEP,
+                                 "head_sha": run["head_sha"], "ended_at": run["updated_at"]})
+        self.assertIn("/actions/artifacts/9/zip", api.get_bytes.call_args.args[0])
+        # Any other output is the agent's own, and so is a run without one.
+        for output in ({"items": []}, {"items": REFUSED["items"] * 2},
+                       {"items": [dict(REFUSED["items"][0], reason="other")]},
+                       {"items": [dict(REFUSED["items"][0], details="I could not finish.")]},
+                       {"items": [dict(REFUSED["items"][0], type="noop")]}, [], "x"):
+            api.get_bytes.return_value = output_zip(output)
+            self.assertIsNone(collect.agent_run_failure(api, "45397386038"), output)
+        api.get_bytes.return_value = b"not a zip"
+        self.assertIsNone(collect.agent_run_failure(api, "45397386038"))
+        api.paginate.side_effect = lambda path, **_: [] if "/artifacts" in path else jobs
+        self.assertIsNone(collect.agent_run_failure(api, "45397386038"))
+        # A failed read of the artifact decides nothing this tick.
+        api.paginate.side_effect = lambda path, **_: (
+            [{"id": 9, "name": pipeline_failure.OUTPUT_ARTIFACT}] if "/artifacts" in path else jobs)
+        api.get_bytes.side_effect = collect.CollectError("down", status=502)
+        with self.assertRaises(collect.CollectError):
+            collect.agent_run_failure(api, "45397386038")
+
+    def test_the_output_is_not_read_for_a_run_that_failed_elsewhere(self):
+        run, jobs = live()
+        api = mock.Mock()
+        api.get.return_value = run
+        api.paginate.return_value = fail_step(
+            jobs, "agent", "Check out the contribution fork at the expected head (read-only)")
+        self.assertIsNone(collect.agent_run_failure(api, "45397386038"))
+        api.get_bytes.assert_not_called()
+
+    def test_a_held_provider_failure_names_the_provider(self):
+        reading = {"pipeline": True, "run_id": "7", "job": "agent", "version": "v1",
+                   "step": pipeline_failure.PROVIDER_STEP,
+                   "ended_at": "2026-11-24T13:00:00+00:00", "count": 1}
+        now = reconcile._utc("2026-11-24T13:05:00+00:00")
+        gate = reconcile._pipeline_gate(reading, {}, "v1", False, now)
+        self.assertIn("held: task run 7 failed with no request answered by the model provider",
+                      gate["entry"]["decision"])
+        self.assertIn("free relaunch 1 of 3", gate["entry"]["decision"])
 
     def test_the_readings_of_a_tick(self):
         """The completed run of a launched task is read: its Result and, when

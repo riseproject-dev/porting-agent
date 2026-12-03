@@ -379,7 +379,10 @@ def _pipeline_gate(reading: dict | None, aw: dict, pipeline: str | None, manual:
         return None
     where = f"{reading.get('job')}/{reading.get('step')}"
     version = reading.get("version")
-    text = (f"{kind} run {reading.get('run_id')} failed before its agent ({where}), a failure of "
+    how = f"failed before its agent ({where})"
+    if reading.get("step") == pipeline_failure.PROVIDER_STEP:
+        how = "failed with no request answered by the model provider"
+    text = (f"{kind} run {reading.get('run_id')} {how}, a failure of "
             f"the pipeline at version {str(version)[:12]}")
     details = _pipeline_details(reading)
     # A release is counted from the time the failed run ended.
@@ -537,7 +540,8 @@ def task_run_readings(api: collect.Api, contributions: dict[str, dict], runs: li
     ``outside the run inventory``), and ``processed`` the runs whose artifact
     an earlier tick folded. ``failure`` is the reading of
     ``collect.agent_run_failure`` when the run failed before its agent for a
-    failure of the pipeline, or never started a job: ``{"run_id",
+    failure of the pipeline, failed with no request answered by the model
+    provider, or never started a job: ``{"run_id",
     "pipeline", "job", "step", "version", "ended_at", "count"}``, where
     ``version`` is the pipeline code of the commit the run ran; ``None``
     otherwise. A failed read of one run is printed and leaves its task

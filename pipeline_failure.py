@@ -1,7 +1,8 @@
 # SPDX-FileCopyrightText: 2026 The RISE Project
 # SPDX-License-Identifier: MIT
 """A run of an agent workflow that failed before its agent ran, for a step
-of the pipeline, or that no runner ever picked up.
+of the pipeline, whose agent was answered no request by the model provider,
+or that no runner ever picked up.
 
 The worker and planner runs prepare their agent in
 steps that do not depend on the contribution (the gateway, the runner, the
@@ -15,6 +16,12 @@ a runner or has waited for one for long, is a failure of the pipeline too
 (``QUEUE_JOB``): the task is not charged for the time GitHub kept it in the
 queue of runners.
 
+A run whose agent step failed while the model provider answered none of its
+requests (an exhausted credit balance, a refused key, an outage) is a failure
+of the pipeline as well (``PROVIDER_STEP``): the agent never ran a turn, so
+the run says nothing about the task. The harness of the agent reports it as
+the only item of the agent output (``provider_refusal``).
+
 ``classify`` is pure: it reads the run and its jobs as the REST API returns
 them. ``tree_version`` is the version of the pipeline code, the one
 ``reconcile.pipeline_version`` reads from a checkout and
@@ -23,6 +30,7 @@ them. ``tree_version`` is the version of the pipeline code, the one
 from __future__ import annotations
 
 import hashlib
+import re
 from typing import Iterable
 
 # The step that runs the agent, once in each of the two lock files.
@@ -37,6 +45,17 @@ QUEUE_JOB = "queue"
 CANCELLED_QUEUED_STEP = "cancelled before any job started"
 WAITING_STEP = "no job started: waiting for a runner"
 ENDED_QUEUED_STEP = "ended with no job started"
+# The step of a failure of the model provider: the agent step failed and the
+# harness reported that the provider answered no request. The agent output of
+# a run is in the artifact ``OUTPUT_ARTIFACT``, in the file ``OUTPUT_FILE``.
+PROVIDER_STEP = "Execute Pi CLI: the model provider answered no request"
+OUTPUT_ARTIFACT = "agent-output-fallback"
+OUTPUT_FILE = "agent_output.json"
+MAX_OUTPUT_BYTES = 1024 * 1024
+# What the harness writes, as the only item of the agent output, when every
+# request to the provider failed before the agent emitted anything.
+_PROVIDER_REFUSAL = re.compile(
+    r"All [1-9][0-9]* Pi provider requests failed before safe outputs were emitted\.")
 # The conclusions of a run that did not end badly, whatever its jobs did.
 NOT_ENDED_BADLY = frozenset({"success", "skipped", "neutral"})
 
@@ -159,3 +178,43 @@ def classify(run: dict, jobs: list[dict]) -> dict | None:
         return {"pipeline": True, "job": name, "step": str(failed.get("name")),
                 "head_sha": run.get("head_sha"), "ended_at": run.get("updated_at")}
     return None
+
+
+def agent_step_failed(run: dict, jobs: list[dict]) -> bool:
+    """Whether ``run`` concluded ``failure`` with its ``agent`` job failed in
+    ``AGENT_STEP`` and in no step before it: the agent was started."""
+    if not isinstance(run, dict) or run.get("status") != "completed" \
+            or run.get("conclusion") != "failure":
+        return False
+    job = next((j for j in jobs or [] if isinstance(j, dict) and j.get("name") == AGENT_JOB), None)
+    if job is None or job.get("conclusion") != "failure":
+        return False
+    failed = next((s for s in job.get("steps") or []
+                   if isinstance(s, dict) and s.get("conclusion") == "failure"), None)
+    return failed is not None and failed.get("name") == AGENT_STEP
+
+
+def provider_refusal(output: object) -> bool:
+    """Whether ``output``, the agent output of a run (``OUTPUT_FILE``), says
+    that the model provider answered no request: its only item is the
+    ``report_incomplete`` of the harness, an ``infrastructure_error`` whose
+    details start with the sentence of ``_PROVIDER_REFUSAL``. An output with
+    any other item, or with another report, is the agent's own."""
+    items = output.get("items") if isinstance(output, dict) else None
+    if not isinstance(items, list) or len(items) != 1 or not isinstance(items[0], dict):
+        return False
+    item = items[0]
+    return item.get("type") == "report_incomplete" \
+        and item.get("reason") == "infrastructure_error" \
+        and isinstance(item.get("details"), str) \
+        and _PROVIDER_REFUSAL.match(item["details"]) is not None
+
+
+def classify_provider(run: dict, jobs: list[dict], output: object) -> dict | None:
+    """The failure of the pipeline of a run whose agent step failed
+    (``agent_step_failed``) while the provider answered no request
+    (``provider_refusal`` of its agent ``output``), else ``None``."""
+    if not agent_step_failed(run, jobs) or not provider_refusal(output):
+        return None
+    return {"pipeline": True, "job": AGENT_JOB, "step": PROVIDER_STEP,
+            "head_sha": run.get("head_sha"), "ended_at": run.get("updated_at")}

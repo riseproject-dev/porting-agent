@@ -14,6 +14,7 @@ cache that is always revalidated (see ``http_cache_path``).
 from __future__ import annotations
 
 import http.client
+import io
 import json
 import os
 import re
@@ -21,6 +22,7 @@ import sqlite3
 import time
 import urllib.parse
 import urllib.request
+import zipfile
 from dataclasses import dataclass, field
 from datetime import datetime, timedelta, timezone
 from pathlib import Path
@@ -1184,7 +1186,9 @@ def worker_run_result(api: Api, run_id: str) -> dict:
 def agent_run_failure(api: Api, run_id: str, *, unstarted_since: str | None = None
                       ) -> dict | None:
     """Whether the agent workflow run ``run_id`` failed before its agent ran
-    for a step of the pipeline, or never started a job
+    for a step of the pipeline, failed in its agent step while the model
+    provider answered no request (``pipeline_failure.classify_provider`` of
+    ``agent_output``), or never started a job
     (``pipeline_failure.classify``): ``{"pipeline": True, "job", "step",
     "head_sha"}``, else ``None``. A run that has not failed, or that GitHub
     no longer has (HTTP 404), is ``None``; any other failed read raises
@@ -1214,7 +1218,39 @@ def agent_run_failure(api: Api, run_id: str, *, unstarted_since: str | None = No
                         "?per_page=100", key="jobs", max_pages=2)
     if run.get("status") != "completed":
         return pipeline_failure.classify_unstarted(run, jobs, unstarted_since)
-    return pipeline_failure.classify(run, jobs)
+    found = pipeline_failure.classify(run, jobs)
+    if found is None and pipeline_failure.agent_step_failed(run, jobs):
+        # The agent was started and failed: the pipeline's only when the
+        # model provider answered none of its requests.
+        found = pipeline_failure.classify_provider(run, jobs, agent_output(api, run_id))
+    return found
+
+
+def agent_output(api: Api, run_id: str) -> Any:
+    """The agent output of the run ``run_id`` of the control repository
+    (``pipeline_failure.OUTPUT_FILE`` of its unexpired artifact
+    ``pipeline_failure.OUTPUT_ARTIFACT``), parsed, or ``None`` when the run
+    has no such artifact or the file is absent, too large or not JSON. A
+    failed read of the artifact raises ``CollectError``."""
+    import pipeline_failure
+    artifacts = api.paginate(f"/repos/{CONTROL_REPO}/actions/runs/{run_id}/artifacts?per_page=100",
+                             key="artifacts", max_pages=2)
+    ids = [a.get("id") for a in artifacts
+           if isinstance(a, dict) and a.get("name") == pipeline_failure.OUTPUT_ARTIFACT
+           and not a.get("expired")]
+    if len(ids) != 1 or not isinstance(ids[0], int) or isinstance(ids[0], bool) or ids[0] < 1:
+        return None
+    raw = api.get_bytes(f"/repos/{CONTROL_REPO}/actions/artifacts/{ids[0]}/zip",
+                        max_bytes=4 * pipeline_failure.MAX_OUTPUT_BYTES)
+    try:
+        with zipfile.ZipFile(io.BytesIO(raw)) as archive:
+            members = [m for m in archive.infolist() if not m.is_dir()
+                       and m.filename.rsplit("/", 1)[-1] == pipeline_failure.OUTPUT_FILE]
+            if len(members) != 1 or members[0].file_size > pipeline_failure.MAX_OUTPUT_BYTES:
+                return None
+            return json.loads(archive.read(members[0]))
+    except (zipfile.BadZipFile, OSError, ValueError):
+        return None
 
 
 _TREE_VERSIONS: dict[str, str | None] = {}
