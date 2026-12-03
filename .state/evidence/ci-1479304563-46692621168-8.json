@@ -1,0 +1,1634 @@
+{
+  "ci": {
+    "artifacts": [],
+    "base_sha": "8016f32f8eb3a1f81dfd30f12cb547b1a6ec0d8a",
+    "event": "pull_request",
+    "expected_wheels": [],
+    "head_sha": "2dc65f4a8bf102ade4d9aa43161a53b16f58c22e",
+    "jobs": [
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 144313215831,
+        "name": "macos x86_64 abi3 (GIL 3.10+)",
+        "runner_labels": [
+          "macos-15-intel"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 144313215976,
+        "name": "macos aarch64 abi3 (GIL 3.10+)",
+        "runner_labels": [
+          "macos-latest"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 144313216152,
+        "name": "windows x64 abi3 (GIL 3.10+)",
+        "runner_labels": [
+          "windows-latest"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 144313217039,
+        "name": "linux x86 abi3t (3.15+, GIL and free-threaded)",
+        "runner_labels": [
+          "ubuntu-24.04"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 144313217062,
+        "name": "linux x86 abi3 (GIL 3.10+)",
+        "runner_labels": [
+          "ubuntu-24.04"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 144313217177,
+        "name": "linux x86_64 abi3 (GIL 3.10+)",
+        "runner_labels": [
+          "ubuntu-26.04"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 144313217190,
+        "name": "musllinux x86_64 abi3t (3.15+, GIL and free-threaded)",
+        "runner_labels": [
+          "ubuntu-26.04"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 144313217429,
+        "name": "macos aarch64 cp314t (free-threaded 3.14)",
+        "runner_labels": [
+          "macos-latest"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 144313217615,
+        "name": "windows x86 abi3t (3.15+, GIL and free-threaded)",
+        "runner_labels": [
+          "windows-latest"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 144313217633,
+        "name": "macos x86_64 cp314t (free-threaded 3.14)",
+        "runner_labels": [
+          "macos-15-intel"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 144313217691,
+        "name": "macos aarch64 abi3t (3.15+, GIL and free-threaded)",
+        "runner_labels": [
+          "macos-latest"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 144313217764,
+        "name": "musllinux x86 cp314t (free-threaded 3.14)",
+        "runner_labels": [
+          "ubuntu-26.04"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 144313217776,
+        "name": "linux x86_64 cp314t (free-threaded 3.14)",
+        "runner_labels": [
+          "ubuntu-26.04"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 144313217945,
+        "name": "windows aarch64 abi3 (GIL 3.10+)",
+        "runner_labels": [
+          "windows-11-arm"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 144313218329,
+        "name": "musllinux x86 abi3t (3.15+, GIL and free-threaded)",
+        "runner_labels": [
+          "ubuntu-26.04"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 144313218585,
+        "name": "musllinux aarch64 abi3 (GIL 3.10+)",
+        "runner_labels": [
+          "ubuntu-26.04"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 144313218610,
+        "name": "linux x86 pypy3.11",
+        "runner_labels": [
+          "ubuntu-24.04"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 144313218686,
+        "name": "musllinux x86 pypy3.11",
+        "runner_labels": [
+          "ubuntu-26.04"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 144313218696,
+        "name": "windows aarch64 abi3t (3.15+, GIL and free-threaded)",
+        "runner_labels": [
+          "windows-11-arm"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 144313218784,
+        "name": "windows x86 cp314t (free-threaded 3.14)",
+        "runner_labels": [
+          "windows-latest"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 144313218798,
+        "name": "linux aarch64 pypy3.11",
+        "runner_labels": [
+          "ubuntu-26.04"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 144313218832,
+        "name": "linux aarch64 cp314t (free-threaded 3.14)",
+        "runner_labels": [
+          "ubuntu-26.04"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 144313218912,
+        "name": "linux aarch64 abi3 (GIL 3.10+)",
+        "runner_labels": [
+          "ubuntu-26.04"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 144313218947,
+        "name": "musllinux aarch64 pypy3.11",
+        "runner_labels": [
+          "ubuntu-26.04"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 144313218962,
+        "name": "windows aarch64 cp314t (free-threaded 3.14)",
+        "runner_labels": [
+          "windows-11-arm"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 144313218971,
+        "name": "linux aarch64 abi3t (3.15+, GIL and free-threaded)",
+        "runner_labels": [
+          "ubuntu-26.04"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 144313219034,
+        "name": "musllinux aarch64 cp314t (free-threaded 3.14)",
+        "runner_labels": [
+          "ubuntu-26.04"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 144313219137,
+        "name": "musllinux armv7 abi3 (GIL 3.10+)",
+        "runner_labels": [
+          "ubuntu-26.04"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 144313219230,
+        "name": "linux armv7 cp314t (free-threaded 3.14)",
+        "runner_labels": [
+          "ubuntu-26.04"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 144313219241,
+        "name": "linux x86 cp314t (free-threaded 3.14)",
+        "runner_labels": [
+          "ubuntu-24.04"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 144313219272,
+        "name": "linux armv7 abi3 (GIL 3.10+)",
+        "runner_labels": [
+          "ubuntu-26.04"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 144313219329,
+        "name": "musllinux armv7 cp314t (free-threaded 3.14)",
+        "runner_labels": [
+          "ubuntu-26.04"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 144313219436,
+        "name": "wheel coverage (windows x64 target runtimes)",
+        "runner_labels": [
+          "windows-latest"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 144313219500,
+        "name": "linux s390x abi3 (GIL 3.10+)",
+        "runner_labels": [
+          "ubuntu-26.04"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 144313219606,
+        "name": "musllinux aarch64 abi3t (3.15+, GIL and free-threaded)",
+        "runner_labels": [
+          "ubuntu-26.04"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 144313219795,
+        "name": "linux armv7 abi3t (3.15+, GIL and free-threaded)",
+        "runner_labels": [
+          "ubuntu-26.04"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 144313219820,
+        "name": "musllinux armv7 abi3t (3.15+, GIL and free-threaded)",
+        "runner_labels": [
+          "ubuntu-26.04"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 144313219843,
+        "name": "linux s390x pypy3.11",
+        "runner_labels": [
+          "ubuntu-26.04"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 144313219885,
+        "name": "wheel coverage (windows arm64 Python 3.11)",
+        "runner_labels": [
+          "windows-11-arm"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 144313219903,
+        "name": "wheel coverage (windows arm64 Python 3.12)",
+        "runner_labels": [
+          "windows-11-arm"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 144313219985,
+        "name": "linux armv7 pypy3.11",
+        "runner_labels": [
+          "ubuntu-26.04"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 144313220021,
+        "name": "linux s390x cp314t (free-threaded 3.14)",
+        "runner_labels": [
+          "ubuntu-26.04"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 144313220038,
+        "name": "wheel coverage (windows arm64 Python 3.14t)",
+        "runner_labels": [
+          "windows-11-arm"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 144313220112,
+        "name": "wheel coverage (windows arm64 Python 3.13)",
+        "runner_labels": [
+          "windows-11-arm"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 144313220496,
+        "name": "linux ppc64le abi3 (GIL 3.10+)",
+        "runner_labels": [
+          "ubuntu-26.04"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 144313220576,
+        "name": "musllinux armv7 pypy3.11",
+        "runner_labels": [
+          "ubuntu-26.04"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 144313220602,
+        "name": "wheel coverage (windows arm64 Python 3.14)",
+        "runner_labels": [
+          "windows-11-arm"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 144313220629,
+        "name": "wheel coverage (windows arm64 Python 3.15)",
+        "runner_labels": [
+          "windows-11-arm"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 144313220827,
+        "name": "linux s390x abi3t (3.15+, GIL and free-threaded)",
+        "runner_labels": [
+          "ubuntu-26.04"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 144313221289,
+        "name": "linux ppc64le pypy3.11",
+        "runner_labels": [
+          "ubuntu-26.04"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 144313221606,
+        "name": "linux ppc64le abi3t (3.15+, GIL and free-threaded)",
+        "runner_labels": [
+          "ubuntu-26.04"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 144313221806,
+        "name": "wheel coverage (windows arm64 Python 3.15t)",
+        "runner_labels": [
+          "windows-11-arm"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 144313221922,
+        "name": "linux ppc64le cp314t (free-threaded 3.14)",
+        "runner_labels": [
+          "ubuntu-26.04"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 144313222613,
+        "name": "linux x86_64 pypy3.11 (PyPy 8.0)",
+        "runner_labels": [
+          "ubuntu-26.04"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 144313222635,
+        "name": "linux riscv64 abi3 (GIL 3.10+)",
+        "runner_labels": [
+          "ubuntu-26.04"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 144313222955,
+        "name": "linux riscv64 abi3t (3.15+, GIL and free-threaded)",
+        "runner_labels": [
+          "ubuntu-26.04"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 144313223228,
+        "name": "linux aarch64 pypy3.11 (PyPy 8.0)",
+        "runner_labels": [
+          "ubuntu-24.04-arm"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 144313223576,
+        "name": "linux riscv64 cp314t (free-threaded 3.14)",
+        "runner_labels": [
+          "ubuntu-26.04"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 144313223922,
+        "name": "linux riscv64 pypy3.11",
+        "runner_labels": [
+          "ubuntu-26.04"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 144313224066,
+        "name": "linux x86_64 pypy3.12 (PyPy 8.0)",
+        "runner_labels": [
+          "ubuntu-26.04"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 144313224332,
+        "name": "linux x86 pypy3.11 (PyPy 8.0)",
+        "runner_labels": [
+          "ubuntu-24.04"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 144313224939,
+        "name": "linux x86 pypy3.12 (PyPy 8.0)",
+        "runner_labels": [
+          "ubuntu-24.04"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 144313225077,
+        "name": "linux aarch64 pypy3.12 (PyPy 8.0)",
+        "runner_labels": [
+          "ubuntu-26.04-arm"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 144313227079,
+        "name": "wheel coverage (linux x86_64 target runtimes)",
+        "runner_labels": [
+          "ubuntu-latest"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 144313279077,
+        "name": "windows x86 abi3 (GIL 3.10+)",
+        "runner_labels": [
+          "windows-latest"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 144313283900,
+        "name": "android (ubuntu-latest, x86_64-linux-android)",
+        "runner_labels": [
+          "ubuntu-latest"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 144313289517,
+        "name": "linux x86_64 pypy3.11",
+        "runner_labels": [
+          "ubuntu-26.04"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 144313294900,
+        "name": "musllinux x86_64 abi3 (GIL 3.10+)",
+        "runner_labels": [
+          "ubuntu-26.04"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 144313296668,
+        "name": "sdist",
+        "runner_labels": [
+          "ubuntu-latest"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 144313298857,
+        "name": "android (ubuntu-latest, aarch64-linux-android)",
+        "runner_labels": [
+          "ubuntu-latest"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 144313299146,
+        "name": "musllinux x86_64 pypy3.11",
+        "runner_labels": [
+          "ubuntu-26.04"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 144313299434,
+        "name": "windows x64 cp314t (free-threaded 3.14)",
+        "runner_labels": [
+          "windows-latest"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 144313303508,
+        "name": "musllinux x86 abi3 (GIL 3.10+)",
+        "runner_labels": [
+          "ubuntu-26.04"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 144313305148,
+        "name": "windows x64 abi3t (3.15+, GIL and free-threaded)",
+        "runner_labels": [
+          "windows-latest"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 144313313882,
+        "name": "macos x86_64 abi3t (3.15+, GIL and free-threaded)",
+        "runner_labels": [
+          "macos-15-intel"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 144313314854,
+        "name": "linux x86_64 abi3t (3.15+, GIL and free-threaded)",
+        "runner_labels": [
+          "ubuntu-26.04"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 144313323187,
+        "name": "musllinux x86_64 cp314t (free-threaded 3.14)",
+        "runner_labels": [
+          "ubuntu-26.04"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "cancelled",
+        "executed": false,
+        "interrupted": true,
+        "job_id": 144320749924,
+        "name": "wheel coverage (macos arm64 target runtimes)",
+        "runner_labels": [
+          "macos-latest"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "skipped",
+        "executed": false,
+        "job_id": 144331070666,
+        "name": "TestPyPI rehearsal",
+        "runner_labels": [
+          "ubuntu-latest"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "skipped",
+        "executed": false,
+        "job_id": 144331071203,
+        "name": "Release",
+        "runner_labels": [
+          "ubuntu-latest"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 144333247664,
+        "name": "windows x64 abi3t (3.15+, GIL and free-threaded)",
+        "runner_labels": [
+          "windows-latest"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 144333248537,
+        "name": "android (ubuntu-latest, aarch64-linux-android)",
+        "runner_labels": [
+          "ubuntu-latest"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "cancelled",
+        "executed": false,
+        "interrupted": true,
+        "job_id": 144333248965,
+        "name": "wheel coverage (macos arm64 target runtimes)",
+        "runner_labels": [
+          "macos-latest"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 144333249380,
+        "name": "linux x86_64 abi3 (GIL 3.10+)",
+        "runner_labels": [
+          "ubuntu-26.04"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 144333249743,
+        "name": "linux x86 abi3 (GIL 3.10+)",
+        "runner_labels": [
+          "ubuntu-24.04"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 144333249905,
+        "name": "android (ubuntu-latest, x86_64-linux-android)",
+        "runner_labels": [
+          "ubuntu-latest"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 144333249939,
+        "name": "macos aarch64 abi3t (3.15+, GIL and free-threaded)",
+        "runner_labels": [
+          "macos-latest"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 144333250041,
+        "name": "macos aarch64 cp314t (free-threaded 3.14)",
+        "runner_labels": [
+          "macos-latest"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 144333250212,
+        "name": "musllinux x86_64 pypy3.11",
+        "runner_labels": [
+          "ubuntu-26.04"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 144333250467,
+        "name": "linux x86 pypy3.11",
+        "runner_labels": [
+          "ubuntu-24.04"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 144333250481,
+        "name": "linux x86 cp314t (free-threaded 3.14)",
+        "runner_labels": [
+          "ubuntu-24.04"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 144333250566,
+        "name": "windows x86 cp314t (free-threaded 3.14)",
+        "runner_labels": [
+          "windows-latest"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 144333250609,
+        "name": "windows aarch64 abi3 (GIL 3.10+)",
+        "runner_labels": [
+          "windows-11-arm"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 144333250668,
+        "name": "musllinux x86 pypy3.11",
+        "runner_labels": [
+          "ubuntu-26.04"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 144333250883,
+        "name": "windows x86 abi3t (3.15+, GIL and free-threaded)",
+        "runner_labels": [
+          "windows-latest"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 144333250950,
+        "name": "linux aarch64 cp314t (free-threaded 3.14)",
+        "runner_labels": [
+          "ubuntu-26.04"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 144333251154,
+        "name": "musllinux x86 abi3t (3.15+, GIL and free-threaded)",
+        "runner_labels": [
+          "ubuntu-26.04"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 144333251253,
+        "name": "linux x86 abi3t (3.15+, GIL and free-threaded)",
+        "runner_labels": [
+          "ubuntu-24.04"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 144333251334,
+        "name": "windows aarch64 abi3t (3.15+, GIL and free-threaded)",
+        "runner_labels": [
+          "windows-11-arm"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 144333251499,
+        "name": "windows aarch64 cp314t (free-threaded 3.14)",
+        "runner_labels": [
+          "windows-11-arm"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 144333251525,
+        "name": "musllinux aarch64 cp314t (free-threaded 3.14)",
+        "runner_labels": [
+          "ubuntu-26.04"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 144333251585,
+        "name": "linux armv7 abi3 (GIL 3.10+)",
+        "runner_labels": [
+          "ubuntu-26.04"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 144333251689,
+        "name": "musllinux aarch64 abi3 (GIL 3.10+)",
+        "runner_labels": [
+          "ubuntu-26.04"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 144333251709,
+        "name": "linux aarch64 abi3 (GIL 3.10+)",
+        "runner_labels": [
+          "ubuntu-26.04"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 144333251864,
+        "name": "linux aarch64 abi3t (3.15+, GIL and free-threaded)",
+        "runner_labels": [
+          "ubuntu-26.04"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 144333252162,
+        "name": "musllinux aarch64 pypy3.11",
+        "runner_labels": [
+          "ubuntu-26.04"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 144333252598,
+        "name": "musllinux aarch64 abi3t (3.15+, GIL and free-threaded)",
+        "runner_labels": [
+          "ubuntu-26.04"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 144333252673,
+        "name": "musllinux armv7 abi3t (3.15+, GIL and free-threaded)",
+        "runner_labels": [
+          "ubuntu-26.04"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 144333252680,
+        "name": "linux aarch64 pypy3.11",
+        "runner_labels": [
+          "ubuntu-26.04"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 144333252766,
+        "name": "linux armv7 abi3t (3.15+, GIL and free-threaded)",
+        "runner_labels": [
+          "ubuntu-26.04"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 144333252892,
+        "name": "musllinux armv7 abi3 (GIL 3.10+)",
+        "runner_labels": [
+          "ubuntu-26.04"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 144333253075,
+        "name": "linux s390x abi3 (GIL 3.10+)",
+        "runner_labels": [
+          "ubuntu-26.04"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 144333253083,
+        "name": "musllinux armv7 pypy3.11",
+        "runner_labels": [
+          "ubuntu-26.04"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 144333253445,
+        "name": "musllinux armv7 cp314t (free-threaded 3.14)",
+        "runner_labels": [
+          "ubuntu-26.04"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 144333253588,
+        "name": "linux s390x abi3t (3.15+, GIL and free-threaded)",
+        "runner_labels": [
+          "ubuntu-26.04"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 144333253657,
+        "name": "wheel coverage (windows arm64 Python 3.12)",
+        "runner_labels": [
+          "windows-11-arm"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 144333253879,
+        "name": "wheel coverage (windows arm64 Python 3.14)",
+        "runner_labels": [
+          "windows-11-arm"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 144333253970,
+        "name": "linux armv7 cp314t (free-threaded 3.14)",
+        "runner_labels": [
+          "ubuntu-26.04"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 144333254103,
+        "name": "linux s390x pypy3.11",
+        "runner_labels": [
+          "ubuntu-26.04"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 144333254147,
+        "name": "linux armv7 pypy3.11",
+        "runner_labels": [
+          "ubuntu-26.04"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 144333254351,
+        "name": "wheel coverage (windows arm64 Python 3.11)",
+        "runner_labels": [
+          "windows-11-arm"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 144333254422,
+        "name": "linux s390x cp314t (free-threaded 3.14)",
+        "runner_labels": [
+          "ubuntu-26.04"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 144333254552,
+        "name": "wheel coverage (windows arm64 Python 3.14t)",
+        "runner_labels": [
+          "windows-11-arm"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 144333254611,
+        "name": "wheel coverage (windows arm64 Python 3.13)",
+        "runner_labels": [
+          "windows-11-arm"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 144333254751,
+        "name": "linux ppc64le abi3 (GIL 3.10+)",
+        "runner_labels": [
+          "ubuntu-26.04"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 144333254969,
+        "name": "wheel coverage (windows x64 target runtimes)",
+        "runner_labels": [
+          "windows-latest"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 144333255083,
+        "name": "linux ppc64le abi3t (3.15+, GIL and free-threaded)",
+        "runner_labels": [
+          "ubuntu-26.04"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 144333255110,
+        "name": "linux ppc64le pypy3.11",
+        "runner_labels": [
+          "ubuntu-26.04"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 144333255153,
+        "name": "wheel coverage (windows arm64 Python 3.15)",
+        "runner_labels": [
+          "windows-11-arm"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 144333255635,
+        "name": "wheel coverage (windows arm64 Python 3.15t)",
+        "runner_labels": [
+          "windows-11-arm"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 144333255908,
+        "name": "linux riscv64 abi3 (GIL 3.10+)",
+        "runner_labels": [
+          "ubuntu-26.04"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 144333255952,
+        "name": "linux ppc64le cp314t (free-threaded 3.14)",
+        "runner_labels": [
+          "ubuntu-26.04"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 144333256888,
+        "name": "linux x86_64 pypy3.11 (PyPy 8.0)",
+        "runner_labels": [
+          "ubuntu-26.04"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 144333257118,
+        "name": "linux riscv64 cp314t (free-threaded 3.14)",
+        "runner_labels": [
+          "ubuntu-26.04"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 144333257473,
+        "name": "linux riscv64 abi3t (3.15+, GIL and free-threaded)",
+        "runner_labels": [
+          "ubuntu-26.04"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 144333257486,
+        "name": "linux riscv64 pypy3.11",
+        "runner_labels": [
+          "ubuntu-26.04"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 144333258043,
+        "name": "linux aarch64 pypy3.11 (PyPy 8.0)",
+        "runner_labels": [
+          "ubuntu-24.04-arm"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 144333258279,
+        "name": "linux x86 pypy3.11 (PyPy 8.0)",
+        "runner_labels": [
+          "ubuntu-24.04"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 144333258895,
+        "name": "linux x86_64 pypy3.12 (PyPy 8.0)",
+        "runner_labels": [
+          "ubuntu-26.04"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 144333259769,
+        "name": "linux x86 pypy3.12 (PyPy 8.0)",
+        "runner_labels": [
+          "ubuntu-24.04"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 144333259908,
+        "name": "linux aarch64 pypy3.12 (PyPy 8.0)",
+        "runner_labels": [
+          "ubuntu-26.04-arm"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 144333265024,
+        "name": "wheel coverage (linux x86_64 target runtimes)",
+        "runner_labels": [
+          "ubuntu-latest"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 144333305351,
+        "name": "macos aarch64 abi3 (GIL 3.10+)",
+        "runner_labels": [
+          "macos-latest"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 144333306176,
+        "name": "windows x64 abi3 (GIL 3.10+)",
+        "runner_labels": [
+          "windows-latest"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 144333308310,
+        "name": "macos x86_64 abi3t (3.15+, GIL and free-threaded)",
+        "runner_labels": [
+          "macos-15-intel"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 144333313217,
+        "name": "linux x86_64 cp314t (free-threaded 3.14)",
+        "runner_labels": [
+          "ubuntu-26.04"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 144333314710,
+        "name": "musllinux x86 cp314t (free-threaded 3.14)",
+        "runner_labels": [
+          "ubuntu-26.04"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 144333318950,
+        "name": "macos x86_64 cp314t (free-threaded 3.14)",
+        "runner_labels": [
+          "macos-15-intel"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 144333327169,
+        "name": "linux x86_64 abi3t (3.15+, GIL and free-threaded)",
+        "runner_labels": [
+          "ubuntu-26.04"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 144333337875,
+        "name": "linux x86_64 pypy3.11",
+        "runner_labels": [
+          "ubuntu-26.04"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 144333339722,
+        "name": "musllinux x86_64 abi3t (3.15+, GIL and free-threaded)",
+        "runner_labels": [
+          "ubuntu-26.04"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 144333351637,
+        "name": "windows x86 abi3 (GIL 3.10+)",
+        "runner_labels": [
+          "windows-latest"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 144333351692,
+        "name": "musllinux x86_64 abi3 (GIL 3.10+)",
+        "runner_labels": [
+          "ubuntu-26.04"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 144333357737,
+        "name": "musllinux x86 abi3 (GIL 3.10+)",
+        "runner_labels": [
+          "ubuntu-26.04"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 144333358494,
+        "name": "macos x86_64 abi3 (GIL 3.10+)",
+        "runner_labels": [
+          "macos-15-intel"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 144333360466,
+        "name": "musllinux x86_64 cp314t (free-threaded 3.14)",
+        "runner_labels": [
+          "ubuntu-26.04"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 144333361293,
+        "name": "windows x64 cp314t (free-threaded 3.14)",
+        "runner_labels": [
+          "windows-latest"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 144333361495,
+        "name": "sdist",
+        "runner_labels": [
+          "ubuntu-latest"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "skipped",
+        "executed": false,
+        "job_id": 144343804892,
+        "name": "TestPyPI rehearsal",
+        "runner_labels": [
+          "ubuntu-latest"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "skipped",
+        "executed": false,
+        "job_id": 144343805762,
+        "name": "Release",
+        "runner_labels": [
+          "ubuntu-latest"
+        ],
+        "status": "completed"
+      }
+    ],
+    "repository": "riseproject-upstreaming/resvg-py",
+    "repository_id": 1479304563,
+    "run_attempt": 8,
+    "run_id": 46692621168,
+    "test_merge_sha": null,
+    "workflow_id": 436975130,
+    "workflow_path": ".github/workflows/CI.yaml",
+    "workflow_sha": null
+  },
+  "collected_at": "2026-12-03T14:53:47.685915+00:00",
+  "contribution_id": "baseplate-admin--resvg-py/583",
+  "debug_present": false,
+  "evidence_id": "ci-1479304563-46692621168-8",
+  "kind": "ci",
+  "limitations": [
+    "see problems",
+    "job 'wheel coverage (macos arm64 target runtimes)' did not execute (cancelled)",
+    "job 'wheel coverage (macos arm64 target runtimes)' did not execute (cancelled)"
+  ],
+  "policy_version": "2026-11-18.1-proposed",
+  "schema_version": 1,
+  "summary": ".github/workflows/CI.yaml run 46692621168 attempt 8: not_executed"
+}

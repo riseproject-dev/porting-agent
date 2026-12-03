@@ -1,0 +1,33 @@
+{
+  "at": "2026-12-03T14:53:47.685915+00:00",
+  "cause": {
+    "id": "ci-1479304563-46692621168-8",
+    "type": "observation"
+  },
+  "contribution_id": "baseplate-admin--resvg-py/583",
+  "details": {
+    "evidence_id": "ci-1479304563-46692621168-8",
+    "from_state": "development.waiting_ci",
+    "head": "2dc65f4a8bf102ade4d9aa43161a53b16f58c22e",
+    "interrupted_jobs": [
+      "wheel coverage (macos arm64 target runtimes)",
+      "wheel coverage (macos arm64 target runtimes)"
+    ],
+    "to_state": "development.waiting_human",
+    "verb": "exhaust_test_reruns"
+  },
+  "from": {
+    "activity": "waiting_ci"
+  },
+  "kind": "exhaust_test_reruns",
+  "revision_bumped": false,
+  "run": {
+    "attempt": 1,
+    "id": 47131485268
+  },
+  "schema_version": 1,
+  "sequence": 29,
+  "to": {
+    "activity": "waiting_human"
+  }
+}
