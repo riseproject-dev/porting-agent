@@ -1,6 +1,6 @@
 {
   "active_task": null,
-  "activity": "waiting_ci",
+  "activity": "waiting_human",
   "admission_class": "configuration_integration",
   "admission_override": null,
   "budget": {
@@ -20,17 +20,7 @@
     },
     "spent_estimate_usd_cents": 0
   },
-  "ci_rerun": {
-    "evidence_id": "ci-1479304563-46692621168-9",
-    "head_sha": "2dc65f4a8bf102ade4d9aa43161a53b16f58c22e",
-    "runs": [
-      {
-        "from_attempt": 9,
-        "run_attempt": 10,
-        "run_id": 46692621168
-      }
-    ]
-  },
+  "ci_rerun": null,
   "clean_head_ci_since": null,
   "clean_head_sha": null,
   "contribution_id": "baseplate-admin--resvg-py/583",
@@ -64,7 +54,13 @@
   "paused_by": null,
   "paused_reason": null,
   "pending_feedback_evidence_ids": [],
-  "pending_human_action": null,
+  "pending_human_action": {
+    "counter": "test_reruns",
+    "escalated_at": null,
+    "kind": "ci_interrupted",
+    "reminded_at": null,
+    "requested_at": "2026-12-03T22:17:25.794052+00:00"
+  },
   "phase": "development",
   "plan_evidence_id": "plan-baseplate-admin--resvg-py--583-r0",
   "prerequisite_ids": [],
@@ -99,7 +95,7 @@
     "number": 583,
     "url": "https://github.com/riseproject-dev/porting-agent/issues/583"
   },
-  "updated_at": "2026-12-03T21:55:02.514493+00:00",
+  "updated_at": "2026-12-03T22:17:25.794052+00:00",
   "upstream": {
     "base_ref": "master",
     "base_sha": "8016f32f8eb3a1f81dfd30f12cb547b1a6ec0d8a",
