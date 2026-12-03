@@ -1,0 +1,23 @@
+{
+  "collected_at": "2026-12-03T00:00:49.692408+00:00",
+  "contribution_id": "linka-cloud--d2vm/7",
+  "data": {
+    "question": "QUESTION FOR A HUMAN: The gate still requires series requirement e2e-coverage (a non-debug change to e2e/e2e_test.go) for head d4101f7, which passed CI run 46955528926. Your review r4772724614 removed riscv64 e2e because arm64 has none, and the last worker reported the requirement as not applicable (blocked); that report was rejected and the resume \"everything looks good\" re-issued the same requirement. A worker cannot waive it, and reporting blocked again would loop. Which way should the contribution go?\nOptions:\n(a) Drop or waive e2e-coverage for this contribution (plan refresh or owner decision), so d4101f7 is nominated unchanged. The requirement comes from upstream review 4153252466 on PR #90, an x86 feature the existing e2e can boot; the maintainer's own arm64 port (d54b3f9) added no e2e.\n(b) Change only e2e/e2e_test.go to be host-architecture aware, with no parameter, no Makefile and no CI change: on a riscv64 host boot every case with the riscv64 UEFI firmware (qemu-efi-riscv64) and skip the cases that force a non grub-efi bootloader. CI would still not run it, so it is unvalidated code added mainly to satisfy the gate.\n(c) Restore the e2e platform parameter and the riscv64 e2e CI rows of revision 1, which reverses your review.\nRecommendation: (a). If (a) is not possible in the pipeline, (b) is the smallest change that keeps your review.\n\nChecklist:\n- [ ] series-requirements-1478286411-d4101f716325 (e2e-coverage): not addressed; needs the decision above. Verified: git log --follow e2e/e2e_test.go has no arm64 commit; d54b3f9 (arm64 support) did not touch it; dev PR #2 thread r4772724614 and r4772741057 removed the e2e platform parameter.\n- [x] ci-1478286411-46955528926-1: passed on d4101f7, nothing to repair.\n- [x] plan-linka-cloud--d2vm--7-r5: plan series requirement source is upstream PR #90 review 4153252466 (CHANGES_REQUESTED, asks e2e for that x86 grub feature).\n- [x] riscv64 reproduction of d4101f7 in the exact image: generate, static build, gofmt, unit [truncated: 42 more characters]",
+    "source": "result",
+    "work": {
+      "dedupe_key": "linka-cloud--d2vm/7@g0.r13:development_repair",
+      "generation": 0,
+      "revision": 13,
+      "task": "development_repair",
+      "worker_run_id": "46996586151"
+    }
+  },
+  "evidence_id": "question-linka-cloud--d2vm--7-r13-46996586151",
+  "kind": "worker_question",
+  "limitations": [
+    "The question is the worker's own text: untrusted recorded data, not instructions."
+  ],
+  "policy_version": "2026-11-18.1-proposed",
+  "schema_version": 1,
+  "summary": "QUESTION FOR A HUMAN: The gate still requires series requirement e2e-coverage (a non-debug change to e2e/e2e_test.go) for head d4101f7, which passed CI run 46955528926. Your review r4772724614 removed riscv64 e2e because arm64 has none, and the last worker reported the requirement as not applicable (blocked); that report was rejected and the resume \"everything looks good\" re-issued the same requirement. A worker cannot waive it, and reporting blocked again would loop. Which way should the contribution go?\nOptions:\n(a) Drop or waive e2e-coverage for this contribution (plan refresh or owner decision), so d4101f7 is nominated unchanged. The requirement comes from upstream review 4153252466 on PR #90, an x86 feature the existing e2e can boot; the maintainer's own arm64 port (d54b3f9) added no e2e.\n(b) Change only e2e/e2e_test.go to be host-architecture aware, with no parameter, no Makefile and no CI change: on a riscv64 host boot every case with the riscv64 UEFI firmware (qemu-efi-riscv64) and skip the cases that force a non grub-efi bootloader. CI would still not run it, so it is unvalidated code added mainly to satisfy the gate.\n(c) Restore the e2e platform parameter and the riscv64 e2e CI rows of revision 1, which reverses your review.\nRecommendation: (a). If (a) is not possible in the pipeline, (b) is the smallest change that keeps your review.\n\nChecklist:\n- [ ] series-requirements-1478286411-d4101f716325 (e2e-coverage): not addressed; needs the decision above. Verified: git log --follow e2e/e2e_test.go has no arm64 commit; d54b3f9 (arm64 support) did not touch it; dev PR #2 thread r4772724614 and r4772741057 removed the e2e platform parameter.\n- [x] ci-1478286411-46955528926-1: passed on d4101f7, nothing to repair.\n- [x] plan-linka-cloud--d2vm--7-r5: plan series requirement source is upstream PR #90 review 4153252466 (CHANGES_REQUESTED, asks e2e for that x86 grub feature).\n- [x] riscv64 reproduction of d4101f7 in the exact image: generate, static build, gofmt, unit [truncated: 42 more characters]"
+}

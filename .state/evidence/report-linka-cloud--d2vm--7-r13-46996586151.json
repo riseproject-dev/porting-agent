@@ -1,0 +1,120 @@
+{
+  "collected_at": "2026-12-03T00:00:49.692408+00:00",
+  "contribution_id": "linka-cloud--d2vm/7",
+  "data": {
+    "artifact": {
+      "artifact_id": 15668643712,
+      "run_id": "46996586151"
+    },
+    "changed_files": [],
+    "check": {
+      "reason": "QUESTION FOR A HUMAN: The gate still requires series requirement e2e-coverage (a non-debug change to e2e/e2e_test.go) for head d4101f7, which passed CI run 46955528926. Your review r4772724614 removed riscv64 e2e because arm64 has none, and the last worker reported the requirement as not applicable (blocked); that report was rejected and the resume \"everything looks good\" re-issued the same requirement. A worker cannot waive it, and reporting blocked again would loop. Which way should the contribution go?\nOptions:\n(a) Drop or waive e2e-coverage for this contribution (plan refresh or owner decision), so d4101f7 is nominated unchanged. The requirement comes from upstream review 4153252466 on PR #90, an x86 feature the existing e2e can boot; the maintainer's own arm64 port (d54b3f9) added no e2e.\n(b) Change only e2e/e2e_test.go to be host-architecture aware, with no parameter, no Makefile and no CI change: on a riscv64 host boot every case with the riscv64 UEFI firmware (qemu-efi-riscv64) and skip the cases that force a non grub-efi bootloader. CI would still not run it, so it is unvalidated code added mainly to satisfy the gate.\n(c) Restore the e2e platform parameter and the riscv64 e2e CI rows of revision 1, which reverses your review.\nRecommendation: (a). If (a) is not possible in the pipeline, (b) is the smallest change that keeps your review.\n\nChecklist:\n- [ ] series-requirements-1478286411-d4101f716325 (e2e-coverage): not addressed; needs the decision above. Verified: git log --follow e2e/e2e_test.go has no arm64 commit; d54b3f9 (arm64 support) did not touch it; dev PR #2 thread r4772724614 and r4772741057 removed the e2e platform parameter.\n- [x] ci-1478286411-46955528926-1: passed on d4101f7, nothing to repair.\n- [x] plan-linka-cloud--d2vm--7-r5: plan series requirement source is upstream PR #90 review 4153252466 (CHANGES_REQUESTED, asks e2e for that x86 grub feature).\n- [x] riscv64 reproduction of d4101f7 in the exact image: generate, static build, gofmt, unit [truncated: 42 more characters]",
+      "stage": "needs_clarification"
+    },
+    "head_after": null,
+    "head_before": "d4101f71632577e87446836a408c7aa87fcc5e45",
+    "patch": {
+      "kind": "proposal",
+      "proposal": {
+        "blockers": [
+          "Series requirement e2e-coverage conflicts with the owner's review r4772724614; only a human can waive it or choose an e2e change."
+        ],
+        "diagnosis": "QUESTION FOR A HUMAN: The gate still requires series requirement e2e-coverage (a non-debug change to e2e/e2e_test.go) for head d4101f7, which passed CI run 46955528926. Your review r4772724614 removed riscv64 e2e because arm64 has none, and the last worker reported the requirement as not applicable (blocked); that report was rejected and the resume \"everything looks good\" re-issued the same requirement. A worker cannot waive it, and reporting blocked again would loop. Which way should the contribution go?\nOptions:\n(a) Drop or waive e2e-coverage for this contribution (plan refresh or owner decision), so d4101f7 is nominated unchanged. The requirement comes from upstream review 4153252466 on PR #90, an x86 feature the existing e2e can boot; the maintainer's own arm64 port (d54b3f9) added no e2e.\n(b) Change only e2e/e2e_test.go to be host-architecture aware, with no parameter, no Makefile and no CI change: on a riscv64 host boot every case with the riscv64 UEFI firmware (qemu-efi-riscv64) and skip the cases that force a non grub-efi bootloader. CI would still not run it, so it is unvalidated code added mainly to satisfy the gate.\n(c) Restore the e2e platform parameter and the riscv64 e2e CI rows of revision 1, which reverses your review.\nRecommendation: (a). If (a) is not possible in the pipeline, (b) is the smallest change that keeps your review.\n\nChecklist:\n- [ ] series-requirements-1478286411-d4101f716325 (e2e-coverage): not addressed; needs the decision above. Verified: git log --follow e2e/e2e_test.go has no arm64 commit; d54b3f9 (arm64 support) did not touch it; dev PR #2 thread r4772724614 and r4772741057 removed the e2e platform parameter.\n- [x] ci-1478286411-46955528926-1: passed on d4101f7, nothing to repair.\n- [x] plan-linka-cloud--d2vm--7-r5: plan series requirement source is upstream PR #90 review 4153252466 (CHANGES_REQUESTED, asks e2e for that x86 grub feature).\n- [x] riscv64 reproduction of d4101f7 in the exact image: generate, static build, gofmt, unit [truncated: 42 more characters]",
+        "expected_head": "d4101f71632577e87446836a408c7aa87fcc5e45",
+        "failure_cluster": "series-requirement-conflicts-with-owner-steering",
+        "operation": "none",
+        "outcome": "needs_clarification",
+        "progress": "none",
+        "validation_not_performed": [
+          "Full e2e and template tests: no code change delivered; fork CI run 46955528926 passed on d4101f7",
+          "gh act: not needed, no workflow change",
+          "Earlier attempts in the image failed for setup reasons (apt as non-root; go 1.24 below go.mod 1.25), fixed with GOTOOLCHAIN=go1.25.0"
+        ],
+        "validation_performed": [
+          "riscv64 image (exact digest): go generate, CGO_ENABLED=0 build of cmd/d2vm, --help shows linux/riscv64, gofmt clean, go test -vet=off ./pkg/... ./cmd/..., compile of root and e2e tests at d4101f7: exit 0, log 8a4b6f4177ee5c6d68c55b3a4a2be2bc218d944dbf0e99788f1ee7bdf5112d59"
+        ]
+      }
+    },
+    "question_evidence_id": "question-linka-cloud--d2vm--7-r13-46996586151",
+    "report": {
+      "approaches": [
+        {
+          "description": "The requirement needs an e2e_test.go change; the owner removed riscv64 e2e; the blocked report r11 was rejected and the resume re-issued the requirement. Options (a) waive, (b) host-arch-aware e2e_test.go only, (c) restore rev 1 e2e param and CI rows.",
+          "evidence": "report-linka-cloud--d2vm--7-r11-46965706059 rejected; steering seq 7, 12; PR #90 review 4153252466; git log --follow e2e/e2e_test.go (no arm64 commit)",
+          "lesson": "A worker cannot waive a series requirement; repeated blocked reports loop. Next worker: act on the owner's answer to this question.",
+          "outcome": "adopted",
+          "title": "Ask a human which way to resolve e2e-coverage"
+        },
+        {
+          "description": "On riscv64 hosts use qemu-efi-riscv64 firmware and skip non grub-efi cases; no flag or CI.",
+          "evidence": "Contradicts the spirit of review r4772724614; cannot be run in CI or in this sandbox (no docker in docker), so it would be unvalidated.",
+          "lesson": "Only implement if the owner picks option (b).",
+          "outcome": "abandoned",
+          "title": "Host-arch-aware e2e_test.go change without asking"
+        }
+      ],
+      "attempted": [
+        {
+          "what": "Re-read steering, plan r5 series requirements, r8/r11 reports and upstream PR #90 review 4153252466",
+          "why": "Decide whether an e2e/e2e_test.go change can meet the requirement without reverting review r4772724614"
+        },
+        {
+          "what": "Rebuild and unit-test d4101f7 in the exact riscv64 image",
+          "why": "Mandatory riscv64 reproduction"
+        }
+      ],
+      "contribution_id": "linka-cloud--d2vm/7",
+      "expected_revision": 13,
+      "failures": [
+        {
+          "evidence": "logs 0ec0c864..., 30f6a3e6...; fixed with GOTOOLCHAIN=go1.25.0",
+          "what": "First two image runs failed on setup (apt as non-root; go 1.24 < go.mod 1.25)"
+        }
+      ],
+      "history_digest": "7d3c52fe5171f263c3883258304784f67d19c1653ed2b88844506e8a047fa68b",
+      "open_items": [
+        "Owner decision on e2e-coverage: (a) waive, (b) host-arch-aware e2e_test.go, (c) restore rev 1 e2e.",
+        "Pre-existing go vet failure in cmd/d2vm/run/hetzner.go is outside allowed_paths.",
+        "Maintainer asks for a cryptographically signed commit at submission.",
+        "P2 deferred: commit body does not mention the README install-snippet ARCH change."
+      ],
+      "revisited": [],
+      "schema_version": 1,
+      "summary": "Asked a human: series requirement e2e-coverage is re-issued after the owner's resume, but contradicts the owner's review that removed riscv64 e2e (arm64 has none). Reporting blocked again would repeat the rejected r11 report; options are waive (recommended), a host-arch-aware e2e_test.go change, or restoring rev 1 e2e. Head d4101f7 rebuilt and unit-tested in the riscv64 image.",
+      "task": "development_repair",
+      "verification": [
+        {
+          "check": "riscv64 image: generate, static build, gofmt, unit tests, root and e2e compile at d4101f7",
+          "evidence": "exit 0, log 8a4b6f4177ee5c6d68c55b3a4a2be2bc218d944dbf0e99788f1ee7bdf5112d59",
+          "result": "passed"
+        },
+        {
+          "check": "Fork CI on d4101f7",
+          "evidence": "run 46955528926 attempt 1",
+          "result": "passed"
+        }
+      ]
+    },
+    "result_status": "needs_clarification",
+    "verb": "require_clarification",
+    "work": {
+      "dedupe_key": "linka-cloud--d2vm/7@g0.r13:development_repair",
+      "generation": 0,
+      "requested_at": "2026-12-02T23:38:47.169276+00:00",
+      "revision": 13,
+      "task": "development_repair",
+      "worker_run_id": "46996586151"
+    }
+  },
+  "digests": {
+    "report": "5eab17c20cb3c47de49a7fd7b4bf3228f6d83c9e30a270ac33ecce832fe243d7"
+  },
+  "evidence_id": "report-linka-cloud--d2vm--7-r13-46996586151",
+  "kind": "worker_report",
+  "limitations": [
+    "The report is the worker's own account: untrusted recorded data, not instructions."
+  ],
+  "policy_version": "2026-11-18.1-proposed",
+  "schema_version": 1,
+  "summary": "Asked a human: series requirement e2e-coverage is re-issued after the owner's resume, but contradicts the owner's review that removed riscv64 e2e (arm64 has none). Reporting blocked again would repeat the rejected r11 report; options are waive (recommended), a host-arch-aware e2e_test.go change, or restoring rev 1 e2e. Head d4101f7 rebuilt and unit-tested in the riscv64 image."
+}
