@@ -114,11 +114,15 @@ def evaluate(*, runs: list[dict], jobs_by_run: dict[int, list[dict]], head_sha: 
     # GitHub can leave a workflow run queued after a refused rerun even though
     # every job of its latest attempt is terminal. In that contradictory
     # state the jobs are the usable verdict: treating the parent run as
-    # pending would leave the contribution waiting forever.
+    # pending would leave the contribution waiting forever. Only an
+    # interrupted job makes it so: a running workflow lists a job once the
+    # jobs it needs are done, so an unfinished run whose listed jobs all
+    # passed may still start more jobs, and it stays pending.
     unfinished_runs = []
     for run in relevant:
         jobs = jobs_by_run.get(run["id"], [])
-        jobs_are_terminal = bool(jobs) and all(j.get("status") == "completed" for j in jobs)
+        jobs_are_terminal = bool(jobs) and all(j.get("status") == "completed" for j in jobs) \
+            and any(job_interrupted(j) for j in jobs)
         if run.get("status") != "completed" and not jobs_are_terminal:
             unfinished_runs.append(run)
     pending = unfinished_runs + [j for j in all_jobs if j.get("status") != "completed"]

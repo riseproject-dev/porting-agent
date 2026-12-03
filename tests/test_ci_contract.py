@@ -170,6 +170,18 @@ class TestObservation(unittest.TestCase):
         out = tick(live(), head=HEAD, ci=widget_ci(names=()))
         self.assertEqual(kinds(out), ["require_head_ci"])
 
+    def test_an_unfinished_run_whose_listed_jobs_all_passed_is_pending(self):
+        # A running workflow lists a job only once the jobs it needs are
+        # done: the jobs listed so far are not the whole run.
+        snap = widget_ci()
+        snap.runs[0].update(status="in_progress", conclusion=None)
+        self.assertEqual(evaluate(snap).state, "pending")
+
+    def test_an_unfinished_run_with_a_failed_job_and_none_interrupted_is_pending(self):
+        snap = widget_ci(conclusions={"Build": "failure"})
+        snap.runs[0].update(status="in_progress", conclusion=None)
+        self.assertEqual(evaluate(snap).state, "pending")
+
     def test_an_unfinished_run_with_terminal_jobs_takes_a_transition(self):
         rec = live()
         rec["budget"]["reruns"]["count"] = lifecycle.budget_limit("test_reruns", POLICY)
