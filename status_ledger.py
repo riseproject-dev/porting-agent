@@ -743,6 +743,14 @@ PENDING_ENTRIES = {
                                 "Post {resume} to open it."),
     "ci_interrupted": ("CI runs were interrupted again and again.",
                        "Check the runners, then post {resume}, or {park} to stop."),
+    # The same pending action in development: a resume only reruns the jobs,
+    # so a change to the series (jobs that must not run on the fork) needs the
+    # plan made again.
+    "development.ci_interrupted": (
+        "CI runs were interrupted again and again.",
+        "Check the runners, then post {resume} to rerun the jobs, or {park} to stop. To have the "
+        "series changed instead (for example so that these jobs do not run on the fork), comment "
+        "here on what to change, then post {refresh}."),
     "head_ci_missing": ("CI on the current head gave no verdict.",
                         "Fix the workflow or the CI run, then post {resume}."),
     "upstream_branch_blocked": ("The upstream branch holds work the pipeline did not record.",

@@ -577,6 +577,22 @@ class TestWordingIsTheTable(unittest.TestCase):
         self.assertIn("/upstreaming refresh", visible)
         self.assertNotIn("upstream PR", visible)
 
+    def test_interrupted_ci_in_development_names_the_refresh_for_a_series_change(self):
+        waiting = contribution(phase="development", activity="waiting_human",
+                               pending_human_action={
+                                   "kind": "ci_interrupted", "requested_at": NOW,
+                                   "reminded_at": None, "escalated_at": None,
+                                   "counter": "test_reruns"})
+        event = table_event("exhaust_test_reruns", "development.waiting_ci",
+                            "development.waiting_human")
+        event["details"].update(counter="test_reruns", count=2, limit=2)
+        body = status_ledger.render(event, waiting, "https://github.com/run")
+        visible = body.split("<details>")[0]
+        self.assertIn("CI runs were interrupted again and again.", visible)
+        self.assertIn("/upstreaming resume", visible)
+        self.assertIn("to rerun the jobs", visible)
+        self.assertIn("comment here on what to change, then post `/upstreaming refresh", visible)
+
     def test_spent_provisioning_attempts_name_the_count_and_the_last_cause(self):
         import provisioning
         self.assertEqual(set(status_ledger.PROVISIONING_TEMPORARY_GUIDANCE),

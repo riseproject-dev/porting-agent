@@ -322,3 +322,4 @@ One bullet per commit, oldest first: what changed and how.
 - Planner and Worker disable gh-aw failure issues because the controller already consumes failed task runs; workflow contracts and operations docs pin that behavior.
 - The CI snapshot keeps a `pull_request` workflow run that waits for approval although it has no job and no visible check yet, so such a head reads `access_wait` again instead of `missing`.
 - The CI snapshot counts a `pull_request` workflow run whose head repository is another one as associated with a pull request, because GitHub lists none for a pull request from a fork, so the CI of an upstream pull request is read again instead of `missing`.
+- The ask for interrupted CI in development names `/upstreaming refresh` beside the resume, for a person who wants the series changed instead of the jobs rerun, since a resume there only reruns them.
