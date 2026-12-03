@@ -200,6 +200,28 @@ class TestPullRequestCheckSelection(unittest.TestCase):
         self.assertTrue(any("check-runs?filter=latest" in path for path in api.paths))
         self.assertFalse(any("/actions/runs/3/" in path for path in api.paths))
 
+    def test_a_run_awaiting_approval_is_kept_without_any_check(self):
+        outer = self
+
+        class Api(self.Api):
+            def paginate(self, path, **_kwargs):
+                self.paths.append(path)
+                if "/actions/runs?" in path:
+                    return [{**run(5, conclusion="action_required"),
+                             "pull_requests": [{"number": 2}]}]
+                if "/artifacts" in path or "/statuses" in path:
+                    return []
+                if "check-runs" in path or "/actions/runs/5/attempts/1/jobs" in path:
+                    return []
+                raise outer.failureException(path)
+
+        snap = collect.ci_snapshot(Api(), "example/project", SHA_A)
+        self.assertEqual([r["id"] for r in snap.runs], [5])
+        verdict = ci_evidence.evaluate(
+            runs=snap.runs, jobs_by_run=snap.jobs_by_run, head_sha=SHA_A,
+            required_job_patterns=[], expected_wheels=[], produced_wheels=[])
+        self.assertEqual(verdict.state, "access_wait")
+
 
 class TestExactHeadCiReconciliation(unittest.TestCase):
     HEAD = "b29a8f49374004d650cf312e9c31848953e5ae60"

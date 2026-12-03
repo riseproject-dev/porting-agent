@@ -1617,6 +1617,8 @@ def ci_snapshot(api: Api, full_name: str, head_sha: str, *, max_runs: int = 30) 
     commit check-runs endpoint with ``filter=latest`` returns the same check
     id, which matches the checks shown on the pull request web UI. Push,
     dispatch and superseded check runs do not participate in the verdict.
+    A run that waits for approval has no job and no check yet: it is kept,
+    because the pull request shows it as awaiting approval.
     Jobs that lost their runner are classified separately
     (``classify_runner_loss``).
     """
@@ -1642,7 +1644,7 @@ def ci_snapshot(api: Api, full_name: str, head_sha: str, *, max_runs: int = 30) 
         jobs = api.paginate(f"/repos/{full_name}/actions/runs/{r['id']}/attempts/{r['run_attempt']}/jobs?per_page=100",
                             key="jobs", max_pages=5)
         shown = [j for j in jobs if j["id"] in visible]
-        if not shown:
+        if not shown and r.get("conclusion") != "action_required":
             continue
         snap.runs.append(r)
         snap.jobs_by_run[r["id"]] = [_norm_job(j) for j in shown]

@@ -320,3 +320,4 @@ One bullet per commit, oldest first: what changed and how.
 - CI evaluation now follows the latest checks shown on the pull request web UI from `pull_request` workflow runs, excluding push, dispatch, superseded and hidden runs.
 - A planner or worker run whose agent step failed while the model provider answered none of its requests (`pipeline_failure.classify_provider`, read by `collect.agent_output` from the `agent-output-fallback` artifact) is now a failure of the pipeline, held and relaunched free instead of charged to `failed_tasks`.
 - Planner and Worker disable gh-aw failure issues because the controller already consumes failed task runs; workflow contracts and operations docs pin that behavior.
+- The CI snapshot keeps a `pull_request` workflow run that waits for approval although it has no job and no visible check yet, so such a head reads `access_wait` again instead of `missing`.
