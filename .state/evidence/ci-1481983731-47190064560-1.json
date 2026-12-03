@@ -1,0 +1,221 @@
+{
+  "ci": {
+    "artifacts": [],
+    "base_sha": "b4bd4940a0d68df0941f31ddac69cd711f5ae5b6",
+    "event": "pull_request",
+    "expected_wheels": [],
+    "head_sha": "39944a1c962baa1ddcced1c0a2c90fe784508a06",
+    "jobs": [
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 144552781614,
+        "name": "build-sdist",
+        "runner_labels": [
+          "ubuntu-26.04"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "failure",
+        "executed": true,
+        "job_id": 144552782098,
+        "name": "build-manylinux-riscv64-wheels (cp313-cp313)",
+        "runner_labels": [
+          "ubuntu-26.04"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 144552782245,
+        "name": "build-wheels (windows-2022, 3.13)",
+        "runner_labels": [
+          "windows-2022"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 144552782365,
+        "name": "build-manylinux-wheels (cp315-cp315)",
+        "runner_labels": [
+          "ubuntu-26.04"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 144552782406,
+        "name": "build-wheels (windows-2022, 3.15)",
+        "runner_labels": [
+          "windows-2022"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 144552782490,
+        "name": "build-wheels (windows-2022, 3.11)",
+        "runner_labels": [
+          "windows-2022"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 144552782497,
+        "name": "build-manylinux-wheels (cp314-cp314)",
+        "runner_labels": [
+          "ubuntu-26.04"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 144552782574,
+        "name": "build-manylinux-riscv64-wheels (cp315-cp315)",
+        "runner_labels": [
+          "ubuntu-26.04"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 144552782590,
+        "name": "build-manylinux-wheels (pp311-pypy311_pp73)",
+        "runner_labels": [
+          "ubuntu-26.04"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 144552782660,
+        "name": "build-wheels (windows-2022, 3.12)",
+        "runner_labels": [
+          "windows-2022"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 144552782674,
+        "name": "build-manylinux-riscv64-wheels (cp311-cp311)",
+        "runner_labels": [
+          "ubuntu-26.04"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 144552782681,
+        "name": "build-manylinux-wheels (cp313-cp313)",
+        "runner_labels": [
+          "ubuntu-26.04"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 144552782704,
+        "name": "build-manylinux-wheels (cp312-cp312)",
+        "runner_labels": [
+          "ubuntu-26.04"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 144552782741,
+        "name": "build-manylinux-riscv64-wheels (cp314-cp314)",
+        "runner_labels": [
+          "ubuntu-26.04"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 144552782787,
+        "name": "build-manylinux-wheels (cp311-cp311)",
+        "runner_labels": [
+          "ubuntu-26.04"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 144552782812,
+        "name": "build-wheels (windows-2022, 3.14)",
+        "runner_labels": [
+          "windows-2022"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 144552782883,
+        "name": "build-manylinux-riscv64-wheels (cp312-cp312)",
+        "runner_labels": [
+          "ubuntu-26.04"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 144552783226,
+        "name": "build-wheels (windows-2022, pypy-3.11)",
+        "runner_labels": [
+          "windows-2022"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "skipped",
+        "executed": false,
+        "job_id": 144554331678,
+        "name": "deploy",
+        "runner_labels": [
+          "ubuntu-26.04"
+        ],
+        "status": "completed"
+      }
+    ],
+    "repository": "riseproject-upstreaming/arc4",
+    "repository_id": 1481983731,
+    "run_attempt": 1,
+    "run_id": 47190064560,
+    "test_merge_sha": null,
+    "workflow_id": 439476023,
+    "workflow_path": ".github/workflows/release.yml",
+    "workflow_sha": null
+  },
+  "collected_at": "2026-12-03T19:57:00.144673+00:00",
+  "contribution_id": "manicmaniac--arc4/28",
+  "debug_present": false,
+  "evidence_id": "ci-1481983731-47190064560-1",
+  "kind": "ci",
+  "limitations": [
+    "see problems",
+    "job 'build-manylinux-riscv64-wheels (cp313-cp313)' failed (failure)"
+  ],
+  "policy_version": "2026-11-18.1-proposed",
+  "schema_version": 1,
+  "summary": ".github/workflows/release.yml run 47190064560 attempt 1: failed"
+}
