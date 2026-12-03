@@ -208,6 +208,27 @@ a.state {
     }
   }
 
+  // The heading of a group of phases: a row of its own above the contributions of
+  // the group, never a card.
+  > tbody.status-group {
+    margin: $sp-4 0 $sp-2;
+    border: 0;
+  }
+
+  > tbody.status-group > tr > th {
+    display: block;
+    padding: $sp-1 0;
+    font-weight: 600;
+    text-align: left;
+    border: 0;
+    border-bottom: $border $border-color;
+  }
+
+  .status-group__count {
+    font-weight: 400;
+    color: $subtle-text;
+  }
+
   @include mq(md) {
     display: table;
 
@@ -245,6 +266,11 @@ a.state {
 
     > tbody > .event-log-row > td {
       display: table-cell;
+    }
+
+    > tbody.status-group > tr > th {
+      display: table-cell;
+      padding: $sp-5 $sp-3 $sp-2;
     }
   }
 }
