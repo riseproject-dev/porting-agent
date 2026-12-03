@@ -1,0 +1,37 @@
+{
+  "at": "2026-12-03T21:24:10.668334+00:00",
+  "cause": {
+    "id": "comment-7392696719",
+    "type": "command"
+  },
+  "contribution_id": "baseplate-admin--resvg-py/583",
+  "details": {
+    "actor": {
+      "id": 660779,
+      "login": "luhenry"
+    },
+    "from_state": "development.waiting_human",
+    "restarted": {
+      "count": 2,
+      "counter": "test_reruns"
+    },
+    "to_state": "development.waiting_ci",
+    "verb": "resume_ci"
+  },
+  "from": {
+    "activity": "waiting_human",
+    "revision": 3
+  },
+  "kind": "resume_ci",
+  "revision_bumped": true,
+  "run": {
+    "attempt": 1,
+    "id": 47206010218
+  },
+  "schema_version": 1,
+  "sequence": 30,
+  "to": {
+    "activity": "waiting_ci",
+    "revision": 4
+  }
+}
