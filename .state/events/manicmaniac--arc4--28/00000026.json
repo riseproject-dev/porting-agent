@@ -1,0 +1,32 @@
+{
+  "at": "2026-12-03T15:37:52.112292+00:00",
+  "cause": {
+    "id": "provision-r6-1",
+    "type": "tick"
+  },
+  "contribution_id": "manicmaniac--arc4/28",
+  "details": {
+    "fork": "riseproject-upstreaming/arc4",
+    "from_state": "queued.provisioning",
+    "head": "067d0669de621591992619487d3dacc233c5e6ca",
+    "reused": true,
+    "to_state": "planning.idle",
+    "verb": "provision_fork"
+  },
+  "from": {
+    "activity": "provisioning",
+    "phase": "queued"
+  },
+  "kind": "provision_fork",
+  "revision_bumped": false,
+  "run": {
+    "attempt": 1,
+    "id": 47140379923
+  },
+  "schema_version": 1,
+  "sequence": 26,
+  "to": {
+    "activity": "idle",
+    "phase": "planning"
+  }
+}
