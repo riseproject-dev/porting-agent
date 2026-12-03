@@ -44,6 +44,18 @@ Previews use `pull_request_target`, so the deployment runs in the base-branch co
 - The pull request's `docs/` tree is extracted as data, without symlinks.
 - It is rendered by the GitHub Pages Jekyll image in safe mode, without a token.
 
+## Actions policy
+
+GitHub blocks `pull_request_target` in a public repository unless an Actions policy of the repository allows it. The policy `website-pull-request-target` (Settings, Actions, Policies; declared in `.github/repository-settings.json`) allows it for this workflow only:
+
+- It applies to `.github/workflows/website.yml` and to no other workflow.
+- It allows the events the workflow uses: `pull_request_target`, `push`, and `workflow_dispatch`.
+- It allows actors with the write, maintain, or admin role on this repository, and the control App `riseproject-dev`, whose state commits on `main` rebuild the status page. The App is allowed both as the App and as its bot user `riseproject-dev[bot]`, the actor of those pushes. Anyone else cannot trigger the workflow, and the blocked run is listed under Policy insights.
+
+The deploy job also runs only for a pull request from a branch of this repository.
+
+A repository admin creates or updates the policy with `scripts/website_actions_policy.sh`; `DRY_RUN=1` prints the request without sending it.
+
 ## Deployment and retries
 
 The deploy job has only `contents: read`, `pull-requests: read`, `pages: write`, and `id-token: write`. A separate preview-comment job has only `pull-requests: write`. Neither receives a model credential or destination App credential.

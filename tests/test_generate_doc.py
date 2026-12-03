@@ -126,6 +126,44 @@ class TestGenerateUpstreamingDoc(unittest.TestCase):
         self.assertIn("Development (waiting for observation)", rendered)
         self.assertEqual(rendered.count("<tr class=\"event-log-row\">"), 2)
 
+    def test_render_groups_by_phase_and_sorts_by_phase_then_activity(self):
+        def rec(name, phase, activity):
+            return {"upstream": {"full_name": f"example/{name}"}, "tracking_issue": {"number": 1},
+                    "phase": phase, "activity": activity,
+                    "updated_at": "2026-11-20T15:00:00+00:00"}
+
+        expected = [
+            rec("a-queued", "queued", "idle"),
+            rec("z-planning", "planning", "idle"),
+            rec("b-planning", "planning", "waiting_human"),
+            rec("y-dev", "development", "agent_running"),
+            rec("c-dev", "development", "waiting_ci"),
+            rec("d-dev", "development", "waiting_ci"),
+            rec("a-dev", "development", "waiting_human"),
+            rec("a-handoff", "handoff", "awaiting_submission"),
+            rec("a-review", "upstream_review", "waiting_ci"),
+            rec("a-wait", "release_wait", "idle"),
+            rec("a-parked", "parked", "idle"),
+            rec("z-released", "released", "idle"),
+            rec("a-closed", "closed", "idle"),
+            rec("a-unknown", "provisioning", "idle"),
+        ]
+
+        rendered = generate_doc.render(list(reversed(expected)))
+
+        positions = [rendered.index(f">example/{state['upstream']['full_name'][8:]}<")
+                     for state in expected]
+        self.assertEqual(positions, sorted(positions))
+        headings = re.findall(r'<th scope="rowgroup" colspan="6">(.*?) <span', rendered)
+        self.assertEqual(headings, ["Requested", "Planning / Development", "Ready for upstream",
+                                    "Upstream review", "Waiting for release", "Parked",
+                                    "Released / Closed", "Other"])
+        self.assertIn('Planning / Development <span class="status-group__count">(6)</span>',
+                      rendered)
+        self.assertLess(rendered.index("Planning / Development"), rendered.index("example/z-planning"))
+        self.assertLess(rendered.index("example/a-dev"), rendered.index("Ready for upstream <"))
+        self.assertNotIn("status-group", generate_doc.render([]))
+
     def test_paused_state_is_primary_status_with_the_label_of_its_state(self):
         self.assertEqual(generate_doc.status_label({"phase": "parked", "activity": "idle",
                                                     "paused": True}),

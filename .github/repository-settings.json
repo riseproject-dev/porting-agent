@@ -7,7 +7,22 @@
     "enabled": true,
     "allowedActions": "all",
     "defaultWorkflowPermissions": "read",
-    "canApprovePullRequestReviews": false
+    "canApprovePullRequestReviews": false,
+    "policies": [
+      {
+        "name": "website-pull-request-target",
+        "enforcement": "active",
+        "workflowPaths": [".github/workflows/website.yml"],
+        "allowedEvents": ["pull_request_target", "push", "workflow_dispatch"],
+        "allowedActors": [
+          {"type": "RepositoryRole", "role": "write"},
+          {"type": "RepositoryRole", "role": "maintain"},
+          {"type": "RepositoryRole", "role": "admin"},
+          {"type": "App", "slug": "riseproject-dev"},
+          {"type": "Bot", "login": "riseproject-dev[bot]"}
+        ]
+      }
+    ]
   },
   "mergePolicy": {
     "allowSquashMerge": true,

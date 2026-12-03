@@ -938,12 +938,45 @@ EVENT_HEADERS = ("Transition", "When (UTC)", "Event", "Cause", "Rev", "Controlle
 HEADERS = ("Project", "Tracking issue", "Status", "Development PR", "Upstream PR", "Updated (UTC)")
 
 
+# The groups of the status table, in the order of the page, and the phases of
+# each in the order they are listed inside it.
+STATUS_GROUPS = (
+    ("queued",),
+    ("planning", "development"),
+    ("handoff",),
+    ("upstream_review",),
+    ("release_wait",),
+    ("parked",),
+    ("released", "closed"),
+)
+OTHER_GROUP_LABEL = "Other"
+
+
+def _group_label(group: int) -> str:
+    if group >= len(STATUS_GROUPS):
+        return OTHER_GROUP_LABEL
+    return " / ".join(PHASE_LABELS[phase] for phase in STATUS_GROUPS[group])
+
+
+def _status_order(state: dict) -> tuple:
+    """Where a contribution stands in the status table: its group, its phase
+    inside the group, its activity in the order of the lifecycle table, then
+    its project. A phase the table does not have comes last."""
+    phase, activity = state["phase"], state["activity"]
+    place = next(((index, phases.index(phase)) for index, phases in enumerate(STATUS_GROUPS)
+                  if phase in phases), (len(STATUS_GROUPS), 0))
+    activities = [key.split(".", 1)[1] for key in lifecycle.LIFECYCLE
+                  if key.split(".", 1)[0] == phase]
+    rank = activities.index(activity) if activity in activities else len(activities)
+    return (*place, str(phase) if place[0] == len(STATUS_GROUPS) else "", rank, str(activity),
+            state["upstream"]["full_name"].casefold(), str(state.get("contribution_id") or ""))
+
+
 def render(states: list[dict], state_root: Path | None = None) -> str:
     """The status page. ``state_root`` is the committed `.state` directory
     from which each contribution's event log is read."""
     data = StateData(state_root)
-    states = sorted(states, key=lambda state: (state["upstream"]["full_name"].casefold(),
-                                               str(state.get("contribution_id") or "")))
+    states = sorted(states, key=_status_order)
     lines = [
         "---",
         "title: Status",
@@ -955,6 +988,8 @@ def render(states: list[dict], state_root: Path | None = None) -> str:
         "",
         "This table tracks work to contribute RISC-V support back to upstream projects. "
         "It is generated from the pipeline's durable state whenever the website is built. "
+        "Contributions are grouped by phase, in the order of the lifecycle, and sorted by "
+        "state inside each group. "
         "Open the event log under a project to see every recorded event, newest first: when it "
         "happened, the transition from one state to another (each state links to its entry in "
         "the [lifecycle table]({{ '/state-machine/table/' | relative_url }})), what caused it, "
@@ -967,7 +1002,15 @@ def render(states: list[dict], state_root: Path | None = None) -> str:
         '<table class="status-table">',
         "<thead><tr>" + "".join(f'<th scope="col">{escape_cell(h)}</th>' for h in HEADERS) + "</tr></thead>",
     ]
+    group = None
     for state in states:
+        if _status_order(state)[0] != group:
+            group = _status_order(state)[0]
+            count = sum(1 for other in states if _status_order(other)[0] == group)
+            lines.append('<tbody class="status-group"><tr>'
+                         f'<th scope="rowgroup" colspan="{len(HEADERS)}">'
+                         f'{escape_cell(_group_label(group))} '
+                         f'<span class="status-group__count">({count})</span></th></tr></tbody>')
         full_name = state["upstream"]["full_name"]
         issue = state["tracking_issue"]["number"]
         fork = state.get("fork") or {}
