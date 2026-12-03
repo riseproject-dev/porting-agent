@@ -1,0 +1,33 @@
+{
+  "at": "2026-12-03T10:49:53.981911+00:00",
+  "cause": {
+    "id": "47086838018",
+    "type": "result"
+  },
+  "contribution_id": "manicmaniac--arc4/28",
+  "details": {
+    "decision": "develop",
+    "evidence_id": "plan-manicmaniac--arc4--28-r0",
+    "from_state": "planning.agent_running",
+    "to_state": "development.fix_needed",
+    "verb": "admit_development"
+  },
+  "from": {
+    "activity": "agent_running",
+    "phase": "planning",
+    "revision": 0
+  },
+  "kind": "admit_development",
+  "revision_bumped": true,
+  "run": {
+    "attempt": 1,
+    "id": 47089810264
+  },
+  "schema_version": 1,
+  "sequence": 4,
+  "to": {
+    "activity": "fix_needed",
+    "phase": "development",
+    "revision": 1
+  }
+}

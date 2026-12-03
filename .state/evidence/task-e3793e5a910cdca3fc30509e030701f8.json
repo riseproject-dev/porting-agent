@@ -1,0 +1,141 @@
+{
+  "collected_at": "2026-12-03T10:49:53.981911+00:00",
+  "contribution_id": "manicmaniac--arc4/28",
+  "data": {
+    "admission_class": "configuration_integration",
+    "allowed_operations": [
+      "append",
+      "rewrite"
+    ],
+    "allowed_paths": [
+      ".github/workflows/*"
+    ],
+    "base_ref": "master",
+    "base_sha": "b4bd4940a0d68df0941f31ddac69cd711f5ae5b6",
+    "context": {
+      "commit_rules": {
+        "body_line_max_length": 72,
+        "body_required": false,
+        "max_commits": 2,
+        "signed_off_by_required": false,
+        "title_capitalization": "upper",
+        "title_max_length": 72,
+        "title_prefix_required": false,
+        "title_prefixes": [],
+        "title_trailing_period": "forbidden"
+      },
+      "history": {
+        "evidence_id": "history-e3793e5a910cdca3fc30509e030701f8",
+        "path": ".state/evidence/history-e3793e5a910cdca3fc30509e030701f8.json",
+        "sha256": "6b432e2909f5b43b1c90eff35598b65b81b8ca36d9f57d0c8c8396db47cf0e4c"
+      },
+      "reason_evidence": [
+        {
+          "data": {
+            "dependency_graph": {
+              "assessment": "The tool answered every query, but the graph does not contain this project: no node has packageName \"arc4\", no PyPI identity or version node for arc4 exists under the IRI pattern the graph uses for PyPI packages (verified with setuptools, which resolves at https://packagegraph.github.io/d/pkg/pypi/index/any/setuptools), no upstream or repository node exists for github.com/manicmaniac/arc4, and no package name starts with \"arc4\". A first broad query (FILTER CONTAINS over all subjects) timed out after 60 seconds and was replaced by the indexed lookups recorded here. This is a missing project, not an empty dependency graph: the graph gives no evidence about the dependencies or the reverse dependencies of arc4, and none is invented here. The dependency audit was therefore done from the checkout and the registries. Direct build dependency: setuptools (setup.py imports it; no pyproject.toml), a pure-Python wheel on public PyPI. Runtime dependencies: none (PyPI metadata requires_dist is empty). Test dependencies: none beyond the standard library. Transitive dependencies: none. Optional tooling outside the package: flake8, mypy, pygments, restructuredtext_lint and clang-format in the lint job, lcov and qlty for coverage, twine for upload, matplotlib, pycryptodome and rc4 for the benchmark; all run on x86_64 hosts only and are not needed for a riscv64 wheel. Reverse dependencies: the tracking issue states that one other python-wheels port needs arc4 from the RISE index; the graph cannot confirm or name it. No conflict between graph and checkout can exist, since the graph has no edg…"
+            },
+            "proposal": {
+              "admission_class": "configuration_integration",
+              "allowed_paths": [
+                ".github/workflows/*"
+              ],
+              "architecture_precedent": "Classification: all Linux builds share one hosted host (runs-on ubuntu-26.04) with the manylinux image as a job container; x86_64 is the only Linux architecture, with no architecture list, no QEMU and no native per-architecture rows. There is no aarch64, s390x, ppc64le or loong64 precedent at all; the nearest precedent is the build-manylinux-wheels job itself and, for a non-x86 target, the macos-14 rows (arm64 hosts producing universal2 wheels). Recommendation: stay on the shared ubuntu-26.04 host and add the riscv64 image through QEMU in a sibling job that mirrors build-manylinux-wheels. ubuntu-24.04-riscv is not recommended: no native-per-architecture topology exists and no technical incompatibility with the shared host is known (a single C file compiles in seconds even emulated).",
+              "decision": "develop",
+              "fork_guards": "None: no workflow has a github.repository condition. What differs on a fork: Test runs on every push to any branch (its upload-coverage job needs secrets.QLTY_COVERAGE_TOKEN and is expected to fail on a fork without it; inference, skip-errors is false); Release runs only for tags or workflow_dispatch; deploy needs secrets.TWINE_PASSWORD. Pull requests trigger nothing, here or upstream.",
+              "path_coverage": [
+                {
+                  "area": "build",
+                  "assessment": "Wheels are built only in release.yml (build-manylinux-wheels for Linux, build-wheels for macOS and Windows). A riscv64 wheel needs a new job there. setup.py needs no change: one Extension from arc4.c without architecture conditions, built unchanged on riscv64 downstream (python-wheels PR 1481). There is no pyproject.toml, setup.cfg or cibuildwheel configuration to touch.",
+                  "paths": [
+                    ".github/workflows/release.yml"
+                  ]
+                },
+                {
+                  "area": "test",
+                  "assessment": "The riscv64 wheel is tested inside the new release job (install the repaired wheel, python -m unittest discover). test.yml is listed because a push-time riscv64 test job is the optional second step if the owner wants riscv64 exercised on every push; the recommended series does not change it, because its jobs use actions/setup-python on the x86_64 host (it installs host interpreters, so a riscv64 test would again need the emulated container) and feed the coverage upload. test_arc4.py needs no change (standard library only; passed on riscv64 downstream).",
+                  "paths": [
+                    ".github/workflows/release.yml",
+                    ".github/workflows/test.yml"
+                  ]
+                },
+                {
+                  "area": "release",
+                  "assessment": "The deploy job uploads every artifact matching arc4-* with twine and lists its prerequisites in needs. The new job must be added to needs and name its artifacts arc4-wheels-manylinux-riscv64-<tag> so they are downloaded and do not collide with the x86_64 artifact names. No other release consumer exists: no separate release repository, GitHub releases carry no assets, benchmark.yml is unrelated.",
+                  "paths": [
+                    ".github/workflows/release.yml"
+                  ]
+                },
+                {
+                  "area": "packaging",
+                  "assessment": "setup.py (classifiers \"Operating System :: OS Independent\", python_requires >=3.11, no dependency), MANIFEST.in and arc4-stubs are architecture neutral; nothing names a platform, so no packaging metadata changes. Verified by reading setup.py and MANIFEST.in at the base commit.",
+                  "paths": []
+                },
+                {
+                  "area": "documentation",
+                  "assessment": "README.rst and docs/ promise \"pre-built wheels\" without listing platforms or architectures, and no support matrix or changelog file exists (release notes are generated from pull request titles). Nothing to update for a new wheel platform.",
+                  "paths": []
+                },
+                {
+                  "area": "native_sources",
+                  "assessment": "arc4.c is portable C: only Python C API calls and memcpy over unsigned char state, preprocessor conditions on __STDC_VERSION__ and PYPY_VERSION only, no assembly, intrinsics, endianness or word-size assumptions (grep of arc4.c). The unchanged 0.5.0 source built and passed the test suite on riscv64 in the downstream build.",
+                  "paths": []
+                }
+              ],
+              "risks": "The owner has never been asked about riscv64 or about QEMU in the release workflow; he may prefer another shape, or decline a platform he cannot test locally. Emulated jobs each pull a 456 MB image and run under QEMU; the build is one C file, so minutes at most are expected (estimate, to be measured on the fork). The job adds a new action (docker/setup-qemu-action) to a workflow whose every job gates deploy; a failure of the riscv64 job blocks a release like any other build job, which matches how the existing jobs behave. Fork pull requests get no upstream CI, so the evidence must come from fork runs. Python 3.15 is in the matrix on master; if the riscv64 image lacked a tag the row would fail, so the worker checks /opt/python in the image. The inference that a foreign-architecture job con…",
+              "target_matrix": "manylinux_2_39_riscv64 wheels for CPython cp311, cp312, cp313, cp314 and cp315 (the tags of the x86_64 matrix on master). Not built: pp311 (no PyPy for riscv64), musllinux (the project builds no musllinux wheel for any architecture)."
+            }
+          },
+          "evidence_id": "plan-manicmaniac--arc4--28-r0",
+          "kind": "plan",
+          "limitations": [],
+          "reference": {
+            "path": ".state/evidence/plan-manicmaniac--arc4--28-r0.json",
+            "sha256": "be4bf7c8558c2b0f5de9c650aa5c28686900043e8e4cf32fd9ef65e6fd0a840f"
+          },
+          "summary": "Plan: develop, configuration_integration, scope .github/workflows/*. arc4 0.6.0 on PyPI has no riscv64 wheel (Linux wheels are manylinux x86_64 only). The single C source is portable and already builds and passes its tests on riscv64 downstream; setuptools is the only build dependency and nothing needs the RISE index. The wheel build is the hand-written release.yml: add one job on the hosted ubuntu-26.04 runner that registers QEMU and builds, repairs and tests manylinux_2_39_riscv64 wheels for CPython 3.11 to 3.15 in the pypa image, and add it to the needs of deploy. No PyPy on riscv64. Upstream has no riscv64 history (7 issues and 113 pull requests listed); the sole maintainer accepts outside workflow changes by cherry-pick after green CI, and fork pull requests get no CI, so fork runs are the evidence. The project graph has no node for arc4; dependencies were audited from the checkout and PyPI. No ecosystem report exists. History of the task is empty."
+        }
+      ],
+      "requested_at": "2026-12-03T10:49:53.981911+00:00",
+      "tracking_issue": {
+        "description": "### Upstream repository\n\nhttps://github.com/manicmaniac/arc4\n\n### Packages\n\narc4\n\n### Upstream target branch\n\n_No response_\n\n### Additional notes\n\nLevel-0 riscv64 upstreaming candidate from the python-wheels dependency graph (snapshot 2026-11-30, riseproject-dev/python-wheels@1fabedb). All of its runtime, build and test dependencies are on pypi.org as pure-Python or riscv64 wheels (or as sdists RISE doesn't host). Upstream can build and test riscv64 wheels without pypi.riseproject.dev.\n\n- downstream recipe: https://github.com/riseproject-dev/python-wheels/blob/main/.github/workflows/build-arc4.yml (cibuildwheel)\n- version analysed: 0.5.0 (no riscv64 wheel on pypi.org)\n- build requirements: `setuptools>=40.8.0`\n- runtime dependencies: none\n- test requirements used downstream: none\n- unblocks 1 other python-wheels ports that need it from pypi.riseproject.dev\n- python-wheels upstreaming-state already tracks this project (contributions: manicmaniac--arc4/1560)\n\n---\n_Generated by [Claude Code](https://claude.ai/code)_",
+        "description_digest": "34fcc131fe763c1bb28003c4d0826d66821932eb13e3a2a9c7125aef1bfb1a62",
+        "id": 6703342059,
+        "number": 28,
+        "url": "https://github.com/riseproject-dev/porting-agent/issues/28"
+      }
+    },
+    "contribution_id": "manicmaniac--arc4/28",
+    "dedupe_key": "manicmaniac--arc4/28@g0.r1:development_patch",
+    "distributions": [
+      "arc4"
+    ],
+    "expected_head": "b4bd4940a0d68df0941f31ddac69cd711f5ae5b6",
+    "feedback_evidence_ids": [],
+    "fork": "riseproject-upstreaming/arc4",
+    "fork_name": "arc4",
+    "fork_repository_id": 1481983731,
+    "generation": 0,
+    "instructions": "The fork and its development branch riscv64-dev already exist: the controller created them before planning. Write the smallest patch to the fork's riscv64 branch that makes the upstream project build, test and release for Linux riscv64 through its own build, test and release tooling, following the nearest existing architecture pattern. The project's own CI must run on the fork: if a job is guarded to the upstream repository (for example `if: github.repository == 'owner/repo'`), lift the guard in a separate {debug} commit. The project's CI must build and test riscv64 on the fork following the project's runner topology (a native `ubuntu-24.04-riscv` row only where the project uses native per-architecture rows). If the project already has such a job, the fix may be only the {debug} commit. Review the committed series with the review loop of the worker prompt before you return it. Return the proposal and patch series as the artifact.",
+    "legacy_scope_extension": false,
+    "reason_ids": [
+      "plan-manicmaniac--arc4--28-r0"
+    ],
+    "ref": "riscv64-dev",
+    "review_scope_extension": false,
+    "revision": 1,
+    "task": "development_patch",
+    "tracking_issue": 28,
+    "upstream": "manicmaniac/arc4",
+    "upstream_facing": false,
+    "upstream_repository_id": 149815580
+  },
+  "digests": {
+    "task_id": "e3793e5a910cdca3fc30509e030701f899a1b0594465e9ba8c07da56d0748ccd"
+  },
+  "evidence_id": "task-e3793e5a910cdca3fc30509e030701f8",
+  "kind": "task",
+  "policy_version": "2026-11-18.1-proposed",
+  "schema_version": 1,
+  "summary": "Task file of the development_patch task manicmaniac--arc4/28@g0.r1:development_patch"
+}
