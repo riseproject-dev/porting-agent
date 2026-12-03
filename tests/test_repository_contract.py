@@ -216,6 +216,7 @@ class TestRepositoryHygiene(unittest.TestCase):
                 "scripts/git_identity.sh",
                 "scripts/indexed_runs.sh",
                 "scripts/install_gh_aw.sh",
+                "scripts/website_actions_policy.sh",
             },
         )
 

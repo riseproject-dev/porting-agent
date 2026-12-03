@@ -54,6 +54,8 @@ GitHub blocks `pull_request_target` in a public repository unless an Actions pol
 
 The deploy job also runs only for a pull request from a branch of this repository.
 
+A repository admin creates or updates the policy with `scripts/website_actions_policy.sh`; `DRY_RUN=1` prints the request without sending it.
+
 ## Deployment and retries
 
 The deploy job has only `contents: read`, `pull-requests: read`, `pages: write`, and `id-token: write`. A separate preview-comment job has only `pull-requests: write`. Neither receives a model credential or destination App credential.
