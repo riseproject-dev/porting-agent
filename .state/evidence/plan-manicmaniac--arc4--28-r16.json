@@ -1,0 +1,1098 @@
+{
+  "collected_at": "2026-12-03T19:46:42.587934+00:00",
+  "contribution_id": "manicmaniac--arc4/28",
+  "data": {
+    "ci": {
+      "workflows": [
+        {
+          "actions": [
+            {
+              "name": "actions/checkout",
+              "version": "v7"
+            },
+            {
+              "name": "actions/setup-python",
+              "version": "v7"
+            },
+            {
+              "name": "actions/upload-artifact",
+              "version": "v7"
+            },
+            {
+              "name": "actions/download-artifact",
+              "version": "v8"
+            },
+            {
+              "name": "docker/setup-qemu-action",
+              "version": "v4"
+            }
+          ],
+          "matrix_change_lines": 0,
+          "origin": "hand_written",
+          "path": ".github/workflows/release.yml",
+          "proposed_change": "--- a/.github/workflows/release.yml\n+++ b/.github/workflows/release.yml\n@@ new job after build-manylinux-wheels\n+  build-manylinux-riscv64-wheels:\n+    runs-on: ubuntu-26.04\n+    strategy:\n+      fail-fast: false\n+      matrix:\n+        python-version:\n+        - cp311-cp311\n+        - cp312-cp312\n+        - cp313-cp313\n+        - cp314-cp314\n+        - cp315-cp315\n+    steps:\n+    - uses: actions/checkout@v7\n+    - uses: docker/setup-qemu-action@v4\n+      with:\n+        platforms: riscv64\n+    - run: |\n+        docker run --rm --platform linux/riscv64 -v \"$PWD:/io\" -w /io \\\n+          quay.io/pypa/manylinux_2_39_riscv64 sh -ec '\n+            python=/opt/python/${{ matrix.python-version }}/bin/python\n+            $python -m pip install setuptools\n+            $python -m pip wheel .\n+            auditwheel repair arc4-*-linux*.whl --plat manylinux_2_39_riscv64\n+            $python -m pip install wheelhouse/arc4-*.whl\n+            $python -m unittest discover --verbose'\n+    - uses: actions/upload-artifact@v7\n+      with:\n+        name: arc4-wheels-manylinux-riscv64-${{ matrix.python-version }}\n+        path: wheelhouse/arc4-*-manylinux*.whl\n@@ deploy\n     needs:\n     - build-sdist\n     - build-wheels\n     - build-manylinux-wheels\n+    - build-manylinux-riscv64-wheels\n",
+          "runners": [
+            {
+              "custom": false,
+              "label": "ubuntu-26.04"
+            },
+            {
+              "custom": false,
+              "label": "macos-14"
+            },
+            {
+              "custom": false,
+              "label": "windows-2022"
+            }
+          ],
+          "toolchain_setup": [
+            "actions/setup-python (sdist, macOS and Windows wheels, deploy)",
+            "interpreters of the manylinux image under /opt/python (Linux wheels)"
+          ]
+        },
+        {
+          "actions": [
+            {
+              "name": "actions/checkout",
+              "version": "v7"
+            },
+            {
+              "name": "actions/setup-python",
+              "version": "v7"
+            },
+            {
+              "name": "qltysh/qlty-action/install",
+              "version": "v2"
+            },
+            {
+              "name": "qltysh/qlty-action/coverage",
+              "version": "v2"
+            },
+            {
+              "name": "actions/upload-artifact",
+              "version": "v7"
+            },
+            {
+              "name": "actions/download-artifact",
+              "version": "v8"
+            }
+          ],
+          "matrix_change_lines": 0,
+          "origin": "hand_written",
+          "path": ".github/workflows/test.yml",
+          "runners": [
+            {
+              "custom": false,
+              "label": "ubuntu-26.04"
+            },
+            {
+              "custom": false,
+              "label": "ubuntu-latest"
+            }
+          ],
+          "toolchain_setup": [
+            "actions/setup-python"
+          ]
+        }
+      ]
+    },
+    "contribution_guidelines": {
+      "commit_conventions": {
+        "examples": [
+          "Build wheels for Python 3.15",
+          "Use manylinux_2_28 due to EOL of 2_24",
+          "Use python -m pip in manylinux to support PyPy",
+          "Update macOS and Windows runner versions",
+          "Add Python 3.14 support and wheels",
+          "Replace PyPy 3.10 manylinux with 3.11, add PyPy 3.11 to build matrices"
+        ],
+        "observations": "Measured: all 100 titles start with a capital letter, none ends with a period, none has a prefix or scope, the longest is 70 characters and 90 of 100 are at most 44. 14 of 100 commits have a body; the longest body line is 72 characters. No commit has a Signed-off-by trailer. The project states no limit; 72 is recorded as the bound every sampled title and body line respects. Not measurable: titles are in the imperative mood and name the thing changed (\"Build wheels for Python 3.15\", \"Use manylinux_2_28 due to EOL of 2_24\", \"Fix pip not found in manylinux container\"); issue numbers are not put in titles; a body, when present, gives the reason in one short paragraph. Pull requests are merged with merge commits and usually hold one commit, so a single commit is the expected shape here; two is the most that fits the precedent (#118). Some owner commits carry a Co-authored-by trailer for his own tooling; a contribution needs no trailer.",
+        "rules": {
+          "body_line_max_length": 72,
+          "body_required": false,
+          "max_commits": 2,
+          "signed_off_by_required": false,
+          "title_capitalization": "upper",
+          "title_max_length": 72,
+          "title_prefix_required": false,
+          "title_prefixes": [],
+          "title_trailing_period": "forbidden"
+        },
+        "sample": {
+          "commits": 100,
+          "range": "20b0618c60d97eb358851fc2e44c57518fa56ffb^..b4bd4940a0d68df0941f31ddac69cd711f5ae5b6 (git log --no-merges -100 on master)"
+        },
+        "sources": [
+          {
+            "finding": "The last 100 non-merge commits of master (b4bd494 back to 20b0618): titles measured with git log --no-merges --format=%s -100. 72 by the owner, 27 by Renovate, 1 by an outside contributor.",
+            "url": "https://github.com/manicmaniac/arc4/commits/b4bd4940a0d68df0941f31ddac69cd711f5ae5b6"
+          },
+          {
+            "finding": "Newest merged pull request touching .github/workflows: one commit, \"Build wheels for Python 3.15\", merged with a merge commit (\"Merge pull request #120 from ...\"). The repository has 108 merge commits; pull requests are merged, not squashed.",
+            "url": "https://github.com/manicmaniac/arc4/pull/120"
+          },
+          {
+            "finding": "Two commits (the cherry-picked outside commit \"Add Python 3.14 support and wheels\" and the owner fix \"Fix Python 3.11 compatibility checks\"), each a complete change with its own title.",
+            "url": "https://github.com/manicmaniac/arc4/pull/118"
+          }
+        ],
+        "title_lengths": {
+          "max": 70,
+          "median": 34,
+          "p90": 44
+        }
+      },
+      "contributing": {
+        "documents": [],
+        "instructions": [
+          "Run the test suite the README names: python -m unittest discover (it also runs the README doctest and imports setup.py).",
+          "Keep the lint job green: clang-format --Werror --dry-run arc4.c, flake8, stubtest arc4 and rst-lint README.rst (only relevant if those files change; this contribution changes none of them).",
+          "No changelog or news file exists; release notes are generated from pull request titles, so the pull request title is the changelog entry.",
+          "No CLA, no DCO sign-off and no commit message rule is stated."
+        ],
+        "searched": [
+          "CONTRIBUTING.md",
+          "CONTRIBUTING.rst",
+          ".github/CONTRIBUTING.md",
+          ".github/CONTRIBUTING.rst",
+          "docs/contributing*",
+          "DEVELOPMENT.md",
+          "README.rst (Testing section)",
+          "https://arc4.readthedocs.io/en/latest/ (developer sections)"
+        ],
+        "sources": [
+          {
+            "finding": "Root listing at the base commit: no CONTRIBUTING file in any spelling and no DEVELOPMENT.md.",
+            "url": "https://github.com/manicmaniac/arc4/tree/b4bd4940a0d68df0941f31ddac69cd711f5ae5b6"
+          },
+          {
+            "finding": ".github holds only workflows; no CONTRIBUTING file.",
+            "url": "https://github.com/manicmaniac/arc4/tree/b4bd4940a0d68df0941f31ddac69cd711f5ae5b6/.github"
+          },
+          {
+            "finding": "docs holds the Sphinx sources only; no contributing page, and the Read the Docs site has no developer section.",
+            "url": "https://github.com/manicmaniac/arc4/tree/b4bd4940a0d68df0941f31ddac69cd711f5ae5b6/docs"
+          },
+          {
+            "finding": "The only contributor-facing text: section Testing, \"python -m unittest discover\". No sign-off, CLA, changelog or commit rule is stated anywhere.",
+            "url": "https://github.com/manicmaniac/arc4/blob/b4bd4940a0d68df0941f31ddac69cd711f5ae5b6/README.rst"
+          },
+          {
+            "finding": "What CI enforces on every push: unittest on CPython 3.11 to 3.15 and PyPy 3.11, clang-format --Werror on arc4.c, flake8, stubtest arc4, rst-lint README.rst.",
+            "url": "https://github.com/manicmaniac/arc4/blob/b4bd4940a0d68df0941f31ddac69cd711f5ae5b6/.github/workflows/test.yml"
+          }
+        ],
+        "status": "none_found"
+      },
+      "pull_request_template": {
+        "searched": [
+          "PULL_REQUEST_TEMPLATE.md",
+          "pull_request_template.md",
+          ".github/PULL_REQUEST_TEMPLATE.md",
+          ".github/pull_request_template.md",
+          ".github/PULL_REQUEST_TEMPLATE/",
+          "docs/PULL_REQUEST_TEMPLATE.md",
+          "docs/pull_request_template.md"
+        ],
+        "sources": [
+          {
+            "finding": "Root listing at the base commit: .clang-format, .github, .gitignore, LICENSE, MANIFEST.in, README.rst, arc4-stubs, arc4.c, benchmark.py, docs, renovate.json, setup.py, test_arc4.py, tox.ini. No pull request template.",
+            "url": "https://github.com/manicmaniac/arc4/tree/b4bd4940a0d68df0941f31ddac69cd711f5ae5b6"
+          },
+          {
+            "finding": ".github contains only the workflows directory (benchmark.yml, release.yml, test.yml): no template file and no PULL_REQUEST_TEMPLATE directory.",
+            "url": "https://github.com/manicmaniac/arc4/tree/b4bd4940a0d68df0941f31ddac69cd711f5ae5b6/.github"
+          },
+          {
+            "finding": "docs contains Makefile, arc4.rst, conf.py, index.rst, license.rst, make.bat, readme.rst: no pull request template.",
+            "url": "https://github.com/manicmaniac/arc4/tree/b4bd4940a0d68df0941f31ddac69cd711f5ae5b6/docs"
+          }
+        ],
+        "status": "none_found",
+        "templates": []
+      },
+      "reviewers": {
+        "expectations": [
+          "Give evidence of a green run: link the fork run of the Release workflow with the five riscv64 rows green (and the Test run) in the pull request description, because upstream CI does not run on pull requests from forks. Say plainly that the fork run had the macOS rows disabled for runner availability and that the submitted commit does not touch them.",
+          "Keep the change in the hand-written style of release.yml: two-space YAML with list items at the indentation of their key, explicit runner label ubuntu-26.04, actions pinned by version tag (not by hash), python-version matrix of manylinux tags.",
+          "One small commit with an imperative, capitalized title without prefix or period, in the manner of \"Build wheels for Python 3.15\"; the commit must stand on its own because the owner may cherry-pick it.",
+          "Do not let the release depend on anything the owner does not control: a job on a runner label that nothing serves stays queued and blocks deploy (#112).",
+          "Describe the pull request briefly: what is added and why, then how it was tested (the owner uses either one paragraph or a Summary list plus a Test plan list).",
+          "Test what is built: the riscv64 job should install the repaired wheel and run python -m unittest discover in the riscv64 container, since no other job exercises riscv64."
+        ],
+        "paths": [
+          {
+            "codeowners": [],
+            "path": ".github/workflows/*",
+            "reviewers": [
+              {
+                "expectations": "Wants proof that a workflow change works: a green CI run he can open. Fork pull requests get no CI here, so link the fork runs in the description and expect him to cherry-pick the commit into an upstream branch, run the Release workflow as a dry run there, and merge his own pull request while closing the contributed one as superseded; that outcome is acceptance. Follow the existing shape of release.yml: explicit runner version, actions by version tag, matrix of /opt/python tags, the same three build commands, artifacts named arc4-* so deploy picks them up. Wheels must be built by the project workflow, never attached.",
+                "login": "manicmaniac",
+                "review_urls": [
+                  "https://github.com/manicmaniac/arc4/pull/117#issuecomment-7329082958",
+                  "https://github.com/manicmaniac/arc4/pull/58#pullrequestreview-1120692632",
+                  "https://github.com/manicmaniac/arc4/issues/11#issuecomment-708547320"
+                ],
+                "role": "Owner, sole maintainer and release owner; wrote 65 of the 92 commits on .github/workflows and merged every pull request"
+              }
+            ]
+          }
+        ],
+        "searched": [
+          "CODEOWNERS",
+          ".github/CODEOWNERS",
+          "docs/CODEOWNERS",
+          "git log --format=%an -- .github/workflows (65 Ryosuke Ito, 26 renovate[bot], 1 nojpilot)",
+          "reviews, review threads and comments of pull requests #117, #118, #119, #120, #112, #111, #110, #109, #108, #72, #70, #68, #55, #54, #17, #12, #58"
+        ],
+        "sources": [
+          {
+            "finding": "No CODEOWNERS file in the root, .github or docs: the directory listings show none.",
+            "url": "https://github.com/manicmaniac/arc4/tree/b4bd4940a0d68df0941f31ddac69cd711f5ae5b6/.github"
+          },
+          {
+            "finding": "The owner on the only outside pull request, which changed .github/workflows: CI runs on pushes only, so he cherry-picked the commit into an upstream branch keeping the author, fixed what CI showed, linked the green run and closed the outside pull request as superseded.",
+            "url": "https://github.com/manicmaniac/arc4/pull/117#issuecomment-7329082958"
+          },
+          {
+            "finding": "Owner pull request changing release.yml and test.yml: one paragraph of description, matrices of both workflows and the classifier changed together, merged after the push-triggered Test run was green.",
+            "url": "https://github.com/manicmaniac/arc4/pull/120"
+          },
+          {
+            "finding": "Owner pull request on release.yml: description with a Summary list and a Test plan list; records that jobs on a runner label nobody serves stay queued indefinitely and block the release.",
+            "url": "https://github.com/manicmaniac/arc4/pull/112"
+          },
+          {
+            "finding": "Owner pull request on the manylinux matrix: explains the cause by what the image contains (/opt/python tags) and changes only the rows needed.",
+            "url": "https://github.com/manicmaniac/arc4/pull/111"
+          },
+          {
+            "finding": "Owner convention for workflows: actions referenced by version tag rather than commit hash.",
+            "url": "https://github.com/manicmaniac/arc4/commit/b9add93"
+          }
+        ],
+        "status": "found"
+      },
+      "series_requirements": []
+    },
+    "contribution_id": "manicmaniac--arc4/28",
+    "dependency_graph": {
+      "assessment": "Queried again for this refresh. The tool answered every query, but the graph does not contain this project: no node has packageName \"arc4\", no PyPI identity or version node for arc4 exists under the IRI pattern the graph uses for PyPI packages (verified with setuptools, which resolves at https://packagegraph.github.io/d/pkg/pypi/index/any/setuptools), no upstream or repository node exists for github.com/manicmaniac/arc4, and nothing points at the expected arc4 node. This is a missing project, not an empty dependency graph: the graph gives no evidence about the dependencies or the reverse dependencies of arc4, and none is invented here. The dependency audit was therefore done from the checkout and the registries. Direct build dependency: setuptools (setup.py imports it; no pyproject.toml), a pure-Python wheel on public PyPI (84.2.1). Runtime dependencies: none (PyPI metadata requires_dist is empty). Test dependencies: none beyond the standard library. Transitive dependencies: none. Optional tooling outside the package: flake8, mypy, pygments, restructuredtext_lint and clang-format in the lint job, lcov and qlty for coverage, twine for upload, matplotlib, pycryptodome and rc4 for the benchmark; all run on x86_64 hosts only and are not needed for a riscv64 wheel. Reverse dependencies: the tracking issue states that one other python-wheels port needs arc4 from the RISE index; the graph cannot confirm or name it. No conflict between graph and checkout can exist, since the graph has no edge for this project.",
+      "canonical_project": "arc4 (PyPI distribution of https://github.com/manicmaniac/arc4): not present in the graph; expected node https://packagegraph.github.io/d/pkg/pypi/index/any/arc4 does not exist",
+      "query": {
+        "follow_up_queries": [
+          "PREFIX c: <https://purl.org/packagegraph/ontology/core#> PREFIX py: <https://purl.org/packagegraph/ontology/pypi#> SELECT ?s ?p ?o WHERE { VALUES ?s { <https://packagegraph.github.io/d/pkg/pypi/index/any/arc4> <https://packagegraph.github.io/d/repo/github.com%2Fmanicmaniac%2Farc4> <https://packagegraph.github.io/d/upstream/https%3A%2F%2Fgithub.com%2Fmanicmaniac%2Farc4> } ?s ?p ?o } LIMIT 100",
+          "PREFIX c: <https://purl.org/packagegraph/ontology/core#> PREFIX py: <https://purl.org/packagegraph/ontology/pypi#> SELECT ?s ?p WHERE { ?s ?p <https://packagegraph.github.io/d/pkg/pypi/index/any/arc4> } LIMIT 100",
+          "PREFIX c: <https://purl.org/packagegraph/ontology/core#> PREFIX py: <https://purl.org/packagegraph/ontology/pypi#> SELECT ?s ?p ?o WHERE { ?s c:isVersionOf <https://packagegraph.github.io/d/pkg/pypi/index/any/arc4> ; ?p ?o } LIMIT 100",
+          "PREFIX c: <https://purl.org/packagegraph/ontology/core#> PREFIX py: <https://purl.org/packagegraph/ontology/pypi#> SELECT ?s ?p ?o WHERE { ?s c:upstreamPackageName \"arc4\" ; ?p ?o } LIMIT 20",
+          "PREFIX c: <https://purl.org/packagegraph/ontology/core#> PREFIX py: <https://purl.org/packagegraph/ontology/pypi#> SELECT ?p ?o WHERE { <https://packagegraph.github.io/d/pkg/pypi/index/any/setuptools> ?p ?o } LIMIT 5"
+        ],
+        "query": "PREFIX c: <https://purl.org/packagegraph/ontology/core#> PREFIX py: <https://purl.org/packagegraph/ontology/pypi#> SELECT ?s ?p ?o WHERE { ?s c:packageName \"arc4\" . ?s ?p ?o } LIMIT 100"
+      },
+      "result": {
+        "follow_ups": [
+          {
+            "query": "PREFIX c: <https://purl.org/packagegraph/ontology/core#> PREFIX py: <https://purl.org/packagegraph/ontology/pypi#> SELECT ?s ?p ?o WHERE { VALUES ?s { <https://packagegraph.github.io/d/pkg/pypi/index/any/arc4> <https://packagegraph.github.io/d/repo/github.com%2Fmanicmaniac%2Farc4> <https://packagegraph.github.io/d/upstream/https%3A%2F%2Fgithub.com%2Fmanicmaniac%2Farc4> } ?s ?p ?o } LIMIT 100",
+            "result": {
+              "head": {
+                "vars": [
+                  "s",
+                  "p",
+                  "o"
+                ]
+              },
+              "results": {
+                "bindings": []
+              }
+            }
+          },
+          {
+            "query": "PREFIX c: <https://purl.org/packagegraph/ontology/core#> PREFIX py: <https://purl.org/packagegraph/ontology/pypi#> SELECT ?s ?p WHERE { ?s ?p <https://packagegraph.github.io/d/pkg/pypi/index/any/arc4> } LIMIT 100",
+            "result": {
+              "head": {
+                "vars": [
+                  "s",
+                  "p"
+                ]
+              },
+              "results": {
+                "bindings": []
+              }
+            }
+          },
+          {
+            "query": "PREFIX c: <https://purl.org/packagegraph/ontology/core#> PREFIX py: <https://purl.org/packagegraph/ontology/pypi#> SELECT ?s ?p ?o WHERE { ?s c:isVersionOf <https://packagegraph.github.io/d/pkg/pypi/index/any/arc4> ; ?p ?o } LIMIT 100",
+            "result": {
+              "head": {
+                "vars": [
+                  "s",
+                  "p",
+                  "o"
+                ]
+              },
+              "results": {
+                "bindings": []
+              }
+            }
+          },
+          {
+            "query": "PREFIX c: <https://purl.org/packagegraph/ontology/core#> PREFIX py: <https://purl.org/packagegraph/ontology/pypi#> SELECT ?s ?p ?o WHERE { ?s c:upstreamPackageName \"arc4\" ; ?p ?o } LIMIT 20",
+            "result": {
+              "head": {
+                "vars": [
+                  "s",
+                  "p",
+                  "o"
+                ]
+              },
+              "results": {
+                "bindings": []
+              }
+            }
+          },
+          {
+            "query": "PREFIX c: <https://purl.org/packagegraph/ontology/core#> PREFIX py: <https://purl.org/packagegraph/ontology/pypi#> SELECT ?p ?o WHERE { <https://packagegraph.github.io/d/pkg/pypi/index/any/setuptools> ?p ?o } LIMIT 5",
+            "result": {
+              "head": {
+                "vars": [
+                  "p",
+                  "o"
+                ]
+              },
+              "results": {
+                "bindings": [
+                  {
+                    "o": {
+                      "type": "uri",
+                      "value": "https://purl.org/packagegraph/ontology/core#PackageIdentity"
+                    },
+                    "p": {
+                      "type": "uri",
+                      "value": "http://www.w3.org/1999/02/22-rdf-syntax-ns#type"
+                    }
+                  },
+                  {
+                    "o": {
+                      "type": "uri",
+                      "value": "https://packagegraph.github.io/d/pkg/pypi/index/any/lerobot/0.7.0"
+                    },
+                    "p": {
+                      "type": "uri",
+                      "value": "https://purl.org/packagegraph/ontology/core#isDirectDependencyOf"
+                    }
+                  },
+                  {
+                    "o": {
+                      "type": "uri",
+                      "value": "https://packagegraph.github.io/d/pkg/pypi/index/any/frappe-bench/5.31.1"
+                    },
+                    "p": {
+                      "type": "uri",
+                      "value": "https://purl.org/packagegraph/ontology/core#isDirectDependencyOf"
+                    }
+                  },
+                  {
+                    "o": {
+                      "type": "uri",
+                      "value": "https://packagegraph.github.io/d/pkg/pypi/index/any/yourdfpy/0.0.60"
+                    },
+                    "p": {
+                      "type": "uri",
+                      "value": "https://purl.org/packagegraph/ontology/core#isDirectDependencyOf"
+                    }
+                  },
+                  {
+                    "o": {
+                      "type": "uri",
+                      "value": "https://packagegraph.github.io/d/pkg/pypi/index/any/deepecho/0.9.0"
+                    },
+                    "p": {
+                      "type": "uri",
+                      "value": "https://purl.org/packagegraph/ontology/core#isDirectDependencyOf"
+                    }
+                  }
+                ]
+              }
+            }
+          }
+        ],
+        "primary": {
+          "head": {
+            "vars": [
+              "s",
+              "p",
+              "o"
+            ]
+          },
+          "results": {
+            "bindings": []
+          }
+        }
+      },
+      "success": true,
+      "tool": "project_graph_query"
+    },
+    "ecosystem_report": {
+      "status": "absent"
+    },
+    "expected_revision": 16,
+    "highlights": [
+      "arc4 is a one-file C extension (RC4 cipher) for Python, released on PyPI only.",
+      "PyPI 0.6.0 has x86_64 Linux, macOS and Windows wheels; no riscv64 wheel.",
+      "Decision unchanged: develop. One commit adds a QEMU manylinux_2_39_riscv64 wheel job to release.yml.",
+      "That commit is green on the fork: five riscv64 rows (cp311 to cp315) build and pass the tests.",
+      "Fork CI is blocked only by cancelled macOS rows; per the owner, a {debug} commit disables macOS on the fork.",
+      "Next: push that {debug} commit, get a green fork run, then offer the single riscv64 commit upstream."
+    ],
+    "history": [
+      {
+        "decision": "Downstream, not upstream: merged into riseproject-dev/python-wheels by luhenry on 2026-09-08. It builds arc4 0.5.0 for riscv64 with cibuildwheel in manylinux_2_39_riscv64 and runs the upstream unittest suite against the wheel (21 passed, 1 skipped on cp312). It shows the unchanged upstream source needs no riscv64 fix. Upstream itself has no riscv64 issue or pull request.",
+        "outcome": "accepted",
+        "review_urls": [],
+        "reviewers": [
+          "luhenry"
+        ],
+        "url": "https://github.com/riseproject-dev/python-wheels/pull/1481"
+      },
+      {
+        "decision": "Development pull request of this contribution on the fork, not an upstream submission. Its riscv64 commit 063bb0e (the QEMU manylinux_2_39_riscv64 job in release.yml) passes for cp311 to cp315 in fork run 47113971378; the pull request stays open because macOS rows unrelated to riscv64 are cancelled on the fork. No review. Upstream itself still has no riscv64 issue or pull request.",
+        "outcome": "open",
+        "review_urls": [],
+        "reviewers": [],
+        "url": "https://github.com/riseproject-upstreaming/arc4/pull/1"
+      }
+    ],
+    "maintainers": [
+      {
+        "name": "Ryosuke Ito (manicmaniac)",
+        "role": "Owner, sole maintainer, only reviewer and merger, and release owner: author of 293 of 321 commits, author named in setup.py, merges every pull request and runs the Release workflow that uploads to PyPI with the repository secret.",
+        "sources": [
+          "https://github.com/manicmaniac/arc4",
+          "https://github.com/manicmaniac/arc4/pull/117#issuecomment-7329082958",
+          "https://github.com/manicmaniac/arc4/blob/b4bd4940a0d68df0941f31ddac69cd711f5ae5b6/setup.py",
+          "https://github.com/manicmaniac/arc4/actions/runs/46789449961"
+        ]
+      },
+      {
+        "name": "renovate[bot]",
+        "role": "Automation, not a decision maker: opens the pull requests that bump action versions, the runner image and the Python version in the workflows (33 of 113 pull requests), which the owner merges.",
+        "sources": [
+          "https://github.com/manicmaniac/arc4/issues/63",
+          "https://github.com/manicmaniac/arc4/blob/b4bd4940a0d68df0941f31ddac69cd711f5ae5b6/renovate.json"
+        ]
+      }
+    ],
+    "project": {
+      "build_and_test": "Build: python setup.py build_ext --inplace, or pip wheel . (release). Test: python -m unittest discover --verbose from the repository root (runs test_arc4.py, the arc4 doctests and the README doctest). CI: .github/workflows/test.yml on every push (jobs test for CPython 3.11 to 3.15 and PyPy 3.11 on ubuntu-26.04, upload-coverage, lint) and .github/workflows/release.yml on tags or manual dispatch (build-sdist, build-wheels, build-manylinux-wheels, deploy).",
+      "build_systems": [
+        "setuptools (setup.py)",
+        "GitHub Actions with manylinux images and auditwheel"
+      ],
+      "languages": [
+        "C",
+        "Python"
+      ],
+      "release_channels": [
+        {
+          "evidence": "https://pypi.org/pypi/arc4/json on 2026-12-03: 0.6.0 has 15 wheels (manylinux x86_64, macOS universal2 and arm64, win_amd64) and arc4-0.6.0.tar.gz; no riscv64 file.",
+          "kind": "pypi",
+          "name": "arc4",
+          "riscv64": "absent",
+          "url": "https://pypi.org/project/arc4/"
+        },
+        {
+          "evidence": "Seven releases with generated notes and no binary assets; nothing architecture specific is published there.",
+          "kind": "github_release",
+          "name": "manicmaniac/arc4 releases",
+          "riscv64": "not_applicable",
+          "url": "https://github.com/manicmaniac/arc4/releases"
+        }
+      ],
+      "riscv64_toolchain": "C compiler: GCC in quay.io/pypa/manylinux_2_39_riscv64 (image current as of 2026-12-01). Interpreters: CPython 3.11 to 3.15 in that image under /opt/python, confirmed by the five green rows of fork run 47113971378; PyPy has no riscv64 build. The extension uses only the Python C API and builds unchanged for riscv64. setuptools and auditwheel are pure Python. Emulation on hosted runners through docker/setup-qemu-action@v4 (platforms: riscv64); a row takes about two minutes. The plan does not rely on actions/setup-python for riscv64."
+    },
+    "proposal": {
+      "admission_class": "configuration_integration",
+      "allowed_paths": [
+        ".github/workflows/*"
+      ],
+      "architecture_precedent": "Classification: all Linux builds share one hosted host (runs-on ubuntu-26.04) with the manylinux image as a job container; x86_64 is the only Linux architecture, with no architecture list, no QEMU and no native per-architecture rows. There is no aarch64, s390x, ppc64le or loong64 precedent at all; the nearest precedent is the build-manylinux-wheels job itself and, for a non-x86 target, the macos-14 rows (arm64 hosts producing universal2 wheels). Recommendation: stay on the shared ubuntu-26.04 host and add the riscv64 image through QEMU in a sibling job that mirrors build-manylinux-wheels. ubuntu-24.04-riscv is not recommended: no native-per-architecture topology exists and no technical incompatibility with the shared host is known (a single C file compiles in seconds even emulated).",
+      "build_and_dependencies": "setuptools Extension from one C file (setup.py; no pyproject.toml, so pip uses the default setuptools backend). Build dependency: setuptools (84.2.1 is py3-none-any on public PyPI). Runtime dependencies: none. Test dependencies: none (unittest and doctest from the standard library; test_arc4.py imports setup.py and reads README.rst, so tests run from the repository root). Tools in the image: pip, auditwheel (pure Python, preinstalled). Deploy uses twine on the x86_64 host. Lint tools (clang-format, flake8, mypy stubtest, restructuredtext_lint) run on x86_64 only and are not needed on riscv64. Nothing needs the RISE index: no PIP_EXTRA_INDEX_URL, PIP_PREFER_BINARY or UV_* setting is to be added.",
+      "contribution_rules": "No CONTRIBUTING, pull request template, CODEOWNERS, CLA or DCO. Commit titles: imperative, capitalized, no prefix, no period, median 34 characters; bodies optional. Pull requests are merged with merge commits by the owner; an outside commit is cherry-picked into an upstream branch with its author kept.",
+      "decision": "develop",
+      "existing_riscv64_work": "None upstream: no issue, pull request, commit or workflow mentions riscv64 (complete listing of 7 issues and 113 pull requests; git log -S over the history). Downstream: riseproject-dev/python-wheels PR 1481 builds arc4 0.5.0 for riscv64 with cibuildwheel and publishes cp312 and cp313 wheels on the RISE index. In this pipeline: fork riseproject-upstreaming/arc4, branch riscv64-dev, commit 063bb0e adds the riscv64 wheel job and is green for cp311 to cp315 in run 47113971378.",
+      "fork_debug_commits": "Fork-only {debug} commits (never sent upstream, dropped by the submission rewrite), all inside .github/workflows/*: (1) kept, db620e4: run Release on pull_request and exclude deploy for that event; (2) kept from 067d066: guard Test/upload-coverage with if: github.repository == 'manicmaniac/arc4' (the fork has no QLTY_COVERAGE_TOKEN); (3) new, the owner's decision of 2026-12-03 14:40 and 15:34 UTC: disable the macOS rows entirely on the fork, by removing the macOS entry (macos-15 on the fork head, macos-14 on master) from the os list of the build-wheels matrix in release.yml so that only windows-2022 remains there. Append it as one more {debug} commit on 067d066, for example \"{debug} Disable macOS wheel builds on the fork\"; the macos-15 line of 067d066 then has no effect and may stay in history. test.yml has no macOS job, so nothing else is to be disabled. The upstream-facing commit 063bb0e \"Build manylinux wheels for riscv64\" is not changed.",
+      "fork_guards": "Upstream: none, no workflow at b4bd494 has a github.repository condition. What differs on a fork: Test runs on every push to any branch and its upload-coverage job needs secrets.QLTY_COVERAGE_TOKEN (verified failing on the fork in run 47092263149: qlty reports that 'oidc' or 'token' must be provided); Release runs only for tags or workflow_dispatch; deploy needs secrets.TWINE_PASSWORD. Pull requests trigger nothing upstream. On the fork branch the {debug} commits add what the fork needs: a pull_request trigger for Release with deploy excluded for that event, and if: github.repository == 'manicmaniac/arc4' on upload-coverage (verified skipped in run 47113944078).",
+      "options": "A (recommended, implemented and green on the fork): sibling job on ubuntu-26.04 with docker/setup-qemu-action and docker run of manylinux_2_39_riscv64, matrix of five tags, wheel tested in the container, added to deploy needs. B: the same job on runs-on ubuntu-24.04-riscv without QEMU; faster and native, but the release then depends on a runner the owner must enable, and an unserved label blocks deploy. C: replace the Linux job by cibuildwheel with an architecture list; standard, but rewrites a workflow the owner maintains by hand. D: add the riscv64 image to the existing container matrix; not workable on an x86_64 host. If the owner prefers B or C after seeing A, the scope already covers it.",
+      "path_coverage": [
+        {
+          "area": "build",
+          "assessment": "Wheels are built only in release.yml (build-manylinux-wheels for Linux, build-wheels for macOS and Windows). The riscv64 wheel comes from a new job there, present on the fork as commit 063bb0e and green. The fork-only {debug} commits edit the same file (pull_request trigger, deploy condition, macOS rows of build-wheels removed). setup.py needs no change: one Extension from arc4.c without architecture conditions. There is no pyproject.toml, setup.cfg or cibuildwheel configuration to touch.",
+          "paths": [
+            ".github/workflows/release.yml"
+          ]
+        },
+        {
+          "area": "test",
+          "assessment": "The riscv64 wheel is tested inside the new release job (install the repaired wheel, python -m unittest discover), verified on the fork for five interpreters. test.yml is listed for two reasons: the fork-only {debug} guard on upload-coverage lives there, and a push-time riscv64 test job is the optional second step if the owner wants riscv64 exercised on every push; the recommended upstream series does not change it. test.yml has no macOS job. test_arc4.py needs no change (standard library only; passes on riscv64).",
+          "paths": [
+            ".github/workflows/release.yml",
+            ".github/workflows/test.yml"
+          ]
+        },
+        {
+          "area": "release",
+          "assessment": "The deploy job uploads every artifact matching arc4-* with twine and lists its prerequisites in needs. The new job must be added to needs and name its artifacts arc4-wheels-manylinux-riscv64-<tag> so they are downloaded and do not collide with the x86_64 artifact names. No other release consumer exists: no separate release repository, GitHub releases carry no assets, benchmark.yml is unrelated.",
+          "paths": [
+            ".github/workflows/release.yml"
+          ]
+        },
+        {
+          "area": "packaging",
+          "assessment": "setup.py (classifiers \"Operating System :: OS Independent\", python_requires >=3.11, no dependency), MANIFEST.in and arc4-stubs are architecture neutral; nothing names a platform, so no packaging metadata changes. Verified by reading setup.py and MANIFEST.in at the base commit.",
+          "paths": []
+        },
+        {
+          "area": "documentation",
+          "assessment": "README.rst and docs/ promise \"pre-built wheels\" without listing platforms or architectures, and no support matrix or changelog file exists (release notes are generated from pull request titles). Nothing to update for a new wheel platform.",
+          "paths": []
+        },
+        {
+          "area": "native_sources",
+          "assessment": "arc4.c is portable C: only Python C API calls and memcpy over unsigned char state, preprocessor conditions on __STDC_VERSION__ and PYPY_VERSION only, no assembly, intrinsics, endianness or word-size assumptions (grep of arc4.c). The unchanged 0.5.0 source built and passed the test suite on riscv64 in the downstream build.",
+          "paths": []
+        }
+      ],
+      "rationale": "PyPI arc4 0.6.0 (2026-12-02; 15 wheels: manylinux x86_64, macOS universal2 and arm64, win_amd64; and an sdist) has no riscv64 wheel, and PyPI is the only release channel, so this is neither a close nor a park: a bounded configuration change adds the wheel. Nothing blocks riscv64 technically, and this is no longer an expectation but a result: the commit the earlier plan asked for exists on the fork (063bb0e, \"Build manylinux wheels for riscv64\", release.yml +30 lines) and its job build-manylinux-riscv64-wheels built, repaired, installed and tested wheels for cp311, cp312, cp313, cp314 and cp315 in quay.io/pypa/manylinux_2_39_riscv64 under QEMU on ubuntu-26.04, green in every attempt of fork run 47113971378 at about two minutes per row. arc4.c is a single portable C file; the only build dependency is setuptools from public PyPI; there is no runtime or test dependency. The shape stays the one of the earlier plan because its reasons hold: release.yml is hand written; its Linux job runs in the manylinux x86_64 image as a job container on one ubuntu-26.04 host; there is no architecture list, QEMU step or native per-architecture row to extend, and no aarch64 or other non-x86_64 Linux wheel has ever existed. A sibling job on the same hosted runner keeps that topology. A native ubuntu-24.04-riscv row is not recommended: the label is served only where the RISE runner application is installed, the owner has never been asked, and this repository has had releases blocked by jobs queued on labels nothing serves (PR 112), with deploy depending on every build job. Replacing the hand-written job by cibuildwheel is larger than needed. PyPy is left out because PyPy publishes no riscv64 build. What this refresh changes is the fork validation setup, on the owner's steering. The fork CI could not finish for reasons outside riscv64: the macos-14 rows of master are cancelled a second after they start (upstream's 0.6.0 tag run too), and after the {debug} switch to macos-15 one to four macos-15 rows were still cancelled without executing in each of five attempts, which used up the rerun budget twice. Running macOS on another label is therefore recorded as not working on the fork and is not planned again. The owner decided (tracking issue comments 7381833155 and 7383384636) to disable macOS on the fork entirely in a {debug} commit, and the plan adopts that: it is fork-only, inside .github/workflows/*, removed before submission, and it leaves the upstream-facing commit untouched. Windows, x86_64 manylinux, sdist, Test and the riscv64 rows keep running on the fork. No riscv64 discussion exists upstream in any issue or pull request (7 issues and 113 pull requests listed again), so the maintainer position is unknown; the indirect evidence is favourable: he adds wheels on request (issue 106), accepts outside workflow changes by cherry-pick after seeing green CI (PR 117 and 118), and insists that wheels are built by the project workflow (issue 11). The class is configuration_integration and the scope is the workflow directory only.",
+      "release_coverage": "PyPI only. 0.6.0: manylinux x86_64 (tags manylinux1/manylinux_2_5/manylinux_2_28) for cp311, cp312, cp313, cp314, pp311; macOS universal2 for cp311 to cp314 and arm64 for pp311; win_amd64 for cp311 to cp314 and pp311; sdist. No Linux aarch64, ppc64le, s390x, riscv64, no musllinux, no cp315 (master builds cp315 since PR 120, after the upload). riscv64 is absent. The RISE index has downstream 0.5.0 riscv64 wheels for cp312 and cp313 only.",
+      "release_graph": "release.yml: on push of a tag *.*.* or workflow_dispatch (input dry-run, default true). build-sdist, build-wheels (macOS, Windows) and build-manylinux-wheels run in parallel and upload artifacts arc4-sdist, arc4-wheels-<os>-<python>, arc4-wheels-manylinux-<tag>; deploy needs all three, is skipped when dry-run is true on a dispatch, downloads every artifact matching arc4-* into one directory and runs twine upload with secrets.TWINE_PASSWORD. No wheel is tested before upload. test.yml (push to any branch) builds in place and runs unittest on x86_64; it is not a prerequisite of the release. The owner released 0.6.0 by workflow_dispatch from an unmerged branch after the tag run was cancelled. With the riscv64 commit, deploy additionally needs build-manylinux-riscv64-wheels and picks up its artifacts arc4-wheels-manylinux-riscv64-<tag> through the existing arc4-* pattern; unlike the other wheels, the riscv64 wheel is installed and tested before upload.",
+      "risks": "The owner has never been asked about riscv64 or about QEMU in the release workflow; he may prefer another shape, or decline a platform he cannot test locally. The riscv64 job adds docker/setup-qemu-action to a workflow whose every job gates deploy; a failure of the riscv64 job blocks a release like any other build job. Measured cost: about two minutes per row, five rows in parallel. Fork pull requests get no upstream CI, so the evidence must come from fork runs, and with macOS disabled on the fork that evidence does not cover the macOS rows; the submitted commit does not change them, and upstream's own macos-14 rows are currently cancelled on master, which the owner works around by hand at release time. That upstream problem is outside this contribution and is not to be fixed in this series. CI on the clean head (the series without {debug} commits) has the tree of master plus the riscv64 job: on the fork its Test run fails in upload-coverage for lack of the secret and a dispatched Release run meets the macos-14 rows that are cancelled. A human will have to judge the clean-head CI by the riscv64, Linux and Windows rows; this is a limit of the fork, not of the change. The inference that a foreign-architecture job container cannot work on an x86_64 host was not tested by a run; the docker run form was chosen instead and works.",
+      "series_layout": "Upstream-facing: one commit, already on the fork as 063bb0e \"Build manylinux wheels for riscv64\", changing only .github/workflows/release.yml (the new job and one line in deploy needs). Keep it as it is. Fork-only, in this order after it: db620e4 \"{debug} Run Release on pull requests without deploying\", 067d066 \"{debug} Skip coverage upload and use macOS 15 on the fork\", and one new {debug} commit that removes the macOS entry from the os list of build-wheels in release.yml. Every title of a fork-only commit starts with {debug}. A second upstream commit adding a push-time riscv64 test job to test.yml stays optional and is not part of the default series.",
+      "target_matrix": "manylinux_2_39_riscv64 wheels for CPython cp311, cp312, cp313, cp314 and cp315 (the tags of the x86_64 matrix on master), all five built and tested on the fork; auditwheel also adds the alias tag manylinux_2_31_riscv64. Not built: pp311 (no PyPy for riscv64), musllinux (the project builds no musllinux wheel for any architecture).",
+      "validation_for_worker": "The next task is small: append the one {debug} commit that removes the macOS row of build-wheels on the fork (delete the line \"- macos-15\" under matrix.os in release.yml, leaving \"- windows-2022\"), and change nothing else. Do not edit 063bb0e. Do not try another macOS label, a retry step or continue-on-error for macOS: the owner decided to disable macOS on the fork. Check before pushing: YAML parses; the build-wheels matrix still has windows-2022 by six Python versions; the artifact names and deploy needs are unchanged; deploy stays excluded for pull_request. Natively in the riscv64 reproduction image: python setup.py build_ext --inplace and python -m unittest discover --verbose still pass (22 tests, 1 skipped at the last attempt). Expected fork CI on the new head: Release (pull_request) with build-sdist, six windows-2022 rows, six x86_64 manylinux rows and five riscv64 rows green, no macOS job, deploy skipped; Test (push) green with upload-coverage skipped. At submission only the non-debug commit goes upstream; the description should link the green fork run and state that the macOS rows were disabled on the fork for runner availability and are not touched by the commit."
+    },
+    "research": {
+      "blogs": {
+        "coverage": {
+          "complete": true,
+          "scope": "The project sources that could name a blog or announcement channel (README.rst, PyPI metadata, Read the Docs site), the GitHub release notes of 0.6.0 and 0.5.0, and three web searches for a blog, announcement or external discussion of arc4 and architectures."
+        },
+        "findings": "No blog or announcement channel exists for the project; release notes on GitHub are generated pull request lists. The searches returned only the repository, PyPI, the source file and a downstream nixpkgs listing, with no discussion of RISC-V or other architectures.",
+        "justification": "The project publishes no blog or announcements about arc4: none is linked from the README, the package metadata or the documentation site, and three web searches found none. The GitHub release notes, the only announcements, were read instead.",
+        "queries": [
+          "web_search (3 queries): \"arc4\" manicmaniac python RC4 riscv64; manicmaniac arc4 python blog OR \"mailing list\"; \"manicmaniac\" \"arc4\" riscv OR aarch64 wheel",
+          "github-authenticated list_releases manicmaniac/arc4 (7 releases) and get_release_by_tag 0.6.0 and 0.5.0",
+          "searched README.rst, the PyPI metadata and the Read the Docs pages for a blog, news or announcement link (none)"
+        ],
+        "sources": [
+          {
+            "finding": "Release notes of 0.6.0 (published 2026-12-02): the generated list of merged pull requests (#118, #114, #116, #113, #119, #115). They are the only announcements the project makes. Nothing about architectures.",
+            "url": "https://github.com/manicmaniac/arc4/releases/tag/0.6.0"
+          },
+          {
+            "finding": "Release notes of 0.5.0: again a generated list of pull request titles (dependency and action bumps, workflow fixes). No architecture or platform announcement.",
+            "url": "https://github.com/manicmaniac/arc4/releases/tag/0.5.0"
+          },
+          {
+            "finding": "The README links badges (test, qlty coverage and maintainability, Read the Docs), the benchmark gist and the documentation. No blog, news page or announcement channel.",
+            "url": "https://github.com/manicmaniac/arc4/blob/b4bd4940a0d68df0941f31ddac69cd711f5ae5b6/README.rst"
+          },
+          {
+            "finding": "PyPI metadata of 0.6.0: the only project URL is the GitHub repository; no blog or news URL.",
+            "url": "https://pypi.org/pypi/arc4/json"
+          }
+        ],
+        "status": "not_applicable"
+      },
+      "ci_history": {
+        "coverage": {
+          "complete": true,
+          "scope": "All three workflow files at the base commit and at the fork head, the whole run history of the upstream Release workflow (11 runs), the newest 30 of 47 upstream Test runs, the job lists of the two upstream 0.6.0 release runs, the unmerged upstream release branch, the full git history of release.yml, and every CI run of the fork (2 Release runs with 1 and 5 attempts, 3 Test runs) with the job list of the newest attempt on the exact head. Route: github-authenticated and the local checkout."
+        },
+        "findings": "CI is three hand-written workflows on GitHub-hosted runners. Linux wheels are built for x86_64 only, inside the manylinux_2_28_x86_64 image as a job container on one ubuntu-26.04 host; there is no architecture list, no QEMU step and no dedicated native runner row for any Linux architecture, so no existing topology to extend by one line. No upstream workflow has a fork guard (no github.repository condition at b4bd494); the limits on a fork are the triggers and the secrets: Test runs on every push to any branch, Release runs only on a tag or by workflow_dispatch, deploy needs TWINE_PASSWORD and upload-coverage needs QLTY_COVERAGE_TOKEN. Pull requests from forks trigger nothing upstream. The fork runs confirm the plan: the riscv64 job builds, repairs, installs and tests five wheels under QEMU in about two minutes per row. They also show the one thing that keeps the fork CI from finishing: macOS. The macos-14 rows of master are cancelled a second after they start, upstream (tag run of 0.6.0) and on the fork; the owner released 0.6.0 from an unmerged branch that uses macos-15. On the fork, macos-15 rows start late and one or more are cancelled without executing in every attempt (4, 3, 2, 2 and 1 rows over five attempts), so the run never completes and the pipeline's rerun budget is used up. This is runner availability for macOS jobs on the fork, not a property of the change: the cancelled row differs from attempt to attempt and every macos-15 row that did start passed in 15 to 30 seconds. Hence the owner's decision, which this plan adopts: the fork disables the macOS rows of build-wheels in a {debug} commit. Upstream release runs remain fragile for external reasons (runner labels going away), and the owner repairs them by hand on the release day; master still names macos-14.",
+        "queries": [
+          "read fork/.github/workflows/release.yml, test.yml, benchmark.yml at b4bd4940a0d68df0941f31ddac69cd711f5ae5b6",
+          "github-authenticated actions_list list_workflows manicmaniac/arc4",
+          "github-authenticated actions_list list_workflow_runs release.yml (all 11 runs) and test.yml (47 runs, newest 30 read)",
+          "github-authenticated actions_list list_workflow_jobs for runs 46789449961, 46785425818, 46799550064, 24002386447",
+          "github-authenticated get_file_contents .github/workflows/release.yml at refs/heads/release-0.6.0-retry and get_commit 6fa4bef19d4d5ba597f49092f0335bd561a5d80e",
+          "git log -- .github/workflows/release.yml (whole history) and git log --all -S aarch64 / -S qemu",
+          "grep -n \"github.repository\" fork/.github/workflows/* (no fork guard)",
+          "github-authenticated actions_list list_workflow_runs release.yml (2 runs) and test.yml (3 runs) on riseproject-upstreaming/arc4; list_workflow_jobs for 47113971378 (newest attempt) and 47113944078",
+          "history.json timeline entries 2 and 6 to 10 (CI records of the fork, with the cancelled rows of each attempt)",
+          "git diff b4bd494..067d066 in the fork checkout"
+        ],
+        "sources": [
+          {
+            "finding": "Release workflow, hand written. Triggers: push of a tag matching *.*.* and workflow_dispatch with a boolean dry-run input (default true). Jobs: build-sdist (ubuntu-26.04, setup-python 3.15, python setup.py sdist); build-wheels (matrix os macos-14, windows-2022 by python 3.11 to 3.15 and pypy-3.11, python setup.py bdist_wheel); build-manylinux-wheels (runs-on ubuntu-26.04, container quay.io/pypa/manylinux_2_28_x86_64, matrix of /opt/python tags cp311 to cp315 and pp311-pypy311_pp73, three commands: pip install setuptools, pip wheel ., auditwheel repair --plat manylinux_2_28_x86_64); deploy (needs all three, skipped on a dry run, twine upload of every artifact matching arc4-* with secrets.TWINE_PASSWORD). No wheel is tested in this workflow. No architecture list, no QEMU, no aarch64.",
+            "url": "https://github.com/manicmaniac/arc4/blob/b4bd4940a0d68df0941f31ddac69cd711f5ae5b6/.github/workflows/release.yml"
+          },
+          {
+            "finding": "Test workflow. Trigger: push only (every branch, no pull_request). Jobs: test (ubuntu-26.04, setup-python 3.11 to 3.15 and pypy-3.11, build_ext --inplace with CFLAGS=--coverage, python -m unittest discover --verbose, lcov and qlty coverage), upload-coverage (needs secrets.QLTY_COVERAGE_TOKEN, skip-errors false), lint (ubuntu-latest: clang-format --Werror --dry-run arc4.c, flake8, stubtest arc4, rst-lint README.rst).",
+            "url": "https://github.com/manicmaniac/arc4/blob/b4bd4940a0d68df0941f31ddac69cd711f5ae5b6/.github/workflows/test.yml"
+          },
+          {
+            "finding": "Benchmark workflow, workflow_dispatch only, ubuntu-26.04, publishes an SVG to a gist. Not part of build, test or release of the package; needs no riscv64 change.",
+            "url": "https://github.com/manicmaniac/arc4/blob/b4bd4940a0d68df0941f31ddac69cd711f5ae5b6/.github/workflows/benchmark.yml"
+          },
+          {
+            "finding": "The run that published 0.6.0: workflow_dispatch on branch release-0.6.0-retry at 6fa4bef, 17 jobs all successful, each manylinux job takes about 35 seconds, deploy uploaded at 01:44 UTC on 2026-12-02. That branch differs from the tag by one commit that switches macos-14 to macos-15 and is not merged to master.",
+            "url": "https://github.com/manicmaniac/arc4/actions/runs/46789449961"
+          },
+          {
+            "finding": "The tag push run of 0.6.0 (tag 0.6.0 at 9791a09): every build-wheels job on macos-14 was cancelled one second after it started, the run was cancelled and deploy was skipped. Master still names macos-14, so a release run from master may hit the same; unrelated to riscv64.",
+            "url": "https://github.com/manicmaniac/arc4/actions/runs/46785425818"
+          },
+          {
+            "finding": "Newest Test run on master at the base commit b4bd4940a0d68df0941f31ddac69cd711f5ae5b6: lint, six test jobs and upload-coverage all successful. The base is green.",
+            "url": "https://github.com/manicmaniac/arc4/actions/runs/46799550064"
+          },
+          {
+            "finding": "The 0.5.0 tag release run (2026-04-05), successful after six cancelled attempts the same day (pip path in the manylinux image, PyPy, removed runner labels: pull requests #108 to #112).",
+            "url": "https://github.com/manicmaniac/arc4/actions/runs/24002386447"
+          },
+          {
+            "finding": "The one commit of branch release-0.6.0-retry: release.yml macos-14 to macos-15. The matrix of that branch has no 3.15, which is why PyPI 0.6.0 has no cp315 wheel although master builds one since #120.",
+            "url": "https://github.com/manicmaniac/arc4/commit/6fa4bef19d4d5ba597f49092f0335bd561a5d80e"
+          },
+          {
+            "finding": "Fork Release run on head 067d066, attempt 5: the five build-manylinux-riscv64-wheels rows (cp311 to cp315) succeed on ubuntu-26.04 in 1 min 40 s to 2 min 40 s each, against about 35 s for an x86_64 manylinux row; build-sdist, the six x86_64 manylinux rows and the six windows-2022 rows succeed; deploy is skipped; build-wheels (macos-15, 3.14) is cancelled after 15 minutes and five other macos-15 rows succeed only on later attempts. The riscv64 change is validated; the macOS rows are the only obstacle.",
+            "url": "https://github.com/riseproject-upstreaming/arc4/actions/runs/47113971378"
+          },
+          {
+            "finding": "Fork Release run on db620e4 with the upstream label macos-14: all six macos-14 rows cancelled without executing, exactly as in the upstream tag run 46785425818. The label macos-14 no longer yields a running job, on the fork or upstream.",
+            "url": "https://github.com/riseproject-upstreaming/arc4/actions/runs/47092467173"
+          },
+          {
+            "finding": "Fork Test run on head 067d066: lint and the six test rows succeed, upload-coverage is skipped by the {debug} repository guard.",
+            "url": "https://github.com/riseproject-upstreaming/arc4/actions/runs/47113944078"
+          }
+        ],
+        "status": "searched"
+      },
+      "documentation": {
+        "coverage": {
+          "complete": true,
+          "scope": "Every documentation and packaging file of the repository at the base commit (it is small: README.rst, docs/ with four reStructuredText pages, setup.py, tox.ini) and the single C source for architecture-specific code."
+        },
+        "findings": "There is no contribution, governance, packaging or architecture documentation. The project documents one test command (python -m unittest discover) and promises prebuilt wheels without naming platforms. The source is portable C with nothing to port, which agrees with the downstream build that passed the test suite on riscv64 unchanged.",
+        "queries": [
+          "read fork/README.rst, setup.py, tox.ini, MANIFEST.in, renovate.json, .clang-format, docs/index.rst, docs/readme.rst, docs/arc4.rst, docs/conf.py",
+          "ls of the checkout root, .github/ and docs/ for CONTRIBUTING*, DEVELOPMENT*, CODEOWNERS, PULL_REQUEST_TEMPLATE*, pyproject.toml, setup.cfg",
+          "grep -n -i \"arch|endian|asm|#if\" fork/arc4.c",
+          "read again for this refresh at b4bd494: README.rst, setup.py, MANIFEST.in, tox.ini, renovate.json, docs/index.rst, .github/workflows/benchmark.yml; ls of the root, .github and docs"
+        ],
+        "sources": [
+          {
+            "finding": "Describes the package (\"single file with no dependency, pre-built wheels provided\"), installation with pip, and testing with python -m unittest discover. Names no platform or architecture, so a new wheel needs no documentation change.",
+            "url": "https://github.com/manicmaniac/arc4/blob/b4bd4940a0d68df0941f31ddac69cd711f5ae5b6/README.rst"
+          },
+          {
+            "finding": "setuptools Extension(\"arc4\", sources=[\"arc4.c\"]) with one macro, package arc4-stubs for type stubs, python_requires >=3.11, classifiers \"Operating System :: OS Independent\" and CPython and PyPy. No dependency, no architecture condition. There is no pyproject.toml, so pip builds with its default setuptools backend.",
+            "url": "https://github.com/manicmaniac/arc4/blob/b4bd4940a0d68df0941f31ddac69cd711f5ae5b6/setup.py"
+          },
+          {
+            "finding": "One C file of about 12 kB using only the Python C API and memcpy. The only preprocessor conditions are on __STDC_VERSION__ (restrict and inline fallbacks) and PYPY_VERSION. No assembly, no intrinsics, no endianness or word-size assumption (state is unsigned char).",
+            "url": "https://github.com/manicmaniac/arc4/blob/b4bd4940a0d68df0941f31ddac69cd711f5ae5b6/arc4.c"
+          },
+          {
+            "finding": "envlist py311 to py314 running unittest discover; not used by CI.",
+            "url": "https://github.com/manicmaniac/arc4/blob/b4bd4940a0d68df0941f31ddac69cd711f5ae5b6/tox.ini"
+          },
+          {
+            "finding": "Sphinx sources (index, readme include, arc4 autodoc, license). No contributing, packaging or platform page.",
+            "url": "https://github.com/manicmaniac/arc4/tree/b4bd4940a0d68df0941f31ddac69cd711f5ae5b6/docs"
+          },
+          {
+            "finding": "Root listing: no CONTRIBUTING file, no DEVELOPMENT.md, no CODEOWNERS, no pull request template, no governance or security document.",
+            "url": "https://github.com/manicmaniac/arc4/tree/b4bd4940a0d68df0941f31ddac69cd711f5ae5b6"
+          }
+        ],
+        "status": "searched"
+      },
+      "ecosystem_report": {
+        "coverage": {
+          "complete": true,
+          "scope": "The whole project-reports directory listing and the whole projects.yml registry of riseproject-dev/sw-ecosystem at revision 1e7c73d918e547b937fd1843e685e4c551d90b70, searched by repository, project name and synonyms."
+        },
+        "findings": "No ecosystem report exists for arc4. The upstream research does not depend on one.",
+        "justification": "Verified absent: the listing of project-reports (544 files) has no arc4 or RC4 report and projects.yml (1393 entries) has no entry for manicmaniac/arc4, its name or a synonym, at sw-ecosystem revision 1e7c73d918e547b937fd1843e685e4c551d90b70.",
+        "queries": [
+          "github-authenticated get_file_contents riseproject-dev/sw-ecosystem project-reports (directory listing, 544 files) filtered for arc, rc4, crypt, cipher, manic",
+          "github-authenticated get_file_contents riseproject-dev/sw-ecosystem projects.yml (1393 entries) searched for arc4, manicmaniac, rc4, arcfour",
+          "github-authenticated list_commits riseproject-dev/sw-ecosystem (head 1e7c73d918e547b937fd1843e685e4c551d90b70)"
+        ],
+        "sources": [
+          {
+            "finding": "Directory listing of 544 reports. None is named arc4 or rc4; the names matching the filter are fscrypt.md, golang-org-x-crypto.md, libgcrypt.md, linux-crypto.md, redisearch.md and security-research.md, none of which is this project.",
+            "url": "https://github.com/riseproject-dev/sw-ecosystem/tree/1e7c73d918e547b937fd1843e685e4c551d90b70/project-reports"
+          },
+          {
+            "finding": "Registry of 1393 projects: no entry mentions arc4, manicmaniac, rc4 or arcfour, as a name, repository or synonym.",
+            "url": "https://github.com/riseproject-dev/sw-ecosystem/blob/1e7c73d918e547b937fd1843e685e4c551d90b70/projects.yml"
+          }
+        ],
+        "status": "not_applicable"
+      },
+      "mailing_lists": {
+        "coverage": {
+          "complete": true,
+          "scope": "Every authoritative project source that could name a discussion channel: README.rst, setup.py and the PyPI metadata, the docs/ sources and the Read the Docs site, and the GitHub repository settings."
+        },
+        "findings": "The project has no mailing list or forum. All project discussion is in GitHub issues and pull requests, which were read completely.",
+        "justification": "A one-maintainer package of a single C file: no mailing list, forum, chat or GitHub Discussions is named in the README, the package metadata, the documentation site or the repository settings (Discussions and wiki are disabled), and a web search for one found only the repository, PyPI and Read the Docs.",
+        "queries": [
+          "searched README.rst, setup.py metadata, docs/ and the Read the Docs pages for \"mailing\", \"list\", \"discuss\", \"forum\", \"chat\"",
+          "github-authenticated search_repositories repo:manicmaniac/arc4: has_discussions false, has_wiki false, has_issues true",
+          "web_search: manicmaniac arc4 python blog OR \"mailing list\" (results: unrelated python-ideas and pycrypto list posts from 2013 and 2015 about other software)"
+        ],
+        "sources": [
+          {
+            "finding": "Names no mailing list, forum, chat or discussion channel; the only links are CI and coverage badges, the benchmark gist and Read the Docs.",
+            "url": "https://github.com/manicmaniac/arc4/blob/b4bd4940a0d68df0941f31ddac69cd711f5ae5b6/README.rst"
+          },
+          {
+            "finding": "The PyPI metadata has one project URL, the GitHub repository; no mailing list or forum URL.",
+            "url": "https://pypi.org/pypi/arc4/json"
+          },
+          {
+            "finding": "Repository settings read through the API: has_discussions false, has_wiki false, has_issues true. GitHub issues and pull requests are the only channel.",
+            "url": "https://github.com/manicmaniac/arc4"
+          }
+        ],
+        "status": "not_applicable"
+      },
+      "maintainer_reviews": {
+        "coverage": {
+          "complete": true,
+          "scope": "Every review, review thread and conversation comment of the 17 pull requests that touch wheels, the release workflow or come from outside, the authorship of the whole history, and the owner comments on the wheel-related issues. The repository has exactly one review thread (#58) and one outside pull request (#117). The development pull request of the fork has no review."
+        },
+        "findings": "Ryosuke Ito (manicmaniac) is the only maintainer, reviewer, merger and release owner: he authored 293 of 321 commits, merged every pull request, and holds the PyPI credential used by the deploy job. There is no CODEOWNERS file and nobody else has ever reviewed. His recorded constraints: wheels are built by the project workflow only; outside changes are verified on an upstream branch because fork pull requests get no CI; workflows use version tags and explicit runner versions; a release must not hang on a runner label nobody serves (#112). His view on riscv64 or on QEMU in the release workflow is unknown: he has never been asked. That is stated as an open point, not guessed.",
+        "queries": [
+          "github-authenticated pull_request_read get_reviews, get_review_comments and get_comments for #117, #118, #120, #112, #111, #58, and get_comments and get_reviews for #119, #110, #109, #108, #72, #70, #68, #55, #54, #17, #12 (read again on 2026-12-03)",
+          "git log --format=%an over the whole history (293 commits by Ryosuke Ito, 27 by renovate[bot], 1 by nojpilot) and over .github/workflows (65, 26, 1)",
+          "ls for CODEOWNERS in the root, .github/ and docs/ (none)",
+          "github-authenticated get_commit b9add93 and bdd8978 (workflow conventions the owner set) and 664e018 (author of the cherry-picked commit kept)"
+        ],
+        "sources": [
+          {
+            "finding": "Owner manicmaniac on an outside workflow pull request: CI only runs on pushes, so he cherry-picked the commit into an upstream branch preserving the author, fixed what the first CI run revealed in his own pull request #118, linked the green CI run, and closed the outside pull request as superseded with thanks. He requires green CI on an upstream branch before merging, and he does the integration himself.",
+            "url": "https://github.com/manicmaniac/arc4/pull/117#issuecomment-7329082958"
+          },
+          {
+            "finding": "Owner review of his own change: rejects a cast that is unsafe where sizeof(uint_fast8_t) is not 1 and notes the safe variant would be slower. He weighs portability against performance and closed the pull request.",
+            "url": "https://github.com/manicmaniac/arc4/pull/58#pullrequestreview-1120692632"
+          },
+          {
+            "finding": "Owner: cannot upload a binary built by someone else to PyPI for security reasons; builds wheels himself. Wheels must come from the project workflow.",
+            "url": "https://github.com/manicmaniac/arc4/issues/11#issuecomment-708547320"
+          },
+          {
+            "finding": "Owner: answers a request for wheels for newer Pythons with a new release that includes them.",
+            "url": "https://github.com/manicmaniac/arc4/issues/106#issuecomment-4188888753"
+          },
+          {
+            "finding": "Owner commit \"Use version instead of digest for actions/checkout\": actions are referenced by version tag (actions/checkout@v7), not by commit hash; Renovate bumps the tags.",
+            "url": "https://github.com/manicmaniac/arc4/commit/b9add93"
+          },
+          {
+            "finding": "Owner commit \"Specify explicit OS versions\": runner labels are explicit versions (ubuntu-26.04, macos-14, windows-2022), not -latest, in the build and release jobs.",
+            "url": "https://github.com/manicmaniac/arc4/commit/bdd8978"
+          }
+        ],
+        "status": "searched"
+      },
+      "release_repositories": {
+        "coverage": {
+          "complete": true,
+          "scope": "Every place the project releases to (PyPI through the deploy job; GitHub releases carry notes only), the RISE index, and the registries and images the proposed riscv64 build needs: the manylinux riscv64 image, the build dependency setuptools, auditwheel, the interpreters, and the QEMU setup action. The release path ends in this repository: twine upload from release.yml, no separate release repository."
+        },
+        "findings": "PyPI is the only release channel and the latest release 0.6.0 (15 wheels and an sdist, uploaded 2026-12-02) has no riscv64 wheel, so this is not a close. Linux coverage is x86_64 manylinux only. Everything a riscv64 wheel build needs is public and now proven by the fork run: the manylinux_2_39_riscv64 image with CPython 3.11 to 3.15, setuptools as a pure-Python wheel, auditwheel in the image. PyPy has no riscv64 build. The RISE index is not needed, so no PIP_EXTRA_INDEX_URL or PIP_PREFER_BINARY setting has to be added anywhere. The release path ends in this repository (twine upload from release.yml); there is no separate release repository.",
+        "queries": [
+          "curl https://pypi.org/pypi/arc4/json on 2026-12-03: files of 0.6.0, all release versions, metadata",
+          "curl https://pypi.riseproject.dev/simple/arc4/",
+          "github-authenticated list_releases manicmaniac/arc4 and get_release_by_tag 0.6.0, 0.5.0; list_branches",
+          "curl https://pypi.org/pypi/setuptools/json and https://pypi.org/pypi/auditwheel/json (wheel filenames)",
+          "curl https://quay.io/api/v1/repository/pypa/manylinux_2_39_riscv64/tag/?limit=3",
+          "github-authenticated get_file_contents pypa/manylinux README.rst (riscv64 images, interpreters)",
+          "fetch_content https://pypy.org/download.html (searched riscv, aarch64)",
+          "github-authenticated get_file_contents docker/setup-qemu-action README.md; fetch_content https://cibuildwheel.pypa.io/en/stable/options/ (riscv64 identifiers)",
+          "fork Release run 47113971378: the riscv64 rows as evidence of what the image and public PyPI provide"
+        ],
+        "sources": [
+          {
+            "finding": "arc4 0.6.0 (uploaded 2026-12-02): 15 wheels and an sdist. Linux: manylinux x86_64 only for cp311, cp312, cp313, cp314 and pp311 (for example arc4-0.6.0-cp313-cp313-manylinux1_x86_64.manylinux_2_28_x86_64.manylinux_2_5_x86_64.whl). macOS universal2 cp311 to cp314 and arm64 pp311; win_amd64. No riscv64, no aarch64 Linux, no musllinux, no cp315 wheel. 0.5.0 has the same platform set. 11 releases since 0.0.1.",
+            "url": "https://pypi.org/pypi/arc4/json"
+          },
+          {
+            "finding": "The RISE index has arc4-0.5.0-cp312-cp312-manylinux_2_31_riscv64.manylinux_2_39_riscv64.whl and the cp313 one, built downstream. Nothing for 0.6.0. The upstream build needs nothing from this index.",
+            "url": "https://pypi.riseproject.dev/simple/arc4/"
+          },
+          {
+            "finding": "Seven GitHub releases (0.1.0 to 0.6.0) with generated notes and no binary assets. Branches: master (b4bd494), release-0.6.0-retry (6fa4bef, the branch 0.6.0 was uploaded from) and add-python-3.15-wheels.",
+            "url": "https://github.com/manicmaniac/arc4/releases"
+          },
+          {
+            "finding": "quay.io/pypa/manylinux_2_39_riscv64 exists and is current: tag latest and 2026.12.01-1 pushed 2026-12-01, about 456 MB.",
+            "url": "https://quay.io/api/v1/repository/pypa/manylinux_2_39_riscv64/tag/?limit=3"
+          },
+          {
+            "finding": "manylinux_2_39 images exist for aarch64 and riscv64 (quay.io/pypa/manylinux_2_39_riscv64); musllinux_1_2 also has riscv64. The images install CPython 3.9 to 3.15 (and 3.14t, 3.15t) and PyPy 3.11, with the note that PyPy is not available on every architecture.",
+            "url": "https://github.com/pypa/manylinux/blob/main/README.rst"
+          },
+          {
+            "finding": "PyPy publishes Linux builds for x86 64 bit and ARM64 (aarch64) only; a search of the page for riscv finds nothing. So the pp311 row has no riscv64 counterpart.",
+            "url": "https://pypy.org/download.html"
+          },
+          {
+            "finding": "setuptools 84.2.1 is setuptools-84.2.1-py3-none-any.whl: the only build dependency installs on riscv64 from public PyPI. auditwheel (6.8.2, py3-none-any) is already in the manylinux image.",
+            "url": "https://pypi.org/pypi/setuptools/json"
+          },
+          {
+            "finding": "docker/setup-qemu-action@v4 registers user-mode emulation; input platforms accepts a list such as arm64,riscv64.",
+            "url": "https://github.com/docker/setup-qemu-action/blob/master/README.md"
+          },
+          {
+            "finding": "cibuildwheel lists manylinux_riscv64 and musllinux_riscv64 build identifiers for each CPython version; it is the tool of the downstream recipe and an alternative to the hand-written job.",
+            "url": "https://cibuildwheel.pypa.io/en/stable/options/"
+          },
+          {
+            "finding": "Direct evidence from the fork: in quay.io/pypa/manylinux_2_39_riscv64 the tags cp311-cp311 to cp315-cp315 exist, pip installs setuptools from public PyPI, auditwheel repair --plat manylinux_2_39_riscv64 succeeds and the installed wheel passes python -m unittest discover, for all five rows.",
+            "url": "https://github.com/riseproject-upstreaming/arc4/actions/runs/47113971378"
+          }
+        ],
+        "status": "searched"
+      },
+      "tracking_issue": {
+        "coverage": {
+          "complete": true,
+          "scope": "The whole frozen issue description; the whole task history (5 steering items, the one earlier plan, all 10 timeline entries: 3 worker reports, 1 question, 6 CI records with the log tail of the failing job); all 9 comments on the tracking issue; the development pull request of the fork with its conversation (no comment, no review), its exact head 067d0669de621591992619487d3dacc233c5e6ca, both Release runs and all three Test runs on the fork with the job list of the newest attempt; the refresh reason; and the links of the description (downstream recipe, earlier python-wheels record). Route: github-authenticated for all GitHub content, the local checkout for the fork commits."
+        },
+        "findings": "The request is unchanged: official riscv64 wheels of arc4 published by upstream. The history holds one earlier plan (plan-manicmaniac--arc4--28-r0, develop, the QEMU job in release.yml) and three attempts. Attempt 1 (report r1, pushed db620e4) implemented the plan and passed for riscv64; no approach of it failed. Attempt 2 (report r2, needs_clarification) found that fork CI fails only in upload-coverage (secret absent on the fork) and in macos-14 rows cancelled without running; it abandoned 'no_change with rerun' because both failures are deterministic. Attempt 3 (report r3, pushed 067d066) applied the owner's option (a): repository guard on upload-coverage, which works, and macos-15 instead of macos-14, which did not make CI finish: in five attempts of run 47113971378 macos-15 rows were cancelled without executing each time. So the approach recorded as not working is 'run the fork's macOS rows on another macOS label', and this plan does not plan it again: it follows the owner's newest decision and removes the macOS rows on the fork in a {debug} commit. The approaches that worked are kept unchanged: the riscv64 job (063bb0e), the pull_request trigger with deploy excluded (db620e4), and the upload-coverage guard. How this plan differs from the last one: the last plan said the macos-14 rows were 'not to be changed in this series' and expected a workflow_dispatch dry run on the fork; this plan records the three fork-only {debug} changes as the validation setup, states the riscv64 commit as implemented and green, and adds the risk that CI on the clean head (without debug commits) meets the macOS rows and the coverage upload again. The decision, class, scope and the upstream-facing change are the same. The claim of the description that upstream can build and test without pypi.riseproject.dev is confirmed by the fork runs: the riscv64 rows install setuptools from public PyPI only.",
+        "queries": [
+          "read task.context.tracking_issue.description in /tmp/gh-aw/agent/task.json (whole text) and task.context.refresh",
+          "read /tmp/gh-aw/agent/history.json after skills/reading-state/SKILL.md: jq .data.steering (5 items), .data.plans (1), .data.timeline (10 entries, each read in full, CI log tail included)",
+          "read .state/evidence/plan-manicmaniac--arc4--28-r0.json in parts (proposal, research, contribution_guidelines, dependency_graph, ci) and the three worker reports and the question in the timeline",
+          "github-authenticated issue_read get and get_comments on riseproject-dev/porting-agent#28 (9 comments, all read)",
+          "github-authenticated pull_request_read get, get_comments, get_reviews, get_check_runs on riseproject-upstreaming/arc4#1",
+          "github-authenticated actions_list list_workflow_runs release.yml and test.yml on riseproject-upstreaming/arc4, list_workflow_jobs for runs 47113971378 and 47113944078",
+          "git log and git diff 063bb0e..067d066 in the fork checkout (the three commits of the development branch)",
+          "github-authenticated get_file_contents riseproject-dev/python-wheels .github/workflows/build-arc4.yml, docs/packages/arc4.yaml, upstreaming-state/contributions/manicmaniac--arc4--1560.json; issue_read #1560; pull_request_read #1481"
+        ],
+        "sources": [
+          {
+            "finding": "Request to upstream riscv64 wheels for the PyPI distribution arc4 from manicmaniac/arc4; build requirement setuptools only, no runtime or test dependency, version analysed 0.5.0. Nine comments: the plan comment of revision 0, the worker question, the owner's answer choosing option (a), two notices that CI reruns were used up because required jobs were cancelled, the owner's steering to disable macOS in a {debug} commit, and the refresh command.",
+            "url": "https://github.com/riseproject-dev/porting-agent/issues/28"
+          },
+          {
+            "finding": "Steering by luhenry (authorized), 2026-12-03 13:02 UTC: \"Let's go for option (a)\": append one {debug} commit that guards upload-coverage by repository and runs the fork's build-wheels on macos-15 instead of macos-14; upstream-facing series unchanged. Carried out by report-manicmaniac--arc4--28-r3-47112037864 (commit 067d066).",
+            "url": "https://github.com/riseproject-dev/porting-agent/issues/28#issuecomment-7379233738"
+          },
+          {
+            "finding": "Steering by luhenry, 2026-12-03 14:40 UTC, the newest decision on content: \"Let disable macos testing for now entirely in a `{debug}` commit.\" It overrides the macos-15 part of option (a), which did not make the fork CI finish.",
+            "url": "https://github.com/riseproject-dev/porting-agent/issues/28#issuecomment-7381833155"
+          },
+          {
+            "finding": "The refresh command by luhenry, 2026-12-03 15:34 UTC: /upstreaming refresh revision=5 reason=\"disable macos CI as `{debug}`\". This plan is that refresh; it plans within the steering, which no rule or evidence forbids: the change is fork-only, inside the allowed paths, and removed before submission.",
+            "url": "https://github.com/riseproject-dev/porting-agent/issues/28#issuecomment-7383384636"
+          },
+          {
+            "finding": "Pipeline notice at revision 5: a required CI job on the exact head was cancelled or lost its runner and the rerun budget is used up. Same notice at revision 4 (comment 7381149839). Both name CI runs interrupted again and again, which are the macos-15 rows below.",
+            "url": "https://github.com/riseproject-dev/porting-agent/issues/28#issuecomment-7383334224"
+          },
+          {
+            "finding": "Development pull request of the fork, open, head riscv64-dev at 067d0669de621591992619487d3dacc233c5e6ca, base master at b4bd494, 3 commits, 2 files changed (+34 -2), mergeable_state unstable. No conversation comment and no review. Commits: 063bb0e \"Build manylinux wheels for riscv64\" (release.yml +30), db620e4 \"{debug} Run Release on pull requests without deploying\", 067d066 \"{debug} Skip coverage upload and use macOS 15 on the fork\".",
+            "url": "https://github.com/riseproject-upstreaming/arc4/pull/1"
+          },
+          {
+            "finding": "Release run on the exact head 067d066 (pull_request event), 5 attempts, conclusion failure only because of cancelled rows. Newest attempt: build-manylinux-riscv64-wheels cp311, cp312, cp313, cp314 and cp315 all success (1 min 40 s to 2 min 40 s each on ubuntu-26.04), the six x86_64 manylinux rows, six windows-2022 rows and build-sdist success, deploy skipped, five macos-15 rows success, and build-wheels (macos-15, 3.14) cancelled after 15 minutes (15:17:10 to 15:32:12 UTC). The history records 4, 3, 2, 2 and 1 macos-15 rows cancelled without executing in attempts 1 to 5; the successful macOS rows started between 13:21 and 15:27 UTC, long after the Linux rows at 13:16.",
+            "url": "https://github.com/riseproject-upstreaming/arc4/actions/runs/47113971378"
+          },
+          {
+            "finding": "Test run on the exact head 067d066 (push): lint and six test jobs success, upload-coverage skipped by the repository guard. The guard of the {debug} commit works.",
+            "url": "https://github.com/riseproject-upstreaming/arc4/actions/runs/47113944078"
+          },
+          {
+            "finding": "Release run on db620e4 (before the macos-15 change): cancelled; all six build-wheels (macos-14, *) rows were cancelled without executing, as in the upstream 0.6.0 tag run. The Test run 47092263149 on that head failed only in upload-coverage (qlty: Either 'oidc' or 'token' must be provided).",
+            "url": "https://github.com/riseproject-upstreaming/arc4/actions/runs/47092467173"
+          },
+          {
+            "finding": "Downstream recipe: builds arc4 with cibuildwheel through the reusable _build-cibuildwheel.yml, cibw-build <python>-<platform>_riscv64, and tests each wheel with python -c \"import arc4; assert arc4.__file__.endswith('.so')\" && python -m unittest discover -v after staging test_arc4.py, setup.py and README.rst.",
+            "url": "https://github.com/riseproject-dev/python-wheels/blob/main/.github/workflows/build-arc4.yml"
+          },
+          {
+            "finding": "Merged downstream pull request (2026-09-08, merged by luhenry) that added the recipe: arc4.c is a single-file C extension with no architecture-specific code or native dependencies; nothing differs from upstream beyond the riscv64 image; cp312 riscv64 build passed 21 tests with 1 skipped.",
+            "url": "https://github.com/riseproject-dev/python-wheels/pull/1481"
+          },
+          {
+            "finding": "Downstream release record: arc4 0.5.0 riscv64 wheels exist for cp312 and cp313 only (arc4-0.5.0-cp312-cp312-manylinux_2_31_riscv64.manylinux_2_39_riscv64.whl and the cp313 one); the 3.9, 3.10 and 3.11 rows have no file.",
+            "url": "https://github.com/riseproject-dev/python-wheels/blob/main/docs/packages/arc4.yaml"
+          },
+          {
+            "finding": "The earlier python-wheels tracking issue the description names (contribution manicmaniac--arc4/1560). Its state file records phase abandoned with terminal_reason \"upstreaming-request label removed before Work admission\", no fork, no plan, no attempt.",
+            "url": "https://github.com/riseproject-dev/python-wheels/issues/1560"
+          }
+        ],
+        "status": "searched"
+      },
+      "upstream_issues": {
+        "coverage": {
+          "complete": true,
+          "scope": "The complete issue corpus of manicmaniac/arc4: 7 issues in all states in one page (#1, #4, #5, #11, #51, #63, #106), listed again for this refresh; no issue was opened or updated since the earlier plan. Every title was read, and #5, #11, #106 were read with all comments, #51 and #63 with their descriptions. Two keyword searches were cut by the search rate limit; the full listing makes them redundant."
+        },
+        "findings": "No issue has ever mentioned RISC-V, riscv64, aarch64, arm64, musllinux, QEMU or any Linux architecture other than x86_64. Nothing was accepted or rejected about architectures. The two relevant decisions, both by the owner manicmaniac, are that prebuilt wheels are added on request by a new release (#106, #5) and that binaries built by others are not uploaded (#11), so riscv64 wheels have to come from the project release workflow, which is what this plan proposes.",
+        "queries": [
+          "github-authenticated list_issues manicmaniac/arc4 (all states, perPage 100): totalCount 7, hasNextPage false (read again on 2026-12-03 for this refresh)",
+          "github-authenticated search_issues repo manicmaniac/arc4: riscv; riscv64; RISC-V; aarch64; arm64; musllinux; manylinux; cibuildwheel; qemu; s390x ppc64le (each 0 issues). The queries rv64 and architecture were refused by the search rate limit twice; the complete listing of 7 issues covers them.",
+          "github-authenticated issue_read get and get_comments for #106, #11, #5; get for #51 and #63",
+          "grep -rn -i 'riscv\\|aarch64\\|arm64' over the checkout at b4bd494 (no match outside the fork commits); the GitHub code search for the same was refused by its rate limit"
+        ],
+        "sources": [
+          {
+            "finding": "Closed. A user asked for wheels for Python 3.12 and newer. The owner answered on 2026-04-05 that 0.5.0 includes binary distributions for newer Python versions. Shows that the owner treats missing prebuilt wheels as something to fix by a release.",
+            "url": "https://github.com/manicmaniac/arc4/issues/106"
+          },
+          {
+            "finding": "Closed. A user attached a locally built Windows cp39 wheel. The owner declined to upload it \"for security reasons\" and instead built Windows and macOS wheels himself for 0.0.4. Decision by manicmaniac: only wheels built by the project itself are published.",
+            "url": "https://github.com/manicmaniac/arc4/issues/11"
+          },
+          {
+            "finding": "Closed. Installation from sdist failed on Windows for lack of a compiler; the owner pointed to build tools and later to the prebuilt 0.0.4 wheels. Same pattern: prebuilt wheels are the answer to source-build friction.",
+            "url": "https://github.com/manicmaniac/arc4/issues/5"
+          },
+          {
+            "finding": "Open, by the owner: plan to stop accepting str arguments. Unrelated to architectures.",
+            "url": "https://github.com/manicmaniac/arc4/issues/51"
+          },
+          {
+            "finding": "Open Renovate dependency dashboard; Renovate maintains the action and runner versions of the workflows.",
+            "url": "https://github.com/manicmaniac/arc4/issues/63"
+          }
+        ],
+        "status": "searched"
+      },
+      "upstream_pull_requests": {
+        "coverage": {
+          "complete": true,
+          "scope": "The complete pull request corpus (113, all states, both pages): every title was read; all pull requests that touch wheels, manylinux, runners, the release workflow or come from an outside contributor were read with body, reviews, review threads and comments. 82 of the 113 are by the owner, 30 by Renovate, 1 by an outside contributor (#117). Only \"manylinux\" matched any query. No pull request is open and none was opened since the earlier plan."
+        },
+        "findings": "No pull request has ever proposed RISC-V or any non-x86_64 Linux wheel; there is no accepted, rejected or superseded riscv64 approach to account for. Linux wheels have been x86_64 only since #17 (2022). The owner merges his own pull requests within minutes and without review; the single outside contribution (#117) was accepted by cherry-pick into an upstream branch because pull requests from forks get no CI (the Test workflow triggers on push only). Interpreter additions are routine and welcome (#118, #120). No objection to more platforms is recorded anywhere, and none in favour either: the owner has never been asked.",
+        "queries": [
+          "github-authenticated list_pull_requests manicmaniac/arc4 state=all perPage=100 pages 1 and 2: 113 pull requests (#2 to #120), none open, none newer than #120 (read again on 2026-12-03)",
+          "github-authenticated search_pull_requests repo:manicmaniac/arc4 with: riscv; riscv64; RISC-V; rv64; aarch64; arm64; musllinux; manylinux; cibuildwheel; architecture; qemu; s390x ppc64le (only manylinux matched)",
+          "github-authenticated pull_request_read get, get_reviews, get_review_comments, get_comments for #117, #118, #120, #112, #111, #58; get, get_comments, get_reviews, get_files for #119, #110, #109, #108, #72, #70, #68, #55, #54, #17, #12",
+          "git log --all -S aarch64 and -S qemu over the checkout (no upstream commit; only the fork commit 063bb0e)"
+        ],
+        "sources": [
+          {
+            "finding": "The only outside pull request ever (nojpilot, Python 3.14 wheels; touched release.yml, test.yml, setup.py, tox.ini). Closed unmerged on 2026-12-01 with the owner comment that he created #118 containing the changes because \"the CI workflow only runs on pushes, while this PR's head branch is in the fork\"; he cherry-picked the commit into an upstream branch \"while preserving you as the original author\", fixed two compatibility issues there, and merged it. This is how an outside workflow change is accepted here.",
+            "url": "https://github.com/manicmaniac/arc4/pull/117"
+          },
+          {
+            "finding": "Merged by the owner: the cherry-picked commit of #117 plus his fix. No review. Confirms that author attribution of the outside commit is kept (commit 664e018 is authored by nojpilot on master).",
+            "url": "https://github.com/manicmaniac/arc4/pull/118"
+          },
+          {
+            "finding": "Merged by the owner: adds CPython 3.15 to the test and release matrices, the manylinux cp315 row and the classifier in one change. Shows that a platform or interpreter addition edits the matrices of release.yml and test.yml together when both apply.",
+            "url": "https://github.com/manicmaniac/arc4/pull/120"
+          },
+          {
+            "finding": "Merged by the owner: drops Python before 3.11 from matrices, classifiers and python_requires. The supported interpreters are now CPython 3.11 to 3.15 and PyPy 3.11.",
+            "url": "https://github.com/manicmaniac/arc4/pull/119"
+          },
+          {
+            "finding": "Merged by the owner: the manylinux_2_28_x86_64 image lost pp310, so the matrix moved to pp311-pypy311_pp73. Shows the manylinux matrix names the /opt/python tags of the image directly.",
+            "url": "https://github.com/manicmaniac/arc4/pull/111"
+          },
+          {
+            "finding": "Merged by the owner: macOS-12 and windows-2019 runner labels had disappeared and \"All build-wheels jobs in the release workflow were stuck in queued state indefinitely\". A runner label that nothing serves blocks a release here; relevant to the choice between a hosted runner and a third-party riscv64 runner label.",
+            "url": "https://github.com/manicmaniac/arc4/pull/112"
+          },
+          {
+            "finding": "Merged by the owner: removes PyPy 3.9 from the manylinux, macOS/Windows and test matrices because the tag does not exist in the manylinux image. An interpreter without a build in the image is left out of the matrix, which is what the riscv64 job does with PyPy.",
+            "url": "https://github.com/manicmaniac/arc4/pull/110"
+          },
+          {
+            "finding": "Merged by the owner: pip was not on PATH in the manylinux image; the job now calls the interpreter of /opt/python/<tag>/bin.",
+            "url": "https://github.com/manicmaniac/arc4/pull/108"
+          },
+          {
+            "finding": "Merged by the owner: uses python -m pip so PyPy works in the manylinux container. The current three commands of the manylinux job come from here.",
+            "url": "https://github.com/manicmaniac/arc4/pull/109"
+          },
+          {
+            "finding": "Merged by the owner: manylinux_2_28 replaces manylinux_2_24. No body, no review.",
+            "url": "https://github.com/manicmaniac/arc4/pull/70"
+          },
+          {
+            "finding": "Merged by the owner in 2022: first manylinux wheel workflow (manylinux2014, x86_64 only). No body, no review.",
+            "url": "https://github.com/manicmaniac/arc4/pull/17"
+          },
+          {
+            "finding": "Merged by the owner in 2020: first wheel builds on GitHub Actions (macOS, Windows). No body, no review.",
+            "url": "https://github.com/manicmaniac/arc4/pull/12"
+          },
+          {
+            "finding": "Merged by the owner: the release workflow (build jobs plus twine deploy). No body, no review.",
+            "url": "https://github.com/manicmaniac/arc4/pull/54"
+          },
+          {
+            "finding": "Merged by the owner: the workflow_dispatch dry-run input that skips the deploy job.",
+            "url": "https://github.com/manicmaniac/arc4/pull/68"
+          },
+          {
+            "finding": "Closed unmerged by the owner, with his own review comment that a cast to uint_fast8_t pointers is unsafe where sizeof(uint_fast8_t) is not 1. The only review thread in the repository; shows care for portability of the C source across platforms.",
+            "url": "https://github.com/manicmaniac/arc4/pull/58"
+          },
+          {
+            "finding": "Merged by the owner in 2023: moves the macOS runner label of the release workflow. With #112 and the unmerged branch release-0.6.0-retry it shows that macOS runner labels in release.yml are a recurring maintenance item of the owner's, separate from Linux wheels.",
+            "url": "https://github.com/manicmaniac/arc4/pull/72"
+          }
+        ],
+        "status": "searched"
+      },
+      "website": {
+        "coverage": {
+          "complete": true,
+          "scope": "The two sites the project names: the Read the Docs site linked from README.rst and the PyPI project page that the repository sets as its homepage. Both read in full (the Read the Docs site has three content pages)."
+        },
+        "findings": "The project has no website beyond its Read the Docs API reference and its PyPI page. Neither says anything about architectures, RISC-V or how to contribute.",
+        "queries": [
+          "fetch_content https://arc4.readthedocs.io/en/latest/ , /readme.html and /arc4.html, each searched for riscv, contribut, mailing, discuss, architecture, platform, wheel (read again on 2026-12-03)",
+          "github-authenticated search_repositories repo:manicmaniac/arc4 (homepage field: https://pypi.org/project/arc4/)",
+          "curl https://pypi.org/pypi/arc4/json (home_page, project_urls); the HTML page https://pypi.org/project/arc4/ is rendered by script and could not be extracted, its data was read from the JSON API instead"
+        ],
+        "sources": [
+          {
+            "finding": "Documentation site built from docs/: README, API reference, license. No platform support statement, no contribution page, no link to a mailing list, forum or blog.",
+            "url": "https://arc4.readthedocs.io/en/latest/"
+          },
+          {
+            "finding": "A rendering of README.rst; a search for \"mailing\", \"contribut\" and \"discuss\" finds nothing.",
+            "url": "https://arc4.readthedocs.io/en/latest/readme.html"
+          },
+          {
+            "finding": "API reference of class ARC4 (encrypt, decrypt). Nothing about platforms.",
+            "url": "https://arc4.readthedocs.io/en/latest/arc4.html"
+          },
+          {
+            "finding": "PyPI metadata of 0.6.0: home_page and the only project URL are https://github.com/manicmaniac/arc4, requires_python >=3.11, no requires_dist. PyPI links this upstream repository.",
+            "url": "https://pypi.org/pypi/arc4/json"
+          }
+        ],
+        "status": "searched"
+      }
+    },
+    "schema_version": 4,
+    "summary": "Refreshed plan for the riscv64 contribution to arc4 (manicmaniac/arc4), a single-file C extension implementing RC4 for Python, released on PyPI only. The decision and the upstream-facing change are those of the earlier plan (plan-manicmaniac--arc4--28-r0), which the fork runs have since confirmed: develop, class configuration_integration, scope .github/workflows/*. One commit adds a job build-manylinux-riscv64-wheels to the hand-written release.yml; it builds, repairs, installs and tests manylinux_2_39_riscv64 wheels for CPython 3.11 to 3.15 under QEMU on the hosted ubuntu-26.04 runner and joins the needs of deploy. That commit (063bb0e on the fork branch riscv64-dev) is green on the fork: all five riscv64 rows pass in about two minutes each in Release run 47113971378, and the Test run 47113944078 passes. What changed, and why this refresh was requested: the fork CI cannot finish because of macOS rows that have nothing to do with riscv64. On master the build-wheels rows on macos-14 are cancelled a second after they start (upstream's own 0.6.0 tag run too); the fork's {debug} switch to macos-15 (option (a) of the first question) did run, but in each of five attempts of run 47113971378 one to four macos-15 rows were cancelled without executing, the last one after waiting 15 minutes, and the rerun budget was used up twice. The owner of this contribution then decided to disable macOS on the fork entirely in a {debug} commit. This plan records that as the fork validation setup: Fork-only {debug} commits (never sent upstream, dropped by the submission rewrite), all inside .github/workflows/*: (1) kept, db620e4: run Release on pull_request and exclude deploy for that event; (2) kept from 067d066: guard Test/upload-coverage with if: github.repository == 'manicmaniac/arc4' (the fork has no QLTY_COVERAGE_TOKEN); (3) new, the owner's decision of 2026-12-03 14:40 and 15:34 UTC: disable the macOS rows entirely on the fork, by removing the macOS entry (macos-15 on the fork head, macos-14 on master) from the os list of the build-wheels matrix in release.yml so that only windows-2022 remains there. Append it as one more {debug} commit on 067d066, for example \"{debug} Disable macOS wheel builds on the fork\"; the macos-15 line of 067d066 then has no effect and may stay in history. test.yml has no macOS job, so nothing else is to be disabled. The upstream-facing commit 063bb0e \"Build manylinux wheels for riscv64\" is not changed. Nothing else changed since the earlier plan: PyPI 0.6.0 still has no riscv64 wheel, upstream master is still at b4bd494 with no new issue or pull request (7 issues, 113 pull requests, none about RISC-V or any non-x86_64 Linux architecture), the project graph still has no node for arc4, and no ecosystem report exists.",
+    "tracking_issue_description_digest": "34fcc131fe763c1bb28003c4d0826d66821932eb13e3a2a9c7125aef1bfb1a62"
+  },
+  "digests": {
+    "artifact": "sha256:7622c3248c0e6e388ba7a20e5c4fc9b8b352dacd76e7201c708f7422fc17a63d"
+  },
+  "evidence_id": "plan-manicmaniac--arc4--28-r16",
+  "kind": "plan",
+  "limitations": [],
+  "policy_version": "2026-11-18.1-proposed",
+  "schema_version": 1,
+  "summary": "Refreshed plan, decision develop (configuration_integration, .github/workflows/*), unchanged in substance. The riscv64 commit 063bb0e (QEMU manylinux_2_39_riscv64 wheel job in release.yml, CPython 3.11 to 3.15, wired into deploy) is green on the fork in run 47113971378. Fork CI cannot finish only because macOS rows are cancelled: macos-14 never starts (upstream too), and macos-15 rows were cancelled without executing in each of five attempts. Following the owner's steering, the plan records one more fork-only {debug} commit that removes the macOS rows of build-wheels on the fork, next to the existing {debug} commits (pull_request trigger without deploy, repository guard on upload-coverage). Upstream is unchanged since the earlier plan: master at b4bd494, 7 issues and 113 pull requests with no riscv64 discussion, PyPI 0.6.0 without a riscv64 wheel. The project graph has no node for arc4 and no ecosystem report exists."
+}
