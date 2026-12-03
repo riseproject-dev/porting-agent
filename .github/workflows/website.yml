@@ -9,13 +9,11 @@ name: Website
 # _site (previews at _site/pr/<number>/) and deploys once. A closed pull request is not rebuilt, so its preview
 # disappears on that deploy.
 #
-# A pull request runs this workflow only when its branch is in this repository,
-# so the github-pages environment also accepts the merge ref of a pull request
-# (refs/pull/*/merge). The checkout is always main, never the pull request:
-# every script runs from main, and each pull-request head is fetched only as
+# pull_request_target runs in the base-branch context that the github-pages
+# environment accepts. It never executes pull-request code: every script runs
+# from the checked-out main commit, and each pull-request head is fetched only as
 # data. Its docs/ tree is extracted and rendered by the GitHub Pages Jekyll image
-# in safe mode, with no token. The workflow file itself is the one of the pull
-# request's merge commit.
+# in safe mode, with no token.
 on:
   push:
     branches: [main]
@@ -24,7 +22,7 @@ on:
       - 'docs/**'
       - 'scripts/generate_doc.py'
       - '.github/workflows/website.yml'
-  pull_request:
+  pull_request_target:
     types: [opened, synchronize, reopened, closed]
     paths:
       - 'docs/**'
@@ -49,9 +47,8 @@ jobs:
   deploy:
     name: Build and deploy the website
     if: >-
-      (github.event_name != 'pull_request' && github.ref == 'refs/heads/main') ||
-      (github.event_name == 'pull_request' &&
-      github.event.pull_request.base.ref == 'main' &&
+      github.ref == 'refs/heads/main' &&
+      (github.event_name != 'pull_request_target' ||
       github.event.pull_request.head.repo.full_name == github.repository)
     environment:
       name: github-pages
@@ -62,12 +59,11 @@ jobs:
       page-url: ${{ steps.deployment.outputs.page_url || steps.deployment-2.outputs.page_url || steps.deployment-3.outputs.page_url || steps.deployment-4.outputs.page_url }}
       previews: ${{ steps.previews.outputs.previews }}
     steps:
-      # Always main: the pushed or dispatched commit, or the base branch of a
-      # pull request (whose github.sha is its merge commit). Pull-request
-      # heads and merge commits are never checked out.
+      # Always the base commit (github.sha is main for every trigger, including
+      # pull_request_target). Pull-request heads are never checked out.
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
-          ref: ${{ github.event.pull_request.base.ref || github.sha }}
+          ref: ${{ github.sha }}
           persist-credentials: false
           # The status page reads the commit that added each event, which
           # names the controller run, so it needs the whole history; blobs
@@ -270,7 +266,7 @@ jobs:
     name: Link the pull-request preview
     needs: deploy
     if: >-
-      github.event_name == 'pull_request' &&
+      github.event_name == 'pull_request_target' &&
       github.event.pull_request.head.repo.full_name == github.repository
     runs-on: ubuntu-latest
     timeout-minutes: 5

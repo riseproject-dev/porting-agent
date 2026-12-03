@@ -3,6 +3,7 @@
 """Milestone 3 deterministic recovery, trigger isolation, and security gates."""
 
 import copy
+import json
 import re
 import unittest
 from datetime import datetime
@@ -281,27 +282,29 @@ class TestDocsPreviews(unittest.TestCase):
     def steps(self):
         return [step for job in self.jobs.values() for step in job.get("steps", [])]
 
-    def test_pull_request_is_limited_to_docs_changes_of_this_repository(self):
+    def test_pull_request_target_is_limited_to_docs_changes(self):
         on = self.website[True]
         self.assertEqual(
-            on["pull_request"],
+            on["pull_request_target"],
             {"types": ["opened", "synchronize", "reopened", "closed"], "paths": ["docs/**"]},
         )
-        self.assertNotIn("pull_request_target", self.text.split("\njobs:", 1)[1])
-        self.assertNotIn("pull_request_target", on)
-        same_repository = "github.event.pull_request.head.repo.full_name == github.repository"
-        for job in self.jobs.values():
-            self.assertIn(same_repository, " ".join(job["if"].split()))
-        self.assertIn("github.event_name != 'pull_request' && github.ref == 'refs/heads/main'",
-                      self.jobs["deploy"]["if"])
+        self.assertNotIn("pull_request", on)
         self.assertIn("workflow_dispatch", on)
+
+    def test_actions_policy_allows_the_trigger_for_this_workflow_and_writers_only(self):
+        settings = json.loads((ROOT / ".github/repository-settings.json").read_text())
+        (policy,) = settings["actions"]["policies"]
+        self.assertEqual(policy["enforcement"], "active")
+        self.assertEqual(policy["workflowPaths"], [".github/workflows/website.yml"])
+        self.assertEqual(set(policy["allowedEvents"]), set(self.website[True]))
+        self.assertEqual(policy["allowedActors"],
+                         [{"type": "RepositoryRole", "role": role}
+                          for role in ("write", "maintain", "admin")])
 
     def test_pull_request_code_is_never_checked_out_or_executed(self):
         checkouts = [s for s in self.steps() if s.get("uses", "").startswith("actions/checkout@")]
         self.assertEqual(len(checkouts), 1)
-        self.assertEqual(checkouts[0]["with"]["ref"],
-                         "${{ github.event.pull_request.base.ref || github.sha }}")
-        self.assertIn("github.event.pull_request.base.ref == 'main'", self.jobs["deploy"]["if"])
+        self.assertEqual(checkouts[0]["with"]["ref"], "${{ github.sha }}")
         self.assertFalse(checkouts[0]["with"]["persist-credentials"])
         self.assertNotIn("github.event.pull_request.head.sha", self.text)
         self.assertNotIn("github.event.pull_request.head.ref", self.text)

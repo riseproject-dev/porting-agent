@@ -38,11 +38,21 @@ Every build also renders a preview for each open pull request from a branch of t
 
 ## Preview safety
 
-Previews use `pull_request`, and the workflow runs only for a pull request from a branch of this repository into `main`. Its deployment runs on the merge ref of the pull request, which the `github-pages` environment accepts. The workflow file is the one of the pull request's merge commit; the checkout is always `main`, so pull request code is never checked out or executed.
+Previews use `pull_request_target`, so the deployment runs in the base-branch context. Pull request code is never checked out or executed.
 
-- `main` runs every script.
+- The trusted `main` commit runs every script.
 - The pull request's `docs/` tree is extracted as data, without symlinks.
 - It is rendered by the GitHub Pages Jekyll image in safe mode, without a token.
+
+## Actions policy
+
+GitHub blocks `pull_request_target` in a public repository unless an Actions policy of the repository allows it. The policy `website-pull-request-target` (Settings, Actions, Policies; declared in `.github/repository-settings.json`) allows it for this workflow only:
+
+- It applies to `.github/workflows/website.yml` and to no other workflow.
+- It allows the events the workflow uses: `pull_request_target`, `push`, and `workflow_dispatch`.
+- It allows actors with the write, maintain, or admin role on this repository. Anyone else cannot trigger the workflow, and the blocked run is listed under Policy insights.
+
+The deploy job also runs only for a pull request from a branch of this repository.
 
 ## Deployment and retries
 
