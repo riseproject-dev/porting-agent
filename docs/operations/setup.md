@@ -38,7 +38,7 @@ The reviewed repository settings are declared in `.github/repository-settings.js
 | Ruleset | `protect-main-history` on the default branch: no deletion, no non-fast-forward update, linear history required, no bypass actors. |
 | Environment `state` | Deployments from `main`. Used by the controller's reconcile job. |
 | Environment `publish` | Deployments from `main`, with a required reviewer. Declared as a bootstrap resource; no workflow currently uses it. |
-| Environment `github-pages` | Deployments from `main`. Used by the website deploy job. |
+| Environment `github-pages` | Deployments from `main` and from the merge ref of a pull request (`refs/pull/*/merge`). Used by the website deploy job. |
 | Organization secrets | `ANTHROPIC_API_KEY` and the private keys of the two Apps, selected for this repository. |
 | Organization variables | The control App's id and client id, and the destination App's client id. |
 | Repository secrets and variables | None. |

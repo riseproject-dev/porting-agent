@@ -62,7 +62,7 @@
       "variables": []
     },
     "github-pages": {
-      "deploymentBranches": ["main"]
+      "deploymentBranches": ["main", "refs/pull/*/merge"]
     }
   },
   "organizationVariables": [
