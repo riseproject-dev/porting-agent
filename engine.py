@@ -2701,9 +2701,6 @@ BESIDE_ROW: dict[str, tuple[str, ...]] = {
     # The run of the requested task is launched, once its task file is
     # committed and a run slot is free: its launch time.
     "task_launched": ("active_task.launched_at",),
-    # The id of the planner or worker run of a launched task, as the
-    # workflow dispatch API answered it to the launch (`task_launch.record`).
-    "task_run_recorded": ("active_task.run_id",),
     # The automatic resume of a stop the controller set failed at this
     # version of the pipeline code: it is attempted once per version.
     "restop_attempted": ("paused_at_commit",),

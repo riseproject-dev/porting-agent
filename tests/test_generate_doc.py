@@ -625,6 +625,31 @@ class TestEventLog(unittest.TestCase):
         self.assertIn("&lt;b&gt;&#123;&#123;kind&#125;&#125;&lt;/b&gt;", page)
         self.assertNotIn('href="https://github.com/a/b', page)
 
+    def test_the_event_that_starts_a_task_links_the_run_of_its_task_file(self):
+        import task_build
+        rec = record()
+
+        def task(key, kind, **over):
+            return {"evidence_id": task_build.evidence_id(key), "kind": "task",
+                    "data": {"dedupe_key": key, "task": kind}, **over}
+
+        tasks = [task("k:planning", "planning", run_id="46483469366"),
+                 task("k:patch", "development_patch", run_id="46487705486"),
+                 task("k:unknown", "development_patch", run_id=None),
+                 task("k:unlaunched", "development_patch")]
+        events = [event(n, "request_patch", "tick", key, details={"work": key})
+                  for n, key in enumerate(("k:planning", "k:patch", "k:unknown",
+                                           "k:unlaunched", "k:missing"))]
+        with tempfile.TemporaryDirectory() as directory:
+            state = write_state(Path(directory), rec, events, evidence=tasks)
+            with contextlib.redirect_stderr(io.StringIO()):
+                log = self.log(generate_doc.render([rec], state))
+        control = "https://github.com/riseproject-dev/porting-agent/actions/runs"
+        self.assertIn(f'href="{control}/46483469366">planner run 46483469366<', log)
+        self.assertIn(f'href="{control}/46487705486">worker run 46487705486<', log)
+        self.assertNotIn("None", log)
+        self.assertEqual(log.count(f'href="{control}/'), 2)
+
     def test_unresolved_references_are_not_linked(self):
         events = [event(0, "record_ci_failure", "observation", "ci-missing-1"),
                   event(1, "verify_upstream_pr", "observation", "upstream-pr-1",

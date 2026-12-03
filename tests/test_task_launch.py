@@ -1,7 +1,7 @@
 # SPDX-FileCopyrightText: 2026 The RISE Project
 # SPDX-License-Identifier: MIT
 """The run id the workflow dispatch API answers a launch with is recorded
-beside the rows as `active_task.run_id`."""
+as `run_id` of the task file of the task."""
 
 import contextlib
 import io
@@ -9,6 +9,7 @@ import json
 import unittest
 
 import schemas
+import task_build
 import task_launch
 import tasks
 from tests.helpers import NOW, contribution, holding_task
@@ -22,31 +23,45 @@ def launched(**over) -> dict:
     return rec
 
 
+def task_file(rec: dict, **over) -> dict:
+    key = rec["active_task"]["dedupe_key"]
+    return {"schema_version": 1, "evidence_id": task_build.evidence_id(key),
+            "contribution_id": rec["contribution_id"], "kind": "task", "policy_version": "p",
+            "collected_at": NOW, "summary": "s", "data": {"dedupe_key": key}, **over}
+
+
 def line(rec: dict, run_id: str = "5001") -> dict:
     return {"contribution_id": rec["contribution_id"],
             "task_id": rec["active_task"]["dedupe_key"], "run_id": run_id}
 
 
 class RecordRunIds(unittest.TestCase):
-    def test_the_run_id_of_a_launched_task_is_recorded(self):
+    def test_the_run_id_of_a_launched_task_is_recorded_on_its_task_file(self):
         rec = launched()
-        [new], report = task_launch.record({"p": rec}, [line(rec)], now=NOW)
-        self.assertEqual(new["active_task"]["run_id"], "5001")
-        self.assertEqual(dict(new, active_task=rec["active_task"]), rec)
+        task = task_file(rec)
+        [new], report = task_launch.record({task["evidence_id"]: task}, [line(rec)])
+        self.assertEqual(new, dict(task, run_id="5001"))
         self.assertEqual(report[0]["decision"], "recorded")
-        schemas.validate("contribution", new)
+        schemas.validate("evidence", new)
 
     def test_another_task_or_a_recorded_run_is_left_alone(self):
         rec = launched()
+        task = task_file(rec)
         other = dict(line(rec), task_id="another")
-        self.assertEqual(task_launch.record({"p": rec}, [other], now=NOW)[0], [])
-        unlaunched = launched(launched_at=None)
-        self.assertEqual(task_launch.record({"p": unlaunched}, [line(unlaunched)], now=NOW)[0],
-                         [])
-        recorded = launched(run_id="4000")
-        records, report = task_launch.record({"p": recorded}, [line(recorded)], now=NOW)
+        self.assertEqual(task_launch.record({task["evidence_id"]: task}, [other])[0], [])
+        stranger = dict(line(rec), contribution_id="other/proj/1")
+        self.assertEqual(task_launch.record({task["evidence_id"]: task}, [stranger])[0], [])
+        recorded = task_file(rec, run_id="4000")
+        records, report = task_launch.record({task["evidence_id"]: recorded}, [line(rec)])
         self.assertEqual(records, [])
         self.assertIn("run 4000 is recorded", report[0]["decision"])
+
+    def test_a_task_file_whose_run_is_unknown_takes_its_run_id(self):
+        rec = launched()
+        task = task_file(rec, run_id=None)
+        schemas.validate("evidence", task)
+        [new], _ = task_launch.record({task["evidence_id"]: task}, [line(rec)])
+        self.assertEqual(new["run_id"], "5001")
 
 
 class Dispatch(unittest.TestCase):

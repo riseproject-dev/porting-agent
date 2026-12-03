@@ -20,6 +20,7 @@ if str(ROOT) not in sys.path:
 
 import engine  # noqa: E402
 import lifecycle  # noqa: E402
+import task_build  # noqa: E402
 
 CONTROL_REPO = "riseproject-dev/porting-agent"
 GITHUB = "https://github.com"
@@ -451,6 +452,16 @@ def event_links(event: dict, record: dict,
     elif re.fullmatch(r"issue-[0-9]+", cause_id) and issue:
         links.append((f"tracking issue #{issue}", repo_url(CONTROL_REPO, "issues", issue)))
     split = len(links)
+    # The planner or worker run of the task the event started, as its task
+    # file records it: none while the task is not launched, or when its run
+    # is not known (`run_id` absent or null).
+    work = details.get("work")
+    task = data.evidence(task_build.evidence_id(work)) if isinstance(work, str) else None
+    if task is not None and (task.get("data") or {}).get("dedupe_key") == work \
+            and run_url(task.get("run_id")):
+        what = "planner run" if (task.get("data") or {}).get("task") == "planning" \
+            else "worker run"
+        links.append((f"{what} {task['run_id']}", run_url(task["run_id"])))
     # Evidence and operations the cause or the details name.
     for value in [cause_id, *_strings(details)]:
         evidence = data.evidence(value)

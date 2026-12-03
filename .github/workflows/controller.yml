@@ -452,15 +452,27 @@ jobs:
           GH_TOKEN: ${{ steps.control-token.outputs.token }}
         run: uv run --locked python -m task_launch launch --report report.json
       - name: Record the run ids of the launched runs in the state
+        # Published as every state commit is: the identity of the App, its
+        # token on the remote, and a commit sha printed by `state_commit`.
+        # It runs when a launch failed too, so the runs that started are
+        # recorded.
         if: >-
           !cancelled() &&
           steps.policy.outputs.read_only == 'false' &&
           steps.launch.outcome != 'skipped'
         env:
           GH_TOKEN: ${{ steps.control-token.outputs.token }}
-        run: >-
-          uv run --locked python -m state_commit
-          --message "porting-agent: record launched runs (run ${GITHUB_RUN_ID})"
+          APP_SLUG: ${{ steps.control-token.outputs.app-slug }}
+        run: |
+          set -euo pipefail
+          scripts/git_identity.sh
+          git remote set-url origin "https://x-access-token:${GH_TOKEN}@github.com/${GITHUB_REPOSITORY}.git"
+          uv run --locked python -m state_commit \
+            --message "porting-agent: record launched runs (run ${GITHUB_RUN_ID})" \
+            | tee state-commit.out
+          # state_commit prints a commit sha when it published and
+          # "no state changes" when no launch answered with a run id.
+          tail -n 1 state-commit.out | grep -Eqx '[0-9a-f]{40}|no state changes'
       - name: Follow up after a state commit
         # A commit can make a task due that only a later tick sees. The follow-up
         # run commits only if it changes something, so the chain stops by

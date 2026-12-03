@@ -153,7 +153,7 @@ The [Lifecycle Table]({{ '/state-machine/table/' | relative_url }}) is the sourc
 - **Where:** `collect.task_runs`, `reconcile.task_run_of`, `reconcile.task_launches`.
 - **Today:** the controller finds the run of a task by its name among the newest 100 runs of each of the planner and worker workflows. The runs in flight are at most `concurrency.coding_workers` (16), but a run that stays in flight while more than 100 runs of its workflow are created after it is no longer listed: its task reads as a task whose run never started and is retried within `task_recovery`, and a Result the run delivers later is recorded as a late effect.
 - **Table:** "the run of the task ended, or never started, without a usable Result" holds for a launched task whose run is not listed 30 minutes after its launch.
-- **Required:** a direct read of the run of a launched task by the run id the dispatch answered (`active_task.run_id`) instead of the listing; the id is recorded, but nothing reads the run by it yet.
+- **Required:** a direct read of the run of a launched task by the run id the dispatch answered (`run_id` of its task file) instead of the listing; the id is recorded, but nothing reads the run by it yet.
 
 ## A task launched before the controller launched its runs is retried
 

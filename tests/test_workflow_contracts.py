@@ -560,6 +560,12 @@ class TestWorkflowContracts(unittest.TestCase):
         # second state commit, even when a launch failed.
         recorded = steps[steps.index(launch) + 1]
         self.assertIn("python -m state_commit", recorded["run"])
+        # It publishes as the reconcile commit does.
+        for line in ("scripts/git_identity.sh", "git remote set-url origin",
+                     "| tee state-commit.out"):
+            self.assertIn(line, commit["run"])
+            self.assertIn(line, recorded["run"])
+        self.assertEqual(recorded["env"], commit["env"])
         self.assertIn("!cancelled()", recorded["if"])
         self.assertIn("steps.launch.outcome != 'skipped'", recorded["if"])
         names = [s.get("name") or "" for s in steps]

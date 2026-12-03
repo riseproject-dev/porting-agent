@@ -1096,17 +1096,6 @@
                 }
               ]
             },
-            "run_id": {
-              "anyOf": [
-                {
-                  "type": "null"
-                },
-                {
-                  "type": "string",
-                  "pattern": "^[1-9][0-9]{0,19}$"
-                }
-              ]
-            },
             "pipeline_free": {
               "type": "object",
               "additionalProperties": false,

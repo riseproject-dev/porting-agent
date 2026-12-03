@@ -9,10 +9,13 @@ task file and the launch (``active_task.launched_at``), so that a run reads
 its task at a commit that holds it. ``launch`` dispatches one run per entry of
 ``task_launches`` of the tick report with the workflow dispatch API at
 version ``API_VERSION``, which answers with the id of the run it created
-(``workflow_run_id``). It writes that id beside the rows as
-``active_task.run_id`` (``task_run_recorded``, ``engine.BESIDE_ROW``) into the
-checkout, for the record whose active task is that task, launched and with no
-run id yet; the next step publishes the records as a second state commit.
+(``workflow_run_id``). It writes that id as ``run_id`` of the task file of
+the task (``.state/evidence/task-<hex>.json``, ``task_build``) into the
+checkout; the next step publishes it as a second state commit. The task file
+is the record of the task that outlives it, so the run of every task stays
+named after the task ended. A task file without ``run_id`` is not launched
+yet, and one whose ``run_id`` is ``null`` was launched with a run id nobody
+knows (``migrations/task_run_ids.py``).
 
 A launch that fails does not stop the others, and fails the step: its task
 has no run, which the task recovery of a later tick retries.
@@ -26,13 +29,12 @@ import re
 import sys
 import urllib.error
 import urllib.request
-from datetime import datetime, timezone
 from pathlib import Path
 from typing import Any, Callable
 
 import collect
-import engine
 import state
+import task_build
 import tasks
 from common import CONTROL_REPO, load_policy
 
@@ -74,28 +76,28 @@ def dispatch(token: str, launch: dict, *,
     return run_id
 
 
-def record(contributions: dict[str, dict], launched: list[dict], *, now: str
-           ) -> tuple[list[dict], list[dict]]:
-    """The records of ``contributions`` (path -> record) that take the run id
-    of their launched task, from ``launched`` (``{"contribution_id",
-    "task_id", "run_id"}``), and a report entry per launch."""
-    by_id = {c["contribution_id"]: c for c in contributions.values()}
+def record(evidence: dict[str, dict], launched: list[dict]) -> tuple[list[dict], list[dict]]:
+    """The task files of ``evidence`` (by evidence id) that take the run id of
+    their launched task, from ``launched`` (``{"contribution_id", "task_id",
+    "run_id"}``), and a report entry per launch. A task file that has a run
+    id keeps it."""
     changed: dict[str, dict] = {}
     report = []
     for item in launched:
         entry = {"contribution": item["contribution_id"], "task": item["task_id"],
                  "run_id": item["run_id"]}
-        c = changed.get(item["contribution_id"]) or by_id.get(item["contribution_id"])
-        aw = (c or {}).get("active_task") or {}
-        if aw.get("dedupe_key") != item["task_id"] or not aw.get("launched_at"):
-            report.append(entry | {"decision": "not recorded: the record holds no launched "
-                                               "task of this id"})
+        eid = task_build.evidence_id(item["task_id"])
+        task = changed.get(eid) or evidence.get(eid)
+        data = (task or {}).get("data") or {}
+        if (task or {}).get("kind") != task_build.KIND \
+                or data.get("dedupe_key") != item["task_id"] \
+                or task.get("contribution_id") != item["contribution_id"]:
+            report.append(entry | {"decision": "not recorded: no task file of this task"})
             continue
-        if aw.get("run_id") is not None:
-            report.append(entry | {"decision": f"not recorded: run {aw['run_id']} is recorded"})
+        if task.get("run_id") is not None:
+            report.append(entry | {"decision": f"not recorded: run {task['run_id']} is recorded"})
             continue
-        changed[item["contribution_id"]] = engine.record_beside(
-            c, "task_run_recorded", now=now, active_task=dict(aw, run_id=item["run_id"]))
+        changed[eid] = dict(task, run_id=item["run_id"])
         report.append(entry | {"decision": "recorded"})
     return list(changed.values()), report
 
@@ -133,10 +135,10 @@ def main(argv=None) -> int:
         return 1
     launched, failures = launch_all(token, launches)
     store = state.StateStore(a.root, load_policy())
-    now = datetime.now(timezone.utc).isoformat()
-    records, report = record(store.load_all("contributions"), launched, now=now)
+    evidence = {r["evidence_id"]: r for r in store.load_all("evidence").values()}
+    records, report = record(evidence, launched)
     for rec in records:
-        store.stage("contributions", rec)
+        store.stage("evidence", rec)
     store.write_staged()
     json.dump(report, sys.stdout, indent=2)
     print()

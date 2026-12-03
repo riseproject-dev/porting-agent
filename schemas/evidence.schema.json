@@ -56,6 +56,18 @@
     "policy_version": {
       "type": "string"
     },
+    "run_id": {
+      "description": "Of a task file (kind task): the id of the planner or worker run launched for the task, as the workflow dispatch API answered it. Absent while the task is not launched; null when its run id is not known.",
+      "anyOf": [
+        {
+          "type": "null"
+        },
+        {
+          "type": "string",
+          "pattern": "^[1-9][0-9]{0,19}$"
+        }
+      ]
+    },
     "collected_at": {
       "type": "string",
       "format": "date-time"

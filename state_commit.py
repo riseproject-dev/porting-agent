@@ -68,8 +68,9 @@ def build(repo: Path, parent: str, records: dict[str, dict], message: str,
 
 def publish(repo: Path, *, remote: str, branch: str, records_for: Callable[[str], dict[str, dict]],
             message: str, policy: dict, recheck: Callable[[str], bool] | None = None,
-            removed: tuple[str, ...] = ()) -> str:
-    """Publish state as a fast-forward of ``remote/branch``.
+            removed: tuple[str, ...] = ()) -> str | None:
+    """Publish state as a fast-forward of ``remote/branch``, or nothing
+    (``None``) when the records change nothing on the tip.
 
     ``records_for(tip)`` returns the records to write on top of ``tip``
     (reloading/recomputing from that tip is the caller's job). ``recheck(tip)``
@@ -85,6 +86,10 @@ def publish(repo: Path, *, remote: str, branch: str, records_for: Callable[[str]
         if recheck is not None and not recheck(tip):
             raise PublishError("preconditions changed on the new main tip; deferring")
         commit = build(repo, tip, records_for(tip), message, removed)
+        if _git(repo, "rev-parse", f"{commit}^{{tree}}").stdout == \
+                _git(repo, "rev-parse", f"{tip}^{{tree}}").stdout:
+            # The tip holds these records already: a commit would be empty.
+            return None
         rep = state.validate_state_diff(repo, tip, commit, policy, removed)
         if not rep.ok:
             raise PublishError("state commit failed final-tree validation: " + "; ".join(rep.problems[:5]))
@@ -169,7 +174,7 @@ def main(argv=None) -> int:
     except PublishError as e:
         print(f"::error::{e}")
         return 1
-    print(sha)
+    print(sha or "no state changes")
     return 0
 
 
