@@ -14,7 +14,10 @@ rewrites what the earlier pipeline left:
   and the next pass of the controller reads what exists and writes only what
   is absent;
 * every contribution record loses `active_operation_id`, with the other
-  fields the record migration retires.
+  fields the record migration retires;
+* a `handoff_request` that names the operation of a posted submission
+  package gets the URL of that comment (`comment_url`), which the reminders
+  link and which was read from the operation before.
 
 The operation records stay in the state as history. The migration job runs
 this file once and removes it in the commit that publishes what it wrote
@@ -46,11 +49,14 @@ def closed(op: dict, now: str) -> dict | None:
     return dict(copy.deepcopy(op), status="failed", updated_at=now)
 
 
-def close_operations(root: Path, now: str) -> tuple[list[str], dict[str, list[str]]]:
+def close_operations(root: Path, now: str) -> tuple[list[str], dict[str, list[str]],
+                                                    dict[str, str]]:
     """Close every open operation record of the checkout. Returns the paths
-    written and the ids closed, by contribution."""
+    written, the ids closed, by contribution, and the comment URL each
+    operation recorded, by operation id."""
     written: list[str] = []
     by_contribution: dict[str, list[str]] = {}
+    urls: dict[str, str] = {}
     directory = Path(root) / STATE_ROOT / state.HISTORY_KIND
     for path in sorted(directory.glob("*.json")) if directory.is_dir() else ():
         rel = f"{STATE_ROOT}/{state.HISTORY_KIND}/{path.name}"
@@ -60,6 +66,10 @@ def close_operations(root: Path, now: str) -> tuple[list[str], dict[str, list[st
             op = json.loads(path.read_text(encoding="utf-8"))
         except (UnicodeDecodeError, json.JSONDecodeError) as error:
             raise state.StateError(f"{rel}: not UTF-8 JSON ({error})") from error
+        url = ((op.get("external_ids") or {}).get("comment_url")
+               if isinstance(op, dict) else None)
+        if isinstance(url, str) and url:
+            urls[str(op.get("operation_id"))] = url
         done = closed(op, now) if isinstance(op, dict) else None
         if done is None:
             continue
@@ -67,7 +77,16 @@ def close_operations(root: Path, now: str) -> tuple[list[str], dict[str, list[st
         written.append(rel)
         by_contribution.setdefault(str(done.get("contribution_id")), []).append(
             str(done.get("operation_id")))
-    return written, by_contribution
+    return written, by_contribution, urls
+
+
+def package_url(record: dict, urls: dict[str, str]) -> str | None:
+    """The URL of the submission package the record's `handoff_request`
+    names by its operation, when the request does not hold it yet."""
+    request = record.get("handoff_request")
+    if not isinstance(request, dict) or request.get("comment_url"):
+        return None
+    return urls.get(str(request.get("command_id")))
 
 
 def migrate(root: Path, policy: dict, *, now: str, run: dict | None = None) -> list[str]:
@@ -75,18 +94,21 @@ def migrate(root: Path, policy: dict, *, now: str, run: dict | None = None) -> l
     return the state paths written. Raises ``state.StateError`` for a record
     that does not reach the current schema."""
     root = Path(root)
-    written, closed_ids = close_operations(root, now)
+    written, closed_ids, urls = close_operations(root, now)
     store = state.StateStore(root, policy, run=run)
     for rel, record in state._read_kind(root, "contributions"):
         if not isinstance(record, dict):
             continue
         operations = closed_ids.get(record.get("contribution_id"), [])
-        if FIELD not in record and not operations:
+        url = package_url(record, urls)
+        if FIELD not in record and not operations and not url:
             continue
         try:
             new, added, removed = engine.with_defaults(record)
         except lifecycle.TransitionError as error:
             raise state.StateError(f"{rel}: {error}") from error
+        if url:
+            new["handoff_request"] = dict(new["handoff_request"], comment_url=url)
         new["updated_at"] = now
         problems = schemas.errors("contribution", new)
         problem = problems[0] if problems else engine.state_problem(new)

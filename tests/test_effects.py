@@ -758,15 +758,43 @@ class TestFailures(PassCase):
                 self.assertTrue(out["reason"].startswith(type(error).__name__ + ": "))
                 self.assertNotIn("pr_number", out)
 
-    def test_a_failed_read_of_the_pass_is_a_failed_outcome(self):
-        for make, effect in ((unpublished, effects.DEVELOPMENT_PR),
-                             (silent, effects.CI_BOOTSTRAP)):
-            rec = make()
-            with self.subTest(effect=effect):
-                reader = Reader(fail=collect.CollectError("GET x: HTTP 502"))
-                out = self.run_pass(rec, reader=reader)[rec["contribution_id"]]
-                self.assertEqual((out["effect"], out["status"]), (effect, effects.FAILED))
-                self.assertEqual(self.mint.calls, [])
+    def test_a_failed_read_of_the_development_branch_is_no_outcome(self):
+        # No PR is known to be due: nothing was attempted, nothing is counted.
+        reader = Reader(fail=collect.CollectError("GET x: HTTP 502"))
+        self.assertEqual(self.run_pass(unpublished(), reader=reader), {})
+        self.assertEqual(self.mint.calls, [])
+
+    def test_a_failed_development_pr_names_the_head_it_was_for(self):
+        rec = unpublished()
+        with mock.patch.object(dev_pr, "open_pr", side_effect=dev_pr.DevPRError("HTTP 502")):
+            out = self.run_pass(rec)[rec["contribution_id"]]
+        self.assertEqual((out["effect"], out["status"], out["head"]),
+                         (effects.DEVELOPMENT_PR, effects.FAILED, SHA_B))
+
+    def test_a_failure_before_the_token_wrote_nothing(self):
+        # The read of the runs of the head failed: no token, nothing written.
+        rec = silent()
+        reader = Reader(fail=collect.CollectError("GET x: HTTP 502"))
+        out = self.run_pass(rec, reader=reader)[rec["contribution_id"]]
+        self.assertEqual((out["effect"], out["status"], out["wrote"]),
+                         (effects.CI_BOOTSTRAP, effects.FAILED, False))
+        self.assertEqual(self.mint.calls, [])
+        # A failure after the token may have written.
+        with mock.patch.object(dev_pr, "bootstrap_ci", side_effect=dev_pr.DevPRError("x")):
+            out = self.run_pass(rec)[rec["contribution_id"]]
+        self.assertEqual((out["status"], out["wrote"]), (effects.FAILED, True))
+        # A rerun says the same of its receipt.
+        rec = interrupted()
+        for asks, receipt in ((False, "unconfirmed"), (True, "refused")):
+            def rerun(*_args, mint, asks=asks, receipt=receipt, **_kwargs):
+                if asks:
+                    mint()
+                return {"status": receipt, "runs": []}
+
+            with self.subTest(receipt=receipt), \
+                    mock.patch.object(ci_rerun, "rerun_interrupted", side_effect=rerun):
+                out = self.run_pass(rec, evidence={"e": {}})[rec["contribution_id"]]
+                self.assertEqual((out["status"], out["wrote"]), (effects.FAILED, asks))
 
     def test_the_reason_is_one_bounded_line(self):
         rec = unpublished()
@@ -960,6 +988,16 @@ class TestFoldDevelopmentPR(unittest.TestCase):
         at_base["fork"] = dict(at_base["fork"], head_sha=SHA_C)
         self.assertEqual(kinds(tick(at_base)), ["request_patch"])
 
+    def test_the_exhaustion_is_decided_from_the_head_the_effect_read(self):
+        # The recorded head is the base, and the branch holds another head
+        # whose PR the effect could not open: the last failed call takes the
+        # row for the head the effect read.
+        rec = unpublished()
+        rec["fork"] = dict(rec["fork"], head_sha=SHA_C)
+        rec["budget"] = dict(rec["budget"], github_calls=LIMIT - 1)
+        result = tick(rec, failed(rec, effects.DEVELOPMENT_PR) | {"head": SHA_B})
+        self.assertEqual(kinds(result), ["exhaust_development_pr_launches"])
+
     def test_a_ci_wait_without_a_pr_waits_for_a_human_when_spent(self):
         rec = unpublished("waiting_ci")
         rec["budget"] = dict(rec["budget"], github_calls=LIMIT - 1)
@@ -1077,6 +1115,14 @@ class TestFoldBesideTheTable(unittest.TestCase):
         # A failure that names no head records the recorded one.
         result = tick(rec, failed(rec, effects.CI_BOOTSTRAP))
         self.assertEqual(staged(result, "contributions")[0]["ci_bootstrap_head"], SHA_A)
+
+    def test_a_ci_start_or_rerun_that_failed_before_its_token_is_not_spent(self):
+        for rec, effect in ((silent(), effects.CI_BOOTSTRAP), (interrupted(), effects.CI_RERUN)):
+            with self.subTest(effect=effect):
+                result = tick(rec, failed(rec, effect) | {"head": SHA_A, "wrote": False})
+                # The record is unchanged: the next pass reads again.
+                self.assertEqual((kinds(result), staged(result, "contributions")), ([], []))
+                self.assertFalse(result.report["effects"][0]["folded"])
 
     def test_a_rerun_records_the_attempts_read_back(self):
         rec = interrupted()

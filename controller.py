@@ -1377,7 +1377,8 @@ def _fold_effect(c: dict, outcome: dict, by_id: dict, res: TickResult, now: str,
     (`return_for_repair`, `require_branch_intervention`), or the write
     beside the table of a rerun or a CI start. A failed or unclear call
     takes no row: it is counted in `github_calls`, and once the count is
-    spent the row into the human wait is taken (``_effect_waits``). An
+    spent the row into the human wait is taken (``_effect_waits``). A CI
+    start or a rerun that failed before its fork token is not folded. An
     outcome that does not name the record's state and revision (a command
     of this tick changed it) is reported and not folded: the next pass reads
     again."""
@@ -1392,6 +1393,13 @@ def _fold_effect(c: dict, outcome: dict, by_id: dict, res: TickResult, now: str,
         return
     taken: str | None = None
     common = {"by_id": by_id, "res": res, "now": now, "policy": policy}
+    if status == effects.FAILED and effect not in COUNTED_EFFECTS \
+            and not outcome.get("wrote", True):
+        # The CI start or the rerun failed before its fork token: nothing
+        # was written, so the attempt is not spent and the next pass reads
+        # again.
+        report["folded"] = False
+        return
     if status == effects.FAILED or (status == effects.STALE and effect in COUNTED_EFFECTS):
         # A counted effect whose record does not hold what it needs is
         # counted like a failed call: it ends in the human wait, never in a
@@ -1508,8 +1516,12 @@ def _effect_waits(c: dict, inputs: Inputs, by_id: dict, res: TickResult, now: st
         verbs = ("exhaust_upstream_branch_retries", "exhaust_comment_retries")
         facts: set[str] = set()
     else:
-        head = pushed_head_without_pr(c, inputs.pushed_heads.get(cid),
-                                      inputs.observed_dev_heads.get(cid))
+        # The head the effect of this run read on the branch decides, as it
+        # decided the effect; without one, the heads the tick read.
+        made = inputs.effects.get(cid) or {}
+        read = made.get("head") if made.get("effect") == effects.DEVELOPMENT_PR else None
+        head = effects.pr_head_due(c, read) if read else pushed_head_without_pr(
+            c, inputs.pushed_heads.get(cid), inputs.observed_dev_heads.get(cid))
         if head is None:
             return
         verbs, facts = ("exhaust_development_pr_launches",), {"development_pr_due"}

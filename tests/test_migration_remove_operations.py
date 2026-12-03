@@ -163,10 +163,29 @@ class TestMigration(unittest.TestCase):
         new = self.read(state.record_path("contributions", rec))
         self.assertNotIn("active_operation_id", new)
         self.assertEqual(engine.state_key(new), engine.state_key(rec))
+        # No operation holds the URL of the package: the request is kept.
+        self.assertEqual(new["handoff_request"], rec["handoff_request"])
         self.publish()
         git(self.repo, "fetch", "-q", "origin", "main")
         git(self.repo, "reset", "-q", "--hard", "origin/main")
         self.assertFalse(migrate.pending(self.repo, OPEN))
+
+    def test_the_request_gets_the_url_of_the_package_its_operation_posted(self):
+        """The reminders link the submission package from the record."""
+        rec = json.loads((ROOT / FIXTURE).read_text())
+        rec.pop("active_operation_id")
+        url = "https://github.com/example/control/issues/1#issuecomment-7"
+        op = dict(operation("confirmed", rec["contribution_id"], "submission_comment"),
+                  operation_id=rec["handoff_request"]["command_id"],
+                  external_ids={"comment_id": 7, "comment_url": url})
+        self.commit([rec], [op])
+        changed = migrate.run(self.repo, OPEN, now=NOW)
+        self.assertNotIn(operation_path(op), changed)
+        new = self.read(state.record_path("contributions", rec))
+        self.assertEqual(new["handoff_request"], dict(rec["handoff_request"], comment_url=url))
+        self.publish()
+        # A request that holds the URL is not rewritten again.
+        self.assertIsNone(migration.package_url(new, {op["operation_id"]: url}))
 
 
 if __name__ == "__main__":

@@ -25,7 +25,10 @@ and matches is recorded and nothing is written. Otherwise it writes, reads
 back, and reports ``confirmed`` only on a matching read-back. A failed or
 unclear call is the outcome ``failed``: the controller takes no row for it
 and counts the pass in `github_calls`, and the next pass starts again from
-the read, so nothing is ever repeated blindly.
+the read, so nothing is ever repeated blindly. A failed outcome says whether
+the fork token was obtained (``wrote``): a CI start or a rerun that failed
+before it wrote nothing and is not spent. A failed read of the development
+branch, before a development PR is known to be due, is no outcome.
 
 The pass works on the committed records, before the tick, like the
 provisioning pass. It makes at most one effect per contribution, and none
@@ -184,14 +187,22 @@ def _outcome(record: dict, effect: str, status: str, **values: Any) -> dict:
             "revision": record["revision"], "state": engine.state_key(record), **values}
 
 
-def _failed(record: dict, effect: str, error: BaseException) -> dict:
+def _failed(record: dict, effect: str, error: BaseException, **values: Any) -> dict:
+    if isinstance(error, app_token.MintError):
+        # Minted once and never replaced by another token: the effect failed
+        # for this contribution, and the others are still reconciled.
+        print(f"::error title=App token::minting the fork token of "
+              f"{record['contribution_id']} failed; its effect {effect} is not made and "
+              f"the workflow token is never used in its place: {error}", file=sys.stderr)
     return _outcome(record, effect, FAILED,
-                    reason=isolation.clean_text(f"{type(error).__name__}: {error}", 300))
+                    reason=isolation.clean_text(f"{type(error).__name__}: {error}", 300),
+                    **values)
 
 
 def _once(mint: Callable[[dict, list[str]], str], fork: str) -> Callable[[], str]:
     """The fork token of one effect: minted at its first use, for the one
-    fork, and never a second time."""
+    fork, and never a second time. ``token.held`` is empty until the mint
+    succeeded: an effect that failed without a token wrote nothing."""
     held: list[str] = []
 
     def token() -> str:
@@ -199,16 +210,25 @@ def _once(mint: Callable[[dict, list[str]], str], fork: str) -> Callable[[], str
             held.append(mint(FORK_PERMISSIONS, [fork.split("/", 1)[1]]))
         return held[0]
 
+    token.held = held
     return token
 
 
 def _development_pr(record: dict, reader, token: Callable[[], str]) -> dict | None:
     fork = record["fork"]
-    found = collect.branch_head(reader, fork["name"], DEV_REF)
+    try:
+        found = collect.branch_head(reader, fork["name"], DEV_REF)
+    except collect.CollectError:
+        # No PR is known to be due: nothing was attempted, and the next
+        # pass reads again.
+        return None
     head = pr_head_due(record, (found or {}).get("head"))
     if head is None:
         return None
-    done = dev_pr.open_pr(record, head, token())
+    try:
+        done = dev_pr.open_pr(record, head, token())
+    except Exception as error:  # the failed call names the head it was for
+        return _failed(record, DEVELOPMENT_PR, error, head=head)
     return _outcome(record, DEVELOPMENT_PR, CONFIRMED, head=head,
                     pr_number=int(done["pr_number"]), adopted=bool(done.get("adopted")),
                     details={k: done[k] for k in ("enabled_workflows", "disabled_workflows",
@@ -234,8 +254,9 @@ def _ci_rerun(record: dict, reader, token: Callable[[], str], evidence: dict,
     head = record["ci_rerun"]["head_sha"]
     if receipt["status"] == "rerun":
         return _outcome(record, CI_RERUN, CONFIRMED, head=head, runs=receipt["runs"])
-    status = STALE if receipt["status"] == "stale" else FAILED
-    return _outcome(record, CI_RERUN, status, head=head,
+    if receipt["status"] == "stale":
+        return _outcome(record, CI_RERUN, STALE, head=head, reason="the rerun is stale")
+    return _outcome(record, CI_RERUN, FAILED, head=head, wrote=bool(token.held),
                     reason=f"the rerun is {receipt['status']}")
 
 
@@ -283,19 +304,12 @@ def run_one(record: dict, effect: str, *, reader, evidence: dict,
             return _upstream_branch(record, reader, token, evidence, sleep)
         if effect == SUBMISSION_PACKAGE:
             return _submission_package(record, reader, evidence, issue_api)
-    except app_token.MintError as error:
-        # Minted once and never replaced by another token: the effect failed
-        # for this contribution, and the others are still reconciled.
-        print(f"::error title=App token::minting the fork token of "
-              f"{record['contribution_id']} failed; its effect {effect} is not made and "
-              f"the workflow token is never used in its place: {error}", file=sys.stderr)
-        return _failed(record, effect, error)
     except lifecycle.TransitionError as error:
         # The record does not hold what the effect needs (no accepted
         # rewrite of the approved head): nothing was attempted.
         return _outcome(record, effect, STALE, reason=isolation.clean_text(error, 300))
     except Exception as error:  # every other failure is an outcome
-        return _failed(record, effect, error)
+        return _failed(record, effect, error, wrote=bool(token.held))
     raise ValueError(f"unknown effect {effect!r}")
 
 
