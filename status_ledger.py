@@ -143,6 +143,11 @@ RECORDED_KINDS = {
         "none, the GitHub release of the upstream repository, after the merge and containing "
         "the merge commit, with a linux riscv64 wheel or asset. The pipeline reads the releases "
         "on every run; no human action is needed."),
+    "record_series_requirements_superseded": (
+        "Dropped from the pending feedback the series requirements measured against a plan "
+        "that a later plan replaced: the head is measured against the current plan when CI "
+        "passes on it. A question a worker asked about those requirements is closed; no human "
+        "action is needed."),
     "record_names_migrated": ("Recorded this contribution under the current names (the "
                               "planning phase and its plan, or the requested task). Its state, "
                               "revision, and evidence are unchanged."),
@@ -812,6 +817,8 @@ RECORDED_ENTRIES = {
     "record_ci_wait_resumed": "CI on the development PR is started again by the pipeline.",
     "record_branches_migrated": ("This contribution moved to the `riscv64-dev` branch; its "
                                  "development PR is opened again."),
+    "record_series_requirements_superseded": ("The requirements of an earlier plan no longer "
+                                              "apply; the current plan decides."),
     "record_names_migrated": "The record of this contribution was updated to the current names.",
     "record_clarification_recovered": "The agent's question was waiting for a person.",
 }

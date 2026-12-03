@@ -1324,9 +1324,12 @@ LIFECYCLE: dict[str, State] = {
                 "`exhaust_failed_tasks` waits for a human from `planning.idle` once it is spent."),
             ("admit_development", "development.fix_needed"): Transition(
                 _R, None, (_ADMISSION, PATCH_SCOPE_COMPLETE),
-                _E(revision="bump", task="clear", sets=("plan_evidence_id", "admission_class", "scope_paths", "scope_coverage_complete"),
+                _E(revision="bump", task="clear",
+                   sets=("plan_evidence_id", "admission_class", "scope_paths", "scope_coverage_complete", "pending_feedback_evidence_ids"),
                    clears=("refresh", "admission_override", FAILED_TASKS)),
                 description="An accepted plan starts `failed_tasks` again. "
+                            "The pending feedback is kept, but for the `series_requirements` evidence among it: that was measured against the "
+                            "plan this one replaces, so it is dropped, and the head is measured against the admitted plan when CI passes. "
                             "The fork and the development branch exist since `provision_fork`, so the first patch task is due at once. The scope of "
                             "the patch is checked here: a plan whose scope is incomplete takes `reject_plan`. `scope_coverage_complete` records "
                             "whether the admitted scope matches every path of the plan's `path_coverage`: always true for a plan's own scope, and "

@@ -326,7 +326,7 @@ A planning run Result is folded in `planning.agent_running` only, through the ta
 | Plan | Row | Leads to |
 |:--------|:----|:---------|
 | None, a decision that is none of develop, park, and close, or a decision close that PyPI does not confirm (including a PyPI project that does not name the upstream repository) | `reject_plan`, charging `failed_tasks` | `planning.idle` at a new revision: a new planning run is due while `failed_tasks` remains, and the controller takes `exhaust_failed_tasks` to `planning.waiting_human` once it is spent |
-| Develop, with a complete patch scope | `admit_development` | `development.fix_needed` at a new revision, on the fork the request got before planning. A refreshed request keeps its recorded fork, head and development PR |
+| Develop, with a complete patch scope | `admit_development` | `development.fix_needed` at a new revision, on the fork the request got before planning. A refreshed request keeps its recorded fork, head and development PR, and its pending feedback but for the `series_requirements` evidence, which was measured against the plan this one replaces (`superseded_series_requirements` in the event) |
 | Develop, with an incomplete patch scope, with or without a refresh | `reject_plan` | as for an invalid plan; the refresh and the fork are kept for the next planning |
 | Park, with a recorded `admission_override` that names a class and paths | `admit_development` | as for develop, with the override's class and paths |
 | Park, with an override that names no class or no paths | `reject_plan` | as for an invalid plan |

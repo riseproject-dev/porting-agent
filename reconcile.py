@@ -856,7 +856,8 @@ def _admitted_scope(rec: dict, decision: dict) -> tuple[str | None, list | None]
 
 
 def fold_plan(rec: dict, outcome: dict, *, now: str, policy: dict,
-                 worker_run_id: str | None, pypi=None) -> tuple[dict, list[tuple[str, dict]]]:
+              worker_run_id: str | None, pypi=None,
+              committed: dict[str, dict] | None = None) -> tuple[dict, list[tuple[str, dict]]]:
     """Fold a planning run Result through the table's rows of
     ``planning.agent_running``.
 
@@ -883,7 +884,12 @@ def fold_plan(rec: dict, outcome: dict, *, now: str, policy: dict,
 
     The plan is recorded as evidence first. The rows set the plan, the
     admission class, the scope paths, and whether the coverage was complete
-    for the admitted scope.
+    for the admitted scope. ``admit_development`` also sets the pending
+    feedback: the ``series_requirements`` evidence among it (looked up in
+    ``committed``, the committed evidence by id) was measured against the
+    plan this one replaces, so it is dropped, and the event names it; the
+    observation measures the head against the admitted plan when CI passes.
+    Every other pending feedback is kept.
     """
     if engine.state_key(rec) != "planning.agent_running":
         raise lifecycle.TransitionError(
@@ -964,10 +970,16 @@ def fold_plan(rec: dict, outcome: dict, *, now: str, policy: dict,
             details["admission_override"] = override
         elif override:
             details["admission_override_cleared"] = override
+        pending = list(rec.get("pending_feedback_evidence_ids") or [])
+        superseded = [i for i in pending if ((committed or {}).get(i) or {}).get("kind")
+                      == "series_requirements"]
+        if superseded:
+            details["superseded_series_requirements"] = superseded[:8]
         values = {"plan_evidence_id": evidence["evidence_id"],
                   "admission_class": admission_class,
                   "scope_paths": list(paths) if isinstance(paths, list) else paths,
-                  "scope_coverage_complete": problem is None}
+                  "scope_coverage_complete": problem is None,
+                  "pending_feedback_evidence_ids": [i for i in pending if i not in superseded]}
         outcome_row = engine.try_apply_transition(
             rec, "admit_development", policy=policy, now=now, cause_id=cause,
             facts={"development_admitted", "patch_scope_complete"},
@@ -1210,7 +1222,7 @@ def apply_publication(rec: dict, outcome: dict, *, now: str, policy: dict | None
     """
     if outcome.get("status") == "planning":
         return fold_plan(rec, outcome, now=now, policy=policy or {},
-                            worker_run_id=worker_run_id, pypi=pypi)
+                         worker_run_id=worker_run_id, pypi=pypi, committed=evidence)
     if engine.state_key(rec) == SUBMISSION_REWRITE_STATE:
         return fold_submission_rewrite(rec, outcome, now=now, policy=policy or {},
                                        worker_run_id=worker_run_id)

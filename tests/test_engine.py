@@ -834,7 +834,7 @@ class TestTableDecisions(unittest.TestCase):
                                      active_task=copy.deepcopy(SAMPLE["active_task"]))
         values = {"plan_evidence_id": "plan-1", "scope_paths": ["pyproject.toml"],
                   "admission_class": "configuration_integration",
-                  "scope_coverage_complete": True}
+                  "scope_coverage_complete": True, "pending_feedback_evidence_ids": []}
         facts = {"development_admitted"}
         refused = self.request(unprovisioned, "admit_development")
         self.assertEqual(refused.refused.kind, engine.Refusal.SOURCE_INVALID)

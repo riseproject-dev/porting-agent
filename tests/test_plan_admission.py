@@ -279,6 +279,34 @@ class TestPlanDecisionMatrix(unittest.TestCase):
                                   resumed.record["budget"]["failed_tasks"]),
                                  ("resume_planning", "planning.idle", 0))
 
+    def test_an_admitted_plan_drops_the_series_requirements_of_the_plan_it_replaces(self):
+        """Series requirements are measured against a plan: the evidence
+        pending when a refreshed plan is admitted was measured against the
+        plan it replaces, so it is dropped and named in the event, and the
+        next task carries none of it. Every other pending feedback is
+        kept."""
+        record = planning(refresh="matching")
+        record["pending_feedback_evidence_ids"] = ["review-1", "series-requirements-2-aaaa"]
+        committed = {"review-1": {"evidence_id": "review-1", "kind": "human_relay"},
+                     "series-requirements-2-aaaa": {"evidence_id": "series-requirements-2-aaaa",
+                                                    "kind": "series_requirements"}}
+        new, staged = reconcile.apply_publication(
+            record, result(record, copy.deepcopy(DECISIONS["develop"])), now=NOW, policy=POLICY,
+            worker_run_id="77", pypi=Reader(), evidence=committed)
+        self.assertEqual(verb_of(staged), "admit_development")
+        self.assertEqual(new["pending_feedback_evidence_ids"], ["review-1"])
+        event = next(r for kind, r in staged if kind == "events")
+        self.assertEqual(event["details"]["superseded_series_requirements"],
+                         ["series-requirements-2-aaaa"])
+        # With nothing superseded the pending feedback is kept and unnamed.
+        record["pending_feedback_evidence_ids"] = ["review-1"]
+        new, staged = reconcile.apply_publication(
+            record, result(record, copy.deepcopy(DECISIONS["develop"])), now=NOW, policy=POLICY,
+            worker_run_id="77", pypi=Reader(), evidence=committed)
+        self.assertEqual(new["pending_feedback_evidence_ids"], ["review-1"])
+        event = next(r for kind, r in staged if kind == "events")
+        self.assertNotIn("superseded_series_requirements", event["details"])
+
     def test_a_refreshed_plan_with_an_incomplete_scope_is_rejected(self):
         """`admit_development` has its scope guard for a refreshed plan too:
         a refreshed develop plan whose scope is incomplete takes
