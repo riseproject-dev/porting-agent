@@ -143,6 +143,14 @@ OPTIONAL["resolve-operation"] = frozenset()
 OPTIONAL["refresh"] = OPTIONAL["refresh"] | {"head", "class", "paths", "branch"}
 
 _TOKEN_RE = re.compile(r'\s*([a-z][a-z-]*)=("((?:[^"\\]|\\.)*)"|[^\s"]+)')
+# Phones and some editors replace a typed straight quote by a typographic one
+# (U+201C, U+201D). A command line the strict form refuses is read once more
+# with either kind as a delimiter of a quoted value; such a value holds no
+# double quote of any kind, so a typographic quote never ends a value that
+# straight quotes delimit correctly.
+_QUOTES = '"\u201c\u201d'
+_LENIENT_TOKEN_RE = re.compile(
+    rf'\s*([a-z][a-z-]*)=([{_QUOTES}]((?:[^{_QUOTES}\\]|\\.)*)[{_QUOTES}]|[^\s{_QUOTES}]+)')
 
 
 class CommandError(ValueError):
@@ -206,12 +214,27 @@ def parse(body: str) -> Command:
         raise CommandError(RETIRED[verb])
     if verb not in GRAMMAR:
         raise CommandError(f"unknown command {verb!r}")
+    tail = tail.rstrip()
+    try:
+        args = _arguments(verb, tail, _TOKEN_RE)
+    except CommandError as strict:
+        if not any(quote in tail for quote in _QUOTES[1:]):
+            raise
+        try:
+            args = _arguments(verb, tail, _LENIENT_TOKEN_RE)
+        except CommandError:
+            raise strict from None
+    return Command(verb=verb, args=args)
+
+
+def _arguments(verb: str, tail: str, token: re.Pattern[str]) -> dict[str, str]:
+    """The fields of the command ``verb`` read from ``tail`` with the token
+    form ``token``, checked against the grammar."""
     spec = GRAMMAR[verb]
     args: dict[str, str] = {}
     pos = 0
-    tail = tail.rstrip()
     while pos < len(tail):
-        m = _TOKEN_RE.match(tail, pos)
+        m = token.match(tail, pos)
         if not m:
             raise CommandError(f"malformed arguments near {tail[pos:pos + 20]!r}")
         key = m.group(1)
@@ -238,7 +261,7 @@ def parse(body: str) -> Command:
     missing = set(spec) - set(args) - OPTIONAL.get(verb, frozenset())
     if missing:
         raise CommandError(f"missing fields: {', '.join(sorted(missing))}")
-    return Command(verb=verb, args=args)
+    return args
 
 
 def cmd_parse(args: argparse.Namespace) -> int:

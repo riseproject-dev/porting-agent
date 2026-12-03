@@ -66,7 +66,7 @@ This session's GitHub API reaches only `riseproject-dev/porting-agent`. For fork
 - **Fork writer fails with HTTP 403.** The App token for that workflow lacks a permission (creating a ref at a commit that changes `.github/workflows/*` needs `workflows: write`; the worker's `push` job mints it only when `fork_push prepare` reports `workflows: true`). Launches of an operation are charged `operation_launch` (limit 3) and then wait for a human; a refused worker push is `push_failed`, a task without a usable Result.
 - **Receipt not collected and operation relaunched.** Receipts are found from the repository artifact index (`scripts/artifact_index.sh`, `scripts/collect_receipts.sh`), not the lagging filtered run list.
 - **A human repeats a rejected command.** Read the bot reply and the receipt in `.state/commands/`: `does not apply in` is a state mismatch (`engine.not_applicable`), answered by `command_feedback` with no form to repost; point the person to the command the pending action names (`status_ledger.PENDING_ENTRIES`).
-- **A worker question** (`needs_clarification`) waits for a human with `answer_question`; it is never a rejection.
+- **A worker question** (`needs_clarification`) waits for a human with `answer_question`; it is never a rejection. A resume keeps the plan: when the answer contradicts a series requirement of the plan (the worker asks again, or reports `BLOCKED`, after each resume), the person posts `/upstreaming refresh`, which the development entry names.
 - **Budget exhausted by a pipeline defect.** After fixing the defect, refund the charges it caused with a bounded record migration (see the refund migrations in `engine.py`/`state.py` and their sections in `docs/operations/recovery.md`).
 
 ## Maintaining this skill

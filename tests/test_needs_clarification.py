@@ -208,6 +208,10 @@ class TestTheEntry(unittest.TestCase):
                               visible)
                 bullets = [line for line in visible.splitlines() if line.startswith("- ")]
                 self.assertEqual(len(bullets), 2, visible)
+                # Only development can make the plan again for an answer.
+                self.assertEqual(phase == "development",
+                                 f'`/upstreaming refresh revision={record["revision"]} reason="..."` '
+                                 "instead." in visible, visible)
                 self.assertTrue(bullets[0].startswith("- **Question:** fork CI job"), bullets[0])
                 self.assertEqual(bullets[1], "- **Options:**", bullets[1])
                 options = [line for line in visible.splitlines() if line.startswith("  - ")]

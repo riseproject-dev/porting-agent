@@ -286,3 +286,4 @@ One bullet per commit, oldest first: what changed and how.
 - Removed the comment on the token mint of the `acknowledge-command` job and the comment above the token mint of the `migrate` job in the Controller workflow.
 - Removed the comments on the token mints of the `migrate` and `reconcile` jobs in the Controller workflow.
 - Reformatted the table statements of `lifecycle.py` to a width of 150 columns, joining argument lines and refilling the wrapped strings; the parsed module is unchanged.
+- The command parser reads a line the strict form refuses once more with typographic double quotes as value delimiters, and the tracking issue entry of a worker question in development names `/upstreaming refresh` for an answer that changes the plan.

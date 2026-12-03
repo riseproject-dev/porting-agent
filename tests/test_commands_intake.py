@@ -65,6 +65,28 @@ class TestCommandGrammar(unittest.TestCase):
                 commands.parse(body)
 
 
+class TestTypographicQuotes(unittest.TestCase):
+    def test_a_typographic_quote_delimits_a_value(self):
+        for body in ('/upstreaming resume revision=13 reason="answered\u201d',
+                     "/upstreaming resume revision=13 reason=\u201cthe answer\u201d",
+                     "/upstreaming resume reason=\u201cthe answer\u201d revision=13"):
+            with self.subTest(body=body):
+                c = commands.parse(body)
+                self.assertEqual(c.revision, 13)
+                self.assertIn(c.args["reason"], ("answered", "the answer"))
+
+    def test_a_value_in_straight_quotes_keeps_its_typographic_quotes(self):
+        c = commands.parse('/upstreaming resume revision=3 reason="he said \u201cno\u201d twice"')
+        self.assertEqual(c.args["reason"], "he said \u201cno\u201d twice")
+
+    def test_an_unclosed_value_is_still_refused_with_the_strict_reason(self):
+        for body in ("/upstreaming resume revision=3 reason=\u201ca\u201d b",
+                     "/upstreaming resume revision=3 reason=\u201cno end"):
+            with self.subTest(body=body), self.assertRaises(commands.CommandError) as raised:
+                commands.parse(body)
+            self.assertIn("malformed arguments", str(raised.exception))
+
+
 class TestShortCommands(unittest.TestCase):
     def test_stop_commands_need_no_ids(self):
         for body in ("/upstreaming pause", "/upstreaming pause reason=\"test\"",

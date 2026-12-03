@@ -757,6 +757,13 @@ PENDING_ENTRIES = {
                         "Answer the reviewer on the upstream PR, then post {resume}."),
     "answer_question": ("The agent needs a decision before it can continue.",
                         "Answer in a comment on this issue, then post {resume}."),
+    # The same pending action in development: a resume requests a task under
+    # the same plan, so an answer that changes what the plan requires (a series
+    # requirement, the scope) needs the plan made again.
+    "development.answer_question": (
+        "The agent needs a decision before it can continue.",
+        "Answer in a comment on this issue, then post {resume}. If your answer changes the plan "
+        "(its scope, or something it requires of the series), post {refresh} instead."),
     PROVISIONING_FAILED: ("Setting up the fork failed.",
                           "Read the `Controller` run, fix the cause, then post {resume}, or {park} to stop."),
     PROVISIONING_EXHAUSTED: ("Setting up the fork kept failing.",
