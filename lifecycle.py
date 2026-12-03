@@ -1938,8 +1938,8 @@ LIFECYCLE: dict[str, State] = {
                             "the target branch the request asked for at intake, else none (the "
                             "upstream default branch is bound). Accepted while paused."),
             ("abandon", "closed.idle"): Transition(
-                _C, "/upstreaming abandon", ("a reason is given", ANY_REVISION), _E(sets=("terminal_reason=abandoned",), clears=_FLAG_FIELDS),
-                description="Accepted while paused; it ends the pause. `terminal_reason` is `abandoned`; the reason the human gave is kept in the "
+                _C, "/upstreaming abandon", (ANY_REVISION,), _E(sets=("terminal_reason=abandoned",), clears=_FLAG_FIELDS),
+                description="Accepted while paused; it ends the pause. `terminal_reason` is `abandoned`; the reason the human gave, if any, is kept in the "
                             "event only."),
         }),
     "closed.idle": State(
@@ -2120,10 +2120,11 @@ RULES: dict[str, Rule] = {
         "parked.idle",
         Transition(
             _C, PARK,
-            ("a reason is given", ANY_REVISION),
+            (ANY_REVISION,),
             _E(task="clear", sets=("parked_reason", "previous_phase")),
-            description="Ends the current generation; evidence is kept for audit. Accepted "
-                        "while paused."),
+            description="Ends the current generation; evidence is kept for audit. `parked_reason` "
+                        "is the reason of the command, or a fixed text when it gives none. "
+                        "Accepted while paused."),
         "every non-terminal state except `parked.idle`, `handoff.waiting_upstream_pr`, "
         "`release_wait.*`, and `upstream_review.*` other than `upstream_review.waiting_human`",
         kinds=("auto_wait", "running", "human_wait", "gate", "locked"),

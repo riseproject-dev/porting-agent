@@ -157,6 +157,10 @@ class TestPlanRefresh(unittest.TestCase):
         self.assertIsNone(refreshed["scope_paths"])
         self.assertIsNone(refreshed["last_ci_evidence_id"])
         self.assertEqual(refreshed["refresh"]["head_sha"], SHA_A)
+        bare = apply(rec, f"/upstreaming refresh contribution={CID} revision=7")
+        self.assertTrue(bare.accepted, bare.reason)
+        self.assertEqual(bare.record["refresh"]["reason"], "")
+        schemas.validate("contribution", bare.record)
         self.assertEqual(refreshed["refresh"]["pr_number"], 1)
         self.assertEqual(out.event["kind"], "refresh_planning")
 
@@ -213,6 +217,19 @@ class TestRestartGeneration(unittest.TestCase):
         self.assertTrue(out.event["revision_bumped"])
         self.assertNotIn("admission_override", out.event["details"])
         schemas.validate("contribution", restarted)
+
+    def test_commands_without_a_reason_are_accepted(self):
+        out = apply(self.parked(), f"/upstreaming refresh contribution={CID} revision=8 "
+                                   "class=optimized_backend paths=setup.py")
+        self.assertTrue(out.accepted, out.reason)
+        self.assertEqual(out.record["admission_override"],
+                         {"class": "optimized_backend", "paths": ["setup.py"]})
+        schemas.validate("contribution", out.record)
+        out = apply(self.parked(), f"/upstreaming abandon contribution={CID}")
+        self.assertTrue(out.accepted, out.reason)
+        self.assertEqual(out.record["terminal_reason"], "abandoned")
+        self.assertNotIn("reason", out.event["details"])
+        schemas.validate("contribution", out.record)
 
     def test_refresh_from_parked_records_the_admission_override(self):
         out = apply(self.parked(), f'/upstreaming refresh contribution={CID} revision=8 '

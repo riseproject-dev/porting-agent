@@ -81,7 +81,7 @@ class LedgerError(ValueError):
 # was taken.
 GENERIC_GUARDS = frozenset({
     lifecycle.ALWAYS, lifecycle.EXACT_REVISION, lifecycle.ANY_REVISION, lifecycle.NOT_PAUSED,
-    "a reason is given", "not terminal", "paused",
+    "not terminal", "paused",
 })
 TRIGGERS = {
     lifecycle.Trigger.COMMAND: "by the command {command}",

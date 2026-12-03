@@ -58,7 +58,7 @@ class TestCommandFeedback(unittest.TestCase):
         body = command_feedback.render(receipt, {"body": '/upstreaming resume revision=3 reason=r',
                                                  "user": {"login": "luhenry"}})
         self.assertIn('**Your action:** Post it again in this form:\n\n```text\n'
-                      '/upstreaming refresh revision=3 reason="..."', body)
+                      '/upstreaming refresh revision=3 [reason="..."]', body)
         self.assertNotIn("Nothing to do", body)
         text = '/upstreaming resume revision=3 class=optimized_backend paths="a/*" reason=r'
         try:

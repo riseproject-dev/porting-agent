@@ -261,13 +261,13 @@ class TestBlockIsRetired(unittest.TestCase):
         with self.assertRaises(commands.CommandError) as raised:
             commands.parse('/upstreaming block revision=1 reason="x"')
         self.assertIn("`block` is retired", str(raised.exception))
-        self.assertIn('/upstreaming pause revision=N reason="..."', str(raised.exception))
+        self.assertIn('/upstreaming pause revision=N [reason="..."]', str(raised.exception))
         self.assertNotIn("block", commands.GRAMMAR)
         self.assertNotIn("block", commands.URGENT)
         reply = command_feedback.render(
             {"comment_id": 5, "reason": str(raised.exception), "actor": dict(OWNER), "revision": 1},
             {"body": '/upstreaming block revision=1 reason="x"'})
-        self.assertIn('/upstreaming pause revision=1 reason="..."', reply)
+        self.assertIn('/upstreaming pause revision=1 [reason="..."]', reply)
 
     def test_no_record_carries_a_block(self):
         self.assertTrue(schemas.errors("contribution", contribution(blocked_reason="x")))
