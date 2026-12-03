@@ -443,7 +443,7 @@ jobs:
         # others and fails the step; its task has no run, which the task
         # recovery of a later tick retries. The dispatch API answers with the
         # id of the run it created, which `task_launch` writes into the
-        # checkout as `active_task.run_id` for the next step to publish.
+        # checkout as `run_id` of the task file for the next step to publish.
         id: launch
         if: >-
           steps.policy.outputs.read_only == 'false' &&
@@ -456,6 +456,8 @@ jobs:
         # token on the remote, and a commit sha printed by `state_commit`.
         # It runs when a launch failed too, so the runs that started are
         # recorded.
+        # When this commit is not published, the next tick that lists the
+        # run records its id (`reconcile.listed_run_ids`).
         if: >-
           !cancelled() &&
           steps.policy.outputs.read_only == 'false' &&

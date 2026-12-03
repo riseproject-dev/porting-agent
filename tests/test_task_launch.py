@@ -8,6 +8,7 @@ import io
 import json
 import unittest
 
+import reconcile
 import schemas
 import task_build
 import task_launch
@@ -33,6 +34,33 @@ def task_file(rec: dict, **over) -> dict:
 def line(rec: dict, run_id: str = "5001") -> dict:
     return {"contribution_id": rec["contribution_id"],
             "task_id": rec["active_task"]["dedupe_key"], "run_id": run_id}
+
+
+class ListedRunIds(unittest.TestCase):
+    """A run id the launch step did not publish is recorded by the next tick
+    that lists the run."""
+
+    def runs(self, rec: dict, *ids: str) -> list[dict]:
+        return [{"id": i, "name": tasks.run_name(rec["active_task"]["dedupe_key"])}
+                for i in ids]
+
+    def test_a_task_file_without_a_run_id_takes_the_newest_listed_run(self):
+        rec = launched()
+        for file in (task_file(rec), task_file(rec, run_id=None)):
+            staged = reconcile.listed_run_ids({file["evidence_id"]: file},
+                                              self.runs(rec, "7002", "7001"))
+            self.assertEqual(staged, [("evidence", dict(file, run_id="7002"))])
+            self.assertEqual(schemas.errors("evidence", staged[0][1]), [])
+
+    def test_a_recorded_run_id_and_an_unlisted_run_are_left_alone(self):
+        rec = launched()
+        file = task_file(rec, run_id="5001")
+        self.assertEqual(reconcile.listed_run_ids({file["evidence_id"]: file},
+                                                  self.runs(rec, "7002")), [])
+        file = task_file(rec)
+        for runs in (None, [], [{"id": "7002", "name": "another task"},
+                                {"id": "7003", "name": None}]):
+            self.assertEqual(reconcile.listed_run_ids({file["evidence_id"]: file}, runs), [])
 
 
 class RecordRunIds(unittest.TestCase):
