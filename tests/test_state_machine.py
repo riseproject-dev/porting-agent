@@ -137,7 +137,13 @@ class TestLifecycleTable(unittest.TestCase):
     def test_failed_tasks_starts_again_only_when_tests_pass_or_a_plan_is_accepted(self):
         restarting = {(e.source, e.verb) for e in lc.table_edges()
                       if lc.FAILED_TASKS in e.transition.effects.clears}
-        self.assertEqual(restarting, {
+        # A human who asks for complete planning again starts it too: the
+        # refresh would otherwise wait again at once after a wait for it.
+        refreshes = {(e.source, e.verb) for e in lc.table_edges()
+                     if e.verb == "refresh_planning"}
+        self.assertTrue(refreshes)
+        self.assertLessEqual(refreshes, restarting)
+        self.assertEqual(restarting - refreshes, {
             ("planning.agent_running", "admit_development"),
             ("handoff.agent_running", "accept_submission_rewrite"),
             ("development.waiting_ci", "nominate_for_handoff"),

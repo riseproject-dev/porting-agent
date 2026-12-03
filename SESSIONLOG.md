@@ -303,3 +303,4 @@ One bullet per commit, oldest first: what changed and how.
 - Updated the tests of observation, the ledger texts, provisioning and the record migrations for the four counters, and worded a historic event that names an earlier counter by the counter that replaced it (`status_ledger._facts`).
 - `/upstreaming refresh` starts `failed_tasks` again (`refresh_planning` clears it), so a refresh from a wait for that counter plans instead of waiting again at once, and the planning-gate refund returns the `failed_tasks` charges of its window whether or not a task is still requested.
 - Continued the update of the tests of the state machine, the handoff and the effects of the controller for the four counters.
+- Finished the tests of the state machine for the four counters: the charges, the restarts and the exhaustion rows of each counter, and the resume that starts exactly the counter its wait names.
