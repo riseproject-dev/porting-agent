@@ -2540,12 +2540,21 @@ def refund_plan_gate(record: dict, events: list[dict], refunded_before: set[int]
         attempt = int(task.get("attempt", 1))
         if attempt > 1:
             new["active_task"] = dict(task, attempt=max(1, attempt - len(recovery)))
-            returned["failed_tasks"] = attempt - new["active_task"]["attempt"]
-            new_budget["failed_tasks"] = max(
-                0, int(new_budget.get("failed_tasks", 0)) - returned["failed_tasks"])
-    refunded = sorted({e["sequence"] for e in (*total, *recovery)})
     last = next((e for e in reversed(events)
                  if (e.get("cause") or {}).get("type") != "migration"), None)
+    # The failures counted in `failed_tasks`: the retries, and the exhaustion
+    # of the window that counted its own failure. They are returned whether
+    # or not a task is still requested.
+    counted = len(recovery)
+    if last is not None and last["sequence"] not in refunded_before \
+            and plan_gate_exhaustion(last) \
+            and "failed_tasks" in (last["details"].get("charged") or []):
+        counted += 1
+    failed = int(new_budget.get("failed_tasks", 0))
+    if counted and failed:
+        new_budget["failed_tasks"] = max(0, failed - counted)
+        returned["failed_tasks"] = failed - new_budget["failed_tasks"]
+    refunded = sorted({e["sequence"] for e in (*total, *recovery)})
     moved = None
     if last is not None and last["sequence"] not in refunded_before \
             and plan_gate_exhaustion(last) and new.get("activity") == "waiting_human" \
@@ -2553,6 +2562,7 @@ def refund_plan_gate(record: dict, events: list[dict], refunded_before: set[int]
             and not new.get("active_task"):
         idle = dict(new, activity="idle", pending_human_action=None)
         if remains("task_total", Context(idle, "planning.idle", policy, now)) \
+                and remains("failed_tasks", Context(idle, "planning.idle", policy, now)) \
                 and not lc.requirement_problems("planning.idle", idle) \
                 and state_problem(idle) is None:
             new, moved = idle, "planning.idle"

@@ -683,7 +683,7 @@ def pending_is_not(*kinds: str) -> str:
 _REFRESH_EFFECTS = _E(
     revision="bump", sets=("refresh",),
     clears=("plan_evidence_id", "scope_coverage_complete", "scope_paths", "last_ci_evidence_id", "clean_head_sha", "clean_head_ci_evidence_id",
-            "submission_rewrite_id", "handoff_request", "handoff_approval", "pending_human_action"))
+            "submission_rewrite_id", "handoff_request", "handoff_approval", "pending_human_action", "budget.failed_tasks"))
 _FLAG_FIELDS = ("paused", "paused_at", "paused_reason", "paused_by", "paused_at_commit")
 # The controller resumes a contribution it paused after a processing error
 # once, after the pipeline code changed (`resume_pause` from the tick):
@@ -739,13 +739,14 @@ TASK_FEEDBACK = "active_task.feedback_evidence_ids"
 RERUNS = "budget.reruns"
 # The count of agent tasks in a row that did not end well. It starts again,
 # as an effect of the row, when tests pass on a head or a plan or a
-# submission rewrite is accepted: on every row of
-# ``FAILED_TASKS_RESTART_VERBS``, and on no other row but the resume that
-# names the counter.
+# submission rewrite is accepted, and when a human asks for complete
+# planning again (a refresh, which would otherwise wait again at once after
+# a wait for this counter): on every row of ``FAILED_TASKS_RESTART_VERBS``,
+# and on no other row but the resume that names the counter.
 FAILED_TASKS = "budget.failed_tasks"
 FAILED_TASKS_RESTART_VERBS = ("admit_development", "accept_submission_rewrite",
                               "nominate_for_handoff", "return_for_feedback",
-                              "record_upstream_ci_pass")
+                              "record_upstream_ci_pass", "refresh_planning")
 # The count of failed GitHub calls and reads in a row. A row that confirms
 # the effect of a call starts it again.
 GITHUB_FAILURES = "budget.github_failures"
@@ -2486,7 +2487,7 @@ BUDGETS: dict[str, Budget] = {
         "question for a human or whose branch moved under it",
         "`budget.failed_tasks`, the count of such tasks in a row: started again when tests pass on a head (`nominate_for_handoff`, "
         "`return_for_feedback`, `record_upstream_ci_pass`), when a plan or a submission rewrite is accepted (`admit_development`, "
-        "`accept_submission_rewrite`), and by the resume that names `failed_tasks`. A task is requested only while the count is below the limit, "
+        "`accept_submission_rewrite`), by `/upstreaming refresh` (`refresh_planning`), and by the resume that names `failed_tasks`. A task is requested only while the count is below the limit, "
         "and a run without a usable Result gets a fresh task only while the count stays below it with that failure",
         ("exhaust_failed_tasks",)),
     "test_reruns": Budget(
