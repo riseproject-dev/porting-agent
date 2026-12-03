@@ -1,0 +1,31 @@
+{
+  "at": "2026-12-03T21:00:23.240192+00:00",
+  "cause": {
+    "id": "ci-1478286411-46955528926-1",
+    "type": "observation"
+  },
+  "contribution_id": "linka-cloud--d2vm/7",
+  "details": {
+    "from_state": "development.waiting_ci",
+    "head": "d4101f71632577e87446836a408c7aa87fcc5e45",
+    "revision": 27,
+    "to_state": "handoff.awaiting_submission",
+    "verb": "nominate_for_handoff"
+  },
+  "from": {
+    "activity": "waiting_ci",
+    "phase": "development"
+  },
+  "kind": "nominate_for_handoff",
+  "revision_bumped": false,
+  "run": {
+    "attempt": 1,
+    "id": 47201791493
+  },
+  "schema_version": 1,
+  "sequence": 80,
+  "to": {
+    "activity": "awaiting_submission",
+    "phase": "handoff"
+  }
+}
