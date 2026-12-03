@@ -1,0 +1,32 @@
+{
+  "at": "2026-12-03T15:34:23.927885+00:00",
+  "cause": {
+    "id": "provision-r15-1",
+    "type": "tick"
+  },
+  "contribution_id": "linka-cloud--d2vm/7",
+  "details": {
+    "fork": "riseproject-upstreaming/d2vm",
+    "from_state": "queued.provisioning",
+    "head": "d4101f71632577e87446836a408c7aa87fcc5e45",
+    "reused": true,
+    "to_state": "planning.idle",
+    "verb": "provision_fork"
+  },
+  "from": {
+    "activity": "provisioning",
+    "phase": "queued"
+  },
+  "kind": "provision_fork",
+  "revision_bumped": false,
+  "run": {
+    "attempt": 1,
+    "id": 47139909929
+  },
+  "schema_version": 1,
+  "sequence": 63,
+  "to": {
+    "activity": "idle",
+    "phase": "planning"
+  }
+}
