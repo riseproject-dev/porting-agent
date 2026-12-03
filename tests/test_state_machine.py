@@ -737,7 +737,7 @@ class TestLifecycleTable(unittest.TestCase):
                 for b in edges:
                     self.assertEqual(lc.excluded(a.transition, b.transition), a is not b,
                                      (state, a.verb, b.verb))
-        for verb in ("request_patch", "request_repair", "exhaust_repair_attempts"):
+        for verb in ("request_patch", "request_repair", "exhaust_failed_tasks"):
             self.assertIn(lc.TASK_TOTAL_REMAINS,
                           lc.find_edge("development.fix_needed", verb).transition.guard)
 
@@ -745,30 +745,36 @@ class TestLifecycleTable(unittest.TestCase):
         patch = lc.find_edge("development.fix_needed", "request_patch").transition
         self.assertEqual(patch.charges, ("task_total",))
         self.assertIn(lc.NO_FAILING_JOB, patch.guard)
-        self.assertTrue(any("no_progress" in g and "remain" in g for g in patch.guard))
+        self.assertIn(lc.FAILED_TASKS_REMAINS, patch.guard)
         self.assertNotIn("feedback", " ".join(
             lc.find_edge("development.agent_running", "reject_patch_proposal").transition.effects.sets))
 
-    def test_interrupted_reruns_are_bounded_per_head(self):
-        budget = lc.BUDGETS["interrupted_reruns"]
-        self.assertEqual(budget.policy_key, lc.INFRASTRUCTURE_KEY)
-        self.assertTrue(budget.infrastructure)
+    def test_test_reruns_are_bounded_per_head(self):
+        budget = lc.BUDGETS["test_reruns"]
+        self.assertEqual(budget.policy_key, "retries.test_reruns")
+        self.assertFalse(budget.infrastructure)
         self.assertIn("head", budget.counter)
+        # One count for every rerun on the head: the rerun a repair worker
+        # asks for and the rerun of interrupted jobs.
+        self.assertIn("a repair worker asks", budget.unit)
+        self.assertIn("cancelled or lost their runner", budget.unit)
+        self.assertEqual(lc.exhausted_budgets(
+            lc.find_edge("development.agent_running", "reject_patch_proposal")), ["test_reruns"])
         for ci, wait, verb in (
                 ("development.waiting_ci", "development.waiting_human", "resume_ci"),
                 (lc.SUBMISSION_PREPARING, "handoff.waiting_human", "resume_handoff")):
             self.assertEqual(lc.find_edge(ci, "rerun_interrupted_ci").transition.charges,
-                             ("interrupted_reruns",))
-            exhausted = lc.find_edge(ci, "exhaust_interrupted_reruns")
+                             ("test_reruns",))
+            exhausted = lc.find_edge(ci, "exhaust_test_reruns")
             self.assertEqual(exhausted.target, wait)
             self.assertIn("pending_human_action=ci_interrupted", exhausted.transition.effects.sets)
-            self.assertIn("pending_human_action.counter=interrupted_reruns",
+            self.assertIn("pending_human_action.counter=test_reruns",
                           exhausted.transition.effects.sets)
             resume = lc.find_edge(wait, verb)
             self.assertEqual(resume.target, ci)
-            self.assertIn("interrupted_reruns", resume.transition.effects.restarts)
+            self.assertIn("test_reruns", resume.transition.effects.restarts)
             self.assertTrue(lc._admits(resume.transition, "ci_interrupted"))
-        self.assertEqual(lc.budget_limit("interrupted_reruns", POLICY), 2)
+        self.assertEqual(lc.budget_limit("test_reruns", POLICY), 2)
 
     def test_admission_override_applies_against_park_only(self):
         state = "planning.agent_running"
@@ -807,47 +813,43 @@ class TestLifecycleTable(unittest.TestCase):
                 self.assertGreater(lc.budget_limit(name, POLICY), 0, name)
                 exhaustion = [x for x in lc.exhaustion_edges(name) if x.source in (e.source, e.target)]
                 self.assertTrue(exhaustion, (e.source, e.verb, name))
-        # A failed call of an effect takes no row: its budget is counted
-        # beside the table, and only its exhaustion is a row.
-        self.assertEqual(lc.BESIDE_BUDGETS, {"github_calls"})
-        self.assertEqual(charged, set(lc.BUDGETS) - lc.BESIDE_BUDGETS)
+        # A failed call of an effect takes no row: `github_failures` is also
+        # counted beside the table, and its exhaustion is one verb.
+        self.assertEqual(lc.BESIDE_BUDGETS, {"github_failures"})
+        self.assertEqual(charged, set(lc.BUDGETS))
         for name in lc.BESIDE_BUDGETS:
             self.assertEqual({(e.source, e.verb) for e in lc.exhaustion_edges(name)},
-                             {("development.agent_running", "exhaust_development_pr_launches"),
-                              ("development.fix_needed", "exhaust_development_pr_launches"),
-                              ("development.waiting_ci", "exhaust_development_pr_launches"),
-                              (lc.SUBMISSION_PREPARING, "exhaust_upstream_branch_retries"),
-                              (lc.SUBMISSION_PREPARING, "exhaust_comment_retries")})
-        # The two exhaustions of the submission are of different steps.
-        self.assertEqual(
-            [lc.step_guard(lc.find_edge(lc.SUBMISSION_PREPARING, verb).transition)
-             for verb in ("exhaust_upstream_branch_retries", "exhaust_comment_retries")],
-            [lc.UPSTREAM_BRANCH_DUE, lc.PACKAGE_DUE])
+                             {(state, "exhaust_github_failures") for state in (
+                                 "queued.idle", "queued.provisioning", "planning.idle",
+                                 "development.agent_running", "development.waiting_ci",
+                                 "development.fix_needed", lc.SUBMISSION_PREPARING,
+                                 "upstream_review.fix_needed")})
 
     def test_budget_table(self):
-        infrastructure = "retries.infrastructure_per_head_failure"
         self.assertEqual({name: b.policy_key for name, b in lc.BUDGETS.items()}, {
-            "task_total": "retries.max_attempts_per_contribution",
-            "task_recovery": "retries.task_recovery",
-            "planning_attempts": "retries.planning_attempts",
-            "repair_attempts_cluster": "retries.patch_attempts_per_cluster",
-            "no_progress": "retries.no_progress_review_after",
-            "flaky_reruns": "retries.flaky_reruns",
-            "interrupted_reruns": infrastructure,
-            "github_calls": infrastructure,
-            "source_reads": "retries.source_unavailable_reads",
-            "fork_provisioning": "retries.fork_provisioning",
+            "task_total": "retries.max_tasks_per_contribution",
+            "failed_tasks": "retries.failed_tasks",
+            "test_reruns": "retries.test_reruns",
+            "github_failures": "retries.github_failures",
         })
-        self.assertEqual(policy_value("retries.fork_provisioning"), 3)
-        self.assertEqual(policy_value("retries.source_unavailable_reads"), 3)
+        # The policy holds the four limits and the retry window of failed
+        # reads, and nothing else.
+        self.assertEqual(set(POLICY["retries"]),
+                         {b.policy_key.partition(".")[2] for b in lc.BUDGETS.values()}
+                         | {lc.SOURCE_READS_MINUTES_KEY.partition(".")[2]})
+        self.assertEqual({name for name, b in lc.BUDGETS.items() if b.infrastructure},
+                         {"github_failures"})
+        self.assertEqual(policy_value("retries.github_failures"), 3)
+        self.assertEqual(policy_value("retries.test_reruns"), 2)
+        self.assertEqual(policy_value(lc.SOURCE_READS_MINUTES_KEY), 60)
         # The base branch is needed in each state of `BASE_BRANCH_WAITS`; its
         # wait is that of the phase.
         for state, wait in lc.BASE_BRANCH_WAITS.items():
             edge = lc.find_edge(state, "require_base_branch")
             self.assertEqual(edge.target, wait)
             self.assertEqual(lc.state_phase(wait), lc.state_phase(state))
-        self.assertEqual(policy_value("retries.planning_attempts"), 3)
-        self.assertGreater(policy_value("retries.max_attempts_per_contribution"), 12)
+        self.assertEqual(policy_value("retries.failed_tasks"), 3)
+        self.assertGreater(policy_value("retries.max_tasks_per_contribution"), 12)
         for name, b in lc.BUDGETS.items():
             if not b.infrastructure:
                 continue
@@ -855,7 +857,7 @@ class TestLifecycleTable(unittest.TestCase):
                 self.assertEqual(lc.LIFECYCLE[x.target].kind, "human_wait", (name, x.source))
                 self.assertEqual(lc.state_phase(x.target), lc.state_phase(x.source), (name, x.source))
         for e in lc.table_edges():
-            if e.verb == "exhaust_recovery":
+            if lc.exhausted_budgets(e) and e.verb.startswith("exhaust_"):
                 self.assertEqual(e.target, f"{lc.state_phase(e.source)}.waiting_human")
 
     def test_one_flag_with_reason_and_setter(self):
@@ -905,11 +907,11 @@ class TestLifecycleTable(unittest.TestCase):
         self.assertEqual((record["phase"], record["activity"]), (phase, activity))
 
     def test_the_exhaustion_of_a_row_is_declared_not_read_from_its_guards(self):
-        edge = lc.find_edge("queued.idle", "exhaust_source_reads")
+        edge = lc.find_edge("queued.idle", "exhaust_github_failures")
         reworded = dataclasses.replace(edge.transition,
                                        guard=("reads kept failing",) + edge.transition.guard[1:])
         self.assertEqual(lc.exhausted_budgets(edge._replace(transition=reworded)),
-                         ["source_reads"])
+                         ["github_failures"])
         undeclared = dataclasses.replace(edge.transition, exhausts=())
         self.assertEqual(lc.exhausted_budgets(edge._replace(transition=undeclared)), [])
         # The definitive answer about a renamed repository is no exhaustion,
@@ -919,9 +921,8 @@ class TestLifecycleTable(unittest.TestCase):
         self.assertEqual(lc.counters_named(renamed), set())
         self.assertFalse([s for s in renamed.transition.effects.sets
                           if s.startswith(lc.PENDING_COUNTER)])
-        self.assertEqual(lc.exhausted_budgets(lc.find_edge("queued.idle",
-                                                           "require_upstream_access")),
-                         ["source_reads"])
+        self.assertEqual(lc.exhausted_budgets(lc.find_edge("queued.idle", "require_base_branch")),
+                         [])
 
     def test_table_is_a_definition_without_annotations(self):
         source = (ROOT / "lifecycle.py").read_text()
@@ -1014,16 +1015,16 @@ class TestConsistencyCheckViolations(unittest.TestCase):
 
     def test_automatic_park_from_upstream_review(self):
         self.assertReports(
-            self.with_row("upstream_review.fix_needed", "exhaust_repair_attempts", "parked.idle",
+            self.with_row("upstream_review.fix_needed", "exhaust_failed_tasks", "parked.idle",
                           effects=lc.Effects(sets=("parked_reason", "previous_phase"))),
             "ends the generation from upstream_review without a command",
-            "exhaustion of 'repair_attempts_cluster' in upstream_review must lead to its human wait")
+            "exhaustion of 'failed_tasks' in upstream_review must lead to its human wait")
 
     def test_infrastructure_exhaustion_that_parks(self):
         self.assertReports(
-            self.with_row("development.agent_running", "exhaust_recovery", "parked.idle",
-                          effects=lc.Effects(task="clear", sets=("parked_reason", "previous_phase"))),
-            "exhaustion of infrastructure budget 'task_recovery' must lead to a human wait "
+            self.with_row("development.fix_needed", "exhaust_github_failures", "parked.idle",
+                          effects=lc.Effects(sets=("parked_reason", "previous_phase"))),
+            "exhaustion of infrastructure budget 'github_failures' must lead to a human wait "
             "of the same phase")
 
     def test_missing_rule_rows(self):
@@ -1038,8 +1039,8 @@ class TestConsistencyCheckViolations(unittest.TestCase):
     def test_planning_again_without_the_refresh_command(self):
         # A tick row that leads to `queued.idle`.
         self.assertReports(
-            self.with_row("development.fix_needed", "exhaust_repair_attempts", "queued.idle"),
-            "development.fix_needed --exhaust_repair_attempts--> queued.idle: planning runs "
+            self.with_row("development.fix_needed", "exhaust_failed_tasks", "queued.idle"),
+            "development.fix_needed --exhaust_failed_tasks--> queued.idle: planning runs "
             "again only by `/upstreaming refresh`")
         # A resume that records a refresh.
         edge = lc.find_edge("development.waiting_human", "resume_development")
@@ -1089,7 +1090,7 @@ class TestConsistencyCheckViolations(unittest.TestCase):
                                                "resume_handoff").transition.effects),
             "resumes of the wait, so exactly one pending-action guard is required")
         self.assertReports(
-            self.with_row("development.waiting_ci", "exhaust_interrupted_reruns",
+            self.with_row("development.waiting_ci", "exhaust_test_reruns",
                           effects=lc.Effects(sets=("pending_human_action",))),
             "development.waiting_human: entered without naming the pending action")
         edge = lc.find_edge("upstream_review.waiting_human", "resume_upstream_review")
@@ -1101,11 +1102,11 @@ class TestConsistencyCheckViolations(unittest.TestCase):
             "pending_human_action is answer_reviewer")
 
     def test_transitions_that_can_apply_together_where_task_is_due(self):
-        edge = lc.find_edge("development.fix_needed", "exhaust_repair_attempts")
+        edge = lc.find_edge("development.fix_needed", "exhaust_failed_tasks")
         guard = tuple(g for g in edge.transition.guard if g != lc.TASK_TOTAL_REMAINS)
         self.assertReports(
-            self.with_row("development.fix_needed", "exhaust_repair_attempts", guard=guard),
-            "development.fix_needed: exhaust_repair_attempts and exhaust_task_total can apply "
+            self.with_row("development.fix_needed", "exhaust_failed_tasks", guard=guard),
+            "development.fix_needed: exhaust_failed_tasks and exhaust_task_total can apply "
             "together; their guards are not exclusive")
         self.assertReports(
             self.with_row("development.fix_needed", "exhaust_task_total", "parked.idle",
@@ -1124,55 +1125,60 @@ class TestConsistencyCheckViolations(unittest.TestCase):
         self.assertReports(
             self.with_row("upstream_review.waiting_human", "resume_upstream_revision",
                           effects=dataclasses.replace(edge.transition.effects,
-                                                      restarts=("task_total",))),
+                                                      restarts=("task_total", "github_failures"))),
             "upstream_review.waiting_human --resume_upstream_revision--> "
-            "upstream_review.fix_needed: does not start 'no_progress' again")
+            "upstream_review.fix_needed: does not start 'failed_tasks' again")
         edge = lc.find_edge("handoff.waiting_human", "resume_handoff")
         self.assertReports(
             self.with_row("handoff.waiting_human", "resume_handoff",
                           effects=dataclasses.replace(edge.transition.effects, restarts=tuple(
                               r for r in edge.transition.effects.restarts
-                              if r != "interrupted_reruns"))),
+                              if r != "test_reruns"))),
             "handoff.waiting_human --resume_handoff--> handoff.preparing: does not start "
-            "'interrupted_reruns' again")
+            "'test_reruns' again")
         edge = lc.find_edge("development.waiting_human", "resume_ci")
         self.assertReports(
             self.with_row("development.waiting_human", "resume_ci",
                           effects=dataclasses.replace(edge.transition.effects,
-                                                      restarts=("interrupted_reruns", "task_total"))),
+                                                      restarts=("test_reruns", "task_total"))),
             "starts 'task_total' again, but no exhaustion of it names its counter")
-        edge = lc.find_edge("handoff.waiting_human", "resume_handoff")
         self.assertReports(
-            self.with_row("handoff.waiting_human", "resume_handoff",
-                          effects=dataclasses.replace(edge.transition.effects, restarts=(
-                              *edge.transition.effects.restarts, "planning_attempts"))),
-            "starts 'planning_attempts' again, but no exhaustion of it names its counter")
-        self.assertReports(
-            self.with_row(lc.SUBMISSION_PREPARING, "exhaust_upstream_branch_retries",
+            self.with_row(lc.SUBMISSION_PREPARING, "exhaust_github_failures",
                           effects=lc.Effects(sets=("pending_human_action=upstream_branch_failed",))),
             "exhaustion that leads to a human wait without pending_human_action.counter")
-        edge = lc.find_edge("development.agent_running", "exhaust_recovery")
         self.assertReports(
-            self.with_row("development.agent_running", "exhaust_recovery", description=""),
+            self.with_row("development.agent_running", "exhaust_failed_tasks", description=""),
             "pending_human_action.counter names no counter, so the description must state")
 
     def test_budget_table_violations(self):
         policy = json.loads(json.dumps(POLICY))
-        del policy["retries"]["task_recovery"]
+        del policy["retries"]["failed_tasks"]
+        del policy["retries"]["source_unavailable_minutes"]
         del policy["human_sla_business_days"]["reminder"]
         problems = lc.check_table(policy)
-        self.assertIn("budget task_recovery: policy.json has no integer retries.task_recovery", problems)
+        self.assertIn("budget failed_tasks: policy.json has no integer retries.failed_tasks", problems)
+        self.assertIn("budget github_failures: policy.json has no integer "
+                      "retries.source_unavailable_minutes", problems)
         self.assertIn("policy.json has no integer human_sla_business_days.reminder", problems)
-        budget = dataclasses.replace(lc.BUDGETS["github_calls"], infrastructure=False)
-        with mock.patch.dict(lc.BUDGETS, {"github_calls": budget}):
-            self.assertTrue(any("is not marked infrastructure" in p for p in lc.check_table(POLICY)))
-        # A budget is charged by a transition or beside the table, never both
-        # and never neither.
-        with mock.patch.object(lc, "BESIDE_BUDGETS", frozenset()):
-            self.assertIn("budget github_calls: no transition charges it", lc.check_table(POLICY))
-        with mock.patch.object(lc, "BESIDE_BUDGETS", frozenset({"github_calls", "task_total"})):
-            self.assertIn("budget task_total: charged beside the table and by a transition",
-                          lc.check_table(POLICY))
+        policy = json.loads(json.dumps(POLICY))
+        policy["retries"]["test_reruns"] = 0
+        policy["retries"]["source_unavailable_minutes"] = 0
+        problems = lc.check_table(policy)
+        self.assertIn("budget test_reruns: limit 0 is not positive", problems)
+        self.assertIn("budget github_failures: retries.source_unavailable_minutes is not positive",
+                      problems)
+        # Every budget is charged by a transition and has its exhaustion verb.
+        edge = lc.find_edge("development.waiting_ci", "rerun_interrupted_ci")
+        with mock.patch.dict(lc.BUDGETS, {"spare": dataclasses.replace(
+                lc.BUDGETS["test_reruns"], exhaustion_verbs=("exhaust_spare",))}):
+            problems = lc.check_table(POLICY)
+        self.assertIn("budget spare: no transition charges it", problems)
+        self.assertIn("budget spare: no transition 'exhaust_spare' declares its exhaustion", problems)
+        self.assertReports(
+            self.with_row("development.waiting_ci", "exhaust_test_reruns", charges=("test_reruns",)),
+            "development.waiting_ci --exhaust_test_reruns--> development.waiting_human: "
+            "exhaustion charges 'test_reruns'")
+        self.assertIn("test_reruns", edge.transition.charges)
 
     def test_flag_violations(self):
         flag = lc.FLAGS["paused"]
