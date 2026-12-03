@@ -1,0 +1,41 @@
+{
+  "at": "2026-12-03T13:45:24.779503+00:00",
+  "cause": {
+    "id": "merge-retry-counters",
+    "type": "migration"
+  },
+  "contribution_id": "seanpianka--zipcodes/577",
+  "details": {
+    "added": [
+      "budget.failed_tasks",
+      "budget.github_failures",
+      "budget.reruns.count"
+    ],
+    "counters": {
+      "failed_tasks": 0,
+      "github_failures": 0,
+      "task_total": 12,
+      "test_reruns": 2
+    },
+    "from_state": "development.waiting_ci",
+    "pending_counter": null,
+    "removed": [
+      "budget.no_progress_streak",
+      "budget.planning_attempts",
+      "budget.clusters",
+      "budget.reruns.flaky",
+      "budget.reruns.interrupted"
+    ],
+    "to_state": "development.waiting_ci"
+  },
+  "from": {},
+  "kind": "record_fields_migrated",
+  "revision_bumped": false,
+  "run": {
+    "attempt": 1,
+    "id": 47119005066
+  },
+  "schema_version": 1,
+  "sequence": 62,
+  "to": {}
+}

@@ -5,18 +5,18 @@
   "admission_override": null,
   "budget": {
     "attempts_used": 4,
-    "clusters": {
-      "upload-coverage": 2
+    "failed_tasks": 2,
+    "github_failures": {
+      "at": null,
+      "count": 0,
+      "reads": 0,
+      "repository": 0,
+      "since": null
     },
-    "fork_provisioning": 0,
-    "github_calls": 0,
-    "no_progress_streak": 0,
-    "planning_attempts": 0,
     "policy_id": "2026-11-18.1-proposed",
     "reruns": {
-      "flaky": 0,
-      "head_sha": "067d0669de621591992619487d3dacc233c5e6ca",
-      "interrupted": 1
+      "count": 1,
+      "head_sha": "067d0669de621591992619487d3dacc233c5e6ca"
     },
     "spent_estimate_usd_cents": 0
   },
@@ -101,7 +101,7 @@
     "number": 28,
     "url": "https://github.com/riseproject-dev/porting-agent/issues/28"
   },
-  "updated_at": "2026-12-03T13:39:39.369217+00:00",
+  "updated_at": "2026-12-03T13:45:24.779503+00:00",
   "upstream": {
     "base_ref": "master",
     "base_sha": "b4bd4940a0d68df0941f31ddac69cd711f5ae5b6",

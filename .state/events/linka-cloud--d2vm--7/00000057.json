@@ -1,0 +1,41 @@
+{
+  "at": "2026-12-03T13:45:24.779503+00:00",
+  "cause": {
+    "id": "merge-retry-counters",
+    "type": "migration"
+  },
+  "contribution_id": "linka-cloud--d2vm/7",
+  "details": {
+    "added": [
+      "budget.failed_tasks",
+      "budget.github_failures",
+      "budget.reruns.count"
+    ],
+    "counters": {
+      "failed_tasks": 0,
+      "github_failures": 0,
+      "task_total": 11,
+      "test_reruns": 0
+    },
+    "from_state": "development.waiting_human",
+    "pending_counter": null,
+    "removed": [
+      "budget.no_progress_streak",
+      "budget.planning_attempts",
+      "budget.clusters",
+      "budget.reruns.flaky",
+      "budget.reruns.interrupted"
+    ],
+    "to_state": "development.waiting_human"
+  },
+  "from": {},
+  "kind": "record_fields_migrated",
+  "revision_bumped": false,
+  "run": {
+    "attempt": 1,
+    "id": 47119005066
+  },
+  "schema_version": 1,
+  "sequence": 57,
+  "to": {}
+}

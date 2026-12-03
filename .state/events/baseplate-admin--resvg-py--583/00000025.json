@@ -1,0 +1,43 @@
+{
+  "at": "2026-12-03T13:45:24.779503+00:00",
+  "cause": {
+    "id": "merge-retry-counters",
+    "type": "migration"
+  },
+  "contribution_id": "baseplate-admin--resvg-py/583",
+  "details": {
+    "added": [
+      "budget.failed_tasks",
+      "budget.github_failures",
+      "budget.reruns.count",
+      "pending_human_action.counter test_reruns"
+    ],
+    "counters": {
+      "failed_tasks": 1,
+      "github_failures": 0,
+      "task_total": 3,
+      "test_reruns": 3
+    },
+    "from_state": "development.waiting_human",
+    "pending_counter": "test_reruns",
+    "removed": [
+      "budget.no_progress_streak",
+      "budget.planning_attempts",
+      "budget.clusters",
+      "budget.reruns.flaky",
+      "budget.reruns.interrupted",
+      "pending_human_action.counter interrupted_reruns"
+    ],
+    "to_state": "development.waiting_human"
+  },
+  "from": {},
+  "kind": "record_fields_migrated",
+  "revision_bumped": false,
+  "run": {
+    "attempt": 1,
+    "id": 47119005066
+  },
+  "schema_version": 1,
+  "sequence": 25,
+  "to": {}
+}
