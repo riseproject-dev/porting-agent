@@ -1,0 +1,33 @@
+{
+  "at": "2026-12-03T14:13:02.150333+00:00",
+  "cause": {
+    "id": "ci-1481983731-47113971378-3",
+    "type": "observation"
+  },
+  "contribution_id": "manicmaniac--arc4/28",
+  "details": {
+    "evidence_id": "ci-1481983731-47113971378-3",
+    "from_state": "development.waiting_ci",
+    "head": "067d0669de621591992619487d3dacc233c5e6ca",
+    "interrupted_jobs": [
+      "build-wheels (macos-15, 3.14)",
+      "build-wheels (macos-15, 3.12)"
+    ],
+    "to_state": "development.waiting_human",
+    "verb": "exhaust_test_reruns"
+  },
+  "from": {
+    "activity": "waiting_ci"
+  },
+  "kind": "exhaust_test_reruns",
+  "revision_bumped": false,
+  "run": {
+    "attempt": 1,
+    "id": 47123961887
+  },
+  "schema_version": 1,
+  "sequence": 19,
+  "to": {
+    "activity": "waiting_human"
+  }
+}
