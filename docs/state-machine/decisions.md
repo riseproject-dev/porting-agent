@@ -114,7 +114,7 @@ flowchart TB
     end
     subgraph handoff["handoff"]
         handoff_awaiting_submission["handoff.awaiting_submission"]
-        handoff_review_due["handoff.review_due"]
+        handoff_preparing["handoff.preparing"]
         handoff_waiting_upstream_pr["handoff.waiting_upstream_pr"]
     end
     subgraph upstream_review["upstream_review"]
@@ -122,7 +122,7 @@ flowchart TB
     end
 
     development_waiting_ci -->|nominate_for_handoff| handoff_awaiting_submission
-    handoff_awaiting_submission ==>|submit_upstream<br/>/upstreaming submit-upstream| handoff_review_due
+    handoff_awaiting_submission ==>|submit_upstream<br/>/upstreaming submit-upstream| handoff_preparing
     handoff_waiting_upstream_pr -->|record_reminder| handoff_waiting_upstream_pr
     handoff_waiting_upstream_pr ==>|verify_upstream_pr| upstream_waiting_ci
 ```
@@ -456,13 +456,13 @@ flowchart TB
 
 What a late Result does in the handoff states.
 
-**Decision.** One rule for every state: a Result that does not match the current generation, revision, and a requested task is recorded by `record_late_effect` and never changes state. `record_head_change` leads from `handoff.awaiting_submission` to `development.waiting_ci`, bumps the revision, and clears the CI evidence. `return_for_repair` from `handoff.waiting_ci` also fires when the head differs from the clean head, and then keeps the recorded CI evidence.
+**Decision.** One rule for every state: a Result that does not match the current generation, revision, and a requested task is recorded by `record_late_effect` and never changes state. `record_head_change` leads from `handoff.awaiting_submission` to `development.waiting_ci`, bumps the revision, and clears the CI evidence. `return_for_repair` from `handoff.preparing` also fires when the upstream branch does not resolve to the clean head, and then keeps the recorded CI evidence.
 
 ```mermaid
 flowchart TB
     subgraph handoff["handoff"]
         handoff_awaiting_submission["handoff.awaiting_submission"]
-        handoff_waiting_ci["handoff.waiting_ci"]
+        handoff_preparing["handoff.preparing"]
     end
     subgraph development["development"]
         development_waiting_ci["development.waiting_ci"]
@@ -471,7 +471,7 @@ flowchart TB
 
     handoff_awaiting_submission ==>|record_late_effect| handoff_awaiting_submission
     handoff_awaiting_submission ==>|record_head_change| development_waiting_ci
-    handoff_waiting_ci ==>|return_for_repair| development_fix_needed
+    handoff_preparing ==>|return_for_repair| development_fix_needed
 ```
 
 ### 20. Budget keys
@@ -498,7 +498,7 @@ flowchart TB
 
 How a CI failure is classified before a rerun.
 
-**Decision.** The repair worker classifies. A Result reporting a failure not caused by the patch takes `request_ci_rerun` from `development.agent_running` to `development.waiting_ci` and charges `flaky_reruns`; it replaces `record_no_change`. When `flaky_reruns` is exhausted, or the task carries feedback, the outcome counts as `reject_patch_proposal`. The collector reruns on its own only jobs that were cancelled or lost their runner, in `development.waiting_ci` and `handoff.waiting_ci`, within `interrupted_reruns` per head. Upstream CI is never rerun.
+**Decision.** The repair worker classifies. A Result reporting a failure not caused by the patch takes `request_ci_rerun` from `development.agent_running` to `development.waiting_ci` and charges `flaky_reruns`; it replaces `record_no_change`. When `flaky_reruns` is exhausted, or the task carries feedback, the outcome counts as `reject_patch_proposal`. The collector reruns on its own only jobs that were cancelled or lost their runner, in `development.waiting_ci` and `handoff.preparing`, within `interrupted_reruns` per head. Upstream CI is never rerun.
 
 ```mermaid
 flowchart TB
@@ -508,14 +508,14 @@ flowchart TB
         development_fix_needed["development.fix_needed"]
     end
     subgraph handoff["handoff"]
-        handoff_waiting_ci["handoff.waiting_ci"]
+        handoff_preparing["handoff.preparing"]
     end
 
     development_agent_running ==>|request_ci_rerun| development_waiting_ci
     development_agent_running -->|reject_patch_proposal| development_fix_needed
     development_waiting_ci -->|record_ci_failure| development_fix_needed
     development_waiting_ci ==>|rerun_interrupted_ci| development_waiting_ci
-    handoff_waiting_ci ==>|rerun_interrupted_ci| handoff_waiting_ci
+    handoff_preparing ==>|rerun_interrupted_ci| handoff_preparing
 ```
 
 ### 22. Revision bumps
@@ -533,7 +533,7 @@ flowchart TB
         planning_idle["planning.idle"]
     end
     subgraph handoff["handoff"]
-        handoff_building_upstream_branch["handoff.building_upstream_branch"]
+        handoff_preparing["handoff.preparing"]
         handoff_waiting_human["handoff.waiting_human"]
     end
     subgraph release_wait["release_wait"]
@@ -542,8 +542,8 @@ flowchart TB
     end
 
     queued_provisioning ==>|provision_fork| planning_idle
-    handoff_building_upstream_branch -->|exhaust_upstream_branch_retries| handoff_waiting_human
-    handoff_waiting_human ==>|resume_upstream_branch<br/>/upstreaming resume| handoff_building_upstream_branch
+    handoff_preparing -->|exhaust_upstream_branch_retries| handoff_waiting_human
+    handoff_waiting_human ==>|resume_handoff<br/>/upstreaming resume| handoff_preparing
     release_wait_idle -->|require_release_intervention| release_wait_waiting_human
     release_wait_waiting_human ==>|resume_release_observation<br/>/upstreaming resume| release_wait_idle
 ```
@@ -578,18 +578,16 @@ flowchart TB
         development_agent_running["development.agent_running"]
     end
     subgraph handoff["handoff"]
-        handoff_building_upstream_branch["handoff.building_upstream_branch"]
-        handoff_waiting_ci["handoff.waiting_ci"]
-        handoff_preparing_submission["handoff.preparing_submission"]
+        handoff_preparing["handoff.preparing"]
         handoff_waiting_upstream_pr["handoff.waiting_upstream_pr"]
         handoff_waiting_human["handoff.waiting_human"]
     end
 
     development_agent_running -->|open_development_pr| development_agent_running
-    handoff_building_upstream_branch ==>|confirm_clean_head| handoff_waiting_ci
-    handoff_preparing_submission ==>|confirm_submission_package| handoff_waiting_upstream_pr
-    handoff_building_upstream_branch -->|exhaust_upstream_branch_retries| handoff_waiting_human
-    handoff_preparing_submission -->|exhaust_comment_retries| handoff_waiting_human
+    handoff_preparing ==>|confirm_clean_head| handoff_preparing
+    handoff_preparing ==>|confirm_submission_package| handoff_waiting_upstream_pr
+    handoff_preparing -->|exhaust_upstream_branch_retries| handoff_waiting_human
+    handoff_preparing -->|exhaust_comment_retries| handoff_waiting_human
 ```
 
 ## Settled open items
@@ -621,7 +619,7 @@ flowchart TB
 
 Which state a contribution is in after `pause` cleared its requested task.
 
-**Decision.** `pause` in an `agent_running` state leads to the state in which the task is due again: `planning.idle`, `development.fix_needed`, or `upstream_review.fix_needed`. It is the one exception to a flag keeping phase and activity, and the description of the flag states it.
+**Decision.** `pause` in an `agent_running` state leads to the state in which the task is due again: `planning.idle`, `development.fix_needed`, or `upstream_review.fix_needed`. A pause in `handoff.preparing` clears the requested rewrite task and keeps the state, since the task is due again there. The move out of an `agent_running` state is the one exception to a flag keeping phase and activity, and the description of the flag states it.
 
 ```mermaid
 flowchart TB
@@ -724,7 +722,7 @@ flowchart TB
 
 Whether reruns of cancelled or runner-lost jobs are bounded.
 
-**Decision.** They are: `rerun_interrupted_ci` charges the budget `interrupted_reruns`, counted per head, which reads the shared `retries.infrastructure_per_head_failure`. When it is exhausted, `exhaust_interrupted_reruns` leads to the human wait of the phase with `pending_human_action=ci_interrupted`, and `resume_ci` returns to the CI wait, reruns the jobs, and starts `interrupted_reruns` again for the head (O14).
+**Decision.** They are: `rerun_interrupted_ci` charges the budget `interrupted_reruns`, counted per head, which reads the shared `retries.infrastructure_per_head_failure`. When it is exhausted, `exhaust_interrupted_reruns` leads to the human wait of the phase with `pending_human_action=ci_interrupted`, and the resume (`resume_ci` in development, `resume_handoff` in the handoff) returns to the state that waits for CI, reruns the jobs, and starts `interrupted_reruns` again for the head (O14).
 
 ```mermaid
 flowchart TB
@@ -733,44 +731,37 @@ flowchart TB
         development_waiting_human["development.waiting_human"]
     end
     subgraph handoff["handoff"]
-        handoff_waiting_ci["handoff.waiting_ci"]
+        handoff_preparing["handoff.preparing"]
         handoff_waiting_human["handoff.waiting_human"]
     end
 
     development_waiting_ci -->|rerun_interrupted_ci| development_waiting_ci
     development_waiting_ci ==>|exhaust_interrupted_reruns| development_waiting_human
     development_waiting_human ==>|resume_ci<br/>/upstreaming resume| development_waiting_ci
-    handoff_waiting_ci -->|rerun_interrupted_ci| handoff_waiting_ci
-    handoff_waiting_ci ==>|exhaust_interrupted_reruns| handoff_waiting_human
-    handoff_waiting_human ==>|resume_ci<br/>/upstreaming resume| handoff_waiting_ci
+    handoff_preparing -->|rerun_interrupted_ci| handoff_preparing
+    handoff_preparing ==>|exhaust_interrupted_reruns| handoff_waiting_human
+    handoff_waiting_human ==>|resume_handoff<br/>/upstreaming resume| handoff_preparing
 ```
 
 ### O8. Limits and names chosen without a decision
 
 Values and names the decisions left open.
 
-**Decision.** `retries.max_attempts_per_contribution` stays 24, `retries.task_recovery` stays 2, and the verb names stay. The human waits of handoff are one `handoff.waiting_human`: four resume verbs leave it, each guarded by its `pending_human_action`, so exactly one applies (the submission rewrite, the branch write, CI on the clean head, and the package).
+**Decision.** `retries.max_attempts_per_contribution` stays 24, `retries.task_recovery` stays 2, and the verb names stay. The human waits of handoff are one `handoff.waiting_human`: one resume verb, `resume_handoff`, leaves it for `handoff.preparing`, whatever the pending action. The step to do again (the submission rewrite, the branch write, CI on the clean head, or the package) follows from the fields the record holds, and the resume starts again the counter the pending action names.
 
 ```mermaid
 flowchart TB
     subgraph handoff["handoff"]
-        handoff_review_due["handoff.review_due"]
-        handoff_agent_running["handoff.agent_running"]
-        handoff_building_upstream_branch["handoff.building_upstream_branch"]
-        handoff_waiting_ci["handoff.waiting_ci"]
-        handoff_preparing_submission["handoff.preparing_submission"]
+        handoff_preparing["handoff.preparing"]
         handoff_waiting_human["handoff.waiting_human"]
     end
 
-    handoff_review_due -->|exhaust_task_total| handoff_waiting_human
-    handoff_agent_running -->|exhaust_recovery| handoff_waiting_human
-    handoff_building_upstream_branch -->|exhaust_upstream_branch_retries| handoff_waiting_human
-    handoff_waiting_ci -->|exhaust_interrupted_reruns| handoff_waiting_human
-    handoff_preparing_submission -->|exhaust_comment_retries| handoff_waiting_human
-    handoff_waiting_human ==>|resume_submission_review<br/>/upstreaming resume| handoff_review_due
-    handoff_waiting_human ==>|resume_upstream_branch<br/>/upstreaming resume| handoff_building_upstream_branch
-    handoff_waiting_human ==>|resume_ci<br/>/upstreaming resume| handoff_waiting_ci
-    handoff_waiting_human ==>|resume_submission_preparation<br/>/upstreaming resume| handoff_preparing_submission
+    handoff_preparing -->|exhaust_task_total| handoff_waiting_human
+    handoff_preparing -->|exhaust_recovery| handoff_waiting_human
+    handoff_preparing -->|exhaust_upstream_branch_retries| handoff_waiting_human
+    handoff_preparing -->|exhaust_interrupted_reruns| handoff_waiting_human
+    handoff_preparing -->|exhaust_comment_retries| handoff_waiting_human
+    handoff_waiting_human ==>|resume_handoff<br/>/upstreaming resume| handoff_preparing
 ```
 
 ### O9. Reminder of the locked upstream-PR wait
@@ -878,11 +869,11 @@ flowchart TB
     development_agent_running ==>|discard_stale_patch| development_fix_needed
 ```
 
-### O14. The rerun counter after `resume_ci`
+### O14. The rerun counter after a resume of interrupted CI
 
-Whether `resume_ci` starts `interrupted_reruns` again for the head.
+Whether the resume of a wait entered with `ci_interrupted` starts `interrupted_reruns` again for the head.
 
-**Decision.** It does, in both `development.waiting_human` and `handoff.waiting_human`. The rule has no exception: every exhaustion that leads to a human wait names its counter in `pending_human_action.counter`, and every resume from that wait starts exactly that counter again. This holds for the budgets spent on infrastructure failures too: `task_recovery`, `github_calls`, and `interrupted_reruns`. `require_provisioning_intervention` names `fork_provisioning` when that budget is the cause and no counter for its other causes. The check verifies the rule for every exhaustion and every resume.
+**Decision.** It does: `resume_ci` in `development.waiting_human` and `resume_handoff` in `handoff.waiting_human`. The rule has no exception: every exhaustion that leads to a human wait names its counter in `pending_human_action.counter`, and every resume from that wait starts exactly that counter again. This holds for the budgets spent on infrastructure failures too: `task_recovery`, `github_calls`, and `interrupted_reruns`. `require_provisioning_intervention` names `fork_provisioning` when that budget is the cause and no counter for its other causes. The check verifies the rule for every exhaustion and every resume.
 
 ```mermaid
 flowchart TB
@@ -891,17 +882,15 @@ flowchart TB
         development_waiting_human["development.waiting_human"]
     end
     subgraph handoff["handoff"]
-        handoff_waiting_ci["handoff.waiting_ci"]
-        handoff_building_upstream_branch["handoff.building_upstream_branch"]
+        handoff_preparing["handoff.preparing"]
         handoff_waiting_human["handoff.waiting_human"]
     end
 
     development_waiting_ci -->|exhaust_interrupted_reruns| development_waiting_human
     development_waiting_human ==>|resume_ci<br/>/upstreaming resume| development_waiting_ci
-    handoff_waiting_ci -->|exhaust_interrupted_reruns| handoff_waiting_human
-    handoff_waiting_human ==>|resume_ci<br/>/upstreaming resume| handoff_waiting_ci
-    handoff_building_upstream_branch -->|exhaust_upstream_branch_retries| handoff_waiting_human
-    handoff_waiting_human -->|resume_upstream_branch<br/>/upstreaming resume| handoff_building_upstream_branch
+    handoff_preparing -->|exhaust_interrupted_reruns| handoff_waiting_human
+    handoff_waiting_human ==>|resume_handoff<br/>/upstreaming resume| handoff_preparing
+    handoff_preparing -->|exhaust_upstream_branch_retries| handoff_waiting_human
 ```
 
 ### O15. The first patch after a rejected proposal
@@ -953,22 +942,20 @@ flowchart TB
 
 Names and values the decisions left open.
 
-**Decision.** They stay. `interrupted_reruns` allows as many reruns per head as `retries.infrastructure_per_head_failure` (2), without a free first one. Its exhaustion verb is `exhaust_interrupted_reruns`, and `resume_ci` is the resume verb in both `development.waiting_human` and `handoff.waiting_human`. The pending actions of the handoff wait are `upstream_branch_failed`, `upstream_branch_blocked`, `submission_comment_failed`, `ci_interrupted`, and those of the rewrite task (`task_budget_exhausted`, `task_failed`). An exhaustion names its counter in `pending_human_action.counter`.
+**Decision.** They stay. `interrupted_reruns` allows as many reruns per head as `retries.infrastructure_per_head_failure` (2), without a free first one. Its exhaustion verb is `exhaust_interrupted_reruns`; the resume verb is `resume_ci` in `development.waiting_human` and `resume_handoff` in `handoff.waiting_human`. The pending actions of the handoff wait are `upstream_branch_failed`, `upstream_branch_blocked`, `submission_comment_failed`, `ci_interrupted`, and those of the rewrite task (`task_budget_exhausted`, `task_failed`). An exhaustion names its counter in `pending_human_action.counter`.
 
 ```mermaid
 flowchart TB
     subgraph handoff["handoff"]
-        handoff_building_upstream_branch["handoff.building_upstream_branch"]
-        handoff_waiting_ci["handoff.waiting_ci"]
-        handoff_preparing_submission["handoff.preparing_submission"]
+        handoff_preparing["handoff.preparing"]
         handoff_waiting_human["handoff.waiting_human"]
     end
 
-    handoff_building_upstream_branch -->|exhaust_upstream_branch_retries| handoff_waiting_human
-    handoff_waiting_ci ==>|rerun_interrupted_ci| handoff_waiting_ci
-    handoff_waiting_ci ==>|exhaust_interrupted_reruns| handoff_waiting_human
-    handoff_preparing_submission -->|exhaust_comment_retries| handoff_waiting_human
-    handoff_waiting_human ==>|resume_ci<br/>/upstreaming resume| handoff_waiting_ci
+    handoff_preparing -->|exhaust_upstream_branch_retries| handoff_waiting_human
+    handoff_preparing ==>|rerun_interrupted_ci| handoff_preparing
+    handoff_preparing ==>|exhaust_interrupted_reruns| handoff_waiting_human
+    handoff_preparing -->|exhaust_comment_retries| handoff_waiting_human
+    handoff_waiting_human ==>|resume_handoff<br/>/upstreaming resume| handoff_preparing
 ```
 
 ### O18. Exhaustion of `task_total` found when a development task is due
@@ -1052,18 +1039,18 @@ What an explanation-only comment on the development PR does while the contributi
 flowchart TB
     subgraph handoff["handoff"]
         handoff_awaiting_submission["handoff.awaiting_submission"]
-        handoff_review_due["handoff.review_due"]
+        handoff_preparing["handoff.preparing"]
     end
 
     handoff_awaiting_submission ==>|record_explanation| handoff_awaiting_submission
-    handoff_awaiting_submission -->|submit_upstream<br/>/upstreaming submit-upstream| handoff_review_due
+    handoff_awaiting_submission -->|submit_upstream<br/>/upstreaming submit-upstream| handoff_preparing
 ```
 
 ### O22. Where the rerun counts of a head are kept
 
 Which record field holds the counts of `flaky_reruns` and `interrupted_reruns`.
 
-**Decision.** `budget.reruns = {head_sha, flaky, interrupted}`, for the current head only. It starts again whenever the recorded head changes: on `record_pushed_patch`, `record_head_change`, and `confirm_clean_head`. `request_ci_rerun` counts `flaky`, `rerun_interrupted_ci` counts `interrupted`, and `resume_ci` starts `interrupted` again. Counts recorded for another head are counts of zero for the current one.
+**Decision.** `budget.reruns = {head_sha, flaky, interrupted}`, for the current head only. It starts again whenever the recorded head changes: on `record_pushed_patch`, `record_head_change`, and `confirm_clean_head`. `request_ci_rerun` counts `flaky`, `rerun_interrupted_ci` counts `interrupted`, and the resume of a wait that names `interrupted_reruns` (`resume_ci`, `resume_handoff`) starts `interrupted` again. Counts recorded for another head are counts of zero for the current one.
 
 ```mermaid
 flowchart TB
@@ -1073,8 +1060,7 @@ flowchart TB
         development_waiting_human["development.waiting_human"]
     end
     subgraph handoff["handoff"]
-        handoff_building_upstream_branch["handoff.building_upstream_branch"]
-        handoff_waiting_ci["handoff.waiting_ci"]
+        handoff_preparing["handoff.preparing"]
     end
 
     development_agent_running ==>|record_pushed_patch| development_waiting_ci
@@ -1083,8 +1069,8 @@ flowchart TB
     development_waiting_ci -->|rerun_interrupted_ci| development_waiting_ci
     development_waiting_ci -->|exhaust_interrupted_reruns| development_waiting_human
     development_waiting_human -->|resume_ci<br/>/upstreaming resume| development_waiting_ci
-    handoff_building_upstream_branch ==>|confirm_clean_head| handoff_waiting_ci
-    handoff_waiting_ci -->|rerun_interrupted_ci| handoff_waiting_ci
+    handoff_preparing ==>|confirm_clean_head| handoff_preparing
+    handoff_preparing -->|rerun_interrupted_ci| handoff_preparing
 ```
 
 ### O23. The budget of a repair driven only by review feedback
@@ -1165,7 +1151,7 @@ flowchart TB
 
 Which credential reruns the jobs of a fork's workflow run, how a rerun is recorded, and which row applies when it fails.
 
-**Decision.** No new workflow. A failure the repair worker reports not caused by the patch (`no_change`) is rerun by the worker run itself, which requests the rerun with a token of its own for the one verified fork, bound to the exact head and attempt. Interrupted CI is rerun by the controller itself, in `development.waiting_ci` and in `handoff.waiting_ci`, in the pass after `rerun_interrupted_ci` recorded the rerun (`ci_rerun`), with a token of the destination App for the one fork. The rerun is confirmed by the read-back of the new run attempt (`ci_rerun_recorded`, beside the table); the attempt is a monotonic counter, so every pass reads it first and a rerun is never requested twice. `request_ci_rerun` is taken only once the rerun is read back or nothing needed rerunning; a rerun that is refused or not read back, and a `no_change` Result without the receipt, leaves the task without a usable Result (`allocate_task_retry`, then `exhaust_recovery`), and a moved head takes `discard_stale_patch`. A failed interrupted rerun fires no row: the next observation takes `rerun_interrupted_ci` again within `interrupted_reruns`, then `exhaust_interrupted_reruns`; no rerun is requested for a paused contribution. The wait after `request_ci_rerun` has no pending action and no reminder; CI ends it. `resume_ci` requests nothing: it restarts `interrupted_reruns`, and the first observation after it reruns. Interrupted means a required job that was cancelled, or a blocking job that failed with a runner-loss annotation, so a head whose CI the gate would read as failed is never nominated; `timed_out` and every other executed failure are real failures and win over a rerun. Only `development.waiting_ci` and `handoff.waiting_ci` classify lost runners. Each run is rerun with `rerun-failed-jobs`, at most 5 runs per request, and a rerun reserves no runner capacity. The repair attempt charged at allocation is not refunded.
+**Decision.** No new workflow. A failure the repair worker reports not caused by the patch (`no_change`) is rerun by the worker run itself, which requests the rerun with a token of its own for the one verified fork, bound to the exact head and attempt. Interrupted CI is rerun by the controller itself, in `development.waiting_ci` and in `handoff.preparing`, in the pass after `rerun_interrupted_ci` recorded the rerun (`ci_rerun`), with a token of the destination App for the one fork. The rerun is confirmed by the read-back of the new run attempt (`ci_rerun_recorded`, beside the table); the attempt is a monotonic counter, so every pass reads it first and a rerun is never requested twice. `request_ci_rerun` is taken only once the rerun is read back or nothing needed rerunning; a rerun that is refused or not read back, and a `no_change` Result without the receipt, leaves the task without a usable Result (`allocate_task_retry`, then `exhaust_recovery`), and a moved head takes `discard_stale_patch`. A failed interrupted rerun fires no row: the next observation takes `rerun_interrupted_ci` again within `interrupted_reruns`, then `exhaust_interrupted_reruns`; no rerun is requested for a paused contribution. The wait after `request_ci_rerun` has no pending action and no reminder; CI ends it. `resume_ci` requests nothing: it restarts `interrupted_reruns`, and the first observation after it reruns. Interrupted means a required job that was cancelled, or a blocking job that failed with a runner-loss annotation, so a head whose CI the gate would read as failed is never nominated; `timed_out` and every other executed failure are real failures and win over a rerun. Only `development.waiting_ci` and `handoff.preparing` classify lost runners. Each run is rerun with `rerun-failed-jobs`, at most 5 runs per request, and a rerun reserves no runner capacity. The repair attempt charged at allocation is not refunded.
 
 ```mermaid
 flowchart TB
@@ -1242,40 +1228,40 @@ flowchart TB
 
 What a blocking CI failure on the clean head of the upstream branch records when it returns the contribution to development.
 
-**Decision.** Its evidence. `return_for_repair` from `handoff.waiting_ci` sets `last_ci_evidence_id` to the failing evidence of the clean head. When the clean head is another commit than the development head, that evidence names the candidate head it was built from (`ci.candidate_head_sha`), so the failing job is the job of the head and `request_repair` charges its cluster. A moved upstream branch has no CI verdict and keeps the recorded evidence of the candidate head. `return_for_repair` from `handoff.building_upstream_branch` reads no CI and sets none.
+**Decision.** Its evidence. `return_for_repair` from `handoff.preparing` sets `last_ci_evidence_id` to the failing evidence of the clean head. When the clean head is another commit than the development head, that evidence names the candidate head it was built from (`ci.candidate_head_sha`), so the failing job is the job of the head and `request_repair` charges its cluster. A moved upstream branch has no CI verdict and keeps the recorded evidence of the candidate head. So does a reviewed series that does not rebuild and a lease conflict on the upstream branch: the build of the upstream branch reads no CI.
 
 ```mermaid
 flowchart TB
     subgraph handoff["handoff"]
-        handoff_waiting_ci["handoff.waiting_ci"]
+        handoff_preparing["handoff.preparing"]
     end
     subgraph development["development"]
         development_fix_needed["development.fix_needed"]
         development_agent_running["development.agent_running"]
     end
 
-    handoff_waiting_ci ==>|return_for_repair| development_fix_needed
+    handoff_preparing ==>|return_for_repair| development_fix_needed
     development_fix_needed ==>|request_repair| development_agent_running
 ```
 
 ### O30. A moved upstream branch before the package is posted
 
-What a package attempt in `handoff.preparing_submission` takes when its final check finds that the upstream branch no longer resolves to the clean head (moved, deleted, or renamed). The state had no row for it, so the attempt failed as an infrastructure failure and ended in a human wait whose resume led to the same step.
+What a package attempt in `handoff.preparing` takes when its final check finds that the upstream branch no longer resolves to the clean head (moved, deleted, or renamed). The package step had no row for it, so the attempt failed as an infrastructure failure and ended in a human wait whose resume led to the same step.
 
-**Decision.** `return_for_repair` to `development.fix_needed`, guarded by the upstream branch of the fork not resolving to the clean head, as from `handoff.building_upstream_branch` and `handoff.waiting_ci`. Nothing is posted and nothing is written to the upstream branch. The row bumps the revision, clears the handoff fields, and keeps the recorded CI evidence, since a moved branch has no CI verdict; it counts no failed call. The effect reads the upstream branch itself before it posts and reports `moved`; a branch that cannot be read is a failed call, counted in `github_calls` (then `exhaust_comment_retries`). A missing branch counts as moved only when the fork is read under its recorded repository id.
+**Decision.** `return_for_repair` to `development.fix_needed`, guarded by the upstream branch of the fork not resolving to the clean head: the one row every step of `handoff.preparing` takes for it. Nothing is posted and nothing is written to the upstream branch. The row bumps the revision, clears the handoff fields, and keeps the recorded CI evidence, since a moved branch has no CI verdict; it counts no failed call. The effect reads the upstream branch itself before it posts and reports `moved`; a branch that cannot be read is a failed call, counted in `github_calls` (then `exhaust_comment_retries`). A missing branch counts as moved only when the fork is read under its recorded repository id.
 
 ```mermaid
 flowchart TB
     subgraph handoff["handoff"]
-        handoff_preparing_submission["handoff.preparing_submission"]
+        handoff_preparing["handoff.preparing"]
         handoff_waiting_human["handoff.waiting_human"]
     end
     subgraph development["development"]
         development_fix_needed["development.fix_needed"]
     end
 
-    handoff_preparing_submission ==>|return_for_repair| development_fix_needed
-    handoff_preparing_submission -->|exhaust_comment_retries| handoff_waiting_human
+    handoff_preparing ==>|return_for_repair| development_fix_needed
+    handoff_preparing -->|exhaust_comment_retries| handoff_waiting_human
 ```
 
 ### O31. Series requirements of the plan are met before nomination
@@ -1315,16 +1301,16 @@ flowchart TB
         development_waiting_human["development.waiting_human"]
     end
     subgraph handoff["handoff"]
-        handoff_agent_running["handoff.agent_running"]
+        handoff_preparing["handoff.preparing"]
         handoff_waiting_human["handoff.waiting_human"]
     end
 
     development_agent_running ==>|allocate_task_retry| development_agent_running
     development_agent_running ==>|exhaust_recovery| development_waiting_human
     development_agent_running ==>|record_late_effect| development_agent_running
-    handoff_agent_running ==>|allocate_task_retry| handoff_agent_running
-    handoff_agent_running ==>|exhaust_recovery| handoff_waiting_human
-    handoff_agent_running ==>|record_late_effect| handoff_agent_running
+    handoff_preparing ==>|allocate_task_retry| handoff_preparing
+    handoff_preparing ==>|exhaust_recovery| handoff_waiting_human
+    handoff_preparing ==>|record_late_effect| handoff_preparing
 ```
 
 ### O33. Where the development PR is opened
@@ -1362,13 +1348,11 @@ flowchart TB
     end
     subgraph handoff["handoff"]
         handoff_waiting_human["handoff.waiting_human"]
-        handoff_building_upstream_branch["handoff.building_upstream_branch"]
-        handoff_preparing_submission["handoff.preparing_submission"]
+        handoff_preparing["handoff.preparing"]
     end
 
     development_waiting_human ==>|resume_development<br/>/upstreaming resume| development_fix_needed
-    handoff_waiting_human ==>|resume_upstream_branch<br/>/upstreaming resume| handoff_building_upstream_branch
-    handoff_waiting_human -->|resume_submission_preparation<br/>/upstreaming resume| handoff_preparing_submission
+    handoff_waiting_human ==>|resume_handoff<br/>/upstreaming resume| handoff_preparing
 ```
 
 ### O35. When planning begins
@@ -1466,22 +1450,19 @@ flowchart TB
 
 Which handoff rows keep `handoff_approval` when the contribution returns to development?
 
-**Decision.** All of them except `retract_submission`. `reject_submission_rewrite` and `return_for_repair` (from `handoff.building_upstream_branch`, `handoff.waiting_ci`, and `handoff.preparing_submission`) clear the clean head, the rewrite, `handoff_request`, and the pending action, and keep `handoff_approval`. A failed rewrite, a failed check, a P0 finding left open by its review loop, or an unusable Result never posts anything and never writes the upstream branch; the next `submit_upstream` replaces the approval.
+**Decision.** All of them except `retract_submission`. `reject_submission_rewrite` and `return_for_repair` of `handoff.preparing` clear the recorded steps (the rewrite, the clean head, and its CI evidence), `handoff_request`, and the pending action, and keep `handoff_approval`. A failed rewrite, a failed check, a P0 finding left open by its review loop, or an unusable Result never posts anything and never writes the upstream branch; the next `submit_upstream` replaces the approval.
 
 ```mermaid
 flowchart TB
     subgraph handoff["handoff"]
-        handoff_agent_running["handoff.agent_running"]
-        handoff_building_upstream_branch["handoff.building_upstream_branch"]
-        handoff_waiting_ci["handoff.waiting_ci"]
+        handoff_preparing["handoff.preparing"]
     end
     subgraph development["development"]
         development_fix_needed["development.fix_needed"]
     end
 
-    handoff_agent_running ==>|reject_submission_rewrite| development_fix_needed
-    handoff_building_upstream_branch ==>|return_for_repair| development_fix_needed
-    handoff_waiting_ci ==>|return_for_repair| development_fix_needed
+    handoff_preparing ==>|reject_submission_rewrite| development_fix_needed
+    handoff_preparing ==>|return_for_repair| development_fix_needed
 ```
 
 ### O40. Where the commit messages of a series are read
@@ -1493,11 +1474,10 @@ From what does each check read the commit messages of a series?
 ```mermaid
 flowchart TB
     subgraph handoff["handoff"]
-        handoff_agent_running["handoff.agent_running"]
-        handoff_building_upstream_branch["handoff.building_upstream_branch"]
+        handoff_preparing["handoff.preparing"]
     end
 
-    handoff_agent_running ==>|accept_submission_rewrite| handoff_building_upstream_branch
+    handoff_preparing ==>|accept_submission_rewrite| handoff_preparing
 ```
 
 ### O41. The attempts of a handoff effect
@@ -1509,16 +1489,16 @@ How are the attempts, the count, and the failures of the upstream branch write a
 ```mermaid
 flowchart TB
     subgraph handoff["handoff"]
-        handoff_building_upstream_branch["handoff.building_upstream_branch"]
+        handoff_preparing["handoff.preparing"]
         handoff_waiting_human["handoff.waiting_human"]
     end
     subgraph development["development"]
         development_fix_needed["development.fix_needed"]
     end
 
-    handoff_building_upstream_branch -->|exhaust_upstream_branch_retries| handoff_waiting_human
-    handoff_building_upstream_branch ==>|return_for_repair| development_fix_needed
-    handoff_building_upstream_branch -->|require_branch_intervention| handoff_waiting_human
+    handoff_preparing -->|exhaust_upstream_branch_retries| handoff_waiting_human
+    handoff_preparing ==>|return_for_repair| development_fix_needed
+    handoff_preparing -->|require_branch_intervention| handoff_waiting_human
 ```
 
 ### O42. CI of the clean head when the tree is the candidate's
@@ -1530,13 +1510,11 @@ When is `accept_clean_head_ci` taken for a clean head that has the tree of the c
 ```mermaid
 flowchart TB
     subgraph handoff["handoff"]
-        handoff_building_upstream_branch["handoff.building_upstream_branch"]
-        handoff_waiting_ci["handoff.waiting_ci"]
-        handoff_preparing_submission["handoff.preparing_submission"]
+        handoff_preparing["handoff.preparing"]
     end
 
-    handoff_building_upstream_branch -->|confirm_clean_head| handoff_waiting_ci
-    handoff_waiting_ci ==>|accept_clean_head_ci| handoff_preparing_submission
+    handoff_preparing -->|confirm_clean_head| handoff_preparing
+    handoff_preparing ==>|accept_clean_head_ci| handoff_preparing
 ```
 
 ### O43. The locked wait: the package, the author and the observations
@@ -1591,7 +1569,7 @@ flowchart TB
         development_waiting_ci["development.waiting_ci"]
     end
     subgraph handoff["handoff"]
-        handoff_building_upstream_branch["handoff.building_upstream_branch"]
+        handoff_preparing["handoff.preparing"]
     end
 
     development_waiting_ci ==>|open_development_pr| development_waiting_ci
@@ -1773,11 +1751,11 @@ flowchart TB
 flowchart TB
     subgraph handoff["handoff"]
         handoff_awaiting_submission["handoff.awaiting_submission"]
-        handoff_review_due["handoff.review_due"]
+        handoff_preparing["handoff.preparing"]
     end
 
     handoff_awaiting_submission ==>|record_reminder| handoff_awaiting_submission
-    handoff_awaiting_submission -->|submit_upstream<br/>/upstreaming submit-upstream| handoff_review_due
+    handoff_awaiting_submission -->|submit_upstream<br/>/upstreaming submit-upstream| handoff_preparing
 ```
 
 ### Head change in upstream review
@@ -1815,38 +1793,37 @@ flowchart TB
 
 ### Infrastructure failure of the branch write
 
-Which row a failed write of the upstream branch takes in `handoff.building_upstream_branch`.
+Which row a failed write of the upstream branch takes in `handoff.preparing`.
 
-**Change.** None while calls remain: a failed or unclear call of the lease write is counted in `github_calls` beside the table, and the next pass reads the branch and writes only what is absent. Once the count is spent, `exhaust_upstream_branch_retries` leads to the human wait `handoff.waiting_human`, like the other handoff effect, and `resume_upstream_branch` starts the count again.
+**Change.** None while calls remain: a failed or unclear call of the lease write is counted in `github_calls` beside the table, and the next pass reads the branch and writes only what is absent. Once the count is spent, `exhaust_upstream_branch_retries` leads to the human wait `handoff.waiting_human`, like the other handoff effect, and `resume_handoff` starts the count again.
 
 ```mermaid
 flowchart TB
     subgraph handoff["handoff"]
-        handoff_building_upstream_branch["handoff.building_upstream_branch"]
+        handoff_preparing["handoff.preparing"]
         handoff_waiting_human["handoff.waiting_human"]
-        handoff_waiting_ci["handoff.waiting_ci"]
     end
 
-    handoff_building_upstream_branch ==>|exhaust_upstream_branch_retries| handoff_waiting_human
-    handoff_waiting_human ==>|resume_upstream_branch<br/>/upstreaming resume| handoff_building_upstream_branch
-    handoff_building_upstream_branch -->|confirm_clean_head| handoff_waiting_ci
+    handoff_preparing ==>|exhaust_upstream_branch_retries| handoff_waiting_human
+    handoff_waiting_human ==>|resume_handoff<br/>/upstreaming resume| handoff_preparing
+    handoff_preparing -->|confirm_clean_head| handoff_preparing
 ```
 
 ### Resumes of handoff and release waits bump the revision
 
-The resume of the development PR closure (retired since: the development PR is never closed), `resume_submission_preparation`, and `resume_release_observation` did not bump the revision.
+Whether `resume_handoff` and `resume_release_observation` bump the revision, like the other resumes.
 
 **Change.** They bump it, like every resume.
 
 ```mermaid
 flowchart TB
     subgraph handoff["handoff"]
-        handoff_preparing_submission["handoff.preparing_submission"]
+        handoff_preparing["handoff.preparing"]
         handoff_waiting_human["handoff.waiting_human"]
     end
 
-    handoff_preparing_submission -->|exhaust_comment_retries| handoff_waiting_human
-    handoff_waiting_human ==>|resume_submission_preparation<br/>/upstreaming resume| handoff_preparing_submission
+    handoff_preparing -->|exhaust_comment_retries| handoff_waiting_human
+    handoff_waiting_human ==>|resume_handoff<br/>/upstreaming resume| handoff_preparing
 ```
 
 ### Three exits from the locked upstream-PR wait
@@ -1901,60 +1878,57 @@ flowchart TB
 
 Which branches development and the upstream PR use, whether the development PR is closed at submission, and how the upstream PR follows the project's pull request template, contributing instructions, commit conventions, and reviewers.
 
-**Change.** Development happens on the development branch: fork provisioning creates it from the base, and a worker task and its push, the development PR, its CI, and head observation use it. It is never changed for upstreaming, and the development PR is never closed. `submit_upstream` leads to `handoff.review_due`, where `request_submission_rewrite` allocates an uncredentialed rewrite task (`handoff.agent_running`). The rewrite reshapes the non-debug commits of the approved series after the plan's measured commit conventions (squashing only where the contributing instructions or reviewers require it) and writes the upstream PR title and description after the pull request template and contributing instructions, which take precedence over the pipeline's instructions for content and style. Trusted code checks every commit, the same final tree, the attribution trailers, the measurable rules, and the template's required sections, and that the worker's review loop left no P0 finding open: `accept_submission_rewrite` leads to `handoff.building_upstream_branch`, which creates the upstream branch from the rewritten series or replaces it under a lease, never while an upstream PR is open from it (`require_branch_intervention`). The worker reviewed the series and text in the same run with fresh reviewers (the review loop of `pi-subagents`) against the template, the contributing instructions, the commit conventions, and the reviewers' expectations. A failed rewrite check or a P0 finding left open (`reject_submission_rewrite`) returns to development with the reasons as pending feedback and posts nothing; a Result that is not usable is a task retry (`allocate_task_retry`, `exhaust_recovery`), not a verdict. A rewrite whose artifact expires before the upstream branch is built (`expire_submission_rewrite`) leads back to `handoff.review_due`. CI runs on the clean head of the upstream branch as before, the package names the upstream branch and the reviewed title and description, and verification, reminders, and the retraction refer to the upstream branch. A retraction leaves the upstream branch as it is.
+**Change.** Development happens on the development branch: fork provisioning creates it from the base, and a worker task and its push, the development PR, its CI, and head observation use it. It is never changed for upstreaming, and the development PR is never closed. `submit_upstream` leads to `handoff.preparing`, where `request_submission_rewrite` allocates an uncredentialed rewrite task. The rewrite reshapes the non-debug commits of the approved series after the plan's measured commit conventions (squashing only where the contributing instructions or reviewers require it) and writes the upstream PR title and description after the pull request template and contributing instructions, which take precedence over the pipeline's instructions for content and style. Trusted code checks every commit, the same final tree, the attribution trailers, the measurable rules, and the template's required sections, and that the worker's review loop left no P0 finding open: `accept_submission_rewrite` records the accepted rewrite in `handoff.preparing`, which makes the upstream branch due: the controller creates the upstream branch from the rewritten series or replaces it under a lease, never while an upstream PR is open from it (`require_branch_intervention`). The worker reviewed the series and text in the same run with fresh reviewers (the review loop of `pi-subagents`) against the template, the contributing instructions, the commit conventions, and the reviewers' expectations. A failed rewrite check or a P0 finding left open (`reject_submission_rewrite`) returns to development with the reasons as pending feedback and posts nothing; a Result that is not usable is a task retry (`allocate_task_retry`, `exhaust_recovery`), not a verdict. A rewrite whose artifact expires before the upstream branch is built (`expire_submission_rewrite`) is cleared, which makes the rewrite due again. CI runs on the clean head of the upstream branch as before, the package names the upstream branch and the reviewed title and description, and verification, reminders, and the retraction refer to the upstream branch. A retraction leaves the upstream branch as it is.
 
 ```mermaid
 flowchart TB
     subgraph handoff["handoff"]
         handoff_awaiting_submission["handoff.awaiting_submission"]
-        handoff_review_due["handoff.review_due"]
-        handoff_agent_running["handoff.agent_running"]
-        handoff_building_upstream_branch["handoff.building_upstream_branch"]
+        handoff_preparing["handoff.preparing"]
     end
     subgraph development["development"]
         development_fix_needed["development.fix_needed"]
     end
 
-    handoff_awaiting_submission -->|submit_upstream<br/>/upstreaming submit-upstream| handoff_review_due
-    handoff_review_due ==>|request_submission_rewrite| handoff_agent_running
-    handoff_agent_running ==>|accept_submission_rewrite| handoff_building_upstream_branch
-    handoff_agent_running ==>|reject_submission_rewrite| development_fix_needed
+    handoff_awaiting_submission -->|submit_upstream<br/>/upstreaming submit-upstream| handoff_preparing
+    handoff_preparing ==>|request_submission_rewrite| handoff_preparing
+    handoff_preparing ==>|accept_submission_rewrite| handoff_preparing
+    handoff_preparing ==>|reject_submission_rewrite| development_fix_needed
 ```
 
 ### When the upstream branch may not be written
 
 Which states of the fork keep the build of the upstream branch from writing it.
 
-**Change.** `require_branch_intervention` applies when a pull request is open from the upstream branch, upstream or in the fork, when the development branch is missing on the fork, or when the record's development branch is not `riscv64-dev`: the upstream branch is not written, the reason is recorded, and a human resolves it and resumes (`resume_upstream_branch`).
+**Change.** `require_branch_intervention` applies when a pull request is open from the upstream branch, upstream or in the fork, when the development branch is missing on the fork, or when the record's development branch is not `riscv64-dev`: the upstream branch is not written, the reason is recorded, and a human resolves it and resumes (`resume_handoff`).
 
 ```mermaid
 flowchart TB
     subgraph handoff["handoff"]
-        handoff_building_upstream_branch["handoff.building_upstream_branch"]
+        handoff_preparing["handoff.preparing"]
         handoff_waiting_human["handoff.waiting_human"]
     end
 
-    handoff_building_upstream_branch ==>|require_branch_intervention| handoff_waiting_human
-    handoff_waiting_human -->|resume_upstream_branch<br/>/upstreaming resume| handoff_building_upstream_branch
+    handoff_preparing ==>|require_branch_intervention| handoff_waiting_human
+    handoff_waiting_human -->|resume_handoff<br/>/upstreaming resume| handoff_preparing
 ```
 
 ### CI on a clean head of the upstream branch that has no pull request
 
 How CI runs on a rebuilt upstream branch head that has another tree than the candidate head, and what happens when it never runs.
 
-**Change.** The build of the upstream branch (`confirm_clean_head`) dispatches the project's required CI workflow on the upstream branch when the workflow, read as data at the clean head, accepts `workflow_dispatch` with no required input, and reads its run back by head; the fork token of the effect carries `actions: write` on the one fork for it. `confirm_clean_head` records when the wait for CI began (`clean_head_ci_since`). `require_clean_head_ci` leads from `handoff.waiting_ci` to `handoff.waiting_human` with the pending action `clean_head_ci_missing` at once when no run exists and the workflow cannot be dispatched, and in any case when CI is not complete 12 hours after the wait began; reminders apply, and `resume_ci` returns to `handoff.waiting_ci`, observes CI again, and starts the wait again. The wait also starts again when CI is started again: on `rerun_interrupted_ci` there and on `resume_ci` from the human wait.
+**Change.** The build of the upstream branch (`confirm_clean_head`) dispatches the project's required CI workflow on the upstream branch when the workflow, read as data at the clean head, accepts `workflow_dispatch` with no required input, and reads its run back by head; the fork token of the effect carries `actions: write` on the one fork for it. `confirm_clean_head` records when the wait for CI began (`clean_head_ci_since`). `require_clean_head_ci` leads from `handoff.preparing` to `handoff.waiting_human` with the pending action `clean_head_ci_missing` at once when no run exists and the workflow cannot be dispatched, and in any case when CI is not complete 12 hours after the wait began; reminders apply, and `resume_handoff` returns to `handoff.preparing`, where CI on the clean head is observed again and the wait starts again. The wait also starts again when CI is started again: on `rerun_interrupted_ci` and on `resume_handoff` from the human wait.
 
 ```mermaid
 flowchart TB
     subgraph handoff["handoff"]
-        handoff_building_upstream_branch["handoff.building_upstream_branch"]
-        handoff_waiting_ci["handoff.waiting_ci"]
+        handoff_preparing["handoff.preparing"]
         handoff_waiting_human["handoff.waiting_human"]
     end
 
-    handoff_building_upstream_branch -->|confirm_clean_head| handoff_waiting_ci
-    handoff_waiting_ci ==>|require_clean_head_ci| handoff_waiting_human
-    handoff_waiting_human ==>|resume_ci<br/>/upstreaming resume| handoff_waiting_ci
+    handoff_preparing -->|confirm_clean_head| handoff_preparing
+    handoff_preparing ==>|require_clean_head_ci| handoff_waiting_human
+    handoff_waiting_human ==>|resume_handoff<br/>/upstreaming resume| handoff_preparing
 ```
 
 ### Head change while a development task is due
@@ -2023,20 +1997,20 @@ flowchart TB
 
 ### Interrupted CI on the clean head
 
-How CI on the clean head is read, and what reruns a job that was cancelled or lost its runner in `handoff.waiting_ci`.
+How CI on the clean head is read, and what reruns a job that was cancelled or lost its runner in `handoff.preparing`.
 
-**Change.** CI on the clean head is read with lost runners classified. A required job that was cancelled or lost its runner, with no job failed on its own, takes `rerun_interrupted_ci`, which records the rerun the record asks for (`ci_rerun`: the runs on the head they are on, the upstream branch at the clean head, or the development branch at the approved candidate head whose tree it has). The next pass of the controller requests it with a token of the destination App for the one fork and reads the new run attempts back (`ci_rerun_recorded`, beside the table); `exhaust_interrupted_reruns` waits for a human with `ci_interrupted` once `interrupted_reruns` is spent. The stale fence of the rerun is that the upstream branch still resolves to the clean head. Interrupted CI takes a row before the bounded wait, which applies only when no row could be taken; `rerun_interrupted_ci` and `resume_ci` start that wait again (`clean_head_ci_since`), so one incident never needs two human resumes. Passing CI while a recorded rerun is still to be requested keeps the wait. An executed blocking failure still takes `return_for_repair`. The rerun counts stay keyed on the fork head, which `confirm_clean_head` starts again.
+**Change.** CI on the clean head is read with lost runners classified. A required job that was cancelled or lost its runner, with no job failed on its own, takes `rerun_interrupted_ci`, which records the rerun the record asks for (`ci_rerun`: the runs on the head they are on, the upstream branch at the clean head, or the development branch at the approved candidate head whose tree it has). The next pass of the controller requests it with a token of the destination App for the one fork and reads the new run attempts back (`ci_rerun_recorded`, beside the table); `exhaust_interrupted_reruns` waits for a human with `ci_interrupted` once `interrupted_reruns` is spent. The stale fence of the rerun is that the upstream branch still resolves to the clean head. Interrupted CI takes a row before the bounded wait, which applies only when no row could be taken; `rerun_interrupted_ci` and `resume_handoff` start that wait again (`clean_head_ci_since`), so one incident never needs two human resumes. Passing CI while a recorded rerun is still to be requested keeps the wait. An executed blocking failure still takes `return_for_repair`. The rerun counts stay keyed on the fork head, which `confirm_clean_head` starts again.
 
 ```mermaid
 flowchart TB
     subgraph handoff["handoff"]
-        handoff_waiting_ci["handoff.waiting_ci"]
+        handoff_preparing["handoff.preparing"]
         handoff_waiting_human["handoff.waiting_human"]
     end
 
-    handoff_waiting_ci ==>|rerun_interrupted_ci| handoff_waiting_ci
-    handoff_waiting_ci ==>|exhaust_interrupted_reruns| handoff_waiting_human
-    handoff_waiting_human ==>|resume_ci<br/>/upstreaming resume| handoff_waiting_ci
+    handoff_preparing ==>|rerun_interrupted_ci| handoff_preparing
+    handoff_preparing ==>|exhaust_interrupted_reruns| handoff_waiting_human
+    handoff_waiting_human ==>|resume_handoff<br/>/upstreaming resume| handoff_preparing
 ```
 
 ### Reports of every attempt and the history every task carries
@@ -2052,13 +2026,12 @@ flowchart TB
         development_waiting_ci["development.waiting_ci"]
     end
     subgraph handoff["handoff"]
-        handoff_agent_running["handoff.agent_running"]
-        handoff_building_upstream_branch["handoff.building_upstream_branch"]
+        handoff_preparing["handoff.preparing"]
     end
 
     development_agent_running ==>|record_pushed_patch| development_waiting_ci
     development_agent_running -->|request_ci_rerun| development_waiting_ci
-    handoff_agent_running ==>|accept_submission_rewrite| handoff_building_upstream_branch
+    handoff_preparing ==>|accept_submission_rewrite| handoff_preparing
 ```
 
 ### Human steering
@@ -2673,18 +2646,17 @@ flowchart TB
 
 What the approval of the submission records, and when the rewrite task is allocated.
 
-**Change.** `submit_upstream` records `handoff_approval` (command, actor, exact revision and head, and `evidence_ids`: the CI evidence, then the plan the approval saw) and clears the pending action. The rewrite task is allocated in `handoff.review_due` by `request_submission_rewrite` in the same tick when a worker slot is free, and in a later tick otherwise.
+**Change.** `submit_upstream` records `handoff_approval` (command, actor, exact revision and head, and `evidence_ids`: the CI evidence, then the plan the approval saw) and clears the pending action. The rewrite task is allocated in `handoff.preparing` by `request_submission_rewrite` in the same tick when a worker slot is free, and in a later tick otherwise.
 
 ```mermaid
 flowchart TB
     subgraph handoff["handoff"]
         handoff_awaiting_submission["handoff.awaiting_submission"]
-        handoff_review_due["handoff.review_due"]
-        handoff_agent_running["handoff.agent_running"]
+        handoff_preparing["handoff.preparing"]
     end
 
-    handoff_awaiting_submission ==>|submit_upstream<br/>/upstreaming submit-upstream| handoff_review_due
-    handoff_review_due -->|request_submission_rewrite| handoff_agent_running
+    handoff_awaiting_submission ==>|submit_upstream<br/>/upstreaming submit-upstream| handoff_preparing
+    handoff_preparing -->|request_submission_rewrite| handoff_preparing
 ```
 
 ### What the submission rewrite may reshape, and its revision
@@ -2696,17 +2668,15 @@ Whether the rewrite may squash or split, and which revision it runs at.
 ```mermaid
 flowchart TB
     subgraph handoff["handoff"]
-        handoff_review_due["handoff.review_due"]
-        handoff_agent_running["handoff.agent_running"]
-        handoff_building_upstream_branch["handoff.building_upstream_branch"]
+        handoff_preparing["handoff.preparing"]
     end
     subgraph development["development"]
         development_fix_needed["development.fix_needed"]
     end
 
-    handoff_review_due -->|request_submission_rewrite| handoff_agent_running
-    handoff_agent_running ==>|accept_submission_rewrite| handoff_building_upstream_branch
-    handoff_agent_running ==>|reject_submission_rewrite| development_fix_needed
+    handoff_preparing -->|request_submission_rewrite| handoff_preparing
+    handoff_preparing ==>|accept_submission_rewrite| handoff_preparing
+    handoff_preparing ==>|reject_submission_rewrite| development_fix_needed
 ```
 
 ### Feedback on the upstream PR from outside the command authority
@@ -2799,11 +2769,10 @@ When is the rewritten series held in the artifact of the rewrite task treated as
 ```mermaid
 flowchart TB
     subgraph handoff["handoff"]
-        handoff_building_upstream_branch["handoff.building_upstream_branch"]
-        handoff_review_due["handoff.review_due"]
+        handoff_preparing["handoff.preparing"]
     end
 
-    handoff_building_upstream_branch ==>|expire_submission_rewrite| handoff_review_due
+    handoff_preparing ==>|expire_submission_rewrite| handoff_preparing
 ```
 
 ### The submission check of a plan without measurable rules, and template sections
@@ -2815,15 +2784,14 @@ What does the submission check apply for a plan of schema version 1, and how is 
 ```mermaid
 flowchart TB
     subgraph handoff["handoff"]
-        handoff_agent_running["handoff.agent_running"]
-        handoff_building_upstream_branch["handoff.building_upstream_branch"]
+        handoff_preparing["handoff.preparing"]
     end
     subgraph development["development"]
         development_fix_needed["development.fix_needed"]
     end
 
-    handoff_agent_running ==>|accept_submission_rewrite| handoff_building_upstream_branch
-    handoff_agent_running ==>|reject_submission_rewrite| development_fix_needed
+    handoff_preparing ==>|accept_submission_rewrite| handoff_preparing
+    handoff_preparing ==>|reject_submission_rewrite| development_fix_needed
 ```
 
 ### CI on the clean head and the recorded head of upstream review
@@ -2835,8 +2803,7 @@ Which workflow is dispatched on the clean head, and which head upstream review r
 ```mermaid
 flowchart TB
     subgraph handoff["handoff"]
-        handoff_building_upstream_branch["handoff.building_upstream_branch"]
-        handoff_waiting_ci["handoff.waiting_ci"]
+        handoff_preparing["handoff.preparing"]
         handoff_waiting_human["handoff.waiting_human"]
     end
     subgraph upstream_review["upstream_review"]
@@ -2844,9 +2811,9 @@ flowchart TB
         upstream_waiting_human["upstream_review.waiting_human"]
     end
 
-    handoff_building_upstream_branch -->|confirm_clean_head| handoff_waiting_ci
-    handoff_waiting_ci ==>|require_clean_head_ci| handoff_waiting_human
-    handoff_waiting_human -->|resume_ci<br/>/upstreaming resume| handoff_waiting_ci
+    handoff_preparing -->|confirm_clean_head| handoff_preparing
+    handoff_preparing ==>|require_clean_head_ci| handoff_waiting_human
+    handoff_waiting_human -->|resume_handoff<br/>/upstreaming resume| handoff_preparing
     upstream_waiting_ci ==>|record_head_change| upstream_waiting_human
 ```
 
@@ -2859,12 +2826,10 @@ When is CI on the candidate head CI on the clean head?
 ```mermaid
 flowchart TB
     subgraph handoff["handoff"]
-        handoff_waiting_ci["handoff.waiting_ci"]
-        handoff_building_upstream_branch["handoff.building_upstream_branch"]
-        handoff_preparing_submission["handoff.preparing_submission"]
+        handoff_preparing["handoff.preparing"]
     end
 
-    handoff_waiting_ci ==>|accept_clean_head_ci| handoff_preparing_submission
+    handoff_preparing ==>|accept_clean_head_ci| handoff_preparing
 ```
 
 ### An upstream PR open from riscv64
@@ -2876,16 +2841,15 @@ What does "an upstream PR is open from the upstream branch" mean?
 ```mermaid
 flowchart TB
     subgraph handoff["handoff"]
-        handoff_building_upstream_branch["handoff.building_upstream_branch"]
-        handoff_waiting_ci["handoff.waiting_ci"]
+        handoff_preparing["handoff.preparing"]
         handoff_waiting_human["handoff.waiting_human"]
     end
     subgraph development["development"]
         development_fix_needed["development.fix_needed"]
     end
 
-    handoff_building_upstream_branch -->|confirm_clean_head| handoff_waiting_ci
-    handoff_building_upstream_branch ==>|require_branch_intervention| handoff_waiting_human
+    handoff_preparing -->|confirm_clean_head| handoff_preparing
+    handoff_preparing ==>|require_branch_intervention| handoff_waiting_human
 ```
 
 ### Rows are taken through one call with a closed set of refusals
@@ -3009,7 +2973,7 @@ flowchart TB
 
 Which verbs of the table name the same transition under two names, and may be one row each (the owner's decision of 2026-11-24)?
 
-**Change.** Seven verbs are merged into three, so a caller handles one verb per transition and a failure case that an existing verb covers gets no new one. `resume_clean_head_ci` and `resume_development_pr` are `resume_ci`: in `handoff.waiting_human` it returns to `handoff.waiting_ci` after `ci_interrupted` or `clean_head_ci_missing`, in `development.waiting_human` to `development.waiting_ci` after `ci_interrupted` or `head_ci_missing`, starting again the counter the wait names (`interrupted_reruns`). `resume_renamed_upstream` is `resume_upstream_read`, guarded by "the wait was entered because reads kept failing, or because GitHub named the recorded repository otherwise"; the event names the cause. `exhaust_dispatch_recovery`, `exhaust_work_recovery` and `exhaust_publish_recovery` are `exhaust_recovery`, one row per state for the recovery budgets of the failures that can occur there: the caller establishes the failure (a task whose run ended without a usable Result, which includes a worker run whose push did not land), and the engine derives the pending action and the counter from it (`engine.recovery_exhaustion`); the set `pending_human_action=a|b` names the actions it may record. It is a tick row. `return_for_series_requirements` is `return_for_feedback`, guarded by "pending actionable feedback, or a series requirement of the verified plan is unmet on the exact head": it records the pending feedback (with the unmet requirements) and so bumps the revision also when only feedback was pending. Committed events keep the names they were written with, and every reader translates them (`lifecycle.HISTORIC_NAMES`, `lifecycle.current_name`).
+**Change.** Seven verbs are merged into three, so a caller handles one verb per transition and a failure case that an existing verb covers gets no new one. `resume_clean_head_ci` and `resume_development_pr` are one resume of the CI wait of their phase. In `development.waiting_human` it is `resume_ci`, which returns to `development.waiting_ci` after `ci_interrupted` or `head_ci_missing`. In `handoff.waiting_human` it is `resume_handoff`, the one resume of that wait, which returns to `handoff.preparing` after `ci_interrupted` or `clean_head_ci_missing`, where CI on the clean head is observed again. Both start again the counter the wait names (`interrupted_reruns`). `resume_renamed_upstream` is `resume_upstream_read`, guarded by "the wait was entered because reads kept failing, or because GitHub named the recorded repository otherwise"; the event names the cause. `exhaust_dispatch_recovery`, `exhaust_work_recovery` and `exhaust_publish_recovery` are `exhaust_recovery`, one row per state for the recovery budgets of the failures that can occur there: the caller establishes the failure (a task whose run ended without a usable Result, which includes a worker run whose push did not land), and the engine derives the pending action and the counter from it (`engine.recovery_exhaustion`); the set `pending_human_action=a|b` names the actions it may record. It is a tick row. `return_for_series_requirements` is `return_for_feedback`, guarded by "pending actionable feedback, or a series requirement of the verified plan is unmet on the exact head": it records the pending feedback (with the unmet requirements) and so bumps the revision also when only feedback was pending. Committed events keep the names they were written with, and every reader translates them (`lifecycle.HISTORIC_NAMES`, `lifecycle.current_name`).
 
 ```mermaid
 flowchart TB
@@ -3020,14 +2984,14 @@ flowchart TB
         development_fix_needed["development.fix_needed"]
     end
     subgraph handoff["handoff"]
-        handoff_waiting_ci["handoff.waiting_ci"]
+        handoff_preparing["handoff.preparing"]
         handoff_waiting_human["handoff.waiting_human"]
     end
 
     development_agent_running ==>|exhaust_recovery| development_waiting_human
     development_waiting_human ==>|resume_ci<br/>/upstreaming resume| development_waiting_ci
     development_waiting_ci ==>|return_for_feedback| development_fix_needed
-    handoff_waiting_human ==>|resume_ci<br/>/upstreaming resume| handoff_waiting_ci
+    handoff_waiting_human ==>|resume_handoff<br/>/upstreaming resume| handoff_preparing
     development_waiting_human ==>|resume_upstream_read| development_fix_needed
 ```
 
@@ -3054,7 +3018,7 @@ flowchart TB
 
 Whether a development patch and a submission rewrite are reviewed by a separate task, or by the worker that wrote them.
 
-**Change.** The worker implements the patch and reviews it in its own run with a review loop on the `subagent` tool of `pi-subagents`: after it commits, fresh reviewers (read only, on the development model) review the series, the worker fixes what a P0 or a worthwhile P1 finding asks, and the loop stops after 3 rounds at most. Its report records the rounds and every finding. A P0 finding is closed only by a later round of fresh reviewers, never by the worker itself. The worker run pushes the patch to the development branch in the same run, and trusted code checks the pushed head after the push: while a P0 finding is open the Result takes `reject_pushed_patch` to `development.fix_needed` (charged to `no_progress`), with the pushed head recorded for the repair. So the states `development.review_pending`, `development.reviewing` and `development.publishing`, the task kind `development_review`, the budget `dev_reviews` and the record fields `held_patch` and `review_comments` are gone, and `record_pushed_patch` of `development.agent_running` is the only row that accepts a development patch. It folds the Result once the development PR of the pushed head is recorded: the rows that open it (`open_development_pr`, `exhaust_development_pr_launches`) are rows of `development.agent_running` too, with no new verb. A record written in one of the removed states is not refused: the record migration drops its held patch and review comments, moves it to `development.fix_needed` with no task, and turns the pending action `patch_review_unavailable` into `task_failed`. A Result with a review loop must also say which series its last round reviewed: the SHA-256 of that series is the `patch_digest` of the proposal, so a patch changed after its last review is rejected. The submission rewrite reviews its own series and text the same way: its trusted check also requires a review loop with no P0 finding open (an open one is a `fail` verdict with one reason per finding, a missing or unusable loop is a Result that is not usable), and `accept_submission_rewrite` leads straight to `handoff.building_upstream_branch` without bumping the revision. The states `handoff.review_pending` and `handoff.reviewing`, the task kind `submission_review`, the verbs `request_submission_review`, `accept_submission_review` and `reject_submission_review`, and the record field `submission_review_id` are gone: the accepted rewrite evidence is what the build of the upstream branch and the package read. A record in a removed handoff state is moved to `handoff.review_due` by the record migration.
+**Change.** The worker implements the patch and reviews it in its own run with a review loop on the `subagent` tool of `pi-subagents`: after it commits, fresh reviewers (read only, on the development model) review the series, the worker fixes what a P0 or a worthwhile P1 finding asks, and the loop stops after 3 rounds at most. Its report records the rounds and every finding. A P0 finding is closed only by a later round of fresh reviewers, never by the worker itself. The worker run pushes the patch to the development branch in the same run, and trusted code checks the pushed head after the push: while a P0 finding is open the Result takes `reject_pushed_patch` to `development.fix_needed` (charged to `no_progress`), with the pushed head recorded for the repair. So the states `development.review_pending`, `development.reviewing` and `development.publishing`, the task kind `development_review`, the budget `dev_reviews` and the record fields `held_patch` and `review_comments` are gone, and `record_pushed_patch` of `development.agent_running` is the only row that accepts a development patch. It folds the Result once the development PR of the pushed head is recorded: the rows that open it (`open_development_pr`, `exhaust_development_pr_launches`) are rows of `development.agent_running` too, with no new verb. A record written in one of the removed states is not refused: the record migration drops its held patch and review comments, moves it to `development.fix_needed` with no task, and turns the pending action `patch_review_unavailable` into `task_failed`. A Result with a review loop must also say which series its last round reviewed: the SHA-256 of that series is the `patch_digest` of the proposal, so a patch changed after its last review is rejected. The submission rewrite reviews its own series and text the same way: its trusted check also requires a review loop with no P0 finding open (an open one is a `fail` verdict with one reason per finding, a missing or unusable loop is a Result that is not usable), and `accept_submission_rewrite` records the accepted rewrite in `handoff.preparing` without bumping the revision, which makes the upstream branch due. The states `handoff.review_pending` and `handoff.reviewing`, the task kind `submission_review`, the verbs `request_submission_review`, `accept_submission_review` and `reject_submission_review`, and the record field `submission_review_id` are gone: the accepted rewrite evidence is what the build of the upstream branch and the package read. A record in a removed handoff state is moved to `handoff.preparing` by the record migration, where the rewrite task is requested again.
 
 ```mermaid
 flowchart TB
@@ -3065,8 +3029,7 @@ flowchart TB
         development_waiting_human["development.waiting_human"]
     end
     subgraph handoff["handoff"]
-        handoff_agent_running["handoff.agent_running"]
-        handoff_building_upstream_branch["handoff.building_upstream_branch"]
+        handoff_preparing["handoff.preparing"]
     end
 
     development_fix_needed -->|request_patch| development_agent_running
@@ -3074,15 +3037,15 @@ flowchart TB
     development_agent_running ==>|reject_pushed_patch| development_fix_needed
     development_agent_running -->|open_development_pr| development_agent_running
     development_agent_running -->|exhaust_development_pr_launches| development_waiting_human
-    handoff_agent_running ==>|accept_submission_rewrite| handoff_building_upstream_branch
-    handoff_agent_running -->|reject_submission_rewrite| development_fix_needed
+    handoff_preparing ==>|accept_submission_rewrite| handoff_preparing
+    handoff_preparing -->|reject_submission_rewrite| development_fix_needed
 ```
 
 ### CI with no recorded job pattern, and CI that cannot be established
 
 Which jobs does CI on the exact head require when no contract names one, and what happens when complete CI still establishes no verdict?
 
-**Change.** A required job pattern applies only when a recorded target contract names one. With no contract, or a contract with no pattern, CI on the exact head passes when every job of the latest attempt of every workflow run on the head executed and passed, and at least one job executed (`ci_evidence.evaluate`); the default pattern `riscv64` is gone, since it stranded a project whose jobs carry no such name (`sample-dev--widget/3` waited forever with passing CI). A skipped, neutral or stale job is ignored, as a job no pattern names always was; a cancelled job, or one that lost its runner, did not execute and is interrupted (`not_executed`), so a part-cancelled run never passes; a publishing job never counts. The rule holds wherever CI on a head is read: development, the gate, the clean head of the upstream branch, and the upstream PR. CI that is complete (every run on the head and every job of it) and still `missing` (a job the recorded contract requires is absent, or no job executed) took no row and waited silently: `require_head_ci` now leads from `development.waiting_ci` to `development.waiting_human` with the pending action `head_ci_missing`, and the event records the problems. No existing row fits: `exhaust_interrupted_reruns` names a spent budget and `ci_interrupted`, `require_clean_head_ci` is a row of the handoff, and `record_pr_mismatch` is about the development PR. `resume_ci` returns to `development.waiting_ci` and observes CI again; it restarts no counter, and the row is taken again while CI still establishes no verdict. In `handoff.waiting_ci` the bounded wait of `require_clean_head_ci` already asks a human, and the gate and the upstream PR wait for a human or the merge anyway.
+**Change.** A required job pattern applies only when a recorded target contract names one. With no contract, or a contract with no pattern, CI on the exact head passes when every job of the latest attempt of every workflow run on the head executed and passed, and at least one job executed (`ci_evidence.evaluate`); the default pattern `riscv64` is gone, since it stranded a project whose jobs carry no such name (`sample-dev--widget/3` waited forever with passing CI). A skipped, neutral or stale job is ignored, as a job no pattern names always was; a cancelled job, or one that lost its runner, did not execute and is interrupted (`not_executed`), so a part-cancelled run never passes; a publishing job never counts. The rule holds wherever CI on a head is read: development, the gate, the clean head of the upstream branch, and the upstream PR. CI that is complete (every run on the head and every job of it) and still `missing` (a job the recorded contract requires is absent, or no job executed) took no row and waited silently: `require_head_ci` now leads from `development.waiting_ci` to `development.waiting_human` with the pending action `head_ci_missing`, and the event records the problems. No existing row fits: `exhaust_interrupted_reruns` names a spent budget and `ci_interrupted`, `require_clean_head_ci` is a row of the handoff, and `record_pr_mismatch` is about the development PR. `resume_ci` returns to `development.waiting_ci` and observes CI again; it restarts no counter, and the row is taken again while CI still establishes no verdict. In `handoff.preparing` the bounded wait of `require_clean_head_ci` already asks a human, and the gate and the upstream PR wait for a human or the merge anyway.
 
 ```mermaid
 flowchart TB
@@ -3158,13 +3121,12 @@ flowchart TB
         development_waiting_human["development.waiting_human"]
     end
     subgraph handoff["handoff"]
-        handoff_building_upstream_branch["handoff.building_upstream_branch"]
-        handoff_waiting_ci["handoff.waiting_ci"]
+        handoff_preparing["handoff.preparing"]
         handoff_waiting_human["handoff.waiting_human"]
     end
 
     development_fix_needed ==>|open_development_pr| development_waiting_ci
     development_fix_needed -->|exhaust_development_pr_launches| development_waiting_human
-    handoff_building_upstream_branch ==>|confirm_clean_head| handoff_waiting_ci
-    handoff_building_upstream_branch -->|exhaust_upstream_branch_retries| handoff_waiting_human
+    handoff_preparing ==>|confirm_clean_head| handoff_preparing
+    handoff_preparing -->|exhaust_upstream_branch_retries| handoff_waiting_human
 ```

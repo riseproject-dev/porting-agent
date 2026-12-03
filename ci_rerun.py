@@ -17,8 +17,9 @@ Two paths use it, and no workflow of its own:
   (``publish``). The attempts read back are delivered in the outcome, and
   the reconciler takes ``request_ci_rerun`` only for an outcome that
   carries them;
-* the interrupted path: the CI observation in ``development.waiting_ci``
-  or ``handoff.waiting_ci`` (``INTERRUPTED_STATES``) takes
+* the interrupted path: the CI observation in ``development.waiting_ci``,
+  or of the tests of the clean head in ``handoff.preparing``
+  (``watches_interrupted``), takes
   ``rerun_interrupted_ci``, which records the runs and the attempt each is
   at in ``ci_rerun`` of the record; the next pass of the controller
   requests the rerun itself, with a token minted for the one fork, and
@@ -60,9 +61,15 @@ import state
 from branches import DEV_REF, UPSTREAM_REF
 from common import FORK_ORG
 
-# The states whose CI observation reruns interrupted jobs
-# (``rerun_interrupted_ci``).
-INTERRUPTED_STATES = ("development.waiting_ci", "handoff.waiting_ci")
+
+def watches_interrupted(record: dict) -> bool:
+    """Whether the CI observation of ``record`` reruns interrupted jobs
+    (``rerun_interrupted_ci``): in `development.waiting_ci`, and in
+    `handoff.preparing` while the tests of the clean head are due."""
+    return engine.state_key(record) == "development.waiting_ci" \
+        or lifecycle.in_submission_step(record, lifecycle.STEP_TESTS)
+
+
 # The conclusions of a job that ``rerun-failed-jobs`` reruns.
 RERUN_CONCLUSIONS = ("failure", "cancelled", "timed_out")
 # The runs one request reruns at most.
@@ -259,7 +266,7 @@ def target_ref(record: dict, head: str) -> str:
 
 def expected_head(record: dict, evidence: dict) -> str | None:
     """The head the CI a rerun of ``record`` reruns is on:
-    the development head, or in ``handoff.waiting_ci`` the head whose CI is
+    the development head, or in ``handoff.preparing`` the head whose CI is
     CI on the clean head (``handoff.ci_head``, from the accepted submission rewrite
     in ``evidence``)."""
     if record.get("phase") == "handoff":
@@ -331,7 +338,7 @@ def rerun_interrupted(record: dict, evidence: dict, *, read_api: collect.Api,
     fork = record["fork"]
     head = rerun["head_sha"]
     runs = [{"run_id": r["run_id"], "from_attempt": r["from_attempt"]} for r in rerun["runs"]]
-    if engine.state_key(record) not in INTERRUPTED_STATES \
+    if not watches_interrupted(record) \
             or head != expected_head(record, evidence):
         return {"status": "stale", "runs": []}
     try:

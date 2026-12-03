@@ -79,10 +79,20 @@ def _waiting_for(state: dict, key: str, ci_evidence: dict | None) -> str:
     hold. Otherwise, and in a `running` state: the triggers of the rows that
     leave the state."""
     unmet = None
-    if lifecycle.LIFECYCLE[key].kind == "auto_wait":
-        ctx = engine.Context(state, key, _policy(), state.get("updated_at") or "",
-                             ci_evidence=ci_evidence)
-        for edge in lifecycle.state_edges(key):
+    ctx = engine.Context(state, key, _policy(), state.get("updated_at") or "",
+                         ci_evidence=ci_evidence)
+
+    def in_step(edge) -> bool:
+        # In `handoff.preparing` only the rows of the step that is due count.
+        # The row that returns a submission is of the steps after the rewrite.
+        guards = [g for g in (lifecycle.step_guard(edge.transition), lifecycle.REWRITE_ACCEPTED)
+                  if g in edge.transition.guard]
+        return all(engine.PREDICATES[g].check(ctx) is None for g in guards)
+
+    edges = [e for e in lifecycle.state_edges(key) if in_step(e)]
+    # A requested task is waited for like in a `running` state.
+    if lifecycle.LIFECYCLE[key].kind == "auto_wait" and not state.get("active_task"):
+        for edge in edges:
             t = edge.transition
             if t.trigger != lifecycle.Trigger.TICK or edge.verb in _RULE_VERBS:
                 continue
@@ -105,15 +115,24 @@ def _waiting_for(state: dict, key: str, ci_evidence: dict | None) -> str:
             if why is None:
                 return f"next: {edge.verb}" + (f", once {'; '.join(facts)}" if facts else "")
             unmet = unmet or why
-    triggers = [WAIT_LABELS[e.transition.trigger] for e in lifecycle.state_edges(key)
+    triggers = [WAIT_LABELS[e.transition.trigger] for e in edges
                 if e.transition.trigger in WAIT_LABELS and e.verb not in _RULE_VERBS]
     if triggers:
         return "waiting for " + " or ".join(dict.fromkeys(triggers))
     # A state only the controller leaves, by a call it makes itself.
     if any(e.transition.trigger == lifecycle.Trigger.TICK and e.verb not in _RULE_VERBS
-           for e in lifecycle.state_edges(key)) and not unmet:
+           for e in edges) and not unmet:
         return "waiting for the next pass of the controller"
     return f"waiting until {unmet}" if unmet else ""
+
+
+# The steps of `handoff.preparing`, in the words of the status page.
+SUBMISSION_STEP_LABELS = {
+    lifecycle.STEP_REWRITE: "the rewrite of the series",
+    lifecycle.STEP_UPSTREAM_BRANCH: "the upstream branch",
+    lifecycle.STEP_TESTS: "the tests on the clean head",
+    lifecycle.STEP_PACKAGE: "the submission comment",
+}
 
 
 def status_label(state: dict, ci_evidence: dict | None = None) -> str:
@@ -136,6 +155,13 @@ def status_label(state: dict, ci_evidence: dict | None = None) -> str:
         detail = "waiting for a human" + (f": {pending.replace('_', ' ')}" if pending else "")
     else:
         detail = _waiting_for(state, key, ci_evidence)
+        if key == lifecycle.SUBMISSION_PREPARING:
+            # One state for the whole automatic part of a submission: the
+            # step in progress is read from what the record holds.
+            step = lifecycle.submission_step(state)
+            number = lifecycle.SUBMISSION_STEP_ORDER.index(step) + 1
+            detail = (f"step {number} of {len(lifecycle.SUBMISSION_STEP_ORDER)}, "
+                      f"{SUBMISSION_STEP_LABELS[step]}" + (f": {detail}" if detail else ""))
     label = f"{phase} ({detail})" if detail else phase
     return f"Paused ({label})" if state.get("paused") else label
 
@@ -686,7 +712,7 @@ class Row:
         details = event.get("details") if isinstance(event.get("details"), dict) else {}
         self.kind = str(event.get("kind") or "")
         self.recorded_verb = str(details.get("verb") or self.kind)
-        self.verb = lifecycle.current_name(self.recorded_verb)
+        self.verb = lifecycle.current_verb(self.recorded_verb, source)
         cause = event.get("cause") if isinstance(event.get("cause"), dict) else {}
         self.cause_type = str(cause.get("type") or "")
         self.cause_id = cause.get("id")

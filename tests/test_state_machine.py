@@ -85,8 +85,15 @@ class TestLifecycleTable(unittest.TestCase):
         self.assertEqual(set(lc.RULES), {"park_contribution", "record_reminder",
                                          "record_late_effect", "record_source_unavailable",
                                          "withdraw_deleted_issue"})
+        # `handoff.preparing` reads the base only before its rewrite task is
+        # requested: it has a row of its own, guarded by that step.
         self.assertEqual(set(lc.rule_states("record_source_unavailable")),
-                         set(lc.BASE_BRANCH_WAITS))
+                         set(lc.BASE_BRANCH_WAITS) - {lc.SUBMISSION_PREPARING})
+        self.assertIn(lc.SUBMISSION_PREPARING, lc.BASE_BRANCH_WAITS)
+        own = lc.find_edge(lc.SUBMISSION_PREPARING, "record_source_unavailable")
+        rule = lc.RULES["record_source_unavailable"].transition
+        self.assertEqual((own.target, own.transition.guard, own.transition.charges),
+                         (lc.SUBMISSION_PREPARING, (lc.REWRITE_DUE, *rule.guard), rule.charges))
         self.assertEqual(set(lc.rule_states("record_late_effect")), set(lc.LIFECYCLE))
         self.assertEqual(
             set(lc.rule_states("record_reminder")),
@@ -284,7 +291,7 @@ class TestLifecycleTable(unittest.TestCase):
                          ("development.fix_needed", lc.Trigger.OBSERVATION, "bump", ()))
         due_review = due_review.transition
         repair = lc.find_edge(gate, "return_for_repair").transition
-        clean = "handoff.waiting_ci"
+        clean = lc.SUBMISSION_PREPARING
         clean_repair = lc.find_edge(clean, "return_for_repair").transition
         explain = lc.find_edge(gate, "record_explanation").transition
         revision = lc.find_edge("upstream_review.fix_needed", "request_review_revision").transition
@@ -416,9 +423,7 @@ class TestLifecycleTable(unittest.TestCase):
                 self.assertEqual(e.transition.effects.revision, "bump", (e.source, e.verb))
         self.assertEqual(lc.find_edge("queued.provisioning", "provision_fork").transition.effects.revision,
                          "keep")
-        for state, verb in (("handoff.waiting_human", "resume_upstream_branch"),
-                            ("handoff.waiting_human", "resume_submission_review"),
-                            ("handoff.waiting_human", "resume_submission_preparation"),
+        for state, verb in (("handoff.waiting_human", "resume_handoff"),
                             ("release_wait.waiting_human", "resume_release_observation")):
             self.assertEqual(lc.find_edge(state, verb).transition.effects.revision, "bump")
 
@@ -497,10 +502,13 @@ class TestLifecycleTable(unittest.TestCase):
         self.assertEqual(
             {e.verb: e.target for e in lc.state_edges("handoff.waiting_human")
              if e.transition.command == lc.RESUME},
-            {"resume_submission_review": "handoff.review_due",
-             "resume_ci": "handoff.waiting_ci",
-             "resume_upstream_branch": "handoff.building_upstream_branch",
-             "resume_submission_preparation": "handoff.preparing_submission"})
+            {"resume_handoff": lc.SUBMISSION_PREPARING})
+        # One resume, whatever the pending action: the step that is due
+        # follows from what the record holds.
+        resume = lc.find_edge("handoff.waiting_human", "resume_handoff").transition
+        self.assertFalse(set(resume.guard) & set(lc.PENDING_GUARDS))
+        self.assertTrue(all(lc._admits(resume, kind)
+                            for kind in lc.pending_kinds("handoff.waiting_human")))
         self.assertEqual(lc.pending_kinds("handoff.waiting_human"),
                          {"task_budget_exhausted", "task_failed",
                           "upstream_branch_failed", "upstream_branch_blocked", "ci_interrupted",
@@ -510,14 +518,14 @@ class TestLifecycleTable(unittest.TestCase):
                     "upstream_review.waiting_human"):
             resumes = [e for e in lc.state_edges(key)
                        if e.transition.command == lc.RESUME and not lc.is_rule_row(e)]
-            self.assertGreater(len(resumes), 1, key)
+            self.assertEqual(len(resumes) > 1, key != "handoff.waiting_human", key)
             for kind in lc.pending_kinds(key):
                 applies = [e.verb for e in resumes if lc._admits(e.transition, kind)]
                 self.assertEqual(len(applies), 1, (key, kind, applies))
 
     def test_starting_clean_head_ci_again_restarts_its_bounded_wait(self):
-        for state, verb in (("handoff.waiting_ci", "rerun_interrupted_ci"),
-                            ("handoff.waiting_human", "resume_ci")):
+        for state, verb in ((lc.SUBMISSION_PREPARING, "rerun_interrupted_ci"),
+                            ("handoff.waiting_human", "resume_handoff")):
             with self.subTest(verb=verb):
                 self.assertIn("clean_head_ci_since",
                               lc.find_edge(state, verb).transition.effects.sets)
@@ -526,8 +534,9 @@ class TestLifecycleTable(unittest.TestCase):
                             ("development.waiting_human", "resume_ci")):
             self.assertNotIn("clean_head_ci_since",
                              lc.find_edge(state, verb).transition.effects.sets)
-        self.assertEqual(lc.find_edge("handoff.waiting_ci", "rerun_interrupted_ci")
-                         .transition.charges, ("interrupted_reruns",))
+        rerun = lc.find_edge(lc.SUBMISSION_PREPARING, "rerun_interrupted_ci").transition
+        self.assertEqual((rerun.charges, lc.step_guard(rerun)),
+                         (("interrupted_reruns",), lc.CLEAN_HEAD_TESTS_DUE))
 
     def test_resume_after_exhaustion_restarts_the_named_counter(self):
         cases = (("planning.idle", "exhaust_task_total", "resume_planning", {"task_total"}),
@@ -543,16 +552,16 @@ class TestLifecycleTable(unittest.TestCase):
                   "resume_development", {"task_recovery", "task_total"}),
                  ("development.waiting_ci", "exhaust_interrupted_reruns", "resume_ci",
                   {"interrupted_reruns"}),
-                 ("handoff.waiting_ci", "exhaust_interrupted_reruns", "resume_ci",
+                 (lc.SUBMISSION_PREPARING, "exhaust_interrupted_reruns", "resume_handoff",
                   {"interrupted_reruns"}),
-                 ("handoff.building_upstream_branch", "exhaust_upstream_branch_retries",
-                  "resume_upstream_branch", {"github_calls"}),
-                 ("handoff.review_due", "exhaust_task_total", "resume_submission_review",
+                 (lc.SUBMISSION_PREPARING, "exhaust_upstream_branch_retries",
+                  "resume_handoff", {"github_calls"}),
+                 (lc.SUBMISSION_PREPARING, "exhaust_task_total", "resume_handoff",
                   {"task_total"}),
-                 ("handoff.agent_running", "exhaust_recovery", "resume_submission_review",
+                 (lc.SUBMISSION_PREPARING, "exhaust_recovery", "resume_handoff",
                   {"task_recovery", "task_total"}),
-                 ("handoff.preparing_submission", "exhaust_comment_retries",
-                  "resume_submission_preparation", {"github_calls"}),
+                 (lc.SUBMISSION_PREPARING, "exhaust_comment_retries",
+                  "resume_handoff", {"github_calls"}),
                  ("development.fix_needed", "exhaust_development_pr_launches",
                   "resume_development", {"github_calls"}),
                  ("upstream_review.fix_needed", "exhaust_repair_attempts", "resume_upstream_revision",
@@ -598,10 +607,7 @@ class TestLifecycleTable(unittest.TestCase):
             ("queued.waiting_human", "resume_provisioning"),
             ("development.waiting_human", "resume_ci"),
             ("development.waiting_human", "resume_development"),
-            ("handoff.waiting_human", "resume_submission_review"),
-            ("handoff.waiting_human", "resume_upstream_branch"),
-            ("handoff.waiting_human", "resume_ci"),
-            ("handoff.waiting_human", "resume_submission_preparation"),
+            ("handoff.waiting_human", "resume_handoff"),
             ("upstream_review.waiting_human", "resume_upstream_revision"),
         ("upstream_review.waiting_human", "resume_renamed_base"),
         *((wait, "resume_upstream_read") for wait in lc.UPSTREAM_READ_RESUMES)})
@@ -679,8 +685,9 @@ class TestLifecycleTable(unittest.TestCase):
         self.assertEqual(budget.policy_key, lc.INFRASTRUCTURE_KEY)
         self.assertTrue(budget.infrastructure)
         self.assertIn("head", budget.counter)
-        for phase in ("development", "handoff"):
-            ci, wait = f"{phase}.waiting_ci", f"{phase}.waiting_human"
+        for ci, wait, verb in (
+                ("development.waiting_ci", "development.waiting_human", "resume_ci"),
+                (lc.SUBMISSION_PREPARING, "handoff.waiting_human", "resume_handoff")):
             self.assertEqual(lc.find_edge(ci, "rerun_interrupted_ci").transition.charges,
                              ("interrupted_reruns",))
             exhausted = lc.find_edge(ci, "exhaust_interrupted_reruns")
@@ -688,7 +695,7 @@ class TestLifecycleTable(unittest.TestCase):
             self.assertIn("pending_human_action=ci_interrupted", exhausted.transition.effects.sets)
             self.assertIn("pending_human_action.counter=interrupted_reruns",
                           exhausted.transition.effects.sets)
-            resume = lc.find_edge(wait, "resume_ci")
+            resume = lc.find_edge(wait, verb)
             self.assertEqual(resume.target, ci)
             self.assertIn("interrupted_reruns", resume.transition.effects.restarts)
             self.assertTrue(lc._admits(resume.transition, "ci_interrupted"))
@@ -740,9 +747,13 @@ class TestLifecycleTable(unittest.TestCase):
                              {("development.agent_running", "exhaust_development_pr_launches"),
                               ("development.fix_needed", "exhaust_development_pr_launches"),
                               ("development.waiting_ci", "exhaust_development_pr_launches"),
-                              ("handoff.building_upstream_branch",
-                               "exhaust_upstream_branch_retries"),
-                              ("handoff.preparing_submission", "exhaust_comment_retries")})
+                              (lc.SUBMISSION_PREPARING, "exhaust_upstream_branch_retries"),
+                              (lc.SUBMISSION_PREPARING, "exhaust_comment_retries")})
+        # The two exhaustions of the submission are of different steps.
+        self.assertEqual(
+            [lc.step_guard(lc.find_edge(lc.SUBMISSION_PREPARING, verb).transition)
+             for verb in ("exhaust_upstream_branch_retries", "exhaust_comment_retries")],
+            [lc.UPSTREAM_BRANCH_DUE, lc.PACKAGE_DUE])
 
     def test_budget_table(self):
         infrastructure = "retries.infrastructure_per_head_failure"
@@ -914,11 +925,11 @@ class TestConsistencyCheckViolations(unittest.TestCase):
                     self.assertNotIn("record_head_change", {v for v, _ in state.transitions})
 
     def test_resume_without_bump_and_bump_without_reason(self):
-        edge = lc.find_edge("handoff.waiting_human", "resume_submission_preparation")
+        edge = lc.find_edge("handoff.waiting_human", "resume_handoff")
         self.assertReports(
-            self.with_row("handoff.waiting_human", "resume_submission_preparation",
+            self.with_row("handoff.waiting_human", "resume_handoff",
                           effects=dataclasses.replace(edge.transition.effects, revision="keep")),
-            "resume_submission_preparation--> handoff.preparing_submission: the revision rule "
+            "resume_handoff--> handoff.preparing: the revision rule "
             "requires a revision bump")
         edge = lc.find_edge("queued.provisioning", "provision_fork")
         self.assertReports(
@@ -980,22 +991,38 @@ class TestConsistencyCheckViolations(unittest.TestCase):
         self.assertIs(lc.find_edge("handoff.waiting_upstream_pr", "record_reminder").transition, rule)
 
     def test_resumes_of_a_wait_that_overlap_or_leave_a_gap(self):
-        edge = lc.find_edge("handoff.waiting_human", "resume_ci")
-        guard = tuple(lc.pending_is("upstream_branch_failed") if g in lc.PENDING_GUARDS else g
+        # The wait of the handoff has one resume, which no pending action
+        # selects: the waits with several are those of the other phases.
+        edge = lc.find_edge("upstream_review.waiting_human", "resume_upstream_review")
+        guard = tuple(lc.pending_is("task_failed") if g in lc.PENDING_GUARDS else g
                       for g in edge.transition.guard)
         self.assertReports(
-            self.with_row("handoff.waiting_human", "resume_ci", guard=guard),
-            "handoff.waiting_human: several resumes apply when pending_human_action is "
-            "upstream_branch_failed",
-            "handoff.waiting_human: not exactly one resume applies when pending_human_action is "
-            "ci_interrupted")
+            self.with_row("upstream_review.waiting_human", "resume_upstream_review", guard=guard),
+            "upstream_review.waiting_human: several resumes apply when pending_human_action is "
+            "task_failed",
+            "upstream_review.waiting_human: not exactly one resume applies when "
+            "pending_human_action is answer_reviewer")
+        count = len([e for e in lc.state_edges("development.waiting_human")
+                     if e.transition.command == lc.RESUME and not lc.is_rule_row(e)])
+        self.assertEqual(count, 2)
         self.assertReports(
-            self.with_row("handoff.waiting_human", "resume_ci", guard=(lc.EXACT_REVISION,)),
-            "one of 4 resumes of the wait, so exactly one pending-action guard is required")
+            self.with_row("development.waiting_human", "resume_ci",
+                          guard=tuple(g for g in lc.find_edge(
+                              "development.waiting_human", "resume_ci").transition.guard
+                              if g not in lc.PENDING_GUARDS)),
+            f"one of {count} resumes of the wait, so exactly one pending-action guard is required")
+        # A second resume of the handoff wait must be told from the first.
         self.assertReports(
-            self.with_row("handoff.building_upstream_branch", "exhaust_upstream_branch_retries",
+            self.with_row("handoff.waiting_human", "resume_ci", lc.SUBMISSION_PREPARING,
+                          trigger=lc.Trigger.COMMAND, command=lc.RESUME,
+                          guard=(lc.EXACT_REVISION,),
+                          effects=lc.find_edge("handoff.waiting_human",
+                                               "resume_handoff").transition.effects),
+            "resumes of the wait, so exactly one pending-action guard is required")
+        self.assertReports(
+            self.with_row("development.waiting_ci", "exhaust_interrupted_reruns",
                           effects=lc.Effects(sets=("pending_human_action",))),
-            "handoff.waiting_human: entered without naming the pending action")
+            "development.waiting_human: entered without naming the pending action")
         edge = lc.find_edge("upstream_review.waiting_human", "resume_upstream_review")
         guard = tuple(lc.pending_is("pr_closed_unmerged") if g in lc.PENDING_GUARDS else g
                       for g in edge.transition.guard)
@@ -1031,19 +1058,28 @@ class TestConsistencyCheckViolations(unittest.TestCase):
                                                       restarts=("task_total",))),
             "upstream_review.waiting_human --resume_upstream_revision--> "
             "upstream_review.fix_needed: does not start 'no_progress' again")
-        edge = lc.find_edge("handoff.waiting_human", "resume_ci")
+        edge = lc.find_edge("handoff.waiting_human", "resume_handoff")
         self.assertReports(
-            self.with_row("handoff.waiting_human", "resume_ci",
-                          effects=dataclasses.replace(edge.transition.effects, restarts=())),
-            "handoff.waiting_human --resume_ci--> handoff.waiting_ci: does not start "
+            self.with_row("handoff.waiting_human", "resume_handoff",
+                          effects=dataclasses.replace(edge.transition.effects, restarts=tuple(
+                              r for r in edge.transition.effects.restarts
+                              if r != "interrupted_reruns"))),
+            "handoff.waiting_human --resume_handoff--> handoff.preparing: does not start "
             "'interrupted_reruns' again")
+        edge = lc.find_edge("development.waiting_human", "resume_ci")
         self.assertReports(
-            self.with_row("handoff.waiting_human", "resume_ci",
+            self.with_row("development.waiting_human", "resume_ci",
                           effects=dataclasses.replace(edge.transition.effects,
                                                       restarts=("interrupted_reruns", "task_total"))),
             "starts 'task_total' again, but no exhaustion of it names its counter")
+        edge = lc.find_edge("handoff.waiting_human", "resume_handoff")
         self.assertReports(
-            self.with_row("handoff.building_upstream_branch", "exhaust_upstream_branch_retries",
+            self.with_row("handoff.waiting_human", "resume_handoff",
+                          effects=dataclasses.replace(edge.transition.effects, restarts=(
+                              *edge.transition.effects.restarts, "planning_attempts"))),
+            "starts 'planning_attempts' again, but no exhaustion of it names its counter")
+        self.assertReports(
+            self.with_row(lc.SUBMISSION_PREPARING, "exhaust_upstream_branch_retries",
                           effects=lc.Effects(sets=("pending_human_action=upstream_branch_failed",))),
             "exhaustion that leads to a human wait without pending_human_action.counter")
         edge = lc.find_edge("development.agent_running", "exhaust_recovery")

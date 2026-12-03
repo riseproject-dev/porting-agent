@@ -426,52 +426,78 @@ class TestReviewWork(unittest.TestCase):
         self.assertEqual(commit_rules.from_plan(data)["title_max_length"], 72)
 
     def test_the_table_rows_of_the_rewrite(self):
-        accept = lc.find_edge("handoff.agent_running", "accept_submission_rewrite")
-        reject = lc.find_edge("handoff.agent_running", "reject_submission_rewrite")
-        self.assertEqual((accept.target, reject.target),
-                         ("handoff.building_upstream_branch", "development.fix_needed"))
+        state = lc.SUBMISSION_PREPARING
+        accept = lc.find_edge(state, "accept_submission_rewrite")
+        reject = lc.find_edge(state, "reject_submission_rewrite")
+        # An accepted rewrite keeps the state: the build of the upstream
+        # branch is the step that is due once `submission_rewrite_id` is set.
+        self.assertEqual((accept.target, reject.target), (state, "development.fix_needed"))
+        for row in (accept, reject):
+            self.assertEqual(lc.step_guard(row.transition), lc.REWRITE_REQUESTED)
+        self.assertEqual(lc.step_guard(lc.find_edge(state, "confirm_clean_head").transition),
+                         lc.UPSTREAM_BRANCH_DUE)
         # The review is part of the task: no revision bump on a pass.
         self.assertEqual(accept.transition.effects.revision, "keep")
         self.assertIn("submission_rewrite_id", accept.transition.effects.sets)
         self.assertIn("pending_feedback_evidence_ids", reject.transition.effects.sets)
         self.assertEqual(reject.transition.effects.revision, "bump")
-        state = "handoff.agent_running"
         self.assertEqual(lc.find_edge(state, "allocate_task_retry").target, state)
         self.assertEqual(lc.find_edge(state, "exhaust_recovery").target, "handoff.waiting_human")
-        # An expired rewrite leads back to a fresh rewrite.
-        self.assertEqual(lc.find_edge("handoff.building_upstream_branch",
-                                      "expire_submission_rewrite").target, "handoff.review_due")
+        # An expired rewrite leads back to a fresh rewrite: the row of the
+        # build clears the accepted rewrite, so the rewrite is due again.
+        expire = lc.find_edge(state, "expire_submission_rewrite")
+        self.assertEqual((expire.target, lc.step_guard(expire.transition)),
+                         (state, lc.UPSTREAM_BRANCH_DUE))
+        self.assertIn("submission_rewrite_id", expire.transition.effects.clears)
+        record = {"phase": "handoff", "activity": "preparing", "submission_rewrite_id": None,
+                  "clean_head_sha": None, "clean_head_ci_evidence_id": None}
+        self.assertEqual(lc.submission_step(record), lc.STEP_REWRITE)
+        self.assertEqual(lc.submission_step(dict(record, submission_rewrite_id="rewrite-1")),
+                         lc.STEP_UPSTREAM_BRANCH)
         self.assertNotIn("handoff.reviewing", lc.LIFECYCLE)
         self.assertNotIn("handoff.review_pending", lc.LIFECYCLE)
         # No row of the rewrite posts or builds anything; only the build of
         # `riscv64` writes the fork in handoff.
         self.assertEqual([k for k, s in lc.LIFECYCLE.items()
                           if lc.state_phase(k) == "handoff" and s.writes],
-                         ["handoff.building_upstream_branch"])
+                         [lc.SUBMISSION_PREPARING])
 
     def test_the_check_finds_a_rewrite_that_skips_the_build(self):
+        import dataclasses
         from unittest import mock
-        broken = copy.deepcopy(lc.LIFECYCLE["handoff.agent_running"])
+        state = lc.SUBMISSION_PREPARING
+        broken = copy.deepcopy(lc.LIFECYCLE[state])
         transitions = dict(broken.transitions)
-        accept = transitions.pop(("accept_submission_rewrite", "handoff.building_upstream_branch"))
-        transitions[("accept_submission_rewrite", "handoff.waiting_ci")] = accept
+        # The build is taken while the rewrite is still due, and the package
+        # is posted without the tests of the clean head.
+        build = transitions[("confirm_clean_head", lc.SELF)]
+        transitions[("confirm_clean_head", lc.SELF)] = dataclasses.replace(
+            build, guard=tuple(lc.REWRITE_DUE if g == lc.UPSTREAM_BRANCH_DUE else g
+                               for g in build.guard))
+        package = transitions[("confirm_submission_package", "handoff.waiting_upstream_pr")]
+        transitions[("confirm_submission_package", "handoff.waiting_upstream_pr")] = \
+            dataclasses.replace(package, guard=tuple(g for g in package.guard
+                                                     if g != lc.PACKAGE_DUE))
         reject = transitions.pop(("reject_submission_rewrite", "development.fix_needed"))
         transitions[("reject_submission_rewrite", "development.fix_needed")] = lc.Transition(
             reject.trigger, None, reject.guard,
             lc.Effects(revision="bump", task="clear", clears=reject.effects.clears))
         broken = lc.State(broken.kind, broken.launches, broken.writes, broken.description,
-                          transitions)
-        with mock.patch.dict(lc.LIFECYCLE, {"handoff.agent_running": broken}):
+                          transitions, broken.requires)
+        with mock.patch.dict(lc.LIFECYCLE, {state: broken}):
             problems = lc.check_table()
-        self.assertTrue(any("reachable from handoff.awaiting_submission without "
-                            "handoff.building_upstream_branch" in p for p in problems), problems)
+        self.assertIn("submission: confirm_clean_head is not guarded by the step upstream_branch",
+                      problems)
+        self.assertIn("submission: confirm_submission_package is not guarded by the step package",
+                      problems)
         self.assertTrue(any("returns to development.fix_needed with its reasons" in p
                             for p in problems), problems)
-        writer = copy.deepcopy(lc.LIFECYCLE["handoff.waiting_ci"])
+        other = "handoff.waiting_upstream_pr"
+        writer = copy.deepcopy(lc.LIFECYCLE[other])
         writer = lc.State(writer.kind, writer.launches, True, writer.description,
-                          dict(writer.transitions))
-        with mock.patch.dict(lc.LIFECYCLE, {"handoff.waiting_ci": writer}):
-            self.assertTrue(any("not only handoff.building_upstream_branch" in p
+                          dict(writer.transitions), writer.requires)
+        with mock.patch.dict(lc.LIFECYCLE, {other: writer}):
+            self.assertTrue(any(f"not only {state}" in p
                                 for p in lc.check_table()))
 
 

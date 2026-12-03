@@ -147,9 +147,9 @@ def table_message(event: dict, record: dict) -> str | None:
     details = event.get("details") or {}
     # An event written before the plan rename names the historic verb and
     # states (``lifecycle.HISTORIC_NAMES``).
-    verb = lifecycle.current_name(details.get("verb") or event["kind"])
     source = lifecycle.current_name(details.get("from_state"))
     target = lifecycle.current_name(details.get("to_state"))
+    verb = lifecycle.current_verb(details.get("verb") or event["kind"], source)
     if source not in lifecycle.LIFECYCLE or target not in lifecycle.LIFECYCLE:
         return None
     t = _transition(verb, source)
@@ -1060,7 +1060,7 @@ def _entry(event: dict, record: dict) -> tuple[str, str, list[str], str | None]:
                 bullets, None)
     transition = None
     if source in lifecycle.LIFECYCLE and target in lifecycle.LIFECYCLE and not reminder:
-        transition = _transition(lifecycle.current_name(details.get("verb") or event["kind"]), source)
+        transition = _transition(lifecycle.current_verb(details.get("verb") or event["kind"], source), source)
     pending = details.get("pending_human_action") if reminder else (
         _pending(kind, transition, target, record) if transition else None)
     if isinstance(pending, dict):

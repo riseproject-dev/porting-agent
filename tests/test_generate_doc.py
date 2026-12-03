@@ -150,9 +150,47 @@ class TestGenerateUpstreamingDoc(unittest.TestCase):
                 self.assertTrue(label.startswith(generate_doc.PHASE_LABELS[phase]))
                 if spec.kind in lifecycle.REMINDER_KINDS:
                     self.assertIn("waiting for a human", label)
+                elif key == lifecycle.SUBMISSION_PREPARING:
+                    self.assertRegex(label, r"\(step [1-4] of 4, [a-z ]+: "
+                                            r"(next: [a-z_]+.*|waiting (for|until) .+)\)$")
                 elif spec.kind in ("running", "auto_wait"):
                     self.assertRegex(label, r"\((next: [a-z_]+.*|waiting (for|until) .+)\)$")
                 self.assertNotIn("capacity wait", label)
+
+    def test_the_preparation_of_a_submission_names_its_step(self):
+        """`handoff.preparing` is one state for the whole automatic part of a
+        submission: the step is read from what the record holds."""
+        from tests.helpers import contribution
+        rec = contribution(phase="handoff", activity="preparing")
+        task = {"task": "submission_rewrite", "worker_run_id": "77"}
+        held = {}
+        labels = {}
+        for step, (name, value) in zip(lifecycle.SUBMISSION_STEP_ORDER, (
+                (None, None), *zip(lifecycle.SUBMISSION_PROGRESS,
+                                   ("rewrite-1", "b" * 40, "ci-1-2-1")))):
+            if name:
+                held[name] = value
+            self.assertEqual(lifecycle.submission_step(dict(rec, **held)), step)
+            labels[step] = generate_doc.status_label(dict(rec, **held))
+        self.assertEqual(labels, {
+            "rewrite": "Ready for upstream (step 1 of 4, the rewrite of the series: "
+                       "next: request_submission_rewrite, once worker slot free)",
+            "upstream_branch": "Ready for upstream (step 2 of 4, the upstream branch: "
+                               + labels["upstream_branch"].partition(": ")[2],
+            "tests": "Ready for upstream (step 3 of 4, the tests on the clean head: "
+                     + labels["tests"].partition(": ")[2],
+            "package": "Ready for upstream (step 4 of 4, the submission comment: "
+                       + labels["package"].partition(": ")[2]})
+        for step in ("upstream_branch", "tests", "package"):
+            self.assertRegex(labels[step], r": (next: [a-z_]+.*|waiting (for|until) .+)\)$")
+        # A requested rewrite task is shown as running, like any other task.
+        running = generate_doc.status_label(dict(rec, active_task=task))
+        self.assertEqual(running, "Ready for upstream (step 1 of 4, the rewrite of the series: "
+                                  "waiting for the Result of a requested task)")
+        self.assertEqual(labels["tests"], "Ready for upstream (step 3 of 4, the tests on the "
+                                          "clean head: waiting for observation)")
+        self.assertEqual(generate_doc.status_label(dict(rec, paused=True, **held)),
+                         f"Paused ({labels['package']})")
 
     def test_task_that_is_due_names_the_guard_it_waits_on(self):
         from tests.helpers import contribution

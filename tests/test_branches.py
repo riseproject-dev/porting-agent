@@ -70,8 +70,15 @@ class TestConsumers(unittest.TestCase):
 
     def test_the_observation_and_the_ci_rerun_read_the_two_branches(self):
         self.assertEqual(observe_ci.watched_ref(record()), "riscv64-dev")
-        self.assertEqual(observe_ci.watched_ref(record("handoff", activity="waiting_ci")), "riscv64")
-        handoff_rec = record("handoff", activity="waiting_ci", clean_head_sha=SHA_B)
+        handoff_rec = record("handoff", activity="preparing", submission_rewrite_id="rewrite-1",
+                             clean_head_sha=SHA_B)
+        self.assertEqual(lifecycle.submission_step(handoff_rec), lifecycle.STEP_TESTS)
+        self.assertEqual(observe_ci.watched_ref(handoff_rec), "riscv64")
+        # Before the clean head exists and once its tests passed, nothing of
+        # `riscv64` is observed for the record.
+        for other in (record("handoff", activity="preparing"),
+                      dict(handoff_rec, clean_head_ci_evidence_id="ci-1-2-1")):
+            self.assertEqual(observe_ci.watched_ref(other), "riscv64-dev")
         self.assertEqual(ci_rerun.target_ref(handoff_rec, SHA_B), "riscv64")
         self.assertEqual(ci_rerun.target_ref(record(), SHA_A), "riscv64-dev")
         # The rerun of interrupted CI is fenced by the head of the branch its

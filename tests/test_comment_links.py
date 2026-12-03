@@ -145,7 +145,7 @@ class TestLinks(unittest.TestCase):
         self.check("dev pr", body)
         self.assertIn("[issue #", body)
         from tests import test_handoff as th
-        world = th.through("handoff.preparing_submission")
+        world = th.through(th.PACKAGE_STATE)
         rec = world.record
         with world.patched():
             inputs = handoff.package_inputs(world.evidence, rec, world.gh)

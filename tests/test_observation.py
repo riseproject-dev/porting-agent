@@ -1869,7 +1869,7 @@ class TestBaseBranchUnavailable(unittest.TestCase):
         cases = (("queued.waiting_human", "resume_provisioning", "queued.idle",
                   {"fork": None}),
                  ("development.waiting_human", "resume_development", "development.fix_needed", {}),
-                 ("handoff.waiting_human", "resume_submission_review", "handoff.review_due", {}),
+                 ("handoff.waiting_human", "resume_handoff", "handoff.preparing", {}),
                  ("upstream_review.waiting_human", "resume_upstream_revision",
                   "upstream_review.fix_needed", {"upstream_pr": dict(self.PR, base_ref="main")}))
         for state, verb, target, over in cases:
@@ -2131,7 +2131,7 @@ class TestBaseBranchUnavailable(unittest.TestCase):
         self.assertEqual(final["upstream"]["base_ref"], "master")
 
     def test_the_handoff_wait_with_a_recorded_pr_offers_no_restart(self):
-        rec = contribution(phase="handoff", activity="review_due",
+        rec = contribution(phase="handoff", activity="preparing",
                            upstream_pr=dict(self.PR, base_ref="main"))
         res = self.tick(rec, dict(self.MISSING))
         final = self.final(res, rec)
@@ -2193,7 +2193,7 @@ class TestBaseBranchUnavailable(unittest.TestCase):
         cases = (("planning.waiting_human", "planning.idle", {}),
                  ("queued.waiting_human", "queued.idle", {"fork": None}),
                  ("development.waiting_human", "development.fix_needed", {}),
-                 ("handoff.waiting_human", "handoff.review_due", {}),
+                 ("handoff.waiting_human", "handoff.preparing", {}),
                  ("upstream_review.waiting_human", "upstream_review.fix_needed",
                   {"upstream_pr": dict(self.PR, base_ref="main")}))
         for state, target, over in cases:
@@ -2618,7 +2618,7 @@ class TestBaseBranchUnavailable(unittest.TestCase):
                     spent, source_unavailable_repository=12))), self.REPOSITORY),
                 (self.queued(), self.MOVED),
                 (self.reviewing(), self.RENAMED),
-                (contribution(phase="handoff", activity="review_due",
+                (contribution(phase="handoff", activity="preparing",
                               upstream_pr=dict(self.PR, base_ref="main")), self.MISSING)):
             collect_entries(self.tick(rec, dict(snapshot)), rec)
         for kind, counter in (("base_branch_unavailable", None),

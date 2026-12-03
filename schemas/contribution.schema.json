@@ -145,9 +145,7 @@
         "waiting_ci",
         "fix_needed",
         "awaiting_submission",
-        "review_due",
-        "building_upstream_branch",
-        "preparing_submission",
+        "preparing",
         "waiting_upstream_pr"
       ]
     },
@@ -1276,6 +1274,18 @@
         "null"
       ],
       "pattern": "^[0-9a-f]{40}$"
+    },
+    "clean_head_ci_evidence_id": {
+      "description": "The CI evidence that passed on the clean head of the upstream branch: recorded once the tests of the clean head passed, which makes the submission package due.",
+      "anyOf": [
+        {
+          "type": "string",
+          "pattern": "^[A-Za-z0-9][A-Za-z0-9._/-]{0,127}$"
+        },
+        {
+          "type": "null"
+        }
+      ]
     },
     "clean_head_ci_dispatch": {
       "description": "What the controller did to start CI on the clean head of the upstream branch when it wrote the branch: whether a workflow was dispatched, why or why not, and the run read back.",

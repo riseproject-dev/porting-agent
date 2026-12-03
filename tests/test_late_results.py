@@ -506,7 +506,20 @@ class TestNoReachableRecordStopsTheTick(unittest.TestCase):
                 record.update(parked_reason="x", previous_phase="development")
             if schemas.errors("contribution", record) or engine.state_problem(record):
                 continue                    # not a record the controller admits
-            yield f"{state}|{flag}|work={work}", record
+            if state != lifecycle.SUBMISSION_PREPARING:
+                yield f"{state}|{flag}|work={work}", record
+                continue
+            # One state for four steps: the record of each of them.
+            held = {}
+            for step, (name, value) in zip(lifecycle.SUBMISSION_STEP_ORDER, (
+                    (None, None), *zip(lifecycle.SUBMISSION_PROGRESS,
+                                       ("rewrite-1", SHA_B, "ci-1-2-1")))):
+                if name:
+                    held[name] = value
+                at_step = dict(copy.deepcopy(record), **held)
+                self.assertEqual(lifecycle.submission_step(at_step), step)
+                self.assertEqual(schemas.errors("contribution", at_step), [])
+                yield f"{state}:{step}|{flag}|work={work}", at_step
 
     def test_every_result_and_observation(self):
         observations = list(itertools.product(("passed", "failed", "pending"), (SHA_A, SHA_B),

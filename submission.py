@@ -4,7 +4,7 @@
 
 At `/upstreaming submit-upstream` one uncredentialed task runs:
 
-* ``submission_rewrite`` (``handoff.agent_running``) reshapes the non-debug
+* ``submission_rewrite`` (the first step of ``handoff.preparing``) reshapes the non-debug
   commits of the approved `riscv64-dev` series after the project's commit
   conventions and writes the upstream pull request title and description
   after its pull request template and contributing instructions, then
