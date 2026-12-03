@@ -17,7 +17,8 @@
         "allowedActors": [
           {"type": "RepositoryRole", "role": "write"},
           {"type": "RepositoryRole", "role": "maintain"},
-          {"type": "RepositoryRole", "role": "admin"}
+          {"type": "RepositoryRole", "role": "admin"},
+          {"type": "App", "slug": "riseproject-dev"}
         ]
       }
     ]

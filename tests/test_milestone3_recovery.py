@@ -299,7 +299,8 @@ class TestDocsPreviews(unittest.TestCase):
         self.assertEqual(set(policy["allowedEvents"]), set(self.website[True]))
         self.assertEqual(policy["allowedActors"],
                          [{"type": "RepositoryRole", "role": role}
-                          for role in ("write", "maintain", "admin")])
+                          for role in ("write", "maintain", "admin")]
+                         + [{"type": "App", "slug": settings["appInstallations"]["control"]["slug"]}])
 
     def test_pull_request_code_is_never_checked_out_or_executed(self):
         checkouts = [s for s in self.steps() if s.get("uses", "").startswith("actions/checkout@")]
