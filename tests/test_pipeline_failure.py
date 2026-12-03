@@ -323,6 +323,47 @@ def agent_failed():
     return run, jobs
 
 
+def agent_ended():
+    """The live run with every step of its agent job passed: the agent ended
+    by itself and the run failed later."""
+    run, jobs = live()
+    jobs = copy.deepcopy(jobs)
+    agent = next(j for j in jobs if j["name"] == "agent")
+    agent["conclusion"] = "success"
+    for step in agent["steps"]:
+        step["conclusion"] = "success"
+    return run, jobs
+
+
+NO_RESULT = {"items": [{
+    "type": "report_incomplete", "reason": "missing_terminal_safe_output",
+    "details": "Failure classification: missing_terminal_safe_output"}], "errors": []}
+CREDIT = '400 {"type":"error","error":{"type":"invalid_request_error","message":"Your credit ' \
+         'balance is too low to access the API."},"request_id":"req_1"}'
+
+
+def session_error(text):
+    return {"type": "session.error", "message": {"role": "assistant", "content": []},
+            "data": {"error": text, "model": "m"}}
+
+
+# A session that ran a tool, was refused a request and was closed by the harness.
+CUT = [{"type": "session.start"}, {"type": "tool.execution_complete", "data": {"error": CREDIT}},
+       session_error(CREDIT), {"type": "session.idle", "aborted": False},
+       {"type": "session.result", "data": {"numTurns": 17, "errors": [CREDIT]}},
+       {"type": "agent.execution", "data": {"exitCode": 0}}]
+
+
+def session_zip(events) -> bytes:
+    """The artifact of a run that holds ``events`` as its session log."""
+    data = io.BytesIO()
+    with zipfile.ZipFile(data, "w") as archive:
+        archive.writestr(pipeline_failure.SESSION_FILE,
+                         "".join(json.dumps(e) + "\n" for e in events))
+        archive.writestr("sandbox/agent/logs/" + pipeline_failure.SESSION_FILE, "{}\n")
+    return data.getvalue()
+
+
 class TestRunRead(unittest.TestCase):
     def test_the_live_run_is_read_from_its_run_and_its_jobs(self):
         run, jobs = live()
@@ -386,6 +427,96 @@ class TestRunRead(unittest.TestCase):
         api.get_bytes.side_effect = collect.CollectError("down", status=502)
         with self.assertRaises(collect.CollectError):
             collect.agent_run_failure(api, "45397386038")
+
+    def test_a_session_the_provider_ended_is_the_pipelines(self):
+        """The agent ran turns, the provider refused a request and the run
+        ended without a Result: the refusal is the last event of the agent
+        in the session log of the run, read from its artifact."""
+        run, jobs = agent_ended()
+        api = mock.Mock()
+        api.get.return_value = run
+        listed = [{"id": 9, "name": pipeline_failure.OUTPUT_ARTIFACT, "expired": False},
+                  {"id": 8, "name": "agent", "expired": False, "size_in_bytes": 4096}]
+        api.paginate.side_effect = lambda path, **_: listed if "/artifacts" in path else jobs
+        zips = {"9": output_zip(NO_RESULT), "8": session_zip(CUT)}
+        api.get_bytes.side_effect = lambda path, **_: zips[path.split("/")[-2]]
+        found = collect.agent_run_failure(api, "45397386038")
+        self.assertEqual(found, {"pipeline": True, "job": "agent",
+                                 "step": pipeline_failure.PROVIDER_CUT_STEP,
+                                 "head_sha": run["head_sha"], "ended_at": run["updated_at"]})
+        # A streamed refusal carries no HTTP status before its envelope.
+        zips["8"] = session_zip(CUT[:-4] + [session_error(CREDIT[4:])] + CUT[-3:])
+        self.assertIsNotNone(collect.agent_run_failure(api, "45397386038"))
+        # The same holds for a run whose agent step failed after its turns.
+        failed = agent_failed()[1]
+        api.paginate.side_effect = lambda path, **_: listed if "/artifacts" in path else failed
+        zips["8"] = session_zip(CUT)
+        self.assertEqual(collect.agent_run_failure(api, "45397386038")["step"],
+                         pipeline_failure.PROVIDER_CUT_STEP)
+        api.paginate.side_effect = lambda path, **_: listed if "/artifacts" in path else jobs
+        # A session that went on after an error, one that ended on an event
+        # of the agent, an error about the request, and an unreadable log
+        # are the task's.
+        went_on = CUT[:-3] + [{"type": "assistant.message", "data": {}}] + CUT[-3:]
+        about_request = '400 {"type":"error","error":{"type":"invalid_request_error",' \
+                        '"message":"prompt is too long"}}'
+        for events in (went_on, CUT[:-4] + CUT[-3:],
+                       CUT[:-4] + [session_error(about_request)] + CUT[-3:],
+                       CUT[:-4] + [session_error("the stream ended")] + CUT[-3:], []):
+            zips["8"] = session_zip(events)
+            self.assertIsNone(collect.agent_run_failure(api, "45397386038"), events)
+        zips["8"] = b"not a zip"
+        self.assertIsNone(collect.agent_run_failure(api, "45397386038"))
+        # An overloaded provider is the provider's.
+        zips["8"] = session_zip(CUT[:-4] + [session_error(
+            '529 {"type":"error","error":{"type":"overloaded_error","message":"Overloaded"}}')]
+            + CUT[-3:])
+        self.assertIsNotNone(collect.agent_run_failure(api, "45397386038"))
+        # An agent that emitted anything, or reported for itself, is the task's.
+        zips["8"] = session_zip(CUT)
+        for output in ({"items": []}, REFUSED,
+                       {"items": NO_RESULT["items"] + [{"type": "noop"}]}):
+            zips["9"] = output_zip(output)
+            self.assertIsNone(collect.agent_run_failure(api, "45397386038"), output)
+        zips["9"] = output_zip(NO_RESULT)
+        # A session artifact that is absent, too large or of an unknown size
+        # is not read.
+        calls = api.get_bytes.call_count
+        for agent in ([], [dict(listed[1], expired=True)],
+                      [{"id": 8, "name": "agent"}],
+                      [dict(listed[1], size_in_bytes=pipeline_failure.MAX_SESSION_ARTIFACT_BYTES + 1)]):
+            both = [listed[0]] + agent
+            api.paginate.side_effect = lambda path, both=both, **_: (
+                both if "/artifacts" in path else jobs)
+            self.assertIsNone(collect.agent_run_failure(api, "45397386038"), agent)
+        self.assertEqual(api.get_bytes.call_count, calls + 4)
+        # A failed read of the session decides nothing this tick.
+        api.paginate.side_effect = lambda path, **_: listed if "/artifacts" in path else jobs
+
+        def down(path, **_):
+            if path.split("/")[-2] == "8":
+                raise collect.CollectError("down", status=502)
+            return zips["9"]
+        api.get_bytes.side_effect = down
+        with self.assertRaises(collect.CollectError):
+            collect.agent_run_failure(api, "45397386038")
+
+    def test_a_run_whose_agent_did_not_run_is_not_read_for_its_session(self):
+        run, jobs = agent_ended()
+        api = mock.Mock()
+        api.get.return_value = dict(run, conclusion="cancelled")
+        api.paginate.return_value = jobs
+        self.assertIsNone(collect.agent_run_failure(api, "45397386038"))
+        api.get_bytes.assert_not_called()
+
+    def test_a_held_session_the_provider_ended_names_it(self):
+        reading = {"pipeline": True, "run_id": "7", "job": "agent", "version": "v1",
+                   "step": pipeline_failure.PROVIDER_CUT_STEP,
+                   "ended_at": "2026-11-24T13:00:00+00:00", "count": 1}
+        now = reconcile._utc("2026-11-24T13:05:00+00:00")
+        gate = reconcile._pipeline_gate(reading, {}, "v1", False, now)
+        self.assertIn("held: task run 7 ended without a Result when the model provider "
+                      "refused a request", gate["entry"]["decision"])
 
     def test_the_output_is_not_read_for_a_run_that_failed_elsewhere(self):
         run, jobs = live()

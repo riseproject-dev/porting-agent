@@ -22,6 +22,13 @@ of the pipeline as well (``PROVIDER_STEP``): the agent never ran a turn, so
 the run says nothing about the task. The harness of the agent reports it as
 the only item of the agent output (``provider_refusal``).
 
+A run whose agent ran turns and then ended without a Result because the
+provider refused a request (``PROVIDER_CUT_STEP``) is a failure of the
+pipeline for the same reason: the session did not end by a choice of the
+agent. The harness reports only that no Result was emitted (``no_result``);
+the refusal is the last event of the session log of the run
+(``last_session_event``, ``provider_error``).
+
 ``classify`` is pure: it reads the run and its jobs as the REST API returns
 them. ``tree_version`` is the version of the pipeline code, the one
 ``reconcile.pipeline_version`` reads from a checkout and
@@ -30,6 +37,7 @@ them. ``tree_version`` is the version of the pipeline code, the one
 from __future__ import annotations
 
 import hashlib
+import json
 import re
 from typing import Iterable
 
@@ -56,6 +64,27 @@ MAX_OUTPUT_BYTES = 1024 * 1024
 # request to the provider failed before the agent emitted anything.
 _PROVIDER_REFUSAL = re.compile(
     r"All [1-9][0-9]* Pi provider requests failed before safe outputs were emitted\.")
+# The step of a session the provider ended: the agent ran turns, then a
+# request was refused and the run ended without a Result. The session log of
+# a run is in the artifact ``SESSION_ARTIFACT``, in the file ``SESSION_FILE``,
+# one event a line; an artifact over ``MAX_SESSION_ARTIFACT_BYTES`` is not
+# read.
+PROVIDER_CUT_STEP = "Execute Pi CLI: the model provider refused a request and ended the session"
+SESSION_ARTIFACT = "agent"
+SESSION_FILE = "agent-session.jsonl"
+MAX_SESSION_ARTIFACT_BYTES = 32 * 1024 * 1024
+MAX_SESSION_EVENT_BYTES = 4 * 1024 * 1024
+SESSION_ERROR = "session.error"
+# The events the harness writes after the last event of the agent.
+_SESSION_CLOSING = frozenset({"session.idle", "session.result", "agent.execution"})
+_EVENT_TYPE = re.compile(r'\{\s*"type"\s*:\s*"([A-Za-z0-9_.]+)"')
+# The error types of the provider that say nothing about the request the
+# agent made: the account, the key, the rate limit or the service. An
+# ``invalid_request_error`` is the provider's only for the credit balance.
+PROVIDER_ERROR_TYPES = frozenset({
+    "authentication_error", "billing_error", "permission_error", "rate_limit_error",
+    "api_error", "overloaded_error", "timeout_error"})
+_CREDIT_BALANCE = re.compile(r"credit balance", re.IGNORECASE)
 # The conclusions of a run that did not end badly, whatever its jobs did.
 NOT_ENDED_BADLY = frozenset({"success", "skipped", "neutral"})
 
@@ -217,4 +246,89 @@ def classify_provider(run: dict, jobs: list[dict], output: object) -> dict | Non
     if not agent_step_failed(run, jobs) or not provider_refusal(output):
         return None
     return {"pipeline": True, "job": AGENT_JOB, "step": PROVIDER_STEP,
+            "head_sha": run.get("head_sha"), "ended_at": run.get("updated_at")}
+
+
+def agent_succeeded(run: dict, jobs: list[dict]) -> bool:
+    """Whether ``run`` concluded ``failure`` while its ``agent`` job
+    succeeded with ``AGENT_STEP`` run: the agent ended by itself and a later
+    job failed the run."""
+    if not isinstance(run, dict) or run.get("status") != "completed" \
+            or run.get("conclusion") != "failure":
+        return False
+    job = next((j for j in jobs or [] if isinstance(j, dict) and j.get("name") == AGENT_JOB), None)
+    if job is None or job.get("conclusion") != "success":
+        return False
+    return any(isinstance(s, dict) and s.get("name") == AGENT_STEP
+               and s.get("conclusion") == "success" for s in job.get("steps") or [])
+
+
+def no_result(output: object) -> bool:
+    """Whether ``output``, the agent output of a run, says only that the
+    agent emitted no Result: its only item is the ``report_incomplete`` of
+    the harness for a missing terminal safe output."""
+    items = output.get("items") if isinstance(output, dict) else None
+    if not isinstance(items, list) or len(items) != 1 or not isinstance(items[0], dict):
+        return False
+    return items[0].get("type") == "report_incomplete" \
+        and items[0].get("reason") == "missing_terminal_safe_output"
+
+
+def last_session_event(lines: Iterable[str]) -> dict | None:
+    """The last event of the agent in the session log ``lines`` (one JSON
+    event a line), the closing events of the harness left out
+    (``_SESSION_CLOSING``): the parsed event when it is a ``SESSION_ERROR``
+    of at most ``MAX_SESSION_EVENT_BYTES``, else ``None``. Only that event is
+    parsed; the type of every other is read from the start of its line."""
+    last = None
+    for line in lines:
+        found = _EVENT_TYPE.match(line[:200].lstrip())
+        kind = found.group(1) if found else None
+        if kind in _SESSION_CLOSING or (kind is None and not line.strip()):
+            continue
+        last = line if kind == SESSION_ERROR and len(line) <= MAX_SESSION_EVENT_BYTES else None
+    if last is None:
+        return None
+    try:
+        event = json.loads(last)
+    except ValueError:
+        return None
+    return event if isinstance(event, dict) and event.get("type") == SESSION_ERROR else None
+
+
+def provider_error(event: object) -> bool:
+    """Whether the session error ``event`` is a refusal of the provider that
+    says nothing about the request: ``data.error`` holds the error envelope
+    of the provider, after an optional HTTP status, with a type of
+    ``PROVIDER_ERROR_TYPES``, or an ``invalid_request_error`` about the
+    credit balance."""
+    data = event.get("data") if isinstance(event, dict) else None
+    text = data.get("error") if isinstance(data, dict) else None
+    if not isinstance(text, str) or "{" not in text:
+        return False
+    try:
+        envelope = json.loads(text[text.index("{"):])
+    except ValueError:
+        return False
+    error = envelope.get("error") if isinstance(envelope, dict) else None
+    if envelope.get("type") != "error" or not isinstance(error, dict):
+        return False
+    if error.get("type") in PROVIDER_ERROR_TYPES:
+        return True
+    return error.get("type") == "invalid_request_error" \
+        and isinstance(error.get("message"), str) \
+        and _CREDIT_BALANCE.search(error["message"]) is not None
+
+
+def classify_provider_cut(run: dict, jobs: list[dict], output: object,
+                          event: object) -> dict | None:
+    """The failure of the pipeline of a run whose agent ran
+    (``agent_succeeded`` or ``agent_step_failed``) and emitted no Result
+    (``no_result`` of its agent ``output``) because the provider refused a
+    request: the last ``event`` of its session is a ``provider_error``. Else
+    ``None``."""
+    if not (agent_succeeded(run, jobs) or agent_step_failed(run, jobs)) \
+            or not no_result(output) or not provider_error(event):
+        return None
+    return {"pipeline": True, "job": AGENT_JOB, "step": PROVIDER_CUT_STEP,
             "head_sha": run.get("head_sha"), "ended_at": run.get("updated_at")}

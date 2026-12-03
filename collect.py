@@ -1188,7 +1188,9 @@ def agent_run_failure(api: Api, run_id: str, *, unstarted_since: str | None = No
     """Whether the agent workflow run ``run_id`` failed before its agent ran
     for a step of the pipeline, failed in its agent step while the model
     provider answered no request (``pipeline_failure.classify_provider`` of
-    ``agent_output``), or never started a job
+    ``agent_output``), ended without a Result when the provider refused a
+    request (``pipeline_failure.classify_provider_cut`` of ``session_end``),
+    or never started a job
     (``pipeline_failure.classify``): ``{"pipeline": True, "job", "step",
     "head_sha"}``, else ``None``. A run that has not failed, or that GitHub
     no longer has (HTTP 404), is ``None``; any other failed read raises
@@ -1219,11 +1221,58 @@ def agent_run_failure(api: Api, run_id: str, *, unstarted_since: str | None = No
     if run.get("status") != "completed":
         return pipeline_failure.classify_unstarted(run, jobs, unstarted_since)
     found = pipeline_failure.classify(run, jobs)
-    if found is None and pipeline_failure.agent_step_failed(run, jobs):
-        # The agent was started and failed: the pipeline's only when the
-        # model provider answered none of its requests.
-        found = pipeline_failure.classify_provider(run, jobs, agent_output(api, run_id))
+    if found is not None:
+        return found
+    failed = pipeline_failure.agent_step_failed(run, jobs)
+    if not failed and not pipeline_failure.agent_succeeded(run, jobs):
+        return None
+    # The agent was started: the pipeline's only when the model provider
+    # answered none of its requests, or refused one and ended the session
+    # before a Result.
+    output = agent_output(api, run_id)
+    if failed:
+        found = pipeline_failure.classify_provider(run, jobs, output)
+    if found is None and pipeline_failure.no_result(output):
+        found = pipeline_failure.classify_provider_cut(run, jobs, output,
+                                                       session_end(api, run_id))
     return found
+
+
+def session_end(api: Api, run_id: str) -> dict | None:
+    """The session error the agent of the run ``run_id`` of the control
+    repository ended on (``pipeline_failure.last_session_event`` of
+    ``pipeline_failure.SESSION_FILE`` in its unexpired artifact
+    ``pipeline_failure.SESSION_ARTIFACT``), or ``None`` when the session
+    ended on another event, the run has no such artifact, the artifact is
+    over ``pipeline_failure.MAX_SESSION_ARTIFACT_BYTES`` or of an unknown
+    size, or the file is absent or unreadable. A failed read of the artifact
+    raises ``CollectError``."""
+    import pipeline_failure
+    artifacts = api.paginate(f"/repos/{CONTROL_REPO}/actions/runs/{run_id}/artifacts?per_page=100",
+                             key="artifacts", max_pages=2)
+    found = [a for a in artifacts
+             if isinstance(a, dict) and a.get("name") == pipeline_failure.SESSION_ARTIFACT
+             and not a.get("expired")]
+    if len(found) != 1:
+        return None
+    ident, size = found[0].get("id"), found[0].get("size_in_bytes")
+    if not isinstance(ident, int) or isinstance(ident, bool) or ident < 1 \
+            or not isinstance(size, int) or isinstance(size, bool) \
+            or not 0 < size <= pipeline_failure.MAX_SESSION_ARTIFACT_BYTES:
+        return None
+    raw = api.get_bytes(f"/repos/{CONTROL_REPO}/actions/artifacts/{ident}/zip",
+                        max_bytes=pipeline_failure.MAX_SESSION_ARTIFACT_BYTES + 1024 * 1024)
+    try:
+        with zipfile.ZipFile(io.BytesIO(raw)) as archive:
+            members = [m for m in archive.infolist() if not m.is_dir()
+                       and m.filename == pipeline_failure.SESSION_FILE]
+            if len(members) != 1:
+                return None
+            with archive.open(members[0]) as session:
+                return pipeline_failure.last_session_event(
+                    io.TextIOWrapper(session, encoding="utf-8", errors="replace"))
+    except (zipfile.BadZipFile, OSError, ValueError):
+        return None
 
 
 def agent_output(api: Api, run_id: str) -> Any:

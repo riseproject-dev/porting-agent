@@ -382,6 +382,8 @@ def _pipeline_gate(reading: dict | None, aw: dict, pipeline: str | None, manual:
     how = f"failed before its agent ({where})"
     if reading.get("step") == pipeline_failure.PROVIDER_STEP:
         how = "failed with no request answered by the model provider"
+    if reading.get("step") == pipeline_failure.PROVIDER_CUT_STEP:
+        how = "ended without a Result when the model provider refused a request"
     text = (f"{kind} run {reading.get('run_id')} {how}, a failure of "
             f"the pipeline at version {str(version)[:12]}")
     details = _pipeline_details(reading)
@@ -541,7 +543,8 @@ def task_run_readings(api: collect.Api, contributions: dict[str, dict], runs: li
     an earlier tick folded. ``failure`` is the reading of
     ``collect.agent_run_failure`` when the run failed before its agent for a
     failure of the pipeline, failed with no request answered by the model
-    provider, or never started a job: ``{"run_id",
+    provider, ended without a Result when the provider refused a request,
+    or never started a job: ``{"run_id",
     "pipeline", "job", "step", "version", "ended_at", "count"}``, where
     ``version`` is the pipeline code of the commit the run ran; ``None``
     otherwise. A failed read of one run is printed and leaves its task
