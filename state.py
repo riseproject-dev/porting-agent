@@ -216,6 +216,30 @@ class DiffReport:
 MIGRATION_FILE = re.compile(r"migrations/[a-z0-9_]+\.py|tests/test_migration_[a-z0-9_]+\.py")
 
 
+# The directory of the records of the remote operations, from when a separate
+# workflow made each remote effect. Nothing reads or writes it: its files are
+# kept as history, and only a one-shot migration may rewrite one.
+HISTORY_KIND = "operations"
+
+
+def check_history_blob(path: str, data: bytes) -> list[str]:
+    """Validate the content of a history file that a one-shot migration
+    rewrote: a JSON object with no credential and no forbidden text."""
+    try:
+        text = data.decode("utf-8")
+        record = json.loads(text)
+    except (UnicodeDecodeError, json.JSONDecodeError) as e:
+        return [f"{path}: not UTF-8 JSON ({e})"]
+    problems = []
+    if not isinstance(record, dict):
+        problems.append(f"{path}: not a JSON object")
+    if find_secrets(text):
+        problems.append(f"{path}: content matches a credential pattern")
+    if _forbidden_state_text(record):
+        problems.append(f"{path}: content contains forbidden repository text U+2014")
+    return problems
+
+
 def validate_state_diff(repo: Path, base: str, candidate: str, policy: dict,
                         removed: tuple[str, ...] = ()) -> DiffReport:
     """Check that ``candidate`` differs from ``base`` only by valid state.
@@ -226,6 +250,8 @@ def validate_state_diff(repo: Path, base: str, candidate: str, policy: dict,
     ``removed`` names the one-shot migrations the commit removes
     (``MIGRATION_FILE``), which the migration job passes: the removal of
     exactly these files is accepted, and nothing else outside ``.state/``.
+    Only such a commit may rewrite an existing file of the history directory
+    (``HISTORY_KIND``).
     """
     rep = DiffReport()
     parents = _git(repo, "rev-list", "--parents", "-n1", candidate).decode().split()[1:]
@@ -235,6 +261,8 @@ def validate_state_diff(repo: Path, base: str, candidate: str, policy: dict,
     raw = _git(repo, "diff-tree", "-r", "-z", "--no-renames", "--no-commit-id",
                base, candidate)
     fields = raw.split(b"\0")
+    gone: set[str] = set()
+    history: list[str] = []
     i = 0
     while i < len(fields) - 1:
         meta = fields[i].decode()
@@ -243,6 +271,14 @@ def validate_state_diff(repo: Path, base: str, candidate: str, policy: dict,
         old_mode, new_mode, old_sha, new_sha, status = meta.lstrip(":").split()
         rep.changed.append(path)
         if path in removed and status == "D" and MIGRATION_FILE.fullmatch(path):
+            gone.add(path)
+            continue
+        if removed and status == "M" and new_mode == old_mode == "100644" \
+                and path.split("/")[:2] == [STATE_ROOT, HISTORY_KIND]:
+            data = _git(repo, "cat-file", "blob", new_sha)
+            rep.total_bytes += len(data)
+            rep.problems.extend(check_history_blob(path, data))
+            history.append(path)
             continue
         if not path.startswith(STATE_ROOT + "/"):
             rep.problems.append(f"{path}: outside {STATE_ROOT}/")
@@ -263,6 +299,11 @@ def validate_state_diff(repo: Path, base: str, candidate: str, policy: dict,
         rep.problems.extend(blob_problems)
         if not blob_problems and _awaits_migration(path, json.loads(data)):
             rep.problems.append(f"{path}: written in a shape that awaits the record migration")
+    # A history file is rewritten only by the commit that removes the one-shot
+    # migration that rewrote it.
+    if history and gone != set(removed):
+        rep.problems.extend(f"{path}: rewritten without the removal of its migration"
+                            for path in history)
     # Case-insensitive collisions anywhere in the resulting state tree.
     names = _git(repo, "ls-tree", "-r", "-z", "--name-only", candidate, "--", STATE_ROOT)
     seen: dict[str, str] = {}
