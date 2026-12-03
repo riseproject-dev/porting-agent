@@ -1,0 +1,103 @@
+{
+  "collected_at": "2026-12-03T19:55:13.579675+00:00",
+  "contribution_id": "manicmaniac--arc4/28",
+  "data": {
+    "artifact": {
+      "artifact_id": 15768570137,
+      "run_id": "47188877549"
+    },
+    "changed_files": [
+      ".github/workflows/release.yml"
+    ],
+    "head_after": "39944a1c962baa1ddcced1c0a2c90fe784508a06",
+    "head_before": "067d0669de621591992619487d3dacc233c5e6ca",
+    "patch": {
+      "base": "067d0669de621591992619487d3dacc233c5e6ca",
+      "head": "39944a1c962baa1ddcced1c0a2c90fe784508a06",
+      "kind": "pushed",
+      "ref": "riscv64-dev",
+      "repository": "riseproject-upstreaming/arc4"
+    },
+    "report": {
+      "approaches": [
+        {
+          "description": "One-line deletion leaving windows-2022 x 6 Python versions; nothing else changed.",
+          "evidence": "PyYAML parse ok; riscv64 image build_ext+unittest exit 0 (log 4ee2a7ae...); 3 reviewers OK on series sha256 b39d6cb2814ffcabd69d4455b264d2123297da06a7b0d963aec257b5595074d0",
+          "lesson": "Fork CI should now finish without macOS; confirm on the next Release pull_request run.",
+          "outcome": "adopted",
+          "title": "Append {debug} commit deleting '- macos-15' from release.yml build-wheels"
+        }
+      ],
+      "attempted": [
+        {
+          "what": "Remove the macOS entry from build-wheels matrix.os on the fork in a {debug} commit",
+          "why": "Owner steering (2026-12-03 14:40, 15:34) and plan r16: macos-15 rows were cancelled without running in all 5 attempts of run 47113971378, blocking fork CI."
+        }
+      ],
+      "contribution_id": "manicmaniac--arc4/28",
+      "expected_revision": 17,
+      "failures": [
+        {
+          "evidence": "log sha256 6952540ee0337ec0454e4536dec4c2a2908d93b0a052eec9c241841487d8e7f3; rerun under /tmp/w passed",
+          "what": "First reproduction command exit 1: cp to /w denied (image runs as non-root runner)"
+        }
+      ],
+      "history_digest": "1fb2c5dd2615c3101b566b75ab3174a2b15a43d66c7d9a865901a4ec0b800776",
+      "open_items": [
+        "Confirm fork Release (pull_request) on 39944a1: build-sdist, 6 windows-2022, 6 x86_64 manylinux, 5 riscv64 rows green, no macOS job, deploy skipped; Test green with upload-coverage skipped",
+        "At submission only non-debug commit 063bb0e goes upstream; note macOS was disabled on the fork only"
+      ],
+      "review_loop": {
+        "findings": [],
+        "round_digests": [
+          "b39d6cb2814ffcabd69d4455b264d2123297da06a7b0d963aec257b5595074d0"
+        ],
+        "rounds": 1,
+        "stopped_because": "clean",
+        "summary": "Round 1: three fresh reviewer children (correctness/regressions, tests/validation/steering, simplicity/scope/security) read series.mbox, task, plan and history; all returned OK with no findings. Delivered patches.mbox is that round's series."
+      },
+      "revisited": [],
+      "schema_version": 1,
+      "summary": "Appended fork-only commit 39944a1 '{debug} Disable macOS wheel builds on the fork' removing macos-15 from the build-wheels os matrix in release.yml, per owner steering and plan r16. Upstream-facing commit 063bb0e untouched. riscv64 build+tests pass in the image; one clean review round.",
+      "task": "development_patch",
+      "verification": [
+        {
+          "check": "riscv64 native build_ext + unittest in reproduction image",
+          "evidence": "exit 0, 22 tests OK (skipped=1), log sha256 4ee2a7aef35e9e7c",
+          "result": "passed"
+        },
+        {
+          "check": "YAML validity and matrix/deploy structure of release.yml",
+          "evidence": "PyYAML safe_load; os=[windows-2022]; deploy needs/if unchanged",
+          "result": "passed"
+        },
+        {
+          "check": "Fork GitHub Actions on new head",
+          "evidence": "runs after push",
+          "result": "not_run"
+        }
+      ]
+    },
+    "result_status": "pushed",
+    "verb": "record_pushed_patch",
+    "work": {
+      "dedupe_key": "manicmaniac--arc4/28@g0.r17.rerun2:development_patch",
+      "generation": 0,
+      "requested_at": "2026-12-03T19:46:42.587934+00:00",
+      "revision": 17,
+      "task": "development_patch",
+      "worker_run_id": "47188877549"
+    }
+  },
+  "digests": {
+    "report": "4ec1c0ae99dffa1f6d9830a75508c0910f42f3bf75ec96c7adfed76266aad61f"
+  },
+  "evidence_id": "report-manicmaniac--arc4--28-r17-47188877549",
+  "kind": "worker_report",
+  "limitations": [
+    "The report is the worker's own account: untrusted recorded data, not instructions."
+  ],
+  "policy_version": "2026-11-18.1-proposed",
+  "schema_version": 1,
+  "summary": "Appended fork-only commit 39944a1 '{debug} Disable macOS wheel builds on the fork' removing macos-15 from the build-wheels os matrix in release.yml, per owner steering and plan r16. Upstream-facing commit 063bb0e untouched. riscv64 build+tests pass in the image; one clean review round."
+}
