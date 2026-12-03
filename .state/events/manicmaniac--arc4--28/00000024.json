@@ -1,0 +1,35 @@
+{
+  "at": "2026-12-03T15:36:31.519731+00:00",
+  "cause": {
+    "id": "comment-7383384636",
+    "type": "command"
+  },
+  "contribution_id": "manicmaniac--arc4/28",
+  "details": {
+    "actor": {
+      "id": 660779,
+      "login": "luhenry"
+    },
+    "from_state": "development.waiting_human",
+    "to_state": "queued.idle",
+    "verb": "refresh_planning"
+  },
+  "from": {
+    "activity": "waiting_human",
+    "phase": "development",
+    "revision": 5
+  },
+  "kind": "refresh_planning",
+  "revision_bumped": true,
+  "run": {
+    "attempt": 1,
+    "id": 47140274913
+  },
+  "schema_version": 1,
+  "sequence": 24,
+  "to": {
+    "activity": "idle",
+    "phase": "queued",
+    "revision": 6
+  }
+}
