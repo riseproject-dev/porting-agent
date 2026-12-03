@@ -145,7 +145,7 @@ class TestLifecycleTable(unittest.TestCase):
         self.assertLessEqual(refreshes, restarting)
         self.assertEqual(restarting - refreshes, {
             ("planning.agent_running", "admit_development"),
-            ("handoff.agent_running", "accept_submission_rewrite"),
+            ("handoff.preparing", "accept_submission_rewrite"),
             ("development.waiting_ci", "nominate_for_handoff"),
             ("development.waiting_ci", "return_for_feedback"),
             ("upstream_review.waiting_ci", "record_upstream_ci_pass")})
@@ -184,7 +184,7 @@ class TestLifecycleTable(unittest.TestCase):
                             ("development.agent_running", "reject_patch_proposal"),
                             ("upstream_review.agent_running", "reject_patch_proposal"),
                             ("development.agent_running", "request_ci_rerun"),
-                            ("handoff.agent_running", "reject_submission_rewrite"),
+                            ("handoff.preparing", "reject_submission_rewrite"),
                             ("development.agent_running", "allocate_task_retry")):
             with self.subTest(state=state, verb=verb):
                 self.assertIn("failed_tasks", lc.find_edge(state, verb).transition.charges)
@@ -442,7 +442,9 @@ class TestLifecycleTable(unittest.TestCase):
                       "record_actionable_review can apply together; their guards are not "
                       "exclusive", problems)
         # Every row that requests a task charges `task_total` alone, and
-        # needs that `failed_tasks` remains.
+        # needs that `failed_tasks` remains. The rewrite task is the
+        # exception: a submission starts after tests passed, which starts
+        # `failed_tasks` again.
         requests = [e for e in lc.table_edges() if e.transition.effects.task == "allocate"]
         self.assertEqual({e.verb for e in requests},
                          {"dispatch_planning", "request_patch", "request_repair",
@@ -450,7 +452,8 @@ class TestLifecycleTable(unittest.TestCase):
                           "request_review_revision"})
         for e in requests:
             self.assertEqual(e.transition.charges, ("task_total",), e.verb)
-            self.assertIn(lc.FAILED_TASKS_REMAINS, e.transition.guard, e.verb)
+            self.assertEqual(lc.FAILED_TASKS_REMAINS in e.transition.guard,
+                             e.verb != "request_submission_rewrite", e.verb)
         # One count of reruns for the head, charged by both kinds of rerun.
         self.assertEqual(lc.BUDGETS["test_reruns"].counter.split(",")[0],
                          "`budget.reruns.count`")
@@ -514,7 +517,7 @@ class TestLifecycleTable(unittest.TestCase):
              and lc.LIFECYCLE[e.source].kind != "running"},
             {"planning.idle": "planning.waiting_human",
              "development.fix_needed": "development.waiting_human",
-             "handoff.review_due": "handoff.waiting_human",
+             "handoff.preparing": "handoff.waiting_human",
              "upstream_review.fix_needed": "upstream_review.waiting_human"})
 
     def test_resume_targets_in_upstream_review(self):
@@ -735,8 +738,7 @@ class TestLifecycleTable(unittest.TestCase):
                          ["request_patch", "request_repair",
                           "exhaust_failed_tasks", "exhaust_task_total",
                           "open_development_pr"])
-        for state in ("planning.idle", "development.fix_needed", "handoff.review_due",
-                      "upstream_review.fix_needed"):
+        for state in ("planning.idle", "development.fix_needed", "upstream_review.fix_needed"):
             edges = lc.due_task_edges(state)
             self.assertGreater(len(edges), 1, state)
             for a in edges:

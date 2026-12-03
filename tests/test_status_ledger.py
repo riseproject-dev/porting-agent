@@ -495,7 +495,7 @@ class TestWordingIsTheTable(unittest.TestCase):
                 self.assertNotIn("resolve-operation", body)
                 self.assertNotIn("`Development PR", body)
         # The exhaustion of another step is not worded as a development PR.
-        other = table_event("exhaust_github_failures", "handoff.preparing_submission",
+        other = table_event("exhaust_github_failures", "handoff.preparing",
                             "handoff.waiting_human")
         other["details"].update(pending_human_action="submission_comment_failed",
                                 github_failures=3)

@@ -201,7 +201,7 @@ def table_message(event: dict, record: dict) -> str | None:
         text += f" The contribution stays in `{target}`: {_sentence(state.description)}"
     pending = _pending(verb, t, target, record)
     if pending and target in engine.HUMAN_WAITS:
-        text += f" Pending human action: `{_quotable(pending, 80)}`."
+        text += f" Pending human action: `{_quotable(pending, 120)}`."
     if t.charges:
         text += " Charged: " + ", ".join(f"`{c}`" for c in t.charges) + "."
     return text
