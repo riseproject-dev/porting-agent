@@ -1,0 +1,31 @@
+{
+  "at": "2026-12-03T20:59:14.854045+00:00",
+  "cause": {
+    "id": "drop-superseded-series-requirements",
+    "type": "migration"
+  },
+  "contribution_id": "linka-cloud--d2vm/7",
+  "details": {
+    "from_state": "development.waiting_human",
+    "head": "d4101f71632577e87446836a408c7aa87fcc5e45",
+    "plan_evidence_id": "plan-linka-cloud--d2vm--7-r26",
+    "superseded_series_requirements": [
+      "series-requirements-1478286411-d4101f716325"
+    ],
+    "to_state": "development.waiting_ci"
+  },
+  "from": {
+    "activity": "waiting_human"
+  },
+  "kind": "record_series_requirements_superseded",
+  "revision_bumped": false,
+  "run": {
+    "attempt": 1,
+    "id": 47201586201
+  },
+  "schema_version": 1,
+  "sequence": 79,
+  "to": {
+    "activity": "waiting_ci"
+  }
+}
