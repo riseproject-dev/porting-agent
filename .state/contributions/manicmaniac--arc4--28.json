@@ -1,6 +1,6 @@
 {
   "active_task": null,
-  "activity": "waiting_human",
+  "activity": "waiting_ci",
   "admission_class": "configuration_integration",
   "admission_override": null,
   "budget": {
@@ -15,7 +15,7 @@
     },
     "policy_id": "2026-11-18.1-proposed",
     "reruns": {
-      "count": 2,
+      "count": 0,
       "head_sha": "067d0669de621591992619487d3dacc233c5e6ca"
     },
     "spent_estimate_usd_cents": 0
@@ -56,13 +56,7 @@
   "paused_by": null,
   "paused_reason": null,
   "pending_feedback_evidence_ids": [],
-  "pending_human_action": {
-    "counter": "test_reruns",
-    "escalated_at": null,
-    "kind": "ci_interrupted",
-    "reminded_at": null,
-    "requested_at": "2026-12-03T14:13:02.150333+00:00"
-  },
+  "pending_human_action": null,
   "phase": "development",
   "plan_evidence_id": "plan-manicmaniac--arc4--28-r0",
   "prerequisite_ids": [],
@@ -80,7 +74,7 @@
   "refresh": null,
   "release_acceptance": null,
   "retirement": null,
-  "revision": 4,
+  "revision": 5,
   "schema_version": 1,
   "scope_coverage_complete": true,
   "scope_paths": [
@@ -97,7 +91,7 @@
     "number": 28,
     "url": "https://github.com/riseproject-dev/porting-agent/issues/28"
   },
-  "updated_at": "2026-12-03T14:13:02.150333+00:00",
+  "updated_at": "2026-12-03T14:42:22.636745+00:00",
   "upstream": {
     "base_ref": "master",
     "base_sha": "b4bd4940a0d68df0941f31ddac69cd711f5ae5b6",
