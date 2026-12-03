@@ -41,6 +41,9 @@ class _Store(unittest.TestCase):
         self.events = self.root / ".state/events/example-org--widget--6"
         shutil.copytree(FIXTURE / "events", self.events)
         self.record = engine.with_current_names(json.loads((FIXTURE / "record.json").read_text()))[0]
+        # The fixture predates the removal of the operation records: the
+        # field migration that drops their field is not the subject here.
+        self.record.pop("active_operation_id", None)
         # The live record was planned before its fork existed. A record in
         # planning names its fork now (one without is moved back to
         # `queued.idle` before any other migration), so the record of the
@@ -177,7 +180,7 @@ class TestExhaustion(_Store):
     def test_the_next_tick_requests_a_planning_task_not_a_human_wait(self):
         self.exhaust()
         self.apply(now="2026-11-30T14:05:00+00:00")
-        snapshot = reconcile.Snapshot({"c": self.read()}, {}, {}, {}, {})
+        snapshot = reconcile.Snapshot({"c": self.read()}, {}, {}, {})
         with contextlib.redirect_stderr(io.StringIO()):
             out = reconcile.tick(None, snapshot, policy=POLICY,
                                  now=datetime.fromisoformat("2026-11-30T14:10:00+00:00"),

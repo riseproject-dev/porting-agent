@@ -117,7 +117,6 @@ class TestPublicationAndPRContracts(unittest.TestCase):
         record = copy.deepcopy(record)
         record.update(
             phase="development",
-            active_operation_id=None,
             active_task=None,
             fork={
                 "repository_id": 55,
@@ -176,32 +175,68 @@ class TestPublicationAndPRContracts(unittest.TestCase):
         self.assertLess(worker.index("python -m fork_push push"),
                         worker.index("python -m fork_push check"))
 
-    def test_development_pr_is_same_fork_and_continuations_are_explicit(self):
-        dev = workflow("dev-pr.yml")
-        self.assertEqual(dev["concurrency"]["group"], "porting-fork-writer-${{ inputs.fork }}")
-        create_text = str(dev["jobs"]["create"])
-        self.assertIn("python -m dev_pr", create_text)
-        self.assertFalse((WORKFLOWS / "provision.yml").exists())
-        continuation = dev["jobs"]["continuation"]
-        self.assertEqual(continuation["if"], "always()")
-        self.assertIn("gh workflow run controller.yml", str(continuation))
+    def test_the_controller_opens_the_development_pr_itself(self):
+        """No workflow of its own opens the development PR or writes the
+        upstream branch: the reconcile step of the controller makes the
+        call (`effects.run`), so there is nothing to launch and no receipt
+        to collect."""
+        import dev_pr
+        import effects
 
-    def test_controller_collects_receipts_and_launches_only_durable_requests(self):
+        for removed in ("dev-pr.yml", "handoff.yml", "provision.yml", "publish-retry.yml"):
+            self.assertFalse((WORKFLOWS / removed).exists(), removed)
+        controller = workflow("controller.yml")
+        triggers = controller.get("on", controller.get(True))
+        self.assertEqual(triggers["workflow_run"]["workflows"],
+                         ["Planner", "Worker", "Reproduction Image"])
+        # The development PR is opened in the states that publish a head,
+        # with a token of the one fork that the pass mints.
+        self.assertEqual(set(dev_pr.OPEN_STATES),
+                         {"development.agent_running", "development.waiting_ci",
+                          "development.fix_needed"})
+        self.assertEqual(effects.FORK_PERMISSIONS,
+                         {"contents": "write", "workflows": "write", "pull_requests": "write",
+                          "actions": "write"})
+        minted = []
+        token = effects._once(lambda permissions, repositories: minted.append(
+            (permissions, repositories)) or "t", "riseproject-upstreaming/ciso8601")
+        self.assertEqual(minted, [])
+        self.assertEqual((token(), token()), ("t", "t"))
+        self.assertEqual(minted, [(effects.FORK_PERMISSIONS, ["ciso8601"])])
+
+    def test_the_controller_collects_no_receipt_and_launches_no_effect_workflow(self):
         text = (WORKFLOWS / "controller.yml").read_text()
-        for required in (
-            "porting-development-pr",
-            "dev_pr_requests",
-        ):
-            self.assertIn(required, text)
-        # The fork is provisioned by the controller itself: nothing of it is
-        # launched, and it leaves no receipt to collect.
+        # The fork, the development PR, the upstream branch and the package
+        # are made by the reconcile step itself: nothing of them is launched,
+        # and they leave no receipt to collect.
         for removed in ("porting-provisioning", "provision_requests", "provision.yml",
-                        "provision-runs", "Fork Provisioning"):
-            self.assertNotIn(removed, text)
-        self.assertNotIn("publish-retry", text)
-        self.assertIn("gh workflow run dev-pr.yml", text)
-        self.assertNotIn("proposal_publications", text)
-
+                        "provision-runs", "Fork Provisioning", "porting-development-pr",
+                        "dev_pr_requests", "handoff_requests", "dev-pr.yml", "handoff.yml",
+                        "collect_receipts", "--development-prs", "--ci-reruns", "--handoffs",
+                        "--handoff-runs", "--development-pr-runs", "publish-retry",
+                        "proposal_publications"):
+            self.assertNotIn(removed, text, removed)
+        steps = workflow("controller.yml")["jobs"]["reconcile"]["steps"]
+        names = [step.get("name") for step in steps]
+        # The package comment is posted with the one App token of the job,
+        # minted once before the reconcile step: a failed mint fails the job,
+        # with no second attempt and no `continue-on-error`.
+        [mint] = [step for step in steps
+                  if str(step.get("uses", "")).startswith("actions/create-github-app-token@")]
+        self.assertEqual(mint["id"], "control-token")
+        self.assertNotIn("continue-on-error", mint)
+        write = "${{ steps.policy.outputs.read_only == 'false' && 'write' || 'read' }}"
+        self.assertEqual({k: v for k, v in mint["with"].items() if k.startswith("permission-")},
+                         {"permission-contents": write, "permission-actions": write,
+                          "permission-issues": write})
+        self.assertFalse([name for name in names if "retry" in str(name).lower()])
+        reconcile = next(step for step in steps
+                         if step.get("name") == "Reconcile deterministic state locally")
+        self.assertLess(steps.index(mint), steps.index(reconcile))
+        self.assertEqual(reconcile["env"]["GH_TOKEN"], "${{ steps.control-token.outputs.token }}")
+        self.assertNotIn("UPSTREAMING_ISSUE_TOKEN", text)
+        self.assertNotIn("continue-on-error", reconcile)
+        self.assertNotIn("issue-token", text)
 
 if __name__ == "__main__":
     unittest.main()

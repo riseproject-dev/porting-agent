@@ -17,7 +17,6 @@ import engine
 import isolation
 import lifecycle
 import observe_ci
-import recovery
 import release
 import triggers
 from tests.helpers import (
@@ -202,8 +201,7 @@ class TestExactHeadCiReconciliation(unittest.TestCase):
              mock.patch("observe_ci.collect.development_review_feedback", return_value=None), \
              mock.patch("observe_ci.collect.ci_snapshot", return_value=snapshot), \
              mock.patch("observe_ci.collect.classify_runner_loss", side_effect=runner_loss()):
-            return observe_ci.observe(object(), contributions={"c": rec}, operations={},
-                                      contracts=contracts or {}, policy=policy(), now=NOW,
+            return observe_ci.observe(object(), contributions={"c": rec}, contracts=contracts or {}, policy=policy(), now=NOW,
                                       evidence=evidence or {})
 
     @staticmethod
@@ -239,7 +237,7 @@ class TestExactHeadCiReconciliation(unittest.TestCase):
         self.assertEqual(observation.staged, [])
         self.assertIsNone(final["last_ci_evidence_id"])
         selected = controller.tick(
-            contributions={"c": final}, operations={}, consumed={}, projects={}, policy=policy(),
+            contributions={"c": final}, consumed={}, projects={}, policy=policy(),
             inputs=controller.Inputs(now=T, pressure=capacity.Pressure(ok=True)))
         self.assertEqual(selected.requested_effects, [])
 
@@ -292,7 +290,7 @@ class TestExactHeadCiReconciliation(unittest.TestCase):
                      mock.patch("observe_ci.collect.classify_runner_loss",
                                 side_effect=runner_loss()):
                     observation = observe_ci.observe(
-                        object(), contributions={"c": rec}, operations={}, contracts={},
+                        object(), contributions={"c": rec}, contracts={},
                         policy=policy(), now=NOW, evidence=self.OBSOLETE_REASONS)
                 self.assertEqual([item for kind, item in observation.staged
                                   if kind in ("contributions", "events")], [])
@@ -329,8 +327,7 @@ class TestExactHeadCiReconciliation(unittest.TestCase):
         with mock.patch("observe_ci.collect.branch_head", return_value={"head": new_head}), \
              mock.patch("observe_ci.collect.development_review_feedback", return_value=None), \
              mock.patch("observe_ci.collect.ci_snapshot", return_value=snapshot):
-            observation = observe_ci.observe(object(), contributions={"c": handoff}, operations={},
-                                             contracts={}, policy=policy(), now=NOW, evidence={})
+            observation = observe_ci.observe(object(), contributions={"c": handoff}, contracts={}, policy=policy(), now=NOW, evidence={})
         final = self.final(observation, handoff)
         self.assertTrue(observation.report[0].get("head_changed"))
         self.assertEqual(final["fork"]["head_sha"], new_head)
@@ -379,7 +376,7 @@ class TestExactHeadCiReconciliation(unittest.TestCase):
         self.assertEqual(events[0]["details"]["revision"], 5)
         # The ordinary controller requests no task for the handoff wait.
         selected = controller.tick(
-            contributions={"c": final}, operations={}, consumed={}, projects={}, policy=policy(),
+            contributions={"c": final}, consumed={}, projects={}, policy=policy(),
             inputs=controller.Inputs(now=T, pressure=capacity.Pressure(ok=True)))
         self.assertEqual(selected.requested_effects, [])
         # Repeated observation of the candidate head keeps the gate,
@@ -408,7 +405,7 @@ class TestExactHeadCiReconciliation(unittest.TestCase):
              mock.patch("observe_ci.collect.development_review_feedback", return_value=None), \
              mock.patch("observe_ci.collect.ci_snapshot", return_value=self.snapshot(pending=False)):
             output = reconcile.tick(
-                object(), reconcile.Snapshot({"c": rec}, {}, {}, {}, {}), policy=policy(), now=T,
+                object(), reconcile.Snapshot({"c": rec}, {}, {}, {}), policy=policy(), now=T,
                 publications=[], pressure=capacity.Pressure(ok=True))
         self.assertTrue(output.report["observation"][0]["handoff_ready"])
         with tempfile.TemporaryDirectory() as directory:
@@ -445,7 +442,7 @@ class TestExactHeadCiReconciliation(unittest.TestCase):
         self.assertIsNotNone(final["last_ci_evidence_id"])
         evidence = {e["evidence_id"]: e for kind, e in observation.staged if kind == "evidence"}
         selected = controller.tick(
-            contributions={"c": final}, operations={}, consumed={}, projects={}, policy=policy(),
+            contributions={"c": final}, consumed={}, projects={}, policy=policy(),
             inputs=controller.Inputs(now=T, pressure=capacity.Pressure(ok=True)),
             evidence=evidence)
         self.assertEqual(selected.requested_effects[0]["task"], "development_repair")
@@ -458,7 +455,7 @@ class TestExactHeadCiReconciliation(unittest.TestCase):
         # unexpected error of the contribution, never a silent deferral.
         with self.assertRaises(isolation.ProcessingError) as raised:
             controller.tick(
-                contributions={"c": final}, operations={}, consumed={}, projects={},
+                contributions={"c": final}, consumed={}, projects={},
                 policy=policy(), inputs=controller.Inputs(now=T, pressure=capacity.Pressure(ok=True)))
         self.assertIsInstance(raised.exception.error, controller.MissingEvidence)
 
@@ -479,10 +476,6 @@ class TestCapacityBudgets(unittest.TestCase):
                           "entity_name": "riseproject-dev", "job_created_at": NOW}] * 90}
         pr = capacity.observe(snap, fetched_at=T, now=T, max_age_seconds=900)
         self.assertTrue(capacity.admit_expensive(pr, reserved=0, estimated_jobs=5, policy=p)[0])
-        ops = [{"status": "applying", "capacity_reservation": {"estimated_jobs": 8, "observed_run_ids": []}},
-               {"status": "confirmed", "capacity_reservation": {"estimated_jobs": 50, "observed_run_ids": [1]}},
-               {"status": "not_launched", "capacity_reservation": {"estimated_jobs": 50}}]
-        self.assertEqual(capacity.reserved_jobs(ops), 8)
         self.assertFalse(capacity.admit_expensive(pr, reserved=8, estimated_jobs=5, policy=p)[0])
 
     @unittest.skipUnless(USAGE.exists(), "historical usage snapshot not available")
@@ -492,63 +485,6 @@ class TestCapacityBudgets(unittest.TestCase):
         pr = capacity.observe(raw["response"], fetched_at=t, now=t, max_age_seconds=900)
         self.assertEqual(pr.per_entity["riseproject-dev"], {"running": 22, "pending": 113})
         self.assertFalse(capacity.admit_expensive(pr, reserved=0, estimated_jobs=1, policy=policy())[0])
-
-
-class TestRecovery(unittest.TestCase):
-    def op(self, kind="branch_update"):
-        return recovery.plan(contribution_id="c/1", revision=3, kind=kind, policy_version="p",
-                             reason_ids=["fail-1"], target={"repository": "riseproject-upstreaming/proj",
-                                                            "ref": "riscv64", "expected_head": SHA_A},
-                             proposed={"commit": SHA_B, "tree": "1" * 40, "parents": [SHA_A]}, now=NOW)
-
-    def test_deterministic_id(self):
-        self.assertEqual(self.op()["operation_id"], self.op()["operation_id"])
-
-    def test_lost_receipt_discovered_not_repeated(self):
-        op = recovery.mark_applying(self.op(), NOW, facts=recovery.RECEIPT_FACTS)
-        op = recovery.mark_result(op, response_ok=None, external_ids=None, now=NOW)
-        self.assertEqual(op["status"], "uncertain")
-        with self.assertRaises(recovery.RecoveryError):
-            recovery.mark_applying(op, NOW, facts=recovery.RECEIPT_FACTS)  # no second effect
-        r = recovery.discover_branch(op, {"head": SHA_B})
-        self.assertEqual(r, "confirmed")
-        r2 = recovery.discover_branch(op, {"head": "9" * 40, "tree": "1" * 40, "parents": [SHA_A]})
-        self.assertEqual(r2, "confirmed")  # signed replay changed the SHA
-        self.assertEqual(recovery.discover_branch(op, {"head": "8" * 40, "tree": "7" * 40}), "unrelated")
-        op = recovery.record_discovery(op, r, "found", NOW)
-        self.assertEqual(op["status"], "confirmed")
-
-    def test_absence_is_not_nonlaunch(self):
-        op = recovery.mark_result(recovery.mark_applying(self.op("ci_dispatch"), NOW, facts=recovery.RECEIPT_FACTS),
-                                  response_ok=None, external_ids=None, now=NOW)
-        for _ in range(6):
-            op = recovery.record_discovery(op, "absent", "none", NOW)
-        self.assertEqual(op["status"], "uncertain")
-        self.assertFalse(recovery.releases_capacity(op))
-        later = T + timedelta(hours=25)
-        self.assertIn("owner_review_required", recovery.alerts(op, later))
-
-    def test_schedule(self):
-        op = recovery.mark_result(recovery.mark_applying(self.op(), NOW, facts=recovery.RECEIPT_FACTS), response_ok=None,
-                                  external_ids=None, now=NOW)
-        p = policy()
-        self.assertEqual(recovery.next_discovery_at(op, p), T + timedelta(minutes=1))
-        op = recovery.record_discovery(op, "absent", "", NOW)
-        self.assertEqual(recovery.next_discovery_at(op, p), T + timedelta(minutes=5))
-
-    def test_resolve_requires_evidence(self):
-        op = recovery.mark_result(recovery.mark_applying(self.op("ci_dispatch"), NOW, facts=recovery.RECEIPT_FACTS),
-                                  response_ok=None, external_ids=None, now=NOW)
-        c = commands.parse(f"/upstreaming resolve-operation operation={op['operation_id']} "
-                           'disposition=not-launched reason="the dispatch never ran"')
-        with self.assertRaises(recovery.RecoveryError):
-            recovery.resolve(op, c, actor=OWNER, command_id="x", evidence=None, now=NOW)
-        receipt = {"command_id": "x", "comment_id": 3, "issue_number": 12,
-                   "content_digest": "e" * 64, "actor": OWNER}
-        ev = controller.resolution_evidence(op, c, receipt, None, policy(), NOW)
-        done = recovery.resolve(op, c, actor=OWNER, command_id="x", evidence=ev, now=NOW)
-        self.assertEqual(done["status"], "not_launched")
-        self.assertTrue(recovery.releases_capacity(done))
 
 
 def pyfile(name, yanked=False):
@@ -625,7 +561,7 @@ class TestDevelopmentReviewFeedback(unittest.TestCase):
         with mock.patch("observe_ci.collect.branch_head", return_value={"head": SHA_A}), \
              mock.patch("observe_ci.collect.development_review_feedback", return_value=inquiry), \
              mock.patch("observe_ci.collect.ci_snapshot", return_value=pending_ci):
-            observed = observe_ci.observe(object(), contributions={"c": rec}, operations={}, contracts={},
+            observed = observe_ci.observe(object(), contributions={"c": rec}, contracts={},
                                           policy=policy(), now=NOW)
         final = [item for kind, item in observed.staged if kind == "contributions"][-1]
         event = [item for kind, item in observed.staged if kind == "events"][-1]
@@ -649,8 +585,7 @@ class TestDevelopmentReviewFeedback(unittest.TestCase):
         with mock.patch("observe_ci.collect.branch_head", return_value={"head": rec["fork"]["head_sha"]}), \
              mock.patch("observe_ci.collect.development_review_feedback", return_value=None) as feedback, \
              mock.patch("observe_ci.collect.ci_snapshot") as snapshot:
-            observed = observe_ci.observe(object(), contributions={"c": rec}, operations={},
-                                          contracts={}, policy=policy(), now=NOW)
+            observed = observe_ci.observe(object(), contributions={"c": rec}, contracts={}, policy=policy(), now=NOW)
         self.assertEqual(observed.staged, [])
         feedback.assert_called_once()
         self.assertNotIn("check_pull", feedback.call_args.kwargs)
@@ -661,8 +596,7 @@ class TestDevelopmentReviewFeedback(unittest.TestCase):
         with mock.patch("observe_ci.collect.branch_head", return_value={"head": moved}), \
              mock.patch("observe_ci.collect.development_review_feedback", return_value=None), \
              mock.patch("observe_ci.collect.ci_snapshot", return_value=pending_ci):
-            observed = observe_ci.observe(object(), contributions={"c": rec}, operations={},
-                                          contracts={}, policy=policy(), now=NOW)
+            observed = observe_ci.observe(object(), contributions={"c": rec}, contracts={}, policy=policy(), now=NOW)
         events = [item["kind"] for kind, item in observed.staged if kind == "events"]
         final = [item for kind, item in observed.staged if kind == "contributions"][-1]
         self.assertEqual(events, ["record_head_change"])
@@ -675,8 +609,7 @@ class TestDevelopmentReviewFeedback(unittest.TestCase):
                            last_ci_evidence_id="ci-2-777-1")
         with mock.patch("observe_ci.collect.branch_head", return_value={"head": SHA_A}), \
              mock.patch("observe_ci.collect.ci_snapshot") as snapshot:
-            observed = observe_ci.observe(self.Api(), contributions={"c": rec}, operations={},
-                                          contracts={}, policy=policy(), now=NOW)
+            observed = observe_ci.observe(self.Api(), contributions={"c": rec}, contracts={}, policy=policy(), now=NOW)
         snapshot.assert_not_called()
         events = [item for kind, item in observed.staged if kind == "events"]
         final = [item for kind, item in observed.staged if kind == "contributions"][-1]
@@ -696,8 +629,7 @@ class TestDevelopmentReviewFeedback(unittest.TestCase):
                              for fields in engine.BESIDE_ROW.values()))
         # The fences keep the same comments from being recorded again.
         with mock.patch("observe_ci.collect.branch_head", return_value={"head": SHA_A}):
-            again = observe_ci.observe(self.Api(), contributions={"c": final}, operations={},
-                                       contracts={}, policy=policy(), now=NOW)
+            again = observe_ci.observe(self.Api(), contributions={"c": final}, contracts={}, policy=policy(), now=NOW)
         self.assertEqual(again.staged, [])
 
     def test_an_inquiry_while_development_task_is_due_is_not_recorded(self):
@@ -711,8 +643,7 @@ class TestDevelopmentReviewFeedback(unittest.TestCase):
         with mock.patch("observe_ci.collect.branch_head", return_value={"head": SHA_A}), \
              mock.patch("observe_ci.collect.development_review_feedback", return_value=inquiry), \
              mock.patch("observe_ci.collect.ci_snapshot") as snapshot:
-            observed = observe_ci.observe(object(), contributions={"c": rec}, operations={},
-                                          contracts={}, policy=policy(), now=NOW)
+            observed = observe_ci.observe(object(), contributions={"c": rec}, contracts={}, policy=policy(), now=NOW)
         self.assertEqual(observed.staged, [])
         snapshot.assert_not_called()
 
@@ -723,8 +654,7 @@ class TestDevelopmentReviewFeedback(unittest.TestCase):
         with mock.patch("observe_ci.collect.branch_head", return_value={"head": SHA_A}), \
              mock.patch("observe_ci.collect.development_review_feedback") as feedback, \
              mock.patch("observe_ci.collect.ci_snapshot") as snapshot:
-            observed = observe_ci.observe(object(), contributions={"c": rec}, operations={},
-                                          contracts={}, policy=policy(), now=NOW)
+            observed = observe_ci.observe(object(), contributions={"c": rec}, contracts={}, policy=policy(), now=NOW)
         self.assertEqual(observed.staged, [])
         feedback.assert_not_called()
         snapshot.assert_not_called()
@@ -808,7 +738,7 @@ class TestTick(unittest.TestCase):
                            admission_class=None)
         raw = {"id": rec["tracking_issue"]["id"], "number": rec["tracking_issue"]["number"],
                "body": "request", "labels": []}
-        tick = controller.tick(contributions={"c": rec}, operations={}, consumed={}, projects={},
+        tick = controller.tick(contributions={"c": rec}, consumed={}, projects={},
                                policy=policy(), inputs=controller.Inputs(now=T,
                                tracking_issues={raw["number"]: raw}, pressure=capacity.Pressure(ok=True)))
         final = [value for kind, value in tick.staged if kind == "contributions"][-1]
@@ -822,7 +752,7 @@ class TestTick(unittest.TestCase):
         active = contribution(phase="planning", activity="agent_running")
         active["active_task"] = {"dedupe_key": "k", "task": "planning", "revision": 0,
                                  "requested_at": NOW, "deadline_at": NOW, "generation": 0, "attempt": 1, "launched_at": None, "reason_ids": [], "feedback_evidence_ids": []}
-        tick = controller.tick(contributions={"c": active}, operations={}, consumed={}, projects={},
+        tick = controller.tick(contributions={"c": active}, consumed={}, projects={},
                                policy=policy(), inputs=controller.Inputs(now=T,
                                tracking_issues={raw["number"]: raw}, pressure=capacity.Pressure(ok=True)))
         self.assertFalse(any(kind == "contributions" and value["phase"] == "closed"
@@ -830,7 +760,7 @@ class TestTick(unittest.TestCase):
         # A request with a plan is not withdrawn by the label: the table's
         # guard requires no task, no plan, and no fork.
         planned = dict(rec, plan_evidence_id="plan-1")
-        tick = controller.tick(contributions={"c": planned}, operations={}, consumed={},
+        tick = controller.tick(contributions={"c": planned}, consumed={},
                                projects={}, policy=policy(), inputs=controller.Inputs(now=T,
                                tracking_issues={raw["number"]: raw}, pressure=capacity.Pressure(ok=True)))
         self.assertFalse(any(kind == "contributions" and value["phase"] == "closed"
@@ -853,7 +783,7 @@ class TestTick(unittest.TestCase):
 
         def tick(record):
             return controller.tick(
-                contributions={"c": record}, operations={}, consumed={}, projects={},
+                contributions={"c": record}, consumed={}, projects={},
                 policy=policy(), inputs=controller.Inputs(
                     now=T, tracking_issues={raw["number"]: raw},
                     pressure=capacity.Pressure(ok=True)))
@@ -879,7 +809,7 @@ class TestTick(unittest.TestCase):
                                  for kind, value in res.staged))
 
     def test_unlabeled_issue_without_state_is_a_noop(self):
-        tick = controller.tick(contributions={}, operations={}, consumed={}, projects={}, policy=policy(),
+        tick = controller.tick(contributions={}, consumed={}, projects={}, policy=policy(),
                                inputs=controller.Inputs(now=T, issues=[], tracking_issues={},
                                                         pressure=capacity.Pressure(ok=True)))
         self.assertFalse(any(kind == "contributions" for kind, _ in tick.staged))
@@ -887,7 +817,7 @@ class TestTick(unittest.TestCase):
 
     def test_idle_tick_selects_nothing(self):
         rec = contribution(activity="waiting_ci")
-        res = controller.tick(contributions={"a": rec}, operations={}, consumed={}, projects={},
+        res = controller.tick(contributions={"a": rec}, consumed={}, projects={},
                               policy=policy(), inputs=controller.Inputs(now=T))
         self.assertEqual(res.requested_effects, [])
         self.assertEqual(res.staged, [])
@@ -900,18 +830,18 @@ class TestTick(unittest.TestCase):
             {"issue_number": 12, "comment": comment(
                 f"/upstreaming pause contribution={cid} revision=0 reason=r", cid=5)},
         ])
-        res = controller.tick(contributions={"a": rec}, operations={}, consumed={}, projects={},
+        res = controller.tick(contributions={"a": rec}, consumed={}, projects={},
                               policy=policy(), inputs=inputs)
         self.assertEqual(res.requested_effects, [])
         self.assertTrue(any(k == "contributions" and r["paused"] for k, r in res.staged))
 
     def test_repair_selected_with_capacity_only(self):
         rec = contribution(activity="fix_needed")
-        none = controller.tick(contributions={"a": rec}, operations={}, consumed={}, projects={},
+        none = controller.tick(contributions={"a": rec}, consumed={}, projects={},
                                policy=policy(), inputs=controller.Inputs(now=T))
         self.assertEqual(none.requested_effects, [])
         self.assertIn("no expensive admission", none.report["deferred"][0]["why"])
-        res = controller.tick(contributions={"a": rec}, operations={}, consumed={}, projects={},
+        res = controller.tick(contributions={"a": rec}, consumed={}, projects={},
                               policy=policy(), inputs=controller.Inputs(now=T, pressure=capacity.Pressure(ok=True)))
         self.assertEqual(len(res.requested_effects), 1)
         eff = res.requested_effects[0]
@@ -921,7 +851,7 @@ class TestTick(unittest.TestCase):
         rec = contribution(activity="fix_needed")
         rec["pending_feedback_evidence_ids"] = ["review-1", "review-2"]
         rec["last_ci_evidence_id"] = "ci-3"
-        res = controller.tick(contributions={"a": rec}, operations={}, consumed={}, projects={},
+        res = controller.tick(contributions={"a": rec}, consumed={}, projects={},
                               policy=policy(), inputs=controller.Inputs(
                                   now=T, pressure=capacity.Pressure(ok=True)),
                               evidence={"ci-3": ci_record("ci-3", SHA_A, failing="build")})
@@ -929,16 +859,6 @@ class TestTick(unittest.TestCase):
                          ["review-1", "review-2", "ci-3", "plan-1"])
         self.assertEqual(res.requested_effects[0]["feedback_evidence_ids"],
                          ["review-1", "review-2"])
-
-    def test_uncertain_operation_holds_task(self):
-        rec = contribution(activity="fix_needed")
-        op = recovery.plan(contribution_id=rec["contribution_id"], revision=0, kind="branch_update",
-                           policy_version="p", reason_ids=[], target={"repository": "r"}, now=NOW)
-        op["status"] = "uncertain"
-        res = controller.tick(contributions={"a": rec}, operations={op["operation_id"]: op}, consumed={},
-                              projects={}, policy=policy(),
-                              inputs=controller.Inputs(now=T, pressure=capacity.Pressure(ok=True)))
-        self.assertEqual(res.requested_effects, [])
 
     def test_dispatch_once_per_task_and_no_deadline(self):
         from datetime import timedelta
@@ -949,7 +869,7 @@ class TestTick(unittest.TestCase):
         contribs = {"c": rec}
         dispatched = []
         for i in range(4):
-            snap = reconcile.Snapshot(contributions=contribs, operations={}, consumed={}, projects={}, evidence={})
+            snap = reconcile.Snapshot(contributions=contribs, consumed={}, projects={}, evidence={})
             out = reconcile.tick(None, snap, policy=policy(read_only=False), now=T + timedelta(minutes=15 * i),
                                  publications=[], pressure=capacity.Pressure(ok=True), observe=False)
             dispatched += [e["task"] for e in out.report["requested_effects"]]
@@ -962,7 +882,7 @@ class TestTick(unittest.TestCase):
         # No outcome past the recorded deadline: no row reads the deadline,
         # so nothing changes and nothing is dispatched again; a terminal
         # graph is recovered by the table's task recovery rows.
-        snap = reconcile.Snapshot(contributions=contribs, operations={}, consumed={}, projects={}, evidence={})
+        snap = reconcile.Snapshot(contributions=contribs, consumed={}, projects={}, evidence={})
         out = reconcile.tick(None, snap, policy=policy(read_only=False), now=T + timedelta(hours=7),
                              publications=[], pressure=capacity.Pressure(ok=True), observe=False)
         self.assertEqual(out.report["requested_effects"], [])
@@ -981,7 +901,7 @@ class TestTick(unittest.TestCase):
                "plan": plan(), "proposal": {"diagnosis": "Bounded wheel integration work is actionable."},
                "artifact": {"digest": "sha256:" + "0" * 64}}
         legacy = dict(pub, publication_artifact_id=2, worker_run_id="6", plan={"legacy": "missing decision"})
-        snap = reconcile.Snapshot(contributions={"c": rec}, operations={}, consumed={}, projects={}, evidence={})
+        snap = reconcile.Snapshot(contributions={"c": rec}, consumed={}, projects={}, evidence={})
         out = reconcile.tick(
             None,
             snap,
@@ -1008,7 +928,6 @@ class TestTick(unittest.TestCase):
         self.assertTrue(final["scope_coverage_complete"])
         self.assertIsNone(final["pending_human_action"])
         self.assertEqual(out.report["provisioning"], [])
-        self.assertIsNone(final["active_operation_id"])
         self.assertTrue(any(item.get("ignored") == "superseded publication artifact"
                             for item in out.report["publications"]))
         self.assertEqual([e["task"] for e in out.report["requested_effects"]],
@@ -1016,7 +935,6 @@ class TestTick(unittest.TestCase):
         kinds = [r["kind"] for k, r in out.staged if k == "events"]
         self.assertIn("admit_development", kinds)
         self.assertEqual(kinds[-1], "request_patch")
-        self.assertNotIn("start_operation", kinds)
 
     def test_refresh_plan_returns_to_existing_pr_and_requires_worker_pass(self):
         import commands
@@ -1038,7 +956,7 @@ class TestTick(unittest.TestCase):
                "worker_run_id": "9", "publication_artifact_id": 5,
                "plan": plan(), "proposal": {"diagnosis": "Fresh complete plan."},
                "artifact": {"digest": "sha256:" + "2" * 64}}
-        snap = reconcile.Snapshot(contributions={"c": refreshed}, operations={}, consumed={},
+        snap = reconcile.Snapshot(contributions={"c": refreshed}, consumed={},
                                   projects={}, evidence={})
         out = reconcile.tick(None, snap, policy=policy(read_only=False), now=T,
                              publications=[pub], pressure=capacity.Pressure(ok=True), observe=False)
@@ -1069,7 +987,7 @@ class TestTick(unittest.TestCase):
                                                 "generation": 0, "dedupe_key": "k"},
                "worker_run_id": "8", "publication_artifact_id": 4, "plan": research,
                "proposal": {"diagnosis": "No actionable patch."}, "artifact": {"digest": "sha256:" + "1" * 64}}
-        snap = reconcile.Snapshot(contributions={"c": rec}, operations={}, consumed={}, projects={}, evidence={})
+        snap = reconcile.Snapshot(contributions={"c": rec}, consumed={}, projects={}, evidence={})
         out = reconcile.tick(None, snap, policy=policy(read_only=False), now=T, publications=[pub],
                              pressure=capacity.Pressure(ok=True), observe=False)
         final = [r for k, r in out.staged if k == "contributions"][-1]
@@ -1081,7 +999,7 @@ class TestTick(unittest.TestCase):
 
     def test_command_resolves_contribution_from_issue(self):
         rec = contribution(activity="waiting_ci")
-        res = controller.tick(contributions={"a": rec}, operations={}, consumed={}, projects={}, policy=policy(),
+        res = controller.tick(contributions={"a": rec}, consumed={}, projects={}, policy=policy(),
                               inputs=controller.Inputs(now=T, comments=[
                                   {"issue_number": 12, "comment": comment('/upstreaming pause reason="test"', cid=7)},
                                   {"issue_number": 999, "comment": comment("/upstreaming pause", cid=8)},
@@ -1098,7 +1016,7 @@ class TestTick(unittest.TestCase):
 
     def test_intake_creates_queued_contribution(self):
         from tests.test_commands_intake import issue
-        res = controller.tick(contributions={}, operations={}, consumed={}, projects={},
+        res = controller.tick(contributions={}, consumed={}, projects={},
                               policy=policy(), inputs=controller.Inputs(
                                   now=T, issues=[issue()], acceptances={77: OWNER["id"]},
                                   upstream_snapshots={"example/proj": {
@@ -1115,13 +1033,11 @@ class TestTick(unittest.TestCase):
         self.assertEqual(res.requested_effects, [])
         snapshots = {"example/proj": {"repository_id": 99, "base_ref": "main",
                                       "base_sha": "a" * 40}}
-        waiting = controller.tick(contributions={begun["contribution_id"]: begun}, operations={},
-                                  consumed={}, projects={}, policy=policy(),
+        waiting = controller.tick(contributions={begun["contribution_id"]: begun}, consumed={}, projects={}, policy=policy(),
                                   inputs=controller.Inputs(now=T, upstream_snapshots=snapshots))
         self.assertEqual(waiting.requested_effects, [])
         self.assertEqual([r for k, r in waiting.staged if k == "contributions"], [])
-        later = controller.tick(contributions={begun["contribution_id"]: begun}, operations={},
-                                consumed={}, projects={}, policy=policy(),
+        later = controller.tick(contributions={begun["contribution_id"]: begun}, consumed={}, projects={}, policy=policy(),
                                 inputs=controller.Inputs(
                                     now=T, upstream_snapshots=snapshots,
                                     provisions={begun["contribution_id"]: provisioned(begun)}))
@@ -1140,7 +1056,7 @@ class TestTick(unittest.TestCase):
         # binds them and begins provisioning, and the planning task is
         # requested once the fork is read back.
         from tests.test_commands_intake import issue
-        res = controller.tick(contributions={}, operations={}, consumed={}, projects={},
+        res = controller.tick(contributions={}, consumed={}, projects={},
                               policy=policy(), inputs=controller.Inputs(
                                   now=T, issues=[issue()], acceptances={77: OWNER["id"]}))
         self.assertEqual(res.requested_effects, [])
@@ -1150,8 +1066,7 @@ class TestTick(unittest.TestCase):
         queued = [r for k, r in res.staged if k == "contributions"][-1]
         self.assertEqual((queued["phase"], queued["activity"], queued["active_task"]),
                          ("queued", "idle", None))
-        waiting = controller.tick(contributions={queued["contribution_id"]: queued}, operations={},
-                                  consumed={}, projects={}, policy=policy(),
+        waiting = controller.tick(contributions={queued["contribution_id"]: queued}, consumed={}, projects={}, policy=policy(),
                                   inputs=controller.Inputs(now=T))
         self.assertEqual(waiting.requested_effects, [])
         why = [d["why"] for d in waiting.report["deferred"]
@@ -1160,14 +1075,12 @@ class TestTick(unittest.TestCase):
         self.assertIn("upstream identity and base not bound", why[0])
         snapshots = {"example/proj": {"repository_id": 99, "base_ref": "main",
                                       "base_sha": "a" * 40}}
-        again = controller.tick(contributions={queued["contribution_id"]: queued}, operations={},
-                                consumed={}, projects={}, policy=policy(),
+        again = controller.tick(contributions={queued["contribution_id"]: queued}, consumed={}, projects={}, policy=policy(),
                                 inputs=controller.Inputs(now=T, upstream_snapshots=snapshots))
         begun = [r for k, r in again.staged if k == "contributions"][-1]
         self.assertEqual((begun["phase"], begun["activity"]), ("queued", "provisioning"))
         self.assertEqual(again.requested_effects, [])
-        planned = controller.tick(contributions={begun["contribution_id"]: begun}, operations={},
-                                  consumed={}, projects={}, policy=policy(),
+        planned = controller.tick(contributions={begun["contribution_id"]: begun}, consumed={}, projects={}, policy=policy(),
                                   inputs=controller.Inputs(
                                       now=T, upstream_snapshots=snapshots,
                                       provisions={begun["contribution_id"]: provisioned(begun)}))
@@ -1189,7 +1102,7 @@ class TestRefreshFromParkedBindsIdentity(unittest.TestCase):
     def tick(self, rec, snapshots):
         cid = rec["contribution_id"]
         return controller.tick(
-            contributions={cid: rec}, operations={}, consumed={}, projects={}, policy=policy(),
+            contributions={cid: rec}, consumed={}, projects={}, policy=policy(),
             inputs=controller.Inputs(now=T, upstream_snapshots=snapshots, comments=[
                 {"issue_number": 12, "comment": comment(
                     f'/upstreaming refresh contribution={cid} revision=4 reason="clean start"',
@@ -1205,7 +1118,7 @@ class TestRefreshFromParkedBindsIdentity(unittest.TestCase):
         provisions = {rec["contribution_id"]: provisioned(rec)} \
             if engine.state_key(rec) == "queued.provisioning" else {}
         return controller.tick(
-            contributions={rec["contribution_id"]: rec}, operations={}, consumed={}, projects={},
+            contributions={rec["contribution_id"]: rec}, consumed={}, projects={},
             policy=policy(), inputs=controller.Inputs(now=T, upstream_snapshots=snapshots,
                                                       provisions=provisions))
 
@@ -1252,7 +1165,7 @@ class TestRefreshFromParkedBindsIdentity(unittest.TestCase):
                 # A later tick with the snapshot binds them and begins
                 # provisioning; the task is requested once the fork is read.
                 later = controller.tick(
-                    contributions={final["contribution_id"]: final}, operations={}, consumed={},
+                    contributions={final["contribution_id"]: final}, consumed={},
                     projects={}, policy=policy(), inputs=controller.Inputs(
                         now=T, upstream_snapshots={"example/proj": dict(self.SNAPSHOT)}))
                 self.assertEqual(later.requested_effects, [])
@@ -1265,7 +1178,7 @@ class TestRefreshFromParkedBindsIdentity(unittest.TestCase):
     def test_a_parked_record_is_not_bound_or_paused_without_a_restart(self):
         rec = self.parked()
         res = controller.tick(
-            contributions={"a": rec}, operations={}, consumed={}, projects={}, policy=policy(),
+            contributions={"a": rec}, consumed={}, projects={}, policy=policy(),
             inputs=controller.Inputs(now=T, upstream_snapshots={"example/proj": dict(
                 self.SNAPSHOT, repository_id=77)}))
         self.assertEqual(res.staged, [])
@@ -1515,8 +1428,7 @@ class TestBaseBranchUnavailable(unittest.TestCase):
         """One tick; with ``provision``, the provisioning pass of this run
         created the fork of ``rec`` and it is read back."""
         return controller.tick(
-            contributions={rec["contribution_id"]: rec}, operations={},
-            consumed={} if consumed is None else consumed, projects={}, policy=policy(),
+            contributions={rec["contribution_id"]: rec}, consumed={} if consumed is None else consumed, projects={}, policy=policy(),
             inputs=controller.Inputs(now=now, comments=list(comments),
                                      upstream_snapshots={"example/proj": snapshot}
                                      if snapshot is not None else {},
@@ -2167,7 +2079,7 @@ class TestBaseBranchUnavailable(unittest.TestCase):
         self.assertEqual([e["kind"] for e in self.events(res)], ["require_base_branch"])
         self.assertEqual(engine.state_key(self.final(res, rec)), "upstream_review.waiting_human")
 
-    # A paused record, an open operation, and another pending action keep
+    # A paused record and another pending action keep
     # the rename for later.
 
     def test_a_paused_record_follows_the_rename_once_resumed(self):
@@ -2186,15 +2098,6 @@ class TestBaseBranchUnavailable(unittest.TestCase):
         self.assertFalse(final["paused"])
         self.assertEqual((final["upstream"]["base_ref"], final["upstream_pr"]["base_ref"]),
                          ("main", "main"))
-
-    def test_an_open_operation_holds_the_rename(self):
-        rec = self.reviewing("waiting_ci", active_operation_id="op-" + "d" * 24)
-        snapshot = collect.upstream_snapshots(self.renamed_api(), [rec], [],
-                                              policy())["example/proj"]
-        res = self.tick(rec, snapshot)
-        self.assertNotIn("follow_renamed_base", [e["kind"] for e in self.events(res)])
-        self.assertEqual(self.final(res, rec)["upstream"]["base_ref"], "master")
-        self.assertNotIn("base_branch_renamed", res.report)
 
     def test_a_failed_comparison_is_a_failed_read_through_the_tick(self):
         class NoCompare(self.Api):
@@ -2324,7 +2227,7 @@ class TestBaseBranchUnavailable(unittest.TestCase):
         # One row ends the waits failed reads and a rename caused; it applies
         # to this one once the repository is read under its recorded name.
         self.assertIsNone(refusal(wait, "resume_upstream_read", policy=policy(), now=NOW,
-                                         facts={"upstream_read_again"}, open_operations=()))
+                                         facts={"upstream_read_again"}))
         # Still named otherwise: it is read, and the wait stays.
         api = self.Api(full_name="other/proj")
         snapshot = collect.upstream_snapshots(api, [wait], [], policy())["example/proj"]
@@ -2503,13 +2406,12 @@ class TestBaseBranchUnavailable(unittest.TestCase):
         res = self.tick(named, dict(self.MISSING, repository_id=1, ref=None))
         self.assertEqual(self.events(res), [])
 
-    def test_the_rename_wait_stays_while_paused_or_an_operation_is_open(self):
+    def test_the_rename_wait_stays_while_paused(self):
         rec = contribution(phase="development", activity="fix_needed")
         wait = self.final(self.tick(rec, dict(self.MOVED)), rec)
         paused = dict(wait, paused=True, paused_at=NOW, paused_by="human",
                       paused_reason="hold")
-        busy = dict(wait, active_operation_id="op-1")
-        for name, held in (("paused", paused), ("open operation", busy)):
+        for name, held in (("paused", paused),):
             for snapshot in (dict(self.SNAPSHOT), dict(self.MISSING), dict(self.MOVED)):
                 with self.subTest(name, snapshot=snapshot.get("error", "read")):
                     res = self.tick(held, snapshot)
@@ -2839,7 +2741,7 @@ class TestPauseOnFreshRequest(unittest.TestCase):
     def test_pause_posted_with_the_request_stops_the_first_dispatch(self):
         from tests.test_commands_intake import issue
         iss = issue(actor={"id": 1001, "login": "owner"}, number=4935)
-        res = controller.tick(contributions={}, operations={}, consumed={}, projects={}, policy=policy(),
+        res = controller.tick(contributions={}, consumed={}, projects={}, policy=policy(),
                               inputs=controller.Inputs(now=T, issues=[iss], pressure=capacity.Pressure(ok=True),
                                                        comments=[{"issue_number": 4935, "comment": comment(
                                                            '/upstreaming pause reason="test"', cid=5)}]))

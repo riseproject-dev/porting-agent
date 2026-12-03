@@ -9,6 +9,7 @@ import unittest
 from datetime import datetime, timedelta
 from pathlib import Path
 
+import ci_rerun
 import commands
 import engine
 import lifecycle as lc
@@ -55,7 +56,12 @@ SAMPLE = {
     "handoff_request": {"command_id": "observation-ci-2-8-1", "head": SHA_A, "revision": 0},
     "handoff_approval": {"command_id": "comment-1", "actor": OWNER, "head": SHA_A, "revision": 0,
                          "evidence_ids": ["ci-2-7-1"]},
-    "active_operation_id": "op-handoff-1",
+    "ci_rerun": {"head_sha": SHA_A, "evidence_id": "ci-2-7-1",
+                 "runs": [{"run_id": 7, "from_attempt": 1, "run_attempt": None}]},
+    "clean_head_ci_dispatch": {"head_sha": SHA_B, "dispatched": False,
+                               "reason": "not_needed: the clean head has the tree of the "
+                                         "candidate head",
+                               "workflow": None, "run_id": None},
     "pending_feedback_evidence_ids": ["review-2-1-5"],
     "processed_review_ids": [5], "processed_review_comment_ids": [6],
     "processed_pr_conversation_comment_ids": [7],
@@ -309,31 +315,25 @@ class TestTableIsExercised(unittest.TestCase):
                 self.assertIsNone(engine.state_problem(new) if new["phase"] != "handoff"
                                   else engine.state_problem(new))
 
-    def test_the_rows_that_wait_for_an_open_operation_refuse_while_one_is_open(self):
-        """The nomination, the return for feedback or series requirements and
-        the task allocations of development and upstream review wait for an
-        open operation, through the record and through the store."""
-        waiting = {"nominate_for_handoff", "return_for_feedback", "request_patch",
-                   "request_repair", "request_upstream_revision", "request_review_revision"}
+    def test_no_task_is_requested_while_a_published_head_awaits_its_pr(self):
+        """The task rows of `development.fix_needed` wait while the caller
+        read a published head without its development PR."""
+        waiting = {"request_patch", "request_repair", "exhaust_repair_attempts"}
         seen = set()
         for state, verb, t, _target in all_rows():
-            if verb not in waiting:
+            if lc.NO_DEVELOPMENT_PR_DUE not in t.guard:
                 continue
+            self.assertEqual(state, "development.fix_needed")
             seen.add(verb)
-            self.assertIn("no open operation", t.guard, (state, verb))
             rec, kwargs = scenario(state, verb, t)
-            kwargs = {k: v for k, v in kwargs.items() if k != "open_operations"}
+            self.assertNotIn("development_pr_due", kwargs["facts"])
             self.assertIsInstance(engine.try_apply_transition(rec, verb, **kwargs),
                                   engine.Applied)
-            with self.subTest(state=state, verb=verb, via="record"):
-                busy = dict(rec, active_operation_id="op-7")
-                out = engine.try_apply_transition(busy, verb, **kwargs)
-                self.assertEqual((out.kind, out.detail),
-                                 (engine.Refusal.FENCED, "operation op-7 is open"))
-            with self.subTest(state=state, verb=verb, via="store"):
-                out = engine.try_apply_transition(rec, verb, open_operations=("op-8",), **kwargs)
-                self.assertEqual((out.kind, out.detail),
-                                 (engine.Refusal.FENCED, "operation op-8 is open"))
+            with self.subTest(state=state, verb=verb):
+                due = dict(kwargs, facts=kwargs["facts"] | {"development_pr_due"})
+                out = engine.try_apply_transition(rec, verb, **due)
+                self.assertIsInstance(out, engine.Refused)
+                self.assertEqual(out.guard, lc.NO_DEVELOPMENT_PR_DUE)
         self.assertEqual(seen, waiting)
 
     def test_no_row_is_taken_without_each_of_its_facts(self):
@@ -345,7 +345,7 @@ class TestTableIsExercised(unittest.TestCase):
                         continue  # required for pr_closed_unmerged only, tested below
                     fewer = dict(kwargs, facts=kwargs["facts"] - {fact})
                     if verb == "require_provisioning_intervention":
-                        fewer["counts"] = {"operation_launch": 0}
+                        fewer["counts"] = {"fork_provisioning": 0}
                     if verb == "reject_patch_proposal":
                         fewer["counts"] = dict(kwargs["counts"], flaky_reruns=0)
                     out = take(rec, verb, **fewer)
@@ -643,7 +643,7 @@ class TestTableDecisions(unittest.TestCase):
         preparing = dict(waiting, activity="preparing_submission", clean_head_ci_since=None)
         self.assertFalse(take(
             preparing, "return_for_repair", policy=POLICY, now=NOW,
-            facts={"submission_comment_failed"}).accepted)
+            facts={"upstream_branch_invalid"}).accepted)
         with self.assertRaisesRegex(lc.TransitionError, "does not set last_ci_evidence_id"):
             take(preparing, "return_for_repair", policy=POLICY, now=NOW,
                                     facts={"clean_head_moved"},
@@ -675,18 +675,23 @@ class TestTableDecisions(unittest.TestCase):
         waiting = contribution(phase="development", activity="waiting_ci")
         head = waiting["fork"]["head_sha"]
         fact = {"ci_interrupted_on_head"}
+        rerun = {"ci_rerun": ci_rerun.recorded(head, [{"run_id": 7, "from_attempt": 1}],
+                                               "ci-2-7-1")}
+        with self.assertRaisesRegex(lc.TransitionError, "a value is required"):
+            take(waiting, "rerun_interrupted_ci", policy=POLICY, now=NOW, facts=fact)
         once = take(waiting, "rerun_interrupted_ci", policy=POLICY, now=NOW,
-                                       facts=fact)
+                                       facts=fact, values=rerun)
+        self.assertEqual(once.record["ci_rerun"], rerun["ci_rerun"])
         self.assertTrue(once.accepted, once.reason)
         self.assertEqual(once.charged, ())
         self.assertEqual(once.record["budget"]["reruns"],
                          {"head_sha": head, "flaky": 0, "interrupted": 1})
         twice = take(once.record, "rerun_interrupted_ci", policy=POLICY,
-                                        now=NOW, facts=fact).record
+                                        now=NOW, facts=fact, values=rerun).record
         limit = lc.budget_limit("interrupted_reruns", POLICY)
         self.assertEqual(twice["budget"]["reruns"]["interrupted"], limit)
         refused = take(twice, "rerun_interrupted_ci", policy=POLICY, now=NOW,
-                                          facts=fact)
+                                          facts=fact, values=rerun)
         self.assertEqual(refused.reason, "interrupted_reruns is exhausted")
         waited = take(twice, "exhaust_interrupted_reruns", policy=POLICY,
                                          now=NOW, facts=fact).record
@@ -710,12 +715,12 @@ class TestTableDecisions(unittest.TestCase):
         # Counts recorded for another head are not counts of this one.
         other = dict(twice, fork=dict(twice["fork"], head_sha=SHA_C))
         self.assertTrue(take(other, "rerun_interrupted_ci", policy=POLICY,
-                                                now=NOW, facts=fact).accepted)
+                                                now=NOW, facts=fact, values=rerun).accepted)
         # A record without the field counts from zero.
         bare = dict(waiting, budget={k: v for k, v in waiting["budget"].items() if k != "reruns"})
         self.assertEqual(take(
             bare, "rerun_interrupted_ci", policy=POLICY, now=NOW,
-            facts=fact).record["budget"]["reruns"]["interrupted"], 1)
+            facts=fact, values=rerun).record["budget"]["reruns"]["interrupted"], 1)
         setters = {e.verb for e in lc.table_edges() if lc.RERUNS in e.transition.effects.sets}
         self.assertEqual(setters, set(lc.RERUN_RESTART_VERBS))
 
@@ -1010,16 +1015,13 @@ class TestEngineRefusesWhatTheTableDoesNotState(unittest.TestCase):
         self.assertEqual(resolve_command(gate, resume, policy=POLICY, now=NOW)[0],
                          "resume_pause")
 
-    def test_park_needs_a_reason_and_no_open_operation(self):
+    def test_park_needs_a_reason(self):
         rec = contribution(phase="development", activity="waiting_ci", revision=4)
         stale_park = commands.parse('/upstreaming park revision=2 reason="stop"')
         out = take_command(rec, stale_park, policy=POLICY, now=NOW, command_id="c")
         self.assertEqual(engine.state_key(out.record), "parked.idle")
         self.assertEqual((out.record["parked_reason"], out.record["previous_phase"]),
                          ("stop", "development"))
-        busy = take_command(rec, stale_park, policy=POLICY, now=NOW, command_id="c",
-                                    open_operations=("op-7",))
-        self.assertEqual((busy.accepted, busy.reason), (False, "operation op-7 is open"))
         locked = contribution(phase="release_wait", activity="idle")
         verb, why = resolve_command(locked, stale_park, policy=POLICY, now=NOW)
         self.assertIsNone(verb)
@@ -1078,7 +1080,6 @@ class TestSubmitUpstream(unittest.TestCase):
         new = out.record
         self.assertEqual(engine.state_key(new), "handoff.review_due")
         self.assertEqual(new["handoff_approval"], self.VALUES["handoff_approval"])
-        self.assertIsNone(new["active_operation_id"])
         self.assertIsNone(new["pending_human_action"])
         self.assertEqual(new["revision"], rec["revision"])
         self.assertEqual((new["fork"], new["handoff_request"], new["last_ci_evidence_id"]),

@@ -374,7 +374,7 @@ class TestImmutableTrackingIssue(unittest.TestCase):
         rec["tracking_issue"] = {"id": 5000, "number": 12}
         issue = {"id": 5000, "number": 12, "body": body,
                  "labels": [{"name": controller.INTAKE_LABEL}]}
-        result = controller.tick(contributions={"c": rec}, operations={}, consumed={}, projects={}, policy=policy(read_only=False),
+        result = controller.tick(contributions={"c": rec}, consumed={}, projects={}, policy=policy(read_only=False),
                                  inputs=controller.Inputs(now=datetime.fromisoformat(NOW), pressure=capacity.Pressure(ok=True),
                                                           tracking_issues={12: issue}))
         claimed = [r for k, r in result.staged if k == "contributions"][-1]

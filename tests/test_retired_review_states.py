@@ -108,7 +108,7 @@ class TestRetiredStates(unittest.TestCase):
         fixtures = Path(__file__).parent / "fixtures" / "live-handoff-r6"
         evidence = {item["evidence_id"]: item for item in (
             json.loads((fixtures / name).read_text()) for name in ("evidence-ci.json", "plan.json"))}
-        snap = reconcile.Snapshot(contributions={"c": new}, operations={}, consumed={},
+        snap = reconcile.Snapshot(contributions={"c": new}, consumed={},
                                   projects={}, evidence=evidence)
         out = reconcile.tick(None, snap, policy=policy(),
                              now=datetime.fromisoformat("2026-11-23T10:00:00+00:00"),

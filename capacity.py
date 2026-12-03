@@ -15,7 +15,7 @@ import json
 from dataclasses import dataclass, field
 from datetime import datetime, timezone
 from pathlib import Path
-from typing import Any, Iterable
+from typing import Any
 
 from common import NATIVE_RUNNER_LABEL, load_policy
 
@@ -80,21 +80,6 @@ def pressure(
         now=now,
         max_age_seconds=policy["capacity"]["max_age_seconds"],
     )
-
-
-def reserved_jobs(operations: Iterable[dict]) -> int:
-    """Estimated jobs held by pipeline operations not yet visible or not yet
-    finished. Observed run IDs replace the estimate (no double counting) in
-    the caller once the runs' jobs appear in usage data."""
-    total = 0
-    for op in operations:
-        r = op.get("capacity_reservation")
-        if not r or op["status"] in ("failed", "not_launched"):
-            continue
-        if r.get("observed_run_ids"):
-            continue
-        total += r.get("estimated_jobs", 0)
-    return total
 
 
 def admit_expensive(p: Pressure, *, reserved: int, estimated_jobs: int, policy: dict) -> tuple[bool, str]:

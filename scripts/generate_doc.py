@@ -55,11 +55,16 @@ TERMINAL_REASON_LABELS = {
 WAIT_LABELS = {
     lifecycle.Trigger.OBSERVATION: "observation",
     lifecycle.Trigger.RESULT: "the Result of a requested task",
-    lifecycle.Trigger.OPERATION: "a remote operation",
 }
 # The rows a human command or a rule takes in many states say nothing about
 # what a state waits for.
 _RULE_VERBS = frozenset(lifecycle.RULES)
+# A row the controller takes on the read-back of a call it makes itself is
+# what a state waits for only while the record lacks what the row records.
+_CALL_VERBS = {
+    "open_development_pr": lambda state: bool((state.get("fork") or {}).get("repository_id"))
+    and (state.get("fork") or {}).get("pr_number") is None,
+}
 
 
 def _policy() -> dict:
@@ -80,6 +85,8 @@ def _waiting_for(state: dict, key: str, ci_evidence: dict | None) -> str:
         for edge in lifecycle.state_edges(key):
             t = edge.transition
             if t.trigger != lifecycle.Trigger.TICK or edge.verb in _RULE_VERBS:
+                continue
+            if edge.verb in _CALL_VERBS and not _CALL_VERBS[edge.verb](state):
                 continue
             facts, why = [], None
             for guard in t.guard:
@@ -102,6 +109,10 @@ def _waiting_for(state: dict, key: str, ci_evidence: dict | None) -> str:
                 if e.transition.trigger in WAIT_LABELS and e.verb not in _RULE_VERBS]
     if triggers:
         return "waiting for " + " or ".join(dict.fromkeys(triggers))
+    # A state only the controller leaves, by a call it makes itself.
+    if any(e.transition.trigger == lifecycle.Trigger.TICK and e.verb not in _RULE_VERBS
+           for e in lifecycle.state_edges(key)) and not unmet:
+        return "waiting for the next pass of the controller"
     return f"waiting until {unmet}" if unmet else ""
 
 

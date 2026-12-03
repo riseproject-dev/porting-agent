@@ -123,7 +123,7 @@ def ci_snapshot(head, verdict):
 
 def tick(record, publications=(), *, observe=False, verdict="pending", head=SHA_A, feedback=None,
          capacity_ok=True, policy=POLICY, now=T, comments=()):
-    snapshot = reconcile.Snapshot({"c": copy.deepcopy(record)}, {}, {}, {}, {})
+    snapshot = reconcile.Snapshot({"c": copy.deepcopy(record)}, {}, {}, {})
     upstream = {"id": UPSTREAM_PR["id"], "number": UPSTREAM_PR["number"], "state": "open",
                 "merged": False, "merged_at": None, "merge_commit_sha": None, "base_ref": "main",
                 "base_repository_id": 1, "head_ref": "riscv64", "head_sha": head,
@@ -222,7 +222,6 @@ class TestResultAfterTheWorkWasStopped(unittest.TestCase):
                           "result_status": pub["status"], "task_revision": record["revision"],
                           "task_generation": pub["task"]["generation"],
                           "task_work": pub["task"]["dedupe_key"]})
-        self.assertEqual([k for k, _ in output.staged if k == "operations"], [])
         attempts = [e for k, e in output.staged if k == "evidence"]
         self.assertEqual([e["kind"] for e in attempts], [] if pushed else ["worker_report"])
         for attempt in attempts:
@@ -328,7 +327,6 @@ class TestResultAfterTheWorkWasStopped(unittest.TestCase):
              after["pending_human_action"], after["budget"], after["processed_results"]),
             (None, None,
              dict(record["budget"], attempts_used=record["budget"]["attempts_used"] + 1), [999]))
-        self.assertEqual([k for k, _ in output.staged if k == "operations"], [])
         # The attempt of a Result that pushed nothing is recorded for the
         # history of the later tasks.
         self.assertEqual(

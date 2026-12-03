@@ -48,7 +48,7 @@ class TestParallelTasks(unittest.TestCase):
                                "deadline_at": T.isoformat(), "launched_at": None,
                                "reason_ids": [], "feedback_evidence_ids": []}
         records["busy"] = busy
-        res = controller.tick(contributions=copy.deepcopy(records), operations={}, consumed={},
+        res = controller.tick(contributions=copy.deepcopy(records), consumed={},
                               projects={}, policy=pol,
                               inputs=controller.Inputs(now=T, pressure=capacity.Pressure(ok=True)))
         # 1. Both due contributions get a task of their own; the busy one none.
@@ -77,7 +77,7 @@ class TestParallelTasks(unittest.TestCase):
                          "artifact": {"digest": "sha256:" + str(n) * 64}})
         snap = reconcile.Snapshot(contributions={f"c{i}": claimed[cid]
                                                  for i, cid in enumerate(sorted(selected))},
-                                  operations={}, consumed={}, projects={}, evidence={})
+                                  consumed={}, projects={}, evidence={})
         out = reconcile.tick(None, snap, policy=pol, now=T, publications=pubs,
                              pressure=capacity.Pressure(ok=True), observe=False)
         folded = {r["contribution_id"]: r for k, r in out.staged if k == "contributions"}

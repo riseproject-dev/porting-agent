@@ -40,7 +40,6 @@ class TestWorkerBlockedRecovery(unittest.TestCase):
             phase="development",
             activity="waiting_ci",
             active_task=None,
-            active_operation_id=None,
             fork={
                 "repository_id": 55,
                 "name": "riseproject-upstreaming/ciso8601",
@@ -48,18 +47,10 @@ class TestWorkerBlockedRecovery(unittest.TestCase):
                 "pr_number": None,
             },
         )
-        operations = {
-            "op-e6b6689f44d1434a6adcabcd": json.loads(
-                (FIXTURE / "canary-operation.json").read_text()
-            ),
-            "op-eedfbd35ac6db9c814795d66": json.loads(
-                (FIXTURE / "fork-operation.json").read_text()
-            ),
-        }
-        fork_op = operations["op-eedfbd35ac6db9c814795d66"]
-        operations[fork_op["operation_id"]] = dict(fork_op, status="confirmed")
+        # The fixture predates the removal of the operation records.
+        record.pop("active_operation_id", None)
         project = json.loads((FIXTURE / "project.json").read_text())
-        return record, operations, project
+        return record, project
 
     def test_a_blocker_without_requested_task_is_a_late_result(self):
         """The record names the blocked run as its proposal, but holds no task
@@ -67,7 +58,7 @@ class TestWorkerBlockedRecovery(unittest.TestCase):
         takes `record_late_effect`, once."""
         with tempfile.TemporaryDirectory() as temporary:
             publication = self.publication(temporary)
-        record, operations, project = self.state()
+        record, project = self.state()
         record["revision"] += 1
         # `development.waiting_ci` requires the development PR: a record
         # without one is healed first (``reconcile._heal_invariant``).
@@ -77,7 +68,7 @@ class TestWorkerBlockedRecovery(unittest.TestCase):
             return reconcile.tick(
                 None,
                 reconcile.Snapshot(
-                    {"c": record}, operations, {}, {project["project_id"]: project}, {}
+                    {"c": record}, {}, {project["project_id"]: project}, {}
                 ),
                 policy=policy(read_only=False),
                 now=datetime.fromisoformat(now),
@@ -149,7 +140,7 @@ class TestWorkerBlockedRecovery(unittest.TestCase):
         self.assertEqual((record["phase"], record["activity"]), ("development", "fix_needed"))
 
         def select(record):
-            res = controller.tick(contributions={"c": record}, operations={}, consumed={},
+            res = controller.tick(contributions={"c": record}, consumed={},
                                   projects={}, policy=policy(),
                                   inputs=controller.Inputs(now=datetime.fromisoformat(
                                       "2026-11-22T06:00:00+00:00"),

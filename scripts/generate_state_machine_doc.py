@@ -104,21 +104,6 @@ def rule_flowchart(verb: str) -> str:
     return "\n".join(lines)
 
 
-def operation_flowchart() -> str:
-    lines = ["```mermaid", "flowchart TB"]
-    for group, is_open in (("open", True), ("closed", False)):
-        lines.append(f'    subgraph {group}_operations["{group}"]')
-        lines += [f'        op_{key}["{key}"]' for key, s in lc.OPERATIONS.items() if s.open == is_open]
-        lines.append("    end")
-    lines += ["", f"    start_1(( )) -->|{lc.OPERATION_INITIAL_VERB}| op_{lc.OPERATION_INITIAL_STATE}"]
-    for e in lc.table_edges(lc.OPERATIONS):
-        lines.append(f"    op_{e.source} -->|{edge_label(e.verb, e.transition)}| op_{e.target}")
-    ends = [key for key, s in lc.OPERATIONS.items() if not s.open]
-    lines += [f"    op_{key} --> end_{n}(( ))" for n, key in enumerate(ends, 2)]
-    lines.append("```")
-    return "\n".join(lines)
-
-
 def diagram_markdown(d: lc.Diagram) -> str:
     if d.rule:
         return rule_flowchart(d.rule)
@@ -130,8 +115,6 @@ def diagram_markdown(d: lc.Diagram) -> str:
 
 
 def item_markdown(d: Item) -> str:
-    if d.operations:
-        return operation_flowchart()
     edges = []
     for source, verb in d.edges:
         t, target = lc.resolve_node(source, verb)
@@ -257,11 +240,11 @@ def render_index() -> str:
         "`no_progress` and requires the controlled fork ref, the first patch is admitted by "
         "write admission only, and the resume of development does not reuse a held "
         "publication;",
-        "- the operation table has the same structure, and every state, transition, rule, and "
+        "- every state, transition, rule, and "
         "flag is drawn below and every decision slice uses table entries.", "",
         "A state is `phase.activity`. Each arrow is a transition verb of the table, labelled with "
         "its `/upstreaming` command when a command triggers it; the other transitions are taken "
-        "on a Result, an observation, an operation receipt, or a controller tick, as the table "
+        "on a Result, an observation, or a controller tick, as the table "
         "records.", "",
     ]
     lines += toc()
@@ -273,8 +256,6 @@ def render_index() -> str:
             lines += [diagram_markdown(d), ""]
             if d.text:
                 lines += [d.text, ""]
-    title, text = lc.OPERATION_SECTION
-    lines += [f"## {title}", "", text, "", operation_flowchart(), ""]
     lines += ["## Command impact summary", "",
               "Every `/upstreaming` command that the tables accept, with the transitions it "
               "triggers.", "",
@@ -291,10 +272,6 @@ def render_index() -> str:
         for verb, t in (*flag.set_by.items(), *flag.cleared_by.items()):
             if t.command:
                 rows[(t.command, verb, "same state")] = ["every non-terminal state"]
-    for e in lc.table_edges(lc.OPERATIONS):
-        if e.transition.command:
-            rows.setdefault((e.transition.command, e.verb, f"operation `{e.target}`"), []).append(
-                f"operation `{e.source}`")
     for (command, verb, target), sources in sorted(rows.items()):
         lines.append(f"| `{command}` | `{verb}` | {', '.join(sources)} | {target} |")
     lines.append("")
@@ -307,15 +284,13 @@ def render_table(policy: dict) -> str:
     rows = sum(len(s.transitions) for s in lc.LIFECYCLE.values())
     rule_rows = sum(1 for e in lc.table_edges() if lc.is_rule_row(e))
     verbs = len({e.verb for e in lc.table_edges()})
-    operation_rows = sum(len(s.transitions) for s in lc.OPERATIONS.values())
     lines += [
         "# Lifecycle table", "{: .no_toc }", "",
         "This is the contribution state machine as defined in `lifecycle.py`: "
         f"{states} states, {rows} transitions with {verbs} distinct verbs ({rule_rows} of the "
         f"transitions are expanded from {len(lc.RULES)} rules), {len(lc.FLAGS)} "
         f"flag{'s' if len(lc.FLAGS) != 1 else ''}, "
-        f"and {len(lc.BUDGETS)} retry budgets, plus the operation table with "
-        f"{len(lc.OPERATIONS)} states and {operation_rows} transitions. A contribution starts in "
+        f"and {len(lc.BUDGETS)} retry budgets. A contribution starts in "
         f"`{lc.INITIAL_STATE}` (`{lc.INITIAL_VERB}`).", "",
         "A requested task is identified by its " + ", ".join(lc.TASK_IDENTITY[:-1])
         + f", and {lc.TASK_IDENTITY[-1]}. A Result that differs in any of them is never folded "
@@ -427,6 +402,8 @@ def render_table(policy: dict) -> str:
             limit = f"{b.offset} + {limit} = {value + b.offset}"
         charged = sorted({f"`{e.verb}` from `{e.source}`" for e in lc.table_edges()
                           if name in e.transition.charges})
+        if name in lc.BESIDE_BUDGETS:
+            charged = ["beside the table, by the pass of the controller that made the call"]
         exhaustion = [f"`{e.verb}`: `{e.source}` to `{e.target}`" for e in lc.exhaustion_edges(name)]
         lines.append(f"| `{name}` | {cell(b.unit)} | {cell(b.counter)} | {limit} | "
                      f"{'yes' if b.infrastructure else 'no'} | {'; '.join(charged)} | "
@@ -434,25 +411,6 @@ def render_table(policy: dict) -> str:
     lines += ["", "One more limit is read from `policy.json`: "
               f"`{lc.REMINDER_KEY}` ({lc.policy_value(policy, lc.REMINDER_KEY)}) is the interval of "
               "`record_reminder`.", ""]
-    title, text = lc.OPERATION_SECTION
-    lines += ["## Operation table", "", text, "",
-              f"An operation starts in `{lc.OPERATION_INITIAL_STATE}` "
-              f"(`{lc.OPERATION_INITIAL_VERB}`).", "",
-              "| State | Open | Exits | Description |", "|:------|:-----|:------|:------------|"]
-    for key, s in lc.OPERATIONS.items():
-        lines.append(f"| `{key}` | {'yes' if s.open else 'no'} | {len(s.transitions)} | "
-                     f"{cell(s.description)} |")
-    lines.append("")
-    for key, s in lc.OPERATIONS.items():
-        lines += [f"### Operation `{key}`", f"{{: #operation-{key} }}", ""]
-        if not s.transitions:
-            lines += ["End state: no transition leaves it.", ""]
-            continue
-        lines += TRANSITION_HEADER
-        for e in lc.table_edges({key: s}):
-            to = "same state" if e.target == key else f"`{e.target}`"
-            lines.append(transition_row(e.verb, to, e.transition))
-        lines.append("")
     return "\n".join(lines)
 
 

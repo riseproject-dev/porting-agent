@@ -1,9 +1,13 @@
 # SPDX-FileCopyrightText: 2026 The RISE Project
 # SPDX-License-Identifier: MIT
 # Trusted lifecycle reconciliation. No model credential is used. The
-# reconcile job also creates the fork and the development branch of a request
-# before its planning, with two tokens of the fork organization's App: one
-# that can only create a repository there, and one restricted to the one fork.
+# reconcile job makes every remote effect of the pipeline itself. On a fork it
+# uses tokens of the fork organization's App that it mints just before the
+# call that needs each, restricted to the one fork: it creates the fork and
+# the development branch of a request, opens the development pull request of
+# a published head, starts or reruns tests on a head, and writes the upstream
+# branch. It posts the submission package on the tracking issue with the
+# control App token of the job.
 name: Controller
 
 on:
@@ -31,8 +35,6 @@ on:
       - Planner
       - Worker
       - Reproduction Image
-      - Development PR
-      - Handoff
     types: [completed]
   workflow_dispatch:
 
@@ -195,7 +197,8 @@ jobs:
         run: echo "read_only=$(jq -r .read_only policy.json)" >> "$GITHUB_OUTPUT"
       # One token of the control App serves every step of the job: the reads
       # of GitHub (runs, artifacts, jobs, issues, commits), the state commit,
-      # the projections onto the tracking issues and the launches. The reads
+      # the submission package and the projections onto the tracking issues,
+      # and the launches. The reads
       # draw on its rate budget, not on the repository's `GITHUB_TOKEN`, which
       # every planner and worker run shares for its own reads. Under a
       # `read_only` policy it carries only the read permissions the job's
@@ -323,64 +326,6 @@ jobs:
           done
           # An inventory missing a run listing is not an inventory.
           [ "$listed" = true ] || rm -f publications/.inventory publications/.listed-at
-      - name: Observe the development PR runs still in flight
-        env:
-          GH_TOKEN: ${{ steps.control-token.outputs.token }}
-        run: |
-          set -euo pipefail
-          # Read before the receipts: a run that completes in between is seen
-          # in flight or as a receipt, never as neither. The listing lags, so
-          # the collector of the receipts also adds a run it finds by its
-          # artifact and a direct read that has not completed. Without the list the
-          # controller holds a launched development PR operation as possibly
-          # in flight.
-          if gh api "/repos/$GITHUB_REPOSITORY/actions/workflows/dev-pr.yml/runs?branch=main&event=workflow_dispatch&per_page=100" \
-            --jq '[.workflow_runs[] | select(.status != "completed") | {id, status, title: .display_title}]' > development-pr-runs.tmp; then
-            mv development-pr-runs.tmp development-pr-runs.json
-          else
-            rm -f development-pr-runs.tmp development-pr-runs.json
-            echo "development PR run inventory unavailable this tick" >&2
-          fi
-      - name: Collect trusted development PR receipts
-        env:
-          GH_TOKEN: ${{ steps.control-token.outputs.token }}
-        run: |
-          set -euo pipefail
-          scripts/collect_receipts.sh porting-development-pr development-prs \
-            --in-flight development-pr-runs.json .github/workflows/dev-pr.yml
-      - name: Collect trusted CI rerun receipts
-        env:
-          GH_TOKEN: ${{ steps.control-token.outputs.token }}
-        run: |
-          set -euo pipefail
-          # The development PR workflow reruns CI in development, the
-          # handoff workflow CI on the clean head.
-          scripts/collect_receipts.sh porting-ci-rerun ci-reruns \
-            .github/workflows/dev-pr.yml .github/workflows/handoff.yml
-      - name: Observe the handoff runs still in flight
-        env:
-          GH_TOKEN: ${{ steps.control-token.outputs.token }}
-        run: |
-          set -euo pipefail
-          # Read before the receipts: a run that completes in between is seen
-          # in flight or as a receipt, never as neither. The listing lags, so
-          # the collector of the receipts also adds a run it finds by its
-          # artifact and a direct read that has not completed. Without the list the
-          # controller holds a launched handoff attempt as possibly in flight.
-          if gh api "/repos/$GITHUB_REPOSITORY/actions/workflows/handoff.yml/runs?branch=main&event=workflow_dispatch&per_page=100" \
-            --jq '[.workflow_runs[] | select(.status != "completed") | {id, status, title: .display_title}]' > handoff-runs.tmp; then
-            mv handoff-runs.tmp handoff-runs.json
-          else
-            rm -f handoff-runs.tmp handoff-runs.json
-            echo "handoff run inventory unavailable this tick" >&2
-          fi
-      - name: Collect trusted handoff receipts
-        env:
-          GH_TOKEN: ${{ steps.control-token.outputs.token }}
-        run: |
-          set -euo pipefail
-          scripts/collect_receipts.sh porting-handoff handoffs \
-            --in-flight handoff-runs.json .github/workflows/handoff.yml
       - name: Reconcile deterministic state locally
         env:
           GH_TOKEN: ${{ steps.control-token.outputs.token }}
@@ -391,19 +336,20 @@ jobs:
           # A controller run a human launched acts on everything due at that
           # moment, and releases every hold for a failure of the pipeline once.
           MANUAL: ${{ github.event_name == 'workflow_dispatch' && github.triggering_actor != env.PORTING_APP_ACTOR && 'true' || '' }}
-          # The reconciler creates the fork and the development branch of one
-          # request in `queued.provisioning` itself (`provisioning.run`), and
-          # mints the two tokens of the fork organization's App for it, each
-          # once. A failed mint fails this step: the workflow token is never
-          # used in its place.
+          # The reconciler makes the remote effects itself: the fork and the
+          # development branch of one request in `queued.provisioning`
+          # (`provisioning.run`), and the development PR, the tests of a head,
+          # the upstream branch and the submission package (`effects.run`).
+          # It mints each token of the fork organization's App just before
+          # the call that needs it, once, restricted to the one fork, and
+          # posts the submission package with the control App token above. A
+          # failed mint fails this step: the workflow token is never used in
+          # its place.
           RISEPROJECT_UPSTREAMING_APP_CLIENT_ID: ${{ steps.policy.outputs.read_only == 'false' && vars.RISEPROJECT_UPSTREAMING_APP_CLIENT_ID || '' }}
           RISEPROJECT_UPSTREAMING_APP_PRIVATE_KEY: ${{ steps.policy.outputs.read_only == 'false' && secrets.RISEPROJECT_UPSTREAMING_APP_PRIVATE_KEY || '' }}
         run: |
           set -euo pipefail
           uv run --locked python -m reconcile --publications publications \
-            --development-prs development-prs --handoffs handoffs \
-            --handoff-runs handoff-runs.json --development-pr-runs development-pr-runs.json \
-            --ci-reruns ci-reruns \
             --report report.json \
             ${MANUAL:+--manual}
           {
@@ -515,26 +461,6 @@ jobs:
               || { echo "::error::the launch of the run of $task failed"; failed=1; }
           done < <(jq -r '.task_launches[]? | [.workflow, .contribution_id, .task_id, (.revision|tostring), .task_file] | @tsv' report.json)
           exit "$failed"
-      - name: Launch durable development PR operations
-        if: steps.policy.outputs.read_only == 'false'
-        env:
-          GH_TOKEN: ${{ steps.control-token.outputs.token }}
-        run: |
-          set -euo pipefail
-          jq -r '.dev_pr_requests[] | "\(.operation_id) \(.fork)"' report.json | while read -r operation fork; do
-            gh workflow run dev-pr.yml --repo "$GITHUB_REPOSITORY" --ref main \
-              -f operation-id="$operation" -f fork="$fork"
-          done
-      - name: Launch durable handoff operations
-        if: steps.policy.outputs.read_only == 'false'
-        env:
-          GH_TOKEN: ${{ steps.control-token.outputs.token }}
-        run: |
-          set -euo pipefail
-          jq -r '.handoff_requests[] | "\(.operation_id) \(.fork)"' report.json | while read -r operation fork; do
-            gh workflow run handoff.yml --repo "$GITHUB_REPOSITORY" --ref main \
-              -f operation-id="$operation" -f fork="$fork"
-          done
       - name: Follow up after a state commit
         # A commit can make a task due that only a later tick sees. The follow-up
         # run commits only if it changes something, so the chain stops by

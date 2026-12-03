@@ -41,8 +41,13 @@ WIDGET = ".state/contributions/sample-dev--widget--3.json"
 CISO = ".state/contributions/closeio--ciso8601--1.json"
 WIDGET_EVENT = ".state/events/sample-dev--widget--3/00000051.json"
 CISO_EVENT = ".state/events/closeio--ciso8601--1/00000032.json"
+# The fixture also predates the removal of the operation records: the field
+# migration drops `active_operation_id`, with its own event, after the rename.
+WIDGET_FIELD_EVENT = ".state/events/sample-dev--widget--3/00000052.json"
+CISO_FIELD_EVENT = ".state/events/closeio--ciso8601--1/00000033.json"
 CONTRIBUTIONS = (CISO, WIDGET)
-MIGRATED = sorted([*CONTRIBUTIONS, WIDGET_EVENT, CISO_EVENT])
+ADDED = sorted([WIDGET_EVENT, CISO_EVENT, WIDGET_FIELD_EVENT, CISO_FIELD_EVENT])
+MIGRATED = sorted([*CONTRIBUTIONS, *ADDED])
 IN_FLIGHT = "sample-dev--widget/3@g1.r13:development_repair"
 
 
@@ -52,9 +57,12 @@ def fixture(rel: str) -> dict:
 
 def renamed(record: dict) -> dict:
     """``record`` as the migration rewrites it: the field `active_work` is
-    called `active_task`, nothing else changes."""
+    called `active_task` and the retired `active_operation_id` is dropped,
+    nothing else changes."""
     record = copy.deepcopy(record)
     record["active_task"] = record.pop("active_work")
+    del record["active_operation_id"]
+    record["updated_at"] = NOW
     charged = (record["active_task"] or {}).get("charged")
     if charged is not None:
         record["active_task"]["charged"] = [e.replace("work_total", "task_total") for e in charged]
@@ -99,7 +107,7 @@ class TestTheRecordMigratesOnce(StateCopy):
             self.assertTrue(state.needs_name_migration("contributions", self.read(rel)))
         # Valid state: validation reads each file as the migration rewrites it.
         store = state.StateStore(self.repo, self.p)
-        for kind in ("contributions", "projects", "evidence", "events", "operations", "commands"):
+        for kind in ("contributions", "projects", "evidence", "events", "commands"):
             store.load_all(kind)
 
     def test_the_record_migrates_once_and_only_the_field_changes(self):
@@ -113,7 +121,6 @@ class TestTheRecordMigratesOnce(StateCopy):
         self.assertEqual(after, dict(before, charged=["task_total"]))
         self.assertEqual(before["charged"], ["work_total"])
         self.assertEqual(after["dedupe_key"], IN_FLIGHT)
-        self.assertEqual(self.read(WIDGET)["updated_at"], fixture(WIDGET)["updated_at"])
 
     def test_one_event_per_record_names_what_it_renamed(self):
         state.apply_pending_record_migrations(self.repo, self.p, now=NOW)
@@ -139,7 +146,7 @@ class TestTheRecordMigratesOnce(StateCopy):
         modified = git(self.repo, "diff", "--name-only").split("\n")
         added = git(self.repo, "ls-files", "--others", "--exclude-standard").split("\n")
         self.assertEqual(sorted(modified), sorted(CONTRIBUTIONS))
-        self.assertEqual(sorted(added), sorted([WIDGET_EVENT, CISO_EVENT]))
+        self.assertEqual(sorted(added), ADDED)
 
     def test_the_migration_is_idempotent(self):
         state.apply_pending_record_migrations(self.repo, self.p, now=NOW)
@@ -256,15 +263,20 @@ class TestAnInFlightTaskStillFoldsItsResult(StateCopy):
         return final(output, record), [e["kind"] for e in events_of(output)]
 
     def test_the_result_folds_before_and_after_the_migration(self):
-        before = state.StateStore(self.repo, self.p).load_all("contributions")[WIDGET]
-        self.assertEqual(before["active_task"]["dedupe_key"], IN_FLIGHT)
+        loaded = state.StateStore(self.repo, self.p).load_all("contributions")[WIDGET]
+        self.assertEqual(loaded["active_task"]["dedupe_key"], IN_FLIGHT)
+        # The record is read under the current names; the retired field of
+        # the operation records is dropped by the field migration alone, and
+        # the strict schema refuses a row on a record that still holds it.
+        before, _added, removed = engine.with_defaults(loaded)
+        self.assertEqual(removed, ["active_operation_id"])
         folded_before = self.folded(before)
         self.assertIsNone(folded_before[0]["active_task"])
         state.apply_pending_record_migrations(self.repo, self.p, now=NOW)
         self.commit()
         after = state.StateStore(self.repo, self.p).load_all("contributions")[WIDGET]
         self.assertEqual(after, self.read(WIDGET))
-        self.assertEqual(after, before)
+        self.assertEqual(after, dict(before, updated_at=NOW))
         self.assertEqual(self.folded(after), folded_before)
 
     def test_a_result_of_another_task_is_still_late(self):

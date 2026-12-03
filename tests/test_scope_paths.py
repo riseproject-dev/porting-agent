@@ -151,8 +151,8 @@ def _changed_files_arrays():
 
 class TestChangedFilesBounds(unittest.TestCase):
     """The files one patch changes become scope paths once it is published,
-    so the worker gate (``validate_scope_paths``), the proposal, the push
-    operation and the publisher all bound them by
+    so the worker gate (``validate_scope_paths``), the proposal and the
+    publisher all bound them by
     ``SCOPE_PATHS_MAX``: a patch the gate passes is a patch the publisher
     can record."""
     def setUp(self):
@@ -160,9 +160,7 @@ class TestChangedFilesBounds(unittest.TestCase):
 
     def test_every_schema_bounds_changed_files_by_the_scope_bound(self):
         arrays = _changed_files_arrays()
-        for where in ("proposal.schema.json/properties/changed_files",
-                      "operation.schema.json/properties/proposed/properties/changed_files"):
-            self.assertIn(where, arrays)
+        self.assertIn("proposal.schema.json/properties/changed_files", arrays)
         for where, array in arrays.items():
             with self.subTest(schema=where):
                 self.assertEqual(array["maxItems"], SCOPE_PATHS_MAX)

@@ -36,8 +36,11 @@ JOBS = ("Tests", "Test Templates (quay.io/centos/centos:stream)",
 
 def live() -> dict:
     """The live record of ``sample-dev--widget/3``: ``development.waiting_ci``,
-    no target contract."""
-    return engine.with_current_names(json.loads(FIXTURE.read_text()))[0]
+    no target contract. The fixture is the record as it was committed, so it is
+    read the way the pipeline reads a record of that time: with the current
+    names, and with the retired fields removed."""
+    named = engine.with_current_names(json.loads(FIXTURE.read_text()))[0]
+    return engine.with_defaults(named)[0]
 
 
 def job(number: int, name: str, conclusion="success", status="completed") -> dict:

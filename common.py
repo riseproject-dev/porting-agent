@@ -37,7 +37,6 @@ APP_COMMIT_EMAIL = "359135081+riseproject-upstreaming[bot]@users.noreply.github.
 STATE_KINDS = {
     "projects": "project",
     "contributions": "contribution",
-    "operations": "operation",
     "commands": "command",
     "events": "event",
     "evidence": "evidence",

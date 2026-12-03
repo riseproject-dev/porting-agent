@@ -462,34 +462,45 @@ class TestWordingIsTheTable(unittest.TestCase):
         self.assertNotIn(chr(0x2014), body)
 
     def test_the_development_pr_rows_render_trusted_values_only(self):
-        op = "op-" + "a" * 24
-        event = table_event("confirm_development_pr", "development.waiting_ci",
+        event = table_event("open_development_pr", "development.waiting_ci",
                             "development.waiting_ci")
-        event["details"].update(operation=op, pr_number=4, kind="dev_pr_create")
+        event["details"].update(pr_number=4)
         body = status_ledger.render(event, contribution(), "https://github.com/run")
-        self.assertIn("`confirm_development_pr` by a remote operation", body)
+        self.assertIn("`open_development_pr` by the controller", body)
         self.assertIn("Development PR #4.", body)
         waiting = contribution(activity="waiting_human", pending_human_action={
-            "kind": lifecycle.DEVELOPMENT_PR_LAUNCH_EXHAUSTED, "requested_at": NOW,
-            "reminded_at": None, "escalated_at": None, "counter": "operation_launch"})
-        event = table_event("exhaust_development_pr_launches", "development.waiting_ci",
+            "kind": lifecycle.DEVELOPMENT_PR_NOT_OPENED, "requested_at": NOW,
+            "reminded_at": None, "escalated_at": None, "counter": "github_calls"})
+        event = table_event("exhaust_development_pr_launches", "development.fix_needed",
                             "development.waiting_human")
-        event["details"].update(operation=op, launches=3, kind="dev_pr_create")
+        event["details"].update(github_calls=3)
         body = status_ledger.render(event, waiting, "https://github.com/run")
-        self.assertIn(f"Read the `Development PR {op}` runs", body)
-        self.assertIn("after 3 launches", body)
+        self.assertIn("could not open the development PR and read it back after 3 tries", body)
+        self.assertIn("Read the failed `Controller` runs of the control repository", body)
         self.assertIn("`/upstreaming resume`", body)
-        # A value that is not an operation id is never rendered.
-        event["details"]["operation"] = "<b>`x`</b>"
+        self.assertNotIn("resolve-operation", body)
+        self.assertNotIn("`Development PR", body)
+        # A count that is not a number is never rendered.
+        event["details"]["github_calls"] = "<b>`x`</b>"
         body = status_ledger.render(event, waiting, "https://github.com/run")
         self.assertNotIn("<b>", body.split("<details>")[0])
-        self.assertIn("the `Development PR` runs of the operation", body)
+        self.assertIn("read it back. Read the failed `Controller` runs", body)
         reminder = table_event("record_reminder", "development.waiting_human",
                                "development.waiting_human")
-        reminder["details"].update(pending_human_action=lifecycle.DEVELOPMENT_PR_LAUNCH_EXHAUSTED,
-                                   operation=op, launches=3)
+        reminder["details"].update(pending_human_action=lifecycle.DEVELOPMENT_PR_NOT_OPENED,
+                                   github_calls=3)
         body = status_ledger.render(reminder, waiting, "https://github.com/run")
-        self.assertIn(f"Read the `Development PR {op}` runs", body)
+        self.assertIn("Read the failed `Controller` runs of the control repository", body)
+
+    def test_the_handoff_failures_name_the_controller_runs(self):
+        for pending in ("upstream_branch_failed", "submission_comment_failed"):
+            with self.subTest(pending=pending):
+                _what, action = status_ledger.PENDING_ENTRIES[pending]
+                self.assertIn("Read the failed controller runs", action)
+                self.assertNotIn("handoff runs", action)
+        self.assertEqual(status_ledger.BUDGET_WORDS["github_calls"], "failed GitHub calls")
+        for retired in ("operation_launch", "upstream_branch", "submission_comment"):
+            self.assertNotIn(retired, status_ledger.BUDGET_WORDS)
 
     def test_a_provisioning_failure_renders_a_fixed_sentence_per_code(self):
         import provisioning
@@ -573,27 +584,16 @@ class TestWordingIsTheTable(unittest.TestCase):
         body = status_ledger.render(reminder, waiting, "https://github.com/run")
         self.assertIn("The controller could not set up the fork repeatedly.", body)
 
-    def test_next_commands_offer_the_resolution_only_for_an_open_operation_in_a_wait(self):
-        op = "op-" + "d" * 24
-        line = (f"/upstreaming resolve-operation operation={op} "
-                'disposition=failed|not-launched reason="..."')
-        pending = {"kind": lifecycle.DEVELOPMENT_PR_LAUNCH_EXHAUSTED, "requested_at": NOW,
-                   "reminded_at": None, "escalated_at": None, "counter": "operation_launch"}
-        cases = [
-            (contribution(activity="waiting_human",
-                          active_operation_id=op, pending_human_action=pending), True),
-            (contribution(activity="waiting_ci", active_operation_id=op, paused=True,
-                          paused_at=NOW, paused_by="human", paused_reason="x"), True),
-            (contribution(activity="waiting_human",
-                          active_operation_id=None, pending_human_action=pending), False),
-            (contribution(activity="waiting_ci", active_operation_id=op), False),
-            (contribution(activity="waiting_human",
-                          active_operation_id="op-<b>", pending_human_action=pending), False),
-        ]
-        for record, offered in cases:
-            with self.subTest(state=f"{record['phase']}.{record['activity']}",
-                              paused=record.get("paused"), op=record["active_operation_id"]):
-                self.assertEqual(line in status_ledger._table_command_lines(record), offered)
+    def test_next_commands_never_offer_the_removed_resolution(self):
+        pending = {"kind": lifecycle.DEVELOPMENT_PR_NOT_OPENED, "requested_at": NOW,
+                   "reminded_at": None, "escalated_at": None, "counter": "github_calls"}
+        for record in (contribution(activity="waiting_human", pending_human_action=pending),
+                       contribution(activity="waiting_ci", paused=True, paused_at=NOW,
+                                    paused_by="human", paused_reason="x")):
+            with self.subTest(state=f"{record['phase']}.{record['activity']}"):
+                lines = status_ledger._table_command_lines(record)
+                self.assertTrue(lines)
+                self.assertFalse([line for line in lines if "resolve-operation" in line])
 
     def test_the_historic_development_pr_event_keeps_its_wording(self):
         record = contribution()
@@ -648,7 +648,13 @@ class TestTheShortEntry(unittest.TestCase):
         seen = 0
         for cid_file in sorted({path.parent.name for path in events}):
             own = [json.loads(path.read_text()) for path in events if path.parent.name == cid_file]
-            record = migrated_view("contributions", json.loads((LEDGER / "contributions" / f"{cid_file}.json").read_text()))
+            frozen = json.loads((LEDGER / "contributions" / f"{cid_file}.json").read_text())
+            # The frozen state predates the removal of the operation records,
+            # and one of its records is in a phase the table no longer has,
+            # which the field migration refuses: the retired field is
+            # dropped here, the record only shapes the entry of each event.
+            frozen.pop("active_operation_id", None)
+            record = migrated_view("contributions", frozen)
             for event, (source, target) in zip(sorted(own, key=lambda e: e["sequence"]),
                                                status_ledger.event_states(own)):
                 if not status_ledger.notifies(event, source, target):

@@ -19,7 +19,8 @@ from datetime import datetime
 from pathlib import Path
 
 import capacity
-import dev_pr
+import controller
+import effects
 import engine
 import reconcile
 import review_loop
@@ -480,16 +481,16 @@ def running(task="development_patch", revision=3, **over):
         "reason_ids": ["plan-1"], "feedback_evidence_ids": []}, plan_evidence_id="plan-1", **over)
 
 
-def tick(rec, pubs=(), *, operations=None, branch=CANDIDATE):
-    """One tick; the controller reads the development branch at ``branch``."""
+def tick(rec, pubs=(), *, effect_outcomes=None, branch=CANDIDATE):
+    """One tick; the controller reads the development branch at ``branch``.
+    ``effect_outcomes`` are the outcomes of the effects pass of the run."""
     from unittest import mock
 
-    snap = reconcile.Snapshot(contributions={"c": rec}, operations=dict(operations or {}),
-                              consumed={}, projects={}, evidence={})
+    snap = reconcile.Snapshot(contributions={"c": rec}, consumed={}, projects={}, evidence={})
     with mock.patch("reconcile.collect.branch_head", return_value={"head": branch}):
         return reconcile.tick(None, snap, policy=POLICY, now=datetime.fromisoformat(NOW),
                               publications=list(pubs), pressure=capacity.Pressure(ok=True),
-                              observe=False)
+                              observe=False, effect_outcomes=effect_outcomes)
 
 
 def final(out):
@@ -528,19 +529,61 @@ class TestFirstPatch(unittest.TestCase):
         rec["upstream"] = dict(rec["upstream"], base_sha=rec["fork"]["head_sha"])
         return rec
 
-    def test_the_result_waits_for_the_pr_the_controller_opens_in_the_same_tick(self):
+    @staticmethod
+    def opened(rec, number=7, head=CANDIDATE):
+        """The outcome of the effects pass that opened the development PR of
+        ``head`` and read it back (``effects.run``)."""
+        return {rec["contribution_id"]: effects._outcome(
+            rec, effects.DEVELOPMENT_PR, effects.CONFIRMED, head=head, pr_number=number,
+            adopted=False, details={})}
+
+    def test_the_result_waits_for_the_pr_the_controller_opens(self):
         rec = self.first()
         result = published(rec)
+        # No PR yet: the Result is deferred, nothing is staged, and the PR of
+        # the pushed head is the effect the next pass makes.
         out = tick(rec, [result])
-        pending = final(out)
-        self.assertEqual(engine.state_key(pending), "development.agent_running")
+        self.assertEqual(out.staged, [])
         self.assertIn("development PR", out.report["publications"][0]["deferred"])
-        self.assertEqual(kinds(out), ["launch_development_pr"])
-        op = next(o for k, o in out.staged if k == "operations" and o["kind"] == "dev_pr_create")
-        self.assertEqual(op["target"]["expected_head"], CANDIDATE)
+        self.assertEqual(effects.due(rec, POLICY, datetime.fromisoformat(NOW)),
+                         effects.DEVELOPMENT_PR)
+        self.assertEqual(effects.pr_head_due(rec, CANDIDATE), CANDIDATE)
         # Once the PR is recorded the Result is folded.
-        with_pr = dict(pending, fork=dict(pending["fork"], pr_number=7), active_operation_id=None)
+        with_pr = dict(rec, fork=dict(rec["fork"], pr_number=7))
         done = final(tick(with_pr, [result]))
+        self.assertEqual(engine.state_key(done), "development.waiting_ci")
+
+    def test_the_pr_read_back_is_recorded_before_the_result_is_folded(self):
+        rec = self.first()
+        # The pass opened the PR and read it back: `open_development_pr`
+        # records it from `development.agent_running`, for the pushed head.
+        out = tick(rec, effect_outcomes=self.opened(rec))
+        self.assertEqual(kinds(out), ["open_development_pr"])
+        pending = final(out)
+        self.assertEqual((engine.state_key(pending), pending["fork"]["pr_number"],
+                          pending["fork"]["head_sha"], pending["active_task"]),
+                         ("development.agent_running", 7, rec["fork"]["head_sha"],
+                          rec["active_task"]))
+        [event] = [e for k, e in out.staged if k == "events"]
+        self.assertEqual((event["details"]["pr_number"], event["details"]["head"]),
+                         (7, CANDIDATE))
+        done = final(tick(pending, [published(pending)]))
+        self.assertEqual((engine.state_key(done), done["fork"]["pr_number"]),
+                         ("development.waiting_ci", 7))
+
+    def test_the_pr_is_recorded_in_the_tick_that_defers_the_result(self):
+        """The artifact of the Result is read in every tick until it is
+        folded, so the read-back of the PR arrives in a tick that defers the
+        Result: the PR is recorded in that tick, and the next one folds."""
+        rec = self.first()
+        result = published(rec)
+        out = tick(rec, [result], effect_outcomes=self.opened(rec))
+        self.assertIn("development PR", out.report["publications"][0]["deferred"])
+        self.assertEqual(kinds(out), ["open_development_pr"])
+        pending = final(out)
+        self.assertEqual((engine.state_key(pending), pending["fork"]["pr_number"]),
+                         ("development.agent_running", 7))
+        done = final(tick(pending, [result]))
         self.assertEqual(engine.state_key(done), "development.waiting_ci")
 
     def test_a_deferred_result_is_not_task_without_a_usable_result(self):
@@ -550,30 +593,29 @@ class TestFirstPatch(unittest.TestCase):
 
         rec = self.first()
         out = tick(rec, [published(rec)])
-        after = final(out)
         self.assertNotIn("allocate_task_retry", kinds(out))
-        self.assertEqual(kinds(out), ["launch_development_pr"])
-        self.assertEqual((after["revision"], after["active_task"]["dedupe_key"]),
-                         (rec["revision"], rec["active_task"]["dedupe_key"]))
-        self.assertEqual(after["budget"], rec["budget"])
+        self.assertEqual(out.staged, [])
+        self.assertEqual(out.report["task_recovery"], [])
 
-    def test_the_intent_names_the_commit_the_worker_pushed_only(self):
+    def test_the_pr_is_opened_for_the_commit_the_worker_pushed_only(self):
         rec = self.first()
-        planned = {"kind": "dev_pr_create", "revision": rec["revision"],
-                   "target": {"repository": rec["fork"]["name"],
-                              "repository_id": rec["fork"]["repository_id"], "ref": "riscv64-dev",
-                              "base_sha": rec["upstream"]["base_sha"],
-                              "expected_head": CANDIDATE}}
-        self.assertIsNone(dev_pr.intent_problem(rec, planned, CANDIDATE))
-        # Without the head of this tick, any head but the recorded one; the
-        # trusted workflow reads the branch and refuses any other head.
-        self.assertIsNone(dev_pr.intent_problem(rec, planned))
-        recorded = dict(planned, target=dict(planned["target"],
-                                             expected_head=rec["fork"]["head_sha"]))
-        self.assertIsNotNone(dev_pr.intent_problem(rec, recorded))
-        self.assertEqual(dev_pr.intent_problem(rec, dict(
-            planned, target=dict(planned["target"], expected_head="e" * 40)), CANDIDATE),
-            "the head is not the commit the worker run pushed")
+        self.assertEqual(effects.pr_head_due(rec, CANDIDATE), CANDIDATE)
+        # The recorded head (here the base: nothing was pushed) gets no PR
+        # while the task runs, nor does a branch that could not be read.
+        self.assertIsNone(effects.pr_head_due(rec, rec["fork"]["head_sha"]))
+        self.assertIsNone(effects.pr_head_due(rec, rec["upstream"]["base_sha"]))
+        self.assertIsNone(effects.pr_head_due(rec, None))
+        # A record that names a PR needs none.
+        with_pr = dict(rec, fork=dict(rec["fork"], pr_number=7))
+        self.assertIsNone(effects.pr_head_due(with_pr, CANDIDATE))
+        # The tick names the same head from the pushed Result it deferred.
+        self.assertEqual(controller.pushed_head_without_pr(rec, CANDIDATE, None), CANDIDATE)
+        self.assertIsNone(controller.pushed_head_without_pr(rec, None, None))
+        # An outcome for a record that changed since the pass is not folded.
+        stale = self.opened(dict(rec, revision=rec["revision"] - 1))
+        out = tick(rec, effect_outcomes=stale)
+        self.assertEqual(out.staged, [])
+        self.assertFalse(out.report["effects"][0]["folded"])
 
 
 class TestPushJobGate(unittest.TestCase):

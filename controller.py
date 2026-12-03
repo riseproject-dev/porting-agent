@@ -25,17 +25,14 @@ import capacity
 import ci_rerun
 import collect
 import commands
-import dev_pr
+import effects
 import engine
-import fork_writer
 import handoff
 import intake
 import isolation
 import lifecycle
 import provisioning
-import recovery
 import schemas
-import state
 import task_build
 import tasks
 from commands import URGENT, Command
@@ -72,16 +69,13 @@ class Inputs:
     # launched again: a task allocated under one takes `allocate_task_retry`
     # or `exhaust_recovery` in the same tick.
     spent_tasks: frozenset[str] = frozenset()
-    # The handoff workflow runs that are not completed, by operation (run id);
-    # None when the run list was not read this tick.
-    handoff_runs: dict[str, int] | None = None
-    # The development PR workflow runs that are not completed, by operation
-    # (run id); None when the run list was not read this tick.
-    development_pr_runs: dict[str, int] | None = None
     # The outcome of the provisioning pass of this run, by contribution
     # (``provisioning.run``), with what the reconciler read back of the fork and
     # its development branch (``read``).
     provisions: dict[str, dict] = field(default_factory=dict)
+    # The outcomes of the effects the controller made itself in the pass of
+    # this run, by contribution (``effects.run``).
+    effects: dict[str, dict] = field(default_factory=dict)
     # The head of the development branch the observation of this tick read,
     # by contribution, in every state it reads the branch (a human wait
     # too). A development task is not requested on a recorded head this read
@@ -91,9 +85,6 @@ class Inputs:
     # PR, read on the branch by this tick, by contribution.
     pushed_heads: dict[str, str] = field(default_factory=dict)
     # The recorded head of a development PR for which the observation of this
-    # tick found no workflow run, by contribution (``observe_ci``): its CI is
-    # bootstrapped once after ``CI_BOOTSTRAP_MINUTES``.
-    ci_silent_heads: dict[str, str] = field(default_factory=dict)
 
 
 @dataclass
@@ -124,8 +115,7 @@ def _actionable(c: dict) -> str | None:
         return None
     if c.get("active_task"):
         return None   # a task was already requested for this contribution; wait for its outcome
-    if c.get("active_operation_id") or c["activity"] in ("agent_running", "waiting_human",
-                                                          "waiting_ci", "waiting_capacity"):
+    if c["activity"] in ("agent_running", "waiting_human", "waiting_ci", "waiting_capacity"):
         return None
     if c["phase"] == "upstream_review" and c["activity"] == "fix_needed":
         return "upstream_revision"
@@ -144,11 +134,6 @@ def _actionable(c: dict) -> str | None:
 # whose run ends without a usable Result is recovered by
 # `allocate_task_retry` and `exhaust_recovery`.
 TASK_DEADLINE_HOURS = 18
-# The minutes a development PR head may show no workflow run before its CI
-# is bootstrapped (closing and reopening the PR, `dev_pr_update`), once per
-# head; `observe_ci` asks a human after `lifecycle.HEAD_CI_START_HOURS`.
-CI_BOOTSTRAP_MINUTES = 20
-
 PRIORITY = {"upstream_revision": 0, "submission_rewrite": 0,
             "development_repair": 1,
             "development_patch": 2, "planning": 3}
@@ -273,7 +258,7 @@ RENAMED_BASE_ROWS = {"upstream_review.waiting_ci": "follow_renamed_base",
                      "upstream_review.waiting_human": "resume_renamed_base"}
 
 
-def _follow_renamed_base(c: dict, snapshot: dict, by_id: dict[str, dict], operations: dict,
+def _follow_renamed_base(c: dict, snapshot: dict, by_id: dict[str, dict],
                          res: TickResult, policy: dict, now: str) -> bool:
     """Follow a base branch the upstream renamed while the upstream PR is
     open: the collector verified that the PR the record names is open, that
@@ -291,7 +276,6 @@ def _follow_renamed_base(c: dict, snapshot: dict, by_id: dict[str, dict], operat
                "pr_number": pr.get("number"), "base_sha": upstream["base_sha"]}
     match engine.dispatch(engine.try_apply_transition(
             c, verb, policy=policy, now=now, facts={"base_renamed_in_pr"},
-            open_operations=_open_operations(c, operations),
             values={"upstream.base_ref": pr_base["base_ref"],
                     "upstream_pr.base_ref": pr_base["base_ref"]},
             cause_id=f"base-renamed-{pr_base['base_ref'][:100]}", details=details),
@@ -338,7 +322,7 @@ def _snapshot_of_recorded_branch(c: dict, snapshot: dict) -> bool:
     return recorded is None or snapshot.get("base_ref") == recorded
 
 
-def _resume_upstream_read(c: dict, snapshot: dict, by_id: dict[str, dict], operations: dict,
+def _resume_upstream_read(c: dict, snapshot: dict, by_id: dict[str, dict],
                           res: TickResult, policy: dict, now: str) -> None:
     """End a wait that failed reads caused, or that a renamed repository
     caused, once this tick read the upstream again under its recorded name
@@ -351,7 +335,6 @@ def _resume_upstream_read(c: dict, snapshot: dict, by_id: dict[str, dict], opera
             or not _snapshot_of_recorded_branch(c, snapshot) \
             or snapshot.get("repository_id") != c["upstream"].get("repository_id"):
         return
-    ops = _open_operations(c, operations)
     pending = c["pending_human_action"]
     if cause == "renamed":
         entered = datetime.fromisoformat(pending["requested_at"])
@@ -365,13 +348,13 @@ def _resume_upstream_read(c: dict, snapshot: dict, by_id: dict[str, dict], opera
     details = {"base_ref": c["upstream"].get("base_ref"), "pending_human_action": pending["kind"],
                "repository": c["upstream"]["full_name"], "cause": cause}
     match engine.dispatch(engine.try_apply_transition(
-            c, verb, policy=policy, now=now, facts={"upstream_read_again"}, open_operations=ops,
+            c, verb, policy=policy, now=now, facts={"upstream_read_again"},
             cause_id=f"upstream-read-r{c['revision']}", details=details),
             ("controller", "_resume_upstream_read")):
         case engine.Applied() as out:
             _stage(res, by_id, out)
         case engine.Skip():
-            # Paused, or behind an open operation: the wait is kept.
+            # Paused: the wait is kept.
             return
         case engine.Bug(refused):
             raise engine.TransitionRefused(refused, ("controller", "_resume_upstream_read"))
@@ -390,7 +373,7 @@ def _same_repository_renamed(c: dict, snapshot: dict) -> bool:
     return recorded is None or recorded == snapshot["renamed_repository_id"]
 
 
-def _replace_rename_wait(c: dict, snapshot: dict, by_id: dict[str, dict], operations: dict,
+def _replace_rename_wait(c: dict, snapshot: dict, by_id: dict[str, dict],
                          res: TickResult, policy: dict, now: str) -> None:
     """In the wait a renamed repository caused, once GitHub answers for the
     recorded repository id under its recorded name again but says that the
@@ -411,7 +394,6 @@ def _replace_rename_wait(c: dict, snapshot: dict, by_id: dict[str, dict], operat
         details["renamed_to"] = snapshot["renamed_to"]
     match engine.dispatch(engine.try_apply_transition(
             c, "require_base_branch", policy=policy, now=now, facts={"base_branch_missing"},
-            open_operations=_open_operations(c, operations),
             cause_id=f"source-r{c['revision']}", details=details),
             ("controller", "_replace_rename_wait")):
         case engine.Applied() as out:
@@ -436,7 +418,7 @@ def _defer(res: TickResult, cid: str, why: str) -> None:
     res.report["deferred"].append({"contribution": cid, "why": why})
 
 
-def _source_unavailable(c: dict, snapshot: dict, by_id: dict[str, dict], operations: dict,
+def _source_unavailable(c: dict, snapshot: dict, by_id: dict[str, dict],
                         res: TickResult, policy: dict, now: str) -> None:
     """Take the row for an upstream repository or base branch that could not
     be read in this tick, in a state of ``lifecycle.BASE_BRANCH_WAITS``. A
@@ -448,14 +430,13 @@ def _source_unavailable(c: dict, snapshot: dict, by_id: dict[str, dict], operati
     and that snapshot never leads this record to a wait or a charge."""
     cid = c["contribution_id"]
     if _upstream_read_resume(c) == "renamed":
-        _replace_rename_wait(c, snapshot, by_id, operations, res, policy, now)
+        _replace_rename_wait(c, snapshot, by_id, res, policy, now)
         return
     if engine.state_key(c) not in lifecycle.BASE_BRANCH_WAITS:
         return
     if "ref" in snapshot and snapshot["ref"] != c["upstream"].get("base_ref"):
         _defer(res, cid, "upstream snapshot is not of the recorded base branch")
         return
-    ops = _open_operations(c, operations)
     base_ref = snapshot.get("base_ref") or c["upstream"].get("base_ref")
     details: dict[str, Any] = {"base_ref": base_ref, "why": snapshot["error"]}
     values: dict[str, Any] = {}
@@ -518,7 +499,7 @@ def _source_unavailable(c: dict, snapshot: dict, by_id: dict[str, dict], operati
             if snapshot.get("renamed_repository"):
                 details["renamed_repository"] = snapshot["renamed_repository"]
     match engine.dispatch(engine.try_apply_transition(
-            c, verb, policy=policy, now=now, facts=facts, values=values, open_operations=ops,
+            c, verb, policy=policy, now=now, facts=facts, values=values,
             cause_id=f"source-r{c['revision']}", details=details),
             ("controller", "_source_unavailable")):
         case engine.Applied() as out:
@@ -534,7 +515,7 @@ def _source_unavailable(c: dict, snapshot: dict, by_id: dict[str, dict], operati
              **{k: v for k, v in details.items() if k != "why"}})
 
 
-def tick(*, contributions: dict[str, dict], operations: dict[str, dict], consumed: dict[int, dict],
+def tick(*, contributions: dict[str, dict], consumed: dict[int, dict],
          projects: dict[str, dict], policy: dict, inputs: Inputs,
          skip: frozenset[str] = frozenset(), evidence: dict[str, dict] | None = None) -> TickResult:
     """``evidence`` is the store's evidence by id, from which the failing CI
@@ -551,7 +532,7 @@ def tick(*, contributions: dict[str, dict], operations: dict[str, dict], consume
     rep = res.report
     rep.update({"at": now, "policy_version": policy["policy_version"],
                 "read_only": policy["read_only"], "commands": [], "intake": [],
-                "operations": [], "selected": [], "deferred": [], "alerts": []})
+                "selected": [], "deferred": [], "alerts": []})
 
     # 1. Intake first, so a command posted on a brand-new request applies to it.
     parked = [p["upstream"]["full_name"] for p in projects.values() if p.get("parked")]
@@ -660,8 +641,7 @@ def tick(*, contributions: dict[str, dict], operations: dict[str, dict], consume
                                   "detail": f"{INTAKE_LABEL} label removed before task admission"})
 
     # A contribution whose tracking issue was deleted is withdrawn from any
-    # state (`withdraw_deleted_issue`). The issue is not written to, and the
-    # open operation is released by the row.
+    # state (`withdraw_deleted_issue`). The issue is not written to.
     for cid, c in list(by_id.items()):
         if cid in skip or c["phase"] in lifecycle.TERMINAL \
                 or c["tracking_issue"]["number"] not in inputs.deleted_issues:
@@ -712,7 +692,7 @@ def tick(*, contributions: dict[str, dict], operations: dict[str, dict], consume
         if d.receipt["comment_id"] in consumed and not d.accepted:
             rep["commands"].append({"comment": d.receipt["comment_id"], "result": d.reason})
             continue
-        target = _command_target(d, by_id, operations)
+        target = _command_target(d, by_id)
         if target in skip:
             # Left unconsumed: the next tick reads the comment again.
             rep["commands"].append({"comment": d.receipt["comment_id"], "result": "deferred",
@@ -724,10 +704,10 @@ def tick(*, contributions: dict[str, dict], operations: dict[str, dict], consume
             # errored: the tick is computed again without it, so nothing is
             # launched for it.
             with isolation.contribution(target, "command"):
-                receipt = _apply(d.command, receipt, by_id, operations, inputs, res, now, policy,
+                receipt = _apply(d.command, receipt, by_id, inputs, res, now, policy,
                                  evidence or {})
         elif d.accepted:
-            receipt = _apply(d.command, receipt, by_id, operations, inputs, res, now, policy,
+            receipt = _apply(d.command, receipt, by_id, inputs, res, now, policy,
                              evidence or {})
         consumed[receipt["comment_id"]] = receipt
         res.stage("commands", receipt)
@@ -760,8 +740,8 @@ def tick(*, contributions: dict[str, dict], operations: dict[str, dict], consume
         if cid in skip or snapshot is None:
             continue
         with isolation.contribution(cid, "source_unavailable"):
-            if not _follow_renamed_base(by_id[cid], snapshot, by_id, operations, res, policy, now):
-                _source_unavailable(by_id[cid], snapshot, by_id, operations, res, policy, now)
+            if not _follow_renamed_base(by_id[cid], snapshot, by_id, res, policy, now):
+                _source_unavailable(by_id[cid], snapshot, by_id, res, policy, now)
 
     # A wait that failed reads caused ends once the upstream is read again
     # (`resume_upstream_read`), and the wait a renamed repository caused
@@ -775,7 +755,7 @@ def tick(*, contributions: dict[str, dict], operations: dict[str, dict], consume
         if snapshot is None:
             continue
         with isolation.contribution(cid, "upstream_read_again"):
-            _resume_upstream_read(c, snapshot, by_id, operations, res, policy, now)
+            _resume_upstream_read(c, snapshot, by_id, res, policy, now)
 
     # 2b. Reminders of a pending human step: the table's `record_reminder`, in
     # every state of kind gate, human_wait, or locked, once
@@ -792,7 +772,7 @@ def tick(*, contributions: dict[str, dict], operations: dict[str, dict], consume
                     c, ("record_reminder",), policy=policy, now=now,
                     cause_id=f"reminder-{c['revision']}",
                     prepare=lambda _verb, c=c, cid=cid: {"details": reminder_details(
-                        c, operations, inputs.handoff_observations.get(cid), policy)}),
+                        c, inputs.handoff_observations.get(cid), policy)}),
                     ("controller", "tick"), "record_reminder"):
                 case engine.Applied() as out:
                     _stage(res, by_id, out)
@@ -806,32 +786,6 @@ def tick(*, contributions: dict[str, dict], operations: dict[str, dict], consume
     if reminders:
         rep["reminders"] = reminders
 
-    # 3. Uncertain operations before any replacement.
-    blocked_by_op: set[str] = set()
-    for op in operations.values():
-        if op["contribution_id"] in skip:
-            continue
-        with isolation.contribution(op["contribution_id"], "operation_recovery"):
-            if op["status"] in recovery.OPEN:
-                blocked_by_op.add(op["contribution_id"])
-                due = recovery.next_discovery_at(op, policy)
-                rep["operations"].append({"id": op["operation_id"], "status": op["status"],
-                                          "next_discovery": due.isoformat() if due else None})
-                for a in recovery.alerts(op, inputs.now):
-                    rep["alerts"].append({"operation": op["operation_id"], "alert": a})
-
-    # The handoff operations. In a handoff state that runs one, the controller
-    # records the intent of the next attempt when none is open, and launches
-    # the planned attempt through the trusted workflow. No row of the table
-    # launches it: its launches are counted like `operation_launch`, on the
-    # operation, and it is not launched while the contribution is paused.
-    res.report["handoff_requests"] = []
-    for cid, c in list(by_id.items()):
-        if cid in skip or engine.state_key(c) not in handoff.KINDS:
-            continue
-        with isolation.contribution(cid, "handoff_operation"):
-            _launch_handoff(c, by_id, operations, res, inputs, now, policy, evidence or {})
-
     # The fork and the development branch, which the controller creates
     # itself before planning: the outcome of the pass of this run is folded
     # for the request in `queued.provisioning` it names.
@@ -840,213 +794,28 @@ def tick(*, contributions: dict[str, dict], operations: dict[str, dict], consume
         if cid in skip or cid not in by_id:
             continue
         with isolation.contribution(cid, "provisioning"):
-            _fold_provisioning(by_id[cid], outcome, by_id, operations, res, now, policy,
+            _fold_provisioning(by_id[cid], outcome, by_id, res, now, policy,
                                blocked=cid in source_blocked)
 
-    # A published development head gets a same-fork development PR before CI
-    # is awaited (`development.waiting_ci` requires it). Persist intent first;
-    # the trusted workflow creates/discovers exactly riscv64-dev -> the frozen
-    # upstream base ref at the planned head and returns a receipt. The rows
-    # of the state the head is in launch it (`development.agent_running` once
-    # the push of the worker is confirmed, `development.fix_needed` for a
-    # head on the branch that no PR shows; the CI bootstrap of a recorded PR
-    # in `development.waiting_ci`): `launch_development_pr` within
-    # `operation_launch` (counted on the operation), and
-    # `exhaust_development_pr_launches` once that budget is exhausted. A
-    # planned operation that no longer matches the record, or of a paused
-    # contribution, is closed as failed and released without a row.
-    # The `ci_rerun` operation of `rerun_interrupted_ci` shares the loop: no
-    # row launches it, and its launches are counted like `operation_launch`.
-    res.report["dev_pr_requests"] = []
-    for cid, c in list(by_id.items()):
+    # The remote effects the controller made itself in the pass of this run
+    # (``effects.run``): the development PR of a published head, CI started
+    # or rerun on a head, the upstream branch, and the submission package.
+    # Each outcome is folded for the contribution it names: the row of a
+    # read-back, a write beside the table, or, for a failed call, no row and
+    # one count of `github_calls`.
+    res.report["effects"] = []
+    for cid, outcome in inputs.effects.items():
+        if cid in skip or cid not in by_id:
+            continue
+        with isolation.contribution(cid, "effect"):
+            _fold_effect(by_id[cid], outcome, by_id, res, now, policy)
+    # The waits of those effects: a rewrite whose artifact expired, and
+    # `github_calls` spent without a read-back.
+    for cid in list(by_id):
         if cid in skip:
             continue
-        with isolation.contribution(cid, "development_pr"):
-            operation = operations.get(c.get("active_operation_id"))
-            if not operation or operation.get("kind") not in DEVELOPMENT_PR_KINDS \
-                    or operation.get("status") != "planned":
-                continue
-            attempts = recovery.launch_attempts(operation)
-            waited = (inputs.now - datetime.fromisoformat(operation["updated_at"])).total_seconds() \
-                >= LAUNCH_INTERVAL_SECONDS
-            # A launched operation of a paused contribution is held for the
-            # time its run needs (a receipt of an operation launched before
-            # the pause completes its transition), and launched no more.
-            held = bool(c.get("paused")) and _held_for_run(
-                operation, attempts, inputs.now,
-                handoff.RUN_SECONDS if engine.state_key(c) == "handoff.waiting_ci"
-                else DEV_PR_RUN_SECONDS)
-            if operation["kind"] in DEV_PR_KINDS:
-                why = _stale_development_pr(c, operation, inputs.pushed_heads.get(cid),
-                                            held=held)
-                if why:
-                    _close_development_pr(c, operation, why, by_id, operations, res, now)
-                    continue
-                if held:
-                    _hold(res, cid, operation["operation_id"], PAUSED_HOLD)
-                    continue
-                if (attempts == 0 or waited) and _launch_development_pr(
-                        c, operation, by_id, operations, inputs, res, now, policy):
-                    break
-                continue
-            why = _spent_rerun(c, operation, attempts, waited, policy, evidence or {},
-                               held=held)
-            if why:
-                # The rerun failed: it is closed and released, and no row
-                # is fired. The next observation of interrupted CI takes
-                # `rerun_interrupted_ci` again within `interrupted_reruns`,
-                # or `exhaust_interrupted_reruns`.
-                closed = recovery.fold_failure_receipt(operation, external_ids={}, now=now)
-                operations[closed["operation_id"]] = closed
-                released = recovery.release(c, closed, now)
-                by_id[cid] = released
-                res.stage("operations", closed)
-                res.stage("contributions", released)
-                res.report.setdefault("ci_rerun_closures", []).append(
-                    {"operation_id": closed["operation_id"], "contribution_id": cid,
-                     "closed": why})
-                continue
-            if held:
-                _hold(res, cid, operation["operation_id"], PAUSED_HOLD)
-                continue
-            due = attempts == 0 or (
-                waited and attempts < lifecycle.budget_limit("operation_launch", policy))
-            if due and engine.state_key(c) == "handoff.waiting_ci":
-                # CI on the clean head is rerun by the handoff workflow, the
-                # workflow that writes the upstream branch; `controller.yml`
-                # dispatches every handoff request.
-                launched = recovery.charge_launch(operation, now)
-                operations[launched["operation_id"]] = launched
-                res.stage("operations", launched)
-                res.report["handoff_requests"].append({
-                    "operation_id": launched["operation_id"], "contribution_id": cid,
-                    "fork": fork_writer.fork_of(c, operation),
-                    "kind": "ci_rerun", "attempt": attempts + 1})
-                continue
-            if due:
-                launched = recovery.charge_launch(operation, now)
-                operations[launched["operation_id"]] = launched
-                res.stage("operations", launched)
-                res.report["dev_pr_requests"].append({
-                    "operation_id": launched["operation_id"], "contribution_id": cid,
-                    "fork": fork_writer.fork_of(c, operation), "attempt": attempts + 1,
-                })
-                break
-    for cid, c in list(by_id.items()):
-        if res.report["dev_pr_requests"]:
-            break
-        if cid in skip:
-            continue
-        with isolation.contribution(cid, "development_pr"):
-            fork = c.get("fork") or {}
-            head = pushed_head_without_pr(c, inputs.pushed_heads.get(cid),
-                                          inputs.observed_dev_heads.get(cid))
-            if head is None:
-                continue
-            if c.get("paused") or c.get("active_operation_id"):
-                rep["deferred"].append({
-                    "contribution": cid,
-                    "why": (f"the development PR of {head} is opened once the contribution is "
-                            "resumed" if c.get("paused") else
-                            f"the development PR of {head} waits for the open operation "
-                            f"{c['active_operation_id']}")})
-                continue
-            if engine.state_key(c) == "development.fix_needed" \
-                    and engine.task_total_spent(c, policy):
-                # The task loop takes `exhaust_task_total`; the rows that
-                # open the PR of this state need `task_total`.
-                rep["deferred"].append({
-                    "contribution": cid,
-                    "why": f"task_total is exhausted: the development PR of {head} is opened "
-                           "once it is restored"})
-                continue
-            marker = f"<!-- upstreaming-development:{cid}:r{c['revision']}:{head} -->"
-            reasons, digest = development_pr_reasons(c, head, evidence or {})
-            op = None
-            for n in range(MAX_REPLANS + 1):
-                # A re-plan after a closed operation of the same intent is a
-                # new operation: an operation id is never reused once it
-                # closed.
-                op = recovery.plan(contribution_id=cid, revision=c["revision"], kind="dev_pr_create",
-                                   policy_version=policy["policy_version"],
-                                   reason_ids=reasons + ([f"replan:{n}"] if n else []),
-                                   target={"repository": fork["name"],
-                                           "repository_id": fork["repository_id"],
-                                           "ref": branches.DEV_REF, "expected_head": head,
-                                           "base_sha": c["upstream"]["base_sha"]},
-                                   proposed={"marker": marker, "content_digest": digest},
-                                   now=now)
-                prior = operations.get(op["operation_id"])
-                if prior is None or recovery.is_open(prior):
-                    break
-            prior = operations.get(op["operation_id"])
-            if prior is not None and not recovery.is_open(prior):
-                # Every re-plan of this intent at this revision is spent: a
-                # human wait, whose resume starts a new revision.
-                _exhaust_development_pr_replans(c, prior, by_id, operations, res, now, policy)
-                continue
-            if prior is not None:
-                rep["deferred"].append({"contribution": cid,
-                                        "why": "existing development PR operation requires "
-                                               "reconciliation"})
-                continue
-            # The intent is recorded and launched in the same tick.
-            planned = engine.record_beside(c, "operation_planned", now=now,
-                                           active_operation_id=op["operation_id"])
-            if not _launch_development_pr(planned, op, by_id, operations, inputs, res, now,
-                                          policy):
-                raise lifecycle.TransitionError(
-                    f"launch_development_pr refused for a new development PR intent of {cid}")
-
-    # Bootstrap CI once for an already recorded PR. This separate operation is
-    # needed when GitHub registered no inherited workflows at PR creation time.
-    for cid, c in list(by_id.items()):
-        if len(res.report["dev_pr_requests"]) >= 1:
-            break
-        if cid in skip:
-            continue
-        with isolation.contribution(cid, "development_pr"):
-            fork = c.get("fork") or {}
-            if engine.state_key(c) != "development.waiting_ci" or c.get("paused") \
-                    or c.get("active_operation_id") or fork.get("pr_number") is None \
-                    or c.get("last_ci_evidence_id"):
-                continue
-            created_at_head = any(op["contribution_id"] == cid and op["kind"] == "dev_pr_create"
-                                  and op["status"] == "confirmed"
-                                  and op["target"].get("expected_head") == fork.get("head_sha")
-                                  for op in operations.values())
-            # A later push emits pull_request:synchronize, but GitHub does not
-            # always start a run for it: a head with no workflow run after
-            # CI_BOOTSTRAP_MINUTES is bootstrapped too, once.
-            silent = inputs.ci_silent_heads.get(cid) == fork.get("head_sha") \
-                and _waited(c, now, CI_BOOTSTRAP_MINUTES)
-            if not created_at_head and not silent:
-                continue
-            reason = f"ci-bootstrap-event-v2:{fork['head_sha']}"
-            prior = [op for op in operations.values() if op["contribution_id"] == cid \
-                     and op["kind"] == "dev_pr_update" and reason in op["reason_ids"] \
-                     and op["target"].get("expected_head") == fork.get("head_sha")]
-            if any(op["status"] in recovery.OPEN | {"confirmed"} for op in prior):
-                continue
-            # A re-plan after a failed or never-launched operation is a new
-            # operation: an operation id is never reused once it closed.
-            op = recovery.plan(contribution_id=cid, revision=c["revision"], kind="dev_pr_update",
-                               policy_version=policy["policy_version"],
-                               reason_ids=[reason] + ([f"replan:{len(prior)}"] if prior else []),
-                               target={"repository": fork["name"], "repository_id": fork["repository_id"],
-                                       "ref": branches.DEV_REF, "expected_head": fork["head_sha"],
-                                       "base_sha": c["upstream"]["base_sha"]},
-                               proposed={"marker": f"ci-bootstrap:{cid}:r{c['revision']}",
-                                         "content_digest": None}, now=now)
-            if op["operation_id"] in operations:
-                continue
-            # The intent is recorded and launched in the same tick.
-            planned = engine.record_beside(c, "operation_planned", now=now,
-                                           active_operation_id=op["operation_id"])
-            if not _launch_development_pr(planned, op, by_id, operations, inputs, res, now,
-                                          policy):
-                raise lifecycle.TransitionError(
-                    f"launch_development_pr refused for a new CI bootstrap intent of {cid}")
+        with isolation.contribution(cid, "effect"):
+            _effect_waits(by_id[cid], inputs, by_id, res, now, policy, evidence or {})
 
     # 8-10. Select bounded work, honouring capacity and one worker. In a
     # state of the table, a task is allocated by the row the table names for
@@ -1063,8 +832,7 @@ def tick(*, contributions: dict[str, dict], operations: dict[str, dict], consume
         with isolation.contribution(cid, "begin_provisioning"):
             match engine.dispatch(engine.try_apply_transition(
                     c, "begin_provisioning", policy=policy, now=now,
-                    cause_id=f"tick-r{c['revision']}",
-                    open_operations=_open_operations(c, operations)), ("controller", "tick")):
+                    cause_id=f"tick-r{c['revision']}",), ("controller", "tick")):
                 case engine.Applied() as out:
                     _stage(res, by_id, out)
                     begun.add(cid)
@@ -1089,9 +857,6 @@ def tick(*, contributions: dict[str, dict], operations: dict[str, dict], consume
                                         "why": "planning began in this tick; its task is "
                                                "allocated in a later tick"})
                 continue
-            if c["contribution_id"] in blocked_by_op:
-                rep["deferred"].append({"contribution": c["contribution_id"], "why": "uncertain operation"})
-                continue
             if engine.state_key(c) not in lifecycle.LIFECYCLE:
                 continue  # a state the table does not have requests no task
             due = c
@@ -1100,16 +865,25 @@ def tick(*, contributions: dict[str, dict], operations: dict[str, dict], consume
                 rep["deferred"].append({"contribution": c["contribution_id"], "why": moved})
                 continue
             ci = _recorded_ci_evidence(due, evidence)
-            ops = _open_operations(due, operations)
             facts = ALLOCATION_FACTS
             state = engine.state_key(due)
+            pr_due = pushed_head_without_pr(
+                due, inputs.pushed_heads.get(c["contribution_id"]),
+                inputs.observed_dev_heads.get(c["contribution_id"]))
+            if pr_due and not engine.task_total_spent(due, policy):
+                # The task builds on the development branch its PR shows; the
+                # controller opens the PR of the head first, so a task never
+                # runs on a branch no PR shows. A spent `task_total` takes
+                # its exhaustion row below instead.
+                rep["deferred"].append({"contribution": c["contribution_id"],
+                                        "why": f"the development PR of {pr_due} is opened first"})
+                continue
             exhaustions = EXHAUSTIONS.get(state, ())
             if exhaustions:
                 # The exhaustion row of a spent budget is taken instead of
                 # the allocation; it needs no worker slot.
                 match engine.dispatch(engine.try_apply_one_of(
-                        due, exhaustions, policy=policy, now=now, ci_evidence=ci,
-                        open_operations=ops, cause_id=f"tick-r{due['revision']}",
+                        due, exhaustions, policy=policy, now=now, ci_evidence=ci, cause_id=f"tick-r{due['revision']}",
                         prepare=lambda verb, due=due, ci=ci: _exhaustion_kwargs(
                             due, verb, ci, policy, now)),
                         ("controller", "tick"), "|".join(exhaustions)):
@@ -1121,22 +895,12 @@ def tick(*, contributions: dict[str, dict], operations: dict[str, dict], consume
                         pass
                     case engine.Bug(refused):
                         raise engine.TransitionRefused(refused, ("controller", "tick"))
-            pr_due = pushed_head_without_pr(
-                due, inputs.pushed_heads.get(c["contribution_id"]),
-                inputs.observed_dev_heads.get(c["contribution_id"]))
-            if pr_due:
-                # The task builds on the development branch its PR shows; the
-                # PR of the head is opened first (one development PR request
-                # per tick), so a task never runs on a branch no PR shows.
-                rep["deferred"].append({"contribution": c["contribution_id"],
-                                        "why": f"the development PR of {pr_due} is opened first"})
-                continue
             allocations = ALLOCATIONS.get(state, ())
             if not allocations:
                 rep["deferred"].append({"contribution": c["contribution_id"],
                                         "why": f"no task is allocated in {state}"})
                 continue
-            verb, why, allocated = _due_allocation(due, allocations, facts, ci, ops, inputs,
+            verb, why, allocated = _due_allocation(due, allocations, facts, ci, inputs,
                                                    policy, now)
             if verb is None:
                 rep["deferred"].append({"contribution": c["contribution_id"], "why": why})
@@ -1164,9 +928,8 @@ def tick(*, contributions: dict[str, dict], operations: dict[str, dict], consume
         1 for c in by_id.values()
         if c.get("active_task") or c["activity"] == "agent_running")
     pressure = inputs.pressure
-    # The jobs of the write tasks admitted earlier in this tick: they are in
-    # no operation yet, so each one takes its share of the headroom the next
-    # one is admitted against.
+    # The jobs of the write tasks admitted earlier in this tick: each one
+    # takes its share of the headroom the next one is admitted against.
     admitted_jobs = 0
     for _p, _t, kind, c, verb in candidates:
         if c["contribution_id"] in skip:
@@ -1178,7 +941,7 @@ def tick(*, contributions: dict[str, dict], operations: dict[str, dict], consume
             if kind in WRITE_KINDS:
                 ok, why = capacity.admit_expensive(
                     pressure or capacity.Pressure(ok=False, reason="no usage data"),
-                    reserved=capacity.reserved_jobs(operations.values()) + admitted_jobs,
+                    reserved=admitted_jobs,
                     estimated_jobs=1, policy=policy)
                 if not ok:
                     rep["deferred"].append({"contribution": c["contribution_id"], "why": why})
@@ -1195,7 +958,6 @@ def tick(*, contributions: dict[str, dict], operations: dict[str, dict], consume
                 claimed, verb, policy=policy, now=now, cause_id=request["dedupe_key"],
                 facts=ALLOCATION_FACTS,
                 values={"active_task": request}, ci_evidence=ci,
-                open_operations=_open_operations(claimed, operations),
                 details={"task": kind, "work": request["dedupe_key"],
                          **({"cluster": cluster} if cluster else {})}), ("controller", "tick")))
             # Only the rows that request patch or revision task carry the
@@ -1423,7 +1185,7 @@ def _exhaustion_values(record: dict, verb: str, ci: dict | None, policy: dict,
 
 
 def _due_allocation(due: dict, allocations: tuple[str, ...], facts: frozenset, ci: dict | None,
-                    ops: tuple[str, ...], inputs: Inputs, policy: dict,
+                    inputs: Inputs, policy: dict,
                     now: str) -> tuple[str | None, str | None, dict | None]:
     """The row that allocates the task due in this state once a worker slot
     and capacity are free, or why none applies, and the record after it:
@@ -1431,7 +1193,6 @@ def _due_allocation(due: dict, allocations: tuple[str, ...], facts: frozenset, c
     slot is assigned."""
     match engine.dispatch(engine.try_apply_one_of(
             due, allocations, policy=policy, now=now, facts=facts, ci_evidence=ci,
-            open_operations=ops,
             prepare=lambda verb: {"values": {"active_task": _task_request(
                 due, task_for(verb, due), inputs, now)}}),
             ("controller", "_due_allocation"), "|".join(allocations)):
@@ -1499,8 +1260,8 @@ def _task_request(record: dict, kind: str, inputs: Inputs, now: str) -> dict:
     return request
 
 
-def reminder_details(record: dict, operations: dict | None = None,
-                     observation: dict | None = None, policy: dict | None = None) -> dict:
+def reminder_details(record: dict, observation: dict | None = None,
+                     policy: dict | None = None) -> dict:
     """What a reminder repeats: the pending human action, when it was
     requested, and, where the step binds to a head, the revision and head.
     In the locked upstream-PR wait it also carries the link to the posted
@@ -1514,146 +1275,11 @@ def reminder_details(record: dict, operations: dict | None = None,
                "previous_reminder_at": pending.get("reminded_at"),
                **({"bound_to": {"revision": record["revision"], "head": heads[state]}}
                   if state in heads else {})}
-    if pending["kind"] in (DEVELOPMENT_PR_LAUNCH_EXHAUSTED, lifecycle.DEVELOPMENT_PR_NOT_OPENED):
-        # The operation whose launches were spent: the latest development PR
-        # operation closed as failed at this revision.
-        spent = [op for op in (operations or {}).values()
-                 if op["contribution_id"] == record["contribution_id"]
-                 and op["kind"] in DEV_PR_KINDS and op["status"] == "failed"
-                 and op["revision"] == record["revision"]]
-        if spent:
-            latest = max(spent, key=lambda op: op["updated_at"])
-            details["operation"] = latest["operation_id"]
-            details["launches"] = recovery.launch_attempts(latest)
     if state == "handoff.waiting_upstream_pr":
-        package = (operations or {}).get((record.get("handoff_request") or {}).get("command_id"))
-        details["package_url"] = ((package or {}).get("external_ids") or {}).get("comment_url")
+        details["package_url"] = (record.get("handoff_request") or {}).get("comment_url")
         details["submitter"] = ((record.get("handoff_approval") or {}).get("actor") or {}).get("login")
         details["mismatch"] = (observation or {}).get("mismatch")
     return details
-
-
-def _launch_handoff(c: dict, by_id: dict, operations: dict, res: TickResult, inputs: Inputs,
-                    now: str, policy: dict, evidence: dict) -> None:
-    """Record the next attempt of the handoff operation of the record's state
-    when none is open, and launch the planned attempt when it is due."""
-    cid, state = c["contribution_id"], engine.state_key(c)
-    kind = handoff.KINDS[state]
-    rep = res.report
-    if c.get("paused"):
-        rep["deferred"].append({"contribution": cid, "why": f"paused in {state}"})
-        return
-    active = c.get("active_operation_id")
-    op = operations.get(active) if active else None
-    if active and op is None:
-        raise lifecycle.TransitionError(f"{state} names the operation {active}, which the store "
-                                        "does not hold")
-    if state == lifecycle.UPSTREAM_BRANCH_WRITER and (op is None or not recovery.is_open(op)) \
-            and handoff.rewrite_expired(c, evidence, inputs.now):
-        # The series the upstream branch would be built from is no longer available: a
-        # fresh rewrite is due, never an endless wait.
-        match engine.dispatch(engine.try_apply_transition(
-                c, "expire_submission_rewrite", policy=policy, now=now,
-                facts={"submission_rewrite_expired"},
-                open_operations=_open_operations(c, operations),
-                cause_id=f"expired-{c.get('submission_rewrite_id')}"),
-                ("controller", "_launch_handoff")):
-            case engine.Applied() as out:
-                _stage(res, by_id, out)
-            case engine.Skip(refused):
-                rep["deferred"].append({"contribution": cid, "why": refused.detail})
-            case engine.Bug(refused):
-                raise engine.TransitionRefused(refused, ("controller", "_launch_handoff"))
-        return
-    if op is None:
-        op = handoff.plan_attempt(c, operations, policy=policy, now=now, evidence=evidence)
-        if op["operation_id"] in operations:
-            raise lifecycle.TransitionError(f"the next {kind} attempt {op['operation_id']} exists")
-        c = engine.record_beside(c, "operation_planned", now=now,
-                                 active_operation_id=op["operation_id"])
-        by_id[cid] = c
-        operations[op["operation_id"]] = op
-        res.stage("contributions", c)
-        res.stage("operations", op)
-    if op["kind"] != kind or op["status"] != "planned":
-        return
-    launches = recovery.launch_attempts(op)
-    limit = lifecycle.budget_limit("operation_launch", policy)
-    op_id = op["operation_id"]
-    age = (inputs.now - datetime.fromisoformat(op["updated_at"])).total_seconds()
-    if launches and age < LAUNCH_INTERVAL_SECONDS:
-        return
-    # A run of the attempt that is still queued or in progress (or a run list
-    # that was not read) holds the attempt: it is neither launched again nor
-    # closed as spent, for at most `handoff.RUN_SECONDS` after the last
-    # launch, so a slow or queued healthy run is not charged.
-    runs = inputs.handoff_runs
-    run = None if runs is None else runs.get(op_id)
-    if launches and (runs is None or run is not None):
-        if age < handoff.RUN_SECONDS:
-            why = (f"{kind} run status not observed" if runs is None
-                   else f"{kind} run {run} is still in flight")
-            _hold(res, cid, op_id, why)
-            return
-    late = (f" (run still listed after {handoff.RUN_SECONDS} s)"
-            if launches and run is not None else "")
-    if launches >= limit:
-        # The last allowed launch is old and no receipt came back: the attempt
-        # is a definite infrastructure failure. It is closed as failed and
-        # fires the retry row of the state, or its exhaustion row.
-        failed, fired = handoff.fail_attempt(
-            c, op, policy=policy, now=now, failure=handoff.INFRASTRUCTURE,
-            reason=f"{kind} {handoff.LAUNCHES_SPENT}{late}",
-            external_ids={"launches_spent": launches})
-        operations[op["operation_id"]] = failed
-        by_id[cid] = fired.record
-        res.stage("operations", failed)
-        res.stage("contributions", fired.record)
-        res.stage("events", fired.event)
-        rep["alerts"].append({"contribution": cid, "operation": op["operation_id"],
-                              "alert": f"{kind} {handoff.LAUNCHES_SPENT}: {fired.verb}"})
-        if engine.state_key(fired.record) == state:
-            _launch_handoff(fired.record, by_id, operations, res, inputs, now, policy, evidence)
-        return
-    launched = recovery.charge_launch(op, now)
-    operations[op["operation_id"]] = launched
-    res.stage("operations", launched)
-    rep["handoff_requests"].append({"operation_id": op["operation_id"], "contribution_id": cid,
-                                    "fork": fork_writer.fork_of(c, op), "kind": kind, "attempt": launches + 1})
-
-
-def _open_operations(record: dict, operations: dict) -> tuple[str, ...]:
-    """The open operations of a record: those of the store, and the one the
-    record names as active, also when the store does not hold it."""
-    return recovery.open_operations(record["contribution_id"], operations,
-                                    record.get("active_operation_id"))
-
-
-# A planned operation is launched again once this long has passed since its
-# last launch without a receipt, within `operation_launch`. It is also the
-# time a dispatched run needs to appear in the run list. A handoff attempt
-# additionally waits while a run of it is in flight (`handoff.RUN_SECONDS`).
-LAUNCH_INTERVAL_SECONDS = 300
-# The operations the development PR workflow executes (a `ci_rerun` of
-# `handoff.waiting_ci` is executed by the handoff workflow).
-DEVELOPMENT_PR_KINDS = frozenset({"dev_pr_create", "dev_pr_update", "ci_rerun"})
-# The development PR operation of `development.waiting_ci`, launched by
-# `launch_development_pr`: the PR and the CI bootstrap.
-DEV_PR_KINDS = frozenset({"dev_pr_create", "dev_pr_update"})
-# The pending human action of `exhaust_development_pr_launches`.
-DEVELOPMENT_PR_LAUNCH_EXHAUSTED = lifecycle.DEVELOPMENT_PR_LAUNCH_EXHAUSTED
-# A launched development PR operation whose run is still queued or in
-# progress (or whose run list was not read) is neither launched again nor
-# exhausted for at most this long after its last launch: `dev-pr.yml`
-# shares its concurrency group, one per fork, with the handoff workflow,
-# whose run can hold the group for most of this time.
-DEV_PR_RUN_SECONDS = 1800
-# The bound on re-plans of one development PR intent at one revision.
-MAX_REPLANS = 20
-
-
-# Why a launched operation of a paused contribution is held.
-PAUSED_HOLD = "the contribution is paused: the receipt of the launched operation is still awaited"
 
 
 def _waited(record: dict, now: str, minutes: int) -> bool:
@@ -1662,41 +1288,6 @@ def _waited(record: dict, now: str, minutes: int) -> bool:
     if not isinstance(since, str):
         return False
     return datetime.fromisoformat(now) - datetime.fromisoformat(since) >= timedelta(minutes=minutes)
-
-
-def _hold(res: TickResult, cid: str, oid: str, why: str) -> None:
-    """Report a launched operation that is held (neither launched again nor
-    closed) for ``why``: under `deferred`, and as `held` on its entry of the
-    open operations the report lists."""
-    res.report.setdefault("deferred", []).append(
-        {"contribution": cid, "operation": oid, "why": why})
-    for entry in res.report.get("operations", []):
-        if entry.get("id") == oid:
-            entry["held"] = why
-
-
-def _held_for_run(op: dict, attempts: int, now: datetime, seconds: int) -> bool:
-    """Whether an operation launched before a pause may still have its run
-    going: it was launched and its last launch is younger than `seconds`."""
-    return attempts > 0 and \
-        (now - datetime.fromisoformat(op["updated_at"])).total_seconds() < seconds
-
-
-def _stale_development_pr(record: dict, op: dict, pushed: str | None = None, *,
-                          held: bool = False) -> str | None:
-    """Why a planned development PR operation is closed as failed without a
-    row: the contribution is paused and the operation is not held for its
-    run (`held`; it is launched no more, and once the run window has passed
-    it would otherwise fence `park` and a stale `resume`), or it is no
-    longer the record's intent
-    (``dev_pr.intent_problem``: another state, revision, fork, head or
-    base, or a PR already recorded for a create, or none for the CI
-    bootstrap). A new one is planned when a pushed head again has no PR."""
-    if record.get("paused") and not held:
-        return "the contribution is paused"
-    if dev_pr.intent_problem(record, op, pushed):
-        return "the operation no longer matches the record"
-    return None
 
 
 def pushed_head_without_pr(record: dict, pushed: str | None,
@@ -1726,215 +1317,222 @@ def pushed_head_without_pr(record: dict, pushed: str | None,
     return None
 
 
-def development_pr_reasons(record: dict, head: str,
-                           evidence: dict[str, dict]) -> tuple[list[str], str | None]:
-    """The reason ids and content digest of the operation that opens the
-    development PR of ``head``: the verified plan, the report of the task
-    of this generation that pushed the head (a `worker_report` whose
-    `head_after` or `head_candidate` is the head) with its digest, else the
-    head itself (a human push)."""
-    reasons = [record["plan_evidence_id"]]
-    digest = None
-    generation = int(record.get("generation", 0))
-    reports = sorted((e for e in evidence.values()
-                      if e.get("kind") == "worker_report"
-                      and e.get("contribution_id") == record["contribution_id"]
-                      and int(((e.get("data") or {}).get("work") or {}).get("generation", -1))
-                      == generation
-                      and head in ((e.get("data") or {}).get("head_after"),
-                                   (e.get("data") or {}).get("head_candidate"))),
-                     key=lambda e: e.get("collected_at") or "")
-    if reports:
-        reasons.append(reports[-1]["evidence_id"])
-        digest = (reports[-1].get("digests") or {}).get("report")
-    else:
-        reasons.append(f"head:{head}")
-    return reasons, digest
+def _count_failed_call(c: dict, by_id: dict, res: TickResult, now: str) -> dict:
+    """Count one pass in which a call of an effect failed in
+    `github_calls`, beside the table: no row is taken for it."""
+    budget = dict(c["budget"])
+    budget["github_calls"] = int(budget.get("github_calls", 0)) + 1
+    counted = engine.record_beside(c, "github_call_failed", now=now, budget=budget)
+    by_id[c["contribution_id"]] = counted
+    res.stage("contributions", counted)
+    return counted
 
 
-def _close_development_pr(c: dict, operation: dict, why: str, by_id: dict, operations: dict,
-                          res: TickResult, now: str) -> dict:
-    """Close a planned development PR operation as failed and release the
-    record's reference to it; no row is fired. Returns the record."""
-    closed = recovery.fold_failure_receipt(operation, external_ids={}, now=now)
-    operations[closed["operation_id"]] = closed
-    released = recovery.release(c, closed, now)
-    by_id[c["contribution_id"]] = released
-    res.stage("operations", closed)
-    if released is not c:
-        res.stage("contributions", released)
-    res.report.setdefault("development_pr_closures", []).append(
-        {"operation_id": closed["operation_id"], "contribution_id": c["contribution_id"],
-         "closed": why})
-    return released
-
-
-# Operations whose launches failed on the missing `workflows: write` of the
-# development PR fork token (creating `riscv64-dev` at a head that changes
-# workflow files), refunded once.
-LAUNCHES_REFUNDED = frozenset({"op-a38cc0ed02bfbb73bb1afbb3"})
-LAUNCH_REFUND_KEY = "launch_refunded"
-
-
-def _launch_development_pr(c: dict, operation: dict, by_id: dict, operations: dict,
-                           inputs: Inputs, res: TickResult, now: str, policy: dict) -> bool:
-    """Launch the planned development PR operation of a record in
-    `development.waiting_ci` by the table: `launch_development_pr`, which
-    charges `operation_launch` (counted on the operation), or, once that
-    budget is exhausted, `exhaust_development_pr_launches`, which closes the
-    operation as failed and releases it. A launched operation whose run is
-    still listed in flight, or whose run list was not read, is held for at
-    most `DEV_PR_RUN_SECONDS` after its last launch. Returns whether a
-    launch was requested."""
-    cid, oid = c["contribution_id"], operation["operation_id"]
-    if engine.state_key(c) not in dev_pr.INTENT_STATES[operation["kind"]]:
-        return False  # no other state has a row that launches it
-    if oid in LAUNCHES_REFUNDED and operation["status"] == "planned" \
-            and not (operation.get("external_ids") or {}).get(LAUNCH_REFUND_KEY):
-        # The launches the fork token's missing `workflows: write` failed are
-        # returned once.
-        operation = recovery.restart_launches(operation, now)
-        operation["external_ids"][LAUNCH_REFUND_KEY] = 1
-        operations[oid] = operation
-        res.stage("operations", operation)
-    counts = recovery.launch_count(operation)
-    attempts = recovery.launch_attempts(operation)
-    open_ops = recovery.open_operations(cid, {**operations, oid: operation}, oid)
-    facts = {"development_pr_operation_planned"}
-    rep = res.report
-    if attempts:
-        runs = inputs.development_pr_runs
-        run = None if runs is None else runs.get(oid)
-        age = (inputs.now - datetime.fromisoformat(operation["updated_at"])).total_seconds()
-        if (runs is None or run is not None) and age < DEV_PR_RUN_SECONDS:
-            why = ("development PR run status not observed" if runs is None
-                   else f"development PR run {run} is still in flight")
-            _hold(res, cid, oid, why)
-            return False
+def _take_effect_row(c: dict, verbs: tuple[str, ...], by_id: dict, res: TickResult, now: str,
+                     policy: dict, *, cause_id: str, facts: set[str],
+                     values: dict | None = None, details: dict | None = None) -> str | None:
+    """Take the one row of ``verbs`` the record's state has for an effect,
+    and return its verb; ``None`` when the table does not take it now (the
+    record changed in this tick, or is paused), which the next pass reads
+    again."""
+    state = lifecycle.LIFECYCLE[engine.state_key(c)]
+    present = [verb for verb in verbs if any(key[0] == verb for key in state.transitions)]
+    if not present:
+        return None
+    verb = present[0]
     match engine.dispatch(engine.try_apply_transition(
-            c, "launch_development_pr", policy=policy, now=now, cause_id=oid, facts=facts,
-            counts=counts, open_operations=open_ops,
-            details={"operation": oid, "kind": operation["kind"], "attempt": attempts + 1}),
-            ("controller", "_launch_development_pr")):
+            c, verb, policy=policy, now=now, cause_id=cause_id, facts=facts, values=values,
+            details=details), ("controller", "_take_effect_row")):
         case engine.Applied() as out:
-            if out.charged != ("operation_launch",):
-                raise lifecycle.TransitionError(f"launch_development_pr charged {out.charged}")
-            launched = recovery.charge_launch(operation, now)
-            operations[oid] = launched
-            res.stage("operations", launched)
             _stage(res, by_id, out)
-            rep["dev_pr_requests"].append({
-                "operation_id": oid, "contribution_id": cid, "kind": operation["kind"],
-                "fork": fork_writer.fork_of(c, operation), "attempt": attempts + 1})
-            return True
-        case engine.Take(verb="exhaust_development_pr_launches", refused=refused) \
-                if _refused_by_task_total(refused):
-            # The row of `development.fix_needed` also needs `task_total`:
-            # its exhaustion is the task loop's (`exhaust_task_total`), not
-            # that of the launches of the operation.
-            rep.setdefault("deferred", []).append(
-                {"contribution": cid, "operation": oid,
-                 "why": "task_total is exhausted: the development PR is opened once it is "
-                        "restored"})
-            return False
-        case engine.Take(verb="exhaust_development_pr_launches"):
-            if _waits_without_pr(c):
-                # No PR can be opened for the head a record waits on for CI
-                # without one: the wait on a development PR that does not
-                # match, whose resume opens it again from `development.fix_needed`.
-                out = engine.applied(engine.try_apply_transition(
-                    c, "record_pr_mismatch", policy=policy, now=now, cause_id=oid,
-                    facts={"development_pr_mismatch"},
-                    details={"mismatch": _NO_PR_MISMATCH, "operation": oid,
-                             "launches": attempts}),
-                    ("controller", "_launch_development_pr"))
-            else:
-                out = engine.applied(engine.try_apply_transition(
-                    c, "exhaust_development_pr_launches", policy=policy, now=now, cause_id=oid,
-                    facts=facts, counts=counts, open_operations=open_ops,
-                    details={"operation": oid, "kind": operation["kind"],
-                             "launches": attempts}),
-                    ("controller", "_launch_development_pr"))
-            closed = recovery.fold_failure_receipt(operation, external_ids={}, now=now)
-            operations[oid] = closed
-            released = recovery.release(out.record, closed, now)
-            by_id[cid] = released
-            res.stage("operations", closed)
-            res.stage("contributions", released)
-            res.stage("events", out.event)
-            rep.setdefault("alerts", []).append(
-                {"contribution": cid, "operation": oid,
-                 "alert": f"{operation['kind']} operation_launch is spent without a receipt"})
-            return False
+            return out.verb
         case engine.Skip(refused):
-            rep.setdefault("deferred", []).append({"contribution": cid, "why": refused.detail})
-            return False
+            res.report.setdefault("deferred", []).append(
+                {"contribution": c["contribution_id"], "why": refused.detail})
+            return None
         case engine.Bug(refused):
-            raise engine.TransitionRefused(refused, ("controller", "_launch_development_pr"))
+            raise engine.TransitionRefused(refused, ("controller", "_take_effect_row"))
 
 
-def _refused_by_task_total(refused) -> bool:
-    """Whether the refusal of a launch is that of `task_total` (the budget
-    the row of `development.fix_needed` adds to `operation_launch`)."""
-    return isinstance(refused, engine.Refused) and refused.guard == lifecycle.TASK_TOTAL_REMAINS
+# The rows an outcome of an effect takes on its read-back, or for what it
+# read instead.
+EFFECT_ROWS = ("open_development_pr", "confirm_clean_head", "confirm_submission_package",
+               "return_for_repair", "require_branch_intervention")
+# The rows taken once `github_calls` is spent without a read-back.
+EFFECT_EXHAUSTIONS = ("exhaust_development_pr_launches", "exhaust_upstream_branch_retries",
+                      "exhaust_comment_retries")
+# The effects whose failed call is counted in `github_calls`; a rerun that
+# fails is asked for again by the observation, within `interrupted_reruns`,
+# and CI is started on a head once.
+COUNTED_EFFECTS = frozenset({effects.DEVELOPMENT_PR, effects.UPSTREAM_BRANCH,
+                             effects.SUBMISSION_PACKAGE})
 
 
-_NO_PR_MISMATCH = ("the development PR of the recorded head could not be opened: no PR is "
-                   "recorded")
-
-
-def _waits_without_pr(record: dict) -> bool:
-    """Whether the record waits for CI on a head without a development PR."""
-    return engine.state_key(record) == "development.waiting_ci" \
-        and (record.get("fork") or {}).get("pr_number") is None
-
-
-def _exhaust_development_pr_replans(c: dict, last: dict, by_id: dict, operations: dict,
-                                    res: TickResult, now: str, policy: dict) -> None:
-    """The row that waits for a human once `MAX_REPLANS` re-plans of the
-    development PR intent of a published head at one revision have all
-    closed without a PR: the launches of the intent are spent. A record that
-    waits for CI without a PR takes `record_pr_mismatch`, any other
-    `exhaust_development_pr_launches`; the resume starts a new revision,
-    whose operations have new ids."""
-    cid, oid = c["contribution_id"], last["operation_id"]
-    details = {"operation": oid, "replans": MAX_REPLANS}
-    if _waits_without_pr(c):
-        out = engine.applied(engine.try_apply_transition(
-            c, "record_pr_mismatch", policy=policy, now=now, cause_id=oid,
-            facts={"development_pr_mismatch"}, details=details | {"mismatch": _NO_PR_MISMATCH}),
-            ("controller", "_exhaust_development_pr_replans"))
+def _fold_effect(c: dict, outcome: dict, by_id: dict, res: TickResult, now: str,
+                 policy: dict) -> None:
+    """Fold the outcome of the effect the pass of this run made for the
+    record (``effects.run``): the row of a matching read-back
+    (`open_development_pr`, `confirm_clean_head`,
+    `confirm_submission_package`), the row of what the effect read instead
+    (`return_for_repair`, `require_branch_intervention`), or the write
+    beside the table of a rerun or a CI start. A failed or unclear call
+    takes no row: it is counted in `github_calls`, and once the count is
+    spent the row into the human wait is taken (``_effect_waits``). A CI
+    start or a rerun that failed before its fork token is not folded. An
+    outcome that does not name the record's state and revision (a command
+    of this tick changed it) is reported and not folded: the next pass reads
+    again."""
+    cid = c["contribution_id"]
+    effect, status = outcome.get("effect"), outcome.get("status")
+    report = {"contribution": cid, "effect": effect, "status": status,
+              **({"reason": outcome["reason"]} if outcome.get("reason") else {})}
+    res.report["effects"].append(report)
+    if outcome.get("revision") != c["revision"] or outcome.get("state") != engine.state_key(c) \
+            or c.get("paused"):
+        report["folded"] = False
+        return
+    taken: str | None = None
+    common = {"by_id": by_id, "res": res, "now": now, "policy": policy}
+    if status == effects.FAILED and effect not in COUNTED_EFFECTS \
+            and not outcome.get("wrote", True):
+        # The CI start or the rerun failed before its fork token: nothing
+        # was written, so the attempt is not spent and the next pass reads
+        # again.
+        report["folded"] = False
+        return
+    if status == effects.FAILED or (status == effects.STALE and effect in COUNTED_EFFECTS):
+        # A counted effect whose record does not hold what it needs is
+        # counted like a failed call: it ends in the human wait, never in a
+        # silent loop.
+        if effect in COUNTED_EFFECTS:
+            c = _count_failed_call(c, by_id, res, now)
+            report["github_calls"] = c["budget"]["github_calls"]
+        elif effect == effects.CI_RERUN:
+            # The next observation of the interrupted jobs takes
+            # `rerun_interrupted_ci` again within `interrupted_reruns`.
+            _beside(c, "ci_rerun_recorded", by_id, res, now, ci_rerun=None)
+        elif effect == effects.CI_BOOTSTRAP:
+            # CI is started on a head once: a head whose start failed waits
+            # for a run, then for a human (`require_head_ci`).
+            _beside(c, "ci_bootstrap_recorded", by_id, res, now,
+                    ci_bootstrap_head=outcome.get("head") or c["fork"].get("head_sha"))
+            res.report["alerts"].append(
+                {"contribution": cid,
+                 "alert": f"CI could not be started on the development PR head: "
+                          f"{outcome.get('reason')}"})
+        report["folded"] = True
+        return
+    if status == effects.STALE:
+        if effect == effects.CI_RERUN:
+            _beside(c, "ci_rerun_recorded", by_id, res, now, ci_rerun=None)
+        report["folded"] = effect == effects.CI_RERUN
+        return
+    if effect == effects.DEVELOPMENT_PR and status == effects.CONFIRMED:
+        number, head = int(outcome["pr_number"]), outcome["head"]
+        taken = _take_effect_row(
+            c, ("open_development_pr",), cause_id=f"development-pr-{number}-{head}",
+            facts={"development_pr_read_back"}, values={"fork.pr_number": number},
+            details={"pr_number": number, "head": head, "adopted": bool(outcome.get("adopted")),
+                     **(outcome.get("details") or {})}, **common)
+    elif effect == effects.CI_BOOTSTRAP and status == effects.CONFIRMED:
+        _beside(c, "ci_bootstrap_recorded", by_id, res, now, ci_bootstrap_head=outcome["head"])
+        taken = "ci_bootstrap_recorded"
+    elif effect == effects.CI_RERUN and status == effects.CONFIRMED:
+        asked = c.get("ci_rerun") or {}
+        _beside(c, "ci_rerun_recorded", by_id, res, now, ci_rerun=ci_rerun.recorded(
+            outcome["head"], outcome["runs"], asked.get("evidence_id")))
+        taken = "ci_rerun_recorded"
+    elif effect == effects.UPSTREAM_BRANCH and status == effects.CONFIRMED:
+        head = outcome["clean_head"]
+        taken = _take_effect_row(
+            c, ("confirm_clean_head",), cause_id=f"upstream-branch-{head}",
+            facts={"clean_head_read_back"},
+            values={"clean_head_sha": head, "clean_head_ci_since": now,
+                    "clean_head_ci_dispatch": outcome["ci_dispatch"]},
+            details={"head": head, "written": bool(outcome.get("written")),
+                     "ci_dispatch": outcome["ci_dispatch"]["reason"]}, **common)
+    elif effect == effects.UPSTREAM_BRANCH and status == effects.REPAIR:
+        taken = _take_effect_row(
+            c, ("return_for_repair",), cause_id=f"upstream-branch-r{c['revision']}",
+            facts={"upstream_branch_invalid"}, details={"reason": outcome.get("reason")},
+            **common)
+    elif effect == effects.UPSTREAM_BRANCH and status == effects.BLOCKED:
+        taken = _take_effect_row(
+            c, ("require_branch_intervention",), cause_id=f"upstream-branch-r{c['revision']}",
+            facts={"upstream_branch_blocked"}, details={"reason": outcome.get("reason")},
+            **common)
+    elif effect == effects.SUBMISSION_PACKAGE and status == effects.CONFIRMED:
+        comment = int(outcome["comment_id"])
+        taken = _take_effect_row(
+            c, ("confirm_submission_package",), cause_id=f"package-comment-{comment}",
+            facts={"submission_package_read_back"},
+            values={"handoff_request": {"command_id": f"package-comment-{comment}",
+                                        "head": c["clean_head_sha"], "revision": c["revision"],
+                                        "comment_url": outcome["comment_url"]}},
+            details={"package_url": outcome["comment_url"], "head": c["clean_head_sha"],
+                     "existing": bool(outcome.get("existing"))}, **common)
+    elif effect == effects.SUBMISSION_PACKAGE and status == effects.MOVED:
+        taken = _take_effect_row(
+            c, ("return_for_repair",), cause_id=f"package-r{c['revision']}",
+            facts={"clean_head_moved"}, details={"reason": outcome.get("reason")}, **common)
     else:
-        out = engine.applied(engine.try_apply_transition(
-            c, "exhaust_development_pr_launches", policy=policy, now=now, cause_id=oid,
-            facts={"development_pr_operation_planned"},
-            counts={"operation_launch": lifecycle.budget_limit("operation_launch", policy)},
-            open_operations=_open_operations(c, operations), details=details),
-            ("controller", "_exhaust_development_pr_replans"))
-    _stage(res, by_id, out)
-    res.report.setdefault("alerts", []).append(
-        {"contribution": cid, "operation": oid,
-         "alert": f"the development PR of the head was not opened after {MAX_REPLANS} re-plans"})
+        raise lifecycle.TransitionError(f"unknown outcome {status!r} of the effect {effect!r}")
+    report["folded"] = taken is not None
+    if taken:
+        report["verb"] = taken
 
 
-def _spent_rerun(record: dict, op: dict, attempts: int, waited: bool, policy: dict,
-                 evidence: dict, *, held: bool = False) -> str | None:
-    """Why a planned ``ci_rerun`` operation is closed as failed: the
-    contribution is paused and the operation is not held for its run
-    (`held`; the operation would otherwise stay open through the pause and
-    fence `park` and a stale `resume`), its launches are spent without a receipt, or it
-    no longer matches the record (another head, revision, or a state that
-    does not rerun interrupted CI, ``ci_rerun.INTERRUPTED_STATES``). The
-    head is the one the CI of the state is on (``ci_rerun.expected_head``)."""
-    if record.get("paused") and not held:
-        return "the contribution is paused"
-    if engine.state_key(record) not in ci_rerun.INTERRUPTED_STATES \
-            or op["target"].get("expected_head") != ci_rerun.expected_head(record, evidence) \
-            or op["revision"] != record["revision"]:
-        return "the operation no longer matches the record"
-    if waited and attempts >= lifecycle.budget_limit("operation_launch", policy):
-        return "operation_launch is spent without a receipt"
-    return None
+def _beside(c: dict, write: str, by_id: dict, res: TickResult, now: str, **fields: Any) -> dict:
+    new = engine.record_beside(c, write, now=now, **fields)
+    by_id[c["contribution_id"]] = new
+    res.stage("contributions", new)
+    return new
+
+
+def _effect_waits(c: dict, inputs: Inputs, by_id: dict, res: TickResult, now: str,
+                  policy: dict, evidence: dict) -> None:
+    """The rows that end the wait for an effect of the controller without
+    its read-back: `expire_submission_rewrite` when the artifact of the
+    series the upstream branch is built from expired, and, once
+    `github_calls` is spent, the row into the human wait of the state
+    (`exhaust_development_pr_launches`, `exhaust_upstream_branch_retries`,
+    `exhaust_comment_retries`)."""
+    cid, state = c["contribution_id"], engine.state_key(c)
+    if c.get("paused") or state not in lifecycle.LIFECYCLE:
+        return
+    common = {"by_id": by_id, "res": res, "now": now, "policy": policy}
+    if state == lifecycle.UPSTREAM_BRANCH_WRITER and handoff.rewrite_expired(c, evidence,
+                                                                             inputs.now):
+        # The series the upstream branch would be built from is no longer
+        # available: a fresh rewrite is due, never an endless wait.
+        _take_effect_row(c, ("expire_submission_rewrite",),
+                         cause_id=f"expired-{c.get('submission_rewrite_id')}",
+                         facts={"submission_rewrite_expired"}, **common)
+        return
+    if not effects.calls_spent(c, policy):
+        return
+    calls = int((c.get("budget") or {}).get("github_calls", 0))
+    if state in effects.HANDOFF_EFFECTS:
+        verbs = ("exhaust_upstream_branch_retries", "exhaust_comment_retries")
+        facts: set[str] = set()
+    else:
+        # The head the effect of this run read on the branch decides, as it
+        # decided the effect; without one, the heads the tick read.
+        made = inputs.effects.get(cid) or {}
+        read = made.get("head") if made.get("effect") == effects.DEVELOPMENT_PR else None
+        head = effects.pr_head_due(c, read) if read else pushed_head_without_pr(
+            c, inputs.pushed_heads.get(cid), inputs.observed_dev_heads.get(cid))
+        if head is None:
+            return
+        verbs, facts = ("exhaust_development_pr_launches",), {"development_pr_due"}
+    taken = _take_effect_row(c, verbs, cause_id=f"github-calls-r{c['revision']}", facts=facts,
+                             details={"github_calls": calls}, **common)
+    if taken:
+        res.report["alerts"].append(
+            {"contribution": cid,
+             "alert": f"github_calls is spent without a read-back: {taken}"})
+
+
 def _provisioned_fork(c: dict, outcome: dict) -> dict | None:
     """The fork the record names once `provision_fork` is taken, when the
     controller's own read of the fork and the development branch confirms
@@ -1956,7 +1554,7 @@ def _provisioned_fork(c: dict, outcome: dict) -> dict | None:
             "head_ref": branches.DEV_REF, "head_sha": read["head_sha"], "pr_number": None}
 
 
-def _fold_provisioning(c: dict, outcome: dict, by_id: dict, operations: dict, res: TickResult,
+def _fold_provisioning(c: dict, outcome: dict, by_id: dict, res: TickResult,
                        now: str, policy: dict, *, blocked: bool = False) -> None:
     """Fold the outcome of the provisioning pass of this run for the request
     it names: `provision_fork` once the fork and the branch are read back,
@@ -1976,8 +1574,7 @@ def _fold_provisioning(c: dict, outcome: dict, by_id: dict, operations: dict, re
         report["folded"] = False
         return
     tried = int((c.get("budget") or {}).get("fork_provisioning", 0)) + 1
-    common = {"policy": policy, "now": now, "cause_id": f"provision-r{c['revision']}-{tried}",
-              "open_operations": _open_operations(c, operations)}
+    common = {"policy": policy, "now": now, "cause_id": f"provision-r{c['revision']}-{tried}"}
     failure = outcome.get("failure")
     fork = _provisioned_fork(c, outcome) if status == "provisioned" else None
     if status == "provisioned" and fork is None:
@@ -2009,8 +1606,8 @@ def _fold_provisioning(c: dict, outcome: dict, by_id: dict, operations: dict, re
         clash = provisioning.clean_clash(outcome.get("clash")) \
             if failure == "fork_mismatch" else None
         if clash:
-            used = provisioning.fork_user(clash["fork"], cid, by_id.values(),
-                                          operations.values()) if clash.get("fork") else None
+            used = provisioning.fork_user(clash["fork"], cid, by_id.values()) \
+                if clash.get("fork") else None
             if used:
                 clash = provisioning.clean_clash(dict(clash, used_by=used)) or clash
             details["clash"] = clash
@@ -2046,35 +1643,16 @@ def _fold_provisioning(c: dict, outcome: dict, by_id: dict, operations: dict, re
             raise engine.TransitionRefused(refused, ("controller", "_fold_provisioning"))
 
 
-def _command_target(decision, by_id: dict, operations: dict) -> str | None:
-    """The contribution a command comment concerns, or ``None``: the one its
-    operation belongs to for ``resolve-operation``, else the one tracked by
-    the issue the comment was posted on."""
-    cmd = decision.command
-    if cmd is not None and cmd.verb == "resolve-operation":
-        return (operations.get(cmd.args.get("operation")) or {}).get("contribution_id")
+def _command_target(decision, by_id: dict) -> str | None:
+    """The contribution a command comment concerns, or ``None``: the one
+    tracked by the issue the comment was posted on."""
     rec = intake.contribution_for_issue(by_id.values(), decision.receipt.get("issue_number"))
     return rec["contribution_id"] if rec else None
 
 
-# The commands an open operation fences (`park`, `refresh`, and the stale
-# resume require no open operation).
-FENCED_COMMANDS = frozenset({"resume", "park", "refresh"})
-
-
-def resolve_line(operation_id: str) -> str:
-    """The resolution that closes an open operation a human has verified."""
-    return (f"/upstreaming resolve-operation operation={operation_id} "
-            'disposition=failed|not-launched reason="..."')
-
-
-def _refusal(record: dict, cmd: Command, why: str, open_ops: tuple[str, ...] = ()) -> str:
+def _refusal(record: dict, cmd: Command, why: str) -> str:
     """The reply to a command the table refuses, in the words the command
-    feedback recognizes for a pause or resume that has nothing to do. A
-    command the fence of an open operation refuses in a wait or a pause is
-    answered with the resolution that closes it, naming the pipeline's own
-    operation id; elsewhere the operation is in flight, and the refusal only
-    names it."""
+    feedback recognizes for a pause or resume that has nothing to do."""
     if cmd.verb == "pause" and record.get("paused") and why == "contribution is paused":
         return "already paused"
     state = lifecycle.LIFECYCLE.get(engine.state_key(record))
@@ -2085,11 +1663,6 @@ def _refusal(record: dict, cmd: Command, why: str, open_ops: tuple[str, ...] = (
             return commands.ENDED_RESUME
         if state.kind != "human_wait":
             return "not paused"
-    if cmd.verb in FENCED_COMMANDS and open_ops \
-            and (record.get("paused") or (state is not None and state.kind == "human_wait")) \
-            and f"operation {open_ops[0]} is open" in why.split("; "):
-        return (f"operation {open_ops[0]} is open: once you have verified what its runs did, "
-                f"close it with `{resolve_line(open_ops[0])}`, then post this command again")
     return why
 
 
@@ -2115,7 +1688,7 @@ def admission_override(cmd: Command) -> dict | None:
     return {"reason": cmd.args["reason"], "class": cmd.args["class"], "paths": paths}
 
 
-def _command_values(rec: dict, verb: str, cmd: Command, receipt: dict, operations: dict,
+def _command_values(rec: dict, verb: str, cmd: Command, receipt: dict,
                     policy: dict, now: str) -> dict:
     """The values of the fields a command's row sets that the engine cannot
     derive: the refresh a refresh records, the admission override of a
@@ -2204,15 +1777,12 @@ class _NotTaken(ValueError):
     the row does not read, a held command, or a value it cannot use."""
 
 
-def _apply_table_command(rec: dict, cmd: Command, receipt: dict, operations: dict,
+def _apply_table_command(rec: dict, cmd: Command, receipt: dict,
                          policy: dict, now: str,
                          upstream_pr: dict | None = None) -> engine.Applied | Rejected:
     """Apply a command to a record in a table state, as the table defines it:
     the one row the command takes now (``engine.try_apply_command``), or the
     reply that names why none is taken."""
-    open_ops = _open_operations(rec, operations)
-    counts = {**recovery.launch_count(operations.get(rec.get("active_operation_id"))),
-              **handoff.counts(rec, operations)}
     facts = _command_facts(rec, cmd, upstream_pr)
 
     def prepare(verb: str) -> dict:
@@ -2222,7 +1792,7 @@ def _apply_table_command(rec: dict, cmd: Command, receipt: dict, operations: dic
         if cmd.verb in engine.HELD_COMMANDS:
             raise _NotTaken(engine.HELD_COMMANDS[cmd.verb])
         try:
-            values = _command_values(rec, verb, cmd, receipt, operations, policy, now)
+            values = _command_values(rec, verb, cmd, receipt, policy, now)
         except ValueError as error:
             raise _NotTaken(str(error)) from None
         details = {}
@@ -2240,7 +1810,7 @@ def _apply_table_command(rec: dict, cmd: Command, receipt: dict, operations: dic
 
     try:
         outcome = engine.try_apply_command(
-            rec, cmd, policy=policy, now=now, counts=counts, open_operations=open_ops,
+            rec, cmd, policy=policy, now=now,
             facts=facts, prepare=prepare, cause_id=receipt["command_id"],
             actor=receipt["actor"])
     except _NotTaken as error:
@@ -2249,18 +1819,18 @@ def _apply_table_command(rec: dict, cmd: Command, receipt: dict, operations: dic
         case engine.Applied() as out:
             return out
         case engine.Reply(refused):
-            return Rejected(_refusal(rec, cmd, refused.detail, open_ops),
+            return Rejected(_refusal(rec, cmd, refused.detail),
                             engine.refusal_kind(refused))
 
 
-def apply_command(rec: dict, cmd: Command, receipt: dict, *, operations: dict, policy: dict,
+def apply_command(rec: dict, cmd: Command, receipt: dict, *, policy: dict,
                   now: str, upstream_pr: dict | None = None) -> engine.Applied | Rejected:
     """Apply an authenticated command to the record it concerns: through the
     transition engine where the table defines it (``engine.takes_command``);
     the intake command ``authorize-followup`` otherwise. ``upstream_pr`` is
     the upstream PR as the observation of this tick read it, if it did."""
     if engine.takes_command(rec, cmd.verb):
-        return _apply_table_command(rec, cmd, receipt, operations, policy, now, upstream_pr)
+        return _apply_table_command(rec, cmd, receipt, policy, now, upstream_pr)
     return authorize_followup(rec, cmd, command_id=receipt["command_id"], now=now)
 
 
@@ -2297,122 +1867,8 @@ def authorize_followup(record: dict, cmd: Command, *, command_id: str,
         "command:authorize-followup")
 
 
-# What a human resolution, or a trusted receipt of a definite failure,
-# establishes for the lifecycle row an operation fires, by operation kind and
-# closed status: the facts and the values of the fields the row sets. A row
-# whose guards a resolution does not establish is not taken. No operation
-# has such a row now.
-RESOLUTION_FIRES: dict[tuple[str, str], tuple[frozenset[str], dict]] = {}
-
-
-def resolution_evidence(op: dict, cmd: Command, receipt: dict, record: dict | None,
-                        policy: dict, now: str) -> dict:
-    """The `resolution` evidence record of `/upstreaming resolve-operation`,
-    written by the controller from the authorized command and its own
-    snapshot of the operation: who stated the disposition, where, why, and
-    what the pipeline held about the operation then. The pipeline does not
-    verify the statement; the record makes it auditable. The reason is
-    untrusted text kept as bounded data: it is not in the summary and is
-    never rendered."""
-    oid = op["operation_id"]
-    # Bounded at intake: the normalized reason fits the schemas.
-    reason = state.normalize_state_text(cmd.args["reason"])
-    summary = (f"Operation {oid} ({op['kind']}, {op['status']}) resolved as "
-               f"{cmd.args['disposition']} by command {receipt['command_id']}.")
-    return {
-        "schema_version": 1,
-        "evidence_id": f"resolution-{oid}-{receipt['comment_id']}",
-        "contribution_id": op["contribution_id"],
-        "kind": "resolution",
-        "policy_version": policy["policy_version"],
-        "collected_at": now,
-        "summary": summary,
-        "resolution": {
-            "operation_id": oid,
-            "disposition": cmd.args["disposition"],
-            "command_id": receipt["command_id"],
-            "comment_id": receipt["comment_id"],
-            "issue_number": receipt["issue_number"],
-            "content_digest": receipt["content_digest"],
-            "actor": {"id": receipt["actor"]["id"], "login": receipt["actor"]["login"]},
-            "reason": reason,
-            "operation": {"kind": op["kind"], "status": op["status"], "revision": op["revision"],
-                          "launch_attempts": recovery.launch_attempts(op),
-                          "discoveries": len(op.get("discovery") or []),
-                          "updated_at": op["updated_at"]},
-            "contribution_state": engine.state_key(record) if record else None,
-            "paused": bool((record or {}).get("paused")),
-        },
-    }
-
-
-def _resolve_operation(cmd: Command, receipt: dict, by_id: dict, operations: dict,
-                       inputs: Inputs, res: TickResult, now: str, policy: dict,
-                       store: dict[str, dict]) -> dict:
-    """`/upstreaming resolve-operation` by the operation table: the one
-    `resolve_*` row whose guards hold. The authority of the actor was checked
-    at intake; the command is accepted only on the tracking issue of the
-    operation's contribution. The controller writes the resolution evidence
-    from the command (`resolution_evidence`) and stages it with the closed
-    operation only when the row is taken, so both land in one state commit.
-    An operation that reaches `confirmed` or `failed` fires its lifecycle row
-    when the resolution establishes the row's guards; the record's reference
-    to the closed operation is released. ``store`` is the store's evidence by
-    id: a branch operation confirmed at the commit a ``publish_anyway`` review
-    pinned makes its comment due."""
-    op = operations.get(cmd.args["operation"])
-    if op is None:
-        return dict(receipt, result="rejected", reason="unknown operation")
-    cid = op["contribution_id"]
-    rec = by_id.get(cid)
-    if rec is None:
-        return dict(receipt, result="rejected",
-                    reason=f"operation {op['operation_id']} belongs to no tracked contribution")
-    if rec["tracking_issue"]["number"] != receipt.get("issue_number"):
-        return dict(receipt, result="rejected",
-                    reason=f"post this command on the tracking issue of {cid}")
-    receipt = dict(receipt, contribution_id=cid)
-    evidence = resolution_evidence(op, cmd, receipt, rec, policy, now)
-    try:
-        new = recovery.resolve(op, cmd, actor=receipt["actor"], command_id=receipt["command_id"],
-                               evidence=evidence, now=now)
-    except recovery.RecoveryError as e:
-        return dict(receipt, result="rejected", reason=str(e))
-    operations[op["operation_id"]] = new
-    res.stage("evidence", evidence)
-    res.stage("operations", new)
-    facts, values = RESOLUTION_FIRES.get((new["kind"], new["status"]), (frozenset(), {}))
-    fired, not_taken = None, None
-    if engine.state_key(rec) in lifecycle.LIFECYCLE and recovery.fired_verbs(rec, new) \
-            and (facts or values):
-        match engine.dispatch(recovery.fire(
-                rec, new, policy=policy, now=now, facts=facts, values=values,
-                cause_id=receipt["command_id"], open_operations=_open_operations(rec, operations)),
-                ("controller", "_resolve_operation"), recovery.fired_group(rec, new)):
-            case engine.Applied() as fired:
-                pass
-            case engine.Skip(refused):
-                # The resolution does not establish the row's guards: the
-                # operation is released without a row.
-                not_taken = refused.detail
-            case engine.Bug(refused):
-                raise engine.TransitionRefused(refused, ("controller", "_resolve_operation"))
-    changed = fired.record if fired is not None else recovery.release(rec, new, now)
-    if changed is not rec:
-        by_id[rec["contribution_id"]] = changed
-        res.stage("contributions", changed)
-    if fired is not None:
-        res.stage("events", fired.event)
-    elif not_taken is not None:
-        return dict(receipt, reason=f"the lifecycle row is not taken: {not_taken}")
-    return receipt
-
-
-def _apply(cmd: Command, receipt: dict, by_id: dict, operations: dict, inputs: Inputs,
+def _apply(cmd: Command, receipt: dict, by_id: dict, inputs: Inputs,
            res: TickResult, now: str, policy: dict, evidence: dict[str, dict]) -> dict:
-    if cmd.verb == "resolve-operation":
-        return _resolve_operation(cmd, receipt, by_id, operations, inputs, res, now, policy,
-                                  evidence)
     # The contribution is the one tracked by the issue the comment was posted on.
     rec = intake.contribution_for_issue(by_id.values(), receipt["issue_number"])
     if rec is None:
@@ -2426,7 +1882,7 @@ def _apply(cmd: Command, receipt: dict, by_id: dict, operations: dict, inputs: I
     # the row cannot use (`engine.CommandRefused`); any other error raised
     # here is a programming error, a processing error of the contribution.
     try:
-        out = apply_command(rec, cmd, receipt, operations=operations, policy=policy, now=now,
+        out = apply_command(rec, cmd, receipt, policy=policy, now=now,
                             upstream_pr=inputs.upstream_pr_observations.get(rec["contribution_id"]))
     except engine.CommandRefused as e:
         return dict(receipt, result="rejected", reason=str(e))
@@ -2442,16 +1898,4 @@ def _apply(cmd: Command, receipt: dict, by_id: dict, operations: dict, inputs: I
     res.stage("contributions", moved)
     if out.event:
         res.stage("events", out.event)
-    _restart_launches(out, operations, res, now)
     return receipt
-
-
-def _restart_launches(out: engine.Applied, operations: dict, res: TickResult, now: str) -> None:
-    """A resume that starts `operation_launch` again starts the launches of
-    the record's planned operation again: that is where the counter lives."""
-    op = operations.get(out.record.get("active_operation_id"))
-    if (out.restarted or {}).get("counter") == "operation_launch" and op \
-            and op["status"] == "planned":
-        op = recovery.restart_launches(op, now)
-        operations[op["operation_id"]] = op
-        res.stage("operations", op)

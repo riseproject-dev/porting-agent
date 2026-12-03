@@ -71,7 +71,7 @@ def select(record, *, evidence=None, now=T, slots=1, provisioned=False):
     """One controller tick on ``record``; with ``provisioned``, the tick has
     the outcome of a provisioning pass that created the fork, read back."""
     provisions = {record["contribution_id"]: provision(record)} if provisioned else {}
-    res = controller.tick(contributions={"c": record}, operations={}, consumed={}, projects={},
+    res = controller.tick(contributions={"c": record}, consumed={}, projects={},
                           policy=policy(concurrency=dict(POLICY["concurrency"],
                                                          coding_workers=slots)),
                           inputs=controller.Inputs(now=now, pressure=capacity.Pressure(ok=True),

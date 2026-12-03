@@ -115,8 +115,6 @@ def refusal(record: dict, policy: dict) -> str | None:
         return "the contribution is not in queued.provisioning"
     if record.get("paused"):
         return "the contribution is paused"
-    if record.get("active_operation_id"):
-        return "an operation is open"
     up = record.get("upstream") or {}
     if not up.get("repository_id") or not up.get("base_ref") or not up.get("base_sha"):
         return "the upstream is not bound"
@@ -186,20 +184,15 @@ def clash_why(clash: dict, upstream: str | None = None) -> str:
     return isolation.clean_text(text, 300)
 
 
-def fork_user(fork: str, contribution_id: str, records, operations) -> str | None:
+def fork_user(fork: str, contribution_id: str, records) -> str | None:
     """The other contribution of ``.state`` that uses the fork ``fork``: the
-    one whose record names it, or whose provisioning of it was confirmed."""
+    one whose record names it."""
     target = fork.lower()
     others = sorted((r for r in records if r["contribution_id"] != contribution_id),
                     key=lambda r: r["contribution_id"])
     for record in others:
         if ((record.get("fork") or {}).get("name") or "").lower() == target:
             return record["contribution_id"]
-    for op in sorted(operations, key=lambda o: o["operation_id"]):
-        if op["kind"] == "fork_provision" and op["status"] == "confirmed" \
-                and op["contribution_id"] != contribution_id \
-                and op["target"]["repository"].lower() == target:
-            return op["contribution_id"]
     return None
 
 

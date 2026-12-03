@@ -18,7 +18,7 @@ requires the development PR, the controller resumes its own stop once the
 pipeline code changed, and a record that breaks its state takes the row
 that heals it, here the existing wait on a development PR that does not
 match, which the human resume leaves for `development.fix_needed`, where
-the PR of the head is opened from the stored report.
+the controller opens the PR of the head in its next pass.
 """
 
 from __future__ import annotations
@@ -36,7 +36,7 @@ import capacity
 import commands
 import common
 import controller
-import dev_pr
+import effects
 import engine
 import lifecycle as lc
 import reconcile
@@ -53,8 +53,13 @@ CID = "sample-dev--widget/3"
 
 
 def live() -> dict:
-    """The live record, as the controller reads it under the current names."""
-    return engine.with_current_names(json.loads((FIXTURES / "contribution.json").read_text()))[0]
+    """The live record, as the controller reads it under the current names
+    and without the field the record schema retired since it was committed
+    (`active_operation_id`, null in it)."""
+    named = engine.with_current_names(json.loads((FIXTURES / "contribution.json").read_text()))[0]
+    record, added, removed = engine.with_defaults(named)
+    assert (added, removed) == ([], ["active_operation_id"]), (added, removed)
+    return record
 
 
 def report() -> dict:
@@ -65,8 +70,8 @@ HEAD = live()["fork"]["head_sha"]
 BASE = live()["upstream"]["base_sha"]
 
 
-def tick(rec: dict, *, now=T, pipeline=VERSION, observe=False, head=HEAD, operations=None):
-    snapshot = reconcile.Snapshot({"c": copy.deepcopy(rec)}, dict(operations or {}), {}, {},
+def tick(rec: dict, *, now=T, pipeline=VERSION, observe=False, head=HEAD, effect_outcomes=None):
+    snapshot = reconcile.Snapshot({"c": copy.deepcopy(rec)}, {}, {},
                                   {report()["evidence_id"]: report()})
     with mock.patch("observe_ci.collect.branch_head", return_value={"head": head}), \
             mock.patch("observe_ci.collect.development_review_feedback", return_value=None), \
@@ -74,7 +79,23 @@ def tick(rec: dict, *, now=T, pipeline=VERSION, observe=False, head=HEAD, operat
             contextlib.redirect_stderr(io.StringIO()):
         return reconcile.tick(helpers.NoReadApi() if observe else None, snapshot, policy=POLICY,
                               now=now, publications=[], pressure=capacity.Pressure(ok=True),
-                              observe=observe, pipeline=pipeline)
+                              observe=observe, pipeline=pipeline,
+                              effect_outcomes=effect_outcomes)
+
+
+def opened(rec: dict, number: int = 3, head: str | None = None) -> dict:
+    """The outcome of the effects pass that opened the development PR of the
+    head and read it back (``effects.run``), by contribution."""
+    return {rec["contribution_id"]: effects._outcome(
+        rec, effects.DEVELOPMENT_PR, effects.CONFIRMED, head=head or HEAD, pr_number=number,
+        adopted=False, details={})}
+
+
+def failed(rec: dict) -> dict:
+    """The outcome of a pass in which a call for the development PR failed."""
+    return {rec["contribution_id"]: effects._outcome(
+        rec, effects.DEVELOPMENT_PR, effects.FAILED,
+        reason="DevPRError: development PR API HTTP 502")}
 
 
 def final(output, rec: dict) -> dict:
@@ -135,17 +156,22 @@ class TestThePauseHoldsTheHead(unittest.TestCase):
             facts={"fork_head_changed"}, values={"fork.head_sha": HEAD})
         self.assertEqual((moved.kind, moved.guard),
                          (engine.Refusal.GUARD_UNMET, lc.DEVELOPMENT_PR_RECORDED))
-        # ... and the controller opens the PR of the observed head first,
-        # from the report of the task that pushed it.
-        self.assertEqual(controller.pushed_head_without_pr(resumed.record, {}, HEAD), HEAD)
-        reasons, digest = controller.development_pr_reasons(
-            resumed.record, HEAD, {report()["evidence_id"]: report()})
-        self.assertEqual(reasons, [rec["plan_evidence_id"], report()["evidence_id"]])
-        self.assertEqual(digest, report()["digests"]["report"])
+        # ... and the controller opens the PR of the observed head first:
+        # the effect of its next pass, for the head it reads on the branch.
+        self.assertEqual(controller.pushed_head_without_pr(resumed.record, None, HEAD), HEAD)
+        self.assertEqual(effects.due(resumed.record, POLICY, T), effects.DEVELOPMENT_PR)
+        self.assertEqual(effects.pr_head_due(resumed.record, HEAD), HEAD)
+        # Its read-back records the PR and CI is awaited on the head.
+        out = tick(resumed.record, effect_outcomes=opened(resumed.record))
+        self.assertEqual(kinds(out), ["open_development_pr"])
+        waiting = final(out, resumed.record)
+        self.assertEqual((engine.state_key(waiting), waiting["fork"]["pr_number"]),
+                         ("development.waiting_ci", 3))
 
     def test_a_head_on_the_base_opens_no_pr(self):
         rec = self.paused_before_the_head_change()
-        self.assertIsNone(controller.pushed_head_without_pr(rec, {}, BASE))
+        self.assertIsNone(controller.pushed_head_without_pr(rec, None, BASE))
+        self.assertIsNone(effects.pr_head_due(dict(rec, paused=False), BASE))
 
 
 class TestTheLiveRecordHeals(unittest.TestCase):
@@ -158,9 +184,9 @@ class TestTheLiveRecordHeals(unittest.TestCase):
                          [("dev_pr", "no development PR is recorded")])
         self.assertNotIn("paused_at_commit", rec)
 
-    def test_the_first_tick_resumes_and_opens_the_development_pr_of_its_head(self):
+    def test_the_first_tick_resumes_and_the_next_pass_opens_the_pr_of_its_head(self):
         out = tick(live())
-        self.assertEqual(kinds(out), ["resume_pause", "launch_development_pr"])
+        self.assertEqual(kinds(out), ["resume_pause"])
         rec = final(out, live())
         self.assertEqual((engine.state_key(rec), rec["revision"], rec["paused"]),
                          ("development.waiting_ci", 5, False))
@@ -168,36 +194,37 @@ class TestTheLiveRecordHeals(unittest.TestCase):
         self.assertEqual(out.report["resumed_after_error"], [{"contribution": CID, "revision": 5}])
         [violation] = out.report["invariant_violations"]
         self.assertEqual((violation["invariant"], violation["heal"]),
-                         ("dev_pr", "launch_development_pr"))
+                         ("dev_pr", "open_development_pr"))
         [alert] = [a for a in out.report["controller"]["alerts"]
                    if "invariant violation" in a.get("alert", "")]
         self.assertIn(f"healing: the controller opens the development PR of {HEAD}", alert["alert"])
-        # The PR of the recorded head is planned from the stored report of
-        # the task that pushed it, and launched in the same tick.
-        [request] = out.report["dev_pr_requests"]
-        [op] = [r for k, r in out.staged if k == "operations"]
-        self.assertEqual((op["kind"], op["target"]["expected_head"]), ("dev_pr_create", HEAD))
-        self.assertIn(report()["evidence_id"], op["reason_ids"])
-        self.assertEqual(request["operation_id"], op["operation_id"])
-        self.assertEqual(rec["active_operation_id"], op["operation_id"])
         [resume] = [e for k, e in out.staged if k == "events" and e["kind"] == "resume_pause"]
         self.assertIn("since the pipeline code changed",
                       status_ledger.render(resume, rec, "https://github.com/o/r/actions/runs/1"))
-        # The next tick plans nothing more while the launch is in flight.
-        again = tick(rec, now=T + timedelta(minutes=10), operations={op["operation_id"]: op})
-        self.assertEqual(kinds(again), [])
-        self.assertEqual(again.report["controller"]["dev_pr_requests"], [])
-        # Its verified receipt records the PR in place and heals the record.
-        confirmed = engine.try_apply_transition(
-            dict(rec, active_operation_id=None), "confirm_development_pr", policy=POLICY,
-            now=T.isoformat(), facts={"receipt_matches_operation", "development_pr_read_back"},
-            values={"fork.pr_number": 3})
-        self.assertEqual(engine.state_key(confirmed.record), "development.waiting_ci")
-        self.assertEqual(engine.invariant_problems(confirmed.record), [])
+        # The tick makes no call: the PR of the recorded head is the effect
+        # of the next pass of the controller.
+        self.assertEqual(out.report["effects"], [])
+        self.assertEqual(effects.due(rec, POLICY, T), effects.DEVELOPMENT_PR)
+        self.assertEqual(effects.pr_head_due(rec, HEAD), HEAD)
+        self.assertEqual(effects.pr_head_due(rec, None), HEAD)
+        # A tick without an outcome changes nothing.
+        again = tick(rec, now=T + timedelta(minutes=10))
+        self.assertEqual(again.staged, [])
+        # The read-back of the PR records it in place and heals the record.
+        healed = tick(rec, now=T + timedelta(minutes=10), effect_outcomes=opened(rec))
+        self.assertEqual(kinds(healed), ["open_development_pr"])
+        after = final(healed, rec)
+        self.assertEqual((engine.state_key(after), after["fork"]["pr_number"], after["revision"]),
+                         ("development.waiting_ci", 3, rec["revision"]))
+        self.assertEqual(engine.invariant_problems(after), [])
+        self.assertEqual(healed.report["effects"], [
+            {"contribution": CID, "effect": "development_pr", "status": "confirmed",
+             "folded": True, "verb": "open_development_pr"}])
+        self.assertIsNone(effects.due(after, POLICY, T))
 
-    def test_the_heal_rows_are_the_development_pr_rows_with_the_wait_as_the_fallback(self):
+    def test_the_heal_rows_are_the_development_pr_row_with_the_wait_as_the_fallback(self):
         self.assertEqual(lc.INVARIANTS["dev_pr"].heal,
-                         ("launch_development_pr", "confirm_development_pr",
+                         ("open_development_pr", "exhaust_development_pr_launches",
                           "record_pr_mismatch"))
 
     def test_a_head_that_cannot_get_a_pr_waits_for_a_human(self):
@@ -219,44 +246,34 @@ class TestTheLiveRecordHeals(unittest.TestCase):
         self.assertTrue(resumed.accepted, resumed.reason)
         self.assertEqual(engine.state_key(resumed.record), "development.fix_needed")
 
-    def test_launches_spent_without_a_receipt_wait_for_a_human_who_resumes_to_fix_needed(self):
-        import recovery
+    def test_calls_spent_without_a_read_back_wait_for_a_human_who_resumes_to_fix_needed(self):
         first = tick(live())
         rec = final(first, live())
-        [op] = [r for k, r in first.staged if k == "operations"]
-        limit = lc.budget_limit("operation_launch", POLICY)
-        while recovery.launch_attempts(op) < limit:
-            op = recovery.charge_launch(op, (T - timedelta(hours=2)).isoformat())
-        op = dict(op, updated_at=(T - timedelta(hours=2)).isoformat())
-        out = tick(rec, now=T + timedelta(hours=1), operations={op["operation_id"]: op})
-        self.assertEqual(kinds(out), ["record_pr_mismatch"])
-        waiting = final(out, rec)
-        self.assertEqual((engine.state_key(waiting), waiting["pending_human_action"]["kind"],
-                          waiting["active_operation_id"]),
-                         ("development.waiting_human", "development_pr_mismatch", None))
+        limit = lc.budget_limit("github_calls", POLICY)
+        for count in range(1, limit + 1):
+            # A failed call takes no row: the pass is counted, and the next
+            # one starts again from the read.
+            self.assertEqual(effects.due(rec, POLICY, T), effects.DEVELOPMENT_PR)
+            out = tick(rec, now=T + timedelta(minutes=10 * count), effect_outcomes=failed(rec))
+            rec = final(out, rec)
+            self.assertEqual(rec["budget"]["github_calls"], count)
+            self.assertEqual(kinds(out),
+                             [] if count < limit else ["exhaust_development_pr_launches"])
+        waiting = rec
+        pending = waiting["pending_human_action"]
+        self.assertEqual((engine.state_key(waiting), pending["kind"], pending["counter"]),
+                         ("development.waiting_human", lc.DEVELOPMENT_PR_NOT_OPENED,
+                          "github_calls"))
+        self.assertIsNone(effects.due(waiting, POLICY, T))
         resumed = apply_command(waiting, commands.parse(
             f"/upstreaming resume contribution={CID} revision={waiting['revision']} "
             "reason=retry"), actor=OWNER, now=T.isoformat())
         self.assertTrue(resumed.accepted, resumed.reason)
         self.assertEqual(engine.state_key(resumed.record), "development.fix_needed")
-
-
-    def test_a_spent_replan_count_waits_for_a_human_instead_of_deferring_forever(self):
-        import recovery
-        first = tick(live())
-        rec = final(first, live())
-        [op] = [r for k, r in first.staged if k == "operations"]
-        closed = recovery.fold_failure_receipt(op, external_ids={}, now=T.isoformat())
-        rec = recovery.release(rec, closed, T.isoformat())
-        with mock.patch("controller.MAX_REPLANS", 0):
-            out = tick(rec, now=T + timedelta(hours=1), operations={closed["operation_id"]: closed})
-        self.assertEqual(kinds(out), ["record_pr_mismatch"])
-        waiting = final(out, rec)
-        self.assertEqual((engine.state_key(waiting), waiting["pending_human_action"]["kind"]),
-                         ("development.waiting_human", "development_pr_mismatch"))
-        self.assertTrue([a for a in out.report["controller"]["alerts"]
-                         if "re-plans" in a.get("alert", "")])
-
+        # The resume starts the count again and opens the PR again: it is the
+        # effect of the next pass.
+        self.assertEqual(resumed.record["budget"]["github_calls"], 0)
+        self.assertEqual(effects.due(resumed.record, POLICY, T), effects.DEVELOPMENT_PR)
 
 class TestTheAutomaticResume(unittest.TestCase):
     def test_once_per_change_of_the_pipeline_code(self):
@@ -281,7 +298,7 @@ class TestTheAutomaticResume(unittest.TestCase):
         for names in (("c",), ("c", "d")):
             records = {"c": first, "d": second}
             snapshot = lambda: reconcile.Snapshot(
-                {k: copy.deepcopy(records[k]) for k in names}, {}, {}, {},
+                {k: copy.deepcopy(records[k]) for k in names}, {}, {},
                 {report()["evidence_id"]: report()})
             with mock.patch("reconcile._heal_invariant", broken), \
                     contextlib.redirect_stderr(io.StringIO()):
@@ -295,7 +312,7 @@ class TestTheAutomaticResume(unittest.TestCase):
                                     for r in committed.values()), names)
                 # The next tick, on the same code, resumes neither and stops nothing.
                 again = reconcile.Snapshot(
-                    {k: r for k, r in zip(names, committed.values())}, {}, {}, {},
+                    {k: r for k, r in zip(names, committed.values())}, {}, {},
                     {report()["evidence_id"]: report()})
                 out = reconcile.tick(None, again, policy=POLICY, now=T, publications=[],
                                      pressure=capacity.Pressure(ok=True), observe=False,
@@ -341,21 +358,20 @@ class TestTheSpentWorkTotal(unittest.TestCase):
         self.assertEqual(kinds(out), ["exhaust_task_total"])
         self.assertIsNone(out.report.get("processing_errors"))
         self.assertEqual(engine.state_key(final(out, rec)), "development.waiting_human")
-        self.assertTrue([d for d in out.report["controller"]["deferred"]
-                         if "task_total" in d["why"]])
         # Nothing is left to do in the next tick.
         again = tick(final(out, rec))
         self.assertEqual((kinds(again), again.report.get("processing_errors")), ([], None))
 
-    def test_a_planned_operation_waits_for_the_task_loop_too(self):
-        first = tick(dict(self.spent(), budget=live()["budget"]))
-        [op] = [r for k, r in first.staged if k == "operations"]
-        rec = final(first, live())
-        spent = dict(rec, budget=dict(rec["budget"],
-                                      attempts_used=lc.budget_limit("task_total", POLICY)))
-        out = tick(spent, now=T + timedelta(minutes=10), operations={op["operation_id"]: op})
+    def test_the_pr_is_not_opened_once_task_total_is_spent(self):
+        spent = self.spent()
+        self.assertEqual(effects.due(dict(spent, budget=live()["budget"]), POLICY, T),
+                         effects.DEVELOPMENT_PR)
+        self.assertIsNone(effects.due(spent, POLICY, T))
+        # An outcome of a pass made before the count was spent leaves the
+        # task loop its exhaustion row, and nothing is paused.
+        out = tick(spent, now=T + timedelta(minutes=10), effect_outcomes=failed(spent))
         self.assertIsNone(out.report.get("processing_errors"))
-        self.assertEqual(out.report["dev_pr_requests"], [])
+        self.assertEqual(kinds(out), ["exhaust_task_total"])
 
 
 class TestARestopThatFails(unittest.TestCase):
@@ -368,7 +384,7 @@ class TestARestopThatFails(unittest.TestCase):
             return real(rec, verb, **kw)
 
         stopped = dict(live(), paused_at_commit="1" * 64)
-        snap = reconcile.Snapshot({"a": stopped}, {}, {}, {}, {report()["evidence_id"]: report()})
+        snap = reconcile.Snapshot({"a": stopped}, {}, {}, {report()["evidence_id"]: report()})
         with mock.patch("engine.try_apply_transition", bad), \
                 contextlib.redirect_stderr(io.StringIO()):
             out = reconcile.tick(None, snap, policy=POLICY, now=T, publications=[],
@@ -378,60 +394,41 @@ class TestARestopThatFails(unittest.TestCase):
         self.assertTrue(error["decision"].startswith("not paused again"), error)
 
 
-class TestAPauseHoldsALaunchedOperation(unittest.TestCase):
+class TestAPauseHoldsTheEffect(unittest.TestCase):
     def paused(self):
         first = tick(live())
         rec = final(first, live())
-        [op] = [r for k, r in first.staged if k == "operations"]
         out = apply_command(rec, commands.parse(
             f"/upstreaming pause contribution={CID} revision={rec['revision']} reason=hold"),
             actor=OWNER, now=T.isoformat())
         self.assertTrue(out.accepted, out.reason)
-        return out.record, op
+        return rec, out.record
 
-    def receipt(self, rec, op):
-        return {"status": "published", "operation_id": op["operation_id"],
-                "contribution_id": CID, "revision": rec["revision"],
-                "repository": op["target"]["repository"],
-                "repository_id": op["target"]["repository_id"], "pr_id": 77, "pr_number": 9,
-                "head_sha": op["target"]["expected_head"], "development_pr_run_id": 100}
+    def test_no_effect_is_made_or_folded_while_paused(self):
+        before, rec = self.paused()
+        self.assertEqual(effects.due(before, POLICY, T), effects.DEVELOPMENT_PR)
+        self.assertIsNone(effects.due(rec, POLICY, T))
+        self.assertEqual(effects.run(None, [rec], {}, POLICY, None, now=T), {})
+        # An outcome of the pass that ran before the pause was folded, a
+        # read-back or a failed call, is not folded for the paused record:
+        # nothing is recorded and nothing is counted.
+        for outcome in (opened(rec), failed(rec), opened(before), failed(before)):
+            held = tick(rec, now=T + timedelta(minutes=10), effect_outcomes=outcome)
+            self.assertEqual(held.staged, [])
+            self.assertFalse(held.report["effects"][0]["folded"])
+        self.assertEqual(tick(rec, now=T + timedelta(days=2)).staged, [])
 
-    def test_it_is_held_not_launched_and_closed_once_its_run_window_has_passed(self):
-        rec, op = self.paused()
-        ops = {op["operation_id"]: op}
-        held = tick(rec, now=T + timedelta(minutes=10), operations=ops)
-        self.assertEqual(held.report["dev_pr_requests"], [])
-        self.assertEqual([r["status"] for k, r in held.staged if k == "operations"], [])
-        self.assertFalse(held.report["controller"].get("development_pr_closures"))
-        self.assertTrue([d for d in held.report["controller"]["deferred"]
-                         if d.get("operation") == op["operation_id"]])
-        late = tick(rec, now=T + timedelta(seconds=controller.DEV_PR_RUN_SECONDS + 600),
-                    operations=ops)
-        self.assertEqual([r["status"] for k, r in late.staged if k == "operations"], ["failed"])
-        self.assertEqual(late.report["controller"]["development_pr_closures"][0]["closed"],
-                         "the contribution is paused")
-
-    def test_its_receipt_completes_while_paused(self):
-        rec, op = self.paused()
-        receipt = self.receipt(rec, op)
-
-        class Api:
-            def get(self, path):
-                return {"id": 77, "number": 9, "state": "open",
-                        "body": dev_pr.marker_prefix(CID) + " x",
-                        "head": {"sha": op["target"]["expected_head"], "ref": "riscv64-dev",
-                                 "repo": {"id": op["target"]["repository_id"]}},
-                        "base": {"ref": rec["upstream"]["base_ref"]}}
-
-        snap = reconcile.Snapshot({"c": copy.deepcopy(rec)}, {op["operation_id"]: op}, {}, {},
-                                  {report()["evidence_id"]: report()})
-        with contextlib.redirect_stderr(io.StringIO()):
-            out = reconcile.tick(Api(), snap, policy=POLICY, now=T + timedelta(minutes=5),
-                                 publications=[], pressure=capacity.Pressure(ok=True),
-                                 observe=False, pipeline=VERSION, development_prs=[receipt])
-        self.assertEqual(kinds(out), ["confirm_development_pr"])
+    def test_the_pr_is_recorded_after_the_resume(self):
+        _before, rec = self.paused()
+        resumed = apply_command(rec, commands.parse(
+            f"/upstreaming resume contribution={CID} revision={rec['revision']} reason=go"),
+            actor=OWNER, now=T.isoformat())
+        self.assertTrue(resumed.accepted, resumed.reason)
+        rec = resumed.record
+        self.assertEqual(effects.due(rec, POLICY, T), effects.DEVELOPMENT_PR)
+        out = tick(rec, now=T + timedelta(minutes=5), effect_outcomes=opened(rec, 9))
+        self.assertEqual(kinds(out), ["open_development_pr"])
         self.assertEqual(final(out, rec)["fork"]["pr_number"], 9)
-        self.assertTrue(final(out, rec)["paused"])
 
 
 class TestTheHealAlert(unittest.TestCase):
@@ -445,25 +442,18 @@ class TestTheHealAlert(unittest.TestCase):
         self.assertEqual(self.alerts(out), [])
         self.assertEqual(len(out.report["invariant_violations"]), 1)
 
-    def test_the_alert_is_made_once_and_not_while_the_operation_is_in_flight(self):
-        first = tick(dict(live(), paused_by="controller", paused=False, paused_reason=None,
-                          paused_at=None))
+    def test_the_alert_is_not_made_again_once_a_call_was_counted(self):
+        start = dict(live(), paused_by="controller", paused=False, paused_reason=None,
+                     paused_at=None)
+        first = tick(start)
         [alert] = self.alerts(first)
-        self.assertNotIn("is planned", alert)
-        [op] = [r for k, r in first.staged if k == "operations"]
-        rec = final(first, live())
-        second = tick(rec, now=T + timedelta(minutes=10), operations={op["operation_id"]: op})
-        self.assertEqual(self.alerts(second), [])
-
-
-class TestTheOperationRowsAreNeverMasked(unittest.TestCase):
-    def test_the_receipt_of_an_operation_completes_while_paused_whatever_it_moves(self):
-        rows = [(source, verb, t, target) for source, verb, t, target in lc.requirement_edges()
-                if t.trigger == lc.Trigger.OPERATION]
-        self.assertTrue(rows)
-        self.assertTrue([r for r in rows if r[0] != r[3]], "a receipt that moves the state")
-        for source, verb, t, target in rows:
-            self.assertFalse(lc.masked_while_paused(verb, t, source, target), (source, verb))
+        self.assertIn(f"healing: the controller opens the development PR of {HEAD}", alert)
+        rec = final(first, start)
+        counted = final(tick(rec, now=T + timedelta(minutes=10), effect_outcomes=failed(rec)), rec)
+        self.assertEqual(counted["budget"]["github_calls"], 1)
+        third = tick(counted, now=T + timedelta(minutes=20))
+        self.assertEqual(self.alerts(third), [])
+        self.assertEqual(len(third.report["invariant_violations"]), 1)
 
 
 if __name__ == "__main__":

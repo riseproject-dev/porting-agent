@@ -84,7 +84,12 @@ class TestLinks(unittest.TestCase):
         seen = 0
         for cid_file in sorted({p.parent.name for p in events}):
             own = [json.loads(p.read_text()) for p in events if p.parent.name == cid_file]
-            record = state.migrated_view("contributions", json.loads((LEDGER / "contributions" / f"{cid_file}.json").read_text()))
+            committed = json.loads((LEDGER / "contributions" / f"{cid_file}.json").read_text())
+            # The field the record schema retired since the ledger was frozen
+            # (null in every record of it). One of the records is in a state
+            # that was retired too, which no field migration covers.
+            self.assertIsNone(committed.pop("active_operation_id", None))
+            record = state.migrated_view("contributions", committed)
             for event, (source, target) in zip(sorted(own, key=lambda e: e["sequence"]),
                                                status_ledger.event_states(own)):
                 if not status_ledger.notifies(event, source, target):
@@ -104,7 +109,7 @@ class TestLinks(unittest.TestCase):
 
     def package_event(self):
         record = awaiting_submission(phase="handoff", activity="waiting_upstream_pr")
-        event = lifecycle._event(record, record, "confirm_submission_package", "operation", "op", NOW, False)
+        event = lifecycle._event(record, record, "confirm_submission_package", "tick", "package-comment-1", NOW, False)
         event["sequence"] = 3
         event.setdefault("details", {}).update(package_url="https://github.com/riseproject-dev/porting-agent/issues/3#issuecomment-1",
                                 head=SHA_A, from_state="handoff.preparing_submission",
@@ -135,12 +140,18 @@ class TestLinks(unittest.TestCase):
 
     def test_the_development_pr_and_the_submission_package(self):
         record = contribution(plan_evidence_id="plan-1")
-        body = dev_pr.body(record, {"proposed": {"marker": "<!-- upstreaming-development:x:1:a -->"}})
+        body = dev_pr.body(record, SHA_A)
+        self.assertIn(dev_pr.marker(record, SHA_A), body)
         self.check("dev pr", body)
         self.assertIn("[issue #", body)
         from tests import test_handoff as th
-        rec = th.through("handoff.preparing_submission").record
-        for over in ({}, {"review_data": {"body": ("word " * 15 + "\n") * 400}}):
-            package = handoff.build_package(rec, **th.package_args(rec, **over))
+        world = th.through("handoff.preparing_submission")
+        rec = world.record
+        with world.patched():
+            inputs = handoff.package_inputs(world.evidence, rec, world.gh)
+        long = dict(inputs["review"], data=dict(inputs["review"]["data"],
+                                                body=("word " * 15 + "\n") * 400))
+        for over in ({}, {"review": long}):
+            package = handoff.build_package(rec, **{**inputs, **over})
             self.check("package", package["comment"])
             self.assertIn("[commit ", package["comment"])

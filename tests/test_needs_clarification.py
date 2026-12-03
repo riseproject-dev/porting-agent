@@ -315,7 +315,9 @@ class TestTheIssue(unittest.TestCase):
             self.assertIsNone(issue_status.reopening(dict(waiting, phase=phase), parked_status))
 
     def test_leaving_parked_removes_the_label_and_reopens_the_issue(self):
-        record = json.loads((FIXTURE / "record.json").read_text())
+        # The committed record, with the fields of today's record schema.
+        record = state.migrated_view("contributions",
+                                     json.loads((FIXTURE / "record.json").read_text()))
         self.assertEqual(issue_status.desired(record)[1], frozenset({issue_status.PARKED_LABEL}))
         migrated = self.migrated(record)
         self.assertEqual(issue_status.desired(migrated), (None, frozenset()))
@@ -373,7 +375,11 @@ class TestTheMigration(unittest.TestCase):
         self.root = Path(tmp.name)
         self.events = self.root / f".state/events/{NAME}"
         shutil.copytree(FIXTURE / "events", self.events)
-        self.record = json.loads((FIXTURE / "record.json").read_text())
+        # The committed record of the fixture is older than today's record
+        # schema: the field migration (``state.migrate_record_fields``) runs
+        # before this one, so the tests start from its result.
+        self.committed = json.loads((FIXTURE / "record.json").read_text())
+        self.record = state.migrated_view("contributions", self.committed)
         self.write(self.record)
 
     def write(self, record):
@@ -422,6 +428,22 @@ class TestTheMigration(unittest.TestCase):
         self.assertEqual(after["budget"]["attempts_used"], self.record["budget"]["attempts_used"])
         self.assertIsNone(engine.state_problem(after))
         schemas.validate("contribution", after)
+
+    def test_the_committed_record_is_migrated_in_full(self):
+        """The record as it was committed takes the field migration and this
+        one in the same pass, and ends where the migrated record does."""
+        self.assertTrue(state.needs_field_migration(self.committed))
+        self.write(self.committed)
+        self.assertEqual(state.pending_record_migrations(self.root, POLICY),
+                         [f".state/contributions/{NAME}.json"])
+        self.apply()
+        after = self.read()
+        self.assertEqual(engine.state_key(after), "development.waiting_human")
+        self.assertEqual(after["pending_human_action"]["kind"], "answer_question")
+        schemas.validate("contribution", after)
+        self.assertEqual([e["kind"] for e in state.contribution_events(self.root, CID)][-2:],
+                         [state.FIELD_MIGRATED, state.CLARIFICATION_MIGRATED])
+        self.assertEqual(state.pending_record_migrations(self.root, POLICY), [])
 
     def test_a_record_waiting_for_an_exhausted_repair_budget_waits_for_its_answer(self):
         self.write(dict(self.record, phase="development", activity="waiting_human",

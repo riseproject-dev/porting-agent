@@ -4,6 +4,7 @@
 
 from __future__ import annotations
 
+import copy
 import json
 import os
 import re
@@ -136,8 +137,13 @@ class TestCliContracts(unittest.TestCase):
 
             result = run_module("state", "validate", str(fixture))
             expected = captures["state.validate"]
+            # The frozen capture lists the operation records, a state kind
+            # that no longer exists: every other line is unchanged.
+            self.assertIn("operations: 0 valid\n", expected["stdout"])
             self.assertEqual((result.returncode, result.stdout, result.stderr),
-                             (expected["exit"], expected["stdout"], expected["stderr"]))
+                             (expected["exit"],
+                              expected["stdout"].replace("operations: 0 valid\n", ""),
+                              expected["stderr"]))
 
             result = run_module("triggers", "audit", "--root", str(fixture),
                                 "--paths", "README.md")
@@ -168,8 +174,17 @@ class TestCliContracts(unittest.TestCase):
             result = run_module("reconcile", "--root", str(fixture), "--offline")
             expected = captures["reconcile"]
             self.assertEqual(result.returncode, expected["exit"])
-            self.assertEqual(normalized_without_at(json.loads(result.stdout)),
-                             expected["jsonWithoutAt"])
+            # The capture predates the effects pass: the reports of the
+            # operation records and of the launched workflows are gone, and
+            # the report of the effects is new. Everything else is unchanged.
+            report = copy.deepcopy(expected["jsonWithoutAt"])
+            for key in ("development_prs", "dev_pr_requests", "handoff_requests", "handoffs",
+                        "ci_reruns"):
+                self.assertEqual(report.pop(key), [])
+            for key in ("operations", "dev_pr_requests", "handoff_requests"):
+                self.assertEqual(report["controller"].pop(key), [])
+            report["effects"] = report["controller"]["effects"] = []
+            self.assertEqual(normalized_without_at(json.loads(result.stdout)), report)
             self.assertEqual(result.stderr, expected["stderr"])
 
     def test_state_check_diff_argument_and_output_contract(self):
@@ -281,14 +296,15 @@ class TestRerunFenceMigration(unittest.TestCase):
         import schemas
         rec = state.migrate_names("contributions", json.loads(path.read_text()))[0]
         # The retired fields (`next_poll_at`, the held patch, the review
-        # comments and the count of failed reviews) are removed by the
+        # comments, the count of failed reviews and the open operation) are removed by the
         # evented field migration, and nothing else changes.
         if state.needs_field_migration(rec):
             new, event = state.migrate_record_fields(rec, now="2026-11-23T13:00:00+00:00")
             self.assertEqual(event["details"]["added"], [])
             self.assertLessEqual(set(event["details"]["removed"]),
                                  {"next_poll_at", "held_patch", "review_comments",
-                                  "budget.review_rejections", "submission_review_id"})
+                                  "budget.review_rejections", "submission_review_id",
+                                  "active_operation_id"})
             rec = new
         schemas.validate("contribution", rec)
         self.assertFalse(state.needs_field_migration(rec))

@@ -26,11 +26,11 @@ import collect
 import commands
 import common
 import controller
+import effects
 import engine
 import lifecycle
 import observe_ci
 import reconcile
-import recovery
 import schemas
 from tests import helpers, test_ci_rerun
 from tests.helpers import (
@@ -70,10 +70,9 @@ def running(**fields):
 
 
 def tick(rec, publications=(), *, observe=True, verdict="pending", head=SHA_A, feedback=None,
-         now=T, evidence=None, runs=(), queue=None, pull=None, ci=None, operations=None,
-         lost=(), api=None, ci_reruns=None, provision=None):
-    snapshot = reconcile.Snapshot({"c": copy.deepcopy(rec)}, dict(operations or {}), {}, {},
-                                  dict(evidence or {}))
+         now=T, evidence=None, runs=(), queue=None, pull=None, ci=None,
+         lost=(), api=None, effect_outcomes=None, provision=None):
+    snapshot = reconcile.Snapshot({"c": copy.deepcopy(rec)}, {}, {}, dict(evidence or {}))
     # ``queue`` names, by task id, the tasks whose run completed (`completed`)
     # without a Result; without it or ``runs`` the runs are not listed.
     task_runs, readings = None, {}
@@ -91,8 +90,8 @@ def tick(rec, publications=(), *, observe=True, verdict="pending", head=SHA_A, f
                                   "created_at": "2026-01-01T00:00:00Z"})
                 readings[key] = {"result": helpers.result_missing(key)[key], "failure": None}
 
-    def review_feedback(_api, _record, _authority, check_pull=False, operation_open=False):
-        if check_pull and pull and not operation_open:
+    def review_feedback(_api, _record, _authority, check_pull=False):
+        if check_pull and pull:
             return {"pr_mismatch": pull}
         return copy.deepcopy(feedback)
 
@@ -109,7 +108,7 @@ def tick(rec, publications=(), *, observe=True, verdict="pending", head=SHA_A, f
                               policy=POLICY, now=now, publications=list(publications),
                               pressure=capacity.Pressure(ok=True), observe=observe,
                               task_runs=task_runs, run_readings=readings,
-                              ci_reruns=ci_reruns, provision=provision)
+                              effect_outcomes=effect_outcomes, provision=provision)
 
 
 def final(output, rec):
@@ -123,19 +122,13 @@ def kinds(output):
 
 def rerun_outcome(rec, status="rerun", runs=((777, 1, 2),)):
     """The outcome of a `no_change` Result whose worker run reran the failed
-    jobs (``ci_rerun.publish``): ``rerun`` with a confirmed
-    operation, or ``superseded`` or ``nothing_to_rerun`` without one."""
+    jobs (``ci_rerun.publish``): ``rerun`` with the attempts it read back on
+    the head, or ``superseded`` or ``nothing_to_rerun`` without a run."""
     out = dict(publication(rec, "no_change"), stage="ci_rerun",
-               rerun={"status": status, "runs": []})
+               rerun={"status": status, "runs": [], "head_sha": rec["fork"]["head_sha"]})
     if status == "rerun":
         out["rerun"]["runs"] = [{"run_id": r, "from_attempt": f, "run_attempt": a}
                                 for r, f, a in runs]
-        op = ci_rerun.operation(rec, rec["fork"]["head_sha"],
-                                [{"run_id": r, "from_attempt": f} for r, f, _a in runs],
-                                ["ci-0", "work:x"], POLICY, NOW)
-        out["operation"] = recovery.fold_receipt(
-            op, external_ids=ci_rerun.attempt_ids(out["rerun"]["runs"]), detail="read back",
-            now=NOW)
     return out
 
 
@@ -218,17 +211,23 @@ class TestPatchResults(unittest.TestCase):
         self.assertEqual(events[0]["details"]["rerun"]["status"], "rerun")
         self.assertEqual(events[0]["details"]["rerun"]["runs"],
                          [{"run_id": 777, "from_attempt": 1, "run_attempt": 2}])
-        [op] = [o for kind, o in staged if kind == "operations"]
-        self.assertEqual((op["kind"], op["status"], op["external_ids"]["attempt:777"]),
-                         ("ci_rerun", "confirmed", 2))
+        # The attempts read back are recorded on the record: nothing is left
+        # to request, and a snapshot of an older attempt decides nothing.
+        self.assertEqual(new["ci_rerun"], {"head_sha": SHA_A, "evidence_id": None, "runs": [
+            {"run_id": 777, "from_attempt": 1, "run_attempt": 2}]})
+        self.assertIsNone(ci_rerun.pending(new))
+        self.assertTrue(ci_rerun.awaited(new, SHA_A, {777: 1}))
+        self.assertFalse(ci_rerun.awaited(new, SHA_A, {777: 2}))
         self.assertEqual((engine.state_key(new), new["revision"], new["last_ci_evidence_id"],
                           new["active_task"], new["pending_human_action"]),
                          ("development.waiting_ci", rec["revision"], None, None, None))
         self.assertEqual(new["budget"]["reruns"], {"head_sha": SHA_A, "flaky": 1, "interrupted": 0})
         self.assertEqual(new["budget"]["no_progress_streak"], rec["budget"]["no_progress_streak"])
-        # Passing CI on the head nominates; a failed run is a failure again.
-        self.assertEqual(kinds(tick(new, verdict="passed")), ["nominate_for_handoff"])
-        self.assertEqual(kinds(tick(new, verdict="failed"))[:1], ["record_ci_failure"])
+        # The attempt before the rerun decides nothing; the new attempt
+        # nominates when it passes and is a failure again when it fails.
+        self.assertEqual(kinds(tick(new, verdict="passed")), [])
+        self.assertEqual(kinds(attempt_tick(new, 2, "passed")), ["nominate_for_handoff"])
+        self.assertEqual(kinds(attempt_tick(new, 2, "failed"))[:1], ["record_ci_failure"])
         # `flaky_reruns` is spent for this head: the next report is rejected.
         again = dict(running(), budget=new["budget"])
         rejected, staged = reconcile.apply_publication(
@@ -280,7 +279,8 @@ class TestPatchResults(unittest.TestCase):
                                  ["request_ci_rerun"])
                 self.assertEqual(engine.state_key(new), "development.waiting_ci")
                 self.assertIsNone(engine.state_problem(new))
-                self.assertEqual(kinds(tick(new, verdict="passed")), ["nominate_for_handoff"])
+                self.assertEqual(kinds(attempt_tick(new, 2, "passed")),
+                                 ["nominate_for_handoff"])
 
     def test_an_accepted_push_clears_exactly_the_feedback_its_task_carried(self):
         rec = running(pending_feedback_evidence_ids=["review-1", "review-2"])
@@ -380,7 +380,7 @@ class TestPushedResults(unittest.TestCase):
         # A branch that cannot be read decides nothing.
         with mock.patch("reconcile.collect.branch_head",
                         side_effect=collect.CollectError("HTTP 502")):
-            snapshot = reconcile.Snapshot({"c": copy.deepcopy(rec)}, {}, {}, {}, {})
+            snapshot = reconcile.Snapshot({"c": copy.deepcopy(rec)}, {}, {}, {})
             with contextlib.redirect_stderr(io.StringIO()):
                 out = reconcile.tick(None, snapshot, policy=POLICY, now=T,
                                      publications=[result],
@@ -393,7 +393,7 @@ class TestPushedResults(unittest.TestCase):
         result.pop("branch_head")
         with mock.patch("reconcile.collect.branch_head",
                         side_effect=collect.CollectError("HTTP 502")):
-            snapshot = reconcile.Snapshot({"c": copy.deepcopy(rec)}, {}, {}, {}, {})
+            snapshot = reconcile.Snapshot({"c": copy.deepcopy(rec)}, {}, {}, {})
             with contextlib.redirect_stderr(io.StringIO()):
                 out = reconcile.tick(None, snapshot, policy=POLICY, now=T,
                                      publications=[result],
@@ -549,10 +549,10 @@ class TestObservation(unittest.TestCase):
                 self.assertIsNone(after["last_ci_evidence_id"])
                 self.assertEqual(after["active_task"]["feedback_evidence_ids"],
                                  ["review-2-1-77"])
-                # No CI evidence is staged and no rerun is planned.
+                # No CI evidence is staged and no rerun is asked for.
                 self.assertEqual([e for kind, e in out.staged if kind == "evidence"
                                   and e["evidence_id"].startswith("ci-")], [])
-                self.assertEqual([o for kind, o in out.staged if kind == "operations"], [])
+                self.assertIsNone(after.get("ci_rerun"))
 
     def test_a_ci_failure_returns_to_development_without_a_revision_bump(self):
         rec = record()
@@ -609,31 +609,28 @@ class TestObservation(unittest.TestCase):
         self.assertEqual(collect.development_review_feedback(Api(None), rec, [OWNER["id"]],
                                                              check_pull=True),
                          {"pr_mismatch": "development PR 1 does not exist"})
-        # A closed or merged PR does not match, unless an operation of the
-        # contribution is open (the CI bootstrap closes and reopens it).
+        # A closed or merged PR does not match.
         self.assertEqual(collect.development_pull_problem(Api(dict(good, state="closed")), rec),
                          "development PR 1 is closed")
         self.assertEqual(collect.development_pull_problem(
             Api(dict(good, state="closed", merged=True)), rec), "development PR 1 is closed")
         self.assertIsNone(collect.development_pull_problem(Api(dict(good, state="open")), rec))
         self.assertIsNone(collect.development_pull_problem(Api(good), rec))
-        self.assertIsNone(collect.development_pull_problem(
-            Api(dict(good, state="closed")), rec, operation_open=True))
         self.assertEqual(collect.development_review_feedback(
             Api(dict(good, state="closed")), rec, [OWNER["id"]], check_pull=True),
             {"pr_mismatch": "development PR 1 is closed"})
 
-    def test_a_closed_development_pr_waits_for_a_human_unless_an_operation_is_open(self):
+    def test_a_closed_development_pr_waits_for_a_human(self):
         rec = record()
         out = tick(rec, pull="development PR 1 is closed")
         after = final(out, rec)
         self.assertEqual(kinds(out), ["record_pr_mismatch"])
         self.assertEqual((engine.state_key(after), after["pending_human_action"]["kind"]),
                          ("development.waiting_human", "development_pr_mismatch"))
-        busy = record(active_operation_id="op-9")
+        # A rerun still to be requested is no exemption: the PR is read first.
+        busy = record(ci_rerun=ci_rerun.recorded(SHA_A, [{"run_id": 777, "from_attempt": 1}]))
         out = tick(busy, pull="development PR 1 is closed")
-        self.assertEqual(kinds(out), [])
-        self.assertEqual(engine.state_key(final(out, busy)), "development.waiting_ci")
+        self.assertEqual(kinds(out), ["record_pr_mismatch"])
 
     def test_ci_waiting_for_approval_is_not_a_state(self):
         rec = record()
@@ -642,8 +639,7 @@ class TestObservation(unittest.TestCase):
         with mock.patch("observe_ci.collect.branch_head", return_value={"head": SHA_A}), \
                 mock.patch("observe_ci.collect.development_review_feedback", return_value=None), \
                 mock.patch("observe_ci.collect.ci_snapshot", return_value=snapshot):
-            observed = observe_ci.observe(object(), contributions={"c": rec}, operations={},
-                                          contracts={}, policy=POLICY, now=NOW)
+            observed = observe_ci.observe(object(), contributions={"c": rec}, contracts={}, policy=POLICY, now=NOW)
         self.assertEqual(observed.staged, [])
         self.assertEqual(observed.report[0]["ci"]["state"], "access_wait")
 
@@ -755,12 +751,28 @@ class TestObservation(unittest.TestCase):
         self.assertEqual(final(out, resumed.record)["active_task"]["feedback_evidence_ids"],
                          ["review-1"])
 
-    def test_passing_ci_with_pending_feedback_behind_an_open_operation_waits(self):
-        rec = record(pending_feedback_evidence_ids=["review-1"], active_operation_id="op-9")
+    def test_passing_ci_with_pending_feedback_behind_a_pending_rerun_waits(self):
+        asked = [{"run_id": 777, "from_attempt": 1}]
+        # A rerun of the head still to be requested: nothing is decided from
+        # CI on the head, whatever the snapshot shows.
+        rec = record(pending_feedback_evidence_ids=["review-1"],
+                     ci_rerun=ci_rerun.recorded(SHA_A, asked))
+        self.assertIsNotNone(ci_rerun.pending(rec))
         out = tick(rec, verdict="passed")
         self.assertEqual(kinds(out), [])
         self.assertEqual(engine.state_key(final(out, rec)), "development.waiting_ci")
-        self.assertIn("op-9", out.report["observation"][0]["handoff_deferred"])
+        self.assertIn("behind a confirmed rerun", out.report["observation"][0]["note"])
+        # A rerun asked for on an earlier head and not answered yet: passing
+        # CI on the head neither nominates nor returns for feedback.
+        for pending in (["review-1"], []):
+            with self.subTest(pending=pending):
+                rec = record(pending_feedback_evidence_ids=pending,
+                             ci_rerun=ci_rerun.recorded(SHA_B, asked))
+                out = tick(rec, verdict="passed")
+                self.assertEqual(kinds(out), [])
+                self.assertEqual(engine.state_key(final(out, rec)), "development.waiting_ci")
+                self.assertIn("still to be requested",
+                              out.report["observation"][0]["handoff_deferred"])
 
     def test_the_runner_label_contract_counts_for_an_executed_job_only(self):
         contract = {"required_job_patterns": ["riscv64"], "expected_wheels": [],
@@ -919,9 +931,8 @@ class TestFlakyRerun(unittest.TestCase):
         out = tick(self.running, [self.result(rerun_outcome(self.running))], verdict="failed",
                    evidence=self.evidence)
         waiting = final(out, self.running)
-        operations = {o["operation_id"]: o for kind, o in out.staged if kind == "operations"}
         later = tick(waiting, feedback=REVIEW, verdict="failed", evidence=self.evidence,
-                     operations=operations, now=T + timedelta(minutes=10))
+                     now=T + timedelta(minutes=10))
         self.assertEqual(kinds(later)[:1], ["record_actionable_review"])
         self.assertNotIn("record_ci_failure", kinds(later))
         after = final(later, waiting)
@@ -934,29 +945,29 @@ class TestFlakyRerun(unittest.TestCase):
                    evidence=self.evidence)
         self.assertEqual(kinds(out), ["request_ci_rerun"])
         waiting = final(out, self.running)
-        [op] = [o for kind, o in out.staged if kind == "operations"]
-        self.assertEqual((op["kind"], op["status"]), ("ci_rerun", "confirmed"))
+        self.assertEqual(waiting["ci_rerun"]["runs"],
+                         [{"run_id": 777, "from_attempt": 1, "run_attempt": 2}])
+        self.assertIsNone(ci_rerun.pending(waiting))
         self.assertEqual((engine.state_key(waiting), waiting["pending_human_action"]),
                          ("development.waiting_ci", None))
         self.assertIn("behind a confirmed rerun", out.report["observation"][0]["note"])
         self.assertEqual(submitted(out), [])
-        operations = {op["operation_id"]: op}
         # The snapshot still shows the failed attempt 1: nothing is decided.
         queue = {self.work: "completed"}
         for minutes in (10, 20):
             later = tick(waiting, verdict="failed", evidence=self.evidence, queue=queue,
-                         operations=operations, now=T + timedelta(minutes=minutes))
+                         now=T + timedelta(minutes=minutes))
             self.assertEqual((kinds(later), submitted(later)), ([], []))
             waiting = final(later, waiting)
         # The new attempt fails: a repair task under an id other than the task
         # that returned the Result.
         out = attempt_tick(waiting, 2, "failed", evidence=self.evidence, queue=queue,
-                           operations=operations, now=T + timedelta(minutes=70))
+                           now=T + timedelta(minutes=70))
         self.assertEqual(kinds(out), ["record_ci_failure", "request_repair"])
         [repair] = submitted(out)
         self.assertEqual(repair, self.work.replace(".r0:", ".r0.rerun1:"))
         # The new attempt passes: the head is nominated.
-        out = attempt_tick(waiting, 2, "passed", evidence=self.evidence, operations=operations)
+        out = attempt_tick(waiting, 2, "passed", evidence=self.evidence)
         self.assertEqual(kinds(out), ["nominate_for_handoff"])
 
     def test_nothing_to_rerun_records_the_same_failure_again(self):
@@ -984,7 +995,7 @@ class TestFlakyRerun(unittest.TestCase):
     def test_a_receipt_for_another_head_is_not_a_receipt(self):
         rec = running(last_ci_evidence_id="ci-0")
         outcome = rerun_outcome(rec)
-        outcome["operation"]["target"]["expected_head"] = SHA_B
+        outcome["rerun"]["head_sha"] = SHA_B
         new, staged = reconcile.apply_publication(rec, outcome, now=NOW, policy=POLICY,
                                                   worker_run_id="555")
         self.assertEqual([e["kind"] for kind, e in staged if kind == "events"],
@@ -1025,63 +1036,64 @@ def interrupted_ci(conclusion="cancelled", attempt=1, failed_too=False):
     return snapshot
 
 
-class RunsApi:
-    """The collector's reads of the runs a CI rerun names."""
-
-    def __init__(self, attempt=2, head=SHA_A):
-        self.attempt, self.head = attempt, head
-
-    def get(self, path):
-        assert path == "/repos/riseproject-upstreaming/proj/actions/runs/777", path
-        return {"id": 777, "head_sha": self.head, "run_attempt": self.attempt,
-                "status": "queued"}
-
-
-def rerun_receipt(op, status="rerun"):
-    return {"schema_version": 1, "status": status, "operation_id": op["operation_id"],
-            "contribution_id": op["contribution_id"], "revision": op["revision"],
-            "repository": op["target"]["repository"], "repository_id": 2,
-            "head_sha": op["target"]["expected_head"], "ci_rerun_run_id": 99,
-            "runs": [{"run_id": 777, "from_attempt": 1, "run_attempt": 2}]}
+def rerun_effect(rec, status=effects.CONFIRMED, attempt=2, **values):
+    """The outcome of the effects pass for the rerun ``rec`` asks for
+    (``effects.run``): ``confirmed`` with the attempt each run was read back
+    at, else ``failed`` or ``stale``."""
+    asked = rec["ci_rerun"]
+    if status == effects.CONFIRMED:
+        values["runs"] = [dict(r, run_attempt=attempt) for r in asked["runs"]]
+    else:
+        values.setdefault("reason", f"the rerun is {status}")
+    return {rec["contribution_id"]: effects._outcome(
+        rec, effects.CI_RERUN, status, head=asked["head_sha"], **values)}
 
 
 class TestInterruptedRerun(unittest.TestCase):
     """A required job that was cancelled or lost its runner, with no job
     failed on its own, takes `rerun_interrupted_ci` in
-    `development.waiting_ci`: a `ci_rerun` operation is recorded before the
-    effect and launched through the development PR workflow, within
-    `interrupted_reruns`; `exhaust_interrupted_reruns` waits for a human."""
+    `development.waiting_ci`: the row records the runs to rerun and the
+    attempt each is at in `ci_rerun` of the record, within
+    `interrupted_reruns`; the effects pass of the controller requests the
+    rerun and the tick records the attempts read back beside the table;
+    `exhaust_interrupted_reruns` waits for a human."""
 
-    def planned(self, rec=None, **kw):
+
+    def asked(self, rec=None, **kw):
         rec = rec or record()
         out = tick(rec, ci=interrupted_ci(**kw), **({"lost": [1]} if kw.get("conclusion")
                                                     == "failure" else {}))
         self.assertEqual(kinds(out), ["rerun_interrupted_ci"])
-        [op] = [o for kind, o in out.staged if kind == "operations" and o["status"] == "planned"]
-        return out, final(out, rec), op
+        after = final(out, rec)
+        self.assertIsNotNone(ci_rerun.pending(after))
+        return out, after
 
-    def test_the_row_plans_the_operation_and_launches_it_once(self):
-        out, rec, op = self.planned()
-        self.assertEqual((engine.state_key(rec), rec["active_operation_id"],
-                          rec["budget"]["reruns"]["interrupted"]),
-                         ("development.waiting_ci", op["operation_id"], 1))
-        self.assertEqual((op["kind"], op["proposed"]["marker"], op["target"]["expected_head"]),
-                         ("ci_rerun", "ci-rerun:777@1", SHA_A))
-        self.assertEqual(op["external_ids"]["launch_attempts"], 1)
-        self.assertEqual(out.report["dev_pr_requests"],
-                         [{"operation_id": op["operation_id"], "contribution_id":
-                           rec["contribution_id"], "fork": rec["fork"]["name"], "attempt": 1}])
+    def test_the_row_records_the_rerun_and_it_is_asked_for_once(self):
+        out, rec = self.asked()
+        self.assertEqual((engine.state_key(rec), rec["budget"]["reruns"]["interrupted"]),
+                         ("development.waiting_ci", 1))
+        evidence_id = out.report["observation"][0]["evidence"]
+        self.assertEqual(rec["ci_rerun"], {"head_sha": SHA_A, "evidence_id": evidence_id, "runs": [
+            {"run_id": 777, "from_attempt": 1, "run_attempt": None}]})
+        self.assertEqual(rec["ci_rerun"], ci_rerun.pending(rec))
+        self.assertTrue(ci_rerun.awaited(rec, SHA_A, {777: 1}))
+        self.assertEqual(out.report["observation"][0]["ci_rerun"], [777])
         [event] = [e for kind, e in out.staged if kind == "events"]
         self.assertEqual(event["details"]["charged"], ["interrupted_reruns"])
-        # While the operation is open, interrupted CI changes nothing and the
-        # operation is not launched again before the launch interval.
-        ops = {op["operation_id"]: op}
-        later = tick(rec, ci=interrupted_ci(), operations=ops, now=T + timedelta(minutes=2))
-        self.assertEqual((kinds(later), later.report["dev_pr_requests"]), ([], []))
-        self.assertIn("open operation", later.report["observation"][0]["note"])
+        self.assertEqual(event["details"]["runs"], [{"run_id": 777, "from_attempt": 1}])
+        # The tick requests nothing itself: the rerun is the effect the next
+        # pass of the controller makes for the record.
+        self.assertEqual(out.report["effects"], [])
+        self.assertEqual(effects.due(rec, POLICY, T), effects.CI_RERUN)
+        self.assertIsNone(effects.due(rec, policy(read_only=True), T))
+        # While the rerun is still to be requested, interrupted CI changes
+        # nothing and charges nothing.
+        later = tick(rec, ci=interrupted_ci(), now=T + timedelta(minutes=2))
+        self.assertEqual(later.staged, [])
+        self.assertIn("CI is read again", later.report["observation"][0]["note"])
 
     def test_a_runner_loss_is_interrupted_and_a_real_failure_wins(self):
-        self.planned(conclusion="failure")
+        self.asked(conclusion="failure")
         out = tick(record(), ci=interrupted_ci(failed_too=True))
         self.assertEqual(kinds(out)[:1], ["record_ci_failure"])
         # Without the runner-loss annotation the failed job is a failure.
@@ -1095,98 +1107,90 @@ class TestInterruptedRerun(unittest.TestCase):
         snapshot = ci_snapshot(SHA_A, "passed")
         snapshot.jobs_by_run[777].append(dict(snapshot.jobs_by_run[777][0], id=2,
                                               name="Lint", conclusion="failure"))
-        out = tick(record(), ci=snapshot, lost=[2])
+        rec = record()
+        out = tick(rec, ci=snapshot, lost=[2])
         self.assertEqual(kinds(out), ["rerun_interrupted_ci"])
-        [op] = [o for kind, o in out.staged if kind == "operations" and o["status"] == "planned"]
-        self.assertEqual(op["proposed"]["marker"], "ci-rerun:777@1")
+        self.assertEqual(final(out, rec)["ci_rerun"]["runs"],
+                         [{"run_id": 777, "from_attempt": 1, "run_attempt": None}])
         # Without the runner-loss annotation the same CI is a failure.
         out = tick(record(), ci=snapshot)
         self.assertEqual(kinds(out)[:1], ["record_ci_failure"])
 
-    def test_a_confirmed_rerun_releases_the_operation_and_is_awaited(self):
-        _out, rec, op = self.planned()
-        ops = {op["operation_id"]: op}
-        # The receipt is read back: not yet a new attempt, nothing decided.
-        out = tick(rec, ci=interrupted_ci(), operations=ops, api=RunsApi(attempt=1),
-                   ci_reruns=[rerun_receipt(op)], now=T + timedelta(minutes=1))
-        self.assertEqual(out.report["ci_reruns"][0]["outcome"], "new attempt not read back yet")
+    def test_a_confirmed_rerun_is_recorded_beside_the_table_and_awaited(self):
+        _out, rec = self.asked()
+        # The pass read the new attempt back: it is recorded, no row is
+        # taken, and the snapshot behind the new attempt is awaited.
+        out = tick(rec, ci=interrupted_ci(), effect_outcomes=rerun_effect(rec),
+                   now=T + timedelta(minutes=2))
         self.assertEqual(kinds(out), [])
-        # Read back: the operation is confirmed and released, no row fired,
-        # and the snapshot behind the new attempt is awaited.
-        out = tick(rec, ci=interrupted_ci(), operations=ops, api=RunsApi(),
-                   ci_reruns=[rerun_receipt(op)], now=T + timedelta(minutes=2))
-        self.assertEqual(kinds(out), ["ci_rerun_recorded"])
         after = final(out, rec)
-        self.assertIsNone(after["active_operation_id"])
-        [closed] = [o for kind, o in out.staged if kind == "operations"]
-        self.assertEqual((closed["status"], closed["external_ids"]["attempt:777"]),
-                         ("confirmed", 2))
-        self.assertIn("behind a confirmed rerun", out.report["observation"][0]["note"])
-        # The new attempt passes: nominated.
-        ops = {op["operation_id"]: closed}
-        out = tick(after, ci=interrupted_ci(attempt=2), operations=ops)
+        self.assertEqual(after["ci_rerun"], {
+            "head_sha": SHA_A, "evidence_id": rec["ci_rerun"]["evidence_id"],
+            "runs": [{"run_id": 777, "from_attempt": 1, "run_attempt": 2}]})
+        self.assertIsNone(ci_rerun.pending(after))
+        self.assertEqual((engine.state_key(after), after["revision"], after["budget"]),
+                         ("development.waiting_ci", rec["revision"], rec["budget"]))
+        self.assertEqual(out.report["effects"], [
+            {"contribution": rec["contribution_id"], "effect": "ci_rerun",
+             "status": "confirmed", "folded": True, "verb": "ci_rerun_recorded"}])
+        schemas.validate("contribution", after)
+        self.assertIsNone(effects.due(after, POLICY, T))
+        later = tick(after, ci=interrupted_ci(), now=T + timedelta(minutes=3))
+        self.assertEqual(later.staged, [])
+        self.assertIn("behind a confirmed rerun", later.report["observation"][0]["note"])
+        # The new attempt is interrupted again: rerun again, charged; it
+        # passes: nominated.
+        out = tick(after, ci=interrupted_ci(attempt=2))
         self.assertEqual(kinds(out), ["rerun_interrupted_ci"])
+        again = final(out, after)
+        self.assertEqual((again["budget"]["reruns"]["interrupted"], again["ci_rerun"]["runs"]),
+                         (2, [{"run_id": 777, "from_attempt": 2, "run_attempt": None}]))
         passing = ci_snapshot(SHA_A, "passed")
         passing.runs[0]["run_attempt"] = 2
-        out = tick(after, ci=passing, operations=ops)
+        out = tick(after, ci=passing)
         self.assertEqual(kinds(out), ["nominate_for_handoff"])
 
-    def test_a_run_that_cannot_be_read_back_leaves_the_tick_to_the_launch_budget(self):
-        """A run of the marker that can no longer be read (deleted in the
-        fork) does not skip the contribution: the receipt stays unread, the
-        observation runs, and the spent launches close the operation."""
-        _out, rec, op = self.planned()
-        launched = recovery.charge_launch(op, NOW)
-        ops = {op["operation_id"]: launched}
-
-        class Gone:
-            def get(self, path):
-                raise collect.CollectError(f"GET {path}: HTTP 404")
-
-        out = tick(rec, ci=interrupted_ci(), operations=ops, api=Gone(),
-                   ci_reruns=[rerun_receipt(op)], now=T + timedelta(minutes=1))
-        self.assertEqual(out.report["ci_reruns"][0]["outcome"], "new attempt not read back yet")
-        self.assertNotIn("c", out.report.get("skipped") or {})
-        limit = lifecycle.budget_limit("operation_launch", POLICY)
-        spent = launched
-        for _ in range(limit - 1):
-            spent = recovery.charge_launch(spent, NOW)
-        out = tick(rec, ci=interrupted_ci(), operations={op["operation_id"]: spent}, api=Gone(),
-                   ci_reruns=[rerun_receipt(op)], now=T + timedelta(hours=1))
-        self.assertEqual(out.report["controller"]["ci_rerun_closures"][0]["closed"],
-                         "operation_launch is spent without a receipt")
+    def test_an_outcome_for_another_revision_or_state_is_not_folded(self):
+        _out, rec = self.asked()
+        for name, change in (("revision", {"revision": rec["revision"] + 1}),
+                             ("state", {"state": "development.fix_needed"})):
+            with self.subTest(name):
+                [outcome] = rerun_effect(rec).values()
+                out = tick(rec, ci=interrupted_ci(), effect_outcomes={
+                    rec["contribution_id"]: dict(outcome, **change)})
+                self.assertEqual(out.staged, [])
+                self.assertFalse(out.report["effects"][0]["folded"])
 
     def test_failed_reruns_exhaust_the_budget_and_resume_ci_reruns_again(self):
-        _out, rec, op = self.planned()
-        ops = {op["operation_id"]: op}
-        # The workflow refuses: the operation closes failed, is released,
-        # and the same observation plans the next rerun, charged.
-        out = tick(rec, ci=interrupted_ci(), operations=ops, api=RunsApi(),
-                   ci_reruns=[rerun_receipt(op, "refused")], now=T + timedelta(minutes=1))
-        self.assertEqual(kinds(out), ["rerun_interrupted_ci"])
-        statuses = {o["operation_id"]: o["status"] for kind, o in out.staged
-                    if kind == "operations"}
-        self.assertEqual(statuses[op["operation_id"]], "failed")
-        rec = final(out, rec)
-        self.assertEqual(rec["budget"]["reruns"]["interrupted"], 2)
-        second = rec["active_operation_id"]
-        self.assertNotEqual(second, op["operation_id"])
-        ops = {o["operation_id"]: o for kind, o in out.staged if kind == "operations"}
-        # Its launches are spent without a receipt: closed and released, no
-        # row; the next observation exhausts the budget.
-        now = T + timedelta(minutes=1)
-        for _ in range(4):
+        _out, rec = self.asked()
+        limit = lifecycle.budget_limit("interrupted_reruns", POLICY)
+        now = T
+        for count in range(1, limit + 1):
+            self.assertEqual(rec["budget"]["reruns"]["interrupted"], count)
+            # The rerun could not be requested or read back: no row, no
+            # count of `github_calls`; the rerun is cleared.
             now += timedelta(minutes=6)
-            out = tick(rec, ci=interrupted_ci(), operations=ops, now=now)
-            rec = final(out, rec)
-            ops.update({o["operation_id"]: o for kind, o in out.staged if kind == "operations"})
-            if engine.state_key(rec) == "development.waiting_human":
-                break
-        self.assertEqual(ops[second]["status"], "failed")
+            status = effects.FAILED if count % 2 else effects.STALE
+            out = tick(rec, ci=interrupted_ci(), effect_outcomes=rerun_effect(rec, status),
+                       now=now)
+            self.assertEqual(kinds(out), [])
+            self.assertTrue(out.report["effects"][0]["folded"])
+            cleared = final(out, rec)
+            self.assertIsNone(cleared["ci_rerun"])
+            self.assertEqual(cleared["budget"], rec["budget"])
+            self.assertIsNone(effects.due(cleared, POLICY, T))
+            # The next observation of the interrupted jobs asks again within
+            # `interrupted_reruns`, then waits for a human.
+            now += timedelta(minutes=6)
+            out = tick(cleared, ci=interrupted_ci(), now=now)
+            rec = final(out, cleared)
+            if count < limit:
+                self.assertEqual(kinds(out), ["rerun_interrupted_ci"])
         self.assertEqual(kinds(out), ["exhaust_interrupted_reruns"])
         self.assertEqual((engine.state_key(rec), rec["pending_human_action"]["kind"],
-                          rec["pending_human_action"]["counter"]),
-                         ("development.waiting_human", "ci_interrupted", "interrupted_reruns"))
+                          rec["pending_human_action"]["counter"], rec["ci_rerun"]),
+                         ("development.waiting_human", "ci_interrupted", "interrupted_reruns",
+                          None))
         # `resume_ci` restarts the counter, and the next observation reruns.
         out = apply_command(rec, commands.parse(
             f"/upstreaming resume revision={rec['revision']} reason=fixed"), policy_=POLICY)
@@ -1194,7 +1198,7 @@ class TestInterruptedRerun(unittest.TestCase):
         resumed = out.record
         self.assertEqual(engine.state_key(resumed), "development.waiting_ci")
         self.assertEqual(resumed["budget"]["reruns"]["interrupted"], 0)
-        out, after, _op = self.planned(resumed)
+        out, after = self.asked(resumed)
         self.assertEqual(after["budget"]["reruns"]["interrupted"], 1)
 
     def test_a_paused_contribution_is_not_rerun(self):
@@ -1204,83 +1208,79 @@ class TestInterruptedRerun(unittest.TestCase):
         self.assertEqual(kinds(out), [])
         self.assertIn("paused", out.report["observation"][0]["note"])
 
-    def test_a_pause_closes_the_planned_rerun_so_park_and_a_late_resume_apply(self):
-        """The workflow refuses a record paused at the launch, so a planned
-        rerun launched before the pause is held for its run and then closed
-        as failed and released, instead of fencing `park` and a stale
-        `resume` forever."""
-        _out, planned, op = self.planned()
-        ops = {op["operation_id"]: op}
-        # While the operation is open, the pause holds it and park is refused.
-        paused = apply_command(planned, commands.parse("/upstreaming pause reason=maintenance"),
-                               policy_=POLICY, operations=ops).record
+    def test_a_pause_holds_the_rerun_and_fences_no_command(self):
+        """A rerun asked for before a pause is not requested while the
+        contribution is paused, and it fences neither `park` nor a
+        `resume`: the resume keeps the state and the rerun is due again."""
+        _out, asked = self.asked()
+        paused = apply_command(asked, commands.parse("/upstreaming pause reason=maintenance"),
+                               policy_=POLICY).record
         self.assertTrue(paused["paused"])
-        refused = apply_command(paused, commands.parse(
-            f"/upstreaming park revision={paused['revision']} reason=later"),
-            policy_=POLICY, operations=ops)
-        self.assertIsNone(refused.event)
-        self.assertIn("is open", refused.reason)
-        # The rerun launched before the pause is held for the time its run
-        # needs, and launched no more.
-        held = tick(paused, ci=interrupted_ci(), operations=ops, now=T + timedelta(minutes=10))
-        self.assertEqual((held.report["dev_pr_requests"], kinds(held)), ([], []))
-        self.assertEqual([o for kind, o in held.staged if kind == "operations"], [])
-        self.assertNotIn("ci_rerun_closures", held.report["controller"])
-        out = tick(paused, ci=interrupted_ci(), operations=ops,
-                   now=T + timedelta(seconds=controller.DEV_PR_RUN_SECONDS + 600))
-        self.assertEqual(out.report["dev_pr_requests"], [])
-        self.assertEqual(kinds(out), [])
-        self.assertEqual(out.report["controller"]["ci_rerun_closures"][0]["closed"],
-                         "the contribution is paused")
-        [closed] = [o for kind, o in out.staged if kind == "operations"]
-        self.assertEqual(closed["status"], "failed")
-        after = final(out, paused)
-        self.assertIsNone(after["active_operation_id"])
-        self.assertTrue(after["paused"])
-        self.assertEqual(engine.state_key(after), "development.waiting_ci")
-        self.assertEqual(after["revision"], paused["revision"])
-        schemas.validate("contribution", after)
-        ops = {closed["operation_id"]: closed}
-        # Nothing is planned again while paused.
-        again = tick(after, ci=interrupted_ci(), operations=ops, now=T + timedelta(minutes=20))
-        self.assertEqual((kinds(again), [o for kind, o in again.staged if kind == "operations"]),
-                         ([], []))
+        self.assertEqual(paused["ci_rerun"], asked["ci_rerun"])
+        self.assertIsNone(effects.due(paused, POLICY, T))
+        # An outcome of a pass that began before the pause is not folded.
+        held = tick(paused, ci=interrupted_ci(), effect_outcomes=rerun_effect(paused),
+                    now=T + timedelta(minutes=10))
+        self.assertEqual(held.staged, [])
+        self.assertFalse(held.report["effects"][0]["folded"])
         # Park is accepted.
-        parked = apply_command(after, commands.parse(
-            f"/upstreaming park revision={after['revision']} reason=later"),
-            policy_=POLICY, operations=ops, now=NOW)
+        parked = apply_command(paused, commands.parse(
+            f"/upstreaming park revision={paused['revision']} reason=later"),
+            policy_=POLICY, now=NOW)
         self.assertIsNotNone(parked.event, parked)
         self.assertEqual(engine.state_key(parked.record).split(".")[0], "parked")
+        self.assertIsNone(effects.due(parked.record, POLICY, T))
         # A resume after a long stop takes the same row as one at once: no
         # planning runs again.
         late = (datetime.fromisoformat(NOW) + timedelta(days=8)).isoformat()
-        resumed = apply_command(after, commands.parse(
-            f"/upstreaming resume revision={after['revision']} reason=back"),
-            policy_=POLICY, operations=ops, now=late)
+        resumed = apply_command(paused, commands.parse(
+            f"/upstreaming resume revision={paused['revision']} reason=back"),
+            policy_=POLICY, now=late)
         self.assertEqual(resumed.event["kind"], "resume_pause")
         self.assertFalse(resumed.record.get("paused"))
         self.assertIsNone(resumed.record["refresh"])
-        # A resume keeps the state, and the first observation after it
-        # reruns within the budget.
-        resumed = apply_command(after, commands.parse(
-            f"/upstreaming resume revision={after['revision']} reason=back"),
-            policy_=POLICY, operations=ops, now=NOW)
+        # A resume keeps the state and the rerun asked for, which is due
+        # again and charged once.
+        resumed = apply_command(paused, commands.parse(
+            f"/upstreaming resume revision={paused['revision']} reason=back"),
+            policy_=POLICY, now=NOW)
         self.assertEqual(resumed.event["kind"], "resume_pause")
-        out = tick(resumed.record, ci=interrupted_ci(), operations=ops,
+        after = resumed.record
+        self.assertEqual((engine.state_key(after), after["ci_rerun"],
+                          after["budget"]["reruns"]["interrupted"]),
+                         ("development.waiting_ci", asked["ci_rerun"], 1))
+        self.assertEqual(effects.due(after, POLICY, T), effects.CI_RERUN)
+        out = tick(after, ci=interrupted_ci(), effect_outcomes=rerun_effect(after),
                    now=T + timedelta(minutes=30))
-        self.assertEqual(kinds(out), ["rerun_interrupted_ci"])
-        self.assertEqual(final(out, resumed.record)["budget"]["reruns"]["interrupted"], 2)
+        self.assertEqual(kinds(out), [])
+        self.assertIsNone(ci_rerun.pending(final(out, after)))
 
-    def test_a_moved_head_closes_the_operation(self):
-        _out, rec, op = self.planned()
+    def test_a_moved_head_leaves_the_rerun_stale(self):
+        """A rerun asked for on a head the branch left is never requested:
+        the pass finds it stale without a read or a token, and the tick
+        clears it."""
+        _out, rec = self.asked()
         out = tick(rec, ci=ci_snapshot(SHA_B, "pending"), head=SHA_B,
-                   operations={op["operation_id"]: op}, now=T + timedelta(minutes=1))
+                   now=T + timedelta(minutes=1))
         self.assertEqual(kinds(out), ["record_head_change"])
-        closed = [o for kind, o in out.staged if kind == "operations"]
-        self.assertEqual([o["status"] for o in closed], ["failed"])
-        self.assertIsNone(final(out, rec)["active_operation_id"])
-        self.assertEqual(out.report["controller"]["ci_rerun_closures"][0]["closed"],
-                         "the operation no longer matches the record")
+        moved = final(out, rec)
+        self.assertEqual(moved["fork"]["head_sha"], SHA_B)
+        # The rerun of the old head does not hold CI on the new head.
+        self.assertFalse(ci_rerun.awaited(moved, SHA_B, {777: 1}))
+        self.assertIsNotNone(ci_rerun.pending(moved))
+
+        def no_mint(_permissions, _repositories):
+            raise AssertionError("a stale rerun mints no token")
+
+        outcomes = effects.run(None, [moved], {}, POLICY, no_mint, now=T)
+        self.assertEqual((outcomes[moved["contribution_id"]]["effect"],
+                          outcomes[moved["contribution_id"]]["status"]),
+                         (effects.CI_RERUN, effects.STALE))
+        out = tick(moved, ci=ci_snapshot(SHA_B, "pending"), head=SHA_B,
+                   effect_outcomes=outcomes,
+                   now=T + timedelta(minutes=2))
+        self.assertEqual(kinds(out), [])
+        self.assertIsNone(final(out, moved)["ci_rerun"])
 
 
 class TestSpentWork(unittest.TestCase):
@@ -1494,7 +1494,7 @@ class TestNoLegacyDevelopmentWrites(unittest.TestCase):
 
     def test_the_selection_requests_no_task_outside_the_table(self):
         legacy = record("idle")
-        res = controller.tick(contributions={"c": legacy}, operations={}, consumed={},
+        res = controller.tick(contributions={"c": legacy}, consumed={},
                               projects={}, policy=POLICY,
                               inputs=controller.Inputs(now=T, pressure=capacity.Pressure(ok=True)))
         self.assertEqual((res.requested_effects, res.staged), ([], []))

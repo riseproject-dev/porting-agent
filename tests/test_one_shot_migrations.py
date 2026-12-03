@@ -125,6 +125,31 @@ class TestOneShotMigrations(unittest.TestCase):
         (self.repo / "keep.py").unlink()
         self.assertEqual(state_commit.removed_migrations(self.repo), ())
 
+    def test_only_a_migration_commit_rewrites_a_file_of_the_history(self):
+        """`.state/operations/` is kept as history: nothing writes it but a
+        one-shot migration, in the commit that removes it."""
+        old = ".state/operations/op-000000000000000000000001.json"
+        base = self.commit({"migrations/nothing.py": NOTHING, old: '{"status": "planned"}\n'})
+        closed = {old: '{"status": "failed"}\n'}
+        removal = {"migrations/nothing.py": None}
+        problems = lambda files, removed=(): state.validate_state_diff(  # noqa: E731
+            self.repo, base, commit_files(self.repo, files), self.p, removed).problems
+        self.assertEqual(problems({**closed, **removal}, ("migrations/nothing.py",)), [])
+        git(self.repo, "reset", "-q", "--hard", base)
+        # Not by a commit that is no migration, nor by one that keeps the file.
+        [problem] = problems(closed)
+        self.assertIn("not under an allowed", problem)
+        git(self.repo, "reset", "-q", "--hard", base)
+        self.assertEqual(problems(closed, ("migrations/nothing.py",)),
+                         [f"{old}: rewritten without the removal of its migration"])
+        git(self.repo, "reset", "-q", "--hard", base)
+        # A new file, a deletion, and content that is no JSON object are refused.
+        new = ".state/operations/op-000000000000000000000002.json"
+        for files in ({new: "{}\n"}, {old: None}, {old: "[]\n"}, {old: "no json\n"}):
+            with self.subTest(files=files):
+                self.assertTrue(problems({**files, **removal}, ("migrations/nothing.py",)))
+                git(self.repo, "reset", "-q", "--hard", base)
+
     def test_a_file_that_is_not_a_migration_stops_the_job(self):
         self.commit({"migrations/Not-A-Name.py": NOTHING})
         with self.assertRaisesRegex(state.StateError, "not the name of a one-shot migration"):

@@ -1,14 +1,14 @@
 # SPDX-FileCopyrightText: 2026 The RISE Project
 # SPDX-License-Identifier: MIT
 """The trusted CI rerun (``ci_rerun``): what is rerun, the request and its
-readback, the operation and its discovery, the checks before any token, and
-the outcome the publication job delivers."""
+readback, the rerun recorded on the contribution, the rerun the controller
+requests itself, the checks before any token, and the outcome the publication
+job delivers."""
 
 from __future__ import annotations
 
 import copy
 import json
-import tempfile
 import unittest
 import urllib.error
 from pathlib import Path
@@ -18,9 +18,9 @@ import ci_evidence
 import ci_rerun
 import collect
 import engine
-import recovery
+import lifecycle
 import schemas
-from tests.helpers import NOW, SHA_A, SHA_B, contribution, policy
+from tests.helpers import NOW, SHA_A, SHA_B, SHA_C, contribution, policy
 
 FIXTURES = Path(__file__).parent / "fixtures"
 FORK = "riseproject-upstreaming/proj"
@@ -50,21 +50,33 @@ def snap(runs, jobs):
 class FakeApi:
     """The fork as the rerun reads and writes it."""
 
-    def __init__(self, runs, *, refuse=None, land=True, head=SHA_A):
+    def __init__(self, runs, *, refuse=None, land=True, head=SHA_A, upstream_head=None,
+                 repository_id=2, parent_id=1, unreadable=()):
         self.runs = {r["id"]: dict(r) for r in runs}
         self.refuse, self.land, self.head = refuse, land, head
+        # The branches of the fork: `riscv64-dev`, and `riscv64` when given.
+        self.branches = {"riscv64-dev": head, "riscv64": upstream_head}
+        self.repository_id, self.parent_id = repository_id, parent_id
+        # Path suffixes whose read fails with a server error.
+        self.unreadable = tuple(unreadable)
         self.posts: list[str] = []
+        self.gets: list[str] = []
 
     def get(self, path):
+        self.gets.append(path)
+        if any(path.endswith(suffix) for suffix in self.unreadable):
+            raise collect.CollectError(f"GET {path}: HTTP 502")
         if path.startswith(f"/repos/{FORK}/actions/runs/"):
             return copy.deepcopy(self.runs[int(path.rsplit("/", 1)[1])])
-        if path == f"/repos/{FORK}/branches/riscv64-dev":
-            return {"name": "riscv64-dev", "commit": {"sha": self.head,
-                                                    "commit": {"tree": {"sha": "t" * 40}},
-                                                    "parents": []}}
+        if path.startswith(f"/repos/{FORK}/branches/"):
+            name = path.rsplit("/", 1)[1]
+            if self.branches.get(name):
+                return {"name": name, "commit": {"sha": self.branches[name],
+                                                 "commit": {"tree": {"sha": "t" * 40}},
+                                                 "parents": []}}
         if path == f"/repos/{FORK}":
-            return {"id": 2, "full_name": FORK, "default_branch": "main", "fork": True,
-                    "parent": {"full_name": "example/proj", "id": 1}}
+            return {"id": self.repository_id, "full_name": FORK, "default_branch": "main",
+                    "fork": True, "parent": {"full_name": "example/proj", "id": self.parent_id}}
         raise collect.CollectError(f"GET {path}: HTTP 404")
 
     def paginate(self, path, *, key=None, max_pages=10):
@@ -183,39 +195,225 @@ class TestRequest(unittest.TestCase):
                                    "/rerun-failed-jobs")])
 
 
-class TestOperation(unittest.TestCase):
-    def op(self):
-        return ci_rerun.operation(contribution(), SHA_A, [{"run_id": 5, "from_attempt": 1},
-                                                          {"run_id": 6, "from_attempt": 2}],
-                                  ["ci-2-6-2", "rerun:0"], POLICY, NOW)
+RUNS = [{"run_id": 5, "from_attempt": 1}, {"run_id": 6, "from_attempt": 2}]
 
-    def test_discovery_needs_every_run_above_its_attempt_on_the_head(self):
-        op = self.op()
-        self.assertEqual(op["proposed"]["marker"], "ci-rerun:5@1,6@2")
-        self.assertEqual(ci_rerun.marker_runs(op), [{"run_id": 5, "from_attempt": 1},
-                                                    {"run_id": 6, "from_attempt": 2}])
-        new = [{"id": 5, "run_attempt": 2, "head_sha": SHA_A},
-               {"id": 6, "run_attempt": 3, "head_sha": SHA_A}]
-        self.assertEqual(recovery.DISCOVERERS["ci_rerun"](op, new), "confirmed")
-        self.assertEqual(ci_rerun.discover(op, new[:1]), "absent")
-        self.assertEqual(ci_rerun.discover(op, [new[0], dict(new[1], run_attempt=2)]), "absent")
-        self.assertEqual(ci_rerun.discover(op, [new[0], dict(new[1], head_sha=SHA_B)]),
-                         "absent")
-        # The launch window of a dispatch cannot confirm a rerun.
-        self.assertIsNot(recovery.DISCOVERERS["ci_rerun"], recovery.discover_dispatch)
 
-    def test_a_snapshot_behind_a_confirmed_rerun_is_awaited(self):
-        op = recovery.fold_receipt(self.op(), external_ids={"attempt:5": 2, "attempt:6": 3},
-                                   detail="read back", now=NOW)
-        ops = {op["operation_id"]: op}
-        cid = op["contribution_id"]
-        self.assertTrue(ci_rerun.awaited(ops, cid, SHA_A, {5: 1, 6: 3}))
-        self.assertFalse(ci_rerun.awaited(ops, cid, SHA_A, {5: 2, 6: 3}))
-        self.assertFalse(ci_rerun.awaited(ops, cid, SHA_A, {7: 1}))
-        self.assertFalse(ci_rerun.awaited(ops, cid, SHA_B, {5: 1}))
-        self.assertFalse(ci_rerun.awaited(ops, "other", SHA_A, {5: 1}))
-        failed = recovery.fold_failure_receipt(self.op(), external_ids={}, now=NOW)
-        self.assertFalse(ci_rerun.awaited({failed["operation_id"]: failed}, cid, SHA_A, {5: 1}))
+class TestRecorded(unittest.TestCase):
+    """``ci_rerun`` of a record: the runs asked for, the attempts read back,
+    and what the CI observation waits for."""
+
+    def test_the_rerun_names_its_runs_and_the_attempt_each_was_at(self):
+        asked = ci_rerun.recorded(SHA_A, RUNS, "ci-2-6-2")
+        self.assertEqual(asked, {"head_sha": SHA_A, "evidence_id": "ci-2-6-2", "runs": [
+            {"run_id": 5, "from_attempt": 1, "run_attempt": None},
+            {"run_id": 6, "from_attempt": 2, "run_attempt": None}]})
+        schemas.validate("contribution", contribution(ci_rerun=asked))
+        done = ci_rerun.recorded(SHA_A, [dict(RUNS[0], run_attempt=2),
+                                         dict(RUNS[1], run_attempt=3)])
+        self.assertEqual([r["run_attempt"] for r in done["runs"]], [2, 3])
+        self.assertIsNone(done["evidence_id"])
+        schemas.validate("contribution", contribution(ci_rerun=done))
+        # A rerun names at least one run, and at most ``MAX_RUNS``.
+        with self.assertRaises(ci_rerun.RerunError):
+            ci_rerun.recorded(SHA_A, [])
+        many = [{"run_id": i, "from_attempt": 1} for i in range(1, 9)]
+        self.assertEqual(len(ci_rerun.recorded(SHA_A, many)["runs"]), ci_rerun.MAX_RUNS)
+
+    def test_a_rerun_is_pending_until_every_attempt_is_recorded(self):
+        self.assertIsNone(ci_rerun.pending(contribution()))
+        self.assertIsNone(ci_rerun.pending(contribution(ci_rerun=None)))
+        asked = ci_rerun.recorded(SHA_A, RUNS)
+        self.assertEqual(ci_rerun.pending(contribution(ci_rerun=asked)), asked)
+        half = ci_rerun.recorded(SHA_A, [dict(RUNS[0], run_attempt=2), RUNS[1]])
+        self.assertEqual(ci_rerun.pending(contribution(ci_rerun=half)), half)
+        done = ci_rerun.recorded(SHA_A, [dict(RUNS[0], run_attempt=2),
+                                         dict(RUNS[1], run_attempt=3)])
+        self.assertIsNone(ci_rerun.pending(contribution(ci_rerun=done)))
+
+    def test_a_snapshot_behind_a_recorded_rerun_is_awaited(self):
+        done = contribution(ci_rerun=ci_rerun.recorded(
+            SHA_A, [dict(RUNS[0], run_attempt=2), dict(RUNS[1], run_attempt=3)]))
+        self.assertTrue(ci_rerun.awaited(done, SHA_A, {5: 1, 6: 3}))
+        self.assertFalse(ci_rerun.awaited(done, SHA_A, {5: 2, 6: 3}))
+        # A run the snapshot does not show is not awaited, nor is a rerun of
+        # another head, nor a record without one.
+        self.assertFalse(ci_rerun.awaited(done, SHA_A, {7: 1}))
+        self.assertFalse(ci_rerun.awaited(done, SHA_B, {5: 1}))
+        self.assertFalse(ci_rerun.awaited(contribution(), SHA_A, {5: 1}))
+        self.assertFalse(ci_rerun.awaited(contribution(ci_rerun=None), SHA_A, {5: 1}))
+        # A rerun still to be requested is awaited whatever the snapshot shows.
+        asked = contribution(ci_rerun=ci_rerun.recorded(SHA_A, RUNS))
+        self.assertTrue(ci_rerun.awaited(asked, SHA_A, {5: 9, 6: 9}))
+        self.assertTrue(ci_rerun.awaited(asked, SHA_A, {}))
+        self.assertFalse(ci_rerun.awaited(asked, SHA_B, {}))
+
+
+def asking(runs=({"run_id": 5, "from_attempt": 1},), head=SHA_A, **over):
+    """A record in `development.waiting_ci` that asks for a rerun of ``runs``
+    on ``head``."""
+    return contribution(ci_rerun=ci_rerun.recorded(head, list(runs), "ci-2-5-1"), **over)
+
+
+def handoff_asking(review=None, head=SHA_B):
+    """A record in `handoff.waiting_ci` whose clean head is ``SHA_B`` on
+    `riscv64`, asking for a rerun on ``head``, and the evidence of its
+    accepted submission rewrite."""
+    record = contribution(phase="handoff", activity="waiting_ci", clean_head_sha=SHA_B,
+                          submission_rewrite_id="rewrite-1",
+                          ci_rerun=ci_rerun.recorded(head, [{"run_id": 5, "from_attempt": 1}]))
+    return record, {"rewrite-1": {"evidence_id": "rewrite-1", "data": review or {}}}
+
+
+class Mint:
+    """The fork token of one effect, and how often it was asked for."""
+
+    def __init__(self):
+        self.calls = 0
+
+    def __call__(self):
+        self.calls += 1
+        return "fork-token"
+
+
+class TestRerunInterrupted(unittest.TestCase):
+    """The rerun the controller requests itself for a record that asks for
+    one: the stale fence, the read before the request, and the one mint."""
+
+    def rerun(self, record, api, evidence=None, mint=None):
+        """The receipt, the mint, and the tokens the write API was built
+        with (the write itself goes to ``api``)."""
+        mint = mint or Mint()
+        tokens = []
+
+        def writer(token=None, reader=None, **_kwargs):
+            tokens.append(token)
+            self.assertIs(reader, api)
+            return api
+
+        with mock.patch.object(ci_rerun, "Api", writer):
+            receipt = ci_rerun.rerun_interrupted(record, evidence or {}, read_api=api, mint=mint,
+                                                 sleep=lambda _s: None)
+        return receipt, mint, tokens
+
+    def test_the_rerun_is_requested_with_one_minted_token_and_read_back(self):
+        api = FakeApi([run(5), run(6, attempt=2)])
+        receipt, mint, tokens = self.rerun(asking(RUNS), api)
+        self.assertEqual(receipt, {"status": "rerun", "runs": [
+            {"run_id": 5, "from_attempt": 1, "run_attempt": 2},
+            {"run_id": 6, "from_attempt": 2, "run_attempt": 3}]})
+        self.assertEqual(api.posts, [f"/repos/{FORK}/actions/runs/5/rerun-failed-jobs",
+                                     f"/repos/{FORK}/actions/runs/6/rerun-failed-jobs"])
+        # One token for the whole request, whatever the number of runs.
+        self.assertEqual((mint.calls, tokens), (1, ["fork-token"]))
+
+    def test_a_rerun_that_already_landed_needs_no_request_and_no_token(self):
+        api = FakeApi([run(5, attempt=2), run(6, attempt=4)])
+        receipt, mint, tokens = self.rerun(asking(RUNS), api)
+        self.assertEqual(receipt, {"status": "rerun", "runs": [
+            {"run_id": 5, "from_attempt": 1, "run_attempt": 2},
+            {"run_id": 6, "from_attempt": 2, "run_attempt": 4}]})
+        self.assertEqual((api.posts, mint.calls, tokens), ([], 0, []))
+
+    def test_a_partly_landed_rerun_requests_only_the_runs_that_did_not_land(self):
+        api = FakeApi([run(5, attempt=2), run(6, attempt=2)])
+        receipt, mint, _tokens = self.rerun(asking(RUNS), api)
+        self.assertEqual((receipt["status"], [r["run_attempt"] for r in receipt["runs"]]),
+                         ("rerun", [2, 3]))
+        self.assertEqual(api.posts, [f"/repos/{FORK}/actions/runs/6/rerun-failed-jobs"])
+        self.assertEqual(mint.calls, 1)
+
+    def test_the_stale_fence_holds_before_any_token(self):
+        other_state = asking(activity="fix_needed")
+        cases = {
+            "the state reruns nothing": (other_state, FakeApi([run(5)])),
+            "the recorded head moved": (asking(head=SHA_B), FakeApi([run(5, head=SHA_B)],
+                                                                    head=SHA_B)),
+            "the branch moved": (asking(), FakeApi([run(5)], head=SHA_B)),
+            "the branch is gone": (asking(), FakeApi([run(5)], head=None)),
+            "the run is on another head": (asking(), FakeApi([run(5, head=SHA_B)])),
+        }
+        for name, (record, api) in cases.items():
+            with self.subTest(case=name):
+                receipt, mint, tokens = self.rerun(record, api)
+                self.assertEqual(receipt, {"status": "stale", "runs": []})
+                self.assertEqual((api.posts, mint.calls, tokens), ([], 0, []))
+        # The fence of a state that reruns nothing reads nothing either.
+        api = FakeApi([run(5)])
+        self.rerun(other_state, api)
+        self.assertEqual(api.gets, [])
+
+    def test_another_repository_at_the_fork_name_is_refused(self):
+        for name, api in (("id", FakeApi([run(5)], repository_id=3)),
+                          ("parent", FakeApi([run(5)], parent_id=7))):
+            with self.subTest(changed=name):
+                mint = Mint()
+                with self.assertRaisesRegex(ci_rerun.RerunError, "fork identity changed"):
+                    self.rerun(asking(), api, mint=mint)
+                self.assertEqual((api.posts, mint.calls), ([], 0))
+
+    def test_a_failed_read_is_unconfirmed_and_nothing_is_requested(self):
+        for suffix in (f"/repos/{FORK}", "/branches/riscv64-dev", "/actions/runs/5"):
+            with self.subTest(unreadable=suffix):
+                api = FakeApi([run(5)], unreadable=(suffix,))
+                receipt, mint, _tokens = self.rerun(asking(), api)
+                self.assertEqual(receipt, {"status": "unconfirmed", "runs": []})
+                self.assertEqual((api.posts, mint.calls), ([], 0))
+
+    def test_a_refused_or_unread_request_is_no_rerun(self):
+        receipt, mint, _tokens = self.rerun(asking(), FakeApi([run(5)], refuse=403))
+        self.assertEqual((receipt["status"], mint.calls), ("refused", 1))
+        receipt, mint, _tokens = self.rerun(asking(), FakeApi([run(5)], land=False))
+        self.assertEqual((receipt["status"], mint.calls), ("unconfirmed", 1))
+
+    def test_a_record_that_asks_for_no_rerun_is_refused(self):
+        done = contribution(ci_rerun=ci_rerun.recorded(
+            SHA_A, [{"run_id": 5, "from_attempt": 1, "run_attempt": 2}]))
+        for record in (contribution(), done):
+            api, mint = FakeApi([run(5)]), Mint()
+            with self.assertRaisesRegex(ci_rerun.RerunError, "asks for no rerun"):
+                self.rerun(record, api, mint=mint)
+            self.assertEqual((api.gets, api.posts, mint.calls), ([], [], 0))
+
+    def test_in_handoff_the_fence_is_the_clean_head_on_the_upstream_branch(self):
+        # The clean head on `riscv64`, whatever `riscv64-dev` holds.
+        record, evidence = handoff_asking()
+        api = FakeApi([run(5, head=SHA_B)], head=SHA_C, upstream_head=SHA_B)
+        receipt, mint, _tokens = self.rerun(record, api, evidence)
+        self.assertEqual((receipt["status"], receipt["runs"][0]["run_attempt"], mint.calls),
+                         ("rerun", 2, 1))
+        self.assertNotIn(f"/repos/{FORK}/branches/riscv64-dev", api.gets)
+        # `riscv64` moved off the clean head, or is gone.
+        for upstream_head in (SHA_C, None):
+            api = FakeApi([run(5, head=SHA_B)], upstream_head=upstream_head)
+            receipt, mint, _tokens = self.rerun(record, api, evidence)
+            self.assertEqual((receipt["status"], api.posts, mint.calls), ("stale", [], 0))
+        # A rerun asked for on another head than the one CI of the clean
+        # head is on.
+        record, evidence = handoff_asking(head=SHA_A)
+        api = FakeApi([run(5)], upstream_head=SHA_B)
+        receipt, mint, _tokens = self.rerun(record, api, evidence)
+        self.assertEqual((receipt["status"], api.gets, mint.calls), ("stale", [], 0))
+        # No clean head is recorded.
+        record, evidence = handoff_asking()
+        record["clean_head_sha"] = None
+        receipt, mint, _tokens = self.rerun(record, FakeApi([run(5, head=SHA_B)],
+                                                            upstream_head=SHA_B), evidence)
+        self.assertEqual((receipt["status"], mint.calls), ("stale", 0))
+
+    def test_in_handoff_ci_of_the_approved_head_is_rerun_when_it_has_the_clean_tree(self):
+        review = {"clean_tree": "t" * 40, "candidate_tree": "t" * 40, "approved_head": SHA_A}
+        record, evidence = handoff_asking(review, head=SHA_A)
+        self.assertEqual(ci_rerun.expected_head(record, evidence), SHA_A)
+        self.assertEqual((ci_rerun.target_ref(record, SHA_A), ci_rerun.target_ref(record, SHA_B)),
+                         ("riscv64-dev", "riscv64"))
+        api = FakeApi([run(5)], head=SHA_C, upstream_head=SHA_B)
+        receipt, mint, _tokens = self.rerun(record, api, evidence)
+        self.assertEqual((receipt["status"], mint.calls), ("rerun", 1))
+        # The clean head itself is not the head of that CI then.
+        record, evidence = handoff_asking(review, head=SHA_B)
+        receipt, _mint, _tokens = self.rerun(record, FakeApi([run(5, head=SHA_B)],
+                                                             upstream_head=SHA_B), evidence)
+        self.assertEqual(receipt["status"], "stale")
 
 
 class TestRunnerLoss(unittest.TestCase):
@@ -324,15 +522,16 @@ class TestPublish(unittest.TestCase):
             return ci_rerun.publish(record=record or repair_record(), task=t or task(), api=api,
                                     policy=POLICY, now=NOW, sleep=lambda _s: None)
 
-    def test_a_rerun_delivers_its_confirmed_operation(self):
+    def test_a_rerun_delivers_the_attempts_it_read_back(self):
         out = self.publish(FakeApi([run(5)]))
-        self.assertEqual((out["status"], out["stage"], out["rerun"]["status"]),
-                         ("no_change", "ci_rerun", "rerun"))
-        op = out["operation"]
-        schemas.validate("operation", op)
-        self.assertEqual((op["kind"], op["status"], op["external_ids"]["attempt:5"],
-                          op["target"]["expected_head"]), ("ci_rerun", "confirmed", 2, SHA_A))
+        self.assertEqual((out["status"], out["stage"]), ("no_change", "ci_rerun"))
+        self.assertEqual(out["rerun"], {"status": "rerun", "head_sha": SHA_A, "runs": [
+            {"run_id": 5, "from_attempt": 1, "run_attempt": 2}]})
+        self.assertNotIn("operation", out)
         self.assertIsNone(ci_rerun.receipt_problem(out, repair_record()))
+        # What the reconciler records of it on the contribution.
+        done = ci_rerun.recorded(out["rerun"]["head_sha"], out["rerun"]["runs"], "ci-2-5-1")
+        self.assertIsNone(ci_rerun.pending(repair_record(ci_rerun=done)))
 
     def test_a_task_without_the_task_identity_is_stale_and_never_written(self):
         for drop in (("generation", "dedupe_key"), ("generation",), ("dedupe_key",)):
@@ -379,11 +578,12 @@ class TestPublish(unittest.TestCase):
                                                                      paused_at=NOW))
         self.assertEqual((out["status"], out["failure_class"]), ("rejected", "stale"))
         out = self.publish(FakeApi([run(5)], refuse=422))
-        self.assertEqual((out["status"], out["failure_class"], out["operation"]["status"]),
-                         ("infra_error", "infrastructure", "failed"))
+        self.assertEqual((out["status"], out["failure_class"], out["rerun"]["status"]),
+                         ("infra_error", "infrastructure", "refused"))
+        self.assertTrue(ci_rerun.receipt_problem(out, repair_record()))
         out = self.publish(FakeApi([run(5)], land=False))
-        self.assertEqual((out["status"], out["failure_class"]), ("infra_error", "infrastructure"))
-        self.assertNotIn("operation", out)
+        self.assertEqual((out["status"], out["failure_class"], out["rerun"]["status"]),
+                         ("infra_error", "infrastructure", "unconfirmed"))
         self.assertTrue(ci_rerun.receipt_problem(out, repair_record()))
 
 
@@ -404,95 +604,45 @@ class TestReceiptShape(unittest.TestCase):
         out = {"stage": "ci_rerun", "rerun": {"status": "nothing_to_rerun", "runs": [good]}}
         self.assertTrue(ci_rerun.receipt_problem(out, record))
 
-    def test_the_marker_attempts_must_match(self):
+    def test_a_rerun_receipt_must_match_the_record(self):
         api = FakeApi([run(5)])
         with mock.patch.dict("os.environ", {"UPSTREAMING_PUBLISH_ATTEMPT": "1"}):
             out = ci_rerun.publish(record=repair_record(), task=task(), api=api, policy=POLICY,
                                    now=NOW, sleep=lambda _s: None)
-        self.assertIsNone(ci_rerun.receipt_problem(out, repair_record()))
-        out["rerun"]["runs"][0]["from_attempt"] = 0
-        self.assertTrue(ci_rerun.receipt_problem(out, repair_record()))
+        record = repair_record()
+        self.assertIsNone(ci_rerun.receipt_problem(out, record))
+        # The receipt of a rerun names the recorded head and at least one run.
+        moved = dict(record, fork=dict(record["fork"], head_sha=SHA_B))
+        self.assertEqual(ci_rerun.receipt_problem(out, moved),
+                         "the CI rerun receipt does not match the record")
+        for rerun in (dict(out["rerun"], head_sha=SHA_B), dict(out["rerun"], runs=[]),
+                      {k: v for k, v in out["rerun"].items() if k != "head_sha"}):
+            with self.subTest(rerun=rerun):
+                self.assertEqual(ci_rerun.receipt_problem(dict(out, rerun=rerun), record),
+                                 "the CI rerun receipt does not match the record")
+        # Another stage, no receipt, or a status that is no answer.
+        self.assertTrue(ci_rerun.receipt_problem(dict(out, stage="push"), record))
+        self.assertTrue(ci_rerun.receipt_problem({"stage": "ci_rerun"}, record))
+        for status in sorted(set(ci_rerun.STATUSES) - set(ci_rerun.ANSWERED)):
+            with self.subTest(status=status):
+                self.assertTrue(ci_rerun.receipt_problem(
+                    dict(out, rerun=dict(out["rerun"], status=status)), record))
 
 
-class TestOperationRequest(unittest.TestCase):
-    """The development PR workflow executes a planned operation only when
-    it is the record's current authorized intent."""
-
-    def setUp(self):
-        self.tmp = tempfile.TemporaryDirectory()
-        self.root = Path(self.tmp.name)
-        (self.root / ".state/operations").mkdir(parents=True)
-        (self.root / ".state/contributions").mkdir(parents=True)
-        self.record = contribution()
-        self.op = ci_rerun.operation(self.record, SHA_A, [{"run_id": 5, "from_attempt": 1}],
-                                     ["ci-2-5-1", "rerun:0"], POLICY, NOW)
-        self.record["active_operation_id"] = self.op["operation_id"]
-        self.write()
-
-    def tearDown(self):
-        self.tmp.cleanup()
-
-    def write(self):
-        (self.root / f".state/operations/{self.op['operation_id']}.json").write_text(
-            json.dumps(self.op))
-        (self.root / ".state/contributions/example--proj--12.json").write_text(
-            json.dumps(self.record))
-
-    def test_the_receipt(self):
-        out = ci_rerun.run_operation(self.root, self.op["operation_id"], FakeApi([run(5)]),
-                                     POLICY, "99", sleep=lambda _s: None)
-        self.assertEqual((out["status"], out["runs"], out["ci_rerun_run_id"]),
-                         ("rerun", [{"run_id": 5, "from_attempt": 1, "run_attempt": 2}], 99))
-        out = ci_rerun.run_operation(self.root, self.op["operation_id"],
-                                     FakeApi([run(5)], head=SHA_B), POLICY, "99")
-        self.assertEqual(out["status"], "stale")
-
-    def test_only_the_current_intent_runs(self):
-        for change in ({"paused": True, "paused_reason": "x", "paused_by": "human",
-                        "paused_at": NOW},
-                       {"active_operation_id": None}, {"revision": 1},
-                       {"phase": "handoff", "activity": "awaiting_submission"}):
-            with self.subTest(change=sorted(change)):
-                self.record = dict(contribution(active_operation_id=self.op["operation_id"]),
-                                   **change)
-                self.write()
-                with self.assertRaises((ci_rerun.RerunError, schemas.SchemaError)):
-                    ci_rerun.run_operation(self.root, self.op["operation_id"],
-                                           FakeApi([run(5)]), POLICY, "99")
-        self.record = contribution(active_operation_id=self.op["operation_id"])
-        self.write()
-        with self.assertRaises(ci_rerun.RerunError):
-            ci_rerun.run_operation(self.root, self.op["operation_id"], FakeApi([run(5)]),
-                                   policy(read_only=True), "99")
-        with self.assertRaises(ci_rerun.RerunError):
-            ci_rerun.load_request(self.root, "../x", POLICY)
-
-
-class TestPhases(unittest.TestCase):
+class TestStates(unittest.TestCase):
     def test_the_states_that_rerun_interrupted_ci_are_the_table_rows(self):
-        import lifecycle
-
         rows = {state for state in lifecycle.LIFECYCLE
                 if any(e.verb == "rerun_interrupted_ci" for e in lifecycle.state_edges(state))}
         self.assertEqual(set(ci_rerun.INTERRUPTED_STATES), rows)
-        self.assertEqual(set(ci_rerun.PHASES.values()), rows)
 
-    def test_a_phase_runs_only_its_own_state(self):
-        with tempfile.TemporaryDirectory() as directory:
-            root = Path(directory)
-            (root / ".state/operations").mkdir(parents=True)
-            (root / ".state/contributions").mkdir(parents=True)
-            record = contribution()
-            op = ci_rerun.operation(record, SHA_A, [{"run_id": 5, "from_attempt": 1}],
-                                    ["ci-2-5-1", "rerun:0"], POLICY, NOW)
-            record["active_operation_id"] = op["operation_id"]
-            (root / f".state/operations/{op['operation_id']}.json").write_text(json.dumps(op))
-            (root / ".state/contributions/example--proj--12.json").write_text(json.dumps(record))
-            self.assertEqual(ci_rerun.load_request(root, op["operation_id"], POLICY)[1], op)
-            with self.assertRaisesRegex(ci_rerun.RerunError, "current authorized"):
-                ci_rerun.load_request(root, op["operation_id"], POLICY, phase="handoff")
-            with self.assertRaisesRegex(ci_rerun.RerunError, "phase"):
-                ci_rerun.load_request(root, op["operation_id"], POLICY, phase="release")
+    def test_the_row_needs_the_rerun_it_records(self):
+        """`rerun_interrupted_ci` records the runs and the attempt each is at
+        in ``ci_rerun``; the controller requests the rerun in its next pass."""
+        for state in ci_rerun.INTERRUPTED_STATES:
+            edge = lifecycle.find_edge(state, "rerun_interrupted_ci")
+            with self.subTest(state=state):
+                self.assertIn("ci_rerun", {s.split("=", 1)[0]
+                                           for s in edge.transition.effects.sets})
 
 
 class TestEngineWiring(unittest.TestCase):
@@ -504,7 +654,7 @@ class TestEngineWiring(unittest.TestCase):
                              ("exhaust_interrupted_reruns", "observe_ci")):
             self.assertEqual(engine.PIPELINE_VERBS[verb], module)
         self.assertNotIn("answered_ci_run", engine.BESIDE_ROW)
-        self.assertEqual(engine.BESIDE_ROW["ci_rerun_recorded"], ("active_operation_id",))
+        self.assertEqual(engine.BESIDE_ROW["ci_rerun_recorded"], ("ci_rerun",))
 
 
 if __name__ == "__main__":

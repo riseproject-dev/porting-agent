@@ -8,7 +8,7 @@ permalink: /pipeline/submission/
 # Submission and Handoff
 {: .no_toc }
 
-When CI passes on the development head, a human decides whether to submit upstream. Trusted workflows then prepare a clean branch and a submission package; the human opens the upstream pull request under their own identity. No workflow holds a credential that can write an upstream repository. See [Credentials]({{ '/security/credentials/' | relative_url }}).
+When CI passes on the development head, a human decides whether to submit upstream. A rewrite task and the controller then prepare a clean branch and a submission package; the human opens the upstream pull request under their own identity. No workflow holds a credential that can write an upstream repository. See [Credentials]({{ '/security/credentials/' | relative_url }}).
 
 <details open markdown="block">
   <summary>Contents</summary>
@@ -55,17 +55,17 @@ A rewrite that fails a trusted check, leaves a P0 finding of its review open, or
 
 ## Building `riscv64`
 
-`handoff.yml` creates or replaces `riscv64` from the reviewed series under an exact-head lease. It never does so while a pull request is open from `riscv64`. `riscv64-dev` and the development PR are not touched, and the development PR is never closed.
+The controller builds `riscv64` itself, in its own run. It rebuilds the reviewed series from the artifact of the rewrite and checks it again with no credential in the process. Then it reads `riscv64`: a branch that already holds the rebuilt head is recorded and nothing is written. Otherwise the controller mints a token of the forks' organization App for the one fork, creates or replaces `riscv64` under an exact-head lease on the head it read, and reads the branch back. The clean head is recorded (`confirm_clean_head`) only on that read-back. A failed call records nothing and the next controller run reads again; after three passes with a failed call (`github_calls`) the contribution waits for a human. The branch is never written while a pull request is open from `riscv64`. `riscv64-dev` and the development PR are not touched, and the development PR is never closed.
 
 ## CI on the clean head
 
-When the rebuilt head has another tree than the candidate head, the same trusted job dispatches the project's required CI workflow on `riscv64`, if it accepts `workflow_dispatch` and no job that writes would run on that dispatch (only a tag, a release, or a boolean input that defaults to false, which the dispatch never passes, gates such a job; `handoff.dispatch_refusal`). A workflow it does not dispatch is recorded with the reason, and the tracking issue shows it when CI on the clean head waits for a human. It uses a separate `actions: write` token for the one fork, minted only for that attempt. Interrupted jobs are rerun.
+When the rebuilt head has another tree than the candidate head, the controller, in the same pass, dispatches the project's required CI workflow on `riscv64`, unless a run already exists for the head, if it accepts `workflow_dispatch` and no job that writes would run on that dispatch (only a tag, a release, or a boolean input that defaults to false, which the dispatch never passes, gates such a job; `handoff.dispatch_refusal`). A workflow it does not dispatch is recorded with the reason, and the tracking issue shows it when CI on the clean head waits for a human. It uses the token it minted for the push. Interrupted jobs are rerun.
 
 When the clean head has the candidate head's tree, the CI evidence of the candidate head counts as CI on the clean head. A blocking CI failure on the clean head returns the contribution to development, with the failing evidence of the clean head recorded so the repair names the failing job. If the observed `riscv64` head is not the clean head, the contribution also returns to development. That head has no CI verdict, so the candidate head's evidence is kept. A `riscv64` that has moved, been deleted or been renamed when the package is about to be posted returns the contribution the same way, and no package is posted. The wait asks a human when that CI cannot run or does not complete within a bounded wait.
 
 ## The submission package
 
-The package is posted as one comment on the tracking issue, with a control token that holds only `issues: write`. It opens with what to do and the prefilled pull request link, then the reviewed title and description; the evidence behind them is in a collapsed block. See [The submission package]({{ '/state-machine/engine/' | relative_url }}#the-submission-package) for its exact contents and the protections against stray mentions.
+The controller posts the package as one comment on the tracking issue, with the control App token of the controller job. It first looks for the comment by its hidden marker, so the package is posted once, and it reads the comment back before the package is recorded (`confirm_submission_package`). It opens with what to do and the prefilled pull request link, then the reviewed title and description; the evidence behind them is in a collapsed block. See [The submission package]({{ '/state-machine/engine/' | relative_url }}#the-submission-package) for its exact contents and the protections against stray mentions.
 
 The authorized human opens the upstream pull request from `riscv64` under their own identity, at exactly that head. The controller verifies the pull request by observation. No command registers it.
 

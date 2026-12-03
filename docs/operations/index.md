@@ -12,7 +12,7 @@ This section is for the people who run the porting agent.
 ## What to watch
 
 - The [status page]({{ '/status/' | relative_url }}) shows every contribution and its event log.
-- The controller's `reconcile` job writes its report, with the alerts, to its step summary under "Porting reconciliation" and uploads it as part of the `porting-control-receipts` artifact. Alerts call out work that needs a person, such as a development PR that was not opened after the maximum number of re-plans, a task held for a failure of the pipeline, or a processing error in one contribution. It is the controller's only reporting job: there is no separate read-only report.
+- The controller's `reconcile` job writes its report, with the alerts, to its step summary under "Porting reconciliation" and uploads it as part of the `porting-control-receipts` artifact. Alerts call out work that needs a person, such as a development PR, an upstream branch or a submission package that the controller could not write and read back, a task held for a failure of the pipeline, or a processing error in one contribution. It is the controller's only reporting job: there is no separate read-only report.
 - Contributions that wait for a human carry a pending action on their tracking issue, and the controller posts [reminders]({{ '/state-machine/engine/' | relative_url }}#reminders).
 
 ## Pages
@@ -31,6 +31,6 @@ Root Python modules own trusted control behavior. There is no package wrapper an
 
 - Schemas are under `schemas/`, operational utilities under `scripts/`, and tests under `tests/`.
 - Commands live in their owning modules. There is no aggregate entry point.
-- `policy.json` is the reviewed policy. Its `read_only` flag stops the controller from publishing state or launching any workflow, and the push job of a worker run that is already running from pushing to its fork.
+- `policy.json` is the reviewed policy. Its `read_only` flag stops the controller from publishing state, making any remote effect, or launching any workflow, and the push job of a worker run that is already running from pushing to its fork.
 
 For the commands that validate a change locally, see the [README](https://github.com/riseproject-dev/porting-agent#local-validation).

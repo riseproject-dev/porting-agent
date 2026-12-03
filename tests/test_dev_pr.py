@@ -3,99 +3,127 @@
 """Same-fork development PR creation is exact and idempotent.
 
 A published head gets its development PR before CI is awaited:
-`development.waiting_ci` requires it. The PR of a head on the branch that no
-PR shows is opened from `development.fix_needed` (and from
-`development.agent_running` for a patch whose push the worker's run confirmed),
-and the CI bootstrap of a recorded PR runs in `development.waiting_ci`."""
-import json
-import tempfile
+`development.waiting_ci` requires it. The controller opens it itself
+(``dev_pr.open_pr``): it reads the open pull requests of the development
+branch first, adopts the one that carries the contribution's marker without
+writing, creates it otherwise, and reads it back. CI on a recorded PR whose
+head got no workflow run is started by closing and reopening the PR
+(``dev_pr.bootstrap_ci``)."""
+import base64
+import copy
 import unittest
-from datetime import datetime, timedelta
-from pathlib import Path
+from datetime import datetime
 from unittest.mock import patch
 
 import capacity
 import commands
 import controller
 import dev_pr
+import effects
 import engine
 import lifecycle
-import reconcile
-import recovery
 from tests.helpers import (
     NOW,
     SHA_A,
     SHA_B,
-    SHA_C,
     apply_command,
     contribution,
     policy,
     refusal,
-    take,
 )
 
 FORK = "riseproject-upstreaming/proj"
 MARKER = f"<!-- upstreaming-development:example--proj/12:r2:{SHA_B} -->"
+OPEN = policy(read_only=False)
+T0 = datetime.fromisoformat(NOW)
 
 
-def records(root: Path):
-    rec = contribution(phase="development", activity="fix_needed", revision=2,
+def published(activity="fix_needed", **over):
+    """A record whose head ``SHA_B`` on the branch is published but has no
+    recorded development PR."""
+    rec = contribution(phase="development", activity=activity, revision=2,
                        plan_evidence_id="plan-1", scope_paths=[".github/workflows/build.yml"])
-    rec["fork"] = {"repository_id": 9, "name": FORK, "head_ref": "riscv64-dev", "head_sha": SHA_B, "pr_number": None}
-    op = recovery.plan(contribution_id=rec["contribution_id"], revision=2, kind="dev_pr_create",
-                       policy_version="test", reason_ids=["plan-1", "result-1"],
-                       target={"repository": FORK, "repository_id": 9, "ref": "riscv64-dev",
-                               "expected_head": SHA_B, "base_sha": SHA_C},
-                       proposed={"marker": MARKER, "content_digest": "sha256:x"}, now=NOW)
-    rec["active_operation_id"] = op["operation_id"]
-    for kind, name, value in (("operations", op["operation_id"], op),
-                              ("contributions", "example--proj--12", rec)):
-        path = root / ".state" / kind / f"{name}.json"
-        path.parent.mkdir(parents=True, exist_ok=True); path.write_text(json.dumps(value))
-    return rec, op
+    rec["fork"] = {"repository_id": 9, "name": FORK, "head_ref": "riscv64-dev",
+                   "head_sha": SHA_B, "pr_number": None}
+    rec.update(over)
+    return rec
+
+
+def recorded(**over):
+    """A record that waits for CI on its recorded development PR 4."""
+    rec = published("waiting_ci")
+    rec["fork"]["pr_number"] = 4
+    rec.update(over)
+    return rec
 
 
 class FakeApi:
-    def __init__(self, rec, op, existing=False):
-        self.rec, self.op, self.existing = rec, op, existing
+    """The fork as the development PR calls read and write it."""
+
+    def __init__(self, rec, existing=False):
+        self.rec, self.existing = rec, existing
         # The branches whose copy of the workflow is unsafe.
         self.unsafe_refs: set[str] = set()
+        self.calls = []            # every read and write, in order
         self.writes = []
         self.workflow_active = existing
         self.workflows_registered = existing
         self.actions_enabled = True
-        self.pr = {"id": 77, "number": 4, "html_url": "https://github.com/riseproject-upstreaming/proj/pull/4",
-                   "state": "open", "body": dev_pr.body(rec, op),
+        self.repository_id, self.parent_id = 9, 1
+        self.branch_head = SHA_B
+        self.runs: list[dict] = []
+        self.pr = {"id": 77, "number": 4,
+                   "html_url": "https://github.com/riseproject-upstreaming/proj/pull/4",
+                   "state": "open", "body": dev_pr.body(rec, SHA_B),
                    "head": {"sha": SHA_B, "ref": "riscv64-dev", "repo": {"id": 9}},
                    "base": {"ref": "main"}}
+        # A second open pull request of the branch, when there is one.
+        self.second: dict | None = None
+        # What the list of open pull requests answers instead of a list.
+        self.inventory = None
+
+    def open_pulls(self):
+        if self.inventory is not None:
+            return self.inventory
+        pulls = [self.pr] if self.existing and self.pr["state"] == "open" else []
+        return pulls + ([self.second] if self.second else [])
 
     def get(self, path):
+        self.calls.append(("GET", path))
         if path == f"/repos/{FORK}":
-            return {"id": 9, "full_name": FORK, "default_branch": "main", "archived": False,
-                    "fork": True, "parent": {"id": 1, "full_name": "example/proj"}}
+            return {"id": self.repository_id, "full_name": FORK, "default_branch": "main",
+                    "archived": False, "fork": True,
+                    "parent": {"id": self.parent_id, "full_name": "example/proj"}}
         if path == f"/repos/{FORK}/branches/riscv64-dev":
-            return {"name": "riscv64-dev", "commit": {"sha": SHA_B, "commit": {"tree": {"sha": "d" * 40}}, "parents": []}}
+            return {"name": "riscv64-dev", "commit": {"sha": self.branch_head,
+                                                    "commit": {"tree": {"sha": "d" * 40}},
+                                                    "parents": []}}
         # The same workflow on every branch of the fork.
         if path.startswith(f"/repos/{FORK}/contents/.github/workflows?ref="):
             return [{"type": "file", "name": "build.yml", "path": ".github/workflows/build.yml"}]
         if path.startswith(f"/repos/{FORK}/contents/.github/workflows/build.yml?ref="):
-            import base64
             text = "name: CI\npermissions: {contents: read}\njobs: {}\n"
             if path.rsplit("?ref=", 1)[1] in self.unsafe_refs:
                 text = "name: CI\non: push\npermissions: {contents: write}\njobs: {}\n"
-            return {"type": "file", "encoding": "base64", "content": base64.b64encode(text.encode()).decode()}
+            return {"type": "file", "encoding": "base64",
+                    "content": base64.b64encode(text.encode()).decode()}
         if path == f"/repos/{FORK}/actions/workflows?per_page=100":
             workflows = ([{"path": ".github/workflows/build.yml",
                            "state": "active" if self.workflow_active else "disabled_manually"}]
                          if self.workflows_registered else [])
             return {"total_count": len(workflows), "workflows": workflows}
-        if path.startswith(f"/repos/{FORK}/pulls?"):
+        if path.startswith(f"/repos/{FORK}/actions/runs?head_sha="):
+            return {"total_count": len(self.runs), "workflow_runs": self.runs}
+        if path == f"/repos/{FORK}/pulls?state=all&per_page=100":
             return [self.pr] if self.existing else []
+        if path.startswith(f"/repos/{FORK}/pulls?state=open&"):
+            return self.open_pulls()
         if path == f"/repos/{FORK}/pulls/4":
             return self.pr
         raise AssertionError(path)
 
     def write(self, method, path, value):
+        self.calls.append((method, path))
         self.writes.append((method, path, value))
         if path.endswith("/actions/permissions"):
             was_enabled = self.actions_enabled
@@ -108,488 +136,568 @@ class FakeApi:
         return {}
 
     def mutate(self, method, path, value):
+        self.calls.append((method, path))
         self.writes.append((method, path, value))
         if method == "PATCH":
             self.pr["state"] = value["state"]
         return self.pr
 
 
-class TestDevelopmentPR(unittest.TestCase):
-    def test_controller_records_pr_intent_before_launch(self):
-        rec = contribution(phase="development", activity="fix_needed", revision=2,
-                           plan_evidence_id="plan-1", scope_paths=[".github/workflows/build.yml"])
-        rec["fork"] = {"repository_id": 9, "name": FORK, "head_ref": "riscv64-dev", "head_sha": SHA_B, "pr_number": None}
-        branch = recovery.plan(contribution_id=rec["contribution_id"], revision=2, kind="branch_update",
-                               policy_version="test", reason_ids=["result"],
-                               target={"repository": FORK, "repository_id": 9, "ref": "riscv64-dev",
-                                       "expected_head": SHA_A, "base_sha": SHA_A}, now=NOW)
-        branch = recovery.fold_receipt(branch, external_ids=None, detail="head verified", now=NOW)
-        tick = controller.tick(contributions={"c": rec}, operations={branch["operation_id"]: branch},
-                               consumed={}, projects={}, policy=policy(read_only=False),
-                               inputs=controller.Inputs(now=datetime.fromisoformat(NOW), pressure=capacity.Pressure(ok=True)))
-        self.assertEqual(len(tick.report["dev_pr_requests"]), 1)
-        op = next(value for kind, value in tick.staged if kind == "operations")
-        self.assertEqual(op["kind"], "dev_pr_create")
-        current = [value for kind, value in tick.staged if kind == "contributions"][-1]
-        self.assertEqual(current["active_operation_id"], op["operation_id"])
-        # The intent and its launch are one tick: the launch is the row.
-        [event] = [value for kind, value in tick.staged if kind == "events"]
-        self.assertEqual(event["kind"], "launch_development_pr")
+def open_pr(api, rec=None, head=SHA_B):
+    """``dev_pr.open_pr`` against ``api``, with the workflows of the fork
+    configured through the same fake."""
+    with patch("dev_pr.Api", side_effect=AssertionError("the API is given")), \
+            patch("dev_pr.provisioning.WriteApi", return_value=api):
+        return dev_pr.open_pr(rec or api.rec, head, "token", api=api)
 
-    def test_verified_receipt_records_pr_and_confirms_operation(self):
-        with tempfile.TemporaryDirectory() as td:
-            root = Path(td); rec, op = records(root); api = FakeApi(rec, op, existing=True)
-            snap = reconcile.Snapshot({"c": rec}, {op["operation_id"]: op}, {}, {}, {})
-            receipt = {"status": "published", "operation_id": op["operation_id"],
-                       "contribution_id": rec["contribution_id"], "revision": 2,
-                       "repository": FORK, "repository_id": 9, "pr_id": 77, "pr_number": 4,
-                       "head_sha": SHA_B, "base_ref": "main", "development_pr_run_id": 100}
-            result = reconcile.tick(api, snap, policy=policy(read_only=False),
-                                    now=datetime.fromisoformat(NOW), publications=[],
-                                    pressure=capacity.Pressure(ok=True), observe=False,
-                                    development_prs=[receipt])
-            current = [value for kind, value in result.staged if kind == "contributions"][-1]
-            self.assertEqual(current["fork"]["pr_number"], 4)
-            # The PR is open: CI is awaited on it.
-            self.assertEqual(engine.state_key(current), "development.waiting_ci")
-            self.assertEqual(current["revision"], 2)
-            self.assertTrue(any(kind == "operations" and value["status"] == "confirmed"
-                                for kind, value in result.staged))
-            event = [value for kind, value in result.staged if kind == "events"][0]
-            self.assertEqual((event["kind"], event["details"]["pr_number"]),
-                             ("confirm_development_pr", 4))
 
-    def test_create_and_read_back_exact_same_fork_pr(self):
-        with tempfile.TemporaryDirectory() as td:
-            root = Path(td); rec, op = records(root); api = FakeApi(rec, op)
-            with patch("dev_pr.Api", return_value=api), \
-                 patch("dev_pr.provisioning.WriteApi", return_value=api):
-                receipt = dev_pr.publish(root, op["operation_id"], "token", "99")
-            self.assertEqual((receipt["pr_number"], receipt["head_sha"]), (4, SHA_B))
-            pr_write = next(call for call in api.writes if call[0] == "POST")
-            self.assertEqual(pr_write[2]["head"], "riscv64-dev")
-            self.assertEqual(pr_write[2]["base"], "main")
+def bootstrap(api, rec=None):
+    with patch("dev_pr.Api", side_effect=AssertionError("the API is given")), \
+            patch("dev_pr.provisioning.WriteApi", return_value=api):
+        return dev_pr.bootstrap_ci(rec or api.rec, "token", api=api)
 
-    def test_new_registration_reopens_existing_marked_pr_once(self):
-        with tempfile.TemporaryDirectory() as td:
-            root = Path(td); rec, op = records(root); api = FakeApi(rec, op, existing=True)
-            api.workflows_registered = False; api.workflow_active = False
-            with patch("dev_pr.Api", return_value=api), \
-                 patch("dev_pr.provisioning.WriteApi", return_value=api):
-                receipt = dev_pr.publish(root, op["operation_id"], "token", "101")
-            self.assertEqual(receipt["pr_number"], 4)
-            self.assertEqual([call[2]["state"] for call in api.writes if call[0] == "PATCH"], ["closed", "open"])
 
-    def test_the_development_pr_names_no_wheel(self):
-        with tempfile.TemporaryDirectory() as td:
-            root = Path(td); rec, op = records(root); api = FakeApi(rec, op)
-            with patch("dev_pr.Api", return_value=api), \
-                 patch("dev_pr.provisioning.WriteApi", return_value=api):
-                dev_pr.publish(root, op["operation_id"], "token", "99")
-            pr_write = next(call for call in api.writes if call[0] == "POST")
-            self.assertEqual(pr_write[2]["title"], "CI: develop riscv64 support")
-            self.assertIn("## riscv64 development", pr_write[2]["body"])
-            self.assertNotIn("wheel", pr_write[2]["body"])
+def pr_writes(api):
+    """The writes to pull requests and refs (not the workflow settings)."""
+    return [(method, path) for method, path, _value in api.writes
+            if "/pulls" in path or "/git/" in path or "/issues/" in path]
+
+
+class TestMarkerAndBody(unittest.TestCase):
+    def test_the_marker_names_the_contribution_its_revision_and_the_head(self):
+        rec = published()
+        self.assertEqual(dev_pr.marker(rec, SHA_B), MARKER)
+        self.assertTrue(MARKER.startswith(dev_pr.marker_prefix(rec["contribution_id"])))
+        self.assertNotEqual(dev_pr.marker(rec, SHA_A), MARKER)
+        self.assertNotEqual(dev_pr.marker(dict(rec, revision=3), SHA_B), MARKER)
+        # The prefix of another contribution is never a prefix of this one.
+        self.assertNotIn(dev_pr.marker_prefix("example--proj/1"), MARKER)
 
     def test_the_development_pr_body_is_short_and_keeps_its_marker(self):
-        with tempfile.TemporaryDirectory() as td:
-            root = Path(td); rec, op = records(root)
-            text = dev_pr.body(dict(rec, plan_evidence_id="plan-1"), op)
+        text = dev_pr.body(published(), SHA_B)
         self.assertLess(len(text), 600)
+        self.assertIn("## riscv64 development", text)
         self.assertIn("This is not an upstream submission.", text)
         self.assertIn("- Tracking issue: [issue #12](https://github.com/", text)
         self.assertIn("- Verified plan: `plan-1`", text)
         self.assertIn("<details>\n<summary>Allowed paths</summary>", text)
-        self.assertTrue(text.endswith(op["proposed"]["marker"]))
+        self.assertNotIn("wheel", text)
+        self.assertTrue(text.endswith(MARKER))
+
+    def test_the_states_that_open_the_pr_are_the_rows_of_the_table(self):
+        rows = {state for state in lifecycle.LIFECYCLE
+                if any(e.verb == "open_development_pr" for e in lifecycle.state_edges(state))}
+        self.assertEqual(set(dev_pr.OPEN_STATES), rows)
+
+
+class TestOpenPR(unittest.TestCase):
+    def test_create_and_read_back_exact_same_fork_pr(self):
+        api = FakeApi(published())
+        result = open_pr(api)
+        self.assertEqual((result["pr_number"], result["head_sha"], result["pr_id"],
+                          result["repository"], result["repository_id"], result["base_ref"],
+                          result["adopted"]),
+                         (4, SHA_B, 77, FORK, 9, "main", False))
+        [(method, path, value)] = [w for w in api.writes if w[0] == "POST"]
+        self.assertEqual(path, f"/repos/{FORK}/pulls")
+        self.assertEqual((value["head"], value["base"], value["draft"],
+                          value["maintainer_can_modify"]),
+                         ("riscv64-dev", "main", False, False))
+        self.assertEqual(value["body"], dev_pr.body(api.rec, SHA_B))
+
+    def test_the_open_pull_requests_are_read_before_the_write_and_the_pr_after(self):
+        api = FakeApi(published())
+        open_pr(api)
+        order = [call for call in api.calls if "/pulls" in call[1]]
+        inventory = next(i for i, (_m, path) in enumerate(order)
+                         if path.startswith(f"/repos/{FORK}/pulls?state=open&"))
+        create = order.index(("POST", f"/repos/{FORK}/pulls"))
+        read_back = order.index(("GET", f"/repos/{FORK}/pulls/4"))
+        self.assertLess(inventory, create)
+        self.assertLess(create, read_back)
+        # The inventory is of the development branch of this fork into the base.
+        query = order[inventory][1]
+        self.assertIn("head=riseproject-upstreaming%3Ariscv64-dev", query)
+        self.assertIn("base=main", query)
+        # The fork identity and the branch head are read before any write.
+        first_write = next(i for i, (method, _p) in enumerate(api.calls) if method != "GET")
+        reads = [path for _m, path in api.calls[:first_write]]
+        self.assertIn(f"/repos/{FORK}", reads)
+        self.assertIn(f"/repos/{FORK}/branches/riscv64-dev", reads)
+
+    def test_the_development_pr_names_no_wheel(self):
+        api = FakeApi(published())
+        open_pr(api)
+        pr_write = next(call for call in api.writes if call[0] == "POST")
+        self.assertEqual(pr_write[2]["title"], "CI: develop riscv64 support")
+        self.assertIn("## riscv64 development", pr_write[2]["body"])
+        self.assertNotIn("wheel", pr_write[2]["body"])
+
+    def test_existing_marked_pr_is_adopted_without_a_write(self):
+        api = FakeApi(published(), existing=True)
+        result = open_pr(api)
+        self.assertEqual((result["pr_number"], result["adopted"]), (4, True))
+        self.assertEqual(api.writes, [])
+        # It is still read back.
+        self.assertIn(("GET", f"/repos/{FORK}/pulls/4"), api.calls)
 
     def test_a_retried_create_accepts_the_body_its_marker_wrote(self):
-        """A create started before a change of the body wording finds its
-        own marked PR on the retry and accepts that PR's body."""
-        with tempfile.TemporaryDirectory() as td:
-            root = Path(td); rec, op = records(root); api = FakeApi(rec, op, existing=True)
-            api.pr["body"] = "## riscv64 wheel development\n\n" + op["proposed"]["marker"]
-            with patch("dev_pr.Api", return_value=api), \
-                 patch("dev_pr.provisioning.WriteApi", return_value=api):
-                receipt = dev_pr.publish(root, op["operation_id"], "token", "100")
-            self.assertEqual(receipt["pr_number"], 4)
+        """A create whose answer was lost, made before a change of the body
+        wording, is found by its marker on the next pass and adopted with the
+        body it wrote."""
+        api = FakeApi(published(), existing=True)
+        api.pr["body"] = "## riscv64 wheel development\n\n" + MARKER
+        result = open_pr(api)
+        self.assertEqual((result["pr_number"], result["adopted"]), (4, True))
+        self.assertEqual(api.writes, [])
+
+    def test_a_pr_of_another_revision_or_head_is_adopted(self):
+        api = FakeApi(published(), existing=True)
+        api.pr["body"] = f"older wording\n<!-- upstreaming-development:example--proj/12:r1:{SHA_A} -->"
+        result = open_pr(api)
+        self.assertEqual((result["pr_number"], result["adopted"]), (4, True))
+        self.assertFalse([w for w in api.writes if w[0] == "POST"])
+
+    def test_anything_else_is_refused_and_nothing_is_created(self):
+        other = f"<!-- upstreaming-development:example--other/3:r2:{SHA_B} -->"
+        for body, second in (("a foreign pull request", None), (other, None), ("", None),
+                             (MARKER, MARKER.replace("r2", "r1")),
+                             (MARKER, "a foreign pull request")):
+            with self.subTest(body=body, second=second):
+                api = FakeApi(published(), existing=True)
+                api.pr["body"] = body
+                if second is not None:
+                    api.second = dict(api.pr, id=78, number=5, body=second)
+                with self.assertRaisesRegex(dev_pr.DevPRError, "ambiguous or unrelated"):
+                    open_pr(api)
+                self.assertEqual(pr_writes(api), [])
+
+    def test_a_malformed_inventory_is_refused(self):
+        for inventory in ({"message": "Not Found"}, "text"):
+            with self.subTest(inventory=inventory):
+                api = FakeApi(published())
+                api.inventory = inventory
+                with self.assertRaisesRegex(dev_pr.DevPRError, "inventory is malformed"):
+                    open_pr(api)
+                self.assertEqual(pr_writes(api), [])
+
+    def test_new_registration_reopens_existing_marked_pr_once(self):
+        api = FakeApi(published(), existing=True)
+        api.workflows_registered = False
+        api.workflow_active = False
+        result = open_pr(api)
+        self.assertEqual(result["pr_number"], 4)
+        self.assertEqual([call[2]["state"] for call in api.writes if call[0] == "PATCH"],
+                         ["closed", "open"])
+        self.assertFalse([w for w in api.writes if w[0] == "POST" and w[1].endswith("/pulls")])
+        # A PR created now saw the workflows: it is not reopened.
+        api = FakeApi(published())
+        api.workflows_registered = False
+        api.workflow_active = False
+        open_pr(api)
+        self.assertEqual([w for w in api.writes if w[0] == "PATCH"], [])
+
+    def test_another_repository_at_the_fork_name_is_refused_before_any_write(self):
+        for name, change in (("id", {"repository_id": 10}), ("parent", {"parent_id": 7})):
+            with self.subTest(changed=name):
+                api = FakeApi(published())
+                vars(api).update(change)
+                with self.assertRaisesRegex(dev_pr.DevPRError, "fork identity changed"):
+                    open_pr(api)
+                self.assertEqual(api.writes, [])
+
+    def test_a_branch_at_another_head_is_refused_before_any_write(self):
+        api = FakeApi(published())
+        api.branch_head = SHA_A
+        with self.assertRaisesRegex(dev_pr.DevPRError, "development branch head changed"):
+            open_pr(api)
+        self.assertEqual(api.writes, [])
+        # The head is the one the controller read, not the recorded one.
+        api = FakeApi(published())
+        with self.assertRaisesRegex(dev_pr.DevPRError, "development branch head changed"):
+            open_pr(api, head=SHA_A)
+        self.assertEqual(api.writes, [])
+
+    def test_a_missing_branch_without_an_old_pr_is_refused(self):
+        from collect import CollectError
+
+        api = FakeApi(published())
+        real = api.get
+
+        def get(path):
+            if path.endswith("/branches/riscv64-dev"):
+                raise CollectError(f"GET {path}: HTTP 404")
+            return real(path)
+
+        api.get = get
+        with self.assertRaisesRegex(dev_pr.DevPRError, "development branch head changed"):
+            open_pr(api)
+        self.assertEqual(api.writes, [])
+
+    def test_the_result_is_returned_only_on_a_matching_read_back(self):
+        mismatches = {
+            "closed": {"state": "closed"},
+            "another head": {"head": {"sha": SHA_A, "ref": "riscv64-dev", "repo": {"id": 9}}},
+            "another branch": {"head": {"sha": SHA_B, "ref": "riscv64", "repo": {"id": 9}}},
+            "another repository": {"head": {"sha": SHA_B, "ref": "riscv64-dev",
+                                            "repo": {"id": 10}}},
+            "another base": {"base": {"ref": "develop"}},
+            "no marker": {"body": "## riscv64 development"},
+            "the marker of another contribution": {
+                "body": f"<!-- upstreaming-development:example--other/3:r2:{SHA_B} -->"},
+        }
+        for name, change in mismatches.items():
+            with self.subTest(read_back=name):
+                api = FakeApi(published())
+                created = copy.deepcopy(api.pr)
+                api.pr.update(change)
+                # The create answers the PR as asked for; the read-back shows
+                # what GitHub holds.
+                api.mutate = lambda method, path, value, api=api, created=created: (
+                    api.writes.append((method, path, value)) or created)
+                with self.assertRaisesRegex(dev_pr.DevPRError, "readback mismatch"):
+                    open_pr(api)
+
+    def test_the_api_admits_only_the_writes_of_a_development_pr(self):
+        api = dev_pr.Api(token="t", opener=lambda *_a, **_k: self.fail("no request"))
+        api.comment_prs = {3}
+        refused = (
+            ("PUT", f"/repos/{FORK}/pulls/4/merge", {}),
+            ("DELETE", f"/repos/{FORK}", None),
+            ("PATCH", f"/repos/{FORK}", {"private": False}),
+            ("POST", f"/repos/{FORK}/git/refs", {"ref": "refs/heads/riscv64", "sha": SHA_A}),
+            ("POST", f"/repos/{FORK}/git/refs", {"ref": "refs/heads/riscv64-dev", "sha": "abc"}),
+            ("POST", f"/repos/{FORK}/git/refs",
+             {"ref": "refs/heads/riscv64-dev", "sha": SHA_A, "force": True}),
+            ("PATCH", f"/repos/{FORK}/git/refs/heads/riscv64-dev", {"sha": SHA_A, "force": True}),
+            ("DELETE", f"/repos/{FORK}/git/refs/heads/riscv64-dev", None),
+            ("DELETE", f"/repos/{FORK}/git/refs/heads/riscv64", None),
+            ("DELETE", f"/repos/{FORK}/git/refs/heads/main", None),
+            ("POST", f"/repos/{FORK}/issues/4/comments", {"body": "x"}),
+            ("POST", f"/repos/{FORK}/pulls/../../../other/repo/pulls", {}),
+            ("POST", "/user/repos", {}),
+        )
+        for method, path, value in refused:
+            with self.subTest(method=method, path=path), \
+                    self.assertRaisesRegex(dev_pr.DevPRError, "unsupported"):
+                api.mutate(method, path, value)
+
+
+class TestBootstrapCI(unittest.TestCase):
+    def test_a_silent_head_is_closed_and_reopened_and_read_back(self):
+        api = FakeApi(recorded(), existing=True)
+        result = bootstrap(api)
+        self.assertEqual((result["pr_number"], result["head_sha"], result["reopened"],
+                          result["repository"]), (4, SHA_B, True, FORK))
+        self.assertEqual(pr_writes(api), [("PATCH", f"/repos/{FORK}/pulls/4")] * 2)
+        self.assertEqual([w[2]["state"] for w in api.writes if w[0] == "PATCH"],
+                         ["closed", "open"])
+        # Read first, written, then read back.
+        paths = [path for _m, path in api.calls]
+        runs = next(i for i, path in enumerate(paths) if "/actions/runs?head_sha=" in path)
+        self.assertIn(f"head_sha={SHA_B}", paths[runs])
+        first_write = next(i for i, (method, _p) in enumerate(api.calls) if method != "GET")
+        self.assertLess(runs, first_write)
+        self.assertEqual(api.calls[-1], ("GET", f"/repos/{FORK}/pulls/4"))
+
+    def test_a_head_that_has_a_run_by_now_is_not_written(self):
+        api = FakeApi(recorded(), existing=True)
+        api.runs = [{"id": 9, "head_sha": SHA_B}]
+        result = bootstrap(api)
+        self.assertEqual((result["pr_number"], result["reopened"]), (4, False))
+        self.assertEqual(api.writes, [])
+        self.assertEqual(api.calls[-1], ("GET", f"/repos/{FORK}/pulls/4"))
+
+    def test_only_the_recorded_marked_pr_of_the_recorded_head(self):
+        other = f"<!-- upstreaming-development:example--other/3:r2:{SHA_B} -->"
+
+        def no_pr(api):
+            api.existing = False
+
+        def second(api):
+            api.second = dict(api.pr, id=78, number=5)
+
+        def another_number(api):
+            api.pr["number"] = 5
+
+        def unrelated(api):
+            api.pr["body"] = other
+
+        def unmarked(api):
+            api.pr["body"] = "a foreign pull request"
+
+        for change in (no_pr, second, another_number, unrelated, unmarked):
+            with self.subTest(case=change.__name__):
+                api = FakeApi(recorded(), existing=True)
+                change(api)
+                with self.assertRaisesRegex(dev_pr.DevPRError,
+                                            "missing, ambiguous or unrelated"):
+                    bootstrap(api)
+                self.assertEqual(api.writes, [])
+        api = FakeApi(recorded(), existing=True)
+        api.branch_head = SHA_A
+        with self.assertRaisesRegex(dev_pr.DevPRError, "development branch head changed"):
+            bootstrap(api)
+        self.assertEqual(api.writes, [])
+        for change in ({"repository_id": 10}, {"parent_id": 7}):
+            api = FakeApi(recorded(), existing=True)
+            vars(api).update(change)
+            with self.assertRaisesRegex(dev_pr.DevPRError, "fork identity changed"):
+                bootstrap(api)
             self.assertEqual(api.writes, [])
 
-    def test_existing_marked_pr_is_reused_without_duplicate(self):
-        with tempfile.TemporaryDirectory() as td:
-            root = Path(td); rec, op = records(root); api = FakeApi(rec, op, existing=True)
-            with patch("dev_pr.Api", return_value=api), \
-                 patch("dev_pr.provisioning.WriteApi", return_value=api):
-                receipt = dev_pr.publish(root, op["operation_id"], "token", "100")
-            self.assertEqual(receipt["pr_number"], 4)
-            self.assertEqual(api.writes, [])
+    def test_a_pr_that_does_not_read_back_open_at_the_head_is_a_failure(self):
+        api = FakeApi(recorded(), existing=True)
+        # The reopen is refused: the PR stays closed.
+        api.mutate = lambda method, path, value: (
+            api.writes.append((method, path, value)),
+            api.pr.update(state="closed"))[0]
+        with self.assertRaisesRegex(dev_pr.DevPRError, "readback mismatch"):
+            bootstrap(api)
 
 
-def published(**over):
-    """A record in `development.fix_needed` whose head on the branch is
-    published but has no recorded development PR, with the confirmed
-    publication operation."""
-    rec = contribution(phase="development", activity="fix_needed", revision=2,
-                       plan_evidence_id="plan-1", scope_paths=[".github/workflows/build.yml"])
-    rec["fork"] = {"repository_id": 9, "name": FORK, "head_ref": "riscv64-dev", "head_sha": SHA_B,
-                   "pr_number": None}
-    branch = recovery.plan(contribution_id=rec["contribution_id"], revision=2, kind="branch_update",
-                           policy_version="test", reason_ids=["result"],
-                           target={"repository": FORK, "repository_id": 9, "ref": "riscv64-dev",
-                                   "expected_head": SHA_A, "base_sha": SHA_A}, now=NOW)
-    branch = recovery.fold_receipt(branch, external_ids=None, detail="head verified", now=NOW)
-    rec.update(over)
-    return rec, {branch["operation_id"]: branch}
+# --------------------------------------------------------------------------
+# The rows of the development PR
 
 
-T0 = datetime.fromisoformat(NOW)
+def run(rec, outcome=None, minutes=0, **inputs):
+    """One controller tick that folds the outcome of the effects pass for
+    ``rec``: the result, the record, and the events it staged."""
+    from datetime import timedelta
 
-
-def run(rec, ops, minutes=0, runs=None, **inputs):
-    """One controller tick at ``minutes`` after ``NOW``: the report, the
-    record, the operations, and the event kinds it staged. ``runs`` is the
-    development PR run list (read and empty by default)."""
-    ops = dict(ops)
-    res = controller.tick(contributions={"c": rec}, operations=ops, consumed={}, projects={},
-                          policy=policy(read_only=False),
+    made = {} if outcome is None else {rec["contribution_id"]: outcome}
+    res = controller.tick(contributions={"c": copy.deepcopy(rec)}, consumed={}, projects={},
+                          policy=OPEN,
                           inputs=controller.Inputs(now=T0 + timedelta(minutes=minutes),
                                                    pressure=capacity.Pressure(ok=True),
-                                                   development_pr_runs={} if runs is None else runs,
-                                                   **inputs))
-    for kind, value in res.staged:
-        if kind == "operations":
-            ops[value["operation_id"]] = value
+                                                   effects=made, **inputs))
     current = ([value for kind, value in res.staged if kind == "contributions"] or [rec])[-1]
     events = [value for kind, value in res.staged if kind == "events"]
-    return res, current, ops, events
+    return res, current, events
 
 
-def receipt_for(rec, op, pr_number=4):
-    return {"status": "published", "operation_id": op["operation_id"],
-            "contribution_id": rec["contribution_id"], "revision": op["revision"],
-            "repository": FORK, "repository_id": 9, "pr_id": 77, "pr_number": pr_number,
-            "head_sha": op["target"]["expected_head"], "base_ref": "main",
-            "development_pr_run_id": 100}
+def confirmed(rec, api=None):
+    """The outcome of the effects pass that opened the PR of ``rec``."""
+    api = api or FakeApi(rec)
+
+    class Reader:
+        def get(self, path):
+            return api.get(path)
+
+    with patch("dev_pr.Api", return_value=api), \
+            patch("dev_pr.provisioning.WriteApi", return_value=api):
+        return effects.run_one(rec, effects.DEVELOPMENT_PR, reader=Reader(), evidence={},
+                               mint=lambda _permissions, _repositories: "token")
 
 
-class ReadbackApi:
-    """The readback of the reconciler: the open PR ``number`` with ``body``."""
-
-    def __init__(self, body, number=4):
-        self.pr = {"id": 77, "number": number, "state": "open", "body": body,
-                   "html_url": f"https://github.com/{FORK}/pull/{number}",
-                   "head": {"sha": SHA_B, "ref": "riscv64-dev", "repo": {"id": 9}},
-                   "base": {"ref": "main"}}
-
-    def get(self, path):
-        if path == f"/repos/{FORK}/pulls/{self.pr['number']}":
-            return self.pr
-        raise AssertionError(path)
+def failed(rec):
+    return {"effect": effects.DEVELOPMENT_PR, "status": effects.FAILED,
+            "contribution_id": rec["contribution_id"], "revision": rec["revision"],
+            "state": engine.state_key(rec), "reason": "DevPRError: development PR API HTTP 502"}
 
 
-def fold(rec, ops, receipt, body):
-    snap = reconcile.Snapshot({"c": rec}, dict(ops), {}, {}, {})
-    return reconcile.tick(ReadbackApi(body, receipt["pr_number"]), snap,
-                          policy=policy(read_only=False), now=T0, publications=[],
-                          pressure=capacity.Pressure(ok=True), observe=False,
-                          development_prs=[receipt])
+def exhausted(rec=None):
+    """Failed calls until `github_calls` is spent: the record in the human
+    wait."""
+    rec = rec or published()
+    for _ in range(lifecycle.budget_limit("github_calls", OPEN)):
+        _res, rec, events = run(rec, failed(rec))
+    return rec, events
 
 
 class TestDevelopmentPRRows(unittest.TestCase):
-    """The development PR operation is taken through the rows of the state
-    the published head is in."""
+    """The development PR is opened through the rows of the state the
+    published head is in."""
 
-    def exhaust(self):
-        rec, ops = published()
-        res, rec, ops, events = run(rec, ops)
-        self.assertEqual(events[0]["kind"], "launch_development_pr")
-        for n, minutes in ((2, 6), (3, 12)):
-            res, rec, ops, events = run(rec, ops, minutes)
-            self.assertEqual([e["kind"] for e in events], ["launch_development_pr"])
-            self.assertEqual(res.report["dev_pr_requests"][0]["attempt"], n)
-        res, rec, ops, events = run(rec, ops, 18)
-        return res, rec, ops, events
-
-    def test_the_intent_and_its_launch_are_one_row(self):
-        rec, ops = published()
-        res, current, ops, events = run(rec, ops)
-        [event] = events
-        self.assertEqual((event["kind"], event["details"]["attempt"]),
-                         ("launch_development_pr", 1))
-        self.assertEqual(res.report["dev_pr_requests"][0]["attempt"], 1)
-        op = ops[current["active_operation_id"]]
-        self.assertEqual((op["kind"], op["status"], recovery.launch_attempts(op)),
-                         ("dev_pr_create", "planned", 1))
-        # No task is requested while the PR of the head is being opened.
-        self.assertEqual(engine.state_key(current), "development.fix_needed")
+    def test_the_pass_opens_the_pr_and_the_tick_records_it(self):
+        rec = published()
+        outcome = confirmed(rec)
+        self.assertEqual((outcome["status"], outcome["pr_number"], outcome["head"],
+                          outcome["adopted"]), (effects.CONFIRMED, 4, SHA_B, False))
+        res, current, events = run(rec, outcome)
+        self.assertEqual(events[0]["kind"], "open_development_pr")
+        self.assertEqual((events[0]["details"]["pr_number"], events[0]["details"]["head"]),
+                         (4, SHA_B))
+        # The PR is open: CI is awaited on it, at the same revision.
+        self.assertEqual((engine.state_key(current), current["fork"]["pr_number"],
+                          current["revision"]), ("development.waiting_ci", 4, 2))
+        # No task is requested by the tick that records the PR.
         self.assertEqual(res.requested_effects, [])
-        out = take(rec, "launch_development_pr", policy=policy(), now=NOW,
-                                      facts={"development_pr_operation_planned"},
-                                      counts={"operation_launch": 0})
-        self.assertEqual(out.charged, ("operation_launch",))
 
-    def test_a_relaunch_waits_the_interval_and_nothing_launches_while_paused(self):
-        rec, ops = published()
-        _res, rec, ops, _events = run(rec, ops)
-        res, same, _ops, events = run(rec, ops, 2)
-        self.assertEqual((events, res.report["dev_pr_requests"]), ([], []))
-        res, _rec, _ops, events = run(rec, ops, 6)
-        self.assertEqual([e["kind"] for e in events], ["launch_development_pr"])
-        # A paused contribution launches nothing: its planned operation,
-        # launched before the pause, is held while its run may still be
-        # going (its receipt would complete), then closed and released
-        # without a row.
-        paused = dict(rec, paused=True)
-        res, current, closed, events = run(paused, ops, 12)
-        self.assertEqual((events, res.report["dev_pr_requests"]), ([], []))
-        self.assertEqual(current["active_operation_id"], rec["active_operation_id"])
-        self.assertEqual(closed[rec["active_operation_id"]]["status"], "planned")
-        self.assertIn(rec["active_operation_id"],
-                      [d.get("operation") for d in res.report["deferred"]])
-        # The hold is shown beside the open operation the report lists.
-        [listed] = [o for o in res.report["operations"] if o["id"] == rec["active_operation_id"]]
-        self.assertEqual(listed["held"], controller.PAUSED_HOLD)
-        res, current, closed, events = run(paused, ops, controller.DEV_PR_RUN_SECONDS // 60 + 1)
-        self.assertEqual((events, res.report["dev_pr_requests"]), ([], []))
-        self.assertIsNone(current["active_operation_id"])
-        self.assertEqual(closed[rec["active_operation_id"]]["status"], "failed")
-        self.assertEqual(res.report["development_pr_closures"][0]["closed"],
-                         "the contribution is paused")
-        # A fresh paused record plans nothing.
-        fresh, fresh_ops = published(paused=True)
-        res, current, _ops, events = run(fresh, fresh_ops)
-        self.assertEqual((events, res.report["dev_pr_requests"], current["active_operation_id"]),
-                         ([], [], None))
+    def test_a_pr_left_by_a_lost_answer_is_adopted_by_the_next_pass(self):
+        rec = published()
+        api = FakeApi(rec, existing=True)
+        outcome = confirmed(rec, api)
+        self.assertEqual((outcome["status"], outcome["adopted"]), (effects.CONFIRMED, True))
+        self.assertEqual(api.writes, [])
+        _res, current, events = run(rec, outcome)
+        self.assertEqual((events[0]["kind"], events[0]["details"]["adopted"],
+                          current["fork"]["pr_number"]), ("open_development_pr", True, 4))
 
-    def test_spent_launches_wait_for_a_human_with_the_operation_closed(self):
-        res, rec, ops, events = self.exhaust()
+    def test_a_pr_that_does_not_belong_to_the_contribution_takes_no_row(self):
+        rec = published()
+        api = FakeApi(rec, existing=True)
+        api.pr["body"] = "a foreign pull request"
+        outcome = confirmed(rec, api)
+        self.assertEqual(outcome["status"], effects.FAILED)
+        self.assertIn("ambiguous or unrelated", outcome["reason"])
+        _res, current, events = run(rec, outcome)
+        self.assertEqual(events, [])
+        self.assertEqual((current["fork"]["pr_number"], current["budget"]["github_calls"],
+                          engine.state_key(current)), (None, 1, "development.fix_needed"))
+
+    def test_nothing_is_opened_or_folded_while_paused(self):
+        paused = published(paused=True, paused_at=NOW, paused_by="human", paused_reason="x")
+        self.assertIsNone(effects.due(paused, OPEN, T0))
+        res, current, events = run(paused, dict(failed(paused)))
+        self.assertEqual((events, current), ([], paused))
+        self.assertFalse(res.report["effects"][0]["folded"])
+
+    def test_spent_calls_wait_for_a_human(self):
+        rec, events = exhausted()
         self.assertEqual([e["kind"] for e in events], ["exhaust_development_pr_launches"])
         self.assertEqual(engine.state_key(rec), "development.waiting_human")
-        self.assertEqual((rec["pending_human_action"]["kind"], rec["pending_human_action"]["counter"]),
-                         (lifecycle.DEVELOPMENT_PR_NOT_OPENED, "operation_launch"))
-        self.assertIsNone(rec["active_operation_id"])
-        [op] = [o for o in ops.values() if o["kind"] == "dev_pr_create"]
-        self.assertEqual(op["status"], "failed")
-        self.assertEqual(events[0]["details"]["launches"], 3)
-        # The wait is quiescent: park applies (refresh needs a recorded PR,
-        # see the CI bootstrap below).
+        self.assertEqual((rec["pending_human_action"]["kind"],
+                          rec["pending_human_action"]["counter"]),
+                         (lifecycle.DEVELOPMENT_PR_NOT_OPENED, "github_calls"))
+        self.assertEqual(events[0]["details"]["github_calls"],
+                         lifecycle.budget_limit("github_calls", OPEN))
+        self.assertIsNone(rec["fork"]["pr_number"])
+        # Nothing is opened from the wait.
+        self.assertIsNone(effects.due(rec, OPEN, T0))
+        # The wait can be parked.
         out = apply_command(rec, commands.parse(
-            f"/upstreaming park revision={rec['revision']} reason=stuck"), operations=ops)
+            f"/upstreaming park revision={rec['revision']} reason=stuck"), policy_=OPEN)
         self.assertTrue(out.accepted, out.reason)
-        # The reminder names the operation from trusted values only.
-        details = controller.reminder_details(rec, ops)
-        self.assertEqual((details["operation"], details["launches"]), (op["operation_id"], 3))
+        # The reminder repeats the pending action from trusted values only.
+        details = controller.reminder_details(rec, None, OPEN)
+        self.assertEqual(details, {"pending_human_action": lifecycle.DEVELOPMENT_PR_NOT_OPENED,
+                                   "requested_at": rec["pending_human_action"]["requested_at"],
+                                   "previous_reminder_at": None})
 
-    def test_the_resume_returns_to_the_state_that_opens_it_and_plans_a_new_operation(self):
-        _res, rec, ops, _events = self.exhaust()
-        [old] = [o for o in ops.values() if o["kind"] == "dev_pr_create"]
+    def test_the_resume_returns_to_the_state_that_opens_it_and_starts_the_count_again(self):
+        rec, _events = exhausted()
         out = apply_command(rec, commands.parse(
-            f"/upstreaming resume revision={rec['revision']} reason=fixed"), operations=ops)
+            f"/upstreaming resume revision={rec['revision']} reason=fixed"), policy_=OPEN)
         self.assertTrue(out.accepted, out.reason)
         self.assertEqual(out.event["kind"], "resume_development")
         self.assertEqual(engine.state_key(out.record), "development.fix_needed")
         self.assertEqual(out.record["revision"], rec["revision"] + 1)
-        self.assertEqual(out.restarted["counter"], "operation_launch")
-        res, current, ops2, events = run(out.record, ops, 30)
-        self.assertEqual([e["kind"] for e in events], ["launch_development_pr"])
-        new = ops2[current["active_operation_id"]]
-        self.assertNotEqual(new["operation_id"], old["operation_id"])
-        self.assertEqual((new["kind"], recovery.launch_attempts(new)), ("dev_pr_create", 1))
+        self.assertEqual(out.restarted["counter"], "github_calls")
+        self.assertEqual(out.record["budget"].get("github_calls", 0), 0)
+        # The next pass opens the PR again, and adopts one an unclear call
+        # left.
+        self.assertEqual(effects.due(out.record, OPEN, T0), effects.DEVELOPMENT_PR)
+        api = FakeApi(out.record, existing=True)
+        outcome = confirmed(out.record, api)
+        self.assertEqual((outcome["adopted"], api.writes), (True, []))
+        _res, current, events = run(out.record, outcome, 30)
+        self.assertEqual(events[0]["kind"], "open_development_pr")
+        self.assertEqual(current["fork"]["pr_number"], 4)
 
     def test_each_resume_applies_to_its_own_pending_action(self):
-        _res, rec, ops, _events = self.exhaust()
+        rec, _events = exhausted()
         # No PR is open: the CI wait cannot be resumed, the development is.
-        self.assertIsNotNone(refusal(rec, "resume_ci", policy=policy(), now=NOW))
+        self.assertIsNotNone(refusal(rec, "resume_ci", policy=OPEN, now=NOW))
         for kind in ("ci_interrupted", "development_pr_mismatch"):
             with self.subTest(kind=kind):
                 other = dict(rec, pending_human_action=dict(rec["pending_human_action"],
                                                             kind=kind, counter=None))
-                self.assertIsNotNone(refusal(other, "resume_ci",
-                                                    policy=policy(), now=NOW))
+                self.assertIsNotNone(refusal(other, "resume_ci", policy=OPEN, now=NOW))
 
-    def test_a_verified_receipt_confirms_also_while_paused(self):
-        for paused in (False, True):
-            with self.subTest(paused=paused):
-                rec, ops = published()
-                _res, rec, ops, _events = run(rec, ops)
-                op = ops[rec["active_operation_id"]]
-                held = dict(rec, paused=paused)
-                out = fold(held, ops, receipt_for(rec, op), dev_pr_body(rec, op))
-                # The first write is the row; the controller of the same tick
-                # then plans the CI bootstrap unless the record is paused.
-                current = [v for k, v in out.staged if k == "contributions"][-1]
-                self.assertEqual((current["fork"]["pr_number"], current["revision"]),
-                                 (4, rec["revision"]))
-                staged = {v["operation_id"]: v for k, v in out.staged if k == "operations"}
-                self.assertEqual(
-                    None if paused else staged[current["active_operation_id"]]["kind"],
-                    current["active_operation_id"] if paused else "dev_pr_update")
-                events = [v["kind"] for k, v in out.staged if k == "events"]
-                self.assertEqual(events, ["confirm_development_pr"]
-                                 + ([] if paused else ["launch_development_pr"]))
-                confirmed = [v for k, v in out.staged if k == "operations"][0]
-                self.assertEqual((confirmed["operation_id"], confirmed["status"]),
-                                 (op["operation_id"], "confirmed"))
-
-    def test_a_receipt_in_a_state_without_its_row_closes_and_keeps_the_state(self):
-        rec, ops = published()
-        _res, rec, ops, _events = run(rec, ops)
-        op = ops[rec["active_operation_id"]]
-        moved = dict(rec, activity="waiting_human", pending_human_action={
-            "kind": "task_failed", "requested_at": NOW, "reminded_at": None,
-            "escalated_at": None, "counter": None})
-        out = fold(moved, ops, receipt_for(rec, op), dev_pr_body(rec, op))
-        current = [v for k, v in out.staged if k == "contributions"][-1]
-        self.assertEqual((engine.state_key(current), current["fork"]["pr_number"],
-                          current["active_operation_id"]),
-                         ("development.waiting_human", None, None))
-        self.assertEqual([v["kind"] for k, v in out.staged if k == "events"], [])
-        self.assertNotIn("confirm_development_pr",
-                         [v["kind"] for k, v in out.staged if k == "events"])
-        self.assertEqual([v["status"] for k, v in out.staged if k == "operations"][0],
-                         "confirmed")
-
-    def test_the_readback_accepts_this_contributions_marker_only(self):
-        rec, ops = published()
-        _res, rec, ops, _events = run(rec, ops)
-        op = ops[rec["active_operation_id"]]
-        older = f"x\n<!-- upstreaming-development:{rec['contribution_id']}:r1:{SHA_A} -->"
-        out = fold(rec, ops, receipt_for(rec, op), older)
-        self.assertEqual(out.report["development_prs"][0]["status"], "confirmed")
-        other = "x\n<!-- upstreaming-development:example--other/3:r2:" + SHA_B + " -->"
-        out = fold(rec, ops, receipt_for(rec, op), other)
-        self.assertEqual(out.report["development_prs"][0]["status"], "PR readback mismatch")
-        # The CI bootstrap no longer accepts another contribution's marker.
-        boot = dict(op, kind="dev_pr_update")
-        out = fold(rec, {**ops, op["operation_id"]: boot}, receipt_for(rec, boot), other)
-        self.assertEqual(out.report["development_prs"][0]["status"], "PR readback mismatch")
-
-    def test_an_operation_that_no_longer_matches_is_closed_without_a_row(self):
-        rec, ops = published()
-        _res, rec, ops, _events = run(rec, ops)
-        oid = rec["active_operation_id"]
+    def test_an_outcome_for_a_record_that_changed_is_not_folded(self):
+        rec = published()
+        outcome = confirmed(rec)
         changes = {
-            "head": dict(rec, revision=3, fork=dict(rec["fork"], head_sha=SHA_A)),
-            "pause": dict(rec, paused=True),
-            "pr": dict(rec, fork=dict(rec["fork"], pr_number=7)),
+            "revision": dict(rec, revision=3),
+            "state": dict(rec, activity="waiting_human", pending_human_action={
+                "kind": "task_failed", "requested_at": NOW, "reminded_at": None,
+                "escalated_at": None, "counter": None}),
+            "pause": dict(rec, paused=True, paused_at=NOW, paused_by="human",
+                          paused_reason="x"),
         }
         for why, changed in changes.items():
             with self.subTest(change=why):
-                # A pause holds a launched operation for its run first.
-                minutes = 1 + (controller.DEV_PR_RUN_SECONDS // 60 if why == "pause" else 0)
-                res, current, closed, _events = run(changed, ops, minutes)
-                self.assertEqual(closed[oid]["status"], "failed")
-                self.assertNotEqual(current.get("active_operation_id"), oid)
-                self.assertEqual(res.report["development_pr_closures"][0]["operation_id"], oid)
-        # A task is due again once the operation is released and the PR is
-        # recorded.
-        _res, current, _ops, _events = run(changes["pr"], ops, 1)
-        self.assertIsNone(current["active_operation_id"])
-        self.assertIn(controller._actionable(current), ("development_patch", "development_repair"))
+                res, current, events = run(changed, outcome)
+                self.assertNotIn("open_development_pr", [e["kind"] for e in events])
+                self.assertIsNone(current["fork"]["pr_number"])
+                self.assertFalse(res.report["effects"][0]["folded"])
 
-    def test_a_run_in_flight_holds_the_relaunch_and_the_exhaustion(self):
-        rec, ops = published()
-        _res, rec, ops, _events = run(rec, ops)
-        oid = rec["active_operation_id"]
-        for minutes in (6, 12):
-            _res, rec, ops, _events = run(rec, ops, minutes)
-        for runs in ({oid: 55}, None):
-            with self.subTest(runs=runs):
-                res, held, _ops, events = controller_tick_with_runs(rec, ops, 20, runs)
-                self.assertEqual((events, res.report["dev_pr_requests"]), ([], []))
-                self.assertEqual(engine.state_key(held), "development.fix_needed")
-                # After `DEV_PR_RUN_SECONDS` the hold ends: the wait.
-                res, done, _ops, events = controller_tick_with_runs(
-                    rec, ops, 12 + controller.DEV_PR_RUN_SECONDS // 60, runs)
-                self.assertEqual([e["kind"] for e in events], ["exhaust_development_pr_launches"])
-
-    def test_the_ci_bootstrap_goes_through_the_same_rows(self):
-        rec, ops = published()
-        _res, rec, ops, _events = run(rec, ops)
-        op = ops[rec["active_operation_id"]]
-        out = fold(rec, ops, receipt_for(rec, op), dev_pr_body(rec, op))
-        self.assertEqual([v["kind"] for k, v in out.staged if k == "events"],
-                         ["confirm_development_pr", "launch_development_pr"])
-        rec = [v for k, v in out.staged if k == "contributions"][-1]
-        ops = {**ops, **{v["operation_id"]: v for k, v in out.staged if k == "operations"}}
-        boot = ops[rec["active_operation_id"]]
-        self.assertEqual(boot["kind"], "dev_pr_update")
-        for minutes in (7, 13):
-            _res, rec, ops, _events = run(rec, ops, minutes)
-        res, rec, ops, events = run(rec, ops, 19)
-        self.assertEqual([e["kind"] for e in events], ["exhaust_development_pr_launches"])
-        self.assertEqual(ops[boot["operation_id"]]["status"], "failed")
-        refreshed = apply_command(rec, commands.parse(
-            f"/upstreaming refresh revision={rec['revision']} reason=again"), operations=ops)
-        self.assertTrue(refreshed.accepted, refreshed.reason)
-        resumed = apply_command(rec, commands.parse(
-            f"/upstreaming resume revision={rec['revision']} reason=fixed"), operations=ops)
-        self.assertTrue(resumed.accepted, resumed.reason)
-        res, rec, ops, events = run(resumed.record, ops, 25)
-        again = ops[rec["active_operation_id"]]
-        self.assertEqual(again["kind"], "dev_pr_update")
-        self.assertNotEqual(again["operation_id"], boot["operation_id"])
-        self.assertIn("replan:1", again["reason_ids"])
+    def test_a_task_is_due_once_the_pr_is_recorded(self):
+        rec = published()
+        res, _current, _events = run(rec)
+        self.assertEqual(res.requested_effects, [])
+        self.assertIn("the development PR of", res.report["deferred"][0]["why"])
+        with_pr = published()
+        with_pr["fork"]["pr_number"] = 7
+        self.assertIn(controller._actionable(with_pr), ("development_patch",
+                                                        "development_repair"))
+        res, _current, events = run(with_pr)
+        self.assertEqual(len(res.requested_effects), 1)
 
     def test_no_code_path_records_the_pr_beside_a_row(self):
         self.assertNotIn("development_pr_recorded", engine.BESIDE_ROW)
         setters = {e.verb for e in lifecycle.table_edges()
                    if any(s.split("=")[0] in ("fork", "fork.pr_number")
                           for s in e.transition.effects.sets)}
-        self.assertEqual(setters, {"confirm_development_pr", "provision_fork"})
+        self.assertEqual(setters, {"open_development_pr", "provision_fork"})
 
 
-def controller_tick_with_runs(rec, ops, minutes, runs):
-    """``run`` with the run list exactly as given (``None``: not read)."""
-    ops = dict(ops)
-    res = controller.tick(contributions={"c": rec}, operations=ops, consumed={}, projects={},
-                          policy=policy(read_only=False),
-                          inputs=controller.Inputs(now=T0 + timedelta(minutes=minutes),
-                                                   pressure=capacity.Pressure(ok=True),
-                                                   development_pr_runs=runs))
-    current = ([value for kind, value in res.staged if kind == "contributions"] or [rec])[-1]
-    events = [value for kind, value in res.staged if kind == "events"]
-    return res, current, ops, events
+class TestBootstrapThroughThePass(unittest.TestCase):
+    """CI on a recorded PR whose head is silent is started once per head,
+    recorded beside the table."""
+
+    def silent(self):
+        from datetime import timedelta
+        return recorded(updated_at=(T0 - timedelta(
+            minutes=effects.CI_BOOTSTRAP_MINUTES)).isoformat())
+
+    def bootstrapped(self, rec, api):
+        class Reader:
+            def get(self, path):
+                return api.get(path)
+
+        with patch("dev_pr.Api", return_value=api), \
+                patch("dev_pr.provisioning.WriteApi", return_value=api):
+            return effects.run_one(rec, effects.CI_BOOTSTRAP, reader=Reader(), evidence={},
+                                   mint=lambda _permissions, _repositories: "token")
+
+    def test_the_pr_is_reopened_and_the_head_recorded_once(self):
+        rec = self.silent()
+        self.assertEqual(effects.due(rec, OPEN, T0), effects.CI_BOOTSTRAP)
+        api = FakeApi(rec, existing=True)
+        outcome = self.bootstrapped(rec, api)
+        self.assertEqual((outcome["status"], outcome["head"], outcome["reopened"]),
+                         (effects.CONFIRMED, SHA_B, True))
+        self.assertEqual([w[2]["state"] for w in api.writes if w[0] == "PATCH"],
+                         ["closed", "open"])
+        res, current, events = run(rec, outcome)
+        self.assertEqual(events, [])
+        self.assertEqual((current["ci_bootstrap_head"], engine.state_key(current),
+                          current["fork"]["pr_number"]), (SHA_B, "development.waiting_ci", 4))
+        # Never again for the head.
+        from datetime import timedelta
+        self.assertIsNone(effects.due(current, OPEN, T0 + timedelta(hours=10)))
+
+    def test_a_head_with_a_run_is_left_alone(self):
+        rec = self.silent()
+        api = FakeApi(rec, existing=True)
+        api.runs = [{"id": 9, "head_sha": SHA_B}]
+        self.assertIsNone(self.bootstrapped(rec, api))
+        self.assertEqual(api.writes, [])
+
+    def test_another_contributions_pr_is_never_reopened(self):
+        rec = self.silent()
+        api = FakeApi(rec, existing=True)
+        api.pr["body"] = f"x\n<!-- upstreaming-development:example--other/3:r2:{SHA_B} -->"
+        outcome = self.bootstrapped(rec, api)
+        self.assertEqual(outcome["status"], effects.FAILED)
+        self.assertEqual(api.writes, [])
+        # A PR of an older revision or head of this contribution is its PR.
+        api = FakeApi(rec, existing=True)
+        api.pr["body"] = f"x\n<!-- upstreaming-development:{rec['contribution_id']}:r1:{SHA_A} -->"
+        self.assertEqual(self.bootstrapped(rec, api)["status"], effects.CONFIRMED)
 
 
-def dev_pr_body(rec, op):
-    return dev_pr.body(dict(rec, plan_evidence_id="plan-1"), op)
-
-
-class TestDevelopmentPRAdoption(unittest.TestCase):
-    """A create adopts a PR this contribution's marker names, of any revision
-    or head, and still refuses anything else."""
-
-    def publish(self, body=None, second=None):
-        with tempfile.TemporaryDirectory() as td:
-            root = Path(td); rec, op = records(root); api = FakeApi(rec, op, existing=True)
-            if body is not None:
-                api.pr["body"] = body
-            if second is not None:
-                extra = dict(api.pr, id=78, number=5, body=second)
-                api.get = (lambda orig: lambda path: [api.pr, extra]
-                           if path.startswith(f"/repos/{FORK}/pulls?") else orig(path))(api.get)
-            with patch("dev_pr.Api", return_value=api), \
-                 patch("dev_pr.provisioning.WriteApi", return_value=api):
-                return dev_pr.publish(root, op["operation_id"], "token", "100"), api
-
-    def test_a_pr_of_another_revision_or_head_is_adopted(self):
-        body = f"older wording\n<!-- upstreaming-development:example--proj/12:r1:{SHA_A} -->"
-        receipt, api = self.publish(body)
-        self.assertEqual(receipt["pr_number"], 4)
-        self.assertFalse([w for w in api.writes if w[0] == "POST"])
-
-    def test_anything_else_is_refused(self):
-        other = f"<!-- upstreaming-development:example--other/3:r2:{SHA_B} -->"
-        for body, second in (("a foreign pull request", None), (other, None),
-                             (MARKER, MARKER.replace("r2", "r1"))):
-            with self.subTest(body=body, second=second):
-                with self.assertRaises(dev_pr.DevPRError):
-                    self.publish(body, second)
-
-    def test_the_request_is_only_loaded_in_a_state_whose_rows_launch_it(self):
-        with tempfile.TemporaryDirectory() as td:
-            root = Path(td); rec, op = records(root)
-            moved = dict(rec, activity="waiting_human")
-            (root / ".state/contributions/example--proj--12.json").write_text(json.dumps(moved))
-            with self.assertRaises(dev_pr.DevPRError):
-                dev_pr.load_request(root, op["operation_id"])
+if __name__ == "__main__":
+    unittest.main()

@@ -490,7 +490,7 @@ class TestCloseConfirmedFromPyPI(unittest.TestCase):
         publication = result(record, copy.deepcopy(DECISIONS["close"]))
 
         def tick(reader):
-            snapshot = reconcile.Snapshot({"c": copy.deepcopy(record)}, {}, {}, {}, {})
+            snapshot = reconcile.Snapshot({"c": copy.deepcopy(record)}, {}, {}, {})
             return reconcile.tick(None, snapshot, policy=POLICY,
                                   now=datetime.fromisoformat("2026-11-23T10:00:00+00:00"),
                                   publications=[copy.deepcopy(publication)],
@@ -535,7 +535,7 @@ class TestOverrideEndToEnd(unittest.TestCase):
 
     def tick(self, record, publications=(), comments=(), now="2026-11-23T10:00:00+00:00",
              api=None, provision=None):
-        snapshot = reconcile.Snapshot({"c": copy.deepcopy(record)}, {}, {}, {}, {})
+        snapshot = reconcile.Snapshot({"c": copy.deepcopy(record)}, {}, {}, {})
         out = reconcile.tick(api, snapshot, policy=POLICY, now=datetime.fromisoformat(now),
                              publications=list(publications), comments=list(comments),
                              pressure=capacity.Pressure(ok=True), observe=False,
@@ -606,11 +606,9 @@ class TestOverrideEndToEnd(unittest.TestCase):
                          ("optimized_backend", ["src/*", "setup.py"], None))
         self.assertEqual(admitted["fork"], FRESH_FORK)
         self.assertNotIn("provision_requests", out.report)
-        self.assertFalse([r for kind, r in out.staged if kind == "operations"])
         # A patch task on the recorded fork is due at once.
         self.assertEqual(engine.state_key(final), "development.agent_running")
-        self.assertEqual((final["fork"]["name"], final["active_operation_id"]),
-                         ("riseproject-upstreaming/proj", None))
+        self.assertEqual(final["fork"]["name"], "riseproject-upstreaming/proj")
         effect = out.report["requested_effects"][0]
         self.assertEqual((effect["task"], effect["expected_head"]),
                          ("development_patch", SHA_C))

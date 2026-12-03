@@ -72,7 +72,7 @@ class TestTheHandEditedRecord(unittest.TestCase):
         self.assertEqual((world.kinds(out), world.record), ([], before))
         [entry] = out.report["observation"]
         self.assertEqual((entry["ref"], entry["observed_head"]), ("riscv64-dev", HEAD))
-        for key in ("requested_effects", "handoff_requests", "dev_pr_requests"):
+        for key in ("requested_effects", "effects"):
             self.assertEqual(out.report[key], [], key)
 
     def test_the_review_reads_of_the_gate_read_pr_2(self):

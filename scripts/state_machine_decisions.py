@@ -14,7 +14,7 @@ Every item names the table states and verbs it concerns. ``edges`` are table
 rows (``(from_node, verb)``) drawn solid, ``highlighted`` are the rows the item
 is about (drawn thick), and ``candidates`` are edges an option of an open item
 would add (drawn dashed). A node written ``state+flag`` is ``state`` with that
-flag set. ``operations`` draws the operation table instead. The page is
+flag set. The page is
 rendered by ``scripts/generate_state_machine_doc.py``.
 """
 
@@ -41,7 +41,6 @@ class Item:
     highlighted: tuple[tuple[str, str], ...] = ()
     options: tuple[tuple[str, str], ...] = ()
     candidates: tuple[Candidate, ...] = ()
-    operations: bool = False
 
 
 # The rules the settled decisions follow.
@@ -71,14 +70,14 @@ DECISIONS: tuple[Item, ...] = (
         "after the pause is not folded, and a head its worker run pushed is recorded by head "
         "observation. `resume_pause` bumps the "
         "revision, so a Result that lands during the pause no longer matches and takes "
-        "`record_late_effect`. While paused, observations and receipts still converge, but "
+        "`record_late_effect`. While paused, observations still converge, but "
         "no new outward work starts and no observation moves the record to its next state: an "
         "observation that keeps the state and the revision (an explanation, a review comment "
         "fence) is folded and saved, and an observation that would move the record to another "
         "state (but one that ends it), bump the revision, or charge a budget is read again "
-        "after the resume. The receipt of an operation launched before the pause is the "
-        "owner's intended exception: it completes its transition even when that moves the "
-        "state or bumps the revision (see \"A pause holds back what would move the record\"). "
+        "after the resume. The controller makes no remote effect for a paused contribution, "
+        "and the first pass after the resume reads what exists before it writes (see \"A "
+        "pause holds back what would move the record\"). "
         "The final check before a fork write reads `paused`.",
         ("development.agent_running", "development.fix_needed+paused", "development.fix_needed",
          "development.waiting_ci", "development.waiting_ci+paused"),
@@ -91,15 +90,18 @@ DECISIONS: tuple[Item, ...] = (
                      ("development.waiting_ci+paused", "resume_pause")),
     ),
     Item(
-        "Park quiescence and the generation fence",
-        "How `restart_generation` knows the ended generation is quiescent, and how a late Result "
-        "of that generation is kept out of the new one.",
+        "The generation fence after a park",
+        "Whether `restart_generation` waits for work of the ended generation, and how a late "
+        "Result of that generation is kept out of the new one.",
         "The generation is part of the task identity. A Result of another generation is never "
         "folded and the final check before a fork write refuses it; it takes "
         "`record_late_effect`. The task is cleared at park and at abandon, so a worker run "
         "that was running when the generation ended never keeps `restart_generation` from "
         "applying; a branch it already pushed is recorded by head observation in the phases "
-        "that observe the head. Quiescence for `restart_generation` is: no open operation.",
+        "that observe the head. `restart_generation` has no guard on work in flight: the "
+        "controller makes every remote effect within one pass and stores nothing open between "
+        "runs, so a parked contribution has nothing left to wait for. Its guards are the "
+        "exact revision and \"no open upstream PR\".",
         ("development.agent_running", "parked.idle", "queued.idle"),
         edges=(("development.agent_running", "park_contribution"),
                ("parked.idle", "record_late_effect"),
@@ -156,13 +158,13 @@ DECISIONS: tuple[Item, ...] = (
     ),
     Item(
         "Capacity waits",
-        "Whether lack of capacity or a planned operation is an activity.",
+        "Whether lack of capacity is an activity.",
         "It is not. There is no `waiting_capacity` state or flag: the contribution stays in "
         "its state while a guard such as a free worker slot or available capacity does not "
         "hold, and the status page shows the unmet guard.",
         ("planning.idle", "planning.agent_running", "development.agent_running"),
         edges=(("planning.idle", "dispatch_planning"),
-               ("development.agent_running", "launch_development_pr"),),
+               ("development.agent_running", "open_development_pr"),),
         highlighted=(("planning.idle", "dispatch_planning"),),
     ),
     Item(
@@ -235,7 +237,7 @@ DECISIONS: tuple[Item, ...] = (
     Item(
         "Where park and refresh apply",
         "From which states `park_contribution` and `refresh_planning` are accepted.",
-        "`park_contribution` is one rule: every non-terminal state, guarded by no open operation, "
+        "`park_contribution` is one rule: every non-terminal state, "
         "except `handoff.waiting_upstream_pr`, `release_wait.*`, and `upstream_review.*` other "
         "than `upstream_review.waiting_human`. `refresh_planning` stays explicit: "
         "`development.fix_needed`, `development.waiting_ci`, "
@@ -465,12 +467,25 @@ DECISIONS: tuple[Item, ...] = (
                      ("development.waiting_ci", "pause_on_identity_change")),
     ),
     Item(
-        "Remote operation states",
-        "Whether remote operations get their own table.",
-        "They do: an operation table with the states planned, applying, uncertain, confirmed, "
-        "failed, and not launched, under the same checks. `/upstreaming resolve-operation` lives "
-        "there. The human waits of the handoff operations are one `handoff.waiting_human`.",
-        operations=True,
+        "Remote effects",
+        "Whether remote effects get their own table.",
+        "They do not. The controller makes every remote effect itself, in a pass of its "
+        "reconcile step before the tick: it reads, writes only what is absent, and reads "
+        "back. A matching read-back takes a row of this table (`open_development_pr`, "
+        "`confirm_clean_head`, `confirm_submission_package`); a failed call takes none and is "
+        "counted in `github_calls`. Nothing about an effect is stored between runs, so they "
+        "have no table of their own. The human waits of "
+        "the handoff effects are one `handoff.waiting_human`.",
+        ("development.agent_running", "handoff.building_upstream_branch",
+         "handoff.waiting_ci", "handoff.preparing_submission",
+         "handoff.waiting_upstream_pr", "handoff.waiting_human"),
+        edges=(("development.agent_running", "open_development_pr"),
+               ("handoff.building_upstream_branch", "confirm_clean_head"),
+               ("handoff.preparing_submission", "confirm_submission_package"),
+               ("handoff.building_upstream_branch", "exhaust_upstream_branch_retries"),
+               ("handoff.preparing_submission", "exhaust_comment_retries"),),
+        highlighted=(("handoff.building_upstream_branch", "confirm_clean_head"),
+                     ("handoff.preparing_submission", "confirm_submission_package"),),
     ),
 )
 
@@ -578,20 +593,19 @@ FURTHER_CHANGES: tuple[Item, ...] = (
     ),
     Item(
         "Infrastructure failure of the branch write",
-        "The handoff state that writes the clean head had no row for an infrastructure failure "
-        "of the lease write.",
-        "The lease write retries within its budget and then leads to the human wait "
-        "`handoff.waiting_human`, like the other handoff operation. The write is now the one of "
-        "the upstream branch in `handoff.building_upstream_branch`: `retry_upstream_branch` within "
-        "`upstream_branch`, then `exhaust_upstream_branch_retries`.",
+        "Which row a failed write of the upstream branch takes in "
+        "`handoff.building_upstream_branch`.",
+        "None while calls remain: a failed or unclear call of the lease write is counted in "
+        "`github_calls` beside the table, and the next pass reads the branch and writes only "
+        "what is absent. Once the count is spent, `exhaust_upstream_branch_retries` leads to "
+        "the human wait `handoff.waiting_human`, like the other handoff effect, and "
+        "`resume_upstream_branch` starts the count again.",
         ("handoff.building_upstream_branch", "handoff.waiting_human", "handoff.waiting_ci"),
-        edges=(("handoff.building_upstream_branch", "retry_upstream_branch"),
-               ("handoff.building_upstream_branch", "exhaust_upstream_branch_retries"),
+        edges=(("handoff.building_upstream_branch", "exhaust_upstream_branch_retries"),
                ("handoff.waiting_human", "resume_upstream_branch"),
-               ("handoff.building_upstream_branch", "confirm_clean_head")),
-        highlighted=(("handoff.building_upstream_branch", "retry_upstream_branch"),
-                     ("handoff.building_upstream_branch", "exhaust_upstream_branch_retries"),
-                     ("handoff.waiting_human", "resume_upstream_branch")),
+               ("handoff.building_upstream_branch", "confirm_clean_head"),),
+        highlighted=(("handoff.building_upstream_branch", "exhaust_upstream_branch_retries"),
+                     ("handoff.waiting_human", "resume_upstream_branch"),),
     ),
     Item(
         "Resumes of handoff and release waits bump the revision",
@@ -608,8 +622,8 @@ FURTHER_CHANGES: tuple[Item, ...] = (
         "Three exits from the locked upstream-PR wait",
         "`handoff.waiting_upstream_pr` was defined as having exactly two exits.",
         "It has three: `verify_upstream_pr`, `retract_submission`, and `refresh_planning`, "
-        "the last with the guards of `retract_submission` (exact revision, exact clean head, "
-        "quiescent). The check enforces the three exits.",
+        "the last with the guards of `retract_submission` (exact revision, exact clean head). "
+        "The check enforces the three exits.",
         ("handoff.waiting_upstream_pr", "upstream_review.waiting_ci", "development.fix_needed",
          "queued.idle"),
         edges=(("handoff.waiting_upstream_pr", "verify_upstream_pr"),
@@ -622,7 +636,7 @@ FURTHER_CHANGES: tuple[Item, ...] = (
         "Whether an unexpected error while the controller processes one contribution stops the "
         "tick for every contribution.",
         "It does not. Staging is all or nothing per contribution: everything the tick staged "
-        "for the contribution (record, events, operations, evidence) is discarded, none of its "
+        "for the contribution (record, events, evidence) is discarded, none of its "
         "effects is requested, and the tick continues with the other contributions. The "
         "controller then takes `pause_on_processing_error` on the record as it was committed "
         "before the tick: a set verb of `paused` that applies in every non-terminal state and "
@@ -655,8 +669,7 @@ FURTHER_CHANGES: tuple[Item, ...] = (
         "template, contributing instructions, commit conventions, and reviewers.",
         "Development happens on the development branch: fork provisioning creates it from the base, and "
         "a worker task and its push, the development PR, its CI, and head observation use it. It "
-        "is never changed for upstreaming, and the development PR is never closed: the "
-        "development PR closure, its operation, budget, state, and resume are removed. "
+        "is never changed for upstreaming, and the development PR is never closed. "
         "`submit_upstream` leads to `handoff.review_due`, where `request_submission_rewrite` "
         "allocates an uncredentialed rewrite task (`handoff.agent_running`). The rewrite reshapes "
         "the non-debug commits of the approved series after the plan's measured commit "
@@ -709,7 +722,7 @@ FURTHER_CHANGES: tuple[Item, ...] = (
         "The build of the upstream branch (`confirm_clean_head`) dispatches the project's required CI "
         "workflow on the upstream branch when the workflow, read as data at the clean head, accepts "
         "`workflow_dispatch` with no required input, and reads its run back by head; the fork "
-        "token gains `actions: write` on the one fork for it. `confirm_clean_head` records when "
+        "token of the effect carries `actions: write` on the one fork for it. `confirm_clean_head` records when "
         "the wait for CI began (`clean_head_ci_since`). `require_clean_head_ci` leads from "
         "`handoff.waiting_ci` to `handoff.waiting_human` with the pending action "
         "`clean_head_ci_missing` at once when no run exists and the workflow cannot be "
@@ -769,25 +782,23 @@ FURTHER_CHANGES: tuple[Item, ...] = (
     ),
     Item(
         "Interrupted CI on the clean head",
-        "`handoff.waiting_ci` had the rows `rerun_interrupted_ci` and "
-        "`exhaust_interrupted_reruns`, but CI on the clean head was read unclassified and "
-        "nothing reran it: a cancelled job waited for `require_clean_head_ci`, and a job that "
-        "lost its runner read as a failure and returned to development.",
+        "How CI on the clean head is read, and what reruns a job that was cancelled or lost "
+        "its runner in `handoff.waiting_ci`.",
         "CI on the clean head is read with lost runners classified. A required job that was "
         "cancelled or lost its runner, with no job failed on its own, takes "
-        "`rerun_interrupted_ci` with a `ci_rerun` operation on the head the runs are on "
-        "(the upstream branch at the clean head, or the development branch at the approved candidate head whose "
-        "tree it has), executed by the `ci-rerun` job of the handoff workflow with a token of "
-        "the destination App for the one fork that carries only `actions: write`, minted after "
-        "a check of the head of `main` and of the operation; `exhaust_interrupted_reruns` waits "
-        "for a human with `ci_interrupted` once `interrupted_reruns` is spent. The executor's "
-        "stale fence is that the upstream branch still resolves to the clean head. Interrupted CI takes a "
-        "row before the bounded wait, which applies only when no row could be taken; "
-        "`rerun_interrupted_ci` and `resume_ci` start that wait again (`clean_head_ci_since`), "
-        "so one incident never needs two human resumes. Passing CI behind an open operation "
+        "`rerun_interrupted_ci`, which records the rerun the record asks for (`ci_rerun`: the "
+        "runs on the head they are on, the upstream branch at the clean head, or the "
+        "development branch at the approved candidate head whose tree it has). The next pass "
+        "of the controller requests it with a token of the destination App for the one fork "
+        "and reads the new run attempts back (`ci_rerun_recorded`, beside the table); "
+        "`exhaust_interrupted_reruns` waits for a human with `ci_interrupted` once "
+        "`interrupted_reruns` is spent. The stale fence of the rerun is that the upstream "
+        "branch still resolves to the clean head. Interrupted CI takes a row before the "
+        "bounded wait, which applies only when no row could be taken; `rerun_interrupted_ci` "
+        "and `resume_ci` start that wait again (`clean_head_ci_since`), so one incident never "
+        "needs two human resumes. Passing CI while a recorded rerun is still to be requested "
         "keeps the wait. An executed blocking failure still takes `return_for_repair`. The "
-        "rerun counts stay keyed on the fork head, which `confirm_clean_head` starts again, so "
-        "no record field changes.",
+        "rerun counts stay keyed on the fork head, which `confirm_clean_head` starts again.",
         ("handoff.waiting_ci", "handoff.waiting_human"),
         edges=(("handoff.waiting_ci", "rerun_interrupted_ci"),
                ("handoff.waiting_ci", "exhaust_interrupted_reruns"),
@@ -898,60 +909,6 @@ FURTHER_CHANGES: tuple[Item, ...] = (
                ("planning.idle", "dispatch_planning")),
         highlighted=(("development.fix_needed", "request_repair"),
                      ("planning.idle", "dispatch_planning")),
-    ),
-    Item(
-        "The final check of a handoff effect reads the head of `main`",
-        "Whether a pause, a `read_only` policy, or another change of the state committed to "
-        "`main` after a handoff job checked its checkout stops the write. Before, each job "
-        "checked that its checkout was the head of `main` before it minted its token, and its "
-        "final check before the write read that same checkout, so a change committed in the "
-        "minutes between was not seen.",
-        "Immediately before each write of `handoff.yml` (the push of the upstream branch, the CI dispatch "
-        "on it, the post of the package, and the rerun request of the `ci-rerun` job) the head "
-        "of `main` is read again (`handoff.unchanged_on_main`). The same commit as the checkout "
-        "passes. Otherwise `main` must contain the checkout, and none of the files that "
-        "authorize the operation may have changed between the two commits: the policy, the "
-        "record, the operation (other than its launch count and `updated_at`, which a relaunch "
-        "changes), and the plan, CI, and rewrite evidence the record names. An "
-        "unrelated commit does not refuse, so other contributions do not spend the launches of "
-        "a healthy run; a change to code or workflows does not refuse either, since pause and "
-        "`read_only` are the operator's stops. An unreadable head, a `main` that no longer "
-        "contains the checkout, or a comparison that is malformed or lists 300 files or more "
-        "refuses (fail closed). A refusal is a `refused` receipt (no receipt for the rerun) "
-        "that charges no attempt and is not folded: the operation is launched again within "
-        "`operation_launch`, not while paused, and spent launches are a failed infrastructure "
-        "attempt within `upstream_branch` or `submission_comment`, then a human wait. A change "
-        "committed after that last read is not seen: the table already says that an effect "
-        "that passed the final check before a pause may finish, and the reconciler "
-        "reads every effect back. No row, budget, or record field changes.",
-        ("handoff.building_upstream_branch", "handoff.waiting_ci", "handoff.preparing_submission",
-         "handoff.waiting_upstream_pr"),
-        edges=(("handoff.building_upstream_branch", "confirm_clean_head"),
-               ("handoff.preparing_submission", "confirm_submission_package")),
-        highlighted=(("handoff.building_upstream_branch", "confirm_clean_head"),
-                     ("handoff.preparing_submission", "confirm_submission_package")),
-    ),
-    Item(
-        "A handoff run in flight holds its attempt",
-        "Whether a slow or queued but healthy `handoff.yml` run can have its attempt launched "
-        "again or closed as spent. Before, an attempt was launched again 300 seconds after its "
-        "last launch without a receipt and closed as failed once its last allowed launch was "
-        "300 seconds old, while a run may take 25 minutes and wait behind another run of the "
-        "concurrency group `porting-fork-writer`.",
-        "The controller workflow reads the `handoff.yml` runs that are not completed before it "
-        "collects the receipts, and matches them to operations by their run name `Handoff "
-        "<operation id>`. A handoff attempt is neither launched again nor closed as spent while "
-        "a run of it is queued or in progress, or while the run list could not be read in the "
-        "tick, for at most `handoff.RUN_SECONDS` (3600 seconds) after the last launch; then it "
-        "is launched again or closed as before, so a stuck queue still ends in "
-        "`handoff.waiting_human`. A failed dispatch is still launched again after 300 seconds, "
-        "since the run list then names no run of the attempt. No row, budget, or record field "
-        "changes.",
-        ("handoff.building_upstream_branch", "handoff.preparing_submission"),
-        edges=(("handoff.building_upstream_branch", "retry_upstream_branch"),
-               ("handoff.preparing_submission", "retry_submission_comment")),
-        highlighted=(("handoff.building_upstream_branch", "retry_upstream_branch"),
-                     ("handoff.preparing_submission", "retry_submission_comment")),
     ),
     Item(
         "The task identity has no pre-identity reading",
@@ -1168,42 +1125,15 @@ FURTHER_CHANGES: tuple[Item, ...] = (
         highlighted=(("development.fix_needed", "exhaust_task_total"),),
     ),
     Item(
-        "The operation rows a receipt takes",
-        "How a planned operation run by a trusted workflow, and a final check of that "
-        "workflow that fails, go through the operation table.",
-        "A planned operation that a trusted workflow runs stays `planned` across its launches. "
-        "Its verified receipt, with the exact readback, takes `begin_effect`, "
-        "`record_response`, and `confirm_by_discovery` together: the receipt establishes the "
-        "facts of `begin_effect`, because the workflow's own final check read the record not "
-        "paused and the operation current, and capacity was admitted when the controller "
-        "launched it. A push establishes \"capacity available\" without a runner reservation. "
-        "When the workflow's final re-read before its effect "
-        "fails or finds the state moved, no intent is recorded and the outcome carries no "
-        "operation, because `planned` has no row to `failed` other than a resolution.",
-        operations=True,
-    ),
-    Item(
-        "The record's reference to its operation",
-        "Which write clears `active_operation_id`, given that no operation row lists it.",
-        "The reference is not lifecycle state: it is kept by the writes beside a row "
-        "`operation_planned` and `operation_released`, and released in the same write that "
-        "closes the operation (a receipt, a failure receipt, `resolve-operation`, a closed "
-        "development PR or `ci_rerun` operation, or `exhaust_development_pr_launches`). "
-        "`record_merge` is the one row that clears it by an effect, because the merge ends fork "
-        "work even while an operation is open; that operation still fences through the store "
-        "and is reported as orphaned.",
-        operations=True,
-    ),
-    Item(
-        "Launches of a planned operation and their exhaustion",
-        "Where `operation_launch` is counted, how often a launch is repeated, and when its "
-        "exhaustion is taken.",
-        "`operation_launch` is counted in `external_ids.launch_attempts` of the planned "
-        "operation and started again by the resume that names it. A launch is repeated only "
-        "300 seconds (`LAUNCH_INTERVAL_SECONDS`) after the last one without a verified "
-        "receipt; a development PR launch (`launch_development_pr`) has no capacity guard. "
-        "Fork provisioning is no operation: the controller does it in its own pass and counts "
-        "the temporary failures in `budget.fork_provisioning` "
+        "Where failed calls are counted, and when their exhaustion is taken",
+        "Where the failed calls of the controller's remote effects and of fork provisioning "
+        "are counted, and when the exhaustion row is taken.",
+        "A failed call of a development PR, an upstream branch or a submission package is "
+        "counted in `budget.github_calls`, beside the table, by the pass that made it "
+        "(`github_call_failed`); the rows that open or confirm the effect and the resumes of "
+        "its waits start the count again. Opening a development PR (`open_development_pr`) "
+        "has no capacity guard. Fork provisioning is counted on its own: the controller does "
+        "it in its own pass and counts the temporary failures in `budget.fork_provisioning` "
         "(`record_provisioning_failure`). `require_provisioning_intervention` is taken once "
         "that budget is exhausted (pending action `provisioning_exhausted`, counter "
         "`fork_provisioning`), or at once on a definite failure (`provisioning_failed`, no "
@@ -1212,8 +1142,7 @@ FURTHER_CHANGES: tuple[Item, ...] = (
          "development.waiting_human",
          "queued.provisioning",
          "queued.waiting_human"),
-        edges=(("development.waiting_ci", "launch_development_pr"),
-               ("development.waiting_ci", "exhaust_development_pr_launches"),
+        edges=(("development.waiting_ci", "open_development_pr"),
                ("queued.provisioning", "record_provisioning_failure"),
                ("queued.provisioning", "require_provisioning_intervention"),),
         highlighted=(("queued.provisioning", "require_provisioning_intervention"),),
@@ -1249,39 +1178,13 @@ FURTHER_CHANGES: tuple[Item, ...] = (
         "takes `provision_fork`, `temporary` takes `record_provisioning_failure` or, once the "
         "budget is spent, `require_provisioning_intervention`, and `failed` takes "
         "`require_provisioning_intervention` at once. An outcome that matches no such record "
-        "is reported and not folded. There is no operation and no receipt. This completes "
+        "is reported and not folded. This completes "
         "decision 15.",
         ("queued.provisioning", "queued.waiting_human", "planning.idle"),
         edges=(("queued.provisioning", "provision_fork"),
                ("queued.provisioning", "record_provisioning_failure"),
                ("queued.provisioning", "require_provisioning_intervention"),),
         highlighted=(("queued.provisioning", "require_provisioning_intervention"),),
-    ),
-    Item(
-        "The identity of a re-planned CI bootstrap",
-        "How a CI bootstrap `dev_pr_update` planned again is told apart from the earlier ones.",
-        "An operation id is never reused once closed. A CI bootstrap "
-        "`dev_pr_update` planned again after a failed or never-launched one adds "
-        "`replan:<n>`, n being the number of earlier bootstrap operations for the same head "
-        "in the store, whatever their revision. A re-plan needs a closed predecessor, which "
-        "only launch exhaustion with a human resume, a pause, or a human resolution produces, "
-        "so the number is bounded by human commands.",
-        operations=True,
-    ),
-    Item(
-        "An operation the tick stages that the store would refuse",
-        "What happens when a contribution's processing stages an operation that the state "
-        "publisher's check would refuse against the committed one.",
-        "`reconcile.tick` checks every staged operation against the committed one "
-        "(`recovery.transition_problem`) before the publisher's final guard. A violation is an "
-        "unexpected error of that contribution in step `operation_check`: its staging is "
-        "discarded, it takes `pause_on_processing_error`, and the commit goes ahead for the "
-        "others. Two such contributions in one tick stop the tick, like any two unexpected "
-        "errors.",
-        ("development.waiting_ci", "development.waiting_ci+paused"),
-        edges=(("development.waiting_ci", "pause_on_processing_error"),
-               ("development.waiting_ci+paused", "resume_pause")),
-        highlighted=(("development.waiting_ci", "pause_on_processing_error"),),
     ),
     Item(
         "CI evidence the record names but the store does not hold",
@@ -1536,9 +1439,9 @@ FURTHER_CHANGES: tuple[Item, ...] = (
         "It does not. The observation of `development.waiting_ci` reads the development PR "
         "and takes `record_pr_mismatch` to `development.waiting_human` "
         "(`development_pr_mismatch`, with reminders) when it is closed, because "
-        "`pull_request`-triggered CI would never run for later heads. The check is skipped "
-        "while an operation of the contribution is open: the trusted CI bootstrap closes and "
-        "reopens the PR. The pipeline does not reopen the PR itself: a human reopens it and "
+        "`pull_request`-triggered CI would never run for later heads. The CI bootstrap closes "
+        "and reopens the PR within one effect of the controller's pass, before the "
+        "observation of that run reads it. The pipeline reopens no other closed PR: a human reopens it and "
         "posts `/upstreaming resume` (`resume_development`).",
         ("development.waiting_ci", "development.waiting_human", "development.fix_needed"),
         edges=(("development.waiting_ci", "record_pr_mismatch"),
@@ -1546,16 +1449,15 @@ FURTHER_CHANGES: tuple[Item, ...] = (
         highlighted=(("development.waiting_ci", "record_pr_mismatch"),),
     ),
     Item(
-        "Open operations and the rows that wait for them",
-        "Which rows wait while an operation of the contribution is open.",
-        "Every row that allocates a task carries the guard `no open operation` (or the quiescence "
-        "guard), and so does every row of `development.waiting_ci` that acts on passing CI: "
-        "`nominate_for_handoff`, `return_for_feedback` (also for unmet series requirements), and "
-        "the task allocations `request_patch`, `request_repair`, `request_upstream_revision`, "
-        "and `request_review_revision`. The observation keeps the contribution in its state "
-        "and reports `handoff_deferred` naming the operation, and the engine refuses the row "
-        "while an operation is open. `lifecycle check` verifies both. Rows that reallocate "
-        "a task (task recovery) do not wait.",
+        "The rows that wait for the development PR of a published head",
+        "Which rows wait while a head on the development branch has no development PR.",
+        "The task allocations of `development.fix_needed` (`request_patch`, `request_repair`) "
+        "and `exhaust_repair_attempts` carry the guard \"no published head awaits its "
+        "development PR\": the PR is opened first, by `open_development_pr`. The rows of "
+        "`development.waiting_ci` that act on passing CI need no such guard, since the state "
+        "requires a recorded development PR; `nominate_for_handoff` and `return_for_feedback` "
+        "(also for unmet series requirements) are guarded by \"no requested task\". Rows that "
+        "reallocate a task (task recovery) do not wait.",
         ("development.waiting_ci", "development.fix_needed", "development.agent_running",
          "upstream_review.fix_needed", "upstream_review.agent_running",
          "handoff.awaiting_submission"),
@@ -1585,8 +1487,8 @@ FURTHER_CHANGES: tuple[Item, ...] = (
         "What `submit_upstream` records",
         "What the approval of the submission records, and when the rewrite task is allocated.",
         "`submit_upstream` records `handoff_approval` (command, actor, exact revision and head, "
-        "and `evidence_ids`: the CI evidence, then the plan the approval saw), clears the "
-        "pending action, and plans no operation. The rewrite task is allocated in "
+        "and `evidence_ids`: the CI evidence, then the plan the approval saw) and clears the "
+        "pending action. The rewrite task is allocated in "
         "`handoff.review_due` by `request_submission_rewrite` in the same tick when a worker "
         "slot is free, and in a later tick otherwise.",
         ("handoff.awaiting_submission", "handoff.review_due", "handoff.agent_running"),
@@ -1606,7 +1508,7 @@ FURTHER_CHANGES: tuple[Item, ...] = (
         "(`reject_submission_rewrite` to `development.fix_needed` with the reasons as pending "
         "feedback), so the split commits are made and approved in development. "
         "`accept_submission_rewrite` keeps the revision, since no review task follows it. The "
-        "package marker, the `upstream_branch` operation marker, and the headline name the "
+        "package marker and the headline name the "
         "approval's revision.",
         ("handoff.review_due", "handoff.agent_running", "handoff.building_upstream_branch",
          "development.fix_needed"),
@@ -1691,8 +1593,8 @@ FURTHER_CHANGES: tuple[Item, ...] = (
         "`artifact.expires_at` of the rewrite evidence when the controller collected it, and "
         "the retention (30 days or `GH_AW_DEFAULT_ARTIFACT_RETENTION_DAYS`) after it was "
         "collected, a day before (half the retention for a retention of one day). A rewrite recorded without a reported expiry uses the retention only. "
-        "The trusted workflow refuses an artifact GitHub reports expired, as an "
-        "infrastructure failure of that attempt, and the next plan finds the rewrite "
+        "The build of the upstream branch refuses an artifact GitHub reports expired, as a "
+        "failed call of that pass, and the tick takes `expire_submission_rewrite` once it finds the rewrite "
         "expired, even under a repository or organization retention limit below the variable.",
         ("handoff.building_upstream_branch", "handoff.review_due"),
         edges=(("handoff.building_upstream_branch", "expire_submission_rewrite"),),
@@ -1809,66 +1711,57 @@ FURTHER_CHANGES: tuple[Item, ...] = (
     ),
     Item(
         "CI is awaited only on a development PR",
-        "Which state opens the development PR of a pushed head, now that "
+        "Which state opens the development PR of a pushed head, given that "
         "`development.waiting_ci` requires one (the owner's decision D1 of 2026-11-24).",
         "`development.waiting_ci` requires an existing development PR (the invariant "
         "`dev_pr`), so the PR of a pushed head is opened from the state the head is in, "
-        "before CI is awaited, by the rows the CI wait already had: `launch_development_pr`, "
-        "`confirm_development_pr` and `exhaust_development_pr_launches`, with no new verb. In "
-        "`development.agent_running` the controller plans the `dev_pr_create` operation once it "
-        "read the head the worker run pushed on the branch; the Result "
-        "is folded by `record_pushed_patch` only once the PR is recorded (until then the "
-        "reconciler defers it and reads it again). In "
+        "before CI is awaited, by `open_development_pr`, with "
+        "`exhaust_development_pr_launches` as its exhaustion. In `development.agent_running` "
+        "the controller opens the PR in the pass after it read the head the worker run pushed "
+        "on the branch; the Result is folded by `record_pushed_patch` only once the PR is "
+        "recorded (until then the reconciler defers it and reads it again). In "
         "`development.fix_needed`, a head on the branch that no PR shows (a human push before "
-        "the first PR, or a record that names a head without one) gets its PR first, and the "
-        "receipt takes `confirm_development_pr` to `development.waiting_ci`; a task and the "
-        "exhaustion rows there wait while the operation is open. The rows that entered the CI "
-        "wait without a PR (`record_pushed_patch`, `request_ci_rerun`, `record_head_change` "
-        "of `development.fix_needed`, `resume_ci` of `development.waiting_human`) are guarded "
-        "by \"development PR and head recorded\". Launches spent without a PR wait for a "
-        "human with the new pending action `development_pr_not_opened`; `resume_development` "
-        "returns to `development.fix_needed`, which plans the operation again and adopts a PR "
-        "a lost launch created. `development.waiting_ci` keeps only the CI bootstrap of a PR "
-        "created at the recorded head.",
+        "the first PR, or a record that names a head without one) gets its PR first, and its "
+        "read-back takes `open_development_pr` to `development.waiting_ci`; a task and the "
+        "repair exhaustion wait for it there. The rows that enter the CI wait "
+        "(`record_pushed_patch`, `request_ci_rerun`, `record_head_change` of "
+        "`development.fix_needed`, `resume_ci` of `development.waiting_human`) are guarded by "
+        "\"development PR and head recorded\". Calls spent without a PR wait for a human with "
+        "the pending action `development_pr_not_opened`; `resume_development` returns to "
+        "`development.fix_needed`, where the next pass reads again and adopts a PR an earlier "
+        "call created. In `development.waiting_ci` the controller only starts CI on a "
+        "recorded PR whose head got no workflow run.",
         ("development.agent_running", "development.fix_needed", "development.waiting_ci",
          "development.waiting_human"),
-        edges=(("development.agent_running", "launch_development_pr"),
-               ("development.agent_running", "confirm_development_pr"),
+        edges=(("development.agent_running", "open_development_pr"),
                ("development.agent_running", "record_pushed_patch"),
                ("development.agent_running", "exhaust_development_pr_launches"),
-               ("development.fix_needed", "launch_development_pr"),
-               ("development.fix_needed", "confirm_development_pr"),
+               ("development.fix_needed", "open_development_pr"),
                ("development.fix_needed", "exhaust_development_pr_launches"),
-               ("development.waiting_human", "resume_development")),
-        highlighted=(("development.agent_running", "launch_development_pr"),
-                     ("development.fix_needed", "confirm_development_pr"),
-                     ("development.fix_needed", "exhaust_development_pr_launches")),
+               ("development.waiting_human", "resume_development"),),
+        highlighted=(("development.agent_running", "open_development_pr"),
+                     ("development.fix_needed", "open_development_pr"),
+                     ("development.fix_needed", "exhaust_development_pr_launches"),),
     ),
     Item(
         "A pause holds back what would move the record",
         "What still runs while a contribution is paused (the owner's decision D2 of "
         "2026-11-24).",
-        "While paused, observations and receipts still converge, but no new outward work "
-        "starts and no observation moves the record to its next state; the resume takes that "
-        "step. The mask of the flag (`lifecycle.masked_while_paused`) refuses, besides the "
-        "commands other than the stops, the tick rows and the Result rows other than "
-        "`record_late_effect`, an observation that would move the record to another state "
-        "(but one that ends the contribution), bump the revision, or charge a budget; it is "
-        "read again after the resume. An observation that keeps the state and the revision is "
-        "folded and saved. A head pushed during the pause, CI that fails or passes, and "
-        "actionable review feedback are therefore recorded by the first observation after "
-        "the resume. The owner decided on 2026-11-24 (option B) that the one exception is "
-        "the receipt of an operation launched before the pause: its row (trigger "
-        "`operation`) is never masked and completes its transition even when it moves the "
-        "state (a development PR confirmed in `development.agent_running`, "
-        "a clean head confirmed) or bumps the revision, because the effect it reports "
-        "already happened and leaving it open would fence `park` and the stale resume; "
-        "nothing new starts with it. The development PR and `ci_rerun` operations a pause "
-        "finds launched are therefore held, and launched no more, for the time their run "
-        "needs (`controller.DEV_PR_RUN_SECONDS`, `handoff.RUN_SECONDS` for the rerun in "
-        "`handoff.waiting_ci`) before the controller closes them as failed; one planned and "
-        "never launched is closed at once. The revision a resume names is the revision the "
-        "pause saw unless a stop or a receipt changed it.",
+        "While paused, observations still converge, but no new outward work starts and no "
+        "observation moves the record to its next state; the resume takes that step. The mask "
+        "of the flag (`lifecycle.masked_while_paused`) refuses, besides the commands other "
+        "than the stops, the tick rows and the Result rows other than `record_late_effect`, "
+        "an observation that would move the record to another state (but one that ends the "
+        "contribution), bump the revision, or charge a budget; it is read again after the "
+        "resume. An observation that keeps the state and the revision is folded and saved. A "
+        "head pushed during the pause, CI that fails or passes, and actionable review "
+        "feedback are therefore recorded by the first observation after the resume. The "
+        "remote effects of the controller have no exception: its pass makes none for a paused "
+        "contribution, and the outcome of an effect made in the run that consumes the pause "
+        "is not folded. Nothing is lost by that, because every effect starts from a read: the "
+        "first pass after the resume finds the development PR, the upstream branch or the "
+        "package comment that exists and records it. The revision a resume names is the "
+        "revision the pause saw unless a stop changed it.",
         ("development.waiting_ci", "development.waiting_ci+paused", "development.fix_needed"),
         edges=(("development.waiting_ci", "pause"),
                ("development.waiting_ci+paused", "resume_pause"),
@@ -1882,7 +1775,7 @@ FURTHER_CHANGES: tuple[Item, ...] = (
         "The existing `resume_pause` gets a second variant under the trigger `tick` "
         "(`Flag.variants`), with the effects of the command and the guards \"paused\", "
         "\"paused by the controller after a processing error\", \"the pipeline code changed "
-        "since the pause\", the guard against a stale stop, and \"no open operation\". "
+        "since the pause\", and the guard against a stale stop. "
         "`pause_on_processing_error` records the version of the pipeline code that ran "
         "(`paused_at_commit`); an absent one counts as changed. The bound is one retry per "
         "change of the code, with no counter, budget or policy key: a retry that fails again "
@@ -1915,15 +1808,13 @@ FURTHER_CHANGES: tuple[Item, ...] = (
         "has that row, else the controller's stop `pause_on_processing_error` with the reason "
         "`invariant_violation: <state> requires <invariant>: <why>`, which the controller "
         "resumes after the next change of the code. The development PR of "
-        "`development.waiting_ci` heals by the development PR rows `launch_development_pr` and "
-        "`confirm_development_pr`, with `record_pr_mismatch` as the fallback: a record that "
-        "waits for CI on a head that is not the base takes no row at load, the report and the "
-        "alert say that the development PR of the head is planned, and the same tick plans "
-        "`dev_pr_create` for it from the stored report of the task that pushed the head and "
-        "launches it; the verified receipt records the PR in place. Launches spent without a "
-        "receipt, or `MAX_REPLANS` re-plans all closed, take `record_pr_mismatch` (whose "
-        "resume `resume_development` opens the PR again from `development.fix_needed`) and "
-        "not `exhaust_development_pr_launches`, whose resume `resume_ci` needs a PR. A record "
+        "`development.waiting_ci` heals by `open_development_pr`, with `record_pr_mismatch` "
+        "as the fallback: a record that waits for CI on a head that is not the base takes no "
+        "row at load, the report and the alert say that the development PR of the head is "
+        "due, and the next pass of the controller opens it, or adopts the one that exists, "
+        "and records it in place. Calls spent without a read-back take "
+        "`exhaust_development_pr_launches` (whose resume `resume_development` opens the PR "
+        "again from `development.fix_needed`). A record "
         "whose head is the base cannot get one and takes the wait `development_pr_mismatch` "
         "at once, which explains in plain words that CI is awaited only on a development PR. "
         "A paused record is healed by the first tick after "
@@ -1931,15 +1822,14 @@ FURTHER_CHANGES: tuple[Item, ...] = (
         "the commit of the others; every other row refuses it (`source_invalid`). The live "
         "record sample-dev--widget/3 (paused by the controller in `development.waiting_ci` at "
         "revision 4 without a PR) heals this way in its first tick, with no hand edit: it "
-        "resumes, and its development PR is planned and launched in that tick.",
+        "resumes, and its development PR is opened by the next pass.",
         ("development.waiting_ci", "development.waiting_human", "development.fix_needed"),
-        edges=(("development.waiting_ci", "launch_development_pr"),
-               ("development.waiting_ci", "confirm_development_pr"),
+        edges=(("development.waiting_ci", "open_development_pr"),
                ("development.waiting_ci", "record_pr_mismatch"),
                ("development.waiting_human", "resume_development"),
-               ("development.fix_needed", "confirm_development_pr")),
-        highlighted=(("development.waiting_ci", "launch_development_pr"),
-                     ("development.waiting_ci", "record_pr_mismatch")),
+               ("development.fix_needed", "open_development_pr"),),
+        highlighted=(("development.waiting_ci", "open_development_pr"),
+                     ("development.waiting_ci", "record_pr_mismatch"),),
     ),
     Item(
         "Seven verbs merged into three",
@@ -1950,8 +1840,8 @@ FURTHER_CHANGES: tuple[Item, ...] = (
         "and `resume_development_pr` are `resume_ci`: in `handoff.waiting_human` it returns to "
         "`handoff.waiting_ci` after `ci_interrupted` or `clean_head_ci_missing`, in "
         "`development.waiting_human` to `development.waiting_ci` after `ci_interrupted` or "
-        "`development_pr_launch_exhausted`, starting again the one counter the wait names "
-        "(`interrupted_reruns` or `operation_launch`). `resume_renamed_upstream` is "
+        "`head_ci_missing`, starting again the counter the wait names "
+        "(`interrupted_reruns`). `resume_renamed_upstream` is "
         "`resume_upstream_read`, guarded by \"the wait was entered because reads kept "
         "failing, or because GitHub named the recorded repository otherwise\"; the event names "
         "the cause. `exhaust_dispatch_recovery`, `exhaust_work_recovery` and "
@@ -2022,8 +1912,8 @@ FURTHER_CHANGES: tuple[Item, ...] = (
         "`dev_reviews` and the record fields `held_patch` and `review_comments` are gone, and "
         "`record_pushed_patch` of `development.agent_running` is the only row that "
         "accepts a development patch. It folds the Result once the development PR of the "
-        "pushed head is recorded: the three rows that open it (`launch_development_pr`, "
-        "`confirm_development_pr`, `exhaust_development_pr_launches`) are rows of "
+        "pushed head is recorded: the rows that open it (`open_development_pr`, "
+        "`exhaust_development_pr_launches`) are rows of "
         "`development.agent_running` too, with no new verb. A record written in one of the "
         "removed states is not refused: the record migration drops its held patch and review "
         "comments, moves it to `development.fix_needed` with no task, and turns the pending "
@@ -2047,11 +1937,10 @@ FURTHER_CHANGES: tuple[Item, ...] = (
         edges=(("development.fix_needed", "request_patch"),
                ("development.agent_running", "record_pushed_patch"),
                ("development.agent_running", "reject_pushed_patch"),
-               ("development.agent_running", "launch_development_pr"),
-               ("development.agent_running", "confirm_development_pr"),
+               ("development.agent_running", "open_development_pr"),
                ("development.agent_running", "exhaust_development_pr_launches"),
                ("handoff.agent_running", "accept_submission_rewrite"),
-               ("handoff.agent_running", "reject_submission_rewrite")),
+               ("handoff.agent_running", "reject_submission_rewrite"),),
         highlighted=(("development.agent_running", "record_pushed_patch"),
                      ("development.agent_running", "reject_pushed_patch"),
                      ("handoff.agent_running", "accept_submission_rewrite")),
@@ -2094,11 +1983,11 @@ FURTHER_CHANGES: tuple[Item, ...] = (
         "waited a day, one whose PR base no `pull_request` branch filter named, one whose only "
         "workflow the fork check disabled. `require_head_ci` now also applies when no workflow "
         "run exists for the head 2 hours (`lifecycle.HEAD_CI_START_HOURS`) after the record "
-        "last changed, with no open operation, and its event names the workflows of the fork, "
+        "last changed, and its event names the workflows of the fork, "
         "the ones the pipeline disables and why, and the trigger filters that skip the base. "
         "The pending action stays `head_ci_missing`: the cause and the resume are the same "
         "(a human fixes the workflow or the trigger and resumes), so no new action or row is "
-        "needed. The clock is the record's `updated_at`, so the confirmation of the PR, a "
+        "needed. The clock is the record's `updated_at`, so the opening of the PR, a "
         "resume and a record migration each count the wait again.",
         ("development.waiting_ci", "development.waiting_human"),
         edges=(("development.waiting_ci", "require_head_ci"),
@@ -2127,7 +2016,7 @@ FURTHER_CHANGES: tuple[Item, ...] = (
         "charging `no_progress`. A Result that pushed nothing takes `reject_patch_proposal`, "
         "a branch that moved away takes `discard_stale_patch`, and a push that did not land "
         "is a task graph terminal without a usable Result (`allocate_task_retry`, then "
-        "`exhaust_recovery`). The quiescence guard is \"no open operation\", and a stop "
+        "`exhaust_recovery`). A stop "
         "clears only the requested task. The accepted risk: a prompt-injected worker can push "
         "arbitrary content to one throwaway fork in riseproject-upstreaming; a human gate "
         "(`submit_upstream`) sits before any upstream PR. Committed events keep their old names (`lifecycle.HISTORIC_NAMES`).",
@@ -2145,7 +2034,38 @@ FURTHER_CHANGES: tuple[Item, ...] = (
                      ("development.agent_running", "reject_pushed_patch"),
                      ("upstream_review.agent_running", "record_pushed_revision"),
                      ("upstream_review.agent_running", "reject_pushed_revision")),
-    ),)
+    ),    Item(
+        "The controller makes every remote effect itself",
+        "Which process opens the development PR, starts and reruns CI, writes the upstream "
+        "branch, and posts the submission package, and how a call that fails is retried.",
+        "The controller, in a pass of its reconcile step before the tick, with direct GitHub "
+        "calls: no separate workflow is launched for an effect and nothing about one is "
+        "stored between runs. Every effect follows one rule: read, write if absent, read "
+        "back. What already exists and matches is recorded and nothing is written; a row is "
+        "taken only on a matching read-back (`open_development_pr`, `confirm_clean_head`, "
+        "`confirm_submission_package`), and a CI start or rerun is recorded beside the table. "
+        "A failed or unclear call takes no row, and the next pass starts again from the read, "
+        "so nothing is repeated blindly. Failed calls of a development PR, an upstream branch "
+        "and a submission package share one budget, `github_calls`, counted beside the table "
+        "(`github_call_failed`) with the limit `retries.infrastructure_per_head_failure` plus "
+        "one; at the limit the exhaustion row of the state asks a human "
+        "(`exhaust_development_pr_launches`, `exhaust_upstream_branch_retries`, "
+        "`exhaust_comment_retries`), and the confirming rows and the resumes start the count "
+        "again. The pass runs only in the trusted controller run on `main`, makes at most one "
+        "effect per contribution, and none for a paused contribution or under a `read_only` "
+        "policy. The fork token of an effect is minted once, for the one fork, just before "
+        "the first write, and a mint that fails ends the controller run; the workflow token "
+        "is never used in its place.",
+        ("development.fix_needed", "development.waiting_ci", "development.waiting_human",
+         "handoff.building_upstream_branch", "handoff.waiting_ci", "handoff.waiting_human"),
+        edges=(("development.fix_needed", "open_development_pr"),
+               ("development.fix_needed", "exhaust_development_pr_launches"),
+               ("handoff.building_upstream_branch", "confirm_clean_head"),
+               ("handoff.building_upstream_branch", "exhaust_upstream_branch_retries"),),
+        highlighted=(("development.fix_needed", "open_development_pr"),
+                     ("handoff.building_upstream_branch", "confirm_clean_head"),),
+    ),
+)
 
 SETTLED_OPEN_ITEMS: tuple[Item, ...] = (
     Item(
@@ -2197,12 +2117,12 @@ SETTLED_OPEN_ITEMS: tuple[Item, ...] = (
                      ("development.waiting_ci", "pause_on_identity_change")),
     ),
     Item(
-        "A resume with an open operation",
-        "Whether a resume needs quiescence, as `refresh_planning` does.",
-        "It does not. A resume never starts planning again, so it keeps the open operation: "
-        "`resume_pause` clears the flag and the operation goes on. Only `refresh_planning`, "
-        "which starts planning again, requires that no task is requested and no operation is "
-        "open.",
+        "A resume and work in flight",
+        "Whether a resume has a guard on work in flight, as `refresh_planning` has.",
+        "It has none. A resume never starts planning again: `resume_pause` clears the flag, "
+        "and the next pass of the controller makes the effect that is due from a read of what "
+        "exists. `refresh_planning`, which starts planning again, requires that no task is "
+        "requested.",
         ("development.waiting_ci", "development.waiting_ci+paused"),
         edges=(("development.waiting_ci+paused", "resume_pause"),),
         highlighted=(("development.waiting_ci+paused", "resume_pause"),),
@@ -2363,8 +2283,7 @@ SETTLED_OPEN_ITEMS: tuple[Item, ...] = (
         "no exception: every exhaustion that leads to a human wait names its counter in "
         "`pending_human_action.counter`, and every resume from that wait starts exactly that "
         "counter again. This holds for the budgets spent on infrastructure failures too: "
-        "`task_recovery`, `operation_launch`, "
-        "`upstream_branch`, `submission_comment`, and "
+        "`task_recovery`, `github_calls`, and "
         "`interrupted_reruns`. `require_provisioning_intervention` names `fork_provisioning` "
         "when that budget is the cause and no counter for its other causes. The check "
         "verifies the rule for every exhaustion and every resume.",
@@ -2620,19 +2539,20 @@ SETTLED_OPEN_ITEMS: tuple[Item, ...] = (
         "caused by the patch (`no_change`) is rerun by the worker run itself, which requests "
         "the rerun with a token of its own for the one verified fork, bound to the exact head "
         "and attempt. Interrupted CI is "
-        "rerun by the development PR workflow in `development.waiting_ci`, and in "
-        "`handoff.waiting_ci` by the handoff workflow, launched by the controller, with the "
-        "same kind of token; each workflow executes only the reruns of its own phase. A rerun is an operation of kind `ci_rerun` whose receipt is the readback of "
-        "the new run attempt; the attempt is a monotonic counter, so every retry reads it first "
-        "and a rerun operation is never left `uncertain`. `request_ci_rerun` is taken only once "
+        "rerun by the controller itself, in `development.waiting_ci` and in "
+        "`handoff.waiting_ci`, in the pass after `rerun_interrupted_ci` recorded the rerun "
+        "(`ci_rerun`), with a token of the destination App for the one fork. The rerun is "
+        "confirmed by the read-back of the new run attempt (`ci_rerun_recorded`, beside the "
+        "table); the attempt is a monotonic counter, so every pass reads it first and a "
+        "rerun is never requested twice. `request_ci_rerun` is taken only once "
         "the rerun is read back or nothing needed rerunning; a rerun that is refused or not "
         "read back, and a `no_change` Result without the receipt, leaves the task without a "
         "usable Result (`allocate_task_retry`, then `exhaust_recovery`), and a moved head takes "
         "`discard_stale_patch`. A failed interrupted rerun fires no row: the next observation "
         "takes `rerun_interrupted_ci` again within `interrupted_reruns`, then "
-        "`exhaust_interrupted_reruns`; a planned rerun of a paused contribution is closed "
-        "the same way, since no receipt can arrive while paused. The wait after `request_ci_rerun` has no pending action "
-        "and no reminder; CI ends it. `resume_ci` launches nothing: it restarts "
+        "`exhaust_interrupted_reruns`; no rerun is requested for a paused contribution. "
+        "The wait after `request_ci_rerun` has no pending action "
+        "and no reminder; CI ends it. `resume_ci` requests nothing: it restarts "
         "`interrupted_reruns`, and the first observation after it reruns. Interrupted means a "
         "required job that was cancelled, or a blocking job that failed with a runner-loss "
         "annotation, so a head whose CI the gate would read as failed is never nominated; "
@@ -2733,16 +2653,14 @@ SETTLED_OPEN_ITEMS: tuple[Item, ...] = (
         "resolving to the clean head, as from `handoff.building_upstream_branch` and "
         "`handoff.waiting_ci`. Nothing is posted and nothing is written to the upstream branch. The row "
         "bumps the revision, clears the handoff fields, and keeps the recorded CI evidence, "
-        "since a moved branch has no CI verdict; it charges no `submission_comment` budget. "
-        "The workflow reports the failure class `moved`; the reconciler reads the upstream branch again "
-        "before it fires the row, and a branch read at the clean head, or not read, is folded "
-        "as an infrastructure failure (`retry_submission_comment`, then "
+        "since a moved branch has no CI verdict; it counts no failed call. "
+        "The effect reads the upstream branch itself before it posts and reports `moved`; "
+        "a branch that cannot be read is a failed call, counted in `github_calls` (then "
         "`exhaust_comment_retries`). A missing branch counts as moved only when the fork is "
         "read under its recorded repository id.",
         ("handoff.preparing_submission", "development.fix_needed", "handoff.waiting_human"),
         edges=(("handoff.preparing_submission", "return_for_repair"),
-               ("handoff.preparing_submission", "retry_submission_comment"),
-               ("handoff.preparing_submission", "exhaust_comment_retries")),
+               ("handoff.preparing_submission", "exhaust_comment_retries"),),
         highlighted=(("handoff.preparing_submission", "return_for_repair"),),
     ),
     Item(
@@ -2816,62 +2734,48 @@ SETTLED_OPEN_ITEMS: tuple[Item, ...] = (
         ),
     ),
     Item(
-        "Where the development PR operation sits",
-        "Which rows of the table take the operation that opens the development PR of a "
-        "pushed head (`dev_pr_create`) and the CI bootstrap (`dev_pr_update`), and what "
-        "happens when its launches never return a verified receipt.",
-        "Four rows in `development.waiting_ci` and its wait, with no new state, budget or "
-        "record field. The controller records the intent and takes `launch_development_pr` in "
-        "the same tick, and again for each launch after 300 seconds without a verified "
-        "receipt, charging `operation_launch` (counted on the operation). "
-        "A verified receipt with the exact readback takes "
-        "`confirm_development_pr`, which records `fork.pr_number` without a revision bump; it "
-        "is also taken while paused. Launches spent without one take "
-        "`exhaust_development_pr_launches` to `development.waiting_human` with "
-        "`development_pr_launch_exhausted`, and the operation is closed as failed and released "
-        "so that `park`, `refresh` and the stale resume apply; `resume_ci` returns "
-        "to `development.waiting_ci` with a new revision and starts `operation_launch` again, "
-        "and `resume_development` excludes this pending action. The workflow and the "
-        "reconciler accept an open development branch PR that carries this contribution's marker "
-        "of any revision or head, so a PR a lost launch left is adopted. A planned operation "
-        "of a paused contribution, or one that no longer matches the record, is closed as "
-        "failed and released without a row, and a receipt outside `development.waiting_ci` "
-        "closes it and keeps the state. While a `Development PR <operation id>` run is queued "
-        "or in progress, or the run list is unreadable, the operation is neither launched "
-        "again nor exhausted, for at most 1800 seconds after its last launch.",
+        "Where the development PR is opened",
+        "Which rows of the table open the development PR of a pushed head and start its CI, "
+        "and what happens when the calls never return a matching read-back.",
+        "Two rows, with no state or record field of their own. In its pass before the tick, "
+        "the controller reads the development branch and its open PRs, opens the PR when none "
+        "carries this contribution's marker, configures the inherited workflows, and reads "
+        "the PR back; the matching read-back takes `open_development_pr`, which records "
+        "`fork.pr_number`. An open PR of the development branch that carries the marker, of "
+        "any revision or head, is adopted, so a PR an earlier failed call left is never "
+        "opened twice. A failed call takes no row and is counted in `github_calls`; at the "
+        "limit `exhaust_development_pr_launches` leads to `development.waiting_human` with "
+        "`development_pr_not_opened`, and `resume_development` returns to "
+        "`development.fix_needed` with a new revision and starts `github_calls` again. A "
+        "record that waits for CI without a PR takes the same rows from "
+        "`development.waiting_ci`, and `record_pr_mismatch` when its head is the base. CI on a "
+        "recorded PR whose head got no workflow run is started once per head, by closing and "
+        "reopening the PR (`ci_bootstrap_recorded`, beside the table); it is not counted in "
+        "`github_calls`. Nothing is opened or started for a paused contribution.",
         ("development.agent_running", "development.waiting_ci", "development.waiting_human",
          "development.fix_needed"),
         edges=(("development.agent_running", "record_pushed_patch"),
-               ("development.waiting_ci", "launch_development_pr"),
-               ("development.waiting_ci", "confirm_development_pr"),
-               ("development.waiting_ci", "exhaust_development_pr_launches"),
+               ("development.waiting_ci", "open_development_pr"),
                ("development.waiting_human", "resume_ci"),
-               ("development.waiting_human", "resume_development")),
-        highlighted=(("development.waiting_ci", "launch_development_pr"),
-                     ("development.waiting_ci", "confirm_development_pr"),
-                     ("development.waiting_ci", "exhaust_development_pr_launches"),
-                     ("development.waiting_human", "resume_ci")),
+               ("development.waiting_human", "resume_development"),),
+        highlighted=(("development.waiting_ci", "open_development_pr"),
+                     ("development.waiting_human", "resume_ci"),),
     ),
     Item(
-        "Who records resolution evidence",
-        "Who writes the resolution evidence record with which `/upstreaming "
-        "resolve-operation` closes an open operation, given that the command cannot name a "
-        "record a human has no way to write? Without a producer every resolution is refused.",
-        "The controller is the trusted producer. When it accepts `/upstreaming "
-        "resolve-operation operation=<id> disposition=confirmed|failed|not-launched "
-        "reason=\"...\"` from an authorized actor on the tracking issue of the operation's "
-        "contribution, it writes the `resolution` evidence record (`resolution-<operation "
-        "id>-<comment id>`) from the authenticated command (actor, comment, issue, body "
-        "digest, disposition, reason) and its own snapshot of the operation (kind, status, "
-        "revision, launches, discoveries) and the contribution, in the same state commit as "
-        "the `resolve_*` row; a refused resolution writes none. The guard checks that the "
-        "record names the operation and states the disposition. The pipeline does not verify "
-        "the human's statement: the evidence makes it auditable, and the reason is stored as "
-        "bounded data and never rendered. Fork provisioning is no operation, so its wait "
-        "holds none open, and `park` and `resume` apply there at once.",
-        ("development.waiting_ci", "development.waiting_human"),
-        edges=(("development.waiting_ci", "exhaust_development_pr_launches"),),
-        highlighted=(("development.waiting_ci", "exhaust_development_pr_launches"),),
+        "A human's statement about a remote effect",
+        "Whether a human can close a remote effect by stating its outcome.",
+        "No. The controller reads every remote effect back itself, so the table takes no "
+        "statement about one, and no command states the outcome of an effect. A human who corrected what kept an effect "
+        "from being made resumes the wait, and the next pass reads what exists and writes "
+        "only what is absent. Fork provisioning follows the same rule, and `park` and "
+        "`resume` apply in its wait at once.",
+        ("development.waiting_human", "development.fix_needed", "handoff.waiting_human",
+         "handoff.building_upstream_branch", "handoff.preparing_submission"),
+        edges=(("development.waiting_human", "resume_development"),
+               ("handoff.waiting_human", "resume_upstream_branch"),
+               ("handoff.waiting_human", "resume_submission_preparation"),),
+        highlighted=(("development.waiting_human", "resume_development"),
+                     ("handoff.waiting_human", "resume_upstream_branch"),),
     ),
     Item(
         "When planning begins",
@@ -2969,12 +2873,25 @@ SETTLED_OPEN_ITEMS: tuple[Item, ...] = (
         highlighted=(('handoff.agent_running', 'accept_submission_rewrite'),),
     ),
     Item(
-        'The attempts of a handoff operation',
-        'How are the launches, the count, and the failures of an `upstream_branch` or `submission_comment` attempt read?',
-        'The operations are launched without a row, like a `ci_rerun` operation: within `operation_launch`, not while the contribution is paused, and never again within 300 seconds of the last launch. An attempt is held while a `handoff.yml` run of it is not completed, or while the run list could not be read, for at most `handoff.RUN_SECONDS` after the last launch; launches spent without a receipt close it as a definite infrastructure failure that fires the retry or exhaustion row. A receipt that arrives later, or one the workflow refused, is not folded. The counter (`count:<k>` on each attempt) is the number of attempts in the current round: a failed attempt below `retries.infrastructure_per_head_failure` plus one takes the retry row, at that count the exhaustion row; after the resume the next attempt counts from one, and a pause does not start the count again. A reviewed series that does not rebuild, or a lease conflict on the upstream branch, is not charged to `upstream_branch`: it takes `return_for_repair`, whatever the count, and an upstream PR open from the upstream branch takes `require_branch_intervention`.',
+        "The attempts of a handoff effect",
+        "How are the attempts, the count, and the failures of the upstream branch write and "
+        "of the submission package read?",
+        "Each is made by the controller without a row, at most one effect per contribution in "
+        "a pass and none while the contribution is paused. An attempt reads first: an "
+        "upstream branch already at the rebuilt clean head, or a package comment that carries "
+        "the marker of the approval, is recorded and nothing is written. A failed or unclear "
+        "call takes no row and is counted in `github_calls`; at "
+        "`retries.infrastructure_per_head_failure` plus one the exhaustion row is taken, the "
+        "resume starts the count again, and a pause does not. A reviewed series that does not "
+        "rebuild, or a lease conflict on the upstream branch, is not counted: it takes "
+        "`return_for_repair`, whatever the count, and a pull request open from the upstream "
+        "branch, a missing development branch, or a development branch other than "
+        "`riscv64-dev` takes `require_branch_intervention`.",
         ('handoff.building_upstream_branch', 'handoff.waiting_human', 'development.fix_needed'),
-        edges=(('handoff.building_upstream_branch', 'retry_upstream_branch'), ('handoff.building_upstream_branch', 'exhaust_upstream_branch_retries'), ('handoff.building_upstream_branch', 'return_for_repair'), ('handoff.building_upstream_branch', 'require_branch_intervention')),
-        highlighted=(('handoff.building_upstream_branch', 'retry_upstream_branch'), ('handoff.building_upstream_branch', 'return_for_repair')),
+        edges=(("handoff.building_upstream_branch", "exhaust_upstream_branch_retries"),
+               ("handoff.building_upstream_branch", "return_for_repair"),
+               ("handoff.building_upstream_branch", "require_branch_intervention"),),
+        highlighted=(("handoff.building_upstream_branch", "return_for_repair"),),
     ),
     Item(
         "CI of the clean head when the tree is the candidate's",
@@ -2986,8 +2903,8 @@ SETTLED_OPEN_ITEMS: tuple[Item, ...] = (
     ),
     Item(
         'The locked wait: the package, the author and the observations',
-        'How are the package operation, the author of the upstream PR, and an observation that verifies nothing read in `handoff.waiting_upstream_pr`?',
-        '`handoff_request.command_id` names the submission package operation, and the reminder links the comment that operation read back. A compatible human author is a `User` account whose id is in `command_authority.actor_ids`; it need not be the human who requested the submission, and a draft pull request is open. An observation that does not verify the upstream PR is recorded by `record_audit_observation` once per distinct observation (fork head, failing candidates, several matching candidates); every reminder after it states the mismatch the observation of that tick finds.',
+        'How are the package comment, the author of the upstream PR, and an observation that verifies nothing read in `handoff.waiting_upstream_pr`?',
+        '`handoff_request.command_id` names the submission package comment, and the reminder links the comment the controller read back (`handoff_request.comment_url`). A compatible human author is a `User` account whose id is in `command_authority.actor_ids`; it need not be the human who requested the submission, and a draft pull request is open. An observation that does not verify the upstream PR is recorded by `record_audit_observation` once per distinct observation (fork head, failing candidates, several matching candidates); every reminder after it states the mismatch the observation of that tick finds.',
         ('handoff.waiting_upstream_pr', 'upstream_review.waiting_ci'),
         edges=(('handoff.waiting_upstream_pr', 'record_audit_observation'), ('handoff.waiting_upstream_pr', 'verify_upstream_pr')),
         highlighted=(('handoff.waiting_upstream_pr', 'record_audit_observation'), ('handoff.waiting_upstream_pr', 'verify_upstream_pr')),
@@ -3020,22 +2937,19 @@ SETTLED_OPEN_ITEMS: tuple[Item, ...] = (
                      ("release_wait.idle", "verify_release")),
     ),
     Item(
-        "Fork writers serialize per fork and never cancel a queued run",
-        "How do the trusted workflows that write a contribution fork wait for each other?",
-        "Development PR and Handoff shared one concurrency group for every fork, with "
-        "GitHub's single pending slot, so a second queued run cancelled the earlier queued "
-        "one and a launch was lost until the controller launched it again. The group is now "
-        "`porting-fork-writer-<fork>` with `queue: max`: the runs of one fork wait in the "
-        "order they were launched and none is cancelled, and the runs of different forks do "
-        "not wait for each other. The controller passes the fork of the operation as the "
-        "`fork` input, and each workflow checks it against the committed state before it "
-        "mints a token. The controller creates the fork and the development branch in its own "
-        "run, before either workflow writes the fork. No row, budget, or record field "
-        "changes.",
+        "The writers of one fork",
+        "How do the trusted writers of a contribution fork keep out of each other's way?",
+        "The controller writes a fork only in its reconcile job, whose concurrency group "
+        "`porting-agent-controller` runs one reconciliation at a time and cancels none, so "
+        "two effects of the controller never write one fork at once, and it creates the fork "
+        "and the development branch before any other write. The other writer is the push job "
+        "of a worker run. Nothing serializes it with the controller: its push and the write "
+        "of the upstream branch each carry a lease on the exact head they expect, so a branch "
+        "that moved fails the write instead of being overwritten. No row, budget, or record "
+        "field is involved.",
         ("development.waiting_ci", "handoff.building_upstream_branch"),
-        edges=(("development.waiting_ci", "launch_development_pr"),
-               ("handoff.building_upstream_branch", "retry_upstream_branch"),),
-        highlighted=(("development.waiting_ci", "launch_development_pr"),),
+        edges=(("development.waiting_ci", "open_development_pr"),),
+        highlighted=(("development.waiting_ci", "open_development_pr"),),
     ),
     Item(
         "Launches with several tasks in flight",

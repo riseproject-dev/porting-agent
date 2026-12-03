@@ -10,8 +10,9 @@ with its `CI.yaml` disabled. Once no workflow run exists for the head
 ``lifecycle.HEAD_CI_START_HOURS`` hours after the record last changed,
 `require_head_ci` asks a human with the workflows of the fork, the ones the
 pipeline disables and why, and the trigger filters that skip the base.
-Before that, a head with no run after ``controller.CI_BOOTSTRAP_MINUTES``
-gets one CI bootstrap of its development PR."""
+Before that, a head with no run after ``effects.CI_BOOTSTRAP_MINUTES``
+gets one CI bootstrap of its development PR, which the controller makes
+itself in its effects pass."""
 
 from __future__ import annotations
 
@@ -21,6 +22,7 @@ from datetime import timedelta
 from pathlib import Path
 
 import collect
+import effects
 import engine
 import lifecycle
 import status_ledger
@@ -31,6 +33,7 @@ HEAD = "de00de784a862929ac137c0187118d8473032d04"
 D2VM_CI = ("name: Tests and Build\non:\n  push:\n    tags: [ 'v*' ]\n  pull_request:\n"
            "    branches: [ main ]\njobs:\n  tests: {runs-on: ubuntu-latest, steps: []}\n")
 RESVG_CI = (Path(__file__).parent / "fixtures/workflows/resvg-py-CI.yaml").read_text()
+OPEN = helpers.policy(read_only=False)
 
 
 class ForkApi(helpers.NoReadApi):
@@ -103,9 +106,8 @@ class TestTheSilentWait(unittest.TestCase):
         api = ForkApi({"ci.yaml": D2VM_CI}, {"ci.yaml": "active"})
         out = tick(waiting(hours=0.25), head=HEAD, ci=no_runs(), api=api)
         self.assertEqual(kinds(out), [])
-        # A run in progress, or an open operation, keeps the wait.
+        # A run in progress keeps the wait.
         rec = waiting()
-        rec["active_operation_id"] = None
         snap = no_runs()
         snap.runs.append({"id": 9, "head_sha": HEAD, "run_attempt": 1, "status": "in_progress",
                           "conclusion": None, "workflow_id": 1, "event": "pull_request",
@@ -115,15 +117,28 @@ class TestTheSilentWait(unittest.TestCase):
     def test_a_silent_head_is_bootstrapped_before_a_human_is_asked(self):
         """`linka-cloud--d2vm/7` again: the worker pushed d4101f7 to its PR
         into `main`, `ci.yaml` was active and matched, and GitHub started no
-        run. After ``controller.CI_BOOTSTRAP_MINUTES`` the PR is closed and
-        reopened once (`dev_pr_update`), before the human wait."""
+        run. After ``effects.CI_BOOTSTRAP_MINUTES`` the effects pass of the
+        controller closes and reopens the PR, once for the head, before the
+        human wait; the tick itself takes no row for the silent head."""
         api = ForkApi({"ci.yaml": D2VM_CI}, {"ci.yaml": "active"})
-        out = tick(waiting(base_ref="main", hours=1), head=HEAD, ci=no_runs(), api=api)
-        self.assertEqual(kinds(out), ["launch_development_pr"])
-        [op] = [r for kind, r in out.staged if kind == "operations"]
-        self.assertEqual((op["kind"], op["target"]["expected_head"]), ("dev_pr_update", HEAD))
+        rec = waiting(base_ref="main", hours=1)
+        out = tick(rec, head=HEAD, ci=no_runs(), api=api)
+        self.assertEqual(kinds(out), [])
         [entry] = out.report["observation"]
         self.assertEqual(entry["ci_silent_head"], HEAD)
+        # The pass of the next run starts CI on the head.
+        self.assertTrue(effects.bootstrap_due(rec, T))
+        self.assertEqual(effects.due(rec, OPEN, T), effects.CI_BOOTSTRAP)
+        early = waiting(base_ref="main", hours=(effects.CI_BOOTSTRAP_MINUTES - 1) / 60)
+        self.assertFalse(effects.bootstrap_due(early, T))
+        # Once per head: a head CI was started on waits for a run, then for
+        # a human.
+        started = dict(rec, ci_bootstrap_head=HEAD)
+        self.assertFalse(effects.bootstrap_due(started, T))
+        self.assertIsNone(effects.due(started, OPEN, T))
+        late = dict(waiting(base_ref="main"), ci_bootstrap_head=HEAD)
+        self.assertEqual(kinds(tick(late, head=HEAD, ci=no_runs(), api=api)),
+                         ["require_head_ci"])
 
     def test_unreadable_workflows_still_ask_a_human(self):
         out = tick(waiting(), head=HEAD, ci=no_runs())

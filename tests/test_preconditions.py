@@ -113,8 +113,7 @@ class TestEveryGuardRefusesWithItsKind(unittest.TestCase):
         for state, verb, t, _target in all_rows():
             for guard in t.guard:
                 name = guard.removesuffix(" remains")
-                if name not in lc.BUDGETS or name not in engine.RECORD_COUNTERS \
-                        and name not in ("operation_launch",):
+                if name not in lc.BUDGETS or name not in engine.RECORD_COUNTERS:
                     continue
                 rec, kwargs = scenario(state, verb, t)
                 counts = dict(kwargs["counts"], **{name: lc.budget_limit(name, POLICY)})
@@ -127,20 +126,27 @@ class TestEveryGuardRefusesWithItsKind(unittest.TestCase):
                     checked += 1
         self.assertGreater(checked, 20)
 
-    def test_an_open_operation_fences(self):
+    def test_a_requested_task_fences(self):
         checked = 0
         for state, verb, t, _target in all_rows():
-            if not ({"no open operation", lc.QUIESCENT} & set(t.guard)):
+            if not ({lc.NO_TASK, "no task requested"} & set(t.guard)):
                 continue
             rec, kwargs = scenario(state, verb, t)
+            if rec["active_task"] is not None:
+                continue
+            busy = dict(rec, active_task={"dedupe_key": "example--proj/12@0:planning",
+                                          "task": "planning", "revision": 0, "attempt": 1,
+                                          "requested_at": NOW, "deadline_at": NOW,
+                                          "generation": 0, "launched_at": None,
+                                          "reason_ids": [], "feedback_evidence_ids": []})
             with self.subTest(state=state, verb=verb):
-                out = engine.preconditions(rec, verb, **dict(
-                    {k: v for k, v in kwargs.items() if k != "cause_id"},
-                    open_operations=("op-open",)))
+                out = engine.preconditions(busy, verb, **{k: v for k, v in kwargs.items()
+                                                          if k != "cause_id"})
                 self.assertIsInstance(out, engine.Refused)
                 self.assertEqual(out.kind, engine.Refusal.FENCED)
+                self.assertIn(out.guard, (lc.NO_TASK, "no task requested"))
                 checked += 1
-        self.assertGreater(checked, 10)
+        self.assertGreater(checked, 5)
 
     def test_the_mask_of_the_flag_is_paused(self):
         rec = contribution(activity="fix_needed", plan_evidence_id="plan-1", scope_paths=["a"],

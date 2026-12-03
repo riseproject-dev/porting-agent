@@ -86,14 +86,13 @@ class TestTick(unittest.TestCase):
             "body": "request", "labels": [{"name": "upstreaming-request"}]}
             for r in records.values() if r["tracking_issue"]["number"] not in deleted}
         return controller.tick(
-            contributions=records, operations={}, consumed={}, projects={}, policy=policy(),
+            contributions=records, consumed={}, projects={}, policy=policy(),
             inputs=controller.Inputs(now=T, tracking_issues=raws,
                                      deleted_issues=frozenset(deleted),
                                      pressure=capacity.Pressure(ok=True)))
 
     def test_a_deleted_issue_withdraws_from_any_state_and_the_others_go_on(self):
-        gone = _issue(54, "baseplate--resvg/54", activity="waiting_ci",
-                      active_operation_id="op-1")
+        gone = _issue(54, "baseplate--resvg/54", activity="waiting_ci")
         other = _issue(7, "linka--d2vm/7", activity="waiting_ci")
         other["upstream"] = dict(other["upstream"], full_name="linka/d2vm")
         res = self.tick({"gone": gone, "other": other}, {54})
@@ -101,7 +100,6 @@ class TestTick(unittest.TestCase):
         withdrawn = finals["baseplate--resvg/54"]
         self.assertEqual((withdrawn["phase"], withdrawn["terminal_reason"]),
                          ("closed", "withdrawn"))
-        self.assertIsNone(withdrawn["active_operation_id"])
         self.assertIsNone(withdrawn["active_task"])
         self.assertNotEqual(finals.get("linka--d2vm/7", other)["phase"], "closed")
         self.assertEqual([v["kind"] for k, v in res.staged if k == "events"],

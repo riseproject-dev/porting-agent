@@ -35,7 +35,6 @@ from typing import Any
 import branches
 import engine
 import lifecycle
-import recovery
 import release
 import schemas
 from common import (
@@ -60,7 +59,6 @@ SECRET_PATTERNS = [
 _ID_KEY = {
     "projects": "project_id",
     "contributions": "contribution_id",
-    "operations": "operation_id",
     "commands": "command_id",
     "evidence": "evidence_id",
 }
@@ -218,6 +216,30 @@ class DiffReport:
 MIGRATION_FILE = re.compile(r"migrations/[a-z0-9_]+\.py|tests/test_migration_[a-z0-9_]+\.py")
 
 
+# The directory of the records of the remote operations, from when a separate
+# workflow made each remote effect. Nothing reads or writes it: its files are
+# kept as history, and only a one-shot migration may rewrite one.
+HISTORY_KIND = "operations"
+
+
+def check_history_blob(path: str, data: bytes) -> list[str]:
+    """Validate the content of a history file that a one-shot migration
+    rewrote: a JSON object with no credential and no forbidden text."""
+    try:
+        text = data.decode("utf-8")
+        record = json.loads(text)
+    except (UnicodeDecodeError, json.JSONDecodeError) as e:
+        return [f"{path}: not UTF-8 JSON ({e})"]
+    problems = []
+    if not isinstance(record, dict):
+        problems.append(f"{path}: not a JSON object")
+    if find_secrets(text):
+        problems.append(f"{path}: content matches a credential pattern")
+    if _forbidden_state_text(record):
+        problems.append(f"{path}: content contains forbidden repository text U+2014")
+    return problems
+
+
 def validate_state_diff(repo: Path, base: str, candidate: str, policy: dict,
                         removed: tuple[str, ...] = ()) -> DiffReport:
     """Check that ``candidate`` differs from ``base`` only by valid state.
@@ -228,6 +250,8 @@ def validate_state_diff(repo: Path, base: str, candidate: str, policy: dict,
     ``removed`` names the one-shot migrations the commit removes
     (``MIGRATION_FILE``), which the migration job passes: the removal of
     exactly these files is accepted, and nothing else outside ``.state/``.
+    Only such a commit may rewrite an existing file of the history directory
+    (``HISTORY_KIND``).
     """
     rep = DiffReport()
     parents = _git(repo, "rev-list", "--parents", "-n1", candidate).decode().split()[1:]
@@ -237,6 +261,8 @@ def validate_state_diff(repo: Path, base: str, candidate: str, policy: dict,
     raw = _git(repo, "diff-tree", "-r", "-z", "--no-renames", "--no-commit-id",
                base, candidate)
     fields = raw.split(b"\0")
+    gone: set[str] = set()
+    history: list[str] = []
     i = 0
     while i < len(fields) - 1:
         meta = fields[i].decode()
@@ -245,6 +271,14 @@ def validate_state_diff(repo: Path, base: str, candidate: str, policy: dict,
         old_mode, new_mode, old_sha, new_sha, status = meta.lstrip(":").split()
         rep.changed.append(path)
         if path in removed and status == "D" and MIGRATION_FILE.fullmatch(path):
+            gone.add(path)
+            continue
+        if removed and status == "M" and new_mode == old_mode == "100644" \
+                and path.split("/")[:2] == [STATE_ROOT, HISTORY_KIND]:
+            data = _git(repo, "cat-file", "blob", new_sha)
+            rep.total_bytes += len(data)
+            rep.problems.extend(check_history_blob(path, data))
+            history.append(path)
             continue
         if not path.startswith(STATE_ROOT + "/"):
             rep.problems.append(f"{path}: outside {STATE_ROOT}/")
@@ -265,13 +299,11 @@ def validate_state_diff(repo: Path, base: str, candidate: str, policy: dict,
         rep.problems.extend(blob_problems)
         if not blob_problems and _awaits_migration(path, json.loads(data)):
             rep.problems.append(f"{path}: written in a shape that awaits the record migration")
-        if not blob_problems and path.startswith(f"{STATE_ROOT}/operations/"):
-            # An operation's status changes only by rows of the operation
-            # table: a closed operation never changes status.
-            before = json.loads(_git(repo, "cat-file", "blob", old_sha)) if status == "M" else None
-            why = recovery.transition_problem(before, json.loads(data))
-            if why:
-                rep.problems.append(f"{path}: {why}")
+    # A history file is rewritten only by the commit that removes the one-shot
+    # migration that rewrote it.
+    if history and gone != set(removed):
+        rep.problems.extend(f"{path}: rewritten without the removal of its migration"
+                            for path in history)
     # Case-insensitive collisions anywhere in the resulting state tree.
     names = _git(repo, "ls-tree", "-r", "-z", "--name-only", candidate, "--", STATE_ROOT)
     seen: dict[str, str] = {}
@@ -950,7 +982,7 @@ def migrate_release_resume(record: dict, *, now: str) -> tuple[dict, dict]:
 # GitHub does not always start a `pull_request` run for the push of a new
 # head to a development PR. The controller now bootstraps CI on such a head
 # (closing and reopening the PR) once no workflow run showed for it after
-# ``controller.CI_BOOTSTRAP_MINUTES``. Before that, the contribution waited
+# ``effects.CI_BOOTSTRAP_MINUTES``. Before that, the contribution waited
 # ``lifecycle.HEAD_CI_START_HOURS`` and asked a human (`head_ci_missing`). The
 # record migration returns a contribution asked before
 # ``engine.CI_BOOTSTRAP_CUTOFF`` to `development.waiting_ci` with the action
@@ -1020,10 +1052,8 @@ def migrate_ci_wait_resume(record: dict, *, now: str) -> tuple[dict, dict]:
 # confirmation leads to `development.waiting_ci`, and CI on the head decides
 # what follows (a failure returns with a repair task).
 # The wait for a development PR that does not match the record ends in
-# `development.waiting_ci`, since that PR is replaced. An open operation
-# targets the old branch: the record releases it and the controller closes it
-# as stale. Any other wait, and `parked.idle`, keep their state; the
-# development state their resume or refresh leads to plans the same operation.
+# `development.waiting_ci`, since that PR is replaced. Any other wait, and
+# `parked.idle`, keep their state.
 # The head, the revision and the evidence are kept. A record on such a branch
 # in another phase has no migration: the controller stops with an error.
 
@@ -1262,43 +1292,17 @@ def apply_pending_record_migrations(root: Path, policy: dict, *, now: str,
     return written
 
 
-def resolution_problems(operations: dict[str, dict], evidence: dict[str, dict]) -> list[str]:
-    """Each resolved operation names the `resolution` evidence record of that
-    operation, which the controller writes in the same commit."""
-    by_id = {e.get("evidence_id"): e for e in evidence.values()}
-    problems = []
-    for op in operations.values():
-        resolution = op.get("resolution")
-        if not resolution:
-            continue
-        record = by_id.get(resolution.get("evidence_id"))
-        if record is None:
-            problems.append(f"operation {op['operation_id']}: its resolution evidence "
-                            f"{resolution.get('evidence_id')} does not exist")
-        elif record.get("kind") != "resolution":
-            problems.append(f"operation {op['operation_id']}: evidence "
-                            f"{record['evidence_id']} is not a resolution record")
-        elif (record.get("resolution") or {}).get("operation_id") != op["operation_id"]:
-            problems.append(f"operation {op['operation_id']}: resolution evidence "
-                            f"{record['evidence_id']} names another operation")
-    return problems
-
-
 def cmd_validate(args: argparse.Namespace) -> int:
     policy = load_policy()
     store = StateStore(Path(args.root) if args.root else repository_root(), policy)
     bad = 0
     loaded: dict[str, dict[str, dict]] = {}
-    for kind in ("projects", "contributions", "operations", "commands", "events", "evidence"):
+    for kind in ("projects", "contributions", "commands", "events", "evidence"):
         try:
             loaded[kind] = store.load_all(kind)
             print(f"{kind}: {len(loaded[kind])} valid")
         except StateError as error:
             print(f"{kind}: INVALID: {error}", file=sys.stderr)
-            bad += 1
-    if "operations" in loaded and "evidence" in loaded:
-        for problem in resolution_problems(loaded["operations"], loaded["evidence"]):
-            print(f"operations: INVALID: {problem}", file=sys.stderr)
             bad += 1
     try:
         awaiting = pending_record_migrations(store.root, policy)

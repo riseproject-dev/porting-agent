@@ -26,7 +26,6 @@ import commands
 import engine
 import lifecycle
 import reconcile
-import recovery
 import release
 import review_response
 import schemas
@@ -77,12 +76,11 @@ def pull(head=SHA_A, state="open", merged=False):
 
 
 def tick(rec, publications=(), *, verdict="pending", pr=None, branch=SHA_A, feedback=None,
-         now=T, evidence=None, operations=None, contracts=(), pypi=None, contains=None, github=None,
+         now=T, evidence=None, contracts=(), pypi=None, contains=None, github=None,
          audited=None, comments=(), capacity_ok=False, snap=None):
     evidence = dict(evidence or {})
     evidence.update({c["evidence_id"]: c for c in contracts})
-    snapshot = reconcile.Snapshot({"c": copy.deepcopy(rec)}, copy.deepcopy(operations or {}), {},
-                                  {}, evidence, audited or {})
+    snapshot = reconcile.Snapshot({"c": copy.deepcopy(rec)}, {}, {}, evidence, audited or {})
     reads = []
 
     def upstream_pull(_api, _record):
@@ -152,25 +150,6 @@ class StaticApi:
 
     def get(self, _path, **_kwargs):
         return {"commit": {"committer": {"date": "2026-11-20T00:00:00Z"}}}
-
-
-def branch_operation(rec, head, *, confirmed=True):
-    """The branch operation of a publication to `riscv64` that put ``head``
-    there: confirmed by reading the branch back, or uncertain."""
-    op = recovery.plan(contribution_id=rec["contribution_id"], revision=rec["revision"],
-                       kind="branch_update", policy_version=POLICY["policy_version"],
-                       reason_ids=[f"publish:{head[:12]}"],
-                       target={"repository_id": 2, "repository": "riseproject-upstreaming/proj",
-                               "ref": "riscv64", "expected_head": SHA_A, "base_sha": SHA_C},
-                       proposed={"commit": head, "tree": "d" * 40, "parents": [SHA_A],
-                                 "marker": None, "content_digest": "0" * 64,
-                                 "changed_files": ["a"]}, now=NOW)
-    op = recovery.mark_applying(op, NOW, facts=frozenset(recovery.RECEIPT_FACTS))
-    op = recovery.mark_result(op, response_ok=None if not confirmed else True,
-                              external_ids={}, now=NOW)
-    if confirmed:
-        op = recovery.record_discovery(op, "confirmed", f"riscv64 at {head}", NOW)
-    return op
 
 
 def published(rec, head, files=("a",), check="accepted", **fields):
@@ -347,11 +326,10 @@ class TestObservation(unittest.TestCase):
         self.assertEqual(kinds(out), ["record_merge"])
 
     def test_a_head_other_than_the_recorded_one_is_an_external_change(self):
-        # Even with a confirmed publication operation that put the head on
-        # `riscv64`: only the row that folds its Result records that head.
-        op = branch_operation(record(), SHA_B)
+        # Only the row that folds a Result records the head it put on
+        # `riscv64`.
         rec = record()
-        out = tick(rec, pr=pull(head=SHA_B), branch=SHA_B, operations={op["operation_id"]: op})
+        out = tick(rec, pr=pull(head=SHA_B), branch=SHA_B)
         self.assertEqual(kinds(out), ["record_head_change"])
         after = final(out, rec)
         self.assertEqual(after["pending_human_action"]["kind"], "upstream_head_changed")
@@ -406,7 +384,7 @@ class TestObservation(unittest.TestCase):
         parked = contribution(phase="parked", activity="idle", parked_reason="x",
                               previous_phase="upstream_review",
                               upstream_pr=copy.deepcopy(UPSTREAM_PR))
-        snapshot = reconcile.Snapshot({"c": copy.deepcopy(parked)}, {}, {}, {}, {})
+        snapshot = reconcile.Snapshot({"c": copy.deepcopy(parked)}, {}, {}, {})
         abandon = {"issue_number": 12, "comment": {"id": 902, "user": dict(OWNER),
                                                    "body": '/upstreaming abandon reason="gone"'}}
         with mock.patch("observe_ci.collect.upstream_pull",

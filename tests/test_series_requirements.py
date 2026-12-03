@@ -284,7 +284,8 @@ class TestLiveRecord(unittest.TestCase):
         added, removed = engine.with_defaults(copy.deepcopy(rec))[1:]
         self.assertEqual(added, [])
         self.assertLessEqual(set(removed), {"held_patch", "review_comments",
-                                            "budget.review_rejections", "submission_review_id"})
+                                            "budget.review_rejections", "submission_review_id",
+                                            "active_operation_id"})
         self.assertEqual(engine.state_key(rec), "handoff.awaiting_submission")
         plan = json.loads((frozen / "evidence" / f"{rec['plan_evidence_id']}.json").read_text())
         self.assertEqual(commit_rules.series_requirements_from_plan(plan["data"]), [])

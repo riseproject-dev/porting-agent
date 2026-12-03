@@ -87,8 +87,8 @@ class Refusal(StrEnum):
 
     NOT_APPLICABLE = "not_applicable"      # no row for this verb in this state
     PAUSED = "paused"                      # the mask of the paused flag, or "not paused"
-    COMMAND_MISMATCH = "command_mismatch"  # wrong revision, head or operation, no reason
-    FENCED = "fenced"                      # an open operation, a requested task
+    COMMAND_MISMATCH = "command_mismatch"  # wrong revision or head, no reason
+    FENCED = "fenced"                      # a requested task
     BUDGET_EXHAUSTED = "budget_exhausted"  # a "remains" guard is false
     FACT_MISSING = "fact_missing"          # a fact the row needs was not asserted
     GUARD_UNMET = "guard_unmet"            # another record predicate of the row is false
@@ -142,8 +142,8 @@ class Applied:
     record: dict[str, Any]
     event: dict[str, Any]
     verb: str
-    # Budgets charged whose counter lives outside the record (an operation's
-    # attempts); the caller persists them.
+    # Budgets charged whose counter lives outside the record; the caller
+    # persists them.
     charged: tuple[str, ...] = ()
     # The counter a resume started again: {"counter", "count"}.
     restarted: dict[str, Any] | None = None
@@ -180,7 +180,6 @@ class Context:
     command: Command | None = None
     facts: frozenset[str] = frozenset()
     counts: dict[str, int] = field(default_factory=dict)
-    open_operations: tuple[str, ...] | None = None
     # The evidence record ``last_ci_evidence_id`` names, supplied by the
     # caller from the store: the failing CI job of the head is decided from it.
     ci_evidence: dict[str, Any] | None = None
@@ -226,8 +225,6 @@ PREDICATE_REFUSALS: dict[str, Refusal] = {
     "exact_clean_head": Refusal.COMMAND_MISMATCH,
     "not_paused": Refusal.PAUSED,
     "pause_allowed": Refusal.PAUSED,
-    "no_open_operation": Refusal.FENCED,
-    "quiescent": Refusal.FENCED,
     "no_requested_task": Refusal.FENCED,
     "no_task_requested": Refusal.FENCED,
     "repair_budgets_remain": Refusal.BUDGET_EXHAUSTED,
@@ -274,13 +271,6 @@ def _fact(guard: str, name: str) -> None:
 def is_paused(record: dict) -> bool:
     """Whether the stop flag is set."""
     return bool(record.get("paused"))
-
-
-def open_operations(ctx: Context) -> tuple[str, ...]:
-    if ctx.open_operations is not None:
-        return ctx.open_operations
-    active = ctx.record.get("active_operation_id")
-    return (active,) if active else ()
 
 
 def _command_revision(ctx: Context) -> int | None:
@@ -369,19 +359,6 @@ def _pause_allowed(ctx: Context) -> str | None:
 def _not_terminal(ctx: Context) -> str | None:
     state = lc.LIFECYCLE.get(ctx.state)
     return f"contribution is terminal ({ctx.state})" if state and state.kind == "terminal" else None
-
-
-def _no_open_operation(ctx: Context) -> str | None:
-    ops = open_operations(ctx)
-    return f"operation {ops[0]} is open" if ops else None
-
-
-_record("no open operation", "no_open_operation")(_no_open_operation)
-
-
-@_record(lc.QUIESCENT, "quiescent")
-def _quiescent(ctx: Context) -> str | None:
-    return _no_open_operation(ctx)
 
 
 def _no_task(ctx: Context) -> str | None:
@@ -583,6 +560,8 @@ def budget_count(name: str, ctx: Context) -> int | None:
         return int(budget.get("planning_attempts", 0))
     if name == "fork_provisioning":
         return int(budget.get("fork_provisioning", 0))
+    if name == "github_calls":
+        return int(budget.get("github_calls", 0))
     if name == "repair_attempts_cluster":
         clusters = budget.get("clusters") or {}
         if ctx.cluster is not None:
@@ -618,6 +597,7 @@ def head_reruns(record: dict) -> dict:
 
 # Budgets whose counter is a field of the contribution record.
 RECORD_COUNTERS = ("task_total", "no_progress", "planning_attempts", "fork_provisioning",
+                   "github_calls",
                    "repair_attempts_cluster", "task_recovery",
                    "source_reads", *RERUN_COUNTERS)
 
@@ -857,6 +837,15 @@ def _recovery_exhausted(ctx: Context) -> str | None:
     return found if isinstance(found, str) else None
 
 
+@_record(lc.NO_DEVELOPMENT_PR_DUE, "no_development_pr_due")
+def _no_development_pr_due(ctx: Context) -> str | None:
+    """No task is requested while a published head awaits its development
+    PR: the caller asserts ``development_pr_due`` when it read one."""
+    if _asserted(ctx, "development_pr_due"):
+        return lc.DEVELOPMENT_PR_DUE
+    return None
+
+
 @_record(lc.NOT_PIPELINE_FAILURE, "not_pipeline_failure")
 def _not_pipeline_failure(ctx: Context) -> str | None:
     if _asserted(ctx, "pipeline_failure"):
@@ -892,9 +881,8 @@ for _guard, _name in (
     (lc.PIPELINE_CHANGED, "pipeline_changed_since_pause"),
     ("intake label removed", "intake_label_removed"),
     ("the tracking issue is deleted", "tracking_issue_deleted"),
-    (lc.DEVELOPMENT_PR_PLANNED, "development_pr_operation_planned"),
-    ("exact development PR readback", "development_pr_read_back"),
-    ("the receipt matches the operation", "receipt_matches_operation"),
+    (lc.DEVELOPMENT_PR_DUE, "development_pr_due"),
+    (lc.DEVELOPMENT_PR_READ_BACK, "development_pr_read_back"),
     (lc.FORK_READ_BACK, "fork_and_ref_read_back"),
     (lc.PROVISIONING_FAILED_TEMPORARILY, "provisioning_failed_temporarily"),
     ("the prerequisite is corrected", "prerequisite_corrected"),
@@ -926,8 +914,6 @@ for _guard, _name in (
     (lc.CANDIDATE_FAILED, "candidate_head_failed"),
     (lc.CANDIDATE_NOT_FAILED, "candidate_head_not_failed"),
     ("the observed fork head differs from the candidate head", "candidate_head_changed"),
-    ("the lease write or its readback failed with an infrastructure error",
-     "cleanup_infrastructure_error"),
     ("the lease write and ref readback match the reviewed series", "clean_head_read_back"),
     ("the reviewed series does not rebuild to the reviewed head, or the lease on the upstream branch "
      "conflicts", "upstream_branch_invalid"),
@@ -940,7 +926,6 @@ for _guard, _name in (
     (lc.CLEAN_HEAD_CI_MISSING, "clean_head_ci_missing"),
     ("a blocking CI failure on the clean head, or the observed upstream branch head differs from the "
      "clean head", "clean_head_needs_repair"),
-    ("posting the package failed", "submission_comment_failed"),
     (lc.CLEAN_HEAD_MOVED, "clean_head_moved"),
     ("the package comment is read back", "submission_package_read_back"),
     ("an observation that does not satisfy verify_upstream_pr", "unverified_upstream_observation"),
@@ -1035,8 +1020,8 @@ PIPELINE_VERBS: dict[str, str] = {
     "record_ci_failure": "observe_ci",
     "return_for_feedback": "observe_ci",
     "record_pr_mismatch": "observe_ci",
-    # A required job that was cancelled or lost its runner: a `ci_rerun`
-    # operation within `interrupted_reruns`, and the wait once it is spent.
+    # A required job that was cancelled or lost its runner: a rerun
+    # within `interrupted_reruns`, and the wait once it is spent.
     "rerun_interrupted_ci": "observe_ci",
     "exhaust_interrupted_reruns": "observe_ci",
     # CI on the exact head that is complete and establishes no verdict.
@@ -1135,13 +1120,11 @@ PIPELINE_VERBS: dict[str, str] = {
     "provision_fork": "controller",
     "record_provisioning_failure": "controller",
     "require_provisioning_intervention": "controller",
-    # The development PR operation of `development.waiting_ci` (the PR and
-    # the CI bootstrap): its launches within `operation_launch`, the wait once
-    # that budget is exhausted, and its confirmation by the receipt and
-    # readback (a row the operation fires through ``recovery.fire``).
-    "launch_development_pr": "controller",
+    # The development PR of a published head, which the controller opens
+    # itself (``effects``): the row taken on its read-back, and the wait once
+    # `github_calls` is exhausted.
+    "open_development_pr": "controller",
     "exhaust_development_pr_launches": "controller",
-    "confirm_development_pr": "recovery",
     # The submission rewrite task: its allocation and the exhaustion of
     # `task_total` where it is due, its Results, which the trusted checks
     # decide, and a rewrite whose artifact expired.
@@ -1149,17 +1132,15 @@ PIPELINE_VERBS: dict[str, str] = {
     "accept_submission_rewrite": "reconcile",
     "reject_submission_rewrite": "reconcile",
     "expire_submission_rewrite": "controller",
-    # The handoff operations (building the upstream branch, the submission package):
-    # the rows each attempt fires through ``recovery.fire`` when its verified
-    # receipt is folded, or when the controller closes an attempt whose
-    # launches are spent without one.
-    "confirm_clean_head": "recovery",
-    "retry_upstream_branch": "recovery",
-    "exhaust_upstream_branch_retries": "recovery",
-    "require_branch_intervention": "recovery",
-    "confirm_submission_package": "recovery",
-    "retry_submission_comment": "recovery",
-    "exhaust_comment_retries": "recovery",
+    # The handoff effects the controller makes itself (``effects``): the
+    # upstream branch and the submission package, each taken on its
+    # read-back, and the waits once `github_calls` is exhausted or a human
+    # is needed.
+    "confirm_clean_head": "controller",
+    "exhaust_upstream_branch_retries": "controller",
+    "require_branch_intervention": "controller",
+    "confirm_submission_package": "controller",
+    "exhaust_comment_retries": "controller",
     # CI on the clean head, and the locked wait for the upstream PR, by
     # observation.
     "accept_clean_head_ci": "observe_ci",
@@ -1310,7 +1291,7 @@ def exempt_from_requirements(verb: str, t: lc.Transition, name: str) -> bool:
 
 
 def _guards(record: dict, verb: str, *, policy: dict, now: str, command: Command | None,
-            facts, counts, open_operations, ci_evidence
+            facts, counts, ci_evidence
             ) -> tuple[Refused | None, Context | None, lc.Transition | None, str | None]:
     """The guards of the row of ``verb``: the first refusal, or ``None`` and
     the context, transition and target."""
@@ -1328,7 +1309,7 @@ def _guards(record: dict, verb: str, *, policy: dict, now: str, command: Command
             raise
         return Refused(Refusal.NOT_APPLICABLE, verb, None, str(error)), None, None, None
     ctx = Context(record, state, policy, now, command, frozenset(facts), dict(counts or {}),
-                  open_operations, ci_evidence)
+                  ci_evidence)
     masked = _mask(ctx, verb, t, target)
     if masked:
         return Refused(Refusal.PAUSED, verb, None, masked), ctx, t, target
@@ -1353,11 +1334,10 @@ def _guards(record: dict, verb: str, *, policy: dict, now: str, command: Command
 def _evaluate(record: dict, verb: str, *, policy: dict, now: str, command: Command | None = None,
               facts=(), values: dict[str, Any] | None = None,
               counts: dict[str, int] | None = None,
-              open_operations: tuple[str, ...] | None = None,
               ci_evidence: dict | None = None) -> _Evaluation:
     refused, ctx, t, target = _guards(record, verb, policy=policy, now=now, command=command,
                                       facts=facts, counts=counts,
-                                      open_operations=open_operations, ci_evidence=ci_evidence)
+                                      ci_evidence=ci_evidence)
     if refused is not None:
         return _Evaluation(refused)
     # The effects are simulated on a copy: a record the schema refuses is
@@ -1387,7 +1367,6 @@ def _evaluate(record: dict, verb: str, *, policy: dict, now: str, command: Comma
 def preconditions(record: dict, verb: str, *, policy: dict, now: str,
                   command: Command | None = None, facts=(),
                   values: dict[str, Any] | None = None, counts: dict[str, int] | None = None,
-                  open_operations: tuple[str, ...] | None = None,
                   ci_evidence: dict | None = None) -> Ok | Refused:
     """Whether ``verb`` can be taken now: ``Ok`` with the state it leads to,
     or ``Refused`` with its kind. Pure: the record is never changed. The
@@ -1399,27 +1378,26 @@ def preconditions(record: dict, verb: str, *, policy: dict, now: str,
     contradictory fact, a value for a field the row does not set, or a
     missing value."""
     return _evaluate(record, verb, policy=policy, now=now, command=command, facts=facts,
-                     values=values, counts=counts, open_operations=open_operations,
-                     ci_evidence=ci_evidence).result
+                     values=values, counts=counts, ci_evidence=ci_evidence).result
 
 
 # The call sites outside the engine that may ask, without taking it, whether
 # a row would be admitted (``row_admitted``): the trusted CI rerun workflow,
-# which cannot take the row the reconciler takes later, and the fold of a
-# patch Result, which chooses its row by it.
-ROW_QUERY_SITES = frozenset({("ci_rerun", "preflight"), ("reconcile", "fold_patch_result")})
+# which cannot take the row the reconciler takes later, the fold of a
+# patch Result, which chooses its row by it, and the observation of
+# interrupted CI, which takes no row while no completed run can be rerun.
+ROW_QUERY_SITES = frozenset({("ci_rerun", "preflight"), ("reconcile", "fold_patch_result"),
+                             ("observe_ci", "_rerun_interrupted")})
 
 
 def row_admitted(record: dict, verb: str, *, policy: dict, now: str, facts=(),
                  command: Command | None = None, counts: dict[str, int] | None = None,
-                 open_operations: tuple[str, ...] | None = None,
                  ci_evidence: dict | None = None) -> Refused | None:
     """The read-only query of ``ROW_QUERY_SITES``: ``None`` when the guards
     of ``verb`` hold, else its refusal. It evaluates the guards only (the
     effects need the values the row would set)."""
     refused, *_rest = _guards(record, verb, policy=policy, now=now, command=command, facts=facts,
-                              counts=counts, open_operations=open_operations,
-                              ci_evidence=ci_evidence)
+                              counts=counts, ci_evidence=ci_evidence)
     return refused
 
 
@@ -1459,6 +1437,7 @@ REASON_VALUES = frozenset({"parked_reason", "paused_reason"})
 _EMPTY: dict[str, Any] = {
     "pending_feedback_evidence_ids": [], "scope_coverage_complete": False, "paused": False,
     "budget.clusters": {}, "budget.no_progress_streak": 0, "budget.fork_provisioning": 0,
+    "budget.github_calls": 0,
 }
 
 
@@ -1493,14 +1472,15 @@ def reset_generation(record: dict) -> dict:
                      "base_ref": intake.requested_target_branch(record["tracking_issue"]),
                      "base_sha": None},
         "fork": None, "upstream_pr": None, "target_contract_id": None,
-        "prerequisite_ids": [], "active_operation_id": None,
+        "prerequisite_ids": [],
         # processed_results is kept as a replay fence against old run artifacts.
         "processed_review_ids": [], "processed_review_comment_ids": [],
         "processed_pr_conversation_comment_ids": [],
         "pending_feedback_evidence_ids": [], "active_task": None,
         "plan_evidence_id": None, "scope_coverage_complete": False,
         "scope_paths": None, "debug_commits": [], "clean_head_sha": None,
-        "clean_head_ci_since": None,
+        "clean_head_ci_since": None, "clean_head_ci_dispatch": None,
+        "ci_rerun": None, "ci_bootstrap_head": None,
         "submission_rewrite_id": None,
         "handoff_request": None, "handoff_approval": None,
         "last_ci_evidence_id": None, "merge": None, "retirement": None,
@@ -1523,6 +1503,8 @@ def _restart_counter(rec: dict, name: str) -> None:
         budget["planning_attempts"] = 0
     elif name == "fork_provisioning":
         budget["fork_provisioning"] = 0
+    elif name == "github_calls":
+        budget["github_calls"] = 0
     elif name == "repair_attempts_cluster":
         budget["clusters"] = {}
     elif name == "source_reads":
@@ -1704,7 +1686,7 @@ def _apply_effects(ctx: Context, verb: str, t: lc.Transition, target: str,
 
 
 _CAUSE = {lc.Trigger.COMMAND: "command", lc.Trigger.OBSERVATION: "observation",
-          lc.Trigger.RESULT: "result", lc.Trigger.OPERATION: "operation",
+          lc.Trigger.RESULT: "result",
           lc.Trigger.TICK: "tick"}
 
 
@@ -1733,7 +1715,6 @@ def try_apply_transition(record: dict, verb: str, *, policy: dict, now: str,
                          cause_id: str | None = None, command: Command | None = None,
                          facts=(), values: dict[str, Any] | None = None,
                          counts: dict[str, int] | None = None,
-                         open_operations: tuple[str, ...] | None = None,
                          ci_evidence: dict | None = None, actor: dict | None = None,
                          details: dict[str, Any] | None = None) -> Applied | Refused:
     """Take the table transition ``verb`` from the state ``record`` is in when
@@ -1749,8 +1730,7 @@ def try_apply_transition(record: dict, verb: str, *, policy: dict, now: str,
     allow (an unknown verb or fact, a value for a field the row does not
     set, a missing value) raises ``TransitionError``."""
     evaluation = _evaluate(record, verb, policy=policy, now=now, command=command, facts=facts,
-                           values=values, counts=counts, open_operations=open_operations,
-                           ci_evidence=ci_evidence)
+                           values=values, counts=counts, ci_evidence=ci_evidence)
     if isinstance(evaluation.result, Refused):
         return evaluation.result
     return _apply_transition(evaluation, record, now=now, cause_id=cause_id, actor=actor,
@@ -1766,14 +1746,13 @@ def try_apply_one_of(record: dict, verbs, *, policy: dict, now: str,
     common. More than one admitted row is a table error
     (``TransitionError``)."""
     common = {k: v for k, v in kwargs.items()
-              if k in ("command", "facts", "counts", "open_operations", "ci_evidence")}
+              if k in ("command", "facts", "counts", "ci_evidence")}
     refused: list[Refused] = []
     admitted = []
     for verb in dict.fromkeys(verbs):
         why, *_rest = _guards(record, verb, policy=policy, now=now,
                               command=common.get("command"), facts=common.get("facts", ()),
                               counts=common.get("counts"),
-                              open_operations=common.get("open_operations"),
                               ci_evidence=common.get("ci_evidence"))
         (refused if why else admitted).append(why or verb)
     if len(admitted) > 1:
@@ -1908,7 +1887,7 @@ RECORD_DEFAULTS: dict[str, Any] = {
     "paused_by": None, "parked_reason": None, "terminal_reason": None, "previous_phase": None,
     "admission_class": None, "admission_override": None,
     "distributions": [], "fork": None, "upstream_pr": None, "target_contract_id": None,
-    "prerequisite_ids": [], "active_operation_id": None,
+    "prerequisite_ids": [],
     "processed_results": [], "processed_review_ids": [],
     "processed_review_comment_ids": [], "processed_pr_conversation_comment_ids": [],
     "pending_feedback_evidence_ids": [], "active_task": None, "plan_evidence_id": None,
@@ -1922,7 +1901,11 @@ RECORD_DEFAULTS: dict[str, Any] = {
 # one reads as unknown, so no record is migrated for it. `paused_at_commit`
 # is the version of the pipeline code a controller stop after a processing
 # error ran (the controller resumes the stop once that code changed).
-OPTIONAL_RECORD_FIELDS = ("paused_at_commit",)
+# `ci_rerun`, `ci_bootstrap_head` and `clean_head_ci_dispatch` record what an
+# effect of the controller did on a head: an absent one reads as nothing
+# recorded.
+OPTIONAL_RECORD_FIELDS = ("paused_at_commit", "ci_rerun", "ci_bootstrap_head",
+                          "clean_head_ci_dispatch")
 # The counts of `budget` a record may lack; `reruns` starts for the recorded
 # head (``fresh_reruns``), as the engine reads absent rerun counts.
 BUDGET_DEFAULTS: dict[str, Any] = {
@@ -1964,7 +1947,13 @@ RETIRED_FIELDS = ("blocked_reason",)
 # `automatic_refresh_used` recorded that the one planning the pipeline ran
 # again on its own in a generation was spent. Planning runs again only by
 # `/upstreaming refresh`, so nothing reads it.
+#
+# `active_operation_id` named the open remote operation of the contribution,
+# from when a separate workflow made each remote effect and returned a
+# receipt; the controller makes the effects itself, so nothing is open
+# between two passes.
 RETIRED_ANY_FIELDS = ("next_poll_at", "held_patch", "review_comments", "submission_review_id",
+                      "active_operation_id",
                       "proposal_artifact", "publication_operation_id",
                       "queue_work_id", "queue_claim_handle", "queue_result_id",
                       "automatic_refresh_used")
@@ -2001,11 +1990,21 @@ RETIRED_PENDING_KINDS = {"patch_review_unavailable": "task_failed",
                          "publication_infrastructure_failure": "task_failed",
                          # A lost dispatch of the queue that once dispatched
                          # the runs: a task whose run never started.
-                         "dispatch_failed": "task_failed"}
+                         "dispatch_failed": "task_failed",
+                         # The CI bootstrap of a recorded development PR that
+                         # could not be launched as an operation: the wait
+                         # for a development PR that could not be opened.
+                         "development_pr_launch_exhausted": lc.DEVELOPMENT_PR_NOT_OPENED}
 # A counter a wait may name that no longer exists, and the one its resume
 # starts again instead: the resume of a failed task starts `task_recovery`.
 RETIRED_COUNTERS = {"dispatch_recovery": "task_recovery",
-                    "publish_recovery": "task_recovery"}
+                    "publish_recovery": "task_recovery",
+                    # The counters of the launches and attempts of the remote
+                    # operations, which one counter of failed GitHub calls
+                    # replaced.
+                    "operation_launch": "github_calls",
+                    "upstream_branch": "github_calls",
+                    "submission_comment": "github_calls"}
 # The count of failed reviews in succession, a field of `budget` removed
 # whatever its value.
 RETIRED_BUDGET_FIELD = "review_rejections"
@@ -2089,7 +2088,7 @@ def with_defaults(record: dict) -> tuple[dict, list[str], list[str]]:
             added.append("budget.reruns")
         elif isinstance(budget["reruns"], dict) and RETIRED_RERUN_FIELD in budget["reruns"]:
             # The fence of the CI run a `request_ci_rerun` answered, from
-            # before the trusted rerun: a confirmed rerun operation replaces
+            # before the trusted rerun: the recorded rerun (`ci_rerun`) replaces
             # it (``ci_rerun.awaited``).
             budget["reruns"] = {k: v for k, v in budget["reruns"].items()
                                 if k != RETIRED_RERUN_FIELD}
@@ -2574,29 +2573,22 @@ def development_branch_moved(record: dict) -> tuple[dict, dict]:
     """``record`` on `riscv64-dev` with no development PR, and what else
     changed: the record migration of a contribution that developed on a
     branch of its own while forks were shared (`state.migrate_branch_names`);
-    the development PR operation opens the PR of the recorded head from
-    `riscv64-dev`.
+    the controller opens the PR of the recorded head from `riscv64-dev`.
 
     * A requested task, or a held Result, names the old branch, so it is
       dropped and the record returns to `development.fix_needed`; the
       `task_total` its request charged is returned, since the pipeline
       dropped it. The task is not requested again as such: no task is
-      allocated while the PR of the head is due, `confirm_development_pr`
+      allocated while the PR of the head is due, `open_development_pr`
       leads to `development.waiting_ci`, and CI on the head decides what
       follows (a failure returns with a repair task).
     * The wait for a development PR that does not match the record
       (`development_pr_mismatch`) ends in `development.waiting_ci`: that PR
       is replaced.
-    * The record no longer names an open operation, which targets the old
-      branch: the controller closes it as stale.
-
     The caller checks the invariants of the result."""
     new = copy.deepcopy(record)
     new["fork"] = dict(new["fork"], head_ref=branches.DEV_REF, pr_number=None)
     changed: dict[str, Any] = {}
-    if new.get("active_operation_id"):
-        changed["released_operation"] = new["active_operation_id"]
-        new["active_operation_id"] = None
     if new.get("phase") == "development" and new.get("activity") == "agent_running":
         task = new.get("active_task") or {}
         if task:
@@ -2625,7 +2617,7 @@ def release_observation_resumed(record: dict) -> dict:
 
 # The time before which a contribution asked a human for CI that never started
 # on its head (`head_ci_missing`) without the CI bootstrap of a pushed head
-# (``controller.CI_BOOTSTRAP_MINUTES``): the deploy of that bootstrap plus a
+# (``effects.CI_BOOTSTRAP_MINUTES``): the deploy of that bootstrap plus a
 # few hours. Never moved.
 CI_BOOTSTRAP_CUTOFF = "2026-12-02T23:00:00+00:00"
 
@@ -2652,12 +2644,6 @@ def ci_wait_resumed(record: dict) -> dict:
 # (every row that folds its Result).
 
 BESIDE_ROW: dict[str, tuple[str, ...]] = {
-    # The controller records the intent of a planned operation in the same
-    # tick that launches it; the launch itself is a row of the table (or, for
-    # a handoff attempt or a CI rerun, is counted on the operation). A closed
-    # operation is released.
-    "operation_planned": ("active_operation_id",),
-    "operation_released": ("active_operation_id",),
     # The upstream identity and base, bound from trusted API data once.
     "upstream_identity_bound": ("upstream.repository_id", "upstream.base_ref",
                                 "upstream.base_sha"),
@@ -2669,9 +2655,17 @@ BESIDE_ROW: dict[str, tuple[str, ...]] = {
     "handoff_task_dropped": ("active_task",),
     # An accepted pushed patch: its files join the admitted scope.
     "patch_pushed": ("scope_paths",),
-    # A verified receipt of a `ci_rerun` operation the collector planned
-    # releases it; no row is fired by it.
-    "ci_rerun_recorded": ("active_operation_id",),
+    # A call of an effect the controller makes itself failed, or its
+    # read-back did not match: no row is taken, and the pass is counted in
+    # `github_calls`.
+    "github_call_failed": ("budget.github_calls",),
+    # The rerun of the interrupted jobs that `rerun_interrupted_ci` or
+    # `request_ci_rerun` asked for: the attempt each run was read back at,
+    # or the rerun cleared when it could not be requested or read back.
+    "ci_rerun_recorded": ("ci_rerun",),
+    # CI started on a recorded development PR whose head got no workflow
+    # run, by closing and reopening the PR: once per head.
+    "ci_bootstrap_recorded": ("ci_bootstrap_head",),
     # The run of the requested task is launched, once its task file is
     # committed and a run slot is free: its launch time.
     "task_launched": ("active_task.launched_at",),
@@ -2824,7 +2818,6 @@ D_OBS = {**_ALL_BUG, Refusal.NOT_APPLICABLE: SKIP, Refusal.PAUSED: SKIP, Refusal
          Refusal.GUARD_UNMET: SKIP}
 D_RESULT = {**_ALL_BUG, Refusal.NOT_APPLICABLE: LATE, Refusal.PAUSED: LATE,
             Refusal.COMMAND_MISMATCH: LATE}
-D_OP = {**_ALL_BUG, Refusal.PAUSED: SKIP, Refusal.FENCED: SKIP}
 D_COMMAND = dict.fromkeys(Refusal, REPLY)
 
 
@@ -2905,7 +2898,7 @@ handles("reconcile", "fold_patch_result",
 # paused or terminal) is reported, never raised.
 handles("reconcile", "tick", "pause_on_processing_error", dict.fromkeys(Refusal, SKIP))
 # The controller's resume of its own stop waits while the code is unchanged
-# (`fact_missing`), an operation is open (`fenced`), or the stop is stale or
+# (`fact_missing`), a task is requested (`fenced`), or the stop is stale or
 # not its own (`guard_unmet`).
 handles("reconcile", "_resume_after_error", "resume_pause", D_TICK)
 # A heal is not taken from a paused record (the first tick after the resume
@@ -2913,17 +2906,7 @@ handles("reconcile", "_resume_after_error", "resume_pause", D_TICK)
 handles("reconcile", "_heal_invariant", "record_pr_mismatch", D_OBS)
 handles("reconcile", "_heal_invariant", "pause_on_processing_error", _ALL_BUG,
         PAUSED=SKIP, GUARD_UNMET=SKIP)
-handles("reconcile", "fold_handoff_receipts", ("confirm_clean_head", "confirm_submission_package"),
-        _ALL_BUG)
-handles("reconcile", "_tick", "confirm_development_pr", _ALL_BUG)
-
-# handoff: a failed attempt fires the one row of its state.
-handles("handoff", "fail_attempt",
-        ("retry_upstream_branch|exhaust_upstream_branch_retries|return_for_repair"
-         "|require_branch_intervention",
-         "retry_submission_comment|exhaust_comment_retries|return_for_repair"), _ALL_BUG)
-
-# controller: the tick, the commands, and the rows operations fire.
+# controller: the tick, the commands, and the rows of its own effects.
 handles("controller", "_bind_source", "pause_on_identity_change", D_OBS)
 handles("controller", "_follow_renamed_base", ("follow_renamed_base", "resume_renamed_base"),
         D_OBS, FACT_MISSING=SKIP)
@@ -2960,25 +2943,17 @@ handles("controller", "terminal_task", "allocate_task_retry", D_TICK,
 handles("controller", "terminal_task", "reallocate_after_pipeline_failure", D_TICK,
         SOURCE_INVALID=SKIP)
 handles("controller", "terminal_task", "exhaust_recovery", _ALL_BUG)
-handles("controller", "_launch_handoff", "expire_submission_rewrite", _ALL_BUG,
-        PAUSED=SKIP, FENCED=SKIP)
-handles("controller", "_launch_development_pr", "launch_development_pr", D_TICK,
-        BUDGET_EXHAUSTED=TAKE("exhaust_development_pr_launches"))
-handles("controller", "_launch_development_pr",
-        ("exhaust_development_pr_launches", "record_pr_mismatch"), _ALL_BUG)
-handles("controller", "_exhaust_development_pr_replans",
-        ("exhaust_development_pr_launches", "record_pr_mismatch"), _ALL_BUG)
+# The effects the controller makes itself: the row of a read-back, the row
+# of what the effect read instead, and the wait once `github_calls` is
+# exhausted or the rewrite expired. A row the table does not take now (the
+# record changed in this tick) is left for the next pass, which reads again.
+handles("controller", "_take_effect_row",
+        ("open_development_pr", "confirm_clean_head", "confirm_submission_package",
+         "return_for_repair", "require_branch_intervention", "expire_submission_rewrite",
+         "exhaust_development_pr_launches", "exhaust_upstream_branch_retries",
+         "exhaust_comment_retries"),
+        D_TICK, NOT_APPLICABLE=SKIP, GUARD_UNMET=SKIP, BUDGET_EXHAUSTED=SKIP)
 handles("controller", "_apply_table_command", "command", D_COMMAND)
-# A resolution that does not establish the guards of the row its operation
-# fires releases the operation without a row.
-handles("controller", "_resolve_operation",
-        ("confirm_development_pr",
-         "confirm_clean_head",
-         "retry_upstream_branch|exhaust_upstream_branch_retries|return_for_repair"
-         "|require_branch_intervention",
-         "confirm_submission_package",
-         "retry_submission_comment|exhaust_comment_retries|return_for_repair"),
-        D_OP, NOT_APPLICABLE=SKIP, FACT_MISSING=SKIP, GUARD_UNMET=SKIP)
 
 
 # --------------------------------------------------------------------------
@@ -2987,8 +2962,6 @@ handles("controller", "_resolve_operation",
 
 def coverage() -> dict[str, Any]:
     """How much of the table the pipeline takes through the engine."""
-    import recovery
-
     kinds = [p.kind for g, p in PREDICATES.items() if g in table_guards()]
     return {
         "table_rows": sum(1 for _ in lc.table_edges()),
@@ -3000,14 +2973,6 @@ def coverage() -> dict[str, Any]:
         "writes_beside_a_row": sorted(BESIDE_ROW),
         "guards": {"record": kinds.count("record"), "fact": kinds.count("fact")},
         "held_commands": sorted(HELD_COMMANDS),
-        # The operation table: every verb is taken through ``recovery``.
-        "operation_rows": sum(1 for _ in lc.table_edges(lc.OPERATIONS)),
-        "operation_verbs": sorted(recovery.table_verbs()),
-        "operation_guards": {kind: sum(1 for g, p in recovery.PREDICATES.items()
-                                       if p.kind == kind and g in recovery.table_guards())
-                             for kind in ("record", "fact")},
-        "fired_lifecycle_verbs": sorted({v for fires in recovery.FIRES.values()
-                                         for verbs in fires.values() for v in verbs}),
     }
 
 
@@ -3019,9 +2984,6 @@ def main() -> int:
     print(f"{len(report['pipeline_verbs'])} of {report['table_verbs']} verbs are taken by the "
           f"pipeline; {len(report['unwired_verbs'])} wait on an open decision "
           f"({', '.join(report['unwired_verbs']) or 'none'})")
-    print(f"operation table: {report['operation_rows']} rows, "
-          f"{len(report['operation_verbs'])} verbs taken through recovery; every operation "
-          "status change is a row of the table")
     return 0
 
 

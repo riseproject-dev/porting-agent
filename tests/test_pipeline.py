@@ -112,7 +112,7 @@ class TestPipeline(unittest.TestCase):
         commits; the controller reads the head on the branch."""
         pol = policy(read_only=False)
         # 1. Controller selects a development patch; tasks.py names its run.
-        res = controller.tick(contributions={"c": self.rec}, operations={}, consumed={}, projects={}, policy=pol,
+        res = controller.tick(contributions={"c": self.rec}, consumed={}, projects={}, policy=pol,
                               inputs=controller.Inputs(now=self.now, pressure=capacity.Pressure(ok=True)))
         self.assertEqual(len(res.requested_effects), 1)
         # The committed request: the record the publish job and the
@@ -195,7 +195,7 @@ class TestPipeline(unittest.TestCase):
         jobs = {7: [{"id": 70, "run_id": 7, "name": "build riscv64", "status": "completed",
                      "conclusion": "success", "started_at": "x", "labels": ["ubuntu-24.04-riscv"]}]}
         api = FakeApi({"riseproject-upstreaming/proj": new_head}, runs, jobs)
-        snap = reconcile.Snapshot(contributions={"c": rec}, operations={}, consumed={}, projects={}, evidence={})
+        snap = reconcile.Snapshot(contributions={"c": rec}, consumed={}, projects={}, evidence={})
         pub = dict(outcome, artifact=art.__dict__, task=task, worker_run_id="4242",
                    publication_artifact_id=903,
                    changed_files=outcome["check"].pop("changed_files"))
@@ -221,7 +221,7 @@ class TestPipeline(unittest.TestCase):
         # A blocked proposal is a delivered Result, but nothing is pushed.
         rec = dict(self.rec, activity="agent_running")
         api = FakeApi({"riseproject-upstreaming/proj": self.base})
-        snap = reconcile.Snapshot(contributions={"c": rec}, operations={}, consumed={}, projects={}, evidence={})
+        snap = reconcile.Snapshot(contributions={"c": rec}, consumed={}, projects={}, evidence={})
         pub = {"status": "rejected", "reason": "nothing to publish (outcome blocked)", "operation": None,
                "artifact": None, "task": {"contribution_id": rec["contribution_id"], "revision": rec["revision"]}}
         tick = reconcile.tick(api, snap, policy=policy(), now=self.now, publications=[pub],
@@ -247,7 +247,7 @@ class TestPushResults(unittest.TestCase):
                      "generation": 0, "dedupe_key": self.rec["active_task"]["dedupe_key"]}
 
     def tick(self, rec, pubs, now=None):
-        snap = reconcile.Snapshot(contributions={"c": rec}, operations={}, consumed={}, projects={}, evidence={})
+        snap = reconcile.Snapshot(contributions={"c": rec}, consumed={}, projects={}, evidence={})
         # The controller reads the branch for a pushed, failed or stale push:
         # here it is still at the head the task started from.
         with mock.patch("reconcile.collect.branch_head",
@@ -416,7 +416,7 @@ class TestTaskRunRecovery(unittest.TestCase):
 
     def tick(self, runs, readings=None, rec=None, now=None, observe=False):
         rec = rec or self.rec
-        snap = reconcile.Snapshot(contributions={"c": rec}, operations={}, consumed={},
+        snap = reconcile.Snapshot(contributions={"c": rec}, consumed={},
                                   projects={}, evidence=helpers.committed_history(rec)
                                   if rec.get("active_task") else {})
         api = helpers.NoReadApi() if observe else None

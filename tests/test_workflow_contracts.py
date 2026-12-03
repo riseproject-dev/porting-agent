@@ -22,12 +22,6 @@ ROOT = Path(__file__).parents[1]
 WORKFLOWS = ROOT / ".github/workflows"
 
 
-# The concurrency of the four workflows that write one contribution fork: one
-# group per fork, never cancelling a pending run.
-FORK_WRITER_CONCURRENCY = {"group": "porting-fork-writer-${{ inputs.fork }}",
-                           "cancel-in-progress": False, "queue": "max"}
-
-
 # The controller's reads of GitHub use an App installation token of their own.
 CONTROL_TOKEN = "${{ steps.control-token.outputs.token }}"
 
@@ -253,193 +247,6 @@ class TestWorkflowContracts(unittest.TestCase):
                 "${{ secrets.RISEPROJECT_UPSTREAMING_APP_PRIVATE_KEY }}", str(boundary)
             )
 
-    def test_development_pr_writer_is_restricted_to_one_verified_fork(self):
-        workflow_data = workflow("dev-pr.yml")
-        token = next(
-            step for step in workflow_data["jobs"]["create"]["steps"]
-            if step.get("id") == "fork-token"
-        )
-        self.assertEqual(token["with"]["permission-pull-requests"], "write")
-        # Contents write creates `riscv64-dev` and deletes the old branches of
-        # a contribution that developed on a branch of its own.
-        self.assertEqual(token["with"]["permission-contents"], "write")
-        # Creating a ref at a commit that changes workflow files needs it.
-        self.assertEqual(token["with"]["permission-workflows"], "write")
-        self.assertEqual(token["with"]["permission-actions"], "write")
-        self.assertEqual(token["with"]["permission-administration"], "write")
-        self.assertEqual(token["with"]["repositories"], "${{ steps.target.outputs.fork_name }}")
-        # The development PR token exists only for a development PR
-        # operation, never for a CI rerun.
-        self.assertEqual(token["if"], "steps.target.outputs.kind != 'ci_rerun'")
-        step = next(s for s in workflow_data["jobs"]["create"]["steps"]
-                    if "UPSTREAMING_FORK_TOKEN" in (s.get("env") or {})
-                    and "dev_pr" in s.get("run", ""))
-        self.assertEqual(step["if"], "steps.target.outputs.kind != 'ci_rerun'")
-        self.assertEqual(step["env"]["UPSTREAMING_FORK_TOKEN"],
-                         "${{ steps.fork-token.outputs.token }}")
-
-    def test_ci_rerun_tokens_carry_only_actions_write_for_one_fork(self):
-        """Every token that reruns CI is minted for the one verified fork with
-        `actions: write` alone, only when the rerun applies, and is handed to
-        the rerun step only."""
-        cases = {
-            "worker.lock.yml": (workflow("worker.lock.yml")["jobs"]["push"]["steps"],
-                                "steps.result.outputs.rerun == 'true'",
-                                "${{ steps.result.outputs.rerun_fork }}", "ci_rerun publish"),
-            "dev-pr.yml": (workflow("dev-pr.yml")["jobs"]["create"]["steps"],
-                           "steps.target.outputs.kind == 'ci_rerun'",
-                           "${{ steps.target.outputs.fork_name }}", "ci_rerun operation"),
-        }
-        for name, (steps, condition, fork, command) in cases.items():
-            with self.subTest(workflow=name):
-                token = next(s for s in steps if s.get("id") == "rerun-token")
-                self.assertEqual(token["if"], condition)
-                self.assertEqual(
-                    {k: v for k, v in token["with"].items() if k.startswith("permission-")},
-                    {"permission-actions": "write"})
-                self.assertEqual(token["with"]["owner"], "riseproject-upstreaming")
-                self.assertEqual(token["with"]["repositories"], fork)
-                users = [s for s in steps
-                         if "steps.rerun-token.outputs.token" in json.dumps(s.get("env") or {})]
-                self.assertEqual(len(users), 1)
-                self.assertEqual(users[0]["if"], condition)
-                self.assertIn(command, users[0]["run"])
-        # The preflight that decides the rerun runs before any token.
-        result = next(s for s in cases["worker.lock.yml"][0] if s.get("id") == "result")
-        self.assertIn("python -m ci_rerun preflight", result["run"])
-        self.assertNotIn("UPSTREAMING_FORK_TOKEN", json.dumps(result.get("env") or {}))
-        self.assertIn('status:"no_change"', result["run"])
-        text = (WORKFLOWS / "controller.yml").read_text()
-        # The receipts of both workflows that execute a rerun are collected,
-        # from the artifact index, each run confirmed by a direct read.
-        collect_step = next(s for s in workflow("controller.yml")["jobs"]["reconcile"]["steps"]
-                            if s.get("name") == "Collect trusted CI rerun receipts")
-        self.assertIn("scripts/collect_receipts.sh porting-ci-rerun ci-reruns", collect_step["run"])
-        self.assertIn(".github/workflows/dev-pr.yml", collect_step["run"])
-        self.assertIn(".github/workflows/handoff.yml", collect_step["run"])
-        self.assertNotIn("/runs?", collect_step["run"])
-        self.assertIn("--ci-reruns ci-reruns", text)
-        self.assertIn("for a repair task whose ci failure is not caused by the patch",
-                      " ".join((WORKFLOWS / "worker.md").read_text().split()).lower())
-
-    def test_handoff_tokens_are_minimal_and_never_face_upstream(self):
-        handoff = workflow("handoff.yml")
-        self.assertEqual(handoff["permissions"], {"contents": "read"})
-        self.assertEqual(handoff["concurrency"], FORK_WRITER_CONCURRENCY)
-        jobs = handoff["jobs"]
-        self.assertEqual(jobs["target"]["if"], "github.ref == 'refs/heads/main'")
-        expected = {
-            # The fork token pushes; the CI token, minted only for an attempt
-            # whose clean head needs its own CI, dispatches it.
-            "upstream-branch": ("riseproject-upstreaming", "${{ needs.target.outputs.fork_name }}",
-                                [{"permission-contents": "write", "permission-workflows": "write"},
-                                 {"permission-actions": "write"}]),
-            "submission-comment": ("riseproject-dev", "porting-agent",
-                                   [{"permission-issues": "write"}]),
-            # The rerun of interrupted CI on the clean head: only the rerun
-            # request of the one fork.
-            "ci-rerun": ("riseproject-upstreaming", "${{ needs.target.outputs.fork_name }}",
-                         [{"permission-actions": "write"}]),
-        }
-        # No job can write a pull request: the development PR is never closed.
-        self.assertEqual(set(jobs), {"target", "upstream-branch", "submission-comment",
-                                     "ci-rerun", "continuation"})
-        self.assertNotIn("pull-requests", (WORKFLOWS / "handoff.yml").read_text())
-        self.assertNotIn("internal", (WORKFLOWS / "handoff.yml").read_text())
-        # The job's own token may only read the control repository's artifacts,
-        # from which the branch job downloads the reviewed series.
-        self.assertEqual(jobs["upstream-branch"]["permissions"],
-                         {"contents": "read", "actions": "read"})
-        for name, (owner, repositories, permissions) in expected.items():
-            with self.subTest(job=name):
-                job = jobs[name]
-                self.assertEqual(job["needs"], ["target"])
-                self.assertIn("needs.target.outputs.kind ==", job["if"])
-                if name != "upstream-branch":
-                    self.assertNotIn("permissions", job)
-                tokens = [step for step in job["steps"]
-                          if "create-github-app-token" in str(step.get("uses"))]
-                self.assertEqual(len(tokens), len(permissions))
-                for token, wanted in zip(tokens, permissions):
-                    given = token["with"]
-                    self.assertEqual((given["owner"], given["repositories"]), (owner, repositories))
-                    self.assertEqual({k: v for k, v in given.items()
-                                      if k.startswith("permission-")}, wanted)
-                for step in job["steps"]:
-                    if step.get("uses"):
-                        self.assertRegex(step["uses"], r"@[0-9a-f]{40}$")
-                runs = [step["run"] for step in job["steps"] if "run" in step
-                        and step.get("name") != "Download the reviewed series of the accepted review"]
-                module = "ci_rerun" if name == "ci-rerun" else "handoff"
-                self.assertTrue(all(f"python -m {module}" in run for run in runs))
-                # The job checks out the head of main and checks it, and the
-                # operation, before it mints its token.
-                steps = job["steps"]
-                checkout = next(s for s in steps if "actions/checkout" in str(s.get("uses")))
-                self.assertEqual(checkout["with"]["ref"], "main")
-                check = next(i for i, s in enumerate(steps)
-                             if f"python -m {module} check" in str(s.get("run")))
-                mint = next(i for i, s in enumerate(steps) if "create-github-app-token" in str(s.get("uses")))
-                self.assertLess(check, mint)
-                if name == "ci-rerun":
-                    self.assertIn("--phase handoff", steps[check]["run"])
-                    self.assertNotIn("UPSTREAMING", json.dumps(steps[check].get("env") or {}))
-                    rerun = next(s for s in steps if "ci_rerun operation" in str(s.get("run")))
-                    self.assertIn("--phase handoff", rerun["run"])
-                    upload = next(s for s in steps if "upload-artifact" in str(s.get("uses")))
-                    self.assertEqual((upload["with"]["name"], upload["if"]),
-                                     ("porting-ci-rerun", "always()"))
-                else:
-                    self.assertIn(f"--kind {job['if'].split(chr(39))[1]}", steps[check]["run"])
-        self.assertEqual(next(s for s in jobs["target"]["steps"]
-                              if "actions/checkout" in str(s.get("uses")))["with"]["ref"], "main")
-        # Only the target job reads the operation before a token exists, and
-        # no job holds a token for any repository outside the fork and the
-        # control repository: nothing can write upstream.
-        text = (WORKFLOWS / "handoff.yml").read_text()
-        self.assertNotIn("closeio", text)
-        self.assertEqual(text.count("RISEPROJECT_UPSTREAMING_APP_PRIVATE_KEY"), 3)
-        self.assertNotIn("permission-administration", text)
-        continuation = jobs["continuation"]
-        self.assertEqual(continuation["if"], "always()")
-        self.assertEqual(continuation["needs"], ["target", "upstream-branch",
-                                                 "submission-comment", "ci-rerun"])
-        self.assertIn("gh workflow run controller.yml", str(continuation))
-
-    def test_the_branch_job_downloads_the_series_before_any_token(self):
-        steps = workflow("handoff.yml")["jobs"]["upstream-branch"]["steps"]
-        names = [s.get("name") or s.get("uses") for s in steps]
-        download = names.index("Download the reviewed series of the accepted review")
-        mint = next(i for i, s in enumerate(steps) if "create-github-app-token" in str(s.get("uses")))
-        self.assertLess(download, mint)
-        run = steps[download]["run"]
-        # The artifact id is validated, the download uses the job's own token,
-        # and the series is checked by the trusted effect against the review.
-        self.assertIn('[[ "$ARTIFACT" =~ ^[1-9][0-9]{0,19}$ ]]', run)
-        self.assertEqual(steps[download]["env"]["GH_TOKEN"], "${{ github.token }}")
-        self.assertNotIn("UPSTREAMING_FORK_TOKEN", str(steps[download]))
-        # The artifact's id, name, run, and the series digest are checked
-        # before the token is minted.
-        check = next(i for i, s in enumerate(steps) if "python -m handoff series" in str(s.get("run")))
-        self.assertLess(download, check)
-        self.assertLess(check, mint)
-        self.assertNotIn("UPSTREAMING_FORK_TOKEN", str(steps[check]))
-        self.assertIn("--artifact-meta review/artifact.json", steps[check]["run"])
-        branch = next(s for s in steps if "python -m handoff branch" in str(s.get("run")))
-        self.assertIn("--artifact-meta review/artifact.json", branch["run"])
-        self.assertIn("--series review/files/patches.mbox", branch["run"])
-        # The series step rebuilds and checks the series anonymously in the
-        # work directory the branch step pushes from, and names whether the
-        # CI token is minted at all.
-        workdir = '--workdir "$RUNNER_TEMP/handoff-series"'
-        self.assertIn(workdir, steps[check]["run"])
-        self.assertIn(workdir, branch["run"])
-        self.assertEqual(steps[check]["id"], "series")
-        self.assertNotIn("GH_TOKEN", str(steps[check]))
-        ci = next(s for s in steps if s.get("id") == "ci-token")
-        self.assertEqual(ci["if"], "steps.series.outputs.needs_ci == 'true'")
-        self.assertEqual(branch["env"]["UPSTREAMING_CI_TOKEN"], "${{ steps.ci-token.outputs.token }}")
-
     def test_the_rewrite_task_is_checked_without_a_token(self):
         worker = workflow("worker.lock.yml")
         push = worker["jobs"]["push"]
@@ -456,18 +263,12 @@ class TestWorkflowContracts(unittest.TestCase):
         token = next(s for s in push["steps"] if s.get("id") == "push-token")
         self.assertEqual(token["if"], "steps.result.outputs.push == 'true'")
 
-    def test_controller_collects_handoff_receipts_from_main_only(self):
-        text = (WORKFLOWS / "controller.yml").read_text()
-        self.assertIn("scripts/collect_receipts.sh porting-handoff handoffs", text)
-        self.assertNotIn("handoff.yml/runs?status=completed", text)
-        self.assertIn("--handoffs handoffs", text)
-        self.assertIn("jq -r '.handoff_requests[] | \"\\(.operation_id) \\(.fork)\"' report.json", text)
-
     def test_the_reconcile_step_alone_holds_the_fork_app_credentials(self):
-        """The reconciler creates the fork and the development branch itself
-        and mints the tokens of the fork organization's App in Python
-        (`provisioning.run`, `app_token`): no step of the workflow creates,
-        sets up or mints for a fork."""
+        """The reconciler creates the fork and the development branch and
+        makes the other remote effects itself, and mints the tokens of the
+        fork organization's App in Python (`provisioning.run`,
+        `effects.run`, `app_token`): no step of the workflow creates, sets
+        up, writes to or mints for a fork."""
         self.assertFalse((WORKFLOWS / "provision.yml").exists())
         text = (WORKFLOWS / "controller.yml").read_text()
         for gone in ("fork_setup", "provision.yml", "porting-provisioning", "provision_requests",
@@ -492,50 +293,6 @@ class TestWorkflowContracts(unittest.TestCase):
         # A failed mint fails the step, and with it the run.
         self.assertNotIn("continue-on-error", step)
 
-    def test_receipts_are_collected_from_the_artifact_index_never_from_a_filtered_listing(self):
-        """The filtered run listing lags behind the state of a run by minutes
-        (provision run 46446863516 was missing from it after its artifact was
-        indexed), so a receipt collector drives from the artifact index and
-        confirms each run with one direct read. The listing stays only for the
-        in-flight inventories, which the collector completes with the runs it
-        finds in flight by their artifact, and the in-flight inventory is read
-        before the receipts."""
-        steps = workflow("controller.yml")["jobs"]["reconcile"]["steps"]
-        names = [step.get("name") for step in steps]
-        collectors = {
-            "Collect trusted development PR receipts": "porting-development-pr development-prs",
-            "Collect trusted CI rerun receipts": "porting-ci-rerun ci-reruns",
-            "Collect trusted handoff receipts": "porting-handoff handoffs",
-        }
-        for name, arguments in collectors.items():
-            run = next(step["run"] for step in steps if step.get("name") == name)
-            self.assertIn(f"scripts/collect_receipts.sh {arguments}", run, name)
-            self.assertNotIn("actions/workflows", run, name)
-            self.assertNotIn("status=completed", run, name)
-        for observe, collect, flight in (
-                ("Observe the development PR runs still in flight",
-                 "Collect trusted development PR receipts", "development-pr-runs.json"),
-                ("Observe the handoff runs still in flight",
-                 "Collect trusted handoff receipts", "handoff-runs.json")):
-            self.assertLess(names.index(observe), names.index(collect))
-            run = next(step["run"] for step in steps if step.get("name") == collect)
-            self.assertIn(f"--in-flight {flight}", run)
-        # The publication collector adds the indexed runs no listing holds.
-        publication = next(step["run"] for step in steps
-                           if "publications/.inventory" in step.get("run", ""))
-        self.assertIn("scripts/indexed_runs.sh --skip", publication)
-        self.assertLess(publication.index("scripts/indexed_runs.sh"),
-                        publication.index("publications/.inventory"))
-        # The direct read is bounded and checks the run itself.
-        script = (ROOT / "scripts/indexed_runs.sh").read_text()
-        self.assertIn("MAX_RUN_READS:-20", script)
-        self.assertIn("/actions/runs/$run", script)
-        for check in (".repository.full_name == $repo", ".head_repository.full_name == $repo"):
-            self.assertIn(check, script)
-        collector = (ROOT / "scripts/collect_receipts.sh").read_text()
-        self.assertIn('[ "$branch" = main ] && [ "$event" = workflow_dispatch ]', collector)
-        self.assertIn('[ "$status" != completed ]', collector)
-
     def test_native_workers_explicitly_dispatch_controller_after_terminal_jobs(self):
         expectations = {
             "worker": {"safe_outputs", "push"},
@@ -556,9 +313,7 @@ class TestWorkflowContracts(unittest.TestCase):
 
     def test_destination_tokens_use_only_destination_app_credentials(self):
         paths = [
-            WORKFLOWS / "dev-pr.yml",
             WORKFLOWS / "worker.md",
-            WORKFLOWS / "handoff.yml",
         ]
         for path in paths:
             text = path.read_text()
@@ -693,23 +448,36 @@ class TestWorkflowContracts(unittest.TestCase):
                                 "Planner",
                 "Worker",
                 "Reproduction Image",
-                "Development PR",
-                "Handoff",
             },
         )
         self.assertIn("workflow_run", controller["jobs"]["filter"]["if"])
+
+    def test_the_controller_makes_the_remote_effects_itself(self):
+        """The development PR, the tests of a head, the upstream branch and
+        the submission package are calls of the reconcile step
+        (`effects.run`): no workflow, receipt or launch stands between."""
         for name in ("dev-pr.yml", "handoff.yml"):
-            continuation = workflow(name)["jobs"]["continuation"]
-            self.assertEqual(continuation["if"], "always()")
-            self.assertIn("gh workflow run controller.yml", str(continuation))
+            self.assertFalse((WORKFLOWS / name).exists(), name)
+        self.assertFalse((ROOT / "scripts/collect_receipts.sh").exists())
+        owners = json.loads((ROOT / ".github/workflow-owners.json").read_text())
+        self.assertFalse({"dev-pr.yml", "handoff.yml"}
+                         & {entry["file"] for entry in owners["workflows"]})
+        text = (WORKFLOWS / "controller.yml").read_text()
+        for gone in ("collect_receipts", "dev-pr.yml", "handoff.yml", "--development-prs",
+                     "--handoffs", "--handoff-runs", "--development-pr-runs", "--ci-reruns",
+                     "dev_pr_requests", "handoff_requests", "operation-id",
+                     "porting-fork-writer", "UPSTREAMING_ISSUE_TOKEN"):
+            self.assertNotIn(gone, text)
+        steps = workflow("controller.yml")["jobs"]["reconcile"]["steps"]
+        step = next(s for s in steps if s.get("name") == "Reconcile deterministic state locally")
+        # The package is posted with the one control App token of the job.
+        self.assertEqual(step["env"]["GH_TOKEN"], CONTROL_TOKEN)
+        mints = [s for s in steps if "create-github-app-token" in str(s.get("uses"))]
+        self.assertEqual([s.get("id") for s in mints], ["control-token"])
 
     def test_development_writers_do_not_wait_for_environment_review(self):
         worker = source("worker")
         self.assertNotIn("environment", worker["jobs"]["push"])
-        for name in ("dev-pr.yml", "handoff.yml"):
-            data = workflow(name)
-            for job in data["jobs"].values():
-                self.assertNotIn("environment", job, name)
 
     def test_authored_python_ci_invocations_use_uv(self):
         paths = [
@@ -960,8 +728,6 @@ class TestWorkflowContracts(unittest.TestCase):
                 "worker.md",
                 "worker.lock.yml",
                 "image.yml",
-                "dev-pr.yml",
-                "handoff.yml",
             },
         )
         text = "\n".join(path.read_text() for path in WORKFLOWS.iterdir() if path.is_file())
@@ -980,8 +746,6 @@ class TestWorkflowContracts(unittest.TestCase):
             launches,
             {
                 "controller.yml",
-                "dev-pr.yml",
-                "handoff.yml",
             },
         )
 
@@ -1522,128 +1286,6 @@ def _longest_chain(jobs: dict) -> int:
     return max(chain(name) for name in jobs)
 
 
-class TestHandoffRunObservation(unittest.TestCase):
-    def test_the_handoff_run_bound_covers_the_workflow_and_its_queue(self):
-        import controller
-        import handoff
-
-        group = {}
-        for path in sorted(WORKFLOWS.glob("*.yml")):
-            data = yaml.safe_load(path.read_text())
-            concurrency = (data or {}).get("concurrency")
-            if isinstance(concurrency, dict) and concurrency.get("group") == FORK_WRITER_CONCURRENCY["group"]:
-                group[path.name] = data
-        self.assertIn("handoff.yml", group)
-        for name, data in group.items():
-            for job, body in data["jobs"].items():
-                self.assertIn("timeout-minutes", body, f"{name} {job}")
-        chains = {name: _longest_chain(data["jobs"]) for name, data in group.items()}
-        self.assertGreaterEqual(handoff.RUN_SECONDS,
-                                60 * (chains["handoff.yml"] + max(chains.values())))
-        self.assertGreaterEqual(handoff.RUN_SECONDS, controller.LAUNCH_INTERVAL_SECONDS)
-
-    def test_the_controller_observes_handoff_runs_before_their_receipts(self):
-        steps = workflow("controller.yml")["jobs"]["reconcile"]["steps"]
-        names = [step.get("name") for step in steps]
-        observe = names.index("Observe the handoff runs still in flight")
-        self.assertLess(observe, names.index("Collect trusted handoff receipts"))
-        step = steps[observe]
-        self.assertEqual(step["env"]["GH_TOKEN"], CONTROL_TOKEN)
-        self.assertIn('select(.status != "completed")', step["run"])
-        self.assertIn(".display_title", step["run"])
-        self.assertIn("handoff-runs.json", step["run"])
-        command = steps[names.index("Reconcile deterministic state locally")]["run"]
-        self.assertIn("--handoff-runs handoff-runs.json", command)
-        self.assertEqual(workflow("handoff.yml")["run-name"], "Handoff ${{ inputs.operation-id }}")
-
-    def test_the_controller_observes_development_pr_runs_before_their_receipts(self):
-        steps = workflow("controller.yml")["jobs"]["reconcile"]["steps"]
-        names = [step.get("name") for step in steps]
-        observe = names.index("Observe the development PR runs still in flight")
-        self.assertLess(observe, names.index("Collect trusted development PR receipts"))
-        step = steps[observe]
-        self.assertEqual(step["env"]["GH_TOKEN"], CONTROL_TOKEN)
-        self.assertIn("workflows/dev-pr.yml/runs?branch=main&event=workflow_dispatch", step["run"])
-        self.assertIn('select(.status != "completed")', step["run"])
-        self.assertIn("rm -f development-pr-runs.tmp development-pr-runs.json", step["run"])
-        command = steps[names.index("Reconcile deterministic state locally")]["run"]
-        self.assertIn("--development-pr-runs development-pr-runs.json", command)
-        self.assertEqual(workflow("dev-pr.yml")["run-name"],
-                         "Development PR ${{ inputs.operation-id }}")
-        op = "op-" + "b" * 24
-        with tempfile.TemporaryDirectory() as tmp:
-            path = Path(tmp) / "runs.json"
-            path.write_text(json.dumps([
-                {"id": 1, "status": "queued", "title": f"Development PR {op}"},
-                {"id": 2, "status": "queued", "title": f"Handoff {op}"}]))
-            self.assertEqual(reconcile._handoff_runs(str(path), reconcile.DEVELOPMENT_PR_RUN_PREFIX),
-                             {op: 1})
-            self.assertEqual(reconcile._handoff_runs(str(path)), {op: 2})
-
-    def test_the_run_list_is_read_strictly(self):
-        op = "op-" + "a" * 24
-        with tempfile.TemporaryDirectory() as tmp:
-            path = Path(tmp) / "runs.json"
-            self.assertIsNone(reconcile._handoff_runs(None))
-            self.assertIsNone(reconcile._handoff_runs(str(path)))
-            for bad in ("{}", '"x"', "not json"):
-                path.write_text(bad)
-                self.assertIsNone(reconcile._handoff_runs(str(path)))
-            entries = [
-                "x", 3, None,
-                {"id": 1, "status": "completed", "title": f"Handoff {op}"},
-                {"id": "2", "status": "queued", "title": f"Handoff {op}"},
-                {"id": True, "status": "queued", "title": f"Handoff {op}"},
-                {"id": 3, "status": None, "title": f"Handoff {op}"},
-                {"id": 4, "status": "queued", "title": "Handoff op-xyz"},
-                {"id": 5, "status": "queued", "title": f"Handoff {op} extra"},
-                {"id": 6, "status": "queued", "title": f"Handoff {op}\n"},
-                {"id": 7, "status": "queued", "title": f"Handoff {op[:-1]}\nb"},
-                {"id": 8, "status": "queued", "title": 9},
-                {"id": 9, "status": "in_progress", "title": f"Handoff {op}"},
-            ]
-            path.write_text(json.dumps(entries))
-            self.assertEqual(reconcile._handoff_runs(str(path)), {op: 9})
-            path.write_text("[]")
-            self.assertEqual(reconcile._handoff_runs(str(path)), {})
-
-
-class TestForkWriterGroups(unittest.TestCase):
-    WRITERS = ("handoff.yml", "dev-pr.yml")
-
-    def test_every_fork_writer_serializes_per_fork_without_cancelling(self):
-        for name in self.WRITERS:
-            with self.subTest(name):
-                data = workflow(name)
-                self.assertEqual(data["concurrency"], FORK_WRITER_CONCURRENCY)
-                fork = data[True]["workflow_dispatch"]["inputs"]["fork"]
-                self.assertEqual((fork["required"], fork["type"]), (True, "string"))
-
-    def test_every_fork_writer_checks_its_fork_input_before_any_write(self):
-        for name in self.WRITERS:
-            with self.subTest(name):
-                data = workflow(name)
-                first = [job for job in data["jobs"].values()
-                         if "continuation" not in job.get("name", "")][0]
-                steps = first["steps"]
-                check = next(i for i, step in enumerate(steps)
-                             if "python -m fork_writer" in (step.get("run") or ""))
-                self.assertEqual(steps[check]["env"]["FORK"], "${{ inputs.fork }}")
-                tokens = [i for i, step in enumerate(steps)
-                          if "create-github-app-token" in (step.get("uses") or "")]
-                self.assertTrue(all(check < i for i in tokens), name)
-
-    def test_the_controller_passes_the_fork_of_each_request(self):
-        steps = workflow("controller.yml")["jobs"]["reconcile"]["steps"]
-        by_name = {step.get("name"): step.get("run", "") for step in steps}
-        for step, field in (("Launch durable development PR operations", ".dev_pr_requests[]"),
-                            ("Launch durable handoff operations", ".handoff_requests[]")):
-            with self.subTest(step):
-                self.assertIn(field, by_name[step])
-                self.assertIn(".fork", by_name[step])
-                self.assertIn('-f fork="$fork"', by_name[step])
-
-
 WRITE_UNLESS_READ_ONLY = "${{ steps.policy.outputs.read_only == 'false' && 'write' || 'read' }}"
 
 
@@ -1700,10 +1342,6 @@ class TestControllerToken(unittest.TestCase):
                         == CONTROL_TOKEN)
         self.assertLess(mint, first_use)
         for name in ("Collect verified planner and worker outcomes",
-                     "Observe the development PR runs still in flight",
-                     "Collect trusted development PR receipts",
-                     "Observe the handoff runs still in flight",
-                     "Collect trusted handoff receipts",
                      "Reconcile deterministic state locally"):
             with self.subTest(name):
                 self.assertEqual(steps[names.index(name)]["env"]["GH_TOKEN"], CONTROL_TOKEN)

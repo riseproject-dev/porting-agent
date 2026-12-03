@@ -12,7 +12,7 @@ import jsonschema
 
 from common import SCHEMA_DIR
 
-KNOWN = ("contribution", "project", "operation", "command", "event",
+KNOWN = ("contribution", "project", "command", "event",
          "evidence", "proposal", "policy", "plan", "submission_rewrite", "worker_report",
          "task")
 
