@@ -554,15 +554,14 @@ class TestWorkflowContracts(unittest.TestCase):
         self.assertGreater(steps.index(launch), steps.index(commit))
         self.assertIn("steps.state-commit.outputs.committed == 'true'", launch["if"])
         self.assertIn("steps.policy.outputs.read_only == 'false'", launch["if"])
-        run = launch["run"]
-        self.assertIn(".task_launches[]?", run)
-        self.assertIn("planner.lock.yml|worker.lock.yml) ;;", run)
-        for name in ("contribution_id", "task_id", "revision", "task_file"):
-            self.assertIn(f'-f {name}="$', run)
-        # A failed launch does not stop the others, and fails the step.
-        self.assertIn('failed=1', run)
-        self.assertIn('exit "$failed"', run)
-        subprocess.run(["bash", "-n"], input=run.encode(), check=True)
+        self.assertEqual(launch["run"], "uv run --locked python -m task_launch launch "
+                                        "--report report.json")
+        # The run ids the launch wrote into the checkout are published as a
+        # second state commit, even when a launch failed.
+        recorded = steps[steps.index(launch) + 1]
+        self.assertIn("python -m state_commit", recorded["run"])
+        self.assertIn("!cancelled()", recorded["if"])
+        self.assertIn("steps.launch.outcome != 'skipped'", recorded["if"])
         names = [s.get("name") or "" for s in steps]
         self.assertFalse([n for n in names if "dispatcher" in n.lower()])
         trigger = workflow("controller.yml")
