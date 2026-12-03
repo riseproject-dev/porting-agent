@@ -1,0 +1,128 @@
+{
+  "collected_at": "2026-12-03T11:19:55.640713+00:00",
+  "contribution_id": "manicmaniac--arc4/28",
+  "data": {
+    "artifact": {
+      "artifact_id": 15712373044,
+      "run_id": "47093179006"
+    },
+    "changed_files": [],
+    "check": {
+      "reason": "QUESTION FOR A HUMAN: CI on head db620e4 fails only for reasons outside the riscv64 series, and both repeat on every rerun, so no_change would loop. (1) Test/upload-coverage needs secrets.QLTY_COVERAGE_TOKEN, which the fork lacks (qlty: \"Either 'oidc' or 'token' must be provided\"); the gate does not class it as a credential-less publishing job. (2) All six build-wheels (macos-14, *) rows were cancelled without running; upstream's 0.6.0 tag run was cancelled the same way and the owner released from an unmerged branch 'Use macOS 15 for release wheels'. The plan says not to change macos-14 in this series. All 5 riscv64 wheel jobs, the x86_64, Windows, sdist, test and lint jobs passed. How should we proceed?\nOptions:\n(a) Append one {debug} commit (dropped at submission): guard upload-coverage with if: github.repository == 'manicmaniac/arc4' and run the fork's build-wheels on macos-15 instead of macos-14. Upstream-facing series unchanged.\n(b) Accept this CI by hand as a known fork limitation (riscv64 rows green) and fix the pipeline to treat secret-only jobs and retired runners as non-blocking.\n(c) Also send the macos-14 to macos-15 change upstream as a real commit (widens scope past the plan).\nRecommendation: (a); then the next worker pushes it and CI on the fork can go green.\n\nEvidence: ci-1481983731-47092467173-1 and cilog-ci-1481983731-47092467173-1 (upload-coverage tail: qlty-action/coverage@v2 with an empty token, CoverageError). Jobs build-manylinux-riscv64-wheels cp311..cp315 succeeded. Upstream release.yml run 46785425818 (tag 0.6.0) cancelled; run 46789449961 (workflow_dispatch, branch release-0.6.0-retry, commit 'Use macOS 15 for release wheels') succeeded. Upstream test.yml runs pass with the secret (e.g. 46799550064 on base b4bd494). ci_evidence.CREDENTIALLESS_JOB_MARKERS does not match 'upload-coverage'. Local riscv64 build and unittest of the head pass (22 tests, OK skipped=1). No file changed.",
+      "stage": "needs_clarification"
+    },
+    "head_after": null,
+    "head_before": "db620e4fcd208a136cca51e45e1a3750455a8348",
+    "patch": {
+      "kind": "proposal",
+      "proposal": {
+        "blockers": [
+          "upload-coverage needs a secret the fork lacks",
+          "macos-14 build-wheels rows cancelled, as upstream; changing them deviates from the plan"
+        ],
+        "diagnosis": "QUESTION FOR A HUMAN: CI on head db620e4 fails only for reasons outside the riscv64 series, and both repeat on every rerun, so no_change would loop. (1) Test/upload-coverage needs secrets.QLTY_COVERAGE_TOKEN, which the fork lacks (qlty: \"Either 'oidc' or 'token' must be provided\"); the gate does not class it as a credential-less publishing job. (2) All six build-wheels (macos-14, *) rows were cancelled without running; upstream's 0.6.0 tag run was cancelled the same way and the owner released from an unmerged branch 'Use macOS 15 for release wheels'. The plan says not to change macos-14 in this series. All 5 riscv64 wheel jobs, the x86_64, Windows, sdist, test and lint jobs passed. How should we proceed?\nOptions:\n(a) Append one {debug} commit (dropped at submission): guard upload-coverage with if: github.repository == 'manicmaniac/arc4' and run the fork's build-wheels on macos-15 instead of macos-14. Upstream-facing series unchanged.\n(b) Accept this CI by hand as a known fork limitation (riscv64 rows green) and fix the pipeline to treat secret-only jobs and retired runners as non-blocking.\n(c) Also send the macos-14 to macos-15 change upstream as a real commit (widens scope past the plan).\nRecommendation: (a); then the next worker pushes it and CI on the fork can go green.\n\nEvidence: ci-1481983731-47092467173-1 and cilog-ci-1481983731-47092467173-1 (upload-coverage tail: qlty-action/coverage@v2 with an empty token, CoverageError). Jobs build-manylinux-riscv64-wheels cp311..cp315 succeeded. Upstream release.yml run 46785425818 (tag 0.6.0) cancelled; run 46789449961 (workflow_dispatch, branch release-0.6.0-retry, commit 'Use macOS 15 for release wheels') succeeded. Upstream test.yml runs pass with the secret (e.g. 46799550064 on base b4bd494). ci_evidence.CREDENTIALLESS_JOB_MARKERS does not match 'upload-coverage'. Local riscv64 build and unittest of the head pass (22 tests, OK skipped=1). No file changed.",
+        "expected_head": "db620e4fcd208a136cca51e45e1a3750455a8348",
+        "failure_cluster": "upload-coverage",
+        "operation": "none",
+        "outcome": "needs_clarification",
+        "progress": "new_causal_evidence",
+        "validation_not_performed": [
+          "No patch was made, so no fork CI and no review loop; gh act not used (not needed for a question)"
+        ],
+        "validation_performed": [
+          "Native riscv64 build_ext --inplace and unittest discover of head db620e4 in the reproduction image: exit 0, 22 tests OK (skipped=1)"
+        ]
+      }
+    },
+    "question_evidence_id": "question-manicmaniac--arc4--28-r2-47093179006",
+    "report": {
+      "approaches": [
+        {
+          "description": "upload-coverage fails on an empty QLTY token; macos-14 rows cancelled unexecuted, as in upstream tag run 46785425818",
+          "evidence": "cilog-ci-1481983731-47092467173-1 CoverageError; upstream runs 46785425818 cancelled, 46789449961 success on macos-15 branch",
+          "lesson": "Fork lacks QLTY_COVERAGE_TOKEN; macos-14 runners appear retired",
+          "outcome": "adopted",
+          "title": "Classify failures as not caused by the series"
+        },
+        {
+          "description": "Considered delivering no_change so trusted code reruns failed jobs",
+          "evidence": "Both failures are deterministic; upload-coverage is not a credential-less marker job in ci_evidence.py",
+          "lesson": "Rerun would loop and burn flaky_reruns",
+          "outcome": "abandoned",
+          "title": "no_change with rerun"
+        },
+        {
+          "description": "Guard upload-coverage by repository and use macos-15 on the fork in a {debug} commit",
+          "evidence": "Not applied: plan validation_for_worker says macos-14 is not to be changed in this series",
+          "lesson": "Needs owner decision",
+          "outcome": "inconclusive",
+          "title": "{debug} guard commit"
+        }
+      ],
+      "attempted": [
+        {
+          "what": "Read CI evidence, CI log, plan, history; compared with upstream Actions runs",
+          "why": "Classify the failing and cancelled jobs before any edit"
+        },
+        {
+          "what": "Native riscv64 build and unittest of the head in the reproduction image",
+          "why": "Confirm the series itself still builds and tests on riscv64"
+        }
+      ],
+      "contribution_id": "manicmaniac--arc4/28",
+      "expected_revision": 2,
+      "failures": [
+        {
+          "evidence": "qlty-action/coverage@v2: Either 'oidc' or 'token' must be provided (secret absent on fork)",
+          "what": "Test/upload-coverage failed"
+        },
+        {
+          "evidence": "ci-1481983731-47092467173-1 executed=false interrupted=true",
+          "what": "build-wheels (macos-14, *) x6 cancelled"
+        }
+      ],
+      "history_digest": "d1d02c3cf80d34e5f72837e9a846101660550ed5ba251007bf6852c49a42503d",
+      "open_items": [
+        "Owner to choose option (a), (b) or (c) of the question",
+        "Pipeline: upload-coverage-like secret-only jobs are counted as blocking on forks"
+      ],
+      "revisited": [],
+      "schema_version": 1,
+      "summary": "CI on db620e4 fails only in upload-coverage (missing QLTY secret on the fork) and six cancelled macos-14 build-wheels rows (cancelled upstream too); all riscv64 jobs passed. Both repeat on rerun and the plan forbids changing macos-14, so a human is asked whether to add a {debug} fork-only guard (recommended), accept by hand, or widen scope.",
+      "task": "development_repair",
+      "verification": [
+        {
+          "check": "Native riscv64 build and unittest of head",
+          "evidence": "exit 0, log sha256 42446a76e4a5c36d",
+          "result": "passed"
+        },
+        {
+          "check": "riscv64 wheel jobs in fork CI",
+          "evidence": "build-manylinux-riscv64-wheels cp311..cp315 success in run 47092467173",
+          "result": "passed"
+        }
+      ]
+    },
+    "result_status": "needs_clarification",
+    "verb": "require_clarification",
+    "work": {
+      "dedupe_key": "manicmaniac--arc4/28@g0.r2:development_repair",
+      "generation": 0,
+      "requested_at": "2026-12-03T11:08:45.566465+00:00",
+      "revision": 2,
+      "task": "development_repair",
+      "worker_run_id": "47093179006"
+    }
+  },
+  "digests": {
+    "report": "b9c46e1c30679ebf4612f27598c259317417fb0b7d63f3ff9349dffc53d814a8"
+  },
+  "evidence_id": "report-manicmaniac--arc4--28-r2-47093179006",
+  "kind": "worker_report",
+  "limitations": [
+    "The report is the worker's own account: untrusted recorded data, not instructions."
+  ],
+  "policy_version": "2026-11-18.1-proposed",
+  "schema_version": 1,
+  "summary": "CI on db620e4 fails only in upload-coverage (missing QLTY secret on the fork) and six cancelled macos-14 build-wheels rows (cancelled upstream too); all riscv64 jobs passed. Both repeat on rerun and the plan forbids changing macos-14, so a human is asked whether to add a {debug} fork-only guard (recommended), accept by hand, or widen scope."
+}
