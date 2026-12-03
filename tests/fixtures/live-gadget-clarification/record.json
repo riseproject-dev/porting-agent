@@ -1,21 +1,24 @@
 {
-  "active_operation_id": null,
   "active_task": null,
   "activity": "idle",
   "admission_class": "configuration_integration",
   "admission_override": null,
   "budget": {
     "attempts_used": 8,
-    "clusters": {},
-    "no_progress_streak": 2,
-    "planning_attempts": 0,
     "policy_id": "2026-11-18.1-proposed",
     "reruns": {
-      "flaky": 1,
       "head_sha": "8930ff2d2460123e70384709653e13c1a73ff42d",
-      "interrupted": 0
+      "count": 1
     },
-    "spent_estimate_usd_cents": 0
+    "spent_estimate_usd_cents": 0,
+    "failed_tasks": 2,
+    "github_failures": {
+      "count": 0,
+      "since": null,
+      "at": null,
+      "reads": 0,
+      "repository": 0
+    }
   },
   "clean_head_ci_since": null,
   "clean_head_sha": null,

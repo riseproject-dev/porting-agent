@@ -348,7 +348,7 @@ class TestWorkflowContracts(unittest.TestCase):
         nor verified again: the run is written to `.processed`, which the
         reconciler reads as a collected Result."""
         text = (WORKFLOWS / "controller.yml").read_text()
-        self.assertIn("jq -r '(.processed_results // .processed_publications // [])[]'", text)
+        self.assertIn("jq -r '(.processed_results // [])[]'", text)
         skip = text.index('grep -qx "$id" "$RUNNER_TEMP/processed-publications"')
         self.assertNotIn("publish-retry", text)
         self.assertIn("publications/.processed", text[skip:skip + 200])

@@ -63,7 +63,6 @@ from typing import Callable
 import lifecycle
 import publisher
 import schemas
-import state
 from common import (
     APP_COMMIT_EMAIL,
     APP_COMMIT_NAME,
@@ -600,7 +599,7 @@ def main(argv=None) -> int:
     ap.add_argument("--work", type=Path, required=True)
     a = ap.parse_args(argv)
     if a.cmd == "prepare":
-        record = state.migrate_names("contributions", _load(a.record))[0]
+        record = _load(a.record)
         task, proposal = _load(a.task), _load(a.proposal)
         api = Api()
         res = prepare(record=record, task=task, proposal=proposal, bundle=a.bundle, work=a.work,
@@ -616,7 +615,7 @@ def main(argv=None) -> int:
         return 0 if res["status"] == "pushed" else 1
     outcome = _load(a.outcome)
     if outcome.get("status") == "pushed":
-        record = state.migrate_names("contributions", _load(a.record))[0]
+        record = _load(a.record)
         outcome["check"] = check(record=record, task=_load(a.task), proposal=_load(a.proposal),
                                  prepared=_load(a.prepared), work=a.work, mbox=a.mbox,
                                  report=a.report if a.report and a.report.is_file() else None,

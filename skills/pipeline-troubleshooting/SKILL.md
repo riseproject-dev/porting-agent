@@ -9,7 +9,7 @@ You start with no memory. This file is everything a previous session learned. Re
 
 ## Rules that are never broken
 
-- **Fix the pipeline, never the resources it manages.** Never hand-edit `.state/`, never push to a fork, never edit a PR, issue, label or queue entry by hand. A stuck contribution is fixed by a code change that makes the controller heal it (a guard, a row, or a bounded and idempotent record migration with a time cutoff), then a replay that proves it.
+- **Fix the pipeline, never the resources it manages.** Never hand-edit `.state/`, never push to a fork, never edit a PR, issue, label or queue entry by hand. A stuck contribution is fixed by a code change that makes the controller heal it (a guard, a row, or a one-shot migration under `migrations/` that the migration job runs once and removes), then a replay that proves it.
 - **The only manual action allowed is starting the controller:** `gh workflow run controller.yml --repo riseproject-dev/porting-agent --ref main`. Never start a planner or a worker.
 - **Never fall back to the workflow `GITHUB_TOKEN`** when an App token fails to mint or lacks a permission (AGENTS.md, CRITICAL).
 - **Check facts before concluding.** Read the run log, the report and the record. Do not infer a cause from a state name.
@@ -67,7 +67,7 @@ This session's GitHub API reaches only `riseproject-dev/porting-agent`. For fork
 - **Worker push fails with HTTP 403.** Creating a ref at a commit that changes `.github/workflows/*` needs `workflows: write`; the worker's `push` job mints it only when `fork_push prepare` reports `workflows: true`. A refused worker push is `push_failed`, a task without a usable Result.
 - **A human repeats a rejected command.** Read the bot reply and the receipt in `.state/commands/`: `does not apply in` is a state mismatch (`engine.not_applicable`), answered by `command_feedback` with no form to repost; point the person to the command the pending action names (`status_ledger.PENDING_ENTRIES`).
 - **A worker question** (`needs_clarification`) waits for a human with `answer_question`; it is never a rejection. A resume keeps the plan: when the answer contradicts a series requirement of the plan (the worker asks again, or reports `BLOCKED`, after each resume), the person posts `/upstreaming refresh`, which the development entry names.
-- **Budget exhausted by a pipeline defect.** After fixing the defect, refund the charges it caused with a bounded record migration (see the refund migrations in `engine.py`/`state.py` and their sections in `docs/operations/recovery.md`).
+- **Budget exhausted by a pipeline defect.** After fixing the defect, refund the charges it caused with a one-shot migration (`migrations/<name>.py` with its test, see `migrate.py` and "Record schema and its migration" in `docs/state-machine/engine.md`): it selects the charges by their events, appends an event that names what it refunded, and is removed by the job that ran it.
 
 ## Maintaining this skill
 

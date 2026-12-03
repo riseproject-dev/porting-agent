@@ -510,16 +510,14 @@ def question_evidence_id(rec: dict, run: str, revision: int | None = None) -> st
 
 
 def question_evidence(rec: dict, question: Any, *, now: str, policy: dict, run: str,
-                      task: dict | None = None, revision: int | None = None,
-                      source: str = "result") -> dict:
+                      task: dict | None = None, revision: int | None = None) -> dict:
     """The ``worker_question`` evidence of a worker's question for a human:
     the question (the worker's diagnosis of a `needs_clarification`
     outcome), cleaned and cut to ``MAX_QUESTION`` characters, with the task
     it answers. It is untrusted recorded data: it is posted on the tracking
     issue in a code span and carried by the history of the next task, never
-    followed as an instruction. ``source`` is ``result`` for a Result folded
-    by ``require_clarification`` and ``migration`` for the record migration
-    of a question the pipeline once folded as a rejection. Raises
+    followed as an instruction. Its ``source`` is ``result``: the Result
+    folded by ``require_clarification``. Raises
     ``ReportError`` for an empty question or one that cannot be stored."""
     text = clean(question, MAX_QUESTION).strip()
     if not text:
@@ -530,7 +528,7 @@ def question_evidence(rec: dict, question: Any, *, now: str, policy: dict, run: 
                      "revision": task.get("revision", rec["revision"] if revision is None
                                           else revision),
                      "task": task.get("task"), "worker_run_id": str(run)},
-            "question": text, "source": source}
+            "question": text, "source": "result"}
     try:
         record = {
             "schema_version": 1, "evidence_id": question_evidence_id(rec, str(run), revision),

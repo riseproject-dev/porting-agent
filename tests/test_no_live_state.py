@@ -25,11 +25,8 @@ LIVE = (
     re.compile(r"load_all\(\s*\)"),
 )
 # `scripts/` and the repository layout name `.state` as a path they check
-# for; `test_artifact` patches `repository_root`, with a frozen control copy;
-# `test_spent_migrations` proves on the ledger itself that no standing
-# migration selects a record.
-ALLOWED = {"test_repository_contract.py", "test_no_live_state.py", "test_artifact.py",
-           "test_spent_migrations.py"}
+# for; `test_artifact` patches `repository_root`, with a frozen control copy.
+ALLOWED = {"test_repository_contract.py", "test_no_live_state.py", "test_artifact.py"}
 
 
 class TestNoLiveState(unittest.TestCase):

@@ -57,7 +57,6 @@ import engine
 import fork_push
 import lifecycle
 import schemas
-import state
 from branches import DEV_REF, UPSTREAM_REF
 from common import FORK_ORG
 
@@ -499,7 +498,7 @@ def publish(*, record: dict, task: dict, api: Api, policy: dict, now: str,
 
 def _record(path) -> dict:
     """The contribution record of a file, under the current names."""
-    return state.migrate_names("contributions", json.loads(path.read_text()))[0]
+    return json.loads(path.read_text())
 
 
 def main(argv: list[str] | None = None) -> int:

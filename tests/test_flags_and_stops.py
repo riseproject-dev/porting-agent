@@ -27,7 +27,7 @@ import lifecycle as lc
 import reconcile
 import schemas
 import status_ledger
-from tests import test_live_handoff_migration as live_handoff
+from tests import test_live_submission_gate as live_handoff
 from tests.helpers import (
     NOW,
     OWNER,
@@ -40,7 +40,7 @@ from tests.helpers import (
     take,
 )
 from tests.test_late_results import RESULTS, events, final, publication, running, tick
-from tests.test_live_handoff_migration import HEAD, migrated
+from tests.test_live_submission_gate import HEAD, gate_record
 
 POLICY = policy()
 TABLE_COMMANDS = {"pause": '/upstreaming pause reason="stop"',
@@ -468,7 +468,7 @@ class TestReminders(unittest.TestCase):
                          (True, record["pending_human_action"]))
 
     def live_gate(self):
-        record = migrated()
+        record = gate_record()
         self.assertEqual(record["pending_human_action"]["requested_at"], LIVE_REQUESTED)
         return record
 
@@ -482,7 +482,7 @@ class TestReminders(unittest.TestCase):
                 self.assertEqual(evs, [])
                 self.assertEqual(after, record)
         # With CI observed as on every live tick: still nothing before it is due.
-        harness = live_handoff.TestMigratedRecordUnderTheOrdinaryController(
+        harness = live_handoff.TestGateRecordUnderTheOrdinaryController(
             "test_pause_and_resume_keep_the_submission")
         output = harness.tick(record)
         self.assertEqual([e for k, e in output.staged if k == "events"], [])

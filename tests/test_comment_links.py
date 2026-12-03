@@ -17,7 +17,6 @@ import lifecycle
 import plan_comment
 import review_loop
 import review_response
-import state
 import status_ledger
 from tests.helpers import NOW, SHA_A, awaiting_submission, contribution
 from tests.test_plan_gate import ISSUE_URL, plan
@@ -85,15 +84,7 @@ class TestLinks(unittest.TestCase):
         for cid_file in sorted({p.parent.name for p in events}):
             own = [json.loads(p.read_text()) for p in events if p.parent.name == cid_file]
             committed = json.loads((LEDGER / "contributions" / f"{cid_file}.json").read_text())
-            # The field the record schema retired since the ledger was frozen
-            # (null in every record of it). One of the records is in a state
-            # that was retired too, which no field migration covers.
-            self.assertIsNone(committed.pop("active_operation_id", None))
-            record = state.migrate_names("contributions", committed)[0]
-            if record["phase"] != "provisioning":
-                # The counters of the budget are read as the four that
-                # replaced them.
-                record = state.migrated_view("contributions", committed)
+            record = committed
             for event, (source, target) in zip(sorted(own, key=lambda e: e["sequence"]),
                                                status_ledger.event_states(own)):
                 if not status_ledger.notifies(event, source, target):

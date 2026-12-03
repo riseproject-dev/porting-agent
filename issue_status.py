@@ -27,7 +27,6 @@ from pathlib import Path
 
 import intake
 import lifecycle
-import state
 from common import ABANDONED_LABEL, CONTROL_REPO, INTAKE_LABEL, PARKED_LABEL
 
 # The API version the `status` field of an issue needs; the other clients
@@ -216,7 +215,7 @@ def tracking_records(root: Path) -> list[dict]:
     records = []
     for path in sorted((root / ".state/contributions").glob("*.json")):
         if path.is_file() and not path.is_symlink():
-            records.append(state.migrate_names("contributions", json.loads(path.read_text()))[0])
+            records.append(json.loads(path.read_text()))
     chosen = {}
     for number in {r["tracking_issue"]["number"] for r in records}:
         chosen[number] = intake.contribution_for_issue(records, number)

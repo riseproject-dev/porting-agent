@@ -20,7 +20,6 @@ import unittest
 from pathlib import Path
 from unittest import mock
 
-import engine
 import pipeline_failure
 import plan_gate
 import task_build
@@ -37,7 +36,7 @@ ISSUE = "https://github.com/riseproject-dev/porting-agent/issues/6"
 
 
 def live_record() -> dict:
-    return engine.with_current_names(json.loads((FIXTURE / "record.json").read_text()))[0]
+    return json.loads((FIXTURE / "record.json").read_text())
 
 
 def live_evidence() -> dict:

@@ -2,7 +2,7 @@
 # SPDX-License-Identifier: MIT
 """The submission of the live closeio--ciso8601/1 record.
 
-`/upstreaming submit-upstream` on the migrated live record runs the whole
+`/upstreaming submit-upstream` on the live record at the gate runs the whole
 handoff by the table: the submission rewrite task (review loop included) and its trusted check, the
 build of the upstream branch `riscv64` from the reviewed series, CI on its
 clean head, the submission package, and the locked wait for the upstream PR
@@ -45,7 +45,7 @@ import status_ledger
 import submission
 from common import CONTROL_REPO
 from tests.helpers import OWNER, STRANGER, policy, refusal, steering_list, take
-from tests.test_live_handoff_migration import (
+from tests.test_live_submission_gate import (
     CI_EVIDENCE,
     CID,
     FIXTURES,
@@ -53,8 +53,8 @@ from tests.test_live_handoff_migration import (
     HEAD,
     SUBMIT,
     comment,
+    gate_record,
     load,
-    migrated,
 )
 
 PLAN = "plan-closeio--ciso8601--1-r2"
@@ -230,7 +230,7 @@ class World:
     the tick that folds its outcome."""
 
     def __init__(self, record=None, p=None):
-        self.record = record or migrated()
+        self.record = record or gate_record()
         self.evidence = {CI_EVIDENCE: load("evidence-ci.json"), PLAN: load("plan.json")}
         self.consumed: dict[int, dict] = {}
         self.events: list[dict] = []
@@ -3054,7 +3054,7 @@ class TestEffectRows(unittest.TestCase):
                          {effects.DEVELOPMENT_PR, effects.UPSTREAM_BRANCH,
                           effects.SUBMISSION_PACKAGE})
         for retired in ("operation_launch", "upstream_branch", "submission_comment"):
-            self.assertEqual(engine.RETIRED_COUNTERS[retired], "github_failures")
+            self.assertEqual(lifecycle.current_counter(retired), "github_failures")
         world = reviewed()
         self.assertFalse(effects.calls_spent(world.record, world.policy))
         spent = copy.deepcopy(world.record)
@@ -3534,7 +3534,7 @@ class TestCollector(unittest.TestCase):
                 collect.compare_commits(api, name, base, head)
 
     def test_upstream_candidates_are_read_from_the_upstream_repository(self):
-        record = migrated()
+        record = gate_record()
         api = mock.Mock()
         api.get.return_value = [upstream_pr()]
         prs = collect.upstream_pull_requests(api, record)

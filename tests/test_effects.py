@@ -1370,19 +1370,12 @@ class TestNoOperationRecord(unittest.TestCase):
         old = dict(rec, active_operation_id="op-020bafef652385afa2495733")
         with self.assertRaises(schemas.SchemaError):
             schemas.validate("contribution", old)
-        # A record written before is read without it, whatever it named.
-        loaded, _added, removed = engine.with_defaults(old)
-        self.assertNotIn("active_operation_id", loaded)
-        self.assertIn("active_operation_id", removed)
-        schemas.validate("contribution", loaded)
 
-    def test_the_counters_of_the_operations_are_the_one_count_of_failed_calls(self):
-        self.assertEqual({name: engine.RETIRED_COUNTERS[name] for name in
+    def test_an_event_that_names_a_counter_of_the_operations_is_read_as_failed_calls(self):
+        self.assertEqual({name: lifecycle.current_counter(name) for name in
                           ("operation_launch", "upstream_branch", "submission_comment")},
                          dict.fromkeys(("operation_launch", "upstream_branch",
                                         "submission_comment"), "github_failures"))
-        self.assertEqual(engine.RETIRED_PENDING_KINDS["development_pr_launch_exhausted"],
-                         lifecycle.DEVELOPMENT_PR_NOT_OPENED)
 
     def test_no_command_resolves_an_operation(self):
         import commands

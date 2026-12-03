@@ -601,9 +601,9 @@ class TestTruncatedReadOnTheLiveHandoffRecord(unittest.TestCase):
     def setUp(self):
         self.tmp = tempfile.TemporaryDirectory()
         self.root = Path(self.tmp.name)
-        from tests.test_live_handoff_migration import migrated
+        from tests.test_live_submission_gate import gate_record
         evidence = json.loads((self.FIXTURES / "evidence-ci.json").read_text())
-        record = migrated()
+        record = gate_record()
         self.assertEqual(engine.state_key(record), "handoff.awaiting_submission")
         self.cid = record["contribution_id"]
         for kind, value in (("contributions", record), ("evidence", evidence)):
@@ -998,33 +998,6 @@ class TestReconcileCommand(unittest.TestCase):
             ("reconcile.load_policy", lambda: (_ for _ in ()).throw(Boom("no policy")))])
         self.assertIsInstance(result, Boom)
         self.assertEqual((report, self.files()), (None, before))
-
-    def test_record_migration_error_stops_the_tick(self):
-        """A record awaiting the record migration is not ordinary state yet:
-        an error while migrating it is a pipeline failure, and no table row
-        could pause it."""
-        fixtures = Path(__file__).parent / "fixtures" / "live-handoff-r6"
-        from tests.test_live_handoff_migration import live
-        record = live()
-        (self.root / state.record_path("contributions", record)).write_text(
-            canonical_json(record))
-        evidence = json.loads((fixtures / "evidence-ci.json").read_text())
-        path = self.root / state.record_path("evidence", evidence)
-        path.parent.mkdir(parents=True)
-        path.write_text(canonical_json(evidence))
-        before = self.files()
-        for error, expected in ((state.StateError("no reviewed migration"), 1),
-                                (Boom("injected failure"), Boom)):
-            with self.subTest(error=type(error).__name__):
-                result, report, stderr = self.run_reconcile([
-                    ("state.migrate_record_fields",
-                     lambda *_a, _e=error, **_k: (_ for _ in ()).throw(_e))])
-                if expected == 1:
-                    self.assertEqual(result, 1)
-                    self.assertIn("record migration refused", stderr)
-                else:
-                    self.assertIsInstance(result, Boom)
-                self.assertEqual((report, self.files()), (None, before))
 
 
 class TestProcessingErrorAnnotations(unittest.TestCase):

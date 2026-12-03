@@ -1,19 +1,23 @@
 {
-  "active_operation_id": null,
-  "active_work": null,
   "activity": "awaiting_submission",
   "admission_class": "configuration_integration",
   "admission_override": null,
-  "blocked_reason": null,
   "budget": {
     "attempts_used": 1,
-    "clusters": {
-      "reproduction-image-infrastructure-docker-unavailable": 1
-    },
-    "planning_attempts": 0,
-    "no_progress_streak": 1,
     "policy_id": "2026-11-18.1-proposed",
-    "spent_estimate_usd_cents": 0
+    "spent_estimate_usd_cents": 0,
+    "reruns": {
+      "head_sha": "b29a8f49374004d650cf312e9c31848953e5ae60",
+      "count": 0
+    },
+    "failed_tasks": 1,
+    "github_failures": {
+      "count": 0,
+      "since": null,
+      "at": null,
+      "reads": 0,
+      "repository": 0
+    }
   },
   "clean_head_sha": null,
   "contribution_id": "closeio--ciso8601/1",
@@ -103,5 +107,8 @@
     14749100233,
     14750552358,
     14752196025
-  ]
+  ],
+  "active_task": null,
+  "clean_head_ci_since": null,
+  "submission_rewrite_id": null
 }

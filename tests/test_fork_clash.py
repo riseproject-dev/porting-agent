@@ -139,7 +139,6 @@ def live_record() -> dict:
                scope_coverage_complete=False,
                pending_human_action=dict(rec["pending_human_action"],
                                          kind="provisioning_failed", counter=None))
-    rec = engine.with_defaults(rec)[0]
     schemas.validate("contribution", rec)
     return rec
 

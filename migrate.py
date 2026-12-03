@@ -4,28 +4,25 @@
 of the controller runs them before anything reads the state.
 
 ``python -m migrate`` rewrites, in the checkout, every state file a migration
-selects, appends the event of each migration, and prints the paths it
-changed, one per line. It prints nothing when no migration is pending.
+selects and prints the paths it changed, one per line. It prints nothing when
+no migration is pending.
 
-Two kinds of migration exist:
+A change of the shape of the state ships with a one-shot migration: a module
+``migrations/<name>.py`` of the checkout, with
+``migrate(root, policy, *, now, run)``, which rewrites the state (and appends
+the events that record it) and returns the state paths it wrote. It runs
+once: after it ran, this module removes its file, and
+``tests/test_migration_<name>.py`` beside it, from the checkout, and the job
+publishes the state it wrote and the removal as one commit. No later run
+finds it. While one exists, the state awaits it. No other code reads an
+earlier shape: the pipeline reads the current shape only.
 
-* A one-shot migration is a module ``migrations/<name>.py`` of the checkout,
-  with ``migrate(root, policy, *, now, run)``, which rewrites the state and
-  returns the state paths it wrote. It runs once: after it ran, this module
-  removes its file, and ``tests/test_migration_<name>.py`` beside it, from
-  the checkout, and the job publishes the state it wrote and the removal as
-  one commit. No later run finds it. While one exists, the state awaits it.
-* The migrations of ``state`` select a file by its shape. They are
-  idempotent: a migrated file is not selected again.
-
-Every migration is one-way (it only rewrites an earlier shape into the
-current one) and repeatable: it reads nothing but the checkout, so a run that
-failed, or whose commit was not published, is simply run again.
+A migration is one-way (it only rewrites an earlier shape into the current
+one) and repeatable: it reads nothing but the checkout, so a run that failed,
+or whose commit was not published, is simply run again.
 
 The job publishes the paths as one commit on ``main`` and launches the
-controller again; the reconcile job of that run is skipped. The one-shot
-migrations, the legacy text migration and the record migrations never share a
-commit: the run that follows one applies the next.
+controller again; the reconcile job of that run is skipped.
 """
 
 from __future__ import annotations
@@ -87,23 +84,18 @@ def run_one_shot(root: Path, policy: dict, *, now: str, run: dict | None = None
 
 def pending(root: Path, policy: dict) -> bool:
     """Whether the checkout awaits a migration: a one-shot migration that
-    has not run, or a state file a migration of ``state`` selects. Raises
-    ``state.StateError`` for a file no reviewed migration rewrites."""
-    return bool(one_shot(root) or state.pending_text_migrations(root)
-                or state.pending_record_migrations(root, policy))
+    has not run."""
+    return bool(one_shot(root))
 
 
 def run(root: Path, policy: dict, *, now: str, run: dict | None = None) -> list[str]:
     """Apply the pending migrations to the checkout and return the paths
     changed: the state paths written, then the one-shot migration files
-    removed. Raises ``state.StateError`` for a file no reviewed migration
-    rewrites, and when the checkout then differs from ``HEAD`` in any other
-    state path, so nothing else rides in the migration commit."""
+    removed. Raises ``state.StateError`` when the checkout then differs from
+    ``HEAD`` in any other state path, so nothing else rides in the migration
+    commit."""
     written, removed = run_one_shot(root, policy, now=now, run=run)
-    if not removed:
-        written = state.apply_pending_text_migration(root, policy, now=now, run=run) \
-            or state.apply_pending_record_migrations(root, policy, now=now, run=run)
-    if written:
+    if written or removed:
         try:
             changed = state_commit.records_from_checkout(root, "HEAD")
         except state_commit.PublishError as error:

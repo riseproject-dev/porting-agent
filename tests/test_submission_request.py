@@ -10,7 +10,7 @@ import commands
 import engine
 import status_ledger
 from tests.helpers import OWNER, SHA_A, awaiting_submission, policy, take
-from tests.test_live_handoff_migration import HEAD, NOW, SUBMIT
+from tests.test_live_submission_gate import HEAD, NOW, SUBMIT
 
 
 class TestLedgerAsksForSubmission(unittest.TestCase):

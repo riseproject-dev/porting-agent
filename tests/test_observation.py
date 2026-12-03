@@ -216,18 +216,12 @@ class TestExactHeadCiReconciliation(unittest.TestCase):
         second = self.observe(self.final(first, rec), self.snapshot(pending=True))
         self.assertEqual(second.staged, [])
 
-    def test_a_record_with_the_retired_poll_time_is_accepted_and_written_back_without_it(self):
+    def test_a_record_with_the_retired_poll_time_is_refused(self):
         import schemas
-        import state
         rec = self.record()
+        self.assertEqual(schemas.errors("contribution", rec), [])
         legacy = dict(rec, next_poll_at="2026-11-18T12:05:00+00:00")
-        self.assertTrue(state.needs_field_migration(legacy))
-        self.assertEqual(state.migrated_view("contributions", legacy), rec)
-        self.assertEqual(schemas.errors("contribution", state.migrated_view("contributions", legacy)), [])
-        new, event = state.migrate_record_fields(legacy, now=NOW)
-        self.assertNotIn("next_poll_at", new)
-        self.assertEqual(event["details"]["removed"], ["next_poll_at"])
-        self.assertFalse(state.needs_field_migration(new))
+        self.assertTrue(schemas.errors("contribution", legacy))
 
     def test_run_45008094063_partial_snapshot_waits_without_requesting_repair(self):
         rec = self.record()

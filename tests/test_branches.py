@@ -7,10 +7,7 @@ automated writer writes any other branch."""
 
 from __future__ import annotations
 
-import copy
-import json
 import unittest
-from pathlib import Path
 
 import branches
 import ci_rerun
@@ -24,7 +21,6 @@ import provisioning
 import publisher
 import reconcile
 import schemas
-import state
 from tests.helpers import NOW, SHA_A, SHA_B, SHA_C, contribution, policy
 
 
@@ -202,34 +198,12 @@ class TestForkClash(unittest.TestCase):
 
 
 class TestRetiredFields(unittest.TestCase):
-    def test_the_branch_fields_of_a_shared_fork_are_removed(self):
+    def test_the_branch_fields_of_a_shared_fork_are_refused(self):
         rec = contribution()
+        schemas.validate("contribution", rec)
         rec["fork"].update(upstream_ref="riscv64", base_ref="main")
-        self.assertTrue(state.needs_field_migration(rec))
-        new, event = state.migrate_record_fields(rec, now=NOW)
-        self.assertNotIn("upstream_ref", new["fork"])
-        self.assertNotIn("base_ref", new["fork"])
-        self.assertEqual(event["details"]["removed"], ["fork.upstream_ref", "fork.base_ref"])
-        self.assertEqual({k for k in new if new[k] != rec[k]} - {"updated_at"}, {"fork"})
-        schemas.validate("contribution", new)
         with self.assertRaises(schemas.SchemaError):
             schemas.validate("contribution", rec)
-
-    def test_the_committed_records_keep_their_branches(self):
-        # The records as committed at 9d13725, frozen: the live `.state` moves on.
-        frozen = Path(__file__).parent / "fixtures/live-branch-records"
-        for name in ("sample-dev--widget--3.json", "closeio--ciso8601--1.json"):
-            with self.subTest(name=name):
-                rec = json.loads((frozen / name).read_text())
-                view = state.migrated_view("contributions", copy.deepcopy(rec))
-                self.assertEqual(view["fork"]["head_ref"], "riscv64-dev")
-                # Nothing but the field the record schema retired since, and
-                # the counters of the budget the four retry counters
-                # replaced, is changed: the branches are the committed ones.
-                self.assertIsNone(rec.pop("active_operation_id"))
-                self.assertEqual(view["budget"], engine.merged_budget(rec)[0])
-                self.assertEqual({k: v for k, v in view.items() if k != "budget"},
-                                 {k: v for k, v in rec.items() if k != "budget"})
 
 
 if __name__ == "__main__":
