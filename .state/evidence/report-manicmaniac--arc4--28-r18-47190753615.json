@@ -1,0 +1,119 @@
+{
+  "collected_at": "2026-12-03T20:05:20.999709+00:00",
+  "contribution_id": "manicmaniac--arc4/28",
+  "data": {
+    "artifact": {
+      "artifact_id": 15766864094,
+      "run_id": "47190753615"
+    },
+    "changed_files": [],
+    "head_after": null,
+    "head_before": "39944a1c962baa1ddcced1c0a2c90fe784508a06",
+    "patch": {
+      "kind": "proposal",
+      "proposal": {
+        "blockers": [
+          "Transient quay.io CDN EOF while pulling quay.io/pypa/manylinux_2_39_riscv64 in job build-manylinux-riscv64-wheels (cp313-cp313); not caused by the series"
+        ],
+        "diagnosis": "Diagnosis: the only failing job of fork Release run 47190064560 attempt 1 on head 39944a1 is 'build-manylinux-riscv64-wheels (cp313-cp313)'. It failed with exit 125 in 'docker run' while pulling quay.io/pypa/manylinux_2_39_riscv64:latest, before any arc4 code ran: 'docker: failed to copy: httpReadSeeker: failed open: failed to do request: Get https://cdn01.quay.io/... : EOF' (layer 65e4568e3677). This is a transient registry/CDN network failure, not caused by the series.\n\nEvidence that it is transient and unrelated:\n- The four other riscv64 rows (cp311, cp312, cp314, cp315) of the same run pulled the same image and passed; the cp313 row passed in all five attempts of run 47113971378 on earlier heads with the identical job definition.\n- QEMU setup succeeded in the failing job (linux/riscv64 registered); the failure is in the image download.\n- Every other job of the run passed: build-sdist, 6 x86_64 manylinux rows, 6 windows-2022 rows; no macOS row ran (the owner-requested {debug} commit 39944a1 worked); deploy skipped as intended.\n- The riscv64 job is unchanged since 063bb0e; commit 39944a1 only removed macOS rows.\n\nChecklist:\n- CI constraint ci-1481983731-47190064560-1 (cp313 riscv64 row failed): cause is a quay.io CDN EOF during image pull; no change made; verified from the job log tail and the job list of the run and of run 47113971378. Trusted code reruns the failed job.\n- Plan plan-manicmaniac--arc4--28-r16 (QEMU manylinux_2_39_riscv64 job, fork-only macOS removal): already on the branch at 39944a1 unchanged; no new path needed.\n- Steering (disable macOS in a {debug} commit): satisfied by 39944a1, confirmed by this run having no macOS job.\n\nReproduction: arc4 built (setup.py build_ext) and its test suite passed on riscv64 in the reproduction image at head 39944a1: 22 tests OK (skipped=1).\n\nNot done: no retry wrapper around the image pull was added. One transient pull failure in about 30 riscv64 row executions does not justify changing the upstream-facing commit, [truncated: 74 more characters]",
+        "expected_head": "39944a1c962baa1ddcced1c0a2c90fe784508a06",
+        "failure_cluster": "transient-registry-pull-quay-cdn-eof",
+        "operation": "none",
+        "outcome": "no_change",
+        "progress": "none",
+        "validation_not_performed": [
+          "Did not rerun fork CI (trusted code reruns failed jobs)",
+          "Did not re-pull quay.io/pypa/manylinux_2_39_riscv64 through QEMU locally; the failure is a network fault of the CI runner",
+          "gh act not used"
+        ],
+        "validation_performed": [
+          "riscv64 reproduction image: setup.py build_ext --inplace and python3 -m unittest discover at 39944a1, exit 0, 22 tests OK (skipped=1)",
+          "Read job log tail of run 47190064560 cp313 riscv64 row and job conclusions of runs 47190064560 and 47113971378 (attempts 1-5)"
+        ]
+      }
+    },
+    "report": {
+      "approaches": [
+        {
+          "description": "Compared the failing cp313 riscv64 row with the 4 sibling riscv64 rows of the same run and with the 5 attempts of run 47113971378 (cp313 green each time); the job definition did not change since 063bb0e.",
+          "evidence": "cilog-ci-1481983731-47190064560-1: 'docker: failed to copy: httpReadSeeker ... cdn01.quay.io ... EOF', exit 125; ci-1481983731-47190064560-1: all other jobs success, deploy skipped; ci-1481983731-47113971378-1..5: cp313 riscv64 success",
+          "lesson": "An image pull EOF from the quay.io CDN is network flakiness; rerun, do not change the workflow.",
+          "outcome": "adopted",
+          "title": "Classify the failure as a transient registry pull error"
+        },
+        {
+          "description": "Considered wrapping docker pull in a retry loop in the riscv64 job.",
+          "evidence": "One pull failure in about 30 riscv64 row executions; upstream x86_64 job pulls its container without retry.",
+          "lesson": "Do not alter the upstream-facing commit for a single transient network fault.",
+          "outcome": "abandoned",
+          "title": "Add a retry around the manylinux image pull"
+        }
+      ],
+      "attempted": [
+        {
+          "what": "Read task, plan r16, all steering, the timeline, and the CI evidence and failing log of run 47190064560 plus job results of run 47113971378",
+          "why": "Identify whether the cp313 riscv64 failure is caused by the series"
+        },
+        {
+          "what": "Built arc4 and ran its test suite on riscv64 in the reproduction image at 39944a1",
+          "why": "Mandatory riscv64 reproduction confirming the head builds and passes"
+        }
+      ],
+      "contribution_id": "manicmaniac--arc4/28",
+      "expected_revision": 18,
+      "failures": [
+        {
+          "evidence": "quay.io CDN EOF on layer 65e4568e3677, docker exit 125, before any arc4 step; cilog-ci-1481983731-47190064560-1",
+          "what": "build-manylinux-riscv64-wheels (cp313-cp313) in run 47190064560 attempt 1: image pull failed"
+        }
+      ],
+      "history_digest": "f44fe212889cfb8e4ad98a4070fd5e612fa537089678e5b3a864ec6f446e4568",
+      "open_items": [
+        "Confirm the rerun of build-manylinux-riscv64-wheels (cp313-cp313) on 39944a1 is green; all other Release jobs already passed",
+        "At submission only the non-debug commit 063bb0e goes upstream"
+      ],
+      "revisited": [],
+      "schema_version": 1,
+      "summary": "Fork Release run 47190064560 on 39944a1 failed only in the riscv64 cp313 row, with exit 125 from a quay.io CDN EOF while pulling the manylinux_2_39_riscv64 image before any build step. Transient and unrelated to the series: no_change, so trusted code reruns the failed job.",
+      "task": "development_repair",
+      "verification": [
+        {
+          "check": "riscv64 build_ext + unittest in reproduction image at 39944a1",
+          "evidence": "exit 0, 22 tests OK (skipped=1), log sha256 98f90c35a46fafcf",
+          "result": "passed"
+        },
+        {
+          "check": "Other jobs of run 47190064560",
+          "evidence": "sdist, 6 x86_64, 6 windows, 4 of 5 riscv64 rows success; no macOS job; deploy skipped",
+          "result": "passed"
+        },
+        {
+          "check": "Fork CI rerun of the failed job",
+          "evidence": "rerun is done by trusted code after this no_change Result",
+          "result": "not_run"
+        }
+      ]
+    },
+    "result_status": "no_change",
+    "verb": "request_ci_rerun",
+    "work": {
+      "dedupe_key": "manicmaniac--arc4/28@g0.r18:development_repair",
+      "generation": 0,
+      "requested_at": "2026-12-03T19:57:00.144673+00:00",
+      "revision": 18,
+      "task": "development_repair",
+      "worker_run_id": "47190753615"
+    }
+  },
+  "digests": {
+    "report": "0330e61536186474ec95357908f8b31e978e5e1459270ddc7f350e52e0192283"
+  },
+  "evidence_id": "report-manicmaniac--arc4--28-r18-47190753615",
+  "kind": "worker_report",
+  "limitations": [
+    "The report is the worker's own account: untrusted recorded data, not instructions."
+  ],
+  "policy_version": "2026-11-18.1-proposed",
+  "schema_version": 1,
+  "summary": "Fork Release run 47190064560 on 39944a1 failed only in the riscv64 cp313 row, with exit 125 from a quay.io CDN EOF while pulling the manylinux_2_39_riscv64 image before any build step. Transient and unrelated to the series: no_change, so trusted code reruns the failed job."
+}
