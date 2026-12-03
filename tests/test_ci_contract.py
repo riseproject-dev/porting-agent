@@ -115,6 +115,13 @@ class TestEveryJobRule(unittest.TestCase):
     def test_a_run_in_progress_is_pending(self):
         self.assertEqual(evaluate(widget_ci(status="in_progress")).state, "pending")
 
+    def test_an_unfinished_run_with_terminal_jobs_uses_the_job_verdict(self):
+        snap = widget_ci(conclusions={"Build": "cancelled"})
+        snap.runs[0].update(status="queued", conclusion=None)
+        verdict = evaluate(snap)
+        self.assertEqual(verdict.state, "not_executed")
+        self.assertEqual([j["name"] for j in verdict.interrupted_jobs], ["Build"])
+
     def test_a_recorded_pattern_applies_and_must_match_a_job(self):
         self.assertEqual(evaluate(widget_ci(), ["Build"]).state, "passed")
         verdict = evaluate(widget_ci(), ["riscv64"])
@@ -162,6 +169,17 @@ class TestObservation(unittest.TestCase):
     def test_a_head_with_no_job_executed_waits_for_a_human(self):
         out = tick(live(), head=HEAD, ci=widget_ci(names=()))
         self.assertEqual(kinds(out), ["require_head_ci"])
+
+    def test_an_unfinished_run_with_terminal_jobs_takes_a_transition(self):
+        rec = live()
+        rec["budget"]["reruns"]["count"] = lifecycle.budget_limit("test_reruns", POLICY)
+        snap = widget_ci(conclusions={"Build": "cancelled"})
+        snap.runs[0].update(status="queued", conclusion=None)
+        out = tick(rec, head=HEAD, ci=snap)
+        self.assertEqual(kinds(out), ["exhaust_test_reruns"])
+        after = final(out, rec)
+        self.assertEqual((engine.state_key(after), after["pending_human_action"]["kind"]),
+                         ("development.waiting_human", "ci_interrupted"))
 
     def test_missing_evidence_keeps_the_wait_while_a_run_is_incomplete(self):
         # A completed run with a job still running is not complete.

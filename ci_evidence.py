@@ -111,8 +111,17 @@ def evaluate(*, runs: list[dict], jobs_by_run: dict[int, list[dict]], head_sha: 
         v.problems.append("a run needs approval; wait for the responsible human")
         return v
     all_jobs = [j for r in relevant for j in jobs_by_run.get(r["id"], [])]
-    pending = ([r for r in relevant if r.get("status") != "completed"]
-               + [j for j in all_jobs if j.get("status") != "completed"])
+    # GitHub can leave a workflow run queued after a refused rerun even though
+    # every job of its latest attempt is terminal. In that contradictory
+    # state the jobs are the usable verdict: treating the parent run as
+    # pending would leave the contribution waiting forever.
+    unfinished_runs = []
+    for run in relevant:
+        jobs = jobs_by_run.get(run["id"], [])
+        jobs_are_terminal = bool(jobs) and all(j.get("status") == "completed" for j in jobs)
+        if run.get("status") != "completed" and not jobs_are_terminal:
+            unfinished_runs.append(run)
+    pending = unfinished_runs + [j for j in all_jobs if j.get("status") != "completed"]
     blocking = [j for j in all_jobs
                 if not any(marker in j.get("name", "").lower() for marker in CREDENTIALLESS_JOB_MARKERS)]
     blocking_failures = [j for j in blocking
