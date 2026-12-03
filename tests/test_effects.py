@@ -18,7 +18,6 @@ import tempfile
 import unittest
 from datetime import datetime, timedelta
 from pathlib import Path
-from types import SimpleNamespace
 from unittest import mock
 
 import app_token
@@ -704,10 +703,10 @@ class TestRun(PassCase):
 
 
 class TestFailures(PassCase):
-    """What a failed call becomes: a `failed` outcome, a `stale` one, or,
-    for a token that cannot be minted, the end of the pass."""
+    """What a failed call becomes: a `failed` outcome or a `stale` one. A
+    token that cannot be minted is a failed call of its one contribution."""
 
-    def test_a_failed_mint_leaves_the_pass_and_is_never_tried_again(self):
+    def test_a_failed_mint_is_a_failed_outcome_of_its_contribution_only(self):
         def needs_token(*_args, mint, **_kwargs):
             return mint()
 
@@ -722,22 +721,27 @@ class TestFailures(PassCase):
                 handoff, "build_upstream_branch", side_effect=needs_token)),
         }
         for effect, (make, patch) in patches.items():
+            first = make()
             later = dict(unpublished(), contribution_id="example--later/2")
+            stderr = io.StringIO()
             with self.subTest(effect=effect), patch, \
-                    self.assertRaisesRegex(app_token.MintError, "no installation"):
-                self.run_pass(make(), later, evidence=rewrite(),
-                              mint=Mint(app_token.MintError("the App has no installation")))
-            # One attempt, for the one fork; the pass ended there, so the
-            # next contribution was not reached either.
-            self.assert_one_mint_for_the_fork()
-
-    def test_a_failed_mint_is_not_caught_as_a_failed_call(self):
-        # ``MintError`` is a ``RuntimeError``: the handler of every other
-        # exception must not take it.
-        self.assertTrue(issubclass(app_token.MintError, Exception))
-        with self.assertRaises(app_token.MintError):
-            effects.run_one(unpublished(), effects.DEVELOPMENT_PR, reader=Reader(), evidence={},
-                            mint=Mint(app_token.MintError("refused")))
+                    mock.patch.object(dev_pr, "open_pr", side_effect=self.fail), \
+                    contextlib.redirect_stderr(stderr):
+                out = self.run_pass(first, later, evidence=rewrite(),
+                                    mint=Mint(app_token.MintError("the App has no installation")))
+                # The pass went on: the next contribution was reached, and
+                # each effect asked for its token once.
+                self.assertEqual(list(out), [first["contribution_id"], later["contribution_id"]])
+                self.assertEqual({o["status"] for o in out.values()}, {effects.FAILED})
+                self.assertEqual(out[first["contribution_id"]]["effect"], effect)
+                self.assertIn("MintError: the App has no installation",
+                              out[first["contribution_id"]]["reason"])
+                self.assertEqual(self.mint.calls, [(effects.FORK_PERMISSIONS, ["proj"])] * 2)
+                lines = stderr.getvalue().splitlines()
+                self.assertEqual(len(lines), 2)
+                for line in lines:
+                    self.assertTrue(line.startswith("::error title=App token::"), line)
+                    self.assertIn("the workflow token is never used in its place", line)
 
     def test_any_other_exception_is_a_failed_outcome(self):
         rec = unpublished()
@@ -1427,59 +1431,51 @@ class TestTrustedRun(unittest.TestCase):
                 self.assertNotIn(token, source, name)
 
 
-class TestFailedMintFailsTheRun(unittest.TestCase):
-    """A token that cannot be minted fails the controller run: nothing is
-    folded or committed, and the workflow token is never used instead."""
+class TestFailedMintOfAnEffect(unittest.TestCase):
+    """A fork token that cannot be minted fails the effect of its
+    contribution: the mint is tried once, the workflow token is never used
+    instead, and the run goes on."""
 
-    def reconcile(self, env, snap, *, reader=None):
-        with tempfile.TemporaryDirectory() as directory:
-            args = SimpleNamespace(root=directory, report=f"{directory}/report.json",
-                                   publications=None, since=None, offline=False, manual=False)
-            stderr = io.StringIO()
-            with mock.patch.dict(os.environ, env, clear=True), \
-                    mock.patch.object(reconcile, "load_policy", return_value=OPEN), \
-                    mock.patch.object(reconcile.migrate, "pending", return_value=False), \
-                    mock.patch.object(reconcile, "load_snapshot", return_value=(None, snap)), \
-                    mock.patch.object(collect, "Api", return_value=reader or Reader()), \
-                    mock.patch.object(reconcile, "tick", side_effect=self.fail), \
-                    mock.patch.object(collect, "intake_issues", side_effect=self.fail), \
-                    mock.patch.object(dev_pr, "Api", side_effect=self.fail), \
-                    mock.patch.object(provisioning, "WriteApi", side_effect=self.fail), \
-                    contextlib.redirect_stderr(stderr), \
-                    contextlib.redirect_stdout(io.StringIO()):
-                code = reconcile.cmd_reconcile(args)
-                left = dict(os.environ)
-            return code, stderr.getvalue(), left, os.path.exists(args.report)
+    def effects_pass(self, env, snap):
+        stderr = io.StringIO()
+        with mock.patch.dict(os.environ, env, clear=True), \
+                mock.patch.object(collect, "Api", return_value=Reader()), \
+                mock.patch.object(dev_pr, "Api", side_effect=self.fail), \
+                contextlib.redirect_stderr(stderr):
+            mint = reconcile.fork_minter()
+            left = dict(os.environ)
+            return reconcile.effects_pass(snap, OPEN, mint, "", T), stderr.getvalue(), left
 
-    def test_a_failed_mint_of_the_effects_pass_fails_the_run(self):
+    def test_missing_credentials_fail_the_effect_and_no_other_token_is_taken(self):
         # No App credentials: the development PR that is due cannot get its
         # fork token, and neither workflow token is taken in its place.
-        env = dict(TRUSTED, **OTHER_TOKENS)
-        code, stderr, left, reported = self.reconcile(env, snapshot(unpublished()))
-        self.assertEqual(code, 1)
+        rec = unpublished()
+        out, stderr, left = self.effects_pass(dict(TRUSTED, **OTHER_TOKENS), snapshot(rec))
+        outcome = out[rec["contribution_id"]]
+        self.assertEqual((outcome["effect"], outcome["status"]),
+                         (effects.DEVELOPMENT_PR, effects.FAILED))
+        self.assertIn("not set", outcome["reason"])
         [line] = [line for line in stderr.splitlines() if line.startswith("::error ")]
         self.assertTrue(line.startswith("::error title=App token::"), line)
         self.assertIn("the workflow token is never used in its place", line)
-        self.assertIn("not set", line)
-        self.assertFalse(reported)
         # The credentials of the fork organization's App left the environment.
         self.assertFalse(set(APP) & set(left))
 
-    def test_a_refused_mint_is_tried_once(self):
+    def test_a_refused_mint_is_tried_once_for_each_contribution(self):
         calls = []
 
         def refuse(client_id, private_key, owner, *, permissions, repositories=None):
             calls.append((permissions, repositories))
             raise app_token.MintError("the App has no installation on the organization")
 
+        other = dict(unpublished(), contribution_id="example--other/2")
         with mock.patch.object(app_token, "mint", refuse):
-            code, stderr, _left, _reported = self.reconcile(
-                dict(TRUSTED, **APP), snapshot(unpublished(), dict(
-                    unpublished(), contribution_id="example--other/2")))
-        self.assertEqual(code, 1)
-        self.assertIn("::error title=App token::", stderr)
+            out, stderr, _left = self.effects_pass(dict(TRUSTED, **APP),
+                                                   snapshot(unpublished(), other))
+        self.assertEqual({o["status"] for o in out.values()}, {effects.FAILED})
+        self.assertEqual(len(out), 2)
         self.assertIn("no installation", stderr)
-        self.assertEqual(calls, [(effects.FORK_PERMISSIONS, ["proj"])])
+        self.assertEqual(calls, [(effects.FORK_PERMISSIONS, ["proj"])] * 2)
 
     def test_nothing_due_needs_no_token_and_no_credentials(self):
         """The run of a state with no effect due mints nothing, so missing

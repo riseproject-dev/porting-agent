@@ -2708,8 +2708,10 @@ def cmd_reconcile(args: argparse.Namespace) -> int:
         effect_outcomes = {} if args.offline else effects_pass(snapshot, policy, mint,
                                                                issue_token, now)
     except app_token.MintError as error:
-        # Minted once, and never replaced by another token: the run fails,
-        # the record stays where it is, and the next run mints again.
+        # Only the provisioning pass raises it (a failed mint of an effect
+        # is an outcome of its contribution). Minted once, and never
+        # replaced by another token: the run fails, the record stays where
+        # it is, and the next run mints again.
         print(f"::error title=App token::minting a token of the fork organization's App "
               f"failed; the controller run fails, nothing is committed, and the workflow "
               f"token is never used in its place: {error}", file=sys.stderr)

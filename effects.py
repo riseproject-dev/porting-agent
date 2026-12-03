@@ -36,15 +36,17 @@ published head is found without its development PR (the effect configures
 the inherited workflows of the fork with it, then opens or adopts the PR),
 and for the other effects just before the first write, so that one that
 finds everything in place mints nothing. A token
-that cannot be minted (``app_token.MintError``) is no outcome: it leaves the
-pass and fails the controller run, and the workflow token is never used in
-its place. The package comment is posted with the control App token
+that cannot be minted (``app_token.MintError``) is the outcome ``failed`` of
+that one effect, with an ``App token`` error annotation: the mint is not
+tried again in the pass, the workflow token is never used in its place, and
+the pass goes on with the other contributions. The package comment is posted with the control App token
 of the controller job.
 
 ``run`` returns the outcomes by contribution; ``controller`` folds them.
 """
 from __future__ import annotations
 
+import sys
 from datetime import datetime, timedelta
 from typing import Any, Callable
 
@@ -267,8 +269,8 @@ def run_one(record: dict, effect: str, *, reader, evidence: dict,
             mint: Callable[[dict, list[str]], str], issue_api=None,
             sleep: Callable[[float], None] | None = None) -> dict | None:
     """Make ``effect`` for ``record`` and return its outcome, or ``None``
-    when the read found nothing to do. Only a failed mint leaves as an
-    exception."""
+    when the read found nothing to do. Every failure is an outcome, a
+    failed mint included: no exception leaves."""
     token = _once(mint, record["fork"]["name"])
     try:
         if effect == DEVELOPMENT_PR:
@@ -281,8 +283,13 @@ def run_one(record: dict, effect: str, *, reader, evidence: dict,
             return _upstream_branch(record, reader, token, evidence, sleep)
         if effect == SUBMISSION_PACKAGE:
             return _submission_package(record, reader, evidence, issue_api)
-    except app_token.MintError:
-        raise
+    except app_token.MintError as error:
+        # Minted once and never replaced by another token: the effect failed
+        # for this contribution, and the others are still reconciled.
+        print(f"::error title=App token::minting the fork token of "
+              f"{record['contribution_id']} failed; its effect {effect} is not made and "
+              f"the workflow token is never used in its place: {error}", file=sys.stderr)
+        return _failed(record, effect, error)
     except lifecycle.TransitionError as error:
         # The record does not hold what the effect needs (no accepted
         # rewrite of the approved head): nothing was attempted.

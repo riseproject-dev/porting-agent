@@ -15,6 +15,7 @@ the resources the effects change.
 """
 
 import base64
+import contextlib
 import copy
 import hashlib
 import io
@@ -1089,16 +1090,17 @@ class TestFailedCalls(unittest.TestCase):
         out = world.tick(at(4))
         self.assertEqual(world.kinds(out), ["exhaust_upstream_branch_retries"])
 
-    def test_a_token_that_cannot_be_minted_fails_the_run_and_is_no_outcome(self):
-        """A failed mint leaves the pass as it is: no outcome, no count, no
-        row, nothing written, and no other token in its place."""
+    def test_a_token_that_cannot_be_minted_is_a_failed_call(self):
+        """A failed mint is a failed call of this contribution: counted,
+        no row, nothing written, and no other token in its place."""
         world = reviewed()
-        before = copy.deepcopy(world.record)
         world.mint_error = app_token.MintError("App token API HTTP 401")
-        with self.assertRaises(app_token.MintError):
-            world.effects(at(2))
-        self.assertEqual((world.gh.fork_writes(), world.minted, world.record),
-                         ([], [], before))
+        with contextlib.redirect_stderr(io.StringIO()):
+            out = world.tick(at(2))
+        self.assertEqual((world.outcomes[CID]["status"], world.outcomes[CID]["reason"]),
+                         (effects.FAILED, "MintError: App token API HTTP 401"))
+        self.assertEqual((world.kinds(out), world.state, world.calls), ([], BUILD_STATE, 1))
+        self.assertEqual((world.gh.fork_writes(), world.minted), ([], []))
         # The next run mints again and builds.
         world.mint_error = None
         out = world.tick(at(3))
