@@ -1574,31 +1574,48 @@ MAX_CLASSIFIED_JOBS = 20
 
 
 def ci_snapshot(api: Api, full_name: str, head_sha: str, *, max_runs: int = 30) -> CiSnapshot:
-    """Everything CI says about one exact head SHA: workflow runs (all
-    attempts resolve to the latest by run_attempt), their jobs for that
-    attempt, check runs and commit statuses, and artifacts. Jobs that lost
-    their runner are classified separately (``classify_runner_loss``)."""
+    """The latest pull-request checks shown by GitHub for one exact head.
+
+    Only Actions runs triggered by ``pull_request`` and associated with a
+    pull request are considered. Their jobs are retained only when the
+    commit check-runs endpoint with ``filter=latest`` returns the same check
+    id, which matches the checks shown on the pull request web UI. Push,
+    dispatch and superseded check runs do not participate in the verdict.
+    Jobs that lost their runner are classified separately
+    (``classify_runner_loss``).
+    """
     if not re.fullmatch(r"[0-9a-f]{40}", head_sha):
         raise CollectError("head_sha must be a full SHA")
     repo = repository(api, full_name)
     snap = CiSnapshot(repository=repo, head_sha=head_sha)
+    checks = api.paginate(
+        f"/repos/{full_name}/commits/{head_sha}/check-runs?filter=latest&per_page=100",
+        key="check_runs", max_pages=5)
+    snap.check_runs = [{"id": c["id"], "name": c["name"], "status": c["status"],
+                        "conclusion": c.get("conclusion"),
+                        "app": (c.get("app") or {}).get("slug")}
+                       for c in checks]
+    visible = {c["id"] for c in snap.check_runs}
     runs = api.paginate(f"/repos/{full_name}/actions/runs?head_sha={head_sha}&per_page=50",
                         key="workflow_runs", max_pages=2)
-    snap.runs = [_norm_run(r) for r in runs][:max_runs]
-    for r in ci_evidence.latest_attempts(snap.runs):
+    pull_request_runs = [
+        _norm_run(r) for r in runs
+        if r.get("event") == "pull_request" and bool(r.get("pull_requests"))
+    ][:max_runs]
+    for r in ci_evidence.latest_attempts(pull_request_runs):
         jobs = api.paginate(f"/repos/{full_name}/actions/runs/{r['id']}/attempts/{r['run_attempt']}/jobs?per_page=100",
                             key="jobs", max_pages=5)
-        snap.jobs_by_run[r["id"]] = [_norm_job(j) for j in jobs]
+        shown = [j for j in jobs if j["id"] in visible]
+        if not shown:
+            continue
+        snap.runs.append(r)
+        snap.jobs_by_run[r["id"]] = [_norm_job(j) for j in shown]
         if r["status"] == "completed":
             arts = api.paginate(f"/repos/{full_name}/actions/runs/{r['id']}/artifacts?per_page=100",
                                 key="artifacts", max_pages=2)
             snap.artifacts_by_run[r["id"]] = [{"id": a["id"], "name": a["name"], "size": a["size_in_bytes"],
                                                "digest": a.get("digest"), "expired": a.get("expired", False)}
                                               for a in arts]
-    snap.check_runs = [{"id": c["id"], "name": c["name"], "status": c["status"], "conclusion": c.get("conclusion"),
-                        "app": (c.get("app") or {}).get("slug")}
-                       for c in api.paginate(f"/repos/{full_name}/commits/{head_sha}/check-runs?per_page=100",
-                                             key="check_runs", max_pages=5)]
     snap.statuses = [{"context": s["context"], "state": s["state"]}
                      for s in api.paginate(f"/repos/{full_name}/commits/{head_sha}/statuses?per_page=100", max_pages=2)]
     return snap

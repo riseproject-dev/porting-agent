@@ -155,6 +155,52 @@ class TestCiEvidence(unittest.TestCase):
 USAGE = Path.home() / "notes/ecosystem-wg/python/python-wheels-upstreaming/research/2026-11-17-reassessment/runner-usage.json"
 
 
+class TestPullRequestCheckSelection(unittest.TestCase):
+    class Api:
+        def __init__(self):
+            self.paths = []
+
+        def get(self, path):
+            self.paths.append(path)
+            return {"id": 7, "full_name": "example/project", "default_branch": "main"}
+
+        def paginate(self, path, **_kwargs):
+            self.paths.append(path)
+            if "check-runs" in path:
+                return [
+                    {"id": 101, "name": "tests", "status": "completed",
+                     "conclusion": "success", "app": {"slug": "github-actions"}},
+                    {"id": 103, "name": "push-only", "status": "completed",
+                     "conclusion": "failure", "app": {"slug": "github-actions"}},
+                ]
+            if "/actions/runs?" in path:
+                return [
+                    {**run(1), "pull_requests": [{"number": 2}]},
+                    {**run(2), "pull_requests": [{"number": 2}]},
+                    {**run(3, event="push", conclusion="failure"), "pull_requests": []},
+                    {**run(4, conclusion="failure"), "pull_requests": [{"number": 2}]},
+                ]
+            if "/actions/runs/1/attempts/1/jobs" in path:
+                return [{**job(101, "tests"), "run_id": 1, "run_attempt": 1}]
+            if "/actions/runs/2/attempts/1/jobs" in path:
+                return [{**job(102, "tests", conclusion="failure"),
+                         "run_id": 2, "run_attempt": 1}]
+            if "/actions/runs/4/attempts/1/jobs" in path:
+                return [{**job(104, "hidden", conclusion="failure"),
+                         "run_id": 4, "run_attempt": 1}]
+            if "/artifacts" in path or "/statuses" in path:
+                return []
+            raise AssertionError(path)
+
+    def test_only_latest_checks_from_pull_request_runs_are_collected(self):
+        api = self.Api()
+        snap = collect.ci_snapshot(api, "example/project", SHA_A)
+        self.assertEqual([r["id"] for r in snap.runs], [1])
+        self.assertEqual([j["id"] for j in snap.jobs_by_run[1]], [101])
+        self.assertTrue(any("check-runs?filter=latest" in path for path in api.paths))
+        self.assertFalse(any("/actions/runs/3/" in path for path in api.paths))
+
+
 class TestExactHeadCiReconciliation(unittest.TestCase):
     HEAD = "b29a8f49374004d650cf312e9c31848953e5ae60"
 

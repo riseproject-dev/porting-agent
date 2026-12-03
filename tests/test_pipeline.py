@@ -67,6 +67,10 @@ class FakeApi:
         raise AssertionError(path)
 
     def paginate(self, path, key=None, max_pages=10):
+        if "check-runs" in path:
+            return [{"id": job["id"], "name": job["name"], "status": job["status"],
+                     "conclusion": job.get("conclusion"), "app": {"slug": "github-actions"}}
+                    for jobs in self.jobs.values() for job in jobs]
         if "/artifacts" in path:
             rid = int(path.split("/runs/")[1].split("/")[0])
             return [{"id": rid * 10, "name": "cp312-manylinux_riscv64-", "size_in_bytes": 10, "expired": False}] \
@@ -192,7 +196,8 @@ class TestPipeline(unittest.TestCase):
         # 5. Reconcile: fold the publication, observe the new head and its CI.
         rec = publishing
         runs = {"all": [{"id": 7, "head_sha": new_head, "run_attempt": 1, "status": "completed",
-                         "conclusion": "success", "workflow_id": 1, "event": "push", "path": ".github/workflows/wheels.yml"}]}
+                         "conclusion": "success", "workflow_id": 1, "event": "pull_request",
+                         "pull_requests": [{"number": 1}], "path": ".github/workflows/wheels.yml"}]}
         jobs = {7: [{"id": 70, "run_id": 7, "name": "build riscv64", "status": "completed",
                      "conclusion": "success", "started_at": "x", "labels": ["ubuntu-24.04-riscv"]}]}
         api = FakeApi({"riseproject-upstreaming/proj": new_head}, runs, jobs)

@@ -123,7 +123,8 @@ def contract_for(record: dict, contracts: dict[str, dict]) -> dict:
 
     A required job pattern applies only when a recorded contract names one.
     With no contract, or one without a pattern, exact-head CI passes when
-    every job of every workflow run on the head executed and passed
+    every latest check shown on the pull request web UI from a
+    ``pull_request`` workflow run executed and passed
     (``ci_evidence.evaluate``), whatever the project's language or the names
     of its jobs. Uploaded workflow artifacts are not a development CI
     requirement: many projects build and test in PR CI but upload release

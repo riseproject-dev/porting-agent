@@ -2,10 +2,11 @@
 # SPDX-License-Identifier: MIT
 """CI observation and evidence normalization (plan sections 6.2, 11.4, 14.3).
 
-Only executed, matching jobs count. Missing, skipped, neutral, cancelled,
-approval-required (``action_required``) and stale jobs, and jobs that lost
-their runner, never count as riscv64 build or test success. Reruns are resolved to the latest attempt per job name and matrix
-identity; duplicate check names are kept apart by job ID.
+Only executed, matching jobs count. The collector supplies the latest checks
+shown on the pull request web UI from ``pull_request`` workflow runs. Missing,
+skipped, neutral, cancelled, approval-required (``action_required``) and stale
+jobs, and jobs that lost their runner, never count as riscv64 build or test
+success. Duplicate check names are kept apart by job ID.
 """
 
 from __future__ import annotations
@@ -88,10 +89,11 @@ def evaluate(*, runs: list[dict], jobs_by_run: dict[int, list[dict]], head_sha: 
 
     ``required_job_patterns`` are substrings identifying the build and test
     jobs a recorded target contract requires, in any language; each must
-    match a job that executed and passed. When the list is empty (no
-    contract is recorded, or it names no pattern) every job of the latest
-    attempt of every run on the head is required: each executed job must
-    succeed and at least one must have executed. A skipped, neutral or
+    match a job that executed and passed. The collector supplies only the
+    latest pull-request checks visible on the pull request web UI. When the
+    list is empty (no contract is recorded, or it names no pattern), every
+    supplied job is required: each executed job must succeed and at least
+    one must have executed. A skipped, neutral or
     stale job is no job at all, as for any job no pattern names; a
     cancelled job, or one that lost its runner, did not execute and is
     interrupted (``not_executed``), because a part-cancelled run never

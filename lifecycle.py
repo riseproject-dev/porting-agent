@@ -881,17 +881,17 @@ CANDIDATE_NOT_FAILED = "no executed blocking failure on the candidate head"
 # task carries the failing job and the review.
 HEAD_FAILED = "an executed blocking failure on the exact head"
 HEAD_NOT_FAILED = "no executed blocking failure on the exact head"
-# Every workflow run on the exact head is complete and CI still establishes
-# no verdict: a job a recorded contract requires is absent, or no job
-# executed. No later observation changes that, so a human is asked. So is
-# CI that never starts: no workflow run exists for the head this long after
+# Every latest pull-request check shown on the PR web UI is complete and CI
+# still establishes no verdict: a job a recorded contract requires is absent,
+# or no job executed. No later observation changes that, so a human is asked.
+# So is CI that never starts: no visible run exists for the head this long after
 # the record last changed in `development.waiting_ci` (its development PR
 # was confirmed, a resume), when a disabled workflow or
 # a trigger filter that skips the PR's base keeps CI from running.
 HEAD_CI_START_HOURS = 2
-HEAD_CI_MISSING = ("CI on the exact head establishes no verdict and waiting changes nothing: every workflow run on it is complete (a job the "
-                   f"recorded contract requires is absent, or no job executed), or no workflow run exists for it {HEAD_CI_START_HOURS} hours after "
-                   "the record last changed in the wait")
+HEAD_CI_MISSING = ("CI on the exact head establishes no verdict and waiting changes nothing: every latest pull-request check shown on the PR web UI "
+                   f"is complete (a job the recorded contract requires is absent, or no job executed), or no visible run exists for it "
+                   f"{HEAD_CI_START_HOURS} hours after the record last changed in the wait")
 HEAD_CI_MISSING_ACTION = "head_ci_missing"
 # The outcomes of the submission rewrite task: the trusted deterministic
 # check of the rewrite, and the review loop the worker ran on it.
@@ -1445,8 +1445,8 @@ LIFECYCLE: dict[str, State] = {
                 _O, None,
                 (HEAD_CI_MISSING,),
                 _E(sets=(f"pending_human_action={HEAD_CI_MISSING_ACTION}",)),
-                description="CI on the exact head is complete and cannot establish a verdict, "
-                            "or no workflow run exists for the head "
+                description="The latest pull-request checks shown on the PR web UI are complete "
+                            "and cannot establish a verdict, or no visible run exists for the head "
                             f"{HEAD_CI_START_HOURS} hours after the record last changed in "
                             "the wait (a workflow of the fork is disabled, or its trigger "
                             "filters skip the development PR's base), so waiting longer "
