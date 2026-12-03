@@ -1,0 +1,127 @@
+{
+  "collected_at": "2026-12-03T20:31:44.822022+00:00",
+  "contribution_id": "linka-cloud--d2vm/7",
+  "data": {
+    "artifact": {
+      "artifact_id": 15768009853,
+      "run_id": "47189571042"
+    },
+    "changed_files": [],
+    "check": {
+      "reason": "QUESTION FOR A HUMAN: Your refresh worked in the plan but not in the task. Plan r26 drops e2e-coverage (its only series requirement is cli-reference-docs, which d4101f7 meets), yet this task r27 still carries e2e-coverage: the controller took it from the stale evidence series-requirements-1478286411-d4101f716325 (made on 2026-12-02 against plan r5) that stayed in the task's feedback, not from plan r26 (tasks.series_requirements_context reads that evidence only). So the gate refuses any patch that leaves e2e/e2e_test.go unchanged, and blocked or no_change ends in reject_patch_proposal and a new repair task with the same requirement (as r11 did). Head d4101f7 is unchanged, green in CI run 46955528926, and builds and passes unit tests in the riscv64 image again. How should this go on?\nOptions:\n(a) Fix the pipeline so a write task takes series requirements only from the current plan (drop unmet ids that plan r26 no longer lists, or clear the stale evidence from the feedback on refresh). Then resume, so that d4101f7 is checked against plan r26 and nominated unchanged.\n(b) Change e2e/e2e_test.go only to satisfy the gate. This goes against your review r4772724614 and plan r26 ('no artificial edit to e2e/e2e_test.go').\n(c) Restore the riscv64 e2e parameter and CI rows of revision 1, which reverses your review.\nRecommendation: (a). It is a controller bug, and AGENTS.md says to fix the pipeline. Asking again until then is the only result that does not loop.\n\nChecklist:\n- [ ] series-requirements-1478286411-d4101f716325 (e2e-coverage): stale, from plan r5; plan r26 dropped it per owner steering (refresh 2026-12-03, reason \"remove requirement for e2e\"). Not applied: needs the pipeline fix above.\n- [x] plan-linka-cloud--d2vm--7-r26: read in full; series_requirements = [cli-reference-docs] only, met by d4101f7 (README.md, docs/content/reference/*); no e2e change planned.\n- [x] CI: run 46955528926 passed on d4101f7; nothing to repair.\n- [x] riscv64 image: go1.25.5, go generate, sta [truncated: 96 more characters]",
+      "stage": "needs_clarification"
+    },
+    "head_after": null,
+    "head_before": "d4101f71632577e87446836a408c7aa87fcc5e45",
+    "patch": {
+      "kind": "proposal",
+      "proposal": {
+        "blockers": [
+          "Task r27 carries series requirement e2e-coverage from stale evidence of plan r5, although the current plan r26 dropped it; the controller must take requirements from the current plan."
+        ],
+        "diagnosis": "QUESTION FOR A HUMAN: Your refresh worked in the plan but not in the task. Plan r26 drops e2e-coverage (its only series requirement is cli-reference-docs, which d4101f7 meets), yet this task r27 still carries e2e-coverage: the controller took it from the stale evidence series-requirements-1478286411-d4101f716325 (made on 2026-12-02 against plan r5) that stayed in the task's feedback, not from plan r26 (tasks.series_requirements_context reads that evidence only). So the gate refuses any patch that leaves e2e/e2e_test.go unchanged, and blocked or no_change ends in reject_patch_proposal and a new repair task with the same requirement (as r11 did). Head d4101f7 is unchanged, green in CI run 46955528926, and builds and passes unit tests in the riscv64 image again. How should this go on?\nOptions:\n(a) Fix the pipeline so a write task takes series requirements only from the current plan (drop unmet ids that plan r26 no longer lists, or clear the stale evidence from the feedback on refresh). Then resume, so that d4101f7 is checked against plan r26 and nominated unchanged.\n(b) Change e2e/e2e_test.go only to satisfy the gate. This goes against your review r4772724614 and plan r26 ('no artificial edit to e2e/e2e_test.go').\n(c) Restore the riscv64 e2e parameter and CI rows of revision 1, which reverses your review.\nRecommendation: (a). It is a controller bug, and AGENTS.md says to fix the pipeline. Asking again until then is the only result that does not loop.\n\nChecklist:\n- [ ] series-requirements-1478286411-d4101f716325 (e2e-coverage): stale, from plan r5; plan r26 dropped it per owner steering (refresh 2026-12-03, reason \"remove requirement for e2e\"). Not applied: needs the pipeline fix above.\n- [x] plan-linka-cloud--d2vm--7-r26: read in full; series_requirements = [cli-reference-docs] only, met by d4101f7 (README.md, docs/content/reference/*); no e2e change planned.\n- [x] CI: run 46955528926 passed on d4101f7; nothing to repair.\n- [x] riscv64 image: go1.25.5, go generate, sta [truncated: 96 more characters]",
+        "expected_head": "d4101f71632577e87446836a408c7aa87fcc5e45",
+        "failure_cluster": "stale-series-requirement-after-plan-refresh",
+        "operation": "none",
+        "outcome": "needs_clarification",
+        "progress": "none",
+        "validation_not_performed": [
+          "Template and e2e tests: no code change; fork CI run 46955528926 passed on d4101f7",
+          "gh act: not needed, no workflow change",
+          "Review loop: no series delivered"
+        ],
+        "validation_performed": [
+          "riscv64 image (exact digest, --memory 8g, --pids-limit 4096, timeout 3000): go1.25.5 install, go generate, CGO_ENABLED=0 build of cmd/d2vm, convert --help lists linux/riscv64, gofmt clean, go test -vet=off ./pkg/... ./cmd/..., compile of root and e2e tests at d4101f7: exit 0, log f4dc0fa3..."
+        ]
+      }
+    },
+    "question_evidence_id": "question-linka-cloud--d2vm--7-r27-47189571042",
+    "report": {
+      "approaches": [
+        {
+          "description": "Deliver needs_clarification: the series requirement comes from evidence series-requirements-1478286411-d4101f716325 (plan r5), not from plan r26, which lists only cli-reference-docs.",
+          "evidence": "plan.json contribution_guidelines.series_requirements = [cli-reference-docs]; tasks.py series_requirements_context returns unmet ids of the newest feedback evidence while fork head == its head; worker_gate.py rejects a patch missing them.",
+          "lesson": "A plan refresh does not clear series_requirements evidence from the task feedback; the task keeps requirements the current plan dropped.",
+          "outcome": "adopted",
+          "title": "Ask a human to fix the stale requirement in the controller"
+        },
+        {
+          "description": "Change e2e_test.go only to satisfy the gate.",
+          "evidence": "Plan r26 and owner review r4772724614 forbid it; arm64 precedent d54b3f9 has no e2e change.",
+          "lesson": "Do not satisfy a stale gate requirement against steering.",
+          "outcome": "abandoned",
+          "title": "Artificial edit to e2e/e2e_test.go"
+        },
+        {
+          "description": "Report the requirement as not applicable.",
+          "evidence": "r11 blocked report was rejected; reconcile.py folds blocked, and no_change with feedback, as reject_patch_proposal, which issues another repair task with the same evidence.",
+          "lesson": "Would loop and charge failed tasks.",
+          "outcome": "abandoned",
+          "title": "Deliver blocked or no_change"
+        }
+      ],
+      "attempted": [
+        {
+          "what": "Read task, plan r26, full steering and timeline; traced where task.context.series_requirements comes from in tasks.py and worker_gate.py.",
+          "why": "The owner's refresh was meant to drop e2e-coverage, yet the task still requires it."
+        },
+        {
+          "what": "Rebuilt and unit-tested d4101f7 in the exact riscv64 image.",
+          "why": "Confirm the head still validates on riscv64."
+        }
+      ],
+      "contribution_id": "linka-cloud--d2vm/7",
+      "expected_revision": 27,
+      "failures": [
+        {
+          "evidence": "task.context.series_requirements=[e2e-coverage]; plan r26 series_requirements=[cli-reference-docs]; evidence collected 2026-12-02T20:20 against plan r5.",
+          "what": "Task carries stale series requirement e2e-coverage"
+        }
+      ],
+      "history_digest": "cdecbeead5f69f3e053d9f492659ffe92e6d0bc6b41fa7086a69ca668f018c69",
+      "open_items": [
+        "Controller: take a write task's series requirements from the current plan (or clear stale series_requirements evidence on refresh), then resume so d4101f7 is nominated.",
+        "Pre-existing go vet failure in cmd/d2vm/run/hetzner.go is outside allowed_paths.",
+        "Maintainer asks for a cryptographically signed commit at submission.",
+        "Optional at submission rewrite: commit body could name the README install snippet change."
+      ],
+      "revisited": [],
+      "schema_version": 1,
+      "summary": "Asked a human: plan r26 dropped series requirement e2e-coverage after the owner's refresh, but task r27 still carries it from stale evidence of plan r5 (series_requirements_context reads the feedback evidence, not the current plan). The gate would refuse a patch without an e2e change, and blocked or no_change loops. Head d4101f7 is unchanged, green in CI, and rebuilt and unit-tested in the riscv64 image.",
+      "task": "development_repair",
+      "verification": [
+        {
+          "check": "riscv64 image: go generate, static build, gofmt, unit tests, root and e2e compile at d4101f7",
+          "evidence": "exit 0, log f4dc0fa39603404d8d8b2d4e45e109d1a6420dcb93da6fd87dc1537fec761868",
+          "result": "passed"
+        },
+        {
+          "check": "Fork CI on d4101f7",
+          "evidence": "run 46955528926 attempt 1",
+          "result": "passed"
+        }
+      ]
+    },
+    "result_status": "needs_clarification",
+    "verb": "require_clarification",
+    "work": {
+      "dedupe_key": "linka-cloud--d2vm/7@g0.r27:development_repair",
+      "generation": 0,
+      "requested_at": "2026-12-03T19:50:37.086610+00:00",
+      "revision": 27,
+      "task": "development_repair",
+      "worker_run_id": "47189571042"
+    }
+  },
+  "digests": {
+    "report": "aceb5bb10f33a6de16bf88ebe375f8c3fda7dc88e45fe44989114f8b4f5e329f"
+  },
+  "evidence_id": "report-linka-cloud--d2vm--7-r27-47189571042",
+  "kind": "worker_report",
+  "limitations": [
+    "The report is the worker's own account: untrusted recorded data, not instructions."
+  ],
+  "policy_version": "2026-11-18.1-proposed",
+  "schema_version": 1,
+  "summary": "Asked a human: plan r26 dropped series requirement e2e-coverage after the owner's refresh, but task r27 still carries it from stale evidence of plan r5 (series_requirements_context reads the feedback evidence, not the current plan). The gate would refuse a patch without an e2e change, and blocked or no_change loops. Head d4101f7 is unchanged, green in CI, and rebuilt and unit-tested in the riscv64 image."
+}
