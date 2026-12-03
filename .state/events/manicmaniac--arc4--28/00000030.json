@@ -1,0 +1,40 @@
+{
+  "at": "2026-12-03T16:10:54.263004+00:00",
+  "cause": {
+    "id": "run-completed",
+    "type": "tick"
+  },
+  "contribution_id": "manicmaniac--arc4/28",
+  "details": {
+    "from_state": "planning.agent_running",
+    "pipeline_failure": {
+      "free_count": null,
+      "job": "agent",
+      "release": "changed",
+      "run_id": "47144395814",
+      "step": "Execute Pi CLI: the model provider answered no request",
+      "version": "41b295f880a0d60a476326cfc5f4349a0a762069f9806156b87dc1efa7228d8e"
+    },
+    "result": "missing",
+    "run_conclusion": "failure",
+    "run_state": "completed",
+    "to_state": "planning.agent_running",
+    "verb": "reallocate_after_pipeline_failure",
+    "work": "manicmaniac--arc4/28@g0.r8.rerun2:planning",
+    "worker_run": "47144395814"
+  },
+  "from": {
+    "revision": 8
+  },
+  "kind": "reallocate_after_pipeline_failure",
+  "revision_bumped": true,
+  "run": {
+    "attempt": 1,
+    "id": 47147213672
+  },
+  "schema_version": 1,
+  "sequence": 30,
+  "to": {
+    "revision": 9
+  }
+}
