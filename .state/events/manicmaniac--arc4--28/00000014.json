@@ -1,0 +1,32 @@
+{
+  "at": "2026-12-03T13:17:23.956548+00:00",
+  "cause": {
+    "id": "47112037864",
+    "type": "result"
+  },
+  "contribution_id": "manicmaniac--arc4/28",
+  "details": {
+    "branch_head": "067d0669de621591992619487d3dacc233c5e6ca",
+    "from_state": "development.agent_running",
+    "head": "067d0669de621591992619487d3dacc233c5e6ca",
+    "previous_head": "db620e4fcd208a136cca51e45e1a3750455a8348",
+    "report_evidence_id": "report-manicmaniac--arc4--28-r3-47112037864",
+    "result_status": "pushed",
+    "to_state": "development.waiting_ci",
+    "verb": "record_pushed_patch"
+  },
+  "from": {
+    "activity": "agent_running"
+  },
+  "kind": "record_pushed_patch",
+  "revision_bumped": false,
+  "run": {
+    "attempt": 1,
+    "id": 47113972901
+  },
+  "schema_version": 1,
+  "sequence": 14,
+  "to": {
+    "activity": "waiting_ci"
+  }
+}

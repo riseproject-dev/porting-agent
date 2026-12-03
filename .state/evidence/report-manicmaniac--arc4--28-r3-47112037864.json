@@ -1,0 +1,113 @@
+{
+  "collected_at": "2026-12-03T13:17:23.956548+00:00",
+  "contribution_id": "manicmaniac--arc4/28",
+  "data": {
+    "artifact": {
+      "artifact_id": 15722288335,
+      "run_id": "47112037864"
+    },
+    "changed_files": [
+      ".github/workflows/release.yml",
+      ".github/workflows/test.yml"
+    ],
+    "head_after": "067d0669de621591992619487d3dacc233c5e6ca",
+    "head_before": "db620e4fcd208a136cca51e45e1a3750455a8348",
+    "patch": {
+      "base": "db620e4fcd208a136cca51e45e1a3750455a8348",
+      "head": "067d0669de621591992619487d3dacc233c5e6ca",
+      "kind": "pushed",
+      "ref": "riscv64-dev",
+      "repository": "riseproject-upstreaming/arc4"
+    },
+    "report": {
+      "approaches": [
+        {
+          "description": "test.yml: job-level if github.repository == 'manicmaniac/arc4' on upload-coverage; release.yml: build-wheels matrix os macos-15 instead of macos-14. Appended on db620e4, not folded into the earlier debug commit, as the owner wrote 'Append one {debug} commit'.",
+          "evidence": "riscv64 image run exit 0 (log sha256 278415a7..); YAML parse ok; review round 1 digest d45a5c83.. all OK; upstream run 46789449961 green on macos-15",
+          "lesson": "Debug commits are excluded from max_commits; the fork CI result still has to confirm macos-15 3.15 row",
+          "outcome": "adopted",
+          "title": "Append one {debug} fork-only commit (option a)"
+        }
+      ],
+      "attempted": [
+        {
+          "what": "{debug} commit: repository guard on upload-coverage, macos-14 -> macos-15 in build-wheels",
+          "why": "Owner steering 7379233738 chose option (a) of question-manicmaniac--arc4--28-r2-47093179006; both failures are fork-environment limits outside the riscv64 series"
+        },
+        {
+          "what": "Native riscv64 build, unittest and wheel install of the new head in the reproduction image",
+          "why": "Confirm the series still builds and tests on riscv64"
+        }
+      ],
+      "contribution_id": "manicmaniac--arc4/28",
+      "expected_revision": 3,
+      "failures": [
+        {
+          "evidence": "exit 1, log sha256 6952540e..; rerun with $HOME paths and sudo apt-get passed",
+          "what": "First reproduction attempt failed: image user is non-root, cp to /w denied"
+        }
+      ],
+      "history_digest": "5d9732d91eb710ca3fa5708554f586169770aee25351f186391c0a6c6b33957c",
+      "open_items": [
+        "Confirm next fork Test run skips upload-coverage and Release run passes build-wheels (macos-15, *) incl. 3.15 (no earlier green macos-15 3.15 row) and the five riscv64 rows",
+        "At submission only the non-debug commit 063bb0e goes upstream"
+      ],
+      "review_loop": {
+        "findings": [],
+        "round_digests": [
+          "d45a5c8387bb3915f041c5a07da22d0af88227a67774cb5545b7b78a777c256e"
+        ],
+        "rounds": 1,
+        "stopped_because": "clean",
+        "summary": "One round, three fresh reviewers (correctness/regressions, tests/CI coverage, simplicity/conventions/security) on the exact delivered series; all OK with no findings. Notes: macos-15 3.15 row has no prior green run; fork CI will confirm."
+      },
+      "revisited": [
+        {
+          "history_entry": "report-manicmaniac--arc4--28-r2-47093179006 approach '{debug} guard commit' (inconclusive)",
+          "new_evidence": "Owner steering 7379233738 chose option (a), authorizing the macos-15 debug change the plan had excluded"
+        }
+      ],
+      "schema_version": 1,
+      "summary": "Applied the owner's option (a): appended one {debug} commit that guards Test/upload-coverage with if: github.repository == 'manicmaniac/arc4' (fork lacks QLTY_COVERAGE_TOKEN) and runs the fork's build-wheels on macos-15 instead of the cancelled macos-14 rows, mirroring upstream commit 6fa4bef. Upstream-facing riscv64 commit unchanged. riscv64 build and tests pass in the image; one clean review round.",
+      "task": "development_repair",
+      "verification": [
+        {
+          "check": "riscv64 native build_ext + unittest + wheel install in reproduction image",
+          "evidence": "exit 0, 22 tests OK (skipped=1), log sha256 278415a7948a5efd",
+          "result": "passed"
+        },
+        {
+          "check": "YAML validity of release.yml and test.yml",
+          "evidence": "PyYAML safe_load ok",
+          "result": "passed"
+        },
+        {
+          "check": "Fork GitHub Actions runs on new head",
+          "evidence": "run after push",
+          "result": "not_run"
+        }
+      ]
+    },
+    "result_status": "pushed",
+    "verb": "record_pushed_patch",
+    "work": {
+      "dedupe_key": "manicmaniac--arc4/28@g0.r3:development_repair",
+      "generation": 0,
+      "requested_at": "2026-12-03T13:04:22.944620+00:00",
+      "revision": 3,
+      "task": "development_repair",
+      "worker_run_id": "47112037864"
+    }
+  },
+  "digests": {
+    "report": "be0c6e8b39e86ab0daa009458fad8d9cb77bca7d5a942e1bde93e2b368fa7205"
+  },
+  "evidence_id": "report-manicmaniac--arc4--28-r3-47112037864",
+  "kind": "worker_report",
+  "limitations": [
+    "The report is the worker's own account: untrusted recorded data, not instructions."
+  ],
+  "policy_version": "2026-11-18.1-proposed",
+  "schema_version": 1,
+  "summary": "Applied the owner's option (a): appended one {debug} commit that guards Test/upload-coverage with if: github.repository == 'manicmaniac/arc4' (fork lacks QLTY_COVERAGE_TOKEN) and runs the fork's build-wheels on macos-15 instead of the cancelled macos-14 rows, mirroring upstream commit 6fa4bef. Upstream-facing riscv64 commit unchanged. riscv64 build and tests pass in the image; one clean review round."
+}
