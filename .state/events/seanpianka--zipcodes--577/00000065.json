@@ -1,0 +1,31 @@
+{
+  "at": "2026-12-03T15:15:03.888346+00:00",
+  "cause": {
+    "id": "ci-1478402018-46697591302-1",
+    "type": "observation"
+  },
+  "contribution_id": "seanpianka--zipcodes/577",
+  "details": {
+    "from_state": "development.waiting_ci",
+    "head": "39598ae2a3097d4dcbca1e3016b8007273c64a5c",
+    "revision": 16,
+    "to_state": "handoff.awaiting_submission",
+    "verb": "nominate_for_handoff"
+  },
+  "from": {
+    "activity": "waiting_ci",
+    "phase": "development"
+  },
+  "kind": "nominate_for_handoff",
+  "revision_bumped": false,
+  "run": {
+    "attempt": 1,
+    "id": 47136080326
+  },
+  "schema_version": 1,
+  "sequence": 65,
+  "to": {
+    "activity": "awaiting_submission",
+    "phase": "handoff"
+  }
+}
