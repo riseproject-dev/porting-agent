@@ -109,6 +109,9 @@ mcp-servers:
     allowed: ["project_graph_query"]
     required: true
 safe-outputs:
+  # Task failures are consumed by the controller and must not create separate
+  # agentic-workflow issues in the control repository.
+  report-failure-as-issue: false
   # Operator-approved: the read-only planner is unsandboxed for research.
   # v1.2.2 native detection requires the agent sandbox. Trusted research and
   # artifact-delivery gates remain enabled.

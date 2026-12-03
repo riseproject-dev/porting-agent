@@ -106,6 +106,9 @@ mcp-servers:
       - actions_list
     required: true
 safe-outputs:
+  # Task failures are consumed by the controller and must not create separate
+  # agentic-workflow issues in the control repository.
+  report-failure-as-issue: false
   # Operator-approved for Docker/QEMU reproduction. The model runs on the host
   # only after the custom engine wrapper removes every credential; trusted MCP
   # and post-processing retain their separately scoped tokens.

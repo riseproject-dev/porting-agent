@@ -32,6 +32,8 @@ Display names are title case without a prefix.
 
 Each Planner and Worker run has its own concurrency group (`gh-aw-<workflow>-<run id>`), so runs of these workflows are not serialized: they execute in parallel, bounded by the hosted runners and by the controller's cap of `concurrency.coding_workers` in `policy.json` (16) planner and worker runs in flight. The Controller keeps one reconcile at a time, the single writer of `.state`.
 
+Planner and Worker failures are inputs to the controller's task recovery. Their safe-output configuration disables gh-aw failure issues, so a failed task does not create a separate `agentic-workflows` issue in the control repository.
+
 ## Fork writers
 
 Two writers write a contribution fork, and no workflow exists for any other write.

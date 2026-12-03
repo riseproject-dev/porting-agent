@@ -53,6 +53,7 @@ class TestWorkflowContracts(unittest.TestCase):
         self.assertFalse(planner["strict"])
         self.assertFalse(planner["sandbox"]["agent"])
         self.assertFalse(planner["safe-outputs"]["threat-detection"])
+        self.assertFalse(planner["safe-outputs"]["report-failure-as-issue"])
         self.assertEqual(planner["permissions"]["contents"], "read")
         self.assertNotIn("publish", planner["jobs"])
         self.assertEqual(
@@ -70,6 +71,10 @@ class TestWorkflowContracts(unittest.TestCase):
         graph = planner["mcp-servers"]["project-graph"]
         self.assertTrue(graph["required"])
         self.assertEqual(graph["allowed"], ["project_graph_query"])
+
+    def test_task_workflows_do_not_open_failure_issues(self):
+        for name in ("planner", "worker"):
+            self.assertFalse(source(name)["safe-outputs"]["report-failure-as-issue"])
 
     def test_completeness_gate_precedes_durable_completion(self):
         lock = workflow("planner.lock.yml")
