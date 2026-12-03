@@ -11,7 +11,6 @@ import yaml
 
 import capacity
 import controller
-import engine
 import tasks
 from common import load_policy
 from tests.helpers import task_node
@@ -72,11 +71,9 @@ class TestAgentWorkflowContracts(unittest.TestCase):
                 self.assertNotIn("queue", group)
 
     def test_current_queued_canary_is_selected_without_manual_intervention(self):
-        # The record as the state store loads it: the fixture was written
-        # when a record still named an open operation.
-        contribution = engine.with_defaults(json.loads(
+        contribution = json.loads(
             (ROOT / "tests/fixtures/canary-queued-state.json").read_text()
-        ))[0]
+        )
         project = json.loads(
             (ROOT / "tests/fixtures/canary-project.json").read_text()
         )

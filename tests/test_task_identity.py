@@ -26,7 +26,6 @@ import isolation
 import lifecycle as lc
 import reconcile
 import schemas
-import state
 import tasks
 from tests.helpers import (
     NOW,
@@ -192,16 +191,6 @@ class TestLateResultMatrix(unittest.TestCase):
                 else:
                     other["active_task"]["generation"] = generation
                 self.assertIsNone(tasks.request_from_active(other))
-        # The field migration carries a task recorded without a generation as
-        # generation 0: it is then dispatched in generation 0 only.
-        for generation in (0, 1):
-            with self.subTest(migrated=generation):
-                old = copy.deepcopy(self.record(generation=generation, revision=5))
-                del old["active_task"]["generation"]
-                migrated, _event = state.migrate_record_fields(old, now=NOW)
-                self.assertEqual(migrated["active_task"]["generation"], 0)
-                self.assertEqual(tasks.request_from_active(migrated) is not None,
-                                 generation == 0)
 
     def test_task_left_by_a_result_without_identity_is_retried_then_waits(self):
         """The task an identity-less Result leaves requested is without a
@@ -861,9 +850,9 @@ class TestFailingJob(unittest.TestCase):
 
 class TestLiveRecord(unittest.TestCase):
     def test_the_submission_gate_allocates_nothing(self):
-        from tests.test_live_handoff_migration import migrated
+        from tests.test_live_submission_gate import gate_record
 
-        record = migrated()
+        record = gate_record()
         for at in (T, T + timedelta(days=1)):
             res, after = select(record, now=at)
             self.assertEqual((res.requested_effects, after), ([], record))

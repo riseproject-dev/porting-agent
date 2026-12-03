@@ -869,8 +869,8 @@ def _observe_development(api: collect.Api, obs: Observation, entry: dict, rec: d
 
 def ci_silent(record: dict, now: str) -> bool:
     """Whether ``lifecycle.HEAD_CI_START_HOURS`` have passed since the record
-    last changed (`updated_at`): its development PR was confirmed, a resume,
-    or a record migration, so a resume or a migration counts the wait again."""
+    last changed (`updated_at`): its development PR was confirmed or a resume,
+    so a resume counts the wait again."""
     from datetime import datetime, timedelta
 
     since = record.get("updated_at")

@@ -10,7 +10,6 @@ from datetime import datetime
 from pathlib import Path
 
 import capacity
-import engine
 import plan_gate
 import planning_recovery
 import reconcile
@@ -87,9 +86,6 @@ class TestPlanningRecordRecovery(unittest.TestCase):
         contribution = json.loads(
             (ROOT / "tests/fixtures/canary-planning-active-state.json").read_text()
         )
-        # The fixture predates the removal of the operation records and the
-        # four retry counters: it is read as the record migration rewrites it.
-        contribution = engine.with_defaults(contribution)[0]
         project = json.loads((ROOT / "tests/fixtures/canary-project.json").read_text())
         with tempfile.TemporaryDirectory() as temporary:
             directory = self.directory(temporary)

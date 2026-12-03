@@ -8,17 +8,15 @@ verdict, the row `require_clarification` takes the Result from
 `*.agent_running` to `*.waiting_human` with the pending action
 `answer_question` (nothing is charged, the task is cleared), the question is
 stored as `worker_question` evidence and posted on the tracking issue, and the
-resume requests a new task that carries the answer as steering. The record
-migration returns a contribution that the rejections of such a question
-exhausted (`example-org/gadget#12` in `tests/fixtures/live-gadget-clarification`)
-to the wait for its answer."""
+resume requests a new task that carries the answer as steering.
+`tests/fixtures/live-gadget-clarification` is a parked contribution
+(`example-org/gadget#12`)."""
 
 from __future__ import annotations
 
 import copy
 import json
 import re
-import shutil
 import tempfile
 import unittest
 from pathlib import Path
@@ -27,8 +25,6 @@ import commands
 import engine
 import issue_status
 import lifecycle
-import schemas
-import state
 import status_ledger
 import task_history
 import worker_gate
@@ -41,7 +37,6 @@ FIXTURE = Path(__file__).parent / "fixtures" / "live-gadget-clarification"
 POLICY = policy()
 CID = "example-org--gadget/12"
 NAME = "example-org--gadget--12"
-MIGRATION_AT = "2026-12-01T12:00:00+00:00"
 QUESTION = ("the only failing job is not caused by the series, so a human must decide.\n\n"
             "QUESTION FOR A HUMAN: fork CI job `python (ubuntu-latest, 3.9)` fails at "
             "actions/setup-python@v5 because ubuntu-latest has no CPython 3.9 "
@@ -315,12 +310,15 @@ class TestTheIssue(unittest.TestCase):
             self.assertIsNone(issue_status.reopening(dict(waiting, phase=phase), parked_status))
 
     def test_leaving_parked_removes_the_label_and_reopens_the_issue(self):
-        # The committed record, with the fields of today's record schema.
-        record = state.migrated_view("contributions",
-                                     json.loads((FIXTURE / "record.json").read_text()))
+        record = json.loads((FIXTURE / "record.json").read_text())
         self.assertEqual(issue_status.desired(record)[1], frozenset({issue_status.PARKED_LABEL}))
-        migrated = self.migrated(record)
-        self.assertEqual(issue_status.desired(migrated), (None, frozenset()))
+        waiting_for_answer = dict(record, phase="development", activity="waiting_human",
+                        parked_reason=None, previous_phase=None,
+                        pending_human_action={"kind": "answer_question", "requested_at": NOW,
+                                              "reminded_at": None, "escalated_at": None,
+                                              "counter": None})
+        self.assertIsNone(engine.state_problem(waiting_for_answer))
+        self.assertEqual(issue_status.desired(waiting_for_answer), (None, frozenset()))
         issue = {"number": 12, "labels": [{"name": "upstreaming-request"},
                                           {"name": issue_status.PARKED_LABEL}],
                  "state": "closed", "status": {"category": "not_planned", "name": "Not planned"}}
@@ -329,18 +327,12 @@ class TestTheIssue(unittest.TestCase):
             root = Path(tmp)
             path = root / ".state/contributions"
             path.mkdir(parents=True)
-            (path / f"{NAME}.json").write_text(json.dumps(migrated))
+            (path / f"{NAME}.json").write_text(json.dumps(waiting_for_answer))
             receipts = issue_status.project(root, api, emit=lambda _line: None)
         self.assertEqual(receipts[0]["result"], "status_set")
         self.assertEqual(receipts[0]["labels_removed"], [issue_status.PARKED_LABEL])
         self.assertEqual(api.deleted, [issue_status.PARKED_LABEL])
         self.assertEqual(api.patched, [{"status": issue_status.IN_PROGRESS}])
-
-    @staticmethod
-    def migrated(record):
-        events_ = [json.loads(p.read_text()) for p in sorted((FIXTURE / "events").glob("*.json"))]
-        done = state.migrate_clarification_recovery(record, events_, policy=POLICY, now=MIGRATION_AT)
-        return done[0]
 
 
 class _Api:
@@ -366,176 +358,6 @@ class _Api:
                         status={"category": names.get(body["status"], "planned"),
                                 "name": body["status"]})
         raise AssertionError((method, path))
-
-
-class TestTheMigration(unittest.TestCase):
-    def setUp(self):
-        tmp = tempfile.TemporaryDirectory()
-        self.addCleanup(tmp.cleanup)
-        self.root = Path(tmp.name)
-        self.events = self.root / f".state/events/{NAME}"
-        shutil.copytree(FIXTURE / "events", self.events)
-        # The committed record of the fixture is older than today's record
-        # schema: the field migration (``state.migrate_record_fields``) runs
-        # before this one, so the tests start from its result.
-        self.committed = json.loads((FIXTURE / "record.json").read_text())
-        self.record = state.migrated_view("contributions", self.committed)
-        self.write(self.record)
-
-    def write(self, record):
-        path = self.root / f".state/contributions/{NAME}.json"
-        path.parent.mkdir(parents=True, exist_ok=True)
-        path.write_text(json.dumps(record, indent=2, sort_keys=True))
-
-    def read(self):
-        return json.loads((self.root / f".state/contributions/{NAME}.json").read_text())
-
-    def apply(self, now=MIGRATION_AT):
-        return state.apply_pending_record_migrations(self.root, POLICY, now=now)
-
-    def recovered(self):
-        return [e for e in state.contribution_events(self.root, CID)
-                if e["kind"] == state.CLARIFICATION_MIGRATED]
-
-    def test_the_fixture_is_the_parked_record(self):
-        self.assertEqual((self.record["phase"], self.record["previous_phase"]),
-                         ("parked", "development"))
-        self.assertEqual(self.record["budget"]["failed_tasks"], 2)
-        reasons = {e["sequence"]: (e["details"] or {}).get("reason", "")[:27]
-                   for e in state.contribution_events(self.root, CID)
-                   if e["kind"] == "reject_patch_proposal"}
-        self.assertEqual(reasons[18], "Outcome needs_clarification")
-        self.assertEqual([n for n in reasons if n != 18], [20, 26, 28])
-
-    def test_a_parked_record_waits_for_its_answer(self):
-        self.assertEqual(state.pending_record_migrations(self.root, POLICY),
-                         [f".state/contributions/{NAME}.json"])
-        written = self.apply()
-        self.assertIn(f".state/contributions/{NAME}.json", written)
-        after = self.read()
-        self.assertEqual(engine.state_key(after), "development.waiting_human")
-        self.assertEqual(after["pending_human_action"],
-                         {"kind": "answer_question", "requested_at": MIGRATION_AT,
-                          "reminded_at": None, "escalated_at": None, "counter": None})
-        self.assertEqual((after["budget"]["failed_tasks"],
-                          after["parked_reason"], after["previous_phase"]),
-                         (0, None, None))
-        # Only the wait and the budgets changed: the revision,
-        # the head, the plan and the history of work are the record's.
-        keep = ("revision", "fork", "plan_evidence_id", "scope_paths", "generation",
-                "processed_results", "pending_feedback_evidence_ids", "active_task")
-        self.assertEqual({k: after[k] for k in keep}, {k: self.record[k] for k in keep})
-        self.assertEqual(after["budget"]["attempts_used"], self.record["budget"]["attempts_used"])
-        self.assertIsNone(engine.state_problem(after))
-        schemas.validate("contribution", after)
-
-    def test_the_committed_record_is_migrated_in_full(self):
-        """The record as it was committed takes the field migration and this
-        one in the same pass, and ends where the migrated record does."""
-        self.assertTrue(state.needs_field_migration(self.committed))
-        self.write(self.committed)
-        self.assertEqual(state.pending_record_migrations(self.root, POLICY),
-                         [f".state/contributions/{NAME}.json"])
-        self.apply()
-        after = self.read()
-        self.assertEqual(engine.state_key(after), "development.waiting_human")
-        self.assertEqual(after["pending_human_action"]["kind"], "answer_question")
-        schemas.validate("contribution", after)
-        self.assertEqual([e["kind"] for e in state.contribution_events(self.root, CID)][-2:],
-                         [state.FIELD_MIGRATED, state.CLARIFICATION_MIGRATED])
-        self.assertEqual(state.pending_record_migrations(self.root, POLICY), [])
-
-    def test_a_record_waiting_for_an_exhausted_repair_budget_waits_for_its_answer(self):
-        self.write(dict(self.record, phase="development", activity="waiting_human",
-                        parked_reason=None, previous_phase=None,
-                        pending_human_action={
-                            "kind": "repair_budget_exhausted", "requested_at": MIGRATION_AT,
-                            "reminded_at": None, "escalated_at": None,
-                            "counter": "failed_tasks"}))
-        self.apply()
-        after = self.read()
-        self.assertEqual(engine.state_key(after), "development.waiting_human")
-        self.assertEqual(after["pending_human_action"]["kind"], "answer_question")
-        self.assertEqual(after["budget"]["failed_tasks"], 0)
-        self.assertEqual(len(self.recovered()), 1)
-
-    def test_the_event_and_the_evidence_carry_the_question(self):
-        self.apply()
-        (event,) = self.recovered()
-        self.assertEqual(event["cause"], {"type": "migration", "id": state.CLARIFICATION_MIGRATION})
-        self.assertEqual(event["details"]["refunded"], [18, 20, 26, 28])
-        self.assertNotIn("refresh_event", event["details"])
-        self.assertEqual(event["details"]["returned"], {"failed_tasks": 2})
-        self.assertEqual(event["details"]["returned_to"], "development.waiting_human")
-        self.assertIn("QUESTION FOR A HUMAN: fork CI job", event["details"]["question"])
-        self.assertFalse(event["details"]["question"].startswith("Outcome"))
-        evidence = json.loads((self.root / ".state/evidence" /
-                               f"{event['details']['question_evidence_id']}.json").read_text())
-        self.assertEqual((evidence["kind"], evidence["summary"]),
-                         ("worker_question", event["details"]["question"]))
-        schemas.validate("evidence", evidence)
-
-    def test_the_entry_shows_the_question_and_never_a_bare_url(self):
-        self.apply()
-        (event,) = self.recovered()
-        text = status_ledger.render(event, self.read(), "https://example.invalid/run/1")
-        visible = text.split("<details>")[0]
-        self.assertTrue(visible.startswith("The agent needs a decision before it can continue."))
-        self.assertIn("- **Question:** fork CI job", visible)
-        self.assertIn("  - (a) accept this unrelated failure", visible)
-        self.assertNotRegex(visible, r"https?://")
-
-    def test_it_is_idempotent(self):
-        self.apply()
-        before = (self.read(), len(state.contribution_events(self.root, CID)))
-        self.assertEqual(state.pending_record_migrations(self.root, POLICY), [])
-        self.assertEqual(self.apply(now="2026-12-01T13:00:00+00:00"), [])
-        self.assertEqual((self.read(), len(state.contribution_events(self.root, CID))), before)
-
-    def test_it_is_bounded_by_its_cutoff(self):
-        late = json.loads((self.events / "00000018.json").read_text())
-        late["at"] = engine.CLARIFICATION_CUTOFF
-        (self.events / "00000018.json").write_text(json.dumps(late))
-        self.assertEqual(state.pending_record_migrations(self.root, POLICY), [])
-        self.assertEqual(self.read(), self.record)
-        created = dict(self.record, created_at=engine.CLARIFICATION_CUTOFF)
-        self.write(created)
-        (self.events / "00000018.json").write_text(json.dumps(dict(late, at="2026-12-01T01:40:48+00:00")))
-        self.assertEqual(state.pending_record_migrations(self.root, POLICY), [])
-
-    def test_a_streak_that_did_not_start_with_the_question_is_not_touched(self):
-        other = json.loads((self.events / "00000018.json").read_text())
-        other["details"]["reason"] = "reproduction lacks a passing direct command"
-        (self.events / "00000018.json").write_text(json.dumps(other))
-        self.assertEqual(state.pending_record_migrations(self.root, POLICY), [])
-
-    def test_progress_ends_the_streak(self):
-        # A published patch after the question starts the streak again: the
-        # later rejections are the worker's own.
-        events_ = state.contribution_events(self.root, CID)
-        self.assertEqual([e["sequence"] for e in engine.clarification_streak(events_, set())],
-                         [18, 20, 26, 28])
-        later = [dict(e, kind="record_pushed_patch") if e["sequence"] == 22 else e
-                 for e in events_]
-        self.assertEqual([e["sequence"] for e in engine.clarification_streak(later, set())],
-                         [26, 28])
-        self.assertIsNone(engine.refund_clarification(
-            self.record, later, set(), policy=POLICY, now=MIGRATION_AT))
-
-    def test_other_records_are_unchanged(self):
-        other = copy.deepcopy(self.record)
-        other.update(contribution_id="example-org--other/3", project_id="example-org--other",
-                     budget=dict(other["budget"], failed_tasks=1), phase="development",
-                     activity="fix_needed", parked_reason=None, previous_phase=None)
-        self.assertFalse(state.needs_clarification_recovery(other))
-        waiting = copy.deepcopy(self.record)
-        waiting.update(phase="development", activity="waiting_human", parked_reason=None,
-                       previous_phase=None,
-                       pending_human_action={"kind": "answer_question", "requested_at": NOW,
-                                             "reminded_at": None, "escalated_at": None,
-                                             "counter": None})
-        self.assertIsNone(state.migrate_clarification_recovery(
-            waiting, state.contribution_events(self.root, CID), policy=POLICY, now=MIGRATION_AT))
 
 
 if __name__ == "__main__":

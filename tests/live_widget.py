@@ -16,8 +16,6 @@ import copy
 import json
 from pathlib import Path
 
-import engine
-
 DIRECTORY = Path(__file__).parent / "fixtures" / "live-widget-payload"
 CID = "sample-dev--widget/3"
 WORK = "sample-dev--widget/3@g1.r10:development_repair"
@@ -27,10 +25,8 @@ HISTORY = "history-42492bb4771ed6f193c1854aac12df2e"
 
 
 def record(name: str = "900e2b9") -> dict:
-    """The record as committed, read under the current names (the files are
-    as committed before the task rename)."""
-    return engine.with_current_names(
-        json.loads((DIRECTORY / f"record-{name}.json").read_text()))[0]
+    """The record of the fixture."""
+    return json.loads((DIRECTORY / f"record-{name}.json").read_text())
 
 
 def evidence() -> dict[str, dict]:

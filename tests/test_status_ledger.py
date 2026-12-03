@@ -12,7 +12,6 @@ from unittest.mock import patch
 import engine
 import lifecycle
 import status_ledger
-from state import migrated_view
 from tests.helpers import NOW, SHA_A, awaiting_submission, contribution, take
 
 
@@ -146,7 +145,6 @@ class TestStatusLedger(unittest.TestCase):
         """In every admitted state, paused or not, the offered commands are
         commands of the grammar, never retired, and each parses."""
         import commands
-        import engine
         states = sorted(set(lifecycle.LIFECYCLE))
         for state, paused in itertools.product(states, (False, True)):
             phase, activity = state.split(".")
@@ -409,7 +407,6 @@ class TestWordingIsTheTable(unittest.TestCase):
     the state it led to; no verb has hand-written wording."""
 
     def test_every_row_renders_its_verb_guards_description_and_state(self):
-        import engine
         for edge in lifecycle.table_edges():
             t = edge.transition
             phase, activity = edge.target.split(".")
@@ -444,7 +441,6 @@ class TestWordingIsTheTable(unittest.TestCase):
                         self.assertIn(t.description.rstrip("."), text)
 
     def test_only_events_outside_the_table_have_fixed_wording(self):
-        import engine
         self.assertFalse(set(status_ledger.RECORDED_KINDS) & engine.table_verbs())
         self.assertFalse(hasattr(status_ledger, "MESSAGES"))
 
@@ -685,15 +681,9 @@ class TestTheShortEntry(unittest.TestCase):
         for cid_file in sorted({path.parent.name for path in events}):
             own = [json.loads(path.read_text()) for path in events if path.parent.name == cid_file]
             frozen = json.loads((LEDGER / "contributions" / f"{cid_file}.json").read_text())
-            # The frozen state predates the removal of the operation records
-            # and the four retry counters, and one of its records is in a
-            # phase the table no longer has, which the field migration
-            # refuses: the fields are rewritten here without its checks, the
-            # record only shapes the entry of each event.
-            record = engine.with_defaults(migrated_view("contributions", dict(
-                frozen, phase="queued" if frozen["phase"] == "provisioning"
-                else frozen["phase"])))[0]
-            record["phase"] = frozen["phase"]
+            # One of the frozen records is in a phase the table no longer
+            # has; the record only shapes the entry of each event.
+            record = frozen
             for event, (source, target) in zip(sorted(own, key=lambda e: e["sequence"]),
                                                status_ledger.event_states(own)):
                 if not status_ledger.notifies(event, source, target):

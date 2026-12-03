@@ -160,17 +160,25 @@ class TestOneShotMigrations(unittest.TestCase):
         with self.assertRaisesRegex(state.StateError, "defines migrate"):
             migrate.run(self.repo, self.p, now=self.now)
 
-    def test_a_one_shot_migration_does_not_share_its_commit(self):
-        """The migrations of ``state`` run in the run that follows."""
+    def test_a_migration_reports_every_state_path_it_wrote(self):
+        """Nothing rides in the migration commit: a state path the migration
+        changed without returning it stops the job."""
+        self.commit({"migrations/silent.py": MIGRATION.replace(
+            "return store.write_staged()", "store.write_staged()\n    return []")})
+        with self.assertRaisesRegex(state.StateError, "unrelated state paths"):
+            migrate.run(self.repo, self.p, now=self.now)
+
+    def test_no_code_reads_an_earlier_shape(self):
+        """A record in a shape the schema refuses is invalid state: only a
+        one-shot migration rewrites it."""
         legacy = dict(self.rec)
         del legacy["paused_reason"]
         self.rec = legacy
-        self.commit({"migrations/nothing.py": NOTHING})
-        self.assertEqual(migrate.run(self.repo, self.p, now=self.now), ["migrations/nothing.py"])
-        self.assertTrue(migrate.pending(self.repo, self.p))
-        written = migrate.run(self.repo, self.p, now=self.now)
-        self.assertIn(self.path, written)
+        self.commit({})
         self.assertFalse(migrate.pending(self.repo, self.p))
+        self.assertEqual(migrate.run(self.repo, self.p, now=self.now), [])
+        with self.assertRaises(state.StateError):
+            state.StateStore(self.repo, self.p).load_all("contributions")
 
 
 if __name__ == "__main__":

@@ -230,22 +230,20 @@ def write_admission(record: dict) -> str | None:
 
 
 # --------------------------------------------------------------------------
-# Names before a rename
+# Names of the committed history
 #
-# Two renames changed names that records, projects, and evidence store. Each
-# is a migration of the controller (``RENAMES``, ``state.migrate_record_names``)
-# that rewrites the stored records, projects, and evidence to the current
-# names and records an event under its own cause. Committed events keep the
-# names they were written with, and readers of the event history translate a
-# historic name with `current_name`. Each entry maps a name that is no longer
-# written to the name that replaced it.
-#
-# The plan rename: the planning phase and its plan were once named
-# `investigation` and `dossier`.
+# The records, projects, and evidence of the state are in the current shape
+# and under the current names: a change of either ships with a one-shot
+# migration that rewrites them (``migrate``), and nothing reads an earlier
+# shape. Committed events are never rewritten: they keep the names they were
+# written with, and this is the one place that reads them. A reader of the
+# event history (the status page, the tracking-issue ledger) translates a
+# name with `current_name`, `current_verb`, or `current_counter`. Each entry
+# maps a name that is no longer written to the name that replaced it.
 
-PLAN_RENAME = "plan-rename"
-PLAN_RENAME_NAMES: dict[str, str] = {
-    # The phase, its states, and the task.
+HISTORIC_NAMES: dict[str, str] = {
+    # The planning phase and its plan were once named `investigation` and
+    # `dossier`: the phase, its states, and the task.
     "investigation": "planning",
     "investigation.idle": "planning.idle",
     "investigation.agent_running": "planning.agent_running",
@@ -254,45 +252,23 @@ PLAN_RENAME_NAMES: dict[str, str] = {
     "begin_investigation": "begin_provisioning",
     "dispatch_investigation": "dispatch_planning",
     "reject_dossier": "reject_plan",
-    "exhaust_investigation_recovery": "exhaust_planning_recovery",
     "park_investigation": "park_planning",
     "close_investigation": "close_planning",
     "resume_investigation": "resume_planning",
     "refresh_investigation": "refresh_planning",
-    # Its budget, the pending human action, the evidence kind, and the field
-    # that names the verified plan.
-    "investigation_attempts": "planning_attempts",
+    # Its pending human action, the evidence kind, and the field that names
+    # the verified plan.
     "investigation_failed": "planning_failed",
     "dossier": "plan",
     "dossier_evidence_id": "plan_evidence_id",
-}
-
-# The task rename: the unit the controller requests was once named `work`.
-# The field of the record that holds it, the two budgets that count it, the
-# pending human actions of its failure and its exhaustion, and the verbs that
-# allocate it again or end its budget took the name `task`. The kinds of the
-# tasks, the evidence kinds, and the keys of event details and evidence data
-# are unchanged.
-
-TASK_RENAME = "task-rename"
-TASK_RENAME_NAMES: dict[str, str] = {
+    # The unit the controller requests was once named `work`: the field of
+    # the record that holds it, the pending human actions of its failure and
+    # its exhaustion, and the verbs that allocate it again or end its budget.
     "active_work": "active_task",
-    "work_total": "task_total",
-    "work_recovery": "task_recovery",
     "allocate_work_retry": "allocate_task_retry",
     "exhaust_work_total": "exhaust_task_total",
     "work_failed": "task_failed",
     "work_budget_exhausted": "task_budget_exhausted",
-}
-
-# The migrations, in the order the controller applies them.
-RENAMES: dict[str, dict[str, str]] = {
-    PLAN_RENAME: PLAN_RENAME_NAMES,
-    TASK_RENAME: TASK_RENAME_NAMES,
-}
-
-HISTORIC_NAMES: dict[str, str] = {
-    **PLAN_RENAME_NAMES,
     # Verbs merged into one row each (2026-11-24): committed events keep the
     # name they were written with.
     "resume_clean_head_ci": "resume_ci",
@@ -340,7 +316,25 @@ HISTORIC_NAMES: dict[str, str] = {
     "resume_submission_review": "resume_handoff",
     "resume_upstream_branch": "resume_handoff",
     "resume_submission_preparation": "resume_handoff",
-    **TASK_RENAME_NAMES,
+}
+
+# The counters an event may name (`details.charged`, `details.exhausted`)
+# from before the record counted its retries in four, and the one that
+# replaced each.
+HISTORIC_COUNTERS: dict[str, str] = {
+    "work_total": "task_total",
+    # The counters of tasks that failed, each for one kind of failure.
+    "work_recovery": "failed_tasks", "task_recovery": "failed_tasks",
+    "dispatch_recovery": "failed_tasks", "publish_recovery": "failed_tasks",
+    "investigation_attempts": "failed_tasks", "planning_attempts": "failed_tasks",
+    "no_progress": "failed_tasks", "repair_attempts_cluster": "failed_tasks",
+    # The two counters of test reruns on one head.
+    "flaky_reruns": "test_reruns", "interrupted_reruns": "test_reruns",
+    # The counters of failed reads and calls, and of the launches and
+    # attempts of the remote operations before them.
+    "source_reads": "github_failures", "fork_provisioning": "github_failures",
+    "github_calls": "github_failures", "operation_launch": "github_failures",
+    "upstream_branch": "github_failures", "submission_comment": "github_failures",
 }
 
 
@@ -362,6 +356,16 @@ def current_name(name):
     """The current name of a lifecycle name a committed event may carry: the
     name that replaced a historic one, else ``name`` itself."""
     return HISTORIC_NAMES.get(name, name) if isinstance(name, str) else name
+
+
+def current_counter(name):
+    """The counter of the record that replaced the one a committed event
+    names (``HISTORIC_COUNTERS``), else ``name`` itself. A charge is named
+    ``<counter>`` or ``<counter>:<detail>``; the detail is dropped."""
+    if not isinstance(name, str):
+        return name
+    name = name.partition(":")[0]
+    return HISTORIC_COUNTERS.get(name, name)
 
 
 # --------------------------------------------------------------------------
@@ -882,7 +886,7 @@ HEAD_NOT_FAILED = "no executed blocking failure on the exact head"
 # executed. No later observation changes that, so a human is asked. So is
 # CI that never starts: no workflow run exists for the head this long after
 # the record last changed in `development.waiting_ci` (its development PR
-# was confirmed, a resume, a record migration), when a disabled workflow or
+# was confirmed, a resume), when a disabled workflow or
 # a trigger filter that skips the PR's base keeps CI from running.
 HEAD_CI_START_HOURS = 2
 HEAD_CI_MISSING = ("CI on the exact head establishes no verdict and waiting changes nothing: every workflow run on it is complete (a job the "

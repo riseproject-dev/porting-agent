@@ -6,8 +6,7 @@ the development PR #2 that a human opened from it (no pipeline marker), and
 PR #1 from the removed `riscv64` closed. The edit changes `fork.head_ref`,
 `fork.pr_number`, and `updated_at` only, with no event. The pipeline has no
 migration for it and processes it like any record at the submission
-gate, once the record migration of the strict schema added its missing
-fields."""
+gate."""
 
 import copy
 import json
@@ -25,7 +24,7 @@ import state
 from common import canonical_json
 from tests.helpers import policy
 from tests.test_handoff import World, at
-from tests.test_live_handoff_migration import CI_EVIDENCE, HEAD, comment
+from tests.test_live_submission_gate import CI_EVIDENCE, HEAD, comment
 
 FIXTURES = Path(__file__).parent / "fixtures/live-gate-dev"
 FORK = "riseproject-upstreaming/ciso8601"
@@ -35,20 +34,13 @@ FROZEN = Path(__file__).parent / "fixtures" / "live-ciso8601-gate"
 RECORD_PATH = ".state/contributions/closeio--ciso8601--1.json"
 
 
-def committed() -> dict:
-    """The committed record, as the controller reads it under the current names."""
-    return engine.with_current_names(json.loads((FIXTURES / "contribution.json").read_text()))[0]
-
-
 def record() -> dict:
-    """The record after the record migration that adds the fields of the
-    strict schema; it changes nothing this file checks."""
-    return state.migrate_record_fields(committed(), now="2026-11-23T13:00:00+00:00")[0]
+    """The committed record."""
+    return json.loads((FIXTURES / "contribution.json").read_text())
 
 
 class TestTheHandEditedRecord(unittest.TestCase):
-    def test_it_is_valid_once_the_record_migration_adds_the_strict_fields(self):
-        self.assertTrue(state.needs_field_migration(committed()))
+    def test_it_is_valid(self):
         value = record()
         schemas.validate("contribution", value)
         self.assertEqual((engine.state_key(value), value["revision"], value["fork"]["head_ref"],
@@ -60,9 +52,8 @@ class TestTheHandEditedRecord(unittest.TestCase):
             path = root / RECORD_PATH
             path.parent.mkdir(parents=True)
             path.write_text(canonical_json(value))
-            self.assertEqual(state.pending_record_migrations(root, policy()), [])
-            self.assertEqual(state.apply_pending_record_migrations(
-                root, policy(), now="2026-11-23T14:00:00+00:00"), [])
+            store = state.StateStore(root, policy())
+            self.assertEqual(store.load_all("contributions"), {RECORD_PATH: value})
 
     def test_the_gate_reads_riscv64_dev_and_changes_nothing(self):
         world = World(record=record())
@@ -129,11 +120,7 @@ class TestTheLiveRecordAndItsHistory(unittest.TestCase):
     """The committed live record takes the history step without change."""
 
     def live(self) -> dict:
-        path = FROZEN / "contribution.json"
-        value = state.migrate_names("contributions", json.loads(path.read_text()))[0]
-        if state.needs_field_migration(value):
-            value = state.migrate_record_fields(value, now="2026-11-23T13:00:00+00:00")[0]
-        return value
+        return json.loads((FROZEN / "contribution.json").read_text())
 
     def world(self) -> World:
         world = World(record=self.live())

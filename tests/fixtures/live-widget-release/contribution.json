@@ -1,24 +1,24 @@
 {
-  "active_operation_id": null,
   "active_task": null,
   "activity": "waiting_human",
   "admission_class": "architecture_correctness",
   "admission_override": null,
   "budget": {
     "attempts_used": 13,
-    "clusters": {
-      "Test Templates (debian)": 1,
-      "Test Templates (quay.io/centos/centos:stream)": 1
-    },
-    "no_progress_streak": 0,
-    "planning_attempts": 0,
     "policy_id": "2026-11-18.1-proposed",
     "reruns": {
-      "flaky": 0,
       "head_sha": "b393cc111205dd693b669458942646c53ed7311a",
-      "interrupted": 0
+      "count": 0
     },
-    "spent_estimate_usd_cents": 0
+    "spent_estimate_usd_cents": 0,
+    "failed_tasks": 1,
+    "github_failures": {
+      "count": 0,
+      "since": null,
+      "at": null,
+      "reads": 0,
+      "repository": 0
+    }
   },
   "clean_head_ci_since": "2026-11-26T12:20:12.644999+00:00",
   "clean_head_sha": "4876b86e4dd27752e33f067469048fb766c8ad98",

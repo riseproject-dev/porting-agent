@@ -13,11 +13,9 @@ import json
 import unittest
 from datetime import datetime, timedelta
 
-import engine
 import reconcile
 import run_result
 import schemas
-import state
 import task_file
 import tasks
 from tests.helpers import NOW, committed_history, contribution, holding_task, policy
@@ -265,36 +263,6 @@ class TaskLaunches(unittest.TestCase):
     def test_planning_runs_in_the_planner(self):
         self.assertEqual(tasks.workflow_for("planning"), "planner.lock.yml")
         self.assertEqual(tasks.workflow_for("submission_rewrite"), "worker.lock.yml")
-
-
-class RecordMigration(unittest.TestCase):
-    def test_queue_fields_are_retired(self):
-        rec = running()
-        old = copy.deepcopy(rec)
-        old.update(queue_work_id=None, queue_claim_handle="h", queue_result_id=None)
-        task = dict(old["active_task"], dispatched_run_id="9", dispatch_counted_from=NOW)
-        del task["launched_at"]
-        old["active_task"] = task
-        self.assertTrue(state.needs_field_migration(old))
-        new, event = state.migrate_record_fields(old, now=NOW)
-        self.assertNotIn("queue_claim_handle", new)
-        self.assertNotIn("dispatched_run_id", new["active_task"])
-        # A task from before counts as launched when it was requested.
-        self.assertEqual(new["active_task"]["launched_at"], new["active_task"]["requested_at"])
-        self.assertIn("active_task.dispatched_run_id", event["details"]["removed"])
-        self.assertFalse(state.needs_field_migration(new))
-
-    def test_a_lost_dispatch_wait_becomes_a_task_failure(self):
-        rec = contribution(phase="development", activity="waiting_human")
-        rec["pending_human_action"] = {"kind": "dispatch_failed", "requested_at": NOW,
-                                       "reminded_at": None, "escalated_at": None,
-                                       "counter": "dispatch_recovery",
-                                       "pipeline_version": "v", "credit": ["task_total"]}
-        new, _added, _removed = engine.with_defaults(rec)
-        self.assertEqual(new["pending_human_action"]["kind"], "task_failed")
-        self.assertEqual(new["pending_human_action"]["counter"], "failed_tasks")
-        self.assertNotIn("credit", new["pending_human_action"])
-        schemas.validate("contribution", new)
 
 
 TASK = {"task": "development_repair", "contribution_id": "example--proj/12", "revision": 3,

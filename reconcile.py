@@ -2707,18 +2707,20 @@ def cmd_reconcile(args: argparse.Namespace) -> int:
     policy = load_policy()
     root = Path(args.root) if args.root else repository_root()
     now = datetime.now(timezone.utc)
-    # The migration job of the controller (``migrate``) rewrites a state file
-    # the lifecycle table does not describe, in a commit of its own, before
-    # this runs: such a file is never read as ordinary state.
+    # The migration job of the controller (``migrate``) runs a one-shot
+    # migration of the state in a commit of its own, before this runs: the
+    # state is never read while one is pending. A committed file that is not
+    # valid state in the current shape stops the run before anything is
+    # read from GitHub: no code reads an earlier shape.
     try:
         if migrate.pending(root, policy):
             print("state awaits a migration: run `python -m migrate` and publish its "
                   "commit first", file=sys.stderr)
             return 1
+        store, snapshot = load_snapshot(root, policy, run=state.run_from_env())
     except state.StateError as error:
-        print(f"record migration refused: {error}", file=sys.stderr)
+        print(f"state refused: {error}", file=sys.stderr)
         return 1
-    store, snapshot = load_snapshot(root, policy, run=state.run_from_env())
     api = collect.Api()
     publications = _publication_outcomes(args.publications)
     # The credentials of the fork organization's App leave the environment

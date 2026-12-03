@@ -108,12 +108,6 @@ The [Lifecycle Table]({{ '/state-machine/table/' | relative_url }}) is the sourc
 - **Table:** not a row of the table; the post changes no state.
 - **Required:** nothing, by the owner's decision that a failed post is only logged.
 
-## The refund of the planning gate failure stays in the migrations
-
-- **Where:** `state.migrate_plan_gate_refund` and `engine.refund_plan_gate`.
-- **Today:** a planning record created before `engine.PLAN_GATE_CUTOFF` that has counted an attempt has its events read on every tick, to return the retries of the window in which the planning gate could not read the task. A retry charged after the cutoff is the task's and is never returned.
-- **Required:** remove the migration once no record created before the cutoff is in the planning phase.
-
 ## Steering edits whose last editor is unknown
 
 - **Where:** `collect.steering`, `collect.edits_unverified` and `steering.new_evidence`.
@@ -154,13 +148,6 @@ The [Lifecycle Table]({{ '/state-machine/table/' | relative_url }}) is the sourc
 - **Today:** the controller finds the run of a task by its name among the newest 100 runs of each of the planner and worker workflows. The runs in flight are at most `concurrency.coding_workers` (16), but a run that stays in flight while more than 100 runs of its workflow are created after it is no longer listed: its task reads as a task whose run never started and is retried within `failed_tasks`, and a Result the run delivers later is recorded as a late effect.
 - **Table:** "the run of the task ended, or never started, without a usable Result" holds for a launched task whose run is not listed 30 minutes after its launch.
 - **Required:** a direct read of the run of a launched task by the run id the dispatch answered (`run_id` of its task file) instead of the listing; the id is recorded, but nothing reads the run by it yet.
-
-## A task launched before the controller launched its runs is retried
-
-- **Where:** the field migration of `engine.with_defaults` (`active_task.launched_at`), `reconcile.task_run_recovery`.
-- **Today:** a task a record holds from before the controller launched the runs of its tasks itself counts as launched when it was requested. Its run, launched by the work queue, is not named by its task id, so the controller never finds it: once 30 minutes have passed since the request, the task is retried within `failed_tasks` and `task_total`, and a Result that run still delivers is recorded as a late effect. No contribution held a task when the change was made.
-- **Table:** `allocate_task_retry` is taken for a task whose run never started.
-- **Required:** nothing once no record holds such a task; remove `engine.LAUNCHED_AT` defaulting to `requested_at` then.
 
 ## The status of a tracking issue depends on a GitHub preview and is set after the state commit
 

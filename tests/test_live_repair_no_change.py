@@ -27,7 +27,6 @@ from unittest import mock
 import capacity
 import commands
 import controller
-import engine
 import lifecycle
 import reconcile
 import worker_gate
@@ -63,16 +62,7 @@ def load(name):
     value = json.loads((FIXTURE / name).read_text())
     if isinstance(value, dict) and isinstance(value.get("fork"), dict):
         value["fork"]["head_ref"] = "riscv64-dev"
-        # The fixture is a record as committed before the task rename.
-        value = engine.with_current_names(value)[0]
-        # It also predates the controller making its remote effects itself:
-        # the field that named an open remote operation (always null here)
-        # is retired (``engine.RETIRED_ANY_FIELDS``).
-        assert value.pop("active_operation_id", None) is None
-        # And the four retry counters: its budget is merged as the record
-        # migration merges it (``engine.merged_budget``), one task without
-        # an accepted patch counted in `failed_tasks`.
-        value["budget"] = engine.merged_budget(value)[0]
+        # One task without an accepted patch is counted in `failed_tasks`.
         assert value["budget"]["failed_tasks"] == 1, value["budget"]
     return value
 

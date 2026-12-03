@@ -2,7 +2,6 @@
 # SPDX-License-Identifier: MIT
 """Milestone 6 destination intent, token, publication, PR, and CI contracts."""
 
-import copy
 import json
 import unittest
 from pathlib import Path
@@ -27,17 +26,7 @@ def source(name):
 
 
 def fixtures():
-    record = json.loads(
-        (ROOT / "tests/fixtures/canary-m5-provisioning-state.json").read_text()
-    )
-    operation = json.loads(
-        (ROOT / "tests/fixtures/canary-m5-provisioning-operation.json").read_text()
-    )
-    recovery = json.loads(
-        (ROOT / "tests/fixtures/canary-recovery-operation.json").read_text()
-    )
-    project = json.loads((ROOT / "tests/fixtures/canary-m5-project.json").read_text())
-    return record, operation, recovery, project
+    return json.loads((ROOT / "tests/fixtures/canary-m5-provisioning-state.json").read_text())
 
 
 class TestDestinationTokenBoundaries(unittest.TestCase):
@@ -113,8 +102,7 @@ class TestPublicationAndPRContracts(unittest.TestCase):
         task_value = task()
         patch = mbox()
         proposal_value = proposal(patch)
-        record, _operation, _recovery, _project = fixtures()
-        record = copy.deepcopy(record)
+        record = fixtures()
         record.update(
             phase="development",
             active_task=None,

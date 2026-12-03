@@ -15,7 +15,7 @@ checkout; the next step publishes it as a second state commit. The task file
 is the record of the task that outlives it, so the run of every task stays
 named after the task ended. A task file without ``run_id`` is not launched
 yet, and one whose ``run_id`` is ``null`` was launched with a run id nobody
-knows (``migrations/task_run_ids.py``).
+knows.
 
 A launch that fails does not stop the others, and fails the step: its task
 has no run, which the task recovery of a later tick retries.

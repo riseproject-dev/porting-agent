@@ -6,9 +6,7 @@ The Result of a patch task is folded by the rows of
 ``development.agent_running``; the published head is observed by the rows of
 ``development.waiting_ci`` only; a requested task is recovered by the dispatch
 and task recovery rows; a held publication waits for its retries in
-``development.agent_running``. The development states the table does not
-have, and the wait the removed task deadline wrote, are rewritten by the
-development record migration.
+``development.agent_running``.
 """
 
 from __future__ import annotations

@@ -1,19 +1,22 @@
 {
-  "active_operation_id": null,
   "active_task": null,
   "activity": "idle",
   "admission_class": null,
   "budget": {
     "attempts_used": 0,
-    "clusters": {},
-    "no_progress_streak": 0,
     "policy_id": "2026-11-18.1-proposed",
     "spent_estimate_usd_cents": 0,
-    "planning_attempts": 0,
     "reruns": {
       "head_sha": null,
-      "flaky": 0,
-      "interrupted": 0
+      "count": 0
+    },
+    "failed_tasks": 0,
+    "github_failures": {
+      "count": 0,
+      "since": null,
+      "at": null,
+      "reads": 0,
+      "repository": 0
     }
   },
   "clean_head_sha": null,

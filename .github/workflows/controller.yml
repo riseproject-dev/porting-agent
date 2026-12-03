@@ -237,11 +237,10 @@ jobs:
           # inventory for want of being listed, not for being out of reach.
           date -u +%Y-%m-%dT%H:%M:%SZ > publications/.listed-at
           # The artifacts the state already holds: an artifact a record lists
-          # in `processed_results` (`processed_publications` in a record the
-          # field migration has not rewritten yet) was folded (or recorded as
-          # a late effect) by an earlier tick, so it is neither downloaded nor
-          # verified again.
-          { jq -r '(.processed_results // .processed_publications // [])[]' \
+          # in `processed_results` was folded (or recorded as a late effect)
+          # by an earlier tick, so it is neither downloaded nor verified
+          # again.
+          { jq -r '(.processed_results // [])[]' \
               .state/contributions/*.json 2>/dev/null || true; } \
             | sort -u > "$RUNNER_TEMP/processed-publications"
           # One listing of the repository's publication artifacts, keyed by

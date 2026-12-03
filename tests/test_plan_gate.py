@@ -579,13 +579,13 @@ class TestStoredPlansStayValid(unittest.TestCase):
     def test_every_committed_plan_validates(self):
         root = Path(__file__).resolve().parent.parent
         paths = [*sorted((root / ".state/evidence").glob("*.json")),
-                 *sorted((root / "tests/fixtures/plan-rename/evidence").glob("*.json")),
+                 *sorted((root / "tests/fixtures/historic-plans").glob("*.json")),
                  root / "tests/fixtures/live-handoff-r6/plan.json",
                  root / "tests/fixtures/canary-m5-plan.json"]
         seen = 0
         for path in paths:
             record = json.loads(path.read_text())
-            if record.get("kind") not in ("plan", "dossier"):
+            if record.get("kind") != "plan":
                 continue
             with self.subTest(path=path.name):
                 schemas.validate("plan", record["data"])

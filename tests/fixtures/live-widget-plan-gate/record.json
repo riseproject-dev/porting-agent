@@ -1,5 +1,4 @@
 {
-  "active_operation_id": null,
   "active_task": {
     "attempt": 2,
     "charged": [
@@ -27,16 +26,20 @@
   "admission_override": null,
   "budget": {
     "attempts_used": 2,
-    "clusters": {},
-    "no_progress_streak": 0,
-    "planning_attempts": 0,
     "policy_id": "2026-11-18.1-proposed",
     "reruns": {
-      "flaky": 0,
       "head_sha": null,
-      "interrupted": 0
+      "count": 0
     },
-    "spent_estimate_usd_cents": 0
+    "spent_estimate_usd_cents": 0,
+    "failed_tasks": 1,
+    "github_failures": {
+      "count": 0,
+      "since": null,
+      "at": null,
+      "reads": 0,
+      "repository": 0
+    }
   },
   "clean_head_ci_since": null,
   "clean_head_sha": null,

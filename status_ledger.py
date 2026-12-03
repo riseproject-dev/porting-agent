@@ -17,7 +17,6 @@ import isolation
 import lifecycle
 import provisioning
 import schemas
-import state
 from common import CONTROL_REPO
 
 # The pending action of a provisioning pass that failed definitely (`controller`).
@@ -1043,7 +1042,7 @@ def _facts(details: dict, record: dict) -> list[str]:
     if isinstance(exhausted, list) and exhausted:
         # An event written before the counters were merged names an earlier one.
         names = list(dict.fromkeys(
-            BUDGET_WORDS.get(engine.RETIRED_COUNTERS.get(n, n), "tries")
+            BUDGET_WORDS.get(lifecycle.current_counter(n), "tries")
             for n in exhausted[:3] if isinstance(n, str)))
         found.append("Used up: " + ", ".join(names) + ".")
     elif isinstance(details.get("count"), int) and isinstance(details.get("limit"), int) \
@@ -1404,8 +1403,8 @@ def publish(root: Path, report: dict, token: str, run_url: str) -> list[dict]:
             continue
         event = events[path]
         cid_file = path.parent.name
-        record = state.migrate_names("contributions", json.loads(
-            (root / ".state/contributions" / f"{cid_file}.json").read_text()))[0]
+        record = json.loads(
+            (root / ".state/contributions" / f"{cid_file}.json").read_text())
         number = record["tracking_issue"]["number"]
         marker = f"<!-- upstreaming-ledger:{record['contribution_id']}:{event['sequence']} -->"
         if number not in comment_cache:

@@ -7,12 +7,8 @@ import json
 import tempfile
 import unittest
 from pathlib import Path
-from types import SimpleNamespace
-from unittest.mock import patch
 
-import migrate
 import publisher
-import reconcile
 import state
 from common import canonical_json
 from tests.helpers import commit_files, contribution, git, init_repo, policy
@@ -191,143 +187,6 @@ class TestStateDiff(unittest.TestCase):
         candidate = commit_files(self.repo, {self.path: encoded})
         problems = self.check(candidate).problems
         self.assertTrue(any("U+2014" in problem for problem in problems), problems)
-
-    def test_reviewed_legacy_text_migration_is_exact_and_evented(self):
-        dash = chr(0x2014)
-        evidence = {
-            "schema_version": 1,
-            "evidence_id": "legacy-rehearsal",
-            "contribution_id": self.rec["contribution_id"],
-            "kind": "rehearsal",
-            "policy_version": "test",
-            "collected_at": self.rec["created_at"],
-            "summary": f"prepared{dash}single commit",
-            "limitations": [],
-            "data": {},
-        }
-        path = state.record_path("evidence", evidence)
-        data = canonical_json(evidence).encode()
-        target = self.repo / path
-        target.parent.mkdir(parents=True, exist_ok=True)
-        target.write_bytes(data)
-        unrelated = self.repo / ".state/projects/unrelated.json"
-        unrelated.parent.mkdir(parents=True, exist_ok=True)
-        unrelated.write_text("unchanged\n")
-        migration = state.LegacyTextMigration(
-            path=path,
-            sha256=hashlib.sha256(data).hexdigest(),
-            contribution_id=self.rec["contribution_id"],
-            migration_id="test-u2014-migration",
-        )
-        with patch.object(state, "LEGACY_TEXT_MIGRATIONS", (migration,)):
-            written = state.apply_pending_text_migration(
-                self.repo, self.p, now=self.rec["created_at"], run={"id": 77, "attempt": 1}
-            )
-        self.assertEqual(len(written), 2)
-        self.assertIn(path, written)
-        self.assertEqual(unrelated.read_text(), "unchanged\n")
-        self.assertNotIn(dash, target.read_text())
-        events = state.StateStore(self.repo, self.p).load_all("events")
-        event = next(iter(events.values()))
-        self.assertEqual(event["kind"], "state_text_normalized")
-        self.assertEqual(event["cause"], {"type": "migration", "id": migration.migration_id})
-        self.assertEqual(event["run"], {"id": 77, "attempt": 1})
-
-    def test_the_migration_step_migrates_and_the_reconciler_refuses_before_it(self):
-        dash = chr(0x2014)
-        evidence = {
-            "schema_version": 1,
-            "evidence_id": "legacy-rehearsal",
-            "contribution_id": self.rec["contribution_id"],
-            "kind": "rehearsal",
-            "policy_version": "test",
-            "collected_at": self.rec["created_at"],
-            "summary": f"prepared{dash}single commit",
-        }
-        path = state.record_path("evidence", evidence)
-        data = canonical_json(evidence).encode()
-        target = self.repo / path
-        target.parent.mkdir(parents=True, exist_ok=True)
-        target.write_bytes(data)
-        migration = state.LegacyTextMigration(
-            path=path,
-            sha256=hashlib.sha256(data).hexdigest(),
-            contribution_id=self.rec["contribution_id"],
-            migration_id="test-u2014-migration",
-        )
-        args = SimpleNamespace(root=str(self.repo), report=str(self.repo / "report.json"))
-        with patch.object(state, "LEGACY_TEXT_MIGRATIONS", (migration,)):
-            # The reconciler refuses a state that awaits a migration.
-            self.assertEqual(reconcile.cmd_reconcile(args), 1)
-            self.assertFalse((self.repo / "report.json").exists())
-            written = migrate.run(self.repo, self.p, now=self.rec["created_at"])
-            # Idempotent and repeatable: a second run writes nothing.
-            self.assertEqual(migrate.run(self.repo, self.p, now=self.rec["created_at"]), [])
-            self.assertFalse(migrate.pending(self.repo, self.p))
-        self.assertEqual(len(written), 2)
-        self.assertIn(path, written)
-        event_path = next(item for item in written if item != path)
-        self.assertRegex(event_path, r"^\.state/events/.+/[0-9]{8}\.json$")
-
-    def test_controller_migration_refuses_unrelated_state_changes(self):
-        dash = chr(0x2014)
-        evidence = {
-            "schema_version": 1,
-            "evidence_id": "legacy-rehearsal",
-            "contribution_id": self.rec["contribution_id"],
-            "kind": "rehearsal",
-            "policy_version": "test",
-            "collected_at": self.rec["created_at"],
-            "summary": f"prepared{dash}single commit",
-        }
-        path = state.record_path("evidence", evidence)
-        data = canonical_json(evidence).encode()
-        target = self.repo / path
-        target.parent.mkdir(parents=True, exist_ok=True)
-        target.write_bytes(data)
-        unrelated_path = self.repo / self.path
-        unrelated_path.parent.mkdir(parents=True, exist_ok=True)
-        unrelated_path.write_text(canonical_json(self.rec))
-        migration = state.LegacyTextMigration(
-            path=path,
-            sha256=hashlib.sha256(data).hexdigest(),
-            contribution_id=self.rec["contribution_id"],
-            migration_id="test-u2014-migration",
-        )
-        with patch.object(state, "LEGACY_TEXT_MIGRATIONS", (migration,)):
-            with self.assertRaisesRegex(state.StateError, "unrelated state paths"):
-                migrate.run(self.repo, self.p, now=self.rec["created_at"])
-        self.assertIn(dash, data.decode())
-        self.assertNotIn(dash, target.read_text())
-
-    def test_legacy_text_migration_fails_closed_on_any_blob_change(self):
-        dash = chr(0x2014)
-        evidence = {
-            "schema_version": 1,
-            "evidence_id": "legacy-rehearsal",
-            "contribution_id": self.rec["contribution_id"],
-            "kind": "rehearsal",
-            "policy_version": "test",
-            "collected_at": self.rec["created_at"],
-            "summary": f"unexpected{dash}text",
-        }
-        path = state.record_path("evidence", evidence)
-        target = self.repo / path
-        target.parent.mkdir(parents=True, exist_ok=True)
-        target.write_text(canonical_json(evidence))
-        migration = state.LegacyTextMigration(
-            path=path,
-            sha256="0" * 64,
-            contribution_id=self.rec["contribution_id"],
-            migration_id="test-u2014-migration",
-        )
-        with patch.object(state, "LEGACY_TEXT_MIGRATIONS", (migration,)):
-            with self.assertRaisesRegex(state.StateError, "expected"):
-                state.apply_pending_text_migration(
-                    self.repo, self.p, now=self.rec["created_at"]
-                )
-        self.assertIn(dash, target.read_text())
-        self.assertFalse((self.repo / ".state/events").exists())
 
     def test_store_roundtrip_and_event_sequence(self):
         st = state.StateStore(self.repo, self.p)

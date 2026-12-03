@@ -1,23 +1,24 @@
 {
-  "active_operation_id": null,
   "active_task": null,
   "activity": "waiting_ci",
   "admission_class": "configuration_integration",
   "admission_override": null,
   "budget": {
     "attempts_used": 2,
-    "clusters": {
-      "reproduction-image-infrastructure-docker-unavailable": 1
-    },
-    "no_progress_streak": 1,
-    "planning_attempts": 0,
     "policy_id": "2026-11-18.1-proposed",
     "reruns": {
-      "flaky": 0,
       "head_sha": "b29a8f49374004d650cf312e9c31848953e5ae60",
-      "interrupted": 0
+      "count": 0
     },
-    "spent_estimate_usd_cents": 0
+    "spent_estimate_usd_cents": 0,
+    "failed_tasks": 1,
+    "github_failures": {
+      "count": 0,
+      "since": null,
+      "at": null,
+      "reads": 0,
+      "repository": 0
+    }
   },
   "clean_head_ci_since": "2026-11-27T06:43:58.735588+00:00",
   "clean_head_sha": "29cd6c17be660a9c935bd9c787c5a9d32a5e2476",

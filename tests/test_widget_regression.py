@@ -53,17 +53,8 @@ CID = "sample-dev--widget/3"
 
 
 def live() -> dict:
-    """The live record, as the controller reads it under the current names
-    without the field the record schema retired since it was committed
-    (`active_operation_id`, null in it), and with the counters of its budget
-    merged into the four that remain."""
-    named = engine.with_current_names(json.loads((FIXTURES / "contribution.json").read_text()))[0]
-    record, added, removed = engine.with_defaults(named)
-    assert (added, removed) == (
-        ["budget.failed_tasks", "budget.github_failures", "budget.reruns.count"],
-        ["active_operation_id", "budget.no_progress_streak", "budget.planning_attempts",
-         "budget.clusters", "budget.reruns.flaky", "budget.reruns.interrupted"]), (added, removed)
-    return record
+    """The live record."""
+    return json.loads((FIXTURES / "contribution.json").read_text())
 
 
 def report() -> dict:
