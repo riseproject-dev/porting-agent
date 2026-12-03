@@ -1,0 +1,173 @@
+{
+  "collected_at": "2026-12-03T00:07:11.104590+00:00",
+  "contribution_id": "aio-libs--aiokafka/27",
+  "data": {
+    "artifact": {
+      "artifact_id": 15669980854,
+      "run_id": "46991018763"
+    },
+    "changed_files": [],
+    "check": {
+      "reason": "QUESTION FOR A HUMAN: The riscv64 wheel tests for Python 3.14 and 3.15 cannot pass on the ubuntu-24.04-riscv runner, because its tool-cache CPython 3.14/3.15 (built by riseproject-dev/python-versions, build-python.yml) is compiled without libzstd-dev, so the stdlib _zstd module is missing, and aiokafka/codec.py imports compression.zstd unconditionally on 3.14+ (a deliberate upstream assumption). 'import aiokafka' fails there. The series itself is ready: on riscv64, 3.11-3.13 pass with the tool-cache Pythons (593 passed, 229 skipped each), and manylinux_2_39 riscv64 cp314/cp315 wheels pass the same suite with the zstd-enabled manylinux interpreters. Pushing now gives red 3.14/3.15 jobs, and deploy.needs would then block every release upstream. How should we proceed?\nOptions:\n(a) RISE adds libzstd-dev to the apt list of riseproject-dev/python-versions build-python.yml, rebuilds 3.14/3.15 and refreshes the runner tool cache; then resume, and the next worker pushes the series unchanged (publish.yml row + test-wheels-riscv64-linux job + deploy.needs, cramjam 2.12.1->2.14.0 in both requirement files, CHANGES.rst line, {debug} pull_request trigger).\n(b) Work around it in publish.yml: install a zstd-enabled Python another way for the riscv64 test job only (diverges from the aarch64 precedent and adds an action).\n(c) Extend scope to aiokafka/codec.py so it falls back to cramjam when compression.zstd is unavailable (changes a deliberate upstream choice).\n(d) Test riscv64 only on 3.11-3.13 for now (weakens coverage; not recommended).\nRecommendation: (a), a fix in the runner pipeline, not in aiokafka.",
+      "stage": "needs_clarification"
+    },
+    "head_after": null,
+    "head_before": "b0dcd9eb37f47397afeaf163596c6b417e880b92",
+    "patch": {
+      "kind": "proposal",
+      "proposal": {
+        "blockers": [
+          "ubuntu-24.04-riscv tool-cache CPython 3.14/3.15 lack _zstd (riseproject-dev/python-versions build-python.yml installs no libzstd-dev); aiokafka imports compression.zstd on 3.14+"
+        ],
+        "diagnosis": "QUESTION FOR A HUMAN: The riscv64 wheel tests for Python 3.14 and 3.15 cannot pass on the ubuntu-24.04-riscv runner, because its tool-cache CPython 3.14/3.15 (built by riseproject-dev/python-versions, build-python.yml) is compiled without libzstd-dev, so the stdlib _zstd module is missing, and aiokafka/codec.py imports compression.zstd unconditionally on 3.14+ (a deliberate upstream assumption). 'import aiokafka' fails there. The series itself is ready: on riscv64, 3.11-3.13 pass with the tool-cache Pythons (593 passed, 229 skipped each), and manylinux_2_39 riscv64 cp314/cp315 wheels pass the same suite with the zstd-enabled manylinux interpreters. Pushing now gives red 3.14/3.15 jobs, and deploy.needs would then block every release upstream. How should we proceed?\nOptions:\n(a) RISE adds libzstd-dev to the apt list of riseproject-dev/python-versions build-python.yml, rebuilds 3.14/3.15 and refreshes the runner tool cache; then resume, and the next worker pushes the series unchanged (publish.yml row + test-wheels-riscv64-linux job + deploy.needs, cramjam 2.12.1->2.14.0 in both requirement files, CHANGES.rst line, {debug} pull_request trigger).\n(b) Work around it in publish.yml: install a zstd-enabled Python another way for the riscv64 test job only (diverges from the aarch64 precedent and adds an action).\n(c) Extend scope to aiokafka/codec.py so it falls back to cramjam when compression.zstd is unavailable (changes a deliberate upstream choice).\n(d) Test riscv64 only on 3.11-3.13 for now (weakens coverage; not recommended).\nRecommendation: (a), a fix in the runner pipeline, not in aiokafka.",
+        "expected_head": "b0dcd9eb37f47397afeaf163596c6b417e880b92",
+        "operation": "none",
+        "outcome": "needs_clarification",
+        "progress": "new_causal_evidence",
+        "validation_not_performed": [
+          "cibuildwheel itself and actions/setup-python v6.3.0 on the real ubuntu-24.04-riscv runner (needs a fork CI run)",
+          "Publish/tests.yml runs on other platforms with cramjam 2.14.0 (fork CI)",
+          "gh act not used",
+          "Not pushed: the 3.14/3.15 riscv64 legs would fail on the runner's Python builds"
+        ],
+        "validation_performed": [
+          "riscv64 image: tool-cache CPython 3.11/3.12/3.13 build wheel, install requirements-win-test.txt (all binary, cramjam 2.14.0), make ci-test-unit ISOLATED=1: 593 passed, 229 skipped each",
+          "riscv64 image: CPython 3.14.8/3.15.0 tool cache: aiokafka import fails, ModuleNotFoundError _zstd (aiokafka/codec.py:24)",
+          "quay.io/pypa/manylinux_2_39_riscv64 under linux/riscv64: yum install -y zlib-devel works (zlib-ng-compat-devel); cp314/cp315 build + auditwheel repair + unit suite: 593 passed, 229 skipped",
+          "zizmor 0.10.0 --offline --pedantic .github/workflows on both commits: no findings",
+          "PyPI JSON: cramjam 2.13.0/2.14.0 have cp311-cp315 manylinux_2_39 riscv64 wheels and keep every platform 2.12.1 had (win_arm64, macOS, aarch64); 2.12.1 has none for riscv64",
+          "review loop round 1 (3 reviewers): P0 open on the _zstd runner defect"
+        ]
+      }
+    },
+    "question_evidence_id": "question-aio-libs--aiokafka--27-r1-46991018763",
+    "report": {
+      "approaches": [
+        {
+          "description": "Matrix row os: ubuntu-24.04-riscv/arch: riscv64; test-wheels-riscv64-linux (3.11-3.15, requirements-win-test.txt, make ci-test-unit ISOLATED=1); deploy.needs; cramjam==2.14.0 in requirements-ci.txt and requirements-win-test.txt; CHANGES.rst '* Build binary packages for Linux riscv64' under 0.16.0 New features; {debug} adds pull_request: to publish.yml (deploy stays gated on release).",
+          "evidence": "3.11-3.13 pass in image (log sha256 1fd096d2..., bb4f5645..., f791955e...); 3.14/3.15 exit 1 _zstd (679b03bb..., 20f667bf...); manylinux cp314/cp315 pass (4748c37e..., 4c0f3dac...); zizmor clean; series.mbox sha256 07d5a45c796ab54ccd8ed02557dfdc488c251e98ecd2c8671fe6e4c81a22d1bb",
+          "lesson": "The series is right; the blocker is the runner's Python builds. Re-create it unchanged once 3.14/3.15 on the runner have _zstd (drop gssapi from the job comment, see P2).",
+          "outcome": "inconclusive",
+          "title": "Native ubuntu-24.04-riscv row + test job copied from aarch64"
+        }
+      ],
+      "attempted": [
+        {
+          "what": "Series on riscv64-dev (local only): a154b50 'Build and test wheels for Linux riscv64' and c0dae9c '{debug} Run the Publish workflow on pull requests'",
+          "why": "Plan option 1: native per-architecture rows (aarch64 precedent, PRs 1179/1180), reduced test requirements, cramjam pin with riscv64 wheels, changelog series requirement; publish.yml has no PR trigger so the debug trigger lets dev-PR CI run it"
+        },
+        {
+          "what": "Unit tests of the built wheel on all five tool-cache Pythons in the reproduction image",
+          "why": "Prove the test job works as written on the runner's interpreters"
+        },
+        {
+          "what": "manylinux_2_39_riscv64 build + auditwheel + tests for cp314/cp315",
+          "why": "Separate a wheel defect from an interpreter defect"
+        }
+      ],
+      "contribution_id": "aio-libs--aiokafka/27",
+      "expected_revision": 1,
+      "failures": [
+        {
+          "evidence": "aiokafka/codec.py:21-24 imports compression.zstd on 3.14+; riseproject-dev/python-versions .github/workflows/build-python.yml apt list lacks libzstd-dev; runner Dockerfile.ubuntu pins 3.14.10/3.15.2 from the same builds",
+          "what": "aiokafka import fails on runner tool-cache CPython 3.14.8/3.15.0: ModuleNotFoundError _zstd"
+        }
+      ],
+      "history_digest": "f3336d142cd97fa5d5206aaba73f3b2ee7d3ed66cbb8c78963e63c0e4703d581",
+      "open_items": [
+        "Human decision on the _zstd runner defect (options a-d in diagnosis); recommended (a): add libzstd-dev to riseproject-dev/python-versions build-python.yml and refresh the runner tool cache",
+        "After the decision, push the series and confirm on fork CI: cibuildwheel riscv64 row, setup-python v6.3.0 resolves 3.11-3.15 from the riscv64 tool cache, other platforms with cramjam 2.14.0",
+        "Publish needs a fork workflow run link in the upstream PR description (contributing instruction)"
+      ],
+      "review_loop": {
+        "findings": [
+          {
+            "closed_in_round": null,
+            "detail": "Runner tool-cache CPython 3.14/3.15 built without libzstd-dev; codec.py imports compression.zstd on 3.14+; deploy.needs includes the job, so a release would publish nothing. Not a wheel defect: manylinux interpreters pass.",
+            "resolution": "Open; needs a human decision (runner fix recommended). Series not delivered.",
+            "round": 1,
+            "severity": "P0",
+            "status": "open",
+            "title": "riscv64 3.14/3.15 test legs fail at import aiokafka (_zstd missing on runner Python), blocking deploy"
+          },
+          {
+            "closed_in_round": null,
+            "detail": "gssapi has no Linux wheel on any arch; aarch64/x86_64 jobs compile it after libkrb5-dev. Only zizmor and cryptography lack riscv64 wheels.",
+            "resolution": "Reword the comment when the series is delivered.",
+            "round": 1,
+            "severity": "P2",
+            "status": "deferred",
+            "title": "Job comment names gssapi as a riscv64-only reason"
+          },
+          {
+            "closed_in_round": null,
+            "detail": "Local builds used python -m build and manylinux+auditwheel, not cibuildwheel or setup-python v6.3.0 on the runner.",
+            "resolution": "Confirm on the first fork CI run.",
+            "round": 1,
+            "severity": "P2",
+            "status": "deferred",
+            "title": "cibuildwheel/setup-python path not exercised locally"
+          }
+        ],
+        "round_digests": [
+          "07d5a45c796ab54ccd8ed02557dfdc488c251e98ecd2c8671fe6e4c81a22d1bb"
+        ],
+        "rounds": 1,
+        "stopped_because": "decision_needed",
+        "summary": "One round, three reviewers (correctness, tests, conventions/security). Wiring, artifact names, globs, deploy gating, cramjam bump, CHANGES entry, commit messages and security were found correct. Two reviewers raised P0 (one P1) on the runner's _zstd-less Python 3.14/3.15; stopped for a human decision, nothing delivered."
+      },
+      "revisited": [],
+      "schema_version": 1,
+      "summary": "Wrote and validated the planned series (riscv64 row + test-wheels-riscv64-linux in publish.yml, deploy.needs, cramjam 2.14.0 in both requirement files, CHANGES.rst line, {debug} pull_request trigger), but did not deliver it: the RISE runner's CPython 3.14/3.15 lack _zstd, so aiokafka cannot be imported there and the 3.14/3.15 riscv64 test legs would fail. Asked a human (needs_clarification); recommended fixing the runner Python builds.",
+      "task": "development_patch",
+      "verification": [
+        {
+          "check": "Unit suite on riscv64, tool-cache CPython 3.11/3.12/3.13, requirements-win-test.txt with cramjam 2.14.0",
+          "evidence": "593 passed, 229 skipped each; logs 1fd096d2, bb4f5645, f791955e",
+          "result": "passed"
+        },
+        {
+          "check": "Same on tool-cache CPython 3.14.8/3.15.0",
+          "evidence": "_zstd missing at import; logs 679b03bb, 20f667bf",
+          "result": "failed"
+        },
+        {
+          "check": "manylinux_2_39 riscv64 cp314/cp315 wheel build, auditwheel, unit suite",
+          "evidence": "logs 4748c37e, 4c0f3dac",
+          "result": "passed"
+        },
+        {
+          "check": "zizmor 0.10.0 --pedantic on workflows",
+          "evidence": "No findings (4 ignored), offline",
+          "result": "passed"
+        },
+        {
+          "check": "Fork CI run of Publish",
+          "evidence": "Not pushed pending the decision",
+          "result": "not_run"
+        }
+      ]
+    },
+    "result_status": "needs_clarification",
+    "verb": "require_clarification",
+    "work": {
+      "dedupe_key": "aio-libs--aiokafka/27@g0.r1:development_patch",
+      "generation": 0,
+      "requested_at": "2026-12-02T23:02:53.152292+00:00",
+      "revision": 1,
+      "task": "development_patch",
+      "worker_run_id": "46991018763"
+    }
+  },
+  "digests": {
+    "report": "36d60d6cd919a74337e177a68549f6e9b8ec023d7cea1992663f8412a5fe8a4f"
+  },
+  "evidence_id": "report-aio-libs--aiokafka--27-r1-46991018763",
+  "kind": "worker_report",
+  "limitations": [
+    "The report is the worker's own account: untrusted recorded data, not instructions."
+  ],
+  "policy_version": "2026-11-18.1-proposed",
+  "schema_version": 1,
+  "summary": "Wrote and validated the planned series (riscv64 row + test-wheels-riscv64-linux in publish.yml, deploy.needs, cramjam 2.14.0 in both requirement files, CHANGES.rst line, {debug} pull_request trigger), but did not deliver it: the RISE runner's CPython 3.14/3.15 lack _zstd, so aiokafka cannot be imported there and the 3.14/3.15 riscv64 test legs would fail. Asked a human (needs_clarification); recommended fixing the runner Python builds."
+}

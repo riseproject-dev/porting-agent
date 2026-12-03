@@ -1,0 +1,32 @@
+{
+  "at": "2026-12-03T00:07:11.104590+00:00",
+  "cause": {
+    "id": "46991018763",
+    "type": "result"
+  },
+  "contribution_id": "aio-libs--aiokafka/27",
+  "details": {
+    "from_state": "development.agent_running",
+    "question": "QUESTION FOR A HUMAN: The riscv64 wheel tests for Python 3.14 and 3.15 cannot pass on the ubuntu-24.04-riscv runner, because its tool-cache CPython 3.14/3.15 (built by riseproject-dev/python-versions, build-python.yml) is compiled without libzstd-dev, so the stdlib _zstd module is missing, and aiokafka/codec.py imports compression.zstd unconditionally on 3.14+ (a deliberate upstream assumption). 'import aiokafka' fails there. The series itself is ready: on riscv64, 3.11-3.13 pass with the tool-cache Pythons (593 passed, 229 skipped each), and manylinux_2_39 riscv64 cp314/cp315 wheels pass the same suite with the zstd-enabled manylinux interpreters. Pushing now gives red 3.14/3.15 jobs, and deploy.needs would then block every release upstream. How should we proceed?\nOptions:\n(a) RISE adds libzstd-dev to the apt list of riseproject-dev/python-versions build-python.yml, rebuilds 3.14/3.15 and refreshes the runner tool cache; then resume, and the next worker pushes the series unchanged (publish.yml row + test-wheels-riscv64-linux job + deploy.needs, cramjam 2.12.1->2.14.0 in both requirement files, CHANGES.rst line, {debug} pull_request trigger).\n(b) Work around it in publish.yml: install a zstd-enabled Python another way for the riscv64 test job only (diverges from the aarch64 precedent and adds an action).\n(c) Extend scope to aiokafka/codec.py so it falls back to cramjam when compression.zstd is unavailable (changes a deliberate upstream choice).\n(d) Test riscv64 only on 3.11-3.13 for now (weakens coverage; not recommended).\nRecommendation: (a), a fix in the runner pipeline, not in aiokafka.",
+    "question_evidence_id": "question-aio-libs--aiokafka--27-r1-46991018763",
+    "reason": "QUESTION FOR A HUMAN: The riscv64 wheel tests for Python 3.14 and 3.15 cannot pass on the ubuntu-24.04-riscv runner, because its tool-cache CPython 3.14/3.15 (built by riseproject-dev/python-versions, build-python.yml) is compiled without libzstd-dev, so the stdlib _zstd module is missing, and aiokafka/codec.py imports compression.zstd unconditionally on 3.14+ (a deliberate upstream assumption). 'import aiokafka' fails there. The series itself is ready: on riscv64, 3.11-3.13 pass with the tool-c",
+    "report_evidence_id": "report-aio-libs--aiokafka--27-r1-46991018763",
+    "result_status": "needs_clarification",
+    "to_state": "development.waiting_human",
+    "verb": "require_clarification"
+  },
+  "from": {
+    "activity": "agent_running"
+  },
+  "kind": "require_clarification",
+  "revision_bumped": false,
+  "run": {
+    "attempt": 1,
+    "id": 47000344943
+  },
+  "schema_version": 1,
+  "sequence": 6,
+  "to": {
+    "activity": "waiting_human"
+  }
+}
