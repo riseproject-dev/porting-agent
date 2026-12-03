@@ -294,13 +294,14 @@ class TestDocsPreviews(unittest.TestCase):
     def test_actions_policy_allows_the_trigger_for_this_workflow_and_writers_only(self):
         settings = json.loads((ROOT / ".github/repository-settings.json").read_text())
         (policy,) = settings["actions"]["policies"]
+        slug = settings["appInstallations"]["control"]["slug"]
         self.assertEqual(policy["enforcement"], "active")
         self.assertEqual(policy["workflowPaths"], [".github/workflows/website.yml"])
         self.assertEqual(set(policy["allowedEvents"]), set(self.website[True]))
         self.assertEqual(policy["allowedActors"],
                          [{"type": "RepositoryRole", "role": role}
                           for role in ("write", "maintain", "admin")]
-                         + [{"type": "App", "slug": settings["appInstallations"]["control"]["slug"]}])
+                         + [{"type": "App", "slug": slug}, {"type": "Bot", "login": f"{slug}[bot]"}])
 
     def test_pull_request_code_is_never_checked_out_or_executed(self):
         checkouts = [s for s in self.steps() if s.get("uses", "").startswith("actions/checkout@")]

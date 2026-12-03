@@ -9,22 +9,24 @@
 #   scripts/website_actions_policy.sh            # create or update
 #   DRY_RUN=1 scripts/website_actions_policy.sh  # print the request only
 #
+# The control App is allowed twice: as the App, and as its bot user
+# `<slug>[bot]`, the actor of the pushes it makes with an installation token.
 # ROLE_WRITE, ROLE_MAINTAIN and ROLE_ADMIN override the role ids (those of
-# repository rulesets), APP_ACTOR_TYPE the actor type of the App.
+# repository rulesets), APP_ID and BOT_ID the two ids of the App.
 set -eu
 
 REPOSITORY="${REPOSITORY:-riseproject-dev/porting-agent}"
 APP_SLUG="${APP_SLUG:-riseproject-dev}"
-APP_ACTOR_TYPE="${APP_ACTOR_TYPE:-App}"
 NAME="website-pull-request-target"
 API_VERSION="X-GitHub-Api-Version: 2026-03-10"
 
 app_id="${APP_ID:-$(gh api "/apps/$APP_SLUG" --jq '.id')}"
+bot_id="${BOT_ID:-$(gh api "/users/${APP_SLUG}%5Bbot%5D" --jq '.id')}"
 
 body=$(jq -n \
     --arg name "$NAME" \
-    --arg type "$APP_ACTOR_TYPE" \
     --argjson app "$app_id" \
+    --argjson bot "$bot_id" \
     --argjson write "${ROLE_WRITE:-4}" \
     --argjson maintain "${ROLE_MAINTAIN:-2}" \
     --argjson admin "${ROLE_ADMIN:-5}" \
@@ -40,7 +42,8 @@ body=$(jq -n \
            {id: $write, type: "RepositoryRole"},
            {id: $maintain, type: "RepositoryRole"},
            {id: $admin, type: "RepositoryRole"},
-           {id: $app, type: $type}
+           {id: $app, type: "App"},
+           {id: $bot, type: "Bot"}
          ]}}
       ]
     }')

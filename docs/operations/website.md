@@ -50,7 +50,7 @@ GitHub blocks `pull_request_target` in a public repository unless an Actions pol
 
 - It applies to `.github/workflows/website.yml` and to no other workflow.
 - It allows the events the workflow uses: `pull_request_target`, `push`, and `workflow_dispatch`.
-- It allows actors with the write, maintain, or admin role on this repository, and the control App `riseproject-dev`, whose state commits on `main` rebuild the status page. Anyone else cannot trigger the workflow, and the blocked run is listed under Policy insights.
+- It allows actors with the write, maintain, or admin role on this repository, and the control App `riseproject-dev`, whose state commits on `main` rebuild the status page. The App is allowed both as the App and as its bot user `riseproject-dev[bot]`, the actor of those pushes. Anyone else cannot trigger the workflow, and the blocked run is listed under Policy insights.
 
 The deploy job also runs only for a pull request from a branch of this repository.
 
