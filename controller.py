@@ -1683,7 +1683,7 @@ PARTIAL_OVERRIDE = ("an admission override names both `class` and `paths`, or ne
 
 def admission_override(cmd: Command) -> dict | None:
     """The admission override a refresh from ``parked.idle`` records: its
-    ``class`` and ``paths`` with the command's reason, or ``None`` when it
+    ``class`` and ``paths`` with the command's reason if it gives one, or ``None`` when it
     names neither. Raises ``ValueError`` when it names only one of them (the
     plan fold refuses such an override against every decision park, so
     each planning it starts would be wasted) and for an unsafe scope
@@ -1695,7 +1695,8 @@ def admission_override(cmd: Command) -> dict | None:
     paths = validate_scope_paths([g for g in cmd.args["paths"].split(",") if g])
     if not cmd.args["class"] or not paths:
         raise ValueError(PARTIAL_OVERRIDE)
-    return {"reason": cmd.args["reason"], "class": cmd.args["class"], "paths": paths}
+    reason = {"reason": cmd.args["reason"]} if cmd.args.get("reason") else {}
+    return {**reason, "class": cmd.args["class"], "paths": paths}
 
 
 def _command_values(rec: dict, verb: str, cmd: Command, receipt: dict,
@@ -1711,7 +1712,7 @@ def _command_values(rec: dict, verb: str, cmd: Command, receipt: dict,
     if verb != "refresh_planning":
         return {}
     fork = rec.get("fork") or {}
-    return {"refresh": {"command_id": receipt["command_id"], "reason": cmd.args["reason"],
+    return {"refresh": {"command_id": receipt["command_id"], "reason": cmd.args.get("reason") or "",
                         "from_phase": rec["phase"], "head_sha": fork.get("head_sha"),
                         "pr_number": fork.get("pr_number")}}
 
@@ -1810,9 +1811,9 @@ def _apply_table_command(rec: dict, cmd: Command, receipt: dict,
         if verb == "resume_pause" and pending:
             # A resume clears the flag only; the reply names the wait that remains.
             details["pending_human_action"] = pending
-        if verb == "abandon":
+        if verb == "abandon" and cmd.args.get("reason"):
             # The table records `terminal_reason=abandoned`; the event keeps
-            # the reason the human gave.
+            # the reason the human gave, if any.
             details["reason"] = cmd.args["reason"]
         if values.get("admission_override"):
             details["admission_override"] = values["admission_override"]

@@ -17,11 +17,11 @@ TEMPLATES = {
     "refresh-override": commands.OVERRIDE_FORM,
     "submit-upstream": "/upstreaming submit-upstream revision=N head=FULL_SHA",
     "retract-pr": "/upstreaming retract-pr revision=N head=FULL_SHA",
-    "pause": '/upstreaming pause revision=N reason="..."',
-    "park": '/upstreaming park revision=N reason="..."',
-    "abandon": '/upstreaming abandon revision=N reason="..."',
-    "refresh": '/upstreaming refresh revision=N reason="..."',
-    "resume": '/upstreaming resume revision=N reason="..."',
+    "pause": '/upstreaming pause revision=N [reason="..."]',
+    "park": '/upstreaming park revision=N [reason="..."]',
+    "abandon": '/upstreaming abandon revision=N [reason="..."]',
+    "refresh": '/upstreaming refresh revision=N [reason="..."]',
+    "resume": '/upstreaming resume revision=N [reason="..."]',
 }
 # A retired command is answered with the form of the command that replaced it.
 REPLACEMENTS = {

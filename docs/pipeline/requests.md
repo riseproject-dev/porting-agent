@@ -66,7 +66,7 @@ The headings of different forms are never mixed in one request.
 A refresh from `parked` starts a new generation on the same target branch, read again from the frozen body. A request that named no branch is bound to the upstream default branch of the time the refresh starts. To name another branch for the new generation, post:
 
 ```text
-/upstreaming refresh revision=N branch=NAME reason="..."
+/upstreaming refresh revision=N branch=NAME [reason="..."]
 ```
 
 ## When the upstream cannot be read
@@ -92,7 +92,7 @@ How each wait ends:
 
 - A wait that failed reads caused ends on its own once the upstream can be read again.
 - The wait a renamed repository caused ends on its own once GitHub answers for the repository under its recorded name again.
-- A missing or renamed base branch needs a human: resume once it can be read again, or park the contribution and then post `/upstreaming refresh revision=N branch=NAME reason="..."` with the new branch.
+- A missing or renamed base branch needs a human: resume once it can be read again, or park the contribution and then post `/upstreaming refresh revision=N branch=NAME [reason="..."]` with the new branch.
 
 A base branch renamed while the upstream PR is open is followed without a human once the verified PR targets the new name. A rename before the PR is opened is followed once the PR targets the name GitHub redirects the base to. The [Transition Engine]({{ '/state-machine/engine/' | relative_url }}#the-upstream-base-branch) describes the rows in full.
 
@@ -105,6 +105,6 @@ The tracking issue shows where the contribution is: `Todo` once the first contro
 Removing the intake label withdraws a request only before it has requested any task: in `queued.idle`, in `queued.provisioning`, or in `planning.idle` while it waits for a worker slot (no task, no plan and no refresh recorded). A fork the controller already created for it is left as it is. Once a task exists, or once a request waits for a human, for example in `queued.waiting_human` because its target branch is unavailable or its fork could not be provisioned, it is withdrawn by parking it and then abandoning it:
 
 ```text
-/upstreaming park revision=N reason="..."
-/upstreaming abandon revision=N reason="..."
+/upstreaming park revision=N [reason="..."]
+/upstreaming abandon revision=N [reason="..."]
 ```

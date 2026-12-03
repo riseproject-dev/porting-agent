@@ -220,7 +220,6 @@ PREDICATES: dict[str, Predicate] = {}
 PREDICATE_REFUSALS: dict[str, Refusal] = {
     "exact_revision": Refusal.COMMAND_MISMATCH,
     "any_revision": Refusal.COMMAND_MISMATCH,
-    "reason_given": Refusal.COMMAND_MISMATCH,
     "exact_candidate_head": Refusal.COMMAND_MISMATCH,
     "exact_clean_head": Refusal.COMMAND_MISMATCH,
     "not_paused": Refusal.PAUSED,
@@ -301,11 +300,6 @@ def _any_revision(ctx: Context) -> str | None:
     if revision is not None and revision > ctx.record["revision"]:
         return "revision is not a known revision"
     return None
-
-
-@_record("a reason is given", "reason_given")
-def _reason_given(ctx: Context) -> str | None:
-    return None if _command_arg(ctx, "reason") else "a reason is required"
 
 
 @_record(lc.NOT_PAUSED, "not_paused")
@@ -1494,6 +1488,9 @@ OPTIONAL_VALUES = frozenset({"admission_override", "paused_reason", "paused_at_c
                              lc.PENDING_COUNTER})
 # ``sets`` entries filled from the command's reason when no value is given.
 REASON_VALUES = frozenset({"parked_reason", "paused_reason"})
+# The `parked_reason` of a park command that gives no reason: a parked
+# contribution always records why it is parked.
+PARK_WITHOUT_REASON = "parked by command, no reason given"
 
 _EMPTY: dict[str, Any] = {
     "pending_feedback_evidence_ids": [], "scope_coverage_complete": False, "paused": False,
@@ -1689,6 +1686,8 @@ def _apply_effects(ctx: Context, verb: str, t: lc.Transition, target: str,
             _put(rec, name, derived_value)
         elif name in REASON_VALUES and _command_arg(ctx, "reason"):
             _put(rec, name, _command_arg(ctx, "reason")[:2000])
+        elif name == "parked_reason" and ctx.command is not None:
+            _put(rec, name, PARK_WITHOUT_REASON)
         elif name in OPTIONAL_VALUES and (verb not in lc.CALLER_REASONS
                                           or name not in REASON_VALUES):
             _put(rec, name, None)

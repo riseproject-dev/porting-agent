@@ -313,3 +313,4 @@ One bullet per commit, oldest first: what changed and how.
 - `scripts/website_actions_policy.sh` creates or updates the Actions policy `website-pull-request-target` through the REST API, by name, with a `DRY_RUN` mode that only prints the request.
 - The Actions policy `website-pull-request-target` also allows the bot user `riseproject-dev[bot]`, the actor of the pushes of the control App, in the declaration and in `scripts/website_actions_policy.sh`, since allowing the App alone left those pushes blocked.
 - CI evaluation now uses terminal jobs when GitHub leaves their parent workflow run unfinished, so interrupted jobs take the existing rerun or exhaustion transition instead of waiting indefinitely.
+- The `reason` field is optional on every `/upstreaming` command: the grammar no longer requires it, the `park` and `abandon` rows lose their reason guard, a park without one records a fixed `parked_reason`, and the docs and usage forms write it as `[reason="..."]`.

@@ -413,14 +413,14 @@ class TestMigratedRecordUnderTheOrdinaryController(unittest.TestCase):
                 self.assertEqual(receipt["result"], "rejected")
                 self.assertIn(reason, receipt["reason"])
                 if "`restart`" in reason:
-                    self.assertIn('/upstreaming refresh revision=N reason="..."', receipt["reason"])
+                    self.assertIn('/upstreaming refresh revision=N [reason="..."]', receipt["reason"])
                 elif "`force-develop`" in reason:
                     self.assertIn("/upstreaming refresh revision=N class=", receipt["reason"])
                 elif "retired" in reason and "block" not in reason:
                     self.assertIn("/upstreaming submit-upstream revision=N head=FULL_SHA",
                                   receipt["reason"])
                 elif "retired" in reason:
-                    self.assertIn('/upstreaming pause revision=N reason="..."', receipt["reason"])
+                    self.assertIn('/upstreaming pause revision=N [reason="..."]', receipt["reason"])
                 self.assertEqual(self.final(output, record), record)
                 self.assertEqual(self.events(output), [])
 

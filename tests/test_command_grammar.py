@@ -139,10 +139,18 @@ class TestGrammarIsTheTable(unittest.TestCase):
                      "/upstreaming resume revision=2 class=optimized_backend reason=r",
                      "/upstreaming retract-pr revision=2",
                      f"/upstreaming retract-pr head={SHA_A}",
-                     f"/upstreaming retract-pr revision=2 head={SHA_A} reason=r",
-                     "/upstreaming abandon revision=2"):
+                     f"/upstreaming retract-pr revision=2 head={SHA_A} reason=r"):
             with self.subTest(text=text), self.assertRaises(commands.CommandError):
                 commands.parse(text)
+
+    def test_the_reason_is_optional_on_every_command(self):
+        for text in ("/upstreaming pause", "/upstreaming park", "/upstreaming abandon",
+                     "/upstreaming resume revision=2", "/upstreaming refresh revision=2",
+                     "/upstreaming refresh revision=2 class=optimized_backend paths=a"):
+            with self.subTest(text=text):
+                self.assertNotIn("reason", commands.parse(text).args)
+        with self.assertRaises(commands.CommandError):
+            commands.parse('/upstreaming park reason=""')
 
 
 class TestCommandsApplyWhereTheTableSays(unittest.TestCase):

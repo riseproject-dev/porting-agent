@@ -104,7 +104,8 @@ class TestShortCommands(unittest.TestCase):
         with self.assertRaises(commands.CommandError):
             commands.parse(f"/upstreaming retract-pr head={'a' * 40}")
         with self.assertRaises(commands.CommandError):
-            commands.parse("/upstreaming park")        # park still needs a reason
+            commands.parse("/upstreaming resume")
+        self.assertEqual(commands.parse("/upstreaming park").args, {})  # the reason is optional
 
 
 class TestCommandAcceptance(unittest.TestCase):

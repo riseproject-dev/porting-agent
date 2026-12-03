@@ -36,6 +36,9 @@ _BRANCH = r"[A-Za-z0-9][A-Za-z0-9._/-]{0,254}"
 # verb -> {field: regex}; every listed field is required unless it is in
 # OPTIONAL for that verb; no other fields are allowed.
 #
+# ``reason`` is always optional: a command that gives none is accepted, and
+# what it records carries no reason of the human.
+#
 # ``contribution`` is always optional: a command is posted on the
 # contribution's own tracking issue, and the controller resolves it from that
 # issue. If given, it must match the issue's contribution.
@@ -71,11 +74,11 @@ GRAMMAR: dict[str, dict[str, str]] = {
 INTAKE_COMMANDS = frozenset({"authorize-followup"})
 
 SUBMIT_FORM = "/upstreaming submit-upstream revision=N head=FULL_SHA"
-RESUME_FORM = '/upstreaming resume revision=N reason="..."'
+RESUME_FORM = '/upstreaming resume revision=N [reason="..."]'
 OVERRIDE_FORM = ('/upstreaming refresh revision=N class=configuration_integration '
                  'paths=".github/workflows/*" reason="..."')
-REFRESH_FORM = '/upstreaming refresh revision=N reason="..."'
-BRANCH_FORM = '/upstreaming refresh revision=N branch=NAME reason="..."'
+REFRESH_FORM = '/upstreaming refresh revision=N [reason="..."]'
+BRANCH_FORM = '/upstreaming refresh revision=N branch=NAME [reason="..."]'
 
 # The reply to a resume in `parked.idle` that has no pause to end: a new
 # generation starts with a refresh there.
@@ -100,8 +103,8 @@ RETIRED: dict[str, str] = {
     for verb in ("request-handoff", "approve-handoff", "register-upstream-pr")
 }
 RETIRED["block"] = (
-    "`block` is retired. Post `/upstreaming pause revision=N reason=\"...\"` to stop, and "
-    "`/upstreaming resume revision=N reason=\"...\"` to continue")
+    "`block` is retired. Post `/upstreaming pause revision=N [reason=\"...\"]` to stop, and "
+    "`/upstreaming resume revision=N [reason=\"...\"]` to continue")
 RETIRED["approve-scope"] = (
     "`approve-scope` is retired. The fork is set up before planning, and the plan decides. To restart "
     f"a parked contribution, post `{REFRESH_FORM}`, or `{BRANCH_FORM}` for another target branch")
@@ -123,8 +126,7 @@ RETIRED["force-develop"] = (
 URGENT = frozenset({"pause", "park", "abandon"})
 
 OPTIONAL: dict[str, frozenset[str]] = {
-    verb: frozenset({"contribution"} | ({"revision"} if verb in URGENT else set())
-                    | ({"reason"} if verb == "pause" else set()))
+    verb: frozenset({"contribution", "reason"} | ({"revision"} if verb in URGENT else set()))
     for verb in GRAMMAR
 }
 OPTIONAL["refresh"] = OPTIONAL["refresh"] | {"head", "class", "paths", "branch"}

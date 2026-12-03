@@ -1053,8 +1053,12 @@ class TestEngineRefusesWhatTheTableDoesNotState(unittest.TestCase):
         self.assertEqual(resolve_command(gate, resume, policy=POLICY, now=NOW)[0],
                          "resume_pause")
 
-    def test_park_needs_a_reason(self):
+    def test_park_records_a_reason(self):
         rec = contribution(phase="development", activity="waiting_ci", revision=4)
+        bare = take_command(rec, commands.parse("/upstreaming park"), policy=POLICY, now=NOW,
+                            command_id="c")
+        self.assertEqual(engine.state_key(bare.record), "parked.idle")
+        self.assertEqual(bare.record["parked_reason"], engine.PARK_WITHOUT_REASON)
         stale_park = commands.parse('/upstreaming park revision=2 reason="stop"')
         out = take_command(rec, stale_park, policy=POLICY, now=NOW, command_id="c")
         self.assertEqual(engine.state_key(out.record), "parked.idle")
