@@ -1,0 +1,38 @@
+{
+  "at": "2026-12-04T01:36:33.438684+00:00",
+  "cause": {
+    "id": "run-completed",
+    "type": "tick"
+  },
+  "contribution_id": "manicmaniac--arc4/28",
+  "details": {
+    "charged": [
+      "failed_tasks"
+    ],
+    "exhausted": [
+      "failed_tasks"
+    ],
+    "from_state": "handoff.preparing",
+    "result": "missing",
+    "run_conclusion": "failure",
+    "run_state": "completed",
+    "to_state": "handoff.waiting_human",
+    "verb": "exhaust_failed_tasks",
+    "work": "manicmaniac--arc4/28@g0.r23.rerun1:submission_rewrite",
+    "worker_run": "47244003670"
+  },
+  "from": {
+    "activity": "preparing"
+  },
+  "kind": "exhaust_failed_tasks",
+  "revision_bumped": false,
+  "run": {
+    "attempt": 1,
+    "id": 47244681125
+  },
+  "schema_version": 1,
+  "sequence": 53,
+  "to": {
+    "activity": "waiting_human"
+  }
+}
