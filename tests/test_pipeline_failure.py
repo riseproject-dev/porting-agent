@@ -501,6 +501,43 @@ class TestRunRead(unittest.TestCase):
         with self.assertRaises(collect.CollectError):
             collect.agent_run_failure(api, "45397386038")
 
+    def test_a_provider_failure_is_read_while_github_lists_no_steps(self):
+        """For a while after a run ends, GitHub can list its jobs with no
+        steps: the agent output and the session log still say that the
+        provider refused the agent, and a run without that evidence stays
+        the task's."""
+        run, jobs = agent_failed()
+        # As GitHub returned them: a runner, and no steps.
+        unlisted = [dict(j, steps=[], runner_name="GitHub Actions 1") for j in jobs]
+        api = mock.Mock()
+        api.get.return_value = run
+        listed = [{"id": 9, "name": pipeline_failure.OUTPUT_ARTIFACT, "expired": False},
+                  {"id": 8, "name": "agent", "expired": False, "size_in_bytes": 4096}]
+        api.paginate.side_effect = lambda path, **_: listed if "/artifacts" in path else unlisted
+        zips = {"9": output_zip(REFUSED), "8": session_zip([])}
+        api.get_bytes.side_effect = lambda path, **_: zips[path.split("/")[-2]]
+        self.assertEqual(collect.agent_run_failure(api, "47243999567")["step"],
+                         pipeline_failure.PROVIDER_STEP)
+        zips.update({"9": output_zip(NO_RESULT), "8": session_zip(CUT)})
+        self.assertEqual(collect.agent_run_failure(api, "47243999567")["step"],
+                         pipeline_failure.PROVIDER_CUT_STEP)
+        # The same with an agent job that GitHub reports passed.
+        passed = [dict(j, conclusion="success") if j["name"] == "agent" else j for j in unlisted]
+        api.paginate.side_effect = lambda path, **_: listed if "/artifacts" in path else passed
+        self.assertIsNotNone(collect.agent_run_failure(api, "47243999567"))
+        api.paginate.side_effect = lambda path, **_: listed if "/artifacts" in path else unlisted
+        # Without the evidence of the provider, the run is the task's.
+        zips.update({"9": output_zip({"items": []}), "8": session_zip(CUT)})
+        self.assertIsNone(collect.agent_run_failure(api, "47243999567"))
+        zips.update({"9": output_zip(NO_RESULT), "8": session_zip([])})
+        self.assertIsNone(collect.agent_run_failure(api, "47243999567"))
+        # An agent job that did not end is not read as unlisted.
+        skipped = [dict(j, conclusion="skipped") if j["name"] == "agent" else j for j in unlisted]
+        self.assertFalse(pipeline_failure.agent_steps_unlisted(run, skipped))
+        self.assertFalse(pipeline_failure.agent_steps_unlisted(dict(run, conclusion="cancelled"),
+                                                               unlisted))
+        self.assertFalse(pipeline_failure.agent_steps_unlisted(run, jobs))
+
     def test_a_run_whose_agent_did_not_run_is_not_read_for_its_session(self):
         run, jobs = agent_ended()
         api = mock.Mock()

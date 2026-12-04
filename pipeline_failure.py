@@ -223,6 +223,20 @@ def agent_step_failed(run: dict, jobs: list[dict]) -> bool:
     return failed is not None and failed.get("name") == AGENT_STEP
 
 
+def agent_steps_unlisted(run: dict, jobs: list[dict]) -> bool:
+    """Whether ``run`` concluded ``failure`` with its ``agent`` job ended
+    (``failure`` or ``success``) while GitHub lists none of its steps. For a
+    while after a run ends, the jobs API can return its jobs with an empty
+    ``steps``: which step failed is then unknown, and only the agent output
+    or the session log of the run can say that the agent ran."""
+    if not isinstance(run, dict) or run.get("status") != "completed" \
+            or run.get("conclusion") != "failure":
+        return False
+    job = next((j for j in jobs or [] if isinstance(j, dict) and j.get("name") == AGENT_JOB), None)
+    return job is not None and job.get("conclusion") in ("failure", "success") \
+        and not job.get("steps")
+
+
 def provider_refusal(output: object) -> bool:
     """Whether ``output``, the agent output of a run (``OUTPUT_FILE``), says
     that the model provider answered no request: its only item is the
@@ -241,9 +255,12 @@ def provider_refusal(output: object) -> bool:
 
 def classify_provider(run: dict, jobs: list[dict], output: object) -> dict | None:
     """The failure of the pipeline of a run whose agent step failed
-    (``agent_step_failed``) while the provider answered no request
-    (``provider_refusal`` of its agent ``output``), else ``None``."""
-    if not agent_step_failed(run, jobs) or not provider_refusal(output):
+    (``agent_step_failed``), or whose agent job ended with no step listed
+    (``agent_steps_unlisted``), while the provider answered no request
+    (``provider_refusal`` of its agent ``output``, which only the harness of
+    a started agent writes), else ``None``."""
+    if not (agent_step_failed(run, jobs) or agent_steps_unlisted(run, jobs)) \
+            or not provider_refusal(output):
         return None
     return {"pipeline": True, "job": AGENT_JOB, "step": PROVIDER_STEP,
             "head_sha": run.get("head_sha"), "ended_at": run.get("updated_at")}
@@ -323,11 +340,13 @@ def provider_error(event: object) -> bool:
 def classify_provider_cut(run: dict, jobs: list[dict], output: object,
                           event: object) -> dict | None:
     """The failure of the pipeline of a run whose agent ran
-    (``agent_succeeded`` or ``agent_step_failed``) and emitted no Result
+    (``agent_succeeded`` or ``agent_step_failed``, or its agent job ended
+    with no step listed, ``agent_steps_unlisted``) and emitted no Result
     (``no_result`` of its agent ``output``) because the provider refused a
     request: the last ``event`` of its session is a ``provider_error``. Else
     ``None``."""
-    if not (agent_succeeded(run, jobs) or agent_step_failed(run, jobs)) \
+    if not (agent_succeeded(run, jobs) or agent_step_failed(run, jobs)
+            or agent_steps_unlisted(run, jobs)) \
             or not no_result(output) or not provider_error(event):
         return None
     return {"pipeline": True, "job": AGENT_JOB, "step": PROVIDER_CUT_STEP,

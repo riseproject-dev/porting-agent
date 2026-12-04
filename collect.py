@@ -1223,7 +1223,10 @@ def agent_run_failure(api: Api, run_id: str, *, unstarted_since: str | None = No
     found = pipeline_failure.classify(run, jobs)
     if found is not None:
         return found
-    failed = pipeline_failure.agent_step_failed(run, jobs)
+    # GitHub can list the jobs of a run that just ended with no steps: the
+    # agent output and the session log then decide whether the agent ran.
+    failed = pipeline_failure.agent_step_failed(run, jobs) \
+        or pipeline_failure.agent_steps_unlisted(run, jobs)
     if not failed and not pipeline_failure.agent_succeeded(run, jobs):
         return None
     # The agent was started: the pipeline's only when the model provider
