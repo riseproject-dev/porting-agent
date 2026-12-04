@@ -1,0 +1,36 @@
+{
+  "at": "2026-12-04T01:29:11.295859+00:00",
+  "cause": {
+    "id": "run-completed",
+    "type": "tick"
+  },
+  "contribution_id": "linka-cloud--d2vm/7",
+  "details": {
+    "charged": [
+      "failed_tasks",
+      "task_total"
+    ],
+    "from_state": "handoff.preparing",
+    "result": "missing",
+    "run_conclusion": "failure",
+    "run_state": "completed",
+    "to_state": "handoff.preparing",
+    "verb": "allocate_task_retry",
+    "work": "linka-cloud--d2vm/7@g0.r31:submission_rewrite",
+    "worker_run": "47239632200"
+  },
+  "from": {
+    "revision": 31
+  },
+  "kind": "allocate_task_retry",
+  "revision_bumped": true,
+  "run": {
+    "attempt": 1,
+    "id": 47243076291
+  },
+  "schema_version": 1,
+  "sequence": 87,
+  "to": {
+    "revision": 32
+  }
+}
