@@ -164,7 +164,7 @@ class TestWorkerConfig(unittest.TestCase):
         settings = lock_pi_config()["settings"]
         validate_settings(settings)
         overrides = settings["subagents"]["agentOverrides"]
-        self.assertEqual(set(overrides), {"reviewer", "worker"})
+        self.assertEqual(set(overrides), {"reviewer", "worker", "researcher", "evidence-auditor"})
         for name, override in overrides.items():
             self.assertIsInstance(override["tools"], list, name)
             self.assertTrue(override["tools"], name)

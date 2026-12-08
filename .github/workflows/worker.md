@@ -34,23 +34,13 @@ permissions:
 engine:
   id: pi
   version: "1.7.0"
-  command: /tmp/gh-aw/agent/pi-scrubbed
-  # The planner's pinned extensions, installed by the pre-agent step that
-  # creates the wrapper: gh-aw's own `engine.extensions` install steps run
-  # `<command> install` before any pre-agent step, when the wrapper does not
-  # exist yet. They land in the agent directory, where Pi finds them. A
-  # foreground sub-agent loads no ambient extension, so the web tools of
-  # pi-subagents' builtin `researcher` and `evidence-auditor` come from the
-  # child-only default below. The review loop's `reviewer` children inherit
-  # the parent's model and read only (a committed series leaves `watchdog_diff`
-  # nothing to show); its `worker` child keeps the parent model and loses
-  # `contact_supervisor`, which has nobody to answer in a headless run. gh-aw
-  # merges this key into Pi's settings whole, so it repeats the child-only
-  # default. `tools` is an array of strings: pi-subagents 0.90.0 refuses the
-  # comma-separated string of an agent file in settings and then loads no
-  # `subagent` tool at all (`tests/test_pi_subagents_config.py` checks every
-  # override against the package's own rules).
-  config: '{"settings":{"subagents":{"defaultSubagentOnlyExtensions":["/tmp/gh-aw/pi-agent-dir/npm/node_modules/pi-web-access"],"agentOverrides":{"reviewer":{"tools":["read","grep","find","ls"]},"worker":{"tools":["read","grep","find","ls","bash","edit","write"]}}}}}'
+  # The managed Gemini proxy needs the upstream API path.
+  env:
+    GEMINI_API_BASE_URL: https://generativelanguage.googleapis.com/v1beta
+  extensions:
+    - npm:pi-subagents@0.90.0
+  # Research children use gateway tools; reviewers remain read-only.
+  config: '{"settings":{"subagents":{"agentOverrides":{"researcher":{"tools":["read","grep","find","ls","mcp:pi-web-access","mcp:github-authenticated"]},"evidence-auditor":{"tools":["read","grep","find","ls","mcp:pi-web-access","mcp:github-authenticated"]},"reviewer":{"tools":["read","grep","find","ls"]},"worker":{"tools":["read","grep","find","ls","bash","edit","write"]}}}}}'
 model: google/gemini-4-neon
 concurrency:
   # One group per run: runs of this workflow are not serialized, so planner
@@ -76,6 +66,11 @@ tools:
     - "*"
   edit:
 mcp-servers:
+  pi-web-access:
+    command: npx
+    args: ["-y", "pi-web-access@0.48.0"]
+    allowed: ["web_search", "fetch_content", "get_search_content", "source_check"]
+    required: true
   github-authenticated:
     # Read-only, job-token authenticated history research without the pinned
     # gateway's incompatible cross-server source-integrity labels.
@@ -109,9 +104,7 @@ safe-outputs:
   # Task failures are consumed by the controller and must not create separate
   # agentic-workflow issues in the control repository.
   report-failure-as-issue: false
-  # Operator-approved for Docker/QEMU reproduction. The model runs on the host
-  # only after the custom engine wrapper removes every credential; trusted MCP
-  # and post-processing retain their separately scoped tokens.
+  # Trusted Result and publication gates remain enabled.
   threat-detection: false
   upload-artifact:
     max-uploads: 1
@@ -187,86 +180,9 @@ pre-agent-steps:
         printf unavailable > "$status"
         echo "::warning::pinned gh-act is unavailable; the worker reproduces directly in the image"
       fi
-  - name: Install pinned Pi and create credential-free unsandboxed engine wrapper
+  - name: Configure foreground review children
     run: |
       set -euo pipefail
-      npm install -g @earendil-works/pi-coding-agent@1.7.0
-      real=$(command -v pi)
-      [ -x "$real" ] || { echo "Pi installation missing"; exit 1; }
-      cat > /tmp/gh-aw/agent/pi-scrubbed <<SH
-      #!/bin/sh
-      for name in GITHUB_TOKEN GH_TOKEN COPILOT_GITHUB_TOKEN \
-        GH_AW_GITHUB_TOKEN GH_AW_GITHUB_MCP_SERVER_TOKEN \
-        RISEPROJECT_APP_PRIVATE_KEY RISEPROJECT_UPSTREAMING_APP_PRIVATE_KEY \
-        UPSTREAMING_FORK_TOKEN ACTIONS_RUNTIME_TOKEN ACTIONS_ID_TOKEN_REQUEST_TOKEN \
-        AWS_ACCESS_KEY_ID AWS_SECRET_ACCESS_KEY SSH_AUTH_SOCK; do
-        unset "\$name"
-      done
-      for name in \$(env | sed -n 's/^\\([^=]*TOKEN[^=]*\\)=.*/\\1/p'); do
-        unset "\$name"
-      done
-      if env | grep -Eq '^(GITHUB_TOKEN|GH_TOKEN|COPILOT_GITHUB_TOKEN|GH_AW_[A-Z_]*TOKEN|RISEPROJECT_[A-Z_]*|UPSTREAMING_FORK_TOKEN|ACTIONS_RUNTIME_TOKEN|ACTIONS_ID_TOKEN_REQUEST_TOKEN|AWS_[A-Z_]+|SSH_AUTH_SOCK)='; then
-        echo "credential remained in model environment" >&2
-        exit 1
-      fi
-      docker ps -q --no-trunc > /tmp/gh-aw/agent/docker-guard/protected 2>/dev/null || true
-      PATH="/tmp/gh-aw/agent/docker-guard/bin:\$PATH"
-      export PATH
-      exec "$real" "\$@"
-      SH
-      chmod 0755 /tmp/gh-aw/agent/pi-scrubbed
-      # The MCP gateway and its tool servers are containers on the same Docker
-      # daemon the agent uses for reproduction. The wrapper records the
-      # containers running when Pi starts, and this shim, first on the agent's
-      # PATH, refuses to kill, stop, remove, pause, restart, rename or update
-      # any of them, so a broad cleanup cannot cut the agent off from the
-      # gateway and leave its Result undeliverable.
-      mkdir -p /tmp/gh-aw/agent/docker-guard/bin
-      real_docker=$(command -v docker)
-      [ -x "$real_docker" ] || { echo "docker missing"; exit 1; }
-      cat > /tmp/gh-aw/agent/docker-guard/bin/docker <<SH
-      #!/bin/sh
-      real="$real_docker"
-      protected=/tmp/gh-aw/agent/docker-guard/protected
-      [ -s "\$protected" ] || exec "\$real" "\$@"
-      sub="\${1:-}"
-      args_from=2
-      if [ "\$sub" = container ]; then sub="\${2:-}"; args_from=3; fi
-      case "\$sub" in
-        kill|stop|rm|pause|restart|rename|update) ;;
-        *) exec "\$real" "\$@" ;;
-      esac
-      i=0; skip=false; refused=""
-      for arg in "\$@"; do
-        i=\$((i + 1))
-        [ "\$i" -lt "\$args_from" ] && continue
-        if [ "\$skip" = true ]; then skip=false; continue; fi
-        case "\$arg" in
-          -s|--signal|-t|--time|--cpus|--memory|-m|--cpu-shares|-c|--restart|--memory-swap|--pids-limit) skip=true; continue ;;
-          -*) continue ;;
-        esac
-        id=\$("\$real" inspect --type container --format '{{.Id}}' "\$arg" 2>/dev/null) || continue
-        if grep -qx "\$id" "\$protected"; then refused="\$refused \$arg"; fi
-        [ "\$sub" = rename ] && break
-      done
-      if [ -n "\$refused" ]; then
-        echo "docker \$sub refused: the pipeline's MCP gateway and tool servers run in container(s)\$refused." >&2
-        echo "Start your own containers with --name and stop only those names." >&2
-        exit 1
-      fi
-      exec "\$real" "\$@"
-      SH
-      chmod 0755 /tmp/gh-aw/agent/docker-guard/bin/docker
-      for extension in ./extensions/provider-credentials.ts npm:pi-web-access@0.48.0 npm:pi-subagents@0.90.0; do
-        PI_CODING_AGENT_DIR=/tmp/gh-aw/pi-agent-dir PI_OFFLINE=1 NPM_CONFIG_IGNORE_SCRIPTS=true \
-          "$real" install "$extension"
-      done
-      [ -d /tmp/gh-aw/pi-agent-dir/npm/node_modules/pi-web-access ] || { echo "pi-web-access missing"; exit 1; }
-      [ -d /tmp/gh-aw/pi-agent-dir/npm/node_modules/pi-subagents ] || { echo "pi-subagents missing"; exit 1; }
-      # Children run in this process, in the foreground: nothing may start a
-      # detached runner, which would have neither the provider nor the
-      # credential-free environment of this one. A run of a child may take as
-      # long as a fix pass does, so the 30 minute backstop is replaced.
       mkdir -p /tmp/gh-aw/pi-agent-dir/extensions/subagent
       cat > /tmp/gh-aw/pi-agent-dir/extensions/subagent/config.json <<'JSON'
       {"asyncByDefault": false, "forceTopLevelAsync": false, "timeoutMs": 2400000,
@@ -723,13 +639,10 @@ jobs:
 # The agent step's own bound (gh-aw's `timeout-minutes`); see jobs.agent.
 timeout-minutes: 330
 max-turns: 400
-# Operator-approved: worker reproduction needs the host Docker/QEMU daemon.
-# The custom engine wrapper above strips and verifies model credentials first.
+# Research runs through MCP; AWF enforces the direct-network allowlist.
 strict: false
-features:
-  dangerously-disable-sandbox-agent: true
 sandbox:
-  agent: false
+  agent: awf
 ---
 
 # riscv64 porting worker
@@ -769,8 +682,8 @@ languages, build systems, release channels and riscv64 toolchain.
 
 You may use bounded research subagents through the installed extension
 (`subagent`): give them independent read-only tasks, and write the patch and
-the proposal yourself. The installed web extension (`web_search`,
-`fetch_content`, `get_search_content`) is for non-GitHub websites, mailing
+the proposal yourself. The `pi-web-access` MCP server (`mcp__pi_web_access__web_search`,
+`mcp__pi_web_access__fetch_content`, `mcp__pi_web_access__get_search_content`) is for non-GitHub websites, mailing
 lists and general discovery; GitHub goes through `github-authenticated`.
 Neither replaces the history research below.
 
@@ -1100,12 +1013,9 @@ project's toolchain (a Go, Rust, Java or Node toolchain, or a compiler), install
 it inside the container from the distribution packages or the project's
 documented installer, and record those commands with the others.
 
-The Docker daemon also runs the MCP gateway and its tool servers, through which
-you deliver your Result. Start each of your containers
-with `--name`, and stop or remove only those names: never `docker ps -q | xargs
-docker kill`, `docker rm -f $(docker ps -aq)` or any other sweep. A guard
-refuses to stop the pipeline's containers, and fails the whole command when it
-names one.
+The standard AWF sandbox does not expose the runner's Docker socket. If Docker
+is unavailable, report the reproduction environment blocker rather than
+claiming a build ran or attempting to access the host daemon.
 
 Running the project's own workflows with the pinned `gh act` extension is
 optional. `/tmp/gh-aw/agent/gh-act-status` says whether it is `available`. Use

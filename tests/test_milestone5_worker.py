@@ -194,7 +194,7 @@ class TestWorkerContract(unittest.TestCase):
     def test_worker_agent_is_uncredentialed_and_trusted_publish_is_separate(self):
         worker = source("worker")
         self.assertFalse(worker["strict"])
-        self.assertFalse(worker["sandbox"]["agent"])
+        self.assertEqual(worker["sandbox"]["agent"], "awf")
         self.assertFalse(worker["safe-outputs"]["threat-detection"])
         self.assertEqual(
             worker["permissions"],
@@ -219,15 +219,10 @@ class TestWorkerContract(unittest.TestCase):
         self.assertEqual(push["needs"], ["safe_outputs"])
         token = next(step for step in push["steps"] if step.get("id") == "push-token")
         self.assertEqual(token["with"]["repositories"], "${{ steps.result.outputs.fork_name }}")
-        wrapper = next(
-            step for step in worker["pre-agent-steps"]
-            if "credential-free unsandboxed engine wrapper" in step.get("name", "")
-        )["run"]
-        self.assertIn("credential remained in model environment", wrapper)
-        self.assertIn("exec \"$real\"", wrapper)
+        self.assertNotIn("command", worker["engine"])
         lock = (WORKFLOWS / "worker.lock.yml").read_text()
-        self.assertIn("GH_AW_PI_COMMAND: /tmp/gh-aw/agent/pi-scrubbed", lock)
-        self.assertNotIn("awf --config", lock)
+        self.assertIn("awf --config", lock)
+        self.assertNotIn("--enable-dind", lock)
         self.assertIn("docker pull --platform linux/riscv64", lock)
         continuation = worker["jobs"]["continuation"]
         self.assertEqual(set(continuation["needs"]), {"safe_outputs", "push"})
@@ -271,78 +266,6 @@ class TestWorkerContract(unittest.TestCase):
         self.assertIn("is\noptional", prompt)
         self.assertIn("gh-act-status", prompt)
         self.assertIn("never a reason for a blocked\noutcome", prompt)
-
-
-class TestWorkerDockerGuard(unittest.TestCase):
-    """The agent's docker shim protects containers running when Pi starts."""
-
-    def shim(self, tmp: Path) -> Path:
-        step = next(
-            s["run"]
-            for s in source("worker")["pre-agent-steps"]
-            if "engine wrapper" in s.get("name", "")
-        )
-        start = step.index("cat > /tmp/gh-aw/agent/docker-guard/bin/docker <<SH")
-        end = step.index("\nSH\n", start) + len("\nSH\n")
-        render = step[start:end].replace("/tmp/gh-aw/agent/docker-guard", str(tmp))
-        fake = tmp / "real-docker"
-        fake.write_text(
-            "#!/bin/sh\n"
-            'if [ "$1" = inspect ]; then for a; do last=$a; done\n'
-            '  case "$last" in gw|aaaa) echo aaaa;; mine) echo cccc;; *) exit 1;; esac\n'
-            "  exit 0; fi\n"
-            'echo "REAL $*"\n'
-        )
-        fake.chmod(0o755)
-        (tmp / "bin").mkdir()
-        (tmp / "protected").write_text("aaaa\nbbbb\n")
-        import subprocess
-
-        subprocess.run(
-            ["bash", "-c", f"real_docker={fake}\n{render}"], check=True
-        )
-        shim = tmp / "bin/docker"
-        shim.chmod(0o755)
-        return shim
-
-    def run_shim(self, shim: Path, *args: str):
-        import subprocess
-
-        return subprocess.run(
-            [str(shim), *args], capture_output=True, text=True, check=False
-        )
-
-    def test_refuses_pipeline_containers_and_passes_the_agents_own(self):
-        with tempfile.TemporaryDirectory() as tmp:
-            shim = self.shim(Path(tmp))
-            for args in (
-                ("kill", "gw"),
-                ("kill", "-s", "KILL", "gw"),
-                ("container", "rm", "-f", "aaaa", "mine"),
-                ("stop", "--time", "1", "aaaa"),
-                ("rename", "gw", "other"),
-            ):
-                result = self.run_shim(shim, *args)
-                self.assertEqual(result.returncode, 1, args)
-                self.assertIn("refused", result.stderr)
-                self.assertNotIn("REAL", result.stdout)
-            for args in (("kill", "mine"), ("stop", "-t", "5", "mine"), ("ps", "-q"),
-                         ("run", "--rm", "x"), ("rm", "unknown")):
-                result = self.run_shim(shim, *args)
-                self.assertEqual(result.returncode, 0, args)
-                self.assertEqual(result.stdout.strip(), "REAL " + " ".join(args))
-
-    def test_wrapper_records_running_containers_and_puts_the_shim_first(self):
-        step = next(
-            s["run"]
-            for s in source("worker")["pre-agent-steps"]
-            if "engine wrapper" in s.get("name", "")
-        )
-        wrapper = step.split("cat > /tmp/gh-aw/agent/pi-scrubbed <<SH", 1)[1].split("\nSH\n", 1)[0]
-        record = wrapper.index("docker ps -q --no-trunc > /tmp/gh-aw/agent/docker-guard/protected")
-        path = wrapper.index('PATH="/tmp/gh-aw/agent/docker-guard/bin:\\$PATH"')
-        self.assertLess(record, path)
-        self.assertLess(path, wrapper.index('exec "$real"'))
 
 
 class TestWorkerFailureClassification(unittest.TestCase):

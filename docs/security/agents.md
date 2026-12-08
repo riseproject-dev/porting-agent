@@ -8,7 +8,7 @@ permalink: /security/agents/
 # Agent Isolation
 {: .no_toc }
 
-Two agentic workflows run models: the planner and the worker. Each has a different amount of isolation, chosen for what it needs to do. None holds a destination credential; trusted jobs verify their results and carry out their effects.
+The planner and worker run Pi inside the standard AWF sandbox, with web research handled outside it by MCP. None holds a destination credential; trusted jobs verify their results and carry out their effects.
 
 <details open markdown="block">
   <summary>Contents</summary>
@@ -21,38 +21,38 @@ Two agentic workflows run models: the planner and the worker. Each has a differe
 
 | Agent | Sandbox | Network | Tools | Credentials |
 |:------|:--------|:--------|:------|:------------|
-| Planner | None. Operator-approved unsandboxed agent, for research. | Unrestricted | Pi's tools and extensions, with the read-only `github-authenticated` GitHub MCP server and the project graph | Scoped read-only `GITHUB_TOKEN` |
-| Worker | None. Operator-approved unsandboxed agent: the strict sandbox cannot reach the host Docker daemon. | Unrestricted | Pi's tools and extensions, with the read-only `github-authenticated` GitHub MCP server, Docker and QEMU, and the optional `gh-act` | None; see below |
-| Worker review children | The worker's own process, in the foreground | Inherited from the worker | Pi's `read`, `grep`, `find` and `ls` only | None; the provider and the credential-free environment of the worker |
+| Planner | AWF | Direct access restricted to infrastructure and package ecosystems; arbitrary web research through MCP | Pi, research MCP, read-only GitHub MCP and project graph | Provider key in API proxy; GitHub token in MCP server |
+| Worker | AWF | Same policy as planner | Pi, research MCP and read-only GitHub MCP | Same separation; no destination credential |
+| Worker review children | Foreground sessions inside AWF | Inherited | Read, grep, find and ls | Parent's gateway model, not its upstream key |
 
-The reviewers are children of the worker, not a separate agent: the worker launches them as sub-agents of its own process, so they run unsandboxed like it, with read-only tools and no destination credential.
+Both workflows use `sandbox.agent: awf`. Their direct-network allowlist includes `defaults`, Python, Go, Rust, Node, Java, containers, Linux distributions and GitHub. There is no custom firewall patch, wildcard allowance or build daemon. Web access through MCP is not a confidentiality boundary: an agent can send agent-readable data to arbitrary destinations.
 
 ## The MCP servers each agent sees
 
 | Agent | MCP servers |
 |:------|:------------|
-| Planner | `github-authenticated`, `project-graph` and `safeoutputs` |
-| Worker | `github-authenticated` and `safeoutputs` |
+| Planner | `pi-web-access`, `github-authenticated`, `project-graph` and `safeoutputs` |
+| Worker | `pi-web-access`, `github-authenticated` and `safeoutputs` |
+
+The gateway runs `npx -y pi-web-access@0.48.0` as a required MCP server, exposing `web_search`, `fetch_content`, `get_search_content` and `source_check`. It performs HTTP/HTTPS research outside the agent sandbox. `scripts/dependencies/sync.py` checks and updates this MCP package pin and the Pi extension pin in both workflows. Pi installs only `pi-subagents`; the `researcher` and `evidence-auditor` overrides select `mcp:pi-web-access` and the read-only research servers instead of loading a web extension in the agent.
 
 `github-authenticated` is the only GitHub server an agent sees: the pinned `github-mcp-server` with `GITHUB_READ_ONLY`, an allow-list of read tools, and the job's scoped read-only `GITHUB_TOKEN`. Both workflows set `tools.github: false`, so gh-aw's default `github` server is not compiled in, and with it go the gateway's `allow-only` integrity guard, the automatic lockdown step and that server's token fallback chain.
 
 The gateway's integrity guard (DIFC) labels an agent from what it reads, and on a public repository it raises the integrity the agent requires to `approved`. The `safeoutputs` server carries no label, so after one read through a guarded server the gateway would deny the agent its own outputs. No agent therefore runs with any labeling guard. This removes no protection the pipeline relies on: the planner and worker treat everything they read as untrusted whichever server it came through, `github-authenticated` already read without a guard, and trusted gates validate every output after the agent (`plan_gate`, `worker_gate` and the worker's push job). A test (`TestNoIntegrityGuardOnAgents`) keeps the default server and every guard policy out of both locks.
 
-## Worker credential separation
+## Provider credentials
 
-The worker runs unsandboxed, so credentials are removed rather than fenced off.
+AWF holds the selected model key in its managed API proxy and gh-aw configures Pi's `aw-gateway` provider with a placeholder. The real provider key is excluded from the agent environment. The current `google/gemini-4-neon` model uses `GEMINI_API_KEY`; an `anthropic/<model>` configuration uses `ANTHROPIC_API_KEY` after recompilation. There is no in-process credential extension or custom Pi wrapper.
 
-- The Pi extension `extensions/provider-credentials.ts` captures `ANTHROPIC_API_KEY` and `GEMINI_API_KEY`, registers the Anthropic and Google providers, and deletes both variables from `process.env` before any tools are exposed. Pi can authenticate, while bash, Docker, and `gh-act` cannot inherit either key.
-- A custom engine wrapper, `pi-scrubbed`, strips and verifies the absence of GitHub, App, destination, Actions, cloud, and SSH credentials before Pi starts. The `gh-act` wrapper unsets them as well.
-- Trusted MCP servers keep separately scoped read-only tokens, as separate processes.
-- Docker and QEMU, and the optional `gh-act`, receive no repository or destination credential.
-- The Docker daemon the worker reproduces on also runs the MCP gateway and its tool servers. `pi-scrubbed` records the containers running when Pi starts and puts a `docker` shim first on the agent's `PATH` that refuses to kill, stop, remove, pause, restart, rename or update any of them, so a broad cleanup by the agent cannot cut it off from the gateway and leave its Result undeliverable. The worker prompt tells it to name its own containers and stop only those.
+`engine.env.GEMINI_API_BASE_URL` is `https://generativelanguage.googleapis.com/v1beta`. The compiler passes `/v1beta` to the proxy because Pi's Google transport sends `/models/...` paths. The repository declares both organization secret names, but each run supplies only the selected provider key.
+
+MCP authentication and the fresh-runner publication jobs are unchanged. The standard sandbox does not expose host Docker; the worker's existing reproduction contract cannot currently be fulfilled inside it. This and the residual writable-tool-directory risk are recorded in [Known Gaps]({{ '/state-machine/known-gaps/' | relative_url }}).
 
 ## The worker's review children
 
-The worker is set up to run `pi-subagents` children in its own Pi process, in the foreground. A foreground child inherits the registered provider and the credential-free environment of the parent, and anything its `bash` runs is a subprocess of the same process; a background child would be a detached runner without either, so the trusted install step turns background launches, workflow scripts and nested subagents off. The pi-subagents configuration, written by that step, also replaces the 30 minute backstop of a foreground child with 40 minutes.
+The worker is set up to run `pi-subagents` children in its own Pi process, in the foreground. Foreground children inherit the parent's gateway model and sandbox environment. The setup step keeps background launches, workflow scripts and nested subagents disabled. The pi-subagents configuration, written by that step, also replaces the 30 minute backstop of a foreground child with 40 minutes.
 
-Two builtin agents are overridden in Pi's settings (`engine.config`; `tools` is an array of strings, which the pinned `pi-subagents` validator requires and a test checks). The `reviewer` child inherits the parent's model and has only `read`, `grep`, `find` and `ls`; the same step installs the `rg` and `fd` that `grep` and `find` run, from pinned upstream release binaries (ripgrep 14.1.1, fd 10.2.0) checked against pinned SHA-256 values, so it does not depend on the runner image. The `worker` child keeps the parent's model and tools, without `contact_supervisor`, which has nobody to answer in a run with no user.
+Two review-loop agents, in addition to the research agents above, are overridden in Pi's settings (`engine.config`; `tools` is an array of strings, which the pinned `pi-subagents` validator requires and a test checks). The `reviewer` child inherits the parent's model and has only `read`, `grep`, `find` and `ls`; the same step installs the `rg` and `fd` that `grep` and `find` run, from pinned upstream release binaries (ripgrep 14.1.1, fd 10.2.0) checked against pinned SHA-256 values, so it does not depend on the runner image. The `worker` child keeps the parent's model and tools, without `contact_supervisor`, which has nobody to answer in a run with no user.
 
 ## The push of a worker run
 
@@ -72,7 +72,7 @@ What bounds it:
 - The forks' organization holds no secrets that fork CI can read, so a workflow a push adds or changes finds nothing to take. The pipeline does not verify this organization setting; see [Credentials]({{ '/security/credentials/' | relative_url }}#what-the-forks-organization-must-not-hold).
 - The lease on the head the task started from makes a push fail rather than overwrite a branch that moved. Nothing else serializes the push job with the other writers of the fork.
 
-**Why the token is not handed to the agent.** An installation token lasts one hour, while a worker run lasts up to 330 minutes, so a token minted before the agent would expire before most pushes. Minting it inside the agent job instead would put the App private key on the runner where the unsandboxed agent runs, which can read anything on that runner; the key could then mint tokens for every fork of the organization. Minting in a separate job after the agent keeps the key, and every token, off the agent's runner.
+**Why the token is not handed to the agent.** An installation token lasts one hour, while a worker run lasts up to 330 minutes, so a token minted before the agent would expire before most pushes. Minting it inside the agent job would unnecessarily put the App private key on the agent's runner; that key can mint tokens for every fork of the organization. Minting in a separate job after the agent keeps the key, and every token, off the agent's runner.
 
 After the push the same job posts the summary of the review loop on the pushed commit with the push token, once. After a push whose checks passed, of a task that carried review feedback, it mints a second token for that fork with pull-request write access only, and with it answers the addressed feedback and resolves its inline threads (`review_response`). This step is best effort: if it fails, the push still stands. When the task asks for a CI rerun instead of a push, the job mints a token for the verified fork with Actions write access only, and with it reruns the failed jobs on the exact head (`ci_rerun`). None of these tokens reaches the model.
 
@@ -84,4 +84,4 @@ An agent finishes in one of two ways: it uploads `porting-out` with one `upload_
 
 ## Known gaps
 
-The accepted risks of the unsandboxed agents, of the push of a worker run, and that the worker reports its own review loop, are listed under [Accepted risks and open gaps]({{ '/security/' | relative_url }}#accepted-risks-and-open-gaps). The worker's `::stop-commands::` pair covers only its own pre-agent step and post-step, so it protects nothing in the agent step.
+The remaining sandbox gaps, the accepted risk of the push of a worker run, and the self-reported review loop are listed under [Accepted risks and open gaps]({{ '/security/' | relative_url }}#accepted-risks-and-open-gaps). The worker's `::stop-commands::` pair covers only its own pre-agent step and post-step, so it protects nothing in the agent step.

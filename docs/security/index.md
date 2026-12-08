@@ -20,9 +20,9 @@ The porting agent separates trusted authorization and remote effects from model 
 | Component | Runs as | Sandbox | Credentials | Writes |
 |:----------|:--------|:--------|:------------|:-------|
 | Controller | Trusted workflow | n/a | Read-only control App token for its reads; control App tokens, each scoped to one purpose (see [Credentials]({{ '/security/credentials/' | relative_url }})) | `.state/` on `main`, tracking issues, workflow dispatches, among them one planner or worker run per task |
-| Planner | Agentic workflow | None, operator-approved | Scoped read-only `GITHUB_TOKEN`; no App key | One `porting-out` artifact |
-| Worker | Agentic workflow | None, operator-approved | No destination credential; the model provider key is removed before tools run | One `porting-out` artifact, whose commits its run's push job pushes |
-| Worker review children | Foreground sub-agents of the worker process | None, read-only tools | None; they inherit the provider and the credential-free environment | Findings returned to the worker |
+| Planner | Agentic workflow | AWF | Provider key in API proxy; read-only GitHub token in MCP server | One `porting-out` artifact |
+| Worker | Agentic workflow | AWF | Same separation; no destination credential | One `porting-out` artifact, whose commits its run's push job pushes |
+| Worker review children | Foreground sub-agents of the worker process | Inside AWF, read-only tools | Parent's gateway model, not its upstream key | Findings returned to the worker |
 | Worker push job, handoff, and development PR jobs, and the provisioning pass of the controller's reconcile step | Trusted workflows, no model | n/a | Destination tokens for one fork, except an organization-wide token of the controller that only creates a missing fork; each after state checks (the worker push job checks the content of what it pushes after the push). Control App tokens for the tracking-issue comment and the follow-up controller dispatch | The fork and its pull requests, the tracking issue for the package, and one follow-up controller dispatch |
 | Website | Trusted workflow, no model | Jekyll safe mode for previews | Pages and read tokens | The Pages deployment, and one preview comment |
 
@@ -34,7 +34,8 @@ The push of a worker run can put arbitrary content on one fork, and in upstream 
 
 The [Known Gaps]({{ '/state-machine/known-gaps/' | relative_url }}) page records every place where the code does not yet match the lifecycle table, including the accepted risks of the agents:
 
-- [The planner and worker agents run on the runner, outside the sandbox]({{ '/state-machine/known-gaps/' | relative_url }}#the-planner-and-worker-agents-run-on-the-runner-outside-the-sandbox)
+- [Shared runner tool directories still need hardening]({{ '/state-machine/known-gaps/' | relative_url }}#shared-runner-tool-directories-still-need-hardening)
+- [Worker reproduction is unavailable inside standard AWF]({{ '/state-machine/known-gaps/' | relative_url }}#worker-reproduction-is-unavailable-inside-standard-awf)
 - [The review loop's verdict is reported by the run it reviews]({{ '/state-machine/known-gaps/' | relative_url }}#the-review-loops-verdict-is-reported-by-the-run-it-reviews)
 - [Workflow commands in the agent step's output are not suspended]({{ '/state-machine/known-gaps/' | relative_url }}#workflow-commands-in-the-agent-steps-output-are-not-suspended)
 - [A workflow decision holds until the controller configures the workflows again]({{ '/state-machine/known-gaps/' | relative_url }}#a-workflow-decision-holds-until-the-controller-configures-the-workflows-again)

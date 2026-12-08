@@ -215,7 +215,7 @@ class TestWorkflowContract(unittest.TestCase):
         "Resolve the task and fetch the pinned history",
         "Resolve the task and fetch the pinned plan, history and report",
         "Split Pi provider authentication from untrusted tool environment",
-        "Install pinned Pi and create credential-free unsandboxed engine wrapper",
+        "Configure foreground review children",
         "Suspend workflow commands around untrusted agent output",
         "Resume workflow commands after untrusted agent output",
         "Install ripgrep and fd for the agent's grep and find tools",

@@ -39,7 +39,7 @@ A definite failure sends the request to a human at once (`queued.waiting_human` 
 - `rg` (ripgrep 14.1.1) and `fd` (10.2.0), upstream static release binaries checked against pinned SHA-256 values, which the `grep` and `find` tools of the agent and its reviewers run (Pi does not download them offline);
 - a read back of the immutable plan;
 - the history of the contribution and the files it lists (every plan, the report and the patch of every earlier attempt, the logs of the failing CI jobs), fetched and checked by the same pre-agent step: the worker must read them and must not deliver again an approach they record as failed, rejected or abandoned unless it has new evidence (see [Reports and History]({{ '/pipeline/history/' | relative_url }}));
-- direct build and test reproduction in the [reproduction image]({{ '/operations/reproduction-image/' | relative_url }});
+- a direct build and test reproduction contract using the [reproduction image]({{ '/operations/reproduction-image/' | relative_url }}), currently blocked because standard AWF exposes no build daemon;
 - the review loop of its patch;
 - bounded proposal evidence.
 

@@ -63,15 +63,15 @@ def synchronize(root: Path, write: bool = False) -> list[str]:
         )
         if count != 1:
             raise ValueError(f"{path}: expected exactly one explicit Pi version")
-        if name == "planner":
-            for extension in EXTENSIONS:
-                target, count = re.subn(
-                    r"npm:" + re.escape(extension) + r"@[^\s]+",
-                    "npm:" + extension + "@" + versions[extension],
-                    target,
-                )
-                if count != 1:
-                    raise ValueError(f"{path}: expected one {extension} pin")
+        for extension in EXTENSIONS:
+            # Match both npm: extension pins and quoted MCP command arguments.
+            target, count = re.subn(
+                r"(?<![\w-])" + re.escape(extension) + r"@[^\s\"'\],]+",
+                extension + "@" + versions[extension],
+                target,
+            )
+            if count != 1:
+                raise ValueError(f"{path}: expected one {extension} pin")
         if target != source:
             if write:
                 path.write_text(target, encoding="utf-8")

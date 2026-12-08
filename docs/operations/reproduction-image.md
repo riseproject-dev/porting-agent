@@ -14,6 +14,10 @@ permalink: /operations/reproduction-image/
 
 The workflow builds `ghcr.io/riseproject-dev/porting-agent/ubuntu-24.04-riscv` from the exact `linux/riscv64` digest of `ghcr.io/riseproject-dev/riscv-runner/runner/ubuntu-24.04:prod`. It runs every Wednesday at 06:00 UTC, on every push to `main` that changes `image/` or `.github/workflows/image.yml`, and on demand. It publishes the tags `latest` and `ubuntu-24.04-<first 12 hex digits of the base digest>`, and records the base name and digest in the `org.opencontainers.image.base.name` and `org.opencontainers.image.base.digest` labels. Pull requests against `main` that change the same paths build the image without pushing it, and the verification below runs only when the image is pushed. The worker pulls `latest` and resolves it to its exact digest.
 
+## Worker availability
+
+Trusted setup resolves this image and checks its architecture on the host Docker daemon. The worker now runs inside standard AWF, which does not expose that daemon. No replacement build daemon is configured, so worker reproduction is currently blocked; the evidence requirements are unchanged. See [Known Gaps]({{ '/state-machine/known-gaps/' | relative_url }}#worker-reproduction-is-unavailable-inside-standard-awf).
+
 ## Why `riscv64` only
 
 The image is intentionally `riscv64`-only.

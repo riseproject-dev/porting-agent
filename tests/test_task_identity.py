@@ -240,6 +240,8 @@ class TestLateResultMatrix(unittest.TestCase):
                                  text=True, check=True).stdout.split()
         phrases = ("before the task identity " + "carried", "before the identity " + "carried")
         for name in tracked:
+            if not (root / name).is_file():  # Also allow unstaged deletions.
+                continue
             text = (root / name).read_text(encoding="utf-8")
             for phrase in phrases:
                 with self.subTest(file=name, phrase=phrase):

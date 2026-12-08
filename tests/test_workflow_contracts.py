@@ -48,18 +48,17 @@ def run_scripts(value):
 
 
 class TestWorkflowContracts(unittest.TestCase):
-    def test_only_planner_unsandboxed(self):
+    def test_planner_uses_awf_and_read_only_services(self):
         planner = source("planner")
         self.assertFalse(planner["strict"])
-        self.assertFalse(planner["sandbox"]["agent"])
+        self.assertEqual(planner["sandbox"]["agent"], "awf")
         self.assertFalse(planner["safe-outputs"]["threat-detection"])
         self.assertFalse(planner["safe-outputs"]["report-failure-as-issue"])
         self.assertEqual(planner["permissions"]["contents"], "read")
         self.assertNotIn("publish", planner["jobs"])
         self.assertEqual(
             planner["engine"]["extensions"],
-            ["./extensions/provider-credentials.ts", "npm:pi-web-access@0.48.0",
-             "npm:pi-subagents@0.90.0"],
+            ["npm:pi-subagents@0.90.0"],
         )
         github = planner["mcp-servers"]["github-authenticated"]
         self.assertTrue(github["required"])
@@ -204,9 +203,8 @@ class TestWorkflowContracts(unittest.TestCase):
                 self.assertNotIn("Python project porting pipeline", flat)
                 self.assertNotIn("wheel scope", flat)
                 network = source(name)["network"]["allowed"]
-                for ecosystem in ("python", "go", "rust", "node", "java", "containers",
-                                  "linux-distros", "github"):
-                    self.assertIn(ecosystem, network)
+                self.assertEqual(network, ["defaults", "python", "go", "rust", "node",
+                                           "java", "containers", "linux-distros", "github"])
         flat = " ".join(planner.split())
         self.assertIn("That a project has no Python package, wheel or PyPI release is never a "
                       "reason to park.", flat)
@@ -831,25 +829,15 @@ def pi_command_args(run: str) -> list[str]:
 class TestAgentToolPolicy(unittest.TestCase):
     """The planner and worker agents and their tools."""
 
-    def test_the_planner_and_worker_have_a_shell_and_run_unsandboxed(self):
-        sandboxed = set()
+    def test_the_planner_and_worker_have_a_shell_inside_awf(self):
         for name in ("planner", "worker"):
             with self.subTest(workflow=name):
                 policy, run = pi_tool_policy(workflow(f"{name}.lock.yml"))
-                if True:
-                    # The owner's decision: the planner and worker have Pi's
-                    # read, bash, edit and write, and run unsandboxed
-                    # (known-gaps.md).
-                    self.assertIn("*", policy["bash"])
-                    self.assertIn("edit", policy)
-                    self.assertNotIn("--exclude-tools", run)
-                    self.assertNotIn("GH_AW_PI_SUBAGENT_ARGS", json.dumps(source(name)["engine"]))
-                    if "awf --config" in run:
-                        sandboxed.add(name)
-                    else:
-                        self.assertEqual(source(name)["sandbox"]["agent"], False)
-                    continue
-        self.assertEqual(sandboxed, set())
+                self.assertIn("*", policy["bash"])
+                self.assertIn("edit", policy)
+                self.assertNotIn("--exclude-tools", run)
+                self.assertIn("awf --config", run)
+                self.assertEqual(source(name)["sandbox"]["agent"], "awf")
 
     def test_a_list_with_an_exec_or_write_command_is_refused(self):
         # gh-aw's default commands plus one cat.
@@ -874,21 +862,20 @@ class TestPiExtensions(unittest.TestCase):
         for name in ("planner", "worker"):
             with self.subTest(workflow=name):
                 src = source(name)
-                if name != "worker":
-                    self.assertEqual(
-                        src["engine"]["extensions"],
-                        ["./extensions/provider-credentials.ts", "npm:pi-web-access@0.48.0",
-                         "npm:pi-subagents@0.90.0"],
-                    )
-                # Child sessions load no ambient extension, so the web tools
-                # reach the builtin researcher through the child-only default.
+                self.assertEqual(src["engine"]["extensions"], ["npm:pi-subagents@0.90.0"])
                 subagents = json.loads(src["engine"]["config"])["settings"]["subagents"]
-                self.assertEqual(subagents["defaultSubagentOnlyExtensions"],
-                                 ["/tmp/gh-aw/pi-agent-dir/npm/node_modules/pi-web-access"])
-                # Only the worker runs the review loop, so only it overrides
-                # the agents of pi-subagents.
-                self.assertEqual(set(subagents), {"defaultSubagentOnlyExtensions"}
-                                 | ({"agentOverrides"} if name == "worker" else set()))
+                self.assertNotIn("defaultSubagentOnlyExtensions", subagents)
+                for child in ("researcher", "evidence-auditor"):
+                    tools = subagents["agentOverrides"][child]["tools"]
+                    self.assertIn("mcp:pi-web-access", tools)
+                    self.assertIn("mcp:github-authenticated", tools)
+                    self.assertNotIn("web_search", tools)
+                web = src["mcp-servers"]["pi-web-access"]
+                self.assertEqual(web["command"], "npx")
+                self.assertEqual(web["args"], ["-y", "pi-web-access@0.48.0"])
+                self.assertEqual(web["allowed"],
+                                 ["web_search", "fetch_content", "get_search_content", "source_check"])
+                self.assertTrue(web["required"])
                 server = src["mcp-servers"]["github-authenticated"]
                 self.assertEqual(server["container"], "ghcr.io/github/github-mcp-server:v2.1.0")
                 self.assertEqual(server["env"]["GITHUB_READ_ONLY"], "1")
@@ -899,22 +886,29 @@ class TestPiExtensions(unittest.TestCase):
                 self.assertFalse([v for v in src["permissions"].values() if v != "read"])
                 lock = workflow(f"{name}.lock.yml")
                 step_names = [s.get("name", "") for s in lock["jobs"]["agent"]["steps"]]
-                if name == "worker":
-                    # Its wrapper does not exist when gh-aw's own install
-                    # steps run, so the wrapper step installs them.
-                    self.assertNotIn("extensions", src["engine"])
-                    install = next(s for s in lock["jobs"]["agent"]["steps"]
-                                   if s.get("name", "").startswith("Install pinned Pi"))["run"]
-                    for extension in ("./extensions/provider-credentials.ts",
-                                      "npm:pi-web-access@0.48.0",
-                                      "npm:pi-subagents@0.90.0"):
-                        self.assertIn(extension, install)
-                    self.assertIn("PI_CODING_AGENT_DIR=/tmp/gh-aw/pi-agent-dir", install)
-                else:
-                    for extension in ("./extensions/provider-credentials.ts",
-                                      "npm:pi-web-access@0.48.0",
-                                      "npm:pi-subagents@0.90.0"):
-                        self.assertIn(f"Install Pi extension {extension}", step_names)
+                self.assertIn("Install Pi extension npm:pi-subagents@0.90.0", step_names)
+                self.assertNotIn("Install Pi extension npm:pi-web-access@0.48.0", step_names)
+                config = next(s["run"] for s in lock["jobs"]["agent"]["steps"]
+                              if "start_mcp_gateway.cjs" in s.get("run", ""))
+                self.assertIn('"pi-web-access"', config)
+                self.assertIn('"node:lts-alpine"', config)
+
+    def test_managed_provider_configuration(self):
+        for name in ("planner", "worker"):
+            src = source(name)
+            self.assertEqual(src["engine"]["env"]["GEMINI_API_BASE_URL"],
+                             "https://generativelanguage.googleapis.com/v1beta")
+            self.assertNotIn("command", src["engine"])
+            self.assertNotIn("features", src)
+            steps = workflow(f"{name}.lock.yml")["jobs"]["agent"]["steps"]
+            execute = next(s for s in steps if s.get("name") == "Execute Pi CLI")
+            self.assertEqual(execute["env"]["GEMINI_API_KEY"], "${{ secrets.GEMINI_API_KEY }}")
+            for needle in ("aw-gateway/", "pi_models_json.cjs", "--gemini-api-base-path /v1beta",
+                           "--exclude-env GEMINI_API_KEY", "--exclude-env ANTHROPIC_API_KEY"):
+                self.assertIn(needle, execute["run"])
+            for forbidden in ("--enable-dind", "start_build_docker", "awf_http_passthrough",
+                              "pi-scrubbed", "docker-guard", "provider-credentials"):
+                self.assertNotIn(forbidden, str(steps))
 
     def test_the_prompt_states_the_review_loop_itself(self):
         """The loop is written in the worker's own prompt: nothing reads the
@@ -947,13 +941,13 @@ class TestPiExtensions(unittest.TestCase):
         self.assertEqual(overrides["reviewer"], {"tools": ["read", "grep", "find", "ls"]})
         self.assertEqual(overrides["worker"],
                          {"tools": ["read", "grep", "find", "ls", "bash", "edit", "write"]})
-        self.assertEqual(set(overrides), {"reviewer", "worker"})
+        self.assertEqual(set(overrides), {"reviewer", "worker", "researcher", "evidence-auditor"})
         lock = workflow("worker.lock.yml")["jobs"]["agent"]
         # The Docker of the ubuntu-24.04 image (28.0.4) lacks `image inspect --platform`,
         # which "Resolve anonymous reproduction image" needs (run 45574718773).
         self.assertEqual(lock["runs-on"], "ubuntu-latest")
         steps = {s.get("name"): s for s in lock["steps"]}
-        install = steps["Install pinned Pi and create credential-free unsandboxed engine wrapper"]["run"]
+        install = steps["Configure foreground review children"]["run"]
         # Children run in the foreground with the 30 minute backstop
         # replaced, and the worker reads no prompt template of the package.
         self.assertNotIn("review-loop.md", install)
@@ -970,12 +964,12 @@ class TestPiExtensions(unittest.TestCase):
         self.assertLess(names.index("Install ripgrep and fd for the agent's grep and find tools"),
                         names.index("Suspend workflow commands around untrusted agent output"))
 
-    def test_the_extensions_install_where_the_child_default_points(self):
+    def test_subagents_install_in_the_agent_directory(self):
         # `pi install npm:<name>` puts a package at <agent dir>/npm/node_modules/<name>
         # (Pi 1.7.0, dist/core/package-manager.js).
         lock = workflow("planner.lock.yml")
         step = next(s for s in lock["jobs"]["agent"]["steps"]
-                    if s.get("name") == "Install Pi extension npm:pi-web-access@0.48.0")
+                    if s.get("name") == "Install Pi extension npm:pi-subagents@0.90.0")
         self.assertEqual(step["env"]["PI_CODING_AGENT_DIR"], "/tmp/gh-aw/pi-agent-dir")
 
     def test_enabled_tools_follows_pi(self):
