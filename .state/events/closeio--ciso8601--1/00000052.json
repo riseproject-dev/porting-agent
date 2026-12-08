@@ -1,0 +1,38 @@
+{
+  "at": "2026-12-08T23:53:50.605229+00:00",
+  "cause": {
+    "id": "run-completed",
+    "type": "tick"
+  },
+  "contribution_id": "closeio--ciso8601/1",
+  "details": {
+    "charged": [
+      "failed_tasks"
+    ],
+    "exhausted": [
+      "failed_tasks"
+    ],
+    "from_state": "upstream_review.agent_running",
+    "result": "missing",
+    "run_conclusion": "failure",
+    "run_state": "completed",
+    "to_state": "upstream_review.waiting_human",
+    "verb": "exhaust_failed_tasks",
+    "work": "closeio--ciso8601/1@g0.r9:upstream_revision",
+    "worker_run": "48189315843"
+  },
+  "from": {
+    "activity": "agent_running"
+  },
+  "kind": "exhaust_failed_tasks",
+  "revision_bumped": false,
+  "run": {
+    "attempt": 1,
+    "id": 48190899285
+  },
+  "schema_version": 1,
+  "sequence": 52,
+  "to": {
+    "activity": "waiting_human"
+  }
+}
