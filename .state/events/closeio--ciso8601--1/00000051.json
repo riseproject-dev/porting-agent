@@ -1,0 +1,36 @@
+{
+  "at": "2026-12-08T23:42:17.390565+00:00",
+  "cause": {
+    "id": "run-completed",
+    "type": "tick"
+  },
+  "contribution_id": "closeio--ciso8601/1",
+  "details": {
+    "charged": [
+      "failed_tasks",
+      "task_total"
+    ],
+    "from_state": "upstream_review.agent_running",
+    "result": "missing",
+    "run_conclusion": "failure",
+    "run_state": "completed",
+    "to_state": "upstream_review.agent_running",
+    "verb": "allocate_task_retry",
+    "work": "closeio--ciso8601/1@g0.r8:upstream_revision",
+    "worker_run": "48187581075"
+  },
+  "from": {
+    "revision": 8
+  },
+  "kind": "allocate_task_retry",
+  "revision_bumped": true,
+  "run": {
+    "attempt": 1,
+    "id": 48189093419
+  },
+  "schema_version": 1,
+  "sequence": 51,
+  "to": {
+    "revision": 9
+  }
+}
