@@ -1,0 +1,26 @@
+{
+  "at": "2026-12-08T22:20:05.670042+00:00",
+  "cause": {
+    "id": "reminder-4",
+    "type": "tick"
+  },
+  "contribution_id": "baseplate-admin--resvg-py/583",
+  "details": {
+    "from_state": "development.waiting_human",
+    "pending_human_action": "ci_interrupted",
+    "previous_reminder_at": null,
+    "requested_at": "2026-12-03T22:17:25.794052+00:00",
+    "to_state": "development.waiting_human",
+    "verb": "record_reminder"
+  },
+  "from": {},
+  "kind": "record_reminder",
+  "revision_bumped": false,
+  "run": {
+    "attempt": 1,
+    "id": 48175086245
+  },
+  "schema_version": 1,
+  "sequence": 34,
+  "to": {}
+}
