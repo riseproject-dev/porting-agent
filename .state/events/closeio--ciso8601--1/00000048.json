@@ -1,0 +1,30 @@
+{
+  "at": "2026-12-08T23:21:29.505206+00:00",
+  "cause": {
+    "id": "review-20633992-198-7534471885",
+    "type": "observation"
+  },
+  "contribution_id": "closeio--ciso8601/1",
+  "details": {
+    "evidence_id": "review-20633992-198-7534471885",
+    "from_state": "upstream_review.waiting_ci",
+    "to_state": "upstream_review.fix_needed",
+    "verb": "record_actionable_review"
+  },
+  "from": {
+    "activity": "waiting_ci",
+    "revision": 6
+  },
+  "kind": "record_actionable_review",
+  "revision_bumped": true,
+  "run": {
+    "attempt": 1,
+    "id": 48185746065
+  },
+  "schema_version": 1,
+  "sequence": 48,
+  "to": {
+    "activity": "fix_needed",
+    "revision": 7
+  }
+}
