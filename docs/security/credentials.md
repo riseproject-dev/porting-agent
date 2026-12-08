@@ -26,7 +26,7 @@ Two GitHub Apps carry all write authority:
 | Control, `riseproject-dev` | All repositories of its owner; every token is scoped to this repository | Committing state, projecting it onto tracking issues, acknowledging commands, posting plan comments and the submission package, and launching workflows, the planner and worker runs among them. |
 | Destination, `riseproject-upstreaming` | All repositories of the forks' organization; every token except the creation token is scoped to one fork | Creating and writing forks, development pull requests, the upstream branch, and CI starts and reruns. |
 
-Their private keys and `ANTHROPIC_API_KEY` are organization secrets selected for this repository, and the App ids are organization variables. The repository has no secrets of its own, and no `GH_AW_*` secret may exist; the [repository audit]({{ '/operations/setup/' | relative_url }}#declared-settings-and-the-audit) fails on one. Workflows default to read-only permissions.
+Their private keys, `ANTHROPIC_API_KEY` and `GEMINI_API_KEY` are organization secrets selected for this repository, and the App ids are organization variables. The repository has no secrets of its own, and no `GH_AW_*` secret may exist; the [repository audit]({{ '/operations/setup/' | relative_url }}#declared-settings-and-the-audit) fails on one. Workflows default to read-only permissions.
 
 ## Tokens by workflow
 

@@ -58,7 +58,8 @@ class TestWorkflowContracts(unittest.TestCase):
         self.assertNotIn("publish", planner["jobs"])
         self.assertEqual(
             planner["engine"]["extensions"],
-            ["npm:pi-web-access@0.48.0", "npm:pi-subagents@0.90.0"],
+            ["./extensions/provider-credentials.ts", "npm:pi-web-access@0.48.0",
+             "npm:pi-subagents@0.90.0"],
         )
         github = planner["mcp-servers"]["github-authenticated"]
         self.assertTrue(github["required"])
@@ -506,8 +507,7 @@ class TestWorkflowContracts(unittest.TestCase):
                     self.assertIn(path.name, ("worker.md", "planner.md"))
                     self.assertRegex(
                         direct.group(1).strip(),
-                        r'^python3 (scripts/pi_provider_credential\.py "\$RUNNER_TEMP/gh-aw/actions"'
-                        r'|task_file\.py resolve --out /tmp/gh-aw/agent/task\.json)',
+                        r'^python3 task_file\.py resolve --out /tmp/gh-aw/agent/task\.json',
                     )
 
     def test_controller_follows_up_after_a_state_commit(self):
@@ -868,15 +868,18 @@ class TestAgentToolPolicy(unittest.TestCase):
 
 
 class TestPiExtensions(unittest.TestCase):
-    """The agents that run Pi with its two extensions."""
+    """The agents that run Pi with the reviewed extensions."""
 
-    def test_every_agent_has_the_github_server_and_both_extensions(self):
+    def test_every_agent_has_the_github_server_and_extensions(self):
         for name in ("planner", "worker"):
             with self.subTest(workflow=name):
                 src = source(name)
                 if name != "worker":
-                    self.assertEqual(src["engine"]["extensions"],
-                                     ["npm:pi-web-access@0.48.0", "npm:pi-subagents@0.90.0"])
+                    self.assertEqual(
+                        src["engine"]["extensions"],
+                        ["./extensions/provider-credentials.ts", "npm:pi-web-access@0.48.0",
+                         "npm:pi-subagents@0.90.0"],
+                    )
                 # Child sessions load no ambient extension, so the web tools
                 # reach the builtin researcher through the child-only default.
                 subagents = json.loads(src["engine"]["config"])["settings"]["subagents"]
@@ -902,11 +905,15 @@ class TestPiExtensions(unittest.TestCase):
                     self.assertNotIn("extensions", src["engine"])
                     install = next(s for s in lock["jobs"]["agent"]["steps"]
                                    if s.get("name", "").startswith("Install pinned Pi"))["run"]
-                    for extension in ("npm:pi-web-access@0.48.0", "npm:pi-subagents@0.90.0"):
+                    for extension in ("./extensions/provider-credentials.ts",
+                                      "npm:pi-web-access@0.48.0",
+                                      "npm:pi-subagents@0.90.0"):
                         self.assertIn(extension, install)
                     self.assertIn("PI_CODING_AGENT_DIR=/tmp/gh-aw/pi-agent-dir", install)
                 else:
-                    for extension in ("npm:pi-web-access@0.48.0", "npm:pi-subagents@0.90.0"):
+                    for extension in ("./extensions/provider-credentials.ts",
+                                      "npm:pi-web-access@0.48.0",
+                                      "npm:pi-subagents@0.90.0"):
                         self.assertIn(f"Install Pi extension {extension}", step_names)
 
     def test_the_prompt_states_the_review_loop_itself(self):

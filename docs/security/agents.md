@@ -42,7 +42,7 @@ The gateway's integrity guard (DIFC) labels an agent from what it reads, and on 
 
 The worker runs unsandboxed, so credentials are removed rather than fenced off.
 
-- A hash-pinned gh-aw Pi provider patch (`scripts/pi_provider_credential.py`) captures `ANTHROPIC_API_KEY` into the registered provider configuration and deletes it from `process.env` before any tools are exposed. Pi can authenticate, while bash, Docker, and `gh-act` cannot inherit the key.
+- The Pi extension `extensions/provider-credentials.ts` captures `ANTHROPIC_API_KEY` and `GEMINI_API_KEY`, registers the Anthropic and Google providers, and deletes both variables from `process.env` before any tools are exposed. Pi can authenticate, while bash, Docker, and `gh-act` cannot inherit either key.
 - A custom engine wrapper, `pi-scrubbed`, strips and verifies the absence of GitHub, App, destination, Actions, cloud, and SSH credentials before Pi starts. The `gh-act` wrapper unsets them as well.
 - Trusted MCP servers keep separately scoped read-only tokens, as separate processes.
 - Docker and QEMU, and the optional `gh-act`, receive no repository or destination credential.

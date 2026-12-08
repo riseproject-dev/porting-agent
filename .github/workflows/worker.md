@@ -51,7 +51,7 @@ engine:
   # `subagent` tool at all (`tests/test_pi_subagents_config.py` checks every
   # override against the package's own rules).
   config: '{"settings":{"subagents":{"defaultSubagentOnlyExtensions":["/tmp/gh-aw/pi-agent-dir/npm/node_modules/pi-web-access"],"agentOverrides":{"reviewer":{"tools":["read","grep","find","ls"]},"worker":{"tools":["read","grep","find","ls","bash","edit","write"]}}}}}'
-model: anthropic/claude-opus-5-5
+model: google/gemini-4-neon
 concurrency:
   # One group per run: runs of this workflow are not serialized, so planner
   # and worker runs execute in parallel, limited by the runners and by the
@@ -171,7 +171,8 @@ pre-agent-steps:
         install -m 0755 "$download/linux-amd64" "$extension/gh-act.real" || return 1
         cat > "$extension/gh-act" <<'SH'
       #!/bin/sh
-      unset GITHUB_TOKEN GH_TOKEN ANTHROPIC_API_KEY RISEPROJECT_APP_PRIVATE_KEY \
+      unset GITHUB_TOKEN GH_TOKEN ANTHROPIC_API_KEY GEMINI_API_KEY \
+        RISEPROJECT_APP_PRIVATE_KEY \
         RISEPROJECT_UPSTREAMING_APP_PRIVATE_KEY UPSTREAMING_FORK_TOKEN \
         ACTIONS_RUNTIME_TOKEN ACTIONS_ID_TOKEN_REQUEST_TOKEN AWS_ACCESS_KEY_ID \
         AWS_SECRET_ACCESS_KEY SSH_AUTH_SOCK
@@ -186,8 +187,6 @@ pre-agent-steps:
         printf unavailable > "$status"
         echo "::warning::pinned gh-act is unavailable; the worker reproduces directly in the image"
       fi
-  - name: Split Pi provider authentication from untrusted tool environment
-    run: python3 scripts/pi_provider_credential.py "$RUNNER_TEMP/gh-aw/actions"
   - name: Install pinned Pi and create credential-free unsandboxed engine wrapper
     run: |
       set -euo pipefail
@@ -258,7 +257,7 @@ pre-agent-steps:
       exec "\$real" "\$@"
       SH
       chmod 0755 /tmp/gh-aw/agent/docker-guard/bin/docker
-      for extension in npm:pi-web-access@0.48.0 npm:pi-subagents@0.90.0; do
+      for extension in ./extensions/provider-credentials.ts npm:pi-web-access@0.48.0 npm:pi-subagents@0.90.0; do
         PI_CODING_AGENT_DIR=/tmp/gh-aw/pi-agent-dir PI_OFFLINE=1 NPM_CONFIG_IGNORE_SCRIPTS=true \
           "$real" install "$extension"
       done
