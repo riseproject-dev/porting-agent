@@ -59,17 +59,19 @@ class TestRepositorySettingsAudit(unittest.TestCase):
             "repos/o/r/environments": [{"environments": [{"name": "state"}]}, {"environments": []}],
             "repos/o/r/actions/secrets": [{"secrets": []}],
             "repos/o/r/actions/organization-secrets": [
-                {"secrets": [{"name": "ANTHROPIC_API_KEY"}]},
+                {"secrets": [{"name": "ANTHROPIC_API_KEY"}, {"name": "GEMINI_API_KEY"}]},
                 {"secrets": [{"name": "GH_AW_GITHUB_TOKEN"}]}],
             "repos/o/r/environments/state/secrets": [{"secrets": []}],
         }
         settings = audit_repository_settings.live_settings("o/r", pages.__getitem__)
         self.assertEqual(settings["selectedOrganizationSecrets"],
-                         ["ANTHROPIC_API_KEY", "GH_AW_GITHUB_TOKEN"])
+                         ["ANTHROPIC_API_KEY", "GEMINI_API_KEY", "GH_AW_GITHUB_TOKEN"])
         self.assertEqual(settings["environments"], {"state": {"secrets": []}})
         [issue] = audit_repository_settings.forbidden_secrets(settings)
         self.assertIn("GH_AW_GITHUB_TOKEN", issue)
-        pages["repos/o/r/actions/organization-secrets"] = [{"secrets": [{"name": "ANTHROPIC_API_KEY"}]}]
+        pages["repos/o/r/actions/organization-secrets"] = [{"secrets": [
+            {"name": "ANTHROPIC_API_KEY"}, {"name": "GEMINI_API_KEY"}
+        ]}]
         self.assertEqual(audit_repository_settings.forbidden_secrets(
             audit_repository_settings.live_settings("o/r", pages.__getitem__)), [])
 
@@ -87,7 +89,8 @@ class TestRepositorySettingsAudit(unittest.TestCase):
             "repos/o/r/environments": [{"environments": []}],
             "repos/o/r/actions/secrets": [{"secrets": []}],
             "repos/o/r/actions/organization-secrets": [
-                {"secrets": [{"name": "ANTHROPIC_API_KEY"}]}, {"message": "Not Found"}],
+                {"secrets": [{"name": "ANTHROPIC_API_KEY"}, {"name": "GEMINI_API_KEY"}]},
+                {"message": "Not Found"}],
         }
         with self.assertRaisesRegex(audit_repository_settings.LiveAuditError,
                                     "organization-secrets: a page has no 'secrets' list"):
@@ -135,7 +138,6 @@ class TestImportIsolation(unittest.TestCase):
             "scripts/audit_repository_settings.py",
             "scripts/dependencies/sync.py",
             "scripts/normalize_gh_aw_locks.py",
-            "scripts/pi_provider_credential.py",
         ):
             path = ROOT / relative
             spec = importlib.util.spec_from_file_location(path.stem, path)

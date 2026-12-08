@@ -40,7 +40,7 @@ The reviewed repository settings are declared in `.github/repository-settings.js
 | Environment `state` | Deployments from `main`. Used by the controller's reconcile job. |
 | Environment `publish` | Deployments from `main`, with a required reviewer. Declared as a bootstrap resource; no workflow currently uses it. |
 | Environment `github-pages` | Deployments from `main`. Used by the website deploy job. |
-| Organization secrets | `ANTHROPIC_API_KEY` and the private keys of the two Apps, selected for this repository. |
+| Organization secrets | `ANTHROPIC_API_KEY`, `GEMINI_API_KEY` and the private keys of the two Apps, selected for this repository. |
 | Organization variables | The control App's id and client id, and the destination App's client id. |
 | Repository secrets and variables | None. |
 | Forks' organization, `riseproject-upstreaming` | No organization or repository Actions secrets, no variables that hold secret values, and no other credential that a fork's CI can read. A worker run pushes commits before they are checked, and those commits may change a fork's workflows, so anything fork CI can read is within reach of a prompt-injected worker. Neither the audit nor the pipeline verifies this setting; an operator checks it whenever the organization's settings change. See [Credentials]({{ '/security/credentials/' | relative_url }}#what-the-forks-organization-must-not-hold). |

@@ -28,7 +28,7 @@ if [ "${PORTING_DISPOSABLE_HOST:-}" != 1 ]; then
     echo "refusing: not an approved disposable host (see plan section 13.2)" >&2
     exit 2
 fi
-if env | grep -qE '^(GITHUB_TOKEN|GH_TOKEN|SSH_AUTH_SOCK|AWS_ACCESS_KEY_ID|AWS_SECRET_ACCESS_KEY|ANTHROPIC_API_KEY|RISEPROJECT_[A-Z_]*|UPSTREAMING_FORK_TOKEN|GH_AW_[A-Z_]*TOKEN)='; then
+if env | grep -qE '^(GITHUB_TOKEN|GH_TOKEN|SSH_AUTH_SOCK|AWS_ACCESS_KEY_ID|AWS_SECRET_ACCESS_KEY|ANTHROPIC_API_KEY|GEMINI_API_KEY|RISEPROJECT_[A-Z_]*|UPSTREAMING_FORK_TOKEN|GH_AW_[A-Z_]*TOKEN)='; then
     echo "refusing: a credential variable is set in the launching environment" >&2
     exit 2
 fi

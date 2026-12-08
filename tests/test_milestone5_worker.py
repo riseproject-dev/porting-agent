@@ -180,6 +180,7 @@ class TestImageContract(unittest.TestCase):
             "RISEPROJECT_APP_PRIVATE_KEY",
             "RISEPROJECT_UPSTREAMING_APP_PRIVATE_KEY",
             "ANTHROPIC_API_KEY",
+            "GEMINI_API_KEY",
         ):
             self.assertIn(credential, entrypoint)
         self.assertIn("PORTING_DISPOSABLE_HOST", launcher)

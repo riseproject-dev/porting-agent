@@ -35,13 +35,14 @@ engine:
   id: pi
   version: "1.7.0"
   extensions:
+    - ./extensions/provider-credentials.ts
     - npm:pi-web-access@0.48.0
     - npm:pi-subagents@0.90.0
   # A foreground sub-agent loads no ambient extension, so the web tools of
   # pi-subagents' builtin `researcher` and `evidence-auditor` come from this
   # child-only default (the extensions are installed in the agent directory).
   config: '{"settings":{"subagents":{"defaultSubagentOnlyExtensions":["/tmp/gh-aw/pi-agent-dir/npm/node_modules/pi-web-access"]}}}'
-model: anthropic/claude-fable-5-2
+model: google/gemini-4-neon
 concurrency:
   # One group per run: runs of this workflow are not serialized, so planner
   # and worker runs execute in parallel, limited by the runners and by the
