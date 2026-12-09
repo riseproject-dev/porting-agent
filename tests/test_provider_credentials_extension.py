@@ -28,6 +28,7 @@ class TestProviderCredentialsExtension(unittest.TestCase):
             )
             .replace("export default function", "function")
             .replace(": ExtensionAPI", "")
+            .replace(": any", "")
             .replace(": void", "")
         )
         self.assertNotIn("import type", executable)
@@ -43,6 +44,7 @@ registerProviderCredentials({
   registerProvider(name, config) {
     registered.push({ name, apiKey: config.apiKey, api: config.api });
   },
+  on() {},
 });
 console.log(JSON.stringify({
   registered,
@@ -80,6 +82,43 @@ console.log(JSON.stringify({
         )
         self.assertFalse(contract["environmentHasAnthropicKey"])
         self.assertFalse(contract["environmentHasGeminiKey"])
+
+    def test_answered_session_exit_code_is_kept_at_success(self):
+        source = EXTENSION.read_text()
+        executable = (
+            source.replace(
+                'import type { ExtensionAPI } from "@earendil-works/pi-coding-agent";\n', ""
+            )
+            .replace("export default function", "function")
+            .replace(": ExtensionAPI", "")
+            .replace(": any", "")
+            .replace(": void", "")
+        )
+        cases = {
+            "answered": ('{role:"assistant",stopReason:"stop"}', 0),
+            "failed_last": ('{role:"assistant",stopReason:"error"}', 1),
+            "none": (None, 1),
+        }
+        for name, (message, expected) in cases.items():
+            with self.subTest(case=name), tempfile.TemporaryDirectory() as temporary:
+                harness = Path(temporary) / "exit.cjs"
+                emit = (
+                    f"handlers.message_end({{message:{message}}});" if message else ""
+                )
+                harness.write_text(
+                    executable
+                    + """
+const handlers = {};
+registerProviderCredentials({
+  registerProvider() {},
+  on(name, handler) { handlers[name] = handler; },
+});
+"""
+                    + emit
+                    + "\nprocess.exitCode = 1;\n"
+                )
+                result = subprocess.run(["node", str(harness)], capture_output=True)
+                self.assertEqual(result.returncode, expected)
 
     def test_missing_credentials_are_deleted_without_empty_provider_registration(self):
         source = EXTENSION.read_text()
