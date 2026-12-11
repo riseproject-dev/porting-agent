@@ -1,0 +1,26 @@
+{
+  "at": "2026-12-11T23:56:56.378149+00:00",
+  "cause": {
+    "id": "reminder-9",
+    "type": "tick"
+  },
+  "contribution_id": "closeio--ciso8601/1",
+  "details": {
+    "from_state": "upstream_review.waiting_human",
+    "pending_human_action": "task_failed",
+    "previous_reminder_at": null,
+    "requested_at": "2026-12-08T23:53:50.605229+00:00",
+    "to_state": "upstream_review.waiting_human",
+    "verb": "record_reminder"
+  },
+  "from": {},
+  "kind": "record_reminder",
+  "revision_bumped": false,
+  "run": {
+    "attempt": 1,
+    "id": 48901893444
+  },
+  "schema_version": 1,
+  "sequence": 53,
+  "to": {}
+}
