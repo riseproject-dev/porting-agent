@@ -1,0 +1,26 @@
+{
+  "at": "2026-12-11T00:37:25.417292+00:00",
+  "cause": {
+    "id": "reminder-1",
+    "type": "tick"
+  },
+  "contribution_id": "aio-libs--aiokafka/27",
+  "details": {
+    "from_state": "development.waiting_human",
+    "pending_human_action": "answer_question",
+    "previous_reminder_at": "2026-12-08T00:32:43.708937+00:00",
+    "requested_at": "2026-12-03T00:07:11.104590+00:00",
+    "to_state": "development.waiting_human",
+    "verb": "record_reminder"
+  },
+  "from": {},
+  "kind": "record_reminder",
+  "revision_bumped": false,
+  "run": {
+    "attempt": 1,
+    "id": 48683065218
+  },
+  "schema_version": 1,
+  "sequence": 10,
+  "to": {}
+}
