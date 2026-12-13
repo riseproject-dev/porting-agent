@@ -20,9 +20,16 @@
     },
     "spent_estimate_usd_cents": 0
   },
+  "clean_head_ci_dispatch": {
+    "dispatched": false,
+    "head_sha": "3bf446fc9abc4a7814e180d552eeac10567a8070",
+    "reason": "not_needed: the clean head has the tree of the candidate head",
+    "run_id": null,
+    "workflow": null
+  },
   "clean_head_ci_evidence_id": null,
-  "clean_head_ci_since": null,
-  "clean_head_sha": null,
+  "clean_head_ci_since": "2026-12-13T11:11:21.510740+00:00",
+  "clean_head_sha": "3bf446fc9abc4a7814e180d552eeac10567a8070",
   "contribution_id": "linka-cloud--d2vm/7",
   "created_at": "2026-11-30T17:47:41.816922+00:00",
   "debug_commits": [],
@@ -135,7 +142,7 @@
     "number": 7,
     "url": "https://github.com/riseproject-dev/porting-agent/issues/7"
   },
-  "updated_at": "2026-12-13T11:09:43.833756+00:00",
+  "updated_at": "2026-12-13T11:11:21.510740+00:00",
   "upstream": {
     "base_ref": "main",
     "base_sha": "7184ff1d93728355fd8c12d75e11ac4b1ef2c6f0",

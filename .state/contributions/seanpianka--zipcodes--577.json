@@ -21,8 +21,15 @@
     "spent_estimate_usd_cents": 0
   },
   "ci_rerun": null,
-  "clean_head_ci_since": null,
-  "clean_head_sha": null,
+  "clean_head_ci_dispatch": {
+    "dispatched": false,
+    "head_sha": "e74cda52905f9f6046074be105c7b7a9c3bdf015",
+    "reason": "unsupported: the required workflow cannot be dispatched",
+    "run_id": null,
+    "workflow": ".github/workflows/riscv64-validation.yml"
+  },
+  "clean_head_ci_since": "2026-12-13T11:11:21.510740+00:00",
+  "clean_head_sha": "e74cda52905f9f6046074be105c7b7a9c3bdf015",
   "contribution_id": "seanpianka--zipcodes/577",
   "created_at": "2026-11-30T20:03:14.836092+00:00",
   "debug_commits": [],
@@ -117,7 +124,7 @@
     "number": 577,
     "url": "https://github.com/riseproject-dev/porting-agent/issues/577"
   },
-  "updated_at": "2026-12-13T11:09:43.833756+00:00",
+  "updated_at": "2026-12-13T11:11:21.510740+00:00",
   "upstream": {
     "base_ref": "master",
     "base_sha": "6a1a2a8d4438c71fcb43b4bbc35e1dcb814a2719",
