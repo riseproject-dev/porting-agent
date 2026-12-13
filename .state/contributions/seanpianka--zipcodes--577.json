@@ -1,6 +1,6 @@
 {
   "active_task": null,
-  "activity": "preparing",
+  "activity": "waiting_upstream_pr",
   "admission_class": "configuration_integration",
   "admission_override": null,
   "budget": {
@@ -60,9 +60,10 @@
     "revision": 16
   },
   "handoff_request": {
-    "command_id": "observation-ci-1478402018-46697591302-1",
-    "head": "39598ae2a3097d4dcbca1e3016b8007273c64a5c",
-    "revision": 16
+    "command_id": "package-comment-7671794186",
+    "comment_url": "https://github.com/riseproject-dev/porting-agent/issues/577#issuecomment-7671794186",
+    "head": "e74cda52905f9f6046074be105c7b7a9c3bdf015",
+    "revision": 26
   },
   "last_ci_evidence_id": "ci-1478402018-46697591302-1",
   "merge": null,
@@ -78,7 +79,13 @@
   "paused_by": null,
   "paused_reason": null,
   "pending_feedback_evidence_ids": [],
-  "pending_human_action": null,
+  "pending_human_action": {
+    "counter": null,
+    "escalated_at": null,
+    "kind": "open_upstream_pr",
+    "reminded_at": null,
+    "requested_at": "2026-12-13T12:00:13.669382+00:00"
+  },
   "phase": "handoff",
   "plan_evidence_id": "plan-seanpianka--zipcodes--577-r12",
   "prerequisite_ids": [],
@@ -125,7 +132,7 @@
     "number": 577,
     "url": "https://github.com/riseproject-dev/porting-agent/issues/577"
   },
-  "updated_at": "2026-12-13T11:58:28.402280+00:00",
+  "updated_at": "2026-12-13T12:00:13.669382+00:00",
   "upstream": {
     "base_ref": "master",
     "base_sha": "6a1a2a8d4438c71fcb43b4bbc35e1dcb814a2719",

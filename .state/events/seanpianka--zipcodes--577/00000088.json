@@ -1,0 +1,30 @@
+{
+  "at": "2026-12-13T12:00:13.669382+00:00",
+  "cause": {
+    "id": "package-comment-7671794186",
+    "type": "tick"
+  },
+  "contribution_id": "seanpianka--zipcodes/577",
+  "details": {
+    "existing": false,
+    "from_state": "handoff.preparing",
+    "head": "e74cda52905f9f6046074be105c7b7a9c3bdf015",
+    "package_url": "https://github.com/riseproject-dev/porting-agent/issues/577#issuecomment-7671794186",
+    "to_state": "handoff.waiting_upstream_pr",
+    "verb": "confirm_submission_package"
+  },
+  "from": {
+    "activity": "preparing"
+  },
+  "kind": "confirm_submission_package",
+  "revision_bumped": false,
+  "run": {
+    "attempt": 1,
+    "id": 49106632072
+  },
+  "schema_version": 1,
+  "sequence": 88,
+  "to": {
+    "activity": "waiting_upstream_pr"
+  }
+}

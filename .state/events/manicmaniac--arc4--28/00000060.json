@@ -1,0 +1,42 @@
+{
+  "at": "2026-12-13T12:00:13.669382+00:00",
+  "cause": {
+    "id": "ci-1481983731-49102030037-2",
+    "type": "observation"
+  },
+  "contribution_id": "manicmaniac--arc4/28",
+  "details": {
+    "charged": [
+      "test_reruns"
+    ],
+    "evidence_id": "ci-1481983731-49102030037-2",
+    "from_state": "handoff.preparing",
+    "head": "802ec79ca43c22e413b68b6bf6a9aea27f5f6970",
+    "interrupted_jobs": [
+      "build-wheels (macos-14, 3.14)",
+      "build-wheels (macos-14, 3.13)",
+      "build-wheels (macos-14, 3.15)",
+      "build-wheels (macos-14, 3.12)",
+      "build-wheels (macos-14, pypy-3.11)",
+      "build-wheels (macos-14, 3.11)"
+    ],
+    "runs": [
+      {
+        "from_attempt": 2,
+        "run_id": 49102030037
+      }
+    ],
+    "to_state": "handoff.preparing",
+    "verb": "rerun_interrupted_ci"
+  },
+  "from": {},
+  "kind": "rerun_interrupted_ci",
+  "revision_bumped": false,
+  "run": {
+    "attempt": 1,
+    "id": 49106632072
+  },
+  "schema_version": 1,
+  "sequence": 60,
+  "to": {}
+}
