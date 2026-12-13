@@ -1,0 +1,26 @@
+{
+  "at": "2026-12-13T11:56:59.660631+00:00",
+  "cause": {
+    "id": "upstream-branch-e74cda52905f9f6046074be105c7b7a9c3bdf015",
+    "type": "tick"
+  },
+  "contribution_id": "seanpianka--zipcodes/577",
+  "details": {
+    "ci_dispatch": "not_needed: the clean head has the tree of the candidate head without the workflows its debug commits add: .github/workflows/riscv64-validation.yml",
+    "from_state": "handoff.preparing",
+    "head": "e74cda52905f9f6046074be105c7b7a9c3bdf015",
+    "to_state": "handoff.preparing",
+    "verb": "confirm_clean_head",
+    "written": false
+  },
+  "from": {},
+  "kind": "confirm_clean_head",
+  "revision_bumped": false,
+  "run": {
+    "attempt": 1,
+    "id": 49106463871
+  },
+  "schema_version": 1,
+  "sequence": 86,
+  "to": {}
+}
