@@ -1,0 +1,32 @@
+{
+  "at": "2026-12-13T11:05:17.142563+00:00",
+  "cause": {
+    "id": "49100933777",
+    "type": "result"
+  },
+  "contribution_id": "closeio--ciso8601/1",
+  "details": {
+    "from_state": "upstream_review.agent_running",
+    "question": "QUESTION FOR A HUMAN: How should we respond to upstream maintainer kwilcox's question on closeio/ciso8601#198 asking whether RISC-V wheels can be built under QEMU, given that kwilcox opened draft PR closeio/ciso8601#200 using ubuntu-24.04 with docker/setup-qemu-action@v4 (which passed CI in ~27 minutes)?\n\nContext: This revision task was triggered by luhenry's gentle-ping comment (#7534471885), which requested no code changes. Afterward, Build - ubuntu-24.04-riscv (riscv64) on PR #198 was cancelled because the RISE RISC-V Runners GitHub App is not installed on the closeio org, luhenry posted App details (#7553813423), and kwilcox asked (#7556955977) whether QEMU can be used instead and demonstrated a passing QEMU run in draft PR #200.\n\nOptions:\n(a) Switch PR #198 to QEMU (ubuntu-24.04 + docker/setup-qemu-action@v4, platforms: riscv64), matching kwilcox's draft PR #200 so closeio does not need to install the RISE GitHub App (at the cost of ~27 min emulated builds vs ~5 min native).\n(b) Keep the native ubuntu-24.04-riscv runner on PR #198 (no code change) while luhenry replies to kwilcox on PR #198 about native runner vs QEMU trade-offs and App installation.\n(c) Let kwilcox merge PR #200 directly and close PR #198 (park or abandon this contribution once riscv64 wheels land via #200).\n\nRecommendation: (a) if you want PR #198 merged quickly without requiring closeio to install a third-party GitHub App (since ciso8601 is a small C extension and QEMU already passed in PR #200), or (c) if you prefer to let kwilcox's PR #200 land as-is. Choose (b) if closeio installing the RISE runner app is a goal.",
+    "question_evidence_id": "question-closeio--ciso8601--1-r10-49100933777",
+    "reason": "QUESTION FOR A HUMAN: How should we respond to upstream maintainer kwilcox's question on closeio/ciso8601#198 asking whether RISC-V wheels can be built under QEMU, given that kwilcox opened draft PR closeio/ciso8601#200 using ubuntu-24.04 with docker/setup-qemu-action@v4 (which passed CI in ~27 minutes)?\n\nContext: This revision task was triggered by luhenry's gentle-ping comment (#7534471885), which requested no code changes. Afterward, Build - ubuntu-24.04-riscv (riscv64) on PR #198 was cancell",
+    "report_evidence_id": "report-closeio--ciso8601--1-r10-49100933777",
+    "result_status": "needs_clarification",
+    "to_state": "upstream_review.waiting_human",
+    "verb": "require_clarification"
+  },
+  "from": {
+    "activity": "agent_running"
+  },
+  "kind": "require_clarification",
+  "revision_bumped": false,
+  "run": {
+    "attempt": 1,
+    "id": 49101687633
+  },
+  "schema_version": 1,
+  "sequence": 56,
+  "to": {
+    "activity": "waiting_human"
+  }
+}

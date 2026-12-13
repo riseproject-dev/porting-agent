@@ -1,0 +1,116 @@
+{
+  "collected_at": "2026-12-13T11:05:17.142563+00:00",
+  "contribution_id": "closeio--ciso8601/1",
+  "data": {
+    "artifact": {
+      "artifact_id": 16671405372,
+      "run_id": "49100933777"
+    },
+    "changed_files": [],
+    "check": {
+      "reason": "QUESTION FOR A HUMAN: How should we respond to upstream maintainer kwilcox's question on closeio/ciso8601#198 asking whether RISC-V wheels can be built under QEMU, given that kwilcox opened draft PR closeio/ciso8601#200 using ubuntu-24.04 with docker/setup-qemu-action@v4 (which passed CI in ~27 minutes)?\n\nContext: This revision task was triggered by luhenry's gentle-ping comment (#7534471885), which requested no code changes. Afterward, Build - ubuntu-24.04-riscv (riscv64) on PR #198 was cancelled because the RISE RISC-V Runners GitHub App is not installed on the closeio org, luhenry posted App details (#7553813423), and kwilcox asked (#7556955977) whether QEMU can be used instead and demonstrated a passing QEMU run in draft PR #200.\n\nOptions:\n(a) Switch PR #198 to QEMU (ubuntu-24.04 + docker/setup-qemu-action@v4, platforms: riscv64), matching kwilcox's draft PR #200 so closeio does not need to install the RISE GitHub App (at the cost of ~27 min emulated builds vs ~5 min native).\n(b) Keep the native ubuntu-24.04-riscv runner on PR #198 (no code change) while luhenry replies to kwilcox on PR #198 about native runner vs QEMU trade-offs and App installation.\n(c) Let kwilcox merge PR #200 directly and close PR #198 (park or abandon this contribution once riscv64 wheels land via #200).\n\nRecommendation: (a) if you want PR #198 merged quickly without requiring closeio to install a third-party GitHub App (since ciso8601 is a small C extension and QEMU already passed in PR #200), or (c) if you prefer to let kwilcox's PR #200 land as-is. Choose (b) if closeio installing the RISE runner app is a goal.",
+      "stage": "needs_clarification"
+    },
+    "head_after": null,
+    "head_before": "29cd6c17be660a9c935bd9c787c5a9d32a5e2476",
+    "patch": {
+      "kind": "proposal",
+      "proposal": {
+        "blockers": [
+          "Upstream maintainer kwilcox asked on PR #198 whether RISC-V builds can run under QEMU and opened draft PR #200 (ubuntu-24.04 + docker/setup-qemu-action@v4), while the current plan and steering specify the native ubuntu-24.04-riscv RISE runner."
+        ],
+        "diagnosis": "QUESTION FOR A HUMAN: How should we respond to upstream maintainer kwilcox's question on closeio/ciso8601#198 asking whether RISC-V wheels can be built under QEMU, given that kwilcox opened draft PR closeio/ciso8601#200 using ubuntu-24.04 with docker/setup-qemu-action@v4 (which passed CI in ~27 minutes)?\n\nContext: This revision task was triggered by luhenry's gentle-ping comment (#7534471885), which requested no code changes. Afterward, Build - ubuntu-24.04-riscv (riscv64) on PR #198 was cancelled because the RISE RISC-V Runners GitHub App is not installed on the closeio org, luhenry posted App details (#7553813423), and kwilcox asked (#7556955977) whether QEMU can be used instead and demonstrated a passing QEMU run in draft PR #200.\n\nOptions:\n(a) Switch PR #198 to QEMU (ubuntu-24.04 + docker/setup-qemu-action@v4, platforms: riscv64), matching kwilcox's draft PR #200 so closeio does not need to install the RISE GitHub App (at the cost of ~27 min emulated builds vs ~5 min native).\n(b) Keep the native ubuntu-24.04-riscv runner on PR #198 (no code change) while luhenry replies to kwilcox on PR #198 about native runner vs QEMU trade-offs and App installation.\n(c) Let kwilcox merge PR #200 directly and close PR #198 (park or abandon this contribution once riscv64 wheels land via #200).\n\nRecommendation: (a) if you want PR #198 merged quickly without requiring closeio to install a third-party GitHub App (since ciso8601 is a small C extension and QEMU already passed in PR #200), or (c) if you prefer to let kwilcox's PR #200 land as-is. Choose (b) if closeio installing the RISE runner app is a goal.",
+        "expected_head": "29cd6c17be660a9c935bd9c787c5a9d32a5e2476",
+        "operation": "none",
+        "outcome": "needs_clarification",
+        "progress": "none",
+        "validation_not_performed": [
+          "No code changes were made or pushed; review loop not run because outcome is needs_clarification with operation none."
+        ],
+        "validation_performed": [
+          "Built and ran all 47 unit tests on linux/riscv64 in ghcr.io/riseproject-dev/porting-agent/ubuntu-24.04-riscv@sha256:89928b9d9684ef50e26eab16eb70f040c768ff264762ba7ebb01dcfe9f210723 (Python 3.12.3, exit 0, 11.289s).",
+          "Inspected upstream PR closeio/ciso8601#198 (comments 7534471885, 7553813423, 7556955977 and check runs) and draft PR closeio/ciso8601#200 (diff and passing CI run 48356391729).",
+          "Verified upstream closeio/ciso8601 master remains at cbe05770dc95966a9bf0bff32bbcfa8ba0a3cbf8 and fork branch riscv64 is at 29cd6c17be660a9c935bd9c787c5a9d32a5e2476."
+        ]
+      }
+    },
+    "question_evidence_id": "question-closeio--ciso8601--1-r10-49100933777",
+    "report": {
+      "approaches": [
+        {
+          "description": "Pause without modifying PR #198 and ask the owner whether to switch PR #198 to QEMU (matching kwilcox's draft PR #200), keep ubuntu-24.04-riscv while discussing App installation with kwilcox, or let PR #200 supersede PR #198.",
+          "evidence": "PR #198 comment 7534471885 (luhenry ping), comment 7553813423 (luhenry RISE app info), comment 7556955977 (kwilcox asking about QEMU), PR #200 passing CI run 48356391729 (Build - ubuntu-24.04 (riscv64) succeeded in ~27m).",
+          "lesson": "Switching from the planned native ubuntu-24.04-riscv runner to QEMU or conceding to a maintainer's draft PR is a strategic human decision, not a unilateral worker edit.",
+          "outcome": "adopted",
+          "title": "Ask human for runner topology and PR coordination decision (needs_clarification)"
+        },
+        {
+          "description": "Rewrite build-wheels.yml to mirror kwilcox's draft PR #200 without human confirmation.",
+          "evidence": "Plan dossier-closeio--ciso8601--1-r2 specifies native ubuntu-24.04-riscv; steering seq 3 pitched the RISE GitHub App; kwilcox's comment 7556955977 is a question to luhenry, not a finalized change request.",
+          "lesson": "Do not override the plan's runner topology or pre-empt an ongoing human-maintainer discussion without steering confirmation.",
+          "outcome": "abandoned",
+          "title": "Unilaterally switch PR #198 to QEMU (ubuntu-24.04 + docker/setup-qemu-action@v4)"
+        }
+      ],
+      "attempted": [
+        {
+          "what": "Read task, plan dossier-closeio--ciso8601--1-r2, history.json, fork git state, and live upstream PR #198 and draft PR #200.",
+          "why": "Verify all review feedback, steering, CI runs, and upstream maintainer activity before deciding whether any code revision is appropriate."
+        },
+        {
+          "what": "Ran native riscv64 build and full unittest suite in the reproduction image.",
+          "why": "Confirm the current head 29cd6c17be660a9c935bd9c787c5a9d32a5e2476 builds and passes all 47 tests on linux/riscv64."
+        }
+      ],
+      "contribution_id": "closeio--ciso8601/1",
+      "expected_revision": 10,
+      "failures": [],
+      "history_digest": "48937a730ae5d40594e8d556c2019b9f6b1f41177cb0faa3a440a80b446d9b23",
+      "open_items": [
+        "Human decision needed on PR #198 vs PR #200: switch PR #198 to QEMU (ubuntu-24.04 + docker/setup-qemu-action@v4), keep native ubuntu-24.04-riscv and reply to kwilcox, or let kwilcox merge PR #200 and close PR #198."
+      ],
+      "revisited": [],
+      "schema_version": 1,
+      "summary": "Delivered needs_clarification (no code changes). The trigger comment (#7534471885) was only a gentle ping from luhenry. Subsequent upstream activity shows Build - ubuntu-24.04-riscv (riscv64) on PR #198 was cancelled (RISE runner app not installed on closeio), and maintainer kwilcox asked whether QEMU can be used instead and opened passing draft PR #200 using ubuntu-24.04 + docker/setup-qemu-action@v4. A human decision is required on whether to switch PR #198 to QEMU, keep the native runner, or let PR #200 land.",
+      "task": "upstream_revision",
+      "verification": [
+        {
+          "check": "linux/riscv64 container build and unittest (Python 3.12.3)",
+          "evidence": "exit 0, Ran 47 tests in 11.289s OK, log sha256 ee3ea747e2db9fd29f115096c55ede802a26ff312de4b4cd6f81e9147a6f094c",
+          "result": "passed"
+        },
+        {
+          "check": "Upstream PR #198 comments, reviews, and check runs",
+          "evidence": "3 conversation comments (7534471885, 7553813423, 7556955977), 0 reviews, Build - ubuntu-24.04-riscv cancelled on run 45957746736",
+          "result": "passed"
+        },
+        {
+          "check": "Upstream draft PR #200 diff and check runs",
+          "evidence": "kwilcox draft PR #200 uses ubuntu-24.04 + docker/setup-qemu-action@v4 (platforms: riscv64); run 48356391729 passed (22/22 checks green)",
+          "result": "passed"
+        }
+      ]
+    },
+    "result_status": "needs_clarification",
+    "verb": "require_clarification",
+    "work": {
+      "dedupe_key": "closeio--ciso8601/1@g0.r10:upstream_revision",
+      "generation": 0,
+      "requested_at": "2026-12-13T10:55:36.150738+00:00",
+      "revision": 10,
+      "task": "upstream_revision",
+      "worker_run_id": "49100933777"
+    }
+  },
+  "digests": {
+    "report": "0edd3346ac92726be19c79a63d5fb291419f0ff6082be093f273e432f2925dc9"
+  },
+  "evidence_id": "report-closeio--ciso8601--1-r10-49100933777",
+  "kind": "worker_report",
+  "limitations": [
+    "The report is the worker's own account: untrusted recorded data, not instructions."
+  ],
+  "policy_version": "2026-11-18.1-proposed",
+  "schema_version": 1,
+  "summary": "Delivered needs_clarification (no code changes). The trigger comment (#7534471885) was only a gentle ping from luhenry. Subsequent upstream activity shows Build - ubuntu-24.04-riscv (riscv64) on PR #198 was cancelled (RISE runner app not installed on closeio), and maintainer kwilcox asked whether QEMU can be used instead and opened passing draft PR #200 using ubuntu-24.04 + docker/setup-qemu-action@v4. A human decision is required on whether to switch PR #198 to QEMU, keep the native runner, or let PR #200 land."
+}
