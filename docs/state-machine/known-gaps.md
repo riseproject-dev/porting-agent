@@ -192,3 +192,10 @@ These follow the literal reading of a decision and are kept until a decision say
 - A series too large to read in one comparison (more than 50 commits, or 300 files or more) is nominated without its series requirements checked; the event of `nominate_for_handoff` says so, and the submission rewrite and review remain the check.
 - When actionable feedback is already pending as CI passes, `return_for_feedback` applies first, and the series requirements are checked the next time CI passes, at the cost of one possible extra task.
 - Series requirements recorded as pending feedback are enforced by the worker gate only while the fork head is the head their evidence names: after a human push, the task carries the evidence without `context.series_requirements`, and the requirements are checked again the next time CI passes without pending feedback.
+
+## A resume of a clean head whose CI cannot be dispatched asks again at once
+
+- **Where:** `resume_handoff` and `require_clean_head_ci` in `handoff.waiting_human` and `handoff.preparing`; `handoff.clean_head_ci_missing`.
+- **Today:** when the build of the upstream branch recorded the CI of the clean head as `unsupported` (the workflow of the recorded CI run has no `workflow_dispatch`, or a dispatch would reach a writing job) and no run of the clean head exists, the first observation after `resume_handoff` takes `require_clean_head_ci` again at once, because the recorded dispatch is unchanged. The only way out is a run on the clean head that a human starts on the fork, or a park.
+- **Table:** `resume_handoff` says that after `clean_head_ci_missing` CI on the clean head is observed again and its bounded wait starts again.
+- **Required:** a resume after `clean_head_ci_missing` that waits the bounded wait again (or builds the upstream branch again) before it asks a human.

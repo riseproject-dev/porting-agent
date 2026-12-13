@@ -183,7 +183,7 @@ class FakeGitHub:
                                   f"head=riseproject-upstreaming:{ref}&per_page=100"))
         return copy.deepcopy(self.fork_prs)
 
-    def ci_snapshot(self, _api, full_name, head):
+    def ci_snapshot(self, _api, full_name, head, **_kw):
         self.calls.append(("GET", f"/repos/{full_name}/actions/runs?head_sha={head}"))
         self.ci_heads.append(head)
         run = {"id": RUN_ID, "head_sha": head, "run_attempt": self.ci_attempt,
@@ -1464,7 +1464,7 @@ class TestCleanHeadCiDispatch(unittest.TestCase):
 
 def no_runs(world):
     """No workflow run exists for any head of the fork."""
-    world.gh.ci_snapshot = lambda _api, name, head: collect.CiSnapshot(
+    world.gh.ci_snapshot = lambda _api, name, head, **_kw: collect.CiSnapshot(
         repository={"id": FORK["repository_id"], "full_name": name}, head_sha=head, runs=[],
         jobs_by_run={}, artifacts_by_run={})
 
@@ -2326,6 +2326,49 @@ class TestPackage(unittest.TestCase):
         self.assertEqual(handoff.ci_head(record, same), HEAD)
         self.assertEqual(handoff.ci_head(record, other), CLEAN)
         self.assertEqual(handoff.ci_head(record, {}), CLEAN)
+        # Another tree whose only difference the build of `riscv64` found to
+        # be workflows its debug commits add: CI of the candidate head.
+        dispatch = {"head_sha": CLEAN, "reason": "not_needed: the clean head has the tree of "
+                    "the candidate head without the workflows its debug commits add: x"}
+        self.assertEqual(handoff.ci_head(dict(record, clean_head_ci_dispatch=dispatch), other),
+                         HEAD)
+        # Recorded for another clean head, or as not dispatchable: the clean head.
+        self.assertEqual(handoff.ci_head(dict(record, clean_head_ci_dispatch=dict(
+            dispatch, head_sha="8" * 40)), other), CLEAN)
+        self.assertEqual(handoff.ci_head(dict(record, clean_head_ci_dispatch=dict(
+            dispatch, reason="unsupported: x")), other), CLEAN)
+
+    def test_debug_commits_that_only_add_workflows_leave_the_tree_under_test(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            work = Path(tmp)
+
+            def git(*args):
+                return handoff._out(handoff._git(work, *args))
+
+            git("init", "-q")
+            for key, value in (("user.name", "T"), ("user.email", "t@example.invalid")):
+                git("config", key, value)
+
+            def commit(files, message):
+                for name, text in files.items():
+                    (work / name).parent.mkdir(parents=True, exist_ok=True)
+                    (work / name).write_text(text)
+                git("add", "-A")
+                git("commit", "-q", "-m", message)
+                return git("rev-parse", "HEAD")
+
+            clean = commit({"src.py": "1\n", ".github/workflows/ci.yml": "on: push\n"}, "series")
+            added = commit({".github/workflows/riscv64.yml": "on: pull_request\n"}, "{debug} ci")
+            self.assertEqual(handoff.debug_workflows_only(work, clean=clean, candidate=added),
+                             [".github/workflows/riscv64.yml"])
+            # A changed workflow, a changed file elsewhere, or the same tree is not it.
+            changed = commit({".github/workflows/ci.yml": "on: [push, pull_request]\n"}, "{debug}")
+            self.assertEqual(handoff.debug_workflows_only(work, clean=clean, candidate=changed), [])
+            code = commit({"src.py": "2\n"}, "{debug} code")
+            self.assertEqual(handoff.debug_workflows_only(work, clean=added, candidate=code), [])
+            self.assertEqual(handoff.debug_workflows_only(work, clean=clean, candidate=clean), [])
+            self.assertEqual(handoff.debug_workflows_only(work, clean=clean, candidate="0" * 40),
+                             [])
 
     def test_compare_link_is_percent_encoded(self):
         record, args = self.inputs()

@@ -1635,8 +1635,13 @@ FURTHER_CHANGES: tuple[Item, ...] = (
         "When is CI on the candidate head CI on the clean head?",
         "CI is a function of the tree: when the reviewed series has the tree of the candidate "
         "head, the CI evidence of the candidate head on the development branch is CI on the clean head "
-        "(`handoff.ci_head`), and `accept_clean_head_ci` records it. The end-to-end handoff "
-        "test pins it.",
+        "(`handoff.ci_head`), and `accept_clean_head_ci` records it. So it is when the clean head "
+        "differs from the candidate head only by workflow files its debug commits add "
+        "(`handoff.debug_workflows_only`): every other file is the candidate's, and every "
+        "workflow of the clean head ran on the candidate head, while the added workflow, often "
+        "the only one that runs the series on a pull request, does not exist on the clean head "
+        "and could never run there. The build of the upstream branch records it as `not_needed` "
+        "in `clean_head_ci_dispatch`. The end-to-end handoff test pins it.",
         ("handoff.preparing",),
         edges=(("handoff.preparing", "accept_clean_head_ci"),),
         highlighted=(("handoff.preparing", "accept_clean_head_ci"),),

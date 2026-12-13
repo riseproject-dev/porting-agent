@@ -853,7 +853,17 @@ def build_upstream_branch(record: dict, evidence: dict, *, read_api: collect.Api
         if not after or after["head"] != built["head"]:
             raise HandoffError("the ref readback does not show the reviewed head")
         ci = {"ci_dispatch": NOT_NEEDED}
-        if review.get("clean_tree") != review.get("candidate_tree"):
+        added = debug_workflows_only(work, clean=built["head"], candidate=plan["approved"]) \
+            if review.get("clean_tree") != review.get("candidate_tree") else []
+        if added:
+            # The debug commits only add workflows: every other file of the
+            # clean head is the candidate head's, and every workflow of the
+            # clean head ran on the candidate head, so its CI is CI on the
+            # clean head (`ci_head`).
+            ci = {"ci_dispatch": NOT_NEEDED, "ci_reason": isolation.clean_text(
+                "the clean head has the tree of the candidate head without the workflows "
+                "its debug commits add: " + ", ".join(added[:5]), 300)}
+        elif review.get("clean_tree") != review.get("candidate_tree"):
             # The clean head has another tree than the candidate head: CI must
             # run on it, and `riscv64` has no pull request to trigger it.
             send = dispatch or _dispatch
@@ -1046,6 +1056,23 @@ def dispatch_clean_head_ci(read_api: collect.Api, *, fork: str, head: str,
     raise HandoffError(f"no run of {workflow_path} is read back for the clean head")
 
 
+def debug_workflows_only(work: Path, *, clean: str, candidate: str) -> list[str]:
+    """The workflow files the candidate head adds to the clean head, when
+    they are the only difference between their trees, or ``[]``: a debug
+    commit that only adds a workflow to run the series on the fork leaves
+    the code under test unchanged."""
+    out = _git(work, "diff", "--no-renames", "--name-status", "-z", clean, candidate,
+               check=False)
+    if out.returncode:
+        return []
+    fields = out.stdout.decode("utf-8", "replace").split("\0")
+    pairs = [(fields[i], fields[i + 1]) for i in range(0, len(fields) - 1, 2)]
+    if not pairs or any(status != "A" or not _WORKFLOW_PATH.match(path)
+                        for status, path in pairs):
+        return []
+    return sorted(path for _status, path in pairs)
+
+
 def clean_head_ci_missing(record: dict, now: str, *, has_runs: bool) -> bool:
     """Whether CI on the clean head waited long enough (``require_clean_head_ci``):
     no run exists and the build reported that the workflow cannot be
@@ -1064,9 +1091,14 @@ def ci_head(record: dict, review: dict) -> str:
     """The head whose CI is CI on the clean head: the clean head, or the
     approved candidate head when the reviewed series has its tree (the
     approved series had no debug commit), since CI is a function of the
-    tree."""
+    tree, or when the build of `riscv64` recorded that the trees differ only
+    by workflows the debug commits add (``debug_workflows_only``)."""
     data = (review or {}).get("data") or {}
     if data.get("clean_tree") and data.get("clean_tree") == data.get("candidate_tree"):
+        return data["approved_head"]
+    if data.get("approved_head") and _dispatch_status(record) == NOT_NEEDED:
+        # The build of `riscv64` found that the clean head has the tree of
+        # the candidate head without the workflows its debug commits add.
         return data["approved_head"]
     return record["clean_head_sha"]
 

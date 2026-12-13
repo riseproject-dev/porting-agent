@@ -1674,7 +1674,16 @@ def _norm_job(j: dict) -> dict:
 MAX_CLASSIFIED_JOBS = 20
 
 
-def ci_snapshot(api: Api, full_name: str, head_sha: str, *, max_runs: int = 30) -> CiSnapshot:
+def _dispatch_run(r: dict, full_name: str, ref: str | None) -> bool:
+    """Whether a workflow run of ``full_name`` is a ``workflow_dispatch`` run
+    on the branch ``ref`` of the same repository."""
+    head = (r.get("head_repository") or {}).get("full_name")
+    return bool(ref) and r.get("event") == "workflow_dispatch" and r.get("head_branch") == ref \
+        and isinstance(head, str) and head.lower() == full_name.lower()
+
+
+def ci_snapshot(api: Api, full_name: str, head_sha: str, *, max_runs: int = 30,
+                dispatch_ref: str | None = None) -> CiSnapshot:
     """The latest pull-request checks shown by GitHub for one exact head.
 
     Only Actions runs triggered by ``pull_request`` and associated with a
@@ -1682,7 +1691,10 @@ def ci_snapshot(api: Api, full_name: str, head_sha: str, *, max_runs: int = 30) 
     is one, although GitHub lists no pull request for it. Their jobs are retained only when the
     commit check-runs endpoint with ``filter=latest`` returns the same check
     id, which matches the checks shown on the pull request web UI. Push,
-    dispatch and superseded check runs do not participate in the verdict.
+    dispatch and superseded check runs do not participate in the verdict,
+    except that with ``dispatch_ref`` the ``workflow_dispatch`` runs on that
+    branch of the repository do: a branch with no pull request (the upstream
+    branch of the handoff) is tested by a dispatch.
     A run that waits for approval has no job and no check yet: it is kept,
     because the pull request shows it as awaiting approval.
     Jobs that lost their runner are classified separately
@@ -1704,7 +1716,7 @@ def ci_snapshot(api: Api, full_name: str, head_sha: str, *, max_runs: int = 30) 
                         key="workflow_runs", max_pages=2)
     pull_request_runs = [
         _norm_run(r) for r in runs
-        if _pull_request_run(r, full_name)
+        if _pull_request_run(r, full_name) or _dispatch_run(r, full_name, dispatch_ref)
     ][:max_runs]
     for r in ci_evidence.latest_attempts(pull_request_runs):
         jobs = api.paginate(f"/repos/{full_name}/actions/runs/{r['id']}/attempts/{r['run_attempt']}/jobs?per_page=100",

@@ -249,6 +249,35 @@ class TestPullRequestCheckSelection(unittest.TestCase):
         self.assertEqual([r["id"] for r in snap.runs], [6])
         self.assertFalse(any("/actions/runs/7/" in path for path in api.paths))
 
+    def test_a_dispatch_on_the_named_branch_is_read_only_when_asked(self):
+        outer = self
+
+        class Api(self.Api):
+            def paginate(self, path, **_kwargs):
+                self.paths.append(path)
+                if "check-runs" in path:
+                    return [{"id": 108, "name": "build", "status": "completed",
+                             "conclusion": "success", "app": {"slug": "github-actions"}}]
+                if "/actions/runs?" in path:
+                    own = {"full_name": "example/project"}
+                    return [
+                        {**run(8, event="workflow_dispatch"), "pull_requests": [],
+                         "head_branch": "riscv64", "head_repository": own},
+                        {**run(9, event="workflow_dispatch", conclusion="failure"),
+                         "pull_requests": [], "head_branch": "main", "head_repository": own},
+                    ]
+                if "/actions/runs/8/attempts/1/jobs" in path:
+                    return [{**job(108, "build"), "run_id": 8, "run_attempt": 1}]
+                if "/artifacts" in path or "/statuses" in path:
+                    return []
+                raise outer.failureException(path)
+
+        self.assertEqual(collect.ci_snapshot(Api(), "example/project", SHA_A).runs, [])
+        api = Api()
+        snap = collect.ci_snapshot(api, "example/project", SHA_A, dispatch_ref="riscv64")
+        self.assertEqual([r["id"] for r in snap.runs], [8])
+        self.assertFalse(any("/actions/runs/9/" in path for path in api.paths))
+
 
 class TestExactHeadCiReconciliation(unittest.TestCase):
     HEAD = "b29a8f49374004d650cf312e9c31848953e5ae60"

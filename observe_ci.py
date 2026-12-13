@@ -195,7 +195,10 @@ def _observe_clean_head_ci(api: collect.Api, obs: Observation, entry: dict, rec:
     fork = rec["fork"]["name"]
     verdict, ev, snap = _ci_snapshot(
         api, rec, clean, contracts=contracts, policy=policy, now=now, repository=fork,
-        classify_interrupted=True, debug_present=False)
+        classify_interrupted=True, debug_present=False,
+        # The upstream branch has no pull request: the build tests the clean
+        # head by a dispatch on it (`handoff.dispatch_clean_head_ci`).
+        dispatch_ref=handoff.UPSTREAM_REF if clean == rec["clean_head_sha"] else None)
     entry["ci"] = {"repository": fork, "state": verdict.state, "problems": verdict.problems[:10]}
     if ci_rerun.awaited(rec, clean, verdict.attempts):
         # A confirmed rerun recorded a newer attempt than this snapshot
@@ -446,14 +449,16 @@ def _ci(api: collect.Api, record: dict, head: str, *, contracts: dict, policy: d
 
 def _ci_snapshot(api: collect.Api, record: dict, head: str, *, contracts: dict, policy: dict,
                  now: str, repository: str, classify_interrupted: bool = False,
-                 debug_present: bool | None = None
+                 debug_present: bool | None = None, dispatch_ref: str | None = None
                  ) -> tuple[ci_evidence.CiVerdict, dict | None, collect.CiSnapshot]:
     """``_ci`` and the snapshot it read; with ``classify_interrupted`` a job
     that lost its runner did not execute (``collect.classify_runner_loss``).
     ``debug_present`` overrides what the evidence records about debug
     commits (by default, whether the record holds debug commits and no
-    upstream PR)."""
-    snap = collect.ci_snapshot(api, repository, head)
+    upstream PR). ``dispatch_ref`` also reads the ``workflow_dispatch`` runs
+    on that branch (``collect.ci_snapshot``)."""
+    snap = collect.ci_snapshot(api, repository, head, **(
+        {"dispatch_ref": dispatch_ref} if dispatch_ref else {}))
     if classify_interrupted:
         collect.classify_runner_loss(api, repository, snap)
     ctr = contract_for(record, contracts)
