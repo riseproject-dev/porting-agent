@@ -1,0 +1,38 @@
+{
+  "at": "2026-12-13T10:54:42.905965+00:00",
+  "cause": {
+    "id": "refund-misread-provider-failures",
+    "type": "migration"
+  },
+  "contribution_id": "seanpianka--zipcodes/577",
+  "details": {
+    "from_state": "handoff.waiting_human",
+    "last_event": "record_reminder",
+    "refunded": {
+      "failed_tasks": 3,
+      "task_total": 2
+    },
+    "to_state": "handoff.preparing",
+    "worker_runs": [
+      "47204432725",
+      "47239636545",
+      "47244008052"
+    ]
+  },
+  "from": {
+    "activity": "waiting_human",
+    "revision": 24
+  },
+  "kind": "record_misread_provider_failures_refunded",
+  "revision_bumped": true,
+  "run": {
+    "attempt": 1,
+    "id": 49100767877
+  },
+  "schema_version": 1,
+  "sequence": 80,
+  "to": {
+    "activity": "preparing",
+    "revision": 25
+  }
+}

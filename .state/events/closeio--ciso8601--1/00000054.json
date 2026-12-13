@@ -1,0 +1,38 @@
+{
+  "at": "2026-12-13T10:54:42.905965+00:00",
+  "cause": {
+    "id": "refund-misread-provider-failures",
+    "type": "migration"
+  },
+  "contribution_id": "closeio--ciso8601/1",
+  "details": {
+    "from_state": "upstream_review.waiting_human",
+    "last_event": "record_reminder",
+    "refunded": {
+      "failed_tasks": 3,
+      "task_total": 2
+    },
+    "to_state": "upstream_review.fix_needed",
+    "worker_runs": [
+      "48186000019",
+      "48187581075",
+      "48189315843"
+    ]
+  },
+  "from": {
+    "activity": "waiting_human",
+    "revision": 9
+  },
+  "kind": "record_misread_provider_failures_refunded",
+  "revision_bumped": true,
+  "run": {
+    "attempt": 1,
+    "id": 49100767877
+  },
+  "schema_version": 1,
+  "sequence": 54,
+  "to": {
+    "activity": "fix_needed",
+    "revision": 10
+  }
+}

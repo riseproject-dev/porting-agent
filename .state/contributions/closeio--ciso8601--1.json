@@ -1,11 +1,11 @@
 {
   "active_task": null,
-  "activity": "waiting_human",
+  "activity": "fix_needed",
   "admission_class": "configuration_integration",
   "admission_override": null,
   "budget": {
-    "attempts_used": 5,
-    "failed_tasks": 3,
+    "attempts_used": 3,
+    "failed_tasks": 0,
     "github_failures": {
       "at": null,
       "count": 0,
@@ -72,13 +72,7 @@
   "pending_feedback_evidence_ids": [
     "review-20633992-198-7534471885"
   ],
-  "pending_human_action": {
-    "counter": "failed_tasks",
-    "escalated_at": null,
-    "kind": "task_failed",
-    "reminded_at": "2026-12-11T23:56:56.378149+00:00",
-    "requested_at": "2026-12-08T23:53:50.605229+00:00"
-  },
+  "pending_human_action": null,
   "phase": "upstream_review",
   "plan_evidence_id": "dossier-closeio--ciso8601--1-r2",
   "prerequisite_ids": [],
@@ -105,7 +99,7 @@
   "refresh": null,
   "release_acceptance": null,
   "retirement": null,
-  "revision": 9,
+  "revision": 10,
   "schema_version": 1,
   "scope_coverage_complete": true,
   "scope_paths": [
@@ -124,7 +118,7 @@
     "number": 1,
     "url": "https://github.com/riseproject-dev/porting-agent/issues/1"
   },
-  "updated_at": "2026-12-11T23:56:56.378149+00:00",
+  "updated_at": "2026-12-13T10:54:42.905965+00:00",
   "upstream": {
     "base_ref": "master",
     "base_sha": "cbe05770dc95966a9bf0bff32bbcfa8ba0a3cbf8",

@@ -1,11 +1,11 @@
 {
   "active_task": null,
-  "activity": "waiting_human",
+  "activity": "preparing",
   "admission_class": "configuration_integration",
   "admission_override": null,
   "budget": {
-    "attempts_used": 18,
-    "failed_tasks": 3,
+    "attempts_used": 16,
+    "failed_tasks": 0,
     "github_failures": {
       "at": null,
       "count": 0,
@@ -70,13 +70,7 @@
   "paused_by": null,
   "paused_reason": null,
   "pending_feedback_evidence_ids": [],
-  "pending_human_action": {
-    "counter": "failed_tasks",
-    "escalated_at": null,
-    "kind": "task_failed",
-    "reminded_at": "2026-12-09T01:40:26.768868+00:00",
-    "requested_at": "2026-12-04T01:36:33.438684+00:00"
-  },
+  "pending_human_action": null,
   "phase": "handoff",
   "plan_evidence_id": "plan-seanpianka--zipcodes--577-r12",
   "prerequisite_ids": [],
@@ -102,7 +96,7 @@
   "refresh": null,
   "release_acceptance": null,
   "retirement": null,
-  "revision": 24,
+  "revision": 25,
   "schema_version": 1,
   "scope_coverage_complete": true,
   "scope_paths": [
@@ -122,7 +116,7 @@
     "number": 577,
     "url": "https://github.com/riseproject-dev/porting-agent/issues/577"
   },
-  "updated_at": "2026-12-09T01:40:26.768868+00:00",
+  "updated_at": "2026-12-13T10:54:42.905965+00:00",
   "upstream": {
     "base_ref": "master",
     "base_sha": "6a1a2a8d4438c71fcb43b4bbc35e1dcb814a2719",
