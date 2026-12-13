@@ -1,0 +1,38 @@
+{
+  "collected_at": "2026-12-13T11:06:49.947747+00:00",
+  "contribution_id": "manicmaniac--arc4/28",
+  "data": {
+    "approved_head": "39944a1c962baa1ddcced1c0a2c90fe784508a06",
+    "artifact": {
+      "artifact_id": 16670004762,
+      "expires_at": "2027-01-12T11:05:15Z",
+      "run_id": "49100937565"
+    },
+    "base_sha": "b4bd4940a0d68df0941f31ddac69cd711f5ae5b6",
+    "body": "## Summary\n\n- Add a `build-manylinux-riscv64-wheels` job to `.github/workflows/release.yml` on `ubuntu-26.04` using `docker/setup-qemu-action@v4` and `quay.io/pypa/manylinux_2_39_riscv64`.\n- Build, `auditwheel repair`, install, and run `python -m unittest discover --verbose` for CPython 3.11 through 3.15 (`cp311-cp311` through `cp315-cp315`). PyPy has no riscv64 build.\n- Upload the repaired wheels as `arc4-wheels-manylinux-riscv64-<python-version>` artifacts and add `build-manylinux-riscv64-wheels` to `deploy`'s `needs`.\n\n## Test plan\n\nBecause upstream workflows do not run on pull requests from forks, validation was run on the fork:\n\n- Fork Release workflow run: https://github.com/riseproject-upstreaming/arc4/actions/runs/47190064560 (all five `build-manylinux-riscv64-wheels` rows for CPython 3.11 through 3.15, `build-sdist`, `build-manylinux-wheels`, and Windows `build-wheels` passed; `deploy` skipped).\n- Fork Test workflow run: https://github.com/riseproject-upstreaming/arc4/actions/runs/47190049789 (all test and lint jobs passed).\n\nNote: the fork runs used temporary fork-only commits (not included in this PR) to trigger Release on `pull_request` without running `deploy`, gate `upload-coverage` on the upstream repository, and disable the macOS rows of `build-wheels` due to runner availability on the fork. The submitted commit does not touch `test.yml`, `build-wheels`, or `deploy` conditions.",
+    "candidate_tree": "2527c7a710e4cd8f1485234524b322bc54126fe4",
+    "clean_tree": "f5caf0a5bbf080d3f37a7d6fc0f3e8d766d17877",
+    "commits": [
+      {
+        "message": "Build manylinux wheels for riscv64\n\nAdd a job that builds, repairs and tests manylinux_2_39_riscv64 wheels\nfor CPython 3.11 to 3.15 in the manylinux image under QEMU on the same\nhosted runner, and upload them for deploy. PyPy has no riscv64 build.",
+        "tree": "f5caf0a5bbf080d3f37a7d6fc0f3e8d766d17877"
+      }
+    ],
+    "head": "802ec79ca43c22e413b68b6bf6a9aea27f5f6970",
+    "reasons": [],
+    "rules_from": [],
+    "series_digest": "156c192ad4bb6453b33b9217660b1795221d884363b5096e21b4900fb769421b",
+    "text_digest": "77033a279395c3b91a1269d5bc232fe983ba74229f081e0a91911d0f76d3b371",
+    "title": "Build manylinux wheels for riscv64",
+    "verdict": "pass"
+  },
+  "digests": {
+    "series": "156c192ad4bb6453b33b9217660b1795221d884363b5096e21b4900fb769421b"
+  },
+  "evidence_id": "submission-rewrite-manicmaniac--arc4--28-r24-49100937565",
+  "kind": "submission_rewrite",
+  "limitations": [],
+  "policy_version": "2026-11-18.1-proposed",
+  "schema_version": 1,
+  "summary": "The submission rewrite passed the trusted check."
+}

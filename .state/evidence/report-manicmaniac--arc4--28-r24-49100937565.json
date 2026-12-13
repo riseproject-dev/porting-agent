@@ -1,0 +1,122 @@
+{
+  "collected_at": "2026-12-13T11:06:49.947747+00:00",
+  "contribution_id": "manicmaniac--arc4/28",
+  "data": {
+    "artifact": {
+      "artifact_id": 16670004762,
+      "run_id": "49100937565"
+    },
+    "changed_files": [],
+    "head_after": null,
+    "head_before": "39944a1c962baa1ddcced1c0a2c90fe784508a06",
+    "patch": {
+      "kind": "proposal",
+      "proposal": {
+        "expected_head": "39944a1c962baa1ddcced1c0a2c90fe784508a06"
+      },
+      "series": {
+        "bytes": 2262,
+        "sha256": "156c192ad4bb6453b33b9217660b1795221d884363b5096e21b4900fb769421b",
+        "text": "From 937f983abcd76c14920e5aa956ed1eef561813e2 Mon Sep 17 00:00:00 2001\nFrom: \"riseproject-upstreaming[bot]\"\n <359135081+riseproject-upstreaming[bot]@users.noreply.github.com>\nDate: Thu, 3 Dec 2026 10:59:54 +0000\nSubject: [PATCH] Build manylinux wheels for riscv64\n\nAdd a job that builds, repairs and tests manylinux_2_39_riscv64 wheels\nfor CPython 3.11 to 3.15 in the manylinux image under QEMU on the same\nhosted runner, and upload them for deploy. PyPy has no riscv64 build.\n---\n .github/workflows/release.yml | 30 ++++++++++++++++++++++++++++++\n 1 file changed, 30 insertions(+)\n\ndiff --git a/.github/workflows/release.yml b/.github/workflows/release.yml\nindex c370060..0bf20e8 100644\n--- a/.github/workflows/release.yml\n+++ b/.github/workflows/release.yml\n@@ -73,12 +73,42 @@ jobs:\n       with:\n         name: arc4-wheels-manylinux-${{ matrix.python-version }}\n         path: wheelhouse/arc4-*-manylinux*.whl\n+  build-manylinux-riscv64-wheels:\n+    runs-on: ubuntu-26.04\n+    strategy:\n+      fail-fast: false\n+      matrix:\n+        python-version:\n+        - cp311-cp311\n+        - cp312-cp312\n+        - cp313-cp313\n+        - cp314-cp314\n+        - cp315-cp315\n+    steps:\n+    - uses: actions/checkout@v7\n+    - uses: docker/setup-qemu-action@v4\n+      with:\n+        platforms: riscv64\n+    - run: |\n+        docker run --rm --platform linux/riscv64 -v \"$PWD:/io\" -w /io \\\n+          quay.io/pypa/manylinux_2_39_riscv64 sh -ec '\n+            python=/opt/python/${{ matrix.python-version }}/bin/python\n+            $python -m pip install setuptools\n+            $python -m pip wheel .\n+            auditwheel repair arc4-*-linux*.whl --plat manylinux_2_39_riscv64\n+            $python -m pip install wheelhouse/arc4-*.whl\n+            $python -m unittest discover --verbose'\n+    - uses: actions/upload-artifact@v7\n+      with:\n+        name: arc4-wheels-manylinux-riscv64-${{ matrix.python-version }}\n+        path: wheelhouse/arc4-*-manylinux*.whl\n   deploy:\n     if: ${{ github.event_name == 'push' || github.event.inputs.dry-run != 'true' }}\n     needs:\n     - build-sdist\n     - build-wheels\n     - build-manylinux-wheels\n+    - build-manylinux-riscv64-wheels\n     runs-on: ubuntu-26.04\n     steps:\n     - uses: actions/setup-python@v7\n-- \n2.56.1\n\n",
+        "truncated": false
+      }
+    },
+    "report": {
+      "approaches": [
+        {
+          "description": "Created branch rewrite at base_sha b4bd4940a0d68df0941f31ddac69cd711f5ae5b6 and cherry-picked 063bb0eaaceca7964f1dc09eb7ac8e5533c159d5 verbatim (already conforms to all commit_rules and commit_conventions). Drafted PR title 'Build manylinux wheels for riscv64' and a concise Summary/Test plan body linking green fork Release run 47190064560 and Test run 47190049789.",
+          "evidence": "git rev-parse rewrite^{tree} == 063bb0e^{tree} (f5caf0a5bbf080d3f37a7d6fc0f3e8d766d17877); series_digest=156c192ad4bb6453b33b9217660b1795221d884363b5096e21b4900fb769421b; text_digest=77033a279395c3b91a1269d5bc232fe983ba74229f081e0a91911d0f76d3b371; Round 1 reviewers returned OK, OK with notes (1 P2), OK.",
+          "lesson": "Keeping the single standalone commit verbatim and linking both verified fork CI runs with explicit fork-only disclosure satisfies all maintainer expectations cleanly.",
+          "outcome": "adopted",
+          "title": "Cherry-pick single non-debug commit and draft concise Summary/Test plan PR text"
+        }
+      ],
+      "attempted": [
+        {
+          "what": "Verified upstream contribution guidelines, PR templates, recent PRs (#112, #117, #118, #120), and fork CI runs (47190064560, 47190049789).",
+          "why": "Ensure the reshaped series and PR text satisfy every recorded convention and reviewer expectation before opening upstream."
+        },
+        {
+          "what": "Rebuilt the single non-debug commit 063bb0e on base_sha b4bd494 in branch rewrite and drafted the PR title and body.",
+          "why": "Drop the three fork-only {debug} commits while preserving the exact approved non-debug tree and commit conventions."
+        },
+        {
+          "what": "Ran Round 1 of the 3-reviewer review loop on series.mbox and text.md.",
+          "why": "Independently verify commit conventions, attribution, tree integrity, PR text accuracy, steering alignment, and security."
+        }
+      ],
+      "contribution_id": "manicmaniac--arc4/28",
+      "expected_revision": 24,
+      "failures": [],
+      "history_digest": "b71f9e8978ab4972f4cb60da27c615396769329a891fca092b470341c637d26c",
+      "open_items": [],
+      "review_loop": {
+        "findings": [
+          {
+            "closed_in_round": null,
+            "detail": "Reviewer 2 noted that run 47190049789 does not appear in local .state/evidence/ files and could not be verified without GitHub API access.",
+            "resolution": "Verified via github-authenticated actions_list (list_workflow_jobs): run 47190049789 on head 39944a1c962baa1ddcced1c0a2c90fe784508a06 passed lint and all 6 test jobs (upload-coverage skipped). No text change needed.",
+            "round": 1,
+            "severity": "P2",
+            "status": "deferred",
+            "title": "Confirm fork Test run 47190049789 via GitHub Actions API"
+          }
+        ],
+        "round_digests": [
+          "156c192ad4bb6453b33b9217660b1795221d884363b5096e21b4900fb769421b"
+        ],
+        "rounds": 1,
+        "stopped_because": "optional_only",
+        "summary": "Round 1 ran 3 parallel read-only reviewers (commit conventions/attribution/integrity, PR text/template/expectations, and submission readiness/steering/security). Verdicts: OK, OK with notes (1 P2 verification note confirmed via GitHub API), OK. No P0 or P1 findings; loop stopped cleanly.",
+        "text_digest": "77033a279395c3b91a1269d5bc232fe983ba74229f081e0a91911d0f76d3b371"
+      },
+      "revisited": [],
+      "schema_version": 1,
+      "summary": "Prepared passing upstream submission rewrite for manicmaniac/arc4: cherry-picked the single non-debug commit 'Build manylinux wheels for riscv64' onto base_sha b4bd494 (dropping three fork-only {debug} commits), drafted the upstream PR title and description with verified fork Release and Test run links, and completed a 3-reviewer review loop with no P0/P1 findings.",
+      "task": "submission_rewrite",
+      "verification": [
+        {
+          "check": "Tree identity between rewrite branch and approved non-debug commit 063bb0e",
+          "evidence": "Both resolve to tree f5caf0a5bbf080d3f37a7d6fc0f3e8d766d17877; branch riscv64 remains at 39944a1c962baa1ddcced1c0a2c90fe784508a06.",
+          "result": "passed"
+        },
+        {
+          "check": "Commit message rules and attribution check",
+          "evidence": "1 commit <= 2; title 34 chars <= 72, uppercase, no prefix, no trailing period; body lines 70/70/69 <= 72; author/committer matches checkout identity; no AI mentions or U+2014.",
+          "result": "passed"
+        },
+        {
+          "check": "Fork CI runs referenced in PR description",
+          "evidence": "Release run 47190064560 attempt 2 (all 5 riscv64 rows, sdist, x86_64 manylinux, Windows passed; deploy skipped) and Test run 47190049789 (lint and 6 test jobs passed; upload-coverage skipped) verified via github-authenticated.",
+          "result": "passed"
+        },
+        {
+          "check": "Schema validation of porting-out/proposal.json and porting-out/report.json",
+          "evidence": "Validated against schemas/submission_rewrite.schema.json and schemas/worker_report.schema.json; report.json under 32 KiB.",
+          "result": "passed"
+        }
+      ]
+    },
+    "result_status": "submission_rewrite",
+    "verb": "accept_submission_rewrite",
+    "work": {
+      "dedupe_key": "manicmaniac--arc4/28@g0.r24.rerun1:submission_rewrite",
+      "generation": 0,
+      "requested_at": "2026-12-13T10:55:36.150738+00:00",
+      "revision": 24,
+      "task": "submission_rewrite",
+      "worker_run_id": "49100937565"
+    }
+  },
+  "digests": {
+    "report": "1b7a7da3c4005342a149fdd6c3311d504c215e7ad9d44e6feebb2ca143dd959c"
+  },
+  "evidence_id": "report-manicmaniac--arc4--28-r24-49100937565",
+  "kind": "worker_report",
+  "limitations": [
+    "The report is the worker's own account: untrusted recorded data, not instructions."
+  ],
+  "policy_version": "2026-11-18.1-proposed",
+  "schema_version": 1,
+  "summary": "Prepared passing upstream submission rewrite for manicmaniac/arc4: cherry-picked the single non-debug commit 'Build manylinux wheels for riscv64' onto base_sha b4bd494 (dropping three fork-only {debug} commits), drafted the upstream PR title and description with verified fork Release and Test run links, and completed a 3-reviewer review loop with no P0/P1 findings."
+}
