@@ -1,0 +1,184 @@
+{
+  "collected_at": "2026-12-13T11:09:43.833756+00:00",
+  "contribution_id": "seanpianka--zipcodes/577",
+  "data": {
+    "artifact": {
+      "artifact_id": 16671535741,
+      "run_id": "49100939218"
+    },
+    "changed_files": [],
+    "head_after": null,
+    "head_before": "39598ae2a3097d4dcbca1e3016b8007273c64a5c",
+    "patch": {
+      "kind": "proposal",
+      "proposal": {
+        "expected_head": "39598ae2a3097d4dcbca1e3016b8007273c64a5c"
+      },
+      "series": {
+        "bytes": 5942,
+        "sha256": "315d5e3d87f0af03b554bd72fd6a8eebbb341cc4efba0d34af8cc2441e5f0e75",
+        "text": "From e304e754197f67d6ddae437cc792baec9b45dbf2 Mon Sep 17 00:00:00 2001\nFrom: \"riseproject-upstreaming[bot]\"\n <359135081+riseproject-upstreaming[bot]@users.noreply.github.com>\nDate: Tue, 1 Dec 2026 16:17:58 +0000\nSubject: [PATCH 1/2] feat!: require Python 3.10\n\nThe python CI job fails for Python 3.9 on ubuntu-latest: the label now\npoints to Ubuntu 26.04, and actions/setup-python has no CPython 3.9 build\nfor it. Python 3.9 reached end of life in October 2025.\n\nRaise the floor to Python 3.10 everywhere it is stated: requires-python,\nthe classifiers, the pyo3 abi3 feature in pyproject.toml and in the\nbinding crate, the README and the CI matrix. CPython 3.10 is available\non every CI runner, including arm64 macOS, so the macOS exclusion goes\naway. pip keeps serving Python 3.9 users the 3.0.1 release.\n---\n .github/workflows/ci.yml      | 6 +-----\n README.md                     | 7 ++++---\n crates/zipcodes-py/Cargo.toml | 2 +-\n pyproject.toml                | 5 ++---\n 4 files changed, 8 insertions(+), 12 deletions(-)\n\ndiff --git a/.github/workflows/ci.yml b/.github/workflows/ci.yml\nindex 5e93045..3f39f02 100644\n--- a/.github/workflows/ci.yml\n+++ b/.github/workflows/ci.yml\n@@ -30,11 +30,7 @@ jobs:\n       fail-fast: false\n       matrix:\n         os: [ubuntu-latest, macos-latest, windows-latest]\n-        python-version: [\"3.9\", \"3.13\"]\n-        exclude:\n-          # macos-latest runners are arm64; CPython 3.9 has no arm64 build\n-          - os: macos-latest\n-            python-version: \"3.9\"\n+        python-version: [\"3.10\", \"3.13\"]\n     runs-on: ${{ matrix.os }}\n     steps:\n       - uses: actions/checkout@v4\ndiff --git a/README.md b/README.md\nindex dd26f38..6912830 100644\n--- a/README.md\n+++ b/README.md\n@@ -56,10 +56,11 @@ The zipcode data is refreshed automatically every month -- see\n $ python -m pip install zipcodes\n ```\n \n-Zipcodes 2.x supports Python 3.9+ and ships prebuilt wheels for Linux\n+Zipcodes supports Python 3.10+ and ships prebuilt wheels for Linux\n (x86_64, aarch64, musl), macOS, and Windows. Installing from the source\n-distribution requires a Rust toolchain. Python 2.6+/3.2+ users are\n-automatically served the pure-Python 1.3.0 release by pip.\n+distribution requires a Rust toolchain. pip automatically serves Python 3.9\n+users the 3.0.1 release and Python 2.6+/3.2+ users the pure-Python 1.3.0\n+release.\n \n ### Rust\n \ndiff --git a/crates/zipcodes-py/Cargo.toml b/crates/zipcodes-py/Cargo.toml\nindex 7c6bcfa..6021c30 100644\n--- a/crates/zipcodes-py/Cargo.toml\n+++ b/crates/zipcodes-py/Cargo.toml\n@@ -16,5 +16,5 @@ crate-type = [\"cdylib\"]\n \n [dependencies]\n zipcodes = { path = \"../zipcodes\" }\n-pyo3 = { version = \"0.29\", features = [\"abi3-py39\", \"extension-module\"] }\n+pyo3 = { version = \"0.29\", features = [\"abi3-py310\", \"extension-module\"] }\n serde_json = \"1\"\ndiff --git a/pyproject.toml b/pyproject.toml\nindex 4ea3b99..53ca7ad 100644\n--- a/pyproject.toml\n+++ b/pyproject.toml\n@@ -10,13 +10,12 @@ authors = [\n ]\n description = \"Query U.S. state zipcodes without SQLite.\"\n readme = \"README.md\"\n-requires-python = \">=3.9\"\n+requires-python = \">=3.10\"\n license = \"MIT\"\n license-files = [\"LICENSE.txt\"]\n classifiers = [\n     \"Development Status :: 5 - Production/Stable\",\n     \"Intended Audience :: Developers\",\n-    \"Programming Language :: Python :: 3.9\",\n     \"Programming Language :: Python :: 3.10\",\n     \"Programming Language :: Python :: 3.11\",\n     \"Programming Language :: Python :: 3.12\",\n@@ -34,7 +33,7 @@ Issues = \"https://github.com/seanpianka/zipcodes/issues\"\n manifest-path = \"crates/zipcodes-py/Cargo.toml\"\n python-source = \"python\"\n module-name = \"zipcodes._zipcodes\"\n-features = [\"pyo3/abi3-py39\"]\n+features = [\"pyo3/abi3-py310\"]\n # PyPI rejects uploads whose License-File metadata names a file absent from\n # the archive, so the license must ship inside the sdist itself.\n include = [{ path = \"LICENSE.txt\", format = \"sdist\" }]\n-- \n2.56.1\n\n\nFrom 8600f135a6e0355e051b58fe97c2f57eed38e14b Mon Sep 17 00:00:00 2001\nFrom: \"riseproject-upstreaming[bot]\"\n <359135081+riseproject-upstreaming[bot]@users.noreply.github.com>\nDate: Mon, 30 Nov 2026 20:32:04 +0000\nSubject: [PATCH 2/2] feat(release): build riscv64 Linux wheels\n\nPyPI has no riscv64 wheel of zipcodes, so pip on riscv64 Linux builds\nthe sdist and needs a Rust toolchain. The Rust core and its dependencies\nare portable, so add a riscv64 row to the wheels matrix next to the\naarch64 one: maturin-action cross-compiles it on the same ubuntu-latest\nhost into a manylinux abi3 wheel, which publish-pypi uploads with the\nothers. Name riscv64 in the README list of prebuilt wheel platforms.\n---\n .github/workflows/release.yml | 3 +++\n README.md                     | 8 ++++----\n 2 files changed, 7 insertions(+), 4 deletions(-)\n\ndiff --git a/.github/workflows/release.yml b/.github/workflows/release.yml\nindex 1a68e29..440841f 100644\n--- a/.github/workflows/release.yml\n+++ b/.github/workflows/release.yml\n@@ -22,6 +22,9 @@ jobs:\n           - os: ubuntu-latest\n             target: aarch64\n             manylinux: auto\n+          - os: ubuntu-latest\n+            target: riscv64\n+            manylinux: auto\n           - os: ubuntu-latest\n             target: x86_64\n             manylinux: musllinux_1_2\ndiff --git a/README.md b/README.md\nindex 6912830..3736bc4 100644\n--- a/README.md\n+++ b/README.md\n@@ -57,10 +57,10 @@ $ python -m pip install zipcodes\n ```\n \n Zipcodes supports Python 3.10+ and ships prebuilt wheels for Linux\n-(x86_64, aarch64, musl), macOS, and Windows. Installing from the source\n-distribution requires a Rust toolchain. pip automatically serves Python 3.9\n-users the 3.0.1 release and Python 2.6+/3.2+ users the pure-Python 1.3.0\n-release.\n+(x86_64, aarch64, riscv64, musl), macOS, and Windows. Installing from the\n+source distribution requires a Rust toolchain. pip automatically serves\n+Python 3.9 users the 3.0.1 release and Python 2.6+/3.2+ users the\n+pure-Python 1.3.0 release.\n \n ### Rust\n \n-- \n2.56.1\n\n",
+        "truncated": false
+      }
+    },
+    "report": {
+      "approaches": [
+        {
+          "description": "Created branch rewrite at base_sha 6a1a2a8d, cherry-picked 7f9a1ec (feat!: require Python 3.10) and e74cda5 (feat(release): build riscv64 Linux wheels) in order, verified exact tree equality, and refined the PR text across two review-loop rounds.",
+          "evidence": "Intermediate trees a97ea075 and e7f530e5 match approved non-debug commits; git diff against expected_head excluding riscv64-validation.yml is empty; Round 2 reviewers returned OK and OK with notes.",
+          "lesson": "Verify fork Actions run IDs against the current head and hyperlink them so upstream reviewers can inspect them directly.",
+          "outcome": "adopted",
+          "title": "Two-commit cherry-pick on rewrite branch with verified PR description"
+        }
+      ],
+      "attempted": [
+        {
+          "what": "Rebuild non-debug commits on base_sha and verify commit conventions, attribution, and tree fidelity",
+          "why": "Prepare the upstream submission series without the fork-only {debug} workflow commit and without any code changes."
+        },
+        {
+          "what": "Draft and review upstream PR title and description against AGENTS.md, plan contribution_guidelines, and verified CI evidence",
+          "why": "Meet every contributing instruction and reviewer expectation with accurate verification claims."
+        }
+      ],
+      "contribution_id": "seanpianka--zipcodes/577",
+      "expected_revision": 25,
+      "failures": [],
+      "history_digest": "b7ef4205f987ae5f138d608d06ed7d47667fc99a6305f555180c1b161af9eb3a",
+      "open_items": [
+        "python (macos-latest, 3.13) was cancelled on fork CI run 46697591275 due to fork macOS runner capacity; upstream PR CI will run the full ci.yml matrix."
+      ],
+      "review_loop": {
+        "findings": [
+          {
+            "closed_in_round": 2,
+            "detail": "text.md cited fork run 46634950164 (from pre-3.10 head 059d494) for python (macos-latest, 3.13).",
+            "resolution": "Removed the parenthetical reference to run 46634950164 in text.md; verified fixed in Round 2.",
+            "round": 1,
+            "severity": "P1",
+            "status": "fixed",
+            "title": "Superseded fork CI run 46634950164 cited for macos-latest 3.13"
+          },
+          {
+            "closed_in_round": 2,
+            "detail": "Run 46697591275 was queried from the fork Actions API rather than history.json and cited as a bare number.",
+            "resolution": "Confirmed head 39598ae2 and job statuses via fork Actions API and hyperlinked run URLs in text.md; verified in Round 2.",
+            "round": 1,
+            "severity": "P1",
+            "status": "fixed",
+            "title": "Fork CI run 46697591275 not linked or in history.json"
+          },
+          {
+            "closed_in_round": 2,
+            "detail": "Bare run numbers 46697591302 and 46697591275 belong to the fork repo and were not clickable.",
+            "resolution": "Replaced bare IDs with full GitHub Actions URLs on riseproject-upstreaming/zipcodes; verified in Round 2.",
+            "round": 1,
+            "severity": "P2",
+            "status": "fixed",
+            "title": "Bare fork Actions run IDs opaque to upstream reviewer"
+          },
+          {
+            "closed_in_round": 2,
+            "detail": "text.md said cargo fmt --all --check locally, whereas history.json seq 6 recorded cargo fmt --check.",
+            "resolution": "Updated text.md to cargo fmt --check to match history.json verbatim; verified in Round 2.",
+            "round": 1,
+            "severity": "P2",
+            "status": "fixed",
+            "title": "Local cargo fmt command flag mismatch"
+          },
+          {
+            "closed_in_round": 2,
+            "detail": "feat(release)!: scoped the breaking change to release although Commit 1 modifies packaging, CI, and README.",
+            "resolution": "Dropped (release) scope to feat!: build riscv64 Linux wheels and require Python 3.10; verified in Round 2.",
+            "round": 1,
+            "severity": "P2",
+            "status": "fixed",
+            "title": "PR title scope (release) over-narrowed the breaking change"
+          },
+          {
+            "closed_in_round": 2,
+            "detail": "update-data.yml and auto-release.yml cut a patch bump (3.0.2) on the next monthly data update.",
+            "resolution": "Added a note in Release notes flagging the 3.0.2 patch release interaction; verified in Round 2.",
+            "round": 1,
+            "severity": "P2",
+            "status": "fixed",
+            "title": "Monthly data-update patch release caveat omitted"
+          },
+          {
+            "closed_in_round": null,
+            "detail": "plan.json mentions showing the wheel file name and tag; history.json only records tags cp310-abi3 and manylinux_2_31_riscv64.",
+            "resolution": "Deferred: kept verified wheel tags without guessing an unlogged filename.",
+            "round": 1,
+            "severity": "P2",
+            "status": "deferred",
+            "title": "Exact riscv64 wheel filename omitted"
+          },
+          {
+            "closed_in_round": null,
+            "detail": "auto-release.yml tags v3.0.2 when the auto/data-update PR is merged rather than directly on schedule.",
+            "resolution": "Deferred: optional wording refinement; no P0 or P1 findings remain.",
+            "round": 2,
+            "severity": "P2",
+            "status": "deferred",
+            "title": "Minor phrasing on update-data.yml / auto-release.yml trigger"
+          }
+        ],
+        "round_digests": [
+          "315d5e3d87f0af03b554bd72fd6a8eebbb341cc4efba0d34af8cc2441e5f0e75",
+          "315d5e3d87f0af03b554bd72fd6a8eebbb341cc4efba0d34af8cc2441e5f0e75"
+        ],
+        "rounds": 2,
+        "stopped_because": "optional_only",
+        "summary": "2 review rounds ran (3 reviewers in Round 1, 2 in Round 2). Round 1 confirmed commit rules, attribution, and tree fidelity and flagged 2 P1 and 5 P2 text issues; all P1 and 4 P2 issues were fixed in text.md. Round 2 confirmed all fixes and returned OK and OK with notes (1 optional P2).",
+        "text_digest": "aa1bb9bb5b13be6902454fff0166a89bb39303fd09b385acf75ae33572d65eb5"
+      },
+      "revisited": [],
+      "schema_version": 1,
+      "summary": "Rebuilt the two non-debug commits from base_sha 6a1a2a8d on branch rewrite (dropping the {debug} riscv64-validation.yml commit) with identical intermediate and final trees, drafted the upstream PR title and description per AGENTS.md and plan guidelines, and completed 2 review-loop rounds.",
+      "task": "submission_rewrite",
+      "verification": [
+        {
+          "check": "Tree equivalence of rewrite commits vs approved non-debug commits",
+          "evidence": "git rev-parse confirmed rewrite~1^{tree} == 7f9a1ec^{tree} (a97ea075) and rewrite^{tree} == e74cda5^{tree} (e7f530e5); git diff 39598ae rewrite -- ':!.github/workflows/riscv64-validation.yml' exited 0 with empty output.",
+          "result": "passed"
+        },
+        {
+          "check": "Upstream master still at v3.0.1 (6a1a2a8d)",
+          "evidence": "github-authenticated list_commits on seanpianka/zipcodes confirmed HEAD is 6a1a2a8d4438c71fcb43b4bbc35e1dcb814a2719 (v3.0.1), so README Python 3.9 fallback to 3.0.1 remains accurate.",
+          "result": "passed"
+        },
+        {
+          "check": "Fork CI runs for expected_head 39598ae2",
+          "evidence": "github-authenticated actions_list confirmed riscv64-validation.yml run 46697591302 passed and ci.yml run 46697591275 attempt 4 passed 6/7 jobs (macos-latest 3.13 cancelled on capacity).",
+          "result": "passed"
+        },
+        {
+          "check": "Independent review loop (2 rounds)",
+          "evidence": "Round 1 (3 reviewers): OK, OK with notes, OK with notes. Round 2 (2 reviewers): OK with notes (optional P2 only), OK.",
+          "result": "passed"
+        }
+      ]
+    },
+    "result_status": "submission_rewrite",
+    "verb": "accept_submission_rewrite",
+    "work": {
+      "dedupe_key": "seanpianka--zipcodes/577@g0.r25:submission_rewrite",
+      "generation": 0,
+      "requested_at": "2026-12-13T10:55:36.150738+00:00",
+      "revision": 25,
+      "task": "submission_rewrite",
+      "worker_run_id": "49100939218"
+    }
+  },
+  "digests": {
+    "report": "7a51c9a3677fabfeaedf906e56cc9ebf947754c16dfaa4e30e010cff8b4647e6"
+  },
+  "evidence_id": "report-seanpianka--zipcodes--577-r25-49100939218",
+  "kind": "worker_report",
+  "limitations": [
+    "The report is the worker's own account: untrusted recorded data, not instructions."
+  ],
+  "policy_version": "2026-11-18.1-proposed",
+  "schema_version": 1,
+  "summary": "Rebuilt the two non-debug commits from base_sha 6a1a2a8d on branch rewrite (dropping the {debug} riscv64-validation.yml commit) with identical intermediate and final trees, drafted the upstream PR title and description per AGENTS.md and plan guidelines, and completed 2 review-loop rounds."
+}

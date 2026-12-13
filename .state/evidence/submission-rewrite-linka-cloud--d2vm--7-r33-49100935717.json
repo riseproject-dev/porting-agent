@@ -1,0 +1,38 @@
+{
+  "collected_at": "2026-12-13T11:09:43.833756+00:00",
+  "contribution_id": "linka-cloud--d2vm/7",
+  "data": {
+    "approved_head": "d4101f71632577e87446836a408c7aa87fcc5e45",
+    "artifact": {
+      "artifact_id": 16670997791,
+      "expires_at": "2027-01-12T11:08:31Z",
+      "run_id": "49100935717"
+    },
+    "base_sha": "7184ff1d93728355fd8c12d75e11ac4b1ef2c6f0",
+    "body": "Add `linux/riscv64` platform support following the existing `linux/arm64` precedent (PR #44), without changing existing `linux/amd64` or `linux/arm64` defaults.\n\n### Changes\n\n* **Platform and flags (`builder.go`, `cmd/d2vm/flags.go`)**: Accept `--platform linux/riscv64` with `grub-efi` as the default and only supported bootloader, matching `linux/arm64`.\n* **Templates (`templates/debian.Dockerfile`, `templates/ubuntu.Dockerfile`)**: Select the target-architecture kernel (`linux-image-${ARCH}` on Debian) and `grub-efi-${ARCH}-bin` package using `dpkg --print-architecture` without adding new template files.\n* **QEMU runner (`pkg/qemu/qemu.go`, `cmd/d2vm/run/qemu.go`)**: Add `riscv64` support using `-machine virt`, `-cpu rv64` when emulated on non-riscv64 hosts, and loading the UEFI firmware via `-drive if=pflash,format=raw,unit=0,readonly=on,file=...` (since the `riscv64` `virt` machine uses OpenSBI as `-bios`).\n* **Release configuration (`.goreleaser.yaml`)**: Add `riscv64` to `goarch` and exclude `windows` and `darwin` so releases publish a `linux_riscv64` binary.\n* **Documentation (`README.md`, `docs/content/reference/*`)**: Update the README install snippet and flag help text, and regenerate the CLI reference with `make cli-docs`.\n\n### Note on Debian 11 archive block\n\n`templates/debian.Dockerfile` includes a `VersionID == \"11\"` block redirecting `deb.debian.org/debian-security` to `archive.debian.org/debian-security` (following the existing `stretch` block). This is unrelated to `riscv64`, but `deb.debian.org/debian-security` no longer serves `bullseye-security` packages, causing the existing `debian:11` template tests (`TestConfig`) to fail in CI. It is included in this single commit to keep CI green; happy to split it into a separate commit/PR or drop it and remove/replace `debian:11` in `config_test.go` if preferred.\n\n### Verification\n\n* Existing CI passes on this commit: unit tests, all template tests (including `debian:11`), amd64 e2e tests, `docs-up-to-date`, `make build-snapshot` (including `linux/riscv64`), and Docker image build.\n* Built the static `linux/riscv64` binary (`go generate` and `CGO_ENABLED=0 go build ./cmd/d2vm`) and compiled the root and `e2e` test packages in a `linux/riscv64` container image.\n* Following the `arm64` precedent (PR #44), this PR does not add `riscv64` CI or e2e rows. During development, `ubuntu:24.04` and `debian:13` `linux/riscv64` images were built and booted to a login prompt under QEMU emulation (`qemu-system-riscv64` with `qemu-efi-riscv64` UEFI pflash) on CI; happy to add emulated `linux/riscv64` e2e coverage to `e2e/e2e_test.go` and `.github/workflows/ci.yaml` if you would like it included.",
+    "candidate_tree": "3e72e4ca2b19e736f0e4f82c346bd4118541b962",
+    "clean_tree": "3e72e4ca2b19e736f0e4f82c346bd4118541b962",
+    "commits": [
+      {
+        "message": "feat: add linux/riscv64 platform support\n\n* build / convert: accept `--platform linux/riscv64`, with grub-efi as\n  the only bootloader, as on arm64\n* templates: install the kernel and grub-efi packages of the target\n  architecture on debian and ubuntu\n* run/qemu: support the riscv64 architecture, loading the UEFI firmware\n  from pflash\n* goreleaser: release linux/riscv64 binaries, without windows and darwin\n* docs: update README install snippet, flag help and regenerated CLI\n  reference\n* templates: use archive.debian.org for the debian 11 security\n  repository (unrelated to riscv64): deb.debian.org/debian-security\n  no longer serves the bullseye-security packages, which made the\n  debian:11 template tests fail\n\nSigned-off-by: riseproject-upstreaming[bot] <359135081+riseproject-upstreaming[bot]@users.noreply.github.com>",
+        "tree": "3e72e4ca2b19e736f0e4f82c346bd4118541b962"
+      }
+    ],
+    "head": "3bf446fc9abc4a7814e180d552eeac10567a8070",
+    "reasons": [],
+    "rules_from": [],
+    "series_digest": "3eb6f7e83172cf33ab1965bd257eaed4d28537466db0e04ab5e06771145b37c4",
+    "text_digest": "04c52b1cdf3f9556db10ce1bed77b910a461f8d6355c15bbe1a7e89ae377f9f4",
+    "title": "feat: add linux/riscv64 platform support",
+    "verdict": "pass"
+  },
+  "digests": {
+    "series": "3eb6f7e83172cf33ab1965bd257eaed4d28537466db0e04ab5e06771145b37c4"
+  },
+  "evidence_id": "submission-rewrite-linka-cloud--d2vm--7-r33-49100935717",
+  "kind": "submission_rewrite",
+  "limitations": [],
+  "policy_version": "2026-11-18.1-proposed",
+  "schema_version": 1,
+  "summary": "The submission rewrite passed the trusted check."
+}

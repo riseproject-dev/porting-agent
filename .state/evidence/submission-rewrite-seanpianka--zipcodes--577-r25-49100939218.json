@@ -1,0 +1,42 @@
+{
+  "collected_at": "2026-12-13T11:09:43.833756+00:00",
+  "contribution_id": "seanpianka--zipcodes/577",
+  "data": {
+    "approved_head": "39598ae2a3097d4dcbca1e3016b8007273c64a5c",
+    "artifact": {
+      "artifact_id": 16671535741,
+      "expires_at": "2027-01-12T11:09:04Z",
+      "run_id": "49100939218"
+    },
+    "base_sha": "6a1a2a8d4438c71fcb43b4bbc35e1dcb814a2719",
+    "body": "## Summary\n\nAdds prebuilt `riscv64` Linux wheels to the release workflow and raises the minimum supported Python version to 3.10 to fix the failing Python 3.9 Linux CI job. The changes are split into two independent commits so the `riscv64` wheel row can be taken on its own if you prefer another approach for Python 3.9 (for example, pinning that CI job to `ubuntu-24.04`).\n\n### Commit 1: `feat!: require Python 3.10`\n\n- **Problem:** `ci.yml`'s `python (ubuntu-latest, 3.9)` job fails in `actions/setup-python` because `ubuntu-latest` now points to Ubuntu 26.04, which has no CPython 3.9 build. Python 3.9 reached end of life in October 2025.\n- **Change:** Raises the Python floor to 3.10 across all files that state it:\n  - `.github/workflows/ci.yml`: updates `python-version` to `[\"3.10\", \"3.13\"]` and removes the macOS 3.9 exclusion (CPython 3.10 has an arm64 macOS build).\n  - `pyproject.toml`: sets `requires-python = \">=3.10\"`, removes the Python 3.9 classifier, and updates `[tool.maturin] features` to `[\"pyo3/abi3-py310\"]`.\n  - `crates/zipcodes-py/Cargo.toml`: updates the matching `pyo3` feature to `abi3-py310`.\n  - `README.md`: updates the Python support statement to 3.10+ and notes that `pip` continues serving Python 3.9 users `3.0.1` and Python 2.6+/3.2+ users `1.3.0`.\n- **Intentional contract change:** Prebuilt wheels change from `cp39-abi3` to `cp310-abi3` on all platforms. Python 3.9 environments continue resolving to `3.0.1` from PyPI.\n\n### Commit 2: `feat(release): build riscv64 Linux wheels`\n\n- **Problem:** PyPI has no `riscv64` wheel for `zipcodes`, so `pip install zipcodes` on Linux `riscv64` falls back to building from the sdist and requires a Rust toolchain.\n- **Change:**\n  - `.github/workflows/release.yml`: adds a `riscv64` matrix row (`os: ubuntu-latest`, `target: riscv64`, `manylinux: auto`) directly after `aarch64`. `PyO3/maturin-action@v1` cross-compiles a `cp310-abi3` `manylinux_2_31_riscv64` wheel on the shared `ubuntu-latest` runner, and `publish-pypi` uploads it alongside the existing wheels.\n  - `README.md`: adds `riscv64` to the list of prebuilt Linux wheel platforms.\n- **Note for users:** `pip` 24.1 or newer is required to select `manylinux` `riscv64` wheels; older `pip` versions fall back to the sdist.\n\n### Release notes\n\nNo version bump, tag, or release action is included; the next release will ship these changes. Note that `update-data.yml` / `auto-release.yml` automatically cut a patch release (`3.0.2`) on the next monthly data update, so the Python 3.10 floor would ship in that patch release unless a minor or major version bump is cut first.\n\n## Verification\n\n- **Cross-compiled riscv64 wheel + QEMU test (fork CI):** Built the `riscv64` wheel using `PyO3/maturin-action@v1` (`target: riscv64`, `manylinux: auto`) with the exact `release.yml` arguments, then installed the freshly built `cp310-abi3` `manylinux_2_31_riscv64` wheel inside an Ubuntu 24.04 `linux/riscv64` container under QEMU and ran `python tests/__init__.py` and `pytest tests/ -q` (`riscv64 validation` [run 46697591302](https://github.com/riseproject-upstreaming/zipcodes/actions/runs/46697591302): passed).\n- **Local riscv64 container checks:** Ran `cargo fmt --check`, `cargo test -p zipcodes` (20 passed), fresh `maturin build` (verified `cp310-abi3` wheel tag and `Requires-Python: >=3.10`), wheel install, `python tests/__init__.py` (10 OK), and `pytest tests/ -q` (36 passed). Ran `cargo clippy --workspace --all-targets -- -D warnings` on host (passed).\n- **Fork `ci.yml` ([run 46697591275](https://github.com/riseproject-upstreaming/zipcodes/actions/runs/46697591275)):** `rust`, `python (ubuntu-latest, 3.10)`, `python (ubuntu-latest, 3.13)`, `python (windows-latest, 3.10)`, `python (windows-latest, 3.13)`, and `python (macos-latest, 3.10)` all passed.\n\n## Unresolved\n\n- `python (macos-latest, 3.13)` was cancelled waiting for fork macOS runner capacity in [run 46697591275](https://github.com/riseproject-upstreaming/zipcodes/actions/runs/46697591275); upstream PR CI will run the full `ci.yml` matrix.\n- `release.yml` runs only on `v*` tags or `workflow_dispatch`, so the full release workflow runs when the next release is cut.\n",
+    "candidate_tree": "e74e360be55bc56044340f17e4ed194e34fcb151",
+    "clean_tree": "e7f530e5379f3c5e4c46cdbba8fa4027a9de4ea1",
+    "commits": [
+      {
+        "message": "feat!: require Python 3.10\n\nThe python CI job fails for Python 3.9 on ubuntu-latest: the label now\npoints to Ubuntu 26.04, and actions/setup-python has no CPython 3.9 build\nfor it. Python 3.9 reached end of life in October 2025.\n\nRaise the floor to Python 3.10 everywhere it is stated: requires-python,\nthe classifiers, the pyo3 abi3 feature in pyproject.toml and in the\nbinding crate, the README and the CI matrix. CPython 3.10 is available\non every CI runner, including arm64 macOS, so the macOS exclusion goes\naway. pip keeps serving Python 3.9 users the 3.0.1 release.",
+        "tree": "a97ea075eff70fab916684e36aa2d294eecd7de3"
+      },
+      {
+        "message": "feat(release): build riscv64 Linux wheels\n\nPyPI has no riscv64 wheel of zipcodes, so pip on riscv64 Linux builds\nthe sdist and needs a Rust toolchain. The Rust core and its dependencies\nare portable, so add a riscv64 row to the wheels matrix next to the\naarch64 one: maturin-action cross-compiles it on the same ubuntu-latest\nhost into a manylinux abi3 wheel, which publish-pypi uploads with the\nothers. Name riscv64 in the README list of prebuilt wheel platforms.",
+        "tree": "e7f530e5379f3c5e4c46cdbba8fa4027a9de4ea1"
+      }
+    ],
+    "head": "e74cda52905f9f6046074be105c7b7a9c3bdf015",
+    "reasons": [],
+    "rules_from": [],
+    "series_digest": "315d5e3d87f0af03b554bd72fd6a8eebbb341cc4efba0d34af8cc2441e5f0e75",
+    "text_digest": "aa1bb9bb5b13be6902454fff0166a89bb39303fd09b385acf75ae33572d65eb5",
+    "title": "feat!: build riscv64 Linux wheels and require Python 3.10",
+    "verdict": "pass"
+  },
+  "digests": {
+    "series": "315d5e3d87f0af03b554bd72fd6a8eebbb341cc4efba0d34af8cc2441e5f0e75"
+  },
+  "evidence_id": "submission-rewrite-seanpianka--zipcodes--577-r25-49100939218",
+  "kind": "submission_rewrite",
+  "limitations": [],
+  "policy_version": "2026-11-18.1-proposed",
+  "schema_version": 1,
+  "summary": "The submission rewrite passed the trusted check."
+}
