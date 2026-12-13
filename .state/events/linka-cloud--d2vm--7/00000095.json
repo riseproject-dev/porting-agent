@@ -1,0 +1,30 @@
+{
+  "at": "2026-12-13T11:14:50.174370+00:00",
+  "cause": {
+    "id": "package-comment-7671177635",
+    "type": "tick"
+  },
+  "contribution_id": "linka-cloud--d2vm/7",
+  "details": {
+    "existing": false,
+    "from_state": "handoff.preparing",
+    "head": "3bf446fc9abc4a7814e180d552eeac10567a8070",
+    "package_url": "https://github.com/riseproject-dev/porting-agent/issues/7#issuecomment-7671177635",
+    "to_state": "handoff.waiting_upstream_pr",
+    "verb": "confirm_submission_package"
+  },
+  "from": {
+    "activity": "preparing"
+  },
+  "kind": "confirm_submission_package",
+  "revision_bumped": false,
+  "run": {
+    "attempt": 1,
+    "id": 49102558058
+  },
+  "schema_version": 1,
+  "sequence": 95,
+  "to": {
+    "activity": "waiting_upstream_pr"
+  }
+}
