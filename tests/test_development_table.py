@@ -18,7 +18,6 @@ import unittest
 from datetime import datetime, timedelta
 from unittest import mock
 
-import capacity
 import ci_rerun
 import collect
 import commands
@@ -103,8 +102,7 @@ def tick(rec, publications=(), *, observe=True, verdict="pending", head=SHA_A, f
                        side_effect=lambda _api, outcome, _record: outcome), \
             contextlib.redirect_stderr(io.StringIO()):
         return reconcile.tick(api or (helpers.NoReadApi() if observe else None), snapshot,
-                              policy=POLICY, now=now, publications=list(publications),
-                              pressure=capacity.Pressure(ok=True), observe=observe,
+                              policy=POLICY, now=now, publications=list(publications), observe=observe,
                               task_runs=task_runs, run_readings=readings,
                               effect_outcomes=effect_outcomes, provision=provision)
 
@@ -389,8 +387,7 @@ class TestPushedResults(unittest.TestCase):
             snapshot = reconcile.Snapshot({"c": copy.deepcopy(rec)}, {}, {}, {})
             with contextlib.redirect_stderr(io.StringIO()):
                 out = reconcile.tick(None, snapshot, policy=POLICY, now=T,
-                                     publications=[result],
-                                     pressure=capacity.Pressure(ok=True), observe=False)
+                                     publications=[result], observe=False)
         self.assertEqual(kinds(out), [])
 
     def test_a_branch_that_cannot_be_read_defers_the_fold(self):
@@ -402,8 +399,7 @@ class TestPushedResults(unittest.TestCase):
             snapshot = reconcile.Snapshot({"c": copy.deepcopy(rec)}, {}, {}, {})
             with contextlib.redirect_stderr(io.StringIO()):
                 out = reconcile.tick(None, snapshot, policy=POLICY, now=T,
-                                     publications=[result],
-                                     pressure=capacity.Pressure(ok=True), observe=False)
+                                     publications=[result], observe=False)
         self.assertEqual(kinds(out), [])
         self.assertIn("could not be read", out.report["publications"][0]["deferred"])
 
@@ -1506,7 +1502,7 @@ class TestNoLegacyDevelopmentWrites(unittest.TestCase):
         legacy = record("idle")
         res = controller.tick(contributions={"c": legacy}, consumed={},
                               projects={}, policy=POLICY,
-                              inputs=controller.Inputs(now=T, pressure=capacity.Pressure(ok=True)))
+                              inputs=controller.Inputs(now=T))
         self.assertEqual((res.requested_effects, res.staged), ([], []))
 
 

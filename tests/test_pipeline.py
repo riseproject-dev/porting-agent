@@ -18,7 +18,6 @@ from pathlib import Path
 from unittest import mock
 
 import artifact
-import capacity
 import controller
 import fork_push
 import lifecycle
@@ -118,7 +117,7 @@ class TestPipeline(unittest.TestCase):
         pol = policy(read_only=False)
         # 1. Controller selects a development patch; tasks.py names its run.
         res = controller.tick(contributions={"c": self.rec}, consumed={}, projects={}, policy=pol,
-                              inputs=controller.Inputs(now=self.now, pressure=capacity.Pressure(ok=True)))
+                              inputs=controller.Inputs(now=self.now))
         self.assertEqual(len(res.requested_effects), 1)
         # The committed request: the record the publish job and the
         # reconciler read holds the requested task.
@@ -205,8 +204,7 @@ class TestPipeline(unittest.TestCase):
         pub = dict(outcome, artifact=art.__dict__, task=task, worker_run_id="4242",
                    publication_artifact_id=903,
                    changed_files=outcome["check"].pop("changed_files"))
-        tick = reconcile.tick(api, snap, policy=pol, now=self.now, publications=[pub],
-                              pressure=capacity.Pressure(ok=True))
+        tick = reconcile.tick(api, snap, policy=pol, now=self.now, publications=[pub])
         kinds = [k for k, _ in tick.staged]
         final = [r for k, r in tick.staged if k == "contributions"][-1]
         self.assertEqual(final["fork"]["head_sha"], new_head)
@@ -230,8 +228,7 @@ class TestPipeline(unittest.TestCase):
         snap = reconcile.Snapshot(contributions={"c": rec}, consumed={}, projects={}, evidence={})
         pub = {"status": "rejected", "reason": "nothing to publish (outcome blocked)", "operation": None,
                "artifact": None, "task": {"contribution_id": rec["contribution_id"], "revision": rec["revision"]}}
-        tick = reconcile.tick(api, snap, policy=policy(), now=self.now, publications=[pub],
-                              pressure=capacity.Pressure(ok=True), observe=False)
+        tick = reconcile.tick(api, snap, policy=policy(), now=self.now, publications=[pub], observe=False)
         final = [r for k, r in tick.staged if k == "contributions"][-1]
         self.assertEqual(final["fork"]["head_sha"], self.base)
         self.assertNotEqual(final["activity"], "waiting_ci")
@@ -259,7 +256,7 @@ class TestPushResults(unittest.TestCase):
         with mock.patch("reconcile.collect.branch_head",
                         return_value={"head": self.task.get("expected_head")}):
             return reconcile.tick(None, snap, policy=policy(read_only=False), now=now or self.now,
-                                  publications=pubs, pressure=capacity.Pressure(ok=True),
+                                  publications=pubs,
                                   observe=False)
 
     def final(self, t):
@@ -434,8 +431,7 @@ class TestTaskRunRecovery(unittest.TestCase):
         api = helpers.NoReadApi() if observe else None
         with mock.patch.object(observe_ci, "observe", return_value=observe_ci.Observation()):
             return reconcile.tick(api, snap, policy=policy(read_only=False),
-                                  now=now or self.now, publications=[],
-                                  pressure=capacity.Pressure(ok=True), observe=observe,
+                                  now=now or self.now, publications=[], observe=observe,
                                   task_runs=runs, run_readings=readings or {})
 
     def run_of(self, key, run_id="1", status="completed"):

@@ -24,7 +24,6 @@ import unittest
 from datetime import datetime, timedelta
 from unittest import mock
 
-import capacity
 import collect
 import commands
 import engine
@@ -122,7 +121,7 @@ def ci_snapshot(head, verdict):
 
 
 def tick(record, publications=(), *, observe=False, verdict="pending", head=SHA_A, feedback=None,
-         capacity_ok=True, policy=POLICY, now=T, comments=()):
+         slots=True, policy=POLICY, now=T, comments=()):
     snapshot = reconcile.Snapshot({"c": copy.deepcopy(record)}, {}, {}, {})
     upstream = {"id": UPSTREAM_PR["id"], "number": UPSTREAM_PR["number"], "state": "open",
                 "merged": False, "merged_at": None, "merge_commit_sha": None, "base_ref": "main",
@@ -136,9 +135,9 @@ def tick(record, publications=(), *, observe=False, verdict="pending", head=SHA_
             mock.patch("observe_ci.collect.github_releases", return_value=[]), \
             mock.patch("observe_ci.collect.ci_snapshot", return_value=ci_snapshot(head, verdict)), \
             contextlib.redirect_stderr(io.StringIO()):
-        return reconcile.tick(helpers.NoReadApi() if observe else None, snapshot, policy=policy, now=now,
+        return reconcile.tick(helpers.NoReadApi() if observe else None, snapshot,
+                              policy=policy if slots else helpers.without_slots(policy), now=now,
                               publications=list(publications), comments=list(comments),
-                              pressure=capacity.Pressure(ok=capacity_ok, reason="none"),
                               observe=observe,
                               task_runs=[])
 
@@ -191,9 +190,9 @@ def stopped(phase, verb):
 class TestResultAfterTheWorkWasStopped(unittest.TestCase):
     def assert_recorded_only(self, record, name):
         pub = publication(record, name)
-        # Without capacity the tick requests no new task, so the record shows
+        # Without a worker slot the tick requests no new task, so the record shows
         # exactly what the Result did to it.
-        output = tick(record, [pub], capacity_ok=False)
+        output = tick(record, [pub], slots=False)
         after = final(output, record)
         # Only the replay fence changes.
         self.assertEqual(dict(after, processed_results=[]),
@@ -231,7 +230,7 @@ class TestResultAfterTheWorkWasStopped(unittest.TestCase):
         self.assertEqual(output.report["requested_effects"], [])
         self.assertTrue(output.report["publications"][0]["ignored"].startswith("late Result"))
         # The same artifact on the next tick: nothing is recorded again.
-        again = tick(after, [pub], capacity_ok=False)
+        again = tick(after, [pub], slots=False)
         self.assertEqual(events(again), [])
         self.assertEqual(final(again, after), after)
 
@@ -342,7 +341,7 @@ class TestResultAfterTheWorkWasStopped(unittest.TestCase):
                          ("waiting_ci", None))
         # A push that failed a check made after it returns to repair from it.
         output = tick(record, [publication(record, "pushed_rejected")], head=SHA_B,
-                      capacity_ok=False)
+                      slots=False)
         self.assertEqual([e["kind"] for e in events(output)], ["reject_pushed_patch"])
         after = final(output, record)
         self.assertEqual((after["activity"], after["fork"]["head_sha"]), ("fix_needed", SHA_B))
@@ -382,7 +381,7 @@ class TestResultAfterTheWorkWasStopped(unittest.TestCase):
         pub = dict(publication(record, "published"),
                    task=dict(publication(record, "published")["task"],
                              dedupe_key=planning_task["dedupe_key"]))
-        output = tick(record, [pub], capacity_ok=False)
+        output = tick(record, [pub], slots=False)
         [late] = events(output)
         self.assertEqual((late["kind"], late["details"]["why"]),
                          ("record_late_effect", "late Result: the planning task is not requested in "
@@ -440,7 +439,7 @@ class TestStoppedAndUnrequestedResults(unittest.TestCase):
                        task={"contribution_id": record["contribution_id"], "revision": 2})
         kinds = []
         for index in range(4):
-            output = tick(record, [copy.deepcopy(blocker)], capacity_ok=False,
+            output = tick(record, [copy.deepcopy(blocker)], slots=False,
                           now=T + timedelta(minutes=10 * index))
             record = final(output, record)
             kinds.append([e["kind"] for e in events(output)])
@@ -467,7 +466,7 @@ class TestStoppedAndUnrequestedResults(unittest.TestCase):
                     result = dict(publication(record, name),
                                   task={"contribution_id": record["contribution_id"],
                                         "revision": revision})
-                    output = tick(record, [result], capacity_ok=False)
+                    output = tick(record, [result], slots=False)
                     self.assertEqual([e["kind"] for e in events(output)],
                                      ["pause_on_processing_error", "record_late_effect"])
                     after = final(output, record)

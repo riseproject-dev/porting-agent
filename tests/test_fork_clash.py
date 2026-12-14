@@ -15,7 +15,6 @@ import unittest
 from datetime import datetime
 from pathlib import Path
 
-import capacity
 import comment_links
 import controller
 import engine
@@ -155,8 +154,7 @@ def world(case: str, *, other: bool = True):
     records = {"a": rec} | ({"b": used} if other else {})
     snap = reconcile.Snapshot(records, {}, {}, {})
     result = reconcile.tick(object(), snap, policy=policy(read_only=False),
-                            now=datetime.fromisoformat(NOW), publications=[],
-                            pressure=capacity.Pressure(ok=True), provision=out, observe=False)
+                            now=datetime.fromisoformat(NOW), publications=[], provision=out, observe=False)
     staged = {}
     for kind, item in result.staged:
         staged[kind] = item

@@ -9,11 +9,10 @@ import unittest
 from datetime import datetime
 from pathlib import Path
 
-import capacity
 import plan_gate
 import planning_recovery
 import reconcile
-from tests.helpers import policy
+from tests.helpers import policy, without_slots
 from tests.test_plan_gate import guidelines, project
 
 ROOT = Path(__file__).parents[1]
@@ -99,10 +98,9 @@ class TestPlanningRecordRecovery(unittest.TestCase):
                 {project["project_id"]: project},
                 {},
             ),
-            policy=policy(read_only=False),
+            policy=without_slots(policy(read_only=False)),
             now=datetime.fromisoformat("2026-11-22T02:20:00+00:00"),
             publications=publications,
-            pressure=capacity.Pressure(ok=False, reason="offline"),
             issues=[],
             comments=[],
             observe=False,
@@ -116,7 +114,7 @@ class TestPlanningRecordRecovery(unittest.TestCase):
         self.assertEqual(plan["contribution_id"], "closeio--ciso8601/1")
         self.assertEqual(final["plan_evidence_id"], plan["evidence_id"])
         # The plan admits development on the fork the record names since
-        # before planning: a patch is due, and without capacity no patch
+        # before planning: a patch is due, and without a worker slot no patch
         # task is requested yet.
         self.assertEqual((final["phase"], final["activity"]), ("development", "fix_needed"))
         self.assertEqual(final["fork"], contribution["fork"])

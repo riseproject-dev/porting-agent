@@ -11,7 +11,6 @@ from pathlib import Path
 
 import yaml
 
-import capacity
 import collect
 import controller
 import triggers
@@ -33,7 +32,6 @@ class TestDeterministicController(unittest.TestCase):
         )
         inputs = controller.Inputs(
             now=datetime.fromisoformat(NOW),
-            pressure=capacity.Pressure(ok=True),
         )
         arguments = {
             "contributions": {"record": record},

@@ -15,7 +15,6 @@
     "intake",
     "concurrency",
     "retries",
-    "capacity",
     "human_sla_business_days",
     "recovery_minutes",
     "allowed_state_root"
@@ -136,30 +135,6 @@
         "source_unavailable_minutes": {
           "type": "integer",
           "minimum": 1
-        }
-      }
-    },
-    "capacity": {
-      "type": "object",
-      "additionalProperties": false,
-      "required": [
-        "usage_url",
-        "max_age_seconds",
-        "max_pending_jobs_rise",
-        "max_pending_age_seconds"
-      ],
-      "properties": {
-        "usage_url": {
-          "type": "string"
-        },
-        "max_age_seconds": {
-          "type": "integer"
-        },
-        "max_pending_jobs_rise": {
-          "type": "integer"
-        },
-        "max_pending_age_seconds": {
-          "type": "integer"
         }
       }
     },

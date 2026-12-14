@@ -157,7 +157,7 @@ flowchart TB
 
 Whether lack of capacity is an activity.
 
-**Decision.** It is not. There is no `waiting_capacity` state or flag: the contribution stays in its state while a guard such as a free worker slot or available capacity does not hold, and the status page shows the unmet guard.
+**Decision.** It is not. There is no `waiting_capacity` state or flag: the contribution stays in its state while a guard such as a free worker slot does not hold, and the status page shows the unmet guard. No runner queue is a guard: the planner and the worker run on GitHub-hosted runners.
 
 ```mermaid
 flowchart TB

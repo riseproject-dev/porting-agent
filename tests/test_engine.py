@@ -472,7 +472,7 @@ class TestTableDecisions(unittest.TestCase):
     """Pending feedback, the review rows of the gate, rerun counts per head,
     and the budgets a task request charges."""
 
-    FACTS = {"worker_slot_free", "capacity_available"}
+    FACTS = {"worker_slot_free"}
 
     def fix_needed(self, **fields):
         return contribution(phase="development", activity="fix_needed", **fields)
@@ -921,7 +921,7 @@ class TestEngineRefusesWhatTheTableDoesNotState(unittest.TestCase):
             fix = contribution(phase="development", activity="fix_needed")
             take(
                 fix, "request_patch", policy=POLICY, now=NOW,
-                facts={"worker_slot_free", "capacity_available"},
+                facts={"worker_slot_free"},
                 values={"active_task": dict(SAMPLE["active_task"]),
                         lc.TASK_FEEDBACK: ["review-1"]})
         with self.assertRaises(lc.TransitionError):

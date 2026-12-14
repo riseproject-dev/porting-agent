@@ -17,7 +17,6 @@ from datetime import datetime, timedelta, timezone
 from pathlib import Path
 from unittest import mock
 
-import capacity
 import collect
 import engine
 import lifecycle as lc
@@ -225,7 +224,6 @@ class TestCompletedWorkWaitsForItsResult(unittest.TestCase):
                     return_value={"head": publications[0]["head"]} if publications else None):
                 return reconcile.tick(None, snapshot, policy=POLICY, now=T,
                                       publications=publications,
-                                      pressure=capacity.Pressure(ok=False, reason="none"),
                                       observe=False, task_runs=runs, run_readings={
                                           k: {"result": v, "failure": None}
                                           for k, v in results.items()})

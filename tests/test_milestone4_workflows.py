@@ -9,7 +9,6 @@ from pathlib import Path
 
 import yaml
 
-import capacity
 import controller
 import tasks
 from common import load_policy
@@ -92,7 +91,6 @@ class TestAgentWorkflowContracts(unittest.TestCase):
                 policy=load_policy(),
                 inputs=controller.Inputs(
                     now=datetime.fromisoformat("2026-11-22T02:30:00+00:00"),
-                    pressure=capacity.Pressure(ok=True),
                     tracking_issues={1: issue},
                     provisions=provisions or {},
                 ),

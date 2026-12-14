@@ -15,7 +15,6 @@ import unittest
 from datetime import datetime
 from unittest.mock import patch
 
-import capacity
 import commands
 import controller
 import dev_pr
@@ -469,7 +468,6 @@ def run(rec, outcome=None, minutes=0, **inputs):
     res = controller.tick(contributions={"c": copy.deepcopy(rec)}, consumed={}, projects={},
                           policy=OPEN,
                           inputs=controller.Inputs(now=T0 + timedelta(minutes=minutes),
-                                                   pressure=capacity.Pressure(ok=True),
                                                    effects=made, **inputs))
     current = ([value for kind, value in res.staged if kind == "contributions"] or [rec])[-1]
     events = [value for kind, value in res.staged if kind == "events"]

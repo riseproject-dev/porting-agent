@@ -8,8 +8,7 @@ Inputs, all read-only:
   live CI on the exact head;
 * worker result outcomes (``porting-publication`` artifacts of finished
   worker runs), which carry the Result's artifact identity and the
-  head the run pushed;
-* runner pressure.
+  head the run pushed.
 
 Output: the set of state records to commit (by ``state_commit.publish``)
 and a report. Remote effects are never performed here: the controller
@@ -37,7 +36,6 @@ from typing import Any
 
 import app_token
 import branches
-import capacity
 import ci_logs
 import ci_rerun
 import collect
@@ -2060,7 +2058,7 @@ def development_branch_problem(record: dict) -> str | None:
 
 
 def _tick(api: collect.Api, snap: Snapshot, *, policy: dict, now: datetime,
-         publications: list[dict], pressure: capacity.Pressure,
+         publications: list[dict],
          issues: list[dict] | None = None, comments: list[dict] | None = None,
          acceptances: dict[int, int] | None = None,
          observe: bool = True, task_runs: list[dict] | None = None,
@@ -2314,7 +2312,6 @@ def _tick(api: collect.Api, snap: Snapshot, *, policy: dict, now: datetime,
     res = controller.tick(contributions=contributions, consumed=snap.consumed,
                           projects=snap.projects, policy=policy,
                           inputs=controller.Inputs(now=now, issues=issues or [], comments=comments or [],
-                                                   pressure=pressure,
                                                    handoff_observations=handoff_observations,
                                                    upstream_pr_observations=upstream_pr_observations,
                                                    observed_dev_heads=observed_dev_heads,
@@ -2801,18 +2798,6 @@ def cmd_reconcile(args: argparse.Namespace) -> int:
         except (collect.CollectError, OSError, ValueError) as error:
             runs = readings = None
             print(f"task run recovery and launches skipped this tick: {error}", file=sys.stderr)
-    if args.offline:
-        observed_pressure = capacity.Pressure(ok=False, reason="offline")
-    else:
-        try:
-            usage_snapshot, fetched_at = collect.usage(policy["capacity"]["usage_url"])
-            observed_pressure = capacity.pressure(
-                policy, usage_snapshot, fetched_at=fetched_at, now=now
-            )
-        except Exception as error:
-            observed_pressure = capacity.Pressure(
-                ok=False, reason=f"usage unavailable: {error}"
-            )
     try:
         output = tick(
             api,
@@ -2822,7 +2807,6 @@ def cmd_reconcile(args: argparse.Namespace) -> int:
             run_id=os.environ.get("GITHUB_RUN_ID"),
             pipeline=pipeline_version(),
             publications=publications,
-            pressure=observed_pressure,
             issues=issues,
             comments=comments,
             observe=not args.offline,

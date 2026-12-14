@@ -115,6 +115,13 @@ def policy(**over):
     return p
 
 
+def without_slots(policy_: dict) -> dict:
+    """``policy_`` with no worker slot: a tick allocates no task."""
+    p = copy.deepcopy(policy_)
+    p["concurrency"] = dict(p["concurrency"], coding_workers=0)
+    return p
+
+
 def contribution(phase="development", **over):
     rec = lifecycle.new_contribution(
         contribution_id="example--proj/12", project_id="example--proj",

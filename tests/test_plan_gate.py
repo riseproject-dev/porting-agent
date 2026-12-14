@@ -10,7 +10,6 @@ import unittest
 from datetime import datetime
 from pathlib import Path
 
-import capacity
 import collect
 import commit_rules
 import controller
@@ -375,7 +374,7 @@ class TestImmutableTrackingIssue(unittest.TestCase):
         issue = {"id": 5000, "number": 12, "body": body,
                  "labels": [{"name": controller.INTAKE_LABEL}]}
         result = controller.tick(contributions={"c": rec}, consumed={}, projects={}, policy=policy(read_only=False),
-                                 inputs=controller.Inputs(now=datetime.fromisoformat(NOW), pressure=capacity.Pressure(ok=True),
+                                 inputs=controller.Inputs(now=datetime.fromisoformat(NOW),
                                                           tracking_issues={12: issue}))
         claimed = [r for k, r in result.staged if k == "contributions"][-1]
         node = task_node(result.requested_effects[0], claimed, allowed_paths=[".github/workflows/*"])

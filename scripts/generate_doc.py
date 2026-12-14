@@ -76,7 +76,7 @@ def _waiting_for(state: dict, key: str, ci_evidence: dict | None) -> str:
     """What a state of kind `running` or `auto_wait` waits for, from the table.
     In an `auto_wait` state: the first row the controller takes whose record
     guards hold, with the guards only the controller observes (a worker
-    slot, capacity), or else the first guard of such a row that does not
+    slot), or else the first guard of such a row that does not
     hold. Otherwise, and in a `running` state: the triggers of the rows that
     leave the state."""
     unmet = None

@@ -32,7 +32,6 @@ from datetime import datetime, timedelta
 from pathlib import Path
 from unittest import mock
 
-import capacity
 import commands
 import common
 import controller
@@ -73,7 +72,7 @@ def tick(rec: dict, *, now=T, pipeline=VERSION, observe=False, head=HEAD, effect
             mock.patch("observe_ci.collect.ci_snapshot", return_value=ci_snapshot(head, "pending")), \
             contextlib.redirect_stderr(io.StringIO()):
         return reconcile.tick(helpers.NoReadApi() if observe else None, snapshot, policy=POLICY,
-                              now=now, publications=[], pressure=capacity.Pressure(ok=True),
+                              now=now, publications=[],
                               observe=observe, pipeline=pipeline,
                               effect_outcomes=effect_outcomes)
 
@@ -297,8 +296,7 @@ class TestTheAutomaticResume(unittest.TestCase):
                 {report()["evidence_id"]: report()})
             with mock.patch("reconcile._heal_invariant", broken), \
                     contextlib.redirect_stderr(io.StringIO()):
-                out = reconcile.tick(None, snapshot(), policy=POLICY, now=T, publications=[],
-                                     pressure=capacity.Pressure(ok=True), observe=False,
+                out = reconcile.tick(None, snapshot(), policy=POLICY, now=T, publications=[], observe=False,
                                      pipeline=new)
                 committed = {r["contribution_id"]: r for kind, r in out.staged
                              if kind == "contributions"}
@@ -309,8 +307,7 @@ class TestTheAutomaticResume(unittest.TestCase):
                 again = reconcile.Snapshot(
                     {k: r for k, r in zip(names, committed.values())}, {}, {},
                     {report()["evidence_id"]: report()})
-                out = reconcile.tick(None, again, policy=POLICY, now=T, publications=[],
-                                     pressure=capacity.Pressure(ok=True), observe=False,
+                out = reconcile.tick(None, again, policy=POLICY, now=T, publications=[], observe=False,
                                      pipeline=new)
                 self.assertEqual(kinds(out), [], names)
 
@@ -382,8 +379,7 @@ class TestARestopThatFails(unittest.TestCase):
         snap = reconcile.Snapshot({"a": stopped}, {}, {}, {report()["evidence_id"]: report()})
         with mock.patch("engine.try_apply_transition", bad), \
                 contextlib.redirect_stderr(io.StringIO()):
-            out = reconcile.tick(None, snap, policy=POLICY, now=T, publications=[],
-                                 pressure=capacity.Pressure(ok=True), observe=False,
+            out = reconcile.tick(None, snap, policy=POLICY, now=T, publications=[], observe=False,
                                  pipeline="2" * 64)
         [error] = out.report["processing_errors"]
         self.assertTrue(error["decision"].startswith("not paused again"), error)

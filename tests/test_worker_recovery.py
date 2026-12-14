@@ -10,7 +10,6 @@ import unittest
 from datetime import datetime
 from pathlib import Path
 
-import capacity
 import lifecycle
 import reconcile
 import worker_recovery
@@ -76,7 +75,6 @@ class TestWorkerBlockedRecovery(unittest.TestCase):
                 policy=policy(read_only=False),
                 now=datetime.fromisoformat(now),
                 publications=[publication],
-                pressure=capacity.Pressure(ok=True),
                 issues=[],
                 comments=[],
                 observe=False,
@@ -144,8 +142,7 @@ class TestWorkerBlockedRecovery(unittest.TestCase):
             res = controller.tick(contributions={"c": record}, consumed={},
                                   projects={}, policy=policy(),
                                   inputs=controller.Inputs(now=datetime.fromisoformat(
-                                      "2026-11-22T06:00:00+00:00"),
-                                      pressure=capacity.Pressure(ok=True)))
+                                      "2026-11-22T06:00:00+00:00")))
             return res, [item for kind, item in res.staged if kind == "contributions"][-1]
 
         # `failed_tasks` is exhausted where the next task is due: the

@@ -12,7 +12,6 @@ import urllib.error
 from datetime import datetime
 from pathlib import Path
 
-import capacity
 import collect
 import controller
 import engine
@@ -509,7 +508,7 @@ class TestProvisioning(unittest.TestCase):
         rec = contribution(phase="queued", activity="idle", fork=None)
         rec["owners"] = {"primary": None, "backup": None, "submitter": None, "handoff_reviewer": None}
         args = dict(consumed={}, projects={}, policy=OPEN,
-                    inputs=controller.Inputs(now=datetime.fromisoformat(NOW), pressure=capacity.Pressure(ok=True)))
+                    inputs=controller.Inputs(now=datetime.fromisoformat(NOW)))
         tick = controller.tick(contributions={"c": rec}, **args)
         self.assertEqual(tick.requested_effects, [])
         self.assertEqual([r["kind"] for k, r in tick.staged if k == "events"], ["begin_provisioning"])
@@ -529,8 +528,7 @@ class TestProvisioning(unittest.TestCase):
         done = provisioning.initialize(api, plan)
         outcome = provisioning.outcome(done, "provisioned")
         snap = reconcile.Snapshot({"c": rec}, {}, {}, {})
-        result = reconcile.tick(api, snap, policy=OPEN, now=datetime.fromisoformat(NOW), publications=[],
-                                pressure=capacity.Pressure(ok=True), provision=outcome)
+        result = reconcile.tick(api, snap, policy=OPEN, now=datetime.fromisoformat(NOW), publications=[], provision=outcome)
         self.assertEqual(result.report["provisioning"],
                          [{"contribution": rec["contribution_id"], "status": "provisioned",
                            "failure": None, "folded": True}])
@@ -548,7 +546,7 @@ class TestProvisioning(unittest.TestCase):
         rec["upstream"]["base_sha"] = None
         source = {"repository_id": 1, "base_ref": "main", "base_sha": SHA_C}
         args = dict(contributions={"c": rec}, consumed={}, projects={}, policy=OPEN,
-                    inputs=controller.Inputs(now=datetime.fromisoformat(NOW), pressure=capacity.Pressure(ok=True), upstream_snapshots={UP: source}))
+                    inputs=controller.Inputs(now=datetime.fromisoformat(NOW), upstream_snapshots={UP: source}))
         tick = controller.tick(**args)
         bound = [r for k, r in tick.staged if k == "contributions"][-1]
         self.assertEqual(bound["upstream"], {"full_name": UP, **source})
@@ -662,7 +660,7 @@ class TestOutcomes(unittest.TestCase):
         self.assertIn("not moved", outcome["reason"])
         snap = reconcile.Snapshot({"c": rec}, {}, {}, {})
         result = reconcile.tick(api, snap, policy=OPEN, now=datetime.fromisoformat(NOW),
-                                publications=[], pressure=capacity.Pressure(ok=True),
+                                publications=[],
                                 provision=outcome, observe=False)
         [event] = [r for k, r in result.staged if k == "events"]
         self.assertEqual((event["kind"], event["details"]["failure"]),

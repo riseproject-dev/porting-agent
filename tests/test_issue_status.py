@@ -306,8 +306,7 @@ class TestClosedTrackingIssues(unittest.TestCase):
             contributions={"c": copy.deepcopy(record)}, consumed={}, projects={},
             policy=POLICY, inputs=controller.Inputs(
                 now=datetime.fromisoformat(NOW), issues=list(issues), comments=list(comments),
-                tracking_issues={number: closed} if tracking is None else tracking,
-                pressure=reconcile.capacity.Pressure(ok=True)))
+                tracking_issues={number: closed} if tracking is None else tracking))
 
     def command(self, record, text):
         return [{"issue_number": record["tracking_issue"]["number"],
@@ -332,7 +331,6 @@ class TestClosedTrackingIssues(unittest.TestCase):
         output = reconcile.tick(
             None, reconcile.Snapshot({"c": copy.deepcopy(record)}, {}, {}, {}),
             policy=POLICY, now=datetime.fromisoformat(NOW), publications=[],
-            pressure=reconcile.capacity.Pressure(ok=False, reason="none"),
             observe=False, task_runs=[], 
             comments=self.command(record, text),
             tracking_issues={number: issue_object(number, "Not planned", state="closed")})

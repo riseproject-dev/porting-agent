@@ -12,7 +12,6 @@ import json
 import unittest
 from datetime import datetime, timedelta
 
-import capacity
 import collect
 import commands
 import controller
@@ -57,13 +56,13 @@ def outcome(rec, status="provisioned", failure=None, **over):
     return out
 
 
-def inputs(at=T, ok=True, comments=(), provisions=None):
-    return controller.Inputs(now=at, pressure=capacity.Pressure(ok=ok), comments=list(comments),
+def inputs(at=T, comments=(), provisions=None):
+    return controller.Inputs(now=at, comments=list(comments),
                              provisions=provisions or {})
 
 
-def tick(rec, at=T, ok=True, comments=(), provisions=None):
-    i = inputs(at, ok, comments, provisions)
+def tick(rec, at=T, comments=(), provisions=None):
+    i = inputs(at, comments, provisions)
     return controller.tick(contributions={"c": copy.deepcopy(rec)}, consumed={}, projects={},
                            policy=POLICY, inputs=i)
 
@@ -393,8 +392,7 @@ class TestProvisioningReadback(unittest.TestCase):
         original = collect.repository
         try:
             collect.repository = lambda a, name: {"id": 2, "full_name": name, "parent_id": 1}
-            return reconcile.tick(api, snap, policy=POLICY, now=T, publications=[],
-                                  pressure=capacity.Pressure(ok=True), provision=provision,
+            return reconcile.tick(api, snap, policy=POLICY, now=T, publications=[], provision=provision,
                                   observe=False)
         finally:
             collect.repository = original

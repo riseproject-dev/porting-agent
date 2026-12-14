@@ -160,8 +160,9 @@ DECISIONS: tuple[Item, ...] = (
         "Capacity waits",
         "Whether lack of capacity is an activity.",
         "It is not. There is no `waiting_capacity` state or flag: the contribution stays in "
-        "its state while a guard such as a free worker slot or available capacity does not "
-        "hold, and the status page shows the unmet guard.",
+        "its state while a guard such as a free worker slot does not hold, and the status "
+        "page shows the unmet guard. No runner queue is a guard: the planner and the worker "
+        "run on GitHub-hosted runners.",
         ("planning.idle", "planning.agent_running", "development.agent_running"),
         edges=(("planning.idle", "dispatch_planning"),
                ("development.agent_running", "open_development_pr"),),

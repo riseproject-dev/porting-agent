@@ -152,7 +152,7 @@ class TestEveryGuardRefusesWithItsKind(unittest.TestCase):
         rec = contribution(activity="fix_needed", plan_evidence_id="plan-1", scope_paths=["a"],
                            paused=True, paused_by="human", paused_at=NOW)
         out = engine.preconditions(rec, "request_patch", policy=POLICY, now=NOW,
-                                   facts={"worker_slot_free", "capacity_available"},
+                                   facts={"worker_slot_free"},
                                    values={"active_task": {}})
         self.assertEqual(out.kind, engine.Refusal.PAUSED)
 

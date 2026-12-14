@@ -7,7 +7,6 @@ import unittest
 from datetime import datetime
 from pathlib import Path
 
-import capacity
 import collect
 import command_feedback
 import controller
@@ -88,8 +87,7 @@ class TestTick(unittest.TestCase):
         return controller.tick(
             contributions=records, consumed={}, projects={}, policy=policy(),
             inputs=controller.Inputs(now=T, tracking_issues=raws,
-                                     deleted_issues=frozenset(deleted),
-                                     pressure=capacity.Pressure(ok=True)))
+                                     deleted_issues=frozenset(deleted)))
 
     def test_a_deleted_issue_withdraws_from_any_state_and_the_others_go_on(self):
         gone = _issue(54, "baseplate--resvg/54", activity="waiting_ci")

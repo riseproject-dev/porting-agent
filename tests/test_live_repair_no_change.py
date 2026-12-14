@@ -24,7 +24,6 @@ from datetime import datetime
 from pathlib import Path
 from unittest import mock
 
-import capacity
 import commands
 import controller
 import lifecycle
@@ -110,8 +109,7 @@ def tick(record, *, publications=(), runs=None, now="2026-11-22T10:50:00+00:00")
                                  if (record.get("active_task") or {}).get("generation") is not None
                                  else {})),
             policy=policy(read_only=False),
-            now=datetime.fromisoformat(now), publications=list(publications),
-            pressure=capacity.Pressure(ok=True), issues=[], comments=[],
+            now=datetime.fromisoformat(now), publications=list(publications), issues=[], comments=[],
             task_runs=runs)
 
 
@@ -381,8 +379,7 @@ class TestLiveR6SelfHeals(unittest.TestCase):
             rec = dict(rec, contribution_id="example--proj/12")
             res = controller.tick(contributions={"c": rec}, consumed={},
                                   projects={}, policy=policy(), inputs=controller.Inputs(
-                                      now=datetime.fromisoformat("2026-11-22T11:30:00+00:00"),
-                                      pressure=capacity.Pressure(ok=True)))
+                                      now=datetime.fromisoformat("2026-11-22T11:30:00+00:00")))
             return res, [item for kind, item in res.staged if kind == "contributions"][-1]
 
         res, waiting = select(fix_needed)

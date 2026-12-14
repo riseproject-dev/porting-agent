@@ -12,7 +12,6 @@ import unittest
 from datetime import datetime, timezone
 from pathlib import Path
 
-import capacity
 import controller
 import reconcile
 import tasks
@@ -50,7 +49,7 @@ class TestParallelTasks(unittest.TestCase):
         records["busy"] = busy
         res = controller.tick(contributions=copy.deepcopy(records), consumed={},
                               projects={}, policy=pol,
-                              inputs=controller.Inputs(now=T, pressure=capacity.Pressure(ok=True)))
+                              inputs=controller.Inputs(now=T))
         # 1. Both due contributions get a task of their own; the busy one none.
         selected = sorted(item["contribution"] for item in res.report["selected"])
         self.assertEqual(selected, ["example--proj1/11", "example--proj2/12"])
@@ -78,8 +77,7 @@ class TestParallelTasks(unittest.TestCase):
         snap = reconcile.Snapshot(contributions={f"c{i}": claimed[cid]
                                                  for i, cid in enumerate(sorted(selected))},
                                   consumed={}, projects={}, evidence={})
-        out = reconcile.tick(None, snap, policy=pol, now=T, publications=pubs,
-                             pressure=capacity.Pressure(ok=True), observe=False)
+        out = reconcile.tick(None, snap, policy=pol, now=T, publications=pubs, observe=False)
         folded = {r["contribution_id"]: r for k, r in out.staged if k == "contributions"}
         # Each plan admits development on the fork its record names, and the
         # patch task of each is requested in the same tick.

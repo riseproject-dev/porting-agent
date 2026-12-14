@@ -17,7 +17,6 @@ import unittest
 from datetime import datetime, timedelta
 from pathlib import Path
 
-import capacity
 import ci_evidence
 import commands
 import controller
@@ -73,7 +72,7 @@ def select(record, *, evidence=None, now=T, slots=1, provisioned=False):
     res = controller.tick(contributions={"c": record}, consumed={}, projects={},
                           policy=policy(concurrency=dict(POLICY["concurrency"],
                                                          coding_workers=slots)),
-                          inputs=controller.Inputs(now=now, pressure=capacity.Pressure(ok=True),
+                          inputs=controller.Inputs(now=now,
                                                    provisions=provisions),
                           evidence=evidence or {})
     staged = [r for kind, r in res.staged if kind == "contributions"]
@@ -123,7 +122,7 @@ class TestLateResultMatrix(unittest.TestCase):
                     if task.get("dedupe_key", key) is None:
                         del pub["task"]["dedupe_key"]
                     self.assertEqual(reconcile.result_mismatch(record, pub), why)
-                    output = tick(record, [pub], capacity_ok=False)
+                    output = tick(record, [pub], slots=False)
                     after = final(output, record)
                     if why is None:
                         self.assertNotIn("record_late_effect", [e["kind"] for e in events(output)])
@@ -156,7 +155,7 @@ class TestLateResultMatrix(unittest.TestCase):
                 pub = dict(publication(record, "published"), task=dict(bare))
                 self.assertEqual(reconcile.result_mismatch(record, pub),
                                  "late Result: its task names no task identity")
-                output = tick(record, [pub], capacity_ok=False)
+                output = tick(record, [pub], slots=False)
                 self.assertEqual([e["kind"] for e in events(output)], ["record_late_effect"])
                 late = events(output)[0]["details"]
                 self.assertEqual((late["task_generation"], late["task_work"]), (None, None))
@@ -200,7 +199,7 @@ class TestLateResultMatrix(unittest.TestCase):
         record = self.record(generation=0, revision=5)
         pub = dict(publication(record, "published"),
                    task={"contribution_id": record["contribution_id"], "revision": 5})
-        after = final(tick(record, [pub], capacity_ok=False), record)
+        after = final(tick(record, [pub], slots=False), record)
         self.assertEqual(after["active_task"], record["active_task"])
         graph = after["active_task"]["dedupe_key"]
         after = dict(after, active_task=dict(after["active_task"], launched_at=NOW))
@@ -251,12 +250,12 @@ class TestLateResultMatrix(unittest.TestCase):
         record = self.record()
         newest = dict(result(record, "published"), publication_artifact_id=1001)
         older = dict(result(record, "infra_error"), publication_artifact_id=1000)
-        output = tick(record, [older, newest], capacity_ok=False)
+        output = tick(record, [older, newest], slots=False)
         self.assertEqual(final(output, record)["activity"], "waiting_ci")
         late = [e for e in events(output) if e["kind"] == "record_late_effect"]
         self.assertEqual([e["details"]["why"] for e in late], ["superseded publication artifact"])
         self.assertEqual(sorted(final(output, record)["processed_results"]), [1000, 1001])
-        again = tick(final(output, record), [older, newest], capacity_ok=False)
+        again = tick(final(output, record), [older, newest], slots=False)
         self.assertEqual(events(again), [])
 
     def test_the_publisher_checks_the_identity(self):
@@ -284,7 +283,7 @@ class TestLateResultMatrix(unittest.TestCase):
         self.assertEqual(output.report["observation"][0]["note"],
                          "development.agent_running has no observation row")
         # The Result of that task is then folded at its revision.
-        folded = final(tick(record, [result(record, "published")], capacity_ok=False), record)
+        folded = final(tick(record, [result(record, "published")], slots=False), record)
         self.assertEqual(folded["activity"], "waiting_ci")
         observed = final(tick(folded, observe=True, head=SHA_B), folded)
         self.assertEqual((observed["revision"], observed["fork"]["head_sha"]), (6, SHA_B))

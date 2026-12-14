@@ -18,7 +18,6 @@ import unittest
 from datetime import datetime
 from pathlib import Path
 
-import capacity
 import controller
 import effects
 import engine
@@ -489,7 +488,7 @@ def tick(rec, pubs=(), *, effect_outcomes=None, branch=CANDIDATE):
     snap = reconcile.Snapshot(contributions={"c": rec}, consumed={}, projects={}, evidence={})
     with mock.patch("reconcile.collect.branch_head", return_value={"head": branch}):
         return reconcile.tick(None, snap, policy=POLICY, now=datetime.fromisoformat(NOW),
-                              publications=list(pubs), pressure=capacity.Pressure(ok=True),
+                              publications=list(pubs),
                               observe=False, effect_outcomes=effect_outcomes)
 
 

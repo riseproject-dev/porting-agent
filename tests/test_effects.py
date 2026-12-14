@@ -21,7 +21,6 @@ from pathlib import Path
 from unittest import mock
 
 import app_token
-import capacity
 import ci_rerun
 import collect
 import controller
@@ -882,7 +881,7 @@ def tick(rec, out=None, *, at=T, pol=OPEN, evidence=None, **inputs):
         return controller.tick(
             contributions={"c": copy.deepcopy(rec)}, consumed={}, projects={}, policy=pol,
             evidence=evidence,
-            inputs=controller.Inputs(now=at, pressure=capacity.Pressure(ok=True), effects=made,
+            inputs=controller.Inputs(now=at, effects=made,
                                      **inputs))
 
 
@@ -1100,7 +1099,7 @@ class TestFoldDevelopmentPR(unittest.TestCase):
         with contextlib.redirect_stderr(io.StringIO()):
             result = controller.tick(
                 contributions={"c": copy.deepcopy(rec)}, consumed={}, projects={}, policy=OPEN,
-                inputs=controller.Inputs(now=T, pressure=capacity.Pressure(ok=True),
+                inputs=controller.Inputs(now=T,
                                          effects={"example--gone/9": other}))
         self.assertEqual((result.report["effects"], staged(result, "events")), ([], []))
 

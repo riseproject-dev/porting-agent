@@ -17,7 +17,6 @@ from cryptography.hazmat.primitives import serialization
 from cryptography.hazmat.primitives.asymmetric import rsa
 
 import app_token
-import capacity
 import collect
 import effects
 import provisioning
@@ -153,7 +152,7 @@ class TestRun(unittest.TestCase):
                          ("provisioned", SHA_B, SHA_C))
         snap = reconcile.Snapshot({"c": rec}, {}, {}, {})
         result = reconcile.tick(api, snap, policy=OPEN, now=datetime.fromisoformat(NOW),
-                                publications=[], pressure=capacity.Pressure(ok=True),
+                                publications=[],
                                 provision=done.outcome, observe=False)
         event = [r for k, r in result.staged if k == "events"][0]
         self.assertEqual((event["kind"], event["details"]["replaced_head"],
@@ -215,7 +214,7 @@ class TestRun(unittest.TestCase):
         outcome = Pass(api, rec).outcome
         snap = reconcile.Snapshot({"c": rec}, {}, {}, {})
         result = reconcile.tick(api, snap, policy=OPEN, now=datetime.fromisoformat(NOW),
-                                publications=[], pressure=capacity.Pressure(ok=True),
+                                publications=[],
                                 provision=outcome, observe=False)
         self.assertEqual([r["kind"] for k, r in result.staged if k == "events"][0], "provision_fork")
         final = [r for k, r in result.staged if k == "contributions"][-1]

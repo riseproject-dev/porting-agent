@@ -17,7 +17,6 @@ import unittest
 from datetime import datetime, timedelta
 from unittest import mock
 
-import capacity
 import engine
 import lifecycle
 import observe_ci
@@ -63,7 +62,6 @@ class World:
                 contextlib.redirect_stderr(io.StringIO()):
             out = reconcile.tick(helpers.NoReadApi(), copy.deepcopy(self.snap), policy=P, now=now,
                                  publications=[], comments=list(comments), issues=[],
-                                 pressure=capacity.Pressure(ok=True),
                                  task_runs=runs if runs is not None else [],
                                  run_readings=readings or {})
         assert out.failures == [], out.failures

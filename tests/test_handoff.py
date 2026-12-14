@@ -32,7 +32,6 @@ from pathlib import Path
 from unittest import mock
 
 import app_token
-import capacity
 import ci_rerun
 import collect
 import controller
@@ -325,8 +324,7 @@ class World:
         with self.patched():
             out = reconcile.tick(self.gh, snap, policy=self.policy, now=now,
                                  publications=list(publications), comments=list(comments),
-                                 effect_outcomes=outcomes,
-                                 pressure=capacity.Pressure(ok=True), task_runs=[])
+                                 effect_outcomes=outcomes, task_runs=[])
         self.assertion_free(out)
         for kind, rec in out.staged:
             if kind == "contributions":

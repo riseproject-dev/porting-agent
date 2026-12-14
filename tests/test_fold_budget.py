@@ -9,7 +9,6 @@ import copy
 import unittest
 from datetime import datetime, timezone
 
-import capacity
 import controller
 import reconcile
 from tests.helpers import contribution, policy
@@ -40,8 +39,7 @@ def planning(n: int) -> tuple[dict, dict]:
 def tick(records: dict, pubs: list[dict]):
     snap = reconcile.Snapshot(contributions=records, consumed={}, projects={},
                               evidence={})
-    return reconcile.tick(None, snap, policy=policy(read_only=False), now=T, publications=pubs,
-                          pressure=capacity.Pressure(ok=True), observe=False)
+    return reconcile.tick(None, snap, policy=policy(read_only=False), now=T, publications=pubs, observe=False)
 
 
 def committed(out) -> dict[str, dict]:
@@ -59,30 +57,26 @@ class TestFolds(unittest.TestCase):
         self.assertFalse([p for p in out.report["publications"] if p.get("deferred")])
 
 
-class TestSameTickCapacity(unittest.TestCase):
-    def test_write_tasks_admitted_in_one_tick_share_the_headroom(self):
+class TestTaskSelectionSlots(unittest.TestCase):
+    def test_write_tasks_are_admitted_by_worker_slots_only(self):
+        """No runner queue gates a task: the planner and the worker run on
+        GitHub-hosted runners. One slot admits one task, two admit both."""
         records = {}
         for n in (1, 2):
             rec = contribution(contribution_id=f"example--proj{n}/12", activity="fix_needed",
                                last_ci_evidence_id=None)
             records[f"c{n}"] = rec
         pol = policy(read_only=False)
-        pol["concurrency"] = dict(pol["concurrency"], coding_workers=4)
-        # Headroom for one job: 99 pending of 100, none reserved.
-        pressure = capacity.Pressure(ok=True, pending=0,
-                                     per_entity={capacity.RISE_ENTITY: {"pending": 99}})
+        pol["concurrency"] = dict(pol["concurrency"], coding_workers=1)
         res = controller.tick(contributions=records, consumed={}, projects={},
-                              policy=pol, inputs=controller.Inputs(now=T, pressure=pressure))
+                              policy=pol, inputs=controller.Inputs(now=T))
         self.assertEqual(len(res.requested_effects), 1)
-        self.assertEqual(len(res.report["selected"]), 1)
-        deferred = [d for d in res.report["deferred"] if "pending" in d["why"]]
-        self.assertEqual(len(deferred), 1)
-        # With headroom for both, both are admitted.
-        roomy = capacity.Pressure(ok=True, per_entity={capacity.RISE_ENTITY: {"pending": 98}})
+        self.assertEqual([d["why"] for d in res.report["deferred"]], ["no worker slot"])
+        pol["concurrency"] = dict(pol["concurrency"], coding_workers=2)
         res = controller.tick(contributions=copy.deepcopy(records), consumed={},
-                              projects={}, policy=pol,
-                              inputs=controller.Inputs(now=T, pressure=roomy))
+                              projects={}, policy=pol, inputs=controller.Inputs(now=T))
         self.assertEqual(len(res.requested_effects), 2)
+        self.assertEqual(res.report["deferred"], [])
 
 
 if __name__ == "__main__":

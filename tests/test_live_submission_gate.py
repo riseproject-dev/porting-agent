@@ -16,7 +16,6 @@ from datetime import datetime
 from pathlib import Path
 from unittest import mock
 
-import capacity
 import collect
 import controller
 import engine
@@ -66,7 +65,7 @@ class TestGateRecordUnderTheOrdinaryController(unittest.TestCase):
     """Ticks keep the record; only table verbs move it."""
 
     def tick(self, record, *, comments=(), publications=(), snapshot=None, head=HEAD, feedback=None,
-             pressure=True):
+             slots=True):
         contributions = {"c": record}
         with mock.patch("observe_ci.collect.branch_head", return_value={"head": head}), \
              mock.patch("observe_ci.collect.development_review_feedback", return_value=feedback), \
@@ -74,8 +73,8 @@ class TestGateRecordUnderTheOrdinaryController(unittest.TestCase):
             return reconcile.tick(
                 helpers.NoReadApi(), reconcile.Snapshot(contributions, {}, {},
                                              {CI_EVIDENCE: load("evidence-ci.json")}),
-                policy=policy(), now=T, publications=list(publications), comments=list(comments),
-                pressure=capacity.Pressure(ok=pressure), task_runs=[])
+                policy=policy() if slots else helpers.without_slots(policy()), now=T,
+                publications=list(publications), comments=list(comments), task_runs=[])
 
     def passed(self, head=HEAD, conclusion="success", status="completed"):
         run = {"id": 45008094068, "head_sha": head, "run_attempt": 1, "status": status,
@@ -114,7 +113,7 @@ class TestGateRecordUnderTheOrdinaryController(unittest.TestCase):
         for record in (gate_record(), dict(gate_record(), paused=True, paused_at=NOW, paused_by="human")):
             result = controller.tick(
                 contributions={"c": record}, consumed={}, projects={},
-                policy=policy(), inputs=controller.Inputs(now=T, pressure=capacity.Pressure(ok=True)))
+                policy=policy(), inputs=controller.Inputs(now=T))
             self.assertEqual(result.requested_effects, [])
             self.assertEqual(result.staged, [])
             self.assertIsNone(controller._actionable(record))
@@ -247,7 +246,7 @@ class TestGateRecordUnderTheOrdinaryController(unittest.TestCase):
 
     def test_a_ci_failure_on_the_candidate_head_returns_for_repair(self):
         record = gate_record()
-        output = self.tick(record, snapshot=self.passed(conclusion="failure"), pressure=False)
+        output = self.tick(record, snapshot=self.passed(conclusion="failure"), slots=False)
         after = self.final(output, record)
         self.assertEqual(self.events(output), ["return_for_repair"])
         self.assertEqual((engine.state_key(after), after["revision"]), ("development.fix_needed", 7))
@@ -270,7 +269,7 @@ class TestGateRecordUnderTheOrdinaryController(unittest.TestCase):
         for snapshot in (self.passed(), self.passed(status="in_progress")):
             with self.subTest(status=snapshot.runs[0]["status"]):
                 output = self.tick(record, feedback=self.REVIEW, snapshot=snapshot,
-                                   pressure=False)
+                                   slots=False)
                 after = self.final(output, record)
                 self.assertEqual(self.events(output), ["record_actionable_review"])
                 self.assertEqual(engine.state_key(after), "development.fix_needed")
@@ -297,7 +296,7 @@ class TestGateRecordUnderTheOrdinaryController(unittest.TestCase):
         `development.fix_needed`, so it is not dropped."""
         record = gate_record()
         output = self.tick(record, feedback=self.REVIEW,
-                           snapshot=self.passed(conclusion="failure"), pressure=False)
+                           snapshot=self.passed(conclusion="failure"), slots=False)
         after = self.final(output, record)
         self.assertEqual(self.events(output), ["return_for_repair", "record_actionable_review"])
         self.assertEqual((engine.state_key(after), after["revision"]), ("development.fix_needed", 8))
@@ -330,7 +329,7 @@ class TestGateRecordUnderTheOrdinaryController(unittest.TestCase):
         feedback = dict(self.REVIEW, inquiry_conversation_comment_ids=[88],
                         inquiry_conversation_comments=[{"id": 88, "body": "Why riscv64 only?"}])
         output = self.tick(record, feedback=feedback,
-                           snapshot=self.passed(conclusion="failure"), pressure=False)
+                           snapshot=self.passed(conclusion="failure"), slots=False)
         after = self.final(output, record)
         self.assertEqual(self.events(output),
                          ["record_explanation", "return_for_repair", "record_actionable_review"])
@@ -368,7 +367,7 @@ class TestGateRecordUnderTheOrdinaryController(unittest.TestCase):
         record = gate_record()
         feedback = dict(self.REVIEW, inquiry_conversation_comment_ids=[88],
                         inquiry_conversation_comments=[{"id": 88, "body": "Why riscv64 only?"}])
-        output = self.tick(record, feedback=feedback, pressure=False)
+        output = self.tick(record, feedback=feedback, slots=False)
         after = self.final(output, record)
         self.assertEqual(self.events(output), ["record_explanation", "record_actionable_review"])
         self.assertEqual((engine.state_key(after), after["revision"]), ("development.fix_needed", 7))

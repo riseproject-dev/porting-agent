@@ -286,7 +286,7 @@ class TestPauseMask(unittest.TestCase):
         self.assertEqual(engine.state_key(paused), "development.fix_needed")
         for name in RESULTS:
             with self.subTest(result=name):
-                output = tick(paused, [publication(record, name)], capacity_ok=True)
+                output = tick(paused, [publication(record, name)], slots=True)
                 after = final(output, paused)
                 self.assertEqual(output.report["requested_effects"], [])
                 self.assertEqual(after["budget"], paused["budget"])
@@ -296,7 +296,7 @@ class TestPauseMask(unittest.TestCase):
         # Not paused, the same state requests a task.
         resumed = apply_command(paused, commands.parse(
             f"/upstreaming resume revision={paused['revision']} reason=go")).record
-        output = tick(resumed, capacity_ok=True)
+        output = tick(resumed, slots=True)
         # No failing CI job and no feedback is recorded: the task the pause
         # stopped is requested again as the patch it was (`request_patch`).
         self.assertEqual([w["task"] for w in output.report["requested_effects"]],
@@ -351,7 +351,6 @@ class TestReminders(unittest.TestCase):
     def ticks(self, record, now):
         output = reconcile.tick(None, reconcile.Snapshot({"c": copy.deepcopy(record)}, {}, {}, {}),
                                 policy=POLICY, now=datetime.fromisoformat(now), publications=[],
-                                pressure=reconcile.capacity.Pressure(ok=False, reason="none"),
                                 observe=False, task_runs=[])
         return final(output, record), events(output)
 
@@ -413,7 +412,6 @@ class TestReminders(unittest.TestCase):
                                                          {}),
                                 policy=POLICY, now=datetime.fromisoformat(now), publications=[],
                                 comments=[resume],
-                                pressure=reconcile.capacity.Pressure(ok=False, reason="none"),
                                 observe=False, task_runs=[])
         return final(output, record), events(output)
 
@@ -519,7 +517,6 @@ class TestControllerStops(unittest.TestCase):
             contributions={"c": copy.deepcopy(record)}, consumed={}, projects={},
             policy=POLICY, inputs=controller.Inputs(
                 now=datetime.fromisoformat(NOW), issues=[], comments=list(comments),
-                pressure=reconcile.capacity.Pressure(ok=True),
                 upstream_snapshots=self.snapshot()))
         return result
 

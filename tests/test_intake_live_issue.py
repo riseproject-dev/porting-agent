@@ -10,7 +10,6 @@ from datetime import datetime
 from pathlib import Path
 
 import canary
-import capacity
 import intake
 import reconcile
 import state
@@ -89,7 +88,6 @@ class TestCanonicalIssueBody(unittest.TestCase):
             policy=self.policy,
             now=datetime.fromisoformat(NOW),
             publications=[],
-            pressure=capacity.Pressure(ok=True),
             issues=[issue],
             comments=[],
             acceptances={issue["id"]: OWNER["id"]},
@@ -142,7 +140,6 @@ class TestCanonicalIssueBody(unittest.TestCase):
             policy=self.policy,
             now=datetime.fromisoformat(NOW),
             publications=[],
-            pressure=capacity.Pressure(ok=True),
             issues=[issue],
             comments=[],
             acceptances={},

@@ -233,8 +233,7 @@ class TestGenerateUpstreamingDoc(unittest.TestCase):
     def test_task_that_is_due_names_the_guard_it_waits_on(self):
         from tests.helpers import contribution
         label = generate_doc.status_label(contribution(activity="fix_needed"))
-        self.assertEqual(label, "Development (next: request_patch, once worker slot free; "
-                                "capacity available)")
+        self.assertEqual(label, "Development (next: request_patch, once worker slot free)")
         exhausted = contribution(activity="fix_needed")
         exhausted["budget"]["attempts_used"] = 99
         self.assertEqual(generate_doc.status_label(exhausted),

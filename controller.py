@@ -21,7 +21,6 @@ from datetime import datetime, timedelta
 from typing import Any
 
 import branches
-import capacity
 import ci_rerun
 import collect
 import commands
@@ -54,7 +53,6 @@ class Inputs:
     # The tracking issues that GitHub answers 404 or 410 on a direct read:
     # deleted by their owner.
     deleted_issues: frozenset[int] = frozenset()
-    pressure: capacity.Pressure | None = None
     # What the observation of the locked upstream-PR wait found this tick, by
     # contribution: the reminder states a mismatch.
     handoff_observations: dict[str, dict] = field(default_factory=dict)
@@ -115,7 +113,7 @@ def _actionable(c: dict) -> str | None:
         return None
     if c.get("active_task"):
         return None   # a task was already requested for this contribution; wait for its outcome
-    if c["activity"] in ("agent_running", "waiting_human", "waiting_ci", "waiting_capacity"):
+    if c["activity"] in ("agent_running", "waiting_human", "waiting_ci"):
         return None
     if c["phase"] == "upstream_review" and c["activity"] == "fix_needed":
         return "upstream_revision"
@@ -140,7 +138,6 @@ TASK_DEADLINE_HOURS = 18
 PRIORITY = {"upstream_revision": 0, "submission_rewrite": 0,
             "development_repair": 1,
             "development_patch": 2, "planning": 3}
-WRITE_KINDS = {"upstream_revision", "development_repair", "development_patch"}
 
 # The rows of the table that allocate a due task, by the state it is due in, in
 # the order they are tried; their guards are exclusive. A request in
@@ -161,7 +158,7 @@ EXHAUSTIONS = {
     "upstream_review.fix_needed": ("exhaust_task_total", "exhaust_failed_tasks"),
 }
 # The facts the controller establishes for an allocation it is about to take.
-ALLOCATION_FACTS = frozenset({"worker_slot_free", "capacity_available"})
+ALLOCATION_FACTS = frozenset({"worker_slot_free"})
 
 
 def task_for(verb: str, record: dict) -> str:
@@ -824,7 +821,7 @@ def tick(*, contributions: dict[str, dict], consumed: dict[int, dict],
         with isolation.contribution(cid, "effect"):
             _effect_waits(by_id[cid], inputs, by_id, res, now, policy, evidence or {})
 
-    # 8-10. Select bounded work, honouring capacity and one worker. In a
+    # 8-10. Select bounded work within the worker slots. In a
     # state of the table, a task is allocated by the row the table names for
     # it, and an exhausted budget takes its exhaustion row instead.
     evidence = evidence or {}
@@ -934,10 +931,6 @@ def tick(*, contributions: dict[str, dict], consumed: dict[int, dict],
     slots = policy["concurrency"]["coding_workers"] - sum(
         1 for c in by_id.values()
         if c.get("active_task") or c["activity"] == "agent_running")
-    pressure = inputs.pressure
-    # The jobs of the write tasks admitted earlier in this tick: each one
-    # takes its share of the headroom the next one is admitted against.
-    admitted_jobs = 0
     for _p, _t, kind, c, verb in candidates:
         if c["contribution_id"] in skip:
             continue
@@ -945,17 +938,7 @@ def tick(*, contributions: dict[str, dict], consumed: dict[int, dict],
             if slots <= 0:
                 rep["deferred"].append({"contribution": c["contribution_id"], "why": "no worker slot"})
                 continue
-            if kind in WRITE_KINDS:
-                ok, why = capacity.admit_expensive(
-                    pressure or capacity.Pressure(ok=False, reason="no usage data"),
-                    reserved=admitted_jobs,
-                    estimated_jobs=1, policy=policy)
-                if not ok:
-                    rep["deferred"].append({"contribution": c["contribution_id"], "why": why})
-                    continue
             slots -= 1
-            if kind in WRITE_KINDS:
-                admitted_jobs += 1
             claimed = c
             ci = evidence.get(claimed.get("last_ci_evidence_id") or "")
             cluster = engine.recorded_failing_job(claimed, ci)[1]
@@ -987,8 +970,6 @@ def tick(*, contributions: dict[str, dict], consumed: dict[int, dict],
             by_id[c["contribution_id"]] = claimed
             if not claimed.get("active_task"):
                 slots += 1
-                if kind in WRITE_KINDS:
-                    admitted_jobs -= 1
                 continue
             aw = claimed["active_task"]
             work = {
@@ -1190,7 +1171,7 @@ def _due_allocation(due: dict, allocations: tuple[str, ...], facts: frozenset, c
                     inputs: Inputs, policy: dict,
                     now: str) -> tuple[str | None, str | None, dict | None]:
     """The row that allocates the task due in this state once a worker slot
-    and capacity are free, or why none applies, and the record after it:
+    is free, or why none applies, and the record after it:
     evaluated here (nothing is staged), and taken by the selection once the
     slot is assigned."""
     match engine.dispatch(engine.try_apply_one_of(

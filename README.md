@@ -37,7 +37,6 @@ python -m state check-diff BASE CANDIDATE
 python -m lifecycle check
 python -m triggers audit
 python -m commands parse FILE
-python -m capacity observe
 python -m reconcile --offline
 ```
 

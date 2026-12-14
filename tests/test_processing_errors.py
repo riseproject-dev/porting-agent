@@ -31,7 +31,6 @@ from pathlib import Path
 from types import SimpleNamespace
 from unittest import mock
 
-import capacity
 import collect
 import controller
 import engine
@@ -151,7 +150,7 @@ def tick(records, *, publications=(), comments=(), issues=(), observe=True, verd
         stack.enter_context(contextlib.redirect_stderr(io.StringIO()))
         return reconcile.tick(helpers.NoReadApi(), snapshot, policy=policy, now=T, run_id=run_id,
                               publications=list(publications), comments=list(comments),
-                              issues=list(issues), pressure=capacity.Pressure(ok=True),
+                              issues=list(issues),
                               observe=observe, task_runs=[], pipeline=pipeline)
 
 
@@ -645,7 +644,7 @@ class TestTruncatedReadOnTheLiveHandoffRecord(unittest.TestCase):
         api = collect.Api(token="", session=Session(self.opener(**failure)))
         with contextlib.redirect_stderr(io.StringIO()):
             output = reconcile.tick(api, snapshot, policy=POLICY, now=T, run_id="4242",
-                                    publications=[], pressure=capacity.Pressure(ok=True),
+                                    publications=[],
                                     task_runs=[])
         for kind, record in output.staged:
             store.stage(kind, record)
@@ -772,7 +771,6 @@ class TestRepeatedErrorAndResume(unittest.TestCase):
                 return reconcile.tick(helpers.NoReadApi(), snapshot, policy=POLICY, now=T,
                                       run_id="4242", publications=[], issues=[issue()],
                                       acceptances={77: OWNER["id"]}, observe=False,
-                                      pressure=capacity.Pressure(ok=True),
                                       upstream_snapshots=snapshots)
         output = run([("controller._actionable", only_for(cid, REAL["_actionable"]))])
         self.assertEqual(staged_for(output, cid), [])
@@ -909,10 +907,6 @@ class TestReconcileCommand(unittest.TestCase):
             stack.enter_context(contextlib.redirect_stdout(self.stdout))
             stack.enter_context(mock.patch("reconcile.load_policy", return_value=POLICY))
             stack.enter_context(mock.patch.dict("os.environ", {"GITHUB_RUN_ID": "4242"}))
-            stack.enter_context(mock.patch(
-                "capacity.Pressure", side_effect=lambda **_k: SimpleNamespace(ok=True, reason="")))
-            stack.enter_context(mock.patch("controller.capacity.admit_expensive",
-                                           return_value=(True, None)))
             for target, replacement in patches:
                 stack.enter_context(mock.patch(target, side_effect=replacement))
             try:

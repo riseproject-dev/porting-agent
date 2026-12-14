@@ -15,7 +15,6 @@ import itertools
 import unittest
 from datetime import datetime
 
-import capacity
 import collect
 import commands
 import engine
@@ -126,7 +125,7 @@ def reject_then_wait(case, record, research, pypi=None):
     snapshot = reconcile.Snapshot({"c": copy.deepcopy(rejected)}, {}, {}, {})
     out = reconcile.tick(None, snapshot, policy=POLICY,
                          now=datetime.fromisoformat("2026-11-23T10:00:00+00:00"),
-                         publications=[], pressure=capacity.Pressure(ok=True),
+                         publications=[],
                          observe=False, task_runs=[])
     case.assertEqual([r["kind"] for kind, r in out.staged if kind == "events"],
                      ["exhaust_failed_tasks"])
@@ -545,7 +544,6 @@ class TestCloseConfirmedFromPyPI(unittest.TestCase):
             return reconcile.tick(None, snapshot, policy=POLICY,
                                   now=datetime.fromisoformat("2026-11-23T10:00:00+00:00"),
                                   publications=[copy.deepcopy(publication)],
-                                  pressure=capacity.Pressure(ok=False, reason="x"),
                                   observe=False, task_runs=[], 
                                   pypi=reader)
 
@@ -588,8 +586,7 @@ class TestOverrideEndToEnd(unittest.TestCase):
              api=None, provision=None):
         snapshot = reconcile.Snapshot({"c": copy.deepcopy(record)}, {}, {}, {})
         out = reconcile.tick(api, snapshot, policy=POLICY, now=datetime.fromisoformat(now),
-                             publications=list(publications), comments=list(comments),
-                             pressure=capacity.Pressure(ok=True), observe=False,
+                             publications=list(publications), comments=list(comments), observe=False,
                              task_runs=[], provision=provision,
                              upstream_snapshots={"example/proj": SOURCE})
         staged = [r for kind, r in out.staged if kind == "contributions"]

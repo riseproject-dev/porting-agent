@@ -19,7 +19,6 @@ import unittest
 from datetime import datetime
 from unittest import mock
 
-import capacity
 import ci_evidence
 import collect
 import commands
@@ -77,7 +76,7 @@ def pull(head=SHA_A, state="open", merged=False):
 
 def tick(rec, publications=(), *, verdict="pending", pr=None, branch=SHA_A, feedback=None,
          now=T, evidence=None, contracts=(), pypi=None, contains=None, github=None,
-         audited=None, comments=(), capacity_ok=False, snap=None):
+         audited=None, comments=(), slots=False, snap=None):
     evidence = dict(evidence or {})
     evidence.update({c["evidence_id"]: c for c in contracts})
     snapshot = reconcile.Snapshot({"c": copy.deepcopy(rec)}, {}, {}, evidence, audited or {})
@@ -104,9 +103,9 @@ def tick(rec, publications=(), *, verdict="pending", pr=None, branch=SHA_A, feed
             mock.patch("observe_ci.collect.release_contains",
                        side_effect=lambda _api, _repo, version, _sha: (contains or {}).get(version)), \
             contextlib.redirect_stderr(io.StringIO()):
-        out = reconcile.tick(helpers.NoReadApi(), snapshot, policy=POLICY, now=now,
+        out = reconcile.tick(helpers.NoReadApi(), snapshot,
+                             policy=POLICY if slots else helpers.without_slots(POLICY), now=now,
                              publications=list(publications), comments=list(comments),
-                             pressure=capacity.Pressure(ok=capacity_ok, reason="test"),
                              observe=True,
                              task_runs=[])
     out.reads = reads
@@ -391,7 +390,7 @@ class TestObservation(unittest.TestCase):
                         side_effect=collect.CollectError("GET pulls/9: HTTP 404")), \
                 contextlib.redirect_stderr(io.StringIO()):
             out = reconcile.tick(helpers.NoReadApi(), snapshot, policy=POLICY, now=T, publications=[],
-                                 comments=[abandon], pressure=capacity.Pressure(ok=False),
+                                 comments=[abandon],
                                  observe=True, task_runs=[])
         self.assertEqual(out.failures, [])
         self.assertEqual(kinds(out), ["abandon"])
@@ -559,7 +558,7 @@ class TestRevisionResults(unittest.TestCase):
         failed = tick(after, pr=pull(head=SHA_B), branch=SHA_B, verdict="failed")
         due = final(failed, after)
         evidence = {e["evidence_id"]: e for e in staged(failed, "evidence")}
-        out = tick(due, pr=pull(head=SHA_B), branch=SHA_B, evidence=evidence, capacity_ok=True)
+        out = tick(due, pr=pull(head=SHA_B), branch=SHA_B, evidence=evidence, slots=True)
         self.assertEqual(kinds(out), ["request_upstream_revision"])
         work = final(out, due)["active_task"]
         self.assertEqual(work["revision"], rec["revision"] + 1)
@@ -613,7 +612,7 @@ class TestRevisionResults(unittest.TestCase):
         # The review stays fenced, so the collector reads nothing new and no
         # task is requested for it.
         self.assertEqual(after["processed_review_ids"], [77])
-        again = tick(after, capacity_ok=True)
+        again = tick(after, slots=True)
         self.assertEqual(kinds(again), [])
         self.assertEqual(engine.state_key(final(again, after)), "upstream_review.waiting_ci")
 
@@ -624,7 +623,7 @@ class TestRevisionResults(unittest.TestCase):
         after = final(out, rec)
         self.assertEqual((engine.state_key(after), after["pending_feedback_evidence_ids"]),
                          ("upstream_review.fix_needed", ["review-1"]))
-        work = final(tick(after, capacity_ok=True), after)
+        work = final(tick(after, slots=True), after)
         self.assertEqual(work["active_task"]["task"], "upstream_revision")
         self.assertEqual(work["active_task"]["feedback_evidence_ids"], ["review-1"])
 
@@ -647,7 +646,7 @@ class TestRevisionWork(unittest.TestCase):
         observed = final(failed, rec)
         self.assertEqual(engine.state_key(observed), "upstream_review.fix_needed")
         evidence = {e["evidence_id"]: e for e in staged(failed, "evidence")}
-        out = tick(observed, evidence=evidence, capacity_ok=True)
+        out = tick(observed, evidence=evidence, slots=True)
         self.assertIn("request_upstream_revision", kinds(out))
         after = final(out, observed)
         self.assertEqual(after["active_task"]["task"], "upstream_revision")
@@ -658,7 +657,7 @@ class TestRevisionWork(unittest.TestCase):
         self.assertEqual(request["details"]["charged"], ["task_total"])
 
         reviewed = final(tick(rec, feedback=REVIEW), rec)
-        out = tick(reviewed, capacity_ok=True)
+        out = tick(reviewed, slots=True)
         self.assertIn("request_review_revision", kinds(out))
         after = final(out, reviewed)
         self.assertEqual(after["active_task"]["feedback_evidence_ids"],
@@ -729,7 +728,7 @@ class TestRevisionWork(unittest.TestCase):
             f'/upstreaming resume revision={again["revision"]} reason="go"'))
         self.assertTrue(out.accepted, out.reason)
         self.assertEqual(out.record["budget"]["failed_tasks"], 0)
-        requested = tick(out.record, evidence=evidence, capacity_ok=True)
+        requested = tick(out.record, evidence=evidence, slots=True)
         self.assertIn("request_upstream_revision", kinds(requested))
 
     def test_passing_tests_on_the_upstream_pr_head_start_failed_tasks_again(self):

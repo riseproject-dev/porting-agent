@@ -1818,16 +1818,6 @@ def pypi_project(distribution: str, session=None) -> dict | None:
         raise
 
 
-def usage(url: str, session=None) -> tuple[Any, datetime]:
-    """A live reading, never cached."""
-    try:
-        with (session or _Session()).get(url, timeout=30) as r:
-            r.raise_for_status()
-            return json.loads(r.content), datetime.now(timezone.utc)
-    except requests.RequestException as e:
-        raise CollectError(f"usage {url}: {e}") from e
-
-
 def ecosystem_report(api: Api, project: str) -> str | None:
     """The sw-ecosystem project report for ``project``, if one exists (plan step 2)."""
     if not re.fullmatch(r"[A-Za-z0-9._-]+", project):

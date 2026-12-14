@@ -62,7 +62,7 @@ def running(phase):
 def tick(rec, results):
     """One tick that folds ``results`` and requests nothing else."""
     if rec["phase"] == "development":
-        return late.tick(rec, results, capacity_ok=False)
+        return late.tick(rec, results, slots=False)
     return review.tick(rec, results)
 
 

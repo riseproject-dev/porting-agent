@@ -34,27 +34,6 @@
       "stderr": "",
       "files": []
     },
-    "capacity.observe": {
-      "exit": 0,
-      "json": {
-        "observation_ok": true,
-        "reason": null,
-        "running": 0,
-        "pending": 1,
-        "oldest_pending_seconds": 300,
-        "per_entity": {
-          "riseproject-dev": {
-            "running": 0,
-            "pending": 1
-          }
-        },
-        "admit_expensive": true,
-        "why": "within thresholds",
-        "note": "pressure observation, not free capacity"
-      },
-      "stderr": "",
-      "files": []
-    },
     "reconcile": {
       "exit": 0,
       "jsonWithoutAt": {

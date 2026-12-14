@@ -934,7 +934,6 @@ def _development_proposal_rejected(ctx: Context) -> str | None:
 # asserts in ``facts``.
 for _guard, _name in (
     ("worker slot free", "worker_slot_free"),
-    ("capacity available", "capacity_available"),
     (lc.PIPELINE_CHANGED, "pipeline_changed_since_pause"),
     ("intake label removed", "intake_label_removed"),
     ("the tracking issue is deleted", "tracking_issue_deleted"),
