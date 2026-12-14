@@ -1,0 +1,33 @@
+{
+  "at": "2026-12-14T14:06:36.968767+00:00",
+  "cause": {
+    "id": "comment-7701603887",
+    "type": "command"
+  },
+  "contribution_id": "aio-libs--aiokafka/27",
+  "details": {
+    "actor": {
+      "id": 660779,
+      "login": "luhenry"
+    },
+    "from_state": "development.waiting_human",
+    "to_state": "development.fix_needed",
+    "verb": "resume_development"
+  },
+  "from": {
+    "activity": "waiting_human",
+    "revision": 1
+  },
+  "kind": "resume_development",
+  "revision_bumped": true,
+  "run": {
+    "attempt": 1,
+    "id": 49304581419
+  },
+  "schema_version": 1,
+  "sequence": 11,
+  "to": {
+    "activity": "fix_needed",
+    "revision": 2
+  }
+}

@@ -1,6 +1,6 @@
 {
   "active_task": null,
-  "activity": "waiting_upstream_pr",
+  "activity": "waiting_ci",
   "admission_class": "configuration_integration",
   "admission_override": null,
   "budget": {
@@ -79,14 +79,8 @@
   "paused_by": null,
   "paused_reason": null,
   "pending_feedback_evidence_ids": [],
-  "pending_human_action": {
-    "counter": null,
-    "escalated_at": null,
-    "kind": "open_upstream_pr",
-    "reminded_at": null,
-    "requested_at": "2026-12-13T12:00:13.669382+00:00"
-  },
-  "phase": "handoff",
+  "pending_human_action": null,
+  "phase": "upstream_review",
   "plan_evidence_id": "plan-seanpianka--zipcodes--577-r12",
   "prerequisite_ids": [],
   "previous_phase": null,
@@ -132,12 +126,24 @@
     "number": 577,
     "url": "https://github.com/riseproject-dev/porting-agent/issues/577"
   },
-  "updated_at": "2026-12-13T12:00:13.669382+00:00",
+  "updated_at": "2026-12-14T14:06:36.968767+00:00",
   "upstream": {
     "base_ref": "master",
     "base_sha": "6a1a2a8d4438c71fcb43b4bbc35e1dcb814a2719",
     "full_name": "seanpianka/zipcodes",
     "repository_id": 98949932
   },
-  "upstream_pr": null
+  "upstream_pr": {
+    "base_ref": "master",
+    "head_ref": "riscv64",
+    "head_repository_id": 1478402018,
+    "head_sha": "e74cda52905f9f6046074be105c7b7a9c3bdf015",
+    "id": 5823039388,
+    "number": 27,
+    "registered_by": {
+      "id": 660779,
+      "login": "luhenry"
+    },
+    "url": "https://github.com/seanpianka/Zipcodes/pull/27"
+  }
 }
