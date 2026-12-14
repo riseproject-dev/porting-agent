@@ -1,0 +1,31 @@
+{
+  "at": "2026-12-14T01:50:54.614589+00:00",
+  "cause": {
+    "id": "rebuild-clean-head-of-debug-workflow-changes",
+    "type": "migration"
+  },
+  "contribution_id": "manicmaniac--arc4/28",
+  "details": {
+    "clean_head": "802ec79ca43c22e413b68b6bf6a9aea27f5f6970",
+    "dispatch": "dispatched: the required workflow was dispatched on the upstream branch",
+    "from_state": "handoff.waiting_human",
+    "to_state": "handoff.preparing",
+    "workflow": ".github/workflows/release.yml"
+  },
+  "from": {
+    "activity": "waiting_human",
+    "revision": 24
+  },
+  "kind": "record_clean_head_rebuild_requested",
+  "revision_bumped": true,
+  "run": {
+    "attempt": 1,
+    "id": 49194365705
+  },
+  "schema_version": 1,
+  "sequence": 62,
+  "to": {
+    "activity": "preparing",
+    "revision": 25
+  }
+}
