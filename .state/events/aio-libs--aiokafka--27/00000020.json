@@ -1,0 +1,36 @@
+{
+  "at": "2026-12-14T15:58:52.662733+00:00",
+  "cause": {
+    "id": "49326445025",
+    "type": "result"
+  },
+  "contribution_id": "aio-libs--aiokafka/27",
+  "details": {
+    "charged": [
+      "failed_tasks"
+    ],
+    "failure_class": "validation",
+    "from_state": "development.agent_running",
+    "reason": "Blocked by reproduction environment infrastructure: the Docker daemon is unavailable in the AWF sandbox, so mandatory linux/riscv64 reproduction in the resolved image ghcr.io/riseproject-dev/porting-agent/ubuntu-24.04-riscv@sha256:28dadb8521ba781b04cc8f27254bc2f0cd0f19649a4f1ed9b8a916ca824c4e58 cannot run.\n\nFailure classification: image / reproduction environment infrastructure blocker (Docker daemon unreachable).\nExact command: docker run --rm --platform linux/riscv64 ghcr.io/riseproject-dev/po",
+    "report_evidence_id": "report-aio-libs--aiokafka--27-r7-49326445025",
+    "result_status": "rejected",
+    "to_state": "development.fix_needed",
+    "verb": "reject_patch_proposal"
+  },
+  "from": {
+    "activity": "agent_running",
+    "revision": 7
+  },
+  "kind": "reject_patch_proposal",
+  "revision_bumped": true,
+  "run": {
+    "attempt": 1,
+    "id": 49328497058
+  },
+  "schema_version": 1,
+  "sequence": 20,
+  "to": {
+    "activity": "fix_needed",
+    "revision": 8
+  }
+}
