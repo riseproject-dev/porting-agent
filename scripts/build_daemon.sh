@@ -49,13 +49,33 @@ echo "buildd:x:$gid:" >> "$state/etc/group"
 echo "$uid:100000:65536" > "$state/etc/subuid"
 echo "$uid:100000:65536" > "$state/etc/subgid"
 
+# Ubuntu restricts unprivileged user namespaces to processes whose AppArmor
+# profile allows them (kernel.apparmor_restrict_unprivileged_userns), even
+# unconfined ones, and rootlesskit needs one. The daemon's container runs
+# under a profile of its own, unconfined like Docker's `apparmor=unconfined`
+# but allowed `userns`: the restriction stays on for every other process of
+# the runner. A host without AppArmor has no such restriction.
+if [ -d /sys/kernel/security/apparmor ]; then
+  sudo apparmor_parser --replace <<'PROFILE'
+abi <abi/4.0>,
+include <tunables/global>
+
+profile porting-buildd flags=(unconfined) {
+  userns,
+}
+PROFILE
+  apparmor=porting-buildd
+else
+  apparmor=unconfined
+fi
+
 # start <container> <network> [extra docker run arguments...]
 start() {
   local container=$1 network=$2 hosts=(--host=unix:///home/buildd/run/docker.sock)
   shift 2
   [ "$container" != "$name" ] || hosts+=(--host=unix:///buildd/docker.sock)
   docker run -d --name "$container" --network "$network" --user "$uid:$gid" \
-    --security-opt seccomp=unconfined --security-opt apparmor=unconfined \
+    --security-opt seccomp=unconfined --security-opt apparmor="$apparmor" \
     --security-opt systempaths=unconfined \
     --device /dev/net/tun --device /dev/fuse \
     --memory 12g --pids-limit 8192 \
