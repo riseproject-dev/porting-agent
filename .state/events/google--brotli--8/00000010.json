@@ -1,0 +1,33 @@
+{
+  "at": "2026-12-14T22:10:06.822807+00:00",
+  "cause": {
+    "id": "49399208905",
+    "type": "result"
+  },
+  "contribution_id": "google--brotli/8",
+  "details": {
+    "decision": "park",
+    "evidence_id": "plan-google--brotli--8-r2",
+    "from_state": "planning.agent_running",
+    "to_state": "parked.idle",
+    "verb": "park_planning"
+  },
+  "from": {
+    "activity": "agent_running",
+    "parked_reason": null,
+    "phase": "planning"
+  },
+  "kind": "park_planning",
+  "revision_bumped": false,
+  "run": {
+    "attempt": 1,
+    "id": 49405184637
+  },
+  "schema_version": 1,
+  "sequence": 10,
+  "to": {
+    "activity": "idle",
+    "parked_reason": "Park this contribution on google/brotli (re-confirming plan-google--brotli--8-r1 after fresh verification) for two decisive reasons grounded in upstream evidence: (1) Official PyPI wheels for `brotli` (latest 1.2.1, zero riscv64 wheels on PyPI) are NOT built or published from `google/brotli` -- they are built and uploaded exclusively from the separate repository `https://github.com/google/brotli-wheels` (maintained by Cosimo Lupo / `@anthrotype`), whose `.github/workflows/ci.yml` already builds Linux `aarch64` and `ppc64le` wheels on shared `ubuntu-24.04` runners via `docker/setup-qemu-action` (`platforms: all`) and `cibuildwheel==4.3.3` across CPython 3.9-3.15. No change to `google/brotli` can ship official riscv64 wheels to PyPI or unblock the 18 downstream python-wheels ports; instead, a new tracking issue should be opened targeting `google/brotli-wheels` to add `riscv64` to its `build_arch_wheels` matrix (following the `ppc64le` precedent in `google/brotli-wheels#16`). (2) Within `google/brotli` itself, base riscv64 support (`BROTLI_TARGET_RISCV64`) has been upstream since PR #669 (2018) and passes 73/73 CTest tests natively on linux/riscv64 (re-verified via Docker in 28.36s), and an active open upstream PR (`google/brotli#1636`, opened 2026-11-27 by `eshattow`, with maintainer `eustas` responding 2026-11-30) already proposes adding the native `ubuntu-24.04-riscv` RISE runner to `build_python_wheels` in `.github/workflows/build_test.yml` (pending `google/brotli#1637` for the runner GitHub Add-on). Opening a competing PR to `google/brotli` for `build_python_wheels` would duplicate `#1636` without producing PyPI wheels. If the operator separately wishes to add CMake cross-compile QEMU auto-detection (`riscv64-linux-gnu-*`) and a `cmake:qemu-riscv64-gcc` job on standard `ubuntu-latest` to `google/brotli`, this task can be resumed with `refresh class=configuration_integration paths=.github/workflows/build_test.yml,CMakeLists.txt`.",
+    "phase": "parked"
+  }
+}
