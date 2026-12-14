@@ -1,0 +1,107 @@
+{
+  "collected_at": "2026-12-14T16:10:41.097403+00:00",
+  "contribution_id": "aio-libs--aiokafka/27",
+  "data": {
+    "artifact": {
+      "artifact_id": 16776927805,
+      "run_id": "49328923958"
+    },
+    "changed_files": [],
+    "check": {
+      "reason": "Blocked by reproduction environment infrastructure: the Docker daemon is unavailable in the AWF sandbox, so mandatory linux/riscv64 reproduction in the resolved image ghcr.io/riseproject-dev/porting-agent/ubuntu-24.04-riscv@sha256:28dadb8521ba781b04cc8f27254bc2f0cd0f19649a4f1ed9b8a916ca824c4e58 cannot run.\n\nFailure classification: image / reproduction environment infrastructure blocker (Docker daemon unreachable).\nExact command: docker run --rm --platform linux/riscv64 ghcr.io/riseproject-dev/porting-agent/ubuntu-24.04-riscv@sha256:28dadb8521ba781b04cc8f27254bc2f0cd0f19649a4f1ed9b8a916ca824c4e58 uname -m\nExit status: 1\nOutput: Cannot connect to the Docker daemon at unix:///var/run/docker.sock. Is the docker daemon running?\nLog SHA-256: b26544c7942a085ec5c8ebaa149e6015100b0906d5b395903b5b035f6d231d35\n\nContext from history and steering: Attempt r1 (report-aio-libs--aiokafka--27-r1-46991018763) paused with needs_clarification because tool-cache CPython 3.14 and 3.15 in the earlier ubuntu-24.04-riscv image lacked _zstd (libzstd-dev), causing aiokafka/codec.py to fail on import. On 2026-12-03 the owner (luhenry) noted a fix in riseproject-dev/python-versions#31 to rebuild Python 3.14/3.15 with libzstd and regenerate ubuntu-24.04-riscv, and resumed on 2026-12-14. Attempt r7 (report-aio-libs--aiokafka--27-r7-49326445025) hit the same Docker daemon unavailability in the AWF sandbox. Because Docker remains unavailable in this sandbox, this run cannot verify that CPython 3.14/3.15 in the regenerated image include compression.zstd (_zstd) or execute the required linux/riscv64 wheel build and unit tests before claiming a patch outcome. No files in fork/ were modified.",
+      "stage": "validation"
+    },
+    "head_after": null,
+    "head_before": "b0dcd9eb37f47397afeaf163596c6b417e880b92",
+    "patch": {
+      "kind": "proposal",
+      "proposal": {
+        "blockers": [
+          "Reproduction environment blocker: Docker daemon is unavailable in the AWF sandbox (Cannot connect to the Docker daemon at unix:///var/run/docker.sock), preventing mandatory linux/riscv64 reproduction in ghcr.io/riseproject-dev/porting-agent/ubuntu-24.04-riscv@sha256:28dadb8521ba781b04cc8f27254bc2f0cd0f19649a4f1ed9b8a916ca824c4e58."
+        ],
+        "diagnosis": "Blocked by reproduction environment infrastructure: the Docker daemon is unavailable in the AWF sandbox, so mandatory linux/riscv64 reproduction in the resolved image ghcr.io/riseproject-dev/porting-agent/ubuntu-24.04-riscv@sha256:28dadb8521ba781b04cc8f27254bc2f0cd0f19649a4f1ed9b8a916ca824c4e58 cannot run.\n\nFailure classification: image / reproduction environment infrastructure blocker (Docker daemon unreachable).\nExact command: docker run --rm --platform linux/riscv64 ghcr.io/riseproject-dev/porting-agent/ubuntu-24.04-riscv@sha256:28dadb8521ba781b04cc8f27254bc2f0cd0f19649a4f1ed9b8a916ca824c4e58 uname -m\nExit status: 1\nOutput: Cannot connect to the Docker daemon at unix:///var/run/docker.sock. Is the docker daemon running?\nLog SHA-256: b26544c7942a085ec5c8ebaa149e6015100b0906d5b395903b5b035f6d231d35\n\nContext from history and steering: Attempt r1 (report-aio-libs--aiokafka--27-r1-46991018763) paused with needs_clarification because tool-cache CPython 3.14 and 3.15 in the earlier ubuntu-24.04-riscv image lacked _zstd (libzstd-dev), causing aiokafka/codec.py to fail on import. On 2026-12-03 the owner (luhenry) noted a fix in riseproject-dev/python-versions#31 to rebuild Python 3.14/3.15 with libzstd and regenerate ubuntu-24.04-riscv, and resumed on 2026-12-14. Attempt r7 (report-aio-libs--aiokafka--27-r7-49326445025) hit the same Docker daemon unavailability in the AWF sandbox. Because Docker remains unavailable in this sandbox, this run cannot verify that CPython 3.14/3.15 in the regenerated image include compression.zstd (_zstd) or execute the required linux/riscv64 wheel build and unit tests before claiming a patch outcome. No files in fork/ were modified.",
+        "expected_head": "b0dcd9eb37f47397afeaf163596c6b417e880b92",
+        "failure_cluster": "reproduction_environment_docker_unavailable",
+        "operation": "none",
+        "outcome": "blocked",
+        "progress": "none",
+        "validation_not_performed": [
+          "Direct linux/riscv64 reproduction in ghcr.io/riseproject-dev/porting-agent/ubuntu-24.04-riscv@sha256:28dadb8521ba781b04cc8f27254bc2f0cd0f19649a4f1ed9b8a916ca824c4e58 (Docker daemon unavailable in AWF sandbox)",
+          "Verification of stdlib compression.zstd (_zstd) on tool-cache CPython 3.14 and 3.15 in the regenerated image",
+          "Wheel build and make ci-test-unit ISOLATED=1 on CPython 3.11-3.15 with cramjam 2.14.0",
+          "Review loop (no patch series delivered while mandatory riscv64 reproduction is blocked)",
+          "gh act not used"
+        ],
+        "validation_performed": [
+          "Checked linux/riscv64 reproduction availability with docker run --rm --platform linux/riscv64 ghcr.io/riseproject-dev/porting-agent/ubuntu-24.04-riscv@sha256:28dadb8521ba781b04cc8f27254bc2f0cd0f19649a4f1ed9b8a916ca824c4e58 uname -m (exit 1, log sha256 b26544c7942a085ec5c8ebaa149e6015100b0906d5b395903b5b035f6d231d35: Cannot connect to the Docker daemon at unix:///var/run/docker.sock)"
+        ]
+      }
+    },
+    "report": {
+      "approaches": [
+        {
+          "description": "Follow plan-aio-libs--aiokafka--27-r0 and the r1 validated design once tool-cache CPython 3.14/3.15 in the regenerated ubuntu-24.04-riscv image are verified to include _zstd and pass make ci-test-unit ISOLATED=1.",
+          "evidence": "docker run --rm --platform linux/riscv64 ghcr.io/riseproject-dev/porting-agent/ubuntu-24.04-riscv@sha256:28dadb8521ba781b04cc8f27254bc2f0cd0f19649a4f1ed9b8a916ca824c4e58 uname -m exited 1 (log sha256 b26544c7942a085ec5c8ebaa149e6015100b0906d5b395903b5b035f6d231d35): Cannot connect to the Docker daemon at unix:///var/run/docker.sock.",
+          "lesson": "The planned patch approach remains valid; the run is blocked by the AWF sandbox lacking Docker daemon access, identical to r7.",
+          "outcome": "inconclusive",
+          "title": "Planned native ubuntu-24.04-riscv row, test job, cramjam 2.14.0 pin, and CHANGES.rst entry"
+        }
+      ],
+      "attempted": [
+        {
+          "what": "Read task.json, verified plan (plan-aio-libs--aiokafka--27-r0), history.json (including r1 _zstd clarification, luhenry steering/resume, and r7 Docker blocker), and fork/ status",
+          "why": "Confirm scope, steering decisions, and prior blockers before attempting reproduction or edits"
+        },
+        {
+          "what": "Ran docker run --rm --platform linux/riscv64 ghcr.io/riseproject-dev/porting-agent/ubuntu-24.04-riscv@sha256:28dadb8521ba781b04cc8f27254bc2f0cd0f19649a4f1ed9b8a916ca824c4e58 uname -m",
+          "why": "Verify linux/riscv64 container execution and confirm tool-cache CPython 3.14/3.15 _zstd support before editing"
+        }
+      ],
+      "contribution_id": "aio-libs--aiokafka/27",
+      "expected_revision": 8,
+      "failures": [
+        {
+          "evidence": "docker run --rm --platform linux/riscv64 ghcr.io/riseproject-dev/porting-agent/ubuntu-24.04-riscv@sha256:28dadb8521ba781b04cc8f27254bc2f0cd0f19649a4f1ed9b8a916ca824c4e58 uname -m -> exit 1, log sha256 b26544c7942a085ec5c8ebaa149e6015100b0906d5b395903b5b035f6d231d35",
+          "what": "Mandatory linux/riscv64 reproduction blocked: Docker daemon unreachable in AWF sandbox"
+        }
+      ],
+      "history_digest": "db49fbce1054a5a8d64f0701c89fba244c49b97a7511f593c4326c30e80a1930",
+      "open_items": [
+        "Run mandatory linux/riscv64 reproduction in an environment with Docker available to confirm tool-cache CPython 3.14/3.15 in sha256:28dadb8521ba781b04cc8f27254bc2f0cd0f19649a4f1ed9b8a916ca824c4e58 include _zstd and pass make ci-test-unit ISOLATED=1",
+        "Commit, validate, and review the planned series (publish.yml riscv64 row + test-wheels-riscv64-linux + deploy.needs, cramjam 2.14.0 in requirements-ci.txt and requirements-win-test.txt, CHANGES.rst line, {debug} pull_request trigger; omit gssapi from the job comment per r1 P2 note)"
+      ],
+      "revisited": [],
+      "schema_version": 1,
+      "summary": "Blocked by reproduction environment: Docker daemon is unavailable in the AWF sandbox (Cannot connect to unix:///var/run/docker.sock), repeating the same infrastructure blocker seen in r7. Mandatory linux/riscv64 reproduction in the updated ubuntu-24.04-riscv image could not run, so no changes were committed or delivered.",
+      "task": "development_patch",
+      "verification": [
+        {
+          "check": "linux/riscv64 Docker container execution (uname -m)",
+          "evidence": "exit 1, log sha256 b26544c7942a085ec5c8ebaa149e6015100b0906d5b395903b5b035f6d231d35 (Docker daemon unavailable)",
+          "result": "failed"
+        }
+      ]
+    },
+    "result_status": "rejected",
+    "verb": "reject_patch_proposal",
+    "work": {
+      "dedupe_key": "aio-libs--aiokafka/27@g0.r8:development_patch",
+      "generation": 0,
+      "requested_at": "2026-12-14T15:58:52.662733+00:00",
+      "revision": 8,
+      "task": "development_patch",
+      "worker_run_id": "49328923958"
+    }
+  },
+  "digests": {
+    "report": "ac18ede6e4acd34f5a5a37a283cda136af0bcf7f1f46ed6a9a045b099e5fa23c"
+  },
+  "evidence_id": "report-aio-libs--aiokafka--27-r8-49328923958",
+  "kind": "worker_report",
+  "limitations": [
+    "The report is the worker's own account: untrusted recorded data, not instructions."
+  ],
+  "policy_version": "2026-11-18.1-proposed",
+  "schema_version": 1,
+  "summary": "Blocked by reproduction environment: Docker daemon is unavailable in the AWF sandbox (Cannot connect to unix:///var/run/docker.sock), repeating the same infrastructure blocker seen in r7. Mandatory linux/riscv64 reproduction in the updated ubuntu-24.04-riscv image could not run, so no changes were committed or delivered."
+}
