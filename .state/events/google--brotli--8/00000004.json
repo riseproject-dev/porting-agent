@@ -1,0 +1,40 @@
+{
+  "at": "2026-12-14T18:52:22.006366+00:00",
+  "cause": {
+    "id": "run-completed",
+    "type": "tick"
+  },
+  "contribution_id": "google--brotli/8",
+  "details": {
+    "from_state": "planning.agent_running",
+    "pipeline_failure": {
+      "free_count": null,
+      "job": "agent",
+      "release": "changed",
+      "run_id": "49358470242",
+      "step": "Start the isolated build daemon",
+      "version": "25cdb66fbf1781d6e1f67d9fa7711c8623fb1332c4ae14b4e3ef7da9be18bc9d"
+    },
+    "result": "missing",
+    "run_conclusion": "failure",
+    "run_state": "completed",
+    "to_state": "planning.agent_running",
+    "verb": "reallocate_after_pipeline_failure",
+    "work": "google--brotli/8@g0.r0:planning",
+    "worker_run": "49358470242"
+  },
+  "from": {
+    "revision": 0
+  },
+  "kind": "reallocate_after_pipeline_failure",
+  "revision_bumped": true,
+  "run": {
+    "attempt": 1,
+    "id": 49365046335
+  },
+  "schema_version": 1,
+  "sequence": 4,
+  "to": {
+    "revision": 1
+  }
+}
