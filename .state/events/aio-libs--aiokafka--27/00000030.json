@@ -1,0 +1,35 @@
+{
+  "at": "2026-12-14T18:41:17.191289+00:00",
+  "cause": {
+    "id": "49349857128",
+    "type": "result"
+  },
+  "contribution_id": "aio-libs--aiokafka/27",
+  "details": {
+    "branch_head": "d88ab702079523ba7d0b0f5126f5435000436c2d",
+    "charged": [
+      "failed_tasks"
+    ],
+    "from_state": "development.agent_running",
+    "head": "d88ab702079523ba7d0b0f5126f5435000436c2d",
+    "previous_head": "b0dcd9eb37f47397afeaf163596c6b417e880b92",
+    "report_evidence_id": "report-aio-libs--aiokafka--27-r12-49349857128",
+    "result_status": "pushed",
+    "to_state": "development.waiting_ci",
+    "verb": "record_pushed_patch"
+  },
+  "from": {
+    "activity": "agent_running"
+  },
+  "kind": "record_pushed_patch",
+  "revision_bumped": false,
+  "run": {
+    "attempt": 1,
+    "id": 49362671604
+  },
+  "schema_version": 1,
+  "sequence": 30,
+  "to": {
+    "activity": "waiting_ci"
+  }
+}

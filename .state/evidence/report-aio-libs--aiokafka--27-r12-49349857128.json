@@ -1,0 +1,153 @@
+{
+  "collected_at": "2026-12-14T18:41:17.191289+00:00",
+  "contribution_id": "aio-libs--aiokafka/27",
+  "data": {
+    "artifact": {
+      "artifact_id": 16793144859,
+      "run_id": "49349857128"
+    },
+    "changed_files": [
+      ".github/workflows/publish.yml",
+      "CHANGES.rst",
+      "requirements-ci.txt",
+      "requirements-win-test.txt"
+    ],
+    "head_after": "d88ab702079523ba7d0b0f5126f5435000436c2d",
+    "head_before": "b0dcd9eb37f47397afeaf163596c6b417e880b92",
+    "patch": {
+      "base": "b0dcd9eb37f47397afeaf163596c6b417e880b92",
+      "head": "d88ab702079523ba7d0b0f5126f5435000436c2d",
+      "kind": "pushed",
+      "ref": "riscv64-dev",
+      "repository": "riseproject-upstreaming/aiokafka"
+    },
+    "report": {
+      "approaches": [
+        {
+          "description": "Added os: ubuntu-24.04-riscv / arch: riscv64 to package-wheel, test-wheels-riscv64-linux (CPython 3.11-3.15, requirements-win-test.txt, make ci-test-unit ISOLATED=1) wired into deploy.needs, cramjam==2.14.0 in requirements-ci.txt and requirements-win-test.txt, CHANGES.rst bullet, and a separate {debug} pull_request trigger in publish.yml.",
+          "evidence": "riscv64 Docker repro passed 593/593 unit tests (229 skipped) on Python 3.11.18 (98ee0805...), 3.14.10 (180c9aa7...), and 3.15.2 (7cac1009...) with --only-binary :all:; zizmor 0.10.0 --offline --pedantic exit 0; review loop round 1 OK with notes (series digest fd7fdabd...).",
+          "lesson": "With libzstd restored in the runner tool-cache CPython 3.14/3.15 builds, unpatched aiokafka builds and passes unit tests cleanly on riscv64 using PyPI binary wheels.",
+          "outcome": "adopted",
+          "title": "Native ubuntu-24.04-riscv matrix row + test-wheels-riscv64-linux job with cramjam 2.14.0"
+        }
+      ],
+      "attempted": [
+        {
+          "what": "Verified regenerated ubuntu-24.04-riscv reproduction image tool-cache Pythons for stdlib compression.zstd support",
+          "why": "Previous r1 run paused for human clarification because tool-cache Python 3.14/3.15 lacked _zstd; owner rebuilt them and resumed"
+        },
+        {
+          "what": "Committed 1d8b87ee ('Build and test wheels for Linux riscv64') and d88ab702 ('{debug} Run the Publish workflow on pull requests')",
+          "why": "Follow the aarch64 native-runner precedent in publish.yml, keep requirements files in step with a riscv64-wheel cramjam pin, meet changelog-entry requirement, and enable fork PR validation"
+        },
+        {
+          "what": "Built and tested wheels on linux/riscv64 for CPython 3.11.18, 3.14.10, and 3.15.2 and ran zizmor --pedantic",
+          "why": "Confirm binary-wheel test installs, C extensions, codec/CRC tests across both cramjam.zstd and stdlib compression.zstd paths, and workflow lint compliance"
+        }
+      ],
+      "contribution_id": "aio-libs--aiokafka/27",
+      "expected_revision": 12,
+      "failures": [],
+      "history_digest": "c0f4915abc8cf0e7b9c5448de83a89a27fd452b518542bf246fad359e0e5c1e4",
+      "open_items": [
+        "Confirm on fork PR CI that cibuildwheel + auditwheel (manylinux_2_39_riscv64) and actions/setup-python@v6.3.0 work on the live ubuntu-24.04-riscv runner for all five Python versions (3.11-3.15)",
+        "Confirm on fork PR CI that all non-riscv64 platforms pass Publish and Tests workflows with cramjam==2.14.0",
+        "Optional cleanup before upstreaming: tighten the install-step comment in test-wheels-riscv64-linux (remove mention of lint/gssapi per reviewer P2 note)"
+      ],
+      "review_loop": {
+        "findings": [
+          {
+            "closed_in_round": null,
+            "detail": "Local repro used python -m build on 3.11/3.14/3.15; cibuildwheel/auditwheel inside manylinux_2_39_riscv64, setup-python v6.3.0, 3.12/3.13 legs, and other platforms need fork CI.",
+            "resolution": "Deferred to fork PR CI run triggered by the {debug} pull_request commit.",
+            "round": 1,
+            "severity": "P2",
+            "status": "deferred",
+            "title": "cibuildwheel, setup-python v6.3.0, 3.12/3.13, and cross-platform cramjam 2.14.0 not exercised locally"
+          },
+          {
+            "closed_in_round": null,
+            "detail": "Local 3.11 venv upgraded pip 24.0 -> 26.3.1; test-wheels-riscv64-linux mirrors test-wheels-aarch64-linux and invokes pip directly.",
+            "resolution": "Deferred to fork CI confirmation; pip 24.0 already parses manylinux_*_riscv64 tags, and if 3.11 fails on fork CI we can add pip upgrade.",
+            "round": 1,
+            "severity": "P2",
+            "status": "deferred",
+            "title": "Python 3.11 repro upgraded pip before installing wheels while test-wheels-riscv64-linux does not"
+          },
+          {
+            "closed_in_round": null,
+            "detail": "publish.yml:387-388 says 'without lint/release/gssapi extras', though ruff/mypy remain in requirements-win-test.txt and gssapi has no Linux wheel on any arch.",
+            "resolution": "Deferred optional comment wording improvement; no functional impact.",
+            "round": 1,
+            "severity": "P2",
+            "status": "deferred",
+            "title": "Install-step comment in test-wheels-riscv64-linux still mentions lint/gssapi"
+          }
+        ],
+        "round_digests": [
+          "fd7fdabd4bdd5b04c73d776af75ed308eace98d132e3ea40010bb59c1e7472fe"
+        ],
+        "rounds": 1,
+        "stopped_because": "optional_only",
+        "summary": "Round 1 ran 3 fresh read-only reviewers in parallel (correctness/regressions, tests/validation, simplicity/security/conventions). All three returned OK with notes with 0 P0 and 0 P1 findings; 3 P2 notes were deferred (fork CI confirmation and an optional comment wording tweak)."
+      },
+      "revisited": [
+        {
+          "history_entry": "report-aio-libs--aiokafka--27-r1-46991018763",
+          "new_evidence": "Owner rebuilt tool-cache CPython 3.14.10 and 3.15.2 with libzstd (riseproject-dev/python-versions#31) and regenerated ubuntu-24.04-riscv@sha256:28dadb85...; verified import compression.zstd and 593 passed, 229 skipped on both 3.14.10 and 3.15.2."
+        }
+      ],
+      "schema_version": 1,
+      "summary": "Added native Linux riscv64 wheel build and test jobs to .github/workflows/publish.yml (ubuntu-24.04-riscv), wired test-wheels-riscv64-linux into deploy.needs, raised cramjam to 2.14.0 in requirements-ci.txt and requirements-win-test.txt, added the CHANGES.rst entry, and added a {debug} pull_request trigger for fork CI. Verified on the regenerated ubuntu-24.04-riscv image that tool-cache Python 3.11.18, 3.14.10, and 3.15.2 (now with stdlib _zstd) build and pass all 593 unit tests.",
+      "task": "development_patch",
+      "verification": [
+        {
+          "check": "riscv64 wheel build + binary-only requirements-win-test.txt + make ci-test-unit ISOLATED=1 (CPython 3.11.18)",
+          "evidence": "exit 0; 593 passed, 229 skipped; log sha256 98ee0805f2bcdad903ae543f5b1322c4c9d5eac81d92f4c1fc361735ccdd844a",
+          "result": "passed"
+        },
+        {
+          "check": "riscv64 wheel build + binary-only requirements-win-test.txt + make ci-test-unit ISOLATED=1 (CPython 3.14.10)",
+          "evidence": "exit 0; 593 passed, 229 skipped; stdlib compression.zstd OK; log sha256 180c9aa7ded00fc3f354dab901d9bcb27a91c63a558ec57a5d4aa9164f26f359",
+          "result": "passed"
+        },
+        {
+          "check": "riscv64 wheel build + binary-only requirements-win-test.txt + make ci-test-unit ISOLATED=1 (CPython 3.15.2)",
+          "evidence": "exit 0; 593 passed, 229 skipped; stdlib compression.zstd OK; log sha256 7cac1009e3b29db065a45d6f6ec580f304cea70398a0c72d007dd0b49b06bb11",
+          "result": "passed"
+        },
+        {
+          "check": "zizmor 0.10.0 --offline --pedantic on .github/workflows (HEAD and Commit 1)",
+          "evidence": "exit 0; No findings to report (4 ignored)",
+          "result": "passed"
+        },
+        {
+          "check": "Fork PR Publish and Tests workflow runs",
+          "evidence": "Runs after trusted push of series.bundle to riscv64-dev",
+          "result": "not_run"
+        }
+      ]
+    },
+    "result_status": "pushed",
+    "verb": "record_pushed_patch",
+    "work": {
+      "dedupe_key": "aio-libs--aiokafka/27@g0.r12:development_patch",
+      "generation": 0,
+      "requested_at": "2026-12-14T17:35:10.477483+00:00",
+      "revision": 12,
+      "task": "development_patch",
+      "worker_run_id": "49349857128"
+    }
+  },
+  "digests": {
+    "report": "dcd2a6b077e41340cddbf8c5d8b5a01a6b3b2951900d6987b419e219117ee77f"
+  },
+  "evidence_id": "report-aio-libs--aiokafka--27-r12-49349857128",
+  "kind": "worker_report",
+  "limitations": [
+    "The report is the worker's own account: untrusted recorded data, not instructions."
+  ],
+  "policy_version": "2026-11-18.1-proposed",
+  "schema_version": 1,
+  "summary": "Added native Linux riscv64 wheel build and test jobs to .github/workflows/publish.yml (ubuntu-24.04-riscv), wired test-wheels-riscv64-linux into deploy.needs, raised cramjam to 2.14.0 in requirements-ci.txt and requirements-win-test.txt, added the CHANGES.rst entry, and added a {debug} pull_request trigger for fork CI. Verified on the regenerated ubuntu-24.04-riscv image that tool-cache Python 3.11.18, 3.14.10, and 3.15.2 (now with stdlib _zstd) build and pass all 593 unit tests."
+}

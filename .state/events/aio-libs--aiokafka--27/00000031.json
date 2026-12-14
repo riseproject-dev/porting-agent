@@ -1,0 +1,28 @@
+{
+  "at": "2026-12-14T18:41:17.191289+00:00",
+  "cause": {
+    "id": "branch:d88ab7020795",
+    "type": "observation"
+  },
+  "contribution_id": "aio-libs--aiokafka/27",
+  "details": {
+    "from_state": "development.waiting_ci",
+    "head": "d88ab702079523ba7d0b0f5126f5435000436c2d",
+    "to_state": "development.waiting_ci",
+    "verb": "record_head_change"
+  },
+  "from": {
+    "revision": 12
+  },
+  "kind": "record_head_change",
+  "revision_bumped": true,
+  "run": {
+    "attempt": 1,
+    "id": 49362671604
+  },
+  "schema_version": 1,
+  "sequence": 31,
+  "to": {
+    "revision": 13
+  }
+}
