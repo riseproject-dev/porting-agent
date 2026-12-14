@@ -1,0 +1,39 @@
+{
+  "at": "2026-12-14T22:30:25.511948+00:00",
+  "cause": {
+    "id": "ci-1496835280-49393776420-2",
+    "type": "observation"
+  },
+  "contribution_id": "google--brotli-wheels/601",
+  "details": {
+    "charged": [
+      "test_reruns"
+    ],
+    "evidence_id": "ci-1496835280-49393776420-2",
+    "from_state": "development.waiting_ci",
+    "head": "81323b14b747a528039845d88bb7d8d792d49372",
+    "interrupted_jobs": [
+      "PyPy 3.11/3.12 on macos-15 (arm64)",
+      "universal2 on macos-15 (py36-38)",
+      "universal2 on macos-15"
+    ],
+    "runs": [
+      {
+        "from_attempt": 2,
+        "run_id": 49393776420
+      }
+    ],
+    "to_state": "development.waiting_ci",
+    "verb": "rerun_interrupted_ci"
+  },
+  "from": {},
+  "kind": "rerun_interrupted_ci",
+  "revision_bumped": false,
+  "run": {
+    "attempt": 1,
+    "id": 49409126639
+  },
+  "schema_version": 1,
+  "sequence": 10,
+  "to": {}
+}
