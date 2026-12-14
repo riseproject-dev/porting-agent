@@ -1,6 +1,6 @@
 {
   "active_task": null,
-  "activity": "waiting_ci",
+  "activity": "waiting_human",
   "admission_class": "configuration_integration",
   "admission_override": null,
   "budget": {
@@ -21,22 +21,7 @@
     "spent_estimate_usd_cents": 0
   },
   "ci_bootstrap_head": null,
-  "ci_rerun": {
-    "evidence_id": "ci-1481378663-49362842051-2",
-    "head_sha": "d88ab702079523ba7d0b0f5126f5435000436c2d",
-    "runs": [
-      {
-        "from_attempt": 2,
-        "run_attempt": 3,
-        "run_id": 49362841997
-      },
-      {
-        "from_attempt": 2,
-        "run_attempt": 3,
-        "run_id": 49362842051
-      }
-    ]
-  },
+  "ci_rerun": null,
   "clean_head_ci_since": null,
   "clean_head_sha": null,
   "contribution_id": "aio-libs--aiokafka/27",
@@ -70,7 +55,13 @@
   "paused_by": null,
   "paused_reason": null,
   "pending_feedback_evidence_ids": [],
-  "pending_human_action": null,
+  "pending_human_action": {
+    "counter": "test_reruns",
+    "escalated_at": null,
+    "kind": "ci_interrupted",
+    "reminded_at": null,
+    "requested_at": "2026-12-14T20:12:37.770913+00:00"
+  },
   "phase": "development",
   "plan_evidence_id": "plan-aio-libs--aiokafka--27-r0",
   "prerequisite_ids": [],
@@ -110,7 +101,7 @@
     "number": 27,
     "url": "https://github.com/riseproject-dev/porting-agent/issues/27"
   },
-  "updated_at": "2026-12-14T19:52:21.492902+00:00",
+  "updated_at": "2026-12-14T20:12:37.770913+00:00",
   "upstream": {
     "base_ref": "master",
     "base_sha": "b0dcd9eb37f47397afeaf163596c6b417e880b92",

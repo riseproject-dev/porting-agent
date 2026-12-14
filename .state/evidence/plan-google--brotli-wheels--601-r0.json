@@ -1,0 +1,777 @@
+{
+  "collected_at": "2026-12-14T20:12:37.770913+00:00",
+  "contribution_id": "google--brotli-wheels/601",
+  "data": {
+    "ci": {
+      "workflows": [
+        {
+          "actions": [
+            {
+              "name": "actions/checkout",
+              "sha": "3d3c42e5aac5ba805825da76410c181273ba90b1",
+              "version": "v7"
+            },
+            {
+              "name": "actions/setup-python",
+              "sha": "6d4fd22b20465ccc0f7354476588e8df7c9ca0e0",
+              "version": "v7"
+            },
+            {
+              "name": "docker/setup-qemu-action",
+              "sha": "99012661954931238ded8c8b007157a8430204e1",
+              "version": "v4"
+            },
+            {
+              "name": "actions/upload-artifact",
+              "sha": "cf430e030ddbb5b0abf93d22962f4752f3646cd9",
+              "version": "v7"
+            },
+            {
+              "name": "actions/download-artifact",
+              "sha": "9000827ccba6bdab643e8b6fd33ac0654aef8333",
+              "version": "v8"
+            },
+            {
+              "name": "pypa/gh-action-pypi-publish",
+              "sha": "7245906fb61fa33a13554f9d5fb856fe61758086",
+              "version": "release/v1"
+            }
+          ],
+          "matrix_change_lines": 1,
+          "matrix_excerpt": "  build_arch_wheels:\n    name: py${{ matrix.python }} on ${{ matrix.arch }}\n    runs-on: ubuntu-24.04\n    strategy:\n      matrix:\n        # aarch64 uses qemu so it's slow, build each py version in parallel jobs\n        python: [39, 310, 311, 312, 313, 314, 315]\n        arch: [aarch64, ppc64le]",
+          "origin": "hand_written",
+          "path": ".github/workflows/ci.yml",
+          "proposed_change": "--- a/.github/workflows/ci.yml\n+++ b/.github/workflows/ci.yml\n@@ -122,7 +122,7 @@ jobs:\n       matrix:\n         # aarch64 uses qemu so it's slow, build each py version in parallel jobs\n         python: [39, 310, 311, 312, 313, 314, 315]\n-        arch: [aarch64, ppc64le]\n+        arch: [aarch64, ppc64le, riscv64]\n     steps:\n     - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7",
+          "runners": [
+            {
+              "custom": false,
+              "label": "ubuntu-latest"
+            },
+            {
+              "custom": false,
+              "label": "ubuntu-24.04"
+            },
+            {
+              "custom": false,
+              "label": "ubuntu-24.04-arm"
+            },
+            {
+              "custom": false,
+              "label": "macos-15-intel"
+            },
+            {
+              "custom": false,
+              "label": "macos-15"
+            },
+            {
+              "custom": false,
+              "label": "windows-2025"
+            },
+            {
+              "custom": false,
+              "label": "windows-11-arm"
+            }
+          ],
+          "toolchain_setup": [
+            "actions/setup-python"
+          ]
+        }
+      ]
+    },
+    "contribution_guidelines": {
+      "commit_conventions": {
+        "examples": [
+          "Build Windows ARM64 wheels for CPython 3.9 and newer",
+          "Restore PyPy 3.11 and 3.12 wheel builds",
+          "Pin Actions to commit hashes and restrict workflow permissions",
+          "Enable ppc64le wheels (#16)",
+          "ci: also add cp310 job for aarch64"
+        ],
+        "observations": "Recent PR #26 commits use clean imperative Sentence-case titles under 72 characters without prefixes (e.g., 'Build Windows ARM64 wheels for CPython 3.9 and newer', 'Restore PyPy 3.11 and 3.12 wheel builds'). Older history mixes lowercase imperative titles and occasional `ci:`/`README:` prefixes. Bodies are optional (21/100 commits have one), Signed-off-by trailers are not used (0/100), and PRs are merged with standard merge commits or small clean commit series.",
+        "rules": {
+          "body_line_max_length": null,
+          "body_required": false,
+          "max_commits": null,
+          "signed_off_by_required": false,
+          "title_capitalization": "any",
+          "title_max_length": 72,
+          "title_prefix_required": false,
+          "title_prefixes": [
+            "ci:",
+            "README:"
+          ],
+          "title_trailing_period": "any"
+        },
+        "sample": {
+          "commits": 100,
+          "range": "4212a6e15b0a899e0fd64d7d62688332e012e298..b8cd7242213cfa7a52df72b86669b549166956e5 (last 100 non-merge commits on master)"
+        },
+        "sources": [
+          {
+            "finding": "Measured the 100 most recent non-merge commits on master (4212a6e1..b8cd7242) plus commits of merged PRs #16 and #26.",
+            "url": "https://github.com/google/brotli-wheels/commits/master"
+          }
+        ],
+        "title_lengths": {
+          "max": 108,
+          "median": 48,
+          "p90": 72
+        }
+      },
+      "contributing": {
+        "documents": [
+          {
+            "path": "CONTRIBUTING.md",
+            "summary": "Standard Google open-source contribution guide requiring a signed Google Individual or Corporate CLA before merge, upfront coordination for larger changes, and GitHub pull request review for all submissions.",
+            "url": "https://github.com/google/brotli-wheels/blob/658f547ece008a841d62dff9f92be3419d2b7bf6/CONTRIBUTING.md"
+          }
+        ],
+        "instructions": [
+          "Sign the Google Individual or Corporate Contributor License Agreement (CLA) before the PR can be merged.",
+          "Submit all changes via GitHub pull requests for maintainer review.",
+          "Keep every GitHub Actions `uses:` reference pinned to a full 40-character commit SHA to pass the org-level GitHub Actions Scan."
+        ],
+        "searched": [
+          "CONTRIBUTING.md",
+          "CONTRIBUTING.rst",
+          ".github/CONTRIBUTING.md",
+          "docs/contributing*",
+          "DEVELOPMENT.md"
+        ],
+        "sources": [
+          {
+            "finding": "Mandates signing the Google Individual or Corporate CLA before merge, recommends coordinating larger contributions via the issue tracker, and states all submissions require GitHub PR review.",
+            "url": "https://github.com/google/brotli-wheels/blob/658f547ece008a841d62dff9f92be3419d2b7bf6/CONTRIBUTING.md"
+          },
+          {
+            "finding": "Org-level GitHub Actions Scan check rejects any unpinned GitHub Action reference (must be pinned to a full commit hash).",
+            "url": "https://github.com/google/brotli-wheels/pull/23#issuecomment-5452127474"
+          }
+        ],
+        "status": "found"
+      },
+      "pull_request_template": {
+        "searched": [
+          "PULL_REQUEST_TEMPLATE.md",
+          "pull_request_template.md",
+          ".github/PULL_REQUEST_TEMPLATE.md",
+          ".github/pull_request_template.md",
+          ".github/PULL_REQUEST_TEMPLATE/",
+          "docs/PULL_REQUEST_TEMPLATE.md",
+          "docs/pull_request_template.md"
+        ],
+        "sources": [
+          {
+            "finding": "Directory listing of .github/ contains only workflows/ci.yml; repository root has no PULL_REQUEST_TEMPLATE.md and no docs/ directory exists.",
+            "url": "https://github.com/google/brotli-wheels/tree/658f547ece008a841d62dff9f92be3419d2b7bf6/.github"
+          }
+        ],
+        "status": "none_found",
+        "templates": []
+      },
+      "reviewers": {
+        "expectations": [
+          "Keep `.github/workflows/ci.yml` matrix lists clean and comma-separated (e.g., `arch: [aarch64, ppc64le, riscv64]`).",
+          "Keep all GitHub Actions pinned to full 40-character commit SHAs to pass Google's GitHub Actions Scan.",
+          "Update `README.md` so the documented Linux architecture list matches `ci.yml` (noting CPython 3.9 and newer for riscv64).",
+          "Ensure all CI build and unittest jobs pass before merge."
+        ],
+        "paths": [
+          {
+            "codeowners": [],
+            "path": ".github/workflows/ci.yml",
+            "reviewers": [
+              {
+                "expectations": "Expects minimal, readable YAML changes (e.g., comma-separated matrix lists) and a green CI run across all jobs before merging.",
+                "login": "eustas",
+                "review_urls": [
+                  "https://github.com/google/brotli-wheels/pull/16#pullrequestreview-1337250067",
+                  "https://github.com/google/brotli-wheels/pull/16#discussion_r1134090063"
+                ],
+                "role": "Collaborator and reviewer on google/brotli-wheels"
+              },
+              {
+                "expectations": "Expects all GitHub Actions pinned to commit SHAs, cibuildwheel versions pinned, minimal matrix changes consistent with existing jobs, and full CI pass.",
+                "login": "anthrotype",
+                "review_urls": [
+                  "https://github.com/google/brotli-wheels/pull/26",
+                  "https://github.com/google/brotli-wheels/pull/23#issuecomment-6341376613"
+                ],
+                "role": "Primary maintainer and release owner of google/brotli-wheels"
+              }
+            ]
+          },
+          {
+            "codeowners": [],
+            "path": "README.md",
+            "reviewers": [
+              {
+                "expectations": "Expects README.md to accurately reflect the supported Python versions and platform/architecture wheel matrix built by ci.yml.",
+                "login": "anthrotype",
+                "review_urls": [
+                  "https://github.com/google/brotli-wheels/pull/26"
+                ],
+                "role": "Primary maintainer of google/brotli-wheels"
+              }
+            ]
+          }
+        ],
+        "searched": [
+          "CODEOWNERS",
+          ".github/CODEOWNERS",
+          "docs/CODEOWNERS",
+          "google/brotli-wheels merged PRs touching .github/workflows/ci.yml and README.md (#14, #15, #16, #20, #26)"
+        ],
+        "sources": [
+          {
+            "finding": "eustas reviewed `.github/workflows/ci.yml` on PR #16 and requested readable comma-separated YAML list formatting before merging once CI passed.",
+            "url": "https://github.com/google/brotli-wheels/pull/16#discussion_r1134090063"
+          },
+          {
+            "finding": "anthrotype authored and merged PR #26 touching `.github/workflows/ci.yml` and `README.md`, keeping all Actions pinned to commit hashes and documenting new platforms in `README.md`.",
+            "url": "https://github.com/google/brotli-wheels/pull/26"
+          }
+        ],
+        "status": "found"
+      },
+      "series_requirements": []
+    },
+    "contribution_id": "google--brotli-wheels/601",
+    "dependency_graph": {
+      "assessment": "The SPARQL project graph confirms brotli 1.2.1 has zero direct or transitive PyPI runtime dependencies and 84 direct PyPI reverse dependencies (including aiohttp, celery, mitmproxy, py7zr, google-cloud-storage, snowflake-connector-python, pypdf, and fpdf2), aligning with the tracking issue's high-impact Level-0 status. The packagegraph omits PEP 517 build-time dependencies; cross-checking google/brotli/pyproject.toml at v1.2.1 shows build requirements `setuptools` and `pkgconfig`, both of which are pure-Python `py3-none-any` wheels on public PyPI. No dependency conflicts or missing riscv64 wheels exist.",
+      "canonical_project": "https://packagegraph.github.io/d/pkg/pypi/index/any/brotli",
+      "query": {
+        "direct_and_transitive_dependencies": "PREFIX core: <https://purl.org/packagegraph/ontology/core#> SELECT DISTINCT ?dep ?depName WHERE { <https://packagegraph.github.io/d/pkg/pypi/index/any/brotli/1.2.1> core:directlyDependsOn+ ?dep . OPTIONAL { ?dep core:identityName ?depName . } }",
+        "reverse_dependency_count": "PREFIX core: <https://purl.org/packagegraph/ontology/core#> SELECT (COUNT(DISTINCT ?rev) AS ?revCount) WHERE { <https://packagegraph.github.io/d/pkg/pypi/index/any/brotli> core:isDirectDependencyOf ?rev . }",
+        "sample_reverse_dependencies": "PREFIX core: <https://purl.org/packagegraph/ontology/core#> SELECT DISTINCT ?rev ?revName WHERE { <https://packagegraph.github.io/d/pkg/pypi/index/any/brotli> core:isDirectDependencyOf ?rev . OPTIONAL { ?rev core:isVersionOf ?revId . ?revId core:identityName ?revName . } } LIMIT 30"
+      },
+      "result": {
+        "canonical_package_version": "https://packagegraph.github.io/d/pkg/pypi/index/any/brotli/1.2.1",
+        "direct_and_transitive_runtime_dependencies": [],
+        "direct_reverse_dependency_count": 84,
+        "homepage": "https://github.com/google/brotli",
+        "sample_reverse_dependencies": [
+          "py7zr",
+          "crawl4ai",
+          "mitmproxy",
+          "aiohttp",
+          "pypdf",
+          "trafilatura",
+          "fpdf2",
+          "discord-py",
+          "google-cloud-storage",
+          "flask-compress",
+          "celery",
+          "snowflake-connector-python",
+          "servestatic"
+        ]
+      },
+      "success": true,
+      "tool": "project_graph_query"
+    },
+    "ecosystem_report": {
+      "corroboration_and_conflicts": [
+        "https://github.com/google/brotli-wheels/pull/26",
+        "https://pypi.org/pypi/brotli/1.2.1/json",
+        "https://pypi.riseproject.dev/simple/brotli/",
+        "https://github.com/google/brotli/pull/1636",
+        "https://github.com/google/brotli/issues/1637"
+      ],
+      "revision": "186bfe48cf32df84284495927927e72682ff146e",
+      "riscv64_status": "Rated yellow (clean-distro-build) as of 2026-09-30: base riscv64 C support has been upstream since PR #669 (2018) and builds cleanly in Debian sid, Alpine edge, and Chimera Linux, but upstream has zero riscv64 CI and zero official PyPI riscv64 wheels.",
+      "status": "available",
+      "url": "https://github.com/riseproject-dev/sw-ecosystem/blob/main/project-reports/brotli.md",
+      "used_findings": {
+        "dependencies": "Confirmed minimal dependency footprint (libm/glibc at runtime, setuptools and optional pkg-config at Python build time, zero third-party native libraries), making brotli a self-contained Level-0 wheel target.",
+        "prior_work_and_blockers": "Confirmed maintainer stance is receptive (PR #669 merged in 2018), Google CLA is mandatory for all PRs, and upstreaming riscv64 PyPI wheels (replacing downstream riseproject-dev/python-wheels packaging) is a recommended medium-priority work item.",
+        "support_status": "Confirmed scalar C support on riscv64 is complete via BROTLI_TARGET_RISCV64 in c/common/platform.h with no functional, floating-point, or build bugs, so no native C source changes are required to ship official riscv64 Python wheels."
+      }
+    },
+    "expected_revision": 0,
+    "highlights": [
+      "google/brotli-wheels builds and publishes official PyPI wheels for google/brotli (C extension, currently v1.2.1).",
+      "PyPI brotli 1.2.1 ships 142 wheels for x86_64/i686/aarch64/ppc64le/macOS/Windows, but zero riscv64 wheels.",
+      "Upstream google/brotli compiles and runs on riscv64 since 2018, and cibuildwheel 4.3.3 supports cp39-cp315 on riscv64.",
+      "All build and test dependencies (setuptools, pkgconfig, stdlib unittest) are on public PyPI; no RISE extra index is needed.",
+      "Decision: develop (configuration_integration) by adding riscv64 to build_arch_wheels in .github/workflows/ci.yml and updating README.md."
+    ],
+    "history": [
+      {
+        "decision": "Merged on 2018-05-22 by eustas, adding BROTLI_TARGET_RISCV64 to c/common/platform.h after davidlt verified all 70 tests passed on a SiFive HiFive Unleashed riscv64 board.",
+        "outcome": "accepted",
+        "review_urls": [
+          "https://github.com/google/brotli/pull/669#issuecomment-389456455"
+        ],
+        "reviewers": [
+          "eustas"
+        ],
+        "url": "https://github.com/google/brotli/pull/669"
+      },
+      {
+        "decision": "Open since 2025-12-26 proposing inline-asm RVV optimization for FindMatchLengthWithLimit; stalled on unsigned Google CLA with no maintainer review.",
+        "outcome": "open",
+        "review_urls": [],
+        "reviewers": [],
+        "url": "https://github.com/google/brotli/pull/1410"
+      },
+      {
+        "decision": "Closed unmerged on 2026-06-05 after the author deleted the head repository; proposed RVV 1.0 intrinsics for FindMatchLengthWithLimit and memmove16 with no technical rejection.",
+        "outcome": "closed_unmerged",
+        "review_urls": [],
+        "reviewers": [],
+        "url": "https://github.com/google/brotli/pull/1489"
+      },
+      {
+        "decision": "Open since 2026-11-27 proposing a RISE RISC-V runner in google/brotli build_test.yml; eustas noted it appears to require sign-up/app installation and has not merged it.",
+        "outcome": "open",
+        "review_urls": [
+          "https://github.com/google/brotli/pull/1636#issuecomment-7278169531"
+        ],
+        "reviewers": [
+          "eustas"
+        ],
+        "url": "https://github.com/google/brotli/pull/1636"
+      },
+      {
+        "decision": "Open since 2026-11-27 requesting installation of the RISE RISC-V runner GitHub Add-on on google/brotli as a prerequisite for PR #1636; no maintainer response yet.",
+        "outcome": "open",
+        "review_urls": [],
+        "reviewers": [],
+        "url": "https://github.com/google/brotli/issues/1637"
+      }
+    ],
+    "maintainers": [
+      {
+        "name": "anthrotype",
+        "role": "Primary maintainer of google/brotli-wheels; authors CI and wheel-matrix updates (PR #14, #15, #20, #26) and publishes GitHub Releases and PyPI distributions.",
+        "sources": [
+          "https://github.com/google/brotli-wheels/pull/26",
+          "https://github.com/google/brotli-wheels/releases/tag/v1.2.1",
+          "https://github.com/google/brotli-wheels/pull/23#issuecomment-6341376613"
+        ]
+      },
+      {
+        "name": "eustas",
+        "role": "Principal maintainer of google/brotli (Google) and collaborator/reviewer on google/brotli-wheels; reviews and merges contributor PRs (including PR #16 for ppc64le).",
+        "sources": [
+          "https://github.com/google/brotli-wheels/pull/16#issuecomment-1466394125",
+          "https://github.com/google/brotli-wheels/pull/16#pullrequestreview-1337250067",
+          "https://github.com/google/brotli-wheels/pull/22#issuecomment-3501872510"
+        ]
+      }
+    ],
+    "project": {
+      "build_and_test": "Source distribution is built in build_sdist on ubuntu-latest with `python -m build --sdist` and verified with `twine check dist/*.tar.gz` after applying `normalize-package-name.patch` to `src/brotli/setup.py`. Binary wheels are built in `.github/workflows/ci.yml` using `python -m cibuildwheel --output-dir wheelhouse src/brotli` with `cibuildwheel==4.3.3` for CPython 3.9-3.15 (build_wheels, build_arch_wheels) and PyPy 3.11-3.12 (build_pypy_wheels), `cibuildwheel==2.23.3` for CPython 3.6-3.8 (build_wheels_py36_38, build_arch_wheels_py36_38), `cibuildwheel==1.12.0` for Linux/macOS CPython 2.7 (build_wheels_py27), and a MinGW job for Windows Python 2.7 (build_wheels_py27_windows). Every cibuildwheel job tests each built wheel via `CIBW_TEST_COMMAND: python -m unittest discover -v -s {package}/python/ -p \"*_test.py\"`.",
+      "build_systems": [
+        "setuptools",
+        "cibuildwheel"
+      ],
+      "languages": [
+        "Python",
+        "C"
+      ],
+      "release_channels": [
+        {
+          "evidence": "Verified via https://pypi.org/pypi/brotli/1.2.1/json on 2026-12-14: latest release 1.2.1 has 143 files (142 wheels for x86_64, i686, aarch64, ppc64le, macOS, and Windows including win_arm64, plus brotli-1.2.1.tar.gz) and 0 riscv64 wheels.",
+          "kind": "pypi",
+          "name": "brotli",
+          "riscv64": "absent",
+          "url": "https://pypi.org/project/brotli/"
+        },
+        {
+          "evidence": "GitHub Releases on google/brotli-wheels (latest v1.2.1 on 2026-10-22) serve as the workflow trigger for the deploy job to upload distributions to PyPI and do not publish separate binary assets. Upstream google/brotli GitHub Releases publish Windows-only binaries plus source archives.",
+          "kind": "github_release",
+          "name": "google/brotli-wheels",
+          "riscv64": "not_applicable",
+          "url": "https://github.com/google/brotli-wheels/releases"
+        },
+        {
+          "evidence": "Downstream RISE index currently hosts 7 riscv64 wheels built by riseproject-dev/python-wheels: brotli 1.2.0 (cp312-cp314) and brotli 1.2.1 (cp312-cp315) tagged manylinux_2_31_riscv64.manylinux_2_39_riscv64.",
+          "kind": "other",
+          "name": "RISE python-wheels riscv64 PyPI index",
+          "riscv64": "published",
+          "url": "https://pypi.riseproject.dev/simple/brotli/"
+        }
+      ],
+      "riscv64_toolchain": "Upstream google/brotli has supported linux/riscv64 in C since PR #669 (2018), defining BROTLI_TARGET_RISCV64 in c/common/platform.h for 64-bit word size and fast unaligned reads, and builds cleanly with standard GCC/Clang against glibc or musl. cibuildwheel==4.3.3 pins `quay.io/pypa/manylinux_2_39_riscv64` and `quay.io/pypa/musllinux_1_2_riscv64` (2026.10.21-1) with CPython 3.9, 3.10, 3.11, 3.12, 3.13, 3.14, 3.14t, 3.15, and 3.15t, runnable on `ubuntu-24.04` via `docker/setup-qemu-action@v4` (`platforms: all`). Legacy `cibuildwheel==2.23.3` (CPython 3.6-3.8) and PyPy Linux images do not include riscv64."
+    },
+    "proposal": {
+      "admission_class": "configuration_integration",
+      "allowed_paths": [
+        ".github/workflows/ci.yml",
+        "README.md"
+      ],
+      "decision": "develop",
+      "path_coverage": [
+        {
+          "area": "build",
+          "assessment": "All wheel build jobs live in `.github/workflows/ci.yml`; adding `riscv64` to `build_arch_wheels.strategy.matrix.arch` enables CPython 3.9-3.15 manylinux_2_39_riscv64 and musllinux_1_2_riscv64 builds via cibuildwheel==4.3.3 and QEMU.",
+          "paths": [
+            ".github/workflows/ci.yml"
+          ]
+        },
+        {
+          "area": "test",
+          "assessment": "Wheel testing is configured via top-level `CIBW_TEST_COMMAND` in `.github/workflows/ci.yml` (`python -m unittest discover -v -s {package}/python/ -p \"*_test.py\"`) and automatically runs inside each riscv64 container built by `build_arch_wheels`.",
+          "paths": [
+            ".github/workflows/ci.yml"
+          ]
+        },
+        {
+          "area": "release",
+          "assessment": "The `deploy` job in `.github/workflows/ci.yml` already depends on `build_arch_wheels` and merges all uploaded `wheels-${{ matrix.arch }}-${{ matrix.python }}` artifacts into `dist/` for PyPI publication; no separate release workflow exists.",
+          "paths": [
+            ".github/workflows/ci.yml"
+          ]
+        },
+        {
+          "area": "packaging",
+          "assessment": "Package metadata lives in the upstream `src/brotli` submodule (`setup.py`, `pyproject.toml`) plus `normalize-package-name.patch` (which only lowercases NAME to 'brotli'); none of these contain architecture restrictions or require riscv64 changes.",
+          "paths": []
+        },
+        {
+          "area": "documentation",
+          "assessment": "`README.md` lists supported Linux architectures (`x86_64, i686, aarch64, ppc64le`) and should be updated to include `riscv64 (CPython 3.9 and newer)` matching how Windows ARM64 is documented.",
+          "paths": [
+            "README.md"
+          ]
+        },
+        {
+          "area": "native_sources",
+          "assessment": "google/brotli-wheels contains no C/C++ sources of its own; upstream `src/brotli` already defines `BROTLI_TARGET_RISCV64` in `c/common/platform.h` since google/brotli#669 (2018) and builds cleanly on riscv64.",
+          "paths": []
+        }
+      ],
+      "rationale": "Develop a bounded configuration_integration patch to add linux/riscv64 wheel builds and tests to google/brotli-wheels. Release coverage: PyPI brotli 1.2.1 ships 142 wheels across x86_64, i686, aarch64, ppc64le, macOS, and Windows (including ARM64) plus 1 sdist, with zero riscv64 wheels. Build system and dependencies: upstream google/brotli v1.2.1 (submodule at src/brotli) uses setuptools and pkgconfig (both pure-Python py3-none-any wheels on public PyPI), has zero runtime dependencies and zero external test dependencies (uses stdlib unittest), and builds cleanly on riscv64 via BROTLI_TARGET_RISCV64 (merged in google/brotli#669). No PIP_EXTRA_INDEX_URL or PIP_PREFER_BINARY setting is required. Release graph: `.github/workflows/ci.yml` builds sdist and wheels across 8 jobs on push/PR/workflow_dispatch/release; `deploy` waits on all 8 build jobs (`needs: [..., build_arch_wheels, ...]`), downloads all artifacts with `merge-multiple: true`, and publishes to PyPI on `release` (`published`). Architecture precedent: `build_arch_wheels` explicitly uses a shared `ubuntu-24.04` host with `docker/setup-qemu-action@v4` (`platforms: all`), `cibuildwheel==4.3.3`, and a shared architecture list `arch: [aarch64, ppc64le]` (introduced for ppc64le in PR #16 by a single-line addition reviewed and merged by eustas). Following this exact shared-host QEMU precedent, add `riscv64` to `arch: [aarch64, ppc64le, riscv64]` rather than introducing a custom `ubuntu-24.04-riscv` runner (which is not installed on google/brotli-wheels and remains unapproved in google/brotli#1637). In cibuildwheel==4.3.3, `CIBW_ARCHS=riscv64` with `CIBW_BUILD=cp{39..315}-*` automatically builds and tests CPython 3.9-3.15 wheels on both `manylinux_2_39_riscv64` and `musllinux_1_2_riscv64` (14 wheels total), while `build_arch_wheels_py36_38` (cibuildwheel==2.23.3) and `build_pypy_wheels` (no PyPy riscv64 image) remain unchanged. Fork guards: build jobs have no repository guard and run cleanly on forks; only `deploy` is gated on `release` published. Contribution rules: Google CLA required before upstream merge, all GitHub Actions must stay pinned by commit SHA for Google's GitHub Actions Scan, and README.md should be updated to list riscv64 (CPython 3.9 and newer). Risks: QEMU emulation for riscv64 is slower than x86_64 (existing aarch64/ppc64le jobs take ~23-31 minutes each, well within the 360-minute GitHub Actions job limit); `build_arch_wheels` inherits default `fail-fast: true`, so any single Python version failure cancels sibling jobs unless verified cleanly across all 7 versions."
+    },
+    "research": {
+      "blogs": {
+        "coverage": {
+          "complete": true,
+          "scope": "Searched Google Open Source Blog, Google Research, and general web for Brotli blog posts and announcements mentioning RISC-V or Python wheels."
+        },
+        "findings": "Google announced Brotli on the Google Open Source Blog in 2015, and no blog posts or announcements address RISC-V support or brotli Python wheel packaging.",
+        "queries": [
+          "pi-web-access web_search(query='google brotli blog announcement riscv')",
+          "pi-web-access web_search(query='site:opensource.googleblog.com brotli')",
+          "pi-web-access web_search(query='site:research.google brotli riscv')"
+        ],
+        "sources": [
+          {
+            "finding": "Original 2015 Google Open Source Blog announcement of Brotli; no subsequent Google blog posts discuss Brotli RISC-V support or Python wheels.",
+            "url": "https://opensource.googleblog.com/2015/09/introducing-brotli-new-compression.html"
+          }
+        ],
+        "status": "searched"
+      },
+      "ci_history": {
+        "coverage": {
+          "complete": true,
+          "scope": "Read the single active workflow (.github/workflows/ci.yml), inspected recent workflow runs including the v1.2.1 release run (all 43 jobs), checked org-level GitHub Actions Scan runs, and verified cibuildwheel 4.3.3 and 2.23.3 riscv64 support directly from pypa/cibuildwheel."
+        },
+        "findings": "CI uses a single workflow `.github/workflows/ci.yml` with zero fork guards on build jobs and an org-level `GitHub Actions Scan` enforcing commit-SHA pinning. Non-x86 Linux CPython 3.9-3.15 wheels (`aarch64`, `ppc64le`) share a single `ubuntu-24.04` host with `docker/setup-qemu-action@v4` (`platforms: all`) and `cibuildwheel==4.3.3`, taking ~23-31 minutes per Python version. `cibuildwheel==4.3.3` defaults `riscv64` to `manylinux_2_39` and `musllinux_1_2` across all 7 CPython versions (`cp39`-`cp315`).",
+        "queries": [
+          "read ./fork/.github/workflows/ci.yml",
+          "github-authenticated actions_list(method=list_workflows, owner=google, repo=brotli-wheels)",
+          "github-authenticated actions_list(method=list_workflow_runs, owner=google, repo=brotli-wheels, perPage=10)",
+          "github-authenticated actions_list(method=list_workflow_jobs, owner=google, repo=brotli-wheels, resource_id=39783824107)",
+          "github-authenticated get_file_contents(owner=pypa, repo=cibuildwheel, path=cibuildwheel/resources/pinned_docker_images.cfg, ref=refs/tags/v4.3.3)",
+          "github-authenticated get_file_contents(owner=pypa, repo=cibuildwheel, path=cibuildwheel/resources/build-platforms.toml, ref=refs/tags/v4.3.3)",
+          "github-authenticated get_file_contents(owner=pypa, repo=cibuildwheel, path=cibuildwheel/resources/defaults.toml, ref=refs/tags/v4.3.3)"
+        ],
+        "sources": [
+          {
+            "finding": "Single workflow builds sdist and wheels across 8 jobs; build_arch_wheels runs on ubuntu-24.04 with docker/setup-qemu-action@v4 (platforms: all) and cibuildwheel==4.3.3 for python [39..315] and arch [aarch64, ppc64le]; deploy runs only on release published and has no fork guard on build jobs.",
+            "url": "https://github.com/google/brotli-wheels/blob/658f547ece008a841d62dff9f92be3419d2b7bf6/.github/workflows/ci.yml"
+          },
+          {
+            "finding": "v1.2.1 release run (2026-10-22) passed all 43 jobs including QEMU aarch64/ppc64le jobs (~23-31 min each) and Upload if release.",
+            "url": "https://github.com/google/brotli-wheels/actions/runs/39783824107"
+          },
+          {
+            "finding": "Org-level GitHub Actions Scan workflow enforces blanket policy requiring every GitHub Action reference to be pinned to a full commit SHA.",
+            "url": "https://github.com/google/brotli-wheels/pull/23#issuecomment-5452127474"
+          },
+          {
+            "finding": "cibuildwheel==4.3.3 pins manylinux_2_39_riscv64 and musllinux_1_2_riscv64 container images; cibuildwheel==2.23.3 has no riscv64 section.",
+            "url": "https://github.com/pypa/cibuildwheel/blob/v4.3.3/cibuildwheel/resources/pinned_docker_images.cfg"
+          },
+          {
+            "finding": "cibuildwheel==4.3.3 defines cp39..cp315 (plus cp314t/cp315t) for both manylinux_riscv64 and musllinux_riscv64.",
+            "url": "https://github.com/pypa/cibuildwheel/blob/v4.3.3/cibuildwheel/resources/build-platforms.toml"
+          }
+        ],
+        "status": "searched"
+      },
+      "documentation": {
+        "coverage": {
+          "complete": true,
+          "scope": "Read all documentation and configuration files in google/brotli-wheels (README.md, CONTRIBUTING.md, .gitmodules, normalize-package-name.patch) and the upstream google/brotli README.md, pyproject.toml, and setup.py at v1.2.1."
+        },
+        "findings": "google/brotli-wheels documentation is concise: README.md lists the exact wheel matrix and release procedure, and CONTRIBUTING.md specifies the Google CLA and PR review requirements. Upstream google/brotli v1.2.1 declares only `setuptools` and `pkgconfig` as build-system requirements and zero runtime dependencies.",
+        "queries": [
+          "read ./fork/README.md",
+          "read ./fork/CONTRIBUTING.md",
+          "read ./fork/.gitmodules",
+          "read ./fork/normalize-package-name.patch",
+          "github-authenticated get_file_contents(owner=google, repo=brotli, path=README.md, sha=db24a98aed38a16de78cc05ca15cdd8dc2a0d92d)",
+          "github-authenticated get_file_contents(owner=google, repo=brotli, path=pyproject.toml, sha=db24a98aed38a16de78cc05ca15cdd8dc2a0d92d)"
+        ],
+        "sources": [
+          {
+            "finding": "Documents supported wheel matrix (Linux x86_64, i686, aarch64, ppc64le manylinux and musllinux; CPython 2.7 and 3.6-3.15; PyPy 3.11-3.12; Windows ARM64 for CPython 3.9+) and the release/PyPI upload process.",
+            "url": "https://github.com/google/brotli-wheels/blob/658f547ece008a841d62dff9f92be3419d2b7bf6/README.md"
+          },
+          {
+            "finding": "Requires signing the Google Individual or Corporate CLA before code can be merged and states all submissions require GitHub PR review.",
+            "url": "https://github.com/google/brotli-wheels/blob/658f547ece008a841d62dff9f92be3419d2b7bf6/CONTRIBUTING.md"
+          },
+          {
+            "finding": "Declares PEP 517 build-system requires = ['setuptools', 'pkgconfig'] with build-backend = 'setuptools.build_meta'.",
+            "url": "https://github.com/google/brotli/blob/db24a98aed38a16de78cc05ca15cdd8dc2a0d92d/pyproject.toml"
+          }
+        ],
+        "status": "searched"
+      },
+      "ecosystem_report": {
+        "coverage": {
+          "complete": true,
+          "scope": "Checked projects.yml and project-reports/ in riseproject-dev/sw-ecosystem, located project-reports/brotli.md, read the entire report, and cross-checked its findings against live upstream GitHub and PyPI data."
+        },
+        "findings": "The sw-ecosystem report for brotli (2026-09-30) confirms clean scalar C support on riscv64, minimal dependencies (only libm/glibc at runtime, setuptools/pkgconfig for Python build), and no technical objections from maintainers. Live research on 2026-12-14 updates the report: brotli 1.2.1 was released on 2026-10-21/22 (with google/brotli-wheels PR #26 upgrading to cibuildwheel==4.3.3), the RISE index now also hosts brotli 1.2.1 cp312-cp315 wheels, and google/brotli now has open issue #1637 and PR #1636 requesting a RISE native runner.",
+        "queries": [
+          "github-authenticated get_file_contents(owner=riseproject-dev, repo=sw-ecosystem, path=project-reports)",
+          "github-authenticated get_file_contents(owner=riseproject-dev, repo=sw-ecosystem, path=projects.yml)",
+          "github-authenticated get_file_contents(owner=riseproject-dev, repo=sw-ecosystem, path=project-reports/brotli.md)",
+          "github-authenticated list_commits(owner=riseproject-dev, repo=sw-ecosystem, path=project-reports/brotli.md, perPage=1)"
+        ],
+        "sources": [
+          {
+            "finding": "Full RISC-V readiness report (dated 2026-09-30, commit 186bfe48cf32df84284495927927e72682ff146e) rates brotli yellow (clean-distro-build), documents PR #669 (2018), zero upstream CI/PyPI riscv64 wheels, minimal dependency footprint, and recommends upstreaming riscv64 PyPI wheel coverage.",
+            "url": "https://github.com/riseproject-dev/sw-ecosystem/blob/main/project-reports/brotli.md"
+          }
+        ],
+        "status": "searched"
+      },
+      "mailing_lists": {
+        "coverage": {
+          "complete": true,
+          "scope": "Discovered the official Brotli Google Groups mailing list (https://groups.google.com/g/brotli) via web search and searched its archive for RISC-V and Python wheel discussions."
+        },
+        "findings": "The official Brotli mailing list on Google Groups (https://groups.google.com/g/brotli) has no discussions about RISC-V support or Python riscv64 wheels; packaging and architecture discussions take place on GitHub.",
+        "queries": [
+          "pi-web-access web_search(query='brotli mailing list google groups riscv')",
+          "pi-web-access web_search(query='site:groups.google.com/g/brotli riscv')",
+          "pi-web-access web_search(query='site:groups.google.com/g/brotli wheel')"
+        ],
+        "sources": [
+          {
+            "finding": "Official Brotli Google Groups mailing list exists; archive searches for 'riscv' and 'wheel' returned no RISC-V wheel or brotli-wheels discussions (only unrelated performance/GPU/format threads).",
+            "url": "https://groups.google.com/g/brotli"
+          }
+        ],
+        "status": "searched"
+      },
+      "maintainer_reviews": {
+        "coverage": {
+          "complete": true,
+          "scope": "Read reviews, inline review threads, and PR comments across all architecture, CI, and release PRs in google/brotli-wheels and all RISC-V PRs in google/brotli."
+        },
+        "findings": "Two maintainers run google/brotli-wheels: anthrotype (primary wheel/CI maintainer and release publisher) and eustas (principal google/brotli maintainer and google/brotli-wheels collaborator). Both are receptive to new architecture wheel additions when the PR is minimal, clean, CLA-signed, keeps GitHub Actions pinned by commit SHA, and passes full CI.",
+        "queries": [
+          "github-authenticated pull_request_read(method=get_reviews/get_review_comments/get_comments) for google/brotli-wheels PRs #13, #14, #15, #16, #20, #22, #23, #24, #26, #27",
+          "github-authenticated pull_request_read(method=get_comments) for google/brotli PRs #669, #1410, #1636"
+        ],
+        "sources": [
+          {
+            "finding": "eustas reviewed mgiessing's ppc64le PR, requested clean comma-separated YAML formatting ('comma separated will be easier to read'), and merged once CI passed.",
+            "url": "https://github.com/google/brotli-wheels/pull/16#discussion_r1134090063"
+          },
+          {
+            "finding": "anthrotype incorporated Windows ARM64 wheel builds into PR #26 for the v1.2.1 release and pinned all Actions to commit hashes to satisfy Google's GitHub Actions Scan.",
+            "url": "https://github.com/google/brotli-wheels/pull/23#issuecomment-6341376613"
+          },
+          {
+            "finding": "eustas noted he is a PyPI maintainer (not administrator) on brotli; anthrotype publishes GitHub Releases and manages wheel releases.",
+            "url": "https://github.com/google/brotli-wheels/pull/22#issuecomment-3501872510"
+          },
+          {
+            "finding": "eustas accepted the riscv64 base port in google/brotli after verifying tests passed on real RISC-V hardware rather than QEMU alone.",
+            "url": "https://github.com/google/brotli/pull/669#issuecomment-389456455"
+          }
+        ],
+        "status": "searched"
+      },
+      "release_repositories": {
+        "coverage": {
+          "complete": true,
+          "scope": "Verified release history of google/brotli-wheels and google/brotli, inspected all 143 files of brotli 1.2.1 on public PyPI, audited all build and CI dependencies on PyPI, and checked the RISE simple index."
+        },
+        "findings": "google/brotli-wheels is the sole official release repository for PyPI `brotli` wheels. Version 1.2.1 has zero riscv64 wheels on public PyPI, while all build and CI dependencies (`setuptools`, `pkgconfig`, `cibuildwheel`) are pure-Python `py3-none-any` wheels on public PyPI and runtime/test dependencies are none. No `PIP_EXTRA_INDEX_URL` or `PIP_PREFER_BINARY` configuration is needed.",
+        "queries": [
+          "github-authenticated list_releases(owner=google, repo=brotli-wheels, perPage=30)",
+          "github-authenticated list_releases(owner=google, repo=brotli, perPage=5)",
+          "PyPI JSON API: https://pypi.org/pypi/brotli/1.2.1/json, https://pypi.org/pypi/pkgconfig/json, https://pypi.org/pypi/setuptools/json, https://pypi.org/pypi/cibuildwheel/4.3.3/json",
+          "pi-web-access fetch_content(url='https://pypi.riseproject.dev/simple/brotli/', mode='raw')"
+        ],
+        "sources": [
+          {
+            "finding": "brotli 1.2.1 ships 142 wheels (x86_64, i686, aarch64, ppc64le, macOS, Windows including win_arm64) and 1 sdist (brotli-1.2.1.tar.gz), 0 riscv64 wheels, requires_dist=None, Homepage=https://github.com/google/brotli.",
+            "url": "https://pypi.org/pypi/brotli/1.2.1/json"
+          },
+          {
+            "finding": "pkgconfig 1.6.0 ships pure-Python wheel pkgconfig-1.6.0-py3-none-any.whl on public PyPI.",
+            "url": "https://pypi.org/pypi/pkgconfig/json"
+          },
+          {
+            "finding": "setuptools 84.2.1 ships pure-Python wheel setuptools-84.2.1-py3-none-any.whl on public PyPI.",
+            "url": "https://pypi.org/pypi/setuptools/json"
+          },
+          {
+            "finding": "cibuildwheel 4.3.3 ships pure-Python wheel cibuildwheel-4.3.3-py3-none-any.whl on public PyPI.",
+            "url": "https://pypi.org/pypi/cibuildwheel/4.3.3/json"
+          },
+          {
+            "finding": "RISE downstream index hosts 7 riscv64 wheels for brotli 1.2.0 (cp312-cp314) and 1.2.1 (cp312-cp315).",
+            "url": "https://pypi.riseproject.dev/simple/brotli/"
+          },
+          {
+            "finding": "Published by anthrotype on 2026-10-22; publishing this GitHub Release triggered ci.yml deploy job to upload all 143 files to PyPI.",
+            "url": "https://github.com/google/brotli-wheels/releases/tag/v1.2.1"
+          }
+        ],
+        "status": "searched"
+      },
+      "tracking_issue": {
+        "coverage": {
+          "complete": true,
+          "scope": "Read the full tracking issue #601 description, verified zero comments on #601, read history.json (0 steering items, 0 earlier plans, 0 earlier attempts), and read the linked downstream recipe in riseproject-dev/python-wheels."
+        },
+        "findings": "Tracking issue #601 identifies google/brotli-wheels (distribution `brotli`) as a Level-0 riscv64 upstreaming candidate that unblocks 18 other python-wheels ports. History contains zero prior plans, steering comments, or attempts. The downstream recipe confirms brotli builds and passes its unittest suite under cibuildwheel on riscv64 without needing pypi.riseproject.dev.",
+        "queries": [
+          "github-authenticated issue_read(method=get, owner=riseproject-dev, repo=porting-agent, issue_number=601)",
+          "github-authenticated issue_read(method=get_comments, owner=riseproject-dev, repo=porting-agent, issue_number=601)",
+          "github-authenticated get_file_contents(owner=riseproject-dev, repo=python-wheels, path=.github/workflows/build-brotli.yml)",
+          "read /tmp/gh-aw/agent/history.json"
+        ],
+        "sources": [
+          {
+            "finding": "Tracking issue filed by luhenry on 2026-12-14 requesting riscv64 wheel upstreaming for google/brotli-wheels (package brotli, version 1.2.1, level-0 candidate unblocking 18 downstream ports; zero comments).",
+            "url": "https://github.com/riseproject-dev/porting-agent/issues/601"
+          },
+          {
+            "finding": "Downstream RISE recipe builds brotli riscv64 wheels with cibuildwheel from google/brotli tags and runs `python -m unittest discover -s python -p '*_test.py'` with no extra runtime or test dependencies.",
+            "url": "https://github.com/riseproject-dev/python-wheels/blob/main/.github/workflows/build-brotli.yml"
+          }
+        ],
+        "status": "searched"
+      },
+      "upstream_issues": {
+        "coverage": {
+          "complete": true,
+          "scope": "Enumerated all 8 issues (open and closed, single page, hasNextPage=false) in google/brotli-wheels and searched the full google/brotli issue corpus for RISC-V, architecture, and wheel topics."
+        },
+        "findings": "google/brotli-wheels has 8 total issues and zero RISC-V issues or objections. In upstream google/brotli, there are no riscv64 correctness bugs; issue #1267 was a resolved downstream UEFI build question, and issue #1637 (2026-11-27) is an open request to install the RISE RISC-V runner add-on on google/brotli.",
+        "queries": [
+          "github-authenticated list_issues(owner=google, repo=brotli-wheels, perPage=100)",
+          "github-authenticated search_issues(owner=google, repo=brotli, query='riscv riscv64 rv64 RVV')",
+          "github-authenticated search_issues(owner=google, repo=brotli, query='riscv64 wheels pypi brotli-wheels')"
+        ],
+        "sources": [
+          {
+            "finding": "Open issue tracking free-threaded cp314t/cp315t wheels; notes src/brotli submodule bump is needed after next brotli release and documents how build_arch_wheels matches cp<version>-*.",
+            "url": "https://github.com/google/brotli-wheels/issues/28"
+          },
+          {
+            "finding": "Open issue requesting ARMv7 Alpine wheels with no maintainer objection or rejection.",
+            "url": "https://github.com/google/brotli-wheels/issues/17"
+          },
+          {
+            "finding": "Closed issue for missing Python 3.15 wheels, resolved by PR #26 (v1.2.1 release).",
+            "url": "https://github.com/google/brotli-wheels/issues/25"
+          },
+          {
+            "finding": "Open issue filed 2026-11-27 by eshattow requesting installation of the RISE RISC-V runner GitHub Add-on on google/brotli as a prerequisite for google/brotli#1636; no maintainer approval yet.",
+            "url": "https://github.com/google/brotli/issues/1637"
+          },
+          {
+            "finding": "Closed issue about downstream riscv-edk2 UEFI build integration (symbol visibility); resolved by eustas with BROTLI_INTERNAL macro guidance, not a brotli riscv64 bug.",
+            "url": "https://github.com/google/brotli/issues/1267"
+          }
+        ],
+        "status": "searched"
+      },
+      "upstream_pull_requests": {
+        "coverage": {
+          "complete": true,
+          "scope": "Enumerated all 20 pull requests (open, closed, merged) in google/brotli-wheels and all 5 RISC-V pull requests in google/brotli, reading bodies, diffs, comments, and reviews."
+        },
+        "findings": "No riscv64 PR has ever been submitted to google/brotli-wheels. The direct architecture precedent in google/brotli-wheels is PR #16, which added ppc64le by appending it to `arch` in `build_arch_wheels` and was merged the same day by eustas. In google/brotli, riscv64 base support was merged in PR #669 (2018); RVV optimization PRs (#1410, #1489) and a RISE native-runner CI PR (#1636) remain unmerged.",
+        "queries": [
+          "github-authenticated list_pull_requests(owner=google, repo=brotli-wheels, state=all, perPage=100)",
+          "github-authenticated search_pull_requests(owner=google, repo=brotli, query='riscv OR riscv64 OR rv64 OR RVV')"
+        ],
+        "sources": [
+          {
+            "finding": "Merged PR by mgiessing (reviewed and merged by eustas on 2023-03-13) adding ppc64le wheels via a one-line change `arch: [aarch64, ppc64le]` in build_arch_wheels.",
+            "url": "https://github.com/google/brotli-wheels/pull/16"
+          },
+          {
+            "finding": "Merged PR by anthrotype (2026-10-22) updating src/brotli to v1.2.1, pinning cibuildwheel==4.3.3 and all GitHub Actions to commit SHAs, adding Python 3.15 and Windows ARM64, and restoring PyPy 3.11/3.12.",
+            "url": "https://github.com/google/brotli-wheels/pull/26"
+          },
+          {
+            "finding": "Open PR by mhsmith (2026-11-08) adding Android and iOS wheel jobs; awaiting maintainer review.",
+            "url": "https://github.com/google/brotli-wheels/pull/27"
+          },
+          {
+            "finding": "Merged PR by davidlt (2018-05-22) adding BROTLI_TARGET_RISCV64 to c/common/platform.h; eustas merged it after real-hardware verification on a SiFive HiFive Unleashed board.",
+            "url": "https://github.com/google/brotli/pull/669"
+          },
+          {
+            "finding": "Open PR by eshattow (2026-11-27) proposing a RISE RISC-V runner in google/brotli CI; eustas commented 'I believe it requires some sort of sign-up. Lets see...'.",
+            "url": "https://github.com/google/brotli/pull/1636"
+          },
+          {
+            "finding": "Open PR (2025-12-26) for RVV inline-asm FindMatchLengthWithLimit optimization; stalled on unsigned Google CLA with no maintainer review.",
+            "url": "https://github.com/google/brotli/pull/1410"
+          },
+          {
+            "finding": "Closed unmerged PR (2026-06-05) for RVV 1.0 intrinsics optimization; abandoned when author deleted head fork, not rejected on technical grounds.",
+            "url": "https://github.com/google/brotli/pull/1489"
+          }
+        ],
+        "status": "searched"
+      },
+      "website": {
+        "coverage": {
+          "complete": true,
+          "scope": "Fetched and read the official Brotli project homepage at https://brotli.org/."
+        },
+        "findings": "The official website https://brotli.org/ is a short static overview of the Brotli format (RFC 7932) and does not discuss Python wheels or RISC-V support.",
+        "queries": [
+          "pi-web-access fetch_content(url='https://brotli.org/', mode='readable')"
+        ],
+        "sources": [
+          {
+            "finding": "Official Brotli homepage gives a brief introduction to RFC 7932 and browser/server adoption, with no architecture support tier table, wheel documentation, or RISC-V discussion.",
+            "url": "https://brotli.org/"
+          }
+        ],
+        "status": "searched"
+      }
+    },
+    "schema_version": 4,
+    "summary": "google/brotli-wheels builds and publishes official PyPI wheels for google/brotli (currently pinned at v1.2.1 via the src/brotli git submodule) using GitHub Actions and cibuildwheel==4.3.3. Public PyPI brotli 1.2.1 ships 142 binary wheels across x86_64, i686, aarch64, ppc64le, macOS, and Windows (including ARM64) plus 1 sdist, with zero riscv64 wheels. Upstream google/brotli already has a merged riscv64 platform port (BROTLI_TARGET_RISCV64 in c/common/platform.h since PR #669 in 2018), all build dependencies (setuptools, pkgconfig) are pure-Python py3-none-any wheels on public PyPI, runtime and test dependencies are empty, and cibuildwheel==4.3.3 natively supports cp39-cp315 on manylinux_2_39_riscv64 and musllinux_1_2_riscv64. Adding riscv64 to the existing shared-host QEMU matrix in build_arch_wheels (.github/workflows/ci.yml) and documenting it in README.md is a bounded configuration_integration patch following the exact precedent of PR #16 (ppc64le).",
+    "tracking_issue_description_digest": "1b3cf392b2df5ab76d258451eba4ee7d5694ba36e7d145f5802f75fdea00aa2e"
+  },
+  "digests": {
+    "artifact": "sha256:62e29f01bdc35a2409e11f408397fc32d02424846ecc0a430f5bf0da2bc90189"
+  },
+  "evidence_id": "plan-google--brotli-wheels--601-r0",
+  "kind": "plan",
+  "limitations": [],
+  "policy_version": "2026-11-18.1-proposed",
+  "schema_version": 1,
+  "summary": "Planned a develop (configuration_integration) contribution for google/brotli-wheels: PyPI brotli 1.2.1 has zero riscv64 wheels, upstream google/brotli already supports riscv64 in C (PR #669), all build/test dependencies are pure-Python or stdlib on public PyPI, and cibuildwheel==4.3.3 natively supports cp39-cp315 on manylinux_2_39_riscv64 and musllinux_1_2_riscv64. Adding riscv64 to build_arch_wheels in .github/workflows/ci.yml (following the shared-host QEMU precedent of PR #16 for ppc64le) and updating README.md enables official riscv64 wheel builds, tests, and PyPI releases."
+}
