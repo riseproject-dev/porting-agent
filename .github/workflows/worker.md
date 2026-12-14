@@ -35,9 +35,11 @@ permissions:
 engine:
   id: pi
   version: "1.7.0"
-  # The managed Gemini proxy needs the upstream API path.
+  # The managed Gemini proxy forwards to Vertex AI: Pi sends `/models/...`
+  # paths, which the proxy appends to this publisher path. Vertex accepts the
+  # `cloud-platform` token the proxy mints; the Gemini API does not.
   env:
-    GEMINI_API_BASE_URL: https://generativelanguage.googleapis.com/v1beta
+    GEMINI_API_BASE_URL: https://aiplatform.googleapis.com/v1/projects/rise-porting-agent/locations/global/publishers/google
   # The api-proxy mints a Gemini token by GCP Workload Identity Federation.
   auth:
     type: github-oidc

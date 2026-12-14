@@ -898,7 +898,8 @@ class TestPiExtensions(unittest.TestCase):
         for name in ("planner", "worker"):
             src = source(name)
             self.assertEqual(src["engine"]["env"]["GEMINI_API_BASE_URL"],
-                             "https://generativelanguage.googleapis.com/v1beta")
+                             "https://aiplatform.googleapis.com/v1/projects/rise-porting-agent/"
+                             "locations/global/publishers/google")
             self.assertNotIn("command", src["engine"])
             self.assertNotIn("features", src)
             steps = workflow(f"{name}.lock.yml")["jobs"]["agent"]["steps"]
@@ -915,7 +916,10 @@ class TestPiExtensions(unittest.TestCase):
             self.assertNotIn("secrets.GEMINI_API_KEY", str(workflow(f"{name}.lock.yml")))
             self.assertEqual(execute["env"]["AWF_AUTH_TYPE"], "github-oidc")
             self.assertEqual(execute["env"]["AWF_AUTH_PROVIDER"], "gcp")
-            for needle in ("aw-gateway/", "pi_models_json.cjs", "--gemini-api-base-path /v1beta",
+            for needle in ("aw-gateway/", "pi_models_json.cjs",
+                           "--gemini-api-base-path /v1/projects/rise-porting-agent/locations/global/"
+                           "publishers/google",
+                           '\\"targets\\":{\\"gemini\\":{\\"host\\":\\"aiplatform.googleapis.com\\"}}',
                            "--exclude-env GEMINI_API_KEY",
                            "--exclude-env ACTIONS_ID_TOKEN_REQUEST_TOKEN",
                            "--exclude-env ACTIONS_ID_TOKEN_REQUEST_URL"):
