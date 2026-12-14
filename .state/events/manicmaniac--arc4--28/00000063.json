@@ -1,0 +1,26 @@
+{
+  "at": "2026-12-14T01:51:54.307867+00:00",
+  "cause": {
+    "id": "upstream-branch-802ec79ca43c22e413b68b6bf6a9aea27f5f6970",
+    "type": "tick"
+  },
+  "contribution_id": "manicmaniac--arc4/28",
+  "details": {
+    "ci_dispatch": "not_needed: the clean head has the tree of the candidate head without the workflow changes of its debug commits: .github/workflows/release.yml, .github/workflows/test.yml",
+    "from_state": "handoff.preparing",
+    "head": "802ec79ca43c22e413b68b6bf6a9aea27f5f6970",
+    "to_state": "handoff.preparing",
+    "verb": "confirm_clean_head",
+    "written": false
+  },
+  "from": {},
+  "kind": "confirm_clean_head",
+  "revision_bumped": false,
+  "run": {
+    "attempt": 1,
+    "id": 49194364339
+  },
+  "schema_version": 1,
+  "sequence": 63,
+  "to": {}
+}
