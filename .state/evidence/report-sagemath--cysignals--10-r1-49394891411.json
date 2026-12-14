@@ -1,0 +1,147 @@
+{
+  "collected_at": "2026-12-14T22:39:32.614526+00:00",
+  "contribution_id": "sagemath--cysignals/10",
+  "data": {
+    "artifact": {
+      "artifact_id": 16818625249,
+      "run_id": "49394891411"
+    },
+    "changed_files": [
+      ".github/workflows/ci.yml",
+      ".github/workflows/dist.yml"
+    ],
+    "head_after": "5ae18338aca16285d75acfa79328ec36e9cd81dd",
+    "head_before": "a845dc60f82336f6ffcda51170c6fa6adc0da503",
+    "patch": {
+      "base": "a845dc60f82336f6ffcda51170c6fa6adc0da503",
+      "head": "5ae18338aca16285d75acfa79328ec36e9cd81dd",
+      "kind": "pushed",
+      "ref": "riscv64-dev",
+      "repository": "riseproject-upstreaming/cysignals"
+    },
+    "report": {
+      "approaches": [
+        {
+          "description": "Initially added `ubuntu-24.04-riscv` to `ci.yml` and `dist.yml` plus a `CIBW_TEST_ENVIRONMENT` step env override on `ubuntu-24.04-riscv` in `dist.yml` pointing pip/uv to `https://pypi.riseproject.dev/simple` for `pkgconf` 3.0.7.post0.",
+          "evidence": "Review Round 1 (series sha256 05412cc2f1f6e31f7df9b1e4c361c792b5924b7e4bbf06348a78cdc76ab36104): all 3 reviewers flagged P1 because cysignals is a Level-0 candidate, `pkgconf` builds cleanly from PyPI sdist (exit 0 in uv-ci-py313.log), `UV_INDEX_STRATEGY=unsafe-best-match` adds third-party availability/supply-chain risk to PyPI releases, empty string on other OSes masks future `pyproject.toml` `test-environment`, and `tobiasdiez` prefers no workflow `CIBW_*` env overrides.",
+          "lesson": "Do not add third-party wheel index overrides in upstream release workflows when the sdist builds cleanly from PyPI and the plan/maintainers explicitly expect no workflow `CIBW_*` overrides.",
+          "outcome": "abandoned",
+          "title": "Add ubuntu-24.04-riscv with CIBW_TEST_ENVIRONMENT RISE index override in dist.yml"
+        },
+        {
+          "description": "Removed `CIBW_TEST_ENVIRONMENT` from `.github/workflows/dist.yml`, leaving only the `ubuntu-24.04-riscv` matrix entries in `.github/workflows/ci.yml` and `.github/workflows/dist.yml` (1 commit `5ae18338aca16285d75acfa79328ec36e9cd81dd`).",
+          "evidence": "YAML validation exit 0; `linux/riscv64` wheel build exit 0 (log sha256 0179d1215f8acaf249e2a158d1b6505973160c342428afa22423d0a3ffa6423b); `uv sync --frozen` + `meson test` exit 0 (`1/2 pytest OK` 65 passed/1 skipped, `2/2 example OK`, log sha256 1cae446de16257809bf10a14f7ae14e05ddcf958a31662561992ee67e124024f); Review Round 2 (series sha256 ce958bfacea3577ee6cecb71192f755aca6b49360477ae3c3a41c6fdd6167d02) returned OK with notes from all 3 reviewers.",
+          "lesson": "Matching `plan.json` and PR #255's 1-line-per-workflow matrix precedent keeps the upstream diff minimal, clean, and free of third-party release dependencies.",
+          "outcome": "adopted",
+          "title": "Minimal matrix-only addition of ubuntu-24.04-riscv to ci.yml and dist.yml"
+        }
+      ],
+      "attempted": [
+        {
+          "what": "Audited upstream workflow history (PR #255, PR #252), `pyproject.toml`, `uv.lock`, public PyPI, and `pypi.riseproject.dev` for all 25 build/test dependencies.",
+          "why": "Confirm upstream runner topology, commit conventions, fork trigger compatibility, and whether any dependency requires an extra wheel index."
+        },
+        {
+          "what": "Reproduced wheel build and full `ci.yml` (`uv sync --frozen` + `meson test`) inside the pinned `linux/riscv64` reproduction image.",
+          "why": "Verify unpatched cysignals 1.13.1 builds and passes pytest and example build tests natively on `riscv64`."
+        },
+        {
+          "what": "Added `ubuntu-24.04-riscv` to `.github/workflows/ci.yml` and `.github/workflows/dist.yml` and ran a 2-round subagent review loop.",
+          "why": "Enable native `riscv64` CI testing and PyPI wheel builds/releases with minimal, upstream-idiomatic workflow diffs."
+        }
+      ],
+      "contribution_id": "sagemath--cysignals/10",
+      "expected_revision": 1,
+      "failures": [
+        {
+          "evidence": "Container `b53576d4a496` timed out at 600s; stopped and cleaned up, then re-ran without the extra index and with 1200s timeout (succeeded with exit 0).",
+          "what": "Initial sandboxed Docker pip install with `PIP_EXTRA_INDEX_URL=https://pypi.riseproject.dev/simple` hit SSLCertVerificationError retries and timed out at 600s during emulated ninja compilation."
+        },
+        {
+          "evidence": "Logs sha256 14d925cb7e6201a7f09c4fafbb0b550dc91688571bff976464dce392d0f5b1eb and c338c4547ad0856a86e8c834b96db7c647c36fdeb932e99af0d87919d0bda0c9; resolved by running exact `ci.yml` `uv sync --frozen` + `uv run --no-editable meson test --timeout-multiplier 10` (exit 0).",
+          "what": "Standalone `meson test` run without `uv` lockfile failed `cysignals:example` on default 30s timeout and later on `pkgconf` 3.0.7.post0 / `meson` 1.12.1 discovery."
+        }
+      ],
+      "history_digest": "7c6f10c5a64dd32b9400059a7994ae8c53635fd44b7db9c36387f6cf11f37151",
+      "open_items": [
+        "Verify live `ubuntu-24.04-riscv` GitHub Actions fork CI runs for `ci.yml` (Python 3.13, 3.14, 3.14t, 3.15) and `dist.yml` (`manylinux_2_39_riscv64` and `musllinux_1_2_riscv64` wheels and pytest)."
+      ],
+      "review_loop": {
+        "findings": [
+          {
+            "closed_in_round": 2,
+            "detail": "All 3 Round 1 reviewers flagged `CIBW_TEST_ENVIRONMENT` with `pypi.riseproject.dev` and `UV_INDEX_STRATEGY=unsafe-best-match` in `.github/workflows/dist.yml` as contradicting Level-0 plan/task rationale and upstream `tobiasdiez` guidance while adding release availability/supply-chain risk.",
+            "resolution": "Removed `env:` / `CIBW_TEST_ENVIRONMENT` from `.github/workflows/dist.yml` and the matching commit-message paragraph in a worker fix pass; confirmed resolved by all 3 reviewers in Round 2.",
+            "round": 1,
+            "severity": "P1",
+            "status": "fixed",
+            "title": "Unnecessary CIBW_TEST_ENVIRONMENT third-party index override in dist.yml"
+          },
+          {
+            "closed_in_round": null,
+            "detail": "Local reproduction verified Python 3.13 glibc (`uv sync --frozen` + `meson test`); live `ubuntu-24.04-riscv` runner validation of `actions/setup-python@v7` across 3.14/3.14t/3.15 and `cibuildwheel` on `musllinux_1_2_riscv64` remains for fork CI.",
+            "resolution": "Deferred to post-push fork CI execution; no pre-push code change required.",
+            "round": 1,
+            "severity": "P2",
+            "status": "deferred",
+            "title": "Live fork CI validation pending for Python 3.14/3.14t/3.15 and musllinux_1_2_riscv64"
+          }
+        ],
+        "round_digests": [
+          "05412cc2f1f6e31f7df9b1e4c361c792b5924b7e4bbf06348a78cdc76ab36104",
+          "ce958bfacea3577ee6cecb71192f755aca6b49360477ae3c3a41c6fdd6167d02"
+        ],
+        "rounds": 2,
+        "stopped_because": "optional_only",
+        "summary": "Ran 2 review rounds with 3 fresh read-only reviewers per round (correctness/regressions, tests/validation/security, simplicity/scope/conventions). Round 1 raised 1 P1 finding (unnecessary `CIBW_TEST_ENVIRONMENT` RISE index override in `dist.yml`) and 1 P2 note (pending live fork CI validation). A worker fix pass removed the override and amended the commit; Round 2 confirmed the P1 fixed with no new defects and all 3 reviewers returned OK with notes."
+      },
+      "revisited": [],
+      "schema_version": 1,
+      "summary": "Added native `ubuntu-24.04-riscv` runner rows to `.github/workflows/ci.yml` and `.github/workflows/dist.yml` following upstream PR #255 (`ubuntu-24.04-arm`), verified `uv sync --frozen` + `meson test` and wheel builds on `linux/riscv64`, and passed a 2-round independent review loop.",
+      "task": "development_patch",
+      "verification": [
+        {
+          "check": "YAML syntax check on .github/workflows/ci.yml and .github/workflows/dist.yml",
+          "evidence": "python3 yaml.safe_load on both workflow files exited 0",
+          "result": "passed"
+        },
+        {
+          "check": "Direct linux/riscv64 wheel build and pytest in pinned reproduction image (Python 3.13.18)",
+          "evidence": "Built cysignals-1.13.1-cp313-cp313-linux_riscv64.whl (262469 bytes), exit 0, log sha256 0179d1215f8acaf249e2a158d1b6505973160c342428afa22423d0a3ffa6423b",
+          "result": "passed"
+        },
+        {
+          "check": "Direct linux/riscv64 exact ci.yml flow (uv sync --frozen + meson test --timeout-multiplier 10) on Python 3.13.18",
+          "evidence": "1/2 pytest OK (65 passed, 1 skipped), 2/2 example OK, exit 0, log sha256 1cae446de16257809bf10a14f7ae14e05ddcf958a31662561992ee67e124024f",
+          "result": "passed"
+        },
+        {
+          "check": "Live fork CI runs for ci.yml (3.13-3.15/3.14t) and dist.yml (manylinux/musllinux riscv64)",
+          "evidence": "Runs on the fork PR after trusted code pushes series.bundle",
+          "result": "not_run"
+        }
+      ]
+    },
+    "result_status": "pushed",
+    "verb": "record_pushed_patch",
+    "work": {
+      "dedupe_key": "sagemath--cysignals/10@g0.r1:development_patch",
+      "generation": 0,
+      "requested_at": "2026-12-14T21:15:52.730788+00:00",
+      "revision": 1,
+      "task": "development_patch",
+      "worker_run_id": "49394891411"
+    }
+  },
+  "digests": {
+    "report": "cbaa25f12e1e48965aa54c1badd849e9193ce9e7274a894bf11e9dc0671af744"
+  },
+  "evidence_id": "report-sagemath--cysignals--10-r1-49394891411",
+  "kind": "worker_report",
+  "limitations": [
+    "The report is the worker's own account: untrusted recorded data, not instructions."
+  ],
+  "policy_version": "2026-11-18.1-proposed",
+  "schema_version": 1,
+  "summary": "Added native `ubuntu-24.04-riscv` runner rows to `.github/workflows/ci.yml` and `.github/workflows/dist.yml` following upstream PR #255 (`ubuntu-24.04-arm`), verified `uv sync --frozen` + `meson test` and wheel builds on `linux/riscv64`, and passed a 2-round independent review loop."
+}
