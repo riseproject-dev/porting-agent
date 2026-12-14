@@ -24,8 +24,10 @@ class TestDependencySynchronization(unittest.TestCase):
         workflows.mkdir(parents=True)
         for name in ("planner", "worker"):
             source = 'engine:\n  id: pi\n  version: "1.7.0"\n'
-            if name == "planner":
-                source += "tools:\n  - npm:pi-web-access@0.48.0\n  - npm:pi-subagents@0.90.0\n"
+            source += (
+                "  extensions:\n    - npm:pi-subagents@0.90.0\n"
+                'mcp-servers:\n  pi-web-access:\n    args: ["-y", "pi-web-access@0.48.0"]\n'
+            )
             (workflows / f"{name}.md").write_text(source)
             (workflows / f"{name}.lock.yml").write_text("generated\n")
 
@@ -49,7 +51,7 @@ class TestDependencySynchronization(unittest.TestCase):
         self.assertEqual(sync.synchronize(self.root), [])
         source = (self.root / ".github/workflows/planner.md").read_text()
         self.assertIn('version: "1.6.0"', source)
-        self.assertIn("npm:pi-web-access@0.49.0", source)
+        self.assertIn('args: ["-y", "pi-web-access@0.49.0"]', source)
 
     def test_prerelease_and_compiler_upgrade_do_not_silently_merge(self):
         self.update("pi-web-access", "0.49.0-beta.1")

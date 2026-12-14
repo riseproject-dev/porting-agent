@@ -34,14 +34,13 @@ permissions:
 engine:
   id: pi
   version: "1.7.0"
+  # The managed Gemini proxy needs the upstream API path.
+  env:
+    GEMINI_API_BASE_URL: https://generativelanguage.googleapis.com/v1beta
   extensions:
-    - ./extensions/provider-credentials.ts
-    - npm:pi-web-access@0.48.0
     - npm:pi-subagents@0.90.0
-  # A foreground sub-agent loads no ambient extension, so the web tools of
-  # pi-subagents' builtin `researcher` and `evidence-auditor` come from this
-  # child-only default (the extensions are installed in the agent directory).
-  config: '{"settings":{"subagents":{"defaultSubagentOnlyExtensions":["/tmp/gh-aw/pi-agent-dir/npm/node_modules/pi-web-access"]}}}'
+  # Research children use gateway tools, not an in-process web extension.
+  config: '{"settings":{"subagents":{"agentOverrides":{"researcher":{"tools":["read","grep","find","ls","mcp:pi-web-access","mcp:github-authenticated","mcp:project-graph"]},"evidence-auditor":{"tools":["read","grep","find","ls","mcp:pi-web-access","mcp:github-authenticated","mcp:project-graph"]}}}}}'
 model: google/gemini-4-neon
 concurrency:
   # One group per run: runs of this workflow are not serialized, so planner
@@ -67,6 +66,11 @@ tools:
     - "*"
   edit:
 mcp-servers:
+  pi-web-access:
+    command: npx
+    args: ["-y", "pi-web-access@0.48.0"]
+    allowed: ["web_search", "fetch_content", "get_search_content", "source_check"]
+    required: true
   github-authenticated:
     # Custom read-only server. Authentication uses this job's scoped token.
     container: "ghcr.io/github/github-mcp-server:v2.1.0"
@@ -113,9 +117,7 @@ safe-outputs:
   # Task failures are consumed by the controller and must not create separate
   # agentic-workflow issues in the control repository.
   report-failure-as-issue: false
-  # Operator-approved: the read-only planner is unsandboxed for research.
-  # v1.2.2 native detection requires the agent sandbox. Trusted research and
-  # artifact-delivery gates remain enabled.
+  # Trusted Result and publication gates remain enabled.
   threat-detection: false
   upload-artifact:
     max-uploads: 1
@@ -383,12 +385,10 @@ jobs:
         run: gh workflow run controller.yml --repo "$GITHUB_REPOSITORY" --ref main
 timeout-minutes: 90
 max-turns: 300
-# Only the read-only planner gets unrestricted research access.
+# Research runs through MCP; AWF enforces the direct-network allowlist.
 strict: false
-features:
-  dangerously-disable-sandbox-agent: true
 sandbox:
-  agent: false
+  agent: awf
 ---
 
 # riscv64 porting planner
@@ -416,9 +416,9 @@ mutations or call safe outputs.
 Use `github-authenticated` for every GitHub repository, issue, PR, review,
 comment, Actions and code query. It is backed by this job's scoped `GH_TOKEN`,
 is read-only at both the workflow-permission and server levels, and avoids
-anonymous API limits. Do not use the web extension's anonymous GitHub fetcher
-for GitHub URLs. Use the installed read-only web extension (`web_search`,
-`fetch_content`, `get_search_content`) for non-GitHub websites, mailing lists,
+anonymous API limits. Do not use the web MCP server's anonymous GitHub fetcher
+for GitHub URLs. Use the `pi-web-access` MCP server (`mcp__pi_web_access__web_search`,
+`mcp__pi_web_access__fetch_content`, `mcp__pi_web_access__get_search_content`) for non-GitHub websites, mailing lists,
 blogs and general discovery, then cross-check GitHub findings with the
 authenticated server. Record the route and source for every category. Do not
 use mutation tools or omit inaccessible history.

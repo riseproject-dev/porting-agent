@@ -101,7 +101,7 @@ class TestRepositorySettingsAudit(unittest.TestCase):
 
 
 class TestDependencySynchronization(unittest.TestCase):
-    def test_milestone_one_inventory_matches_without_agent_workflows(self):
+    def test_workflow_pins_match_inventory(self):
         self.assertEqual(sync.synchronize(ROOT), [])
 
     def test_source_and_lock_must_move_together(self):
@@ -112,11 +112,37 @@ class TestDependencySynchronization(unittest.TestCase):
             shutil.copy(ROOT / "scripts/install_gh_aw.sh", root / "scripts/install_gh_aw.sh")
             workflow = root / ".github/workflows/worker.md"
             workflow.parent.mkdir(parents=True)
-            workflow.write_text("engine:\n  id: pi\n  version: 0.57.2\n")
+            workflow.write_text(
+                "engine:\n  id: pi\n  version: 0.57.2\n"
+                "  extensions:\n    - npm:pi-subagents@0.90.0\n"
+                'mcp-servers:\n  pi-web-access:\n    args: ["-y", "pi-web-access@0.48.0"]\n')
             self.assertIn(
                 "worker: authored workflow and generated lock must move together",
                 sync.synchronize(root),
             )
+
+    def test_updates_mcp_and_extension_pins_in_both_workflows(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            shutil.copytree(ROOT / "scripts/dependencies", root / "scripts/dependencies")
+            shutil.copy(ROOT / "scripts/install_gh_aw.sh", root / "scripts/install_gh_aw.sh")
+            workflows = root / ".github/workflows"
+            workflows.mkdir(parents=True)
+            for name in ("planner", "worker"):
+                shutil.copy(ROOT / f".github/workflows/{name}.md", workflows / f"{name}.md")
+                (workflows / f"{name}.lock.yml").touch()
+            package = root / "scripts/dependencies/package.json"
+            data = json.loads(package.read_text())
+            for name in ("pi-web-access", "pi-subagents"):
+                data["dependencies"][name] = "0.99.0"
+            package.write_text(json.dumps(data))
+            self.assertEqual(len(sync.synchronize(root)), 2)
+            self.assertEqual(sync.synchronize(root, write=True), [])
+            self.assertEqual(sync.synchronize(root), [])
+            for name in ("planner", "worker"):
+                text = (workflows / f"{name}.md").read_text()
+                self.assertIn('args: ["-y", "pi-web-access@0.99.0"]', text)
+                self.assertIn("- npm:pi-subagents@0.99.0", text)
 
     def test_prerelease_inventory_is_rejected(self):
         with tempfile.TemporaryDirectory() as tmp:

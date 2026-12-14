@@ -32,9 +32,8 @@ RUN rm -rf /home/runner/actions-runner /usr/local/bin/riscv-runner-entrypoint.sh
            /usr/local/bin/docker-init /usr/local/bin/dockerd /usr/local/bin/docker-proxy \
  && rm -f /home/runner/.credentials /home/runner/.runner \
  && (git config --system --unset-all credential.helper || true)
-COPY --chmod=0755 entrypoint.sh /usr/local/bin/repro-entrypoint.sh
 USER runner
 ENV RUNNER_ARCH=RISCV64 PORTING_REPRO=1
 WORKDIR /home/runner
-ENTRYPOINT ["/usr/local/bin/repro-entrypoint.sh"]
+ENTRYPOINT []
 CMD ["bash", "-l"]

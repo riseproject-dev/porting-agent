@@ -208,7 +208,6 @@ class TestRepositoryHygiene(unittest.TestCase):
         self.assertEqual(
             executable,
             {
-                "image/entrypoint.sh",
                 "image/run.sh",
                 "scripts/artifact_index.sh",
                 "scripts/check_gh_aw.sh",
