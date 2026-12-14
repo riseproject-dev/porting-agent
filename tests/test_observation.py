@@ -1071,6 +1071,7 @@ class TestTick(unittest.TestCase):
         research = plan()
         research["proposal"].update(decision="park", admission_class=None, allowed_paths=[],
                                     rationale="No concrete upstream patch is currently actionable; retain verified evidence and wait for a new prerequisite.")
+        research["proposal"]["why"] = ["No concrete upstream patch is currently actionable."]
         pub = {"status": "planning", "task": {"contribution_id": rec["contribution_id"], "revision": 0,
                                                 "generation": 0, "dedupe_key": "k"},
                "worker_run_id": "8", "publication_artifact_id": 4, "plan": research,

@@ -180,6 +180,22 @@ def validate_project(plan: dict, task: dict) -> None:
                         "channel, or whose request names no distribution")
 
 
+# The research categories whose short lines the plan comment shows.
+SHOWN_RESEARCH = ("documentation", "maintainer_reviews")
+
+
+def validate_comment_text(plan: dict) -> None:
+    """The short lines a new plan writes for its comment, which shows each
+    one whole and cuts none: the `highlights`, the `why` of the proposal,
+    and the `highlights` of each research category the comment shows."""
+    missing = [name for name, value in (
+        ("highlights", plan.get("highlights")), ("proposal.why", plan["proposal"].get("why")),
+        *((f"research.{c}.highlights", plan["research"][c].get("highlights")) for c in SHOWN_RESEARCH))
+        if not value]
+    if missing:
+        raise PlanError("a new plan must write the short lines its comment shows: " + ", ".join(missing))
+
+
 def validate(plan: dict, proposal: dict, task: dict) -> None:
     schemas.validate("plan", plan)
     schemas.validate("proposal", proposal)
@@ -232,6 +248,7 @@ def validate(plan: dict, proposal: dict, task: dict) -> None:
             raise PlanError(f"allowed_paths omit researched riscv64 paths: {sorted(set(missing))}")
     validate_guidelines(plan)
     validate_project(plan, task)
+    validate_comment_text(plan)
 
 
 def scope_problem(decision: dict, *, admission_class: str | None,

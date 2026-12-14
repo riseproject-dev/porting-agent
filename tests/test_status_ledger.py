@@ -757,7 +757,7 @@ class TestTheShortEntry(unittest.TestCase):
         reason = next(line for line in shown.splitlines() if line.startswith("- Reason: "))
         self.assertTrue(reason.startswith("- Reason: `@everyone  x") or "@everyone x" in reason)
         self.assertTrue(reason.endswith("\u2026`."))
-        self.assertLessEqual(len(reason), 215)
+        self.assertLessEqual(len(reason), status_ledger.PARK_REASON_LIMIT + 15)
         self.assertNotIn("ghp_", body)
         self.assertEqual(body.count("<!--"), 1)
         self.assertEqual(body.count("@everyone"), 1)   # inside the code span only

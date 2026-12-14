@@ -1023,6 +1023,11 @@ BUDGET_WORDS = {
 }
 
 
+# The bound of a park reason in a status comment: a plan's `why` line (at
+# most 240 characters) is shown whole.
+PARK_REASON_LIMIT = 240
+
+
 def _bound(text, limit: int = 200) -> str:
     """Recorded text as one redacted line of at most ``limit`` characters,
     ending with an ellipsis when cut. It is shown in a code span only."""
@@ -1174,7 +1179,8 @@ def _entry(event: dict, record: dict) -> tuple[str, str, list[str], str | None]:
                 }.get(kind, "Work on this contribution stopped.")
         bullets = _facts(details, record)
         if record.get("parked_reason"):
-            bullets.append("Reason: " + _span(record["parked_reason"]) + ".")
+            # Long enough for the short reason of a plan, whole.
+            bullets.append("Reason: " + _span(record["parked_reason"], PARK_REASON_LIMIT) + ".")
         return (what, _fill("Nothing to do. To start again, post {refresh}.", record), bullets[:2], None)
     if target in ("closed.idle", "released.idle"):
         what = {"verify_release": "The riscv64 release is out.",

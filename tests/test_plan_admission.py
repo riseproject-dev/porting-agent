@@ -399,8 +399,18 @@ class TestPlanDecisionReadings(unittest.TestCase):
                 text = status_ledger.render(event, long, "https://github.com/run")
                 self.assertNotIn("ghp_", text)
                 reason = next(line for line in text.splitlines() if line.startswith("- Reason: "))
-                self.assertLessEqual(len(reason), 220)
+                self.assertLessEqual(len(reason), status_ledger.PARK_REASON_LIMIT + 20)
                 self.assertTrue(reason.endswith("\u2026`."))
+
+    def test_a_park_records_the_first_short_reason_of_the_plan_whole(self):
+        research = plan("park", rationale="A long rationale. " * 60)
+        why = "PyPI wheels are built in a separate repository, so no change here ships one. " * 2
+        research["proposal"]["why"] = [why[:240], "Another reason."]
+        new, staged = fold(planning(), research)
+        self.assertEqual(new["parked_reason"], " ".join(why[:240].split()))
+        event = dict([r for kind, r in staged if kind == "events"][0], sequence=5)
+        shown = status_ledger.render(event, new, "https://github.com/run").split("<details>")[0]
+        self.assertIn("- Reason: `" + " ".join(why[:240].split()) + "`.", shown)
 
     def test_an_empty_rationale_parks_with_a_fixed_reason(self):
         new, staged = fold(planning(), plan("park", rationale=""))

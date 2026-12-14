@@ -49,9 +49,26 @@ def _line(line: str) -> str:
     return _SKIP.sub(swap, line)
 
 
-def linkify(text: str) -> str:
-    """``text`` with each bare URL outside a fenced block, a code span, an
-    HTML comment, and a Markdown link made a Markdown link."""
+# A GitHub mention: `@user` or `@org/team`, not inside a word, an email
+# address, or an action reference such as `actions/checkout@v4`.
+_MENTION = re.compile(r"(?<![\w`@/.-])@[A-Za-z0-9](?:-?[A-Za-z0-9]){0,38}(?:/[A-Za-z0-9][\w.-]*)?(?![\w-])")
+_SKIP_MENTION = re.compile(r"(\[[^\]\n]*\]\([^)\s]*\))|(<!--.*?-->)|(`[^`\n]*`)|(" + _MENTION.pattern + ")")
+
+
+def _quiet(line: str) -> str:
+    def swap(match: re.Match) -> str:
+        if match.group(4):
+            return f"`{match.group(4)}`"
+        if match.group(1):
+            # The text of a link is quieted too; its target is left alone.
+            text, target = match.group(1)[1:].split("](", 1)
+            return f"[{_quiet(text)}]({target}"
+        return match.group(0)
+    return _SKIP_MENTION.sub(swap, line)
+
+
+def _outside_fences(text: str, change) -> str:
+    """``text`` with ``change`` applied to each line outside a fenced block."""
     out, fence = [], None
     for line in text.split("\n"):
         mark = _FENCE.match(line)
@@ -61,6 +78,19 @@ def linkify(text: str) -> str:
                 and len(mark.group(1)) >= len(fence) and not line.strip().strip(fence[0]):
             fence = None
         elif fence is None:
-            line = _line(line)
+            line = change(line)
         out.append(line)
     return "\n".join(out)
+
+
+def linkify(text: str) -> str:
+    """``text`` with each bare URL outside a fenced block, a code span, an
+    HTML comment, and a Markdown link made a Markdown link."""
+    return _outside_fences(text, _line)
+
+
+def quiet_mentions(text: str) -> str:
+    """``text`` with each bare GitHub mention outside a fenced block, a code
+    span, an HTML comment, and a Markdown link put in a code span, so the
+    comment names the person without notifying them."""
+    return _outside_fences(text, _quiet)
