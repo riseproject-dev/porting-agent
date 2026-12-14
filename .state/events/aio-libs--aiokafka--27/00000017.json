@@ -1,0 +1,38 @@
+{
+  "at": "2026-12-14T15:38:56.680964+00:00",
+  "cause": {
+    "id": "run-completed",
+    "type": "tick"
+  },
+  "contribution_id": "aio-libs--aiokafka/27",
+  "details": {
+    "charged": [
+      "failed_tasks"
+    ],
+    "exhausted": [
+      "failed_tasks"
+    ],
+    "from_state": "development.agent_running",
+    "result": "missing",
+    "run_conclusion": "failure",
+    "run_state": "completed",
+    "to_state": "development.waiting_human",
+    "verb": "exhaust_failed_tasks",
+    "work": "aio-libs--aiokafka/27@g0.r6:development_patch",
+    "worker_run": "49322206485"
+  },
+  "from": {
+    "activity": "agent_running"
+  },
+  "kind": "exhaust_failed_tasks",
+  "revision_bumped": false,
+  "run": {
+    "attempt": 1,
+    "id": 49324146047
+  },
+  "schema_version": 1,
+  "sequence": 17,
+  "to": {
+    "activity": "waiting_human"
+  }
+}
