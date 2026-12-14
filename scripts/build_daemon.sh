@@ -118,6 +118,12 @@ resolved=$(dk porting-buildd-pull image inspect --platform linux/riscv64 "$repro
 [[ "$resolved" =~ ^ghcr\.io/riseproject-dev/porting-agent/ubuntu-24\.04-riscv@sha256:[0-9a-f]{64}$ ]] \
   || { echo "anonymous image digest resolution failed" >&2; exit 1; }
 docker rm -f porting-buildd-pull >/dev/null
+# The killed daemon leaves its runtime files (docker.pid, rootlesskit's
+# state) in the shared home. PIDs in a fresh container repeat, so the stale
+# docker.pid can name a live process of the next container and stop its
+# daemon from starting: the second daemon gets an empty runtime directory.
+rm -rf "$state/home/run"
+mkdir -m 0700 "$state/home/run"
 
 # Phase two: the agent's daemon, on the same storage, with no route out
 # until AWF attaches it to awf-net.

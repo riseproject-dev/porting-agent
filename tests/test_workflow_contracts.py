@@ -1460,3 +1460,6 @@ class TestIsolatedBuildDaemon(unittest.TestCase):
         self.assertIn('-v "$public:/buildd"', code)
         self.assertIn("squid=http://172.30.0.10:3128", code)
         self.assertIn('[ "$networks" = "$park" ]', code)
+        # The pull daemon's runtime files never reach the agent's daemon.
+        self.assertLess(code.index("docker rm -f porting-buildd-pull"), code.index('rm -rf "$state/home/run"'))
+        self.assertLess(code.index('rm -rf "$state/home/run"'), code.index('start "$name" "$park"'))
