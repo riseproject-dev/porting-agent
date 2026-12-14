@@ -152,6 +152,7 @@ class TestPlannerSecurityAndContinuation(unittest.TestCase):
                 "issues": "read",
                 "pull-requests": "read",
                 "actions": "read",
+                "id-token": "write",
             },
         )
         github = planner["mcp-servers"]["github-authenticated"]

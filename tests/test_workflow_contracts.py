@@ -883,7 +883,8 @@ class TestPiExtensions(unittest.TestCase):
                 self.assertEqual(server["env"]["GITHUB_TOOLSETS"], "context,repos,issues,pull_requests,actions")
                 self.assertTrue(server["required"])
                 self.assertEqual(src["permissions"].get("contents"), "read")
-                self.assertFalse([v for v in src["permissions"].values() if v != "read"])
+                self.assertEqual({k: v for k, v in src["permissions"].items() if v != "read"},
+                                 {"id-token": "write"})
                 lock = workflow(f"{name}.lock.yml")
                 step_names = [s.get("name", "") for s in lock["jobs"]["agent"]["steps"]]
                 self.assertIn("Install Pi extension npm:pi-subagents@0.90.0", step_names)
@@ -902,9 +903,22 @@ class TestPiExtensions(unittest.TestCase):
             self.assertNotIn("features", src)
             steps = workflow(f"{name}.lock.yml")["jobs"]["agent"]["steps"]
             execute = next(s for s in steps if s.get("name") == "Execute Pi CLI")
-            self.assertEqual(execute["env"]["GEMINI_API_KEY"], "${{ secrets.GEMINI_API_KEY }}")
+            self.assertEqual(src["engine"]["auth"], {
+                "type": "github-oidc",
+                "provider": "gcp",
+                "workload-identity-provider": "projects/642502220535/locations/global/"
+                                              "workloadIdentityPools/github-actions/providers/porting-agent",
+                "service-account": "rise-porting-agent@rise-porting-agent.iam.gserviceaccount.com",
+                "project": "rise-porting-agent",
+            })
+            self.assertNotIn("GEMINI_API_KEY", execute["env"])
+            self.assertNotIn("secrets.GEMINI_API_KEY", str(workflow(f"{name}.lock.yml")))
+            self.assertEqual(execute["env"]["AWF_AUTH_TYPE"], "github-oidc")
+            self.assertEqual(execute["env"]["AWF_AUTH_PROVIDER"], "gcp")
             for needle in ("aw-gateway/", "pi_models_json.cjs", "--gemini-api-base-path /v1beta",
-                           "--exclude-env GEMINI_API_KEY", "--exclude-env ANTHROPIC_API_KEY"):
+                           "--exclude-env GEMINI_API_KEY",
+                           "--exclude-env ACTIONS_ID_TOKEN_REQUEST_TOKEN",
+                           "--exclude-env ACTIONS_ID_TOKEN_REQUEST_URL"):
                 self.assertIn(needle, execute["run"])
             for forbidden in ("--enable-dind", "start_build_docker", "awf_http_passthrough",
                               "pi-scrubbed", "docker-guard", "provider-credentials"):

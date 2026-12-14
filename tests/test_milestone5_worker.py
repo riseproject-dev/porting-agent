@@ -192,6 +192,7 @@ class TestWorkerContract(unittest.TestCase):
                 "issues": "read",
                 "pull-requests": "read",
                 "actions": "read",
+                "id-token": "write",
             },
         )
         self.assertEqual(set(worker["jobs"]), {"agent", "push", "continuation"})

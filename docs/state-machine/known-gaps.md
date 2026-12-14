@@ -61,7 +61,7 @@ The [Lifecycle Table]({{ '/state-machine/table/' | relative_url }}) is the sourc
 ## Shared runner tool directories still need hardening
 
 - **Where:** default AWF mounts and later credentialed steps in the agent jobs.
-- **Today:** planner and worker use standard AWF, with model keys in the API proxy and no host Docker socket. The pinned runtime still shares writable home/tool paths with the runner. Replacing a shared executable used by a later credentialed host step remains an indirect route to credentials. Separate publication jobs keep App private keys and destination tokens off the agent runner. The repository audit still prohibits `GH_AW_*` credential overrides.
+- **Today:** planner and worker use standard AWF, with no model key (the API proxy mints Gemini tokens from the job's OIDC token) and no host Docker socket. The pinned runtime still shares writable home/tool paths with the runner. Replacing a shared executable used by a later credentialed host step remains an indirect route to credentials, including the job's OIDC token request credentials (`id-token: write`), with which such a step could mint a Gemini token of the service account while the job runs. Separate publication jobs keep App private keys and destination tokens off the agent runner. The repository audit still prohibits `GH_AW_*` credential overrides.
 - **Table:** not a row of the table; a remaining trust-boundary gap.
 - **Required:** audit shared executable paths and credentialed post-steps, make executable paths read-only, and avoid workspace-controlled code or configuration in those steps.
 

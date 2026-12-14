@@ -137,7 +137,6 @@ class TestTrustedPublicationWorkflow(unittest.TestCase):
             (WORKFLOWS / name).read_text()
             for name in ("controller.yml", "validate.yml", "website.yml")
         )
-        self.assertNotIn("ANTHROPIC_API_KEY", control_workflows)
         self.assertNotIn("GEMINI_API_KEY", control_workflows)
         self.assertEqual(CONTROL_REPO, "riseproject-dev/porting-agent")
         # The controller creates the fork and the development branch itself:

@@ -21,9 +21,9 @@ The planner and worker run Pi inside the standard AWF sandbox, with web research
 
 | Agent | Sandbox | Network | Tools | Credentials |
 |:------|:--------|:--------|:------|:------------|
-| Planner | AWF | Direct access restricted to infrastructure and package ecosystems; arbitrary web research through MCP | Pi, research MCP, read-only GitHub MCP and project graph | Provider key in API proxy; GitHub token in MCP server |
+| Planner | AWF | Direct access restricted to infrastructure and package ecosystems; arbitrary web research through MCP | Pi, research MCP, read-only GitHub MCP and project graph | No provider key: the API proxy mints Gemini tokens by workload identity federation; GitHub token in MCP server |
 | Worker | AWF | Same policy as planner | Pi, research MCP and read-only GitHub MCP | Same separation; no destination credential |
-| Worker review children | Foreground sessions inside AWF | Inherited | Read, grep, find and ls | Parent's gateway model, not its upstream key |
+| Worker review children | Foreground sessions inside AWF | Inherited | Read, grep, find and ls | Parent's gateway model, not its upstream token |
 
 Both workflows use `sandbox.agent: awf`. Their direct-network allowlist includes `defaults`, Python, Go, Rust, Node, Java, containers, Linux distributions and GitHub. There is no custom firewall patch, wildcard allowance or build daemon. Web access through MCP is not a confidentiality boundary: an agent can send agent-readable data to arbitrary destinations.
 
@@ -42,9 +42,11 @@ The gateway's integrity guard (DIFC) labels an agent from what it reads, and on 
 
 ## Provider credentials
 
-AWF holds the selected model key in its managed API proxy and gh-aw configures Pi's `aw-gateway` provider with a placeholder. The real provider key is excluded from the agent environment. The current `google/gemini-4-neon` model uses `GEMINI_API_KEY`; an `anthropic/<model>` configuration uses `ANTHROPIC_API_KEY` after recompilation. There is no in-process credential extension or custom Pi wrapper.
+No run holds a model provider key. Both workflows set `engine.auth` to `github-oidc` with provider `gcp`, and the agent job has `id-token: write`. AWF's managed API proxy requests the job's GitHub OIDC token, exchanges it at `sts.googleapis.com` through the workload identity provider `projects/642502220535/locations/global/workloadIdentityPools/github-actions/providers/porting-agent`, impersonates the service account `rise-porting-agent@rise-porting-agent.iam.gserviceaccount.com` of the project `rise-porting-agent` through `iamcredentials.googleapis.com`, and sends the short-lived access token to the Gemini API as a bearer token. The proxy is exempt from the agent's egress allowlist, so these hosts are not in it. gh-aw configures Pi's `aw-gateway` provider with a placeholder, and the AWF command excludes `ACTIONS_ID_TOKEN_REQUEST_TOKEN` and `ACTIONS_ID_TOKEN_REQUEST_URL` from the agent container, so the agent can neither read a Google token nor request an OIDC token. There is no in-process credential extension or custom Pi wrapper.
 
-`engine.env.GEMINI_API_BASE_URL` is `https://generativelanguage.googleapis.com/v1beta`. The compiler passes `/v1beta` to the proxy because Pi's Google transport sends `/models/...` paths. The repository declares both organization secret names, but each run supplies only the selected provider key.
+The provider accepts only tokens whose `repository` is `riseproject-dev/porting-agent` and whose `job_workflow_ref` is `planner.lock.yml` or `worker.lock.yml` on `refs/heads/main`, and only that repository may impersonate the service account (`roles/iam.workloadIdentityUser`). These identifiers are not secret: what binds the credential is that condition. A test checks the `engine.auth` of both workflows and that no lock names `secrets.GEMINI_API_KEY`.
+
+`engine.env.GEMINI_API_BASE_URL` is `https://generativelanguage.googleapis.com/v1beta`. The compiler passes `/v1beta` to the proxy because Pi's Google transport sends `/models/...` paths.
 
 MCP authentication and the fresh-runner publication jobs are unchanged. The standard sandbox does not expose host Docker; the worker's existing reproduction contract cannot currently be fulfilled inside it. This and the residual writable-tool-directory risk are recorded in [Known Gaps]({{ '/state-machine/known-gaps/' | relative_url }}).
 

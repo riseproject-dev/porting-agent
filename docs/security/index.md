@@ -20,9 +20,9 @@ The porting agent separates trusted authorization and remote effects from model 
 | Component | Runs as | Sandbox | Credentials | Writes |
 |:----------|:--------|:--------|:------------|:-------|
 | Controller | Trusted workflow | n/a | Read-only control App token for its reads; control App tokens, each scoped to one purpose (see [Credentials]({{ '/security/credentials/' | relative_url }})) | `.state/` on `main`, tracking issues, workflow dispatches, among them one planner or worker run per task |
-| Planner | Agentic workflow | AWF | Provider key in API proxy; read-only GitHub token in MCP server | One `porting-out` artifact |
+| Planner | Agentic workflow | AWF | No provider key: the API proxy mints Gemini tokens by workload identity federation; read-only GitHub token in MCP server | One `porting-out` artifact |
 | Worker | Agentic workflow | AWF | Same separation; no destination credential | One `porting-out` artifact, whose commits its run's push job pushes |
-| Worker review children | Foreground sub-agents of the worker process | Inside AWF, read-only tools | Parent's gateway model, not its upstream key | Findings returned to the worker |
+| Worker review children | Foreground sub-agents of the worker process | Inside AWF, read-only tools | Parent's gateway model, not its upstream token | Findings returned to the worker |
 | Worker push job, handoff, and development PR jobs, and the provisioning pass of the controller's reconcile step | Trusted workflows, no model | n/a | Destination tokens for one fork, except an organization-wide token of the controller that only creates a missing fork; each after state checks (the worker push job checks the content of what it pushes after the push). Control App tokens for the tracking-issue comment and the follow-up controller dispatch | The fork and its pull requests, the tracking issue for the package, and one follow-up controller dispatch |
 | Website | Trusted workflow, no model | Jekyll safe mode for previews | Pages and read tokens | The Pages deployment, and one preview comment |
 

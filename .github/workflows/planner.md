@@ -31,12 +31,20 @@ permissions:
   issues: read
   pull-requests: read
   actions: read
+  id-token: write
 engine:
   id: pi
   version: "1.7.0"
   # The managed Gemini proxy needs the upstream API path.
   env:
     GEMINI_API_BASE_URL: https://generativelanguage.googleapis.com/v1beta
+  # The api-proxy mints a Gemini token by GCP Workload Identity Federation.
+  auth:
+    type: github-oidc
+    provider: gcp
+    workload-identity-provider: projects/642502220535/locations/global/workloadIdentityPools/github-actions/providers/porting-agent
+    service-account: rise-porting-agent@rise-porting-agent.iam.gserviceaccount.com
+    project: rise-porting-agent
   extensions:
     - npm:pi-subagents@0.90.0
   # Research children use gateway tools, not an in-process web extension.
