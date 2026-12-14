@@ -14,9 +14,9 @@ permalink: /operations/reproduction-image/
 
 The workflow builds `ghcr.io/riseproject-dev/porting-agent/ubuntu-24.04-riscv` from the exact `linux/riscv64` digest of `ghcr.io/riseproject-dev/riscv-runner/runner/ubuntu-24.04:prod`. It runs every Wednesday at 06:00 UTC, on every push to `main` that changes `image/` or `.github/workflows/image.yml`, and on demand. It publishes the tags `latest` and `ubuntu-24.04-<first 12 hex digits of the base digest>`, and records the base name and digest in the `org.opencontainers.image.base.name` and `org.opencontainers.image.base.digest` labels. Pull requests against `main` that change the same paths build the image without pushing it, and the verification below runs only when the image is pushed. The worker pulls `latest` and resolves it to its exact digest.
 
-## Worker availability
+## Availability to the agents
 
-Trusted setup resolves this image and checks its architecture on the host Docker daemon. The worker now runs inside standard AWF, which does not expose that daemon. No replacement build daemon is configured, so worker reproduction is currently blocked; the evidence requirements are unchanged. See [Known Gaps]({{ '/state-machine/known-gaps/' | relative_url }}#worker-reproduction-is-unavailable-inside-standard-awf).
+Before the planner or worker agent starts, `scripts/build_daemon.sh` starts the agents' isolated build daemon and pulls `latest` into it, anonymously, in a short-lived container that holds no credential. It resolves the tag to its exact digest, checks that the image runs with `uname -m` reporting `riscv64` under the runner's QEMU binfmt, and writes the exact reference to `/tmp/gh-aw/agent/reproduction-image`. The agent's `docker` then runs that image with no further pull. See [Agent Isolation]({{ '/security/agents/' | relative_url }}#the-build-daemon).
 
 ## Why `riscv64` only
 
@@ -37,4 +37,4 @@ After publishing, the workflow:
 
 The anonymous check is required because the image has no host-amd64 manifest.
 
-For the image's contents and the restricted `run.sh` runner, see the [image README](https://github.com/riseproject-dev/porting-agent/blob/main/image/README.md). The worker resolves the same public image and passes its exact digest to Docker; see [Development]({{ '/pipeline/development/' | relative_url }}#reproduction-evidence).
+For the image's contents and the restricted `run.sh` runner, see the [image README](https://github.com/riseproject-dev/porting-agent/blob/main/image/README.md). The planner and worker resolve the same public image in their build daemon and pass its exact digest to Docker; see [Development]({{ '/pipeline/development/' | relative_url }}#reproduction-evidence).

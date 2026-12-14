@@ -51,7 +51,7 @@ class TestWorkflowContracts(unittest.TestCase):
     def test_planner_uses_awf_and_read_only_services(self):
         planner = source("planner")
         self.assertFalse(planner["strict"])
-        self.assertEqual(planner["sandbox"]["agent"], "awf")
+        self.assertEqual(planner["sandbox"]["agent"]["id"], "awf")
         self.assertFalse(planner["safe-outputs"]["threat-detection"])
         self.assertFalse(planner["safe-outputs"]["report-failure-as-issue"])
         self.assertEqual(planner["permissions"]["contents"], "read")
@@ -836,7 +836,7 @@ class TestAgentToolPolicy(unittest.TestCase):
                 self.assertIn("edit", policy)
                 self.assertNotIn("--exclude-tools", run)
                 self.assertIn("awf --config", run)
-                self.assertEqual(source(name)["sandbox"]["agent"], "awf")
+                self.assertEqual(source(name)["sandbox"]["agent"]["id"], "awf")
 
     def test_a_list_with_an_exec_or_write_command_is_refused(self):
         # gh-aw's default commands plus one cat.
@@ -977,8 +977,8 @@ class TestPiExtensions(unittest.TestCase):
                          {"tools": ["read", "grep", "find", "ls", "bash", "edit", "write"]})
         self.assertEqual(set(overrides), {"reviewer", "worker", "researcher", "evidence-auditor"})
         lock = workflow("worker.lock.yml")["jobs"]["agent"]
-        # The Docker of the ubuntu-24.04 image (28.0.4) lacks `image inspect --platform`,
-        # which "Resolve anonymous reproduction image" needs (run 45574718773).
+        # The Docker of the ubuntu-24.04 image (28.0.4) lacked `image inspect --platform`
+        # (run 45574718773); the job stays on the runner image that was fixed for it.
         self.assertEqual(lock["runs-on"], "ubuntu-latest")
         steps = {s.get("name"): s for s in lock["steps"]}
         install = steps["Configure foreground review children"]["run"]
@@ -1401,3 +1401,62 @@ class TestControllerToken(unittest.TestCase):
         code = "\n".join(line for line in text.splitlines() if not line.lstrip().startswith("#"))
         self.assertNotIn("github.token", code)
         self.assertNotIn("secrets.GITHUB_TOKEN", code)
+
+
+class TestIsolatedBuildDaemon(unittest.TestCase):
+    """The planner and worker agents reach Docker only through the isolated
+    build daemon: a rootless daemon in its own container, never the runner's."""
+
+    SCRIPT = ROOT / "scripts/build_daemon.sh"
+    ATTACH = ["--topology-attach", "awmg-mcpg", "--topology-attach", "porting-buildd"]
+    CLIENT = ["-e", "DOCKER_HOST=unix:///tmp/gh-aw/buildd/docker.sock",
+              "-e", "DOCKER_CONFIG=/tmp/gh-aw/buildd/client"]
+
+    def test_awf_attaches_the_gateway_and_the_daemon(self):
+        for name in ("planner", "worker"):
+            with self.subTest(workflow=name):
+                agent = source(name)["sandbox"]["agent"]
+                self.assertEqual(agent["args"], self.ATTACH + self.CLIENT)
+                # The client is the agent container's only: no step sets it.
+                self.assertNotIn("DOCKER_HOST", str(source(name)["engine"]))
+                execute = next(s for s in workflow(f"{name}.lock.yml")["jobs"]["agent"]["steps"]
+                               if s.get("name") == "Execute Pi CLI")["run"]
+                # The CLI list replaces the generated one: it must still name
+                # the gateway gh-aw generates.
+                self.assertIn('\\"topologyAttach\\":[\\"awmg-mcpg\\"]', execute)
+                self.assertIn(" ".join(self.ATTACH + self.CLIENT), execute)
+                self.assertIn('\\"isolation\\":true', execute)
+                self.assertNotIn("--enable-dind", execute)
+
+    def test_the_daemon_starts_after_the_checkout_and_stops_first(self):
+        for name, checkout in (("planner", "Check out the upstream project (read-only)"),
+                               ("worker", "Check out the contribution fork at the expected head (read-only)")):
+            with self.subTest(workflow=name):
+                src = source(name)
+                steps = src["pre-agent-steps"]
+                names = [step.get("name") for step in steps]
+                self.assertTrue(steps[0]["uses"].startswith("docker/setup-qemu-action@"))
+                daemon = names.index("Start the isolated build daemon")
+                self.assertGreater(daemon, names.index(checkout))
+                self.assertEqual(steps[daemon]["run"], 'bash scripts/build_daemon.sh "$GITHUB_WORKSPACE/fork"')
+                stop = next(s for s in src["post-steps"] if s["name"] == "Stop the isolated build daemon")
+                self.assertEqual(stop["if"], "always()")
+                # The stop runs after the agent: it runs nothing from the
+                # workspace the agent could write.
+                self.assertNotIn("scripts/", stop["run"])
+                self.assertIn("docker rm -f porting-buildd", stop["run"])
+
+    def test_the_daemon_is_unprivileged_and_confined(self):
+        script = self.SCRIPT.read_text()
+        code = "\n".join(line for line in script.splitlines() if not line.lstrip().startswith("#"))
+        self.assertRegex(code, r"daemon_image=docker\.io/library/docker:[0-9.]+-dind-rootless@sha256:[0-9a-f]{64}\n")
+        for forbidden in ("--privileged", "docker.sock:/var/run", "/var/run/docker.sock",
+                          "GITHUB_ENV", "GITHUB_PATH", "--cap-add", "--network host", "--pid=", "--pid host"):
+            self.assertNotIn(forbidden, code)
+        self.assertIn('--user "$uid:$gid"', code)
+        self.assertIn('docker network create --internal', code)
+        # Only the checkout and the agent's socket directory are shared.
+        self.assertIn('-v "$checkout:$checkout"', code)
+        self.assertIn('-v "$public:/buildd"', code)
+        self.assertIn("squid=http://172.30.0.10:3128", code)
+        self.assertIn('[ "$networks" = "$park" ]', code)

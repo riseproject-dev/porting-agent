@@ -138,6 +138,10 @@ safe-outputs:
   noop:
     report-as-issue: false
 pre-agent-steps:
+  - name: Register pinned riscv64 QEMU binfmt
+    uses: docker/setup-qemu-action@99012661954931238ded8c8b007157a8430204e1  # v4.4.0
+    with:
+      platforms: riscv64
   - uses: astral-sh/setup-uv@20cfd1bf945f4377ade1205e4dbc17946fc9a30d  # v10.0.1
     with:
       enable-cache: false
@@ -214,6 +218,18 @@ pre-agent-steps:
       git config user.name "riseproject-upstreaming"
       git config user.email "noreply@riseproject.dev"
       echo "checked out $(git rev-parse HEAD) into ./fork"
+  # The agent's Docker, as in the worker: a rootless daemon in its own
+  # container, sharing only the checkout, reachable only through
+  # /tmp/gh-aw/buildd/docker.sock, and attached by AWF to its internal
+  # network, whose only egress is Squid.
+  - name: Start the isolated build daemon
+    run: bash scripts/build_daemon.sh "$GITHUB_WORKSPACE/fork"
+post-steps:
+  - name: Stop the isolated build daemon
+    if: always()
+    run: |
+      docker rm -f porting-buildd porting-buildd-pull >/dev/null 2>&1 || true
+      docker network rm porting-buildd-park >/dev/null 2>&1 || true
 jobs:
   safe_outputs:
     pre-steps:
@@ -401,7 +417,22 @@ max-turns: 300
 # Research runs through MCP; AWF enforces the direct-network allowlist.
 strict: false
 sandbox:
-  agent: awf
+  agent:
+    id: awf
+    # The CLI list replaces the generated `topologyAttach` (gh-aw's MCP
+    # gateway, awmg-mcpg), so it names the gateway and the build daemon.
+    # `-e` sets the agent's Docker client to the build daemon in the agent
+    # container only: AWF's own process and the other steps keep the
+    # runner's daemon.
+    args:
+      - "--topology-attach"
+      - "awmg-mcpg"
+      - "--topology-attach"
+      - "porting-buildd"
+      - "-e"
+      - "DOCKER_HOST=unix:///tmp/gh-aw/buildd/docker.sock"
+      - "-e"
+      - "DOCKER_CONFIG=/tmp/gh-aw/buildd/client"
 ---
 
 # riscv64 porting planner
@@ -423,6 +454,16 @@ independent read-only tasks; do not have concurrent writers to the same files.
 Only the coordinating planner writes the final plan and proposal and
 requests the single artifact upload. Subagents must not perform remote
 mutations or call safe outputs.
+
+Docker is available to check a hypothesis on riscv64, for example that a
+dependency builds or a test fails there. `docker` uses an isolated build
+daemon, never the runner's own. The daemon already holds the exact
+reproduction image named in `/tmp/gh-aw/agent/reproduction-image`, and shares
+only `./fork`: from the workspace root, run
+`docker run --rm --platform linux/riscv64 --user 0:0 -v "$PWD/fork:/workspace" -w /workspace <exact image reference> ...`.
+Its egress goes through the same allowlist as yours. Record what you ran and
+its outcome in the plan's research; a check that could not run is not
+evidence.
 
 ## Research route
 

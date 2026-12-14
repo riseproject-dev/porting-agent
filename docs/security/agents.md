@@ -25,7 +25,7 @@ The planner and worker run Pi inside the standard AWF sandbox, with web research
 | Worker | AWF | Same policy as planner | Pi, research MCP and read-only GitHub MCP | Same separation; no destination credential |
 | Worker review children | Foreground sessions inside AWF | Inherited | Read, grep, find and ls | Parent's gateway model, not its upstream token |
 
-Both workflows use `sandbox.agent: awf`. Their direct-network allowlist includes `defaults`, Python, Go, Rust, Node, Java, containers, Linux distributions and GitHub. There is no custom firewall patch, wildcard allowance or build daemon. Web access through MCP is not a confidentiality boundary: an agent can send agent-readable data to arbitrary destinations.
+Both workflows use `sandbox.agent: awf`. Their direct-network allowlist includes `defaults`, Python, Go, Rust, Node, Java, containers, Linux distributions and GitHub. There is no custom firewall patch or wildcard allowance. Docker is the [isolated build daemon](#the-build-daemon), never the runner's. Web access through MCP is not a confidentiality boundary: an agent can send agent-readable data to arbitrary destinations.
 
 ## The MCP servers each agent sees
 
@@ -48,7 +48,20 @@ The provider accepts only tokens whose `repository` is `riseproject-dev/porting-
 
 `engine.env.GEMINI_API_BASE_URL` is `https://aiplatform.googleapis.com/v1/projects/rise-porting-agent/locations/global/publishers/google`. The compiler passes the host `aiplatform.googleapis.com` and the path `/v1/projects/rise-porting-agent/locations/global/publishers/google` to the proxy's Gemini endpoint, and Pi's Google transport sends `/models/<model>:streamGenerateContent` paths, so each request reaches the Vertex AI model of the project. The proxy requests a `cloud-platform` token, which Vertex AI accepts and the Gemini API (`generativelanguage.googleapis.com`) refuses.
 
-MCP authentication and the fresh-runner publication jobs are unchanged. The standard sandbox does not expose host Docker; the worker's existing reproduction contract cannot currently be fulfilled inside it. This and the residual writable-tool-directory risk are recorded in [Known Gaps]({{ '/state-machine/known-gaps/' | relative_url }}).
+MCP authentication and the fresh-runner publication jobs are unchanged. The residual writable-tool-directory risk is recorded in [Known Gaps]({{ '/state-machine/known-gaps/' | relative_url }}).
+
+## The build daemon
+
+The planner and worker agents run Docker, for example the [reproduction image]({{ '/operations/reproduction-image/' | relative_url }}) under QEMU, on a build daemon of their own, never on the runner's. AWF masks the runner's socket in the agent container. `scripts/build_daemon.sh`, a trusted pre-agent step, starts rootless Docker (`docker:29.10.2-dind-rootless`, pinned by digest) in its own container on the runner:
+
+- **Identity.** The container is not privileged and holds no capability, no host socket and no credential. It runs as the runner's uid, which rootlesskit maps to root in the daemon's user namespace. Root in a container of the daemon is therefore the runner user on the host, and an escape from one lands as that unprivileged user inside the daemon's container. Rootless Docker needs seccomp and AppArmor unconfined on that container, `/dev/net/tun` and `/dev/fuse`.
+- **Files.** The container shares only the checkout of the contribution (`./fork`), at the same absolute path, and `/tmp/gh-aw/buildd`, where the daemon listens. A build in the riscv64 image mounts the checkout and, run as `--user 0:0`, writes it as the runner user. No other path of the agent container is visible to the daemon.
+- **Network.** The daemon first pulls the reproduction image in a short-lived container on the default bridge, with no credential, then runs on the same storage on an internal network with no route out (`porting-buildd-park`). AWF attaches it to its own internal network (`--topology-attach porting-buildd`, next to gh-aw's MCP gateway `awmg-mcpg`, because the command-line list replaces the generated one), whose only egress is Squid. The daemon's pulls, the containers it runs and their builds reach only the same allowlist as the agent. The client configuration sets Squid as the proxy of every container for compatibility; the network is what confines egress.
+- **Client.** `sandbox.agent.args` sets `DOCKER_HOST` and `DOCKER_CONFIG` with AWF's `-e`, in the agent container only. AWF's own process and every other step keep the runner's daemon, so plain `docker` and `gh act` in the agent reach the build daemon.
+- **Bounds.** The daemon's container is bounded to 12 GiB of memory and 8192 processes. A rootless daemon without systemd has no cgroup delegation, so the limits a build passes to `docker run` are not enforced; the container's bounds hold for all of them.
+- **Lifetime.** A post-step removes the daemon and its network. Until then a container the agent left running can still change the checkout, which no later step of the agent job reads.
+
+gh-aw warns (`CTR-004`) that `sandbox.agent.args` can change the trusted execution boundary. A test pins the arguments, checks that the generated list still names only `awmg-mcpg` and that network isolation is on, and keeps `--enable-dind` out of both locks. The relaxed confinement of the daemon's container is recorded in [Known Gaps]({{ '/state-machine/known-gaps/' | relative_url }}#the-build-daemon-runs-with-seccomp-and-apparmor-unconfined).
 
 ## The worker's review children
 

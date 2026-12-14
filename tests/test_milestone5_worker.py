@@ -143,14 +143,14 @@ class TestImageContract(unittest.TestCase):
 
     def test_no_riscv64_only_image_path_uses_host_default_pull_or_inspection(self):
         sources = {
-            "image workflow": (WORKFLOWS / "image.yml").read_text(),
-            "worker": (WORKFLOWS / "worker.md").read_text(),
+            "image workflow": ((WORKFLOWS / "image.yml").read_text(), "docker pull ", "docker image inspect "),
+            "build daemon": ((ROOT / "scripts/build_daemon.sh").read_text(), " pull --", " image inspect "),
         }
-        for source_name, text in sources.items():
-            pull_lines = [line.strip() for line in text.splitlines() if "docker pull " in line]
-            inspect_lines = [
-                line.strip() for line in text.splitlines() if "docker image inspect " in line
-            ]
+        for source_name, (text, pull, inspect) in sources.items():
+            pull_lines = [line.strip() for line in text.splitlines()
+                          if pull in line and not line.lstrip().startswith("#")]
+            inspect_lines = [line.strip() for line in text.splitlines()
+                             if inspect in line and not line.lstrip().startswith("#")]
             self.assertTrue(pull_lines, source_name)
             self.assertTrue(inspect_lines, source_name)
             for line in pull_lines + inspect_lines:
@@ -158,8 +158,7 @@ class TestImageContract(unittest.TestCase):
                     self.assertIn("--platform linux/riscv64", line)
         host_default_examples = ('docker pull "$ref"', 'docker image inspect "$IMAGE"')
         for example in host_default_examples:
-            self.assertTrue(any(example not in text for text in sources.values()))
-            self.assertFalse(any(example in text for text in sources.values()))
+            self.assertFalse(any(example in text for text, _, _ in sources.values()))
 
     def test_image_context_removes_runner_credentials_and_bounds_local_reproduction(self):
         dockerfile = (ROOT / "image/Dockerfile").read_text()
@@ -183,7 +182,7 @@ class TestWorkerContract(unittest.TestCase):
     def test_worker_agent_is_uncredentialed_and_trusted_publish_is_separate(self):
         worker = source("worker")
         self.assertFalse(worker["strict"])
-        self.assertEqual(worker["sandbox"]["agent"], "awf")
+        self.assertEqual(worker["sandbox"]["agent"]["id"], "awf")
         self.assertFalse(worker["safe-outputs"]["threat-detection"])
         self.assertEqual(
             worker["permissions"],
@@ -216,7 +215,7 @@ class TestWorkerContract(unittest.TestCase):
         lock = (WORKFLOWS / "worker.lock.yml").read_text()
         self.assertIn("awf --config", lock)
         self.assertNotIn("--enable-dind", lock)
-        self.assertIn("docker pull --platform linux/riscv64", lock)
+        self.assertIn("scripts/build_daemon.sh", lock)
         continuation = worker["jobs"]["continuation"]
         self.assertEqual(set(continuation["needs"]), {"safe_outputs", "push"})
         self.assertEqual(continuation["if"], "always()")
@@ -226,20 +225,23 @@ class TestWorkerContract(unittest.TestCase):
         worker = source("worker")
         steps = worker["pre-agent-steps"]
         self.assertTrue(steps[0]["uses"].startswith("docker/setup-qemu-action@"))
-        setup = steps[1]["run"]
-        self.assertIn(
-            'docker pull --platform linux/riscv64 "$IMAGE"', setup
-        )
+        # The reproduction image is resolved in the build daemon, after the
+        # checkout it shares, and the daemon stops first after the agent.
+        names = [step.get("name") for step in steps]
+        daemon = names.index("Start the isolated build daemon")
+        self.assertGreater(daemon, names.index("Check out the contribution fork at the expected head (read-only)"))
+        self.assertEqual(steps[daemon]["run"], 'bash scripts/build_daemon.sh "$GITHUB_WORKSPACE/fork"')
+        setup = (ROOT / "scripts/build_daemon.sh").read_text()
+        self.assertIn('pull --platform linux/riscv64 "$reproduction:latest"', setup)
         self.assertIn("set -euo pipefail", setup)
         self.assertNotIn("gh-act", setup)
-        self.assertIn(
-            'docker image inspect --platform linux/riscv64 "$IMAGE"', setup
-        )
+        self.assertIn('image inspect --platform linux/riscv64 "$reproduction:latest"', setup)
         self.assertIn("for attempt in 1 2 3 4 5 6 7 8 9 10", setup)
         self.assertIn("image pull failed after bounded retry", setup)
-        self.assertIn("--platform linux/riscv64", setup)
+        self.assertIn("/tmp/gh-aw/agent/reproduction-image", setup)
+        self.assertIn("Stop the isolated build daemon", [s["name"] for s in worker["post-steps"]])
         # The pinned gh act install is best effort: it never fails the run.
-        act = steps[2]["run"]
+        act = steps[names.index("Install pinned gh-act when available")]["run"]
         self.assertIn("gh release download v0.2.98", act)
         self.assertIn("34849b32013cb8ac63a1e74015e63602a3374ba3b43df952525739ad15abed7f", act)
         self.assertNotIn("unset", act)

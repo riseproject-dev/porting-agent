@@ -35,7 +35,7 @@ The push of a worker run can put arbitrary content on one fork, and in upstream 
 The [Known Gaps]({{ '/state-machine/known-gaps/' | relative_url }}) page records every place where the code does not yet match the lifecycle table, including the accepted risks of the agents:
 
 - [Shared runner tool directories still need hardening]({{ '/state-machine/known-gaps/' | relative_url }}#shared-runner-tool-directories-still-need-hardening)
-- [Worker reproduction is unavailable inside standard AWF]({{ '/state-machine/known-gaps/' | relative_url }}#worker-reproduction-is-unavailable-inside-standard-awf)
+- [The build daemon runs with seccomp and AppArmor unconfined]({{ '/state-machine/known-gaps/' | relative_url }}#the-build-daemon-runs-with-seccomp-and-apparmor-unconfined)
 - [The review loop's verdict is reported by the run it reviews]({{ '/state-machine/known-gaps/' | relative_url }}#the-review-loops-verdict-is-reported-by-the-run-it-reviews)
 - [Workflow commands in the agent step's output are not suspended]({{ '/state-machine/known-gaps/' | relative_url }}#workflow-commands-in-the-agent-steps-output-are-not-suspended)
 - [A workflow decision holds until the controller configures the workflows again]({{ '/state-machine/known-gaps/' | relative_url }}#a-workflow-decision-holds-until-the-controller-configures-the-workflows-again)

@@ -131,27 +131,6 @@ pre-agent-steps:
     uses: docker/setup-qemu-action@99012661954931238ded8c8b007157a8430204e1  # v4.4.0
     with:
       platforms: riscv64
-  - name: Resolve anonymous reproduction image
-    env:
-      GH_TOKEN: ${{ github.token }}
-      IMAGE: ghcr.io/riseproject-dev/porting-agent/ubuntu-24.04-riscv:latest
-    run: |
-      set -euo pipefail
-      docker logout ghcr.io >/dev/null 2>&1 || true
-      pulled=false
-      for attempt in 1 2 3 4 5 6 7 8 9 10; do
-        if docker pull --platform linux/riscv64 "$IMAGE"; then pulled=true; break; fi
-        sleep $((attempt * 15))
-      done
-      [ "$pulled" = true ] || { echo "image pull failed after bounded retry"; exit 1; }
-      repository=${IMAGE%:*}
-      resolved=$(docker image inspect --platform linux/riscv64 "$IMAGE" --format '{{range .RepoDigests}}{{println .}}{{end}}' \
-        | grep "^${repository}@sha256:[0-9a-f]\{64\}$" | head -n1)
-      [[ "$resolved" =~ ^ghcr\.io/riseproject-dev/porting-agent/ubuntu-24\.04-riscv@sha256:[0-9a-f]{64}$ ]] \
-        || { echo "anonymous image digest resolution failed"; exit 1; }
-      arch=$(docker run --rm --platform linux/riscv64 "$resolved" uname -m)
-      [ "$arch" = riscv64 ] || { echo "reproduction image is not riscv64"; exit 1; }
-      printf '%s' "$resolved" > /tmp/gh-aw/agent/reproduction-image
   - name: Install pinned gh-act when available
     env:
       GH_TOKEN: ${{ github.token }}
@@ -323,6 +302,13 @@ pre-agent-steps:
       git config user.name "riseproject-upstreaming[bot]"
       git config user.email "359135081+riseproject-upstreaming[bot]@users.noreply.github.com"
       echo "checked out $(git rev-parse HEAD) into ./fork"
+  # The agent's Docker: a rootless daemon in its own container, sharing only
+  # the checkout, reachable only through /tmp/gh-aw/buildd/docker.sock, and
+  # attached by AWF to its internal network, whose only egress is Squid. It
+  # also resolves the reproduction image anonymously and checks it runs as
+  # riscv64 under the QEMU binfmt above.
+  - name: Start the isolated build daemon
+    run: bash scripts/build_daemon.sh "$GITHUB_WORKSPACE/fork"
 post-steps:
   - name: Resume workflow commands after untrusted agent output
     if: always()
@@ -333,6 +319,11 @@ post-steps:
       if [ -n "$STOP_COMMANDS_TOKEN" ]; then
         printf '::%s::\n' "$STOP_COMMANDS_TOKEN"
       fi
+  - name: Stop the isolated build daemon
+    if: always()
+    run: |
+      docker rm -f porting-buildd porting-buildd-pull >/dev/null 2>&1 || true
+      docker network rm porting-buildd-park >/dev/null 2>&1 || true
 jobs:
   # GitHub-hosted runners stop a job at 360 minutes. The agent step stops at
   # `timeout-minutes` (330) below; the job bound leaves about 20 minutes for
@@ -646,7 +637,22 @@ max-turns: 400
 # Research runs through MCP; AWF enforces the direct-network allowlist.
 strict: false
 sandbox:
-  agent: awf
+  agent:
+    id: awf
+    # The CLI list replaces the generated `topologyAttach` (gh-aw's MCP
+    # gateway, awmg-mcpg), so it names the gateway and the build daemon.
+    # `-e` sets the agent's Docker client to the build daemon in the agent
+    # container only: AWF's own process and the other steps keep the
+    # runner's daemon.
+    args:
+      - "--topology-attach"
+      - "awmg-mcpg"
+      - "--topology-attach"
+      - "porting-buildd"
+      - "-e"
+      - "DOCKER_HOST=unix:///tmp/gh-aw/buildd/docker.sock"
+      - "-e"
+      - "DOCKER_CONFIG=/tmp/gh-aw/buildd/client"
 ---
 
 # riscv64 porting worker
@@ -1017,9 +1023,21 @@ project's toolchain (a Go, Rust, Java or Node toolchain, or a compiler), install
 it inside the container from the distribution packages or the project's
 documented installer, and record those commands with the others.
 
-The standard AWF sandbox does not expose the runner's Docker socket. If Docker
-is unavailable, report the reproduction environment blocker rather than
-claiming a build ran or attempting to access the host daemon.
+`docker` (and `gh act`) uses the isolated build daemon the trusted setup
+started, never the runner's own. The daemon already holds the exact image. It
+shares only `./fork`, at its own absolute path: mount it with
+`-v "$PWD/fork:/workspace" -w /workspace` (from the workspace root) and pass
+`--user 0:0`, so the build writes the checkout as you. Any other path you
+mount is empty in the container. Its egress, and that of its containers, goes
+through the same allowlist as yours. For example:
+
+```
+docker run --rm --platform linux/riscv64 --user 0:0 \
+  -v "$PWD/fork:/workspace" -w /workspace <exact image reference> make test
+```
+
+If Docker fails, report the reproduction environment blocker with its exact
+error rather than claiming a build ran.
 
 Running the project's own workflows with the pinned `gh act` extension is
 optional. `/tmp/gh-aw/agent/gh-act-status` says whether it is `available`. Use

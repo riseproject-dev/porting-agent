@@ -93,9 +93,9 @@ NOT_ENDED_BADLY = frozenset({"success", "skipped", "neutral"})
 # agent is the pipeline's (the setup of gh-aw, the gateway, the tools, and the
 # step that resolves the task file and fetches the plan, the history and the
 # report the controller committed, at their pinned commit and digest: a
-# missing or mismatching one is no fault of the contribution). The
-# worker's "Resolve anonymous reproduction image" pulls one fixed image of the
-# pipeline (`worker.md`): it is the pipeline's.
+# missing or mismatching one is no fault of the contribution). "Start the
+# isolated build daemon" starts the agents' Docker and pulls one fixed image
+# of the pipeline (`scripts/build_daemon.sh`): it is the pipeline's.
 CONTRIBUTION_STEPS: dict[str, frozenset[str]] = {
     "worker.lock.yml": frozenset({
         "Check out the contribution fork at the expected head (read-only)",

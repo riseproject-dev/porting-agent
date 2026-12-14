@@ -65,12 +65,12 @@ The [Lifecycle Table]({{ '/state-machine/table/' | relative_url }}) is the sourc
 - **Table:** not a row of the table; a remaining trust-boundary gap.
 - **Required:** audit shared executable paths and credentialed post-steps, make executable paths read-only, and avoid workspace-controlled code or configuration in those steps.
 
-## Worker reproduction is unavailable inside standard AWF
+## The build daemon runs with seccomp and AppArmor unconfined
 
-- **Where:** `worker.md` and the reproduction evidence required by `worker_gate`.
-- **Today:** trusted setup registers QEMU and resolves the reproduction image on the host daemon. Standard AWF does not expose that daemon to Pi, and no separate build daemon is configured. Therefore Docker reproduction and optional `gh act` builds cannot run from the worker. The prompt requires reporting the environment blocker rather than fabricating evidence or accessing the host daemon.
-- **Table:** development tasks still require riscv64 reproduction evidence; enabling stock AWF does not satisfy that contract. The gate remains unchanged.
-- **Required:** provide a supported build execution path before relying on sandboxed workers for reproduced patches.
+- **Where:** `scripts/build_daemon.sh`, started before the planner and worker agents.
+- **Today:** the agents' rootless Docker runs in a non-privileged container as the runner's uid, sharing only `./fork` and its socket directory, on networks whose only egress is Squid (see [Agent Isolation]({{ '/security/agents/' | relative_url }}#the-build-daemon)). Rootless Docker needs seccomp and AppArmor unconfined on that container, so the agent, which fully controls the daemon, reaches more of the runner's kernel than from the AWF agent container; a kernel exploit from there would reach the runner's daemon and the job's credentials. The limits a build passes to `docker run` are not enforced, only the bounds of the daemon's container.
+- **Table:** not a row of the table; a remaining trust-boundary gap.
+- **Required:** a build daemon that keeps a seccomp profile, for example a confined microVM runtime that can run Docker, or an accepted-risk decision.
 
 ## Workflow commands in the agent step's output are not suspended
 

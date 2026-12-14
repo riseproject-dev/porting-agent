@@ -208,8 +208,9 @@ class TestWorkflowContract(unittest.TestCase):
     # contribution: a failure in one of them is the pipeline's.
     PIPELINE_STEPS = frozenset({
         "Register pinned riscv64 QEMU binfmt", "Install pinned gh-act when available",
-        # It pulls the one fixed image of the pipeline, whatever the contribution.
-        "Resolve anonymous reproduction image",
+        # It starts the agents' Docker and pulls the one fixed image of the
+        # pipeline, whatever the contribution.
+        "Start the isolated build daemon", "Stop the isolated build daemon",
         # They read what the controller committed, at a pinned commit and digest.
         "Resolve the task and fetch the pinned plan and history",
         "Resolve the task and fetch the pinned history",
