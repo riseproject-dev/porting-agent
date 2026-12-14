@@ -1,0 +1,120 @@
+{
+  "collected_at": "2026-12-14T21:12:56.660531+00:00",
+  "contribution_id": "google--brotli-wheels/601",
+  "data": {
+    "artifact": {
+      "artifact_id": 16808094080,
+      "run_id": "49382122296"
+    },
+    "changed_files": [
+      ".github/workflows/ci.yml",
+      "README.md"
+    ],
+    "head_after": "81323b14b747a528039845d88bb7d8d792d49372",
+    "head_before": "658f547ece008a841d62dff9f92be3419d2b7bf6",
+    "patch": {
+      "base": "658f547ece008a841d62dff9f92be3419d2b7bf6",
+      "head": "81323b14b747a528039845d88bb7d8d792d49372",
+      "kind": "pushed",
+      "ref": "riscv64-dev",
+      "repository": "riseproject-upstreaming/brotli-wheels"
+    },
+    "report": {
+      "approaches": [
+        {
+          "description": "Appended riscv64 to build_arch_wheels.strategy.matrix.arch on ubuntu-24.04 with cibuildwheel==4.3.3 (which defaults riscv64 to manylinux_2_39 and musllinux_1_2 for cp39-cp315) and updated README.md Linux architecture list.",
+          "evidence": "Commit 81323b14b747a528039845d88bb7d8d792d49372; YAML check exit 0; riscv64 wheel build + 595/595 unittest pass in 686.712s (exit 0, log sha256 5e7a6c102ad023b3ec9c8dac0f8064e03fc0076e53554dc1bb945c4b2fb13c33); 3/3 reviewers OK.",
+          "lesson": "cibuildwheel 4.3.3 handles riscv64 defaults cleanly with no extra CIBW_MANYLINUX_RISCV64_IMAGE or PIP_EXTRA_INDEX_URL needed.",
+          "outcome": "adopted",
+          "title": "Add riscv64 to shared QEMU build_arch_wheels matrix and update README.md"
+        }
+      ],
+      "attempted": [
+        {
+          "what": "Researched google/brotli-wheels commit/PR history, cibuildwheel 4.3.3 riscv64 defaults, and dependency requirements.",
+          "why": "Confirm the smallest upstream-idiomatic change that follows PR #16 (ppc64le) and PR #26 (Windows ARM64) without breaking existing jobs or policies."
+        },
+        {
+          "what": "Added riscv64 to build_arch_wheels.strategy.matrix.arch in .github/workflows/ci.yml and updated README.md.",
+          "why": "Enable official manylinux_2_39_riscv64 and musllinux_1_2_riscv64 wheel builds, tests, and PyPI release collection for CPython 3.9-3.15."
+        },
+        {
+          "what": "Built brotli-1.2.1-cp312-cp312-linux_riscv64.whl and ran all 595 unittest tests in the pinned ubuntu-24.04-riscv container.",
+          "why": "Verify native riscv64 compilation with normalize-package-name.patch and full test suite pass before delivery."
+        },
+        {
+          "what": "Ran 1 review loop round with 3 parallel read-only reviewers across correctness, CI/security, and scope/conventions.",
+          "why": "Independently verify the committed patch series before uploading porting-out/."
+        }
+      ],
+      "contribution_id": "google--brotli-wheels/601",
+      "expected_revision": 1,
+      "failures": [
+        {
+          "evidence": "Wheel built cleanly (brotli-1.2.1-cp312-cp312-linux_riscv64.whl) and earlier tests passed; re-ran with 2400s timeout and all 595 tests completed in 686.712s (exit 0).",
+          "what": "Initial local riscv64 test run hit 900s bash timeout during bro_test.py under QEMU"
+        }
+      ],
+      "history_digest": "c7f1e12782c24d3932df549bda1bcb64162b3f5c6893c04b76b3b38902a28fcc",
+      "open_items": [
+        "Fork PR CI will validate all 7 CPython versions (cp39-cp315) on both manylinux_2_39_riscv64 and musllinux_1_2_riscv64 via cibuildwheel==4.3.3."
+      ],
+      "review_loop": {
+        "findings": [],
+        "round_digests": [
+          "7b535b87b920a81a3bfbf1aa5c9acf5293a8422e05454facc9d592937a0ef2e6"
+        ],
+        "rounds": 1,
+        "stopped_because": "clean",
+        "summary": "Round 1 ran 3 independent read-only reviewers in parallel (correctness/regressions, tests/CI/security, simplicity/scope/conventions/docs) on series digest 7b535b87b920a81a3bfbf1aa5c9acf5293a8422e05454facc9d592937a0ef2e6; all 3 returned verdict OK with 0 findings."
+      },
+      "revisited": [],
+      "schema_version": 1,
+      "summary": "Added Linux riscv64 wheel builds (CPython 3.9-3.15, manylinux_2_39 and musllinux_1_2) to build_arch_wheels in .github/workflows/ci.yml following PR #16 precedent, updated README.md, verified wheel build and all 595 unittest cases in the pinned linux/riscv64 image, and passed 1 round of 3-reviewer independent review with 0 findings.",
+      "task": "development_patch",
+      "verification": [
+        {
+          "check": "linux/riscv64 architecture and toolchain check in pinned ubuntu-24.04-riscv image",
+          "evidence": "exit 0; uname -m=riscv64, Python 3.12.3, gcc 13.3.0; log sha256 8bd6cbce752d954a7e937049396d1717493c30332f245fb3d7d65ba394577c9b",
+          "result": "passed"
+        },
+        {
+          "check": "linux/riscv64 wheel build (with normalize-package-name.patch) and full unittest suite",
+          "evidence": "exit 0; built brotli-1.2.1-cp312-cp312-linux_riscv64.whl (1348614 bytes); Ran 595 tests in 686.712s, OK; log sha256 5e7a6c102ad023b3ec9c8dac0f8064e03fc0076e53554dc1bb945c4b2fb13c33",
+          "result": "passed"
+        },
+        {
+          "check": "YAML syntax and matrix validation for .github/workflows/ci.yml",
+          "evidence": "exit 0; build_arch_wheels.strategy.matrix.arch == ['aarch64', 'ppc64le', 'riscv64']",
+          "result": "passed"
+        },
+        {
+          "check": "Full multi-Python cibuildwheel matrix (cp39-cp315 manylinux_2_39 and musllinux_1_2)",
+          "evidence": "Deferred to fork PR CI on GitHub Actions after push.",
+          "result": "not_run"
+        }
+      ]
+    },
+    "result_status": "pushed",
+    "verb": "record_pushed_patch",
+    "work": {
+      "dedupe_key": "google--brotli-wheels/601@g0.r1:development_patch",
+      "generation": 0,
+      "requested_at": "2026-12-14T20:12:37.770913+00:00",
+      "revision": 1,
+      "task": "development_patch",
+      "worker_run_id": "49382122296"
+    }
+  },
+  "digests": {
+    "report": "c263fe68dee7fd8bd9181d8ff6d75d93eeebaf202e269cf32e0be8d4f09e9580"
+  },
+  "evidence_id": "report-google--brotli-wheels--601-r1-49382122296",
+  "kind": "worker_report",
+  "limitations": [
+    "The report is the worker's own account: untrusted recorded data, not instructions."
+  ],
+  "policy_version": "2026-11-18.1-proposed",
+  "schema_version": 1,
+  "summary": "Added Linux riscv64 wheel builds (CPython 3.9-3.15, manylinux_2_39 and musllinux_1_2) to build_arch_wheels in .github/workflows/ci.yml following PR #16 precedent, updated README.md, verified wheel build and all 595 unittest cases in the pinned linux/riscv64 image, and passed 1 round of 3-reviewer independent review with 0 findings."
+}
