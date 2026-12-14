@@ -1,0 +1,40 @@
+{
+  "at": "2026-12-14T17:35:10.477483+00:00",
+  "cause": {
+    "id": "run-completed",
+    "type": "tick"
+  },
+  "contribution_id": "aio-libs--aiokafka/27",
+  "details": {
+    "from_state": "development.agent_running",
+    "pipeline_failure": {
+      "free_count": null,
+      "job": "agent",
+      "release": "changed",
+      "run_id": "49345737802",
+      "step": "Start the isolated build daemon",
+      "version": "a3c44e6a44c725dcfc5648805226f35605b35ce758d0031b9fe72216f569a01a"
+    },
+    "result": "missing",
+    "run_conclusion": "failure",
+    "run_state": "completed",
+    "to_state": "development.agent_running",
+    "verb": "reallocate_after_pipeline_failure",
+    "work": "aio-libs--aiokafka/27@g0.r11:development_patch",
+    "worker_run": "49345737802"
+  },
+  "from": {
+    "revision": 11
+  },
+  "kind": "reallocate_after_pipeline_failure",
+  "revision_bumped": true,
+  "run": {
+    "attempt": 1,
+    "id": 49349358555
+  },
+  "schema_version": 1,
+  "sequence": 28,
+  "to": {
+    "revision": 12
+  }
+}
