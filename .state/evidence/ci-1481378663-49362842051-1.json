@@ -1,0 +1,402 @@
+{
+  "ci": {
+    "artifacts": [],
+    "base_sha": "b0dcd9eb37f47397afeaf163596c6b417e880b92",
+    "event": "pull_request",
+    "expected_wheels": [],
+    "head_sha": "d88ab702079523ba7d0b0f5126f5435000436c2d",
+    "jobs": [
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 151914391628,
+        "name": "package-source",
+        "runner_labels": [
+          "ubuntu-latest"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 151914391803,
+        "name": "test-sanity",
+        "runner_labels": [
+          "ubuntu-latest"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 151914392406,
+        "name": "package-wheel (ubuntu-24.04-arm, aarch64)",
+        "runner_labels": [
+          "ubuntu-24.04-arm"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 151914392472,
+        "name": "package-wheel (windows-latest, amd64)",
+        "runner_labels": [
+          "windows-latest"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 151914392494,
+        "name": "package-wheel (macos-26-intel, x86_64)",
+        "runner_labels": [
+          "macos-26-intel"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 151914392563,
+        "name": "package-wheel (ubuntu-latest, x86_64)",
+        "runner_labels": [
+          "ubuntu-latest"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "cancelled",
+        "executed": false,
+        "interrupted": true,
+        "job_id": 151914392566,
+        "name": "package-wheel (macos-latest, arm64)",
+        "runner_labels": [
+          "macos-latest"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 151914392625,
+        "name": "package-wheel (ubuntu-24.04-riscv, riscv64)",
+        "runner_labels": [
+          "ubuntu-24.04-riscv"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 151914392748,
+        "name": "package-wheel (windows-11-arm, arm64)",
+        "runner_labels": [
+          "windows-11-arm"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "cancelled",
+        "executed": false,
+        "interrupted": true,
+        "job_id": 151916225578,
+        "name": "test-mac (3.12)",
+        "runner_labels": [
+          "macos-latest"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 151916225596,
+        "name": "test-windows (3.12)",
+        "runner_labels": [
+          "windows-latest"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 151916225638,
+        "name": "test-windows (3.15)",
+        "runner_labels": [
+          "windows-latest"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 151916225643,
+        "name": "test-windows (3.14)",
+        "runner_labels": [
+          "windows-latest"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "cancelled",
+        "executed": false,
+        "interrupted": true,
+        "job_id": 151916225667,
+        "name": "test-mac (3.15)",
+        "runner_labels": [
+          "macos-latest"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 151916225691,
+        "name": "test-windows (3.13)",
+        "runner_labels": [
+          "windows-latest"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "cancelled",
+        "executed": false,
+        "interrupted": true,
+        "job_id": 151916225692,
+        "name": "test-mac (3.14)",
+        "runner_labels": [
+          "macos-latest"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "cancelled",
+        "executed": false,
+        "interrupted": true,
+        "job_id": 151916225697,
+        "name": "test-mac (3.13)",
+        "runner_labels": [
+          "macos-latest"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 151916225706,
+        "name": "test-linux (3.15, 2.4.1, 2.12)",
+        "runner_labels": [
+          "ubuntu-latest"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "cancelled",
+        "executed": false,
+        "interrupted": true,
+        "job_id": 151916225709,
+        "name": "test-mac (3.11)",
+        "runner_labels": [
+          "macos-latest"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 151916225712,
+        "name": "test-windows (3.11)",
+        "runner_labels": [
+          "windows-latest"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 151916225732,
+        "name": "test-linux (3.15, 2.8.1, 2.13)",
+        "runner_labels": [
+          "ubuntu-latest"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 151916225766,
+        "name": "test-linux (3.14, 2.8.1, 2.13)",
+        "runner_labels": [
+          "ubuntu-latest"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 151916225793,
+        "name": "test-linux (3.13, 2.8.1, 2.13)",
+        "runner_labels": [
+          "ubuntu-latest"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 151916225865,
+        "name": "test-linux (3.15, 2.1.1, 2.12)",
+        "runner_labels": [
+          "ubuntu-latest"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 151916225922,
+        "name": "test-linux (3.11, 2.8.1, 2.13)",
+        "runner_labels": [
+          "ubuntu-latest"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 151916226011,
+        "name": "test-linux (3.15, 1.1.1, 2.12)",
+        "runner_labels": [
+          "ubuntu-latest"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 151916226042,
+        "name": "test-linux (3.15, 2.3.1, 2.12)",
+        "runner_labels": [
+          "ubuntu-latest"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 151916226135,
+        "name": "test-linux (3.12, 2.8.1, 2.13)",
+        "runner_labels": [
+          "ubuntu-latest"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "skipped",
+        "executed": false,
+        "job_id": 151944630754,
+        "name": "test-wheels-arm64-windows",
+        "runner_labels": [
+          "windows-11-arm"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "skipped",
+        "executed": false,
+        "job_id": 151944630874,
+        "name": "test-wheels-riscv64-linux",
+        "runner_labels": [
+          "ubuntu-24.04-riscv"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "skipped",
+        "executed": false,
+        "job_id": 151944630984,
+        "name": "test-wheels-windows",
+        "runner_labels": [
+          "windows-latest"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "skipped",
+        "executed": false,
+        "job_id": 151944631089,
+        "name": "test-wheels-linux",
+        "runner_labels": [
+          "ubuntu-latest"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "skipped",
+        "executed": false,
+        "job_id": 151944631100,
+        "name": "test-wheels-mac",
+        "runner_labels": [
+          "macos-26-intel"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "skipped",
+        "executed": false,
+        "job_id": 151944631430,
+        "name": "test-wheels-arm64-mac",
+        "runner_labels": [
+          "macos-latest"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "skipped",
+        "executed": false,
+        "job_id": 151944631432,
+        "name": "test-wheels-aarch64-linux",
+        "runner_labels": [
+          "ubuntu-24.04-arm"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "skipped",
+        "executed": false,
+        "job_id": 151944633566,
+        "name": "deploy",
+        "runner_labels": [
+          "ubuntu-latest"
+        ],
+        "status": "completed"
+      }
+    ],
+    "repository": "riseproject-upstreaming/aiokafka",
+    "repository_id": 1481378663,
+    "run_attempt": 1,
+    "run_id": 49362842051,
+    "test_merge_sha": null,
+    "workflow_id": 438907108,
+    "workflow_path": ".github/workflows/publish.yml",
+    "workflow_sha": null
+  },
+  "collected_at": "2026-12-14T19:23:28.795334+00:00",
+  "contribution_id": "aio-libs--aiokafka/27",
+  "debug_present": false,
+  "evidence_id": "ci-1481378663-49362842051-1",
+  "kind": "ci",
+  "limitations": [
+    "see problems",
+    "job 'test-mac (3.12)' did not execute (cancelled)",
+    "job 'test-mac (3.15)' did not execute (cancelled)",
+    "job 'test-mac (3.14)' did not execute (cancelled)",
+    "job 'test-mac (3.13)' did not execute (cancelled)",
+    "job 'test-mac (3.11)' did not execute (cancelled)",
+    "job 'package-wheel (macos-latest, arm64)' did not execute (cancelled)"
+  ],
+  "policy_version": "2026-11-18.1-proposed",
+  "schema_version": 1,
+  "summary": ".github/workflows/publish.yml run 49362842051 attempt 1: not_executed"
+}
