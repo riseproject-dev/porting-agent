@@ -1,12 +1,12 @@
 #!/bin/sh
 # SPDX-FileCopyrightText: 2026 The RISE Project
 # SPDX-License-Identifier: MIT
-# Compile with pinned gh-aw v1.2.2, then apply the reviewed text-only lock normalization.
+# Compile with pinned gh-aw v1.4.12, then apply the reviewed text-only lock normalization.
 set -eu
-aw=${1:?path to gh-aw v1.2.2}
+aw=${1:?path to gh-aw v1.4.12}
 shift
 [ "$#" -gt 0 ] || { echo "at least one workflow is required" >&2; exit 1; }
-"$aw" version | grep -q 'v1.2.2' || { echo "expected gh-aw v1.2.2" >&2; exit 1; }
+"$aw" version | grep -q 'v1.4.12' || { echo "expected gh-aw v1.4.12" >&2; exit 1; }
 locks=""
 for workflow in "$@"; do
     case "$workflow" in

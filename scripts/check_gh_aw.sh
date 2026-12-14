@@ -1,10 +1,10 @@
 #!/bin/sh
 # SPDX-FileCopyrightText: 2026 The RISE Project
 # SPDX-License-Identifier: MIT
-# Check generated locks with the pinned gh-aw v1.2.2 CLI.
+# Check generated locks with the pinned gh-aw v1.4.12 CLI.
 set -eu
-aw=${1:?path to the gh-aw v1.2.2 binary}
-"$aw" version | grep -q 'v1.2.2' || { echo "expected gh-aw v1.2.2" >&2; exit 1; }
+aw=${1:?path to the gh-aw v1.4.12 binary}
+"$aw" version | grep -q 'v1.4.12' || { echo "expected gh-aw v1.4.12" >&2; exit 1; }
 root=$(git rev-parse --show-toplevel)
 cd "$root"
 tmp=$(mktemp -d)
@@ -29,10 +29,10 @@ if [ -n "$workflows" ]; then
     scripts/compile_gh_aw.sh "$aw" $workflows >/dev/null
     for workflow in $workflows; do
         cmp -s "$tmp/$workflow.lock.yml.committed" ".github/workflows/$workflow.lock.yml" || {
-            echo "$workflow.lock.yml is stale; recompile with gh-aw v1.2.2" >&2
+            echo "$workflow.lock.yml is stale; recompile with gh-aw v1.4.12" >&2
             exit 1
         }
     done
 fi
 
-echo "gh-aw v1.2.2 checks passed"
+echo "gh-aw v1.4.12 checks passed"

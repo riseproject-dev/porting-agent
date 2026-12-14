@@ -1194,18 +1194,21 @@ class TestWorkerRunBound(unittest.TestCase):
         [step] = [s for s in jobs["agent"]["steps"] if s.get("id") == "agentic_execution"]
         self.assertEqual(step["name"], "Execute Pi CLI")
         agent = int(step["timeout-minutes"])
-        self.assertEqual((agent, job), (330, 350))
+        # AWF stops the agent at 330 minutes; gh-aw pads the step by 2 so
+        # that AWF's bound fires first.
+        self.assertIn('agentTimeout\\":330}', (WORKFLOWS / "worker.lock.yml").read_text())
+        self.assertEqual((agent, job), (332, 350))
         # Setup before the agent and the uploads after it take a few minutes.
         self.assertGreaterEqual(job - agent, 15)
         self.assertLessEqual(job, 360 - 10)
         text = (WORKFLOWS / "worker.md").read_text()
         finish = int(re.search(r"finish by (\d+) minutes", text).group(1))
         stopped = int(re.search(r"stopped (\d+) minutes after you start", text).group(1))
-        self.assertEqual(stopped, agent)
-        self.assertLessEqual(finish, agent - 30)
+        self.assertEqual(stopped, agent - 2)
+        self.assertLessEqual(finish, agent - 2 - 30)
 
     def test_the_mcp_gateway_session_default_outlasts_the_agent_job(self):
-        # gh-aw v1.2.2 renders `engine.mcp.session-timeout` as a
+        # gh-aw renders `engine.mcp.session-timeout` as a
         # `sessionTimeout` key that the gateway's schema rejects (see
         # test_every_lock_renders_only_gateway_config_keys_the_schema_allows),
         # so the worker states none and relies on the gateway's default

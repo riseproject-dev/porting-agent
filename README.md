@@ -27,7 +27,7 @@ uv run python scripts/audit_repository_settings.py --snapshot tests/fixtures/rep
 scripts/check_gh_aw.sh /path/to/pinned-gh-aw
 ```
 
-The final command checks that the planner and worker locks are current for the pinned gh-aw v1.2.2.
+The final command checks that the planner and worker locks are current for the pinned gh-aw v1.4.12.
 
 Local and read-only entry points are owned by their root modules:
 

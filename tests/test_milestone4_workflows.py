@@ -36,7 +36,7 @@ def manifest(name: str) -> dict:
 
 
 class TestAgentWorkflowContracts(unittest.TestCase):
-    def test_authored_sources_have_one_generated_v122_lock_each(self):
+    def test_authored_sources_have_one_generated_lock_each(self):
         for name in ("worker", "planner"):
             self.assertTrue((WORKFLOWS / f"{name}.md").is_file())
             self.assertTrue((WORKFLOWS / f"{name}.lock.yml").is_file())
@@ -47,7 +47,6 @@ class TestAgentWorkflowContracts(unittest.TestCase):
                 if action["repo"] == "github/gh-aw-actions/setup"
             ]
             self.assertEqual(len(setup), 1)
-            self.assertEqual(setup[0]["version"], "v1.2.2")
 
     def test_the_runs_in_flight_are_capped_by_the_policy(self):
         """The controller counts the planner and worker runs in flight against

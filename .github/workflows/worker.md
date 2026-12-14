@@ -34,7 +34,7 @@ permissions:
   id-token: write
 engine:
   id: pi
-  version: "1.7.0"
+  version: "1.9.1"
   # The managed Gemini proxy forwards to Vertex AI: Pi sends `/models/...`
   # paths, which the proxy appends to this publisher path. Vertex accepts the
   # `cloud-platform` token the proxy mints; the Gemini API does not.
@@ -173,7 +173,7 @@ pre-agent-steps:
       JSON
   # Pi's grep and find tools, which the reviewers use, run rg and fd, which it
   # looks for in $PI_CODING_AGENT_DIR/bin and then on PATH under the names rg,
-  # and fd or fdfind (Pi 1.7.0, dist/utils/tools-manager.js); with PI_OFFLINE,
+  # and fd or fdfind (Pi 1.9.1, dist/utils/tools-manager.js); with PI_OFFLINE,
   # which gh-aw sets, it never downloads them. They are the upstream static
   # release binaries, each archive checked against a pinned SHA-256, so the step
   # does not depend on the runner image's package archive or on its release.

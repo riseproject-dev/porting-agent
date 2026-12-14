@@ -73,7 +73,7 @@ To rename a workflow:
 
 ## Generated locks
 
-The planner and worker locks are exact normalized gh-aw v1.2.2 output. Authored Markdown workflows and their generated locks move together.
+The planner and worker locks are exact normalized gh-aw v1.4.12 output. Authored Markdown workflows and their generated locks move together.
 
 | Script | Purpose |
 |:-------|:--------|

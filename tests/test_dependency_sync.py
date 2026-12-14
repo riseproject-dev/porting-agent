@@ -3,6 +3,7 @@
 """Dependency proposals cannot leave authored workflow pins unchanged."""
 
 import json
+import re
 import shutil
 import tempfile
 import unittest
@@ -22,8 +23,11 @@ class TestDependencySynchronization(unittest.TestCase):
         shutil.copy(ROOT / "scripts/install_gh_aw.sh", self.root / "scripts/install_gh_aw.sh")
         workflows = self.root / ".github/workflows"
         workflows.mkdir(parents=True)
+        pi = json.loads((ROOT / "scripts/dependencies/package.json").read_text())[
+            "dependencies"
+        ]["@earendil-works/pi-coding-agent"]
         for name in ("planner", "worker"):
-            source = 'engine:\n  id: pi\n  version: "1.7.0"\n'
+            source = f'engine:\n  id: pi\n  version: "{pi}"\n'
             source += (
                 "  extensions:\n    - npm:pi-subagents@0.90.0\n"
                 'mcp-servers:\n  pi-web-access:\n    args: ["-y", "pi-web-access@0.48.0"]\n'
@@ -59,6 +63,8 @@ class TestDependencySynchronization(unittest.TestCase):
             sync.synchronize(self.root)
         self.update("pi-web-access", "0.49.0")
         module = self.root / "scripts/dependencies/go.mod"
-        module.write_text(module.read_text().replace("v1.2.2", "v1.3.0"))
+        module.write_text(
+            re.sub(r"(github\.com/github/gh-aw )v\S+", r"\1v99.0.0", module.read_text())
+        )
         errors = sync.synchronize(self.root, write=True)
         self.assertTrue(any("reviewed installer hashes" in error for error in errors))
