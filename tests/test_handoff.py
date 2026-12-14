@@ -2329,7 +2329,7 @@ class TestPackage(unittest.TestCase):
         # Another tree whose only difference the build of `riscv64` found to
         # be workflows its debug commits add: CI of the candidate head.
         dispatch = {"head_sha": CLEAN, "reason": "not_needed: the clean head has the tree of "
-                    "the candidate head without the workflows its debug commits add: x"}
+                    "the candidate head without the workflow changes of its debug commits: x"}
         self.assertEqual(handoff.ci_head(dict(record, clean_head_ci_dispatch=dispatch), other),
                          HEAD)
         # Recorded for another clean head, or as not dispatchable: the clean head.
@@ -2338,7 +2338,7 @@ class TestPackage(unittest.TestCase):
         self.assertEqual(handoff.ci_head(dict(record, clean_head_ci_dispatch=dict(
             dispatch, reason="unsupported: x")), other), CLEAN)
 
-    def test_debug_commits_that_only_add_workflows_leave_the_tree_under_test(self):
+    def test_debug_commits_that_only_add_or_change_workflows_leave_the_tree_under_test(self):
         with tempfile.TemporaryDirectory() as tmp:
             work = Path(tmp)
 
@@ -2361,9 +2361,11 @@ class TestPackage(unittest.TestCase):
             added = commit({".github/workflows/riscv64.yml": "on: pull_request\n"}, "{debug} ci")
             self.assertEqual(handoff.debug_workflows_only(work, clean=clean, candidate=added),
                              [".github/workflows/riscv64.yml"])
-            # A changed workflow, a changed file elsewhere, or the same tree is not it.
+            # A changed workflow is it too: the code under test is unchanged.
             changed = commit({".github/workflows/ci.yml": "on: [push, pull_request]\n"}, "{debug}")
-            self.assertEqual(handoff.debug_workflows_only(work, clean=clean, candidate=changed), [])
+            self.assertEqual(handoff.debug_workflows_only(work, clean=clean, candidate=changed),
+                             [".github/workflows/ci.yml", ".github/workflows/riscv64.yml"])
+            # A changed file elsewhere, or the same tree, is not it.
             code = commit({"src.py": "2\n"}, "{debug} code")
             self.assertEqual(handoff.debug_workflows_only(work, clean=added, candidate=code), [])
             self.assertEqual(handoff.debug_workflows_only(work, clean=clean, candidate=clean), [])

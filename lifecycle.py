@@ -913,7 +913,7 @@ CLEAN_HEAD_CI_MISSING = ("CI on the clean head is not complete, and either no ru
                          f"{CLEAN_HEAD_CI_WAIT_HOURS} hours have passed since the wait began")
 CLEAN_HEAD_MOVED = "the upstream branch of the fork does not resolve to the clean head"
 CLEAN_HEAD_CI_PASSED = ("every required CI job executed and passed on the clean head, or on the candidate head when the clean head has its "
-                        "tree or its tree without the workflows the debug commits add")
+                        "tree or its tree without the workflow changes of the debug commits")
 # The automatic part of a submission is one state, `handoff.preparing`. The
 # record holds which of its steps are done: the accepted rewrite
 # (`submission_rewrite_id`), the clean head read back on the upstream branch
@@ -1693,7 +1693,7 @@ LIFECYCLE: dict[str, State] = {
                 _O, None, (CLEAN_HEAD_TESTS_DUE, CLEAN_HEAD_CI_PASSED), _E(sets=("last_ci_evidence_id", "clean_head_ci_evidence_id")),
                 description="Step 3. CI is a function of the tree: when the reviewed series has the tree of the candidate head (the approved "
                             "series had no debug commit), the CI evidence of the candidate head is CI on the clean head, and so it is when the clean head "
-                            "differs from the candidate head only by workflow files its debug commits add (recorded by the build of the "
+                            "differs from the candidate head only by workflow files its debug commits add or change (recorded by the build of the "
                             "upstream branch as `not_needed`). The recorded evidence makes the package due."),
             ("rerun_interrupted_ci", SELF): Transition(
                 _RERUN_INTERRUPTED_CI.trigger, _RERUN_INTERRUPTED_CI.command, (CLEAN_HEAD_TESTS_DUE, *_RERUN_INTERRUPTED_CI.guard),
