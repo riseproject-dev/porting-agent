@@ -1,6 +1,6 @@
 {
   "active_task": null,
-  "activity": "preparing",
+  "activity": "waiting_upstream_pr",
   "admission_class": "configuration_integration",
   "admission_override": null,
   "budget": {
@@ -61,9 +61,10 @@
     "revision": 18
   },
   "handoff_request": {
-    "command_id": "observation-ci-1481983731-47190064560-2",
-    "head": "39944a1c962baa1ddcced1c0a2c90fe784508a06",
-    "revision": 18
+    "command_id": "package-comment-7685013457",
+    "comment_url": "https://github.com/riseproject-dev/porting-agent/issues/28#issuecomment-7685013457",
+    "head": "802ec79ca43c22e413b68b6bf6a9aea27f5f6970",
+    "revision": 25
   },
   "last_ci_evidence_id": "ci-1481983731-47190064560-2",
   "merge": null,
@@ -79,7 +80,13 @@
   "paused_by": null,
   "paused_reason": null,
   "pending_feedback_evidence_ids": [],
-  "pending_human_action": null,
+  "pending_human_action": {
+    "counter": null,
+    "escalated_at": null,
+    "kind": "open_upstream_pr",
+    "reminded_at": null,
+    "requested_at": "2026-12-14T01:54:53.201179+00:00"
+  },
   "phase": "handoff",
   "plan_evidence_id": "plan-manicmaniac--arc4--28-r16",
   "prerequisite_ids": [],
@@ -118,7 +125,7 @@
     "number": 28,
     "url": "https://github.com/riseproject-dev/porting-agent/issues/28"
   },
-  "updated_at": "2026-12-14T01:53:07.843838+00:00",
+  "updated_at": "2026-12-14T01:54:53.201179+00:00",
   "upstream": {
     "base_ref": "master",
     "base_sha": "b4bd4940a0d68df0941f31ddac69cd711f5ae5b6",
