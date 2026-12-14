@@ -189,8 +189,10 @@ class TestPlannerSecurityAndContinuation(unittest.TestCase):
         )
         self.assertIn("python -m plan_gate", gate["run"])
         record = planner["jobs"]["record"]
-        self.assertEqual(record["if"], "needs.safe_outputs.result == 'success' && "
-                                       "needs.safe_outputs.outputs.upload_artifact_count == '1'")
+        # A Result the safe outputs staged is recorded even when the agent
+        # job failed after the session ended.
+        self.assertEqual(record["if"], "${{ !cancelled() && needs.safe_outputs.result == 'success' && "
+                                       "needs.safe_outputs.outputs.upload_artifact_count == '1' }}")
         record_text = str(record)
         self.assertIn("python -m run_result", record_text)
         self.assertIn("python -m artifact", record_text)

@@ -263,8 +263,10 @@ jobs:
     # proposal artifact the safe outputs of this run uploaded, downloads
     # exactly that artifact and hands the plan to the controller as a
     # porting-publication artifact.
+    # It runs whenever the safe outputs staged one Result, even when the
+    # agent job failed after the session ended: what the Result is decides.
     needs: [safe_outputs]
-    if: needs.safe_outputs.result == 'success' && needs.safe_outputs.outputs.upload_artifact_count == '1'
+    if: ${{ !cancelled() && needs.safe_outputs.result == 'success' && needs.safe_outputs.outputs.upload_artifact_count == '1' }}
     runs-on: ubuntu-latest
     timeout-minutes: 15
     permissions:
@@ -322,7 +324,8 @@ jobs:
     # (stable plan marker, App-authored only).
     # The exact-Result marker makes retries idempotent.
     needs: [safe_outputs, record]
-    if: needs.safe_outputs.result == 'success' && needs.safe_outputs.outputs.upload_artifact_count == '1'
+    # `record` runs only on one staged Result, so its success implies it.
+    if: ${{ !cancelled() && needs.record.result == 'success' }}
     runs-on: ubuntu-latest
     timeout-minutes: 10
     permissions:

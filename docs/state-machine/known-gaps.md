@@ -72,13 +72,6 @@ The [Lifecycle Table]({{ '/state-machine/table/' | relative_url }}) is the sourc
 - **Table:** development tasks still require riscv64 reproduction evidence; enabling stock AWF does not satisfy that contract. The gate remains unchanged.
 - **Required:** provide a supported build execution path before relying on sandboxed workers for reproduced patches.
 
-## An answered Gemini session can end with exit code 1
-
-- **Where:** the agent step of `planner.md` and `worker.md`, and gh-aw's Pi provider extension (`pi_provider.cjs` of the pinned gh-aw).
-- **Today:** that extension sets exit code 1 when it counted no successful provider response, and it counts them from an event the Google transport of Pi never fires. A session the model answered in full, with its Result staged, can then fail its agent job, so `push` is skipped and the task ends without a usable Result.
-- **Table:** a run that delivered its Result is folded by its Result, not as a task without one (`allocate_task_retry`).
-- **Required:** a gh-aw release whose provider extension counts Google responses, or a workaround that keeps the exit code of an answered session.
-
 ## Workflow commands in the agent step's output are not suspended
 
 - **Where:** `worker.md` ("Suspend workflow commands around untrusted agent output" and its post-step); the "Execute Pi CLI" step of every agent job.

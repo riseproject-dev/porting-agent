@@ -109,8 +109,7 @@ class TestWorkflowContracts(unittest.TestCase):
         planner = source("planner")
         notify = planner["jobs"]["notify"]
         self.assertEqual(set(notify["needs"]), {"safe_outputs", "record"})
-        self.assertEqual(notify["if"], "needs.safe_outputs.result == 'success' && "
-                                       "needs.safe_outputs.outputs.upload_artifact_count == '1'")
+        self.assertEqual(notify["if"], "${{ !cancelled() && needs.record.result == 'success' }}")
         self.assertIn("porting-publication", str(notify))
         self.assertIn("plan_comment", str(notify))
         self.assertIn("exact-Result marker makes retries idempotent",
@@ -853,6 +852,23 @@ class TestAgentToolPolicy(unittest.TestCase):
         self.assertEqual(excluded_tools(["-xt", "edit", "--exclude-tools", "bash, edit,write"]),
                          {"bash", "edit", "write"})
         self.assertEqual(excluded_tools(["--print"]), set())
+
+
+class TestResultJobsAfterAFailedAgent(unittest.TestCase):
+    """The jobs that hand a staged Result to the controller run even when the
+    agent job failed after its session ended, and their compiled condition
+    is one whole expression: text outside `${{ }}` (such as the newline of a
+    folded scalar) would make it a non-empty string, always true."""
+
+    def test_conditions(self):
+        for name, jobs in (("planner", ("record", "notify")), ("worker", ("push",))):
+            lock = workflow(f"{name}.lock.yml")
+            for job in jobs:
+                with self.subTest(workflow=name, job=job):
+                    condition = lock["jobs"][job]["if"]
+                    self.assertTrue(condition.startswith("${{ !cancelled() && "), condition)
+                    self.assertTrue(condition.endswith(" }}"), repr(condition))
+                    self.assertEqual(condition.count("${{"), 1)
 
 
 class TestPiExtensions(unittest.TestCase):

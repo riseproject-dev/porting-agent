@@ -207,6 +207,9 @@ class TestWorkerContract(unittest.TestCase):
         # The push runs in its own job, on a fresh runner, after the agent job
         # ended: the token is minted there, never where the agent runs.
         self.assertEqual(push["needs"], ["safe_outputs"])
+        # A failed agent job does not skip it: the staged Result decides.
+        self.assertEqual(push["if"], "${{ !cancelled() && needs.safe_outputs.result == 'success' && "
+                                     "needs.safe_outputs.outputs.upload_artifact_count == '1' }}")
         token = next(step for step in push["steps"] if step.get("id") == "push-token")
         self.assertEqual(token["with"]["repositories"], "${{ steps.result.outputs.fork_name }}")
         self.assertNotIn("command", worker["engine"])

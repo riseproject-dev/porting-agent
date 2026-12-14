@@ -345,8 +345,11 @@ jobs:
     # Result of this run is verified, with a token minted for that one fork.
     # The checks that remain run on the pushed commits; a failure returns the
     # contribution to repair from the pushed head, it never blocks the push.
+    # It runs whenever the safe outputs staged one Result, even when the
+    # agent job failed after the session ended (an answered Gemini session
+    # can end with exit code 1): what the Result is decides, not that code.
     needs: [safe_outputs]
-    if: needs.safe_outputs.result == 'success' && needs.safe_outputs.outputs.upload_artifact_count == '1'
+    if: ${{ !cancelled() && needs.safe_outputs.result == 'success' && needs.safe_outputs.outputs.upload_artifact_count == '1' }}
     runs-on: ubuntu-latest
     timeout-minutes: 15
     permissions:
