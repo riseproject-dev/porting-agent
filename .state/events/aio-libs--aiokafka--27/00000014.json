@@ -1,0 +1,40 @@
+{
+  "at": "2026-12-14T15:02:55.253583+00:00",
+  "cause": {
+    "id": "run-completed",
+    "type": "tick"
+  },
+  "contribution_id": "aio-libs--aiokafka/27",
+  "details": {
+    "from_state": "development.agent_running",
+    "pipeline_failure": {
+      "free_count": null,
+      "job": "agent",
+      "release": "manual",
+      "run_id": "49314075439",
+      "step": "Execute Pi CLI: the model provider answered no request",
+      "version": "ab806717ad0a4da146303fa41d9c11010fd454f60981e13871c2c7f110a5fd06"
+    },
+    "result": "missing",
+    "run_conclusion": "failure",
+    "run_state": "completed",
+    "to_state": "development.agent_running",
+    "verb": "reallocate_after_pipeline_failure",
+    "work": "aio-libs--aiokafka/27@g0.r3:development_patch",
+    "worker_run": "49314075439"
+  },
+  "from": {
+    "revision": 3
+  },
+  "kind": "reallocate_after_pipeline_failure",
+  "revision_bumped": true,
+  "run": {
+    "attempt": 1,
+    "id": 49316334207
+  },
+  "schema_version": 1,
+  "sequence": 14,
+  "to": {
+    "revision": 4
+  }
+}
