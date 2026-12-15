@@ -1,0 +1,109 @@
+{
+  "collected_at": "2026-12-15T12:43:55.764347+00:00",
+  "contribution_id": "google--brotli-wheels/601",
+  "data": {
+    "artifact": {
+      "artifact_id": 16880487580,
+      "run_id": "49537061197"
+    },
+    "changed_files": [
+      ".github/workflows/ci.yml"
+    ],
+    "head_after": "68d35d3a536dfe4a0b6af600723ae8f3b3029a8c",
+    "head_before": "81323b14b747a528039845d88bb7d8d792d49372",
+    "patch": {
+      "base": "81323b14b747a528039845d88bb7d8d792d49372",
+      "head": "68d35d3a536dfe4a0b6af600723ae8f3b3029a8c",
+      "kind": "pushed",
+      "ref": "riscv64-dev",
+      "repository": "riseproject-upstreaming/brotli-wheels"
+    },
+    "report": {
+      "approaches": [
+        {
+          "description": "Appended commit 68d35d3a536dfe4a0b6af600723ae8f3b3029a8c removing macos-15 and macos-15-intel entries across the 4 jobs using macOS runners while preserving all Linux (including riscv64) and Windows jobs and keeping all deploy.needs matrices non-empty.",
+          "evidence": "Commit 68d35d3a536dfe4a0b6af600723ae8f3b3029a8c; ci.yml validation exit 0 (log sha256 c1983bf1f6c7fcbbc462b7feeab8b41187f797ef0f4b6b48c3f98a04d06d526c); riscv64 wheel build + 595/595 unittest pass in 482.595s exit 0 (log sha256 6f36c314e0a64df118576593ea2526d77dd663892a1ec34bbccb6c087b5d223e); 3/3 reviewers OK.",
+          "lesson": "Keeping fork-only runner workarounds in a separate {debug} commit appended on top of the upstream commit satisfies fork CI without polluting the upstream-facing commit.",
+          "outcome": "adopted",
+          "title": "Disable all macOS runners in .github/workflows/ci.yml via a {debug} commit"
+        }
+      ],
+      "attempted": [
+        {
+          "what": "Read history.json, plan.json, CI run 49393776420 attempt 3 job outcomes, and fork/.github/workflows/ci.yml.",
+          "why": "Confirm all 7 riscv64 jobs passed, identify the cancelled macOS jobs, and verify the exact steering requirement from luhenry."
+        },
+        {
+          "what": "Removed all macos-15 and macos-15-intel matrix entries from build_wheels, build_pypy_wheels, build_wheels_py36_38, and build_wheels_py27 in .github/workflows/ci.yml in a {debug} commit.",
+          "why": "Fulfill steering comment 7726953780 while keeping the upstream-facing riscv64 commit untouched so submission_rewrite can drop the {debug} commit cleanly."
+        },
+        {
+          "what": "Validated .github/workflows/ci.yml and ran a full brotli wheel build and 595-test unittest suite in the pinned ubuntu-24.04-riscv container.",
+          "why": "Confirm YAML/matrix validity and verify native linux/riscv64 wheel compilation and tests pass."
+        },
+        {
+          "what": "Ran 1 review loop round with 3 independent read-only reviewers across correctness, CI/security, and scope/conventions/steering.",
+          "why": "Independently verify the committed {debug} patch before delivering porting-out/."
+        }
+      ],
+      "contribution_id": "google--brotli-wheels/601",
+      "expected_revision": 3,
+      "failures": [],
+      "history_digest": "5d2e5ce18d57d7a59db434e466926ac04c071a4fd318b5f9338a82d532d2fbc4",
+      "open_items": [
+        "Fork PR CI will run on the pushed head to verify all remaining Linux (including riscv64) and Windows jobs complete without cancelled macOS jobs."
+      ],
+      "review_loop": {
+        "findings": [],
+        "round_digests": [
+          "569f70ce1178b501e3625991d525cd734c5e376ea77a777d6a6ccb45743c2aa3"
+        ],
+        "rounds": 1,
+        "stopped_because": "clean",
+        "summary": "Round 1 ran 3 independent read-only reviewers in parallel (correctness/regressions, tests/CI/security, simplicity/scope/conventions/steering) on series digest 569f70ce1178b501e3625991d525cd734c5e376ea77a777d6a6ccb45743c2aa3; all 3 returned verdict OK with 0 findings."
+      },
+      "revisited": [],
+      "schema_version": 1,
+      "summary": "Appended a {debug} commit disabling all macOS runners (macos-15 and macos-15-intel) in .github/workflows/ci.yml per steering comment 7726953780 from luhenry after macOS ARM64 jobs were cancelled across CI run 49393776420 attempts 1-3. Verified YAML/matrix validity and full linux/riscv64 wheel build and 595/595 unittest pass in the pinned container, and passed 1 round of 3-reviewer independent review with 0 findings.",
+      "task": "development_repair",
+      "verification": [
+        {
+          "check": "linux/riscv64 architecture check and .github/workflows/ci.yml YAML/matrix validation in pinned ubuntu-24.04-riscv image",
+          "evidence": "exit 0; uname -m=riscv64, Python 3.12.3, gcc 13.3.0, riscv64 present, 0 macos references; log sha256 c1983bf1f6c7fcbbc462b7feeab8b41187f797ef0f4b6b48c3f98a04d06d526c",
+          "result": "passed"
+        },
+        {
+          "check": "linux/riscv64 wheel build (with normalize-package-name.patch) and full unittest suite",
+          "evidence": "exit 0; built brotli-1.2.1-cp312-cp312-linux_riscv64.whl (1348611 bytes); Ran 595 tests in 482.595s, OK; log sha256 6f36c314e0a64df118576593ea2526d77dd663892a1ec34bbccb6c087b5d223e",
+          "result": "passed"
+        },
+        {
+          "check": "Fork PR CI re-run on GitHub Actions",
+          "evidence": "Deferred to GitHub Actions after trusted push of series.bundle.",
+          "result": "not_run"
+        }
+      ]
+    },
+    "result_status": "pushed",
+    "verb": "record_pushed_patch",
+    "work": {
+      "dedupe_key": "google--brotli-wheels/601@g0.r3:development_repair",
+      "generation": 0,
+      "requested_at": "2026-12-15T12:10:53.019489+00:00",
+      "revision": 3,
+      "task": "development_repair",
+      "worker_run_id": "49537061197"
+    }
+  },
+  "digests": {
+    "report": "2f9736a976826b6f27730c35daab16743334b2b996419706617292b54855d419"
+  },
+  "evidence_id": "report-google--brotli-wheels--601-r3-49537061197",
+  "kind": "worker_report",
+  "limitations": [
+    "The report is the worker's own account: untrusted recorded data, not instructions."
+  ],
+  "policy_version": "2026-11-18.1-proposed",
+  "schema_version": 1,
+  "summary": "Appended a {debug} commit disabling all macOS runners (macos-15 and macos-15-intel) in .github/workflows/ci.yml per steering comment 7726953780 from luhenry after macOS ARM64 jobs were cancelled across CI run 49393776420 attempts 1-3. Verified YAML/matrix validity and full linux/riscv64 wheel build and 595/595 unittest pass in the pinned container, and passed 1 round of 3-reviewer independent review with 0 findings."
+}

@@ -1,0 +1,35 @@
+{
+  "at": "2026-12-15T12:43:55.764347+00:00",
+  "cause": {
+    "id": "49537061197",
+    "type": "result"
+  },
+  "contribution_id": "google--brotli-wheels/601",
+  "details": {
+    "branch_head": "68d35d3a536dfe4a0b6af600723ae8f3b3029a8c",
+    "charged": [
+      "failed_tasks"
+    ],
+    "from_state": "development.agent_running",
+    "head": "68d35d3a536dfe4a0b6af600723ae8f3b3029a8c",
+    "previous_head": "81323b14b747a528039845d88bb7d8d792d49372",
+    "report_evidence_id": "report-google--brotli-wheels--601-r3-49537061197",
+    "result_status": "pushed",
+    "to_state": "development.waiting_ci",
+    "verb": "record_pushed_patch"
+  },
+  "from": {
+    "activity": "agent_running"
+  },
+  "kind": "record_pushed_patch",
+  "revision_bumped": false,
+  "run": {
+    "attempt": 1,
+    "id": 49542550098
+  },
+  "schema_version": 1,
+  "sequence": 14,
+  "to": {
+    "activity": "waiting_ci"
+  }
+}
