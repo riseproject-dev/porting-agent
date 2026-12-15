@@ -1,0 +1,129 @@
+{
+  "collected_at": "2026-12-15T20:56:35.615548+00:00",
+  "contribution_id": "python-lz4--python-lz4/13",
+  "data": {
+    "artifact": {
+      "artifact_id": 16928911978,
+      "run_id": "49620329227"
+    },
+    "changed_files": [
+      ".github/workflows/build_dist.yml"
+    ],
+    "head_after": "a349d957f0d64b9ba4c8c297770f235f3364bc73",
+    "head_before": "029f36597b8d182484f3c38c6be6a71ad07ddc96",
+    "patch": {
+      "base": "029f36597b8d182484f3c38c6be6a71ad07ddc96",
+      "head": "a349d957f0d64b9ba4c8c297770f235f3364bc73",
+      "kind": "pushed",
+      "ref": "riscv64-dev",
+      "repository": "riseproject-upstreaming/python-lz4"
+    },
+    "report": {
+      "approaches": [
+        {
+          "description": "Initially added `riscv64` to `CIBW_ARCHS_LINUX` plus `CIBW_TEST_ENVIRONMENT_LINUX: \"PIP_EXTRA_INDEX_URL=https://pypi.riseproject.dev/simple PIP_PREFER_BINARY=true\"` so `tox` could fetch pre-built `psutil` wheels on `riscv64`.",
+          "evidence": "Round 1 series digest `f2d577a5be7673f3e9423064b53ace4dc5759c2030aa5858aacdc4813250b298` blocked by all 3 reviewers (2 P0, 1 P1): tracking issue #13 and plan require pure public PyPI for this Level-0 package, `psutil==7.2.2` compiles cleanly from sdist in Docker, and `CIBW_TEST_ENVIRONMENT_LINUX` affects `x86_64`/`i686` and downgrades `psutil` on `cp39`/`cp310`.",
+          "lesson": "Do not inject `pypi.riseproject.dev` into an upstream release workflow when the tracking issue and plan establish pure public PyPI builds cleanly.",
+          "outcome": "abandoned",
+          "title": "Add `riscv64` to `CIBW_ARCHS_LINUX` with `CIBW_TEST_ENVIRONMENT_LINUX` pointing to RISE index"
+        },
+        {
+          "description": "Removed `CIBW_TEST_ENVIRONMENT_LINUX` and kept only `CIBW_ARCHS_LINUX: \"x86_64 i686 riscv64\"` and the updated `# Needed to build riscv64 wheels` comment in `.github/workflows/build_dist.yml`.",
+          "evidence": "Commit `a349d957f0d64b9ba4c8c297770f235f3364bc73`, series digest `84fd1b827a53f1750b7510f15391d8bdecb35e928f4cb31b280af1139aa237f1`; YAML valid (exit 0); Docker `linux/riscv64` build + 2,987 tests passed (exit 0, log `bad39a9ffa...`); all 3 Round 2 reviewers returned OK.",
+          "lesson": "Minimal workflow change matching the verified plan avoids unnecessary supply-chain coupling and passes review cleanly.",
+          "outcome": "adopted",
+          "title": "Minimal 2-line change adding `riscv64` to `CIBW_ARCHS_LINUX` using pure public PyPI"
+        }
+      ],
+      "attempted": [
+        {
+          "what": "Audited upstream history, PRs, PyPI/RISE dependencies, and reproduced `linux/riscv64` wheel build and tests in Docker.",
+          "why": "Verify native build/test readiness and confirm upstream CI topology and conventions before editing `.github/workflows/build_dist.yml`."
+        },
+        {
+          "what": "Updated `.github/workflows/build_dist.yml` to add `riscv64` to `CIBW_ARCHS_LINUX` and update the QEMU step comment, then ran 2 review-loop rounds.",
+          "why": "Enable official `manylinux_2_39_riscv64` wheel builds, tests, and PyPI publication through the existing `wheels` job and `upload_pypi` wiring."
+        }
+      ],
+      "contribution_id": "python-lz4--python-lz4/13",
+      "expected_revision": 1,
+      "failures": [
+        {
+          "evidence": "Logs `02-build-and-test.log` (reached 51% with 0 failures) and `03-full-build-test.log` (reached 46% with 0 failures); `coverage` instrumentation under QEMU slows execution ~15x on 512 KiB LZ4 HC level 12 tests in `test_frame_1.py`.",
+          "what": "Full 19,804-item `pytest --cov=lz4/block --cov=lz4/frame` run exceeded local QEMU Docker timeouts (1200s and 2400s)."
+        }
+      ],
+      "history_digest": "c79ad69902bccb9b41d092d8c8ede3b227ca89c8b12f54f6d07062b2022b8030",
+      "open_items": [
+        "Monitor fork GitHub Actions `build_dist.yml` across `cp39-*` through `cp314t-*` for QEMU wall-time under `PYTEST_ADDOPTS=--parallel-threads=4` and any `#337`/`#338` `tox`/`virtualenv` pin interaction."
+      ],
+      "review_loop": {
+        "findings": [
+          {
+            "closed_in_round": 2,
+            "detail": "Adding `CIBW_TEST_ENVIRONMENT_LINUX: \"PIP_EXTRA_INDEX_URL=https://pypi.riseproject.dev/simple PIP_PREFER_BINARY=true\"` contradicted tracking issue #13 and the verified plan (pure public PyPI Level-0 candidate), applied across `x86_64`/`i686`/`riscv64`, and caused `cp39`/`cp310` to prefer older `psutil` wheels over PyPI `7.2.2` sdist.",
+            "resolution": "Removed `CIBW_TEST_ENVIRONMENT_LINUX` and its comment from `.github/workflows/build_dist.yml` and amended the commit message via worker fix pass (`a349d957f0d64b9ba4c8c297770f235f3364bc73`); all 3 Round 2 reviewers confirmed resolved with verdict OK.",
+            "round": 1,
+            "severity": "P0",
+            "status": "fixed",
+            "title": "Unnecessary third-party RISE index in `CIBW_TEST_ENVIRONMENT_LINUX`"
+          }
+        ],
+        "round_digests": [
+          "f2d577a5be7673f3e9423064b53ace4dc5759c2030aa5858aacdc4813250b298",
+          "84fd1b827a53f1750b7510f15391d8bdecb35e928f4cb31b280af1139aa237f1"
+        ],
+        "rounds": 2,
+        "stopped_because": "clean",
+        "summary": "2 rounds with 3 fresh reviewers per round (correctness/regressions, tests/CI coverage, simplicity/scope/security). Round 1 raised 1 P0 finding on unnecessary `CIBW_TEST_ENVIRONMENT_LINUX` (`pypi.riseproject.dev`); fixed via worker pass and confirmed resolved in Round 2 with 0 open findings (all 3 verdicts OK)."
+      },
+      "revisited": [],
+      "schema_version": 1,
+      "summary": "Added `riscv64` to `CIBW_ARCHS_LINUX` and updated the QEMU step comment in `.github/workflows/build_dist.yml` (commit `a349d957f0d64b9ba4c8c297770f235f3364bc73`), validated wheel build and tests in the `linux/riscv64` Docker image, and passed a 2-round review loop cleanly.",
+      "task": "development_patch",
+      "verification": [
+        {
+          "check": "Docker `linux/riscv64` environment check (`uname -m`, Python 3.12.3, GCC 13.3.0)",
+          "evidence": "Exit 0; log SHA-256 `be1dc7a8eeb360914b3b9734e92809ac6dde12374dfe58649c16b0f268d27772`.",
+          "result": "passed"
+        },
+        {
+          "check": "Docker `linux/riscv64` wheel build (`PYLZ4_USE_SYSTEM_LZ4=False`) + `psutil==7.2.2` sdist build + pytest (35 tests with `--cov` + 2,952 parametrized roundtrip tests)",
+          "evidence": "Exit 0; built `lz4-0.1.dev492+g029f36597-cp312-cp312-linux_riscv64.whl` and `psutil-7.2.2-cp36-abi3-linux_riscv64.whl`; log SHA-256 `bad39a9ffa976bdacc4eb09d721b2aa02962fab9a779ca321c2db5f41d8ed3ea`.",
+          "result": "passed"
+        },
+        {
+          "check": "YAML validation of `.github/workflows/build_dist.yml`",
+          "evidence": "`python3 -c 'import yaml; yaml.safe_load(open(\".github/workflows/build_dist.yml\"))'` exited 0.",
+          "result": "passed"
+        },
+        {
+          "check": "Full 19,804-item `pytest --cov` suite under local QEMU",
+          "evidence": "Partial runs reached 46%/51% (0 failures) before 40-min local container timeout; deferred to fork GitHub Actions CI.",
+          "result": "not_run"
+        }
+      ]
+    },
+    "result_status": "pushed",
+    "verb": "record_pushed_patch",
+    "work": {
+      "dedupe_key": "python-lz4--python-lz4/13@g0.r1:development_patch",
+      "generation": 0,
+      "requested_at": "2026-12-15T18:51:45.079163+00:00",
+      "revision": 1,
+      "task": "development_patch",
+      "worker_run_id": "49620329227"
+    }
+  },
+  "digests": {
+    "report": "8d5913f9d368143fdb716a974310eb865ebf28f045d8a0294c0b9cd5cb5defc2"
+  },
+  "evidence_id": "report-python-lz4--python-lz4--13-r1-49620329227",
+  "kind": "worker_report",
+  "limitations": [
+    "The report is the worker's own account: untrusted recorded data, not instructions."
+  ],
+  "policy_version": "2026-11-18.1-proposed",
+  "schema_version": 1,
+  "summary": "Added `riscv64` to `CIBW_ARCHS_LINUX` and updated the QEMU step comment in `.github/workflows/build_dist.yml` (commit `a349d957f0d64b9ba4c8c297770f235f3364bc73`), validated wheel build and tests in the `linux/riscv64` Docker image, and passed a 2-round review loop cleanly."
+}
