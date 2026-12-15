@@ -1,6 +1,7 @@
 # SPDX-FileCopyrightText: 2026 The RISE Project
 # SPDX-License-Identifier: MIT
 """Only an exact verified Result becomes an idempotent issue comment."""
+import re
 import unittest
 from unittest.mock import patch
 
@@ -173,6 +174,64 @@ class TestPlanComment(unittest.TestCase):
         value["ci"]["workflows"][0]["actions"][0]["sha"] = "v4"
         with self.assertRaises(schemas.SchemaError):
             schemas.validate("plan", value)
+
+    def test_no_text_is_cut_and_the_short_lines_are_shown_whole(self):
+        value = plan()
+        long = ("The proposal follows the precedent of the aarch64 row in the wheel workflow, "
+                "which the maintainers merged after a review of the CI cost and the test coverage. ") * 4
+        value["proposal"]["rationale"] = long.strip()
+        value["proposal"]["why"] = ["PyPI wheels are built in `o/r-wheels`, not here.",
+                                    "(2) Open PR o/r#1636 already adds the riscv64 runner."]
+        value["research"]["maintainer_reviews"]["highlights"] = [
+            "The maintainer expects signed CLAs, SHA-pinned actions, minimal diffs, and real test validation."]
+        value["research"]["maintainer_reviews"]["findings"] = long.strip()
+        value["dependency_graph"]["assessment"] = long.strip()
+        body = plan_comment.render(value, self.task(), self.result())
+        self.assertNotIn("\u2026", body)
+        direction = body.split("### Proposed direction")[1].split("###")[0]
+        # Each reason is its own bullet; an inline number is dropped.
+        self.assertIn("- **Why:**\n  - PyPI wheels are built in `o/r-wheels`, not here.\n"
+                      "  - Open PR o/r#1636 already adds the riscv64 runner.", direction)
+        reviews = body.split("### Maintainer reviews")[1].split("<details>")[0]
+        self.assertIn("- The maintainer expects signed CLAs, SHA-pinned actions, minimal diffs, "
+                      "and real test validation.\n", reviews)
+        # The whole texts are in the details.
+        self.assertIn(long.strip(), body.split("<summary>Full summary and proposal</summary>")[1])
+        self.assertIn(long.strip(), body.split("<summary>Research coverage")[1])
+        # A table cell is a whole first sentence.
+        self.assertIn("| Dependency graph | " + long.split(". ")[0] + ". |", body)
+        # Every path of the scope is listed.
+        value["proposal"]["allowed_paths"] = [f"dir{i}/*" for i in range(9)]
+        self.assertIn("`dir8/*`", plan_comment.render(value, self.task(), self.result()).split("###")[1])
+
+    def test_the_multiline_markdown_of_a_text_stays_in_its_bullet(self):
+        value = plan()
+        value["proposal"]["risks"] = "Two risks.\n\n- QEMU is slow.\n- The runner is new."
+        folded = plan_comment.render(value, self.task(), self.result()).split(
+            "<summary>Full summary and proposal</summary>")[1]
+        self.assertIn("- **Risks:** Two risks.\n\n  - QEMU is slow.\n  - The runner is new.", folded)
+
+    def test_people_are_named_without_a_mention(self):
+        value = plan()
+        value["maintainers"] = [{"name": "Cosimo Lupo (@anthrotype)", "role": "Owns the wheel releases.",
+                                 "sources": ["https://github.com/o/r/pull/1"]}]
+        value["summary"] = "Reviewed by @eustas and `@anthrotype` in o/r#1."
+        body = plan_comment.render(value, self.task(), self.result())
+        self.assertIn("- People: Cosimo Lupo (`@anthrotype`)", body)
+        self.assertIn("Reviewed by `@eustas` and `@anthrotype`", body)
+        self.assertIsNone(re.search(r"(?<![\w`])@\w", body.replace("`@", "")))
+
+    def test_a_comment_over_its_bound_loses_whole_folded_sections_never_part_of_a_text(self):
+        value = plan()
+        for entry in value["research"].values():
+            entry["findings"] = "A finding that is long enough. " * 250
+        body = plan_comment.render(value, self.task(), self.result())
+        self.assertLessEqual(len(body.encode()), plan_comment.MAX_BODY)
+        coverage = body.split("<summary>Research coverage (11 areas)</summary>")[1].split("</details>")[0]
+        self.assertIn("Not shown: too long for one comment. The plan record "
+                      "`.state/evidence/plan-example--proj--12-r1.json`", coverage)
+        # The other folded sections are whole.
+        self.assertIn(value["summary"], body)
 
     def test_trusted_worker_ref_is_accepted_without_weakening_workflow_identity(self):
         env = {"GITHUB_ACTIONS": "true", "GITHUB_REPOSITORY": "riseproject-dev/porting-agent",

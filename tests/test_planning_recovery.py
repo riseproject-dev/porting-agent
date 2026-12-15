@@ -45,7 +45,11 @@ class TestPlanningRecordRecovery(unittest.TestCase):
             path = directory / "plan.json"
             plan = json.loads(path.read_text())
             plan.update(schema_version=4, contribution_guidelines=guidelines(
-                plan["proposal"]["allowed_paths"]), project=project())
+                plan["proposal"]["allowed_paths"]), project=project(),
+                highlights=["ciso8601 is a C extension with no riscv64 wheel."])
+            plan["proposal"]["why"] = ["The wheel matrix follows its `aarch64` runner precedent."]
+            for category in plan_gate.SHOWN_RESEARCH:
+                plan["research"][category]["highlights"] = ["The maintainers merge focused CI changes."]
             path.write_text(json.dumps(plan))
         return directory
 

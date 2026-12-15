@@ -10,6 +10,7 @@ from pathlib import Path
 
 import commands
 import engine
+from comment_links import link
 from common import CONTROL_REPO
 from status_ledger import Api, LedgerError, issue_comments, issue_gone
 
@@ -46,6 +47,8 @@ MOVED = {
 # A well-formed command no row of the current state takes (`engine.not_applicable`):
 # posting it again changes nothing until the contribution reaches a state that
 # takes it, so the reply never offers it again as the form to post.
+# The longest command quoted back whole in a reply; a longer one is linked.
+MAX_QUOTE = 8000
 NOT_APPLICABLE = re.compile(r"`/upstreaming [a-z][a-z-]*` does not apply in `[a-z_.]+`")
 
 
@@ -62,13 +65,15 @@ def render(receipt: dict, original: dict) -> str:
     login = (receipt.get("actor") or {}).get("login") or (original.get("user") or {}).get("login")
     if not login or not re.fullmatch(r"[A-Za-z0-9](?:[A-Za-z0-9-]{0,38})", login):
         raise LedgerError("rejected command has no valid author login")
-    body = (original.get("body") or "").strip()[:8000]
-    quoted = "\n".join("> " + line for line in body.splitlines())
+    body = (original.get("body") or "").strip()
+    # The command is quoted whole; one too long to quote is linked instead.
+    quoted = ("\n".join("> " + line for line in body.splitlines()) if len(body) <= MAX_QUOTE
+              else f"Too long to quote here: see {link(original['html_url'], 'your comment')}."
+              if original.get("html_url") else "Too long to quote here.")
     reason = (receipt.get("reason") or receipt.get("result") or "command rejected").strip()
     marker = f"<!-- upstreaming-command-feedback:{receipt['comment_id']} -->"
-    # The reason, cut after its first sentence and at 200 characters.
-    first = re.split(r"(?<=[.!?])\s+", " ".join(reason.split()), maxsplit=1)[0]
-    short_reason = first if len(first) <= 200 else first[:199].rstrip() + "\u2026"
+    # The reason, whole, on one line.
+    short_reason = " ".join(reason.split())
     sent = f"<details>\n<summary>Your command</summary>\n\n{quoted}\n\n</details>"
     verb = _verb(body, receipt)
 

@@ -810,6 +810,13 @@ PLAN_DECISIONS = ("develop", "park", "close")
 _DISTRIBUTION_NAME = re.compile(r"[A-Za-z0-9._-]+")
 
 
+def _park_reason(decision: dict) -> str:
+    """The first of the short reasons a plan writes for its decision: the
+    status comment shows it whole. A plan from before them has none."""
+    why = decision.get("why")
+    return " ".join(str(why[0]).split()) if isinstance(why, list) and why else ""
+
+
 def _reject_plan(rec: dict, outcome: dict, *, now: str, policy: dict,
                     worker_run_id: str | None, evidence: dict | None,
                     why: str) -> tuple[dict, list[tuple[str, dict]]]:
@@ -948,7 +955,7 @@ def fold_plan(rec: dict, outcome: dict, *, now: str, policy: dict,
         outcome_row = engine.try_apply_transition(
             rec, "park_planning", policy=policy, now=now, cause_id=cause,
             facts={"plan_decision_park"},
-            values={"parked_reason": rationale or "the plan decided park"},
+            values={"parked_reason": _park_reason(decision) or rationale or "the plan decided park"},
             details=details)
     else:
         admission_class, paths = _admitted_scope(rec, decision)

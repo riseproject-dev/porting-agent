@@ -143,12 +143,39 @@ def plan():
     d["research"]["ecosystem_report"]["sources"][0]["url"] = REPORT_URL
     d["contribution_guidelines"] = guidelines()
     d["project"] = project()
+    d["highlights"] = ["The project builds wheels in CI.", "No riscv64 wheel is published."]
+    d["proposal"]["why"] = ["The wheel workflow follows the `aarch64` precedent for a riscv64 row."]
+    for category in plan_gate.SHOWN_RESEARCH:
+        d["research"][category]["highlights"] = ["The maintainers review CI changes in small focused PRs."]
     return d
 
 
 class TestPlanCompleteness(unittest.TestCase):
     def test_complete_plan_accepted(self):
         plan_gate.validate(plan(), proposal(), task())
+
+    def test_a_new_plan_writes_the_short_lines_its_comment_shows(self):
+        for drop in ("highlights", "why", "documentation", "maintainer_reviews"):
+            d = plan()
+            if drop == "highlights":
+                del d["highlights"]
+            elif drop == "why":
+                del d["proposal"]["why"]
+            else:
+                del d["research"][drop]["highlights"]
+            with self.subTest(drop=drop), self.assertRaisesRegex(plan_gate.PlanError, "short lines"):
+                plan_gate.validate(d, proposal(), task())
+
+    def test_a_short_line_is_one_line_of_at_most_240_characters(self):
+        import schemas
+        for bad in ("two\nlines here", "x" * 241, "short"):
+            d = plan()
+            d["proposal"]["why"] = [bad]
+            with self.subTest(bad=bad), self.assertRaises(schemas.SchemaError):
+                schemas.validate("plan", d)
+        d = plan()
+        d["research"]["website"]["highlights"] = ["x" * 240]
+        schemas.validate("plan", d)
 
     def test_agent_preflight_cli_is_fail_closed(self):
         with tempfile.TemporaryDirectory() as td:

@@ -711,14 +711,33 @@ call: `{"path": "porting-out"}` (the native handler names the artifact
   whether `riscv64` is `published`, `absent` or `not_applicable` there, and
   the `evidence`. Use an empty list only for a project that publishes nothing.
 
-  Two further objects are optional (older plans omit them); the comment on the
-  tracking issue is built from them, so a short, plain record is worth more
-  than a long one. Copy values from the files and pages you read and never
-  invent them:
+  The plan is published as a comment on the tracking issue, which
+  maintainers and RISE engineers read. The comment shows every text whole and
+  never cuts one, so a long text makes a long comment: write each text for
+  the place it appears, as the table below says. Copy facts from the files
+  and pages you read and never invent them.
 
-  - `highlights`: 3 to 6 plain bullet strings of one short sentence each (at
-    most 160 characters): what the project is, what riscv64 support exists
-    today, the decision, and what happens next. No paragraphs.
+  | Field | Where the comment shows it | How to write it |
+  |:------|:---------------------------|:----------------|
+  | `highlights` (required) | The opening bullets, one each | 3 to 6 short sentences (at most 160 characters): what the project is, what riscv64 support exists today, the decision, what happens next |
+  | `proposal.why` (required) | The "Why" bullets of the proposed direction, one each | 1 to 4 short sentences (at most 240 characters), one reason each; the full argument stays in `rationale` |
+  | `research.documentation.highlights`, `research.maintainer_reviews.highlights` (required) | The bullets of the "Documentation" and "Maintainer reviews" sections, one each | 1 to 3 short sentences (at most 240 characters): the key finding a reader acts on |
+  | `maintainers[].name` | The "People" line of "Maintainer reviews" | The name and the handle in a code span: ``Cosimo Lupo (`@anthrotype`)`` |
+  | The first sentence of `dependency_graph.assessment` and of `ecosystem_report.riscv64_status` | Alone, in a cell of the evidence table | Make that sentence a short complete summary; the rest follows it in the folded details |
+  | `proposal.next_steps`, `proposal.required_changes` | Bullets of the proposed direction | A list of short steps, one sentence each |
+  | `summary`, `proposal.rationale` and every other `proposal` text, `project.build_and_test`, `project.riscv64_toolchain`, `research.*.findings`, `history[].decision`, the path coverage `assessment` | Whole, in folded `<details>` sections, each after a bold label or a bullet | Markdown prose: paragraphs, and a Markdown list for a list of points (each point its own `- ` line), never `(1) ... (2) ...` inline |
+  | `ci` | The "CI" section | As described below |
+
+  A short line (`highlights`, `why`, research `highlights`) is one line of
+  GitHub Markdown inside a bullet: inline Markdown only (code spans for
+  paths, commands, packages and versions, and links), no heading, no list
+  marker, no numbering, no line break. Write every GitHub handle as a code
+  span (`` `@user` ``), never as a bare `@user`, in every text of the plan: a
+  bare handle notifies that person, and the planner never pings anyone. The
+  comment also puts any bare handle it finds in a code span.
+
+  `ci` is optional (older plans omit it):
+
   - `ci`: one `workflows` entry for each CI, build or release workflow the
     change touches or depends on, whatever the language or CI system. It
     records `path`; `origin` (`generated` when the file itself says a
@@ -748,6 +767,8 @@ call: `{"path": "porting-out"}` (the native handler names the artifact
     ecosystem, a project that already serves riscv64 is a `park` with that
     evidence; otherwise `park`;
   - `rationale`: a source-grounded explanation of that decision;
+  - `why`: the short reasons of that decision, as the table above says;
+    the status comment of a park shows the first one as its reason;
   - `admission_class`: one of `configuration_integration` (build, CI,
     packaging and release configuration), `architecture_correctness` (source
     changes that make the project build and behave correctly on riscv64,

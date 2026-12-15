@@ -137,6 +137,21 @@ class TestCommandFeedback(unittest.TestCase):
         self.assertNotIn("Deprecated", api.created["body"])
         self.assertIn("<!-- upstreaming-command-feedback:42 -->", api.created["body"])
 
+    def test_the_reason_and_the_command_are_shown_whole(self):
+        reason = "the revision is stale. " + "The record moved on since the command was posted. " * 8
+        receipt = {"comment_id": 42, "actor": {"login": "luhenry"}, "verb": "", "args": {},
+                   "contribution_id": None, "revision": None, "result": "rejected", "reason": reason}
+        body = command_feedback.render(receipt, {"body": "/upstreaming pause revision=1 reason=\"x\""})
+        self.assertIn("- Reason: " + " ".join(reason.split()), body)
+        self.assertNotIn("\u2026", body)
+        # A command too long to quote is linked instead of cut.
+        url = "https://github.com/riseproject-dev/porting-agent/issues/8#issuecomment-42"
+        long = {"body": "/upstreaming pause revision=1\n" + "x" * command_feedback.MAX_QUOTE,
+                "html_url": url}
+        body = command_feedback.render(receipt, long)
+        self.assertIn(f"Too long to quote here: see [your comment]({url}).", body)
+        self.assertNotIn("x" * 100, body)
+
     def test_retry_edits_a_stale_marked_reply_instead_of_duplicating(self):
         receipt = {
             "schema_version": 1,

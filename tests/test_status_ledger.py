@@ -204,14 +204,14 @@ class TestStatusLedger(unittest.TestCase):
                       "`proj-data 1.0` (pure-Python wheels only).", body)
         # The plan's rationale is not rendered as trusted text.
         self.assertNotIn("ignore", body)
-        # A hostile value in the finding is quoted and bounded.
+        # A hostile value in the finding is quoted, and shown whole.
         event["details"]["pypi"] = {"proj": {"version": "`x` <!--", "served_by": "riscv64",
                                              "wheel": "w" * 500 + "`\n# heading"}}
         body = status_ledger.render(event, closed, "https://github.com/run")
         line = body[body.index("PyPI: "):].split("\n")[0]
         self.assertNotIn("<!--", line)
         self.assertEqual(line.count("`"), 4)
-        self.assertNotIn("w" * 201, line)
+        self.assertIn("w" * 500 + "' # heading`", line)
 
 
     def test_publish_appends_one_app_authored_comment_for_written_event(self):
@@ -747,7 +747,7 @@ class TestTheShortEntry(unittest.TestCase):
         self.assertTrue(shown.startswith("Reminder: CI passed, so this contribution can go upstream."))
         self.assertIn(f"/upstreaming submit-upstream revision=6 head={SHA_A}", shown)
 
-    def test_the_parked_reason_is_one_bounded_quoted_line(self):
+    def test_the_parked_reason_is_one_whole_quoted_line(self):
         record = contribution(phase="parked", activity="idle", revision=2,
                               parked_reason="@everyone <!-- x --> [l](http://evil.example) "
                               + "long " * 80 + "ghp_" + "a1B2" * 9)
@@ -756,8 +756,8 @@ class TestTheShortEntry(unittest.TestCase):
         shown = body.split("<details>")[0]
         reason = next(line for line in shown.splitlines() if line.startswith("- Reason: "))
         self.assertTrue(reason.startswith("- Reason: `@everyone  x") or "@everyone x" in reason)
-        self.assertTrue(reason.endswith("\u2026`."))
-        self.assertLessEqual(len(reason), 215)
+        self.assertIn("long " * 79 + "long", reason)
+        self.assertNotIn("\u2026", reason)
         self.assertNotIn("ghp_", body)
         self.assertEqual(body.count("<!--"), 1)
         self.assertEqual(body.count("@everyone"), 1)   # inside the code span only
@@ -794,7 +794,9 @@ class TestTheShortEntry(unittest.TestCase):
         event["details"].update(count=3, limit=3, result="unstarted", why="the payload is " + "x" * 400)
         shown = self.check(status_ledger.render(event, waiting, "https://github.com/run"))
         self.assertTrue(shown.startswith("The run of the task did not start."), shown)
-        self.assertIn("\u2026`.", shown)
+        # The recorded reason is shown whole.
+        self.assertIn("- Why: `the payload is " + "x" * 400 + "`.", shown)
+        self.assertNotIn("\u2026", shown)
 
     def test_a_renamed_repository_is_a_new_request(self):
         record = contribution(phase="planning", activity="waiting_human", revision=3,

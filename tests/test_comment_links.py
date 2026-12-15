@@ -150,3 +150,22 @@ class TestLinks(unittest.TestCase):
             package = handoff.build_package(rec, **{**inputs, **over})
             self.check("package", package["comment"])
             self.assertIn("[commit ", package["comment"])
+
+
+class TestQuietMentions(unittest.TestCase):
+    """A comment names a person without notifying them: every bare GitHub
+    mention is put in a code span."""
+
+    def test_a_bare_mention_becomes_a_code_span(self):
+        quiet = comment_links.quiet_mentions
+        self.assertEqual(quiet("People: Cosimo Lupo (@anthrotype), Eugene (@eustas)."),
+                         "People: Cosimo Lupo (`@anthrotype`), Eugene (`@eustas`).")
+        self.assertEqual(quiet("@org/team-a reviews"), "`@org/team-a` reviews")
+        self.assertEqual(quiet("[@x](https://e.example/@y)"), "[`@x`](https://e.example/@y)")
+
+    def test_what_is_not_a_bare_mention_is_left_alone(self):
+        quiet = comment_links.quiet_mentions
+        for text in ("already `@x` here", "mail a@b.example", "`actions/checkout@v4` and actions/checkout@v4",
+                     "<!-- @x -->", "```\n@inside\n```"):
+            self.assertEqual(quiet(text), text)
+        self.assertEqual(quiet("```\n@inside\n```\n@after"), "```\n@inside\n```\n`@after`")

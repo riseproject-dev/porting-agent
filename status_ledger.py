@@ -205,7 +205,7 @@ def table_message(event: dict, record: dict) -> str | None:
         text += f" The contribution stays in `{target}`: {_sentence(state.description)}"
     pending = _pending(verb, t, target, record)
     if pending and target in engine.HUMAN_WAITS:
-        text += f" Pending human action: `{_quotable(pending, 120)}`."
+        text += f" Pending human action: `{_quotable(pending)}`."
     if t.charges:
         text += " Charged: " + ", ".join(f"`{c}`" for c in t.charges) + "."
     return text
@@ -238,10 +238,16 @@ def _submission_request(event: dict) -> str | None:
     return submit_command(revision, head)
 
 
-def _quotable(text, limit: int = 300) -> str:
-    """Untrusted text as one bounded line that cannot close a quote, open an
-    HTML comment, or carry a credential."""
-    body = isolation.clean_text(text or "", limit)
+# What `isolation.clean_text` is given as its bound when a text is shown:
+# larger than any text the ledger stores, so nothing is cut.
+WHOLE = 1 << 20
+
+
+def _quotable(text) -> str:
+    """Untrusted text as one whole line that cannot close a quote, open an
+    HTML comment, or carry a credential. It is never cut: what the pipeline
+    records is bounded where it is stored."""
+    body = isolation.clean_text(text or "", WHOLE)
     return body.replace("<!--", "").replace("-->", "").replace("`", "'")
 
 
@@ -253,7 +259,7 @@ def _link(url) -> str | None:
 
 
 def _head(value) -> str:
-    return f"`{_quotable(value, 40)}`"
+    return f"`{_quotable(value)}`"
 
 
 def _development_pr_guidance(details: dict) -> str:
@@ -346,12 +352,12 @@ def _observed(event: dict) -> str:
         parts.append(f"Clean head: {_head(clean)}; CI of {_head(details.get('head'))}.")
     if kind == "require_head_ci" and details.get("silent_hours"):
         parts.append(f"No workflow run exists for {_head(details.get('head'))} "
-                     f"{_quotable(details['silent_hours'], 4)} hours after its development PR "
+                     f"{_quotable(details['silent_hours'])} hours after its development PR "
                      "showed it. " + " ".join(_silent_ci_bullets(details)) + " Correct the "
                      "cause (enable or gate the workflow, or its trigger), then post "
                      "`/upstreaming resume`, or `/upstreaming park`.")
     elif kind == "require_head_ci":
-        problems = "; ".join(f"`{_quotable(p, 200)}`" for p in (details.get("problems") or [])[:5]
+        problems = "; ".join(f"`{_quotable(p)}`" for p in (details.get("problems") or [])
                              if isinstance(p, str))
         parts.append(f"CI on {_head(details.get('head'))} is complete and establishes no "
                      f"verdict: {problems or 'no problem recorded'}. Correct the cause (the "
@@ -363,7 +369,7 @@ def _observed(event: dict) -> str:
         parts.append(f"Posted the {package} for the clean head {_head(details.get('head'))}.")
     if kind == "verify_upstream_pr":
         link = _link(details.get("url"))
-        number = _quotable(details.get("pr_number"), 12)
+        number = _quotable(details.get("pr_number"))
         pr = f"[#{number}]({link})" if link else f"#{number}"
         parts.append(f"Upstream pull request {pr} by {_login(details.get('author'))} at "
                      f"{_head(details.get('head'))}.")
@@ -377,7 +383,7 @@ def _observed(event: dict) -> str:
                      "the next change; `/upstreaming pause` keeps it stopped.")
     if kind in ("open_development_pr", "confirm_development_pr") \
             and details.get("pr_number") is not None:
-        parts.append(f"Development PR #{_quotable(details.get('pr_number'), 12)}.")
+        parts.append(f"Development PR #{_quotable(details.get('pr_number'))}.")
     if failed_step(event) == lifecycle.DEVELOPMENT_PR_NOT_OPENED or (
             kind == "record_reminder"
             and details.get("pending_human_action") == lifecycle.DEVELOPMENT_PR_NOT_OPENED):
@@ -399,16 +405,16 @@ def _observed(event: dict) -> str:
         who = f" Submitter: {_login(details['submitter'])}." if details.get("submitter") else ""
         parts.append(f"The {package} names the clean head {_head(bound.get('head'))}.{who}")
     if kind == "record_reminder" and details.get("requested_at"):
-        parts.append(f"Requested at {_quotable(details['requested_at'], 40)}.")
+        parts.append(f"Requested at {_quotable(details['requested_at'])}.")
     if kind in SUBMISSION_REQUESTS and _submission_request(event):
         bound = details.get("bound_to") or details
         parts.append(f"Candidate head: {_head(bound.get('head'))}.")
     for key in ("mismatch", "incomplete", "why"):
         if details.get(key):
-            parts.append(f"Observed: `{_quotable(details[key], 600)}`.")
+            parts.append(f"Observed: `{_quotable(details[key])}`.")
     if kind == "verify_release" and isinstance(details.get("releases"), dict):
         parts.append("Releases: " + ", ".join(
-            f"`{_quotable(n, 80)} {_quotable(v, 40)}`"
+            f"`{_quotable(n)} {_quotable(v)}`"
             for n, v in sorted(details["releases"].items())) + ".")
     if kind == "close_planning" and isinstance(details.get("pypi"), dict):
         parts.append("PyPI: " + "; ".join(
@@ -418,13 +424,13 @@ def _observed(event: dict) -> str:
             and isinstance(details.get("series_requirements_unmet"), list):
         # Ids only: they match a fixed pattern; the descriptions are planner
         # text and are not rendered.
-        ids = [i for i in details["series_requirements_unmet"][:6]
+        ids = [i for i in details["series_requirements_unmet"]
                if isinstance(i, str) and re.fullmatch(r"[a-z0-9][a-z0-9-]{0,39}", i)]
         if ids:
             parts.append(f"Unmet series requirements of the plan at {_head(details.get('head'))}: "
                          + ", ".join(f"`{i}`" for i in ids) + ".")
     if kind == "nominate_for_handoff" and details.get("series_requirements"):
-        parts.append(f"Series requirements: {_quotable(details['series_requirements'], 100)}.")
+        parts.append(f"Series requirements: {_quotable(details['series_requirements'])}.")
     if kind == "record_merge" and details.get("merge_sha"):
         parts.append(f"Merge commit: {_head(details['merge_sha'])}.")
     override = details.get("admission_override")
@@ -452,12 +458,12 @@ UNAVAILABLE_PENDING = frozenset({lifecycle.BASE_BRANCH_UNAVAILABLE, lifecycle.UP
 
 def _branch(details: dict) -> str:
     base = details.get("base_ref")
-    return f"`{_quotable(base, 255)}`" if base else "the default branch"
+    return f"`{_quotable(base)}`" if base else "the default branch"
 
 
 def _renamed(details: dict, when: str) -> str:
-    number = _quotable(details.get("pr_number"), 12)
-    new = f"`{_quotable(details.get('renamed_to'), 255)}`"
+    number = _quotable(details.get("pr_number"))
+    new = f"`{_quotable(details.get('renamed_to'))}`"
     return (f"The upstream renamed the base branch {_branch(details)} to {new}{when}. The "
             f"upstream pull request #{number} targets {new}, so the contribution now follows "
             f"it. The base commit {_head(details.get('base_sha'))} is unchanged.")
@@ -474,23 +480,23 @@ def _unavailable_cause(kind: str, details: dict) -> str:
                 f"is not: {_unavailable_cause(kind, {k: v for k, v in details.items() if k != 'repository_back'})}")
     failed = ""
     if isinstance(details.get("count"), int):
-        since = _quotable(details.get("since") or "", 40)
+        since = _quotable(details.get("since") or "")
         failed = (" Reads have failed" + (f" since {since}" if since else "")
                   + f": {details['count']} counted failures")
         if isinstance(details.get("repository_failures"), int):
             failed += f", {details['repository_failures']} of them for the repository itself"
         failed += "."
     if kind in REPOSITORY_KINDS:
-        repository = f"`{_quotable(details.get('repository'), 200)}`"
+        repository = f"`{_quotable(details.get('repository'))}`"
         if details.get("renamed_repository"):
             return (f"Cause: GitHub now names the upstream repository {repository} "
-                    f"`{_quotable(details['renamed_repository'], 200)}`: it was renamed or "
+                    f"`{_quotable(details['renamed_repository'])}`: it was renamed or "
                     "transferred." + failed)
         return (f"Cause: the upstream repository {repository} could not be read (it may have "
                 "been deleted, made private, or the token lost access)." + failed)
     if details.get("renamed_to"):
         return (f"Cause: the upstream renamed the base branch {_branch(details)} to "
-                f"`{_quotable(details['renamed_to'], 255)}`.")
+                f"`{_quotable(details['renamed_to'])}`.")
     if isinstance(details.get("count"), int):
         return f"Cause: the upstream base branch {_branch(details)} could not be read." + failed
     return f"Cause: the upstream says the base branch {_branch(details)} does not exist."
@@ -560,7 +566,7 @@ def plain_message(event: dict, record: dict) -> str | None:
     kind = _kind(event)
     details = event.get("details") or {}
     # The error of a counted read; a definitive answer is the cause itself.
-    observed = (f" Last error: `{_quotable(details['why'], 600)}`."
+    observed = (f" Last error: `{_quotable(details['why'])}`."
                 if details.get("why") and isinstance(details.get("count"), int) else "")
     if kind in UNAVAILABLE_KINDS:
         what = ("the upstream repository is unavailable" if kind in REPOSITORY_KINDS
@@ -586,7 +592,7 @@ def plain_message(event: dict, record: dict) -> str | None:
                 "a command, and the contribution continues with the step that was due.")
     if kind == "verify_upstream_pr" and details.get("renamed_to"):
         link = _link(details.get("url"))
-        number = _quotable(details.get("pr_number"), 12)
+        number = _quotable(details.get("pr_number"))
         pr = f"[#{number}]({link})" if link else f"#{number}"
         return (_renamed(details, " before the pull request was opened")
                 + f" Pull request {pr} by {_login(details.get('author'))} at "
@@ -597,7 +603,7 @@ def plain_message(event: dict, record: dict) -> str | None:
         what = ("the upstream repository is unavailable"
                 if pending["kind"] == lifecycle.UPSTREAM_UNAVAILABLE
                 else "the upstream base branch is unavailable")
-        requested = (f" Requested at {_quotable(details['requested_at'], 40)}."
+        requested = (f" Requested at {_quotable(details['requested_at'])}."
                      if details.get("requested_at") else "")
         return (f"Reminder: the contribution still waits for a human because {what}."
                 + requested + _unavailable_guidance(record, event))
@@ -607,8 +613,8 @@ def plain_message(event: dict, record: dict) -> str | None:
 def _close_finding(name, entry: dict) -> str:
     """How PyPI serves one distribution, as the reconciler confirmed a
     decision close: its latest release and one wheel, quoted."""
-    release = f"`{_quotable(name, 100)} {_quotable(entry.get('version'), 40)}`"
-    wheel = f"`{_quotable(entry.get('wheel'), 200)}`"
+    release = f"`{_quotable(name)} {_quotable(entry.get('version'))}`"
+    wheel = f"`{_quotable(entry.get('wheel'))}`"
     if entry.get("served_by") == "riscv64":
         return f"{release} (riscv64 wheel {wheel})"
     if entry.get("served_by") == "pure":
@@ -621,8 +627,8 @@ def _processing_error(event: dict) -> str:
     its bounded message, the step, and the run. Never a traceback."""
     details = event.get("details") or {}
     error = _quotable(f"{details.get('error_class') or 'Error'}: {details.get('message') or ''}")
-    step = _quotable(details.get("step") or "unknown", 60)
-    run = _quotable(details.get("run_id") or "unknown", 40)
+    step = _quotable(details.get("step") or "unknown")
+    run = _quotable(details.get("run_id") or "unknown")
     return f"\n\n> {error}\n\nStep: {step}. Run: {run}.\n\n"
 
 
@@ -630,9 +636,9 @@ def _budget_note(event: dict) -> str:
     """The spent count or the exhausted counters an exhaustion recorded."""
     details = event.get("details") or {}
     if isinstance(details.get("count"), int) and details.get("limit") is not None:
-        return f" Spent: {details['count']} of {_quotable(details['limit'], 8)}."
+        return f" Spent: {details['count']} of {_quotable(details['limit'])}."
     if details.get("exhausted"):
-        spent = ", ".join(f"`{_quotable(name, 40)}`" for name in details["exhausted"])
+        spent = ", ".join(f"`{_quotable(name)}`" for name in details["exhausted"])
         return f" Exhausted: {spent}."
     return ""
 
@@ -640,8 +646,8 @@ def _budget_note(event: dict) -> str:
 def _override_text(override: dict) -> str:
     """The class and paths of an admission override, quoted for the issue.
     The controller records an override only with both."""
-    return (f"class `{_quotable(override.get('class') or '', 60)}`, paths "
-            f"`{_quotable(', '.join(override.get('paths') or []), 300)}`")
+    return (f"class `{_quotable(override.get('class') or '')}`, paths "
+            f"`{_quotable(', '.join(override.get('paths') or []))}`")
 
 
 def _quoted_comments(event: dict) -> str:
@@ -660,7 +666,7 @@ def _login(value) -> str:
     """A GitHub login as a mention, or a code span when it is not one."""
     text = str(value or "")
     return f"@{text}" if re.fullmatch(r"[A-Za-z0-9](?:[A-Za-z0-9-]{0,38})", text) \
-        else f"`{_quotable(text, 39)}`"
+        else f"`{_quotable(text)}`"
 
 
 _TEMPLATES = {
@@ -848,12 +854,12 @@ _QUESTION_MARK = re.compile(r"QUESTION FOR A HUMAN:\s*", re.I)
 _OPTIONS_MARK = re.compile(r"\bOptions?\s*:\s*|(?=\(a\)\s)", re.I)
 
 
-def _prose(text, limit: int) -> str:
+def _prose(text) -> str:
     """Recorded worker text as readable Markdown prose that cannot render:
-    redacted and cut like :func:`_bound`, with every Markdown or HTML
+    redacted like :func:`_bound`, whole, with every Markdown or HTML
     character escaped, and mentions and issue references held in code spans
     so they notify and link nothing."""
-    body = _bound(text, limit)
+    body = _bound(text)
     body = re.sub(r"([\\*_{}\[\]<>#|~!+=-])", r"\\\1", body)
     return re.sub(r"(?<![\w`])(@[\w-]+|[\w.-]+/[\w.-]+\\#\d+|\\#\d+)",
                   lambda m: "`" + m.group(1).replace("\\", "") + "`", body)
@@ -889,9 +895,9 @@ def _question_bullets(details: dict) -> list[str]:
     cut = _OPTIONS_MARK.search(text)
     question, options = (text[:cut.start()], text[cut.end():]) if cut else (text, "")
     bullets = []
-    if _bound(question, 1 << 20):
-        bullets.append("**Question:** " + _prose(question, 2000))
-    items = [_prose(o, 1000) for o in _options(" ".join(options.split()))[:8] if _bound(o)]
+    if _bound(question):
+        bullets.append("**Question:** " + _prose(question))
+    items = [_prose(o) for o in _options(" ".join(options.split())) if _bound(o)]
     if items:
         bullets.append("**Options:**" + "".join(f"\n  - {i}" for i in items))
     return bullets
@@ -917,22 +923,22 @@ def _silent_ci_bullets(details: dict) -> list[str]:
     `silent_hours`): the workflows of the fork with their state and why the
     pipeline disables one, and the trigger filters that skip the base of the
     development PR."""
-    workflows = [w for w in (details.get("workflows") or []) if isinstance(w, dict)][:6]
-    base = _quotable(details.get("base_ref"), 60)
+    workflows = [w for w in (details.get("workflows") or []) if isinstance(w, dict)]
+    base = _quotable(details.get("base_ref"))
     if not workflows:
         return ["The workflows of the fork could not be read."]
     names = []
     for w in workflows:
-        name = f"`{_quotable(w.get('path', '').rsplit('/', 1)[-1], 60)}`"
+        name = f"`{_quotable(w.get('path', '').rsplit('/', 1)[-1])}`"
         if w.get("disabled_because"):
-            names.append(f"{name} disabled: {_quotable(w['disabled_because'], 120)}")
+            names.append(f"{name} disabled: {_quotable(w['disabled_because'])}")
         else:
-            names.append(f"{name} {_quotable(w.get('state'), 20)}")
-    skipped = [f"`{_quotable(w.get('path', '').rsplit('/', 1)[-1], 60)}`: "
-               f"{_quotable(w['trigger'], 120)}" for w in workflows if w.get("trigger")]
-    return [("Workflows: " + "; ".join(names) + ".")[:600],
+            names.append(f"{name} {_quotable(w.get('state'))}")
+    skipped = [f"`{_quotable(w.get('path', '').rsplit('/', 1)[-1])}`: "
+               f"{_quotable(w['trigger'])}" for w in workflows if w.get("trigger")]
+    return ["Workflows: " + "; ".join(names) + ".",
             (f"Filters that skip the base `{base}`: " + "; ".join(skipped) + "." if skipped
-             else f"No trigger filter skips the base `{base}`.")[:600]]
+             else f"No trigger filter skips the base `{base}`.")]
 
 
 def _fork_clash_entry(details: dict, upstream) -> tuple[str, str, list[str]] | None:
@@ -978,9 +984,10 @@ def _fork_clash_entry(details: dict, upstream) -> tuple[str, str, list[str]] | N
     return None
 
 
-def _first_sentence(text: str, limit: int = 200) -> str:
-    sentence = re.split(r"(?<=[.!?])\s+", " ".join(str(text).split()), maxsplit=1)[0]
-    return sentence if len(sentence) <= limit else sentence[:limit - 1].rstrip() + "…"
+def _first_sentence(text: str) -> str:
+    """The first sentence of a text the pipeline wrote, whole; the whole text
+    is in the technical part of the entry."""
+    return re.split(r"(?<=[.!?])\s+", " ".join(str(text).split()), maxsplit=1)[0]
 
 
 def _plain_unavailable(event: dict, record: dict, kind: str, details: dict):
@@ -1023,17 +1030,17 @@ BUDGET_WORDS = {
 }
 
 
-def _bound(text, limit: int = 200) -> str:
-    """Recorded text as one redacted line of at most ``limit`` characters,
-    ending with an ellipsis when cut. It is shown in a code span only."""
-    body = isolation.clean_text(text or "", 100_000).replace("<!--", "").replace("-->", "")
+def _bound(text) -> str:
+    """Recorded text as one redacted line, whole: no text is cut, and what
+    the pipeline records is bounded where it is stored. It is shown in a
+    code span only."""
+    body = isolation.clean_text(text or "", WHOLE).replace("<!--", "").replace("-->", "")
     body = " ".join(body.replace("`", "'").split())
-    body = re.sub(r"https?://[^\s`)\]]+", "link", body)
-    return body if len(body) <= limit else body[:limit - 1].rstrip() + "\u2026"
+    return re.sub(r"https?://[^\s`)\]]+", "link", body)
 
 
-def _span(text, limit: int = 200) -> str:
-    return f"`{_bound(text, limit)}`"
+def _span(text) -> str:
+    return f"`{_bound(text)}`"
 
 
 def _facts(details: dict, record: dict) -> list[str]:
@@ -1043,14 +1050,14 @@ def _facts(details: dict, record: dict) -> list[str]:
     reason = next((str(details[k]) for k in ("reason", "why", "mismatch", "incomplete")
                    if details.get(k)), "")
     if details.get("problems") and isinstance(details["problems"], list):
-        found.append("Problem: " + _span("; ".join(str(p) for p in details["problems"][:3])) + ".")
+        found.append("Problem: " + _span("; ".join(str(p) for p in details["problems"])) + ".")
     if reason:
         job = re.search(r"job '([^']{1,100})'", reason)
         cause = re.search(r"Cause:\s*(.+?)(?:\.\s|\.?$)", reason, re.S)
         said = (cause.group(1) if cause else re.sub(r"^No change:\s*", "", reason)).strip().rstrip(".")
         if job:
-            found.append(f"CI fails in {_span(job.group(1), 100)}"
-                         + (f": {_span(said, 160)}." if cause else "."))
+            found.append(f"CI fails in {_span(job.group(1))}"
+                         + (f": {_span(said)}." if cause else "."))
         else:
             found.append("Why: " + _span(said) + ".")
     exhausted = details.get("exhausted")
@@ -1058,7 +1065,7 @@ def _facts(details: dict, record: dict) -> list[str]:
         # An event written before the counters were merged names an earlier one.
         names = list(dict.fromkeys(
             BUDGET_WORDS.get(lifecycle.current_counter(n), "tries")
-            for n in exhausted[:3] if isinstance(n, str)))
+            for n in exhausted if isinstance(n, str)))
         found.append("Used up: " + ", ".join(names) + ".")
     elif isinstance(details.get("count"), int) and isinstance(details.get("limit"), int) \
             and not reason:
@@ -1149,7 +1156,7 @@ def _entry(event: dict, record: dict) -> tuple[str, str, list[str], str | None]:
             what = "The release of this contribution cannot be checked."
         elif pending == "head_ci_missing" and details.get("silent_hours") and not reminder:
             what = (f"No CI ran on the development PR in "
-                    f"{_quotable(details['silent_hours'], 4)} hours.")
+                    f"{_quotable(details['silent_hours'])} hours.")
             action = "Enable or fix the workflow on the fork, then post {resume}, or {park} to stop."
             bullets += _silent_ci_bullets(details)
         clash = _fork_clash_entry(details, (record.get("upstream") or {}).get("full_name")) \
@@ -1207,7 +1214,7 @@ def render(event: dict, record: dict, run_url: str) -> str:
         message = plain
     else:
         message = (table_message(event, record) or RECORDED_KINDS.get(kind)
-                   or f"Recorded `{_quotable(kind, 64)}`.")
+                   or f"Recorded `{_quotable(kind)}`.")
         if kind == "record_explanation":
             message += _quoted_comments(event)
         message += _observed(event)
