@@ -1,0 +1,39 @@
+{
+  "collected_at": "2026-12-15T12:10:53.019489+00:00",
+  "contribution_id": "sagemath--cysignals/10",
+  "data": {
+    "comment_ids": [
+      4925613034
+    ],
+    "comments": [
+      {
+        "body": "Disable macOS-latest and macos-15-Intel in a {debug} commit as well",
+        "commit_id": "c48ab0e8f2634cdd482baff19f09514f3750e607",
+        "id": 4925613034,
+        "intent": "repair",
+        "line": 24,
+        "path": ".github/workflows/ci.yml",
+        "review_id": 6346219845,
+        "reviewer": "luhenry",
+        "url": "https://github.com/riseproject-upstreaming/cysignals/pull/1#discussion_r4925613034"
+      }
+    ],
+    "conversation_comment_ids": [],
+    "conversation_comments": [],
+    "inquiry_comment_ids": [],
+    "inquiry_comments": [],
+    "inquiry_conversation_comment_ids": [],
+    "inquiry_conversation_comments": [],
+    "review_ids": [],
+    "reviews": []
+  },
+  "digests": {
+    "head": "c48ab0e8f2634cdd482baff19f09514f3750e607"
+  },
+  "evidence_id": "review-1496886403-1-4925613034",
+  "kind": "human_relay",
+  "limitations": [],
+  "policy_version": "2026-11-18.1-proposed",
+  "schema_version": 1,
+  "summary": "Disable macOS-latest and macos-15-Intel in a {debug} commit as well"
+}

@@ -1,0 +1,171 @@
+{
+  "collected_at": "2026-12-15T12:10:53.019489+00:00",
+  "contribution_id": "google--brotli-wheels/601",
+  "data": {
+    "admission_class": "configuration_integration",
+    "allowed_operations": [
+      "append",
+      "rewrite"
+    ],
+    "allowed_paths": [
+      ".github/workflows/ci.yml",
+      "README.md"
+    ],
+    "base_ref": "master",
+    "base_sha": "658f547ece008a841d62dff9f92be3419d2b7bf6",
+    "context": {
+      "commit_rules": {
+        "body_line_max_length": null,
+        "body_required": false,
+        "max_commits": null,
+        "signed_off_by_required": false,
+        "title_capitalization": "any",
+        "title_max_length": 72,
+        "title_prefix_required": false,
+        "title_prefixes": [
+          "ci:",
+          "README:"
+        ],
+        "title_trailing_period": "any"
+      },
+      "history": {
+        "evidence_id": "history-06099b74eb843da9129a97799c7f0231",
+        "path": ".state/evidence/history-06099b74eb843da9129a97799c7f0231.json",
+        "sha256": "5d2e5ce18d57d7a59db434e466926ac04c071a4fd318b5f9338a82d532d2fbc4"
+      },
+      "reason_evidence": [
+        {
+          "data": {
+            "comment_ids": [],
+            "comments": [],
+            "conversation_comment_ids": [
+              7726953780
+            ],
+            "conversation_comments": [
+              {
+                "body": "Disable macOS runners in a {debug} commit",
+                "commit_id": "81323b14b747a528039845d88bb7d8d792d49372",
+                "created_at": "2026-12-15T07:16:30Z",
+                "id": 7726953780,
+                "reviewer": "luhenry",
+                "url": "https://github.com/riseproject-upstreaming/brotli-wheels/pull/1#issuecomment-7726953780"
+              }
+            ],
+            "review_ids": [],
+            "reviews": []
+          },
+          "evidence_id": "review-1496835280-1-7726953780",
+          "kind": "human_relay",
+          "limitations": [],
+          "summary": "Disable macOS runners in a {debug} commit"
+        },
+        {
+          "data": {
+            "dependency_graph": {
+              "assessment": "The SPARQL project graph confirms brotli 1.2.1 has zero direct or transitive PyPI runtime dependencies and 84 direct PyPI reverse dependencies (including aiohttp, celery, mitmproxy, py7zr, google-cloud-storage, snowflake-connector-python, pypdf, and fpdf2), aligning with the tracking issue's high-impact Level-0 status. The packagegraph omits PEP 517 build-time dependencies; cross-checking google/brotli/pyproject.toml at v1.2.1 shows build requirements `setuptools` and `pkgconfig`, both of which are pure-Python `py3-none-any` wheels on public PyPI. No dependency conflicts or missing riscv64 wheels exist."
+            },
+            "proposal": {
+              "admission_class": "configuration_integration",
+              "allowed_paths": [
+                ".github/workflows/ci.yml",
+                "README.md"
+              ],
+              "decision": "develop",
+              "path_coverage": [
+                {
+                  "area": "build",
+                  "assessment": "All wheel build jobs live in `.github/workflows/ci.yml`; adding `riscv64` to `build_arch_wheels.strategy.matrix.arch` enables CPython 3.9-3.15 manylinux_2_39_riscv64 and musllinux_1_2_riscv64 builds via cibuildwheel==4.3.3 and QEMU.",
+                  "paths": [
+                    ".github/workflows/ci.yml"
+                  ]
+                },
+                {
+                  "area": "test",
+                  "assessment": "Wheel testing is configured via top-level `CIBW_TEST_COMMAND` in `.github/workflows/ci.yml` (`python -m unittest discover -v -s {package}/python/ -p \"*_test.py\"`) and automatically runs inside each riscv64 container built by `build_arch_wheels`.",
+                  "paths": [
+                    ".github/workflows/ci.yml"
+                  ]
+                },
+                {
+                  "area": "release",
+                  "assessment": "The `deploy` job in `.github/workflows/ci.yml` already depends on `build_arch_wheels` and merges all uploaded `wheels-${{ matrix.arch }}-${{ matrix.python }}` artifacts into `dist/` for PyPI publication; no separate release workflow exists.",
+                  "paths": [
+                    ".github/workflows/ci.yml"
+                  ]
+                },
+                {
+                  "area": "packaging",
+                  "assessment": "Package metadata lives in the upstream `src/brotli` submodule (`setup.py`, `pyproject.toml`) plus `normalize-package-name.patch` (which only lowercases NAME to 'brotli'); none of these contain architecture restrictions or require riscv64 changes.",
+                  "paths": []
+                },
+                {
+                  "area": "documentation",
+                  "assessment": "`README.md` lists supported Linux architectures (`x86_64, i686, aarch64, ppc64le`) and should be updated to include `riscv64 (CPython 3.9 and newer)` matching how Windows ARM64 is documented.",
+                  "paths": [
+                    "README.md"
+                  ]
+                },
+                {
+                  "area": "native_sources",
+                  "assessment": "google/brotli-wheels contains no C/C++ sources of its own; upstream `src/brotli` already defines `BROTLI_TARGET_RISCV64` in `c/common/platform.h` since google/brotli#669 (2018) and builds cleanly on riscv64.",
+                  "paths": []
+                }
+              ]
+            }
+          },
+          "evidence_id": "plan-google--brotli-wheels--601-r0",
+          "kind": "plan",
+          "limitations": [],
+          "reference": {
+            "path": ".state/evidence/plan-google--brotli-wheels--601-r0.json",
+            "sha256": "a762f8fc73dc9959bb2926519b9a9f5c800efff544110e07190fd5977bf8c3b7"
+          },
+          "summary": "Planned a develop (configuration_integration) contribution for google/brotli-wheels: PyPI brotli 1.2.1 has zero riscv64 wheels, upstream google/brotli already supports riscv64 in C (PR #669), all build/test dependencies are pure-Python or stdlib on public PyPI, and cibuildwheel==4.3.3 natively supports cp39-cp315 on manylinux_2_39_riscv64 and musllinux_1_2_riscv64. Adding riscv64 to build_arch_wheels in .github/workflows/ci.yml (following the shared-host QEMU precedent of PR #16 for ppc64le) and updating README.md enables official riscv64 wheel builds, tests, and PyPI releases."
+        }
+      ],
+      "requested_at": "2026-12-15T12:10:53.019489+00:00",
+      "tracking_issue": {
+        "description": "### Upstream repository\n\nhttps://github.com/google/brotli-wheels\n\n### Packages\n\nbrotli\n\n### Upstream target branch\n\n_No response_\n\n### Additional notes\n\nLevel-0 riscv64 upstreaming candidate from the python-wheels dependency graph (snapshot 2026-11-30, riseproject-dev/python-wheels@1fabedb). All of its runtime, build and test dependencies are on pypi.org as pure-Python or riscv64 wheels (or as sdists RISE doesn't host). Upstream can build and test riscv64 wheels without pypi.riseproject.dev.\n\n- downstream recipe: https://github.com/riseproject-dev/python-wheels/blob/main/.github/workflows/build-brotli.yml (cibuildwheel)\n- version analysed: 1.2.1 (no riscv64 wheel on pypi.org)\n- build requirements: `pkgconfig`, `setuptools`\n- runtime dependencies: none\n- test requirements used downstream: none\n- unblocks 18 other python-wheels ports that need it from pypi.riseproject.dev\n- Ubuntu 26.04 riscv64 package: `python3-brotli`",
+        "description_digest": "1b3cf392b2df5ab76d258451eba4ee7d5694ba36e7d145f5802f75fdea00aa2e",
+        "id": 7009898902,
+        "number": 601,
+        "url": "https://github.com/riseproject-dev/porting-agent/issues/601"
+      }
+    },
+    "contribution_id": "google--brotli-wheels/601",
+    "dedupe_key": "google--brotli-wheels/601@g0.r3:development_repair",
+    "distributions": [
+      "brotli"
+    ],
+    "expected_head": "81323b14b747a528039845d88bb7d8d792d49372",
+    "feedback_evidence_ids": [
+      "review-1496835280-1-7726953780"
+    ],
+    "fork": "riseproject-upstreaming/brotli-wheels",
+    "fork_name": "brotli-wheels",
+    "fork_repository_id": 1496835280,
+    "generation": 0,
+    "instructions": "Diagnose the failing fork CI identified by reason_ids on the expected head and propose a focused fix within scope. Review the committed series with the review loop of the worker prompt before you return it. Return the proposal and patch series as the artifact.",
+    "legacy_scope_extension": false,
+    "reason_ids": [
+      "review-1496835280-1-7726953780",
+      "plan-google--brotli-wheels--601-r0"
+    ],
+    "ref": "riscv64-dev",
+    "review_scope_extension": true,
+    "revision": 3,
+    "task": "development_repair",
+    "tracking_issue": 601,
+    "upstream": "google/brotli-wheels",
+    "upstream_facing": false,
+    "upstream_repository_id": 84492647
+  },
+  "digests": {
+    "task_id": "06099b74eb843da9129a97799c7f02312146a3ff8c35de84402fe53dbb9503c9"
+  },
+  "evidence_id": "task-06099b74eb843da9129a97799c7f0231",
+  "kind": "task",
+  "policy_version": "2026-11-18.1-proposed",
+  "schema_version": 1,
+  "summary": "Task file of the development_repair task google--brotli-wheels/601@g0.r3:development_repair"
+}
