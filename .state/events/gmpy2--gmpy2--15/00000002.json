@@ -1,0 +1,32 @@
+{
+  "at": "2026-12-15T18:09:38.636080+00:00",
+  "cause": {
+    "id": "provision-r0-1",
+    "type": "tick"
+  },
+  "contribution_id": "gmpy2--gmpy2/15",
+  "details": {
+    "fork": "riseproject-upstreaming/gmpy2",
+    "from_state": "queued.provisioning",
+    "head": "2f1bda0278c64bfed9dd358084b14dbb01f716b4",
+    "reused": false,
+    "to_state": "planning.idle",
+    "verb": "provision_fork"
+  },
+  "from": {
+    "activity": "provisioning",
+    "phase": "queued"
+  },
+  "kind": "provision_fork",
+  "revision_bumped": false,
+  "run": {
+    "attempt": 1,
+    "id": 49610885042
+  },
+  "schema_version": 1,
+  "sequence": 2,
+  "to": {
+    "activity": "idle",
+    "phase": "planning"
+  }
+}
