@@ -1,0 +1,38 @@
+{
+  "collected_at": "2026-12-15T17:01:28.263439+00:00",
+  "contribution_id": "google--brotli-wheels/601",
+  "data": {
+    "approved_head": "68d35d3a536dfe4a0b6af600723ae8f3b3029a8c",
+    "artifact": {
+      "artifact_id": 16906493654,
+      "expires_at": "2027-01-14T17:00:22Z",
+      "run_id": "49594323739"
+    },
+    "base_sha": "658f547ece008a841d62dff9f92be3419d2b7bf6",
+    "body": "Add Linux `riscv64` wheel builds (`manylinux_2_39_riscv64` and `musllinux_1_2_riscv64`) for CPython 3.9 through 3.15 and update `README.md` to match.\n\n### Changes\n- `.github/workflows/ci.yml`: Add `riscv64` to `build_arch_wheels.strategy.matrix.arch` (`[aarch64, ppc64le, riscv64]`) on `ubuntu-24.04` via QEMU, using the existing pinned `cibuildwheel==4.3.3` and pinned GitHub Actions.\n- `README.md`: Document `riscv64 (CPython 3.9 and newer)` in the supported Linux architectures list.\n\n### Background\n- Upstream `google/brotli` already supports `riscv64` in C (`BROTLI_TARGET_RISCV64`), and all build and test requirements (`setuptools`, `pkgconfig`, stdlib `unittest`) are pure-Python wheels or standard library modules on PyPI.\n- `cibuildwheel==4.3.3` natively provides `manylinux_2_39_riscv64` and `musllinux_1_2_riscv64` images for CPython 3.9 through 3.15.\n- The `deploy` job already collects all `wheels-${{ matrix.arch }}-${{ matrix.python }}` artifacts from `build_arch_wheels`.\n\n### Verification\n- Built and tested a `brotli-1.2.1` `linux_riscv64` wheel in an Ubuntu 24.04 `linux/riscv64` container (595/595 unittest cases passed).\n- Verified all 7 `riscv64` CI jobs (`py39` through `py315`, covering both `manylinux_2_39_riscv64` and `musllinux_1_2_riscv64`) pass in GitHub Actions.",
+    "candidate_tree": "9634dbc856d0ba2b1f9fe1bbb13a0f73eb22f8a8",
+    "clean_tree": "3ee7de690691ee95035a0d4dbfebf71263387587",
+    "commits": [
+      {
+        "message": "Build Linux riscv64 wheels for CPython 3.9 and newer\n\nAdd riscv64 to the build_arch_wheels matrix in .github/workflows/ci.yml\nso cibuildwheel 4.3.3 builds and tests manylinux_2_39 and musllinux_1_2\nwheels for CPython 3.9 through 3.15 via QEMU, and document riscv64 in\nREADME.md.",
+        "tree": "3ee7de690691ee95035a0d4dbfebf71263387587"
+      }
+    ],
+    "head": "41d98878ec4e6169f0335fcf3b5de6b6570ee28c",
+    "reasons": [],
+    "rules_from": [],
+    "series_digest": "1cd09c088e795afa33fa2ca6a0ef3234ce6f777c9000fcfd05b4111470b82dbe",
+    "text_digest": "76ea96e803ab18e135a4edfb1db980406818aa95254bf04d589f72d43af1e000",
+    "title": "Build Linux riscv64 wheels for CPython 3.9 and newer",
+    "verdict": "pass"
+  },
+  "digests": {
+    "series": "1cd09c088e795afa33fa2ca6a0ef3234ce6f777c9000fcfd05b4111470b82dbe"
+  },
+  "evidence_id": "submission-rewrite-google--brotli-wheels--601-r4-49594323739",
+  "kind": "submission_rewrite",
+  "limitations": [],
+  "policy_version": "2026-11-18.1-proposed",
+  "schema_version": 1,
+  "summary": "The submission rewrite passed the trusted check."
+}
