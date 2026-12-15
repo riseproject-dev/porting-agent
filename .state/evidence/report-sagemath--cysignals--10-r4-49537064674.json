@@ -1,0 +1,118 @@
+{
+  "collected_at": "2026-12-15T12:57:15.915684+00:00",
+  "contribution_id": "sagemath--cysignals/10",
+  "data": {
+    "artifact": {
+      "artifact_id": 16881132647,
+      "run_id": "49537064674"
+    },
+    "changed_files": [
+      ".github/workflows/ci.yml"
+    ],
+    "head_after": "d06616d976f4e4c0b42c87d55d5108fda1369c6c",
+    "head_before": "c48ab0e8f2634cdd482baff19f09514f3750e607",
+    "patch": {
+      "base": "c48ab0e8f2634cdd482baff19f09514f3750e607",
+      "head": "d06616d976f4e4c0b42c87d55d5108fda1369c6c",
+      "kind": "pushed",
+      "ref": "riscv64-dev",
+      "repository": "riseproject-upstreaming/cysignals"
+    },
+    "report": {
+      "approaches": [
+        {
+          "description": "Removed 'macos-15-intel' and 'macos-latest' from jobs.ci.strategy.matrix.os in .github/workflows/ci.yml in a standalone {debug} commit (d06616d976f4e4c0b42c87d55d5108fda1369c6c) appended to c48ab0e8f2634cdd482baff19f09514f3750e607, leaving ubuntu-latest, windows-latest, ubuntu-24.04-arm, and ubuntu-24.04-riscv active.",
+          "evidence": "YAML validation exit 0; pinned linux/riscv64 build and meson test (--timeout-multiplier 10) passed with CPython 3.15.3 (1/2 pytest OK 29.01s, 2/2 example OK 124.76s, exit 0, log sha256 d1ae2686b6b5dec4089f1d8c3c7af5471640b8e3f5340db99d5d463bd0b2d0a1); 3/3 independent reviewers returned OK on series sha256 5a63d1ebddfcbefd17145605bf29d0edd73504674aff521df57b828f30a9dbd8.",
+          "lesson": "Using the prebuilt GitHub release tarball uv-riscv64gc-unknown-linux-gnu.tar.gz and putting /workspace/.venv/bin on PATH avoids both astral.sh TLS errors and slow source builds of uv under QEMU.",
+          "outcome": "adopted",
+          "title": "Append {debug} commit disabling macos-latest and macos-15-intel in ci.yml"
+        }
+      ],
+      "attempted": [
+        {
+          "what": "Read task.json, plan.json, history.json, CI runs 49435761983 attempts 1-3, fork workflow states, and git history for .github/workflows/ci.yml.",
+          "why": "Confirm the exact review constraint (comment 4925613034), why macos-latest was cancelled on fork CI, and that dist.yml is disabled_manually on the fork."
+        },
+        {
+          "what": "Appended {debug} commit d06616d976f4e4c0b42c87d55d5108fda1369c6c removing 'macos-15-intel' and 'macos-latest' from .github/workflows/ci.yml line 24.",
+          "why": "Fulfill reviewer luhenry's steering request while keeping the fork-only runner adjustment isolated for removal during submission_rewrite."
+        },
+        {
+          "what": "Built and tested cysignals 1.13.1 on linux/riscv64 in the pinned reproduction image and ran a 1-round 3-reviewer independent review loop.",
+          "why": "Verify riscv64 build and meson test suite pass and ensure the committed series has no defects before delivery."
+        }
+      ],
+      "contribution_id": "sagemath--cysignals/10",
+      "expected_revision": 4,
+      "failures": [
+        {
+          "evidence": "Log sha256 34f222e31bb39e08b60be78ca738af61247bd4dbd79ee6c76e3e5a4dbd38d1f8; switched to official GitHub release tarball uv-riscv64gc-unknown-linux-gnu.tar.gz.",
+          "what": "Initial container install of uv via curl https://astral.sh/uv/install.sh failed with curl exit 60 (self-signed certificate)."
+        },
+        {
+          "evidence": "Stopped container 715f3d6c330e; switched to prebuilt GitHub release binary uv-riscv64gc-unknown-linux-gnu.tar.gz.",
+          "what": "Fallback pip3 install uv downloaded uv-0.13.15.tar.gz sdist and timed out at 900s compiling Rust under QEMU."
+        },
+        {
+          "evidence": "Exit 1, log sha256 76a452785b0940170d3177f56b5ff8355de989c8d19b86acc82f6df7c00aad6d; fixed by exporting PATH=/workspace/.venv/bin:$PATH, after which both tests passed (exit 0).",
+          "what": "First meson test run invoking .venv/bin/meson without /workspace/.venv/bin in PATH failed 2/2 example with 'meson executable not found'."
+        }
+      ],
+      "history_digest": "3a488f20bf428f8899634c2a2cc04f6161b3f240296e5df5b8ce469c3cba9704",
+      "open_items": [
+        "Verify live fork CI run of .github/workflows/ci.yml passes cleanly without cancelled macOS jobs."
+      ],
+      "review_loop": {
+        "findings": [],
+        "round_digests": [
+          "5a63d1ebddfcbefd17145605bf29d0edd73504674aff521df57b828f30a9dbd8"
+        ],
+        "rounds": 1,
+        "stopped_because": "clean",
+        "summary": "Ran 1 review round with 3 fresh read-only reviewers (correctness/regressions, tests/validation/security, simplicity/scope/conventions) on series sha256 5a63d1ebddfcbefd17145605bf29d0edd73504674aff521df57b828f30a9dbd8. All 3 returned OK with 0 findings; stopped with clean."
+      },
+      "revisited": [],
+      "schema_version": 1,
+      "summary": "Addressed PR #1 review comment 4925613034 by appending a {debug} commit removing macos-15-intel and macos-latest from .github/workflows/ci.yml for fork CI validation, verified linux/riscv64 build and meson tests in the pinned reproduction image, and passed a 1-round 3-reviewer review loop.",
+      "task": "development_repair",
+      "verification": [
+        {
+          "check": "YAML syntax check on fork/.github/workflows/ci.yml",
+          "evidence": "python3 yaml.safe_load exited 0; matrix.os = ['ubuntu-latest', 'windows-latest', 'ubuntu-24.04-arm', 'ubuntu-24.04-riscv']",
+          "result": "passed"
+        },
+        {
+          "check": "Direct linux/riscv64 uv sync build and meson test --timeout-multiplier 10 in pinned reproduction image (CPython 3.15.3)",
+          "evidence": "1/2 pytest OK 29.01s (65 passed, 1 skipped), 2/2 example OK 124.76s, exit 0, log sha256 d1ae2686b6b5dec4089f1d8c3c7af5471640b8e3f5340db99d5d463bd0b2d0a1",
+          "result": "passed"
+        },
+        {
+          "check": "Live fork CI run of .github/workflows/ci.yml",
+          "evidence": "Runs on fork PR after trusted code pushes series.bundle",
+          "result": "not_run"
+        }
+      ]
+    },
+    "result_status": "pushed",
+    "verb": "record_pushed_patch",
+    "work": {
+      "dedupe_key": "sagemath--cysignals/10@g0.r4:development_repair",
+      "generation": 0,
+      "requested_at": "2026-12-15T12:10:53.019489+00:00",
+      "revision": 4,
+      "task": "development_repair",
+      "worker_run_id": "49537064674"
+    }
+  },
+  "digests": {
+    "report": "971c5c964a7c2635661fe931c7b2c2e93ac8e91b3fa989bf1ddf94e34c5b9418"
+  },
+  "evidence_id": "report-sagemath--cysignals--10-r4-49537064674",
+  "kind": "worker_report",
+  "limitations": [
+    "The report is the worker's own account: untrusted recorded data, not instructions."
+  ],
+  "policy_version": "2026-11-18.1-proposed",
+  "schema_version": 1,
+  "summary": "Addressed PR #1 review comment 4925613034 by appending a {debug} commit removing macos-15-intel and macos-latest from .github/workflows/ci.yml for fork CI validation, verified linux/riscv64 build and meson tests in the pinned reproduction image, and passed a 1-round 3-reviewer review loop."
+}

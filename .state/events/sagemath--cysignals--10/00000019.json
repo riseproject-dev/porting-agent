@@ -1,0 +1,28 @@
+{
+  "at": "2026-12-15T12:57:15.915684+00:00",
+  "cause": {
+    "id": "branch:d06616d976f4",
+    "type": "observation"
+  },
+  "contribution_id": "sagemath--cysignals/10",
+  "details": {
+    "from_state": "development.waiting_ci",
+    "head": "d06616d976f4e4c0b42c87d55d5108fda1369c6c",
+    "to_state": "development.waiting_ci",
+    "verb": "record_head_change"
+  },
+  "from": {
+    "revision": 4
+  },
+  "kind": "record_head_change",
+  "revision_bumped": true,
+  "run": {
+    "attempt": 1,
+    "id": 49545054780
+  },
+  "schema_version": 1,
+  "sequence": 19,
+  "to": {
+    "revision": 5
+  }
+}
