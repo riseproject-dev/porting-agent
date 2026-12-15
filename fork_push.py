@@ -66,6 +66,7 @@ import schemas
 from common import (
     APP_COMMIT_EMAIL,
     APP_COMMIT_NAME,
+    DEBUG_WORKFLOW_GLOBS,
     FORK_ORG,
     SCOPE_PATHS_MAX,
     load_policy,
@@ -552,7 +553,13 @@ def _check(*, record: dict, task: dict, proposal: dict, prepared: dict, work: Pa
     if len(delta) > SCOPE_PATHS_MAX:
         problems.append(f"the push changes {len(delta)} files, more than {SCOPE_PATHS_MAX}")
     globs = list(task.get("allowed_paths") or [])
-    outside = sorted(p for p in delta if not scope_covers(p, globs))
+    upstream_facing = record.get("upstream_pr") is not None
+    # A workflow file outside the scope that only `{debug}` commits change
+    # is admitted on the development branch (`publisher.debug_workflow_paths`):
+    # it is no extension of the scope and never joins it.
+    debug_only = publisher.debug_workflow_paths(work, base, head, list(DEBUG_WORKFLOW_GLOBS)) \
+        if not upstream_facing else (lambda _path: False)
+    outside = sorted(p for p in delta if not scope_covers(p, globs) and not debug_only(p))
     if outside and (task.get("review_scope_extension") or task.get("legacy_scope_extension")):
         # A repair backed by review feedback may change exact paths the plan
         # missed; they join the admitted scope when the Result is accepted.
@@ -566,14 +573,18 @@ def _check(*, record: dict, task: dict, proposal: dict, prepared: dict, work: Pa
             globs.extend(outside)
         except ValueError as exc:
             problems.append(f"invalid review scope extension: {exc}")
-    scope = publisher.Scope(allowed_globs=globs, upstream_facing=record.get("upstream_pr") is not None,
-                            history="append" if proposal["operation"] == "append" else "rewrite")
+    scope = publisher.Scope(allowed_globs=globs, upstream_facing=upstream_facing,
+                            history="append" if proposal["operation"] == "append" else "rewrite",
+                            debug_workflows=True)
     found = publisher.validate_update(work, base=base, expected_head=expected, candidate=head,
                                       scope=scope)
     problems.extend(found.problems)
     if problems:
         return rejected("scope", "; ".join(problems[:5]))
-    return {"status": "accepted", "changed_files": delta}
+    # The files that may join the admitted scope: a workflow file outside it
+    # that only `{debug}` commits change is not one.
+    return {"status": "accepted",
+            "changed_files": [p for p in delta if scope_covers(p, globs) or not debug_only(p)]}
 
 
 def _load(path: Path) -> dict:

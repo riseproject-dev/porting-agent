@@ -94,6 +94,10 @@ class Scope:
     workflow_globs: list[str] = field(default_factory=lambda: [".github/workflows/*"])
     upstream_facing: bool = False   # True after handoff: no {debug} allowed
     history: str = "append"         # append | rewrite
+    # Whether a workflow file outside ``allowed_globs`` is admitted when only
+    # ``{debug}`` commits change it (``debug_workflow_paths``). Never on an
+    # upstream-facing branch.
+    debug_workflows: bool = False
 
 
 @dataclass
@@ -103,6 +107,8 @@ class Report:
     touches_workflows: bool = False
     final_tree: str | None = None
     commits: list[dict] = field(default_factory=list)
+    # The workflow files outside the scope that only ``{debug}`` commits change.
+    debug_only: list[str] = field(default_factory=list)
 
     @property
     def ok(self) -> bool:
@@ -158,6 +164,8 @@ def validate_update(repo: Path, *, base: str, expected_head: str, candidate: str
 
     raw = git(repo, "diff-tree", "-r", "-z", "--no-renames", base, candidate)
     fields = raw.split("\0")
+    debug_admitted = (debug_workflow_paths(repo, base, candidate, scope.workflow_globs)
+                      if scope.debug_workflows and not scope.upstream_facing else None)
     total = 0
     seen: dict[str, str] = {}
     i = 0
@@ -171,7 +179,10 @@ def validate_update(repo: Path, *, base: str, expected_head: str, candidate: str
             rep.problems.append(f"{path}: {why}")
             continue
         if not any(fnmatch.fnmatchcase(path, g) for g in scope.allowed_globs):
-            rep.problems.append(f"{path}: outside the approved patch surface")
+            if debug_admitted is not None and debug_admitted(path):
+                rep.debug_only.append(path)
+            else:
+                rep.problems.append(f"{path}: outside the approved patch surface")
         if any(fnmatch.fnmatchcase(path, g) for g in scope.workflow_globs):
             rep.touches_workflows = True
         if status == "D":
@@ -207,6 +218,29 @@ def validate_update(repo: Path, *, base: str, expected_head: str, candidate: str
         rep.problems.append(".gitmodules change not permitted")
     rep.final_tree = git(repo, "rev-parse", f"{candidate}^{{tree}}").strip()
     return rep
+
+
+def debug_workflow_paths(repo: Path, base: str, head: str, workflow_globs: list[str]):
+    """The predicate of the workflow files a ``{debug}`` commit of
+    ``base..head`` may change outside the approved scope: a path that one of
+    ``workflow_globs`` matches and that no commit of ``base..head`` whose
+    subject does not start with ``{debug}`` changes. A ``{debug}`` commit
+    adjusts the fork's CI only (it disables the jobs that got no runner, say)
+    and is dropped at submission, so the series that goes upstream never
+    carries such a path. Workflow content is checked like any other
+    (``FORBIDDEN_WORKFLOW``)."""
+    touched: set[str] = set()
+    for line in git(repo, "log", "--format=%H%x00%s", f"{base}..{head}").splitlines():
+        sha, subject = line.split("\0", 1)
+        if subject.startswith(DEBUG_PREFIX):
+            continue
+        names = git(repo, "diff-tree", "--no-commit-id", "--no-renames", "-r", "-z",
+                    "--name-only", "--root", sha)
+        touched.update(n for n in names.split("\0") if n)
+
+    def admitted(path: str) -> bool:
+        return path not in touched and any(fnmatch.fnmatchcase(path, g) for g in workflow_globs)
+    return admitted
 
 
 def debug_commits(repo: Path, base: str, head: str) -> list[dict]:

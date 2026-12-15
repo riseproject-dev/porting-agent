@@ -1143,7 +1143,8 @@ exactly as you committed them, to the task's `ref` on the fork, with a lease
 on `expected_head`, and the Result names that head. The checks run after the
 push, on the pushed commits: a review loop that left a P0 finding open, a
 missing reproduction, a commit that breaks the commit rules, anything outside
-`allowed_paths`, any `{debug}` commit when `upstream_facing` is true, any
+`allowed_paths` (except a `.github/workflows/*` file that only `{debug}`
+commits change, see Rule 3), any `{debug}` commit when `upstream_facing` is true, any
 `pull_request_target`, new secret, or interpolation of untrusted event text into
 scripts sends the contribution back to repair from the head you pushed, and the
 next task reads why (`check` of your report in its history). `patches.mbox`
@@ -1314,7 +1315,9 @@ the same.
      for a job outside a matrix, give it `if: false`. For a GitHub-hosted
      `macos-*` runner, disable every `macos-*` entry of that matrix. Change
      nothing else in that commit, and nothing for those runners in the other
-     commits. This is not a weakened test: `{debug}` commits never go
+     commits. The workflow file may be outside `allowed_paths`: a
+     `.github/workflows/*` file that only `{debug}` commits change is
+     admitted on the development branch, and never joins the scope. This is not a weakened test: `{debug}` commits never go
      upstream. Do not deliver `no_change` to have those jobs rerun.
    - `unknown`: find the cause in the workflow and the history. Fix a cancel
      your series causes (a step that cancels the run, a timeout your change

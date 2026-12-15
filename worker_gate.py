@@ -15,7 +15,7 @@ import commit_rules
 import review_loop
 import schemas
 import worker_report
-from common import validate_scope_paths
+from common import DEBUG_WORKFLOW_GLOBS, validate_scope_paths
 from tasks import WRITE_TASKS
 
 MAX_MBOX_BYTES = 4 * 1024 * 1024
@@ -153,10 +153,26 @@ def validate(task: dict, proposal: dict, mbox_path: Path, report_path: Path | No
     # the extension and the controller records it.
     extension = bool(task.get("review_scope_extension") or task.get("legacy_scope_extension"))
 
+    # A workflow file only `{debug}` commits change is admitted outside the
+    # scope on the development branch: such a commit adjusts the fork's CI
+    # (it disables the jobs that got no runner) and is dropped at
+    # submission. The check after the push applies the same rule to the
+    # whole branch (`publisher.debug_workflow_paths`).
+    early = _regular(mbox_path, required=False) if not task.get("upstream_facing") else None
+    try:
+        non_debug = set(commit_rules.mbox_non_debug_paths(early)) if early else set()
+    except (ValueError, UnicodeError):
+        non_debug = None
+
+    def debug_only(path: str) -> bool:
+        return early is not None and non_debug is not None and path not in non_debug \
+            and any(fnmatch.fnmatchcase(path, glob) for glob in DEBUG_WORKFLOW_GLOBS)
+
     def out_of_scope(paths: list[str]) -> list[str]:
         return [path for path in paths
                 if not any(fnmatch.fnmatchcase(path, item) for item in allowed)
-                and not (extension and not set("*?[]") & set(path))]
+                and not (extension and not set("*?[]") & set(path))
+                and not debug_only(path)]
 
     outside = out_of_scope(changed)
     if outside:

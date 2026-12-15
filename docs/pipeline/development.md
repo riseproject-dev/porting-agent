@@ -121,7 +121,7 @@ GitHub cancels a job for reasons that are not a test result. The controller read
 
 Any other cancelled job on the development head is a failure for the repair worker. When no job failed on its own, the contribution returns to `development.fix_needed` (`record_ci_cancelled`) and a repair task is requested; a real failure in the same run takes precedence, as `record_ci_failure`. The history of the repair lists the cancelled jobs of each CI run, with the cause of each cancel and the runner labels the job asked for; there is no log to read for a job that never ran. The worker then:
 
-- disables on the fork, in a `{debug}` commit, the jobs that got no runner or ask for a runner GitHub does not offer. For hosted `macos-*` runners, which GitHub often has none of free for the fork, it removes their matrix entries, or gives a job outside a matrix `if: false`. `{debug}` commits never go upstream;
+- disables on the fork, in a `{debug}` commit, the jobs that got no runner or ask for a runner GitHub does not offer. For hosted `macos-*` runners, which GitHub often has none of free for the fork, it removes their matrix entries, or gives a job outside a matrix `if: false`. The workflow file may be outside the plan's allowed paths: a `.github/workflows/*` file that only `{debug}` commits change is admitted on the development branch and never joins the scope. `{debug}` commits never go upstream;
 - fixes a cancel its series causes;
 - or reports a failure not caused by the patch, which reruns the jobs within `test_reruns`.
 

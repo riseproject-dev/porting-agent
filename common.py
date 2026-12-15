@@ -27,6 +27,10 @@ INTAKE_LABEL = "upstreaming-request"
 PARKED_LABEL = "upstreaming-parked"
 ABANDONED_LABEL = "upstreaming-abandoned"
 DEBUG_PREFIX = "{debug}"
+# The workflow files a `{debug}` commit may change on the development branch
+# even outside the approved scope (`publisher.debug_workflow_paths`): the
+# fork's CI, which such a commit adjusts and submission drops.
+DEBUG_WORKFLOW_GLOBS = (".github/workflows/*",)
 # The commit identity of the destination App: the trusted publisher replays
 # every commit it writes under it, and the worker's checkout is configured
 # with it.
