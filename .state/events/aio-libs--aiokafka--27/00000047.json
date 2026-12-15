@@ -1,0 +1,26 @@
+{
+  "at": "2026-12-15T17:13:19.327182+00:00",
+  "cause": {
+    "id": "upstream-branch-4285c1614ec812d992b865c228a9ae621f93a680",
+    "type": "tick"
+  },
+  "contribution_id": "aio-libs--aiokafka/27",
+  "details": {
+    "ci_dispatch": "not_needed: the clean head has the tree of the candidate head without the workflow changes of its debug commits: .github/workflows/publish.yml, .github/workflows/tests.yml",
+    "from_state": "handoff.preparing",
+    "head": "4285c1614ec812d992b865c228a9ae621f93a680",
+    "to_state": "handoff.preparing",
+    "verb": "confirm_clean_head",
+    "written": true
+  },
+  "from": {},
+  "kind": "confirm_clean_head",
+  "revision_bumped": false,
+  "run": {
+    "attempt": 1,
+    "id": 49598958303
+  },
+  "schema_version": 1,
+  "sequence": 47,
+  "to": {}
+}

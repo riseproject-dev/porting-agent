@@ -22,8 +22,15 @@
   },
   "ci_bootstrap_head": null,
   "ci_rerun": null,
-  "clean_head_ci_since": null,
-  "clean_head_sha": null,
+  "clean_head_ci_dispatch": {
+    "dispatched": false,
+    "head_sha": "4285c1614ec812d992b865c228a9ae621f93a680",
+    "reason": "not_needed: the clean head has the tree of the candidate head without the workflow changes of its debug commits: .github/workflows/publish.yml, .github/workflows/tests.yml",
+    "run_id": null,
+    "workflow": null
+  },
+  "clean_head_ci_since": "2026-12-15T17:13:19.327182+00:00",
+  "clean_head_sha": "4285c1614ec812d992b865c228a9ae621f93a680",
   "contribution_id": "aio-libs--aiokafka/27",
   "created_at": "2026-12-02T22:38:05.174922+00:00",
   "debug_commits": [],
@@ -116,7 +123,7 @@
     "number": 27,
     "url": "https://github.com/riseproject-dev/porting-agent/issues/27"
   },
-  "updated_at": "2026-12-15T17:11:17.583503+00:00",
+  "updated_at": "2026-12-15T17:13:19.327182+00:00",
   "upstream": {
     "base_ref": "master",
     "base_sha": "b0dcd9eb37f47397afeaf163596c6b417e880b92",
