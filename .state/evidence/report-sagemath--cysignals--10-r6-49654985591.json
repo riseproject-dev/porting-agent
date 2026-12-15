@@ -1,0 +1,143 @@
+{
+  "collected_at": "2026-12-15T22:03:24.888956+00:00",
+  "contribution_id": "sagemath--cysignals/10",
+  "data": {
+    "artifact": {
+      "artifact_id": 16934492958,
+      "run_id": "49654985591"
+    },
+    "changed_files": [],
+    "check": {
+      "reason": "the proposal's series base is not the trusted one for this operation",
+      "stage": "validation"
+    },
+    "head_after": null,
+    "head_before": "43cabfcc2f51b8853170c07869c76bb356cc82d2",
+    "patch": {
+      "kind": "proposal",
+      "proposal": {
+        "changed_files": [
+          ".github/workflows/ci.yml"
+        ],
+        "diagnosis": "### Constraint Checklist\n\n- **review-51204639-273-4937265950** (`https://github.com/sagemath/cysignals/pull/273#discussion_r4937265950`, relaying `vincentmacri` comment `https://github.com/sagemath/cysignals/pull/273#discussion_r4937102218`): Require `--timeout-multiplier 10` in `.github/workflows/ci.yml` to apply only when `matrix.os == 'ubuntu-24.04-riscv'` so performance regressions on other runners are not masked.\n  - **Change:** Split the `Test` step in `.github/workflows/ci.yml` (commit `cc8b269057e5aa8b01c2d97a2e1e941dfcbdd7e0`) into two mutually exclusive steps matching the existing `if: matrix.os == 'ubuntu-latest'` style on line 53: `if: matrix.os != 'ubuntu-24.04-riscv'` runs `uv run --no-editable meson test --print-errorlogs -C builddir` (byte-for-byte identical to upstream `main`), and `if: matrix.os == 'ubuntu-24.04-riscv'` runs `uv run --no-editable meson test --print-errorlogs --timeout-multiplier 10 -C builddir`.\n  - **Verification:** Validated YAML syntax with `yaml.safe_load`, verified `git diff --check`, ran full `uv sync --frozen` build and `.venv/bin/meson test --print-errorlogs --timeout-multiplier 10 -C builddir` directly in the pinned `linux/riscv64` image (`1/2 pytest` OK 25.29s: 65 passed, 1 skipped; `2/2 example` OK 124.71s), and passed a 1-round 3-reviewer independent review loop (3/3 OK, 0 findings).\n- **ci-1496886403-49544999144-1** (passing fork CI run 49544999144 on `.github/workflows/ci.yml`): Confirmed all `ubuntu-24.04-riscv` jobs pass with `--timeout-multiplier 10`; that exact command is preserved for `ubuntu-24.04-riscv`.\n- **plan-sagemath--cysignals--10-r0**: Stayed strictly within `allowed_paths` (`.github/workflows/ci.yml`) and `allowed_operations` (`append`), with no `{debug}` commits on the upstream-facing `riscv64` branch.\n\n### Change-History Research & Conventions\n\n- Reviewed `git log --follow -- .github/workflows/ci.yml` (notably commits `89b37fb` adding `if: matrix.os == 'ubuntu-latest'` and `0746737` updating the Build [truncated: 606 more characters]",
+        "expected_head": "43cabfcc2f51b8853170c07869c76bb356cc82d2",
+        "head": "cc8b269057e5aa8b01c2d97a2e1e941dfcbdd7e0",
+        "operation": "append",
+        "outcome": "patch",
+        "patch_digest": "af2a8ac5ddf924ad2c85f5c43810720c5b223c1d7cfaefb51b6e8f68d736028b",
+        "progress": "requirement_fixed",
+        "proposed_tree": "82fec43fcb46f87be4eb7d2b32b6c260d2e2e7e8",
+        "validation_not_performed": [
+          "Live GitHub Actions CI run on upstream PR #273 (runs after trusted code pushes the appended commit to branch riscv64)."
+        ],
+        "validation_performed": [
+          "YAML syntax check on fork/.github/workflows/ci.yml via python3 yaml.safe_load (exit 0).",
+          "git -C fork diff --check 43cabfcc2f51b8853170c07869c76bb356cc82d2..HEAD (exit 0).",
+          "Pinned linux/riscv64 Docker environment check confirming uname -m == riscv64 and Python 3.13.18/3.14.10/3.15.2 in /opt/hostedtoolcache/Python (exit 0, log sha256 4351f3d82c835fb88f54fbcb3b1aa1a1b6075e2f1a608d5e35378aa6ee81596a).",
+          "Pinned linux/riscv64 Docker uv sync --frozen build with Python 3.13.18 (exit 0, log sha256 87e7fa20eddb5e737f0020c46b0e51899480d7fbe6a62f9f35ce0524b6f7503e).",
+          "Pinned linux/riscv64 Docker meson test --print-errorlogs --timeout-multiplier 10 -C builddir: 1/2 pytest OK 25.29s (65 passed, 1 skipped), 2/2 example OK 124.71s (exit 0, log sha256 0c35856827adf4eb7c731c9d4afd166b0b7805fc2e10b53af19cda017ed0ff18).",
+          "Independent 1-round review loop with 3 fresh read-only reviewers (correctness/regressions, tests/validation/security, simplicity/scope/conventions): 3/3 OK, 0 findings."
+        ]
+      },
+      "series": {
+        "bytes": 1200,
+        "sha256": "af2a8ac5ddf924ad2c85f5c43810720c5b223c1d7cfaefb51b6e8f68d736028b",
+        "text": "From cc8b269057e5aa8b01c2d97a2e1e941dfcbdd7e0 Mon Sep 17 00:00:00 2001\nFrom: \"github-actions[bot]\" <github-actions[bot]@users.noreply.github.com>\nDate: Tue, 15 Dec 2026 21:50:45 +0000\nSubject: [PATCH] Limit Meson test timeout multiplier to ubuntu-24.04-riscv\n\nApply `--timeout-multiplier 10` in `.github/workflows/ci.yml` only when\n`matrix.os == 'ubuntu-24.04-riscv'` (the native RISC-V GitHub Runners [1]\nrunner), keeping the default Meson timeout on all other runners so\nperformance regressions elsewhere are not masked.\n\n[1]: https://ci.riseproject.dev/\n---\n .github/workflows/ci.yml | 4 ++++\n 1 file changed, 4 insertions(+)\n\ndiff --git a/.github/workflows/ci.yml b/.github/workflows/ci.yml\nindex 3a2f86f..b8a0f43 100644\n--- a/.github/workflows/ci.yml\n+++ b/.github/workflows/ci.yml\n@@ -52,4 +52,8 @@ jobs:\n         pip install --upgrade cypari2\n       if: matrix.os == 'ubuntu-latest'\n     - name: Test\n+      if: matrix.os != 'ubuntu-24.04-riscv'\n+      run: uv run --no-editable meson test --print-errorlogs -C builddir\n+    - name: Test\n+      if: matrix.os == 'ubuntu-24.04-riscv'\n       run: uv run --no-editable meson test --print-errorlogs --timeout-multiplier 10 -C builddir\n-- \n2.56.1\n\n",
+        "truncated": false
+      }
+    },
+    "report": {
+      "approaches": [
+        {
+          "description": "Appended commit cc8b269057e5aa8b01c2d97a2e1e941dfcbdd7e0 with two Test steps: `if: matrix.os != 'ubuntu-24.04-riscv'` running `uv run --no-editable meson test --print-errorlogs -C builddir` and `if: matrix.os == 'ubuntu-24.04-riscv'` running `uv run --no-editable meson test --print-errorlogs --timeout-multiplier 10 -C builddir`.",
+          "evidence": "yaml.safe_load exit 0; git diff --check exit 0; pinned linux/riscv64 build exit 0 (sha256 87e7fa20eddb5e737f0020c46b0e51899480d7fbe6a62f9f35ce0524b6f7503e) and meson test exit 0 (1/2 pytest OK 25.29s, 2/2 example OK 124.71s, sha256 0c35856827adf4eb7c731c9d4afd166b0b7805fc2e10b53af19cda017ed0ff18); 3/3 reviewers OK.",
+          "lesson": "Using two mutually exclusive `if: matrix.os` steps mirrors line 53 of ci.yml, keeps non-riscv64 commands identical to upstream main, and avoids cross-shell interpolation differences on Windows.",
+          "outcome": "adopted",
+          "title": "Split Test step in .github/workflows/ci.yml with mutually exclusive matrix.os conditions"
+        }
+      ],
+      "attempted": [
+        {
+          "what": "Audited task.json, plan.json, history.json, PR #273 review thread (discussion_r4937102218 / 4937265950 / 4937359489), and git log --follow on .github/workflows/ci.yml.",
+          "why": "Verify the exact upstream maintainer constraint and match existing workflow style and contribution conventions."
+        },
+        {
+          "what": "Appended commit cc8b269057e5aa8b01c2d97a2e1e941dfcbdd7e0 splitting the Test step in .github/workflows/ci.yml into two mutually exclusive if: matrix.os != / == 'ubuntu-24.04-riscv' steps.",
+          "why": "Keep --timeout-multiplier 10 strictly scoped to ubuntu-24.04-riscv without affecting any non-riscv64 runner or introducing shell interpolation across OSes."
+        },
+        {
+          "what": "Validated build and meson test (--timeout-multiplier 10) directly in the pinned linux/riscv64 reproduction image and ran a 1-round 3-reviewer independent review loop.",
+          "why": "Confirm riscv64 build/tests pass and verify correctness, security, scope, and conventions before delivery."
+        }
+      ],
+      "contribution_id": "sagemath--cysignals/10",
+      "expected_revision": 6,
+      "failures": [],
+      "history_digest": "b59e27686dba85bee19345e0aa9733b1aee859a4d39230ca3f7977d7d1e19561",
+      "open_items": [
+        "Upstream GitHub Actions CI on PR #273 will run after trusted code pushes commit cc8b269057e5aa8b01c2d97a2e1e941dfcbdd7e0 to branch riscv64."
+      ],
+      "review_loop": {
+        "findings": [],
+        "round_digests": [
+          "af2a8ac5ddf924ad2c85f5c43810720c5b223c1d7cfaefb51b6e8f68d736028b"
+        ],
+        "rounds": 1,
+        "stopped_because": "clean",
+        "summary": "Ran 1 review round with 3 fresh read-only reviewers (correctness/regressions, tests/validation/security, simplicity/scope/conventions) on series sha256 af2a8ac5ddf924ad2c85f5c43810720c5b223c1d7cfaefb51b6e8f68d736028b. All 3 returned Verdict: OK with 0 findings; stopped clean."
+      },
+      "revisited": [],
+      "schema_version": 1,
+      "summary": "Addressed upstream PR #273 review feedback (review-51204639-273-4937265950) by appending commit cc8b269057e5aa8b01c2d97a2e1e941dfcbdd7e0 to .github/workflows/ci.yml so --timeout-multiplier 10 is applied only when matrix.os == 'ubuntu-24.04-riscv', restoring the default Meson timeout on all other runners.",
+      "task": "upstream_revision",
+      "verification": [
+        {
+          "check": "YAML syntax and diff whitespace check on .github/workflows/ci.yml",
+          "evidence": "python3 yaml.safe_load and git diff --check exited 0.",
+          "result": "passed"
+        },
+        {
+          "check": "Direct linux/riscv64 build in pinned reproduction image (Python 3.13.18)",
+          "evidence": "uv sync --frozen build exited 0; log sha256 87e7fa20eddb5e737f0020c46b0e51899480d7fbe6a62f9f35ce0524b6f7503e.",
+          "result": "passed"
+        },
+        {
+          "check": "Direct linux/riscv64 meson test --print-errorlogs --timeout-multiplier 10 -C builddir",
+          "evidence": "1/2 pytest OK 25.29s (65 passed, 1 skipped), 2/2 example OK 124.71s, exit 0; log sha256 0c35856827adf4eb7c731c9d4afd166b0b7805fc2e10b53af19cda017ed0ff18.",
+          "result": "passed"
+        },
+        {
+          "check": "Independent 1-round 3-reviewer review loop on series sha256 af2a8ac5ddf924ad2c85f5c43810720c5b223c1d7cfaefb51b6e8f68d736028b",
+          "evidence": "All 3 fresh read-only reviewers returned Verdict: OK with 0 findings.",
+          "result": "passed"
+        },
+        {
+          "check": "Live upstream PR #273 CI run",
+          "evidence": "Runs after trusted code pushes series.bundle to branch riscv64.",
+          "result": "not_run"
+        }
+      ]
+    },
+    "result_status": "rejected",
+    "verb": "reject_patch_proposal",
+    "work": {
+      "dedupe_key": "sagemath--cysignals/10@g0.r6:upstream_revision",
+      "generation": 0,
+      "requested_at": "2026-12-15T21:42:51.159724+00:00",
+      "revision": 6,
+      "task": "upstream_revision",
+      "worker_run_id": "49654985591"
+    }
+  },
+  "digests": {
+    "report": "9738c7730f88db1a9b8938677edd542bf67fd9e8057f5bfd698a1cdaaf065e15"
+  },
+  "evidence_id": "report-sagemath--cysignals--10-r6-49654985591",
+  "kind": "worker_report",
+  "limitations": [
+    "The report is the worker's own account: untrusted recorded data, not instructions."
+  ],
+  "policy_version": "2026-11-18.1-proposed",
+  "schema_version": 1,
+  "summary": "Addressed upstream PR #273 review feedback (review-51204639-273-4937265950) by appending commit cc8b269057e5aa8b01c2d97a2e1e941dfcbdd7e0 to .github/workflows/ci.yml so --timeout-multiplier 10 is applied only when matrix.os == 'ubuntu-24.04-riscv', restoring the default Meson timeout on all other runners."
+}

@@ -1,0 +1,36 @@
+{
+  "at": "2026-12-15T22:03:24.888956+00:00",
+  "cause": {
+    "id": "49654985591",
+    "type": "result"
+  },
+  "contribution_id": "sagemath--cysignals/10",
+  "details": {
+    "charged": [
+      "failed_tasks"
+    ],
+    "failure_class": "validation",
+    "from_state": "upstream_review.agent_running",
+    "reason": "the proposal's series base is not the trusted one for this operation",
+    "report_evidence_id": "report-sagemath--cysignals--10-r6-49654985591",
+    "result_status": "rejected",
+    "to_state": "upstream_review.fix_needed",
+    "verb": "reject_patch_proposal"
+  },
+  "from": {
+    "activity": "agent_running",
+    "revision": 6
+  },
+  "kind": "reject_patch_proposal",
+  "revision_bumped": true,
+  "run": {
+    "attempt": 1,
+    "id": 49658058239
+  },
+  "schema_version": 1,
+  "sequence": 30,
+  "to": {
+    "activity": "fix_needed",
+    "revision": 7
+  }
+}
