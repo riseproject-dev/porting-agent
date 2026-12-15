@@ -578,7 +578,7 @@ class TestWordingIsTheTable(unittest.TestCase):
         self.assertIn("/upstreaming refresh", visible)
         self.assertNotIn("upstream PR", visible)
 
-    def test_interrupted_ci_in_development_names_the_refresh_for_a_series_change(self):
+    def test_interrupted_ci_in_development_names_a_review_for_a_series_change(self):
         waiting = contribution(phase="development", activity="waiting_human",
                                pending_human_action={
                                    "kind": "ci_interrupted", "requested_at": NOW,
@@ -592,7 +592,78 @@ class TestWordingIsTheTable(unittest.TestCase):
         self.assertIn("CI runs were interrupted again and again.", visible)
         self.assertIn("/upstreaming resume", visible)
         self.assertIn("to rerun the jobs", visible)
-        self.assertIn("comment here on what to change, then post `/upstreaming refresh", visible)
+        self.assertIn("request the change in a review of [the development PR]"
+                      "(https://github.com/riseproject-upstreaming/proj/pull/1): the agent then "
+                      "answers it, with no command needed.", visible)
+
+    CI = {"schema_version": 1, "evidence_id": "ci-2-777-3", "contribution_id": "example--proj/12",
+          "kind": "ci", "collected_at": NOW, "summary": "ci",
+          "ci": {"repository": "riseproject-upstreaming/proj", "repository_id": 2, "run_id": 777,
+                 "run_attempt": 3, "workflow_path": ".github/workflows/ci.yml", "head_sha": SHA_A,
+                 "jobs": [{"name": "build", "job_id": 11, "conclusion": "success"},
+                          {"name": "macos-latest", "job_id": 12, "conclusion": "cancelled"},
+                          {"name": "macos-15-intel", "job_id": 13, "conclusion": "cancelled"}]}}
+
+    def waiting_for_ci(self):
+        waiting = contribution(phase="development", activity="waiting_human",
+                               pending_human_action={
+                                   "kind": "ci_interrupted", "requested_at": NOW,
+                                   "reminded_at": None, "escalated_at": None,
+                                   "counter": "test_reruns"})
+        event = table_event("exhaust_test_reruns", "development.waiting_ci",
+                            "development.waiting_human")
+        event["details"].update(evidence_id="ci-2-777-3",
+                                interrupted_jobs=["macos-latest", "macos-15-intel"])
+        return waiting, event
+
+    def test_the_interrupted_jobs_are_numbered_references_defined_at_the_end(self):
+        waiting, event = self.waiting_for_ci()
+        body = status_ledger.render(event, waiting, "https://github.com/run", ci=(event, [self.CI]))
+        visible, end = body.split("<details>")[0], body.split("</details>")[1]
+        self.assertIn("- Interrupted jobs: `macos-latest` [1], `macos-15-intel` [2].", visible)
+        runs = "https://github.com/riseproject-upstreaming/proj/actions/runs/777"
+        self.assertIn(f"\n\n[1]: {runs}/job/12?pr=1\n[2]: {runs}/job/13?pr=1\n\n<!-- upstreaming-ledger:", end)
+        self.assertNotIn("build", visible)
+        # Without CI evidence, nothing is referenced.
+        bare = status_ledger.render(event, waiting, "https://github.com/run")
+        self.assertNotIn("[1]", bare)
+
+    def test_a_run_without_failing_jobs_is_referenced_as_its_workflow_run(self):
+        waiting, event = self.waiting_for_ci()
+        event["details"].pop("interrupted_jobs")
+        passed = json.loads(json.dumps(self.CI))
+        for job in passed["ci"]["jobs"]:
+            job["conclusion"] = "success"
+        body = status_ledger.render(event, waiting, "https://github.com/run", ci=(event, [passed]))
+        self.assertIn("- CI: the `ci.yml` run [1].", body)
+        self.assertIn("[1]: https://github.com/riseproject-upstreaming/proj/actions/runs/777?pr=1\n", body)
+
+    def test_a_reminder_references_the_ci_of_the_wait_it_reminds_of(self):
+        waiting, event = self.waiting_for_ci()
+        event.update(sequence=1, to={"activity": "waiting_human"}, revision_bumped=True)
+        reminder = table_event("record_reminder", "development.waiting_human",
+                               "development.waiting_human", sequence=2)
+        reminder["details"].update(pending_human_action="ci_interrupted", requested_at=NOW)
+        with tempfile.TemporaryDirectory() as td:
+            root = Path(td)
+            events = root / ".state/events/example--proj--12"
+            events.mkdir(parents=True)
+            (root / ".state/evidence").mkdir()
+            (root / ".state/evidence/ci-2-777-3.json").write_text(json.dumps(self.CI))
+            (root / ".state/contributions").mkdir()
+            (root / ".state/contributions/example--proj--12.json").write_text(json.dumps(waiting))
+            for e in (event, reminder):
+                (events / f"{e['sequence']:08d}.json").write_text(json.dumps(e))
+            api = FakeApi()
+            with patch("status_ledger.Api", return_value=api):
+                status_ledger.publish(root, {"written": []}, "token", "https://github.com/run")
+        posted = [body["body"] for method, _path, body in api.calls if method == "POST"]
+        self.assertEqual(len(posted), 2)
+        for body in posted:
+            self.assertIn("`macos-latest` [1]", body)
+            self.assertIn("[1]: https://github.com/riseproject-upstreaming/proj/actions/runs/777/job/12?pr=1",
+                          body)
+        self.assertTrue(posted[1].startswith("Reminder: "))
 
     def test_spent_provisioning_attempts_name_the_count_and_the_last_cause(self):
         import provisioning
