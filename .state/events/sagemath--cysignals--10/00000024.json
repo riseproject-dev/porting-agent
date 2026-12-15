@@ -1,0 +1,26 @@
+{
+  "at": "2026-12-15T17:19:51.739492+00:00",
+  "cause": {
+    "id": "upstream-branch-43cabfcc2f51b8853170c07869c76bb356cc82d2",
+    "type": "tick"
+  },
+  "contribution_id": "sagemath--cysignals/10",
+  "details": {
+    "ci_dispatch": "not_needed: the clean head has the tree of the candidate head without the workflow changes of its debug commits: .github/workflows/ci.yml",
+    "from_state": "handoff.preparing",
+    "head": "43cabfcc2f51b8853170c07869c76bb356cc82d2",
+    "to_state": "handoff.preparing",
+    "verb": "confirm_clean_head",
+    "written": true
+  },
+  "from": {},
+  "kind": "confirm_clean_head",
+  "revision_bumped": false,
+  "run": {
+    "attempt": 1,
+    "id": 49600650597
+  },
+  "schema_version": 1,
+  "sequence": 24,
+  "to": {}
+}
