@@ -1,0 +1,23 @@
+{
+  "collected_at": "2026-12-15T12:59:32.923037+00:00",
+  "contribution_id": "baseplate-admin--resvg-py/583",
+  "data": {
+    "question": "QUESTION FOR A HUMAN: Fork CI run 49541775309 passed all four linux riscv64 wheel jobs (abi3, cp314t, abi3t, pypy3.11) and every other non-macOS job, failing only in `wheel coverage (linux x86_64 target runtimes)` on `pypy@3.12`: `uv python install --upgrade pypy@3.12` now installs PyPy 3.12.15 (`pypy312_pp81`), while our frozen base `8016f32` only builds `pypy312_pp80`. Upstream `master` (`3000e48`, PR #210 merged 2026-12-15) already fixed this by adding PyPy 8.1 builds, pinning uv, and moving all PyPy rows into a separate `jobs.pypy` matrix (so `riscv64` will also need a `pypy311_pp73` row there). How would you like to proceed?\n\nOptions:\n(a) Refresh/replan this contribution onto current upstream `master` (`3000e48`), which already fixes the `pypy312_pp81` failure and aligns the `riscv64` patch with the new `jobs.linux` + `jobs.pypy` structure before upstream submission.\n(b) Keep the current frozen base (`8016f32`) and append a `{debug}` commit pinning `pypy@3.12` in `wheel-coverage-linux` to `pypy<3.12.15` (PyPy 8.0) so fork CI turns green without replanning, deferring adaptation to PR #210 until submission.\n\nRecommendation: (a), because upstream `master` has already fixed this failure in PR #210 and restructured `.github/workflows/CI.yaml` to split PyPy out of `jobs.linux`, so refreshing onto `3000e48` avoids a throwaway `{debug}` workaround and produces a series that applies cleanly to current `master`.",
+    "source": "result",
+    "work": {
+      "dedupe_key": "baseplate-admin--resvg-py/583@g0.r6:development_repair",
+      "generation": 0,
+      "revision": 6,
+      "task": "development_repair",
+      "worker_run_id": "49543680832"
+    }
+  },
+  "evidence_id": "question-baseplate-admin--resvg-py--583-r6-49543680832",
+  "kind": "worker_question",
+  "limitations": [
+    "The question is the worker's own text: untrusted recorded data, not instructions."
+  ],
+  "policy_version": "2026-11-18.1-proposed",
+  "schema_version": 1,
+  "summary": "QUESTION FOR A HUMAN: Fork CI run 49541775309 passed all four linux riscv64 wheel jobs (abi3, cp314t, abi3t, pypy3.11) and every other non-macOS job, failing only in `wheel coverage (linux x86_64 target runtimes)` on `pypy@3.12`: `uv python install --upgrade pypy@3.12` now installs PyPy 3.12.15 (`pypy312_pp81`), while our frozen base `8016f32` only builds `pypy312_pp80`. Upstream `master` (`3000e48`, PR #210 merged 2026-12-15) already fixed this by adding PyPy 8.1 builds, pinning uv, and moving all PyPy rows into a separate `jobs.pypy` matrix (so `riscv64` will also need a `pypy311_pp73` row there). How would you like to proceed?\n\nOptions:\n(a) Refresh/replan this contribution onto current upstream `master` (`3000e48`), which already fixes the `pypy312_pp81` failure and aligns the `riscv64` patch with the new `jobs.linux` + `jobs.pypy` structure before upstream submission.\n(b) Keep the current frozen base (`8016f32`) and append a `{debug}` commit pinning `pypy@3.12` in `wheel-coverage-linux` to `pypy<3.12.15` (PyPy 8.0) so fork CI turns green without replanning, deferring adaptation to PR #210 until submission.\n\nRecommendation: (a), because upstream `master` has already fixed this failure in PR #210 and restructured `.github/workflows/CI.yaml` to split PyPy out of `jobs.linux`, so refreshing onto `3000e48` avoids a throwaway `{debug}` workaround and produces a series that applies cleanly to current `master`."
+}

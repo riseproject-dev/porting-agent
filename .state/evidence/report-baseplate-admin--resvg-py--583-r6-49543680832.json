@@ -1,0 +1,122 @@
+{
+  "collected_at": "2026-12-15T12:59:32.923037+00:00",
+  "contribution_id": "baseplate-admin--resvg-py/583",
+  "data": {
+    "artifact": {
+      "artifact_id": 16882975612,
+      "run_id": "49543680832"
+    },
+    "changed_files": [],
+    "check": {
+      "reason": "QUESTION FOR A HUMAN: Fork CI run 49541775309 passed all four linux riscv64 wheel jobs (abi3, cp314t, abi3t, pypy3.11) and every other non-macOS job, failing only in `wheel coverage (linux x86_64 target runtimes)` on `pypy@3.12`: `uv python install --upgrade pypy@3.12` now installs PyPy 3.12.15 (`pypy312_pp81`), while our frozen base `8016f32` only builds `pypy312_pp80`. Upstream `master` (`3000e48`, PR #210 merged 2026-12-15) already fixed this by adding PyPy 8.1 builds, pinning uv, and moving all PyPy rows into a separate `jobs.pypy` matrix (so `riscv64` will also need a `pypy311_pp73` row there). How would you like to proceed?\n\nOptions:\n(a) Refresh/replan this contribution onto current upstream `master` (`3000e48`), which already fixes the `pypy312_pp81` failure and aligns the `riscv64` patch with the new `jobs.linux` + `jobs.pypy` structure before upstream submission.\n(b) Keep the current frozen base (`8016f32`) and append a `{debug}` commit pinning `pypy@3.12` in `wheel-coverage-linux` to `pypy<3.12.15` (PyPy 8.0) so fork CI turns green without replanning, deferring adaptation to PR #210 until submission.\n\nRecommendation: (a), because upstream `master` has already fixed this failure in PR #210 and restructured `.github/workflows/CI.yaml` to split PyPy out of `jobs.linux`, so refreshing onto `3000e48` avoids a throwaway `{debug}` workaround and produces a series that applies cleanly to current `master`.",
+      "stage": "needs_clarification"
+    },
+    "head_after": null,
+    "head_before": "88d1519e55586eb2bdde56e1056d609b85a96c89",
+    "patch": {
+      "kind": "proposal",
+      "proposal": {
+        "blockers": [
+          "Fork CI job 'wheel coverage (linux x86_64 target runtimes)' fails deterministically on frozen base 8016f32 because uv installs PyPy 3.12.15 (pypy312_pp81) while base 8016f32 only builds pypy312_pp80; upstream PR #210 (3000e48) fixed this and moved PyPy into jobs.pypy."
+        ],
+        "diagnosis": "QUESTION FOR A HUMAN: Fork CI run 49541775309 passed all four linux riscv64 wheel jobs (abi3, cp314t, abi3t, pypy3.11) and every other non-macOS job, failing only in `wheel coverage (linux x86_64 target runtimes)` on `pypy@3.12`: `uv python install --upgrade pypy@3.12` now installs PyPy 3.12.15 (`pypy312_pp81`), while our frozen base `8016f32` only builds `pypy312_pp80`. Upstream `master` (`3000e48`, PR #210 merged 2026-12-15) already fixed this by adding PyPy 8.1 builds, pinning uv, and moving all PyPy rows into a separate `jobs.pypy` matrix (so `riscv64` will also need a `pypy311_pp73` row there). How would you like to proceed?\n\nOptions:\n(a) Refresh/replan this contribution onto current upstream `master` (`3000e48`), which already fixes the `pypy312_pp81` failure and aligns the `riscv64` patch with the new `jobs.linux` + `jobs.pypy` structure before upstream submission.\n(b) Keep the current frozen base (`8016f32`) and append a `{debug}` commit pinning `pypy@3.12` in `wheel-coverage-linux` to `pypy<3.12.15` (PyPy 8.0) so fork CI turns green without replanning, deferring adaptation to PR #210 until submission.\n\nRecommendation: (a), because upstream `master` has already fixed this failure in PR #210 and restructured `.github/workflows/CI.yaml` to split PyPy out of `jobs.linux`, so refreshing onto `3000e48` avoids a throwaway `{debug}` workaround and produces a series that applies cleanly to current `master`.",
+        "expected_head": "88d1519e55586eb2bdde56e1056d609b85a96c89",
+        "failure_cluster": "upstream_base_pypy312_pp81_mismatch",
+        "operation": "none",
+        "outcome": "needs_clarification",
+        "progress": "new_causal_evidence",
+        "validation_not_performed": [
+          "Did not rebuild riscv64 wheels or rerun pytest because no code was modified (operation: none, outcome: needs_clarification); head 88d1519 already passed local riscv64 pytest in r5 (41 passed, 1 skipped) and all 4 riscv64 fork CI jobs in run 49541775309."
+        ],
+        "validation_performed": [
+          "Inspected CI evidence ci-1479304563-49541775309-1 (run 49541775309 attempt 1): all 4 linux riscv64 wheel jobs (abi3, cp314t, abi3t, pypy3.11) and all other non-macOS jobs passed; only wheel-coverage-linux failed on x86_64 pypy@3.12 (PyPy 3.12.15 requires pypy312_pp81 while base 8016f32 only builds pypy312_pp80).",
+          "Checked upstream baseplate-admin/resvg-py master (3000e48b0f4d0578c1460e952678db6198a19795, PR #210 merged 2026-12-15): confirmed PR #210 fixed this exact pypy312_pp81 failure, pinned uv to 0.13.15, and split PyPy builds out of jobs.linux into jobs.pypy.",
+          "Confirmed exact reproduction image architecture (uname -m = riscv64) and checkout HEAD 88d1519e55586eb2bdde56e1056d609b85a96c89."
+        ]
+      }
+    },
+    "question_evidence_id": "question-baseplate-admin--resvg-py--583-r6-49543680832",
+    "report": {
+      "approaches": [
+        {
+          "description": "The failure in wheel-coverage-linux is deterministic on frozen base 8016f32 (so no_change/rerun would fail again) and unrelated to our riscv64 patch. Because upstream PR #210 (3000e48) both fixed the pypy312_pp81 issue and restructured CI.yaml to move PyPy out of jobs.linux into jobs.pypy, asked the human whether to refresh/replan onto master or apply a {debug} pin to pypy@3.12 on 8016f32.",
+          "evidence": "ci-1479304563-49541775309-1 shows all 4 linux riscv64 jobs green and x86_64 pypy@3.12 failing on pypy312_pp81; upstream commit 3000e48b0f4d0578c1460e952678db6198a19795 (PR #210) fixes this and restructures CI.yaml (+163/-63).",
+          "lesson": "When upstream master has both fixed a deterministic frozen-base CI break and restructured the modified workflow file, ask the human before adding another {debug} workaround on a stale base.",
+          "outcome": "adopted",
+          "title": "Ask human (needs_clarification) between refreshing onto master (3000e48) vs {debug} pin on 8016f32"
+        },
+        {
+          "description": "Considered returning no_change because the failure is unrelated to the riscv64 patch.",
+          "evidence": "uv python install --upgrade pypy@3.12 deterministically selects PyPy 3.12.15 (pypy312_pp81), which cannot match the pypy312_pp80 wheel built on base 8016f32.",
+          "lesson": "Do not use no_change for deterministic upstream-release mismatches on a frozen base.",
+          "outcome": "abandoned",
+          "title": "Deliver no_change to rerun failed CI job"
+        }
+      ],
+      "attempted": [
+        {
+          "what": "Inspect CI evidence ci-1479304563-49541775309-1 and its failing job log cilog-ci-1479304563-49541775309-1",
+          "why": "Identify whether the failure on head 88d1519 was caused by the riscv64 series or by an external/base issue."
+        },
+        {
+          "what": "Query upstream baseplate-admin/resvg-py commits, PRs, workflow runs, and current master .github/workflows/CI.yaml",
+          "why": "Verify whether upstream hit and fixed the PyPy 3.12.15 (pypy312_pp81) mismatch after frozen base 8016f32."
+        }
+      ],
+      "contribution_id": "baseplate-admin--resvg-py/583",
+      "expected_revision": 6,
+      "failures": [
+        {
+          "evidence": "uv installed PyPy 3.12.15 requiring ABI tag pypy312_pp81, while frozen base 8016f32 only built pypy312_pp80 (cilog-ci-1479304563-49541775309-1).",
+          "what": "wheel coverage (linux x86_64 target runtimes) failed on pypy@3.12 in fork CI run 49541775309"
+        }
+      ],
+      "history_digest": "d74b6bbb0271ab20d33b8a5ed2354f0930889edaf8df1d8fc513d345a7c5ac05",
+      "open_items": [
+        "Human decision needed: refresh/replan onto upstream master (3000e48, PR #210) or add a {debug} pypy@3.12 pin on frozen base 8016f32."
+      ],
+      "revisited": [],
+      "schema_version": 1,
+      "summary": "Diagnosed fork CI run 49541775309 failure on head 88d1519: all 4 linux riscv64 jobs and every other non-macOS job passed, and only wheel-coverage-linux failed on x86_64 pypy@3.12 because uv now installs PyPy 3.12.15 (pypy312_pp81) while frozen base 8016f32 only builds pypy312_pp80. Upstream PR #210 (3000e48) already fixed this and split PyPy into jobs.pypy. Delivered needs_clarification asking whether to refresh onto master (3000e48) or add a {debug} pypy@3.12 pin on 8016f32.",
+      "task": "development_repair",
+      "verification": [
+        {
+          "check": "Fork CI run 49541775309 attempt 1 job outcomes",
+          "evidence": "All 4 linux riscv64 jobs (abi3, cp314t, abi3t, pypy3.11) and all other non-macOS jobs succeeded; only wheel-coverage-linux failed on x86_64 pypy@3.12.",
+          "result": "passed"
+        },
+        {
+          "check": "Upstream master CI.yaml inspection at 3000e48b0f4d0578c1460e952678db6198a19795",
+          "evidence": "Confirmed PR #210 added PyPy 8.1 builds, pinned uv to 0.13.15, and moved PyPy targets into jobs.pypy; upstream run 49517431918 passed.",
+          "result": "passed"
+        },
+        {
+          "check": "Reproduction image sanity check on riscv64",
+          "evidence": "uname -m = riscv64, HEAD = 88d1519e55586eb2bdde56e1056d609b85a96c89, exit 0, log sha256 13ba87f0f950e0486a60cc4e42c3cc1371312574b0293bb3354cf3984acd7da3.",
+          "result": "passed"
+        }
+      ]
+    },
+    "result_status": "needs_clarification",
+    "verb": "require_clarification",
+    "work": {
+      "dedupe_key": "baseplate-admin--resvg-py/583@g0.r6:development_repair",
+      "generation": 0,
+      "requested_at": "2026-12-15T12:47:46.815154+00:00",
+      "revision": 6,
+      "task": "development_repair",
+      "worker_run_id": "49543680832"
+    }
+  },
+  "digests": {
+    "report": "321f0e23323f65a45f27572ee81e1ece226b7740a50e14af33035bedc4510afa"
+  },
+  "evidence_id": "report-baseplate-admin--resvg-py--583-r6-49543680832",
+  "kind": "worker_report",
+  "limitations": [
+    "The report is the worker's own account: untrusted recorded data, not instructions."
+  ],
+  "policy_version": "2026-11-18.1-proposed",
+  "schema_version": 1,
+  "summary": "Diagnosed fork CI run 49541775309 failure on head 88d1519: all 4 linux riscv64 jobs and every other non-macOS job passed, and only wheel-coverage-linux failed on x86_64 pypy@3.12 because uv now installs PyPy 3.12.15 (pypy312_pp81) while frozen base 8016f32 only builds pypy312_pp80. Upstream PR #210 (3000e48) already fixed this and split PyPy into jobs.pypy. Delivered needs_clarification asking whether to refresh onto master (3000e48) or add a {debug} pypy@3.12 pin on 8016f32."
+}
