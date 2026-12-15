@@ -1,0 +1,32 @@
+{
+  "at": "2026-12-15T18:21:11.927973+00:00",
+  "cause": {
+    "id": "provision-r0-1",
+    "type": "tick"
+  },
+  "contribution_id": "zopefoundation--zope.interface/9",
+  "details": {
+    "fork": "riseproject-upstreaming/zope.interface",
+    "from_state": "queued.provisioning",
+    "head": "5ba3f4037a5506476bf9d556692fca29e40655b0",
+    "reused": false,
+    "to_state": "planning.idle",
+    "verb": "provision_fork"
+  },
+  "from": {
+    "activity": "provisioning",
+    "phase": "queued"
+  },
+  "kind": "provision_fork",
+  "revision_bumped": false,
+  "run": {
+    "attempt": 1,
+    "id": 49613225137
+  },
+  "schema_version": 1,
+  "sequence": 2,
+  "to": {
+    "activity": "idle",
+    "phase": "planning"
+  }
+}
