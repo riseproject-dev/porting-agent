@@ -48,8 +48,8 @@ class TestStatusLedger(unittest.TestCase):
         event["sequence"] = 2
         body = status_ledger.render(event, record, "https://github.com/run")
         shown, folded = body.split("<details>\n<summary>Details</summary>")
-        self.assertIn("**Your action:** Nothing to do. To start again, post "
-                      '`/upstreaming refresh revision=4 reason="..."`.', shown)
+        self.assertIn("**Your action:** Nothing to do. To start again, post this command:\n\n"
+                      '```text\n/upstreaming refresh revision=4 reason="..."\n```', shown)
         self.assertIn("- Reason: No patch.", shown)
         # The short entry names no state, verb, or run.
         for technical in ("parked.idle", "plan_parked", "Workflow run", "r4"):

@@ -1237,7 +1237,8 @@ def _entry(event: dict, record: dict) -> tuple[str, str, list[str], str | None]:
         bullets = _facts(details, record)
         if record.get("parked_reason"):
             bullets.append(_sentence("Reason: " + _markdown(record["parked_reason"])))
-        return (what, _fill("Nothing to do. To start again, post {refresh}.", record), bullets[:2], None)
+        return (what, "Nothing to do. To start again, post this command:", bullets[:2],
+                _command(record, "refresh").strip("`"))
     if target in ("closed.idle", "released.idle"):
         what = {"verify_release": "The riscv64 release is out.",
                 "close_planning": "Planning found that nothing is left to port, so this was closed.",
