@@ -1,0 +1,134 @@
+{
+  "collected_at": "2026-12-15T17:17:42.848108+00:00",
+  "contribution_id": "sagemath--cysignals/10",
+  "data": {
+    "artifact": {
+      "artifact_id": 16909475139,
+      "run_id": "49595615235"
+    },
+    "changed_files": [],
+    "head_after": null,
+    "head_before": "d06616d976f4e4c0b42c87d55d5108fda1369c6c",
+    "patch": {
+      "kind": "proposal",
+      "proposal": {
+        "expected_head": "d06616d976f4e4c0b42c87d55d5108fda1369c6c"
+      },
+      "series": {
+        "bytes": 2950,
+        "sha256": "60e087a83d7faf50ff0529469c44d0584c17c82aa9308e59edbb844628f47f33",
+        "text": "From bf0b3dd8b760173240360d0e4b67132650f148ae Mon Sep 17 00:00:00 2001\nFrom: \"github-actions[bot]\" <github-actions[bot]@users.noreply.github.com>\nDate: Mon, 14 Dec 2026 22:20:19 +0000\nSubject: [PATCH 1/2] Add ubuntu-24.04-riscv to CI and wheel build matrices\n\nAdd native Linux riscv64 support to `.github/workflows/ci.yml` and\n`.github/workflows/dist.yml` using the `ubuntu-24.04-riscv` runner from\nRISC-V GitHub Runners [1], following the existing `ubuntu-24.04-arm`\nper-architecture runner topology.\n\n[1]: https://ci.riseproject.dev/\n---\n .github/workflows/ci.yml   | 2 +-\n .github/workflows/dist.yml | 1 +\n 2 files changed, 2 insertions(+), 1 deletion(-)\n\ndiff --git a/.github/workflows/ci.yml b/.github/workflows/ci.yml\nindex 1c9dd50..45e9f50 100644\n--- a/.github/workflows/ci.yml\n+++ b/.github/workflows/ci.yml\n@@ -21,7 +21,7 @@ jobs:\n     strategy:\n       fail-fast: false\n       matrix:\n-        os: ['macos-15-intel', 'macos-latest', 'darwin-27', 'ubuntu-latest', 'windows-latest', 'ubuntu-24.04-arm']\n+        os: ['macos-15-intel', 'macos-latest', 'darwin-27', 'ubuntu-latest', 'windows-latest', 'ubuntu-24.04-arm', 'ubuntu-24.04-riscv']\n         python-version: ['3.13', '3.14', '3.14t', '3.15']\n         include:\n           - os: darwin-27\ndiff --git a/.github/workflows/dist.yml b/.github/workflows/dist.yml\nindex b2822d1..014bb29 100644\n--- a/.github/workflows/dist.yml\n+++ b/.github/workflows/dist.yml\n@@ -46,6 +46,7 @@ jobs:\n           - windows-latest\n           - windows-11-arm\n           - ubuntu-24.04-arm\n+          - ubuntu-24.04-riscv\n           - macos-15-intel\n           - macos-latest\n           - darwin-27\n-- \n2.56.1\n\n\nFrom b751c3ceb85fd2e78cb766962e10db96a5c3ded1 Mon Sep 17 00:00:00 2001\nFrom: \"github-actions[bot]\" <github-actions[bot]@users.noreply.github.com>\nDate: Tue, 15 Dec 2026 01:01:56 +0000\nSubject: [PATCH 2/2] Increase Meson test timeout multiplier in CI\n\nThe Meson `example` test in `meson.build` uses Meson's default 30-second\ntimeout while building an sdist and wheel with meson-python, Cython, and\nC++. On slower runners such as `ubuntu-24.04-riscv` and\n`macos-15-intel`, this exceeds 30 seconds and terminates with SIGTERM.\n\nPass `--timeout-multiplier 10` to `meson test` in\n`.github/workflows/ci.yml` so the `example` build test gets a 300-second\ntimeout matching `pytest`'s base timeout in `meson.build` (this also\nscales `pytest` from 300s to 3000s).\n---\n .github/workflows/ci.yml | 2 +-\n 1 file changed, 1 insertion(+), 1 deletion(-)\n\ndiff --git a/.github/workflows/ci.yml b/.github/workflows/ci.yml\nindex 45e9f50..3a2f86f 100644\n--- a/.github/workflows/ci.yml\n+++ b/.github/workflows/ci.yml\n@@ -52,4 +52,4 @@ jobs:\n         pip install --upgrade cypari2\n       if: matrix.os == 'ubuntu-latest'\n     - name: Test\n-      run: uv run --no-editable meson test --print-errorlogs -C builddir\n+      run: uv run --no-editable meson test --print-errorlogs --timeout-multiplier 10 -C builddir\n-- \n2.56.1\n\n",
+        "truncated": false
+      }
+    },
+    "report": {
+      "approaches": [
+        {
+          "description": "Cherry-picked 5ae18338aca16285d75acfa79328ec36e9cd81dd and 5e2378c853063b9fdeefcec087284c8896722a29 onto a845dc60f82336f6ffcda51170c6fa6adc0da503 on branch rewrite, wrapped and clarified commit 2's timeout explanation, and wrote a structured Summary/Rationale/Validation PR description.",
+          "evidence": "git diff --exit-code confirmed exact tree identity against both approved non-debug commits; yaml.safe_load and git diff --check passed; 2-round 3-reviewer loop ended clean (series_digest=60e087a83d7faf50ff0529469c44d0584c17c82aa9308e59edbb844628f47f33, text_digest=099523e0b73a216aeff0afebcc76067817623a4c6582e87113425efe0495a1b1).",
+          "lesson": "Separating workflow capabilities accurately between ci.yml and dist.yml and stating exact executed fork CI job counts prevents ambiguity in upstream PR descriptions.",
+          "outcome": "adopted",
+          "title": "Keep 2 linear non-debug commits with reworded commit 2 body and explicit PR description"
+        }
+      ],
+      "attempted": [
+        {
+          "what": "Reshaped the approved riscv64-dev series onto base_sha on branch rewrite without {debug} commits",
+          "why": "Upstream submission must exclude fork-only {debug} commits (c48ab0e8 and d06616d9) while keeping exact tree states and order of the approved non-debug commits."
+        },
+        {
+          "what": "Authored upstream PR title and description and verified them with a 2-round 3-reviewer review loop",
+          "why": "Ensure compliance with CONTRIBUTING.md, commit_conventions, Rule 8, and maintainer expectations (dimpase, tornaria, tobiasdiez) with factual validation claims."
+        }
+      ],
+      "contribution_id": "sagemath--cysignals/10",
+      "expected_revision": 5,
+      "failures": [],
+      "history_digest": "1c4e434f84f53076761ae1449c09dfee6d75f0bcf0895107b2f15d2ed39d5ccf",
+      "open_items": [
+        "Distributions workflow (.github/workflows/dist.yml) will build and test riscv64 wheels on the upstream PR once opened."
+      ],
+      "review_loop": {
+        "findings": [
+          {
+            "closed_in_round": 2,
+            "detail": "text.md line 11 implied both ci.yml and dist.yml use windows-11-arm and pypa/cibuildwheel@v4.3.5, whereas only dist.yml uses those.",
+            "resolution": "Split the sentence in text.md to scope ubuntu-24.04-arm to both workflows and windows-11-arm plus pypa/cibuildwheel@v4.3.5 to dist.yml; verified in Round 2.",
+            "round": 1,
+            "severity": "P1",
+            "status": "fixed",
+            "title": "Conflated ci.yml and dist.yml runners and actions in PR description"
+          },
+          {
+            "closed_in_round": 2,
+            "detail": "text.md line 16 said 'all matrix jobs passed' when fork CI run 49544999144 ran 4 of the 7 matrix OS entries (16 jobs).",
+            "resolution": "Changed wording to 'all 16 jobs passed' alongside the exact 4 runners and 4 Python versions executed; verified in Round 2.",
+            "round": 1,
+            "severity": "P1",
+            "status": "fixed",
+            "title": "Ambiguous 'all matrix jobs passed' wording in PR Validation section"
+          },
+          {
+            "closed_in_round": 2,
+            "detail": "Patch 2/2 body said 'matching pytest' without noting that --timeout-multiplier 10 matches pytest's base 300s timeout while scaling pytest to 3000s.",
+            "resolution": "Reworded Patch 2/2 commit body (no code/tree change) to state 'matching pytest's base timeout in meson.build (this also scales pytest from 300s to 3000s)'; verified in Round 2.",
+            "round": 1,
+            "severity": "P2",
+            "status": "fixed",
+            "title": "Commit 2 body omitted that --timeout-multiplier 10 also scales pytest"
+          }
+        ],
+        "round_digests": [
+          "70c53943b341b94c82ac630b1345bc684af896b534cd56267829ebcac395a728",
+          "60e087a83d7faf50ff0529469c44d0584c17c82aa9308e59edbb844628f47f33"
+        ],
+        "rounds": 2,
+        "stopped_because": "clean",
+        "summary": "Ran 2 rounds of 3 fresh read-only reviewers (commit conventions/tree integrity, PR text/expectations, workflow correctness/security/scope). Round 1 identified 2 P1 precision fixes in text.md and 1 P2 wording note in commit 2; all 3 were fixed without code changes and confirmed clean by all 3 reviewers in Round 2.",
+        "text_digest": "099523e0b73a216aeff0afebcc76067817623a4c6582e87113425efe0495a1b1"
+      },
+      "revisited": [],
+      "schema_version": 1,
+      "summary": "Prepared the upstream submission rewrite for sagemath/cysignals by cherry-picking the 2 non-debug commits onto base_sha (dropping both fork-only {debug} commits), polishing the second commit message, drafting the PR title and description, and passing a 2-round 3-reviewer review loop.",
+      "task": "submission_rewrite",
+      "verification": [
+        {
+          "check": "Exact tree identity of rewritten commits against approved non-debug commits",
+          "evidence": "HEAD~1 tree ef52c90aac89346c37f7e10645e650880e01c8a1 == 5ae18338^{tree}; HEAD tree 5723eaafda672bef775fb40886fd84aab372ca82 == 5e2378c8^{tree}.",
+          "result": "passed"
+        },
+        {
+          "check": "YAML syntax and git diff --check on rewritten series",
+          "evidence": "python3 yaml.safe_load on .github/workflows/ci.yml and .github/workflows/dist.yml exited 0; git diff --check a845dc60..HEAD exited 0.",
+          "result": "passed"
+        },
+        {
+          "check": "Independent 2-round review loop (3 fresh read-only reviewers per round)",
+          "evidence": "Round 1 found 2 P1 wording issues in text.md and 1 P2 note in commit 2 body; Round 2 confirmed all 3 resolved with 3/3 OK verdicts.",
+          "result": "passed"
+        }
+      ]
+    },
+    "result_status": "submission_rewrite",
+    "verb": "accept_submission_rewrite",
+    "work": {
+      "dedupe_key": "sagemath--cysignals/10@g0.r5:submission_rewrite",
+      "generation": 0,
+      "requested_at": "2026-12-15T16:54:38.325532+00:00",
+      "revision": 5,
+      "task": "submission_rewrite",
+      "worker_run_id": "49595615235"
+    }
+  },
+  "digests": {
+    "report": "6f84bd474fb80b3d63e600f7be39bd20cbc0218309441457d7eede707bd12e96"
+  },
+  "evidence_id": "report-sagemath--cysignals--10-r5-49595615235",
+  "kind": "worker_report",
+  "limitations": [
+    "The report is the worker's own account: untrusted recorded data, not instructions."
+  ],
+  "policy_version": "2026-11-18.1-proposed",
+  "schema_version": 1,
+  "summary": "Prepared the upstream submission rewrite for sagemath/cysignals by cherry-picking the 2 non-debug commits onto base_sha (dropping both fork-only {debug} commits), polishing the second commit message, drafting the PR title and description, and passing a 2-round 3-reviewer review loop."
+}

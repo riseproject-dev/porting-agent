@@ -1,0 +1,30 @@
+{
+  "at": "2026-12-15T17:17:42.848108+00:00",
+  "cause": {
+    "id": "package-comment-7743457331",
+    "type": "tick"
+  },
+  "contribution_id": "aio-libs--aiokafka/27",
+  "details": {
+    "existing": false,
+    "from_state": "handoff.preparing",
+    "head": "4285c1614ec812d992b865c228a9ae621f93a680",
+    "package_url": "https://github.com/riseproject-dev/porting-agent/issues/27#issuecomment-7743457331",
+    "to_state": "handoff.waiting_upstream_pr",
+    "verb": "confirm_submission_package"
+  },
+  "from": {
+    "activity": "preparing"
+  },
+  "kind": "confirm_submission_package",
+  "revision_bumped": false,
+  "run": {
+    "attempt": 1,
+    "id": 49600140008
+  },
+  "schema_version": 1,
+  "sequence": 49,
+  "to": {
+    "activity": "waiting_upstream_pr"
+  }
+}

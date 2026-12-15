@@ -1,0 +1,42 @@
+{
+  "collected_at": "2026-12-15T17:17:42.848108+00:00",
+  "contribution_id": "sagemath--cysignals/10",
+  "data": {
+    "approved_head": "d06616d976f4e4c0b42c87d55d5108fda1369c6c",
+    "artifact": {
+      "artifact_id": 16909475139,
+      "expires_at": "2027-01-14T17:15:42Z",
+      "run_id": "49595615235"
+    },
+    "base_sha": "a845dc60f82336f6ffcda51170c6fa6adc0da503",
+    "body": "## Summary\n\n- Add `ubuntu-24.04-riscv` (from [RISC-V GitHub Runners](https://ci.riseproject.dev/)) to the `os` matrix in `.github/workflows/ci.yml` and `.github/workflows/dist.yml`, following the existing per-architecture runner topology used for `ubuntu-24.04-arm`.\n- Pass `--timeout-multiplier 10` to `meson test` in `.github/workflows/ci.yml`.\n\n## Rationale\n\n- `cysignals` builds and passes its test suite on native `linux/riscv64` without source or packaging changes, and all build and test dependencies resolve from public PyPI.\n- Both `.github/workflows/ci.yml` and `.github/workflows/dist.yml` already use native per-architecture runners (`ubuntu-24.04-arm` in both workflows, and `windows-11-arm` in `dist.yml`) with `astral-sh/setup-uv`; `.github/workflows/dist.yml` builds wheels with `pypa/cibuildwheel@v4.3.5` while keeping all cibuildwheel configuration in `pyproject.toml`.\n- In `meson.build`, the `example` test runs `python -m build --no-isolation example` without an explicit `timeout:` parameter, so Meson applies its 30-second default timeout. On slower runners such as `ubuntu-24.04-riscv` and `macos-15-intel`, building the example sdist and wheel with `meson-python`, Cython, and C++ exceeds 30 seconds and is terminated with `SIGTERM`. Passing `--timeout-multiplier 10` gives `example` a 300-second timeout matching `pytest`'s base timeout in `meson.build` (and scales `pytest` from 300s to 3000s).\n\n## Validation\n\n- Ran `.github/workflows/ci.yml` on `ubuntu-24.04-riscv` across Python 3.13, 3.14, 3.14t, and 3.15 (as well as `ubuntu-latest`, `ubuntu-24.04-arm`, and `windows-latest`); all 16 jobs passed.\n- Verified `uv sync --frozen` + `meson test --print-errorlogs --timeout-multiplier 10 -C builddir` (65 passed, 1 skipped in `pytest`; `example` build passed) and `linux_riscv64` wheel building in an `ubuntu-24.04-riscv` container.\n- Verified YAML syntax for both `.github/workflows/ci.yml` and `.github/workflows/dist.yml` and `git diff --check`.\n- `.github/workflows/dist.yml` wheel builds on `ubuntu-24.04-riscv` will be exercised by this PR's Distributions workflow.",
+    "candidate_tree": "e2b49d10d8b7f0b8db722c00da07d8043928df7f",
+    "clean_tree": "5723eaafda672bef775fb40886fd84aab372ca82",
+    "commits": [
+      {
+        "message": "Add ubuntu-24.04-riscv to CI and wheel build matrices\n\nAdd native Linux riscv64 support to `.github/workflows/ci.yml` and\n`.github/workflows/dist.yml` using the `ubuntu-24.04-riscv` runner from\nRISC-V GitHub Runners [1], following the existing `ubuntu-24.04-arm`\nper-architecture runner topology.\n\n[1]: https://ci.riseproject.dev/",
+        "tree": "ef52c90aac89346c37f7e10645e650880e01c8a1"
+      },
+      {
+        "message": "Increase Meson test timeout multiplier in CI\n\nThe Meson `example` test in `meson.build` uses Meson's default 30-second\ntimeout while building an sdist and wheel with meson-python, Cython, and\nC++. On slower runners such as `ubuntu-24.04-riscv` and\n`macos-15-intel`, this exceeds 30 seconds and terminates with SIGTERM.\n\nPass `--timeout-multiplier 10` to `meson test` in\n`.github/workflows/ci.yml` so the `example` build test gets a 300-second\ntimeout matching `pytest`'s base timeout in `meson.build` (this also\nscales `pytest` from 300s to 3000s).",
+        "tree": "5723eaafda672bef775fb40886fd84aab372ca82"
+      }
+    ],
+    "head": "43cabfcc2f51b8853170c07869c76bb356cc82d2",
+    "reasons": [],
+    "rules_from": [],
+    "series_digest": "60e087a83d7faf50ff0529469c44d0584c17c82aa9308e59edbb844628f47f33",
+    "text_digest": "099523e0b73a216aeff0afebcc76067817623a4c6582e87113425efe0495a1b1",
+    "title": "Add native Linux riscv64 support to CI and wheel builds",
+    "verdict": "pass"
+  },
+  "digests": {
+    "series": "60e087a83d7faf50ff0529469c44d0584c17c82aa9308e59edbb844628f47f33"
+  },
+  "evidence_id": "submission-rewrite-sagemath--cysignals--10-r5-49595615235",
+  "kind": "submission_rewrite",
+  "limitations": [],
+  "policy_version": "2026-11-18.1-proposed",
+  "schema_version": 1,
+  "summary": "The submission rewrite passed the trusted check."
+}
