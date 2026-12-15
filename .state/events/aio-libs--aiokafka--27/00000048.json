@@ -1,0 +1,26 @@
+{
+  "at": "2026-12-15T17:15:23.718814+00:00",
+  "cause": {
+    "id": "ci-1481378663-49585630597-1",
+    "type": "observation"
+  },
+  "contribution_id": "aio-libs--aiokafka/27",
+  "details": {
+    "clean_head": "4285c1614ec812d992b865c228a9ae621f93a680",
+    "evidence_id": "ci-1481378663-49585630597-1",
+    "from_state": "handoff.preparing",
+    "head": "f8024272164fb05c15741cd667217894926f1b7e",
+    "to_state": "handoff.preparing",
+    "verb": "accept_clean_head_ci"
+  },
+  "from": {},
+  "kind": "accept_clean_head_ci",
+  "revision_bumped": false,
+  "run": {
+    "attempt": 1,
+    "id": 49599452619
+  },
+  "schema_version": 1,
+  "sequence": 48,
+  "to": {}
+}
