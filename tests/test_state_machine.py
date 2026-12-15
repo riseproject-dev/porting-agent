@@ -143,11 +143,13 @@ class TestLifecycleTable(unittest.TestCase):
                      if e.verb == "refresh_planning"}
         self.assertTrue(refreshes)
         self.assertLessEqual(refreshes, restarting)
-        # A review recorded while CI is awaited starts it again: the task that
-        # follows answers a review, not a failed test.
+        # A review recorded while CI is awaited, or one that ends the wait for
+        # interrupted or missing CI, starts it again: the task that follows
+        # answers a review, not a failed test.
         reviews = set(lc.FAILED_TASKS_RESTART_ROWS)
         self.assertEqual(reviews, {
             ("development.waiting_ci", "record_actionable_review"),
+            ("development.waiting_human", "record_actionable_review"),
             ("upstream_review.waiting_ci", "record_actionable_review")})
         self.assertLessEqual(reviews, restarting)
         self.assertNotIn(lc.FAILED_TASKS, lc.find_edge(
@@ -691,6 +693,7 @@ class TestLifecycleTable(unittest.TestCase):
             ("queued.waiting_human", "resume_provisioning"),
             ("development.waiting_human", "resume_ci"),
             ("development.waiting_human", "resume_development"),
+            ("development.waiting_human", "record_actionable_review"),
             ("handoff.waiting_human", "resume_handoff"),
             ("upstream_review.waiting_human", "resume_upstream_revision"),
         ("upstream_review.waiting_human", "resume_renamed_base"),

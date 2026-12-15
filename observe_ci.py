@@ -26,6 +26,10 @@ Deterministic, no model. For each contribution in a phase that watches CI:
   ``development.fix_needed`` when CI passed while actionable feedback is
   pending or a series requirement is unmet (passing CI behind a rerun
   still to be requested keeps the state);
+* in ``development.waiting_human`` for interrupted or missing CI on the
+  recorded head, read only the review feedback of the development PR and
+  take ``record_actionable_review`` to ``development.fix_needed`` for an
+  actionable review, which ends the wait the way a resume does;
 * at ``handoff.awaiting_submission``, take the gate's rows for what is
   observed on the candidate head: ``record_head_change``,
   ``record_explanation`` for an explanation-only comment, then
@@ -579,8 +583,8 @@ def _record_explanation(obs: Observation, entry: dict, record: dict,
 def _record_review(obs: Observation, entry: dict, record: dict, review: tuple[str, dict, dict],
                    *, policy: dict, now: str, facts: frozenset[str]) -> dict | None:
     """Take ``record_actionable_review`` from the state of ``record`` (the
-    gate, ``development.waiting_ci``, ``development.fix_needed``, or
-    ``upstream_review.waiting_ci``): the review is recorded as pending
+    gate, ``development.waiting_ci``, ``development.fix_needed``,
+    ``development.waiting_human``, or ``upstream_review.waiting_ci``): the review is recorded as pending
     feedback, and the row adds the ids of its comments to the replay fences,
     so the same comments are not read again; the CI evidence is kept.
     ``None`` when the row does not apply: the ids are then left unfenced and
@@ -610,6 +614,36 @@ def _record_review(obs: Observation, entry: dict, record: dict, review: tuple[st
             return None
         case engine.Bug(refused):
             raise engine.TransitionRefused(refused, ("observe_ci", "_record_review"))
+
+
+# The pending actions of `development.waiting_human` that a review of the
+# development PR ends (`record_actionable_review` in the wait).
+REVIEW_ENDS_WAIT = ("ci_interrupted", lifecycle.HEAD_CI_MISSING_ACTION)
+
+
+def _observe_development_wait(api: collect.Api, obs: Observation, entry: dict, rec: dict,
+                              head: str, *, policy: dict, now: str) -> None:
+    """Observe ``development.waiting_human`` by its one observation row.
+
+    A wait for interrupted or missing CI (``REVIEW_ENDS_WAIT``) on the
+    recorded head reads the review feedback of the development PR only: an
+    actionable review takes ``record_actionable_review`` to
+    ``development.fix_needed``, which ends the wait the way a resume does,
+    so the task requested next answers the review. Any other wait, a head
+    that moved, and an explanation-only comment change nothing: the
+    comment is left unfenced and read again after a resume."""
+    kind = (rec.get("pending_human_action") or {}).get("kind")
+    if kind not in REVIEW_ENDS_WAIT or head != rec["fork"].get("head_sha") \
+            or not rec["fork"].get("pr_number"):
+        entry["note"] = f"development.waiting_human ({kind}) waits for a human and is not observed"
+        return
+    review, _inquiry, _mismatch = _feedback(api, rec, head, policy=policy, now=now)
+    if review and _record_review(obs, entry, rec, review, policy=policy, now=now,
+                                 facts=frozenset({"actionable_review"})) is not None:
+        entry.update(activity="fix_needed",
+                     note=f"A review of the development PR ends the wait for {kind}")
+        return
+    entry["note"] = f"development.waiting_human ({kind}) waits for a human or a review"
 
 
 def _observe_development(api: collect.Api, obs: Observation, entry: dict, rec: dict, head: str,
@@ -654,6 +688,9 @@ def _observe_development(api: collect.Api, obs: Observation, entry: dict, rec: d
     (the state has no row for them), and an inquiry is left unfenced."""
     state = engine.state_key(rec)
     recorded = rec["fork"].get("head_sha")
+    if state == "development.waiting_human":
+        _observe_development_wait(api, obs, entry, rec, head, policy=policy, now=now)
+        return
     if state not in ("development.waiting_ci", "development.fix_needed"):
         entry["note"] = f"{state} has no observation row"
         return
