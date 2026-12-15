@@ -1,0 +1,794 @@
+{
+  "collected_at": "2026-12-15T18:31:34.229499+00:00",
+  "contribution_id": "openai--tiktoken/14",
+  "data": {
+    "ci": {
+      "workflows": [
+        {
+          "actions": [
+            {
+              "name": "actions/checkout",
+              "sha": "de0fac2e4500dabe0009e67214ff5f5447ce83dd",
+              "version": "v6"
+            },
+            {
+              "name": "pypa/cibuildwheel",
+              "sha": "1828c10ab37f080699c7b81cea34097c684a7074",
+              "version": "v4.2.0"
+            },
+            {
+              "name": "actions/upload-artifact",
+              "sha": "b7c566a772e6b6bfb58ed0dc250532a479d7789f",
+              "version": "v6"
+            },
+            {
+              "name": "actions/setup-python",
+              "sha": "a309ff8b426b58ec0e2a45f0f869d46889d40405",
+              "version": "v6"
+            },
+            {
+              "name": "actions/upload-artifact/merge",
+              "sha": "ea165f8d65b6e75b540449e92b4886f43607fa02",
+              "version": "v4"
+            }
+          ],
+          "matrix_change_lines": 29,
+          "matrix_excerpt": "  build_wheels_aarch64:\n    name: py${{ matrix.python-version }} on ${{ matrix.os }} (aarch64)\n    runs-on: ${{ matrix.os }}\n    timeout-minutes: 60\n    strategy:\n      fail-fast: false\n      matrix:\n        os: [ubuntu-24.04-arm]\n        python-version: [39, 310, 311, 312, 313, 314, 314t, 315, 315t]",
+          "origin": "hand_written",
+          "path": ".github/workflows/build_wheels.yml",
+          "proposed_change": "Add a `build_wheels_riscv64` job mirroring `build_wheels_aarch64` with `os: [ubuntu-24.04-riscv]`, `python-version: [39, 310, 311, 312, 313, 314, 314t, 315, 315t]` (trimmed only if any interpreter lacks riscv64 manylinux/musllinux or test-dep support), `CIBW_ARCHS: riscv64`, SHA-pinned `actions/checkout`, `pypa/cibuildwheel` (`v4.2.0`), and `actions/upload-artifact` (`name: cibw-wheels-riscv64-${{ matrix.os }}-${{ strategy.job-index }}`), and add `build_wheels_riscv64` to `join_artifacts.needs`.",
+          "runners": [
+            {
+              "custom": false,
+              "label": "ubuntu-latest"
+            },
+            {
+              "custom": false,
+              "label": "windows-latest"
+            },
+            {
+              "custom": false,
+              "label": "windows-11-arm"
+            },
+            {
+              "custom": false,
+              "label": "macos-latest"
+            },
+            {
+              "custom": false,
+              "label": "ubuntu-24.04-arm"
+            },
+            {
+              "custom": true,
+              "label": "ubuntu-24.04-riscv"
+            }
+          ],
+          "toolchain_setup": [
+            "pypa/cibuildwheel (installs Rust via rustup.rs in pyproject.toml linux.before-all)",
+            "actions/setup-python (Python 3.9 in build_sdist)"
+          ]
+        }
+      ]
+    },
+    "contribution_guidelines": {
+      "commit_conventions": {
+        "examples": [
+          "Build wheels on Windows ARM64 (#634)",
+          "Use PEP 639 license metadata in pyproject.toml (#496)",
+          "Build Python 3.15 (#594)",
+          "Remove test-skip comment for macOS arm64 (#562)",
+          "Improve aarch64 and mac builds (#380)"
+        ],
+        "observations": "All 81 commits on `main` are non-merge commits (PRs are squash-merged with `(#N)` appended to the subject). 74 of 81 titles start with an uppercase imperative verb (such as `Build`, `Update`, `Remove`, `Use`, `Support`), 0 of 81 end with a period, 20 of 81 include a commit body, 0 of 81 use `Signed-off-by:` trailers, and only 2 of 81 use conventional-commit prefixes (`ci:`, `chore:`). Keep commit titles short (median 31 chars, p90 54 chars), imperative, capitalized, and without trailing punctuation.",
+        "rules": {
+          "body_line_max_length": null,
+          "body_required": false,
+          "max_commits": null,
+          "signed_off_by_required": false,
+          "title_capitalization": "upper",
+          "title_max_length": null,
+          "title_prefix_required": false,
+          "title_prefixes": [],
+          "title_trailing_period": "forbidden"
+        },
+        "sample": {
+          "commits": 81,
+          "range": "entire main history up to 79dc2c0533685b893616c78160b5d9e40876e724 (81 non-merge commits)"
+        },
+        "sources": [
+          {
+            "finding": "Measured all 81 non-merge commits in the repository history up to `79dc2c0533685b893616c78160b5d9e40876e724` (the entire history has 81 commits, all non-merge via squash-and-merge or direct pushes).",
+            "url": "https://github.com/openai/tiktoken/commits/main"
+          }
+        ],
+        "title_lengths": {
+          "max": 68,
+          "median": 31,
+          "p90": 54
+        }
+      },
+      "contributing": {
+        "documents": [],
+        "instructions": [],
+        "searched": [
+          "CONTRIBUTING.md",
+          "CONTRIBUTING.rst",
+          ".github/CONTRIBUTING.md",
+          ".github/CONTRIBUTING.rst",
+          "docs/contributing*",
+          "DEVELOPMENT.md"
+        ],
+        "sources": [
+          {
+            "finding": "Root directory listing confirms no `CONTRIBUTING.md`, `CONTRIBUTING.rst`, `DEVELOPMENT.md`, or `docs/` directory exists.",
+            "url": "https://github.com/openai/tiktoken"
+          },
+          {
+            "finding": "`.github/` contains only `workflows/` and no contributing guidelines.",
+            "url": "https://github.com/openai/tiktoken/tree/main/.github"
+          }
+        ],
+        "status": "none_found"
+      },
+      "pull_request_template": {
+        "searched": [
+          "PULL_REQUEST_TEMPLATE.md",
+          "pull_request_template.md",
+          ".github/PULL_REQUEST_TEMPLATE.md",
+          ".github/pull_request_template.md",
+          ".github/PULL_REQUEST_TEMPLATE/",
+          "docs/PULL_REQUEST_TEMPLATE.md",
+          "docs/pull_request_template.md"
+        ],
+        "sources": [
+          {
+            "finding": "Directory listing of `.github/` contains only `workflows/` (`build_wheels.yml`) and no pull request template files or directory.",
+            "url": "https://github.com/openai/tiktoken/tree/main/.github"
+          },
+          {
+            "finding": "Root directory listing contains no `PULL_REQUEST_TEMPLATE.md`, `pull_request_template.md`, or `docs/` directory.",
+            "url": "https://github.com/openai/tiktoken"
+          }
+        ],
+        "status": "none_found",
+        "templates": []
+      },
+      "reviewers": {
+        "expectations": [
+          "Pin every external GitHub Action in `.github/workflows/build_wheels.yml` to a 40-character commit SHA with a `# vX` comment (`#515`).",
+          "Name uploaded wheel artifacts `cibw-wheels-*` and add any new build job to `join_artifacts.needs` so `scripts/wheel_download.py` receives them (`#535`).",
+          "Keep workflow diffs minimal and prefer native runners over flaky QEMU (`#350`, `#380`, `#634`).",
+          "Do not weaken `build-system.requires` constraints or skip the `pytest` suite in `pyproject.toml` unless strictly necessary (`#380`, `#496`, `#562`)."
+        ],
+        "paths": [
+          {
+            "codeowners": [],
+            "path": ".github/workflows/build_wheels.yml",
+            "reviewers": [
+              {
+                "expectations": "Keep workflow diffs minimal, mirror existing job structure and `cibw-wheels-*` artifact naming into `join_artifacts`, prefer reliable native runners over flaky QEMU (`#350`, `#380`), and ensure full wheel builds and `pytest` suites pass.",
+                "login": "hauntsaninja",
+                "review_urls": [
+                  "https://github.com/openai/tiktoken/pull/443#pullrequestreview-3171850218",
+                  "https://github.com/openai/tiktoken/pull/535#pullrequestreview-4352037667",
+                  "https://github.com/openai/tiktoken/pull/634"
+                ],
+                "role": "Primary maintainer and release owner"
+              },
+              {
+                "expectations": "Pin every external GitHub Action `uses:` reference to a full 40-character commit SHA with a `# vX` version comment, matching the rest of `.github/workflows/build_wheels.yml`.",
+                "login": "hintz-openai",
+                "review_urls": [
+                  "https://github.com/openai/tiktoken/pull/515"
+                ],
+                "role": "OpenAI security and workflow contributor"
+              }
+            ]
+          },
+          {
+            "codeowners": [],
+            "path": "pyproject.toml",
+            "reviewers": [
+              {
+                "expectations": "Preserve existing `build-system.requires` compatibility floors (`setuptools>=77.0`, `setuptools-rust>=1.5.2`) and avoid disabling tests unnecessarily (`#380`, `#562`).",
+                "login": "hauntsaninja",
+                "review_urls": [
+                  "https://github.com/openai/tiktoken/pull/496#pullrequestreview-5817249455",
+                  "https://github.com/openai/tiktoken/pull/380"
+                ],
+                "role": "Primary maintainer and release owner"
+              }
+            ]
+          }
+        ],
+        "searched": [
+          "CODEOWNERS",
+          ".github/CODEOWNERS",
+          "docs/CODEOWNERS",
+          "list_commits(openai/tiktoken, path=.github/workflows/build_wheels.yml)",
+          "list_commits(openai/tiktoken, path=pyproject.toml)",
+          "pull_request_read(#634, #594, #535, #515, #496, #443, #380)"
+        ],
+        "sources": [
+          {
+            "finding": "`@hauntsaninja` merged Windows ARM64 wheel builds with a minimal native-runner change to `.github/workflows/build_wheels.yml`.",
+            "url": "https://github.com/openai/tiktoken/pull/634"
+          },
+          {
+            "finding": "`@hintz-openai` pinned all external GitHub Actions in `.github/workflows/build_wheels.yml` to 40-char commit SHAs.",
+            "url": "https://github.com/openai/tiktoken/pull/515"
+          },
+          {
+            "finding": "`@hauntsaninja` approved static artifact naming in `.github/workflows/build_wheels.yml` so `join_artifacts` merges cleanly.",
+            "url": "https://github.com/openai/tiktoken/pull/535"
+          },
+          {
+            "finding": "`@hauntsaninja` approved `pyproject.toml` metadata updates after verifying `build-system.requires` floors were preserved.",
+            "url": "https://github.com/openai/tiktoken/pull/496"
+          }
+        ],
+        "status": "found"
+      },
+      "series_requirements": []
+    },
+    "contribution_id": "openai--tiktoken/14",
+    "dependency_graph": {
+      "assessment": "`tiktoken` has 3 direct Python dependencies (`regex`, `requests`, optional `blobfile`), all unblocked on `riscv64`, and 145 reverse dependencies in packagegraph.\n\nComparison with checkout metadata:\n- `pyproject.toml` matches packagegraph's runtime dependencies (`regex`, `requests`) and distinguishes `blobfile>=3` as an optional extra (`[project.optional-dependencies]`), whereas packagegraph records all three under `core:directlyDependsOn` without flagging `blobfile` as optional.\n- Packagegraph does not record Python PEP 517 build dependencies (`setuptools>=77.0`, `wheel`, `setuptools-rust>=1.5.2`), test dependencies (`pytest`, `hypothesis`), or Rust crate dependencies from `Cargo.toml` (`pyo3 0.29.2`, `fancy-regex 0.19.0`, `regex 1.13.1`, `rustc-hash 2`, `bstr 1.13.1`), all of which were audited separately and confirmed available on `linux/riscv64`.\n- Reverse dependency impact is high: 145 PyPI packages depend directly on `tiktoken`, including `vllm-cpu`, `sglang`, `langchain-openai`, `mlflow`, `datasets`, `openai-whisper`, and `mistral-common`.",
+      "canonical_project": "https://packagegraph.github.io/d/pkg/pypi/index/any/tiktoken",
+      "query": {
+        "direct_dependencies": "PREFIX core: <https://purl.org/packagegraph/ontology/core#> SELECT ?depPred ?depVal WHERE { <https://packagegraph.github.io/d/pkg/pypi/index/any/tiktoken/0.14.0> core:hasDependency ?dep . ?dep ?depPred ?depVal . }",
+        "reverse_dependencies_count": "PREFIX core: <https://purl.org/packagegraph/ontology/core#> SELECT (COUNT(DISTINCT ?revPkg) AS ?revDepCount) WHERE { ?revVer core:directlyDependsOn <https://packagegraph.github.io/d/pkg/pypi/index/any/tiktoken> ; core:isVersionOf ?revPkg . }",
+        "transitive_dependencies": "PREFIX core: <https://purl.org/packagegraph/ontology/core#> SELECT DISTINCT ?pkg ?dep WHERE { VALUES ?pkg { <https://packagegraph.github.io/d/pkg/pypi/index/any/tiktoken> <https://packagegraph.github.io/d/pkg/pypi/index/any/regex> <https://packagegraph.github.io/d/pkg/pypi/index/any/requests> <https://packagegraph.github.io/d/pkg/pypi/index/any/blobfile> } ?ver core:isVersionOf ?pkg ; core:directlyDependsOn ?dep . } LIMIT 100"
+      },
+      "result": {
+        "canonical_uri": "https://packagegraph.github.io/d/pkg/pypi/index/any/tiktoken",
+        "direct_dependencies": [
+          "regex",
+          "requests",
+          "blobfile"
+        ],
+        "distro_packages": [
+          "debian/resolute/riscv64/python3-tiktoken/0.12.0-2build1",
+          "debian/resolute/arm64/python3-tiktoken/0.12.0-2build1",
+          "debian/resolute/amd64/python3-tiktoken/0.12.0-2build1"
+        ],
+        "latest_version": "0.14.0",
+        "reverse_dependencies_count": 145,
+        "reverse_dependencies_sample": [
+          "vllm-cpu",
+          "sglang",
+          "langchain-openai",
+          "mlflow",
+          "datasets",
+          "openai-whisper",
+          "lmdeploy",
+          "megatron-core",
+          "mistral-common",
+          "unstructured",
+          "inspect-ai"
+        ],
+        "transitive_dependencies": {
+          "blobfile": [
+            "boto3",
+            "urllib3",
+            "filelock",
+            "pycryptodomex",
+            "lxml"
+          ],
+          "requests": [
+            "certifi",
+            "idna",
+            "urllib3",
+            "charset-normalizer",
+            "chardet",
+            "pysocks"
+          ]
+        }
+      },
+      "success": true,
+      "tool": "project_graph_query"
+    },
+    "ecosystem_report": {
+      "corroboration_and_conflicts": [
+        "https://github.com/openai/tiktoken/blob/main/.github/workflows/build_wheels.yml",
+        "https://github.com/openai/tiktoken/blob/main/Cargo.toml",
+        "https://github.com/openai/tiktoken/pull/506",
+        "https://github.com/openai/tiktoken/pull/634",
+        "https://pypi.org/project/tiktoken/0.14.0/#files",
+        "https://pypi.riseproject.dev/simple/tiktoken/"
+      ],
+      "revision": "c0eeaf7897ae4eba2b5e6c1004a017d009ba1567",
+      "riscv64_status": "Functionally complete on `riscv64` with zero code gaps, but official PyPI `riscv64` wheels remain absent.\n\nThe August 2026 report (`color: yellow`) documents that `tiktoken` builds and passes tests cleanly on `riscv64`, is already distributed on RISE's wheel index and Debian/Ubuntu, and is blocked upstream solely by lack of OpenAI maintainer engagement on `#502` and `#506`. Current December 2026 checks confirm the upstream packaging gap and maintainer silence while updating four technical details: `0.14.0` is now released, `build_wheels.yml` upgraded to `cibuildwheel` `v4.2.0` with Python `3.15`/`3.15t` and `windows-11-arm`, and `musllinux_1_2_riscv64` wheels now build cleanly.",
+      "status": "available",
+      "url": "https://github.com/riseproject-dev/sw-ecosystem/blob/main/project-reports/tiktoken.md",
+      "used_findings": {
+        "dependencies": "Used the report's dependency breakdown (`pyo3`, `fancy-regex`, `regex` crate, `rustc-hash`, `bstr`, `setuptools-rust`, Python `regex`, `requests`, `blobfile`, `cibuildwheel`, `manylinux`) and re-verified every Python package directly against public PyPI and RISE's index for `0.14.0` and Python `3.9`-`3.15t`.",
+        "prior_work_and_blockers": "Used the report's timeline of `#502` and `#506`, BananaPi F3 (~10 min), RISE native (~5 min), and QEMU (~23 min) build timings, and its identification of upstream maintainer engagement as the primary risk rather than any technical blocker.",
+        "support_status": "Used the report's architecture audit confirming ~702 lines of portable scalar Rust (`src/lib.rs`, `src/py.rs`) with zero assembly, SIMD intrinsics, or `target_arch` guards, and its governance finding that OpenAI (`@hauntsaninja`) is the sole decision maker with no external governance path."
+      }
+    },
+    "expected_revision": 0,
+    "highlights": [
+      "`openai/tiktoken` is OpenAI's Python BPE tokenizer with a portable Rust extension (`pyo3`, `setuptools-rust`) and zero architecture-specific code.",
+      "PyPI `tiktoken==0.14.0` ships x86_64, aarch64, macOS, and Windows wheels, but zero `riscv64` wheels; RISE builds `0.14.0` `riscv64` wheels downstream.",
+      "Decision: `develop` a bounded CI configuration change (`configuration_integration`) adding `build_wheels_riscv64` to `.github/workflows/build_wheels.yml`.",
+      "All build, runtime, and test dependencies have `riscv64` or `py3-none-any` wheels on public PyPI, so upstream CI needs no extra index.",
+      "Upstream PR `#506` (`ci: add riscv64 wheel builds`) has no maintainer response and is nine months stale on `cibuildwheel` v3.1.4 and an outdated Python matrix."
+    ],
+    "history": [
+      {
+        "decision": "Open since 2026-03-11 with zero comments and no maintainer response. Requested `linux_riscv64` PyPI wheels with native BananaPi F3 build evidence for `0.12.0`.",
+        "outcome": "open",
+        "review_urls": [],
+        "reviewers": [],
+        "url": "https://github.com/openai/tiktoken/issues/502"
+      },
+      {
+        "decision": "Open since 2026-03-12 (`ci: add riscv64 wheel builds`) with no maintainer response despite a 2026-10-26 ping. Community reviewer `@justeph` verified the QEMU build (~23 min) and requested SHA-pinned actions, which `@gounthar` applied on 2026-04-30, but the branch is now nine months stale behind `main` (`cibuildwheel` v3.1.4, outdated Python matrix, unnecessary `musllinux` skip).",
+        "outcome": "open",
+        "review_urls": [
+          "https://github.com/openai/tiktoken/pull/506#pullrequestreview-4203556148",
+          "https://github.com/openai/tiktoken/pull/506#pullrequestreview-4203559090"
+        ],
+        "reviewers": [
+          "justeph"
+        ],
+        "url": "https://github.com/openai/tiktoken/pull/506"
+      }
+    ],
+    "maintainers": [
+      {
+        "name": "Shantanu Jain (`@hauntsaninja`)",
+        "role": "Primary maintainer, sole named author in `pyproject.toml`, and release owner for PyPI and GitHub Releases.",
+        "sources": [
+          "https://github.com/openai/tiktoken/blob/main/pyproject.toml",
+          "https://github.com/openai/tiktoken/releases",
+          "https://github.com/openai/tiktoken/pull/634"
+        ]
+      },
+      {
+        "name": "Drew Hintz (`@hintz-openai`)",
+        "role": "OpenAI contributor maintaining GitHub Actions security and SHA-pinning policy in `.github/workflows/build_wheels.yml`.",
+        "sources": [
+          "https://github.com/openai/tiktoken/pull/515"
+        ]
+      }
+    ],
+    "project": {
+      "build_and_test": "Wheels are built and tested by `pypa/cibuildwheel` (`v4.2.0`) in `.github/workflows/build_wheels.yml` using configuration in `pyproject.toml` (`[tool.cibuildwheel]`).\n\n- Build backend: `setuptools.build_meta` with `setuptools>=77.0`, `wheel`, and `setuptools-rust>=1.5.2`; `setup.py` defines `RustExtension(\"tiktoken._tiktoken\", binding=Binding.PyO3, debug=False, features=[\"python\"])`.\n- Linux container setup: `linux.before-all` installs Rust via `rustup.rs`, and `linux.environment` adds `$HOME/.cargo/bin` to `PATH`.\n- Wheel tests: `before-test = \"pip install pytest hypothesis\"` and `test-command = \"pytest {project}/tests --import-mode=append\"`.\n- Source distribution: `build_sdist` runs `check-manifest -v` and `python -m build --sdist` on `ubuntu-latest` with Python 3.9.\n- Artifact bundling: `join_artifacts` merges all `cibw-wheels-*` artifacts into `cibw-wheels`; releases are downloaded with `scripts/wheel_download.py` and uploaded to PyPI manually by `@hauntsaninja`.",
+      "build_systems": [
+        "setuptools",
+        "setuptools-rust",
+        "cargo",
+        "cibuildwheel"
+      ],
+      "languages": [
+        "Python",
+        "Rust"
+      ],
+      "release_channels": [
+        {
+          "evidence": "PyPI JSON API for `tiktoken==0.14.0` lists 64 files (1 sdist and 63 wheels across `manylinux_2_28_x86_64`, `manylinux_2_28_aarch64`, `musllinux_1_2_x86_64`, `musllinux_1_2_aarch64`, `macosx_10_12/13/15_x86_64`, `macosx_11_0_arm64`, and `win_amd64`), with 0 `riscv64` wheels.",
+          "kind": "pypi",
+          "name": "tiktoken",
+          "riscv64": "absent",
+          "url": "https://pypi.org/project/tiktoken/"
+        },
+        {
+          "evidence": "GitHub Releases (latest tag `0.14.0`, published 2026-08-17 by `@hauntsaninja`) contain only GitHub auto-generated source archives and no binary assets for any architecture.",
+          "kind": "github_release",
+          "name": "openai/tiktoken",
+          "riscv64": "not_applicable",
+          "url": "https://github.com/openai/tiktoken/releases"
+        },
+        {
+          "evidence": "Debian sid builds `python3-tiktoken` `0.12.0-2` on `riscv64`, and packagegraph confirms Ubuntu Resolute ships `python3-tiktoken` `0.12.0-2build1` for `riscv64`, `arm64`, and `amd64`.",
+          "kind": "distribution_package",
+          "name": "python3-tiktoken (Debian sid / Ubuntu 26.04 Resolute)",
+          "riscv64": "published",
+          "url": "https://tracker.debian.org/pkg/tiktoken"
+        },
+        {
+          "evidence": "RISE's PEP 503 index hosts `tiktoken 0.14.0` wheels for `cp312`, `cp313`, `cp314`, and `cp314t` in both `manylinux_2_34_riscv64.manylinux_2_39_riscv64` and `musllinux_1_2_riscv64`, built by `riseproject-dev/python-wheels`.",
+          "kind": "other",
+          "name": "RISE Python wheels index (tiktoken)",
+          "riscv64": "published",
+          "url": "https://pypi.riseproject.dev/simple/tiktoken/"
+        }
+      ],
+      "riscv64_toolchain": "Rust supports `riscv64gc-unknown-linux-gnu` as Tier 2 with host tools via `rustup.rs`, and `Cargo.toml` (Rust edition 2024) depends only on portable crates (`pyo3 0.29.2`, `fancy-regex 0.19.0`, `regex 1.13.1`, `rustc-hash 2`, `bstr 1.13.1`). `pypa/cibuildwheel` `v4.2.0` provides both `manylinux_2_34_riscv64`/`manylinux_2_39_riscv64` and `musllinux_1_2_riscv64` container images, verified by RISE's `0.14.0` wheel builds on `ubuntu-24.04-riscv`.\n\nPublic PyPI dependency audit for `linux/riscv64`:\n- Build dependencies: `setuptools` (`84.2.1`), `wheel` (`0.48.0`), `setuptools-rust` (`1.14.0`), `semantic-version` (`2.10.0`) are all pure-Python (`py3-none-any`).\n- Runtime dependencies: `regex` publishes `manylinux_2_31_riscv64.manylinux_2_39_riscv64` and `musllinux_1_2_riscv64` wheels on public PyPI for every interpreter in the matrix (`2026.1.15` for `cp39`, `2026.9.29` for `cp310`, `2026.12.10` for `cp311`-`cp315t`); `requests` (`2.34.2`), `urllib3` (`2.8.1`), `idna` (`3.22`), `certifi` (`2026.11.20`) are `py3-none-any`; `charset-normalizer` (`3.5.3`) ships both `riscv64` wheels for `cp39`-`cp315t` and `py3-none-any`.\n- Test dependencies: `pytest` (`9.2.0`), `pluggy`, `iniconfig`, `packaging`, `sortedcontainers`, `attrs` are `py3-none-any`; `hypothesis` ships `riscv64` `abi3` wheels on PyPI (`6.174.1` for `cp311-abi3` and `cp315-abi3.abi3t`, `6.168.5` for `cp310-abi3`) and `py3-none-any` (`6.155.7`, usable on `cp39`; `cp314t` resolution should be verified during CI development). No `PIP_EXTRA_INDEX_URL=https://pypi.riseproject.dev/simple` is needed."
+    },
+    "proposal": {
+      "admission_class": "configuration_integration",
+      "allowed_paths": [
+        ".github/workflows/build_wheels.yml",
+        "pyproject.toml"
+      ],
+      "decision": "develop",
+      "next_steps": [
+        "Implement `build_wheels_riscv64` in `.github/workflows/build_wheels.yml` on the fork branch and verify all `riscv64` matrix rows build and pass `pytest` on `ubuntu-24.04-riscv`.",
+        "Confirm whether `musllinux_1_2_riscv64` and `cp39`/`cp314t`/`cp315t` all build and pass tests cleanly without `pypi.riseproject.dev`.",
+        "Before upstream submission, coordinate with `@gounthar` regarding open PR `#506` and document the RISE native runner option (`ubuntu-24.04-riscv`) alongside the QEMU fallback if upstream prefers no external runner app."
+      ],
+      "path_coverage": [
+        {
+          "area": "build",
+          "assessment": "`.github/workflows/build_wheels.yml` defines all wheel build jobs (`build_wheels`, `build_wheels_aarch64`) and needs a `build_wheels_riscv64` job. `pyproject.toml` holds `[tool.cibuildwheel]` settings (`linux.before-all`, `linux.environment`, `skip`) and may need a targeted `riscv64` override if any interpreter (such as `cp39` or `musllinux` on `cp314t`) requires adjustment.",
+          "paths": [
+            ".github/workflows/build_wheels.yml",
+            "pyproject.toml"
+          ]
+        },
+        {
+          "area": "test",
+          "assessment": "Wheel tests run inside `cibuildwheel` via `pyproject.toml`'s `before-test = \"pip install pytest hypothesis\"` and `test-command = \"pytest {project}/tests --import-mode=append\"`. No Python test files under `tests/` have architecture-specific assertions, though `pyproject.toml` is included in case `hypothesis` on `cp314t` or another interpreter needs a scoped test adjustment.",
+          "paths": [
+            ".github/workflows/build_wheels.yml",
+            "pyproject.toml"
+          ]
+        },
+        {
+          "area": "release",
+          "assessment": "`join_artifacts` in `.github/workflows/build_wheels.yml` merges `cibw-wheels-*` artifacts from `needs: [build_wheels, build_wheels_aarch64, build_sdist]`. Adding `build_wheels_riscv64` to `needs` and naming its uploaded artifacts `cibw-wheels-riscv64-${{ matrix.os }}-${{ strategy.job-index }}` automatically includes `riscv64` wheels in the `cibw-wheels` release bundle downloaded by `scripts/wheel_download.py` (which needs no change).",
+          "paths": [
+            ".github/workflows/build_wheels.yml"
+          ]
+        },
+        {
+          "area": "packaging",
+          "assessment": "`pyproject.toml` defines package metadata, `build-system.requires`, and `[tool.cibuildwheel]` options. `setup.py`, `Cargo.toml`, and `MANIFEST.in` are completely architecture-agnostic and require no changes.",
+          "paths": [
+            "pyproject.toml"
+          ]
+        },
+        {
+          "area": "documentation",
+          "assessment": "`README.md` contains no platform support matrix, there is no `docs/` directory, and `CHANGELOG.md` is updated only in release commits by `@hauntsaninja` (for example `#597`). No documentation changes are needed.",
+          "paths": []
+        },
+        {
+          "area": "native_sources",
+          "assessment": "Inspection of `src/lib.rs` and `src/py.rs` confirms zero architecture-specific code (no `target_arch`, no `target_feature`, no inline assembly, and no SIMD intrinsics; only `#[cfg(feature = \"python\")]` and `#[cfg(test)]`). No source changes are needed.",
+          "paths": []
+        }
+      ],
+      "rationale": "`openai/tiktoken` is a clean `configuration_integration` candidate with zero technical blockers on `linux/riscv64`:\n\n- **Release coverage**: PyPI `0.14.0` ships 63 wheels across `x86_64` and `aarch64` (`manylinux_2_28` and `musllinux_1_2`), macOS, and Windows, but zero `riscv64` wheels. Upstream release artifacts are produced directly by `.github/workflows/build_wheels.yml`'s `join_artifacts` job and downloaded via `scripts/wheel_download.py`, so adding `build_wheels_riscv64` wired into `join_artifacts` feeds straight into PyPI releases.\n- **Dependencies and toolchain**: Rust `riscv64gc-unknown-linux-gnu` is Tier 2 with host tools, and every build, runtime, and test dependency (`setuptools`, `wheel`, `setuptools-rust`, `regex`, `requests`, `charset-normalizer`, `pytest`, `hypothesis`) has compatible `riscv64` or `py3-none-any` wheels on public PyPI. No `PIP_EXTRA_INDEX_URL=https://pypi.riseproject.dev/simple` is required.\n- **Architecture precedent and runner topology**: `.github/workflows/build_wheels.yml` uses a **dedicated native-per-architecture runner topology** (`ubuntu-latest`, `ubuntu-24.04-arm`, `windows-latest`, `windows-11-arm`, `macos-latest`) with zero QEMU steps. Primary maintainer `@hauntsaninja` explicitly migrated `build_wheels_aarch64` off QEMU to `ubuntu-24.04-arm` in `#380` after citing QEMU flakiness in `#350`, and recently added `windows-11-arm` as a native runner in `#634`. Therefore, we recommend adding `build_wheels_riscv64` mirroring `build_wheels_aarch64` on `ubuntu-24.04-riscv` (covering both `manylinux` and `musllinux` via `cibuildwheel` `v4.2.0`), while noting `ubuntu-latest` + `docker/setup-qemu-action` as a fallback only if upstream declines installing the free RISE RISC-V Runners GitHub App.\n- **Accounting for `#506`**: Open PR `#506` has received zero maintainer engagement (not a rejection) and is now nine months behind `main` (invalid `cibuildwheel` v3.1.4 SHA, missing Python `3.9`/`3.15`/`3.15t`, keeping removed `3.13t`, and skipping `musllinux`). Developing and verifying a clean `cibuildwheel` `v4.2.0` patch on the fork produces an up-to-date, CI-verified contribution ready for upstream submission or coordination with `@gounthar`.",
+      "required_changes": [
+        "Add a `build_wheels_riscv64` job to `.github/workflows/build_wheels.yml` mirroring `build_wheels_aarch64` with `os: [ubuntu-24.04-riscv]`, `CIBW_ARCHS: riscv64`, and the same 40-char SHA-pinned `actions/checkout`, `pypa/cibuildwheel` (`v4.2.0`), and `actions/upload-artifact` references.",
+        "Target the current Python matrix `[39, 310, 311, 312, 313, 314, 314t, 315, 315t]` across `manylinux` and `musllinux`, and verify in fork CI whether any interpreter (such as `cp39` or `cp314t` with `hypothesis`) requires adjustment.",
+        "Add `build_wheels_riscv64` to `join_artifacts.needs` in `.github/workflows/build_wheels.yml` so `cibw-wheels-riscv64-*` artifacts are merged into `cibw-wheels`."
+      ],
+      "risks": "- **Upstream maintainer responsiveness**: `@hauntsaninja` has not responded to `#502` or `#506` since March 2026; even a clean, passing PR may wait until the next release cycle or require direct RISE-to-OpenAI engagement.\n- **External runner onboarding**: `ubuntu-24.04-riscv` requires upstream `openai/tiktoken` to install the free RISE RISC-V Runners GitHub App (`https://github.com/apps/rise-risc-v-runners`). If OpenAI declines third-party runners, the fallback is `ubuntu-latest` with `docker/setup-qemu-action` (~23 min per job, with the QEMU flakiness risk `@hauntsaninja` cited in `#350`).\n- **Interpreter edge cases**: `hypothesis 6.174.1` publishes `cp311-abi3` and `cp315-abi3.abi3t` `riscv64` wheels on PyPI but not `cp314t`, and `build_sdist` on `main` (`79dc2c05`) currently fails on Python 3.9 after `#496` bumped `setuptools>=77.0` (unrelated to `riscv64`, but worth noting during fork CI runs).",
+      "why": [
+        "A bounded CI workflow change in `.github/workflows/build_wheels.yml` enables official `riscv64` wheel builds and tests on `main` (`0.14.0+`).",
+        "Zero source code changes are needed: `src/lib.rs` and `src/py.rs` are portable Rust and all build/runtime/test dependencies exist on public PyPI for `riscv64`.",
+        "Existing upstream PR `#506` is nine months stale (`cibuildwheel` v3.1.4, outdated Python matrix, unnecessary `musllinux` skip) and has not been rejected."
+      ]
+    },
+    "research": {
+      "blogs": {
+        "coverage": {
+          "complete": true,
+          "scope": "Searched OpenAI news/blog and external engineering blogs for `tiktoken` `riscv64` wheel building and porting discussions, and read the primary community RISC-V wheel factory post in full."
+        },
+        "findings": "No official OpenAI blog post discusses `tiktoken` architecture support or `riscv64`. Community engineering coverage consists of Bruno Verachten's (`@gounthar`) March 2026 post describing building `tiktoken` wheels natively on RISC-V hardware as part of the vLLM dependency stack, which led directly to upstream `#502` and `#506`.",
+        "queries": [
+          "web_search('openai tiktoken riscv64 wheel', 'tiktoken blog riscv64')",
+          "fetch_content('https://bruno.verachten.fr/2026/03/10/building-a-python-wheel-factory-for-risc-v/')",
+          "fetch_content('https://openai.com/news/')"
+        ],
+        "sources": [
+          {
+            "finding": "Blog post by `@gounthar` (2026-03-10) documenting native `riscv64` wheel builds for 26 Python packages including `tiktoken` on BananaPi F3 hardware to unblock vLLM on RISC-V, which directly led to `#502` and `#506`.",
+            "url": "https://bruno.verachten.fr/2026/03/10/building-a-python-wheel-factory-for-risc-v/"
+          },
+          {
+            "finding": "OpenAI's official news/blog publishes model and research announcements and contains no `tiktoken` `riscv64` packaging or architecture policy posts.",
+            "url": "https://openai.com/news/"
+          }
+        ],
+        "status": "searched"
+      },
+      "ci_history": {
+        "coverage": {
+          "complete": true,
+          "scope": "Listed all repository workflows (1 checked-in workflow plus 2 dynamic GitHub workflows), inspected recent `main` push runs and job statuses, and reviewed the full git history of `.github/workflows/build_wheels.yml` (20 commits) and `pyproject.toml` (20 commits)."
+        },
+        "findings": "`.github/workflows/build_wheels.yml` is the sole checked-in CI workflow and has no fork guards. Its evolution moved `aarch64` from QEMU (`#54`, March 2023) to native `ubuntu-24.04-arm` (`#380`, February 2025), pinned all actions to 40-char SHAs (`#515`, March 2026), upgraded `cibuildwheel` to `v4.2.0` and added Python `3.15`/`3.15t` (`#594`, August 2026), and added `windows-11-arm` (`#634`, November 2026). All Linux `x86_64` and `aarch64` jobs currently pass on `main`.",
+        "queries": [
+          "actions_list(openai/tiktoken, method=list_workflows)",
+          "actions_list(openai/tiktoken, method=list_workflow_runs, branch=main, event=push)",
+          "actions_list(openai/tiktoken, method=list_workflow_jobs, resource_id=42464477421 & 42462746490)",
+          "list_commits(openai/tiktoken, path=.github/workflows/build_wheels.yml & pyproject.toml)"
+        ],
+        "sources": [
+          {
+            "finding": "Single checked-in workflow with no fork guards (`on: [push, pull_request, workflow_dispatch]`). Runs `build_wheels` (`ubuntu-latest`, `windows-latest`, `windows-11-arm`, `macos-latest`), `build_wheels_aarch64` (`ubuntu-24.04-arm`), `build_sdist`, and `join_artifacts`.",
+            "url": "https://github.com/openai/tiktoken/blob/main/.github/workflows/build_wheels.yml"
+          },
+          {
+            "finding": "Push run for `#634` (`7ead6349`, 2026-11-08): all 47 jobs succeeded, with native `ubuntu-24.04-arm` `aarch64` jobs completing in ~3 minutes each.",
+            "url": "https://github.com/openai/tiktoken/actions/runs/42462746490"
+          },
+          {
+            "finding": "Latest push run on `main` (`79dc2c05`, `#496`, 2026-11-08): all Linux `x86_64` and `aarch64` wheel jobs passed in ~3 minutes, while `build_sdist` (Python 3.9 with `setuptools>=77.0`) and some Windows/macOS jobs failed.",
+            "url": "https://github.com/openai/tiktoken/actions/runs/42464477421"
+          }
+        ],
+        "status": "searched"
+      },
+      "documentation": {
+        "coverage": {
+          "complete": true,
+          "scope": "Inspected all documentation and metadata files in the repository root and `.github/`, verified absence of `docs/`, `CONTRIBUTING.md`, `CODEOWNERS`, and PR templates, and checked linked OpenAI Cookbook usage docs."
+        },
+        "findings": "The repository has minimal documentation (`README.md`, `CHANGELOG.md`) and no `docs/` directory, no `CONTRIBUTING.md`, no `CODEOWNERS`, and no platform-support table that needs updating for `riscv64`. `CHANGELOG.md` is updated only during release commits by `@hauntsaninja`.",
+        "highlights": [
+          "No `docs/`, `CONTRIBUTING.md`, `CODEOWNERS`, or PR templates exist in `openai/tiktoken`.",
+          "`README.md` has no platform support matrix; `CHANGELOG.md` is only updated in release commits by `@hauntsaninja`.",
+          "`pyproject.toml` skips only `i686` and `win32` in `[tool.cibuildwheel]` and sets `rustup` installation and `pytest`/`hypothesis` testing globally for Linux."
+        ],
+        "queries": [
+          "read(fork/README.md, fork/CHANGELOG.md, fork/pyproject.toml, fork/Cargo.toml, fork/setup.py)",
+          "get_file_contents(openai/tiktoken, path='' and path='.github')",
+          "get_file_contents(openai/openai-cookbook, path='examples/How_to_count_tokens_with_tiktoken.ipynb')"
+        ],
+        "sources": [
+          {
+            "finding": "Documents Python installation (`pip install tiktoken`), BPE overview, plugin extension via `tiktoken_ext`, and directs questions to GitHub Issues (`@shantanu` for internal OpenAI users); contains no platform support matrix.",
+            "url": "https://github.com/openai/tiktoken/blob/main/README.md"
+          },
+          {
+            "finding": "Tracks release notes per version (`v0.1.1` through `v0.14.0`), including `aarch64` wheel introduction (`v0.3.1`, noting `@messense`'s `CARGO_NET_GIT_FETCH_WITH_CLI=true` fix) and `musllinux aarch64` (`v0.12.0`).",
+            "url": "https://github.com/openai/tiktoken/blob/main/CHANGELOG.md"
+          },
+          {
+            "finding": "Declares `requires-python = \">=3.9\"`, `build-system.requires = [\"setuptools>=77.0\", \"wheel\", \"setuptools-rust>=1.5.2\"]`, runtime deps `regex` and `requests`, optional `blobfile>=3`, and `[tool.cibuildwheel]` settings skipping only `i686` and `win32`.",
+            "url": "https://github.com/openai/tiktoken/blob/main/pyproject.toml"
+          }
+        ],
+        "status": "searched"
+      },
+      "ecosystem_report": {
+        "coverage": {
+          "complete": true,
+          "scope": "Listed `project-reports/` (584 entries), searched `projects.yml`, and read the entire `project-reports/tiktoken.md` report at commit `c0eeaf7897ae4eba2b5e6c1004a017d009ba1567`, cross-checking every claim against current December 2026 upstream state."
+        },
+        "findings": "`riseproject-dev/sw-ecosystem/project-reports/tiktoken.md` exists and was read in full. Current December 2026 evidence confirms its core findings (portable Rust, no code gaps, unblocked dependencies, no maintainer engagement on `#502`/`#506`), while superseding four dated details: upstream released `0.14.0` (updating `Cargo.toml` to `pyo3 0.29.2`/`fancy-regex 0.19.0`/`regex 1.13.1`/`bstr 1.13.1`), upgraded `build_wheels.yml` from `cibuildwheel` `v3.1.4` to `v4.2.0` with Python `3.15`/`3.15t` and `windows-11-arm` (`#634`), and `musllinux_1_2_riscv64` images now exist and succeed (verified by RISE's `0.14.0` `musllinux_1_2_riscv64` wheels).",
+        "queries": [
+          "get_file_contents(riseproject-dev/sw-ecosystem, path='project-reports')",
+          "get_file_contents(riseproject-dev/sw-ecosystem, path='projects.yml')",
+          "get_file_contents(riseproject-dev/sw-ecosystem, path='project-reports/tiktoken.md')",
+          "list_commits(riseproject-dev/sw-ecosystem, path='project-reports/tiktoken.md')"
+        ],
+        "sources": [
+          {
+            "finding": "Comprehensive RISE report (authored 2026-08-13, latest commit `c0eeaf7897ae4eba2b5e6c1004a017d009ba1567`) confirming zero architecture-specific code, unblocked dependencies, open `#502`/`#506`, and organizational non-responsiveness as the primary upstream risk.",
+            "url": "https://github.com/riseproject-dev/sw-ecosystem/blob/main/project-reports/tiktoken.md"
+          }
+        ],
+        "status": "searched"
+      },
+      "mailing_lists": {
+        "coverage": {
+          "complete": true,
+          "scope": "Checked `README.md`, `pyproject.toml`, and pinned FAQ `#98` for all official support and communication channels."
+        },
+        "findings": "No mailing list exists for `openai/tiktoken`; all public technical discussion occurs in GitHub issues and pull requests, with general OpenAI user support on `community.openai.com` and Discord.",
+        "justification": "Authoritative project sources (`README.md`, `pyproject.toml`, and pinned FAQ `#98`) list only GitHub Issues, `community.openai.com`, and OpenAI Discord as public channels; `openai/tiktoken` has no mailing list.",
+        "queries": [
+          "read(fork/README.md)",
+          "issue_read(openai/tiktoken#98, method=get)"
+        ],
+        "sources": [
+          {
+            "finding": "Directs external users exclusively to the GitHub issue tracker (`openai/tiktoken/issues`) and lists no mailing list.",
+            "url": "https://github.com/openai/tiktoken/blob/main/README.md"
+          },
+          {
+            "finding": "Lists GitHub Issues, OpenAI Community Forum, OpenAI Discord, and `support@openai.com`; confirms no public mailing list exists for `tiktoken`.",
+            "url": "https://github.com/openai/tiktoken/issues/98"
+          }
+        ],
+        "status": "not_applicable"
+      },
+      "maintainer_reviews": {
+        "coverage": {
+          "complete": true,
+          "scope": "Reviewed all maintainer reviews, comments, and merge decisions across recent CI, packaging, and architecture PRs in `openai/tiktoken`."
+        },
+        "findings": "Shantanu Jain (`@hauntsaninja`) is the sole active maintainer and release owner (authoring/merging nearly all commits and every GitHub Release); Drew Hintz (`@hintz-openai`) handles security-hardening workflow changes such as action SHA pinning (`#515`). Maintainers expect minimal, clean CI diffs with 40-character SHA-pinned actions, consistent `cibw-wheels-*` artifact names wired into `join_artifacts`, and reliable native runners rather than flaky QEMU jobs.",
+        "highlights": [
+          "`@hauntsaninja` is the sole active maintainer and release owner; `@hintz-openai` maintains Actions SHA-pinning policy (`#515`).",
+          "All GitHub Actions in `.github/workflows/build_wheels.yml` MUST be pinned to 40-char commit SHAs with `# vX` comments.",
+          "`@hauntsaninja` strongly prefers minimal native-runner jobs (`#380`, `#634`) and previously cited QEMU flakiness on `aarch64` (`#350`)."
+        ],
+        "queries": [
+          "pull_request_read(openai/tiktoken#443, #496, #515, #535, #580, #588, #634, #506, method=get_reviews & get_comments)",
+          "list_commits(openai/tiktoken, path=.github/workflows/build_wheels.yml & pyproject.toml)"
+        ],
+        "sources": [
+          {
+            "finding": "`@hauntsaninja` approved free-threaded Python wheel builds (`#443`) concisely when tests passed and changes were cleanly scoped.",
+            "url": "https://github.com/openai/tiktoken/pull/443#pullrequestreview-3171850218"
+          },
+          {
+            "finding": "`@hauntsaninja` approved a focused 1-file CI fix (`#535`) ensuring `build_sdist` artifact naming worked cleanly with `join_artifacts`.",
+            "url": "https://github.com/openai/tiktoken/pull/535#pullrequestreview-4352037667"
+          },
+          {
+            "finding": "`@hintz-openai` enforced pinning every external GitHub Action in `.github/workflows/build_wheels.yml` to a 40-char commit SHA with a `# vX` comment.",
+            "url": "https://github.com/openai/tiktoken/pull/515"
+          },
+          {
+            "finding": "`@hauntsaninja` approved `#496` after community review ensured `build-system.requires` floors (`setuptools>=77.0`, `setuptools-rust>=1.5.2`) stayed compatible.",
+            "url": "https://github.com/openai/tiktoken/pull/496#pullrequestreview-5817249455"
+          },
+          {
+            "finding": "`@hauntsaninja` added `windows-11-arm` directly as a minimal matrix entry (closing larger external PRs `#580` and `#501`), showing strong preference for minimal, native-runner workflow changes.",
+            "url": "https://github.com/openai/tiktoken/pull/634"
+          }
+        ],
+        "status": "searched"
+      },
+      "release_repositories": {
+        "coverage": {
+          "complete": true,
+          "scope": "Audited PyPI `tiktoken 0.14.0` release files, GitHub Releases, `scripts/wheel_download.py`, RISE's `pypi.riseproject.dev` index, and confirmed no separate upstream release repository exists."
+        },
+        "findings": "Upstream releases are built entirely inside `openai/tiktoken`'s `.github/workflows/build_wheels.yml` (merged into the `cibw-wheels` artifact) and uploaded manually to PyPI via `scripts/wheel_download.py`; there is no separate upstream release repository. PyPI `0.14.0` has zero `riscv64` wheels, while RISE's `pypi.riseproject.dev` already distributes `0.14.0` `manylinux` and `musllinux` `riscv64` wheels for Python 3.12-3.14t.",
+        "queries": [
+          "fetch PyPI JSON API (https://pypi.org/pypi/tiktoken/json)",
+          "list_releases(openai/tiktoken)",
+          "read(fork/scripts/wheel_download.py)",
+          "fetch_content('https://pypi.riseproject.dev/simple/tiktoken/')"
+        ],
+        "sources": [
+          {
+            "finding": "Latest PyPI release `0.14.0` contains 64 files (sdist + `x86_64`/`aarch64` manylinux and musllinux, macOS, Windows `amd64`) and zero `riscv64` wheels; metadata links `https://github.com/openai/tiktoken`.",
+            "url": "https://pypi.org/project/tiktoken/0.14.0/#files"
+          },
+          {
+            "finding": "Release publication is driven directly from `.github/workflows/build_wheels.yml`'s merged `cibw-wheels` artifact, downloaded via `scripts/wheel_download.py` for manual PyPI upload; no separate upstream release repo exists.",
+            "url": "https://github.com/openai/tiktoken/blob/main/scripts/wheel_download.py"
+          },
+          {
+            "finding": "RISE index publishes `tiktoken 0.14.0` `manylinux_2_34_riscv64.manylinux_2_39_riscv64` and `musllinux_1_2_riscv64` wheels for `cp312`, `cp313`, `cp314`, and `cp314t`.",
+            "url": "https://pypi.riseproject.dev/simple/tiktoken/"
+          }
+        ],
+        "status": "searched"
+      },
+      "tracking_issue": {
+        "coverage": {
+          "complete": true,
+          "scope": "Read the complete tracking issue description, all issue comments (0 comments), the pinned task history file (0 prior steering items, plans, or timeline entries), and the linked downstream `riseproject-dev/python-wheels` recipe."
+        },
+        "findings": "Tracking issue `riseproject-dev/porting-agent#14` requests upstreaming `riscv64` wheel support for `openai/tiktoken` (`tiktoken` distribution, `0.14.0`). No comments or steering overrides exist yet, and task history has zero prior generations. The linked downstream recipe in `riseproject-dev/python-wheels` confirms `tiktoken 0.14.0` builds cleanly out of the box with `cibuildwheel` on `ubuntu-24.04-riscv`.",
+        "queries": [
+          "issue_read(riseproject-dev/porting-agent#14, method=get)",
+          "issue_read(riseproject-dev/porting-agent#14, method=get_comments)",
+          "get_file_contents(riseproject-dev/python-wheels, .github/workflows/build-tiktoken.yml)"
+        ],
+        "sources": [
+          {
+            "finding": "Opened 2026-11-30 by `@luhenry` as a Level-0 riscv64 upstreaming candidate for `openai/tiktoken` (`0.14.0`) with zero comments; notes all dependencies are on PyPI and unblocks 5 downstream python-wheels ports.",
+            "url": "https://github.com/riseproject-dev/porting-agent/issues/14"
+          },
+          {
+            "finding": "Downstream RISE recipe builds `tiktoken` wheels via `cibuildwheel` on `ubuntu-24.04-riscv` for `python-version: [312, 313, 314, 314t]` directly from upstream `openai/tiktoken` tag `0.14.0` without patches.",
+            "url": "https://github.com/riseproject-dev/python-wheels/blob/main/.github/workflows/build-tiktoken.yml"
+          }
+        ],
+        "status": "searched"
+      },
+      "upstream_issues": {
+        "coverage": {
+          "complete": true,
+          "scope": "Searched all open and closed issues in `openai/tiktoken` across RISC-V, alternative architectures, and wheel/cibuildwheel queries, and read every relevant issue body and comment thread in full."
+        },
+        "findings": "Only one upstream issue mentions RISC-V: `#502` (open since 2026-03-11, 0 comments). There are zero `riscv64` correctness or build bug reports. Architecture precedent in `#23`, `#86`, `#98`, and `#350` shows `@hauntsaninja` is cautious about adding emulated wheel targets due to QEMU flakiness and maintenance burden, but adds platforms once native runners make builds fast and reliable.",
+        "queries": [
+          "search_issues(openai/tiktoken, query='riscv riscv64 rv64 rvv')",
+          "search_issues(openai/tiktoken, query='aarch64 arm64 ppc64le s390x loong64 architecture platform')",
+          "search_issues(openai/tiktoken, query='wheel musllinux manylinux cibuildwheel')",
+          "issue_read(openai/tiktoken#502, #98, #23, #86, #350, #486)"
+        ],
+        "sources": [
+          {
+            "finding": "Open issue filed 2026-03-11 by `@gounthar` requesting `linux_riscv64` PyPI wheels with BananaPi F3 build evidence (~10 min native build for `0.12.0` on cp313); 0 comments and no maintainer response.",
+            "url": "https://github.com/openai/tiktoken/issues/502"
+          },
+          {
+            "finding": "Pinned FAQ by `@hauntsaninja` stating reluctance to publish wheels for platforms that cannot be easily built or tested, with a soft threshold of >10 reactions to reopen declined platform issues.",
+            "url": "https://github.com/openai/tiktoken/issues/98"
+          },
+          {
+            "finding": "Closed issue on `aarch64` `musllinux` wheels where `@hauntsaninja` explained QEMU emulation became flaky and painful, and waited for native GitHub ARM64 runners before shipping `musllinux_1_2_aarch64` in `0.12.0`.",
+            "url": "https://github.com/openai/tiktoken/issues/350"
+          },
+          {
+            "finding": "Closed issue requesting ARM64 Linux wheels; `@hauntsaninja` initially declined due to QEMU slowness, then added `aarch64` in `0.3.1` once community interest grew and `@messense` provided `CARGO_NET_GIT_FETCH_WITH_CLI=true`.",
+            "url": "https://github.com/openai/tiktoken/issues/23"
+          },
+          {
+            "finding": "Closed issue for `armv7` Raspberry Pi wheels; `@hauntsaninja` declined at the time and linked it in FAQ `#98`.",
+            "url": "https://github.com/openai/tiktoken/issues/86"
+          }
+        ],
+        "status": "searched"
+      },
+      "upstream_pull_requests": {
+        "coverage": {
+          "complete": true,
+          "scope": "Searched all open, closed, and merged pull requests in `openai/tiktoken` for RISC-V, other architectures, and wheel CI changes, and read full diffs, comments, and review threads for all matching PRs."
+        },
+        "findings": "PR `#506` is the only RISC-V PR in `openai/tiktoken`. It has received community verification (`@justeph`) and no maintainer objection, only silence. However, `#506` is now nine months behind `main`: it references an invalid/outdated `cibuildwheel` v3.1.4 SHA (superseded by `v4.2.0` on `main`, see `#588`), omits Python `3.9`, `3.15`, and `3.15t` while keeping removed `3.13t`, sets deprecated `CIBW_ENABLE: cpython-freethreading`, and skips `musllinux` even though `musllinux_1_2_riscv64` works today. Recent merged architecture PRs (`#380` for Linux ARM64, `#634` for Windows ARM64) demonstrate that `@hauntsaninja` prefers clean native-runner jobs over QEMU.",
+        "queries": [
+          "search_pull_requests(openai/tiktoken, query='riscv OR riscv64 OR rv64')",
+          "search_pull_requests(openai/tiktoken, query='aarch64 OR arm64 OR ppc64le OR s390x OR loong64 OR musllinux')",
+          "search_pull_requests(openai/tiktoken, query='build_wheels OR cibuildwheel OR wheel')",
+          "pull_request_read(openai/tiktoken#506, #634, #580, #501, #65, #505, #54, #380, #402, #443, #515, #535, #496, #588)"
+        ],
+        "sources": [
+          {
+            "finding": "Open PR (`ci: add riscv64 wheel builds`, 2026-03-12 by `@gounthar`) adding a QEMU `build_wheels_riscv64` job on `ubuntu-latest`; verified on BananaPi F3, RISE native runner (~5 min), and `@justeph`'s QEMU fork (~23 min), but has zero maintainer response (last pinged 2026-10-26) and is now stale on `cibuildwheel` v3.1.4 and Python `[310..314t]`.",
+            "url": "https://github.com/openai/tiktoken/pull/506"
+          },
+          {
+            "finding": "Merged 2026-11-08 by `@hauntsaninja`: added `windows-11-arm` as a 1-line addition to `build_wheels` `matrix.os`, closing external PRs `#580` and `#501`.",
+            "url": "https://github.com/openai/tiktoken/pull/634"
+          },
+          {
+            "finding": "Merged 2025-02-14 by `@hauntsaninja`: migrated `build_wheels_aarch64` from `ubuntu-latest` + `docker/setup-qemu-action` to native `ubuntu-24.04-arm` and removed the `aarch64` minimal test-command override.",
+            "url": "https://github.com/openai/tiktoken/pull/380"
+          },
+          {
+            "finding": "Open PR (`Enable ppc64le wheels`, 2023-03-16 by `@mgiessing`) and `#505` (`Add support for armv7l wheel building`, 2026-03-12) remain open without maintainer merge, illustrating slow review of non-native emulated architecture PRs.",
+            "url": "https://github.com/openai/tiktoken/pull/65"
+          },
+          {
+            "finding": "Merged 2026-03-27 by `@hintz-openai`: pinned all external GitHub Actions in `.github/workflows/build_wheels.yml` to immutable 40-character commit SHAs.",
+            "url": "https://github.com/openai/tiktoken/pull/515"
+          }
+        ],
+        "status": "searched"
+      },
+      "website": {
+        "coverage": {
+          "complete": true,
+          "scope": "Checked OpenAI's official website/news and the OpenAI Developer Community forum (`community.openai.com`, linked from FAQ `#98`) for `tiktoken` architecture or `riscv64` discussions."
+        },
+        "findings": "`tiktoken` has no standalone project website beyond its GitHub repository and PyPI page; `pyproject.toml` sets `homepage = \"https://github.com/openai/tiktoken\"`. Official OpenAI web channels (`openai.com`, `community.openai.com`, `openai-cookbook`) contain usage examples and general installation threads, with no `riscv64` policy or announcement.",
+        "queries": [
+          "web_search('site:platform.openai.com tiktoken', 'site:openai.com tiktoken')",
+          "web_search('site:community.openai.com tiktoken riscv64', 'site:community.openai.com tiktoken wheel architecture')",
+          "fetch_content('https://openai.com/news/')"
+        ],
+        "sources": [
+          {
+            "finding": "FAQ lists `https://platform.openai.com/docs/introduction`, `https://community.openai.com/`, `https://discord.com/invite/openai`, and `openai/openai-cookbook` as official channels; `tiktoken` has no standalone project website.",
+            "url": "https://github.com/openai/tiktoken/issues/98"
+          },
+          {
+            "finding": "OpenAI Developer Community forum contains user troubleshooting threads about `tiktoken` wheel installation and source builds, with zero `riscv64` discussions or official platform policy posts.",
+            "url": "https://community.openai.com/t/errors-while-setting-up-retrieval-plugin-tiktoken/492367"
+          }
+        ],
+        "status": "searched"
+      }
+    },
+    "schema_version": 4,
+    "summary": "`openai/tiktoken` is OpenAI's fast byte-pair encoding (BPE) tokenizer for Python, implemented in ~702 lines of portable Rust (`src/lib.rs`, `src/py.rs`) exposed via `pyo3` (`0.29.2`) and built with `setuptools-rust` and `cibuildwheel` (`v4.2.0`). It contains no assembly, no SIMD intrinsics, and no `#[cfg(target_arch = ...)]` branches.\n\nThe latest PyPI release (`0.14.0`) ships 64 artifacts covering `manylinux_2_28` and `musllinux_1_2` on `x86_64` and `aarch64`, macOS `x86_64`/`arm64`, and Windows `amd64` (with `windows-11-arm` added on `main` in `#634`), but zero `riscv64` wheels. Downstream, RISE's `riseproject-dev/python-wheels` already builds and publishes both `manylinux_2_34_riscv64.manylinux_2_39_riscv64` and `musllinux_1_2_riscv64` wheels for `tiktoken 0.14.0` on `ubuntu-24.04-riscv`, and Debian sid / Ubuntu 26.04 package `python3-tiktoken` on `riscv64`.\n\nEvery direct and transitive build, runtime, and test dependency (`setuptools`, `wheel`, `setuptools-rust`, `regex`, `requests`, `charset-normalizer`, `urllib3`, `idna`, `certifi`, `pytest`, `hypothesis`) has compatible `riscv64` or `py3-none-any` wheels on public PyPI, so upstream CI does not need `pypi.riseproject.dev`. An open upstream PR (`#506`) proposed a QEMU-based `build_wheels_riscv64` job in March 2026 but has received no maintainer response and has drifted nine months behind `main` (old/invalid `cibuildwheel` v3.1.4 pin, outdated Python matrix missing `3.9`/`3.15`/`3.15t`, and unnecessary `musllinux` skip).\n\nBecause `build_wheels.yml` uses a native-per-architecture runner topology (`ubuntu-latest`, `ubuntu-24.04-arm`, `windows-11-arm`, `macos-latest`) and primary maintainer `@hauntsaninja` explicitly migrated `aarch64` off QEMU due to flakiness (`#350`, `#380`), we recommend `develop` under `configuration_integration` targeting `.github/workflows/build_wheels.yml` (and `pyproject.toml` if any `cibuildwheel` override is required) to add a `build_wheels_riscv64` job mirroring `build_wheels_aarch64` on `ubuntu-24.04-riscv` (with `ubuntu-latest` plus QEMU documented as a fallback if upstream declines external runners).",
+    "tracking_issue_description_digest": "b971333538bac45235b6144a83057edb9aaed0e37333ac4ca11b5bdc0d05eba7"
+  },
+  "digests": {
+    "artifact": "sha256:5e76ed4b8d0cab466b608614ffbf073ba920141ebd0d0a918c440025fa5ceb22"
+  },
+  "evidence_id": "plan-openai--tiktoken--14-r0",
+  "kind": "plan",
+  "limitations": [],
+  "policy_version": "2026-11-18.1-proposed",
+  "schema_version": 1,
+  "summary": "Planned `develop` (`configuration_integration`) for `openai/tiktoken` across `.github/workflows/build_wheels.yml` and `pyproject.toml`. `tiktoken` (`0.14.0`) has zero architecture-specific code, zero PyPI `riscv64` wheels, and all build/runtime/test dependencies available on public PyPI for `riscv64`. Upstream PR `#506` has had no maintainer response and is nine months stale behind `main` (`cibuildwheel` v4.2.0, Python 3.9-3.15t, native runner topology)."
+}

@@ -1,0 +1,875 @@
+{
+  "collected_at": "2026-12-15T18:31:34.229499+00:00",
+  "contribution_id": "gmpy2--gmpy2/15",
+  "data": {
+    "ci": {
+      "workflows": [
+        {
+          "actions": [
+            {
+              "name": "actions/checkout",
+              "version": "v7"
+            },
+            {
+              "name": "msys2/setup-msys2",
+              "version": "v2"
+            },
+            {
+              "name": "pypa/cibuildwheel",
+              "version": "v4.3.5"
+            },
+            {
+              "name": "actions/upload-artifact",
+              "version": "v7"
+            },
+            {
+              "name": "actions/upload-artifact/merge",
+              "version": "v7"
+            }
+          ],
+          "matrix_change_lines": 2,
+          "matrix_excerpt": "    strategy:\n      matrix:\n        os: [ubuntu-24.04, ubuntu-24.04-arm, macos-15-intel, macos-15,\n             windows-2022]\n        msystem: [ucrt64]\n        menv: [ucrt-x86_64]\n        include:\n          - os: windows-11-arm\n            msystem: clangarm64\n            menv: clang-aarch64",
+          "origin": "hand_written",
+          "path": ".github/workflows/wheels.yml",
+          "proposed_change": "--- a/.github/workflows/wheels.yml\n+++ b/.github/workflows/wheels.yml\n@@ -9,7 +9,7 @@ jobs:\n     runs-on: ${{ matrix.os }}\n     strategy:\n       matrix:\n-        os: [ubuntu-24.04, ubuntu-24.04-arm, macos-15-intel, macos-15,\n+        os: [ubuntu-24.04, ubuntu-24.04-arm, ubuntu-24.04-riscv, macos-15-intel, macos-15,\n              windows-2022]\n         msystem: [ucrt64]\n         menv: [ucrt-x86_64]\n@@ -34,6 +34,10 @@ jobs:\n         if: contains(matrix.os, 'windows')\n       - name: Build wheels\n         uses: pypa/cibuildwheel@v4.3.5\n+        env:\n+          PIP_EXTRA_INDEX_URL: ${{ matrix.os == 'ubuntu-24.04-riscv' && 'https://pypi.riseproject.dev/simple' || '' }}\n+          PIP_PREFER_BINARY: ${{ matrix.os == 'ubuntu-24.04-riscv' && 'true' || '' }}\n+          CIBW_ENVIRONMENT_PASS_LINUX: ${{ matrix.os == 'ubuntu-24.04-riscv' && 'PIP_EXTRA_INDEX_URL PIP_PREFER_BINARY' || '' }}\n       - uses: actions/upload-artifact@v7\n         with:\n           name: wheels-${{ matrix.os }}",
+          "runners": [
+            {
+              "custom": false,
+              "label": "ubuntu-24.04"
+            },
+            {
+              "custom": false,
+              "label": "ubuntu-24.04-arm"
+            },
+            {
+              "custom": false,
+              "label": "macos-15-intel"
+            },
+            {
+              "custom": false,
+              "label": "macos-15"
+            },
+            {
+              "custom": false,
+              "label": "windows-2022"
+            },
+            {
+              "custom": false,
+              "label": "windows-11-arm"
+            }
+          ],
+          "toolchain_setup": [
+            "pypa/cibuildwheel@v4.3.5 (containerized manylinux/musllinux toolchains on Linux)"
+          ]
+        },
+        {
+          "actions": [],
+          "origin": "hand_written",
+          "path": ".github/workflows/ci.yml",
+          "runners": [],
+          "toolchain_setup": [
+            "Calls ./.github/workflows/coverage.yml then ./.github/workflows/wheels.yml"
+          ]
+        },
+        {
+          "actions": [
+            {
+              "name": "actions/checkout",
+              "version": "v7"
+            },
+            {
+              "name": "actions/setup-python",
+              "version": "v7"
+            },
+            {
+              "name": "actions/cache",
+              "version": "v6"
+            },
+            {
+              "name": "actions/upload-artifact",
+              "version": "v7"
+            },
+            {
+              "name": "actions/download-artifact",
+              "version": "v8"
+            },
+            {
+              "name": "pypa/gh-action-pypi-publish",
+              "version": "release/v1"
+            },
+            {
+              "name": "sigstore/gh-action-sigstore-python",
+              "version": "v3.5.0"
+            }
+          ],
+          "origin": "hand_written",
+          "path": ".github/workflows/publish.yml",
+          "runners": [
+            {
+              "custom": false,
+              "label": "ubuntu-24.04"
+            }
+          ],
+          "toolchain_setup": [
+            "actions/setup-python@v7"
+          ]
+        }
+      ]
+    },
+    "contribution_guidelines": {
+      "commit_conventions": {
+        "examples": [
+          "Build wheels for Linux ARM",
+          "Build Windows ARM wheels",
+          "Bump pypa/cibuildwheel to 4.3.5",
+          "Enable cancel-in-progress in CI",
+          "Workaround curl failures in scripts/cibw_before_all.sh"
+        ],
+        "observations": "Commits use concise imperative-mood subjects starting with a capital letter and no trailing period (e.g., `Build wheels for Linux ARM`, `Bump pypa/cibuildwheel to 4.3.5`). No conventional-commit prefixes or DCO/CLA trailers are used by human maintainers. Issue references such as `Closes #N` appear in commit bodies or PR descriptions. Single-commit PRs are the norm for focused CI/workflow changes (`#575` and `#582` were each 1 commit).",
+        "rules": {
+          "body_line_max_length": 72,
+          "body_required": false,
+          "max_commits": 3,
+          "signed_off_by_required": false,
+          "title_capitalization": "upper",
+          "title_max_length": 72,
+          "title_prefix_required": false,
+          "title_prefixes": [],
+          "title_trailing_period": "forbidden"
+        },
+        "sample": {
+          "commits": 100,
+          "range": "b4350ba0cbd..5bb508fbbd86 (last 100 non-merge commits on master, plus 20 recent commits on wheels.yml, pyproject.toml, and scripts/cibw_before_all.sh)"
+        },
+        "sources": [
+          {
+            "finding": "Measured last 100 non-merge commits on `master` (`b4350ba0cbd..5bb508fbbd86`): 100% start with an uppercase letter, 0% end with a period, 0% use conventional-commit prefixes, median title length 41 chars, p90 59 chars, max 68 chars; `Signed-off-by:` appears only on Dependabot commits (17/100).",
+            "url": "https://github.com/gmpy2/gmpy2/commits/2f1bda0278c64bfed9dd358084b14dbb01f716b4"
+          }
+        ],
+        "title_lengths": {
+          "max": 68,
+          "median": 41,
+          "p90": 59
+        }
+      },
+      "contributing": {
+        "documents": [
+          {
+            "path": "docs/install.rst",
+            "summary": "Explains installing `gmpy2` from PyPI or source, including the developer workflow `pip install -e .[tests]` and running unit tests with `pytest test/`.",
+            "url": "https://github.com/gmpy2/gmpy2/blob/2f1bda0278c64bfed9dd358084b14dbb01f716b4/docs/install.rst"
+          }
+        ],
+        "instructions": [
+          "Install development and test dependencies with `pip install -e .[tests]` and verify with `pytest test/` and `PYTHONPATH=$(pwd)/gmpy2 python test_cython/runtests.py`.",
+          "Keep PRs focused and minimal; place rationale and behavioral explanations in the PR description rather than adding verbose prose to docs (`#719`).",
+          "Ensure `wheels.yml` passes in CI before merge; `ci.yml` runs both `coverage.yml` and `wheels.yml` on every pull request."
+        ],
+        "searched": [
+          "CONTRIBUTING.md",
+          "CONTRIBUTING.rst",
+          ".github/CONTRIBUTING.md",
+          ".github/CONTRIBUTING.rst",
+          "DEVELOPMENT.md",
+          "docs/contributing*",
+          "docs/install.rst"
+        ],
+        "sources": [
+          {
+            "finding": "No dedicated `CONTRIBUTING.md` or `DEVELOPMENT.md` exists; `docs/install.rst` documents developer installation (`pip install -e .[tests]`) and running the test suite (`pytest test/`).",
+            "url": "https://github.com/gmpy2/gmpy2/blob/2f1bda0278c64bfed9dd358084b14dbb01f716b4/docs/install.rst"
+          },
+          {
+            "finding": "CI runs both `pytest test/` and `PYTHONPATH=$(pwd)/gmpy2 python test_cython/runtests.py`.",
+            "url": "https://github.com/gmpy2/gmpy2/blob/2f1bda0278c64bfed9dd358084b14dbb01f716b4/.github/workflows/coverage.yml"
+          }
+        ],
+        "status": "found"
+      },
+      "pull_request_template": {
+        "searched": [
+          "PULL_REQUEST_TEMPLATE.md",
+          "pull_request_template.md",
+          ".github/PULL_REQUEST_TEMPLATE.md",
+          ".github/pull_request_template.md",
+          ".github/PULL_REQUEST_TEMPLATE/",
+          "docs/PULL_REQUEST_TEMPLATE.md",
+          "docs/pull_request_template.md"
+        ],
+        "sources": [
+          {
+            "finding": "`.github/` contains only `dependabot.yml` and `workflows/`; no pull request template exists anywhere in the repository.",
+            "url": "https://github.com/gmpy2/gmpy2/tree/2f1bda0278c64bfed9dd358084b14dbb01f716b4/.github"
+          }
+        ],
+        "status": "none_found",
+        "templates": []
+      },
+      "reviewers": {
+        "expectations": [
+          "Follow the native per-architecture runner pattern (`ubuntu-24.04`, `ubuntu-24.04-arm`) in `.github/workflows/wheels.yml` rather than adding QEMU emulation.",
+          "Keep `[tool.cibuildwheel]` settings centralized in `pyproject.toml` and do not regress existing `manylinux` or `musllinux` targets.",
+          "Verify all wheel builds and tests (`pytest` and `test_cython/runtests.py`) pass in CI without excessive PR CI runtime.",
+          "Keep commits and PR descriptions concise, direct, and free of unnecessary documentation edits."
+        ],
+        "paths": [
+          {
+            "codeowners": [],
+            "path": ".github/workflows/wheels.yml",
+            "reviewers": [
+              {
+                "expectations": "Expects minimal matrix additions following existing native runner conventions, clean passing `wheels.yml` CI runs, and reasonable PR CI runtime (~30 min).",
+                "login": "skirpichev",
+                "review_urls": [
+                  "https://github.com/gmpy2/gmpy2/pull/575",
+                  "https://github.com/gmpy2/gmpy2/pull/582",
+                  "https://github.com/gmpy2/gmpy2/pull/702"
+                ],
+                "role": "Primary maintainer and CI/wheels author"
+              },
+              {
+                "expectations": "Expects complete release platform coverage including both `manylinux` and `musllinux` wheels where feasible, using GitHub-hosted native runners.",
+                "login": "mkoeppe",
+                "review_urls": [
+                  "https://github.com/gmpy2/gmpy2/pull/575#issuecomment-3037344325",
+                  "https://github.com/gmpy2/gmpy2/pull/595#issuecomment-3574121713",
+                  "https://github.com/gmpy2/gmpy2/pull/613#issuecomment-3579774778"
+                ],
+                "role": "Co-maintainer and binary wheel packaging advocate"
+              }
+            ]
+          },
+          {
+            "codeowners": [],
+            "path": "pyproject.toml",
+            "reviewers": [
+              {
+                "expectations": "Keeps shared `cibuildwheel` configuration centralized in `[tool.cibuildwheel]` without duplicating settings across workflow YAML files.",
+                "login": "skirpichev",
+                "review_urls": [
+                  "https://github.com/gmpy2/gmpy2/pull/595",
+                  "https://github.com/gmpy2/gmpy2/pull/702"
+                ],
+                "role": "Primary maintainer and cibuildwheel config author"
+              },
+              {
+                "expectations": "Checks that `cibuildwheel` config changes do not inadvertently drop `musllinux` or existing wheel targets.",
+                "login": "mkoeppe",
+                "review_urls": [
+                  "https://github.com/gmpy2/gmpy2/pull/595#issuecomment-3574043194"
+                ],
+                "role": "Co-maintainer"
+              }
+            ]
+          },
+          {
+            "codeowners": [],
+            "path": "scripts/cibw_before_all.sh",
+            "reviewers": [
+              {
+                "expectations": "Expects POSIX/bash portability across Linux, macOS, and MSYS2/Windows runners and minimal platform-specific conditionals only when required by compiler or library build failures.",
+                "login": "skirpichev",
+                "review_urls": [
+                  "https://github.com/gmpy2/gmpy2/pull/582",
+                  "https://github.com/gmpy2/gmpy2/commit/8a3aea22fe20e33d3c29bb94f36a30c29696a944"
+                ],
+                "role": "Primary maintainer and build script author"
+              }
+            ]
+          }
+        ],
+        "searched": [
+          "CODEOWNERS",
+          ".github/CODEOWNERS",
+          "docs/CODEOWNERS",
+          "Recent commits and PRs touching .github/workflows/wheels.yml, pyproject.toml, and scripts/cibw_before_all.sh"
+        ],
+        "sources": [
+          {
+            "finding": "No `CODEOWNERS` file exists in root, `.github/`, or `docs/`.",
+            "url": "https://github.com/gmpy2/gmpy2/tree/2f1bda0278c64bfed9dd358084b14dbb01f716b4/.github"
+          },
+          {
+            "finding": "Linux ARM wheel PR authored by `@skirpichev` and reviewed/coordinated with `@mkoeppe`.",
+            "url": "https://github.com/gmpy2/gmpy2/pull/575"
+          },
+          {
+            "finding": "`cibuildwheel` config migration to `pyproject.toml` by `@skirpichev` with platform-coverage review by `@mkoeppe`.",
+            "url": "https://github.com/gmpy2/gmpy2/pull/595"
+          },
+          {
+            "finding": "`cibuildwheel` and Python 3.15 update authored and merged by `@skirpichev`.",
+            "url": "https://github.com/gmpy2/gmpy2/pull/702"
+          },
+          {
+            "finding": "Recent external contributor PR reviewed by `@skirpichev` requesting minimal, accurate changes without verbose documentation prose.",
+            "url": "https://github.com/gmpy2/gmpy2/pull/719"
+          }
+        ],
+        "status": "found"
+      },
+      "series_requirements": []
+    },
+    "contribution_id": "gmpy2--gmpy2/15",
+    "dependency_graph": {
+      "assessment": "`gmpy2` has zero required runtime dependencies, 8 optional extra dependencies (tests and docs), and 19 direct reverse dependencies including `scipy`, `mpmath`, `sagemath`, and the `passagemath-*` family.\n\nCross-checking `project_graph_query` against the checkout's `pyproject.toml` confirms:\n- Runtime dependencies: none (`gmpy2` links dynamically against bundled GMP 6.3.0, MPFR 4.2.2, and MPC 1.4.1 in wheels).\n- Build dependencies (`[build-system].requires` in `pyproject.toml`, not modeled as `directlyDependsOn` edges in the graph): `setuptools>=77,<80` and `setuptools_scm[toml]>=6.0` (both pure-Python on PyPI).\n- Optional test dependencies (`[project.optional-dependencies].tests`, flattened as `directlyDependsOn` in the graph): `pytest`, `hypothesis`, `cython`, `mpmath`, `setuptools`, and `numpy` (for `python_version<\"3.15\"` and non-PyPy). Of these, `numpy` and `cython` lack `riscv64` wheels on public PyPI and require `PIP_EXTRA_INDEX_URL=https://pypi.riseproject.dev/simple` with `PIP_PREFER_BINARY=true`.\n- Optional docs dependencies (`sphinx`, `sphinx-rtd-theme`): not installed during wheel builds.\n- Reverse dependencies: 19 packages depend directly on `gmpy2`, confirming high ecosystem impact (including `passagemath-*` maintained by co-maintainer `@mkoeppe`).",
+      "canonical_project": "https://packagegraph.github.io/d/pkg/pypi/index/any/gmpy2",
+      "query": {
+        "direct_dependencies": "PREFIX core: <https://purl.org/packagegraph/ontology/core#> SELECT DISTINCT ?target WHERE { <https://packagegraph.github.io/d/pkg/pypi/index/any/gmpy2/2.3.2> core:directlyDependsOn ?target . } ORDER BY ?target",
+        "reverse_dependencies": "PREFIX core: <https://purl.org/packagegraph/ontology/core#> SELECT DISTINCT ?o WHERE { <https://packagegraph.github.io/d/pkg/pypi/index/any/gmpy2> core:isDirectDependencyOf ?o . } ORDER BY ?o LIMIT 100",
+        "wheel_platform_tags_2_3_2": "PREFIX core: <https://purl.org/packagegraph/ontology/core#> SELECT DISTINCT ?tag WHERE { ?f core:isVersionOf <https://packagegraph.github.io/d/pkg/pypi/index/any/gmpy2> . ?f core:hasVersion <https://packagegraph.github.io/d/ver/pypi/index/gmpy2/2.3.2> . ?f core:targetPlatformTag ?tag . } ORDER BY ?tag"
+      },
+      "result": {
+        "direct_dependencies": [
+          "cython",
+          "hypothesis",
+          "mpmath",
+          "numpy",
+          "pytest",
+          "setuptools",
+          "sphinx",
+          "sphinx-rtd-theme"
+        ],
+        "latest_version": "2.3.2",
+        "reverse_dependencies": [
+          "ecdsa/0.19.2",
+          "flamp/1.0.1",
+          "jsonpickle/4.1.4",
+          "mpmath/1.4.1",
+          "param/2.5.0",
+          "passagemath-combinat/10.8.16",
+          "passagemath-graphs/10.8.16",
+          "passagemath-modules/10.8.16",
+          "passagemath-objects/10.8.16",
+          "passagemath-plot/10.8.16",
+          "passagemath-polyhedra/10.8.16",
+          "passagemath-ppl/0.8.10.3",
+          "passagemath-schemes/10.8.16",
+          "passagemath-standard-no-symbolics/10.8.16",
+          "passagemath-symbolics/10.8.16",
+          "pplpy/0.10.0",
+          "pycddlib/3.0.2",
+          "sagemath/10.10",
+          "scipy/1.18.1"
+        ],
+        "reverse_dependency_count": 19,
+        "wheel_platform_tags_2_3_2": [
+          "macosx_10_13_x86_64",
+          "macosx_10_15_x86_64",
+          "macosx_10_9_x86_64",
+          "macosx_11_0_arm64",
+          "manylinux2014_aarch64",
+          "manylinux2014_x86_64",
+          "manylinux_2_17_aarch64",
+          "manylinux_2_17_x86_64",
+          "manylinux_2_28_aarch64",
+          "manylinux_2_28_x86_64",
+          "musllinux_1_2_aarch64",
+          "musllinux_1_2_x86_64",
+          "win_amd64",
+          "win_arm64"
+        ]
+      },
+      "success": true,
+      "tool": "project_graph_query"
+    },
+    "ecosystem_report": {
+      "status": "absent"
+    },
+    "expected_revision": 0,
+    "highlights": [
+      "`gmpy2` is a CPython/PyPy C extension wrapping GMP, MPFR, and MPC with 82 binary wheels on PyPI 2.3.2 and zero `riscv64` wheels.",
+      "Upstream `wheels.yml` already uses native per-architecture runners (`ubuntu-24.04`, `ubuntu-24.04-arm`) with `pypa/cibuildwheel@v4.3.5`.",
+      "Decision: `develop` (`configuration_integration`) to add an `ubuntu-24.04-riscv` runner row and propagate RISE index env vars for test extras.",
+      "Public PyPI lacks `riscv64` wheels for test extras `numpy` and `cython`, while `pypi.riseproject.dev` hosts them; paired pip env vars keep source fallback.",
+      "Next: add `ubuntu-24.04-riscv` to `.github/workflows/wheels.yml`, validate `manylinux` and `musllinux` wheel builds and tests on fork CI."
+    ],
+    "history": [],
+    "maintainers": [
+      {
+        "name": "Sergey B Kirpichev (`@skirpichev`)",
+        "role": "Active maintainer, PyPI Owner, primary author and reviewer of CI, wheel builds, and C extension changes.",
+        "sources": [
+          "https://github.com/gmpy2/gmpy2/blob/2f1bda0278c64bfed9dd358084b14dbb01f716b4/pyproject.toml",
+          "https://pypi.org/pypi/gmpy2/2.3.2/json",
+          "https://github.com/gmpy2/gmpy2/pull/575",
+          "https://github.com/gmpy2/gmpy2/pull/719"
+        ]
+      },
+      {
+        "name": "Matthias Köppe (`@mkoeppe`)",
+        "role": "Active co-maintainer and PyPI Owner; champions broad binary wheel platform coverage (`ubuntu-24.04-arm`, `windows-11-arm`, `musllinux`).",
+        "sources": [
+          "https://github.com/gmpy2/gmpy2/blob/2f1bda0278c64bfed9dd358084b14dbb01f716b4/pyproject.toml",
+          "https://pypi.org/pypi/gmpy2/2.3.2/json",
+          "https://github.com/gmpy2/gmpy2/issues/605",
+          "https://github.com/gmpy2/gmpy2/issues/558",
+          "https://github.com/gmpy2/gmpy2/issues/614"
+        ]
+      }
+    ],
+    "project": {
+      "build_and_test": "Local development installs with `pip install --editable .[tests]` (requiring system `libgmp-dev`, `libmpfr-dev`, `libmpc-dev`) and tests via `pytest test/` and `PYTHONPATH=$(pwd)/gmpy2 python test_cython/runtests.py` (mirrored in `.github/workflows/coverage.yml`).\n\nWheel builds run via `.github/workflows/wheels.yml` using `pypa/cibuildwheel@v4.3.5` configured in `pyproject.toml` (`[tool.cibuildwheel]`): `build-frontend = {name=\"build\", args=[\"--verbose\"]}`, `enable = \"pypy cpython-prerelease\"`, `before-all = \"bash scripts/cibw_before_all.sh\"` (compiles GMP 6.3.0, MPFR 4.2.2, MPC 1.4.1 into `.local/`), `repair-wheel-command = \"bash scripts/cibw_repair_wheel_command.sh {dest_dir} {wheel}\"` (`auditwheel repair` on Linux), `test-extras = \"tests\"`, and `test-command = \"pytest {package}/test && python {package}/test_cython/runtests.py\"`.",
+      "build_systems": [
+        "setuptools",
+        "setuptools_scm",
+        "cibuildwheel",
+        "autotools (bundled GMP/MPFR/MPC)"
+      ],
+      "languages": [
+        "C",
+        "Python"
+      ],
+      "release_channels": [
+        {
+          "evidence": "PyPI release `2.3.2` (2026-10-04) ships 83 files: 1 sdist (`gmpy2-2.3.2.tar.gz`) and 82 wheels for `manylinux2014`/`manylinux_2_17`/`manylinux_2_28` (`x86_64`, `aarch64`), `musllinux_1_2` (`x86_64`, `aarch64`), `macosx` (`x86_64`, `arm64`), and `win` (`amd64`, `arm64`). Zero `riscv64` wheels exist on PyPI.",
+          "kind": "pypi",
+          "name": "gmpy2",
+          "riscv64": "absent",
+          "url": "https://pypi.org/project/gmpy2/"
+        },
+        {
+          "evidence": "`.github/workflows/publish.yml` uploads all sdist, wheel, and Sigstore `.sigstore` files from `wheels.yml` to each GitHub Release. `v2.3.2` contains no `riscv64` assets.",
+          "kind": "github_release",
+          "name": "gmpy2/gmpy2 GitHub Releases",
+          "riscv64": "absent",
+          "url": "https://github.com/gmpy2/gmpy2/releases/tag/v2.3.2"
+        },
+        {
+          "evidence": "Downstream RISE index currently hosts 4 `gmpy2 2.3.1` `manylinux_2_38_riscv64.manylinux_2_39_riscv64` wheels (`cp312`, `cp313`, `cp314`, `cp314t`) built via `riseproject-dev/python-wheels`.",
+          "kind": "other",
+          "name": "RISE Python Wheels Index (downstream)",
+          "riscv64": "published",
+          "url": "https://pypi.riseproject.dev/simple/gmpy2/"
+        },
+        {
+          "evidence": "Ubuntu 26.04 provides the `python3-gmpy2` package for `riscv64`, confirming native Linux `riscv64` compatibility with system GMP/MPFR/MPC.",
+          "kind": "distribution_package",
+          "name": "Ubuntu python3-gmpy2",
+          "riscv64": "published",
+          "url": "https://github.com/riseproject-dev/porting-agent/issues/15"
+        }
+      ],
+      "riscv64_toolchain": "C toolchain (GCC 13+ / glibc and musl) and CPython 3.11-3.15 (including free-threaded `cp314t`/`cp315t`) are natively supported on `linux/riscv64` in `pypa/cibuildwheel@v4.3.5` (`manylinux_2_39_riscv64` and `musllinux_1_2_riscv64` images). PyPy does not ship `riscv64` binaries in `cibuildwheel`, so `enable = \"pypy cpython-prerelease\"` automatically skips PyPy on `riscv64`. GMP 6.3.0, MPFR 4.2.2, and MPC 1.4.1 build cleanly from source on `linux/riscv64` via `scripts/cibw_before_all.sh`."
+    },
+    "proposal": {
+      "admission_class": "configuration_integration",
+      "allowed_paths": [
+        ".github/workflows/wheels.yml",
+        "pyproject.toml",
+        "scripts/cibw_before_all.sh"
+      ],
+      "decision": "develop",
+      "next_steps": [
+        "Add `ubuntu-24.04-riscv` to `strategy.matrix.os` in `.github/workflows/wheels.yml` alongside `ubuntu-24.04` and `ubuntu-24.04-arm`.",
+        "Configure `PIP_EXTRA_INDEX_URL=https://pypi.riseproject.dev/simple`, `PIP_PREFER_BINARY=true`, and `CIBW_ENVIRONMENT_PASS_LINUX: PIP_EXTRA_INDEX_URL PIP_PREFER_BINARY` on the `pypa/cibuildwheel@v4.3.5` step when `matrix.os == 'ubuntu-24.04-riscv'`.",
+        "Run fork CI (`ci.yml` -> `wheels.yml`) on `ubuntu-24.04-riscv` to verify both `manylinux_2_39_riscv64` and `musllinux_1_2_riscv64` wheel builds, `auditwheel repair`, `pytest`, and `test_cython/runtests.py` across CPython 3.11-3.15t.",
+        "If `cython` sdist installation fails on `cp314t`/`cp315t` or `musllinux_1_2_riscv64`, scope a minimal `test-skip` (or `CIBW_TEST_SKIP`) only for those proven failing test targets while keeping wheel builds enabled."
+      ],
+      "path_coverage": [
+        {
+          "area": "build",
+          "assessment": "`.github/workflows/wheels.yml` adds `ubuntu-24.04-riscv` to `strategy.matrix.os` (matching `ubuntu-24.04` and `ubuntu-24.04-arm`) and passes `PIP_EXTRA_INDEX_URL=https://pypi.riseproject.dev/simple` and `PIP_PREFER_BINARY=true` via `CIBW_ENVIRONMENT_PASS_LINUX`. `pyproject.toml` holds `[tool.cibuildwheel]` settings if target/test adjustments are needed, and `scripts/cibw_before_all.sh` builds GMP/MPFR/MPC from source in case `musllinux_1_2_riscv64` or `--enable-fat` needs a guard.",
+          "paths": [
+            ".github/workflows/wheels.yml",
+            "pyproject.toml",
+            "scripts/cibw_before_all.sh"
+          ]
+        },
+        {
+          "area": "test",
+          "assessment": "`cibuildwheel` runs `pytest {package}/test && python {package}/test_cython/runtests.py` with `test-extras = \"tests\"` (`pytest`, `hypothesis`, `cython`, `mpmath`, `setuptools`, `numpy`). `wheels.yml` propagates `PIP_EXTRA_INDEX_URL` and `PIP_PREFER_BINARY` so `numpy` and `cython` resolve from `pypi.riseproject.dev` with sdist fallback; `pyproject.toml` is included in case specific `riscv64` targets (e.g., free-threaded `cp314t`/`cp315t` or `musllinux`) require `test-skip` adjustments.",
+          "paths": [
+            ".github/workflows/wheels.yml",
+            "pyproject.toml"
+          ]
+        },
+        {
+          "area": "release",
+          "assessment": "`.github/workflows/publish.yml` automatically invokes `./.github/workflows/wheels.yml` on tag pushes (`refs/tags/*`), downloads the merged `gmpy2-wheels` artifact, publishes all wheels to PyPI via `pypa/gh-action-pypi-publish@release/v1`, signs them with Sigstore, and uploads them to GitHub Releases. No changes to `publish.yml` are required.",
+          "paths": []
+        },
+        {
+          "area": "packaging",
+          "assessment": "`pyproject.toml` defines package metadata, `requires-python = '>=3.11'`, `[project.optional-dependencies].tests`, and `[tool.cibuildwheel]`. `setup.py` and `MANIFEST.in` are platform-independent and require no changes.",
+          "paths": [
+            "pyproject.toml"
+          ]
+        },
+        {
+          "area": "documentation",
+          "assessment": "`README.rst`, `INSTALL`, and `docs/install.rst` describe binary wheel availability generically without listing CPU architectures, and `@skirpichev` prefers avoiding unnecessary documentation edits (`#719`, `#736`).",
+          "paths": []
+        },
+        {
+          "area": "native_sources",
+          "assessment": "All C sources in `src/` use portable C and GMP/MPFR/MPC APIs with no CPU-architecture-specific `#ifdef`s or assembly (only `SIZEOF_LONG` in `src/pythoncapi_compat.h`).",
+          "paths": []
+        }
+      ],
+      "rationale": "A bounded `configuration_integration` patch can directly add official Linux `riscv64` wheel builds and releases to `gmpy2/gmpy2`:\n\n- **Release coverage**: Latest PyPI release `2.3.2` (2026-10-04) ships 82 wheels across `manylinux`/`musllinux` (`x86_64`, `aarch64`), `macosx` (`x86_64`, `arm64`), and `win` (`amd64`, `arm64`) plus 1 sdist, with zero `riscv64` wheels. Upstream's `.github/workflows/publish.yml` automatically merges and publishes every wheel artifact produced by `.github/workflows/wheels.yml` to PyPI and GitHub Releases on every tag push.\n- **Architecture precedent**: `wheels.yml` explicitly uses a **native per-architecture runner topology** (`ubuntu-24.04` for x86_64 and `ubuntu-24.04-arm` for aarch64, added in `#575`, plus `windows-11-arm` in `#582`), NOT a shared `ubuntu-latest` + QEMU matrix. Adding `ubuntu-24.04-riscv` directly follows this established precedent with `pypa/cibuildwheel@v4.3.5`.\n- **Build system and dependency availability**: `gmpy2` has zero runtime dependencies and zero CPU-architecture-specific C code; `scripts/cibw_before_all.sh` compiles GMP 6.3.0, MPFR 4.2.2, and MPC 1.4.1 from source, already verified on `ubuntu-24.04-riscv` in `riseproject-dev/python-wheels`. Build deps (`setuptools`, `setuptools_scm`) and pure-Python test deps (`pytest`, `hypothesis`, `mpmath`) are `py3-none-any` on public PyPI. However, `pyproject.toml` sets `test-extras = \"tests\"`, which pulls in `numpy` and `cython`, neither of which has `riscv64` wheels on public PyPI. `https://pypi.riseproject.dev/simple` hosts `riscv64` wheels for `numpy` (`cp311`-`cp315t` `manylinux` and `cp312`-`cp315t` `musllinux`) and `cython` (`cp312`-`cp314` `manylinux`). Propagating `PIP_EXTRA_INDEX_URL=https://pypi.riseproject.dev/simple` and `PIP_PREFER_BINARY=true` into the `cibuildwheel` container via `CIBW_ENVIRONMENT_PASS_LINUX` (scoped to `matrix.os == 'ubuntu-24.04-riscv'`) resolves `numpy` and `cython` wheels without overriding `[tool.cibuildwheel.environment]` while preserving sdist fallback for targets without RISE wheels (such as `cython` on `cp311`, `cp314t`, `cp315`, `cp315t`, or `musllinux`).\n- **Fork guards and CI**: Neither `ci.yml`, `coverage.yml`, nor `wheels.yml` has fork guards, so fork CI will exercise the full `ubuntu-24.04-riscv` wheel build and test matrix immediately.\n- **Maintainer alignment and risks**: Co-maintainer `@mkoeppe` explicitly favors broad release wheel coverage (`#558`, `#581`, `#614`), while `@skirpichev` watches PR CI duration (~30 min). The main risk is whether `cython` sdist installation/compilation succeeds cleanly under `cp314t`/`cp315t` and `musllinux_1_2_riscv64` within CI time limits; including `pyproject.toml` and `scripts/cibw_before_all.sh` in `allowed_paths` allows targeted `test-skip` or build-script adjustments only if fork CI reveals a concrete failure.",
+      "required_changes": [
+        "Add `ubuntu-24.04-riscv` to `strategy.matrix.os` in `.github/workflows/wheels.yml`.",
+        "Propagate `PIP_EXTRA_INDEX_URL=https://pypi.riseproject.dev/simple` and `PIP_PREFER_BINARY=true` into the Linux `cibuildwheel` container for `ubuntu-24.04-riscv` via `CIBW_ENVIRONMENT_PASS_LINUX`."
+      ],
+      "why": [
+        "PyPI `gmpy2 2.3.2` ships 82 wheels across x86_64 and arm64 but zero `riscv64` wheels, while `wheels.yml` already uses native per-architecture runners (`ubuntu-24.04`, `ubuntu-24.04-arm`).",
+        "Downstream `riseproject-dev/python-wheels` proved `gmpy2` builds on `ubuntu-24.04-riscv` with `cibuildwheel` and unmodified `scripts/cibw_before_all.sh` and C sources.",
+        "A bounded `configuration_integration` patch adding `ubuntu-24.04-riscv` and paired RISE pip index env vars for `numpy`/`cython` test extras enables official `riscv64` wheel builds and PyPI releases."
+      ]
+    },
+    "research": {
+      "blogs": {
+        "coverage": {
+          "complete": true,
+          "scope": "Checked all official project links (`README.rst`, `pyproject.toml`, ReadTheDocs) and ran web search for any project blog or release blog."
+        },
+        "findings": "No official project blog exists for `gmpy2`. Release announcements and changelogs are maintained exclusively through GitHub Releases and `docs/history.rst`.",
+        "justification": "Authoritative project sources (`README.rst`, `pyproject.toml`, `gmpy2.readthedocs.io`) and web search confirm `gmpy2` does not maintain a project blog; all release announcements occur on GitHub Releases.",
+        "queries": [
+          "web_search(queries=['gmpy2 blog OR announcement OR release'])",
+          "Checked README.rst, pyproject.toml [project.urls], and gmpy2.readthedocs.io for blog or news links"
+        ],
+        "sources": [
+          {
+            "finding": "Links only PyPI and ReadTheDocs; no project blog exists.",
+            "url": "https://github.com/gmpy2/gmpy2/blob/2f1bda0278c64bfed9dd358084b14dbb01f716b4/README.rst"
+          },
+          {
+            "finding": "Release notes and announcements are published directly via GitHub Releases (`--generate-notes` in `publish.yml`) and `docs/history.rst`.",
+            "url": "https://github.com/gmpy2/gmpy2/releases"
+          }
+        ],
+        "status": "not_applicable"
+      },
+      "ci_history": {
+        "coverage": {
+          "complete": true,
+          "scope": "Inspected all 5 workflow files, all build scripts in `scripts/`, 30 commits on `wheels.yml` and `scripts/cibw_before_all.sh`, and the 10 most recent `ci.yml` Actions runs."
+        },
+        "findings": "CI is clean, green on `master` (`#49039931093`, ~35 min), and free of fork guards in `ci.yml`, `coverage.yml`, and `wheels.yml` (fork PRs and pushes trigger `ci.yml` -> `coverage.yml` -> `wheels.yml` directly; only `publish.yml` is gated on `refs/tags/`). `wheels.yml` uses native per-architecture runners (`ubuntu-24.04`, `ubuntu-24.04-arm`, `macos-15-intel`, `macos-15`, `windows-2022`, `windows-11-arm`) with `pypa/cibuildwheel@v4.3.5`. `scripts/cibw_before_all.sh` builds GMP 6.3.0 (`--enable-fat`), MPFR 4.2.2, and MPC 1.4.1 from GNU FTP tarballs with retry logic. A local Docker verification command on `ghcr.io/riseproject-dev/porting-agent/ubuntu-24.04-riscv@sha256:28dadb8521ba781b04cc8f27254bc2f0cd0f19649a4f1ed9b8a916ca824c4e58` confirmed the container holds `riscv64` GCC 13.3.0, Python 3.12.3, `libgmp-dev` 6.3.0, `libmpfr6` 4.2.1, `libmpc3` 1.3.1, `m4`, `patch`, and `curl`, while `apt-get update` was blocked by sandbox egress (`403 Forbidden` to `ports.ubuntu.com`), so full `cibuildwheel` wheel verification will run on GitHub Actions `ubuntu-24.04-riscv` fork CI.",
+        "queries": [
+          "list_commits(owner=gmpy2, repo=gmpy2, path=.github/workflows/wheels.yml, perPage=30)",
+          "list_commits(owner=gmpy2, repo=gmpy2, path=scripts/cibw_before_all.sh, perPage=30)",
+          "actions_list(owner=gmpy2, repo=gmpy2, method=list_workflow_runs, resource_id=ci.yml, perPage=10)",
+          "Local inspection of .github/workflows/{ci,coverage,wheels,publish,backport}.yml and scripts/*"
+        ],
+        "sources": [
+          {
+            "finding": "Runs `pypa/cibuildwheel@v4.3.5` on `strategy.matrix.os: [ubuntu-24.04, ubuntu-24.04-arm, macos-15-intel, macos-15, windows-2022]` plus `windows-11-arm` via `include`, uploads `wheels-${{ matrix.os }}`, and merges all into `gmpy2-wheels`. No fork guards exist.",
+            "url": "https://github.com/gmpy2/gmpy2/blob/2f1bda0278c64bfed9dd358084b14dbb01f716b4/.github/workflows/wheels.yml"
+          },
+          {
+            "finding": "Triggered on `push`, `pull_request`, `workflow_dispatch`, and weekly `schedule`; calls `coverage.yml` then `wheels.yml` with no fork guards (`github.repository` checks are absent).",
+            "url": "https://github.com/gmpy2/gmpy2/blob/2f1bda0278c64bfed9dd358084b14dbb01f716b4/.github/workflows/ci.yml"
+          },
+          {
+            "finding": "On `push` of `refs/tags/*`, builds sdist, calls `wheels.yml`, publishes `gmpy2-*` to PyPI via Trusted Publishing (`pypa/gh-action-pypi-publish@release/v1`), signs with Sigstore, and creates a GitHub Release.",
+            "url": "https://github.com/gmpy2/gmpy2/blob/2f1bda0278c64bfed9dd358084b14dbb01f716b4/.github/workflows/publish.yml"
+          },
+          {
+            "finding": "Latest `ci.yml` run on `master` (`2f1bda0278c6`) completed with `conclusion: success` in ~35 minutes (2026-12-12), confirming healthy baseline CI.",
+            "url": "https://github.com/gmpy2/gmpy2/actions/runs/49039931093"
+          },
+          {
+            "finding": "`@skirpichev` bumped `pypa/cibuildwheel` to `v4.3.5` on 2026-11-01, which includes native `manylinux_2_39_riscv64` and `musllinux_1_2_riscv64` support.",
+            "url": "https://github.com/gmpy2/gmpy2/commit/0035731bceed29e2c565ed10d64062bb95c17b38"
+          }
+        ],
+        "status": "searched"
+      },
+      "documentation": {
+        "coverage": {
+          "complete": true,
+          "scope": "Read all top-level documentation, Sphinx docs for installation and overview, and verified absence of separate contribution or governance guides in the repository."
+        },
+        "findings": "Documentation is concise and architecture-neutral: `docs/install.rst` states that pre-compiled binary wheels are available on PyPI without listing specific CPU architectures, so adding `riscv64` wheels requires no documentation edits. No `CONTRIBUTING.md`, `DEVELOPMENT.md`, `CODEOWNERS`, or pull request template exists in the repository; developer build and test commands (`pip install -e .[tests]`, `pytest test/`) are documented directly in `docs/install.rst`.",
+        "highlights": [
+          "`docs/install.rst` states binary wheels are on PyPI without listing CPU architectures, so no documentation edits are needed.",
+          "No `CONTRIBUTING.md`, `CODEOWNERS`, or PR template exists; developer test commands (`pip install -e .[tests]` and `pytest test/`) live in `docs/install.rst`."
+        ],
+        "queries": [
+          "Local read of README.rst, INSTALL, pyproject.toml, docs/install.rst, docs/overview.rst, docs/index.rst",
+          "Checked repository root, .github/, and docs/ for CONTRIBUTING, DEVELOPMENT, CODEOWNERS, and PR templates"
+        ],
+        "sources": [
+          {
+            "finding": "Describes `gmpy2` as a C-coded Python extension wrapping GMP, MPFR, and MPC, linking PyPI (`https://pypi.python.org/pypi/gmpy2/`) and ReadTheDocs (`https://gmpy2.readthedocs.io/`).",
+            "url": "https://github.com/gmpy2/gmpy2/blob/2f1bda0278c64bfed9dd358084b14dbb01f716b4/README.rst"
+          },
+          {
+            "finding": "States `gmpy2` requires CPython 3.11+ and pre-compiled binary wheels are available on PyPI (without enumerating architectures), plus developer install instructions `pip install -e .[tests]` and `pytest test/`.",
+            "url": "https://github.com/gmpy2/gmpy2/blob/2f1bda0278c64bfed9dd358084b14dbb01f716b4/docs/install.rst"
+          },
+          {
+            "finding": "Notes free-threaded CPython support requires MPFR built with `--enable-thread-safe` (default in MPFR 4.2.2 when TLS is supported).",
+            "url": "https://github.com/gmpy2/gmpy2/blob/2f1bda0278c64bfed9dd358084b14dbb01f716b4/docs/overview.rst"
+          },
+          {
+            "finding": "Legacy Unix/Linux source-build instructions requiring GMP >= 5.0.0, MPFR >= 3.1.0, and MPC >= 1.0.0; no architecture restrictions.",
+            "url": "https://github.com/gmpy2/gmpy2/blob/2f1bda0278c64bfed9dd358084b14dbb01f716b4/INSTALL"
+          }
+        ],
+        "status": "searched"
+      },
+      "ecosystem_report": {
+        "coverage": {
+          "complete": true,
+          "scope": "Listed all 584 entries in `riseproject-dev/sw-ecosystem/project-reports` and searched all 6571 lines of `riseproject-dev/sw-ecosystem/projects.yml` for `gmpy` / `gmpy2`."
+        },
+        "findings": "No project report for `gmpy2` exists in `riseproject-dev/sw-ecosystem` (`project-reports` has 584 entries with 0 matches; `projects.yml` has 6571 lines with 0 matches).",
+        "justification": "Verified by inspecting both the full `project-reports` directory listing (584 entries) and the full `projects.yml` manifest (6571 lines) in `riseproject-dev/sw-ecosystem`: neither contains an entry for `gmpy2`.",
+        "queries": [
+          "get_file_contents(owner=riseproject-dev, repo=sw-ecosystem, path=project-reports)",
+          "get_file_contents(owner=riseproject-dev, repo=sw-ecosystem, path=projects.yml)"
+        ],
+        "sources": [
+          {
+            "finding": "Directory listing returned 584 project reports; zero entries match `gmpy` or `gmpy2`.",
+            "url": "https://github.com/riseproject-dev/sw-ecosystem/tree/main/project-reports"
+          },
+          {
+            "finding": "Full 6571-line file searched case-insensitively for `gmpy`; zero matches found.",
+            "url": "https://github.com/riseproject-dev/sw-ecosystem/blob/main/projects.yml"
+          }
+        ],
+        "status": "not_applicable"
+      },
+      "mailing_lists": {
+        "coverage": {
+          "complete": true,
+          "scope": "Searched for official gmpy/gmpy2 mailing lists, Google Groups, and forums; fetched the legacy SourceForge mailman index."
+        },
+        "findings": "`gmpy2` has no active project mailing list. The historical SourceForge project (`sourceforge.net/p/gmpy/mailman/`) hosted only a `gmpy-commits` CVS commit list, and all modern governance, release, and platform-support discussions (such as `#605` and `#614`) take place on GitHub issues and pull requests.",
+        "queries": [
+          "web_search(queries=['gmpy2 mailing list OR google group OR forum'])",
+          "fetch_content(url=https://sourceforge.net/p/gmpy/mailman/)"
+        ],
+        "sources": [
+          {
+            "finding": "Legacy SourceForge project for the original `gmpy` lists only `gmpy-commits` ('CVS commits are submitted to this list'); no active discussion list exists there.",
+            "url": "https://sourceforge.net/p/gmpy/mailman/"
+          },
+          {
+            "finding": "Historical cross-project discussion on the SymPy Google Group (2013); confirms `gmpy2` itself does not operate an active project mailing list, conducting development on GitHub issues and PRs.",
+            "url": "https://groups.google.com/g/sympy/c/_XTdBQOR-Jk"
+          }
+        ],
+        "status": "searched"
+      },
+      "maintainer_reviews": {
+        "coverage": {
+          "complete": true,
+          "scope": "Read reviews, review threads, and comments across architecture-wheel PRs (`#575`, `#582`, `#595`, `#613`, `#702`) and recent contributor PRs (`#719`, `#734`, `#736`), plus maintainer transition `#605`."
+        },
+        "findings": "Active maintenance is shared by Sergey B Kirpichev (`@skirpichev`, primary code/CI author and reviewer) and Matthias Köppe (`@mkoeppe`, co-maintainer and PyPI co-owner who actively pushes for comprehensive binary wheel coverage). `@mkoeppe` initiated both `ubuntu-24.04-arm` (`#558`) and `windows-11-arm` (`#581`) wheel builds. `@skirpichev` prioritizes minimal, well-scoped PRs, clean git history, reasonable PR CI runtime (~30 min), and concise documentation without filler (`#719`, `#736`).",
+        "highlights": [
+          "Co-maintainer `@mkoeppe` actively champions broad binary wheel platform support and initiated `ubuntu-24.04-arm` (`#558`) and `windows-11-arm` (`#581`).",
+          "Primary CI/code maintainer `@skirpichev` expects minimal, focused PRs, reasonable PR CI runtime (~30 min), and no unnecessary documentation prose (`#719`, `#736`)."
+        ],
+        "queries": [
+          "pull_request_read(owner=gmpy2, repo=gmpy2, pullNumber=575|582|595|613|702|719|734|736, method=get_reviews|get_review_comments|get_comments)",
+          "issue_read(owner=gmpy2, repo=gmpy2, issue_number=605|614|615, method=get_comments)"
+        ],
+        "sources": [
+          {
+            "finding": "`@mkoeppe` emphasized that for releases, foundational packages like `gmpy2` should strive for the most complete platform support (including `musllinux`), while `@skirpichev` weighed CI runtime (~30 min) and kept `wheels.yml` running on PRs (`#614`).",
+            "url": "https://github.com/gmpy2/gmpy2/pull/595#issuecomment-3574121713"
+          },
+          {
+            "finding": "`@skirpichev` requested changes on `#719`, asking contributors to keep rationale in the PR description rather than adding verbose or redundant prose to documentation.",
+            "url": "https://github.com/gmpy2/gmpy2/pull/719#discussion_r4175287450"
+          },
+          {
+            "finding": "`@skirpichev` questioned adding distro-specific doc lists that can go stale (`#736`), reinforcing a preference for minimal, maintainable changes.",
+            "url": "https://github.com/gmpy2/gmpy2/pull/736#issuecomment-7361379653"
+          },
+          {
+            "finding": "`@mkoeppe` explicitly requested including `ubuntu-24.04-arm` wheels in release `v2.2.2`, confirming strong maintainer support for native GitHub-hosted runner architectures.",
+            "url": "https://github.com/gmpy2/gmpy2/pull/613#issuecomment-3579774778"
+          }
+        ],
+        "status": "searched"
+      },
+      "release_repositories": {
+        "coverage": {
+          "complete": true,
+          "scope": "Audited PyPI `gmpy2 2.3.2` (all 83 files), GitHub Release `v2.3.2`, RISE PyPI index for `gmpy2`, and every direct build and test dependency (`setuptools`, `setuptools_scm`, `pytest`, `hypothesis`, `mpmath`, `cython`, `numpy`) on both public PyPI and `https://pypi.riseproject.dev/simple`."
+        },
+        "findings": "`gmpy2` releases directly from `gmpy2/gmpy2` via `.github/workflows/publish.yml` to PyPI and GitHub Releases (no separate release repository). Latest PyPI release `2.3.2` has 82 wheels and 1 sdist with zero `riscv64` wheels.\n\nBuild and test dependency audit for `linux/riscv64`:\n- Build dependencies (`setuptools>=77,<80`, `setuptools_scm[toml]>=6.0`): both publish pure-Python `py3-none-any` wheels on public PyPI.\n- Pure-Python test dependencies (`pytest`, `hypothesis`, `mpmath`, `setuptools`): all publish `py3-none-any` wheels on public PyPI.\n- Native test dependencies (`numpy`, `cython`): neither publishes `riscv64` wheels on public PyPI. `https://pypi.riseproject.dev/simple` hosts `numpy` wheels for both `manylinux` (`cp311`-`cp315t`) and `musllinux` (`cp312`-`cp315t`), and `cython` wheels for `manylinux` (`cp312`-`cp314`). Passing `PIP_EXTRA_INDEX_URL=https://pypi.riseproject.dev/simple` and `PIP_PREFER_BINARY=true` into `cibuildwheel` on `ubuntu-24.04-riscv` (via `CIBW_ENVIRONMENT_PASS_LINUX`) avoids compiling `numpy` from source while preserving sdist fallback where RISE wheels are absent.",
+        "queries": [
+          "fetch_content(url=https://pypi.org/pypi/gmpy2/2.3.2/json, mode=raw)",
+          "fetch_content(url=https://pypi.riseproject.dev/simple/gmpy2/, mode=raw)",
+          "fetch_content(urls=[pypi.org/pypi/{setuptools,setuptools-scm,pytest,cython,mpmath,numpy}/json], mode=raw)",
+          "fetch_content(urls=[pypi.riseproject.dev/simple/{cython,numpy}/], mode=raw)",
+          "get_release_by_tag(owner=gmpy2, repo=gmpy2, tag=v2.3.2)"
+        ],
+        "sources": [
+          {
+            "finding": "Latest PyPI release `2.3.2` (2026-10-04, owners `mkoeppe` and `skirpichev`) has 83 files: `gmpy2-2.3.2.tar.gz` and 82 wheels covering `manylinux` (`x86_64`, `aarch64`), `musllinux_1_2` (`x86_64`, `aarch64`), `macosx` (`x86_64`, `arm64`), and `win` (`amd64`, `arm64`) across CPython 3.9-3.15t and PyPy 3.11-3.12. Zero `riscv64` wheels.",
+            "url": "https://pypi.org/pypi/gmpy2/2.3.2/json"
+          },
+          {
+            "finding": "GitHub Release `v2.3.2` published by `publish.yml` mirrors PyPI artifacts with Sigstore bundles; zero `riscv64` assets.",
+            "url": "https://github.com/gmpy2/gmpy2/releases/tag/v2.3.2"
+          },
+          {
+            "finding": "Hosts 4 downstream `gmpy2 2.3.1` `manylinux_2_38_riscv64.manylinux_2_39_riscv64` wheels (`cp312`, `cp313`, `cp314`, `cp314t`).",
+            "url": "https://pypi.riseproject.dev/simple/gmpy2/"
+          },
+          {
+            "finding": "Public PyPI has zero `riscv64` wheels for `numpy`. RISE index provides `numpy` 2.5.4 and 2.5.3 `manylinux_2_38_riscv64.manylinux_2_39_riscv64` and `musllinux_1_2_riscv64` wheels for `cp312`, `cp313`, `cp314`, `cp314t`, `cp315`, `cp315t`, plus `numpy` 2.2.2 `manylinux_2_35_riscv64` for `cp311`.",
+            "url": "https://pypi.riseproject.dev/simple/numpy/"
+          },
+          {
+            "finding": "Public PyPI has zero `riscv64` wheels for `cython`. RISE index provides `cython` 3.3.0 and 3.2.9 `manylinux_2_31_riscv64.manylinux_2_39_riscv64` wheels for `cp312`, `cp313`, `cp314` (no `cp311`, `cp314t`, `cp315`, `cp315t`, or `musllinux` wheels; sdist fallback applies via `PIP_PREFER_BINARY=true`).",
+            "url": "https://pypi.riseproject.dev/simple/cython/"
+          }
+        ],
+        "status": "searched"
+      },
+      "tracking_issue": {
+        "coverage": {
+          "complete": true,
+          "scope": "Read full issue #15 description, verified zero comments and empty task history (generation 0, revision 0, 0 steering items), and inspected every linked downstream python-wheels recipe, patch, and package manifest."
+        },
+        "findings": "Tracking issue `riseproject-dev/porting-agent#15` has no comments and no prior task history (`steering: 0`, `plans: []`, `timeline: 0`). The issue description classifies `gmpy2` as a Level-0 candidate whose runtime and build dependencies are all on public PyPI, while noting `test requirements used downstream: none`. Cross-checking the linked downstream recipe `riseproject-dev/python-wheels/.github/workflows/build-gmpy2.yml` reveals a crucial detail: upstream's `pyproject.toml` configures `test-extras = \"tests\"`, which installs `numpy` and `cython` inside `cibuildwheel` test environments, and downstream explicitly relied on `PIP_EXTRA_INDEX_URL=https://pypi.riseproject.dev/simple` for those two test dependencies. Downstream builds `gmpy2` on `ubuntu-24.04-riscv` with unmodified `scripts/cibw_before_all.sh` and zero C-source patches.",
+        "queries": [
+          "issue_read(owner=riseproject-dev, repo=porting-agent, issue_number=15, method=get)",
+          "issue_read(owner=riseproject-dev, repo=porting-agent, issue_number=15, method=get_comments)",
+          "get_file_contents(owner=riseproject-dev, repo=python-wheels, path=.github/workflows/build-gmpy2.yml)",
+          "get_file_contents(owner=riseproject-dev, repo=python-wheels, path=patches/gmpy2)",
+          "get_file_contents(owner=riseproject-dev, repo=python-wheels, path=docs/packages/gmpy2.yaml)"
+        ],
+        "sources": [
+          {
+            "finding": "Requests riscv64 upstreaming for `gmpy2/gmpy2` (`gmpy2` PyPI distribution), noting `2.3.1` had no riscv64 wheel on PyPI, build requirements `setuptools<80,>=77` and `setuptools_scm[toml]>=6.0`, no runtime deps, and that it unblocks 4 downstream python-wheels ports. Zero issue comments exist.",
+            "url": "https://github.com/riseproject-dev/porting-agent/issues/15"
+          },
+          {
+            "finding": "Downstream recipe builds `gmpy2` on `ubuntu-24.04-riscv` via `cibuildwheel` for `cp312`, `cp313`, `cp314`, `cp314t` `manylinux_riscv64`, using `PIP_EXTRA_INDEX_URL` for `numpy`/`cython` test extras, skipping tests on `cp314t` due to missing free-threaded Cython wheel, and dropping `musllinux` because `numpy`/`cython` lacked musllinux riscv64 wheels at the time.",
+            "url": "https://github.com/riseproject-dev/python-wheels/blob/main/.github/workflows/build-gmpy2.yml"
+          },
+          {
+            "finding": "The only downstream patch in `patches/gmpy2/2.3.1` and `patches/gmpy2/2.3.2` adds `LICENSE.gmp`, `LICENSE.mpfr`, and `LICENSE.mpc`; no source or `scripts/cibw_before_all.sh` modifications were needed to compile `gmpy2` on `riscv64`.",
+            "url": "https://github.com/riseproject-dev/python-wheels/blob/c334564bf55eeba21f3cf6e80c95abfda1967342/patches/gmpy2/2.3.2/0001-add-GMP-MPFR-MPC-licences-next-to-the-package-s-own.patch"
+          },
+          {
+            "finding": "Records 4 published `gmpy2 2.3.1` `manylinux_2_38_riscv64.manylinux_2_39_riscv64` wheels (`cp312`, `cp313`, `cp314`, `cp314t`) and lists `2.3.2` as pending.",
+            "url": "https://github.com/riseproject-dev/python-wheels/blob/main/docs/packages/gmpy2.yaml"
+          }
+        ],
+        "status": "searched"
+      },
+      "upstream_issues": {
+        "coverage": {
+          "complete": true,
+          "scope": "Searched full upstream issue corpus (all states) across four distinct queries covering RISC-V, alternative architectures, cibuildwheel, and Linux wheel platforms; read all matching architecture/platform and governance issues in full."
+        },
+        "findings": "Zero issues in `gmpy2/gmpy2` mention `riscv`, `riscv64`, `rv64`, or `RVV` (total count 0 across both RISC-V queries). Architecture wheel expansion issues (`#558` for `ubuntu-24.04-arm` and `#581` for `windows-11-arm`) were initiated by co-maintainer `@mkoeppe` and implemented by `@skirpichev` using native GitHub-hosted runners. In `#614`, maintainers established clear policy: keep `wheels.yml` running on PRs (acceptable ~30 min runtime) while striving for comprehensive release wheel platform coverage including both `manylinux` and `musllinux`.",
+        "queries": [
+          "search_issues(owner=gmpy2, repo=gmpy2, query='riscv riscv64 rv64')",
+          "search_issues(owner=gmpy2, repo=gmpy2, query='RISC-V RVV rv64')",
+          "search_issues(owner=gmpy2, repo=gmpy2, query='aarch64 arm64 ppc64le s390x loongarch wheel cibuildwheel')",
+          "search_issues(owner=gmpy2, repo=gmpy2, query='musllinux manylinux wheels platform')",
+          "issue_read(owner=gmpy2, repo=gmpy2, issue_number=558|581|605|614|615)"
+        ],
+        "sources": [
+          {
+            "finding": "Opened by `@mkoeppe` requesting Linux ARM wheels using GitHub's `ubuntu-24.04-arm` runners; completed and closed by PR `#575`.",
+            "url": "https://github.com/gmpy2/gmpy2/issues/558"
+          },
+          {
+            "finding": "Opened by `@mkoeppe` requesting Windows ARM wheels using `windows-11-arm` runners; completed and closed by PR `#582`.",
+            "url": "https://github.com/gmpy2/gmpy2/issues/581"
+          },
+          {
+            "finding": "Discussion between `@skirpichev` and `@mkoeppe` on wheel CI time vs platform breadth: `@mkoeppe` stated it is the duty of foundational packages like `gmpy2` to strive for the most complete platform support on releases, while `@skirpichev` kept `wheels.yml` running on PRs (~30 min) after removing redundant OS matrix jobs.",
+            "url": "https://github.com/gmpy2/gmpy2/issues/614"
+          },
+          {
+            "finding": "Former maintainer `@casevh` retired in Nov 2025; `@mkoeppe` stepped up as co-maintainer alongside `@skirpichev` to maintain `gmpy2` and its binary wheel packaging.",
+            "url": "https://github.com/gmpy2/gmpy2/issues/605"
+          },
+          {
+            "finding": "Open long-term discussion by `@mkoeppe` and `@skirpichev` on `abi3` Limited API wheels; currently deferred due to PEP 757 and heap-type performance regressions.",
+            "url": "https://github.com/gmpy2/gmpy2/issues/615"
+          }
+        ],
+        "status": "searched"
+      },
+      "upstream_pull_requests": {
+        "coverage": {
+          "complete": true,
+          "scope": "Searched all open, closed, and merged PRs for RISC-V, wheel, architecture, and cibuildwheel keywords, plus listed the 30 most recently updated PRs and read diffs, comments, and reviews of every relevant PR."
+        },
+        "findings": "Zero pull requests in `gmpy2/gmpy2` mention `riscv`, `riscv64`, or `rv64`. The architecture precedent is unambiguously established by `#575` (Linux ARM64 via `ubuntu-24.04-arm`) and `#582` (Windows ARM64 via `windows-11-arm`): each Linux architecture is a native runner entry in `strategy.matrix.os` in `.github/workflows/wheels.yml`, with shared `cibuildwheel` settings centralized in `pyproject.toml` (`#595`).",
+        "queries": [
+          "search_pull_requests(owner=gmpy2, repo=gmpy2, query='riscv OR riscv64 OR rv64')",
+          "search_pull_requests(owner=gmpy2, repo=gmpy2, query='wheel OR cibuildwheel OR aarch64 OR arm64 OR manylinux OR musllinux')",
+          "search_pull_requests(owner=gmpy2, repo=gmpy2, query='cibuildwheel OR wheels.yml OR cibw_before_all')",
+          "list_pull_requests(owner=gmpy2, repo=gmpy2, state=all, sort=updated, direction=desc, perPage=30)",
+          "pull_request_read(owner=gmpy2, repo=gmpy2, pullNumber=575|582|595|613|702|719|721|728|734|736)"
+        ],
+        "sources": [
+          {
+            "finding": "Merged PR by `@skirpichev` adding `ubuntu-24.04-arm` to the wheel workflow `strategy.matrix.os` list (2 lines changed), establishing the native-per-architecture Linux runner precedent.",
+            "url": "https://github.com/gmpy2/gmpy2/pull/575"
+          },
+          {
+            "finding": "Merged PR by `@skirpichev` adding `windows-11-arm` to `wheels.yml` and adapting `scripts/cibw_before_all.sh` for Windows ARM64 (`--disable-assembly`).",
+            "url": "https://github.com/gmpy2/gmpy2/pull/582"
+          },
+          {
+            "finding": "Merged PR moving `cibuildwheel` configuration from workflow `env:` blocks into `pyproject.toml` (`[tool.cibuildwheel]`); review comments from `@mkoeppe` led to restoring `musllinux` wheels.",
+            "url": "https://github.com/gmpy2/gmpy2/pull/595"
+          },
+          {
+            "finding": "Release PR for `v2.2.2` where `@mkoeppe` requested backporting `ubuntu-24.04-arm` wheels and `@skirpichev` confirmed adding new architectures in patch releases is fine.",
+            "url": "https://github.com/gmpy2/gmpy2/pull/613"
+          },
+          {
+            "finding": "Merged PR by `@skirpichev` updating `cibuildwheel` to `v4.1.0` and adding CPython 3.15 support.",
+            "url": "https://github.com/gmpy2/gmpy2/pull/702"
+          }
+        ],
+        "status": "searched"
+      },
+      "website": {
+        "coverage": {
+          "complete": true,
+          "scope": "Fetched the official ReadTheDocs site referenced in `README.rst` and searched the web for any separate project website or RISC-V announcements."
+        },
+        "findings": "`gmpy2`'s official web presence consists solely of its GitHub repository (`https://github.com/gmpy2/gmpy2`), its ReadTheDocs documentation (`https://gmpy2.readthedocs.io/en/latest/`, rendered directly from `docs/`), and its PyPI project page (`https://pypi.org/project/gmpy2/`). None of these mention RISC-V or architecture restrictions.",
+        "queries": [
+          "fetch_content(url=https://gmpy2.readthedocs.io/en/latest/)",
+          "web_search(queries=['gmpy2 riscv64 OR risc-v'])"
+        ],
+        "sources": [
+          {
+            "finding": "Official documentation website built directly from `docs/` in `gmpy2/gmpy2` via `.readthedocs.yaml`; lists GMP, MPFR, and MPC upstream links and mirrors `docs/index.rst`.",
+            "url": "https://gmpy2.readthedocs.io/en/latest/"
+          },
+          {
+            "finding": "`[project.urls]` lists only `Homepage = 'https://github.com/gmpy2/gmpy2'`; there is no separate marketing website.",
+            "url": "https://github.com/gmpy2/gmpy2/blob/2f1bda0278c64bfed9dd358084b14dbb01f716b4/pyproject.toml"
+          }
+        ],
+        "status": "searched"
+      }
+    },
+    "schema_version": 4,
+    "summary": "`gmpy2` (`gmpy2/gmpy2`) is a mature C extension for Python wrapping GMP, MPFR, and MPC for fast arbitrary-precision integer, rational, real, and complex arithmetic. Its latest PyPI release (`2.3.2`, published 2026-10-04) ships 82 prebuilt binary wheels across Linux (`x86_64` and `aarch64`, both `manylinux` and `musllinux`), macOS (`x86_64` and `arm64`), and Windows (`amd64` and `arm64`), plus an sdist, with no `riscv64` wheels.\n\nNo prior RISC-V issues or pull requests exist in `gmpy2/gmpy2`. The project's current maintainers, Sergey B Kirpichev (`@skirpichev`) and Matthias Köppe (`@mkoeppe`), recently added Linux `aarch64` (`#558`/`#575`) and Windows `arm64` (`#581`/`#582`) wheels by adding native GitHub-hosted runner labels (`ubuntu-24.04-arm`, `windows-11-arm`) to `.github/workflows/wheels.yml` using `pypa/cibuildwheel@v4.3.5`. The release workflow `.github/workflows/publish.yml` automatically consumes all wheel artifacts merged by `wheels.yml` and publishes them to PyPI and GitHub Releases on every tag push.\n\n`gmpy2`'s C source code (`src/`) contains no CPU-architecture-specific code, and `scripts/cibw_before_all.sh` builds GMP 6.3.0, MPFR 4.2.2, and MPC 1.4.1 from source. Downstream `riseproject-dev/python-wheels` already builds `gmpy2` `manylinux_riscv64` wheels on `ubuntu-24.04-riscv` using `cibuildwheel` without any code or build-script patches (its only patch adds GMP/MPFR/MPC license files). However, auditing `pyproject.toml`'s `[project.optional-dependencies].tests` (`test-extras = \"tests\"`) reveals that while `pytest`, `hypothesis`, `mpmath`, `setuptools`, and `setuptools_scm` have pure-Python `py3-none-any` wheels on PyPI, `numpy` and `cython` lack `riscv64` wheels on public PyPI. Both are available on `https://pypi.riseproject.dev/simple` (`numpy` for `cp311`-`cp315t` on `manylinux` and `cp312`-`cp315t` on `musllinux`; `cython` for `cp312`-`cp314` on `manylinux`), so the `ubuntu-24.04-riscv` job must propagate `PIP_EXTRA_INDEX_URL=https://pypi.riseproject.dev/simple` and `PIP_PREFER_BINARY=true` into the `cibuildwheel` Linux container.",
+    "tracking_issue_description_digest": "be46bc2f2d1bcd950c0861a40862cd687e57ec8180cf36d834045fde31bc2523"
+  },
+  "digests": {
+    "artifact": "sha256:4cea33a09781757ed9e318bbcde37bf9edeaeb7bd3d86d9d642312ffcdcb57cd"
+  },
+  "evidence_id": "plan-gmpy2--gmpy2--15-r0",
+  "kind": "plan",
+  "limitations": [],
+  "policy_version": "2026-11-18.1-proposed",
+  "schema_version": 1,
+  "summary": "Planned `develop` (`configuration_integration`) for `gmpy2/gmpy2`: PyPI 2.3.2 ships 82 wheels across x86_64/arm64 with zero `riscv64` wheels; upstream `wheels.yml` already uses native per-architecture runners (`ubuntu-24.04`, `ubuntu-24.04-arm`) with `pypa/cibuildwheel@v4.3.5`, and `publish.yml` automatically publishes all merged wheel artifacts. Scoped `allowed_paths` to `.github/workflows/wheels.yml`, `pyproject.toml`, and `scripts/cibw_before_all.sh` to add `ubuntu-24.04-riscv` and propagate `PIP_EXTRA_INDEX_URL=https://pypi.riseproject.dev/simple` + `PIP_PREFER_BINARY=true` via `CIBW_ENVIRONMENT_PASS_LINUX` for `numpy`/`cython` test extras."
+}
