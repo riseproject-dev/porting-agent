@@ -953,7 +953,7 @@ def _block(command: str, indent: str = "") -> str:
     return "\n".join(indent + line for line in ("```text", command, "```"))
 
 
-def _fill(action: "str | Steps", record: dict) -> str:
+def _fill(action: str | Steps, record: dict) -> str:
     """The Markdown of an action, with the development PR linked and each
     command, named with the record's revision, in its own code block: one
     command follows its sentence; several are a list of choices, each one
@@ -1429,7 +1429,7 @@ def render(event: dict, record: dict, run_url: str, ci: tuple[dict, list[dict]] 
     lines = _command_lines(record)
     commands_block = ""
     if lines:
-        commands_block = "\n\nPossible next commands:\n\n" + "\n\n".join(_block(l) for l in lines)
+        commands_block = "\n\nPossible next commands:\n\n" + "\n\n".join(_block(line) for line in lines)
     technical = (f"**Upstreaming r{revision} · {phase}/{activity}** -- {message} "
                  f"[Workflow run]({run_url})")
     marker = f"<!-- upstreaming-ledger:{record['contribution_id']}:{event['sequence']} -->"

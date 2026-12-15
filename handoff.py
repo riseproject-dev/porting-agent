@@ -394,7 +394,7 @@ def build_package(record: dict, *, plan: dict, ci: dict, review: dict, commits: 
         "",
         f"**[Open the prefilled pull request form]({link})**",
         "",
-        f"- Another head, or a change the series needs (a CHANGELOG entry, a sign-off)? Do not submit. "
+        "- Another head, or a change the series needs (a CHANGELOG entry, a sign-off)? Do not submit. "
         "Withdraw this package instead with this command:",
         "",
         "  ```text",
