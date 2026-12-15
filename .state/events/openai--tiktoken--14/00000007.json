@@ -1,0 +1,35 @@
+{
+  "at": "2026-12-15T21:10:18.575585+00:00",
+  "cause": {
+    "id": "49616209181",
+    "type": "result"
+  },
+  "contribution_id": "openai--tiktoken/14",
+  "details": {
+    "branch_head": "e858fbd5af34a1f6edca1731c65e3921ea488f47",
+    "charged": [
+      "failed_tasks"
+    ],
+    "from_state": "development.agent_running",
+    "head": "e858fbd5af34a1f6edca1731c65e3921ea488f47",
+    "previous_head": "79dc2c0533685b893616c78160b5d9e40876e724",
+    "report_evidence_id": "report-openai--tiktoken--14-r1-49616209181",
+    "result_status": "pushed",
+    "to_state": "development.waiting_ci",
+    "verb": "record_pushed_patch"
+  },
+  "from": {
+    "activity": "agent_running"
+  },
+  "kind": "record_pushed_patch",
+  "revision_bumped": false,
+  "run": {
+    "attempt": 1,
+    "id": 49647738016
+  },
+  "schema_version": 1,
+  "sequence": 7,
+  "to": {
+    "activity": "waiting_ci"
+  }
+}

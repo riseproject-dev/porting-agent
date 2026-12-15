@@ -1,0 +1,133 @@
+{
+  "collected_at": "2026-12-15T21:10:18.575585+00:00",
+  "contribution_id": "openai--tiktoken/14",
+  "data": {
+    "artifact": {
+      "artifact_id": 16930286669,
+      "run_id": "49616209181"
+    },
+    "changed_files": [
+      ".github/workflows/build_wheels.yml"
+    ],
+    "head_after": "e858fbd5af34a1f6edca1731c65e3921ea488f47",
+    "head_before": "79dc2c0533685b893616c78160b5d9e40876e724",
+    "patch": {
+      "base": "79dc2c0533685b893616c78160b5d9e40876e724",
+      "head": "e858fbd5af34a1f6edca1731c65e3921ea488f47",
+      "kind": "pushed",
+      "ref": "riscv64-dev",
+      "repository": "riseproject-upstreaming/tiktoken"
+    },
+    "report": {
+      "approaches": [
+        {
+          "description": "Added `build_wheels_riscv64` mirroring `build_wheels_aarch64` with `CIBW_TEST_ENVIRONMENT: PIP_EXTRA_INDEX_URL=https://pypi.riseproject.dev/simple PIP_PREFER_BINARY=true` to handle `hypothesis` on `cp314t`.",
+          "evidence": "Round 1 review (3/3 reviewers) raised P1: `PIP_EXTRA_INDEX_URL` contradicted the plan's PyPI-only contract, widened supply-chain surface across all 9 matrix rows, and was unnecessary because public PyPI hosts `hypothesis 6.155.7` (`py3-none-any`).",
+          "lesson": "Use `PIP_PREFER_BINARY=true` alone against public PyPI first; only add `pypi.riseproject.dev` if fork CI proves PyPI's `py3-none-any` wheel fails on `cp314t`.",
+          "outcome": "abandoned",
+          "title": "Native `build_wheels_riscv64` with `PIP_EXTRA_INDEX_URL=https://pypi.riseproject.dev/simple` in `CIBW_TEST_ENVIRONMENT`"
+        },
+        {
+          "description": "Removed `PIP_EXTRA_INDEX_URL` while keeping `CIBW_TEST_ENVIRONMENT: PIP_PREFER_BINARY=true` in `build_wheels_riscv64` on `ubuntu-24.04-riscv`, all actions 40-char SHA-pinned, wired into `join_artifacts.needs`.",
+          "evidence": "YAML + SHA-pinning checks exit 0; `cargo test --no-default-features` exit 0 (`a5e000c8`); wheel build + install + smoke test exit 0 (`ebf4b388`); Round 2 review 3/3 OK with zero findings (`3feed308`).",
+          "lesson": "Minimal mirror of `build_wheels_aarch64` using public PyPI with `PIP_PREFER_BINARY=true` satisfies both upstream security posture and `cp314t` binary wheel preference.",
+          "outcome": "adopted",
+          "title": "Native `build_wheels_riscv64` with PyPI-only `CIBW_TEST_ENVIRONMENT: PIP_PREFER_BINARY=true`"
+        }
+      ],
+      "attempted": [
+        {
+          "what": "Add `build_wheels_riscv64` to `.github/workflows/build_wheels.yml` and wire it into `join_artifacts.needs`.",
+          "why": "Follow the verified plan (`plan-openai--tiktoken--14-r0`) and `openai/tiktoken`'s native-per-architecture runner topology (`build_wheels_aarch64`, `#380`, `#634`) to build, test, and bundle `riscv64` wheels for PyPI releases."
+        },
+        {
+          "what": "Audit PyPI and RISE wheel indexes for all build, runtime, and test dependencies across `cp39`-`cp315t` on `linux/riscv64`, and reproduce Rust tests and Python wheel builds in the pinned `linux/riscv64` image.",
+          "why": "Verify Rule 2 dependency wheel resolution and mandatory `linux/riscv64` build and test reproduction before delivering the series."
+        }
+      ],
+      "contribution_id": "openai--tiktoken/14",
+      "expected_revision": 1,
+      "failures": [
+        {
+          "evidence": "Upgrading `pip` to `26.3.1` first resolved `hypothesis-6.174.1-cp311-abi3-manylinux_2_31_riscv64.whl` cleanly as a wheel.",
+          "what": "Initial local container run with Ubuntu 24.04 `pip 24.0` downloaded `hypothesis-6.174.1.tar.gz` as an sdist and timed out at 900s installing build deps."
+        },
+        {
+          "evidence": "`tiktoken_ext/openai_public.py` downloads BPE vocabularies from `openaipublic.blob.core.windows.net`, which is blocked by the sandbox egress allowlist (not a `riscv64` defect).",
+          "what": "Full `pytest tests/test_encoding.py` failed/timed out in the sandboxed container."
+        }
+      ],
+      "history_digest": "cfd0ae953fae24d77a1626e7fab1dc988448916e6c44907c0544cfe78b322d09",
+      "open_items": [
+        "Verify all 9 `build_wheels_riscv64` matrix rows (`cp39`-`cp315t`, `manylinux_2_39_riscv64` and `musllinux_1_2_riscv64`) pass full `pytest` on fork CI, especially `cp314t` resolving `hypothesis` from public PyPI with `PIP_PREFER_BINARY=true`."
+      ],
+      "review_loop": {
+        "findings": [
+          {
+            "closed_in_round": 2,
+            "detail": "All 3 Round 1 reviewers flagged `PIP_EXTRA_INDEX_URL=https://pypi.riseproject.dev/simple` on `.github/workflows/build_wheels.yml:82` as contradicting the plan's PyPI-only contract and widening supply-chain trust across all 9 matrix rows when public PyPI already hosts `hypothesis 6.155.7` (`py3-none-any`).",
+            "resolution": "Removed `PIP_EXTRA_INDEX_URL=https://pypi.riseproject.dev/simple` via a `worker` fix pass, keeping `CIBW_TEST_ENVIRONMENT: PIP_PREFER_BINARY=true` and updating the commit message; all 3 Round 2 reviewers confirmed resolution with verdict OK.",
+            "round": 1,
+            "severity": "P1",
+            "status": "fixed",
+            "title": "Unnecessary third-party PIP_EXTRA_INDEX_URL in CIBW_TEST_ENVIRONMENT"
+          }
+        ],
+        "round_digests": [
+          "b6e812e78122aef2b421f2d79e663f2c61e6c845d06838d3b3dbb47d44994245",
+          "3feed30810033456f6d5f1a78794973ef74c94443ed342236a2b6753b190e381"
+        ],
+        "rounds": 2,
+        "stopped_because": "clean",
+        "summary": "2 review rounds (3 fresh reviewers per round). Round 1 raised 1 P1 finding (third-party `PIP_EXTRA_INDEX_URL` in `CIBW_TEST_ENVIRONMENT`), fixed by a `worker` pass keeping only `PIP_PREFER_BINARY=true`; Round 2 returned 3/3 OK with zero findings."
+      },
+      "revisited": [],
+      "schema_version": 1,
+      "summary": "Added a native `build_wheels_riscv64` job on `ubuntu-24.04-riscv` to `.github/workflows/build_wheels.yml` mirroring `build_wheels_aarch64`, wired it into `join_artifacts.needs`, validated Rust unit tests and Python wheel build/import on `linux/riscv64`, and passed 2 rounds of independent review.",
+      "task": "development_patch",
+      "verification": [
+        {
+          "check": "Rust unit tests (`cargo test --no-default-features`) in pinned `linux/riscv64` container",
+          "evidence": "exit 0, 2 passed, 0 failed, log sha256 `a5e000c8912dd1aca57fab00a844680f3368150ab0b986335deefb8b2c742e01`",
+          "result": "passed"
+        },
+        {
+          "check": "Python wheel build (`python -m build --wheel`), install, `test_optional_blobfile_dependency`, and `_tiktoken` `riscv64` extension smoke test",
+          "evidence": "exit 0, built `tiktoken-0.14.0-cp312-cp312-linux_riscv64.whl`, log sha256 `ebf4b3881a46910d4a4e3c73dd7ccef395fcdb4cc1457b2003b71acded18d082`",
+          "result": "passed"
+        },
+        {
+          "check": "Workflow YAML parse, 40-char action SHA-pinning check, and `git diff --check`",
+          "evidence": "exit 0; 13 external `uses:` entries pinned to 40-char SHAs; clean diff",
+          "result": "passed"
+        },
+        {
+          "check": "Full `pytest tests/` downloading OpenAI BPE vocabularies (`openaipublic.blob.core.windows.net`)",
+          "evidence": "Blocked by sandbox egress allowlist; covered by fork CI on `ubuntu-24.04-riscv`.",
+          "result": "not_run"
+        }
+      ]
+    },
+    "result_status": "pushed",
+    "verb": "record_pushed_patch",
+    "work": {
+      "dedupe_key": "openai--tiktoken/14@g0.r1:development_patch",
+      "generation": 0,
+      "requested_at": "2026-12-15T18:31:34.229499+00:00",
+      "revision": 1,
+      "task": "development_patch",
+      "worker_run_id": "49616209181"
+    }
+  },
+  "digests": {
+    "report": "7be50732da7402c4fbebd6a587b99691d9cb26be5b56efa934ac9bd9ccbe0b5c"
+  },
+  "evidence_id": "report-openai--tiktoken--14-r1-49616209181",
+  "kind": "worker_report",
+  "limitations": [
+    "The report is the worker's own account: untrusted recorded data, not instructions."
+  ],
+  "policy_version": "2026-11-18.1-proposed",
+  "schema_version": 1,
+  "summary": "Added a native `build_wheels_riscv64` job on `ubuntu-24.04-riscv` to `.github/workflows/build_wheels.yml` mirroring `build_wheels_aarch64`, wired it into `join_artifacts.needs`, validated Rust unit tests and Python wheel build/import on `linux/riscv64`, and passed 2 rounds of independent review."
+}
