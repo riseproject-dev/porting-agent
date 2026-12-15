@@ -1,0 +1,30 @@
+{
+  "at": "2026-12-15T21:59:03.813253+00:00",
+  "cause": {
+    "id": "49653090673",
+    "type": "result"
+  },
+  "contribution_id": "aio-libs--aiokafka/27",
+  "details": {
+    "from_state": "upstream_review.agent_running",
+    "reason": "Checklist of reason_ids and PR #1230 state:\n1. review-26046938-1230-7750288569 (https://github.com/aio-libs/aiokafka/pull/1230#issuecomment-7750288569, author `@luhenry`): This conversation comment is an introductory human-disclosure note from the PR author to upstream maintainers explaining the origin of the patch and offering to answer questions. It requests no code, workflow, or documentation changes. Verified by reading the full PR #1230 conversation, reviews, and inline review threads via g",
+    "report_evidence_id": "report-aio-libs--aiokafka--27-r17-49653090673",
+    "result_status": "no_change",
+    "to_state": "upstream_review.waiting_human",
+    "verb": "require_reviewer_answer"
+  },
+  "from": {
+    "activity": "agent_running"
+  },
+  "kind": "require_reviewer_answer",
+  "revision_bumped": false,
+  "run": {
+    "attempt": 1,
+    "id": 49657631291
+  },
+  "schema_version": 1,
+  "sequence": 53,
+  "to": {
+    "activity": "waiting_human"
+  }
+}

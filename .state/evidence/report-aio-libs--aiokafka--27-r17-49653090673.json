@@ -1,0 +1,103 @@
+{
+  "collected_at": "2026-12-15T21:59:03.813253+00:00",
+  "contribution_id": "aio-libs--aiokafka/27",
+  "data": {
+    "artifact": {
+      "artifact_id": 16935275802,
+      "run_id": "49653090673"
+    },
+    "changed_files": [],
+    "head_after": null,
+    "head_before": "4285c1614ec812d992b865c228a9ae621f93a680",
+    "patch": {
+      "kind": "proposal",
+      "proposal": {
+        "diagnosis": "Checklist of reason_ids and PR #1230 state:\n1. review-26046938-1230-7750288569 (https://github.com/aio-libs/aiokafka/pull/1230#issuecomment-7750288569, author `@luhenry`): This conversation comment is an introductory human-disclosure note from the PR author to upstream maintainers explaining the origin of the patch and offering to answer questions. It requests no code, workflow, or documentation changes. Verified by reading the full PR #1230 conversation, reviews, and inline review threads via github-authenticated.\n2. ci-1481378663-49585630597-1 (.github/workflows/tests.yml run 49585630597 attempt 1): Passed. Upstream PR #1230 check runs (Greptile Security, Greptile Review, AgentScan) all succeeded. No upstream CI failure exists. (Automated bot `greptile-apps[bot]` posted a P2 note on `.github/workflows/publish.yml:48` regarding third-party `ubuntu-24.04-riscv` runners; this is an expected maintainer trust/installation decision already documented in the PR description and is not a requested change from an upstream maintainer.)\n3. plan-aio-libs--aiokafka--27-r0: Verified `riscv64` branch head `4285c1614ec812d992b865c228a9ae621f93a680` (commits `d4fcd3b` and `4285c16` on `b0dcd9e`) matches the approved submission rewrite with zero `{debug}` commits and stays strictly within allowed paths (`.github/workflows/publish.yml`, `requirements-ci.txt`, `requirements-win-test.txt`, `CHANGES.rst`).\n4. Direct riscv64 Docker reproduction on `4285c1614ec812d992b865c228a9ae621f93a680`: Confirmed `uname -m` == `riscv64`, all workflow YAML files parse cleanly, `requirements-win-test.txt` installs strictly from binary wheels (`--only-binary :all:`), `aiokafka` C extension builds cleanly on CPython 3.12.16, and `make ci-test-unit ISOLATED=1` passes (593 passed, 229 skipped, exit 0).\n\nConclusion: No change is needed on branch `riscv64`. Delivering `outcome: no_change` so the contribution returns to awaiting upstream maintainer review.",
+        "expected_head": "4285c1614ec812d992b865c228a9ae621f93a680",
+        "operation": "none",
+        "outcome": "no_change",
+        "progress": "none",
+        "validation_not_performed": [
+          "Upstream GitHub Actions publish.yml workflow run on aio-libs/aiokafka#1230 (publish.yml only runs on release/workflow_dispatch and requires the RISC-V GitHub Runners app on aio-libs)",
+          "gh act workflow execution (not needed since no workflow file was modified)"
+        ],
+        "validation_performed": [
+          "Inspected upstream PR aio-libs/aiokafka#1230 details, conversation comments, reviews, review threads, and check runs via github-authenticated",
+          "Verified fork riscv64 branch head 4285c1614ec812d992b865c228a9ae621f93a680 commit range b0dcd9e..HEAD has only the two approved non-debug commits",
+          "Verified workflow YAML parsing and uname -m == riscv64 in pinned riscv64 Docker image (exit 0, log sha256 2691f509...)",
+          "Built aiokafka C extension and ran make ci-test-unit ISOLATED=1 on CPython 3.12.16 with --only-binary :all: requirements-win-test.txt in pinned riscv64 Docker image (593 passed, 229 skipped, exit 0, log sha256 c589286d...)"
+        ]
+      }
+    },
+    "report": {
+      "approaches": [
+        {
+          "description": "Verified that review-26046938-1230-7750288569 is only the PR author's introductory disclosure comment on aio-libs/aiokafka#1230, that no maintainer has requested changes, and that ci-1481378663-49585630597-1 and all PR #1230 check runs succeeded. Left the riscv64 branch untouched at 4285c1614ec812d992b865c228a9ae621f93a680 and delivered outcome no_change with operation none.",
+          "evidence": "PR #1230 comment 7750288569 (luhenry); PR #1230 check runs (Greptile Security, Greptile Review, AgentScan all success); riscv64 Docker YAML check exit 0 (sha256 2691f509...); riscv64 Docker unit test run exit 0 (593 passed, 229 skipped, sha256 c589286d...).",
+          "lesson": "Non-bot author disclosure comments on an upstream PR can be relayed as human_relay; verifying the comment text and PR state avoids unnecessary commits on the upstream-facing branch.",
+          "outcome": "adopted",
+          "title": "Deliver no_change after confirming relayed comment requests no edits"
+        }
+      ],
+      "attempted": [
+        {
+          "what": "Inspected task.json, history.json, reason_evidence, and upstream PR aio-libs/aiokafka#1230 (comments, reviews, review threads, and check runs)",
+          "why": "Verify whether any upstream maintainer requested changes or any CI failure occurred on head 4285c1614ec812d992b865c228a9ae621f93a680"
+        },
+        {
+          "what": "Validated workflow YAML and ran a full CPython 3.12.16 binary-wheel dependency install, C extension build, and make ci-test-unit ISOLATED=1 in the pinned riscv64 Docker image",
+          "why": "Satisfy mandatory riscv64 reproduction and confirm the existing upstream-facing riscv64 series remains healthy"
+        }
+      ],
+      "contribution_id": "aio-libs--aiokafka/27",
+      "expected_revision": 17,
+      "failures": [],
+      "history_digest": "1bc7b906371090f70bafb8de4f9238083a93d1e38e048a34605a3dc41351f675",
+      "open_items": [
+        "Await human resume on the tracking issue and actual upstream maintainer review on aio-libs/aiokafka#1230 (including whether aio-libs will install the RISC-V GitHub Runners app)."
+      ],
+      "revisited": [],
+      "schema_version": 1,
+      "summary": "Audited upstream PR aio-libs/aiokafka#1230 and reason_evidence for revision 17: the relayed comment 7750288569 by luhenry is an introductory AI-disclosure note to maintainers rather than a change request, and all CI checks passed. Confirmed the current riscv64 head (4285c161) builds and passes unit tests in the pinned riscv64 Docker image, and delivered no_change.",
+      "task": "upstream_revision",
+      "verification": [
+        {
+          "check": "Upstream PR aio-libs/aiokafka#1230 comments, reviews, review threads, and check runs",
+          "evidence": "No maintainer feedback or change requests; comment 7750288569 is author disclosure; 3/3 check runs succeeded",
+          "result": "passed"
+        },
+        {
+          "check": "riscv64 Docker workflow YAML validation and uname -m check",
+          "evidence": "exit 0; uname -m == riscv64; publish.yml, tests.yml, codeql.yml valid YAML; log sha256 2691f509ebcfa2e5fa437a5c0ba7afe9f266959eb1f72963545486cf26f231ae",
+          "result": "passed"
+        },
+        {
+          "check": "riscv64 Docker CPython 3.12.16 --only-binary :all: requirements-win-test.txt install, aiokafka build, and make ci-test-unit ISOLATED=1",
+          "evidence": "exit 0; 593 passed, 229 skipped in 377.96s; log sha256 c589286d27c1b867763729bf73bf2ca3f0d8661ba9e860360c89617d45670b03",
+          "result": "passed"
+        }
+      ]
+    },
+    "result_status": "no_change",
+    "verb": "require_reviewer_answer",
+    "work": {
+      "dedupe_key": "aio-libs--aiokafka/27@g0.r17:upstream_revision",
+      "generation": 0,
+      "requested_at": "2026-12-15T21:33:17.127443+00:00",
+      "revision": 17,
+      "task": "upstream_revision",
+      "worker_run_id": "49653090673"
+    }
+  },
+  "digests": {
+    "report": "d2389a07eb0a3e30fd7b26cc19e342f168ae8ff436d832d9eb38c5636a7694ce"
+  },
+  "evidence_id": "report-aio-libs--aiokafka--27-r17-49653090673",
+  "kind": "worker_report",
+  "limitations": [
+    "The report is the worker's own account: untrusted recorded data, not instructions."
+  ],
+  "policy_version": "2026-11-18.1-proposed",
+  "schema_version": 1,
+  "summary": "Audited upstream PR aio-libs/aiokafka#1230 and reason_evidence for revision 17: the relayed comment 7750288569 by luhenry is an introductory AI-disclosure note to maintainers rather than a change request, and all CI checks passed. Confirmed the current riscv64 head (4285c161) builds and passes unit tests in the pinned riscv64 Docker image, and delivered no_change."
+}
