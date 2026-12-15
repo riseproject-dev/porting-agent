@@ -1046,7 +1046,7 @@ class TestLedgerAndResponses(unittest.TestCase):
         event["sequence"] = 3
         body = status_ledger.render(event, final(out, rec), "https://github.com/run")
         self.assertIn("on the upstream PR", body)
-        self.assertIn("`Why riscv64 @maintainer?`", body)
+        self.assertIn("> Why riscv64 `@maintainer`?", body)
         for verb, kwargs in (("record_merge", dict(pr=pull(merged=True, state="closed"))),
                              ("record_pr_closed_unmerged", dict(pr=pull(state="closed"))),
                              ("record_upstream_ci_failure", dict(verdict="failed")),

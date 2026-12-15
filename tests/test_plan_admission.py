@@ -386,10 +386,10 @@ class TestPlanDecisionReadings(unittest.TestCase):
                 self.assertEqual(set(event["details"]),
                                  {"verb", "from_state", "to_state", "decision", "evidence_id"})
                 body = status_ledger.render(event, new, "https://github.com/run")
-                # The reason is shown once, in a code span: nothing in it
-                # renders as a mention, a link, or an HTML comment.
+                # The reason is shown once, as readable Markdown: nothing in it
+                # notifies, links to another site, or is an HTML comment.
                 shown = body.split("<details>")[0]
-                self.assertIn("- Reason: `@everyone **pwned** [x](link) hidden`.", shown)
+                self.assertIn("- Reason: `@everyone` **pwned** x hidden.", shown)
                 self.assertNotIn("evil.example", body)
                 for fragment in ("@everyone", "pwned", "hidden"):
                     self.assertEqual(shown.count(fragment), 1, fragment)
@@ -411,7 +411,7 @@ class TestPlanDecisionReadings(unittest.TestCase):
         self.assertEqual(new["parked_reason"], " ".join(why[:240].split()))
         event = dict([r for kind, r in staged if kind == "events"][0], sequence=5)
         shown = status_ledger.render(event, new, "https://github.com/run").split("<details>")[0]
-        self.assertIn("- Reason: `" + " ".join(why[:240].split()) + "`.", shown)
+        self.assertIn("- Reason: " + " ".join(why[:240].split()) + "\n", shown)
 
     def test_an_empty_rationale_parks_with_a_fixed_reason(self):
         new, staged = fold(planning(), plan("park", rationale=""))

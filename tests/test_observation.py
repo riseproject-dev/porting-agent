@@ -723,6 +723,59 @@ class TestDevelopmentReviewFeedback(unittest.TestCase):
             again = observe_ci.observe(self.Api(), contributions={"c": final}, contracts={}, policy=policy(), now=NOW)
         self.assertEqual(again.staged, [])
 
+    def test_a_review_ends_the_wait_for_interrupted_or_missing_ci(self):
+        """A review of the development PR on the recorded head ends the wait
+        for interrupted or missing CI the way a resume does: the review is
+        pending feedback in `development.fix_needed`, `test_reruns` and
+        `failed_tasks` start again, and CI is not read."""
+        import observe_ci
+        for kind in ("ci_interrupted", "head_ci_missing"):
+            with self.subTest(kind=kind):
+                pending = {"kind": kind, "requested_at": NOW, "reminded_at": None,
+                           "escalated_at": None}
+                if kind == "ci_interrupted":
+                    pending["counter"] = "test_reruns"
+                rec = contribution(phase="development", activity="waiting_human", revision=8,
+                                   last_ci_evidence_id="ci-2-777-1", pending_human_action=pending)
+                rec["budget"].update(failed_tasks=2,
+                                     reruns={"head_sha": SHA_A, "count": 3})
+                with mock.patch("observe_ci.collect.branch_head", return_value={"head": SHA_A}), \
+                     mock.patch("observe_ci.collect.ci_snapshot") as snapshot:
+                    observed = observe_ci.observe(self.Api(), contributions={"c": rec}, contracts={},
+                                                  policy=policy(), now=NOW)
+                snapshot.assert_not_called()
+                events = [item for k, item in observed.staged if k == "events"]
+                final = [item for k, item in observed.staged if k == "contributions"][-1]
+                self.assertEqual([e["kind"] for e in events], ["record_actionable_review"])
+                self.assertEqual((events[0]["details"]["from_state"], events[0]["details"]["to_state"]),
+                                 ("development.waiting_human", "development.fix_needed"))
+                self.assertEqual((final["activity"], final["revision"]), ("fix_needed", 9))
+                self.assertIsNone(final.get("pending_human_action"))
+                self.assertEqual(len(final["pending_feedback_evidence_ids"]), 1)
+                self.assertEqual(final["last_ci_evidence_id"], "ci-2-777-1")
+                self.assertEqual(final["budget"].get("failed_tasks", 0), 0)
+                if kind == "ci_interrupted":
+                    self.assertEqual(final["budget"]["reruns"].get("count", 0), 0)
+
+    def test_other_human_waits_in_development_are_not_observed(self):
+        """Any other pending action, and a head that moved, read nothing."""
+        import observe_ci
+        cases = (("task_budget_exhausted", SHA_A), ("ci_interrupted", SHA_B))
+        for kind, head in cases:
+            with self.subTest(kind=kind, head=head):
+                rec = contribution(phase="development", activity="waiting_human", revision=8,
+                                   pending_human_action={"kind": kind, "requested_at": NOW,
+                                                         "reminded_at": None, "escalated_at": None,
+                                                         "counter": "task_total"})
+                with mock.patch("observe_ci.collect.branch_head", return_value={"head": head}), \
+                     mock.patch("observe_ci.collect.development_review_feedback") as feedback, \
+                     mock.patch("observe_ci.collect.ci_snapshot") as snapshot:
+                    observed = observe_ci.observe(self.Api(), contributions={"c": rec}, contracts={},
+                                                  policy=policy(), now=NOW)
+                self.assertEqual(observed.staged, [])
+                feedback.assert_not_called()
+                snapshot.assert_not_called()
+
     def test_an_inquiry_while_development_task_is_due_is_not_recorded(self):
         import observe_ci
         rec = contribution(phase="development", activity="fix_needed", revision=8)

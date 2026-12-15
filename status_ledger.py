@@ -11,6 +11,7 @@ import urllib.error
 import urllib.request
 from pathlib import Path
 
+import comment_links
 import commands
 import engine
 import isolation
@@ -652,13 +653,13 @@ def _override_text(override: dict) -> str:
 
 def _quoted_comments(event: dict) -> str:
     """The comments an explanation event recorded, for the tracking issue,
-    each as a code span, so nothing in it renders: no mention, no link, no
-    image."""
+    each quoted as readable Markdown (:func:`_markdown`): nothing in it
+    notifies, links an issue, loads an image, or is HTML."""
     details = event.get("details") or {}
     lines = []
     for item in details.get("comments") or []:
         url = _link(item.get("url"))
-        lines.append(f"\n> `{_quotable(item.get('body'))}`" + (f" ([comment]({url}))" if url else ""))
+        lines.append(f"\n> {_markdown(item.get('body'))}" + (f" ([comment]({url}))" if url else ""))
     return ("\n" + "".join(lines) + "\n\n") if lines else ""
 
 
@@ -755,15 +756,17 @@ PENDING_ENTRIES = {
     "ci_interrupted": ("CI runs were interrupted again and again.",
                        "Check the runners, then post {resume}, or {park} to stop."),
     # The same pending action in development: a resume only reruns the jobs,
-    # so a change to the series (jobs that must not run on the fork) needs the
-    # plan made again.
+    # so a change to the series (jobs that must not run on the fork) is asked
+    # for in a review of the development PR, which ends the wait by itself.
     "development.ci_interrupted": (
         "CI runs were interrupted again and again.",
         "Check the runners, then post {resume} to rerun the jobs, or {park} to stop. To have the "
-        "series changed instead (for example so that these jobs do not run on the fork), comment "
-        "here on what to change, then post {refresh}."),
+        "series changed instead (for example so that these jobs do not run on the fork), request "
+        "the change in a review of {pr}: the agent then answers it, with no command needed."),
     "head_ci_missing": ("CI on the current head gave no verdict.",
-                        "Fix the workflow or the CI run, then post {resume}."),
+                        "Fix the workflow or the CI run, then post {resume}, or request a change "
+                        "to the series in a review of {pr}: the agent then answers it, with no "
+                        "command needed."),
     "upstream_branch_blocked": ("The upstream branch holds work the pipeline did not record.",
                                 "Check the upstream branch of the fork, then post {resume}."),
     "upstream_branch_failed": ("Building the upstream branch failed several times.",
@@ -854,17 +857,6 @@ _QUESTION_MARK = re.compile(r"QUESTION FOR A HUMAN:\s*", re.I)
 _OPTIONS_MARK = re.compile(r"\bOptions?\s*:\s*|(?=\(a\)\s)", re.I)
 
 
-def _prose(text) -> str:
-    """Recorded worker text as readable Markdown prose that cannot render:
-    redacted like :func:`_bound`, whole, with every Markdown or HTML
-    character escaped, and mentions and issue references held in code spans
-    so they notify and link nothing."""
-    body = _bound(text)
-    body = re.sub(r"([\\*_{}\[\]<>#|~!+=-])", r"\\\1", body)
-    return re.sub(r"(?<![\w`])(@[\w-]+|[\w.-]+/[\w.-]+\\#\d+|\\#\d+)",
-                  lambda m: "`" + m.group(1).replace("\\", "") + "`", body)
-
-
 _OPTION_LETTER = re.compile(r"(?:^|(?<=\s))\(([a-h])\)\s")
 
 
@@ -886,8 +878,9 @@ def _options(text: str) -> list[str]:
 def _question_bullets(details: dict) -> list[str]:
     """The question a worker asked a human as at most two bullets: the
     question, and the options it offers when it lists them, one sub-item per
-    option. The text is recorded worker output: redacted, escaped so nothing
-    in it renders, mentions, or links, and no URL is bare."""
+    option. The text is recorded worker output, shown as readable Markdown
+    (:func:`_markdown`): nothing in it notifies, links an issue, loads an
+    image, or is HTML."""
     text = str(details.get("question") or "")
     marked = _QUESTION_MARK.search(text)
     if marked:
@@ -896,15 +889,25 @@ def _question_bullets(details: dict) -> list[str]:
     question, options = (text[:cut.start()], text[cut.end():]) if cut else (text, "")
     bullets = []
     if _bound(question):
-        bullets.append("**Question:** " + _prose(question))
-    items = [_prose(o) for o in _options(" ".join(options.split())) if _bound(o)]
+        bullets.append("**Question:** " + _markdown(question))
+    items = [_markdown(o) for o in _options(" ".join(options.split())) if _bound(o)]
     if items:
         bullets.append("**Options:**" + "".join(f"\n  - {i}" for i in items))
     return bullets
 
 
+def _development_pr(record: dict) -> str:
+    """The development PR as a Markdown link, or its name when not known."""
+    fork = record.get("fork") or {}
+    name, number = fork.get("name"), fork.get("pr_number")
+    if isinstance(name, str) and _REPOSITORY.fullmatch(name) and isinstance(number, int):
+        return comment_links.link(f"https://github.com/{name}/pull/{number}", "the development PR")
+    return "the development PR"
+
+
 def _fill(text: str, record: dict) -> str:
-    return text.format(**{verb: _command(record, verb) for verb in
+    return text.format(pr=_development_pr(record),
+                       **{verb: _command(record, verb) for verb in
                           ("resume", "park", "pause", "refresh", "abandon")})
 
 
@@ -1043,6 +1046,53 @@ def _span(text) -> str:
     return f"`{_bound(text)}`"
 
 
+# A code span of recorded Markdown: kept as it is.
+_CODE_SPAN = re.compile(r"(`+)(.+?)\1")
+# What renders or notifies outside a code span: a mention, an issue or pull
+# request reference, an image, and raw HTML.
+_LIVE = re.compile(r"(?<![\w`])(@[\w-]+|[\w.-]+/[\w.-]+#\d+|#\d+)|!\[|[<>]")
+
+
+# A Markdown link, and a bare URL.
+_MD_LINK = re.compile(r"\[([^\]\n]*)\]\(([^()\s]*)\)")
+_URL = re.compile(r"https?://[^\s`)\]]+")
+_LINKS = re.compile(f"{_MD_LINK.pattern}|{_URL.pattern}")
+
+
+def _defuse(text: str) -> str:
+    def one(m: re.Match) -> str:
+        if m.group(1):
+            return f"`{m.group(1)}`"
+        return {"![": "!\\[", "<": "&lt;", ">": "&gt;"}[m.group(0)]
+
+    def links(m: re.Match) -> str:
+        if m.group(1) is not None:
+            return m.group(0) if _link(m.group(2)) else m.group(1)
+        url = m.group(0).rstrip(".,;:!?'\"")
+        return (comment_links.link(url) + m.group(0)[len(url):]) if _link(url) else "link"
+    return _LINKS.sub(links, _LIVE.sub(one, text))
+
+
+def _markdown(text) -> str:
+    """Recorded text as readable inline Markdown, whole and on one line:
+    redacted, its code spans, emphasis and links rendered as written, while
+    nothing in it notifies, links an issue, loads an image, or is HTML.
+    Mentions and issue references are held in code spans, an image is shown
+    as its link, and ``<`` and ``>`` are escaped. Only a link to GitHub is
+    kept, a bare one as a Markdown link with a short text
+    (``comment_links``): any other URL becomes the word "link", and a
+    Markdown link to another site keeps its text only."""
+    body = isolation.clean_text(text or "", WHOLE).replace("<!--", "").replace("-->", "")
+    body = " ".join(body.split())
+    out, at = [], 0
+    for m in _CODE_SPAN.finditer(body):
+        out.append(_defuse(body[at:m.start()]))
+        out.append(m.group(0))
+        at = m.end()
+    out.append(_defuse(body[at:]))
+    return "".join(out)
+
+
 def _facts(details: dict, record: dict) -> list[str]:
     """The critical facts the pipeline recorded about a stop, each one plain
     sentence: why, and which budget was spent. Recorded text is quoted."""
@@ -1050,16 +1100,16 @@ def _facts(details: dict, record: dict) -> list[str]:
     reason = next((str(details[k]) for k in ("reason", "why", "mismatch", "incomplete")
                    if details.get(k)), "")
     if details.get("problems") and isinstance(details["problems"], list):
-        found.append("Problem: " + _span("; ".join(str(p) for p in details["problems"])) + ".")
+        found.append(_sentence("Problem: " + _markdown("; ".join(str(p) for p in details["problems"]))))
     if reason:
         job = re.search(r"job '([^']{1,100})'", reason)
         cause = re.search(r"Cause:\s*(.+?)(?:\.\s|\.?$)", reason, re.S)
         said = (cause.group(1) if cause else re.sub(r"^No change:\s*", "", reason)).strip().rstrip(".")
         if job:
             found.append(f"CI fails in {_span(job.group(1))}"
-                         + (f": {_span(said)}." if cause else "."))
+                         + (_sentence(f": {_markdown(said)}") if cause else "."))
         else:
-            found.append("Why: " + _span(said) + ".")
+            found.append(_sentence("Why: " + _markdown(said)))
     exhausted = details.get("exhausted")
     if isinstance(exhausted, list) and exhausted:
         # An event written before the counters were merged names an earlier one.
@@ -1181,7 +1231,7 @@ def _entry(event: dict, record: dict) -> tuple[str, str, list[str], str | None]:
                 }.get(kind, "Work on this contribution stopped.")
         bullets = _facts(details, record)
         if record.get("parked_reason"):
-            bullets.append("Reason: " + _span(record["parked_reason"]) + ".")
+            bullets.append(_sentence("Reason: " + _markdown(record["parked_reason"])))
         return (what, _fill("Nothing to do. To start again, post {refresh}.", record), bullets[:2], None)
     if target in ("closed.idle", "released.idle"):
         what = {"verify_release": "The riscv64 release is out.",
@@ -1201,7 +1251,85 @@ def _entry(event: dict, record: dict) -> tuple[str, str, list[str], str | None]:
     return "The contribution moved on.", "Nothing to do.", [], None
 
 
-def render(event: dict, record: dict, run_url: str) -> str:
+# --------------------------------------------------------------------------
+# The CI an entry is about
+#
+# An entry about CI names its jobs, each followed by a numbered reference
+# (`[1]`), and the comment ends with the reference definitions
+# (`[1]: https://github.com/<repo>/actions/runs/<run>/job/<job>?pr=<n>`).
+
+CI_EVIDENCE_ID = re.compile(r"ci-[0-9]+-[0-9]+-[0-9]+")
+CI_ID_FIELDS = ("evidence_id", "ci_evidence_id", "last_ci_evidence_id", "clean_head_ci_evidence_id")
+FAILED_CONCLUSIONS = frozenset({"failure", "cancelled", "timed_out", "startup_failure"})
+_REPOSITORY = re.compile(r"[A-Za-z0-9_.-]+/[A-Za-z0-9_.-]+")
+
+
+def ci_evidence_ids(event: dict) -> list[str]:
+    """The ids of the CI evidence ``event`` names, in its details or as its
+    cause."""
+    details = event.get("details") or {}
+    ids = [details.get(k) for k in CI_ID_FIELDS] + [(event.get("cause") or {}).get("id")]
+    return list(dict.fromkeys(i for i in ids if isinstance(i, str) and CI_EVIDENCE_ID.fullmatch(i)))
+
+
+def ci_source(event: dict, own: list[dict]) -> dict:
+    """The event whose CI an entry for ``event`` is about: ``event`` itself,
+    or for a reminder, the event that requested the pending step (its time is
+    the reminder's ``requested_at``)."""
+    if ci_evidence_ids(event) or event.get("kind") not in REMINDER_VERBS:
+        return event
+    requested = (event.get("details") or {}).get("requested_at")
+    return next((e for e in own if requested and e.get("at") == requested), event)
+
+
+def _pr_number(record: dict, repository_id) -> int | None:
+    fork, upstream = record.get("fork") or {}, record.get("upstream") or {}
+    if repository_id is not None and repository_id == fork.get("repository_id"):
+        return fork.get("pr_number")
+    if repository_id is not None and repository_id == upstream.get("repository_id"):
+        return (record.get("upstream_pr") or {}).get("number")
+    return None
+
+
+def _ci_bullet(source: dict, runs: list[dict], record: dict) -> tuple[str | None, list[str]]:
+    """The bullet that names the CI of an entry, and the URLs of its
+    references in order. The jobs shown are those the event names as
+    interrupted, or else those that failed; a run with neither is shown as
+    the run of its workflow. Nothing is shown without CI evidence."""
+    interrupted = set((source.get("details") or {}).get("interrupted_jobs") or [])
+    urls: list[str] = []
+    parts: list[str] = []
+    named_jobs = False
+    for ev in runs:
+        ci = ev.get("ci") or {}
+        repository, run = ci.get("repository"), ci.get("run_id")
+        if not (isinstance(repository, str) and _REPOSITORY.fullmatch(repository)
+                and isinstance(run, int)):
+            continue
+        pr = _pr_number(record, ci.get("repository_id"))
+        query = f"?pr={pr}" if isinstance(pr, int) else ""
+        base = f"https://github.com/{repository}/actions/runs/{run}"
+        jobs = [j for j in ci.get("jobs") or [] if isinstance(j.get("job_id"), int)
+                and (j.get("name") in interrupted if interrupted
+                     else j.get("conclusion") in FAILED_CONCLUSIONS)]
+        named_jobs = named_jobs or bool(jobs)
+        for job in jobs:
+            urls.append(f"{base}/job/{job['job_id']}{query}")
+            parts.append(f"{_span(job.get('name'))} [{len(urls)}]")
+        if not jobs:
+            urls.append(base + query)
+            workflow = str(ci.get("workflow_path") or "CI").rsplit("/", 1)[-1]
+            parts.append(f"the {_span(workflow)} run [{len(urls)}]")
+    if not parts:
+        return None, []
+    label = ("CI" if not named_jobs else "Interrupted jobs" if interrupted else "Failing jobs")
+    return f"{label}: {', '.join(parts)}.", urls
+
+
+def render(event: dict, record: dict, run_url: str, ci: tuple[dict, list[dict]] | None = None) -> str:
+    """The tracking issue entry for ``event``. ``ci`` is the event the entry's
+    CI is about (``ci_source``) and the CI evidence it names; the entry then
+    names the jobs with numbered references defined at its end."""
     schemas.validate("event", event); schemas.validate("contribution", record)
     revision = event.get("to", {}).get("revision", record["revision"])
     phase = event.get("to", {}).get("phase", record["phase"])
@@ -1226,8 +1354,10 @@ def render(event: dict, record: dict, run_url: str) -> str:
     visible = [what, "", f"**Your action:** {action}"]
     if command:
         visible += ["", f"```text\n{command}\n```"]
-    if bullets:
-        visible += [""] + [f"- {b}" for b in bullets[:2]]
+    ci_line, ci_urls = _ci_bullet(ci[0], ci[1], record) if ci else (None, [])
+    shown = [f"- {b}" for b in bullets[:2]] + ([f"- {ci_line}"] if ci_line else [])
+    if shown:
+        visible += [""] + shown
     lines = _command_lines(record)
     commands_block = ""
     if lines:
@@ -1235,8 +1365,10 @@ def render(event: dict, record: dict, run_url: str) -> str:
     technical = (f"**Upstreaming r{revision} · {phase}/{activity}** -- {message} "
                  f"[Workflow run]({run_url})")
     marker = f"<!-- upstreaming-ledger:{record['contribution_id']}:{event['sequence']} -->"
+    references = "".join(f"[{n}]: {url}\n" for n, url in enumerate(ci_urls, 1))
     return ("\n".join(visible) + "\n\n<details>\n<summary>Details</summary>\n\n" + technical
-            + commands_block + "\n\n</details>\n\n" + marker)
+            + commands_block + "\n\n</details>\n\n" + (references + "\n" if references else "")
+            + marker)
 
 
 # --------------------------------------------------------------------------
@@ -1391,6 +1523,18 @@ def issue_gone(api: Api, number: int, error: LedgerError) -> bool:
     return False
 
 
+def _ci(root: Path, event: dict, own: list[dict]) -> tuple[dict, list[dict]]:
+    """The event the entry's CI is about and the CI evidence it names that
+    is in the ledger."""
+    source = ci_source(event, own)
+    runs = []
+    for eid in ci_evidence_ids(source):
+        path = root / ".state/evidence" / f"{eid}.json"
+        if path.is_file() and not path.is_symlink():
+            runs.append(json.loads(path.read_text()))
+    return source, runs
+
+
 def publish(root: Path, report: dict, token: str, run_url: str) -> list[dict]:
     api = Api(token)
     reported = {
@@ -1448,7 +1592,8 @@ def publish(root: Path, report: dict, token: str, run_url: str) -> list[dict]:
                 raise LedgerError("lifecycle ledger marker is not App-authored")
             receipts.append({"event": str(path), "comment_id": existing["id"], "status": "existing"})
             continue
-        body = render(event, record, run_url)
+        own = [events[p] for p in paths if p.parent.name == cid_file]
+        body = render(event, record, run_url, ci=_ci(root, event, own))
         comment = api.request("POST", f"/repos/{CONTROL_REPO}/issues/{number}/comments", {"body": body})
         observed = api.request("GET", f"/repos/{CONTROL_REPO}/issues/comments/{comment['id']}")
         if observed.get("body") != body or (observed.get("user") or {}).get("login") != "riseproject-dev[bot]":

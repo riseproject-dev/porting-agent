@@ -758,6 +758,7 @@ FAILED_TASKS_RESTART_VERBS = ("admit_development", "accept_submission_rewrite",
                               "nominate_for_handoff", "return_for_feedback",
                               "record_upstream_ci_pass", "refresh_planning")
 FAILED_TASKS_RESTART_ROWS = (("development.waiting_ci", "record_actionable_review"),
+                             ("development.waiting_human", "record_actionable_review"),
                              ("upstream_review.waiting_ci", "record_actionable_review"))
 # The count of failed GitHub calls and reads in a row. A row that confirms
 # the effect of a call starts it again.
@@ -1580,6 +1581,22 @@ LIFECYCLE: dict[str, State] = {
                             "answer as steering, and after `repair_budget_exhausted` every "
                             "comment the human wrote on the tracking issue since. The pending "
                             "feedback is kept. " + _RESTART_NOTE),
+            ("record_actionable_review", "development.fix_needed"): Transition(
+                _O, None,
+                ("authorized actionable review feedback",
+                 pending_is("ci_interrupted", HEAD_CI_MISSING_ACTION),
+                 DEVELOPMENT_PR_RECORDED),
+                _E(revision="bump", sets=("pending_feedback_evidence_ids",) + _PROCESSED_IDS,
+                   clears=("pending_human_action", FAILED_TASKS), restarts=("test_reruns",)),
+                description="A review of the development PR on the recorded head ends the wait "
+                            "for interrupted or missing CI by itself, the way a resume does: "
+                            "the review is recorded as pending feedback, and the task requested "
+                            "next answers it, so a reviewer who asks for a change to the CI "
+                            "itself is heard without a separate `/upstreaming resume`. "
+                            "`failed_tasks` starts again, as for a review recorded while CI is "
+                            "awaited, and `test_reruns` starts again for the head. The CI "
+                            "evidence is kept. A wait for any other pending action is not "
+                            "observed, and a head that moved is read again after a resume."),
             ("refresh_planning", "queued.idle"): _REFRESH,
         }),
     "handoff.awaiting_submission": State(
@@ -2917,6 +2934,7 @@ DIAGRAM_SECTIONS: tuple[DiagramSection, ...] = (
                  ("development.waiting_ci", "exhaust_test_reruns"),
                  ("development.waiting_ci", "require_head_ci"),
                  ("development.waiting_human", "resume_ci"),
+                 ("development.waiting_human", "record_actionable_review"),
                  ("development.waiting_ci", "record_head_change"),
                  ("development.fix_needed", "record_head_change"),
                  ("development.waiting_ci", "return_for_feedback"),
@@ -2925,7 +2943,8 @@ DIAGRAM_SECTIONS: tuple[DiagramSection, ...] = (
                 text="Build and test failures and actionable comments request repair automatically. The repair worker classifies a failure: one not "
                      "caused by the patch takes `request_ci_rerun` within `test_reruns`. The collector reruns on its own only jobs that were "
                      "cancelled or lost their runner, within the same `test_reruns` per head; after that a human resumes with `resume_ci`, after which "
-                     "the collector reruns the jobs again. The one rerun count is kept for the current head in `budget.reruns` and starts again "
+                     "the collector reruns the jobs again, or reviews the development PR, which ends the wait by itself "
+                     "(`record_actionable_review`) and requests a task that answers the review. The one rerun count is kept for the current head in `budget.reruns` and starts again "
                      "whenever the recorded head changes. The task request carries the pending feedback present at allocation, and "
                      "`record_pushed_patch` clears exactly that feedback. A task that carries feedback never takes `request_ci_rerun`. "
                      "Explanation-only comments do not bump the revision, invalidate CI, or request repair. A push to the development branch while "
@@ -3367,11 +3386,16 @@ def _reachable(start: str, step) -> set[str]:
 # controller has observed that the cause is gone. The checks hold them to the
 # rules of a resume.
 AUTOMATIC_RESUMES = frozenset({"resume_renamed_base", "resume_upstream_read"})
+# Observations that end a human wait the way its resume does: an authorized
+# review of the development PR answers a wait for interrupted or missing CI.
+# The checks hold them to the rules of a resume.
+OBSERVED_RESUMES = frozenset({("development.waiting_human", "record_actionable_review")})
 
 
 def resumes_wait(edge: Edge) -> bool:
     """Whether ``edge`` is the resume of a human wait, posted or automatic."""
-    return edge.transition.command == RESUME or edge.verb in AUTOMATIC_RESUMES
+    return (edge.transition.command == RESUME or edge.verb in AUTOMATIC_RESUMES
+            or (edge.source, edge.verb) in OBSERVED_RESUMES)
 
 
 def must_bump(edge: Edge) -> bool:
@@ -3705,16 +3729,18 @@ def _check_settled_rows(problems: list[str]) -> None:
     # A recorded review or explanation fences its comments: the row sets the
     # processed ids, so the same comments are not read again.
     for state in (gate, "development.waiting_ci", "development.fix_needed",
-                  "upstream_review.waiting_ci"):
+                  "development.waiting_human", "upstream_review.waiting_ci"):
         for verb in ("record_actionable_review", "record_explanation"):
-            if verb == "record_explanation" and state == "development.fix_needed":
+            if verb == "record_explanation" and state in ("development.fix_needed",
+                                                          "development.waiting_human"):
                 continue
             t = row(state, verb)
             if t is not None and not set(_PROCESSED_IDS) <= {
                     _field_name(x) for x in t.effects.sets}:
                 problems.append(f"{state} --{verb}-->: a recorded {verb.split('_')[-1]} "
                                 f"fences its comments; the row sets {', '.join(_PROCESSED_IDS)}")
-    for state in (gate, "development.waiting_ci", "development.fix_needed"):
+    for state in (gate, "development.waiting_ci", "development.fix_needed",
+                  "development.waiting_human"):
         t = row(state, "record_actionable_review")
         where = f"{state} --record_actionable_review-->"
         if t is None:

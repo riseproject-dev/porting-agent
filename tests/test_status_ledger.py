@@ -50,7 +50,7 @@ class TestStatusLedger(unittest.TestCase):
         shown, folded = body.split("<details>\n<summary>Details</summary>")
         self.assertIn("**Your action:** Nothing to do. To start again, post "
                       '`/upstreaming refresh revision=4 reason="..."`.', shown)
-        self.assertIn("- Reason: `No patch`.", shown)
+        self.assertIn("- Reason: No patch.", shown)
         # The short entry names no state, verb, or run.
         for technical in ("parked.idle", "plan_parked", "Workflow run", "r4"):
             self.assertNotIn(technical, shown)
@@ -98,8 +98,9 @@ class TestStatusLedger(unittest.TestCase):
         self.assertIn("`record_explanation` by observation: authorized explanation-only inquiry.",
                       body)
         self.assertIn("The contribution stays in `handoff.awaiting_submission`", body)
-        # The comment is quoted as a code span: nothing in it renders.
-        self.assertIn("> `Why 'riscv64' only?  x  @someone [l](u)`", body)
+        # The comment is quoted as readable Markdown: its code span renders,
+        # the mention notifies no one, and the link to another site is text.
+        self.assertIn("> Why `riscv64` only? x `@someone` l", body)
         self.assertIn("([comment](https://github.com/o/r/pull/1#issuecomment-88))", body)
         self.assertEqual(body.count("<!--"), 1)   # only the ledger marker
         self.assertIn("/upstreaming submit-upstream revision=0", body)
@@ -577,7 +578,7 @@ class TestWordingIsTheTable(unittest.TestCase):
         self.assertIn("/upstreaming refresh", visible)
         self.assertNotIn("upstream PR", visible)
 
-    def test_interrupted_ci_in_development_names_the_refresh_for_a_series_change(self):
+    def test_interrupted_ci_in_development_names_a_review_for_a_series_change(self):
         waiting = contribution(phase="development", activity="waiting_human",
                                pending_human_action={
                                    "kind": "ci_interrupted", "requested_at": NOW,
@@ -591,7 +592,78 @@ class TestWordingIsTheTable(unittest.TestCase):
         self.assertIn("CI runs were interrupted again and again.", visible)
         self.assertIn("/upstreaming resume", visible)
         self.assertIn("to rerun the jobs", visible)
-        self.assertIn("comment here on what to change, then post `/upstreaming refresh", visible)
+        self.assertIn("request the change in a review of [the development PR]"
+                      "(https://github.com/riseproject-upstreaming/proj/pull/1): the agent then "
+                      "answers it, with no command needed.", visible)
+
+    CI = {"schema_version": 1, "evidence_id": "ci-2-777-3", "contribution_id": "example--proj/12",
+          "kind": "ci", "collected_at": NOW, "summary": "ci",
+          "ci": {"repository": "riseproject-upstreaming/proj", "repository_id": 2, "run_id": 777,
+                 "run_attempt": 3, "workflow_path": ".github/workflows/ci.yml", "head_sha": SHA_A,
+                 "jobs": [{"name": "build", "job_id": 11, "conclusion": "success"},
+                          {"name": "macos-latest", "job_id": 12, "conclusion": "cancelled"},
+                          {"name": "macos-15-intel", "job_id": 13, "conclusion": "cancelled"}]}}
+
+    def waiting_for_ci(self):
+        waiting = contribution(phase="development", activity="waiting_human",
+                               pending_human_action={
+                                   "kind": "ci_interrupted", "requested_at": NOW,
+                                   "reminded_at": None, "escalated_at": None,
+                                   "counter": "test_reruns"})
+        event = table_event("exhaust_test_reruns", "development.waiting_ci",
+                            "development.waiting_human")
+        event["details"].update(evidence_id="ci-2-777-3",
+                                interrupted_jobs=["macos-latest", "macos-15-intel"])
+        return waiting, event
+
+    def test_the_interrupted_jobs_are_numbered_references_defined_at_the_end(self):
+        waiting, event = self.waiting_for_ci()
+        body = status_ledger.render(event, waiting, "https://github.com/run", ci=(event, [self.CI]))
+        visible, end = body.split("<details>")[0], body.split("</details>")[1]
+        self.assertIn("- Interrupted jobs: `macos-latest` [1], `macos-15-intel` [2].", visible)
+        runs = "https://github.com/riseproject-upstreaming/proj/actions/runs/777"
+        self.assertIn(f"\n\n[1]: {runs}/job/12?pr=1\n[2]: {runs}/job/13?pr=1\n\n<!-- upstreaming-ledger:", end)
+        self.assertNotIn("build", visible)
+        # Without CI evidence, nothing is referenced.
+        bare = status_ledger.render(event, waiting, "https://github.com/run")
+        self.assertNotIn("[1]", bare)
+
+    def test_a_run_without_failing_jobs_is_referenced_as_its_workflow_run(self):
+        waiting, event = self.waiting_for_ci()
+        event["details"].pop("interrupted_jobs")
+        passed = json.loads(json.dumps(self.CI))
+        for job in passed["ci"]["jobs"]:
+            job["conclusion"] = "success"
+        body = status_ledger.render(event, waiting, "https://github.com/run", ci=(event, [passed]))
+        self.assertIn("- CI: the `ci.yml` run [1].", body)
+        self.assertIn("[1]: https://github.com/riseproject-upstreaming/proj/actions/runs/777?pr=1\n", body)
+
+    def test_a_reminder_references_the_ci_of_the_wait_it_reminds_of(self):
+        waiting, event = self.waiting_for_ci()
+        event.update(sequence=1, to={"activity": "waiting_human"}, revision_bumped=True)
+        reminder = table_event("record_reminder", "development.waiting_human",
+                               "development.waiting_human", sequence=2)
+        reminder["details"].update(pending_human_action="ci_interrupted", requested_at=NOW)
+        with tempfile.TemporaryDirectory() as td:
+            root = Path(td)
+            events = root / ".state/events/example--proj--12"
+            events.mkdir(parents=True)
+            (root / ".state/evidence").mkdir()
+            (root / ".state/evidence/ci-2-777-3.json").write_text(json.dumps(self.CI))
+            (root / ".state/contributions").mkdir()
+            (root / ".state/contributions/example--proj--12.json").write_text(json.dumps(waiting))
+            for e in (event, reminder):
+                (events / f"{e['sequence']:08d}.json").write_text(json.dumps(e))
+            api = FakeApi()
+            with patch("status_ledger.Api", return_value=api):
+                status_ledger.publish(root, {"written": []}, "token", "https://github.com/run")
+        posted = [body["body"] for method, _path, body in api.calls if method == "POST"]
+        self.assertEqual(len(posted), 2)
+        for body in posted:
+            self.assertIn("`macos-latest` [1]", body)
+            self.assertIn("[1]: https://github.com/riseproject-upstreaming/proj/actions/runs/777/job/12?pr=1",
+                          body)
+        self.assertTrue(posted[1].startswith("Reminder: "))
 
     def test_spent_provisioning_attempts_name_the_count_and_the_last_cause(self):
         import provisioning
@@ -747,7 +819,7 @@ class TestTheShortEntry(unittest.TestCase):
         self.assertTrue(shown.startswith("Reminder: CI passed, so this contribution can go upstream."))
         self.assertIn(f"/upstreaming submit-upstream revision=6 head={SHA_A}", shown)
 
-    def test_the_parked_reason_is_one_whole_quoted_line(self):
+    def test_the_parked_reason_is_one_whole_readable_line(self):
         record = contribution(phase="parked", activity="idle", revision=2,
                               parked_reason="@everyone <!-- x --> [l](http://evil.example) "
                               + "long " * 80 + "ghp_" + "a1B2" * 9)
@@ -755,12 +827,14 @@ class TestTheShortEntry(unittest.TestCase):
         body = status_ledger.render(event, record, "https://github.com/run")
         shown = body.split("<details>")[0]
         reason = next(line for line in shown.splitlines() if line.startswith("- Reason: "))
-        self.assertTrue(reason.startswith("- Reason: `@everyone  x") or "@everyone x" in reason)
+        self.assertTrue(reason.startswith("- Reason: `@everyone` x l long"), reason)
+        self.assertNotIn("evil.example", body)
         self.assertIn("long " * 79 + "long", reason)
         self.assertNotIn("\u2026", reason)
         self.assertNotIn("ghp_", body)
         self.assertEqual(body.count("<!--"), 1)
-        self.assertEqual(body.count("@everyone"), 1)   # inside the code span only
+        self.assertEqual(body.count("@everyone"), 1)
+        self.assertIn("`@everyone`", reason)   # in a code span: it notifies no one
 
     def test_a_stop_states_why_from_what_the_pipeline_recorded(self):
         record = contribution(phase="upstream_review", activity="waiting_human", revision=4,
@@ -774,12 +848,12 @@ class TestTheShortEntry(unittest.TestCase):
             "'Run tests'); the others passed.\n\nCause: debian:11 (bullseye) is end of life. More."))
         shown = self.check(status_ledger.render(event, record, "https://github.com/run"))
         self.assertTrue(shown.startswith("CI fails on the upstream PR, and the agent made no change."))
-        self.assertIn("- CI fails in `Test Templates (debian)`: `debian:11 (bullseye) is end of life`.",
+        self.assertIn("- CI fails in `Test Templates (debian)`: debian:11 (bullseye) is end of life.",
                       shown)
         event["details"].update(result_status="no_change", reason="No change: nothing to do.")
         shown = status_ledger.render(event, record, "https://github.com/run").split("<details>")[0]
         self.assertTrue(shown.startswith("The agent made no change to the upstream PR."))
-        self.assertIn("- Why: `nothing to do`.", shown)
+        self.assertIn("- Why: nothing to do.", shown)
         # A budget that ran out, and a run that never started.
         parked = contribution(phase="parked", activity="idle", revision=4)
         event = table_event("exhaust_failed_tasks", "development.fix_needed", "parked.idle")
@@ -795,7 +869,7 @@ class TestTheShortEntry(unittest.TestCase):
         shown = self.check(status_ledger.render(event, waiting, "https://github.com/run"))
         self.assertTrue(shown.startswith("The run of the task did not start."), shown)
         # The recorded reason is shown whole.
-        self.assertIn("- Why: `the payload is " + "x" * 400 + "`.", shown)
+        self.assertIn("- Why: the payload is " + "x" * 400 + ".", shown)
         self.assertNotIn("\u2026", shown)
 
     def test_a_renamed_repository_is_a_new_request(self):
