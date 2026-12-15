@@ -1,0 +1,138 @@
+{
+  "collected_at": "2026-12-15T01:11:04.189514+00:00",
+  "contribution_id": "sagemath--cysignals/10",
+  "data": {
+    "artifact": {
+      "artifact_id": 16829604988,
+      "run_id": "49431084785"
+    },
+    "changed_files": [
+      ".github/workflows/ci.yml"
+    ],
+    "head_after": "c48ab0e8f2634cdd482baff19f09514f3750e607",
+    "head_before": "5ae18338aca16285d75acfa79328ec36e9cd81dd",
+    "patch": {
+      "base": "5ae18338aca16285d75acfa79328ec36e9cd81dd",
+      "head": "c48ab0e8f2634cdd482baff19f09514f3750e607",
+      "kind": "pushed",
+      "ref": "riscv64-dev",
+      "repository": "riseproject-upstreaming/cysignals"
+    },
+    "report": {
+      "approaches": [
+        {
+          "description": "Appended two commits to `.github/workflows/ci.yml`: (1) `5e2378c853063b9fdeefcec087284c8896722a29` passing `--timeout-multiplier 10` to `meson test` so `2/2 example` has a 300s timeout instead of Meson's 30s default; (2) `{debug}` commit `c48ab0e8f2634cdd482baff19f09514f3750e607` removing `'darwin-27'` and its `sage-darwin27` `include:` block for fork CI validation.",
+          "evidence": "YAML validation exit 0; pinned linux/riscv64 reproduction `meson test --print-errorlogs --timeout-multiplier 5 -C builddir` passed `1/2 pytest` (27.37s) and `2/2 example` (133.79s), exit 0, log sha256 `018cb43e2aa93098c4c6c7b946b0791a43d9bfdda12fa205cd5598c1740e078e`; Round 1 review (series sha256 `149efb43a073fdcb37210509487801d5d9adfc7bae080ad333e264a78d30909d`) returned OK with notes from all 3 reviewers.",
+          "lesson": "Meson's default 30s timeout is too short for `2/2 example` on riscv64 (133.79s); `--timeout-multiplier 10` gives >2x headroom within `allowed_paths`, while a `{debug}` commit cleanly isolates fork-only self-hosted runner skips.",
+          "outcome": "adopted",
+          "title": "Add --timeout-multiplier 10 to meson test and {debug} skip darwin-27 on fork"
+        }
+      ],
+      "attempted": [
+        {
+          "what": "Audited fork CI run 49410624745 job logs, upstream CI run 49016062816, meson.build, and upstream PR #252 (`7235443`).",
+          "why": "Identify the root cause of every failing job across ubuntu-24.04-riscv, macos-15-intel, and darwin-27."
+        },
+        {
+          "what": "Reproduced `uv sync --frozen` build and `meson test --print-errorlogs --timeout-multiplier 5 -C builddir` inside the pinned linux/riscv64 reproduction image.",
+          "why": "Measure exact `2/2 example` runtime on riscv64 (133.79s) and verify a sufficient timeout multiplier."
+        },
+        {
+          "what": "Appended a non-debug commit adding `--timeout-multiplier 10` to `meson test` and a `{debug}` commit omitting `darwin-27` in `.github/workflows/ci.yml`, then ran a 1-round 3-reviewer review loop.",
+          "why": "Resolve all riscv64/macos-15-intel timeouts in scope and unblock fork CI validation of the sagemath-only self-hosted runner without modifying upstream's darwin-27 config."
+        }
+      ],
+      "contribution_id": "sagemath--cysignals/10",
+      "expected_revision": 2,
+      "failures": [
+        {
+          "evidence": "Stopped container `d94a187b9214`; subsequent `meson test --print-errorlogs --timeout-multiplier 5 -C builddir` against the built `.venv`/`builddir` exited 0 (log sha256 `018cb43e2aa93098c4c6c7b946b0791a43d9bfdda12fa205cd5598c1740e078e`).",
+          "what": "First combined `uv sync` + `uv run meson test` Docker container run hit the 600s bash timeout during `2/2 example` because `uv run` rebuilt `cysignals` a second time under QEMU."
+        }
+      ],
+      "history_digest": "cdffb94bd67686af52e920624b46d45f7c2b096c2e642ce4eeec82dda61a3752",
+      "open_items": [
+        "Verify live fork CI run of `.github/workflows/ci.yml` passes across all matrix jobs including `ubuntu-24.04-riscv` (Python 3.13, 3.14, 3.14t, 3.15) and `macos-15-intel`."
+      ],
+      "review_loop": {
+        "findings": [
+          {
+            "closed_in_round": null,
+            "detail": "Meson applies --timeout-multiplier globally, scaling `example` from 30s to 300s and `pytest` from 300s to 3000s; Patch 1/2 commit body says 'matching pytest' without noting pytest scaling.",
+            "resolution": "Deferred: `meson.build` is outside `allowed_paths`, passing runs are unaffected, and commit body wording can be refined during submission_rewrite if desired.",
+            "round": 1,
+            "severity": "P2",
+            "status": "deferred",
+            "title": "--timeout-multiplier 10 also scales pytest timeout from 300s to 3000s"
+          },
+          {
+            "closed_in_round": null,
+            "detail": "Patch 2/2 (`{debug}`) omits `darwin-27` from `ci.yml` only, while `dist.yml` retains `sage-darwin27`.",
+            "resolution": "Deferred: `.github/workflows/dist.yml` is `disabled_manually` on the fork and not in `reason_ids`.",
+            "round": 1,
+            "severity": "P2",
+            "status": "deferred",
+            "title": "dist.yml retains darwin-27 self-hosted runner entry"
+          },
+          {
+            "closed_in_round": null,
+            "detail": "Live fork CI run 49410624745 had 3 unread failing job logs including `ubuntu-24.04-riscv` Python 3.14t, and local repro verified Python 3.13.18.",
+            "resolution": "Deferred to post-push live fork CI validation across all Python versions (3.13, 3.14, 3.14t, 3.15).",
+            "round": 1,
+            "severity": "P2",
+            "status": "deferred",
+            "title": "Python 3.14t riscv64 log unread in history and local repro ran Python 3.13.18"
+          }
+        ],
+        "round_digests": [
+          "149efb43a073fdcb37210509487801d5d9adfc7bae080ad333e264a78d30909d"
+        ],
+        "rounds": 1,
+        "stopped_because": "optional_only",
+        "summary": "Ran 1 review round with 3 fresh read-only reviewers (correctness/regressions, tests/validation/security, simplicity/scope/conventions) on series sha256 149efb43a073fdcb37210509487801d5d9adfc7bae080ad333e264a78d30909d. All 3 returned OK with notes (0 P0, 0 P1, 3 deferred P2 notes); stopped with optional_only."
+      },
+      "revisited": [],
+      "schema_version": 1,
+      "summary": "Repaired fork CI run 49410624745 failures in .github/workflows/ci.yml by adding `--timeout-multiplier 10` to `meson test` (fixing 30s `example` timeouts on ubuntu-24.04-riscv and macos-15-intel) and adding a separate `{debug}` commit omitting sagemath's self-hosted `darwin-27` runner on the fork.",
+      "task": "development_repair",
+      "verification": [
+        {
+          "check": "YAML syntax check on .github/workflows/ci.yml",
+          "evidence": "python3 yaml.safe_load exited 0 after each commit",
+          "result": "passed"
+        },
+        {
+          "check": "Direct linux/riscv64 meson test (--timeout-multiplier 5) in pinned reproduction image (Python 3.13.18)",
+          "evidence": "1/2 pytest OK 27.37s (65 passed, 1 skipped), 2/2 example OK 133.79s, exit 0, log sha256 018cb43e2aa93098c4c6c7b946b0791a43d9bfdda12fa205cd5598c1740e078e",
+          "result": "passed"
+        },
+        {
+          "check": "Live fork CI run of .github/workflows/ci.yml across Python 3.13-3.15/3.14t",
+          "evidence": "Runs on fork PR after trusted code pushes series.bundle",
+          "result": "not_run"
+        }
+      ]
+    },
+    "result_status": "pushed",
+    "verb": "record_pushed_patch",
+    "work": {
+      "dedupe_key": "sagemath--cysignals/10@g0.r2:development_repair",
+      "generation": 0,
+      "requested_at": "2026-12-14T22:57:11.223990+00:00",
+      "revision": 2,
+      "task": "development_repair",
+      "worker_run_id": "49431084785"
+    }
+  },
+  "digests": {
+    "report": "e719c139d82221610d2195733db397d982b64d0827402dc0b29402a2acfdd4e7"
+  },
+  "evidence_id": "report-sagemath--cysignals--10-r2-49431084785",
+  "kind": "worker_report",
+  "limitations": [
+    "The report is the worker's own account: untrusted recorded data, not instructions."
+  ],
+  "policy_version": "2026-11-18.1-proposed",
+  "schema_version": 1,
+  "summary": "Repaired fork CI run 49410624745 failures in .github/workflows/ci.yml by adding `--timeout-multiplier 10` to `meson test` (fixing 30s `example` timeouts on ubuntu-24.04-riscv and macos-15-intel) and adding a separate `{debug}` commit omitting sagemath's self-hosted `darwin-27` runner on the fork."
+}
