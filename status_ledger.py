@@ -365,10 +365,6 @@ def _observed(event: dict, record: dict | None = None) -> str:
                      f"verdict: {problems or 'no problem recorded'}. Correct the cause (the "
                      "recorded contract, the workflow, or the CI run), then post "
                      "`/upstreaming resume`, or `/upstreaming park`.")
-    if kind == "confirm_submission_package":
-        link = _link(details.get("package_url"))
-        package = f"[submission package]({link})" if link else "submission package"
-        parts.append(f"Posted the {package} for the clean head {_head(details.get('head'))}.")
     if kind == "verify_upstream_pr":
         link = _link(details.get("url"))
         number = _quotable(details.get("pr_number"))
@@ -1219,7 +1215,7 @@ def _entry(event: dict, record: dict) -> tuple[str, str, list[str], str | None]:
         what = "CI passed, so this contribution can go upstream."
         return (_reminder(what) if reminder else what, "To submit it upstream, post this command:",
                 [f"Candidate head: `{bound['head'][:12]}`"], request)
-    if kind == "confirm_submission_package" or target == "handoff.waiting_upstream_pr":
+    if target == "handoff.waiting_upstream_pr":
         link = _link(details.get("package_url"))
         package = f"[submission package]({link})" if link else "submission package on this issue"
         bullets = []
@@ -1469,11 +1465,17 @@ def render(event: dict, record: dict, run_url: str, ci: tuple[dict, list[dict]] 
 # - a wait for an unavailable upstream (`UNAVAILABLE_KINDS`), also when it
 #   replaces another wait of the same state.
 #
+# An event whose own comment on the tracking issue already tells the human
+# what to do (`OWN_COMMENT_VERBS`) gets no entry: `confirm_submission_package`
+# records the package comment, which names the step and the commands. The
+# reminders of the wait it enters are posted as for every human wait.
+#
 # Replies to commands are posted by `command_feedback` and `command_reactions`.
 
 HUMAN_KINDS = frozenset(lifecycle.REMINDER_KINDS)
 END_KINDS = frozenset({"generation_end", "terminal"})
 NOTICE_VERBS = RENAMED_BASE_KINDS | READ_AGAIN_KINDS
+OWN_COMMENT_VERBS = frozenset({"confirm_submission_package"})
 REMINDER_VERBS = frozenset(
     verb for verb, rule in lifecycle.RULES.items()
     if rule.target == lifecycle.SELF and frozenset(rule.kinds) == HUMAN_KINDS)
@@ -1536,6 +1538,8 @@ def notifies(event: dict, source: str | None, target: str | None) -> bool:
         return True
     if (event.get("to") or {}).get("paused") is True:
         return True
+    if lifecycle.current_name(event["kind"]) in OWN_COMMENT_VERBS:
+        return False
     kind = state_kind(target)
     if kind in HUMAN_KINDS:
         return target != source or event.get("revision_bumped") is True

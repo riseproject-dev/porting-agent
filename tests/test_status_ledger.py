@@ -277,9 +277,20 @@ class TestOnlyHumanStepsReachTheIssue(unittest.TestCase):
                 expected = (edge.verb in status_ledger.REMINDER_VERBS
                             or edge.verb in status_ledger.NOTICE_VERBS
                             or edge.verb in status_ledger.UNAVAILABLE_KINDS
-                            or (kind in human and (entered or bumped))
+                            or (edge.verb not in status_ledger.OWN_COMMENT_VERBS
+                                and kind in human and (entered or bumped))
                             or (kind in ("generation_end", "terminal") and entered))
                 self.assertEqual(self.notifies(event), expected)
+
+    def test_the_posted_package_is_the_entry_of_its_wait(self):
+        """The package comment says what to do; no entry repeats it, and the
+        reminders of the wait are still posted."""
+        event = table_event("confirm_submission_package", "handoff.preparing",
+                            "handoff.waiting_upstream_pr")
+        self.assertFalse(self.notifies(event))
+        reminder = table_event("record_reminder", "handoff.waiting_upstream_pr",
+                               "handoff.waiting_upstream_pr")
+        self.assertTrue(self.notifies(reminder))
 
     def test_reminders_are_the_rule_of_the_human_kinds(self):
         self.assertEqual(status_ledger.REMINDER_VERBS, {"record_reminder"})

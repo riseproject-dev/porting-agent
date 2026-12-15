@@ -103,11 +103,13 @@ class TestLinks(unittest.TestCase):
         self.check("ledger package", body)
 
     def package_event(self):
+        # The package comment is the entry of the wait; its reminders link it.
         record = awaiting_submission(phase="handoff", activity="waiting_upstream_pr")
-        event = lifecycle._event(record, record, "confirm_submission_package", "tick", "package-comment-1", NOW, False)
+        event = lifecycle._event(record, record, "record_reminder", "tick", "reminder-1", NOW, False)
         event["sequence"] = 3
         event.setdefault("details", {}).update(package_url="https://github.com/riseproject-dev/porting-agent/issues/3#issuecomment-1",
-                                head=SHA_A, from_state="handoff.preparing_submission",
+                                bound_to={"head": SHA_A}, verb="record_reminder",
+                                from_state="handoff.waiting_upstream_pr",
                                 to_state="handoff.waiting_upstream_pr")
         return event
 
