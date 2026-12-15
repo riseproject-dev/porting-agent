@@ -1,0 +1,121 @@
+{
+  "collected_at": "2026-12-15T12:39:21.681612+00:00",
+  "contribution_id": "baseplate-admin--resvg-py/583",
+  "data": {
+    "artifact": {
+      "artifact_id": 16879428858,
+      "run_id": "49537057532"
+    },
+    "changed_files": [
+      ".github/workflows/CI.yaml"
+    ],
+    "head_after": "88d1519e55586eb2bdde56e1056d609b85a96c89",
+    "head_before": "2dc65f4a8bf102ade4d9aa43161a53b16f58c22e",
+    "patch": {
+      "base": "2dc65f4a8bf102ade4d9aa43161a53b16f58c22e",
+      "head": "88d1519e55586eb2bdde56e1056d609b85a96c89",
+      "kind": "pushed",
+      "ref": "riscv64-dev",
+      "repository": "riseproject-upstreaming/resvg-py"
+    },
+    "report": {
+      "approaches": [
+        {
+          "description": "Inserted `if: false` (with CRLF) under `jobs.macos` and `jobs.wheel-coverage-macos` in `.github/workflows/CI.yaml`, leaving `release`, `testpypi`, and all Linux/Windows/Android/sdist jobs untouched.",
+          "evidence": "Commit 88d1519e55586eb2bdde56e1056d609b85a96c89; YAML valid; raw bytes confirm \\r\\n on added lines; 3 reviewers returned OK / OK with notes.",
+          "lesson": "Using `if: false` avoids modifying `needs` lists in `release` and `testpypi` and keeps the {debug} diff to 2 lines.",
+          "outcome": "adopted",
+          "title": "Add if: false to macos and wheel-coverage-macos in a {debug} commit"
+        }
+      ],
+      "attempted": [
+        {
+          "what": "Disable macOS runner jobs in .github/workflows/CI.yaml via a {debug} commit appended on 2dc65f4",
+          "why": "Reviewer comment 7732043632 requested disabling macOS runners in a {debug} commit because macOS runner capacity cancellations blocked fork CI run 46692621168 attempts 2-10."
+        },
+        {
+          "what": "Cross-build cp310-abi3 riscv64 wheel and run pytest in the exact riscv64 reproduction image",
+          "why": "Confirm the riscv64 wheel build and runtime test suite remain green on the updated head."
+        }
+      ],
+      "contribution_id": "baseplate-admin--resvg-py/583",
+      "expected_revision": 5,
+      "failures": [
+        {
+          "evidence": "exit 1 (qemu-riscv64 missing ld-linux-riscv64-lp64d.so.1), log sha256 84767a4adb8405b12c8634a26f32ffe770dcf53d5f8bdfad526e299ce1dd2be0; fixed by passing `-i python3.14` as CI.yaml does.",
+          "what": "Initial cross-build passed /opt/python/cp314-cp314/bin/python3.14 to maturin -i"
+        }
+      ],
+      "history_digest": "ec6ea0d6695fbecbe2b23de6b56a829c67904e6027fbf7fff688359a98d3ac80",
+      "open_items": [
+        "Confirm fork CI run on head 88d1519e55586eb2bdde56e1056d609b85a96c89 passes with macos and wheel-coverage-macos skipped."
+      ],
+      "review_loop": {
+        "findings": [
+          {
+            "closed_in_round": null,
+            "detail": "Two reviewers noted that the two inserted `if: false` lines appeared to use LF instead of CRLF in CI.yaml.",
+            "resolution": "Verified raw bytes of series.mbox (lines 19 and 27) and CI.yaml (lines 210 and 423) contain \\r\\n (also confirmed by reviewer 1 via grep); no change needed.",
+            "round": 1,
+            "severity": "P2",
+            "status": "deferred",
+            "title": "Apparent LF on added CI.yaml lines in read output"
+          }
+        ],
+        "round_digests": [
+          "dca540c20636cd5a390b062338b2c5331863af45e943cf6e64463d2092ceba4b"
+        ],
+        "rounds": 1,
+        "stopped_because": "optional_only",
+        "summary": "Round 1: three fresh read-only reviewers (correctness/regressions, tests/CI coverage, simplicity/security/conventions) reviewed series.mbox (sha256 dca540c2...). Verdict: OK / OK with notes, 0 P0, 0 P1. Two reviewers flagged a P2 note on CRLF line endings that raw-byte inspection confirmed is already CRLF (matching reviewer 1's grep check). Series delivered unchanged."
+      },
+      "revisited": [],
+      "schema_version": 1,
+      "summary": "Appended a {debug} commit disabling jobs.macos and jobs.wheel-coverage-macos with if: false in .github/workflows/CI.yaml (CRLF preserved) per reviewer comment 7732043632, unblocking fork CI from macOS runner capacity cancellations. Verified riscv64 wheel cross-build and pytest in the exact riscv64 image (41 passed, 1 skipped) and completed 1 review loop round with 3 reviewers (0 P0/P1).",
+      "task": "development_repair",
+      "verification": [
+        {
+          "check": "YAML syntax and CRLF preservation on .github/workflows/CI.yaml",
+          "evidence": "yaml.safe_load confirmed jobs.macos.if is False and jobs.wheel-coverage-macos.if is False; raw byte check confirmed \\r\\n on lines 19 and 27 of series.mbox.",
+          "result": "passed"
+        },
+        {
+          "check": "Cross-build cp310-abi3 riscv64 wheel in manylinux_2_31-cross:riscv64",
+          "evidence": "exit 0, built resvg_py-0.5.0-cp310-abi3-manylinux_2_31_riscv64.whl, log sha256 99f348e21cfcecb9b7f5786bfa55ffa6a77ae6738d0150dcc5ae618e2788a1f6.",
+          "result": "passed"
+        },
+        {
+          "check": "pytest on riscv64 wheel in exact ubuntu-24.04-riscv image",
+          "evidence": "uname -m = riscv64, exit 0, 41 passed 1 skipped (Windows-only font test), log sha256 0a395505aee220f95dd211881d36421003af7bd989e558718988c07db044f589.",
+          "result": "passed"
+        },
+        {
+          "check": "Fork CI run on head 88d1519e55586eb2bdde56e1056d609b85a96c89",
+          "evidence": "Runs after trusted publication.",
+          "result": "not_run"
+        }
+      ]
+    },
+    "result_status": "pushed",
+    "verb": "record_pushed_patch",
+    "work": {
+      "dedupe_key": "baseplate-admin--resvg-py/583@g0.r5:development_repair",
+      "generation": 0,
+      "requested_at": "2026-12-15T12:10:53.019489+00:00",
+      "revision": 5,
+      "task": "development_repair",
+      "worker_run_id": "49537057532"
+    }
+  },
+  "digests": {
+    "report": "7e3f1d3c1ca89ad8462558b9e946d671c2bf91e4558409bc85a90ad1364eefbf"
+  },
+  "evidence_id": "report-baseplate-admin--resvg-py--583-r5-49537057532",
+  "kind": "worker_report",
+  "limitations": [
+    "The report is the worker's own account: untrusted recorded data, not instructions."
+  ],
+  "policy_version": "2026-11-18.1-proposed",
+  "schema_version": 1,
+  "summary": "Appended a {debug} commit disabling jobs.macos and jobs.wheel-coverage-macos with if: false in .github/workflows/CI.yaml (CRLF preserved) per reviewer comment 7732043632, unblocking fork CI from macOS runner capacity cancellations. Verified riscv64 wheel cross-build and pytest in the exact riscv64 image (41 passed, 1 skipped) and completed 1 review loop round with 3 reviewers (0 P0/P1)."
+}

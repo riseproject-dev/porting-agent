@@ -1,0 +1,35 @@
+{
+  "at": "2026-12-15T12:39:21.681612+00:00",
+  "cause": {
+    "id": "49537057532",
+    "type": "result"
+  },
+  "contribution_id": "baseplate-admin--resvg-py/583",
+  "details": {
+    "branch_head": "88d1519e55586eb2bdde56e1056d609b85a96c89",
+    "charged": [
+      "failed_tasks"
+    ],
+    "from_state": "development.agent_running",
+    "head": "88d1519e55586eb2bdde56e1056d609b85a96c89",
+    "previous_head": "2dc65f4a8bf102ade4d9aa43161a53b16f58c22e",
+    "report_evidence_id": "report-baseplate-admin--resvg-py--583-r5-49537057532",
+    "result_status": "pushed",
+    "to_state": "development.waiting_ci",
+    "verb": "record_pushed_patch"
+  },
+  "from": {
+    "activity": "agent_running"
+  },
+  "kind": "record_pushed_patch",
+  "revision_bumped": false,
+  "run": {
+    "attempt": 1,
+    "id": 49541808239
+  },
+  "schema_version": 1,
+  "sequence": 38,
+  "to": {
+    "activity": "waiting_ci"
+  }
+}
