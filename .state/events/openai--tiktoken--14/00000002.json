@@ -1,0 +1,32 @@
+{
+  "at": "2026-12-15T18:11:50.982897+00:00",
+  "cause": {
+    "id": "provision-r0-1",
+    "type": "tick"
+  },
+  "contribution_id": "openai--tiktoken/14",
+  "details": {
+    "fork": "riseproject-upstreaming/tiktoken",
+    "from_state": "queued.provisioning",
+    "head": "79dc2c0533685b893616c78160b5d9e40876e724",
+    "reused": false,
+    "to_state": "planning.idle",
+    "verb": "provision_fork"
+  },
+  "from": {
+    "activity": "provisioning",
+    "phase": "queued"
+  },
+  "kind": "provision_fork",
+  "revision_bumped": false,
+  "run": {
+    "attempt": 1,
+    "id": 49611273907
+  },
+  "schema_version": 1,
+  "sequence": 2,
+  "to": {
+    "activity": "idle",
+    "phase": "planning"
+  }
+}
