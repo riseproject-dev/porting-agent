@@ -1,0 +1,26 @@
+{
+  "at": "2026-12-15T17:03:43.847277+00:00",
+  "cause": {
+    "id": "upstream-branch-41d98878ec4e6169f0335fcf3b5de6b6570ee28c",
+    "type": "tick"
+  },
+  "contribution_id": "google--brotli-wheels/601",
+  "details": {
+    "ci_dispatch": "not_needed: the clean head has the tree of the candidate head without the workflow changes of its debug commits: .github/workflows/ci.yml",
+    "from_state": "handoff.preparing",
+    "head": "41d98878ec4e6169f0335fcf3b5de6b6570ee28c",
+    "to_state": "handoff.preparing",
+    "verb": "confirm_clean_head",
+    "written": true
+  },
+  "from": {},
+  "kind": "confirm_clean_head",
+  "revision_bumped": false,
+  "run": {
+    "attempt": 1,
+    "id": 49597000125
+  },
+  "schema_version": 1,
+  "sequence": 20,
+  "to": {}
+}
