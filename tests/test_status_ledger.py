@@ -523,8 +523,9 @@ class TestWordingIsTheTable(unittest.TestCase):
         for pending in ("upstream_branch_failed", "submission_comment_failed"):
             with self.subTest(pending=pending):
                 _what, action = status_ledger.PENDING_ENTRIES[pending]
-                self.assertIn("Read the failed controller runs", action)
-                self.assertNotIn("handoff runs", action)
+                text = " ".join(t for t, _verb in action.choices)
+                self.assertIn("Read the failed controller runs", text)
+                self.assertNotIn("handoff runs", text)
         # The words of the counters are those of the four the table has.
         self.assertEqual(set(status_ledger.BUDGET_WORDS), set(lifecycle.BUDGETS))
         self.assertEqual(status_ledger.BUDGET_WORDS["github_failures"],
@@ -797,7 +798,7 @@ class TestTheShortEntry(unittest.TestCase):
             with self.subTest(pending=pending):
                 self.assertTrue(what.endswith("."))
                 self.assertNotIn("_", what)
-                self.assertIn("{", action)
+                self.assertTrue(any(verb for _text, verb in action.choices))
         record = contribution(phase="planning", activity="waiting_human", revision=9,
                               pending_human_action={
                                   "kind": "planning_failed", "requested_at": NOW, "reminded_at": None,
@@ -805,9 +806,26 @@ class TestTheShortEntry(unittest.TestCase):
         event = table_event("exhaust_failed_tasks", "planning.idle",
                             "planning.waiting_human")
         body = status_ledger.render(event, record, "https://github.com/run")
-        self.assertIn("**Your action:** Read the failed `Planner` runs, fix the cause, then post "
-                      '`/upstreaming resume revision=9 reason="..."`, or `/upstreaming park revision=9 '
-                      'reason="..."` to stop.', body)
+        self.assertIn("**Your action:** Read the failed `Planner` runs and fix the cause.\n\n"
+                      "* Then, to continue, post:\n\n"
+                      '  ```text\n  /upstreaming resume revision=9 reason="..."\n  ```\n\n'
+                      "* Or, to stop, post:\n\n"
+                      '  ```text\n  /upstreaming park revision=9 reason="..."\n  ```', body)
+
+    def test_every_command_of_an_action_is_a_code_block_of_its_own(self):
+        record = contribution(phase="development", activity="waiting_human", revision=3)
+        actions = [a for _what, a in status_ledger.PENDING_ENTRIES.values()]
+        actions += [a for _what, a in status_ledger.PAUSE_ENTRIES.values()]
+        for action in actions:
+            with self.subTest(action=action):
+                text = status_ledger._fill(action, record)
+                outside = re.sub(r"```text\n.*?```", "", text, flags=re.S)
+                self.assertNotIn("/upstreaming", outside)
+                verbs = [v for _t, v in getattr(action, "choices", ()) if v]
+                self.assertEqual(text.count("```text\n"), len(verbs))
+                for verb in verbs:
+                    self.assertRegex(text, rf"```text\n *{re.escape('/upstreaming ' + verb)} "
+                                           r"revision=3 ")
 
     def test_a_reminder_says_so_and_asks_the_same(self):
         record = awaiting_submission(revision=6)
@@ -881,4 +899,6 @@ class TestTheShortEntry(unittest.TestCase):
         event["details"].update(repository="example/proj", renamed_repository="example/new")
         shown = self.check(status_ledger.render(event, record, "https://github.com/run"))
         self.assertIn("The upstream repository cannot be read.", shown)
-        self.assertIn("This is a new request: post `/upstreaming park", shown)
+        self.assertIn("**Your action:** This is a new request.\n\n* First post:\n\n"
+                      "  ```text\n  /upstreaming park", shown)
+        self.assertIn("* Then post:\n\n  ```text\n  /upstreaming abandon", shown)

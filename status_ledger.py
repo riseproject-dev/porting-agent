@@ -10,6 +10,7 @@ import re
 import urllib.error
 import urllib.request
 from pathlib import Path
+from typing import NamedTuple
 
 import commands
 import comment_links
@@ -740,74 +741,110 @@ def _command_lines(record: dict) -> list[str]:
 # technical text above, with the state, the verb, the revision, and the run,
 # follows in one collapsed `<details>`; the table is the ledger.
 
+class Steps(NamedTuple):
+    """What a human does: a lead sentence, and the choices, each a text and
+    the verb of the command to post (``None`` for a step without one)."""
+    lead: str
+    choices: tuple[tuple[str, str | None], ...]
+
+
+def _one(text: str, verb: str) -> Steps:
+    """One command to post, after ``text``."""
+    return Steps("", ((text, verb),))
+
+
+def _resume_or_park(lead: str) -> Steps:
+    return Steps(lead, (("Then, to continue, post:", "resume"), ("Or, to stop, post:", "park")))
+
+
 # What a human reads for the pending action a wait records, and what to do:
 # the commands are named with the record's revision.
 PENDING_ENTRIES = {
     "planning_failed": ("Planning failed too many times.",
-                        "Read the failed `Planner` runs, fix the cause, then post {resume}, or {park} to stop."),
+                        _resume_or_park("Read the failed `Planner` runs and fix the cause.")),
     "task_budget_exhausted": ("The agent used up its tries.",
-                              "Post {resume} to allow more tries, or {park} to stop."),
+                              Steps("Decide whether the agent tries again.",
+                                    (("To allow more tries, post:", "resume"),
+                                     ("Or, to stop, post:", "park")))),
     "task_failed": ("The agent task did not run or did not finish.",
-                    "Read the failed runs, fix the cause, then post {resume}."),
+                    _one("Read the failed runs, fix the cause, then post this command:", "resume")),
     "task_failed|publication_infrastructure_failure": (
         "The agent task, or the publication of its patch, failed.",
-        "Read the failed runs, fix the cause, then post {resume}."),
+        _one("Read the failed runs, fix the cause, then post this command:", "resume")),
     "development_pr_not_opened": ("The development PR could not be opened.",
-                                  "Read the failed `Controller` runs, fix the cause, then post {resume}."),
+                                  _one("Read the failed `Controller` runs, fix the cause, then post "
+                                       "this command:", "resume")),
     "development_pr_launch_exhausted": ("The development PR could not be opened.",
-                                        "Read the failed `Controller` runs, fix the cause, then post {resume}."),
+                                        _one("Read the failed `Controller` runs, fix the cause, then "
+                                             "post this command:", "resume")),
     "development_pr_mismatch": ("CI was awaited, but there is no development PR.",
-                                "Post {resume} to open it."),
+                                _one("To open it, post this command:", "resume")),
     "ci_interrupted": ("CI runs were interrupted again and again.",
-                       "Check the runners, then post {resume}, or {park} to stop."),
+                       _resume_or_park("Check the runners.")),
     # The same pending action in development: a resume only reruns the jobs,
     # so a change to the series (jobs that must not run on the fork) is asked
     # for in a review of the development PR, which ends the wait by itself.
     "development.ci_interrupted": (
         "CI runs were interrupted again and again.",
-        "Check the runners, then post {resume} to rerun the jobs, or {park} to stop. To have the "
-        "series changed instead (for example so that these jobs do not run on the fork), request "
-        "the change in a review of {pr}: the agent then answers it, with no command needed."),
+        Steps("Check the runners.",
+              (("Then, to rerun the jobs, post:", "resume"),
+               ("Or, to have the series changed instead (for example so that these jobs do not "
+                "run on the fork), request the change in a review of {pr}: the agent then "
+                "answers it, with no command needed.", None),
+               ("Or, to stop, post:", "park")))),
     "head_ci_missing": ("CI on the current head gave no verdict.",
-                        "Fix the workflow or the CI run, then post {resume}, or request a change "
-                        "to the series in a review of {pr}: the agent then answers it, with no "
-                        "command needed."),
+                        Steps("Fix the workflow or the CI run, or have the series changed.",
+                              (("Once the workflow or the CI run is fixed, post:", "resume"),
+                               ("Or, to have the series changed, request the change in a review "
+                                "of {pr}: the agent then answers it, with no command needed.",
+                                None)))),
     "upstream_branch_blocked": ("The upstream branch holds work the pipeline did not record.",
-                                "Check the upstream branch of the fork, then post {resume}."),
+                                _one("Check the upstream branch of the fork, then post this "
+                                     "command:", "resume")),
     "upstream_branch_failed": ("Building the upstream branch failed several times.",
-                               "Read the failed controller runs, fix the cause, then post {resume}."),
+                               _one("Read the failed controller runs, fix the cause, then post "
+                                    "this command:", "resume")),
     "clean_head_ci_missing": ("CI did not run on the upstream branch.",
-                              "Check the CI of the fork, then post {resume}."),
+                              _one("Check the CI of the fork, then post this command:", "resume")),
     "submission_comment_failed": ("The submission package could not be posted.",
-                                  "Read the failed controller runs, fix the cause, then post "
-                                  "{resume}."),
+                                  _one("Read the failed controller runs, fix the cause, then post "
+                                       "this command:", "resume")),
     "upstream_head_changed": ("The upstream PR changed under the pipeline.",
-                              "Check the PR, then post {resume}, or {park} to stop."),
+                              _resume_or_park("Check the PR.")),
     "pr_closed_unmerged": ("The upstream PR was closed without a merge.",
-                           "Read why, then post {park} to stop here."),
+                           _one("Read why, then post this command to stop here:", "park")),
     "repair_budget_exhausted": ("The agent could not fix the upstream PR in its tries.",
-                                "Fix it by hand on the PR, or post {park} to stop."),
+                                Steps("Fix the PR by hand, or stop here.",
+                                      (("To fix it, push the fix to the PR by hand: no command "
+                                        "is needed.", None),
+                                       ("Or, to stop, post:", "park")))),
     # The same pending action in development: no plan is made again on its
     # own, so a person says what to try next.
     "development.repair_budget_exhausted": (
         "The agent could not fix the failure in its tries.",
-        "Comment here on what to try next, then post {resume}. To have the plan made again, "
-        "post {refresh}. To stop, post {park}."),
+        Steps("Comment here on what to try next.",
+              (("Then, to have it tried, post:", "resume"),
+               ("Or, to have the plan made again, post:", "refresh"),
+               ("Or, to stop, post:", "park")))),
     "answer_reviewer": ("A reviewer asked something the agent cannot answer.",
-                        "Answer the reviewer on the upstream PR, then post {resume}."),
+                        _one("Answer the reviewer on the upstream PR, then post this command:",
+                             "resume")),
     "answer_question": ("The agent needs a decision before it can continue.",
-                        "Answer in a comment on this issue, then post {resume}."),
+                        _one("Answer in a comment on this issue, then post this command:",
+                             "resume")),
     # The same pending action in development: a resume requests a task under
     # the same plan, so an answer that changes what the plan requires (a series
     # requirement, the scope) needs the plan made again.
     "development.answer_question": (
         "The agent needs a decision before it can continue.",
-        "Answer in a comment on this issue, then post {resume}. If your answer changes the plan "
-        "(its scope, or something it requires of the series), post {refresh} instead."),
+        Steps("Answer in a comment on this issue.",
+              (("Then, to continue under the same plan, post:", "resume"),
+               ("Or, if your answer changes the plan (its scope, or something it requires of the "
+                "series), post this instead:", "refresh")))),
     PROVISIONING_FAILED: ("Setting up the fork failed.",
-                          "Read the `Controller` run, fix the cause, then post {resume}, or {park} to stop."),
+                          _resume_or_park("Read the `Controller` run and fix the cause.")),
     PROVISIONING_EXHAUSTED: ("Setting up the fork kept failing.",
-                             "Read the `Controller` runs, fix the cause, then post {resume}, or {park} to stop."),
+                             _resume_or_park("Read the `Controller` runs and fix the cause.")),
 }
 # The same, by the state of a wait the pending action does not name.
 WAIT_ENTRIES = {
@@ -838,13 +875,14 @@ RECORDED_ENTRIES = {
 }
 # The pause verbs, in plain words, with what to do.
 PAUSE_ENTRIES = {
-    "pause": ("Work is paused, as requested.", "Post {resume} when work should continue."),
+    "pause": ("Work is paused, as requested.",
+              _one("When work should continue, post this command:", "resume")),
     "pause_on_processing_error": (
         "The pipeline hit an error and paused this contribution.",
         "Nothing to do: it resumes by itself once the pipeline code changes."),
     "pause_on_identity_change": (
         "The upstream repository no longer matches the one that was recorded, so work is paused.",
-        "Check that it is still the requested project, then post {resume}."),
+        _one("Check that it is still the requested project, then post this command:", "resume")),
 }
 
 
@@ -910,10 +948,29 @@ def _development_pr(record: dict) -> str:
     return "the development PR"
 
 
-def _fill(text: str, record: dict) -> str:
-    return text.format(pr=_development_pr(record),
-                       **{verb: _command(record, verb) for verb in
-                          ("resume", "park", "pause", "refresh", "abandon")})
+def _block(command: str, indent: str = "") -> str:
+    """``command`` as a code block, which GitHub shows with a copy button."""
+    return "\n".join(indent + line for line in ("```text", command, "```"))
+
+
+def _fill(action: "str | Steps", record: dict) -> str:
+    """The Markdown of an action, with the development PR linked and each
+    command, named with the record's revision, in its own code block: one
+    command follows its sentence; several are a list of choices, each one
+    the text that says when to post it and the block under it."""
+    if isinstance(action, str):
+        return action.format(pr=_development_pr(record))
+    pr = _development_pr(record)
+    choices = [(text.format(pr=pr), verb and _command(record, verb).strip("`"))
+               for text, verb in action.choices]
+    if len(choices) == 1 and choices[0][1]:
+        text, command = choices[0]
+        return " ".join(filter(None, (action.lead, text))) + "\n\n" + _block(command)
+    # The list uses `*`, so that the context bullets (`-`) after it are a list
+    # of their own.
+    items = [f"* {text}" + (f"\n\n{_block(command, '  ')}" if command else "")
+             for text, command in choices]
+    return action.lead + "\n\n" + "\n\n".join(items)
 
 
 def _reminder(what: str) -> str:
@@ -961,17 +1018,18 @@ def _fork_clash_entry(details: dict, upstream) -> tuple[str, str, list[str]] | N
     up = _repo_link(upstream) if isinstance(upstream, str) \
         and provisioning.repository_name(upstream) else "the upstream"
     of = _repo_link(parent) if parent else "another repository"
-    owner = ("Have an organization owner remove or rename the fork once nothing needs it, then "
-             "post {resume}, or {park} to stop.")
+    owner = _resume_or_park("Have an organization owner remove or rename the fork once nothing "
+                            "needs it.")
     held = [f"Contribution `{used}` uses it."] if used else []
     case = clash["case"]
     if case == "same_network":
         what = (f"The fork `{fork}` already belongs to another contribution." if used
                 else f"The fork `{fork}` already exists for another repository of the same fork network.")
-        return what, owner if not used else (
-            "Decide which contribution keeps the fork. If the other one is done with it, have an "
-            "organization owner remove or rename the fork, then post {resume}. To stop this one, "
-            "post {park}."), [f"It is a fork of {of}, in the same fork network as {up}; GitHub "
+        return what, owner if not used else Steps(
+            "Decide which contribution keeps the fork.",
+            (("If the other one is done with it, have an organization owner remove or rename the "
+              "fork, then post:", "resume"),
+             ("Or, to stop this one, post:", "park"))), [f"It is a fork of {of}, in the same fork network as {up}; GitHub "
                               "allows only one fork per network in the organization."] + held
     if case == "not_a_fork":
         return (f"The repository `{fork}` already exists and is not a fork.", owner,
@@ -983,11 +1041,11 @@ def _fork_clash_entry(details: dict, upstream) -> tuple[str, str, list[str]] | N
                 [f"It is a fork of {of}{net}, not of {up}."] + held)
     if case == "archived":
         return (f"The fork `{fork}` is archived.",
-                "Have an organization owner unarchive it, then post {resume}, or {park} to stop.",
+                _resume_or_park("Have an organization owner unarchive it."),
                 ["The pipeline cannot write to an archived fork, and never unarchives it."])
     if case == "id_changed":
         return (f"The fork `{fork}` is not the repository the pipeline recorded.",
-                "Check who created it again, then post {resume}, or {park} to stop.",
+                _resume_or_park("Check who created it again."),
                 ["Its repository ID changed: it was deleted and created again outside the pipeline."])
     return None
 
@@ -1019,13 +1077,15 @@ def _plain_unavailable(event: dict, record: dict, kind: str, details: dict):
     if kind not in UNAVAILABLE_KINDS:
         what = _reminder(what)
     if details.get("renamed_repository"):
-        action = ("This is a new request: post {park}, then {abandon}, and file a request for the "
-                  "new name.")
+        action = Steps("This is a new request.",
+                       (("First post:", "park"), ("Then post:", "abandon"),
+                        ("Then file a request for the new name.", None)))
     elif (waiting and pending.get("counter") == "github_failures") \
             or kind in (READS_EXHAUSTED, REPOSITORY_EXHAUSTED):
-        action = "Nothing to do: the pipeline keeps reading it. Post {resume} to read it now."
+        action = _one("Nothing to do: the pipeline keeps reading it. To read it now, post this "
+                      "command:", "resume")
     else:
-        action = "Once it can be read again, post {resume}."
+        action = _one("Once it can be read again, post this command:", "resume")
     cause = _first_sentence(_unavailable_cause(
         kind if kind in UNAVAILABLE_KINDS
         else REPOSITORY_EXHAUSTED if repository else "require_base_branch", details))
@@ -1184,13 +1244,14 @@ def _entry(event: dict, record: dict) -> tuple[str, str, list[str], str | None]:
         what = "CI passed, so this contribution can go upstream."
         return (_reminder(what) if reminder else what,
                 "To submit it upstream, post this command:" if valid
-                else f"To submit it upstream, post {_command(record, 'submit-upstream')}.",
+                else _fill(_one("To submit it upstream, post this command:", "submit-upstream"),
+                           record),
                 [], submit_command(record["revision"], head) if valid else None)
     if target in engine.HUMAN_WAITS:
         what, action = PENDING_ENTRIES.get(
             f"{target.split('.')[0]}.{pending}", PENDING_ENTRIES.get(pending or "", (
                 WAIT_ENTRIES.get(target, "This contribution needs a person."),
-                "Fix the cause, then post {resume}, or {park} to stop.")))
+                _resume_or_park("Fix the cause."))))
         bullets = []
         asked = pending == "answer_question"
         if asked and not reminder:
@@ -1200,8 +1261,9 @@ def _entry(event: dict, record: dict) -> tuple[str, str, list[str], str | None]:
                 ci = re.search(r"\bCI\b|job '", str(details["reason"]))
                 what = ("CI fails on the upstream PR, and the agent made no change." if ci
                         else "The agent made no change to the upstream PR.")
-                action = ("Check the failure, then post {resume}." if ci
-                          else "Read why, answer on the PR if needed, then post {resume}.")
+                action = _one("Check the failure, then post this command:" if ci
+                              else "Read why, answer on the PR if needed, then post this command:",
+                              "resume")
             else:
                 what = "A reviewer asked something the agent cannot answer."
         elif pending in ("task_failed", "task_failed|publication_infrastructure_failure"):
@@ -1212,7 +1274,7 @@ def _entry(event: dict, record: dict) -> tuple[str, str, list[str], str | None]:
         elif pending == "head_ci_missing" and details.get("silent_hours") and not reminder:
             what = (f"No CI ran on the development PR in "
                     f"{_quotable(details['silent_hours'])} hours.")
-            action = "Enable or fix the workflow on the fork, then post {resume}, or {park} to stop."
+            action = _resume_or_park("Enable or fix the workflow on the fork.")
             bullets += _silent_ci_bullets(details)
         clash = _fork_clash_entry(details, (record.get("upstream") or {}).get("full_name")) \
             if pending == PROVISIONING_FAILED else None
@@ -1237,8 +1299,8 @@ def _entry(event: dict, record: dict) -> tuple[str, str, list[str], str | None]:
         bullets = _facts(details, record)
         if record.get("parked_reason"):
             bullets.append(_sentence("Reason: " + _markdown(record["parked_reason"])))
-        return (what, "Nothing to do. To start again, post this command:", bullets[:2],
-                _command(record, "refresh").strip("`"))
+        return (what, _fill(_one("Nothing to do. To start again, post this command:", "refresh"),
+                            record), bullets[:2], None)
     if target in ("closed.idle", "released.idle"):
         what = {"verify_release": "The riscv64 release is out.",
                 "close_planning": "Planning found that nothing is left to port, so this was closed.",
@@ -1253,7 +1315,7 @@ def _entry(event: dict, record: dict) -> tuple[str, str, list[str], str | None]:
         return RECORDED_ENTRIES[kind], "Nothing to do.", [], None
     if target in lifecycle.LIFECYCLE and lifecycle.LIFECYCLE[target].kind in HUMAN_KINDS:
         return ("This contribution needs a person.",
-                _fill("Post {resume} once the cause is fixed, or {park} to stop.", record), [], None)
+                _fill(_resume_or_park("Fix the cause."), record), [], None)
     return "The contribution moved on.", "Nothing to do.", [], None
 
 
@@ -1367,7 +1429,7 @@ def render(event: dict, record: dict, run_url: str, ci: tuple[dict, list[dict]] 
     lines = _command_lines(record)
     commands_block = ""
     if lines:
-        commands_block = "\n\nPossible next commands:\n\n```text\n" + "\n".join(lines) + "\n```"
+        commands_block = "\n\nPossible next commands:\n\n" + "\n\n".join(_block(l) for l in lines)
     technical = (f"**Upstreaming r{revision} · {phase}/{activity}** -- {message} "
                  f"[Workflow run]({run_url})")
     marker = f"<!-- upstreaming-ledger:{record['contribution_id']}:{event['sequence']} -->"
