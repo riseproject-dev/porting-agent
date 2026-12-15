@@ -1,0 +1,732 @@
+{
+  "collected_at": "2026-12-15T18:51:45.079163+00:00",
+  "contribution_id": "python-lz4--python-lz4/13",
+  "data": {
+    "ci": {
+      "workflows": [
+        {
+          "actions": [
+            {
+              "name": "actions/checkout",
+              "version": "v6"
+            },
+            {
+              "name": "actions/setup-python",
+              "version": "v6"
+            },
+            {
+              "name": "actions/upload-artifact",
+              "version": "v5"
+            },
+            {
+              "name": "docker/setup-qemu-action",
+              "version": "v3"
+            },
+            {
+              "name": "pypa/cibuildwheel",
+              "version": "v3.3.0"
+            },
+            {
+              "name": "actions/download-artifact",
+              "version": "v6"
+            },
+            {
+              "name": "pypa/gh-action-pypi-publish",
+              "version": "release/v1"
+            }
+          ],
+          "matrix_change_lines": 1,
+          "matrix_excerpt": "        env:\n          # CIBW_ARCHS_LINUX: \"x86_64 i686 aarch64\"\n          CIBW_ARCHS_LINUX: \"x86_64 i686\"\n          CIBW_ARCHS_MACOS: \"auto64\" # since we have both runner arches\n          CIBW_ARCHS_WINDOWS: \"AMD64 x86 ARM64\"",
+          "origin": "hand_written",
+          "path": ".github/workflows/build_dist.yml",
+          "proposed_change": "--- a/.github/workflows/build_dist.yml\n+++ b/.github/workflows/build_dist.yml\n@@ -80,7 +80,7 @@ jobs:\n         uses: pypa/cibuildwheel@v3.3.0\n         env:\n           # CIBW_ARCHS_LINUX: \"x86_64 i686 aarch64\"\n-          CIBW_ARCHS_LINUX: \"x86_64 i686\"\n+          CIBW_ARCHS_LINUX: \"x86_64 i686 riscv64\"\n           CIBW_ARCHS_MACOS: \"auto64\" # since we have both runner arches\n           CIBW_ARCHS_WINDOWS: \"AMD64 x86 ARM64\"\n           CIBW_ENABLE: cpython-freethreading",
+          "runners": [
+            {
+              "custom": false,
+              "label": "ubuntu-latest"
+            },
+            {
+              "custom": false,
+              "label": "macos-15-intel"
+            },
+            {
+              "custom": false,
+              "label": "macos-latest"
+            },
+            {
+              "custom": false,
+              "label": "windows-latest"
+            },
+            {
+              "custom": false,
+              "label": "ubuntu-24.04-arm"
+            }
+          ],
+          "toolchain_setup": [
+            "actions/setup-python@v6"
+          ]
+        }
+      ]
+    },
+    "contribution_guidelines": {
+      "commit_conventions": {
+        "examples": [
+          "Strip debug symbols from lz4 build",
+          "Enable cp314t wheel builds",
+          "Switch to SPDX license expression",
+          "Build wheels for Python 3.14",
+          "CI: disable armv7l",
+          "build_dist workflow - (re)add arm support for Linux and Windows (#300)"
+        ],
+        "observations": "90% of recent commits start with a capitalized imperative verb (e.g. `Enable cp314t wheel builds`, `Build wheels for Python 3.14`), 4% end with a period, 27% include a commit body, and 6% include a `Signed-off-by:` trailer. Occasional `CI:` prefixes appear (3/100 commits) but are not required. Pull requests are merged directly or squashed without a strict single-commit rule.",
+        "rules": {
+          "body_line_max_length": null,
+          "body_required": false,
+          "max_commits": null,
+          "signed_off_by_required": false,
+          "title_capitalization": "any",
+          "title_max_length": 78,
+          "title_prefix_required": false,
+          "title_prefixes": [],
+          "title_trailing_period": "any"
+        },
+        "sample": {
+          "commits": 100,
+          "range": "02a8574..029f365 (last 100 non-merge commits on master)"
+        },
+        "sources": [
+          {
+            "finding": "Analyzed the last 100 non-merge commits (`02a8574..029f365`) on `master`: concise imperative titles (median 37 chars, p90 55 chars, max 78 chars), no mandatory prefix, no DCO/Signed-off-by requirement.",
+            "url": "https://github.com/python-lz4/python-lz4/commits/029f36597b8d182484f3c38c6be6a71ad07ddc96"
+          }
+        ],
+        "title_lengths": {
+          "max": 78,
+          "median": 37,
+          "p90": 55
+        }
+      },
+      "contributing": {
+        "documents": [],
+        "instructions": [],
+        "searched": [
+          "CONTRIBUTING.md",
+          "CONTRIBUTING.rst",
+          ".github/CONTRIBUTING.md",
+          ".github/CONTRIBUTING.rst",
+          "docs/contributing.rst",
+          "docs/contributing.md",
+          "DEVELOPMENT.md"
+        ],
+        "sources": [
+          {
+            "finding": "Repository root listing has no `CONTRIBUTING.md`, `CONTRIBUTING.rst`, or `DEVELOPMENT.md`.",
+            "url": "https://github.com/python-lz4/python-lz4/tree/029f36597b8d182484f3c38c6be6a71ad07ddc96"
+          },
+          {
+            "finding": "`.github/` has no `CONTRIBUTING` document.",
+            "url": "https://github.com/python-lz4/python-lz4/tree/029f36597b8d182484f3c38c6be6a71ad07ddc96/.github"
+          },
+          {
+            "finding": "`docs/` has no `contributing` page (only `contributors.rst` listing historical authors and `install.rst` documenting `tox`).",
+            "url": "https://github.com/python-lz4/python-lz4/tree/029f36597b8d182484f3c38c6be6a71ad07ddc96/docs"
+          }
+        ],
+        "status": "none_found"
+      },
+      "pull_request_template": {
+        "searched": [
+          "PULL_REQUEST_TEMPLATE.md",
+          "pull_request_template.md",
+          ".github/PULL_REQUEST_TEMPLATE.md",
+          ".github/pull_request_template.md",
+          ".github/PULL_REQUEST_TEMPLATE/",
+          "docs/PULL_REQUEST_TEMPLATE.md",
+          "docs/pull_request_template.md"
+        ],
+        "sources": [
+          {
+            "finding": "Repository root listing contains no `PULL_REQUEST_TEMPLATE.md` or `pull_request_template.md`.",
+            "url": "https://github.com/python-lz4/python-lz4/tree/029f36597b8d182484f3c38c6be6a71ad07ddc96"
+          },
+          {
+            "finding": "`.github/` contains only `dependabot.yml` and `workflows/build_dist.yml`; no PR template file or directory exists.",
+            "url": "https://github.com/python-lz4/python-lz4/tree/029f36597b8d182484f3c38c6be6a71ad07ddc96/.github"
+          },
+          {
+            "finding": "`docs/` contains only Sphinx `.rst` files, `conf.py`, `Makefile`, `make.bat`, `requirements.txt`, and `static/`; no PR template exists.",
+            "url": "https://github.com/python-lz4/python-lz4/tree/029f36597b8d182484f3c38c6be6a71ad07ddc96/docs"
+          }
+        ],
+        "status": "none_found",
+        "templates": []
+      },
+      "reviewers": {
+        "expectations": [
+          "Preserve `PYLZ4_USE_SYSTEM_LZ4=False` on all wheel builds so published wheels bundle LZ4 rather than linking the build container's system `liblz4`.",
+          "Keep workflow changes minimal, clean, and explained with brief comments where non-obvious.",
+          "Ensure all GitHub Actions `build_dist.yml` matrix jobs pass (building and running the `tox` test suite) and link a passing fork CI run in the PR description."
+        ],
+        "paths": [
+          {
+            "codeowners": [],
+            "path": ".github/workflows/build_dist.yml",
+            "reviewers": [
+              {
+                "expectations": "Requires `PYLZ4_USE_SYSTEM_LZ4=False` to stay enabled on all wheel builds, asks for explanatory comments on non-obvious workflow changes, and requires green CI across the build/test matrix before merging.",
+                "login": "jonathanunderwood",
+                "review_urls": [
+                  "https://github.com/python-lz4/python-lz4/pull/300#pullrequestreview-2734140614",
+                  "https://github.com/python-lz4/python-lz4/pull/301#discussion_r2034916473",
+                  "https://github.com/python-lz4/python-lz4/pull/309#pullrequestreview-3357245796",
+                  "https://github.com/python-lz4/python-lz4/pull/320#pullrequestreview-4082165925"
+                ],
+                "role": "Sole active maintainer and release owner"
+              },
+              {
+                "expectations": "Checks that runner labels and action versions are current, appreciates clear explanations in the PR description, and expects passing CI before approval.",
+                "login": "cclauss",
+                "review_urls": [
+                  "https://github.com/python-lz4/python-lz4/pull/309#pullrequestreview-3309045071",
+                  "https://github.com/python-lz4/python-lz4/pull/320#pullrequestreview-3412959964"
+                ],
+                "role": "Frequent CI and packaging reviewer/contributor"
+              }
+            ]
+          }
+        ],
+        "searched": [
+          "CODEOWNERS",
+          ".github/CODEOWNERS",
+          "docs/CODEOWNERS",
+          "recent merged PRs touching .github/workflows/build_dist.yml (#300, #301, #309, #311, #320)"
+        ],
+        "sources": [
+          {
+            "finding": "`@jonathanunderwood` reviewed and approved `#300` modifying `.github/workflows/build_dist.yml`.",
+            "url": "https://github.com/python-lz4/python-lz4/pull/300#pullrequestreview-2734140614"
+          },
+          {
+            "finding": "`@jonathanunderwood` reviewed `.github/workflows/build_dist.yml` in `#301`, requesting clear comments for non-obvious workflow logic and verifying `PYLZ4_USE_SYSTEM_LZ4=False`.",
+            "url": "https://github.com/python-lz4/python-lz4/pull/301#discussion_r2034916473"
+          },
+          {
+            "finding": "`@cclauss` reviewed `.github/workflows/build_dist.yml` in `#309` and suggested updating deprecated runner labels.",
+            "url": "https://github.com/python-lz4/python-lz4/pull/309#pullrequestreview-3309045071"
+          },
+          {
+            "finding": "`@cclauss` and `@jonathanunderwood` approved `#320` touching `.github/workflows/build_dist.yml` once CI passed.",
+            "url": "https://github.com/python-lz4/python-lz4/pull/320#pullrequestreview-3412959964"
+          }
+        ],
+        "status": "found"
+      },
+      "series_requirements": []
+    },
+    "contribution_id": "python-lz4--python-lz4/13",
+    "dependency_graph": {
+      "assessment": "`lz4` has zero runtime dependencies, 6 optional test/docs/lint extras in the graph, and 53 direct reverse dependents on PyPI.\n\nCross-checking against the checkout's `pyproject.toml`, `setup.py`, and `tox.ini`:\n- Runtime dependencies: none (`setup.py` defines no `install_requires`), matching the graph.\n- Optional extras: the 6 `core:directlyDependsOn` edges recorded on `lz4/4.4.5` (`pytest`, `psutil`, `pytest-cov`, `flake8`, `sphinx`, `sphinx-bootstrap-theme`) correspond exactly to `extras_require` (`tests`, `flake8`, `docs`) in `setup.py`; the graph does not separate optional extras from required runtime edges, so those 6 edges are optional dev/test/doc dependencies only.\n- Build-system dependencies omitted from the graph: `pyproject.toml` additionally requires `setuptools>=45`, `wheel`, `setuptools_scm[toml]>=6.2`, and `pkgconfig`, and CI installs `tox` (plus `pytest-run-parallel` for free-threaded builds).\n- Transitive `core:directlyDependsOn` edges on the 6 extras are not populated on package-level nodes in the graph; audited directly against PyPI (`coverage==7.18.0` via `pytest-cov` already ships `riscv64` wheels on public PyPI, and `psutil==7.2.2` compiles cleanly from sdist on `linux/riscv64`).\n- Reverse dependents: 53 PyPI packages directly depend on `lz4` (including `dask`, `datasets`, `ray`, `fonttools`, `fsspec`, `joblib`, `fastavro`, `django-redis`, `clickhouse-connect`, `trino`), confirming high ecosystem leverage.",
+      "canonical_project": "https://packagegraph.github.io/d/pkg/pypi/index/any/lz4",
+      "query": {
+        "canonical_lookup": "PREFIX core: <https://purl.org/packagegraph/ontology/core#>\nSELECT ?pkg ?name ?repo ?homepage WHERE {\n  ?pkg core:identityName \"lz4\" .\n  OPTIONAL { ?pkg core:packageName ?name }\n  OPTIONAL { ?pkg core:upstreamRepository ?repo }\n  OPTIONAL { ?pkg core:homepage ?homepage }\n} LIMIT 20",
+        "direct_dependencies_4_4_5": "PREFIX core: <https://purl.org/packagegraph/ontology/core#>\nSELECT ?dep ?transDep WHERE {\n  <https://packagegraph.github.io/d/pkg/pypi/index/any/lz4/4.4.5> core:directlyDependsOn ?dep .\n  OPTIONAL { ?dep core:directlyDependsOn ?transDep }\n} LIMIT 50",
+        "reverse_dependency_count": "PREFIX core: <https://purl.org/packagegraph/ontology/core#>\nSELECT (COUNT(DISTINCT ?rev) AS ?count) WHERE {\n  <https://packagegraph.github.io/d/pkg/pypi/index/any/lz4> core:isDirectDependencyOf ?rev .\n}",
+        "reverse_dependency_sample": "PREFIX core: <https://purl.org/packagegraph/ontology/core#>\nSELECT DISTINCT ?rev WHERE {\n  <https://packagegraph.github.io/d/pkg/pypi/index/any/lz4> core:isDirectDependencyOf ?rev .\n} ORDER BY ?rev LIMIT 20"
+      },
+      "result": {
+        "canonical_uri": "https://packagegraph.github.io/d/pkg/pypi/index/any/lz4",
+        "direct_dependencies": [
+          "https://packagegraph.github.io/d/pkg/pypi/index/any/pytest",
+          "https://packagegraph.github.io/d/pkg/pypi/index/any/psutil",
+          "https://packagegraph.github.io/d/pkg/pypi/index/any/pytest-cov",
+          "https://packagegraph.github.io/d/pkg/pypi/index/any/flake8",
+          "https://packagegraph.github.io/d/pkg/pypi/index/any/sphinx",
+          "https://packagegraph.github.io/d/pkg/pypi/index/any/sphinx-bootstrap-theme"
+        ],
+        "latest_version_uri": "https://packagegraph.github.io/d/pkg/pypi/index/any/lz4/4.4.5",
+        "reverse_dependency_count": 53,
+        "reverse_dependency_sample": [
+          "alibabacloud-gateway-sls-util/0.4.1",
+          "aliyun-log-python-sdk/0.9.57",
+          "amulet-core/1.9.54",
+          "arctic/1.82.2",
+          "asammdf/8.8.35",
+          "asdf/6.0.0",
+          "asyncdb/2.16.5",
+          "asynch/0.4.1",
+          "browser-cookie3/0.20.1",
+          "chess/2.0.0",
+          "clickhouse-connect/1.14.0",
+          "clickhouse-driver/0.2.11",
+          "coffea/2026.11.0",
+          "compress-pickle/2.1.0",
+          "construct/2.10.70",
+          "dask/2026.11.0",
+          "databricks-sql-connector/4.11.0",
+          "datasets/5.2.0",
+          "django-redis/7.0.0",
+          "django-valkey/0.5.0"
+        ]
+      },
+      "success": true,
+      "tool": "project_graph_query"
+    },
+    "ecosystem_report": {
+      "status": "absent"
+    },
+    "expected_revision": 0,
+    "highlights": [
+      "`python-lz4` provides CPython C-extension bindings for the LZ4 compression library and publishes manylinux, macOS, and Windows wheels to PyPI as `lz4`.",
+      "PyPI `lz4` 4.4.5 ships 56 wheels for `x86_64`, `i686`, `aarch64`, macOS, and Windows, but publishes zero `riscv64` wheels.",
+      "Decision: `develop` under `configuration_integration` by adding `riscv64` to `CIBW_ARCHS_LINUX` in `.github/workflows/build_dist.yml`.",
+      "Existing `build_dist.yml` already uses QEMU (`platforms: all`) and `pypa/cibuildwheel@v3.3.0`, which supports `manylinux_2_39_riscv64`.",
+      "Next step: add `riscv64` to the `wheels` job on the fork and verify full `cp39` through `cp314t` wheel builds and `tox` test runs in CI."
+    ],
+    "history": [],
+    "maintainers": [
+      {
+        "name": "Jonathan Underwood (`@jonathanunderwood`)",
+        "role": "Sole active maintainer, repository owner/member, code reviewer, and PyPI release manager (`v4.4.5`).",
+        "sources": [
+          "https://github.com/python-lz4/python-lz4/pull/300#pullrequestreview-2734140614",
+          "https://github.com/python-lz4/python-lz4/pull/301#issuecomment-2917074102",
+          "https://github.com/python-lz4/python-lz4/releases/tag/v4.4.5"
+        ]
+      },
+      {
+        "name": "Christian Clauss (`@cclauss`)",
+        "role": "Active CI and packaging contributor and reviewer on recent workflow and Python-version PRs (`#309`, `#311`, `#320`, `#324`, `#338`).",
+        "sources": [
+          "https://github.com/python-lz4/python-lz4/pull/320#pullrequestreview-3412959964",
+          "https://github.com/python-lz4/python-lz4/pull/309#pullrequestreview-3309045071"
+        ]
+      }
+    ],
+    "project": {
+      "build_and_test": "Wheels and sdists are built with `setuptools` (`setuptools.build_meta` in `pyproject.toml`, requiring `setuptools>=45`, `wheel`, `setuptools_scm[toml]>=6.2`, and `pkgconfig`). By default in CI, `PYLZ4_USE_SYSTEM_LZ4=False` compiles the bundled LZ4 1.9.4 and xxHash C sources in `lz4libs/` into `lz4._version`, `lz4.block._block`, and `lz4.frame._frame`.\n\nTests run via `tox -c {project}` (executing `pytest --cov=lz4/block --cov=lz4/frame --tb=long tests/block tests/frame` with `tests_require`: `pytest!=3.3.0`, `psutil`, `pytest-cov`). Free-threaded builds (`cp313t-*`, `cp314t-*`) additionally install `pytest-run-parallel` and pass `PYTEST_ADDOPTS=--parallel-threads=4`. CI runs in `.github/workflows/build_dist.yml` across jobs `sdist`, `wheels`, `wheels_linux_arm`, and `upload_pypi`.",
+      "build_systems": [
+        "setuptools",
+        "cibuildwheel",
+        "tox"
+      ],
+      "languages": [
+        "C",
+        "Python"
+      ],
+      "release_channels": [
+        {
+          "evidence": "PyPI JSON for `lz4==4.4.5` (https://pypi.org/pypi/lz4/json) lists 56 binary wheels (`manylinux2014_x86_64`/`manylinux_2_28_x86_64`, `manylinux1_i686`/`manylinux_2_28_i686`, `manylinux2014_aarch64`/`manylinux_2_28_aarch64`, macOS `x86_64`/`arm64`, Windows `amd64`/`win32`/`arm64`) plus `lz4-4.4.5.tar.gz`, and 0 `riscv64` wheels.",
+          "kind": "pypi",
+          "name": "lz4",
+          "riscv64": "absent",
+          "url": "https://pypi.org/project/lz4/"
+        },
+        {
+          "evidence": "GitHub Releases publish git source tags (`v4.4.5` latest) without attached binary assets; creating a release triggers `.github/workflows/build_dist.yml` to build and upload wheels to PyPI.",
+          "kind": "github_release",
+          "name": "python-lz4/python-lz4 releases",
+          "riscv64": "not_applicable",
+          "url": "https://github.com/python-lz4/python-lz4/releases"
+        },
+        {
+          "evidence": "Ubuntu Resolute (26.04) ships `python3-lz4_4.4.5+dfsg-1build1_riscv64.deb` linked against system `liblz4`.",
+          "kind": "distribution_package",
+          "name": "Ubuntu python3-lz4",
+          "riscv64": "published",
+          "url": "https://packages.ubuntu.com/eu/resolute/riscv64/python3-lz4/download"
+        },
+        {
+          "evidence": "Downstream RISE index hosts 3 `lz4 4.4.5` wheels (`cp312`, `cp313`, `cp314` `manylinux_2_31_riscv64.manylinux_2_39_riscv64`) built via `riseproject-dev/python-wheels`.",
+          "kind": "other",
+          "name": "RISE python-wheels index",
+          "riscv64": "published",
+          "url": "https://pypi.riseproject.dev/simple/lz4/"
+        }
+      ],
+      "riscv64_toolchain": "GCC on Linux `riscv64` (verified with GCC 13.3.0 in Ubuntu 24.04 `linux/riscv64` Docker image) compiles `lz4` and its bundled LZ4 1.9.4 / xxHash C sources cleanly with `-O3 -Wall -Wundef` and `-s`.\n\nFor official wheel builds, `pypa/cibuildwheel@v3.3.0` (already used in `.github/workflows/build_dist.yml`) pins `quay.io/pypa/manylinux_2_39_riscv64:2025.11.09-2` and provides CPython builds for `cp38` through `cp314t`, matching every interpreter in the project's `cibw_build` matrix (`cp39-*` through `cp314t-*`). All build dependencies (`setuptools`, `wheel`, `setuptools_scm`, `pkgconfig`) and test dependencies (`tox`, `pytest`, `pytest-cov`, `pytest-run-parallel`) are pure-Python wheels on PyPI; `coverage==7.18.0` publishes `manylinux_2_31_riscv64.manylinux_2_39_riscv64` wheels on public PyPI; `psutil==7.2.2` is sdist-only on public PyPI for `riscv64` (compiles cleanly from sdist in `linux/riscv64`, verified in Docker) while `https://pypi.riseproject.dev/simple/psutil/` also provides prebuilt `riscv64` wheels (`psutil-7.2.2-cp311-abi3-manylinux_2_34_riscv64.manylinux_2_39_riscv64.whl`, `psutil-7.2.2-cp314-cp314t-manylinux_2_34_riscv64.manylinux_2_39_riscv64.whl`, and `psutil-7.1.0-cp36-abi3-manylinux_2_31_riscv64.manylinux_2_39_riscv64.whl`)."
+    },
+    "proposal": {
+      "admission_class": "configuration_integration",
+      "allowed_paths": [
+        ".github/workflows/build_dist.yml"
+      ],
+      "decision": "develop",
+      "next_steps": [
+        "Add `riscv64` to `CIBW_ARCHS_LINUX` in the `wheels` job of `.github/workflows/build_dist.yml` on the fork branch.",
+        "Run GitHub Actions `build_dist.yml` on the fork PR to verify `manylinux_2_39_riscv64` wheel builds and `tox` test execution across `cp39` through `cp314t`.",
+        "If QEMU test execution under `cp313t`/`cp314t` hits thread or timeout limits, adjust `build_dist.yml` (for example, dedicated `riscv64` matrix/job splitting or `--parallel-threads=1`) while keeping `PYLZ4_USE_SYSTEM_LZ4=False` and `upload_pypi` wired."
+      ],
+      "path_coverage": [
+        {
+          "area": "build",
+          "assessment": "`.github/workflows/build_dist.yml` controls `CIBW_ARCHS_LINUX` and `pypa/cibuildwheel@v3.3.0` invocation in the `wheels` job; `pyproject.toml` and `setup.py` already build `linux_riscv64` wheels without modification.",
+          "paths": [
+            ".github/workflows/build_dist.yml"
+          ]
+        },
+        {
+          "area": "test",
+          "assessment": "`.github/workflows/build_dist.yml` configures `CIBW_TEST_COMMAND`, `CIBW_TEST_SKIP`, and `PYTEST_ADDOPTS` for all wheel builds including `riscv64`; `tox.ini` and `tests/` require no architecture-specific changes.",
+          "paths": [
+            ".github/workflows/build_dist.yml"
+          ]
+        },
+        {
+          "area": "release",
+          "assessment": "`.github/workflows/build_dist.yml` defines `upload_pypi` (`needs: [sdist, wheels, wheels_linux_arm]`, downloading `cibw-*`); adding `riscv64` to `wheels` automatically publishes `riscv64` wheels on tag releases, and any split job would also be wired in this same file.",
+          "paths": [
+            ".github/workflows/build_dist.yml"
+          ]
+        },
+        {
+          "area": "packaging",
+          "assessment": "`pyproject.toml`, `setup.py`, `setup.cfg`, and `MANIFEST.in` contain no architecture filters or platform-specific metadata blocking `riscv64`, as confirmed by building `lz4-0.1.dev492+g029f36597-cp312-cp312-linux_riscv64.whl` in Docker.",
+          "paths": []
+        },
+        {
+          "area": "documentation",
+          "assessment": "`README.rst` and `docs/install.rst` describe PyPI wheel support generically for Linux, macOS, and Windows without enumerating CPU architectures, so no documentation edits are needed.",
+          "paths": []
+        },
+        {
+          "area": "native_sources",
+          "assessment": "`lz4/_version.c`, `lz4/block/_block.c`, `lz4/frame/_frame.c`, `lz4/stream/_stream.c`, and bundled `lz4libs/` (LZ4 1.9.4 + xxHash) contain no architecture-specific assembly or missing RISC-V `#ifdef` guards and compiled cleanly on `linux/riscv64`.",
+          "paths": []
+        }
+      ],
+      "rationale": "`python-lz4/python-lz4` is a clean `configuration_integration` candidate for official `riscv64` PyPI wheels.\n\n- **Release gap**: PyPI `lz4` 4.4.5 publishes 56 wheels (`x86_64`, `i686`, `aarch64` manylinux; macOS `x86_64`/`arm64`; Windows `amd64`/`win32`/`arm64`) and 0 `riscv64` wheels. It has 53 direct reverse dependents on PyPI and unblocks 5 downstream `riseproject-dev/python-wheels` packages.\n- **Native build readiness**: `lz4/` and bundled `lz4libs/` (LZ4 1.9.4 + xxHash) contain no architecture-specific assembly or missing RISC-V guards. Building from the current `master` checkout (`029f365`) inside the `linux/riscv64` Ubuntu 24.04 Docker reproduction image with `PYLZ4_USE_SYSTEM_LZ4=False` produced `lz4-0.1.dev492+g029f36597-cp312-cp312-linux_riscv64.whl` cleanly.\n- **CI topology and architecture precedent**: `.github/workflows/build_dist.yml` uses a hybrid topology. `wheels_linux_arm` uses GitHub's free native `ubuntu-24.04-arm` runner because `aarch64` previously hit GCC ICEs under QEMU (`#298`, `#299`, `#300`), whereas `wheels` runs on `ubuntu-latest` with `docker/setup-qemu-action@v3` (`platforms: all`) and `CIBW_ARCHS_LINUX: \"x86_64 i686\"`. Because GitHub does not provide free public `ubuntu-24.04-riscv` runners for upstream repositories and `pypa/cibuildwheel@v3.3.0` already pins `quay.io/pypa/manylinux_2_39_riscv64:2025.11.09-2` for `cp39`–`cp314t`, adding `riscv64` to `CIBW_ARCHS_LINUX` in `wheels` is the right upstream approach. No fork guards block `wheels` on a fork, and `upload_pypi` already depends on `wheels` and uploads all `cibw-*` artifacts.\n- **Dependency availability and risks**: All build dependencies (`setuptools`, `wheel`, `setuptools_scm`, `pkgconfig`) and test dependencies (`tox`, `pytest`, `pytest-cov`, `pytest-run-parallel`) are pure-Python on PyPI, and `coverage==7.18.0` ships `riscv64` wheels on public PyPI. `psutil==7.2.2` is sdist-only on public PyPI for `riscv64` (verified to compile cleanly from sdist in `linux/riscv64`), with prebuilt wheels also on `https://pypi.riseproject.dev/simple/psutil/`. Two risks to validate in fork CI are: (1) QEMU runtime for `cp39`–`cp314t` wheel builds + `tox` tests (especially free-threaded `PYTEST_ADDOPTS=--parallel-threads=4`, where downstream `python-wheels` used `--parallel-threads=1`), and (2) the `tox`/`virtualenv` (`python-discovery`) pin interaction noted in `#337`/`#338`.",
+      "required_changes": [
+        "Update `CIBW_ARCHS_LINUX` in `.github/workflows/build_dist.yml` from `\"x86_64 i686\"` to `\"x86_64 i686 riscv64\"` (and update the adjacent QEMU step comment if appropriate)."
+      ],
+      "why": [
+        "PyPI `lz4` 4.4.5 ships 0 `riscv64` wheels despite compiling cleanly on `linux/riscv64` with bundled LZ4 1.9.4 and zero source patches.",
+        "`.github/workflows/build_dist.yml` already installs `docker/setup-qemu-action@v3` (`platforms: all`) and `pypa/cibuildwheel@v3.3.0`, which natively supports `manylinux_2_39_riscv64` for `cp39`–`cp314t`.",
+        "Adding `riscv64` to `CIBW_ARCHS_LINUX` in the `wheels` job automatically feeds `upload_pypi` without requiring custom self-hosted runners."
+      ]
+    },
+    "research": {
+      "blogs": {
+        "coverage": {
+          "complete": true,
+          "scope": "Checked README.rst, GitHub organization `python-lz4`, and web search for any official project blog or release announcement blog."
+        },
+        "findings": "No official `python-lz4` blog exists; release announcements are published only as GitHub Releases.",
+        "justification": "Discovery via `README.rst`, the `python-lz4` GitHub organization, and web search confirms there is no project blog; release notes live solely on GitHub Releases.",
+        "queries": [
+          "mcp__pi_web_access__web_search \"python-lz4\" mailing list OR google group OR discourse OR blog",
+          "read fork/README.rst"
+        ],
+        "sources": [
+          {
+            "finding": "Release notes are published directly on GitHub Releases rather than a separate project blog.",
+            "url": "https://github.com/python-lz4/python-lz4/releases"
+          }
+        ],
+        "status": "not_applicable"
+      },
+      "ci_history": {
+        "coverage": {
+          "complete": true,
+          "scope": "Inspected all workflow files in `.github/`, 20 historical commits touching `build_dist.yml`, recent GitHub Actions workflow runs, `pypa/cibuildwheel@v3.3.0` riscv64 image/platform definitions, and ran a local `linux/riscv64` Docker build verification."
+        },
+        "findings": "`.github/workflows/build_dist.yml` is the repository's sole CI and release workflow. It triggers on `pull_request`, `release: [created]`, and `push` (empty `branches:`). There are no `github.repository` fork guards on `sdist`, `wheels`, or `wheels_linux_arm`; `upload_pypi` is gated solely by `if: startsWith(github.ref, 'refs/tags/')`.\n\nLinux wheel architecture topology is hybrid: `wheels` runs on `ubuntu-latest` with `docker/setup-qemu-action@v3` (`platforms: all`) and `CIBW_ARCHS_LINUX: \"x86_64 i686\"` (the previous `# CIBW_ARCHS_LINUX: \"x86_64 i686 aarch64\"` line remains commented out), while `wheels_linux_arm` uses GitHub's native `ubuntu-24.04-arm` runner for `aarch64` after QEMU ICEs in `#298`/`#299`. Because GitHub does not offer free public `ubuntu-24.04-riscv` runners for upstream repositories and `wheels` already installs `docker/setup-qemu-action@v3` (`platforms: all`) with `pypa/cibuildwheel@v3.3.0`, adding `riscv64` to `CIBW_ARCHS_LINUX` in `wheels` is the natural upstream-compatible path.\n\nDocker verification on `linux/riscv64` (`ghcr.io/riseproject-dev/porting-agent/ubuntu-24.04-riscv@sha256:28dadb8521ba781b04cc8f27254bc2f0cd0f19649a4f1ed9b8a916ca824c4e58`) confirmed `PYLZ4_USE_SYSTEM_LZ4=False pip install -v .` builds `lz4-0.1.dev492+g029f36597-cp312-cp312-linux_riscv64.whl` cleanly in 394s under QEMU and `psutil-7.2.2` builds from sdist in 122s; the subsequent `pytest` run was still executing at the 600s container timeout, confirming build correctness while highlighting that QEMU test runtime per matrix job should be monitored in CI.",
+        "queries": [
+          "read fork/.github/workflows/build_dist.yml",
+          "read fork/.github/dependabot.yml",
+          "git log -n 20 --oneline -- .github/workflows/build_dist.yml",
+          "github-authenticated actions_list list_workflow_runs owner:python-lz4 repo:python-lz4 perPage:15",
+          "github-authenticated get_file_contents owner:pypa repo:cibuildwheel path:cibuildwheel/resources/pinned_docker_images.cfg ref:v3.3.0",
+          "github-authenticated get_file_contents owner:pypa repo:cibuildwheel path:cibuildwheel/resources/build-platforms.toml ref:v3.3.0"
+        ],
+        "sources": [
+          {
+            "finding": "Single workflow defines `sdist`, `wheels` (`ubuntu-latest` + `docker/setup-qemu-action@v3` with `platforms: all` + `pypa/cibuildwheel@v3.3.0`), `wheels_linux_arm` (`ubuntu-24.04-arm`), and `upload_pypi` (`needs: [sdist, wheels, wheels_linux_arm]`, `if: startsWith(github.ref, 'refs/tags/')`). No fork guards exist on build jobs.",
+            "url": "https://github.com/python-lz4/python-lz4/blob/029f36597b8d182484f3c38c6be6a71ad07ddc96/.github/workflows/build_dist.yml"
+          },
+          {
+            "finding": "`pypa/cibuildwheel@v3.3.0` pins `quay.io/pypa/manylinux_2_39_riscv64:2025.11.09-2` and `quay.io/pypa/musllinux_1_2_riscv64:2025.11.09-2` under `[riscv64]`.",
+            "url": "https://github.com/pypa/cibuildwheel/blob/v3.3.0/cibuildwheel/resources/pinned_docker_images.cfg"
+          },
+          {
+            "finding": "`pypa/cibuildwheel@v3.3.0` defines `cp38` through `cp314t` identifiers for `manylinux_riscv64`, covering every entry in `python-lz4`'s `cibw_build` matrix.",
+            "url": "https://github.com/pypa/cibuildwheel/blob/v3.3.0/cibuildwheel/resources/build-platforms.toml"
+          },
+          {
+            "finding": "Workflow runs on upstream PRs from first-time contributors require maintainer approval (`action_required`), while `build_dist.yml` has no `github.repository` fork guard so PRs on a fork run all build and test jobs.",
+            "url": "https://github.com/python-lz4/python-lz4/actions/runs/28806572598"
+          }
+        ],
+        "status": "searched"
+      },
+      "documentation": {
+        "coverage": {
+          "complete": true,
+          "scope": "Read README.rst, docs/install.rst, docs/intro.rst, docs/contributors.rst, and the published Read the Docs stable documentation."
+        },
+        "findings": "Project documentation is minimal and focused on API usage and installation. `docs/install.rst` states that pre-built wheels are published on PyPI for Linux, OSX, and Windows without enumerating CPU architectures, and recommends running tests via `tox`. No `CONTRIBUTING`, `SECURITY`, `CODEOWNERS`, or platform-support policy document exists in the repository.",
+        "highlights": [
+          "`docs/install.rst` describes PyPI wheels generically for Linux, macOS, and Windows without listing CPU architectures, so no doc edit is needed.",
+          "`docs/install.rst` recommends `tox` for running the test suite and notes that bundled `lz4libs` is used when system `liblz4` is absent or disabled.",
+          "No `CONTRIBUTING`, `CODEOWNERS`, or platform-tiering policy document exists in the repository."
+        ],
+        "queries": [
+          "read fork/README.rst",
+          "read fork/docs/install.rst",
+          "read fork/docs/intro.rst",
+          "read fork/docs/contributors.rst",
+          "mcp__pi_web_access__fetch_content https://python-lz4.readthedocs.io/en/stable/"
+        ],
+        "sources": [
+          {
+            "finding": "Links to GitHub Actions build badge, Read the Docs (`http://python-lz4.readthedocs.io/en/stable/`), and GitHub Issues as the project homepage and issue tracker.",
+            "url": "https://github.com/python-lz4/python-lz4/blob/029f36597b8d182484f3c38c6be6a71ad07ddc96/README.rst"
+          },
+          {
+            "finding": "Describes PyPI wheel installation generically for Linux, OSX, and Windows without listing specific CPU architectures, and documents `tox` as the preferred way to run the test suite.",
+            "url": "https://github.com/python-lz4/python-lz4/blob/029f36597b8d182484f3c38c6be6a71ad07ddc96/docs/install.rst"
+          },
+          {
+            "finding": "Lists historical contributors led by Jonathan Underwood; no governance, CLA, or platform-tiering policy is documented.",
+            "url": "https://github.com/python-lz4/python-lz4/blob/029f36597b8d182484f3c38c6be6a71ad07ddc96/docs/contributors.rst"
+          }
+        ],
+        "status": "searched"
+      },
+      "ecosystem_report": {
+        "coverage": {
+          "complete": true,
+          "scope": "Listed all 584 entries in `riseproject-dev/sw-ecosystem/project-reports/`, searched `projects.yml` for `lz4` and `python-lz4`, and inspected `project-reports/lz4.md`."
+        },
+        "findings": "No `sw-ecosystem` project report exists for `python-lz4/python-lz4`. The similarly named `project-reports/lz4.md` (commit `90e388aba506ee6958b94a6f94803888f08373de`) evaluates the distinct C library `lz4/lz4`.",
+        "justification": "Verified by listing all 584 files in `riseproject-dev/sw-ecosystem/project-reports/` and searching `projects.yml`: `python-lz4/python-lz4` has no matching report, and `project-reports/lz4.md` covers only `lz4/lz4`.",
+        "queries": [
+          "github-authenticated get_file_contents owner:riseproject-dev repo:sw-ecosystem path:project-reports",
+          "github-authenticated get_file_contents owner:riseproject-dev repo:sw-ecosystem path:projects.yml",
+          "github-authenticated get_file_contents owner:riseproject-dev repo:sw-ecosystem path:project-reports/lz4.md"
+        ],
+        "sources": [
+          {
+            "finding": "Lists `LZ4` (`https://github.com/lz4/lz4`), `lz4-java`, and `lz4_flex`, with no entry for `python-lz4/python-lz4`.",
+            "url": "https://github.com/riseproject-dev/sw-ecosystem/blob/main/projects.yml"
+          },
+          {
+            "finding": "Covers the upstream C library `lz4/lz4` (not `python-lz4/python-lz4`), though Section 1 notes in passing that `riseproject-dev/python-wheels` packages `python-lz4` 4.4.5 for `riscv64`.",
+            "url": "https://github.com/riseproject-dev/sw-ecosystem/blob/90e388aba506ee6958b94a6f94803888f08373de/project-reports/lz4.md"
+          }
+        ],
+        "status": "not_applicable"
+      },
+      "mailing_lists": {
+        "coverage": {
+          "complete": true,
+          "scope": "Checked README.rst, docs/, PyPI metadata, and web search for any python-lz4 mailing list, Google Group, or Discourse forum."
+        },
+        "findings": "No mailing list, Google Group, or Discourse forum exists for `python-lz4`; all support and development discussion happens on GitHub.",
+        "justification": "Authoritative project sources (`README.rst`, `docs/`, PyPI metadata) and web search confirm that `python-lz4` has no mailing list or external forum and uses GitHub Issues exclusively.",
+        "queries": [
+          "mcp__pi_web_access__web_search \"python-lz4\" mailing list OR google group OR discourse OR blog",
+          "read fork/README.rst"
+        ],
+        "sources": [
+          {
+            "finding": "Directs users exclusively to the GitHub issue tracker (`https://github.com/python-lz4/python-lz4/issues`) with no mailing list or forum.",
+            "url": "https://github.com/python-lz4/python-lz4/blob/029f36597b8d182484f3c38c6be6a71ad07ddc96/README.rst"
+          }
+        ],
+        "status": "not_applicable"
+      },
+      "maintainer_reviews": {
+        "coverage": {
+          "complete": true,
+          "scope": "Read all PR reviews, review threads, and comments across the 7 most recent merged CI and packaging PRs (`#300`, `#301`, `#309`, `#311`, `#320`, `#323`, `#324`) plus `#299`."
+        },
+        "findings": "Jonathan Underwood (`@jonathanunderwood`) is the sole active maintainer with merge and PyPI release authority; Christian Clauss (`@cclauss`) is an active contributor and reviewer on CI/packaging PRs.\n\nIn workflow reviews (`#300`, `#301`, `#309`, `#311`, `#320`), `@jonathanunderwood` checks that:\n- `PYLZ4_USE_SYSTEM_LZ4=False` is preserved on all wheel builds so wheels bundle LZ4 rather than linking a container's system library.\n- Non-obvious workflow constructs are explained with brief comments or clear PR descriptions.\n- CI passes cleanly across all matrix jobs before merge.",
+        "highlights": [
+          "Jonathan Underwood (`@jonathanunderwood`) is the sole active maintainer and PyPI release owner; `@cclauss` also reviews CI PRs.",
+          "Reviews on `#301` require keeping `PYLZ4_USE_SYSTEM_LZ4=False` on all wheel builds and documenting any non-obvious workflow logic.",
+          "Maintainer response times can span weeks to months, so the PR should be self-contained with passing fork CI evidence."
+        ],
+        "queries": [
+          "github-authenticated pull_request_read get_reviews & get_review_comments on #300, #301, #309, #311, #320, #323, #324",
+          "github-authenticated issue_read get_comments on #299"
+        ],
+        "sources": [
+          {
+            "finding": "`@jonathanunderwood` approved and merged `#300` adding `ubuntu-24.04-arm` and Windows `ARM64` wheel builds.",
+            "url": "https://github.com/python-lz4/python-lz4/pull/300#pullrequestreview-2734140614"
+          },
+          {
+            "finding": "`@jonathanunderwood` scrutinized `CIBW_ENVIRONMENT` changes in `build_dist.yml`, asking for comments when non-obvious workflow patterns are used and emphasizing that `PYLZ4_USE_SYSTEM_LZ4=False` must remain enforced for wheel builds.",
+            "url": "https://github.com/python-lz4/python-lz4/pull/301#discussion_r2034916473"
+          },
+          {
+            "finding": "`@cclauss` reviewed and approved `#320` pending green CI, praising detailed explanations; `@jonathanunderwood` subsequently approved and merged it.",
+            "url": "https://github.com/python-lz4/python-lz4/pull/320#pullrequestreview-3412959964"
+          },
+          {
+            "finding": "`@jonathanunderwood` explained he disabled `aarch64` only because of QEMU compiler ICEs and welcomed native runner contributions.",
+            "url": "https://github.com/python-lz4/python-lz4/issues/299#issuecomment-2665141582"
+          }
+        ],
+        "status": "searched"
+      },
+      "release_repositories": {
+        "coverage": {
+          "complete": true,
+          "scope": "Audited PyPI latest release `lz4==4.4.5` (all 56 wheels and sdist), GitHub Releases, the RISE wheel index for `lz4` and `psutil`, Ubuntu Resolute `python3-lz4`, and every direct/transitive build and test dependency on public PyPI."
+        },
+        "findings": "Official releases are published to PyPI (`lz4`) directly from `.github/workflows/build_dist.yml`'s `upload_pypi` job on tag creation; there is no separate release repository.\n\nDependency audit for `linux/riscv64`:\n- Build dependencies (`setuptools==84.2.1`, `wheel==0.48.0`, `setuptools-scm==10.3.4`, `pkgconfig==1.6.0`): all pure-Python (`py3-none-any`) wheels on public PyPI.\n- Test dependencies (`tox==4.69.1`, `pytest==9.2.0`, `pytest-cov==7.1.0`, `pytest-run-parallel==0.10.0`): all pure-Python wheels on public PyPI; `coverage==7.18.0` publishes native `manylinux_2_31_riscv64.manylinux_2_39_riscv64` wheels on public PyPI.\n- `psutil==7.2.2` has no `riscv64` wheel on public PyPI (sdist only), but compiles cleanly from sdist inside `linux/riscv64` (verified in Docker) and also has prebuilt `riscv64` wheels on `https://pypi.riseproject.dev/simple/psutil/`. If prebuilt `psutil` wheels are desired during development or if sdist compilation proves slow under QEMU, `PIP_EXTRA_INDEX_URL=https://pypi.riseproject.dev/simple` and `PIP_PREFER_BINARY=true` would need to be passed via `CIBW_ENVIRONMENT` / `CIBW_ENVIRONMENT_LINUX`, though upstream should prefer pure public PyPI since `psutil` builds cleanly from sdist.",
+        "queries": [
+          "python3 urllib fetch https://pypi.org/pypi/lz4/json",
+          "python3 urllib fetch https://pypi.org/pypi/{setuptools,wheel,setuptools-scm,pkgconfig,tox,pytest,psutil,pytest-cov,coverage,pytest-run-parallel}/json",
+          "mcp__pi_web_access__fetch_content https://pypi.riseproject.dev/simple/lz4/",
+          "mcp__pi_web_access__fetch_content https://pypi.riseproject.dev/simple/psutil/",
+          "github-authenticated list_releases owner:python-lz4 repo:python-lz4 perPage:10"
+        ],
+        "sources": [
+          {
+            "finding": "Latest release `4.4.5` (2025-11-03) publishes 56 wheels (`x86_64`, `i686`, `aarch64` manylinux; macOS `x86_64`/`arm64`; Windows `amd64`/`win32`/`arm64`) plus sdist; zero `riscv64` wheels.",
+            "url": "https://pypi.org/project/lz4/"
+          },
+          {
+            "finding": "RISE index publishes 3 `lz4 4.4.5` `manylinux_2_31_riscv64.manylinux_2_39_riscv64` wheels (`cp312`, `cp313`, `cp314`).",
+            "url": "https://pypi.riseproject.dev/simple/lz4/"
+          },
+          {
+            "finding": "RISE index publishes `psutil-7.2.2-cp311-abi3-manylinux_2_34_riscv64.manylinux_2_39_riscv64.whl`, `psutil-7.2.2-cp314-cp314t-manylinux_2_34_riscv64.manylinux_2_39_riscv64.whl`, and `psutil-7.1.0-cp36-abi3-manylinux_2_31_riscv64.manylinux_2_39_riscv64.whl`, whereas public PyPI `psutil==7.2.2` is sdist-only on `riscv64`.",
+            "url": "https://pypi.riseproject.dev/simple/psutil/"
+          },
+          {
+            "finding": "Public PyPI `coverage==7.18.0` publishes 14 `riscv64` wheels (`manylinux_2_31_riscv64.manylinux_2_39_riscv64` and `musllinux_1_2_riscv64` for `cp311`–`cp314t`) plus pure-Python fallback.",
+            "url": "https://pypi.org/project/coverage/"
+          }
+        ],
+        "status": "searched"
+      },
+      "tracking_issue": {
+        "coverage": {
+          "complete": true,
+          "scope": "Read the full immutable issue description and verified all comments (0 comments) on riseproject-dev/porting-agent#13, plus inspected the linked downstream recipe and patches in riseproject-dev/python-wheels."
+        },
+        "findings": "Tracking issue `riseproject-dev/porting-agent#13` identifies `python-lz4/python-lz4` (`lz4`) as a level-0 upstreaming candidate whose build and test dependencies are available on public PyPI without requiring `pypi.riseproject.dev`. The issue has zero comments and no prior task history or steering entries.\n\nThe linked downstream recipe in `riseproject-dev/python-wheels` builds `v4.4.5` on `manylinux_riscv64` using `cibuildwheel` with `PYLZ4_USE_SYSTEM_LZ4=False` and requires no riscv64 source patches (only license-metadata patches, one of which is already merged upstream in `#324`).",
+        "queries": [
+          "github-authenticated issue_read get riseproject-dev/porting-agent#13",
+          "github-authenticated issue_read get_comments riseproject-dev/porting-agent#13"
+        ],
+        "sources": [
+          {
+            "finding": "Requests upstream riscv64 wheel support for `python-lz4/python-lz4` (`lz4`); notes it is a level-0 candidate unblocking 5 downstream python-wheels ports, with no issue comments.",
+            "url": "https://github.com/riseproject-dev/porting-agent/issues/13"
+          },
+          {
+            "finding": "Downstream RISE cibuildwheel recipe builds `lz4` `v4.4.5` for `manylinux_riscv64` with `PYLZ4_USE_SYSTEM_LZ4=False` and runs `tox` (using `PYTEST_ADDOPTS=--parallel-threads=1` on free-threaded builds).",
+            "url": "https://github.com/riseproject-dev/python-wheels/blob/main/.github/workflows/build-lz4.yml"
+          },
+          {
+            "finding": "Downstream carries only 2 license-metadata patches (`0001-Package-licenses-of-vendored-lz4-and-xxHash-sources.patch` and `0002-Switch-to-SPDX-license-expression.patch`, the latter merged upstream in `#324`), confirming no riscv64 code patches were needed.",
+            "url": "https://github.com/riseproject-dev/python-wheels/tree/main/patches/lz4/4.4.5"
+          }
+        ],
+        "status": "searched"
+      },
+      "upstream_issues": {
+        "coverage": {
+          "complete": true,
+          "scope": "Searched all open and closed upstream issues (163 total) across RISC-V and non-x86 architecture terms, and read `#299` with all comments in full."
+        },
+        "findings": "No upstream issue in `python-lz4/python-lz4` mentions `riscv`, `riscv64`, or `rv64` (0 matches across all states).\n\nArchitecture precedent comes from Linux `aarch64` (`#207`, `#216`, `#235`, `#254`, `#299`) and `musllinux` (`#272`). On `#299`, maintainer `@jonathanunderwood` explained that `aarch64` wheels were temporarily disabled in 4.4.3 solely because QEMU emulation hit internal compiler errors (ICE) during `aarch64` builds, and welcomed moving to native `ubuntu-24.04-arm` runners when contributed in `#300`. There is no stated objection to additional Linux wheel architectures.",
+        "queries": [
+          "github-authenticated search_issues owner:python-lz4 repo:python-lz4 query:\"riscv riscv64 rv64\"",
+          "github-authenticated search_issues owner:python-lz4 repo:python-lz4 query:\"aarch64 arm64 ppc64le s390x wheel architecture\"",
+          "github-authenticated search_issues owner:python-lz4 repo:python-lz4 query:\"ppc64le s390x loongarch musllinux\"",
+          "github-authenticated list_issues owner:python-lz4 repo:python-lz4 orderBy:UPDATED_AT direction:DESC perPage:30"
+        ],
+        "sources": [
+          {
+            "finding": "Open issue reporting missing `aarch64` manylinux wheels in 4.4.3; `@jonathanunderwood` explained QEMU caused compiler ICEs on `aarch64` and suggested native GitHub Actions arm64 runners, later fixed in `#300` for 4.4.4.",
+            "url": "https://github.com/python-lz4/python-lz4/issues/299"
+          },
+          {
+            "finding": "Closed issue requesting Linux `aarch64` wheels, showing historical precedent for adding Linux wheel architectures.",
+            "url": "https://github.com/python-lz4/python-lz4/issues/207"
+          },
+          {
+            "finding": "Closed issue requesting `musllinux` wheels, currently skipped via `CIBW_SKIP: cp*-musllinux*` due to a musl thread stack overflow being addressed separately in open PR `#355`.",
+            "url": "https://github.com/python-lz4/python-lz4/issues/272"
+          }
+        ],
+        "status": "searched"
+      },
+      "upstream_pull_requests": {
+        "coverage": {
+          "complete": true,
+          "scope": "Searched all open, closed, and merged upstream pull requests for RISC-V, other architectures, and cibuildwheel changes; read `#298`, `#300`, `#301`, `#307`, `#309`, `#311`, `#320`, `#323`, `#324`, `#337`, `#338`, `#346`, and `#355`."
+        },
+        "findings": "No open, merged, or closed pull request in `python-lz4/python-lz4` mentions `riscv`, `riscv64`, `rv64`, `ppc64le`, `s390x`, or `loongarch`.\n\nRecent CI pull requests establish clear precedent for expanding wheel targets in `.github/workflows/build_dist.yml` (`#300` for Linux `aarch64` and Windows `ARM64`, `#301` for `cp313t`, `#309` for `cp314`, `#320` for `cp314t`). Maintainer `@jonathanunderwood` merges focused, green CI PRs cleanly, though review turnaround can take weeks to months (e.g. `#320` opened Nov 2025, merged Apr 2026). Open PR `#338` and closed PR `#337` flag a potential `tox`/`virtualenv` (`python-discovery`) version-pin interaction inside `cibuildwheel` that the worker should watch for during fork CI runs.",
+        "queries": [
+          "github-authenticated search_pull_requests owner:python-lz4 repo:python-lz4 query:\"riscv\"",
+          "github-authenticated search_pull_requests owner:python-lz4 repo:python-lz4 query:\"ppc64le OR s390x OR loongarch OR rv64\"",
+          "github-authenticated search_pull_requests owner:python-lz4 repo:python-lz4 query:\"aarch64 OR arm64 OR cibuildwheel\"",
+          "github-authenticated list_pull_requests owner:python-lz4 repo:python-lz4 state:all sort:updated direction:desc perPage:30"
+        ],
+        "sources": [
+          {
+            "finding": "Merged PR by `@K0lb3` approved by `@jonathanunderwood` adding `wheels_linux_arm` on `ubuntu-24.04-arm` and Windows `ARM64` to `.github/workflows/build_dist.yml`.",
+            "url": "https://github.com/python-lz4/python-lz4/pull/300"
+          },
+          {
+            "finding": "Merged PR by `@andfoy` enabling CPython free-threaded wheel builds (`cp313t`), reviewed in detail by `@jonathanunderwood` who asked for clear explanations of `CIBW_ENVIRONMENT` and `PYLZ4_USE_SYSTEM_LZ4=False`.",
+            "url": "https://github.com/python-lz4/python-lz4/pull/301"
+          },
+          {
+            "finding": "Merged PR by `@ngoldbaum` enabling `cp314t` wheel builds and fixing `pytest-cov` memory-usage test interactions, approved by `@cclauss` and `@jonathanunderwood`.",
+            "url": "https://github.com/python-lz4/python-lz4/pull/320"
+          },
+          {
+            "finding": "Closed Dependabot PR showing a transient CI failure in April 2026 caused by `cibuildwheel` pinning `python-discovery==1.2.0` while `tox` 4.52.1 required `>=1.2.2`.",
+            "url": "https://github.com/python-lz4/python-lz4/pull/337"
+          },
+          {
+            "finding": "Open PR by `@cclauss` working around the `#337` `virtualenv`/`python-discovery` CI failure without upgrading `pypa/cibuildwheel`.",
+            "url": "https://github.com/python-lz4/python-lz4/pull/338"
+          },
+          {
+            "finding": "Open PR fixing a musl 128 KB thread stack overflow in `lz4/block/_block.c` and enabling `musllinux` wheels.",
+            "url": "https://github.com/python-lz4/python-lz4/pull/355"
+          }
+        ],
+        "status": "searched"
+      },
+      "website": {
+        "coverage": {
+          "complete": true,
+          "scope": "Checked the official documentation site linked from README.rst and PyPI metadata (`python-lz4.readthedocs.io`) and verified no separate standalone project website exists."
+        },
+        "findings": "`README.rst` and PyPI metadata list the GitHub repository (`https://github.com/python-lz4/python-lz4`) as the homepage and `https://python-lz4.readthedocs.io/en/stable/` as the documentation site. The Read the Docs site mirrors `docs/` and mentions no architecture policy or RISC-V notes.",
+        "queries": [
+          "mcp__pi_web_access__fetch_content https://python-lz4.readthedocs.io/en/stable/",
+          "mcp__pi_web_access__web_search \"python-lz4\" riscv64 OR risc-v"
+        ],
+        "sources": [
+          {
+            "finding": "Official Read the Docs site renders `docs/` (currently stuck at 4.3.2 on `stable`, matching open PR `#361`) and contains no RISC-V or platform-tiering statements.",
+            "url": "https://python-lz4.readthedocs.io/en/stable/"
+          }
+        ],
+        "status": "searched"
+      }
+    },
+    "schema_version": 4,
+    "summary": "`python-lz4/python-lz4` provides CPython C-extension bindings (`lz4._version`, `lz4.block._block`, `lz4.frame._frame`, and optional `lz4.stream._stream`) for the LZ4 compression library, distributed on PyPI as `lz4`. Its latest release `v4.4.5` publishes 56 binary wheels on PyPI covering `x86_64`, `i686`, and `aarch64` on Linux (`manylinux`), macOS (`x86_64` and `arm64`), and Windows (`amd64`, `win32`, `arm64`), with zero `riscv64` wheels.\n\nNo upstream issue or pull request has previously requested or attempted `riscv64` support. The C sources in `lz4/` and the bundled LZ4 1.9.4 sources in `lz4libs/` contain no architecture-specific assembly or missing RISC-V preprocessor guards; building `lz4` with `PYLZ4_USE_SYSTEM_LZ4=False` inside the `linux/riscv64` Ubuntu 24.04 Docker reproduction image succeeded cleanly and produced `lz4-0.1.dev492+g029f36597-cp312-cp312-linux_riscv64.whl`.\n\nUpstream `.github/workflows/build_dist.yml` already runs `pypa/cibuildwheel@v3.3.0` on `ubuntu-latest` with `docker/setup-qemu-action@v3` (`platforms: all`), and `cibuildwheel` `v3.3.0` natively includes `quay.io/pypa/manylinux_2_39_riscv64` for every CPython target in the project's matrix (`cp39` through `cp314t`). Adding `riscv64` to `CIBW_ARCHS_LINUX` in the `wheels` job enables official `riscv64` wheel builds, tests, and automatic PyPI publication via the existing `upload_pypi` job.",
+    "tracking_issue_description_digest": "4c5a8d5b00596ea7f42c37cf0191c5aecc97f910fdbac79a33015ef79c617dc9"
+  },
+  "digests": {
+    "artifact": "sha256:978ace3eb9dda7e0b8b06e76723427abf129d08c45085cb7243d9ec87ca8628e"
+  },
+  "evidence_id": "plan-python-lz4--python-lz4--13-r0",
+  "kind": "plan",
+  "limitations": [],
+  "policy_version": "2026-11-18.1-proposed",
+  "schema_version": 1,
+  "summary": "Planned `develop` (`configuration_integration`) for `python-lz4/python-lz4` (`lz4`) scoped to `.github/workflows/build_dist.yml`. PyPI `lz4` 4.4.5 publishes 56 wheels and 0 `riscv64` wheels; no upstream RISC-V issues or PRs exist. Verified in the `linux/riscv64` Docker reproduction image that `lz4` (bundled LZ4 1.9.4) and `psutil` compile cleanly on `riscv64`. Upstream `.github/workflows/build_dist.yml` already installs `docker/setup-qemu-action@v3` (`platforms: all`) and `pypa/cibuildwheel@v3.3.0`, which natively supports `manylinux_2_39_riscv64` across `cp39`–`cp314t`; adding `riscv64` to `CIBW_ARCHS_LINUX` in the `wheels` job automatically enables `riscv64` wheel builds, tests, and PyPI publication via `upload_pypi`."
+}
