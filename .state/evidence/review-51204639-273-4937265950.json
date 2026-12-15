@@ -1,0 +1,39 @@
+{
+  "collected_at": "2026-12-15T21:42:51.159724+00:00",
+  "contribution_id": "sagemath--cysignals/10",
+  "data": {
+    "comment_ids": [
+      4937265950
+    ],
+    "comments": [
+      {
+        "body": "> And I guess we'd need to install [the GitHub app](https://github.com/apps/rise-risc-v-runners) for our organization?\n\nYes. The alternative is we use QEMU, whichever you are most confortable with. These runners don't need any credentials on the organization other than \"self-runners: read/write\" to add/remove self-runners on the organization. Happy to answer questions on them, I've been maintaining them.\n\n> This change should only be applied when matrix.os == ubuntu-24.04-riscv', otherwise this could hide performance bugs.\n\nWill do.",
+        "commit_id": "43cabfcc2f51b8853170c07869c76bb356cc82d2",
+        "id": 4937265950,
+        "intent": "repair",
+        "line": 55,
+        "path": ".github/workflows/ci.yml",
+        "review_id": 6360734953,
+        "reviewer": "luhenry",
+        "url": "https://github.com/sagemath/cysignals/pull/273#discussion_r4937265950"
+      }
+    ],
+    "conversation_comment_ids": [],
+    "conversation_comments": [],
+    "inquiry_comment_ids": [],
+    "inquiry_comments": [],
+    "inquiry_conversation_comment_ids": [],
+    "inquiry_conversation_comments": [],
+    "review_ids": [],
+    "reviews": []
+  },
+  "digests": {
+    "head": "43cabfcc2f51b8853170c07869c76bb356cc82d2"
+  },
+  "evidence_id": "review-51204639-273-4937265950",
+  "kind": "human_relay",
+  "limitations": [],
+  "policy_version": "2026-11-18.1-proposed",
+  "schema_version": 1,
+  "summary": "> And I guess we'd need to install [the GitHub app](https://github.com/apps/rise-risc-v-runners) for our organization?\n\nYes. The alternative is we use QEMU, whichever you are most confortable with. These runners don't need any credentials on the organization other than \"self-runners: read/write\" to add/remove self-runners on the organization. Happy to answer questions on them, I've been maintaining them.\n\n> This change should only be applied when matrix.os == ubuntu-24.04-riscv', otherwise this could hide performance bugs.\n\nWill do."
+}

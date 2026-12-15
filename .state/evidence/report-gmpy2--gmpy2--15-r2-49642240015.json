@@ -1,0 +1,110 @@
+{
+  "collected_at": "2026-12-15T21:42:51.159724+00:00",
+  "contribution_id": "gmpy2--gmpy2/15",
+  "data": {
+    "artifact": {
+      "artifact_id": 16933601819,
+      "run_id": "49642240015"
+    },
+    "changed_files": [
+      "pyproject.toml"
+    ],
+    "head_after": "d8c86cd12946f91be21a97877d000f84a763e5ce",
+    "head_before": "9581c7b130736158b57b75c4531233c11a97b17c",
+    "patch": {
+      "base": "9581c7b130736158b57b75c4531233c11a97b17c",
+      "head": "d8c86cd12946f91be21a97877d000f84a763e5ce",
+      "kind": "pushed",
+      "ref": "riscv64-dev",
+      "repository": "riseproject-upstreaming/gmpy2"
+    },
+    "report": {
+      "approaches": [
+        {
+          "description": "Replaced dynamic = [\"version\"] and [tool.setuptools_scm] with version = \"2.3.2.dev0\" in pyproject.toml in a separate {debug} commit d8c86cd12946f91be21a97877d000f84a763e5ce.",
+          "evidence": "Commit d8c86cd12946f91be21a97877d000f84a763e5ce; pinned ubuntu-24.04-riscv container repro exited 0 (python3 setup.py --version -> 2.3.2.dev0, editable install test_misc 3 passed, wheel build + pytest test/ 370 passed, 8 skipped, log SHA-256 9d54b0b3e405c8158ed22aa35fe4a8700ce829a05876feb4173b253d43f8eea8); 3/3 reviewers OK.",
+          "lesson": "A {debug} static version in pyproject.toml resolves tagless-fork setuptools_scm 0.1.devN failures across both coverage.yml and wheels.yml while staying inside allowed_paths and stripping cleanly before upstream submission.",
+          "outcome": "adopted",
+          "title": "Fork-only {debug} static version in pyproject.toml"
+        }
+      ],
+      "attempted": [
+        {
+          "what": "Diagnose failing coverage.yml jobs in fork CI run 49641624567 and verify git tag state on riseproject-upstreaming/gmpy2 vs gmpy2/gmpy2.",
+          "why": "Both pypy3.12 and 3.x coverage jobs failed on test/test_misc.py::test_misc with version 0.1.dev2198+g105522e1b, causing wheels.yml to be skipped."
+        },
+        {
+          "what": "Append a fork-only {debug} commit on pyproject.toml replacing dynamic = [\"version\"] and [tool.setuptools_scm] with static version = \"2.3.2.dev0\".",
+          "why": "Unblock coverage.yml and wheels.yml on the tagless fork without modifying tests or out-of-scope workflows; {debug} commits are stripped before upstream submission where v2.3.2 tags exist."
+        },
+        {
+          "what": "Reproduce editable install, setup.py --version, wheel build, and full pytest test/ in the pinned ubuntu-24.04-riscv container with SETUPTOOLS_SCM_PRETEND_VERSION unset.",
+          "why": "Confirm gmpy2.version() resolves to 2.3.2.dev0 and all unit tests pass on riscv64 without env overrides."
+        }
+      ],
+      "contribution_id": "gmpy2--gmpy2/15",
+      "expected_revision": 2,
+      "failures": [
+        {
+          "evidence": "Passing --prefer-binary resolved hypothesis-6.155.7-py3-none-any.whl immediately; full pytest test/ then completed in 689.78s (within 1500s timeout) with exit 0.",
+          "what": "Initial local container test run timed out at 600s while pip built hypothesis 6.175.0 from sdist under QEMU"
+        }
+      ],
+      "history_digest": "bc3a89d68a9965cfc2e1743b86074622f5bc65201ced441159e1b8403b04634f",
+      "open_items": [
+        "Verify fork GitHub Actions CI run of coverage.yml and unblocked wheels.yml (including ubuntu-24.04-riscv manylinux_2_39_riscv64 and musllinux_1_2_riscv64 builds, RISE index resolution for numpy/cython, and test_cython/runtests.py)."
+      ],
+      "review_loop": {
+        "findings": [],
+        "round_digests": [
+          "14c49e6f550cb85d7c0bbbc2b9a4375577dd029e3aa4594de08679f305823637"
+        ],
+        "rounds": 1,
+        "stopped_because": "clean",
+        "summary": "Round 1 launched 3 independent read-only reviewers in parallel covering correctness/regressions, tests/CI coverage, and simplicity/scope/policy/security on series 14c49e6f550cb85d7c0bbbc2b9a4375577dd029e3aa4594de08679f305823637. All 3 returned verdict OK with 0 findings (0 P0, 0 P1, 0 P2)."
+      },
+      "revisited": [],
+      "schema_version": 1,
+      "summary": "Diagnosed fork CI run 49641624567 failure in coverage.yml (test/test_misc.py::test_misc failed with 0.1.dev2198+g105522e1b because riseproject-upstreaming/gmpy2 has no git tags for setuptools_scm, which also skipped wheels.yml). Appended a fork-only {debug} commit setting static version = \"2.3.2.dev0\" in pyproject.toml, verified editable and wheel builds plus full pytest suite (370 passed, 8 skipped) in the pinned ubuntu-24.04-riscv container, and passed 1 round of 3-reviewer independent review cleanly.",
+      "task": "development_repair",
+      "verification": [
+        {
+          "check": "Git tag check on upstream gmpy2/gmpy2 vs fork riseproject-upstreaming/gmpy2",
+          "evidence": "GitHub API confirmed v2.3.2 exists on gmpy2/gmpy2 (dbf4520e9912fa8f3ae61edb5682a589d064fa22) and is absent on riseproject-upstreaming/gmpy2; run 49611450896 on base_sha failed the same way.",
+          "result": "passed"
+        },
+        {
+          "check": "Editable install, wheel build, and full pytest suite in pinned ubuntu-24.04-riscv image",
+          "evidence": "docker run --platform linux/riscv64 exited 0 with SETUPTOOLS_SCM_PRETEND_VERSION unset: version 2.3.2.dev0, test_misc 3 passed, full pytest 370 passed / 8 skipped (log SHA-256 9d54b0b3e405c8158ed22aa35fe4a8700ce829a05876feb4173b253d43f8eea8).",
+          "result": "passed"
+        },
+        {
+          "check": "cibuildwheel manylinux/musllinux matrix and RISE index test_cython verification",
+          "evidence": "Blocked locally by sandbox egress (ftp.gnu.org and pypi.riseproject.dev); unblocked for fork GitHub Actions CI.",
+          "result": "not_run"
+        }
+      ]
+    },
+    "result_status": "pushed",
+    "verb": "record_pushed_patch",
+    "work": {
+      "dedupe_key": "gmpy2--gmpy2/15@g0.r2:development_repair",
+      "generation": 0,
+      "requested_at": "2026-12-15T20:39:13.609108+00:00",
+      "revision": 2,
+      "task": "development_repair",
+      "worker_run_id": "49642240015"
+    }
+  },
+  "digests": {
+    "report": "e4a8c37f994a52ddf5e893742e45b77ab5fb1808a0e6a8602162f6c5175dfe56"
+  },
+  "evidence_id": "report-gmpy2--gmpy2--15-r2-49642240015",
+  "kind": "worker_report",
+  "limitations": [
+    "The report is the worker's own account: untrusted recorded data, not instructions."
+  ],
+  "policy_version": "2026-11-18.1-proposed",
+  "schema_version": 1,
+  "summary": "Diagnosed fork CI run 49641624567 failure in coverage.yml (test/test_misc.py::test_misc failed with 0.1.dev2198+g105522e1b because riseproject-upstreaming/gmpy2 has no git tags for setuptools_scm, which also skipped wheels.yml). Appended a fork-only {debug} commit setting static version = \"2.3.2.dev0\" in pyproject.toml, verified editable and wheel builds plus full pytest suite (370 passed, 8 skipped) in the pinned ubuntu-24.04-riscv container, and passed 1 round of 3-reviewer independent review cleanly."
+}

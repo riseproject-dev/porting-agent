@@ -1,0 +1,30 @@
+{
+  "at": "2026-12-15T21:42:51.159724+00:00",
+  "cause": {
+    "id": "review-51204639-273-4937265950",
+    "type": "observation"
+  },
+  "contribution_id": "sagemath--cysignals/10",
+  "details": {
+    "evidence_id": "review-51204639-273-4937265950",
+    "from_state": "upstream_review.waiting_ci",
+    "to_state": "upstream_review.fix_needed",
+    "verb": "record_actionable_review"
+  },
+  "from": {
+    "activity": "waiting_ci",
+    "revision": 5
+  },
+  "kind": "record_actionable_review",
+  "revision_bumped": true,
+  "run": {
+    "attempt": 1,
+    "id": 49654437584
+  },
+  "schema_version": 1,
+  "sequence": 28,
+  "to": {
+    "activity": "fix_needed",
+    "revision": 6
+  }
+}

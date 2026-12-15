@@ -1,0 +1,28 @@
+{
+  "at": "2026-12-15T21:42:51.159724+00:00",
+  "cause": {
+    "id": "branch:d8c86cd12946",
+    "type": "observation"
+  },
+  "contribution_id": "gmpy2--gmpy2/15",
+  "details": {
+    "from_state": "development.waiting_ci",
+    "head": "d8c86cd12946f91be21a97877d000f84a763e5ce",
+    "to_state": "development.waiting_ci",
+    "verb": "record_head_change"
+  },
+  "from": {
+    "revision": 2
+  },
+  "kind": "record_head_change",
+  "revision_bumped": true,
+  "run": {
+    "attempt": 1,
+    "id": 49654437584
+  },
+  "schema_version": 1,
+  "sequence": 12,
+  "to": {
+    "revision": 3
+  }
+}
