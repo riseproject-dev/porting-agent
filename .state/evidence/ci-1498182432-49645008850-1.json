@@ -1,0 +1,483 @@
+{
+  "ci": {
+    "artifacts": [],
+    "base_sha": "029f36597b8d182484f3c38c6be6a71ad07ddc96",
+    "event": "pull_request",
+    "expected_wheels": [],
+    "head_sha": "a349d957f0d64b9ba4c8c297770f235f3364bc73",
+    "jobs": [
+      {
+        "conclusion": "failure",
+        "executed": true,
+        "job_id": 152901910669,
+        "name": "Build wheels on ubuntu-24.04-arm CIBW_BUILD=cp312-*",
+        "runner_labels": [
+          "ubuntu-24.04-arm"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "failure",
+        "executed": true,
+        "job_id": 152901911122,
+        "name": "Build wheels on ubuntu-24.04-arm CIBW_BUILD=cp310-*",
+        "runner_labels": [
+          "ubuntu-24.04-arm"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 152901911154,
+        "name": "Build wheels on macos-15-intel CIBW_BUILD=cp311-*",
+        "runner_labels": [
+          "macos-15-intel"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "failure",
+        "executed": true,
+        "job_id": 152901911181,
+        "name": "Build wheels on ubuntu-latest CIBW_BUILD=cp311-*",
+        "runner_labels": [
+          "ubuntu-latest"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "failure",
+        "executed": true,
+        "job_id": 152901911208,
+        "name": "Build wheels on ubuntu-latest CIBW_BUILD=cp313t-*",
+        "runner_labels": [
+          "ubuntu-latest"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "failure",
+        "executed": true,
+        "job_id": 152901911234,
+        "name": "Build wheels on ubuntu-24.04-arm CIBW_BUILD=cp314t-*",
+        "runner_labels": [
+          "ubuntu-24.04-arm"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "failure",
+        "executed": true,
+        "job_id": 152901911307,
+        "name": "Build wheels on ubuntu-latest CIBW_BUILD=cp39-*",
+        "runner_labels": [
+          "ubuntu-latest"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 152901911321,
+        "name": "Build wheels on windows-latest CIBW_BUILD=cp313-*",
+        "runner_labels": [
+          "windows-latest"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "failure",
+        "executed": true,
+        "job_id": 152901911332,
+        "name": "Build wheels on ubuntu-24.04-arm CIBW_BUILD=cp311-*",
+        "runner_labels": [
+          "ubuntu-24.04-arm"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 152901911335,
+        "name": "Build wheels on ubuntu-24.04-arm CIBW_BUILD=cp39-*",
+        "runner_labels": [
+          "ubuntu-24.04-arm"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 152901911337,
+        "name": "Build source distribution",
+        "runner_labels": [
+          "ubuntu-latest"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "failure",
+        "executed": true,
+        "job_id": 152901911341,
+        "name": "Build wheels on ubuntu-24.04-arm CIBW_BUILD=cp313t-*",
+        "runner_labels": [
+          "ubuntu-24.04-arm"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "failure",
+        "executed": true,
+        "job_id": 152901911492,
+        "name": "Build wheels on ubuntu-24.04-arm CIBW_BUILD=cp313-*",
+        "runner_labels": [
+          "ubuntu-24.04-arm"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "failure",
+        "executed": true,
+        "job_id": 152901911494,
+        "name": "Build wheels on ubuntu-24.04-arm CIBW_BUILD=cp314-*",
+        "runner_labels": [
+          "ubuntu-24.04-arm"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "failure",
+        "executed": true,
+        "job_id": 152901911754,
+        "name": "Build wheels on ubuntu-latest CIBW_BUILD=cp314t-*",
+        "runner_labels": [
+          "ubuntu-latest"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 152901911756,
+        "name": "Build wheels on windows-latest CIBW_BUILD=cp39-*",
+        "runner_labels": [
+          "windows-latest"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 152901911761,
+        "name": "Build wheels on windows-latest CIBW_BUILD=cp312-*",
+        "runner_labels": [
+          "windows-latest"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 152901911806,
+        "name": "Build wheels on macos-15-intel CIBW_BUILD=cp310-*",
+        "runner_labels": [
+          "macos-15-intel"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "failure",
+        "executed": true,
+        "job_id": 152901911814,
+        "name": "Build wheels on ubuntu-latest CIBW_BUILD=cp310-*",
+        "runner_labels": [
+          "ubuntu-latest"
+        ],
+        "status": "completed"
+      },
+      {
+        "cancel_cause": "no_runner",
+        "conclusion": "cancelled",
+        "executed": false,
+        "interrupted": true,
+        "job_id": 152901911846,
+        "name": "Build wheels on macos-latest CIBW_BUILD=cp310-*",
+        "runner_labels": [
+          "macos-latest"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 152901911854,
+        "name": "Build wheels on macos-15-intel CIBW_BUILD=cp313-*",
+        "runner_labels": [
+          "macos-15-intel"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 152901911910,
+        "name": "Build wheels on macos-latest CIBW_BUILD=cp314-*",
+        "runner_labels": [
+          "macos-latest"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 152901911918,
+        "name": "Build wheels on macos-15-intel CIBW_BUILD=cp313t-*",
+        "runner_labels": [
+          "macos-15-intel"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "failure",
+        "executed": true,
+        "job_id": 152901911927,
+        "name": "Build wheels on ubuntu-latest CIBW_BUILD=cp314-*",
+        "runner_labels": [
+          "ubuntu-latest"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "failure",
+        "executed": true,
+        "job_id": 152901911930,
+        "name": "Build wheels on ubuntu-latest CIBW_BUILD=cp312-*",
+        "runner_labels": [
+          "ubuntu-latest"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 152901911958,
+        "name": "Build wheels on windows-latest CIBW_BUILD=cp313t-*",
+        "runner_labels": [
+          "windows-latest"
+        ],
+        "status": "completed"
+      },
+      {
+        "cancel_cause": "no_runner",
+        "conclusion": "cancelled",
+        "executed": false,
+        "interrupted": true,
+        "job_id": 152901911966,
+        "name": "Build wheels on macos-latest CIBW_BUILD=cp39-*",
+        "runner_labels": [
+          "macos-latest"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 152901912003,
+        "name": "Build wheels on windows-latest CIBW_BUILD=cp311-*",
+        "runner_labels": [
+          "windows-latest"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 152901912022,
+        "name": "Build wheels on macos-latest CIBW_BUILD=cp311-*",
+        "runner_labels": [
+          "macos-latest"
+        ],
+        "status": "completed"
+      },
+      {
+        "cancel_cause": "no_runner",
+        "conclusion": "cancelled",
+        "executed": false,
+        "interrupted": true,
+        "job_id": 152901912038,
+        "name": "Build wheels on macos-latest CIBW_BUILD=cp312-*",
+        "runner_labels": [
+          "macos-latest"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 152901912092,
+        "name": "Build wheels on windows-latest CIBW_BUILD=cp310-*",
+        "runner_labels": [
+          "windows-latest"
+        ],
+        "status": "completed"
+      },
+      {
+        "cancel_cause": "no_runner",
+        "conclusion": "cancelled",
+        "executed": false,
+        "interrupted": true,
+        "job_id": 152901912133,
+        "name": "Build wheels on macos-latest CIBW_BUILD=cp314t-*",
+        "runner_labels": [
+          "macos-latest"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 152901912135,
+        "name": "Build wheels on windows-latest CIBW_BUILD=cp314t-*",
+        "runner_labels": [
+          "windows-latest"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "failure",
+        "executed": true,
+        "job_id": 152901912137,
+        "name": "Build wheels on ubuntu-latest CIBW_BUILD=cp313-*",
+        "runner_labels": [
+          "ubuntu-latest"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 152901912144,
+        "name": "Build wheels on macos-15-intel CIBW_BUILD=cp39-*",
+        "runner_labels": [
+          "macos-15-intel"
+        ],
+        "status": "completed"
+      },
+      {
+        "cancel_cause": "no_runner",
+        "conclusion": "cancelled",
+        "executed": false,
+        "interrupted": true,
+        "job_id": 152901912166,
+        "name": "Build wheels on macos-latest CIBW_BUILD=cp313t-*",
+        "runner_labels": [
+          "macos-latest"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 152901912173,
+        "name": "Build wheels on macos-15-intel CIBW_BUILD=cp314-*",
+        "runner_labels": [
+          "macos-15-intel"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 152901912180,
+        "name": "Build wheels on macos-15-intel CIBW_BUILD=cp314t-*",
+        "runner_labels": [
+          "macos-15-intel"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 152901912271,
+        "name": "Build wheels on macos-15-intel CIBW_BUILD=cp312-*",
+        "runner_labels": [
+          "macos-15-intel"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 152901912326,
+        "name": "Build wheels on windows-latest CIBW_BUILD=cp314-*",
+        "runner_labels": [
+          "windows-latest"
+        ],
+        "status": "completed"
+      },
+      {
+        "cancel_cause": "no_runner",
+        "conclusion": "cancelled",
+        "executed": false,
+        "interrupted": true,
+        "job_id": 152901912476,
+        "name": "Build wheels on macos-latest CIBW_BUILD=cp313-*",
+        "runner_labels": [
+          "macos-latest"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "skipped",
+        "executed": false,
+        "job_id": 153021223128,
+        "name": "Upload to PyPI",
+        "runner_labels": [
+          "ubuntu-latest"
+        ],
+        "status": "completed"
+      }
+    ],
+    "repository": "riseproject-upstreaming/python-lz4",
+    "repository_id": 1498182432,
+    "run_attempt": 1,
+    "run_id": 49645008850,
+    "test_merge_sha": null,
+    "workflow_id": 455475865,
+    "workflow_path": ".github/workflows/build_dist.yml",
+    "workflow_sha": null
+  },
+  "collected_at": "2026-12-15T23:57:28.934697+00:00",
+  "contribution_id": "python-lz4--python-lz4/13",
+  "debug_present": false,
+  "evidence_id": "ci-1498182432-49645008850-1",
+  "kind": "ci",
+  "limitations": [
+    "see problems",
+    "job 'Build wheels on ubuntu-24.04-arm CIBW_BUILD=cp312-*' failed (failure)",
+    "job 'Build wheels on ubuntu-24.04-arm CIBW_BUILD=cp310-*' failed (failure)",
+    "job 'Build wheels on ubuntu-latest CIBW_BUILD=cp311-*' failed (failure)",
+    "job 'Build wheels on ubuntu-latest CIBW_BUILD=cp313t-*' failed (failure)",
+    "job 'Build wheels on ubuntu-24.04-arm CIBW_BUILD=cp314t-*' failed (failure)",
+    "job 'Build wheels on ubuntu-latest CIBW_BUILD=cp39-*' failed (failure)",
+    "job 'Build wheels on ubuntu-24.04-arm CIBW_BUILD=cp311-*' failed (failure)",
+    "job 'Build wheels on ubuntu-24.04-arm CIBW_BUILD=cp313t-*' failed (failure)",
+    "job 'Build wheels on ubuntu-24.04-arm CIBW_BUILD=cp313-*' failed (failure)",
+    "job 'Build wheels on ubuntu-24.04-arm CIBW_BUILD=cp314-*' failed (failure)",
+    "job 'Build wheels on ubuntu-latest CIBW_BUILD=cp314t-*' failed (failure)",
+    "job 'Build wheels on ubuntu-latest CIBW_BUILD=cp310-*' failed (failure)",
+    "job 'Build wheels on ubuntu-latest CIBW_BUILD=cp314-*' failed (failure)",
+    "job 'Build wheels on ubuntu-latest CIBW_BUILD=cp312-*' failed (failure)",
+    "job 'Build wheels on ubuntu-latest CIBW_BUILD=cp313-*' failed (failure)",
+    "job 'Build wheels on macos-latest CIBW_BUILD=cp310-*' did not execute (cancelled)",
+    "job 'Build wheels on macos-latest CIBW_BUILD=cp39-*' did not execute (cancelled)",
+    "job 'Build wheels on macos-latest CIBW_BUILD=cp312-*' did not execute (cancelled)",
+    "job 'Build wheels on macos-latest CIBW_BUILD=cp314t-*' did not execute (cancelled)",
+    "job 'Build wheels on macos-latest CIBW_BUILD=cp313t-*' did not execute (cancelled)",
+    "job 'Build wheels on macos-latest CIBW_BUILD=cp313-*' did not execute (cancelled)"
+  ],
+  "policy_version": "2026-11-18.1-proposed",
+  "schema_version": 1,
+  "summary": ".github/workflows/build_dist.yml run 49645008850 attempt 1: failed"
+}
