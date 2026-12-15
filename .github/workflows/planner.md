@@ -734,7 +734,12 @@ call: `{"path": "porting-out"}` (the native handler names the artifact
   marker, no numbering, no line break. Write every GitHub handle as a code
   span (`` `@user` ``), never as a bare `@user`, in every text of the plan: a
   bare handle notifies that person, and the planner never pings anyone. The
-  comment also puts any bare handle it finds in a code span.
+  comment also puts any bare handle it finds in a code span. Write every
+  reference to an issue or pull request as a code span too: `` `#N` `` only
+  for one in the upstream repository of this task, and the full
+  `` `owner/repo#N` `` for one anywhere else (a wheels repository, a
+  dependency, a distribution). The comment links each reference to its
+  page and reads a bare `#N` as one of the upstream repository.
 
   `ci` is optional (older plans omit it):
 

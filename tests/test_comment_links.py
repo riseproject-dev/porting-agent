@@ -169,3 +169,31 @@ class TestQuietMentions(unittest.TestCase):
                      "<!-- @x -->", "```\n@inside\n```"):
             self.assertEqual(quiet(text), text)
         self.assertEqual(quiet("```\n@inside\n```\n@after"), "```\n@inside\n```\n`@after`")
+
+
+class TestLinkedReferences(unittest.TestCase):
+    """A GitHub reference stays a code span, so it links, notifies and
+    cross-references nothing on its own, and the code span links to its page
+    so a reader can open it."""
+
+    def test_a_reference_is_a_linked_code_span(self):
+        refs = comment_links.link_references
+        self.assertEqual(
+            refs("Open PR `google/brotli#1636` and issue `#1637`; PR #669, see o/r#3.", "google/brotli"),
+            "Open PR [`google/brotli#1636`](https://github.com/google/brotli/issues/1636) and issue "
+            "[`#1637`](https://github.com/google/brotli/issues/1637); PR "
+            "[`#669`](https://github.com/google/brotli/issues/669), see "
+            "[`o/r#3`](https://github.com/o/r/issues/3).")
+        self.assertEqual(refs("by `@eustas` at `o/r@0123abc`"),
+                         "by [`@eustas`](https://github.com/eustas) at "
+                         "[`o/r@0123abc`](https://github.com/o/r/commit/0123abc)")
+
+    def test_what_is_not_a_reference_is_left_alone(self):
+        refs = comment_links.link_references
+        for text in ("`actions/checkout@3d3c42e5aac5 (v7.0.1)`", "`actions/checkout@v4`", "`@types/node`",
+                     "[`o/r#1`](https://github.com/o/r/pull/1)", "[o/r#1](https://github.com/o/r/pull/1)",
+                     "<!-- upstreaming-ledger:o--r/8:20 -->", "## Heading", "&#64;x", "``@x``",
+                     "https://github.com/o/r/pull/1#issuecomment-2", "```\n`o/r#1` #2\n```"):
+            self.assertEqual(refs(text, "o/r"), text)
+        # Without a repository, `#N` names no page.
+        self.assertEqual(refs("`#5` and #5"), "`#5` and #5")

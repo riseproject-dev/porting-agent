@@ -100,7 +100,7 @@ class TestStatusLedger(unittest.TestCase):
         self.assertIn("The contribution stays in `handoff.awaiting_submission`", body)
         # The comment is quoted as readable Markdown: its code span renders,
         # the mention notifies no one, and the link to another site is text.
-        self.assertIn("> Why `riscv64` only? x `@someone` l", body)
+        self.assertIn("> Why `riscv64` only? x [`@someone`](https://github.com/someone) l", body)
         self.assertIn("([comment](https://github.com/o/r/pull/1#issuecomment-88))", body)
         self.assertEqual(body.count("<!--"), 1)   # only the ledger marker
         self.assertIn("/upstreaming submit-upstream revision=0", body)
@@ -465,7 +465,7 @@ class TestWordingIsTheTable(unittest.TestCase):
         event["details"].update(pr_number=4)
         body = status_ledger.render(event, contribution(), "https://github.com/run")
         self.assertIn("`open_development_pr` by the controller", body)
-        self.assertIn("Development PR #4.", body)
+        self.assertIn("Development PR [`#4`](https://github.com/riseproject-upstreaming/proj/pull/4).", body)
         waiting = contribution(activity="waiting_human", pending_human_action={
             "kind": lifecycle.DEVELOPMENT_PR_NOT_OPENED, "requested_at": NOW,
             "reminded_at": None, "escalated_at": None, "counter": "github_failures"})
@@ -827,7 +827,7 @@ class TestTheShortEntry(unittest.TestCase):
         body = status_ledger.render(event, record, "https://github.com/run")
         shown = body.split("<details>")[0]
         reason = next(line for line in shown.splitlines() if line.startswith("- Reason: "))
-        self.assertTrue(reason.startswith("- Reason: `@everyone` x l long"), reason)
+        self.assertTrue(reason.startswith("- Reason: [`@everyone`](https://github.com/everyone) x l long"), reason)
         self.assertNotIn("evil.example", body)
         self.assertIn("long " * 79 + "long", reason)
         self.assertNotIn("\u2026", reason)

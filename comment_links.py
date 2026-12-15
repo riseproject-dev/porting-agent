@@ -94,3 +94,50 @@ def quiet_mentions(text: str) -> str:
     span, an HTML comment, and a Markdown link put in a code span, so the
     comment names the person without notifying them."""
     return _outside_fences(text, _quiet)
+
+
+# A GitHub reference: `owner/repo#N`, `owner/repo@sha`, `#N`, or `@login`.
+_REF = (r"(?:(?P<repo>[A-Za-z0-9][\w.-]*/[A-Za-z0-9_.-]+)(?:#(?P<number>\d+)|@(?P<sha>[0-9a-f]{7,40}))"
+        r"|#(?P<local>\d+)|@(?P<login>[A-Za-z0-9](?:-?[A-Za-z0-9]){0,38}))")
+_WHOLE_REF = re.compile(_REF + r"\Z")
+_SKIP_REF = re.compile(
+    r"(?P<link>\[[^\]\n]*\]\([^)\s]*\))|(?P<comment><!--.*?-->)|(?P<url>" + _URL.pattern + r")"
+    r"|(?P<ticks>`+)(?P<code>[^\n]*?)(?<!`)(?P=ticks)(?!`)"
+    r"|(?<![\w`/.@&#-])(?P<bare>(?:[A-Za-z0-9][\w.-]*/[A-Za-z0-9_.-]+#\d+|#\d+))(?![\w-])")
+
+
+def reference_url(ref: str, repo: str | None = None) -> str | None:
+    """The GitHub page of ``ref``, or None when it is not a reference, or is
+    ``#N`` and no repository ``repo`` says where it is."""
+    m = _WHOLE_REF.match(ref)
+    if not m:
+        return None
+    if m.group("number"):
+        # GitHub sends an issue URL of a pull request to the pull request.
+        return f"https://github.com/{m.group('repo')}/issues/{m.group('number')}"
+    if m.group("sha"):
+        return f"https://github.com/{m.group('repo')}/commit/{m.group('sha')}"
+    if m.group("local"):
+        return f"https://github.com/{repo}/issues/{m.group('local')}" if repo else None
+    return f"https://github.com/{m.group('login')}"
+
+
+def _refs(repo: str | None):
+    def swap(match: re.Match) -> str:
+        ref = match.group("bare") or (match.group("code") if match.group("ticks") == "`" else None)
+        url = reference_url(ref, repo) if ref else None
+        if not url:
+            return match.group(0)
+        return f"[`{ref}`]({url})"
+    return lambda line: _SKIP_REF.sub(swap, line)
+
+
+def link_references(text: str, repo: str | None = None) -> str:
+    """``text`` with each GitHub reference outside a fenced block, an HTML
+    comment, and a Markdown link made a code span linked to its page, so a
+    reader can open it while the comment links, notifies and cross-references
+    nothing: a code span that holds exactly ``owner/repo#N``,
+    ``owner/repo@sha``, ``#N`` or ``@login``, and a bare ``owner/repo#N`` or
+    ``#N``. ``#N`` is in ``repo`` (``owner/repo``), and is left as it is
+    when no ``repo`` is given."""
+    return _outside_fences(text, _refs(repo))

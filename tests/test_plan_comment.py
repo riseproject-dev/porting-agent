@@ -191,7 +191,7 @@ class TestPlanComment(unittest.TestCase):
         direction = body.split("### Proposed direction")[1].split("###")[0]
         # Each reason is its own bullet; an inline number is dropped.
         self.assertIn("- **Why:**\n  - PyPI wheels are built in `o/r-wheels`, not here.\n"
-                      "  - Open PR o/r#1636 already adds the riscv64 runner.", direction)
+                      "  - Open PR [`o/r#1636`](https://github.com/o/r/issues/1636) already adds the riscv64 runner.", direction)
         reviews = body.split("### Maintainer reviews")[1].split("<details>")[0]
         self.assertIn("- The maintainer expects signed CLAs, SHA-pinned actions, minimal diffs, "
                       "and real test validation.\n", reviews)
@@ -217,9 +217,12 @@ class TestPlanComment(unittest.TestCase):
                                  "sources": ["https://github.com/o/r/pull/1"]}]
         value["summary"] = "Reviewed by @eustas and `@anthrotype` in o/r#1."
         body = plan_comment.render(value, self.task(), self.result())
-        self.assertIn("- People: Cosimo Lupo (`@anthrotype`)", body)
-        self.assertIn("Reviewed by `@eustas` and `@anthrotype`", body)
-        self.assertIsNone(re.search(r"(?<![\w`])@\w", body.replace("`@", "")))
+        self.assertIn("- People: Cosimo Lupo ([`@anthrotype`](https://github.com/anthrotype))", body)
+        # Each handle is a code span linked to the profile: clickable, notifying no one.
+        self.assertIn("Reviewed by [`@eustas`](https://github.com/eustas) and "
+                      "[`@anthrotype`](https://github.com/anthrotype) in "
+                      "[`o/r#1`](https://github.com/o/r/issues/1).", body)
+        self.assertIsNone(re.search(r"(?<![\w`/])@\w", body.replace("`@", "")))
 
     def test_a_comment_over_its_bound_loses_whole_folded_sections_never_part_of_a_text(self):
         value = plan()
