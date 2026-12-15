@@ -1,0 +1,33 @@
+{
+  "at": "2026-12-15T20:32:14.155876+00:00",
+  "cause": {
+    "id": "sagemath--memory_allocator/16@g0.r2:development_repair",
+    "type": "tick"
+  },
+  "contribution_id": "sagemath--memory_allocator/16",
+  "details": {
+    "charged": [
+      "task_total"
+    ],
+    "cluster": "build (macos-latest, 3.13)",
+    "from_state": "development.fix_needed",
+    "task": "development_repair",
+    "to_state": "development.agent_running",
+    "verb": "request_repair",
+    "work": "sagemath--memory_allocator/16@g0.r2:development_repair"
+  },
+  "from": {
+    "activity": "fix_needed"
+  },
+  "kind": "request_repair",
+  "revision_bumped": false,
+  "run": {
+    "attempt": 1,
+    "id": 49640410841
+  },
+  "schema_version": 1,
+  "sequence": 10,
+  "to": {
+    "activity": "agent_running"
+  }
+}
