@@ -1,0 +1,33 @@
+{
+  "at": "2026-12-15T18:45:36.444927+00:00",
+  "cause": {
+    "id": "49614055712",
+    "type": "result"
+  },
+  "contribution_id": "zopefoundation--zope.interface/9",
+  "details": {
+    "decision": "park",
+    "evidence_id": "plan-zopefoundation--zope.interface--9-r0",
+    "from_state": "planning.agent_running",
+    "to_state": "parked.idle",
+    "verb": "park_planning"
+  },
+  "from": {
+    "activity": "agent_running",
+    "parked_reason": null,
+    "phase": "planning"
+  },
+  "kind": "park_planning",
+  "revision_bumped": false,
+  "run": {
+    "attempt": 1,
+    "id": 49618607061
+  },
+  "schema_version": 1,
+  "sequence": 4,
+  "to": {
+    "activity": "idle",
+    "parked_reason": "All CI and wheel-building files in `zope.interface` are generated from `zopefoundation/meta`, and upstream redirects direct CI PRs (`#366`) to `zopefoundation/meta` first.",
+    "phase": "parked"
+  }
+}

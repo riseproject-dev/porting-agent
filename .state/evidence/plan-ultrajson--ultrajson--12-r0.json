@@ -1,0 +1,821 @@
+{
+  "collected_at": "2026-12-15T18:45:36.444927+00:00",
+  "contribution_id": "ultrajson--ultrajson/12",
+  "data": {
+    "ci": {
+      "workflows": [
+        {
+          "actions": [
+            {
+              "name": "actions/checkout",
+              "sha": "3d3c42e5aac5ba805825da76410c181273ba90b1",
+              "version": "v7.0.1"
+            },
+            {
+              "name": "actions/setup-python",
+              "sha": "6d4fd22b20465ccc0f7354476588e8df7c9ca0e0",
+              "version": "v7.1.0"
+            },
+            {
+              "name": "pypa/cibuildwheel",
+              "sha": "f9b966cfadf4109556cadc5bb39ddb72d0ce664e",
+              "version": "v4.3.5"
+            },
+            {
+              "name": "actions/upload-artifact",
+              "sha": "cf430e030ddbb5b0abf93d22962f4752f3646cd9",
+              "version": "v7.0.2"
+            },
+            {
+              "name": "actions/download-artifact",
+              "sha": "9000827ccba6bdab643e8b6fd33ac0654aef8333",
+              "version": "v8.0.2"
+            },
+            {
+              "name": "pypa/gh-action-pypi-publish",
+              "sha": "7245906fb61fa33a13554f9d5fb856fe61758086",
+              "version": "v1.14.3"
+            }
+          ],
+          "origin": "hand_written",
+          "path": ".github/workflows/deploy.yml",
+          "runners": [
+            {
+              "custom": false,
+              "label": "windows-latest"
+            },
+            {
+              "custom": false,
+              "label": "windows-11-arm"
+            },
+            {
+              "custom": false,
+              "label": "macos-latest"
+            },
+            {
+              "custom": false,
+              "label": "ubuntu-24.04"
+            },
+            {
+              "custom": false,
+              "label": "ubuntu-24.04-arm"
+            },
+            {
+              "custom": false,
+              "label": "ubuntu-latest"
+            }
+          ],
+          "toolchain_setup": [
+            "actions/setup-python"
+          ]
+        },
+        {
+          "actions": [
+            {
+              "name": "actions/checkout",
+              "sha": "3d3c42e5aac5ba805825da76410c181273ba90b1",
+              "version": "v7.0.1"
+            },
+            {
+              "name": "actions/setup-python",
+              "sha": "6d4fd22b20465ccc0f7354476588e8df7c9ca0e0",
+              "version": "v7.1.0"
+            },
+            {
+              "name": "codecov/codecov-action",
+              "sha": "303a32d7a59b442fa8d48b6a1cc6825c09c847a5",
+              "version": "v7.1.1"
+            },
+            {
+              "name": "docker/setup-qemu-action",
+              "sha": "99012661954931238ded8c8b007157a8430204e1",
+              "version": "v4.4.0"
+            }
+          ],
+          "origin": "hand_written",
+          "path": ".github/workflows/test.yml",
+          "runners": [
+            {
+              "custom": false,
+              "label": "ubuntu-latest"
+            },
+            {
+              "custom": false,
+              "label": "windows-latest"
+            },
+            {
+              "custom": false,
+              "label": "macos-latest"
+            }
+          ],
+          "toolchain_setup": [
+            "actions/setup-python"
+          ]
+        }
+      ]
+    },
+    "contribution_guidelines": {
+      "commit_conventions": {
+        "examples": [
+          "Remove migration encouragement (#779)",
+          "Drop support for EOL Python 3.10 and update CI matrix (#772)",
+          "Add PyPy3.12 and GraalPy 3.13 wheels (#771)",
+          "Build aarch64 wheels using native runners (#652)",
+          "Verify expected number of dists (#743)"
+        ],
+        "observations": "Maintainers write concise imperative commit titles in sentence case (103/120 start with a capital letter, 0/120 end with a period, no required prefix; Renovate occasionally uses `chore(deps):`). Squash merges append `(#NNN)`. No DCO/CLA or Signed-off-by trailer is required. PRs require a `changelog: ...` label (applied by maintainers via `.github/workflows/require-pr-label.yml`).",
+        "rules": {
+          "body_line_max_length": null,
+          "body_required": false,
+          "max_commits": null,
+          "signed_off_by_required": false,
+          "title_capitalization": "any",
+          "title_max_length": null,
+          "title_prefix_required": false,
+          "title_prefixes": [],
+          "title_trailing_period": "forbidden"
+        },
+        "sample": {
+          "commits": 120,
+          "range": "6f767c02a65..191765b67539"
+        },
+        "sources": [
+          {
+            "finding": "Measured the last 120 non-merge commits on `main` (`6f767c02a65..191765b67539`): median title length 39 chars, p90 62 chars, max 106 chars, 0 trailing periods, 103/120 capitalized first word, 1/120 Signed-off-by, 46/120 with bodies.",
+            "url": "https://github.com/ultrajson/ultrajson/commits/191765b67539039b3086cdb2669ba71b2cdac1e4"
+          }
+        ],
+        "title_lengths": {
+          "max": 106,
+          "median": 39,
+          "p90": 62
+        }
+      },
+      "contributing": {
+        "documents": [],
+        "instructions": [],
+        "searched": [
+          "CONTRIBUTING.md",
+          "CONTRIBUTING.rst",
+          ".github/CONTRIBUTING.md",
+          ".github/CONTRIBUTING.rst",
+          "docs/contributing.md",
+          "docs/CONTRIBUTING.md",
+          "DEVELOPMENT.md",
+          "ultrajson/.github"
+        ],
+        "sources": [
+          {
+            "finding": "Repository root contains no CONTRIBUTING.md, CONTRIBUTING.rst, DEVELOPMENT.md, or docs/ directory.",
+            "url": "https://github.com/ultrajson/ultrajson/tree/191765b67539039b3086cdb2669ba71b2cdac1e4"
+          },
+          {
+            "finding": "`.github/` contains ISSUE_TEMPLATE.md, PULL_REQUEST_TEMPLATE.md, SECURITY.md, labels.yml, release-drafter.yml, renovate.json, zizmor.yml, and workflows/, with no CONTRIBUTING file; org-level `ultrajson/.github` repo returns 404.",
+            "url": "https://github.com/ultrajson/ultrajson/tree/191765b67539039b3086cdb2669ba71b2cdac1e4/.github"
+          }
+        ],
+        "status": "none_found"
+      },
+      "pull_request_template": {
+        "searched": [
+          "PULL_REQUEST_TEMPLATE.md",
+          "pull_request_template.md",
+          ".github/PULL_REQUEST_TEMPLATE.md",
+          ".github/pull_request_template.md",
+          ".github/PULL_REQUEST_TEMPLATE/",
+          "docs/PULL_REQUEST_TEMPLATE.md",
+          "docs/pull_request_template.md"
+        ],
+        "sources": [
+          {
+            "finding": "Single PR template at `.github/PULL_REQUEST_TEMPLATE.md` asking for `Fixes #` and a bullet list under `Changes proposed in this pull request:`.",
+            "url": "https://github.com/ultrajson/ultrajson/blob/191765b67539039b3086cdb2669ba71b2cdac1e4/.github/PULL_REQUEST_TEMPLATE.md"
+          }
+        ],
+        "status": "found",
+        "templates": [
+          {
+            "checklist_items": [],
+            "content": "Fixes #\n\nChanges proposed in this pull request:\n\n* \n* \n* \n",
+            "path": ".github/PULL_REQUEST_TEMPLATE.md",
+            "required_sections": [
+              "Changes proposed in this pull request:"
+            ],
+            "url": "https://github.com/ultrajson/ultrajson/blob/191765b67539039b3086cdb2669ba71b2cdac1e4/.github/PULL_REQUEST_TEMPLATE.md"
+          }
+        ]
+      },
+      "reviewers": {
+        "expectations": [
+          "New wheel targets require maintainer buy-in based on PyPI download counts (`#695`, `#652`, `#701`).",
+          "All GitHub Actions in workflow files must be pinned to full 40-character commit SHAs with version comments (`#715`).",
+          "Any wheel-matrix change in `.github/workflows/deploy.yml` must update `EXPECTED_DISTS` and `EXPECTED_WHEELS_SHA` (`#743`) and pass `pytest` inside `cibuildwheel`.",
+          "Keep PR descriptions concise, in English, and following `.github/PULL_REQUEST_TEMPLATE.md`."
+        ],
+        "paths": [
+          {
+            "codeowners": [],
+            "path": ".github/workflows/deploy.yml",
+            "reviewers": [
+              {
+                "expectations": "Requires non-negligible PyPI download counts to justify new wheel targets, working CI tests for every wheel target, and explicit `EXPECTED_DISTS` and `EXPECTED_WHEELS_SHA` updates.",
+                "login": "bwoodsend",
+                "review_urls": [
+                  "https://github.com/ultrajson/ultrajson/pull/695#issuecomment-4048697702",
+                  "https://github.com/ultrajson/ultrajson/pull/743#pullrequestreview-4491536312",
+                  "https://github.com/ultrajson/ultrajson/pull/745#pullrequestreview-4493415565"
+                ],
+                "role": "Collaborator and CI/wheel policy reviewer"
+              },
+              {
+                "expectations": "Requires descriptive English PR titles and descriptions, hash-pinned GitHub Actions (with version comments), passing `deploy.yml` dist-count and SHA1 checks, and a `changelog:` PR label.",
+                "login": "hugovk",
+                "review_urls": [
+                  "https://github.com/ultrajson/ultrajson/pull/663#pullrequestreview-2786193599",
+                  "https://github.com/ultrajson/ultrajson/pull/701#issuecomment-3864738189"
+                ],
+                "role": "Member and release/CI maintainer"
+              }
+            ]
+          },
+          {
+            "codeowners": [],
+            "path": ".github/workflows/test.yml",
+            "reviewers": [
+              {
+                "expectations": "Keeps CI matrix lean and avoids unnecessary workflow churn on low-traffic maintenance-only repository.",
+                "login": "bwoodsend",
+                "review_urls": [
+                  "https://github.com/ultrajson/ultrajson/pull/772#pullrequestreview-5758873040",
+                  "https://github.com/ultrajson/ultrajson/pull/652#issuecomment-2600358994"
+                ],
+                "role": "Collaborator and CI reviewer"
+              }
+            ]
+          }
+        ],
+        "searched": [
+          "CODEOWNERS",
+          ".github/CODEOWNERS",
+          "docs/CODEOWNERS",
+          "recent PR reviews on .github/workflows/deploy.yml and .github/workflows/test.yml"
+        ],
+        "sources": [
+          {
+            "finding": "No CODEOWNERS file exists in root, `.github/`, or `docs/`.",
+            "url": "https://github.com/ultrajson/ultrajson/tree/191765b67539039b3086cdb2669ba71b2cdac1e4/.github"
+          },
+          {
+            "finding": "`@bwoodsend` reviewed `.github/workflows/deploy.yml` in `#695` and deferred riscv64 wheels until PyPI download counts are non-negligible.",
+            "url": "https://github.com/ultrajson/ultrajson/pull/695#issuecomment-4048697702"
+          },
+          {
+            "finding": "`@hugovk` and `@bwoodsend` reviewed `.github/workflows/deploy.yml` in `#743` and `#745`, requiring explicit `EXPECTED_DISTS` and `EXPECTED_WHEELS_SHA` updates.",
+            "url": "https://github.com/ultrajson/ultrajson/pull/743#pullrequestreview-4491536312"
+          },
+          {
+            "finding": "`@bwoodsend` approved `@hugovk`'s updates to `.github/workflows/test.yml` and `.github/workflows/deploy.yml`.",
+            "url": "https://github.com/ultrajson/ultrajson/pull/772#pullrequestreview-5758873040"
+          }
+        ],
+        "status": "found"
+      },
+      "series_requirements": []
+    },
+    "contribution_id": "ultrajson--ultrajson/12",
+    "dependency_graph": {
+      "assessment": "`ujson` has zero runtime dependencies and 46 direct reverse dependencies in the project graph, confirming it is a Level-0 leaf package.\n\n- Project graph results match `pyproject.toml` and PyPI `6.1.0` metadata (`requires_dist: null`).\n- Build dependencies from `pyproject.toml` (`setuptools>=80`, `setuptools-scm[simple]>=9.2` with transitive `vcs-versioning` and `packaging`) and test dependencies (`pytest` with transitive `iniconfig`, `packaging`, `pluggy`, `pygments`) are omitted from the runtime dependency graph as expected; all are audited on public PyPI as pure-Python `py3-none-any` wheels.\n- Native C++ dependency `double-conversion` is vendored under `src/ujson/deps/double-conversion/` and already supports `__riscv`.",
+      "canonical_project": "https://packagegraph.github.io/d/pkg/pypi/index/any/ujson",
+      "query": {
+        "direct_dependencies_sparql": "PREFIX core: <https://purl.org/packagegraph/ontology/core#> SELECT DISTINCT ?ver ?dep ?depName WHERE { <https://packagegraph.github.io/d/pkg/pypi/index/any/ujson> core:hasVersion ?ver . ?ver core:directlyDependsOn ?dep . OPTIONAL { ?dep core:packageName ?depName } } LIMIT 100",
+        "reverse_dependencies_count_sparql": "PREFIX core: <https://purl.org/packagegraph/ontology/core#> SELECT (COUNT(DISTINCT ?rev) AS ?revCount) WHERE { <https://packagegraph.github.io/d/pkg/pypi/index/any/ujson> core:isDirectDependencyOf ?rev . }",
+        "reverse_dependencies_sample_sparql": "PREFIX core: <https://purl.org/packagegraph/ontology/core#> SELECT ?rev WHERE { <https://packagegraph.github.io/d/pkg/pypi/index/any/ujson> core:isDirectDependencyOf ?rev . } ORDER BY ?rev LIMIT 50"
+      },
+      "result": {
+        "canonical_identity": "https://packagegraph.github.io/d/pkg/pypi/index/any/ujson",
+        "direct_runtime_dependencies": [],
+        "reverse_dependencies_sample": [
+          "https://packagegraph.github.io/d/pkg/pypi/index/any/acryl-datahub/1.9.0.4",
+          "https://packagegraph.github.io/d/pkg/pypi/index/any/aiohttp-swagger/1.0.16",
+          "https://packagegraph.github.io/d/pkg/pypi/index/any/amazon-ion/0.16.1",
+          "https://packagegraph.github.io/d/pkg/pypi/index/any/arcgis/2.4.4.1",
+          "https://packagegraph.github.io/d/pkg/pypi/index/any/autobahn/26.11.2",
+          "https://packagegraph.github.io/d/pkg/pypi/index/any/cattrs/26.2.1",
+          "https://packagegraph.github.io/d/pkg/pypi/index/any/colbert-ai/0.2.22",
+          "https://packagegraph.github.io/d/pkg/pypi/index/any/evidently/0.7.23",
+          "https://packagegraph.github.io/d/pkg/pypi/index/any/jsonpickle/4.1.4",
+          "https://packagegraph.github.io/d/pkg/pypi/index/any/kerchunk/0.2.10",
+          "https://packagegraph.github.io/d/pkg/pypi/index/any/modelscope/1.40.3",
+          "https://packagegraph.github.io/d/pkg/pypi/index/any/python-lsp-server/1.15.0",
+          "https://packagegraph.github.io/d/pkg/pypi/index/any/requests-cache/1.3.3",
+          "https://packagegraph.github.io/d/pkg/pypi/index/any/sanic/25.12.1",
+          "https://packagegraph.github.io/d/pkg/pypi/index/any/srsly/3.0.1",
+          "https://packagegraph.github.io/d/pkg/pypi/index/any/xonsh/0.25.0"
+        ],
+        "reverse_dependency_count": 46
+      },
+      "success": true,
+      "tool": "project_graph_query"
+    },
+    "ecosystem_report": {
+      "status": "absent"
+    },
+    "expected_revision": 0,
+    "highlights": [
+      "`ultrajson/ultrajson` (`ujson`) is a C/C++ Python JSON extension in maintenance-only mode; PyPI 6.1.0 ships 124 wheels with none for `riscv64`.",
+      "Building and testing on `linux/riscv64` passes with zero source changes (476 passed, 1 skipped, 1 xfailed in Ubuntu 24.04 riscv64 container).",
+      "RISE contributor `@justeph` already has open upstream issue `#694` and PR `#695` adding `riscv64` wheels, which `@bwoodsend` explicitly put on hold.",
+      "Decision: `park` to avoid duplicating `#695` while maintainer policy requires higher PyPI `riscv64` download counts; RISE already hosts wheels downstream."
+    ],
+    "history": [
+      {
+        "decision": "Opened on 2025-11-27 by RISE contributor `@justeph` to discuss adding `riscv64` manylinux and musllinux wheels via `cibuildwheel` and QEMU, offering RISE engineering and potential native runner assistance. Remains open with 0 comments; maintainer feedback occurred on linked PR `#695`.",
+        "outcome": "open",
+        "review_urls": [],
+        "reviewers": [],
+        "url": "https://github.com/ultrajson/ultrajson/issues/694"
+      },
+      {
+        "decision": "Opened on 2025-11-27 by `@justeph` adding a QEMU-based `ubuntu-24.04` `riscv64` matrix row to `.github/workflows/deploy.yml`. Maintainer `@bwoodsend` deferred merging on 2026-03-12, stating: 'I don't think we should merge this until riscv64's download counts rise to something non-negligible. It was 25 in the last 30 days. I was going to let the PR sit until then.' The PR remains open with merge conflicts following subsequent `deploy.yml` refactors.",
+        "outcome": "open",
+        "review_urls": [
+          "https://github.com/ultrajson/ultrajson/pull/695#issuecomment-3587054624",
+          "https://github.com/ultrajson/ultrajson/pull/695#issuecomment-4048697702"
+        ],
+        "reviewers": [
+          "`@bwoodsend`"
+        ],
+        "url": "https://github.com/ultrajson/ultrajson/pull/695"
+      }
+    ],
+    "maintainers": [
+      {
+        "name": "Hugo van Kemenade (`@hugovk`)",
+        "role": "Organization member and active maintainer managing releases, CI/cibuildwheel workflows, and Python version support.",
+        "sources": [
+          "https://github.com/ultrajson/ultrajson/pull/743",
+          "https://github.com/ultrajson/ultrajson/pull/745",
+          "https://github.com/ultrajson/ultrajson/pull/772"
+        ]
+      },
+      {
+        "name": "Brénainn Woodsend (`@bwoodsend`)",
+        "role": "Collaborator and active maintainer reviewing C core changes, security policy, and wheel/architecture policy (deferred `#695`).",
+        "sources": [
+          "https://github.com/ultrajson/ultrajson/pull/695#issuecomment-4048697702",
+          "https://github.com/ultrajson/ultrajson/pull/652#issuecomment-2599791597",
+          "https://github.com/ultrajson/ultrajson/pull/774"
+        ]
+      }
+    ],
+    "project": {
+      "build_and_test": "Local builds use `pip install .` (compiling `src/ujson/{ujson,encode,decode}.c`, `src/ujson/dconv_wrapper.cc`, and vendored `src/ujson/deps/double-conversion/double-conversion/*.cc` via `setup.py` + `setuptools-scm`), and tests run via `pytest` (476+ tests in `tests/`).\n\n- `.github/workflows/test.yml` tests CPython 3.11-3.15, free-threaded 3.14t/3.15t, PyPy 3.11/3.12, and GraalPy 25 on `ubuntu-latest` (plus latest on macOS/Windows), runs memory-leak detection (`pytest --leak-max-loops=5000`), and runs a QEMU `cross-arch` job (`ppc64le`, `s390x`, `aarch64`, `arm/v6`, `386`) on `python:alpine`.\n- `.github/workflows/deploy.yml` builds and tests wheels via `pypa/cibuildwheel@v4.3.5` with `CIBW_TEST_REQUIRES: pytest` and `CIBW_TEST_COMMAND: pytest {package}/tests`.\n- Verified in Docker (`ghcr.io/riseproject-dev/porting-agent/ubuntu-24.04-riscv@sha256:28dadb8521ba781b04cc8f27254bc2f0cd0f19649a4f1ed9b8a916ca824c4e58`, Python 3.12.3, GCC 13.3.0): clean build and `476 passed, 1 skipped, 1 xfailed` in 21.95s.",
+      "build_systems": [
+        "setuptools",
+        "setuptools-scm",
+        "cibuildwheel"
+      ],
+      "languages": [
+        "C",
+        "C++",
+        "Python"
+      ],
+      "release_channels": [
+        {
+          "evidence": "PyPI `ujson 6.1.0` (2026-11-03) publishes 1 sdist and 124 wheels across x86_64, aarch64, i686, macOS, and Windows, with 0 `riscv64` wheels.",
+          "kind": "pypi",
+          "name": "ujson",
+          "riscv64": "absent",
+          "url": "https://pypi.org/project/ujson/"
+        },
+        {
+          "evidence": "GitHub Releases publish source archives only; binary wheels are published directly to PyPI from `deploy.yml`.",
+          "kind": "github_release",
+          "name": "ultrajson/ultrajson",
+          "riscv64": "not_applicable",
+          "url": "https://github.com/ultrajson/ultrajson/releases"
+        },
+        {
+          "evidence": "Publishes 30 `manylinux_2_31_riscv64`/`manylinux_2_35_riscv64`/`manylinux_2_39_riscv64` wheels for ujson 5.10.0 through 6.0.0.",
+          "kind": "other",
+          "name": "RISE Python Wheels index (downstream)",
+          "riscv64": "published",
+          "url": "https://pypi.riseproject.dev/simple/ujson/"
+        },
+        {
+          "evidence": "Alpine Linux community repository publishes `py3-ujson` for `riscv64` (musl); Ubuntu also ships `python3-ujson` for `riscv64`.",
+          "kind": "distribution_package",
+          "name": "Alpine Linux py3-ujson (downstream)",
+          "riscv64": "published",
+          "url": "https://pkgs.alpinelinux.org/package/edge/community/riscv64/py3-ujson"
+        }
+      ],
+      "riscv64_toolchain": "Fully supported on `linux/riscv64` with GCC and Clang. Bundled `double-conversion` (`src/ujson/deps/double-conversion/double-conversion/utils.h:150`) already checks `defined(__riscv)` and sets `DOUBLE_CONVERSION_CORRECT_DOUBLE_OPERATIONS 1`, and `src/ujson/ultrajson.h` detects little-endian via `__BYTE_ORDER__`. `pypa/cibuildwheel@v4.3.5` natively supports `riscv64` (`manylinux_2_39_riscv64` / `musllinux_1_2_riscv64`) for CPython 3.11-3.15 (including free-threaded 3.14t/3.15t) via either native `ubuntu-24.04-riscv` runners or QEMU emulation on `ubuntu-24.04`."
+    },
+    "proposal": {
+      "admission_class": null,
+      "allowed_paths": [],
+      "decision": "park",
+      "next_steps": [
+        "Keep this contribution parked and avoid opening a duplicate PR while RISE PR `#695` remains open and explicitly held by `@bwoodsend`.",
+        "Continue serving `ujson` `riscv64` wheels downstream via `riseproject-dev/python-wheels` (including updating it for `6.1.0`).",
+        "Coordinate with `@justeph` on `#695` if PyPI `riscv64` download counts increase or if maintainers signal readiness to accept a rebased PR."
+      ],
+      "path_coverage": [
+        {
+          "area": "build",
+          "assessment": "`.github/workflows/deploy.yml` drives all wheel builds via `pypa/cibuildwheel@v4.3.5` and would require a `riscv64` matrix entry (plus QEMU setup if not on a native runner) and updated `EXPECTED_DISTS` and `EXPECTED_WHEELS_SHA` if upstream later accepts riscv64 wheels. `setup.py` and `pyproject.toml` require no changes.",
+          "paths": [
+            ".github/workflows/deploy.yml"
+          ]
+        },
+        {
+          "area": "test",
+          "assessment": "`.github/workflows/test.yml` runs a QEMU `cross-arch` job (`ppc64le`, `s390x`, `aarch64`, `arm/v6`, `386`) on `python:alpine` that could optionally include `riscv64`. `cibuildwheel` already runs `pytest {package}/tests` for every built wheel, and all 476 tests pass on `linux/riscv64` with zero test changes.",
+          "paths": [
+            ".github/workflows/test.yml"
+          ]
+        },
+        {
+          "area": "release",
+          "assessment": "`.github/workflows/deploy.yml` downloads all `wheels-*` artifacts, verifies `EXPECTED_DISTS` and `EXPECTED_WHEELS_SHA`, and publishes to PyPI on GitHub Release publication and to TestPyPI on `main`. No separate release repository exists.",
+          "paths": [
+            ".github/workflows/deploy.yml"
+          ]
+        },
+        {
+          "area": "packaging",
+          "assessment": "`pyproject.toml` and `setup.py` are architecture-independent and already produce valid `linux_riscv64` / `manylinux_*_riscv64` wheels with pure-Python build requirements (`setuptools>=80`, `setuptools-scm[simple]>=9.2`).",
+          "paths": []
+        },
+        {
+          "area": "documentation",
+          "assessment": "`README.md` and `RELEASING.md` do not list supported CPU architectures or wheel matrices, so no documentation changes are needed.",
+          "paths": []
+        },
+        {
+          "area": "native_sources",
+          "assessment": "C/C++ sources under `src/ujson/` and vendored `double-conversion` (`utils.h:150` checks `defined(__riscv)`) compile and pass all 476 tests on `linux/riscv64` with no source modifications.",
+          "paths": []
+        }
+      ],
+      "rationale": "Parking is the right decision because the blocker for official `ujson` `riscv64` wheels on PyPI is an explicit maintainer policy hold on an already-open RISE pull request (`#695`), not a technical build, test, or dependency gap.\n\n- **Existing upstream RISC-V work**: RISE contributor `@justeph` opened `#694` and `#695` on 2025-11-27 to add `riscv64` manylinux/musllinux wheels to `.github/workflows/deploy.yml`. On 2026-03-12, maintainer `@bwoodsend` explicitly replied on `#695`: 'I don't think we should merge this until riscv64's download counts rise to something non-negligible. It was 25 in the last 30 days. I was going to let the PR sit until then.' UltraJSON's `README.md` also places the project in maintenance-only mode, and `.github/SECURITY.md` notes maintainers are severely under-resourced. Opening a second automated PR would duplicate `#695` without resolving the stated download-count objection.\n- **Release coverage**: PyPI `ujson 6.1.0` (2026-11-03) publishes 1 sdist and 124 wheels across Linux (`x86_64`, `aarch64`, `i686` for `manylinux_2_28`, `manylinux2014`, and `musllinux_1_2`), macOS (`x86_64`, `arm64`), and Windows (`amd64`, `win32`, `arm64`), with 0 `riscv64` wheels. Downstream, `riseproject-dev/python-wheels` already publishes `manylinux_*_riscv64` wheels up to `6.0.0` on `https://pypi.riseproject.dev/simple/ujson/`.\n- **Build system, native sources, and dependencies**: `ujson` is a C/C++ extension (`setuptools>=80`, `setuptools-scm[simple]>=9.2`) with zero runtime dependencies. Bundled `double-conversion` already handles `__riscv`, and Docker verification on `ubuntu-24.04-riscv` (Python 3.12.3, GCC 13.3.0) built cleanly and passed `pytest` (`476 passed, 1 skipped, 1 xfailed`). All direct and transitive build/test dependencies (`setuptools`, `setuptools-scm`, `vcs-versioning`, `pytest`, `iniconfig`, `packaging`, `pluggy`, `pygments`) are pure-Python `py3-none-any` wheels on public PyPI; no RISE index propagation is needed.\n- **Release graph and architecture precedent**: `.github/workflows/deploy.yml` uses a native-per-architecture runner topology (`ubuntu-24.04` for `x86_64 i686`, `ubuntu-24.04-arm` for `aarch64` since `#652`, `windows-11-arm` for `ARM64` since `#663`, `macos-latest` for `x86_64 arm64`) with `pypa/cibuildwheel@v4.3.5`, split into `manylinux_2_28` and `manylinux2014` batches (`#745`), and validates exact outputs via `EXPECTED_DISTS: 112` and `EXPECTED_WHEELS_SHA` (`#743`). Fork guards only gate TestPyPI/PyPI uploads, so fork CI builds wheels cleanly. If an authorized human later restarts this contribution (or coordinates on `#695`), the precedent fits a dedicated `riscv64` row (either QEMU on `ubuntu-24.04` with hash-pinned `docker/setup-qemu-action@v4.4.0`, or a native `ubuntu-24.04-riscv` runner if available upstream) plus updated `EXPECTED_DISTS` and `EXPECTED_WHEELS_SHA`, and optionally adding `riscv64` to the QEMU `cross-arch` matrix in `.github/workflows/test.yml`.\n- **Contribution rules**: No `CONTRIBUTING.md` or `CODEOWNERS`; `.github/PULL_REQUEST_TEMPLATE.md` requires `Fixes #` and bulleted changes; no DCO/CLA; all Actions must be SHA-pinned; PRs require a maintainer-applied `changelog:` label.",
+      "required_changes": [
+        "If `#695` is later revived or this contribution is restarted via `refresh`, add a `riscv64` matrix entry to `.github/workflows/deploy.yml` (with hash-pinned `docker/setup-qemu-action` or native `ubuntu-24.04-riscv` runner) and update `EXPECTED_DISTS` and `EXPECTED_WHEELS_SHA`.",
+        "Optionally add `riscv64` to the `cross-arch` matrix in `.github/workflows/test.yml` if `python:alpine` provides a `linux/riscv64` manifest."
+      ],
+      "why": [
+        "Upstream already has an open RISE-authored issue (`#694`) and PR (`#695`) for `riscv64` wheels that maintainer `@bwoodsend` explicitly put on hold.",
+        "`@bwoodsend` stated on 2026-03-12 that `#695` will not be merged until PyPI `riscv64` download counts rise above ~25/month, and UltraJSON is in maintenance-only mode.",
+        "Downstream users are already served by `manylinux_*_riscv64` wheels on `pypi.riseproject.dev` via `riseproject-dev/python-wheels`."
+      ]
+    },
+    "research": {
+      "blogs": {
+        "coverage": {
+          "complete": true,
+          "scope": "Searched the web and GitHub organization metadata for any official project blog or release announcement blog."
+        },
+        "findings": "UltraJSON has no official blog; release announcements are published exclusively on GitHub Releases. The only blog post found in web search is a 2011 third-party post quoting the original author's release announcement.",
+        "justification": "Verified from the GitHub organization profile, GitHub Releases, and web search that UltraJSON maintains no official blog.",
+        "queries": [
+          "pi-web-access web_search '\"ultrajson\" blog OR announcement OR mailing list'"
+        ],
+        "sources": [
+          {
+            "finding": "GitHub organization profile lists Blog as https://github.com/ultrajson/ultrajson and has only 1 public repository.",
+            "url": "https://github.com/ultrajson"
+          },
+          {
+            "finding": "All release announcements are published exclusively as GitHub Releases via release-drafter.",
+            "url": "https://github.com/ultrajson/ultrajson/releases"
+          }
+        ],
+        "status": "not_applicable"
+      },
+      "ci_history": {
+        "coverage": {
+          "complete": true,
+          "scope": "Inspected all 9 active GitHub Actions workflows, full contents of deploy.yml, test.yml, lint.yml, and require-pr-label.yml, git history of deploy.yml and test.yml, recent workflow runs on main, and executed a full build + pytest verification on linux/riscv64."
+        },
+        "findings": "All GitHub Actions workflows hash-pin every action (enforced since `#715`). `deploy.yml` uses a native-runner-per-architecture topology (`ubuntu-24.04` for `x86_64 i686`, `ubuntu-24.04-arm` for `aarch64`, `windows-11-arm` for `ARM64`, `macos-latest` for `x86_64 arm64`) with `pypa/cibuildwheel@v4.3.5` and runs on `push` to `main`, `pull_request` touching `.github/workflows/deploy.yml`, `release: published`, and `workflow_dispatch`. Fork guards exist only on the TestPyPI publish steps (`github.repository == 'ultrajson/ultrajson' && github.ref == 'refs/heads/main'`) and PyPI publish steps (`github.event.action == 'published'`), so wheel builds and dist-count checks run cleanly on forks. `test.yml` already has a QEMU `cross-arch` job testing `[ppc64le, s390x, aarch64, arm/v6, 386]` inside `python:alpine` containers. Local Docker verification using `ghcr.io/riseproject-dev/porting-agent/ubuntu-24.04-riscv@sha256:28dadb8521ba781b04cc8f27254bc2f0cd0f19649a4f1ed9b8a916ca824c4e58` (Python 3.12.3, GCC 13.3.0) built `ujson` cleanly with zero patches and passed `pytest` (`476 passed, 1 skipped, 1 xfailed` in 21.95s).",
+        "queries": [
+          "github-authenticated actions_list list_workflows ultrajson/ultrajson",
+          "github-authenticated actions_list list_workflow_runs deploy.yml perPage=5",
+          "github-authenticated actions_list list_workflow_runs test.yml perPage=5",
+          "git log -n 25 --oneline -- .github/workflows/deploy.yml .github/workflows/test.yml",
+          "docker run --rm --platform linux/riscv64 ghcr.io/riseproject-dev/porting-agent/ubuntu-24.04-riscv build and pytest"
+        ],
+        "sources": [
+          {
+            "finding": "Builds 111 wheels + 1 sdist (`EXPECTED_DISTS: 112`, `EXPECTED_WHEELS_SHA: 1be83065c00bdf2d1ea8a04d4e61b40886b9cdf1`) using `pypa/cibuildwheel@v4.3.5` on native runners (`windows-latest`, `windows-11-arm`, `macos-latest`, `ubuntu-24.04`, `ubuntu-24.04-arm`, `ubuntu-latest`) with no QEMU step.",
+            "url": "https://github.com/ultrajson/ultrajson/blob/191765b67539039b3086cdb2669ba71b2cdac1e4/.github/workflows/deploy.yml"
+          },
+          {
+            "finding": "Runs CPython 3.11-3.15, free-threaded 3.14t/3.15t, PyPy 3.11/3.12, GraalPy 25 tests plus a QEMU `cross-arch` job (`docker/setup-qemu-action@v4.4.0`) testing `[ppc64le, s390x, aarch64, arm/v6, 386]` on `python:alpine`.",
+            "url": "https://github.com/ultrajson/ultrajson/blob/191765b67539039b3086cdb2669ba71b2cdac1e4/.github/workflows/test.yml"
+          },
+          {
+            "finding": "Latest Deploy run on main (`191765b`) succeeded in ~21 minutes, verifying all 112 dists and publishing to TestPyPI.",
+            "url": "https://github.com/ultrajson/ultrajson/actions/runs/48868434953"
+          },
+          {
+            "finding": "Latest Test run on main (`191765b`) succeeded in ~4 minutes across all matrix jobs and `cross-arch`.",
+            "url": "https://github.com/ultrajson/ultrajson/actions/runs/48868435019"
+          }
+        ],
+        "status": "searched"
+      },
+      "documentation": {
+        "coverage": {
+          "complete": true,
+          "scope": "Read all repository documentation and packaging metadata files in ./fork at commit 191765b67539039b3086cdb2669ba71b2cdac1e4."
+        },
+        "findings": "Documentation consists solely of `README.md`, `RELEASING.md`, and `.github/SECURITY.md` (there is no `docs/` directory or `CONTRIBUTING.md`). `README.md` prominently warns that UltraJSON is in maintenance-only mode, accepting only new Python version support, critical bug fixes, and security fixes. `.github/SECURITY.md` emphasizes that maintainers are severely under-resourced and strongly dislikes unsolicited verbose submissions. Neither `README.md` nor `RELEASING.md` enumerates supported CPU architectures, so no documentation edits are required for architecture support.",
+        "highlights": [
+          "`README.md` states UltraJSON is in maintenance-only mode, accepting only new Python versions, critical bugs, and security fixes.",
+          "`.github/SECURITY.md` notes maintainers are extremely under-resourced and dislike unsolicited verbose submissions.",
+          "No `docs/` directory or architecture-support matrix exists in repository documentation."
+        ],
+        "queries": [
+          "read fork/README.md fork/RELEASING.md fork/.github/SECURITY.md fork/pyproject.toml fork/setup.py"
+        ],
+        "sources": [
+          {
+            "finding": "Declares UltraJSON in maintenance-only mode ('Support for new Python versions will be added and critical bugs and security issues will still be fixed but all other changes will be rejected') and documents build environment variables (`UJSON_BUILD_NO_STRIP`, `UJSON_BUILD_DC_INCLUDES`, `UJSON_BUILD_DC_LIBS`).",
+            "url": "https://github.com/ultrajson/ultrajson/blob/191765b67539039b3086cdb2669ba71b2cdac1e4/README.md"
+          },
+          {
+            "finding": "Documents the GitHub Release checklist: edit release draft, publish release, verify Deploy workflow uploads source and wheels to PyPI.",
+            "url": "https://github.com/ultrajson/ultrajson/blob/191765b67539039b3086cdb2669ba71b2cdac1e4/RELEASING.md"
+          },
+          {
+            "finding": "Notes maintainers are 'extremely under-resourced', asks for concise human-written reports, and explicitly rejects verbose automated submissions.",
+            "url": "https://github.com/ultrajson/ultrajson/blob/191765b67539039b3086cdb2669ba71b2cdac1e4/.github/SECURITY.md"
+          },
+          {
+            "finding": "Requires Python >=3.11, `setuptools>=80`, `setuptools-scm[simple]>=9.2`; declares zero runtime dependencies and points Download/Homepage/Source URLs to GitHub.",
+            "url": "https://github.com/ultrajson/ultrajson/blob/191765b67539039b3086cdb2669ba71b2cdac1e4/pyproject.toml"
+          }
+        ],
+        "status": "searched"
+      },
+      "ecosystem_report": {
+        "coverage": {
+          "complete": true,
+          "scope": "Checked riseproject-dev/sw-ecosystem at commit 87dbb7c2da5f7416d9332c687c028270e06ae3d1: searched projects.yml and listed all entries in project-reports/ for 'ujson' or 'ultrajson'."
+        },
+        "findings": "No ecosystem report exists for `ultrajson` or `ujson` in `riseproject-dev/sw-ecosystem` at commit `87dbb7c2da5f7416d9332c687c028270e06ae3d1`.",
+        "justification": "Verified by inspecting both `projects.yml` and the complete `project-reports/` directory listing in `riseproject-dev/sw-ecosystem` at `87dbb7c2da5f7416d9332c687c028270e06ae3d1` that no report exists for `ultrajson` or `ujson`.",
+        "queries": [
+          "github-authenticated get_file_contents riseproject-dev/sw-ecosystem projects.yml",
+          "github-authenticated get_file_contents riseproject-dev/sw-ecosystem project-reports",
+          "github-authenticated list_commits riseproject-dev/sw-ecosystem perPage=1"
+        ],
+        "sources": [
+          {
+            "finding": "Case-insensitive search for 'ujson' and 'ultrajson' in projects.yml returned 0 matches.",
+            "url": "https://github.com/riseproject-dev/sw-ecosystem/blob/87dbb7c2da5f7416d9332c687c028270e06ae3d1/projects.yml"
+          },
+          {
+            "finding": "Directory listing of project-reports/ at commit 87dbb7c2da5f7416d9332c687c028270e06ae3d1 contains no report matching 'ujson' or 'ultrajson'.",
+            "url": "https://github.com/riseproject-dev/sw-ecosystem/tree/87dbb7c2da5f7416d9332c687c028270e06ae3d1/project-reports"
+          }
+        ],
+        "status": "not_applicable"
+      },
+      "mailing_lists": {
+        "coverage": {
+          "complete": true,
+          "scope": "Checked README.md, .github/SECURITY.md, pyproject.toml, and web search for any project mailing list, forum, or Discourse category."
+        },
+        "findings": "UltraJSON has no official mailing list or external discussion forum; all development and release discussions take place on GitHub Issues and Pull Requests.",
+        "justification": "Verified from repository documentation and web search that UltraJSON operates no mailing list; all upstream communication is conducted on GitHub.",
+        "queries": [
+          "pi-web-access web_search '\"ultrajson\" official website OR documentation OR mailing list'",
+          "pi-web-access web_search '\"ultrajson\" blog OR announcement OR mailing list'"
+        ],
+        "sources": [
+          {
+            "finding": "Lists no mailing list, forum, or chat channel; all project communication occurs via GitHub.",
+            "url": "https://github.com/ultrajson/ultrajson/blob/191765b67539039b3086cdb2669ba71b2cdac1e4/README.md"
+          },
+          {
+            "finding": "Directs security reports solely to GitHub Security Advisories and non-security issues to GitHub Issues.",
+            "url": "https://github.com/ultrajson/ultrajson/blob/191765b67539039b3086cdb2669ba71b2cdac1e4/.github/SECURITY.md"
+          }
+        ],
+        "status": "not_applicable"
+      },
+      "maintainer_reviews": {
+        "coverage": {
+          "complete": true,
+          "scope": "Read all comments and review threads on the open riscv64 PR (`#695`) and 9 recent/precedent CI, wheel, and policy PRs reviewed by active maintainers `@hugovk` and `@bwoodsend`."
+        },
+        "findings": "Two active maintainers run the repository: Hugo van Kemenade (`@hugovk`, Member, release manager, CI/packaging) and Brénainn Woodsend (`@bwoodsend`, Collaborator, C core and CI reviewer). Both review each other's PRs and require concise PR descriptions, working CI tests, hash-pinned GitHub Actions, and explicit updates to `EXPECTED_DISTS` / `EXPECTED_WHEELS_SHA`. On `#695`, `@bwoodsend` stated a clear policy constraint: `ujson` will not merge `riscv64` wheel builds until PyPI `riscv64` download counts become non-negligible, consistent with his earlier threshold comments on `#652` (s390x/armv7l) and `#701` (Android).",
+        "highlights": [
+          "`@bwoodsend` explicitly held open RISE PR `#695` until PyPI `riscv64` download counts rise above ~25/month.",
+          "`@hugovk` and `@bwoodsend` co-maintain CI/releases and require hash-pinned actions, working tests, and updated `EXPECTED_DISTS` / `EXPECTED_WHEELS_SHA`.",
+          "Maintainers consistently use PyPI BigQuery download counts to gate adding new wheel targets (`#652`, `#695`, `#701`)."
+        ],
+        "queries": [
+          "github-authenticated pull_request_read get_comments/get_reviews on #695, #701, #652, #663, #743, #745, #771, #772, #774, #779"
+        ],
+        "sources": [
+          {
+            "finding": "`@bwoodsend` explicitly deferred `#695`: 'I don't think we should merge this until riscv64's download counts rise to something non-negligible. It was 25 in the last 30 days. I was going to let the PR sit until then.'",
+            "url": "https://github.com/ultrajson/ultrajson/pull/695#issuecomment-4048697702"
+          },
+          {
+            "finding": "`@bwoodsend` cited BigQuery PyPI download counts showing 53 glibc + 46 musl riscv64 downloads vs 19.4M x86_64 and 1.29M aarch64.",
+            "url": "https://github.com/ultrajson/ultrajson/pull/695#issuecomment-3587054624"
+          },
+          {
+            "finding": "`@bwoodsend` again used PyPI download counts to evaluate new wheel targets and required working CI tests before merging.",
+            "url": "https://github.com/ultrajson/ultrajson/pull/701#issuecomment-3864819086"
+          },
+          {
+            "finding": "`@bwoodsend` noted low PyPI download counts justified omitting s390x (263/month) and armv7l (259/month) wheels.",
+            "url": "https://github.com/ultrajson/ultrajson/pull/652#issuecomment-2599791597"
+          },
+          {
+            "finding": "`@hugovk` and `@bwoodsend` instituted `EXPECTED_DISTS` and `EXPECTED_WHEELS_SHA` checks in `deploy.yml` so wheel matrix changes are explicit and verified.",
+            "url": "https://github.com/ultrajson/ultrajson/pull/743#pullrequestreview-4491536312"
+          }
+        ],
+        "status": "searched"
+      },
+      "release_repositories": {
+        "coverage": {
+          "complete": true,
+          "scope": "Audited PyPI latest release (`6.1.0`) wheel inventory, RISE wheel index (`pypi.riseproject.dev`), GitHub Releases, all direct and transitive build/test dependencies on public PyPI, and Linux distro riscv64 packages."
+        },
+        "findings": "Official PyPI release `ujson 6.1.0` publishes 124 binary wheels and 1 sdist, with zero `riscv64` wheels (`requires_dist: null`). GitHub Releases publish source archives only. Downstream, RISE publishes `manylinux_*_riscv64` wheels up to `6.0.0` on `https://pypi.riseproject.dev/simple/ujson/`, and Linux distributions (Ubuntu `python3-ujson`, Alpine `py3-ujson`, Chimera `python-ujson`) package `ujson` for `riscv64`. All direct and transitive build/test dependencies on public PyPI are pure-Python `py3-none-any` wheels: `setuptools-84.2.1-py3-none-any.whl`, `setuptools_scm-10.3.4-py3-none-any.whl`, `vcs_versioning-2.6.0-py3-none-any.whl`, `pytest-9.2.0-py3-none-any.whl`, `packaging-26.4-py3-none-any.whl`, `iniconfig-2.3.1-py3-none-any.whl`, `pluggy-1.7.0-py3-none-any.whl`, and `pygments-2.21.0-py3-none-any.whl`. Neither `PIP_EXTRA_INDEX_URL` nor `PIP_PREFER_BINARY` is required.",
+        "queries": [
+          "fetch https://pypi.org/pypi/ujson/6.1.0/json",
+          "fetch https://pypi.riseproject.dev/simple/ujson/",
+          "fetch PyPI JSON for setuptools, setuptools-scm, vcs-versioning, pytest, packaging, iniconfig, pluggy, pygments",
+          "github-authenticated list_releases ultrajson/ultrajson",
+          "pi-web-access web_search '\"ultrajson\" OR \"ujson\" riscv OR riscv64'"
+        ],
+        "sources": [
+          {
+            "finding": "Latest PyPI release `6.1.0` (2026-11-03) publishes 1 sdist (`ujson-6.1.0.tar.gz`) and 124 wheels (74 Linux wheels across x86_64, aarch64, i686 for manylinux_2_28, manylinux2014, and musllinux_1_2; macOS x86_64/arm64; Windows amd64/win32/arm64) and 0 `riscv64` wheels; project URLs link to https://github.com/ultrajson/ultrajson.",
+            "url": "https://pypi.org/pypi/ujson/6.1.0/json"
+          },
+          {
+            "finding": "RISE wheel index already publishes 30 `manylinux_2_31_riscv64` / `manylinux_2_35_riscv64` / `manylinux_2_39_riscv64` wheels covering ujson 5.10.0 through 6.0.0 (cp310-cp314 and cp314t).",
+            "url": "https://pypi.riseproject.dev/simple/ujson/"
+          },
+          {
+            "finding": "GitHub Releases publish source tarballs/zips only (latest `6.1.0`, published 2026-11-03); wheels are uploaded directly from `deploy.yml` to PyPI via Trusted Publishing.",
+            "url": "https://github.com/ultrajson/ultrajson/releases"
+          },
+          {
+            "finding": "Alpine Linux community repository publishes `py3-ujson` for `riscv64` (musl), confirming musl riscv64 compatibility alongside Ubuntu `python3-ujson`.",
+            "url": "https://pkgs.alpinelinux.org/package/edge/community/riscv64/py3-ujson"
+          }
+        ],
+        "status": "searched"
+      },
+      "tracking_issue": {
+        "coverage": {
+          "complete": true,
+          "scope": "Read the full immutable tracking issue description, checked all comments on riseproject-dev/porting-agent#12 (0 comments), and read the linked downstream wheel-builder workflow in riseproject-dev/python-wheels."
+        },
+        "findings": "Tracking issue `riseproject-dev/porting-agent#12` identifies `ujson` as a Level-0 candidate whose build (`setuptools>=80`, `setuptools-scm[simple]>=9.2`) and test (`pytest`) dependencies are all on public PyPI with no runtime dependencies. The downstream recipe in `riseproject-dev/python-wheels` builds `manylinux_riscv64` wheels cleanly via `cibuildwheel` from the unmodified PyPI sdist. The issue description analyzed version `6.0.0`, while upstream has since released `6.1.0` (still without `riscv64` wheels) and dropped Python 3.10 on `main`. There are no comments on the tracking issue and no prior planning or steering entries in task history.",
+        "queries": [
+          "github-authenticated issue_read get riseproject-dev/porting-agent#12",
+          "github-authenticated issue_read get_comments riseproject-dev/porting-agent#12",
+          "github-authenticated get_file_contents riseproject-dev/python-wheels/.github/workflows/build-ujson.yml"
+        ],
+        "sources": [
+          {
+            "finding": "Requests upstreaming riscv64 wheel support for ultrajson/ultrajson (package ujson) as a Level-0 dependency-graph candidate unblocking 8 downstream python-wheels ports; 0 comments posted as of planning.",
+            "url": "https://github.com/riseproject-dev/porting-agent/issues/12"
+          },
+          {
+            "finding": "Downstream RISE cibuildwheel recipe builds manylinux_riscv64 wheels from the PyPI sdist and tests with pytest using no extra index URLs or source patches.",
+            "url": "https://github.com/riseproject-dev/python-wheels/blob/main/.github/workflows/build-ujson.yml"
+          }
+        ],
+        "status": "searched"
+      },
+      "upstream_issues": {
+        "coverage": {
+          "complete": true,
+          "scope": "Searched all open and closed issues in ultrajson/ultrajson for RISC-V, alternative architectures, and wheel/manylinux/cibuildwheel discussions, and read all matching issues and their complete comment threads."
+        },
+        "findings": "Upstream already has an open RISC-V wheel tracking issue (`#694`) filed by RISE contributor `@justeph` on 2025-11-27 with a linked PR (`#695`). No other RISC-V bugs, build failures, or architecture issues exist in the issue tracker. Wheel-policy discussions in `#741` show maintainers care tightly about wheel-matrix stability and explicitly guard against unintended wheel changes via `EXPECTED_DISTS` and `EXPECTED_WHEELS_SHA`.",
+        "queries": [
+          "github-authenticated search_issues owner=ultrajson repo=ultrajson query='riscv riscv64 rv64'",
+          "github-authenticated search_issues owner=ultrajson repo=ultrajson query='aarch64 arm64 ppc64le s390x loong64 musllinux'",
+          "github-authenticated search_issues owner=ultrajson repo=ultrajson query='wheels manylinux cibuildwheel'",
+          "github-authenticated list_issues owner=ultrajson repo=ultrajson state=OPEN perPage=30"
+        ],
+        "sources": [
+          {
+            "finding": "Open issue 'ci: add riscv64 manylinux/musllinux wheels' opened by `@justeph` (RISE) on 2025-11-27 proposing QEMU-based riscv64 wheel builds via cibuildwheel and offering RISE engineering/runner assistance; 0 comments on the issue itself (discussion moved to linked PR `#695`).",
+            "url": "https://github.com/ultrajson/ultrajson/issues/694"
+          },
+          {
+            "finding": "Closed issue 'Request: Re-add manylinux2014 wheels' where `@hugovk` and `@bwoodsend` decided to ship both manylinux_2_28 and manylinux2014 wheels and add strict wheel-count and SHA1 fingerprint checks in deploy.yml.",
+            "url": "https://github.com/ultrajson/ultrajson/issues/741"
+          },
+          {
+            "finding": "Historical closed issue requesting manylinux2014_aarch64 wheels, resolved by `#422`.",
+            "url": "https://github.com/ultrajson/ultrajson/issues/421"
+          },
+          {
+            "finding": "Historical closed issue tracking an aarch64 wheel deploy failure, resolved by `@bwoodsend` in `#465`.",
+            "url": "https://github.com/ultrajson/ultrajson/issues/464"
+          }
+        ],
+        "status": "searched"
+      },
+      "upstream_pull_requests": {
+        "coverage": {
+          "complete": true,
+          "scope": "Searched all open, closed, and merged pull requests in ultrajson/ultrajson for RISC-V, architectures, and wheel/cibuildwheel changes, and read full diffs, comments, and reviews for `#695`, `#701`, `#652`, `#663`, `#743`, `#745`, `#771`, `#772`, `#774`, and `#779`."
+        },
+        "findings": "An open RISE PR (`#695`) already exists for adding `riscv64` wheels to `.github/workflows/deploy.yml`. On 2025-11-27 `@bwoodsend` posted BigQuery PyPI download counts showing 53 glibc and 46 musl `riscv64` downloads vs 19.4M `x86_64` and 1.29M `aarch64`, and on 2026-03-12 explicitly stated: 'I don't think we should merge this until riscv64's download counts rise to something non-negligible. It was 25 in the last 30 days. I was going to let the PR sit until then.' Since `#695` was opened, `deploy.yml` was substantially refactored (`#715` hash-pinning, `#743` dist count + SHA1 check, `#745` dual manylinux batches, `#771` cibuildwheel v4.3.5, `#772` drop Python 3.10), leaving `#695` with merge conflicts.",
+        "queries": [
+          "github-authenticated search_pull_requests owner=ultrajson repo=ultrajson query='riscv OR riscv64 OR rv64'",
+          "github-authenticated search_pull_requests owner=ultrajson repo=ultrajson query='aarch64 OR arm64 OR ppc64le OR s390x OR loong64 OR cross-arch'",
+          "github-authenticated search_pull_requests owner=ultrajson repo=ultrajson query='wheel OR manylinux OR cibuildwheel'",
+          "github-authenticated list_pull_requests owner=ultrajson repo=ultrajson state=all sort=updated direction=desc perPage=30"
+        ],
+        "sources": [
+          {
+            "finding": "Open PR 'Add riscv64 manylinux/musllinux wheels' by `@justeph` (2025-11-27) adding a QEMU-based ubuntu-24.04 riscv64 row to deploy.yml; currently has merge conflicts (`mergeable_state: dirty`) and is explicitly held by `@bwoodsend` due to low PyPI download counts.",
+            "url": "https://github.com/ultrajson/ultrajson/pull/695"
+          },
+          {
+            "finding": "Closed unmerged Android wheel PR where `@bwoodsend` again contrasted Android (~1943 monthly aarch64 downloads) with riscv64 ('This one's a bit easier to justify than the riscv64 one') and closed the PR due to untested wheels.",
+            "url": "https://github.com/ultrajson/ultrajson/pull/701"
+          },
+          {
+            "finding": "Merged PR by `@hugovk` moving aarch64 wheel builds from QEMU to native `ubuntu-24.04-arm`; `@bwoodsend` noted s390x (263/month) and armv7l (259/month) were low enough to justify not building wheels.",
+            "url": "https://github.com/ultrajson/ultrajson/pull/652"
+          },
+          {
+            "finding": "Merged PR adding Windows ARM64 wheels on native `windows-11-arm` runner, reviewed and approved by `@hugovk`.",
+            "url": "https://github.com/ultrajson/ultrajson/pull/663"
+          },
+          {
+            "finding": "Merged PR by `@hugovk` (approved by `@bwoodsend`) adding `EXPECTED_DISTS` and `EXPECTED_WHEELS_SHA` verification to `deploy.yml`.",
+            "url": "https://github.com/ultrajson/ultrajson/pull/743"
+          },
+          {
+            "finding": "Merged PR by `@hugovk` (approved by `@bwoodsend`) splitting Linux wheel builds into `manylinux_2_28` and `manylinux2014` batches.",
+            "url": "https://github.com/ultrajson/ultrajson/pull/745"
+          },
+          {
+            "finding": "Merged PR upgrading `pypa/cibuildwheel` to `v4.3.5` and adding PyPy 3.12 and GraalPy 3.13 wheels (released in 6.1.0).",
+            "url": "https://github.com/ultrajson/ultrajson/pull/771"
+          },
+          {
+            "finding": "Merged PR by `@hugovk` (approved by `@bwoodsend`) dropping EOL Python 3.10 and updating `EXPECTED_DISTS` to 112.",
+            "url": "https://github.com/ultrajson/ultrajson/pull/772"
+          }
+        ],
+        "status": "searched"
+      },
+      "website": {
+        "coverage": {
+          "complete": true,
+          "scope": "Checked pyproject.toml URLs, PyPI project metadata, GitHub organization profile, and web search for any standalone official website."
+        },
+        "findings": "UltraJSON has no standalone official website; its Homepage, Download, and Source links all point to the GitHub repository and PyPI page.",
+        "justification": "Verified from `pyproject.toml`, PyPI metadata, the `ultrajson` GitHub organization profile, and web search that the project maintains no standalone website outside GitHub and PyPI.",
+        "queries": [
+          "pi-web-access web_search '\"ultrajson\" official website OR documentation OR mailing list'",
+          "read fork/pyproject.toml project URLs"
+        ],
+        "sources": [
+          {
+            "finding": "Sets urls.Homepage, urls.Download, and urls.Source all to https://github.com/ultrajson/ultrajson.",
+            "url": "https://github.com/ultrajson/ultrajson/blob/191765b67539039b3086cdb2669ba71b2cdac1e4/pyproject.toml"
+          },
+          {
+            "finding": "PyPI project page lists only the GitHub repository URL and renders README.md, with no external website or ReadTheDocs site.",
+            "url": "https://pypi.org/project/ujson/"
+          }
+        ],
+        "status": "not_applicable"
+      }
+    },
+    "schema_version": 4,
+    "summary": "`ultrajson/ultrajson` publishes the `ujson` C/C++ Python extension (latest release `6.1.0` on 2026-11-03 with 124 wheels on PyPI and 0 `riscv64` wheels). Technically, `ujson` already builds and passes its full test suite on `linux/riscv64` with no source modifications (verified in the `ubuntu-24.04-riscv` reproduction container: 476 passed, 1 skipped, 1 xfailed), bundled `double-conversion` already handles `__riscv`, and all build/test dependencies (`setuptools`, `setuptools-scm`, `pytest`) are pure-Python wheels on public PyPI.\n\nHowever, upstream already has an open RISE-authored issue (`#694`) and open PR (`#695`) to add `riscv64` manylinux/musllinux wheels. Maintainer `@bwoodsend` explicitly deferred merging `#695` on 2026-03-12 because PyPI `riscv64` download counts were ~25 in the prior 30 days, and the repository README declares UltraJSON to be in maintenance-only mode. Opening a competing automated PR would duplicate `#695` without resolving the maintainer's non-technical adoption threshold. This contribution is therefore parked; downstream users can continue using the `riscv64` wheels published by `riseproject-dev/python-wheels` on `pypi.riseproject.dev`, and future upstreaming should coordinate on `#695` once adoption or runner support changes.",
+    "tracking_issue_description_digest": "e42d641a977bb1b21420a635c1ef2bcc92eab32a921d21e8ac2b2b83d42cf351"
+  },
+  "digests": {
+    "artifact": "sha256:98c560c5e5471cfa1e361f51c45b310cb4256615c3553a3f1c5961bf0cf7e564"
+  },
+  "evidence_id": "plan-ultrajson--ultrajson--12-r0",
+  "kind": "plan",
+  "limitations": [],
+  "policy_version": "2026-11-18.1-proposed",
+  "schema_version": 1,
+  "summary": "Parking ultrajson/ultrajson (ujson): although ujson 6.1.0 lacks riscv64 wheels on PyPI and builds/tests cleanly on linux/riscv64 with zero source patches (476 passed in ubuntu-24.04-riscv container), RISE contributor `@justeph` already has open upstream issue `#694` and PR `#695` adding riscv64 wheels, which maintainer `@bwoodsend` explicitly put on hold until PyPI riscv64 download counts rise above ~25/month. Downstream users are already served by pypi.riseproject.dev."
+}
