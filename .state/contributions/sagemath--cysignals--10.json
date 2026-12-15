@@ -1,6 +1,6 @@
 {
   "active_task": null,
-  "activity": "preparing",
+  "activity": "waiting_upstream_pr",
   "admission_class": "configuration_integration",
   "admission_override": null,
   "budget": {
@@ -61,8 +61,9 @@
     "revision": 5
   },
   "handoff_request": {
-    "command_id": "observation-ci-1496886403-49544999144-1",
-    "head": "d06616d976f4e4c0b42c87d55d5108fda1369c6c",
+    "command_id": "package-comment-7743640801",
+    "comment_url": "https://github.com/riseproject-dev/porting-agent/issues/10#issuecomment-7743640801",
+    "head": "43cabfcc2f51b8853170c07869c76bb356cc82d2",
     "revision": 5
   },
   "last_ci_evidence_id": "ci-1496886403-49544999144-1",
@@ -79,7 +80,13 @@
   "paused_by": null,
   "paused_reason": null,
   "pending_feedback_evidence_ids": [],
-  "pending_human_action": null,
+  "pending_human_action": {
+    "counter": null,
+    "escalated_at": null,
+    "kind": "open_upstream_pr",
+    "reminded_at": null,
+    "requested_at": "2026-12-15T17:23:51.085001+00:00"
+  },
   "phase": "handoff",
   "plan_evidence_id": "plan-sagemath--cysignals--10-r0",
   "prerequisite_ids": [],
@@ -118,7 +125,7 @@
     "number": 10,
     "url": "https://github.com/riseproject-dev/porting-agent/issues/10"
   },
-  "updated_at": "2026-12-15T17:21:52.129497+00:00",
+  "updated_at": "2026-12-15T17:23:51.085001+00:00",
   "upstream": {
     "base_ref": "main",
     "base_sha": "a845dc60f82336f6ffcda51170c6fa6adc0da503",
