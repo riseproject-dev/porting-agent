@@ -1114,6 +1114,9 @@ call: `{"path": "porting-out"}` (the native handler names the artifact
   `patch_digest` is the sha256 of `patches.mbox`, or null. `head` is the
   full SHA of the last commit of your series (`git -C fork rev-parse HEAD`
   once the series is final), or null when `operation` is `none`.
+  `reconstruction_base` is the full SHA your series starts from: the task's
+  `expected_head` for `append`, the task's `base_sha` for `rewrite`, or null
+  when `operation` is `none`. Trusted code rejects any other value.
 - `patches.mbox`: for `append`, run `git -C fork format-patch --stdout` from
   `expected_head`; for `rewrite`, use `base_sha`. Omit it
   when `operation` is `none`.

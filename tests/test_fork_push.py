@@ -177,6 +177,8 @@ class TestPush(_ForkFixture, unittest.TestCase):
             ("another fork", good, bundle, {"repo": {"id": 3, "full_name": FORK}},
              "identity changed"),
             ("another revision", dict(good, expected_revision=4), bundle, {}, "revision"),
+            ("another series base", dict(good, reconstruction_base="a" * 40), bundle, {},
+             f"reconstruction_base must be the task's expected_head ({self.base}) for append"),
         )
         for name, proposal, path, kwargs, why in cases:
             with self.subTest(case=name):

@@ -222,7 +222,10 @@ def check_proposal(proposal: dict, record: dict, task: dict, *, allow_no_change:
         raise PushRejected("proposal names another fork")
     expected_base = task["expected_head"] if proposal["operation"] == "append" else record["upstream"]["base_sha"]
     if proposal.get("reconstruction_base") != expected_base:
-        raise PushRejected("the proposal's series base is not the trusted one for this operation")
+        start = "expected_head" if proposal["operation"] == "append" else "base_sha"
+        raise PushRejected(
+            f"the proposal's series base is not the trusted one for this operation: "
+            f"reconstruction_base must be the task's {start} ({expected_base}) for {proposal['operation']}")
     if not _SHA.match(str(proposal.get("head") or "")):
         raise PushRejected("the proposal names no head commit to push")
 

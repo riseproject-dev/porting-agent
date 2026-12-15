@@ -98,7 +98,7 @@ The trusted worker gate accepts a `patch` or `no_change` outcome only with at le
 
 ## The push
 
-The worker commits its patch in its checkout of the fork and delivers the commits as a git bundle (`series.bundle`), the same series as `patches.mbox` for its reviewers, a proposal whose `head` names the last commit, and its report. The `push` job of the same worker run, on a fresh runner after the agent job ended:
+The worker commits its patch in its checkout of the fork and delivers the commits as a git bundle (`series.bundle`), the same series as `patches.mbox` for its reviewers, a proposal whose `head` names the last commit and whose `reconstruction_base` names the start of the series (`expected_head` for an append, `base_sha` for a rewrite), and its report. The worker prompt states both; a `reconstruction_base` other than that start is rejected before the push, and the rejection names the expected commit. The `push` job of the same worker run, on a fresh runner after the agent job ended:
 
 - verifies the Result of the run and, without any token, checks the proposal against the trusted task and record, pushes nothing while the policy is `read_only`, runs the final check against the branch head read now, confirms the fork's identity, and unbundles the commits into a fresh bare repository (the head must descend from the start of the series and from the approved base);
 - mints a token for exactly that fork with `contents: write`, and `workflows: write` only when a commit touches `.github/workflows/`;
