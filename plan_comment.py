@@ -12,7 +12,7 @@ import urllib.request
 from datetime import datetime, timezone
 from pathlib import Path
 
-from comment_links import link, linkify, quiet_mentions
+from comment_links import link, link_references, linkify, quiet_mentions
 from common import CONTROL_REPO, canonical_json
 from plan_gate import validate
 
@@ -381,7 +381,9 @@ def render(plan: dict, task: dict, result: dict) -> str:
     def assemble() -> str:
         lines = head + [line for title, body in folded for line in _details(title, body)] + tail
         # A person is named, never notified: a bare `@user` becomes a code span.
-        return quiet_mentions(linkify("\n".join(lines)))
+        # A reference is a code span linked to its page: clickable, and it
+        # cross-references nothing.
+        return link_references(quiet_mentions(linkify("\n".join(lines))), task.get("upstream"))
 
     body = assemble()
     while len(body.encode()) > MAX_BODY:

@@ -389,7 +389,7 @@ class TestPlanDecisionReadings(unittest.TestCase):
                 # The reason is shown once, as readable Markdown: nothing in it
                 # notifies, links to another site, or is an HTML comment.
                 shown = body.split("<details>")[0]
-                self.assertIn("- Reason: `@everyone` **pwned** x hidden.", shown)
+                self.assertIn("- Reason: [`@everyone`](https://github.com/everyone) **pwned** x hidden.", shown)
                 self.assertNotIn("evil.example", body)
                 for fragment in ("@everyone", "pwned", "hidden"):
                     self.assertEqual(shown.count(fragment), 1, fragment)

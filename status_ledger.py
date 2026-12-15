@@ -332,7 +332,7 @@ def _provisioning_failure_guidance(details: dict) -> str:
             "failure, correct the cause, then post `/upstreaming resume`, or `/upstreaming park`.")
 
 
-def _observed(event: dict) -> str:
+def _observed(event: dict, record: dict | None = None) -> str:
     """What the event observed, as bounded data: heads, links the pipeline
     recorded, the upstream pull request, a mismatch, release data."""
     details = event.get("details") or {}
@@ -384,7 +384,12 @@ def _observed(event: dict) -> str:
                      "the next change; `/upstreaming pause` keeps it stopped.")
     if kind in ("open_development_pr", "confirm_development_pr") \
             and details.get("pr_number") is not None:
-        parts.append(f"Development PR #{_quotable(details.get('pr_number'))}.")
+        number = _quotable(details.get("pr_number"))
+        fork = ((record or {}).get("fork") or {}).get("name")
+        # The development PR is in the fork, so it is linked there: a bare
+        # number would link a pull request of this repository.
+        parts.append(f"Development PR [`#{number}`](https://github.com/{fork}/pull/{number})."
+                     if fork and number.isdigit() else f"Development PR `#{number}`.")
     if failed_step(event) == lifecycle.DEVELOPMENT_PR_NOT_OPENED or (
             kind == "record_reminder"
             and details.get("pending_human_action") == lifecycle.DEVELOPMENT_PR_NOT_OPENED):
@@ -1345,7 +1350,7 @@ def render(event: dict, record: dict, run_url: str, ci: tuple[dict, list[dict]] 
                    or f"Recorded `{_quotable(kind)}`.")
         if kind == "record_explanation":
             message += _quoted_comments(event)
-        message += _observed(event)
+        message += _observed(event, record)
         if kind == "pause_on_processing_error":
             message += _processing_error(event)
         message += _budget_note(event)
@@ -1366,9 +1371,12 @@ def render(event: dict, record: dict, run_url: str, ci: tuple[dict, list[dict]] 
                  f"[Workflow run]({run_url})")
     marker = f"<!-- upstreaming-ledger:{record['contribution_id']}:{event['sequence']} -->"
     references = "".join(f"[{n}]: {url}\n" for n, url in enumerate(ci_urls, 1))
-    return ("\n".join(visible) + "\n\n<details>\n<summary>Details</summary>\n\n" + technical
+    # A reference held in a code span is linked to its page: clickable, and
+    # it still notifies and cross-references nothing.
+    upstream = (record.get("upstream") or {}).get("full_name")
+    return comment_links.link_references("\n".join(visible) + "\n\n<details>\n<summary>Details</summary>\n\n" + technical
             + commands_block + "\n\n</details>\n\n" + (references + "\n" if references else "")
-            + marker)
+            + marker, upstream)
 
 
 # --------------------------------------------------------------------------
