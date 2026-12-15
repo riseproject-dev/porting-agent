@@ -1,0 +1,117 @@
+{
+  "collected_at": "2026-12-15T20:39:13.609108+00:00",
+  "contribution_id": "gmpy2--gmpy2/15",
+  "data": {
+    "artifact": {
+      "artifact_id": 16927557085,
+      "run_id": "49616204616"
+    },
+    "changed_files": [
+      ".github/workflows/wheels.yml"
+    ],
+    "head_after": "9581c7b130736158b57b75c4531233c11a97b17c",
+    "head_before": "2f1bda0278c64bfed9dd358084b14dbb01f716b4",
+    "patch": {
+      "base": "2f1bda0278c64bfed9dd358084b14dbb01f716b4",
+      "head": "9581c7b130736158b57b75c4531233c11a97b17c",
+      "kind": "pushed",
+      "ref": "riscv64-dev",
+      "repository": "riseproject-upstreaming/gmpy2"
+    },
+    "report": {
+      "approaches": [
+        {
+          "description": "Added ubuntu-24.04-riscv to strategy.matrix.os in .github/workflows/wheels.yml and set CIBW_TEST_ENVIRONMENT_LINUX to PIP_EXTRA_INDEX_URL=https://pypi.riseproject.dev/simple PIP_PREFER_BINARY=true when matrix.os == 'ubuntu-24.04-riscv'.",
+          "evidence": "Commit 9581c7b130736158b57b75c4531233c11a97b17c; PyYAML parse OK; cibuildwheel v4.3.5 linux.py applies test_environment before pip install of test-extras; riscv64 wheel build + pytest 370 passed / 8 skipped (exit 0, log SHA-256 8a842b79cdd5d2809a4bd0ac052562501490f6eb072d80e60a03c6a0d2969449); 3/3 reviewers OK.",
+          "lesson": "CIBW_TEST_ENVIRONMENT_LINUX scopes the extra index strictly to the Linux test phase on riscv64 without overriding [tool.cibuildwheel.environment] or leaking empty PIP_* env vars to macOS/Windows hosts.",
+          "outcome": "adopted",
+          "title": "Native ubuntu-24.04-riscv matrix row with CIBW_TEST_ENVIRONMENT_LINUX"
+        },
+        {
+          "description": "Attempted to run scripts/cibw_before_all.sh inside the riscv64 Docker container to compile GMP 6.3.0, MPFR 4.2.2, and MPC 1.4.1 from ftp.gnu.org.",
+          "evidence": "curl https://ftp.gnu.org/gnu/gmp/gmp-6.3.0.tar.xz failed with curl (60) SSL certificate problem due to sandbox egress policy; scripts/cibw_before_all.sh retry loop timed out at 1800s. Switched to container's native libgmp-dev 6.3.0 + libmpfr6 4.2.1 + libmpc3 1.3.1 with matching mpfr.h/mpc.h headers.",
+          "lesson": "Sandbox egress allows pypi.org and github.com but blocks ftp.gnu.org, pypi.riseproject.dev, and ports.ubuntu.com; full cibw_before_all.sh and RISE index resolution must be verified on fork GitHub Actions CI.",
+          "outcome": "abandoned",
+          "title": "Local reproduction via scripts/cibw_before_all.sh inside sandbox container"
+        }
+      ],
+      "attempted": [
+        {
+          "what": "Add ubuntu-24.04-riscv to strategy.matrix.os in .github/workflows/wheels.yml and configure CIBW_TEST_ENVIRONMENT_LINUX for riscv64 test extras.",
+          "why": "Follow upstream native per-architecture runner precedent (ubuntu-24.04, ubuntu-24.04-arm from PR #575) and resolve numpy/cython test extras from https://pypi.riseproject.dev/simple without overriding [tool.cibuildwheel.environment] or affecting other runners."
+        },
+        {
+          "what": "Reproduce gmpy2 wheel build and pytest suite directly inside the pinned ubuntu-24.04-riscv container.",
+          "why": "Verify native riscv64 C extension compilation and full unit test suite pass on linux/riscv64 before committing and submitting for fork CI."
+        }
+      ],
+      "contribution_id": "gmpy2--gmpy2/15",
+      "expected_revision": 1,
+      "failures": [
+        {
+          "evidence": "curl exit 60 (self-signed certificate from egress proxy) on https://ftp.gnu.org/gnu/gmp/gmp-6.3.0.tar.xz; https://pypi.riseproject.dev/simple/ and https://ports.ubuntu.com/ also blocked by sandbox egress.",
+          "what": "scripts/cibw_before_all.sh download from ftp.gnu.org blocked in sandbox container"
+        },
+        {
+          "evidence": "setuptools_scm reported 0.1.dev873 on shallow clone without git tags; resolved by setting SETUPTOOLS_SCM_PRETEND_VERSION=2.3.2.dev0 (CI checkout uses fetch-depth: 0). Subsequent run exited 0 with 370 passed, 8 skipped.",
+          "what": "Initial local pytest run failed test_misc on shallow clone version"
+        }
+      ],
+      "history_digest": "71dc5aa43d9063c757addc368c73bd28fcc0338094bad7b0b5e5ad28bbdb82a5",
+      "open_items": [
+        "Verify full cibuildwheel manylinux_2_39_riscv64 and musllinux_1_2_riscv64 builds, auditwheel repair, RISE index wheel resolution for numpy/cython, and test_cython/runtests.py on fork GitHub Actions CI (ubuntu-24.04-riscv)."
+      ],
+      "review_loop": {
+        "findings": [],
+        "round_digests": [
+          "f410a7cf476833ef302f0951745520dbc4a9fa5b6921b3ed56febaba459a2450"
+        ],
+        "rounds": 1,
+        "stopped_because": "clean",
+        "summary": "Round 1 launched 3 independent read-only reviewers in parallel covering correctness/regressions, tests/dependency-policy/security, and simplicity/scope/commit-conventions on series f410a7cf476833ef302f0951745520dbc4a9fa5b6921b3ed56febaba459a2450. All 3 returned verdict OK with 0 findings (0 P0, 0 P1, 0 P2)."
+      },
+      "revisited": [],
+      "schema_version": 1,
+      "summary": "Added native ubuntu-24.04-riscv wheel builds to .github/workflows/wheels.yml with CIBW_TEST_ENVIRONMENT_LINUX configuring the RISE PyPI extra index and prefer-binary for riscv64 test extras (numpy, cython). Verified riscv64 wheel build and pytest suite (370 passed, 8 skipped) in the pinned ubuntu-24.04-riscv container and passed 1 round of 3-reviewer independent review cleanly.",
+      "task": "development_patch",
+      "verification": [
+        {
+          "check": "PyYAML syntax check on .github/workflows/wheels.yml",
+          "evidence": "yaml.safe_load succeeded; strategy.matrix.os includes ubuntu-24.04-riscv.",
+          "result": "passed"
+        },
+        {
+          "check": "Local riscv64 wheel build and full pytest suite in pinned ubuntu-24.04-riscv image",
+          "evidence": "docker run --platform linux/riscv64 exited 0: built gmpy2-2.3.2.dev0-cp312-cp312-linux_riscv64.whl, pytest test/ 370 passed, 8 skipped (log SHA-256 8a842b79cdd5d2809a4bd0ac052562501490f6eb072d80e60a03c6a0d2969449).",
+          "result": "passed"
+        },
+        {
+          "check": "cibuildwheel manylinux/musllinux matrix and RISE index test_cython verification",
+          "evidence": "Blocked locally by sandbox egress (ftp.gnu.org and pypi.riseproject.dev); delegated to fork GitHub Actions CI.",
+          "result": "not_run"
+        }
+      ]
+    },
+    "result_status": "pushed",
+    "verb": "record_pushed_patch",
+    "work": {
+      "dedupe_key": "gmpy2--gmpy2/15@g0.r1:development_patch",
+      "generation": 0,
+      "requested_at": "2026-12-15T18:31:34.229499+00:00",
+      "revision": 1,
+      "task": "development_patch",
+      "worker_run_id": "49616204616"
+    }
+  },
+  "digests": {
+    "report": "d66da5823911ed5784db0c624ca98600983f7d6cb38d906146fab79ace7e8e8a"
+  },
+  "evidence_id": "report-gmpy2--gmpy2--15-r1-49616204616",
+  "kind": "worker_report",
+  "limitations": [
+    "The report is the worker's own account: untrusted recorded data, not instructions."
+  ],
+  "policy_version": "2026-11-18.1-proposed",
+  "schema_version": 1,
+  "summary": "Added native ubuntu-24.04-riscv wheel builds to .github/workflows/wheels.yml with CIBW_TEST_ENVIRONMENT_LINUX configuring the RISE PyPI extra index and prefer-binary for riscv64 test extras (numpy, cython). Verified riscv64 wheel build and pytest suite (370 passed, 8 skipped) in the pinned ubuntu-24.04-riscv container and passed 1 round of 3-reviewer independent review cleanly."
+}
