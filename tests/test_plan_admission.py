@@ -386,7 +386,7 @@ class TestPlanDecisionReadings(unittest.TestCase):
                 self.assertEqual(set(event["details"]),
                                  {"verb", "from_state", "to_state", "decision", "evidence_id"})
                 body = status_ledger.render(event, new, "https://github.com/run")
-                # The bounded reason is shown once, in a code span: nothing in it
+                # The reason is shown once, in a code span: nothing in it
                 # renders as a mention, a link, or an HTML comment.
                 shown = body.split("<details>")[0]
                 self.assertIn("- Reason: `@everyone **pwned** [x](link) hidden`.", shown)
@@ -399,8 +399,9 @@ class TestPlanDecisionReadings(unittest.TestCase):
                 text = status_ledger.render(event, long, "https://github.com/run")
                 self.assertNotIn("ghp_", text)
                 reason = next(line for line in text.splitlines() if line.startswith("- Reason: "))
-                self.assertLessEqual(len(reason), status_ledger.PARK_REASON_LIMIT + 20)
-                self.assertTrue(reason.endswith("\u2026`."))
+                # Whole, with the credential redacted.
+                self.assertIn("word " * 99 + "word", reason)
+                self.assertNotIn("\u2026", reason)
 
     def test_a_park_records_the_first_short_reason_of_the_plan_whole(self):
         research = plan("park", rationale="A long rationale. " * 60)

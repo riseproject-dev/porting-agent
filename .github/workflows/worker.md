@@ -1103,8 +1103,9 @@ call: `{"path": "porting-out"}` (the native handler names the artifact
   every item in human-relay `reviews`, `comments`, and `conversation_comments`,
   add one `feedback_responses` entry with its numeric ID and a short factual
   description of the implemented change: one or two short, simple sentences
-  of at most 200 characters, with no paragraph (a longer text is cut at 300
-  characters). Trusted code posts these responses
+  of at most 200 characters, with no paragraph. It is posted whole, as you
+  write it, as a reply under the reviewer's comment: inline Markdown only,
+  and every GitHub handle in a code span (`` `@user` ``). Trusted code posts these responses
   only after an accepted push and resolves inline review threads. Do not claim a
   change was made unless it is present in the delivered series.
   `patch_digest` is the sha256 of `patches.mbox`, or null. `head` is the

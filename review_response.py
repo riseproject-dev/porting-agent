@@ -92,16 +92,10 @@ def marker(comment_id: int, head: str) -> str:
     return f"<!-- upstreaming-feedback-response:{comment_id}:{head} -->"
 
 
-# A reply is a line or two: the worker's text, on one line, cut at this length.
-MAX_REPLY = 300
-
-
 def short_reply(summary: str) -> str:
-    """The worker's response text as one short line."""
-    text = " ".join(str(summary).split())
-    if len(text) > MAX_REPLY:
-        text = text[:MAX_REPLY - 1].rsplit(" ", 1)[0].rstrip(",;:") + "\u2026"
-    return linkify(text)
+    """The worker's response text as one line, whole: the worker writes it
+    short, and the Result schema bounds it."""
+    return linkify(" ".join(str(summary).split()))
 
 
 def response_body(item: Feedback, summary: str, head: str) -> str:
