@@ -1,0 +1,40 @@
+{
+  "at": "2026-12-15T01:33:06.701337+00:00",
+  "cause": {
+    "id": "ci-1496886403-49435761983-1",
+    "type": "observation"
+  },
+  "contribution_id": "sagemath--cysignals/10",
+  "details": {
+    "charged": [
+      "test_reruns"
+    ],
+    "evidence_id": "ci-1496886403-49435761983-1",
+    "from_state": "development.waiting_ci",
+    "head": "c48ab0e8f2634cdd482baff19f09514f3750e607",
+    "interrupted_jobs": [
+      "macos-latest with python 3.14",
+      "macos-latest with python 3.15",
+      "macos-latest with python 3.13",
+      "macos-latest with python 3.14t"
+    ],
+    "runs": [
+      {
+        "from_attempt": 1,
+        "run_id": 49435761983
+      }
+    ],
+    "to_state": "development.waiting_ci",
+    "verb": "rerun_interrupted_ci"
+  },
+  "from": {},
+  "kind": "rerun_interrupted_ci",
+  "revision_bumped": false,
+  "run": {
+    "attempt": 1,
+    "id": 49439100467
+  },
+  "schema_version": 1,
+  "sequence": 13,
+  "to": {}
+}
