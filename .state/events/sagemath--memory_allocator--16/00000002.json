@@ -1,0 +1,32 @@
+{
+  "at": "2026-12-15T18:16:29.918368+00:00",
+  "cause": {
+    "id": "provision-r0-1",
+    "type": "tick"
+  },
+  "contribution_id": "sagemath--memory_allocator/16",
+  "details": {
+    "fork": "riseproject-upstreaming/memory_allocator",
+    "from_state": "queued.provisioning",
+    "head": "9d4cb6baf630ee2e937400eab75b25cd5c222d03",
+    "reused": false,
+    "to_state": "planning.idle",
+    "verb": "provision_fork"
+  },
+  "from": {
+    "activity": "provisioning",
+    "phase": "queued"
+  },
+  "kind": "provision_fork",
+  "revision_bumped": false,
+  "run": {
+    "attempt": 1,
+    "id": 49612147912
+  },
+  "schema_version": 1,
+  "sequence": 2,
+  "to": {
+    "activity": "idle",
+    "phase": "planning"
+  }
+}
