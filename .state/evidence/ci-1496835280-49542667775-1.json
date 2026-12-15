@@ -1,0 +1,458 @@
+{
+  "ci": {
+    "artifacts": [],
+    "base_sha": "658f547ece008a841d62dff9f92be3419d2b7bf6",
+    "event": "pull_request",
+    "expected_wheels": [],
+    "head_sha": "68d35d3a536dfe4a0b6af600723ae8f3b3029a8c",
+    "jobs": [
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 152535697223,
+        "name": "manylinux1 auto on ubuntu-24.04 (py27)",
+        "runner_labels": [
+          "ubuntu-24.04"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 152535697523,
+        "name": "py37 on aarch64 (py36-38)",
+        "runner_labels": [
+          "ubuntu-24.04"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 152535697616,
+        "name": "py314 on aarch64",
+        "runner_labels": [
+          "ubuntu-24.04"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 152535697651,
+        "name": "py37 on ppc64le (py36-38)",
+        "runner_labels": [
+          "ubuntu-24.04"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 152535697665,
+        "name": "py314 on riscv64",
+        "runner_labels": [
+          "ubuntu-24.04"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 152535697746,
+        "name": "auto64 on windows-2025 (py36-38)",
+        "runner_labels": [
+          "windows-2025"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 152535697755,
+        "name": "py36 on ppc64le (py36-38)",
+        "runner_labels": [
+          "ubuntu-24.04"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 152535697762,
+        "name": "PyPy 3.11/3.12 on ubuntu-24.04 (x86_64)",
+        "runner_labels": [
+          "ubuntu-24.04"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 152535697767,
+        "name": "PyPy 3.11/3.12 on ubuntu-24.04-arm (aarch64)",
+        "runner_labels": [
+          "ubuntu-24.04-arm"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 152535697774,
+        "name": "py315 on riscv64",
+        "runner_labels": [
+          "ubuntu-24.04"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 152535697775,
+        "name": "auto32 on windows-2025 (py36-38)",
+        "runner_labels": [
+          "windows-2025"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 152535697828,
+        "name": "py38 on aarch64 (py36-38)",
+        "runner_labels": [
+          "ubuntu-24.04"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 152535697856,
+        "name": "PyPy 3.11/3.12 on windows-2025 (AMD64)",
+        "runner_labels": [
+          "windows-2025"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 152535697863,
+        "name": "Python 2.7 on Windows x86",
+        "runner_labels": [
+          "windows-2025"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 152535697919,
+        "name": "ARM64 on windows-11-arm",
+        "runner_labels": [
+          "windows-11-arm"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 152535697945,
+        "name": "manylinux2010 auto on ubuntu-24.04 (py36-38)",
+        "runner_labels": [
+          "ubuntu-24.04"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 152535697962,
+        "name": "Build Source Distribution",
+        "runner_labels": [
+          "ubuntu-latest"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 152535697981,
+        "name": "py38 on ppc64le (py36-38)",
+        "runner_labels": [
+          "ubuntu-24.04"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 152535698002,
+        "name": "Python 2.7 on Windows x64",
+        "runner_labels": [
+          "windows-2025"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 152535698004,
+        "name": "py36 on aarch64 (py36-38)",
+        "runner_labels": [
+          "ubuntu-24.04"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 152535698093,
+        "name": "manylinux2014 auto on ubuntu-24.04 (py36-38)",
+        "runner_labels": [
+          "ubuntu-24.04"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 152535698156,
+        "name": "auto32 on windows-2025",
+        "runner_labels": [
+          "windows-2025"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 152535698170,
+        "name": "manylinux2014 x86_64 i686 on ubuntu-24.04",
+        "runner_labels": [
+          "ubuntu-24.04"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 152535698209,
+        "name": "auto64 on windows-2025",
+        "runner_labels": [
+          "windows-2025"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 152535698278,
+        "name": "py312 on aarch64",
+        "runner_labels": [
+          "ubuntu-24.04"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 152535698284,
+        "name": "py310 on aarch64",
+        "runner_labels": [
+          "ubuntu-24.04"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 152535698299,
+        "name": "py313 on ppc64le",
+        "runner_labels": [
+          "ubuntu-24.04"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 152535698318,
+        "name": "py312 on ppc64le",
+        "runner_labels": [
+          "ubuntu-24.04"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 152535698323,
+        "name": "py39 on aarch64",
+        "runner_labels": [
+          "ubuntu-24.04"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 152535698325,
+        "name": "py310 on ppc64le",
+        "runner_labels": [
+          "ubuntu-24.04"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 152535698344,
+        "name": "py313 on aarch64",
+        "runner_labels": [
+          "ubuntu-24.04"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 152535698414,
+        "name": "py312 on riscv64",
+        "runner_labels": [
+          "ubuntu-24.04"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 152535698438,
+        "name": "py315 on aarch64",
+        "runner_labels": [
+          "ubuntu-24.04"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 152535698444,
+        "name": "py39 on ppc64le",
+        "runner_labels": [
+          "ubuntu-24.04"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 152535698450,
+        "name": "py313 on riscv64",
+        "runner_labels": [
+          "ubuntu-24.04"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 152535698497,
+        "name": "py311 on aarch64",
+        "runner_labels": [
+          "ubuntu-24.04"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 152535698499,
+        "name": "py310 on riscv64",
+        "runner_labels": [
+          "ubuntu-24.04"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 152535698520,
+        "name": "py39 on riscv64",
+        "runner_labels": [
+          "ubuntu-24.04"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 152535698577,
+        "name": "py311 on riscv64",
+        "runner_labels": [
+          "ubuntu-24.04"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 152535698596,
+        "name": "py315 on ppc64le",
+        "runner_labels": [
+          "ubuntu-24.04"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 152535698648,
+        "name": "py311 on ppc64le",
+        "runner_labels": [
+          "ubuntu-24.04"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 152535698726,
+        "name": "py314 on ppc64le",
+        "runner_labels": [
+          "ubuntu-24.04"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "skipped",
+        "executed": false,
+        "job_id": 152573866350,
+        "name": "Upload if release",
+        "runner_labels": [
+          "ubuntu-latest"
+        ],
+        "status": "completed"
+      }
+    ],
+    "repository": "riseproject-upstreaming/brotli-wheels",
+    "repository_id": 1496835280,
+    "run_attempt": 1,
+    "run_id": 49542667775,
+    "test_merge_sha": null,
+    "workflow_id": 454152503,
+    "workflow_path": ".github/workflows/ci.yml",
+    "workflow_sha": null
+  },
+  "collected_at": "2026-12-15T13:43:10.303887+00:00",
+  "contribution_id": "google--brotli-wheels/601",
+  "debug_present": false,
+  "evidence_id": "ci-1496835280-49542667775-1",
+  "kind": "ci",
+  "limitations": [],
+  "policy_version": "2026-11-18.1-proposed",
+  "schema_version": 1,
+  "summary": ".github/workflows/ci.yml run 49542667775 attempt 1: passed"
+}

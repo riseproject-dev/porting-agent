@@ -1,0 +1,31 @@
+{
+  "at": "2026-12-15T13:43:10.303887+00:00",
+  "cause": {
+    "id": "ci-1496835280-49542667775-1",
+    "type": "observation"
+  },
+  "contribution_id": "google--brotli-wheels/601",
+  "details": {
+    "from_state": "development.waiting_ci",
+    "head": "68d35d3a536dfe4a0b6af600723ae8f3b3029a8c",
+    "revision": 4,
+    "to_state": "handoff.awaiting_submission",
+    "verb": "nominate_for_handoff"
+  },
+  "from": {
+    "activity": "waiting_ci",
+    "phase": "development"
+  },
+  "kind": "nominate_for_handoff",
+  "revision_bumped": false,
+  "run": {
+    "attempt": 1,
+    "id": 49553845304
+  },
+  "schema_version": 1,
+  "sequence": 16,
+  "to": {
+    "activity": "awaiting_submission",
+    "phase": "handoff"
+  }
+}
