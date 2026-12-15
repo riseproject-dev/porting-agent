@@ -1,10 +1,31 @@
 {
-  "active_task": null,
-  "activity": "awaiting_submission",
+  "active_task": {
+    "attempt": 1,
+    "deadline_at": "2026-12-16T10:48:33.485174+00:00",
+    "dedupe_key": "google--brotli-wheels/601@g0.r4:submission_rewrite",
+    "feedback_evidence_ids": [],
+    "generation": 0,
+    "launched_at": "2026-12-15T16:48:33.485174+00:00",
+    "reason_ids": [
+      "plan-google--brotli-wheels--601-r0",
+      "ci-1496835280-49542667775-1"
+    ],
+    "requested_at": "2026-12-15T16:48:33.485174+00:00",
+    "revision": 4,
+    "task": "submission_rewrite",
+    "tracking_issue": {
+      "description": "### Upstream repository\n\nhttps://github.com/google/brotli-wheels\n\n### Packages\n\nbrotli\n\n### Upstream target branch\n\n_No response_\n\n### Additional notes\n\nLevel-0 riscv64 upstreaming candidate from the python-wheels dependency graph (snapshot 2026-11-30, riseproject-dev/python-wheels@1fabedb). All of its runtime, build and test dependencies are on pypi.org as pure-Python or riscv64 wheels (or as sdists RISE doesn't host). Upstream can build and test riscv64 wheels without pypi.riseproject.dev.\n\n- downstream recipe: https://github.com/riseproject-dev/python-wheels/blob/main/.github/workflows/build-brotli.yml (cibuildwheel)\n- version analysed: 1.2.1 (no riscv64 wheel on pypi.org)\n- build requirements: `pkgconfig`, `setuptools`\n- runtime dependencies: none\n- test requirements used downstream: none\n- unblocks 18 other python-wheels ports that need it from pypi.riseproject.dev\n- Ubuntu 26.04 riscv64 package: `python3-brotli`",
+      "description_digest": "1b3cf392b2df5ab76d258451eba4ee7d5694ba36e7d145f5802f75fdea00aa2e",
+      "id": 7009898902,
+      "number": 601,
+      "url": "https://github.com/riseproject-dev/porting-agent/issues/601"
+    }
+  },
+  "activity": "preparing",
   "admission_class": "configuration_integration",
   "admission_override": null,
   "budget": {
-    "attempts_used": 3,
+    "attempts_used": 4,
     "failed_tasks": 0,
     "github_failures": {
       "at": null,
@@ -41,7 +62,19 @@
     "repository_id": 1496835280
   },
   "generation": 0,
-  "handoff_approval": null,
+  "handoff_approval": {
+    "actor": {
+      "id": 660779,
+      "login": "luhenry"
+    },
+    "command_id": "comment-7742583270",
+    "evidence_ids": [
+      "ci-1496835280-49542667775-1",
+      "plan-google--brotli-wheels--601-r0"
+    ],
+    "head": "68d35d3a536dfe4a0b6af600723ae8f3b3029a8c",
+    "revision": 4
+  },
   "handoff_request": {
     "command_id": "observation-ci-1496835280-49542667775-1",
     "head": "68d35d3a536dfe4a0b6af600723ae8f3b3029a8c",
@@ -61,13 +94,7 @@
   "paused_by": null,
   "paused_reason": null,
   "pending_feedback_evidence_ids": [],
-  "pending_human_action": {
-    "counter": null,
-    "escalated_at": null,
-    "kind": "submit_upstream",
-    "reminded_at": null,
-    "requested_at": "2026-12-15T13:43:10.303887+00:00"
-  },
+  "pending_human_action": null,
   "phase": "handoff",
   "plan_evidence_id": "plan-google--brotli-wheels--601-r0",
   "prerequisite_ids": [],
@@ -104,7 +131,7 @@
     "number": 601,
     "url": "https://github.com/riseproject-dev/porting-agent/issues/601"
   },
-  "updated_at": "2026-12-15T13:43:10.303887+00:00",
+  "updated_at": "2026-12-15T16:48:33.485174+00:00",
   "upstream": {
     "base_ref": "master",
     "base_sha": "658f547ece008a841d62dff9f92be3419d2b7bf6",
