@@ -1,0 +1,32 @@
+{
+  "at": "2026-12-15T18:14:01.680773+00:00",
+  "cause": {
+    "id": "provision-r0-1",
+    "type": "tick"
+  },
+  "contribution_id": "python-lz4--python-lz4/13",
+  "details": {
+    "fork": "riseproject-upstreaming/python-lz4",
+    "from_state": "queued.provisioning",
+    "head": "029f36597b8d182484f3c38c6be6a71ad07ddc96",
+    "reused": false,
+    "to_state": "planning.idle",
+    "verb": "provision_fork"
+  },
+  "from": {
+    "activity": "provisioning",
+    "phase": "queued"
+  },
+  "kind": "provision_fork",
+  "revision_bumped": false,
+  "run": {
+    "attempt": 1,
+    "id": 49611636297
+  },
+  "schema_version": 1,
+  "sequence": 2,
+  "to": {
+    "activity": "idle",
+    "phase": "planning"
+  }
+}
