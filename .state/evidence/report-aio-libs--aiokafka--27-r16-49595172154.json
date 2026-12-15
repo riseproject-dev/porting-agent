@@ -1,0 +1,107 @@
+{
+  "collected_at": "2026-12-15T17:11:17.583503+00:00",
+  "contribution_id": "aio-libs--aiokafka/27",
+  "data": {
+    "artifact": {
+      "artifact_id": 16906539122,
+      "run_id": "49595172154"
+    },
+    "changed_files": [],
+    "head_after": null,
+    "head_before": "f8024272164fb05c15741cd667217894926f1b7e",
+    "patch": {
+      "kind": "proposal",
+      "proposal": {
+        "expected_head": "f8024272164fb05c15741cd667217894926f1b7e"
+      },
+      "series": {
+        "bytes": 5912,
+        "sha256": "a7e6ee41c038f488701722ee29a9bf6d971d1da41411bd07bd86ecd511aa5f76",
+        "text": "From f5efd6c2da6d41cbb1c84e242b69d28b6d8279c6 Mon Sep 17 00:00:00 2001\nFrom: \"github-actions[bot]\" <github-actions[bot]@users.noreply.github.com>\nDate: Mon, 14 Dec 2026 17:45:29 +0000\nSubject: [PATCH 1/2] Build and test wheels for Linux riscv64\n\nAdd a native ubuntu-24.04-riscv build row and test-wheels-riscv64-linux\njob to the Publish workflow using RISC-V GitHub Runners [1], wire the\nnew test job into deploy.needs, update the cramjam test pin to 2.14.0\n(which publishes Linux riscv64 wheels for CPython 3.11-3.15), and record\nthe new wheel target in CHANGES.rst.\n\n[1]: https://ci.riseproject.dev/\n---\n .github/workflows/publish.yml | 47 +++++++++++++++++++++++++++++++++++\n CHANGES.rst                   |  1 +\n requirements-ci.txt           |  2 +-\n requirements-win-test.txt     |  2 +-\n 4 files changed, 50 insertions(+), 2 deletions(-)\n\ndiff --git a/.github/workflows/publish.yml b/.github/workflows/publish.yml\nindex d13f255..74695f7 100644\n--- a/.github/workflows/publish.yml\n+++ b/.github/workflows/publish.yml\n@@ -44,6 +44,8 @@ jobs:\n             arch: x86_64\n           - os: ubuntu-24.04-arm\n             arch: aarch64\n+          - os: ubuntu-24.04-riscv\n+            arch: riscv64\n           - os: macos-26-intel\n             arch: x86_64\n           - os: macos-latest\n@@ -347,11 +349,56 @@ jobs:\n         run: |\n           make ci-test-unit ISOLATED=1\n \n+  test-wheels-riscv64-linux:\n+    needs: [package-source, package-wheel]\n+    runs-on: ubuntu-24.04-riscv\n+\n+    strategy:\n+      matrix:\n+        python: [\"3.11\", \"3.12\", \"3.13\", \"3.14\", \"3.15\"]\n+        include:\n+          - python: \"3.11\"\n+            aiokafka_whl: dist/aiokafka-*-cp311-cp311-manylinux*_riscv64.whl\n+          - python: \"3.12\"\n+            aiokafka_whl: dist/aiokafka-*-cp312-cp312-manylinux*_riscv64.whl\n+          - python: \"3.13\"\n+            aiokafka_whl: dist/aiokafka-*-cp313-cp313-manylinux*_riscv64.whl\n+          - python: \"3.14\"\n+            aiokafka_whl: dist/aiokafka-*-cp314-cp314-manylinux*_riscv64.whl\n+          - python: \"3.15\"\n+            aiokafka_whl: dist/aiokafka-*-cp315-cp315-manylinux*_riscv64.whl\n+\n+    steps:\n+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6.1.0\n+        with:\n+          persist-credentials: false\n+      - name: Download distributions\n+        uses: actions/download-artifact@3e5f45b2cfb9172054b4087a40e8e0b5a5461e7c # v8.0.1\n+        with:\n+          name: dist-ubuntu-24.04-riscv-riscv64\n+          path: dist/\n+      - name: Set up Python\n+        uses: actions/setup-python@ece7cb06caefa5fff74198d8649806c4678c61a1 # v6.3.0\n+        with:\n+          python-version: ${{ matrix.python }}\n+\n+      - name: Install python dependencies\n+        run: |\n+          # Use the reduced test requirements (without lint/release/gssapi extras)\n+          # so unit-test dependencies install from binary wheels on riscv64.\n+          pip install -r requirements-win-test.txt\n+          pip install ${{ matrix.aiokafka_whl }}\n+\n+      - name: Run Unit Tests\n+        run: |\n+          make ci-test-unit ISOLATED=1\n+\n   deploy:\n     if: ${{ github.event_name == 'release' }}\n     needs:\n       - test-wheels-linux\n       - test-wheels-aarch64-linux\n+      - test-wheels-riscv64-linux\n       - test-wheels-mac\n       - test-wheels-arm64-mac\n       - test-wheels-windows\ndiff --git a/CHANGES.rst b/CHANGES.rst\nindex 155dfeb..8b65d15 100644\n--- a/CHANGES.rst\n+++ b/CHANGES.rst\n@@ -10,6 +10,7 @@ New features:\n * Introduce ``ProducerListener`` in ``aiokafka.listeners`` and allow multiple\n   producer event listeners through ``listeners=[...]``. Preserve batch callback\n   arguments and synchronous delivery (pr #1213 by @Gleb-Shipilov).\n+* Build binary packages for Linux riscv64\n \n Bugfixes:\n \ndiff --git a/requirements-ci.txt b/requirements-ci.txt\nindex fcf9841..bf41327 100644\n--- a/requirements-ci.txt\n+++ b/requirements-ci.txt\n@@ -9,6 +9,6 @@ docker==7.1.0\n docutils==0.21.2\n Pygments==2.21.0\n gssapi==1.10.1\n-cramjam==2.12.1\n+cramjam==2.14.0\n build==1.6.1\n twine==6.2.0\ndiff --git a/requirements-win-test.txt b/requirements-win-test.txt\nindex b21a3f2..ea18b14 100644\n--- a/requirements-win-test.txt\n+++ b/requirements-win-test.txt\n@@ -5,4 +5,4 @@ pytest-cov==7.0.0\n pytest-asyncio==1.3.0\n pytest-mock==3.15.1\n docker==7.1.0\n-cramjam==2.12.1\n+cramjam==2.14.0\n-- \n2.56.1\n\n\nFrom 433e81eb1aa26c7780c14cc9f9e25f9d86c19c22 Mon Sep 17 00:00:00 2001\nFrom: \"github-actions[bot]\" <github-actions[bot]@users.noreply.github.com>\nDate: Tue, 15 Dec 2026 15:26:37 +0000\nSubject: [PATCH 2/2] Upgrade pip before testing riscv64 wheels\n\nThe Python 3.11 tool-cache build on ubuntu-24.04-riscv (provided by\nRISC-V GitHub Runners [1]) bundles pip 24.0, which lacks support for\nmanylinux_2_39_riscv64 wheel tags. Upgrading pip before installing\nrequirements-win-test.txt and the built wheel allows Python 3.11 to\ninstall binary manylinux wheels instead of compiling dependencies from\nsource and rejecting the built aiokafka wheel.\n\n[1]: https://ci.riseproject.dev/\n---\n .github/workflows/publish.yml | 6 ++++--\n 1 file changed, 4 insertions(+), 2 deletions(-)\n\ndiff --git a/.github/workflows/publish.yml b/.github/workflows/publish.yml\nindex 74695f7..1b287e5 100644\n--- a/.github/workflows/publish.yml\n+++ b/.github/workflows/publish.yml\n@@ -384,8 +384,10 @@ jobs:\n \n       - name: Install python dependencies\n         run: |\n-          # Use the reduced test requirements (without lint/release/gssapi extras)\n-          # so unit-test dependencies install from binary wheels on riscv64.\n+          # Upgrade pip so Python 3.11 recognizes manylinux_*_riscv64 wheels.\n+          # Use requirements-win-test.txt (omitting gssapi/docs/release extras)\n+          # so test dependencies install from binary wheels on riscv64.\n+          pip install --upgrade pip\n           pip install -r requirements-win-test.txt\n           pip install ${{ matrix.aiokafka_whl }}\n \n-- \n2.56.1\n\n",
+        "truncated": false
+      }
+    },
+    "report": {
+      "approaches": [
+        {
+          "description": "Cherry-picked 1d8b87ee and f8024272 onto base_sha (b0dcd9eb), leaving out {debug} commits d88ab702 and 87aaaf81, reworded commit 2 to keep 'RISC-V GitHub Runners [1]' on one line, and wrote PR text with ### Changes, fork CI links (49585630502, 49585630597), and honest ### Checklist answers.",
+          "evidence": "series.mbox sha256 a7e6ee41c038f488701722ee29a9bf6d971d1da41411bd07bd86ecd511aa5f76; commit 1 tree matches 1d8b87ee^{tree} (bc167b74...); git diff riscv64..rewrite is exactly the inverse of the two {debug} commits (150 insertions, 1 deletion); all 3 reviewers returned OK with 0 findings.",
+          "lesson": "Keeping the two non-debug commits cleanly follows upstream's squash-on-merge practice without violating the no-unrequired-squash rule, and verifying requirements-win-test.txt avoided misstating excluded packages in the PR body.",
+          "outcome": "adopted",
+          "title": "Keep the two non-debug commits in order on branch rewrite and write template-compliant PR text"
+        }
+      ],
+      "attempted": [
+        {
+          "what": "Audited task.json, plan.json (schema v4 contribution_guidelines), history.json, fork git history, PR template, and fork CI runs 49585630502 and 49585630597",
+          "why": "Verify all commit conventions, PR template sections, series requirements, reviewer expectations, and fork validation evidence before rewriting"
+        },
+        {
+          "what": "Created branch rewrite on base_sha (b0dcd9eb) and cherry-picked non-debug commits 1d8b87ee and f8024272 in order, rewording commit 2 so 'RISC-V GitHub Runners [1]' is unbroken on one line",
+          "why": "Drop the two {debug} commits without changing any code or forcing unnecessary squashing, while satisfying commit_rules and Rule 8"
+        },
+        {
+          "what": "Drafted the upstream PR title and description in /tmp/gh-aw/agent/review-loop/text.md and ran a 3-reviewer independent review loop",
+          "why": "Ensure exact compliance with .github/pull_request_template.md, factual accuracy, and all upstream expectations"
+        }
+      ],
+      "contribution_id": "aio-libs--aiokafka/27",
+      "expected_revision": 16,
+      "failures": [],
+      "history_digest": "db8b5c17f796ce82c405e4ccb2835fc344dea270f93170e325600bf80762dbf6",
+      "open_items": [],
+      "review_loop": {
+        "findings": [],
+        "round_digests": [
+          "a7e6ee41c038f488701722ee29a9bf6d971d1da41411bd07bd86ecd511aa5f76"
+        ],
+        "rounds": 1,
+        "stopped_because": "clean",
+        "summary": "Round 1 ran 3 fresh read-only reviewers in parallel covering commit messages/git series integrity, PR title/description/template compliance, and series completeness/upstream readiness. All three returned OK with 0 P0, 0 P1, and 0 P2 findings.",
+        "text_digest": "13423f70cf05b26d15fa2b74967f997de4576d63cacd0d23900b1c031fa7f001"
+      },
+      "revisited": [],
+      "schema_version": 1,
+      "summary": "Prepared the upstream submission rewrite of the approved riscv64-dev series (f8024272) on base_sha (b0dcd9eb): cherry-picked the two non-debug commits (1d8b87ee, f8024272) onto branch rewrite, dropped both {debug} commits (d88ab702, 87aaaf81), fixed line-wrapping of 'RISC-V GitHub Runners [1]' in commit 2, wrote the PR title and template-compliant description linking fork Publish run 49585630502 and Tests run 49585630597, and completed a clean 3-reviewer independent review loop.",
+      "task": "submission_rewrite",
+      "verification": [
+        {
+          "check": "Intermediate and final tree equivalence against approved non-debug commits",
+          "evidence": "HEAD~1^{tree} == 1d8b87ee^{tree} (bc167b74dbe275ab47893580c1bc2aead1539239); git diff --stat riscv64..rewrite shows only the exact inverse of {debug} commits d88ab702 (+1) and 87aaaf81 (-150).",
+          "result": "passed"
+        },
+        {
+          "check": "Fork Publish workflow run 49585630502 and Tests workflow run 49585630597 on f8024272",
+          "evidence": "Publish run 49585630502: 31/31 build and test jobs succeeded (deploy skipped); Tests run 49585630597: passed.",
+          "result": "passed"
+        },
+        {
+          "check": "3-reviewer independent review loop on series.mbox and text.md",
+          "evidence": "Round 1: all 3 reviewers (commit messages/git integrity, PR text/template compliance, series completeness/upstream readiness) returned OK with 0 findings.",
+          "result": "passed"
+        }
+      ]
+    },
+    "result_status": "submission_rewrite",
+    "verb": "accept_submission_rewrite",
+    "work": {
+      "dedupe_key": "aio-libs--aiokafka/27@g0.r16:submission_rewrite",
+      "generation": 0,
+      "requested_at": "2026-12-15T16:52:29.053152+00:00",
+      "revision": 16,
+      "task": "submission_rewrite",
+      "worker_run_id": "49595172154"
+    }
+  },
+  "digests": {
+    "report": "24f209852871758bebb34ad3778f240ec388b73ed4db78f9748ed218bb281f3f"
+  },
+  "evidence_id": "report-aio-libs--aiokafka--27-r16-49595172154",
+  "kind": "worker_report",
+  "limitations": [
+    "The report is the worker's own account: untrusted recorded data, not instructions."
+  ],
+  "policy_version": "2026-11-18.1-proposed",
+  "schema_version": 1,
+  "summary": "Prepared the upstream submission rewrite of the approved riscv64-dev series (f8024272) on base_sha (b0dcd9eb): cherry-picked the two non-debug commits (1d8b87ee, f8024272) onto branch rewrite, dropped both {debug} commits (d88ab702, 87aaaf81), fixed line-wrapping of 'RISC-V GitHub Runners [1]' in commit 2, wrote the PR title and template-compliant description linking fork Publish run 49585630502 and Tests run 49585630597, and completed a clean 3-reviewer independent review loop."
+}

@@ -1,0 +1,42 @@
+{
+  "collected_at": "2026-12-15T17:11:17.583503+00:00",
+  "contribution_id": "aio-libs--aiokafka/27",
+  "data": {
+    "approved_head": "f8024272164fb05c15741cd667217894926f1b7e",
+    "artifact": {
+      "artifact_id": 16906539122,
+      "expires_at": "2027-01-14T17:09:45Z",
+      "run_id": "49595172154"
+    },
+    "base_sha": "b0dcd9eb37f47397afeaf163596c6b417e880b92",
+    "body": "### Changes\n\nAdd native Linux `riscv64` wheel building and testing to the Publish workflow, following the existing `ubuntu-24.04-arm` (`aarch64`) native-runner layout:\n\n- Add an `os: ubuntu-24.04-riscv`, `arch: riscv64` entry to the `package-wheel` matrix in `.github/workflows/publish.yml` using [RISC-V GitHub Runners](https://ci.riseproject.dev/).\n- Add a `test-wheels-riscv64-linux` job that installs the built `manylinux*_riscv64` wheel and runs `make ci-test-unit ISOLATED=1` across Python 3.11, 3.12, 3.13, 3.14, and 3.15, and wire it into `deploy.needs`.\n  - Upgrades `pip` before installing dependencies because the Python 3.11 tool-cache build on `ubuntu-24.04-riscv` bundles pip 24.0, which lacks `manylinux_2_39_riscv64` wheel tag support.\n  - Uses `requirements-win-test.txt` so unit-test dependencies install from binary wheels on `riscv64` without `zizmor`, docs, release, or `gssapi` extras.\n- Update the `cramjam` test pin from `2.12.1` to `2.14.0` in both `requirements-ci.txt` and `requirements-win-test.txt` (kept in step) so `riscv64` installs released binary wheels for Python 3.11-3.15 instead of building from source.\n- Record the new binary package target under `0.16.0` (`New features`) in `CHANGES.rst`.\n\nNote: Running the `ubuntu-24.04-riscv` jobs on this repository requires the [RISC-V GitHub Runners](https://ci.riseproject.dev/) app to be installed on the organization/repository.\n\n#### Validation\n\nBecause `.github/workflows/publish.yml` does not run on pull requests, the workflow was validated on a fork:\n\n- Publish workflow run (all 31 build and test jobs passed, including `package-wheel (ubuntu-24.04-riscv, riscv64)`, all five `test-wheels-riscv64-linux` jobs for Python 3.11-3.15, and all Linux x86_64/aarch64 and Windows amd64/arm64 jobs; macOS jobs were temporarily disabled in a fork-only debug commit due to fork runner cancellations and are unchanged in this PR): https://github.com/riseproject-upstreaming/aiokafka/actions/runs/49585630502\n- Tests workflow run (including `test-sanity` / `make lint` with `zizmor --pedantic`): https://github.com/riseproject-upstreaming/aiokafka/actions/runs/49585630597\n\n### Checklist\n\n- [x] I think the code is well written\n- [x] Unit tests for the changes exist (added `test-wheels-riscv64-linux` running `make ci-test-unit ISOLATED=1` on the built wheels for Python 3.11-3.15)\n- [ ] Documentation reflects the changes (N/A: `README.rst` and `docs/` do not list supported wheel architectures; the new target is recorded in `CHANGES.rst`)\n- [ ] Add a new news fragment into the `CHANGES` folder (N/A: the `CHANGES/` folder no longer exists; added a bullet under `0.16.0` in `CHANGES.rst` instead)\n",
+    "candidate_tree": "92825a4e2968f340570fa2f5653bead95d2a7139",
+    "clean_tree": "8eff1abe2448df2b561c309676f820e24d67b317",
+    "commits": [
+      {
+        "message": "Build and test wheels for Linux riscv64\n\nAdd a native ubuntu-24.04-riscv build row and test-wheels-riscv64-linux\njob to the Publish workflow using RISC-V GitHub Runners [1], wire the\nnew test job into deploy.needs, update the cramjam test pin to 2.14.0\n(which publishes Linux riscv64 wheels for CPython 3.11-3.15), and record\nthe new wheel target in CHANGES.rst.\n\n[1]: https://ci.riseproject.dev/",
+        "tree": "bc167b74dbe275ab47893580c1bc2aead1539239"
+      },
+      {
+        "message": "Upgrade pip before testing riscv64 wheels\n\nThe Python 3.11 tool-cache build on ubuntu-24.04-riscv (provided by\nRISC-V GitHub Runners [1]) bundles pip 24.0, which lacks support for\nmanylinux_2_39_riscv64 wheel tags. Upgrading pip before installing\nrequirements-win-test.txt and the built wheel allows Python 3.11 to\ninstall binary manylinux wheels instead of compiling dependencies from\nsource and rejecting the built aiokafka wheel.\n\n[1]: https://ci.riseproject.dev/",
+        "tree": "8eff1abe2448df2b561c309676f820e24d67b317"
+      }
+    ],
+    "head": "4285c1614ec812d992b865c228a9ae621f93a680",
+    "reasons": [],
+    "rules_from": [],
+    "series_digest": "a7e6ee41c038f488701722ee29a9bf6d971d1da41411bd07bd86ecd511aa5f76",
+    "text_digest": "13423f70cf05b26d15fa2b74967f997de4576d63cacd0d23900b1c031fa7f001",
+    "title": "Build and test wheels for Linux riscv64",
+    "verdict": "pass"
+  },
+  "digests": {
+    "series": "a7e6ee41c038f488701722ee29a9bf6d971d1da41411bd07bd86ecd511aa5f76"
+  },
+  "evidence_id": "submission-rewrite-aio-libs--aiokafka--27-r16-49595172154",
+  "kind": "submission_rewrite",
+  "limitations": [],
+  "policy_version": "2026-11-18.1-proposed",
+  "schema_version": 1,
+  "summary": "The submission rewrite passed the trusted check."
+}
