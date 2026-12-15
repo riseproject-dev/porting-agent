@@ -213,14 +213,25 @@ class TestTheEntry(unittest.TestCase):
                 self.assertTrue(options[0].startswith("  - (a) accept"), options)
                 self.assertTrue(options[1].startswith("  - (b) pin the job"), options)
 
-    def test_no_url_is_bare(self):
+    def test_only_a_github_url_is_shown(self):
         _record, _event, text = self.entry()
         visible = text.split("<details>")[0]
-        self.assertNotRegex(visible, r"https?://")
-        self.assertIn("link", visible)
-        # Every link of the technical part is a Markdown link.
-        for match in re.finditer(r"https?://\S+", text):
-            self.assertEqual(text[match.start() - 2:match.start()], "](", match.group(0))
+        self.assertIn("[actions/runner-images#1](https://github.com/actions/runner-images/issues/1)",
+                      visible)
+        for match in re.finditer(r"https?://[^\s)]+", visible):
+            self.assertTrue(match.group(0).startswith("https://github.com/"), match.group(0))
+            self.assertEqual(visible[match.start() - 2:match.start()], "](", match.group(0))
+        rec = running("development")
+        out = tick(rec, [asked(rec, reason="QUESTION FOR A HUMAN: see https://evil.example/x "
+                                           "and [this](http://evil.example/y)? Options: (a) y")])
+        shown = status_ledger.render(dict(events(out)[0], sequence=7), final(out, rec),
+                                     "https://example.invalid/run/1").split("<details>")[0]
+        self.assertNotIn("evil.example", shown)
+        self.assertIn("see link and this?", shown)
+        # Every link of the technical part is a Markdown link too.
+        details = text.split("<details>", 1)[1]
+        for match in re.finditer(r"https?://\S+", details):
+            self.assertEqual(details[match.start() - 2:match.start()], "](", match.group(0))
 
     def test_the_question_cannot_render(self):
         rec = running("development")
@@ -231,8 +242,8 @@ class TestTheEntry(unittest.TestCase):
         visible = text.split("<details>")[0]
         self.assertNotIn("<!--", visible)
         self.assertNotIn("<script>", visible)
-        self.assertIn("\\<script\\>", visible)
-        self.assertNotIn("`code`", visible)
+        self.assertIn("&lt;script&gt;", visible)
+        self.assertIn("`code`", visible)   # recorded Markdown renders
         self.assertIn("- **Question:** ", visible)
 
     def test_mentions_and_references_notify_nothing(self):
@@ -246,7 +257,7 @@ class TestTheEntry(unittest.TestCase):
         self.assertIn("`a/b#3`", visible)
         self.assertIn("x@y.z", visible)
         self.assertNotIn("`@y", visible)
-        self.assertIn("\\*x\\*", visible)
+        self.assertIn(" *x*\n", visible)   # emphasis renders
         self.assertIn("  - (a) one (e) two\n  - (b) three", visible)
 
 

@@ -50,7 +50,7 @@ class TestStatusLedger(unittest.TestCase):
         shown, folded = body.split("<details>\n<summary>Details</summary>")
         self.assertIn("**Your action:** Nothing to do. To start again, post "
                       '`/upstreaming refresh revision=4 reason="..."`.', shown)
-        self.assertIn("- Reason: `No patch`.", shown)
+        self.assertIn("- Reason: No patch.", shown)
         # The short entry names no state, verb, or run.
         for technical in ("parked.idle", "plan_parked", "Workflow run", "r4"):
             self.assertNotIn(technical, shown)
@@ -98,8 +98,9 @@ class TestStatusLedger(unittest.TestCase):
         self.assertIn("`record_explanation` by observation: authorized explanation-only inquiry.",
                       body)
         self.assertIn("The contribution stays in `handoff.awaiting_submission`", body)
-        # The comment is quoted as a code span: nothing in it renders.
-        self.assertIn("> `Why 'riscv64' only?  x  @someone [l](u)`", body)
+        # The comment is quoted as readable Markdown: its code span renders,
+        # the mention notifies no one, and the link to another site is text.
+        self.assertIn("> Why `riscv64` only? x `@someone` l", body)
         self.assertIn("([comment](https://github.com/o/r/pull/1#issuecomment-88))", body)
         self.assertEqual(body.count("<!--"), 1)   # only the ledger marker
         self.assertIn("/upstreaming submit-upstream revision=0", body)
@@ -747,7 +748,7 @@ class TestTheShortEntry(unittest.TestCase):
         self.assertTrue(shown.startswith("Reminder: CI passed, so this contribution can go upstream."))
         self.assertIn(f"/upstreaming submit-upstream revision=6 head={SHA_A}", shown)
 
-    def test_the_parked_reason_is_one_whole_quoted_line(self):
+    def test_the_parked_reason_is_one_whole_readable_line(self):
         record = contribution(phase="parked", activity="idle", revision=2,
                               parked_reason="@everyone <!-- x --> [l](http://evil.example) "
                               + "long " * 80 + "ghp_" + "a1B2" * 9)
@@ -755,12 +756,14 @@ class TestTheShortEntry(unittest.TestCase):
         body = status_ledger.render(event, record, "https://github.com/run")
         shown = body.split("<details>")[0]
         reason = next(line for line in shown.splitlines() if line.startswith("- Reason: "))
-        self.assertTrue(reason.startswith("- Reason: `@everyone  x") or "@everyone x" in reason)
+        self.assertTrue(reason.startswith("- Reason: `@everyone` x l long"), reason)
+        self.assertNotIn("evil.example", body)
         self.assertIn("long " * 79 + "long", reason)
         self.assertNotIn("\u2026", reason)
         self.assertNotIn("ghp_", body)
         self.assertEqual(body.count("<!--"), 1)
-        self.assertEqual(body.count("@everyone"), 1)   # inside the code span only
+        self.assertEqual(body.count("@everyone"), 1)
+        self.assertIn("`@everyone`", reason)   # in a code span: it notifies no one
 
     def test_a_stop_states_why_from_what_the_pipeline_recorded(self):
         record = contribution(phase="upstream_review", activity="waiting_human", revision=4,
@@ -774,12 +777,12 @@ class TestTheShortEntry(unittest.TestCase):
             "'Run tests'); the others passed.\n\nCause: debian:11 (bullseye) is end of life. More."))
         shown = self.check(status_ledger.render(event, record, "https://github.com/run"))
         self.assertTrue(shown.startswith("CI fails on the upstream PR, and the agent made no change."))
-        self.assertIn("- CI fails in `Test Templates (debian)`: `debian:11 (bullseye) is end of life`.",
+        self.assertIn("- CI fails in `Test Templates (debian)`: debian:11 (bullseye) is end of life.",
                       shown)
         event["details"].update(result_status="no_change", reason="No change: nothing to do.")
         shown = status_ledger.render(event, record, "https://github.com/run").split("<details>")[0]
         self.assertTrue(shown.startswith("The agent made no change to the upstream PR."))
-        self.assertIn("- Why: `nothing to do`.", shown)
+        self.assertIn("- Why: nothing to do.", shown)
         # A budget that ran out, and a run that never started.
         parked = contribution(phase="parked", activity="idle", revision=4)
         event = table_event("exhaust_failed_tasks", "development.fix_needed", "parked.idle")
@@ -795,7 +798,7 @@ class TestTheShortEntry(unittest.TestCase):
         shown = self.check(status_ledger.render(event, waiting, "https://github.com/run"))
         self.assertTrue(shown.startswith("The run of the task did not start."), shown)
         # The recorded reason is shown whole.
-        self.assertIn("- Why: `the payload is " + "x" * 400 + "`.", shown)
+        self.assertIn("- Why: the payload is " + "x" * 400 + ".", shown)
         self.assertNotIn("\u2026", shown)
 
     def test_a_renamed_repository_is_a_new_request(self):

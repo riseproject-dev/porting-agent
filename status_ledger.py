@@ -11,6 +11,7 @@ import urllib.error
 import urllib.request
 from pathlib import Path
 
+import comment_links
 import commands
 import engine
 import isolation
@@ -652,13 +653,13 @@ def _override_text(override: dict) -> str:
 
 def _quoted_comments(event: dict) -> str:
     """The comments an explanation event recorded, for the tracking issue,
-    each as a code span, so nothing in it renders: no mention, no link, no
-    image."""
+    each quoted as readable Markdown (:func:`_markdown`): nothing in it
+    notifies, links an issue, loads an image, or is HTML."""
     details = event.get("details") or {}
     lines = []
     for item in details.get("comments") or []:
         url = _link(item.get("url"))
-        lines.append(f"\n> `{_quotable(item.get('body'))}`" + (f" ([comment]({url}))" if url else ""))
+        lines.append(f"\n> {_markdown(item.get('body'))}" + (f" ([comment]({url}))" if url else ""))
     return ("\n" + "".join(lines) + "\n\n") if lines else ""
 
 
@@ -854,17 +855,6 @@ _QUESTION_MARK = re.compile(r"QUESTION FOR A HUMAN:\s*", re.I)
 _OPTIONS_MARK = re.compile(r"\bOptions?\s*:\s*|(?=\(a\)\s)", re.I)
 
 
-def _prose(text) -> str:
-    """Recorded worker text as readable Markdown prose that cannot render:
-    redacted like :func:`_bound`, whole, with every Markdown or HTML
-    character escaped, and mentions and issue references held in code spans
-    so they notify and link nothing."""
-    body = _bound(text)
-    body = re.sub(r"([\\*_{}\[\]<>#|~!+=-])", r"\\\1", body)
-    return re.sub(r"(?<![\w`])(@[\w-]+|[\w.-]+/[\w.-]+\\#\d+|\\#\d+)",
-                  lambda m: "`" + m.group(1).replace("\\", "") + "`", body)
-
-
 _OPTION_LETTER = re.compile(r"(?:^|(?<=\s))\(([a-h])\)\s")
 
 
@@ -886,8 +876,9 @@ def _options(text: str) -> list[str]:
 def _question_bullets(details: dict) -> list[str]:
     """The question a worker asked a human as at most two bullets: the
     question, and the options it offers when it lists them, one sub-item per
-    option. The text is recorded worker output: redacted, escaped so nothing
-    in it renders, mentions, or links, and no URL is bare."""
+    option. The text is recorded worker output, shown as readable Markdown
+    (:func:`_markdown`): nothing in it notifies, links an issue, loads an
+    image, or is HTML."""
     text = str(details.get("question") or "")
     marked = _QUESTION_MARK.search(text)
     if marked:
@@ -896,8 +887,8 @@ def _question_bullets(details: dict) -> list[str]:
     question, options = (text[:cut.start()], text[cut.end():]) if cut else (text, "")
     bullets = []
     if _bound(question):
-        bullets.append("**Question:** " + _prose(question))
-    items = [_prose(o) for o in _options(" ".join(options.split())) if _bound(o)]
+        bullets.append("**Question:** " + _markdown(question))
+    items = [_markdown(o) for o in _options(" ".join(options.split())) if _bound(o)]
     if items:
         bullets.append("**Options:**" + "".join(f"\n  - {i}" for i in items))
     return bullets
@@ -1043,6 +1034,53 @@ def _span(text) -> str:
     return f"`{_bound(text)}`"
 
 
+# A code span of recorded Markdown: kept as it is.
+_CODE_SPAN = re.compile(r"(`+)(.+?)\1")
+# What renders or notifies outside a code span: a mention, an issue or pull
+# request reference, an image, and raw HTML.
+_LIVE = re.compile(r"(?<![\w`])(@[\w-]+|[\w.-]+/[\w.-]+#\d+|#\d+)|!\[|[<>]")
+
+
+# A Markdown link, and a bare URL.
+_MD_LINK = re.compile(r"\[([^\]\n]*)\]\(([^()\s]*)\)")
+_URL = re.compile(r"https?://[^\s`)\]]+")
+_LINKS = re.compile(f"{_MD_LINK.pattern}|{_URL.pattern}")
+
+
+def _defuse(text: str) -> str:
+    def one(m: re.Match) -> str:
+        if m.group(1):
+            return f"`{m.group(1)}`"
+        return {"![": "!\\[", "<": "&lt;", ">": "&gt;"}[m.group(0)]
+
+    def links(m: re.Match) -> str:
+        if m.group(1) is not None:
+            return m.group(0) if _link(m.group(2)) else m.group(1)
+        url = m.group(0).rstrip(".,;:!?'\"")
+        return (comment_links.link(url) + m.group(0)[len(url):]) if _link(url) else "link"
+    return _LINKS.sub(links, _LIVE.sub(one, text))
+
+
+def _markdown(text) -> str:
+    """Recorded text as readable inline Markdown, whole and on one line:
+    redacted, its code spans, emphasis and links rendered as written, while
+    nothing in it notifies, links an issue, loads an image, or is HTML.
+    Mentions and issue references are held in code spans, an image is shown
+    as its link, and ``<`` and ``>`` are escaped. Only a link to GitHub is
+    kept, a bare one as a Markdown link with a short text
+    (``comment_links``): any other URL becomes the word "link", and a
+    Markdown link to another site keeps its text only."""
+    body = isolation.clean_text(text or "", WHOLE).replace("<!--", "").replace("-->", "")
+    body = " ".join(body.split())
+    out, at = [], 0
+    for m in _CODE_SPAN.finditer(body):
+        out.append(_defuse(body[at:m.start()]))
+        out.append(m.group(0))
+        at = m.end()
+    out.append(_defuse(body[at:]))
+    return "".join(out)
+
+
 def _facts(details: dict, record: dict) -> list[str]:
     """The critical facts the pipeline recorded about a stop, each one plain
     sentence: why, and which budget was spent. Recorded text is quoted."""
@@ -1050,16 +1088,16 @@ def _facts(details: dict, record: dict) -> list[str]:
     reason = next((str(details[k]) for k in ("reason", "why", "mismatch", "incomplete")
                    if details.get(k)), "")
     if details.get("problems") and isinstance(details["problems"], list):
-        found.append("Problem: " + _span("; ".join(str(p) for p in details["problems"])) + ".")
+        found.append(_sentence("Problem: " + _markdown("; ".join(str(p) for p in details["problems"]))))
     if reason:
         job = re.search(r"job '([^']{1,100})'", reason)
         cause = re.search(r"Cause:\s*(.+?)(?:\.\s|\.?$)", reason, re.S)
         said = (cause.group(1) if cause else re.sub(r"^No change:\s*", "", reason)).strip().rstrip(".")
         if job:
             found.append(f"CI fails in {_span(job.group(1))}"
-                         + (f": {_span(said)}." if cause else "."))
+                         + (_sentence(f": {_markdown(said)}") if cause else "."))
         else:
-            found.append("Why: " + _span(said) + ".")
+            found.append(_sentence("Why: " + _markdown(said)))
     exhausted = details.get("exhausted")
     if isinstance(exhausted, list) and exhausted:
         # An event written before the counters were merged names an earlier one.
@@ -1181,7 +1219,7 @@ def _entry(event: dict, record: dict) -> tuple[str, str, list[str], str | None]:
                 }.get(kind, "Work on this contribution stopped.")
         bullets = _facts(details, record)
         if record.get("parked_reason"):
-            bullets.append("Reason: " + _span(record["parked_reason"]) + ".")
+            bullets.append(_sentence("Reason: " + _markdown(record["parked_reason"])))
         return (what, _fill("Nothing to do. To start again, post {refresh}.", record), bullets[:2], None)
     if target in ("closed.idle", "released.idle"):
         what = {"verify_release": "The riscv64 release is out.",
