@@ -1,0 +1,870 @@
+{
+  "collected_at": "2026-12-15T19:02:22.802007+00:00",
+  "contribution_id": "sagemath--memory_allocator/16",
+  "data": {
+    "ci": {
+      "workflows": [
+        {
+          "actions": [
+            {
+              "name": "actions/checkout",
+              "version": "v7"
+            },
+            {
+              "name": "astral-sh/setup-uv",
+              "version": "v10.3.3"
+            },
+            {
+              "name": "pypa/cibuildwheel",
+              "version": "v4.3.5"
+            },
+            {
+              "name": "actions/upload-artifact",
+              "version": "v7"
+            },
+            {
+              "name": "actions/download-artifact",
+              "version": "v8"
+            },
+            {
+              "name": "actions/attest-build-provenance",
+              "version": "v4"
+            },
+            {
+              "name": "pypa/gh-action-pypi-publish",
+              "version": "release/v1"
+            }
+          ],
+          "matrix_change_lines": 1,
+          "matrix_excerpt": "    strategy:\n      fail-fast: false\n      matrix:\n        os:\n          - ubuntu-latest\n          - ubuntu-26.04-arm\n          - windows-latest\n          #- windows-11-arm https://github.com/sagemath/memory_allocator/issues/14\n          - macos-15-intel\n          - macos-latest",
+          "origin": "hand_written",
+          "path": ".github/workflows/dist.yml",
+          "proposed_change": "--- a/.github/workflows/dist.yml\n+++ b/.github/workflows/dist.yml\n@@ -30,6 +30,7 @@ jobs:\n         os:\n           - ubuntu-latest\n           - ubuntu-26.04-arm\n+          - ubuntu-24.04-riscv\n           - windows-latest\n           #- windows-11-arm https://github.com/sagemath/memory_allocator/issues/14\n           - macos-15-intel",
+          "runners": [
+            {
+              "custom": false,
+              "label": "ubuntu-latest"
+            },
+            {
+              "custom": false,
+              "label": "ubuntu-26.04-arm"
+            },
+            {
+              "custom": true,
+              "label": "ubuntu-24.04-riscv"
+            },
+            {
+              "custom": false,
+              "label": "windows-latest"
+            },
+            {
+              "custom": false,
+              "label": "macos-15-intel"
+            },
+            {
+              "custom": false,
+              "label": "macos-latest"
+            }
+          ],
+          "toolchain_setup": [
+            "astral-sh/setup-uv@v10.3.3"
+          ]
+        },
+        {
+          "actions": [
+            {
+              "name": "actions/checkout",
+              "version": "v7"
+            },
+            {
+              "name": "actions/setup-python",
+              "version": "v7"
+            }
+          ],
+          "origin": "hand_written",
+          "path": ".github/workflows/main.yml",
+          "runners": [
+            {
+              "custom": false,
+              "label": "ubuntu-latest"
+            },
+            {
+              "custom": false,
+              "label": "macos-latest"
+            },
+            {
+              "custom": false,
+              "label": "windows-latest"
+            }
+          ],
+          "toolchain_setup": [
+            "actions/setup-python@v7"
+          ]
+        }
+      ]
+    },
+    "contribution_guidelines": {
+      "commit_conventions": {
+        "examples": [
+          "Remove windows-11-arm from wheel building",
+          "Fix wheel building, migrate to uv",
+          "Update GitHub Actions workflows",
+          "Migrate build system to Meson",
+          "Add dependabot.yml"
+        ],
+        "observations": "Commit subjects are short, plain descriptive phrases (median 25 chars, p90 42 chars) with no conventional-commit prefix required. Recent human commits (`#12`, `#13`, `#16`, `#17`) consistently start with a capitalized imperative verb (e.g., `Remove windows-11-arm from wheel building`, `Update GitHub Actions workflows`), while older commits used lowercase. Only 3 of 100 commits end with a period (all from 2021), only 13 have bodies, and only 2 Dependabot commits carry `Signed-off-by:`. Maintainers merge PRs with standard GitHub merge commits or fast-forward merges; keeping a PR to 1-2 clean commits with capitalized imperative subjects and no trailing period matches recent style.",
+        "rules": {
+          "body_line_max_length": null,
+          "body_required": false,
+          "max_commits": null,
+          "signed_off_by_required": false,
+          "title_capitalization": "any",
+          "title_max_length": null,
+          "title_prefix_required": false,
+          "title_prefixes": [],
+          "title_trailing_period": "forbidden"
+        },
+        "sample": {
+          "commits": 100,
+          "range": "f7f6d53..60384dc (last 100 non-merge commits on main)"
+        },
+        "sources": [
+          {
+            "finding": "Analyzed the last 100 non-merge commits on `main` (`f7f6d53`..`60384dc`) plus all commits touching `.github/workflows/dist.yml` and `pyproject.toml`.",
+            "url": "https://github.com/sagemath/memory_allocator/commits/main"
+          }
+        ],
+        "title_lengths": {
+          "max": 95,
+          "median": 25,
+          "p90": 42
+        }
+      },
+      "contributing": {
+        "documents": [
+          {
+            "path": "CONTRIBUTING.md",
+            "summary": "Short repository guide welcoming contributions via GitHub issues and pull requests on `sagemath/memory_allocator`, referencing `sagemath/sage/blob/develop/CONTRIBUTING.md` for general guidance and `sage-devel` for discussion.",
+            "url": "https://github.com/sagemath/memory_allocator/blob/main/CONTRIBUTING.md"
+          },
+          {
+            "path": "sagemath/sage:CONTRIBUTING.md",
+            "summary": "SageMath community guide emphasizing GitHub peer review, documentation and unit tests across platforms, and keeping changes focused and uncluttered.",
+            "url": "https://github.com/sagemath/sage/blob/develop/CONTRIBUTING.md"
+          }
+        ],
+        "instructions": [
+          "Submit changes as a GitHub pull request to `sagemath/memory_allocator` targeting `main`.",
+          "Ensure all GitHub Actions checks (`dist.yml`, `main.yml`, `flake.yml`) pass on the pull request.",
+          "Keep changes minimal, focused, and free of unrelated bloat.",
+          "No CLA or `Signed-off-by:` DCO trailer is required for human contributors."
+        ],
+        "searched": [
+          "CONTRIBUTING.md",
+          "CONTRIBUTING.rst",
+          ".github/CONTRIBUTING.md",
+          "docs/contributing*",
+          "DEVELOPMENT.md",
+          "https://github.com/sagemath/sage/blob/develop/CONTRIBUTING.md"
+        ],
+        "sources": [
+          {
+            "finding": "Welcomes GitHub issues and PRs on `sagemath/memory_allocator`, points to `sagemath/sage/blob/develop/CONTRIBUTING.md`, and links `sage-devel`.",
+            "url": "https://github.com/sagemath/memory_allocator/blob/main/CONTRIBUTING.md"
+          },
+          {
+            "finding": "Requires peer-reviewed PRs with tests across supported platforms and clean, focused changes without bloat.",
+            "url": "https://github.com/sagemath/sage/blob/develop/CONTRIBUTING.md"
+          }
+        ],
+        "status": "found"
+      },
+      "pull_request_template": {
+        "searched": [
+          "PULL_REQUEST_TEMPLATE.md",
+          "pull_request_template.md",
+          ".github/PULL_REQUEST_TEMPLATE.md",
+          ".github/pull_request_template.md",
+          ".github/PULL_REQUEST_TEMPLATE/",
+          "docs/PULL_REQUEST_TEMPLATE.md",
+          "docs/pull_request_template.md",
+          "sagemath/.github"
+        ],
+        "sources": [
+          {
+            "finding": "Root directory listing contains no `PULL_REQUEST_TEMPLATE.md`, `pull_request_template.md`, or `docs/` directory.",
+            "url": "https://github.com/sagemath/memory_allocator/tree/main"
+          },
+          {
+            "finding": "`.github/` contains only `dependabot.yml` and `workflows/`; no pull request template file or directory exists.",
+            "url": "https://github.com/sagemath/memory_allocator/tree/main/.github"
+          },
+          {
+            "finding": "Organization `.github` repo contains only `FUNDING.yml`, `README.md`, and `profile/`; no org-wide pull request template.",
+            "url": "https://github.com/sagemath/.github"
+          }
+        ],
+        "status": "none_found",
+        "templates": []
+      },
+      "reviewers": {
+        "expectations": [
+          "Follow the existing native-per-architecture runner topology in `.github/workflows/dist.yml` (`ubuntu-24.04-riscv` alongside `ubuntu-26.04-arm`).",
+          "Let `pypa/cibuildwheel@v4.3.5` handle Python versions and `manylinux`/`musllinux` containers automatically without custom QEMU scaffolding.",
+          "Ensure every workflow (`dist.yml`, `main.yml`, `flake.yml`) passes cleanly on the PR, including wheel build and `python test.py` execution inside both `manylinux_2_39_riscv64` and `musllinux_1_2_riscv64` containers.",
+          "Keep changes minimal and avoid modifying `uv.lock` or unrelated metadata unless strictly required."
+        ],
+        "paths": [
+          {
+            "codeowners": [],
+            "path": ".github/workflows/dist.yml",
+            "reviewers": [
+              {
+                "expectations": "Expects concise, working workflow changes verified by green GitHub Actions runs across the full matrix, with distinct artifact names per job (`strategy.job-index`).",
+                "login": "dimpase",
+                "review_urls": [
+                  "https://github.com/sagemath/memory_allocator/pull/16#pullrequestreview-5620749556",
+                  "https://github.com/sagemath/memory_allocator/pull/17#pullrequestreview-5621280166"
+                ],
+                "role": "Active reviewer and release manager"
+              },
+              {
+                "expectations": "Merges clean, minimal CI updates once all GitHub Actions checks succeed.",
+                "login": "saraedum",
+                "review_urls": [
+                  "https://github.com/sagemath/memory_allocator/pull/18",
+                  "https://github.com/sagemath/memory_allocator/pull/19"
+                ],
+                "role": "Maintainer with merge access"
+              },
+              {
+                "expectations": "Prefers letting `cibuildwheel` manage Python versions and container images automatically on native runners rather than duplicating manual platform matrices.",
+                "login": "tobiasdiez",
+                "review_urls": [
+                  "https://github.com/sagemath/memory_allocator/pull/13",
+                  "https://github.com/sagemath/memory_allocator/pull/3#pullrequestreview-780190410"
+                ],
+                "role": "Workflow author"
+              }
+            ]
+          },
+          {
+            "codeowners": [],
+            "path": "pyproject.toml",
+            "reviewers": [
+              {
+                "expectations": "Expects clean, minimal `pyproject.toml` changes that keep `uv` and `cibuildwheel` builds green on all supported Python versions (`>=3.13`).",
+                "login": "dimpase",
+                "review_urls": [
+                  "https://github.com/sagemath/memory_allocator/pull/16#pullrequestreview-5620749556"
+                ],
+                "role": "Active reviewer and release manager"
+              },
+              {
+                "expectations": "Checks that dependency changes stay consistent with `uv.lock` and pass `dist.yml`, `main.yml`, and `flake.yml`.",
+                "login": "vincentmacri",
+                "review_urls": [
+                  "https://github.com/sagemath/memory_allocator/pull/16#pullrequestreview-5620514430"
+                ],
+                "role": "Active maintainer and `v0.2.1` release manager"
+              }
+            ]
+          }
+        ],
+        "searched": [
+          "CODEOWNERS",
+          ".github/CODEOWNERS",
+          "docs/CODEOWNERS",
+          "PRs #12, #13, #16, #17, #18, #19 touching .github/workflows/dist.yml and pyproject.toml"
+        ],
+        "sources": [
+          {
+            "finding": "`@dimpase` reviewed and approved changes to `.github/workflows/dist.yml` and `pyproject.toml`.",
+            "url": "https://github.com/sagemath/memory_allocator/pull/16#pullrequestreview-5620749556"
+          },
+          {
+            "finding": "`@dimpase` reviewed and approved changes to `.github/workflows/dist.yml`.",
+            "url": "https://github.com/sagemath/memory_allocator/pull/17#pullrequestreview-5621280166"
+          },
+          {
+            "finding": "`@tobiasdiez` authored `.github/workflows/dist.yml` and `[tool.cibuildwheel]` in `pyproject.toml`.",
+            "url": "https://github.com/sagemath/memory_allocator/pull/13"
+          },
+          {
+            "finding": "`@saraedum` merged Dependabot updates to `.github/workflows/dist.yml`.",
+            "url": "https://github.com/sagemath/memory_allocator/pull/19"
+          }
+        ],
+        "status": "found"
+      },
+      "series_requirements": []
+    },
+    "contribution_id": "sagemath--memory_allocator/16",
+    "dependency_graph": {
+      "assessment": "`memory-allocator` 0.2.1 has zero PyPI runtime dependencies and 22 PyPI reverse dependencies across `sagemath` and `passagemath-*`. PackageGraph confirms `memory-allocator` (`0.2.1`, `requires-python >= 3.13`) publishes 35 binary wheels on PyPI (none for `riscv64`) and has no runtime dependencies, matching `pyproject.toml` (`requires_dist: null`). For Ubuntu 26.04 (`debian/resolute/riscv64`), PackageGraph records `python3-memory-allocator` (`0.1.3-0.1build5`) depending only on `libc6` and `python3`. Build-system dependencies (`meson-python>=0.15.0`, `Cython>=3.0`, and transitive `meson`, `pyproject-metadata`, `packaging`, `ninja`, `uv`) are not recorded as runtime edges in PackageGraph and were audited directly from `pyproject.toml` against PyPI and `pypi.riseproject.dev`.",
+      "canonical_project": "https://packagegraph.github.io/d/pkg/pypi/index/any/memory-allocator",
+      "query": {
+        "query": "PREFIX core: <https://purl.org/packagegraph/ontology/core#>\nSELECT DISTINCT ?pkg ?pkgName ?target WHERE {\n  ?pkg core:directlyDependsOn ?target .\n  FILTER(CONTAINS(LCASE(STR(?target)), \"memory-allocator\") || CONTAINS(LCASE(STR(?target)), \"memory_allocator\"))\n  OPTIONAL { ?pkg core:packageName ?pkgName }\n} LIMIT 100"
+      },
+      "result": {
+        "debian_resolute_riscv64": {
+          "direct_dependencies": [
+            "libc6",
+            "python3"
+          ],
+          "package": "python3-memory-allocator",
+          "version": "0.1.3-0.1build5"
+        },
+        "pypi_0_2_1_requires_python": ">=3.13",
+        "pypi_0_2_1_runtime_dependencies": [],
+        "pypi_reverse_dependencies": [
+          "sagemath (10.10)",
+          "passagemath-categories (10.8.16)",
+          "passagemath-combinat (10.8.16)",
+          "passagemath-eclib (10.8.16)",
+          "passagemath-gap (10.8.16)",
+          "passagemath-glpk (10.8.16)",
+          "passagemath-graphs (10.8.16)",
+          "passagemath-gsl (10.8.16)",
+          "passagemath-highs (10.8.16)",
+          "passagemath-lcalc (10.8.16)",
+          "passagemath-libecm (10.8.16)",
+          "passagemath-linbox (10.8.16)",
+          "passagemath-m4ri-m4rie (10.8.16)",
+          "passagemath-mcqd (10.8.16)",
+          "passagemath-modules (10.8.16)",
+          "passagemath-ntl (10.8.16)",
+          "passagemath-pari (10.8.16)",
+          "passagemath-plot (10.8.16)",
+          "passagemath-polyhedra (10.8.16)",
+          "passagemath-schemes (10.8.16)",
+          "passagemath-singular (10.8.16)",
+          "passagemath-standard-no-symbolics (10.8.16)"
+        ],
+        "pypi_versions": [
+          "0.1.0",
+          "0.1.1",
+          "0.1.2",
+          "0.1.3",
+          "0.1.4rc1",
+          "0.1.4",
+          "0.2.0",
+          "0.2.1"
+        ]
+      },
+      "success": true,
+      "tool": "project_graph_query"
+    },
+    "ecosystem_report": {
+      "status": "absent"
+    },
+    "expected_revision": 0,
+    "highlights": [
+      "`sagemath/memory_allocator` is a Cython/Meson extension class for memory allocation with zero runtime dependencies.",
+      "PyPI 0.2.1 ships 35 wheels for x86_64, aarch64, macOS, and Windows, but zero `riscv64` wheels.",
+      "Decision: `develop` (`configuration_integration`) to add native `ubuntu-24.04-riscv` wheel builds to `.github/workflows/dist.yml`.",
+      "All 38 doctests pass on `linux/riscv64` in Docker without source changes; `pyproject.toml` is also in scope for `test-groups`."
+    ],
+    "history": [],
+    "maintainers": [
+      {
+        "name": "Dima Pasechnik (`@dimpase`)",
+        "role": "Active SageMath maintainer, PR reviewer, and release manager (`v0.1.4`, `v0.2.0`).",
+        "sources": [
+          "https://github.com/sagemath/memory_allocator/pull/16#pullrequestreview-5620749556",
+          "https://github.com/sagemath/memory_allocator/pull/17#pullrequestreview-5621280166",
+          "https://github.com/sagemath/memory_allocator/releases/tag/v0.2.0"
+        ]
+      },
+      {
+        "name": "Vincent Macri (`@vincentmacri`)",
+        "role": "Active maintainer who authored Python 3.15 updates (`#16`, `#17`) and published release `v0.2.1`.",
+        "sources": [
+          "https://github.com/sagemath/memory_allocator/pull/16",
+          "https://github.com/sagemath/memory_allocator/pull/17",
+          "https://github.com/sagemath/memory_allocator/releases/tag/v0.2.1"
+        ]
+      },
+      {
+        "name": "Tobias Diez (`@tobiasdiez`)",
+        "role": "Build and CI contributor who authored the Meson migration (`#12`) and the `uv`/`cibuildwheel` workflow (`#13`).",
+        "sources": [
+          "https://github.com/sagemath/memory_allocator/pull/12",
+          "https://github.com/sagemath/memory_allocator/pull/13",
+          "https://github.com/sagemath/memory_allocator/issues/14"
+        ]
+      },
+      {
+        "name": "Julian Rüth (`@saraedum`)",
+        "role": "SageMath maintainer with merge access who merged recent Dependabot CI PRs (`#18`, `#19`).",
+        "sources": [
+          "https://github.com/sagemath/memory_allocator/pull/18",
+          "https://github.com/sagemath/memory_allocator/pull/19"
+        ]
+      },
+      {
+        "name": "Matthias Koeppe (`@mkoeppe`)",
+        "role": "SageMath packaging maintainer who modernized metadata and `cibuildwheel` in `v0.1.4` (`#8`, `#9`, `#10`).",
+        "sources": [
+          "https://github.com/sagemath/memory_allocator/pull/8#pullrequestreview-1929970554",
+          "https://github.com/sagemath/memory_allocator/pull/9",
+          "https://github.com/sagemath/memory_allocator/pull/10"
+        ]
+      },
+      {
+        "name": "Jonathan Kliem (`@kliem`)",
+        "role": "Original packager listed in `AUTHORS` who set up PyPI packaging and releases `v0.1.0`-`v0.1.3`.",
+        "sources": [
+          "https://github.com/sagemath/memory_allocator/blob/main/AUTHORS",
+          "https://github.com/sagemath/memory_allocator/pull/3"
+        ]
+      }
+    ],
+    "project": {
+      "build_and_test": "- Build backend: `meson-python>=0.15.0` (`build-backend = \"mesonpy\"`) with `Cython>=3.0`, declared in `pyproject.toml` and configured in `meson.build`.\n- Local build and test: `python -m pip install .` followed by `python test.py` (runs Cython doctests via `cydoctest.py` on `memory_allocator.test` and `memory_allocator.memory_allocator`).\n- Wheel build and test CI (`.github/workflows/dist.yml`): `make_sdist` runs `uv build --sdist`; `build_wheels` runs `pypa/cibuildwheel@v4.3.5` with `build-frontend = \"build[uv]\"`, `test-groups = [\"dev\"]`, and `test-command = \"python test.py\"` on native per-architecture runners (`ubuntu-latest`, `ubuntu-26.04-arm`, `windows-latest`, `macos-15-intel`, `macos-latest`).\n- Direct test CI (`.github/workflows/main.yml`): runs `pip install .` and `python test.py` on `ubuntu-latest`, `macos-latest`, `windows-latest` for Python `3.13`, `3.14`, and `3.15`.\n- Lint CI (`.github/workflows/flake.yml`): runs `flake8` on `ubuntu-latest` with Python `3.15`.",
+      "build_systems": [
+        "meson-python",
+        "meson",
+        "ninja",
+        "cibuildwheel",
+        "uv"
+      ],
+      "languages": [
+        "Python",
+        "Cython",
+        "C"
+      ],
+      "release_channels": [
+        {
+          "evidence": "Latest release 0.2.1 publishes 35 wheels (cp313, cp314, cp314t, cp315, cp315t across manylinux2014/manylinux_2_28 and musllinux_1_2 for x86_64 and aarch64, macosx x86_64/arm64, win_amd64) and 1 sdist (`memory_allocator-0.2.1.tar.gz`), with 0 `riscv64` wheels.",
+          "kind": "pypi",
+          "name": "memory-allocator",
+          "riscv64": "absent",
+          "url": "https://pypi.org/project/memory-allocator/"
+        },
+        {
+          "evidence": "GitHub Releases (latest `v0.2.1`) publish source archives only; binary wheels are published exclusively to PyPI via `.github/workflows/dist.yml`.",
+          "kind": "github_release",
+          "name": "sagemath/memory_allocator releases",
+          "riscv64": "not_applicable",
+          "url": "https://github.com/sagemath/memory_allocator/releases"
+        },
+        {
+          "evidence": "PackageGraph records `python3-memory-allocator` version `0.1.3-0.1build5` for `debian/resolute/riscv64` depending on `libc6` and `python3`.",
+          "kind": "distribution_package",
+          "name": "Ubuntu 26.04 (resolute) python3-memory-allocator",
+          "riscv64": "published",
+          "url": "https://packagegraph.github.io/d/pkg/debian/resolute/riscv64/python3-memory-allocator/0.1.3-0.1build5"
+        }
+      ],
+      "riscv64_toolchain": "- Compiler and build backend: GCC (`gcc 13.3.0`), `meson` (`1.12.1`, pure-Python `py3-none-any`), `meson-python` (`0.22.1`, pure-Python `py3-none-any`), `pyproject-metadata` (`0.12.1`, pure-Python `py3-none-any`), `packaging` (`26.4`, pure-Python `py3-none-any`), `Cython` (`3.3.2`, pure-Python `py3-none-any`), `ninja` (`1.13.2`, official PyPI `manylinux_2_31_riscv64` and `musllinux_1_2_riscv64` wheels), and `uv` (`0.13.15`, official PyPI `manylinux_2_31_riscv64` and `musllinux_1_1_riscv64` wheels).\n- Wheel build tooling: `pypa/cibuildwheel@v4.3.5` natively pins both `quay.io/pypa/manylinux_2_39_riscv64` and `quay.io/pypa/musllinux_1_2_riscv64` in `pinned_docker_images.cfg` and `defaults.toml`.\n- Test dependency caveat: `[tool.cibuildwheel]` specifies `test-groups = [\"dev\"]`, and the `dev` group in `pyproject.toml` includes `pkgconf>=2.4.3.post2`. Public PyPI has no `riscv64` wheel for `pkgconf` (`3.0.7.post0` is sdist-only on `riscv64`), while `https://pypi.riseproject.dev/simple/pkgconf/` hosts a `manylinux_2_34_riscv64.manylinux_2_39_riscv64` wheel only (no `musllinux` wheel). `test.py` itself uses only the Python standard library and requires no third-party test dependencies.\n- Verified in Docker (`ghcr.io/riseproject-dev/porting-agent/ubuntu-24.04-riscv@sha256:28dadb8521ba781b04cc8f27254bc2f0cd0f19649a4f1ed9b8a916ca824c4e58`): `meson setup`, `ninja`, and `python test.py` compiled both Cython extensions (`memory_allocator` and `test`) and passed 38/38 doctests on `linux/riscv64`."
+    },
+    "proposal": {
+      "admission_class": "configuration_integration",
+      "allowed_paths": [
+        ".github/workflows/dist.yml",
+        "pyproject.toml"
+      ],
+      "decision": "develop",
+      "next_steps": [
+        "Add `- ubuntu-24.04-riscv` to `jobs.build_wheels.strategy.matrix.os` in `.github/workflows/dist.yml`.",
+        "Run CI on the fork and verify `build_wheels` builds and tests all 10 `riscv64` wheels (`cp313`, `cp314`, `cp314t`, `cp315`, `cp315t` for `manylinux_2_39_riscv64` and `musllinux_1_2_riscv64`).",
+        "If `test-groups = [\"dev\"]` causes `pkgconf` sdist failures or slowdowns on `riscv64`, remove the unnecessary `test-groups = [\"dev\"]` line in `pyproject.toml` since `test.py` requires no third-party packages."
+      ],
+      "path_coverage": [
+        {
+          "area": "build",
+          "assessment": "`.github/workflows/dist.yml` defines the `build_wheels` matrix where `ubuntu-24.04-riscv` should be added alongside `ubuntu-26.04-arm`. `pyproject.toml` holds `[tool.cibuildwheel]` configuration (`build-frontend = \"build[uv]\"`, `test-groups = [\"dev\"]`). `meson.build` is architecture-independent and needs no changes.",
+          "paths": [
+            ".github/workflows/dist.yml",
+            "pyproject.toml"
+          ]
+        },
+        {
+          "area": "test",
+          "assessment": "Wheel tests run inside `cibuildwheel` in `.github/workflows/dist.yml` using `test-command = \"python test.py\"` and `test-groups = [\"dev\"]` from `pyproject.toml`. If `pkgconf` in `dev` fails to build from sdist on `riscv64` (especially `musllinux_1_2_riscv64`), removing `test-groups = [\"dev\"]` in `pyproject.toml` fixes it because `test.py` uses only stdlib. `.github/workflows/main.yml` does not include `ubuntu-26.04-arm` and uses `actions/setup-python@v7`, so it does not require changes.",
+          "paths": [
+            ".github/workflows/dist.yml",
+            "pyproject.toml"
+          ]
+        },
+        {
+          "area": "release",
+          "assessment": "`pypi-publish` in `.github/workflows/dist.yml` already collects every `release-*` artifact from `build_wheels` (named `release-wheels-${{ matrix.os }}-${{ strategy.job-index }}`), so adding `ubuntu-24.04-riscv` automatically includes `riscv64` wheels in future PyPI releases.",
+          "paths": [
+            ".github/workflows/dist.yml"
+          ]
+        },
+        {
+          "area": "packaging",
+          "assessment": "`pyproject.toml` defines `[build-system]`, `[dependency-groups]`, and `[tool.cibuildwheel]`. No changes to `[project]` metadata or `uv.lock` are needed for `riscv64`, though `[tool.cibuildwheel]` may need `test-groups` adjusted if `pkgconf` sdist compilation fails on `riscv64`.",
+          "paths": [
+            "pyproject.toml"
+          ]
+        },
+        {
+          "area": "documentation",
+          "assessment": "`README.md` does not list supported wheel architectures or platforms, and its changelog has not been updated since 0.1.5 (omitted in 0.2.0 and 0.2.1). No documentation changes are required.",
+          "paths": []
+        },
+        {
+          "area": "native_sources",
+          "assessment": "All Cython sources in `src/memory_allocator/` (`memory_allocator.pyx`, `memory_allocator.pxd`, `memory.pxd`, `signals.pxd`, `test.pyx`) use portable standard C allocation routines and `uintptr_t` with no architecture-specific code; verified by building and passing 38/38 doctests on `linux/riscv64`.",
+          "paths": []
+        }
+      ],
+      "rationale": "`sagemath/memory_allocator` is a clean, bounded `configuration_integration` candidate for official `riscv64` PyPI wheels:\n\n- **Release coverage**: PyPI `memory-allocator` `0.2.1` (`requires-python >= 3.13`, zero runtime dependencies) publishes 35 binary wheels for `cp313`, `cp314`, `cp314t`, `cp315`, and `cp315t` across `manylinux2014`/`manylinux_2_28` (`x86_64`, `aarch64`), `musllinux_1_2` (`x86_64`, `aarch64`), `macosx` (`x86_64`, `arm64`), and `win_amd64`, plus 1 sdist. No `riscv64` wheels exist on PyPI.\n- **Portability verified on `linux/riscv64`**: All Cython sources (`src/memory_allocator/*.pyx`, `*.pxd`) use standard C `malloc`/`calloc`/`realloc`/`free` and `uintptr_t` with zero architecture-specific code. Building with `meson` + `ninja` + `Cython` in the `linux/riscv64` reproduction Docker container succeeded and passed 38/38 doctests.\n- **Architecture precedent**: `.github/workflows/dist.yml` uses dedicated native per-architecture GitHub-hosted runners (`ubuntu-latest`, `ubuntu-26.04-arm`, `windows-latest`, `macos-15-intel`, `macos-latest`) rather than a shared `ubuntu-latest` host with QEMU. Adding `ubuntu-24.04-riscv` to `jobs.build_wheels.strategy.matrix.os` matches `ubuntu-26.04-arm` directly.\n- **Toolchain and dependency audit**: `pypa/cibuildwheel@v4.3.5` natively pins both `quay.io/pypa/manylinux_2_39_riscv64` and `quay.io/pypa/musllinux_1_2_riscv64`. All build-system requirements (`meson-python`, `Cython`, `meson`, `pyproject-metadata`, `packaging`, `ninja`, `uv`, `build`) have pure-Python or official PyPI `riscv64` wheels (both manylinux and musllinux). The only caveat is `[tool.cibuildwheel]` setting `test-groups = [\"dev\"]`, which pulls `pkgconf>=2.4.3.post2` (sdist-only on public PyPI for `riscv64`; RISE index has a manylinux wheel only) even though `test.py` uses only the Python standard library. Keeping `pyproject.toml` in `allowed_paths` allows removing `test-groups = [\"dev\"]` if `pkgconf` fails or slows down `riscv64` wheel testing, without needing `pypi.riseproject.dev`.\n- **Release graph and fork guards**: `build_wheels` uploads artifacts named `release-wheels-${{ matrix.os }}-${{ strategy.job-index }}` which `pypi-publish` automatically downloads via `pattern: release-*` and publishes on `workflow_dispatch`. There are no `github.repository` fork guards, so CI runs directly on forks.\n- **Risks**: Low. `ubuntu-24.04-riscv` runner availability or `pkgconf` sdist compilation in `musllinux_1_2_riscv64` during `test-groups = [\"dev\"]` are the main risks; the latter is cleanly avoided by dropping `test-groups = [\"dev\"]` if needed.",
+      "required_changes": [
+        "Add `ubuntu-24.04-riscv` to `jobs.build_wheels.strategy.matrix.os` in `.github/workflows/dist.yml`.",
+        "Optionally remove `test-groups = [\"dev\"]` from `[tool.cibuildwheel]` in `pyproject.toml` if `pkgconf` sdist builds fail on `riscv64`."
+      ],
+      "why": [
+        "PyPI `0.2.1` ships 35 wheels for x86_64/aarch64/macOS/Windows but zero `riscv64` wheels, while the Cython code builds and passes 38/38 doctests on `linux/riscv64`.",
+        "`.github/workflows/dist.yml` already uses native per-architecture runners (`ubuntu-26.04-arm`) and `pypa/cibuildwheel@v4.3.5`, which natively supports `manylinux_2_39_riscv64` and `musllinux_1_2_riscv64`.",
+        "Adding `ubuntu-24.04-riscv` is a 1-line matrix edit, with `pyproject.toml` in scope if `test-groups = [\"dev\"]` (`pkgconf` sdist) needs cleanup."
+      ]
+    },
+    "research": {
+      "blogs": {
+        "coverage": {
+          "complete": true,
+          "scope": "Checked repository metadata (`pyproject.toml`, `README.md`) and `sagemath.org` navigation for any blog or engineering announcement channel."
+        },
+        "findings": "Neither `sagemath/memory_allocator` nor `sagemath.org` maintains an engineering blog covering `memory_allocator` releases or platform policy; release announcements are GitHub Releases only.",
+        "justification": "Verified via `pyproject.toml`, `README.md`, and `sagemath.org` navigation that `memory_allocator` has no project blog or announcement blog channel; all development and release notes are hosted on GitHub.",
+        "queries": [
+          "pi-web-access fetch_content https://www.sagemath.org/ to check for official project blog or news channel",
+          "Read fork/README.md and fork/pyproject.toml for blog or announcement links"
+        ],
+        "sources": [
+          {
+            "finding": "SageMath navigation lists Tour, Help, Library, Download, and Development (`sagemath/sage`, mailing lists, Zulip); no standalone project blog exists for `memory_allocator`.",
+            "url": "https://www.sagemath.org/"
+          },
+          {
+            "finding": "`[project.urls]` lists only `Homepage = \"https://github.com/sagemath/memory_allocator\"`.",
+            "url": "https://github.com/sagemath/memory_allocator/blob/main/pyproject.toml"
+          }
+        ],
+        "status": "not_applicable"
+      },
+      "ci_history": {
+        "coverage": {
+          "complete": true,
+          "scope": "All 3 active workflow files, Dependabot config, recent workflow run history (68 total runs; latest runs on PR #21 and main commit 9d4cb6ba all green), cibuildwheel v4.3.5 riscv64 image config, and local riscv64 Docker build/test run."
+        },
+        "findings": "Upstream CI is healthy and runs on every push and PR with no `github.repository` fork guards. `dist.yml` uses a native-per-architecture runner topology (`ubuntu-latest` for x86_64, `ubuntu-26.04-arm` for aarch64) rather than QEMU emulation on a shared `ubuntu-latest` host, so `ubuntu-24.04-riscv` matches the established precedent directly. `pypa/cibuildwheel@v4.3.5` already supports both `manylinux_2_39_riscv64` and `musllinux_1_2_riscv64` out of the box. In `pyproject.toml`, `[tool.cibuildwheel]` sets `build-frontend = \"build[uv]\"` and `test-groups = [\"dev\"]`; while all build requirements have pure-Python or PyPI `riscv64` wheels, `dev` includes `pkgconf>=2.4.3.post2` which has no `riscv64` wheel on public PyPI (only an sdist), whereas `test.py` requires no third-party packages. Local verification in the `linux/riscv64` Docker image confirmed `meson` + `ninja` + `Cython` builds both extensions cleanly and passes all 38/38 doctests.",
+        "queries": [
+          "Read fork/.github/workflows/dist.yml, main.yml, flake.yml, and .github/dependabot.yml",
+          "github-authenticated actions_list(list_workflows, list_workflow_runs) on sagemath/memory_allocator",
+          "github-authenticated get_file_contents on pypa/cibuildwheel@v4.3.5 pinned_docker_images.cfg and defaults.toml",
+          "Docker verification in linux/riscv64 reproduction image"
+        ],
+        "sources": [
+          {
+            "finding": "Wheel build and PyPI release workflow. Uses dedicated native runners in `build_wheels` (`ubuntu-latest`, `ubuntu-26.04-arm`, `windows-latest`, `macos-15-intel`, `macos-latest`) with `astral-sh/setup-uv@v10.3.3` and `pypa/cibuildwheel@v4.3.5`. No fork guards on `make_sdist` or `build_wheels`; PyPI attestation and publish steps are gated on `github.event_name == 'workflow_dispatch'`.",
+            "url": "https://github.com/sagemath/memory_allocator/blob/main/.github/workflows/dist.yml"
+          },
+          {
+            "finding": "Direct build/test workflow on `ubuntu-latest`, `macos-latest`, `windows-latest` with `actions/setup-python@v7` for Python `3.13`, `3.14`, `3.15`; does not include `ubuntu-26.04-arm`.",
+            "url": "https://github.com/sagemath/memory_allocator/blob/main/.github/workflows/main.yml"
+          },
+          {
+            "finding": "Most recent `Distributions` (`dist.yml`) run on PR `#21` succeeded cleanly on all 5 runners.",
+            "url": "https://github.com/sagemath/memory_allocator/actions/runs/48540034607"
+          },
+          {
+            "finding": "`cibuildwheel@v4.3.5` natively pins both `quay.io/pypa/manylinux_2_39_riscv64` and `quay.io/pypa/musllinux_1_2_riscv64`.",
+            "url": "https://github.com/pypa/cibuildwheel/blob/v4.3.5/cibuildwheel/resources/pinned_docker_images.cfg"
+          }
+        ],
+        "status": "searched"
+      },
+      "documentation": {
+        "coverage": {
+          "complete": true,
+          "scope": "All documentation files in sagemath/memory_allocator and the linked sagemath/sage CONTRIBUTING.md."
+        },
+        "findings": "Documentation in `sagemath/memory_allocator` is minimal (`README.md`, `CONTRIBUTING.md`, `AUTHORS`, `CODE_OF_CONDUCT.md`). `README.md` does not enumerate supported architectures or wheel platforms and its changelog has not been updated since 0.1.5 (not updated in 0.2.0 or 0.2.1). `CONTRIBUTING.md` directs contributors to open PRs on GitHub and follow `sagemath/sage/blob/develop/CONTRIBUTING.md`.",
+        "highlights": [
+          "`CONTRIBUTING.md` welcomes GitHub PRs and links `sagemath/sage` contribution guidelines with no CLA or DCO requirement.",
+          "`README.md` does not list supported wheel architectures and its changelog is not required per PR (not updated in `0.2.0` or `0.2.1`)."
+        ],
+        "queries": [
+          "Read fork/README.md, fork/CONTRIBUTING.md, fork/AUTHORS, fork/CODE_OF_CONDUCT.md, fork/.cruft.json",
+          "github-authenticated get_file_contents on sagemath/sage/CONTRIBUTING.md (ref=develop)"
+        ],
+        "sources": [
+          {
+            "finding": "Describes `MemoryAllocator`, Meson build instructions (`python -m pip install -e .`), and a brief changelog (last updated at 0.1.5, not updated for 0.2.0 or 0.2.1); makes no platform/architecture list claims.",
+            "url": "https://github.com/sagemath/memory_allocator/blob/main/README.md"
+          },
+          {
+            "finding": "Welcomes contributions via GitHub issues/PRs on `sagemath/memory_allocator`, points to `sagemath/sage/blob/develop/CONTRIBUTING.md` for general guidance, and links `https://groups.google.com/group/sage-devel`.",
+            "url": "https://github.com/sagemath/memory_allocator/blob/main/CONTRIBUTING.md"
+          },
+          {
+            "finding": "States SageMath community contribution principles: peer review on GitHub, documentation and unit tests across platforms, and keeping changes focused and uncluttered.",
+            "url": "https://github.com/sagemath/sage/blob/develop/CONTRIBUTING.md"
+          }
+        ],
+        "status": "searched"
+      },
+      "ecosystem_report": {
+        "coverage": {
+          "complete": true,
+          "scope": "Checked all 584 files in riseproject-dev/sw-ecosystem/project-reports and searched the entire 182,680-byte riseproject-dev/sw-ecosystem/projects.yml."
+        },
+        "findings": "No ecosystem report or `projects.yml` entry exists in `riseproject-dev/sw-ecosystem` for `sagemath/memory_allocator`, `memory-allocator`, or `sagemath`.",
+        "justification": "Verified by listing all 584 entries in `riseproject-dev/sw-ecosystem/project-reports` and searching the full contents of `riseproject-dev/sw-ecosystem/projects.yml`; neither contains a matching entry.",
+        "queries": [
+          "github-authenticated get_file_contents on riseproject-dev/sw-ecosystem path=project-reports",
+          "github-authenticated get_file_contents on riseproject-dev/sw-ecosystem path=projects.yml and search for memory_allocator, memory-allocator, and sagemath"
+        ],
+        "sources": [
+          {
+            "finding": "Directory listing of 584 project reports contains no report for `memory_allocator`, `memory-allocator`, or `sagemath`.",
+            "url": "https://github.com/riseproject-dev/sw-ecosystem/tree/main/project-reports"
+          },
+          {
+            "finding": "Full text search of `projects.yml` returned 0 matches for `memory_allocator`, `memory-allocator`, or `sagemath`.",
+            "url": "https://github.com/riseproject-dev/sw-ecosystem/blob/main/projects.yml"
+          }
+        ],
+        "status": "not_applicable"
+      },
+      "mailing_lists": {
+        "coverage": {
+          "complete": true,
+          "scope": "Searched the `sage-devel` Google Group linked in CONTRIBUTING.md and pyproject.toml author metadata."
+        },
+        "findings": "Searching `groups.google.com/g/sage-devel` found no threads discussing `riscv64` wheels or `riscv64` support objections for `memory_allocator`. (One of two concurrent Exa queries hit a 429 rate limit, while the `riscv64`/`RISC-V` query on `sage-devel` succeeded and returned no `memory_allocator` RISC-V threads; `memory_allocator` development takes place on GitHub issues and PRs.)",
+        "queries": [
+          "pi-web-access web_search site:groups.google.com/g/sage-devel \"riscv64\" OR \"RISC-V\"",
+          "pi-web-access web_search site:groups.google.com/g/sage-devel \"memory_allocator\" OR \"memory-allocator\""
+        ],
+        "sources": [
+          {
+            "finding": "Official mailing list linked in `CONTRIBUTING.md` (`https://groups.google.com/group/sage-devel`) and `pyproject.toml` (`sage-devel@googlegroups.com`).",
+            "url": "https://groups.google.com/g/sage-devel"
+          },
+          {
+            "finding": "Confirms `sage-devel` is the primary development mailing list for SageMath and its companion packages.",
+            "url": "https://www.sagemath.org/help-groups.html"
+          }
+        ],
+        "status": "searched"
+      },
+      "maintainer_reviews": {
+        "coverage": {
+          "complete": true,
+          "scope": "All reviews, review comments, issue comments, and merge commits across the full history of sagemath/memory_allocator."
+        },
+        "findings": "Active maintainers who review, merge, and cut releases are `@dimpase`, `@vincentmacri`, `@saraedum`, and `@tobiasdiez` (with earlier maintenance by `@mkoeppe` and `@kliem`). Reviews are concise (`lgtm`) once CI passes cleanly across all workflows (`dist.yml`, `main.yml`, `flake.yml`). Maintainers prefer clean, minimal workflow changes using modern GitHub-hosted native runners and standard `cibuildwheel` defaults, and they disable broken platforms with a tracking issue link (as in `#14`) rather than carrying fragile workarounds.",
+        "highlights": [
+          "Active reviewers and release maintainers are `@dimpase`, `@vincentmacri`, `@saraedum`, and `@tobiasdiez`; reviews are concise (`lgtm`) when CI is green.",
+          "Maintainers follow a native-per-architecture runner pattern in `.github/workflows/dist.yml` (`ubuntu-26.04-arm`) and keep changes minimal."
+        ],
+        "queries": [
+          "github-authenticated pull_request_read(get_reviews, get_comments, get_review_comments) across all 16 PRs in sagemath/memory_allocator",
+          "git log --merges in fork to identify active merge/release maintainers"
+        ],
+        "sources": [
+          {
+            "finding": "`@dimpase` reviewed and approved `#16` (`lgtm`), which updated `pyproject.toml` and workflows for Python 3.15.",
+            "url": "https://github.com/sagemath/memory_allocator/pull/16#pullrequestreview-5620749556"
+          },
+          {
+            "finding": "`@dimpase` reviewed and approved `#17` (`lgtm`), which updated GitHub Actions workflows and added `dependabot.yml`.",
+            "url": "https://github.com/sagemath/memory_allocator/pull/17#pullrequestreview-5621280166"
+          },
+          {
+            "finding": "`@tobiasdiez` authored the modern `dist.yml` wheel workflow using native per-architecture runners (`ubuntu-latest`, `ubuntu-26.04-arm`, etc.) and `uv`.",
+            "url": "https://github.com/sagemath/memory_allocator/pull/13"
+          },
+          {
+            "finding": "`@saraedum` merged Dependabot workflow updates `#18` and `#19` (`cibuildwheel` `4.3.5`).",
+            "url": "https://github.com/sagemath/memory_allocator/pull/19"
+          },
+          {
+            "finding": "`@mkoeppe` approved `#8` (`LGTM.`) and authored/merged `#9` and `#10`.",
+            "url": "https://github.com/sagemath/memory_allocator/pull/8#pullrequestreview-1929970554"
+          }
+        ],
+        "status": "searched"
+      },
+      "release_repositories": {
+        "coverage": {
+          "complete": true,
+          "scope": "Complete audit of PyPI release 0.2.1, all direct and transitive build/test dependencies on public PyPI and pypi.riseproject.dev, GitHub Releases, and PackageGraph Debian/Ubuntu records."
+        },
+        "findings": "PyPI `memory-allocator` 0.2.1 is published directly from `sagemath/memory_allocator/.github/workflows/dist.yml` via `pypa/gh-action-pypi-publish@release/v1` (no separate release repository). All build-system requirements (`meson-python`, `Cython`, `meson`, `pyproject-metadata`, `packaging`, `ninja`, `uv`, `build`, `cibuildwheel`) are available on public PyPI as pure-Python `py3-none-any` wheels or official `riscv64` manylinux+musllinux wheels. The only gap in `pyproject.toml`'s `[dependency-groups].dev` (currently referenced by `cibuildwheel`'s `test-groups = [\"dev\"]`) is `pkgconf>=2.4.3.post2`, which lacks a public PyPI `riscv64` wheel (sdist-only; RISE index has a manylinux wheel only). Because `test.py` has no third-party dependencies, upstream does not need `pypi.riseproject.dev` at all.",
+        "queries": [
+          "Fetch https://pypi.org/pypi/memory-allocator/json and audit all 36 files of release 0.2.1",
+          "Fetch https://pypi.org/pypi/<pkg>/json for all build/test dependencies: cython, meson-python, meson, ninja, pkgconf, build, cibuildwheel, uv, pyproject-metadata, packaging",
+          "pi-web-access fetch_content on https://pypi.riseproject.dev/simple/{memory-allocator,pkgconf,cython,ninja}/",
+          "github-authenticated list_releases and list_tags on sagemath/memory_allocator"
+        ],
+        "sources": [
+          {
+            "finding": "Latest PyPI release `0.2.1` (`requires-python >= 3.13`, `requires_dist: null`) ships 35 wheels (`cp313`, `cp314`, `cp314t`, `cp315`, `cp315t` for x86_64/aarch64 manylinux & musllinux, macOS Intel/arm64, win_amd64) and 1 sdist; 0 `riscv64` wheels.",
+            "url": "https://pypi.org/project/memory-allocator/0.2.1/"
+          },
+          {
+            "finding": "Publishes official `ninja-1.13.2-py3-none-manylinux_2_31_riscv64.whl` and `ninja-1.13.2-py3-none-musllinux_1_2_riscv64.whl` on public PyPI.",
+            "url": "https://pypi.org/project/ninja/1.13.2/"
+          },
+          {
+            "finding": "Publishes official `uv-0.13.15-py3-none-manylinux_2_31_riscv64.musllinux_1_1_riscv64.whl` and `uv-0.13.15-py3-none-manylinux_2_31_riscv64.whl` on public PyPI.",
+            "url": "https://pypi.org/project/uv/0.13.15/"
+          },
+          {
+            "finding": "Public PyPI publishes no `riscv64` wheel for `pkgconf` (only sdist `pkgconf-3.0.7.post0.tar.gz`).",
+            "url": "https://pypi.org/project/pkgconf/3.0.7.post0/"
+          },
+          {
+            "finding": "RISE index hosts `pkgconf-3.0.7.post0-py3-none-manylinux_2_34_riscv64.manylinux_2_39_riscv64.whl` (manylinux only; no musllinux wheel).",
+            "url": "https://pypi.riseproject.dev/simple/pkgconf/"
+          },
+          {
+            "finding": "RISE index currently hosts `0.2.0` `riscv64` manylinux and musllinux wheels (`cp312`-`cp314t`) built downstream by `riseproject-dev/python-wheels`.",
+            "url": "https://pypi.riseproject.dev/simple/memory-allocator/"
+          }
+        ],
+        "status": "searched"
+      },
+      "tracking_issue": {
+        "coverage": {
+          "complete": true,
+          "scope": "Full tracking issue description, complete comment list (0 comments), empty task history (generation 0, revision 0), and all linked downstream python-wheels recipe and patch files."
+        },
+        "findings": "Tracking issue `riseproject-dev/porting-agent#16` identifies `sagemath/memory_allocator` (`memory-allocator`) as a Level-0 `riscv64` upstreaming candidate with zero comments and no prior planning or development attempts in history. Note that upstream has since released `0.2.1` (requiring Python >= 3.13, up from `0.2.0` noted in the snapshot), still without `riscv64` wheels on PyPI. The downstream `riseproject-dev/python-wheels` recipe builds `memory-allocator` cleanly on `ubuntu-24.04-riscv` using `cibuildwheel` with only an unrelated licensing metadata patch (`license-files = [\"LICENSE\"]`).",
+        "queries": [
+          "Read task.context.tracking_issue.description and /tmp/gh-aw/agent/history.json",
+          "github-authenticated issue_read(get_comments) on riseproject-dev/porting-agent#16",
+          "github-authenticated get_file_contents on riseproject-dev/python-wheels .github/workflows/build-memory-allocator.yml, docs/packages/memory-allocator.yaml, and patches/memory-allocator/0.2.1/*"
+        ],
+        "sources": [
+          {
+            "finding": "Tracking issue for `sagemath/memory_allocator` (`memory-allocator`), Level-0 riscv64 upstreaming candidate unblocking 4 downstream `python-wheels` ports. Has 0 comments and 0 steering entries in history.",
+            "url": "https://github.com/riseproject-dev/porting-agent/issues/16"
+          },
+          {
+            "finding": "Downstream RISE recipe builds `memory-allocator` 0.2.0 and 0.2.1 on `ubuntu-24.04-riscv` using `pypa/cibuildwheel` with `manylinux_2_39_riscv64` and `musllinux_1_2_riscv64`.",
+            "url": "https://github.com/riseproject-dev/python-wheels/blob/main/.github/workflows/build-memory-allocator.yml"
+          },
+          {
+            "finding": "Downstream patch adds `license-files = [\"LICENSE\"]` to `pyproject.toml` so `meson-python` bundles `LICENSE` in `dist-info/licenses/`; no riscv64-specific code patches were needed.",
+            "url": "https://github.com/riseproject-dev/python-wheels/blob/main/patches/memory-allocator/0.2.1/0001-ship-the-GPL-3.0-or-later-LICENSE-in-the-wheel-s-dis.patch"
+          },
+          {
+            "finding": "Records published RISE `riscv64` wheels for 0.2.0 (`cp312`, `cp313`, `cp314`, `cp314t` manylinux and musllinux) and planned 0.2.1 matrix (`cp313`, `cp314`, `cp314t`, `cp315`, `cp315t` manylinux and musllinux).",
+            "url": "https://github.com/riseproject-dev/python-wheels/blob/main/docs/packages/memory-allocator.yaml"
+          }
+        ],
+        "status": "searched"
+      },
+      "upstream_issues": {
+        "coverage": {
+          "complete": true,
+          "scope": "Exhaustive review of all 5 issues ever filed in sagemath/memory_allocator (totalCount: 5, hasNextPage: false) and all their comments."
+        },
+        "findings": "The entire upstream issue tracker contains only 5 issues (`#2`, `#6`, `#11`, `#14`, `#15`), and none mention RISC-V or `riscv64`. Issue `#14` shows that maintainers actively added ARM runners (`ubuntu-26.04-arm`, `windows-11-arm`) to `dist.yml` and only disabled `windows-11-arm` because of an upstream `cibuildwheel` bug (`pypa/cibuildwheel#2701`). Issue `#15` documents why `pypi-publish` currently triggers on `workflow_dispatch` rather than tag push.",
+        "queries": [
+          "github-authenticated list_issues(owner=sagemath, repo=memory_allocator, perPage=100) [all states]",
+          "github-authenticated search_issues(owner=sagemath, repo=memory_allocator, query='riscv64 riscv architecture wheel')",
+          "github-authenticated issue_read(get, get_comments) on sagemath/memory_allocator issues #2, #6, #11, #14, #15"
+        ],
+        "sources": [
+          {
+            "finding": "Original request by `@tobiasdiez` to publish wheels to PyPI via `cibuildwheel`; closed after `#3` added wheel builds.",
+            "url": "https://github.com/sagemath/memory_allocator/issues/2"
+          },
+          {
+            "finding": "Only open issue; filed by `@tobiasdiez` tracking Windows ARM wheel build failure (`pypa/cibuildwheel#2701`), which led to commenting out `windows-11-arm` in `.github/workflows/dist.yml`.",
+            "url": "https://github.com/sagemath/memory_allocator/issues/14"
+          },
+          {
+            "finding": "Filed by `@dimpase` on wheel artifact directory naming and PyPI attestation on tag push; resolved by using `job-index` in artifact names and `workflow_dispatch` for PyPI publishing.",
+            "url": "https://github.com/sagemath/memory_allocator/issues/15"
+          }
+        ],
+        "status": "searched"
+      },
+      "upstream_pull_requests": {
+        "coverage": {
+          "complete": true,
+          "scope": "Exhaustive review of all 16 pull requests ever opened in sagemath/memory_allocator (14 merged, 1 closed superseded, 1 open Dependabot PR #21), including all reviews and comments."
+        },
+        "findings": "All 16 PRs in the repository were inspected; none propose or discuss `riscv64` support. Recent packaging and CI work (`#12`, `#13`, `#16`, `#17`, `#18`, `#19`) modernized the project to `meson-python`, `uv`, `cibuildwheel@v4.3.5`, and native per-architecture GitHub-hosted runners (`ubuntu-latest`, `ubuntu-26.04-arm`, `windows-latest`, `macos-15-intel`, `macos-latest`). There are no rejected architecture PRs or objections to adding additional native runners.",
+        "queries": [
+          "github-authenticated list_pull_requests(owner=sagemath, repo=memory_allocator, state=all, perPage=100)",
+          "github-authenticated pull_request_read(get, get_reviews, get_comments, get_review_comments) on all 16 PRs (#1, #3, #4, #5, #7, #8, #9, #10, #12, #13, #16, #17, #18, #19, #20, #21)",
+          "github-authenticated pull_request_read(get_files) on PRs #12, #13, #16, #17"
+        ],
+        "sources": [
+          {
+            "finding": "`@tobiasdiez` migrated build system to Meson and `src/` layout; merged by `@dimpase`.",
+            "url": "https://github.com/sagemath/memory_allocator/pull/12"
+          },
+          {
+            "finding": "`@tobiasdiez` replaced `build_wheels.yml` with `.github/workflows/dist.yml`, migrated to `uv` and `cibuildwheel`, and introduced native per-architecture runners including `ubuntu-26.04-arm`.",
+            "url": "https://github.com/sagemath/memory_allocator/pull/13"
+          },
+          {
+            "finding": "`@vincentmacri` updated dependencies and added Python 3.15 support (dropping 3.12); approved by `@dimpase` (`lgtm`) and released as `v0.2.1`.",
+            "url": "https://github.com/sagemath/memory_allocator/pull/16"
+          },
+          {
+            "finding": "`@vincentmacri` updated GitHub Actions versions and added `.github/dependabot.yml`; approved by `@dimpase` (`lgtm`).",
+            "url": "https://github.com/sagemath/memory_allocator/pull/17"
+          },
+          {
+            "finding": "Dependabot bumped `pypa/cibuildwheel` from `4.3.4` to `4.3.5`; merged by `@saraedum`.",
+            "url": "https://github.com/sagemath/memory_allocator/pull/19"
+          },
+          {
+            "finding": "Only open PR: Dependabot bumping `astral-sh/setup-uv` from `10.3.3` to `10.4.2`, with all CI checks green.",
+            "url": "https://github.com/sagemath/memory_allocator/pull/21"
+          }
+        ],
+        "status": "searched"
+      },
+      "website": {
+        "coverage": {
+          "complete": true,
+          "scope": "Official SageMath website (sagemath.org) and documentation portal (doc.sagemath.org) linked from README.md."
+        },
+        "findings": "`memory_allocator` does not have a standalone website; `pyproject.toml` sets `Homepage = \"https://github.com/sagemath/memory_allocator\"` and `README.md` links `https://sagemath.org`. Searches of `sagemath.org` and `doc.sagemath.org` returned no `riscv64` policy restrictions or `memory_allocator`-specific platform discussions.",
+        "queries": [
+          "pi-web-access fetch_content https://www.sagemath.org/ and https://www.sagemath.org/help-groups.html",
+          "pi-web-access web_search site:sagemath.org \"riscv64\" OR \"RISC-V\"",
+          "pi-web-access web_search site:doc.sagemath.org \"riscv64\" OR \"RISC-V\" OR \"memory_allocator\""
+        ],
+        "sources": [
+          {
+            "finding": "Main SageMath website linking documentation (`doc.sagemath.org`), mailing lists (`help-groups.html`), Zulip chat, and GitHub (`sagemath/sage`). No dedicated page for `memory_allocator`.",
+            "url": "https://www.sagemath.org/"
+          },
+          {
+            "finding": "Lists official SageMath communication channels including `sage-devel` Google Group and `sagemath.zulipchat.com`.",
+            "url": "https://www.sagemath.org/help-groups.html"
+          }
+        ],
+        "status": "searched"
+      }
+    },
+    "schema_version": 4,
+    "summary": "`sagemath/memory_allocator` is a small Cython extension package maintained by the SageMath community that provides a `MemoryAllocator` class wrapping standard C allocation functions (`malloc`, `calloc`, `realloc`, `free`). Its latest release on PyPI (`0.2.1`, requiring Python >= 3.13) publishes 35 binary wheels covering Linux `x86_64` and `aarch64` (`manylinux` and `musllinux`), macOS (`x86_64` and `arm64`), and Windows (`amd64`), plus an sdist, with no `riscv64` wheels. The Cython and C code is fully portable and passed all 38 doctests in the `linux/riscv64` reproduction container without modification. Upstream `.github/workflows/dist.yml` uses dedicated native per-architecture runners (`ubuntu-latest`, `ubuntu-26.04-arm`, `windows-latest`, `macos-15-intel`, `macos-latest`) with `astral-sh/setup-uv@v10.3.3` and `pypa/cibuildwheel@v4.3.5`, which already pins `quay.io/pypa/manylinux_2_39_riscv64` and `quay.io/pypa/musllinux_1_2_riscv64`. Adding `ubuntu-24.04-riscv` to `matrix.os` in `.github/workflows/dist.yml` (and keeping `pyproject.toml` in scope in case `test-groups = [\"dev\"]` pulling `pkgconf` from sdist needs adjustment) is a bounded `configuration_integration` contribution that enables official `riscv64` wheel builds and tests.",
+    "tracking_issue_description_digest": "218a1a9615f89afb4529bc0bb44f685c53b8500e00867e1d48f7604634745c5e"
+  },
+  "digests": {
+    "artifact": "sha256:d870c76dd98e170178aa88545b77e41b38ce4d96e48a3ce5195e1692463d25f1"
+  },
+  "evidence_id": "plan-sagemath--memory_allocator--16-r0",
+  "kind": "plan",
+  "limitations": [],
+  "policy_version": "2026-11-18.1-proposed",
+  "schema_version": 1,
+  "summary": "Planned a bounded configuration_integration contribution for sagemath/memory_allocator: PyPI 0.2.1 lacks riscv64 wheels, the Cython sources build and pass all 38 doctests on linux/riscv64 without changes, and .github/workflows/dist.yml uses native per-architecture runners (ubuntu-26.04-arm) with cibuildwheel@v4.3.5 (which natively supports manylinux_2_39_riscv64 and musllinux_1_2_riscv64). Recommended adding ubuntu-24.04-riscv to .github/workflows/dist.yml with pyproject.toml in scope for [tool.cibuildwheel] test-groups."
+}
