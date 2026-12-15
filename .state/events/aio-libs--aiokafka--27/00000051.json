@@ -1,0 +1,30 @@
+{
+  "at": "2026-12-15T21:33:17.127443+00:00",
+  "cause": {
+    "id": "review-26046938-1230-7750288569",
+    "type": "observation"
+  },
+  "contribution_id": "aio-libs--aiokafka/27",
+  "details": {
+    "evidence_id": "review-26046938-1230-7750288569",
+    "from_state": "upstream_review.waiting_ci",
+    "to_state": "upstream_review.fix_needed",
+    "verb": "record_actionable_review"
+  },
+  "from": {
+    "activity": "waiting_ci",
+    "revision": 16
+  },
+  "kind": "record_actionable_review",
+  "revision_bumped": true,
+  "run": {
+    "attempt": 1,
+    "id": 49652572557
+  },
+  "schema_version": 1,
+  "sequence": 51,
+  "to": {
+    "activity": "fix_needed",
+    "revision": 17
+  }
+}
