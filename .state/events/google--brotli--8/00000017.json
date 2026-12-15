@@ -1,0 +1,27 @@
+{
+  "at": "2026-12-15T12:13:02.850823+00:00",
+  "cause": {
+    "id": "tick-r4",
+    "type": "tick"
+  },
+  "contribution_id": "google--brotli/8",
+  "details": {
+    "from_state": "queued.idle",
+    "to_state": "queued.provisioning",
+    "verb": "begin_provisioning"
+  },
+  "from": {
+    "activity": "idle"
+  },
+  "kind": "begin_provisioning",
+  "revision_bumped": false,
+  "run": {
+    "attempt": 1,
+    "id": 49536924346
+  },
+  "schema_version": 1,
+  "sequence": 17,
+  "to": {
+    "activity": "provisioning"
+  }
+}

@@ -1,10 +1,10 @@
 {
   "active_task": null,
-  "activity": "idle",
+  "activity": "provisioning",
   "admission_class": null,
   "admission_override": null,
   "budget": {
-    "attempts_used": 1,
+    "attempts_used": 0,
     "failed_tasks": 0,
     "github_failures": {
       "at": null,
@@ -33,14 +33,8 @@
     "brotli"
   ],
   "follows": null,
-  "fork": {
-    "head_ref": "riscv64-dev",
-    "head_sha": "717514a67b3f8abf53365d4471a102a60fff8ef5",
-    "name": "riseproject-upstreaming/brotli",
-    "pr_number": null,
-    "repository_id": 1496734223
-  },
-  "generation": 2,
+  "fork": null,
+  "generation": 3,
   "handoff_approval": null,
   "handoff_request": null,
   "last_ci_evidence_id": null,
@@ -51,17 +45,17 @@
     "primary": null,
     "submitter": null
   },
-  "parked_reason": "Official PyPI wheels for `brotli` 1.2.1 are built and published solely from `google/brotli-wheels`, so changes to `google/brotli` cannot ship PyPI riscv64 wheels.",
+  "parked_reason": null,
   "paused": false,
   "paused_at": null,
   "paused_by": null,
   "paused_reason": null,
   "pending_feedback_evidence_ids": [],
   "pending_human_action": null,
-  "phase": "parked",
+  "phase": "queued",
   "plan_evidence_id": null,
   "prerequisite_ids": [],
-  "previous_phase": "planning",
+  "previous_phase": null,
   "processed_pr_conversation_comment_ids": [],
   "processed_results": [
     16796119826,
@@ -74,7 +68,7 @@
   "refresh": null,
   "release_acceptance": null,
   "retirement": null,
-  "revision": 3,
+  "revision": 4,
   "schema_version": 1,
   "scope_coverage_complete": false,
   "scope_paths": null,
@@ -89,7 +83,7 @@
     "number": 8,
     "url": "https://github.com/riseproject-dev/porting-agent/issues/8"
   },
-  "updated_at": "2026-12-15T09:20:15.251346+00:00",
+  "updated_at": "2026-12-15T12:13:02.850823+00:00",
   "upstream": {
     "base_ref": "master",
     "base_sha": "717514a67b3f8abf53365d4471a102a60fff8ef5",

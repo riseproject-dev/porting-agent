@@ -1,0 +1,37 @@
+{
+  "at": "2026-12-15T12:13:02.850823+00:00",
+  "cause": {
+    "id": "comment-7734450448",
+    "type": "command"
+  },
+  "contribution_id": "google--brotli/8",
+  "details": {
+    "actor": {
+      "id": 660779,
+      "login": "luhenry"
+    },
+    "from_state": "parked.idle",
+    "to_state": "queued.idle",
+    "verb": "restart_generation"
+  },
+  "from": {
+    "generation": 2,
+    "parked_reason": "Official PyPI wheels for `brotli` 1.2.1 are built and published solely from `google/brotli-wheels`, so changes to `google/brotli` cannot ship PyPI riscv64 wheels.",
+    "phase": "parked",
+    "revision": 3
+  },
+  "kind": "restart_generation",
+  "revision_bumped": true,
+  "run": {
+    "attempt": 1,
+    "id": 49536924346
+  },
+  "schema_version": 1,
+  "sequence": 16,
+  "to": {
+    "generation": 3,
+    "parked_reason": null,
+    "phase": "queued",
+    "revision": 4
+  }
+}
