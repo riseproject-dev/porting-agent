@@ -957,6 +957,8 @@ for _guard, _name in (
     (lc.HEAD_FAILED, "ci_failed_on_head"),
     (lc.HEAD_NOT_FAILED, "head_not_failed"),
     (lc._INTERRUPTED, "ci_interrupted_on_head"),
+    (lc.HEAD_CANCELLED, "ci_cancelled_on_head"),
+    (lc.HEAD_NOT_CANCELLED, "head_not_cancelled"),
     (lc.HEAD_CI_MISSING, "head_ci_missing"),
     ("authorized actionable review feedback", "actionable_review"),
     ("authorized explanation-only inquiry", "explanation_inquiry"),
@@ -1071,10 +1073,13 @@ PIPELINE_VERBS: dict[str, str] = {
     # Observation of the published development head: a CI failure, and a
     # development PR that does not match the record.
     "record_ci_failure": "observe_ci",
+    # A required job cancelled for a cause the repair worker handles.
+    "record_ci_cancelled": "observe_ci",
     "return_for_feedback": "observe_ci",
     "record_pr_mismatch": "observe_ci",
-    # A required job that was cancelled or lost its runner: a rerun
-    # within `test_reruns`, and the wait once it is spent.
+    # A required job that was cancelled or lost its runner (in development,
+    # only one that lost its runner): a rerun within `test_reruns`, and the
+    # wait once it is spent.
     "rerun_interrupted_ci": "observe_ci",
     "exhaust_test_reruns": "observe_ci",
     # CI on the exact head that is complete and establishes no verdict.
@@ -2154,8 +2159,8 @@ handles("observe_ci", "_record_review", "record_actionable_review", D_OBS, FACT_
 # not recorded: the controller opens its PR from there first, and the
 # observation reads it again.
 handles("observe_ci", "_observe_development", "record_head_change", D_OBS)
-handles("observe_ci", "_observe_development", ("record_pr_mismatch", "record_ci_failure"),
-        _OBS_STRICT)
+handles("observe_ci", "_observe_development",
+        ("record_pr_mismatch", "record_ci_failure", "record_ci_cancelled"), _OBS_STRICT)
 handles("observe_ci", "_observe_development",
         ("return_for_feedback", "nominate_for_handoff", "require_head_ci"), D_OBS)
 handles("observe_ci", "_rerun_interrupted", "rerun_interrupted_ci", D_OBS,

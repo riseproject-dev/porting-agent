@@ -1419,15 +1419,47 @@ FURTHER_CHANGES: tuple[Item, ...] = (
         "executed required job that ran on a runner without the contract's runner label. The "
         "runner-label check counts only for a job that executed: a job that was cancelled, "
         "skipped, or lost its runner did not execute, so it is never a failure, with or without "
-        "a label contract. A cancelled or runner-lost job takes `rerun_interrupted_ci` within "
-        "`test_reruns`, and a skipped job waits. An executed job on the wrong runner "
+        "a label contract. In development a runner-lost job takes `rerun_interrupted_ci` within "
+        "`test_reruns`, a cancelled job takes `record_ci_cancelled` (see \"A cancelled job in development\"), and a skipped job waits. "
+        "An executed job on the wrong runner "
         "stays a failure (`record_ci_failure`, `return_for_repair`), so a repair fixes the "
         "workflow's runner.",
         ("development.waiting_ci", "development.fix_needed"),
         edges=(("development.waiting_ci", "record_ci_failure"),
+               ("development.waiting_ci", "record_ci_cancelled"),
                ("development.waiting_ci", "rerun_interrupted_ci")),
         highlighted=(("development.waiting_ci", "record_ci_failure"),
                      ("development.waiting_ci", "rerun_interrupted_ci")),
+    ),
+    Item(
+        "A cancelled job in development",
+        "Whether a required job that GitHub cancelled is rerun by the collector, or is a "
+        "failure for the repair worker, and which cancels count at all.",
+        "In development it is a failure for the repair worker. The collector reads the "
+        "annotations of each cancelled job and records the cause of the cancel in the CI "
+        "evidence (`cancel_cause`): the fail-fast strategy of its matrix, a concurrency group, "
+        "a runner GitHub does not offer, no runner that took it, or `unknown`. A job the "
+        "fail-fast strategy or a concurrency group cancelled is no outcome, like a skipped job, "
+        "in every phase: the failure that set off the fail-fast is the one the repair names. "
+        "Any other cancel of a required job, with no executed blocking failure, takes "
+        "`record_ci_cancelled` to `development.fix_needed`, and `request_repair` names the "
+        "cancelled job; the history of the task lists the cancelled jobs, their causes and "
+        "the runner labels they asked for. No log is read for them. The worker disables on "
+        "the fork, in a `{debug}` commit, the jobs that got no runner, fixes a cancel the "
+        "series causes, or reports a failure not caused by the patch, which reruns the jobs "
+        "(`request_ci_rerun`). Rerunning such jobs from the collector waited for runners "
+        "that never came, and then for a human. Only a job that lost its runner is rerun by "
+        "the collector in development (`rerun_interrupted_ci`). The submission gate, the clean "
+        "head and upstream review read CI as before: their CI comes from the series without "
+        "its `{debug}` commits, which a repair cannot change.",
+        ("development.waiting_ci", "development.fix_needed", "development.agent_running"),
+        edges=(("development.waiting_ci", "record_ci_cancelled"),
+               ("development.waiting_ci", "record_ci_failure"),
+               ("development.waiting_ci", "rerun_interrupted_ci"),
+               ("development.fix_needed", "request_repair"),
+               ("development.agent_running", "request_ci_rerun")),
+        highlighted=(("development.waiting_ci", "record_ci_cancelled"),
+                     ("development.fix_needed", "request_repair")),
     ),
     Item(
         "A closed development PR",
@@ -2206,7 +2238,8 @@ SETTLED_OPEN_ITEMS: tuple[Item, ...] = (
     ),
     Item(
         "Budget for collector reruns",
-        "Whether reruns of cancelled or runner-lost jobs are bounded.",
+        "Whether reruns of interrupted jobs (cancelled or runner-lost; in development, "
+        "runner-lost only) are bounded.",
         "They are: `rerun_interrupted_ci` charges the budget `test_reruns`, counted per "
         "head, which reads `retries.test_reruns`. When it is "
         "exhausted, `exhaust_test_reruns` leads to the human wait of the phase with "
@@ -2594,7 +2627,8 @@ SETTLED_OPEN_ITEMS: tuple[Item, ...] = (
         "The wait after `request_ci_rerun` has no pending action "
         "and no reminder; CI ends it. `resume_ci` requests nothing: it restarts "
         "`test_reruns`, and the first observation after it reruns. Interrupted means a "
-        "required job that was cancelled, or a blocking job that failed with a runner-loss "
+        "required job that was cancelled (in development a cancel is a failure for the repair "
+        "worker instead, `record_ci_cancelled`), or a blocking job that failed with a runner-loss "
         "annotation, so a head whose CI the gate would read as failed is never nominated; "
         "`timed_out` "
         "and every other executed failure are real failures and win over a rerun. Only "

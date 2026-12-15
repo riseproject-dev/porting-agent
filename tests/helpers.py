@@ -286,15 +286,20 @@ def apply_command(record, cmd, *, command_id="c", actor=OWNER, now=NOW, policy_=
                                                   upstream_pr=upstream_pr))
 
 
-def runner_loss(lost=()):
-    """A stand-in for ``collect.classify_runner_loss`` without annotation
-    reads: the jobs whose ids are in ``lost`` lost their runner."""
+def runner_loss(lost=(), cancels=None):
+    """A stand-in for ``collect.classify_interruptions`` without annotation
+    reads: the jobs whose ids are in ``lost`` lost their runner, and a
+    cancelled job has the cause ``cancels`` names for its id (``unknown``
+    when it names none)."""
     lost = frozenset(lost)
+    cancels = dict(cancels or {})
 
     def classify(_api, _repository, snap):
         for jobs in snap.jobs_by_run.values():
             for job in jobs:
                 job["runner_lost"] = job["id"] in lost
+                if job.get("status") == "completed" and job.get("conclusion") == "cancelled":
+                    job["cancel_cause"] = cancels.get(job["id"], "unknown")
     return classify
 
 

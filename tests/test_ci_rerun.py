@@ -444,11 +444,94 @@ class TestRunnerLoss(unittest.TestCase):
 
         s = snap([run(5)], {5: [job(1, 5), job(2, 5), job(3, 5, "cancelled"),
                                 job(4, 5, "success")]})
-        collect.classify_runner_loss(Api(), FORK, s)
+        collect.classify_interruptions(Api(), FORK, s)
         self.assertEqual([j["runner_lost"] for j in s.jobs_by_run[5]], [True, False, False, False])
-        self.assertEqual(len(reads), 2)
+        # The two failed jobs and the cancelled one are read; the cancelled
+        # one names no known cause.
+        self.assertEqual(len(reads), 3)
+        self.assertEqual([j.get("cancel_cause") for j in s.jobs_by_run[5]],
+                         [None, None, "unknown", None])
         self.assertFalse(ci_evidence.job_executed(s.jobs_by_run[5][0]))
         self.assertTrue(ci_evidence.job_interrupted(s.jobs_by_run[5][0]))
+
+
+class TestCancelCause(unittest.TestCase):
+    """The cause of a cancelled job is read from its annotations: the
+    fail-fast strategy of its matrix and a concurrency group are no outcome,
+    and every other cancel interrupts the job."""
+
+    def test_the_messages_of_each_cause(self):
+        fixture = json.loads((FIXTURES / "cancel-annotations.json").read_text())
+        for cause in ci_evidence.CANCEL_CAUSE_NAMES:
+            for message in fixture[cause]:
+                with self.subTest(cause=cause, message=message):
+                    self.assertEqual(ci_evidence.cancel_cause([message]), cause)
+        self.assertEqual(ci_evidence.cancel_cause([]), "unknown")
+        self.assertEqual(ci_evidence.cancel_cause([None, 3]), "unknown")
+        # A known message wins over the generic ones beside it, in the order
+        # of `CANCEL_CAUSES`.
+        self.assertEqual(ci_evidence.cancel_cause(
+            ["The operation was canceled.", fixture["no_runner"][0]]), "no_runner")
+        self.assertEqual(ci_evidence.cancel_cause(
+            [fixture["no_runner"][0], fixture["fail_fast"][0]]), "fail_fast")
+
+    def test_an_ignored_cancel_is_no_outcome(self):
+        for cause in ci_evidence.CANCEL_CAUSE_NAMES:
+            with self.subTest(cause=cause):
+                j = job(1, 5, "cancelled", cancel_cause=cause)
+                self.assertFalse(ci_evidence.job_executed(j))
+                self.assertEqual(ci_evidence.job_interrupted(j),
+                                 cause not in ci_evidence.IGNORED_CANCELS)
+                self.assertEqual(ci_evidence.job_cancelled(j),
+                                 cause not in ci_evidence.IGNORED_CANCELS)
+        # An unclassified cancelled job is interrupted, as it always was.
+        self.assertTrue(ci_evidence.job_interrupted(job(1, 5, "cancelled")))
+
+    def test_the_snapshot_classifies_cancelled_jobs_within_the_bound(self):
+        fixture = json.loads((FIXTURES / "cancel-annotations.json").read_text())
+        reads = []
+        causes = {1: "fail_fast", 2: "no_runner", 3: "unsupported_runner", 4: "concurrency"}
+
+        class Api:
+            def paginate(self, path, *, key=None, max_pages=10):
+                reads.append(path)
+                cause = causes.get(int(path.split("/check-runs/")[1].split("/")[0]))
+                return [{"annotation_level": "failure", "message": fixture[cause][0]}] \
+                    if cause else []
+
+        bound = collect.MAX_CLASSIFIED_JOBS
+        jobs = [job(i, 5, "cancelled") for i in range(1, bound + 3)]
+        s = snap([run(5)], {5: jobs})
+        collect.classify_interruptions(Api(), FORK, s)
+        self.assertEqual(len(reads), bound)
+        self.assertEqual([j["cancel_cause"] for j in jobs[:5]],
+                         ["fail_fast", "no_runner", "unsupported_runner", "concurrency", "unknown"])
+        # A cancelled job beyond the bound is not read; its cause is unknown.
+        self.assertEqual([j["cancel_cause"] for j in jobs[bound:]], ["unknown", "unknown"])
+        recorded = ci_evidence._evidence_job(jobs[0])
+        self.assertEqual((recorded["cancel_cause"], recorded.get("interrupted")), ("fail_fast", None))
+        recorded = ci_evidence._evidence_job(jobs[1])
+        self.assertEqual((recorded["cancel_cause"], recorded["interrupted"]), ("no_runner", True))
+
+    def test_ignored_cancels_do_not_interrupt_ci(self):
+        def verdict(cause, *, failed=False):
+            jobs = [job(1, 5, "failure" if failed else "success", name="build"),
+                    job(2, 5, "cancelled", name="build other", cancel_cause=cause,
+                        runner_lost=False)]
+            return ci_evidence.evaluate(
+                runs=[run(5)], jobs_by_run={5: jobs}, head_sha=SHA_A, required_job_patterns=[],
+                expected_wheels=[], produced_wheels=[])
+
+        for cause in sorted(ci_evidence.IGNORED_CANCELS):
+            with self.subTest(cause=cause):
+                self.assertEqual(verdict(cause).state, "passed")
+                v = verdict(cause, failed=True)
+                self.assertEqual((v.state, v.interrupted_jobs), ("failed", []))
+        for cause in ("no_runner", "unsupported_runner", "unknown"):
+            with self.subTest(cause=cause):
+                v = verdict(cause)
+                self.assertEqual((v.state, [j["id"] for j in v.interrupted_jobs]),
+                                 ("not_executed", [2]))
 
 
 def no_change_proposal(record, **over):

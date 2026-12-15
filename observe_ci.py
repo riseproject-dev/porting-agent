@@ -15,11 +15,13 @@ Deterministic, no model. For each contribution in a phase that watches CI:
   review, so the task requested next carries it;
 * in ``development.waiting_ci``, take the table's rows for what is observed:
   ``record_head_change``, ``record_pr_mismatch``, ``record_explanation``,
-  then for CI on the exact head ``record_ci_failure`` (followed by
-  ``record_actionable_review`` in ``development.fix_needed`` for an
-  actionable review observed with it), or else ``record_actionable_review``
-  for an actionable review, ``rerun_interrupted_ci``, which records the
-  rerun the controller requests (``exhaust_test_reruns`` once its
+  then for CI on the exact head ``record_ci_failure``, or
+  ``record_ci_cancelled`` for a required job cancelled for a cause the
+  repair worker handles (each followed by ``record_actionable_review`` in
+  ``development.fix_needed`` for an actionable review observed with it),
+  or else ``record_actionable_review`` for an actionable review,
+  ``rerun_interrupted_ci`` for a job that lost its runner, which records
+  the rerun the controller requests (``exhaust_test_reruns`` once its
   budget is spent), or
   ``nominate_for_handoff`` when the series meets the series requirements
   of the verified plan, or ``return_for_feedback`` to
@@ -456,7 +458,8 @@ def _ci_snapshot(api: collect.Api, record: dict, head: str, *, contracts: dict, 
                  debug_present: bool | None = None, dispatch_ref: str | None = None
                  ) -> tuple[ci_evidence.CiVerdict, dict | None, collect.CiSnapshot]:
     """``_ci`` and the snapshot it read; with ``classify_interrupted`` a job
-    that lost its runner did not execute (``collect.classify_runner_loss``).
+    that lost its runner did not execute, and a cancelled job records the
+    cause of the cancel (``collect.classify_interruptions``).
     ``debug_present`` overrides what the evidence records about debug
     commits (by default, whether the record holds debug commits and no
     upstream PR). ``dispatch_ref`` also reads the ``workflow_dispatch`` runs
@@ -464,7 +467,7 @@ def _ci_snapshot(api: collect.Api, record: dict, head: str, *, contracts: dict, 
     snap = collect.ci_snapshot(api, repository, head, **(
         {"dispatch_ref": dispatch_ref} if dispatch_ref else {}))
     if classify_interrupted:
-        collect.classify_runner_loss(api, repository, snap)
+        collect.classify_interruptions(api, repository, snap)
     ctr = contract_for(record, contracts)
     verdict = collect.evaluate_snapshot(snap, required_job_patterns=ctr["required_job_patterns"],
                                         expected_wheels=ctr["expected_wheels"],
@@ -655,7 +658,8 @@ def _observe_development(api: collect.Api, obs: Observation, entry: dict, rec: d
     ``record_head_change`` for a new fork head; ``record_pr_mismatch`` for a
     development PR that does not match the record; ``record_explanation``
     for an explanation-only comment; and, for CI on the exact head, read
-    with jobs that lost their runner classified: ``record_ci_failure`` for
+    with jobs that lost their runner and the causes of cancels classified:
+    ``record_ci_failure`` for
     an executed blocking failure, followed by ``record_actionable_review``
     in ``development.fix_needed`` for an actionable review observed with it,
     so the repair task carries the failing job and the review;
@@ -663,9 +667,13 @@ def _observe_development(api: collect.Api, obs: Observation, entry: dict, rec: d
     fail (the observation then ends in ``development.fix_needed``, and
     nothing else is decided from CI); nothing while the snapshot is behind
     a confirmed rerun (``ci_rerun.awaited``), but the review alone;
-    ``rerun_interrupted_ci`` (or ``exhaust_test_reruns``)
-    when a required job was cancelled or lost its runner and no job failed
-    on its own, ``nominate_for_handoff`` when every required job passed,
+    ``record_ci_cancelled`` when a required job was cancelled (for a cause
+    other than the fail-fast strategy of its matrix or a concurrency group,
+    which are no outcome) and no job failed on its own, followed like a
+    failure by ``record_actionable_review`` for a review observed with it;
+    ``rerun_interrupted_ci`` (or ``exhaust_test_reruns``) when a required
+    job lost its runner, none was cancelled and no job failed on its own;
+    ``nominate_for_handoff`` when every required job passed,
     no actionable feedback is pending, and the series meets the series
     requirements of the verified plan (``_series_requirements``),
     ``return_for_feedback`` when every required job passed while actionable
@@ -747,10 +755,12 @@ def _observe_development(api: collect.Api, obs: Observation, entry: dict, rec: d
     entry["ci"] = {"repository": cur["fork"]["name"], "state": verdict.state,
                    "problems": verdict.problems[:10]}
     awaited = ci_rerun.awaited(cur, head, verdict.attempts)
-    if review and (awaited or verdict.state != "failed" or ev is None):
-        # CI did not fail on the exact head (or is behind a confirmed
-        # rerun): the review alone is recorded, and nothing is decided from
-        # CI in this observation.
+    cancelled = [j for j in verdict.interrupted_jobs if ci_evidence.job_cancelled(j)] \
+        if verdict.state == "not_executed" else []
+    if review and (awaited or not (verdict.state == "failed" or cancelled) or ev is None):
+        # CI did not fail on the exact head, and no job was cancelled (or CI
+        # is behind a confirmed rerun): the review alone is recorded, and
+        # nothing is decided from CI in this observation.
         if _record_review(obs, entry, cur, review, policy=policy, now=now,
                           facts=frozenset({"actionable_review", "head_not_failed"})) is not None:
             entry["activity"] = "fix_needed"
@@ -764,7 +774,39 @@ def _observe_development(api: collect.Api, obs: Observation, entry: dict, rec: d
         obs.staged.append(("evidence", ev))
         entry["evidence"] = ev["evidence_id"]
     if verdict.state == "not_executed" and verdict.interrupted_jobs and ev is not None:
-        _rerun_interrupted(obs, entry, cur, head, ev, snap, policy=policy, now=now)
+        if not cancelled:
+            _rerun_interrupted(obs, entry, cur, head, ev, snap, policy=policy, now=now,
+                               facts=frozenset({"head_not_cancelled"}))
+            return
+        if rerun_due:
+            entry["note"] = "cancelled CI waits for the rerun the controller requests"
+            return
+        # A cancelled job is a failure the repair worker handles: it names
+        # the cancelled jobs and their causes, recorded in the evidence.
+        match engine.dispatch(engine.try_apply_transition(
+                cur, "record_ci_cancelled", policy=policy, now=now,
+                cause_id=ev["evidence_id"], facts={"ci_cancelled_on_head", "head_not_failed"},
+                values={"last_ci_evidence_id": ev["evidence_id"]},
+                details={"evidence_id": ev["evidence_id"], "head": head,
+                         "cancelled_jobs": [
+                             {"name": str(j["name"])[:200],
+                              "cause": j.get("cancel_cause") or ci_evidence.UNKNOWN_CANCEL}
+                             for j in cancelled[:10]]}),
+                ("observe_ci", "_observe_development")):
+            case engine.Applied() as out:
+                cur = _stage(obs, out)
+            case engine.Skip(refused):
+                _deferred(entry, refused)
+                return
+            case engine.Bug(refused):
+                raise engine.TransitionRefused(refused, ("observe_ci", "_observe_development"))
+        if review:
+            # As for a failure: the review observed with the cancel is
+            # recorded in development.fix_needed, so the repair carries both.
+            cur = _record_review(obs, entry, cur, review, policy=policy, now=now,
+                                 facts=frozenset({"actionable_review"})) or cur
+        entry.update(activity="fix_needed", cancelled_jobs=[str(j["name"])[:200]
+                                                            for j in cancelled[:10]])
         return
     if verdict.state == "failed" and ev is not None:
         match engine.dispatch(engine.try_apply_transition(
@@ -1041,9 +1083,11 @@ def _series_requirements(api: collect.Api, record: dict, head: str, ci: dict,
 
 
 def _rerun_interrupted(obs: Observation, entry: dict, cur: dict, head: str, ev: dict,
-                       snap: collect.CiSnapshot, *, policy: dict, now: str) -> bool:
-    """A required job on the exact head was cancelled or lost its runner,
-    and no job failed on its own: ``rerun_interrupted_ci`` records the runs
+                       snap: collect.CiSnapshot, *, policy: dict, now: str,
+                       facts: frozenset[str] = frozenset()) -> bool:
+    """A required job on the exact head was cancelled or lost its runner (in
+    development, lost its runner: ``facts`` asserts that no job was
+    cancelled), and no job failed on its own: ``rerun_interrupted_ci`` records the runs
     to rerun and the attempt each is at (``ci_rerun``), within
     ``test_reruns``; the next pass of the controller requests the
     rerun of each and reads the new attempt back.
@@ -1057,7 +1101,7 @@ def _rerun_interrupted(obs: Observation, entry: dict, cur: dict, head: str, ev: 
     if cur.get("paused"):
         entry["note"] = "interrupted CI is not rerun while the contribution is paused"
         return False
-    facts = {"ci_interrupted_on_head"}
+    facts = {"ci_interrupted_on_head", *facts}
     cause = ev["evidence_id"]
     jobs = [str(j["name"])[:200] for j in ev["ci"]["jobs"] if j.get("interrupted")]
     details = {"evidence_id": cause, "head": head, "interrupted_jobs": jobs[:10]}

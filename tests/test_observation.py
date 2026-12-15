@@ -321,7 +321,7 @@ class TestExactHeadCiReconciliation(unittest.TestCase):
         with mock.patch("observe_ci.collect.branch_head", return_value={"head": self.HEAD}), \
              mock.patch("observe_ci.collect.development_review_feedback", return_value=None), \
              mock.patch("observe_ci.collect.ci_snapshot", return_value=snapshot), \
-             mock.patch("observe_ci.collect.classify_runner_loss", side_effect=runner_loss()):
+             mock.patch("observe_ci.collect.classify_interruptions", side_effect=runner_loss()):
             return observe_ci.observe(object(), contributions={"c": rec}, contracts=contracts or {}, policy=policy(), now=NOW,
                                       evidence=evidence or {})
 
@@ -402,7 +402,7 @@ class TestExactHeadCiReconciliation(unittest.TestCase):
                                 return_value=None), \
                      mock.patch("observe_ci.collect.ci_snapshot",
                                 return_value=self.snapshot(pending=False)), \
-                     mock.patch("observe_ci.collect.classify_runner_loss",
+                     mock.patch("observe_ci.collect.classify_interruptions",
                                 side_effect=runner_loss()):
                     observation = observe_ci.observe(
                         object(), contributions={"c": rec}, contracts={},

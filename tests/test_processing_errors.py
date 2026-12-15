@@ -143,7 +143,7 @@ def tick(records, *, publications=(), comments=(), issues=(), observe=True, verd
                                        return_value=None))
         stack.enter_context(mock.patch("observe_ci.collect.ci_snapshot",
                                        side_effect=lambda _a, repo, sha: ci(repo, sha, verdict)))
-        stack.enter_context(mock.patch("observe_ci.collect.classify_runner_loss",
+        stack.enter_context(mock.patch("observe_ci.collect.classify_interruptions",
                                        side_effect=runner_loss()))
         for target, replacement in patches:
             stack.enter_context(mock.patch(target, side_effect=replacement))

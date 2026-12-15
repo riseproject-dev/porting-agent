@@ -719,7 +719,7 @@ flowchart TB
 
 ### O7. Budget for collector reruns
 
-Whether reruns of cancelled or runner-lost jobs are bounded.
+Whether reruns of interrupted jobs (cancelled or runner-lost; in development, runner-lost only) are bounded.
 
 **Decision.** They are: `rerun_interrupted_ci` charges the budget `test_reruns`, counted per head, which reads `retries.test_reruns`. When it is exhausted, `exhaust_test_reruns` leads to the human wait of the phase with `pending_human_action=ci_interrupted`, and the resume (`resume_ci` in development, `resume_handoff` in the handoff) returns to the state that waits for CI, reruns the jobs, and starts `test_reruns` again for the head (O14).
 
@@ -1148,7 +1148,7 @@ flowchart TB
 
 Which credential reruns the jobs of a fork's workflow run, how a rerun is recorded, and which row applies when it fails.
 
-**Decision.** No new workflow. A failure the repair worker reports not caused by the patch (`no_change`) is rerun by the worker run itself, which requests the rerun with a token of its own for the one verified fork, bound to the exact head and attempt. Interrupted CI is rerun by the controller itself, in `development.waiting_ci` and in `handoff.preparing`, in the pass after `rerun_interrupted_ci` recorded the rerun (`ci_rerun`), with a token of the destination App for the one fork. The rerun is confirmed by the read-back of the new run attempt (`ci_rerun_recorded`, beside the table); the attempt is a monotonic counter, so every pass reads it first and a rerun is never requested twice. `request_ci_rerun` is taken only once the rerun is read back or nothing needed rerunning; a rerun that is refused or not read back, and a `no_change` Result without the receipt, leaves the task without a usable Result (`allocate_task_retry`, then `exhaust_failed_tasks`), and a moved head takes `discard_stale_patch`. A failed interrupted rerun fires no row: the next observation takes `rerun_interrupted_ci` again within `test_reruns`, then `exhaust_test_reruns`; no rerun is requested for a paused contribution. The wait after `request_ci_rerun` has no pending action and no reminder; CI ends it. `resume_ci` requests nothing: it restarts `test_reruns`, and the first observation after it reruns. Interrupted means a required job that was cancelled, or a blocking job that failed with a runner-loss annotation, so a head whose CI the gate would read as failed is never nominated; `timed_out` and every other executed failure are real failures and win over a rerun. Only `development.waiting_ci` and `handoff.preparing` classify lost runners. Each run is rerun with `rerun-failed-jobs`, at most 5 runs per request, and a rerun reserves no runner capacity. The repair attempt charged at allocation is not refunded.
+**Decision.** No new workflow. A failure the repair worker reports not caused by the patch (`no_change`) is rerun by the worker run itself, which requests the rerun with a token of its own for the one verified fork, bound to the exact head and attempt. Interrupted CI is rerun by the controller itself, in `development.waiting_ci` and in `handoff.preparing`, in the pass after `rerun_interrupted_ci` recorded the rerun (`ci_rerun`), with a token of the destination App for the one fork. The rerun is confirmed by the read-back of the new run attempt (`ci_rerun_recorded`, beside the table); the attempt is a monotonic counter, so every pass reads it first and a rerun is never requested twice. `request_ci_rerun` is taken only once the rerun is read back or nothing needed rerunning; a rerun that is refused or not read back, and a `no_change` Result without the receipt, leaves the task without a usable Result (`allocate_task_retry`, then `exhaust_failed_tasks`), and a moved head takes `discard_stale_patch`. A failed interrupted rerun fires no row: the next observation takes `rerun_interrupted_ci` again within `test_reruns`, then `exhaust_test_reruns`; no rerun is requested for a paused contribution. The wait after `request_ci_rerun` has no pending action and no reminder; CI ends it. `resume_ci` requests nothing: it restarts `test_reruns`, and the first observation after it reruns. Interrupted means a required job that was cancelled (in development a cancel is a failure for the repair worker instead, `record_ci_cancelled`), or a blocking job that failed with a runner-loss annotation, so a head whose CI the gate would read as failed is never nominated; `timed_out` and every other executed failure are real failures and win over a rerun. Only `development.waiting_ci` and `handoff.preparing` classify lost runners. Each run is rerun with `rerun-failed-jobs`, at most 5 runs per request, and a rerun reserves no runner capacity. The repair attempt charged at allocation is not refunded.
 
 ```mermaid
 flowchart TB
@@ -2564,7 +2564,7 @@ flowchart TB
 
 Whether a required job that was cancelled, skipped, or lost its runner is a CI failure when the project's contract names a runner label.
 
-**Change.** No. An executed blocking failure is a blocking job that executed without success, or an executed required job that ran on a runner without the contract's runner label. The runner-label check counts only for a job that executed: a job that was cancelled, skipped, or lost its runner did not execute, so it is never a failure, with or without a label contract. A cancelled or runner-lost job takes `rerun_interrupted_ci` within `test_reruns`, and a skipped job waits. An executed job on the wrong runner stays a failure (`record_ci_failure`, `return_for_repair`), so a repair fixes the workflow's runner.
+**Change.** No. An executed blocking failure is a blocking job that executed without success, or an executed required job that ran on a runner without the contract's runner label. The runner-label check counts only for a job that executed: a job that was cancelled, skipped, or lost its runner did not execute, so it is never a failure, with or without a label contract. In development a runner-lost job takes `rerun_interrupted_ci` within `test_reruns`, a cancelled job takes `record_ci_cancelled` (see "A cancelled job in development"), and a skipped job waits. An executed job on the wrong runner stays a failure (`record_ci_failure`, `return_for_repair`), so a repair fixes the workflow's runner.
 
 ```mermaid
 flowchart TB
@@ -2574,7 +2574,29 @@ flowchart TB
     end
 
     development_waiting_ci ==>|record_ci_failure| development_fix_needed
+    development_waiting_ci -->|record_ci_cancelled| development_fix_needed
     development_waiting_ci ==>|rerun_interrupted_ci| development_waiting_ci
+```
+
+### A cancelled job in development
+
+Whether a required job that GitHub cancelled is rerun by the collector, or is a failure for the repair worker, and which cancels count at all.
+
+**Change.** In development it is a failure for the repair worker. The collector reads the annotations of each cancelled job and records the cause of the cancel in the CI evidence (`cancel_cause`): the fail-fast strategy of its matrix, a concurrency group, a runner GitHub does not offer, no runner that took it, or `unknown`. A job the fail-fast strategy or a concurrency group cancelled is no outcome, like a skipped job, in every phase: the failure that set off the fail-fast is the one the repair names. Any other cancel of a required job, with no executed blocking failure, takes `record_ci_cancelled` to `development.fix_needed`, and `request_repair` names the cancelled job; the history of the task lists the cancelled jobs, their causes and the runner labels they asked for. No log is read for them. The worker disables on the fork, in a `{debug}` commit, the jobs that got no runner, fixes a cancel the series causes, or reports a failure not caused by the patch, which reruns the jobs (`request_ci_rerun`). Rerunning such jobs from the collector waited for runners that never came, and then for a human. Only a job that lost its runner is rerun by the collector in development (`rerun_interrupted_ci`). The submission gate, the clean head and upstream review read CI as before: their CI comes from the series without its `{debug}` commits, which a repair cannot change.
+
+```mermaid
+flowchart TB
+    subgraph development["development"]
+        development_waiting_ci["development.waiting_ci"]
+        development_fix_needed["development.fix_needed"]
+        development_agent_running["development.agent_running"]
+    end
+
+    development_waiting_ci ==>|record_ci_cancelled| development_fix_needed
+    development_waiting_ci -->|record_ci_failure| development_fix_needed
+    development_waiting_ci -->|rerun_interrupted_ci| development_waiting_ci
+    development_fix_needed ==>|request_repair| development_agent_running
+    development_agent_running -->|request_ci_rerun| development_waiting_ci
 ```
 
 ### A closed development PR

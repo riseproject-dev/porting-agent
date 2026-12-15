@@ -180,15 +180,24 @@ class TestObservation(unittest.TestCase):
         self.assertEqual(evaluate(snap).state, "pending")
 
     def test_an_unfinished_run_with_terminal_jobs_takes_a_transition(self):
+        """GitHub can leave a run queued after a refused rerun while every
+        job of its latest attempt is terminal: the jobs decide. A job that
+        lost its runner, with the reruns spent, waits for a human; a
+        cancelled one is a repair."""
         rec = live()
         rec["budget"]["reruns"]["count"] = lifecycle.budget_limit("test_reruns", POLICY)
-        snap = widget_ci(conclusions={"Build": "cancelled"})
+        snap = widget_ci(conclusions={"Build": "failure"})
         snap.runs[0].update(status="queued", conclusion=None)
-        out = tick(rec, head=HEAD, ci=snap)
+        [build] = [j["id"] for j in snap.jobs_by_run[RUN] if j["name"] == "Build"]
+        out = tick(rec, head=HEAD, ci=snap, lost=[build])
         self.assertEqual(kinds(out), ["exhaust_test_reruns"])
         after = final(out, rec)
         self.assertEqual((engine.state_key(after), after["pending_human_action"]["kind"]),
                          ("development.waiting_human", "ci_interrupted"))
+        snap = widget_ci(conclusions={"Build": "cancelled"})
+        snap.runs[0].update(status="queued", conclusion=None)
+        out = tick(rec, head=HEAD, ci=snap, cancels={build: "no_runner"})
+        self.assertEqual(kinds(out)[:1], ["record_ci_cancelled"])
 
     def test_missing_evidence_keeps_the_wait_while_a_run_is_incomplete(self):
         # A completed run with a job still running is not complete.

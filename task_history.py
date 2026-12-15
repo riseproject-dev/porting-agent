@@ -39,6 +39,7 @@ import copy
 import hashlib
 from typing import Any
 
+import ci_evidence
 import ci_logs
 import schemas
 import steering
@@ -189,10 +190,17 @@ def _ci_entry(ev: dict) -> dict:
     ci = ev.get("ci") or {}
     failing = [_text(job.get("name"), 200) for job in ci.get("jobs") or []
                if job.get("executed") and job.get("conclusion") not in _PASSING]
+    # The jobs cancelled for a cause the repair handles (no runner took
+    # them, an unsupported runner, an unknown cause): no log, only the
+    # name, the cause and the runner labels the job asked for.
+    cancelled = [{"name": _text(job["name"], 200), "cause": job["cause"],
+                  "runner_labels": [_text(label, 100) for label in job["runner_labels"][:8]]}
+                 for job in ci_evidence.cancelled_jobs(ev)]
     return {"kind": "ci", "evidence_id": ev["evidence_id"], "at": ev.get("collected_at"),
             "head": ci.get("head_sha"), "workflow": _text(ci.get("workflow_path") or "", 200),
             "run_id": ci.get("run_id"), "run_attempt": ci.get("run_attempt"),
             "state": _text(ev.get("summary") or "", SHORT), "failing_jobs": failing[:40],
+            "cancelled_jobs": cancelled[:40],
             "limitations": [_text(v, SHORT) for v in (ev.get("limitations") or [])[:8]],
             "after_report": None}
 

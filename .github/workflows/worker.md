@@ -723,7 +723,8 @@ before a plan refresh included. It holds:
   says the branch was found at another head, so they may not be on it), or,
   when nothing was pushed, the proposal and its series. The timeline also holds the CI runs
   that followed each pushed head (`after_report` names the report of that
-  head; `log` holds the end of the output of each failing job), the questions
+  head; `log` holds the end of the output of each failing job, and
+  `cancelled_jobs` the jobs GitHub cancelled, see Rule 3), the questions
   an earlier worker asked a human (`worker_question`; the answer is the
   steering written after it, and it is newer than any older steering that it
   contradicts: read the newest steering first), the review feedback, the
@@ -1099,7 +1100,9 @@ call: `{"path": "porting-out"}` (the native handler names the artifact
   claim `no_change` while required review feedback remains unresolved. For a
   repair task whose CI failure is not caused by the patch, deliver `outcome:
   "no_change"` with `operation: "none"` and the evidence in `diagnosis`;
-  trusted code reruns the failed jobs, and you never rerun CI. For
+  trusted code reruns the failed jobs, and you never rerun CI. A job
+  cancelled because it got no runner, or asked for a runner GitHub does not
+  offer, is the exception: Rule 3 says how it is handled. For
   every item in human-relay `reviews`, `comments`, and `conversation_comments`,
   add one `feedback_responses` entry with its numeric ID and a short factual
   description of the implemented change: one or two short, simple sentences
@@ -1296,12 +1299,38 @@ the same.
    CI trigger exists, and explain the repository history that justifies it. If
    the project already builds for riscv64 upstream, a necessary `{debug}`
    guard adjustment alone can be the whole series.
+
+   A cancelled job is a failure you handle. The CI entry of the history
+   lists in `cancelled_jobs` each job GitHub cancelled, with the `cause` of
+   the cancel trusted code read from GitHub and the `runner_labels` the job
+   asked for; there is no log for a job that never ran. Jobs the fail-fast
+   strategy of a matrix or a concurrency group cancelled are not listed: they
+   are no result. By cause:
+   - `no_runner` (no runner took the job; GitHub often has no hosted macOS
+     runner free for the fork) and `unsupported_runner` (GitHub does not
+     offer the runner it asks for): add one `{debug}` commit that disables
+     those runners of that workflow on the fork. Remove their entries from
+     the matrix (the runner list and the `include` rows that name one), or,
+     for a job outside a matrix, give it `if: false`. For a GitHub-hosted
+     `macos-*` runner, disable every `macos-*` entry of that matrix. Change
+     nothing else in that commit, and nothing for those runners in the other
+     commits. This is not a weakened test: `{debug}` commits never go
+     upstream. Do not deliver `no_change` to have those jobs rerun.
+   - `unknown`: find the cause in the workflow and the history. Fix a cancel
+     your series causes (a step that cancels the run, a timeout your change
+     exceeds); otherwise report it as a failure not caused by the patch, which
+     reruns the jobs.
+   In `diagnosis`, name the cancelled jobs, their causes and runs. Repair the
+   other failing jobs of the run as usual; when the cancelled jobs are the
+   only failures, the `{debug}` commit alone can be the repair.
 4. Baseline code is `rv64gc`. Optional RVV only behind Linux `riscv_hwprobe`
    (`RISCV_HWPROBE_KEY_IMA_EXT_0` / `RISCV_HWPROBE_IMA_V`) with an `rv64gc`
    fallback. No global `-march=...v...` or `-march=native`.
 5. Never remove, skip or weaken tests to get green CI. If the failure is
    infrastructure, permissions/approval, a missing prerequisite or unrelated,
    say so in `diagnosis` and `blockers`, use `operation: "none"`, and stop.
+   Jobs cancelled because they got no runner, or asked for a runner GitHub
+   does not offer, are the one exception (Rule 3).
 6. You may build and run tests locally in `./fork` to validate. Record what
    you ran in `validation_performed` and what you could not run in
    `validation_not_performed`. Your own assessment is not CI evidence.
