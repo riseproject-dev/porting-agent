@@ -1,0 +1,28 @@
+{
+  "at": "2026-12-15T20:17:14.592536+00:00",
+  "cause": {
+    "id": "branch:611341514eda",
+    "type": "observation"
+  },
+  "contribution_id": "sagemath--memory_allocator/16",
+  "details": {
+    "from_state": "development.waiting_ci",
+    "head": "611341514edab24943d90e0d296aec554f8384c0",
+    "to_state": "development.waiting_ci",
+    "verb": "record_head_change"
+  },
+  "from": {
+    "revision": 1
+  },
+  "kind": "record_head_change",
+  "revision_bumped": true,
+  "run": {
+    "attempt": 1,
+    "id": 49637184152
+  },
+  "schema_version": 1,
+  "sequence": 8,
+  "to": {
+    "revision": 2
+  }
+}
