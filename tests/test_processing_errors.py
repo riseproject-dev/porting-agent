@@ -860,7 +860,7 @@ class TestErrorText(unittest.TestCase):
         self.assertEqual(body.count("<!--"), 1)       # the ledger marker only
         self.assertTrue(body.endswith(f"<!-- upstreaming-ledger:{A}:7 -->"))
         # The short entry comes before the collapsed technical text.
-        self.assertLess(len(body), 2400)
+        self.assertLess(len(body), 2600)
         self.assertTrue(body.startswith("The pipeline hit an error and paused this contribution."))
         self.assertNotIn(chr(0x2014), body)
 

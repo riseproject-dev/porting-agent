@@ -198,15 +198,15 @@ class TestTheEntry(unittest.TestCase):
                 visible = text.split("<details>")[0]
                 self.assertTrue(visible.startswith(
                     "The agent needs a decision before it can continue."), visible)
-                self.assertIn("**Your action:** Answer in a comment on this issue, then post "
-                              f'`/upstreaming resume revision={record["revision"]} reason="..."`',
-                              visible)
+                self.assertIn("**Your action:** Answer in a comment on this issue", visible)
+                self.assertIn(f'```text\n{"  " if phase == "development" else ""}/upstreaming '
+                              f'resume revision={record["revision"]} reason="..."', visible)
                 bullets = [line for line in visible.splitlines() if line.startswith("- ")]
                 self.assertEqual(len(bullets), 2, visible)
                 # Only development can make the plan again for an answer.
                 self.assertEqual(phase == "development",
-                                 f'`/upstreaming refresh revision={record["revision"]} reason="..."` '
-                                 "instead." in visible, visible)
+                                 "post this instead:\n\n  ```text\n  /upstreaming refresh "
+                                 f'revision={record["revision"]} reason="..."' in visible, visible)
                 self.assertTrue(bullets[0].startswith("- **Question:** fork CI job"), bullets[0])
                 self.assertEqual(bullets[1], "- **Options:**", bullets[1])
                 options = [line for line in visible.splitlines() if line.startswith("  - ")]

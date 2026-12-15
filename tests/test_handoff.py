@@ -2248,7 +2248,8 @@ class TestPackage(unittest.TestCase):
         self.assertEqual(comment.count("<details>"), 2)
         for part in ("Do not add commits to the branch or edit files in the form.",
                      "Another head, or a change the series needs (a CHANGELOG entry, a sign-off)? "
-                     "Do not submit. Withdraw this package instead:",
+                     "Do not submit. Withdraw this package instead with this command:\n\n"
+                     f"  ```text\n  /upstreaming retract-pr revision=6 head={CLEAN}\n  ```",
                      "Steps outside the series (such as signing a CLA)"):
             self.assertIn(part, comment)
         for retired in ("closed", "copy its required parts", "riscv64-dev:", "operation",
