@@ -1,0 +1,27 @@
+{
+  "at": "2026-12-15T18:08:04.655690+00:00",
+  "cause": {
+    "id": "tick-r0",
+    "type": "tick"
+  },
+  "contribution_id": "zopefoundation--zope.interface/9",
+  "details": {
+    "from_state": "queued.idle",
+    "to_state": "queued.provisioning",
+    "verb": "begin_provisioning"
+  },
+  "from": {
+    "activity": "idle"
+  },
+  "kind": "begin_provisioning",
+  "revision_bumped": false,
+  "run": {
+    "attempt": 1,
+    "id": 49610880256
+  },
+  "schema_version": 1,
+  "sequence": 1,
+  "to": {
+    "activity": "provisioning"
+  }
+}
