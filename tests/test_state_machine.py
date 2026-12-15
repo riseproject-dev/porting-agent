@@ -316,7 +316,19 @@ class TestLifecycleTable(unittest.TestCase):
                                         lc.HEAD_NOT_FAILED))
         self.assertIn(((lc.HEAD_FAILED,), (lc.HEAD_NOT_FAILED,)), lc.EXCLUSIVE_GUARDS)
         self.assertEqual(lc.EXCLUSIVE_OBSERVATION_PAIRS[state],
-                         (("record_ci_failure", "record_actionable_review"),))
+                         (("record_ci_failure", "record_actionable_review"),
+                          ("record_ci_failure", "record_ci_cancelled"),
+                          ("record_ci_cancelled", "rerun_interrupted_ci"),
+                          ("record_ci_cancelled", "exhaust_test_reruns")))
+        # A cancel is no failure, and only a job that lost its runner is
+        # rerun in development: the cancel takes `record_ci_cancelled`.
+        cancelled = lc.find_edge(state, "record_ci_cancelled").transition
+        self.assertEqual(cancelled.guard, (lc.HEAD_CANCELLED, lc.HEAD_NOT_FAILED))
+        self.assertIn(((lc.HEAD_CANCELLED,), (lc.HEAD_NOT_CANCELLED,)), lc.EXCLUSIVE_GUARDS)
+        for verb in ("rerun_interrupted_ci", "exhaust_test_reruns"):
+            self.assertIn(lc.HEAD_NOT_CANCELLED, lc.find_edge(state, verb).transition.guard)
+            self.assertNotIn(lc.HEAD_NOT_CANCELLED,
+                             lc.find_edge("handoff.preparing", verb).transition.guard)
         # The review observed with the failure is recorded in fix_needed.
         self.assertEqual(lc.find_edge("development.fix_needed", "record_actionable_review")
                          .transition.guard, ("authorized actionable review feedback",))

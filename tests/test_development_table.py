@@ -18,6 +18,8 @@ import unittest
 from datetime import datetime, timedelta
 from unittest import mock
 
+import ci_evidence
+import ci_logs
 import ci_rerun
 import collect
 import commands
@@ -29,6 +31,7 @@ import lifecycle
 import observe_ci
 import reconcile
 import schemas
+import task_history
 from tests import helpers, test_ci_rerun
 from tests.helpers import (
     NOW,
@@ -68,7 +71,7 @@ def running(**fields):
 
 def tick(rec, publications=(), *, observe=True, verdict="pending", head=SHA_A, feedback=None,
          now=T, evidence=None, runs=(), queue=None, pull=None, ci=None,
-         lost=(), api=None, effect_outcomes=None, provision=None):
+         lost=(), cancels=None, api=None, effect_outcomes=None, provision=None):
     snapshot = reconcile.Snapshot({"c": copy.deepcopy(rec)}, {}, {}, dict(evidence or {}))
     # ``queue`` names, by task id, the tasks whose run completed (`completed`)
     # without a Result; without it or ``runs`` the runs are not listed.
@@ -97,7 +100,7 @@ def tick(rec, publications=(), *, observe=True, verdict="pending", head=SHA_A, f
                        side_effect=review_feedback), \
             mock.patch("observe_ci.collect.ci_snapshot",
                        return_value=ci or ci_snapshot(head, verdict)), \
-            mock.patch("observe_ci.collect.classify_runner_loss", side_effect=runner_loss(lost)), \
+            mock.patch("observe_ci.collect.classify_interruptions", side_effect=runner_loss(lost, cancels)), \
             mock.patch("reconcile.read_provision",
                        side_effect=lambda _api, outcome, _record: outcome), \
             contextlib.redirect_stderr(io.StringIO()):
@@ -544,7 +547,7 @@ class TestObservation(unittest.TestCase):
 
     def test_a_review_without_a_ci_failure_is_recorded_alone(self):
         for name, kw in (("pending", {"verdict": "pending"}), ("passed", {"verdict": "passed"}),
-                         ("interrupted", {"ci": interrupted_ci()})):
+                         ("interrupted", {"ci": lost_ci(), "lost": [1]})):
             with self.subTest(ci=name):
                 rec = record(last_ci_evidence_id=None)
                 out = tick(rec, feedback=REVIEW, **kw)
@@ -792,9 +795,15 @@ class TestObservation(unittest.TestCase):
             # An executed job on a runner without the label is a failure.
             out = tick(rec, verdict="passed")
             self.assertEqual(kinds(out)[0], "record_ci_failure")
-            # A cancelled job did not execute: it is rerun, never a failure.
-            out = tick(rec, ci=interrupted_ci())
+            # A job that lost its runner or was cancelled did not execute:
+            # the label check does not apply. The first is rerun; the second
+            # is a repair for the cancel, never a runner-label failure.
+            out = tick(rec, ci=lost_ci(), lost=[1])
             self.assertEqual(kinds(out), ["rerun_interrupted_ci"])
+            out = tick(rec, ci=interrupted_ci())
+            self.assertEqual(kinds(out)[0], "record_ci_cancelled")
+            self.assertNotIn("runner-label", " ".join(
+                out.report["observation"][0]["ci"]["problems"]))
 
     def test_green_ci_at_the_gate_changes_nothing(self):
         from tests.helpers import awaiting_submission
@@ -1033,6 +1042,12 @@ class TestCiRerun(unittest.TestCase):
         self.assertEqual(submitted(out), [fresh])
 
 
+def lost_ci(attempt=1, failed_too=False):
+    """The fixture's CI run with its required job 1 failed after it lost its
+    runner (with job 1 in ``lost``)."""
+    return interrupted_ci("failure", attempt=attempt, failed_too=failed_too)
+
+
 def interrupted_ci(conclusion="cancelled", attempt=1, failed_too=False):
     """The fixture's CI run with its required job interrupted: cancelled, or
     failed after it lost its runner (``conclusion="failure"`` with job 1 in
@@ -1060,19 +1075,26 @@ def rerun_effect(rec, status=effects.CONFIRMED, attempt=2, **values):
 
 
 class TestInterruptedRerun(unittest.TestCase):
-    """A required job that was cancelled or lost its runner, with no job
-    failed on its own, takes `rerun_interrupted_ci` in
+    """A required job that lost its runner, with no job failed on its own
+    and none cancelled, takes `rerun_interrupted_ci` in
     `development.waiting_ci`: the row records the runs to rerun and the
     attempt each is at in `ci_rerun` of the record, within
     `test_reruns`; the effects pass of the controller requests the
     rerun and the tick records the attempts read back beside the table;
-    `exhaust_test_reruns` waits for a human."""
+    `exhaust_test_reruns` waits for a human. A cancelled job takes
+    `record_ci_cancelled` instead (`TestCancelledCi`)."""
+
+    @staticmethod
+    def tick(rec, *args, **kw):
+        """``tick`` with job 1 of the fixture classified as having lost
+        its runner."""
+        kw.setdefault("lost", [1])
+        return tick(rec, *args, **kw)
 
 
     def asked(self, rec=None, **kw):
         rec = rec or record()
-        out = tick(rec, ci=interrupted_ci(**kw), **({"lost": [1]} if kw.get("conclusion")
-                                                    == "failure" else {}))
+        out = self.tick(rec, ci=lost_ci(**kw))
         self.assertEqual(kinds(out), ["rerun_interrupted_ci"])
         after = final(out, rec)
         self.assertIsNotNone(ci_rerun.pending(after))
@@ -1098,16 +1120,16 @@ class TestInterruptedRerun(unittest.TestCase):
         self.assertIsNone(effects.due(rec, policy(read_only=True), T))
         # While the rerun is still to be requested, interrupted CI changes
         # nothing and charges nothing.
-        later = tick(rec, ci=interrupted_ci(), now=T + timedelta(minutes=2))
+        later = self.tick(rec, ci=lost_ci(), now=T + timedelta(minutes=2))
         self.assertEqual(later.staged, [])
         self.assertIn("CI is read again", later.report["observation"][0]["note"])
 
     def test_a_runner_loss_is_interrupted_and_a_real_failure_wins(self):
-        self.asked(conclusion="failure")
-        out = tick(record(), ci=interrupted_ci(failed_too=True))
+        self.asked()
+        out = self.tick(record(), ci=lost_ci(failed_too=True))
         self.assertEqual(kinds(out)[:1], ["record_ci_failure"])
         # Without the runner-loss annotation the failed job is a failure.
-        out = tick(record(), ci=interrupted_ci(conclusion="failure"))
+        out = self.tick(record(), ci=lost_ci(), lost=())
         self.assertEqual(kinds(out)[:1], ["record_ci_failure"])
 
     def test_a_lost_runner_on_a_job_that_is_not_required_is_rerun_not_nominated(self):
@@ -1118,19 +1140,19 @@ class TestInterruptedRerun(unittest.TestCase):
         snapshot.jobs_by_run[777].append(dict(snapshot.jobs_by_run[777][0], id=2,
                                               name="Lint", conclusion="failure"))
         rec = record()
-        out = tick(rec, ci=snapshot, lost=[2])
+        out = self.tick(rec, ci=snapshot, lost=[2])
         self.assertEqual(kinds(out), ["rerun_interrupted_ci"])
         self.assertEqual(final(out, rec)["ci_rerun"]["runs"],
                          [{"run_id": 777, "from_attempt": 1, "run_attempt": None}])
         # Without the runner-loss annotation the same CI is a failure.
-        out = tick(record(), ci=snapshot)
+        out = self.tick(record(), ci=snapshot, lost=())
         self.assertEqual(kinds(out)[:1], ["record_ci_failure"])
 
     def test_a_confirmed_rerun_is_recorded_beside_the_table_and_awaited(self):
         _out, rec = self.asked()
         # The pass read the new attempt back: it is recorded, no row is
         # taken, and the snapshot behind the new attempt is awaited.
-        out = tick(rec, ci=interrupted_ci(), effect_outcomes=rerun_effect(rec),
+        out = self.tick(rec, ci=lost_ci(), effect_outcomes=rerun_effect(rec),
                    now=T + timedelta(minutes=2))
         self.assertEqual(kinds(out), [])
         after = final(out, rec)
@@ -1145,19 +1167,19 @@ class TestInterruptedRerun(unittest.TestCase):
              "status": "confirmed", "folded": True, "verb": "ci_rerun_recorded"}])
         schemas.validate("contribution", after)
         self.assertIsNone(effects.due(after, POLICY, T))
-        later = tick(after, ci=interrupted_ci(), now=T + timedelta(minutes=3))
+        later = self.tick(after, ci=lost_ci(), now=T + timedelta(minutes=3))
         self.assertEqual(later.staged, [])
         self.assertIn("behind a confirmed rerun", later.report["observation"][0]["note"])
         # The new attempt is interrupted again: rerun again, charged; it
         # passes: nominated.
-        out = tick(after, ci=interrupted_ci(attempt=2))
+        out = self.tick(after, ci=lost_ci(attempt=2))
         self.assertEqual(kinds(out), ["rerun_interrupted_ci"])
         again = final(out, after)
         self.assertEqual((again["budget"]["reruns"]["count"], again["ci_rerun"]["runs"]),
                          (2, [{"run_id": 777, "from_attempt": 2, "run_attempt": None}]))
         passing = ci_snapshot(SHA_A, "passed")
         passing.runs[0]["run_attempt"] = 2
-        out = tick(after, ci=passing)
+        out = self.tick(after, ci=passing, lost=())
         self.assertEqual(kinds(out), ["nominate_for_handoff"])
 
     def test_an_outcome_for_another_revision_or_state_is_not_folded(self):
@@ -1166,7 +1188,7 @@ class TestInterruptedRerun(unittest.TestCase):
                              ("state", {"state": "development.fix_needed"})):
             with self.subTest(name):
                 [outcome] = rerun_effect(rec).values()
-                out = tick(rec, ci=interrupted_ci(), effect_outcomes={
+                out = self.tick(rec, ci=lost_ci(), effect_outcomes={
                     rec["contribution_id"]: dict(outcome, **change)})
                 self.assertEqual(out.staged, [])
                 self.assertFalse(out.report["effects"][0]["folded"])
@@ -1181,7 +1203,7 @@ class TestInterruptedRerun(unittest.TestCase):
             # count of `github_failures`; the rerun is cleared.
             now += timedelta(minutes=6)
             status = effects.FAILED if count % 2 else effects.STALE
-            out = tick(rec, ci=interrupted_ci(), effect_outcomes=rerun_effect(rec, status),
+            out = self.tick(rec, ci=lost_ci(), effect_outcomes=rerun_effect(rec, status),
                        now=now)
             self.assertEqual(kinds(out), [])
             self.assertTrue(out.report["effects"][0]["folded"])
@@ -1192,7 +1214,7 @@ class TestInterruptedRerun(unittest.TestCase):
             # The next observation of the interrupted jobs asks again within
             # `test_reruns`, then waits for a human.
             now += timedelta(minutes=6)
-            out = tick(cleared, ci=interrupted_ci(), now=now)
+            out = self.tick(cleared, ci=lost_ci(), now=now)
             rec = final(out, cleared)
             if count < limit:
                 self.assertEqual(kinds(out), ["rerun_interrupted_ci"])
@@ -1214,7 +1236,7 @@ class TestInterruptedRerun(unittest.TestCase):
     def test_a_paused_contribution_is_not_rerun(self):
         rec = record(paused=True, paused_reason="maintenance", paused_by="human",
                      paused_at=NOW)
-        out = tick(rec, ci=interrupted_ci())
+        out = self.tick(rec, ci=lost_ci())
         self.assertEqual(kinds(out), [])
         self.assertIn("paused", out.report["observation"][0]["note"])
 
@@ -1229,7 +1251,7 @@ class TestInterruptedRerun(unittest.TestCase):
         self.assertEqual(paused["ci_rerun"], asked["ci_rerun"])
         self.assertIsNone(effects.due(paused, POLICY, T))
         # An outcome of a pass that began before the pause is not folded.
-        held = tick(paused, ci=interrupted_ci(), effect_outcomes=rerun_effect(paused),
+        held = self.tick(paused, ci=lost_ci(), effect_outcomes=rerun_effect(paused),
                     now=T + timedelta(minutes=10))
         self.assertEqual(held.staged, [])
         self.assertFalse(held.report["effects"][0]["folded"])
@@ -1260,7 +1282,7 @@ class TestInterruptedRerun(unittest.TestCase):
                           after["budget"]["reruns"]["count"]),
                          ("development.waiting_ci", asked["ci_rerun"], 1))
         self.assertEqual(effects.due(after, POLICY, T), effects.CI_RERUN)
-        out = tick(after, ci=interrupted_ci(), effect_outcomes=rerun_effect(after),
+        out = self.tick(after, ci=lost_ci(), effect_outcomes=rerun_effect(after),
                    now=T + timedelta(minutes=30))
         self.assertEqual(kinds(out), [])
         self.assertIsNone(ci_rerun.pending(final(out, after)))
@@ -1270,7 +1292,7 @@ class TestInterruptedRerun(unittest.TestCase):
         the pass finds it stale without a read or a token, and the tick
         clears it."""
         _out, rec = self.asked()
-        out = tick(rec, ci=ci_snapshot(SHA_B, "pending"), head=SHA_B,
+        out = self.tick(rec, ci=ci_snapshot(SHA_B, "pending"), head=SHA_B, lost=(),
                    now=T + timedelta(minutes=1))
         self.assertEqual(kinds(out), ["record_head_change"])
         moved = final(out, rec)
@@ -1286,11 +1308,124 @@ class TestInterruptedRerun(unittest.TestCase):
         self.assertEqual((outcomes[moved["contribution_id"]]["effect"],
                           outcomes[moved["contribution_id"]]["status"]),
                          (effects.CI_RERUN, effects.STALE))
-        out = tick(moved, ci=ci_snapshot(SHA_B, "pending"), head=SHA_B,
+        out = self.tick(moved, ci=ci_snapshot(SHA_B, "pending"), head=SHA_B, lost=(),
                    effect_outcomes=outcomes,
                    now=T + timedelta(minutes=2))
         self.assertEqual(kinds(out), [])
         self.assertIsNone(final(out, moved)["ci_rerun"])
+
+
+class TestCancelledCi(unittest.TestCase):
+    """In development a cancelled job is a failure for the repair worker:
+    a required job cancelled because no runner took it, because GitHub does
+    not offer its runner, or for a cause not known, with no job failed on
+    its own, takes `record_ci_cancelled` to `development.fix_needed`, and
+    the repair task is requested; nothing is rerun. A job the fail-fast
+    strategy of its matrix or a concurrency group cancelled is no outcome."""
+
+    def test_a_cancelled_job_is_a_repair_not_a_rerun(self):
+        for cause in ("no_runner", "unsupported_runner", "unknown"):
+            with self.subTest(cause=cause):
+                rec = record()
+                out = tick(rec, ci=interrupted_ci(), cancels={1: cause})
+                self.assertEqual(kinds(out), ["record_ci_cancelled", "request_repair"])
+                after = final(out, rec)
+                self.assertEqual(engine.state_key(after), "development.agent_running")
+                self.assertEqual(after["active_task"]["task"], "development_repair")
+                self.assertIsNone(after.get("ci_rerun"))
+                self.assertEqual(after["budget"]["reruns"], rec["budget"]["reruns"])
+                [ev] = [e for kind, e in out.staged if kind == "evidence"
+                        and e["evidence_id"].startswith("ci-")]
+                schemas.validate("evidence", ev)
+                self.assertEqual(after["last_ci_evidence_id"], ev["evidence_id"])
+                [job] = ev["ci"]["jobs"]
+                self.assertEqual((job["executed"], job.get("interrupted"), job["cancel_cause"]),
+                                 (False, True, cause))
+                cancelled, request = [e for kind, e in out.staged if kind == "events"]
+                self.assertEqual(cancelled["details"]["cancelled_jobs"],
+                                 [{"name": job["name"], "cause": cause}])
+                # The repair names the cancelled job, which no log is read for.
+                self.assertEqual(request["details"]["cluster"], job["name"])
+                self.assertEqual(request["details"]["charged"], ["task_total"])
+                self.assertEqual(ci_logs.failing_jobs(ev), [])
+                entry = task_history._ci_entry(ev)
+                self.assertEqual((entry["failing_jobs"], entry["cancelled_jobs"]),
+                                 ([], [{"name": job["name"], "cause": cause,
+                                        "runner_labels": job["runner_labels"]}]))
+
+    def test_fail_fast_and_concurrency_cancels_are_no_outcome(self):
+        # A sibling the fail-fast strategy cancelled: the failure is the
+        # job that failed, and the sibling is neither failing nor cancelled.
+        snapshot = ci_snapshot(SHA_A, "failed")
+        snapshot.jobs_by_run[777].append(dict(snapshot.jobs_by_run[777][0], id=2,
+                                              name="Build - other", conclusion="cancelled"))
+        rec = record()
+        out = tick(rec, ci=snapshot, cancels={2: "fail_fast"})
+        self.assertEqual(kinds(out), ["record_ci_failure", "request_repair"])
+        [ev] = [e for kind, e in out.staged if kind == "evidence"
+                and e["evidence_id"].startswith("ci-")]
+        self.assertEqual(ev["ci"]["jobs"][1]["cancel_cause"], "fail_fast")
+        self.assertNotIn("interrupted", ev["ci"]["jobs"][1])
+        self.assertEqual(ci_evidence.cancelled_jobs(ev), [])
+        request = [e for kind, e in out.staged if kind == "events"][1]
+        self.assertEqual(request["details"]["cluster"], snapshot.jobs_by_run[777][0]["name"])
+        # A job a concurrency group cancelled beside passing jobs: CI passes.
+        snapshot = ci_snapshot(SHA_A, "passed")
+        snapshot.jobs_by_run[777].append(dict(snapshot.jobs_by_run[777][0], id=2,
+                                              name="Build - other", conclusion="cancelled"))
+        out = tick(record(), ci=snapshot, cancels={2: "concurrency"})
+        self.assertEqual(kinds(out), ["nominate_for_handoff"])
+        # The same job cancelled for any other cause is a repair.
+        out = tick(record(), ci=snapshot, cancels={2: "no_runner"})
+        self.assertEqual(kinds(out), ["record_ci_cancelled", "request_repair"])
+
+    def test_a_cancel_wins_over_a_lost_runner_and_a_failure_over_both(self):
+        snapshot = lost_ci()
+        snapshot.jobs_by_run[777].append(dict(snapshot.jobs_by_run[777][0], id=2,
+                                              name="Build - macos", conclusion="cancelled"))
+        out = tick(record(), ci=snapshot, lost=[1], cancels={2: "no_runner"})
+        self.assertEqual(kinds(out), ["record_ci_cancelled", "request_repair"])
+        snapshot = lost_ci(failed_too=True)
+        snapshot.jobs_by_run[777].append(dict(snapshot.jobs_by_run[777][0], id=3,
+                                              name="Build - macos", conclusion="cancelled"))
+        out = tick(record(), ci=snapshot, lost=[1], cancels={3: "no_runner"})
+        self.assertEqual(kinds(out)[:1], ["record_ci_failure"])
+        request = [e for kind, e in out.staged if kind == "events"][-1]
+        self.assertEqual(request["details"]["cluster"], "Test - riscv64")
+
+    def test_a_review_observed_with_a_cancel_is_carried_by_the_repair(self):
+        rec = record()
+        out = tick(rec, ci=interrupted_ci(), feedback=REVIEW, cancels={1: "no_runner"})
+        self.assertEqual(kinds(out), ["record_ci_cancelled", "record_actionable_review",
+                                      "request_repair"])
+        after = final(out, rec)
+        self.assertEqual(after["active_task"]["task"], "development_repair")
+        self.assertEqual(after["active_task"]["feedback_evidence_ids"], ["review-2-1-77"])
+
+    def test_a_cancel_waits_for_a_rerun_still_to_be_requested(self):
+        """Nothing is decided from a cancel while a rerun the record asks for
+        is still to be requested: on the head (the snapshot is behind it),
+        or on a head the branch left, until the effects pass clears it."""
+        for head, note in ((SHA_A, "behind a confirmed rerun"), (SHA_B, "waits for the rerun")):
+            with self.subTest(head=head):
+                rec = record(ci_rerun={"head_sha": head, "evidence_id": "ci-2-777-1", "runs": [
+                    {"run_id": 777, "from_attempt": 1, "run_attempt": None}]})
+                out = tick(rec, ci=interrupted_ci(), cancels={1: "no_runner"})
+                self.assertEqual(kinds(out), [])
+                self.assertIn(note, out.report["observation"][0]["note"])
+
+    def test_a_resume_of_a_wait_for_interrupted_ci_repairs_a_cancel(self):
+        """A contribution that waits with `ci_interrupted` resumes with
+        `resume_ci`, and the cancel CI on its head shows takes the repair."""
+        rec = record("waiting_human", pending_human_action={
+            "kind": "ci_interrupted", "counter": "test_reruns", "requested_at": NOW,
+            "reminded_at": None, "escalated_at": None})
+        out = apply_command(rec, commands.parse(
+            f"/upstreaming resume revision={rec['revision']} reason=retry"), policy_=POLICY)
+        self.assertEqual(out.event["kind"], "resume_ci")
+        resumed = out.record
+        out = tick(resumed, ci=interrupted_ci(), cancels={1: "no_runner"})
+        self.assertEqual(kinds(out), ["record_ci_cancelled", "request_repair"])
 
 
 class TestSpentWork(unittest.TestCase):

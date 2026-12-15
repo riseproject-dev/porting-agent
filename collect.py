@@ -1697,8 +1697,8 @@ def ci_snapshot(api: Api, full_name: str, head_sha: str, *, max_runs: int = 30,
     branch of the handoff) is tested by a dispatch.
     A run that waits for approval has no job and no check yet: it is kept,
     because the pull request shows it as awaiting approval.
-    Jobs that lost their runner are classified separately
-    (``classify_runner_loss``).
+    Jobs that lost their runner, and the causes of cancels, are classified
+    separately (``classify_interruptions``).
     """
     if not re.fullmatch(r"[0-9a-f]{40}", head_sha):
         raise CollectError("head_sha must be a full SHA")
@@ -1737,29 +1737,44 @@ def ci_snapshot(api: Api, full_name: str, head_sha: str, *, max_runs: int = 30,
     return snap
 
 
-def classify_runner_loss(api: Api, full_name: str, snap: CiSnapshot) -> None:
-    """Mark each job of the latest attempts of ``snap`` with ``runner_lost``:
-    true for a completed job that failed with a failure-level annotation
-    matching ``ci_rerun.RUNNER_LOST`` (the annotations of at most
-    ``MAX_CLASSIFIED_JOBS`` failed jobs are read). The annotation text is
+def classify_interruptions(api: Api, full_name: str, snap: CiSnapshot) -> None:
+    """Mark each job of the latest attempts of ``snap`` with ``runner_lost``,
+    and each cancelled one with ``cancel_cause``.
+
+    ``runner_lost`` is true for a completed job that failed with a
+    failure-level annotation matching ``ci_rerun.RUNNER_LOST``.
+    ``cancel_cause`` is the cause of the cancel of a completed cancelled job
+    that its annotations name (``ci_evidence.cancel_cause``): the fail-fast
+    strategy of its matrix, a concurrency group, a runner GitHub does not
+    offer, no runner that took it, else ``unknown``. The annotations of at
+    most ``MAX_CLASSIFIED_JOBS`` failed jobs and as many cancelled ones are
+    read; a cancelled job beyond them is ``unknown``. The annotation text is
     only matched against those constants, never stored or rendered. A read
     error propagates like any other snapshot read."""
     import ci_rerun
 
-    failed = [j for jobs in snap.jobs_by_run.values() for j in jobs
-              if j.get("status") == "completed" and j.get("conclusion") == "failure"]
-    read = {j["id"] for j in sorted(failed, key=lambda j: j["id"])[:MAX_CLASSIFIED_JOBS]}
+    def completed(conclusion: str) -> set[int]:
+        jobs = [j for jobs in snap.jobs_by_run.values() for j in jobs
+                if j.get("status") == "completed" and j.get("conclusion") == conclusion]
+        return {j["id"] for j in sorted(jobs, key=lambda j: j["id"])[:MAX_CLASSIFIED_JOBS]}
+
+    def annotations(job: dict) -> list[dict]:
+        return [a for a in api.paginate(
+            f"/repos/{full_name}/check-runs/{int(job['id'])}/annotations?per_page=100",
+            max_pages=1) if isinstance(a, dict)]
+
+    failed, cancelled = completed("failure"), completed("cancelled")
     for jobs in snap.jobs_by_run.values():
         for job in jobs:
             lost = False
-            if job["id"] in read:
-                annotations = api.paginate(
-                    f"/repos/{full_name}/check-runs/{int(job['id'])}/annotations?per_page=100",
-                    max_pages=1)
-                lost = any(ci_rerun.runner_lost(a.get("message"))
-                           for a in annotations if isinstance(a, dict)
-                           and a.get("annotation_level") == "failure")
+            if job["id"] in failed:
+                lost = any(ci_rerun.runner_lost(a.get("message")) for a in annotations(job)
+                           if a.get("annotation_level") == "failure")
             job["runner_lost"] = lost
+            if job.get("status") == "completed" and job.get("conclusion") == "cancelled":
+                job["cancel_cause"] = (ci_evidence.cancel_cause(
+                    a.get("message") for a in annotations(job))
+                    if job["id"] in cancelled else ci_evidence.UNKNOWN_CANCEL)
 
 
 def wheel_names_from_artifacts(snap: CiSnapshot) -> list[str]:

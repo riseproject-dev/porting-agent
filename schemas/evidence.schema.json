@@ -175,6 +175,15 @@
               "interrupted": {
                 "type": "boolean"
               },
+              "cancel_cause": {
+                "enum": [
+                  "fail_fast",
+                  "concurrency",
+                  "unsupported_runner",
+                  "no_runner",
+                  "unknown"
+                ]
+              },
               "runner_labels": {
                 "type": "array",
                 "items": {

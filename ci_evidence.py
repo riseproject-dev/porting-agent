@@ -21,6 +21,39 @@ NOT_EXECUTED = frozenset({"skipped", "neutral", "cancelled", "action_required", 
 # Disposable forks intentionally lack package publishing credentials and OIDC
 # trust. Those jobs may fail naturally and do not invalidate build/test CI.
 CREDENTIALLESS_JOB_MARKERS = ("publish", "upload_pypi", "upload to pypi", "validate-release-request")
+# Why GitHub cancelled a job, read from the annotations of the job
+# (``collect.classify_interruptions``), in this order: the first cause one of
+# whose messages a job carries is its cause. Anchored: a message matches only
+# from its start. The text is only matched, never stored or rendered.
+CANCEL_CAUSES = (
+    # A sibling of the strategy matrix failed (`fail-fast`).
+    ("fail_fast", re.compile(r"The strategy configuration was canceled because ")),
+    # A newer run of the same `concurrency` group replaced the run.
+    ("concurrency", re.compile(r"Canceling since a higher priority waiting request for ")),
+    # GitHub does not offer the runner the job asks for.
+    ("unsupported_runner", re.compile(r"The configuration '[^'\n]{1,200}' is not supported")),
+    # No runner of the kind the job asks for took it.
+    ("no_runner", re.compile(r"The job was not acquired by Runner of type [^\n]{1,100}? even after "
+                             r"multiple attempts")),
+)
+# The cause of a cancelled job none of whose annotations is one of
+# ``CANCEL_CAUSES`` (a cancel by hand, a timeout of the whole run).
+UNKNOWN_CANCEL = "unknown"
+# The causes of a cancel that are no outcome of the job: the job is no job
+# at all, like a skipped one. Every other cancel interrupts it.
+IGNORED_CANCELS = frozenset({"fail_fast", "concurrency"})
+CANCEL_CAUSE_NAMES = (*(name for name, _ in CANCEL_CAUSES), UNKNOWN_CANCEL)
+
+
+def cancel_cause(messages: Iterable[Any]) -> str:
+    """The cause of a cancelled job that carries the annotation ``messages``:
+    the first of ``CANCEL_CAUSES`` one of them matches, else
+    ``UNKNOWN_CANCEL``."""
+    texts = [m for m in messages if isinstance(m, str)]
+    for name, pattern in CANCEL_CAUSES:
+        if any(pattern.match(text) for text in texts):
+            return name
+    return UNKNOWN_CANCEL
 
 
 @dataclass
@@ -43,10 +76,20 @@ def job_executed(job: dict) -> bool:
 
 
 def job_interrupted(job: dict) -> bool:
-    """Whether ``job`` was interrupted: completed and cancelled, or failed
-    after it lost its runner. A ``timed_out`` job executed."""
+    """Whether ``job`` was interrupted: completed and cancelled, for a cause
+    that is not one of ``IGNORED_CANCELS``, or failed after it lost its
+    runner. A ``timed_out`` job executed; a job cancelled by the fail-fast
+    strategy of its matrix or by a concurrency group did neither."""
     return job.get("status") == "completed" and (
-        job.get("conclusion") == "cancelled" or bool(job.get("runner_lost")))
+        (job.get("conclusion") == "cancelled"
+         and job.get("cancel_cause") not in IGNORED_CANCELS)
+        or bool(job.get("runner_lost")))
+
+
+def job_cancelled(job: dict) -> bool:
+    """Whether ``job`` was interrupted by a cancel (``job_interrupted``), not
+    by the loss of its runner."""
+    return job_interrupted(job) and job.get("conclusion") == "cancelled"
 
 
 def latest_attempts(runs: Iterable[dict]) -> list[dict]:
@@ -227,13 +270,16 @@ def evidence_record(*, evidence_id: str, contribution_id: str, policy_version: s
 
 def _evidence_job(job: dict) -> dict[str, Any]:
     """A job of CI evidence. A job the snapshot classified (it carries
-    ``runner_lost``) and that was interrupted is marked ``interrupted``; an
+    ``runner_lost``) and that was interrupted is marked ``interrupted``, and
+    a cancelled job it classified records its ``cancel_cause``; an
     unclassified snapshot records exactly the fields it always did."""
     out = {"job_id": job["id"], "name": job["name"], "status": job["status"],
            "conclusion": job.get("conclusion"), "executed": job_executed(job),
            "runner_labels": job.get("labels") or []}
     if "runner_lost" in job and job_interrupted(job):
         out["interrupted"] = True
+    if job.get("cancel_cause") in CANCEL_CAUSE_NAMES and job.get("conclusion") == "cancelled":
+        out["cancel_cause"] = job["cancel_cause"]
     return out
 
 
@@ -265,25 +311,52 @@ def failing_job(evidence: dict | None, head_sha: str | None) -> str | None:
     blocking job in ``evidence`` of that head, or of the clean head built
     from it (``ci.candidate_head_sha``, see ``for_clean_head``), that did not
     succeed, else the first job the evidence names as failing the
-    runner-label check. ``None`` for evidence of another head, for passing
-    evidence, and for evidence that is not CI evidence (review feedback, a
-    rehearsal). The job decides which row requests the repair, and is named
-    in its event."""
+    runner-label check, else the first blocking job it records as cancelled
+    and interrupted (``record_ci_cancelled``). ``None`` for evidence of
+    another head, for passing evidence, and for evidence that is not CI
+    evidence (review feedback, a rehearsal). The job decides which row
+    requests the repair, and is named in its event."""
     if not evidence or evidence.get("kind") != "ci" or not head_sha:
         return None
     ci = evidence.get("ci") or {}
     if head_sha not in (ci.get("head_sha"), ci.get("candidate_head_sha")):
         return None
-    for job in ci.get("jobs") or []:
-        name = str(job.get("name") or "")
-        if job.get("executed") and job.get("conclusion") != SUCCESS \
-                and not any(marker in name.lower() for marker in CREDENTIALLESS_JOB_MARKERS):
-            return name or "unnamed job"
+
+    def blocking(job: dict) -> bool:
+        name = str(job.get("name") or "").lower()
+        return not any(marker in name for marker in CREDENTIALLESS_JOB_MARKERS)
+
+    jobs = ci.get("jobs") or []
+    for job in jobs:
+        if job.get("executed") and job.get("conclusion") != SUCCESS and blocking(job):
+            return str(job.get("name") or "") or "unnamed job"
     for problem in evidence.get("limitations") or []:
         match = _RUNNER_LABEL_PROBLEM.match(str(problem))
         if match:
             return match.group(1)
+    for job in jobs:
+        if job.get("interrupted") and job.get("conclusion") == "cancelled" and blocking(job):
+            return str(job.get("name") or "") or "unnamed job"
     return None
+
+
+def cancelled_jobs(evidence: dict | None) -> list[dict]:
+    """The blocking jobs of CI ``evidence`` recorded as cancelled and
+    interrupted, each with its name and the cause of the cancel
+    (``CANCEL_CAUSES``, ``UNKNOWN_CANCEL`` when none was recorded), by job
+    id: what a repair after ``record_ci_cancelled`` reads. A job cancelled by
+    the fail-fast strategy of its matrix or by a concurrency group is no
+    outcome and is not one of them."""
+    if not evidence or evidence.get("kind") != "ci":
+        return []
+    out = []
+    for job in (evidence.get("ci") or {}).get("jobs") or []:
+        name = str(job.get("name") or "")
+        if job.get("interrupted") and job.get("conclusion") == "cancelled" \
+                and not any(marker in name.lower() for marker in CREDENTIALLESS_JOB_MARKERS):
+            out.append({"name": name, "cause": job.get("cancel_cause") or UNKNOWN_CANCEL,
+                        "runner_labels": list(job.get("runner_labels") or [])})
+    return out
 
 
 def failed_job_ids(evidence: dict | None) -> frozenset[int]:

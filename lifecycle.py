@@ -884,6 +884,16 @@ CANDIDATE_NOT_FAILED = "no executed blocking failure on the candidate head"
 # task carries the failing job and the review.
 HEAD_FAILED = "an executed blocking failure on the exact head"
 HEAD_NOT_FAILED = "no executed blocking failure on the exact head"
+# In development a cancelled job is a failure for the repair worker to
+# handle: a required job on the exact head that was cancelled, with no
+# executed blocking failure, takes ``record_ci_cancelled``, and only a job
+# that lost its runner is rerun (``rerun_interrupted_ci``). A job the
+# fail-fast strategy of its matrix or a concurrency group cancelled is no
+# outcome at all (``ci_evidence.IGNORED_CANCELS``). The submission gate,
+# the clean head and upstream review rerun or ignore a cancel as before.
+HEAD_CANCELLED = ("a required CI job on the exact head was cancelled, for a cause other than the fail-fast strategy of its matrix or a "
+                  "concurrency group")
+HEAD_NOT_CANCELLED = "no required CI job on the exact head was cancelled for such a cause"
 # Every latest pull-request check shown on the PR web UI is complete and CI
 # still establishes no verdict: a job a recorded contract requires is absent,
 # or no job executed. No later observation changes that, so a human is asked.
@@ -1006,6 +1016,7 @@ EXCLUSIVE_GUARDS: tuple[tuple[tuple[str, ...], tuple[str, ...]], ...] = (
     ((TASK_RETRY_REMAINS,), (RECOVERY_EXHAUSTED,)),
     ((CANDIDATE_FAILED,), (CANDIDATE_NOT_FAILED,)),
     ((HEAD_FAILED,), (HEAD_NOT_FAILED,)),
+    ((HEAD_CANCELLED,), (HEAD_NOT_CANCELLED,)),
     ((NO_PENDING_FEEDBACK, SERIES_REQUIREMENTS_MET), (FEEDBACK_OR_UNMET,)),
     ((FORK_READ_BACK,), (PROVISIONING_FAILED_TEMPORARILY,)),
     ((FORK_READ_BACK,), (PROVISIONING_NEEDS_INTERVENTION,)),
@@ -1019,7 +1030,10 @@ EXCLUSIVE_OBSERVATIONS = {
 }
 # Further pairs of observations of one state whose guards are exclusive.
 EXCLUSIVE_OBSERVATION_PAIRS = {
-    "development.waiting_ci": (("record_ci_failure", "record_actionable_review"),),
+    "development.waiting_ci": (("record_ci_failure", "record_actionable_review"),
+                               ("record_ci_failure", "record_ci_cancelled"),
+                               ("record_ci_cancelled", "rerun_interrupted_ci"),
+                               ("record_ci_cancelled", "exhaust_test_reruns")),
 }
 
 _ALLOCATE_TASK_RETRY = Transition(
@@ -1183,6 +1197,17 @@ def _replace_effects(t: Transition, **changes) -> Transition:
     from dataclasses import replace
 
     return replace(t, effects=replace(t.effects, **changes))
+
+
+def _in_development(t: Transition) -> Transition:
+    """The shared transition ``t`` for interrupted CI as a row of
+    `development.waiting_ci`, where only a job that lost its runner is
+    rerun: a cancelled job takes ``record_ci_cancelled``."""
+    from dataclasses import replace
+
+    return replace(t, guard=(*t.guard, HEAD_NOT_CANCELLED),
+                   description=t.description + " In development only a job that lost its runner is rerun here: a cancelled "
+                                               "job takes `record_ci_cancelled`.")
 
 
 def _in_step(step: str, t: Transition) -> Transition:
@@ -1440,14 +1465,23 @@ LIFECYCLE: dict[str, State] = {
         "auto_wait", False, True,
         "A patch is published to the development PR; CI and review evaluate the exact head. "
         "Passing CI nominates the head, or returns to `development.fix_needed` while actionable "
-        "feedback is pending or a series requirement of the plan is unmet; passing CI while a rerun "
-        "of interrupted jobs is still to be requested keeps the contribution here. The "
+        "feedback is pending or a series requirement of the plan is unmet, as a failed or cancelled job "
+        "does; passing CI while a rerun of interrupted jobs is still to be requested keeps the contribution here. The "
         "controller opens the development PR of the published head itself, and starts CI on a "
         "head that got no run.",
         transitions={
             ("record_ci_failure", "development.fix_needed"): Transition(_O, None, (HEAD_FAILED,), _E(sets=("last_ci_evidence_id",))),
-            ("rerun_interrupted_ci", SELF): _RERUN_INTERRUPTED_CI,
-            ("exhaust_test_reruns", "development.waiting_human"): _EXHAUST_TEST_RERUNS,
+            ("record_ci_cancelled", "development.fix_needed"): Transition(
+                _O, None, (HEAD_CANCELLED, HEAD_NOT_FAILED), _E(sets=("last_ci_evidence_id",)),
+                description="A cancelled job is a failure the repair worker handles: no runner took it (GitHub had no hosted runner "
+                            "free), GitHub does not offer the runner it asks for, or the cause is not known. The evidence records "
+                            "the cause of each cancel, read from the annotations of the job, and the repair task names the "
+                            "cancelled jobs and their causes in its history. The worker disables the jobs that got no runner on "
+                            "the fork in a `{debug}` commit, fixes a cancel the series causes, or reports a failure not caused "
+                            "by the patch, which reruns the jobs (`request_ci_rerun`). A job the fail-fast strategy of its matrix "
+                            "or a concurrency group cancelled is no outcome and never takes this row."),
+            ("rerun_interrupted_ci", SELF): _in_development(_RERUN_INTERRUPTED_CI),
+            ("exhaust_test_reruns", "development.waiting_human"): _in_development(_EXHAUST_TEST_RERUNS),
             ("require_head_ci", "development.waiting_human"): Transition(
                 _O, None,
                 (HEAD_CI_MISSING,),
@@ -1505,7 +1539,8 @@ LIFECYCLE: dict[str, State] = {
         }),
     "development.fix_needed": State(
         "auto_wait", True, True,
-        "A development task is due: the fork is ready for a first patch, or a CI failure, actionable review, passing CI with feedback still pending, "
+        "A development task is due: the fork is ready for a first patch, or a CI failure, a cancelled CI job, actionable review, passing CI with "
+        "feedback still pending, "
         "rejected proposal, refreshed plan, or a resume needs a bounded repair. It is the only state in which a patch task is requested, so none is "
         "requested before `admit_development`.",
         transitions={
@@ -2923,6 +2958,7 @@ DIAGRAM_SECTIONS: tuple[DiagramSection, ...] = (
                 ("development.waiting_ci", "development.fix_needed", "development.agent_running", "development.waiting_human",
                  "handoff.awaiting_submission"),
                 (("development.waiting_ci", "record_ci_failure"),
+                 ("development.waiting_ci", "record_ci_cancelled"),
                  ("development.waiting_ci", "record_actionable_review"),
                  ("development.fix_needed", "record_actionable_review"),
                  ("development.waiting_ci", "record_explanation"),
@@ -2940,9 +2976,13 @@ DIAGRAM_SECTIONS: tuple[DiagramSection, ...] = (
                  ("development.waiting_ci", "return_for_feedback"),
                  ("development.waiting_ci", "record_pr_mismatch")),
                 start="development.waiting_ci",
-                text="Build and test failures and actionable comments request repair automatically. The repair worker classifies a failure: one not "
-                     "caused by the patch takes `request_ci_rerun` within `test_reruns`. The collector reruns on its own only jobs that were "
-                     "cancelled or lost their runner, within the same `test_reruns` per head; after that a human resumes with `resume_ci`, after which "
+                text="Build and test failures, cancelled jobs and actionable comments request repair automatically. A job cancelled because no "
+                     "runner took it, because GitHub does not offer its runner, or for a cause not known is a failure for the repair worker "
+                     "(`record_ci_cancelled`): it disables the jobs that got no runner on the fork in a `{debug}` commit, fixes a cancel the series "
+                     "causes, or reports a failure not caused by the patch. A job the fail-fast strategy of its matrix or a concurrency group "
+                     "cancelled is no outcome. The repair worker classifies a failure: one not "
+                     "caused by the patch takes `request_ci_rerun` within `test_reruns`. The collector reruns on its own only jobs that "
+                     "lost their runner, within the same `test_reruns` per head; after that a human resumes with `resume_ci`, after which "
                      "the collector reruns the jobs again, or reviews the development PR, which ends the wait by itself "
                      "(`record_actionable_review`) and requests a task that answers the review. The one rerun count is kept for the current head in `budget.reruns` and starts again "
                      "whenever the recorded head changes. The task request carries the pending feedback present at allocation, and "

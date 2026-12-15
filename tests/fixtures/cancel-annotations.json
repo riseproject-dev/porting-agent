@@ -1,0 +1,22 @@
+{
+  "_comment": "Annotation messages GitHub Actions writes on a cancelled job, by the cause ci_evidence.cancel_cause names. All but the concurrency message were read from cancelled jobs of the contribution forks; the concurrency message is the wording GitHub documents for a run that a newer run of its concurrency group replaced. The unknown messages are written on cancelled jobs beside, or instead of, a known one.",
+  "fail_fast": [
+    "The strategy configuration was canceled because \"templates-tests.debian\" failed"
+  ],
+  "concurrency": [
+    "Canceling since a higher priority waiting request for 'ci-refs/pull/1/merge' exists"
+  ],
+  "unsupported_runner": [
+    "The configuration 'macos-14-arm64-us-default' is not supported"
+  ],
+  "no_runner": [
+    "The job was not acquired by Runner of type hosted even after multiple attempts"
+  ],
+  "unknown": [
+    "The operation was canceled.",
+    "Due to capacity constraints, jobs targeting macOS arm64 runners may experience longer queue times.",
+    "The run was canceled by @someone.",
+    "Error: The job was not acquired by Runner of type hosted even after multiple attempts",
+    "build: The configuration 'macos-14' is not supported"
+  ]
+}

@@ -696,7 +696,7 @@ class TestTableDecisions(unittest.TestCase):
     def test_rerun_counts_are_kept_for_the_current_head(self):
         waiting = contribution(phase="development", activity="waiting_ci")
         head = waiting["fork"]["head_sha"]
-        fact = {"ci_interrupted_on_head"}
+        fact = {"ci_interrupted_on_head", "head_not_cancelled"}
         rerun = {"ci_rerun": ci_rerun.recorded(head, [{"run_id": 7, "from_attempt": 1}],
                                                "ci-2-7-1")}
         with self.assertRaisesRegex(lc.TransitionError, "a value is required"):

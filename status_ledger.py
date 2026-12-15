@@ -11,8 +11,8 @@ import urllib.error
 import urllib.request
 from pathlib import Path
 
-import comment_links
 import commands
+import comment_links
 import engine
 import isolation
 import lifecycle
