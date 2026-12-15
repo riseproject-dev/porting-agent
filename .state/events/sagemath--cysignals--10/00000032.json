@@ -1,0 +1,37 @@
+{
+  "at": "2026-12-15T22:30:37.299912+00:00",
+  "cause": {
+    "id": "49658937202",
+    "type": "result"
+  },
+  "contribution_id": "sagemath--cysignals/10",
+  "details": {
+    "branch_head": "b944b56794b0f78c57a5bd1fa7884f0edc010fe4",
+    "charged": [
+      "failed_tasks"
+    ],
+    "from_state": "upstream_review.agent_running",
+    "head": "b944b56794b0f78c57a5bd1fa7884f0edc010fe4",
+    "previous_head": "43cabfcc2f51b8853170c07869c76bb356cc82d2",
+    "report_evidence_id": "report-sagemath--cysignals--10-r7-49658937202",
+    "result_status": "pushed",
+    "to_state": "upstream_review.waiting_ci",
+    "verb": "record_pushed_revision"
+  },
+  "from": {
+    "activity": "agent_running",
+    "revision": 7
+  },
+  "kind": "record_pushed_revision",
+  "revision_bumped": true,
+  "run": {
+    "attempt": 1,
+    "id": 49663666725
+  },
+  "schema_version": 1,
+  "sequence": 32,
+  "to": {
+    "activity": "waiting_ci",
+    "revision": 8
+  }
+}

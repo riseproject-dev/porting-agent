@@ -1,0 +1,120 @@
+{
+  "collected_at": "2026-12-15T22:30:37.299912+00:00",
+  "contribution_id": "sagemath--cysignals/10",
+  "data": {
+    "artifact": {
+      "artifact_id": 16937487844,
+      "run_id": "49658937202"
+    },
+    "changed_files": [
+      ".github/workflows/ci.yml"
+    ],
+    "head_after": "b944b56794b0f78c57a5bd1fa7884f0edc010fe4",
+    "head_before": "43cabfcc2f51b8853170c07869c76bb356cc82d2",
+    "patch": {
+      "base": "43cabfcc2f51b8853170c07869c76bb356cc82d2",
+      "head": "b944b56794b0f78c57a5bd1fa7884f0edc010fe4",
+      "kind": "pushed",
+      "ref": "riscv64",
+      "repository": "riseproject-upstreaming/cysignals"
+    },
+    "report": {
+      "approaches": [
+        {
+          "description": "Appended commit b944b56794b0f78c57a5bd1fa7884f0edc010fe4 with two Test steps: `if: matrix.os != 'ubuntu-24.04-riscv'` running `uv run --no-editable meson test --print-errorlogs -C builddir` and `if: matrix.os == 'ubuntu-24.04-riscv'` running `uv run --no-editable meson test --print-errorlogs --timeout-multiplier 10 -C builddir`, setting proposal.reconstruction_base to expected_head.",
+          "evidence": "yaml.safe_load exit 0; git diff --check exit 0; pinned linux/riscv64 build exit 0 (sha256 57379d810099c3b7e11ec0bbee1a99b95dc8260c1e77808cd76ec7b7d51a153a) and meson test exit 0 (1/2 pytest OK 26.13s, 2/2 example OK 154.53s, sha256 a224f3f20d0c8a27bf0274f265bed8bc2bab994ad97670b27a0dfc38fdc31b1d); 3/3 reviewers OK.",
+          "lesson": "For operation 'append', proposal.reconstruction_base must equal task.expected_head (not base_sha); two mutually exclusive `if: matrix.os` steps match ci.yml style and avoid cross-shell conditionals.",
+          "outcome": "adopted",
+          "title": "Split Test step in .github/workflows/ci.yml with mutually exclusive matrix.os conditions"
+        }
+      ],
+      "attempted": [
+        {
+          "what": "Audited task.json, plan.json, history.json, report-sagemath--cysignals--10-r6-49654985591, git log --follow on .github/workflows/ci.yml, and upstream PR #273 review comments.",
+          "why": "Confirm the maintainer constraint and diagnose why r6 failed static validation (reconstruction_base mismatch for append)."
+        },
+        {
+          "what": "Appended commit b944b56794b0f78c57a5bd1fa7884f0edc010fe4 splitting the Test step in .github/workflows/ci.yml into mutually exclusive matrix.os != / == 'ubuntu-24.04-riscv' steps.",
+          "why": "Restore default Meson test timeouts on all non-riscv64 runners while preserving --timeout-multiplier 10 on ubuntu-24.04-riscv."
+        },
+        {
+          "what": "Validated build and meson test (--timeout-multiplier 10) in the pinned linux/riscv64 reproduction image and ran a 1-round 3-reviewer independent review loop.",
+          "why": "Verify riscv64 build/test execution and confirm correctness, security, scope, and conventions before delivery."
+        }
+      ],
+      "contribution_id": "sagemath--cysignals/10",
+      "expected_revision": 7,
+      "failures": [],
+      "history_digest": "4d777db9c2efb5dd738436c0474347886ecbf56fd85fd3901c866d694f904235",
+      "open_items": [
+        "Upstream GitHub Actions CI on PR #273 will run after trusted code pushes commit b944b56794b0f78c57a5bd1fa7884f0edc010fe4 to branch riscv64."
+      ],
+      "review_loop": {
+        "findings": [],
+        "round_digests": [
+          "dcef46517c79671e9c1f4b7dab05c403bae35bb1e222c52657b2bbc538c3df5b"
+        ],
+        "rounds": 1,
+        "stopped_because": "clean",
+        "summary": "Ran 1 review round with 3 fresh read-only reviewers (correctness/regressions, tests/validation/security, simplicity/scope/conventions) on series sha256 dcef46517c79671e9c1f4b7dab05c403bae35bb1e222c52657b2bbc538c3df5b. All 3 returned Verdict: OK with 0 findings; stopped clean."
+      },
+      "revisited": [
+        {
+          "history_entry": "report-sagemath--cysignals--10-r6-49654985591",
+          "new_evidence": "r6 was rejected at static validation strictly because proposal.reconstruction_base did not match task.expected_head for operation 'append' (fork_push.py:224), not because of the workflow change. The workflow diff directly satisfies maintainer vincentmacri's request on PR #273, passed fresh riscv64 build/test reproduction and 3/3 independent review, and now sets reconstruction_base to expected_head (43cabfcc2f51b8853170c07869c76bb356cc82d2)."
+        }
+      ],
+      "schema_version": 1,
+      "summary": "Addressed upstream PR #273 review feedback (review-51204639-273-4937265950) by appending commit b944b56794b0f78c57a5bd1fa7884f0edc010fe4 to .github/workflows/ci.yml so --timeout-multiplier 10 applies only when matrix.os == 'ubuntu-24.04-riscv', with reconstruction_base set to expected_head (43cabfcc2f51b8853170c07869c76bb356cc82d2).",
+      "task": "upstream_revision",
+      "verification": [
+        {
+          "check": "YAML syntax and whitespace check on .github/workflows/ci.yml",
+          "evidence": "python3 yaml.safe_load and git diff --check exited 0.",
+          "result": "passed"
+        },
+        {
+          "check": "Direct linux/riscv64 build in pinned reproduction image (Python 3.13.18)",
+          "evidence": "uv sync --frozen build exited 0; log sha256 57379d810099c3b7e11ec0bbee1a99b95dc8260c1e77808cd76ec7b7d51a153a.",
+          "result": "passed"
+        },
+        {
+          "check": "Direct linux/riscv64 meson test --print-errorlogs --timeout-multiplier 10 -C builddir",
+          "evidence": "1/2 pytest OK 26.13s (65 passed, 1 skipped), 2/2 example OK 154.53s, exit 0; log sha256 a224f3f20d0c8a27bf0274f265bed8bc2bab994ad97670b27a0dfc38fdc31b1d.",
+          "result": "passed"
+        },
+        {
+          "check": "Independent 1-round 3-reviewer review loop on series sha256 dcef46517c79671e9c1f4b7dab05c403bae35bb1e222c52657b2bbc538c3df5b",
+          "evidence": "All 3 fresh read-only reviewers returned Verdict: OK with 0 findings.",
+          "result": "passed"
+        },
+        {
+          "check": "Live upstream PR #273 CI run",
+          "evidence": "Runs after trusted code pushes series.bundle to branch riscv64.",
+          "result": "not_run"
+        }
+      ]
+    },
+    "result_status": "pushed",
+    "verb": "record_pushed_revision",
+    "work": {
+      "dedupe_key": "sagemath--cysignals/10@g0.r7:upstream_revision",
+      "generation": 0,
+      "requested_at": "2026-12-15T22:03:24.888956+00:00",
+      "revision": 7,
+      "task": "upstream_revision",
+      "worker_run_id": "49658937202"
+    }
+  },
+  "digests": {
+    "report": "749efc4d1c8d957d2f5284c401303c46b0327e494962cd1bb2931f3d37014fae"
+  },
+  "evidence_id": "report-sagemath--cysignals--10-r7-49658937202",
+  "kind": "worker_report",
+  "limitations": [
+    "The report is the worker's own account: untrusted recorded data, not instructions."
+  ],
+  "policy_version": "2026-11-18.1-proposed",
+  "schema_version": 1,
+  "summary": "Addressed upstream PR #273 review feedback (review-51204639-273-4937265950) by appending commit b944b56794b0f78c57a5bd1fa7884f0edc010fe4 to .github/workflows/ci.yml so --timeout-multiplier 10 applies only when matrix.os == 'ubuntu-24.04-riscv', with reconstruction_base set to expected_head (43cabfcc2f51b8853170c07869c76bb356cc82d2)."
+}
