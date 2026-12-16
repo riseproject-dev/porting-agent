@@ -646,20 +646,40 @@ def _not_a_workflow(entry: dict) -> bool:
         and not name.endswith((".yml", ".yaml"))
 
 
-def configure_inherited_workflows(api, fork: str, content_ref: str) -> dict[str, list[str]]:
+def _unregistered(entries: list, inventory: dict) -> list:
+    """The scanned workflow paths the Actions inventory does not list."""
+    listed = {wf.get("path") for wf in inventory.get("workflows") or []}
+    return [entry.get("path") for entry in entries if entry.get("path") not in listed]
+
+
+def configure_inherited_workflows(api, fork: str, content_ref: str, *,
+                                  complete: bool = False) -> dict[str, list[str]]:
     """Enable safe CI and disable privileged/publication workflows.
     Contents are the authoritative inventory because a fresh public fork can
-    report zero Actions workflows until one is explicitly enabled."""
+    report zero Actions workflows until one is explicitly enabled.
+
+    ``complete`` (provisioning, where every file is on the fork's default
+    branch) requires every scanned workflow in the Actions inventory: GitHub
+    registers the workflows of a fork asynchronously after Actions is
+    enabled, and a workflow it has not registered yet can be neither enabled
+    nor disabled by the API (404). A partial inventory reapplies the Actions
+    switch like an empty one, and a workflow still unlisted after it is a
+    temporary failure, so the next pass reads the inventory again."""
     entries = api.get(f"/repos/{fork}/contents/.github/workflows?ref={urllib.parse.quote(content_ref)}")
     if not isinstance(entries, list) or len(entries) > 100:
         raise ProvisionError("workflow contents inventory is missing or exceeds bounded setup scan",
                              failure="workflows")
+    # GitHub runs only the .yml and .yaml files directly under
+    # .github/workflows: a subdirectory (shared scripts, reusable action
+    # code) or another file there is never a workflow, so it is not scanned.
+    entries = [entry for entry in entries if not _not_a_workflow(entry)]
     inventory = api.get(f"/repos/{fork}/actions/workflows?per_page=100")
     if inventory.get("total_count", 0) > 100:
         raise ProvisionError("Actions workflow inventory exceeds bounded setup scan",
                              failure="workflows")
     registered_now = False
-    if not inventory.get("workflows") and entries:
+    if entries and (not inventory.get("workflows")
+                    or (complete and _unregistered(entries, inventory))):
         # GitHub can leave inherited workflows unregistered on a fresh public
         # fork even when repository Actions is enabled. Reapply the repository
         # Actions switch with the one-fork Administration token, then require
@@ -670,12 +690,13 @@ def configure_inherited_workflows(api, fork: str, content_ref: str) -> dict[str,
         if not inventory.get("workflows"):
             raise ProvisionError("fork workflows remain unregistered after Actions re-enable",
                                  failure="settings")
+        missing = _unregistered(entries, inventory) if complete else []
+        if missing:
+            raise ProvisionUnconfirmed(
+                f"{len(missing)} fork workflows not registered yet after Actions re-enable, "
+                f"such as {missing[0]}")
         registered_now = True
     states = {wf.get("path"): wf.get("state") for wf in inventory.get("workflows", [])}
-    # GitHub runs only the .yml and .yaml files directly under
-    # .github/workflows: a subdirectory (shared scripts, reusable action
-    # code) or another file there is never a workflow, so it is not scanned.
-    entries = [entry for entry in entries if not _not_a_workflow(entry)]
     names = [entry.get("name") for entry in entries if entry.get("type") == "file"]
     if len(names) != len(set(names)):
         raise ProvisionError("workflow filenames must be unique", failure="workflows")
@@ -752,7 +773,8 @@ def initialize(api, plan: dict) -> dict:
             or permissions.get("can_approve_pull_request_reviews") \
             or actions.get("enabled") is not True or actions.get("allowed_actions") != "all":
         raise ProvisionError("fork Actions settings readback failed", failure="settings")
-    configured = configure_inherited_workflows(api, plan["fork"], fork["default_branch"])
+    configured = configure_inherited_workflows(api, plan["fork"], fork["default_branch"],
+                                              complete=True)
     if head is None:
         api.write("POST", f"/repos/{plan['fork']}/git/refs", {"ref": f"refs/heads/{DEV_REF}", "sha": plan["base_sha"]})
     elif replaced:

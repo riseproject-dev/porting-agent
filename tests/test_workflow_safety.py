@@ -214,5 +214,55 @@ class TestTheDevelopmentPrRunEnablesIt(unittest.TestCase):
                 fork, "riseproject-upstreaming/resvg-py", "riscv64-dev")
 
 
+class PartialFork:
+    """A fresh fork with two workflows, of which GitHub has registered only
+    the first; ``register`` is how many the Actions re-enable registers."""
+
+    def __init__(self, register: int):
+        self.registered, self.register, self.writes = 1, register, []
+
+    def get(self, path):
+        if "/contents/.github/workflows?ref=" in path:
+            return [{"type": "file", "name": name, "path": f".github/workflows/{name}"}
+                    for name in ("a.yml", "b.yml")]
+        if "/contents/.github/workflows/" in path:
+            return {"type": "file", "encoding": "base64",
+                    "content": base64.b64encode(resvg().encode()).decode()}
+        if path.endswith("/actions/workflows?per_page=100"):
+            listed = [{"path": f".github/workflows/{name}", "state": "active"}
+                      for name in ("a.yml", "b.yml")[:self.registered]]
+            return {"total_count": len(listed), "workflows": listed}
+        raise AssertionError(path)
+
+    def write(self, method, path, body):
+        self.writes.append((method, path, body))
+        if path.endswith("/actions/permissions") and body.get("enabled"):
+            self.registered = self.register
+        if path.endswith("/enable"):
+            raise provisioning.ProvisionError("HTTP 404", failure="write_refused")
+        return {}
+
+
+class TestAPartiallyRegisteredFork(unittest.TestCase):
+    def test_provisioning_reapplies_the_actions_switch(self):
+        fork = PartialFork(register=2)
+        configured = provisioning.configure_inherited_workflows(
+            fork, "riseproject-upstreaming/proj", "main", complete=True)
+        self.assertEqual(configured["enabled"],
+                         [".github/workflows/a.yml", ".github/workflows/b.yml"])
+        self.assertEqual([w[2] for w in fork.writes],
+                         [{"enabled": False}, {"enabled": True, "allowed_actions": "all"}])
+
+    def test_a_workflow_still_unregistered_is_a_temporary_failure(self):
+        fork = PartialFork(register=1)
+        with self.assertRaises(provisioning.ProvisionUnconfirmed) as caught:
+            provisioning.configure_inherited_workflows(
+                fork, "riseproject-upstreaming/proj", "main", complete=True)
+        self.assertIn(".github/workflows/b.yml", str(caught.exception))
+        outcome = provisioning.failure_outcome(
+            {"contribution_id": "o--r/1", "revision": 0}, caught.exception)
+        self.assertEqual((outcome["status"], outcome["failure"]), ("temporary", "unconfirmed"))
+
+
 if __name__ == "__main__":
     unittest.main()
