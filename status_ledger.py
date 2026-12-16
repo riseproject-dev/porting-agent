@@ -876,36 +876,67 @@ def _command(record: dict, verb: str) -> str:
 _QUESTION_MARK = re.compile(r"QUESTION FOR A HUMAN:\s*", re.I)
 _OPTIONS_LABEL = re.compile(r"\bOptions?\s*:\s*", re.I)
 _OPTIONS_START = re.compile(r"(?=\(a\)\s)")
-_RECOMMENDATION_LABEL = re.compile(r"\bRecommendation\s*:\s*", re.I)
+_RECOMMENDATION_LABEL = re.compile(r"\bRecommend(?:ation|ed)?\s*:\s*", re.I)
 
 
+# An option marker: ``1.`` as the worker writes them, or ``(a)`` as the
+# questions recorded before it did.
+_OPTION_NUMBER = re.compile(r"(?:^|(?<=\s))([1-8])\.\s")
 _OPTION_LETTER = re.compile(r"(?:^|(?<=\s))\(([a-h])\)\s")
+# A CI run the worker names by its number alone ("run 49834425620", "run
+# #49834425620"), outside a link or a URL.
+_BARE_RUN = re.compile(r"(?<![\w\[/.-])(run) #?([1-9][0-9]{5,19})(?![\w/])", re.I)
 
 
-def _options(text: str) -> list[str]:
-    """The options ``text`` lists as ``(a) ... (b) ...``, each its own item,
-    or the whole text as one item. Only letters in order split it, so a
-    stray ``(e)`` inside an option stays in it."""
-    starts, expected = [], "a"
-    for match in _OPTION_LETTER.finditer(text):
-        if match.group(1) == expected:
-            starts.append(match)
-            expected = chr(ord(expected) + 1)
-    if len(starts) < 2:
-        return [text]
-    ends = [m.start() for m in starts[1:]] + [len(text)]
-    return [f"({m.group(1)}) " + text[m.end():end] for m, end in zip(starts, ends)]
+def _options(text: str) -> tuple[list[str], bool]:
+    """The options ``text`` lists as ``1. ... 2. ...`` (or, in a question
+    recorded before, ``(a) ... (b) ...``), each its own item without its
+    marker, or the whole text as one item; and whether letters marked them.
+    Only markers in order split it, so a stray ``(e)`` or ``5.`` inside an
+    option stays in it."""
+    for marker, first, lettered in ((_OPTION_NUMBER, "1", False), (_OPTION_LETTER, "a", True)):
+        starts, expected = [], first
+        for match in marker.finditer(text):
+            if match.group(1) == expected:
+                starts.append(match)
+                expected = chr(ord(expected) + 1)
+        if len(starts) >= 2:
+            ends = [m.start() for m in starts[1:]] + [len(text)]
+            return [text[m.end():end] for m, end in zip(starts, ends)], lettered
+    return [text], False
 
 
-def _question_bullets(details: dict) -> list[str]:
-    """The question a worker asked a human as at most two bullets: the
-    question, and the options it offers when it lists them, one sub-item per
-    option. The recommendation it ends with is a paragraph of its own after
-    the options (or the second bullet when it lists none), so it is not read
-    as part of the last option. The text is recorded worker output,
-    shown as readable Markdown (:func:`_markdown`): nothing in it notifies,
-    links an issue, loads an image, or is HTML."""
-    text = str(details.get("question") or "")
+def _link_runs(text: str, record: dict) -> str:
+    """``text`` with each CI run named by its number alone, outside a code
+    span, written as the URL of that run on the fork, which :func:`_markdown`
+    shows as a link: the worker's CI runs on the fork."""
+    fork = (record.get("fork") or {}).get("name")
+    if not (isinstance(fork, str) and _REPOSITORY.fullmatch(fork)):
+        return text
+    out, at = [], 0
+    for m in list(_CODE_SPAN.finditer(text)) + [None]:
+        plain = text[at:m.start() if m else len(text)]
+        out.append(_BARE_RUN.sub(
+            lambda r: f"https://github.com/{fork}/actions/runs/{r.group(2)}", plain))
+        if m:
+            out.append(m.group(0))
+            at = m.end()
+    return "".join(out)
+
+
+class _Paragraphs(str):
+    """Context of an entry shown as its own paragraphs, not as a bullet."""
+
+
+def _question_blocks(details: dict, record: dict) -> list[str]:
+    """The question a worker asked a human as paragraphs: the question, the
+    options it offers as a numbered list when it lists them, and the
+    recommendation. Paragraphs, not bullets, so that a quote reply on GitHub
+    keeps them whole. The text is recorded worker output, shown as readable
+    Markdown (:func:`_markdown`): nothing in it notifies, links an issue,
+    loads an image, or is HTML. A CI run named by its number is linked to
+    its page on the fork (:func:`_link_runs`)."""
+    text = _link_runs(str(details.get("question") or ""), record)
     marked = _QUESTION_MARK.search(text)
     if marked:
         text = text[marked.end():]
@@ -913,29 +944,31 @@ def _question_bullets(details: dict) -> list[str]:
     # a question with no label, so "option (a)" in the question stays in it.
     cut = _OPTIONS_LABEL.search(text) or _OPTIONS_START.search(text)
     question, options = (text[:cut.start()], text[cut.end():]) if cut else (text, "")
-    # A "Recommendation:" label ends the options, or the question when it
-    # lists none.
-    if cut:
-        advice = _RECOMMENDATION_LABEL.search(options)
-        options, recommendation = ((options[:advice.start()], options[advice.end():]) if advice
-                                   else (options, ""))
-    else:
-        advice = _RECOMMENDATION_LABEL.search(question)
-        question, recommendation = ((question[:advice.start()], question[advice.end():]) if advice
-                                    else (question, ""))
-    bullets = []
+    # A "Recommendation:" label after the options ends them.
+    told = _RECOMMENDATION_LABEL.search(options) if cut else _RECOMMENDATION_LABEL.search(question)
+    recommendation = ""
+    if told and cut:
+        options, recommendation = options[:told.start()], options[told.end():]
+    elif told:
+        question, recommendation = question[:told.start()], question[told.end():]
+    listed, lettered = _options(" ".join(options.split()))
+    listed = [o for o in listed if _bound(o)]
+    if lettered and len(listed) > 1:
+        # The list is numbered, so "option (b)" of the recommendation of a
+        # lettered question reads "option 2". The question is left as
+        # written: it may name an option of an earlier question.
+        recommendation = re.sub(r"\(([a-h])\)", lambda m: str(ord(m.group(1)) - 96)
+                                if ord(m.group(1)) - 96 <= len(listed) else m.group(0),
+                                recommendation)
+    blocks = []
     if _bound(question):
-        bullets.append("**Question:** " + _markdown(question))
-    items = [_markdown(o) for o in _options(" ".join(options.split())) if _bound(o)]
-    advice = "**Recommendation:** " + _markdown(recommendation) if _bound(recommendation) else ""
+        blocks.append("**Question:** " + _markdown(question))
+    items = [_markdown(o) for o in listed]
     if items:
-        # The recommendation closes the options bullet, as a paragraph of
-        # its own after the list, so the entry keeps its two bullets.
-        bullets.append("**Options:**" + "".join(f"\n  - {i}" for i in items)
-                       + (f"\n\n  {advice}" if advice else ""))
-    elif advice:
-        bullets.append(advice)
-    return bullets
+        blocks.append("**Options:**\n\n" + "\n".join(f"{n}. {i}" for n, i in enumerate(items, 1)))
+    if _bound(recommendation):
+        blocks.append("**Recommendation:** " + _markdown(recommendation))
+    return [_Paragraphs("\n\n".join(blocks))] if blocks else []
 
 
 def _development_pr(record: dict) -> str:
@@ -1262,7 +1295,7 @@ def _entry(event: dict, record: dict) -> tuple[str, str, list[str], str | None]:
         bullets = []
         asked = pending == "answer_question"
         if asked and not reminder:
-            bullets += _question_bullets(details)
+            bullets += _question_blocks(details, record)
         if pending == "answer_reviewer" and not reminder:
             if details.get("result_status") == "no_change" and details.get("reason"):
                 ci = re.search(r"\bCI\b|job '", str(details["reason"]))
@@ -1433,7 +1466,11 @@ def render(event: dict, record: dict, run_url: str, ci: tuple[dict, list[dict]] 
     if command:
         visible += ["", f"```text\n{command}\n```"]
     ci_line, ci_urls = _ci_bullet(ci[0], ci[1], record) if ci else (None, [])
-    shown = [f"- {b}" for b in bullets[:2]] + ([f"- {ci_line}"] if ci_line else [])
+    paragraphs = [b for b in bullets[:2] if isinstance(b, _Paragraphs)]
+    shown = ([f"- {b}" for b in bullets[:2] if not isinstance(b, _Paragraphs)]
+             + ([f"- {ci_line}"] if ci_line else []))
+    for block in paragraphs:
+        visible += ["", block]
     if shown:
         visible += [""] + shown
     lines = _command_lines(record)
