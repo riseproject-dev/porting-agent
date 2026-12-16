@@ -1,0 +1,26 @@
+{
+  "at": "2026-12-16T18:13:29.191436+00:00",
+  "cause": {
+    "id": "upstream-branch-5b57d797ccd5643eda6ffb3203c9961f56afaaff",
+    "type": "tick"
+  },
+  "contribution_id": "sagemath--memory_allocator/16",
+  "details": {
+    "ci_dispatch": "not_needed: the clean head has the tree of the candidate head without the workflow changes of its debug commits: .github/workflows/dist.yml, .github/workflows/main.yml",
+    "from_state": "handoff.preparing",
+    "head": "5b57d797ccd5643eda6ffb3203c9961f56afaaff",
+    "to_state": "handoff.preparing",
+    "verb": "confirm_clean_head",
+    "written": true
+  },
+  "from": {},
+  "kind": "confirm_clean_head",
+  "revision_bumped": false,
+  "run": {
+    "attempt": 1,
+    "id": 49868805033
+  },
+  "schema_version": 1,
+  "sequence": 20,
+  "to": {}
+}

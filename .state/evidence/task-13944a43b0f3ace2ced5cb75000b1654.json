@@ -1,0 +1,150 @@
+{
+  "collected_at": "2026-12-16T18:13:29.191436+00:00",
+  "contribution_id": "kevinheavey--based58/30",
+  "data": {
+    "admission_class": "configuration_integration",
+    "allowed_operations": [
+      "append",
+      "rewrite"
+    ],
+    "allowed_paths": [
+      ".github/workflows/build.yml",
+      ".github/workflows/release.yml"
+    ],
+    "base_ref": "main",
+    "base_sha": "6430e6a421d898e16b8d92c98c5a52d6686baff6",
+    "context": {
+      "commit_rules": {
+        "body_line_max_length": null,
+        "body_required": false,
+        "max_commits": null,
+        "signed_off_by_required": false,
+        "title_capitalization": "any",
+        "title_max_length": null,
+        "title_prefix_required": false,
+        "title_prefixes": [],
+        "title_trailing_period": "forbidden"
+      },
+      "history": {
+        "evidence_id": "history-13944a43b0f3ace2ced5cb75000b1654",
+        "path": ".state/evidence/history-13944a43b0f3ace2ced5cb75000b1654.json",
+        "sha256": "72b284785041152ebbdeeeb0d49365a5bc0136c84e86dc75a851590eb42b922b"
+      },
+      "reason_evidence": [
+        {
+          "evidence_id": "ci-1499413040-49863826270-1",
+          "kind": "ci",
+          "limitations": [
+            "see problems",
+            "job 'lint' failed (failure)",
+            "job 'nox (3.10)' failed (failure)",
+            "job 'linux (i686)' failed (failure)"
+          ],
+          "summary": ".github/workflows/nox.yml run 49863826270 attempt 1: failed"
+        },
+        {
+          "data": {
+            "dependency_graph": {
+              "assessment": "`based58` is a Level-0 package with zero runtime Python dependencies and one reverse dependent (`anchorpy` `0.21.0`). The project-graph result matches `pyproject.toml` (`requires-python = \">=3.7\"`, no runtime dependencies) and PyPI metadata (`requires_dist: null`). Build-time Rust dependencies (`pyo3 0.16.4`, `bs58 0.4.0`, and pure-Rust crates in `Cargo.lock`) are not modeled in the PyPI layer of the project graph, nor is the PEP 517 build backend `maturin>=0.12,<0.13` or test dependency `pytest`. All build and test dependencies needed for CI (`maturin-action` / `maturin 1.16.0` and pure-Python `pytest 9.2.0`) are available on public PyPI for `linux/riscv64`, so no RISE index fallback is required."
+            },
+            "proposal": {
+              "admission_class": "configuration_integration",
+              "allowed_paths": [
+                ".github/workflows/build.yml",
+                ".github/workflows/release.yml"
+              ],
+              "decision": "develop",
+              "path_coverage": [
+                {
+                  "area": "build",
+                  "assessment": "Add `riscv64` to the `linux-cross` `maturin-action` matrix on `ubuntu-latest` (matching `aarch64`, `armv7`, `s390x`, `ppc64le`, `ppc64`), update deprecated `actions/upload-artifact@v2` (to `v4` with distinct artifact names per job/target) and outdated action/toolchain pins (`actions/checkout`, `actions/setup-python`, `rust-toolchain`) so wheel builds succeed on current GitHub Actions runners.",
+                  "paths": [
+                    ".github/workflows/build.yml"
+                  ]
+                },
+                {
+                  "area": "test",
+                  "assessment": "Add a `riscv64` wheel installation and `pytest` verification step (for example on `ubuntu-24.04-riscv` or in a QEMU-backed container, following `musllinux-cross` testing precedent) so the built `cp37-abi3` `riscv64` wheel is verified before upload. `nox.yml` runs only on `ubuntu-latest` (`x86_64`) and does not need modification.",
+                  "paths": [
+                    ".github/workflows/build.yml"
+                  ]
+                },
+                {
+                  "area": "release",
+                  "assessment": "`release.yml` downloads the `wheels` artifact from `build.yml` via `dawidd6/action-download-artifact@v2` and uploads with `messense/maturin-action@v1` (`command: upload`). Upgrading `build.yml` to `actions/upload-artifact@v4` with per-target artifact names requires updating `release.yml` (e.g., `dawidd6/action-download-artifact@v6` with `name-is-regexp` or `merge-multiple`) so all wheels including `riscv64` are downloaded and uploaded to PyPI.",
+                  "paths": [
+                    ".github/workflows/release.yml"
+                  ]
+                },
+                {
+                  "area": "packaging",
+                  "assessment": "`pyproject.toml` and `Cargo.toml` require no changes for `maturin-action` `riscv64` wheel builds (`maturin-action` runs its own bundled `maturin` binary directly, bypassing the `maturin>=0.12,<0.13` PEP 517 pin). The pre-existing missing-`LICENSE`-in-sdist issue (`#3`, `#6`, `#7`) is separate from `riscv64` wheel CI integration.",
+                  "paths": []
+                },
+                {
+                  "area": "documentation",
+                  "assessment": "Neither `README.md` nor `docs/index.rst` lists a supported architecture matrix or wheel table, so no documentation changes are needed.",
+                  "paths": []
+                },
+                {
+                  "area": "native_sources",
+                  "assessment": "`src/lib.rs` (206 lines) is pure Rust wrapping `bs58 0.4.0` and `pyo3 0.16.4` (`abi3-py37`) with zero `#[cfg(target_arch)]`, inline assembly, or C/C++ dependencies; no source edits are needed for `riscv64`.",
+                  "paths": []
+                }
+              ]
+            }
+          },
+          "evidence_id": "plan-kevinheavey--based58--30-r0",
+          "kind": "plan",
+          "limitations": [],
+          "reference": {
+            "path": ".state/evidence/plan-kevinheavey--based58--30-r0.json",
+            "sha256": "334f8230a13e09d66d6b64d8e3a0f1f624da053d1f7c480bc6fd2582657dafd9"
+          },
+          "summary": "Completed upstream research for kevinheavey/based58 (0.1.1). Based58 is a pure Rust/PyO3 (abi3-py37) extension with zero runtime dependencies that unblocks anchorpy (0.21.0), currently ships manylinux wheels for 7 Linux architectures via messense/maturin-action@v1 on ubuntu-latest, and lacks a riscv64 wheel on PyPI. Recommending develop (configuration_integration) scoped to .github/workflows/build.yml and .github/workflows/release.yml to add riscv64 wheel builds/tests and update retired v2 artifact actions."
+        }
+      ],
+      "requested_at": "2026-12-16T18:13:29.191436+00:00",
+      "tracking_issue": {
+        "description": "### Upstream repository\n\nhttps://github.com/kevinheavey/based58\n\n### Packages\n\nbased58\n\n### Upstream target branch\n\n_No response_\n\n### Additional notes\n\nLevel-0 riscv64 upstreaming candidate from the python-wheels dependency graph (snapshot 2026-11-30, riseproject-dev/python-wheels@1fabedb). All of its runtime, build and test dependencies are on pypi.org as pure-Python or riscv64 wheels (or as sdists RISE doesn't host). Upstream can build and test riscv64 wheels without pypi.riseproject.dev.\n\n- downstream recipe: https://github.com/riseproject-dev/python-wheels/blob/main/.github/workflows/build-based58.yml (cibuildwheel)\n- version analysed: 0.1.1 (no riscv64 wheel on pypi.org)\n- build requirements: `maturin<0.13,>=0.12`\n- runtime dependencies: none\n- test requirements used downstream: `pytest`\n- unblocks 1 other python-wheels ports that need it from pypi.riseproject.dev\n\n---\n_Generated by [Claude Code](https://claude.ai/code)_",
+        "description_digest": "03f40c88f58ae2097923cf8005628ac74d0dbe65ea98dd5fc461b4937680e736",
+        "id": 6703347102,
+        "number": 30,
+        "url": "https://github.com/riseproject-dev/porting-agent/issues/30"
+      }
+    },
+    "contribution_id": "kevinheavey--based58/30",
+    "dedupe_key": "kevinheavey--based58/30@g0.r3:development_repair",
+    "distributions": [
+      "based58"
+    ],
+    "expected_head": "ba548c647a473b221d0f0c23c32f846261909330",
+    "feedback_evidence_ids": [],
+    "fork": "riseproject-upstreaming/based58",
+    "fork_name": "based58",
+    "fork_repository_id": 1499413040,
+    "generation": 0,
+    "instructions": "Diagnose the failing fork CI identified by reason_ids on the expected head and propose a focused fix within scope. Review the committed series with the review loop of the worker prompt before you return it. Return the proposal and patch series as the artifact.",
+    "legacy_scope_extension": false,
+    "reason_ids": [
+      "ci-1499413040-49863826270-1",
+      "plan-kevinheavey--based58--30-r0"
+    ],
+    "ref": "riscv64-dev",
+    "review_scope_extension": false,
+    "revision": 3,
+    "task": "development_repair",
+    "tracking_issue": 30,
+    "upstream": "kevinheavey/based58",
+    "upstream_facing": false,
+    "upstream_repository_id": 460634782
+  },
+  "digests": {
+    "task_id": "13944a43b0f3ace2ced5cb75000b165463c7ac5d392f0c6823af0fdaa1569f04"
+  },
+  "evidence_id": "task-13944a43b0f3ace2ced5cb75000b1654",
+  "kind": "task",
+  "policy_version": "2026-11-18.1-proposed",
+  "schema_version": 1,
+  "summary": "Task file of the development_repair task kevinheavey--based58/30@g0.r3:development_repair"
+}
