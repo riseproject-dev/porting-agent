@@ -55,6 +55,7 @@ from pathlib import Path
 from typing import Any, Callable
 
 import collect
+import comment_links
 import isolation
 import lifecycle
 from branches import DEV_REF, UPSTREAM_REF
@@ -464,7 +465,10 @@ def build_package(record: dict, *, plan: dict, ci: dict, review: dict, commits: 
         "",
         submission_marker(record),
     ]
-    comment = _fit_files("\n".join(lines), files)
+    # Every issue and pull request is named in full (`owner/repo#N`): the
+    # comment is on the tracking issue, where a bare `#N` would name an
+    # issue of the control repository. A `#N` is in the upstream.
+    comment = _fit_files(comment_links.link_references("\n".join(lines), upstream), files)
     return {"title": title, "body": body, "link": link, "body_in_link": body_in_link,
             "comment": comment, "marker": submission_marker(record),
             "digest": hashlib.sha256(comment.encode()).hexdigest()}

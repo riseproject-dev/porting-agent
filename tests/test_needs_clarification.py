@@ -253,7 +253,7 @@ class TestTheEntry(unittest.TestCase):
         visible = status_ledger.render(dict(events(out)[0], sequence=7), final(out, rec),
                                        "https://example.invalid/run/1").split("<details>")[0]
         self.assertIn("`@someone`", visible)
-        self.assertIn("`#12`", visible)
+        self.assertIn("[`example/proj#12`](https://github.com/example/proj/issues/12)", visible)
         self.assertIn("`a/b#3`", visible)
         self.assertIn("x@y.z", visible)
         self.assertNotIn("`@y", visible)

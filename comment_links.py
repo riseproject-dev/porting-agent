@@ -122,22 +122,49 @@ def reference_url(ref: str, repo: str | None = None) -> str | None:
     return f"https://github.com/{m.group('login')}"
 
 
+def issue_link(repo: str, number: int, kind: str = "issues") -> str:
+    """Issue or pull request ``number`` of ``repo`` (``owner/repo``) as a full
+    link: the text names the repository as well as the number, so it reads
+    the same wherever it is posted. ``kind`` is ``issues`` or ``pull``."""
+    return f"[`{repo}#{int(number)}`](https://github.com/{repo}/{kind}/{int(number)})"
+
+
+# The text of a Markdown link that names an issue or pull request by its
+# number alone: `#N`, or `#N` in a code span.
+_SHORT_TEXT = re.compile(r"`?#\d+`?")
+_ISSUE_PAGE = re.compile(r"https://github\.com/([A-Za-z0-9][\w.-]*/[A-Za-z0-9_.-]+)/(?:pull|issues)/(\d+)")
+
+
 def _refs(repo: str | None):
     def swap(match: re.Match) -> str:
+        if match.group("link"):
+            # A link whose text is only `#N` takes the full name of its page.
+            text, target = match.group("link")[1:-1].split("](", 1)
+            page = _ISSUE_PAGE.fullmatch(target)
+            if page and _SHORT_TEXT.fullmatch(text):
+                return f"[`{page.group(1)}#{page.group(2)}`]({target})"
+            return match.group(0)
         ref = match.group("bare") or (match.group("code") if match.group("ticks") == "`" else None)
         url = reference_url(ref, repo) if ref else None
         if not url:
-            return match.group(0)
+            # A bare `#N` of no known repository goes in a code span, so that
+            # GitHub does not link it to the repository the text is posted in.
+            return f"`{ref}`" if match.group("bare") else match.group(0)
+        whole = _WHOLE_REF.match(ref)
+        if whole.group("local"):
+            ref = f"{repo}#{whole.group('local')}"
         return f"[`{ref}`]({url})"
     return lambda line: _SKIP_REF.sub(swap, line)
 
 
 def link_references(text: str, repo: str | None = None) -> str:
-    """``text`` with each GitHub reference outside a fenced block, an HTML
-    comment, and a Markdown link made a code span linked to its page, so a
-    reader can open it while the comment links, notifies and cross-references
-    nothing: a code span that holds exactly ``owner/repo#N``,
-    ``owner/repo@sha``, ``#N`` or ``@login``, and a bare ``owner/repo#N`` or
-    ``#N``. ``#N`` is in ``repo`` (``owner/repo``), and is left as it is
-    when no ``repo`` is given."""
+    """``text`` with each GitHub reference outside a fenced block and an HTML
+    comment made a code span linked to its page, so a reader can open it
+    while the comment links, notifies and cross-references nothing: a code
+    span that holds exactly ``owner/repo#N``, ``owner/repo@sha``, ``#N`` or
+    ``@login``, and a bare ``owner/repo#N`` or ``#N``. An issue or pull
+    request is always named in full, ``owner/repo#N``: ``#N`` is in ``repo``
+    (``owner/repo``), and a bare ``#N`` is put in a code span, linked to
+    nothing, when no ``repo`` is given. A Markdown link whose text is only
+    ``#N`` takes the full name of the issue or pull request it links."""
     return _outside_fences(text, _refs(repo))

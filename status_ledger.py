@@ -385,7 +385,7 @@ def _observed(event: dict, record: dict | None = None) -> str:
         fork = ((record or {}).get("fork") or {}).get("name")
         # The development PR is in the fork, so it is linked there: a bare
         # number would link a pull request of this repository.
-        parts.append(f"Development PR [`#{number}`](https://github.com/{fork}/pull/{number})."
+        parts.append(f"Development PR {comment_links.issue_link(fork, int(number), 'pull')}."
                      if fork and number.isdigit() else f"Development PR `#{number}`.")
     if failed_step(event) == lifecycle.DEVELOPMENT_PR_NOT_OPENED or (
             kind == "record_reminder"

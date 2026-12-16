@@ -1897,7 +1897,7 @@ flowchart TB
 
 Which states of the fork keep the build of the upstream branch from writing it.
 
-**Change.** `require_branch_intervention` applies when a pull request is open from the upstream branch, upstream or in the fork, when the development branch is missing on the fork, or when the record's development branch is not `riscv64-dev`: the upstream branch is not written, the reason is recorded (a pull request of the fork is named `owner/repo#N`, so the tracking issue entry links it to the fork rather than the upstream), and a human resolves it and resumes (`resume_handoff`).
+**Change.** `require_branch_intervention` applies when a pull request is open from the upstream branch, upstream or in the fork, when the development branch is missing on the fork, or when the record's development branch is not `riscv64-dev`: the upstream branch is not written, the reason is recorded, and a human resolves it and resumes (`resume_handoff`).
 
 ```mermaid
 flowchart TB

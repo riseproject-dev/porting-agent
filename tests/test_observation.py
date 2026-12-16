@@ -2183,7 +2183,7 @@ class TestBaseBranchUnavailable(unittest.TestCase):
                 text = self.render(event, final)
                 self.assertIn("The upstream renamed the base branch `master` to `main` while the "
                               "upstream pull request is open. The upstream pull request "
-                              "[`#5`](https://github.com/example/proj/issues/5) targets `main`, so the contribution now follows it.", text)
+                              "[`example/proj#5`](https://github.com/example/proj/issues/5) targets `main`, so the contribution now follows it.", text)
                 # The next tick reads the new name and continues.
                 again = self.tick(final, dict(self.SNAPSHOT))
                 self.assertEqual([e["kind"] for e in self.events(again)

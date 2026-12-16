@@ -18,6 +18,7 @@ import urllib.request
 import collect
 import provisioning
 from branches import DEV_REF, UPSTREAM_REF
+from comment_links import issue_link
 from common import CONTROL_REPO
 
 
@@ -44,8 +45,7 @@ def body(record: dict, head: str) -> str:
         "",
         "CI workspace for a bounded riscv64 contribution. This is not an upstream submission.",
         "",
-        f"- Tracking issue: [issue #{record['tracking_issue']['number']}]"
-        f"(https://github.com/{CONTROL_REPO}/issues/{record['tracking_issue']['number']})",
+        f"- Tracking issue: {issue_link(CONTROL_REPO, record['tracking_issue']['number'])}",
         f"- Verified plan: `{record['plan_evidence_id']}`",
         f"- Allowed paths: {len(paths)}",
         "",
@@ -165,7 +165,7 @@ def retire(api, repo: dict, record: dict, pulls: list[dict], new_number: int) ->
             comments = api.get(f"/repos/{fork}/issues/{number}/comments?per_page=100")
             if not any(marker in (c.get("body") or "") for c in comments if isinstance(c, dict)):
                 api.mutate("POST", f"/repos/{fork}/issues/{number}/comments", {"body": (
-                    f"Superseded by #{new_number}: development continues on `{DEV_REF}`, "
+                    f"Superseded by {issue_link(fork, new_number, 'pull')}: development continues on `{DEV_REF}`, "
                     f"into the fork's `{record['upstream']['base_ref']}`.\n\n{marker}")})
             api.mutate("PATCH", f"/repos/{fork}/pulls/{number}", {"state": "closed"})
             closed.append(number)
