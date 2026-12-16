@@ -1,6 +1,6 @@
 {
   "active_task": null,
-  "activity": "preparing",
+  "activity": "waiting_upstream_pr",
   "admission_class": "configuration_integration",
   "admission_override": null,
   "budget": {
@@ -61,8 +61,9 @@
     "revision": 4
   },
   "handoff_request": {
-    "command_id": "observation-ci-1498185252-49804961110-1",
-    "head": "f4b66681bb6f8740867eb33804681748cc691cf2",
+    "command_id": "package-comment-7781170020",
+    "comment_url": "https://github.com/riseproject-dev/porting-agent/issues/16#issuecomment-7781170020",
+    "head": "5b57d797ccd5643eda6ffb3203c9961f56afaaff",
     "revision": 4
   },
   "last_ci_evidence_id": "ci-1498185252-49804961110-1",
@@ -79,7 +80,13 @@
   "paused_by": null,
   "paused_reason": null,
   "pending_feedback_evidence_ids": [],
-  "pending_human_action": null,
+  "pending_human_action": {
+    "counter": null,
+    "escalated_at": null,
+    "kind": "open_upstream_pr",
+    "reminded_at": null,
+    "requested_at": "2026-12-16T18:20:35.348401+00:00"
+  },
   "phase": "handoff",
   "plan_evidence_id": "plan-sagemath--memory_allocator--16-r0",
   "prerequisite_ids": [],
@@ -116,7 +123,7 @@
     "number": 16,
     "url": "https://github.com/riseproject-dev/porting-agent/issues/16"
   },
-  "updated_at": "2026-12-16T18:17:24.994202+00:00",
+  "updated_at": "2026-12-16T18:20:35.348401+00:00",
   "upstream": {
     "base_ref": "main",
     "base_sha": "9d4cb6baf630ee2e937400eab75b25cd5c222d03",

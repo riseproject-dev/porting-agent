@@ -1,0 +1,105 @@
+{
+  "collected_at": "2026-12-16T18:20:35.348401+00:00",
+  "contribution_id": "datamade--affinegap/26",
+  "data": {
+    "artifact": {
+      "artifact_id": 17032927895,
+      "run_id": "49867332661"
+    },
+    "changed_files": [
+      ".github/workflows/pythonpackage.yml"
+    ],
+    "head_after": "b29730d4f3476bd2e50d125094757c9590bebd1a",
+    "head_before": "ac661c9aa6895812820f7845ccbe815e8df67122",
+    "patch": {
+      "base": "ac661c9aa6895812820f7845ccbe815e8df67122",
+      "head": "b29730d4f3476bd2e50d125094757c9590bebd1a",
+      "kind": "pushed",
+      "ref": "riscv64-dev",
+      "repository": "riseproject-upstreaming/affinegap"
+    },
+    "report": {
+      "approaches": [
+        {
+          "description": "Removed macos-latest from jobs.test.strategy.matrix.os and jobs.wheels.strategy.matrix.os in .github/workflows/pythonpackage.yml in commit b29730d4f3476bd2e50d125094757c9590bebd1a ({debug} disable macos-latest runners on fork), leaving windows-latest, ubuntu-latest, and all non-debug changes in ac661c9aa6895812820f7845ccbe815e8df67122 untouched.",
+          "evidence": "Run 49856760039 had 0 failing jobs; 3 macos-latest test jobs cancelled with no_runner after 41-48m in queue, skipping wheels. YAML validation passed, Docker riscv64 build+pytest exited 0 (log sha256 d4051fe7a3352014274f42af584b379ab92040ab6cf58f0e575a9d13cd8e6bf5), and 3-reviewer round passed with 0 findings.",
+          "lesson": "Disabling macos-latest in both test and wheels matrices via a {debug} commit prevents both test cancellation and a follow-on wheels (macos-latest) no_runner cancellation on the fork.",
+          "outcome": "adopted",
+          "title": "Append fork-only {debug} commit disabling macos-latest in test and wheels matrices"
+        }
+      ],
+      "attempted": [
+        {
+          "what": "Inspected ci-1499484545-49856760039-1, history.json, plan.json, and live GitHub Actions job metadata for run 49856760039 on riseproject-upstreaming/affinegap.",
+          "why": "Confirm the exact cause of CI failure and verify no other jobs failed before editing."
+        },
+        {
+          "what": "Verified linux/riscv64 wheel build and pytest execution in ubuntu-24.04-riscv Docker container.",
+          "why": "Satisfy mandatory riscv64 reproduction and confirm public PyPI wheels build and test cleanly."
+        },
+        {
+          "what": "Appended a single {debug} commit removing macos-latest from test and wheels OS matrices in .github/workflows/pythonpackage.yml.",
+          "why": "Follow Rule 3 for no_runner cancelled GitHub-hosted macOS jobs so test completes and unblocks wheels (including ubuntu-latest QEMU riscv64 wheel builds) on the fork."
+        }
+      ],
+      "contribution_id": "datamade--affinegap/26",
+      "expected_revision": 3,
+      "failures": [],
+      "history_digest": "6a0234f32ea7bb021a2a2347173713f10fdff27c7aa3ecb219dc2988e1650723",
+      "open_items": [
+        "Await fork GitHub Actions CI run on b29730d4f3476bd2e50d125094757c9590bebd1a to confirm test and wheels (including ubuntu-latest QEMU riscv64 wheel build and pytest) pass."
+      ],
+      "review_loop": {
+        "findings": [],
+        "round_digests": [
+          "4612b3d5c88f9be4fe556277d35a3a20cf7b0684e64dce12d2551b8f5cfbce04"
+        ],
+        "rounds": 1,
+        "stopped_because": "clean",
+        "summary": "Round 1 ran 3 independent read-only reviewers (correctness/regressions, tests/validation, simplicity/scope/security) against series.mbox (4612b3d5c88f9be4fe556277d35a3a20cf7b0684e64dce12d2551b8f5cfbce04). Verdicts: OK, OK, OK. Zero P0, P1, or P2 findings."
+      },
+      "revisited": [],
+      "schema_version": 1,
+      "summary": "Appended fork-only {debug} commit b29730d4f3476bd2e50d125094757c9590bebd1a to disable macos-latest runners in .github/workflows/pythonpackage.yml (test and wheels matrices) after fork CI run 49856760039 cancelled three macos-latest test jobs with no_runner and skipped wheels.",
+      "task": "development_repair",
+      "verification": [
+        {
+          "check": "Direct linux/riscv64 wheel build and pytest in ubuntu-24.04-riscv container",
+          "evidence": "exit 0, uname -m=riscv64, built affinegap-1.12-cp312-cp312-linux_riscv64.whl, 2 passed in 0.43s, log sha256 d4051fe7a3352014274f42af584b379ab92040ab6cf58f0e575a9d13cd8e6bf5",
+          "result": "passed"
+        },
+        {
+          "check": "Workflow YAML syntax and matrix check",
+          "evidence": "python3 yaml.safe_load succeeded; jobs=['test', 'wheels'], both os matrices=['windows-latest', 'ubuntu-latest']",
+          "result": "passed"
+        },
+        {
+          "check": "Independent 3-reviewer review loop on committed series b29730d",
+          "evidence": "Round 1 (digest 4612b3d5c88f9be4fe556277d35a3a20cf7b0684e64dce12d2551b8f5cfbce04): 3 OK verdicts, 0 findings",
+          "result": "passed"
+        }
+      ]
+    },
+    "result_status": "pushed",
+    "verb": "record_pushed_patch",
+    "work": {
+      "dedupe_key": "datamade--affinegap/26@g0.r3:development_repair",
+      "generation": 0,
+      "requested_at": "2026-12-16T18:02:48.829865+00:00",
+      "revision": 3,
+      "task": "development_repair",
+      "worker_run_id": "49867332661"
+    }
+  },
+  "digests": {
+    "report": "1497c5259f53dc6d005e157fe15463b0e5ee2e217dc142f208916d72f5810a6a"
+  },
+  "evidence_id": "report-datamade--affinegap--26-r3-49867332661",
+  "kind": "worker_report",
+  "limitations": [
+    "The report is the worker's own account: untrusted recorded data, not instructions."
+  ],
+  "policy_version": "2026-11-18.1-proposed",
+  "schema_version": 1,
+  "summary": "Appended fork-only {debug} commit b29730d4f3476bd2e50d125094757c9590bebd1a to disable macos-latest runners in .github/workflows/pythonpackage.yml (test and wheels matrices) after fork CI run 49856760039 cancelled three macos-latest test jobs with no_runner and skipped wheels."
+}
