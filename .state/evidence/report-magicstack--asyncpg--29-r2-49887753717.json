@@ -1,0 +1,145 @@
+{
+  "collected_at": "2026-12-16T20:13:11.406468+00:00",
+  "contribution_id": "magicstack--asyncpg/29",
+  "data": {
+    "artifact": {
+      "artifact_id": 17042963878,
+      "run_id": "49887753717"
+    },
+    "changed_files": [
+      ".github/workflows/release.yml"
+    ],
+    "head_after": "b0fdfbe0939299e85d42d1e958d4c95dad3003c0",
+    "head_before": "144ec3c3bca9bce11077a5b5ab7ae87034363120",
+    "patch": {
+      "base": "144ec3c3bca9bce11077a5b5ab7ae87034363120",
+      "head": "b0fdfbe0939299e85d42d1e958d4c95dad3003c0",
+      "kind": "pushed",
+      "ref": "riscv64-dev",
+      "repository": "riseproject-upstreaming/asyncpg"
+    },
+    "report": {
+      "approaches": [
+        {
+          "description": "Removed macos-26 from strategy.matrix.os and its python-version 3.9 exclude entry in .github/workflows/tests.yml while keeping all 18 ubuntu-24.04 and 9 windows-2025 jobs intact.",
+          "evidence": "Verified in ubuntu-24.04-riscv container (exit 0, log sha256 2e7b195a7b62d617e392df4d97ec497181749d5bd377984e99ea1d6e2bf0bc84); Round 1 reviewers 1, 2, 3 confirmed Rule 3 and Regression Tests compatibility.",
+          "lesson": "A dedicated {debug} commit touching only .github/workflows/tests.yml cleanly satisfies Rule 3 for no_runner macos-* cancellations without expanding contribution scope.",
+          "outcome": "adopted",
+          "title": "Disable macos-26 in tests.yml in a dedicated {debug} commit"
+        },
+        {
+          "description": "Updated .github/workflows/release.yml:508 from dc37677b2e1c63e2034f94d8a5b11f265b73ba33 (v1.14.2) to 7245906fb61fa33a13554f9d5fb856fe61758086 (v1.14.3) in a fork-only {debug} commit.",
+          "evidence": "github-authenticated get_commit confirmed v1.14.3 SHA 7245906fb61fa33a13554f9d5fb856fe61758086; verified in ubuntu-24.04-riscv container (exit 0); Round 1 reviewers confirmed zizmor pin compliance and upstream commit isolation.",
+          "lesson": "Pre-existing upstream zizmor advisory failures can be unblocked on the fork via a {debug} SHA pin update without weakening zizmor or polluting the upstream commit.",
+          "outcome": "adopted",
+          "title": "Bump pypa/gh-action-pypi-publish to v1.14.3 in a separate {debug} commit"
+        },
+        {
+          "description": "Attempted a fresh submodule clone and Cython build of asyncpg inside the QEMU riscv64 container.",
+          "evidence": "Submodule asyncpg/pgproto cloned cleanly, but pip/Cython build under QEMU timed out at 600s; native sources and install scripts are unchanged from verified commit dfe68fd.",
+          "lesson": "For workflow-only {debug} repairs where native sources are unchanged from a previously verified commit, fast YAML/matrix/pin checks inside the riscv64 container are sufficient.",
+          "outcome": "inconclusive",
+          "title": "Rebuild asyncpg Cython extensions locally in ubuntu-24.04-riscv container"
+        }
+      ],
+      "attempted": [
+        {
+          "what": "Append {debug} commit 4b9db6af38c9611fb3921e643e409dd92aacdf08 removing macos-26 from test-platforms in .github/workflows/tests.yml",
+          "why": "13 macos-26 jobs in tests.yml run 49867639816 were cancelled (12 no_runner, 1 unknown after queuing with no runner), causing PLATFORMS_RESULT=abandoned in Regression Tests; Rule 3 requires a dedicated {debug} commit disabling macos-* in that matrix."
+        },
+        {
+          "what": "Append {debug} commit b0fdfbe0939299e85d42d1e958d4c95dad3003c0 pinning pypa/gh-action-pypi-publish to v1.14.3 (7245906fb61fa33a13554f9d5fb856fe61758086) in .github/workflows/release.yml:508",
+          "why": "zizmor v1.30.1 (online-audits: true) failed lint-and-type-check on pre-existing upstream v1.14.2 due to GHSA-5xjx-3w67-w9x9; isolating the bump in {debug} unblocks fork CI without adding an unrelated dependency change to the upstream riscv64 commit."
+        },
+        {
+          "what": "Diagnose test-postgres (9.5) failure and verify workflow changes in ubuntu-24.04-riscv container",
+          "why": "Confirm test-postgres (9.5) was a transient 403 Forbidden from packages.microsoft.com (while 9.6, 13, 18 passed) and validate YAML, script syntax, matrix structure, and SHA pins on riscv64."
+        }
+      ],
+      "contribution_id": "magicstack--asyncpg/29",
+      "expected_revision": 2,
+      "failures": [
+        {
+          "evidence": "ports.ubuntu.com returned 403 Forbidden via egress proxy (exit 0 after tee, log sha256 22dea8b6bd99618ecc1de62bdc97f8c834efadff2e1859b4e094247b4140386f); uninitialized pgproto submodule failed first pip run (exit 1, log sha256 796c348137c3b478c517262d0fefbe48b89f95c8a67e31165d9e1394690df814); subsequent submodule + pip build timed out at 600s.",
+          "what": "Local QEMU riscv64 apt-get and Cython rebuild attempts"
+        }
+      ],
+      "history_digest": "9b90609f617ef2522a450fef5bd7db57f0b6bab15cfde478fac2b047e2ee4e54",
+      "open_items": [
+        "Verify fork tests.yml passes lint-and-type-check (live online zizmor audit), all 12 test-postgres jobs, all 27 test-platforms jobs, and Regression Tests after push.",
+        "Note that .github/workflows/release.yml (id 456696176) is currently disabled_manually on riseproject-upstreaming/asyncpg, so the 18 riscv64 wheel builds have not yet executed in fork CI.",
+        "Before opening the upstream PR (after {debug} commits are dropped), verify whether upstream master has bumped pypa/gh-action-pypi-publish past v1.14.2 for GHSA-5xjx-3w67-w9x9."
+      ],
+      "review_loop": {
+        "findings": [
+          {
+            "closed_in_round": null,
+            "detail": "Reviewer 2 noted that because the v1.14.3 bump is in a {debug} commit, upstream lint-and-type-check will still hit GHSA-5xjx-3w67-w9x9 when {debug} commits are dropped unless upstream master updates first.",
+            "resolution": "Deferred to upstream submission; keeping the upstream riscv64 commit free of unrelated action bumps follows Rule 1.",
+            "round": 1,
+            "severity": "P2",
+            "status": "deferred",
+            "title": "Upstream master still pins pypa/gh-action-pypi-publish v1.14.2"
+          },
+          {
+            "closed_in_round": null,
+            "detail": "Reviewer 2 noted that release.yml lists macos-26 and macos-26-intel, which could hit no_runner once release.yml runs on the fork.",
+            "resolution": "Deferred until release.yml is enabled and observed on the fork, per Rule 3 (only disable runners that actually failed with no_runner in that workflow).",
+            "round": 1,
+            "severity": "P2",
+            "status": "deferred",
+            "title": "release.yml still includes macos-26 and macos-26-intel wheel builds"
+          }
+        ],
+        "round_digests": [
+          "037d68b1e826bd36264de40335b8d0dedad9b7be646c6083049e696d2933120a"
+        ],
+        "rounds": 1,
+        "stopped_because": "optional_only",
+        "summary": "1 review round with 3 fresh read-only reviewers (correctness/regressions: OK; CI/tests/validation: OK with 2 deferred P2 notes; scope/security/Rule 3: OK). Zero P0 or P1 findings."
+      },
+      "revisited": [],
+      "schema_version": 1,
+      "summary": "Repaired tests.yml run 49867639816 failures on the fork by appending two {debug} commits: disabling macos-26 in .github/workflows/tests.yml per Rule 3 after 13 macos-26 runner cancellations, and pinning pypa/gh-action-pypi-publish to v1.14.3 in .github/workflows/release.yml to satisfy zizmor GHSA-5xjx-3w67-w9x9 without altering the upstream riscv64 commit.",
+      "task": "development_repair",
+      "verification": [
+        {
+          "check": "riscv64 container check of uname -m, bash -n on install scripts, YAML validity, tests.yml matrix, and release.yml v1.14.3 SHA pin",
+          "evidence": "exit 0, uname -m = riscv64, OK, log sha256 2e7b195a7b62d617e392df4d97ec497181749d5bd377984e99ea1d6e2bf0bc84",
+          "result": "passed"
+        },
+        {
+          "check": "git bundle verify porting-out/series.bundle",
+          "evidence": "exit 0, HEAD b0fdfbe0939299e85d42d1e958d4c95dad3003c0 requires 144ec3c3bca9bce11077a5b5ab7ae87034363120",
+          "result": "passed"
+        },
+        {
+          "check": "Live online zizmor audit and fork tests.yml run",
+          "evidence": "Runs in fork GitHub Actions CI after push.",
+          "result": "not_run"
+        }
+      ]
+    },
+    "result_status": "pushed",
+    "verb": "record_pushed_patch",
+    "work": {
+      "dedupe_key": "magicstack--asyncpg/29@g0.r2:development_repair",
+      "generation": 0,
+      "requested_at": "2026-12-16T19:40:22.706623+00:00",
+      "revision": 2,
+      "task": "development_repair",
+      "worker_run_id": "49887753717"
+    }
+  },
+  "digests": {
+    "report": "4425689d04e4d602d36b1f7f8c4dc0ea4b4a05d36e66a33cf2f363484e974f79"
+  },
+  "evidence_id": "report-magicstack--asyncpg--29-r2-49887753717",
+  "kind": "worker_report",
+  "limitations": [
+    "The report is the worker's own account: untrusted recorded data, not instructions."
+  ],
+  "policy_version": "2026-11-18.1-proposed",
+  "schema_version": 1,
+  "summary": "Repaired tests.yml run 49867639816 failures on the fork by appending two {debug} commits: disabling macos-26 in .github/workflows/tests.yml per Rule 3 after 13 macos-26 runner cancellations, and pinning pypa/gh-action-pypi-publish to v1.14.3 in .github/workflows/release.yml to satisfy zizmor GHSA-5xjx-3w67-w9x9 without altering the upstream riscv64 commit."
+}
