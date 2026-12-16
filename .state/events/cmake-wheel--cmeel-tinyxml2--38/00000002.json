@@ -1,0 +1,32 @@
+{
+  "at": "2026-12-16T22:34:45.980637+00:00",
+  "cause": {
+    "id": "provision-r0-1",
+    "type": "tick"
+  },
+  "contribution_id": "cmake-wheel--cmeel-tinyxml2/38",
+  "details": {
+    "fork": "riseproject-upstreaming/cmeel-tinyxml2",
+    "from_state": "queued.provisioning",
+    "head": "706664c562d85062ea933b92e7142c02682b9347",
+    "reused": false,
+    "to_state": "planning.idle",
+    "verb": "provision_fork"
+  },
+  "from": {
+    "activity": "provisioning",
+    "phase": "queued"
+  },
+  "kind": "provision_fork",
+  "revision_bumped": false,
+  "run": {
+    "attempt": 1,
+    "id": 49921995020
+  },
+  "schema_version": 1,
+  "sequence": 2,
+  "to": {
+    "activity": "idle",
+    "phase": "planning"
+  }
+}

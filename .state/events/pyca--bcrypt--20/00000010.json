@@ -1,0 +1,30 @@
+{
+  "at": "2026-12-16T22:34:45.980637+00:00",
+  "cause": {
+    "id": "development-pr-1-1aaff1ce09a8c5721c313a6653a67bdc413b2403",
+    "type": "tick"
+  },
+  "contribution_id": "pyca--bcrypt/20",
+  "details": {
+    "adopted": false,
+    "disabled_workflows": [
+      ".github/workflows/lock.yml",
+      ".github/workflows/pypi-publish.yml"
+    ],
+    "from_state": "development.agent_running",
+    "head": "1aaff1ce09a8c5721c313a6653a67bdc413b2403",
+    "pr_number": 1,
+    "to_state": "development.agent_running",
+    "verb": "open_development_pr"
+  },
+  "from": {},
+  "kind": "open_development_pr",
+  "revision_bumped": false,
+  "run": {
+    "attempt": 1,
+    "id": 49921995020
+  },
+  "schema_version": 1,
+  "sequence": 10,
+  "to": {}
+}

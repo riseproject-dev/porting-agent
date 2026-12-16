@@ -1,0 +1,848 @@
+{
+  "collected_at": "2026-12-16T22:34:45.980637+00:00",
+  "contribution_id": "aws--aws-lambda-python-runtime-interface-client/82",
+  "data": {
+    "ci": {
+      "workflows": [
+        {
+          "actions": [
+            {
+              "name": "actions/checkout",
+              "version": "v4"
+            }
+          ],
+          "origin": "hand_written",
+          "path": ".github/workflows/test-on-push-and-pr.yml",
+          "runners": [
+            {
+              "custom": false,
+              "label": "ubuntu-latest"
+            }
+          ],
+          "toolchain_setup": [
+            "system python3 (ubuntu-latest)",
+            "Docker images (alpine, debian, amazonlinux2, amazonlinux2023, ubuntu)"
+          ]
+        },
+        {
+          "actions": [
+            {
+              "name": "actions/checkout",
+              "version": "v4"
+            }
+          ],
+          "origin": "hand_written",
+          "path": ".github/workflows/release-on-version-change.yml",
+          "runners": [
+            {
+              "custom": false,
+              "label": "ubuntu-latest"
+            }
+          ],
+          "toolchain_setup": [
+            "gh CLI (ubuntu-latest)"
+          ]
+        },
+        {
+          "actions": [
+            {
+              "name": "actions/checkout",
+              "version": "v5"
+            },
+            {
+              "name": "aws/containerized-test-runner-for-aws-lambda",
+              "sha": "0863dd17b5fc19585250a2405c0f939a77b4f397",
+              "version": "main"
+            }
+          ],
+          "origin": "hand_written",
+          "path": ".github/workflows/dockerized-test.yml",
+          "runners": [
+            {
+              "custom": false,
+              "label": "ubuntu-latest"
+            }
+          ],
+          "toolchain_setup": [
+            "Docker (public.ecr.aws/lambda/python:3.14)"
+          ]
+        },
+        {
+          "actions": [
+            {
+              "name": "actions/checkout",
+              "sha": "3d3c42e5aac5ba805825da76410c181273ba90b1",
+              "version": "v7.0.1"
+            },
+            {
+              "name": "aws-actions/configure-aws-credentials",
+              "sha": "e6de054238d6b7531b4efff3b6587d9aade6a06c",
+              "version": "v6.2.3"
+            }
+          ],
+          "origin": "hand_written",
+          "path": ".github/workflows/replicate-source.yml",
+          "runners": [
+            {
+              "custom": false,
+              "label": "ubuntu-24.04"
+            }
+          ],
+          "toolchain_setup": [
+            "aws CLI (ubuntu-24.04)"
+          ]
+        }
+      ]
+    },
+    "contribution_guidelines": {
+      "commit_conventions": {
+        "examples": [
+          "fix: correct Amazon Linux build stages for the prebuilt dependency",
+          "ci: replace EOL Debian bullseye with trixie in integration matrix (#222)",
+          "fix: disable ngtcp2/nghttp3 in curl build to fix amazonlinux2023 CI",
+          "fix: support building on Alpine Linux 3.17+ (musl) without libexecinfo-dev (#204)",
+          "chore: Remove python3.15 from preview runtime envs"
+        ],
+        "observations": "Recent 2026 commits strongly favor Conventional Commits prefixes (`fix:`, `feat:`, `chore:`, `ci:`) with imperative mood and no trailing period (only 5/100 had a trailing period, mostly older commits). Both squash-merge (`(#NNN)` suffix) and merge commits are used by maintainers. `Signed-off-by:` trailers are not used (0/100). Bodies are optional (32/100) and used mainly for multi-line technical context.",
+        "rules": {
+          "body_line_max_length": null,
+          "body_required": false,
+          "max_commits": null,
+          "signed_off_by_required": false,
+          "title_capitalization": "any",
+          "title_max_length": 72,
+          "title_prefix_required": false,
+          "title_prefixes": [
+            "fix:",
+            "feat:",
+            "chore:",
+            "ci:",
+            "test:"
+          ],
+          "title_trailing_period": "forbidden"
+        },
+        "sample": {
+          "commits": 100,
+          "range": "0da3a57d1929..b4de04421e10"
+        },
+        "sources": [
+          {
+            "finding": "Measured the last 100 non-merge commits (`0da3a57d1929..b4de04421e10`): median title length 35, p90 72, max 95; 0/100 use `Signed-off-by:`; recent 2026 commits predominantly use Conventional Commits prefixes (`fix:`, `feat:`, `chore:`, `ci:`).",
+            "url": "https://github.com/aws/aws-lambda-python-runtime-interface-client/commits/54ad8309dfca4f9d7994d08fdc56350d5983606f"
+          }
+        ],
+        "title_lengths": {
+          "max": 95,
+          "median": 35,
+          "p90": 72
+        }
+      },
+      "contributing": {
+        "documents": [
+          {
+            "path": "CONTRIBUTING.md",
+            "summary": "Standard AWS contribution guide instructing contributors to work against the latest default branch, open an issue before significant work, keep changes focused without unrelated reformatting, pass local tests, fill out the PR template, and confirm Apache-2.0 licensing (with CLA possible for larger changes).",
+            "url": "https://github.com/aws/aws-lambda-python-runtime-interface-client/blob/54ad8309dfca4f9d7994d08fdc56350d5983606f/CONTRIBUTING.md"
+          },
+          {
+            "path": "README.md",
+            "summary": "Documents `make init`, `make build`, `make test`, `make test-integ`, and build dependencies for source installation.",
+            "url": "https://github.com/aws/aws-lambda-python-runtime-interface-client/blob/54ad8309dfca4f9d7994d08fdc56350d5983606f/README.md"
+          }
+        ],
+        "instructions": [
+          "Open an issue to discuss any significant work before submitting a pull request.",
+          "Keep changes focused on the specific contribution and avoid unrelated reformatting.",
+          "Run `make pr` locally (`black --check`, `bandit -r awslambdaric`, and `pytest` with >=90% coverage) and `make test-runtime-client` when touching native/preinstall code.",
+          "Fill out `.github/PULL_REQUEST_TEMPLATE.md` including `_Target (OCI, Managed Runtime, both):_` and the Apache-2.0 confirmation.",
+          "Sign an AWS CLA if requested for larger changes."
+        ],
+        "searched": [
+          "CONTRIBUTING.md",
+          "CONTRIBUTING.rst",
+          ".github/CONTRIBUTING.md",
+          "docs/contributing*",
+          "DEVELOPMENT.md",
+          "README.md"
+        ],
+        "sources": [
+          {
+            "finding": "Outlines PR workflow, issue-first discussion for significant work, local testing, Amazon Open Source Code of Conduct, Apache-2.0 licensing, and potential CLA for larger changes.",
+            "url": "https://github.com/aws/aws-lambda-python-runtime-interface-client/blob/54ad8309dfca4f9d7994d08fdc56350d5983606f/CONTRIBUTING.md"
+          },
+          {
+            "finding": "Defines `make pr` (`init`, `check-format` with `black`, `check-security` with `bandit`, `test` with `pytest --cov-fail-under 90`) and `make test-runtime-client`.",
+            "url": "https://github.com/aws/aws-lambda-python-runtime-interface-client/blob/54ad8309dfca4f9d7994d08fdc56350d5983606f/Makefile"
+          },
+          {
+            "finding": "Documents development build and test commands (`make init`, `make build`, `make test`, `make test-integ`) and source build dependencies.",
+            "url": "https://github.com/aws/aws-lambda-python-runtime-interface-client/blob/54ad8309dfca4f9d7994d08fdc56350d5983606f/README.md"
+          }
+        ],
+        "status": "found"
+      },
+      "pull_request_template": {
+        "searched": [
+          "PULL_REQUEST_TEMPLATE.md",
+          "pull_request_template.md",
+          ".github/PULL_REQUEST_TEMPLATE.md",
+          ".github/pull_request_template.md",
+          ".github/PULL_REQUEST_TEMPLATE/",
+          "docs/PULL_REQUEST_TEMPLATE.md",
+          "docs/pull_request_template.md"
+        ],
+        "sources": [
+          {
+            "finding": "Found `.github/PULL_REQUEST_TEMPLATE.md` with issue reference, description, target environment (`OCI, Managed Runtime, both`), and Apache-2.0 license confirmation.",
+            "url": "https://github.com/aws/aws-lambda-python-runtime-interface-client/blob/54ad8309dfca4f9d7994d08fdc56350d5983606f/.github/PULL_REQUEST_TEMPLATE.md"
+          }
+        ],
+        "status": "found",
+        "templates": [
+          {
+            "checklist_items": [
+              "By submitting this pull request, I confirm that my contribution is made under the terms of the Apache 2.0 license."
+            ],
+            "content": "_Issue #, if available:_\n\n_Description of changes:_\n\n_Target (OCI, Managed Runtime, both):_\n\nBy submitting this pull request, I confirm that my contribution is made under the terms of the Apache 2.0 license.\n",
+            "path": ".github/PULL_REQUEST_TEMPLATE.md",
+            "required_sections": [
+              "_Issue #, if available:_",
+              "_Description of changes:_",
+              "_Target (OCI, Managed Runtime, both):_"
+            ],
+            "url": "https://github.com/aws/aws-lambda-python-runtime-interface-client/blob/54ad8309dfca4f9d7994d08fdc56350d5983606f/.github/PULL_REQUEST_TEMPLATE.md"
+          }
+        ]
+      },
+      "reviewers": {
+        "expectations": [
+          "Use POSIX-portable shell commands (`sed`/`awk` rather than GNU-only flags) in scripts and workflow steps.",
+          "Obtain two AWS maintainer approvals and keep PRs focused with a completed `.github/PULL_REQUEST_TEMPLATE.md`.",
+          "Avoid reintroducing unnecessary build prerequisites (`cmake` was deliberately removed in PR `#235`) without prior maintainer agreement via an issue."
+        ],
+        "paths": [
+          {
+            "codeowners": [],
+            "path": "scripts/preinstall.sh",
+            "reviewers": [
+              {
+                "expectations": "Expects POSIX-portable shell scripting, clean verification of prebuilt dependencies, and passing `test-runtime-client` and Docker integration tests.",
+                "login": "benrkia",
+                "review_urls": [
+                  "https://github.com/aws/aws-lambda-python-runtime-interface-client/pull/235#pullrequestreview-5618825527",
+                  "https://github.com/aws/aws-lambda-python-runtime-interface-client/pull/204#pullrequestreview-4563216023"
+                ],
+                "role": "AWS maintainer"
+              },
+              {
+                "expectations": "Expects concise, well-explained fixes verified against CI integration and runtime-client test jobs.",
+                "login": "darklight3it",
+                "review_urls": [
+                  "https://github.com/aws/aws-lambda-python-runtime-interface-client/pull/235#pullrequestreview-6330041835",
+                  "https://github.com/aws/aws-lambda-python-runtime-interface-client/pull/206#pullrequestreview-4517527414"
+                ],
+                "role": "AWS maintainer"
+              }
+            ]
+          },
+          {
+            "codeowners": [],
+            "path": ".github/workflows/test-on-push-and-pr.yml",
+            "reviewers": [
+              {
+                "expectations": "Expects clean workflow matrices matching supported AWS Lambda OS/Python versions and green CI checks.",
+                "login": "vip-amzn",
+                "review_urls": [
+                  "https://github.com/aws/aws-lambda-python-runtime-interface-client/pull/222#pullrequestreview-5179513096",
+                  "https://github.com/aws/aws-lambda-python-runtime-interface-client/pull/210#pullrequestreview-4579744154"
+                ],
+                "role": "AWS maintainer"
+              }
+            ]
+          }
+        ],
+        "searched": [
+          "CODEOWNERS",
+          ".github/CODEOWNERS",
+          "docs/CODEOWNERS",
+          "PRs #235, #236, #233, #224, #222, #210, #206, #204, #59"
+        ],
+        "sources": [
+          {
+            "finding": "No `CODEOWNERS` file exists in root, `.github/`, or `docs/`. `@benrkia` and `@darklight3it` reviewed and merged changes to `scripts/preinstall.sh`, `.github/workflows/test-on-push-and-pr.yml`, and `README.md`.",
+            "url": "https://github.com/aws/aws-lambda-python-runtime-interface-client/pull/235"
+          },
+          {
+            "finding": "`@benrkia`, `@vip-amzn`, and `@darklight3it` reviewed `.github/workflows/release-on-version-change.yml`, requesting POSIX shell portability and minimal steps.",
+            "url": "https://github.com/aws/aws-lambda-python-runtime-interface-client/pull/210"
+          }
+        ],
+        "status": "found"
+      },
+      "series_requirements": []
+    },
+    "contribution_id": "aws--aws-lambda-python-runtime-interface-client/82",
+    "dependency_graph": {
+      "assessment": "`awslambdaric` `4.2.3` has 2 direct Python runtime dependencies (`simplejson`, `snapshot-restore-py`), 0 transitive Python runtime dependencies, and 1 reverse dependent (`safe-init` `2.2.0`).\n\n- **Graph vs checkout comparison:** `requirements/base.txt` (`simplejson>=3.20.1`, `snapshot-restore-py>=1.0.0`) matches the project graph exactly. Neither dependency has transitive Python dependencies (`requires_dist: None` on PyPI).\n- **Unmodeled native/build dependencies:** The PyPI package graph does not model native C/C++ build dependencies declared in `scripts/preinstall.sh` and `setup.py`: vendored `curl-7.83.1` and prebuilt GPG-signed `libaws-lambda-runtime.a` from `awslabs/aws-lambda-cpp` `v1.0.1` (which is the active `riscv64` build blocker). It also omits `requirements/dev.txt` (`setuptools>=60.0`, `wheel>=0.37.0`, `coverage`, `flake8`, `tox`, `pytest-cov`, `pylint`, `black`, `bandit`, `pytest`, `mock`, `parameterized`).\n- **riscv64 Python wheel availability:** Both runtime dependencies install cleanly on `riscv64` from public PyPI (`simplejson` `4.3.0` ships 18 `riscv64` wheels plus `py3-none-any`; `snapshot-restore-py` `1.0.0` is `py3-none-any`). All `requirements/dev.txt` packages install from public PyPI as pure-Python or `riscv64` wheels except `bandit`'s transitive dependency `PyYAML` (sdist on PyPI `6.0.5`, 34 `riscv64` wheels on `https://pypi.riseproject.dev/simple/pyyaml/`).",
+      "canonical_project": "https://packagegraph.github.io/d/pkg/pypi/index/any/awslambdaric",
+      "query": {
+        "query": "PREFIX core: <https://purl.org/packagegraph/ontology/core#>\nPREFIX pypi: <https://purl.org/packagegraph/ontology/pypi#>\nSELECT DISTINCT ?rel ?pkg ?dep ?depName ?constraint ?kind WHERE {\n  {\n    BIND(\"direct_dep\" AS ?rel)\n    BIND(<https://packagegraph.github.io/d/pkg/pypi/index/any/awslambdaric/4.2.3> AS ?pkg)\n    ?pkg core:hasDependency ?dnode .\n    ?dnode ?dp ?do .\n    OPTIONAL { ?dnode core:dependsOn ?dep . }\n    OPTIONAL { ?dnode core:dependencyTarget ?dep . }\n    OPTIONAL { ?dnode core:targetPackage ?dep . }\n    OPTIONAL { ?dnode core:versionConstraint ?constraint . }\n    OPTIONAL { ?dnode core:dependencyKind ?kind . }\n    BIND(CONCAT(STR(?dp), \" = \", STR(?do)) AS ?depName)\n  } UNION {\n    BIND(\"transitive_dep\" AS ?rel)\n    <https://packagegraph.github.io/d/pkg/pypi/index/any/awslambdaric/4.2.3> core:directlyDependsOn ?mid .\n    ?midPkg core:isVersionOf ?mid ;\n            core:directlyDependsOn ?dep .\n    BIND(?mid AS ?pkg)\n    OPTIONAL { ?dep core:identityName ?depName . }\n  } UNION {\n    BIND(\"reverse_dep\" AS ?rel)\n    <https://packagegraph.github.io/d/pkg/pypi/index/any/awslambdaric> core:isDirectDependencyOf ?pkg .\n    BIND(<https://packagegraph.github.io/d/pkg/pypi/index/any/awslambdaric> AS ?dep)\n    OPTIONAL { ?pkg core:packageName ?depName . }\n  }\n} LIMIT 200"
+      },
+      "result": {
+        "head": {
+          "vars": [
+            "rel",
+            "pkg",
+            "dep",
+            "depName",
+            "constraint",
+            "kind"
+          ]
+        },
+        "results": {
+          "bindings": [
+            {
+              "dep": {
+                "type": "uri",
+                "value": "https://packagegraph.github.io/d/pkg/pypi/index/any/simplejson"
+              },
+              "depName": {
+                "type": "literal",
+                "value": "https://purl.org/packagegraph/ontology/core#dependencyTarget = https://packagegraph.github.io/d/pkg/pypi/index/any/simplejson"
+              },
+              "pkg": {
+                "type": "uri",
+                "value": "https://packagegraph.github.io/d/pkg/pypi/index/any/awslambdaric/4.2.3"
+              },
+              "rel": {
+                "type": "literal",
+                "value": "direct_dep"
+              }
+            },
+            {
+              "dep": {
+                "type": "uri",
+                "value": "https://packagegraph.github.io/d/pkg/pypi/index/any/snapshot-restore-py"
+              },
+              "depName": {
+                "type": "literal",
+                "value": "https://purl.org/packagegraph/ontology/core#dependencyTarget = https://packagegraph.github.io/d/pkg/pypi/index/any/snapshot-restore-py"
+              },
+              "pkg": {
+                "type": "uri",
+                "value": "https://packagegraph.github.io/d/pkg/pypi/index/any/awslambdaric/4.2.3"
+              },
+              "rel": {
+                "type": "literal",
+                "value": "direct_dep"
+              }
+            },
+            {
+              "dep": {
+                "type": "uri",
+                "value": "https://packagegraph.github.io/d/pkg/pypi/index/any/awslambdaric"
+              },
+              "depName": {
+                "type": "literal",
+                "value": "safe-init"
+              },
+              "pkg": {
+                "type": "uri",
+                "value": "https://packagegraph.github.io/d/pkg/pypi/index/any/safe-init/2.2.0"
+              },
+              "rel": {
+                "type": "literal",
+                "value": "reverse_dep"
+              }
+            }
+          ]
+        }
+      },
+      "success": true,
+      "tool": "project_graph_query"
+    },
+    "ecosystem_report": {
+      "status": "absent"
+    },
+    "expected_revision": 0,
+    "highlights": [
+      "`awslambdaric` is the AWS Lambda Python Runtime Interface Client with a C++ extension linking `libcurl` and `aws-lambda-cpp`.",
+      "PyPI `4.2.3` ships `manylinux2014` and `musllinux_1_2` wheels for `x86_64` and `aarch64` only, built by an internal AWS release pipeline.",
+      "PR `#235` removed vendored `aws-lambda-cpp` source builds and now downloads GPG-signed `x86_64`/`aarch64`-only `.a` archives from `awslabs/aws-lambda-cpp`.",
+      "Decision: `park` because no PR to this repo can publish PyPI wheels and `scripts/preinstall.sh` is blocked on missing `riscv64` `aws-lambda-cpp` artifacts.",
+      "Next: confirm upstream interest in `riscv64` `aws-lambda-cpp` artifacts and PyPI wheels, or restart with scope for a source-build fallback."
+    ],
+    "history": [],
+    "maintainers": [
+      {
+        "name": "maxday (`@maxday`)",
+        "role": "Active AWS maintainer; authored PR `#235` (prebuilt `aws-lambda-cpp`), `#206`, `#228`, `#229`, and `awslabs/aws-lambda-cpp#222` (release workflow).",
+        "sources": [
+          "https://github.com/aws/aws-lambda-python-runtime-interface-client/pull/235",
+          "https://github.com/awslabs/aws-lambda-cpp/pull/222"
+        ]
+      },
+      {
+        "name": "benrkia (`@benrkia`)",
+        "role": "Active AWS maintainer and reviewer; merged PR `#235` and reviewed `#204`, `#210`, `#233`, and `#236`.",
+        "sources": [
+          "https://github.com/aws/aws-lambda-python-runtime-interface-client/pull/235#pullrequestreview-5618825527",
+          "https://github.com/aws/aws-lambda-python-runtime-interface-client/pull/210#discussion_r3476079327"
+        ]
+      },
+      {
+        "name": "darklight3it (`@darklight3it`)",
+        "role": "Active AWS maintainer and reviewer; approved PRs `#235`, `#233`, `#206`, and `#204`.",
+        "sources": [
+          "https://github.com/aws/aws-lambda-python-runtime-interface-client/pull/235#pullrequestreview-6330041835",
+          "https://github.com/aws/aws-lambda-python-runtime-interface-client/pull/206#pullrequestreview-4517527414"
+        ]
+      },
+      {
+        "name": "Stefan9283 (`@Stefan9283`)",
+        "role": "AWS maintainer and PyPI wheel release contact; assignee on `#91` who announced `musllinux` PyPI wheel releases and reviewed `#236`.",
+        "sources": [
+          "https://github.com/aws/aws-lambda-python-runtime-interface-client/issues/91#issuecomment-5253677343",
+          "https://github.com/aws/aws-lambda-python-runtime-interface-client/pull/236#pullrequestreview-5669226770"
+        ]
+      },
+      {
+        "name": "M-Elsaeed (`@M-Elsaeed`)",
+        "role": "AWS contributor and reviewer; authored PR `#204` and `#210` (GitHub Release automation) and reviewed `#222`.",
+        "sources": [
+          "https://github.com/aws/aws-lambda-python-runtime-interface-client/pull/210",
+          "https://github.com/aws/aws-lambda-python-runtime-interface-client/pull/222#pullrequestreview-5180052025"
+        ]
+      }
+    ],
+    "project": {
+      "build_and_test": "Local and CI builds are driven by `Makefile`, `setup.py`, and `scripts/preinstall.sh`.\n\n- Unit tests and linters (`test-on-push-and-pr.yml` job `build`): `make pr` (runs `make init`, `black --check`, `bandit -r awslambdaric`, and `pytest --cov awslambdaric --cov-fail-under 90 --ignore tests/test_runtime_client_headers.py tests`).\n- Native extension build and header tests (`test-on-push-and-pr.yml` job `test-runtime-client`): installs `g++ make curl gnupg libcurl4-openssl-dev`, runs `make init`, then `make test-runtime-client` (`python3 setup.py build_ext --inplace` followed by `pytest -v tests/test_runtime_client_headers.py`).\n- Integration tests (`test-on-push-and-pr.yml` job `integration-test`): builds Docker images across Alpine, Debian, Amazon Linux, and Ubuntu matrices for Python 3.10-3.14 and invokes handlers via prebuilt `aws-lambda-rie` binaries (`x86_64` and `aarch64` only).\n- Dockerized test suite (`dockerized-test.yml`): builds `Dockerfile.test` on `public.ecr.aws/lambda/python:3.14` and runs `aws/containerized-test-runner-for-aws-lambda`.",
+      "build_systems": [
+        "setuptools",
+        "make",
+        "autoconf (vendored libcurl)"
+      ],
+      "languages": [
+        "Python",
+        "C++",
+        "Shell"
+      ],
+      "release_channels": [
+        {
+          "evidence": "Latest release `4.2.3` (2026-10-27) publishes 35 files: 34 Linux wheels (`manylinux2014`/`manylinux_2_17` and `musllinux_1_2` for `x86_64` and `aarch64` across `cp310`-`cp315t` plus `pp311` manylinux) and 1 sdist (`awslambdaric-4.2.3.tar.gz`). Zero `riscv64` wheels exist on public PyPI. RISE hosts downstream `riscv64` manylinux wheels up to `4.2.0` at `https://pypi.riseproject.dev/simple/awslambdaric/`.",
+          "kind": "pypi",
+          "name": "awslambdaric",
+          "riscv64": "absent",
+          "url": "https://pypi.org/project/awslambdaric/"
+        },
+        {
+          "evidence": "`.github/workflows/release-on-version-change.yml` creates source-only GitHub Releases (latest `4.2.3` on 2026-10-27) with auto-generated source archives and changelog notes; no binary wheels are attached.",
+          "kind": "github_release",
+          "name": "aws/aws-lambda-python-runtime-interface-client releases",
+          "riscv64": "not_applicable",
+          "url": "https://github.com/aws/aws-lambda-python-runtime-interface-client/releases"
+        }
+      ],
+      "riscv64_toolchain": "Python 3.10-3.15, GCC/G++, GNU Make, and autotools are natively available on `linux/riscv64` (`ubuntu-24.04-riscv`), and `awslambdaric/runtime_client.cpp` is standard C++11 with no architecture-specific assembly or intrinsics.\n\n- Vendored `curl-7.83.1` configures cleanly for `riscv64-unknown-linux-gnu` (verified in the `ubuntu-24.04-riscv` reproduction container).\n- `awslabs/aws-lambda-cpp` `v1.0.1` already includes `#elif defined(__riscv)` in `src/backward.h` (line 4287), so its source is compatible with `riscv64`.\n- However, `scripts/preinstall.sh` on `main` (`54ad8309dfca4f9d7994d08fdc56350d5983606f`) rejects `riscv64` in its `uname -m` switch and requires a GPG-signed prebuilt `libaws-lambda-runtime-<arch>.a` from `awslabs/aws-lambda-cpp` `v1.0.1`, which only ships `x86_64` and `aarch64` archives.\n- All Python runtime dependencies have `riscv64` or pure-Python wheels on public PyPI: `simplejson` `4.3.0` ships 18 `riscv64` wheels (`cp39`-`cp315t` manylinux and musllinux) plus `py3-none-any`, and `snapshot-restore-py` `1.0.0` is `py3-none-any`. Build/test dependencies (`setuptools`, `wheel`, `pytest`, `parameterized`, `black`, `bandit`, `pytest-cov`, `mock`, `coverage`) are pure-Python or have `riscv64` wheels on PyPI; only `bandit`'s transitive dependency `PyYAML` lacks a `riscv64` wheel on PyPI (34 `riscv64` wheels exist on `https://pypi.riseproject.dev/simple/pyyaml/`)."
+    },
+    "proposal": {
+      "admission_class": null,
+      "allowed_paths": [],
+      "decision": "park",
+      "next_steps": [
+        "Decide whether to engage `awslabs/aws-lambda-cpp` maintainers to publish GPG-signed `libaws-lambda-runtime-riscv64.a` release artifacts.",
+        "Clarify with `aws/aws-lambda-python-runtime-interface-client` maintainers whether AWS can add `riscv64` to its internal PyPI wheel pipeline or would accept a CMake source-build fallback in `scripts/preinstall.sh`.",
+        "Update `riseproject-dev/python-wheels` if downstream `riscv64` wheels for versions after `4.2.3` need to handle the post-`#235` `scripts/preinstall.sh` change."
+      ],
+      "path_coverage": [
+        {
+          "area": "build",
+          "assessment": "`scripts/preinstall.sh` (lines 54-60) rejects `riscv64` in its `uname -m` switch because `awslabs/aws-lambda-cpp` `v1.0.1` only publishes prebuilt `x86_64` and `aarch64` static libraries. Enabling `riscv64` builds requires either adding `riscv64` after `awslabs/aws-lambda-cpp` publishes a signed `libaws-lambda-runtime-riscv64.a`, or adding a CMake source-build fallback from the `aws-lambda-cpp` release tarball.",
+          "paths": [
+            "scripts/preinstall.sh"
+          ]
+        },
+        {
+          "area": "test",
+          "assessment": "`.github/workflows/test-on-push-and-pr.yml` runs `build`, `test-runtime-client`, and `integration-test` exclusively on `ubuntu-latest` (`x86_64`). Adding `ubuntu-24.04-riscv` coverage for `test-runtime-client` would validate native extension compilation and header tests on `riscv64`; `integration-test` and `dockerized-test.yml` cannot run on `riscv64` without `riscv64` `aws-lambda-rie` binaries and Lambda base images.",
+          "paths": [
+            ".github/workflows/test-on-push-and-pr.yml"
+          ]
+        },
+        {
+          "area": "release",
+          "assessment": "No repository workflow builds or publishes PyPI wheels. `.github/workflows/release-on-version-change.yml` only creates source-only GitHub Releases, and `.github/workflows/replicate-source.yml` mirrors source snapshots to an internal AWS S3 bucket. Official `riscv64` PyPI wheels require changes in AWS's private internal release pipeline.",
+          "paths": []
+        },
+        {
+          "area": "packaging",
+          "assessment": "`setup.py`, `MANIFEST.in`, and `requirements/base.txt` are architecture-neutral. `setup.py` builds `runtime_client` on any Linux platform via `scripts/preinstall.sh` without architecture conditionals, and both runtime dependencies (`simplejson`, `snapshot-restore-py`) already support `riscv64` on PyPI.",
+          "paths": []
+        },
+        {
+          "area": "documentation",
+          "assessment": "`README.md` documents source build prerequisites (`g++ make curl gnupg unzip libcurl4-openssl-dev`) and would need updating only if a CMake source-build fallback were introduced for architectures without prebuilt `aws-lambda-cpp` archives.",
+          "paths": [
+            "README.md"
+          ]
+        },
+        {
+          "area": "native_sources",
+          "assessment": "`awslambdaric/runtime_client.cpp` is standard C++11 calling `aws::lambda_runtime::runtime` and Python C-API functions with zero architecture-specific code, assembly, or intrinsics. Upstream `awslabs/aws-lambda-cpp` `v1.0.1` already includes `#elif defined(__riscv)` in `src/backward.h` (line 4287).",
+          "paths": []
+        }
+      ],
+      "rationale": "`aws/aws-lambda-python-runtime-interface-client` should be **parked** rather than developed or closed.\n\n### Why not `close`\n`awslambdaric` `4.2.3` on PyPI publishes 34 platform wheels (`manylinux2014` and `musllinux_1_2` for `x86_64` and `aarch64`) plus an sdist, with zero `riscv64` wheels. It compiles a C++ extension (`awslambdaric/runtime_client.cpp`), so it is not pure-Python.\n\n### Why `park` instead of `develop`\n- **Release coverage & closed PyPI pipeline:** There is no `cibuildwheel` or PyPI publishing workflow in this repository. `.github/workflows/release-on-version-change.yml` only creates source-only GitHub Releases, and `.github/workflows/replicate-source.yml` mirrors source snapshots to an internal AWS S3 bucket. Issues `#66`, `#91`, and `#181` confirm that AWS builds and uploads all `manylinux` and `musllinux` wheels privately. A PR here cannot add official `riscv64` PyPI wheels.\n- **Upstream build-system shift in PR `#235`:** The tracking issue (`riseproject-dev/porting-agent#82`) analyzed version `4.2.0` (2026-11-30), when `scripts/preinstall.sh` compiled vendored `aws-lambda-cpp-0.2.6` with CMake. On 2026-12-14, PR `#235` removed the vendored tarball, local patches, and `cmake` prerequisite, replacing them with GPG-verified downloads of `libaws-lambda-runtime-{x86_64,aarch64}.a` from `awslabs/aws-lambda-cpp` `v1.0.1`. Running `scripts/preinstall.sh` on `linux/riscv64` now fails immediately with `Error: unsupported architecture 'riscv64' for aws-lambda-cpp.`. `awslabs/aws-lambda-cpp` `v1.0.1` (`SHA256SUMS`) publishes only `x86_64` and `aarch64` static libraries built on private AWS CodeBuild runners (`awslabs/aws-lambda-cpp/.github/workflows/release.yml`).\n- **Architecture precedent & AWS Lambda scope:** Official AWS Lambda documentation (`foundation-arch.html`) supports only `x86_64` and `arm64`. All public GitHub Actions run on `ubuntu-latest` (`x86_64`) with no native-per-architecture runner topology; `integration-test` embeds `x86_64`/`aarch64`-only `aws-lambda-rie` tarballs (`tests/integration/resources/`), and `dockerized-test.yml` uses `public.ecr.aws/lambda/python:3.14` (`x86_64`/`arm64` only). Fork guards exist only on `replicate-source.yml` (`environment: replication`), not on `test-on-push-and-pr.yml`.\n- **Dependency availability:** Both Python runtime dependencies (`simplejson` `4.3.0` and `snapshot-restore-py` `1.0.0`) are already available on public PyPI for `riscv64` (18 `riscv64` wheels + `py3-none-any` for `simplejson`; `py3-none-any` for `snapshot-restore-py`). `awslabs/aws-lambda-cpp` `v1.0.1` itself already supports `__riscv` in `src/backward.h` (line 4287), so source builds are technically feasible if CMake is available, but adding a CMake fallback in `scripts/preinstall.sh` would partially revert PR `#235` without maintainer buy-in.\n- **Contribution rules:** `CONTRIBUTING.md` explicitly asks contributors to open an issue before significant work, and maintainers require two approvals.\n\n### Options for the human owner\n- **Option 1 (Recommended):** Keep parked and first coordinate with `awslabs/aws-lambda-cpp` and `aws/aws-lambda-python-runtime-interface-client` maintainers on whether AWS will publish GPG-signed `libaws-lambda-runtime-riscv64.a` archives and add `riscv64` to its internal PyPI wheel pipeline.\n- **Option 2 (Source-build fallback only):** If RISE wants `pip install` from sdist and `test-runtime-client` CI to work on `riscv64` even without official PyPI wheels, restart with `refresh class=architecture_correctness paths=scripts/preinstall.sh,.github/workflows/test-on-push-and-pr.yml,README.md` to add a CMake source-build fallback for non-`x86_64`/`aarch64` architectures and a `ubuntu-24.04-riscv` `test-runtime-client` job.",
+      "required_changes": [
+        "Upstream `awslabs/aws-lambda-cpp` must publish a GPG-signed `libaws-lambda-runtime-riscv64.a` release asset, OR `scripts/preinstall.sh` must add a CMake source-build fallback for `riscv64`.",
+        "AWS's internal PyPI release pipeline (outside this repository) must add `riscv64` wheel builds to publish official `riscv64` wheels to PyPI.",
+        "Public CI (`.github/workflows/test-on-push-and-pr.yml`) would need a `ubuntu-24.04-riscv` job for `test-runtime-client` (integration and dockerized tests remain blocked on `x86_64`/`arm64`-only `aws-lambda-rie` and Lambda base images)."
+      ],
+      "why": [
+        "PyPI wheels for `awslambdaric` are built and published by an internal AWS pipeline, so no PR to this repository can ship `riscv64` wheels to PyPI.",
+        "PR `#235` (2026-12-14) replaced vendored `aws-lambda-cpp` source builds with GPG-signed `x86_64`/`aarch64`-only `.a` downloads from `awslabs/aws-lambda-cpp` `v1.0.1`.",
+        "Reintroducing a CMake source-build fallback in `scripts/preinstall.sh` contradicts PR `#235` and requires upstream maintainer sign-off (or `awslabs/aws-lambda-cpp` `riscv64` artifacts first)."
+      ]
+    },
+    "research": {
+      "blogs": {
+        "coverage": {
+          "complete": true,
+          "scope": "Searched the official AWS Compute Blog (`aws.amazon.com/blogs/compute`) for Lambda Runtime Interface Client, architecture, and RISC-V announcements."
+        },
+        "findings": "The AWS Compute Blog is the primary announcement channel for AWS Lambda runtimes and architectures. No AWS blog post mentions RISC-V support for AWS Lambda or `awslambdaric`.",
+        "queries": [
+          "mcp__pi_web_access__web_search(queries=['site:aws.amazon.com/blogs/compute \"runtime interface client\" OR \"awslambdaric\"', 'site:aws.amazon.com/blogs/compute \"aws-lambda-python-runtime-interface-client\" OR \"Graviton2\" Lambda'])"
+        ],
+        "sources": [
+          {
+            "finding": "AWS Compute Blog post covering Amazon Linux 2023 Lambda runtimes and container images on `x86_64` and `arm64`.",
+            "url": "https://aws.amazon.com/blogs/compute/introducing-the-amazon-linux-2023-runtime-for-aws-lambda/"
+          },
+          {
+            "finding": "Recent 2026-11-18 AWS Compute Blog post on customer-managed Lambda runtimes; no mention of RISC-V support.",
+            "url": "https://aws.amazon.com/blogs/compute/control-your-aws-lambda-runtimes-with-customer-managed-runtimes/"
+          }
+        ],
+        "status": "searched"
+      },
+      "ci_history": {
+        "coverage": {
+          "complete": true,
+          "scope": "Inspected all 4 repository workflows in `.github/workflows/`, recent workflow runs, git history of `.github/workflows/` and `scripts/preinstall.sh`, and verified `riscv64` execution behavior inside the `ubuntu-24.04-riscv` reproduction container."
+        },
+        "findings": "All public CI runs on `ubuntu-latest` (`x86_64`) without any multi-architecture wheel build matrix. There are no fork guards on `test-on-push-and-pr.yml` or `dockerized-test.yml`, while `replicate-source.yml` uses `environment: replication` and AWS OIDC secrets to mirror source snapshots to internal AWS S3. In the `linux/riscv64` reproduction container (`ghcr.io/riseproject-dev/porting-agent/ubuntu-24.04-riscv@sha256:b33f2c5ff1abf218e552a37671844e5c39db7560e1f244df10abfccda4480702`), running `./scripts/preinstall.sh` confirmed that vendored `curl-7.83.1` detects `riscv64-unknown-linux-gnu` (emulated compilation exceeded the 120s timeout), and executing the `uname -m` architecture dispatch in lines 54-60 fails immediately with `Error: unsupported architecture 'riscv64' for aws-lambda-cpp.`.",
+        "queries": [
+          "mcp__github_authenticated__actions_list(owner=aws, repo=aws-lambda-python-runtime-interface-client, method=list_workflows)",
+          "mcp__github_authenticated__actions_list(owner=aws, repo=aws-lambda-python-runtime-interface-client, method=list_workflow_runs, perPage=15)",
+          "git -C fork log --oneline -n 15 -- scripts/preinstall.sh .github/workflows/",
+          "docker run --rm --platform linux/riscv64 --user 0:0 -v \"$PWD/fork:/workspace\" -w /workspace ghcr.io/riseproject-dev/porting-agent/ubuntu-24.04-riscv@sha256:b33f2c5ff1abf218e552a37671844e5c39db7560e1f244df10abfccda4480702 sh -c 'uname -m && ...'"
+        ],
+        "sources": [
+          {
+            "finding": "Runs 3 jobs on `ubuntu-latest` (`x86_64` only): `build` (`make pr`), `test-runtime-client` (`make test-runtime-client`), and `integration-test` (35-entry Docker matrix using `tests/integration/resources/aws-lambda-rie*.tar.gz` for `x86_64` and `aarch64` only). No fork guards.",
+            "url": "https://github.com/aws/aws-lambda-python-runtime-interface-client/blob/54ad8309dfca4f9d7994d08fdc56350d5983606f/.github/workflows/test-on-push-and-pr.yml"
+          },
+          {
+            "finding": "Creates a GitHub Release when `awslambdaric/__init__.py` changes on `main`; does not build wheels or publish to PyPI.",
+            "url": "https://github.com/aws/aws-lambda-python-runtime-interface-client/blob/54ad8309dfca4f9d7994d08fdc56350d5983606f/.github/workflows/release-on-version-change.yml"
+          },
+          {
+            "finding": "Runs on `ubuntu-latest` using `Dockerfile.test` based on `public.ecr.aws/lambda/python:3.14` (only `x86_64` and `arm64`).",
+            "url": "https://github.com/aws/aws-lambda-python-runtime-interface-client/blob/54ad8309dfca4f9d7994d08fdc56350d5983606f/.github/workflows/dockerized-test.yml"
+          },
+          {
+            "finding": "Hourly cron job on `ubuntu-24.04` (guarded by `github.ref == 'refs/heads/main'` and `environment: replication`) that uploads source tarballs to an internal AWS S3 bucket for internal AWS pipelines.",
+            "url": "https://github.com/aws/aws-lambda-python-runtime-interface-client/blob/54ad8309dfca4f9d7994d08fdc56350d5983606f/.github/workflows/replicate-source.yml"
+          },
+          {
+            "finding": "Verified on `linux/riscv64` in the reproduction container: `curl-7.83.1` configures for `riscv64-unknown-linux-gnu` (timed out at 120s during emulated `make`), and the `uname -m` switch at lines 54-60 exits 1 with `Error: unsupported architecture 'riscv64' for aws-lambda-cpp.`.",
+            "url": "https://github.com/aws/aws-lambda-python-runtime-interface-client/blob/54ad8309dfca4f9d7994d08fdc56350d5983606f/scripts/preinstall.sh"
+          }
+        ],
+        "status": "searched"
+      },
+      "documentation": {
+        "coverage": {
+          "complete": true,
+          "scope": "Read all repository documentation (`README.md`, `CONTRIBUTING.md`, `.github/PULL_REQUEST_TEMPLATE.md`, `Makefile`) and official AWS Lambda architecture and Python container image documentation."
+        },
+        "findings": "Repository and AWS Lambda documentation consistently scope the project to `x86_64` and `arm64` (the only architectures AWS Lambda supports). `README.md` was updated in PR `#235` to remove `cmake` and add `curl` and `gnupg` as build dependencies, reflecting the move to GPG-signed prebuilt `aws-lambda-cpp` archives. `CONTRIBUTING.md` explicitly requests opening an issue before significant work.",
+        "highlights": [
+          "AWS Lambda officially supports only `x86_64` and `arm64`; `README.md` now lists `curl` and `gnupg` (not `cmake`) for source builds.",
+          "`CONTRIBUTING.md` asks contributors to open an issue to discuss any significant work before submitting a pull request."
+        ],
+        "queries": [
+          "read fork/README.md",
+          "read fork/CONTRIBUTING.md",
+          "read fork/.github/PULL_REQUEST_TEMPLATE.md",
+          "mcp__pi_web_access__fetch_content(url='https://docs.aws.amazon.com/lambda/latest/dg/foundation-arch.html')",
+          "mcp__pi_web_access__fetch_content(url='https://docs.aws.amazon.com/lambda/latest/dg/python-image.html')"
+        ],
+        "sources": [
+          {
+            "finding": "Documents Python 3.10-3.14 support, supported OSes (Amazon Linux 2, Alpine, Debian, Ubuntu), manylinux2014 wheels on PyPI, and source build prerequisites (`g++ make curl gnupg unzip libcurl4-openssl-dev`; `cmake` was removed by PR `#235`).",
+            "url": "https://github.com/aws/aws-lambda-python-runtime-interface-client/blob/54ad8309dfca4f9d7994d08fdc56350d5983606f/README.md"
+          },
+          {
+            "finding": "Asks contributors to open an issue before significant work, run local tests, follow the Amazon Open Source Code of Conduct, and confirm Apache-2.0 licensing (CLA may be requested for larger changes).",
+            "url": "https://github.com/aws/aws-lambda-python-runtime-interface-client/blob/54ad8309dfca4f9d7994d08fdc56350d5983606f/CONTRIBUTING.md"
+          },
+          {
+            "finding": "Official AWS Lambda documentation states Lambda provides only two instruction set architectures: `x86_64` and `arm64` (AWS Graviton).",
+            "url": "https://docs.aws.amazon.com/lambda/latest/dg/foundation-arch.html"
+          },
+          {
+            "finding": "Official AWS Lambda Python container image docs describe using `awslambdaric` with AWS base images or custom Linux images; all listed AWS base images target `x86_64` and `arm64`.",
+            "url": "https://docs.aws.amazon.com/lambda/latest/dg/python-image.html"
+          }
+        ],
+        "status": "searched"
+      },
+      "ecosystem_report": {
+        "coverage": {
+          "complete": true,
+          "scope": "Listed all 584 entries in `riseproject-dev/sw-ecosystem/project-reports` and searched the entire `projects.yml` file for `aws`, `lambda`, `awslambdaric`, or `ric`."
+        },
+        "findings": "No matching report exists in `riseproject-dev/sw-ecosystem` for `aws/aws-lambda-python-runtime-interface-client` or `awslambdaric`.",
+        "justification": "Verified by listing all 584 files in `riseproject-dev/sw-ecosystem/project-reports` and scanning the full `projects.yml` manifest; neither contains an entry for `awslambdaric` or `aws/aws-lambda-python-runtime-interface-client`.",
+        "queries": [
+          "mcp__github_authenticated__get_file_contents(owner=riseproject-dev, repo=sw-ecosystem, path='project-reports', fields=['name','type','path'])",
+          "mcp__github_authenticated__get_file_contents(owner=riseproject-dev, repo=sw-ecosystem, path='projects.yml')"
+        ],
+        "sources": [
+          {
+            "finding": "Listed 584 reports; only `aws-iot-greengrass-v2.md` matched `aws|lambda|ric`. No report exists for `awslambdaric` or `aws-lambda-python-runtime-interface-client`.",
+            "url": "https://github.com/riseproject-dev/sw-ecosystem/tree/main/project-reports"
+          },
+          {
+            "finding": "Searched `projects.yml` (SHA `696588c47826914210935fdab5ef646dcdc0fce7`); lists other AWS projects (`aws-c-*`, `aws-lc`, `aws-iot-greengrass-v2`) but not `aws/aws-lambda-python-runtime-interface-client`.",
+            "url": "https://github.com/riseproject-dev/sw-ecosystem/blob/main/projects.yml"
+          }
+        ],
+        "status": "not_applicable"
+      },
+      "mailing_lists": {
+        "coverage": {
+          "complete": true,
+          "scope": "Verified `README.md`, `CONTRIBUTING.md`, and web search results (`repost.aws`, `forums.aws.amazon.com`) for any project mailing list or forum channel."
+        },
+        "findings": "No project mailing list exists. `CONTRIBUTING.md` directs all discussion to GitHub issues, and web searches on AWS re:Post and legacy AWS forums returned no `awslambdaric` RISC-V discussions.",
+        "justification": "AWS Lambda Python Runtime Interface Client does not maintain a mailing list; `CONTRIBUTING.md` specifies the GitHub issue tracker as the sole public discussion channel, and web searches confirmed no mailing-list archive exists.",
+        "queries": [
+          "mcp__pi_web_access__web_search(queries=['AWS Lambda runtime interface client mailing list OR forum OR blog', '\"awslambdaric\" site:repost.aws OR site:forums.aws.amazon.com'])"
+        ],
+        "sources": [
+          {
+            "finding": "Directs all bug reports, feature requests, and design discussions exclusively to the GitHub issue tracker; no mailing list is listed.",
+            "url": "https://github.com/aws/aws-lambda-python-runtime-interface-client/blob/54ad8309dfca4f9d7994d08fdc56350d5983606f/CONTRIBUTING.md"
+          }
+        ],
+        "status": "not_applicable"
+      },
+      "maintainer_reviews": {
+        "coverage": {
+          "complete": true,
+          "scope": "Read reviews and inline review threads across 9 recent and architecture-relevant merged PRs (`#235`, `#236`, `#233`, `#224`, `#222`, `#210`, `#206`, `#204`, `#59`) covering `scripts/preinstall.sh`, `.github/workflows/`, and releases."
+        },
+        "findings": "Active AWS maintainers (`@maxday`, `@benrkia`, `@darklight3it`, `@Stefan9283`, `@M-Elsaeed`, `@vip-amzn`, `@anzheyazzz`) require two approvals on PRs, POSIX-portable shell scripting, concise single-purpose diffs, and adherence to the PR template (including the `_Target (OCI, Managed Runtime, both):_` line). They just standardized on GPG-signed prebuilt `aws-lambda-cpp` static libraries in PR `#235` to eliminate CMake and local patches.",
+        "highlights": [
+          "Active maintainers (`@maxday`, `@benrkia`, `@darklight3it`, `@Stefan9283`) require two approvals and just merged PR `#235` to drop CMake in favor of GPG-signed prebuilt `aws-lambda-cpp` archives.",
+          "Reviewers (`@benrkia` in `#210`) expect POSIX-portable shell commands (`sed`/`awk`), minimal workflow steps, and a completed PR template."
+        ],
+        "queries": [
+          "mcp__github_authenticated__pull_request_read(owner=aws, repo=aws-lambda-python-runtime-interface-client, pullNumber=235/210/206/204/222/224/233/236/59, method=get_reviews/get_review_comments)"
+        ],
+        "sources": [
+          {
+            "finding": "`@benrkia` and `@darklight3it` approved `@maxday`'s PR `#235` moving `scripts/preinstall.sh` to GPG-verified prebuilt `aws-lambda-cpp` `v1.0.1` archives (`x86_64` and `aarch64`) and dropping `cmake`.",
+            "url": "https://github.com/aws/aws-lambda-python-runtime-interface-client/pull/235#pullrequestreview-5618825527"
+          },
+          {
+            "finding": "`@benrkia` requested POSIX-portable shell tools (`sed`/`awk` instead of GNU `grep -Po`) and minimal, loud-failing workflow steps when reviewing `.github/workflows/release-on-version-change.yml`.",
+            "url": "https://github.com/aws/aws-lambda-python-runtime-interface-client/pull/210#discussion_r3476079327"
+          },
+          {
+            "finding": "`@darklight3it` and `@vip-amzn` approved `@maxday`'s focused 3-line `scripts/preinstall.sh` fix with clear root-cause explanation and filled PR template.",
+            "url": "https://github.com/aws/aws-lambda-python-runtime-interface-client/pull/206#pullrequestreview-4517527414"
+          }
+        ],
+        "status": "searched"
+      },
+      "release_repositories": {
+        "coverage": {
+          "complete": true,
+          "scope": "Audited PyPI `awslambdaric` `4.2.3` files, RISE simple index files, upstream GitHub Releases, `awslabs/aws-lambda-cpp` `v1.0.1` release workflow and `SHA256SUMS`, and `aws/aws-lambda-runtime-interface-emulator` releases."
+        },
+        "findings": "Official PyPI wheels for `awslambdaric` are built and published outside GitHub Actions by an internal AWS release pipeline (`replicate-source.yml` mirrors source snapshots to AWS S3). Upstream native dependency `awslabs/aws-lambda-cpp` `v1.0.1` publishes GPG-signed static libraries only for `x86_64` and `aarch64` via private AWS CodeBuild runners.",
+        "queries": [
+          "python3 urllib fetch https://pypi.org/pypi/awslambdaric/json",
+          "mcp__pi_web_access__fetch_content(url='https://pypi.riseproject.dev/simple/awslambdaric/', mode='raw')",
+          "mcp__github_authenticated__get_file_contents(owner=awslabs, repo=aws-lambda-cpp, path='.github/workflows/release.yml')",
+          "curl -fsSL https://github.com/awslabs/aws-lambda-cpp/releases/download/v1.0.1/SHA256SUMS",
+          "mcp__github_authenticated__get_latest_release(owner=aws, repo=aws-lambda-runtime-interface-emulator)"
+        ],
+        "sources": [
+          {
+            "finding": "Latest PyPI release `4.2.3` (2026-10-27) ships 34 wheels (`x86_64` and `aarch64` for `manylinux2014` and `musllinux_1_2`, `cp310`-`cp315t` and `pp311` manylinux) plus 1 sdist; 0 `riscv64` wheels.",
+            "url": "https://pypi.org/project/awslambdaric/4.2.3/"
+          },
+          {
+            "finding": "RISE index hosts 20 `riscv64` manylinux wheels across versions `4.0.2`-`4.2.0` (`cp312`, `cp313`, `cp314`, `cp314t`) built with the pre-`#235` source patch.",
+            "url": "https://pypi.riseproject.dev/simple/awslambdaric/"
+          },
+          {
+            "finding": "Builds `libaws-lambda-runtime-x86_64.a` and `libaws-lambda-runtime-aarch64.a` on private AWS CodeBuild runners (`codebuild-aws-lambda-cpp-test-trigger-x86-*`, `codebuild-aws-lambda-cpp-test-trigger-arm64-*`) and signs them with AWS OIDC/KMS GPG.",
+            "url": "https://github.com/awslabs/aws-lambda-cpp/blob/master/.github/workflows/release.yml"
+          },
+          {
+            "finding": "`SHA256SUMS` lists only `./libaws-lambda-runtime-aarch64.a` and `./libaws-lambda-runtime-x86_64.a`; no `riscv64` archive exists.",
+            "url": "https://github.com/awslabs/aws-lambda-cpp/releases/tag/v1.0.1"
+          },
+          {
+            "finding": "Upstream RIE release repository used for integration tests; only `x86_64` and `arm64` binaries are embedded in `tests/integration/resources/`.",
+            "url": "https://github.com/aws/aws-lambda-runtime-interface-emulator/releases/tag/v1.38"
+          }
+        ],
+        "status": "searched"
+      },
+      "tracking_issue": {
+        "coverage": {
+          "complete": true,
+          "scope": "Read the full tracking issue description, all comments (0 comments), task history (0 prior steering items, plans, or attempts), and all linked downstream `riseproject-dev/python-wheels` recipe, patch, and package metadata files."
+        },
+        "findings": "Tracking issue `riseproject-dev/porting-agent#82` has no comments and no prior steering or planning history. It was filed against version `4.2.0` (snapshot 2026-11-30), when `scripts/preinstall.sh` still built vendored `aws-lambda-cpp-0.2.6` with CMake. Since then, upstream released `4.2.3` and merged PR `#235` on 2026-12-14, removing vendored `aws-lambda-cpp` compilation entirely and making the downstream `python-wheels` patch obsolete.",
+        "queries": [
+          "mcp__github_authenticated__issue_read(owner=riseproject-dev, repo=porting-agent, issue_number=82, method=get)",
+          "mcp__github_authenticated__issue_read(owner=riseproject-dev, repo=porting-agent, issue_number=82, method=get_comments)",
+          "mcp__github_authenticated__get_file_contents(owner=riseproject-dev, repo=python-wheels, path=.github/workflows/build-awslambdaric.yml)",
+          "mcp__github_authenticated__get_file_contents(owner=riseproject-dev, repo=python-wheels, path=patches/awslambdaric/4.2.2/0001-Don-t-fail-the-build-on-backward-cpp-s-unknown-archi.patch)",
+          "mcp__github_authenticated__get_file_contents(owner=riseproject-dev, repo=python-wheels, path=docs/packages/awslambdaric.yaml)"
+        ],
+        "sources": [
+          {
+            "finding": "Tracking issue opened by `@luhenry` on 2026-11-30 with 0 comments; identifies `awslambdaric` 4.2.0 as a Level-0 riscv64 upstreaming candidate based on the 2026-11-30 `python-wheels` snapshot.",
+            "url": "https://github.com/riseproject-dev/porting-agent/issues/82"
+          },
+          {
+            "finding": "Downstream RISE workflow builds `awslambdaric` with `cibuildwheel`, applies `patches/awslambdaric/<ver>/00*.patch`, runs `pytest -v tests`, and verifies `runtime_client.*.so` inside the wheel.",
+            "url": "https://github.com/riseproject-dev/python-wheels/blob/main/.github/workflows/build-awslambdaric.yml"
+          },
+          {
+            "finding": "Downstream patch modified `scripts/preinstall.sh` to pass `-Wno-error=cpp -Wno-error=unused-variable` when compiling vendored `aws-lambda-cpp-0.2.6`. That code path was completely removed on upstream `main` by PR `#235`.",
+            "url": "https://github.com/riseproject-dev/python-wheels/blob/82bdf263c50c1c079e0b5fe969a9e3b4f2d16882/patches/awslambdaric/4.2.2/0001-Don-t-fail-the-build-on-backward-cpp-s-unknown-archi.patch"
+          },
+          {
+            "finding": "RISE built patched `riscv64` `manylinux_2_38_riscv64.manylinux_2_39_riscv64` wheels for `4.0.2`-`4.2.0` (`cp312`, `cp313`, `cp314`, `cp314t`); `4.2.1` and `4.2.2` have no published wheel entries yet.",
+            "url": "https://github.com/riseproject-dev/python-wheels/blob/main/docs/packages/awslambdaric.yaml"
+          }
+        ],
+        "status": "searched"
+      },
+      "upstream_issues": {
+        "coverage": {
+          "complete": true,
+          "scope": "Searched all open and closed issues in `aws/aws-lambda-python-runtime-interface-client` (all 21 open issues listed with `hasNextPage: false`, plus targeted semantic searches for RISC-V, wheels, architectures, and deployment) and searched `awslabs/aws-lambda-cpp` issues for RISC-V."
+        },
+        "findings": "Zero issues mention RISC-V, `riscv64`, or `rv64` in either `aws/aws-lambda-python-runtime-interface-client` or `awslabs/aws-lambda-cpp`. Historical wheel issues (`#66` for `aarch64` wheels, `#91` for `musllinux` wheels, `#181` asking how PyPI deployment works) confirm that PyPI wheel builds and releases are managed privately inside AWS rather than in this GitHub repository.",
+        "queries": [
+          "mcp__github_authenticated__search_issues(owner=aws, repo=aws-lambda-python-runtime-interface-client, query='riscv riscv64 rv64')",
+          "mcp__github_authenticated__search_issues(owner=aws, repo=aws-lambda-python-runtime-interface-client, query='wheel manylinux pypi arm64 aarch64 architecture')",
+          "mcp__github_authenticated__list_issues(owner=aws, repo=aws-lambda-python-runtime-interface-client, state=OPEN, perPage=100)",
+          "mcp__github_authenticated__issue_read(owner=aws, repo=aws-lambda-python-runtime-interface-client, issue_number=91, method=get/get_comments)",
+          "mcp__github_authenticated__issue_read(owner=aws, repo=aws-lambda-python-runtime-interface-client, issue_number=66, method=get/get_comments)",
+          "mcp__github_authenticated__issue_read(owner=aws, repo=aws-lambda-python-runtime-interface-client, issue_number=181, method=get/get_comments)",
+          "mcp__github_authenticated__search_issues(owner=awslabs, repo=aws-lambda-cpp, query='riscv riscv64 rv64 backward')"
+        ],
+        "sources": [
+          {
+            "finding": "Open issue requesting musl wheels on PyPI; on 2026-08-11 `@Stefan9283` commented that `musllinux` wheels were published to PyPI alongside `manylinux` without any public workflow PR in the repository.",
+            "url": "https://github.com/aws/aws-lambda-python-runtime-interface-client/issues/91"
+          },
+          {
+            "finding": "Closed issue for missing `aarch64` wheels on `2.0.1`; `@keshayad` resolved it internally and published the missing `aarch64` wheels directly to PyPI.",
+            "url": "https://github.com/aws/aws-lambda-python-runtime-interface-client/issues/66"
+          },
+          {
+            "finding": "Open issue with 0 comments asking how PyPI packages are deployed because no GitHub Action or manual deployment workflow exists in the repository.",
+            "url": "https://github.com/aws/aws-lambda-python-runtime-interface-client/issues/181"
+          }
+        ],
+        "status": "searched"
+      },
+      "upstream_pull_requests": {
+        "coverage": {
+          "complete": true,
+          "scope": "Searched all open, closed, and merged PRs in `aws/aws-lambda-python-runtime-interface-client` and `awslabs/aws-lambda-cpp` for RISC-V, architectures, wheels, preinstall, and releases, and inspected full diffs and reviews of key PRs (`#235`, `#59`, `#204`, `#206`, `#210`, `#222`, `#224`, `#233`, `#236`)."
+        },
+        "findings": "There are no RISC-V PRs in `aws/aws-lambda-python-runtime-interface-client` or `awslabs/aws-lambda-cpp`. PR `#235` (merged 2026-12-14) is a decisive architectural shift: upstream intentionally eliminated compiling `aws-lambda-cpp` from source and dropped `cmake` from the build requirements in favor of GPG-signed prebuilt static libraries from `awslabs/aws-lambda-cpp` releases (`x86_64` and `aarch64` only).",
+        "queries": [
+          "mcp__github_authenticated__search_pull_requests(owner=aws, repo=aws-lambda-python-runtime-interface-client, query='riscv OR riscv64 OR rv64')",
+          "mcp__github_authenticated__search_pull_requests(owner=aws, repo=aws-lambda-python-runtime-interface-client, query='arm64 OR aarch64 OR wheel OR manylinux OR preinstall OR aws-lambda-cpp')",
+          "mcp__github_authenticated__list_pull_requests(owner=aws, repo=aws-lambda-python-runtime-interface-client, state=all, sort=updated, direction=desc, perPage=40)",
+          "mcp__github_authenticated__pull_request_read(owner=aws, repo=aws-lambda-python-runtime-interface-client, pullNumber=235, method=get/get_reviews/get_review_comments/get_files)",
+          "mcp__github_authenticated__pull_request_read(owner=aws, repo=aws-lambda-python-runtime-interface-client, pullNumber=59, method=get/get_reviews/get_files)",
+          "mcp__github_authenticated__pull_request_read(owner=aws, repo=aws-lambda-python-runtime-interface-client, pullNumber=204/206/210, method=get/get_reviews)",
+          "mcp__github_authenticated__search_pull_requests(owner=awslabs, repo=aws-lambda-cpp, query='riscv OR riscv64 OR backward OR prebuilt OR release')"
+        ],
+        "sources": [
+          {
+            "finding": "Merged 2026-12-14 by `@benrkia` (authored by `@maxday`, approved by `@benrkia` and `@darklight3it`): removed vendored `aws-lambda-cpp-0.2.6.tar.gz`, 9 local patches, and `cmake` from build prerequisites; rewrote `scripts/preinstall.sh` to download GPG-signed `libaws-lambda-runtime-{x86_64,aarch64}.a` from `awslabs/aws-lambda-cpp` `v1.0.1`.",
+            "url": "https://github.com/aws/aws-lambda-python-runtime-interface-client/pull/235"
+          },
+          {
+            "finding": "Merged 2021-09-29 by `@keshayad`: added ARM64 architecture support by adding `--with-pic` to curl, selecting `aws-lambda-rie-arm64` in integration test specs, and adding ARM64 CodeBuild specs (no public PyPI wheel workflow).",
+            "url": "https://github.com/aws/aws-lambda-python-runtime-interface-client/pull/59"
+          },
+          {
+            "finding": "Merged 2026-06-24 by `@M-Elsaeed`: previously patched vendored `aws-lambda-cpp` for Alpine/musl builds without `libexecinfo-dev`; superseded by PR `#235` moving to `aws-lambda-cpp` `1.0.1`.",
+            "url": "https://github.com/aws/aws-lambda-python-runtime-interface-client/pull/204"
+          },
+          {
+            "finding": "Added `awslabs/aws-lambda-cpp` release workflow building `libaws-lambda-runtime-x86_64.a` and `libaws-lambda-runtime-aarch64.a` on private AWS CodeBuild runners and signing them via OIDC/KMS GPG.",
+            "url": "https://github.com/awslabs/aws-lambda-cpp/pull/222"
+          },
+          {
+            "finding": "Updated `backward.h` in `awslabs/aws-lambda-cpp` to v1.6, which includes `#elif defined(__riscv)` support (present at line 4287 of `v1.0.1`).",
+            "url": "https://github.com/awslabs/aws-lambda-cpp/pull/154"
+          }
+        ],
+        "status": "searched"
+      },
+      "website": {
+        "coverage": {
+          "complete": true,
+          "scope": "Checked the official AWS Lambda documentation website linked from `README.md` (`docs.aws.amazon.com/lambda/latest/dg/`) and searched for any AWS Lambda RISC-V announcements."
+        },
+        "findings": "The project has no standalone website beyond its GitHub repository, PyPI page, and the official AWS Lambda documentation (`docs.aws.amazon.com/lambda/`). Official AWS Lambda documentation lists only `x86_64` and `arm64` architectures and contains no RISC-V support or roadmap.",
+        "queries": [
+          "mcp__pi_web_access__web_search(queries=['awslambdaric riscv64 OR risc-v', 'AWS Lambda RISC-V architecture support'])",
+          "mcp__pi_web_access__fetch_content(url='https://docs.aws.amazon.com/lambda/latest/dg/foundation-arch.html')"
+        ],
+        "sources": [
+          {
+            "finding": "Official AWS Lambda architecture page lists only `x86_64` and `arm64` with no mention of RISC-V.",
+            "url": "https://docs.aws.amazon.com/lambda/latest/dg/foundation-arch.html"
+          },
+          {
+            "finding": "Official AWS Lambda Python container image guide links to `awslambdaric` on PyPI and GitHub.",
+            "url": "https://docs.aws.amazon.com/lambda/latest/dg/python-image.html"
+          }
+        ],
+        "status": "searched"
+      }
+    },
+    "schema_version": 4,
+    "summary": "`aws/aws-lambda-python-runtime-interface-client` (`awslambdaric`) implements the AWS Lambda Runtime API for Python and compiles a C++ extension (`awslambdaric/runtime_client.cpp`) that links statically against a vendored `curl-7.83.1` tarball and `libaws-lambda-runtime.a` from `awslabs/aws-lambda-cpp`.\n\nTwo structural blockers prevent a bounded PR to this repository from advancing official `riscv64` PyPI support:\n\n- **Closed PyPI wheel pipeline:** Public GitHub Actions in this repository only run unit/integration tests and create GitHub Releases (`.github/workflows/release-on-version-change.yml`); PyPI wheels (`manylinux2014` and `musllinux_1_2` for `x86_64` and `aarch64`) are built and uploaded by an internal AWS pipeline, as confirmed by open issue `#181` and `@Stefan9283`'s comment on `#91`.\n- **Prebuilt GPG-signed `aws-lambda-cpp` dependency without `riscv64`:** On 2026-12-14, upstream merged PR `#235`, which removed the vendored `aws-lambda-cpp-0.2.6.tar.gz` source tarball and CMake build (invalidating the downstream `riseproject-dev/python-wheels` patch used for `4.0.2`-`4.2.2`). `scripts/preinstall.sh` now fails immediately on `riscv64` (`Error: unsupported architecture 'riscv64' for aws-lambda-cpp.`) because `awslabs/aws-lambda-cpp` `v1.0.1` only publishes GPG-signed `libaws-lambda-runtime-x86_64.a` and `libaws-lambda-runtime-aarch64.a` built on private AWS CodeBuild runners.\n\nAdditionally, AWS Lambda only supports `x86_64` and `arm64`, and upstream integration/dockerized tests rely on `x86_64`/`arm64`-only `aws-lambda-rie` binaries and `public.ecr.aws/lambda/python:3.14` base images. Parking is recommended until upstream confirms whether `awslabs/aws-lambda-cpp` will ship `riscv64` archives or whether `scripts/preinstall.sh` should carry a CMake source-build fallback.",
+    "tracking_issue_description_digest": "3d4116e156de7aeb04a5ae95ce3776996e4370f7939abc753c29b1a6b2ef2d31"
+  },
+  "digests": {
+    "artifact": "sha256:737791c5e658a01ba81ef6498fa3cfd6417210f31aa5aaf056cf651c768ddf15"
+  },
+  "evidence_id": "plan-aws--aws-lambda-python-runtime-interface-client--82-r0",
+  "kind": "plan",
+  "limitations": [],
+  "policy_version": "2026-11-18.1-proposed",
+  "schema_version": 1,
+  "summary": "Recommend parking aws/aws-lambda-python-runtime-interface-client (awslambdaric). Official PyPI wheels (latest 4.2.3, x86_64 and aarch64 only) are built and published by an internal AWS pipeline outside this repository, and upstream PR #235 (merged 2026-12-14) removed vendored aws-lambda-cpp source compilation in favor of GPG-signed x86_64/aarch64-only prebuilt static libraries from awslabs/aws-lambda-cpp v1.0.1, causing scripts/preinstall.sh to reject riscv64."
+}

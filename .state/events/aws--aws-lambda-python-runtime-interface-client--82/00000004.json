@@ -1,0 +1,33 @@
+{
+  "at": "2026-12-16T22:34:45.980637+00:00",
+  "cause": {
+    "id": "49917476659",
+    "type": "result"
+  },
+  "contribution_id": "aws--aws-lambda-python-runtime-interface-client/82",
+  "details": {
+    "decision": "park",
+    "evidence_id": "plan-aws--aws-lambda-python-runtime-interface-client--82-r0",
+    "from_state": "planning.agent_running",
+    "to_state": "parked.idle",
+    "verb": "park_planning"
+  },
+  "from": {
+    "activity": "agent_running",
+    "parked_reason": null,
+    "phase": "planning"
+  },
+  "kind": "park_planning",
+  "revision_bumped": false,
+  "run": {
+    "attempt": 1,
+    "id": 49921995020
+  },
+  "schema_version": 1,
+  "sequence": 4,
+  "to": {
+    "activity": "idle",
+    "parked_reason": "PyPI wheels for `awslambdaric` are built and published by an internal AWS pipeline, so no PR to this repository can ship `riscv64` wheels to PyPI.",
+    "phase": "parked"
+  }
+}
