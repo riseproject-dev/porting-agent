@@ -1,0 +1,28 @@
+{
+  "at": "2026-12-16T15:26:32.341655+00:00",
+  "cause": {
+    "id": "provision-r0-1",
+    "type": "tick"
+  },
+  "contribution_id": "sergey-dryabzhinsky--python-zstd/25",
+  "details": {
+    "attempt": 1,
+    "charged": [
+      "github_failures"
+    ],
+    "failure": "unconfirmed",
+    "from_state": "queued.provisioning",
+    "to_state": "queued.provisioning",
+    "verb": "record_provisioning_failure"
+  },
+  "from": {},
+  "kind": "record_provisioning_failure",
+  "revision_bumped": false,
+  "run": {
+    "attempt": 1,
+    "id": 49832287519
+  },
+  "schema_version": 1,
+  "sequence": 2,
+  "to": {}
+}
