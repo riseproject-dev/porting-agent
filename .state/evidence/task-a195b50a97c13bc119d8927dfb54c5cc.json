@@ -1,0 +1,136 @@
+{
+  "collected_at": "2026-12-16T15:48:46.260992+00:00",
+  "contribution_id": "pyca--bcrypt/20",
+  "data": {
+    "admission_class": "configuration_integration",
+    "allowed_operations": [
+      "append",
+      "rewrite"
+    ],
+    "allowed_paths": [
+      ".github/workflows/ci.yml",
+      ".github/workflows/wheel-builder.yml"
+    ],
+    "base_ref": "main",
+    "base_sha": "d69b5026582f014cccbfe1cb3ba9e513fe540973",
+    "context": {
+      "commit_rules": {
+        "body_line_max_length": null,
+        "body_required": false,
+        "max_commits": 1,
+        "signed_off_by_required": false,
+        "title_capitalization": "any",
+        "title_max_length": 79,
+        "title_prefix_required": false,
+        "title_prefixes": [],
+        "title_trailing_period": "forbidden"
+      },
+      "history": {
+        "evidence_id": "history-a195b50a97c13bc119d8927dfb54c5cc",
+        "path": ".state/evidence/history-a195b50a97c13bc119d8927dfb54c5cc.json",
+        "sha256": "0936a8895a4b8ffb6aaece99e352f61242f3e4861ecf5a5ea303bff7b12d6f57"
+      },
+      "reason_evidence": [
+        {
+          "data": {
+            "dependency_graph": {
+              "assessment": "`bcrypt` 5.1.0 has zero required runtime dependencies, two optional extras (`pytest`, `mypy`), and 45 direct reverse dependencies in the graph.\n\n- Graph comparison with checkout: `pyproject.toml` confirms zero runtime `dependencies` and matches the graph's two optional extras (`tests = [\"pytest>=3.2.1,!=3.3.0\"]`, `typecheck = [\"mypy\"]`) and `requires-python = \">= 3.9\"`.\n- Omissions in graph: the PyPI graph node omits PEP 517 build-system dependencies (`setuptools>=70.1.0`, `setuptools-rust>=1.7.0`) and the 37 Cargo crates in `src/_bcrypt/Cargo.lock` (`pyo3`, `bcrypt`, `bcrypt-pbkdf`, `base64`, `subtle`, `getrandom`, etc.).\n- Reverse dependencies: 45 PyPI packages directly depend on `bcrypt`, including `paramiko`, `Django`, `cryptography`, `mitmproxy`, `matrix-synapse`, `homeassistant`, `keystone`, `Flask-Bcrypt`, `pwdlib`, and `spyder`.\n- Distribution status: the graph also records Ubuntu `resolute` `riscv64` binary package `python3-bcrypt` 5.0.0-3build1, confirming clean native compilation on riscv64."
+            },
+            "proposal": {
+              "admission_class": "configuration_integration",
+              "allowed_paths": [
+                ".github/workflows/ci.yml",
+                ".github/workflows/wheel-builder.yml"
+              ],
+              "decision": "develop",
+              "path_coverage": [
+                {
+                  "area": "build",
+                  "assessment": "Add a native `ubuntu-24.04-riscv` job using `quay.io/pypa/manylinux_2_39_riscv64` and `rustup` to build `abi3`, `cp314-cp314t`, and `cp315-abi3t` wheels (matching installed `/opt/python` versions), repair with `auditwheel repair`, run the smoke test, and upload `bcrypt-*` artifacts with SHA-pinned actions.",
+                  "paths": [
+                    ".github/workflows/wheel-builder.yml"
+                  ]
+                },
+                {
+                  "area": "test",
+                  "assessment": "Add native `ubuntu-24.04-riscv` test coverage running `nox -v` (`NOXSESSION: tests`, 100% coverage) using SHA-pinned `actions/checkout`, `astral-sh/setup-uv`, `actions/cache`, and `dtolnay/rust-toolchain`, and wire the job into `all-green.needs`.",
+                  "paths": [
+                    ".github/workflows/ci.yml"
+                  ]
+                },
+                {
+                  "area": "release",
+                  "assessment": "`.github/workflows/pypi-publish.yml` dynamically discovers all `bcrypt*` files from `Wheel Builder` artifacts via `find tmpdist/ -type f -name 'bcrypt*'` and publishes them via `pypa/gh-action-pypi-publish`; `release.py` only signs and pushes git tags. Neither file needs changes.",
+                  "paths": []
+                },
+                {
+                  "area": "packaging",
+                  "assessment": "`pyproject.toml`, `MANIFEST.in`, and `src/_bcrypt/Cargo.toml` are architecture-independent and already support `riscv64gc-unknown-linux-gnu` and `abi3`/`abi3t` via `setuptools-rust` and `pyo3` without metadata edits.",
+                  "paths": []
+                },
+                {
+                  "area": "documentation",
+                  "assessment": "`README.rst` describes generic Linux source installation without enumerating wheel architectures, and `CHANGELOG.rst` is updated only in maintainer release PRs (`#1291`).",
+                  "paths": []
+                },
+                {
+                  "area": "native_sources",
+                  "assessment": "`src/_bcrypt/src/lib.rs` and all 37 crates in `src/_bcrypt/Cargo.lock` are pure Rust with zero C libraries, `-sys` crates, or x86/arm-only assembly; native riscv64 builds and all 147 tests already pass.",
+                  "paths": []
+                }
+              ]
+            }
+          },
+          "evidence_id": "plan-pyca--bcrypt--20-r0",
+          "kind": "plan",
+          "limitations": [],
+          "reference": {
+            "path": ".state/evidence/plan-pyca--bcrypt--20-r0.json",
+            "sha256": "b0e3ac3c98c2e7811760c1f5bf7b17efede64377c68c3448476139bba19f90d2"
+          },
+          "summary": "Planned `develop` (`configuration_integration`) for `pyca/bcrypt` scoped to `.github/workflows/ci.yml` and `.github/workflows/wheel-builder.yml`. PyPI 5.1.0 ships no riscv64 wheels; all build/test dependencies are on public PyPI; maintainers `@alex` and `@reaperhulk` already endorsed starting riscv64 on `bcrypt`, approved its ~3m native test speed on `ubuntu-24.04-riscv`, and enabled RISE runners for `pyca`. Using `quay.io/pypa/manylinux_2_39_riscv64` directly avoids the `static-nodejs` blocker in `pyca/infra#754` and resolves all gaps in stale PR `#1177`."
+        }
+      ],
+      "requested_at": "2026-12-16T15:48:46.260992+00:00",
+      "tracking_issue": {
+        "description": "### Upstream repository\n\nhttps://github.com/pyca/bcrypt\n\n### Packages\n\nbcrypt\n\n### Upstream target branch\n\n_No response_\n\n### Additional notes\n\nLevel-0 riscv64 upstreaming candidate from the python-wheels dependency graph (snapshot 2026-11-30, riseproject-dev/python-wheels@1fabedb). All of its runtime, build and test dependencies are on pypi.org as pure-Python or riscv64 wheels (or as sdists RISE doesn't host). Upstream can build and test riscv64 wheels without pypi.riseproject.dev.\n\n- downstream recipe: https://github.com/riseproject-dev/python-wheels/blob/main/.github/workflows/build-bcrypt.yml (cibuildwheel)\n- version analysed: 5.0.0 (no riscv64 wheel on pypi.org)\n- build requirements: `setuptools-rust>=1.7.0`, `setuptools>=42.0.0`, `wheel`\n- runtime dependencies: none\n- test requirements used downstream: `pytest`\n- unblocks 2 other python-wheels ports that need it from pypi.riseproject.dev\n- Ubuntu 26.04 riscv64 package: `python3-bcrypt`\n\n---\n_Generated by [Claude Code](https://claude.ai/code)_",
+        "description_digest": "d1df9e8e927c70d3a59b5aefaa5f7d86d52d9dd65a4d7fd2c9a582a204a1c421",
+        "id": 6703320299,
+        "number": 20,
+        "url": "https://github.com/riseproject-dev/porting-agent/issues/20"
+      }
+    },
+    "contribution_id": "pyca--bcrypt/20",
+    "dedupe_key": "pyca--bcrypt/20@g0.r1:development_patch",
+    "distributions": [
+      "bcrypt"
+    ],
+    "expected_head": "d69b5026582f014cccbfe1cb3ba9e513fe540973",
+    "feedback_evidence_ids": [],
+    "fork": "riseproject-upstreaming/bcrypt",
+    "fork_name": "bcrypt",
+    "fork_repository_id": 1499424435,
+    "generation": 0,
+    "instructions": "The fork and its development branch riscv64-dev already exist: the controller created them before planning. Write the smallest patch to the fork's riscv64 branch that makes the upstream project build, test and release for Linux riscv64 through its own build, test and release tooling, following the nearest existing architecture pattern. The project's own CI must run on the fork: if a job is guarded to the upstream repository (for example `if: github.repository == 'owner/repo'`), lift the guard in a separate {debug} commit. The project's CI must build and test riscv64 on the fork following the project's runner topology (a native `ubuntu-24.04-riscv` row only where the project uses native per-architecture rows). If the project already has such a job, the fix may be only the {debug} commit. Review the committed series with the review loop of the worker prompt before you return it. Return the proposal and patch series as the artifact.",
+    "legacy_scope_extension": false,
+    "reason_ids": [
+      "plan-pyca--bcrypt--20-r0"
+    ],
+    "ref": "riscv64-dev",
+    "review_scope_extension": false,
+    "revision": 1,
+    "task": "development_patch",
+    "tracking_issue": 20,
+    "upstream": "pyca/bcrypt",
+    "upstream_facing": false,
+    "upstream_repository_id": 9993757
+  },
+  "digests": {
+    "task_id": "a195b50a97c13bc119d8927dfb54c5ccf637376a6c2cad13790f1cef621ad32d"
+  },
+  "evidence_id": "task-a195b50a97c13bc119d8927dfb54c5cc",
+  "kind": "task",
+  "policy_version": "2026-11-18.1-proposed",
+  "schema_version": 1,
+  "summary": "Task file of the development_patch task pyca--bcrypt/20@g0.r1:development_patch"
+}

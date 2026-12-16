@@ -1,0 +1,934 @@
+{
+  "collected_at": "2026-12-16T15:48:46.260992+00:00",
+  "contribution_id": "pyca--bcrypt/20",
+  "data": {
+    "ci": {
+      "workflows": [
+        {
+          "actions": [
+            {
+              "name": "actions/checkout",
+              "sha": "3d3c42e5aac5ba805825da76410c181273ba90b1",
+              "version": "v7.0.1"
+            },
+            {
+              "name": "astral-sh/setup-uv",
+              "sha": "36300bab3f61b84e19f32b6bd26b7897f3c7e951",
+              "version": "v10.4.2"
+            },
+            {
+              "name": "actions/cache",
+              "sha": "55cc8345863c7cc4c66a329aec7e433d2d1c52a9",
+              "version": "v6.1.0"
+            },
+            {
+              "name": "dtolnay/rust-toolchain",
+              "sha": "d915a31d3cb64096b97269d1c7dd6373c82e7d31"
+            },
+            {
+              "name": "re-actors/alls-green",
+              "sha": "b5b5b37504aa4183270bd3d855c52a67f212be35"
+            }
+          ],
+          "origin": "hand_written",
+          "path": ".github/workflows/ci.yml",
+          "proposed_change": "Add a native `linux-riscv64` test job (or explicit `RUNNER` matrix entry) on `ubuntu-24.04-riscv` using SHA-pinned `actions/checkout` (`persist-credentials: false`), `astral-sh/setup-uv` (or Python 3.12+ / 3.14t), `actions/cache`, `dtolnay/rust-toolchain`, and `nox -v` (`NOXSESSION: tests`), and include it in `all-green.needs`.",
+          "runners": [
+            {
+              "custom": false,
+              "label": "ubuntu-latest"
+            },
+            {
+              "custom": false,
+              "label": "ubuntu-24.04-arm"
+            },
+            {
+              "custom": false,
+              "label": "macos-latest"
+            },
+            {
+              "custom": false,
+              "label": "windows-latest"
+            },
+            {
+              "custom": false,
+              "label": "windows-11-arm"
+            },
+            {
+              "custom": true,
+              "label": "ubuntu-24.04-riscv"
+            }
+          ],
+          "toolchain_setup": [
+            "astral-sh/setup-uv",
+            "dtolnay/rust-toolchain"
+          ]
+        },
+        {
+          "actions": [
+            {
+              "name": "actions/checkout",
+              "sha": "3d3c42e5aac5ba805825da76410c181273ba90b1",
+              "version": "v7.0.1"
+            },
+            {
+              "name": "actions/upload-artifact",
+              "sha": "cf430e030ddbb5b0abf93d22962f4752f3646cd9",
+              "version": "v7.0.2"
+            },
+            {
+              "name": "actions/download-artifact",
+              "sha": "9000827ccba6bdab643e8b6fd33ac0654aef8333",
+              "version": "v8.0.2"
+            },
+            {
+              "name": "dtolnay/rust-toolchain",
+              "sha": "d915a31d3cb64096b97269d1c7dd6373c82e7d31"
+            },
+            {
+              "name": "astral-sh/setup-uv",
+              "sha": "36300bab3f61b84e19f32b6bd26b7897f3c7e951",
+              "version": "v10.4.2"
+            }
+          ],
+          "origin": "hand_written",
+          "path": ".github/workflows/wheel-builder.yml",
+          "proposed_change": "Add a native `manylinux-riscv64` job on `ubuntu-24.04-riscv` using official `quay.io/pypa/manylinux_2_39_riscv64` (no `static-nodejs` or OpenSSL needed), installing Rust via `rustup`, building `abi3` (`cp39` or lowest available `/opt/python` CPython), `cp314-cp314t`, and `cp315-cp315t` (`abi3t`) wheels, repairing with `auditwheel repair`, running the identical `bcrypt.hashpw`/`checkpw` smoke test, and uploading `bcrypt-*` artifacts with SHA-pinned `actions/upload-artifact`.",
+          "runners": [
+            {
+              "custom": false,
+              "label": "ubuntu-latest"
+            },
+            {
+              "custom": false,
+              "label": "ubuntu-24.04-arm"
+            },
+            {
+              "custom": false,
+              "label": "macos-15"
+            },
+            {
+              "custom": false,
+              "label": "windows-latest"
+            },
+            {
+              "custom": false,
+              "label": "windows-11-arm"
+            },
+            {
+              "custom": true,
+              "label": "ubuntu-24.04-riscv"
+            }
+          ],
+          "toolchain_setup": [
+            "/opt/python/${{ matrix.PYTHON.VERSION }}/bin/python (inside manylinux container)",
+            "rustup / dtolnay/rust-toolchain"
+          ]
+        },
+        {
+          "actions": [
+            {
+              "name": "dawidd6/action-download-artifact",
+              "sha": "a92c7ae74cf1df8810783758581e485ac3aaa309",
+              "version": "v28"
+            },
+            {
+              "name": "pypa/gh-action-pypi-publish",
+              "sha": "7245906fb61fa33a13554f9d5fb856fe61758086",
+              "version": "v1.14.3"
+            }
+          ],
+          "origin": "hand_written",
+          "path": ".github/workflows/pypi-publish.yml",
+          "proposed_change": "No change needed: automatically collects all `bcrypt*` wheel files from `Wheel Builder` artifacts.",
+          "runners": [
+            {
+              "custom": false,
+              "label": "ubuntu-latest"
+            }
+          ],
+          "toolchain_setup": []
+        }
+      ]
+    },
+    "contribution_guidelines": {
+      "commit_conventions": {
+        "examples": [
+          "Drop x86-64 macOS: test and build wheels on arm64 only (#1290)",
+          "Move PyPy support from 3.11 to 3.12 (#1288)",
+          "Restore Windows on ARM64 testing and wheel builds (#1286)",
+          "Use uv-managed Python instead of actions/setup-python (#1287)",
+          "Add Python 3.15 and free-threaded 3.15 to CI and the wheel builder (#1268)",
+          "Harden GitHub Actions workflows per zizmor findings (#1212)"
+        ],
+        "observations": "Human PRs are squash-merged into `main` as a single commit with plain imperative English subjects (no Conventional Commits prefixes: 0/15 human commits used prefixes; 12/15 started uppercase, 0/15 ended with a period, 0/15 included `Signed-off-by:`). Keep commit titles concise (under ~72 chars before GitHub appends ` (#N)`) and explain motivation and verification in the commit/PR body.",
+        "rules": {
+          "body_line_max_length": null,
+          "body_required": false,
+          "max_commits": 1,
+          "signed_off_by_required": false,
+          "title_capitalization": "any",
+          "title_max_length": 79,
+          "title_prefix_required": false,
+          "title_prefixes": [],
+          "title_trailing_period": "forbidden"
+        },
+        "sample": {
+          "commits": 120,
+          "range": "f9c24e9c129d..d69b5026582f (last 120 non-merge commits on main)"
+        },
+        "sources": [
+          {
+            "finding": "Sampled the last 120 non-merge commits (`f9c24e9c129d..d69b5026582f`, including 15 human commits and 105 dependabot commits); all PRs are squash-merged with `(#N)` suffixes.",
+            "url": "https://github.com/pyca/bcrypt/commits/main"
+          }
+        ],
+        "title_lengths": {
+          "max": 77,
+          "median": 57,
+          "p90": 63
+        }
+      },
+      "contributing": {
+        "documents": [],
+        "instructions": [
+          "Run `nox -s tests` (100% coverage required), `nox -s pep8`, `nox -s mypy`, and `nox -s packaging` where applicable.",
+          "Pin every GitHub Action in `.github/workflows/` to a full 40-character commit SHA with a version comment and set `persist-credentials: false` on `actions/checkout` (`#1212`).",
+          "Do not edit `CHANGELOG.rst` in non-release PRs; maintainers update `CHANGELOG.rst` during release PRs (`#1291`)."
+        ],
+        "searched": [
+          "CONTRIBUTING.md",
+          "CONTRIBUTING.rst",
+          ".github/CONTRIBUTING.md",
+          ".github/CONTRIBUTING.rst",
+          "DEVELOPMENT.md",
+          "docs/contributing*",
+          "pyca/.github"
+        ],
+        "sources": [
+          {
+            "finding": "Repository root contains no `CONTRIBUTING.*`, `DEVELOPMENT.md`, or `docs/` directory.",
+            "url": "https://github.com/pyca/bcrypt/tree/d69b5026582f014cccbfe1cb3ba9e513fe540973"
+          },
+          {
+            "finding": "Defines the required local/CI validation sessions: `tests` (100% coverage), `pep8` (`ruff check` and `ruff format --check`), `mypy`, and `packaging` (`check-manifest` and `readme_renderer`).",
+            "url": "https://github.com/pyca/bcrypt/blob/d69b5026582f014cccbfe1cb3ba9e513fe540973/noxfile.py"
+          }
+        ],
+        "status": "none_found"
+      },
+      "pull_request_template": {
+        "searched": [
+          "PULL_REQUEST_TEMPLATE.md",
+          "pull_request_template.md",
+          ".github/PULL_REQUEST_TEMPLATE.md",
+          ".github/pull_request_template.md",
+          ".github/PULL_REQUEST_TEMPLATE/",
+          "docs/PULL_REQUEST_TEMPLATE.md",
+          "docs/pull_request_template.md",
+          "pyca/.github"
+        ],
+        "sources": [
+          {
+            "finding": "Root directory listing confirms no `PULL_REQUEST_TEMPLATE.md` or `docs/` directory exists.",
+            "url": "https://github.com/pyca/bcrypt/tree/d69b5026582f014cccbfe1cb3ba9e513fe540973"
+          },
+          {
+            "finding": "`.github/` contains only `config/`, `dependabot.yml`, and `workflows/`; no PR template exists, and `pyca/.github` returns 404.",
+            "url": "https://github.com/pyca/bcrypt/tree/d69b5026582f014cccbfe1cb3ba9e513fe540973/.github"
+          }
+        ],
+        "status": "none_found",
+        "templates": []
+      },
+      "reviewers": {
+        "expectations": [
+          "Pair any new wheel architecture in `.github/workflows/wheel-builder.yml` with per-commit native CI testing in `.github/workflows/ci.yml` (`#1177`).",
+          "Use native `ubuntu-24.04-riscv` runners; never use QEMU emulation or cross-compilation (`#1177`, `pyca/infra#749`).",
+          "Build Linux wheels inside `quay.io/pypa/manylinux_2_39_riscv64`, repair with `auditwheel repair`, and verify with the existing import + `hashpw`/`checkpw` smoke test (`#206`).",
+          "Pin every GitHub Action to a full 40-char commit SHA with version comment, keep `permissions: contents: read`, and set `persist-credentials: false` on checkout (`#1212`).",
+          "Use explicit `RUNNER` keys in matrix entries instead of conditional `runs-on` expressions, and keep the Python matrix lean without `allow-prereleases` (`#1043`, `#1268`)."
+        ],
+        "paths": [
+          {
+            "codeowners": [],
+            "path": ".github/workflows/ci.yml",
+            "reviewers": [
+              {
+                "expectations": "Keep CI matrices lean with no redundant Python versions on secondary runners, never use `allow-prereleases`, and maintain fast native CI runs.",
+                "login": "alex",
+                "review_urls": [
+                  "https://github.com/pyca/bcrypt/pull/1268#discussion_r4353866451",
+                  "https://github.com/pyca/bcrypt/pull/1268#discussion_r4353868164",
+                  "https://github.com/pyca/bcrypt/pull/1287#pullrequestreview-6137344602"
+                ],
+                "role": "Core maintainer and primary approver of CI workflow PRs"
+              },
+              {
+                "expectations": "Use native ephemeral runners (no QEMU or cross-compilation), explicit `RUNNER` keys in matrix entries rather than conditional `runs-on` expressions, and SHA-pinned actions with `persist-credentials: false`.",
+                "login": "reaperhulk",
+                "review_urls": [
+                  "https://github.com/pyca/bcrypt/pull/1043#discussion_r2190290983",
+                  "https://github.com/pyca/bcrypt/pull/1177#issuecomment-4083313092"
+                ],
+                "role": "Core maintainer and CI/release reviewer"
+              }
+            ]
+          },
+          {
+            "codeowners": [],
+            "path": ".github/workflows/wheel-builder.yml",
+            "reviewers": [
+              {
+                "expectations": "Keep wheel-builder matrix entries clean and consistent with existing `abi3`, `cp314t`, and `cp315-abi3t` targets; avoid unnecessary excludes or duplicate workflows.",
+                "login": "alex",
+                "review_urls": [
+                  "https://github.com/pyca/bcrypt/pull/984",
+                  "https://github.com/pyca/bcrypt/pull/1286#pullrequestreview-6137383364",
+                  "https://github.com/pyca/bcrypt/pull/1288#pullrequestreview-6140054508"
+                ],
+                "role": "Core maintainer and wheel-builder author/approver"
+              },
+              {
+                "expectations": "Build Linux wheels inside official `quay.io/pypa/manylinux*` containers (not bare Ubuntu), repair with `auditwheel repair`, run the `bcrypt.hashpw`/`checkpw` smoke test, ship `abi3` wheels, and test the architecture in `ci.yml`.",
+                "login": "reaperhulk",
+                "review_urls": [
+                  "https://github.com/pyca/bcrypt/pull/984#pullrequestreview-2649457795",
+                  "https://github.com/pyca/bcrypt/pull/1043#discussion_r2190297485",
+                  "https://github.com/pyca/bcrypt/pull/1177#issuecomment-4083313092",
+                  "https://github.com/pyca/bcrypt/issues/206#issuecomment-665069137"
+                ],
+                "role": "Core maintainer and release manager"
+              }
+            ]
+          }
+        ],
+        "searched": [
+          "CODEOWNERS",
+          ".github/CODEOWNERS",
+          "docs/CODEOWNERS",
+          "Recent merged PRs touching .github/workflows/ci.yml and .github/workflows/wheel-builder.yml (#984, #1043, #1212, #1268, #1286, #1287, #1288, #1290, #1291)"
+        ],
+        "sources": [
+          {
+            "finding": "`@alex` reviewed and approved `.github/workflows/ci.yml` and `.github/workflows/wheel-builder.yml` changes, requesting removal of redundant Python rows and `allow-prereleases`.",
+            "url": "https://github.com/pyca/bcrypt/pull/1268#pullrequestreview-5986448326"
+          },
+          {
+            "finding": "`@reaperhulk` reviewed `.github/workflows/ci.yml` and `.github/workflows/wheel-builder.yml`, requesting explicit `RUNNER` keys in matrix entries instead of inline conditionals.",
+            "url": "https://github.com/pyca/bcrypt/pull/1043#pullrequestreview-2994173319"
+          },
+          {
+            "finding": "`@reaperhulk` reviewed riscv64 wheel-builder changes and required native ephemeral CI testing alongside wheel builds.",
+            "url": "https://github.com/pyca/bcrypt/pull/1177#issuecomment-4083313092"
+          }
+        ],
+        "status": "found"
+      },
+      "series_requirements": []
+    },
+    "contribution_id": "pyca--bcrypt/20",
+    "dependency_graph": {
+      "assessment": "`bcrypt` 5.1.0 has zero required runtime dependencies, two optional extras (`pytest`, `mypy`), and 45 direct reverse dependencies in the graph.\n\n- Graph comparison with checkout: `pyproject.toml` confirms zero runtime `dependencies` and matches the graph's two optional extras (`tests = [\"pytest>=3.2.1,!=3.3.0\"]`, `typecheck = [\"mypy\"]`) and `requires-python = \">= 3.9\"`.\n- Omissions in graph: the PyPI graph node omits PEP 517 build-system dependencies (`setuptools>=70.1.0`, `setuptools-rust>=1.7.0`) and the 37 Cargo crates in `src/_bcrypt/Cargo.lock` (`pyo3`, `bcrypt`, `bcrypt-pbkdf`, `base64`, `subtle`, `getrandom`, etc.).\n- Reverse dependencies: 45 PyPI packages directly depend on `bcrypt`, including `paramiko`, `Django`, `cryptography`, `mitmproxy`, `matrix-synapse`, `homeassistant`, `keystone`, `Flask-Bcrypt`, `pwdlib`, and `spyder`.\n- Distribution status: the graph also records Ubuntu `resolute` `riscv64` binary package `python3-bcrypt` 5.0.0-3build1, confirming clean native compilation on riscv64.",
+      "canonical_project": "https://packagegraph.github.io/d/pkg/pypi/index/any/bcrypt",
+      "query": {
+        "query": "PREFIX core: <https://purl.org/packagegraph/ontology/core#>\nPREFIX pypi: <https://purl.org/packagegraph/ontology/pypi#>\nSELECT ?pkg ?version ?requiresPython ?dep ?revDepCount WHERE {\n  BIND(<https://packagegraph.github.io/d/pkg/pypi/index/any/bcrypt/5.1.0> AS ?pkg)\n  OPTIONAL { ?pkg core:hasVersion ?version }\n  OPTIONAL { ?pkg pypi:requiresPython ?requiresPython }\n  OPTIONAL { ?pkg core:directlyDependsOn ?dep }\n  {\n    SELECT (COUNT(DISTINCT ?rev) AS ?revDepCount) WHERE {\n      ?rev core:directlyDependsOn <https://packagegraph.github.io/d/pkg/pypi/index/any/bcrypt> .\n    }\n  }\n}"
+      },
+      "result": {
+        "head": {
+          "vars": [
+            "pkg",
+            "version",
+            "requiresPython",
+            "dep",
+            "revDepCount"
+          ]
+        },
+        "results": {
+          "bindings": [
+            {
+              "dep": {
+                "type": "uri",
+                "value": "https://packagegraph.github.io/d/pkg/pypi/index/any/pytest"
+              },
+              "pkg": {
+                "type": "uri",
+                "value": "https://packagegraph.github.io/d/pkg/pypi/index/any/bcrypt/5.1.0"
+              },
+              "requiresPython": {
+                "type": "literal",
+                "value": ">=3.9"
+              },
+              "revDepCount": {
+                "datatype": "http://www.w3.org/2001/XMLSchema#integer",
+                "type": "literal",
+                "value": "45"
+              },
+              "version": {
+                "type": "uri",
+                "value": "https://packagegraph.github.io/d/ver/pypi/index/bcrypt/5.1.0"
+              }
+            },
+            {
+              "dep": {
+                "type": "uri",
+                "value": "https://packagegraph.github.io/d/pkg/pypi/index/any/mypy"
+              },
+              "pkg": {
+                "type": "uri",
+                "value": "https://packagegraph.github.io/d/pkg/pypi/index/any/bcrypt/5.1.0"
+              },
+              "requiresPython": {
+                "type": "literal",
+                "value": ">=3.9"
+              },
+              "revDepCount": {
+                "datatype": "http://www.w3.org/2001/XMLSchema#integer",
+                "type": "literal",
+                "value": "45"
+              },
+              "version": {
+                "type": "uri",
+                "value": "https://packagegraph.github.io/d/ver/pypi/index/bcrypt/5.1.0"
+              }
+            }
+          ]
+        }
+      },
+      "success": true,
+      "tool": "project_graph_query"
+    },
+    "ecosystem_report": {
+      "status": "absent"
+    },
+    "expected_revision": 0,
+    "highlights": [
+      "`pyca/bcrypt` is a pure-Rust PyO3 password-hashing extension built with `setuptools-rust` and zero C or OpenSSL dependencies.",
+      "PyPI 5.1.0 ships `x86_64`, `aarch64`, and `armv7l` Linux wheels, while `riscv64` wheels are absent on PyPI (RISE hosts 5.0.0 downstream).",
+      "Maintainers `@alex` and `@reaperhulk` approved `bcrypt` speed on native `ubuntu-24.04-riscv` runners and enabled RISE runners for the `pyca` org.",
+      "Open PR `#1177` is stale and omits `ci.yml` tests, `manylinux` containers, SHA-pinned actions, and `abi3`/`cp314t`/`abi3t` wheel parity.",
+      "Decision: `develop` (`configuration_integration`) touching `.github/workflows/ci.yml` and `.github/workflows/wheel-builder.yml`."
+    ],
+    "history": [
+      {
+        "decision": "Opened 2026-03-18 by `@gounthar` initially with QEMU, which `@reaperhulk` rejected because pyca requires native ephemeral CI runners and will not ship wheels for untested architectures. Updated to native `ubuntu-24.04-riscv` on 2026-03-18 and 2026-05-04, but remains stalled because it only edits `wheel-builder.yml` (no `ci.yml` tests), builds bare-metal without a `manylinux` container, uses unpinned actions, and omits `abi3`/`cp314t`/`abi3t` parity.",
+        "outcome": "open",
+        "review_urls": [
+          "https://github.com/pyca/bcrypt/pull/1177#issuecomment-4083313092"
+        ],
+        "reviewers": [
+          "reaperhulk"
+        ],
+        "url": "https://github.com/pyca/bcrypt/pull/1177"
+      },
+      {
+        "decision": "Open tracking issue for adding riscv64 Docker images (`cryptography-runner-ubuntu-rolling:riscv64`, `cryptography-manylinux_2_39:riscv64`) to `pyca/infra`.",
+        "outcome": "open",
+        "review_urls": [],
+        "reviewers": [],
+        "url": "https://github.com/pyca/infra/issues/748"
+      },
+      {
+        "decision": "Open PR adding riscv64 Docker images to `pyca/infra`. `@alex` rejected cross-compilation and noted 10-minute `cryptography` builds are too slow, but explicitly suggested starting with `bcrypt`; `@reaperhulk` approved `bcrypt`'s ~2m55s warm / ~3m53s cold test speed on `ubuntu-24.04-riscv`, and `@alex` enabled RISE runners for `pyca`. Blocked because `cryptography-linux/Dockerfile` requires `ghcr.io/pyca/static-nodejs-riscv64` (`pyca/infra#754`).",
+        "outcome": "open",
+        "review_urls": [
+          "https://github.com/pyca/infra/pull/749#issuecomment-4154146158",
+          "https://github.com/pyca/infra/pull/749#issuecomment-4158947566",
+          "https://github.com/pyca/infra/pull/749#issuecomment-4161585050",
+          "https://github.com/pyca/infra/pull/749#issuecomment-4224032407",
+          "https://github.com/pyca/infra/pull/749#issuecomment-4374952715"
+        ],
+        "reviewers": [
+          "alex",
+          "reaperhulk"
+        ],
+        "url": "https://github.com/pyca/infra/pull/749"
+      },
+      {
+        "decision": "Open PR adding `ubuntu-24.04-riscv` to `build-static-node.yml` in `pyca/infra`. Compiling Node.js v24.5.0 from source in Alpine on riscv64 timed out at 8 hours (13h10m on SpacemiT K1), blocking `pyca/infra#749`.",
+        "outcome": "open",
+        "review_urls": [
+          "https://github.com/pyca/infra/pull/754#issuecomment-4255880311",
+          "https://github.com/pyca/infra/pull/754#issuecomment-4261260813"
+        ],
+        "reviewers": [
+          "alex",
+          "reaperhulk"
+        ],
+        "url": "https://github.com/pyca/infra/pull/754"
+      },
+      {
+        "decision": "Closed by `@alex` on 2026-06-06 because `pyca/cryptography` infra dependencies (`static-nodejs`) could not build in under 8 hours on available riscv64 runners; maintainers remain open to reopening once faster builders exist.",
+        "outcome": "closed_unmerged",
+        "review_urls": [
+          "https://github.com/pyca/cryptography/issues/14460#issuecomment-4045972271",
+          "https://github.com/pyca/cryptography/issues/14460#issuecomment-4048440395",
+          "https://github.com/pyca/cryptography/issues/14460#issuecomment-4640210659"
+        ],
+        "reviewers": [
+          "alex",
+          "reaperhulk"
+        ],
+        "url": "https://github.com/pyca/cryptography/issues/14460"
+      }
+    ],
+    "maintainers": [
+      {
+        "name": "Alex Gaynor (`@alex`)",
+        "role": "Core pyca maintainer, code reviewer, and release/infrastructure owner for `pyca/bcrypt`, `pyca/cryptography`, and `pyca/infra`.",
+        "sources": [
+          "https://github.com/pyca/bcrypt/pull/1268#pullrequestreview-5986448326",
+          "https://github.com/pyca/bcrypt/pull/1291#pullrequestreview-6140363556",
+          "https://github.com/pyca/infra/pull/749#issuecomment-4224032407"
+        ]
+      },
+      {
+        "name": "Paul Kehrer (`@reaperhulk`)",
+        "role": "Core pyca maintainer, release manager, and CI/wheel-builder reviewer for `pyca/bcrypt` and `pyca/infra`.",
+        "sources": [
+          "https://github.com/pyca/bcrypt/pull/1177#issuecomment-4083313092",
+          "https://github.com/pyca/bcrypt/pull/1043#pullrequestreview-2994173319",
+          "https://github.com/pyca/bcrypt/pull/1291",
+          "https://github.com/pyca/infra/pull/749#issuecomment-4161585050"
+        ]
+      }
+    ],
+    "project": {
+      "build_and_test": "`pyca/bcrypt` uses PEP 517 `setuptools.build_meta` with `setuptools>=70.1.0` and `setuptools-rust>=1.7.0` (`pyproject.toml`) to compile `src/_bcrypt/Cargo.toml` into `bcrypt._bcrypt`.\n\n- Local and CI test sessions are driven by `noxfile.py`: `nox -s tests` installs `coverage` and `.[tests]` (`pytest>=3.2.1,!=3.3.0`) and runs `coverage run -m pytest --strict-markers` with `--fail-under 100`.\n- Additional `nox` sessions run `ruff` (`pep8`), `mypy tests/` (`mypy`), and `check-manifest` + `readme_renderer` (`packaging`).\n- `.github/workflows/ci.yml` runs `linux` (CPython 3.9 to 3.15t, PyPy 3.12, Rust MSRV 1.85/beta/nightly via `astral-sh/setup-uv` and `dtolnay/rust-toolchain`), `macos`, `windows` (`x86`, `x64`, `arm64`), `alpine` (`x86_64`, `aarch64`), and `linux-distros` (`ubuntu-rolling` `aarch64` and `armv7l`), gated by `all-green`.\n- `.github/workflows/wheel-builder.yml` builds the sdist and then builds `abi3` (`cp39`), `cp314-cp314t`, `abi3t` (`cp315`), and PyPy 3.12 wheels via `pip wheel` + `auditwheel repair` + import/hashpw/checkpw smoke test inside `ghcr.io/pyca/cryptography-manylinux*` and `cryptography-musllinux*` containers.\n- `.github/workflows/pypi-publish.yml` automatically collects all `bcrypt*` artifacts from completed tag-triggered `Wheel Builder` runs and publishes them to PyPI via `pypa/gh-action-pypi-publish`.",
+      "build_systems": [
+        "setuptools",
+        "setuptools-rust",
+        "cargo",
+        "nox"
+      ],
+      "languages": [
+        "Python",
+        "Rust"
+      ],
+      "release_channels": [
+        {
+          "evidence": "PyPI JSON API for `bcrypt` 5.1.0 lists 43 wheels (`manylinux2014`/`manylinux_2_28`/`manylinux_2_34`/`musllinux_1_2` for `x86_64` and `aarch64`, `manylinux_2_31_armv7l`, `macosx_11_0_arm64`, `win32`/`win_amd64`/`win_arm64`) plus `bcrypt-5.1.0.tar.gz`, with zero `riscv64` wheels.",
+          "kind": "pypi",
+          "name": "bcrypt",
+          "riscv64": "absent",
+          "url": "https://pypi.org/project/bcrypt/"
+        },
+        {
+          "evidence": "Downstream RISE PEP 503 index hosts `bcrypt-5.0.0-cp314-cp314t-manylinux_2_34_riscv64.manylinux_2_39_riscv64.whl` and `bcrypt-5.0.0-cp314-cp314t-musllinux_1_2_riscv64.whl` built via `riseproject-dev/python-wheels`.",
+          "kind": "other",
+          "name": "RISE python-wheels index (bcrypt)",
+          "riscv64": "published",
+          "url": "https://pypi.riseproject.dev/simple/bcrypt/"
+        },
+        {
+          "evidence": "`project_graph_query` confirms Debian/Ubuntu `resolute` `riscv64` binary package `python3-bcrypt` 5.0.0-3build1 (223796 bytes, depending on `libc6`, `libgcc-s1`, `python3`).",
+          "kind": "distribution_package",
+          "name": "Ubuntu 26.04 (resolute) python3-bcrypt",
+          "riscv64": "published",
+          "url": "https://github.com/pyca/bcrypt"
+        }
+      ],
+      "riscv64_toolchain": "Rust target `riscv64gc-unknown-linux-gnu` is Tier 2 with Host Tools (MSRV is 1.85; `rustc 1.100.1` and `Python 3.12.3` verified in the `ubuntu-24.04-riscv` reproduction image). `src/_bcrypt/Cargo.lock` contains 37 pure-Rust crates (`pyo3 0.30.1`, `bcrypt 0.19.3`, `bcrypt-pbkdf 0.11.0`, `base64 0.23.1`, `subtle 2.6.1`, `getrandom 0.4.4`, `libc 0.2.191`, `portable-atomic 1.15.0`, `cpufeatures 0.3.2`, etc.) with zero `-sys` crates, zero C libraries, and zero architecture-specific assembly blockers.\n\nAll Python build and test dependencies are available on public PyPI without needing `https://pypi.riseproject.dev/simple`: `setuptools` 84.2.1, `setuptools-rust` 1.14.0, `wheel` 0.48.0, `semantic-version` 2.10.0, `pytest` 9.2.0, `nox` 2026.10.20, `auditwheel` 6.8.2, `pluggy` 1.7.0, `iniconfig` 2.3.1, and `packaging` 26.4 ship `py3-none-any` wheels; `coverage` 7.18.0 and `uv` 0.13.16 ship native `manylinux_2_31_riscv64` wheels on public PyPI. Official `quay.io/pypa/manylinux_2_39_riscv64` provides the PEP 600 manylinux container environment for riscv64."
+    },
+    "proposal": {
+      "admission_class": "configuration_integration",
+      "allowed_paths": [
+        ".github/workflows/ci.yml",
+        ".github/workflows/wheel-builder.yml"
+      ],
+      "decision": "develop",
+      "next_steps": [
+        "Add a lean native `ubuntu-24.04-riscv` test job to `.github/workflows/ci.yml` using SHA-pinned actions (`astral-sh/setup-uv`, `actions/cache`, `dtolnay/rust-toolchain`) and add it to `all-green.needs`.",
+        "Add a native `ubuntu-24.04-riscv` wheel-building job to `.github/workflows/wheel-builder.yml` using `quay.io/pypa/manylinux_2_39_riscv64`, `rustup`, `auditwheel repair`, the `bcrypt.hashpw`/`checkpw` smoke test, and SHA-pinned artifact actions.",
+        "Validate both workflows end-to-end on the fork (`riseproject-upstreaming/bcrypt`) and verify wheel tags (`manylinux_2_39_riscv64`), `abi3`/`cp314t`/`abi3t` coverage, and CI wall time (~3 minutes warm)."
+      ],
+      "path_coverage": [
+        {
+          "area": "build",
+          "assessment": "Add a native `ubuntu-24.04-riscv` job using `quay.io/pypa/manylinux_2_39_riscv64` and `rustup` to build `abi3`, `cp314-cp314t`, and `cp315-abi3t` wheels (matching installed `/opt/python` versions), repair with `auditwheel repair`, run the smoke test, and upload `bcrypt-*` artifacts with SHA-pinned actions.",
+          "paths": [
+            ".github/workflows/wheel-builder.yml"
+          ]
+        },
+        {
+          "area": "test",
+          "assessment": "Add native `ubuntu-24.04-riscv` test coverage running `nox -v` (`NOXSESSION: tests`, 100% coverage) using SHA-pinned `actions/checkout`, `astral-sh/setup-uv`, `actions/cache`, and `dtolnay/rust-toolchain`, and wire the job into `all-green.needs`.",
+          "paths": [
+            ".github/workflows/ci.yml"
+          ]
+        },
+        {
+          "area": "release",
+          "assessment": "`.github/workflows/pypi-publish.yml` dynamically discovers all `bcrypt*` files from `Wheel Builder` artifacts via `find tmpdist/ -type f -name 'bcrypt*'` and publishes them via `pypa/gh-action-pypi-publish`; `release.py` only signs and pushes git tags. Neither file needs changes.",
+          "paths": []
+        },
+        {
+          "area": "packaging",
+          "assessment": "`pyproject.toml`, `MANIFEST.in`, and `src/_bcrypt/Cargo.toml` are architecture-independent and already support `riscv64gc-unknown-linux-gnu` and `abi3`/`abi3t` via `setuptools-rust` and `pyo3` without metadata edits.",
+          "paths": []
+        },
+        {
+          "area": "documentation",
+          "assessment": "`README.rst` describes generic Linux source installation without enumerating wheel architectures, and `CHANGELOG.rst` is updated only in maintainer release PRs (`#1291`).",
+          "paths": []
+        },
+        {
+          "area": "native_sources",
+          "assessment": "`src/_bcrypt/src/lib.rs` and all 37 crates in `src/_bcrypt/Cargo.lock` are pure Rust with zero C libraries, `-sys` crates, or x86/arm-only assembly; native riscv64 builds and all 147 tests already pass.",
+          "paths": []
+        }
+      ],
+      "rationale": "`pyca/bcrypt` is ready for a concrete, bounded `configuration_integration` contribution advancing official `riscv64` CI testing and PyPI wheel publishing.\n\n- **Release coverage gap**: PyPI 5.1.0 publishes 43 wheels (`x86_64`, `aarch64`, `armv7l`, macOS `arm64`, Windows `x86`/`x64`/`arm64`) and zero `riscv64` wheels. Downstream `https://pypi.riseproject.dev/simple/bcrypt/` only hosts 5.0.0 `cp314t` wheels.\n- **Dependencies and toolchain**: `bcrypt` is pure Rust (`src/_bcrypt/Cargo.toml`, MSRV 1.85, 37 Cargo crates, zero `-sys` or C libraries) with zero runtime Python dependencies. All build and test dependencies (`setuptools`, `setuptools-rust`, `wheel`, `semantic-version`, `pytest`, `coverage`, `nox`, `auditwheel`, `uv`) are on public PyPI as `py3-none-any` or native `riscv64` wheels; no `PIP_EXTRA_INDEX_URL` or `PIP_PREFER_BINARY` overrides are needed.\n- **Maintainer readiness and architecture precedent**: `pyca/bcrypt` uses dedicated native runners per architecture (`ubuntu-latest` for `x86_64`, `ubuntu-24.04-arm` for `aarch64` and `armv7l`, `windows-11-arm` for Windows ARM64, `macos-15` for macOS arm64; see `#984`, `#1043`, `#1286`), never QEMU or cross-compilation. Therefore `ubuntu-24.04-riscv` matches the established native-per-architecture topology. In `pyca/infra#749`, `@alex` explicitly recommended starting with `bcrypt`, `@reaperhulk` explicitly accepted its ~2m55s warm / ~3m53s cold `nox -s tests` runtime on `ubuntu-24.04-riscv`, and `@alex` enabled the RISE RISC-V runners for the `pyca` org.\n- **Unblocking `pyca/infra#754` and superseding `#1177`**: `pyca/infra#749` is blocked only because `cryptography-linux/Dockerfile` pulls `ghcr.io/pyca/static-nodejs-riscv64` (`pyca/infra#754` timed out at 8 hours building V8 on Alpine). `bcrypt` does not use OpenSSL, and `quay.io/pypa/manylinux_2_39_riscv64` (Debian/glibc 2.39) runs GitHub Actions natively without `static-nodejs`. A clean patch adding both (1) native `ubuntu-24.04-riscv` testing in `.github/workflows/ci.yml` (wired into `all-green`) and (2) `quay.io/pypa/manylinux_2_39_riscv64` wheel builds (`abi3`, `cp314t`, `cp315-abi3t` as supported by the image's `/opt/python` installations, repaired with `auditwheel repair`, smoke-tested, and uploaded as `bcrypt-*` artifacts) satisfies every maintainer constraint (`#206`, `#1043`, `#1177`, `#1212`, `#1268`).\n- **Release graph and fork guards**: Neither `ci.yml` nor `wheel-builder.yml` has fork guards. PRs editing `wheel-builder.yml` automatically trigger `Wheel Builder`, and `.github/workflows/pypi-publish.yml` dynamically discovers all `bcrypt*` artifacts with zero changes required.\n- **Risks**: (1) Verify which `/opt/python/*` interpreters exist in `quay.io/pypa/manylinux_2_39_riscv64` (e.g., whether `cp39-cp39`, `cp314-cp314t`, and `cp315-cp315t` are all present, or whether the `abi3` floor should be `cp39` vs the lowest installed CPython in that image). (2) Verify whether `quay.io/pypa/manylinux_2_39_riscv64` works as a job `container:` directly on `ubuntu-24.04-riscv` without `/staticnodehost` mounts, or whether invoking `docker run` inside a step is cleaner. (3) Keep `ci.yml` riscv64 matrix minimal (e.g., 1 to 2 Python versions with Cargo cache) so wall time stays within `@reaperhulk`'s ~4-minute comfort zone.",
+      "required_changes": [
+        "Add native `ubuntu-24.04-riscv` `nox -s tests` job in `.github/workflows/ci.yml` and wire it into `all-green`.",
+        "Add `quay.io/pypa/manylinux_2_39_riscv64` wheel builds on `ubuntu-24.04-riscv` in `.github/workflows/wheel-builder.yml` producing `bcrypt-*` artifacts for `pypi-publish.yml`."
+      ],
+      "why": [
+        "PyPI `bcrypt` 5.1.0 ships no `riscv64` wheels, while the pure-Rust extension builds and passes all 147 tests on native `ubuntu-24.04-riscv`.",
+        "Maintainers `@alex` and `@reaperhulk` already endorsed starting riscv64 on `bcrypt`, accepted its ~3-minute test speed, and enabled RISE runners for `pyca`.",
+        "Unlike `cryptography`, `bcrypt` needs neither OpenSSL nor `static-nodejs`, so it can use `quay.io/pypa/manylinux_2_39_riscv64` directly without waiting on `pyca/infra#754`.",
+        "A bounded 2-file workflow patch resolves every gap that stalled `#1177` (missing `ci.yml` tests, bare-host builds, unpinned actions, and missing `abi3`/`abi3t` parity)."
+      ]
+    },
+    "research": {
+      "blogs": {
+        "coverage": {
+          "complete": true,
+          "scope": "Checked `README.rst`, `pyproject.toml`, `https://github.com/pyca`, and web search for any official pyca or bcrypt blog."
+        },
+        "findings": "Neither `pyca/bcrypt` nor the `pyca` organization maintains an official project blog; release notes and announcements are published in `CHANGELOG.rst`, GitHub PRs/issues, and `cryptography-dev@python.org`.",
+        "justification": "Confirmed from `README.rst`, `pyproject.toml`, `github.com/pyca`, and web search that neither `pyca/bcrypt` nor the `pyca` organization operates a project blog.",
+        "queries": [
+          "web_search(queries=['pyca blog bcrypt riscv64 OR \"pyca\" blog', '\"pyca\" \"bcrypt\" riscv64'])"
+        ],
+        "sources": [
+          {
+            "finding": "Links only to PyPI, GitHub Actions, `CHANGELOG.rst`, and `cryptography.io/en/latest/security.html`; no blog exists.",
+            "url": "https://github.com/pyca/bcrypt/blob/d69b5026582f014cccbfe1cb3ba9e513fe540973/README.rst"
+          },
+          {
+            "finding": "`[project.urls]` lists only `homepage` and `changelog`, confirming no blog channel.",
+            "url": "https://github.com/pyca/bcrypt/blob/d69b5026582f014cccbfe1cb3ba9e513fe540973/pyproject.toml"
+          }
+        ],
+        "status": "not_applicable"
+      },
+      "ci_history": {
+        "coverage": {
+          "complete": true,
+          "scope": "Inspected all 4 workflow files in `./fork/.github/workflows/`, recent workflow runs and commit histories for `ci.yml` and `wheel-builder.yml`, and `pyca/infra`'s Docker image builder and Dockerfile."
+        },
+        "findings": "The project's CI topology uses dedicated native runners per architecture (`ubuntu-latest` for `x86_64`, `ubuntu-24.04-arm` for `aarch64` and `armv7l`, `windows-11-arm` for Windows ARM64, `macos-15` for macOS arm64), never QEMU or cross-compilation. There are no fork guards in `ci.yml` or `wheel-builder.yml`, and PRs modifying `.github/workflows/wheel-builder.yml` automatically trigger the `Wheel Builder` workflow. `ci.yml` recently migrated to `astral-sh/setup-uv` (`#1287`) and SHA-pinned all actions (`#1212`). Because `pypi-publish.yml` dynamically discovers all `bcrypt*` artifacts, adding riscv64 wheels to `wheel-builder.yml` integrates into releases automatically.",
+        "queries": [
+          "actions_list(owner=pyca, repo=bcrypt, method=list_workflow_runs, perPage=10)",
+          "list_commits(owner=pyca, repo=bcrypt, path=.github/workflows/wheel-builder.yml, perPage=20)",
+          "list_commits(owner=pyca, repo=bcrypt, path=.github/workflows/ci.yml, perPage=20)",
+          "get_file_contents(owner=pyca, repo=infra, path=.github/workflows/build-docker-images.yml)",
+          "get_file_contents(owner=pyca, repo=infra, path=cryptography-linux/Dockerfile)"
+        ],
+        "sources": [
+          {
+            "finding": "Runs `macos`, `windows` (with native `windows-11-arm`), `linux` (via `astral-sh/setup-uv` and `dtolnay/rust-toolchain`), `alpine` (`ubuntu-latest` and `ubuntu-24.04-arm`), and `linux-distros` (`ubuntu-24.04-arm`), aggregated by `all-green`. No fork guards.",
+            "url": "https://github.com/pyca/bcrypt/blob/d69b5026582f014cccbfe1cb3ba9e513fe540973/.github/workflows/ci.yml"
+          },
+          {
+            "finding": "Uses dedicated native runners per architecture (`ubuntu-latest` for `x86_64`, `ubuntu-24.04-arm` for `aarch64`/`armv7l`, `macos-15`, `windows-latest`/`windows-11-arm`), triggered on tags, `workflow_dispatch`, and PRs touching `wheel-builder.yml`/`pyproject.toml`. No fork guards.",
+            "url": "https://github.com/pyca/bcrypt/blob/d69b5026582f014cccbfe1cb3ba9e513fe540973/.github/workflows/wheel-builder.yml"
+          },
+          {
+            "finding": "Triggered by `workflow_run` on `Wheel Builder` tag pushes; collects all `bcrypt*` files from uploaded artifacts via `find tmpdist/ -type f -name 'bcrypt*'` and publishes with `pypa/gh-action-pypi-publish`.",
+            "url": "https://github.com/pyca/bcrypt/blob/d69b5026582f014cccbfe1cb3ba9e513fe540973/.github/workflows/pypi-publish.yml"
+          },
+          {
+            "finding": "Confirms `ghcr.io/pyca/cryptography-manylinux*` only adds `static-nodejs`, OpenSSL, and `rustup` on top of `quay.io/pypa/${PYCA_RELEASE}`. `bcrypt` does not use OpenSSL, and glibc 2.39 in `quay.io/pypa/manylinux_2_39_riscv64` does not require `static-nodejs`.",
+            "url": "https://github.com/pyca/infra/blob/main/cryptography-linux/Dockerfile"
+          }
+        ],
+        "status": "searched"
+      },
+      "documentation": {
+        "coverage": {
+          "complete": true,
+          "scope": "Read all documentation files in `./fork` (`README.rst`, `CHANGELOG.rst`, `pyproject.toml`, `noxfile.py`, `release.py`) and the linked `cryptography.io` FAQ on non-x86/non-arm64 wheel support."
+        },
+        "findings": "Repository documentation is concise (`README.rst` and `CHANGELOG.rst`; there is no `docs/` directory). `README.rst` does not enumerate specific wheel architectures and requires no changes. `CHANGELOG.rst` is maintained exclusively in release PRs by maintainers. The official pyca FAQ at `cryptography.io` codifies the requirement that every shipped wheel architecture must be tested on every commit in CI.",
+        "highlights": [
+          "`README.rst` documents MSRV 1.85.0 and Python 3.9+ without enumerating wheel architectures, so no documentation edits are required.",
+          "`CHANGELOG.rst` is updated only in release PRs (`#1291`), not in CI or wheel-builder PRs.",
+          "The official `cryptography.io` FAQ requires per-commit native CI testing before pyca will upload wheels for any new CPU architecture."
+        ],
+        "queries": [
+          "read(./fork/README.rst)",
+          "read(./fork/CHANGELOG.rst)",
+          "read(./fork/pyproject.toml)",
+          "fetch_content(url=https://cryptography.io/en/latest/_sources/faq.rst.txt)"
+        ],
+        "sources": [
+          {
+            "finding": "Documents Python 3.9+ (including free-threaded) and PyPy 3 compatibility, MSRV 1.85.0, generic Linux source build requirements (`build-essential cargo`), and links to `cryptography.io` security policy.",
+            "url": "https://github.com/pyca/bcrypt/blob/d69b5026582f014cccbfe1cb3ba9e513fe540973/README.rst"
+          },
+          {
+            "finding": "Records platform and wheel matrix additions (4.3.0 `armv7l`, 5.0.0 Windows ARM64, 5.1.0 Python 3.15 `abi3t` and PyPy 3.12); updated only in release PRs (`#1291`), not in individual feature PRs.",
+            "url": "https://github.com/pyca/bcrypt/blob/d69b5026582f014cccbfe1cb3ba9e513fe540973/CHANGELOG.rst"
+          },
+          {
+            "finding": "Official pyca policy: wheels for a new CPU architecture require running tests on every commit in CI on a free, ephemeral, reliable, and performant runner.",
+            "url": "https://cryptography.io/en/latest/faq/#will-you-upload-wheels-for-my-non-x86-non-arm64-cpu-architecture"
+          }
+        ],
+        "status": "searched"
+      },
+      "ecosystem_report": {
+        "coverage": {
+          "complete": true,
+          "scope": "Checked `riseproject-dev/sw-ecosystem` `project-reports/` directory, verified `project-reports/bcrypt.md` does not exist, searched all files for `bcrypt`, and inspected `projects.yml`."
+        },
+        "findings": "No project report for `pyca/bcrypt` exists in `riseproject-dev/sw-ecosystem/project-reports`. `projects.yml` registers `bcrypt` without a `report:` entry, and `project-reports/django.md` mentions `bcrypt` only as an optional runtime dependency.",
+        "justification": "Verified via directory listing, direct path lookup (`project-reports/bcrypt.md` returned not found), code search, and `projects.yml` that no matching ecosystem report exists for `pyca/bcrypt`.",
+        "queries": [
+          "get_file_contents(owner=riseproject-dev, repo=sw-ecosystem, path=project-reports)",
+          "get_file_contents(owner=riseproject-dev, repo=sw-ecosystem, path=project-reports/bcrypt.md)",
+          "get_file_contents(owner=riseproject-dev, repo=sw-ecosystem, path=projects.yml)",
+          "search_code(query='bcrypt repo:riseproject-dev/sw-ecosystem')"
+        ],
+        "sources": [
+          {
+            "finding": "Lists `- name: bcrypt` (`repo: https://github.com/pyca/bcrypt`, `home: https://github.com/pyca/bcrypt`) without a `report:` field.",
+            "url": "https://github.com/riseproject-dev/sw-ecosystem/blob/main/projects.yml"
+          },
+          {
+            "finding": "Directory listing and direct lookup confirm `project-reports/bcrypt.md` does not exist; `bcrypt` is only mentioned as an optional dependency in `project-reports/django.md`.",
+            "url": "https://github.com/riseproject-dev/sw-ecosystem/tree/main/project-reports"
+          }
+        ],
+        "status": "not_applicable"
+      },
+      "mailing_lists": {
+        "coverage": {
+          "complete": true,
+          "scope": "Searched the `cryptography-dev@python.org` Mailman 3 archive (linked from `pyproject.toml` and `src/_bcrypt/src/lib.rs`) for `bcrypt` and `riscv`/`riscv64` discussions."
+        },
+        "findings": "Searching `cryptography-dev@python.org` (the official author email in `pyproject.toml`) found no RISC-V or `riscv64` threads. Earlier architecture threads (such as the 2022 `armv7l` wheel discussion) reiterate the exact same policy enforced on GitHub: pyca requires native CI test coverage before shipping wheels.",
+        "queries": [
+          "web_search(queries=['site:mail.python.org \"cryptography-dev\" bcrypt riscv OR riscv64', 'site:mail.python.org \"cryptography-dev\" riscv OR riscv64', 'site:mail.python.org/archives/list/cryptography-dev@python.org/ riscv64 OR riscv'])"
+        ],
+        "sources": [
+          {
+            "finding": "2022 thread on `armv7l` binary wheels quoting `@reaperhulk`'s policy that pyca will not ship wheels for platforms it does not test on fast hosted CI.",
+            "url": "https://mail.python.org/archives/list/cryptography-dev@python.org/thread/QGLEBWHNP5NR6JJXAOOCMNWJTLOPLK2L/"
+          },
+          {
+            "finding": "2021 thread requesting Linux wheels for `cffi`, `bcrypt`, and `PyNaCl`; no RISC-V or `riscv64` threads exist on `cryptography-dev@python.org`.",
+            "url": "https://mail.python.org/archives/list/cryptography-dev@python.org/thread/Q7MCBVBUFMJXA3QPBKT6L2IATIH6CRYS/"
+          }
+        ],
+        "status": "searched"
+      },
+      "maintainer_reviews": {
+        "coverage": {
+          "complete": true,
+          "scope": "Read review threads, approvals, and comments on `pyca/bcrypt` PRs `#984`, `#1043`, `#1177`, `#1268`, `#1286`, `#1287`, `#1288`, `#1290`, `#1291` and `pyca/infra#749`."
+        },
+        "findings": "Active maintainers `@alex` (Alex Gaynor) and `@reaperhulk` (Paul Kehrer) review and approve all workflow and release changes in `pyca/bcrypt`. Their stated constraints for riscv64 are unambiguous: (1) native ephemeral runners only (no QEMU, no cross-compilation), (2) test on every PR in `ci.yml` before shipping wheels, (3) build Linux wheels in `quay.io/pypa/manylinux*` containers using `abi3`/`abi3t` where applicable, (4) pin all GitHub Actions to 40-char SHAs with `persist-credentials: false`, and (5) keep matrix definitions clean with explicit `RUNNER` keys and minimal redundant rows. Both maintainers already endorsed trying riscv64 on `bcrypt` and enabled RISE `ubuntu-24.04-riscv` runners for `pyca`.",
+        "highlights": [
+          "`@alex` and `@reaperhulk` endorsed starting riscv64 on `bcrypt`, accepted its ~3-minute native test speed, and enabled RISE runners for `pyca` (`pyca/infra#749`).",
+          "`@reaperhulk` requires native per-commit CI tests (`ci.yml`) and `manylinux` containers before shipping wheels, rejecting QEMU and bare-host builds (`#1177`, `#206`).",
+          "Reviews on `#1043`, `#1212`, and `#1268` require explicit `RUNNER` matrix keys, lean matrices, no `allow-prereleases`, and 40-char SHA-pinned actions."
+        ],
+        "queries": [
+          "pull_request_read(owner=pyca, repo=bcrypt, pullNumber=1177, method=get_comments)",
+          "pull_request_read(owner=pyca, repo=bcrypt, pullNumber=1268, method=get_review_comments)",
+          "pull_request_read(owner=pyca, repo=bcrypt, pullNumber=1043, method=get_review_comments)",
+          "pull_request_read(owner=pyca, repo=bcrypt, pullNumber=984, method=get_reviews)",
+          "pull_request_read(owner=pyca, repo=infra, pullNumber=749, method=get_comments)"
+        ],
+        "sources": [
+          {
+            "finding": "`@reaperhulk`: pyca will not ship wheels for architectures it does not test; CI requires native ephemeral runners with acceptable performance, not QEMU.",
+            "url": "https://github.com/pyca/bcrypt/pull/1177#issuecomment-4083313092"
+          },
+          {
+            "finding": "`@alex`: `bcrypt` is the best place to start for riscv64 because it has lower PR volume and is less performance-sensitive than `cryptography`.",
+            "url": "https://github.com/pyca/infra/pull/749#issuecomment-4158947566"
+          },
+          {
+            "finding": "`@reaperhulk`: explicitly approved `bcrypt`'s ~2m55s warm / ~3m53s cold `nox -s tests` runtime on native `ubuntu-24.04-riscv`.",
+            "url": "https://github.com/pyca/infra/pull/749#issuecomment-4161585050"
+          },
+          {
+            "finding": "`@alex`: confirmed RISE RISC-V runners are enabled for the `pyca` GitHub organization.",
+            "url": "https://github.com/pyca/infra/pull/749#issuecomment-4224032407"
+          },
+          {
+            "finding": "`@reaperhulk`: prefers explicit `RUNNER` keys in matrix objects rather than inline conditional `runs-on` expressions.",
+            "url": "https://github.com/pyca/bcrypt/pull/1043#discussion_r2190290983"
+          },
+          {
+            "finding": "`@alex`: keeps CI matrices lean (no redundant Python minor versions on slower/secondary runners and never uses `allow-prereleases`).",
+            "url": "https://github.com/pyca/bcrypt/pull/1268#discussion_r4353866451"
+          }
+        ],
+        "status": "searched"
+      },
+      "release_repositories": {
+        "coverage": {
+          "complete": true,
+          "scope": "Audited PyPI `bcrypt` 5.1.0 release artifacts, `https://pypi.riseproject.dev/simple/bcrypt/`, GitHub Releases (none used; tags only), and every direct and transitive Python build/test dependency on public PyPI."
+        },
+        "findings": "`pyca/bcrypt` releases exclusively to PyPI via git tags (`release.py` -> `wheel-builder.yml` -> `pypi-publish.yml`); it does not use GitHub Releases. PyPI `bcrypt` 5.1.0 lacks `riscv64` wheels. All build and test dependencies are available on public PyPI as pure-Python (`py3-none-any`) or native `riscv64` wheels, so neither `PIP_EXTRA_INDEX_URL=https://pypi.riseproject.dev/simple` nor `PIP_PREFER_BINARY=true` is required.",
+        "queries": [
+          "curl -sS https://pypi.org/pypi/bcrypt/json",
+          "fetch_content(url=https://pypi.riseproject.dev/simple/bcrypt/, mode=raw)",
+          "list_releases(owner=pyca, repo=bcrypt)",
+          "curl -sS https://pypi.org/pypi/<dep>/json for setuptools, setuptools-rust, wheel, semantic-version, pytest, coverage, nox, auditwheel, uv, pluggy, iniconfig, packaging, Pygments"
+        ],
+        "sources": [
+          {
+            "finding": "Latest release is `5.1.0` (`requires_python >= 3.9`, zero runtime dependencies, `tests` extra `pytest!=3.3.0,>=3.2.1`, `typecheck` extra `mypy`). Publishes 43 wheels (`x86_64`, `aarch64`, `armv7l`, macOS `arm64`, Windows `x86`/`x64`/`arm64`) plus sdist; zero `riscv64` wheels.",
+            "url": "https://pypi.org/pypi/bcrypt/json"
+          },
+          {
+            "finding": "Hosts downstream `bcrypt` 5.0.0 `cp314-cp314t` `manylinux_2_34_riscv64.manylinux_2_39_riscv64` and `musllinux_1_2_riscv64` wheels.",
+            "url": "https://pypi.riseproject.dev/simple/bcrypt/"
+          },
+          {
+            "finding": "`setuptools-rust` 1.14.0 (`py3-none-any`), `setuptools` 84.2.1 (`py3-none-any`), `wheel` 0.48.0 (`py3-none-any`), `semantic-version` 2.10.0 (`py2.py3-none-any`), `pytest` 9.2.0 (`py3-none-any`), `nox` 2026.10.20 (`py3-none-any`), `auditwheel` 6.8.2 (`py3-none-any`), `coverage` 7.18.0 (native `riscv64` + `py3-none-any`), and `uv` 0.13.16 (native `manylinux_2_31_riscv64`) are all on public PyPI.",
+            "url": "https://pypi.org/project/setuptools-rust/"
+          }
+        ],
+        "status": "searched"
+      },
+      "tracking_issue": {
+        "coverage": {
+          "complete": true,
+          "scope": "Read the full tracking issue description, verified 0 comments exist on `riseproject-dev/porting-agent#20`, verified empty task history (`history.json`), and inspected the linked downstream recipe in `riseproject-dev/python-wheels`."
+        },
+        "findings": "Tracking issue `riseproject-dev/porting-agent#20` has no steering edits or comments. It flags `pyca/bcrypt` as a Level-0 candidate whose build and test dependencies are all on public PyPI and notes that upstreaming it unblocks 2 downstream `python-wheels` ports. Note that the issue analysed version 5.0.0, whereas upstream has since released 5.1.0 (which bumped MSRV to 1.85, dropped Python 3.8 and 3.13t, and added Python 3.15 and `abi3t`).",
+        "queries": [
+          "issue_read(owner=riseproject-dev, repo=porting-agent, issue_number=20, method=get)",
+          "issue_read(owner=riseproject-dev, repo=porting-agent, issue_number=20, method=get_comments)",
+          "get_file_contents(owner=riseproject-dev, repo=python-wheels, path=.github/workflows/build-bcrypt.yml)"
+        ],
+        "sources": [
+          {
+            "finding": "Tracking issue opened by `@luhenry` on 2026-11-30 identifying `pyca/bcrypt` as a Level-0 riscv64 upstreaming candidate with no runtime dependencies, build requirements on public PyPI, and 0 comments.",
+            "url": "https://github.com/riseproject-dev/porting-agent/issues/20"
+          },
+          {
+            "finding": "Downstream RISE workflow confirms `bcrypt` builds cleanly on riscv64 using `setuptools-rust` with `--build-option=--py-limited-api=...` for `abi3` and per-interpreter `cp314t`, and passes `pytest -q {package}/tests`.",
+            "url": "https://github.com/riseproject-dev/python-wheels/blob/main/.github/workflows/build-bcrypt.yml"
+          }
+        ],
+        "status": "searched"
+      },
+      "upstream_issues": {
+        "coverage": {
+          "complete": true,
+          "scope": "Searched all open and closed issues in `pyca/bcrypt` (including listing all 5 open issues), `pyca/infra`, and `pyca/cryptography` for RISC-V and non-x86 wheel architecture discussions; read all matching threads in full."
+        },
+        "findings": "There are no riscv64 issues in `pyca/bcrypt` itself (all 5 open issues are unrelated). Historical architecture issues (`#206`, `#442`) establish two core maintainer rules: wheels must be built inside `quay.io/pypa/manylinux*` containers (not bare Ubuntu hosts) using `abi3` where supported, and architectures are only shipped once native CI tests exist. Cross-repo issues `pyca/infra#748` and `pyca/cryptography#14460` document pyca's native-runner policy and the `static-nodejs` build bottleneck for `cryptography` containers.",
+        "queries": [
+          "search_issues(owner=pyca, repo=bcrypt, query='riscv riscv64 rv64')",
+          "search_issues(owner=pyca, repo=bcrypt, query='wheels manylinux aarch64 armv7l ppc64le s390x loong64')",
+          "list_issues(owner=pyca, repo=bcrypt, state=OPEN)",
+          "search_issues(owner=pyca, repo=infra, query='riscv riscv64')",
+          "search_issues(owner=pyca, repo=cryptography, query='riscv riscv64')"
+        ],
+        "sources": [
+          {
+            "finding": "Closed issue on Linux `aarch64` wheel support where `@reaperhulk` required official `quay.io/pypa/manylinux*` containers rather than bare host builds so wheels link against an appropriate glibc baseline, and requested `abi3` wheels.",
+            "url": "https://github.com/pyca/bcrypt/issues/206"
+          },
+          {
+            "finding": "Closed issue on `linux_armv7l` wheels initially declined by `@alex` in 2022 when native CI was unavailable, later resolved via `#984` once native `ubuntu-24.04-arm` runners became available.",
+            "url": "https://github.com/pyca/bcrypt/issues/442"
+          },
+          {
+            "finding": "Open issue tracking riscv64 Docker images (`cryptography-runner-ubuntu-rolling:riscv64` and `cryptography-manylinux_2_39:riscv64`) for the pyca ecosystem.",
+            "url": "https://github.com/pyca/infra/issues/748"
+          },
+          {
+            "finding": "Closed issue where `@alex` and `@reaperhulk` detailed pyca's architecture requirements (free ephemeral GitHub Actions runners, >=3 concurrent jobs, high availability, fast CI) and closed cryptography riscv64 because `pyca/infra` static-nodejs builds exceeded 8 hours on riscv64.",
+            "url": "https://github.com/pyca/cryptography/issues/14460"
+          }
+        ],
+        "status": "searched"
+      },
+      "upstream_pull_requests": {
+        "coverage": {
+          "complete": true,
+          "scope": "Searched all open, closed, and merged PRs in `pyca/bcrypt` and `pyca/infra` for RISC-V, Linux architectures, and recent non-dependabot workflow changes; read diffs, comments, and reviews in full."
+        },
+        "findings": "The PR corpus shows a clear, maintainer-endorsed opening for `pyca/bcrypt` on `ubuntu-24.04-riscv`: `@alex` enabled RISE runners for `pyca` and recommended starting with `bcrypt`, and `@reaperhulk` accepted `bcrypt`'s native riscv64 test speed (~3 min warm). Open PR `#1177` stalled because it skipped `ci.yml` tests, built bare-metal without a `manylinux` container, used unpinned actions, and missed `abi3`/`cp314t`/`abi3t` parity. Recent merged PRs (`#984`, `#1043`, `#1212`, `#1268`, `#1286`, `#1287`, `#1288`, `#1290`) define the exact current workflow conventions.",
+        "queries": [
+          "search_pull_requests(owner=pyca, repo=bcrypt, query='riscv OR riscv64 OR rv64')",
+          "search_pull_requests(owner=pyca, repo=bcrypt, query='armv7l OR aarch64 OR manylinux OR s390x OR ppc64le OR loong64')",
+          "search_pull_requests(owner=pyca, repo=bcrypt, query='-author:app/dependabot')",
+          "search_pull_requests(owner=pyca, repo=infra, query='riscv OR riscv64')"
+        ],
+        "sources": [
+          {
+            "finding": "Open PR by `@gounthar` (last updated 2026-05-08) adding a bare-metal `manylinux-riscv64` job to `wheel-builder.yml` on `ubuntu-24.04-riscv`. `@reaperhulk` rejected QEMU and stated pyca will not ship wheels for untested architectures; the PR never added `ci.yml` tests, uses unpinned actions, does not use a manylinux container, and lacks `abi3`/`cp314t`/`abi3t` coverage.",
+            "url": "https://github.com/pyca/bcrypt/pull/1177"
+          },
+          {
+            "finding": "Open PR by `@gounthar` for riscv64 pyca Docker images. `@alex` explicitly recommended starting with `bcrypt` as lower volume and less performance sensitive, `@reaperhulk` approved `bcrypt`'s 2m55s warm / 3m53s cold `nox -s tests` runtime on `ubuntu-24.04-riscv`, and `@alex` enabled RISE runners for the `pyca` org on 2026-04-10.",
+            "url": "https://github.com/pyca/infra/pull/749"
+          },
+          {
+            "finding": "Open PR to build `static-nodejs` for riscv64 in Alpine; hit 8-hour timeout compiling V8 on riscv64, blocking `pyca/infra#749` (though `bcrypt` does not need `static-nodejs` or OpenSSL).",
+            "url": "https://github.com/pyca/infra/pull/754"
+          },
+          {
+            "finding": "Merged PR by `@alex` (approved by `@reaperhulk`) adding `manylinux_2_31_armv7l` to `wheel-builder.yml` on native `ubuntu-24.04-arm`.",
+            "url": "https://github.com/pyca/bcrypt/pull/984"
+          },
+          {
+            "finding": "Merged PR adding Windows on ARM64 to `ci.yml` and `wheel-builder.yml`; `@reaperhulk` requested explicit `RUNNER` keys in matrix entries instead of inline conditional `runs-on` expressions.",
+            "url": "https://github.com/pyca/bcrypt/pull/1043"
+          },
+          {
+            "finding": "Merged zizmor hardening PR pinning all GitHub Actions to full 40-char commit SHAs with version comments and enforcing `permissions: contents: read` and `persist-credentials: false`.",
+            "url": "https://github.com/pyca/bcrypt/pull/1212"
+          }
+        ],
+        "status": "searched"
+      },
+      "website": {
+        "coverage": {
+          "complete": true,
+          "scope": "Checked `pyproject.toml` `homepage` (`https://github.com/pyca/bcrypt/`), PyPI project page, and `cryptography.io` (the only pyca project website linked from `README.rst`)."
+        },
+        "findings": "`pyca/bcrypt` has no standalone website (`pyproject.toml` sets `homepage = https://github.com/pyca/bcrypt/`). Shared pyca policies (security policy and non-x86/non-arm64 wheel policy) live on `https://cryptography.io/en/latest/` and confirm that per-commit native CI is the prerequisite for publishing riscv64 wheels.",
+        "queries": [
+          "fetch_content(url=https://cryptography.io/en/latest/faq/)",
+          "web_search(queries=['site:cryptography.io bcrypt OR riscv64'])"
+        ],
+        "sources": [
+          {
+            "finding": "Hosts the shared pyca architecture-support policy (`#will-you-upload-wheels-for-my-non-x86-non-arm64-cpu-architecture`) cited by `@alex` in `pyca/cryptography#14460`.",
+            "url": "https://cryptography.io/en/latest/faq/"
+          },
+          {
+            "finding": "Official package page mirroring `README.rst` and listing `https://github.com/pyca/bcrypt/` as homepage.",
+            "url": "https://pypi.org/project/bcrypt/"
+          }
+        ],
+        "status": "searched"
+      }
+    },
+    "schema_version": 4,
+    "summary": "`pyca/bcrypt` (latest release 5.1.0 on PyPI) is a small, pure-Rust PyO3 Python extension built with `setuptools>=70.1.0` and `setuptools-rust>=1.7.0` (MSRV 1.85). It has zero runtime Python dependencies and zero C library dependencies; every build and test dependency (`setuptools`, `setuptools-rust`, `wheel`, `semantic-version`, `pytest`, `coverage`, `nox`, `auditwheel`, `uv`) is already available on public PyPI as `py3-none-any` or native `riscv64` wheels.\n\nPyPI 5.1.0 publishes 43 wheels across `x86_64`, `aarch64`, `armv7l`, macOS `arm64`, and Windows (`win32`, `win_amd64`, `win_arm64`), but no `riscv64` wheels. Upstream has an open, stale PR (`#1177`) that only adds a bare-metal `wheel-builder.yml` job without `ci.yml` testing, `manylinux` containers, SHA-pinned actions, or `abi3`/`cp314t`/`abi3t` coverage. Crucially, maintainers `@alex` and `@reaperhulk` already explicitly designated `bcrypt` as the best starting point for riscv64 (`pyca/infra#749`), accepted its ~3-minute warm test time on native `ubuntu-24.04-riscv` runners, and enabled RISE RISC-V runners for the `pyca` organization. While `pyca/infra#749` is blocked on building `static-nodejs` from source (`pyca/infra#754`) for `pyca/cryptography` containers, `bcrypt` does not need OpenSSL or `static-nodejs` and can build `manylinux_2_39_riscv64` wheels directly in `quay.io/pypa/manylinux_2_39_riscv64` on `ubuntu-24.04-riscv` while running native `nox -s tests` in `ci.yml`.\n\nThis plan recommends `develop` under `configuration_integration` scoped to `.github/workflows/ci.yml` and `.github/workflows/wheel-builder.yml`.",
+    "tracking_issue_description_digest": "d1df9e8e927c70d3a59b5aefaa5f7d86d52d9dd65a4d7fd2c9a582a204a1c421"
+  },
+  "digests": {
+    "artifact": "sha256:3f16669477604173fff80a29ac1ae1c7e3e5febfce385ef2d4079e17170d4654"
+  },
+  "evidence_id": "plan-pyca--bcrypt--20-r0",
+  "kind": "plan",
+  "limitations": [],
+  "policy_version": "2026-11-18.1-proposed",
+  "schema_version": 1,
+  "summary": "Planned `develop` (`configuration_integration`) for `pyca/bcrypt` scoped to `.github/workflows/ci.yml` and `.github/workflows/wheel-builder.yml`. PyPI 5.1.0 ships no riscv64 wheels; all build/test dependencies are on public PyPI; maintainers `@alex` and `@reaperhulk` already endorsed starting riscv64 on `bcrypt`, approved its ~3m native test speed on `ubuntu-24.04-riscv`, and enabled RISE runners for `pyca`. Using `quay.io/pypa/manylinux_2_39_riscv64` directly avoids the `static-nodejs` blocker in `pyca/infra#754` and resolves all gaps in stale PR `#1177`."
+}
