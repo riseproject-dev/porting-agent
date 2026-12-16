@@ -51,7 +51,7 @@ Deterministic, no model. For each contribution in a phase that watches CI:
 * in the locked ``handoff.waiting_upstream_pr``, discover the upstream PR
   read-only and take ``verify_upstream_pr`` for exactly one that matches, or
   record what does not match once (``record_audit_observation``);
-* in ``upstream_review.waiting_ci``, take the table's rows for the upstream
+* in ``upstream_review.waiting_ci_or_review``, take the table's rows for the upstream
   PR: ``record_merge``, ``record_pr_closed_unmerged``, ``record_head_change``
   for a head the pipeline did not publish, ``record_explanation``,
   ``record_actionable_review``, and ``record_upstream_ci_failure`` once per
@@ -587,7 +587,7 @@ def _record_review(obs: Observation, entry: dict, record: dict, review: tuple[st
                    *, policy: dict, now: str, facts: frozenset[str]) -> dict | None:
     """Take ``record_actionable_review`` from the state of ``record`` (the
     gate, ``development.waiting_ci``, ``development.fix_needed``,
-    ``development.waiting_human``, or ``upstream_review.waiting_ci``): the review is recorded as pending
+    ``development.waiting_human``, or ``upstream_review.waiting_ci_or_review``): the review is recorded as pending
     feedback, and the row adds the ids of its comments to the replay fences,
     so the same comments are not read again; the CI evidence is kept.
     ``None`` when the row does not apply: the ids are then left unfenced and
@@ -1227,7 +1227,7 @@ def _upstream_feedback(api: collect.Api, record: dict, *, policy: dict, now: str
 def _observe_upstream_review(api: collect.Api, obs: Observation, entry: dict, rec: dict, *,
                              contracts: dict, policy: dict, now: str,
                              evidence: dict) -> None:
-    """Observe ``upstream_review.waiting_ci`` by its rows, in order:
+    """Observe ``upstream_review.waiting_ci_or_review`` by its rows, in order:
     ``record_merge`` for a merged upstream PR, ``record_pr_closed_unmerged``
     for one closed without merge, ``record_head_change`` for a head other
     than the recorded one (the head the pipeline published is recorded by
@@ -1244,7 +1244,7 @@ def _observe_upstream_review(api: collect.Api, obs: Observation, entry: dict, re
     ``upstream_review.agent_running`` (a task requested, or a Result held for
     publication) have no observation row and are not read."""
     state = engine.state_key(rec)
-    if state != "upstream_review.waiting_ci":
+    if state != "upstream_review.waiting_ci_or_review":
         entry["note"] = f"{state} has no observation row"
         return
     pr = collect.upstream_pull(api, rec)
@@ -1360,7 +1360,7 @@ def _observe_upstream_review(api: collect.Api, obs: Observation, entry: dict, re
                 raise engine.TransitionRefused(refused, ("observe_ci", "_observe_upstream_review"))
         return
     if verdict.state == "passed" and ev is not None \
-            and engine.state_key(cur) == "upstream_review.waiting_ci" \
+            and engine.state_key(cur) == "upstream_review.waiting_ci_or_review" \
             and int(cur["budget"].get("failed_tasks", 0)) > 0:
         # Tests pass on the upstream PR head: `failed_tasks` starts again.
         match engine.dispatch(engine.try_apply_transition(

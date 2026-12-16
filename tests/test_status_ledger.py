@@ -789,7 +789,7 @@ class TestTheShortEntry(unittest.TestCase):
                 if not status_ledger.notifies(event, source, target):
                     continue
                 shaped = dict(record)
-                to_state = (event.get("details") or {}).get("to_state")
+                to_state = lifecycle.current_name((event.get("details") or {}).get("to_state"))
                 if to_state and to_state in lifecycle.LIFECYCLE:
                     shaped["phase"], shaped["activity"] = to_state.split(".", 1)
                 shaped["paused"] = bool((event.get("to") or {}).get("paused"))

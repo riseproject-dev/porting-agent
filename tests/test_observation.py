@@ -2159,7 +2159,7 @@ class TestBaseBranchUnavailable(unittest.TestCase):
 
     def test_an_open_pr_follows_the_renamed_base(self):
         import status_ledger
-        for activity in ("fix_needed", "waiting_ci"):
+        for activity in ("fix_needed", "waiting_ci_or_review"):
             with self.subTest(activity):
                 rec = self.reviewing(activity)
                 snapshot = collect.upstream_snapshots(self.renamed_api(), [rec], [],
@@ -2221,7 +2221,7 @@ class TestBaseBranchUnavailable(unittest.TestCase):
     # the rename for later.
 
     def test_a_paused_record_follows_the_rename_once_resumed(self):
-        rec = self.reviewing("waiting_ci", paused=True, paused_at=NOW, paused_by="human")
+        rec = self.reviewing("waiting_ci_or_review", paused=True, paused_at=NOW, paused_by="human")
         snapshot = collect.upstream_snapshots(self.renamed_api(), [rec], [],
                                               policy())["example/proj"]
         self.assertIn("pr_base", snapshot)
@@ -2475,7 +2475,7 @@ class TestBaseBranchUnavailable(unittest.TestCase):
         events, final, entry, status_ledger = self.observe_locked(api, rec)
         [event] = events
         self.assertEqual(event["kind"], "verify_upstream_pr")
-        self.assertEqual(engine.state_key(final), "upstream_review.waiting_ci")
+        self.assertEqual(engine.state_key(final), "upstream_review.waiting_ci_or_review")
         self.assertEqual(final["upstream"], dict(rec["upstream"], base_ref="main"))
         self.assertEqual(final["upstream_pr"]["base_ref"], "main")
         self.assertEqual((event["details"]["base_ref"], event["details"]["renamed_to"]),
@@ -2485,7 +2485,7 @@ class TestBaseBranchUnavailable(unittest.TestCase):
                       api.paths)
         self.assertTrue(status_ledger.notifies(dict(event, sequence=1),
                                                "handoff.waiting_upstream_pr",
-                                               "upstream_review.waiting_ci"))
+                                               "upstream_review.waiting_ci_or_review"))
         self.assertIn("The upstream renamed the base branch `master` to `main` before the pull "
                       "request was opened.", self.render(event, final))
 
@@ -2555,7 +2555,7 @@ class TestBaseBranchUnavailable(unittest.TestCase):
             collect_entries(self.tick(rec, None), rec)
             if counter:
                 collect_entries(self.tick(rec, dict(self.SNAPSHOT)), rec)
-        for activity in ("fix_needed", "waiting_ci"):
+        for activity in ("fix_needed", "waiting_ci_or_review"):
             rec = self.reviewing(activity)
             snapshot = collect.upstream_snapshots(self.renamed_api(), [rec], [],
                                                   policy())["example/proj"]

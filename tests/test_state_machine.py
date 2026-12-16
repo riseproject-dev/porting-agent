@@ -74,7 +74,7 @@ class TestLifecycleTable(unittest.TestCase):
     def test_locked_upstream_pr_wait_has_exactly_four_exits(self):
         exits = {e.verb: e.target for e in lc.state_edges("handoff.waiting_upstream_pr")
                  if e.target != "handoff.waiting_upstream_pr"}
-        self.assertEqual(exits, {"verify_upstream_pr": "upstream_review.waiting_ci",
+        self.assertEqual(exits, {"verify_upstream_pr": "upstream_review.waiting_ci_or_review",
                                  "retract_submission": "development.fix_needed",
                                  "refresh_planning": "queued.idle",
                                  "withdraw_deleted_issue": "closed.idle"})
@@ -106,7 +106,7 @@ class TestLifecycleTable(unittest.TestCase):
         self.assertIn("upstream_review.waiting_human", parks)
         self.assertIn("development.agent_running", parks)
         for state in ("parked.idle", "closed.idle", "released.idle", "handoff.waiting_upstream_pr",
-                      "release_wait.idle", "release_wait.waiting_human", "upstream_review.waiting_ci",
+                      "release_wait.idle", "release_wait.waiting_human", "upstream_review.waiting_ci_or_review",
                       "upstream_review.fix_needed", "upstream_review.agent_running"):
             self.assertNotIn(state, parks)
         for verb, rule in lc.RULES.items():
@@ -150,7 +150,7 @@ class TestLifecycleTable(unittest.TestCase):
         self.assertEqual(reviews, {
             ("development.waiting_ci", "record_actionable_review"),
             ("development.waiting_human", "record_actionable_review"),
-            ("upstream_review.waiting_ci", "record_actionable_review")})
+            ("upstream_review.waiting_ci_or_review", "record_actionable_review")})
         self.assertLessEqual(reviews, restarting)
         self.assertNotIn(lc.FAILED_TASKS, lc.find_edge(
             "development.fix_needed", "record_actionable_review").transition.effects.clears)
@@ -160,7 +160,7 @@ class TestLifecycleTable(unittest.TestCase):
             ("handoff.preparing", "accept_submission_rewrite"),
             ("development.waiting_ci", "nominate_for_handoff"),
             ("development.waiting_ci", "return_for_feedback"),
-            ("upstream_review.waiting_ci", "record_upstream_ci_pass")})
+            ("upstream_review.waiting_ci_or_review", "record_upstream_ci_pass")})
         self.assertEqual({verb for _state, verb in restarting},
                          set(lc.FAILED_TASKS_RESTART_VERBS))
         # The check reports a restarting row that no longer starts it again.
@@ -420,7 +420,7 @@ class TestLifecycleTable(unittest.TestCase):
         # one that drops any of them.
         fenced = [(state, verb) for state in (gate, "development.waiting_ci",
                                               "development.fix_needed",
-                                              "upstream_review.waiting_ci")
+                                              "upstream_review.waiting_ci_or_review")
                   for verb in ("record_actionable_review", "record_explanation")
                   if (state, verb) != ("development.fix_needed", "record_explanation")]
         for state, verb in fenced:
@@ -546,10 +546,10 @@ class TestLifecycleTable(unittest.TestCase):
 
     def test_resume_targets_in_upstream_review(self):
         self.assertEqual(lc.find_edge("upstream_review.waiting_human", "resume_upstream_review").target,
-                         "upstream_review.waiting_ci")
+                         "upstream_review.waiting_ci_or_review")
         self.assertEqual(lc.find_edge("upstream_review.waiting_human", "resume_upstream_revision").target,
                          "upstream_review.fix_needed")
-        self.assertEqual(lc.find_edge("upstream_review.waiting_ci", "record_head_change").target,
+        self.assertEqual(lc.find_edge("upstream_review.waiting_ci_or_review", "record_head_change").target,
                          "upstream_review.waiting_human")
         review = lc.find_edge("upstream_review.waiting_human", "resume_upstream_review").transition
         revision = lc.find_edge("upstream_review.waiting_human", "resume_upstream_revision").transition
@@ -560,7 +560,7 @@ class TestLifecycleTable(unittest.TestCase):
         self.assertIn("pending_feedback_evidence_ids", review.effects.clears)
         self.assertNotIn("pending_feedback_evidence_ids", revision.effects.clears)
         self.assertIn("not yet recorded for this head and CI run",
-                      lc.find_edge("upstream_review.waiting_ci", "record_upstream_ci_failure").transition.guard)
+                      lc.find_edge("upstream_review.waiting_ci_or_review", "record_upstream_ci_failure").transition.guard)
 
     def test_one_state_in_which_development_task_is_due(self):
         self.assertNotIn("development.idle", lc.LIFECYCLE)

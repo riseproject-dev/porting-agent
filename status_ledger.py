@@ -101,6 +101,8 @@ RECORDED_KINDS = {
     "record_renamed_upstream_wait_ended": ("Ended the wait for the renamed upstream repository: "
                                            "the contribution follows its new name and continues "
                                            "with the step that was due."),
+    "record_state_renamed": ("Recorded this contribution under the current name of its state. "
+                             "Its revision and evidence are unchanged."),
     "ci_rerun_recorded": ("Read back the new attempt of the CI runs rerun on the exact head for the "
                           "interrupted jobs."),
     "record_fields_migrated": ("Recorded this contribution in the strict record schema: missing "
@@ -837,6 +839,7 @@ RECORDED_ENTRIES = {
     "development_pr_created": "The development PR was opened.",
     "ci_rerun_recorded": "The interrupted CI jobs were rerun.",
     "record_fields_migrated": "The record of this contribution was updated to the current format.",
+    "record_state_renamed": "The state of this contribution got its current name.",
     "record_rejections_refunded": "Some rejected patches no longer count against the agent's tries.",
     "record_release_observation_resumed": "The release check of this contribution restarted.",
     "record_ci_wait_resumed": "CI on the development PR is started again by the pipeline.",

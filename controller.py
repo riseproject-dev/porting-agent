@@ -113,7 +113,7 @@ def _actionable(c: dict) -> str | None:
         return None
     if c.get("active_task"):
         return None   # a task was already requested for this contribution; wait for its outcome
-    if c["activity"] in ("agent_running", "waiting_human", "waiting_ci"):
+    if c["activity"] in ("agent_running", "waiting_human", "waiting_ci", "waiting_ci_or_review"):
         return None
     if c["phase"] == "upstream_review" and c["activity"] == "fix_needed":
         return "upstream_revision"
@@ -252,7 +252,7 @@ def _bind_source(c: dict, inputs: Inputs, by_id: dict[str, dict], res: TickResul
 
 # The states in which the record follows a base branch the upstream renamed
 # while the upstream PR is open, each with the row it takes.
-RENAMED_BASE_ROWS = {"upstream_review.waiting_ci": "follow_renamed_base",
+RENAMED_BASE_ROWS = {"upstream_review.waiting_ci_or_review": "follow_renamed_base",
                      "upstream_review.fix_needed": "follow_renamed_base",
                      "upstream_review.waiting_human": "resume_renamed_base"}
 
@@ -1640,7 +1640,7 @@ def _command_facts(rec: dict, cmd: Command, upstream_pr: dict | None = None) -> 
     provisioning wait the controller entered is the human's assertion that
     the prerequisite is corrected. A resume after `pr_closed_unmerged` needs
     the upstream PR observed open again or merged (the observation of
-    `upstream_review.waiting_ci` then records the merge), and a refresh from
+    `upstream_review.waiting_ci_or_review` then records the merge), and a refresh from
     `parked.idle` of a record that names an upstream PR needs it observed
     closed or merged."""
     pending = rec.get("pending_human_action") or {}

@@ -242,6 +242,9 @@ def write_admission(record: dict) -> str | None:
 # maps a name that is no longer written to the name that replaced it.
 
 HISTORIC_NAMES: dict[str, str] = {
+    # The wait for upstream CI and review was named `waiting_ci`, like the
+    # CI wait of development, until 2026-12-16.
+    "upstream_review.waiting_ci": "upstream_review.waiting_ci_or_review",
     # The planning phase and its plan were once named `investigation` and
     # `dossier`: the phase, its states, and the task.
     "investigation": "planning",
@@ -753,7 +756,7 @@ FAILED_TASKS_RESTART_VERBS = ("admit_development", "accept_submission_rewrite",
                               "record_upstream_ci_pass", "refresh_planning")
 FAILED_TASKS_RESTART_ROWS = (("development.waiting_ci", "record_actionable_review"),
                              ("development.waiting_human", "record_actionable_review"),
-                             ("upstream_review.waiting_ci", "record_actionable_review"))
+                             ("upstream_review.waiting_ci_or_review", "record_actionable_review"))
 # The count of failed GitHub calls and reads in a row. A row that confirms
 # the effect of a call starts it again.
 GITHUB_FAILURES = "budget.github_failures"
@@ -1802,7 +1805,7 @@ LIFECYCLE: dict[str, State] = {
             ("record_audit_observation", SELF): Transition(
                 _O, None, ("an observation that does not satisfy verify_upstream_pr",),
                 description="Recorded for audit only; it never changes phase or activity."),
-            ("verify_upstream_pr", "upstream_review.waiting_ci"): Transition(
+            ("verify_upstream_pr", "upstream_review.waiting_ci_or_review"): Transition(
                 _O, None,
                 (UPSTREAM_PR_ON_BASE, "its head is the upstream branch of the contribution fork at the exact clean head",
                  "a compatible human author"),
@@ -1828,9 +1831,10 @@ LIFECYCLE: dict[str, State] = {
                 description="Returns to complete planning while keeping the fork. "
                             "Accepted while paused."),
         }),
-    "upstream_review.waiting_ci": State(
+    "upstream_review.waiting_ci_or_review": State(
         "auto_wait", False, False,
-        "The upstream PR is open; upstream CI, review, and merge are observed. Upstream CI is never rerun by the pipeline.",
+        "The upstream PR is open; upstream CI, review, and merge are observed. Only the upstream maintainers have something to do here: "
+        "approve, comment, request changes, or merge; nobody using the porting agent has to act. Upstream CI is never rerun by the pipeline.",
         transitions={
             ("record_upstream_ci_failure", "upstream_review.fix_needed"): Transition(
                 _O, None, ("an executed blocking failure on the upstream PR head", "not yet recorded for this head and CI run"),
@@ -1897,7 +1901,7 @@ LIFECYCLE: dict[str, State] = {
         "A revision task for the upstream PR head is requested or running, or its Result is being verified. The worker run pushes the revision to "
         "`riscv64`, the branch of the upstream PR.",
         transitions={
-            ("record_pushed_revision", "upstream_review.waiting_ci"): Transition(
+            ("record_pushed_revision", "upstream_review.waiting_ci_or_review"): Transition(
                 _R, None, (REVISION_PUSHED,),
                 _E(revision="bump", task="clear", sets=("upstream_pr.head_sha",), clears=(CARRIED_FEEDBACK,)), ("failed_tasks",),
                 description=_PUSHED_NOTE + "The pushed revision answers exactly the feedback its task carried. `upstream_pr.head_sha` records the head the "
@@ -1940,16 +1944,16 @@ LIFECYCLE: dict[str, State] = {
     "upstream_review.waiting_human": State(
         "human_wait", False, False,
         "The upstream PR was closed unmerged, its head changed, a reviewer needs an answer, the worker asked a question, or recovery or a budget is "
-        "exhausted; a human triages.",
+        "exhausted; someone using the porting agent triages it, since the pipeline cannot make progress on its own.",
         transitions={
-            ("resume_upstream_review", "upstream_review.waiting_ci"): Transition(
+            ("resume_upstream_review", "upstream_review.waiting_ci_or_review"): Transition(
                 _C, RESUME,
                 (EXACT_REVISION, pending_is("pr_closed_unmerged", "answer_reviewer", "upstream_head_changed"),
                  "for pr_closed_unmerged, the upstream PR is observed open again or merged"),
                 _E(revision="bump", clears=("pending_human_action", "pending_feedback_evidence_ids")),
                 description="No revision task is requested. The pending feedback is cleared: after `answer_reviewer` a human answered it, and this "
-                            "is the one resume that clears feedback; the other two pending actions are entered from `upstream_review.waiting_ci`, "
-                            "which holds none. A PR merged since it was closed is followed: the observation of `upstream_review.waiting_ci` takes "
+                            "is the one resume that clears feedback; the other two pending actions are entered from `upstream_review.waiting_ci_or_review`, "
+                            "which holds none. A PR merged since it was closed is followed: the observation of `upstream_review.waiting_ci_or_review` takes "
                             "`record_merge`."),
             ("resume_upstream_revision", "upstream_review.fix_needed"): Transition(
                 _C, RESUME,
@@ -2382,7 +2386,7 @@ _FOLLOW_RENAMED_BASE = Transition(
     description="`upstream.base_ref` and the recorded base of the upstream PR become the new "
                 "name; `upstream.base_sha` is kept, since the renamed branch still contains it. "
                 "The tracking issue states the rename.")
-for _state in ("upstream_review.waiting_ci", "upstream_review.fix_needed"):
+for _state in ("upstream_review.waiting_ci_or_review", "upstream_review.fix_needed"):
     LIFECYCLE[_state].transitions[("follow_renamed_base", SELF)] = _FOLLOW_RENAMED_BASE
 LIFECYCLE["upstream_review.waiting_human"].transitions[
     ("resume_renamed_base", "upstream_review.fix_needed")] = Transition(
@@ -2415,7 +2419,7 @@ REQUIRES: dict[str, tuple[str, ...]] = {
     "handoff.preparing": (*_HANDOFF, "no_pending"),
     "handoff.waiting_human": (*_HANDOFF, "pending"),
     "handoff.waiting_upstream_pr": (*_HANDOFF, "pending"),
-    "upstream_review.waiting_ci": (*_DEV, "upstream_pr", "no_pending"),
+    "upstream_review.waiting_ci_or_review": (*_DEV, "upstream_pr", "no_pending"),
     "upstream_review.fix_needed": (*_DEV, "upstream_pr", "no_pending"),
     "upstream_review.agent_running": (*_DEV, "upstream_pr", "task", "no_pending", "not_paused"),
     "upstream_review.waiting_human": (*_DEV, "upstream_pr", "pending"),
@@ -2532,7 +2536,7 @@ BUDGETS: dict[str, Budget] = {
         "question for a human or whose branch moved under it",
         "`budget.failed_tasks`, the count of such tasks in a row: started again when tests pass on a head (`nominate_for_handoff`, "
         "`return_for_feedback`, `record_upstream_ci_pass`), when an actionable review is recorded while CI is awaited and no failure is recorded "
-        "for the head (`record_actionable_review` in `development.waiting_ci` and `upstream_review.waiting_ci`), when a plan or a submission rewrite is accepted (`admit_development`, "
+        "for the head (`record_actionable_review` in `development.waiting_ci` and `upstream_review.waiting_ci_or_review`), when a plan or a submission rewrite is accepted (`admit_development`, "
         "`accept_submission_rewrite`), by `/upstreaming refresh` (`refresh_planning`), and by the resume that names `failed_tasks`. A task is requested only while the count is below the limit, "
         "and a run without a usable Result gets a fresh task only while the count stays below it with that failure",
         ("exhaust_failed_tasks",)),
@@ -2686,7 +2690,7 @@ class DiagramSection:
 _SIMPLIFIED_NODES = (
     "queued.idle", "queued.provisioning", "queued.waiting_human", "planning.idle", "planning.agent_running", "planning.waiting_human",
     "development.fix_needed", "development.agent_running", "development.waiting_ci", "development.waiting_human", "handoff.awaiting_submission",
-    "handoff.preparing", "handoff.waiting_upstream_pr", "upstream_review.waiting_ci", "upstream_review.fix_needed", "upstream_review.agent_running",
+    "handoff.preparing", "handoff.waiting_upstream_pr", "upstream_review.waiting_ci_or_review", "upstream_review.fix_needed", "upstream_review.agent_running",
     "upstream_review.waiting_human", "release_wait.idle", "release_wait.waiting_human", "released.idle", "parked.idle", "closed.idle",
 )
 
@@ -2736,16 +2740,16 @@ DIAGRAM_SECTIONS: tuple[DiagramSection, ...] = (
                         ("handoff.preparing", "reject_submission_rewrite"),
                         ("handoff.preparing", "return_for_repair"),
                         ("handoff.waiting_upstream_pr", "retract_submission"),
-                        ("upstream_review.waiting_ci", "record_upstream_ci_failure"),
-                        ("upstream_review.waiting_ci", "record_actionable_review"),
-                        ("upstream_review.waiting_ci", "record_explanation"),
+                        ("upstream_review.waiting_ci_or_review", "record_upstream_ci_failure"),
+                        ("upstream_review.waiting_ci_or_review", "record_actionable_review"),
+                        ("upstream_review.waiting_ci_or_review", "record_explanation"),
                         ("upstream_review.fix_needed", "request_upstream_revision"),
                         ("upstream_review.fix_needed", "request_review_revision"),
                         ("upstream_review.agent_running", "record_pushed_revision"),
-                        ("upstream_review.waiting_ci", "record_pr_closed_unmerged"),
+                        ("upstream_review.waiting_ci_or_review", "record_pr_closed_unmerged"),
                         ("upstream_review.waiting_human", "resume_upstream_review"),
                         ("upstream_review.waiting_human", "resume_upstream_revision"),
-                        ("upstream_review.waiting_ci", "record_merge"),
+                        ("upstream_review.waiting_ci_or_review", "record_merge"),
                         ("release_wait.idle", "require_release_intervention"),
                         ("release_wait.waiting_human", "resume_release_observation"),
                         ("release_wait.idle", "verify_release"),
@@ -3123,7 +3127,7 @@ DIAGRAM_SECTIONS: tuple[DiagramSection, ...] = (
                 "Success case 1: one command rewrites and reviews the series, builds the upstream branch, and publishes a prefilled PR package that "
                 "a human submits",
                 ("development.waiting_ci", "handoff.awaiting_submission", "handoff.preparing", "handoff.waiting_upstream_pr",
-                 "upstream_review.waiting_ci"),
+                 "upstream_review.waiting_ci_or_review"),
                 (("development.waiting_ci", "nominate_for_handoff"),
                  ("handoff.awaiting_submission", "record_reminder"),
                  ("handoff.awaiting_submission", "submit_upstream"),
@@ -3209,17 +3213,17 @@ DIAGRAM_SECTIONS: tuple[DiagramSection, ...] = (
                      "wait. "
                      "Recovery does not need another `submit-upstream`."),
             Diagram(
-                "Success case 2: upstream review, merge, and release", ("upstream_review.waiting_ci", "release_wait.idle", "released.idle"),
-                (("upstream_review.waiting_ci", "record_merge"), ("release_wait.idle", "verify_release")), start="upstream_review.waiting_ci",
+                "Success case 2: upstream review, merge, and release", ("upstream_review.waiting_ci_or_review", "release_wait.idle", "released.idle"),
+                (("upstream_review.waiting_ci_or_review", "record_merge"), ("release_wait.idle", "verify_release")), start="upstream_review.waiting_ci_or_review",
                 ends=("released.idle",),
                 text="Merge enters `release_wait`; it is not terminal success. Only verified release coverage enters `released`."),
             Diagram(
                 "Failure case 3: upstream CI or actionable review needs a revision",
-                ("upstream_review.waiting_ci", "upstream_review.fix_needed", "upstream_review.agent_running", "upstream_review.waiting_human"),
-                (("upstream_review.waiting_ci", "record_upstream_ci_failure"),
-                 ("upstream_review.waiting_ci", "record_upstream_ci_pass"),
-                 ("upstream_review.waiting_ci", "record_actionable_review"),
-                 ("upstream_review.waiting_ci", "record_explanation"),
+                ("upstream_review.waiting_ci_or_review", "upstream_review.fix_needed", "upstream_review.agent_running", "upstream_review.waiting_human"),
+                (("upstream_review.waiting_ci_or_review", "record_upstream_ci_failure"),
+                 ("upstream_review.waiting_ci_or_review", "record_upstream_ci_pass"),
+                 ("upstream_review.waiting_ci_or_review", "record_actionable_review"),
+                 ("upstream_review.waiting_ci_or_review", "record_explanation"),
                  ("upstream_review.fix_needed", "request_upstream_revision"),
                  ("upstream_review.fix_needed", "request_review_revision"),
                  ("upstream_review.agent_running", "record_pushed_revision"),
@@ -3232,14 +3236,14 @@ DIAGRAM_SECTIONS: tuple[DiagramSection, ...] = (
                  ("upstream_review.fix_needed", "exhaust_task_total"),
                  ("upstream_review.waiting_human", "resume_upstream_review"),
                  ("upstream_review.waiting_human", "resume_upstream_revision")),
-                start="upstream_review.waiting_ci",
+                start="upstream_review.waiting_ci_or_review",
                 text="A revision task carries the same history as a development task, including the reviews of upstream maintainers. Automated "
                      "upstream revisions require that the upstream PR head is the controlled fork ref. `request_upstream_revision` applies while a "
                      "failing CI job is recorded for the head; `request_review_revision` applies to a revision "
                      "driven only by review feedback. Both charge `task_total`. An accepted pushed revision clears exactly the feedback its task "
                      "carried. Every revision task is counted in `failed_tasks` until tests pass on the upstream PR head "
                      "(`record_upstream_ci_pass`). When the worker reports that no change is needed, a human "
-                     "answers the reviewer; `resume_upstream_review` then clears the pending feedback and returns to `upstream_review.waiting_ci` "
+                     "answers the reviewer; `resume_upstream_review` then clears the pending feedback and returns to `upstream_review.waiting_ci_or_review` "
                      "without a requesting task. After a budget is exhausted, `resume_upstream_revision` starts again the one counter named in "
                      "`pending_human_action.counter`. A CI failure is recorded once per head and "
                      "set of failing jobs. Upstream CI is never rerun by the pipeline."),
@@ -3255,22 +3259,22 @@ DIAGRAM_SECTIONS: tuple[DiagramSection, ...] = (
                      "automatically."),
             Diagram(
                 "Failure case 5: the upstream PR is closed or its head changes",
-                ("upstream_review.waiting_ci", "upstream_review.waiting_human", "parked.idle"),
-                (("upstream_review.waiting_ci", "record_pr_closed_unmerged"),
-                 ("upstream_review.waiting_ci", "record_head_change"),
+                ("upstream_review.waiting_ci_or_review", "upstream_review.waiting_human", "parked.idle"),
+                (("upstream_review.waiting_ci_or_review", "record_pr_closed_unmerged"),
+                 ("upstream_review.waiting_ci_or_review", "record_head_change"),
                  ("upstream_review.waiting_human", "resume_upstream_review"),
                  ("upstream_review.waiting_human", "park_contribution")),
-                start="upstream_review.waiting_ci",
-                text="The pipeline does not reopen the PR or create a replacement. `resume_upstream_review` returns to `upstream_review.waiting_ci` "
+                start="upstream_review.waiting_ci_or_review",
+                text="The pipeline does not reopen the PR or create a replacement. `resume_upstream_review` returns to `upstream_review.waiting_ci_or_review` "
                      "after a head change, and after a closed PR once it is observed open again or merged. `resume_upstream_revision` applies only "
                      "when a revision task failed. Human triage either resumes or parks."),
             Diagram(
                 "Failure case 6: the base branch is renamed while the upstream PR is open",
-                ("upstream_review.waiting_ci", "upstream_review.fix_needed", "upstream_review.waiting_human"),
-                (("upstream_review.waiting_ci", "follow_renamed_base"),
+                ("upstream_review.waiting_ci_or_review", "upstream_review.fix_needed", "upstream_review.waiting_human"),
+                (("upstream_review.waiting_ci_or_review", "follow_renamed_base"),
                  ("upstream_review.fix_needed", "follow_renamed_base"),
                  ("upstream_review.waiting_human", "resume_renamed_base")),
-                start="upstream_review.waiting_ci",
+                start="upstream_review.waiting_ci_or_review",
                 text="GitHub retargets an open PR when its base branch is renamed. Once the verified upstream PR targets the new name and that "
                      "branch still contains the recorded base commit, the record follows the rename and the tracking issue states it. A contribution "
                      "that already waits because of the rename leaves the wait the same way, without a resume."),
@@ -3728,7 +3732,7 @@ def _check_settled_rows(problems: list[str]) -> None:
     # A recorded review or explanation fences its comments: the row sets the
     # processed ids, so the same comments are not read again.
     for state in (gate, "development.waiting_ci", "development.fix_needed",
-                  "development.waiting_human", "upstream_review.waiting_ci"):
+                  "development.waiting_human", "upstream_review.waiting_ci_or_review"):
         for verb in ("record_actionable_review", "record_explanation"):
             if verb == "record_explanation" and state in ("development.fix_needed",
                                                           "development.waiting_human"):
