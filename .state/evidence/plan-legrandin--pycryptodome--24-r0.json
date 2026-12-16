@@ -1,0 +1,813 @@
+{
+  "collected_at": "2026-12-16T16:04:26.603793+00:00",
+  "contribution_id": "legrandin--pycryptodome/24",
+  "data": {
+    "ci": {
+      "workflows": [
+        {
+          "actions": [
+            {
+              "name": "actions/checkout",
+              "version": "v7"
+            },
+            {
+              "name": "actions/setup-python",
+              "version": "v7"
+            },
+            {
+              "name": "pypa/cibuildwheel",
+              "version": "v4.3.5"
+            },
+            {
+              "name": "actions/upload-artifact",
+              "version": "v7"
+            }
+          ],
+          "matrix_change_lines": 1,
+          "matrix_excerpt": "    strategy:\n      matrix:\n        os: [ubuntu-24.04, windows-2025, macos-15, ubuntu-24.04-arm, windows-11-arm]",
+          "origin": "hand_written",
+          "path": ".github/workflows/wheels.yml",
+          "proposed_change": "--- a/.github/workflows/wheels.yml\n+++ b/.github/workflows/wheels.yml\n@@ -31,7 +31,7 @@ jobs:\n     runs-on: ${{ matrix.os }}\n     strategy:\n       matrix:\n-        os: [ubuntu-24.04, windows-2025, macos-15, ubuntu-24.04-arm, windows-11-arm]\n+        os: [ubuntu-24.04, windows-2025, macos-15, ubuntu-24.04-arm, ubuntu-24.04-riscv, windows-11-arm]",
+          "runners": [
+            {
+              "custom": false,
+              "label": "ubuntu-24.04"
+            },
+            {
+              "custom": false,
+              "label": "ubuntu-24.04-arm"
+            },
+            {
+              "custom": false,
+              "label": "windows-2025"
+            },
+            {
+              "custom": false,
+              "label": "windows-11-arm"
+            },
+            {
+              "custom": false,
+              "label": "macos-15"
+            }
+          ],
+          "toolchain_setup": [
+            "actions/setup-python@v7",
+            "pypa/cibuildwheel@v4.3.5"
+          ]
+        },
+        {
+          "actions": [
+            {
+              "name": "actions/checkout",
+              "version": "v7"
+            },
+            {
+              "name": "actions/setup-python",
+              "version": "v7"
+            },
+            {
+              "name": "./.github/actions/install",
+              "version": "local"
+            },
+            {
+              "name": "ilammy/msvc-dev-cmd",
+              "sha": "0b201ec74fa43914dc39ae48a89fd1d8cb592756",
+              "version": "v1.13.0"
+            }
+          ],
+          "matrix_change_lines": 18,
+          "matrix_excerpt": "  build_linux_arm:\n    needs: [ ruff, mypy ]\n    if: ${{ !cancelled() && (github.event_name == 'push' || github.event.pull_request.head.repo.full_name != github.repository) }}\n    runs-on: ubuntu-24.04-arm\n    timeout-minutes: 60\n    strategy:\n      matrix:\n        python-version: [ \"3.15t\", \"3.15\" ]\n        cffi: [ no, yes ]",
+          "origin": "hand_written",
+          "path": ".github/workflows/integration.yml",
+          "proposed_change": "Add a `build_linux_riscv` job on `ubuntu-24.04-riscv` mirroring `build_linux_arm` (with `cffi: [ no ]` or installing `libffi-dev` for sdist `cffi` builds) and optionally a `test_c_linux_riscv` job mirroring `test_c_linux_arm` without `valgrind`.",
+          "runners": [
+            {
+              "custom": false,
+              "label": "ubuntu-24.04"
+            },
+            {
+              "custom": false,
+              "label": "ubuntu-24.04-arm"
+            },
+            {
+              "custom": false,
+              "label": "macos-15"
+            },
+            {
+              "custom": false,
+              "label": "windows-latest"
+            },
+            {
+              "custom": false,
+              "label": "windows-11-arm"
+            }
+          ],
+          "toolchain_setup": [
+            "actions/setup-python@v7"
+          ]
+        }
+      ]
+    },
+    "contribution_guidelines": {
+      "commit_conventions": {
+        "examples": [
+          "CI: skip doc-only changes and duplicate runs, timeouts, shared install action",
+          "CI: queue integration runs in FIFO order, macOS jobs first",
+          "Upgrade cibuildwheel, add wheels for PyPy 3.12",
+          "Pin Ubuntu to 24.04 to support Python 3.9",
+          "Run the constant-time C tests on the Linux ARM64 CI"
+        ],
+        "observations": "Commits use concise imperative subjects (median 56 chars, p90 76 chars, 0/150 with trailing periods). Subsystem prefixes such as `CI:`, `Doc:`, `asn1:`, or `Hybrid:` are common when scoping a change, though plain capitalized subjects are equally common (82 uppercase, 68 lowercase after prefix). Only 5/150 commits include `Signed-off-by:` (not required) and 19/150 include a body. Issue/PR references in subjects use `(GH#NNN)` when applicable. Keep the series small (1-3 focused commits).",
+        "rules": {
+          "body_line_max_length": null,
+          "body_required": false,
+          "max_commits": 3,
+          "signed_off_by_required": false,
+          "title_capitalization": "any",
+          "title_max_length": 76,
+          "title_prefix_required": false,
+          "title_prefixes": [
+            "CI:",
+            "Doc:",
+            "Changelog:"
+          ],
+          "title_trailing_period": "forbidden"
+        },
+        "sample": {
+          "commits": 150,
+          "range": "b3b8f03ef1..a43666b9e5 (last 150 non-merge commits on master)"
+        },
+        "sources": [
+          {
+            "finding": "Analyzed 150 recent non-merge commits on master (b3b8f03ef1..a43666b9e5): concise plain or subsystem-prefixed subjects, no trailing periods, optional bodies, and no DCO requirement.",
+            "url": "https://github.com/Legrandin/pycryptodome/commits/master"
+          }
+        ],
+        "title_lengths": {
+          "max": 112,
+          "median": 56,
+          "p90": 76
+        }
+      },
+      "contributing": {
+        "documents": [
+          {
+            "path": "Doc/src/contribute_support.rst",
+            "summary": "Explains how to contribute via GitHub pull requests under the BSD 2-Clause license, run `python -m Crypto.SelfTest` with `requirements-test.txt`, adhere to PEP8/PEP257 and Python 3.9 compatibility, include inline type annotations on public APIs, and record changes in `Changelog.rst` and contributor names in `AUTHORS.rst`.",
+            "url": "https://github.com/Legrandin/pycryptodome/blob/master/Doc/src/contribute_support.rst"
+          }
+        ],
+        "instructions": [
+          "All submitted code is released under the BSD 2-Clause license; disclaim any third-party derived code and verify license compatibility.",
+          "Run `pip install -r requirements-test.txt && pip install -e . && python -m Crypto.SelfTest` (or `--skip-slow-tests` for quick iteration) before submitting.",
+          "Follow PEP8 and PEP257 style (`ruff check .`, `ruff format --check .`) and `mypy lib/` typing checks.",
+          "Keep compatibility with Python 3.9 and newer.",
+          "Highlight and justify any backward-incompatible change.",
+          "Add a short summary of the change to `Changelog.rst`.",
+          "Add contributor name to `AUTHORS.rst` when applicable."
+        ],
+        "searched": [
+          "CONTRIBUTING.md",
+          "CONTRIBUTING.rst",
+          ".github/CONTRIBUTING.md",
+          "docs/contributing.md",
+          "Doc/src/contribute_support.rst",
+          "DEVELOPMENT.md"
+        ],
+        "sources": [
+          {
+            "finding": "Primary contributing guide specifying BSD 2-Clause licensing, pytest self-test commands, PEP8/PEP257 compliance, Python 3.9 compatibility, and Changelog.rst/AUTHORS.rst updates.",
+            "url": "https://github.com/Legrandin/pycryptodome/blob/master/Doc/src/contribute_support.rst"
+          }
+        ],
+        "status": "found"
+      },
+      "pull_request_template": {
+        "searched": [
+          "PULL_REQUEST_TEMPLATE.md",
+          "pull_request_template.md",
+          ".github/PULL_REQUEST_TEMPLATE.md",
+          ".github/pull_request_template.md",
+          ".github/PULL_REQUEST_TEMPLATE/",
+          "docs/PULL_REQUEST_TEMPLATE.md",
+          "Doc/PULL_REQUEST_TEMPLATE.md"
+        ],
+        "sources": [
+          {
+            "finding": "Directory listing of .github/ contains ISSUE_TEMPLATE/, actions/, codeql/, workflows/, and dependabot.yml; no pull request template exists in root, .github/, or Doc/.",
+            "url": "https://github.com/Legrandin/pycryptodome/tree/master/.github"
+          }
+        ],
+        "status": "none_found",
+        "templates": []
+      },
+      "reviewers": {
+        "expectations": [
+          "Use native `ubuntu-24.04-riscv` runners rather than QEMU emulation, following `@Legrandin`'s explicit decision in `#633` and the `ubuntu-24.04-arm` precedent.",
+          "Keep workflow YAML minimal and preserve existing `needs: [ ruff, mypy ]` and concurrency discipline in `integration.yml`.",
+          "Demonstrate passing wheel builds and `Crypto.SelfTest` runs on the fork before upstream submission, as in `#670`.",
+          "Ensure `ruff check .`, `ruff format --check .`, and `mypy lib/` remain green."
+        ],
+        "paths": [
+          {
+            "codeowners": [],
+            "path": ".github/workflows/wheels.yml",
+            "reviewers": [
+              {
+                "expectations": "Use native GitHub runners (not QEMU emulation), keep workflow YAML minimal, and demonstrate passing wheel build and SelfTest runs on a fork.",
+                "login": "Legrandin",
+                "review_urls": [
+                  "https://github.com/Legrandin/pycryptodome/pull/633#issuecomment-1350615030",
+                  "https://github.com/Legrandin/pycryptodome/pull/670#issuecomment-1320999247"
+                ],
+                "role": "Repository owner and sole maintainer"
+              }
+            ]
+          },
+          {
+            "codeowners": [],
+            "path": ".github/workflows/integration.yml",
+            "reviewers": [
+              {
+                "expectations": "Respect the 20-job concurrency budget, mirror the existing `build_linux_arm` / `test_c_linux_arm` structure with `needs: [ ruff, mypy ]`, and keep PR checks fast and reliable.",
+                "login": "Legrandin",
+                "review_urls": [
+                  "https://github.com/Legrandin/pycryptodome/pull/633#issuecomment-1350615030"
+                ],
+                "role": "Repository owner and sole maintainer"
+              }
+            ]
+          },
+          {
+            "codeowners": [],
+            "path": "pyproject.toml",
+            "reviewers": [
+              {
+                "expectations": "Keep `[tool.cibuildwheel]` overrides minimal and do not break existing `manylinux2014` or PyPy `manylinux_2_28` overrides for x86_64, i686, and aarch64.",
+                "login": "Legrandin",
+                "review_urls": [
+                  "https://github.com/Legrandin/pycryptodome/pull/670#issuecomment-1320999247"
+                ],
+                "role": "Repository owner and sole maintainer"
+              }
+            ]
+          },
+          {
+            "codeowners": [],
+            "path": "README.rst",
+            "reviewers": [
+              {
+                "expectations": "Keep documentation concise, accurate to current behavior, and formatted in clean reStructuredText.",
+                "login": "Legrandin",
+                "review_urls": [
+                  "https://github.com/Legrandin/pycryptodome/pull/986#issuecomment-7390096859"
+                ],
+                "role": "Repository owner and sole maintainer"
+              }
+            ]
+          },
+          {
+            "codeowners": [],
+            "path": "Changelog.rst",
+            "reviewers": [
+              {
+                "expectations": "Add a brief, accurate bullet summarizing the user-visible change under the upcoming release section if requested.",
+                "login": "Legrandin",
+                "review_urls": [
+                  "https://github.com/Legrandin/pycryptodome/pull/997"
+                ],
+                "role": "Repository owner and sole maintainer"
+              }
+            ]
+          }
+        ],
+        "searched": [
+          "CODEOWNERS",
+          ".github/CODEOWNERS",
+          "docs/CODEOWNERS",
+          "Doc/CODEOWNERS",
+          "Recent merged PRs and commits touching .github/workflows/wheels.yml, .github/workflows/integration.yml, pyproject.toml, README.rst, Changelog.rst"
+        ],
+        "sources": [
+          {
+            "finding": "`@Legrandin` reviewed and rejected QEMU-based multi-arch wheel builds in `.github/workflows/wheels.yml` due to build/test time and YAML complexity.",
+            "url": "https://github.com/Legrandin/pycryptodome/pull/633#issuecomment-1350615030"
+          },
+          {
+            "finding": "`@Legrandin` reviewed and merged cibuildwheel changes in `.github/workflows/wheels.yml` after seeing passing fork workflow runs.",
+            "url": "https://github.com/Legrandin/pycryptodome/pull/670#issuecomment-1320999247"
+          },
+          {
+            "finding": "`@Legrandin` reviewed and merged documentation updates concisely.",
+            "url": "https://github.com/Legrandin/pycryptodome/pull/986#issuecomment-7390096859"
+          },
+          {
+            "finding": "Recent merged PR touching `Changelog.rst` reviewed and merged by `@Legrandin`.",
+            "url": "https://github.com/Legrandin/pycryptodome/pull/997"
+          }
+        ],
+        "status": "found"
+      },
+      "series_requirements": [
+        {
+          "description": "Add a short summary of the riscv64 support change to Changelog.rst per Doc/src/contribute_support.rst.",
+          "id": "changelog-entry",
+          "paths": [
+            "Changelog.rst"
+          ],
+          "source_url": "https://github.com/Legrandin/pycryptodome/blob/master/Doc/src/contribute_support.rst"
+        }
+      ]
+    },
+    "contribution_id": "legrandin--pycryptodome/24",
+    "dependency_graph": {
+      "assessment": "PyCryptodome has zero runtime dependencies, only optional test dependencies (`pytest` and `pycryptodome-test-vectors`), and 102 direct PyPI reverse dependents (`pycryptodomex` has 37). Comparing the project graph against `pyproject.toml` confirms that `pytest` and `pycryptodome-test-vectors` are declared under `[project.optional-dependencies].test`, while the build backend is `setuptools>=77` (not emitted as a runtime edge in the graph). All build and test dependencies publish pure-Python `py3-none-any` wheels on public PyPI, so `wheels.yml` requires no RISE wheel index. The graph does not model CI-only optional `cffi` tested in `integration.yml`, which lacks a public PyPI riscv64 wheel (available on `pypi.riseproject.dev` or buildable from sdist with `libffi-dev`).",
+      "canonical_project": "https://packagegraph.github.io/d/pkg/pypi/index/any/pycryptodome",
+      "query": {
+        "direct_dependencies_sparql": "PREFIX core: <https://purl.org/packagegraph/ontology/core#> SELECT DISTINCT ?pkg ?ver ?depTarget ?depType WHERE { VALUES ?pkg { <https://packagegraph.github.io/d/pkg/pypi/index/any/pycryptodome> <https://packagegraph.github.io/d/pkg/pypi/index/any/pycryptodomex> } ?ver core:isVersionOf ?pkg . ?ver core:hasDependency ?dep . ?dep core:dependencyTarget ?depTarget . OPTIONAL { ?dep core:dependencyType ?depType . } } LIMIT 50",
+        "reverse_dependencies_sparql": "PREFIX core: <https://purl.org/packagegraph/ontology/core#> SELECT ?pkg (COUNT(DISTINCT ?rev) AS ?revCount) WHERE { VALUES ?pkg { <https://packagegraph.github.io/d/pkg/pypi/index/any/pycryptodome> <https://packagegraph.github.io/d/pkg/pypi/index/any/pycryptodomex> } ?rev core:directlyDependsOn ?pkg . } GROUP BY ?pkg"
+      },
+      "result": {
+        "direct_dependencies": [
+          {
+            "depTarget": "https://packagegraph.github.io/d/pkg/pypi/index/any/pytest",
+            "depType": "https://purl.org/packagegraph/ontology/core#dependsOn",
+            "pkg": "https://packagegraph.github.io/d/pkg/pypi/index/any/pycryptodome",
+            "ver": "https://packagegraph.github.io/d/pkg/pypi/index/any/pycryptodome/4.8.0"
+          },
+          {
+            "depTarget": "https://packagegraph.github.io/d/pkg/pypi/index/any/pycryptodome-test-vectors",
+            "depType": "https://purl.org/packagegraph/ontology/core#dependsOn",
+            "pkg": "https://packagegraph.github.io/d/pkg/pypi/index/any/pycryptodome",
+            "ver": "https://packagegraph.github.io/d/pkg/pypi/index/any/pycryptodome/4.8.0"
+          }
+        ],
+        "reverse_dependency_counts": {
+          "pycryptodome": 102,
+          "pycryptodomex": 37
+        },
+        "sample_reverse_dependents": [
+          "minio/7.2.20",
+          "matrix-nio/0.26.0",
+          "python-jose/3.5.0",
+          "pypdf/7.3.1",
+          "streamlink/8.6.3",
+          "flwr/1.46.0",
+          "volatility3/2.28.2"
+        ]
+      },
+      "success": true,
+      "tool": "project_graph_query"
+    },
+    "ecosystem_report": {
+      "status": "absent"
+    },
+    "expected_revision": 0,
+    "highlights": [
+      "PyCryptodome is a self-contained Python cryptographic library with C extensions built via `setuptools` and `pypa/cibuildwheel@v4.3.5`.",
+      "Upstream discontinued `pycryptodomex` at v4.0 (last release `3.24.2`); `master` (`4.8.0`) releases `pycryptodome` only, with no `riscv64` wheels on PyPI.",
+      "All C extensions compile cleanly on `linux/riscv64` using portable C paths (`pycryptodome-4.8.0-cp39-abi3-linux_riscv64.whl` built and 7/7 C tests passed).",
+      "Decision: `develop` (`configuration_integration`) to add native `ubuntu-24.04-riscv` wheel builds and CI tests matching `ubuntu-24.04-arm`.",
+      "Next: add `ubuntu-24.04-riscv` to `wheels.yml` and `integration.yml`, update `README.rst` and `Changelog.rst`, and verify in CI."
+    ],
+    "history": [],
+    "maintainers": [
+      {
+        "name": "Helder Eijs (`@Legrandin`)",
+        "role": "Repository owner, sole primary maintainer, reviewer, and PyPI release owner for pycryptodome, pycryptodomex, and pycryptodome-test-vectors.",
+        "sources": [
+          "https://github.com/Legrandin/pycryptodome/blob/master/pyproject.toml",
+          "https://github.com/Legrandin/pycryptodome/pull/633#issuecomment-1350615030",
+          "https://github.com/Legrandin/pycryptodome/pull/670#issuecomment-1320999247"
+        ]
+      }
+    ],
+    "project": {
+      "build_and_test": "Python extensions are built with `setuptools>=77` (`pyproject.toml`, `setup.py`, `compiler_opt.py`) using `pip install -v .` or `python -m build`, producing `cp39-abi3` wheels on GIL-enabled CPython, version-specific wheels on free-threaded CPython (`cp315t`) and PyPy. Wheels are built in `.github/workflows/wheels.yml` with `pypa/cibuildwheel@v4.3.5` and tested via `python -m Crypto.SelfTest --skip-slow-tests` (`CIBW_TEST_REQUIRES: pytest`). Full integration tests run in `.github/workflows/integration.yml` via `python -m Crypto.SelfTest` (with `pytest` and `pycryptodome-test-vectors==1.0.39` from `requirements-test.txt`), `ruff check .`, `ruff format --check .`, `mypy lib/`, and C unit tests via `cmake -B build && make -C build all test` in `src/test`.",
+      "build_systems": [
+        "setuptools",
+        "cibuildwheel",
+        "cmake"
+      ],
+      "languages": [
+        "Python",
+        "C"
+      ],
+      "release_channels": [
+        {
+          "evidence": "Latest release 4.8.0 (13 Dec 2026) publishes 30 wheels (x86_64, aarch64, win32, win_amd64, win_arm64, macosx x86_64/universal2 for cp39-abi3, cp315-cp315t, pp310-pp312) plus sdist; zero riscv64 wheels.",
+          "kind": "pypi",
+          "name": "pycryptodome",
+          "riscv64": "absent",
+          "url": "https://pypi.org/project/pycryptodome/"
+        },
+        {
+          "evidence": "Latest release 3.24.2 (Nov 2026) publishes 46 wheels plus sdist with zero riscv64 wheels; upstream discontinued pycryptodomex starting with v4.0 (commit dcbea04d45).",
+          "kind": "pypi",
+          "name": "pycryptodomex",
+          "riscv64": "absent",
+          "url": "https://pypi.org/project/pycryptodomex/"
+        },
+        {
+          "evidence": "GitHub Releases (latest v4.8.0) publish release notes and source archives only; binary wheels are distributed via PyPI.",
+          "kind": "github_release",
+          "name": "Legrandin/pycryptodome",
+          "riscv64": "not_applicable",
+          "url": "https://github.com/Legrandin/pycryptodome/releases"
+        }
+      ],
+      "riscv64_toolchain": "GCC 13.3.0 on Ubuntu 24.04 (`linux/riscv64`, `SYS_BITS=64`, `PYCRYPTO_LITTLE_ENDIAN`, `HAVE_UINT128`, `HAVE_POSIX_MEMALIGN`) compiles all portable C extensions cleanly with zero source modifications. `pypa/cibuildwheel@v4.3.5` natively supports `riscv64` on `ubuntu-24.04-riscv` using `manylinux_2_39` and `musllinux_1_2` images. All build and wheel-test dependencies (`setuptools`, `pytest`, `iniconfig`, `packaging`, `pluggy`, `pygments`, `pycryptodome-test-vectors`) are pure-Python (`py3-none-any`) on public PyPI; only optional `cffi` (used in `integration.yml` `cffi: yes` jobs, not in `wheels.yml`) lacks a public PyPI riscv64 wheel (available on `https://pypi.riseproject.dev/simple/cffi/` or built from sdist with `libffi-dev`)."
+    },
+    "proposal": {
+      "admission_class": "configuration_integration",
+      "allowed_paths": [
+        ".github/workflows/wheels.yml",
+        ".github/workflows/integration.yml",
+        "pyproject.toml",
+        "README.rst",
+        "Changelog.rst"
+      ],
+      "decision": "develop",
+      "next_steps": [
+        "Implement the `ubuntu-24.04-riscv` additions in `.github/workflows/wheels.yml` and `.github/workflows/integration.yml` on the fork.",
+        "Verify `wheels.yml` builds and tests `cp39-abi3` and `cp315-cp315t` `manylinux_2_39_riscv64` and `musllinux_1_2_riscv64` wheels on `ubuntu-24.04-riscv`.",
+        "Verify `integration.yml` (`build_linux_riscv`, `ruff`, `mypy`, and C tests if added) passes cleanly on `ubuntu-24.04-riscv`.",
+        "Remove any temporary fork-testing trigger/actor overrides before preparing the final upstream commit series."
+      ],
+      "path_coverage": [
+        {
+          "area": "build",
+          "assessment": "`.github/workflows/wheels.yml` builds all official wheels via `pypa/cibuildwheel@v4.3.5` on native per-architecture runners; adding `ubuntu-24.04-riscv` to `build_python3_wheels.strategy.matrix.os` enables `manylinux_2_39_riscv64` and `musllinux_1_2_riscv64` wheel builds (`cp39-abi3` and `cp315-cp315t`). `pyproject.toml` holds `[tool.cibuildwheel.linux]` image overrides (currently x86_64/i686/aarch64 only; `riscv64` uses cibuildwheel defaults) and is included in case image or build-selector tuning is needed.",
+          "paths": [
+            ".github/workflows/wheels.yml",
+            "pyproject.toml"
+          ]
+        },
+        {
+          "area": "test",
+          "assessment": "`.github/workflows/integration.yml` runs Python `SelfTest` (`build_linux_arm`) and C unit tests (`test_c_linux_arm`) on `ubuntu-24.04-arm`. Adding `build_linux_riscv` (with `cffi: [no]` or `libffi-dev` for `cffi` sdist builds, since public PyPI has no `cffi` riscv64 wheel) and optionally `test_c_linux_riscv` (without `valgrind`) on `ubuntu-24.04-riscv` provides continuous riscv64 test coverage.",
+          "paths": [
+            ".github/workflows/integration.yml"
+          ]
+        },
+        {
+          "area": "release",
+          "assessment": "`.github/workflows/wheels.yml` is the sole release artifact workflow (triggered on tag push with `if: github.actor == 'Legrandin'`). It uploads `wheels-python3-${{ matrix.os }}-${{ github.ref_name }}` artifacts, which `@Legrandin` downloads, PGP-signs, and uploads manually to PyPI.",
+          "paths": [
+            ".github/workflows/wheels.yml"
+          ]
+        },
+        {
+          "area": "packaging",
+          "assessment": "`pyproject.toml` defines `setuptools>=77` PEP 517 build metadata and `[tool.cibuildwheel]` settings. `setup.py` sets `py_limited_api = \"cp39\"` (skipped on free-threaded builds) and requires no changes for `riscv64`.",
+          "paths": [
+            "pyproject.toml"
+          ]
+        },
+        {
+          "area": "documentation",
+          "assessment": "`README.rst` lists x86 and ARM as the supported wheel and CI architectures and can be updated to mention RISC-V; `Changelog.rst` records user-visible changes per `Doc/src/contribute_support.rst`.",
+          "paths": [
+            "README.rst",
+            "Changelog.rst"
+          ]
+        },
+        {
+          "area": "native_sources",
+          "assessment": "No native source changes are needed. All C extensions in `src/` and compiler probes in `compiler_opt.py` compile cleanly on `linux/riscv64` using portable C paths (`SYS_BITS=64`, `HAVE_UINT128`, `PYCRYPTO_LITTLE_ENDIAN`, `HAVE_POSIX_MEMALIGN`) with x86/ARMv8-specific extensions automatically excluded. Verified in Docker `linux/riscv64` (`pycryptodome-4.8.0-cp39-abi3-linux_riscv64.whl` built cleanly and 7/7 C unit tests passed).",
+          "paths": []
+        }
+      ],
+      "rationale": "We recommend `develop` under `configuration_integration` to add native `ubuntu-24.04-riscv` wheel builds and CI integration tests to `Legrandin/pycryptodome` on `master`.\n\n- **Discontinuation of `pycryptodomex`**: Although `riseproject-dev/porting-agent#24` listed `pycryptodomex` from a 3.24.1 snapshot, upstream removed `pycryptodomex` in v4.0 (commit `dcbea04d45`, October 2026) and now releases only `pycryptodome` from `master` (currently `4.8.0`). Neither `pycryptodome` nor `pycryptodomex` publishes `riscv64` wheels on PyPI. Targeting `master` advances official `riscv64` wheels for the active upstream package.\n- **Native runner precedent**: In `#633`, `@Legrandin` explicitly rejected QEMU-emulated wheel builds as 12x slower to build and 6x slower to test, and subsequently adopted native GitHub runners (`ubuntu-24.04-arm`, `windows-11-arm`) in both `.github/workflows/wheels.yml` and `.github/workflows/integration.yml`. Adding `ubuntu-24.04-riscv` directly follows this established native-per-architecture topology.\n- **Clean build and dependency audit**: Local Docker verification on `linux/riscv64` built `pycryptodome-4.8.0-cp39-abi3-linux_riscv64.whl` cleanly using portable C paths (`SYS_BITS=64`, `HAVE_UINT128`, `PYCRYPTO_LITTLE_ENDIAN`) and passed 7/7 C unit tests. `pypa/cibuildwheel@v4.3.5` supports `riscv64` (`manylinux_2_39` and `musllinux_1_2`) natively without altering the `manylinux2014` overrides for `x86_64`/`i686`/`aarch64` in `pyproject.toml`. All build and wheel-test dependencies (`setuptools`, `pytest`, `pycryptodome-test-vectors`) are pure-Python (`py3-none-any`) on public PyPI.\n- **Fork guard & `cffi` caveat**: `wheels.yml` has `if: github.actor == 'Legrandin'` and triggers on tag push (`on: push: tags: ['*']`), so testing `wheels.yml` on a fork requires a temporary debug trigger/actor override (removed before upstream submission) or workflow verification on the fork. In `integration.yml`, `build_linux_arm` tests `cffi: [no, yes]`; because public PyPI lacks `cffi` riscv64 wheels (available on `https://pypi.riseproject.dev/simple/cffi/` or buildable from sdist with `libffi-dev`), `build_linux_riscv` should either test `cffi: [no]` or install `libffi-dev` before `pip install cffi`. Similarly, `valgrind` is unavailable on Ubuntu 24.04 riscv64 and ASan may fail depending on kernel paging mode, so `test_c_linux_riscv` should omit `valgrind` and verify ASan compatibility on the native `ubuntu-24.04-riscv` runner.",
+      "required_changes": [
+        "Add `ubuntu-24.04-riscv` to `build_python3_wheels.strategy.matrix.os` in `.github/workflows/wheels.yml`.",
+        "Add a `build_linux_riscv` job on `ubuntu-24.04-riscv` in `.github/workflows/integration.yml` mirroring `build_linux_arm` (handling `cffi` via `cffi: [no]` or `libffi-dev`), and evaluate adding `test_c_linux_riscv` without `valgrind`.",
+        "Update `README.rst` to include RISC-V alongside x86 and ARM for binary wheels and CI coverage, and add a concise entry to `Changelog.rst`."
+      ],
+      "why": [
+        "Upstream `pycryptodome` 4.8.0 has no `riscv64` wheels on PyPI and already uses native per-architecture runners (`ubuntu-24.04-arm`, `windows-11-arm`) with `pypa/cibuildwheel@v4.3.5`.",
+        "All C extensions build cleanly on `linux/riscv64` into `cp39-abi3` wheels with zero source changes and pass C unit tests.",
+        "All build and wheel-test dependencies are pure-Python on public PyPI, so `wheels.yml` needs only a one-line `ubuntu-24.04-riscv` matrix addition."
+      ]
+    },
+    "research": {
+      "blogs": {
+        "coverage": {
+          "complete": true,
+          "scope": "Searched the web and project metadata (README.rst, pyproject.toml, www.pycryptodome.org, GitHub profile) for any official PyCryptodome or Helder Eijs blog or announcement channel."
+        },
+        "findings": "PyCryptodome has no project blog or external news site; release notes and announcements are published solely in `Changelog.rst`, `https://www.pycryptodome.org/src/changelog`, and GitHub Releases.",
+        "justification": "Verified across README.rst, pyproject.toml, www.pycryptodome.org, and web searches that neither PyCryptodome nor its maintainer Helder Eijs operates a project blog; all announcements appear in Changelog.rst and GitHub Releases.",
+        "queries": [
+          "web_search('pycryptodome blog OR announcement 4.0')",
+          "web_search('\"Helder Eijs\" OR \"Legrandin\" pycryptodome blog')"
+        ],
+        "sources": [
+          {
+            "finding": "Official site links only to documentation, GitHub, and PyPI; no project blog exists.",
+            "url": "https://www.pycryptodome.org/src/introduction"
+          },
+          {
+            "finding": "Release announcements are published as GitHub Releases and Changelog.rst entries rather than a separate blog.",
+            "url": "https://github.com/Legrandin/pycryptodome/releases"
+          }
+        ],
+        "status": "not_applicable"
+      },
+      "ci_history": {
+        "coverage": {
+          "complete": true,
+          "scope": "Inspected all active workflows (.github/workflows/wheels.yml, integration.yml, codeql-analysis.yml, .github/actions/install/action.yml), recent workflow runs through v4.8.0, commit history of wheels.yml and integration.yml, and ran local Docker linux/riscv64 wheel build and C test verification."
+        },
+        "findings": "Upstream CI uses a native-per-architecture runner topology rather than QEMU emulation:\n\n- `.github/workflows/wheels.yml` runs `pypa/cibuildwheel@v4.3.5` across `os: [ubuntu-24.04, windows-2025, macos-15, ubuntu-24.04-arm, windows-11-arm]` with `CIBW_BUILD: \"cp39-* cp314-* cp315-* cp315t-* pp310-* pp311-* pp312*\"`, `CIBW_TEST_REQUIRES: \"pytest\"`, and `CIBW_TEST_COMMAND: \"python -m Crypto.SelfTest --skip-slow-tests\"`. It triggers only on tag push (`on: push: tags: ['*']`) and has a fork guard `if: github.actor == 'Legrandin'` on `build_python3_wheels`. Artifacts are uploaded for manual signing and PyPI upload by `@Legrandin`.\n- `.github/workflows/integration.yml` runs `build_linux_arm` (Python `3.15` and `3.15t`, `cffi: [no, yes]`) and `test_c_linux_arm` (`cmake` + `make all test` with `valgrind` and `libubsan1`) on `ubuntu-24.04-arm`, gated on `ruff` and `mypy`. It has no fork guard blocking PRs (`github.event_name == 'push' || github.event.pull_request.head.repo.full_name != github.repository`).\n- Local Docker `linux/riscv64` verification (`ghcr.io/riseproject-dev/porting-agent/ubuntu-24.04-riscv@sha256:b33f2c5ff1abf218e552a37671844e5c39db7560e1f244df10abfccda4480702`, GCC 13.3.0, Python 3.12.3): `pip install --no-build-isolation --no-deps -v .` built `pycryptodome-4.8.0-cp39-abi3-linux_riscv64.whl` cleanly; `python -m Crypto.SelfTest --skip-slow-tests` timed out at 600s under QEMU user-mode emulation; C unit tests in `src/test` crashed on startup under QEMU when ASan was enabled (`AddressSanitizer:DEADLYSIGNAL`), and passed 7/7 (`test_ghash`, `test_pkcs1`, `test_base64`, `test_raw_ctr`, `test_raw_xts`, `test_salsa20`, `test_chacha20`) in 0.56s with `-DHAVE_SANITIZERS=OFF -DHAVE_SANITIZERS_WITH_LIBATOMIC=OFF`.",
+        "queries": [
+          "github-authenticated actions_list(list_workflows, Legrandin/pycryptodome)",
+          "github-authenticated actions_list(list_workflow_runs, Legrandin/pycryptodome, wheels.yml)",
+          "github-authenticated list_commits(Legrandin/pycryptodome, path=.github/workflows/wheels.yml, perPage=20)",
+          "github-authenticated list_commits(Legrandin/pycryptodome, path=.github/workflows/integration.yml, perPage=15)",
+          "docker run --platform linux/riscv64 build wheel and run src/test C unit tests"
+        ],
+        "sources": [
+          {
+            "finding": "Uses pypa/cibuildwheel@v4.3.5 on native per-architecture runners [ubuntu-24.04, windows-2025, macos-15, ubuntu-24.04-arm, windows-11-arm], triggered on tag pushes with fork guard `if: github.actor == 'Legrandin'`.",
+            "url": "https://github.com/Legrandin/pycryptodome/blob/master/.github/workflows/wheels.yml"
+          },
+          {
+            "finding": "Runs native Linux x64 (`ubuntu-24.04`) and Linux ARM64 (`ubuntu-24.04-arm`) Python SelfTest and C unit test jobs, plus macOS, Windows x64/ARM64, ruff, and mypy.",
+            "url": "https://github.com/Legrandin/pycryptodome/blob/master/.github/workflows/integration.yml"
+          },
+          {
+            "finding": "Most recent wheels.yml run for tag v4.8.0 (13 Dec 2026) succeeded across all native runner matrix entries in ~72 minutes.",
+            "url": "https://github.com/Legrandin/pycryptodome/actions/runs/49088945480"
+          },
+          {
+            "finding": "Commit 'Remove Cryptodome namespace and pycryptodomex' (5 Oct 2026) removed pycryptodomex support from master ahead of v4.0.",
+            "url": "https://github.com/Legrandin/pycryptodome/commit/dcbea04d45289d85f11ba815919f75c2c4cb78c5"
+          }
+        ],
+        "status": "searched"
+      },
+      "documentation": {
+        "coverage": {
+          "complete": true,
+          "scope": "Read README.rst, INSTALL.rst, Changelog.rst, Doc/src/contribute_support.rst, Doc/src/faq.rst, pyproject.toml, and setup.py in the repository checkout."
+        },
+        "findings": "Repository documentation (`README.rst`, `INSTALL.rst`, `Doc/src/contribute_support.rst`, `Doc/src/faq.rst`) confirms Python >= 3.9 and PyPy support, no runtime or system library dependencies, and that `pycryptodomex` was discontinued at v4.0. `README.rst` lists x86 and ARM as the architectures with binary wheels and CI test coverage. `Doc/src/contribute_support.rst` defines the contribution process and links the Google Groups mailing list (`pycryptodome@googlegroups.com`).",
+        "highlights": [
+          "`README.rst` and `INSTALL.rst` state that `pycryptodomex` is no longer released from v4.0 onward; `Crypto` (`pycryptodome`) is the sole package on `master`.",
+          "`Doc/src/contribute_support.rst` asks contributors to run `python -m Crypto.SelfTest`, follow PEP8/PEP257, keep Python 3.9 compatibility, and add a summary to `Changelog.rst`.",
+          "`README.rst` currently advertises binary wheels and CI coverage for x86 and ARM only."
+        ],
+        "queries": [
+          "read fork/README.rst, fork/INSTALL.rst, fork/Doc/src/contribute_support.rst, fork/Doc/src/faq.rst, fork/Changelog.rst",
+          "find fork/ -iname '*contrib*' -o -iname '*pull_request*' -o -iname '*codeowner*'"
+        ],
+        "sources": [
+          {
+            "finding": "Documents that pycryptodomex is no longer released starting with v4.0 and states binary wheels are available for Linux, macOS, and Windows on x86 and ARM.",
+            "url": "https://github.com/Legrandin/pycryptodome/blob/master/README.rst"
+          },
+          {
+            "finding": "Documents source compilation on Linux, test execution (`python -m Crypto.SelfTest`), PGP signing of PyPI releases, and v4.0 discontinuation of pycryptodomex.",
+            "url": "https://github.com/Legrandin/pycryptodome/blob/master/INSTALL.rst"
+          },
+          {
+            "finding": "Specifies BSD 2-Clause licensing, pytest test expectations, PEP8/PEP257 style, Python 3.9 compatibility, Changelog.rst and AUTHORS.rst updates, and the Google Groups mailing list.",
+            "url": "https://github.com/Legrandin/pycryptodome/blob/master/Doc/src/contribute_support.rst"
+          }
+        ],
+        "status": "searched"
+      },
+      "ecosystem_report": {
+        "coverage": {
+          "complete": true,
+          "scope": "Listed all files in riseproject-dev/sw-ecosystem/project-reports and searched projects.yml at commit 87dbb7c2da5f7416d9332c687c028270e06ae3d1."
+        },
+        "findings": "No project report exists for `pycryptodome` or `pycryptodomex` in `riseproject-dev/sw-ecosystem` at commit `87dbb7c2da5f7416d9332c687c028270e06ae3d1` (`projects.yml` lists `pycryptodome` without a `report` entry).",
+        "justification": "Verified at riseproject-dev/sw-ecosystem@87dbb7c2da5f7416d9332c687c028270e06ae3d1 that projects.yml lists pycryptodome without a report field and project-reports/ contains no pycryptodome or pycryptodomex report.",
+        "queries": [
+          "github-authenticated get_file_contents(riseproject-dev/sw-ecosystem, project-reports)",
+          "github-authenticated get_file_contents(riseproject-dev/sw-ecosystem, projects.yml)",
+          "github-authenticated list_commits(riseproject-dev/sw-ecosystem, perPage=1)"
+        ],
+        "sources": [
+          {
+            "finding": "Lists `pycryptodome` (repo https://github.com/Legrandin/pycryptodome) with no `report:` field.",
+            "url": "https://github.com/riseproject-dev/sw-ecosystem/blob/87dbb7c2da5f7416d9332c687c028270e06ae3d1/projects.yml"
+          },
+          {
+            "finding": "Contains no report matching pycryptodome or pycryptodomex (only fscrypt.md, golang-org-x-crypto.md, libgcrypt.md, linux-crypto.md under crypto).",
+            "url": "https://github.com/riseproject-dev/sw-ecosystem/tree/87dbb7c2da5f7416d9332c687c028270e06ae3d1/project-reports"
+          }
+        ],
+        "status": "not_applicable"
+      },
+      "mailing_lists": {
+        "coverage": {
+          "complete": true,
+          "scope": "Discovered the official Google Groups mailing list from Doc/src/contribute_support.rst, searched its archive for RISC-V and architecture wheel threads, and inspected the group listing."
+        },
+        "findings": "PyCryptodome maintains an official Google Groups mailing list (`https://groups.google.com/g/pycryptodome`, `pycryptodome@googlegroups.com`), linked from `Doc/src/contribute_support.rst`. Searching the archive found no RISC-V or `riscv64` discussions and only one non-x86 wheel inquiry (`Wheel for s390x`, August 2025).",
+        "queries": [
+          "web_search('pycryptodome mailing list OR google group OR forum')",
+          "web_search('site:groups.google.com/g/pycryptodome riscv OR riscv64 OR wheel OR aarch64')",
+          "fetch_content(https://groups.google.com/g/pycryptodome)"
+        ],
+        "sources": [
+          {
+            "finding": "Official PyCryptodome Google Group (low-traffic Q&A archive); includes an Aug 2025 thread asking about missing s390x wheels on PyPI and no threads mentioning RISC-V or riscv64.",
+            "url": "https://groups.google.com/g/pycryptodome"
+          },
+          {
+            "finding": "August 2025 user thread ('Wheel for s390x') noting missing s390x wheels on PyPI; no RISC-V discussion found.",
+            "url": "https://groups.google.com/g/pycryptodome/c/0wXmBi9Cr3o"
+          }
+        ],
+        "status": "searched"
+      },
+      "maintainer_reviews": {
+        "coverage": {
+          "complete": true,
+          "scope": "Read comments, reviews, and merge outcomes from Helder Eijs (`@Legrandin`) across architecture/CI PRs (#633, #670, #758) and recent community PRs (#983, #986, #988, #993, #995, #997)."
+        },
+        "findings": "Helder Eijs (`@Legrandin`) is the sole owner, primary author, and release manager of `Legrandin/pycryptodome`. His reviews on `#633` and `#670` establish two clear constraints for CI/wheel PRs: (1) do not use slow QEMU emulation for wheel builds (use native GitHub runners instead, keeping YAML simple and respecting the 20-job concurrency cap), and (2) demonstrate passing workflow runs on a fork before merge. On recent PRs (`#983`, `#986`, `#993`, `#997`), he merges clean, concise changes rapidly.",
+        "highlights": [
+          "Helder Eijs (`@Legrandin`) is the sole maintainer and release owner; he merges concise, well-tested PRs promptly.",
+          "In `#633`, `@Legrandin` rejected QEMU-emulated wheel builds as too slow and later adopted native `ubuntu-24.04-arm` and `windows-11-arm` runners.",
+          "Keep workflow YAML minimal, respect the 20-job concurrency cap noted in `integration.yml`, and provide passing fork CI evidence as in `#670`."
+        ],
+        "queries": [
+          "github-authenticated pull_request_read(Legrandin/pycryptodome, #633, #670, #758, #983, #986, #988, #993, #995, #997)"
+        ],
+        "sources": [
+          {
+            "finding": "`@Legrandin` closed #633 because QEMU-emulated wheel builds were 12x slower and tests 6x slower, and noted the 20-job concurrency cap and YAML complexity concerns.",
+            "url": "https://github.com/Legrandin/pycryptodome/pull/633#issuecomment-1350615030"
+          },
+          {
+            "finding": "`@Legrandin` merged a clean cibuildwheel refactor PR once demonstrated with passing fork Actions runs.",
+            "url": "https://github.com/Legrandin/pycryptodome/pull/670#issuecomment-1320999247"
+          },
+          {
+            "finding": "`@Legrandin` merges focused community PRs promptly, often adding small follow-up polish directly on master.",
+            "url": "https://github.com/Legrandin/pycryptodome/pull/993#issuecomment-7493445089"
+          }
+        ],
+        "status": "searched"
+      },
+      "release_repositories": {
+        "coverage": {
+          "complete": true,
+          "scope": "Audited all repositories under Legrandin, GitHub releases/tags/branches of Legrandin/pycryptodome, public PyPI wheel files for pycryptodome, pycryptodomex, and every build/test dependency, plus the RISE wheel index."
+        },
+        "findings": "There is no separate release or wheel-builder repository under `Legrandin`. All sdist and wheel builds live in `Legrandin/pycryptodome` (`.github/workflows/wheels.yml`), and `@Legrandin` downloads the signed-ready workflow artifacts to PGP-sign and upload to PyPI.\n\nPyPI audit:\n- `pycryptodome` `4.8.0`: 30 wheels (Linux `x86_64`/`aarch64` `manylinux2014` & `musllinux_1_2`, macOS `x86_64`/`universal2`, Windows `win32`/`win_amd64`/`win_arm64` for `cp39-abi3`, `cp315-cp315t`, `pp310`-`pp312`) + sdist; no `riscv64` wheels.\n- `pycryptodomex` `3.24.2`: 46 wheels + sdist from the `pycryptodomex`/`v3_lts` branch; no `riscv64` wheels; discontinued at v4.0.\n- Build/wheel-test deps: `setuptools` (`84.2.1`), `pytest` (`9.2.0`), `iniconfig` (`2.3.1`), `packaging` (`26.4`), `pluggy` (`1.7.0`), `pygments` (`2.21.0`), `pycryptodome-test-vectors` (`1.0.39`) all ship `py3-none-any` pure-Python wheels on public PyPI. Thus `wheels.yml` needs no `pypi.riseproject.dev` index.\n- Optional `integration.yml` dep: `cffi` (`2.1.1`) has no `riscv64` wheel on public PyPI (only `https://pypi.riseproject.dev/simple/cffi/` has `cp313`-`cp315t` `riscv64` wheels). If `integration.yml` tests `cffi: yes` on `ubuntu-24.04-riscv`, it needs either `libffi-dev` (for source build) or `PIP_EXTRA_INDEX_URL=https://pypi.riseproject.dev/simple` + `PIP_PREFER_BINARY=true`.",
+        "queries": [
+          "github-authenticated search_repositories('user:Legrandin')",
+          "github-authenticated list_releases(Legrandin/pycryptodome)",
+          "github-authenticated list_tags(Legrandin/pycryptodome)",
+          "github-authenticated list_branches(Legrandin/pycryptodome)",
+          "PyPI JSON API: pycryptodome, pycryptodomex, pycryptodome-test-vectors, pytest, setuptools, cffi, iniconfig, packaging, pluggy, pygments, pycparser",
+          "fetch_content(https://pypi.riseproject.dev/simple/pycryptodome/, pycryptodomex/, cffi/)"
+        ],
+        "sources": [
+          {
+            "finding": "pycryptodome 4.8.0 (13 Dec 2026) publishes 30 wheels (x86_64, aarch64, win32, win_amd64, win_arm64, macosx x86_64/universal2 for cp39-abi3, cp315-cp315t, pp310-pp312) and sdist; no riscv64 wheels.",
+            "url": "https://pypi.org/pypi/pycryptodome/json"
+          },
+          {
+            "finding": "pycryptodomex 3.24.2 (Nov 2026, from branch pycryptodomex/v3_lts) publishes 46 wheels and sdist; no riscv64 wheels. Discontinued at v4.0.",
+            "url": "https://pypi.org/pypi/pycryptodomex/json"
+          },
+          {
+            "finding": "pycryptodome-test-vectors 1.0.39 publishes a pure-Python wheel (`pycryptodome_test_vectors-1.0.39-py3-none-any.whl`) and sdist.",
+            "url": "https://pypi.org/pypi/pycryptodome-test-vectors/json"
+          },
+          {
+            "finding": "cffi 2.1.1 publishes wheels for x86_64, i686, aarch64, ppc64le, s390x, macOS, and Windows, but no riscv64 wheel on public PyPI.",
+            "url": "https://pypi.org/pypi/cffi/json"
+          },
+          {
+            "finding": "RISE wheel index hosts cffi 2.1.1 riscv64 wheels for cp313, cp314, cp314t, cp315, and cp315t (manylinux_2_38/2_39 and musllinux_1_2).",
+            "url": "https://pypi.riseproject.dev/simple/cffi/"
+          }
+        ],
+        "status": "searched"
+      },
+      "tracking_issue": {
+        "coverage": {
+          "complete": true,
+          "scope": "Read the complete frozen description of riseproject-dev/porting-agent#24, verified 0 issue comments and 0 history steering entries, and inspected the referenced downstream recipe in riseproject-dev/python-wheels."
+        },
+        "findings": "The tracking issue (`riseproject-dev/porting-agent#24`) identifies `Legrandin/pycryptodome` as a Level-0 riscv64 upstreaming candidate from the 2026-11-30 snapshot (`3.24.1`, `pycryptodomex`). There are no comments on the tracking issue and no prior planning or worker history.\n\nCross-checking against upstream `master` (`4.8.0`) reveals an important change since `3.24.1`: upstream removed `pycryptodomex` at v4.0 (commit `dcbea04d45`, 5 Oct 2026) and now releases only `pycryptodome` from `master`. Neither `pycryptodome` (`4.8.0`) nor `pycryptodomex` (`3.24.2`) publishes riscv64 wheels on PyPI, so upstreaming riscv64 wheel builds on `master` advances official riscv64 support for the active `pycryptodome` package.",
+        "queries": [
+          "task.context.tracking_issue.description (frozen snapshot)",
+          "github-authenticated issue_read(riseproject-dev/porting-agent#24, method=get_comments)",
+          "github-authenticated get_file_contents(riseproject-dev/python-wheels, .github/workflows/build-pycryptodomex.yml)"
+        ],
+        "sources": [
+          {
+            "finding": "Tracking issue requests riscv64 upstreaming for Legrandin/pycryptodome (listing pycryptodomex from a 2026-11-30 snapshot of 3.24.1); no comments or steering overrides exist.",
+            "url": "https://github.com/riseproject-dev/porting-agent/issues/24"
+          },
+          {
+            "finding": "Downstream RISE recipe builds pycryptodomex 3.x tags (v3.x with trailing 'x') using cibuildwheel for cp312-cp314 and cp314t on manylinux_riscv64 and tests with pycryptodome-test-vectors==1.0.22.",
+            "url": "https://github.com/riseproject-dev/python-wheels/blob/main/.github/workflows/build-pycryptodomex.yml"
+          }
+        ],
+        "status": "searched"
+      },
+      "upstream_issues": {
+        "coverage": {
+          "complete": true,
+          "scope": "Searched all open and closed upstream issues in Legrandin/pycryptodome across multiple RISC-V, non-x86 architecture, wheel, and pycryptodomex queries, and read full discussions of architecture wheel issues #628, #678, and #867."
+        },
+        "findings": "There are zero open or closed issues mentioning RISC-V, `riscv64`, `rv64`, or `RVV` in `Legrandin/pycryptodome`.\n\nPast architecture wheel issues (`#628` for Linux `aarch64`, `#678` for `musllinux`, `#867` for Windows ARM64) show a consistent pattern: `@Legrandin` is receptive to adding official wheels for new architectures when they can be built on native GitHub-hosted runners without QEMU slowdown.",
+        "queries": [
+          "github-authenticated search_issues(Legrandin/pycryptodome, 'riscv riscv64 rv64 rvv')",
+          "github-authenticated search_issues(Legrandin/pycryptodome, 'RISC-V')",
+          "github-authenticated search_issues(Legrandin/pycryptodome, 'riscv OR riscv64 OR ppc64le OR s390x OR loong64')",
+          "github-authenticated search_issues(Legrandin/pycryptodome, 'wheel aarch64 arm64 manylinux cibuildwheel')",
+          "github-authenticated search_issues(Legrandin/pycryptodome, 'pycryptodomex 4.0 discontinued')"
+        ],
+        "sources": [
+          {
+            "finding": "Linux aarch64 wheel request; `@Legrandin` noted QEMU emulation is too slow and preferred native ARM runners once GitHub provided them.",
+            "url": "https://github.com/Legrandin/pycryptodome/issues/628"
+          },
+          {
+            "finding": "Musllinux wheel request; `@Legrandin` expressed concern about CI duration (~25 minutes for x86_64/i686) and QEMU slowdown, later shipping musllinux x86_64 and aarch64 wheels.",
+            "url": "https://github.com/Legrandin/pycryptodome/issues/678"
+          },
+          {
+            "finding": "Windows ARM64 wheel request; `@Legrandin` added native windows-11-arm wheel builds and closed the issue once v3.23.0 shipped Windows ARM64 wheels.",
+            "url": "https://github.com/Legrandin/pycryptodome/issues/867"
+          }
+        ],
+        "status": "searched"
+      },
+      "upstream_pull_requests": {
+        "coverage": {
+          "complete": true,
+          "scope": "Searched all open, closed, and merged PRs in Legrandin/pycryptodome for RISC-V, other non-x86 architectures, and wheel/CI workflows; read PR bodies, comments, and changed files for #633, #670, #758, #983, #986, #988, #993, #995, and #997."
+        },
+        "findings": "No PR has ever proposed RISC-V (`riscv64`) support in `Legrandin/pycryptodome`.\n\nThe closest architecture precedent is `#633` (closed unmerged), where `@Legrandin` explicitly rejected QEMU-based cross-architecture wheel builds (`aarch64`, `ppc64le`, `s390x`) due to 12x build and 6x test slowdowns. Conversely, `#670` (merged) shows `@Legrandin` welcomes clean, minimal `cibuildwheel` workflow PRs accompanied by passing fork CI runs, and subsequently added native `ubuntu-24.04-arm` and `windows-11-arm` runners once GitHub offered them.",
+        "queries": [
+          "github-authenticated search_pull_requests(Legrandin/pycryptodome, 'riscv OR riscv64 OR rv64 OR rvv')",
+          "github-authenticated search_pull_requests(Legrandin/pycryptodome, 'riscv OR riscv64 OR ppc64le OR s390x OR loong64')",
+          "github-authenticated search_pull_requests(Legrandin/pycryptodome, 'wheels OR cibuildwheel OR aarch64 OR arm64 OR manylinux')",
+          "github-authenticated list_pull_requests(Legrandin/pycryptodome, state=all, sort=updated, perPage=40)"
+        ],
+        "sources": [
+          {
+            "finding": "Closed unmerged PR attempting to add aarch64, ppc64le, and s390x via QEMU emulation; `@Legrandin` rejected QEMU because building was 12x slower and testing 6x slower (>10 min per wheel).",
+            "url": "https://github.com/Legrandin/pycryptodome/pull/633"
+          },
+          {
+            "finding": "Merged PR by `@ben9923` refactoring wheels.yml to modern cibuildwheel with abi3 and musllinux support; `@Legrandin` merged cleanly after demo workflow runs.",
+            "url": "https://github.com/Legrandin/pycryptodome/pull/670"
+          },
+          {
+            "finding": "PR updating PyPy wheel targets; `@Legrandin` merged the change via commit 08bc46d937.",
+            "url": "https://github.com/Legrandin/pycryptodome/pull/758"
+          }
+        ],
+        "status": "searched"
+      },
+      "website": {
+        "coverage": {
+          "complete": true,
+          "scope": "Fetched and read the official PyCryptodome website installation, features, and contribute_support pages."
+        },
+        "findings": "The official website (`https://www.pycryptodome.org`) is generated from `Doc/` via Sphinx and mirrors `README.rst`, `INSTALL.rst`, and `Doc/src/contribute_support.rst`. It contains no separate RISC-V support policy or wheel announcement.",
+        "queries": [
+          "fetch_content(https://www.pycryptodome.org/src/installation)",
+          "fetch_content(https://www.pycryptodome.org/src/features)",
+          "fetch_content(https://www.pycryptodome.org/src/contribute_support)"
+        ],
+        "sources": [
+          {
+            "finding": "Mirrors INSTALL.rst, confirming v4.0 discontinued pycryptodomex and documenting pip/source installation without mentioning RISC-V wheels.",
+            "url": "https://www.pycryptodome.org/src/installation"
+          },
+          {
+            "finding": "Mirrors Doc/src/contribute_support.rst, listing contribution rules and the Google Groups mailing list.",
+            "url": "https://www.pycryptodome.org/src/contribute_support"
+          }
+        ],
+        "status": "searched"
+      }
+    },
+    "schema_version": 4,
+    "summary": "PyCryptodome (`Legrandin/pycryptodome`) is a self-contained Python cryptographic library with no runtime dependencies and C extensions compiled via `setuptools` (`pyproject.toml`, `setup.py`, `compiler_opt.py`). Although the tracking issue (`riseproject-dev/porting-agent#24`) names `pycryptodomex` from a 3.24.1 snapshot, upstream removed the `Cryptodome` namespace and discontinued `pycryptodomex` in v4.0 (commit `dcbea04d45`, October 2026; last `pycryptodomex` release was `3.24.2`). On `master` (currently `4.8.0`), upstream builds and publishes `pycryptodome` wheels for Linux (`x86_64`, `aarch64` on `manylinux2014` and `musllinux_1_2`), macOS (`x86_64`, `universal2`), and Windows (`win32`, `win_amd64`, `win_arm64`) for `cp39-abi3`, `cp315-cp315t`, and PyPy `3.10`-`3.12`, with no `riscv64` wheels on PyPI.\n\nUpstream explicitly rejected QEMU-emulated wheel builds in `#633` as too slow and adopted a native-per-architecture runner topology (`ubuntu-24.04`, `ubuntu-24.04-arm`, `windows-11-arm`) in both `.github/workflows/wheels.yml` and `.github/workflows/integration.yml`. Verification in Docker (`linux/riscv64`) confirmed that `pycryptodome` 4.8.0 compiles cleanly into `pycryptodome-4.8.0-cp39-abi3-linux_riscv64.whl` using its portable C code paths and passes C unit tests. We recommend `develop` (`configuration_integration`) to add native `ubuntu-24.04-riscv` wheel building and integration testing on `master`.",
+    "tracking_issue_description_digest": "51278dec9383e663633553cb58424e61527aa6a80253b73e6cb309c47f4d0063"
+  },
+  "digests": {
+    "artifact": "sha256:41db3dd53542c359c88d91701211119f0af5eee1c3069f4d8eb2270669486924"
+  },
+  "evidence_id": "plan-legrandin--pycryptodome--24-r0",
+  "kind": "plan",
+  "limitations": [],
+  "policy_version": "2026-11-18.1-proposed",
+  "schema_version": 1,
+  "summary": "Completed upstream research and Docker linux/riscv64 verification for Legrandin/pycryptodome. Upstream discontinued pycryptodomex at v4.0 (last release 3.24.2); master (4.8.0) releases pycryptodome only, with no riscv64 wheels on PyPI. All C extensions compile cleanly on linux/riscv64 using portable C paths, and upstream uses native per-architecture runners (ubuntu-24.04-arm, windows-11-arm) with pypa/cibuildwheel@v4.3.5. Recommending develop (configuration_integration) to add ubuntu-24.04-riscv wheel builds and CI integration tests."
+}
