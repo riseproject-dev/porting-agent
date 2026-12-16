@@ -213,3 +213,29 @@ class TestLinkedReferences(unittest.TestCase):
             self.assertEqual(refs(text, "o/r"), text)
         self.assertEqual(comment_links.issue_link("f/r", 4, "pull"),
                          "[`f/r#4`](https://github.com/f/r/pull/4)")
+
+
+class TestLinkedEvidence(unittest.TestCase):
+    """An evidence record the text names is linked to its page in the ledger."""
+
+    ID = "review-483227586-93-7713154649"
+    URL = ("https://github.com/riseproject-dev/porting-agent/blob/main/.state/evidence/"
+           "review-483227586-93-7713154649.json")
+
+    def test_a_named_record_is_a_linked_code_span(self):
+        ev = comment_links.link_evidence
+        linked = f"[`{self.ID}`]({self.URL})"
+        self.assertEqual(ev(f"- [{self.ID}] Conversation comment.", {self.ID}),
+                         f"- [{linked}] Conversation comment.")
+        self.assertEqual(ev(f"See `{self.ID}`.", {self.ID}), f"See {linked}.")
+        self.assertEqual(ev(f"({self.ID}), {self.ID}: done", {self.ID}),
+                         f"({linked}), {linked}: done")
+
+    def test_what_is_not_a_named_record_is_left_alone(self):
+        ev = comment_links.link_evidence
+        for text in (f"[{self.ID}](https://github.com/x)", f"<!-- {self.ID} -->",
+                     f"https://github.com/o/r/{self.ID}", f"```\n{self.ID}\n```",
+                     f"`{self.ID} and more`", f"{self.ID}-2", f"x-{self.ID}", f"{self.ID}.json",
+                     "review-1-2-3", f"a/{self.ID}"):
+            self.assertEqual(ev(text, {self.ID}), text)
+        self.assertEqual(ev(self.ID, set()), self.ID)

@@ -1370,10 +1370,13 @@ def _ci_bullet(source: dict, runs: list[dict], record: dict) -> tuple[str | None
     return f"{label}: {', '.join(parts)}.", urls
 
 
-def render(event: dict, record: dict, run_url: str, ci: tuple[dict, list[dict]] | None = None) -> str:
+def render(event: dict, record: dict, run_url: str, ci: tuple[dict, list[dict]] | None = None,
+           evidence: frozenset[str] | set[str] = frozenset()) -> str:
     """The tracking issue entry for ``event``. ``ci`` is the event the entry's
     CI is about (``ci_source``) and the CI evidence it names; the entry then
-    names the jobs with numbered references defined at its end."""
+    names the jobs with numbered references defined at its end. Each
+    identifier of a record in ``evidence`` that the entry names is linked to
+    that record in the ledger (``comment_links.link_evidence``)."""
     schemas.validate("event", event); schemas.validate("contribution", record)
     revision = event.get("to", {}).get("revision", record["revision"])
     phase = event.get("to", {}).get("phase", record["phase"])
@@ -1413,9 +1416,10 @@ def render(event: dict, record: dict, run_url: str, ci: tuple[dict, list[dict]] 
     # A reference held in a code span is linked to its page: clickable, and
     # it still notifies and cross-references nothing.
     upstream = (record.get("upstream") or {}).get("full_name")
-    return comment_links.link_references("\n".join(visible) + "\n\n<details>\n<summary>Details</summary>\n\n" + technical
+    body = comment_links.link_references("\n".join(visible) + "\n\n<details>\n<summary>Details</summary>\n\n" + technical
             + commands_block + "\n\n</details>\n\n" + (references + "\n" if references else "")
             + marker, upstream)
+    return comment_links.link_evidence(body, evidence)
 
 
 # --------------------------------------------------------------------------
@@ -1588,6 +1592,12 @@ def _ci(root: Path, event: dict, own: list[dict]) -> tuple[dict, list[dict]]:
     return source, runs
 
 
+def ledger_evidence(root: Path) -> frozenset[str]:
+    """The identifiers of the evidence records in the ledger."""
+    return frozenset(path.stem for path in (root / ".state/evidence").glob("*.json")
+                     if path.is_file() and not path.is_symlink())
+
+
 def publish(root: Path, report: dict, token: str, run_url: str) -> list[dict]:
     api = Api(token)
     reported = {
@@ -1613,6 +1623,7 @@ def publish(root: Path, report: dict, token: str, run_url: str) -> list[dict]:
         for path, (source, target) in zip(own, event_states([events[p] for p in own])):
             posted[path] = notifies(events[path], source, target)
     receipts = []
+    evidence = ledger_evidence(root)
     comment_cache: dict[int, list[dict] | None] = {}
     for path in paths:
         if not posted[path]:
@@ -1646,7 +1657,7 @@ def publish(root: Path, report: dict, token: str, run_url: str) -> list[dict]:
             receipts.append({"event": str(path), "comment_id": existing["id"], "status": "existing"})
             continue
         own = [events[p] for p in paths if p.parent.name == cid_file]
-        body = render(event, record, run_url, ci=_ci(root, event, own))
+        body = render(event, record, run_url, ci=_ci(root, event, own), evidence=evidence)
         comment = api.request("POST", f"/repos/{CONTROL_REPO}/issues/{number}/comments", {"body": body})
         observed = api.request("GET", f"/repos/{CONTROL_REPO}/issues/comments/{comment['id']}")
         if observed.get("body") != body or (observed.get("user") or {}).get("login") != "riseproject-dev[bot]":
