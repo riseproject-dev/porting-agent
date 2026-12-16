@@ -1,0 +1,32 @@
+{
+  "at": "2026-12-16T23:35:20.686833+00:00",
+  "cause": {
+    "id": "provision-r0-1",
+    "type": "tick"
+  },
+  "contribution_id": "jianlins--quicksectx/53",
+  "details": {
+    "fork": "riseproject-upstreaming/quicksectx",
+    "from_state": "queued.provisioning",
+    "head": "93ebc15b05037836fa1ae48d1088e57269d23c0e",
+    "reused": false,
+    "to_state": "planning.idle",
+    "verb": "provision_fork"
+  },
+  "from": {
+    "activity": "provisioning",
+    "phase": "queued"
+  },
+  "kind": "provision_fork",
+  "revision_bumped": false,
+  "run": {
+    "attempt": 1,
+    "id": 49932022950
+  },
+  "schema_version": 1,
+  "sequence": 2,
+  "to": {
+    "activity": "idle",
+    "phase": "planning"
+  }
+}
