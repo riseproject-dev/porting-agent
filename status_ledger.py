@@ -947,6 +947,16 @@ def _development_pr(record: dict) -> str:
     return "the development PR"
 
 
+def _development_pr_bullet(record: dict) -> list[str]:
+    """A bullet linking the development PR, so the change is one click away
+    from the request to submit it, or nothing when it is not known."""
+    fork = record.get("fork") or {}
+    name, number = fork.get("name"), fork.get("pr_number")
+    if isinstance(name, str) and _REPOSITORY.fullmatch(name) and isinstance(number, int):
+        return [f"Development PR: {comment_links.issue_link(name, number, 'pull')}"]
+    return []
+
+
 def _block(command: str, indent: str = "") -> str:
     """``command`` as a code block, which GitHub shows with a copy button."""
     return "\n".join(indent + line for line in ("```text", command, "```"))
@@ -1213,7 +1223,8 @@ def _entry(event: dict, record: dict) -> tuple[str, str, list[str], str | None]:
         bound = details.get("bound_to") or details
         what = "CI passed, so this contribution can go upstream."
         return (_reminder(what) if reminder else what, "To submit it upstream, post this command:",
-                [f"Candidate head: `{bound['head'][:12]}`"], request)
+                _development_pr_bullet(record) + [f"Candidate head: `{bound['head'][:12]}`"],
+                request)
     if target == "handoff.waiting_upstream_pr":
         link = _link(details.get("package_url"))
         package = f"[submission package]({link})" if link else "submission package on this issue"
@@ -1241,7 +1252,8 @@ def _entry(event: dict, record: dict) -> tuple[str, str, list[str], str | None]:
                 "To submit it upstream, post this command:" if valid
                 else _fill(_one("To submit it upstream, post this command:", "submit-upstream"),
                            record),
-                [], submit_command(record["revision"], head) if valid else None)
+                _development_pr_bullet(record),
+                submit_command(record["revision"], head) if valid else None)
     if target in engine.HUMAN_WAITS:
         what, action = PENDING_ENTRIES.get(
             f"{target.split('.')[0]}.{pending}", PENDING_ENTRIES.get(pending or "", (

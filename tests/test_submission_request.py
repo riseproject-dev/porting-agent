@@ -38,6 +38,8 @@ class TestLedgerAsksForSubmission(unittest.TestCase):
         self.assertTrue(body.startswith("CI passed, so this contribution can go upstream."))
         self.assertIn("**Your action:** To submit it upstream, post this command:", shown)
         self.assertIn(f"Candidate head: `{SHA_A[:12]}`", shown)
+        self.assertIn("- Development PR: [`riseproject-upstreaming/proj#1`]"
+                      "(https://github.com/riseproject-upstreaming/proj/pull/1)", shown)
         self.assertIn(f"```text\n/upstreaming submit-upstream revision=5 head={SHA_A}\n```", shown)
         self.assertNotIn("nominate_for_handoff", shown)
         self.assertIn("**Upstreaming r5 \u00b7 handoff/awaiting_submission** -- ", folded)
