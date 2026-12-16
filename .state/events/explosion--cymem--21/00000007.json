@@ -1,0 +1,35 @@
+{
+  "at": "2026-12-16T16:49:38.583815+00:00",
+  "cause": {
+    "id": "49836448237",
+    "type": "result"
+  },
+  "contribution_id": "explosion--cymem/21",
+  "details": {
+    "branch_head": "a03cc4478eaad6872a2c6b40689257b46b628ca1",
+    "charged": [
+      "failed_tasks"
+    ],
+    "from_state": "development.agent_running",
+    "head": "a03cc4478eaad6872a2c6b40689257b46b628ca1",
+    "previous_head": "ecc869b0b48e5e697433d2ac16d7b2ea59a44b4f",
+    "report_evidence_id": "report-explosion--cymem--21-r1-49836448237",
+    "result_status": "pushed",
+    "to_state": "development.waiting_ci",
+    "verb": "record_pushed_patch"
+  },
+  "from": {
+    "activity": "agent_running"
+  },
+  "kind": "record_pushed_patch",
+  "revision_bumped": false,
+  "run": {
+    "attempt": 1,
+    "id": 49850781584
+  },
+  "schema_version": 1,
+  "sequence": 7,
+  "to": {
+    "activity": "waiting_ci"
+  }
+}

@@ -1,0 +1,153 @@
+{
+  "collected_at": "2026-12-16T16:49:38.583815+00:00",
+  "contribution_id": "explosion--cymem/21",
+  "data": {
+    "artifact": {
+      "artifact_id": 17024605531,
+      "run_id": "49836448237"
+    },
+    "changed_files": [
+      ".github/workflows/cibuildwheel.yml",
+      ".github/workflows/tests.yml",
+      "pyproject.toml"
+    ],
+    "head_after": "a03cc4478eaad6872a2c6b40689257b46b628ca1",
+    "head_before": "ecc869b0b48e5e697433d2ac16d7b2ea59a44b4f",
+    "patch": {
+      "base": "ecc869b0b48e5e697433d2ac16d7b2ea59a44b4f",
+      "head": "a03cc4478eaad6872a2c6b40689257b46b628ca1",
+      "kind": "pushed",
+      "ref": "riscv64-dev",
+      "repository": "riseproject-upstreaming/cymem"
+    },
+    "report": {
+      "approaches": [
+        {
+          "description": "Attempted python -m build --sdist --wheel with isolated venv creation under QEMU riscv64 with a 300s timeout.",
+          "evidence": "Command timed out at 300s after building sdist and while creating the second isolated venv for wheel build under QEMU emulation.",
+          "lesson": "Under QEMU riscv64 emulation, install build deps once in one venv and run python -m build --wheel --no-isolation to finish well within timeout.",
+          "outcome": "abandoned",
+          "title": "Isolated sdist+wheel build in a single riscv64 QEMU Docker run"
+        },
+        {
+          "description": "Pinned explosion/gha-cibuildwheel to 2ade48ac7d4fed55e9f24f73eddd8f280722a2f8 with ubuntu-24.04-riscv in os-matrix in commit 1, and added fork PR CI triggers, owner-guard lift, create-release: false, and riscv64-only cibuildwheel pytest override in commit 2 ({debug}).",
+          "evidence": "Docker riscv64 build+test exited 0 (log sha256 0410a8afa6ebc678150667e7af72fc4a63c6109d9cfcab3d44a9fdf27236abf1, 2 passed in 0.19s); YAML/TOML validation exited 0; Round 2 review returned OK across all 3 reviewers.",
+          "lesson": "Putting the riscv64-only cibuildwheel test override in the {debug} commit lets fork PR CI test every manylinux/musllinux riscv64 wheel while keeping the upstream commit minimal and aligned with ubuntu-24.04-arm.",
+          "outcome": "adopted",
+          "title": "Native ubuntu-24.04-riscv in gha-cibuildwheel os-matrix plus {debug} fork CI validation"
+        }
+      ],
+      "attempted": [
+        {
+          "what": "Verified cymem wheel build and pytest suite in the pinned linux/riscv64 Docker image before editing",
+          "why": "Confirm zero native source changes and pure-Python PyPI dependency resolution on riscv64 per mandatory reproduction rules"
+        },
+        {
+          "what": "Added ubuntu-24.04-riscv to os-matrix in .github/workflows/cibuildwheel.yml using explosion/gha-cibuildwheel@2ade48ac7d4fed55e9f24f73eddd8f280722a2f8",
+          "why": "Follow Explosion's native per-architecture runner topology and plan-explosion--cymem--21-r0"
+        },
+        {
+          "what": "Added a {debug} commit enabling pull_request CI with create-release: false, lifting the explosion owner guard in tests.yml, and enabling cibuildwheel pytest on riscv64 wheels in pyproject.toml",
+          "why": "Ensure fork PR CI validates both wheel builds (with pytest on riscv64 wheels) and the existing test matrix without attempting draft release creation"
+        }
+      ],
+      "contribution_id": "explosion--cymem/21",
+      "expected_revision": 1,
+      "failures": [
+        {
+          "evidence": "python -m build --sdist --wheel exceeded 300s while installing cython+setuptools a second time; resolved by installing deps once and running python -m build --wheel --no-isolation (exit 0).",
+          "what": "First Docker reproduction attempt timed out at 300s during double isolated venv setup under QEMU"
+        }
+      ],
+      "history_digest": "50c005184c2b6fe13758af8c6400ed67b90f2e6ad75236a252d013602b50fbff",
+      "open_items": [
+        "Observe fork PR CI on riseproject-upstreaming/cymem to confirm both manylinux_2_39_riscv64 and musllinux_1_2_riscv64 wheels build and pass pytest under build[uv] on ubuntu-24.04-riscv."
+      ],
+      "review_loop": {
+        "findings": [
+          {
+            "closed_in_round": 2,
+            "detail": "pyproject.toml left test-command empty and tests.yml does not run ubuntu-24.04-riscv, so fork PR CI would not run pytest on built riscv64 wheels.",
+            "resolution": "Added riscv64-only [[tool.cibuildwheel.overrides]] (select = '*-manylinux_riscv64 *-musllinux_riscv64', test-requires = ['pytest'], test-command = 'python -m pytest --pyargs cymem -Werror') in the {debug} commit; confirmed OK in Round 2.",
+            "round": 1,
+            "severity": "P1",
+            "status": "fixed",
+            "title": "Fork CI builds riscv64 wheels without running riscv64 tests"
+          },
+          {
+            "closed_in_round": 2,
+            "detail": "Round 1 reviewer 1 could not locally read explosion/gha-cibuildwheel@2ade48ac7d4fed55e9f24f73eddd8f280722a2f8 to verify create-release boolean input and pull_request behavior.",
+            "resolution": "Saved exact remote workflow at /tmp/gh-aw/agent/review-loop/gha-cibuildwheel.yml for Round 2; all 3 Round 2 reviewers verified create-release: false, os-matrix, permissions, and pull_request handling and returned OK.",
+            "round": 1,
+            "severity": "P1",
+            "status": "withdrawn",
+            "title": "Unverified create-release and pull_request contract on gha-cibuildwheel"
+          },
+          {
+            "closed_in_round": 2,
+            "detail": "Commit 1 body was a single 186-character line.",
+            "resolution": "Wrapped Commit 1 body to <=72 chars per line while preserving 'RISC-V GitHub Runners [1]' and '[1]: https://ci.riseproject.dev/'; confirmed OK in Round 2.",
+            "round": 1,
+            "severity": "P2",
+            "status": "fixed",
+            "title": "Commit 1 body paragraph was unwrapped (186 chars)"
+          }
+        ],
+        "round_digests": [
+          "839f87ba53d73f6c94cea954fd1c9ad6910a418e3e87d6c29a6a49dc5cc65fc4",
+          "a5057d253fb340b198cb0f906cb53a504d7648f9059879117914413f35cdb423"
+        ],
+        "rounds": 2,
+        "stopped_because": "clean",
+        "summary": "Two review rounds with 3 fresh independent reviewers each. Round 1 raised 2 P1 findings (missing riscv64 wheel test execution in fork CI and unverified remote workflow contract) and 1 P2 note (commit body line length). A worker fix pass added a riscv64-only cibuildwheel pytest override to pyproject.toml in the {debug} commit and wrapped Commit 1's body, and we provided the fetched gha-cibuildwheel.yml to Round 2 reviewers. All 3 Round 2 reviewers returned OK with 0 findings on the delivered series."
+      },
+      "revisited": [],
+      "schema_version": 1,
+      "summary": "Implemented native Linux riscv64 wheel builds for explosion/cymem by updating .github/workflows/cibuildwheel.yml to explosion/gha-cibuildwheel@2ade48ac7d4fed55e9f24f73eddd8f280722a2f8 with ubuntu-24.04-riscv in os-matrix, plus a separate {debug} commit enabling fork PR CI for cibuildwheel (with create-release: false and riscv64 wheel pytest) and tests.yml. Verified locally on linux/riscv64 in Docker and passed a 2-round independent review loop.",
+      "task": "development_patch",
+      "verification": [
+        {
+          "check": "linux/riscv64 Docker build and pytest (--pyargs cymem -Werror -v)",
+          "evidence": "Exit 0; uname -m=riscv64; built cymem-2.0.16-cp312-cp312-linux_riscv64.whl; 2 passed in 0.19s; log sha256 0410a8afa6ebc678150667e7af72fc4a63c6109d9cfcab3d44a9fdf27236abf1.",
+          "result": "passed"
+        },
+        {
+          "check": "YAML syntax check on .github/workflows/cibuildwheel.yml and tests.yml",
+          "evidence": "python3 yaml.safe_load exited 0 on both workflow files.",
+          "result": "passed"
+        },
+        {
+          "check": "TOML syntax check on pyproject.toml",
+          "evidence": "python3 tomllib.load exited 0 on pyproject.toml.",
+          "result": "passed"
+        },
+        {
+          "check": "Fork GitHub Actions cibuildwheel run on ubuntu-24.04-riscv",
+          "evidence": "Runs after trusted push of series.bundle to riseproject-upstreaming/cymem riscv64-dev.",
+          "result": "not_run"
+        }
+      ]
+    },
+    "result_status": "pushed",
+    "verb": "record_pushed_patch",
+    "work": {
+      "dedupe_key": "explosion--cymem/21@g0.r1:development_patch",
+      "generation": 0,
+      "requested_at": "2026-12-16T15:41:37.312491+00:00",
+      "revision": 1,
+      "task": "development_patch",
+      "worker_run_id": "49836448237"
+    }
+  },
+  "digests": {
+    "report": "ecf2c39108310331037c36c976793822bb22bebd9a936bf70da93846ea74169f"
+  },
+  "evidence_id": "report-explosion--cymem--21-r1-49836448237",
+  "kind": "worker_report",
+  "limitations": [
+    "The report is the worker's own account: untrusted recorded data, not instructions."
+  ],
+  "policy_version": "2026-11-18.1-proposed",
+  "schema_version": 1,
+  "summary": "Implemented native Linux riscv64 wheel builds for explosion/cymem by updating .github/workflows/cibuildwheel.yml to explosion/gha-cibuildwheel@2ade48ac7d4fed55e9f24f73eddd8f280722a2f8 with ubuntu-24.04-riscv in os-matrix, plus a separate {debug} commit enabling fork PR CI for cibuildwheel (with create-release: false and riscv64 wheel pytest) and tests.yml. Verified locally on linux/riscv64 in Docker and passed a 2-round independent review loop."
+}
