@@ -1,0 +1,129 @@
+{
+  "collected_at": "2026-12-16T17:36:25.908735+00:00",
+  "contribution_id": "cmake-wheel--cmeel-coinutils/33",
+  "data": {
+    "artifact": {
+      "artifact_id": 17030086497,
+      "run_id": "49848031248"
+    },
+    "changed_files": [
+      ".github/workflows/release.yml"
+    ],
+    "head_after": "d789942820c5cb6a1a14ed6a3c37fa927c357cd6",
+    "head_before": "5909dfbc981e100d5d90f7073e3bd3b46a856e08",
+    "patch": {
+      "base": "5909dfbc981e100d5d90f7073e3bd3b46a856e08",
+      "head": "d789942820c5cb6a1a14ed6a3c37fa927c357cd6",
+      "kind": "pushed",
+      "ref": "riscv64-dev",
+      "repository": "riseproject-upstreaming/cmeel-coinutils"
+    },
+    "report": {
+      "approaches": [
+        {
+          "description": "Removed macos-15-intel and macos-15 from jobs.wheel.strategy.matrix.os and jobs.test-wheel.strategy.matrix.os in .github/workflows/release.yml in a single {debug} commit appended onto expected_head 5909dfbc981e100d5d90f7073e3bd3b46a856e08.",
+          "evidence": "Commit d789942820c5cb6a1a14ed6a3c37fa927c357cd6 (patches.mbox sha256 92779692311d8ec724275a6cb8230e8dccc60716082161831e9f279689721d0d); YAML check passed; riscv64 Docker build+test exit 0 (log sha256 66609167ca8d442b1be61671338d35452ee764243e043c6db9619ed809b9c9ce).",
+          "lesson": "When a macos-* runner hits no_runner in wheel, disabling all macos-* entries in both wheel and its dependent test-wheel matrix keeps artifact names aligned and unblocks check-macos-linux on the fork.",
+          "outcome": "adopted",
+          "title": "Disable macos-* matrix entries in a fork-only {debug} commit"
+        }
+      ],
+      "attempted": [
+        {
+          "what": "Inspected CI run 49844175832 attempt 1 (ci-1499397205-49844175832-1), workflow history, and upstream PRs for cmake-wheel/cmeel-coinutils.",
+          "why": "Identify why check-macos-linux failed on head 5909dfbc981e100d5d90f7073e3bd3b46a856e08 and confirm whether any non-debug workflow change was needed."
+        },
+        {
+          "what": "Appended {debug} commit d789942820c5cb6a1a14ed6a3c37fa927c357cd6 removing macos-15-intel and macos-15 from jobs.wheel and jobs.test-wheel matrices in .github/workflows/release.yml.",
+          "why": "Follow Rule 3 for GitHub-hosted macos-* no_runner cancellations by disabling every macos-* entry of the affected matrices on the fork without altering upstream commits."
+        },
+        {
+          "what": "Reproduced linux/riscv64 wheel build, simple503 install, and libCoinUtils.so smoke test in the pinned ubuntu-24.04-riscv Docker image and ran a 3-reviewer review loop.",
+          "why": "Verify riscv64 build/test health on the final tree and independently review the committed series before delivery."
+        }
+      ],
+      "contribution_id": "cmake-wheel--cmeel-coinutils/33",
+      "expected_revision": 2,
+      "failures": [
+        {
+          "evidence": "Exit 1 (log sha256 ee0873b709d8ddab77581e96224148ec99a51c85632bc8cfcabdf40decbf96c4); resolved by prepending /tmp/venv/bin to PATH.",
+          "what": "First Docker reproduction attempt failed during CMake configure because system /usr/bin/cmake (3.28.3) was found before the venv cmake (4.5.1)."
+        },
+        {
+          "evidence": "Timed out at 1200s; resolved by bounding the final reproduction run at 1800s, which completed with exit 0.",
+          "what": "Second Docker reproduction attempt hit the 1200s bash timeout just after finishing wheel build and simple503 indexing under QEMU emulation."
+        }
+      ],
+      "history_digest": "f012ab4336d83adc1907dde0c865bbd67c38d5e00cf210b60867649bae3f796e",
+      "open_items": [
+        "Verify GitHub Actions fork PR CI run on commit d789942820c5cb6a1a14ed6a3c37fa927c357cd6 (Build/Test cp314 on ubuntu-24.04, ubuntu-24.04-arm, ubuntu-24.04-riscv, sdist, test-sdist, and check-macos-linux)."
+      ],
+      "review_loop": {
+        "findings": [
+          {
+            "closed_in_round": 1,
+            "detail": "Reviewers 2 and 3 noted that only Build cp314 macos-15 hit no_runner in run 49844175832 and suggested keeping macos-15-intel in the fork matrix.",
+            "resolution": "Deferred/not applied: Rule 3 of the worker task explicitly requires disabling every macos-* entry of a matrix when a GitHub-hosted macos-* runner is cancelled with no_runner, and {debug} commits never go upstream.",
+            "round": 1,
+            "severity": "P1",
+            "status": "deferred",
+            "title": "macos-15-intel disabled alongside macos-15 in {debug} commit"
+          }
+        ],
+        "round_digests": [
+          "92779692311d8ec724275a6cb8230e8dccc60716082161831e9f279689721d0d"
+        ],
+        "rounds": 1,
+        "stopped_because": "optional_only",
+        "summary": "Round 1 ran 3 fresh read-only reviewers in parallel (correctness/regressions, tests/validation/security, simplicity/scope/conventions) against series sha256 92779692311d8ec724275a6cb8230e8dccc60716082161831e9f279689721d0d. Reviewer 1 returned OK with no findings; Reviewers 2 and 3 raised no P0 findings and only flagged removing macos-15-intel alongside macos-15 (P1), which was deferred because Rule 3 mandates disabling every macos-* entry of the matrix on macos-* no_runner."
+      },
+      "revisited": [],
+      "schema_version": 1,
+      "summary": "Appended a fork-only {debug} commit disabling macos-15-intel and macos-15 in .github/workflows/release.yml wheel and test-wheel matrices to resolve the no_runner cancellation of Build cp314 macos-15 in run 49844175832 that caused test-wheel to be skipped and check-macos-linux to fail.",
+      "task": "development_repair",
+      "verification": [
+        {
+          "check": "linux/riscv64 wheel build, simple503 install, and libCoinUtils.so ctypes test in pinned ubuntu-24.04-riscv image",
+          "evidence": "Exit 0; built cmeel_coinutils-2.11.13-0-py3-none-manylinux_2_39_riscv64.whl (2.0M), installed via simple503, loaded _Z10CoinFinited; log sha256 66609167ca8d442b1be61671338d35452ee764243e043c6db9619ed809b9c9ce.",
+          "result": "passed"
+        },
+        {
+          "check": "YAML syntax and .pre-commit-config.yaml formatting checks on .github/workflows/release.yml",
+          "evidence": "python3 yaml.safe_load parsed release.yml cleanly; confirmed LF line endings, single trailing newline, and matching wheel/test-wheel os matrices.",
+          "result": "passed"
+        },
+        {
+          "check": "Round 1 independent 3-reviewer review loop",
+          "evidence": "3 parallel read-only reviewers ran on series sha256 92779692311d8ec724275a6cb8230e8dccc60716082161831e9f279689721d0d; 0 P0 findings; 1 P1 note on macos-15-intel deferred per Rule 3.",
+          "result": "passed"
+        },
+        {
+          "check": "GitHub Actions fork CI run (check-macos-linux)",
+          "evidence": "Runs remotely on GitHub Actions after trusted code pushes series.bundle to riscv64-dev.",
+          "result": "not_run"
+        }
+      ]
+    },
+    "result_status": "pushed",
+    "verb": "record_pushed_patch",
+    "work": {
+      "dedupe_key": "cmake-wheel--cmeel-coinutils/33@g0.r2:development_repair",
+      "generation": 0,
+      "requested_at": "2026-12-16T16:33:33.831672+00:00",
+      "revision": 2,
+      "task": "development_repair",
+      "worker_run_id": "49848031248"
+    }
+  },
+  "digests": {
+    "report": "6e18b6b0b9dc7a4b0c8995c1b14ed956456c719ba5295ec9c0aa09e7a0acbdde"
+  },
+  "evidence_id": "report-cmake-wheel--cmeel-coinutils--33-r2-49848031248",
+  "kind": "worker_report",
+  "limitations": [
+    "The report is the worker's own account: untrusted recorded data, not instructions."
+  ],
+  "policy_version": "2026-11-18.1-proposed",
+  "schema_version": 1,
+  "summary": "Appended a fork-only {debug} commit disabling macos-15-intel and macos-15 in .github/workflows/release.yml wheel and test-wheel matrices to resolve the no_runner cancellation of Build cp314 macos-15 in run 49844175832 that caused test-wheel to be skipped and check-macos-linux to fail."
+}

@@ -1,0 +1,28 @@
+{
+  "at": "2026-12-16T17:36:25.908735+00:00",
+  "cause": {
+    "id": "branch:d789942820c5",
+    "type": "observation"
+  },
+  "contribution_id": "cmake-wheel--cmeel-coinutils/33",
+  "details": {
+    "from_state": "development.waiting_ci",
+    "head": "d789942820c5cb6a1a14ed6a3c37fa927c357cd6",
+    "to_state": "development.waiting_ci",
+    "verb": "record_head_change"
+  },
+  "from": {
+    "revision": 2
+  },
+  "kind": "record_head_change",
+  "revision_bumped": true,
+  "run": {
+    "attempt": 1,
+    "id": 49861058137
+  },
+  "schema_version": 1,
+  "sequence": 12,
+  "to": {
+    "revision": 3
+  }
+}
