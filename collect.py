@@ -34,6 +34,7 @@ import requests_cache
 import ci_evidence
 import commands
 import intake
+import issue_links
 import lifecycle
 from branches import DEV_REF, UPSTREAM_REF
 from common import CONTROL_REPO, INTAKE_LABEL
@@ -531,6 +532,8 @@ def tracking_issue_context(issue: dict, expected: dict) -> dict:
     if issue.get("id") != expected["id"] or issue.get("number") != expected["number"]:
         raise CollectError("tracking issue identity changed")
     body = issue.get("body") or ""
+    if isinstance(body, str):
+        body = issue_links.strip(body)
     if not isinstance(body, str) or len(body.encode("utf-8")) > 16384:
         raise CollectError("tracking issue description exceeds the intake limit; not truncated")
     return {"id": issue["id"], "number": issue["number"],
@@ -930,9 +933,12 @@ def steering(api: Api, record: dict, authority: Iterable[int], *, issue: dict | 
     tracking = record["tracking_issue"]
     if isinstance(issue, dict) and issue.get("id") == tracking.get("id"):
         body = issue.get("body") or ""
+        # The links footer the pipeline appends is not a human edit.
+        body = issue_links.strip(body) if isinstance(body, str) else body
         if isinstance(body, str) and sha256_text(body) != tracking.get("description_digest"):
             if (issue.get("user") or {}).get("id") in allowed and body.strip():
-                item = _steering_item("tracking_issue_description", issue, authority=True)
+                item = _steering_item("tracking_issue_description", dict(issue, body=body),
+                                      authority=True)
                 item["version"] = sha256_text(body)
                 items.append(item)
             else:

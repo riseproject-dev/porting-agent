@@ -10,6 +10,7 @@ import unittest
 from unittest import mock
 
 import collect
+import issue_links
 import state
 import steering
 from common import CONTROL_REPO, canonical_json, sha256_text
@@ -97,6 +98,14 @@ class TestCollect(unittest.TestCase):
         # The frozen description itself is not steering.
         frozen = dict(issue, body=rec["tracking_issue"]["description"])
         self.assertEqual(collect.steering(Api(), rec, [OWNER["id"]], issue=frozen)["items"], [])
+        # Nor is the frozen description with the links footer the pipeline appends.
+        footed = dict(issue, body=issue_links.with_footer(rec["tracking_issue"]["description"], rec))
+        self.assertIn(issue_links.START, footed["body"])
+        self.assertEqual(collect.steering(Api(), rec, [OWNER["id"]], issue=footed)["items"], [])
+        # An edit above the footer steers, without the footer.
+        edited = dict(issue, body=issue_links.with_footer(issue["body"], rec))
+        [item] = collect.steering(Api(), rec, [OWNER["id"]], issue=edited)["items"]
+        self.assertEqual((item["body"], item["version"]), (issue["body"], sha256_text(issue["body"])))
 
     def test_a_list_read_in_full_is_flagged(self):
         rec = record()

@@ -18,6 +18,7 @@ from typing import Any, Iterable
 
 import canary
 import commands
+import issue_links
 from common import CONTROL_REPO, INTAKE_LABEL, normalize_distribution, sha256_text
 
 INTAKE_ACTIONS = frozenset({"opened", "labeled", "reopened"})
@@ -199,7 +200,9 @@ def filter_event(event_name: str, payload: dict[str, Any], policy: dict) -> str 
 
 
 def parse_request(issue: dict, policy: dict) -> Request:
-    body = issue.get("body") or ""
+    # The links footer the pipeline appends is not part of the request.
+    issue = dict(issue, body=issue_links.strip(issue.get("body") or ""))
+    body = issue["body"]
     if len(body.encode("utf-8")) > policy["intake"]["max_request_bytes"]:
         raise IntakeError("request too large")
     try:
