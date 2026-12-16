@@ -1,0 +1,35 @@
+{
+  "at": "2026-12-16T22:25:00.000873+00:00",
+  "cause": {
+    "id": "49913344577",
+    "type": "result"
+  },
+  "contribution_id": "adamchainz--time-machine/57",
+  "details": {
+    "branch_head": "72b3bbd0c3d7c30bcaa85e17c1e922e71823788a",
+    "charged": [
+      "failed_tasks"
+    ],
+    "from_state": "development.agent_running",
+    "head": "72b3bbd0c3d7c30bcaa85e17c1e922e71823788a",
+    "previous_head": "3c7a1cbef06cd650e5bb0619ea26e9ffe0df1102",
+    "report_evidence_id": "report-adamchainz--time-machine--57-r1-49913344577",
+    "result_status": "pushed",
+    "to_state": "development.waiting_ci",
+    "verb": "record_pushed_patch"
+  },
+  "from": {
+    "activity": "agent_running"
+  },
+  "kind": "record_pushed_patch",
+  "revision_bumped": false,
+  "run": {
+    "attempt": 1,
+    "id": 49920210304
+  },
+  "schema_version": 1,
+  "sequence": 7,
+  "to": {
+    "activity": "waiting_ci"
+  }
+}

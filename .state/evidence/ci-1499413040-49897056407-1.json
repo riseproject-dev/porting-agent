@@ -29,48 +29,7 @@
       {
         "conclusion": "success",
         "executed": true,
-        "job_id": 153826834455,
-        "name": "musllinux (x86_64-unknown-linux-musl)",
-        "runner_labels": [
-          "ubuntu-latest"
-        ],
-        "status": "completed"
-      },
-      {
-        "conclusion": "success",
-        "executed": true,
-        "job_id": 153826835028,
-        "name": "musllinux (i686-unknown-linux-musl)",
-        "runner_labels": [
-          "ubuntu-latest"
-        ],
-        "status": "completed"
-      },
-      {
-        "cancel_cause": "fail_fast",
-        "conclusion": "cancelled",
-        "executed": false,
-        "job_id": 153826835104,
-        "name": "musllinux-cross (aarch64-unknown-linux-musl, aarch64)",
-        "runner_labels": [
-          "ubuntu-latest"
-        ],
-        "status": "completed"
-      },
-      {
-        "conclusion": "success",
-        "executed": true,
-        "job_id": 153826835191,
-        "name": "linux-cross (riscv64)",
-        "runner_labels": [
-          "ubuntu-latest"
-        ],
-        "status": "completed"
-      },
-      {
-        "conclusion": "failure",
-        "executed": true,
-        "job_id": 153826835265,
+        "job_id": 153850676349,
         "name": "musllinux-cross (armv7-unknown-linux-musleabihf, armv7)",
         "runner_labels": [
           "ubuntu-latest"
@@ -80,7 +39,17 @@
       {
         "conclusion": "success",
         "executed": true,
-        "job_id": 153826835578,
+        "job_id": 153850677234,
+        "name": "musllinux-cross (aarch64-unknown-linux-musl, aarch64)",
+        "runner_labels": [
+          "ubuntu-latest"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 153850678787,
         "name": "linux-cross (aarch64)",
         "runner_labels": [
           "ubuntu-latest"
@@ -88,19 +57,19 @@
         "status": "completed"
       },
       {
-        "conclusion": "success",
-        "executed": true,
-        "job_id": 153826835747,
-        "name": "linux-cross (ppc64)",
+        "conclusion": "skipped",
+        "executed": false,
+        "job_id": 153850679093,
+        "name": "macos",
         "runner_labels": [
-          "ubuntu-latest"
+          "macos-latest"
         ],
         "status": "completed"
       },
       {
         "conclusion": "success",
         "executed": true,
-        "job_id": 153826835839,
+        "job_id": 153850680933,
         "name": "linux-cross (ppc64le)",
         "runner_labels": [
           "ubuntu-latest"
@@ -110,7 +79,27 @@
       {
         "conclusion": "success",
         "executed": true,
-        "job_id": 153826835919,
+        "job_id": 153850681026,
+        "name": "linux-cross (riscv64)",
+        "runner_labels": [
+          "ubuntu-latest"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 153850681077,
+        "name": "musllinux (i686-unknown-linux-musl)",
+        "runner_labels": [
+          "ubuntu-latest"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 153850681510,
         "name": "linux-cross (s390x)",
         "runner_labels": [
           "ubuntu-latest"
@@ -120,27 +109,7 @@
       {
         "conclusion": "success",
         "executed": true,
-        "job_id": 153826837494,
-        "name": "windows (x64)",
-        "runner_labels": [
-          "windows-latest"
-        ],
-        "status": "completed"
-      },
-      {
-        "conclusion": "success",
-        "executed": true,
-        "job_id": 153826838635,
-        "name": "sdist",
-        "runner_labels": [
-          "ubuntu-latest"
-        ],
-        "status": "completed"
-      },
-      {
-        "conclusion": "success",
-        "executed": true,
-        "job_id": 153826839467,
+        "job_id": 153850742266,
         "name": "windows (x86)",
         "runner_labels": [
           "windows-latest"
@@ -150,17 +119,27 @@
       {
         "conclusion": "success",
         "executed": true,
-        "job_id": 153826917089,
-        "name": "linux (x86_64)",
+        "job_id": 153850756669,
+        "name": "musllinux (x86_64-unknown-linux-musl)",
         "runner_labels": [
-          "ubuntu-24.04"
+          "ubuntu-latest"
         ],
         "status": "completed"
       },
       {
         "conclusion": "success",
         "executed": true,
-        "job_id": 153826917617,
+        "job_id": 153850760886,
+        "name": "windows (x64)",
+        "runner_labels": [
+          "windows-latest"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 153850762707,
         "name": "linux-cross (armv7)",
         "runner_labels": [
           "ubuntu-latest"
@@ -170,7 +149,27 @@
       {
         "conclusion": "success",
         "executed": true,
-        "job_id": 153826930749,
+        "job_id": 153850763776,
+        "name": "sdist",
+        "runner_labels": [
+          "ubuntu-latest"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 153850767822,
+        "name": "linux (x86_64)",
+        "runner_labels": [
+          "ubuntu-24.04"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 153850770681,
         "name": "linux (i686)",
         "runner_labels": [
           "ubuntu-24.04"
@@ -178,12 +177,12 @@
         "status": "completed"
       },
       {
-        "conclusion": "skipped",
-        "executed": false,
-        "job_id": 153826941557,
-        "name": "macos",
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 153850778056,
+        "name": "linux-cross (ppc64)",
         "runner_labels": [
-          "macos-latest"
+          "ubuntu-latest"
         ],
         "status": "completed"
       }
@@ -197,16 +196,13 @@
     "workflow_path": ".github/workflows/lint.yml",
     "workflow_sha": null
   },
-  "collected_at": "2026-12-16T21:55:19.738505+00:00",
+  "collected_at": "2026-12-16T22:25:00.000873+00:00",
   "contribution_id": "kevinheavey--based58/30",
   "debug_present": false,
   "evidence_id": "ci-1499413040-49897056407-1",
   "kind": "ci",
-  "limitations": [
-    "see problems",
-    "job 'musllinux-cross (armv7-unknown-linux-musleabihf, armv7)' failed (failure)"
-  ],
+  "limitations": [],
   "policy_version": "2026-11-18.1-proposed",
   "schema_version": 1,
-  "summary": ".github/workflows/lint.yml run 49897056407 attempt 1: failed"
+  "summary": ".github/workflows/lint.yml run 49897056407 attempt 1: passed"
 }

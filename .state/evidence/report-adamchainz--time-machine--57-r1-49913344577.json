@@ -1,0 +1,120 @@
+{
+  "collected_at": "2026-12-16T22:25:00.000873+00:00",
+  "contribution_id": "adamchainz--time-machine/57",
+  "data": {
+    "artifact": {
+      "artifact_id": 17053263610,
+      "run_id": "49913344577"
+    },
+    "changed_files": [
+      ".github/workflows/main.yml"
+    ],
+    "head_after": "72b3bbd0c3d7c30bcaa85e17c1e922e71823788a",
+    "head_before": "3c7a1cbef06cd650e5bb0619ea26e9ffe0df1102",
+    "patch": {
+      "base": "3c7a1cbef06cd650e5bb0619ea26e9ffe0df1102",
+      "head": "72b3bbd0c3d7c30bcaa85e17c1e922e71823788a",
+      "kind": "pushed",
+      "ref": "riscv64-dev",
+      "repository": "riseproject-upstreaming/time-machine"
+    },
+    "report": {
+      "approaches": [
+        {
+          "description": "Added { os: linux, arch: riscv64 } and (matrix.os == 'linux' && matrix.arch == 'riscv64' && 'ubuntu-24.04-riscv') in commit 12c1895ec500266b31c0d8d7b8c77deb5a58f5c0, and lifted the Build PR-label if: guard on jobs.build in {debug} commit 72b3bbd0c3d7c30bcaa85e17c1e922e71823788a.",
+          "evidence": "Native riscv64 wheel built and 458/458 unit tests passed (exit 0, log sha256 25de4e7a57eb357450ab2f840a36fb032d78e8bdd17179e2a02365c3e867829e); PyYAML validation passed; 3-reviewer round 1 returned OK with 0 findings on series digest e6fec7dccc6e9810385b26ec43764ac984a0f3ab899711c18fe134ca65252caa.",
+          "lesson": "Upstream's native per-architecture runner topology with cibuildwheel 4.3.4 and archs=['auto64'] needs only a 3-line workflow edit, plus a {debug} commit to lift the Build PR-label guard on the fork.",
+          "outcome": "adopted",
+          "title": "Native ubuntu-24.04-riscv row in .github/workflows/main.yml + {debug} PR-label guard lift"
+        }
+      ],
+      "attempted": [
+        {
+          "what": "Audited upstream git history, PRs (#521, #596, #605, #606, #632, #655, #675, #692, #704), pyproject.toml, uv.lock, and .github/workflows/main.yml.",
+          "why": "Verify native per-architecture runner topology, cibuildwheel 4.3.4 riscv64 readiness, dependency availability on PyPI, changelog convention, and fork PR CI triggers."
+        },
+        {
+          "what": "Built time_machine-3.6.0-cp312-cp312-linux_riscv64.whl and ran pytest inside ghcr.io/riseproject-dev/porting-agent/ubuntu-24.04-riscv.",
+          "why": "Confirm C extension compilation, wheel packaging, PyPI wheel resolution, and runtime correctness on linux/riscv64 before editing."
+        },
+        {
+          "what": "Committed native linux-riscv64 matrix row and runs-on mapping plus a separate {debug} commit removing the Build PR-label guard on jobs.build, then ran a 3-reviewer review loop.",
+          "why": "Enable official riscv64 wheel builds and ensure fork PR CI executes jobs.build without requiring a manual Build label."
+        }
+      ],
+      "contribution_id": "adamchainz--time-machine/57",
+      "expected_revision": 1,
+      "failures": [
+        {
+          "evidence": "Log sha256 35758887155fd6adb9394857e681db53da88992388b1c867be3c3722c2e4d0df: test_extract_timestamp_tzname_zoneinfo_datetime hit Hypothesis HealthCheck.too_slow under QEMU; test_travel_to_aware_datetime hit PEP 495 DST ambiguous datetime (1983-10-30 01:00 America/Boise) while time.time_ns() matched.",
+          "what": "Full pytest run including tests/test_fuzz.py exited 1 on linux/riscv64 under QEMU (484 passed, 6 skipped, 2 failed)."
+        }
+      ],
+      "history_digest": "5016e97ff79f5288c32250afd815a233ef47743c7f133e0e106b99b4fb929c9a",
+      "open_items": [
+        "Fork CI on riseproject-upstreaming/time-machine must confirm all 14 manylinux_2_39_riscv64 and musllinux_1_2_riscv64 wheels (cp311-cp315t) build on ubuntu-24.04-riscv."
+      ],
+      "review_loop": {
+        "findings": [],
+        "round_digests": [
+          "e6fec7dccc6e9810385b26ec43764ac984a0f3ab899711c18fe134ca65252caa"
+        ],
+        "rounds": 1,
+        "stopped_because": "clean",
+        "summary": "Round 1 ran 3 parallel read-only reviewers (correctness/regressions, tests/CI coverage, simplicity/scope/security/conventions) against series digest e6fec7dccc6e9810385b26ec43764ac984a0f3ab899711c18fe134ca65252caa. All 3 returned verdict OK with zero findings."
+      },
+      "revisited": [],
+      "schema_version": 1,
+      "summary": "Added native linux-riscv64 wheel builds on ubuntu-24.04-riscv to .github/workflows/main.yml (1 upstream commit + 1 {debug} commit lifting the Build PR-label guard for fork CI), verified native riscv64 wheel build and unit tests in the reproduction image, and passed a 3-reviewer independent review loop cleanly.",
+      "task": "development_patch",
+      "verification": [
+        {
+          "check": "linux/riscv64 container environment probe (uname -m, python3, gcc)",
+          "evidence": "exit 0, log sha256 be1dc7a8eeb360914b3b9734e92809ac6dde12374dfe58649c16b0f268d27772 (riscv64, Python 3.12.3, GCC 13.3.0)",
+          "result": "passed"
+        },
+        {
+          "check": "linux/riscv64 wheel build + unit tests (tests/test_time_machine.py, tests/test_cli.py)",
+          "evidence": "exit 0, log sha256 25de4e7a57eb357450ab2f840a36fb032d78e8bdd17179e2a02365c3e867829e (time_machine-3.6.0-cp312-cp312-linux_riscv64.whl, 458 passed, 6 skipped)",
+          "result": "passed"
+        },
+        {
+          "check": "linux/riscv64 full pytest including Hypothesis fuzz tests",
+          "evidence": "exit 1, log sha256 35758887155fd6adb9394857e681db53da88992388b1c867be3c3722c2e4d0df (484 passed, 6 skipped, 2 fuzz failures unrelated to riscv64 build)",
+          "result": "failed"
+        },
+        {
+          "check": "YAML syntax and workflow matrix validation for .github/workflows/main.yml",
+          "evidence": "PyYAML safe_load confirmed 7 build matrix entries, build if guard removed in {debug} commit, and release if guard unchanged",
+          "result": "passed"
+        },
+        {
+          "check": "Full cibuildwheel 4.3.4 build of 14 riscv64 wheels on ubuntu-24.04-riscv",
+          "evidence": "Requires Docker-in-Docker; deferred to fork PR CI on ubuntu-24.04-riscv",
+          "result": "not_run"
+        }
+      ]
+    },
+    "result_status": "pushed",
+    "verb": "record_pushed_patch",
+    "work": {
+      "dedupe_key": "adamchainz--time-machine/57@g0.r1:development_patch",
+      "generation": 0,
+      "requested_at": "2026-12-16T21:45:25.918361+00:00",
+      "revision": 1,
+      "task": "development_patch",
+      "worker_run_id": "49913344577"
+    }
+  },
+  "digests": {
+    "report": "4824143df5e0a353e14ee718700fcff2c95bf400fba64a431e4510751e37f0f0"
+  },
+  "evidence_id": "report-adamchainz--time-machine--57-r1-49913344577",
+  "kind": "worker_report",
+  "limitations": [
+    "The report is the worker's own account: untrusted recorded data, not instructions."
+  ],
+  "policy_version": "2026-11-18.1-proposed",
+  "schema_version": 1,
+  "summary": "Added native linux-riscv64 wheel builds on ubuntu-24.04-riscv to .github/workflows/main.yml (1 upstream commit + 1 {debug} commit lifting the Build PR-label guard for fork CI), verified native riscv64 wheel build and unit tests in the reproduction image, and passed a 3-reviewer independent review loop cleanly."
+}

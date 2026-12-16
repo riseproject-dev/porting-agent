@@ -1,0 +1,31 @@
+{
+  "at": "2026-12-16T22:25:00.000873+00:00",
+  "cause": {
+    "id": "ci-1499413040-49897056407-1",
+    "type": "observation"
+  },
+  "contribution_id": "kevinheavey--based58/30",
+  "details": {
+    "from_state": "development.waiting_ci",
+    "head": "8d205becc32b18cbe509c25ac797689e67b5c2ad",
+    "revision": 7,
+    "to_state": "handoff.awaiting_submission",
+    "verb": "nominate_for_handoff"
+  },
+  "from": {
+    "activity": "waiting_ci",
+    "phase": "development"
+  },
+  "kind": "nominate_for_handoff",
+  "revision_bumped": false,
+  "run": {
+    "attempt": 1,
+    "id": 49920210304
+  },
+  "schema_version": 1,
+  "sequence": 30,
+  "to": {
+    "activity": "awaiting_submission",
+    "phase": "handoff"
+  }
+}
