@@ -1,0 +1,108 @@
+{
+  "collected_at": "2026-12-16T18:40:48.535261+00:00",
+  "contribution_id": "linka-cloud--d2vm/7",
+  "data": {
+    "artifact": {
+      "artifact_id": 17036460145,
+      "run_id": "49867337519"
+    },
+    "changed_files": [],
+    "head_after": null,
+    "head_before": "cf604a6526bbbc0c93fe23b5565b81d42853101a",
+    "patch": {
+      "kind": "proposal",
+      "proposal": {
+        "diagnosis": "Checklist of constraints:\n- [review-483227586-93-7713154649] Conversation comment 7713154649 on https://github.com/linka-cloud/d2vm/pull/93 (https://github.com/linka-cloud/d2vm/pull/93#issuecomment-7713154649) is not a request for a code change: it is PR author luhenry replying \"Fixed!\" to maintainer Adphi's earlier comment 7706340026 (https://github.com/linka-cloud/d2vm/pull/93#issuecomment-7706340026) asking to sign the commit. Verified via git cat-file -p cf604a6526bbbc0c93fe23b5565b81d42853101a and GitHub API that head cf604a6526bbbc0c93fe23b5565b81d42853101a already carries an SSH signature by committer Ludovic Henry <git@ludovic.dev> with identical tree 3e72e4ca2b19e736f0e4f82c346bd4118541b962. No other reviews, inline review comments, or conversation comments exist on PR #93. Upstream CI run 49387093093 on cf604a6526bbbc0c93fe23b5565b81d42853101a passed all 21 active jobs (Tests, Build, Build Docker Image, Docs up to date, all 7 Test Templates jobs, and all 10 End to end Tests jobs; the 2 tag-only release jobs were skipped as expected).\n- [plan-linka-cloud--d2vm--7-r26] Latest verified plan confirms commit cf604a6526bbbc0c93fe23b5565b81d42853101a (same tree as approved d4101f7 and submission rewrite 3bf446fc) satisfies all path coverage, commit_rules (max_commits: 1), and regenerated documentation requirements. Appending any commit from the bot would violate max_commits: 1 and replace or follow the signed commit with an unsigned bot commit, undoing the exact cryptographic signature Adphi requested.\n- Verification: Confirmed in the exact linux/riscv64 reproduction image that uname -m reports riscv64, go generate ./..., CGO_ENABLED=0 go build -o /tmp/d2vm ./cmd/d2vm, /tmp/d2vm --help, go test -c -o /tmp/root.test ., and go test -c -o /tmp/e2e.test ./e2e all exit 0 with a clean working tree.",
+        "expected_head": "cf604a6526bbbc0c93fe23b5565b81d42853101a",
+        "operation": "none",
+        "outcome": "no_change",
+        "progress": "none",
+        "validation_not_performed": [
+          "gh act (not needed; no workflow or code changes).",
+          "Docker/QEMU execution of root and e2e tests inside the riscv64 container (Docker in Docker is not supported; upstream CI run 49387093093 passed all 21 active jobs on cf604a6526bbbc0c93fe23b5565b81d42853101a)."
+        ],
+        "validation_performed": [
+          "Inspected upstream PR linka-cloud/d2vm#93 comments, reviews, review threads, commits, and check runs via github-authenticated MCP.",
+          "Verified commit cf604a6526bbbc0c93fe23b5565b81d42853101a contains an SSH signature by Ludovic Henry <git@ludovic.dev> and tree 3e72e4ca2b19e736f0e4f82c346bd4118541b962.",
+          "Verified upstream CI run 49387093093 on cf604a6526bbbc0c93fe23b5565b81d42853101a passed all 21 active jobs (2 tag-only release jobs skipped).",
+          "Ran go generate, static CGO_ENABLED=0 linux/riscv64 build of ./cmd/d2vm, /tmp/d2vm --help, and compilation of root and e2e test packages inside the exact linux/riscv64 reproduction image (exit 0)."
+        ]
+      }
+    },
+    "report": {
+      "approaches": [
+        {
+          "description": "Verified via github-authenticated MCP and git cat-file that comment 7713154649 is luhenry confirming 'Fixed!' after SSH-signing cf604a6526bbbc0c93fe23b5565b81d42853101a (tree 3e72e4ca2b19e736f0e4f82c346bd4118541b962) per Adphi's comment 7706340026. No other reviews or comments exist, and upstream CI run 49387093093 passed all 21 active jobs. Returned outcome no_change with operation none.",
+          "evidence": "PR #93 comments [7706340026, 7713154649], reviews [], review_threads 0; git cat-file shows SSH signature by Ludovic Henry <git@ludovic.dev>; upstream CI run 49387093093 21/21 active jobs success; riscv64 container build and test compile exit 0 (log sha256 62fa51f9f859e9d8264ebe220d6024dc2119a3921d825ec555028d45a6b54c7d).",
+          "lesson": "When the owner manually signs and force-pushes an upstream PR branch and replies 'Fixed!' on the PR, the controller may relay that comment as feedback; pushing an unsigned bot commit would undo the signature and violate max_commits: 1.",
+          "outcome": "adopted",
+          "title": "Deliver no_change to preserve the human-signed single commit"
+        }
+      ],
+      "attempted": [
+        {
+          "what": "Audited upstream PR linka-cloud/d2vm#93 feedback, commit signature, and CI status against task reason_ids and history",
+          "why": "Verify whether review-483227586-93-7713154649 requires any code or commit change on the upstream-facing riscv64 branch"
+        },
+        {
+          "what": "Validated head cf604a6526bbbc0c93fe23b5565b81d42853101a directly in the exact linux/riscv64 reproduction image",
+          "why": "Confirm the signed head builds cleanly and executes on riscv64 before delivering a no_change proposal"
+        }
+      ],
+      "contribution_id": "linka-cloud--d2vm/7",
+      "expected_revision": 36,
+      "failures": [],
+      "history_digest": "2e43e190bb3721b54af4d583bcce9e8c413d4fb668efb0d15ae1241535edf398",
+      "open_items": [
+        "Waiting for upstream maintainer Adphi to review and merge https://github.com/linka-cloud/d2vm/pull/93 now that commit cf604a6526bbbc0c93fe23b5565b81d42853101a is SSH-signed and upstream CI is green."
+      ],
+      "revisited": [],
+      "schema_version": 1,
+      "summary": "No change needed on linka-cloud/d2vm#93: feedback item review-483227586-93-7713154649 is the PR author's own 'Fixed!' confirmation after SSH-signing commit cf604a6526bbbc0c93fe23b5565b81d42853101a in response to maintainer Adphi's signing request, and all 21 active upstream CI jobs on cf604a6526bbbc0c93fe23b5565b81d42853101a passed.",
+      "task": "upstream_revision",
+      "verification": [
+        {
+          "check": "Upstream PR #93 comments, reviews, review threads, and check runs",
+          "evidence": "github-authenticated pull_request_read: only comments 7706340026 (Adphi) and 7713154649 (luhenry); 0 reviews/threads; run 49387093093 passed 21/21 active jobs (2 release jobs skipped).",
+          "result": "passed"
+        },
+        {
+          "check": "Commit object and tree check on cf604a6526bbbc0c93fe23b5565b81d42853101a",
+          "evidence": "git -C fork cat-file -p confirms SSH gpgsig by Ludovic Henry <git@ludovic.dev>, parent 7184ff1d93728355fd8c12d75e11ac4b1ef2c6f0, tree 3e72e4ca2b19e736f0e4f82c346bd4118541b962.",
+          "result": "passed"
+        },
+        {
+          "check": "riscv64 reproduction image uname -m and Go 1.25 check",
+          "evidence": "exit 0, uname -m=riscv64, go1.25.0 linux/riscv64, log sha256 0e1b39b628e197d46798d95646590336454bb79bfec4ef0caf97d379dfa0bf98.",
+          "result": "passed"
+        },
+        {
+          "check": "riscv64 reproduction image generate, static build, binary --help, and test compilation",
+          "evidence": "exit 0, go generate, CGO_ENABLED=0 go build ./cmd/d2vm, /tmp/d2vm --help, go test -c . and ./e2e, log sha256 62fa51f9f859e9d8264ebe220d6024dc2119a3921d825ec555028d45a6b54c7d.",
+          "result": "passed"
+        }
+      ]
+    },
+    "result_status": "no_change",
+    "verb": "require_reviewer_answer",
+    "work": {
+      "dedupe_key": "linka-cloud--d2vm/7@g0.r36:upstream_revision",
+      "generation": 0,
+      "requested_at": "2026-12-16T18:02:48.829865+00:00",
+      "revision": 36,
+      "task": "upstream_revision",
+      "worker_run_id": "49867337519"
+    }
+  },
+  "digests": {
+    "report": "7a69cf5e8e443dcd668e49f0af0639b459ed828cb8d39853c31a04b7b5504c7d"
+  },
+  "evidence_id": "report-linka-cloud--d2vm--7-r36-49867337519",
+  "kind": "worker_report",
+  "limitations": [
+    "The report is the worker's own account: untrusted recorded data, not instructions."
+  ],
+  "policy_version": "2026-11-18.1-proposed",
+  "schema_version": 1,
+  "summary": "No change needed on linka-cloud/d2vm#93: feedback item review-483227586-93-7713154649 is the PR author's own 'Fixed!' confirmation after SSH-signing commit cf604a6526bbbc0c93fe23b5565b81d42853101a in response to maintainer Adphi's signing request, and all 21 active upstream CI jobs on cf604a6526bbbc0c93fe23b5565b81d42853101a passed."
+}

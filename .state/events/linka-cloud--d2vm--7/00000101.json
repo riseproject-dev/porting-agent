@@ -1,0 +1,30 @@
+{
+  "at": "2026-12-16T18:40:48.535261+00:00",
+  "cause": {
+    "id": "49867337519",
+    "type": "result"
+  },
+  "contribution_id": "linka-cloud--d2vm/7",
+  "details": {
+    "from_state": "upstream_review.agent_running",
+    "reason": "Checklist of constraints:\n- [review-483227586-93-7713154649] Conversation comment 7713154649 on https://github.com/linka-cloud/d2vm/pull/93 (https://github.com/linka-cloud/d2vm/pull/93#issuecomment-7713154649) is not a request for a code change: it is PR author luhenry replying \"Fixed!\" to maintainer Adphi's earlier comment 7706340026 (https://github.com/linka-cloud/d2vm/pull/93#issuecomment-7706340026) asking to sign the commit. Verified via git cat-file -p cf604a6526bbbc0c93fe23b5565b81d428531",
+    "report_evidence_id": "report-linka-cloud--d2vm--7-r36-49867337519",
+    "result_status": "no_change",
+    "to_state": "upstream_review.waiting_human",
+    "verb": "require_reviewer_answer"
+  },
+  "from": {
+    "activity": "agent_running"
+  },
+  "kind": "require_reviewer_answer",
+  "revision_bumped": false,
+  "run": {
+    "attempt": 1,
+    "id": 49874541832
+  },
+  "schema_version": 1,
+  "sequence": 101,
+  "to": {
+    "activity": "waiting_human"
+  }
+}

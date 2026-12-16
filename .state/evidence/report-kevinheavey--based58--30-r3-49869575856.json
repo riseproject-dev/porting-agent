@@ -1,0 +1,106 @@
+{
+  "collected_at": "2026-12-16T18:40:48.535261+00:00",
+  "contribution_id": "kevinheavey--based58/30",
+  "data": {
+    "artifact": {
+      "artifact_id": 17034359472,
+      "run_id": "49869575856"
+    },
+    "changed_files": [
+      ".github/workflows/build.yml"
+    ],
+    "head_after": "2b1be763d6db1369d0f66e8639480819dde58883",
+    "head_before": "ba548c647a473b221d0f0c23c32f846261909330",
+    "patch": {
+      "base": "ba548c647a473b221d0f0c23c32f846261909330",
+      "head": "2b1be763d6db1369d0f66e8639480819dde58883",
+      "kind": "pushed",
+      "ref": "riscv64-dev",
+      "repository": "riseproject-upstreaming/based58"
+    },
+    "report": {
+      "approaches": [
+        {
+          "description": "Changed jobs.linux.runs-on from ubuntu-latest (ubuntu-26.04, Docker 29.4.2 with seccomp v0.2.2 blocking socketcall(2)) to ubuntu-24.04 (Docker 28.0.4, unaffected) while keeping manylinux: auto, Python 3.12, and all other jobs unchanged.",
+          "evidence": "Commit 2b1be763d6db1369d0f66e8639480819dde58883 (series sha256 c78261467b346c852eb6d1c8861be5d759f3f95b9bdeec6f0016ba4b8cea80e7); YAML valid; Round 1 review loop 3/3 OK; matches PyO3/maturin-action#484 and kylebarron/arro3#564.",
+          "lesson": "Ubuntu 26.04 runners break 32-bit glibc manylinux2014_i686 networking via Docker 29.4.2 seccomp; pinning the manylinux linux job to ubuntu-24.04 fixes it cleanly without weakening seccomp or changing wheel ABI.",
+          "outcome": "adopted",
+          "title": "Pin jobs.linux.runs-on to ubuntu-24.04 in .github/workflows/build.yml"
+        }
+      ],
+      "attempted": [
+        {
+          "what": "Inspected ci-1499413040-49863826270-1 logs, GitHub Actions runs 49863826235/49863826236/49863826270, PyO3/maturin-action#484, actions/runner-images#14790, and kylebarron/arro3#564.",
+          "why": "Identify the exact root cause of the linux (i686) yum/DNS failure and verify the cleanest idiomatic fix."
+        },
+        {
+          "what": "Reproduced based58 0.1.1 wheel build and pytest suite in the linux/riscv64 Ubuntu 24.04 container.",
+          "why": "Confirm riscv64 wheel build and 27/27 tests pass cleanly in the exact reproduction image before editing."
+        },
+        {
+          "what": "Appended commit 2b1be763d6db1369d0f66e8639480819dde58883 pinning jobs.linux.runs-on to ubuntu-24.04 in .github/workflows/build.yml and ran a 1-round 3-reviewer review loop.",
+          "why": "Fix linux (i686) (and unblock sibling linux (x86_64) cancelled by fail-fast) with a minimal 1-line change inside allowed_paths."
+        }
+      ],
+      "contribution_id": "kevinheavey--based58/30",
+      "expected_revision": 3,
+      "failures": [],
+      "history_digest": "72b284785041152ebbdeeeb0d49365a5bc0136c84e86dc75a851590eb42b922b",
+      "open_items": [
+        "Verify all 15 active jobs of .github/workflows/build.yml (including linux (x86_64), linux (i686), and linux-cross (riscv64)) pass on GitHub Actions after push.",
+        "Pre-existing 2022 workflows .github/workflows/lint.yml (retired actions/cache@v2) and .github/workflows/nox.yml (actions/setup-python@v1 Python 3.7-3.10 on ubuntu-26.04) are outside allowed_paths and will still fail PR CI."
+      ],
+      "review_loop": {
+        "findings": [],
+        "round_digests": [
+          "c78261467b346c852eb6d1c8861be5d759f3f95b9bdeec6f0016ba4b8cea80e7"
+        ],
+        "rounds": 1,
+        "stopped_because": "clean",
+        "summary": "Ran 1 review round with 3 fresh parallel reviewers (correctness/regressions, tests/CI repair completeness, simplicity/scope/security/conventions) on series c78261467b346c852eb6d1c8861be5d759f3f95b9bdeec6f0016ba4b8cea80e7. All 3 returned Verdict OK with zero findings."
+      },
+      "revisited": [],
+      "schema_version": 1,
+      "summary": "Fixed the sole remaining in-scope build.yml CI failure (linux (i686) failing DNS resolution inside quay.io/pypa/manylinux2014_i686:latest on ubuntu-26.04 Docker 29.4.2) by pinning jobs.linux.runs-on to ubuntu-24.04. Out-of-scope 2022 workflows lint.yml and nox.yml were left untouched.",
+      "task": "development_repair",
+      "verification": [
+        {
+          "check": "linux/riscv64 Docker build and pytest suite",
+          "evidence": "Exit 0, log sha256 9a30d0e165a8772c9a57545090f67c2967f446f1b8b0c8ebf5de58ecf934fa97; uname -m=riscv64, Python 3.12.3, rustc 1.100.1, maturin 1.16.0, 27/27 pytest passed.",
+          "result": "passed"
+        },
+        {
+          "check": "YAML syntax check on .github/workflows/build.yml",
+          "evidence": "python3 yaml.safe_load succeeded after commit 2b1be763d6db1369d0f66e8639480819dde58883.",
+          "result": "passed"
+        },
+        {
+          "check": "GitHub Actions fork CI run after repair push",
+          "evidence": "Runs automatically after trusted code pushes series.bundle to riscv64-dev.",
+          "result": "not_run"
+        }
+      ]
+    },
+    "result_status": "pushed",
+    "verb": "record_pushed_patch",
+    "work": {
+      "dedupe_key": "kevinheavey--based58/30@g0.r3:development_repair",
+      "generation": 0,
+      "requested_at": "2026-12-16T18:13:29.191436+00:00",
+      "revision": 3,
+      "task": "development_repair",
+      "worker_run_id": "49869575856"
+    }
+  },
+  "digests": {
+    "report": "31c03f290e6242f088b98b3bc7f6ea33a45c9edf841feae405e0e5bc31d8e99c"
+  },
+  "evidence_id": "report-kevinheavey--based58--30-r3-49869575856",
+  "kind": "worker_report",
+  "limitations": [
+    "The report is the worker's own account: untrusted recorded data, not instructions."
+  ],
+  "policy_version": "2026-11-18.1-proposed",
+  "schema_version": 1,
+  "summary": "Fixed the sole remaining in-scope build.yml CI failure (linux (i686) failing DNS resolution inside quay.io/pypa/manylinux2014_i686:latest on ubuntu-26.04 Docker 29.4.2) by pinning jobs.linux.runs-on to ubuntu-24.04. Out-of-scope 2022 workflows lint.yml and nox.yml were left untouched."
+}
