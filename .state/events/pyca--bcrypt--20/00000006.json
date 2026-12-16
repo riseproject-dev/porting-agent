@@ -1,0 +1,40 @@
+{
+  "at": "2026-12-16T20:26:22.281647+00:00",
+  "cause": {
+    "id": "run-completed",
+    "type": "tick"
+  },
+  "contribution_id": "pyca--bcrypt/20",
+  "details": {
+    "from_state": "development.agent_running",
+    "pipeline_failure": {
+      "free_count": null,
+      "job": "agent",
+      "release": "changed",
+      "run_id": "49838223839",
+      "step": "Execute Pi CLI: the model provider answered no request",
+      "version": "ed79d36449839c881cf3619e7a597e35a73924c3e2f39b91b2ac53c98d563a85"
+    },
+    "result": "missing",
+    "run_conclusion": "failure",
+    "run_state": "completed",
+    "to_state": "development.agent_running",
+    "verb": "reallocate_after_pipeline_failure",
+    "work": "pyca--bcrypt/20@g0.r1:development_patch",
+    "worker_run": "49838223839"
+  },
+  "from": {
+    "revision": 1
+  },
+  "kind": "reallocate_after_pipeline_failure",
+  "revision_bumped": true,
+  "run": {
+    "attempt": 1,
+    "id": 49896600123
+  },
+  "schema_version": 1,
+  "sequence": 6,
+  "to": {
+    "revision": 2
+  }
+}
