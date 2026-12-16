@@ -1,0 +1,32 @@
+{
+  "at": "2026-12-16T14:49:12.417766+00:00",
+  "cause": {
+    "id": "provision-r0-1",
+    "type": "tick"
+  },
+  "contribution_id": "amitdev--lru-dict/23",
+  "details": {
+    "fork": "riseproject-upstreaming/lru-dict",
+    "from_state": "queued.provisioning",
+    "head": "6b2ee068bd6465b8e9c5c53b7fcfc948888f41c0",
+    "reused": false,
+    "to_state": "planning.idle",
+    "verb": "provision_fork"
+  },
+  "from": {
+    "activity": "provisioning",
+    "phase": "queued"
+  },
+  "kind": "provision_fork",
+  "revision_bumped": false,
+  "run": {
+    "attempt": 1,
+    "id": 49823995035
+  },
+  "schema_version": 1,
+  "sequence": 2,
+  "to": {
+    "activity": "idle",
+    "phase": "planning"
+  }
+}
