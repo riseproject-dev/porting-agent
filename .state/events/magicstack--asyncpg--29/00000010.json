@@ -1,0 +1,33 @@
+{
+  "at": "2026-12-16T19:40:22.706623+00:00",
+  "cause": {
+    "id": "magicstack--asyncpg/29@g0.r2:development_repair",
+    "type": "tick"
+  },
+  "contribution_id": "magicstack--asyncpg/29",
+  "details": {
+    "charged": [
+      "task_total"
+    ],
+    "cluster": "lint-and-type-check",
+    "from_state": "development.fix_needed",
+    "task": "development_repair",
+    "to_state": "development.agent_running",
+    "verb": "request_repair",
+    "work": "magicstack--asyncpg/29@g0.r2:development_repair"
+  },
+  "from": {
+    "activity": "fix_needed"
+  },
+  "kind": "request_repair",
+  "revision_bumped": false,
+  "run": {
+    "attempt": 1,
+    "id": 49886743557
+  },
+  "schema_version": 1,
+  "sequence": 10,
+  "to": {
+    "activity": "agent_running"
+  }
+}

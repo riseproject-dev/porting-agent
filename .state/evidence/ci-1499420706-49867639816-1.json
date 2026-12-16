@@ -1,0 +1,660 @@
+{
+  "ci": {
+    "artifacts": [],
+    "base_sha": "13b01910da3fe01b8241c31cc86eccb1301a2d39",
+    "event": "pull_request",
+    "expected_wheels": [],
+    "head_sha": "144ec3c3bca9bce11077a5b5ab7ae87034363120",
+    "jobs": [
+      {
+        "conclusion": "failure",
+        "executed": true,
+        "job_id": 153669025636,
+        "name": "lint-and-type-check",
+        "runner_labels": [
+          "ubuntu-24.04"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 153669026329,
+        "name": "classify-tests",
+        "runner_labels": [
+          "ubuntu-24.04"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 153670771041,
+        "name": "test-postgres (9.6)",
+        "runner_labels": [
+          "ubuntu-24.04"
+        ],
+        "status": "completed"
+      },
+      {
+        "cancel_cause": "fail_fast",
+        "conclusion": "cancelled",
+        "executed": false,
+        "job_id": 153670771083,
+        "name": "test-postgres (10)",
+        "runner_labels": [
+          "ubuntu-24.04"
+        ],
+        "status": "completed"
+      },
+      {
+        "cancel_cause": "fail_fast",
+        "conclusion": "cancelled",
+        "executed": false,
+        "job_id": 153670771091,
+        "name": "test-postgres (19)",
+        "runner_labels": [
+          "ubuntu-24.04"
+        ],
+        "status": "completed"
+      },
+      {
+        "cancel_cause": "fail_fast",
+        "conclusion": "cancelled",
+        "executed": false,
+        "job_id": 153670771138,
+        "name": "test-postgres (16)",
+        "runner_labels": [
+          "ubuntu-24.04"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 153670771150,
+        "name": "test-postgres (18)",
+        "runner_labels": [
+          "ubuntu-24.04"
+        ],
+        "status": "completed"
+      },
+      {
+        "cancel_cause": "fail_fast",
+        "conclusion": "cancelled",
+        "executed": false,
+        "job_id": 153670771166,
+        "name": "test-postgres (12)",
+        "runner_labels": [
+          "ubuntu-24.04"
+        ],
+        "status": "completed"
+      },
+      {
+        "cancel_cause": "fail_fast",
+        "conclusion": "cancelled",
+        "executed": false,
+        "job_id": 153670771168,
+        "name": "test-postgres (17)",
+        "runner_labels": [
+          "ubuntu-24.04"
+        ],
+        "status": "completed"
+      },
+      {
+        "cancel_cause": "fail_fast",
+        "conclusion": "cancelled",
+        "executed": false,
+        "job_id": 153670771180,
+        "name": "test-postgres (15)",
+        "runner_labels": [
+          "ubuntu-24.04"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 153670771194,
+        "name": "test-postgres (13)",
+        "runner_labels": [
+          "ubuntu-24.04"
+        ],
+        "status": "completed"
+      },
+      {
+        "cancel_cause": "fail_fast",
+        "conclusion": "cancelled",
+        "executed": false,
+        "job_id": 153670771198,
+        "name": "test-postgres (14)",
+        "runner_labels": [
+          "ubuntu-24.04"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "failure",
+        "executed": true,
+        "job_id": 153670771203,
+        "name": "test-postgres (9.5)",
+        "runner_labels": [
+          "ubuntu-24.04"
+        ],
+        "status": "completed"
+      },
+      {
+        "cancel_cause": "fail_fast",
+        "conclusion": "cancelled",
+        "executed": false,
+        "job_id": 153670771237,
+        "name": "test-postgres (11)",
+        "runner_labels": [
+          "ubuntu-24.04"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 153670771997,
+        "name": "test-platforms (3.9, windows-2025, asyncio)",
+        "runner_labels": [
+          "windows-2025"
+        ],
+        "status": "completed"
+      },
+      {
+        "cancel_cause": "no_runner",
+        "conclusion": "cancelled",
+        "executed": false,
+        "interrupted": true,
+        "job_id": 153670772008,
+        "name": "test-platforms (3.11, macos-26, asyncio)",
+        "runner_labels": [
+          "macos-26"
+        ],
+        "status": "completed"
+      },
+      {
+        "cancel_cause": "no_runner",
+        "conclusion": "cancelled",
+        "executed": false,
+        "interrupted": true,
+        "job_id": 153670772038,
+        "name": "test-platforms (3.12, macos-26, uvloop)",
+        "runner_labels": [
+          "macos-26"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 153670772065,
+        "name": "test-platforms (3.11, ubuntu-24.04, uvloop)",
+        "runner_labels": [
+          "ubuntu-24.04"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 153670772070,
+        "name": "test-platforms (3.12, macos-26, asyncio)",
+        "runner_labels": [
+          "macos-26"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 153670772075,
+        "name": "test-platforms (3.10, windows-2025, asyncio)",
+        "runner_labels": [
+          "windows-2025"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 153670772076,
+        "name": "test-platforms (3.10, ubuntu-24.04, uvloop)",
+        "runner_labels": [
+          "ubuntu-24.04"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 153670772078,
+        "name": "test-platforms (3.12, windows-2025, asyncio)",
+        "runner_labels": [
+          "windows-2025"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 153670772086,
+        "name": "test-platforms (3.10, ubuntu-24.04, asyncio)",
+        "runner_labels": [
+          "ubuntu-24.04"
+        ],
+        "status": "completed"
+      },
+      {
+        "cancel_cause": "no_runner",
+        "conclusion": "cancelled",
+        "executed": false,
+        "interrupted": true,
+        "job_id": 153670772127,
+        "name": "test-platforms (3.13, macos-26, uvloop)",
+        "runner_labels": [
+          "macos-26"
+        ],
+        "status": "completed"
+      },
+      {
+        "cancel_cause": "no_runner",
+        "conclusion": "cancelled",
+        "executed": false,
+        "interrupted": true,
+        "job_id": 153670772134,
+        "name": "test-platforms (3.14, macos-26, asyncio)",
+        "runner_labels": [
+          "macos-26"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 153670772146,
+        "name": "test-platforms (3.12, ubuntu-24.04, uvloop)",
+        "runner_labels": [
+          "ubuntu-24.04"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 153670772165,
+        "name": "test-platforms (3.14t, ubuntu-24.04, asyncio)",
+        "runner_labels": [
+          "ubuntu-24.04"
+        ],
+        "status": "completed"
+      },
+      {
+        "cancel_cause": "no_runner",
+        "conclusion": "cancelled",
+        "executed": false,
+        "interrupted": true,
+        "job_id": 153670772166,
+        "name": "test-platforms (3.11, macos-26, uvloop)",
+        "runner_labels": [
+          "macos-26"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 153670772169,
+        "name": "test-platforms (3.11, ubuntu-24.04, asyncio)",
+        "runner_labels": [
+          "ubuntu-24.04"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 153670772172,
+        "name": "test-platforms (3.14, ubuntu-24.04, asyncio)",
+        "runner_labels": [
+          "ubuntu-24.04"
+        ],
+        "status": "completed"
+      },
+      {
+        "cancel_cause": "no_runner",
+        "conclusion": "cancelled",
+        "executed": false,
+        "interrupted": true,
+        "job_id": 153670772182,
+        "name": "test-platforms (3.10, macos-26, uvloop)",
+        "runner_labels": [
+          "macos-26"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 153670772184,
+        "name": "test-platforms (3.9, ubuntu-24.04, asyncio)",
+        "runner_labels": [
+          "ubuntu-24.04"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 153670772206,
+        "name": "test-platforms (3.13, ubuntu-24.04, uvloop)",
+        "runner_labels": [
+          "ubuntu-24.04"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 153670772213,
+        "name": "test-platforms (3.13, windows-2025, asyncio)",
+        "runner_labels": [
+          "windows-2025"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 153670772214,
+        "name": "test-platforms (3.10, macos-26, asyncio)",
+        "runner_labels": [
+          "macos-26"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 153670772225,
+        "name": "test-platforms (3.14, ubuntu-24.04, uvloop)",
+        "runner_labels": [
+          "ubuntu-24.04"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 153670772226,
+        "name": "test-platforms (3.13, ubuntu-24.04, asyncio)",
+        "runner_labels": [
+          "ubuntu-24.04"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 153670772272,
+        "name": "test-platforms (3.11, windows-2025, asyncio)",
+        "runner_labels": [
+          "windows-2025"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 153670772302,
+        "name": "test-platforms (3.14, windows-2025, asyncio)",
+        "runner_labels": [
+          "windows-2025"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 153670772329,
+        "name": "test-platforms (3.14t, ubuntu-24.04, uvloop)",
+        "runner_labels": [
+          "ubuntu-24.04"
+        ],
+        "status": "completed"
+      },
+      {
+        "cancel_cause": "no_runner",
+        "conclusion": "cancelled",
+        "executed": false,
+        "interrupted": true,
+        "job_id": 153670772346,
+        "name": "test-platforms (3.13, macos-26, asyncio)",
+        "runner_labels": [
+          "macos-26"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 153670772368,
+        "name": "test-platforms (3.15t, windows-2025, asyncio)",
+        "runner_labels": [
+          "windows-2025"
+        ],
+        "status": "completed"
+      },
+      {
+        "cancel_cause": "no_runner",
+        "conclusion": "cancelled",
+        "executed": false,
+        "interrupted": true,
+        "job_id": 153670772398,
+        "name": "test-platforms (3.14t, macos-26, asyncio)",
+        "runner_labels": [
+          "macos-26"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 153670772401,
+        "name": "test-platforms (3.15, ubuntu-24.04, uvloop)",
+        "runner_labels": [
+          "ubuntu-24.04"
+        ],
+        "status": "completed"
+      },
+      {
+        "cancel_cause": "no_runner",
+        "conclusion": "cancelled",
+        "executed": false,
+        "interrupted": true,
+        "job_id": 153670772402,
+        "name": "test-platforms (3.15t, macos-26, uvloop)",
+        "runner_labels": [
+          "macos-26"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 153670772408,
+        "name": "test-platforms (3.12, ubuntu-24.04, asyncio)",
+        "runner_labels": [
+          "ubuntu-24.04"
+        ],
+        "status": "completed"
+      },
+      {
+        "cancel_cause": "no_runner",
+        "conclusion": "cancelled",
+        "executed": false,
+        "interrupted": true,
+        "job_id": 153670772415,
+        "name": "test-platforms (3.14t, macos-26, uvloop)",
+        "runner_labels": [
+          "macos-26"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 153670772417,
+        "name": "test-platforms (3.14, macos-26, uvloop)",
+        "runner_labels": [
+          "macos-26"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 153670772433,
+        "name": "test-platforms (3.15t, ubuntu-24.04, uvloop)",
+        "runner_labels": [
+          "ubuntu-24.04"
+        ],
+        "status": "completed"
+      },
+      {
+        "cancel_cause": "no_runner",
+        "conclusion": "cancelled",
+        "executed": false,
+        "interrupted": true,
+        "job_id": 153670772453,
+        "name": "test-platforms (3.15, macos-26, asyncio)",
+        "runner_labels": [
+          "macos-26"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 153670772461,
+        "name": "test-platforms (3.15, windows-2025, asyncio)",
+        "runner_labels": [
+          "windows-2025"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 153670772462,
+        "name": "test-platforms (3.9, ubuntu-24.04, uvloop)",
+        "runner_labels": [
+          "ubuntu-24.04"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 153670772465,
+        "name": "test-platforms (3.15, ubuntu-24.04, asyncio)",
+        "runner_labels": [
+          "ubuntu-24.04"
+        ],
+        "status": "completed"
+      },
+      {
+        "cancel_cause": "no_runner",
+        "conclusion": "cancelled",
+        "executed": false,
+        "interrupted": true,
+        "job_id": 153670772531,
+        "name": "test-platforms (3.15, macos-26, uvloop)",
+        "runner_labels": [
+          "macos-26"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 153670772571,
+        "name": "test-platforms (3.14t, windows-2025, asyncio)",
+        "runner_labels": [
+          "windows-2025"
+        ],
+        "status": "completed"
+      },
+      {
+        "cancel_cause": "unknown",
+        "conclusion": "cancelled",
+        "executed": false,
+        "interrupted": true,
+        "job_id": 153670772649,
+        "name": "test-platforms (3.15t, macos-26, asyncio)",
+        "runner_labels": [
+          "macos-26"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 153670772693,
+        "name": "test-platforms (3.15t, ubuntu-24.04, asyncio)",
+        "runner_labels": [
+          "ubuntu-24.04"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "failure",
+        "executed": true,
+        "job_id": 153735824417,
+        "name": "Regression Tests",
+        "runner_labels": [
+          "ubuntu-24.04"
+        ],
+        "status": "completed"
+      }
+    ],
+    "repository": "riseproject-upstreaming/asyncpg",
+    "repository_id": 1499420706,
+    "run_attempt": 1,
+    "run_id": 49867639816,
+    "test_merge_sha": null,
+    "workflow_id": 456696177,
+    "workflow_path": ".github/workflows/tests.yml",
+    "workflow_sha": null
+  },
+  "collected_at": "2026-12-16T19:40:22.706623+00:00",
+  "contribution_id": "magicstack--asyncpg/29",
+  "debug_present": false,
+  "evidence_id": "ci-1499420706-49867639816-1",
+  "kind": "ci",
+  "limitations": [
+    "see problems",
+    "job 'lint-and-type-check' failed (failure)",
+    "job 'test-postgres (9.5)' failed (failure)",
+    "job 'Regression Tests' failed (failure)",
+    "job 'test-platforms (3.11, macos-26, asyncio)' did not execute (cancelled)",
+    "job 'test-platforms (3.12, macos-26, uvloop)' did not execute (cancelled)",
+    "job 'test-platforms (3.13, macos-26, uvloop)' did not execute (cancelled)",
+    "job 'test-platforms (3.14, macos-26, asyncio)' did not execute (cancelled)",
+    "job 'test-platforms (3.11, macos-26, uvloop)' did not execute (cancelled)",
+    "job 'test-platforms (3.10, macos-26, uvloop)' did not execute (cancelled)",
+    "job 'test-platforms (3.13, macos-26, asyncio)' did not execute (cancelled)",
+    "job 'test-platforms (3.14t, macos-26, asyncio)' did not execute (cancelled)",
+    "job 'test-platforms (3.15t, macos-26, uvloop)' did not execute (cancelled)",
+    "job 'test-platforms (3.14t, macos-26, uvloop)' did not execute (cancelled)",
+    "job 'test-platforms (3.15, macos-26, asyncio)' did not execute (cancelled)",
+    "job 'test-platforms (3.15, macos-26, uvloop)' did not execute (cancelled)",
+    "job 'test-platforms (3.15t, macos-26, asyncio)' did not execute (cancelled)"
+  ],
+  "policy_version": "2026-11-18.1-proposed",
+  "schema_version": 1,
+  "summary": ".github/workflows/tests.yml run 49867639816 attempt 1: failed"
+}
