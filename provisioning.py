@@ -664,7 +664,11 @@ def configure_inherited_workflows(api, fork: str, content_ref: str, *,
     enabled, and a workflow it has not registered yet can be neither enabled
     nor disabled by the API (404). A partial inventory reapplies the Actions
     switch like an empty one, and a workflow still unlisted after it is a
-    temporary failure, so the next pass reads the inventory again."""
+    temporary failure when it must be disabled, so the next pass reads the
+    inventory again. An unregistered workflow that passes the safety scan
+    needs no write: GitHub registers it active on its first trigger, so it is
+    listed under ``unregistered`` and left alone. GitHub may never register
+    every workflow of a fork with many of them."""
     entries = api.get(f"/repos/{fork}/contents/.github/workflows?ref={urllib.parse.quote(content_ref)}")
     if not isinstance(entries, list) or len(entries) > 100:
         raise ProvisionError("workflow contents inventory is missing or exceeds bounded setup scan",
@@ -682,25 +686,21 @@ def configure_inherited_workflows(api, fork: str, content_ref: str, *,
                     or (complete and _unregistered(entries, inventory))):
         # GitHub can leave inherited workflows unregistered on a fresh public
         # fork even when repository Actions is enabled. Reapply the repository
-        # Actions switch with the one-fork Administration token, then require
-        # the files to appear before opening/reopening a PR.
+        # Actions switch with the one-fork Administration token, then read
+        # the inventory again before opening/reopening a PR.
         api.write("PUT", f"/repos/{fork}/actions/permissions", {"enabled": False})
         api.write("PUT", f"/repos/{fork}/actions/permissions", {"enabled": True, "allowed_actions": "all"})
         inventory = api.get(f"/repos/{fork}/actions/workflows?per_page=100")
         if not inventory.get("workflows"):
             raise ProvisionError("fork workflows remain unregistered after Actions re-enable",
                                  failure="settings")
-        missing = _unregistered(entries, inventory) if complete else []
-        if missing:
-            raise ProvisionUnconfirmed(
-                f"{len(missing)} fork workflows not registered yet after Actions re-enable, "
-                f"such as {missing[0]}")
         registered_now = True
     states = {wf.get("path"): wf.get("state") for wf in inventory.get("workflows", [])}
     names = [entry.get("name") for entry in entries if entry.get("type") == "file"]
     if len(names) != len(set(names)):
         raise ProvisionError("workflow filenames must be unique", failure="workflows")
-    changed = {"enabled": [], "disabled": []}
+    changed = {"enabled": [], "disabled": [], "unregistered": []}
+    scanned = []
     for entry in entries:
         path = entry.get("path")
         if entry.get("type") != "file" or not isinstance(path, str) \
@@ -717,10 +717,20 @@ def configure_inherited_workflows(api, fork: str, content_ref: str, *,
         workflow = yaml.safe_load(text)
         if not isinstance(workflow, dict):
             raise ProvisionError("invalid inherited workflow", failure="workflows")
-        unsafe = _workflow_unsafe(workflow, text)
+        scanned.append((entry, path, _workflow_unsafe(workflow, text)))
+    missing = [path for _, path, unsafe in scanned if unsafe and path not in states]
+    if complete and missing:
+        raise ProvisionUnconfirmed(
+            f"{len(missing)} fork workflows to disable not registered yet after Actions re-enable, "
+            f"such as {missing[0]}")
+    for entry, path, unsafe in scanned:
         state = states.get(path)
         identifier = urllib.parse.quote(entry["name"], safe="")
-        if unsafe:
+        if state is None and not unsafe:
+            # Not in the inventory: nothing to enable, GitHub registers it
+            # active when an event first triggers it.
+            changed["unregistered"].append(path)
+        elif unsafe:
             if state == "active":
                 api.write("PUT", f"/repos/{fork}/actions/workflows/{identifier}/disable", {})
             changed["disabled"].append(path)

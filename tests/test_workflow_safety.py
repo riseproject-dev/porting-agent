@@ -189,7 +189,8 @@ class TestTheDevelopmentPrRunEnablesIt(unittest.TestCase):
         fork = Fork(resvg())
         configured = provisioning.configure_inherited_workflows(
             fork, "riseproject-upstreaming/resvg-py", "riscv64-dev")
-        self.assertEqual(configured, {"enabled": [".github/workflows/CI.yaml"], "disabled": []})
+        self.assertEqual(configured, {"enabled": [".github/workflows/CI.yaml"], "disabled": [],
+                                      "unregistered": []})
         self.assertEqual(fork.writes, [
             ("PUT", "/repos/riseproject-upstreaming/resvg-py/actions/workflows/CI.yaml/enable")])
         # An unsafe copy is disabled again.
@@ -205,7 +206,8 @@ class TestTheDevelopmentPrRunEnablesIt(unittest.TestCase):
             {"type": "file", "name": "README.md", "path": ".github/workflows/README.md"}])
         configured = provisioning.configure_inherited_workflows(
             fork, "riseproject-upstreaming/resvg-py", "riscv64-dev")
-        self.assertEqual(configured, {"enabled": [".github/workflows/CI.yaml"], "disabled": []})
+        self.assertEqual(configured, {"enabled": [".github/workflows/CI.yaml"], "disabled": [],
+                                      "unregistered": []})
         # Any other entry is still refused.
         fork = Fork(resvg(), extra=[
             {"type": "symlink", "name": "x.yml", "path": ".github/workflows/x.yml"}])
@@ -214,20 +216,27 @@ class TestTheDevelopmentPrRunEnablesIt(unittest.TestCase):
                 fork, "riseproject-upstreaming/resvg-py", "riscv64-dev")
 
 
+UNSAFE_PUBLISH = resvg("permissions:\n  contents: read\n", "permissions:\n  contents: write\n")
+
+
 class PartialFork:
     """A fresh fork with two workflows, of which GitHub has registered only
-    the first; ``register`` is how many the Actions re-enable registers."""
+    the first; ``register`` is how many the Actions re-enable registers, and
+    ``unsafe`` makes the second one a workflow that must be disabled."""
 
-    def __init__(self, register: int):
+    def __init__(self, register: int, unsafe: bool = False):
         self.registered, self.register, self.writes = 1, register, []
+        self.unsafe = unsafe
 
     def get(self, path):
         if "/contents/.github/workflows?ref=" in path:
             return [{"type": "file", "name": name, "path": f".github/workflows/{name}"}
                     for name in ("a.yml", "b.yml")]
         if "/contents/.github/workflows/" in path:
+            text = UNSAFE_PUBLISH if self.unsafe and path.split("?")[0].endswith("b.yml") \
+                else resvg()
             return {"type": "file", "encoding": "base64",
-                    "content": base64.b64encode(resvg().encode()).decode()}
+                    "content": base64.b64encode(text.encode()).decode()}
         if path.endswith("/actions/workflows?per_page=100"):
             listed = [{"path": f".github/workflows/{name}", "state": "active"}
                       for name in ("a.yml", "b.yml")[:self.registered]]
@@ -253,8 +262,19 @@ class TestAPartiallyRegisteredFork(unittest.TestCase):
         self.assertEqual([w[2] for w in fork.writes],
                          [{"enabled": False}, {"enabled": True, "allowed_actions": "all"}])
 
-    def test_a_workflow_still_unregistered_is_a_temporary_failure(self):
+    def test_a_safe_workflow_still_unregistered_is_left_to_github(self):
         fork = PartialFork(register=1)
+        configured = provisioning.configure_inherited_workflows(
+            fork, "riseproject-upstreaming/proj", "main", complete=True)
+        self.assertEqual(configured["unregistered"], [".github/workflows/b.yml"])
+        self.assertFalse([w for w in fork.writes if w[1].endswith(("/enable", "/disable"))])
+        # The development PR pass reads the same inventory and writes nothing either.
+        configured = provisioning.configure_inherited_workflows(
+            fork, "riseproject-upstreaming/proj", "riscv64-dev")
+        self.assertEqual(configured["unregistered"], [".github/workflows/b.yml"])
+
+    def test_an_unsafe_workflow_still_unregistered_is_a_temporary_failure(self):
+        fork = PartialFork(register=1, unsafe=True)
         with self.assertRaises(provisioning.ProvisionUnconfirmed) as caught:
             provisioning.configure_inherited_workflows(
                 fork, "riseproject-upstreaming/proj", "main", complete=True)
