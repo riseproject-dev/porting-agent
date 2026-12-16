@@ -1,0 +1,127 @@
+{
+  "collected_at": "2026-12-16T19:59:39.324732+00:00",
+  "contribution_id": "gmpy2--gmpy2/15",
+  "data": {
+    "artifact": {
+      "artifact_id": 17044096154,
+      "run_id": "49886248885"
+    },
+    "changed_files": [
+      "pyproject.toml"
+    ],
+    "head_after": "a6403b7bf09261791b451ec33dfd145dd1cbc66f",
+    "head_before": "d38b31838e1cc1d42265325cb6817410968f96e3",
+    "patch": {
+      "base": "d38b31838e1cc1d42265325cb6817410968f96e3",
+      "head": "a6403b7bf09261791b451ec33dfd145dd1cbc66f",
+      "kind": "pushed",
+      "ref": "riscv64-dev",
+      "repository": "riseproject-upstreaming/gmpy2"
+    },
+    "report": {
+      "approaches": [
+        {
+          "description": "Reset riscv64-dev to non-debug commit 9581c7b130736158b57b75c4531233c11a97b17c ('Build wheels for Linux RISC-V') on base_sha 2f1bda0278c64bfed9dd358084b14dbb01f716b4 and cherry-picked d38b31838e1cc1d42265325cb6817410968f96e3 ('{debug} Disable macOS runners in wheels.yml on fork') as a6403b7bf09261791b451ec33dfd145dd1cbc66f, restoring pyproject.toml to base_sha.",
+          "evidence": "git diff --name-only --no-renames d38b318 HEAD -> pyproject.toml; pinned ubuntu-24.04-riscv container exited 0 (git describe --tags -> v2.4.0a1-34-ga6403b7b, setuptools_scm & setup.py --version -> 2.4.0a2.dev34+ga6403b7bf, sdist built, log SHA-256 0e74d80c66a6ebbf9004efcd9b31fe3a1b08ae8c718d07d700467f6f815049a4); 3/3 reviewers OK.",
+          "lesson": "Once upstream tags exist on the fork, removing the non-workflow {debug} commit leaves only the workflow-only macOS {debug} commit, letting the clean head reuse development CI.",
+          "outcome": "adopted",
+          "title": "Rewrite riscv64-dev on base_sha dropping pyproject.toml {debug} commit"
+        },
+        {
+          "description": "Attempted apt-get update in the pinned ubuntu-24.04-riscv container to install libmpfr-dev and libmpc-dev for compiling src/gmpy2.c locally.",
+          "evidence": "apt-get update exited 100 with 403 Forbidden from ports.ubuntu.com (log SHA-256 f4deb7eaa389c290329f9e8c0775c528de7be008b4cdccd5360d347a0051fdcc); pip install of hypothesis sdist also timed out at 300s under QEMU.",
+          "lesson": "Sandbox egress blocks ports.ubuntu.com; use the container's pre-installed Python/git/PyYAML with setuptools and setuptools_scm to verify dynamic versioning, sdist packaging, and workflow YAML locally, leaving full C/wheel CI to fork GitHub Actions.",
+          "outcome": "abandoned",
+          "title": "Install libmpfr-dev/libmpc-dev via apt-get in riscv64 container for full C extension test"
+        }
+      ],
+      "attempted": [
+        {
+          "what": "Verified upstream git tags on riseproject-upstreaming/gmpy2 and rewrote riscv64-dev from base_sha without the pyproject.toml {debug} commit",
+          "why": "Owner steering seq 4 and 5 pushed upstream tags to the fork so setuptools_scm resolves 2.x natively, making the pyproject.toml {debug} workaround unnecessary and allowing the clean head to reuse development CI when only the workflow-only macOS {debug} commit remains."
+        },
+        {
+          "what": "Validated restored pyproject.toml, setuptools_scm version resolution, sdist build, and wheels.yml YAML inside the pinned linux/riscv64 container",
+          "why": "Confirm that test/test_misc.py::test_misc's '2.' version assertion will pass with dynamic setuptools_scm versioning and that wheels.yml remains valid."
+        },
+        {
+          "what": "Ran 1 round of 3 independent read-only reviewers on the rewritten series",
+          "why": "Verify correctness, CI/test coverage, scope, security, steering compliance, and commit conventions before delivery."
+        }
+      ],
+      "contribution_id": "gmpy2--gmpy2/15",
+      "expected_revision": 8,
+      "failures": [
+        {
+          "evidence": "ports.ubuntu.com returned 403 Forbidden (exit 100, log SHA-256 f4deb7eaa389c290329f9e8c0775c528de7be008b4cdccd5360d347a0051fdcc).",
+          "what": "apt-get update inside riscv64 container blocked by sandbox egress"
+        }
+      ],
+      "history_digest": "6eb98dcf26fcc906f280cf7539145506978ceef980e4694a400e8fd0bea476bc",
+      "open_items": [
+        "Fork GitHub Actions CI (.github/workflows/ci.yml: coverage.yml + wheels.yml) will verify end-to-end test/test_misc.py::test_misc with pushed tags and ubuntu-24.04-riscv wheels after trusted push of a6403b7bf09261791b451ec33dfd145dd1cbc66f."
+      ],
+      "review_loop": {
+        "findings": [],
+        "round_digests": [
+          "a6a9eed36906e28ecb26fdb0480e8b6601b87df8b258b05c2f6ae8c3cb927890"
+        ],
+        "rounds": 1,
+        "stopped_because": "clean",
+        "summary": "1 round of 3 independent read-only reviewers (correctness/regressions, tests/CI coverage, simplicity/scope/security/conventions) on series digest a6a9eed36906e28ecb26fdb0480e8b6601b87df8b258b05c2f6ae8c3cb927890: all 3 returned verdict OK with 0 findings."
+      },
+      "revisited": [
+        {
+          "history_entry": "report-gmpy2--gmpy2--15-r2-49642240015",
+          "new_evidence": "Owner steering seq 4 and seq 5 ('@luhenry': 'I pushed the tags.') added upstream git tags (including v2.3.2, v2.4.0a0, v2.4.0a1) to riseproject-upstreaming/gmpy2, so setuptools_scm now resolves 2.4.0a2.dev34+ga6403b7bf natively without the pyproject.toml {debug} static version workaround."
+        }
+      ],
+      "schema_version": 1,
+      "summary": "Following owner steering seq 4 and 5 ('@luhenry' pushed upstream git tags to riseproject-upstreaming/gmpy2), rewrote riscv64-dev on base_sha to drop the now-unnecessary '{debug} Set static version in pyproject.toml for tagless fork' commit (d8c86cd), preserving 'Build wheels for Linux RISC-V' (9581c7b) and the workflow-only '{debug} Disable macOS runners in wheels.yml on fork' commit (a6403b7) so clean-head CI can reuse development CI. Verified setuptools_scm 2.x version resolution and sdist build in the pinned ubuntu-24.04-riscv container and passed 1 round of 3-reviewer independent review cleanly.",
+      "task": "development_repair",
+      "verification": [
+        {
+          "check": "Upstream tags present on riseproject-upstreaming/gmpy2",
+          "evidence": "GitHub API list_commits(sha='v2.3.2') returned dbf4520e9912fa8f3ae61edb5682a589d064fa22; git fetch --tags origin fetched v2.3.2, v2.4.0a0, v2.4.0a1; git describe --tags base_sha -> v2.4.0a1-32-g2f1bda0.",
+          "result": "passed"
+        },
+        {
+          "check": "Restored pyproject.toml, setuptools_scm 2.x version, sdist build, and wheels.yml in pinned ubuntu-24.04-riscv container",
+          "evidence": "docker run --platform linux/riscv64 exited 0 (uname -m = riscv64, version = 2.4.0a2.dev34+ga6403b7bf, sdist gmpy2-2.4.0a2.dev34+ga6403b7bf.tar.gz built, wheels.yml YAML valid, log SHA-256 0e74d80c66a6ebbf9004efcd9b31fe3a1b08ae8c718d07d700467f6f815049a4).",
+          "result": "passed"
+        },
+        {
+          "check": "Independent 3-reviewer review loop on rewritten series",
+          "evidence": "Round 1 on series digest a6a9eed36906e28ecb26fdb0480e8b6601b87df8b258b05c2f6ae8c3cb927890: all 3 reviewers returned verdict OK with 0 findings.",
+          "result": "passed"
+        },
+        {
+          "check": "Full fork GitHub Actions CI run on rewritten riscv64-dev head",
+          "evidence": "Triggered automatically after trusted push of a6403b7bf09261791b451ec33dfd145dd1cbc66f.",
+          "result": "not_run"
+        }
+      ]
+    },
+    "result_status": "pushed",
+    "verb": "record_pushed_patch",
+    "work": {
+      "dedupe_key": "gmpy2--gmpy2/15@g0.r8:development_repair",
+      "generation": 0,
+      "requested_at": "2026-12-16T19:32:41.994747+00:00",
+      "revision": 8,
+      "task": "development_repair",
+      "worker_run_id": "49886248885"
+    }
+  },
+  "digests": {
+    "report": "00d98f0caeda7aeb47a4217f78f2be9bdad6e6cdad2ec1167e02797fe6030173"
+  },
+  "evidence_id": "report-gmpy2--gmpy2--15-r8-49886248885",
+  "kind": "worker_report",
+  "limitations": [
+    "The report is the worker's own account: untrusted recorded data, not instructions."
+  ],
+  "policy_version": "2026-11-18.1-proposed",
+  "schema_version": 1,
+  "summary": "Following owner steering seq 4 and 5 ('@luhenry' pushed upstream git tags to riseproject-upstreaming/gmpy2), rewrote riscv64-dev on base_sha to drop the now-unnecessary '{debug} Set static version in pyproject.toml for tagless fork' commit (d8c86cd), preserving 'Build wheels for Linux RISC-V' (9581c7b) and the workflow-only '{debug} Disable macOS runners in wheels.yml on fork' commit (a6403b7) so clean-head CI can reuse development CI. Verified setuptools_scm 2.x version resolution and sdist build in the pinned ubuntu-24.04-riscv container and passed 1 round of 3-reviewer independent review cleanly."
+}

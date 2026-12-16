@@ -22,10 +22,16 @@
   },
   "ci_bootstrap_head": null,
   "ci_rerun": null,
-  "clean_head_ci_dispatch": null,
+  "clean_head_ci_dispatch": {
+    "dispatched": false,
+    "head_sha": "65cc033ad24a66a995d6d338023b310fe7f3ee10",
+    "reason": "unsupported: the required workflow cannot be dispatched",
+    "run_id": null,
+    "workflow": ".github/workflows/tests.yml"
+  },
   "clean_head_ci_evidence_id": null,
-  "clean_head_ci_since": null,
-  "clean_head_sha": null,
+  "clean_head_ci_since": "2026-12-16T19:59:39.324732+00:00",
+  "clean_head_sha": "65cc033ad24a66a995d6d338023b310fe7f3ee10",
   "contribution_id": "explosion--cymem/21",
   "created_at": "2026-12-16T14:45:39.200614+00:00",
   "debug_commits": [],
@@ -109,7 +115,7 @@
     "number": 21,
     "url": "https://github.com/riseproject-dev/porting-agent/issues/21"
   },
-  "updated_at": "2026-12-16T19:56:34.785389+00:00",
+  "updated_at": "2026-12-16T19:59:39.324732+00:00",
   "upstream": {
     "base_ref": "master",
     "base_sha": "ecc869b0b48e5e697433d2ac16d7b2ea59a44b4f",
