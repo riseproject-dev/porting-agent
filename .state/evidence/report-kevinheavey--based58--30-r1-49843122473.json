@@ -1,0 +1,145 @@
+{
+  "collected_at": "2026-12-16T16:52:29.322279+00:00",
+  "contribution_id": "kevinheavey--based58/30",
+  "data": {
+    "artifact": {
+      "artifact_id": 17024715899,
+      "run_id": "49843122473"
+    },
+    "changed_files": [
+      ".github/workflows/build.yml",
+      ".github/workflows/release.yml"
+    ],
+    "head_after": "e2e29fcfd9aec909a244b701aae216088cb7544f",
+    "head_before": "6430e6a421d898e16b8d92c98c5a52d6686baff6",
+    "patch": {
+      "base": "6430e6a421d898e16b8d92c98c5a52d6686baff6",
+      "head": "e2e29fcfd9aec909a244b701aae216088cb7544f",
+      "kind": "pushed",
+      "ref": "riscv64-dev",
+      "repository": "riseproject-upstreaming/based58"
+    },
+    "report": {
+      "approaches": [
+        {
+          "description": "Ran python3 -m pip install --break-system-packages -U pip inside the ubuntu-24.04-riscv reproduction container.",
+          "evidence": "Exited non-zero (log sha256 f67403d70123b1a68fbbb09ab4d4d268063f0c59225988e56c108f58bfcd0f06): ERROR: Cannot uninstall pip 24.0, RECORD file not found (Debian-managed pip).",
+          "lesson": "Use python3 -m venv /tmp/venv before upgrading pip in Debian/Ubuntu/Alpine containers.",
+          "outcome": "failed",
+          "title": "System pip upgrade in Debian Ubuntu 24.04 riscv64 container"
+        },
+        {
+          "description": "Created /tmp/venv in ubuntu-24.04-riscv, upgraded pip to 26.3.1, installed maturin 1.16.0 and pytest 9.2.0 wheels from PyPI, built release wheel, installed offline, and ran pytest -v tests.",
+          "evidence": "Exit 0 (log sha256 da371b7d4cc44750042540d8c6fecd81d081ff2b541c3619184d3dc9dcbe2d25): built based58-0.1.1-cp37-abi3-manylinux_2_34_riscv64.whl in 4m 10s, imported based58.abi3.so, 27 passed in 0.55s.",
+          "lesson": "Unmodified based58 0.1.1 compiles on stable rustc 1.100.1 and passes all tests on riscv64 using public PyPI wheels only.",
+          "outcome": "adopted",
+          "title": "Venv-isolated riscv64 build and pytest reproduction"
+        },
+        {
+          "description": "Added riscv64 to linux-cross with QEMU python:3.12-slim pytest validation, upgraded upload-artifact to v4 with 16 unique wheels-* names, switched rust-toolchain to stable, added /tmp/venv for Alpine musllinux tests, removed obsolete --no-sdist flags, and updated release.yml to dawidd6/action-download-artifact@v20.",
+          "evidence": "Commit e2e29fcfd9aec909a244b701aae216088cb7544f (series sha256 172be27ced87bca6c82ed23d1df9f91b33076961cf3d4c547ca62f23190432ba); YAML valid; Round 2 review loop 3/3 OK.",
+          "lesson": "Reviewing inherited 2022 maturin CLI args caught --no-sdist incompatibility with maturin 1.x before pushing to CI.",
+          "outcome": "adopted",
+          "title": "Add riscv64 to linux-cross matrix on ubuntu-latest and refresh CI/release workflows"
+        }
+      ],
+      "attempted": [
+        {
+          "what": "Reproduced based58 0.1.1 wheel build and pytest suite natively in the linux/riscv64 Ubuntu 24.04 Docker image.",
+          "why": "Verify pure-Rust PyO3 extension builds cleanly on riscv64 with stable Rust and modern maturin and passes all 27 tests before modifying CI workflows."
+        },
+        {
+          "what": "Updated .github/workflows/build.yml and .github/workflows/release.yml to add riscv64 wheel builds/tests and fix retired 2022 GitHub Actions bitrot.",
+          "why": "Fulfill plan-kevinheavey--based58--30-r0 within allowed_paths following upstream's ubuntu-latest + maturin-action topology."
+        },
+        {
+          "what": "Ran 2-round independent review loop (3 reviewers per round) and removed obsolete --no-sdist flags caught in Round 1.",
+          "why": "Ensure the delivered series has zero P0 issues and passes maturin 1.x CLI validation across all jobs."
+        }
+      ],
+      "contribution_id": "kevinheavey--based58/30",
+      "expected_revision": 1,
+      "failures": [
+        {
+          "evidence": "ERROR: Cannot uninstall pip 24.0, RECORD file not found (log sha256 f67403d70123b1a68fbbb09ab4d4d268063f0c59225988e56c108f58bfcd0f06); resolved by using python3 -m venv /tmp/venv.",
+          "what": "Initial pip upgrade directly on Debian-managed system Python failed in ubuntu-24.04-riscv container."
+        },
+        {
+          "evidence": "subagent returned 'Forked subagent context requires a persisted parent session.'; applied the single P0 fix directly as permitted by the review loop fallback.",
+          "what": "Fix-pass worker subagent launch with context: fork failed due to non-persisted parent session."
+        }
+      ],
+      "history_digest": "660a4c63aaa6eb1bfa0c22bdd7523c516b95b4c5c21d9b8293bae7cdb9a4d372",
+      "open_items": [
+        "Verify all 16 matrix jobs of .github/workflows/build.yml pass on GitHub Actions after push to riseproject-upstreaming/based58 riscv64-dev."
+      ],
+      "review_loop": {
+        "findings": [
+          {
+            "closed_in_round": 2,
+            "detail": "messense/maturin-action@v1 defaults to maturin 1.x, which removed --no-sdist from maturin build; passing it in macos universal2, windows, linux, musllinux, musllinux-cross, and linux-cross would fail every wheel build.",
+            "resolution": "Removed --no-sdist from all 6 wheel-building steps in .github/workflows/build.yml; verified FIXED by all 3 Round 2 reviewers.",
+            "round": 1,
+            "severity": "P0",
+            "status": "fixed",
+            "title": "Obsolete --no-sdist flag passed to maturin build across 6 wheel jobs"
+          }
+        ],
+        "round_digests": [
+          "27b4d0e71dd90a4f680feb704d610549e7e5e321b1c4eebb1647484d25e0b45a",
+          "172be27ced87bca6c82ed23d1df9f91b33076961cf3d4c547ca62f23190432ba"
+        ],
+        "rounds": 2,
+        "stopped_because": "clean",
+        "summary": "Ran 2 review rounds with 3 fresh reviewers per round (correctness/regressions, tests/CI/conventions, scope/topology/security). Round 1 raised 1 P0 finding (--no-sdist removed in maturin 1.x), which was fixed and confirmed FIXED by all 3 Round 2 reviewers with verdict OK and zero open findings."
+      },
+      "revisited": [],
+      "schema_version": 1,
+      "summary": "Added riscv64 wheel build and QEMU pytest verification to .github/workflows/build.yml (linux-cross on ubuntu-latest), upgraded retired v2 workflow actions/toolchains and removed obsolete --no-sdist flags, and updated .github/workflows/release.yml to download and merge all wheels-* artifacts.",
+      "task": "development_patch",
+      "verification": [
+        {
+          "check": "linux/riscv64 Docker build and pytest suite",
+          "evidence": "Exit 0, log sha256 da371b7d4cc44750042540d8c6fecd81d081ff2b541c3619184d3dc9dcbe2d25; built based58-0.1.1-cp37-abi3-manylinux_2_34_riscv64.whl and passed 27/27 pytest tests.",
+          "result": "passed"
+        },
+        {
+          "check": "linux/riscv64 container environment and workflow file check",
+          "evidence": "Exit 0, log sha256 5e5506fb3a82443bb26b495dd09a40c7358a5aba35860176db3c38f53ec0b5ad; confirmed uname -m = riscv64.",
+          "result": "passed"
+        },
+        {
+          "check": "Workflow YAML syntax and --no-sdist absence check",
+          "evidence": "python3 yaml.safe_load passed on build.yml and release.yml; grep confirmed zero --no-sdist occurrences in build.yml.",
+          "result": "passed"
+        },
+        {
+          "check": "GitHub Actions fork CI run of build.yml",
+          "evidence": "Runs automatically after trusted code pushes series.bundle to riscv64-dev.",
+          "result": "not_run"
+        }
+      ]
+    },
+    "result_status": "pushed",
+    "verb": "record_pushed_patch",
+    "work": {
+      "dedupe_key": "kevinheavey--based58/30@g0.r1:development_patch",
+      "generation": 0,
+      "requested_at": "2026-12-16T16:10:51.637724+00:00",
+      "revision": 1,
+      "task": "development_patch",
+      "worker_run_id": "49843122473"
+    }
+  },
+  "digests": {
+    "report": "05a22293a3d208bae45fdc5dd1a7ace04548c4ff09f1d0ce989c356564c6a453"
+  },
+  "evidence_id": "report-kevinheavey--based58--30-r1-49843122473",
+  "kind": "worker_report",
+  "limitations": [
+    "The report is the worker's own account: untrusted recorded data, not instructions."
+  ],
+  "policy_version": "2026-11-18.1-proposed",
+  "schema_version": 1,
+  "summary": "Added riscv64 wheel build and QEMU pytest verification to .github/workflows/build.yml (linux-cross on ubuntu-latest), upgraded retired v2 workflow actions/toolchains and removed obsolete --no-sdist flags, and updated .github/workflows/release.yml to download and merge all wheels-* artifacts."
+}

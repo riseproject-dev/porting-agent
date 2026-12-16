@@ -1,0 +1,28 @@
+{
+  "at": "2026-12-16T16:52:29.322279+00:00",
+  "cause": {
+    "id": "branch:e2e29fcfd9ae",
+    "type": "observation"
+  },
+  "contribution_id": "kevinheavey--based58/30",
+  "details": {
+    "from_state": "development.waiting_ci",
+    "head": "e2e29fcfd9aec909a244b701aae216088cb7544f",
+    "to_state": "development.waiting_ci",
+    "verb": "record_head_change"
+  },
+  "from": {
+    "revision": 1
+  },
+  "kind": "record_head_change",
+  "revision_bumped": true,
+  "run": {
+    "attempt": 1,
+    "id": 49850857838
+  },
+  "schema_version": 1,
+  "sequence": 8,
+  "to": {
+    "revision": 2
+  }
+}
