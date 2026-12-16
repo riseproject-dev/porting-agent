@@ -1,0 +1,43 @@
+{
+  "collected_at": "2026-12-16T20:29:32.918914+00:00",
+  "contribution_id": "cmake-wheel--cmeel-gklib/35",
+  "data": {
+    "comment_ids": [
+      4952745973
+    ],
+    "comments": [
+      {
+        "author_association": "NONE",
+        "body": "pipx should work on `ubuntu-24.04-riscv` now",
+        "commit_id": "8c014360796ef3497b07b4327a6a008026b9f38d",
+        "id": 4952745973,
+        "intent": "repair",
+        "line": 30,
+        "path": ".github/workflows/release.yml",
+        "review_id": 6379778131,
+        "reviewer": "luhenry",
+        "reviewer_id": 660779,
+        "role": "owner of the porting work (command authority)",
+        "trust": "authority",
+        "url": "https://github.com/riseproject-upstreaming/cmeel-GKlib/pull/1#discussion_r4952745973"
+      }
+    ],
+    "conversation_comment_ids": [],
+    "conversation_comments": [],
+    "inquiry_comment_ids": [],
+    "inquiry_comments": [],
+    "inquiry_conversation_comment_ids": [],
+    "inquiry_conversation_comments": [],
+    "review_ids": [],
+    "reviews": []
+  },
+  "digests": {
+    "head": "8c014360796ef3497b07b4327a6a008026b9f38d"
+  },
+  "evidence_id": "review-1499405408-1-4952745973",
+  "kind": "human_relay",
+  "limitations": [],
+  "policy_version": "2026-11-18.1-proposed",
+  "schema_version": 1,
+  "summary": "pipx should work on `ubuntu-24.04-riscv` now"
+}

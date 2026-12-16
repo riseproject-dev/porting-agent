@@ -1,0 +1,180 @@
+{
+  "collected_at": "2026-12-16T20:29:32.918914+00:00",
+  "contribution_id": "cmake-wheel--cmeel-console-bridge/34",
+  "data": {
+    "admission_class": "configuration_integration",
+    "allowed_operations": [
+      "append",
+      "rewrite"
+    ],
+    "allowed_paths": [
+      ".github/workflows/release.yml"
+    ],
+    "base_ref": "cmeel",
+    "base_sha": "6420d1d7aa55ebf6c4b0c94138c41c354b6e9052",
+    "context": {
+      "commit_rules": {
+        "body_line_max_length": null,
+        "body_required": false,
+        "max_commits": 2,
+        "signed_off_by_required": false,
+        "title_capitalization": "lower",
+        "title_max_length": 50,
+        "title_prefix_required": false,
+        "title_prefixes": [
+          "ci:",
+          "release:"
+        ],
+        "title_trailing_period": "forbidden"
+      },
+      "history": {
+        "evidence_id": "history-271d7b00ea043b85f9c2e177a6477a42",
+        "path": ".state/evidence/history-271d7b00ea043b85f9c2e177a6477a42.json",
+        "sha256": "ec909b6ca0980da3330ce7a79cc9f85f9c247559c31f5992fe3d7e403c74855c"
+      },
+      "reason_evidence": [
+        {
+          "data": {
+            "comment_ids": [
+              4952750576
+            ],
+            "comments": [
+              {
+                "author_association": "NONE",
+                "body": "pipx should work on `ubuntu-24.04-riscv` now",
+                "commit_id": "373fc4baf4a200c17b9739a9e8865ce4f4537d94",
+                "id": 4952750576,
+                "line": 32,
+                "path": ".github/workflows/release.yml",
+                "review_id": 6379784168,
+                "reviewer": "luhenry",
+                "reviewer_id": 660779,
+                "role": "owner of the porting work (command authority)",
+                "trust": "authority",
+                "url": "https://github.com/riseproject-upstreaming/cmeel-console-bridge/pull/1#discussion_r4952750576"
+              }
+            ],
+            "conversation_comment_ids": [],
+            "conversation_comments": [],
+            "review_ids": [],
+            "reviews": []
+          },
+          "evidence_id": "review-1499402211-1-4952750576",
+          "kind": "human_relay",
+          "limitations": [],
+          "summary": "pipx should work on `ubuntu-24.04-riscv` now"
+        },
+        {
+          "evidence_id": "ci-1499402211-49864518447-1",
+          "kind": "ci",
+          "limitations": [],
+          "summary": ".github/workflows/release.yml run 49864518447 attempt 1: passed"
+        },
+        {
+          "data": {
+            "dependency_graph": {
+              "assessment": "`cmeel-console-bridge` depends only on `cmeel` (runtime) and `cmeel[build]` (build), and directly unblocks `cmeel-urdfdom`.\n\nThe project graph matches `pyproject.toml` and PyPI metadata:\n- Direct runtime dependency: `cmeel` (`cmeel-0.62.0-py3-none-any.whl`, automatically injected by the `cmeel` backend).\n- Build-time dependencies via `cmeel[build]`: `cmake>=3.31.2` (`manylinux_2_31_riscv64` wheel on PyPI), `git-archive-all`, `packaging>=24.2`, and `wheel>=0.45.1` (all pure-Python wheels on PyPI); `tomli` is only needed for Python `< 3.11`, and `argcomplete` is only for the optional `cli` extra.\n- Direct reverse dependency: `cmeel-urdfdom` (`6.0.0`), matching the tracking issue note that upstreaming `cmeel-console-bridge` unblocks 1 downstream `python-wheels` port.\n- No omissions or conflicts exist between the project graph and the checkout."
+            },
+            "proposal": {
+              "admission_class": "configuration_integration",
+              "allowed_paths": [
+                ".github/workflows/release.yml"
+              ],
+              "decision": "develop",
+              "path_coverage": [
+                {
+                  "area": "build",
+                  "assessment": "The `wheel` job in `.github/workflows/release.yml` defines `matrix.os` and `CIBW_MANYLINUX_*_IMAGE`. Adding `ubuntu-24.04-riscv` to `matrix.os` and setting `CIBW_MANYLINUX_RISCV64_IMAGE: \"quay.io/pypa/manylinux_2_39_riscv64\"` enables native `riscv64` wheel builds; the worker should also verify `pipx install cibuildwheel` succeeds on `ubuntu-24.04-riscv`.",
+                  "paths": [
+                    ".github/workflows/release.yml"
+                  ]
+                },
+                {
+                  "area": "test",
+                  "assessment": "The `test-wheel` job in `.github/workflows/release.yml` mirrors `wheel`'s `matrix.os` and installs the built wheel via `simple503`. Adding `ubuntu-24.04-riscv` and setting `actions/setup-python@v7`'s `mirror` input for `ubuntu-24.04-riscv` enables native `riscv64` install testing.",
+                  "paths": [
+                    ".github/workflows/release.yml"
+                  ]
+                },
+                {
+                  "area": "release",
+                  "assessment": "The `release` job in `.github/workflows/release.yml` merges all uploaded `artifact-*` wheelhouses (`actions/download-artifact@v8` with `merge-multiple: true`) and publishes `dist/cmeel_console_bridge*.{whl,tar.gz}` to GitHub Releases and PyPI, so adding `ubuntu-24.04-riscv` to `wheel` and `test-wheel` automatically includes the `riscv64` wheel in releases.",
+                  "paths": [
+                    ".github/workflows/release.yml"
+                  ]
+                },
+                {
+                  "area": "packaging",
+                  "assessment": "`pyproject.toml` uses `build-backend = \"cmeel\"` and `has-sitelib = false` with no architecture-specific metadata, markers, or exclusions; `cmeel` `0.62.0` builds `py3-none-manylinux_2_39_riscv64` wheels without any `pyproject.toml` edits.",
+                  "paths": []
+                },
+                {
+                  "area": "documentation",
+                  "assessment": "`README.md` is a 7-line file with badges and an upstream link and contains no platform or architecture support matrix requiring updates.",
+                  "paths": []
+                },
+                {
+                  "area": "native_sources",
+                  "assessment": "This repository contains no native source files directly; the `console_bridge` git submodule (`ros/console_bridge` at `81ec67f6daf3`) contains only portable C++11 code (`src/console.cpp`, `include/console_bridge/console.h`) and `CMakeLists.txt` (`cmake_minimum_required(VERSION 3.20)`) with no assembly, intrinsics, or architecture-specific conditionals.",
+                  "paths": []
+                }
+              ]
+            }
+          },
+          "evidence_id": "plan-cmake-wheel--cmeel-console-bridge--34-r0",
+          "kind": "plan",
+          "limitations": [],
+          "reference": {
+            "path": ".state/evidence/plan-cmake-wheel--cmeel-console-bridge--34-r0.json",
+            "sha256": "d9ed7c454d4f7329aa40886fc95b4f7b8c70a67a9c6a8e2925bb0ba817a17522"
+          },
+          "summary": "Completed full upstream and dependency research for cmake-wheel/cmeel-console-bridge. PyPI 1.0.2.3 lacks a riscv64 wheel, while all direct and transitive build, runtime, and test dependencies are available on public PyPI for linux/riscv64 (cmeel 0.62.0 pure Python, cmake 4.5.1 manylinux_2_31_riscv64, cibuildwheel/simple503/build pure Python). Recommending develop under configuration_integration scoped to .github/workflows/release.yml to add ubuntu-24.04-riscv to the native-runner wheel and test-wheel matrices with quay.io/pypa/manylinux_2_39_riscv64 and the actions/setup-python@v7 mirror."
+        }
+      ],
+      "requested_at": "2026-12-16T20:29:32.918914+00:00",
+      "tracking_issue": {
+        "description": "### Upstream repository\n\nhttps://github.com/cmake-wheel/cmeel-console-bridge\n\n### Packages\n\ncmeel-console-bridge\n\n### Upstream target branch\n\n_No response_\n\n### Additional notes\n\nLevel-0 riscv64 upstreaming candidate from the python-wheels dependency graph (snapshot 2026-11-30, riseproject-dev/python-wheels@1fabedb). All of its runtime, build and test dependencies are on pypi.org as pure-Python or riscv64 wheels (or as sdists RISE doesn't host). Upstream can build and test riscv64 wheels without pypi.riseproject.dev.\n\n- downstream recipe: https://github.com/riseproject-dev/python-wheels/blob/main/.github/workflows/build-cmeel-console-bridge.yml (cibuildwheel)\n- version analysed: 1.0.2.3 (no riscv64 wheel on pypi.org)\n- build requirements: `cmeel[build]`\n- runtime dependencies: `cmeel`\n- test requirements used downstream: none\n- unblocks 1 other python-wheels ports that need it from pypi.riseproject.dev\n\n---\n_Generated by [Claude Code](https://claude.ai/code)_",
+        "description_digest": "16dd0b107892ca20c5e551d393be65d9e299a6209f56a127440fb82e5835e2d5",
+        "id": 6703357776,
+        "number": 34,
+        "url": "https://github.com/riseproject-dev/porting-agent/issues/34"
+      }
+    },
+    "contribution_id": "cmake-wheel--cmeel-console-bridge/34",
+    "dedupe_key": "cmake-wheel--cmeel-console-bridge/34@g0.r5:development_repair",
+    "distributions": [
+      "cmeel-console-bridge"
+    ],
+    "expected_head": "373fc4baf4a200c17b9739a9e8865ce4f4537d94",
+    "feedback_evidence_ids": [
+      "review-1499402211-1-4952750576"
+    ],
+    "fork": "riseproject-upstreaming/cmeel-console-bridge",
+    "fork_name": "cmeel-console-bridge",
+    "fork_repository_id": 1499402211,
+    "generation": 0,
+    "instructions": "Diagnose the failing fork CI identified by reason_ids on the expected head and propose a focused fix within scope. Review the committed series with the review loop of the worker prompt before you return it. Return the proposal and patch series as the artifact.",
+    "legacy_scope_extension": false,
+    "reason_ids": [
+      "review-1499402211-1-4952750576",
+      "ci-1499402211-49864518447-1",
+      "plan-cmake-wheel--cmeel-console-bridge--34-r0"
+    ],
+    "ref": "riscv64-dev",
+    "review_scope_extension": true,
+    "revision": 5,
+    "task": "development_repair",
+    "tracking_issue": 34,
+    "upstream": "cmake-wheel/cmeel-console-bridge",
+    "upstream_facing": false,
+    "upstream_repository_id": 497360882
+  },
+  "digests": {
+    "task_id": "271d7b00ea043b85f9c2e177a6477a4245e6aa1ffe3e5fc2cda4854ab61575a1"
+  },
+  "evidence_id": "task-271d7b00ea043b85f9c2e177a6477a42",
+  "kind": "task",
+  "policy_version": "2026-11-18.1-proposed",
+  "schema_version": 1,
+  "summary": "Task file of the development_repair task cmake-wheel--cmeel-console-bridge/34@g0.r5:development_repair"
+}

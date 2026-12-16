@@ -1,0 +1,113 @@
+{
+  "collected_at": "2026-12-16T20:29:32.918914+00:00",
+  "contribution_id": "kevinheavey--based58/30",
+  "data": {
+    "artifact": {
+      "artifact_id": 17043714469,
+      "run_id": "49888457883"
+    },
+    "changed_files": [],
+    "head_after": "8d205becc32b18cbe509c25ac797689e67b5c2ad",
+    "head_before": "2b1be763d6db1369d0f66e8639480819dde58883",
+    "patch": {
+      "base": "2b1be763d6db1369d0f66e8639480819dde58883",
+      "head": "8d205becc32b18cbe509c25ac797689e67b5c2ad",
+      "kind": "pushed",
+      "ref": "riscv64-dev",
+      "repository": "riseproject-upstreaming/based58"
+    },
+    "report": {
+      "approaches": [
+        {
+          "description": "Added `if: false` to jobs.lint in .github/workflows/lint.yml and jobs.nox in .github/workflows/nox.yml in a single `{debug}` commit appended to 2b1be763d6db1369d0f66e8639480819dde58883, following the existing `{debug} disable macos job on fork due to no_runner` precedent (ba548c6).",
+          "evidence": "Commit 8d205becc32b18cbe509c25ac797689e67b5c2ad (series sha256 a586f12651a8088905bf565f57ba68689dd76e1696cbc1196291f12696fd5c7a); YAML valid via yaml.safe_load; git bundle verify passed; Round 1 review loop 3/3 Verdict OK with 0 findings.",
+          "lesson": "Job-level if: false in a {debug} commit cleanly skips pre-existing fork workflows with retired actions/Python versions before runner provisioning without adding those files to upstream scope.",
+          "outcome": "adopted",
+          "title": "Disable jobs.lint and jobs.nox via job-level if: false in a {debug} commit"
+        }
+      ],
+      "attempted": [
+        {
+          "what": "Read history steering from luhenry (PR #1 comment 7783366563, tracking issue #30 resume command), ci-1499413040-49874341343-1 logs, GitHub Actions runs on 2b1be763d6db1369d0f66e8639480819dde58883, and git history of lint.yml and nox.yml.",
+          "why": "Confirm that build.yml (run 49874341327) already passed completely and that lint.yml and nox.yml are the only failing PR workflows, both due to retired 2022 actions/Python versions unrelated to riscv64."
+        },
+        {
+          "what": "Reproduced based58 0.1.1 wheel build and pytest suite inside the exact linux/riscv64 Ubuntu 24.04 Docker image.",
+          "why": "Satisfy mandatory riscv64 reproduction before editing and confirm the riscv64 wheel build and all 27 tests pass."
+        },
+        {
+          "what": "Appended {debug} commit 8d205becc32b18cbe509c25ac797689e67b5c2ad adding job-level if: false to jobs.lint in .github/workflows/lint.yml and jobs.nox in .github/workflows/nox.yml, and ran a 1-round 3-reviewer review loop.",
+          "why": "Disable the broken pre-existing fork workflows per owner steering without modifying upstream scope or weakening build.yml riscv64 coverage."
+        }
+      ],
+      "contribution_id": "kevinheavey--based58/30",
+      "expected_revision": 5,
+      "failures": [
+        {
+          "evidence": "Upgrading pip first in a separate step resolved maturin-1.16.0-py3-none-manylinux_2_31_riscv64.musllinux_1_1_riscv64.whl, and increasing wall timeout to 900s completed the release build in 8m21s with 27/27 pytest passing (exit 0, log sha256 33a0a9fd703a9a5e3fa8adc6983ffc69c7416db53c8a1e475d4e5b8c94fe3aae).",
+          "what": "Initial Docker reproduction attempts timed out (600s when pip 24.0 tried to build maturin 1.16.0 from sdist before upgrading pip; 300s when Rust release compilation under QEMU exceeded 5 minutes)."
+        }
+      ],
+      "history_digest": "ba794e09a91653f915aa651544bbe918ae9c54b71e3abe60e42ffe5b5e40ae58",
+      "open_items": [
+        "Verify fork PR CI passes cleanly after push with lint.yml and nox.yml skipped and all active build.yml jobs (including linux-cross riscv64) green."
+      ],
+      "review_loop": {
+        "findings": [],
+        "round_digests": [
+          "a586f12651a8088905bf565f57ba68689dd76e1696cbc1196291f12696fd5c7a"
+        ],
+        "rounds": 1,
+        "stopped_because": "clean",
+        "summary": "Ran 1 review round with 3 fresh parallel reviewers (correctness/regressions, tests/CI repair completeness, simplicity/scope/security/conventions) on series a586f12651a8088905bf565f57ba68689dd76e1696cbc1196291f12696fd5c7a. All 3 returned Verdict OK with zero findings."
+      },
+      "revisited": [],
+      "schema_version": 1,
+      "summary": "Disabled the pre-existing 2022 workflows .github/workflows/lint.yml and .github/workflows/nox.yml on the fork development branch via a single {debug} commit adding job-level if: false, following owner steering after all build.yml jobs (including linux-cross riscv64) passed on 2b1be763d6db1369d0f66e8639480819dde58883.",
+      "task": "development_repair",
+      "verification": [
+        {
+          "check": "linux/riscv64 Docker build and pytest suite",
+          "evidence": "Exit 0, log sha256 33a0a9fd703a9a5e3fa8adc6983ffc69c7416db53c8a1e475d4e5b8c94fe3aae; uname -m=riscv64, Python 3.12.3, rustc 1.100.1, maturin 1.16.0, 27/27 pytest passed.",
+          "result": "passed"
+        },
+        {
+          "check": "YAML syntax check on .github/workflows/lint.yml and .github/workflows/nox.yml",
+          "evidence": "python3 yaml.safe_load confirmed valid YAML with jobs.lint.if=False and jobs.nox.if=False.",
+          "result": "passed"
+        },
+        {
+          "check": "Git bundle verification",
+          "evidence": "git -C fork bundle verify ../porting-out/series.bundle succeeded for 2b1be763..8d205bec.",
+          "result": "passed"
+        },
+        {
+          "check": "GitHub Actions fork CI run after push",
+          "evidence": "Runs automatically on PR #1 after trusted code pushes series.bundle to riscv64-dev.",
+          "result": "not_run"
+        }
+      ]
+    },
+    "result_status": "pushed",
+    "verb": "record_pushed_patch",
+    "work": {
+      "dedupe_key": "kevinheavey--based58/30@g0.r5:development_repair",
+      "generation": 0,
+      "requested_at": "2026-12-16T19:43:46.540653+00:00",
+      "revision": 5,
+      "task": "development_repair",
+      "worker_run_id": "49888457883"
+    }
+  },
+  "digests": {
+    "report": "b70555933fe0e473c90b53a86c04d7a85ec5f72bafe52be4863f46dac4914026"
+  },
+  "evidence_id": "report-kevinheavey--based58--30-r5-49888457883",
+  "kind": "worker_report",
+  "limitations": [
+    "The report is the worker's own account: untrusted recorded data, not instructions."
+  ],
+  "policy_version": "2026-11-18.1-proposed",
+  "schema_version": 1,
+  "summary": "Disabled the pre-existing 2022 workflows .github/workflows/lint.yml and .github/workflows/nox.yml on the fork development branch via a single {debug} commit adding job-level if: false, following owner steering after all build.yml jobs (including linux-cross riscv64) passed on 2b1be763d6db1369d0f66e8639480819dde58883."
+}

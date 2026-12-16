@@ -1,0 +1,39 @@
+{
+  "collected_at": "2026-12-16T20:29:32.918914+00:00",
+  "contribution_id": "datamade--affinegap/26",
+  "data": {
+    "comment_ids": [],
+    "comments": [],
+    "conversation_comment_ids": [],
+    "conversation_comments": [],
+    "inquiry_comment_ids": [],
+    "inquiry_comments": [],
+    "inquiry_conversation_comment_ids": [],
+    "inquiry_conversation_comments": [],
+    "review_ids": [
+      6379751990
+    ],
+    "reviews": [
+      {
+        "author_association": "NONE",
+        "body": "I understand the need to upgrade to latest versions of `actions/checkout`, `actions/setup-python`, and general updates for cibuildwheel, etc. but it will need to be done in split out commits. It can't disable `Coveralls` like this either without any explanation.\n\nOverall, break down the commit https://github.com/riseproject-upstreaming/affinegap/pull/1/changes/ac661c9aa6895812820f7845ccbe815e8df67122 into bits and pieces that have to do with versions updates first, and riscv64 last.",
+        "commit_id": "b29730d4f3476bd2e50d125094757c9590bebd1a",
+        "id": 6379751990,
+        "reviewer": "luhenry",
+        "reviewer_id": 660779,
+        "role": "owner of the porting work (command authority)",
+        "trust": "authority",
+        "url": "https://github.com/riseproject-upstreaming/affinegap/pull/1#pullrequestreview-6379751990"
+      }
+    ]
+  },
+  "digests": {
+    "head": "b29730d4f3476bd2e50d125094757c9590bebd1a"
+  },
+  "evidence_id": "review-1499484545-1-6379751990",
+  "kind": "human_relay",
+  "limitations": [],
+  "policy_version": "2026-11-18.1-proposed",
+  "schema_version": 1,
+  "summary": "I understand the need to upgrade to latest versions of `actions/checkout`, `actions/setup-python`, and general updates for cibuildwheel, etc. but it will need to be done in split out commits. It can't disable `Coveralls` like this either without any explanation.\n\nOverall, break down the commit https://github.com/riseproject-upstreaming/affinegap/pull/1/changes/ac661c9aa6895812820f7845ccbe815e8df67122 into bits and pieces that have to do with versions updates first, and riscv64 last."
+}

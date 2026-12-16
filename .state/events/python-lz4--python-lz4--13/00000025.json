@@ -1,0 +1,40 @@
+{
+  "at": "2026-12-16T20:29:32.918914+00:00",
+  "cause": {
+    "id": "run-completed",
+    "type": "tick"
+  },
+  "contribution_id": "python-lz4--python-lz4/13",
+  "details": {
+    "from_state": "development.agent_running",
+    "pipeline_failure": {
+      "free_count": null,
+      "job": "agent",
+      "release": "changed",
+      "run_id": "49896622933",
+      "step": "Start the isolated build daemon",
+      "version": "56ee27117fb335e3552b537027f5bac495eef178b4fde382f4008c617a30f2d2"
+    },
+    "result": "missing",
+    "run_conclusion": "failure",
+    "run_state": "completed",
+    "to_state": "development.agent_running",
+    "verb": "reallocate_after_pipeline_failure",
+    "work": "python-lz4--python-lz4/13@g0.r7:development_repair",
+    "worker_run": "49896622933"
+  },
+  "from": {
+    "revision": 7
+  },
+  "kind": "reallocate_after_pipeline_failure",
+  "revision_bumped": true,
+  "run": {
+    "attempt": 1,
+    "id": 49897338984
+  },
+  "schema_version": 1,
+  "sequence": 25,
+  "to": {
+    "revision": 8
+  }
+}

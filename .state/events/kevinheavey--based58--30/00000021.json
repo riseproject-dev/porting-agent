@@ -1,0 +1,35 @@
+{
+  "at": "2026-12-16T20:29:32.918914+00:00",
+  "cause": {
+    "id": "49888457883",
+    "type": "result"
+  },
+  "contribution_id": "kevinheavey--based58/30",
+  "details": {
+    "branch_head": "8d205becc32b18cbe509c25ac797689e67b5c2ad",
+    "charged": [
+      "failed_tasks"
+    ],
+    "from_state": "development.agent_running",
+    "head": "8d205becc32b18cbe509c25ac797689e67b5c2ad",
+    "previous_head": "2b1be763d6db1369d0f66e8639480819dde58883",
+    "report_evidence_id": "report-kevinheavey--based58--30-r5-49888457883",
+    "result_status": "pushed",
+    "to_state": "development.waiting_ci",
+    "verb": "record_pushed_patch"
+  },
+  "from": {
+    "activity": "agent_running"
+  },
+  "kind": "record_pushed_patch",
+  "revision_bumped": false,
+  "run": {
+    "attempt": 1,
+    "id": 49897338984
+  },
+  "schema_version": 1,
+  "sequence": 21,
+  "to": {
+    "activity": "waiting_ci"
+  }
+}
