@@ -1,6 +1,6 @@
 {
   "active_task": null,
-  "activity": "waiting_human",
+  "activity": "waiting_ci",
   "admission_class": "configuration_integration",
   "admission_override": null,
   "budget": {
@@ -57,13 +57,7 @@
   "paused_by": null,
   "paused_reason": null,
   "pending_feedback_evidence_ids": [],
-  "pending_human_action": {
-    "counter": null,
-    "escalated_at": null,
-    "kind": "head_ci_missing",
-    "reminded_at": null,
-    "requested_at": "2026-12-16T17:26:50.352893+00:00"
-  },
+  "pending_human_action": null,
   "phase": "development",
   "plan_evidence_id": "plan-zopefoundation--extensionclass--17-r0",
   "prerequisite_ids": [],
@@ -79,7 +73,7 @@
   "refresh": null,
   "release_acceptance": null,
   "retirement": null,
-  "revision": 2,
+  "revision": 3,
   "schema_version": 1,
   "scope_coverage_complete": true,
   "scope_paths": [
@@ -99,7 +93,7 @@
     "number": 17,
     "url": "https://github.com/riseproject-dev/porting-agent/issues/17"
   },
-  "updated_at": "2026-12-16T17:26:50.352893+00:00",
+  "updated_at": "2026-12-16T17:57:53.392994+00:00",
   "upstream": {
     "base_ref": "master",
     "base_sha": "4235eb423d34a9cd31d46d5601a0f3b2a43c9ea2",
