@@ -824,8 +824,8 @@ intent that is unclear, options with different costs), deliver
 `outcome: "needs_clarification"` with `operation: "none"`, no patch and no
 changed files, and write the question in `diagnosis`: begin with
 `QUESTION FOR A HUMAN:`, state the question in a sentence or two, then list the
-options as `Options:` followed by `(a)`, `(b)`, then your recommendation as
-`Recommendation:`. Name each CI run, job, commit, issue or pull request you
+options as `Options:` followed by a numbered list (`1.`, `2.`), then your
+recommendation as `Recommendation:`, naming the options by their number. Name each CI run, job, commit, issue or pull request you
 cite by its full GitHub URL (`https://github.com/<owner>/<repo>/actions/runs/<id>`,
 `<owner>/<repo>#<n>`), never by a bare number, so the human can open it from
 the tracking issue. Keep it under 2000 characters; the question is shown on

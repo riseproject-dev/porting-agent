@@ -294,6 +294,16 @@ class TestTheEntry(unittest.TestCase):
         self.assertIn("**Options:**\n\n1. one.\n2. two.\n\n"
                       "**Recommendation:** Option 2, not 1; (c) is no option.", visible)
 
+    def test_numbered_options_are_listed_as_written(self):
+        rec = running("development")
+        text = ("QUESTION FOR A HUMAN: which?\n\nOptions:\n1. pin Python 3.12. as before.\n"
+                "2. bump to v4.4.0.\n\nRecommendation: Option 2, as in (a) of the last question.")
+        out = tick(rec, [asked(rec, reason=text)])
+        visible = status_ledger.render(dict(events(out)[0], sequence=7), final(out, rec),
+                                       "https://example.invalid/run/1").split("<details>")[0]
+        self.assertIn("**Options:**\n\n1. pin Python 3.12. as before.\n2. bump to v4.4.0.\n\n"
+                      "**Recommendation:** Option 2, as in (a) of the last question.", visible)
+
     def test_a_ci_run_named_by_its_number_links_to_the_fork(self):
         rec = running("development")
         fork = rec["fork"]["name"]

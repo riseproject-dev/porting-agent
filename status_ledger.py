@@ -879,25 +879,31 @@ _OPTIONS_START = re.compile(r"(?=\(a\)\s)")
 _RECOMMENDATION_LABEL = re.compile(r"\bRecommend(?:ation|ed)?\s*:\s*", re.I)
 
 
+# An option marker: ``1.`` as the worker writes them, or ``(a)`` as the
+# questions recorded before it did.
+_OPTION_NUMBER = re.compile(r"(?:^|(?<=\s))([1-8])\.\s")
 _OPTION_LETTER = re.compile(r"(?:^|(?<=\s))\(([a-h])\)\s")
 # A CI run the worker names by its number alone ("run 49834425620", "run
 # #49834425620"), outside a link or a URL.
 _BARE_RUN = re.compile(r"(?<![\w\[/.-])(run) #?([1-9][0-9]{5,19})(?![\w/])", re.I)
 
 
-def _options(text: str) -> list[str]:
-    """The options ``text`` lists as ``(a) ... (b) ...``, each its own item
-    without its letter, or the whole text as one item. Only letters in order
-    split it, so a stray ``(e)`` inside an option stays in it."""
-    starts, expected = [], "a"
-    for match in _OPTION_LETTER.finditer(text):
-        if match.group(1) == expected:
-            starts.append(match)
-            expected = chr(ord(expected) + 1)
-    if len(starts) < 2:
-        return [text]
-    ends = [m.start() for m in starts[1:]] + [len(text)]
-    return [text[m.end():end] for m, end in zip(starts, ends)]
+def _options(text: str) -> tuple[list[str], bool]:
+    """The options ``text`` lists as ``1. ... 2. ...`` (or, in a question
+    recorded before, ``(a) ... (b) ...``), each its own item without its
+    marker, or the whole text as one item; and whether letters marked them.
+    Only markers in order split it, so a stray ``(e)`` or ``5.`` inside an
+    option stays in it."""
+    for marker, first, lettered in ((_OPTION_NUMBER, "1", False), (_OPTION_LETTER, "a", True)):
+        starts, expected = [], first
+        for match in marker.finditer(text):
+            if match.group(1) == expected:
+                starts.append(match)
+                expected = chr(ord(expected) + 1)
+        if len(starts) >= 2:
+            ends = [m.start() for m in starts[1:]] + [len(text)]
+            return [text[m.end():end] for m, end in zip(starts, ends)], lettered
+    return [text], False
 
 
 def _link_runs(text: str, record: dict) -> str:
@@ -945,11 +951,12 @@ def _question_blocks(details: dict, record: dict) -> list[str]:
         options, recommendation = options[:told.start()], options[told.end():]
     elif told:
         question, recommendation = question[:told.start()], question[told.end():]
-    listed = [o for o in _options(" ".join(options.split())) if _bound(o)]
-    if len(listed) > 1:
-        # The list is numbered, so "option (b)" of the recommendation reads
-        # "option 2". The question is left as written: it may name an option
-        # of an earlier question.
+    listed, lettered = _options(" ".join(options.split()))
+    listed = [o for o in listed if _bound(o)]
+    if lettered and len(listed) > 1:
+        # The list is numbered, so "option (b)" of the recommendation of a
+        # lettered question reads "option 2". The question is left as
+        # written: it may name an option of an earlier question.
         recommendation = re.sub(r"\(([a-h])\)", lambda m: str(ord(m.group(1)) - 96)
                                 if ord(m.group(1)) - 96 <= len(listed) else m.group(0),
                                 recommendation)
