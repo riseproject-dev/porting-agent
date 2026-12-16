@@ -1,0 +1,32 @@
+{
+  "at": "2026-12-16T23:52:17.830305+00:00",
+  "cause": {
+    "id": "development-pr-1-7f3b9a00a0d6dd47cafb5de6d283a05a1b218765",
+    "type": "tick"
+  },
+  "contribution_id": "awslabs--aws-crt-python/81",
+  "details": {
+    "adopted": false,
+    "disabled_workflows": [
+      ".github/workflows/ci.yml",
+      ".github/workflows/handle-stale-discussions.yml",
+      ".github/workflows/issue-regression-labeler.yml",
+      ".github/workflows/stale_issue.yml"
+    ],
+    "from_state": "development.agent_running",
+    "head": "7f3b9a00a0d6dd47cafb5de6d283a05a1b218765",
+    "pr_number": 1,
+    "to_state": "development.agent_running",
+    "verb": "open_development_pr"
+  },
+  "from": {},
+  "kind": "open_development_pr",
+  "revision_bumped": false,
+  "run": {
+    "attempt": 1,
+    "id": 49935435600
+  },
+  "schema_version": 1,
+  "sequence": 6,
+  "to": {}
+}

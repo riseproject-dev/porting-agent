@@ -1,0 +1,135 @@
+{
+  "collected_at": "2026-12-16T23:52:17.830305+00:00",
+  "contribution_id": "beancount--beancount/87",
+  "data": {
+    "artifact": {
+      "artifact_id": 17060138804,
+      "run_id": "49928421015"
+    },
+    "changed_files": [
+      ".github/workflows/wheels.yaml",
+      "pyproject.toml"
+    ],
+    "head_after": "502dfe41307ce1406f5c3cf9f8bea4db84175868",
+    "head_before": "a8dfa67d85d93412a5873844789f7b619f9132e1",
+    "patch": {
+      "base": "a8dfa67d85d93412a5873844789f7b619f9132e1",
+      "head": "502dfe41307ce1406f5c3cf9f8bea4db84175868",
+      "kind": "pushed",
+      "ref": "riscv64-dev",
+      "repository": "riseproject-upstreaming/beancount"
+    },
+    "report": {
+      "approaches": [
+        {
+          "description": "Updated [build-system].requires in pyproject.toml with (sys_platform == \"linux\" and platform_machine != \"riscv64\") or sys_platform == \"darwin\" and added { os: ubuntu-24.04-riscv, architecture: riscv64 } with conditional CIBW_BEFORE_ALL_LINUX ('dnf install -y flex bison') in .github/workflows/wheels.yaml.",
+          "evidence": "Committed 502dfe41307ce1406f5c3cf9f8bea4db84175868; isolated pip wheel built beancount-3.2.3-cp312-cp312-linux_riscv64.whl, meson test passed 1/1, pytest passed 1110/1110 (exit 0, log sha256 43ba9187e0a3d49385cd833e57f133149f07530e2bc5e07df9e44668c4ef8b8a); 3 reviewers returned OK / OK with notes.",
+          "lesson": "System flex/bison inside manylinux_2_39_riscv64 and ubuntu-24.04-riscv cleanly satisfy meson.build without requiring opaque PyPI binaries or the RISE extra index.",
+          "outcome": "adopted",
+          "title": "Gate flex-bin/bison-bin for riscv64 and add native ubuntu-24.04-riscv wheel row"
+        }
+      ],
+      "attempted": [
+        {
+          "what": "Researched upstream git history, PRs (#1000, #1015, #1079), workflow triggers, and PEP 508 markers for pyproject.toml and .github/workflows/wheels.yaml.",
+          "why": "Verify the verified plan against current upstream history, runner topology, and maintainer expectations before editing."
+        },
+        {
+          "what": "Patched pyproject.toml to exclude linux/riscv64 from flex-bin and bison-bin build requirements and added the ubuntu-24.04-riscv wheel job with CIBW_BEFORE_ALL_LINUX in .github/workflows/wheels.yaml.",
+          "why": "Unblock PEP 517 isolated builds on linux/riscv64 and build official manylinux_2_39_riscv64 wheels following the existing ubuntu-24.04-arm native runner topology."
+        },
+        {
+          "what": "Validated isolated wheel build, CLI smoke checks, meson C test, and full pytest suite inside the ubuntu-24.04-riscv reproduction container, then ran a 3-reviewer review loop.",
+          "why": "Confirm the patch builds and passes tests cleanly on linux/riscv64 without regressing other architectures."
+        }
+      ],
+      "contribution_id": "beancount--beancount/87",
+      "expected_revision": 1,
+      "failures": [
+        {
+          "evidence": "Exited 100 (403 Forbidden from egress proxy; log sha256 28dcfee016846c2b4730fa49d840898bf0e710d7807fc189aa1c983841229fec). Resolved immediately because gcc 13.3.0, flex 2.6.4, bison 3.8.2, python3 3.12.3, and ninja are pre-installed in the reproduction image.",
+          "what": "Initial container command ran apt-get update against ports.ubuntu.com."
+        },
+        {
+          "evidence": "Exited 1 (meson-python could not find meson on PATH; log sha256 5d3dbdb5e81295e93bba9c3b84acf5e165cb0092e544e4a19ffb46581f75de6a). Fixed by exporting PATH=/tmp/venv/bin:$PATH.",
+          "what": "Second container command invoked /tmp/venv/bin/python for --no-build-isolation editable install without /tmp/venv/bin on PATH."
+        }
+      ],
+      "history_digest": "e3a4b51bcb9955fef2d4df0ec8a693e841059435ca8f5a62f6d3e34747c71017",
+      "open_items": [
+        "Fork CI will run .github/workflows/wheels.yaml on ubuntu-24.04-riscv and .github/workflows/linting.yaml after push to confirm native cibuildwheel and pre-commit checks."
+      ],
+      "review_loop": {
+        "findings": [
+          {
+            "closed_in_round": null,
+            "detail": "Neither .github/workflows/wheels.yaml (no CIBW_TEST_COMMAND) nor .github/workflows/tests.yaml (no aarch64/riscv64 runner) runs tests on riscv64 in CI.",
+            "resolution": "Deferred: matches existing aarch64 precedent and plan.json required_changes; full pytest and meson test were verified locally in ubuntu-24.04-riscv.",
+            "round": 1,
+            "severity": "P2",
+            "status": "deferred",
+            "title": "No runtime or smoke test executes on riscv64 in CI"
+          }
+        ],
+        "round_digests": [
+          "f16c378bc49546aa9b06e05c9358869c53ab681bd0a0cf741709d4847679971d"
+        ],
+        "rounds": 1,
+        "stopped_because": "optional_only",
+        "summary": "Round 1 ran 3 parallel read-only reviewers (correctness/regressions, tests/CI/security, simplicity/scope/conventions) against series f16c378bc49546aa9b06e05c9358869c53ab681bd0a0cf741709d4847679971d. Verdicts: OK, OK with notes (1 P2 deferred), OK. Zero P0 or P1 findings."
+      },
+      "revisited": [],
+      "schema_version": 1,
+      "summary": "Added Linux riscv64 wheel support to beancount/beancount by gating flex-bin/bison-bin away from riscv64 in pyproject.toml and adding an ubuntu-24.04-riscv matrix row with dnf install -y flex bison in .github/workflows/wheels.yaml. Verified isolated wheel build, meson C test, and full pytest suite (1110 passed) on linux/riscv64 and passed a 3-reviewer independent review loop.",
+      "task": "development_patch",
+      "verification": [
+        {
+          "check": "PEP 508 marker evaluation and TOML/YAML validation in ubuntu-24.04-riscv",
+          "evidence": "Exit 0 (log sha256 da578f4d08423a38b6db0b221c32819df935b3ea4d0581ce4aa51089af0a3e99); linux/riscv64 excludes flex-bin/bison-bin while x86_64/aarch64/darwin/win32 are unchanged.",
+          "result": "passed"
+        },
+        {
+          "check": "Isolated PEP 517 wheel build and CLI smoke test on linux/riscv64",
+          "evidence": "Exit 0 (log sha256 43ba9187e0a3d49385cd833e57f133149f07530e2bc5e07df9e44668c4ef8b8a); built beancount-3.2.3-cp312-cp312-linux_riscv64.whl and ran all 4 CLI --help checks.",
+          "result": "passed"
+        },
+        {
+          "check": "Meson C unit test (tokens-test) on linux/riscv64",
+          "evidence": "Exit 0 (log sha256 43ba9187e0a3d49385cd833e57f133149f07530e2bc5e07df9e44668c4ef8b8a); 1/1 beancount:tokens OK.",
+          "result": "passed"
+        },
+        {
+          "check": "Full pytest suite (pytest -q beancount) on linux/riscv64",
+          "evidence": "Exit 0 (log sha256 43ba9187e0a3d49385cd833e57f133149f07530e2bc5e07df9e44668c4ef8b8a); 1110 passed, 21 skipped, 2 xfailed, 34 subtests passed in 61.08s.",
+          "result": "passed"
+        },
+        {
+          "check": "Native GitHub Actions cibuildwheel run on ubuntu-24.04-riscv",
+          "evidence": "Runs on fork PR CI after push.",
+          "result": "not_run"
+        }
+      ]
+    },
+    "result_status": "pushed",
+    "verb": "record_pushed_patch",
+    "work": {
+      "dedupe_key": "beancount--beancount/87@g0.r1:development_patch",
+      "generation": 0,
+      "requested_at": "2026-12-16T23:04:17.000308+00:00",
+      "revision": 1,
+      "task": "development_patch",
+      "worker_run_id": "49928421015"
+    }
+  },
+  "digests": {
+    "report": "4dff7336e621f6b145b955713c9c176932d1704b88df390597e54a0585ab77ab"
+  },
+  "evidence_id": "report-beancount--beancount--87-r1-49928421015",
+  "kind": "worker_report",
+  "limitations": [
+    "The report is the worker's own account: untrusted recorded data, not instructions."
+  ],
+  "policy_version": "2026-11-18.1-proposed",
+  "schema_version": 1,
+  "summary": "Added Linux riscv64 wheel support to beancount/beancount by gating flex-bin/bison-bin away from riscv64 in pyproject.toml and adding an ubuntu-24.04-riscv matrix row with dnf install -y flex bison in .github/workflows/wheels.yaml. Verified isolated wheel build, meson C test, and full pytest suite (1110 passed) on linux/riscv64 and passed a 3-reviewer independent review loop."
+}

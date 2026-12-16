@@ -1,0 +1,32 @@
+{
+  "at": "2026-12-16T23:52:17.830305+00:00",
+  "cause": {
+    "id": "provision-r0-1",
+    "type": "tick"
+  },
+  "contribution_id": "long2ice--asyncmy/77",
+  "details": {
+    "fork": "riseproject-upstreaming/asyncmy",
+    "from_state": "queued.provisioning",
+    "head": "be94419ec44d6890c3641c004e6d4bb3f7eceb1e",
+    "reused": false,
+    "to_state": "planning.idle",
+    "verb": "provision_fork"
+  },
+  "from": {
+    "activity": "provisioning",
+    "phase": "queued"
+  },
+  "kind": "provision_fork",
+  "revision_bumped": false,
+  "run": {
+    "attempt": 1,
+    "id": 49935435600
+  },
+  "schema_version": 1,
+  "sequence": 2,
+  "to": {
+    "activity": "idle",
+    "phase": "planning"
+  }
+}
