@@ -1,0 +1,32 @@
+{
+  "at": "2026-12-16T14:45:39.200614+00:00",
+  "cause": {
+    "id": "source-r0",
+    "type": "observation"
+  },
+  "contribution_id": "datamade--affinegap/26",
+  "details": {
+    "base_ref": null,
+    "from_state": "queued.idle",
+    "renamed_repository": "dedupeio/affinegap",
+    "repository": "datamade/affinegap",
+    "repository_id": 26876276,
+    "to_state": "queued.waiting_human",
+    "verb": "require_renamed_upstream",
+    "why": "GitHub names the upstream repository 'dedupeio/affinegap' now"
+  },
+  "from": {
+    "activity": "idle"
+  },
+  "kind": "require_renamed_upstream",
+  "revision_bumped": false,
+  "run": {
+    "attempt": 1,
+    "id": 49822940706
+  },
+  "schema_version": 1,
+  "sequence": 1,
+  "to": {
+    "activity": "waiting_human"
+  }
+}
