@@ -1,0 +1,28 @@
+{
+  "at": "2026-12-16T19:43:46.540653+00:00",
+  "cause": {
+    "id": "branch:33e138e88e3a",
+    "type": "observation"
+  },
+  "contribution_id": "zopefoundation--extensionclass/17",
+  "details": {
+    "from_state": "development.waiting_ci",
+    "head": "33e138e88e3ac5bbf79d058546ad1232bedc5c2a",
+    "to_state": "development.waiting_ci",
+    "verb": "record_head_change"
+  },
+  "from": {
+    "revision": 3
+  },
+  "kind": "record_head_change",
+  "revision_bumped": true,
+  "run": {
+    "attempt": 1,
+    "id": 49887433989
+  },
+  "schema_version": 1,
+  "sequence": 14,
+  "to": {
+    "revision": 4
+  }
+}

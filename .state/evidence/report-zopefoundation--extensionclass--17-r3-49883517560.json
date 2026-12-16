@@ -1,0 +1,92 @@
+{
+  "collected_at": "2026-12-16T19:43:46.540653+00:00",
+  "contribution_id": "zopefoundation--extensionclass/17",
+  "data": {
+    "artifact": {
+      "artifact_id": 17040367688,
+      "run_id": "49883517560"
+    },
+    "changed_files": [
+      ".github/workflows/tests.yml"
+    ],
+    "head_after": "33e138e88e3ac5bbf79d058546ad1232bedc5c2a",
+    "head_before": "a04c8114ecc8fe14b7e03dd73e672007dd268d08",
+    "patch": {
+      "base": "a04c8114ecc8fe14b7e03dd73e672007dd268d08",
+      "head": "33e138e88e3ac5bbf79d058546ad1232bedc5c2a",
+      "kind": "pushed",
+      "ref": "riscv64-dev",
+      "repository": "riseproject-upstreaming/ExtensionClass"
+    },
+    "report": {
+      "approaches": [
+        {
+          "description": "Removed macos-latest from jobs.build-package.strategy.matrix.os (line 106) and jobs.test.strategy.matrix.os (line 271) in .github/workflows/tests.yml as commit 33e138e88e3ac5bbf79d058546ad1232bedc5c2a with subject '{debug} Disable macos-latest runners on fork'. Left all other runners, steps, and commit a04c8114ecc8fe14b7e03dd73e672007dd268d08 untouched.",
+          "evidence": "Committed as 33e138e88e3ac5bbf79d058546ad1232bedc5c2a (series sha256 7689241fa546fa53b1bdfdce4da42a53b2c67f4424c12fe8dbd200bad74ff047). YAML validation passed (exit 0). linux/riscv64 reproduction passed 47/47 tests in PURE_PYTHON=0 and 1 (exit 0, log sha256 a04a7bdba67099bed521cd920cc4cfa80d3a44d8cd47647c5c67b9116c014de2). 3/3 reviewers returned OK with 0 findings.",
+          "lesson": "Keeping jobs.build-package and jobs.test matrices symmetric avoids downstream no_runner cancellations and missing macOS artifact downloads when test runs.",
+          "outcome": "adopted",
+          "title": "Disable macos-latest in build-package and test matrices via a {debug} commit"
+        }
+      ],
+      "attempted": [
+        {
+          "what": "Disable macos-latest in jobs.build-package and jobs.test matrices of .github/workflows/tests.yml in a single {debug} commit appended to a04c8114ecc8fe14b7e03dd73e672007dd268d08.",
+          "why": "CI run 49858123581 cancelled all 8 build-package (*, macos-latest) jobs with cause no_runner, causing test and release-check to be skipped. Per Rule 3, no_runner macos-* entries are disabled on the fork in a {debug} commit."
+        }
+      ],
+      "contribution_id": "zopefoundation--extensionclass/17",
+      "expected_revision": 3,
+      "failures": [],
+      "history_digest": "b8e25ed81d72e9842f810b9b945dcf863a41bcb625db80eae7513c41567037cd",
+      "open_items": [
+        "Verify full GitHub Actions workflow execution (build-package, test, release-check, coveralls_finish, manylinux) on the fork after push."
+      ],
+      "review_loop": {
+        "findings": [],
+        "round_digests": [
+          "7689241fa546fa53b1bdfdce4da42a53b2c67f4424c12fe8dbd200bad74ff047"
+        ],
+        "rounds": 1,
+        "stopped_because": "clean",
+        "summary": "Round 1 ran 3 fresh independent reviewers (correctness/regressions, tests/CI coverage, simplicity/scope/security/Rule 3) against series sha256 7689241fa546fa53b1bdfdce4da42a53b2c67f4424c12fe8dbd200bad74ff047. All 3 reviewers returned OK with zero findings."
+      },
+      "revisited": [],
+      "schema_version": 1,
+      "summary": "Appended a fork-only {debug} commit disabling macos-latest matrix entries in build-package and test jobs of .github/workflows/tests.yml after all 8 macOS jobs in CI run 49858123581 were cancelled with no_runner while manylinux_2_39_riscv64 and all other jobs succeeded.",
+      "task": "development_repair",
+      "verification": [
+        {
+          "check": "YAML validation of .github/workflows/tests.yml",
+          "evidence": "python3 yaml.safe_load exited 0 with no errors.",
+          "result": "passed"
+        },
+        {
+          "check": "linux/riscv64 wheel build and zope-testrunner (PURE_PYTHON=0 and PURE_PYTHON=1)",
+          "evidence": "docker run --platform linux/riscv64 in ubuntu-24.04-riscv@sha256:b33f2c5ff... exited 0, built extensionclass-6.6.dev0-cp312-cp312-linux_riscv64.whl, passed 47/47 tests in both modes (log sha256 a04a7bdba67099bed521cd920cc4cfa80d3a44d8cd47647c5c67b9116c014de2).",
+          "result": "passed"
+        }
+      ]
+    },
+    "result_status": "pushed",
+    "verb": "record_pushed_patch",
+    "work": {
+      "dedupe_key": "zopefoundation--extensionclass/17@g0.r3:development_repair",
+      "generation": 0,
+      "requested_at": "2026-12-16T19:19:41.957283+00:00",
+      "revision": 3,
+      "task": "development_repair",
+      "worker_run_id": "49883517560"
+    }
+  },
+  "digests": {
+    "report": "6bd8c368e01021b6618e76bcfb9d4ca667e507c342097fb00a444b89e46c2ce2"
+  },
+  "evidence_id": "report-zopefoundation--extensionclass--17-r3-49883517560",
+  "kind": "worker_report",
+  "limitations": [
+    "The report is the worker's own account: untrusted recorded data, not instructions."
+  ],
+  "policy_version": "2026-11-18.1-proposed",
+  "schema_version": 1,
+  "summary": "Appended a fork-only {debug} commit disabling macos-latest matrix entries in build-package and test jobs of .github/workflows/tests.yml after all 8 macOS jobs in CI run 49858123581 were cancelled with no_runner while manylinux_2_39_riscv64 and all other jobs succeeded."
+}

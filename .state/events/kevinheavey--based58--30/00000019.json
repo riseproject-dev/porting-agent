@@ -1,0 +1,37 @@
+{
+  "at": "2026-12-16T19:43:46.540653+00:00",
+  "cause": {
+    "id": "comment-7783387459",
+    "type": "command"
+  },
+  "contribution_id": "kevinheavey--based58/30",
+  "details": {
+    "actor": {
+      "id": 660779,
+      "login": "luhenry"
+    },
+    "from_state": "development.waiting_human",
+    "restarted": {
+      "count": 3,
+      "counter": "failed_tasks"
+    },
+    "to_state": "development.fix_needed",
+    "verb": "resume_development"
+  },
+  "from": {
+    "activity": "waiting_human",
+    "revision": 4
+  },
+  "kind": "resume_development",
+  "revision_bumped": true,
+  "run": {
+    "attempt": 1,
+    "id": 49887433989
+  },
+  "schema_version": 1,
+  "sequence": 19,
+  "to": {
+    "activity": "fix_needed",
+    "revision": 5
+  }
+}
