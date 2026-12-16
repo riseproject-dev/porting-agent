@@ -1,0 +1,136 @@
+{
+  "collected_at": "2026-12-16T17:23:28.042582+00:00",
+  "contribution_id": "legrandin--pycryptodome/24",
+  "data": {
+    "artifact": {
+      "artifact_id": 17026614630,
+      "run_id": "49841449294"
+    },
+    "changed_files": [
+      ".github/workflows/integration.yml",
+      ".github/workflows/wheels.yml",
+      "Changelog.rst",
+      "README.rst"
+    ],
+    "head_after": "cb812bb66a9605c38fdfec7e4110b333beabf101",
+    "head_before": "a43666b9e58adf0c2d6beb0102dbebd0eaf050c6",
+    "patch": {
+      "base": "a43666b9e58adf0c2d6beb0102dbebd0eaf050c6",
+      "head": "cb812bb66a9605c38fdfec7e4110b333beabf101",
+      "kind": "pushed",
+      "ref": "riscv64-dev",
+      "repository": "riseproject-upstreaming/pycryptodome"
+    },
+    "report": {
+      "approaches": [
+        {
+          "description": "Added ubuntu-24.04-riscv to build_python3_wheels in wheels.yml; added build_linux_riscv (3.15/3.15t, cffi no/yes, with PIP_EXTRA_INDEX_URL and PIP_PREFER_BINARY gated to matrix.cffi == 'yes') and test_c_linux_riscv (without valgrind) to integration.yml; updated README.rst and Changelog.rst; isolated fork PR trigger/guard overrides in a {debug} commit.",
+          "evidence": "linux/riscv64 Docker built pycryptodome-4.8.0-cp39-abi3-linux_riscv64.whl (exit 0, log sha256 43b63bd4), passed 113 SelfTest cases and 31/31 C tests (exit 0, log sha256 8d886eeb); YAML valid; 3/3 round-2 reviewers returned OK.",
+          "lesson": "Gating PIP_EXTRA_INDEX_URL and PIP_PREFER_BINARY with matrix.cffi == 'yes' keeps cffi: no legs untouched while providing RISE riscv64 cffi wheels on cffi: yes legs.",
+          "outcome": "adopted",
+          "title": "Native ubuntu-24.04-riscv wheel and integration CI jobs"
+        },
+        {
+          "description": "Ran python -m Crypto.SelfTest --skip-slow-tests with a -k expression after compiling all C extensions sequentially in Docker linux/riscv64.",
+          "evidence": "Timed out at 600s/900s under QEMU user-mode emulation because sequential extension compilation plus full test-tree collection is slow under QEMU.",
+          "lesson": "Using setup.py build_ext -j$(nproc) and targeting specific Crypto.SelfTest modules via pytest --pyargs completes wheel build and tests cleanly in ~8 minutes under QEMU.",
+          "outcome": "abandoned",
+          "title": "Running full python -m Crypto.SelfTest -k filter under QEMU Docker"
+        }
+      ],
+      "attempted": [
+        {
+          "what": "Reproduced pycryptodome 4.8.0 wheel build, focused Crypto.SelfTest modules, and src/test C unit tests in the pinned linux/riscv64 Ubuntu 24.04 Docker image.",
+          "why": "Confirm all C extensions compile cleanly into a riscv64 abi3 wheel and pass Python and C tests before editing workflows."
+        },
+        {
+          "what": "Added ubuntu-24.04-riscv to .github/workflows/wheels.yml, added build_linux_riscv and test_c_linux_riscv to .github/workflows/integration.yml, updated README.rst and Changelog.rst, and added a separate {debug} commit to trigger wheels.yml on fork PRs.",
+          "why": "Follow upstream's native per-architecture runner topology (ubuntu-24.04-arm), satisfy plan series_requirements (Changelog.rst), and enable fork CI validation."
+        },
+        {
+          "what": "Ran a 2-round independent review loop with 3 fresh reviewers per round and narrowed the RISE pip index env vars in build_linux_riscv to matrix.cffi == 'yes'.",
+          "why": "Verify correctness, CI coverage, scope, and security before delivering the patch series."
+        }
+      ],
+      "contribution_id": "legrandin--pycryptodome/24",
+      "expected_revision": 1,
+      "failures": [],
+      "history_digest": "5ae12cb854c4aa3611e21a752e65638d0aed0990f226129f2270563d242adf8e",
+      "open_items": [
+        "Verify full python -m Crypto.SelfTest, cffi wheel resolution from pypi.riseproject.dev, native ASan in test_c_linux_riscv, and cibuildwheel manylinux_2_39/musllinux_1_2 wheel builds on native ubuntu-24.04-riscv in fork CI."
+      ],
+      "review_loop": {
+        "findings": [
+          {
+            "closed_in_round": 2,
+            "detail": "In build_linux_riscv (.github/workflows/integration.yml), setting PIP_EXTRA_INDEX_URL and PIP_PREFER_BINARY unconditionally on ./.github/actions/install caused the RISE index to apply even on cffi: no legs that do not install cffi.",
+            "resolution": "Gated both env vars with ${{ matrix.cffi == 'yes' && ... || '' }} in commit 9a201c8; all 3 round-2 reviewers verified the fix and confirmed pip ignores empty values.",
+            "round": 1,
+            "severity": "P1",
+            "status": "fixed",
+            "title": "PIP_EXTRA_INDEX_URL and PIP_PREFER_BINARY set unconditionally on cffi: no matrix legs"
+          }
+        ],
+        "round_digests": [
+          "4ce65e690f98d47b48202c3404e1d6ce11a11e3174a383d198b158fd441043b5",
+          "3e739aa3e8b23b077605214580e6ed6504fe81f1c4f66b7de72065e60d4106c4"
+        ],
+        "rounds": 2,
+        "stopped_because": "clean",
+        "summary": "Round 1 (3 reviewers) found 0 P0 and 1 P1 finding (RISE pip index env vars applied to cffi: no legs in build_linux_riscv). After gating both env vars to matrix.cffi == 'yes' in commit 9a201c8, Round 2 (3 fresh reviewers) confirmed the P1 resolved with 0 findings and all 3 returned OK."
+      },
+      "revisited": [],
+      "schema_version": 1,
+      "summary": "Added native ubuntu-24.04-riscv wheel builds, integration tests (Python SelfTest with RISE cffi wheels and C unit tests), and README/Changelog updates, plus a fork-only {debug} commit to run wheels.yml on PRs. Verified wheel build, SelfTest subset, and 31/31 C tests in linux/riscv64 Docker and passed a 2-round review loop.",
+      "task": "development_patch",
+      "verification": [
+        {
+          "check": "linux/riscv64 container environment (uname -m, Python 3.12.3, GCC 13.3.0, CMake 3.28.3)",
+          "evidence": "exit 0, log sha256 b187e6a0520e8fa731c28c5d80bf706f6263a54fb0f37f9b2168104f360870f4",
+          "result": "passed"
+        },
+        {
+          "check": "src/test CMake C unit tests on linux/riscv64 (-DHAVE_SANITIZERS=OFF)",
+          "evidence": "31/31 tests passed in 24.17s, exit 0, log sha256 8d886eebafa78f3dc2f9a93a2569df01ffbaab7cadaa1674547402dcba9c8ed8",
+          "result": "passed"
+        },
+        {
+          "check": "linux/riscv64 wheel build + pytest Crypto.SelfTest subset (SHA256, ChaCha20, Ascon, MLKEM)",
+          "evidence": "pycryptodome-4.8.0-cp39-abi3-linux_riscv64.whl built; 113 passed, 13 skipped in 31.18s, exit 0, log sha256 43b63bd4cc7d3f9e9d8c2c835e383e6963ff4a2bc8d169bd6983f03a034e58a6",
+          "result": "passed"
+        },
+        {
+          "check": "YAML syntax validation for wheels.yml and integration.yml",
+          "evidence": "python3 yaml.safe_load exited 0 for both workflow files",
+          "result": "passed"
+        },
+        {
+          "check": "Full Crypto.SelfTest and native ASan C tests on ubuntu-24.04-riscv",
+          "evidence": "Deferred to native ubuntu-24.04-riscv fork CI (QEMU user-mode emulation times out on full suite and crashes with ASan)",
+          "result": "not_run"
+        }
+      ]
+    },
+    "result_status": "pushed",
+    "verb": "record_pushed_patch",
+    "work": {
+      "dedupe_key": "legrandin--pycryptodome/24@g0.r1:development_patch",
+      "generation": 0,
+      "requested_at": "2026-12-16T16:04:26.603793+00:00",
+      "revision": 1,
+      "task": "development_patch",
+      "worker_run_id": "49841449294"
+    }
+  },
+  "digests": {
+    "report": "719ac9695604a62669264f3948edda4bb728f33f2622c45645cb4646fc4705f7"
+  },
+  "evidence_id": "report-legrandin--pycryptodome--24-r1-49841449294",
+  "kind": "worker_report",
+  "limitations": [
+    "The report is the worker's own account: untrusted recorded data, not instructions."
+  ],
+  "policy_version": "2026-11-18.1-proposed",
+  "schema_version": 1,
+  "summary": "Added native ubuntu-24.04-riscv wheel builds, integration tests (Python SelfTest with RISE cffi wheels and C unit tests), and README/Changelog updates, plus a fork-only {debug} commit to run wheels.yml on PRs. Verified wheel build, SelfTest subset, and 31/31 C tests in linux/riscv64 Docker and passed a 2-round review loop."
+}
