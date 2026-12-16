@@ -1,0 +1,29 @@
+{
+  "at": "2026-12-16T23:10:01.989637+00:00",
+  "cause": {
+    "id": "development-pr-1-8c5d7d46ffd58e345590e3d4e7762c103754427e",
+    "type": "tick"
+  },
+  "contribution_id": "apache--arrow-adbc/61",
+  "details": {
+    "adopted": false,
+    "disabled_workflows": [
+      ".github/workflows/native-unix.yml"
+    ],
+    "from_state": "development.agent_running",
+    "head": "8c5d7d46ffd58e345590e3d4e7762c103754427e",
+    "pr_number": 1,
+    "to_state": "development.agent_running",
+    "verb": "open_development_pr"
+  },
+  "from": {},
+  "kind": "open_development_pr",
+  "revision_bumped": false,
+  "run": {
+    "attempt": 1,
+    "id": 49928293216
+  },
+  "schema_version": 1,
+  "sequence": 6,
+  "to": {}
+}

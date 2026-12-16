@@ -1,0 +1,35 @@
+{
+  "at": "2026-12-16T23:10:01.989637+00:00",
+  "cause": {
+    "id": "49917471466",
+    "type": "result"
+  },
+  "contribution_id": "124c41p--betterproto-rust-codec/88",
+  "details": {
+    "branch_head": "d01532ece5559c194e09e900d2524021d584fe58",
+    "charged": [
+      "failed_tasks"
+    ],
+    "from_state": "development.agent_running",
+    "head": "d01532ece5559c194e09e900d2524021d584fe58",
+    "previous_head": "a4ad4da4da637e3bd86e15d17361126c3e1e6072",
+    "report_evidence_id": "report-124c41p--betterproto-rust-codec--88-r2-49917471466",
+    "result_status": "pushed",
+    "to_state": "development.waiting_ci",
+    "verb": "record_pushed_patch"
+  },
+  "from": {
+    "activity": "agent_running"
+  },
+  "kind": "record_pushed_patch",
+  "revision_bumped": false,
+  "run": {
+    "attempt": 1,
+    "id": 49928293216
+  },
+  "schema_version": 1,
+  "sequence": 8,
+  "to": {
+    "activity": "waiting_ci"
+  }
+}

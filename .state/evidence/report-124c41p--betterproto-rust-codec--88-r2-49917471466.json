@@ -1,0 +1,110 @@
+{
+  "collected_at": "2026-12-16T23:10:01.989637+00:00",
+  "contribution_id": "124c41p--betterproto-rust-codec/88",
+  "data": {
+    "artifact": {
+      "artifact_id": 17059795142,
+      "run_id": "49917471466"
+    },
+    "changed_files": [
+      ".github/workflows/CI.yml"
+    ],
+    "head_after": "d01532ece5559c194e09e900d2524021d584fe58",
+    "head_before": "a4ad4da4da637e3bd86e15d17361126c3e1e6072",
+    "patch": {
+      "base": "a4ad4da4da637e3bd86e15d17361126c3e1e6072",
+      "head": "d01532ece5559c194e09e900d2524021d584fe58",
+      "kind": "pushed",
+      "ref": "riscv64-dev",
+      "repository": "riseproject-upstreaming/betterproto-rust-codec"
+    },
+    "report": {
+      "approaches": [
+        {
+          "description": "Appended riscv64 to jobs.linux.strategy.matrix.target in .github/workflows/CI.yml while keeping runs-on: ubuntu-latest and PyO3/maturin-action@v1 (manylinux: auto -> ghcr.io/rust-cross/manylinux_2_31-cross:riscv64). Upgraded actions/upload-artifact@v3 to @v4 with unique names (wheels-linux-${{ matrix.target }}, wheels-windows-${{ matrix.target }}, wheels-macos-${{ matrix.target }}, wheels-sdist) and actions/download-artifact@v3 to @v4 with pattern: wheels-* and merge-multiple: true in release.",
+          "evidence": "Commit d01532ece5559c194e09e900d2524021d584fe58; YAML valid; riscv64 release wheel build + betterproto round-trip test passed (exit 0, log sha256 a048413de7d36506de7bca231a1a8d3a94f3f4e89798214df4b0b522e267a90f); 3/3 reviewers returned OK.",
+          "lesson": "Upgrading pip in the ubuntu-24.04-riscv container (--ignore-installed pip) enables pip to resolve maturin and multidict manylinux_2_31_riscv64 wheels directly from PyPI instead of compiling maturin from sdist under QEMU.",
+          "outcome": "adopted",
+          "title": "Add riscv64 to shared ubuntu-latest maturin-action matrix and upgrade artifact actions to v4"
+        }
+      ],
+      "attempted": [
+        {
+          "what": "Verified repository history, PyO3/maturin-action riscv64 container mapping, and actions/download-artifact@v4 schema",
+          "why": "Confirm riscv64 cross-compilation support on ubuntu-latest and safe v4 artifact upload/download semantics before editing .github/workflows/CI.yml"
+        },
+        {
+          "what": "Built and round-trip tested betterproto-rust-codec release wheel in the linux/riscv64 reproduction container",
+          "why": "Mandatory riscv64 reproduction confirming the Rust/PyO3 extension compiles cleanly and passes betterproto serialization/deserialization on riscv64 without source changes"
+        },
+        {
+          "what": "Patched .github/workflows/CI.yml to add riscv64 to jobs.linux.strategy.matrix.target and upgrade artifact actions to v4, then ran 3-reviewer review loop",
+          "why": "Deliver minimal patch within allowed_paths matching upstream runner topology and plan requirements"
+        }
+      ],
+      "contribution_id": "124c41p--betterproto-rust-codec/88",
+      "expected_revision": 2,
+      "failures": [
+        {
+          "evidence": "Timeout after 600s while compiling maturin from sdist; resolved by upgrading pip with --ignore-installed pip (pip 26.3.1), which fetched maturin-1.16.0-py3-none-manylinux_2_31_riscv64.musllinux_1_1_riscv64.whl.",
+          "what": "Initial riscv64 container build timed out at 600s when Ubuntu 24.04's stock pip 24.0 downloaded maturin-1.16.0.tar.gz instead of the manylinux_2_31_riscv64 wheel"
+        }
+      ],
+      "history_digest": "98d85d4291a747ec534ff7dd1617f1041139331a12e8d74def656edcf9c71482",
+      "open_items": [
+        "Fork GitHub Actions CI run on pull_request to confirm linux (riscv64) cross-compilation with sccache and --find-interpreter in ghcr.io/rust-cross/manylinux_2_31-cross:riscv64 alongside sibling targets."
+      ],
+      "review_loop": {
+        "findings": [],
+        "round_digests": [
+          "47a6a84433e6c395f8549e57775d5beb1fddc59c7bc0c50219a7a0a51386b8b3"
+        ],
+        "rounds": 1,
+        "stopped_because": "clean",
+        "summary": "Round 1 reviewed series 47a6a84433e6c395f8549e57775d5beb1fddc59c7bc0c50219a7a0a51386b8b3 with 3 fresh read-only reviewers covering correctness/regressions, tests/validation/security, and simplicity/scope/conventions. All 3 returned verdict OK with zero findings."
+      },
+      "revisited": [],
+      "schema_version": 1,
+      "summary": "Added riscv64 to the ubuntu-latest Linux wheel matrix in .github/workflows/CI.yml and upgraded deprecated actions/upload-artifact and actions/download-artifact from v3 to v4 with per-target artifact names. Verified release wheel build and betterproto round-trip smoke test on linux/riscv64; passed 1-round 3-reviewer review loop cleanly.",
+      "task": "development_patch",
+      "verification": [
+        {
+          "check": "YAML validation of .github/workflows/CI.yml",
+          "evidence": "python3 yaml.safe_load parsed .github/workflows/CI.yml cleanly; jobs.linux.strategy.matrix.target includes riscv64",
+          "result": "passed"
+        },
+        {
+          "check": "Direct riscv64 wheel build and betterproto round-trip smoke test in reproduction image",
+          "evidence": "docker run --platform linux/riscv64 exit 0; built betterproto_rust_codec-0.1.1-cp37-abi3-manylinux_2_34_riscv64.whl (420959 bytes) and passed serialize/deserialize round-trip; log sha256 a048413de7d36506de7bca231a1a8d3a94f3f4e89798214df4b0b522e267a90f",
+          "result": "passed"
+        },
+        {
+          "check": "3-reviewer independent review loop (round 1)",
+          "evidence": "All 3 fresh reviewer subagents (correctness/regressions, tests/validation/security, simplicity/scope/conventions) returned verdict OK with 0 findings on series sha256 47a6a84433e6c395f8549e57775d5beb1fddc59c7bc0c50219a7a0a51386b8b3",
+          "result": "passed"
+        }
+      ]
+    },
+    "result_status": "pushed",
+    "verb": "record_pushed_patch",
+    "work": {
+      "dedupe_key": "124c41p--betterproto-rust-codec/88@g0.r2:development_patch",
+      "generation": 0,
+      "requested_at": "2026-12-16T22:06:17.231555+00:00",
+      "revision": 2,
+      "task": "development_patch",
+      "worker_run_id": "49917471466"
+    }
+  },
+  "digests": {
+    "report": "3f3b72d6a42089ce9ccb0b1cc45a6649ddc1ee3c0154d5c715e0317e1ee9755d"
+  },
+  "evidence_id": "report-124c41p--betterproto-rust-codec--88-r2-49917471466",
+  "kind": "worker_report",
+  "limitations": [
+    "The report is the worker's own account: untrusted recorded data, not instructions."
+  ],
+  "policy_version": "2026-11-18.1-proposed",
+  "schema_version": 1,
+  "summary": "Added riscv64 to the ubuntu-latest Linux wheel matrix in .github/workflows/CI.yml and upgraded deprecated actions/upload-artifact and actions/download-artifact from v3 to v4 with per-target artifact names. Verified release wheel build and betterproto round-trip smoke test on linux/riscv64; passed 1-round 3-reviewer review loop cleanly."
+}

@@ -1,0 +1,32 @@
+{
+  "at": "2026-12-16T23:10:01.989637+00:00",
+  "cause": {
+    "id": "provision-r0-1",
+    "type": "tick"
+  },
+  "contribution_id": "fonttools--pyclipper/47",
+  "details": {
+    "fork": "riseproject-upstreaming/pyclipper",
+    "from_state": "queued.provisioning",
+    "head": "f998920369565dca56d346bb30c5741e273f0b9b",
+    "reused": false,
+    "to_state": "planning.idle",
+    "verb": "provision_fork"
+  },
+  "from": {
+    "activity": "provisioning",
+    "phase": "queued"
+  },
+  "kind": "provision_fork",
+  "revision_bumped": false,
+  "run": {
+    "attempt": 1,
+    "id": 49928293216
+  },
+  "schema_version": 1,
+  "sequence": 2,
+  "to": {
+    "activity": "idle",
+    "phase": "planning"
+  }
+}
