@@ -1,0 +1,143 @@
+{
+  "ci": {
+    "artifacts": [],
+    "base_sha": "2f1bda0278c64bfed9dd358084b14dbb01f716b4",
+    "event": "pull_request",
+    "expected_wheels": [],
+    "head_sha": "d8c86cd12946f91be21a97877d000f84a763e5ce",
+    "jobs": [
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 152935170875,
+        "name": "coverage / coverage (pypy3.12, ubuntu-22.04)",
+        "runner_labels": [
+          "ubuntu-22.04"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 152935171372,
+        "name": "coverage / coverage (3.x, ubuntu-22.04)",
+        "runner_labels": [
+          "ubuntu-22.04"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 152936911619,
+        "name": "coverage / merge-coverage",
+        "runner_labels": [
+          "ubuntu-24.04"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 152937235315,
+        "name": "wheels / Build wheel on ubuntu-24.04-riscv",
+        "runner_labels": [
+          "ubuntu-24.04-riscv"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 152937235355,
+        "name": "wheels / Build wheel on macos-15-intel",
+        "runner_labels": [
+          "macos-15-intel"
+        ],
+        "status": "completed"
+      },
+      {
+        "cancel_cause": "no_runner",
+        "conclusion": "cancelled",
+        "executed": false,
+        "interrupted": true,
+        "job_id": 152937235356,
+        "name": "wheels / Build wheel on macos-15",
+        "runner_labels": [
+          "macos-15"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 152937235382,
+        "name": "wheels / Build wheel on ubuntu-24.04-arm",
+        "runner_labels": [
+          "ubuntu-24.04-arm"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 152937235386,
+        "name": "wheels / Build wheel on ubuntu-24.04",
+        "runner_labels": [
+          "ubuntu-24.04"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 152937235487,
+        "name": "wheels / Build wheel on windows-11-arm",
+        "runner_labels": [
+          "windows-11-arm"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 152937235488,
+        "name": "wheels / Build wheel on windows-2022",
+        "runner_labels": [
+          "windows-2022"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "skipped",
+        "executed": false,
+        "job_id": 153026222213,
+        "name": "wheels / merge",
+        "runner_labels": [
+          "ubuntu-24.04"
+        ],
+        "status": "completed"
+      }
+    ],
+    "repository": "riseproject-upstreaming/gmpy2",
+    "repository_id": 1498177417,
+    "run_attempt": 1,
+    "run_id": 49654269542,
+    "test_merge_sha": null,
+    "workflow_id": 455471139,
+    "workflow_path": ".github/workflows/ci.yml",
+    "workflow_sha": null
+  },
+  "collected_at": "2026-12-16T00:18:59.024380+00:00",
+  "contribution_id": "gmpy2--gmpy2/15",
+  "debug_present": false,
+  "evidence_id": "ci-1498177417-49654269542-1",
+  "kind": "ci",
+  "limitations": [
+    "see problems",
+    "job 'wheels / Build wheel on macos-15' did not execute (cancelled)"
+  ],
+  "policy_version": "2026-11-18.1-proposed",
+  "schema_version": 1,
+  "summary": ".github/workflows/ci.yml run 49654269542 attempt 1: not_executed"
+}

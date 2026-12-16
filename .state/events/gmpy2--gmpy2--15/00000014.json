@@ -1,0 +1,33 @@
+{
+  "at": "2026-12-16T00:18:59.024380+00:00",
+  "cause": {
+    "id": "gmpy2--gmpy2/15@g0.r3:development_repair",
+    "type": "tick"
+  },
+  "contribution_id": "gmpy2--gmpy2/15",
+  "details": {
+    "charged": [
+      "task_total"
+    ],
+    "cluster": "wheels / Build wheel on macos-15",
+    "from_state": "development.fix_needed",
+    "task": "development_repair",
+    "to_state": "development.agent_running",
+    "verb": "request_repair",
+    "work": "gmpy2--gmpy2/15@g0.r3:development_repair"
+  },
+  "from": {
+    "activity": "fix_needed"
+  },
+  "kind": "request_repair",
+  "revision_bumped": false,
+  "run": {
+    "attempt": 1,
+    "id": 49682054741
+  },
+  "schema_version": 1,
+  "sequence": 14,
+  "to": {
+    "activity": "agent_running"
+  }
+}

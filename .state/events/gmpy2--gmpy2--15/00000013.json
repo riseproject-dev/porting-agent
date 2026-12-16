@@ -1,0 +1,35 @@
+{
+  "at": "2026-12-16T00:18:59.024380+00:00",
+  "cause": {
+    "id": "ci-1498177417-49654269542-1",
+    "type": "observation"
+  },
+  "contribution_id": "gmpy2--gmpy2/15",
+  "details": {
+    "cancelled_jobs": [
+      {
+        "cause": "no_runner",
+        "name": "wheels / Build wheel on macos-15"
+      }
+    ],
+    "evidence_id": "ci-1498177417-49654269542-1",
+    "from_state": "development.waiting_ci",
+    "head": "d8c86cd12946f91be21a97877d000f84a763e5ce",
+    "to_state": "development.fix_needed",
+    "verb": "record_ci_cancelled"
+  },
+  "from": {
+    "activity": "waiting_ci"
+  },
+  "kind": "record_ci_cancelled",
+  "revision_bumped": false,
+  "run": {
+    "attempt": 1,
+    "id": 49682054741
+  },
+  "schema_version": 1,
+  "sequence": 13,
+  "to": {
+    "activity": "fix_needed"
+  }
+}

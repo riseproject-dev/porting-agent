@@ -1,0 +1,143 @@
+{
+  "collected_at": "2026-12-16T00:18:59.024380+00:00",
+  "contribution_id": "openai--tiktoken/14",
+  "data": {
+    "artifact": {
+      "artifact_id": 16946636706,
+      "run_id": "49678164323"
+    },
+    "changed_files": [
+      ".github/workflows/build_wheels.yml"
+    ],
+    "head_after": "85f786c77157a83917f923684d598f19de79350d",
+    "head_before": "e858fbd5af34a1f6edca1731c65e3921ea488f47",
+    "patch": {
+      "base": "e858fbd5af34a1f6edca1731c65e3921ea488f47",
+      "head": "85f786c77157a83917f923684d598f19de79350d",
+      "kind": "pushed",
+      "ref": "riscv64-dev",
+      "repository": "riseproject-upstreaming/tiktoken"
+    },
+    "report": {
+      "approaches": [
+        {
+          "description": "Disabled macos-latest in build_wheels (d038f8a0) and changed build_sdist python-version from 3.9 to 3.13 (ff5d37ba) in two separate {debug} commits, relying on CI rerun for py310 and py311.",
+          "evidence": "Round 1 reviewer 1 raised P1: py311 on ubuntu-24.04-riscv (job 152911649216) ran 21:08:33Z-22:08:30Z (exact 60m timeout) building two Rust release wheels, so leaving timeout-minutes: 60 risked repeating the cancellation.",
+          "lesson": "When a native riscv64 job hits timeout-minutes: 60 sequentially building manylinux and musllinux Rust release wheels, raise its timeout explicitly rather than relying on a rerun alone.",
+          "outcome": "abandoned",
+          "title": "Two {debug} commits only (macos-latest + build_sdist), leaving build_wheels_riscv64 timeout at 60m"
+        },
+        {
+          "description": "Kept {debug} commits d038f8a0 and ff5d37ba and appended non-{debug} commit 85f786c7 raising build_wheels_riscv64 timeout-minutes from 60 to 120 while keeping other jobs at 60 and all 13 action SHAs pinned.",
+          "evidence": "YAML + SHA-pinning + git diff --check exit 0; cargo test --no-default-features exit 0 (d1a0dbdd); check-manifest + build --sdist exit 0 (af9ddf76); Round 2 review 3/3 OK / OK with notes (3a0ccbba).",
+          "lesson": "Separating fork-only {debug} workarounds from the 1-line upstream timeout adjustment keeps submission_rewrite cherry-picks conflict-free while addressing every deterministic and timeout failure.",
+          "outcome": "adopted",
+          "title": "Two {debug} commits (macos-latest + build_sdist) plus non-{debug} timeout-minutes: 120 on build_wheels_riscv64"
+        }
+      ],
+      "attempted": [
+        {
+          "what": "Diagnose all failed and cancelled jobs in fork CI run 49647716625 (5 macos-latest no_runner cancels, sdist Python 3.9 failure on Ubuntu 26.04, py310 Docker daemon failure on ubuntu-24.04-riscv, py311 60m timeout on ubuntu-24.04-riscv).",
+          "why": "Required by development_repair task to unblock fork CI and verify all 9 build_wheels_riscv64 matrix rows plus join_artifacts."
+        },
+        {
+          "what": "Append separate {debug} commits for macos-latest and build_sdist plus a non-{debug} timeout increase for build_wheels_riscv64 in .github/workflows/build_wheels.yml.",
+          "why": "Follow Rule 3 for no_runner macos-latest jobs, unblock pre-existing upstream build_sdist failure on fork without polluting the upstream diff, and prevent 60-minute timeouts on ubuntu-24.04-riscv."
+        }
+      ],
+      "contribution_id": "openai--tiktoken/14",
+      "expected_revision": 2,
+      "failures": [
+        {
+          "evidence": "Cannot connect to the Docker daemon at unix:///var/run/docker.sock (exit code 7) on rise-riscv-runner-khsr78ob8; 7 other riscv64 jobs ran Docker cleanly.",
+          "what": "Fork CI run 49647716625 job 'py310 on ubuntu-24.04-riscv (riscv64)' (152911649163) failed with Docker daemon unavailable"
+        },
+        {
+          "evidence": "Pre-existing upstream main 79dc2c05 failure (upstream run 42464477421 also failed at Install Python); worked around on fork in {debug} commit ff5d37ba.",
+          "what": "Fork CI run 49647716625 job 'sdist' (152911648553) failed at actions/setup-python for Python 3.9 on Ubuntu 26.04"
+        }
+      ],
+      "history_digest": "4fa626b2a41b19dcd769ddbbeca6999fc01ad4c6c5dcc8130787fdcc0e658b15",
+      "open_items": [
+        "Confirm py310 and py311 on ubuntu-24.04-riscv, build_sdist with Python 3.13, and join_artifacts all pass on the next fork CI run.",
+        "Note for upstream submission: build_sdist on upstream main (79dc2c05) fails on ubuntu-latest (Ubuntu 26.04) with Python 3.9; {debug} commit ff5d37ba will be stripped on submission_rewrite."
+      ],
+      "review_loop": {
+        "findings": [
+          {
+            "closed_in_round": 2,
+            "detail": "In run 49647716625, py311 on ubuntu-24.04-riscv (job 152911649216) was cancelled after 60 minutes (21:08:33Z-22:08:30Z) while building manylinux and musllinux Rust release wheels.",
+            "resolution": "Worker fix pass appended non-{debug} commit 85f786c7 raising build_wheels_riscv64 timeout-minutes from 60 to 120; Round 2 reviewers confirmed resolved.",
+            "round": 1,
+            "severity": "P1",
+            "status": "fixed",
+            "title": "build_wheels_riscv64 left timeout-minutes at 60 after py311 timed out"
+          },
+          {
+            "closed_in_round": null,
+            "detail": "Job 152911649163 failed in 0.09s at docker version because unix:///var/run/docker.sock was unavailable on rise-riscv-runner-khsr78ob8; 7 other riscv64 jobs succeeded.",
+            "resolution": "No workflow hack warranted for a transient runner daemon failure; next fork CI push will re-verify py310 on a fresh runner.",
+            "round": 1,
+            "severity": "P2",
+            "status": "deferred",
+            "title": "py310 Docker daemon failure on ubuntu-24.04-riscv awaits CI rerun"
+          }
+        ],
+        "round_digests": [
+          "e2676b9e36ef68be6901a01ce8ff327dbf14b9caded66520f58f76a6ad3ea50e",
+          "3a0ccbba2a3341682426591e1c04008f1e0075f89e3f4b9634e1d20b17a875f7"
+        ],
+        "rounds": 2,
+        "stopped_because": "optional_only",
+        "summary": "2 review rounds (3 fresh reviewers per round). Round 1 raised 1 P1 (build_wheels_riscv64 timeout-minutes: 60 after py311 hit 60m) and 1 P2 note (py310 transient Docker daemon error). A worker pass appended commit 85f786c7 raising build_wheels_riscv64 timeout-minutes to 120; Round 2 returned 3/3 OK / OK with notes with 0 P0 and 0 P1 findings."
+      },
+      "revisited": [],
+      "schema_version": 1,
+      "summary": "Repaired fork CI run 49647716625 on e858fbd5 by appending two fork-only {debug} commits (disabling macos-latest after no_runner cancellations and switching build_sdist from Python 3.9 to 3.13 for Ubuntu 26.04) plus one upstream commit raising build_wheels_riscv64 timeout-minutes from 60 to 120 after py311 hit the 60-minute limit. Verified Rust unit tests and sdist build on linux/riscv64 and passed 2 review rounds.",
+      "task": "development_repair",
+      "verification": [
+        {
+          "check": "Rust unit tests (cargo test --no-default-features) in pinned linux/riscv64 container",
+          "evidence": "exit 0, 2 passed, 0 failed, log sha256 d1a0dbdd692b2c762308668b63dee37ca0377a694b45c85cd114faed61f2f8f7",
+          "result": "passed"
+        },
+        {
+          "check": "check-manifest -v and python -m build --sdist in pinned linux/riscv64 container (Python 3.12.3)",
+          "evidence": "exit 0, built tiktoken-0.14.0.tar.gz, log sha256 af9ddf76ceee7ff5b2f46c395e9acfeb5f67505e52cc3753a7f86f297b608aeb",
+          "result": "passed"
+        },
+        {
+          "check": "Workflow YAML parse, timeout assertions, 40-char SHA pinning (13/13 uses:), and git diff --check",
+          "evidence": "exit 0; build_wheels_riscv64 timeout=120, other jobs timeout=60, all 13 external actions pinned to 40-char SHAs",
+          "result": "passed"
+        },
+        {
+          "check": "Fork CI rerun for py310 and py311 on ubuntu-24.04-riscv and join_artifacts merge",
+          "evidence": "Runs automatically after push of 85f786c77157a83917f923684d598f19de79350d to riscv64-dev",
+          "result": "not_run"
+        }
+      ]
+    },
+    "result_status": "pushed",
+    "verb": "record_pushed_patch",
+    "work": {
+      "dedupe_key": "openai--tiktoken/14@g0.r2:development_repair",
+      "generation": 0,
+      "requested_at": "2026-12-15T23:52:14.209574+00:00",
+      "revision": 2,
+      "task": "development_repair",
+      "worker_run_id": "49678164323"
+    }
+  },
+  "digests": {
+    "report": "b4cb9f091e935b094a8a118333512e6b6cb50083d8802de3e7ad1146dde6acea"
+  },
+  "evidence_id": "report-openai--tiktoken--14-r2-49678164323",
+  "kind": "worker_report",
+  "limitations": [
+    "The report is the worker's own account: untrusted recorded data, not instructions."
+  ],
+  "policy_version": "2026-11-18.1-proposed",
+  "schema_version": 1,
+  "summary": "Repaired fork CI run 49647716625 on e858fbd5 by appending two fork-only {debug} commits (disabling macos-latest after no_runner cancellations and switching build_sdist from Python 3.9 to 3.13 for Ubuntu 26.04) plus one upstream commit raising build_wheels_riscv64 timeout-minutes from 60 to 120 after py311 hit the 60-minute limit. Verified Rust unit tests and sdist build on linux/riscv64 and passed 2 review rounds."
+}

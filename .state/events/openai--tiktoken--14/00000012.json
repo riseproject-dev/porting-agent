@@ -1,0 +1,28 @@
+{
+  "at": "2026-12-16T00:18:59.024380+00:00",
+  "cause": {
+    "id": "branch:85f786c77157",
+    "type": "observation"
+  },
+  "contribution_id": "openai--tiktoken/14",
+  "details": {
+    "from_state": "development.waiting_ci",
+    "head": "85f786c77157a83917f923684d598f19de79350d",
+    "to_state": "development.waiting_ci",
+    "verb": "record_head_change"
+  },
+  "from": {
+    "revision": 2
+  },
+  "kind": "record_head_change",
+  "revision_bumped": true,
+  "run": {
+    "attempt": 1,
+    "id": 49682054741
+  },
+  "schema_version": 1,
+  "sequence": 12,
+  "to": {
+    "revision": 3
+  }
+}
