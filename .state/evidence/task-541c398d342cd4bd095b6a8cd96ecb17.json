@@ -1,0 +1,148 @@
+{
+  "collected_at": "2026-12-16T18:02:48.829865+00:00",
+  "contribution_id": "datamade--affinegap/26",
+  "data": {
+    "admission_class": "configuration_integration",
+    "allowed_operations": [
+      "append",
+      "rewrite"
+    ],
+    "allowed_paths": [
+      ".github/workflows/pythonpackage.yml"
+    ],
+    "base_ref": "master",
+    "base_sha": "085289053102fae7585a47ae12f752784b5a0bc6",
+    "context": {
+      "commit_rules": {
+        "body_line_max_length": null,
+        "body_required": false,
+        "max_commits": null,
+        "signed_off_by_required": false,
+        "title_capitalization": "any",
+        "title_max_length": null,
+        "title_prefix_required": false,
+        "title_prefixes": [],
+        "title_trailing_period": "forbidden"
+      },
+      "history": {
+        "evidence_id": "history-541c398d342cd4bd095b6a8cd96ecb17",
+        "path": ".state/evidence/history-541c398d342cd4bd095b6a8cd96ecb17.json",
+        "sha256": "6a0234f32ea7bb021a2a2347173713f10fdff27c7aa3ecb219dc2988e1650723"
+      },
+      "reason_evidence": [
+        {
+          "evidence_id": "ci-1499484545-49856760039-1",
+          "kind": "ci",
+          "limitations": [
+            "see problems",
+            "job 'test (macos-latest, 3.10)' did not execute (cancelled)",
+            "job 'test (macos-latest, 3.11)' did not execute (cancelled)",
+            "job 'test (macos-latest, 3.13)' did not execute (cancelled)"
+          ],
+          "summary": ".github/workflows/pythonpackage.yml run 49856760039 attempt 1: not_executed"
+        },
+        {
+          "data": {
+            "dependency_graph": {
+              "assessment": "`affinegap` is absent from the project-graph database (0 matching triples across `packageName`, `identityName`, `repository`, and `upstreamRepository`), while checkout and PyPI inspection confirm 0 runtime dependencies and 3 pure-Python build dependencies.\n\nOmissions and direct checkout comparison:\n- `project_graph_query` returned 0 bindings for `affinegap` and `dedupe` (only unrelated packages such as `affine` and `dynamic-dedupe` matched a broader substring query), though build dependency `Cython` is present in the graph (`https://packagegraph.github.io/d/pkg/pypi/index/any/cython/3.3.2`).\n- Checkout `setup.py` declares no `install_requires` (0 runtime dependencies), consistent with PyPI metadata `requires_dist: null`.\n- Checkout `pyproject.toml` declares build dependencies `setuptools`, `wheel`, and `cython`; `requirements.txt` declares test dependencies `pytest` and `pytest-cov` (which pulls in `coverage`).\n- All build and test dependencies install as `py3-none-any` or `manylinux_2_31_riscv64.manylinux_2_39_riscv64` wheels directly from public PyPI, as verified in Docker on `linux/riscv64`."
+            },
+            "proposal": {
+              "admission_class": "configuration_integration",
+              "allowed_paths": [
+                ".github/workflows/pythonpackage.yml"
+              ],
+              "decision": "develop",
+              "path_coverage": [
+                {
+                  "area": "build",
+                  "assessment": "`.github/workflows/pythonpackage.yml` defines the `wheels` job using `docker/setup-qemu-action@v1` and `pypa/cibuildwheel@v2.3.1` with `CIBW_ARCHS_LINUX: auto aarch64`; it must upgrade to `docker/setup-qemu-action@v3` and `pypa/cibuildwheel@v3` (plus `actions/checkout@v4` and `actions/setup-python@v5`) and add `riscv64` to `CIBW_ARCHS_LINUX`. `setup.py` and `pyproject.toml` already build cleanly on `riscv64` with no changes.",
+                  "paths": [
+                    ".github/workflows/pythonpackage.yml"
+                  ]
+                },
+                {
+                  "area": "test",
+                  "assessment": "`.github/workflows/pythonpackage.yml` runs the `test` job (which `wheels` depends on via `needs: test`) using deprecated `actions/checkout@v1`, `actions/setup-python@v1`, and Python `3.7`, and does not configure `CIBW_TEST_COMMAND` in `wheels`. Updating `test` to current actions/Python versions and adding `CIBW_TEST_REQUIRES: pytest` and `CIBW_TEST_COMMAND: pytest {project}/tests` in `wheels` validates built `riscv64` wheels. `tests/test_affinegap.py` passes unmodified on `riscv64`.",
+                  "paths": [
+                    ".github/workflows/pythonpackage.yml"
+                  ]
+                },
+                {
+                  "area": "release",
+                  "assessment": "`.github/workflows/pythonpackage.yml` is the sole release workflow; its `Publish wheels to PyPI` step already uploads `wheelhouse/*.whl` with `twine upload --skip-existing`, so adding `riscv64` to `CIBW_ARCHS_LINUX` automatically publishes `riscv64` wheels on tag pushes while keeping `twine upload` tag-gated.",
+                  "paths": [
+                    ".github/workflows/pythonpackage.yml"
+                  ]
+                },
+                {
+                  "area": "packaging",
+                  "assessment": "`pyproject.toml`, `setup.py`, and `MANIFEST.in` contain no architecture restrictions or platform-specific build logic and built a valid `affinegap-1.12-cp312-cp312-linux_riscv64.whl` unmodified in Docker.",
+                  "paths": []
+                },
+                {
+                  "area": "documentation",
+                  "assessment": "`README.md` is the only documentation file in the repository and contains no platform or architecture support table that would need updating.",
+                  "paths": []
+                },
+                {
+                  "area": "native_sources",
+                  "assessment": "`affinegap/affinegap.pyx` is 132 lines of portable Cython using only `libc.limits` and `libc.stdlib` (`malloc`/`free`) with no assembly, SIMD intrinsics, or architecture-specific conditionals; it compiled and passed all tests unmodified on `linux/riscv64`.",
+                  "paths": []
+                }
+              ]
+            }
+          },
+          "evidence_id": "plan-datamade--affinegap--26-r1",
+          "kind": "plan",
+          "limitations": [],
+          "reference": {
+            "path": ".state/evidence/plan-datamade--affinegap--26-r1.json",
+            "sha256": "257717415ecfb820799b210ffcc3c35ae7e10f13f6578c1615996c67d3212444"
+          },
+          "summary": "Planned riscv64 wheel support for dedupeio/affinegap (formerly datamade/affinegap) as develop/configuration_integration scoped to .github/workflows/pythonpackage.yml. PyPI 1.12 ships no riscv64 wheels, all build and test dependencies are available as wheels on public PyPI, and affinegap 1.12 builds and passes pytest cleanly on linux/riscv64 in Docker. Upgrading cibuildwheel to v3+ and adding riscv64 to CIBW_ARCHS_LINUX follows the existing aarch64 QEMU precedent (#9, #10)."
+        }
+      ],
+      "requested_at": "2026-12-16T18:02:48.829865+00:00",
+      "tracking_issue": {
+        "description": "### Upstream repository\n\nhttps://github.com/datamade/affinegap\n\n### Packages\n\naffinegap\n\n### Upstream target branch\n\n_No response_\n\n### Additional notes\n\nLevel-0 riscv64 upstreaming candidate from the python-wheels dependency graph (snapshot 2026-11-30, riseproject-dev/python-wheels@1fabedb). All of its runtime, build and test dependencies are on pypi.org as pure-Python or riscv64 wheels (or as sdists RISE doesn't host). Upstream can build and test riscv64 wheels without pypi.riseproject.dev.\n\n- downstream recipe: https://github.com/riseproject-dev/python-wheels/blob/main/.github/workflows/build-affinegap.yml (cibuildwheel)\n- version analysed: 1.12 (no riscv64 wheel on pypi.org)\n- build requirements: `cython`, `setuptools`, `wheel`\n- runtime dependencies: none\n- test requirements used downstream: none\n- unblocks 1 other python-wheels ports that need it from pypi.riseproject.dev\n\n---\n_Generated by [Claude Code](https://claude.ai/code)_",
+        "description_digest": "6ac89cbbb721aec90727145f6e04d9a10a0699e86aa1959025ee73aa1dc1f8db",
+        "id": 6703336786,
+        "number": 26,
+        "url": "https://github.com/riseproject-dev/porting-agent/issues/26"
+      }
+    },
+    "contribution_id": "datamade--affinegap/26",
+    "dedupe_key": "datamade--affinegap/26@g0.r3:development_repair",
+    "distributions": [
+      "affinegap"
+    ],
+    "expected_head": "ac661c9aa6895812820f7845ccbe815e8df67122",
+    "feedback_evidence_ids": [],
+    "fork": "riseproject-upstreaming/affinegap",
+    "fork_name": "affinegap",
+    "fork_repository_id": 1499484545,
+    "generation": 0,
+    "instructions": "Diagnose the failing fork CI identified by reason_ids on the expected head and propose a focused fix within scope. Review the committed series with the review loop of the worker prompt before you return it. Return the proposal and patch series as the artifact.",
+    "legacy_scope_extension": false,
+    "reason_ids": [
+      "ci-1499484545-49856760039-1",
+      "plan-datamade--affinegap--26-r1"
+    ],
+    "ref": "riscv64-dev",
+    "review_scope_extension": false,
+    "revision": 3,
+    "task": "development_repair",
+    "tracking_issue": 26,
+    "upstream": "dedupeio/affinegap",
+    "upstream_facing": false,
+    "upstream_repository_id": 26876276
+  },
+  "digests": {
+    "task_id": "541c398d342cd4bd095b6a8cd96ecb17972f6651dc5840f591d8550ff69fdcbb"
+  },
+  "evidence_id": "task-541c398d342cd4bd095b6a8cd96ecb17",
+  "kind": "task",
+  "policy_version": "2026-11-18.1-proposed",
+  "schema_version": 1,
+  "summary": "Task file of the development_repair task datamade--affinegap/26@g0.r3:development_repair"
+}

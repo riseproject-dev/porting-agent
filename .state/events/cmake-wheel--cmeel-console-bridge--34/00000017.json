@@ -1,0 +1,31 @@
+{
+  "at": "2026-12-16T18:02:48.829865+00:00",
+  "cause": {
+    "id": "ci-1499402211-49864518447-1",
+    "type": "observation"
+  },
+  "contribution_id": "cmake-wheel--cmeel-console-bridge/34",
+  "details": {
+    "from_state": "development.waiting_ci",
+    "head": "373fc4baf4a200c17b9739a9e8865ce4f4537d94",
+    "revision": 4,
+    "to_state": "handoff.awaiting_submission",
+    "verb": "nominate_for_handoff"
+  },
+  "from": {
+    "activity": "waiting_ci",
+    "phase": "development"
+  },
+  "kind": "nominate_for_handoff",
+  "revision_bumped": false,
+  "run": {
+    "attempt": 1,
+    "id": 49865935436
+  },
+  "schema_version": 1,
+  "sequence": 17,
+  "to": {
+    "activity": "awaiting_submission",
+    "phase": "handoff"
+  }
+}

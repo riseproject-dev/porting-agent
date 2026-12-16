@@ -1,0 +1,30 @@
+{
+  "at": "2026-12-16T18:02:48.829865+00:00",
+  "cause": {
+    "id": "review-483227586-93-7713154649",
+    "type": "observation"
+  },
+  "contribution_id": "linka-cloud--d2vm/7",
+  "details": {
+    "evidence_id": "review-483227586-93-7713154649",
+    "from_state": "upstream_review.waiting_ci_or_review",
+    "to_state": "upstream_review.fix_needed",
+    "verb": "record_actionable_review"
+  },
+  "from": {
+    "activity": "waiting_ci_or_review",
+    "revision": 35
+  },
+  "kind": "record_actionable_review",
+  "revision_bumped": true,
+  "run": {
+    "attempt": 1,
+    "id": 49865935436
+  },
+  "schema_version": 1,
+  "sequence": 99,
+  "to": {
+    "activity": "fix_needed",
+    "revision": 36
+  }
+}

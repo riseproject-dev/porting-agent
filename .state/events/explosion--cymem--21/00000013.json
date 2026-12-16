@@ -1,0 +1,31 @@
+{
+  "at": "2026-12-16T18:02:48.829865+00:00",
+  "cause": {
+    "id": "ci-1499409598-49861850857-1",
+    "type": "observation"
+  },
+  "contribution_id": "explosion--cymem/21",
+  "details": {
+    "from_state": "development.waiting_ci",
+    "head": "575d28df18a1ffe55222b01b3a4a6a5a3788e39c",
+    "revision": 3,
+    "to_state": "handoff.awaiting_submission",
+    "verb": "nominate_for_handoff"
+  },
+  "from": {
+    "activity": "waiting_ci",
+    "phase": "development"
+  },
+  "kind": "nominate_for_handoff",
+  "revision_bumped": false,
+  "run": {
+    "attempt": 1,
+    "id": 49865935436
+  },
+  "schema_version": 1,
+  "sequence": 13,
+  "to": {
+    "activity": "awaiting_submission",
+    "phase": "handoff"
+  }
+}

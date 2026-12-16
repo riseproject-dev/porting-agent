@@ -1,0 +1,32 @@
+{
+  "at": "2026-12-16T18:02:48.829865+00:00",
+  "cause": {
+    "id": "linka-cloud--d2vm/7@g0.r36:upstream_revision",
+    "type": "tick"
+  },
+  "contribution_id": "linka-cloud--d2vm/7",
+  "details": {
+    "charged": [
+      "task_total"
+    ],
+    "from_state": "upstream_review.fix_needed",
+    "task": "upstream_revision",
+    "to_state": "upstream_review.agent_running",
+    "verb": "request_review_revision",
+    "work": "linka-cloud--d2vm/7@g0.r36:upstream_revision"
+  },
+  "from": {
+    "activity": "fix_needed"
+  },
+  "kind": "request_review_revision",
+  "revision_bumped": false,
+  "run": {
+    "attempt": 1,
+    "id": 49865935436
+  },
+  "schema_version": 1,
+  "sequence": 100,
+  "to": {
+    "activity": "agent_running"
+  }
+}
