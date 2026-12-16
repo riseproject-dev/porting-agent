@@ -183,7 +183,10 @@ class TestFolded(unittest.TestCase):
                          "used by sample-dev--widget/3")
         self.assertEqual(result.report["provisioning"],
                          [{"contribution": "example-org--widget/6", "status": "failed",
-                           "failure": "fork_mismatch", "folded": True}])
+                           "failure": "fork_mismatch",
+                       "reason": "fork identity/network is not the approved upstream: the fork "
+                                 "is of another repository of the upstream's network",
+                       "folded": True}])
         text = visible(render(staged))
         self.assertEqual(text.split("\n")[0],
                          f"The fork `{FORK}` already belongs to another contribution.")

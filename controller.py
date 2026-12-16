@@ -1560,6 +1560,9 @@ def _fold_provisioning(c: dict, outcome: dict, by_id: dict, res: TickResult,
     folded: the next pass works on the request again."""
     cid, status = c["contribution_id"], outcome.get("status")
     report = {"contribution": cid, "status": status, "failure": outcome.get("failure")}
+    if isinstance(outcome.get("reason"), str):
+        # The bounded text of the error, reported only: never folded.
+        report["reason"] = outcome["reason"]
     res.report["provisioning"].append(report)
     if blocked or engine.state_key(c) != "queued.provisioning" \
             or outcome.get("revision") != c["revision"] \

@@ -635,6 +635,17 @@ def _workflow_unsafe(workflow: dict, text: str) -> bool:
     return workflow_problem(workflow, text) is not None
 
 
+def _not_a_workflow(entry: dict) -> bool:
+    """Whether a listed entry of ``.github/workflows`` is one GitHub never
+    runs: a directory, or a regular file whose name is not ``.yml`` or
+    ``.yaml``. Any other entry is scanned, and an unexpected one fails."""
+    name = entry.get("name")
+    if entry.get("type") == "dir":
+        return True
+    return entry.get("type") == "file" and isinstance(name, str) \
+        and not name.endswith((".yml", ".yaml"))
+
+
 def configure_inherited_workflows(api, fork: str, content_ref: str) -> dict[str, list[str]]:
     """Enable safe CI and disable privileged/publication workflows.
     Contents are the authoritative inventory because a fresh public fork can
@@ -661,6 +672,10 @@ def configure_inherited_workflows(api, fork: str, content_ref: str) -> dict[str,
                                  failure="settings")
         registered_now = True
     states = {wf.get("path"): wf.get("state") for wf in inventory.get("workflows", [])}
+    # GitHub runs only the .yml and .yaml files directly under
+    # .github/workflows: a subdirectory (shared scripts, reusable action
+    # code) or another file there is never a workflow, so it is not scanned.
+    entries = [entry for entry in entries if not _not_a_workflow(entry)]
     names = [entry.get("name") for entry in entries if entry.get("type") == "file"]
     if len(names) != len(set(names)):
         raise ProvisionError("workflow filenames must be unique", failure="workflows")

@@ -162,12 +162,14 @@ class TestThePipelinesOwnDispatch(unittest.TestCase):
 class Fork:
     """A fork with one workflow, disabled by the earlier rule."""
 
-    def __init__(self, text: str):
+    def __init__(self, text: str, extra: list | None = None):
         self.text, self.state, self.writes = text, "disabled_manually", []
+        self.extra = extra or []
 
     def get(self, path):
         if "/contents/.github/workflows?ref=" in path:
-            return [{"type": "file", "name": "CI.yaml", "path": ".github/workflows/CI.yaml"}]
+            return [{"type": "file", "name": "CI.yaml", "path": ".github/workflows/CI.yaml"},
+                    *self.extra]
         if "/contents/.github/workflows/CI.yaml" in path:
             return {"type": "file", "encoding": "base64",
                     "content": base64.b64encode(self.text.encode()).decode()}
@@ -196,6 +198,20 @@ class TestTheDevelopmentPrRunEnablesIt(unittest.TestCase):
             fork, "riseproject-upstreaming/resvg-py", "riscv64-dev")
         self.assertEqual(configured["disabled"], [".github/workflows/CI.yaml"])
         self.assertEqual(fork.state, "disabled_manually")
+
+    def test_a_subdirectory_or_another_file_is_not_a_workflow(self):
+        fork = Fork(resvg(), extra=[
+            {"type": "dir", "name": "utils", "path": ".github/workflows/utils"},
+            {"type": "file", "name": "README.md", "path": ".github/workflows/README.md"}])
+        configured = provisioning.configure_inherited_workflows(
+            fork, "riseproject-upstreaming/resvg-py", "riscv64-dev")
+        self.assertEqual(configured, {"enabled": [".github/workflows/CI.yaml"], "disabled": []})
+        # Any other entry is still refused.
+        fork = Fork(resvg(), extra=[
+            {"type": "symlink", "name": "x.yml", "path": ".github/workflows/x.yml"}])
+        with self.assertRaises(provisioning.ProvisionError):
+            provisioning.configure_inherited_workflows(
+                fork, "riseproject-upstreaming/resvg-py", "riscv64-dev")
 
 
 if __name__ == "__main__":

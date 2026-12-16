@@ -265,7 +265,8 @@ class TestProvisioningFold(unittest.TestCase):
         result = fold(rec, outcome(rec, "failed", "branch_conflict", reason="unexpected work"))
         self.assertEqual(result.report["provisioning"],
                          [{"contribution": rec["contribution_id"], "status": "failed",
-                           "failure": "branch_conflict", "folded": True}])
+                           "failure": "branch_conflict", "reason": "unexpected work",
+                       "folded": True}])
         [event] = staged(result, "events")
         self.assertEqual((event["kind"], event["cause"]["type"], event["details"]["failure"]),
                          ("require_provisioning_intervention", "tick", "branch_conflict"))
@@ -311,6 +312,14 @@ class TestProvisioningFold(unittest.TestCase):
                 self.assertEqual(result.report["provisioning"],
                                  [{"contribution": rec["contribution_id"], "status": out["status"],
                                    "failure": out["failure"], "folded": False}])
+
+    def test_the_report_gives_the_reason_of_a_failure(self):
+        rec = provisioning_record()
+        result = fold(rec, outcome(rec, "failed", "workflows",
+                                   reason="unexpected inherited workflow path"))
+        self.assertEqual(result.report["provisioning"][0]["reason"],
+                         "unexpected inherited workflow path")
+        self.assertNotIn("reason", fold(rec, outcome(rec)).report["provisioning"][0])
 
     def test_an_outcome_is_not_folded_while_the_upstream_is_unread(self):
         rec = provisioning_record()
