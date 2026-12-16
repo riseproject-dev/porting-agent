@@ -2718,7 +2718,7 @@ flowchart TB
 
 Whose review of the upstream PR steers a revision?
 
-**Change.** Only an account in the command authority steers a revision of the upstream PR, as on the development PR. Feedback from any other account, an upstream maintainer's included, is not recorded: it reaches the pipeline only through an authorized human, normally the author of the upstream PR (a User in the command authority, whom GitHub notifies of every review), who restates it on the upstream PR. No untrusted maintainer text drives a task.
+**Change.** An account in the command authority and an upstream maintainer (association `OWNER`, `MEMBER`, `COLLABORATOR` or `CONTRIBUTOR` with the upstream repository, not a bot) steer a revision of the upstream PR. The owner asked that upstream maintainers be trusted to drive a revision, with their content clearly marked as unsafe to the agent but still passed, and that anyone who may have write access counts as one, a `CONTRIBUTOR` included: every item of a maintainer is marked `untrusted` in the evidence, the task and the history, the worker reads it as a request about the code only, and it never extends the scope (`review_scope_extension`). The text of any other account, a bot's included, drives no task: every comment and review on the tracking issue, the development PR and the upstream PR is recorded with its author, trust level and role, and reaches the next task in its history.
 
 ```mermaid
 flowchart TB

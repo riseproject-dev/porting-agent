@@ -93,7 +93,7 @@ class TestBuild(unittest.TestCase):
         self.assertEqual(history["evidence_id"], task_history.evidence_id(WORK["dedupe_key"]))
         self.assertEqual(data["work"]["dedupe_key"], WORK["dedupe_key"])
         self.assertEqual([(t["kind"], t["seq"]) for t in data["timeline"]],
-                         [("upstream_feedback", 1), ("worker_report", 2), ("ci", 3)])
+                         [("comment", 1), ("worker_report", 2), ("ci", 3)])
         # The owner's case: CI failed after a successful worker pass. The CI
         # entry names the report of the head it ran on, and the report is in
         # full, so the repair worker knows what was tried, why and how.

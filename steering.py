@@ -8,10 +8,12 @@ and the upstream PR. ``collect.steering`` reads that text; this module
 records what is new as ``human_steering`` evidence of the contribution,
 which every later task carries in its history (``work_history``).
 
-Only accounts in the command authority steer (``authority`` true).
-Maintainers of the upstream repository who review the upstream PR are
-recorded with ``authority`` false: their reviews are maintainer feedback,
-shown in the history, never steering. The text is untrusted: it is cleaned
+Every comment and review on those three sources is recorded, whoever wrote
+it, with its author, the association GitHub gives, its trust level
+(``collect.TRUST_LEVELS``) and its role. Only accounts in the command
+authority steer (``authority`` true); the text of an upstream maintainer, a
+bot or anyone else is recorded with ``authority`` false, shown in the
+history, never steering. The text is untrusted: it is cleaned
 and bounded here, never rendered on the tracking issue or the status page,
 and reaches agents only as a data file. Steering is append-only: an edited
 comment is a new item that names the version it supersedes, and a deleted
@@ -60,8 +62,8 @@ def recorded(cid: str, evidence: dict[str, dict]) -> list[dict]:
 
 def _clean(item: dict) -> dict:
     out = {}
-    for key in ("source", "author", "author_association", "created_at", "updated_at", "url",
-                "commit_id", "path", "review_state", "version"):
+    for key in ("source", "author", "author_association", "trust", "role", "created_at",
+                "updated_at", "url", "commit_id", "path", "review_state", "version"):
         value = item.get(key)
         if value is not None:
             out[key] = worker_report.clean(value, 300)
