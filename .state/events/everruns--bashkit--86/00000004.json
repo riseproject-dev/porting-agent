@@ -1,0 +1,33 @@
+{
+  "at": "2026-12-16T23:46:18.395945+00:00",
+  "cause": {
+    "id": "49931166554",
+    "type": "result"
+  },
+  "contribution_id": "everruns--bashkit/86",
+  "details": {
+    "decision": "develop",
+    "evidence_id": "plan-everruns--bashkit--86-r0",
+    "from_state": "planning.agent_running",
+    "to_state": "development.fix_needed",
+    "verb": "admit_development"
+  },
+  "from": {
+    "activity": "agent_running",
+    "phase": "planning",
+    "revision": 0
+  },
+  "kind": "admit_development",
+  "revision_bumped": true,
+  "run": {
+    "attempt": 1,
+    "id": 49934637743
+  },
+  "schema_version": 1,
+  "sequence": 4,
+  "to": {
+    "activity": "fix_needed",
+    "phase": "development",
+    "revision": 1
+  }
+}

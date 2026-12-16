@@ -1,0 +1,965 @@
+{
+  "collected_at": "2026-12-16T23:46:18.395945+00:00",
+  "contribution_id": "everruns--bashkit/86",
+  "data": {
+    "ci": {
+      "workflows": [
+        {
+          "actions": [
+            {
+              "name": "actions/checkout",
+              "sha": "3d3c42e5aac5ba805825da76410c181273ba90b1",
+              "version": "v7.0.1"
+            },
+            {
+              "name": "actions/setup-python",
+              "sha": "6d4fd22b20465ccc0f7354476588e8df7c9ca0e0",
+              "version": "v7.1.0"
+            },
+            {
+              "name": "PyO3/maturin-action",
+              "sha": "e83996d129638aa358a18fbd1dfb82f0b0fb5d3b",
+              "version": "v1"
+            },
+            {
+              "name": "actions/upload-artifact",
+              "sha": "cf430e030ddbb5b0abf93d22962f4752f3646cd9",
+              "version": "v7"
+            },
+            {
+              "name": "actions/download-artifact",
+              "sha": "9000827ccba6bdab643e8b6fd33ac0654aef8333",
+              "version": "v8"
+            },
+            {
+              "name": "dtolnay/rust-toolchain",
+              "sha": "9522411a9bce8484da960823fc2f46e52f981f71",
+              "version": "1.100.0"
+            },
+            {
+              "name": "astral-sh/setup-uv",
+              "sha": "36300bab3f61b84e19f32b6bd26b7897f3c7e951",
+              "version": "v10.4.2"
+            }
+          ],
+          "matrix_change_lines": 3,
+          "matrix_excerpt": "          # Linux glibc\n          - os: linux\n            target: x86_64\n            runs-on: ubuntu-latest\n          - os: linux\n            target: aarch64\n            runs-on: ubuntu-24.04-arm",
+          "origin": "hand_written",
+          "path": ".github/workflows/publish-python.yml",
+          "proposed_change": "@@ -67,6 +67,9 @@\n           - os: linux\n             target: aarch64\n             runs-on: ubuntu-24.04-arm\n+          - os: linux\n+            target: riscv64\n+            runs-on: ubuntu-24.04-riscv\n \n           # Linux musl",
+          "runners": [
+            {
+              "custom": false,
+              "label": "ubuntu-latest"
+            },
+            {
+              "custom": false,
+              "label": "ubuntu-24.04"
+            },
+            {
+              "custom": false,
+              "label": "ubuntu-24.04-arm"
+            },
+            {
+              "custom": false,
+              "label": "macos-latest"
+            },
+            {
+              "custom": false,
+              "label": "windows-latest"
+            },
+            {
+              "custom": true,
+              "label": "ubuntu-24.04-riscv"
+            }
+          ],
+          "toolchain_setup": [
+            "actions/setup-python",
+            "PyO3/maturin-action",
+            "dtolnay/rust-toolchain",
+            "astral-sh/setup-uv"
+          ]
+        },
+        {
+          "actions": [
+            {
+              "name": "actions/checkout",
+              "sha": "3d3c42e5aac5ba805825da76410c181273ba90b1",
+              "version": "v7.0.1"
+            },
+            {
+              "name": "actions/setup-python",
+              "sha": "6d4fd22b20465ccc0f7354476588e8df7c9ca0e0",
+              "version": "v7.1.0"
+            },
+            {
+              "name": "astral-sh/setup-uv",
+              "sha": "36300bab3f61b84e19f32b6bd26b7897f3c7e951",
+              "version": "v10.4.2"
+            },
+            {
+              "name": "dtolnay/rust-toolchain",
+              "sha": "9522411a9bce8484da960823fc2f46e52f981f71",
+              "version": "1.100.0"
+            },
+            {
+              "name": "Swatinem/rust-cache",
+              "sha": "d1527c8f67ef9af357290475d4af4b0fab8f12e0",
+              "version": "v2"
+            },
+            {
+              "name": "actions/upload-artifact",
+              "sha": "cf430e030ddbb5b0abf93d22962f4752f3646cd9",
+              "version": "v7"
+            },
+            {
+              "name": "actions/download-artifact",
+              "sha": "9000827ccba6bdab643e8b6fd33ac0654aef8333",
+              "version": "v8"
+            }
+          ],
+          "origin": "hand_written",
+          "path": ".github/workflows/python.yml",
+          "runners": [
+            {
+              "custom": false,
+              "label": "ubuntu-latest"
+            },
+            {
+              "custom": false,
+              "label": "ubuntu-24.04"
+            },
+            {
+              "custom": false,
+              "label": "macos-latest"
+            },
+            {
+              "custom": false,
+              "label": "windows-latest"
+            }
+          ],
+          "toolchain_setup": [
+            "actions/setup-python",
+            "astral-sh/setup-uv",
+            "dtolnay/rust-toolchain"
+          ]
+        }
+      ]
+    },
+    "contribution_guidelines": {
+      "commit_conventions": {
+        "examples": [
+          "ci(python): build aarch64 wheels on native ubuntu-24.04-arm (#1495)",
+          "feat(python): publish Python 3.14 wheels to PyPI (#1351)",
+          "chore(python): build abi3 wheels to cut PyPI storage ~6x (#2190)",
+          "chore(python): sign Windows release wheels with Authenticode (#2799)",
+          "feat(python): opt-in VFS module imports for Monty python3 (#3120)"
+        ],
+        "observations": "All 100 sampled commits on `main` are squash-merged PRs with `(#NNNN)` appended by GitHub, following Conventional Commits with an optional scope (`ci(python): ...`, `feat(python): ...`, `chore(ci): ...`) and imperative lowercase description without a trailing period. No DCO `Signed-off-by:` trailer is required (only 9/100 commits include one). Commit bodies are generally present on squash merges from PR descriptions.",
+        "rules": {
+          "body_line_max_length": null,
+          "body_required": false,
+          "max_commits": null,
+          "signed_off_by_required": false,
+          "title_capitalization": "lower",
+          "title_max_length": null,
+          "title_prefix_required": true,
+          "title_prefixes": [
+            "chore",
+            "fix",
+            "feat",
+            "test",
+            "ci",
+            "docs"
+          ],
+          "title_trailing_period": "forbidden"
+        },
+        "sample": {
+          "commits": 100,
+          "range": "b01afaf..8a7f29a (2026-11-25 to 2026-12-16, 100 non-merge commits on main)"
+        },
+        "sources": [
+          {
+            "finding": "Sampled the 100 most recent non-merge commits (`b01afaf..8a7f29a`, 2026-11-25 to 2026-12-16): 100% use Conventional Commits with lowercase first word after the colon, 0% end with a period, 9% have `Signed-off-by:`, median title length 79, p90 98, max 129.",
+            "url": "https://github.com/everruns/bashkit/commits/main"
+          },
+          {
+            "finding": "Explicitly mandates Conventional Commits (`feat(scope): ...`, `fix(scope): ...`, `ci(scope): ...`, `chore(scope): ...`, `docs: ...`).",
+            "url": "https://github.com/everruns/bashkit/blob/main/CONTRIBUTING.md"
+          }
+        ],
+        "title_lengths": {
+          "max": 129,
+          "median": 79,
+          "p90": 98
+        }
+      },
+      "contributing": {
+        "documents": [
+          {
+            "path": "CONTRIBUTING.md",
+            "summary": "Covers issue reporting, Rust/just/Python prerequisites, Conventional Commits (without AI co-author trailers), local CI checks (`just check`, `just test`, `just pre-pr`, `just check-workflow-parity`, `just check-okf`, `just check-doc-links`), and the Pull Request Checklist requiring affected `knowledge/` and docs to be updated in the same PR.",
+            "url": "https://github.com/everruns/bashkit/blob/main/CONTRIBUTING.md"
+          }
+        ],
+        "instructions": [
+          "Follow Conventional Commits (`feat`, `fix`, `ci`, `chore`, `docs`, `test`) and commit under a real identity.",
+          "Open pull requests using `.github/pull_request_template.md`.",
+          "Update affected `knowledge/` and docs in the same PR and verify with `just check-okf` and `just check-doc-links`.",
+          "Run `just check-workflow-parity` and `python3 -m unittest discover -s scripts/tests -p 'test_*.py'` after modifying any `.github/workflows/*.yml` file.",
+          "Keep every GitHub Action pinned to a 40-character commit SHA and set `persist-credentials: false` on `actions/checkout` steps (enforced by `scripts/tests/test_ci_supply_chain.py`).",
+          "Rebase on latest `main` and ensure CI is green before review."
+        ],
+        "searched": [
+          "CONTRIBUTING.md",
+          "CONTRIBUTING.rst",
+          ".github/CONTRIBUTING.md",
+          "DEVELOPMENT.md",
+          "docs/contributing*"
+        ],
+        "sources": [
+          {
+            "finding": "Found `CONTRIBUTING.md` at repository root detailing prerequisites (`just`, Python 3.11+ with PyYAML, Rust 1.100.0), Conventional Commits, PR template usage, local verification commands (`just check`, `just test`, `just pre-pr`), and mandatory `knowledge/` and docs updates.",
+            "url": "https://github.com/everruns/bashkit/blob/main/CONTRIBUTING.md"
+          }
+        ],
+        "status": "found"
+      },
+      "pull_request_template": {
+        "searched": [
+          "PULL_REQUEST_TEMPLATE.md",
+          "pull_request_template.md",
+          ".github/PULL_REQUEST_TEMPLATE.md",
+          ".github/pull_request_template.md",
+          ".github/PULL_REQUEST_TEMPLATE/",
+          "docs/PULL_REQUEST_TEMPLATE.md",
+          "docs/pull_request_template.md"
+        ],
+        "sources": [
+          {
+            "finding": "Found `.github/pull_request_template.md` with 5 required headings (`## What changed`, `## Why`, `## Before / After`, `## Risk`, `## Checklist`) and 2 checklist items.",
+            "url": "https://github.com/everruns/bashkit/blob/main/.github/pull_request_template.md"
+          }
+        ],
+        "status": "found",
+        "templates": [
+          {
+            "checklist_items": [
+              "Tests added or updated",
+              "Backward compatibility considered"
+            ],
+            "content": "## What changed\nDescribe the change functionally -- what behavior changes and its impact on users\nor callers. Lead with outcomes; don't walk through code locations, the diff shows\nwhere and how. Keep any code-level notes short and specific.\n\n## Why\nProblem or motivation.\n\n## Before / After\nShow the effect with evidence. Include before and after whenever behavior changes --\nCLI/API output, logs, metrics, or screenshots for UI (attach working screenshots\nwhen possible). For changes with no observable behavior (pure refactor, docs), say so.\n\n## Risk\n- Low / Medium / High\n- What can break\n\n## Checklist\n- [ ] Tests added or updated\n- [ ] Backward compatibility considered\n",
+            "path": ".github/pull_request_template.md",
+            "required_sections": [
+              "## What changed",
+              "## Why",
+              "## Before / After",
+              "## Risk",
+              "## Checklist"
+            ],
+            "url": "https://github.com/everruns/bashkit/blob/main/.github/pull_request_template.md"
+          }
+        ]
+      },
+      "reviewers": {
+        "expectations": [
+          "Keep every GitHub Action pinned to a 40-character commit SHA and set `persist-credentials: false` on every `actions/checkout` step so `scripts/tests/test_ci_supply_chain.py` passes.",
+          "Run `python3 scripts/check_workflow_parity.py` and `python3 -m unittest discover -s scripts/tests -p 'test_*.py'` to verify workflow parity and release-security invariants.",
+          "Update `knowledge/runtimes/python-package.md` and `crates/bashkit-python/README.md` in the same PR so wheel counts and supported Linux architectures remain accurate, and verify with `just check-okf` and `just check-doc-links`.",
+          "Follow the native per-architecture runner pattern established by `#1495` (`ubuntu-24.04-arm` for `aarch64`, `ubuntu-24.04-riscv` for `riscv64`) rather than fragile cross-compilation."
+        ],
+        "paths": [
+          {
+            "codeowners": [],
+            "path": ".github/workflows/publish-python.yml",
+            "reviewers": [
+              {
+                "expectations": "Expects native per-architecture Linux runners (`ubuntu-24.04-arm` precedent in `#1495`), 40-char pinned action SHAs, `persist-credentials: false`, clean `twine check` and `check_workflow_parity.py` validation, and synchronized updates to `knowledge/runtimes/python-package.md`.",
+                "login": "chaliy",
+                "review_urls": [
+                  "https://github.com/everruns/bashkit/pull/1495",
+                  "https://github.com/everruns/bashkit/pull/2799"
+                ],
+                "role": "Primary maintainer and release owner"
+              }
+            ]
+          },
+          {
+            "codeowners": [],
+            "path": ".github/workflows/python.yml",
+            "reviewers": [
+              {
+                "expectations": "Expects Python CI to remain in version parity with `publish-python.yml:test-builds` (`scripts/check_workflow_parity.py`), keep `persist-credentials: false` (`scripts/tests/test_ci_supply_chain.py`), and pass all `scripts/tests/` unit tests.",
+                "login": "chaliy",
+                "review_urls": [
+                  "https://github.com/everruns/bashkit/pull/1351",
+                  "https://github.com/everruns/bashkit/pull/3120"
+                ],
+                "role": "Primary maintainer and release owner"
+              }
+            ]
+          },
+          {
+            "codeowners": [],
+            "path": "knowledge/runtimes/python-package.md",
+            "reviewers": [
+              {
+                "expectations": "Expects platform lists and wheel counts in `knowledge/runtimes/python-package.md` to stay accurate to `.github/workflows/publish-python.yml` and pass `just check-okf` and `just check-doc-links`.",
+                "login": "chaliy",
+                "review_urls": [
+                  "https://github.com/everruns/bashkit/pull/2190",
+                  "https://github.com/everruns/bashkit/pull/2863#pullrequestreview-5796288659"
+                ],
+                "role": "Primary maintainer"
+              }
+            ]
+          },
+          {
+            "codeowners": [],
+            "path": "crates/bashkit-python/README.md",
+            "reviewers": [
+              {
+                "expectations": "Expects the `## Platform Support` section of `crates/bashkit-python/README.md` to stay synchronized with the PyPI wheel matrix in `.github/workflows/publish-python.yml`.",
+                "login": "chaliy",
+                "review_urls": [
+                  "https://github.com/everruns/bashkit/pull/1351"
+                ],
+                "role": "Primary maintainer"
+              }
+            ]
+          }
+        ],
+        "searched": [
+          "CODEOWNERS",
+          ".github/CODEOWNERS",
+          "docs/CODEOWNERS",
+          "Recent PRs touching .github/workflows/publish-python.yml, .github/workflows/python.yml, knowledge/runtimes/python-package.md, and crates/bashkit-python/README.md"
+        ],
+        "sources": [
+          {
+            "finding": "`@chaliy` authored and merged the native `ubuntu-24.04-arm` Python wheel build change in `.github/workflows/publish-python.yml`.",
+            "url": "https://github.com/everruns/bashkit/pull/1495"
+          },
+          {
+            "finding": "`@bashkit-pr-reviewer[bot]` checks Python packaging, dependency consistency, and stale docs on PRs touching `crates/bashkit-python` and `knowledge/runtimes/python-package.md`.",
+            "url": "https://github.com/everruns/bashkit/pull/2863#pullrequestreview-5796288659"
+          },
+          {
+            "finding": "`@chaliy` reviews and merges PRs across the repository with attention to defense-in-depth, test coverage, and keeping docs matched to behavior.",
+            "url": "https://github.com/everruns/bashkit/pull/3122#pullrequestreview-6300552148"
+          }
+        ],
+        "status": "found"
+      },
+      "series_requirements": [
+        {
+          "description": "Update Python platform support documentation to reflect the added riscv64 Linux manylinux wheel as required by CONTRIBUTING.md.",
+          "id": "update-python-platform-docs",
+          "paths": [
+            "knowledge/runtimes/python-package.md",
+            "crates/bashkit-python/README.md"
+          ],
+          "source_url": "https://github.com/everruns/bashkit/blob/main/CONTRIBUTING.md"
+        }
+      ]
+    },
+    "contribution_id": "everruns--bashkit/86",
+    "dependency_graph": {
+      "assessment": "`bashkit` has zero required runtime dependencies, 7 optional/dev PyPI dependencies (`pytest`, `pytest-asyncio`, `pytest-timeout`, `langchain-core`, `langchain-anthropic`, `deepagents`, `pydantic-ai`), and 1 reverse dependent (`arize-phoenix/23.0.0`).\n\nComparing the project-graph output against `crates/bashkit-python/pyproject.toml` confirms exact agreement on all 7 optional/dev dependencies (`[project.optional-dependencies]` defines `langchain`, `deepagents`, `pydantic-ai`, and `dev`) and zero base `dependencies`. The project graph omits the PEP 517 build-system requirement `maturin>=1.4,<2.0` (which we verified directly on PyPI: `maturin-1.16.0-py3-none-manylinux_2_31_riscv64.musllinux_1_1_riscv64.whl` is published) and the Rust crate graph (`Cargo.lock`, which builds cleanly for `riscv64gc-unknown-linux-gnu` as proved by `riseproject-dev/python-wheels`). All 7 optional/dev Python dependencies ship pure-Python `py3-none-any` wheels on public PyPI.",
+      "canonical_project": "https://packagegraph.github.io/d/pkg/pypi/index/any/bashkit",
+      "query": {
+        "query": "PREFIX core: <https://purl.org/packagegraph/ontology/core#>\nPREFIX pypi: <https://purl.org/packagegraph/ontology/pypi#>\nSELECT DISTINCT ?relation ?target ?extra ?constraint WHERE {\n  {\n    <https://packagegraph.github.io/d/pkg/pypi/index/any/bashkit/0.24.0> core:hasDependency ?dep .\n    ?dep core:dependencyTarget ?target .\n    OPTIONAL { ?dep core:dependencyExtra ?extra }\n    OPTIONAL { ?dep core:versionConstraint ?constraint }\n    BIND(\"direct_dep\" AS ?relation)\n  }\n  UNION\n  {\n    ?rev core:directlyDependsOn <https://packagegraph.github.io/d/pkg/pypi/index/any/bashkit> .\n    BIND(\"reverse_dep\" AS ?relation)\n    BIND(?rev AS ?target)\n  }\n} LIMIT 100"
+      },
+      "result": {
+        "head": {
+          "vars": [
+            "relation",
+            "target",
+            "extra",
+            "constraint"
+          ]
+        },
+        "results": {
+          "bindings": [
+            {
+              "relation": {
+                "type": "literal",
+                "value": "reverse_dep"
+              },
+              "target": {
+                "type": "uri",
+                "value": "https://packagegraph.github.io/d/pkg/pypi/index/any/arize-phoenix/23.0.0"
+              }
+            },
+            {
+              "relation": {
+                "type": "literal",
+                "value": "direct_dep"
+              },
+              "target": {
+                "type": "uri",
+                "value": "https://packagegraph.github.io/d/pkg/pypi/index/any/pytest-asyncio"
+              }
+            },
+            {
+              "relation": {
+                "type": "literal",
+                "value": "direct_dep"
+              },
+              "target": {
+                "type": "uri",
+                "value": "https://packagegraph.github.io/d/pkg/pypi/index/any/pytest-timeout"
+              }
+            },
+            {
+              "relation": {
+                "type": "literal",
+                "value": "direct_dep"
+              },
+              "target": {
+                "type": "uri",
+                "value": "https://packagegraph.github.io/d/pkg/pypi/index/any/pytest"
+              }
+            },
+            {
+              "relation": {
+                "type": "literal",
+                "value": "direct_dep"
+              },
+              "target": {
+                "type": "uri",
+                "value": "https://packagegraph.github.io/d/pkg/pypi/index/any/langchain-anthropic"
+              }
+            },
+            {
+              "relation": {
+                "type": "literal",
+                "value": "direct_dep"
+              },
+              "target": {
+                "type": "uri",
+                "value": "https://packagegraph.github.io/d/pkg/pypi/index/any/langchain-core"
+              }
+            },
+            {
+              "relation": {
+                "type": "literal",
+                "value": "direct_dep"
+              },
+              "target": {
+                "type": "uri",
+                "value": "https://packagegraph.github.io/d/pkg/pypi/index/any/pydantic-ai"
+              }
+            },
+            {
+              "relation": {
+                "type": "literal",
+                "value": "direct_dep"
+              },
+              "target": {
+                "type": "uri",
+                "value": "https://packagegraph.github.io/d/pkg/pypi/index/any/deepagents"
+              }
+            }
+          ]
+        }
+      },
+      "success": true,
+      "tool": "project_graph_query"
+    },
+    "ecosystem_report": {
+      "status": "absent"
+    },
+    "expected_revision": 0,
+    "highlights": [
+      "`everruns/bashkit` is a Rust sandboxed bash interpreter with Python (`bashkit` on PyPI), JS, C, CLI, Java, and WASM bindings.",
+      "PyPI release `0.24.0` ships 8 wheels for `x86_64`, `aarch64`, macOS, Windows, and Pyodide, but no `riscv64` wheel.",
+      "Downstream `riseproject-dev/python-wheels` already builds and tests `cp39-abi3` `manylinux` `riscv64` wheels with zero source patches.",
+      "Upstream `publish-python.yml` uses native per-arch runners (`ubuntu-24.04-arm` from `#1495`) and `PyO3/maturin-action` v1.51.0 with native `riscv64` support.",
+      "Decision: `develop` (`configuration_integration`) to add a native `ubuntu-24.04-riscv` manylinux wheel row and update Python platform docs."
+    ],
+    "history": [],
+    "maintainers": [
+      {
+        "name": "Mykhailo Chalyi (`@chaliy`)",
+        "role": "Creator, primary maintainer, and release owner of `everruns/bashkit` (author in `Cargo.toml` and `pyproject.toml`, authored 62 of the last 100 commits and `#1495`/`#2190`/`#2799`).",
+        "sources": [
+          "https://github.com/everruns/bashkit/blob/main/crates/bashkit-python/pyproject.toml",
+          "https://github.com/everruns/bashkit/pull/1495",
+          "https://github.com/everruns/bashkit/pull/3122#pullrequestreview-6300552148"
+        ]
+      },
+      {
+        "name": "Andrea Peruffo (`@andreaTP`)",
+        "role": "Frequent contributor (7 of the last 100 commits, author of the Java bindings `#3053`, `#3121`, `#3122`).",
+        "sources": [
+          "https://github.com/everruns/bashkit/pull/3053",
+          "https://github.com/everruns/bashkit/pull/3121"
+        ]
+      }
+    ],
+    "project": {
+      "build_and_test": "Workspace Rust build and tests run via `just build` / `just test` (feature-sliced `cargo test` commands) and `.github/workflows/ci.yml` using pinned Rust `1.100.0` (`rust-toolchain.toml`, consumer MSRV `1.96`).\n\nPython bindings (`crates/bashkit-python`) use `maturin>=1.4,<2.0` (`pyproject.toml`) with PyO3 `0.30` (`abi3-py39` + `pyo3/extension-module`). Per-PR validation runs in `.github/workflows/python.yml` (`lint` with `ruff` and `mypy`, `build-wheel` via `maturin build --release`, `test` across Python `3.9`-`3.14` on `ubuntu-24.04` running `pytest tests/ -v --timeout=30 --timeout-method=thread`, `callback-platforms` on macOS/Windows, `examples`, and `wasm` Pyodide build). Release wheel publication runs in `.github/workflows/publish-python.yml` (`build-sdist`, native `build` matrix via `PyO3/maturin-action`, `build-emscripten`, `inspect` with `twine check`, `sign-windows`, `test-builds` smoke tests across Python `3.9`-`3.14`, and `publish` via `uv publish --trusted-publishing always`).\n\nRepository hygiene checks run via `just check`: `cargo fmt`, `cargo clippy`, `python3 scripts/check_workflow_parity.py`, `python3 -m unittest discover -s scripts/tests -p 'test_*.py'` (including `test_ci_supply_chain.py` and `test_release_workflow.py`), `just check-okf`, and `just check-doc-links`.",
+      "build_systems": [
+        "cargo",
+        "maturin",
+        "pnpm",
+        "napi-rs",
+        "wasm-pack",
+        "gradle"
+      ],
+      "languages": [
+        "Rust",
+        "Python",
+        "TypeScript",
+        "Java",
+        "C"
+      ],
+      "release_channels": [
+        {
+          "evidence": "Inspected https://pypi.org/pypi/bashkit/0.24.0/json on 2026-12-16: ships 9 files (sdist + 8 cp39-abi3 wheels for macOS x86_64/arm64, Linux x86_64/aarch64 manylinux and musllinux, Windows amd64, and pyemscripten wasm32); zero riscv64 wheels across all versions on pypi.org.",
+          "kind": "pypi",
+          "name": "bashkit",
+          "riscv64": "absent",
+          "url": "https://pypi.org/project/bashkit/"
+        },
+        {
+          "evidence": "Pure source crate published on crates.io (latest 0.24.0, published 2026-12-11 via .github/workflows/publish.yml); consumers compile for their target architecture.",
+          "kind": "crates_io",
+          "name": "bashkit",
+          "riscv64": "not_applicable",
+          "url": "https://crates.io/crates/bashkit"
+        },
+        {
+          "evidence": "Published via .github/workflows/publish-js.yml (0.24.0); native NAPI-RS bindings cover macOS x86_64/aarch64, Linux x86_64/aarch64, Windows x86_64, and wasm32-wasip1-threads, with no linux-riscv64-gnu target.",
+          "kind": "npm",
+          "name": "@everruns/bashkit",
+          "riscv64": "absent",
+          "url": "https://www.npmjs.com/package/@everruns/bashkit"
+        },
+        {
+          "evidence": "Architecture-independent wasm32-unknown-unknown browser bundle published via .github/workflows/publish-wasm.yml.",
+          "kind": "npm",
+          "name": "@everruns/bashkit-wasm",
+          "riscv64": "not_applicable",
+          "url": "https://www.npmjs.com/package/@everruns/bashkit-wasm"
+        },
+        {
+          "evidence": "Dispatches cli-binaries.yml (macOS x86_64/aarch64, Linux x86_64) and c-api-binaries.yml (macOS x86_64/aarch64, Linux x86_64/aarch64, Windows x86_64); neither builds riscv64 archives.",
+          "kind": "github_release",
+          "name": "everruns/bashkit releases",
+          "riscv64": "absent",
+          "url": "https://github.com/everruns/bashkit/releases/tag/v0.24.0"
+        },
+        {
+          "evidence": "Homebrew formula updated by cli-binaries.yml; covers macOS arm64/x86_64 and Linux x86_64 only.",
+          "kind": "distribution_package",
+          "name": "everruns/homebrew-tap",
+          "riscv64": "absent",
+          "url": "https://github.com/everruns/homebrew-tap/blob/main/Formula/bashkit.rb"
+        }
+      ],
+      "riscv64_toolchain": "Rust `1.100.0` (pinned in `rust-toolchain.toml`) supports `riscv64gc-unknown-linux-gnu` as a Tier 2 target with host tools (`rustup` ships full native toolchains), while `riscv64gc-unknown-linux-musl` is Tier 2 without host tools (no native `rustup` host toolchain, which is why `musllinux` is dropped for `riscv64` in both `riseproject-dev/python-wheels` and `PyO3/maturin-action` v1.51.0's native `riscv64` container table).\n\nFor Python packaging, `PyO3/maturin-action@e83996d129638aa358a18fbd1dfb82f0b0fb5d3b` (v1.51.0, already pinned in `publish-python.yml`) natively supports `riscv64` hosts and selects `quay.io/pypa/manylinux_2_39_riscv64:latest` for `riscv64gc-unknown-linux-gnu`. Public PyPI already hosts `maturin-1.16.0-py3-none-manylinux_2_31_riscv64.musllinux_1_1_riscv64.whl` and pure-Python wheels for all core test dependencies (`pytest`, `pytest-asyncio`, `pytest-timeout`, `langchain-core`, `langgraph`, `fastapi`, `httpx`, `deepagents`, `pydantic-ai`). Optional Unix callback-loop test dependency `uvloop` (`0.24.0`) has no `riscv64` wheel on PyPI. Local probe of the reproduction image (`ghcr.io/riseproject-dev/porting-agent/ubuntu-24.04-riscv@sha256:b33f2c5ff1abf218e552a37671844e5c39db7560e1f244df10abfccda4480702`) confirmed `uname -m` is `riscv64` with `Python 3.12.3` preinstalled (the probe timed out at 30s after printing `riscv64` and `Python 3.12.3` while checking for `rustc`)."
+    },
+    "proposal": {
+      "admission_class": "configuration_integration",
+      "allowed_paths": [
+        ".github/workflows/publish-python.yml",
+        ".github/workflows/python.yml",
+        "knowledge/runtimes/python-package.md",
+        "crates/bashkit-python/README.md"
+      ],
+      "decision": "develop",
+      "next_steps": [
+        "Implement the `.github/workflows/publish-python.yml` `riscv64` build row and doc updates on the fork branch `riscv64-dev`.",
+        "Trigger a `workflow_dispatch` test run on the fork to verify the `ubuntu-24.04-riscv` `maturin-action` wheel build and `twine check` pass.",
+        "Ensure all repository checks (`check_workflow_parity.py`, `test_ci_supply_chain.py`, `test_release_workflow.py`, `check_okf.py`, `check_doc_links.py`) pass before upstream submission."
+      ],
+      "path_coverage": [
+        {
+          "area": "build",
+          "assessment": "Add a native Linux `riscv64` glibc row (`os: linux`, `target: riscv64`, `runs-on: ubuntu-24.04-riscv`) to the `build` job matrix in `.github/workflows/publish-python.yml`, mirroring the existing `aarch64` native row (`ubuntu-24.04-arm` from `#1495`). Omit `musllinux_1_1` for `riscv64` because `rustup.rs` ships no riscv64 musl host toolchain and `PyO3/maturin-action` v1.51.0 only maps `riscv64gc-unknown-linux-gnu` (`quay.io/pypa/manylinux_2_39_riscv64:latest`) on `riscv64` hosts. Verify whether `actions/setup-python` on `ubuntu-24.04-riscv` works or should be skipped for Linux container builds (`if: matrix.os != 'linux'`).",
+          "paths": [
+            ".github/workflows/publish-python.yml"
+          ]
+        },
+        {
+          "area": "test",
+          "assessment": "`publish-python.yml`'s `test-builds` job currently smoke-tests only `ubuntu-24.04` (`x86_64`), `macos-latest`, and `windows-latest` (it does not run on `aarch64`), while `python.yml` runs per-PR wheel builds and pytest on `ubuntu-24.04`. Both files are in scope if a `riscv64` smoke test or PR wheel-build validation job is added; any edit must preserve `scripts/check_workflow_parity.py` (`python-version` parity between `python.yml:test` and `publish-python.yml:test-builds`) and `scripts/tests/test_ci_supply_chain.py` (`persist-credentials: false`, 40-char action SHAs). Note that `uvloop` has no `riscv64` wheel on PyPI if running full `pytest` on `riscv64`.",
+          "paths": [
+            ".github/workflows/publish-python.yml",
+            ".github/workflows/python.yml"
+          ]
+        },
+        {
+          "area": "release",
+          "assessment": "Built wheels upload as `pypi_files-${{ matrix.os }}-${{ matrix.target }}-${{ matrix.manylinux || 'manylinux' }}`, so the new `riscv64` wheel (`pypi_files-linux-riscv64-manylinux`) is automatically gathered by `inspect` (`twine check dist/*`) and `publish` (`uv publish --trusted-publishing always dist/*`) via `pattern: pypi_files-*`. `.github/workflows/release.yml` dispatches `publish-python.yml --ref \"$TAG\"` with no architecture list.",
+          "paths": [
+            ".github/workflows/publish-python.yml"
+          ]
+        },
+        {
+          "area": "packaging",
+          "assessment": "`crates/bashkit-python/pyproject.toml` (`maturin>=1.4,<2.0`, `dynamic = [\"version\"]`) and `crates/bashkit-python/Cargo.toml` (`pyo3` with `abi3-py39`) are architecture-independent and require no modifications for `riscv64`.",
+          "paths": []
+        },
+        {
+          "area": "documentation",
+          "assessment": "`knowledge/runtimes/python-package.md` currently lists '7 platforms: Linux x86_64/aarch64 (manylinux glibc + musllinux_1_1)...' and '**7 native wheels per release**', and `crates/bashkit-python/README.md` (`## Platform Support`) lists Linux `x86_64`, `aarch64`. Both should be updated to include Linux `riscv64` (manylinux glibc) and 8 native wheels per release, and validated with `just check-okf` and `just check-doc-links`.",
+          "paths": [
+            "knowledge/runtimes/python-package.md",
+            "crates/bashkit-python/README.md"
+          ]
+        },
+        {
+          "area": "native_sources",
+          "assessment": "No Rust or C source changes are needed. `crates/bashkit` defaults to `ring` (not `aws-lc-rs`) for TLS, has no `riscv64`-incompatible `cfg(target_arch)` gates (the only non-wasm `target_arch` gate in `crates/bashkit` is an `x86_64`-only `size_of::<Val>()` assertion in `crates/bashkit/src/builtins/jq/jaq_json/mod.rs`), and builds and passes all Python tests on `linux/riscv64` as proved by `riseproject-dev/python-wheels` releases `0.17.1`-`0.19.0`.",
+          "paths": []
+        }
+      ],
+      "rationale": "Adding `riscv64` Linux `manylinux` (`cp39-abi3`) wheel publishing to `everruns/bashkit` is a clean, bounded `configuration_integration` change:\n\n- **Release coverage**: Latest PyPI release `0.24.0` publishes 8 binary wheels (`x86_64` and `aarch64` Linux `manylinux` + `musllinux`, macOS `x86_64`/`arm64`, Windows `x86_64`, Pyodide `wasm32`) and an sdist, with no `riscv64` wheel. Downstream `riseproject-dev/python-wheels` already builds `cp39-abi3-manylinux_2_34_riscv64.manylinux_2_39_riscv64` wheels for `0.17.1`-`0.19.0` with zero source patches.\n- **Runner topology and precedent**: `.github/workflows/publish-python.yml` uses a dedicated native-per-architecture runner topology (`ubuntu-latest` for `x86_64`, `ubuntu-24.04-arm` for `aarch64`), explicitly introduced in `#1495` because cross-compiling C crypto dependencies (`ring`, `aws-lc-sys`) from `x86_64` failed twice in a row. Adding `- os: linux`, `target: riscv64`, `runs-on: ubuntu-24.04-riscv` directly follows that established native-per-architecture precedent.\n- **Toolchain and dependency readiness**: `publish-python.yml` already pins `PyO3/maturin-action@e83996d129638aa358a18fbd1dfb82f0b0fb5d3b` (v1.51.0), whose `DEFAULT_CONTAINERS.riscv64` maps `riscv64gc-unknown-linux-gnu` to `quay.io/pypa/manylinux_2_39_riscv64:latest`. `musllinux_1_1` is intentionally omitted for `riscv64` because `rustup.rs` ships no `riscv64gc-unknown-linux-musl` host toolchain and `maturin-action` has no `musllinux` container entry for `riscv64` hosts. Public PyPI already ships `maturin-1.16.0-py3-none-manylinux_2_31_riscv64.musllinux_1_1_riscv64.whl` and pure-Python wheels for all core test dependencies, so `PIP_EXTRA_INDEX_URL=https://pypi.riseproject.dev/simple` is not needed.\n- **Fork guards and risks**: Neither `publish-python.yml` nor `python.yml` has `github.repository` fork guards. Two implementation details to verify during development on the fork: (1) whether `actions/setup-python@v7.1.0` succeeds on `ubuntu-24.04-riscv` or should be gated (`if: matrix.os != 'linux'`, since Linux `maturin-action` builds use the Python inside the `manylinux` container), and (2) keeping `scripts/check_workflow_parity.py`, `scripts/tests/test_ci_supply_chain.py`, `just check-okf`, and `just check-doc-links` green.",
+      "required_changes": [
+        "Add a native Linux `riscv64` glibc entry (`os: linux`, `target: riscv64`, `runs-on: ubuntu-24.04-riscv`) to the `build` matrix in `.github/workflows/publish-python.yml`.",
+        "Verify `actions/setup-python` behavior on `ubuntu-24.04-riscv` (or gate it on `matrix.os != 'linux'` since Linux builds run inside the `manylinux` container) and verify `cp39-abi3` `manylinux_2_39_riscv64` wheel build and smoke test on the fork.",
+        "Update platform lists and wheel count in `knowledge/runtimes/python-package.md` and `crates/bashkit-python/README.md`.",
+        "Run `python3 scripts/check_workflow_parity.py`, `python3 -m unittest discover -s scripts/tests -p 'test_*.py'`, `just check-okf`, and `just check-doc-links`."
+      ],
+      "why": [
+        "PyPI release `0.24.0` of `bashkit` ships 8 wheels across `x86_64`, `aarch64`, macOS, Windows, and Pyodide, but omits `riscv64`.",
+        "Downstream `riseproject-dev/python-wheels` already builds and passes `pytest` for `cp39-abi3` `manylinux` `riscv64` wheels with zero source patches.",
+        "`publish-python.yml` already uses native per-arch runners (`ubuntu-24.04-arm` from `#1495`) and `PyO3/maturin-action` v1.51.0 with built-in native `riscv64` support.",
+        "All build (`maturin`) and core test dependencies are available on public PyPI for `riscv64`, so no `pypi.riseproject.dev` index is required."
+      ]
+    },
+    "research": {
+      "blogs": {
+        "coverage": {
+          "complete": true,
+          "scope": "Fetched the Everruns blog index and searched Everruns blog, changelog, and general web for bashkit release posts and RISC-V discussions."
+        },
+        "findings": "The Everruns blog (`https://everruns.com/blog/`) and Bashkit changelog (`https://everruns.com/docs/changelog/bashkit/`) cover product releases and security/sandbox features, with no posts mentioning RISC-V or restricting supported Linux architectures.",
+        "queries": [
+          "pi-web-access fetch_content https://everruns.com/blog/ mode=readable",
+          "pi-web-access web_search 'site:everruns.com blog bashkit'",
+          "pi-web-access web_search 'everruns bashkit riscv OR riscv64'"
+        ],
+        "sources": [
+          {
+            "finding": "Monthly Everruns engineering roundups and feature posts (through December 2026); no posts discussing RISC-V support or rejecting additional Python wheel architectures.",
+            "url": "https://everruns.com/blog/"
+          },
+          {
+            "finding": "Everruns product changelog for Bashkit; no RISC-V or wheel-matrix policy entries.",
+            "url": "https://everruns.com/docs/changelog/bashkit/"
+          }
+        ],
+        "status": "searched"
+      },
+      "ci_history": {
+        "coverage": {
+          "complete": true,
+          "scope": "Inspected all Python, release, binary, and core CI workflows, workflow validation scripts/tests, recent Publish Python Actions runs, and the exact pinned PyO3/maturin-action source commit."
+        },
+        "findings": "The release graph is orchestrated by `.github/workflows/release.yml`, which creates a tag and GitHub Release on `chore(release): prepare v*` commits and explicitly dispatches `publish.yml`, `publish-python.yml`, `publish-js.yml`, `publish-wasm.yml`, `cli-binaries.yml`, and `c-api-binaries.yml` with `--ref \"$TAG\"`. Neither `publish-python.yml` nor `python.yml` has `github.repository` fork guards (though `publish-python.yml`'s `inspect` job verifies the commit is reachable from `origin/main` and matches `Cargo.toml` on tag/release runs, and `sign-windows`/`publish` require repo environments).\n\n`publish-python.yml` already uses a native per-architecture runner topology (`ubuntu-latest` for `x86_64`, `ubuntu-24.04-arm` for `aarch64`) and pins `PyO3/maturin-action` v1.51.0, which natively maps `riscv64` runners to `quay.io/pypa/manylinux_2_39_riscv64:latest`. Any workflow edit must preserve 40-char action SHA pins, `persist-credentials: false` (`test_ci_supply_chain.py`), and `check_workflow_parity.py` invariants.",
+        "queries": [
+          "local read fork/.github/workflows/publish-python.yml, python.yml, release.yml, cli-binaries.yml, c-api-binaries.yml, publish-js.yml, publish.yml, publish-wasm.yml",
+          "local read fork/scripts/check_workflow_parity.py, scripts/tests/test_ci_supply_chain.py, scripts/tests/test_release_workflow.py",
+          "github-authenticated actions_list list_workflow_runs owner=everruns repo=bashkit resource_id=publish-python.yml",
+          "github-authenticated get_file_contents PyO3/maturin-action src/index.ts at e83996d129638aa358a18fbd1dfb82f0b0fb5d3b"
+        ],
+        "sources": [
+          {
+            "finding": "Uses dedicated native runners per architecture (`ubuntu-latest` for `x86_64`, `ubuntu-24.04-arm` for `aarch64`), pins all actions to 40-char SHAs including `PyO3/maturin-action@e83996d129638aa358a18fbd1dfb82f0b0fb5d3b` (v1.51.0), sets `persist-credentials: false`, and collects all `pypi_files-*` artifacts into `inspect` (`twine check`) and `publish` (`uv publish --trusted-publishing always`). No `github.repository` fork guards exist.",
+            "url": "https://github.com/everruns/bashkit/blob/main/.github/workflows/publish-python.yml"
+          },
+          {
+            "finding": "Latest `Publish Python` run (v0.24.0, 2026-12-11) succeeded in ~20 minutes via `workflow_dispatch` from `release.yml` on tag `v0.24.0`.",
+            "url": "https://github.com/everruns/bashkit/actions/runs/48832326297"
+          },
+          {
+            "finding": "Pinned v1.51.0 already supports `riscv64` natively: `DEFAULT_TARGET.riscv64 = 'riscv64gc-unknown-linux-gnu'` and `DEFAULT_CONTAINERS.riscv64['riscv64gc-unknown-linux-gnu'].auto = 'quay.io/pypa/manylinux_2_39_riscv64:latest'` (no `musllinux` entry under `riscv64` host).",
+            "url": "https://github.com/PyO3/maturin-action/blob/e83996d129638aa358a18fbd1dfb82f0b0fb5d3b/src/index.ts"
+          },
+          {
+            "finding": "Enforces Python version and suite-gating parity between `python.yml:test` and `publish-python.yml:test-builds`, plus uniform `dtolnay/rust-toolchain` SHA pins across workflows; explicitly notes platforms are not compared.",
+            "url": "https://github.com/everruns/bashkit/blob/main/scripts/check_workflow_parity.py"
+          },
+          {
+            "finding": "Fails CI if any checkout step omits `persist-credentials: false` without an authenticated `git`/`gh` call, or if any PR-triggered workflow persists credentials.",
+            "url": "https://github.com/everruns/bashkit/blob/main/scripts/tests/test_ci_supply_chain.py"
+          }
+        ],
+        "status": "searched"
+      },
+      "documentation": {
+        "coverage": {
+          "complete": true,
+          "scope": "Read all contribution, release, Python packaging, and user-facing quickstart documentation in the repository checkout."
+        },
+        "findings": "Repository documentation is unusually thorough and enforced by automated checks (`just check-okf`, `just check-doc-links`, `just check-workflow-parity`, and `scripts/tests/`). Both `knowledge/runtimes/python-package.md` and `crates/bashkit-python/README.md` explicitly enumerate the supported Linux wheel architectures (`x86_64`, `aarch64`) and native wheel count (`7`), so adding a `riscv64` Linux manylinux wheel requires updating both files in the same contribution.",
+        "highlights": [
+          "`CONTRIBUTING.md` requires Conventional Commits, `.github/pull_request_template.md`, `just check` (including workflow parity and supply-chain unit tests), and updating affected `knowledge/` docs.",
+          "`knowledge/runtimes/python-package.md` and `crates/bashkit-python/README.md` list the exact Python wheel platforms (`7 native wheels`) and must be updated when adding `riscv64`.",
+          "No CLA or DCO `Signed-off-by:` trailer is required."
+        ],
+        "queries": [
+          "local read fork/CONTRIBUTING.md, fork/README.md, fork/.github/pull_request_template.md, fork/justfile",
+          "local read fork/knowledge/runtimes/python-package.md, fork/knowledge/operations/release-process.md, fork/docs/start-python.md, fork/crates/bashkit-python/README.md"
+        ],
+        "sources": [
+          {
+            "finding": "Documents Conventional Commits, PR template usage, `just check` / `just test` / `just pre-pr`, and mandatory updates to affected `knowledge/` and docs validated by `just check-okf` and `just check-doc-links`.",
+            "url": "https://github.com/everruns/bashkit/blob/main/CONTRIBUTING.md"
+          },
+          {
+            "finding": "Documents the Python wheel build system (`maturin` 1.4-2.0, PyO3 0.30, `cp39-abi3`) and currently states '7 platforms: Linux x86_64/aarch64 (manylinux glibc + musllinux_1_1), macOS x86_64/aarch64, Windows x86_64 MSVC' and '**7 native wheels per release**'.",
+            "url": "https://github.com/everruns/bashkit/blob/main/knowledge/runtimes/python-package.md"
+          },
+          {
+            "finding": "Lists supported platforms under `## Platform Support` as Linux `x86_64`, `aarch64` (glibc and musl wheels), macOS `x86_64`, `aarch64`, Windows `x86_64`, Python `3.9` through `3.14`.",
+            "url": "https://github.com/everruns/bashkit/blob/main/crates/bashkit-python/README.md"
+          },
+          {
+            "finding": "Documents `publish-python.yml` OIDC trusted publishing, Windows Authenticode signing, and references `knowledge/runtimes/python-package.md` as the source of truth for the Python platform matrix.",
+            "url": "https://github.com/everruns/bashkit/blob/main/knowledge/operations/release-process.md"
+          }
+        ],
+        "status": "searched"
+      },
+      "ecosystem_report": {
+        "coverage": {
+          "complete": true,
+          "scope": "Listed all 584 files in riseproject-dev/sw-ecosystem/project-reports and searched the entire projects.yml file for 'bashkit' or 'everruns'."
+        },
+        "findings": "No `sw-ecosystem` project report exists for `everruns/bashkit`.",
+        "justification": "Verified by listing all 584 files in `riseproject-dev/sw-ecosystem/project-reports` and searching the full contents of `projects.yml`; neither contains an entry for `bashkit` or `everruns`.",
+        "queries": [
+          "github-authenticated get_file_contents riseproject-dev/sw-ecosystem path=project-reports",
+          "github-authenticated get_file_contents riseproject-dev/sw-ecosystem path=projects.yml"
+        ],
+        "sources": [
+          {
+            "finding": "Inspected all 584 report filenames; no report matches `bashkit` or `everruns`.",
+            "url": "https://github.com/riseproject-dev/sw-ecosystem/tree/main/project-reports"
+          },
+          {
+            "finding": "Searched full `projects.yml` text; zero entries match `bashkit` or `everruns`.",
+            "url": "https://github.com/riseproject-dev/sw-ecosystem/blob/main/projects.yml"
+          }
+        ],
+        "status": "not_applicable"
+      },
+      "mailing_lists": {
+        "coverage": {
+          "complete": true,
+          "scope": "Verified official communication channels in CONTRIBUTING.md, README.md, bashkit.sh, and web search."
+        },
+        "findings": "No mailing list exists for `everruns/bashkit`; all project discussions occur on GitHub Issues/PRs and the Everruns Discord.",
+        "justification": "Authoritative project sources (`CONTRIBUTING.md`, `README.md`, and `https://bashkit.sh/`) direct contributors exclusively to GitHub Issues and Discord (`https://everruns.com/discord/bashkit`); web search confirmed no mailing list exists for `bashkit`.",
+        "queries": [
+          "local read fork/CONTRIBUTING.md and fork/README.md for communication channels",
+          "pi-web-access web_search 'bashkit.sh blog OR announcement OR mailing list'"
+        ],
+        "sources": [
+          {
+            "finding": "Directs contributors exclusively to GitHub Issues (`https://github.com/everruns/bashkit/issues`) and Discord (`https://everruns.com/discord/bashkit`), with no mailing list.",
+            "url": "https://github.com/everruns/bashkit/blob/main/CONTRIBUTING.md"
+          },
+          {
+            "finding": "Links only GitHub repository, docs, and Everruns; no mailing list or forum exists.",
+            "url": "https://bashkit.sh/"
+          }
+        ],
+        "status": "not_applicable"
+      },
+      "maintainer_reviews": {
+        "coverage": {
+          "complete": true,
+          "scope": "Identified all active maintainers, contributors, and automated reviewers from git commit history, Cargo.toml/pyproject.toml metadata, and PR review threads across recent workflow, Python, and external contributor PRs."
+        },
+        "findings": "Mykhailo Chalyi (`@chaliy`) is the sole primary maintainer and release owner of `everruns/bashkit` (authoring 62 of the last 100 commits, plus listed as sole author in `pyproject.toml` and `Cargo.toml`). Every PR is also reviewed by `@bashkit-pr-reviewer[bot]`. Reviews emphasize keeping `knowledge/` and `README.md` strictly synchronized with behavior, preserving CI supply-chain security invariants (40-char SHA pins, `persist-credentials: false`), and verifying changes cleanly without brittle cross-compile hacks.",
+        "highlights": [
+          "Mykhailo Chalyi (`@chaliy`) is the primary maintainer and release owner; `@bashkit-pr-reviewer[bot]` also reviews every PR for doc/code consistency and security invariants.",
+          "In `#1495`, `@chaliy` explicitly favored native per-architecture runners (`ubuntu-24.04-arm`) over cross-compilation to avoid C crypto toolchain gaps.",
+          "Reviewers expect affected `knowledge/` and `README.md` docs to stay in sync with workflow changes and all `scripts/tests/` checks to pass."
+        ],
+        "queries": [
+          "local git shortlog -sn --no-merges HEAD~100..HEAD in fork",
+          "github-authenticated search_pull_requests owner=everruns repo=bashkit query='is:merged -author:chaliy'",
+          "github-authenticated pull_request_read get_reviews/get_review_comments/get_comments for #1351, #1495, #2863, #3053, #3107, #3120, #3121, #3122, #3129"
+        ],
+        "sources": [
+          {
+            "finding": "`@chaliy` (Mykhailo Chalyi, primary author and maintainer) responds directly to review findings with focused fixes, regression tests, and security/defense-in-depth reasoning.",
+            "url": "https://github.com/everruns/bashkit/pull/3122#pullrequestreview-6300552148"
+          },
+          {
+            "finding": "`@chaliy` authored the switch to `ubuntu-24.04-arm` for `aarch64` Python wheels, emphasizing clean native builds over fragile cross-compilation workarounds and keeping `publish-python.yml` aligned with `publish-js.yml`.",
+            "url": "https://github.com/everruns/bashkit/pull/1495"
+          },
+          {
+            "finding": "`@bashkit-pr-reviewer[bot]` runs automated reviews on every PR, checking doc consistency, workflow/dependency invariants, and threat-model alignment.",
+            "url": "https://github.com/everruns/bashkit/pull/2863#pullrequestreview-5796288659"
+          },
+          {
+            "finding": "External contributor PRs (such as `@avkonst` in `#3107` and `@andreaTP` in `#3053`/`#3121`) receive detailed review feedback focusing on concrete verification evidence, bounds/timeouts, and matching docs to behavior.",
+            "url": "https://github.com/everruns/bashkit/pull/3107#discussion_r4868660251"
+          }
+        ],
+        "status": "searched"
+      },
+      "release_repositories": {
+        "coverage": {
+          "complete": true,
+          "scope": "Audited every release channel (PyPI, RISE PyPI, crates.io, npm, GitHub Releases, Homebrew tap) and verified exact wheel filenames on public PyPI for bashkit and all build/test dependencies."
+        },
+        "findings": "Public PyPI (`bashkit 0.24.0`) links `https://github.com/everruns/bashkit` and publishes `cp39-abi3` wheels for 7 native platforms plus Pyodide, with no `riscv64` wheel. RISE's index (`pypi.riseproject.dev/simple/bashkit/`) already hosts `cp39-abi3-manylinux_2_34_riscv64.manylinux_2_39_riscv64` wheels through `0.19.0`. All build (`maturin`) and core test dependencies are available on public PyPI for `riscv64` (`maturin` has a `manylinux_2_31_riscv64` wheel and the test frameworks are pure Python), so upstream workflows do not require `PIP_EXTRA_INDEX_URL=https://pypi.riseproject.dev/simple`. Other release channels (`crates.io`, `npm`, GitHub Releases CLI/C-API archives, `everruns/homebrew-tap`) do not ship `riscv64` binaries either.",
+        "queries": [
+          "python urllib inspection of https://pypi.org/pypi/bashkit/0.24.0/json, maturin, pytest, pytest-asyncio, pytest-timeout, uvloop, langchain-core, langgraph, fastapi, httpx, deepagents, pydantic-ai",
+          "pi-web-access fetch_content https://pypi.riseproject.dev/simple/bashkit/ and https://pypi.riseproject.dev/simple/maturin/",
+          "pi-web-access fetch_content https://crates.io/api/v1/crates/bashkit and https://registry.npmjs.org/@everruns/bashkit/latest",
+          "github-authenticated get_release_by_tag everruns/bashkit v0.24.0 and get_file_contents everruns/homebrew-tap Formula/bashkit.rb"
+        ],
+        "sources": [
+          {
+            "finding": "Latest release `0.24.0` publishes 9 files: `bashkit-0.24.0.tar.gz`, `cp39-abi3` wheels for `macosx_10_12_x86_64`, `macosx_11_0_arm64`, `manylinux2014_aarch64.manylinux_2_17_aarch64`, `manylinux2014_x86_64.manylinux_2_17_x86_64`, `musllinux_1_1_aarch64`, `musllinux_1_1_x86_64`, `pyemscripten_2025_0_wasm32`, and `win_amd64`. Zero `riscv64` wheels exist on pypi.org.",
+            "url": "https://pypi.org/pypi/bashkit/0.24.0/json"
+          },
+          {
+            "finding": "RISE hosts `cp39-abi3-manylinux_2_34_riscv64.manylinux_2_39_riscv64` wheels for `bashkit` `0.17.1`, `0.18.0`, `0.18.1`, `0.18.2`, and `0.19.0`.",
+            "url": "https://pypi.riseproject.dev/simple/bashkit/"
+          },
+          {
+            "finding": "Public PyPI ships `maturin-1.16.0-py3-none-manylinux_2_31_riscv64.musllinux_1_1_riscv64.whl` satisfying `maturin>=1.4,<2.0`. Core test deps (`pytest` 9.2.0, `pytest-asyncio` 1.5.0, `pytest-timeout` 2.4.0, `langchain-core` 1.9.5, `langgraph` 1.3.4, `fastapi` 0.168.1, `httpx` 0.29.0, `deepagents` 0.7.53, `pydantic-ai` 2.82.0) all publish `py3-none-any` wheels on PyPI; only optional `uvloop` (0.24.0) lacks a `riscv64` wheel.",
+            "url": "https://pypi.org/pypi/maturin/json"
+          },
+          {
+            "finding": "Separate Homebrew tap repository updated automatically by `cli-binaries.yml` for macOS arm64/x86_64 and Linux x86_64 CLI binaries.",
+            "url": "https://github.com/everruns/homebrew-tap/blob/main/Formula/bashkit.rb"
+          }
+        ],
+        "status": "searched"
+      },
+      "tracking_issue": {
+        "coverage": {
+          "complete": true,
+          "scope": "Read full tracking issue description, all comments (0 comments), task history file (/tmp/gh-aw/agent/history.json: 0 steering items, 0 plans, 0 timeline entries), and linked downstream recipe and metadata in riseproject-dev/python-wheels."
+        },
+        "findings": "Tracking issue `riseproject-dev/porting-agent#86` requests riscv64 support for `everruns/bashkit` (`bashkit` on PyPI) as a Level-0 upstreaming candidate requiring no RISE extra index. There are no issue comments and no prior task history (`generation: 0`, `revision: 0`). The linked downstream recipe in `riseproject-dev/python-wheels` proves `bashkit` builds and passes its full Python test suite on `linux/riscv64` (`manylinux` glibc, `cp39-abi3`) without any Rust or Python patches, while noting that `musllinux` is omitted because `rustup.rs` does not ship a `riscv64` musl host toolchain.",
+        "queries": [
+          "github-authenticated issue_read get riseproject-dev/porting-agent#86",
+          "github-authenticated issue_read get_comments riseproject-dev/porting-agent#86",
+          "github-authenticated get_file_contents riseproject-dev/python-wheels/.github/workflows/build-bashkit.yml",
+          "github-authenticated get_file_contents riseproject-dev/python-wheels/docs/packages/bashkit.yaml"
+        ],
+        "sources": [
+          {
+            "finding": "Opened by `@luhenry` on 2026-11-30 requesting riscv64 upstreaming for `everruns/bashkit` (PyPI package `bashkit`). Notes it is a Level-0 candidate (all build/runtime/test deps on pypi.org), version analysed `0.19.0`, build requirement `maturin<2.0,>=1.4`, no runtime deps, and 0 follow-up comments.",
+            "url": "https://github.com/riseproject-dev/porting-agent/issues/86"
+          },
+          {
+            "finding": "Downstream RISE cibuildwheel recipe builds `cp39-abi3-manylinux_riscv64` wheels for `crates/bashkit-python` with zero source patches, drops `musllinux` because `rustup.rs` ships no riscv64 musl host toolchain, and runs `pytest tests/ -v` across Python 3.9-3.14.",
+            "url": "https://github.com/riseproject-dev/python-wheels/blob/main/.github/workflows/build-bashkit.yml"
+          },
+          {
+            "finding": "Confirms published downstream `cp39-abi3-manylinux_2_34_riscv64.manylinux_2_39_riscv64` wheels for versions `0.17.1` through `0.19.0` with `musllinux` omitted.",
+            "url": "https://github.com/riseproject-dev/python-wheels/blob/main/docs/packages/bashkit.yaml"
+          }
+        ],
+        "status": "searched"
+      },
+      "upstream_issues": {
+        "coverage": {
+          "complete": true,
+          "scope": "Searched all open and closed issues in everruns/bashkit across RISC-V keywords, architecture/platform/wheel queries, and listed the 30 most recently updated issues."
+        },
+        "findings": "No upstream issues in `everruns/bashkit` discuss RISC-V (`riscv64`) support or raise any objections to adding Linux wheel architectures. Recent open and closed issues focus on shell execution behavior, Python bindings callback/stdin semantics, and embedded runtime features.",
+        "queries": [
+          "github-authenticated search_issues owner=everruns repo=bashkit query='riscv riscv64 rv64 rvv'",
+          "github-authenticated search_issues owner=everruns repo=bashkit query='architecture platform linux wheel aarch64 arm64 s390x ppc64le loong64'",
+          "github-authenticated search_issues owner=everruns repo=bashkit query='wheel python platform linux'",
+          "github-authenticated list_issues owner=everruns repo=bashkit orderBy=UPDATED_AT direction=DESC perPage=30"
+        ],
+        "sources": [
+          {
+            "finding": "Zero issues match RISC-V (`riscv`, `riscv64`, `rv64`, `rvv`) or Linux wheel architecture requests (`aarch64`, `arm64`, `s390x`, `ppc64le`, `loong64`). Recent issues focus on shell semantics (`#3141`-`#3145`), network credentials (`#3128`), and embedded Python VFS imports (`#3108`).",
+            "url": "https://github.com/everruns/bashkit/issues"
+          }
+        ],
+        "status": "searched"
+      },
+      "upstream_pull_requests": {
+        "coverage": {
+          "complete": true,
+          "scope": "Searched all open, closed, and merged PRs for RISC-V, maturin/publish-python, and aarch64/arm64; inspected complete commit history of .github/workflows/publish-python.yml from initial creation (#188) to HEAD and read key architectural PRs."
+        },
+        "findings": "No upstream PR has attempted or rejected `riscv64` support in `everruns/bashkit`. The strongest architectural precedent is `#1495` (`ci(python): build aarch64 wheels on native ubuntu-24.04-arm`), where `@chaliy` explicitly established native per-architecture runners in `.github/workflows/publish-python.yml` to avoid C crypto cross-compilation toolchain gaps (`ring` and `aws-lc-sys`). `#2190` established single-wheel-per-platform `cp39-abi3` packaging, and `#1351` shows that external contributor PRs extending the Python wheel matrix and updating `knowledge/` and `README.md` are welcomed.",
+        "queries": [
+          "github-authenticated search_pull_requests owner=everruns repo=bashkit query='riscv OR riscv64 OR rv64 OR rvv'",
+          "github-authenticated search_pull_requests owner=everruns repo=bashkit query='publish-python OR maturin OR manylinux'",
+          "github-authenticated search_pull_requests owner=everruns repo=bashkit query='aarch64 OR arm64 OR ubuntu-24.04-arm'",
+          "github-authenticated list_commits owner=everruns repo=bashkit path='.github/workflows/publish-python.yml' perPage=30 (pages 1-2)",
+          "github-authenticated pull_request_read get/comments/reviews for #1495, #1351, #1811, #2190, #2799, #2863, #3053, #3107, #3120, #3121, #3122"
+        ],
+        "sources": [
+          {
+            "finding": "Merged PR by `@chaliy` (`ci(python): build aarch64 wheels on native ubuntu-24.04-arm`) switched aarch64 Python wheel builds from cross-compilation on `ubuntu-latest` to native `ubuntu-24.04-arm` after cross-compiling `aws-lc-sys` (`AT_HWCAP2`) and `ring` (`__ARM_ARCH`) broke two consecutive releases.",
+            "url": "https://github.com/everruns/bashkit/pull/1495"
+          },
+          {
+            "finding": "Merged PR by `@chaliy` switched `bashkit` Python wheels to PyO3 `abi3-py39`, producing one `cp39-abi3` wheel per platform built with Python 3.12 and smoke-tested across Python 3.9-3.14.",
+            "url": "https://github.com/everruns/bashkit/pull/2190"
+          },
+          {
+            "finding": "External contributor PR by `@oliverlambson` adding Python 3.14 wheel publishing; updated `publish-python.yml`, `python.yml`, `pyproject.toml`, README, and `knowledge/` docs together and was merged smoothly by `@chaliy`.",
+            "url": "https://github.com/everruns/bashkit/pull/1351"
+          },
+          {
+            "finding": "Merged PR by `@chaliy` adding the Pyodide/Emscripten `wasm32` wheel alongside native wheels.",
+            "url": "https://github.com/everruns/bashkit/pull/1811"
+          },
+          {
+            "finding": "The only PR corpus matches for `riscv` were Dependabot/maintenance bumps (`#3069`, `#3072`, `#3074`) mentioning an upstream `sha2` 0.11.3 32-bit RISC-V `riscv_zknh` fix in release notes; zero PRs target riscv64 support for bashkit.",
+            "url": "https://github.com/everruns/bashkit/pull/3074"
+          }
+        ],
+        "status": "searched"
+      },
+      "website": {
+        "coverage": {
+          "complete": true,
+          "scope": "Fetched official website bashkit.sh (configured in site/astro.config.mjs) and parent product page everruns.com/projects/bashkit/, and searched bashkit.sh for platform/RISC-V mentions."
+        },
+        "findings": "The official website `https://bashkit.sh/` (built from `site/` in this repository) and `https://everruns.com/projects/bashkit/` describe `bashkit` and render the repository's `docs/` guides. Neither site mentions RISC-V or states any policy against adding `riscv64` wheel targets.",
+        "queries": [
+          "pi-web-access fetch_content https://bashkit.sh/ mode=readable",
+          "pi-web-access fetch_content https://everruns.com/projects/bashkit/ mode=readable",
+          "pi-web-access web_search 'site:bashkit.sh riscv OR platform OR python'"
+        ],
+        "sources": [
+          {
+            "finding": "Official site built from `site/` in the repo; presents quick starts for Rust (`cargo add bashkit`), Python (`pip install bashkit`), and TypeScript (`npm i @everruns/bashkit`) and renders `docs/` directly. No RISC-V mentions or platform restrictions.",
+            "url": "https://bashkit.sh/"
+          },
+          {
+            "finding": "Everruns ecosystem product overview linking `github.com/everruns/bashkit`, `bashkit.sh`, `crates.io`, and `npm`; no architecture-specific policy or RISC-V discussion.",
+            "url": "https://everruns.com/projects/bashkit/"
+          }
+        ],
+        "status": "searched"
+      }
+    },
+    "schema_version": 4,
+    "summary": "`everruns/bashkit` is a Rust monorepo implementing a sandboxed in-process POSIX bash interpreter and virtual filesystem, with Python bindings (`crates/bashkit-python`) published to PyPI as `bashkit` via `maturin` and PyO3 (`cp39-abi3` stable-ABI wheels). Its latest PyPI release (`0.24.0`, published 2026-12-11) provides 8 binary wheels (`x86_64` and `aarch64` Linux manylinux/musllinux, macOS `x86_64`/`arm64`, Windows `x86_64`, and Pyodide `wasm32`) plus an sdist, with no `riscv64` wheel.\n\nNo upstream RISC-V issues or PRs exist yet, and no `sw-ecosystem` project report exists for `bashkit`. Downstream `riseproject-dev/python-wheels` already builds and tests `bashkit` `0.17.1` through `0.19.0` on `linux/riscv64` (`cp39-abi3-manylinux_2_34_riscv64.manylinux_2_39_riscv64`) without any source patches. All build (`maturin>=1.4,<2.0`) and core test dependencies (`pytest`, `pytest-asyncio`, `pytest-timeout`, `langchain-core`, `langgraph`, `fastapi`, `httpx`, `deepagents`, `pydantic-ai`) are available on public PyPI as `riscv64` or pure-Python wheels, so no RISE index is needed.\n\nUpstream `.github/workflows/publish-python.yml` already follows a native per-architecture runner topology (`ubuntu-latest` for `x86_64`, `ubuntu-24.04-arm` for `aarch64`, introduced in `#1495` to avoid cross-compilation C crypto toolchain failures) and pins `PyO3/maturin-action@e83996d129638aa358a18fbd1dfb82f0b0fb5d3b` (v1.51.0), which natively maps `riscv64` hosts to `quay.io/pypa/manylinux_2_39_riscv64:latest`. We recommend `develop` under `configuration_integration` to add a native `ubuntu-24.04-riscv` glibc wheel build row to `.github/workflows/publish-python.yml`, keep `.github/workflows/python.yml` and workflow parity/supply-chain tests green, and update platform documentation in `knowledge/runtimes/python-package.md` and `crates/bashkit-python/README.md`.",
+    "tracking_issue_description_digest": "c37a3ed420c0cef7a3a2274bdcd1866d1150defe48a3aac0e32d7ef9b28403d5"
+  },
+  "digests": {
+    "artifact": "sha256:da01f772d707cd6b46c6eef8f0c64be3ca2da03ece5c5642dd884317ed95ae5f"
+  },
+  "evidence_id": "plan-everruns--bashkit--86-r0",
+  "kind": "plan",
+  "limitations": [],
+  "policy_version": "2026-11-18.1-proposed",
+  "schema_version": 1,
+  "summary": "Planned riscv64 Linux wheel upstreaming for everruns/bashkit (v0.24.0). Latest PyPI release ships 8 wheels (x86_64/aarch64 manylinux and musllinux, macOS x86_64/arm64, Windows x86_64, Pyodide wasm32) plus sdist, with no riscv64 wheel. Upstream publish-python.yml already uses native per-architecture runners (ubuntu-24.04-arm for aarch64, added in #1495 to avoid cross-compile crypto toolchain gaps) and pins PyO3/maturin-action v1.51.0, which natively supports riscv64 via quay.io/pypa/manylinux_2_39_riscv64:latest. Downstream riseproject-dev/python-wheels already builds and tests cp39-abi3-manylinux_2_34_riscv64.manylinux_2_39_riscv64 wheels cleanly with zero source patches, and all build/core-test dependencies have riscv64 or pure-Python wheels on public PyPI. Recommended decision: develop (configuration_integration) adding a native ubuntu-24.04-riscv glibc build row to .github/workflows/publish-python.yml, optional riscv64 validation in .github/workflows/python.yml, and platform documentation updates in knowledge/runtimes/python-package.md and crates/bashkit-python/README.md."
+}
