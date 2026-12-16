@@ -1,0 +1,35 @@
+{
+  "at": "2026-12-16T13:15:27.389220+00:00",
+  "cause": {
+    "id": "49801420239",
+    "type": "result"
+  },
+  "contribution_id": "sagemath--memory_allocator/16",
+  "details": {
+    "branch_head": "f4b66681bb6f8740867eb33804681748cc691cf2",
+    "charged": [
+      "failed_tasks"
+    ],
+    "from_state": "development.agent_running",
+    "head": "f4b66681bb6f8740867eb33804681748cc691cf2",
+    "previous_head": "611341514edab24943d90e0d296aec554f8384c0",
+    "report_evidence_id": "report-sagemath--memory_allocator--16-r3-49801420239",
+    "result_status": "pushed",
+    "to_state": "development.waiting_ci",
+    "verb": "record_pushed_patch"
+  },
+  "from": {
+    "activity": "agent_running"
+  },
+  "kind": "record_pushed_patch",
+  "revision_bumped": false,
+  "run": {
+    "attempt": 1,
+    "id": 49805151017
+  },
+  "schema_version": 1,
+  "sequence": 14,
+  "to": {
+    "activity": "waiting_ci"
+  }
+}

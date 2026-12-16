@@ -22,10 +22,16 @@
   },
   "ci_bootstrap_head": null,
   "ci_rerun": null,
-  "clean_head_ci_dispatch": null,
+  "clean_head_ci_dispatch": {
+    "dispatched": true,
+    "head_sha": "d65bbd18bca3379057d1435fcd68abd04e91a5b7",
+    "reason": "dispatched: the required workflow was dispatched on the upstream branch",
+    "run_id": 49805382525,
+    "workflow": ".github/workflows/ci.yml"
+  },
   "clean_head_ci_evidence_id": null,
-  "clean_head_ci_since": null,
-  "clean_head_sha": null,
+  "clean_head_ci_since": "2026-12-16T13:15:27.389220+00:00",
+  "clean_head_sha": "d65bbd18bca3379057d1435fcd68abd04e91a5b7",
   "contribution_id": "gmpy2--gmpy2/15",
   "created_at": "2026-12-15T18:08:04.655690+00:00",
   "debug_commits": [],
@@ -111,7 +117,7 @@
     "number": 15,
     "url": "https://github.com/riseproject-dev/porting-agent/issues/15"
   },
-  "updated_at": "2026-12-16T13:13:03.870213+00:00",
+  "updated_at": "2026-12-16T13:15:27.389220+00:00",
   "upstream": {
     "base_ref": "master",
     "base_sha": "2f1bda0278c64bfed9dd358084b14dbb01f716b4",

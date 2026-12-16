@@ -1,0 +1,26 @@
+{
+  "at": "2026-12-16T13:15:27.389220+00:00",
+  "cause": {
+    "id": "ci-1498179875-49682028503-2",
+    "type": "observation"
+  },
+  "contribution_id": "openai--tiktoken/14",
+  "details": {
+    "clean_head": "cfeba54987b175a9b6998c20a0903493c84689aa",
+    "evidence_id": "ci-1498179875-49682028503-2",
+    "from_state": "handoff.preparing",
+    "head": "85f786c77157a83917f923684d598f19de79350d",
+    "to_state": "handoff.preparing",
+    "verb": "accept_clean_head_ci"
+  },
+  "from": {},
+  "kind": "accept_clean_head_ci",
+  "revision_bumped": false,
+  "run": {
+    "attempt": 1,
+    "id": 49805151017
+  },
+  "schema_version": 1,
+  "sequence": 21,
+  "to": {}
+}
