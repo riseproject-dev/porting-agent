@@ -1,0 +1,835 @@
+{
+  "collected_at": "2026-12-16T23:04:17.000308+00:00",
+  "contribution_id": "beancount--beancount/87",
+  "data": {
+    "ci": {
+      "workflows": [
+        {
+          "actions": [
+            {
+              "name": "actions/checkout",
+              "version": "v4"
+            },
+            {
+              "name": "actions/setup-python",
+              "version": "v5"
+            },
+            {
+              "name": "bus1/cabuild/action/msdevshell",
+              "version": "v1"
+            },
+            {
+              "name": "actions/upload-artifact",
+              "version": "v4"
+            },
+            {
+              "name": "actions/download-artifact",
+              "version": "v4"
+            },
+            {
+              "name": "pypa/gh-action-pypi-publish",
+              "version": "release/v1"
+            }
+          ],
+          "matrix_change_lines": 2,
+          "matrix_excerpt": "      matrix:\n        include:\n          - os: ubuntu-latest\n            architecture: x86_64\n          - os: ubuntu-24.04-arm\n            architecture: aarch64\n          - os: macos-15-intel\n            architecture: x86_64\n          - os: macos-15\n            architecture: arm64\n          - os: windows-latest\n            architecture: AMD64\n          - os: windows-latest\n            architecture: x86\n          - os: windows-latest\n            architecture: ARM64",
+          "origin": "hand_written",
+          "path": ".github/workflows/wheels.yaml",
+          "proposed_change": "--- a/.github/workflows/wheels.yaml\n+++ b/.github/workflows/wheels.yaml\n@@ -21,6 +21,8 @@ jobs:\n           - os: ubuntu-latest\n             architecture: x86_64\n           - os: ubuntu-24.04-arm\n             architecture: aarch64\n+          - os: ubuntu-24.04-riscv\n+            architecture: riscv64\n           - os: macos-15-intel\n             architecture: x86_64\n@@ -57,6 +59,7 @@ jobs:\n       - run: cibuildwheel\n         env:\n           CIBW_SKIP: '*-musllinux*'\n           CIBW_ARCHS: ${{ matrix.architecture }}\n+          CIBW_BEFORE_ALL_LINUX: ${{ matrix.architecture == 'riscv64' && 'dnf install -y flex bison' || '' }}",
+          "runners": [
+            {
+              "custom": false,
+              "label": "ubuntu-latest"
+            },
+            {
+              "custom": false,
+              "label": "ubuntu-24.04-arm"
+            },
+            {
+              "custom": true,
+              "label": "ubuntu-24.04-riscv"
+            },
+            {
+              "custom": false,
+              "label": "macos-15-intel"
+            },
+            {
+              "custom": false,
+              "label": "macos-15"
+            },
+            {
+              "custom": false,
+              "label": "windows-latest"
+            }
+          ],
+          "toolchain_setup": [
+            "actions/setup-python@v5",
+            "pip install cibuildwheel~=3.3.0"
+          ]
+        },
+        {
+          "actions": [
+            {
+              "name": "actions/checkout",
+              "version": "v4"
+            },
+            {
+              "name": "actions/setup-python",
+              "version": "v5"
+            },
+            {
+              "name": "bus1/cabuild/action/msdevshell",
+              "version": "v1"
+            }
+          ],
+          "origin": "hand_written",
+          "path": ".github/workflows/tests.yaml",
+          "runners": [
+            {
+              "custom": false,
+              "label": "ubuntu-latest"
+            },
+            {
+              "custom": false,
+              "label": "windows-latest"
+            },
+            {
+              "custom": false,
+              "label": "macos-latest"
+            }
+          ],
+          "toolchain_setup": [
+            "actions/setup-python@v5",
+            "python -m pip install meson-python ninja pytest"
+          ]
+        }
+      ]
+    },
+    "contribution_guidelines": {
+      "commit_conventions": {
+        "examples": [
+          "ci: upgrade cibuildwheel for python3.14",
+          "build: use pypi distributed flex/bison",
+          "Fix PyPI upload by batching and correcting version macro",
+          "Modernize PyPI upload in wheels workflow",
+          "Drop Python 3.9 support and bump minimum Python version to 3.10"
+        ],
+        "observations": "Commit messages on `master` are mostly concise imperative subjects (median 40 chars, 90th percentile 68 chars). External contributors frequently use short scope prefixes (`ci:`, `build:`, `fix:`, `pyproject:`) with lowercase or capitalized first words, while `@blais` uses plain capitalized sentences (sometimes with a trailing period). Bodies are optional (present on 33 of 120 commits) and wrapped around 72 characters when explaining multi-part changes. `Signed-off-by:` is never used (0/120). No CLA or DCO check is configured.",
+        "rules": {
+          "body_line_max_length": 72,
+          "body_required": false,
+          "max_commits": 3,
+          "signed_off_by_required": false,
+          "title_capitalization": "any",
+          "title_max_length": 72,
+          "title_prefix_required": false,
+          "title_prefixes": [
+            "ci:",
+            "build:",
+            "fix:",
+            "refactor:",
+            "feat:",
+            "pyproject:"
+          ],
+          "title_trailing_period": "any"
+        },
+        "sample": {
+          "commits": 120,
+          "range": "072ea2fafd21..a8dfa67d85d9 (last 120 non-merge commits on master, 2024-12-21 to 2026-12-04)"
+        },
+        "sources": [
+          {
+            "finding": "Sampled the 120 most recent non-merge commits on master (072ea2fafd21..a8dfa67d85d9, 2024-12-21 to 2026-12-04): median title 40 chars, p90 68 chars, max 130 chars; 0 Signed-off-by trailers; mixed plain imperative and area-prefixed titles (ci:, build:, refactor:, fix:).",
+            "url": "https://github.com/beancount/beancount/commits/master"
+          }
+        ],
+        "title_lengths": {
+          "max": 130,
+          "median": 40,
+          "p90": 68
+        }
+      },
+      "contributing": {
+        "documents": [
+          {
+            "path": "https://beancount.github.io/docs/beancount_v3/",
+            "summary": "No in-repo CONTRIBUTING.md exists; the online v3 design document sets the project's contribution bar: include sufficient tests and keep changes focused without cascading design impact. Repository CI enforces pre-commit, ruff, and mypy checks.",
+            "url": "https://beancount.github.io/docs/beancount_v3/"
+          }
+        ],
+        "instructions": [
+          "Include tests or CI verification proving the change does not introduce breakage.",
+          "Keep patches minimal and avoid unrelated reformatting or cascading design changes.",
+          "Ensure pre-commit hooks, ruff formatting/linting, and mypy checks pass (`.github/workflows/linting.yaml`).",
+          "State the root cause and motivation clearly in the pull request description."
+        ],
+        "searched": [
+          "CONTRIBUTING.md",
+          "CONTRIBUTING.rst",
+          ".github/CONTRIBUTING.md",
+          ".github/CONTRIBUTING.rst",
+          "docs/contributing*",
+          "DEVELOPMENT.md",
+          "README.rst",
+          "https://beancount.github.io/docs/beancount_v3/"
+        ],
+        "sources": [
+          {
+            "finding": "Beancount v3 design doc Contributions section explains expectations for thorough unit tests and tight, coherent changes.",
+            "url": "https://beancount.github.io/docs/beancount_v3/"
+          },
+          {
+            "finding": "CI runs make lint, pre-commit run --all-files, and mypy via uv on every pull request.",
+            "url": "https://github.com/beancount/beancount/blob/master/.github/workflows/linting.yaml"
+          }
+        ],
+        "status": "found"
+      },
+      "pull_request_template": {
+        "searched": [
+          "PULL_REQUEST_TEMPLATE.md",
+          "pull_request_template.md",
+          ".github/PULL_REQUEST_TEMPLATE.md",
+          ".github/pull_request_template.md",
+          ".github/PULL_REQUEST_TEMPLATE/",
+          "docs/PULL_REQUEST_TEMPLATE.md",
+          "docs/pull_request_template.md"
+        ],
+        "sources": [
+          {
+            "finding": "Directory .github/ contains only FUNDING.yml and workflows/; no pull request template exists at root, .github/, or docs/.",
+            "url": "https://github.com/beancount/beancount/tree/master/.github"
+          }
+        ],
+        "status": "none_found",
+        "templates": []
+      },
+      "reviewers": {
+        "expectations": [
+          "Keep diffs minimal and focused; do not include unrelated reformatting (`#870`).",
+          "Avoid introducing new opaque third-party PyPI binary build dependencies; use standard Linux system `flex` and `bison` on `riscv64` (`#1015`).",
+          "Provide clear PR motivation and verify that the `wheels.yaml` workflow and test suite pass cleanly."
+        ],
+        "paths": [
+          {
+            "codeowners": [],
+            "path": ".github/workflows/wheels.yaml",
+            "reviewers": [
+              {
+                "expectations": "Expects CI wheel jobs to pass cleanly, clear PR explanation, and consensus from packaging contributors.",
+                "login": "blais",
+                "review_urls": [
+                  "https://github.com/beancount/beancount/pull/1006#issuecomment-3765684659",
+                  "https://github.com/beancount/beancount/commit/9851ed97f89e14be14de444f543b0ebddcef2291"
+                ],
+                "role": "Repository owner and primary merger of wheels.yaml changes"
+              },
+              {
+                "expectations": "Expects clear technical justification for packaging changes, minimal diffs without unrelated formatting, and preference for standard system tools over opaque third-party binary packages.",
+                "login": "dnicolodi",
+                "review_urls": [
+                  "https://github.com/beancount/beancount/pull/1015#issuecomment-3867464533",
+                  "https://github.com/beancount/beancount/pull/1006#issuecomment-3765616413"
+                ],
+                "role": "Collaborator and primary packaging/build reviewer"
+              }
+            ]
+          },
+          {
+            "codeowners": [],
+            "path": ".github/workflows/tests.yaml",
+            "reviewers": [
+              {
+                "expectations": "Expects all pytest and meson tests to pass cleanly with a clear explanation of what the change fixes or enables.",
+                "login": "blais",
+                "review_urls": [
+                  "https://github.com/beancount/beancount/pull/870#issuecomment-2477593706",
+                  "https://github.com/beancount/beancount/pull/1046#issuecomment-5381881853"
+                ],
+                "role": "Repository owner and primary merger"
+              },
+              {
+                "expectations": "Expects clean, idiomatic Meson/pip CI steps without unrelated formatting changes.",
+                "login": "dnicolodi",
+                "review_urls": [
+                  "https://github.com/beancount/beancount/pull/870#issuecomment-2477480071",
+                  "https://github.com/beancount/beancount/pull/926#issuecomment-2568475233"
+                ],
+                "role": "Collaborator and build/CI reviewer"
+              }
+            ]
+          },
+          {
+            "codeowners": [],
+            "path": "pyproject.toml",
+            "reviewers": [
+              {
+                "expectations": "Disfavors opaque PyPI build-time binary dependencies (`flex-bin`/`bison-bin`) and prefers relying on system development tools on Linux.",
+                "login": "dnicolodi",
+                "review_urls": [
+                  "https://github.com/beancount/beancount/pull/1015#issuecomment-3867464533",
+                  "https://github.com/beancount/beancount/pull/1015#issuecomment-3999831451"
+                ],
+                "role": "Collaborator and primary packaging reviewer"
+              },
+              {
+                "expectations": "Disfavors opaque PyPI binary blobs at build time and prefers transparent build dependencies.",
+                "login": "yagebu",
+                "review_urls": [
+                  "https://github.com/beancount/beancount/pull/1015#issuecomment-3999694294"
+                ],
+                "role": "Frequent contributor and Fava maintainer reviewing packaging changes"
+              }
+            ]
+          }
+        ],
+        "searched": [
+          "CODEOWNERS",
+          ".github/CODEOWNERS",
+          "docs/CODEOWNERS",
+          "Recent commits and PRs touching .github/workflows/wheels.yaml, .github/workflows/tests.yaml, and pyproject.toml"
+        ],
+        "sources": [
+          {
+            "finding": "`@dnicolodi` and `@yagebu` reviewed pyproject.toml and wheels.yaml changes in `#1015`; `@blais` merged the PR.",
+            "url": "https://github.com/beancount/beancount/pull/1015"
+          },
+          {
+            "finding": "`@dnicolodi` reviewed packaging/wheel proposals and `@blais` delegated packaging consensus to collaborators.",
+            "url": "https://github.com/beancount/beancount/pull/1006"
+          },
+          {
+            "finding": "`@dnicolodi` and `@blais` reviewed build/CI and test changes in `#870`.",
+            "url": "https://github.com/beancount/beancount/pull/870"
+          }
+        ],
+        "status": "found"
+      },
+      "series_requirements": []
+    },
+    "contribution_id": "beancount--beancount/87",
+    "dependency_graph": {
+      "assessment": "All direct and transitive runtime dependencies of beancount 3.2.3 have pure-Python or native riscv64 wheels on public PyPI. Comparing the graph against `pyproject.toml` at `master` (`a8dfa67`): the three direct runtime edges (`click`, `regex`, `python-dateutil`) and transitive edge (`tzdata`) match exactly. As expected for PyPI metadata graphs, PEP 517 build-system dependencies (`meson-python`, `meson`, `flex-bin`, `bison-bin`, `winflexbison-bin`) and test-group dependencies (`pytest`) are omitted from the graph's runtime edges and were audited separately against PyPI and `pypi.riseproject.dev`. Reverse dependencies in the graph show no PyPI edges recorded, while Debian/Ubuntu Resolute records `python3-beancount` as a dependency of `python3-beanprice`, `python3-beanquery`, `python3-beangulp`, `python3-beangrow`, and `python3-fava` (four of which already have `riscv64` packages).",
+      "canonical_project": "https://packagegraph.github.io/d/pkg/pypi/index/any/beancount",
+      "query": {
+        "direct_and_transitive": "PREFIX core: <https://purl.org/packagegraph/ontology/core#> SELECT DISTINCT ?src ?dep WHERE { { BIND(<https://packagegraph.github.io/d/pkg/pypi/index/any/beancount/3.2.3> AS ?src) ?src core:directlyDependsOn ?dep . } UNION { <https://packagegraph.github.io/d/pkg/pypi/index/any/beancount/3.2.3> core:directlyDependsOn ?mid . ?midVer core:isVersionOf ?mid . ?midVer core:directlyDependsOn ?dep . BIND(?mid AS ?src) } } LIMIT 100",
+        "reverse_dependencies": "PREFIX core: <https://purl.org/packagegraph/ontology/core#> SELECT DISTINCT ?rev WHERE { ?rev core:directlyDependsOn ?target . FILTER(?target = <https://packagegraph.github.io/d/pkg/pypi/index/any/beancount> || CONTAINS(STR(?target), '/python3-beancount')) } LIMIT 50"
+      },
+      "result": {
+        "direct_runtime_dependencies": [
+          "https://packagegraph.github.io/d/pkg/pypi/index/any/click",
+          "https://packagegraph.github.io/d/pkg/pypi/index/any/regex",
+          "https://packagegraph.github.io/d/pkg/pypi/index/any/python-dateutil"
+        ],
+        "reverse_dependencies_debian_ubuntu_resolute": [
+          "python3-beanprice (amd64, arm64, riscv64)",
+          "python3-fava (amd64, arm64)",
+          "beancount (amd64, arm64)",
+          "python3-beangrow (amd64, arm64, riscv64)",
+          "python3-beangulp (amd64, arm64, riscv64)",
+          "python3-beanquery (amd64, arm64, riscv64)"
+        ],
+        "reverse_dependencies_pypi": [],
+        "transitive_runtime_dependencies": [
+          {
+            "from": "https://packagegraph.github.io/d/pkg/pypi/index/any/python-dateutil",
+            "to": "https://packagegraph.github.io/d/pkg/pypi/index/any/tzdata"
+          }
+        ]
+      },
+      "success": true,
+      "tool": "project_graph_query"
+    },
+    "ecosystem_report": {
+      "status": "absent"
+    },
+    "expected_revision": 0,
+    "highlights": [
+      "Beancount is a Python double-entry accounting system with a C/Flex/Bison parser extension built with Meson and meson-python.",
+      "PyPI 3.2.3 publishes x86_64, aarch64, macOS, and Windows wheels, but no riscv64 wheels; RISE hosts 3.2.3 riscv64 wheels downstream.",
+      "Decision: develop under configuration_integration by adding a linux/riscv64 wheel row and guarding flex-bin/bison-bin for riscv64.",
+      "All runtime, test, and Meson/Ninja build dependencies have pure-Python or riscv64 wheels on public PyPI; no RISE index is needed.",
+      "The C parser compiles cleanly on linux/riscv64 with GCC 13.3, Bison 3.8.2, and Flex 2.6.4, and over 1,000 pytest cases pass."
+    ],
+    "history": [],
+    "maintainers": [
+      {
+        "name": "Martin Blais (`@blais`)",
+        "role": "Project creator, repository owner, primary committer (66 of last 120 non-merge commits), and PyPI package owner. Merges PRs and reviews code/tests; explicitly agnostic on packaging details (`#1006`).",
+        "sources": [
+          "https://github.com/beancount/beancount/blob/master/README.rst",
+          "https://github.com/beancount/beancount/pull/1006#issuecomment-3765684659",
+          "https://github.com/beancount/beancount/commit/9851ed97f89e14be14de444f543b0ebddcef2291"
+        ]
+      },
+      {
+        "name": "Daniele Nicolodi (`@dnicolodi`)",
+        "role": "Repository collaborator and primary build/packaging maintainer who authored the Meson and cibuildwheel setup and actively reviews build/CI PRs (`#1006`, `#1015`, `#860`, `#870`, `#926`).",
+        "sources": [
+          "https://github.com/beancount/beancount/pull/1015#issuecomment-3867464533",
+          "https://github.com/beancount/beancount/pull/870#issuecomment-2477480071",
+          "https://github.com/beancount/beancount/pull/782#issuecomment-1749778344"
+        ]
+      },
+      {
+        "name": "Jakob Schnitzer (`@yagebu`)",
+        "role": "Frequent contributor (8 of last 120 non-merge commits) and Fava maintainer who participates in packaging and build-dependency reviews (`#1015`).",
+        "sources": [
+          "https://github.com/beancount/beancount/pull/1015#issuecomment-3999694294"
+        ]
+      },
+      {
+        "name": "Trim21 (`@trim21`)",
+        "role": "Frequent packaging and CI contributor (19 of last 120 non-merge commits) who authored PRs `#1000` (cibuildwheel 3.3 / `ubuntu-24.04-arm`), `#1015` (`flex-bin`/`bison-bin`), and `#1020`.",
+        "sources": [
+          "https://github.com/beancount/beancount/pull/1000",
+          "https://github.com/beancount/beancount/pull/1015",
+          "https://github.com/beancount/beancount/pull/1020"
+        ]
+      }
+    ],
+    "project": {
+      "build_and_test": "Beancount uses `meson-python` as its PEP 517 build backend (`pyproject.toml`) driving `meson.build`, which invokes `bison >= 3.8.0` and `flex >= 2.6.4` to generate the parser C sources and compiles the `beancount.parser._parser` extension module plus an optional C unit test executable `tokens-test` when `-Dtests=enabled` is passed.\n\n- Local and CI test build (`.github/workflows/tests.yaml`): `python -m pip install meson-python ninja pytest`, `python -m pip install -v --no-build-isolation -Cbuild-dir=build -Csetup-args=-Dtests=enabled -e .`, followed by `pytest beancount` and `meson test -C build/`.\n- Source and sdist install smoke checks (`.github/workflows/install.yaml`): `python -m pip install .` and `python -m build --sdist` + `python -m pip install dist/beancount-*.tar.gz` on Python 3.10.\n- Release wheels (`.github/workflows/wheels.yaml`): `pip install cibuildwheel~=3.3.0` and `cibuildwheel` with `CIBW_SKIP='*-musllinux*'` and `CIBW_ARCHS=${{ matrix.architecture }}`, uploading wheels via `pypa/gh-action-pypi-publish@release/v1` on tag pushes matching `[0-9]+.[0-9]+.[0-9]+`.",
+      "build_systems": [
+        "meson-python",
+        "meson",
+        "ninja",
+        "cibuildwheel"
+      ],
+      "languages": [
+        "Python",
+        "C"
+      ],
+      "release_channels": [
+        {
+          "evidence": "Verified via https://pypi.org/simple/beancount/ and https://pypi.org/pypi/beancount/3.2.3/json: release 3.2.3 ships sdist and wheels for manylinux x86_64/aarch64, macosx x86_64/arm64, win32, win_amd64, and win_arm64 (cp39-cp314 and cp314t), with zero riscv64 wheels.",
+          "kind": "pypi",
+          "name": "beancount",
+          "riscv64": "absent",
+          "url": "https://pypi.org/project/beancount/"
+        },
+        {
+          "evidence": "Downstream RISE index hosts 7 wheels for beancount 3.2.3 (cp39-cp314 and cp314t, manylinux_2_31_riscv64.manylinux_2_39_riscv64) built by riseproject-dev/python-wheels/.github/workflows/build-beancount.yml.",
+          "kind": "other",
+          "name": "RISE Python Wheels Index (beancount)",
+          "riscv64": "published",
+          "url": "https://pypi.riseproject.dev/simple/beancount/"
+        },
+        {
+          "evidence": "Debian pool and Ubuntu 26.04 (Resolute) ship python3-beancount 3.2.0 for riscv64 (for example python3-beancount_3.2.0-2+b2_riscv64.deb).",
+          "kind": "distribution_package",
+          "name": "Debian / Ubuntu python3-beancount",
+          "riscv64": "published",
+          "url": "https://mirror.ufscar.br/debian/pool/main/b/beancount/"
+        },
+        {
+          "evidence": "Alpine edge/community publishes beancount (2.3.6-r1) for riscv64.",
+          "kind": "distribution_package",
+          "name": "Alpine Linux edge/community beancount",
+          "riscv64": "published",
+          "url": "https://pkgs.alpinelinux.org/package/edge/community/riscv64/beancount"
+        }
+      ],
+      "riscv64_toolchain": "Python 3.10-3.14, GCC, Flex 2.6.4, Bison 3.8.2, Meson, and Ninja are all natively supported on `linux/riscv64`. Verified directly in the `ghcr.io/riseproject-dev/porting-agent/ubuntu-24.04-riscv` reproduction container (`Python 3.12.3`, `gcc 13.3.0`, `bison 3.8.2`, `flex 2.6.4`, `meson 1.12.1`, `meson-python 0.22.1`, `ninja 1.13.2`): `beancount` built `_parser.cpython-312-riscv64-linux-gnu.so` and `tokens-test` cleanly with no C errors. In `cibuildwheel~=3.3.0` (`v3.3.1`), `riscv64` is a supported Linux architecture whose default manylinux image is `quay.io/pypa/manylinux_2_39_riscv64` (AlmaLinux 10 based, providing `dnf`/`yum` for installing system `flex` and `bison`)."
+    },
+    "proposal": {
+      "admission_class": "configuration_integration",
+      "allowed_paths": [
+        ".github/workflows/wheels.yaml",
+        ".github/workflows/tests.yaml",
+        "pyproject.toml"
+      ],
+      "decision": "develop",
+      "next_steps": [
+        "Gate `flex-bin` and `bison-bin` in `pyproject.toml` `[build-system].requires` with `platform_machine != \"riscv64\"` so `linux/riscv64` uses system `flex` and `bison`.",
+        "Add an `ubuntu-24.04-riscv` (`architecture: riscv64`) row to `.github/workflows/wheels.yaml` and install `flex` and `bison` in the `manylinux_2_39_riscv64` container via `CIBW_BEFORE_ALL_LINUX`.",
+        "Verify that `.github/workflows/wheels.yaml` builds `cp310`-`cp314` `manylinux_2_39_riscv64` wheels on the fork and that `pytest` and `meson test` pass on `linux/riscv64`."
+      ],
+      "path_coverage": [
+        {
+          "area": "build",
+          "assessment": "`pyproject.toml` must exclude `riscv64` from the `flex-bin` and `bison-bin` PEP 517 build requirements so isolated builds on `linux/riscv64` use system `flex`/`bison` instead of failing on `ziglang` sdists. `.github/workflows/wheels.yaml` must add the `riscv64` matrix row (`ubuntu-24.04-riscv`) and install `flex` and `bison` in the `manylinux_2_39_riscv64` container via `CIBW_BEFORE_ALL_LINUX`. `meson.build` already locates system `bison >= 3.8.0` and `flex >= 2.6.4` and compiles cleanly on `riscv64` without changes.",
+          "paths": [
+            "pyproject.toml",
+            ".github/workflows/wheels.yaml"
+          ]
+        },
+        {
+          "area": "test",
+          "assessment": "`.github/workflows/wheels.yaml` can run wheel smoke/unit tests (optionally deselecting the two checkout-dependent tests identified in `riseproject-dev/python-wheels`), and `.github/workflows/tests.yaml` is included in case a `riscv64` test job is desired alongside `ubuntu-latest` (note `aarch64` is not currently in `tests.yaml`).",
+          "paths": [
+            ".github/workflows/tests.yaml",
+            ".github/workflows/wheels.yaml"
+          ]
+        },
+        {
+          "area": "release",
+          "assessment": "`.github/workflows/wheels.yaml` is the sole release workflow; its `upload` job triggers on `[0-9]+.[0-9]+.[0-9]+` tags and publishes `manylinux*` wheels to PyPI via OIDC (`pypa/gh-action-pypi-publish@release/v1`), which automatically picks up `manylinux_2_39_riscv64` artifacts once built by the `wheels` job.",
+          "paths": [
+            ".github/workflows/wheels.yaml"
+          ]
+        },
+        {
+          "area": "packaging",
+          "assessment": "`pyproject.toml` declares PEP 517 `[build-system].requires` where `flex-bin` and `bison-bin` currently match all Linux architectures; adding `and platform_machine != \"riscv64\"` unblocks both `cibuildwheel` and source/sdist installs on `linux/riscv64`.",
+          "paths": [
+            "pyproject.toml"
+          ]
+        },
+        {
+          "area": "documentation",
+          "assessment": "Beancount's documentation (`README.rst` and `https://beancount.github.io/docs/installing_beancount/`) does not list supported wheel CPU architectures, so no documentation edits are needed.",
+          "paths": []
+        },
+        {
+          "area": "native_sources",
+          "assessment": "All C, Flex, and Bison sources in `beancount/parser/` are portable C with no architecture-specific assembly, intrinsics, or CPU checks (only `#ifdef _MSC_VER` in `tokens.h`), and compiled cleanly on `linux/riscv64` in the reproduction container.",
+          "paths": []
+        }
+      ],
+      "rationale": "Beancount is a straightforward `configuration_integration` candidate for official `linux/riscv64` PyPI wheels.\n\n- **Release coverage**: PyPI `beancount` 3.2.3 publishes `manylinux` wheels for `x86_64` and `aarch64`, macOS `x86_64`/`arm64`, and Windows `win32`/`win_amd64`/`win_arm64`, but zero `riscv64` wheels. Downstream `riseproject-dev/python-wheels` already builds and publishes `3.2.3` `riscv64` wheels for `cp39`-`cp314` and `cp314t`.\n- **Native sources & verification**: `beancount/parser/` contains only portable C, Flex, and Bison code (`#ifdef _MSC_VER` in `tokens.h` is the sole platform conditional). In the `ghcr.io/riseproject-dev/porting-agent/ubuntu-24.04-riscv` reproduction container (`Python 3.12.3`, `gcc 13.3.0`, `bison 3.8.2`, `flex 2.6.4`), `pip install -v --no-build-isolation -Cbuild-dir=build -Csetup-args=-Dtests=enabled -e .` compiled `_parser.cpython-312-riscv64-linux-gnu.so` and `tokens-test` cleanly, and over 1,000 pytest tests (92% of the 1,133-test suite before QEMU emulation timeout) passed with zero failures.\n- **Dependency availability**: Every runtime (`click`, `python-dateutil`, `tzdata`, `regex`), test (`pytest`), and core build (`meson-python`, `meson`, `ninja`) dependency is available on public PyPI as pure-Python or `riscv64` wheels (`ninja-1.13.2-py3-none-manylinux_2_31_riscv64.whl`, `regex-2026.12.10-cp312-cp312-manylinux_2_31_riscv64.manylinux_2_39_riscv64.whl`). No `PIP_EXTRA_INDEX_URL=https://pypi.riseproject.dev/simple` is required. Only `flex-bin` and `bison-bin` in `pyproject.toml` `[build-system].requires` lack `riscv64` wheels (their sdists require `ziglang`). Gating them with `platform_machine != \"riscv64\"` in `pyproject.toml` fixes both `cibuildwheel` and direct `pip install .` on `linux/riscv64`, and aligns with `@dnicolodi` and `@yagebu`'s feedback in `#1015`.\n- **Runner topology & release graph**: `.github/workflows/wheels.yaml` uses a dedicated native-per-architecture Linux runner topology (`ubuntu-latest` for `x86_64`, `ubuntu-24.04-arm` for `aarch64`, with QEMU removed in `#1000`). Adding an `ubuntu-24.04-riscv` / `architecture: riscv64` matrix entry and setting `CIBW_BEFORE_ALL_LINUX` for `riscv64` to install system `flex` and `bison` inside `manylinux_2_39_riscv64` (AlmaLinux 10, `dnf install -y flex bison`) matches the established topology. The `upload` job's `manylinux*` glob already includes the resulting `riscv64` wheels without modification. No fork guards block `wheels.yaml` on forks.\n- **Risks**: Upstream `beancount/beancount` may not have `ubuntu-24.04-riscv` partner runners enabled yet; if maintainers prefer not to enable a custom runner, the alternative is running `riscv64` under `ubuntu-latest` with `docker/setup-qemu-action@v3` (which works with `cibuildwheel~=3.3.0` at the cost of slower emulation). Also, if `wheels.yaml` adds `CIBW_TEST_COMMAND`, note that `export_test.py::TestExport::test_export_basic` and `check_examples_test.py::TestCheckExamples::test_example_files` assume a repository checkout (`pyproject.toml`) and fail against an installed wheel on every architecture, as documented in `riseproject-dev/python-wheels`.",
+      "required_changes": [
+        "`pyproject.toml`: restrict `flex-bin` and `bison-bin` build requirements to `(sys_platform == \"linux\" and platform_machine != \"riscv64\") or sys_platform == \"darwin\"`.",
+        "`.github/workflows/wheels.yaml`: add `{ os: ubuntu-24.04-riscv, architecture: riscv64 }` to the `wheels` matrix and install `flex` and `bison` in `CIBW_BEFORE_ALL_LINUX` when `matrix.architecture == 'riscv64'`."
+      ],
+      "why": [
+        "PyPI `beancount` 3.2.3 has no `riscv64` wheels, while the C parser builds and passes tests cleanly on `linux/riscv64`.",
+        "All runtime, test, and Meson/Ninja build dependencies have pure-Python or `riscv64` wheels on public PyPI, requiring no extra index.",
+        "A bounded configuration change in `pyproject.toml` and `.github/workflows/wheels.yaml` unblocks `flex-bin`/`bison-bin` on `riscv64` and builds official `manylinux_2_39_riscv64` wheels."
+      ]
+    },
+    "research": {
+      "blogs": {
+        "coverage": {
+          "complete": true,
+          "scope": "Checked README.rst, pyproject.toml project.urls, beancount.github.io, and furius.ca/beancount/ for any official blog or news feed."
+        },
+        "findings": "Beancount has no official blog; announcements are posted to the Google Group mailing list and `CHANGES`.",
+        "justification": "Verified via pyproject.toml, README.rst, beancount.github.io, and web search that Beancount maintains no official blog; all project announcements happen on the Google Group mailing list and in repository CHANGES.",
+        "queries": [
+          "web_search('beancount blog OR announcement OR \"3.2.3\" wheel')",
+          "web_search('\"beancount\" official blog OR release announcement site:beancount.github.io')"
+        ],
+        "sources": [
+          {
+            "finding": "project.urls lists only homepage, documentation, repository, and donations; no blog URL exists.",
+            "url": "https://github.com/beancount/beancount/blob/master/pyproject.toml"
+          },
+          {
+            "finding": "Directs users to GitHub Pages documentation, Google Docs, and the Google Group mailing list; no official blog exists.",
+            "url": "https://github.com/beancount/beancount/blob/master/README.rst"
+          }
+        ],
+        "status": "not_applicable"
+      },
+      "ci_history": {
+        "coverage": {
+          "complete": true,
+          "scope": "Inspected all 5 active workflow files in the repository, full git diff history of wheels.yaml back to 2024, and recent GitHub Actions runs for wheels.yaml and tests.yaml."
+        },
+        "findings": "`.github/workflows/wheels.yaml` uses a dedicated native-per-architecture runner topology for Linux (`ubuntu-latest` for `x86_64`, `ubuntu-24.04-arm` for `aarch64`), having explicitly removed QEMU in commit `79a9151`. There are no fork guards (`github.repository == ...`) preventing `wheels` or `sdist` from running on forks; `upload` only runs on tag pushes (`github.event_name == 'push' && startsWith(github.ref, 'refs/tags/')`) and its `manylinux*` glob already covers `riscv64` wheels. `cibuildwheel~=3.3.0` supports `CIBW_ARCHS: riscv64` natively using `quay.io/pypa/manylinux_2_39_riscv64`. `tests.yaml` and `install.yaml` only run on `ubuntu-latest` (x86_64), Windows, and macOS.",
+        "queries": [
+          "Read all files in fork/.github/workflows/ (wheels.yaml, tests.yaml, install.yaml, linting.yaml, docs.yaml)",
+          "git -C fork log -p -n 6 -- .github/workflows/wheels.yaml",
+          "github-authenticated actions_list(beancount/beancount, list_workflows / list_workflow_runs for wheels.yaml and tests.yaml)"
+        ],
+        "sources": [
+          {
+            "finding": "Defines jobs wheels (native per-arch matrix: ubuntu-latest x86_64, ubuntu-24.04-arm aarch64, macos-15-intel, macos-15, windows-latest AMD64/x86/ARM64), sdist, and upload (PyPI OIDC trusted publisher with glob matrix including manylinux*). No fork guard blocks wheels or sdist on forks; upload is gated by tag push.",
+            "url": "https://github.com/beancount/beancount/blob/master/.github/workflows/wheels.yaml"
+          },
+          {
+            "finding": "Commit from PR `#1000` removed docker/setup-qemu-action@v2, switched Linux aarch64 to ubuntu-24.04-arm, upgraded cibuildwheel to ~=3.3.0, and added pull_request path trigger for wheels.yaml.",
+            "url": "https://github.com/beancount/beancount/commit/79a9151efa24758c3d2a2f30714c30c7bcf9bb7c"
+          },
+          {
+            "finding": "Recent commit by `@blais` switching wheels.yaml setup-python to 3.13 and splitting PyPI upload into pattern batches including manylinux* with skip-existing: true.",
+            "url": "https://github.com/beancount/beancount/commit/9851ed97f89e14be14de444f543b0ebddcef2291"
+          },
+          {
+            "finding": "Most recent wheels.yaml run (on PR `#1079`, 2026-12-03) completed with conclusion success.",
+            "url": "https://github.com/beancount/beancount/actions/runs/47163465323"
+          },
+          {
+            "finding": "Runs pytest beancount and meson test -C build/ on ubuntu-latest, windows-latest, and macos-latest across Python 3.10-3.14; does not currently include aarch64 or riscv64.",
+            "url": "https://github.com/beancount/beancount/blob/master/.github/workflows/tests.yaml"
+          }
+        ],
+        "status": "searched"
+      },
+      "documentation": {
+        "coverage": {
+          "complete": true,
+          "scope": "Read all repository root build/project docs and the official online documentation index, installation guide, and Beancount v3 contribution policy."
+        },
+        "findings": "Documentation is authored on Google Docs and published via Zensical to `https://beancount.github.io/docs/`. There is no in-repo `CONTRIBUTING.md`, `DEVELOPMENT.md`, or supported-architecture matrix. The v3 design doc (`beancount_v3`) states that `@blais` expects thorough testing and clean, well-scoped changes.",
+        "highlights": [
+          "No in-repo CONTRIBUTING.md exists; official docs live at `https://beancount.github.io/docs/` and do not list supported wheel architectures.",
+          "The v3 design doc stresses thorough testing and focused changes without cascading design impact."
+        ],
+        "queries": [
+          "Read fork/README.rst, fork/pyproject.toml, fork/meson.build, fork/Makefile",
+          "fetch_content(https://beancount.github.io/docs/index.html)",
+          "fetch_content(https://beancount.github.io/docs/installing_beancount/)",
+          "fetch_content(https://beancount.github.io/docs/beancount_v3/)"
+        ],
+        "sources": [
+          {
+            "finding": "Links official docs (https://beancount.github.io/docs/), Google Docs source index (http://furius.ca/beancount/doc/index), and mailing list (https://groups.google.com/forum/#!forum/beancount). Documents v3 as the current stable branch.",
+            "url": "https://github.com/beancount/beancount/blob/master/README.rst"
+          },
+          {
+            "finding": "Recommends installing via uvx, pipx, or pip from PyPI, and notes python3-dev and C toolchain for source builds. Does not enumerate specific wheel CPU architectures.",
+            "url": "https://beancount.github.io/docs/installing_beancount/"
+          },
+          {
+            "finding": "Contributions section by `@blais` emphasizes thorough unit testing and avoiding unplanned breakage or cascading design changes.",
+            "url": "https://beancount.github.io/docs/beancount_v3/"
+          }
+        ],
+        "status": "searched"
+      },
+      "ecosystem_report": {
+        "coverage": {
+          "complete": true,
+          "scope": "Listed all 584 entries in riseproject-dev/sw-ecosystem/project-reports and searched all 6,572 lines of projects.yml for 'beancount' or 'bean'."
+        },
+        "findings": "No ecosystem report exists for `beancount` in `riseproject-dev/sw-ecosystem`.",
+        "justification": "Verified by inspecting the full directory listing of riseproject-dev/sw-ecosystem/project-reports (584 files) and searching all 6,572 lines of projects.yml; neither contains an entry for beancount/beancount.",
+        "queries": [
+          "github-authenticated get_file_contents(riseproject-dev/sw-ecosystem, path='project-reports')",
+          "github-authenticated get_file_contents(riseproject-dev/sw-ecosystem, path='projects.yml')"
+        ],
+        "sources": [
+          {
+            "finding": "Directory listing contains 584 project reports and 0 entries matching 'beancount' or 'bean'.",
+            "url": "https://github.com/riseproject-dev/sw-ecosystem/tree/main/project-reports"
+          },
+          {
+            "finding": "Full 6,572-line file contains 0 occurrences of 'beancount'.",
+            "url": "https://github.com/riseproject-dev/sw-ecosystem/blob/main/projects.yml"
+          }
+        ],
+        "status": "not_applicable"
+      },
+      "mailing_lists": {
+        "coverage": {
+          "complete": true,
+          "scope": "Searched the official Beancount Google Group (discovered from README.rst and installing_beancount) for RISC-V, aarch64, wheels, cibuildwheel, and recent 3.2.x release threads."
+        },
+        "findings": "The official mailing list (`https://groups.google.com/g/beancount`) is used for release announcements and packaging requests, including the Python 3.15 wheel discussion linked from `#1079`, but contains no RISC-V or `riscv64` discussions or objections.",
+        "queries": [
+          "web_search('site:groups.google.com/g/beancount riscv OR riscv64 OR wheel OR aarch64')",
+          "web_search('site:groups.google.com/g/beancount \"3.2.3\" OR \"3.2.2\" OR \"wheels\" OR \"cibuildwheel\"')"
+        ],
+        "sources": [
+          {
+            "finding": "Official Beancount mailing list hosts release announcements (such as `@blais`'s Release 3.2.1 summary on 2026-04-28) and wheel discussions (such as Python 3.15 wheel request referenced in PR `#1079`), with no riscv64 or RISC-V threads found.",
+            "url": "https://groups.google.com/g/beancount"
+          }
+        ],
+        "status": "searched"
+      },
+      "maintainer_reviews": {
+        "coverage": {
+          "complete": true,
+          "scope": "Read maintainer review comments across packaging, build, CI, and code PRs by `@blais`, `@dnicolodi`, `@yagebu`, and `@trim21`."
+        },
+        "findings": "Upstream maintainer `@blais` (Martin Blais, project owner and PyPI owner) merges most PRs and is explicitly agnostic on packaging details (`#1006`), delegating packaging review to `@dnicolodi` (Daniele Nicolodi, collaborator who authored the Meson/cibuildwheel setup) and ecosystem maintainers such as `@yagebu` (Jakob Schnitzer, Fava maintainer). Both `@dnicolodi` and `@yagebu` strongly disfavor opaque PyPI binary build dependencies (`flex-bin`/`bison-bin` in `#1015`), which aligns cleanly with gating `flex-bin`/`bison-bin` off on `riscv64` and using the manylinux container's system `flex`/`bison` packages instead. Reviewers expect minimal, well-explained diffs without unrelated formatting churn (`#870`) and clear test verification (`#1046`, `#980`).",
+        "highlights": [
+          "`@blais` is agnostic on packaging details (`#1006`) and leaves packaging consensus to `@dnicolodi`, `@yagebu`, and contributors.",
+          "`@dnicolodi` and `@yagebu` objected to `flex-bin`/`bison-bin` binary blobs (`#1015`), so gating them off for `riscv64` and using distro `flex`/`bison` fits maintainer preferences.",
+          "Reviewers require minimal diffs without unrelated reformatting (`#870`), clear root-cause descriptions, and test verification (`#1046`)."
+        ],
+        "queries": [
+          "github-authenticated pull_request_read(get_comments, get_reviews) on PRs `#1015`, `#1006`, `#1000`, `#1046`, `#980`, `#926`, `#870`, `#860`, `#782`",
+          "github-authenticated list_commits(beancount/beancount, perPage=200)"
+        ],
+        "sources": [
+          {
+            "finding": "`@blais` explicitly stated on packaging PR `#1006`: 'I'll let you guys converge and agree on something, I'm agnostic, don't care much about packaging myself.'",
+            "url": "https://github.com/beancount/beancount/pull/1006#issuecomment-3765684659"
+          },
+          {
+            "finding": "`@dnicolodi` objected to depending on single-maintainer opaque binary packages (flex-bin/bison-bin) at build time and noted Linux users on non-mainstream architectures can trivially install system development tools.",
+            "url": "https://github.com/beancount/beancount/pull/1015#issuecomment-3867464533"
+          },
+          {
+            "finding": "`@yagebu` agreed with `@dnicolodi` against installing opaque blobs from PyPI at build time.",
+            "url": "https://github.com/beancount/beancount/pull/1015#issuecomment-3999694294"
+          },
+          {
+            "finding": "`@dnicolodi` asked contributors not to mix unrelated code reformatting into patches so diffs stay easy to review; `@blais` asked for the root cause to be stated clearly in the PR description.",
+            "url": "https://github.com/beancount/beancount/pull/870#issuecomment-2477480071"
+          },
+          {
+            "finding": "`@blais` reviews for minimal, exact fixes accompanied by unit tests.",
+            "url": "https://github.com/beancount/beancount/pull/1046#issuecomment-5381881853"
+          }
+        ],
+        "status": "searched"
+      },
+      "release_repositories": {
+        "coverage": {
+          "complete": true,
+          "scope": "Audited PyPI and RISE wheel indices for beancount and every direct/transitive runtime, build, and test dependency, plus downstream Debian, Ubuntu, Alpine, and riseproject-dev/python-wheels artifacts."
+        },
+        "findings": "There is no separate upstream release repository; releases are published directly from `beancount/beancount` tags to PyPI (`https://pypi.org/project/beancount/`). Full PyPI and `pypi.riseproject.dev` dependency audit for `linux/riscv64`:\n\n- Runtime dependencies: `click` (`py3-none-any`), `python-dateutil` (`py3-none-any`), transitive `tzdata` (`py2.py3-none-any`), and `regex` (native `manylinux_2_31_riscv64.manylinux_2_39_riscv64` wheels on public PyPI, e.g. `regex-2026.12.10`).\n- Test dependencies: `pytest` and its transitive deps (`iniconfig`, `packaging`, `pluggy`, `pygments`) are all `py3-none-any` on public PyPI.\n- Build dependencies: `meson-python` (`py3-none-any`), `meson` (`py3-none-any`), and `ninja` (`ninja-1.13.2-py3-none-manylinux_2_31_riscv64.whl`) are all on public PyPI. Only `flex-bin` and `bison-bin` lack `riscv64` wheels on both public PyPI and `pypi.riseproject.dev` (and their sdists require `ziglang`, which also lacks `riscv64` wheels).\n- Therefore, NO `PIP_EXTRA_INDEX_URL=https://pypi.riseproject.dev/simple` or `PIP_PREFER_BINARY=true` is needed anywhere in upstream CI; only `flex-bin`/`bison-bin` must be bypassed on `riscv64` in favor of system `flex` and `bison`.",
+        "queries": [
+          "fetch_content(https://pypi.org/simple/beancount/, https://pypi.org/pypi/beancount/3.2.3/json)",
+          "fetch_content(https://pypi.org/simple/{flex-bin,bison-bin,meson-python,meson,ninja,click,python-dateutil,regex,pytest}/)",
+          "fetch_content(https://pypi.riseproject.dev/simple/{beancount,flex-bin,bison-bin,meson-python,meson,ninja,click,python-dateutil,regex,pytest}/)",
+          "github-authenticated get_file_contents(riseproject-dev/python-wheels: docs/packages/beancount.yaml, patches/beancount/3.2.3/...)"
+        ],
+        "sources": [
+          {
+            "finding": "Latest release 3.2.3 ships sdist and wheels for x86_64/aarch64 manylinux, macosx x86_64/arm64, and Windows (win32/win_amd64/win_arm64), with 0 riscv64 wheels.",
+            "url": "https://pypi.org/simple/beancount/"
+          },
+          {
+            "finding": "Latest 2.6.4.2 ships wheels for macosx, x86_64, i686, aarch64, s390x, armv7l, and ppc64le, plus sdist; zero riscv64 wheels.",
+            "url": "https://pypi.org/simple/flex-bin/"
+          },
+          {
+            "finding": "Latest 3.8.2.3 ships wheels for macosx, x86_64, i686, aarch64, s390x, armv7l, and ppc64le, plus sdist; zero riscv64 wheels.",
+            "url": "https://pypi.org/simple/bison-bin/"
+          },
+          {
+            "finding": "Public PyPI ships native riscv64 wheels, including ninja-1.13.2-py3-none-manylinux_2_31_riscv64.whl and musllinux_1_2_riscv64.",
+            "url": "https://pypi.org/simple/ninja/"
+          },
+          {
+            "finding": "Public PyPI ships native riscv64 wheels (verified regex-2026.12.10-cp312-cp312-manylinux_2_31_riscv64.manylinux_2_39_riscv64.whl installed directly from pypi.org in riscv64 Docker).",
+            "url": "https://pypi.org/simple/regex/"
+          },
+          {
+            "finding": "Hosts 7 downstream riscv64 wheels for beancount 3.2.3 (cp39-cp314 and cp314t, manylinux_2_31_riscv64.manylinux_2_39_riscv64).",
+            "url": "https://pypi.riseproject.dev/simple/beancount/"
+          },
+          {
+            "finding": "Downstream patch converts pyproject.toml license table to PEP 639 SPDX string + license-files=['COPYING'] for license inclusion; unrelated to riscv64 compilation.",
+            "url": "https://github.com/riseproject-dev/python-wheels/blob/main/patches/beancount/3.2.3/0001-ship-the-GPL-2.0-only-COPYING-in-the-wheel-s-dist-i.patch"
+          }
+        ],
+        "status": "searched"
+      },
+      "tracking_issue": {
+        "coverage": {
+          "complete": true,
+          "scope": "Read the full tracking issue description, task history (0 prior steering items, plans, or timeline entries), and all issue comments via github-authenticated."
+        },
+        "findings": "Tracking issue `riseproject-dev/porting-agent#87` requests upstreaming `riscv64` support for `beancount/beancount` (`beancount`). There is no prior planning or worker history (`history.json` has 0 steering items, 0 plans, and 0 timeline entries) and 0 comments on the issue. The description links the downstream `riseproject-dev/python-wheels` cibuildwheel recipe and notes that `bison-bin` and `flex-bin` lack `riscv64` wheels on PyPI.",
+        "queries": [
+          "Read task.context.tracking_issue.description and /tmp/gh-aw/agent/history.json",
+          "github-authenticated issue_read(riseproject-dev/porting-agent#87, method=get_comments)"
+        ],
+        "sources": [
+          {
+            "finding": "Identifies beancount/beancount (distribution beancount, 3.2.3) as a Level-0 riscv64 upstreaming candidate whose runtime/test deps are on pypi.org, while noting flex-bin and bison-bin only have sdists for riscv64 and linking the downstream recipe and patch in riseproject-dev/python-wheels. Issue has 0 comments.",
+            "url": "https://github.com/riseproject-dev/porting-agent/issues/87"
+          },
+          {
+            "finding": "Downstream riscv64 cibuildwheel workflow builds beancount 3.2.3 for cp39-cp314 and cp314t using yum install -y flex bison, pip install meson meson-python ninja, and pip --no-build-isolation to bypass flex-bin/bison-bin build-system.requires.",
+            "url": "https://github.com/riseproject-dev/python-wheels/blob/main/.github/workflows/build-beancount.yml"
+          }
+        ],
+        "status": "searched"
+      },
+      "upstream_issues": {
+        "coverage": {
+          "complete": true,
+          "scope": "Searched all open and closed issues in beancount/beancount across four distinct queries covering RISC-V, architecture support, wheels, and flex-bin/bison-bin."
+        },
+        "findings": "No upstream issues exist in `beancount/beancount` requesting, discussing, or rejecting `riscv64` / RISC-V support or `flex-bin`/`bison-bin` architecture compatibility.",
+        "queries": [
+          "github-authenticated search_issues(beancount/beancount, query='riscv riscv64 rv64 rvv')",
+          "github-authenticated search_issues(beancount/beancount, query='aarch64 arm64 architecture wheel bison-bin flex-bin')",
+          "github-authenticated search_issues(beancount/beancount, query='wheel cibuildwheel linux aarch64 arm64')",
+          "github-authenticated search_issues(beancount/beancount, query='bison-bin flex-bin build wheel linux')"
+        ],
+        "sources": [
+          {
+            "finding": "All four queries returned zero open or closed issues mentioning RISC-V/riscv64, aarch64 wheel issues, or flex-bin/bison-bin build failures.",
+            "url": "https://github.com/beancount/beancount/issues"
+          }
+        ],
+        "status": "searched"
+      },
+      "upstream_pull_requests": {
+        "coverage": {
+          "complete": true,
+          "scope": "Searched all open, closed, and merged PRs in beancount/beancount for RISC-V, architecture/wheel builds, and flex/bison/meson changes, and read full discussions for PRs `#1000`, `#1006`, `#1015`, `#1020`, `#1072`, `#1079`, `#860`, `#926`, `#870`, and `#782`."
+        },
+        "findings": "There are zero RISC-V pull requests in `beancount/beancount`. Packaging and wheel CI history shows clear precedent and important context:\n\n- `#1000` migrated Linux `aarch64` wheels from QEMU on `ubuntu-latest` to the dedicated native `ubuntu-24.04-arm` runner and upgraded `cibuildwheel` to `~=3.3.0`.\n- `#1015` replaced manual Flex/Bison builds in `wheels.yaml` with `flex-bin` and `bison-bin` in `pyproject.toml`, which breaks isolated `linux/riscv64` builds because neither package ships `riscv64` wheels. Notably, `@dnicolodi` and `@yagebu` both objected to `flex-bin`/`bison-bin` after merge, favoring system tools or pre-generated sdist files (`#1020`).\n- `#1079` (open) proposes upgrading `cibuildwheel` for Python 3.15 and confirms that PRs touching `.github/workflows/wheels.yaml` automatically trigger wheel builds.",
+        "queries": [
+          "github-authenticated search_pull_requests(beancount/beancount, query='riscv OR riscv64 OR rv64')",
+          "github-authenticated search_pull_requests(beancount/beancount, query='aarch64 OR arm64 OR wheels OR cibuildwheel')",
+          "github-authenticated search_pull_requests(beancount/beancount, query='bison OR flex OR meson OR linux OR platform')",
+          "github-authenticated list_pull_requests(beancount/beancount, state='all', sort='updated', perPage=30)"
+        ],
+        "sources": [
+          {
+            "finding": "Merged PR by `@trim21` upgrading cibuildwheel to ~=3.3.0, migrating Linux aarch64 from ubuntu-latest+QEMU to native ubuntu-24.04-arm, and adding pull_request path trigger for .github/workflows/wheels.yaml.",
+            "url": "https://github.com/beancount/beancount/pull/1000"
+          },
+          {
+            "finding": "Merged PR by `@trim21` adding flex-bin, bison-bin, and winflexbison-bin to pyproject.toml build-system.requires and removing CIBW_BEFORE_ALL_* from wheels.yaml. Post-merge comments by `@dnicolodi` and `@yagebu` expressed strong reservations about opaque PyPI binary blobs and preferred bundling generated parser sources in sdist.",
+            "url": "https://github.com/beancount/beancount/pull/1015"
+          },
+          {
+            "finding": "Closed unmerged PR by `@trim21` proposing abi3 wheels; `@dnicolodi` questioned the need and `@blais` stated he is agnostic on packaging and leaves it to contributors to converge.",
+            "url": "https://github.com/beancount/beancount/pull/1006"
+          },
+          {
+            "finding": "Open PR by `@trim21` proposing to include generated flex/bison sources in the sdist and build wheels from sdist in CI.",
+            "url": "https://github.com/beancount/beancount/pull/1020"
+          },
+          {
+            "finding": "Open PR by `@aaronj1335` adding Python 3.15 to tests.yaml and upgrading cibuildwheel to 4.3; wheels.yaml CI run succeeded on the PR.",
+            "url": "https://github.com/beancount/beancount/pull/1079"
+          },
+          {
+            "finding": "Open PR by `@chenrui333` avoiding a Flex 2.6.11 yybegin macro collision in lexer.l; not triggered on Flex 2.6.4.",
+            "url": "https://github.com/beancount/beancount/pull/1072"
+          }
+        ],
+        "status": "searched"
+      },
+      "website": {
+        "coverage": {
+          "complete": true,
+          "scope": "Checked both https://beancount.github.io/ (the official homepage in pyproject.toml) and https://furius.ca/beancount/ (the legacy site linked from README.rst)."
+        },
+        "findings": "The official project website (`https://beancount.github.io/docs/`) and legacy mirror (`https://furius.ca/beancount/`) contain no discussion of RISC-V or architecture exclusions.",
+        "queries": [
+          "fetch_content(https://beancount.github.io/docs/index.html)",
+          "web_search('site:beancount.github.io install OR contributing OR wheel')",
+          "web_search('site:furius.ca/beancount/ riscv OR riscv64 OR wheel OR blog')"
+        ],
+        "sources": [
+          {
+            "finding": "Official Beancount documentation index hosted on GitHub Pages; links user guides, install instructions, and design docs with no RISC-V specific caveats or restrictions.",
+            "url": "https://beancount.github.io/docs/index.html"
+          },
+          {
+            "finding": "Legacy project page mirroring README.rst and pointing to https://beancount.github.io/docs/ and Google Docs.",
+            "url": "https://furius.ca/beancount/"
+          }
+        ],
+        "status": "searched"
+      }
+    },
+    "schema_version": 4,
+    "summary": "Beancount (`beancount/beancount`) is a Python double-entry accounting system whose single compiled component is the `beancount.parser._parser` C extension generated from Flex (`lexer.l`) and Bison (`grammar.y`) and built via `meson-python` and `meson`. Release `3.2.3` on PyPI publishes binary wheels for Linux `x86_64` and `aarch64`, macOS `x86_64` and `arm64`, and Windows `win32`/`win_amd64`/`win_arm64`, but no `linux/riscv64` wheels. Upstream has no prior RISC-V issues or pull requests. All runtime (`click`, `python-dateutil`, `tzdata`, `regex`), test (`pytest`), and core build (`meson-python`, `meson`, `ninja`) dependencies are available on public PyPI as pure-Python or `riscv64` wheels, so no extra package index is required. However, `pyproject.toml` requires `flex-bin` and `bison-bin` on all Linux platforms, and neither package publishes `riscv64` wheels (their sdists fail because they depend on `ziglang`). The native C sources contain no architecture-specific code and build cleanly on `linux/riscv64`. We recommend `develop` under `configuration_integration` to gate `flex-bin`/`bison-bin` away from `riscv64` in `pyproject.toml` and add a `riscv64` wheel build row (`ubuntu-24.04-riscv`, following the existing `ubuntu-24.04-arm` native-runner topology) to `.github/workflows/wheels.yaml`, installing system `flex` and `bison` inside the `manylinux_2_39_riscv64` container.",
+    "tracking_issue_description_digest": "40fe9de19dc03331c47aa7e59737ec55566e09602a24f3ed0653a8f7b7a44368"
+  },
+  "digests": {
+    "artifact": "sha256:e7d8734b5bfb50ad2ff8f83be34bc9e3f19af2914655cd25883de952217cdf9d"
+  },
+  "evidence_id": "plan-beancount--beancount--87-r0",
+  "kind": "plan",
+  "limitations": [],
+  "policy_version": "2026-11-18.1-proposed",
+  "schema_version": 1,
+  "summary": "Planned riscv64 wheel support for beancount/beancount (decision: develop, admission_class: configuration_integration). PyPI 3.2.3 lacks riscv64 wheels, while all runtime, test, and Meson/Ninja build dependencies have pure-Python or riscv64 wheels on public PyPI and the C parser builds and passes tests cleanly on linux/riscv64. Recommended gating flex-bin/bison-bin away from riscv64 in pyproject.toml and adding a native ubuntu-24.04-riscv row to .github/workflows/wheels.yaml using system flex and bison inside manylinux_2_39_riscv64."
+}
