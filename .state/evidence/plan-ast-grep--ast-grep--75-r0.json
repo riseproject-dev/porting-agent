@@ -1,0 +1,730 @@
+{
+  "collected_at": "2026-12-16T22:44:41.192417+00:00",
+  "contribution_id": "ast-grep--ast-grep/75",
+  "data": {
+    "ci": {
+      "workflows": [
+        {
+          "actions": [
+            {
+              "name": "actions/checkout",
+              "version": "v7"
+            },
+            {
+              "name": "actions/setup-python",
+              "version": "v7"
+            },
+            {
+              "name": "PyO3/maturin-action",
+              "version": "v1"
+            },
+            {
+              "name": "actions/upload-artifact",
+              "version": "v7"
+            },
+            {
+              "name": "actions/download-artifact",
+              "version": "v8"
+            }
+          ],
+          "origin": "hand_written",
+          "path": ".github/workflows/pyo3.yml",
+          "runners": [
+            {
+              "custom": false,
+              "label": "ubuntu-22.04"
+            },
+            {
+              "custom": false,
+              "label": "windows-latest"
+            },
+            {
+              "custom": false,
+              "label": "macos-latest"
+            },
+            {
+              "custom": false,
+              "label": "ubuntu-latest"
+            }
+          ],
+          "toolchain_setup": [
+            "actions/setup-python@v7",
+            "PyO3/maturin-action@v1"
+          ]
+        }
+      ]
+    },
+    "contribution_guidelines": {
+      "commit_conventions": {
+        "examples": [
+          "ci(pyo3): build Python 3.15 wheels on Linux and Windows (#3094)",
+          "ci: key clippy cache on Cargo.lock and save only on main (#3185)",
+          "feat(cli): show a red ASCII deprecation banner for sg (#3179)",
+          "fix(config): keep escaped quotes in string transform arguments (#3174)"
+        ],
+        "observations": "Pull requests are squash-merged onto `main` with the PR number appended (`(#N)`). Imperative mood and lowercase first word after the `<type>(<scope>):` prefix are strongly preferred (111/120 commits). Non-prefixed commits are mostly release version bumps (`0.51.4`).",
+        "rules": {
+          "body_line_max_length": null,
+          "body_required": false,
+          "max_commits": 1,
+          "signed_off_by_required": false,
+          "title_capitalization": "lower",
+          "title_max_length": null,
+          "title_prefix_required": false,
+          "title_prefixes": [
+            "chore:",
+            "fix:",
+            "feat:",
+            "ci:",
+            "refactor:",
+            "docs:",
+            "test:"
+          ],
+          "title_trailing_period": "forbidden"
+        },
+        "sample": {
+          "commits": 120,
+          "range": "e9b18b6faa3f..b74fe4439643 (120 most recent non-merge commits on main)"
+        },
+        "sources": [
+          {
+            "finding": "Sampled the 120 most recent non-merge commits on `main` (`e9b18b6faa3f..b74fe4439643`): 111 of 120 use Conventional Commits prefixes (`chore:`, `fix:`, `feat:`, `ci:`, `refactor:`, `docs:`, `test:`), 100% of prefixed titles start lowercase, 0 end with a period, and only 1 of 120 carries `Signed-off-by:`.",
+            "url": "https://github.com/ast-grep/ast-grep/commits/main"
+          },
+          {
+            "finding": "Documents that `ast-grep` loosely follows Conventional Commits (`<type>[optional scope]: <description>`).",
+            "url": "https://ast-grep.github.io/contributing/development.html"
+          }
+        ],
+        "title_lengths": {
+          "max": 83,
+          "median": 60,
+          "p90": 70
+        }
+      },
+      "contributing": {
+        "documents": [
+          {
+            "path": ".github/CONTRIBUTING.md",
+            "summary": "Short entry point redirecting contributors to `https://ast-grep.github.io/contributing/how-to.html`, `development.html`, and `add-lang.html`.",
+            "url": "https://github.com/ast-grep/ast-grep/blob/main/.github/CONTRIBUTING.md"
+          },
+          {
+            "path": "website/contributing/development.html",
+            "summary": "Documents local Rust setup (`rustup install stable`), `prek install` hooks, Cargo check/test/clippy/fmt commands, N-API development, and Conventional Commits usage.",
+            "url": "https://ast-grep.github.io/contributing/development.html"
+          }
+        ],
+        "instructions": [
+          "Use the stable Rust toolchain (`rustup install stable`) and run `cargo test`, `cargo clippy`, and `cargo fmt`.",
+          "Follow Conventional Commits loosely (`<type>[optional scope]: <description>`, e.g. `feat:`, `fix:`, `ci:`, `chore:`).",
+          "For `crates/pyo3`, build with `maturin develop` and run `pytest` under `crates/pyo3/tests`.",
+          "No CLA or `Signed-off-by:` DCO trailer is required."
+        ],
+        "searched": [
+          "CONTRIBUTING.md",
+          "CONTRIBUTING.rst",
+          ".github/CONTRIBUTING.md",
+          "docs/contributing*",
+          "DEVELOPMENT.md",
+          "https://ast-grep.github.io/contributing/how-to.html",
+          "https://ast-grep.github.io/contributing/development.html"
+        ],
+        "sources": [
+          {
+            "finding": "Links to the official website contributing guides at `https://ast-grep.github.io/contributing/`.",
+            "url": "https://github.com/ast-grep/ast-grep/blob/main/.github/CONTRIBUTING.md"
+          },
+          {
+            "finding": "Specifies Rust stable toolchain, `prek install`, `cargo test`/`cargo clippy`/`cargo fmt`, and loose Conventional Commits format.",
+            "url": "https://ast-grep.github.io/contributing/development.html"
+          },
+          {
+            "finding": "Specifies `maturin develop` and `pytest` for building and testing `crates/pyo3`.",
+            "url": "https://github.com/ast-grep/ast-grep/blob/main/crates/pyo3/README.md"
+          }
+        ],
+        "status": "found"
+      },
+      "pull_request_template": {
+        "searched": [
+          "PULL_REQUEST_TEMPLATE.md",
+          "pull_request_template.md",
+          ".github/PULL_REQUEST_TEMPLATE.md",
+          ".github/pull_request_template.md",
+          ".github/PULL_REQUEST_TEMPLATE/",
+          "docs/PULL_REQUEST_TEMPLATE.md",
+          "docs/pull_request_template.md"
+        ],
+        "sources": [
+          {
+            "finding": "Directory listing of `.github/` shows `CONTRIBUTING.md`, `FUNDING.yml`, `ISSUE_TEMPLATE/`, `workflows/`, and no pull request template file or directory.",
+            "url": "https://github.com/ast-grep/ast-grep/tree/main/.github"
+          }
+        ],
+        "status": "none_found",
+        "templates": []
+      },
+      "reviewers": {
+        "expectations": [
+          "Demonstrate concrete user demand or Rust Tier 1 status before proposing a new platform target (`#2939`, `#3188`, `#2907`).",
+          "Provide real CI run evidence on the target runner rather than untested workflow changes (`#2652`).",
+          "Prefer standard GitHub Actions runners and default `PyO3/maturin-action` support (`#1614`)."
+        ],
+        "paths": [
+          {
+            "codeowners": [],
+            "path": ".github/workflows/pyo3.yml",
+            "reviewers": [
+              {
+                "expectations": "Only accepts new platform targets that are Rust Tier 1 or backed by demonstrated user demand; expects clean, minimal workflow changes backed by real CI evidence.",
+                "login": "HerringtonDarkholme",
+                "review_urls": [
+                  "https://github.com/ast-grep/ast-grep/pull/2939#issuecomment-5699181807",
+                  "https://github.com/ast-grep/ast-grep/pull/3094#issuecomment-6868652637"
+                ],
+                "role": "Sole maintainer and release owner"
+              }
+            ]
+          }
+        ],
+        "searched": [
+          "CODEOWNERS",
+          ".github/CODEOWNERS",
+          "docs/CODEOWNERS",
+          "Recent commits and PRs touching .github/workflows/pyo3.yml and .github/workflows/pypi.yml"
+        ],
+        "sources": [
+          {
+            "finding": "`@HerringtonDarkholme` reviewed and rejected `#2939` on `.github/workflows/pyo3.yml` and `.github/workflows/pypi.yml`, requiring Rust Tier 1 status or real user demand for new platforms.",
+            "url": "https://github.com/ast-grep/ast-grep/pull/2939#issuecomment-5699181807"
+          },
+          {
+            "finding": "`@HerringtonDarkholme` reviewed and merged `#3094` on `.github/workflows/pyo3.yml`.",
+            "url": "https://github.com/ast-grep/ast-grep/pull/3094#issuecomment-6868652637"
+          }
+        ],
+        "status": "found"
+      },
+      "series_requirements": []
+    },
+    "contribution_id": "ast-grep--ast-grep/75",
+    "dependency_graph": {
+      "assessment": "`ast-grep-py` has zero runtime dependencies, one optional test dependency (`pytest`), one build backend (`maturin>=1.1,<2.0`), and two reverse dependencies in the graph (`ai-parrot`, `remold`), with all Python dependencies available on public PyPI for `riscv64`.\n\nComparing the project graph against `crates/pyo3/pyproject.toml` confirms exact alignment: `ast-grep-py` `0.51.4` declares no mandatory runtime `dependencies`, declares `pytest >= 7` under `[project.optional-dependencies] test`, and builds via `[build-system] requires = [\"maturin>=1.1,<2.0\"]` (not modeled as a runtime edge in the package graph). Both `maturin` (which publishes `manylinux_2_31_riscv64.musllinux_1_1_riscv64` wheels on public PyPI, e.g. `1.16.0`) and `pytest` (pure-Python `py3-none-any` wheels, e.g. `9.2.0`) resolve directly from public PyPI without needing `pypi.riseproject.dev`. The Rust crate graph in `crates/pyo3/Cargo.toml` depends on sibling workspace crates (`ast-grep-core`, `ast-grep-config`, `ast-grep-language`, `ast-grep-dynamic`), `pyo3` `0.30.0`, `pythonize` `0.30.0`, `anyhow`, and `serde`, all of which build on `riscv64gc-unknown-linux-gnu`.",
+      "canonical_project": "https://packagegraph.github.io/d/pkg/pypi/index/any/ast-grep-py",
+      "query": {
+        "sparql": "PREFIX core: <https://purl.org/packagegraph/ontology/core#>\nPREFIX pypi: <https://purl.org/packagegraph/ontology/pypi#>\nSELECT DISTINCT ?pkgVer ?rel ?target ?targetName WHERE {\n  {\n    BIND(<https://packagegraph.github.io/d/pkg/pypi/index/any/ast-grep-py/0.51.4> AS ?pkgVer)\n    ?pkgVer core:directlyDependsOn ?target .\n    BIND(\"direct_dependency\" AS ?rel)\n    OPTIONAL { ?target core:identityName ?targetName }\n  } UNION {\n    <https://packagegraph.github.io/d/pkg/pypi/index/any/ast-grep-py> core:isDirectDependencyOf ?target .\n    BIND(<https://packagegraph.github.io/d/pkg/pypi/index/any/ast-grep-py> AS ?pkgVer)\n    BIND(\"reverse_dependency\" AS ?rel)\n    OPTIONAL { ?target core:isVersionOf ?id . ?id core:identityName ?targetName }\n  }\n} LIMIT 200"
+      },
+      "result": {
+        "build_backend_from_checkout": "maturin>=1.1,<2.0",
+        "direct_dependencies": [
+          {
+            "name": "pytest",
+            "scope": "optional (extra == 'test')",
+            "uri": "https://packagegraph.github.io/d/pkg/pypi/index/any/pytest"
+          }
+        ],
+        "latest_version": "0.51.4",
+        "maturin_riscv64_wheels_in_graph": [
+          "maturin-1.16.0-py3-none-manylinux_2_31_riscv64.musllinux_1_1_riscv64.whl"
+        ],
+        "pytest_wheels_in_graph": [
+          "pytest-9.2.0-py3-none-any.whl"
+        ],
+        "reverse_dependencies": [
+          {
+            "name": "ai-parrot",
+            "version_uri": "https://packagegraph.github.io/d/pkg/pypi/index/any/ai-parrot/3.0.0"
+          },
+          {
+            "name": "remold",
+            "version_uri": "https://packagegraph.github.io/d/pkg/pypi/index/any/remold/0.1.1"
+          }
+        ]
+      },
+      "success": true,
+      "tool": "project_graph_query"
+    },
+    "ecosystem_report": {
+      "status": "absent"
+    },
+    "expected_revision": 0,
+    "highlights": [
+      "`ast-grep-py` is the Rust/PyO3 Python binding of `ast-grep`, built with `maturin` from `crates/pyo3` in `ast-grep/ast-grep`.",
+      "PyPI release `0.51.4` publishes `x86_64` and `aarch64` `manylinux_2_28` wheels for Python 3.10 to 3.15, with no `riscv64` wheels.",
+      "Upstream already rejected a RISE `riscv64` wheel PR (`#2939`) on 2026-09-16 under its Rust Tier 1 platform policy.",
+      "Decision: `park` until `riscv64gc-unknown-linux-gnu` reaches Rust Tier 1 or concrete user demand convinces `@HerringtonDarkholme`.",
+      "Downstream RISE `riscv64` wheels remain available on `pypi.riseproject.dev` via `riseproject-dev/python-wheels`."
+    ],
+    "history": [
+      {
+        "decision": "Closed unmerged by `@HerringtonDarkholme` on 2026-09-16. `@threexc` proposed adding `riscv64gc-unknown-linux-gnu` wheel builds on `ubuntu-24.04-riscv` (with `manylinux: \"2_39\"` and a RISE `setup-python` mirror) to `.github/workflows/pyo3.yml` and `.github/workflows/pypi.yml`. `@HerringtonDarkholme` explained that `ast-grep` follows Rust's platform support tiers, shipping PyPI/PyO3 bindings automatically for Tier 1 platforms while requiring demonstrated real user interest for Tier 2 platforms like `riscv64`, and stated the PR will be revisited if user interest emerges in the future.",
+        "outcome": "rejected",
+        "review_urls": [
+          "https://github.com/ast-grep/ast-grep/pull/2939#issuecomment-5688828721",
+          "https://github.com/ast-grep/ast-grep/pull/2939#issuecomment-5699181807"
+        ],
+        "reviewers": [
+          "HerringtonDarkholme"
+        ],
+        "url": "https://github.com/ast-grep/ast-grep/pull/2939"
+      }
+    ],
+    "maintainers": [
+      {
+        "name": "Herrington Darkholme (`@HerringtonDarkholme`)",
+        "role": "Creator, sole active maintainer, and release owner of `ast-grep/ast-grep`, `ast-grep-py`, and `ast-grep-cli`",
+        "sources": [
+          "https://github.com/ast-grep/ast-grep/blob/main/crates/pyo3/pyproject.toml",
+          "https://github.com/ast-grep/ast-grep/pull/2939#issuecomment-5699181807",
+          "https://github.com/ast-grep/ast-grep/pull/3188#issuecomment-7738584741"
+        ]
+      }
+    ],
+    "project": {
+      "build_and_test": "The workspace is built and tested with Cargo (`cargo test`, `cargo fmt --all -- --check`, `cargo clippy --all-targets --all-features --workspace --release --locked -- -D clippy::all`) in `.github/workflows/coverage.yaml`.\n\nThe Python binding `ast-grep-py` in `crates/pyo3` uses `maturin>=1.1,<2.0` (`[tool.maturin] features = [\"python\"]`) and is built in `.github/workflows/pyo3.yml` via `PyO3/maturin-action@v1` with `manylinux: \"2_28\"` and `-i 3.10 3.11 3.12 3.13 3.14 3.15`, then tested on `x86_64` Linux, Windows, and `aarch64` macOS with `pip install pytest`, `pip install --no-index --find-links=dist ast_grep_py --force-reinstall`, and `pytest`. Locally, `crates/pyo3/README.md` documents `maturin develop` followed by `pytest`.",
+      "build_systems": [
+        "cargo",
+        "maturin",
+        "yarn",
+        "npm",
+        "wasm-pack"
+      ],
+      "languages": [
+        "Rust",
+        "Python",
+        "C",
+        "C++",
+        "JavaScript"
+      ],
+      "release_channels": [
+        {
+          "evidence": "PyPI `0.51.4` (`https://pypi.org/pypi/ast-grep-py/0.51.4/json`) publishes 37 files (36 wheels across `manylinux_2_28_{x86_64,aarch64}`, macOS `x86_64`/`arm64`, Windows `win32`/`win_amd64` for CPython 3.10-3.15, plus 1 sdist) and zero `riscv64` wheels.",
+          "kind": "pypi",
+          "name": "ast-grep-py",
+          "riscv64": "absent",
+          "url": "https://pypi.org/project/ast-grep-py/"
+        },
+        {
+          "evidence": "PyPI `0.51.4` (`https://pypi.org/pypi/ast-grep-cli/0.51.4/json`) publishes 8 files including `manylinux_2_28_x86_64` and `manylinux_2_28_aarch64` `py3-none` wheels, macOS and Windows wheels, and an sdist, with zero `riscv64` wheels.",
+          "kind": "pypi",
+          "name": "ast-grep-cli",
+          "riscv64": "absent",
+          "url": "https://pypi.org/project/ast-grep-cli/"
+        },
+        {
+          "evidence": "Published as Rust source crates from `.github/workflows/release.yml` (`push_crates_io` job); architecture-independent source distribution.",
+          "kind": "crates_io",
+          "name": "ast-grep",
+          "riscv64": "not_applicable",
+          "url": "https://crates.io/crates/ast-grep"
+        },
+        {
+          "evidence": "Latest npm release `0.51.4` (`https://registry.npmjs.org/@ast-grep/cli/latest`) lists optional platform packages for `darwin-{x64,arm64}`, `linux-{x64,arm64}-{gnu,musl}`, and `win32-{x64,ia32,arm64}-msvc`, with no `riscv64` package.",
+          "kind": "npm",
+          "name": "@ast-grep/cli",
+          "riscv64": "absent",
+          "url": "https://www.npmjs.com/package/@ast-grep/cli"
+        },
+        {
+          "evidence": "Latest npm release `0.51.4` (`https://registry.npmjs.org/@ast-grep/napi/latest`) lists optional platform packages for `darwin-{x64,arm64}`, `linux-{x64,arm64}-{gnu,musl}`, and `win32-{x64,ia32,arm64}-msvc`, with no `riscv64` package.",
+          "kind": "npm",
+          "name": "@ast-grep/napi",
+          "riscv64": "absent",
+          "url": "https://www.npmjs.com/package/@ast-grep/napi"
+        },
+        {
+          "evidence": "`.github/workflows/release.yml` builds CLI archives for `x86_64`/`aarch64` Linux (gnu and musl), macOS, and Windows; no `riscv64` target is included.",
+          "kind": "github_release",
+          "name": "ast-grep/ast-grep Releases",
+          "riscv64": "absent",
+          "url": "https://github.com/ast-grep/ast-grep/releases/tag/0.51.4"
+        },
+        {
+          "evidence": "Downstream RISE index hosts `manylinux_2_34_riscv64.manylinux_2_39_riscv64` wheels for `ast-grep-py` versions `0.45.2`, `0.45.3`, `0.50.0`, and `0.51.0` (CPython 3.12, 3.13, 3.14), built by `riseproject-dev/python-wheels`.",
+          "kind": "other",
+          "name": "RISE Python Wheels Index (ast-grep-py)",
+          "riscv64": "published",
+          "url": "https://pypi.riseproject.dev/simple/ast-grep-py/"
+        }
+      ],
+      "riscv64_toolchain": "The workspace requires Rust `1.90.0` (`edition = \"2024\"`, `rust-toolchain.toml` uses `stable`). Rust's `riscv64gc-unknown-linux-gnu` target is Tier 2 with host tools (not Tier 1), while `riscv64gc-unknown-linux-musl` is Tier 2 without host tools. Tree-sitter language grammars in `crates/language` include C/C++ scanner code compiled via standard C/C++ toolchains. The workspace contains no `target_arch`-gated Rust code or hand-written assembly, and `ast-grep-py` already builds and passes `pytest` natively on `linux/riscv64` in `riseproject-dev/python-wheels` (`build-ast-grep-py.yml`). On PyPI, build dependency `maturin` publishes `manylinux_2_31_riscv64.musllinux_1_1_riscv64` wheels (e.g. `1.16.0`), and test dependency `pytest` publishes pure-Python `py3-none-any` wheels (e.g. `9.2.0`), so no `pypi.riseproject.dev` index is required to build or test `ast-grep-py` on `riscv64`."
+    },
+    "proposal": {
+      "admission_class": null,
+      "allowed_paths": [],
+      "decision": "park",
+      "next_steps": [
+        "Keep building and publishing `ast-grep-py` `riscv64` wheels downstream in `riseproject-dev/python-wheels` (`build-ast-grep-py.yml`).",
+        "Monitor Rust's `riscv64gc-unknown-linux-gnu` target tier promotion to Tier 1, or wait for concrete upstream user demand / maintainer reconsideration.",
+        "If either condition is met, refresh this tracking issue to evaluate adding `riscv64gc-unknown-linux-gnu` to `.github/workflows/pyo3.yml` (preferring shared `ubuntu-22.04` cross-compilation via `PyO3/maturin-action` if supported without requiring a third-party GitHub App, or native `ubuntu-24.04-riscv` if approved by `@HerringtonDarkholme`)."
+      ],
+      "path_coverage": [
+        {
+          "area": "build",
+          "assessment": "If restarted after upstream policy changes, `.github/workflows/pyo3.yml` is the workflow that builds `ast-grep-py` Linux wheels via `PyO3/maturin-action@v1` (currently `x86_64-unknown-linux-gnu` and `aarch64-unknown-linux-gnu` on `ubuntu-22.04` with `manylinux: \"2_28\"`). `.cargo/config.toml` only defines cross-linkers for `aarch64`/`armv7` and is not needed for native or container-managed maturin builds.",
+          "paths": [
+            ".github/workflows/pyo3.yml"
+          ]
+        },
+        {
+          "area": "test",
+          "assessment": "Wheel smoke tests (`pip install pytest`, wheel install, and `pytest` in `crates/pyo3`) live in the `linux` job of `.github/workflows/pyo3.yml` (currently gated to `matrix.target == 'x86_64-unknown-linux-gnu'`).",
+          "paths": [
+            ".github/workflows/pyo3.yml"
+          ]
+        },
+        {
+          "area": "release",
+          "assessment": "The `release` job in `.github/workflows/pyo3.yml` already downloads `wheels*` artifacts from `needs: [linux, windows, macos, sdist]` and uploads them to PyPI via `PyO3/maturin-action@v1`, so any new `linux` matrix target would automatically flow into PyPI publishing. Sibling `.github/workflows/pypi.yml` publishes `ast-grep-cli` (not requested in this task).",
+          "paths": [
+            ".github/workflows/pyo3.yml"
+          ]
+        },
+        {
+          "area": "packaging",
+          "assessment": "`crates/pyo3/pyproject.toml` and `crates/pyo3/Cargo.toml` are architecture-neutral (`maturin>=1.1,<2.0`, `features = [\"python\"]`) and require no changes for `riscv64`.",
+          "paths": []
+        },
+        {
+          "area": "documentation",
+          "assessment": "Neither `README.md` nor `crates/pyo3/README.md` maintains a per-architecture wheel support matrix that would require updates.",
+          "paths": []
+        },
+        {
+          "area": "native_sources",
+          "assessment": "A full search of `crates/` found zero `target_arch` conditionals, assembly files, or architecture tables; `ast-grep-py` already compiles and passes tests unmodified on `linux/riscv64` in `riseproject-dev/python-wheels`.",
+          "paths": []
+        }
+      ],
+      "rationale": "Parking is required because upstream has already explicitly rejected adding `riscv64` wheel builds on policy grounds, and nothing has changed upstream to overturn that decision.\n\n- **Direct prior rejection (`#2939`)**: On 2026-09-15, `@threexc` opened `#2939` on behalf of RISE to add `riscv64gc-unknown-linux-gnu` to `.github/workflows/pyo3.yml` and `.github/workflows/pypi.yml` using `ubuntu-24.04-riscv` (requiring the RISE GitHub App) and `manylinux: \"2_39\"`. On 2026-09-16, sole maintainer `@HerringtonDarkholme` closed `#2939` unmerged (`#2939#issuecomment-5699181807`), stating that `ast-grep` follows Rust's platform tiers: Tier 1 platforms get PyPI/PyO3 bindings, whereas Tier 2 platforms require real user interest.\n- **Policy reaffirmed one day ago (`#3188`)**: On 2026-12-15, `@HerringtonDarkholme` rejected FreeBSD amd64 (`#3188`) with the identical rationale ('`ast-grep` does not support tier2 Rust platform unless there is strong user need'), matching earlier rejections of OpenHarmony (`#2907`) and unvoiced musl CLI builds (`#2652`).\n- **Technical readiness vs. policy blocker**: Technically, `ast-grep-py` has no architecture-specific Rust code, zero runtime Python dependencies, and all build (`maturin`) and test (`pytest`) dependencies are available on public PyPI for `riscv64`. Its existing Linux wheel precedent in `.github/workflows/pyo3.yml` runs both `x86_64-unknown-linux-gnu` and `aarch64-unknown-linux-gnu` on a shared `ubuntu-22.04` host via `PyO3/maturin-action@v1` with `manylinux: \"2_28\"`, whereas native `ubuntu-24.04-riscv` runners require installing the RISE GitHub App. However, `#2939` was rejected on Tier 2 platform policy rather than runner mechanics.\n- **Why not `close`**: PyPI `ast-grep-py` `0.51.4` publishes 36 platform wheels (none for `riscv64`) plus an sdist, so `close` is not applicable. Downstream `riscv64` wheels remain available on `https://pypi.riseproject.dev/simple/ast-grep-py/` (up to `0.51.0`).",
+      "required_changes": [],
+      "why": [
+        "Upstream already rejected a RISE-authored `riscv64` wheel PR (`#2939`) on 2026-09-16.",
+        "`@HerringtonDarkholme` limits automatic PyPI/PyO3 platform support to Rust Tier 1 and requires demonstrated user demand for Tier 2 platforms like `riscv64` (`#2939`, `#3188`).",
+        "PyPI `0.51.4` still lacks `riscv64` wheels (so `close` does not apply), while RISE already serves downstream `ast-grep-py` `riscv64` wheels on `pypi.riseproject.dev`."
+      ]
+    },
+    "research": {
+      "blogs": {
+        "coverage": {
+          "complete": true,
+          "scope": "Listed all 25 blog posts in `ast-grep/ast-grep.github.io` (`website/blog/`) and fetched the rendered blog index at `https://ast-grep.github.io/blog.html`."
+        },
+        "findings": "The official `ast-grep` blog (`https://ast-grep.github.io/blog.html`, 25 posts in `ast-grep/ast-grep.github.io/website/blog/`) focuses on release notes, performance work, and the Rust rewrite of Tree-sitter. None of the blog posts discuss `riscv64` support or changes to the platform support policy.",
+        "queries": [
+          "get_file_contents(ast-grep/ast-grep.github.io, path='website/blog')",
+          "fetch_content(https://ast-grep.github.io/blog.html)"
+        ],
+        "sources": [
+          {
+            "finding": "Official blog index covering releases (up to 0.50.0) and technical articles such as the Rust rewrite of Tree-sitter; no posts discuss `riscv64` or platform-tier expansion.",
+            "url": "https://ast-grep.github.io/blog.html"
+          },
+          {
+            "finding": "Directory listing of all 25 blog markdown files (`new-ver-38.md` through `new-ver-50.md`, tree-sitter rewrite series, `typed-napi.md`, etc.) confirms no RISC-V blog posts.",
+            "url": "https://github.com/ast-grep/ast-grep.github.io/tree/main/website/blog"
+          }
+        ],
+        "status": "searched"
+      },
+      "ci_history": {
+        "coverage": {
+          "complete": true,
+          "scope": "Inspected all six workflow files in `.github/workflows/`, recent commit history of `pyo3.yml` and `pypi.yml`, and recent scheduled and tag-push workflow runs for `pyo3.yml`, `pypi.yml`, and `release.yml`."
+        },
+        "findings": "All Linux wheel builds in `.github/workflows/pyo3.yml` and `.github/workflows/pypi.yml` share a single `ubuntu-22.04` runner host via `strategy.matrix.target` (`x86_64-unknown-linux-gnu` and `aarch64-unknown-linux-gnu`) invoking `PyO3/maturin-action@v1` with `manylinux: \"2_28\"` (cross-compiling `aarch64` inside manylinux containers; tests run only when `matrix.target == 'x86_64-unknown-linux-gnu'`).\n\nBoth `pyo3.yml` and `pypi.yml` run on `workflow_dispatch`, tag pushes (`[0-9]+.*`), and a daily 09:00 UTC schedule (`cron: '0 9 * * *'`), with no `github.repository == ...` fork guard on build jobs (publishing is gated on `startsWith(github.event.ref, 'refs/tags') || inputs.need_release`). By contrast, `napi.yml` uses `ubuntu-22.04-arm` natively for `aarch64-unknown-linux-gnu` and `release.yml` uses `ubuntu-22.04-arm` for `test-cli`.",
+        "queries": [
+          "list_commits(ast-grep/ast-grep, path='.github/workflows/pyo3.yml', perPage=30)",
+          "list_commits(ast-grep/ast-grep, path='.github/workflows/pypi.yml', perPage=10)",
+          "actions_list(list_workflow_runs, ast-grep/ast-grep, pyo3.yml / pypi.yml / release.yml)",
+          "Read local workflows: pyo3.yml, pypi.yml, release.yml, coverage.yaml, napi.yml, wasm.yml"
+        ],
+        "sources": [
+          {
+            "finding": "Builds `ast_grep_py` wheels on `ubuntu-22.04` for `x86_64-unknown-linux-gnu` and `aarch64-unknown-linux-gnu` using `PyO3/maturin-action@v1` with `manylinux: \"2_28\"`, plus Windows (`x64`, `x86`), macOS (`x86_64`, `aarch64`), and `sdist`; no fork guards on build jobs, while `release` runs only on tags or `inputs.need_release`.",
+            "url": "https://github.com/ast-grep/ast-grep/blob/main/.github/workflows/pyo3.yml"
+          },
+          {
+            "finding": "Builds `ast_grep_cli` binary wheels on `ubuntu-22.04` for `x86_64-unknown-linux-gnu` and `aarch64-unknown-linux-gnu` with `PyO3/maturin-action@v1` and `manylinux: \"2_28\"`, publishing with `astral-sh/setup-uv@v10.4.2`.",
+            "url": "https://github.com/ast-grep/ast-grep/blob/main/.github/workflows/pypi.yml"
+          },
+          {
+            "finding": "Daily scheduled CI runs of `release.yml`, `pypi.yml` (run `49759623603`), and `pyo3.yml` (2026-12-16) succeed on `main`.",
+            "url": "https://github.com/ast-grep/ast-grep/actions/runs/49761146109"
+          }
+        ],
+        "status": "searched"
+      },
+      "documentation": {
+        "coverage": {
+          "complete": true,
+          "scope": "Read repository README, `crates/pyo3/README.md`, `.github/CONTRIBUTING.md`, and the linked official contributing and development guides on `ast-grep.github.io`."
+        },
+        "findings": "Documentation in `README.md`, `crates/pyo3/README.md`, `.github/CONTRIBUTING.md`, and `ast-grep.github.io/contributing/` makes no mention of `riscv64` or an explicit platform-tier table.\n\nDeveloper docs specify `rustup install stable`, `prek install` for pre-commit checks, `cargo test`/`cargo clippy`/`cargo fmt`, `maturin develop` and `pytest` for `crates/pyo3`, and loose Conventional Commits formatting.",
+        "highlights": [
+          "`.github/CONTRIBUTING.md` redirects to `ast-grep.github.io/contributing/` for contribution and development instructions.",
+          "Repository docs do not publish a platform support table; Rust tier policy was stated directly by `@HerringtonDarkholme` in `#2939` and `#3188`.",
+          "`crates/pyo3/README.md` documents `maturin develop` and `pytest` for local Python binding development."
+        ],
+        "queries": [
+          "Read fork/README.md, fork/crates/pyo3/README.md, fork/.github/CONTRIBUTING.md",
+          "fetch_content(https://ast-grep.github.io/contributing/how-to.html)",
+          "fetch_content(https://ast-grep.github.io/contributing/development.html)"
+        ],
+        "sources": [
+          {
+            "finding": "Points contributors to the official website guides (`how-to.html`, `development.html`, and `add-lang.html`).",
+            "url": "https://github.com/ast-grep/ast-grep/blob/main/.github/CONTRIBUTING.md"
+          },
+          {
+            "finding": "Documents Rust (`rustup install stable`), `prek install` git hooks, Cargo commands (`cargo test`, `cargo check`, `cargo clippy`, `cargo fmt`), and loose Conventional Commits style.",
+            "url": "https://ast-grep.github.io/contributing/development.html"
+          },
+          {
+            "finding": "Documents `ast-grep-py` installation via `pip install ast-grep-py` and local development with `maturin develop` and `pytest`.",
+            "url": "https://github.com/ast-grep/ast-grep/blob/main/crates/pyo3/README.md"
+          }
+        ],
+        "status": "searched"
+      },
+      "ecosystem_report": {
+        "coverage": {
+          "complete": true,
+          "scope": "Listed all 584 files in `riseproject-dev/sw-ecosystem/project-reports` and searched the full contents of `riseproject-dev/sw-ecosystem/projects.yml` for `ast-grep` and `ast_grep`."
+        },
+        "findings": "No ecosystem report or project entry exists for `ast-grep` or `ast-grep-py` in `riseproject-dev/sw-ecosystem`.",
+        "justification": "Verified by listing all 584 files in `riseproject-dev/sw-ecosystem/project-reports` and searching all of `projects.yml`; neither contains an entry for `ast-grep` or `ast-grep-py`.",
+        "queries": [
+          "get_file_contents(riseproject-dev/sw-ecosystem, path='project-reports')",
+          "get_file_contents(riseproject-dev/sw-ecosystem, path='projects.yml')"
+        ],
+        "sources": [
+          {
+            "finding": "Directory listing of 584 reports contains no report matching `ast-grep` or `ast-grep-py`.",
+            "url": "https://github.com/riseproject-dev/sw-ecosystem/tree/main/project-reports"
+          },
+          {
+            "finding": "Full text search of `projects.yml` returned zero matches for `ast-grep` or `ast_grep`.",
+            "url": "https://github.com/riseproject-dev/sw-ecosystem/blob/main/projects.yml"
+          }
+        ],
+        "status": "not_applicable"
+      },
+      "mailing_lists": {
+        "coverage": {
+          "complete": true,
+          "scope": "Checked `README.md`, `.github/CONTRIBUTING.md`, `https://ast-grep.github.io/`, and `https://ast-grep.github.io/contributing/how-to.html` for all official communication channels."
+        },
+        "findings": "The `ast-grep` project does not operate a mailing list; official discussion and issue tracking happen on GitHub Issues and Discord.",
+        "justification": "Verified across `README.md`, `.github/CONTRIBUTING.md`, and `https://ast-grep.github.io/contributing/how-to.html` that `ast-grep` uses GitHub Issues and Discord exclusively and has no mailing list.",
+        "queries": [
+          "Read fork/README.md and fork/.github/CONTRIBUTING.md for community links",
+          "fetch_content(https://ast-grep.github.io/contributing/how-to.html)",
+          "web_search('site:ast-grep.github.io blog OR discord OR mailing OR riscv')"
+        ],
+        "sources": [
+          {
+            "finding": "Badges and links point to Discord (`https://discord.gg/4YZjf6htSQ`), GitHub Issues, Repology, and Gurubase; no mailing list exists.",
+            "url": "https://github.com/ast-grep/ast-grep/blob/main/README.md"
+          },
+          {
+            "finding": "Directs feature requests and bug reports exclusively to GitHub issues on `ast-grep/ast-grep`, with social channels on Twitter/X; no mailing list is listed.",
+            "url": "https://ast-grep.github.io/contributing/how-to.html"
+          }
+        ],
+        "status": "not_applicable"
+      },
+      "maintainer_reviews": {
+        "coverage": {
+          "complete": true,
+          "scope": "Read all maintainer comments and reviews by `@HerringtonDarkholme` across recent platform, wheel, and CI PRs and issues (`#2939`, `#3188`, `#3094`, `#3067`, `#2652`, `#2907`, `#1614`)."
+        },
+        "findings": "Herrington Darkholme (`@HerringtonDarkholme`) is the creator and sole active maintainer/release owner of `ast-grep/ast-grep`.\n\nHis review history demonstrates a strict, consistent policy on new platform targets:\n- Rust Tier 1 platforms receive PyPI/PyO3 wheels.\n- Rust Tier 2 platforms (`riscv64gc-unknown-linux-gnu` in `#2939`, FreeBSD amd64 in `#3188`, OpenHarmony in `#2907`) are rejected unless concrete, strong user demand is demonstrated.\n- Contributors proposing CI/platform changes are also expected to provide concrete CI verification on the actual runner environment (`#2652`).",
+        "highlights": [
+          "`@HerringtonDarkholme` is the sole maintainer and explicitly rejected RISE's `riscv64` PR (`#2939`) on 2026-09-16.",
+          "Maintainer policy ties PyPI/PyO3 platform support to Rust Tier 1; Tier 2 platforms require demonstrated user demand (`#2939`, `#3188`).",
+          "That exact Tier 2 rejection policy was reaffirmed on 2026-12-15 on FreeBSD amd64 (`#3188`)."
+        ],
+        "queries": [
+          "pull_request_read(get_comments + get_reviews) on #2939, #3188, #3094, #3067, #2652",
+          "issue_read(get_comments) on #2907, #1614"
+        ],
+        "sources": [
+          {
+            "finding": "`@HerringtonDarkholme` rejected `#2939` (`riscv64` build support), stating `ast-grep` follows Rust's tiered support: Tier 1 gets PyPI/PyO3 bindings, while Tier 2 requires user interest.",
+            "url": "https://github.com/ast-grep/ast-grep/pull/2939#issuecomment-5699181807"
+          },
+          {
+            "finding": "`@HerringtonDarkholme` rejected FreeBSD amd64 on 2026-12-15 with the same rule: '`ast-grep` does not support tier2 Rust platform unless there is strong user need'.",
+            "url": "https://github.com/ast-grep/ast-grep/pull/3188#issuecomment-7738584741"
+          },
+          {
+            "finding": "`@HerringtonDarkholme` asked for hard CI build proof and stated he will not maintain new platform builds without a strong user voice.",
+            "url": "https://github.com/ast-grep/ast-grep/pull/2652#issuecomment-4487698959"
+          },
+          {
+            "finding": "`@HerringtonDarkholme` merged a concise `pyo3.yml` update for Python 3.15 on already-supported Tier 1 targets and tested it via workflow run.",
+            "url": "https://github.com/ast-grep/ast-grep/pull/3094#issuecomment-6868652637"
+          }
+        ],
+        "status": "searched"
+      },
+      "release_repositories": {
+        "coverage": {
+          "complete": true,
+          "scope": "Listed all repositories in the `ast-grep` GitHub organization and checked every release channel (PyPI `ast-grep-py` and `ast-grep-cli`, crates.io `ast-grep`, npm `@ast-grep/cli` and `@ast-grep/napi`, GitHub Releases, and RISE's `pypi.riseproject.dev`)."
+        },
+        "findings": "All official releases (`ast-grep-py`, `ast-grep-cli`, `ast-grep` on crates.io, `@ast-grep/cli`, `@ast-grep/napi`, and GitHub Releases) are built and published directly from `ast-grep/ast-grep` (the only separate packaging repo under `org:ast-grep` is `ast-grep/homebrew-tap` for macOS).\n\nNo official channel publishes `riscv64` binaries or wheels. Downstream `riscv64` wheels for `ast-grep-py` (up to `0.51.0`) are served by RISE at `https://pypi.riseproject.dev/simple/ast-grep-py/`.",
+        "queries": [
+          "search_repositories('org:ast-grep')",
+          "fetch_content('https://pypi.org/pypi/ast-grep-py/0.51.4/json')",
+          "fetch_content('https://pypi.org/pypi/ast-grep-cli/0.51.4/json')",
+          "fetch_content('https://pypi.riseproject.dev/simple/ast-grep-py/')",
+          "fetch_content('https://registry.npmjs.org/@ast-grep/cli/latest')",
+          "fetch_content('https://registry.npmjs.org/@ast-grep/napi/latest')",
+          "fetch_content('https://crates.io/api/v1/crates/ast-grep')",
+          "list_releases(ast-grep/ast-grep, perPage=3)"
+        ],
+        "sources": [
+          {
+            "finding": "Latest `ast-grep-py` release `0.51.4` has 37 files (including 12 `manylinux_2_28` `x86_64`/`aarch64` wheels for cp310-cp315 and 1 sdist) and zero `riscv64` wheels; `Repository` points to `https://github.com/ast-grep/ast-grep`.",
+            "url": "https://pypi.org/pypi/ast-grep-py/0.51.4/json"
+          },
+          {
+            "finding": "Latest `ast-grep-cli` release `0.51.4` has 8 files (`manylinux_2_28_{x86_64,aarch64}`, macOS, Windows, sdist) and zero `riscv64` wheels.",
+            "url": "https://pypi.org/pypi/ast-grep-cli/0.51.4/json"
+          },
+          {
+            "finding": "RISE index currently publishes `ast-grep-py` `manylinux_2_34_riscv64.manylinux_2_39_riscv64` wheels up to `0.51.0` for CPython 3.12, 3.13, and 3.14.",
+            "url": "https://pypi.riseproject.dev/simple/ast-grep-py/"
+          },
+          {
+            "finding": "`@ast-grep/cli` `0.51.4` publishes optional platform packages for x64/arm64 Linux (gnu and musl), macOS, and Windows; no `riscv64` package.",
+            "url": "https://registry.npmjs.org/@ast-grep/cli/latest"
+          }
+        ],
+        "status": "searched"
+      },
+      "tracking_issue": {
+        "coverage": {
+          "complete": true,
+          "scope": "Read the full immutable tracking issue description, verified zero comments on issue #75, read `/tmp/gh-aw/agent/history.json` (0 steering items, 0 plans, 0 timeline entries), and read the linked downstream recipe `build-ast-grep-py.yml` in `riseproject-dev/python-wheels`."
+        },
+        "findings": "Tracking issue `riseproject-dev/porting-agent#75` identifies `ast-grep-py` from `ast-grep/ast-grep` as a Level-0 `riscv64` upstreaming candidate with build requirement `maturin>=1.1,<2.0`, no runtime dependencies, and test requirement `pytest`. There are no comments on the tracking issue and no prior planning or development attempts in `/tmp/gh-aw/agent/history.json`.\n\nThe linked downstream recipe `build-ast-grep-py.yml` confirms that `ast-grep-py` builds cleanly and passes its full `pytest` suite on `linux/riscv64` with `manylinux` glibc containers.",
+        "queries": [
+          "issue_read(get, riseproject-dev/porting-agent#75)",
+          "issue_read(get_comments, riseproject-dev/porting-agent#75)",
+          "get_file_contents(riseproject-dev/python-wheels, .github/workflows/build-ast-grep-py.yml)"
+        ],
+        "sources": [
+          {
+            "finding": "Opened by `@luhenry` on 2026-11-30 requesting upstream `riscv64` support for `ast-grep-py` in `ast-grep/ast-grep`; zero comments and zero steering items in history.",
+            "url": "https://github.com/riseproject-dev/porting-agent/issues/75"
+          },
+          {
+            "finding": "Downstream RISE recipe builds `ast-grep-py` `manylinux` `riscv64` wheels from `crates/pyo3` using `cibuildwheel`, installs Rust via `rustup.rs`, drops `musllinux`, copies root `LICENSE` into `crates/pyo3/LICENSE`, and verifies the built `.so` and `pytest -v tests`.",
+            "url": "https://github.com/riseproject-dev/python-wheels/blob/main/.github/workflows/build-ast-grep-py.yml"
+          }
+        ],
+        "status": "searched"
+      },
+      "upstream_issues": {
+        "coverage": {
+          "complete": true,
+          "scope": "Searched all open and closed issues in `ast-grep/ast-grep` for RISC-V, alternative architectures, and Python wheel/manylinux discussions; read full threads of `#1930`, `#2907`, and `#1614`."
+        },
+        "findings": "There are zero open or closed issues mentioning `riscv`, `riscv64`, `rv64`, or `risc-v` in `ast-grep/ast-grep`.\n\nRelated platform issues establish two clear maintainer constraints:\n- `@HerringtonDarkholme` declines to add new platforms without demonstrated real-world user demand (`#2907`).\n- For `ast-grep-py` wheel matrices, the project prefers relying on standard GitHub Actions runners and default `PyO3/maturin-action` support (`#1614`, `#1930`).",
+        "queries": [
+          "search_issues(ast-grep/ast-grep, 'riscv OR riscv64 OR rv64 OR risc-v')",
+          "search_issues(ast-grep/ast-grep, 'aarch64 OR arm64 OR s390x OR ppc64le OR loong64')",
+          "search_issues(ast-grep/ast-grep, 'ast-grep-py wheel OR manylinux OR maturin')",
+          "issue_read(get + get_comments) on ast-grep/ast-grep#1930, #2907, #1614"
+        ],
+        "sources": [
+          {
+            "finding": "On the OpenHarmony (`aarch64-unknown-linux-ohos`) feature request, `@HerringtonDarkholme` asked for real usage/user communities and stated: 'Supporting a platform just for the sake of the platform is not the goal of this tool.'",
+            "url": "https://github.com/ast-grep/ast-grep/issues/2907"
+          },
+          {
+            "finding": "Maintainer infrastructure issue documenting `messense/manylinux_2_28-cross:aarch64` container setup for Linux `aarch64` builds.",
+            "url": "https://github.com/ast-grep/ast-grep/issues/1930"
+          },
+          {
+            "finding": "Python 3.13 wheel request for `ast-grep-py`, where `@HerringtonDarkholme` noted `ast-grep` waits for default GitHub Actions runner/maturin-action support rather than maintaining bespoke toolchains.",
+            "url": "https://github.com/ast-grep/ast-grep/issues/1614"
+          }
+        ],
+        "status": "searched"
+      },
+      "upstream_pull_requests": {
+        "coverage": {
+          "complete": true,
+          "scope": "Searched all open, closed, and merged pull requests in `ast-grep/ast-grep` and across `org:ast-grep` for RISC-V, PyO3/wheel, and architecture changes; read complete metadata, comments, reviews, and diffs of `#2939`, `#3094`, `#3188`, `#3067`, and `#2652`."
+        },
+        "findings": "The upstream PR corpus contains a direct prior RISE contribution for `riscv64`: `#2939` (`feat: add riscv64 build support`), opened on 2026-09-15 and closed unmerged by `@HerringtonDarkholme` on 2026-09-16. No other `riscv64` PRs exist across `org:ast-grep`.\n\nIn `#2939`, `@HerringtonDarkholme` stated that `ast-grep` follows Rust's platform support tiers, publishing PyPI/PyO3 bindings for Tier 1 platforms while requiring real user interest for Tier 2 platforms. That policy was reaffirmed on 2026-12-15 in `#3188` (FreeBSD amd64).",
+        "queries": [
+          "search_pull_requests(ast-grep/ast-grep, 'riscv OR riscv64 OR rv64 OR risc-v')",
+          "search_pull_requests(org:ast-grep, 'riscv')",
+          "search_pull_requests(ast-grep/ast-grep, 'pyo3 OR maturin OR wheel OR manylinux')",
+          "search_pull_requests(ast-grep/ast-grep, 'aarch64 OR arm64 OR s390x OR ppc64le OR loong64')",
+          "pull_request_read(get, get_comments, get_reviews, get_review_comments, get_files) on #2939, #3094, #3188, #3067, #2652"
+        ],
+        "sources": [
+          {
+            "finding": "PR `feat: add riscv64 build support` by `@threexc` (2026-09-15) proposed adding `riscv64gc-unknown-linux-gnu` on `ubuntu-24.04-riscv` with `manylinux: \"2_39\"` and a RISE Python mirror to `.github/workflows/pyo3.yml` and `.github/workflows/pypi.yml`; closed unmerged by `@HerringtonDarkholme` on 2026-09-16 because `riscv64` is a Rust Tier 2 platform lacking demonstrated user interest.",
+            "url": "https://github.com/ast-grep/ast-grep/pull/2939"
+          },
+          {
+            "finding": "PR `feat(cli): add FreeBSD amd64 support to npm and release workflow` by `@alexdupre` (2026-12-15) was rejected and closed unmerged by `@HerringtonDarkholme`, who reiterated that `ast-grep` does not support Rust Tier 2 platforms without strong user need.",
+            "url": "https://github.com/ast-grep/ast-grep/pull/3188"
+          },
+          {
+            "finding": "PR `ci(pyo3): build Python 3.15 wheels on Linux and Windows` by `@kurtkuehnert` (2026-11-14) was merged by `@HerringtonDarkholme`, showing that straightforward `pyo3.yml` updates for existing Tier 1 platforms are welcome.",
+            "url": "https://github.com/ast-grep/ast-grep/pull/3094"
+          },
+          {
+            "finding": "External PR for musl CLI builds was rejected by `@HerringtonDarkholme` on 2026-05-19 due to lack of strong user voice and CI proof; musl CLI was later added by `@HerringtonDarkholme` in `#3067` (2026-11-05).",
+            "url": "https://github.com/ast-grep/ast-grep/pull/2652"
+          }
+        ],
+        "status": "searched"
+      },
+      "website": {
+        "coverage": {
+          "complete": true,
+          "scope": "Fetched the official website homepage and contributing/blog pages at `https://ast-grep.github.io/` and ran targeted web searches across `ast-grep.github.io` and general web sources for `ast-grep` and `riscv64`."
+        },
+        "findings": "The official website (`https://ast-grep.github.io/`) covers installation, rule configuration, API usage, blog posts, and contribution guides, with no mentions of `riscv64` support.\n\nWeb search found downstream Linux distribution builds of `ast-grep` CLI on `riscv64` (such as Arch Linux RISC-V and openSUSE Tumbleweed RISC-V), but no upstream `ast-grep` website announcements regarding `riscv64`.",
+        "queries": [
+          "fetch_content(https://ast-grep.github.io/)",
+          "web_search('site:ast-grep.github.io blog OR discord OR mailing OR riscv')",
+          "web_search('\"ast-grep\" riscv64 OR \"risc-v\"')"
+        ],
+        "sources": [
+          {
+            "finding": "Official `ast-grep` website presenting CLI, linter, and programmatic APIs; lists no `riscv64` documentation or mailing list.",
+            "url": "https://ast-grep.github.io/"
+          },
+          {
+            "finding": "Lists community feedback channels (GitHub issues, Discord, Twitter/X) and ways to contribute; no mailing list or platform-addition policy.",
+            "url": "https://ast-grep.github.io/contributing/how-to.html"
+          }
+        ],
+        "status": "searched"
+      }
+    },
+    "schema_version": 4,
+    "summary": "This plan evaluates adding upstream `linux/riscv64` wheel builds for `ast-grep-py` in `ast-grep/ast-grep` (tracking issue `riseproject-dev/porting-agent#75`).\n\n`ast-grep-py` is a Rust/PyO3 extension module in `crates/pyo3` built with `maturin>=1.1,<2.0` and released to PyPI via `.github/workflows/pyo3.yml`. Its latest PyPI release (`0.51.4`) ships `manylinux_2_28` wheels for `x86_64` and `aarch64` across CPython 3.10 through 3.15, plus macOS, Windows, and a source distribution, with no `riscv64` wheels. All build (`maturin`), runtime (none), and test (`pytest`) Python dependencies are available on public PyPI for `riscv64`, and the Rust codebase contains no architecture-specific code.\n\nHowever, upstream research shows that a RISE-authored PR (`#2939`, `feat: add riscv64 build support`) already proposed adding `riscv64gc-unknown-linux-gnu` to `.github/workflows/pyo3.yml` and `.github/workflows/pypi.yml` on 2026-09-15. Sole maintainer Herrington Darkholme (`@HerringtonDarkholme`) explicitly rejected and closed `#2939` on 2026-09-16, stating that `ast-grep` follows Rust's platform tiers: Tier 1 platforms receive PyPI/PyO3 bindings automatically, whereas Tier 2 platforms require demonstrated user interest. `@HerringtonDarkholme` reaffirmed this exact policy on 2026-12-15 when rejecting FreeBSD amd64 (`#3188`). Therefore, this contribution is parked rather than re-submitting a recently rejected PR.",
+    "tracking_issue_description_digest": "1716afe28e1039a7a34c9ed0073769bb6a28c5e20b0d70e76b31bc5799a9a676"
+  },
+  "digests": {
+    "artifact": "sha256:494824075bfd73c445a33bbe158fc2a5c8864cc62877b78acb1d5492fc6b3a5b"
+  },
+  "evidence_id": "plan-ast-grep--ast-grep--75-r0",
+  "kind": "plan",
+  "limitations": [],
+  "policy_version": "2026-11-18.1-proposed",
+  "schema_version": 1,
+  "summary": "Recommend parking ast-grep-py (ast-grep/ast-grep): PyPI 0.51.4 lacks riscv64 wheels, all Python build/test dependencies (maturin, pytest) are available on public PyPI for riscv64, and the Rust codebase is portable, but sole maintainer `@HerringtonDarkholme` explicitly rejected RISE's prior riscv64 wheel PR (`#2939`) on 2026-09-16 under a Rust Tier 1 platform policy (reaffirmed 2026-12-15 on FreeBSD PR `#3188`). Downstream riscv64 wheels remain available on pypi.riseproject.dev."
+}

@@ -1,6 +1,6 @@
 {
   "active_task": null,
-  "activity": "provisioning",
+  "activity": "idle",
   "admission_class": null,
   "admission_override": null,
   "budget": {
@@ -33,7 +33,13 @@
     "cvxopt"
   ],
   "follows": null,
-  "fork": null,
+  "fork": {
+    "head_ref": "riscv64-dev",
+    "head_sha": "a5aff2916006346d4100aeb1a8ee2230869127a2",
+    "name": "riseproject-upstreaming/cvxopt",
+    "pr_number": null,
+    "repository_id": 1499890265
+  },
   "generation": 0,
   "handoff_approval": null,
   "handoff_request": null,
@@ -52,7 +58,7 @@
   "paused_reason": null,
   "pending_feedback_evidence_ids": [],
   "pending_human_action": null,
-  "phase": "queued",
+  "phase": "planning",
   "plan_evidence_id": null,
   "prerequisite_ids": [],
   "previous_phase": null,
@@ -79,7 +85,7 @@
     "number": 40,
     "url": "https://github.com/riseproject-dev/porting-agent/issues/40"
   },
-  "updated_at": "2026-12-16T21:01:30.006152+00:00",
+  "updated_at": "2026-12-16T22:44:41.192417+00:00",
   "upstream": {
     "base_ref": "master",
     "base_sha": "a5aff2916006346d4100aeb1a8ee2230869127a2",
