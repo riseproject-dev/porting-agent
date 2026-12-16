@@ -84,8 +84,8 @@ def task_data(request: dict, record: dict, *, allowed_paths: list[str],
         "upstream_facing": record.get("upstream_pr") is not None,
         "allowed_operations": ALLOWED_OPERATIONS[task],
         "allowed_paths": allowed_paths,
-        "review_scope_extension": task in ("development_repair", "upstream_revision") and any(
-            item.get("kind") == "human_relay" for item in context.get("reason_evidence") or []),
+        "review_scope_extension": task in ("development_repair", "upstream_revision")
+        and _authority_feedback(context.get("reason_evidence") or []),
         "legacy_scope_extension": task in ("development_repair", "upstream_revision")
         and record.get("scope_coverage_complete") is not True,
         "distributions": record.get("distributions") or [],
@@ -95,6 +95,21 @@ def task_data(request: dict, record: dict, *, allowed_paths: list[str],
     }
     p.update(_identity(request))
     return p
+
+
+def _authority_feedback(reason_evidence: list) -> bool:
+    """Whether the reason evidence holds review feedback of the command
+    authority: only that feedback extends the scope of a repair, never an
+    item of an upstream maintainer (``untrusted``). Review feedback whose
+    every item is untrusted extends nothing."""
+    for evidence in reason_evidence:
+        if evidence.get("kind") != "human_relay":
+            continue
+        items = [item for key in ("reviews", "comments", "conversation_comments")
+                 for item in ((evidence.get("data") or {}).get(key) or [])]
+        if not items or any(not item.get("untrusted") for item in items):
+            return True
+    return False
 
 
 def _identity(request: dict) -> dict:
@@ -246,6 +261,11 @@ def _feedback_data(data: dict) -> dict:
                     "path",
                     "line",
                     "created_at",
+                    "reviewer_id",
+                    "untrusted",
+                    "trust",
+                    "role",
+                    "author_association",
                 )
                 if original.get(name) is not None
             }

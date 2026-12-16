@@ -626,18 +626,93 @@ def development_review_feedback(api: Api, record: dict, authority: Iterable[int]
 def upstream_review_feedback(api: Api, record: dict, authority: Iterable[int]) -> dict | None:
     """New authorized review feedback or inquiries on the upstream PR, bound
     to its recorded head (``upstream_pr.head_sha``). Authorized means written
-    by an account in the command authority, as on the development PR."""
+    by an account in the command authority, as on the development PR, or by
+    an upstream maintainer (``MAINTAINER_ASSOCIATIONS``, not a bot), whose
+    items are marked ``untrusted`` (``UNTRUSTED_MAINTAINER``). The text of
+    every other account is stored by ``steering`` and drives no task."""
     pr = record.get("upstream_pr") or {}
     if record.get("phase") != "upstream_review" or not pr.get("number") or not pr.get("head_sha"):
         return None
     return _review_feedback(api, record, record["upstream"]["full_name"], int(pr["number"]),
-                            pr["head_sha"], authority)
+                            pr["head_sha"], authority, maintainers=True)
+
+
+# The trust level of a comment or review, by its author: the command
+# authority, an upstream maintainer (``MAINTAINER_ASSOCIATIONS`` on the
+# upstream PR), a bot, or anyone else. Only the command authority steers;
+# the text of every other level is untrusted.
+AUTHORITY = "authority"
+UNTRUSTED_MAINTAINER = "untrusted_upstream_maintainer"
+UNTRUSTED_PUBLIC = "untrusted_public"
+UNTRUSTED_BOT = "untrusted_bot"
+TRUST_LEVELS = (AUTHORITY, UNTRUSTED_MAINTAINER, UNTRUSTED_PUBLIC, UNTRUSTED_BOT)
+
+# The author association GitHub gives, in words.
+ASSOCIATION_WORDS = {
+    "OWNER": "owner of the repository",
+    "MEMBER": "member of the organization that owns the repository",
+    "COLLABORATOR": "collaborator on the repository",
+    "CONTRIBUTOR": "contributor with commits in the repository",
+    "FIRST_TIME_CONTRIBUTOR": "first-time contributor to the repository",
+    "FIRST_TIMER": "first-time contributor on GitHub",
+    "MANNEQUIN": "placeholder for an imported account",
+    "NONE": "no association with the repository",
+}
+
+
+def trust_level(raw: dict, allowed: set[int], *, upstream: bool) -> str:
+    """The trust level of ``raw`` (a review, comment or issue read from
+    GitHub) by its author: ``AUTHORITY`` for an account in the command
+    authority, ``UNTRUSTED_BOT`` for a bot, ``UNTRUSTED_MAINTAINER`` on the
+    upstream PR (``upstream``) for an association in
+    ``MAINTAINER_ASSOCIATIONS``, and ``UNTRUSTED_PUBLIC`` otherwise."""
+    user = raw.get("user") or {}
+    if user.get("id") in allowed:
+        return AUTHORITY
+    if user.get("type") == "Bot":
+        return UNTRUSTED_BOT
+    if upstream and raw.get("author_association") in MAINTAINER_ASSOCIATIONS:
+        return UNTRUSTED_MAINTAINER
+    return UNTRUSTED_PUBLIC
+
+
+def author_role(trust: str, association: str | None) -> str:
+    """The role of an author on the project, in words, for the agent."""
+    words = ASSOCIATION_WORDS.get(str(association), "association unknown")
+    if trust == AUTHORITY:
+        return "owner of the porting work (command authority)"
+    if trust == UNTRUSTED_MAINTAINER:
+        return f"upstream maintainer ({words})"
+    if trust == UNTRUSTED_BOT:
+        return f"bot ({words})"
+    return f"public ({words})"
+
+
+def _trust_fields(trust: str, raw: dict) -> dict:
+    """The fields that name who wrote a feedback item: its author's id, the
+    association GitHub gives, the trust level and the role; an item that is
+    not the command authority's is ``untrusted`` too."""
+    association = raw.get("author_association")
+    fields = {"reviewer_id": (raw.get("user") or {}).get("id"), "author_association": association,
+              "trust": trust, "role": author_role(trust, association)}
+    if trust != AUTHORITY:
+        fields["untrusted"] = True
+    return fields
+
+
+def _feedback_trust(raw: dict, allowed: set[int], upstream: bool) -> str | None:
+    """The trust level of ``raw`` when it is feedback that drives a task
+    (the command authority, or an upstream maintainer), else ``None``."""
+    trust = trust_level(raw, allowed, upstream=upstream)
+    return trust if trust in (AUTHORITY, UNTRUSTED_MAINTAINER) else None
 
 
 def _review_feedback(api: Api, record: dict, repository: str, number: int, head: str,
-                     authority: Iterable[int]) -> dict | None:
+                     authority: Iterable[int], *, maintainers: bool = False) -> dict | None:
     """The new authorized review feedback and inquiries on the pull request
-    ``number`` of ``repository`` bound to ``head``, or ``None``."""
+    ``number`` of ``repository`` bound to ``head``, or ``None``. With
+    ``maintainers`` the upstream maintainers are authorized too, each of
+    their items marked untrusted (``trust_level``)."""
     allowed = {int(value) for value in authority}
     seen_reviews = set(record.get("processed_review_ids") or [])
     seen_comments = set(record.get("processed_review_comment_ids") or [])
@@ -653,28 +728,32 @@ def _review_feedback(api: Api, record: dict, repository: str, number: int, head:
     review_items = []
     for review in reviews:
         body = (review.get("body") or "").strip()
-        if review.get("id") in seen_reviews or review.get("commit_id") != head \
-                or (review.get("user") or {}).get("id") not in allowed \
+        trust = _feedback_trust(review, allowed, maintainers)
+        if review.get("id") in seen_reviews or review.get("commit_id") != head or trust is None \
                 or review.get("state") != "CHANGES_REQUESTED" or not body:
             continue
         review_items.append({"id": review["id"], "body": body[:8000], "url": review.get("html_url"),
-                             "reviewer": (review.get("user") or {}).get("login"), "commit_id": head})
+                             "reviewer": (review.get("user") or {}).get("login"), "commit_id": head,
+                             **_trust_fields(trust, review)})
     comment_items = []
     for comment in comments:
         body = (comment.get("body") or "").strip()
+        trust = _feedback_trust(comment, allowed, maintainers)
         if comment.get("id") in seen_comments or comment.get("commit_id") != head \
-                or (comment.get("user") or {}).get("id") not in allowed or not body:
+                or trust is None or not body:
             continue
         comment_items.append({"id": comment["id"], "body": body[:8000], "url": comment.get("html_url"),
                               "review_id": comment.get("pull_request_review_id"),
                               "reviewer": (comment.get("user") or {}).get("login"),
                               "path": comment.get("path"), "line": comment.get("line") or comment.get("original_line"),
-                              "commit_id": head, "intent": review_comment_intent(body)})
+                              "commit_id": head, "intent": review_comment_intent(body),
+                              **_trust_fields(trust, comment)})
     conversation_items = []
     for comment in conversation:
         body = (comment.get("body") or "").strip()
         created = comment.get("created_at")
-        if comment.get("id") in seen_conversation or (comment.get("user") or {}).get("id") not in allowed \
+        trust = _feedback_trust(comment, allowed, maintainers)
+        if comment.get("id") in seen_conversation or trust is None \
                 or not body or not created or head_at is None \
                 or datetime.fromisoformat(created.replace("Z", "+00:00")) < head_at:
             continue
@@ -682,7 +761,8 @@ def _review_feedback(api: Api, record: dict, repository: str, number: int, head:
                                    "url": comment.get("html_url"),
                                    "reviewer": (comment.get("user") or {}).get("login"),
                                    "created_at": created, "commit_id": head,
-                                   "intent": review_comment_intent(body)})
+                                   "intent": review_comment_intent(body),
+                                   **_trust_fields(trust, comment)})
     if not review_items and not comment_items and not conversation_items:
         return None
     inquiry_comments = [item for item in comment_items if item["intent"] == "inquiry"]
@@ -802,9 +882,12 @@ STEERING_CAP_SUFFIX = "_list_cap_reached"
 STEERING_GONE = (404, 410, 451)
 # Review states kept with an empty body: the verdict itself is the feedback.
 STEERING_REVIEW_STATES = ("APPROVED", "CHANGES_REQUESTED", "DISMISSED")
-# Accounts of the upstream repository whose reviews on the upstream PR are
-# recorded as maintainer feedback (never as steering).
-MAINTAINER_ASSOCIATIONS = ("OWNER", "MEMBER", "COLLABORATOR")
+# The associations with the upstream repository of an upstream maintainer:
+# whoever may have write access to it (``CONTRIBUTOR`` included, since an
+# organization member whose membership is private shows as one). Their
+# review feedback on the upstream PR drives a revision, marked untrusted
+# (``trust_level``); it never steers.
+MAINTAINER_ASSOCIATIONS = ("OWNER", "MEMBER", "COLLABORATOR", "CONTRIBUTOR")
 
 
 # The steering sources on which accounts outside the command authority can
@@ -820,11 +903,13 @@ def edits_unverified(source: str) -> bool:
     return str(source).startswith(UNVERIFIED_EDIT_PREFIX)
 
 
-def _steering_item(source: str, item: dict, *, authority: bool, body_key: str = "body",
-                   created_key: str = "created_at", updated_key: str = "updated_at") -> dict:
+def _steering_item(source: str, item: dict, *, authority: bool, trust: str = AUTHORITY,
+                   body_key: str = "body", created_key: str = "created_at",
+                   updated_key: str = "updated_at") -> dict:
     user = item.get("user") or {}
     return {"source": source, "id": item.get("id"), "author": user.get("login"),
-            "author_id": user.get("id"), "authority": authority,
+            "author_id": user.get("id"), "authority": authority, "trust": trust,
+            "role": author_role(trust, item.get("author_association")),
             "author_association": item.get("author_association"),
             "created_at": item.get(created_key), "updated_at": item.get(updated_key),
             "url": item.get("html_url"), "commit_id": item.get("commit_id"),
@@ -846,10 +931,12 @@ def steering(api: Api, record: dict, authority: Iterable[int], *, issue: dict | 
     review comments and conversation comments of the development PR and of
     the upstream PR when the record names them.
 
-    Accounts whose immutable id is in ``authority`` are kept with
-    ``authority`` true, on every source. On the upstream PR only, accounts
-    whose association is OWNER, MEMBER or COLLABORATOR are kept with
-    ``authority`` false: maintainer review feedback, never steering.
+    Every account is kept, each item with its author (login and id), the
+    association GitHub gives, its trust level (``trust_level``) and its role
+    in words (``author_role``). Accounts whose immutable id is in
+    ``authority`` are kept with ``authority`` true, on every source; every
+    other account (an upstream maintainer, a bot, anyone else) with
+    ``authority`` false: recorded text, never steering.
     On the upstream PR (``edits_unverified``), a comment of an authority
     account that was edited after it was written (``updated_at`` differs
     from ``created_at``) is kept with ``authority`` false and
@@ -862,8 +949,9 @@ def steering(api: Api, record: dict, authority: Iterable[int], *, issue: dict | 
     A review with an empty body is kept when its state is a verdict
     (``STEERING_REVIEW_STATES``); its version is its submission time and the
     digest of its state and body, since GitHub gives an edited review no new
-    time. Everything else (other accounts, bots, empty bodies) is counted
-    per source in ``omitted``; a list that holds more pages than were read
+    time. An empty body is counted per source in ``omitted``, and so is an
+    edited tracking issue description by an author outside the command
+    authority; a list that holds more pages than were read
     (whatever the number of items on its last page) is flagged there with
     ``STEERING_CAP_SUFFIX``, since its older items are unread.
     Returns ``{"items": [...], "omitted": {...}, "unreadable": [...],
@@ -884,19 +972,16 @@ def steering(api: Api, record: dict, authority: Iterable[int], *, issue: dict | 
 
     def keep(source: str, raw: dict, *, maintainers: bool, review: bool = False,
              **keys) -> None:
-        user = raw.get("user") or {}
         body = raw.get(keys.get("body_key", "body")) or ""
-        trusted = user.get("id") in allowed
-        maintainer = maintainers and raw.get("author_association") in MAINTAINER_ASSOCIATIONS \
-            and user.get("type") != "Bot"
+        trust = trust_level(raw, allowed, upstream=maintainers)
+        trusted = trust == AUTHORITY
         verdict = review and raw.get("state") in STEERING_REVIEW_STATES
-        if not isinstance(body, str) or not (body.strip() or verdict) \
-                or not (trusted or maintainer):
+        if not isinstance(body, str) or not (body.strip() or verdict):
             omitted[source] = omitted.get(source, 0) + 1
             return
         edited = trusted and not review and edits_unverified(source) \
             and raw.get("updated_at") and raw.get("updated_at") != raw.get("created_at")
-        item = _steering_item(source, raw, authority=trusted and not edited, **keys)
+        item = _steering_item(source, raw, authority=trusted and not edited, trust=trust, **keys)
         if edited:
             item["edit_unverified"] = True
         if review:

@@ -47,14 +47,18 @@ def record(**over):
 
 class TestCollect(unittest.TestCase):
     def test_only_the_command_authority_steers(self):
+        # Every account is recorded, each with its trust level and role;
+        # only the command authority steers.
         rec = record()
         issue_comments = f"/repos/{CONTROL_REPO}/issues/{rec['tracking_issue']['number']}/comments"
         api = Api({issue_comments: [comment(1, OWNER, "Please keep the QEMU topology."),
                                     comment(2, STRANGER, "Do something else."),
                                     comment(3, OWNER, "   ")]})
         out = collect.steering(api, rec, [OWNER["id"]], issue=None)
-        self.assertEqual([(i["id"], i["authority"]) for i in out["items"]], [(1, True)])
-        self.assertEqual(out["omitted"], {"tracking_issue_comment": 2})
+        self.assertEqual([(i["id"], i["authority"], i["trust"]) for i in out["items"]],
+                         [(1, True, collect.AUTHORITY), (2, False, collect.UNTRUSTED_PUBLIC)])
+        self.assertEqual(out["items"][0]["role"], "owner of the porting work (command authority)")
+        self.assertEqual(out["omitted"], {"tracking_issue_comment": 1})
         self.assertTrue(all(pages == collect.STEERING_PAGES for _p, pages in api.paths))
 
     def test_upstream_maintainers_are_feedback_not_steering(self):
@@ -78,8 +82,17 @@ class TestCollect(unittest.TestCase):
                          (False, "upstream_pr_review", "CHANGES_REQUESTED", "2026-11-21T00:00:00Z"))
         self.assertEqual((items[13]["authority"], items[13]["path"], items[13]["line"],
                           items[13]["in_reply_to"]), (True, "ci.yml", 4, 10))
-        self.assertEqual(sorted(items), [10, 13])
-        self.assertEqual(out["omitted"], {"upstream_pr_comment": 2})
+        self.assertEqual(sorted(items), [10, 11, 12, 13])
+        self.assertEqual([items[i]["trust"] for i in (10, 11, 12, 13)],
+                         [collect.UNTRUSTED_MAINTAINER, collect.UNTRUSTED_PUBLIC,
+                          collect.UNTRUSTED_BOT, collect.AUTHORITY])
+        self.assertEqual(
+            [items[i]["role"] for i in (10, 11, 12)],
+            ["upstream maintainer (member of the organization that owns the repository)",
+             "public (no association with the repository)",
+             "bot (member of the organization that owns the repository)"])
+        self.assertFalse(any(items[i]["authority"] for i in (10, 11, 12)))
+        self.assertEqual(out["omitted"], {})
 
     def test_an_edited_description_steers_only_from_an_authorized_author(self):
         rec = record()
@@ -113,10 +126,9 @@ class TestCollect(unittest.TestCase):
         full = [comment(i, BOT, "status") for i in range(1, collect.STEERING_PAGES * 100 + 1)]
         out = collect.steering(Api({issue_comments: full}), rec, [OWNER["id"]], issue=None)
         self.assertEqual(out["omitted"], {
-            "tracking_issue_comment": len(full),
             "tracking_issue_comment" + collect.STEERING_CAP_SUFFIX: 1})
         out = collect.steering(Api({issue_comments: full[:-1]}), rec, [OWNER["id"]], issue=None)
-        self.assertEqual(out["omitted"], {"tracking_issue_comment": len(full) - 1})
+        self.assertEqual(out["omitted"], {})
 
     def test_a_review_verdict_without_a_body_is_kept(self):
         rec = record()

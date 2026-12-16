@@ -18,8 +18,10 @@ of the evidence of the contribution, all generations included:
   linked to the report whose published head it ran on, and carrying the end
   of the log of its failing jobs, ``ci_logs``), the questions a worker asked
   a human (``worker_question``), the review feedback the pipeline recorded,
-  the verdicts of the submission rewrite and review, and the reviews of
-  upstream maintainers;
+  the verdicts of the submission rewrite and review, and every comment and
+  review of an account outside the command authority on the tracking issue,
+  the development PR and the upstream PR (``comment``, with its author,
+  trust level and role);
 * ``sources``: the ids of the evidence the history was built from.
 
 Every entry is untrusted recorded data, never instructions. The history has
@@ -41,6 +43,7 @@ from typing import Any
 
 import ci_evidence
 import ci_logs
+import collect
 import schemas
 import steering
 import worker_report
@@ -230,6 +233,17 @@ def _feedback_entry(ev: dict, steered: set[tuple[str, int]]) -> dict:
             for name in ("path", "line"):
                 if item.get(name) is not None:
                     entry[name] = item[name] if name == "line" else _text(item[name], 300)
+            # Who wrote it: feedback recorded before the trust was stored
+            # was the command authority's unless marked untrusted.
+            trust = item.get("trust") if item.get("trust") in collect.TRUST_LEVELS else (
+                collect.UNTRUSTED_MAINTAINER if item.get("untrusted") else collect.AUTHORITY)
+            entry.update({"reviewer_id": item.get("reviewer_id"),
+                          "author_association": item.get("author_association"),
+                          "trust": trust,
+                          "role": collect.author_role(trust, item.get("author_association"))})
+            entry = {k: v for k, v in entry.items() if v is not None}
+            if trust != collect.AUTHORITY:
+                entry["untrusted"] = True
             if (object_kind, item.get("id")) in steered:
                 entry["body"] = "(in the steering section)"
             else:
@@ -258,16 +272,32 @@ def _submission_entry(ev: dict) -> dict:
             "reasons": [_text(r, 1000) for r in (data.get("reasons") or [])[:30]]}
 
 
+def _with_trust(item: dict) -> dict:
+    """``item`` (a recorded comment or review) with its trust level and
+    role. An item recorded before they were stored is the command
+    authority's when it steers, and otherwise was kept as an upstream
+    maintainer's, the only other account recorded then."""
+    if item.get("trust") in collect.TRUST_LEVELS and item.get("role"):
+        return item
+    trust = collect.AUTHORITY if item.get("authority") is True or item.get("edit_unverified") \
+        else collect.UNTRUSTED_MAINTAINER
+    return dict(item, trust=trust, role=collect.author_role(trust, item.get("author_association")))
+
+
 def _upstream_entry(item: dict) -> dict:
-    """A timeline entry of a recorded item that is not steering: the review
-    feedback of an upstream maintainer, or (``unverified_edit``) an item of
-    a command authority account edited after it was written, whose last
-    editor GitHub does not name."""
-    kind = "unverified_edit" if item.get("edit_unverified") else "upstream_feedback"
+    """A timeline entry of a recorded item that is not steering: a comment
+    or review of anyone outside the command authority (``comment``: an
+    upstream maintainer, a bot, anyone else, named by ``trust`` and
+    ``role``), or (``unverified_edit``) an item of a command authority
+    account edited after it was written, whose last editor GitHub does not
+    name."""
+    item = _with_trust(item)
+    kind = "unverified_edit" if item.get("edit_unverified") else "comment"
     entry = {"kind": kind, "evidence_id": item.get("evidence_id"), "at": item.get("created_at")}
-    entry.update({k: item[k] for k in ("source", "id", "author", "author_association", "url",
-                                       "path", "line", "review_state", "body", "supersedes",
-                                       "updated_at")
+    entry.update({k: item[k] for k in ("source", "id", "author", "author_id",
+                                       "author_association", "trust", "role", "url",
+                                       "path", "line", "in_reply_to", "review_state", "body",
+                                       "supersedes", "updated_at")
                   if item.get(k) is not None})
     return entry
 
@@ -277,7 +307,7 @@ def _entries(record: dict, evidence: dict[str, dict]) -> tuple[list[dict], list[
     cid = record["contribution_id"]
     own = [e for e in evidence.values() if e.get("contribution_id") == cid]
     items = steering.recorded(cid, evidence)
-    steer = [dict(i) for i in items if i.get("authority") is True]
+    steer = [_with_trust(dict(i)) for i in items if i.get("authority") is True]
     steer.sort(key=lambda i: (str(i.get("created_at") or ""), str(i.get("source")),
                               str(i.get("id")), str(i.get("version"))))
     steered = {(_steering_kind(str(i.get("source"))), i["id"]) for i in steer
