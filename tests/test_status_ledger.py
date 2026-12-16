@@ -911,5 +911,5 @@ class TestTheShortEntry(unittest.TestCase):
         shown = self.check(status_ledger.render(event, record, "https://github.com/run"))
         self.assertIn("The upstream repository cannot be read.", shown)
         self.assertIn("**Your action:** This is a new request.\n\n* First post:\n\n"
-                      "  ```text\n  /upstreaming park", shown)
-        self.assertIn("* Then post:\n\n  ```text\n  /upstreaming abandon", shown)
+                      "  ```text\n  /upstreaming abandon", shown)
+        self.assertNotIn("/upstreaming park", shown.partition("<details>")[0])

@@ -1939,7 +1939,7 @@ class TestBaseBranchUnavailable(unittest.TestCase):
                 self.assertIn(cause, text)
                 self.assertIn(guidance, text)
                 self.assertNotIn("does the same at once", text)
-                self.assertIn("park, then abandon", text)
+                self.assertIn("abandon this one", text)
                 self.assertNotIn("branch=", text)
                 self.assertNotIn("base branch", text.split("Cause:", 1)[1].split("[Workflow", 1)[0])
                 # Its resume continues once the repository is read again:

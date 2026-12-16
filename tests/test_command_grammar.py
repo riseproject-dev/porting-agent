@@ -161,17 +161,24 @@ class TestCommandsApplyWhereTheTableSays(unittest.TestCase):
             self.assertIsNone(out.event)
         return out
 
-    def test_abandon_only_from_parked(self):
+    def test_abandon_where_park_applies_and_from_parked(self):
+        # One command ends a contribution that is no longer needed: `abandon`
+        # applies wherever `park` does, and in `parked.idle`.
+        rows = set(engine.command_states("abandon"))
+        self.assertEqual(rows, set(engine.command_states("park")) | {"parked.idle"})
+        self.assertNotIn("handoff.waiting_upstream_pr", rows)
+        self.assertFalse({s for s in rows if s.startswith("release_wait.")})
         for state, rec in admitted_states():
             with self.subTest(state=state):
                 out = self.take(rec, '/upstreaming abandon revision=2 reason="not needed"')
-                self.assertEqual(out.accepted, state == "parked.idle", out.reason)
+                self.assertEqual(out.accepted, state in rows, out.reason)
                 if out.accepted:
                     self.assertEqual(engine.state_key(out.record), "closed.idle")
                     self.assertEqual(out.record["terminal_reason"], "abandoned")
                     self.assertEqual(out.record["revision"], rec["revision"])
-                elif state != "closed.idle":
-                    self.assertIn("it applies in `parked.idle`", out.reason)
+                    self.assertIsNone(out.record.get("active_task"))
+                elif state not in ("closed.idle", "released.idle"):
+                    self.assertIn("it applies in `development.agent_running`", out.reason)
 
     def test_refresh_only_from_the_states_of_its_rows(self):
         rows = set(engine.command_states("refresh"))

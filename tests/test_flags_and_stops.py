@@ -200,13 +200,14 @@ class TestEndedContributions(unittest.TestCase):
         deleted = {(e.source, e.verb) for e in ending if e.verb == "withdraw_deleted_issue"}
         self.assertEqual({source for source, _verb in deleted},
                          {k for k, s in lc.LIFECYCLE.items() if s.kind != "terminal"})
-        self.assertEqual({(e.source, e.verb) for e in ending} - deleted,
+        abandoned = {(e.source, e.verb) for e in ending if e.verb == "abandon"}
+        self.assertEqual({source for source, _verb in abandoned}, set(lc.rule_states("abandon")))
+        self.assertEqual({(e.source, e.verb) for e in ending} - deleted - abandoned,
                          {("queued.idle", "withdraw_request"),
                           ("queued.provisioning", "withdraw_request"),
                           ("planning.idle", "withdraw_request"),
                           ("planning.agent_running", "close_planning"),
-                          ("release_wait.idle", "verify_release"),
-                          ("parked.idle", "abandon")})
+                          ("release_wait.idle", "verify_release")})
         for e in ending:
             rec, kwargs = scenario(e.source, e.verb, e.transition)
             rec.update(paused=True, paused_at=NOW, paused_by="human", paused_reason="hold")

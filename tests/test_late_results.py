@@ -4,8 +4,8 @@
 
 The table's ``record_late_effect`` applies in every state: a Result that does
 not match the current generation, revision, and a requested task is recorded and
-never folded. ``park`` and ``pause`` clear the requested task without a
-revision bump (``abandon`` then closes a parked contribution), so the Result of the task they stopped
+never folded. ``park``, ``abandon``, and ``pause`` clear the requested task without a
+revision bump, so the Result of the task they stopped
 carries the record's own revision. It must be recorded, change nothing, and
 never stop the tick.
 
@@ -167,19 +167,9 @@ def stopped(phase, verb):
     """``running(phase)`` after a human stopped it with ``verb``, or ``None``
     where the table has no such stop."""
     record = running(phase)
-    if verb == "abandon":
-        # Only a parked contribution is abandoned.
-        refused = apply_command(record, commands.parse('/upstreaming abandon reason="stop"'))
-        assert not refused.accepted and "does not apply" in refused.reason, refused.reason
-        parked = stopped(phase, "park")
-        if parked is None:
-            return None
-        out = apply_command(parked, commands.parse('/upstreaming abandon reason="stop"'))
-        assert out.accepted, out.reason
-        return out.record
     out = apply_command(record, commands.parse(f'/upstreaming {verb} reason="stop"'))
-    if (phase, verb) == ("upstream_review", "park"):
-        # Nothing parks from upstream review but its human wait.
+    if phase == "upstream_review" and verb in ("park", "abandon"):
+        # Nothing parks or is abandoned from upstream review but its human wait.
         assert not out.accepted and "does not apply" in out.reason, out.reason
         return None
     assert out.accepted, out.reason

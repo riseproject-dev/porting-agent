@@ -60,7 +60,8 @@ class TestLedgerAsksForSubmission(unittest.TestCase):
             ['/upstreaming pause revision=7 reason="..."',
              f"/upstreaming submit-upstream revision=7 head={SHA_A}",
              '/upstreaming refresh revision=7 reason="..."',
-             '/upstreaming park revision=7 reason="..."'])
+             '/upstreaming park revision=7 reason="..."',
+             '/upstreaming abandon revision=7 reason="..."'])
         self.assertNotIn("refused", folded)
         paused = dict(record, paused=True, paused_at=NOW, paused_by="human")
         folded = status_ledger.render(event, paused, "https://github.com/run").partition("<details>")[2]
@@ -68,7 +69,8 @@ class TestLedgerAsksForSubmission(unittest.TestCase):
             [line for line in folded.splitlines() if line.startswith("/upstreaming ")],
             ['/upstreaming resume revision=7 reason="..."',
              '/upstreaming refresh revision=7 reason="..."',
-             '/upstreaming park revision=7 reason="..."'])
+             '/upstreaming park revision=7 reason="..."',
+             '/upstreaming abandon revision=7 reason="..."'])
 
 
 if __name__ == "__main__":

@@ -102,9 +102,8 @@ The tracking issue shows the phase of the contribution, and the "Porting Agent" 
 
 ## Withdrawing a request
 
-Removing the intake label withdraws a request only before it has requested any task: in `queued.idle`, in `queued.provisioning`, or in `planning.idle` while it waits for a worker slot (no task, no plan and no refresh recorded). A fork the controller already created for it is left as it is. Once a task exists, or once a request waits for a human, for example in `queued.waiting_human` because its target branch is unavailable or its fork could not be provisioned, it is withdrawn by parking it and then abandoning it:
+Removing the intake label withdraws a request only before it has requested any task: in `queued.idle`, in `queued.provisioning`, or in `planning.idle` while it waits for a worker slot (no task, no plan and no refresh recorded). A fork the controller already created for it is left as it is. Once a task exists, or once a request waits for a human, for example in `queued.waiting_human` because its target branch is unavailable or its fork could not be provisioned, it is withdrawn by abandoning it:
 
 ```text
-/upstreaming park revision=N [reason="..."]
 /upstreaming abandon revision=N [reason="..."]
 ```
