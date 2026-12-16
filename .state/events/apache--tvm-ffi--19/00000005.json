@@ -1,0 +1,32 @@
+{
+  "at": "2026-12-16T18:51:40.574413+00:00",
+  "cause": {
+    "id": "provision-r1-1",
+    "type": "tick"
+  },
+  "contribution_id": "apache--tvm-ffi/19",
+  "details": {
+    "fork": "riseproject-upstreaming/tvm-ffi",
+    "from_state": "queued.provisioning",
+    "head": "05e3a7c5568b5e21c92f50aa7b916fe25e674b61",
+    "reused": false,
+    "to_state": "planning.idle",
+    "verb": "provision_fork"
+  },
+  "from": {
+    "activity": "provisioning",
+    "phase": "queued"
+  },
+  "kind": "provision_fork",
+  "revision_bumped": false,
+  "run": {
+    "attempt": 1,
+    "id": 49876492430
+  },
+  "schema_version": 1,
+  "sequence": 5,
+  "to": {
+    "activity": "idle",
+    "phase": "planning"
+  }
+}

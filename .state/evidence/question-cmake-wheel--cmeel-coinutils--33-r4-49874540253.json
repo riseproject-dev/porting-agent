@@ -1,0 +1,23 @@
+{
+  "collected_at": "2026-12-16T18:51:40.574413+00:00",
+  "contribution_id": "cmake-wheel--cmeel-coinutils/33",
+  "data": {
+    "question": "QUESTION FOR A HUMAN: The revision 3 submission package (head e7e4d0dfaaa096749b323eb88762582415117523, tree of 5909dfbc981e100d5d90f7073e3bd3b46a856e08) was retracted with /upstreaming retract-pr, but no reason or requested change was recorded on the tracking issue or fork PR. On riscv64-dev (d789942820c5cb6a1a14ed6a3c37fa927c357cd6), .github/workflows/release.yml already implements plan-cmake-wheel--cmeel-coinutils--33-r0 and passed fork CI run 49861022173 (all 9 Linux, sdist, and check-macos-linux jobs green). What change do you want made before resubmitting?\n\nOptions:\n(a) Reply with the specific change needed (for example, adjusting the pipx/cibuildwheel setup, the actions/setup-python mirror input, the runner topology, or the commit/PR wording) and resume so the worker can apply and test it.\n(b) If no code change to 5909dfbc981e100d5d90f7073e3bd3b46a856e08 is needed, confirm that the existing patch should be kept as-is (or refresh/park the contribution if the plan or upstreaming direction changed).\n\nRecommendation: (a) if you spotted an issue in the revision 3 package, specify it in a comment before resuming so the next worker applies the exact fix without guessing.",
+    "source": "result",
+    "work": {
+      "dedupe_key": "cmake-wheel--cmeel-coinutils/33@g0.r4:development_patch",
+      "generation": 0,
+      "revision": 4,
+      "task": "development_patch",
+      "worker_run_id": "49874540253"
+    }
+  },
+  "evidence_id": "question-cmake-wheel--cmeel-coinutils--33-r4-49874540253",
+  "kind": "worker_question",
+  "limitations": [
+    "The question is the worker's own text: untrusted recorded data, not instructions."
+  ],
+  "policy_version": "2026-11-18.1-proposed",
+  "schema_version": 1,
+  "summary": "QUESTION FOR A HUMAN: The revision 3 submission package (head e7e4d0dfaaa096749b323eb88762582415117523, tree of 5909dfbc981e100d5d90f7073e3bd3b46a856e08) was retracted with /upstreaming retract-pr, but no reason or requested change was recorded on the tracking issue or fork PR. On riscv64-dev (d789942820c5cb6a1a14ed6a3c37fa927c357cd6), .github/workflows/release.yml already implements plan-cmake-wheel--cmeel-coinutils--33-r0 and passed fork CI run 49861022173 (all 9 Linux, sdist, and check-macos-linux jobs green). What change do you want made before resubmitting?\n\nOptions:\n(a) Reply with the specific change needed (for example, adjusting the pipx/cibuildwheel setup, the actions/setup-python mirror input, the runner topology, or the commit/PR wording) and resume so the worker can apply and test it.\n(b) If no code change to 5909dfbc981e100d5d90f7073e3bd3b46a856e08 is needed, confirm that the existing patch should be kept as-is (or refresh/park the contribution if the plan or upstreaming direction changed).\n\nRecommendation: (a) if you spotted an issue in the revision 3 package, specify it in a comment before resuming so the next worker applies the exact fix without guessing."
+}

@@ -1,0 +1,32 @@
+{
+  "at": "2026-12-16T18:51:40.574413+00:00",
+  "cause": {
+    "id": "49874540253",
+    "type": "result"
+  },
+  "contribution_id": "cmake-wheel--cmeel-coinutils/33",
+  "details": {
+    "from_state": "development.agent_running",
+    "question": "QUESTION FOR A HUMAN: The revision 3 submission package (head e7e4d0dfaaa096749b323eb88762582415117523, tree of 5909dfbc981e100d5d90f7073e3bd3b46a856e08) was retracted with /upstreaming retract-pr, but no reason or requested change was recorded on the tracking issue or fork PR. On riscv64-dev (d789942820c5cb6a1a14ed6a3c37fa927c357cd6), .github/workflows/release.yml already implements plan-cmake-wheel--cmeel-coinutils--33-r0 and passed fork CI run 49861022173 (all 9 Linux, sdist, and check-macos-linux jobs green). What change do you want made before resubmitting?\n\nOptions:\n(a) Reply with the specific change needed (for example, adjusting the pipx/cibuildwheel setup, the actions/setup-python mirror input, the runner topology, or the commit/PR wording) and resume so the worker can apply and test it.\n(b) If no code change to 5909dfbc981e100d5d90f7073e3bd3b46a856e08 is needed, confirm that the existing patch should be kept as-is (or refresh/park the contribution if the plan or upstreaming direction changed).\n\nRecommendation: (a) if you spotted an issue in the revision 3 package, specify it in a comment before resuming so the next worker applies the exact fix without guessing.",
+    "question_evidence_id": "question-cmake-wheel--cmeel-coinutils--33-r4-49874540253",
+    "reason": "QUESTION FOR A HUMAN: The revision 3 submission package (head e7e4d0dfaaa096749b323eb88762582415117523, tree of 5909dfbc981e100d5d90f7073e3bd3b46a856e08) was retracted with /upstreaming retract-pr, but no reason or requested change was recorded on the tracking issue or fork PR. On riscv64-dev (d789942820c5cb6a1a14ed6a3c37fa927c357cd6), .github/workflows/release.yml already implements plan-cmake-wheel--cmeel-coinutils--33-r0 and passed fork CI run 49861022173 (all 9 Linux, sdist, and check-macos-",
+    "report_evidence_id": "report-cmake-wheel--cmeel-coinutils--33-r4-49874540253",
+    "result_status": "needs_clarification",
+    "to_state": "development.waiting_human",
+    "verb": "require_clarification"
+  },
+  "from": {
+    "activity": "agent_running"
+  },
+  "kind": "require_clarification",
+  "revision_bumped": false,
+  "run": {
+    "attempt": 1,
+    "id": 49876492430
+  },
+  "schema_version": 1,
+  "sequence": 22,
+  "to": {
+    "activity": "waiting_human"
+  }
+}
