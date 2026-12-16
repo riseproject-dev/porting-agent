@@ -1,6 +1,6 @@
 {
   "active_task": null,
-  "activity": "waiting_ci",
+  "activity": "waiting_human",
   "admission_class": "configuration_integration",
   "admission_override": null,
   "budget": {
@@ -43,7 +43,7 @@
   "generation": 0,
   "handoff_approval": null,
   "handoff_request": null,
-  "last_ci_evidence_id": null,
+  "last_ci_evidence_id": "ci-1499413040-49874341343-1",
   "merge": null,
   "owners": {
     "backup": null,
@@ -57,7 +57,13 @@
   "paused_by": null,
   "paused_reason": null,
   "pending_feedback_evidence_ids": [],
-  "pending_human_action": null,
+  "pending_human_action": {
+    "counter": "failed_tasks",
+    "escalated_at": null,
+    "kind": "repair_budget_exhausted",
+    "reminded_at": null,
+    "requested_at": "2026-12-16T18:44:16.251909+00:00"
+  },
   "phase": "development",
   "plan_evidence_id": "plan-kevinheavey--based58--30-r0",
   "prerequisite_ids": [],
@@ -93,7 +99,7 @@
     "number": 30,
     "url": "https://github.com/riseproject-dev/porting-agent/issues/30"
   },
-  "updated_at": "2026-12-16T18:40:48.535261+00:00",
+  "updated_at": "2026-12-16T18:44:16.251909+00:00",
   "upstream": {
     "base_ref": "main",
     "base_sha": "6430e6a421d898e16b8d92c98c5a52d6686baff6",

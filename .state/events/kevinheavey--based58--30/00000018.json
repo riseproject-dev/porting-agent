@@ -1,0 +1,31 @@
+{
+  "at": "2026-12-16T18:44:16.251909+00:00",
+  "cause": {
+    "id": "tick-r4",
+    "type": "tick"
+  },
+  "contribution_id": "kevinheavey--based58/30",
+  "details": {
+    "cluster": "lint",
+    "count": 3,
+    "counter": "failed_tasks",
+    "from_state": "development.fix_needed",
+    "limit": 3,
+    "to_state": "development.waiting_human",
+    "verb": "exhaust_failed_tasks"
+  },
+  "from": {
+    "activity": "fix_needed"
+  },
+  "kind": "exhaust_failed_tasks",
+  "revision_bumped": false,
+  "run": {
+    "attempt": 1,
+    "id": 49875235512
+  },
+  "schema_version": 1,
+  "sequence": 18,
+  "to": {
+    "activity": "waiting_human"
+  }
+}
