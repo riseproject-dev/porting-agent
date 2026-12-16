@@ -1,0 +1,28 @@
+{
+  "at": "2026-12-16T22:29:49.913754+00:00",
+  "cause": {
+    "id": "branch:4d0335f04f96",
+    "type": "observation"
+  },
+  "contribution_id": "apache--tvm-ffi/19",
+  "details": {
+    "from_state": "development.waiting_ci",
+    "head": "4d0335f04f96f3942aa75d411df64b414095cfd2",
+    "to_state": "development.waiting_ci",
+    "verb": "record_head_change"
+  },
+  "from": {
+    "revision": 2
+  },
+  "kind": "record_head_change",
+  "revision_bumped": true,
+  "run": {
+    "attempt": 1,
+    "id": 49921027340
+  },
+  "schema_version": 1,
+  "sequence": 11,
+  "to": {
+    "revision": 3
+  }
+}

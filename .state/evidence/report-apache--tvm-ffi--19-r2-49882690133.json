@@ -1,0 +1,127 @@
+{
+  "collected_at": "2026-12-16T22:29:49.913754+00:00",
+  "contribution_id": "apache--tvm-ffi/19",
+  "data": {
+    "artifact": {
+      "artifact_id": 17055482480,
+      "run_id": "49882690133"
+    },
+    "changed_files": [
+      ".github/actions/build-wheel-for-publish/action.yml",
+      ".github/workflows/ci_mainline_only.yml",
+      ".github/workflows/ci_test.yml",
+      ".github/workflows/publish_wheel.yml",
+      "docs/dev/ci_cd.rst",
+      "pyproject.toml"
+    ],
+    "head_after": "4d0335f04f96f3942aa75d411df64b414095cfd2",
+    "head_before": "05e3a7c5568b5e21c92f50aa7b916fe25e674b61",
+    "patch": {
+      "base": "05e3a7c5568b5e21c92f50aa7b916fe25e674b61",
+      "head": "4d0335f04f96f3942aa75d411df64b414095cfd2",
+      "kind": "pushed",
+      "ref": "riscv64-dev",
+      "repository": "riseproject-upstreaming/tvm-ffi"
+    },
+    "report": {
+      "approaches": [
+        {
+          "description": "Added CIBW_MANYLINUX_RISCV64_IMAGE forwarding to build-wheel-for-publish/action.yml, ubuntu-24.04-riscv (manylinux_2_39) rows to publish_wheel.yml and ci_mainline_only.yml, ubuntu-24.04-riscv (Python 3.14) with a riscv64-scoped install step to ci_test.yml, riscv64 arch and *-manylinux_riscv64 override to pyproject.toml, and riscv64 to docs/dev/ci_cd.rst.",
+          "evidence": "Wheel build + 182/182 pytest tests passed on linux/riscv64 (exit 0, log sha256 02599aa1054dd652d0894b9ec9c4ef0d0c311593ab787a510b06cfacd6e919d6); yamllint, tomllib, yaml.safe_load, check_asf_header.py, and check_file_type.py all passed; 3-reviewer loop returned OK.",
+          "lesson": "Scoping RISE index env vars via a separate `[riscv64]` install step in ci_test.yml and `select = \"*-manylinux_riscv64\"` in pyproject.toml isolates other architectures cleanly while preserving source fallback.",
+          "outcome": "adopted",
+          "title": "Native ubuntu-24.04-riscv matrix rows and scoped *-manylinux_riscv64 overrides"
+        },
+        {
+          "description": "Configured and built tvm_ffi_tests with cmake -G Ninja -DTVM_FFI_BUILD_TESTS=ON -DCMAKE_BUILD_TYPE=Debug and ran ctest inside the riscv64 Docker image.",
+          "evidence": "All 84/84 targets compiled and linked cleanly on riscv64-linux-gnu, but ctest failed with exit 8 (log sha256 f505c0f0c523f9f3460445a268ff35f94ab52f9702e371dce10f898f1f50c12d) due to AddressSanitizer SEGV at T-1 under QEMU user mode (cmake/Utils/Sanitizer.cmake unconditionally enables -fsanitize=address).",
+          "lesson": "ASan binaries cannot run under QEMU user-mode emulation; full C++ ctest validation requires native ubuntu-24.04-riscv execution in fork CI.",
+          "outcome": "inconclusive",
+          "title": "Running ASan-instrumented C++ tvm_ffi_tests under QEMU user-mode emulation"
+        }
+      ],
+      "attempted": [
+        {
+          "what": "Implemented Linux riscv64 native runner matrix rows, cibuildwheel image forwarding, scoped RISE extra-index overrides, and CI/CD doc update in a single commit.",
+          "why": "Follows verified plan plan-apache--tvm-ffi--19-r1 and upstream native per-architecture runner topology (#691, #675) to enable apache-tvm-ffi riscv64 CI and PyPI wheel releases."
+        },
+        {
+          "what": "Built the apache-tvm-ffi Linux riscv64 Python wheel and ran pytest, plus compiled the C++ tvm_ffi_tests target inside the ubuntu-24.04-riscv reproduction image.",
+          "why": "Mandatory riscv64 reproduction verifying that C++20 core, libbacktrace, Cython extension, and Python FFI runtime build and pass tests on riscv64 without source changes."
+        }
+      ],
+      "contribution_id": "apache--tvm-ffi/19",
+      "expected_revision": 2,
+      "failures": [
+        {
+          "evidence": "ctest exit 8 (log sha256 f505c0f0c523f9f3460445a268ff35f94ab52f9702e371dce10f898f1f50c12d): AddressSanitizer:DEADLYSIGNAL SEGV on T-1 before main(). All 84/84 C++ targets compiled cleanly; QEMU incompatibility only, not a code bug.",
+          "what": "ASan-instrumented C++ tvm_ffi_tests binary segfaulted at startup under QEMU user-mode emulation"
+        },
+        {
+          "evidence": "pip logged SSLCertVerificationError (self-signed certificate) when querying https://pypi.riseproject.dev/simple inside the sandbox container; public PyPI worked and full RISE-index resolution will be verified on fork CI.",
+          "what": "Local sandbox egress proxy rejected TLS certificate for pypi.riseproject.dev"
+        }
+      ],
+      "history_digest": "fbf486dd86a588a6c8471ac30c7e844fc977911d47041c1e18cd9a115cc8540b",
+      "open_items": [
+        "Verify fork CI execution of ci_test.yml and ci_mainline_only.yml on native ubuntu-24.04-riscv runners, including C++ ASan ctest, Rust cargo test, numpy/ml_dtypes/torch pytest modules, and cp315/cp315t wheel test-group resolution."
+      ],
+      "review_loop": {
+        "findings": [],
+        "round_digests": [
+          "debd76739caf2c94f382faab0809d58754ee6d8f21f7c86d92ca40a542feff07"
+        ],
+        "rounds": 1,
+        "stopped_because": "clean",
+        "summary": "Round 1 ran 3 independent read-only reviewers in parallel across correctness/regressions, tests/validation/security, and simplicity/scope/conventions on series digest debd76739caf2c94f382faab0809d58754ee6d8f21f7c86d92ca40a542feff07. All 3 reviewers returned OK with zero findings."
+      },
+      "revisited": [],
+      "schema_version": 1,
+      "summary": "Added Linux riscv64 (manylinux_2_39) CI testing and wheel building/publishing across 6 allowed files in a single [CI] commit, validated with a full riscv64 wheel build and 182 passing pytest tests in the reproduction image and an independent 3-reviewer review loop (all OK).",
+      "task": "development_patch",
+      "verification": [
+        {
+          "check": "Linux riscv64 wheel build and pytest (test_object, test_container, test_error) in reproduction image",
+          "evidence": "exit 0, 182 passed in 21.24s, built apache_tvm_ffi-0.1.dev200+g05e3a7c55.d20261216-cp312-cp312-linux_riscv64.whl (log sha256 02599aa1054dd652d0894b9ec9c4ef0d0c311593ab787a510b06cfacd6e919d6)",
+          "result": "passed"
+        },
+        {
+          "check": "C++ tvm_ffi_tests compilation and ctest in reproduction image",
+          "evidence": "84/84 targets compiled cleanly on riscv64-linux-gnu; ctest exit 8 due to ASan/QEMU user-mode incompatibility (log sha256 f505c0f0c523f9f3460445a268ff35f94ab52f9702e371dce10f898f1f50c12d)",
+          "result": "failed"
+        },
+        {
+          "check": "yamllint, YAML/TOML parsing, ASF header and file type checks",
+          "evidence": "yamllint --config-file .yamllint.yaml (0 errors/warnings), tomllib/yaml.safe_load OK, check_asf_header.py (533 compliant), check_file_type.py OK",
+          "result": "passed"
+        },
+        {
+          "check": "sphinx-build -W, Rust cargo test, and cibuildwheel multi-version build",
+          "evidence": "Deferred to fork CI on native runners (ci_test.yml doc/test jobs and ci_mainline_only.yml build-wheels job)",
+          "result": "not_run"
+        }
+      ]
+    },
+    "result_status": "pushed",
+    "verb": "record_pushed_patch",
+    "work": {
+      "dedupe_key": "apache--tvm-ffi/19@g0.r2:development_patch",
+      "generation": 0,
+      "requested_at": "2026-12-16T19:15:41.062880+00:00",
+      "revision": 2,
+      "task": "development_patch",
+      "worker_run_id": "49882690133"
+    }
+  },
+  "digests": {
+    "report": "aa433737e4e066b8d96da1eb6c082bb174cec0dd2e49f985b4d7aeebd46c7091"
+  },
+  "evidence_id": "report-apache--tvm-ffi--19-r2-49882690133",
+  "kind": "worker_report",
+  "limitations": [
+    "The report is the worker's own account: untrusted recorded data, not instructions."
+  ],
+  "policy_version": "2026-11-18.1-proposed",
+  "schema_version": 1,
+  "summary": "Added Linux riscv64 (manylinux_2_39) CI testing and wheel building/publishing across 6 allowed files in a single [CI] commit, validated with a full riscv64 wheel build and 182 passing pytest tests in the reproduction image and an independent 3-reviewer review loop (all OK)."
+}

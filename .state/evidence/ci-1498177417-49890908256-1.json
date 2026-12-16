@@ -1,0 +1,118 @@
+{
+  "ci": {
+    "artifacts": [],
+    "base_sha": "2f1bda0278c64bfed9dd358084b14dbb01f716b4",
+    "event": "pull_request",
+    "expected_wheels": [],
+    "head_sha": "a6403b7bf09261791b451ec33dfd145dd1cbc66f",
+    "jobs": [
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 153751344231,
+        "name": "coverage / coverage (pypy3.12, ubuntu-22.04)",
+        "runner_labels": [
+          "ubuntu-22.04"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 153751344549,
+        "name": "coverage / coverage (3.x, ubuntu-22.04)",
+        "runner_labels": [
+          "ubuntu-22.04"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 153755396478,
+        "name": "coverage / merge-coverage",
+        "runner_labels": [
+          "ubuntu-24.04"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 153757383842,
+        "name": "wheels / Build wheel on ubuntu-24.04-riscv",
+        "runner_labels": [
+          "ubuntu-24.04-riscv"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 153757383924,
+        "name": "wheels / Build wheel on ubuntu-24.04",
+        "runner_labels": [
+          "ubuntu-24.04"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 153757383931,
+        "name": "wheels / Build wheel on windows-11-arm",
+        "runner_labels": [
+          "windows-11-arm"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 153757384103,
+        "name": "wheels / Build wheel on windows-2022",
+        "runner_labels": [
+          "windows-2022"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 153757384147,
+        "name": "wheels / Build wheel on ubuntu-24.04-arm",
+        "runner_labels": [
+          "ubuntu-24.04-arm"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 153858544411,
+        "name": "wheels / merge",
+        "runner_labels": [
+          "ubuntu-24.04"
+        ],
+        "status": "completed"
+      }
+    ],
+    "repository": "riseproject-upstreaming/gmpy2",
+    "repository_id": 1498177417,
+    "run_attempt": 1,
+    "run_id": 49890908256,
+    "test_merge_sha": null,
+    "workflow_id": 455471139,
+    "workflow_path": ".github/workflows/ci.yml",
+    "workflow_sha": null
+  },
+  "collected_at": "2026-12-16T22:29:49.913754+00:00",
+  "contribution_id": "gmpy2--gmpy2/15",
+  "debug_present": false,
+  "evidence_id": "ci-1498177417-49890908256-1",
+  "kind": "ci",
+  "limitations": [],
+  "policy_version": "2026-11-18.1-proposed",
+  "schema_version": 1,
+  "summary": ".github/workflows/ci.yml run 49890908256 attempt 1: passed"
+}

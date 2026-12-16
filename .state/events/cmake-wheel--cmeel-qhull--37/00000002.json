@@ -1,0 +1,32 @@
+{
+  "at": "2026-12-16T22:29:49.913754+00:00",
+  "cause": {
+    "id": "provision-r0-1",
+    "type": "tick"
+  },
+  "contribution_id": "cmake-wheel--cmeel-qhull/37",
+  "details": {
+    "fork": "riseproject-upstreaming/cmeel-qhull",
+    "from_state": "queued.provisioning",
+    "head": "17b7e3014a66be89902e3110d92ec65610357057",
+    "reused": false,
+    "to_state": "planning.idle",
+    "verb": "provision_fork"
+  },
+  "from": {
+    "activity": "provisioning",
+    "phase": "queued"
+  },
+  "kind": "provision_fork",
+  "revision_bumped": false,
+  "run": {
+    "attempt": 1,
+    "id": 49921027340
+  },
+  "schema_version": 1,
+  "sequence": 2,
+  "to": {
+    "activity": "idle",
+    "phase": "planning"
+  }
+}

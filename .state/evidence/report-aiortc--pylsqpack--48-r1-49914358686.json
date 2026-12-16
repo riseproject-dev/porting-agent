@@ -1,0 +1,117 @@
+{
+  "collected_at": "2026-12-16T22:29:49.913754+00:00",
+  "contribution_id": "aiortc--pylsqpack/48",
+  "data": {
+    "artifact": {
+      "artifact_id": 17054498492,
+      "run_id": "49914358686"
+    },
+    "changed_files": [
+      ".github/workflows/build.yml"
+    ],
+    "head_after": "d10d7eb651040a026a52e5ce77bcc729311fca93",
+    "head_before": "2b08e45005b05be23d9590701406c7a08e83af95",
+    "patch": {
+      "base": "2b08e45005b05be23d9590701406c7a08e83af95",
+      "head": "d10d7eb651040a026a52e5ce77bcc729311fca93",
+      "kind": "pushed",
+      "ref": "riscv64-dev",
+      "repository": "riseproject-upstreaming/pylsqpack"
+    },
+    "report": {
+      "approaches": [
+        {
+          "description": "Initially added only - os: ubuntu-24.04-riscv / arch: riscv64 to jobs.package-wheel.strategy.matrix.include while keeping actions/setup-python@v7 unconditional.",
+          "evidence": "Review Round 1 (series digest 88cfce76abb2fcfc6a59d85c191b22d782348d10f0fa5583fcd9b8a6dcb68685) raised P0 findings from two reviewers because plan.json required_changes[1] and task.json path_coverage[0] explicitly require riscv64-compatible host Python handling without relying on unverified actions/setup-python@v7.",
+          "lesson": "Honor explicit plan.json host-Python constraints directly rather than relying on unverified runner toolcache behavior.",
+          "outcome": "abandoned",
+          "title": "Matrix-only 2-line addition relying on actions/setup-python@v7"
+        },
+        {
+          "description": "Guarded actions/setup-python@v7 with if: matrix.arch != 'riscv64' and added Set up Python virtualenv (if: matrix.arch == 'riscv64') creating ${RUNNER_TEMP:-/tmp}/cibw-venv and prepending its bin/ to $GITHUB_PATH, keeping Build wheels unchanged for all platforms.",
+          "evidence": "Docker linux/riscv64 reproduction passed (exit 0, 44/44 tests, log sha256 967f2f5dc3c37107d19dbe2186a4e5e328cac3884cdbbacf1f6b13e2792d64a8); Review Round 2 (series digest 6e17df76202f6b203b622be0dbe8e3225f4ad125c2684f83c0d6ad373002e581) passed with 3/3 OK verdicts and 0 findings.",
+          "lesson": "Prepending a temporary virtualenv bin directory to GITHUB_PATH on riscv64 avoids PEP 668 errors and leaves Windows/macOS/other Linux Build wheels steps completely untouched.",
+          "outcome": "adopted",
+          "title": "Matrix row plus conditional riscv64 virtualenv step on GITHUB_PATH"
+        }
+      ],
+      "attempted": [
+        {
+          "what": "Researched upstream workflow history, maintainer conventions, and ubuntu-24.04-riscv runner setup, then reproduced wheel build and tests in linux/riscv64 Docker.",
+          "why": "Verify the nearest architecture precedent, dependency availability on public PyPI, and baseline rv64gc build/test behavior before editing."
+        },
+        {
+          "what": "Added the ubuntu-24.04-riscv / riscv64 matrix row and riscv64 virtualenv host Python step to .github/workflows/build.yml and ran a 2-round review loop.",
+          "why": "Deliver the minimal configuration_integration patch within allowed_paths that builds and tests riscv64 wheels on fork PR CI and upstream releases."
+        }
+      ],
+      "contribution_id": "aiortc--pylsqpack/48",
+      "expected_revision": 1,
+      "failures": [],
+      "history_digest": "33020924e2a77feb81409f4e853894bc373a94cab8cb33290775494c39dca9d7",
+      "open_items": [],
+      "review_loop": {
+        "findings": [
+          {
+            "closed_in_round": 2,
+            "detail": "Round 1 reviewers flagged that leaving actions/setup-python@v7 unguarded on ubuntu-24.04-riscv contradicted plan.json required_changes[1] and task.json path_coverage[0] and was unverified by CI.",
+            "resolution": "Guarded actions/setup-python@v7 with if: matrix.arch != 'riscv64' and added a riscv64 virtualenv step writing ${RUNNER_TEMP:-/tmp}/cibw-venv/bin to $GITHUB_PATH; all 3 Round 2 reviewers confirmed it fixed with OK verdicts.",
+            "round": 1,
+            "severity": "P0",
+            "status": "fixed",
+            "title": "Unconditional actions/setup-python@v7 on ubuntu-24.04-riscv"
+          }
+        ],
+        "round_digests": [
+          "88cfce76abb2fcfc6a59d85c191b22d782348d10f0fa5583fcd9b8a6dcb68685",
+          "6e17df76202f6b203b622be0dbe8e3225f4ad125c2684f83c0d6ad373002e581"
+        ],
+        "rounds": 2,
+        "stopped_because": "clean",
+        "summary": "2 rounds completed with 3 fresh reviewers per round. Round 1 raised 1 P0 finding (unconditional actions/setup-python@v7 on ubuntu-24.04-riscv), fixed by a worker pass adding a conditional riscv64 virtualenv step; Round 2 confirmed the P0 closed with 3/3 OK verdicts and 0 open findings."
+      },
+      "revisited": [],
+      "schema_version": 1,
+      "summary": "Added a native ubuntu-24.04-riscv (arch: riscv64) matrix row and riscv64 host Python virtualenv setup to .github/workflows/build.yml in a single clean commit, verified in linux/riscv64 Docker and cleared through a 2-round independent review loop.",
+      "task": "development_patch",
+      "verification": [
+        {
+          "check": "linux/riscv64 Docker build and unittest suite with venv on PATH",
+          "evidence": "exit 0; built pylsqpack-1.1.3-cp310-abi3-linux_riscv64.whl and passed 44/44 tests in 0.229s (log sha256 967f2f5dc3c37107d19dbe2186a4e5e328cac3884cdbbacf1f6b13e2792d64a8).",
+          "result": "passed"
+        },
+        {
+          "check": "YAML parsing and workflow structure of .github/workflows/build.yml",
+          "evidence": "python3 yaml.safe_load exited 0; 9 matrix entries and 5 steps in package-wheel with complementary if guards.",
+          "result": "passed"
+        },
+        {
+          "check": "Live cibuildwheel manylinux_2_39_riscv64 and musllinux_1_2_riscv64 CI job on ubuntu-24.04-riscv",
+          "evidence": "Deferred to fork PR CI after push; Docker-in-Docker is not supported in the worker sandbox.",
+          "result": "not_run"
+        }
+      ]
+    },
+    "result_status": "pushed",
+    "verb": "record_pushed_patch",
+    "work": {
+      "dedupe_key": "aiortc--pylsqpack/48@g0.r1:development_patch",
+      "generation": 0,
+      "requested_at": "2026-12-16T21:50:13.954758+00:00",
+      "revision": 1,
+      "task": "development_patch",
+      "worker_run_id": "49914358686"
+    }
+  },
+  "digests": {
+    "report": "8f84ec6c08e477ba2966a66ca632c9740232011f555236ffd8e21491537f5a38"
+  },
+  "evidence_id": "report-aiortc--pylsqpack--48-r1-49914358686",
+  "kind": "worker_report",
+  "limitations": [
+    "The report is the worker's own account: untrusted recorded data, not instructions."
+  ],
+  "policy_version": "2026-11-18.1-proposed",
+  "schema_version": 1,
+  "summary": "Added a native ubuntu-24.04-riscv (arch: riscv64) matrix row and riscv64 host Python virtualenv setup to .github/workflows/build.yml in a single clean commit, verified in linux/riscv64 Docker and cleared through a 2-round independent review loop."
+}
