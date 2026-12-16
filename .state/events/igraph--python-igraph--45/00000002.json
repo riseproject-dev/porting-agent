@@ -1,0 +1,32 @@
+{
+  "at": "2026-12-16T23:25:29.466623+00:00",
+  "cause": {
+    "id": "provision-r0-1",
+    "type": "tick"
+  },
+  "contribution_id": "igraph--python-igraph/45",
+  "details": {
+    "fork": "riseproject-upstreaming/python-igraph",
+    "from_state": "queued.provisioning",
+    "head": "8d282488551ac3f0adbce763813fc4cdc13d0809",
+    "reused": false,
+    "to_state": "planning.idle",
+    "verb": "provision_fork"
+  },
+  "from": {
+    "activity": "provisioning",
+    "phase": "queued"
+  },
+  "kind": "provision_fork",
+  "revision_bumped": false,
+  "run": {
+    "attempt": 1,
+    "id": 49931116707
+  },
+  "schema_version": 1,
+  "sequence": 2,
+  "to": {
+    "activity": "idle",
+    "phase": "planning"
+  }
+}
