@@ -77,8 +77,12 @@ tools:
   edit:
 mcp-servers:
   pi-web-access:
-    command: npx
-    args: ["-y", "pi-web-access@0.48.0"]
+    # Docker Hub's node image, by digest, through Google's pull-through
+    # mirror: Docker Hub limits anonymous pulls per address, and runners that
+    # share one hit it (HTTP 429 at auth.docker.io).
+    container: "mirror.gcr.io/library/node:lts-alpine@sha256:0b8e30cad39525bc7475b098af04fae90f37a981945a51bc129288087ec9129f"
+    entrypoint: npx
+    entrypointArgs: ["-y", "pi-web-access@0.48.0"]
     allowed: ["web_search", "fetch_content", "get_search_content", "source_check"]
     required: true
   github-authenticated:

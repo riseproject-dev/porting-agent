@@ -887,8 +887,11 @@ class TestPiExtensions(unittest.TestCase):
                     self.assertIn("mcp:github-authenticated", tools)
                     self.assertNotIn("web_search", tools)
                 web = src["mcp-servers"]["pi-web-access"]
-                self.assertEqual(web["command"], "npx")
-                self.assertEqual(web["args"], ["-y", "pi-web-access@0.48.0"])
+                self.assertRegex(web["container"],
+                                 r"^mirror\.gcr\.io/library/node:lts-alpine@sha256:[0-9a-f]{64}$")
+                self.assertEqual(web["entrypoint"], "npx")
+                self.assertEqual(web["entrypointArgs"], ["-y", "pi-web-access@0.48.0"])
+                self.assertNotIn("command", web)
                 self.assertEqual(web["allowed"],
                                  ["web_search", "fetch_content", "get_search_content", "source_check"])
                 self.assertTrue(web["required"])
@@ -908,7 +911,7 @@ class TestPiExtensions(unittest.TestCase):
                 config = next(s["run"] for s in lock["jobs"]["agent"]["steps"]
                               if "start_mcp_gateway.cjs" in s.get("run", ""))
                 self.assertIn('"pi-web-access"', config)
-                self.assertIn('"node:lts-alpine"', config)
+                self.assertIn('"mirror.gcr.io/library/node:lts-alpine@sha256:', config)
 
     def test_managed_provider_configuration(self):
         for name in ("planner", "worker"):

@@ -141,7 +141,7 @@ class TestDependencySynchronization(unittest.TestCase):
             self.assertEqual(sync.synchronize(root), [])
             for name in ("planner", "worker"):
                 text = (workflows / f"{name}.md").read_text()
-                self.assertIn('args: ["-y", "pi-web-access@0.99.0"]', text)
+                self.assertIn('entrypointArgs: ["-y", "pi-web-access@0.99.0"]', text)
                 self.assertIn("- npm:pi-subagents@0.99.0", text)
 
     def test_prerelease_inventory_is_rejected(self):
