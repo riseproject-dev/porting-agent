@@ -559,7 +559,9 @@ class TestLivePath(unittest.TestCase):
             commits=[{"sha": CLEAN, "message": REVIEWED_MESSAGE}],
             files=[".github/workflows/build-wheels.yml", "pyproject.toml"])["comment"])
         self.assertIn("riseproject-upstreaming:riscv64?quick_pull=1", posted["body"])
-        self.assertIn("development PR #2, which stays open", posted["body"])
+        self.assertIn("development PR [`riseproject-upstreaming/ciso8601#2`]"
+                      "(https://github.com/riseproject-upstreaming/ciso8601/pull/2), which stays open",
+                      posted["body"])
         self.assertEqual((world.record["revision"], world.record["fork"], world.record["generation"]),
                          (6, FORK, 0))
         entry = status_ledger.render(world.events[-1], world.record, "https://run")
@@ -1179,7 +1181,7 @@ class TestFailedCalls(unittest.TestCase):
         world.gh.fork_prs = [{"number": 1}]
         out = world.tick(at(2))
         self.assertEqual(world.outcomes[CID]["status"], effects.BLOCKED)
-        self.assertIn("is open from riscv64: #1", world.outcomes[CID]["reason"])
+        self.assertIn("is open from riscv64: riseproject-upstreaming/ciso8601#1", world.outcomes[CID]["reason"])
         self.assertEqual(world.kinds(out), ["require_branch_intervention"])
         self.assertEqual((world.gh.fork_writes(), world.minted), ([], []))
 
@@ -2229,7 +2231,8 @@ class TestPackage(unittest.TestCase):
         for part in (f"`closeio/ciso8601` (id `{UPSTREAM_ID}`), base `master`",
                      f"`riseproject-upstreaming/ciso8601` (id `{FORK['repository_id']}`), branch "
                      f"`riscv64`, built from the reviewed series of the approved head `{HEAD}` of "
-                     "`riscv64-dev` (development PR #2, which stays open)",
+                     "`riscv64-dev` (development PR [`riseproject-upstreaming/ciso8601#2`]"
+                     "(https://github.com/riseproject-upstreaming/ciso8601/pull/2), which stays open)",
                      f"Exact head: `{CLEAN}`",
                      f"- Approval: `comment-900`; plan evidence: `{PLAN}`; rewrite evidence: "
                      f"`{record['submission_rewrite_id']}`",
@@ -3291,7 +3294,7 @@ class TestUpstreamBranchWithGit(unittest.TestCase):
         state = (record, evidence, checked)
         # A pull request of the fork is open from `riscv64`.
         self.fork_prs = [{"number": 1, "state": "open", "head": {"ref": "riscv64"}}]
-        with self.assertRaisesRegex(handoff.HandoffBlocked, "open from riscv64: #1"):
+        with self.assertRaisesRegex(handoff.HandoffBlocked, r"open from riscv64: [\w.-]+/[\w.-]+#1;"):
             self.build(state, mbox)
         self.fork_prs = []
         # `riscv64-dev` is missing. (The anonymous rebuild needs the approved

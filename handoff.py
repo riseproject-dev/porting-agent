@@ -425,7 +425,8 @@ def build_package(record: dict, *, plan: dict, ci: dict, review: dict, commits: 
         f"- Source: {_code(fork)} (id {_code(record['fork'].get('repository_id'), 20)}), "
         f"branch `{UPSTREAM_REF}`, built from the reviewed series of the approved head "
         f"`{approval['head']}` of `riscv64-dev`"
-        + (f" (development PR #{int(dev)}, which stays open)" if isinstance(dev, int) else ""),
+        + (f" (development PR [`{fork}#{int(dev)}`](https://github.com/{fork}/pull/{int(dev)}), "
+           "which stays open)" if isinstance(dev, int) else ""),
         f"- Exact head: `{head}`",
         _FILES_LINE,
         f"- CI: {testing}. Checks: [commit {ci_head[:7]}](https://github.com/{fork}/commit/{ci_head})",
@@ -660,7 +661,7 @@ def upstream_branch_blocked(read_api: collect.Api, record: dict) -> str | None:
     open_prs = collect.fork_pull_requests(read_api, fork["name"], UPSTREAM_REF)
     if open_prs:
         return (f"a pull request of {fork['name']} is open from {UPSTREAM_REF}: "
-                + ", ".join(f"#{p.get('number')}" for p in open_prs[:5])
+                + ", ".join(f"{fork['name']}#{p.get('number')}" for p in open_prs[:5])
                 + f"; {UPSTREAM_REF} is not written while it heads one")
     return None
 
