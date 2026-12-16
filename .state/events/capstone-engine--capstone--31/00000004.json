@@ -1,0 +1,33 @@
+{
+  "at": "2026-12-16T15:20:25.552578+00:00",
+  "cause": {
+    "id": "49826066548",
+    "type": "result"
+  },
+  "contribution_id": "capstone-engine--capstone/31",
+  "details": {
+    "decision": "park",
+    "evidence_id": "plan-capstone-engine--capstone--31-r0",
+    "from_state": "planning.agent_running",
+    "to_state": "parked.idle",
+    "verb": "park_planning"
+  },
+  "from": {
+    "activity": "agent_running",
+    "parked_reason": null,
+    "phase": "planning"
+  },
+  "kind": "park_planning",
+  "revision_bumped": false,
+  "run": {
+    "attempt": 1,
+    "id": 49830841678
+  },
+  "schema_version": 1,
+  "sequence": 4,
+  "to": {
+    "activity": "idle",
+    "parked_reason": "Upstream maintainers `@Antelox` (`#3203`) and `@Rot127` (`#3207`) already opened active PRs on 2026-12-13 to re-enable `riscv64` wheels on `next` using RISE native runners.",
+    "phase": "parked"
+  }
+}

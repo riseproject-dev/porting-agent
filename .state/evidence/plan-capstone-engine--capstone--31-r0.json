@@ -1,0 +1,1090 @@
+{
+  "collected_at": "2026-12-16T15:20:25.552578+00:00",
+  "contribution_id": "capstone-engine--capstone/31",
+  "data": {
+    "ci": {
+      "workflows": [
+        {
+          "actions": [
+            {
+              "name": "actions/checkout",
+              "version": "v7"
+            },
+            {
+              "name": "actions/setup-python",
+              "version": "v7"
+            },
+            {
+              "name": "ilammy/msvc-dev-cmd",
+              "version": "v1"
+            },
+            {
+              "name": "docker/setup-qemu-action",
+              "version": "v4"
+            },
+            {
+              "name": "pypa/cibuildwheel",
+              "version": "v4.3.5"
+            },
+            {
+              "name": "actions/upload-artifact",
+              "version": "v7"
+            },
+            {
+              "name": "actions/download-artifact",
+              "version": "v8"
+            },
+            {
+              "name": "pypa/gh-action-pypi-publish",
+              "version": "release/v1"
+            }
+          ],
+          "origin": "hand_written",
+          "path": ".github/workflows/build-wheels-publish.yml",
+          "runners": [
+            {
+              "custom": false,
+              "label": "ubuntu-24.04"
+            },
+            {
+              "custom": false,
+              "label": "ubuntu-latest"
+            },
+            {
+              "custom": false,
+              "label": "ubuntu-24.04-arm"
+            },
+            {
+              "custom": false,
+              "label": "macos-15-intel"
+            },
+            {
+              "custom": false,
+              "label": "macos-latest"
+            },
+            {
+              "custom": false,
+              "label": "windows-latest"
+            },
+            {
+              "custom": false,
+              "label": "windows-11-arm"
+            }
+          ],
+          "toolchain_setup": [
+            "pypa/cibuildwheel@v4.3.5 (manylinux/musllinux containers)",
+            "actions/setup-python@v7 (macOS ARM64 cp38 only)"
+          ]
+        },
+        {
+          "actions": [
+            {
+              "name": "actions/checkout",
+              "version": "v7"
+            },
+            {
+              "name": "actions/setup-python",
+              "version": "v7"
+            },
+            {
+              "name": "actions/upload-artifact",
+              "version": "v7"
+            },
+            {
+              "name": "softprops/action-gh-release",
+              "version": "v3"
+            }
+          ],
+          "origin": "hand_written",
+          "path": ".github/workflows/CrossBuilds.yml",
+          "runners": [
+            {
+              "custom": false,
+              "label": "ubuntu-24.04"
+            }
+          ],
+          "toolchain_setup": [
+            "apt cross-compilers + qemu-user-static",
+            "actions/setup-python@v7"
+          ]
+        },
+        {
+          "actions": [
+            {
+              "name": "actions/checkout",
+              "version": "v7"
+            },
+            {
+              "name": "actions/upload-artifact",
+              "version": "v7"
+            },
+            {
+              "name": "softprops/action-gh-release",
+              "version": "v3"
+            },
+            {
+              "name": "ilammy/msvc-dev-cmd",
+              "version": "v1"
+            }
+          ],
+          "origin": "hand_written",
+          "path": ".github/workflows/build_release.yml",
+          "runners": [
+            {
+              "custom": false,
+              "label": "ubuntu-latest"
+            },
+            {
+              "custom": false,
+              "label": "windows-latest"
+            }
+          ],
+          "toolchain_setup": [
+            "system cmake + cpack",
+            "ilammy/msvc-dev-cmd@v1"
+          ]
+        }
+      ]
+    },
+    "contribution_guidelines": {
+      "commit_conventions": {
+        "examples": [
+          "ci: build and test riscv64 wheels (#3120)",
+          "Switch i686 builds to Ubuntu 24.04 to prevent time outs and network issues. (#3202)",
+          "Temporarily disable RISCV and i686 testing to fix Codecov. (#3174)",
+          "x86: honor mandatory 66 prefix in 16-bit mode (#3184)"
+        ],
+        "observations": "PRs are typically squash-merged into `next` with `(#NNNN)` appended to the subject line. Imperative mood is used consistently; component prefixes (such as `ci:` or architecture names) are common but not strictly enforced. About 56% of commits include a concise body explaining the motivation, and `Signed-off-by:` is optional (26/150, mostly Dependabot and external contributors). Maintainers explicitly reject verbose generated commit messages.",
+        "rules": {
+          "body_line_max_length": 72,
+          "body_required": false,
+          "max_commits": 1,
+          "signed_off_by_required": false,
+          "title_capitalization": "any",
+          "title_max_length": 72,
+          "title_prefix_required": false,
+          "title_prefixes": [
+            "ci:",
+            "x86:",
+            "AArch64:",
+            "RISC-V:",
+            "build(deps):"
+          ],
+          "title_trailing_period": "any"
+        },
+        "sample": {
+          "commits": 150,
+          "range": "a77504666b..9df0c95467 (last 150 non-merge commits on next)"
+        },
+        "sources": [
+          {
+            "finding": "Measured 150 recent non-merge commits (`a77504666b..9df0c95467`) on `next`: median title 53 chars, p90 72 chars, max 89 chars; optional component prefix (`x86:`, `ci:`, `build(deps):`), no required `Signed-off-by:` (26/150).",
+            "url": "https://github.com/capstone-engine/capstone/commits/next"
+          },
+          {
+            "finding": "Recent CI commit (`#3120`) uses `ci: build and test riscv64 wheels (#3120)` with a short imperative body.",
+            "url": "https://github.com/capstone-engine/capstone/commit/433cfc57b538dc2e640977000965472491fc0e02"
+          }
+        ],
+        "title_lengths": {
+          "max": 89,
+          "median": 53,
+          "p90": 72
+        }
+      },
+      "contributing": {
+        "documents": [
+          {
+            "path": "CONTRIBUTING.md",
+            "summary": "Explains repository layout, build/test references, C/Python formatting (`.clang-format` and `black`), strict concise human-written PR/commit text rules, and Auto-Sync workflow for architecture modules.",
+            "url": "https://github.com/capstone-engine/capstone/blob/9df0c954676f804aa17e95bf5182facf5107c985/CONTRIBUTING.md"
+          },
+          {
+            "path": "BUILDING.md",
+            "summary": "Describes CMake build flags, architecture toggles, cross-compilation with `cross_configs/*.cmake`, QEMU testing, and building `cstest`.",
+            "url": "https://github.com/capstone-engine/capstone/blob/9df0c954676f804aa17e95bf5182facf5107c985/BUILDING.md"
+          }
+        ],
+        "instructions": [
+          "Format C code using the repository `.clang-format` configuration.",
+          "Format Python code with `black`.",
+          "Fill out all sections of `.github/PULL_REQUEST_TEMPLATE.md` concisely by hand; verbose generated PR descriptions or commit messages are forbidden.",
+          "Test changes thoroughly with minimal, non-duplicative test cases (`ctest` / `cstest` / Python bindings tests).",
+          "Open an issue or comment on an existing one before starting major architecture work."
+        ],
+        "searched": [
+          "CONTRIBUTING.md",
+          "CONTRIBUTING.rst",
+          ".github/CONTRIBUTING.md",
+          "docs/contributing.md",
+          "DEVELOPMENT.md",
+          "BUILDING.md",
+          "bindings/python/BUILDING.md"
+        ],
+        "sources": [
+          {
+            "finding": "Specifies code structure, `.clang-format` for C, `black` for Python, testing via `BUILDING.md` and `tests/README.md`, opening an issue before architecture work, and human-written PR descriptions and commit messages.",
+            "url": "https://github.com/capstone-engine/capstone/blob/9df0c954676f804aa17e95bf5182facf5107c985/CONTRIBUTING.md"
+          },
+          {
+            "finding": "Documents CMake build, CPack packaging, cross-compilation, and `cstest`/`cstest_py` test execution.",
+            "url": "https://github.com/capstone-engine/capstone/blob/9df0c954676f804aa17e95bf5182facf5107c985/BUILDING.md"
+          }
+        ],
+        "status": "found"
+      },
+      "pull_request_template": {
+        "searched": [
+          "PULL_REQUEST_TEMPLATE.md",
+          "pull_request_template.md",
+          ".github/PULL_REQUEST_TEMPLATE.md",
+          ".github/pull_request_template.md",
+          ".github/PULL_REQUEST_TEMPLATE/",
+          "docs/PULL_REQUEST_TEMPLATE.md",
+          "docs/pull_request_template.md"
+        ],
+        "sources": [
+          {
+            "finding": "Single mandatory PR template requiring checklist items, Detailed description, Test plan, and Closing issues, with an explicit rule against generated PR descriptions or commit messages.",
+            "url": "https://github.com/capstone-engine/capstone/blob/9df0c954676f804aa17e95bf5182facf5107c985/.github/PULL_REQUEST_TEMPLATE.md"
+          }
+        ],
+        "status": "found",
+        "templates": [
+          {
+            "checklist_items": [
+              "I've documented or updated the documentation of every API function and struct this PR changes.",
+              "I've added tests that prove my fix is effective or that my feature works (if possible)"
+            ],
+            "content": "<!-- Filling this template is mandatory -->\n\n**Your checklist for this pull request**\n- [ ] I've documented or updated the documentation of every API function and struct this PR changes.\n- [ ] I've added tests that prove my fix is effective or that my feature works (if possible)\n\n**Detailed description**\n\n...\n\n**Test plan**\n\n...\n\n**Closing issues**\n\n...",
+            "path": ".github/PULL_REQUEST_TEMPLATE.md",
+            "required_sections": [
+              "**Your checklist for this pull request**",
+              "**Detailed description**",
+              "**Test plan**",
+              "**Closing issues**"
+            ],
+            "url": "https://github.com/capstone-engine/capstone/blob/9df0c954676f804aa17e95bf5182facf5107c985/.github/PULL_REQUEST_TEMPLATE.md"
+          }
+        ]
+      },
+      "reviewers": {
+        "expectations": [
+          "No `CODEOWNERS` file exists; `.github/workflows/build-wheels-publish.yml` is reviewed by `@Rot127` and `@Antelox`.",
+          "CI jobs must complete reliably within the 40-minute timeout without blocking Codecov uploads.",
+          "Avoid adding special-case test formats or heavy workarounds for QEMU emulation.",
+          "Keep PR descriptions and commit messages concise and human-written following `.github/PULL_REQUEST_TEMPLATE.md`."
+        ],
+        "paths": [
+          {
+            "codeowners": [],
+            "path": ".github/workflows/build-wheels-publish.yml",
+            "reviewers": [
+              {
+                "expectations": "Expects minimal, maintainable workflow changes without special-case test formats, fast green CI runs that do not block Codecov, verification of release workflow behavior on a fork, and concise human-written PR descriptions.",
+                "login": "Rot127",
+                "review_urls": [
+                  "https://github.com/capstone-engine/capstone/pull/3120#pullrequestreview-5558145411",
+                  "https://github.com/capstone-engine/capstone/pull/2538#pullrequestreview-2432955122",
+                  "https://github.com/capstone-engine/capstone/pull/2742#pullrequestreview-2946842258"
+                ],
+                "role": "Primary maintainer and CI merger"
+              },
+              {
+                "expectations": "Expects clean cibuildwheel configuration aligned with the Python bindings test suite (`pytest` migration in `#3211`) and native runner fallback behavior (`#3203`).",
+                "login": "Antelox",
+                "review_urls": [
+                  "https://github.com/capstone-engine/capstone/pull/2538#pullrequestreview-2429071306",
+                  "https://github.com/capstone-engine/capstone/pull/3140#issuecomment-6929634433"
+                ],
+                "role": "Python packaging and wheel workflow owner"
+              }
+            ]
+          }
+        ],
+        "searched": [
+          "CODEOWNERS",
+          ".github/CODEOWNERS",
+          "docs/CODEOWNERS",
+          "PR reviews on .github/workflows/build-wheels-publish.yml (#2538, #2742, #2769, #3120, #3135, #3140, #3202)"
+        ],
+        "sources": [
+          {
+            "finding": "`@Rot127` reviewed and merged `#3120` touching `.github/workflows/build-wheels-publish.yml`.",
+            "url": "https://github.com/capstone-engine/capstone/pull/3120#pullrequestreview-5558145411"
+          },
+          {
+            "finding": "`@Rot127` reviewed `@Antelox`'s wheel workflow rewrite and asked for fork release-workflow testing and CI runtime checks.",
+            "url": "https://github.com/capstone-engine/capstone/pull/2538#pullrequestreview-2432955122"
+          },
+          {
+            "finding": "`@Antelox` reviewed `#3140` and coordinated Python wheel test refactoring (`#3211`) and native runner enablement (`#3203`).",
+            "url": "https://github.com/capstone-engine/capstone/pull/3140#issuecomment-6929634433"
+          }
+        ],
+        "status": "found"
+      },
+      "series_requirements": []
+    },
+    "contribution_id": "capstone-engine--capstone/31",
+    "dependency_graph": {
+      "assessment": "Capstone has zero native runtime dependencies (only `importlib-resources` for Python < 3.9) and 10 PyPI reverse dependencies including `angr`, `pwntools`, `tinygrad`, `unicorn`, and `volatility3`.\n\nComparison with the `next` checkout:\n\n- Build requirements (`bindings/python/pyproject.toml`): `setuptools` and `build`, both pure-Python `py3-none-any` wheels on public PyPI.\n- Runtime requirements (`bindings/python/setup.py`): `importlib_resources;python_version<'3.9'`, pure-Python `py3-none-any` on public PyPI (matches the graph).\n- Test requirement (`bindings/python/cstest_py/pyproject.toml`, omitted from the runtime graph): `pyyaml >= 6.0.2`. Public PyPI (`PyYAML` `6.0.5`) has no `riscv64` wheel, so `pip install` falls back to compiling the sdist; `https://pypi.riseproject.dev/simple/pyyaml/` provides `riscv64` manylinux and musllinux wheels for `6.0.1` through `6.0.4` (`cp311` through `cp315t`). If a workflow runs `cstest_py` or `#3211`'s `pytest` suite on `riscv64` without wanting to compile PyYAML from source, setting `PIP_EXTRA_INDEX_URL=https://pypi.riseproject.dev/simple` and `PIP_PREFER_BINARY=true` in `CIBW_ENVIRONMENT` / `CIBW_ENVIRONMENT_PASS_LINUX` avoids sdist compilation while keeping source fallback.",
+      "canonical_project": "https://packagegraph.github.io/d/pkg/pypi/index/any/capstone",
+      "query": {
+        "query": "PREFIX core: <https://purl.org/packagegraph/ontology/core#>\nSELECT DISTINCT ?relation ?pkg ?pkgName WHERE {\n  {\n    ?ver core:isVersionOf <https://packagegraph.github.io/d/pkg/pypi/index/any/capstone> .\n    ?ver core:directlyDependsOn ?pkg .\n    OPTIONAL { ?pkg core:packageName ?pkgName }\n    BIND(\"direct_dependency\" AS ?relation)\n  } UNION {\n    ?pkg core:directlyDependsOn <https://packagegraph.github.io/d/pkg/pypi/index/any/capstone> .\n    OPTIONAL { ?pkg core:packageName ?pkgName }\n    BIND(\"reverse_dependency\" AS ?relation)\n  }\n} ORDER BY ?relation ?pkgName LIMIT 100"
+      },
+      "result": {
+        "head": {
+          "vars": [
+            "relation",
+            "pkg",
+            "pkgName"
+          ]
+        },
+        "results": {
+          "bindings": [
+            {
+              "pkg": {
+                "type": "uri",
+                "value": "https://packagegraph.github.io/d/pkg/pypi/index/any/importlib-resources"
+              },
+              "relation": {
+                "type": "literal",
+                "value": "direct_dependency"
+              }
+            },
+            {
+              "pkg": {
+                "type": "uri",
+                "value": "https://packagegraph.github.io/d/pkg/pypi/index/any/ropgadget/7.7"
+              },
+              "pkgName": {
+                "type": "literal",
+                "value": "ROPGadget"
+              },
+              "relation": {
+                "type": "literal",
+                "value": "reverse_dependency"
+              }
+            },
+            {
+              "pkg": {
+                "type": "uri",
+                "value": "https://packagegraph.github.io/d/pkg/pypi/index/any/angr/10.0.8"
+              },
+              "pkgName": {
+                "type": "literal",
+                "value": "angr"
+              },
+              "relation": {
+                "type": "literal",
+                "value": "reverse_dependency"
+              }
+            },
+            {
+              "pkg": {
+                "type": "uri",
+                "value": "https://packagegraph.github.io/d/pkg/pypi/index/any/malduck/4.4.1"
+              },
+              "pkgName": {
+                "type": "literal",
+                "value": "malduck"
+              },
+              "relation": {
+                "type": "literal",
+                "value": "reverse_dependency"
+              }
+            },
+            {
+              "pkg": {
+                "type": "uri",
+                "value": "https://packagegraph.github.io/d/pkg/pypi/index/any/pwntools/4.15.1"
+              },
+              "pkgName": {
+                "type": "literal",
+                "value": "pwntools"
+              },
+              "relation": {
+                "type": "literal",
+                "value": "reverse_dependency"
+              }
+            },
+            {
+              "pkg": {
+                "type": "uri",
+                "value": "https://packagegraph.github.io/d/pkg/pypi/index/any/pyocd/0.47.0"
+              },
+              "pkgName": {
+                "type": "literal",
+                "value": "pyocd"
+              },
+              "relation": {
+                "type": "literal",
+                "value": "reverse_dependency"
+              }
+            },
+            {
+              "pkg": {
+                "type": "uri",
+                "value": "https://packagegraph.github.io/d/pkg/pypi/index/any/ropper/1.13.13"
+              },
+              "pkgName": {
+                "type": "literal",
+                "value": "ropper"
+              },
+              "relation": {
+                "type": "literal",
+                "value": "reverse_dependency"
+              }
+            },
+            {
+              "pkg": {
+                "type": "uri",
+                "value": "https://packagegraph.github.io/d/pkg/pypi/index/any/smda/5.1.1"
+              },
+              "pkgName": {
+                "type": "literal",
+                "value": "smda"
+              },
+              "relation": {
+                "type": "literal",
+                "value": "reverse_dependency"
+              }
+            },
+            {
+              "pkg": {
+                "type": "uri",
+                "value": "https://packagegraph.github.io/d/pkg/pypi/index/any/tinygrad/0.14.0"
+              },
+              "pkgName": {
+                "type": "literal",
+                "value": "tinygrad"
+              },
+              "relation": {
+                "type": "literal",
+                "value": "reverse_dependency"
+              }
+            },
+            {
+              "pkg": {
+                "type": "uri",
+                "value": "https://packagegraph.github.io/d/pkg/pypi/index/any/unicorn/2.1.4"
+              },
+              "pkgName": {
+                "type": "literal",
+                "value": "unicorn"
+              },
+              "relation": {
+                "type": "literal",
+                "value": "reverse_dependency"
+              }
+            },
+            {
+              "pkg": {
+                "type": "uri",
+                "value": "https://packagegraph.github.io/d/pkg/pypi/index/any/volatility3/2.28.2"
+              },
+              "pkgName": {
+                "type": "literal",
+                "value": "volatility3"
+              },
+              "relation": {
+                "type": "literal",
+                "value": "reverse_dependency"
+              }
+            }
+          ]
+        }
+      },
+      "success": true,
+      "tool": "project_graph_query"
+    },
+    "ecosystem_report": {
+      "corroboration_and_conflicts": [
+        "https://github.com/capstone-engine/capstone/pull/3120",
+        "https://github.com/capstone-engine/capstone/pull/3203",
+        "https://github.com/capstone-engine/capstone/pull/3207",
+        "https://github.com/riseproject-dev/python-wheels/blob/main/.github/workflows/build-capstone.yml",
+        "https://github.com/capstone-engine/capstone/pull/3008"
+      ],
+      "revision": "c0eeaf7897ae4eba2b5e6c1004a017d009ba1567",
+      "riscv64_status": "Capstone builds cleanly on `linux/riscv64` in Linux distributions, while PyPI `riscv64` wheels are actively being wired up upstream via native RISE runners (`#3203`, `#3207`).\n\nThe August 2026 report confirmed zero runtime dependencies, complete RISC-V Auto-Sync disassembly support in v6, Debian/Ubuntu/Arch `riscv64` packages, and missing PyPI wheels and `CrossBuilds.yml` coverage. Since the report was authored, upstream already merged `#3120` (QEMU `riscv64` wheels), hit `#3139` timeouts, disabled them in `#3174`, and opened `#3203`/`#3207` for native RISE `ubuntu-24.04-riscv` runners; meanwhile RISE added `capstone` `5.0.9` to `riseproject-dev/python-wheels`.",
+      "status": "available",
+      "url": "https://github.com/riseproject-dev/sw-ecosystem/blob/c0eeaf7897ae4eba2b5e6c1004a017d009ba1567/project-reports/capstone.md",
+      "used_findings": {
+        "dependencies": "Used and verified the report's dependency audit: `libcapstone` has zero external runtime dependencies, C tests (`suite/cstest`) use `cmocka`/`libyaml`/`libcyaml` (all available on Debian `riscv64`), and `cstest_py` uses `PyYAML` (which lacks public PyPI `riscv64` wheels, now verified against `pypi.riseproject.dev`).",
+        "prior_work_and_blockers": "Used the report's identification of `@Rot127` as reviewer bottleneck and its CI recommendations (QEMU `CrossBuilds.yml`, RISE native runners, and `build-wheels-publish.yml`), then cross-checked against post-August PRs `#3008` (merged), `#3120`, `#3139`, `#3140`, `#3174`, `#3203`, `#3207`, and `#3211`.",
+        "support_status": "Used the report's analysis of Capstone's RizinOrg-sponsored governance, zero host-assembly/JIT C99 architecture, distro package status (Debian sid `5.0.9-1`, Ubuntu 24.04 `4.0.2`, Arch Linux RISC-V `5.0.9-1`), and absence of `riscv64` in `CrossBuilds.yml` and GitHub Releases."
+      }
+    },
+    "expected_revision": 0,
+    "highlights": [
+      "Capstone is a C multi-architecture disassembler with Python bindings published on PyPI (`5.0.9` stable, `6.0.0a11` prerelease).",
+      "PyPI has no `riscv64` wheels yet; RISE hosts `capstone-5.0.9` `manylinux_2_31_riscv64` wheels on `pypi.riseproject.dev`.",
+      "Upstream already merged `riscv64` wheel builds in `#3120`, disabled them in `#3174` after QEMU timeouts (`#3139`), and has active PRs `#3203` and `#3207`.",
+      "Decision: `park` to avoid colliding with maintainers' open native-runner PRs (`#3203`, `#3207`) and pytest test refactor (`#3211`) on `next`.",
+      "Next: monitor upstream enabling `vars.RISCV_RUNNER` and merging `#3203`/`#3207`, or refresh targeting `v5` (`5.0.10`) if stable wheels are needed sooner."
+    ],
+    "history": [
+      {
+        "decision": "Added `riscv64` manylinux and musllinux wheel builds on `ubuntu-latest` with QEMU emulation to `.github/workflows/build-wheels-publish.yml`. Merged 2026-10-17 after `@Rot127` initially stated QEMU was sufficient.",
+        "outcome": "accepted",
+        "review_urls": [
+          "https://github.com/capstone-engine/capstone/pull/3120#pullrequestreview-5558145411",
+          "https://github.com/capstone-engine/capstone/pull/3120#issuecomment-6168512896"
+        ],
+        "reviewers": [
+          "Rot127"
+        ],
+        "url": "https://github.com/capstone-engine/capstone/pull/3120"
+      },
+      {
+        "decision": "Added `timeout-minutes: 40` to the `cibuildwheel run` step because the `riscv64` QEMU wheel jobs were timing out.",
+        "outcome": "accepted",
+        "review_urls": [
+          "https://github.com/capstone-engine/capstone/pull/3135#issuecomment-6344628322"
+        ],
+        "reviewers": [
+          "Rot127"
+        ],
+        "url": "https://github.com/capstone-engine/capstone/pull/3135"
+      },
+      {
+        "decision": "Tracks `riscv64` QEMU wheel workflow timeouts (exceeding 40 minutes, up to 294 minutes). Led to `pypa/cibuildwheel#3035`, `#3140`, `#3168`, `#3203`, `#3207`, and `#3211`.",
+        "outcome": "open",
+        "review_urls": [
+          "https://github.com/capstone-engine/capstone/issues/3139"
+        ],
+        "reviewers": [
+          "Rot127"
+        ],
+        "url": "https://github.com/capstone-engine/capstone/issues/3139"
+      },
+      {
+        "decision": "Attempted to speed up `riscv64` QEMU tests by using PyYAML's LibYAML C loader and JSON test mirrors. Closed unmerged on 2026-12-13 because `@Rot127` rejected JSON test mirrors and maintainers switched to native RISE RISC-V runners.",
+        "outcome": "rejected",
+        "review_urls": [
+          "https://github.com/capstone-engine/capstone/pull/3140#issuecomment-6590223755",
+          "https://github.com/capstone-engine/capstone/pull/3140#issuecomment-6929634433",
+          "https://github.com/capstone-engine/capstone/pull/3140#issuecomment-7675161227"
+        ],
+        "reviewers": [
+          "Rot127",
+          "Antelox"
+        ],
+        "url": "https://github.com/capstone-engine/capstone/pull/3140"
+      },
+      {
+        "decision": "Temporarily commented out `riscv64` and `i686` entries in `.github/workflows/build-wheels-publish.yml` so red CI would stop blocking Codecov uploads, explicitly noting it would be restored before Beta.",
+        "outcome": "accepted",
+        "review_urls": [
+          "https://github.com/capstone-engine/capstone/pull/3174"
+        ],
+        "reviewers": [
+          "Rot127"
+        ],
+        "url": "https://github.com/capstone-engine/capstone/pull/3174"
+      },
+      {
+        "decision": "Active PR by `@Antelox` (2026-12-13) re-enabling `riscv64` manylinux and musllinux wheels using `vars.RISCV_RUNNER || 'ubuntu-latest'` with `uname -m` QEMU skip. Currently failing CI only because `vars.RISCV_RUNNER` is not yet set in the repo.",
+        "outcome": "open",
+        "review_urls": [],
+        "reviewers": [],
+        "url": "https://github.com/capstone-engine/capstone/pull/3203"
+      },
+      {
+        "decision": "Active draft PR by `@Rot127` (2026-12-13) with the same `vars.RISCV_RUNNER` + QEMU fallback patch as `#3203` to test native runner wiring.",
+        "outcome": "open",
+        "review_urls": [],
+        "reviewers": [],
+        "url": "https://github.com/capstone-engine/capstone/pull/3207"
+      }
+    ],
+    "maintainers": [
+      {
+        "name": "Rot127 (`@Rot127`)",
+        "role": "Primary active maintainer, release publisher, and CI/PR reviewer (RizinOrg-sponsored).",
+        "sources": [
+          "https://github.com/capstone-engine/capstone/pull/3120#pullrequestreview-5558145411",
+          "https://github.com/capstone-engine/capstone/pull/3140#issuecomment-7675161227",
+          "https://github.com/capstone-engine/capstone/releases/tag/6.0.0-Alpha11"
+        ]
+      },
+      {
+        "name": "Antelox (`@Antelox`)",
+        "role": "Author and de facto owner of Python bindings packaging, `.github/workflows/build-wheels-publish.yml`, and pytest test migration (`#2538`, `#2742`, `#3203`, `#3211`).",
+        "sources": [
+          "https://github.com/capstone-engine/capstone/pull/2538",
+          "https://github.com/capstone-engine/capstone/pull/3203",
+          "https://github.com/capstone-engine/capstone/pull/3211"
+        ]
+      },
+      {
+        "name": "Wu ChenXu (`@kabeor`)",
+        "role": "Capstone GitHub organization member and core maintainer/reviewer.",
+        "sources": [
+          "https://github.com/capstone-engine/capstone/pull/3198",
+          "https://github.com/riseproject-dev/sw-ecosystem/blob/c0eeaf7897ae4eba2b5e6c1004a017d009ba1567/project-reports/capstone.md"
+        ]
+      },
+      {
+        "name": "Mostafa (`@moste00`)",
+        "role": "Lead RISC-V architecture contributor (RizinOrg-sponsored), author of Auto-Sync rewrite `#2756` and `#3140`.",
+        "sources": [
+          "https://github.com/capstone-engine/capstone/pull/2756",
+          "https://github.com/capstone-engine/capstone/pull/3140"
+        ]
+      }
+    ],
+    "project": {
+      "build_and_test": "Core C library and `cstool` build with CMake (`cmake -B build -DCMAKE_BUILD_TYPE=Release && cmake --build build`) and run `ctest --test-dir build` (unit, integration, `MCTests`, `DetailTests`, `IssueTests`, `FeaturesTests`, and legacy tests) in `.github/workflows/CITest.yml` and `.github/workflows/CrossBuilds.yml`.\n\nPython bindings (`bindings/python/`) use `setuptools.build_meta` (`pyproject.toml` requires `setuptools` and `build`) with a custom `setup.py` that invokes `cmake` to compile `libcapstone.so` and bundles it into `capstone/lib/` with `cp38-abi3` tags (or `cp314t`/`cp315t` for free-threaded CPython). Wheels and sdist are built and tested by `.github/workflows/build-wheels-publish.yml` using `pypa/cibuildwheel@v4.3.5`, which runs `python -m pip install {package}/cstest_py && python {project}/suite/run_tests.py` inside each container.",
+      "build_systems": [
+        "cmake",
+        "make",
+        "setuptools",
+        "cibuildwheel"
+      ],
+      "languages": [
+        "C",
+        "Python"
+      ],
+      "release_channels": [
+        {
+          "evidence": "Verified via https://pypi.org/pypi/capstone/json on 2026-12-16: `5.0.9` ships 10 wheels (`x86_64`, `aarch64`, `i686` manylinux/musllinux, macOS, Windows) plus sdist; `6.0.0a11` ships 33 wheels (`cp38-abi3`, `cp314t`, `cp315t` for `x86_64`, `aarch64`, `i686`, macOS, Windows) plus sdist; zero `riscv64` wheels across all releases.",
+          "kind": "pypi",
+          "name": "capstone",
+          "riscv64": "absent",
+          "url": "https://pypi.org/project/capstone/"
+        },
+        {
+          "evidence": "Verified via GitHub Releases API: `5.0.9` and `6.0.0-Alpha11` publish source tarballs (`capstone-*.tar.xz`), x86_64 `.deb`/`.rpm` (`.github/workflows/build_release.yml`), Windows `.exe`, and cross-built `.tar.gz` archives for s390x, MIPS, MIPS64el, PPC64, ARMv7, and Android arm64 (`.github/workflows/CrossBuilds.yml`), with no `riscv64` binary asset.",
+          "kind": "github_release",
+          "name": "capstone-engine/capstone releases",
+          "riscv64": "absent",
+          "url": "https://github.com/capstone-engine/capstone/releases"
+        },
+        {
+          "evidence": "Corroborated by the sw-ecosystem report and tracking issue: Debian sid ships `capstone` `5.0.9-1` on `riscv64`, Ubuntu 24.04 ships `4.0.2-5.1build1` (`python3-capstone`, `libcapstone-dev`, `capstone-tool`), Ubuntu 26.04 includes `python3-capstone`, and Arch Linux RISC-V ships `5.0.9-1`.",
+          "kind": "distribution_package",
+          "name": "Debian / Ubuntu / Arch Linux RISC-V",
+          "riscv64": "published",
+          "url": "https://buildd.debian.org/status/package.php?p=capstone"
+        },
+        {
+          "evidence": "Verified via https://pypi.riseproject.dev/simple/capstone/: publishes `capstone-5.0.9-py3-none-manylinux_2_31_riscv64.manylinux_2_39_riscv64.whl` built by `riseproject-dev/python-wheels` `.github/workflows/build-capstone.yml`.",
+          "kind": "other",
+          "name": "RISE Python wheel index (downstream)",
+          "riscv64": "published",
+          "url": "https://pypi.riseproject.dev/simple/capstone/"
+        }
+      ],
+      "riscv64_toolchain": "Capstone is portable C99 with no host assembly, JIT, or SIMD execution code; GCC and Clang on `linux/riscv64` build `libcapstone` cleanly with standard CMake (`CMAKE_TOOLCHAIN_FILE` or native `gcc`).\n\nFor Python wheels, `pypa/cibuildwheel@v4.3.5` natively supports `riscv64` (`manylinux_2_31_riscv64`/`manylinux_2_39_riscv64` and `musllinux_1_2_riscv64`). Build dependencies (`setuptools`, `build`) and the conditional runtime dependency (`importlib_resources` for Python < 3.9) are pure-Python `py3-none-any` wheels on PyPI. The v6 test dependency `pyyaml >= 6.0.2` (in `bindings/python/cstest_py/pyproject.toml`) has no `riscv64` wheel on public PyPI (latest `6.0.5` is sdist-only for `riscv64`, causing C-extension compilation inside the test container), whereas `https://pypi.riseproject.dev/simple/pyyaml/` publishes `riscv64` wheels for `6.0.1` through `6.0.4` (`cp311` through `cp315t`, manylinux and musllinux). In `#3211`, `pytest` and `pytest-xdist` are both pure-Python `py3-none-any` wheels on PyPI, while `pyyaml` remains required."
+    },
+    "proposal": {
+      "admission_class": null,
+      "allowed_paths": [],
+      "decision": "park",
+      "next_steps": [
+        "Coordinate with `@Rot127` and `@Antelox` to confirm the RISE `riscv-runner` GitHub App installation and `vars.RISCV_RUNNER=ubuntu-24.04-riscv` repository variable on `capstone-engine/capstone` so `#3203` / `#3207` pass CI.",
+        "Monitor `#3203`, `#3207`, `#3211`, and the upcoming `v6.0.0-Beta0` release (`#3159`) for official `riscv64` wheels on PyPI.",
+        "If stable `5.x` `riscv64` wheels are needed on PyPI before v6 ships, refresh this contribution targeting the `v5` branch (`.github/workflows/python-publish-release.yml`)."
+      ],
+      "path_coverage": [
+        {
+          "area": "build",
+          "assessment": "`.github/workflows/build-wheels-publish.yml` already has commented-out `riscv64` manylinux/musllinux rows and is being updated by maintainers in `#3203`/`#3207` to use `vars.RISCV_RUNNER` (`ubuntu-24.04-riscv`) with QEMU fallback. `.github/workflows/CrossBuilds.yml` and a new `cross_configs/linux_riscv64_ubuntu24.cmake` would add C library cross-build coverage if requested separately.",
+          "paths": [
+            ".github/workflows/build-wheels-publish.yml",
+            ".github/workflows/CrossBuilds.yml",
+            "cross_configs/linux_riscv64_ubuntu24.cmake"
+          ]
+        },
+        {
+          "area": "test",
+          "assessment": "`CIBW_TEST_COMMAND` in `.github/workflows/build-wheels-publish.yml` runs `cstest_py` + `suite/run_tests.py` (which installs `pyyaml >= 6.0.2`, lacking a public PyPI `riscv64` wheel but available on `pypi.riseproject.dev`) and is being migrated to `pytest` + `pytest-xdist` in `#3211`. No C test harness changes are needed for `riscv64`.",
+          "paths": [
+            ".github/workflows/build-wheels-publish.yml"
+          ]
+        },
+        {
+          "area": "release",
+          "assessment": "The `publish` job in `.github/workflows/build-wheels-publish.yml` automatically downloads and uploads all wheel artifacts from `build_and_test_wheels` to PyPI on tag release publication; no separate release repository exists. Note that the `v5` branch uses `.github/workflows/python-publish-release.yml` (out of scope for `base_ref: next`).",
+          "paths": [
+            ".github/workflows/build-wheels-publish.yml"
+          ]
+        },
+        {
+          "area": "packaging",
+          "assessment": "`bindings/python/pyproject.toml` (`setuptools`, `build`) and `bindings/python/setup.py` (`cp38-abi3` and free-threaded `cp314t`/`cp315t` wheel tags via `cmake`) are architecture-neutral and require no changes for `linux/riscv64`, as verified by `#3120` and RISE's downstream wheel build.",
+          "paths": []
+        },
+        {
+          "area": "documentation",
+          "assessment": "`README.md`, `BUILDING.md`, `CONTRIBUTING.md`, and `bindings/python/BUILDING.md` do not enumerate a fixed list of supported wheel architectures, so enabling `riscv64` wheel builds requires no documentation edits.",
+          "paths": []
+        },
+        {
+          "area": "native_sources",
+          "assessment": "Capstone is portable C99 with no host assembly, intrinsics, or JIT code. It already builds and passes tests on `linux/riscv64` in Debian sid (`5.0.9-1`), Arch Linux RISC-V (`5.0.9-1`), Ubuntu, and RISE's `python-wheels` build.",
+          "paths": []
+        }
+      ],
+      "rationale": "Parking is the right decision for `capstone-engine/capstone` on `next` because upstream maintainers are already actively executing the exact `riscv64` Python wheel integration:\n\n- **Active maintainer PRs on `next`:** On 2026-12-13, `@Antelox` opened `#3203` and `@Rot127` opened draft `#3207` with the identical patch re-enabling `riscv64` manylinux and musllinux rows in `.github/workflows/build-wheels-publish.yml` via `os: \"${{ vars.RISCV_RUNNER || 'ubuntu-latest' }}\"` and skipping QEMU when `uname -m` is `riscv64`. On 2026-12-15, `@Antelox` also opened `#3211` porting `cstest_py` to `pytest` + `pytest-xdist` (`closes #3168`). Opening a competing PR against `.github/workflows/build-wheels-publish.yml` on `next` would duplicate and collide with both maintainers' work.\n- **Operational blocker, not code gap:** Both `#3203` (run `49158810906`) and `#3207` (run `49161095821`) failed CI on 2026-12-13 solely because `vars.RISCV_RUNNER` was not yet set in `capstone-engine/capstone`, causing fallback to `ubuntu-latest` + QEMU and hitting `timeout-minutes: 40` (`#3139`). Enabling the RISE `riscv-runner` GitHub App and setting `vars.RISCV_RUNNER=ubuntu-24.04-riscv` is a maintainer/RISE coordination action, not a fork commit.\n- **Architecture precedent:** `.github/workflows/build-wheels-publish.yml` already uses dedicated native runner rows for `aarch64` (`ubuntu-24.04-arm`) and Windows ARM64 (`windows-11-arm`), and QEMU on `ubuntu-24.04` only for `i686` (`#3202`). Using `ubuntu-24.04-riscv` for `riscv64` matches the native-per-architecture precedent and resolves the documented QEMU timeout (`#3139`, `pypa/cibuildwheel#3035`).\n- **Release coverage & `close` check:** PyPI `5.0.9` (from `v5`) and `6.0.0a11` (from `next`, released 2026-09-21 before `#3120`) ship zero `riscv64` wheels, so `close` is invalid. RISE already serves `capstone-5.0.9-py3-none-manylinux_2_31_riscv64.manylinux_2_39_riscv64.whl` on `pypi.riseproject.dev`.\n- **Optional future refresh directions:**\n  - Wait for `#3203`/`#3207` to land and `v6.0.0-Beta0` (`#3159`) or a `v5` release to publish `riscv64` wheels to PyPI.\n  - If `5.0.10` (`#3177` on `v5`) needs official `riscv64` wheels before v6, refresh targeting `v5` `.github/workflows/python-publish-release.yml`.\n  - Optionally add `riscv64` to `.github/workflows/CrossBuilds.yml` + `cross_configs/linux_riscv64_ubuntu24.cmake` for C library CI coverage.",
+      "required_changes": [
+        "No fork patch is recommended on `next` while `#3203`, `#3207`, and `#3211` are actively open by upstream maintainers."
+      ],
+      "why": [
+        "Upstream maintainers `@Antelox` (`#3203`) and `@Rot127` (`#3207`) already opened active PRs on 2026-12-13 to re-enable `riscv64` wheels on `next` using RISE native runners.",
+        "The remaining blocker on `#3203` and `#3207` is repository-level configuration of `vars.RISCV_RUNNER` and the RISE runner GitHub App, not a missing fork patch.",
+        "PyPI `5.0.9` and `6.0.0a11` do not publish `riscv64` wheels yet, so `close` is not applicable."
+      ]
+    },
+    "research": {
+      "blogs": {
+        "coverage": {
+          "complete": true,
+          "scope": "Checked `capstone-engine.org/news.html`, `capstone-engine.org/changelog.html`, and searched both `capstone-engine.org` and `riseproject.dev` for blog/news posts mentioning Capstone `riscv64` wheels."
+        },
+        "findings": "Capstone has no separate engineering blog beyond its release news archive on `capstone-engine.org/news.html` and `changelog.html`. The latest release announcement (`6.0.0-Alpha11`, 2026-09-21) predates `#3120` (2026-10-17), and no RISE blog post specifically covers Capstone.",
+        "queries": [
+          "web_search(queries=['site:capstone-engine.org \"riscv64\" OR \"wheel\"', 'site:riseproject.dev \"capstone\"'])",
+          "fetch_content(url='https://www.capstone-engine.org/news.html', mode='readable')"
+        ],
+        "sources": [
+          {
+            "finding": "Release news archive covers `5.0.9` and `6.0.0-Alpha1` through `6.0.0-Alpha11`; no separate engineering blog exists.",
+            "url": "https://www.capstone-engine.org/news.html"
+          },
+          {
+            "finding": "Version history documents `6.0.0-Alpha11` (2026-09-21) including RISC-V alias revamp `#3008` and decode fixes; predates `#3120` (2026-10-17).",
+            "url": "https://www.capstone-engine.org/changelog.html"
+          }
+        ],
+        "status": "searched"
+      },
+      "ci_history": {
+        "coverage": {
+          "complete": true,
+          "scope": "Inspected all 11 workflows on `next`, full git history of `build-wheels-publish.yml`, recent GitHub Actions runs and job logs for `#3203` and `#3207`, and `v5` wheel workflow `.github/workflows/python-publish-release.yml`."
+        },
+        "findings": "The CI history shows a clear transition in architecture topology on `next`: `.github/workflows/build-wheels-publish.yml` uses dedicated native runners for `aarch64` (`ubuntu-24.04-arm`) and Windows ARM64 (`windows-11-arm`), while `i686` uses `ubuntu-24.04` + QEMU. Because `riscv64` under QEMU consistently exceeded the 40-minute step timeout (`#3139`, runs `49158810906` and `49161095821`), maintainers pivoted to native `ubuntu-24.04-riscv` via `vars.RISCV_RUNNER` (`#3203`, `#3207`).\n\nBoth `#3203` and `#3207` failed on 2026-12-13 only because `vars.RISCV_RUNNER` was unset (so the jobs fell back to `ubuntu-latest` + QEMU and timed out at 40 minutes). Separately, `v5` uses `.github/workflows/python-publish-release.yml` without `riscv64`, and `.github/workflows/CrossBuilds.yml` tests five other Linux architectures via QEMU without `riscv64`.",
+        "queries": [
+          "git -C fork log -p -n 8 -- .github/workflows/build-wheels-publish.yml",
+          "actions_list(owner='capstone-engine', repo='capstone', method='list_workflow_runs', resource_id='build-wheels-publish.yml', perPage=15)",
+          "actions_list(owner='capstone-engine', repo='capstone', method='list_workflow_jobs', resource_id='49158810906|49161095821')",
+          "get_file_contents(owner='capstone-engine', repo='capstone', path='.github/workflows/python-publish-release.yml', ref='v5')"
+        ],
+        "sources": [
+          {
+            "finding": "Uses per-architecture matrix rows (`ubuntu-24.04` for `i686` via QEMU, `ubuntu-latest` for `x86_64`, `ubuntu-24.04-arm` native for `aarch64`, commented-out `riscv64` rows) with `pypa/cibuildwheel@v4.3.5` and `timeout-minutes: 40`. No fork guard on build/test jobs.",
+            "url": "https://github.com/capstone-engine/capstone/blob/9df0c954676f804aa17e95bf5182facf5107c985/.github/workflows/build-wheels-publish.yml"
+          },
+          {
+            "finding": "CI run for `#3203` (`@Antelox`, 2026-12-13): both `riscv64` jobs resolved `vars.RISCV_RUNNER` to empty, ran on `ubuntu-latest` + QEMU, and failed at exactly 40 minutes (`cibuildwheel run` timeout).",
+            "url": "https://github.com/capstone-engine/capstone/actions/runs/49158810906"
+          },
+          {
+            "finding": "CI run for `#3207` (`@Rot127`, 2026-12-13): both `riscv64` jobs again resolved to `ubuntu-latest` + QEMU and failed at the 40-minute timeout, confirming `vars.RISCV_RUNNER` was not yet configured in the repository.",
+            "url": "https://github.com/capstone-engine/capstone/actions/runs/49161095821"
+          },
+          {
+            "finding": "The `v5` release branch uses a separate workflow with `pypa/cibuildwheel@v3.4.1` and `CIBW_ARCHS_LINUX: \"x86_64 i686 aarch64\"` on `ubuntu-24.04` (no `riscv64`, no `CIBW_TEST_COMMAND`).",
+            "url": "https://github.com/capstone-engine/capstone/blob/v5/.github/workflows/python-publish-release.yml"
+          },
+          {
+            "finding": "Cross-builds and QEMU-tests C library + `cstest` for s390x, MIPS32, MIPS64el, PPC64, and ARMv7, plus build-only Windows i686 and Android arm64; `riscv64` is absent.",
+            "url": "https://github.com/capstone-engine/capstone/blob/9df0c954676f804aa17e95bf5182facf5107c985/.github/workflows/CrossBuilds.yml"
+          }
+        ],
+        "status": "searched"
+      },
+      "documentation": {
+        "coverage": {
+          "complete": true,
+          "scope": "Read `CONTRIBUTING.md`, `BUILDING.md`, `bindings/python/BUILDING.md`, `bindings/python/README.md`, and `.github/PULL_REQUEST_TEMPLATE.md` in full from the `next` checkout."
+        },
+        "findings": "Documentation in `CONTRIBUTING.md`, `BUILDING.md`, `bindings/python/BUILDING.md`, and `.github/PULL_REQUEST_TEMPLATE.md` is current and consistent. `CONTRIBUTING.md` requires formatting C with `.clang-format` and Python with `black`, filling out the mandatory PR template, and keeping PR descriptions and commit messages concise and human-written.\n\nNo documentation file enumerates a fixed list of PyPI wheel architectures, so wheel-workflow changes do not require documentation updates unless `cstest_py` usage changes (as in `#3211`).",
+        "highlights": [
+          "`CONTRIBUTING.md` and `.github/PULL_REQUEST_TEMPLATE.md` mandate the PR template sections and short, human-written PR descriptions and commit messages.",
+          "`BUILDING.md` documents CMake builds, `cross_configs/*.cmake` cross-compilation, and `cstest`/`cstest_py` testing without restricting host architectures."
+        ],
+        "queries": [
+          "read(fork/CONTRIBUTING.md)",
+          "read(fork/BUILDING.md)",
+          "read(fork/bindings/python/BUILDING.md)",
+          "read(fork/bindings/python/README.md)",
+          "read(fork/.github/PULL_REQUEST_TEMPLATE.md)"
+        ],
+        "sources": [
+          {
+            "finding": "Documents repository layout, `.clang-format` for C, `black` for Python, opening an issue before architecture work, and strict requirements for concise human-written PR descriptions and commit messages.",
+            "url": "https://github.com/capstone-engine/capstone/blob/9df0c954676f804aa17e95bf5182facf5107c985/CONTRIBUTING.md"
+          },
+          {
+            "finding": "Documents CMake build, CPack DEB/RPM packaging, cross-compilation via `cross_configs/*.cmake`, QEMU execution, and `cstest`/`cstest_py` testing.",
+            "url": "https://github.com/capstone-engine/capstone/blob/9df0c954676f804aa17e95bf5182facf5107c985/BUILDING.md"
+          },
+          {
+            "finding": "Mandatory PR template with checklist, Detailed description, Test plan, and Closing issues sections, plus header warning that PR descriptions and commit messages must be human-written.",
+            "url": "https://github.com/capstone-engine/capstone/blob/9df0c954676f804aa17e95bf5182facf5107c985/.github/PULL_REQUEST_TEMPLATE.md"
+          },
+          {
+            "finding": "Documents `pip install bindings/python/` and `pip install bindings/python/cstest_py/` (being updated to `pytest` in `#3211`).",
+            "url": "https://github.com/capstone-engine/capstone/blob/9df0c954676f804aa17e95bf5182facf5107c985/bindings/python/BUILDING.md"
+          }
+        ],
+        "status": "searched"
+      },
+      "ecosystem_report": {
+        "coverage": {
+          "complete": true,
+          "scope": "Located and read the full `project-reports/capstone.md` report at commit `c0eeaf7897ae4eba2b5e6c1004a017d009ba1567` and cross-checked its claims against current upstream state (2026-12-16)."
+        },
+        "findings": "The `sw-ecosystem` report `project-reports/capstone.md` (dated 2026-08-20, revision `c0eeaf7897ae4eba2b5e6c1004a017d009ba1567`) accurately describes Capstone's architecture, governance, zero runtime dependencies, C test dependencies, and distro availability, and its core assessment that `libcapstone` builds cleanly on `riscv64` is confirmed.\n\nSeveral time-sensitive details from August 2026 are now superseded by upstream activity between September and December 2026:\n\n- RISE now builds `capstone` `5.0.9` wheels in `riseproject-dev/python-wheels` (contrary to the August report stating no RISE wheel existed).\n- PR `#3008` (RISC-V alias redesign) was merged on 2026-08-30 and shipped in `6.0.0-Alpha11` (2026-09-21).\n- Upstream already merged `riscv64` PyPI wheel builds in `#3120` (2026-10-17), hit QEMU timeouts (`#3139`), disabled them in `#3174`, and opened `#3203`/`#3207` (2026-12-13) to use RISE's native `ubuntu-24.04-riscv` runner.",
+        "queries": [
+          "get_file_contents(owner='riseproject-dev', repo='sw-ecosystem', path='project-reports', fields=['name','type'])",
+          "get_file_contents(owner='riseproject-dev', repo='sw-ecosystem', path='project-reports/capstone.md')",
+          "list_commits(owner='riseproject-dev', repo='sw-ecosystem', path='project-reports/capstone.md', perPage=5)"
+        ],
+        "sources": [
+          {
+            "finding": "Full report dated 2026-08-20 covers Capstone governance (RizinOrg-sponsored, `@Rot127`/`@moste00`/`@wargio`), zero runtime dependencies, Debian/Ubuntu/Arch riscv64 packages, missing PyPI riscv64 wheels, and missing `riscv64` in `CrossBuilds.yml`.",
+            "url": "https://github.com/riseproject-dev/sw-ecosystem/blob/c0eeaf7897ae4eba2b5e6c1004a017d009ba1567/project-reports/capstone.md"
+          }
+        ],
+        "status": "searched"
+      },
+      "mailing_lists": {
+        "coverage": {
+          "complete": true,
+          "scope": "Discovered the official `capstone-users` SourceForge mailing list from `capstone-engine.org/contact.html` and searched its archives for `riscv`, `riscv64`, and wheel discussions."
+        },
+        "findings": "The project's sole mailing list is `capstone-users` on SourceForge (confirmed from `contact.html`). Search of its archives found no `riscv64` host-porting or Python wheel policy discussions; all active CI and wheel engineering discussion takes place on GitHub issues and PRs.",
+        "queries": [
+          "web_search(queries=['site:sourceforge.net/p/capstone-engine/mailman \"riscv\" OR \"riscv64\"', '\"capstone-users\" \"riscv\" OR \"riscv64\" OR \"wheel\"'])"
+        ],
+        "sources": [
+          {
+            "finding": "Official `capstone-users` mailing list on SourceForge; no `riscv64` wheel or CI packaging discussions appear in the archives, as active v6 development and CI decisions occur on GitHub.",
+            "url": "https://sourceforge.net/p/capstone/mailman/"
+          },
+          {
+            "finding": "Confirms `https://lists.sourceforge.net/lists/listinfo/capstone-users` is the project's only mailing list.",
+            "url": "https://www.capstone-engine.org/contact.html"
+          }
+        ],
+        "status": "searched"
+      },
+      "maintainer_reviews": {
+        "coverage": {
+          "complete": true,
+          "scope": "Read actual review comments and issue comments across Python wheel and CI PRs (`#2538`, `#2742`, `#2769`, `#3120`, `#3135`, `#3140`, `#3202`, `#3203`, `#3207`, `#3211`)."
+        },
+        "findings": "Maintainer `@Rot127` is the primary reviewer and merger for CI and release PRs, working closely with `@Antelox` (author and de facto owner of `.github/workflows/build-wheels-publish.yml` and the Python wheel/test infrastructure) and org member `@kabeor`.\n\nReviews show three clear constraints:\n\n- Keep CI changes minimal and clean without special-case test formats (`#3140`).\n- Avoid long-running or flaky CI jobs that block Codecov (`#3135`, `#3174`, `#3202`).\n- `@Rot127` and `@Antelox` are actively handling the `riscv64` native-runner integration themselves right now (`#3203`, `#3207`, `#3211`).",
+        "highlights": [
+          "`@Rot127` and `@Antelox` own Python wheel CI and are actively landing native RISE `riscv64` runner support in `#3203`/`#3207` plus `pytest` migration in `#3211`.",
+          "`@Rot127` rejected QEMU-specific test workarounds (`#3140`) and strictly enforces short, human-written PR descriptions and green CI without timeouts."
+        ],
+        "queries": [
+          "pull_request_read(owner='capstone-engine', repo='capstone', pullNumber=3120|3135|3140|2538|2742|2769, method='get_reviews|get_comments')"
+        ],
+        "sources": [
+          {
+            "finding": "`@Rot127` approved and merged `#3120` (`ci: build and test riscv64 wheels`), initially accepting QEMU before timeouts appeared.",
+            "url": "https://github.com/capstone-engine/capstone/pull/3120#issuecomment-6168512896"
+          },
+          {
+            "finding": "`@Rot127` rejected adding a JSON test-file workaround solely to work around QEMU slowness, preferring clean core fixes and minimal maintenance surface.",
+            "url": "https://github.com/capstone-engine/capstone/pull/3140#issuecomment-6590223755"
+          },
+          {
+            "finding": "On 2026-12-13, `@Rot127` stated that `@Antelox` and `@Rot127` discussed the RISC-V problem and chose native RISC-V runners (`#3203`/`#3207`).",
+            "url": "https://github.com/capstone-engine/capstone/pull/3140#issuecomment-7675161227"
+          },
+          {
+            "finding": "`@Rot127` asked contributors to verify wheel workflow changes by running CI and testing a release tag in their fork, and cares about CI runtime and free runner availability.",
+            "url": "https://github.com/capstone-engine/capstone/pull/2538#pullrequestreview-2432955122"
+          }
+        ],
+        "status": "searched"
+      },
+      "release_repositories": {
+        "coverage": {
+          "complete": true,
+          "scope": "Checked all repositories in the `capstone-engine` GitHub org, PyPI release files for `5.0.9` and `6.0.0a11`, GitHub Releases assets, and the RISE wheel index."
+        },
+        "findings": "There is no separate release repository: all source tarballs, DEB/RPM packages, cross-built tarballs, and PyPI wheels are built and published directly from `capstone-engine/capstone` on GitHub Release publication.\n\n- On `next`, `.github/workflows/build-wheels-publish.yml` publishes to PyPI on `release: [published]` with `refs/tags`.\n- On `v5`, `.github/workflows/python-publish-release.yml` publishes to PyPI on non-prerelease `release: [published]`.\n- Neither `5.0.9` nor `6.0.0a11` on PyPI includes `riscv64` wheels yet.",
+        "queries": [
+          "search_repositories(query='org:capstone-engine')",
+          "fetch_content(url='https://pypi.org/pypi/capstone/json', mode='raw')",
+          "fetch_content(url='https://pypi.riseproject.dev/simple/capstone/', mode='raw')",
+          "get_release_by_tag(owner='capstone-engine', repo='capstone', tag='5.0.9|6.0.0-Alpha11')"
+        ],
+        "sources": [
+          {
+            "finding": "Org has 4 repositories (`capstone`, `llvm-capstone`, `capstone-engine.github.io`, `docs`); there is no separate wheel or release repository.",
+            "url": "https://github.com/capstone-engine"
+          },
+          {
+            "finding": "Latest stable `5.0.9` (10 wheels + sdist) and latest prerelease `6.0.0a11` (33 wheels + sdist) contain zero `riscv64` wheels; PyPI metadata links `https://www.capstone-engine.org`.",
+            "url": "https://pypi.org/pypi/capstone/json"
+          },
+          {
+            "finding": "Downstream RISE index hosts `capstone-5.0.9-py3-none-manylinux_2_31_riscv64.manylinux_2_39_riscv64.whl`.",
+            "url": "https://pypi.riseproject.dev/simple/capstone/"
+          },
+          {
+            "finding": "Latest v6 prerelease (2026-09-21, published by `@Rot127`) predates `#3120` (2026-10-17); next release is `v6.0.0-Beta0` (`#3159`).",
+            "url": "https://github.com/capstone-engine/capstone/releases/tag/6.0.0-Alpha11"
+          }
+        ],
+        "status": "searched"
+      },
+      "tracking_issue": {
+        "coverage": {
+          "complete": true,
+          "scope": "Read the full tracking issue description, all comments (0 comments), task history (0 prior plans/attempts), and the linked downstream recipe in `riseproject-dev/python-wheels`."
+        },
+        "findings": "The tracking issue (`riseproject-dev/porting-agent#31`) was generated from the 2026-11-30 `python-wheels` snapshot, analyzing `capstone` `5.0.9` (which uses `py3-none-*` ctypes wheels on `v5`). There are no comments on the issue and no prior planning or worker history.\n\nThe linked downstream workflow `.github/workflows/build-capstone.yml` confirms that `capstone` `5.0.9` builds and passes `bindings/python/tests/test_all.py` on native `ubuntu-24.04-riscv` runners for both `manylinux` and `musllinux`.",
+        "queries": [
+          "issue_read(owner='riseproject-dev', repo='porting-agent', issue_number=31, method='get')",
+          "issue_read(owner='riseproject-dev', repo='porting-agent', issue_number=31, method='get_comments')",
+          "get_file_contents(owner='riseproject-dev', repo='python-wheels', path='.github/workflows/build-capstone.yml')"
+        ],
+        "sources": [
+          {
+            "finding": "Tracking issue identifies `capstone-engine/capstone` (`capstone` package) as a Level-0 riscv64 candidate from the 2026-11-30 python-wheels snapshot (version 5.0.9, unblocking 1 downstream port). No comments or steering overrides exist.",
+            "url": "https://github.com/riseproject-dev/porting-agent/issues/31"
+          },
+          {
+            "finding": "Downstream RISE workflow builds `capstone` `5.0.9` with `cibuildwheel` on `ubuntu-24.04-riscv` for both `manylinux` and `musllinux`, producing `py3-none-*_riscv64` wheels and verifying `capstone/lib/libcapstone.so`.",
+            "url": "https://github.com/riseproject-dev/python-wheels/blob/main/.github/workflows/build-capstone.yml"
+          }
+        ],
+        "status": "searched"
+      },
+      "upstream_issues": {
+        "coverage": {
+          "complete": true,
+          "scope": "Searched all open and closed upstream issues for riscv64 host builds, wheels, CI, and QEMU timeouts, and read the full bodies and comments of `#3139`, `#3168`, `#2848`, and linked `pypa/cibuildwheel#3035`."
+        },
+        "findings": "Upstream has an explicit open issue `#3139` filed by `@Rot127` tracking why `riscv64` Python wheel CI jobs timed out under QEMU (taking 40 to 294 minutes for tests that take under 20 seconds natively). `@Rot127` escalated the QEMU slowness to `pypa/cibuildwheel#3035`, where `@henryiii` confirmed QEMU emulates the entire compiler and test suite.\n\nIn response, `@Antelox` filed `#3168` to port `cstest_py` to `pytest` + `pytest-xdist` (implemented in open PR `#3211`), and both `@Antelox` and `@Rot127` pursued native RISE `riscv64` runners (`#3203`, `#3207`). No upstream issue opposes `riscv64` host or wheel support.",
+        "queries": [
+          "search_issues(owner='capstone-engine', repo='capstone', query='riscv64 wheel pypi cibuildwheel runner')",
+          "search_issues(owner='capstone-engine', repo='capstone', query='riscv64 host build ci cross compile')",
+          "issue_read(owner='capstone-engine', repo='capstone', issue_number=3139, method='get')",
+          "issue_read(owner='capstone-engine', repo='capstone', issue_number=3168, method='get')",
+          "issue_read(owner='capstone-engine', repo='capstone', issue_number=2848, method='get')",
+          "issue_read(owner='pypa', repo='cibuildwheel', issue_number=3035, method='get')"
+        ],
+        "sources": [
+          {
+            "finding": "Open issue by `@Rot127` (2026-10-24): 'RISC-V QEMU workflows time out.' Reports that riscv64 cibuildwheel jobs under QEMU time out past 40 minutes and occasionally take 294 minutes.",
+            "url": "https://github.com/capstone-engine/capstone/issues/3139"
+          },
+          {
+            "finding": "Open issue by `@Antelox` proposing migration of Python binding tests from `cstest_py` subprocess runner to `pytest` + `pytest-xdist`, referencing `#3139` and `#3140` and linked to open PR `#3211`.",
+            "url": "https://github.com/capstone-engine/capstone/issues/3168"
+          },
+          {
+            "finding": "Filed by `@Rot127` (2026-11-02) asking why riscv64 QEMU builds are 10-20x slower; `@henryiii` confirmed cibuildwheel emulates the compiler and tests inside QEMU because cross-compilation is not generally supported yet.",
+            "url": "https://github.com/pypa/cibuildwheel/issues/3035"
+          },
+          {
+            "finding": "Open feature issue tracking `cs_mode` bitfield expansion for architectures with many extension flags (such as RISC-V); orthogonal to Python wheel building.",
+            "url": "https://github.com/capstone-engine/capstone/issues/2848"
+          }
+        ],
+        "status": "searched"
+      },
+      "upstream_pull_requests": {
+        "coverage": {
+          "complete": true,
+          "scope": "Searched open, closed, merged, and draft PRs touching riscv64, wheels, and cibuildwheel, and read full diffs, comments, and reviews for `#3120`, `#3135`, `#3140`, `#3174`, `#3202`, `#3203`, `#3207`, and `#3211`."
+        },
+        "findings": "Upstream already has an active, maintainer-driven PR pipeline for `riscv64` Python wheels on `next`:\n\n- `#3120` (merged 2026-10-17) added `riscv64` via `ubuntu-latest` + QEMU, `#3135` added a 40-minute timeout, and `#3174` (merged 2026-11-19) temporarily commented out `riscv64` and `i686`.\n- `#3140` (closed unmerged 2026-12-13) established that `@Rot127` rejects JSON test mirrors and that maintainers decided to switch to native RISE `riscv64` runners (`ubuntu-24.04-riscv`).\n- On 2026-12-13, `@Antelox` (`#3203`) and `@Rot127` (`#3207`, draft) opened PRs with the exact `vars.RISCV_RUNNER || 'ubuntu-latest'` + `uname -m` QEMU-skip patch, followed on 2026-12-15 by `@Antelox`'s `#3211` porting the Python test suite to `pytest` + `pytest-xdist`.\n- Note also draft release PRs `#3159` (`v6.0.0-Beta0` on `next`) and `#3177` (`V5.0.10` on `v5`), plus Dependabot `#3213` bumping `pypa/cibuildwheel` to `4.4.0`.",
+        "queries": [
+          "search_pull_requests(owner='capstone-engine', repo='capstone', query='riscv64 OR wheel OR cibuildwheel')",
+          "list_pull_requests(owner='capstone-engine', repo='capstone', state='open', sort='updated', direction='desc', perPage=30)",
+          "list_pull_requests(owner='capstone-engine', repo='capstone', state='all', sort='created', direction='desc', perPage=30)",
+          "pull_request_read(owner='capstone-engine', repo='capstone', pullNumber=3120|3135|3140|3174|3202|3203|3207|3211, method='get|get_comments|get_reviews|get_diff')"
+        ],
+        "sources": [
+          {
+            "finding": "Merged 2026-10-17 by `@Rot127` (author `@justeph`): added `riscv64` manylinux and musllinux rows on `ubuntu-latest` + QEMU to `.github/workflows/build-wheels-publish.yml`. `@Rot127` initially preferred QEMU over RISE native runners.",
+            "url": "https://github.com/capstone-engine/capstone/pull/3120"
+          },
+          {
+            "finding": "Merged 2026-10-22 by `@Rot127`: added `timeout-minutes: 40` to `cibuildwheel run` because riscv64 QEMU jobs were hanging/timing out.",
+            "url": "https://github.com/capstone-engine/capstone/pull/3135"
+          },
+          {
+            "finding": "Closed unmerged 2026-12-13 (author `@moste00`): attempted to speed up riscv64 QEMU tests via LibYAML C loader and JSON test mirrors. `@Rot127` rejected JSON test mirrors and noted on 2026-12-13 that they now have native RISC-V runners.",
+            "url": "https://github.com/capstone-engine/capstone/pull/3140"
+          },
+          {
+            "finding": "Merged 2026-11-19 by `@Rot127`: temporarily commented out `riscv64` and `i686` matrix entries in `build-wheels-publish.yml` because red CI blocked Codecov uploads, noting it would be fixed before Beta.",
+            "url": "https://github.com/capstone-engine/capstone/pull/3174"
+          },
+          {
+            "finding": "Merged 2026-12-13 by `@Rot127`: re-enabled `i686` by switching to `ubuntu-24.04` (citing `actions/runner-images#14790`), leaving `riscv64` commented out.",
+            "url": "https://github.com/capstone-engine/capstone/pull/3202"
+          },
+          {
+            "finding": "Open PR (2026-12-13, `@Antelox`): re-enables `riscv64` manylinux and musllinux in `build-wheels-publish.yml` using `os: \"${{ vars.RISCV_RUNNER || 'ubuntu-latest' }}\"` and skipping QEMU when `uname -m` is `riscv64`.",
+            "url": "https://github.com/capstone-engine/capstone/pull/3203"
+          },
+          {
+            "finding": "Open draft PR (2026-12-13, `@Rot127`): identical 11-line diff to `#3203` testing `RISCV_RUNNER` native runner with QEMU fallback.",
+            "url": "https://github.com/capstone-engine/capstone/pull/3207"
+          },
+          {
+            "finding": "Open PR (2026-12-15, `@Antelox`): ports `cstest_py` YAML tests to `pytest` + `pytest-xdist` (`closes #3168`) and updates `CIBW_TEST_COMMAND` in `build-wheels-publish.yml`.",
+            "url": "https://github.com/capstone-engine/capstone/pull/3211"
+          }
+        ],
+        "status": "searched"
+      },
+      "website": {
+        "coverage": {
+          "complete": true,
+          "scope": "Fetched and read the official website homepage, contact, download, and news archive pages on `capstone-engine.org`."
+        },
+        "findings": "The official website (`https://www.capstone-engine.org/`) tracks releases up through `6.0.0-Alpha11` (2026-09-21) and `5.0.9` (2026-05-28). It directs contributors to GitHub PRs and issues and lists `capstone-users` on SourceForge as the mailing list. It contains no discussion or policy against `riscv64` host or wheel support.",
+        "queries": [
+          "fetch_content(url='https://www.capstone-engine.org/', mode='readable')",
+          "fetch_content(url='https://www.capstone-engine.org/contact.html', mode='readable')",
+          "fetch_content(url='https://www.capstone-engine.org/download.html', mode='readable')",
+          "fetch_content(url='https://www.capstone-engine.org/news.html', mode='readable')"
+        ],
+        "sources": [
+          {
+            "finding": "Lists RISC-V among supported disassembly architectures and highlights Version 6.0.0-Alpha11 (2026-09-21).",
+            "url": "https://www.capstone-engine.org/"
+          },
+          {
+            "finding": "Recommends source archives (`6.0.0-Alpha11.tar.gz`/`.zip`) and distro/PyPI package repositories; does not publish architecture-specific Linux binary wheels directly.",
+            "url": "https://www.capstone-engine.org/download.html"
+          },
+          {
+            "finding": "Lists the official channels: SourceForge `capstone-users` mailing list, GitHub repository/issues, Twitter (`@capstone_engine`), and email.",
+            "url": "https://www.capstone-engine.org/contact.html"
+          }
+        ],
+        "status": "searched"
+      }
+    },
+    "schema_version": 4,
+    "summary": "Capstone (`capstone-engine/capstone`) is a C99 multi-architecture disassembly framework whose core library (`libcapstone`) and CLI (`cstool`) carry zero external runtime dependencies and already build cleanly on `linux/riscv64` (Debian sid `5.0.9-1`, Arch Linux RISC-V `5.0.9-1`, Ubuntu 24.04 `4.0.2`).\n\nOn PyPI, neither the latest stable release (`5.0.9` from the `v5` branch) nor the latest v6 alpha (`6.0.0a11` from `next`, published 2026-09-21) ships `riscv64` wheels, so `close` is not applicable. However, on `next` (this task's `base_ref`), upstream already merged `riscv64` manylinux and musllinux wheel builds in `#3120` (2026-10-17), hit 40-minute to 294-minute QEMU timeouts in `#3139`, temporarily commented out `riscv64` in `#3174` (2026-11-19), and now has two active maintainer PRs opened 2026-12-13 (`#3203` by `@Antelox` and draft `#3207` by `@Rot127`) to re-enable `riscv64` wheels using the RISE native `ubuntu-24.04-riscv` runner via `vars.RISCV_RUNNER` with QEMU fallback, alongside `#3211` (2026-12-15) porting `cstest_py` to `pytest` + `pytest-xdist`. Because the remaining blocker on `#3203` and `#3207` is repository-level configuration of `vars.RISCV_RUNNER` and the RISE runner GitHub App rather than a missing fork patch, this plan recommends `park`.",
+    "tracking_issue_description_digest": "a0d0d0388a3aabe5c93714d7a4e474fd9b01bd05eb5e349badc888ed0833a77d"
+  },
+  "digests": {
+    "artifact": "sha256:677f719d03c9faecbf9aded48135ec4a7ef5efcbb715dd3ac799ea5b98c9a619"
+  },
+  "evidence_id": "plan-capstone-engine--capstone--31-r0",
+  "kind": "plan",
+  "limitations": [],
+  "policy_version": "2026-11-18.1-proposed",
+  "schema_version": 1,
+  "summary": "Recommend parking `capstone-engine/capstone` on `next`. PyPI (`5.0.9` and `6.0.0a11`) does not yet ship `riscv64` wheels, so `close` is not applicable, but upstream maintainers `@Antelox` (`#3203`) and `@Rot127` (`#3207`) already opened active PRs on 2026-12-13 to re-enable `riscv64` manylinux and musllinux wheels in `.github/workflows/build-wheels-publish.yml` using RISE native `ubuntu-24.04-riscv` runners (`vars.RISCV_RUNNER`), alongside `#3211` porting Python tests to `pytest` + `pytest-xdist`. The remaining blocker on `#3203`/`#3207` is repository-level configuration of `vars.RISCV_RUNNER` and the RISE runner GitHub App rather than a missing fork patch."
+}
