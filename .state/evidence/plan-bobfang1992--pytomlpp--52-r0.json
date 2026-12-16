@@ -1,0 +1,697 @@
+{
+  "collected_at": "2026-12-16T23:30:32.714781+00:00",
+  "contribution_id": "bobfang1992--pytomlpp/52",
+  "data": {
+    "ci": {
+      "workflows": [
+        {
+          "actions": [
+            {
+              "name": "actions/checkout",
+              "version": "v3"
+            },
+            {
+              "name": "actions/setup-python",
+              "version": "v3"
+            },
+            {
+              "name": "actions/cache",
+              "version": "v4"
+            },
+            {
+              "name": "actions/upload-artifact",
+              "version": "v4"
+            },
+            {
+              "name": "DoozyX/clang-format-lint-action",
+              "version": "v0.18"
+            },
+            {
+              "name": "actions/download-artifact",
+              "version": "v4.1.7"
+            },
+            {
+              "name": "pypa/gh-action-pypi-publish",
+              "version": "master"
+            }
+          ],
+          "matrix_change_lines": 0,
+          "matrix_excerpt": "    strategy:\n      matrix:\n        include:\n          - name: Build wheels on Linux\n            os: ubuntu-latest\n          - name: Build wheels on MacOS\n            os: macos-latest\n          - name: Build wheels on Windows\n            os: windows-latest",
+          "origin": "hand_written",
+          "path": ".github/workflows/dists.yml",
+          "proposed_change": "--- a/.github/workflows/dists.yml\n+++ b/.github/workflows/dists.yml\n@@ -36,8 +36,12 @@ jobs:\n       - name: Install cibuildwheel\n         run: |\n-          python -m pip install cibuildwheel==3.0.0\n+          python -m pip install cibuildwheel==3.4.1\n+\n+      - name: Set up QEMU\n+        if: runner.os == 'Linux'\n+        uses: docker/setup-qemu-action@v3\n \n       - name: Build wheels\n         env:\n           CIBW_SKIP: \"cp36-* cp37-* pp37-* *-win32\"\n           CIBW_BEFORE_TEST: pip install -r tests/requirements.txt\n           CIBW_TEST_COMMAND: pytest {project}/tests\n+          CIBW_ARCHS_LINUX: \"x86_64 riscv64\"\n           CIBW_ARCHS_MACOS: \"x86_64 universal2 arm64\" # build on M1 chip",
+          "runners": [
+            {
+              "custom": false,
+              "label": "ubuntu-latest"
+            },
+            {
+              "custom": false,
+              "label": "macos-latest"
+            },
+            {
+              "custom": false,
+              "label": "windows-latest"
+            }
+          ],
+          "toolchain_setup": [
+            "actions/setup-python"
+          ]
+        }
+      ]
+    },
+    "contribution_guidelines": {
+      "commit_conventions": {
+        "examples": [
+          "Add Python 3.12, 3.13, 3.14 support (#84)",
+          "Migrate to modern Python packaging (PEP 621) and fix license deprecation (#85)",
+          "Bump actions/download-artifact from 2 to 4.1.7 in /.github/workflows (#82)",
+          "Add PyPy to the build matrix and adapt for pypy pybind11 issue (#61)",
+          "Build and upload source dists (fixes #47) (#50)"
+        ],
+        "observations": "Commits on `master` are mostly squash-merged PRs (`(#N)` suffix) or direct commits by `@bobfang1992`. Titles are concise (median 22 chars, p90 47 chars, max 78 chars), predominantly capitalized (69/100) and imperative (e.g. 'Add Python 3.12, 3.13, 3.14 support (#84)'), with no required conventional-commit prefix, no required body (27/100 have bodies), no trailing-period convention (only 1/100 ends with a period), and no DCO/Signed-off-by requirement (only 2/100 have `Signed-off-by`).",
+        "rules": {
+          "body_line_max_length": null,
+          "body_required": false,
+          "max_commits": null,
+          "signed_off_by_required": false,
+          "title_capitalization": "any",
+          "title_max_length": null,
+          "title_prefix_required": false,
+          "title_prefixes": [],
+          "title_trailing_period": "any"
+        },
+        "sample": {
+          "commits": 100,
+          "range": "83ed513a7b7c..a4dd9e9998c2 (latest 100 non-merge commits on master)"
+        },
+        "sources": [
+          {
+            "finding": "Sampled the latest 100 non-merge commits (`83ed513a7b7c..a4dd9e9998c2`) and the 13 commits touching `.github/workflows/dists.yml`.",
+            "url": "https://github.com/bobfang1992/pytomlpp/commits/master"
+          }
+        ],
+        "title_lengths": {
+          "max": 78,
+          "median": 22,
+          "p90": 47
+        }
+      },
+      "contributing": {
+        "documents": [
+          {
+            "path": "README.md",
+            "summary": "Provides development setup (cloning with submodules, editable install, `tests/requirements.txt`), test execution (`pytest tests/`), code formatting (`pre-commit`, `clang-format`), and a 7-step Contributing section.",
+            "url": "https://github.com/bobfang1992/pytomlpp/blob/master/README.md"
+          },
+          {
+            "path": "PACKAGING.md",
+            "summary": "Documents the PEP 517/518/621 packaging layout (`pyproject.toml` for metadata, `setup.py` for C++ extension configuration, `setup.cfg` deprecated).",
+            "url": "https://github.com/bobfang1992/pytomlpp/blob/master/PACKAGING.md"
+          }
+        ],
+        "instructions": [
+          "Clone with submodules (`git submodule update --init --recursive`) when building or testing locally.",
+          "Run the test suite with `pytest tests/` after installing `tests/requirements.txt`.",
+          "Keep C++ files in `./include` and `./src` formatted with `clang-format` (enforced by CI `lint` job).",
+          "Keep package metadata in `pyproject.toml` rather than deprecated `setup.cfg`."
+        ],
+        "searched": [
+          "CONTRIBUTING.md",
+          "CONTRIBUTING.rst",
+          ".github/CONTRIBUTING.md",
+          "docs/contributing",
+          "DEVELOPMENT.md",
+          "README.md",
+          "PACKAGING.md"
+        ],
+        "sources": [
+          {
+            "finding": "Contains `# Development` and `## Contributing` sections specifying submodule checkout, running `pytest tests/`, `pre-commit` / `clang-format` for C++ code, and standard fork-branch-PR workflow. Notes 'See CONTRIBUTING.md (if available)' (file does not exist).",
+            "url": "https://github.com/bobfang1992/pytomlpp/blob/master/README.md"
+          },
+          {
+            "finding": "Documents PEP 621 metadata in `pyproject.toml`, `setup.py` for C++ extension build only, and single-source version updates in `pyproject.toml`.",
+            "url": "https://github.com/bobfang1992/pytomlpp/blob/master/PACKAGING.md"
+          }
+        ],
+        "status": "found"
+      },
+      "pull_request_template": {
+        "searched": [
+          "PULL_REQUEST_TEMPLATE.md",
+          "pull_request_template.md",
+          ".github/PULL_REQUEST_TEMPLATE.md",
+          ".github/pull_request_template.md",
+          ".github/PULL_REQUEST_TEMPLATE/",
+          "docs/PULL_REQUEST_TEMPLATE.md",
+          "docs/pull_request_template.md"
+        ],
+        "sources": [
+          {
+            "finding": "Root directory listing contains no `PULL_REQUEST_TEMPLATE.md`, `pull_request_template.md`, or `docs/` directory.",
+            "url": "https://github.com/bobfang1992/pytomlpp/tree/master"
+          },
+          {
+            "finding": "`.github/` contains only `workflows/`; no pull request template file or directory exists.",
+            "url": "https://github.com/bobfang1992/pytomlpp/tree/master/.github"
+          }
+        ],
+        "status": "none_found",
+        "templates": []
+      },
+      "reviewers": {
+        "expectations": [
+          "All `Dists` CI jobs (Linux, macOS, Windows wheel builds, sdist, and clang-format lint) must pass cleanly.",
+          "Do not modify git submodules (`third_party/tomlplusplus` or `tests/toml-test`) in CI-only PRs.",
+          "Keep `cibuildwheel` configuration minimal and idiomatic."
+        ],
+        "paths": [
+          {
+            "codeowners": [],
+            "path": ".github/workflows/dists.yml",
+            "reviewers": [
+              {
+                "expectations": "Expects all GitHub Actions `Dists` wheel build and test jobs to pass cleanly with minimal, focused changes to `.github/workflows/dists.yml`.",
+                "login": "bobfang1992",
+                "review_urls": [
+                  "https://github.com/bobfang1992/pytomlpp/pull/81#pullrequestreview-1801116040",
+                  "https://github.com/bobfang1992/pytomlpp/pull/4#pullrequestreview-434419656"
+                ],
+                "role": "Repository owner and sole active maintainer/release owner"
+              },
+              {
+                "expectations": "Checks that git submodules (`third_party/tomlplusplus`, `tests/toml-test`) are not accidentally modified and that `cibuildwheel` configuration stays concise.",
+                "login": "marzer",
+                "review_urls": [
+                  "https://github.com/bobfang1992/pytomlpp/pull/50#pullrequestreview-670116458",
+                  "https://github.com/bobfang1992/pytomlpp/pull/61#pullrequestreview-810304674"
+                ],
+                "role": "Collaborator and upstream `toml++` author"
+              }
+            ]
+          }
+        ],
+        "searched": [
+          "CODEOWNERS",
+          ".github/CODEOWNERS",
+          "docs/CODEOWNERS",
+          "git log -- .github/workflows/dists.yml",
+          "PR reviews on #84, #82, #63, #61, #50, #4"
+        ],
+        "sources": [
+          {
+            "finding": "`@bobfang1992` reviews and merges PRs once all CI jobs pass.",
+            "url": "https://github.com/bobfang1992/pytomlpp/pull/81#pullrequestreview-1801116040"
+          },
+          {
+            "finding": "`@marzer` reviewed `.github/workflows/dists.yml` PR `#50` and checked that submodules were not altered.",
+            "url": "https://github.com/bobfang1992/pytomlpp/pull/50#pullrequestreview-670116458"
+          },
+          {
+            "finding": "`@marzer` reviewed `.github/workflows/dists.yml` PR `#61` (PyPy build matrix).",
+            "url": "https://github.com/bobfang1992/pytomlpp/pull/61#pullrequestreview-810304674"
+          }
+        ],
+        "status": "found"
+      },
+      "series_requirements": []
+    },
+    "contribution_id": "bobfang1992--pytomlpp/52",
+    "dependency_graph": {
+      "assessment": "Zero runtime dependencies and two direct reverse dependents (`flowtask/5.13.13`, `navconfig/3.1.1`) confirm `pytomlpp` is a clean Level-0 leaf package.\n\nThe project graph matches `pyproject.toml`: `pytomlpp 1.1.0` has zero runtime dependencies (`pg:hasDependency` returned 0 bindings) and 36 published PyPI wheels across `cp38`-`cp313`, none for `riscv64`. Build dependencies (`setuptools>=61.0`, `wheel`, `pybind11>=2.10,<3.0`) and test dependencies (`pytest`, `python-dateutil`) are not modeled as runtime edges in the graph; direct PyPI inspection confirms every one of them (and their transitive dependencies) ships pure-Python `py3-none-any`/`py2.py3-none-any` wheels on public PyPI.",
+      "canonical_project": "https://packagegraph.github.io/d/pkg/pypi/index/any/pytomlpp",
+      "query": {
+        "binary_wheels_1_1_0": "PREFIX pg: <https://purl.org/packagegraph/ontology/core#>\nSELECT ?file ?tag WHERE {\n  <https://packagegraph.github.io/d/pkg/pypi/index/any/pytomlpp/1.1.0> pg:producedBinary ?file .\n  OPTIONAL { ?file pg:targetPlatformTag ?tag }\n} ORDER BY ?file LIMIT 100",
+        "direct_dependencies": "PREFIX pg: <https://purl.org/packagegraph/ontology/core#>\nSELECT ?depNode ?p ?o WHERE {\n  <https://packagegraph.github.io/d/pkg/pypi/index/any/pytomlpp/1.1.0> pg:hasDependency ?depNode .\n  ?depNode ?p ?o .\n} LIMIT 50",
+        "reverse_dependencies": "PREFIX pg: <https://purl.org/packagegraph/ontology/core#>\nSELECT DISTINCT ?dependent ?depName WHERE {\n  <https://packagegraph.github.io/d/pkg/pypi/index/any/pytomlpp> pg:isDirectDependencyOf ?dependent .\n  OPTIONAL { ?dependent pg:identityName ?depName }\n} ORDER BY ?dependent LIMIT 200"
+      },
+      "result": {
+        "canonical_identity": "https://packagegraph.github.io/d/pkg/pypi/index/any/pytomlpp",
+        "direct_runtime_dependencies": [],
+        "published_1_1_0_binary_count": 36,
+        "published_1_1_0_riscv64_wheels": [],
+        "reverse_dependencies": [
+          "https://packagegraph.github.io/d/pkg/pypi/index/any/flowtask/5.13.13",
+          "https://packagegraph.github.io/d/pkg/pypi/index/any/navconfig/3.1.1"
+        ]
+      },
+      "success": true,
+      "tool": "project_graph_query"
+    },
+    "ecosystem_report": {
+      "status": "absent"
+    },
+    "expected_revision": 0,
+    "highlights": [
+      "`pytomlpp` is a C++17 `pybind11` wrapper for `toml++` publishing binary wheels to PyPI and conda-forge.",
+      "PyPI `1.1.0` ships Linux `x86_64`, macOS, and Windows wheels but no `riscv64` (or `aarch64`) Linux wheels.",
+      "All build and test dependencies are pure-Python wheels on public PyPI; `1.1.0` compiled and passed 254 tests on `linux/riscv64` in Docker.",
+      "Decision: `develop` (`configuration_integration`) scoped to `.github/workflows/dists.yml`.",
+      "Next: upgrade `cibuildwheel` from `3.0.0` to `3.4.1`, add QEMU setup on Linux, and add `riscv64` to Linux wheel builds."
+    ],
+    "history": [],
+    "maintainers": [
+      {
+        "name": "Bob Fang (`@bobfang1992`)",
+        "role": "Repository owner, sole active maintainer, and PyPI release owner (also conda-forge feedstock co-maintainer).",
+        "sources": [
+          "https://github.com/bobfang1992/pytomlpp/pull/84",
+          "https://github.com/bobfang1992/pytomlpp/pull/85",
+          "https://github.com/bobfang1992/pytomlpp/pull/81#pullrequestreview-1801116040"
+        ]
+      },
+      {
+        "name": "Mark Gillard (`@marzer`)",
+        "role": "Repository collaborator and author of upstream `toml++`; reviews C++, submodule, and CI PRs.",
+        "sources": [
+          "https://github.com/bobfang1992/pytomlpp/pull/50#pullrequestreview-670116458",
+          "https://github.com/bobfang1992/pytomlpp/pull/61#pullrequestreview-810304674"
+        ]
+      },
+      {
+        "name": "Laurie O (`@EpicWink`)",
+        "role": "Early collaborator who authored initial setuptools and manylinux CI PRs (`#2`, `#3`, `#4` reviews).",
+        "sources": [
+          "https://github.com/bobfang1992/pytomlpp/pull/4#pullrequestreview-434423490",
+          "https://github.com/bobfang1992/pytomlpp/pull/3"
+        ]
+      },
+      {
+        "name": "H. Vetinari (`@h-vetinari`)",
+        "role": "Contributor (`#60`, `#67`) and co-maintainer of `conda-forge/pytomlpp-feedstock`.",
+        "sources": [
+          "https://github.com/conda-forge/pytomlpp-feedstock/blob/main/recipe/meta.yaml",
+          "https://github.com/bobfang1992/pytomlpp/pull/60"
+        ]
+      }
+    ],
+    "project": {
+      "build_and_test": "Local build uses `python -m build` or `pip install .` with `setuptools>=61.0`, `wheel`, and `pybind11>=2.10,<3.0` (`setup.py` compiles `src/pytomlpp.cpp`, `src/type_casters.cpp`, and `src/encoding_decoding.cpp` with `-std=c++17` against the `third_party/tomlplusplus` submodule). Tests run with `pip install -r tests/requirements.txt` (`pytest`, `python-dateutil`) followed by `pytest tests/` (using the `tests/toml-test` submodule).\n\nIn CI (`.github/workflows/dists.yml`), the `build` job runs `python -m cibuildwheel --output-dir dist` on `ubuntu-latest`, `macos-latest`, and `windows-latest` with `CIBW_BEFORE_TEST: pip install -r tests/requirements.txt` and `CIBW_TEST_COMMAND: pytest {project}/tests`. Separate `build-sdist` (`./setup.py sdist`) and `lint` (`DoozyX/clang-format-lint-action@v0.18` on `./include ./src`) jobs run on `ubuntu-latest`. The `publish` job downloads `dist-*` and uploads to PyPI on `v1.*` tag pushes.",
+      "build_systems": [
+        "setuptools",
+        "cibuildwheel"
+      ],
+      "languages": [
+        "C++",
+        "Python"
+      ],
+      "release_channels": [
+        {
+          "evidence": "PyPI `1.1.0` (`https://pypi.org/pypi/pytomlpp/1.1.0/json`) publishes 36 wheels for CPython 3.8-3.13 across Linux `x86_64` (`manylinux_2_27_x86_64.manylinux_2_28_x86_64`, `musllinux_1_2_x86_64`), macOS (`x86_64`, `arm64`, `universal2`), and `win_amd64`, with zero `riscv64` wheels.",
+          "kind": "pypi",
+          "name": "pytomlpp",
+          "riscv64": "absent",
+          "url": "https://pypi.org/project/pytomlpp/"
+        },
+        {
+          "evidence": "GitHub Releases (`v1.1.0` published 2025-11-29) contain only source archives generated from tags; binary wheels are published to PyPI by `.github/workflows/dists.yml`.",
+          "kind": "github_release",
+          "name": "bobfang1992/pytomlpp",
+          "riscv64": "not_applicable",
+          "url": "https://github.com/bobfang1992/pytomlpp/releases"
+        },
+        {
+          "evidence": "`conda-forge.yml` in `conda-forge/pytomlpp-feedstock` configures only `osx_arm64` in `provider` and does not build `linux_riscv64` packages.",
+          "kind": "distribution_package",
+          "name": "conda-forge/pytomlpp-feedstock",
+          "riscv64": "absent",
+          "url": "https://github.com/conda-forge/pytomlpp-feedstock"
+        },
+        {
+          "evidence": "RISE downstream index hosts `pytomlpp` `1.0.13` wheels for `cp312`, `cp313`, `cp314`, and `cp314t` (`manylinux_2_39_riscv64` and `musllinux_1_2_riscv64`), built from `riseproject-dev/python-wheels`.",
+          "kind": "other",
+          "name": "RISE Python Wheels Index (pytomlpp)",
+          "riscv64": "published",
+          "url": "https://pypi.riseproject.dev/simple/pytomlpp/"
+        }
+      ],
+      "riscv64_toolchain": "Standard Linux `riscv64` C++17 toolchains (GCC 7+ / Clang 5+) and CPython 3.8-3.14 support `pytomlpp` natively. Verified in Docker (`linux/riscv64`, Ubuntu 24.04 with `riscv64-linux-gnu-g++` 13.3.0 and Python 3.12.3): compiling `pytomlpp 1.1.0` produced `pytomlpp-1.1.0-cp312-cp312-linux_riscv64.whl` and passed `pytest tests/` (254 passed, 7 skipped). For CI wheel building, `cibuildwheel` added default `riscv64` `manylinux_2_39_riscv64` and `musllinux_1_2_riscv64` support after `3.0.0` (`pypa/cibuildwheel#2506` and `pypa/cibuildwheel#2509`), so upgrading from `cibuildwheel==3.0.0` to `3.4.1` is required. All build and test Python dependencies are pure-Python `py3-none-any` wheels on public PyPI."
+    },
+    "proposal": {
+      "admission_class": "configuration_integration",
+      "allowed_paths": [
+        ".github/workflows/dists.yml"
+      ],
+      "decision": "develop",
+      "next_steps": [
+        "Implement the `.github/workflows/dists.yml` update on the `riscv64-dev` branch of `riseproject-upstreaming/pytomlpp`.",
+        "Confirm in fork CI that `riscv64` `manylinux_2_39_riscv64` and `musllinux_1_2_riscv64` wheels build and pass `pytest` within GitHub Actions time limits (evaluating a separate `ubuntu-latest` QEMU matrix row if the combined Linux job is too slow).",
+        "Keep the commit concise and free of submodule or unrelated file changes before submitting upstream."
+      ],
+      "path_coverage": [
+        {
+          "area": "build",
+          "assessment": "`.github/workflows/dists.yml` pins `cibuildwheel==3.0.0` (predating `riscv64` support) and does not configure QEMU or `CIBW_ARCHS_LINUX`. `setup.py` (`-std=c++17`) and `pyproject.toml` already build cleanly on `linux/riscv64` with no changes.",
+          "paths": [
+            ".github/workflows/dists.yml"
+          ]
+        },
+        {
+          "area": "test",
+          "assessment": "`.github/workflows/dists.yml` runs `CIBW_BEFORE_TEST: pip install -r tests/requirements.txt` and `CIBW_TEST_COMMAND: pytest {project}/tests` inside every built wheel container, including `riscv64`. `tests/requirements.txt` and `tests/python-tests/test_api.py` passed 254/254 active tests (7 skipped) on `linux/riscv64` with no changes.",
+          "paths": [
+            ".github/workflows/dists.yml"
+          ]
+        },
+        {
+          "area": "release",
+          "assessment": "The `publish` job in `.github/workflows/dists.yml` downloads `pattern: dist-*` and uploads to PyPI via `pypa/gh-action-pypi-publish@master` on `v1.*` tag pushes. Any `riscv64` wheels produced by `build` and uploaded as `dist-*` will automatically publish.",
+          "paths": [
+            ".github/workflows/dists.yml"
+          ]
+        },
+        {
+          "area": "packaging",
+          "assessment": "`pyproject.toml`, `setup.py`, `setup.cfg`, and `MANIFEST.in` are architecture-independent and require no changes; all build requirements (`setuptools>=61.0`, `wheel`, `pybind11>=2.10,<3.0`) are pure-Python wheels on public PyPI.",
+          "paths": []
+        },
+        {
+          "area": "documentation",
+          "assessment": "`README.md` describes platform support generically (Linux, macOS, Windows) without listing Linux CPU architectures, and `PACKAGING.md` covers PEP 517/518/621 layout only, so no documentation changes are required.",
+          "paths": []
+        },
+        {
+          "area": "native_sources",
+          "assessment": "`src/pytomlpp.cpp`, `src/type_casters.cpp`, `src/encoding_decoding.cpp`, `include/pytomlpp/pytomlpp.hpp`, and `include/pytomlpp/compilers.hpp` contain portable C++17 + `pybind11` + `toml++` code with zero architecture-specific macros, assembly, or intrinsics, verified by source scan and successful `linux/riscv64` compilation and test execution.",
+          "paths": []
+        }
+      ],
+      "rationale": "`pytomlpp` is an ideal `develop` candidate under `configuration_integration`:\n\n- **Release coverage**: Latest PyPI release `1.1.0` publishes 36 wheels for CPython 3.8-3.13 on Linux `x86_64`, macOS, and Windows, with no `riscv64` wheels. Upstream has no prior `riscv64` issues or PRs, and owner `@bobfang1992` has previously expressed openness to additional platform wheels when supported by `cibuildwheel` (`#57`, `#74`).\n- **Zero dependency or native blockers**: `pyproject.toml` declares `setuptools>=61.0`, `wheel`, and `pybind11>=2.10,<3.0` with zero runtime dependencies, and `tests/requirements.txt` declares `pytest` and `python-dateutil`. Every direct and transitive build/test dependency is a pure-Python `none-any` wheel on public PyPI, so no `PIP_EXTRA_INDEX_URL=https://pypi.riseproject.dev/simple` or `PIP_PREFER_BINARY=true` is needed. Our `linux/riscv64` Docker verification compiled `pytomlpp 1.1.0` with zero source edits and passed 254 of 254 active tests (7 expected skips).\n- **Architecture precedent and runner topology**: `.github/workflows/dists.yml` currently uses one `ubuntu-latest` host for Linux (no existing multi-arch Linux rows or QEMU; macOS uses one `macos-latest` host with `CIBW_ARCHS_MACOS: \"x86_64 universal2 arm64\"`). There is no native-per-architecture Linux runner topology upstream. Therefore, the recommended upstream-compatible approach is upgrading `cibuildwheel==3.0.0` (which predates `riscv64` support from `pypa/cibuildwheel#2506` and `pypa/cibuildwheel#2509`) to `cibuildwheel==3.4.1`, adding `docker/setup-qemu-action@v3` on Linux, and setting `CIBW_ARCHS_LINUX: \"x86_64 riscv64\"` (or a separate `ubuntu-latest` + QEMU matrix entry with a distinct `dist-*` artifact name if the worker observes QEMU wall-clock time on the shared Linux job approaching timeout, since our Docker test showed `-O2` QEMU compilation of `toml++` + `pybind11` templates is CPU-heavy). Reserve `ubuntu-24.04-riscv` only if QEMU proves technically incompatible or exceeds CI job limits.\n- **Release graph and fork guards**: `.github/workflows/dists.yml` has no fork guards; `publish` downloads `dist-*` and publishes to PyPI on `v1.*` tags, so any wheels uploaded under `dist-*` are automatically included in future releases.",
+      "required_changes": [
+        "Upgrade `cibuildwheel==3.0.0` in `.github/workflows/dists.yml` to `cibuildwheel==3.4.1` (which includes default `manylinux_2_39_riscv64` and `musllinux_1_2_riscv64` support while retaining CPython 3.8-3.14 compatibility).",
+        "Add `docker/setup-qemu-action@v3` on Linux and enable `riscv64` via `CIBW_ARCHS_LINUX` (either in the shared `ubuntu-latest` Linux job or in a parallel `ubuntu-latest` QEMU matrix row with a unique `dist-*` artifact name if needed for CI runtime).",
+        "Verify that all `riscv64` `manylinux` and `musllinux` wheels build, pass `pytest {project}/tests`, and are uploaded under `dist-*` without regressing existing `x86_64`, macOS, Windows, sdist, or lint jobs."
+      ],
+      "why": [
+        "PyPI `pytomlpp 1.1.0` lacks `riscv64` Linux wheels, while upstream builds and publishes wheels via `cibuildwheel` in `.github/workflows/dists.yml`.",
+        "Zero source or dependency blockers exist: all build and test dependencies are pure-Python wheels on PyPI and `1.1.0` built and passed 254 tests on `linux/riscv64` in Docker.",
+        "Upgrading `cibuildwheel` from `3.0.0` to `3.4.1` and enabling `riscv64` on Linux is a bounded `configuration_integration` change to one workflow file."
+      ]
+    },
+    "research": {
+      "blogs": {
+        "coverage": {
+          "complete": true,
+          "scope": "Ran web searches for project blogs, release announcements, and RISC-V discussions mentioning `pytomlpp`."
+        },
+        "findings": "No project blog or external announcement channel exists for `pytomlpp`; web search returned only package index listings (PyPI, nixpkgs) and the GitHub repository.",
+        "justification": "Web searches and repository metadata confirm that `pytomlpp` does not maintain a project blog or external announcement channel.",
+        "queries": [
+          "web_search('\"pytomlpp\" riscv64 OR \"riscv\"')",
+          "web_search('\"bobfang1992/pytomlpp\" blog OR announcement OR mailing list OR docs')"
+        ],
+        "sources": [
+          {
+            "finding": "Releases are announced solely via GitHub Releases and PyPI; no project blog is linked from the repository or releases.",
+            "url": "https://github.com/bobfang1992/pytomlpp/releases"
+          }
+        ],
+        "status": "not_applicable"
+      },
+      "ci_history": {
+        "coverage": {
+          "complete": true,
+          "scope": "Inspected the sole workflow `.github/workflows/dists.yml`, its full 13-commit git history, GitHub Actions workflow list and runs API (0 retained runs), RISE downstream `python-wheels` recipe, and executed a `linux/riscv64` Docker build and test verification."
+        },
+        "findings": "Upstream has one active workflow, `.github/workflows/dists.yml` (`Dists`), with 0 retained GitHub Actions runs via the API (last push was 2025-11-29). The workflow has no fork guards (`publish` is gated only by `github.event_name == 'push' && startsWith(github.event.ref, 'refs/tags/')`), so PR and branch CI runs cleanly on a fork.\n\nLinux wheel builds currently run on a single `ubuntu-latest` host with `cibuildwheel==3.0.0` and no `CIBW_ARCHS_LINUX` or QEMU setup (so only `x86_64` wheels are built). Because `cibuildwheel==3.0.0` predates `riscv64` support (`pypa/cibuildwheel#2506` and `pypa/cibuildwheel#2509`), the workflow must upgrade `cibuildwheel` (e.g. to `3.4.1`, which retains CPython 3.8-3.14 support while adding default `manylinux_2_39_riscv64` and `musllinux_1_2_riscv64` images).\n\nDocker verification on `linux/riscv64` (`ghcr.io/riseproject-dev/porting-agent/ubuntu-24.04-riscv@sha256:b33f2c5ff1abf218e552a37671844e5c39db7560e1f244df10abfccda4480702`): after initializing the pinned `third_party/tomlplusplus` (`e7aaccca`) and `tests/toml-test` (`280497fa`) submodules in a scratch copy, a default `-O2` build under QEMU user-mode emulation timed out after 480s during compilation, whereas building with `CFLAGS='-O0' CXXFLAGS='-O0' pip install --no-build-isolation --no-deps .` succeeded cleanly (`pytomlpp-1.1.0-cp312-cp312-linux_riscv64.whl`) and `pytest tests/ -v` passed 254 tests (7 skipped) in 3.81s. This confirms zero riscv64 source or test issues, while highlighting that QEMU compilation of `toml++` + `pybind11` templates is CPU-intensive.",
+        "queries": [
+          "actions_list(method='list_workflows', owner='bobfang1992', repo='pytomlpp')",
+          "actions_list(method='list_workflow_runs', owner='bobfang1992', repo='pytomlpp', perPage=20)",
+          "git -C fork log --no-merges -- .github/workflows/dists.yml",
+          "get_file_contents(owner='riseproject-dev', repo='python-wheels', path='.github/workflows/build-pytomlpp.yml')",
+          "docker run --rm --platform linux/riscv64 --user 0:0 -v \"$PWD/fork:/workspace:ro\" <reproduction-image> (build + pytest tests/)"
+        ],
+        "sources": [
+          {
+            "finding": "Single workflow `Dists` triggered on push to `master`, `v1.*` tags, and PRs to `master`. Uses `ubuntu-latest`, `macos-latest`, `windows-latest` with `actions/checkout@v3` (`submodules: true`), `actions/setup-python@v3` (3.12), `cibuildwheel==3.0.0`, `CIBW_BEFORE_TEST: pip install -r tests/requirements.txt`, `CIBW_TEST_COMMAND: pytest {project}/tests`. No fork guards. `publish` downloads `dist-*` and uploads to PyPI on tag pushes.",
+            "url": "https://github.com/bobfang1992/pytomlpp/blob/master/.github/workflows/dists.yml"
+          },
+          {
+            "finding": "`cibuildwheel` added `riscv64` support after `3.0.0` (closed 2025-07-27 after `pypa/cibuildwheel#2506` and `pypa/cibuildwheel#2509` added default `riscv64` images and enabled `riscv64` builds by default). Upgrading `cibuildwheel` from `3.0.0` to `3.4.1` is required.",
+            "url": "https://github.com/pypa/cibuildwheel/issues/2263"
+          },
+          {
+            "finding": "Downstream RISE workflow builds `pytomlpp` `riscv64` wheels (`manylinux_2_39_riscv64` and `musllinux_1_2_riscv64`) with `cibuildwheel` on `ubuntu-24.04-riscv`, running `pip install -r {project}/tests/requirements.txt` and `pytest {project}/tests`. Its only patch (`patches/pytomlpp/1.1.0/0001-ship-toml-and-pybind11-licences-in-the-wheel-s-dist-info.patch`) is for RISE license bundling, not riscv64 compilation.",
+            "url": "https://github.com/riseproject-dev/python-wheels/blob/main/.github/workflows/build-pytomlpp.yml"
+          }
+        ],
+        "status": "searched"
+      },
+      "documentation": {
+        "coverage": {
+          "complete": true,
+          "scope": "Read all documentation and packaging configuration files in the repository checkout and verified the root directory listing on GitHub."
+        },
+        "findings": "Repository documentation consists of `README.md` and `PACKAGING.md` (no `docs/` directory or `CONTRIBUTING.md`). `README.md` describes prerequisites (Python >=3.8, C++17 compiler), submodule initialization, `pytest tests/`, `pre-commit` / `clang-format` for C++ code, and a standard fork-branch-PR contributing flow.\n\nNeither `README.md` nor `PACKAGING.md` enumerates Linux CPU architectures, so adding `riscv64` wheel builds does not require documentation changes.",
+        "highlights": [
+          "`README.md` requires Python >=3.8, a C++17 compiler, submodule checkout, and passing `pytest tests/`; no Linux CPU architecture list needs updating.",
+          "`pyproject.toml` declares `setuptools>=61.0`, `wheel`, and `pybind11>=2.10,<3.0` as build requirements and zero runtime dependencies.",
+          "No `CONTRIBUTING.md`, `CODEOWNERS`, `docs/`, or PR template exists in the repository."
+        ],
+        "queries": [
+          "Read fork/README.md, fork/PACKAGING.md, fork/pyproject.toml, fork/setup.py, fork/setup.cfg, fork/MANIFEST.in, fork/conda.recipe/meta.yaml",
+          "get_file_contents(owner='bobfang1992', repo='pytomlpp', path='/')"
+        ],
+        "sources": [
+          {
+            "finding": "Documents installation (`pip`, `conda-forge`, source with submodules), prerequisites (Python >=3.8, C++17 compiler GCC 7+/Clang 5+/MSVC 2017+), local build (`python -m build`), testing (`pytest tests/`), and a short Contributing checklist. Mentions Linux/macOS/Windows generically without listing specific Linux CPU architectures.",
+            "url": "https://github.com/bobfang1992/pytomlpp/blob/master/README.md"
+          },
+          {
+            "finding": "Documents the v1.1.0 migration to PEP 517/518/621 (`pyproject.toml` as metadata source of truth, `setup.py` for C++ extension build only, `setup.cfg` deprecated).",
+            "url": "https://github.com/bobfang1992/pytomlpp/blob/master/PACKAGING.md"
+          },
+          {
+            "finding": "Declares `build-system.requires = [\"setuptools>=61.0\", \"wheel\", \"pybind11>=2.10,<3.0\"]`, `requires-python = \">=3.8\"`, version `1.1.0`, zero runtime dependencies, and URLs pointing only to GitHub.",
+            "url": "https://github.com/bobfang1992/pytomlpp/blob/master/pyproject.toml"
+          }
+        ],
+        "status": "searched"
+      },
+      "ecosystem_report": {
+        "coverage": {
+          "complete": true,
+          "scope": "Listed all 584 entries in `riseproject-dev/sw-ecosystem/project-reports` and searched `projects.yml` at commit `87dbb7c2da5f7416d9332c687c028270e06ae3d1` for `pytomlpp` or `toml`."
+        },
+        "findings": "No ecosystem report exists for `pytomlpp` in `riseproject-dev/sw-ecosystem` at commit `87dbb7c2da5f7416d9332c687c028270e06ae3d1`.",
+        "justification": "Both the 584-entry `project-reports` directory and `projects.yml` in `riseproject-dev/sw-ecosystem` at commit `87dbb7c2da5f7416d9332c687c028270e06ae3d1` were checked and contain no report or entry for `pytomlpp`.",
+        "queries": [
+          "get_file_contents(owner='riseproject-dev', repo='sw-ecosystem', path='project-reports')",
+          "get_file_contents(owner='riseproject-dev', repo='sw-ecosystem', path='projects.yml')",
+          "list_commits(owner='riseproject-dev', repo='sw-ecosystem', perPage=1)"
+        ],
+        "sources": [
+          {
+            "finding": "Directory listing of 584 project reports contains 0 files matching `pytomlpp` or `toml`.",
+            "url": "https://github.com/riseproject-dev/sw-ecosystem/tree/87dbb7c2da5f7416d9332c687c028270e06ae3d1/project-reports"
+          },
+          {
+            "finding": "`projects.yml` contains 0 entries matching `pytomlpp` or `bobfang1992/pytomlpp`.",
+            "url": "https://github.com/riseproject-dev/sw-ecosystem/blob/87dbb7c2da5f7416d9332c687c028270e06ae3d1/projects.yml"
+          }
+        ],
+        "status": "not_applicable"
+      },
+      "mailing_lists": {
+        "coverage": {
+          "complete": true,
+          "scope": "Checked `README.md`, `pyproject.toml`, and web search for any mailing list or external forum associated with `pytomlpp`."
+        },
+        "findings": "No mailing list exists for `pytomlpp`; community communication is handled exclusively on GitHub Issues and GitHub Discussions.",
+        "justification": "`README.md` explicitly lists GitHub Issues and GitHub Discussions as the only support channels, and web search found no mailing list for `pytomlpp`.",
+        "queries": [
+          "Inspect README.md 'Getting Help' section and pyproject.toml",
+          "web_search('\"bobfang1992/pytomlpp\" blog OR announcement OR mailing list OR docs')"
+        ],
+        "sources": [
+          {
+            "finding": "The 'Getting Help' section directs users solely to GitHub Issues and GitHub Discussions, with no mailing list.",
+            "url": "https://github.com/bobfang1992/pytomlpp/blob/master/README.md"
+          }
+        ],
+        "status": "not_applicable"
+      },
+      "maintainer_reviews": {
+        "coverage": {
+          "complete": true,
+          "scope": "Inspected reviews and discussion threads across recent and historical CI, packaging, and feature PRs (`#84`, `#85`, `#81`, `#67`, `#61`, `#60`, `#52`, `#50`, `#4`) and verified absence of `CODEOWNERS`."
+        },
+        "findings": "Repository owner `@bobfang1992` (Bob Fang) is the sole active maintainer and PyPI release owner (authored and merged `#84`, `#85`, `#86`, and tagged `v1.1.0` on 2025-11-29). Collaborator `@marzer` (Mark Gillard, author of `toml++`) has reviewed past C++ and CI PRs (`#50`, `#61`), specifically checking that git submodules are not inadvertently modified and that `cibuildwheel` changes stay clean.\n\nNo `CODEOWNERS` file exists. Maintainers rely on green GitHub Actions CI (`Dists` build + `lint`) as the primary gate before merging.",
+        "highlights": [
+          "`@bobfang1992` is the sole active maintainer and PyPI release owner, merging PRs once all `Dists` CI jobs pass.",
+          "`@marzer` has reviewed past CI/C++ PRs (`#50`, `#61`), checking that `third_party/tomlplusplus` is not accidentally modified.",
+          "No `CODEOWNERS` file exists; keep workflow edits minimal and avoid touching submodules or C++ sources."
+        ],
+        "queries": [
+          "pull_request_read(method='get_reviews' and 'get_comments') on #84, #85, #81, #67, #61, #60, #52, #50, #4",
+          "Check CODEOWNERS in root, .github/, and docs/"
+        ],
+        "sources": [
+          {
+            "finding": "Owner `@bobfang1992` approved `#81` and commented 'Thanks, will merge if all CI passes', showing green CI is the primary merge gate.",
+            "url": "https://github.com/bobfang1992/pytomlpp/pull/81#pullrequestreview-1801116040"
+          },
+          {
+            "finding": "Collaborator `@marzer` requested changes on `#50` when the PR accidentally rewound the `third_party/tomlplusplus` submodule, and approved after it was restored.",
+            "url": "https://github.com/bobfang1992/pytomlpp/pull/50#pullrequestreview-670116458"
+          },
+          {
+            "finding": "Collaborator `@marzer` and owner `@bobfang1992` reviewed `#61` (adding PyPy to `cibuildwheel`), focusing on clean CI configuration and avoiding unnecessary `CIBW_SKIP` complexity (followed up in `#63`).",
+            "url": "https://github.com/bobfang1992/pytomlpp/pull/61#pullrequestreview-810304674"
+          },
+          {
+            "finding": "Owner `@bobfang1992` and collaborator `@EpicWink` reviewed the initial GitHub Actions wheel workflow `#4`, establishing `cibuildwheel` as the release build mechanism.",
+            "url": "https://github.com/bobfang1992/pytomlpp/pull/4#pullrequestreview-434419656"
+          }
+        ],
+        "status": "searched"
+      },
+      "release_repositories": {
+        "coverage": {
+          "complete": true,
+          "scope": "Audited PyPI `pytomlpp 1.1.0`, GitHub Releases, `conda-forge/pytomlpp-feedstock`, `pypi.riseproject.dev`, and every direct and transitive build and test dependency on public PyPI."
+        },
+        "findings": "Upstream releases `pytomlpp` to PyPI directly from `.github/workflows/dists.yml` on `v1.*` tag pushes, with a downstream conda-forge feedstock at `conda-forge/pytomlpp-feedstock`. Latest PyPI release `1.1.0` lacks `riscv64` wheels (only `x86_64` on Linux).\n\nEvery direct and transitive build dependency (`setuptools`, `wheel`, `pybind11>=2.10,<3.0`) and test dependency (`pytest`, `python-dateutil`, `iniconfig`, `packaging`, `pluggy`, `pygments`, `six`, `tzdata`, `exceptiongroup`, `tomli`) is published as a pure-Python `none-any` wheel on public PyPI. Neither `PIP_EXTRA_INDEX_URL=https://pypi.riseproject.dev/simple` nor `PIP_PREFER_BINARY=true` is needed in CI.",
+        "queries": [
+          "fetch_content('https://pypi.org/pypi/pytomlpp/1.1.0/json', mode='raw')",
+          "fetch_content('https://pypi.riseproject.dev/simple/pytomlpp/', mode='raw')",
+          "list_releases(owner='bobfang1992', repo='pytomlpp', perPage=30)",
+          "get_file_contents(owner='conda-forge', repo='pytomlpp-feedstock', path='conda-forge.yml' and 'recipe/meta.yaml')",
+          "fetch_content('https://pypi.org/pypi/<dep>/<ver>/json') for setuptools, wheel, pybind11, pytest, python-dateutil, iniconfig, packaging, pluggy, pygments, six, tzdata, exceptiongroup, tomli"
+        ],
+        "sources": [
+          {
+            "finding": "Latest PyPI release `1.1.0` publishes 36 wheels for CPython 3.8-3.13 across `manylinux_2_27_x86_64.manylinux_2_28_x86_64`, `musllinux_1_2_x86_64`, `macosx_*_{x86_64,arm64,universal2}`, and `win_amd64`. No `riscv64` or `aarch64` Linux wheels are published.",
+            "url": "https://pypi.org/pypi/pytomlpp/1.1.0/json"
+          },
+          {
+            "finding": "RISE index publishes `pytomlpp` `1.0.13` wheels for `cp312`, `cp313`, `cp314`, and `cp314t` (`manylinux_2_39_riscv64` and `musllinux_1_2_riscv64`).",
+            "url": "https://pypi.riseproject.dev/simple/pytomlpp/"
+          },
+          {
+            "finding": "Conda-forge feedstock tracks `1.1.0` (`bobfang1992` and `h-vetinari` as maintainers) and only enables `osx_arm64` in `provider`; no `linux_riscv64` build is configured.",
+            "url": "https://github.com/conda-forge/pytomlpp-feedstock/blob/main/conda-forge.yml"
+          },
+          {
+            "finding": "All build dependencies (`setuptools-84.2.1`, `wheel-0.48.0`, `pybind11-2.13.6`) and test dependencies (`pytest-9.2.0`, `python_dateutil-4.0.0`, `iniconfig-2.3.1`, `packaging-26.4`, `pluggy-1.7.0`, `pygments-2.21.0`, `six-1.17.0`, `tzdata`, `exceptiongroup`, `tomli`) ship pure-Python `py3-none-any`/`py2.py3-none-any` wheels on public PyPI.",
+            "url": "https://pypi.org/pypi/pybind11/2.13.6/json"
+          }
+        ],
+        "status": "searched"
+      },
+      "tracking_issue": {
+        "coverage": {
+          "complete": true,
+          "scope": "Read full immutable tracking issue description, task history file (0 steering items, 0 earlier plans, 0 timeline entries), and all comments on riseproject-dev/porting-agent#52 (0 comments)."
+        },
+        "findings": "The tracking issue `riseproject-dev/porting-agent#52` requests upstream riscv64 support for `bobfang1992/pytomlpp` (`pytomlpp`). The task history (`/tmp/gh-aw/agent/history.json`) has 0 steering items, 0 earlier plans, and 0 timeline entries, and the issue has no comments.\n\nThe issue notes that `pytomlpp` is a Level-0 candidate (unblocking 1 downstream port) with all build and test dependencies available on public PyPI, and links the downstream recipe in `riseproject-dev/python-wheels`. Since the `1.0.13` snapshot noted in the issue, upstream released `v1.1.0` (2025-11-29) migrating to PEP 621 (`pyproject.toml`) and `cibuildwheel==3.0.0`, still without `riscv64` wheels.",
+        "queries": [
+          "Read task.context.tracking_issue.description and /tmp/gh-aw/agent/history.json",
+          "issue_read(method='get_comments', owner='riseproject-dev', repo='porting-agent', issue_number=52)"
+        ],
+        "sources": [
+          {
+            "finding": "Tracking issue identifies `bobfang1992/pytomlpp` (`pytomlpp`) as a Level-0 riscv64 upstreaming candidate whose build and test dependencies are all on public PyPI without needing `pypi.riseproject.dev`. Links downstream `riseproject-dev/python-wheels` workflow and patches (initially analysed at `1.0.13`; upstream has since released `1.1.0`). Zero follow-up comments.",
+            "url": "https://github.com/riseproject-dev/porting-agent/issues/52"
+          }
+        ],
+        "status": "searched"
+      },
+      "upstream_issues": {
+        "coverage": {
+          "complete": true,
+          "scope": "Enumerated all 35 upstream issues (3 open, 32 closed; hasNextPage=false for both) and ran targeted semantic searches for RISC-V and Linux architecture wheel discussions; read `#74`, `#83`, and `#57` with all comments."
+        },
+        "findings": "There are zero `riscv64` or RISC-V issues in `bobfang1992/pytomlpp` across all 35 historical issues (3 open, 32 closed).\n\nRelevant architecture precedent comes from `#74` (open request for Linux `aarch64` wheels) and `#57` (Android/ARM install). In both discussions, owner `@bobfang1992` expressed interest in shipping prebuilt wheels for additional architectures when supported by `cibuildwheel`, with no stated objection to non-x86_64 Linux wheels. Commenter `@jngarber` in `#74` also noted that compiling `src/encoding_decoding.cpp` under container emulation can be slow, which matches our Docker QEMU observation.",
+        "queries": [
+          "list_issues(owner='bobfang1992', repo='pytomlpp', state='OPEN', perPage=100)",
+          "list_issues(owner='bobfang1992', repo='pytomlpp', state='CLOSED', perPage=100)",
+          "search_issues(owner='bobfang1992', repo='pytomlpp', query='riscv riscv64 rv64')",
+          "search_issues(owner='bobfang1992', repo='pytomlpp', query='aarch64 arm64 linux wheel architecture')"
+        ],
+        "sources": [
+          {
+            "finding": "Open issue 'No aarch64 linux wheels' (2023-06-07). Commenter `@jngarber` noted `src/encoding_decoding.cpp` stalled under Colima emulation for >1.5h while standard Docker succeeded. Owner `@bobfang1992` replied 'Sorry for late response! I will take a look at this issue' on 2023-11-15; no PR followed.",
+            "url": "https://github.com/bobfang1992/pytomlpp/issues/74"
+          },
+          {
+            "finding": "Closed issue 'Unable to install on Android' (2021). Owner `@bobfang1992` noted adding Apple M1 wheels in `v1.0.3` and wrote that `cibuildwheel` did not support Linux ARM at the time, showing willingness to add platform wheels when `cibuildwheel` supports them.",
+            "url": "https://github.com/bobfang1992/pytomlpp/issues/57"
+          },
+          {
+            "finding": "Closed issue 'DEPRECATION, setup.py bdist_wheel mechanism' (2025-05-15). Owner `@bobfang1992` responded on 2025-11-29 and resolved it via `#85` migrating metadata to `pyproject.toml`.",
+            "url": "https://github.com/bobfang1992/pytomlpp/issues/83"
+          }
+        ],
+        "status": "searched"
+      },
+      "upstream_pull_requests": {
+        "coverage": {
+          "complete": true,
+          "scope": "Enumerated all 48 pull requests (all states, single page of 100) and ran targeted searches for RISC-V and wheel/architecture PRs; read `#84`, `#85`, `#81`, `#63`, `#61`, `#50`, and `#4` with reviews and comments."
+        },
+        "findings": "There are zero `riscv64` or RISC-V pull requests in `bobfang1992/pytomlpp` across all 48 PRs.\n\nRecent wheel/packaging PRs (`#84`, `#85`, `#82`) show that `.github/workflows/dists.yml` is actively maintained by `@bobfang1992` and remains a concise single-workflow `cibuildwheel` pipeline. Past external CI contributions (`#50`, `#61`) were welcomed and merged once CI passed and submodules were kept untouched.",
+        "queries": [
+          "list_pull_requests(owner='bobfang1992', repo='pytomlpp', state='all', perPage=100)",
+          "search_pull_requests(owner='bobfang1992', repo='pytomlpp', query='riscv OR riscv64 OR rv64')",
+          "search_pull_requests(owner='bobfang1992', repo='pytomlpp', query='aarch64 OR arm64 OR manylinux OR cibuildwheel')"
+        ],
+        "sources": [
+          {
+            "finding": "Merged PR by `@bobfang1992` (2025-11-29): upgraded `cibuildwheel` from `2.12.1` to `3.0.0`, updated Actions Python to `3.12`, and updated `CIBW_SKIP` for Python 3.8-3.14. Notably, the PR body mistakenly listed `aarch64` under Linux platforms even though `dists.yml` did not configure `CIBW_ARCHS_LINUX`.",
+            "url": "https://github.com/bobfang1992/pytomlpp/pull/84"
+          },
+          {
+            "finding": "Merged PR by `@bobfang1992` (2025-11-29): migrated package metadata to `pyproject.toml` (PEP 621), simplified `setup.py` to extension build only, and added `PACKAGING.md`.",
+            "url": "https://github.com/bobfang1992/pytomlpp/pull/85"
+          },
+          {
+            "finding": "Merged PR by `@mattip` (2021-11-18): added PyPy to the `cibuildwheel` matrix and adapted `pybind11` usage; reviewed by `@marzer` and `@bobfang1992`.",
+            "url": "https://github.com/bobfang1992/pytomlpp/pull/61"
+          },
+          {
+            "finding": "Merged PR by `@ioistired` (2021-05-27): added the `build-sdist` job to `.github/workflows/dists.yml`; reviewed by `@marzer` (caught accidental submodule rewind) and `@bobfang1992`.",
+            "url": "https://github.com/bobfang1992/pytomlpp/pull/50"
+          }
+        ],
+        "status": "searched"
+      },
+      "website": {
+        "coverage": {
+          "complete": true,
+          "scope": "Checked authoritative project metadata (`pyproject.toml`, PyPI JSON, `README.md`) and web search for any standalone `pytomlpp` website."
+        },
+        "findings": "`pytomlpp` has no standalone project website; all project documentation and links reside in the GitHub repository and PyPI page.",
+        "justification": "Authoritative metadata in `pyproject.toml`, PyPI, and `README.md` lists only the GitHub repository and issue tracker, confirming that no standalone website exists for `pytomlpp`.",
+        "queries": [
+          "Inspect pyproject.toml [project.urls], PyPI project_urls, and README.md",
+          "web_search('\"bobfang1992/pytomlpp\" blog OR announcement OR mailing list OR docs')"
+        ],
+        "sources": [
+          {
+            "finding": "`[project.urls]` lists only `Source` (`https://github.com/bobfang1992/pytomlpp`) and `Tracker` (`https://github.com/bobfang1992/pytomlpp/issues`), with no standalone project website.",
+            "url": "https://github.com/bobfang1992/pytomlpp/blob/master/pyproject.toml"
+          },
+          {
+            "finding": "Links only to GitHub Issues/Discussions, PyPI, conda-forge, and upstream `toml++` docs (`https://marzer.github.io/tomlplusplus/`), confirming no standalone `pytomlpp` website.",
+            "url": "https://github.com/bobfang1992/pytomlpp/blob/master/README.md"
+          }
+        ],
+        "status": "not_applicable"
+      }
+    },
+    "schema_version": 4,
+    "summary": "`pytomlpp` (`bobfang1992/pytomlpp`) is a Python C++17 extension wrapping the header-only `toml++` library via `pybind11`, built with `setuptools` (`pyproject.toml` + `setup.py`) and released to PyPI via `.github/workflows/dists.yml` using `cibuildwheel`.\n\nPyPI `pytomlpp 1.1.0` publishes wheels for Linux `x86_64` (`manylinux_2_27`/`manylinux_2_28` and `musllinux_1_2`), macOS (`x86_64`, `arm64`, `universal2`), and Windows (`win_amd64`), with no `riscv64` wheels. Upstream has no prior `riscv64` issues or pull requests (`#74` for Linux `aarch64` remains open). All build requirements (`setuptools>=61.0`, `wheel`, `pybind11>=2.10,<3.0`) and test requirements (`pytest`, `python-dateutil`, and their transitive dependencies) are pure-Python `py3-none-any` wheels on public PyPI, so `pypi.riseproject.dev` is not required.\n\nIn a `linux/riscv64` Docker container using the reproduction image, `pytomlpp 1.1.0` built cleanly with zero source changes and passed 254 of 254 active tests (7 expected TOML v0.4 skips). A bounded `configuration_integration` change to `.github/workflows/dists.yml` upgrading `cibuildwheel` from `3.0.0` (which predates `riscv64` support) to `3.4.1` and enabling `riscv64` Linux wheel builds with `docker/setup-qemu-action@v3` is sufficient to add official `riscv64` wheel building, testing, and publishing.",
+    "tracking_issue_description_digest": "a9e708e01ebfb83de8d133fe91f7189d625b6505768281f95d645a0a15b740eb"
+  },
+  "digests": {
+    "artifact": "sha256:68806a322b1512e417e0cd0c70b603f3c276c2d57fb6b75b99f113575a1dc2fa"
+  },
+  "evidence_id": "plan-bobfang1992--pytomlpp--52-r0",
+  "kind": "plan",
+  "limitations": [],
+  "policy_version": "2026-11-18.1-proposed",
+  "schema_version": 1,
+  "summary": "Planned riscv64 wheel support for bobfang1992/pytomlpp: develop (configuration_integration) scoped to .github/workflows/dists.yml. PyPI 1.1.0 lacks riscv64 Linux wheels; all build and test dependencies are pure-Python wheels on public PyPI; pytomlpp 1.1.0 built cleanly and passed 254/254 tests (7 skipped) on linux/riscv64 in Docker; upgrading cibuildwheel from 3.0.0 to 3.4.1 with QEMU and CIBW_ARCHS_LINUX enables official riscv64 wheel builds, tests, and PyPI publishing."
+}

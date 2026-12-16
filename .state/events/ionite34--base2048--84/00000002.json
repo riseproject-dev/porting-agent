@@ -1,0 +1,32 @@
+{
+  "at": "2026-12-16T23:30:32.714781+00:00",
+  "cause": {
+    "id": "provision-r0-1",
+    "type": "tick"
+  },
+  "contribution_id": "ionite34--base2048/84",
+  "details": {
+    "fork": "riseproject-upstreaming/base2048",
+    "from_state": "queued.provisioning",
+    "head": "edd7fd9ab2741dc1297a39a61413a0cc4b867344",
+    "reused": false,
+    "to_state": "planning.idle",
+    "verb": "provision_fork"
+  },
+  "from": {
+    "activity": "provisioning",
+    "phase": "queued"
+  },
+  "kind": "provision_fork",
+  "revision_bumped": false,
+  "run": {
+    "attempt": 1,
+    "id": 49931895435
+  },
+  "schema_version": 1,
+  "sequence": 2,
+  "to": {
+    "activity": "idle",
+    "phase": "planning"
+  }
+}
