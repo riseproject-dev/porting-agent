@@ -1,0 +1,28 @@
+{
+  "at": "2026-12-16T21:40:54.832601+00:00",
+  "cause": {
+    "id": "branch:79ab79a74d92",
+    "type": "observation"
+  },
+  "contribution_id": "python-lz4--python-lz4/13",
+  "details": {
+    "from_state": "development.waiting_ci",
+    "head": "79ab79a74d92149fbd88a54825e033515922e66e",
+    "to_state": "development.waiting_ci",
+    "verb": "record_head_change"
+  },
+  "from": {
+    "revision": 11
+  },
+  "kind": "record_head_change",
+  "revision_bumped": true,
+  "run": {
+    "attempt": 1,
+    "id": 49911546087
+  },
+  "schema_version": 1,
+  "sequence": 30,
+  "to": {
+    "revision": 12
+  }
+}

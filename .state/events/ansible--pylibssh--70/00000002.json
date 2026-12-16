@@ -1,0 +1,32 @@
+{
+  "at": "2026-12-16T21:40:54.832601+00:00",
+  "cause": {
+    "id": "provision-r0-1",
+    "type": "tick"
+  },
+  "contribution_id": "ansible--pylibssh/70",
+  "details": {
+    "fork": "riseproject-upstreaming/pylibssh",
+    "from_state": "queued.provisioning",
+    "head": "f54decc49e0939ea82933d0cd674cdc80d41c411",
+    "reused": false,
+    "to_state": "planning.idle",
+    "verb": "provision_fork"
+  },
+  "from": {
+    "activity": "provisioning",
+    "phase": "queued"
+  },
+  "kind": "provision_fork",
+  "revision_bumped": false,
+  "run": {
+    "attempt": 1,
+    "id": 49911546087
+  },
+  "schema_version": 1,
+  "sequence": 2,
+  "to": {
+    "activity": "idle",
+    "phase": "planning"
+  }
+}

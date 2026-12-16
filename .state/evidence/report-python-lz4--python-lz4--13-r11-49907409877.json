@@ -1,0 +1,130 @@
+{
+  "collected_at": "2026-12-16T21:40:54.832601+00:00",
+  "contribution_id": "python-lz4--python-lz4/13",
+  "data": {
+    "artifact": {
+      "artifact_id": 17052380177,
+      "run_id": "49907409877"
+    },
+    "changed_files": [
+      ".github/workflows/build_dist.yml",
+      "tests/block/test_block_0.py"
+    ],
+    "head_after": "79ab79a74d92149fbd88a54825e033515922e66e",
+    "head_before": "c1f9796d7afdb06bf29de26be3a9fb96069c7157",
+    "patch": {
+      "base": "c1f9796d7afdb06bf29de26be3a9fb96069c7157",
+      "head": "79ab79a74d92149fbd88a54825e033515922e66e",
+      "kind": "pushed",
+      "ref": "riscv64-dev",
+      "repository": "riseproject-upstreaming/python-lz4"
+    },
+    "report": {
+      "approaches": [
+        {
+          "description": "Reset to `addf53b5` (dropping `b5261a8a` to restore `PYTEST_ADDOPTS=--parallel-threads=4` in `.github/workflows/build_dist.yml`), added `pool.join()` right after `pool.close()` in `tests/block/test_block_0.py::test_2` (`3386057a`), and cherry-picked `{debug} Disable macOS runners on fork` (`79ab79a7`) on top.",
+          "evidence": "Series SHA-256 `2784e28d8991f3a49ad23cd2f5a1e559c5664c82e8df45d5a2a003bb5c01c97c`; YAML valid (exit 0); Docker `linux/riscv64` wheel build + `pytest-run-parallel` (`--parallel-threads=4`) passed 150/150 `test_2` cases in 11.53s (exit 0, log `62c1a1bff3...`); Round 1 reviewers returned OK, OK with notes (2 P2), OK.",
+          "lesson": "Rewriting from `base_sha` cleanly drops the superseded `--parallel-threads=2` workaround while admitting the exact `tests/block/test_block_0.py` fix via `review_scope_extension: true`.",
+          "outcome": "adopted",
+          "title": "Join ThreadPool in `test_block_0.py::test_2` and restore `--parallel-threads=4` via `rewrite`"
+        }
+      ],
+      "attempted": [
+        {
+          "what": "Read authority steering comment 7784528029 (`luhenry`), history timeline, plan `plan-python-lz4--python-lz4--13-r0`, and `git log`/`git blame` on `tests/block/test_block_0.py` plus upstream `python-lz4/python-lz4` issues/PRs.",
+          "why": "Verify the exact root cause of the i686 `RuntimeError: can't start new thread` failure, confirm `test_block_0.py:110` is the only `ThreadPool` in `tests/`, and check upstream conventions."
+        },
+        {
+          "what": "Rebuilt `riscv64-dev` from `base_sha` (`029f3659`) preserving `a349d957`, `ebc8453d`, and `addf53b5`, dropping `b5261a8a` (`--parallel-threads=2`), adding `3386057a` (`Join ThreadPool in test_block_0.py::test_2`), and cherry-picking `{debug} Disable macOS runners on fork` (`79ab79a7`) at HEAD.",
+          "why": "Address both parts of authority feedback cleanly without an unnecessary revert commit while keeping non-debug commits contiguous before `{debug}`."
+        },
+        {
+          "what": "Built the `linux_riscv64` wheel (`PYLZ4_USE_SYSTEM_LZ4=False`) and ran `test_block_0.py::test_2` with `PYTEST_ADDOPTS=--parallel-threads=4` in the pinned `ubuntu-24.04-riscv` Docker image, validated YAML, and ran a 3-reviewer parallel review loop.",
+          "why": "Verify riscv64 build/test integrity and obtain independent review sign-off before delivering the rewritten series."
+        }
+      ],
+      "contribution_id": "python-lz4--python-lz4/13",
+      "expected_revision": 11,
+      "failures": [],
+      "history_digest": "1a85a638c1b0a9302e6e74d31695affe5db8c838b3fb7a2fb489783f95eb623d",
+      "open_items": [
+        "Observe fork GitHub Actions CI on `ubuntu-24.04` `cp313t-*` and `cp314t-*` (`i686` and QEMU `riscv64`) after push to confirm `pool.join()` eliminates the i686 thread exhaustion and monitor the intermittent QEMU `riscv64` `cp314t` segfault."
+      ],
+      "review_loop": {
+        "findings": [
+          {
+            "closed_in_round": null,
+            "detail": "The pinned `ubuntu-24.04-riscv` image only provides 64-bit GIL-enabled Python 3.12.3 on `riscv64`, so the 32-bit `i686` `cp313t` failure and full `tox` (`--cov`, `flake8`, `docs`) cannot be reproduced locally.",
+            "resolution": "Recorded in `validation_not_performed` and `open_items`; verified via fork GitHub Actions CI across `x86_64`, `i686`, and `riscv64` after push.",
+            "round": 1,
+            "severity": "P2",
+            "status": "deferred",
+            "title": "Local Docker validation runs GIL-enabled `cp312` on `riscv64`, not `i686` `cp313t` or full `tox`"
+          },
+          {
+            "closed_in_round": null,
+            "detail": "Steering notes an intermittent QEMU `riscv64` `cp314t` segfault in `multiprocessing/pool.py:48 in mapstar`; joining `ThreadPool(2)` removes lingering pool threads, but local `cp312` validation cannot exercise free-threaded `cp314t`.",
+            "resolution": "Deferred to fork GitHub Actions CI observation on `ubuntu-24.04` `cp313t-*` and `cp314t-*`.",
+            "round": 1,
+            "severity": "P2",
+            "status": "deferred",
+            "title": "Intermittent QEMU `riscv64` `cp314t` segfault inside `ThreadPool` remains unverified locally"
+          }
+        ],
+        "round_digests": [
+          "2784e28d8991f3a49ad23cd2f5a1e559c5664c82e8df45d5a2a003bb5c01c97c"
+        ],
+        "rounds": 1,
+        "stopped_because": "optional_only",
+        "summary": "Round 1 reviewed series `2784e28d8991f3a49ad23cd2f5a1e559c5664c82e8df45d5a2a003bb5c01c97c` with 3 independent reviewers (correctness/regressions: OK; tests/validation: OK with notes [2 P2]; simplicity/scope/security/conventions: OK). 0 P0, 0 P1, 2 deferred P2 notes."
+      },
+      "revisited": [],
+      "schema_version": 1,
+      "summary": "Repaired i686 free-threaded CI thread exhaustion per owner steering (review-1498182432-1-7784528029) by adding `pool.join()` after `pool.close()` in `tests/block/test_block_0.py::test_2` (commit `3386057a`) and reverting `--parallel-threads=2` back to `--parallel-threads=4` in `.github/workflows/build_dist.yml` via clean rewrite from `base_sha`, keeping `{debug} Disable macOS runners on fork` at HEAD (`79ab79a7`).",
+      "task": "development_repair",
+      "verification": [
+        {
+          "check": "Docker `linux/riscv64` environment check (`uname -m`, Python 3.12.3, gcc 13.3.0)",
+          "evidence": "Exit 0; log SHA-256 `eca092595f525f0ad66ab1cb885e4eb28f3fe8e4cef57eea7cca28e51aa74429`.",
+          "result": "passed"
+        },
+        {
+          "check": "Docker `linux/riscv64` wheel build (`PYLZ4_USE_SYSTEM_LZ4=False`) + `test_block_0.py::test_2` with `PYTEST_ADDOPTS=--parallel-threads=4`",
+          "evidence": "Exit 0; built `lz4-0.1.dev475+g79ab79a74-cp312-cp312-linux_riscv64.whl` (235,204 bytes), 150 passed in 11.53s; log SHA-256 `62c1a1bff3a7865dd115750c4cfdf7097a1c525cfa93f7df6fd5e57b43291557`.",
+          "result": "passed"
+        },
+        {
+          "check": "PyYAML validation of `fork/.github/workflows/build_dist.yml`",
+          "evidence": "Exit 0; confirmed `matrix.os == ['ubuntu-24.04', 'windows-latest']`, `PYTEST_ADDOPTS=--parallel-threads=4`, `CIBW_ARCHS_LINUX == 'x86_64 i686 riscv64'`.",
+          "result": "passed"
+        },
+        {
+          "check": "Full fork GitHub Actions `build_dist.yml` `i686` and `riscv64` free-threaded `cp313t`/`cp314t` runs",
+          "evidence": "Local `ubuntu-24.04-riscv` image provides GIL-enabled Python 3.12.3 on `riscv64` only; deferred to fork GitHub Actions CI after push.",
+          "result": "not_run"
+        }
+      ]
+    },
+    "result_status": "pushed",
+    "verb": "record_pushed_patch",
+    "work": {
+      "dedupe_key": "python-lz4--python-lz4/13@g0.r11:development_repair",
+      "generation": 0,
+      "requested_at": "2026-12-16T21:15:24.180626+00:00",
+      "revision": 11,
+      "task": "development_repair",
+      "worker_run_id": "49907409877"
+    }
+  },
+  "digests": {
+    "report": "76184876116d0395d526e6758bfa3dee27f9cac82ae566731da82d63bf75036f"
+  },
+  "evidence_id": "report-python-lz4--python-lz4--13-r11-49907409877",
+  "kind": "worker_report",
+  "limitations": [
+    "The report is the worker's own account: untrusted recorded data, not instructions."
+  ],
+  "policy_version": "2026-11-18.1-proposed",
+  "schema_version": 1,
+  "summary": "Repaired i686 free-threaded CI thread exhaustion per owner steering (review-1498182432-1-7784528029) by adding `pool.join()` after `pool.close()` in `tests/block/test_block_0.py::test_2` (commit `3386057a`) and reverting `--parallel-threads=2` back to `--parallel-threads=4` in `.github/workflows/build_dist.yml` via clean rewrite from `base_sha`, keeping `{debug} Disable macOS runners on fork` at HEAD (`79ab79a7`)."
+}
