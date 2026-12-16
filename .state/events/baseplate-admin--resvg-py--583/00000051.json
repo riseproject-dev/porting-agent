@@ -1,0 +1,26 @@
+{
+  "at": "2026-12-16T18:24:00.629450+00:00",
+  "cause": {
+    "id": "upstream-branch-2dc65f4a8bf102ade4d9aa43161a53b16f58c22e",
+    "type": "tick"
+  },
+  "contribution_id": "baseplate-admin--resvg-py/583",
+  "details": {
+    "ci_dispatch": "not_needed: the clean head has the tree of the candidate head without the workflow changes of its debug commits: .github/workflows/CI.yaml",
+    "from_state": "handoff.preparing",
+    "head": "2dc65f4a8bf102ade4d9aa43161a53b16f58c22e",
+    "to_state": "handoff.preparing",
+    "verb": "confirm_clean_head",
+    "written": false
+  },
+  "from": {},
+  "kind": "confirm_clean_head",
+  "revision_bumped": false,
+  "run": {
+    "attempt": 1,
+    "id": 49870870572
+  },
+  "schema_version": 1,
+  "sequence": 51,
+  "to": {}
+}
