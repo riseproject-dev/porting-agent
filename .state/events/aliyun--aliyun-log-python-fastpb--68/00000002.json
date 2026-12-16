@@ -1,0 +1,32 @@
+{
+  "at": "2026-12-16T21:36:00.721364+00:00",
+  "cause": {
+    "id": "provision-r0-1",
+    "type": "tick"
+  },
+  "contribution_id": "aliyun--aliyun-log-python-fastpb/68",
+  "details": {
+    "fork": "riseproject-upstreaming/aliyun-log-python-fastpb",
+    "from_state": "queued.provisioning",
+    "head": "02aff9154a93d113f87cc4c2823a60a5e27fa6a8",
+    "reused": false,
+    "to_state": "planning.idle",
+    "verb": "provision_fork"
+  },
+  "from": {
+    "activity": "provisioning",
+    "phase": "queued"
+  },
+  "kind": "provision_fork",
+  "revision_bumped": false,
+  "run": {
+    "attempt": 1,
+    "id": 49910445139
+  },
+  "schema_version": 1,
+  "sequence": 2,
+  "to": {
+    "activity": "idle",
+    "phase": "planning"
+  }
+}

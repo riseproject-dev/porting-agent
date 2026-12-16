@@ -1,0 +1,33 @@
+{
+  "at": "2026-12-16T21:36:00.721364+00:00",
+  "cause": {
+    "id": "49906488956",
+    "type": "result"
+  },
+  "contribution_id": "acsylla--acsylla/60",
+  "details": {
+    "decision": "develop",
+    "evidence_id": "plan-acsylla--acsylla--60-r0",
+    "from_state": "planning.agent_running",
+    "to_state": "development.fix_needed",
+    "verb": "admit_development"
+  },
+  "from": {
+    "activity": "agent_running",
+    "phase": "planning",
+    "revision": 0
+  },
+  "kind": "admit_development",
+  "revision_bumped": true,
+  "run": {
+    "attempt": 1,
+    "id": 49910445139
+  },
+  "schema_version": 1,
+  "sequence": 4,
+  "to": {
+    "activity": "fix_needed",
+    "phase": "development",
+    "revision": 1
+  }
+}

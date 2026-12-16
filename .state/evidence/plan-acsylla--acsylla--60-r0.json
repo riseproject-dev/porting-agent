@@ -1,0 +1,868 @@
+{
+  "collected_at": "2026-12-16T21:36:00.721364+00:00",
+  "contribution_id": "acsylla--acsylla/60",
+  "data": {
+    "ci": {
+      "workflows": [
+        {
+          "actions": [
+            {
+              "name": "actions/checkout",
+              "version": "v4"
+            },
+            {
+              "name": "docker/setup-qemu-action",
+              "version": "v3"
+            },
+            {
+              "name": "actions/setup-python",
+              "version": "v5"
+            }
+          ],
+          "origin": "hand_written",
+          "path": ".github/workflows/ci-linux-aarch64.yml",
+          "proposed_change": "Model `.github/workflows/ci-linux-riscv64.yml` on this workflow, replacing `quay.io/pypa/manylinux_2_28_aarch64` with `quay.io/pypa/manylinux_2_39_riscv64` and invoking `/io/bin/build_manylinux_2_39_wheel.sh` (or `/io/bin/build_manylinux_2_28_wheel.sh`).",
+          "runners": [
+            {
+              "custom": false,
+              "label": "ubuntu-latest"
+            }
+          ],
+          "toolchain_setup": [
+            "actions/setup-python@v5",
+            "quay.io/pypa/manylinux_2_28_aarch64"
+          ]
+        },
+        {
+          "actions": [
+            {
+              "name": "actions/checkout",
+              "version": "v4"
+            },
+            {
+              "name": "docker/setup-qemu-action",
+              "version": "v3"
+            },
+            {
+              "name": "actions/setup-python",
+              "version": "v5"
+            },
+            {
+              "name": "actions/upload-artifact",
+              "version": "v4"
+            },
+            {
+              "name": "actions/download-artifact",
+              "version": "v4"
+            },
+            {
+              "name": "softprops/action-gh-release",
+              "version": "v2"
+            },
+            {
+              "name": "pypa/gh-action-pypi-publish",
+              "version": "master"
+            }
+          ],
+          "origin": "hand_written",
+          "path": ".github/workflows/release-linux-aarch64.yml",
+          "proposed_change": "Model `.github/workflows/release-linux-riscv64.yml` on this workflow using `quay.io/pypa/manylinux_2_39_riscv64` and distinct artifact name `${{ steps.get_version.outputs.VERSION }}-linux-riscv64-py${{ matrix.python-version }}`.",
+          "runners": [
+            {
+              "custom": false,
+              "label": "ubuntu-latest"
+            }
+          ],
+          "toolchain_setup": [
+            "actions/setup-python@v5",
+            "quay.io/pypa/manylinux_2_28_aarch64"
+          ]
+        },
+        {
+          "actions": [
+            {
+              "name": "actions/checkout",
+              "version": "v4"
+            },
+            {
+              "name": "docker/setup-qemu-action",
+              "version": "v3"
+            },
+            {
+              "name": "actions/setup-python",
+              "version": "v5"
+            }
+          ],
+          "origin": "hand_written",
+          "path": ".github/workflows/ci-musllinux-aarch64.yml",
+          "proposed_change": "Model `.github/workflows/ci-musllinux-riscv64.yml` on this workflow, replacing `quay.io/pypa/musllinux_1_2_aarch64` with `quay.io/pypa/musllinux_1_2_riscv64` and keeping `/io/bin/build_musllinux_1_2_wheel.sh`.",
+          "runners": [
+            {
+              "custom": false,
+              "label": "ubuntu-latest"
+            }
+          ],
+          "toolchain_setup": [
+            "actions/setup-python@v5",
+            "quay.io/pypa/musllinux_1_2_aarch64"
+          ]
+        },
+        {
+          "actions": [
+            {
+              "name": "actions/checkout",
+              "version": "v4"
+            },
+            {
+              "name": "docker/setup-qemu-action",
+              "version": "v3"
+            },
+            {
+              "name": "actions/setup-python",
+              "version": "v5"
+            },
+            {
+              "name": "actions/upload-artifact",
+              "version": "v4"
+            },
+            {
+              "name": "actions/download-artifact",
+              "version": "v4"
+            },
+            {
+              "name": "softprops/action-gh-release",
+              "version": "v2"
+            },
+            {
+              "name": "pypa/gh-action-pypi-publish",
+              "version": "master"
+            }
+          ],
+          "origin": "hand_written",
+          "path": ".github/workflows/release-musllinux-aarch64.yml",
+          "proposed_change": "Model `.github/workflows/release-musllinux-riscv64.yml` on this workflow using `quay.io/pypa/musllinux_1_2_riscv64` and distinct artifact name `${{ steps.get_version.outputs.VERSION }}-musllinux-riscv64-py${{ matrix.python-version }}`.",
+          "runners": [
+            {
+              "custom": false,
+              "label": "ubuntu-latest"
+            }
+          ],
+          "toolchain_setup": [
+            "actions/setup-python@v5",
+            "quay.io/pypa/musllinux_1_2_aarch64"
+          ]
+        }
+      ]
+    },
+    "contribution_guidelines": {
+      "commit_conventions": {
+        "examples": [
+          "Release 1.2.0: tablets routing, faster binding and ScyllaDB node fixes (#110)",
+          "Add metadada and fix possible deadlock (#109)",
+          "Add build for python 3.15 (#108)",
+          "Drop support for Python 3.8 (#106)",
+          "Improve Performance (#105)",
+          "Fix types for latest cython (#101)",
+          "Fix milliseconds in timestamps (#97)"
+        ],
+        "observations": "Recent PRs are squash-merged onto `master` with concise imperative or descriptive titles capitalized at the start (77/100 start with an uppercase letter, 0/100 end with a period, 0/100 use `Signed-off-by:`). No Conventional Commits prefix is used; titles are plain English summaries such as `Add build for python 3.15 (#108)` or `Drop support for Python 3.8 (#106)`. Commit bodies are optional (28/100 include a body).",
+        "rules": {
+          "body_line_max_length": null,
+          "body_required": false,
+          "max_commits": null,
+          "signed_off_by_required": false,
+          "title_capitalization": "upper",
+          "title_max_length": null,
+          "title_prefix_required": false,
+          "title_prefixes": [],
+          "title_trailing_period": "forbidden"
+        },
+        "sample": {
+          "commits": 100,
+          "range": "001083401ef3..2a58f256fde8 (last 100 non-merge commits on master)"
+        },
+        "sources": [
+          {
+            "finding": "Analyzed the last 100 non-merge commits on `master` (`001083401ef3..2a58f256fde8`) and recent PR merge commits (`#105`, `#106`, `#108`, `#109`, `#110`).",
+            "url": "https://github.com/acsylla/acsylla/commits/master"
+          }
+        ],
+        "title_lengths": {
+          "max": 584,
+          "median": 34,
+          "p90": 77
+        }
+      },
+      "contributing": {
+        "documents": [
+          {
+            "path": "README.md",
+            "summary": "Explains local development workflow: install `libuv` and `openssl`, run `make install-driver`, create a virtualenv, run `make compile` and `make install-dev`, generate test certs with `make certs`, start Cassandra with `docker-compose up -d`, and run `make test`.",
+            "url": "https://github.com/acsylla/acsylla/blob/master/README.md#developing"
+          }
+        ],
+        "instructions": [
+          "Build and test wheels inside the target PyPA container against Cassandra (`make certs`, `docker compose up -d`, `make test`).",
+          "Keep formatting consistent with `isort` and `black` (`line-length = 120` in `pyproject.toml` and `setup.cfg`) when touching Python files.",
+          "Update `README.md` `Build your own package` examples when adding a new Linux wheel build target (precedent: `#105`).",
+          "Keep `CHANGELOG.md` accurate if maintainers request a changelog entry for release preparation (`#109`).",
+          "No CLA or DCO `Signed-off-by:` trailer is required."
+        ],
+        "searched": [
+          "CONTRIBUTING.md",
+          "CONTRIBUTING.rst",
+          ".github/CONTRIBUTING.md",
+          "docs/contributing*",
+          "DEVELOPMENT.md",
+          "README.md"
+        ],
+        "sources": [
+          {
+            "finding": "No dedicated `CONTRIBUTING.md` exists; `README.md`'s `Developing` section and `Makefile` document how to build the C++ driver, compile Cython, format/lint (`isort`, `black`, `mypy`), and run tests.",
+            "url": "https://github.com/acsylla/acsylla/blob/master/README.md#developing"
+          },
+          {
+            "finding": "Defines developer targets `install-driver`, `compile`, `install-dev`, `format`, `lint`, `mypy`, `certs`, and `test`.",
+            "url": "https://github.com/acsylla/acsylla/blob/master/Makefile"
+          }
+        ],
+        "status": "found"
+      },
+      "pull_request_template": {
+        "searched": [
+          "PULL_REQUEST_TEMPLATE.md",
+          "pull_request_template.md",
+          ".github/PULL_REQUEST_TEMPLATE.md",
+          ".github/pull_request_template.md",
+          ".github/PULL_REQUEST_TEMPLATE/",
+          "docs/PULL_REQUEST_TEMPLATE.md",
+          "docs/pull_request_template.md"
+        ],
+        "sources": [
+          {
+            "finding": "Directory listing of `.github/` contains only `workflows/`; no pull request template exists anywhere in the repository.",
+            "url": "https://github.com/acsylla/acsylla/tree/master/.github"
+          }
+        ],
+        "status": "none_found",
+        "templates": []
+      },
+      "reviewers": {
+        "expectations": [
+          "All CI workflows must pass, including wheel build and full `pytest` integration tests against Cassandra.",
+          "Follow the established per-architecture workflow file structure (`ci-linux-riscv64.yml`, `release-linux-riscv64.yml`, `ci-musllinux-riscv64.yml`, `release-musllinux-riscv64.yml`) with distinct artifact names.",
+          "Keep `README.md` local Docker build examples aligned with the new riscv64 targets.",
+          "Provide a clear PR description explaining the workflow choices and verification results (`#72`, `#97`)."
+        ],
+        "paths": [
+          {
+            "codeowners": [],
+            "path": ".github/workflows/*",
+            "reviewers": [
+              {
+                "expectations": "Expects CI checks to pass, clear explanation of workflow topology and release upload behavior (`#72`), and alignment with existing per-architecture workflow files.",
+                "login": "pfreixes",
+                "review_urls": [
+                  "https://github.com/acsylla/acsylla/pull/72#pullrequestreview-1167618834",
+                  "https://github.com/acsylla/acsylla/pull/105#pullrequestreview-4295500293",
+                  "https://github.com/acsylla/acsylla/pull/108#pullrequestreview-5529017814"
+                ],
+                "role": "Founder and primary PR reviewer"
+              },
+              {
+                "expectations": "Maintains the per-architecture `ci-*.yml` and `release-*.yml` pattern with QEMU on `ubuntu-latest` for non-x86_64 Linux targets and tests built wheels inside the target container.",
+                "login": "whiteluna",
+                "review_urls": [
+                  "https://github.com/acsylla/acsylla/pull/72#pullrequestreview-1167449085"
+                ],
+                "role": "Co-maintainer and author of all Linux wheel workflows"
+              }
+            ]
+          },
+          {
+            "codeowners": [],
+            "path": "bin/*",
+            "reviewers": [
+              {
+                "expectations": "Expects build scripts to remain simple, consistent with `bin/build_manylinux_2_28_wheel.sh` and `bin/build_musllinux_1_2_wheel.sh`, and verified by passing CI.",
+                "login": "pfreixes",
+                "review_urls": [
+                  "https://github.com/acsylla/acsylla/pull/105#pullrequestreview-4295500293",
+                  "https://github.com/acsylla/acsylla/pull/108#pullrequestreview-5529017814"
+                ],
+                "role": "Founder and primary PR reviewer"
+              }
+            ]
+          },
+          {
+            "codeowners": [],
+            "path": "Makefile",
+            "reviewers": [
+              {
+                "expectations": "Expects `Makefile` changes to preserve existing local and CI build targets (`install-jemalloc`, `install-driver`, `compile`, `test`) across Linux and macOS.",
+                "login": "pfreixes",
+                "review_urls": [
+                  "https://github.com/acsylla/acsylla/pull/105#pullrequestreview-4295500293",
+                  "https://github.com/acsylla/acsylla/pull/110#pullrequestreview-5567931743"
+                ],
+                "role": "Founder and primary PR reviewer"
+              }
+            ]
+          },
+          {
+            "codeowners": [],
+            "path": "README.md",
+            "reviewers": [
+              {
+                "expectations": "Expects `README.md` wheel-building instructions and supported platform notes to stay in sync with CI workflows.",
+                "login": "pfreixes",
+                "review_urls": [
+                  "https://github.com/acsylla/acsylla/pull/105#pullrequestreview-4295500293",
+                  "https://github.com/acsylla/acsylla/pull/106#pullrequestreview-4732766631"
+                ],
+                "role": "Founder and primary PR reviewer"
+              }
+            ]
+          },
+          {
+            "codeowners": [],
+            "path": "CHANGELOG.md",
+            "reviewers": [
+              {
+                "expectations": "Checks that `CHANGELOG.md` reflects user-visible changes when preparing releases (`#109`).",
+                "login": "pfreixes",
+                "review_urls": [
+                  "https://github.com/acsylla/acsylla/pull/109#pullrequestreview-5532371546",
+                  "https://github.com/acsylla/acsylla/pull/110#pullrequestreview-5567931743"
+                ],
+                "role": "Founder and primary PR reviewer"
+              }
+            ]
+          }
+        ],
+        "searched": [
+          "CODEOWNERS",
+          ".github/CODEOWNERS",
+          "docs/CODEOWNERS",
+          "recent merged PRs touching .github/workflows/*, bin/*, Makefile, README.md, CHANGELOG.md (#72, #105, #106, #108, #109, #110)"
+        ],
+        "sources": [
+          {
+            "finding": "`@pfreixes` reviewed and approved `@whiteluna`'s PR adding musllinux workflows, `bin/build_musllinux_1_2_wheel.sh`, `Makefile`, `README.md`, and `CHANGELOG.md` changes.",
+            "url": "https://github.com/acsylla/acsylla/pull/105#pullrequestreview-4295500293"
+          },
+          {
+            "finding": "`@pfreixes` reviewed and approved `@whiteluna`'s PR modifying all 10 `.github/workflows/*.yml` files, `bin/*.sh`, `Makefile`, and `CHANGELOG.md`.",
+            "url": "https://github.com/acsylla/acsylla/pull/108#pullrequestreview-5529017814"
+          },
+          {
+            "finding": "`@pfreixes` reviewed and approved `@whiteluna`'s Release 1.2.0 PR modifying `Makefile`, `README.md`, and `CHANGELOG.md`.",
+            "url": "https://github.com/acsylla/acsylla/pull/110#pullrequestreview-5567931743"
+          }
+        ],
+        "status": "found"
+      },
+      "series_requirements": []
+    },
+    "contribution_id": "acsylla--acsylla/60",
+    "dependency_graph": {
+      "assessment": "`acsylla` 1.2.0 has zero runtime Python dependencies, 12 optional `dev`-extra dependencies, and 1 recorded reverse dependency (`asyncdb` 2.16.5). Cross-checking the project graph against `setup.py` and `pyproject.toml` confirms that all 12 `core:hasDependency` targets in the graph (`Cython`, `setuptools`, `pytest`, `pytest-asyncio`, `pytest-cov`, `pytest-mock`, `asynctest`, `black`, `click`, `isort`, `flake8`, `mypy`) come exclusively from `extras_require={\"dev\": dev_requires}` in `setup.py`; `install_requires` is empty.\n\nIn `pyproject.toml`, `[build-system].requires` adds `wheel` alongside `setuptools` and `Cython`, and the wheel build scripts also install `auditwheel` (which depends on `pyelftools` and `packaging`). The project graph omits `wheel` and `auditwheel` because it indexes PyPI wheel `Requires-Dist` metadata rather than PEP 517 build-system or shell-script requirements. Native C/C++ dependencies (`scylladb/cpp-driver` git submodule, `libuv` 1.53.0, `jemalloc` 5.3.0, and system OpenSSL/zlib) are statically linked or bundled via `auditwheel`.",
+      "canonical_project": "https://packagegraph.github.io/d/pkg/pypi/index/any/acsylla",
+      "query": {
+        "query": "PREFIX core: <https://purl.org/packagegraph/ontology/core#>\nPREFIX pypi: <https://purl.org/packagegraph/ontology/pypi#>\nSELECT DISTINCT ?direction ?package ?version ?target ?predicate ?detail WHERE {\n  {\n    BIND(\"dependency\" AS ?direction)\n    <https://packagegraph.github.io/d/pkg/pypi/index/any/acsylla/1.2.0> core:hasDependency ?dep .\n    ?dep ?predicate ?detail .\n    OPTIONAL { ?dep core:dependsOn ?target }\n    BIND(<https://packagegraph.github.io/d/pkg/pypi/index/any/acsylla/1.2.0> AS ?package)\n    BIND(\"1.2.0\" AS ?version)\n  } UNION {\n    BIND(\"reverse_dependency\" AS ?direction)\n    <https://packagegraph.github.io/d/pkg/pypi/index/any/acsylla> core:isDirectDependencyOf ?package .\n    OPTIONAL { ?package core:packageName ?target }\n    OPTIONAL { ?package core:hasVersion ?version }\n  }\n} ORDER BY ?direction ?target ?predicate"
+      },
+      "result": {
+        "direct_dependencies_1_2_0": [
+          "asynctest",
+          "black",
+          "click",
+          "cython",
+          "flake8",
+          "isort",
+          "mypy",
+          "pytest",
+          "pytest-asyncio",
+          "pytest-cov",
+          "pytest-mock",
+          "setuptools"
+        ],
+        "raw_binding_count": 15,
+        "reverse_dependencies": [
+          {
+            "name": "asyncdb",
+            "package": "https://packagegraph.github.io/d/pkg/pypi/index/any/asyncdb/2.16.5",
+            "version": "https://packagegraph.github.io/d/ver/pypi/index/asyncdb/2.16.5"
+          }
+        ]
+      },
+      "success": true,
+      "tool": "project_graph_query"
+    },
+    "ecosystem_report": {
+      "status": "absent"
+    },
+    "expected_revision": 0,
+    "highlights": [
+      "`acsylla` is an async Python Cython/C++ client for Cassandra and ScyllaDB wrapping `scylladb/cpp-driver`, `libuv`, and `jemalloc`.",
+      "PyPI 1.2.0 ships 45 wheels for Linux x86_64/aarch64 (manylinux_2_28 and musllinux_1_2) and macOS, with no sdist and no riscv64 wheels.",
+      "Downstream RISE CI already built and tested `acsylla` 1.2.0 on `manylinux_2_39_riscv64` with zero source patches, and all deps are on public PyPI.",
+      "Decision: `develop` (`configuration_integration`) to add riscv64 manylinux_2_39 and musllinux_1_2 CI and release workflows matching upstream aarch64."
+    ],
+    "history": [],
+    "maintainers": [
+      {
+        "name": "Pau Freixes (`@pfreixes`)",
+        "role": "Project creator, reviewer, and PyPI/GitHub release owner",
+        "sources": [
+          "https://github.com/acsylla/acsylla/blob/master/CONTRIBUTORS.md",
+          "https://github.com/acsylla/acsylla/issues/69",
+          "https://github.com/acsylla/acsylla/pull/105#pullrequestreview-4295500293",
+          "https://github.com/acsylla/acsylla/pull/110#pullrequestreview-5567931743"
+        ]
+      },
+      {
+        "name": "Whiteluna (`@whiteluna`)",
+        "role": "Official co-maintainer and primary author of recent feature, performance, and CI/wheel-release PRs",
+        "sources": [
+          "https://github.com/acsylla/acsylla/blob/master/CONTRIBUTORS.md",
+          "https://github.com/acsylla/acsylla/issues/69",
+          "https://github.com/acsylla/acsylla/pull/105",
+          "https://github.com/acsylla/acsylla/pull/110"
+        ]
+      }
+    ],
+    "project": {
+      "build_and_test": "Wheels are built inside PyPA `manylinux` and `musllinux` containers via `bin/build_manylinux_2_28_wheel.sh` and `bin/build_musllinux_1_2_wheel.sh`. Each script installs OpenSSL development headers (`dnf install openssl-devel` or `apk add openssl-dev autoconf automake libtool linux-headers`), builds `libuv` 1.53.0 statically from source with `-O3 -flto -fPIC`, invokes `make install-driver` (which downloads and builds `jemalloc` 5.3.0 statically, initializes the `vendor/cpp-driver` submodule, applies 13 patches in `vendor/*.patch`, and builds `libscylla-cpp-driver_static.a` via CMake), cythonizes `acsylla/_cython/cyacsylla.pyx` via `make compile`, builds a wheel with `python setup.py bdist_wheel`, and repairs it with `auditwheel repair`.\n\nTests run against a local Cassandra container started on the runner host with `make certs && docker compose up -d` (`cassandra:latest` on port 9042). On `x86_64` manylinux and macOS, tests run directly on the host; on `aarch64` and `musllinux`, tests run inside the target PyPA container with `docker run --network=host ... /io/bin/test.sh`, which installs the built wheel and `requirements-test.txt` (`pytest`, `pytest-asyncio`, `pytest-cov`) and executes `make test` (`pytest -v tests`).",
+      "build_systems": [
+        "setuptools",
+        "Cython",
+        "cmake",
+        "make",
+        "autotools"
+      ],
+      "languages": [
+        "Python",
+        "Cython",
+        "C++",
+        "Shell"
+      ],
+      "release_channels": [
+        {
+          "evidence": "PyPI JSON API for `acsylla` 1.2.0 lists 45 wheel files across cp39-cp315t for `manylinux_2_24/2_28` (`x86_64`, `aarch64`), `musllinux_1_2` (`x86_64`, `aarch64`), and `macosx` (`universal2`), with 0 sdists and 0 `riscv64` wheels.",
+          "kind": "pypi",
+          "name": "acsylla",
+          "riscv64": "absent",
+          "url": "https://pypi.org/project/acsylla/"
+        },
+        {
+          "evidence": "Release workflows call `softprops/action-gh-release@v2` on `v*` tag pushes for x86_64, aarch64, and macOS only; no riscv64 release workflow exists.",
+          "kind": "github_release",
+          "name": "acsylla/acsylla GitHub Releases",
+          "riscv64": "absent",
+          "url": "https://github.com/acsylla/acsylla/releases/tag/v1.2.0"
+        }
+      ],
+      "riscv64_toolchain": "Official PyPA wheel-building images exist for linux/riscv64 on both glibc and musl: `quay.io/pypa/manylinux_2_39_riscv64` (AlmaLinux/RockyLinux 10 based, using `dnf`) and `quay.io/pypa/musllinux_1_2_riscv64` (Alpine Linux 3.22 based, using `apk`). Per `pypa/manylinux`'s `docker/Dockerfile`, both images bundle CPython 3.9, 3.10, 3.11, 3.12, 3.13, 3.14, 3.14t, 3.15, and 3.15t, matching upstream's entire 9-version matrix. C/C++ toolchains (GCC, CMake, autotools) and OpenSSL headers are available natively in both images. Linux/riscv64 uses 4 KiB pages, so `jemalloc` 5.3.0 requires no special `--with-lg-page` override (unlike Linux/aarch64's `--with-lg-page=16` in `Makefile`)."
+    },
+    "proposal": {
+      "admission_class": "configuration_integration",
+      "allowed_paths": [
+        ".github/workflows/*",
+        "bin/*",
+        "Makefile",
+        "README.md",
+        "CHANGELOG.md"
+      ],
+      "decision": "develop",
+      "next_steps": [
+        "Implement the riscv64 CI and release workflows and any needed `bin/` or `Makefile` parallelism adjustments on the fork's `riscv64-dev` branch.",
+        "Verify that both `ci-linux-riscv64.yml` and `ci-musllinux-riscv64.yml` build wheels and pass `make test` across the full Python 3.9-3.15t matrix on GitHub Actions.",
+        "Inspect the generated wheel tags (`manylinux_2_39_riscv64` and `musllinux_1_2_riscv64`) and confirm `release-*.yml` artifact names and upload jobs match upstream conventions before upstream submission."
+      ],
+      "path_coverage": [
+        {
+          "area": "build",
+          "assessment": "`bin/build_manylinux_2_28_wheel.sh` (or a new `bin/build_manylinux_2_39_wheel.sh` matching upstream's versioned script naming) and `bin/build_musllinux_1_2_wheel.sh` build `libuv`, `jemalloc`, `cpp-driver`, and the repaired wheel inside the PyPA containers. `Makefile` drives `install-jemalloc` and `install-driver` and may benefit from `-j$(nproc)` parallel compilation to stay well within GitHub Actions job timeouts under QEMU.",
+          "paths": [
+            "bin/*",
+            "Makefile"
+          ]
+        },
+        {
+          "area": "test",
+          "assessment": "New `.github/workflows/ci-linux-riscv64.yml` and `.github/workflows/ci-musllinux-riscv64.yml` workflows will build riscv64 wheels on `push`/`pull_request` to `master`, launch `cassandra:latest` via `docker compose up -d` on `ubuntu-latest`, and execute `/io/bin/test.sh` inside the riscv64 PyPA containers with `--network=host`.",
+          "paths": [
+            ".github/workflows/*",
+            "bin/*"
+          ]
+        },
+        {
+          "area": "release",
+          "assessment": "New `.github/workflows/release-linux-riscv64.yml` and `.github/workflows/release-musllinux-riscv64.yml` workflows triggered on `v*` tags will build, test, and publish `manylinux_2_39_riscv64` and `musllinux_1_2_riscv64` wheels to GitHub Releases and PyPI (`secrets.PYPY_RELEASE_UPLOAD`) using distinct artifact names.",
+          "paths": [
+            ".github/workflows/*"
+          ]
+        },
+        {
+          "area": "packaging",
+          "assessment": "`setup.py` and `pyproject.toml` are already architecture-agnostic (`platforms=[\"*nix\"]`, static linking against `libscylla-cpp-driver_static.a`, `libjemalloc_pic.a`, and `libuv.a`). No packaging metadata changes are required.",
+          "paths": []
+        },
+        {
+          "area": "documentation",
+          "assessment": "`README.md` documents CI badges and `Build your own package` `docker run` commands for `x86_64` and `aarch64` (`manylinux_2_28` and `musllinux_1_2`) and should be updated with `riscv64` (`manylinux_2_39_riscv64` and `musllinux_1_2_riscv64`) examples. `CHANGELOG.md` is included in case a release note entry is appropriate.",
+          "paths": [
+            "README.md",
+            "CHANGELOG.md"
+          ]
+        },
+        {
+          "area": "native_sources",
+          "assessment": "Neither `acsylla/_cython/` nor `vendor/cpp-driver` (with all 13 `vendor/*.patch` files) has x86/arm64-only code paths blocking riscv64, and `jemalloc` 5.3.0 uses default 4 KiB pages on Linux/riscv64. Downstream `riseproject-dev/python-wheels` already built and passed the full `pytest` suite on `manylinux_2_39_riscv64` with zero source patches.",
+          "paths": []
+        }
+      ],
+      "rationale": "`acsylla` 1.2.0 publishes 45 binary wheels on PyPI for Linux (`x86_64`, `aarch64` on both `manylinux_2_28` and `musllinux_1_2`) and macOS (`universal2`) across Python 3.9 through 3.15t, with no sdist and no `riscv64` wheels. A bounded configuration-only patch can add official `riscv64` wheel building, testing, and PyPI/GitHub Release publishing directly in `acsylla/acsylla`.\n\n**Verified feasibility and dependencies:**\n- `riseproject-dev/python-wheels` already built and passed the full `pytest -v tests` suite for `acsylla` 1.2.0 on `manylinux_2_39_riscv64` (`cp312`, `cp313`, `cp314`, `cp314t`) using `make install-driver` and `make cythonize` with zero patches to `acsylla`, `Makefile`, `setup.py`, or `vendor/cpp-driver`.\n- Every build and test dependency (`Cython`, `setuptools`, `wheel`, `auditwheel`, `pytest`, `pytest-asyncio`, `pytest-cov`, `coverage`, `pluggy`, `iniconfig`, `packaging`, `pyelftools`) is available on public PyPI as pure-Python wheels or native `riscv64` wheels (`coverage` 7.18.0 ships both `manylinux_2_31_riscv64.manylinux_2_39_riscv64` and `musllinux_1_2_riscv64` wheels). No `PIP_EXTRA_INDEX_URL=https://pypi.riseproject.dev/simple` setting is required.\n- Official PyPA images `quay.io/pypa/manylinux_2_39_riscv64` (AlmaLinux/RockyLinux 10, `dnf`) and `quay.io/pypa/musllinux_1_2_riscv64` (Alpine Linux 3.22, `apk`) both provide CPython 3.9 through 3.15t.\n\n**Runner topology and architecture precedent:**\n- Upstream uses separate per-architecture workflow files (`ci-linux-aarch64.yml`, `release-linux-aarch64.yml`, `ci-musllinux-aarch64.yml`, `release-musllinux-aarch64.yml`) running on `ubuntu-latest` with `docker/setup-qemu-action@v3` (established in `#72` and `#105`).\n- Following that exact `ubuntu-latest` + QEMU topology for `riscv64` is strictly superior here: `docker compose up -d` starts `cassandra:latest` natively on the x86_64 runner (avoiding the missing `linux/riscv64` Cassandra Docker image), while the riscv64 PyPA container builds the wheel and runs `/io/bin/test.sh` against `127.0.0.1:9042` over `--network=host`.\n\n**Target matrix and risks:**\n- Target both `manylinux_2_39_riscv64` and `musllinux_1_2_riscv64` across upstream's 9-version matrix (`3.9`, `3.10`, `3.11`, `3.12`, `3.13`, `3.14`, `3.14t`, `3.15`, `3.15t`), matching the existing `aarch64` workflows.\n- Main risk: `make` currently runs single-threaded in `bin/build_manylinux_2_28_wheel.sh`, `bin/build_musllinux_1_2_wheel.sh`, and `Makefile`, causing `aarch64` QEMU release runs to take ~2h19m (`manylinux`) to ~3h15m (`musllinux`). Under riscv64 QEMU emulation, single-threaded builds could approach the 6-hour GitHub Actions job limit; passing `-j$(nproc)` to `make` in `bin/` and `Makefile` (verified on fork CI) mitigates this cleanly.\n- Ensure `release-linux-riscv64.yml` and `release-musllinux-riscv64.yml` use unique artifact names (`...-linux-riscv64-py...` and `...-musllinux-riscv64-py...`) so they do not collide with existing release workflows, and note that none of the workflows have fork guards.",
+      "required_changes": [
+        "Add `.github/workflows/ci-linux-riscv64.yml` and `.github/workflows/release-linux-riscv64.yml` using `ubuntu-latest`, `docker/setup-qemu-action@v3`, and `quay.io/pypa/manylinux_2_39_riscv64`.",
+        "Add `.github/workflows/ci-musllinux-riscv64.yml` and `.github/workflows/release-musllinux-riscv64.yml` using `ubuntu-latest`, `docker/setup-qemu-action@v3`, and `quay.io/pypa/musllinux_1_2_riscv64`.",
+        "Add `bin/build_manylinux_2_39_wheel.sh` (or reuse `bin/build_manylinux_2_28_wheel.sh`) and enable parallel `make -j$(nproc)` in `bin/` and `Makefile` if needed to keep QEMU job times well below the 6-hour limit.",
+        "Update `README.md` with `riscv64` `Build your own package` Docker commands matching the existing `x86_64` and `aarch64` sections."
+      ],
+      "why": [
+        "`acsylla` 1.2.0 ships 45 wheels on PyPI across x86_64, aarch64, and macOS, but publishes no sdist and no `riscv64` wheels.",
+        "Downstream RISE builds already proved `acsylla` 1.2.0 builds and passes all tests on `manylinux_2_39_riscv64` with zero source patches.",
+        "All build and test dependencies are on public PyPI and official `quay.io/pypa/manylinux_2_39_riscv64` and `musllinux_1_2_riscv64` images exist.",
+        "Adding riscv64 CI and release workflows follows upstream's exact per-architecture `ubuntu-latest` + QEMU precedent (`#72`, `#105`)."
+      ]
+    },
+    "research": {
+      "blogs": {
+        "coverage": {
+          "complete": true,
+          "scope": "Searched the web for `acsylla` project blogs, release announcements, ScyllaDB blog mentions, and any RISC-V blog posts referencing `acsylla`."
+        },
+        "findings": "No project blog or external release blog exists for `acsylla`, and web searches found no blog posts discussing `acsylla` on RISC-V.",
+        "justification": "Verified via web search and repository metadata (`README.md`, `setup.py`, `CHANGELOG.md`) that `acsylla` has no project blog and publishes release notes only in `CHANGELOG.md` and GitHub Releases.",
+        "queries": [
+          "pi-web-access web_search('\"acsylla\" blog OR announcement OR scylladb')",
+          "pi-web-access web_search('acsylla riscv64 OR risc-v')"
+        ],
+        "sources": [
+          {
+            "finding": "Release announcements are published solely via `CHANGELOG.md`, GitHub Releases, and PyPI; no project blog exists.",
+            "url": "https://github.com/acsylla/acsylla/blob/master/CHANGELOG.md"
+          },
+          {
+            "finding": "Web search returned no `acsylla` blog posts or announcements regarding architecture or RISC-V support.",
+            "url": "https://www.scylladb.com/blog/"
+          }
+        ],
+        "status": "not_applicable"
+      },
+      "ci_history": {
+        "coverage": {
+          "complete": true,
+          "scope": "Inspected all 10 active repository workflow files in full, all 5 helper scripts in `bin/`, `docker-compose.yml`, and recent GitHub Actions release runs for `v1.1.1`, `v1.1.2`, and `v1.2.0`."
+        },
+        "findings": "Upstream maintains 10 active workflows: 5 CI workflows (`ci-linux-x86_64.yml`, `ci-linux-aarch64.yml`, `ci-musllinux-x86_64.yml`, `ci-musllinux-aarch64.yml`, `ci-macos.yml`) triggered on `push`/`pull_request` to `master`, and 5 matching `release-*.yml` workflows triggered on `v*` tag pushes. None of the workflows have fork guards (`if: github.repository == ...`).\n\nAll non-x86_64 Linux builds use `ubuntu-latest` with `docker/setup-qemu-action@v3` and PyPA containers. Because `docker compose up -d` starts `cassandra:latest` natively on the x86_64 host, the emulated container connects to `127.0.0.1:9042` over `--network=host` without needing a riscv64 Cassandra image. However, `make` runs single-threaded in both `bin/build_manylinux_2_28_wheel.sh` and `Makefile`, causing aarch64 QEMU runs to take 2h19m to 3h15m; adding `-j$(nproc)` may be needed if riscv64 QEMU builds approach the 6-hour GitHub Actions job limit.",
+        "queries": [
+          "github-authenticated actions_list(list_workflows) acsylla/acsylla",
+          "github-authenticated actions_list(list_workflow_runs) acsylla/acsylla (overall and release-linux-aarch64.yml, release-musllinux-aarch64.yml)",
+          "local checkout inspection of fork/.github/workflows/*.yml, fork/bin/*.sh, fork/docker-compose.yml"
+        ],
+        "sources": [
+          {
+            "finding": "Runs on `ubuntu-latest` with `docker/setup-qemu-action@v3` and `quay.io/pypa/manylinux_2_28_aarch64`, builds via `/io/bin/build_manylinux_2_28_wheel.sh`, starts `cassandra:latest` via `docker compose up -d` (with `sleep 360`), and tests inside the container with `--network=host` and `/io/bin/test.sh`.",
+            "url": "https://github.com/acsylla/acsylla/blob/master/.github/workflows/ci-linux-aarch64.yml"
+          },
+          {
+            "finding": "Triggered on `push.tags: v*`; builds and tests all 9 Python versions (`3.9`..`3.15t`), uploads artifacts with `actions/upload-artifact@v4`, and publishes to GitHub Releases (`softprops/action-gh-release@v2`) and PyPI (`pypa/gh-action-pypi-publish@master` using `secrets.PYPY_RELEASE_UPLOAD`). No fork guards.",
+            "url": "https://github.com/acsylla/acsylla/blob/master/.github/workflows/release-linux-aarch64.yml"
+          },
+          {
+            "finding": "Mirrors `ci-linux-aarch64.yml` using `quay.io/pypa/musllinux_1_2_aarch64` and `/io/bin/build_musllinux_1_2_wheel.sh`.",
+            "url": "https://github.com/acsylla/acsylla/blob/master/.github/workflows/ci-musllinux-aarch64.yml"
+          },
+          {
+            "finding": "`release-linux-aarch64.yml` for `v1.2.0` succeeded in ~2h19m (`06:59:51Z` to `09:18:49Z`); `release-musllinux-aarch64.yml` run `39213169584` succeeded in ~3h15m (`06:59:50Z` to `10:14:50Z`).",
+            "url": "https://github.com/acsylla/acsylla/actions/runs/39213169634"
+          }
+        ],
+        "status": "searched"
+      },
+      "documentation": {
+        "coverage": {
+          "complete": true,
+          "scope": "Read `README.md`, `CHANGELOG.md`, `CONTRIBUTORS.md`, `docs/conf.py`, `docs/index.rst`, and verified the full root and `.github/` directory listings for any contributing, governance, or architecture docs."
+        },
+        "findings": "Repository documentation consists of `README.md`, `CHANGELOG.md`, `CONTRIBUTORS.md`, and Sphinx sources under `docs/`. `README.md` contains the canonical user and developer instructions, including explicit `docker run` wheel-building commands for `x86_64` and `aarch64` on both `manylinux_2_28` and `musllinux_1_2`, plus CI status badges. No `CONTRIBUTING.md`, `CODEOWNERS`, or PR template exists.",
+        "highlights": [
+          "`README.md` lists `docker run` wheel-build commands for `x86_64` and `aarch64` (`manylinux_2_28` and `musllinux_1_2`) and should be updated for `riscv64`.",
+          "No `CONTRIBUTING.md`, `CODEOWNERS`, or PR template exists; `README.md` `Developing` section and `Makefile` (`lint`, `mypy`, `test`) define developer workflow."
+        ],
+        "queries": [
+          "local checkout inspection of fork/README.md, fork/CHANGELOG.md, fork/CONTRIBUTORS.md, fork/docs/*",
+          "github-authenticated get_file_contents acsylla/acsylla / and /.github"
+        ],
+        "sources": [
+          {
+            "finding": "Documents CI badges, supported Python versions (`3.9`..`3.15t` for Linux and macOS), `Build your own package` Docker commands for `x86_64` and `aarch64` (`manylinux_2_28` and `musllinux_1_2`), and local development setup (`make install-driver`, `make compile`, `make install-dev`, `make certs`, `docker-compose up -d`, `make test`).",
+            "url": "https://github.com/acsylla/acsylla/blob/master/README.md"
+          },
+          {
+            "finding": "Records per-version release notes including platform additions (such as `Add build for musllinux` in 1.1.0 and Python 3.15/3.15t in 1.1.1).",
+            "url": "https://github.com/acsylla/acsylla/blob/master/CHANGELOG.md"
+          },
+          {
+            "finding": "Minimal Sphinx documentation source for API usage (`pip install acsylla`); not published to Read the Docs.",
+            "url": "https://github.com/acsylla/acsylla/blob/master/docs/index.rst"
+          }
+        ],
+        "status": "searched"
+      },
+      "ecosystem_report": {
+        "coverage": {
+          "complete": true,
+          "scope": "Listed all 584 files in `riseproject-dev/sw-ecosystem/project-reports` and scanned all 6571 lines of `riseproject-dev/sw-ecosystem/projects.yml` for `acsylla`, `scylla`, and `cassandra`."
+        },
+        "findings": "No ecosystem report exists for `acsylla/acsylla` in `riseproject-dev/sw-ecosystem` (`project-reports/` has 584 files and `projects.yml` has 6571 lines; neither matches `acsylla`).",
+        "justification": "Verified by listing all 584 files in `riseproject-dev/sw-ecosystem/project-reports` and scanning all 6571 lines of `riseproject-dev/sw-ecosystem/projects.yml` that no report exists for `acsylla/acsylla`.",
+        "queries": [
+          "github-authenticated get_file_contents(riseproject-dev/sw-ecosystem, project-reports)",
+          "github-authenticated get_file_contents(riseproject-dev/sw-ecosystem, projects.yml)"
+        ],
+        "sources": [
+          {
+            "finding": "Directory listing of 584 reports contains no report for `acsylla` (only `scylla.md` for `scylladb/scylladb`, a separate C++ database server project).",
+            "url": "https://github.com/riseproject-dev/sw-ecosystem/tree/main/project-reports"
+          },
+          {
+            "finding": "Full 6571-line manifest contains no entry for `acsylla/acsylla` or `acsylla`.",
+            "url": "https://github.com/riseproject-dev/sw-ecosystem/blob/main/projects.yml"
+          }
+        ],
+        "status": "not_applicable"
+      },
+      "mailing_lists": {
+        "coverage": {
+          "complete": true,
+          "scope": "Checked `README.md`, `docs/`, GitHub issues/PRs, and web search for any mailing list, Google Group, Discourse forum, or chat channel associated with `acsylla`."
+        },
+        "findings": "No mailing list, Google Group, forum, or external community chat channel exists for `acsylla`; all user and maintainer discussions occur on GitHub Issues and PRs.",
+        "justification": "Checked `README.md`, `docs/`, and web search for mailing lists, forums, and chat channels; no such channel exists for `acsylla`, and all project discussion takes place on `acsylla/acsylla` GitHub Issues and PRs.",
+        "queries": [
+          "pi-web-access web_search('\"acsylla\" mailing list OR google groups OR forum OR discord')",
+          "local inspection of fork/README.md and fork/docs/"
+        ],
+        "sources": [
+          {
+            "finding": "Lists no mailing list, forum, or external chat channel; all project communication occurs via GitHub Issues and Pull Requests.",
+            "url": "https://github.com/acsylla/acsylla/blob/master/README.md"
+          },
+          {
+            "finding": "Users and maintainers discuss support, benchmarks, and roadmap directly in GitHub Issues.",
+            "url": "https://github.com/acsylla/acsylla/issues/90"
+          }
+        ],
+        "status": "not_applicable"
+      },
+      "maintainer_reviews": {
+        "coverage": {
+          "complete": true,
+          "scope": "Read reviews, review threads, and PR comments across all recent and platform-related pull requests (`#72`, `#73`, `#87`, `#97`, `#105`, `#106`, `#108`, `#109`, `#110`, `#111`) plus maintainer promotion issue `#69`."
+        },
+        "findings": "`acsylla` is maintained by two people: founder Pau Freixes (`@pfreixes`), who reviews and approves PRs and cuts PyPI/GitHub releases, and co-maintainer Whiteluna (`@whiteluna`, promoted in `#69`), who authors nearly all recent feature, performance, and CI/packaging PRs.\n\nIn reviews, `@pfreixes` focuses on CI passing cleanly, clear rationale for workflow structure (as in `#72`), understanding non-obvious logic (as in `#97`), and keeping `CHANGELOG.md` updated for releases (`#109`). Both maintainers are pragmatic and welcoming toward platform expansion (`aarch64` in `#72`, `musllinux` in `#105`, Python 3.15/3.15t in `#108`).",
+        "highlights": [
+          "Maintainers `@pfreixes` (founder, reviewer, release owner) and `@whiteluna` (co-maintainer, primary implementer) actively maintain the repo.",
+          "`@pfreixes` expects green CI, clear justification for workflow design (`#72`), concise explanations of non-obvious changes (`#97`), and `CHANGELOG.md` updates for releases (`#109`)."
+        ],
+        "queries": [
+          "github-authenticated pull_request_read(get_reviews/get_review_comments/get_comments) acsylla/acsylla #72, #73, #87, #97, #105, #106, #108, #109, #110, #111",
+          "github-authenticated issue_read(get/get_comments) acsylla/acsylla #69"
+        ],
+        "sources": [
+          {
+            "finding": "`@pfreixes` asked why aarch64 used a separate release workflow file and whether two workflows upload cleanly to GitHub Releases/PyPI; after `@whiteluna` explained QEMU build speed and isolation, `@pfreixes` approved (`#72#pullrequestreview-1167618834`).",
+            "url": "https://github.com/acsylla/acsylla/pull/72#discussion_r1013180989"
+          },
+          {
+            "finding": "On external contributor `@florczakraf`'s PR, `@pfreixes` thanked the contributor, asked concise clarifying questions on code intent in inline threads, and approved once answered.",
+            "url": "https://github.com/acsylla/acsylla/pull/97#pullrequestreview-3128210510"
+          },
+          {
+            "finding": "`@pfreixes` checked CI job results before merging and asked whether `CHANGELOG.md` was updated accordingly.",
+            "url": "https://github.com/acsylla/acsylla/pull/109#issuecomment-6191024988"
+          },
+          {
+            "finding": "`@pfreixes` approved `@whiteluna`'s PR adding musllinux CI/release workflows, `bin/build_musllinux_1_2_wheel.sh`, and `README.md` build instructions.",
+            "url": "https://github.com/acsylla/acsylla/pull/105#pullrequestreview-4295500293"
+          }
+        ],
+        "status": "searched"
+      },
+      "release_repositories": {
+        "coverage": {
+          "complete": true,
+          "scope": "Audited PyPI `acsylla` 1.2.0 (all 45 files), `pypi.riseproject.dev/simple/acsylla/`, GitHub Release `v1.2.0`, every direct and transitive Python build/test dependency on public PyPI, and PyPA's `manylinux_2_39_riscv64` and `musllinux_1_2_riscv64` container image definitions."
+        },
+        "findings": "Releases are published directly from `acsylla/acsylla` via tag-triggered GitHub Actions workflows to both PyPI and GitHub Releases; there is no separate release repository.\n\n- **PyPI `acsylla` 1.2.0**: 45 wheels (9 Python targets x 5 platforms: Linux x86_64/aarch64 manylinux_2_28 and musllinux_1_2, plus macOS universal2), 0 sdists, 0 riscv64 wheels.\n- **Build and test dependency audit**: Every direct and transitive build/test dependency (`Cython`, `setuptools`, `wheel`, `auditwheel`, `pytest`, `pytest-asyncio`, `pytest-cov`, `coverage`, `pluggy`, `iniconfig`, `packaging`, `pyelftools`) has compatible pure-Python or native `riscv64` wheels on public PyPI. Neither `PIP_EXTRA_INDEX_URL=https://pypi.riseproject.dev/simple` nor `PIP_PREFER_BINARY=true` is required.\n- **PyPA riscv64 containers**: Both `quay.io/pypa/manylinux_2_39_riscv64` and `quay.io/pypa/musllinux_1_2_riscv64` exist and bundle CPython 3.9..3.15t.",
+        "queries": [
+          "PyPI JSON API audit for acsylla==1.2.0 and all build/test dependencies (Cython, setuptools, wheel, auditwheel, pytest, pytest-asyncio, pytest-cov, coverage, pluggy, iniconfig, packaging, pyelftools)",
+          "pi-web-access fetch_content('https://pypi.riseproject.dev/simple/acsylla/')",
+          "github-authenticated get_release_by_tag(acsylla/acsylla, v1.2.0)",
+          "github-authenticated get_file_contents(pypa/manylinux, README.rst & docker/Dockerfile & .github/workflows/build.yml)"
+        ],
+        "sources": [
+          {
+            "finding": "Latest release `1.2.0` publishes 45 wheels across cp39-cp315t for `manylinux_2_24/2_28` (`x86_64`, `aarch64`), `musllinux_1_2` (`x86_64`, `aarch64`), and `macosx` (`universal2`); 0 sdists and 0 `riscv64` wheels. `home_page` links `http://github.com/acsylla/acsylla`.",
+            "url": "https://pypi.org/pypi/acsylla/json"
+          },
+          {
+            "finding": "RISE index hosts downstream `manylinux_2_39_riscv64` wheels for `acsylla` 1.1.0, 1.1.1, 1.1.2, and 1.2.0 (cp312, cp313, cp314, cp314t), proving riscv64 wheel compatibility.",
+            "url": "https://pypi.riseproject.dev/simple/acsylla/"
+          },
+          {
+            "finding": "`coverage` 7.18.0 (transitive test dep of `pytest-cov`) publishes 14 native `riscv64` wheels on public PyPI covering both `manylinux_2_31_riscv64.manylinux_2_39_riscv64` and `musllinux_1_2_riscv64` plus a pure-Python wheel; `Cython` 3.3.2, `setuptools` 84.2.1, `wheel` 0.48.0, `auditwheel` 6.8.2, `pytest` 9.2.0, `pytest-asyncio` 1.5.0, `pytest-cov` 7.1.0, `pluggy` 1.7.0, `iniconfig` 2.3.1, `packaging` 26.4, and `pyelftools` 0.33 all publish pure-Python `any` wheels on public PyPI.",
+            "url": "https://pypi.org/pypi/coverage/json"
+          },
+          {
+            "finding": "Confirms official PyPA images `quay.io/pypa/manylinux_2_39_riscv64` (AlmaLinux/RockyLinux 10 based) and `quay.io/pypa/musllinux_1_2_riscv64` (Alpine Linux 3.22 based), both bundling CPython 3.9 through 3.15t per `docker/Dockerfile`.",
+            "url": "https://github.com/pypa/manylinux/blob/main/README.rst"
+          }
+        ],
+        "status": "searched"
+      },
+      "tracking_issue": {
+        "coverage": {
+          "complete": true,
+          "scope": "Read the complete tracking issue description, verified 0 comments exist on `riseproject-dev/porting-agent#60`, read `/tmp/gh-aw/agent/history.json` (0 steering items, 0 prior plans, 0 timeline entries), and read the linked downstream recipe and wheel manifest in `riseproject-dev/python-wheels`."
+        },
+        "findings": "Tracking issue `riseproject-dev/porting-agent#60` requests riscv64 support for `acsylla/acsylla` (`acsylla` 1.2.0). There are no comments on the tracking issue and no prior planning or development attempts in `/tmp/gh-aw/agent/history.json`.\n\nThe linked downstream recipe in `riseproject-dev/python-wheels` demonstrates that `acsylla` 1.2.0 builds and passes its entire `pytest` test suite on `manylinux_2_39_riscv64` without patching any C++, Cython, or Python source files. It also documents a key test-environment constraint: the upstream `docker-compose.yml` image `cassandra:latest` has no `linux/riscv64` manifest, which is avoided cleanly when running on `ubuntu-latest` (x86_64) with QEMU emulation as upstream already does for `aarch64`.",
+        "queries": [
+          "github-authenticated issue_read(get) riseproject-dev/porting-agent#60",
+          "github-authenticated issue_read(get_comments) riseproject-dev/porting-agent#60",
+          "github-authenticated get_file_contents riseproject-dev/python-wheels .github/workflows/build-acsylla.yml",
+          "github-authenticated get_file_contents riseproject-dev/python-wheels docs/packages/acsylla.yaml"
+        ],
+        "sources": [
+          {
+            "finding": "Tracking issue opened by `@luhenry` requesting riscv64 upstreaming for `acsylla/acsylla` (`acsylla` 1.2.0), noting it is a Level-0 candidate whose build/test dependencies are all on public PyPI; 0 comments posted.",
+            "url": "https://github.com/riseproject-dev/porting-agent/issues/60"
+          },
+          {
+            "finding": "Downstream cibuildwheel recipe builds `acsylla` for `manylinux_2_39_riscv64` using `make install-driver` and `make cythonize` with zero source patches, and runs the full `pytest -v tests` suite against Cassandra 5.0.9 on Temurin 17 because `cassandra:latest` has no riscv64 Docker image.",
+            "url": "https://github.com/riseproject-dev/python-wheels/blob/main/.github/workflows/build-acsylla.yml"
+          },
+          {
+            "finding": "Confirms successful riscv64 wheel builds for `acsylla` 1.1.0, 1.1.1, 1.1.2, and 1.2.0 on `manylinux_2_39_riscv64` for cp312, cp313, cp314, and cp314t.",
+            "url": "https://github.com/riseproject-dev/python-wheels/blob/main/docs/packages/acsylla.yaml"
+          }
+        ],
+        "status": "searched"
+      },
+      "upstream_issues": {
+        "coverage": {
+          "complete": true,
+          "scope": "Listed all 43 issues (100% of the repository issue corpus, `hasNextPage: false`) across all states, ran targeted search queries for RISC-V and architecture keywords, and read key governance and compatibility issues (`#69`, `#90`, `#102`, `#26`)."
+        },
+        "findings": "All 43 issues in `acsylla/acsylla` were listed and inspected (`hasNextPage: false`). Zero issues mention RISC-V or `riscv64`. Governance issue `#69` documents the promotion of `@whiteluna` to co-maintainer alongside founder `@pfreixes`, and `#90` confirms active maintenance.",
+        "queries": [
+          "github-authenticated list_issues(acsylla/acsylla, state=all, perPage=100)",
+          "github-authenticated search_issues(acsylla/acsylla, query='riscv riscv64 rv64 aarch64 arm64 architecture')",
+          "github-authenticated issue_read(get/get_comments) acsylla/acsylla #90, #69, #102, #26"
+        ],
+        "sources": [
+          {
+            "finding": "Complete listing of all 43 issues in `acsylla/acsylla` (all closed) contains zero mentions of RISC-V, riscv64, rv64, or RVV.",
+            "url": "https://github.com/acsylla/acsylla/issues"
+          },
+          {
+            "finding": "Pau Freixes (`@pfreixes`) promoted Whiteluna (`@whiteluna`) to official maintainer with merge and release responsibilities.",
+            "url": "https://github.com/acsylla/acsylla/issues/69"
+          },
+          {
+            "finding": "`@whiteluna` confirmed the project is actively maintained and production-ready, with `@pfreixes` also participating in technical discussion.",
+            "url": "https://github.com/acsylla/acsylla/issues/90"
+          },
+          {
+            "finding": "Python 3.14 support request resolved by `@whiteluna` pointing to `v1.0.2`, showing prompt responsiveness to platform and Python version support.",
+            "url": "https://github.com/acsylla/acsylla/issues/102"
+          }
+        ],
+        "status": "searched"
+      },
+      "upstream_pull_requests": {
+        "coverage": {
+          "complete": true,
+          "scope": "Listed all 68 pull requests (100% of the repository PR corpus) across all states, searched for architecture and Linux wheel keywords, and inspected full metadata, reviews, comments, and changed files for all relevant platform, CI, release, and external-contributor PRs."
+        },
+        "findings": "All 68 pull requests in `acsylla/acsylla` were listed and inspected. Zero pull requests mention RISC-V or `riscv64`.\n\nArchitecture and platform precedent is clear and consistent: `#72` introduced `aarch64` manylinux builds as a separate workflow running `ubuntu-latest` + `docker/setup-qemu-action@v3` + PyPA Docker images, and `#105` followed the exact same per-architecture workflow file pattern when adding `musllinux_1_2` (`x86_64` and `aarch64`), updating `README.md` with local `docker run` build commands at the same time. `#108` extended all 10 workflows to Python 3.15 and 3.15t.",
+        "queries": [
+          "github-authenticated list_pull_requests(acsylla/acsylla, state=all, perPage=100)",
+          "github-authenticated search_pull_requests(acsylla/acsylla, query='riscv OR riscv64 OR aarch64 OR arm64 OR musllinux OR manylinux')",
+          "github-authenticated pull_request_read(get/get_reviews/get_comments/get_review_comments/get_files) acsylla/acsylla #72, #73, #87, #97, #104, #105, #106, #108, #109, #110, #111"
+        ],
+        "sources": [
+          {
+            "finding": "Introduced separate `aarch64` release workflow running inside PyPA manylinux Docker via QEMU on `ubuntu-latest`; `@pfreixes` questioned separate workflow files and approved after `@whiteluna` explained QEMU slowness and isolation.",
+            "url": "https://github.com/acsylla/acsylla/pull/72"
+          },
+          {
+            "finding": "Initial PR for musllinux builds by `@whiteluna`, closed unmerged and folded into `#105`.",
+            "url": "https://github.com/acsylla/acsylla/pull/104"
+          },
+          {
+            "finding": "Added `ci-musllinux-{x86_64,aarch64}.yml`, `release-musllinux-{x86_64,aarch64}.yml`, `bin/build_musllinux_1_2_wheel.sh`, and `README.md` musllinux build instructions; approved by `@pfreixes`.",
+            "url": "https://github.com/acsylla/acsylla/pull/105"
+          },
+          {
+            "finding": "Added Python 3.15 and 3.15t across all 10 CI and release workflows; approved by `@pfreixes`.",
+            "url": "https://github.com/acsylla/acsylla/pull/108"
+          },
+          {
+            "finding": "Release 1.2.0 PR adding jemalloc 5.3.0 (with `Linux-aarch64` `--with-lg-page=16` in `Makefile`) and cpp-driver patches; approved by `@pfreixes`.",
+            "url": "https://github.com/acsylla/acsylla/pull/110"
+          }
+        ],
+        "status": "searched"
+      },
+      "website": {
+        "coverage": {
+          "complete": true,
+          "scope": "Checked `setup.py`, PyPI metadata, `README.md`, `docs/`, issue `#26` (Read the Docs), and web search; probed `https://acsylla.readthedocs.io/en/latest/` directly."
+        },
+        "findings": "The project has no standalone website or hosted Read the Docs site; `setup.py` and PyPI point exclusively to `https://github.com/acsylla/acsylla`, and `https://acsylla.readthedocs.io/en/latest/` returns HTTP 404.",
+        "justification": "Verified via `setup.py`, PyPI `project_urls`, issue `#26`, web search, and a direct probe of `https://acsylla.readthedocs.io/en/latest/` (HTTP 404) that `acsylla` has no separate project website outside GitHub and PyPI.",
+        "queries": [
+          "local inspection of fork/setup.py url field and PyPI project_urls",
+          "pi-web-access web_search('acsylla readthedocs documentation blog')",
+          "pi-web-access fetch_content('https://acsylla.readthedocs.io/en/latest/')"
+        ],
+        "sources": [
+          {
+            "finding": "Sets `url=\"http://github.com/acsylla/acsylla\"`; no separate project website is declared.",
+            "url": "https://github.com/acsylla/acsylla/blob/master/setup.py"
+          },
+          {
+            "finding": "Read the Docs publishing issue was closed without establishing a hosted documentation site, and `https://acsylla.readthedocs.io/en/latest/` returns HTTP 404.",
+            "url": "https://github.com/acsylla/acsylla/issues/26"
+          }
+        ],
+        "status": "not_applicable"
+      }
+    },
+    "schema_version": 4,
+    "summary": "`acsylla` is a high-performance asyncio Python client for Apache Cassandra and ScyllaDB built as a Cython/C++ extension statically linking `scylladb/cpp-driver`, `libuv` 1.53.0, and `jemalloc` 5.3.0. Its latest release (`v1.2.0`) publishes 45 binary wheels on PyPI across Python 3.9 through 3.15t for `manylinux_2_28` (`x86_64`, `aarch64`), `musllinux_1_2` (`x86_64`, `aarch64`), and `macosx` (`universal2`), with no source distribution and no `riscv64` wheels.\n\nNo prior RISC-V issues or pull requests exist upstream. Downstream builds in `riseproject-dev/python-wheels` already proved that `acsylla` 1.2.0 compiles cleanly and passes the full `pytest` suite on `manylinux_2_39_riscv64` without any source patches. All build and test dependencies (`Cython`, `setuptools`, `wheel`, `auditwheel`, `pytest`, `pytest-asyncio`, `pytest-cov`, `coverage`) are available on public PyPI as pure-Python or native `riscv64` wheels, so no extra RISE package index is required. Official PyPA images `quay.io/pypa/manylinux_2_39_riscv64` and `quay.io/pypa/musllinux_1_2_riscv64` provide all nine upstream Python targets (3.9 through 3.15t). The recommended path is `develop` under `configuration_integration` to add riscv64 CI and PyPI release workflows following upstream's per-architecture `ubuntu-latest` + QEMU topology.",
+    "tracking_issue_description_digest": "fad707d0930481bd51c5b350050dd5fc19ef7f75bce68e20725e342bd2dad151"
+  },
+  "digests": {
+    "artifact": "sha256:d02046a56625c54904d257c490cfc62279d0f3ea76e7a6084f97f520e7feb76b"
+  },
+  "evidence_id": "plan-acsylla--acsylla--60-r0",
+  "kind": "plan",
+  "limitations": [],
+  "policy_version": "2026-11-18.1-proposed",
+  "schema_version": 1,
+  "summary": "Planned `develop` (`configuration_integration`) for `acsylla/acsylla` to add `manylinux_2_39_riscv64` and `musllinux_1_2_riscv64` CI and release workflows matching upstream's per-architecture `ubuntu-latest` + QEMU precedent. All build and test dependencies are on public PyPI, and downstream RISE builds already confirmed `acsylla` 1.2.0 builds and passes all tests on riscv64 with zero source patches."
+}

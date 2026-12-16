@@ -1,0 +1,149 @@
+{
+  "collected_at": "2026-12-16T21:36:00.721364+00:00",
+  "contribution_id": "acsylla--acsylla/60",
+  "data": {
+    "admission_class": "configuration_integration",
+    "allowed_operations": [
+      "append",
+      "rewrite"
+    ],
+    "allowed_paths": [
+      ".github/workflows/*",
+      "bin/*",
+      "Makefile",
+      "README.md",
+      "CHANGELOG.md"
+    ],
+    "base_ref": "master",
+    "base_sha": "2a58f256fde8932ad080c0f5727acb117c29b0ee",
+    "context": {
+      "commit_rules": {
+        "body_line_max_length": null,
+        "body_required": false,
+        "max_commits": null,
+        "signed_off_by_required": false,
+        "title_capitalization": "upper",
+        "title_max_length": null,
+        "title_prefix_required": false,
+        "title_prefixes": [],
+        "title_trailing_period": "forbidden"
+      },
+      "history": {
+        "evidence_id": "history-016b1e31022e25c8fa463421af3db383",
+        "path": ".state/evidence/history-016b1e31022e25c8fa463421af3db383.json",
+        "sha256": "16dd7196e5af0e9cbfe4748d41eeeb9a1df90fc54c5ab08ad3f82d4c60049fef"
+      },
+      "reason_evidence": [
+        {
+          "data": {
+            "dependency_graph": {
+              "assessment": "`acsylla` 1.2.0 has zero runtime Python dependencies, 12 optional `dev`-extra dependencies, and 1 recorded reverse dependency (`asyncdb` 2.16.5). Cross-checking the project graph against `setup.py` and `pyproject.toml` confirms that all 12 `core:hasDependency` targets in the graph (`Cython`, `setuptools`, `pytest`, `pytest-asyncio`, `pytest-cov`, `pytest-mock`, `asynctest`, `black`, `click`, `isort`, `flake8`, `mypy`) come exclusively from `extras_require={\"dev\": dev_requires}` in `setup.py`; `install_requires` is empty.\n\nIn `pyproject.toml`, `[build-system].requires` adds `wheel` alongside `setuptools` and `Cython`, and the wheel build scripts also install `auditwheel` (which depends on `pyelftools` and `packaging`). The project graph omits `wheel` and `auditwheel` because it indexes PyPI wheel `Requires-Dist` metadata rather than PEP 517 build-system or shell-script requirements. Native C/C++ dependencies (`scylladb/cpp-driver` git submodule, `libuv` 1.53.0, `jemalloc` 5.3.0, and system OpenSSL/zlib) are statically linked or bundled via `auditwheel`."
+            },
+            "proposal": {
+              "admission_class": "configuration_integration",
+              "allowed_paths": [
+                ".github/workflows/*",
+                "bin/*",
+                "Makefile",
+                "README.md",
+                "CHANGELOG.md"
+              ],
+              "decision": "develop",
+              "path_coverage": [
+                {
+                  "area": "build",
+                  "assessment": "`bin/build_manylinux_2_28_wheel.sh` (or a new `bin/build_manylinux_2_39_wheel.sh` matching upstream's versioned script naming) and `bin/build_musllinux_1_2_wheel.sh` build `libuv`, `jemalloc`, `cpp-driver`, and the repaired wheel inside the PyPA containers. `Makefile` drives `install-jemalloc` and `install-driver` and may benefit from `-j$(nproc)` parallel compilation to stay well within GitHub Actions job timeouts under QEMU.",
+                  "paths": [
+                    "bin/*",
+                    "Makefile"
+                  ]
+                },
+                {
+                  "area": "test",
+                  "assessment": "New `.github/workflows/ci-linux-riscv64.yml` and `.github/workflows/ci-musllinux-riscv64.yml` workflows will build riscv64 wheels on `push`/`pull_request` to `master`, launch `cassandra:latest` via `docker compose up -d` on `ubuntu-latest`, and execute `/io/bin/test.sh` inside the riscv64 PyPA containers with `--network=host`.",
+                  "paths": [
+                    ".github/workflows/*",
+                    "bin/*"
+                  ]
+                },
+                {
+                  "area": "release",
+                  "assessment": "New `.github/workflows/release-linux-riscv64.yml` and `.github/workflows/release-musllinux-riscv64.yml` workflows triggered on `v*` tags will build, test, and publish `manylinux_2_39_riscv64` and `musllinux_1_2_riscv64` wheels to GitHub Releases and PyPI (`secrets.PYPY_RELEASE_UPLOAD`) using distinct artifact names.",
+                  "paths": [
+                    ".github/workflows/*"
+                  ]
+                },
+                {
+                  "area": "packaging",
+                  "assessment": "`setup.py` and `pyproject.toml` are already architecture-agnostic (`platforms=[\"*nix\"]`, static linking against `libscylla-cpp-driver_static.a`, `libjemalloc_pic.a`, and `libuv.a`). No packaging metadata changes are required.",
+                  "paths": []
+                },
+                {
+                  "area": "documentation",
+                  "assessment": "`README.md` documents CI badges and `Build your own package` `docker run` commands for `x86_64` and `aarch64` (`manylinux_2_28` and `musllinux_1_2`) and should be updated with `riscv64` (`manylinux_2_39_riscv64` and `musllinux_1_2_riscv64`) examples. `CHANGELOG.md` is included in case a release note entry is appropriate.",
+                  "paths": [
+                    "README.md",
+                    "CHANGELOG.md"
+                  ]
+                },
+                {
+                  "area": "native_sources",
+                  "assessment": "Neither `acsylla/_cython/` nor `vendor/cpp-driver` (with all 13 `vendor/*.patch` files) has x86/arm64-only code paths blocking riscv64, and `jemalloc` 5.3.0 uses default 4 KiB pages on Linux/riscv64. Downstream `riseproject-dev/python-wheels` already built and passed the full `pytest` suite on `manylinux_2_39_riscv64` with zero source patches.",
+                  "paths": []
+                }
+              ]
+            }
+          },
+          "evidence_id": "plan-acsylla--acsylla--60-r0",
+          "kind": "plan",
+          "limitations": [],
+          "reference": {
+            "path": ".state/evidence/plan-acsylla--acsylla--60-r0.json",
+            "sha256": "74c74fa51291494a45451a863ac09aef0d12cc2217eeea6430d0b578f2720f51"
+          },
+          "summary": "Planned `develop` (`configuration_integration`) for `acsylla/acsylla` to add `manylinux_2_39_riscv64` and `musllinux_1_2_riscv64` CI and release workflows matching upstream's per-architecture `ubuntu-latest` + QEMU precedent. All build and test dependencies are on public PyPI, and downstream RISE builds already confirmed `acsylla` 1.2.0 builds and passes all tests on riscv64 with zero source patches."
+        }
+      ],
+      "requested_at": "2026-12-16T21:36:00.721364+00:00",
+      "tracking_issue": {
+        "description": "### Upstream repository\n\nhttps://github.com/acsylla/acsylla\n\n### Packages\n\nacsylla\n\n### Upstream target branch\n\n_No response_\n\n### Additional notes\n\nLevel-0 riscv64 upstreaming candidate from the python-wheels dependency graph (snapshot 2026-11-30, riseproject-dev/python-wheels@1fabedb). All of its runtime, build and test dependencies are on pypi.org as pure-Python or riscv64 wheels (or as sdists RISE doesn't host). Upstream can build and test riscv64 wheels without pypi.riseproject.dev.\n\n- downstream recipe: https://github.com/riseproject-dev/python-wheels/blob/main/.github/workflows/build-acsylla.yml (cibuildwheel)\n- version analysed: 1.2.0 (no riscv64 wheel on pypi.org)\n- build requirements: `Cython`, `setuptools`, `wheel`\n- runtime dependencies: none\n- test requirements used downstream: `pytest`, `pytest-asyncio`, `pytest-cov`\n\n---\n_Generated by [Claude Code](https://claude.ai/code)_",
+        "description_digest": "fad707d0930481bd51c5b350050dd5fc19ef7f75bce68e20725e342bd2dad151",
+        "id": 6703430309,
+        "number": 60,
+        "url": "https://github.com/riseproject-dev/porting-agent/issues/60"
+      }
+    },
+    "contribution_id": "acsylla--acsylla/60",
+    "dedupe_key": "acsylla--acsylla/60@g0.r1:development_patch",
+    "distributions": [
+      "acsylla"
+    ],
+    "expected_head": "2a58f256fde8932ad080c0f5727acb117c29b0ee",
+    "feedback_evidence_ids": [],
+    "fork": "riseproject-upstreaming/acsylla",
+    "fork_name": "acsylla",
+    "fork_repository_id": 1499810646,
+    "generation": 0,
+    "instructions": "The fork and its development branch riscv64-dev already exist: the controller created them before planning. Write the smallest patch to the fork's riscv64 branch that makes the upstream project build, test and release for Linux riscv64 through its own build, test and release tooling, following the nearest existing architecture pattern. The project's own CI must run on the fork: if a job is guarded to the upstream repository (for example `if: github.repository == 'owner/repo'`), lift the guard in a separate {debug} commit. The project's CI must build and test riscv64 on the fork following the project's runner topology (a native `ubuntu-24.04-riscv` row only where the project uses native per-architecture rows). If the project already has such a job, the fix may be only the {debug} commit. Review the committed series with the review loop of the worker prompt before you return it. Return the proposal and patch series as the artifact.",
+    "legacy_scope_extension": false,
+    "reason_ids": [
+      "plan-acsylla--acsylla--60-r0"
+    ],
+    "ref": "riscv64-dev",
+    "review_scope_extension": false,
+    "revision": 1,
+    "task": "development_patch",
+    "tracking_issue": 60,
+    "upstream": "acsylla/acsylla",
+    "upstream_facing": false,
+    "upstream_repository_id": 274756327
+  },
+  "digests": {
+    "task_id": "016b1e31022e25c8fa463421af3db383daaa56c8b4b77242c2748653aec6112b"
+  },
+  "evidence_id": "task-016b1e31022e25c8fa463421af3db383",
+  "kind": "task",
+  "policy_version": "2026-11-18.1-proposed",
+  "schema_version": 1,
+  "summary": "Task file of the development_patch task acsylla--acsylla/60@g0.r1:development_patch"
+}
