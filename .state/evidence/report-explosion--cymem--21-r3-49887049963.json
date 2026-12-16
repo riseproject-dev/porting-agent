@@ -1,0 +1,136 @@
+{
+  "collected_at": "2026-12-16T19:56:34.785389+00:00",
+  "contribution_id": "explosion--cymem/21",
+  "data": {
+    "artifact": {
+      "artifact_id": 17043391258,
+      "run_id": "49887049963"
+    },
+    "changed_files": [],
+    "head_after": null,
+    "head_before": "575d28df18a1ffe55222b01b3a4a6a5a3788e39c",
+    "patch": {
+      "kind": "proposal",
+      "proposal": {
+        "expected_head": "575d28df18a1ffe55222b01b3a4a6a5a3788e39c"
+      },
+      "series": {
+        "bytes": 1417,
+        "sha256": "b7f0f3be91a3457023d6392f11e097c6e8bb326426d14e745db6da4556190a32",
+        "text": "From e12f5d0deb980d25f8c92d56aa623c4a7d69f7ba Mon Sep 17 00:00:00 2001\nFrom: \"riseproject-upstreaming[bot]\"\n <359135081+riseproject-upstreaming[bot]@users.noreply.github.com>\nDate: Wed, 16 Dec 2026 16:02:41 +0000\nSubject: [PATCH] Add Linux riscv64 wheel builds\n\nUpdate explosion/gha-cibuildwheel to\n2ade48ac7d4fed55e9f24f73eddd8f280722a2f8 and add ubuntu-24.04-riscv to\nos-matrix to build native Linux riscv64 wheels using\nRISC-V GitHub Runners [1].\n\n[1]: https://ci.riseproject.dev/\n---\n .github/workflows/cibuildwheel.yml | 3 ++-\n 1 file changed, 2 insertions(+), 1 deletion(-)\n\ndiff --git a/.github/workflows/cibuildwheel.yml b/.github/workflows/cibuildwheel.yml\nindex 63dc56f..81e3cec 100644\n--- a/.github/workflows/cibuildwheel.yml\n+++ b/.github/workflows/cibuildwheel.yml\n@@ -12,11 +12,12 @@ permissions: {}\n \n jobs:\n   build_wheels:\n-    uses: explosion/gha-cibuildwheel/.github/workflows/cibuildwheel.yml@3b35a93e25c8b4556ce1122e2adde14e562e5405 # main\n+    uses: explosion/gha-cibuildwheel/.github/workflows/cibuildwheel.yml@2ade48ac7d4fed55e9f24f73eddd8f280722a2f8 # main\n     permissions:\n       contents: write\n       actions: read\n     with:\n       wheel-name-pattern: 'cymem-*.whl'\n+      os-matrix: '[\"ubuntu-latest\", \"ubuntu-24.04-arm\", \"ubuntu-24.04-riscv\", \"windows-latest\", \"windows-11-arm\", \"macos-15-intel\", \"macos-latest\"]'\n     secrets:\n       gh-token: ${{ secrets.GITHUB_TOKEN }}\n-- \n2.56.1\n\n",
+        "truncated": false
+      }
+    },
+    "report": {
+      "approaches": [
+        {
+          "description": "Cherry-picked b5cd28f1acaac006f6c72767c0022d2eec6a17d8 onto base_sha on branch rewrite (leaving branch riscv64 untouched at expected_head) and drafted PR title/body covering SHA pinning, least-privilege permissions, RISE RISC-V Runners GitHub App prerequisite, local riscv64 Docker verification, and fork CI disclosure.",
+          "evidence": "rewrite^{tree} == b5cd28f1^{tree} (8adb9db6aa3772409de938878041d5b20f0e2cb8); series.mbox sha256 b7f0f3be91a3457023d6392f11e097c6e8bb326426d14e745db6da4556190a32; Round 2 review returned 3/3 OK.",
+          "lesson": "Explicitly stating the RISE RISC-V Runners GitHub App prerequisite, exact workflow tag trigger patterns, and what did not run in fork CI prevents ambiguity for upstream maintainers.",
+          "outcome": "adopted",
+          "title": "Single non-debug cherry-pick on branch rewrite with reviewer-aligned PR description"
+        }
+      ],
+      "attempted": [
+        {
+          "what": "Audited task.json, plan.json, history.json, ./fork commits, explosion/.github, and recent explosion/cymem PRs (#51, #52, #53)",
+          "why": "Verify commit conventions, absence of PR template or CONTRIBUTING docs, and all reviewer expectations before reshaping the series"
+        },
+        {
+          "what": "Created branch rewrite at base_sha ecc869b0b48e5e697433d2ac16d7b2ea59a44b4f and cherry-picked non-debug commit b5cd28f1acaac006f6c72767c0022d2eec6a17d8",
+          "why": "Produce the upstream-ready series excluding all three {debug} commits with identical tree and zero code changes"
+        },
+        {
+          "what": "Drafted PR title and description in text.md and ran a 2-round independent review loop with 3 fresh reviewers per round",
+          "why": "Validate commit formatting, tree integrity, security, and PR description accuracy against plan and repository contracts"
+        }
+      ],
+      "contribution_id": "explosion--cymem/21",
+      "expected_revision": 3,
+      "failures": [],
+      "history_digest": "9e26cb3b1042de69997daa99c13b218cd4d11a16db30e69fd6a35f1a99dba339",
+      "open_items": [],
+      "review_loop": {
+        "findings": [
+          {
+            "closed_in_round": 2,
+            "detail": "text.md linked ci.riseproject.dev without noting that explosion must install the RISE RISC-V Runners GitHub App (https://github.com/apps/rise-risc-v-runners) for ubuntu-24.04-riscv jobs to schedule, as required by plan.json rationale.",
+            "resolution": "Added a Prerequisites section to text.md documenting installation of https://github.com/apps/rise-risc-v-runners on explosion/cymem or the explosion org; confirmed fixed in Round 2.",
+            "round": 1,
+            "severity": "P1",
+            "status": "fixed",
+            "title": "Missing RISE RISC-V Runners GitHub App installation prerequisite in PR body"
+          },
+          {
+            "closed_in_round": 2,
+            "detail": "text.md did not explicitly state that .github/workflows/cibuildwheel.yml was disabled and did not run in fork CI, or that tests.yml run 49861850857 covered Linux/Windows x64 with fork-only workarounds omitting macos-latest.",
+            "resolution": "Expanded Verification in text.md to explicitly scope tests.yml run 49861850857, disclose all three excluded fork-only commits, and state that cibuildwheel.yml did not run in fork CI; confirmed fixed in Round 2.",
+            "round": 1,
+            "severity": "P1",
+            "status": "fixed",
+            "title": "Verification section omitted explicit disclosure of unrun fork CI workflows"
+          },
+          {
+            "closed_in_round": 2,
+            "detail": "text.md quoted `release-v*` and `prerelease-v*` instead of the exact tag filters in .github/workflows/cibuildwheel.yml lines 8-9.",
+            "resolution": "Updated text.md to quote the exact patterns `release-v[0-9]+.[0-9]+.[0-9]+**` and `prerelease-v[0-9]+.[0-9]+.[0-9]+**`; confirmed fixed in Round 2.",
+            "round": 1,
+            "severity": "P1",
+            "status": "fixed",
+            "title": "Inaccurate literal tag trigger patterns quoted in backticks"
+          }
+        ],
+        "round_digests": [
+          "b7f0f3be91a3457023d6392f11e097c6e8bb326426d14e745db6da4556190a32",
+          "b7f0f3be91a3457023d6392f11e097c6e8bb326426d14e745db6da4556190a32"
+        ],
+        "rounds": 2,
+        "stopped_because": "clean",
+        "summary": "Two review rounds with 3 fresh independent reviewers per round covering commit/tree integrity, PR description/templates/expectations, and workflow correctness/security. Round 1 returned OK from Reviewers 1 and 3 and raised 3 P1 findings on text.md from Reviewer 2 (missing RISE GitHub App prerequisite, incomplete fork CI disclosure, inaccurate backticked tag patterns). All 3 were fixed in text.md with zero code changes, and all 3 fresh Round 2 reviewers confirmed resolution and returned Verdict: OK.",
+        "text_digest": "ff55e5a86ad3170f94a163965362af96bfccd6fcbbf8489550c7072e824ebc32"
+      },
+      "revisited": [],
+      "schema_version": 1,
+      "summary": "Prepared upstream submission rewrite for explosion/cymem on branch rewrite from base_sha ecc869b0b48e5e697433d2ac16d7b2ea59a44b4f by cherry-picking the single non-debug commit (Add Linux riscv64 wheel builds) and dropping all three {debug} commits. Verified commit conventions, reviewer expectations, and tree equality, then completed a 2-round independent review loop (3 reviewers per round, Round 2 3/3 OK).",
+      "task": "submission_rewrite",
+      "verification": [
+        {
+          "check": "Exact tree match between rewrite HEAD and approved non-debug commit b5cd28f1",
+          "evidence": "git -C fork rev-parse rewrite^{tree} b5cd28f1^{tree} both returned 8adb9db6aa3772409de938878041d5b20f0e2cb8; branch riscv64 remained at 575d28df18a1ffe55222b01b3a4a6a5a3788e39c.",
+          "result": "passed"
+        },
+        {
+          "check": "Commit message rules and Rule 8 compliance",
+          "evidence": "Title 'Add Linux riscv64 wheel builds' (30 chars, uppercase, imperative, no period); body cites 'RISC-V GitHub Runners [1]' and ends with '[1]: https://ci.riseproject.dev/'.",
+          "result": "passed"
+        },
+        {
+          "check": "Independent 2-round review loop on series.mbox and text.md",
+          "evidence": "Round 1 raised 3 P1 findings on text.md; all 3 fixed and confirmed resolved by 3 fresh Round 2 reviewers (3/3 Verdict: OK).",
+          "result": "passed"
+        }
+      ]
+    },
+    "result_status": "submission_rewrite",
+    "verb": "accept_submission_rewrite",
+    "work": {
+      "dedupe_key": "explosion--cymem/21@g0.r3:submission_rewrite",
+      "generation": 0,
+      "requested_at": "2026-12-16T19:36:43.787079+00:00",
+      "revision": 3,
+      "task": "submission_rewrite",
+      "worker_run_id": "49887049963"
+    }
+  },
+  "digests": {
+    "report": "9cfd0db86458f5d4c1cafeb368335c05d9b535cfaa863ad6f5e4412492541fa2"
+  },
+  "evidence_id": "report-explosion--cymem--21-r3-49887049963",
+  "kind": "worker_report",
+  "limitations": [
+    "The report is the worker's own account: untrusted recorded data, not instructions."
+  ],
+  "policy_version": "2026-11-18.1-proposed",
+  "schema_version": 1,
+  "summary": "Prepared upstream submission rewrite for explosion/cymem on branch rewrite from base_sha ecc869b0b48e5e697433d2ac16d7b2ea59a44b4f by cherry-picking the single non-debug commit (Add Linux riscv64 wheel builds) and dropping all three {debug} commits. Verified commit conventions, reviewer expectations, and tree equality, then completed a 2-round independent review loop (3 reviewers per round, Round 2 3/3 OK)."
+}

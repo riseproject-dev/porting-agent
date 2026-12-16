@@ -1,0 +1,147 @@
+{
+  "collected_at": "2026-12-16T19:56:34.785389+00:00",
+  "contribution_id": "legrandin--pycryptodome/24",
+  "data": {
+    "artifact": {
+      "artifact_id": 17042786190,
+      "run_id": "49884757395"
+    },
+    "changed_files": [
+      ".github/workflows/integration.yml",
+      ".github/workflows/wheels.yml"
+    ],
+    "head_after": "f5817ac78f1bfc332531123af798374b19fec478",
+    "head_before": "cb812bb66a9605c38fdfec7e4110b333beabf101",
+    "patch": {
+      "base": "cb812bb66a9605c38fdfec7e4110b333beabf101",
+      "head": "f5817ac78f1bfc332531123af798374b19fec478",
+      "kind": "pushed",
+      "ref": "riscv64-dev",
+      "repository": "riseproject-upstreaming/pycryptodome"
+    },
+    "report": {
+      "approaches": [
+        {
+          "description": "In Commit 1 (8b8542e), changed 'sudo apt-get install libubsan1' to 'sudo apt-get install -y libubsan1' and increased timeout-minutes to 60 on test_c_linux_riscv and 240 on build_linux_riscv. Preserved Commit 2 (e438023, {debug} wheels PR trigger) and added Commit 3 (f5817ac, {debug} disabling macos-15 in wheels.yml and integration.yml).",
+          "evidence": "All 4 build_linux_riscv legs in run 49857313990 ran exactly 60m19s-60m20s before cancellation; test_c_linux_riscv failed on '[Y/n] Abort.'; 4 macos-15 jobs cancelled with no_runner. Docker linux/riscv64 passed 31/31 C tests (exit 0); YAML valid; 3 reviewers returned 2 OK and 1 OK with notes (0 P0).",
+          "lesson": "RISE ubuntu-24.04-riscv runners do not default apt-get to Assume-Yes and need >60m for full python -m Crypto.SelfTest.",
+          "outcome": "adopted",
+          "title": "Fix apt-get -y, raise riscv64 job timeouts, and disable macos-15 in a {debug} commit"
+        },
+        {
+          "description": "Attempted to run src/test CMake build with -DHAVE_SANITIZERS=OFF and apt-get update inside the sandboxed linux/riscv64 Docker container.",
+          "evidence": "ports.ubuntu.com returned 403 from sandbox proxy and CMake still enabled HAVE_SANITIZERS_WITH_LIBATOMIC, causing ASan compilation to time out at 300s under QEMU.",
+          "lesson": "Pass both -DHAVE_SANITIZERS=OFF and -DHAVE_SANITIZERS_WITH_LIBATOMIC=OFF under QEMU user-mode emulation; ASan runs natively on ubuntu-24.04-riscv in CI.",
+          "outcome": "abandoned",
+          "title": "Running CMake C tests with -DHAVE_SANITIZERS=OFF alone in QEMU Docker"
+        }
+      ],
+      "attempted": [
+        {
+          "what": "Inspected history.json, ci-1499417135-49857571663-1, cilog-ci-1499417135-49857571663-1, and GitHub Actions check runs for runs 49857571663 (Wheels) and 49857313990 (Integration test).",
+          "why": "Identify exact root causes of the test_c_linux_riscv failure and all cancelled jobs on cb812bb."
+        },
+        {
+          "what": "Ran linux/riscv64 Docker reproduction verifying uname -m, toolchain versions, and 31/31 src/test C unit tests.",
+          "why": "Confirm riscv64 C unit tests pass cleanly in the pinned reproduction image before rewriting the series."
+        },
+        {
+          "what": "Rewrote the series on base_sha (a43666b9e5) with 1 non-debug commit (fixing apt-get -y and riscv64 timeouts in integration.yml) and 2 {debug} commits (fork PR wheels trigger and disabling macos-15 no_runner jobs).",
+          "why": "Fix every patch-caused failure and Rule 3 no_runner cancellation while keeping commit history clean and within max_commits."
+        },
+        {
+          "what": "Ran a 1-round independent review loop with 3 fresh reviewers covering correctness/regressions, tests/CI/security, and simplicity/scope/conventions.",
+          "why": "Verify the delivered series before publishing porting-out/."
+        }
+      ],
+      "contribution_id": "legrandin--pycryptodome/24",
+      "expected_revision": 2,
+      "failures": [
+        {
+          "evidence": "HAVE_SANITIZERS_WITH_LIBATOMIC remained ON when only -DHAVE_SANITIZERS=OFF was passed, and apt-get update failed with 403 against ports.ubuntu.com in sandbox. Resolved by omitting apt-get and passing both -DHAVE_SANITIZERS=OFF -DHAVE_SANITIZERS_WITH_LIBATOMIC=OFF (31/31 passed in 22.70s).",
+          "what": "First Docker C-test invocation timed out at 300s under QEMU"
+        }
+      ],
+      "history_digest": "7feb5dafd022d4343caf39b101e2500ec0f0fa7164411a77169a5d12b293c173",
+      "open_items": [
+        "Verify test_c_linux_riscv (with native ASan/UBSan and apt-get install -y libubsan1) and all 4 build_linux_riscv legs (with timeout-minutes: 240 and RISE cffi wheels) pass on native ubuntu-24.04-riscv in fork CI.",
+        "Optionally tighten timeout-minutes on build_linux_riscv and test_c_linux_riscv once actual native ubuntu-24.04-riscv runtimes are observed in fork CI."
+      ],
+      "review_loop": {
+        "findings": [
+          {
+            "closed_in_round": 1,
+            "detail": "Reviewer 3 noted plan.json mentioned cffi: [no] or libffi-dev and that PIP_EXTRA_INDEX_URL on ./.github/actions/install applies to pip calls on cffi: yes legs.",
+            "resolution": "Deferred: Rule 2 explicitly mandates setting PIP_EXTRA_INDEX_URL=https://pypi.riseproject.dev/simple and PIP_PREFER_BINARY=true in the narrowest scope (matrix.cffi == 'yes') when PyPI lacks a riscv64 wheel (cffi) and RISE hosts one.",
+            "round": 1,
+            "severity": "P1",
+            "status": "deferred",
+            "title": "build_linux_riscv uses PIP_EXTRA_INDEX_URL for cffi instead of libffi-dev or cffi: [no]"
+          },
+          {
+            "closed_in_round": 1,
+            "detail": "Reviewer 3 noted other build_* jobs use 60m and test_c_* jobs use 30m, and suggested tightening or commenting after measuring native riscv64 runtimes.",
+            "resolution": "Deferred: 240m is directly justified by all 4 build_linux_riscv legs timing out at 60m in run 49857313990; can be tightened after measuring actual native runtimes in the next fork CI run.",
+            "round": 1,
+            "severity": "P2",
+            "status": "deferred",
+            "title": "Higher timeout-minutes on build_linux_riscv (240) and test_c_linux_riscv (60) vs ARM64"
+          }
+        ],
+        "round_digests": [
+          "b126d5aa0b3aca9927316ec02bdf06ad93fb58c56117ad1433109451975e4475"
+        ],
+        "rounds": 1,
+        "stopped_because": "optional_only",
+        "summary": "Round 1 ran 3 fresh reviewers on series b126d5aa. Reviewer 1 (correctness/regressions) and Reviewer 2 (tests/CI/security) returned OK with 0 findings. Reviewer 3 (simplicity/scope/conventions) returned OK with notes: 0 P0, 1 P1 deferred because it contradicts Rule 2 (RISE pip index for cffi wheels), and 1 P2 note deferred until native riscv64 runtimes are measured."
+      },
+      "revisited": [],
+      "schema_version": 1,
+      "summary": "Fixed all fork CI failures on cb812bb: added -y to apt-get install libubsan1 and raised timeout-minutes on test_c_linux_riscv (60) and build_linux_riscv (240) after all 4 build_linux_riscv legs hit the 60m timeout; added a dedicated {debug} commit disabling macos-15 no_runner jobs on the fork. Verified 31/31 C tests in linux/riscv64 Docker and passed a 1-round 3-reviewer loop.",
+      "task": "development_repair",
+      "verification": [
+        {
+          "check": "linux/riscv64 container environment (uname -m, Python 3.12.3, GCC 13.3.0, CMake 3.28.3)",
+          "evidence": "exit 0, log sha256 b187e6a0520e8fa731c28c5d80bf706f6263a54fb0f37f9b2168104f360870f4",
+          "result": "passed"
+        },
+        {
+          "check": "src/test CMake C unit tests on linux/riscv64 (-DHAVE_SANITIZERS=OFF -DHAVE_SANITIZERS_WITH_LIBATOMIC=OFF)",
+          "evidence": "31/31 tests passed in 22.70s, exit 0, log sha256 1d413df54f1151339a92872a715237ac2a53308781a0c33c5ee8ce1202dee13a",
+          "result": "passed"
+        },
+        {
+          "check": "YAML syntax validation for .github/workflows/wheels.yml and .github/workflows/integration.yml",
+          "evidence": "python3 yaml.safe_load exited 0 for both files",
+          "result": "passed"
+        },
+        {
+          "check": "Native ubuntu-24.04-riscv ASan C tests and full Crypto.SelfTest",
+          "evidence": "Requires native ubuntu-24.04-riscv fork CI (QEMU user-mode emulation does not support ASan and times out on full SelfTest)",
+          "result": "not_run"
+        }
+      ]
+    },
+    "result_status": "pushed",
+    "verb": "record_pushed_patch",
+    "work": {
+      "dedupe_key": "legrandin--pycryptodome/24@g0.r2:development_repair",
+      "generation": 0,
+      "requested_at": "2026-12-16T19:25:48.131809+00:00",
+      "revision": 2,
+      "task": "development_repair",
+      "worker_run_id": "49884757395"
+    }
+  },
+  "digests": {
+    "report": "8bf9a5945d4fabaa7e776396ab9a34c03ce669af3bc844cc409696bae3d6fa5f"
+  },
+  "evidence_id": "report-legrandin--pycryptodome--24-r2-49884757395",
+  "kind": "worker_report",
+  "limitations": [
+    "The report is the worker's own account: untrusted recorded data, not instructions."
+  ],
+  "policy_version": "2026-11-18.1-proposed",
+  "schema_version": 1,
+  "summary": "Fixed all fork CI failures on cb812bb: added -y to apt-get install libubsan1 and raised timeout-minutes on test_c_linux_riscv (60) and build_linux_riscv (240) after all 4 build_linux_riscv legs hit the 60m timeout; added a dedicated {debug} commit disabling macos-15 no_runner jobs on the fork. Verified 31/31 C tests in linux/riscv64 Docker and passed a 1-round 3-reviewer loop."
+}

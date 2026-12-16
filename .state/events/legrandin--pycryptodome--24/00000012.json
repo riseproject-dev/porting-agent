@@ -1,0 +1,28 @@
+{
+  "at": "2026-12-16T19:56:34.785389+00:00",
+  "cause": {
+    "id": "branch:f5817ac78f1b",
+    "type": "observation"
+  },
+  "contribution_id": "legrandin--pycryptodome/24",
+  "details": {
+    "from_state": "development.waiting_ci",
+    "head": "f5817ac78f1bfc332531123af798374b19fec478",
+    "to_state": "development.waiting_ci",
+    "verb": "record_head_change"
+  },
+  "from": {
+    "revision": 2
+  },
+  "kind": "record_head_change",
+  "revision_bumped": true,
+  "run": {
+    "attempt": 1,
+    "id": 49890413964
+  },
+  "schema_version": 1,
+  "sequence": 12,
+  "to": {
+    "revision": 3
+  }
+}

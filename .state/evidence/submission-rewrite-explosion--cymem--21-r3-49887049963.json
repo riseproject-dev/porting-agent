@@ -1,0 +1,38 @@
+{
+  "collected_at": "2026-12-16T19:56:34.785389+00:00",
+  "contribution_id": "explosion--cymem/21",
+  "data": {
+    "approved_head": "575d28df18a1ffe55222b01b3a4a6a5a3788e39c",
+    "artifact": {
+      "artifact_id": 17043391258,
+      "expires_at": "2027-01-15T19:55:56Z",
+      "run_id": "49887049963"
+    },
+    "base_sha": "ecc869b0b48e5e697433d2ac16d7b2ea59a44b4f",
+    "body": "Add native Linux `riscv64` wheel builds to `.github/workflows/cibuildwheel.yml` using the `ubuntu-24.04-riscv` runner from [RISC-V GitHub Runners](https://ci.riseproject.dev/).\n\n### Summary of changes\n\n- Update `explosion/gha-cibuildwheel/.github/workflows/cibuildwheel.yml` from `3b35a93e25c8b4556ce1122e2adde14e562e5405` to `2ade48ac7d4fed55e9f24f73eddd8f280722a2f8` (`# main`), which introduces the `os-matrix` workflow input while keeping `pypa/cibuildwheel` v4.3.3 (`manylinux_2_39_riscv64` and `musllinux_1_2_riscv64` support).\n- Set `os-matrix` to add `ubuntu-24.04-riscv` alongside the existing default runners (`ubuntu-latest`, `ubuntu-24.04-arm`, `windows-latest`, `windows-11-arm`, `macos-15-intel`, `macos-latest`).\n- Preserve existing full-SHA action pinning and least-privilege `permissions:` blocks (`permissions: {}` at workflow level; `contents: write` and `actions: read` on `build_wheels`).\n\n### Prerequisites\n\n- The `ubuntu-24.04-riscv` runner is provided by the free [RISE RISC-V Runners GitHub App](https://github.com/apps/rise-risc-v-runners) (see [ci.riseproject.dev](https://ci.riseproject.dev/)). The app must be installed on the `explosion/cymem` repository (or the `explosion` organization) before release tag runs can schedule the `ubuntu-24.04-riscv` job.\n\n### Motivation and compatibility\n\n- `cymem` has no runtime dependencies, and all build and test dependencies (`setuptools`, `cython>=3.1`, `pytest`) are available on PyPI as pure-Python wheels.\n- `cymem/cymem.pyx` and `cymem/cymem.pxd` require no source changes for `riscv64`.\n\n### Verification\n\n- Local `linux/riscv64` Docker verification (Ubuntu 24.04 riscv64): built `cymem-2.0.16-cp312-cp312-linux_riscv64.whl` from source and ran `pytest --pyargs cymem -Werror -v` (2 passed).\n- Fork CI (`tests.yml`): [passing run](https://github.com/riseproject-upstreaming/cymem/actions/runs/49861850857) covering the Linux and Windows x64 test matrix (run on the development branch with temporary fork-only commits lifting the `github.repository_owner == 'explosion'` guard, running Python 3.9 on `ubuntu-24.04`, and omitting `macos-latest`; all fork-only commits are excluded from this PR).\n- `.github/workflows/cibuildwheel.yml` did **not** run in fork CI (it was disabled on the fork and triggers only on version tag pushes matching `release-v[0-9]+.[0-9]+.[0-9]+**` and `prerelease-v[0-9]+.[0-9]+.[0-9]+**`).",
+    "candidate_tree": "bfa03f9cb624d4ff0aa24570b5e7ca3dc63e1c79",
+    "clean_tree": "8adb9db6aa3772409de938878041d5b20f0e2cb8",
+    "commits": [
+      {
+        "message": "Add Linux riscv64 wheel builds\n\nUpdate explosion/gha-cibuildwheel to\n2ade48ac7d4fed55e9f24f73eddd8f280722a2f8 and add ubuntu-24.04-riscv to\nos-matrix to build native Linux riscv64 wheels using\nRISC-V GitHub Runners [1].\n\n[1]: https://ci.riseproject.dev/",
+        "tree": "8adb9db6aa3772409de938878041d5b20f0e2cb8"
+      }
+    ],
+    "head": "65cc033ad24a66a995d6d338023b310fe7f3ee10",
+    "reasons": [],
+    "rules_from": [],
+    "series_digest": "b7f0f3be91a3457023d6392f11e097c6e8bb326426d14e745db6da4556190a32",
+    "text_digest": "ff55e5a86ad3170f94a163965362af96bfccd6fcbbf8489550c7072e824ebc32",
+    "title": "Add Linux riscv64 wheel builds",
+    "verdict": "pass"
+  },
+  "digests": {
+    "series": "b7f0f3be91a3457023d6392f11e097c6e8bb326426d14e745db6da4556190a32"
+  },
+  "evidence_id": "submission-rewrite-explosion--cymem--21-r3-49887049963",
+  "kind": "submission_rewrite",
+  "limitations": [],
+  "policy_version": "2026-11-18.1-proposed",
+  "schema_version": 1,
+  "summary": "The submission rewrite passed the trusted check."
+}

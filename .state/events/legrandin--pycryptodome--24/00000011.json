@@ -1,0 +1,35 @@
+{
+  "at": "2026-12-16T19:56:34.785389+00:00",
+  "cause": {
+    "id": "49884757395",
+    "type": "result"
+  },
+  "contribution_id": "legrandin--pycryptodome/24",
+  "details": {
+    "branch_head": "f5817ac78f1bfc332531123af798374b19fec478",
+    "charged": [
+      "failed_tasks"
+    ],
+    "from_state": "development.agent_running",
+    "head": "f5817ac78f1bfc332531123af798374b19fec478",
+    "previous_head": "cb812bb66a9605c38fdfec7e4110b333beabf101",
+    "report_evidence_id": "report-legrandin--pycryptodome--24-r2-49884757395",
+    "result_status": "pushed",
+    "to_state": "development.waiting_ci",
+    "verb": "record_pushed_patch"
+  },
+  "from": {
+    "activity": "agent_running"
+  },
+  "kind": "record_pushed_patch",
+  "revision_bumped": false,
+  "run": {
+    "attempt": 1,
+    "id": 49890413964
+  },
+  "schema_version": 1,
+  "sequence": 11,
+  "to": {
+    "activity": "waiting_ci"
+  }
+}
