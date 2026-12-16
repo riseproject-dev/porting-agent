@@ -1646,6 +1646,22 @@ flowchart TB
     development_fix_needed ==>|request_patch| development_agent_running
 ```
 
+### O50. A renamed upstream repository is followed
+
+What does a contribution do when its upstream repository is renamed or transferred?
+
+**Decision.** GitHub keeps the repository id across a rename or a transfer and answers for it under the new name. When the id is the recorded one (or none is bound yet), the record follows: `upstream.full_name` becomes the new name, written beside the rows (`upstream_renamed`). The contribution id, its project, its tracking issue and its fork keep their names; the tracking issue number, not the name, identifies the contribution. `require_renamed_upstream` and the wait it entered are removed: a renamed repository is no failure. Another id is a changed identity, as before (`pause_on_identity_change`).
+
+```mermaid
+flowchart TB
+    subgraph queued["queued"]
+        queued_idle["queued.idle"]
+        queued_provisioning["queued.provisioning"]
+    end
+
+    queued_idle ==>|begin_provisioning| queued_provisioning
+```
+
 ## Further settled changes
 
 ### Planning runs again only by command

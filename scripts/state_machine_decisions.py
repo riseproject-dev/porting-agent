@@ -3096,6 +3096,21 @@ SETTLED_OPEN_ITEMS: tuple[Item, ...] = (
         highlighted=(("planning.idle", "dispatch_planning"),
                      ("development.fix_needed", "request_patch")),
     ),
+    Item(
+        "A renamed upstream repository is followed",
+        "What does a contribution do when its upstream repository is renamed or transferred?",
+        "GitHub keeps the repository id across a rename or a transfer and answers for it "
+        "under the new name. When the id is the recorded one (or none is bound yet), the "
+        "record follows: `upstream.full_name` becomes the new name, written beside the rows "
+        "(`upstream_renamed`). The contribution id, its project, its tracking issue and its "
+        "fork keep their names; the tracking issue number, not the name, identifies the "
+        "contribution. `require_renamed_upstream` and the wait it entered are removed: a "
+        "renamed repository is no failure. Another id is a changed identity, as before "
+        "(`pause_on_identity_change`).",
+        ("queued.idle", "queued.provisioning"),
+        edges=(("queued.idle", "begin_provisioning"),),
+        highlighted=(("queued.idle", "begin_provisioning"),),
+    ),
 )
 
 OPEN_ITEMS: tuple[Item, ...] = ()

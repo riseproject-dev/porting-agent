@@ -98,6 +98,9 @@ RECORDED_KINDS = {
                              "task admission."),
     "command:authorize-followup": "Recorded the authorized follow-up of this merged contribution.",
     "development_pr_created": "Created and verified the same-fork development PR.",
+    "record_renamed_upstream_wait_ended": ("Ended the wait for the renamed upstream repository: "
+                                           "the contribution follows its new name and continues "
+                                           "with the step that was due."),
     "ci_rerun_recorded": ("Read back the new attempt of the CI runs rerun on the exact head for the "
                           "interrupted jobs."),
     "record_fields_migrated": ("Recorded this contribution in the strict record schema: missing "
@@ -451,9 +454,8 @@ def _observed(event: dict, record: dict | None = None) -> str:
 # entries, and the reminders of their waits, are written in plain words
 # (`plain_message`): they name no verb, budget, field, state, or pending
 # action of the table.
-UNAVAILABLE_KINDS = frozenset({"require_base_branch", READS_EXHAUSTED,
-                               REPOSITORY_EXHAUSTED, "require_renamed_upstream"})
-REPOSITORY_KINDS = frozenset({REPOSITORY_EXHAUSTED, "require_renamed_upstream"})
+UNAVAILABLE_KINDS = frozenset({"require_base_branch", READS_EXHAUSTED, REPOSITORY_EXHAUSTED})
+REPOSITORY_KINDS = frozenset({REPOSITORY_EXHAUSTED})
 RENAMED_BASE_KINDS = frozenset({"follow_renamed_base", "resume_renamed_base"})
 READ_AGAIN_KINDS = frozenset({"resume_upstream_read"})
 UNAVAILABLE_PENDING = frozenset({lifecycle.BASE_BRANCH_UNAVAILABLE, lifecycle.UPSTREAM_UNAVAILABLE})
@@ -474,13 +476,10 @@ def _renamed(details: dict, when: str) -> str:
 
 def _unavailable_cause(kind: str, details: dict) -> str:
     """Which cause applied, in plain words: the branch does not exist, was
-    renamed, or could not be read; the repository could not be read or moved;
-    or the record followed a renamed branch."""
+    renamed, or could not be read; the repository could not be read; or the
+    record followed a renamed branch."""
     if kind in RENAMED_BASE_KINDS:
         return _renamed(details, "")
-    if details.get("repository_back") is True and kind not in REPOSITORY_KINDS:
-        return ("The upstream repository is back under its recorded name, but its base branch "
-                f"is not: {_unavailable_cause(kind, {k: v for k, v in details.items() if k != 'repository_back'})}")
     failed = ""
     if isinstance(details.get("count"), int):
         since = _quotable(details.get("since") or "")
@@ -491,10 +490,6 @@ def _unavailable_cause(kind: str, details: dict) -> str:
         failed += "."
     if kind in REPOSITORY_KINDS:
         repository = f"`{_quotable(details.get('repository'))}`"
-        if details.get("renamed_repository"):
-            return (f"Cause: GitHub now names the upstream repository {repository} "
-                    f"`{_quotable(details['renamed_repository'])}`: it was renamed or "
-                    "transferred." + failed)
         return (f"Cause: the upstream repository {repository} could not be read (it may have "
                 "been deleted, made private, or the token lost access)." + failed)
     if details.get("renamed_to"):
@@ -508,9 +503,7 @@ def _unavailable_cause(kind: str, details: dict) -> str:
 def _unavailable_guidance(record: dict, event: dict) -> str:
     """What a human can do while the upstream is unavailable. A wait that
     failed reads caused ends on its own once the upstream is read again, and
-    a resume reads it again at once; the wait a renamed repository caused
-    ends on its own once GitHub answers for it under its recorded name
-    again, and a resume before then waits again at once. A restart on
+    a resume reads it again at once. A restart on
     another branch is a refresh of the parked contribution: it is named
     only after a park, and never while the upstream PR is open, which
     refuses it."""
@@ -520,20 +513,9 @@ def _unavailable_guidance(record: dict, event: dict) -> str:
         return ""
     revision = record["revision"]
     by_reads = pending.get("counter") == "github_failures"
-    moved = (" A repository that was renamed or transferred is a new request: abandon this "
-             "one, and file a request for its new name.")
-    if pending["kind"] == lifecycle.UPSTREAM_UNAVAILABLE and by_reads:
-        return (" The pipeline keeps reading it and continues on its own once it can be read "
-                "again; a resume reads it again at once." + moved)
-    if pending["kind"] == lifecycle.UPSTREAM_UNAVAILABLE \
-            and record["upstream"].get("repository_id") is None:
-        return (" GitHub did not say which repository it is, so the pipeline does not continue "
-                "on its own: once the repository is back under its recorded name, a resume "
-                "continues; while GitHub names it otherwise, a resume only waits again." + moved)
     if pending["kind"] == lifecycle.UPSTREAM_UNAVAILABLE:
-        return (" The pipeline keeps reading it and continues on its own if GitHub answers for "
-                "the same repository under its recorded name again; while GitHub names it "
-                "otherwise, a resume only waits again." + moved)
+        return (" The pipeline keeps reading it and continues on its own once it can be read "
+                "again; a resume reads it again at once.")
     if by_reads:
         text = (" The pipeline keeps reading the branch and continues on its own once it can be "
                 "read again; a resume reads it again at once.")
@@ -587,11 +569,7 @@ def plain_message(event: dict, record: dict) -> str | None:
     if kind in READ_AGAIN_KINDS:
         what = ("repository" if details.get("pending_human_action") == lifecycle.UPSTREAM_UNAVAILABLE
                 else f"base branch {_branch(details)}")
-        # The wait a renamed repository caused (an event written before
-        # the merge of the two resumes names its own verb).
-        renamed = details.get("cause") == "renamed" or event["kind"] == "resume_renamed_upstream"
-        how = (" under its recorded name" if renamed else "")
-        return (f"The upstream {what} can be read again{how}, so the wait for it ends without "
+        return (f"The upstream {what} can be read again, so the wait for it ends without "
                 "a command, and the contribution continues with the step that was due.")
     if kind == "verify_upstream_pr" and details.get("renamed_to"):
         link = _link(details.get("url"))
@@ -1075,11 +1053,7 @@ def _plain_unavailable(event: dict, record: dict, kind: str, details: dict):
             else "The upstream base branch cannot be read.")
     if kind not in UNAVAILABLE_KINDS:
         what = _reminder(what)
-    if details.get("renamed_repository"):
-        action = Steps("This is a new request.",
-                       (("First post:", "abandon"),
-                        ("Then file a request for the new name.", None)))
-    elif (waiting and pending.get("counter") == "github_failures") \
+    if (waiting and pending.get("counter") == "github_failures") \
             or kind in (READS_EXHAUSTED, REPOSITORY_EXHAUSTED):
         action = _one("Nothing to do: the pipeline keeps reading it. To read it now, post this "
                       "command:", "resume")
@@ -1528,9 +1502,7 @@ def notifies(event: dict, source: str | None, target: str | None) -> bool:
     """Whether ``event`` is posted on the tracking issue (see above)."""
     if lifecycle.current_name(event["kind"]) in NOTICE_VERBS:
         return True
-    # A wait for an unavailable upstream is announced even when it replaces
-    # another wait of the same state (a renamed repository that is back
-    # under its recorded name, its base branch missing).
+    # A wait for an unavailable upstream is announced.
     if _kind(event) in UNAVAILABLE_KINDS:
         return True
     if lifecycle.current_name(event["kind"]) == "verify_upstream_pr" \

@@ -622,35 +622,24 @@ flowchart TB
     end
 
     queued_idle -->|exhaust_github_failures| queued_waiting_human
-    queued_idle -->|require_renamed_upstream| queued_waiting_human
     queued_provisioning -->|exhaust_github_failures| queued_waiting_human
-    queued_provisioning -->|require_renamed_upstream| queued_waiting_human
     planning_idle -->|exhaust_github_failures| planning_waiting_human
-    planning_idle -->|require_renamed_upstream| planning_waiting_human
     planning_waiting_human -->|resume_planning<br/>/upstreaming resume| planning_idle
     planning_waiting_human -->|resume_upstream_read| planning_idle
-    planning_waiting_human -->|require_base_branch| planning_waiting_human
     queued_waiting_human -->|resume_provisioning<br/>/upstreaming resume| queued_idle
     queued_waiting_human -->|resume_upstream_read| queued_idle
-    queued_waiting_human -->|require_base_branch| queued_waiting_human
     development_fix_needed -->|exhaust_github_failures| development_waiting_human
-    development_fix_needed -->|require_renamed_upstream| development_waiting_human
     development_waiting_human -->|resume_development<br/>/upstreaming resume| development_fix_needed
     development_waiting_human -->|resume_upstream_read| development_fix_needed
-    development_waiting_human -->|require_base_branch| development_waiting_human
     handoff_preparing -->|exhaust_github_failures| handoff_waiting_human
-    handoff_preparing -->|require_renamed_upstream| handoff_waiting_human
     handoff_waiting_human -->|resume_handoff<br/>/upstreaming resume| handoff_preparing
     handoff_waiting_human -->|resume_upstream_read| handoff_preparing
-    handoff_waiting_human -->|require_base_branch| handoff_waiting_human
     upstream_fix_needed -->|exhaust_github_failures| upstream_waiting_human
-    upstream_fix_needed -->|require_renamed_upstream| upstream_waiting_human
     upstream_waiting_human -->|resume_upstream_revision<br/>/upstreaming resume| upstream_fix_needed
     upstream_waiting_human -->|resume_upstream_read| upstream_fix_needed
-    upstream_waiting_human -->|require_base_branch| upstream_waiting_human
 ```
 
-When GitHub answers for the recorded repository id under another name (renamed or transferred), `require_renamed_upstream` waits at once with the pending action `upstream_unavailable` and no counter; when most failed reads of the retry window could not read the repository itself (deleted, made private, or the token lost access), the exhaustion of `github_failures`, `exhaust_github_failures`, leads to the same waits with the counter `github_failures`. Either wait is still read: once GitHub answers for the same repository under its recorded name again, `resume_upstream_read` ends the first, and once the repository can be read again, the same row (drawn in failure case 2) ends the second. A resume of the first while the repository is still named otherwise waits again at once. Once GitHub answers for the same repository under its recorded name but the upstream says that the base branch is missing or was renamed, `require_base_branch` replaces the first wait with the wait of the base branch. A repository that moved is abandoned, and a new request names its new name.
+When most failed reads of the retry window could not read the repository itself (deleted, made private, or the token lost access), the exhaustion of `github_failures`, `exhaust_github_failures`, waits with the pending action `upstream_unavailable` and the counter `github_failures`. The wait is still read, and once the repository can be read again, `resume_upstream_read` (drawn in failure case 2) ends it. A repository that GitHub answers for under another name (renamed or transferred) is no failure: it is read under that name, and the record follows it.
 
 ### Failure case 4: park, then restart as a clean generation or abandon
 

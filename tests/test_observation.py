@@ -31,7 +31,6 @@ from tests.helpers import (
     comment,
     contribution,
     policy,
-    refusal,
     runner_loss,
 )
 
@@ -1234,7 +1233,8 @@ class TestRefreshFromParkedBindsIdentity(unittest.TestCase):
     planning task, or keeps the record waiting when the upstream cannot be
     read."""
 
-    SNAPSHOT = {"repository_id": 1, "base_ref": "trunk", "base_sha": SHA_B}
+    SNAPSHOT = {"repository_id": 1, "full_name": "example/proj", "base_ref": "trunk",
+                "base_sha": SHA_B}
 
     def parked(self):
         return contribution(phase="parked", activity="idle", generation=1, revision=4,
@@ -1466,7 +1466,8 @@ class TestBaseBranchUnavailable(unittest.TestCase):
     another branch continues. A branch renamed while the upstream PR is open
     is followed without a human."""
 
-    SNAPSHOT = {"repository_id": 1, "base_ref": "main", "base_sha": SHA_B}
+    SNAPSHOT = {"repository_id": 1, "full_name": "example/proj", "base_ref": "main",
+                "base_sha": SHA_B}
     MISSING = {"error": "upstream base branch 'main' does not exist", "ref": "main",
                "base_ref": "main", "missing": True, "repository_id": 1}
     RENAMED = {"error": "upstream base branch 'master' was renamed", "ref": "master",
@@ -1475,9 +1476,8 @@ class TestBaseBranchUnavailable(unittest.TestCase):
                  "scope": "branch"}
     REPOSITORY = {"error": "GET /repos/example/proj: HTTP 404", "ref": "main",
                   "scope": "repository"}
-    MOVED = {"error": "GitHub names the upstream repository 'other/proj' now", "ref": "main",
-             "scope": "repository", "renamed_repository": "other/proj",
-             "renamed_repository_id": 1}
+    # GitHub answers for the same repository under another name.
+    MOVED = {"repository_id": 1, "full_name": "other/proj", "base_ref": "main", "base_sha": SHA_B}
     PR = {"id": 77, "number": 5, "url": "https://github.com/example/proj/pull/5",
           "head_repository_id": 2, "head_ref": "riscv64", "head_sha": SHA_A,
           "base_ref": "master", "registered_by": OWNER}
@@ -1647,7 +1647,7 @@ class TestBaseBranchUnavailable(unittest.TestCase):
                                  ["record_source_unavailable"])
         moved = collect.upstream_snapshots(self.Api(full_name="other/proj"),
                                            [self.idle()], [], policy())
-        self.assertEqual(moved, {"example/proj": dict(self.MOVED)})
+        self.assertEqual(moved, {"example/proj": dict(self.MOVED), "other/proj": dict(self.MOVED)})
 
     def test_the_collector_does_not_read_while_the_contribution_waits(self):
         resume = {"issue_number": 12, "comment": comment(
@@ -1918,12 +1918,7 @@ class TestBaseBranchUnavailable(unittest.TestCase):
         for rec, snapshot, verb, counter, cause, guidance in (
                 (spent, dict(self.REPOSITORY), "exhaust_github_failures", "github_failures",
                  "Cause: the upstream repository `example/proj` could not be read",
-                 "a resume reads it again at once"),
-                # GitHub names the same repository otherwise: at once, and no
-                # failed read is counted for it.
-                (self.queued(), dict(self.MOVED), "require_renamed_upstream", None,
-                 "Cause: GitHub now names the upstream repository `example/proj` `other/proj`",
-                 "while GitHub names it otherwise, a resume only waits again")):
+                 "a resume reads it again at once"),):
             with self.subTest(cause):
                 res = self.tick(rec, snapshot)
                 final = self.final(res, rec)
@@ -1939,7 +1934,7 @@ class TestBaseBranchUnavailable(unittest.TestCase):
                 self.assertIn(cause, text)
                 self.assertIn(guidance, text)
                 self.assertNotIn("does the same at once", text)
-                self.assertIn("abandon this one", text)
+                self.assertNotIn("abandon this one", text)
                 self.assertNotIn("branch=", text)
                 self.assertNotIn("base branch", text.split("Cause:", 1)[1].split("[Workflow", 1)[0])
                 # Its resume continues once the repository is read again:
@@ -2288,21 +2283,30 @@ class TestBaseBranchUnavailable(unittest.TestCase):
 
     # A renamed repository, and the cause of most of the run
 
-    def test_a_renamed_repository_of_the_same_id_waits_at_once(self):
+    def test_a_renamed_repository_of_the_same_id_is_followed(self):
+        for rec in (self.queued(), contribution(phase="development", activity="fix_needed")):
+            with self.subTest(engine.state_key(rec)):
+                snapshots = collect.upstream_snapshots(self.Api(full_name="other/proj"), [rec],
+                                                       [], policy())
+                self.assertIs(snapshots["other/proj"], snapshots["example/proj"])
+                res = self.tick(rec, snapshots["example/proj"])
+                final = self.final(res, rec)
+                self.assertEqual(final["upstream"]["full_name"], "other/proj")
+                self.assertEqual(final["contribution_id"], rec["contribution_id"])
+                self.assertEqual(final["upstream"]["repository_id"], 1)
+                self.assertFalse(final["paused"])
+                self.assertEqual(res.report["upstream_renamed"],
+                                 [{"contribution": rec["contribution_id"],
+                                   "full_name": "other/proj"}])
+                kinds = [e["kind"] for e in self.events(res)]
+                self.assertFalse({"require_base_branch", "record_source_unavailable",
+                                  "exhaust_github_failures"} & set(kinds), kinds)
+        # Another repository id under the new name is a changed identity.
         rec = contribution(phase="development", activity="fix_needed")
-        res = self.tick(rec, dict(self.MOVED))
+        res = self.tick(rec, dict(self.MOVED, repository_id=9))
         final = self.final(res, rec)
-        self.assertEqual(engine.state_key(final), "development.waiting_human")
-        self.assertEqual(final["pending_human_action"]["kind"], "upstream_unavailable")
-        self.assertIsNone(final["pending_human_action"]["counter"])
-        [event] = self.events(res)
-        self.assertEqual((event["kind"], event["details"]["renamed_repository"]),
-                         ("require_renamed_upstream", "other/proj"))
-        self.assertNotIn("count", event["details"])
-        self.assertNotIn("restarted", event["details"])
-        # Another repository id under the old name is no definitive answer.
-        res = self.tick(rec, dict(self.MOVED, renamed_repository_id=9))
-        self.assertEqual([e["kind"] for e in self.events(res)], ["record_source_unavailable"])
+        self.assertTrue(final["paused"])
+        self.assertEqual(final["upstream"]["full_name"], "example/proj")
 
     def test_the_exhaustion_names_the_cause_of_most_reads(self):
         # One verb exhausts the counter; the pending action it records
@@ -2366,227 +2370,6 @@ class TestBaseBranchUnavailable(unittest.TestCase):
                     self.assertIn("can be read again, so the wait for it ends without a command",
                                   text)
 
-    def test_the_wait_a_renamed_repository_caused_ends_once_it_is_read_again(self):
-        import status_ledger
-        rec = contribution(phase="development", activity="fix_needed")
-        wait = self.final(self.tick(rec, dict(self.MOVED)), rec)
-        self.assertEqual((wait["pending_human_action"]["kind"],
-                          wait["pending_human_action"]["counter"]), ("upstream_unavailable", None))
-        # One row ends the waits failed reads and a rename caused; it applies
-        # to this one once the repository is read under its recorded name.
-        self.assertIsNone(refusal(wait, "resume_upstream_read", policy=policy(), now=NOW,
-                                         facts={"upstream_read_again"}))
-        # Still named otherwise: it is read, and the wait stays.
-        api = self.Api(full_name="other/proj")
-        snapshot = collect.upstream_snapshots(api, [wait], [], policy())["example/proj"]
-        self.assertTrue(api.paths)
-        self.assertEqual(snapshot["renamed_repository"], "other/proj")
-        res = self.tick(wait, snapshot)
-        self.assertEqual(self.events(res), [])
-        # A resume while it is still named otherwise waits again at once.
-        res = self.tick(wait, dict(snapshot), self.resume(wait))
-        self.assertEqual([e["kind"] for e in self.events(res)],
-                         ["resume_development", "require_renamed_upstream"])
-        # Another repository under the recorded name does not end it.
-        res = self.tick(wait, dict(self.SNAPSHOT, repository_id=9))
-        self.assertNotIn("resume_upstream_read", [e["kind"] for e in self.events(res)])
-        # GitHub answers for the same repository under its recorded name.
-        api = self.Api()
-        snapshot = collect.upstream_snapshots(api, [wait], [], policy())["example/proj"]
-        # Not within the hold after the entry of the wait: a repository that
-        # alternates between names does not enter and leave it on every tick.
-        res = self.tick(wait, snapshot, now=T + timedelta(minutes=controller.RENAME_WAIT_HOLD_MINUTES - 1))
-        self.assertEqual(self.events(res), [])
-        self.assertIn("the rename wait is held", res.report["deferred"][-1]["why"])
-        res = self.tick(wait, snapshot, now=T + timedelta(minutes=controller.RENAME_WAIT_HOLD_MINUTES))
-        [event] = [e for e in self.events(res) if e["kind"] == "resume_upstream_read"]
-        self.assertEqual(event["details"]["to_state"], "development.fix_needed")
-        resumed = [r for k, r in res.staged if k == "contributions"
-                   and r["revision"] == wait["revision"] + 1][0]
-        self.assertIsNone(resumed["pending_human_action"])
-        self.assertTrue(status_ledger.notifies(dict(event, sequence=1),
-                                               "development.waiting_human",
-                                               "development.fix_needed"))
-        self.assertIn("can be read again under its recorded name", self.render(event, resumed))
-
-    def _rename_waits(self):
-        """Every state that reads the upstream base branch, with a record in
-        it that GitHub answers for under another name, and that answer."""
-        for state in lifecycle.BASE_BRANCH_WAITS:
-            phase, activity = state.split(".")
-            if state == "queued.idle":
-                rec = self.queued()
-            elif phase == "upstream_review":
-                rec = self.reviewing(activity)
-            else:
-                rec = contribution(phase=phase, activity=activity)
-            yield state, rec, dict(self.MOVED, ref=rec["upstream"]["base_ref"])
-
-    def test_a_human_resume_of_the_rename_wait_waits_again_in_every_state(self):
-        # The entry of the wait offers a resume: in every wait it is
-        # accepted, provisioning included, and while GitHub still names the
-        # repository otherwise the contribution waits again at once.
-        for state, rec, moved in self._rename_waits():
-            with self.subTest(state):
-                wait = self.final(self.tick(rec, moved), rec)
-                self.assertEqual(engine.state_key(wait), lifecycle.BASE_BRANCH_WAITS[state])
-                self.assertEqual((wait["pending_human_action"]["kind"],
-                                  wait["pending_human_action"]["counter"]),
-                                 ("upstream_unavailable", None))
-                self.assertIn(f"/upstreaming resume revision={wait['revision']}",
-                              self.render(self.events(self.tick(rec, moved))[-1], wait))
-                res = self.tick(wait, dict(moved), self.resume(wait))
-                self.assertEqual(res.report["commands"][0]["result"], "accepted",
-                                 res.report["commands"])
-                kinds = [e["kind"] for e in self.events(res)]
-                self.assertEqual(len(kinds), 2, kinds)
-                self.assertEqual(kinds[1], "require_renamed_upstream")
-                again = self.final(res, wait)
-                self.assertEqual(engine.state_key(again), engine.state_key(wait))
-                self.assertEqual((again["pending_human_action"]["kind"],
-                                  again["pending_human_action"]["counter"]),
-                                 ("upstream_unavailable", None))
-
-    def test_the_rename_wait_of_a_request_heals_only_on_the_same_repository(self):
-        # A request not bound yet records the id GitHub answered for, so that
-        # another repository created later under the recorded name is never
-        # bound in its place.
-        rec = self.queued()
-        wait = self.final(self.tick(rec, dict(self.MOVED)), rec)
-        self.assertEqual(wait["upstream"]["repository_id"], 1)
-        [event] = self.events(self.tick(rec, dict(self.MOVED)))
-        self.assertEqual(event["details"]["repository_id"], 1)
-        res = self.tick(wait, dict(self.SNAPSHOT, repository_id=9))
-        kinds = [e["kind"] for e in self.events(res)]
-        self.assertNotIn("resume_upstream_read", kinds)
-        self.assertEqual(self.final(res, wait)["upstream"]["repository_id"], 1)
-        self.assertIsNone(self.final(res, wait)["upstream"]["base_sha"])
-        res = self.tick(wait, dict(self.SNAPSHOT),
-                        now=T + timedelta(minutes=controller.RENAME_WAIT_HOLD_MINUTES))
-        self.assertIn("resume_upstream_read", [e["kind"] for e in self.events(res)])
-        healed = self.final(res, wait)
-        self.assertEqual((healed["upstream"]["repository_id"], healed["upstream"]["base_sha"]),
-                         (1, SHA_B))
-        # Without an id from GitHub, nothing is bound and the wait stays
-        # until a human resumes it; its entry says so.
-        unknown = self.final(self.tick(rec, dict(self.MOVED, renamed_repository_id=None)), rec)
-        self.assertEqual(engine.state_key(unknown), "queued.waiting_human")
-        self.assertIsNone(unknown["upstream"]["repository_id"])
-        [event] = self.events(self.tick(rec, dict(self.MOVED, renamed_repository_id=None)))
-        self.assertIn("does not continue on its own", self.render(event, unknown))
-        for snapshot in (dict(self.SNAPSHOT), dict(self.SNAPSHOT, repository_id=9),
-                         dict(self.MISSING)):
-            res = self.tick(unknown, snapshot)
-            self.assertEqual(res.staged, [], snapshot)
-            if snapshot.get("error"):
-                continue
-            self.assertIn({"contribution": unknown["contribution_id"],
-                           "why": "the renamed upstream repository has no recorded id; a "
-                                  "resume continues"}, res.report["deferred"])
-        res = self.tick(unknown, dict(self.SNAPSHOT), self.resume(unknown))
-        self.assertEqual(res.report["commands"][0]["result"], "accepted")
-        resumed = self.final(res, unknown)
-        self.assertEqual(engine.state_key(resumed), "queued.idle")
-        # The next read binds the request, and its provisioning begins.
-        res = self.tick(resumed, dict(self.SNAPSHOT))
-        begun = self.final(res, resumed)
-        self.assertEqual(engine.state_key(begun), "queued.provisioning")
-        self.assertEqual((begun["upstream"]["repository_id"], begun["upstream"]["base_sha"]),
-                         (1, SHA_B))
-
-    def test_a_renamed_repository_back_without_its_branch_waits_for_the_branch(self):
-        import status_ledger
-        rec = contribution(phase="development", activity="fix_needed")
-        wait = self.final(self.tick(rec, dict(self.MOVED)), rec)
-        api = self.Api(branches=())
-        missing = collect.upstream_snapshots(api, [wait], [], policy())["example/proj"]
-        self.assertEqual(missing, dict(self.MISSING))
-        renamed = dict(self.MISSING, error="upstream base branch 'main' was renamed",
-                       renamed_to="trunk")
-        for snapshot, cause in (
-                (missing, "Cause: the upstream says the base branch `main` does not exist."),
-                (renamed, "Cause: the upstream renamed the base branch `main` to `trunk`.")):
-            with self.subTest(cause):
-                res = self.tick(wait, dict(snapshot))
-                [event] = self.events(res)
-                self.assertEqual(event["kind"], "require_base_branch")
-                final = self.final(res, wait)
-                self.assertEqual(engine.state_key(final), "development.waiting_human")
-                self.assertEqual((final["pending_human_action"]["kind"],
-                                  final["pending_human_action"]["counter"]),
-                                 ("base_branch_unavailable", None))
-                self.assertEqual(final["revision"], wait["revision"])
-                self.assertTrue(status_ledger.notifies(dict(event, sequence=1),
-                                                       "development.waiting_human",
-                                                       "development.waiting_human"))
-                text = self.render(event, final)
-                self.assertIn(cause, text)
-                self.assertIn("Once the branch can be read again, resume.", text)
-                # The usual wait of the base branch: it is not read again
-                # until a resume is posted.
-                api = self.Api()
-                self.assertEqual(collect.upstream_snapshots(api, [final], [], policy()), {})
-        # Another repository under the recorded name says nothing about it.
-        res = self.tick(wait, dict(self.MISSING, repository_id=9))
-        self.assertNotIn("require_base_branch", [e["kind"] for e in self.events(res)])
-
-    def test_the_rename_wait_of_a_request_without_a_branch_heals_on_an_empty_repository(self):
-        # The request names no branch and the repository, read under its
-        # recorded name, has none to give: the wait of the repository is
-        # replaced by the wait of the base branch, whose entry says that the
-        # repository is back.
-        rec = self.queued(upstream={"repository_id": None, "full_name": "example/proj",
-                                    "base_ref": None, "base_sha": None})
-        wait = self.final(self.tick(rec, dict(self.MOVED, ref=None)), rec)
-        self.assertEqual(wait["pending_human_action"]["kind"], "upstream_unavailable")
-        res = self.tick(wait, dict(self.MISSING, repository_id=1, ref=None))
-        [event] = self.events(res)
-        self.assertEqual(event["kind"], "require_base_branch")
-        self.assertTrue(event["details"]["repository_back"])
-        final = self.final(res, wait)
-        self.assertEqual(final["pending_human_action"]["kind"], "base_branch_unavailable")
-        text = self.render(event, final)
-        self.assertIn("The upstream repository is back under its recorded name, but its base "
-                      "branch is not: Cause: the upstream says the base branch `main` does not "
-                      "exist.", text)
-        # The same read of a request that names a branch is of that branch only.
-        named = dict(wait, upstream=dict(wait["upstream"], base_ref="dev"))
-        res = self.tick(named, dict(self.MISSING, repository_id=1, ref=None))
-        self.assertEqual(self.events(res), [])
-
-    def test_the_rename_wait_stays_while_paused(self):
-        rec = contribution(phase="development", activity="fix_needed")
-        wait = self.final(self.tick(rec, dict(self.MOVED)), rec)
-        paused = dict(wait, paused=True, paused_at=NOW, paused_by="human",
-                      paused_reason="hold")
-        for name, held in (("paused", paused),):
-            for snapshot in (dict(self.SNAPSHOT), dict(self.MISSING), dict(self.MOVED)):
-                with self.subTest(name, snapshot=snapshot.get("error", "read")):
-                    res = self.tick(held, snapshot)
-                    kinds = [e["kind"] for e in self.events(res)]
-                    self.assertFalse({"resume_upstream_read", "require_base_branch",
-                                      "require_renamed_upstream"} & set(kinds), kinds)
-                    final = self.final(res, held)
-                    self.assertEqual(engine.state_key(final), "development.waiting_human")
-                    self.assertEqual(final["pending_human_action"]["kind"],
-                                     "upstream_unavailable")
-
-    def test_a_human_resume_with_a_readable_snapshot_is_taken_as_posted(self):
-        # The resume is applied before the automatic end, which then has
-        # nothing to end: one transition, the one the human posted.
-        for state, rec, moved in self._rename_waits():
-            with self.subTest(state):
-                wait = self.final(self.tick(rec, moved), rec)
-                snapshot = dict(self.SNAPSHOT, base_ref=wait["upstream"]["base_ref"] or "main")
-                res = self.tick(wait, snapshot, self.resume(wait))
-                self.assertEqual(res.report["commands"][0]["result"], "accepted",
-                                 res.report["commands"])
-                kinds = [e["kind"] for e in self.events(res)]
-                self.assertNotIn("resume_upstream_read", kinds)
-                self.assertNotIn("require_renamed_upstream", kinds)
-                self.assertTrue(kinds[0].startswith("resume_"), kinds)
-                self.assertIsNone(self.final(res, wait)["pending_human_action"])
-
     def test_a_queued_request_on_the_default_branch_heals_through_the_tick(self):
         rec = self.queued(upstream={"repository_id": None, "full_name": "example/proj",
                                     "base_ref": None, "base_sha": None})
@@ -2630,8 +2413,7 @@ class TestBaseBranchUnavailable(unittest.TestCase):
                 ("github_failures", {"paused": True, "paused_at": NOW, "paused_by": "human"},
                  dict(self.SNAPSHOT)),
                 ("github_failures", {}, dict(self.SNAPSHOT, base_ref="trunk")),
-                ("github_failures", {}, dict(self.TRANSIENT)),
-                ("github_failures", {}, dict(self.MOVED))):
+                ("github_failures", {}, dict(self.TRANSIENT))):
             with self.subTest(counter=counter, over=over, snapshot=snapshot):
                 rec = self.waiting("development.waiting_human", "base_branch_unavailable",
                                    counter, **over)
@@ -2761,19 +2543,17 @@ class TestBaseBranchUnavailable(unittest.TestCase):
                                         "base_ref": "master", "base_sha": SHA_B}), self.RENAMED),
                 (self.failed_reads(self.queued(), 12, since, repository=1), self.TRANSIENT),
                 (self.failed_reads(self.queued(), 12, since, repository=12), self.REPOSITORY),
-                (self.queued(), self.MOVED),
                 (self.reviewing(), self.RENAMED),
                 (contribution(phase="handoff", activity="preparing",
                               upstream_pr=dict(self.PR, base_ref="main")), self.MISSING)):
             collect_entries(self.tick(rec, dict(snapshot)), rec)
         for kind, counter in (("base_branch_unavailable", None),
                               ("base_branch_unavailable", "github_failures"),
-                              ("upstream_unavailable", "github_failures"),
-                              ("upstream_unavailable", None)):
+                              ("upstream_unavailable", "github_failures")):
             rec = self.waiting("development.waiting_human", kind, counter)
             rec["pending_human_action"]["requested_at"] = (T - timedelta(days=30)).isoformat()
             collect_entries(self.tick(rec, None), rec)
-            if counter or kind == "upstream_unavailable":
+            if counter:
                 collect_entries(self.tick(rec, dict(self.SNAPSHOT)), rec)
         for activity in ("fix_needed", "waiting_ci"):
             rec = self.reviewing(activity)
@@ -2795,7 +2575,6 @@ class TestBaseBranchUnavailable(unittest.TestCase):
                           if e["kind"] == "exhaust_github_failures"},
                          set(lifecycle.UPSTREAM_READ_KINDS))
         self.assertEqual(kinds, {"require_base_branch", "exhaust_github_failures",
-                                 "require_renamed_upstream",
                                  "record_reminder", "resume_upstream_read",
                                  "follow_renamed_base",
                                  "resume_renamed_base", "verify_upstream_pr"})

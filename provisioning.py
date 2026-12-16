@@ -133,8 +133,10 @@ def select(records, policy: dict) -> dict | None:
 
 
 def fork_name(record: dict) -> str:
-    """The fork of the record's upstream in the fork organization."""
-    return f"{FORK_ORG}/{record['upstream']['full_name'].split('/', 1)[1]}"
+    """The fork the record names, else the fork of its upstream in the fork
+    organization. A fork keeps its name when the upstream is renamed."""
+    recorded = (record.get("fork") or {}).get("name")
+    return recorded or f"{FORK_ORG}/{record['upstream']['full_name'].split('/', 1)[1]}"
 
 
 def repository_name(value) -> str | None:
@@ -253,9 +255,6 @@ def preflight(api, record: dict, policy: dict) -> dict:
     if commit["sha"] != up["base_sha"]:
         raise ProvisionError("upstream base commit identity changed", failure="source_changed")
     name = fork_name(record)
-    if recorded and (recorded.get("name") or "").lower() != name.lower():
-        raise ProvisionError("the recorded fork is not the fork of the bound upstream",
-                             failure="fork_mismatch")
     plan = {"contribution_id": record["contribution_id"], "revision": record["revision"],
             "upstream": up["full_name"], "upstream_id": up["repository_id"],
             "network_id": (source.get("source") or {}).get("id") or up["repository_id"],

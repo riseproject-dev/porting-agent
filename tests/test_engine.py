@@ -156,8 +156,6 @@ def scenario(state, verb, t):
     if lc.UPSTREAM_READ_WAIT in guards:
         rec["pending_human_action"].update(kind=lc.BASE_BRANCH_UNAVAILABLE,
                                            counter="github_failures")
-    if lc.RENAME_CAUSED_WAIT in guards:
-        rec["pending_human_action"].update(kind=lc.UPSTREAM_UNAVAILABLE, counter=None)
     if verb == "require_provisioning_intervention":
         facts.add("provisioning_blocked")
     if verb == "exhaust_github_failures":

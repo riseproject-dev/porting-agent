@@ -196,16 +196,6 @@ def _bind_source(c: dict, inputs: Inputs, by_id: dict[str, dict], res: TickResul
         source_blocked[cid] = snapshot
         rep["deferred"].append({"contribution": cid, "why": SOURCE_UNVERIFIED})
         return
-    if _upstream_read_resume(c) == "renamed" and c["upstream"].get("repository_id") is None:
-        # The wait a renamed repository caused, for a request whose id GitHub
-        # did not give: whatever repository is now read under the recorded
-        # name may be another one, so it is never bound without a human. A
-        # resume ends the wait, and the request is bound once it is due.
-        source_blocked[cid] = None
-        rep["deferred"].append({"contribution": cid,
-                                "why": "the renamed upstream repository has no recorded id; "
-                                       "a resume continues"})
-        return
     if engine.only_reads_counted(c):
         c = engine.record_beside(
             c, "upstream_read", now=now,
@@ -240,6 +230,15 @@ def _bind_source(c: dict, inputs: Inputs, by_id: dict[str, dict], res: TickResul
         rep["deferred"].append({"contribution": cid,
                                 "why": "upstream snapshot is not of the requested base branch"})
         return
+    if snapshot.get("full_name") and snapshot["full_name"] != c["upstream"]["full_name"]:
+        # The same repository under the name GitHub gives it now: the record
+        # follows it. The contribution id and the project keep the old name.
+        c = engine.record_beside(c, "upstream_renamed", now=now,
+                                 upstream=dict(c["upstream"], full_name=snapshot["full_name"]))
+        by_id[cid] = c
+        res.stage("contributions", c)
+        rep.setdefault("upstream_renamed", []).append(
+            {"contribution": cid, "full_name": c["upstream"]["full_name"]})
     updated = dict(c["upstream"])
     for key in ("repository_id", "base_ref", "base_sha"):
         if updated.get(key) is None:
@@ -291,29 +290,15 @@ def _follow_renamed_base(c: dict, snapshot: dict, by_id: dict[str, dict],
     return True
 
 
-def _upstream_read_resume(c: dict) -> str | None:
-    """What caused the wait of ``c`` that ``resume_upstream_read`` ends once
-    the upstream is read again: ``reads`` for a wait failed reads caused (a
-    pending action of ``lifecycle.UPSTREAM_READ_KINDS`` that names the
-    counter ``github_failures``), ``renamed`` for the wait a renamed repository
-    caused (``upstream_unavailable`` with no counter), and ``None`` for any
-    other wait."""
+def _upstream_read_wait(c: dict) -> bool:
+    """Whether ``c`` is in a wait that failed reads caused, which
+    ``resume_upstream_read`` ends once the upstream is read again: a pending
+    action of ``lifecycle.UPSTREAM_READ_KINDS`` that names the counter
+    ``github_failures``."""
     pending = c.get("pending_human_action") or {}
-    if engine.state_key(c) not in lifecycle.UPSTREAM_READ_RESUMES:
-        return None
-    if pending.get("counter") == "github_failures" \
-            and pending.get("kind") in lifecycle.UPSTREAM_READ_KINDS:
-        return "reads"
-    if pending.get("kind") == lifecycle.UPSTREAM_UNAVAILABLE and pending.get("counter") is None:
-        return "renamed"
-    return None
-
-
-# The wait a renamed repository caused is not ended automatically within
-# this many minutes of its entry (the last rename wait of the record): a
-# repository that GitHub answers for under alternating names would otherwise
-# enter and leave the wait on every tick.
-RENAME_WAIT_HOLD_MINUTES = 30
+    return engine.state_key(c) in lifecycle.UPSTREAM_READ_RESUMES \
+        and pending.get("counter") == "github_failures" \
+        and pending.get("kind") in lifecycle.UPSTREAM_READ_KINDS
 
 
 def _snapshot_of_recorded_branch(c: dict, snapshot: dict) -> bool:
@@ -326,29 +311,18 @@ def _snapshot_of_recorded_branch(c: dict, snapshot: dict) -> bool:
 
 def _resume_upstream_read(c: dict, snapshot: dict, by_id: dict[str, dict],
                           res: TickResult, policy: dict, now: str) -> None:
-    """End a wait that failed reads caused, or that a renamed repository
-    caused, once this tick read the upstream again under its recorded name
-    (``_upstream_read_resume``). A snapshot of another branch than the record
-    names, or of another repository id, says nothing about it, and a paused
-    or non-quiescent record keeps the wait."""
-    cause = _upstream_read_resume(c)
+    """End a wait that failed reads caused once this tick read the upstream
+    again (``_upstream_read_wait``). A snapshot of another branch than the
+    record names, or of another repository id, says nothing about it, and a
+    paused or non-quiescent record keeps the wait."""
     verb = "resume_upstream_read"
-    if cause is None or snapshot.get("error") or snapshot.get("repository_id") is None \
+    if not _upstream_read_wait(c) or snapshot.get("error") or snapshot.get("repository_id") is None \
             or not _snapshot_of_recorded_branch(c, snapshot) \
             or snapshot.get("repository_id") != c["upstream"].get("repository_id"):
         return
     pending = c["pending_human_action"]
-    if cause == "renamed":
-        entered = datetime.fromisoformat(pending["requested_at"])
-        if (datetime.fromisoformat(now) - entered).total_seconds() \
-                < RENAME_WAIT_HOLD_MINUTES * 60:
-            res.report.setdefault("deferred", []).append(
-                {"contribution": c["contribution_id"],
-                 "why": f"the rename wait is held for {RENAME_WAIT_HOLD_MINUTES} minutes "
-                        "after its entry before it ends"})
-            return
     details = {"base_ref": c["upstream"].get("base_ref"), "pending_human_action": pending["kind"],
-               "repository": c["upstream"]["full_name"], "cause": cause}
+               "repository": c["upstream"]["full_name"], "cause": "reads"}
     match engine.dispatch(engine.try_apply_transition(
             c, verb, policy=policy, now=now, facts={"upstream_read_again"},
             cause_id=f"upstream-read-r{c['revision']}", details=details),
@@ -362,51 +336,6 @@ def _resume_upstream_read(c: dict, snapshot: dict, by_id: dict[str, dict],
             raise engine.TransitionRefused(refused, ("controller", "_resume_upstream_read"))
     res.report.setdefault("upstream_read_again", []).append(
         {"contribution": c["contribution_id"], **details})
-
-
-def _same_repository_renamed(c: dict, snapshot: dict) -> bool:
-    """Whether GitHub answered for the recorded repository under another
-    name: the snapshot names the new name, and the repository id it read is
-    the recorded one (or none is bound yet, as for a request in
-    `queued.idle`)."""
-    if not snapshot.get("renamed_repository") or "renamed_repository_id" not in snapshot:
-        return False
-    recorded = c["upstream"].get("repository_id")
-    return recorded is None or recorded == snapshot["renamed_repository_id"]
-
-
-def _replace_rename_wait(c: dict, snapshot: dict, by_id: dict[str, dict],
-                         res: TickResult, policy: dict, now: str) -> None:
-    """In the wait a renamed repository caused, once GitHub answers for the
-    recorded repository id under its recorded name again but says that the
-    base branch is missing or was renamed: ``require_base_branch`` replaces
-    the wait with the wait of the base branch, with the entry it posts from
-    the state the step was due in. A snapshot of another branch or of
-    another repository id says nothing about it, and a paused or
-    non-quiescent record keeps the wait."""
-    recorded = c["upstream"].get("repository_id")
-    if not snapshot.get("missing") or recorded is None \
-            or snapshot.get("repository_id") != recorded \
-            or not _snapshot_of_recorded_branch(c, snapshot):
-        return
-    # The repository is read under its recorded name again: the entry says so.
-    details: dict[str, Any] = {"base_ref": snapshot["base_ref"], "why": snapshot["error"],
-                               "repository_back": True}
-    if snapshot.get("renamed_to"):
-        details["renamed_to"] = snapshot["renamed_to"]
-    match engine.dispatch(engine.try_apply_transition(
-            c, "require_base_branch", policy=policy, now=now, facts={"base_branch_missing"},
-            cause_id=f"source-r{c['revision']}", details=details),
-            ("controller", "_replace_rename_wait")):
-        case engine.Applied() as out:
-            _stage(res, by_id, out)
-        case engine.Skip():
-            return
-        case engine.Bug(refused):
-            raise engine.TransitionRefused(refused, ("controller", "_replace_rename_wait"))
-    res.report.setdefault("base_branch_unavailable", []).append(
-        {"contribution": c["contribution_id"], "verb": "require_base_branch",
-         **{k: v for k, v in details.items() if k != "why"}})
 
 
 def _defer(res: TickResult, cid: str, why: str) -> None:
@@ -433,9 +362,6 @@ def _source_unavailable(c: dict, snapshot: dict, by_id: dict[str, dict],
     about the record's branch: the collector reads one branch per upstream,
     and that snapshot never leads this record to a wait or a charge."""
     cid = c["contribution_id"]
-    if _upstream_read_resume(c) == "renamed":
-        _replace_rename_wait(c, snapshot, by_id, res, policy, now)
-        return
     if not lifecycle.needs_base_branch(c):
         return
     if "ref" in snapshot and snapshot["ref"] != c["upstream"].get("base_ref"):
@@ -443,29 +369,10 @@ def _source_unavailable(c: dict, snapshot: dict, by_id: dict[str, dict],
         return
     base_ref = snapshot.get("base_ref") or c["upstream"].get("base_ref")
     details: dict[str, Any] = {"base_ref": base_ref, "why": snapshot["error"]}
-    values: dict[str, Any] = {}
     if snapshot.get("missing"):
         verb, facts = "require_base_branch", {"base_branch_missing"}
         if snapshot.get("renamed_to"):
             details["renamed_to"] = snapshot["renamed_to"]
-    elif _same_repository_renamed(c, snapshot):
-        # GitHub answers for the same repository id under another name: a
-        # definitive answer, so the contribution waits at once, with no
-        # counter, instead of spending the retry window on a read that
-        # cannot change.
-        verb = "require_renamed_upstream"
-        facts = {"base_branch_unread", "upstream_repository_unread", "upstream_repository_renamed"}
-        details.update({"repository": c["upstream"]["full_name"],
-                        "renamed_repository": snapshot["renamed_repository"]})
-        # The id GitHub answered for is recorded, so that the wait ends only
-        # once the same repository is read under the recorded name again: a
-        # request not bound yet is never bound to another repository that
-        # took the name later.
-        recorded = c["upstream"].get("repository_id")
-        values["upstream.repository_id"] = recorded if recorded is not None \
-            else snapshot.get("renamed_repository_id")
-        if values["upstream.repository_id"] is not None:
-            details["repository_id"] = values["upstream.repository_id"]
     else:
         current_repository = snapshot.get("scope") == "repository"
         budget = engine.github_failures(c)
@@ -500,10 +407,8 @@ def _source_unavailable(c: dict, snapshot: dict, by_id: dict[str, dict],
                             policy, lifecycle.SOURCE_READS_MINUTES_KEY))})
         if repository or current_repository:
             details["repository"] = c["upstream"]["full_name"]
-            if snapshot.get("renamed_repository"):
-                details["renamed_repository"] = snapshot["renamed_repository"]
     match engine.dispatch(engine.try_apply_transition(
-            c, verb, policy=policy, now=now, facts=facts, values=values,
+            c, verb, policy=policy, now=now, facts=facts,
             cause_id=f"source-r{c['revision']}", details=details),
             ("controller", "_source_unavailable")):
         case engine.Applied() as out:
@@ -735,8 +640,7 @@ def tick(*, contributions: dict[str, dict], consumed: dict[int, dict],
     # branch renamed while the upstream PR is open is followed
     # (`follow_renamed_base`, `resume_renamed_base`). Where a task or the fork
     # provisioning is due otherwise: `require_base_branch` once the upstream
-    # answered that it is missing, `require_renamed_upstream` at once when
-    # GitHub names the same repository otherwise, `exhaust_github_failures`
+    # answered that it is missing, `exhaust_github_failures`
     # (naming the repository when most counted reads could not read the
     # repository itself) once `github_failures` is exhausted, the charge of
     # `record_source_unavailable` otherwise, at most once per spacing.
@@ -748,10 +652,8 @@ def tick(*, contributions: dict[str, dict], consumed: dict[int, dict],
                 _source_unavailable(by_id[cid], snapshot, by_id, res, policy, now)
 
     # A wait that failed reads caused ends once the upstream is read again
-    # (`resume_upstream_read`), and the wait a renamed repository caused
-    # once GitHub answers for it under its recorded name again
-    # (`resume_upstream_read` too), after the commands, so that a resume
-    # posted in the same tick is taken as posted.
+    # (`resume_upstream_read`), after the commands, so that a resume posted
+    # in the same tick is taken as posted.
     for cid, c in list(by_id.items()):
         if cid in skip or cid in source_blocked:
             continue
@@ -1724,14 +1626,12 @@ def _unread_field(cmd: Command, verb: str, state: str) -> str | None:
 # `queued.waiting_human`, each with the counter it names: temporary failures
 # of the provisioning pass that spent `github_failures`, a definite failure
 # of it, and an upstream that could not be read: a missing or renamed base branch,
-# failed reads, and a renamed repository (`require_renamed_upstream`, with no
-# counter), whose resume waits again at once while it is still renamed.
+# and failed reads.
 PROVISIONING_WAITS = frozenset({(lifecycle.PROVISIONING_EXHAUSTED, "github_failures"),
                                 (lifecycle.PROVISIONING_FAILED, None),
                                 (lifecycle.BASE_BRANCH_UNAVAILABLE, "github_failures"),
                                 (lifecycle.BASE_BRANCH_UNAVAILABLE, None),
-                                (lifecycle.UPSTREAM_UNAVAILABLE, "github_failures"),
-                                (lifecycle.UPSTREAM_UNAVAILABLE, None)})
+                                (lifecycle.UPSTREAM_UNAVAILABLE, "github_failures")})
 
 
 def _command_facts(rec: dict, cmd: Command, upstream_pr: dict | None = None) -> frozenset[str]:

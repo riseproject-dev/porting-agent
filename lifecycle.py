@@ -613,14 +613,11 @@ UPSTREAM_BOUND = "upstream identity and base bound"
 # renamed to) leads to the human wait at once; any other failed read is
 # charged to `github_failures`, and its exhaustion leads to the same wait, with
 # the pending action of the cause: the base branch, or the repository itself
-# (deleted, made private, or no longer readable with the token). GitHub
-# answering for the recorded repository id under another name (renamed or
-# transferred) is definitive too, and leads to the wait at once.
+# (deleted, made private, or no longer readable with the token). A
+# repository GitHub answers for under another name (renamed or transferred)
+# is read under that name, and the record follows it (`upstream_renamed`).
 BASE_BRANCH_UNREAD = "the upstream repository or its base branch could not be read, and the upstream did not say that the branch is missing"
 BASE_BRANCH_GONE = "the upstream says that the base branch does not exist or was renamed"
-# GitHub answering for the recorded repository id under another name is a
-# definitive answer, like a missing branch: no read is counted for it.
-UPSTREAM_RENAMED = "GitHub answers for the recorded upstream repository id under another name (renamed or transferred)"
 # The upstream PR the locked wait verifies targets the frozen base, or the
 # name GitHub redirects it to after a rename, when that branch still
 # contains the recorded base commit.
@@ -628,13 +625,9 @@ UPSTREAM_PR_ON_BASE = ("an open PR against the upstream repository and the froze
                        "contains the recorded base commit")
 # The automatic end of a wait that failed reads caused: reads succeed again.
 UPSTREAM_READ_AGAIN = "the upstream repository and its base branch are read again"
-# The automatic end of a wait that failed reads, or a renamed repository,
-# caused: the upstream is read again under its recorded name and id.
-UPSTREAM_READ_WAIT = ("the wait was entered because reads kept failing, or because GitHub named the recorded repository otherwise, not because the "
-                      "upstream said that the branch is missing")
-# The automatic end of the wait a renamed repository caused: GitHub answers
-# for the recorded repository id under its recorded name again.
-RENAME_CAUSED_WAIT = "the wait was entered because GitHub named the recorded repository otherwise: its pending action names no counter"
+# The automatic end of a wait that failed reads caused: the upstream is
+# read again with its recorded id.
+UPSTREAM_READ_WAIT = "the wait was entered because reads kept failing, not because the upstream said that the branch is missing"
 BASE_BRANCH_UNAVAILABLE = "base_branch_unavailable"
 # A failed read exhausts `github_failures` only once this many minutes have
 # passed since the first counted failure and a small count of reads in
@@ -2335,27 +2328,10 @@ _REQUIRE_BASE_BRANCH = Transition(
                 + _UNAVAILABLE_NOTE + " Once the branch exists again, a resume continues; to "
                 "continue on another branch, the contribution is parked first and then restarted "
                 "on that branch.")
-_REQUIRE_RENAMED_UPSTREAM = Transition(
-    _O, None, (UPSTREAM_RENAMED, NOT_PAUSED),
-    _E(sets=(f"pending_human_action={UPSTREAM_UNAVAILABLE}", "upstream.repository_id")),
-    description="Taken at once, with no counter: the answer cannot change by reading again. "
-                "Records the repository and the name GitHub now gives it, and "
-                "`upstream.repository_id` becomes the id GitHub answered for (the recorded one "
-                "when it is bound; for a request not bound yet, the id of the renamed "
-                "repository, so that no other repository later created under the recorded "
-                "name is taken for it). The upstream is still read on every tick, and once "
-                "GitHub answers for the same repository id under its recorded name again the "
-                "wait ends without a human (`resume_upstream_read`); a resume while it is "
-                "still named otherwise waits again at once. Once it is answered for under its "
-                "recorded name but its base branch is missing, `require_base_branch` replaces "
-                "the wait. A repository that moved is a new request: the contribution is "
-                "abandoned.")
 for _state, _wait in BASE_BRANCH_WAITS.items():
-    _rows = {"require_base_branch": _REQUIRE_BASE_BRANCH,
-             "require_renamed_upstream": _REQUIRE_RENAMED_UPSTREAM}
-    for _verb, _row in _rows.items():
-        LIFECYCLE[_state].transitions[(_verb, _wait)] = \
-            _in_step(REWRITE_DUE, _row) if _state == SUBMISSION_PREPARING else _row
+    LIFECYCLE[_state].transitions[("require_base_branch", _wait)] = \
+        _in_step(REWRITE_DUE, _REQUIRE_BASE_BRANCH) if _state == SUBMISSION_PREPARING \
+        else _REQUIRE_BASE_BRANCH
     # One row for the failed reads and the failed calls of the state: in
     # `handoff.preparing` the step that is due decides which can fail.
     LIFECYCLE[_state].transitions[("exhaust_github_failures", _wait)] = _exhaust_github_failures(
@@ -2377,17 +2353,14 @@ UPSTREAM_READ_RESUMES = {
     "upstream_review.waiting_human": "upstream_review.fix_needed",
 }
 _RESUME_UPSTREAM_READ_DESCRIPTION = (
-    "Ends a wait that failed reads caused once a tick reads the upstream again, and the wait a renamed repository caused once a tick reads the "
-    "repository under its recorded name and id again: the step that was due runs again, and the tracking issue states that the contribution "
-    "continues. A wait the upstream's own answer caused (a missing or renamed branch) still needs a resume.")
+    "Ends a wait that failed reads caused once a tick reads the upstream again with its recorded id: the step that was due runs again, and the "
+    "tracking issue states that the contribution continues. A wait the upstream's own answer caused (a missing or renamed branch) still needs a resume.")
 
 
 def _resume_upstream_read(*restarts: str) -> Transition:
     # A tick row: the wait has no observation row, so
     # the head and CI are not observed while it lasts. It ends the wait that
-    # failed reads caused (the counter `github_failures`) and the wait a renamed
-    # repository caused (`upstream_unavailable` with no counter, whose resume
-    # starts nothing).
+    # failed reads caused (the counter `github_failures`).
     return Transition(
         _K, None,
         (pending_is(BASE_BRANCH_UNAVAILABLE, UPSTREAM_UNAVAILABLE), UPSTREAM_READ_WAIT,
@@ -2399,22 +2372,6 @@ def _resume_upstream_read(*restarts: str) -> Transition:
 for _wait, _to in UPSTREAM_READ_RESUMES.items():
     _row = _resume_upstream_read("github_failures")
     LIFECYCLE[_wait].transitions[("resume_upstream_read", _to)] = _row
-
-# The wait a renamed repository caused, once GitHub answers for the recorded
-# repository id under its recorded name again but the upstream says that the
-# base branch is missing or was renamed: the wait of the base branch replaces
-# it, with the entry `require_base_branch` posts from the state it was due in.
-_REPLACE_RENAME_WAIT = Transition(
-    _K, None, (RENAME_CAUSED_WAIT, BASE_BRANCH_GONE, NOT_PAUSED),
-    _E(sets=(f"pending_human_action={BASE_BRANCH_UNAVAILABLE}",)),
-    description="Taken once the repository is read under its recorded name and id again and the "
-                "upstream says that the base branch does not exist or was renamed: the wait "
-                "stays, and its cause becomes the base branch, as `require_base_branch` records "
-                "it from the state the step was due in. " + _UNAVAILABLE_NOTE + " Once the "
-                "branch exists again, a resume continues; to continue on another branch, the "
-                "contribution is parked first and then restarted on that branch.")
-for _wait in UPSTREAM_READ_RESUMES:
-    LIFECYCLE[_wait].transitions[("require_base_branch", SELF)] = _REPLACE_RENAME_WAIT
 
 # A renamed base branch of an open upstream PR: the record follows the
 # rename, in the states of upstream review that read the base branch, and
@@ -3119,41 +3076,26 @@ DIAGRAM_SECTIONS: tuple[DiagramSection, ...] = (
                  "development.waiting_human", "handoff.preparing", "handoff.waiting_human", "upstream_review.fix_needed",
                  "upstream_review.waiting_human"),
                 (("queued.idle", "exhaust_github_failures"),
-                 ("queued.idle", "require_renamed_upstream"),
                  ("queued.provisioning", "exhaust_github_failures"),
-                 ("queued.provisioning", "require_renamed_upstream"),
                  ("planning.idle", "exhaust_github_failures"),
-                 ("planning.idle", "require_renamed_upstream"),
                  ("planning.waiting_human", "resume_planning"),
                  ("planning.waiting_human", "resume_upstream_read"),
-                 ("planning.waiting_human", "require_base_branch"),
                  ("queued.waiting_human", "resume_provisioning"),
                  ("queued.waiting_human", "resume_upstream_read"),
-                 ("queued.waiting_human", "require_base_branch"),
                  ("development.fix_needed", "exhaust_github_failures"),
-                 ("development.fix_needed", "require_renamed_upstream"),
                  ("development.waiting_human", "resume_development"),
                  ("development.waiting_human", "resume_upstream_read"),
-                 ("development.waiting_human", "require_base_branch"),
                  ("handoff.preparing", "exhaust_github_failures"),
-                 ("handoff.preparing", "require_renamed_upstream"),
                  ("handoff.waiting_human", "resume_handoff"),
                  ("handoff.waiting_human", "resume_upstream_read"),
-                 ("handoff.waiting_human", "require_base_branch"),
                  ("upstream_review.fix_needed", "exhaust_github_failures"),
-                 ("upstream_review.fix_needed", "require_renamed_upstream"),
                  ("upstream_review.waiting_human", "resume_upstream_revision"),
-                 ("upstream_review.waiting_human", "resume_upstream_read"),
-                 ("upstream_review.waiting_human", "require_base_branch")),
-                text="When GitHub answers for the recorded repository id under another name (renamed or transferred), `require_renamed_upstream` "
-                     "waits at once with the pending action `upstream_unavailable` and no counter; when most failed reads of the retry window could "
-                     "not read the repository itself (deleted, made private, or the token lost access), the exhaustion of `github_failures`, "
-                     "`exhaust_github_failures`, leads to the same waits with the counter `github_failures`. Either wait is still read: once GitHub "
-                     "answers for the same repository under its recorded name again, `resume_upstream_read` ends the first, and once the repository "
-                     "can be read again, the same row (drawn in failure case 2) ends the second. A resume of the first while the repository is still "
-                     "named otherwise waits again at once. Once GitHub answers for the same repository under its recorded name but the upstream says "
-                     "that the base branch is missing or was renamed, `require_base_branch` replaces the first wait with the wait of the base "
-                     "branch. A repository that moved is abandoned, and a new request names its new name."),
+                 ("upstream_review.waiting_human", "resume_upstream_read")),
+                text="When most failed reads of the retry window could not read the repository itself (deleted, made private, or the token lost "
+                     "access), the exhaustion of `github_failures`, `exhaust_github_failures`, waits with the pending action `upstream_unavailable` "
+                     "and the counter `github_failures`. The wait is still read, and once the repository can be read again, `resume_upstream_read` "
+                     "(drawn in failure case 2) ends it. A repository that GitHub answers for under another name (renamed or transferred) is no "
+                     "failure: it is read under that name, and the record follows it."),
             Diagram(
                 "Failure case 4: park, then restart as a clean generation or abandon",
                 ("development.fix_needed", "parked.idle", "queued.idle", "closed.idle"),

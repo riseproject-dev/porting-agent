@@ -900,16 +900,3 @@ class TestTheShortEntry(unittest.TestCase):
         # The recorded reason is shown whole.
         self.assertIn("- Why: the payload is " + "x" * 400 + ".", shown)
         self.assertNotIn("\u2026", shown)
-
-    def test_a_renamed_repository_is_a_new_request(self):
-        record = contribution(phase="planning", activity="waiting_human", revision=3,
-                              pending_human_action={
-                                  "kind": lifecycle.UPSTREAM_UNAVAILABLE, "requested_at": NOW,
-                                  "reminded_at": None, "escalated_at": None, "counter": None})
-        event = table_event("require_renamed_upstream", "planning.idle", "planning.waiting_human")
-        event["details"].update(repository="example/proj", renamed_repository="example/new")
-        shown = self.check(status_ledger.render(event, record, "https://github.com/run"))
-        self.assertIn("The upstream repository cannot be read.", shown)
-        self.assertIn("**Your action:** This is a new request.\n\n* First post:\n\n"
-                      "  ```text\n  /upstreaming abandon", shown)
-        self.assertNotIn("/upstreaming park", shown.partition("<details>")[0])

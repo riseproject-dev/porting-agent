@@ -980,10 +980,10 @@ def upstream_snapshots(api: Api, contributions: Iterable[dict], issues: list[dic
     "scope": ...}``: ``ref`` is the branch asked for (``None`` for the
     default branch), so the controller never applies the answer for one
     branch to a record of another, and ``scope`` is ``repository`` when the
-    repository itself could not be read (also when GitHub now names it
-    otherwise: renamed or transferred, with ``renamed_repository`` and the
-    id GitHub answered for, ``renamed_repository_id``) and
-    ``branch`` otherwise. When the upstream answered definitively that the
+    repository itself could not be read and
+    ``branch`` otherwise. A repository GitHub now names otherwise (renamed
+    or transferred) is read under its new name, which a snapshot that was
+    read carries as ``full_name``. When the upstream answered definitively that the
     base branch is not there (it does not exist, or GitHub redirects it to
     the branch it was renamed to), the snapshot also carries ``base_ref``,
     ``missing: True``, the ``repository_id`` read, and for a rename
@@ -1033,18 +1033,12 @@ def upstream_snapshots(api: Api, contributions: Iterable[dict], issues: list[dic
         renamed_wait = pending.get("kind") == lifecycle.BASE_BRANCH_UNAVAILABLE \
             and c["phase"] == "upstream_review" and bool(c.get("upstream_pr"))
         # A wait that failed reads caused is read on every tick, so that it
-        # ends once the upstream can be read again (`resume_upstream_read`),
-        # and so is the wait a renamed repository caused (no counter), which
-        # ends once GitHub answers for it under its recorded name again
-        # (`resume_upstream_read`).
+        # ends once the upstream can be read again (`resume_upstream_read`).
         reads_wait = pending.get("counter") == "github_failures" \
             and pending.get("kind") in lifecycle.UPSTREAM_READ_KINDS
-        moved_wait = pending.get("kind") == lifecycle.UPSTREAM_UNAVAILABLE \
-            and pending.get("counter") is None
         if pending.get("kind") in (lifecycle.BASE_BRANCH_UNAVAILABLE,
                                    lifecycle.UPSTREAM_UNAVAILABLE) \
-                and "resume" not in verbs and not renamed_wait and not reads_wait \
-                and not moved_wait:
+                and "resume" not in verbs and not renamed_wait and not reads_wait:
             continue
         refs[name] = c["upstream"].get("base_ref")
         active[name] = c
@@ -1063,17 +1057,13 @@ def upstream_snapshots(api: Api, contributions: Iterable[dict], issues: list[dic
         scope = "repository"
         try:
             repo = repository(api, name)
-            if repo["full_name"].lower() != name.lower():
-                snapshots[name] = {"error": f"GitHub names the upstream repository "
-                                            f"{repo['full_name'][:200]!r} now",
-                                   "ref": ref, "scope": "repository",
-                                   "renamed_repository": repo["full_name"][:200],
-                                   "renamed_repository_id": repo["id"]}
-                continue
+            # A renamed or transferred repository is read under the name
+            # GitHub gives it now; the controller follows that name.
+            name_now = repo["full_name"][:200]
             scope = "branch"
             base_ref = ref or repo["default_branch"]
             try:
-                base = branch_head(api, name, base_ref)
+                base = branch_head(api, name_now, base_ref)
             except BranchRenamed as e:
                 snapshot = {"error": f"upstream base branch {base_ref!r} was renamed",
                             "ref": ref, "base_ref": base_ref, "missing": True,
@@ -1095,9 +1085,15 @@ def upstream_snapshots(api: Api, contributions: Iterable[dict], issues: list[dic
                                    "ref": ref, "base_ref": base_ref, "missing": True,
                                    "repository_id": repo["id"]}
                 continue
-            snapshots[name] = {"repository_id": repo["id"], "base_ref": base_ref, "base_sha": base["head"]}
+            snapshots[name] = {"repository_id": repo["id"], "full_name": name_now,
+                               "base_ref": base_ref, "base_sha": base["head"]}
         except CollectError as e:
             snapshots[name] = {"error": str(e), "ref": ref, "scope": scope}
+    # The snapshot of a renamed repository is also found under its new name,
+    # which the record carries once the controller followed it.
+    for snapshot in list(snapshots.values()):
+        snapshots.setdefault(snapshot.get("full_name") or "", snapshot)
+    snapshots.pop("", None)
     return snapshots
 
 

@@ -71,12 +71,12 @@ A refresh from `parked` starts a new generation on the same target branch, read 
 
 ## When the upstream cannot be read
 
-The controller reads the upstream repository and base branch on every tick while it needs them. A failed read is classified, and the contribution waits for a human only when waiting is the right answer.
+The controller reads the upstream repository and base branch on every tick while it needs them. A renamed or transferred repository is followed: the record takes the name GitHub gives it now (`upstream.full_name`), while the contribution id, its project, its tracking issue and its fork keep their names. A failed read is classified, and the contribution waits for a human only when waiting is the right answer.
 
 | Cause | What the contribution does |
 |:------|:---------------------------|
 | The target branch does not exist or was renamed | Waits at once with `base_branch_unavailable`. It does not retry. |
-| GitHub names the repository otherwise (renamed or transferred, same repository id) | Waits at once with `upstream_unavailable`. |
+| GitHub names the repository otherwise (renamed or transferred, same repository id) | No failure: the repository is read under its new name, and the contribution follows it. |
 | Any other failed read: network or server errors, rate limits, a repository that cannot be read | Retried, counted at most once per slot. |
 
 Failed reads are counted at most once per slot:
@@ -91,7 +91,6 @@ Then the contribution waits with `base_branch_unavailable`, or with `upstream_un
 How each wait ends:
 
 - A wait that failed reads caused ends on its own once the upstream can be read again.
-- The wait a renamed repository caused ends on its own once GitHub answers for the repository under its recorded name again.
 - A missing or renamed base branch needs a human: resume once it can be read again, or park the contribution and then post `/upstreaming refresh revision=N branch=NAME [reason="..."]` with the new branch.
 
 A base branch renamed while the upstream PR is open is followed without a human once the verified PR targets the new name. A rename before the PR is opened is followed once the PR targets the name GitHub redirects the base to. The [Transition Engine]({{ '/state-machine/engine/' | relative_url }}#the-upstream-base-branch) describes the rows in full.
