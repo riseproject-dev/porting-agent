@@ -1,0 +1,107 @@
+{
+  "collected_at": "2026-12-16T17:45:16.056316+00:00",
+  "contribution_id": "cmake-wheel--cmeel-gklib/35",
+  "data": {
+    "artifact": {
+      "artifact_id": 17030625995,
+      "run_id": "49858112437"
+    },
+    "changed_files": [
+      ".github/workflows/release.yml"
+    ],
+    "head_after": "8c014360796ef3497b07b4327a6a008026b9f38d",
+    "head_before": "243a2418f6893e903d607eb9e0fbb84920747317",
+    "patch": {
+      "base": "243a2418f6893e903d607eb9e0fbb84920747317",
+      "head": "8c014360796ef3497b07b4327a6a008026b9f38d",
+      "kind": "pushed",
+      "ref": "riscv64-dev",
+      "repository": "riseproject-upstreaming/cmeel-GKlib"
+    },
+    "report": {
+      "approaches": [
+        {
+          "description": "Removed macos-15-intel and macos-15 from matrix.os in both wheel and test-wheel in .github/workflows/release.yml (+2/-2 lines) in a single appended {debug} commit per Rule 3 for GitHub-hosted macos-* no_runner cancellations.",
+          "evidence": "Commit 8c014360796ef3497b07b4327a6a008026b9f38d (series sha256 926006bc6bcde344b98f1de93100ac18290e6d6464552d656017a1d5d46d77d7). Verified linux/riscv64 wheel build and simple503 install in ubuntu-24.04-riscv container (exit 0, log sha256 a65445e24252e933bd67624020025487881e22fdf57d7b939fbf74c768f183b6), YAML hygiene, and 3-reviewer loop (2 OK, 1 OK with notes; 0 P0/P1).",
+          "lesson": "Disabling all macos-* entries symmetrically in wheel and test-wheel in a {debug} commit follows Rule 3, preserves artifact upload/download alignment, and unblocks test-wheel and check-macos-linux on fork CI without affecting upstream submission.",
+          "outcome": "adopted",
+          "title": "Fork-only {debug} commit disabling macos-* matrix entries"
+        }
+      ],
+      "attempted": [
+        {
+          "what": "Disable macos-15 and macos-15-intel in wheel and test-wheel matrices of .github/workflows/release.yml via a standalone fork-only {debug} commit.",
+          "why": "In CI run 49851850560 on head 243a2418f6893e903d607eb9e0fbb84920747317, Build cp313 ubuntu-24.04-riscv and all other executed jobs passed, but Build cp313 macos-15 was cancelled with cause no_runner, skipping test-wheel and failing check-macos-linux."
+        }
+      ],
+      "contribution_id": "cmake-wheel--cmeel-gklib/35",
+      "expected_revision": 3,
+      "failures": [],
+      "history_digest": "feda6873df777e57f55b598505e2e416987d18c6c59742e9b8f5750e009fcf8b",
+      "open_items": [
+        "Observe live fork PR CI run of wheel, test-wheel, and check-macos-linux on riseproject-upstreaming/cmeel-GKlib after push."
+      ],
+      "review_loop": {
+        "findings": [
+          {
+            "closed_in_round": null,
+            "detail": "Reviewer noted Build cp313 macos-15-intel succeeded in run 49851850560 while only macos-15 hit no_runner, so disabling both drops fork macOS test-wheel coverage.",
+            "resolution": "Deferred: Rule 3 explicitly mandates disabling every macos-* entry of that matrix on the fork when a GitHub-hosted macos-* runner is cancelled with no_runner, and {debug} commits are excluded on submission rewrite.",
+            "round": 1,
+            "severity": "P2",
+            "status": "deferred",
+            "title": "macos-15-intel disabled alongside macos-15 on fork"
+          }
+        ],
+        "round_digests": [
+          "926006bc6bcde344b98f1de93100ac18290e6d6464552d656017a1d5d46d77d7"
+        ],
+        "rounds": 1,
+        "stopped_because": "optional_only",
+        "summary": "Round 1 ran 3 independent read-only reviewers in parallel (correctness/regressions, tests/validation, simplicity/scope/security/conventions) against series sha256 926006bc6bcde344b98f1de93100ac18290e6d6464552d656017a1d5d46d77d7; 2 returned OK and 1 returned OK with notes (0 P0, 0 P1, 1 deferred P2 note)."
+      },
+      "revisited": [],
+      "schema_version": 1,
+      "summary": "Appended a fork-only {debug} commit disabling macos-15 and macos-15-intel in the wheel and test-wheel matrices of .github/workflows/release.yml after Build cp313 macos-15 was cancelled with cause no_runner in CI run 49851850560, verified linux/riscv64 wheel build and install in the reproduction image, and completed a 3-reviewer review loop with 0 P0/P1 findings.",
+      "task": "development_repair",
+      "verification": [
+        {
+          "check": "linux/riscv64 wheel build and simple503 install test in ubuntu-24.04-riscv container",
+          "evidence": "exit 0, log sha256 a65445e24252e933bd67624020025487881e22fdf57d7b939fbf74c768f183b6; built cmeel_gklib-0.0.1-0-py3-none-manylinux_2_39_riscv64.whl (365K) and verified GKlib.h, libGKlib.a, and GKlibConfig.cmake after simple503 install.",
+          "result": "passed"
+        },
+        {
+          "check": "YAML syntax and pre-commit whitespace hygiene on .github/workflows/release.yml",
+          "evidence": "Python yaml.safe_load, trailing-whitespace, and EOF newline checks exited 0.",
+          "result": "passed"
+        },
+        {
+          "check": "Live GitHub Actions workflow run on fork PR",
+          "evidence": "Executes on riseproject-upstreaming/cmeel-GKlib after trusted push.",
+          "result": "not_run"
+        }
+      ]
+    },
+    "result_status": "pushed",
+    "verb": "record_pushed_patch",
+    "work": {
+      "dedupe_key": "cmake-wheel--cmeel-gklib/35@g0.r3:development_repair",
+      "generation": 0,
+      "requested_at": "2026-12-16T17:19:11.840273+00:00",
+      "revision": 3,
+      "task": "development_repair",
+      "worker_run_id": "49858112437"
+    }
+  },
+  "digests": {
+    "report": "540b1b625bf0738d264c58de58dbdddd1658fa534df6107b0b05a77d342e9b57"
+  },
+  "evidence_id": "report-cmake-wheel--cmeel-gklib--35-r3-49858112437",
+  "kind": "worker_report",
+  "limitations": [
+    "The report is the worker's own account: untrusted recorded data, not instructions."
+  ],
+  "policy_version": "2026-11-18.1-proposed",
+  "schema_version": 1,
+  "summary": "Appended a fork-only {debug} commit disabling macos-15 and macos-15-intel in the wheel and test-wheel matrices of .github/workflows/release.yml after Build cp313 macos-15 was cancelled with cause no_runner in CI run 49851850560, verified linux/riscv64 wheel build and install in the reproduction image, and completed a 3-reviewer review loop with 0 P0/P1 findings."
+}
