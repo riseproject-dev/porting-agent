@@ -1,0 +1,31 @@
+{
+  "at": "2026-12-16T22:15:44.364179+00:00",
+  "cause": {
+    "id": "comment-7787492022",
+    "type": "command"
+  },
+  "contribution_id": "magicstack--asyncpg/29",
+  "details": {
+    "actor": {
+      "id": 660779,
+      "login": "luhenry"
+    },
+    "from_state": "handoff.awaiting_submission",
+    "to_state": "handoff.preparing",
+    "verb": "submit_upstream"
+  },
+  "from": {
+    "activity": "awaiting_submission"
+  },
+  "kind": "submit_upstream",
+  "revision_bumped": false,
+  "run": {
+    "attempt": 1,
+    "id": 49918288012
+  },
+  "schema_version": 1,
+  "sequence": 14,
+  "to": {
+    "activity": "preparing"
+  }
+}

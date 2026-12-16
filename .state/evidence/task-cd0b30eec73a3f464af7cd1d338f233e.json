@@ -1,0 +1,152 @@
+{
+  "collected_at": "2026-12-16T22:15:44.364179+00:00",
+  "contribution_id": "ansible--pylibssh/70",
+  "data": {
+    "admission_class": "configuration_integration",
+    "allowed_operations": [
+      "append",
+      "rewrite"
+    ],
+    "allowed_paths": [
+      ".github/workflows/build-manylinux-container-images.yml",
+      "build-scripts/manylinux-container-image/*",
+      ".cibuildwheel.toml",
+      ".github/workflows/ci-cd.yml",
+      "docs/changelog-fragments/*"
+    ],
+    "base_ref": "devel",
+    "base_sha": "f54decc49e0939ea82933d0cd674cdc80d41c411",
+    "context": {
+      "commit_rules": {
+        "body_line_max_length": 72,
+        "body_required": true,
+        "max_commits": null,
+        "signed_off_by_required": false,
+        "title_capitalization": "upper",
+        "title_max_length": 50,
+        "title_prefix_required": false,
+        "title_prefixes": [],
+        "title_trailing_period": "forbidden"
+      },
+      "history": {
+        "evidence_id": "history-cd0b30eec73a3f464af7cd1d338f233e",
+        "path": ".state/evidence/history-cd0b30eec73a3f464af7cd1d338f233e.json",
+        "sha256": "7cb0ec6519de9e2fc6eb62b9f85bd5594c8fac3df9fdbe2cec4fca5023fed3ef"
+      },
+      "reason_evidence": [
+        {
+          "data": {
+            "dependency_graph": {
+              "assessment": "`ansible-pylibssh` is a Level-0 package with zero Python runtime dependencies and one recorded PyPI reverse dependency (`ansible-dev-tools` 26.11.1).\n\nComparison with the checkout confirms full agreement on runtime dependencies: `pyproject.toml` declares no `[project].dependencies`. The graph captures runtime PyPI dependencies and wheel architectures (`aarch64`, `armv7l`, `ppc64le`, `s390x`, `x86_64` for both `1.4.0` and `1.5.0a3`, with `riscv64` absent) and does not record PEP 517 build-time or native C dependencies. From the checkout (`pyproject.toml`, `packaging/pep517_backend/_backend.py`, `requirements-build.txt`, `.cibuildwheel.toml`, and `build-scripts/manylinux-container-image/Dockerfile`), the build/test dependencies are:\n\n- Python build-time: `setuptools >= 77.0.1`, `setuptools-scm >= 7.0.0`, `tomli` (Python < 3.11), and `Cython` (`>= 3.0.11` for 3.13+, `>= 3.0.0` for 3.12, pinned to `3.2.4` in `requirements-build.txt`) -- all available on public PyPI as `py3-none-any` wheels.\n- Container tooling: `auditwheel` (`py3-none-any`) and `cmake` (`cmake-4.5.1-py3-none-manylinux_2_31_riscv64.whl` on public PyPI).\n- Native C libraries built from source in the custom manylinux image: `libffi` 3.4.8, OpenSSL, `zlib` 1.2.13, and `libssh` 0.12.2 (bundled into wheels by `auditwheel`).\n- Wheel test-time: `pytest`, `pytest-cov` (`coverage` has `manylinux_2_31_riscv64.manylinux_2_39_riscv64` wheels on public PyPI), `pytest-xdist`, and `tomli`."
+            },
+            "proposal": {
+              "admission_class": "configuration_integration",
+              "allowed_paths": [
+                ".github/workflows/build-manylinux-container-images.yml",
+                "build-scripts/manylinux-container-image/*",
+                ".cibuildwheel.toml",
+                ".github/workflows/ci-cd.yml",
+                "docs/changelog-fragments/*"
+              ],
+              "decision": "develop",
+              "path_coverage": [
+                {
+                  "area": "build",
+                  "assessment": "Linux wheel builds depend on the custom `libssh` container built by `.github/workflows/build-manylinux-container-images.yml` and `build-scripts/manylinux-container-image/*` (Stage 1), then referenced by `.cibuildwheel.toml` and invoked by `build-bin-manylinux-odd-arches` in `.github/workflows/ci-cd.yml` (Stage 2). `.github/workflows/reusable-cibuildwheel.yml` already sets up QEMU (`docker/setup-qemu-action@v4`) and runs `pypa/cibuildwheel@v4.4.0` without architecture-specific code, so it needs no changes.",
+                  "paths": [
+                    ".github/workflows/build-manylinux-container-images.yml",
+                    "build-scripts/manylinux-container-image/*",
+                    ".cibuildwheel.toml",
+                    ".github/workflows/ci-cd.yml"
+                  ]
+                },
+                {
+                  "area": "test",
+                  "assessment": "Wheel smoke tests (`python -Im pytest -m smoke --no-cov {project}/tests`) run automatically inside each `cibuildwheel` container configured in `.cibuildwheel.toml` and triggered from `.github/workflows/ci-cd.yml`. `test-linux` runs on native GitHub-hosted `ubuntu-24.04`, `ubuntu-24.04-arm`, and `ubuntu-22.04` runners and has no native `riscv64` runner; emulated architectures (`armv7l`, `ppc64le`, `s390x`) are tested solely via `cibuildwheel`'s built-in test command.",
+                  "paths": [
+                    ".cibuildwheel.toml",
+                    ".github/workflows/ci-cd.yml"
+                  ]
+                },
+                {
+                  "area": "release",
+                  "assessment": "`dist-meta`, `publish-pypi`, `publish-testpypi`, `publish-github-release`, and `dumb-pypi` in `.github/workflows/ci-cd.yml` automatically consume every artifact matching `python-package-distributions*` via `merge-multiple: true` and `wheel=ansible_pylibssh-<ver>-cp3*-cp3*-*.whl`. Only `build-bin-manylinux-odd-arches` in `.github/workflows/ci-cd.yml` needs to produce `riscv64` wheels (Stage 2).",
+                  "paths": [
+                    ".github/workflows/ci-cd.yml"
+                  ]
+                },
+                {
+                  "area": "packaging",
+                  "assessment": "`pyproject.toml` and `packaging/pep517_backend/_backend.py` are architecture-independent and already work on `riscv64`. All `cibuildwheel` Linux image mappings and `skip` rules live in `.cibuildwheel.toml` (extracted from `pyproject.toml` in commit `b2e89d8`).",
+                  "paths": [
+                    ".cibuildwheel.toml"
+                  ]
+                },
+                {
+                  "area": "documentation",
+                  "assessment": "`.github/CONTRIBUTING.rst` and `docs/changelog-fragments/README.rst` require a Towncrier changelog fragment for every PR. Neither `README.rst` nor `docs/installation_guide.rst` enumerates Linux CPU architectures, so no other documentation files require edits.",
+                  "paths": [
+                    "docs/changelog-fragments/*"
+                  ]
+                },
+                {
+                  "area": "native_sources",
+                  "assessment": "Inspected all `.pyx` and `.pxd` files under `src/pylibsshext/`; there is zero architecture-specific C/Cython code, assembly, or intrinsics. Downstream `riseproject-dev/python-wheels` already compiles and smoke-tests `ansible-pylibssh` 1.4.0 on `linux/riscv64` with zero source patches.",
+                  "paths": []
+                }
+              ]
+            }
+          },
+          "evidence_id": "plan-ansible--pylibssh--70-r0",
+          "kind": "plan",
+          "limitations": [],
+          "reference": {
+            "path": ".state/evidence/plan-ansible--pylibssh--70-r0.json",
+            "sha256": "20df118a41c859ab61db9bc3095e75d676c46187eb75b3aa1d05fd1ddc732834"
+          },
+          "summary": "Planned riscv64 support for ansible/pylibssh (ansible-pylibssh) as develop (configuration_integration). Upstream skipped riscv64 in commit 42385d5 solely because a custom pre-built libssh manylinux container was missing; all Python build, container-tool, and test dependencies are on public PyPI, and pypa/cibuildwheel@v4.4.0 pins quay.io/pypa/manylinux_2_39_riscv64. Recommended following upstream's two-stage armv7l precedent: first add manylinux_2_39_riscv64 to .github/workflows/build-manylinux-container-images.yml (plus a Towncrier changelog fragment), then enable riscv64 wheels in .cibuildwheel.toml and .github/workflows/ci-cd.yml once the GHCR image is published."
+        }
+      ],
+      "requested_at": "2026-12-16T22:15:44.364179+00:00",
+      "tracking_issue": {
+        "description": "### Upstream repository\n\nhttps://github.com/ansible/pylibssh\n\n### Packages\n\nansible-pylibssh\n\n### Upstream target branch\n\n_No response_\n\n### Additional notes\n\nLevel-0 riscv64 upstreaming candidate from the python-wheels dependency graph (snapshot 2026-11-30, riseproject-dev/python-wheels@1fabedb). All of its runtime, build and test dependencies are on pypi.org as pure-Python or riscv64 wheels (or as sdists RISE doesn't host). Upstream can build and test riscv64 wheels without pypi.riseproject.dev.\n\n- downstream recipe: https://github.com/riseproject-dev/python-wheels/blob/main/.github/workflows/build-ansible-pylibssh.yml (cibuildwheel)\n- downstream patches: https://github.com/riseproject-dev/python-wheels/tree/main/patches/ansible-pylibssh\n- version analysed: 1.4.0 (no riscv64 wheel on pypi.org)\n- build requirements: `expandvars`, `setuptools-scm>=7.0.0`, `setuptools>=45`\n- runtime dependencies: none\n- test requirements used downstream: `pytest`, `pytest-cov`, `pytest-xdist`\n\n---\n_Generated by [Claude Code](https://claude.ai/code)_",
+        "description_digest": "6cbb58fbc5adc93b2e87953071dd8c25b5c715d25c40ca0a0357a43c271fafca",
+        "id": 6703458480,
+        "number": 70,
+        "url": "https://github.com/riseproject-dev/porting-agent/issues/70"
+      }
+    },
+    "contribution_id": "ansible--pylibssh/70",
+    "dedupe_key": "ansible--pylibssh/70@g0.r1:development_patch",
+    "distributions": [
+      "ansible-pylibssh"
+    ],
+    "expected_head": "f54decc49e0939ea82933d0cd674cdc80d41c411",
+    "feedback_evidence_ids": [],
+    "fork": "riseproject-upstreaming/pylibssh",
+    "fork_name": "pylibssh",
+    "fork_repository_id": 1499836874,
+    "generation": 0,
+    "instructions": "The fork and its development branch riscv64-dev already exist: the controller created them before planning. Write the smallest patch to the fork's riscv64 branch that makes the upstream project build, test and release for Linux riscv64 through its own build, test and release tooling, following the nearest existing architecture pattern. The project's own CI must run on the fork: if a job is guarded to the upstream repository (for example `if: github.repository == 'owner/repo'`), lift the guard in a separate {debug} commit. The project's CI must build and test riscv64 on the fork following the project's runner topology (a native `ubuntu-24.04-riscv` row only where the project uses native per-architecture rows). If the project already has such a job, the fix may be only the {debug} commit. Review the committed series with the review loop of the worker prompt before you return it. Return the proposal and patch series as the artifact.",
+    "legacy_scope_extension": false,
+    "reason_ids": [
+      "plan-ansible--pylibssh--70-r0"
+    ],
+    "ref": "riscv64-dev",
+    "review_scope_extension": false,
+    "revision": 1,
+    "task": "development_patch",
+    "tracking_issue": 70,
+    "upstream": "ansible/pylibssh",
+    "upstream_facing": false,
+    "upstream_repository_id": 233623683
+  },
+  "digests": {
+    "task_id": "cd0b30eec73a3f464af7cd1d338f233ebdb01605e9d92be6ef021891380778d8"
+  },
+  "evidence_id": "task-cd0b30eec73a3f464af7cd1d338f233e",
+  "kind": "task",
+  "policy_version": "2026-11-18.1-proposed",
+  "schema_version": 1,
+  "summary": "Task file of the development_patch task ansible--pylibssh/70@g0.r1:development_patch"
+}

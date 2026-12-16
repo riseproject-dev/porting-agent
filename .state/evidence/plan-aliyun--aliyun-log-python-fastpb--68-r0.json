@@ -1,0 +1,691 @@
+{
+  "collected_at": "2026-12-16T22:15:44.364179+00:00",
+  "contribution_id": "aliyun--aliyun-log-python-fastpb/68",
+  "data": {
+    "ci": {
+      "workflows": [
+        {
+          "actions": [
+            {
+              "name": "actions/checkout",
+              "version": "v5"
+            },
+            {
+              "name": "actions/setup-python",
+              "version": "v6"
+            },
+            {
+              "name": "PyO3/maturin-action",
+              "version": "v1"
+            },
+            {
+              "name": "dtolnay/rust-toolchain",
+              "version": "stable"
+            },
+            {
+              "name": "uraimo/run-on-arch-action",
+              "version": "v3.0.1"
+            },
+            {
+              "name": "addnab/docker-run-action",
+              "version": "v3"
+            },
+            {
+              "name": "actions/upload-artifact",
+              "version": "v4"
+            },
+            {
+              "name": "actions/download-artifact",
+              "version": "v4"
+            },
+            {
+              "name": "softprops/action-gh-release",
+              "version": "v2"
+            }
+          ],
+          "generator": "maturin generate-ci",
+          "matrix_change_lines": 1,
+          "matrix_excerpt": "  linux-cross:\n    runs-on: ubuntu-latest\n    strategy:\n      matrix:\n        target: [aarch64, armv7, s390x, ppc64le, ppc64]",
+          "origin": "looks_generated",
+          "path": ".github/workflows/release.yml",
+          "proposed_change": "--- a/.github/workflows/release.yml\n+++ b/.github/workflows/release.yml\n@@ -129,7 +129,7 @@ jobs:\n   linux-cross:\n     runs-on: ubuntu-latest\n     strategy:\n       matrix:\n-        target: [aarch64, armv7, s390x, ppc64le, ppc64]\n+        target: [aarch64, armv7, s390x, ppc64le, ppc64, riscv64]",
+          "runners": [
+            {
+              "custom": false,
+              "label": "ubuntu-latest"
+            },
+            {
+              "custom": false,
+              "label": "macos-latest"
+            },
+            {
+              "custom": false,
+              "label": "windows-latest"
+            }
+          ],
+          "toolchain_setup": [
+            "actions/setup-python@v6",
+            "PyO3/maturin-action@v1 (containerized manylinux Rust toolchain)",
+            "dtolnay/rust-toolchain@stable (macOS/Windows)"
+          ]
+        },
+        {
+          "actions": [
+            {
+              "name": "actions/checkout",
+              "version": "v5"
+            },
+            {
+              "name": "actions/setup-python",
+              "version": "v6"
+            },
+            {
+              "name": "dtolnay/rust-toolchain",
+              "version": "stable"
+            },
+            {
+              "name": "Swatinem/rust-cache",
+              "version": "v2"
+            }
+          ],
+          "origin": "hand_written",
+          "path": ".github/workflows/test.yml",
+          "runners": [
+            {
+              "custom": false,
+              "label": "ubuntu-latest"
+            }
+          ],
+          "toolchain_setup": [
+            "actions/setup-python@v6",
+            "dtolnay/rust-toolchain@stable"
+          ]
+        }
+      ]
+    },
+    "contribution_guidelines": {
+      "commit_conventions": {
+        "examples": [
+          "ci: fix build (#1)",
+          "ci: rm packages, only include sources (#2)",
+          "feat: LogItems/LogTags is optional now (#3)",
+          "docs: add pypi badge (#4)",
+          "fix: sync pyproject.toml version to 0.3.0"
+        ],
+        "observations": "All 6 commits since PR `#1` use conventional-commit prefixes (`ci:`, `feat:`, `docs:`, `fix:`) with concise imperative lowercase descriptions (e.g., `ci: fix build (#1)`). Earlier initial bootstrap commits were unprefixed single-line messages. PRs `#1` through `#5` were squash-merged as single commits on `main`. No DCO `Signed-off-by:` trailer or CLA check is used.",
+        "rules": {
+          "body_line_max_length": null,
+          "body_required": false,
+          "max_commits": 1,
+          "signed_off_by_required": false,
+          "title_capitalization": "any",
+          "title_max_length": null,
+          "title_prefix_required": false,
+          "title_prefixes": [
+            "ci:",
+            "feat:",
+            "fix:",
+            "docs:"
+          ],
+          "title_trailing_period": "forbidden"
+        },
+        "sample": {
+          "commits": 16,
+          "range": "b2563fc0..02aff915 (all 16 non-merge commits on main)"
+        },
+        "sources": [
+          {
+            "finding": "Analyzed all 16 non-merge commits on `main` (`b2563fc0..02aff915`). Recent PRs (`#1`-`#5`) are squash-merged with conventional-commit prefixes (`ci:`, `feat:`, `docs:`, `fix:`), short imperative titles (max 43 chars), no trailing period, and no `Signed-off-by:` trailers.",
+            "url": "https://github.com/aliyun/aliyun-log-python-fastpb/commits/main"
+          }
+        ],
+        "title_lengths": {
+          "max": 43,
+          "median": 9,
+          "p90": 41
+        }
+      },
+      "contributing": {
+        "documents": [],
+        "instructions": [],
+        "searched": [
+          "CONTRIBUTING.md",
+          "CONTRIBUTING.rst",
+          ".github/CONTRIBUTING.md",
+          "docs/contributing*",
+          "DEVELOPMENT.md"
+        ],
+        "sources": [
+          {
+            "finding": "Repository root contains no `CONTRIBUTING.md`, `CONTRIBUTING.rst`, `DEVELOPMENT.md`, or `docs/` directory.",
+            "url": "https://github.com/aliyun/aliyun-log-python-fastpb/tree/main"
+          },
+          {
+            "finding": "`.github/` contains only `workflows/`, with no contributing guide.",
+            "url": "https://github.com/aliyun/aliyun-log-python-fastpb/tree/main/.github"
+          }
+        ],
+        "status": "none_found"
+      },
+      "pull_request_template": {
+        "searched": [
+          "PULL_REQUEST_TEMPLATE.md",
+          "pull_request_template.md",
+          ".github/PULL_REQUEST_TEMPLATE.md",
+          ".github/pull_request_template.md",
+          ".github/PULL_REQUEST_TEMPLATE/",
+          "docs/PULL_REQUEST_TEMPLATE.md",
+          "docs/pull_request_template.md"
+        ],
+        "sources": [
+          {
+            "finding": "Root directory contains no `PULL_REQUEST_TEMPLATE.md`, `pull_request_template.md`, or `docs/` directory.",
+            "url": "https://github.com/aliyun/aliyun-log-python-fastpb/tree/main"
+          },
+          {
+            "finding": "`.github/` contains only `workflows/` (`release.yml` and `test.yml`), with no pull request templates.",
+            "url": "https://github.com/aliyun/aliyun-log-python-fastpb/tree/main/.github"
+          }
+        ],
+        "status": "none_found",
+        "templates": []
+      },
+      "reviewers": {
+        "expectations": [
+          "Keep workflow changes minimal and consistent with the existing `linux-cross` `PyO3/maturin-action@v1` + `uraimo/run-on-arch-action@v3.0.1` pattern.",
+          "Use a concise `ci:` prefixed commit title and verify the new `linux-cross` riscv64 wheel build and QEMU import smoke test pass via `workflow_dispatch`."
+        ],
+        "paths": [
+          {
+            "codeowners": [],
+            "path": ".github/workflows/release.yml",
+            "reviewers": [
+              {
+                "expectations": "Keep `.github/workflows/release.yml` minimal and aligned with `PyO3/maturin-action@v1` cross-compilation and `uraimo/run-on-arch-action@v3.0.1` smoke testing, without altering the sdist-only GitHub Release behavior (`#2`) or PyPI upload flow.",
+                "login": "crimson-gao",
+                "review_urls": [
+                  "https://github.com/aliyun/aliyun-log-python-fastpb/pull/1",
+                  "https://github.com/aliyun/aliyun-log-python-fastpb/pull/2"
+                ],
+                "role": "Sole maintainer and merger of release workflow PRs (#1, #2)"
+              }
+            ]
+          }
+        ],
+        "searched": [
+          "CODEOWNERS",
+          ".github/CODEOWNERS",
+          "docs/CODEOWNERS",
+          "PR #1 (.github/workflows/release.yml)",
+          "PR #2 (.github/workflows/release.yml)"
+        ],
+        "sources": [
+          {
+            "finding": "PR `#1` modified `.github/workflows/release.yml` and added `.github/workflows/test.yml`; authored and merged by `@crimson-gao` with no external reviewers.",
+            "url": "https://github.com/aliyun/aliyun-log-python-fastpb/pull/1"
+          },
+          {
+            "finding": "PR `#2` modified `.github/workflows/release.yml`; authored and merged by `@crimson-gao` with no external reviewers.",
+            "url": "https://github.com/aliyun/aliyun-log-python-fastpb/pull/2"
+          }
+        ],
+        "status": "found"
+      },
+      "series_requirements": []
+    },
+    "contribution_id": "aliyun--aliyun-log-python-fastpb/68",
+    "dependency_graph": {
+      "assessment": "`aliyun-log-fastpb` 0.3.0 has zero runtime dependencies and one recorded PyPI reverse dependency (`alibabacloud-gateway-sls-util` 0.4.1).\n\nComparing the project graph against the checkout confirms exact agreement on runtime dependencies (`pyproject.toml` declares no `dependencies`, PyPI reports `requires_dist: null`). Build and test dependencies are not modeled as runtime edges in the graph but were audited directly from `pyproject.toml`, `requirements-dev.txt`, and `Cargo.lock`:\n\n- Build backend: `maturin>=1.9,<2.0` (`maturin 1.16.0` publishes `maturin-1.16.0-py3-none-manylinux_2_31_riscv64.musllinux_1_1_riscv64.whl` on public PyPI).\n- Test dependencies: `pytest 9.2.0`, `pytest-benchmark 5.3.1`, `protobuf 7.37.0`, and all transitive dependencies (`iniconfig`, `packaging`, `pluggy`, `pygments`, `py-cpuinfo2`) publish `py3-none-any` wheels on public PyPI.\n- Rust crates: `pyo3 0.27.1`, `quick-protobuf 0.8.1`, `libc 0.2.177`, `portable-atomic 1.11.1`, `target-lexicon 0.13.3`, and standard proc-macro crates; zero `-sys` crates or native C libraries.\n- No `PIP_EXTRA_INDEX_URL` or `pypi.riseproject.dev` fallback is required.",
+      "canonical_project": "https://packagegraph.github.io/d/pkg/pypi/index/any/aliyun-log-fastpb",
+      "query": {
+        "package_metadata_sparql": "PREFIX core: <https://purl.org/packagegraph/ontology/core#>\nSELECT ?p ?o WHERE {\n  <https://packagegraph.github.io/d/pkg/pypi/index/any/aliyun-log-fastpb/0.3.0> ?p ?o .\n} LIMIT 100",
+        "reverse_dependencies_sparql": "PREFIX core: <https://purl.org/packagegraph/ontology/core#>\nSELECT DISTINCT ?rev ?revName WHERE {\n  ?rev core:directlyDependsOn <https://packagegraph.github.io/d/pkg/pypi/index/any/aliyun-log-fastpb> .\n  OPTIONAL { ?rev core:packageName ?revName }\n} LIMIT 100"
+      },
+      "result": {
+        "direct_runtime_dependencies": [],
+        "package": "aliyun-log-fastpb",
+        "produced_binaries_0_3_0_count": 15,
+        "reverse_dependencies": [
+          {
+            "packageName": "alibabacloud-gateway-sls-util",
+            "uri": "https://packagegraph.github.io/d/pkg/pypi/index/any/alibabacloud-gateway-sls-util/0.4.1"
+          }
+        ],
+        "transitive_runtime_dependencies": [],
+        "versions": [
+          "0.1.0",
+          "0.2.0",
+          "0.3.0"
+        ]
+      },
+      "success": true,
+      "tool": "project_graph_query"
+    },
+    "ecosystem_report": {
+      "status": "absent"
+    },
+    "expected_revision": 0,
+    "highlights": [
+      "`aliyun-log-fastpb` is a small PyO3 + `quick-protobuf` Rust extension for Aliyun Log protobuf serialization and deserialization.",
+      "PyPI `0.3.0` ships 15 `cp37-abi3` wheels across Linux, macOS, and Windows (including `aarch64`, `s390x`, `ppc64le`), but no `riscv64` wheel.",
+      "Decision: `develop` under `configuration_integration` by adding `riscv64` to the `linux-cross` matrix in `.github/workflows/release.yml`.",
+      "`PyO3/maturin-action@v1` and `uraimo/run-on-arch-action@v3.0.1` already support `riscv64` (`manylinux_2_31_riscv64` + `ubuntu20.04` smoke test)."
+    ],
+    "history": [],
+    "maintainers": [
+      {
+        "name": "Crimson (`@crimson-gao`)",
+        "role": "Sole repository maintainer, committer (all 16 commits on main), PR merger (`#1` through `#5`), and PyPI release owner.",
+        "sources": [
+          "https://github.com/aliyun/aliyun-log-python-fastpb/commits/main",
+          "https://github.com/aliyun/aliyun-log-python-fastpb/pull/1",
+          "https://github.com/aliyun/aliyun-log-python-fastpb/actions/runs/25031544574"
+        ]
+      }
+    ],
+    "project": {
+      "build_and_test": "Local and CI test builds (`.github/workflows/test.yml`) run on `ubuntu-latest` with Python 3.12 (`actions/setup-python@v6`) and stable Rust (`dtolnay/rust-toolchain@stable`):\n\n- Install dev dependencies: `pip install -r requirements-dev.txt` (`pytest>=7.0.0`, `pytest-benchmark>=4.0.0`, `protobuf>=4.0.0`, `maturin>=1.0.0`)\n- Run Rust unit tests: `cargo test --verbose`\n- Build and install the extension in editable mode: `maturin develop`\n- Run Python tests: `pytest -v tests/`\n\nRelease wheel builds (`.github/workflows/release.yml`) invoke `PyO3/maturin-action@v1` with `args: --release --out dist` across `sdist`, `macos`, `windows`, `linux`, `linux-cross`, `musllinux`, and `musllinux-cross`, smoke-testing built wheels with `pip install dist/aliyun_log_fastpb-*.whl --force-reinstall && python -c \"import aliyun_log_fastpb\"`.",
+      "build_systems": [
+        "maturin",
+        "cargo"
+      ],
+      "languages": [
+        "Rust",
+        "Python"
+      ],
+      "release_channels": [
+        {
+          "evidence": "PyPI release 0.3.0 (2026-04-28) lists 16 files: 1 sdist (`aliyun_log_fastpb-0.3.0.tar.gz`) and 15 `cp37-abi3` wheels (`macosx_10_12_x86_64`, `macosx_10_12_universal2`, `manylinux_2_17_{x86_64,aarch64,armv7l,ppc64,ppc64le,s390x}`, `manylinux_2_5_i686`, `musllinux_1_2_{x86_64,i686,aarch64,armv7l}`, `win32`, `win_amd64`). No `riscv64` wheel is published.",
+          "kind": "pypi",
+          "name": "aliyun-log-fastpb",
+          "riscv64": "absent",
+          "url": "https://pypi.org/project/aliyun-log-fastpb/"
+        },
+        {
+          "evidence": "GitHub Releases (`v0.1.0`, `v0.2.0`, `v0.3.0`) attach only the architecture-independent source distribution (`dist/aliyun_log_fastpb-*.tar.gz`) per PR `#2`; wheels are published exclusively to PyPI.",
+          "kind": "github_release",
+          "name": "aliyun/aliyun-log-python-fastpb GitHub Releases",
+          "riscv64": "not_applicable",
+          "url": "https://github.com/aliyun/aliyun-log-python-fastpb/releases"
+        }
+      ],
+      "riscv64_toolchain": "Rust `riscv64gc-unknown-linux-gnu` is a Tier 2 target with host tools in stable Rust (verified `rustc 1.100.1` and `cargo 1.100.1` on `linux/riscv64` in the reproduction image). `PyO3/maturin-action@v1` maps `target: riscv64` to `riscv64gc-unknown-linux-gnu` and `manylinux: auto` to `ghcr.io/rust-cross/manylinux_2_31-cross:riscv64` (producing `cp37-abi3-manylinux_2_31_riscv64` wheels). All Python build and test dependencies (`maturin 1.16.0` as `manylinux_2_31_riscv64`, `protobuf 7.37.0`, `pytest 9.2.0`, `pytest-benchmark 5.3.1`, and all transitive dependencies as `py3-none-any`) are available as prebuilt wheels on public PyPI without requiring `pypi.riseproject.dev` (provided `pip` is upgraded inside a virtualenv so it recognizes `manylinux_2_31_riscv64`)."
+    },
+    "proposal": {
+      "admission_class": "configuration_integration",
+      "allowed_paths": [
+        ".github/workflows/release.yml"
+      ],
+      "decision": "develop",
+      "next_steps": [
+        "Apply the 1-line `riscv64` matrix addition to `.github/workflows/release.yml` on `riscv64-dev`.",
+        "Trigger `Release` via `workflow_dispatch` (with empty `draft_version`) on the fork to verify `linux-cross (riscv64)` builds `cp37-abi3-manylinux_2_31_riscv64.whl`, passes the `ubuntu20.04` QEMU smoke test, and is collected by `pre-release`.",
+        "Confirm the `Tests` workflow still passes and submit a clean single-commit `ci:` PR upstream to `aliyun/aliyun-log-python-fastpb`."
+      ],
+      "path_coverage": [
+        {
+          "area": "build",
+          "assessment": "Adding `riscv64` to the `linux-cross` `target` matrix builds `aliyun_log_fastpb-*-cp37-abi3-manylinux_2_31_riscv64.whl` on `ubuntu-latest` via `PyO3/maturin-action@v1` using `ghcr.io/rust-cross/manylinux_2_31-cross:riscv64`.",
+          "paths": [
+            ".github/workflows/release.yml"
+          ]
+        },
+        {
+          "area": "test",
+          "assessment": "The `linux-cross` job automatically runs the `uraimo/run-on-arch-action@v3.0.1` (`distro: ubuntu20.04`) wheel install and `import aliyun_log_fastpb` smoke test for `riscv64`. `.github/workflows/test.yml` runs only on x86_64 `ubuntu-latest` for all architectures and does not need a dedicated runner row.",
+          "paths": [
+            ".github/workflows/release.yml"
+          ]
+        },
+        {
+          "area": "release",
+          "assessment": "The `linux-cross` job uploads `wheels-linux-cross-riscv64`, which `pre-release` and `release` already collect via `pattern: wheels-*` and upload to PyPI via `twine upload --skip-existing dist/*` with no changes to downstream jobs.",
+          "paths": [
+            ".github/workflows/release.yml"
+          ]
+        },
+        {
+          "area": "packaging",
+          "assessment": "`pyproject.toml` (`maturin>=1.9,<2.0`, `py-limited-api = \"cp37\"`), `Cargo.toml` (`pyo3 = \"0.27\"`, `abi3-py37`), and `.cargo/config` (macOS-only linker flags) are architecture-neutral and need no changes.",
+          "paths": []
+        },
+        {
+          "area": "documentation",
+          "assessment": "`README.md` and `README_CN.md` do not list supported architectures or wheel platforms, so no documentation edits are needed.",
+          "paths": []
+        },
+        {
+          "area": "native_sources",
+          "assessment": "`src/lib.rs` and `src/proto.rs` are pure portable Rust using `pyo3` and `quick-protobuf` with no architecture-specific code, assembly, intrinsics, or conditional compilation.",
+          "paths": []
+        }
+      ],
+      "rationale": "Upstream already publishes `cp37-abi3` wheels for 7 Linux architectures (`x86_64`, `i686`, `aarch64`, `armv7l`, `s390x`, `ppc64le`, `ppc64`) from `.github/workflows/release.yml`, and only omits `riscv64`. Its established architecture precedent for all non-x86 Linux targets is the shared `ubuntu-latest` cross-compilation job `linux-cross` using `PyO3/maturin-action@v1` (`manylinux: auto`) followed by a QEMU install-and-import smoke test via `uraimo/run-on-arch-action@v3.0.1` (`distro: ubuntu20.04`).\n\nBoth actions natively support `riscv64`: `PyO3/maturin-action@v1` maps `target: riscv64` to `riscv64gc-unknown-linux-gnu` and `manylinux: auto` to `ghcr.io/rust-cross/manylinux_2_31-cross:riscv64` (producing `cp37-abi3-manylinux_2_31_riscv64.whl`), and `uraimo/run-on-arch-action@v3.0.1` supports `arch: riscv64` on `distro: ubuntu20.04` (glibc 2.31, Python 3.8, compatible with `cp37-abi3` and `manylinux_2_31_riscv64`).\n\nNo code changes are needed in `src/` or `pyproject.toml`/`Cargo.toml` (upstream's `abi3-py37` setting should be preserved; the RISE downstream `cp311` patch is RISE-specific). `musllinux-cross` currently covers only `aarch64` and `armv7` (omitting `s390x`, `ppc64le`, `ppc64`), and `uraimo/run-on-arch-action@v3.0.1` does not support `alpine_latest` for `riscv64` (`alpine_edge` is required), so keeping the initial contribution focused on `linux-cross` matches upstream's exact `s390x`/`ppc64le` precedent with a single-line diff. Because `release.yml` has no fork guards and skips the `release` job on `workflow_dispatch` with empty `draft_version`, the full riscv64 build, QEMU smoke test, and `pre-release` artifact collection can be verified directly on the fork.",
+      "required_changes": [
+        "Add `riscv64` to the `jobs.linux-cross.strategy.matrix.target` list in `.github/workflows/release.yml`."
+      ],
+      "risks": [
+        "QEMU smoke test on `ubuntu20.04` (`uraimo/run-on-arch-action@v3.0.1`) runs `pip3 install -U pip`; if Ubuntu 20.04's Python 3.8 cannot install the latest `pip` (which dropped Python 3.8), `pip3 install -U pip` may need verification or a minor adjustment in the smoke-test step (note: this affects all `linux-cross` targets equally, so testing via `workflow_dispatch` will immediately confirm whether `ubuntu20.04` still succeeds).",
+        "`musllinux-cross` is not extended in this initial patch because `s390x`/`ppc64le`/`ppc64` are also omitted there and `uraimo/run-on-arch-action@v3.0.1` requires `alpine_edge` rather than `alpine_latest` for `riscv64`."
+      ],
+      "why": [
+        "PyPI `0.3.0` ships 15 `cp37-abi3` wheels including `aarch64`, `s390x`, `ppc64le`, and `ppc64`, but omits `riscv64`.",
+        "Adding `riscv64` to `linux-cross` in `.github/workflows/release.yml` is a 1-line matrix addition matching upstream's shared `ubuntu-latest` cross-compile precedent.",
+        "`PyO3/maturin-action@v1` (`manylinux_2_31-cross:riscv64`) and `uraimo/run-on-arch-action@v3.0.1` (`ubuntu20.04`) already support `riscv64` out of the box.",
+        "The Rust source and dependencies are pure portable Rust with zero runtime dependencies, requiring no source or packaging changes."
+      ]
+    },
+    "research": {
+      "blogs": {
+        "coverage": {
+          "complete": true,
+          "scope": "Searched the web and alibabacloud.com for blog posts, release announcements, or engineering notes mentioning aliyun-log-fastpb."
+        },
+        "findings": "No blog posts or external release announcements exist for `aliyun-log-fastpb`; release notes are published solely via GitHub Releases.",
+        "justification": "Web searches for `aliyun-log-fastpb` blog posts and announcements returned only GitHub and PyPI pages, confirming no project blog exists.",
+        "queries": [
+          "web_search('\"aliyun-log-fastpb\" blog OR announcement OR mailing list')",
+          "web_search('\"aliyun-log-fastpb\" riscv OR riscv64')"
+        ],
+        "sources": [
+          {
+            "finding": "Release notes (`v0.1.0`, `v0.2.0`, `v0.3.0`) are auto-generated GitHub PR changelogs with no linked blog posts or announcements.",
+            "url": "https://github.com/aliyun/aliyun-log-python-fastpb/releases"
+          }
+        ],
+        "status": "not_applicable"
+      },
+      "ci_history": {
+        "coverage": {
+          "complete": true,
+          "scope": "Listed all 5 active workflows (2 repo workflows + 3 GitHub dynamic workflows), inspected all release.yml (4 runs) and test.yml (3 runs) history, checked fork guards, and verified riscv64 support in PyO3/maturin-action@v1 and uraimo/run-on-arch-action@v3.0.1 source/docs."
+        },
+        "findings": "Upstream CI consists of `.github/workflows/test.yml` (single `ubuntu-latest` x86_64 job) and `.github/workflows/release.yml` (multi-architecture wheel build and PyPI release). Both latest runs (`25031509416` and `25031544574`) succeeded.\n\nAll non-x86 manylinux wheels are built in a single shared `ubuntu-latest` cross-compilation job (`linux-cross`) via `PyO3/maturin-action@v1` (`manylinux: auto`) and smoke-tested under QEMU via `uraimo/run-on-arch-action@v3.0.1` (`distro: ubuntu20.04`). Neither workflow has fork guards, and `workflow_dispatch` with an empty `draft_version` runs every build job plus `pre-release` while skipping the `release` publish job.\n\nDocker verification on `linux/riscv64` (`ghcr.io/riseproject-dev/porting-agent/ubuntu-24.04-riscv@sha256:b33f2c5ff1abf218e552a37671844e5c39db7560e1f244df10abfccda4480702`) confirmed that upgrading `pip` inside a venv (to 26.3.1) installs all `requirements-dev.txt` packages (`maturin 1.16.0` `manylinux_2_31_riscv64`, `protobuf 7.37.0`, `pytest 9.2.0`, `pytest-benchmark 5.3.1`, and transitive pure-Python wheels) directly from public PyPI; compiling `pyo3` + `syn` under QEMU user-mode emulation exceeded 300s, reinforcing that upstream's x86_64 cross-compile + QEMU smoke-test topology is the right fit.",
+        "queries": [
+          "actions_list(list_workflows, aliyun/aliyun-log-python-fastpb)",
+          "actions_list(list_workflow_runs, release.yml, perPage=30)",
+          "actions_list(list_workflow_runs, test.yml, perPage=30)",
+          "actions_list(list_workflow_jobs, run_id=25031544574)",
+          "get_file_contents(PyO3/maturin-action@v1, src/index.ts)",
+          "get_file_contents(uraimo/run-on-arch-action@v3.0.1, README.md)"
+        ],
+        "sources": [
+          {
+            "finding": "Triggers on `v*` tags and `workflow_dispatch`. Has no fork guards. `linux-cross` builds `target: [aarch64, armv7, s390x, ppc64le, ppc64]` on `ubuntu-latest` with `PyO3/maturin-action@v1` (`manylinux: auto`) and smoke-tests via `uraimo/run-on-arch-action@v3.0.1` (`distro: ubuntu20.04`). `pre-release` and `release` collect `wheels-*` and run `twine upload`.",
+            "url": "https://github.com/aliyun/aliyun-log-python-fastpb/blob/main/.github/workflows/release.yml"
+          },
+          {
+            "finding": "Triggers on `push` to `main`, `pull_request`, and `workflow_dispatch`. Runs `cargo test --verbose`, `maturin develop`, and `pytest -v tests/` on `ubuntu-latest` (x86_64) only.",
+            "url": "https://github.com/aliyun/aliyun-log-python-fastpb/blob/main/.github/workflows/test.yml"
+          },
+          {
+            "finding": "Latest `Release` workflow run on `v0.3.0` (`02aff915`) completed with conclusion `success`, confirming all existing matrix jobs (`sdist`, `macos`, `windows`, `linux`, `linux-cross`, `musllinux`, `musllinux-cross`, `pre-release`, `release`) pass.",
+            "url": "https://github.com/aliyun/aliyun-log-python-fastpb/actions/runs/25031544574"
+          },
+          {
+            "finding": "Lines 23 and 114-122 map `target: riscv64` to `riscv64gc-unknown-linux-gnu` with `manylinux: auto` using `ghcr.io/rust-cross/manylinux_2_31-cross:riscv64`, and map `riscv64gc-unknown-linux-musl` to `ghcr.io/rust-cross/rust-musl-cross:riscv64gc-musl`.",
+            "url": "https://github.com/PyO3/maturin-action/blob/v1/src/index.ts"
+          },
+          {
+            "finding": "Documents `arch: riscv64` as supported with `distro: ubuntu20.04` (glibc 2.31), `ubuntu22.04`, `ubuntu24.04`, and `alpine_edge` (note: `alpine_latest` is not listed for `riscv64`).",
+            "url": "https://github.com/uraimo/run-on-arch-action/blob/v3.0.1/README.md"
+          }
+        ],
+        "status": "searched"
+      },
+      "documentation": {
+        "coverage": {
+          "complete": true,
+          "scope": "Read all repository documentation and configuration files (README.md, README_CN.md, pyproject.toml, Cargo.toml, .cargo/config, requirements-dev.txt, aliyun_log_fastpb.pyi) and verified absence of CONTRIBUTING, DEVELOPMENT, CODEOWNERS, docs/, and PR templates."
+        },
+        "findings": "Repository documentation is limited to `README.md` and `README_CN.md`, neither of which lists supported CPU architectures, OS matrices, or contribution guidelines. No `docs/` directory, `CONTRIBUTING.md`, `DEVELOPMENT.md`, `CODEOWNERS`, or pull request template exists.",
+        "highlights": [
+          "`README.md` and `README_CN.md` contain only installation and API examples, with no platform or architecture support matrix.",
+          "No `CONTRIBUTING.md`, `CODEOWNERS`, `docs/` directory, or pull request template exists in the repository."
+        ],
+        "queries": [
+          "read(fork/README.md)",
+          "read(fork/README_CN.md)",
+          "read(fork/pyproject.toml)",
+          "read(fork/Cargo.toml)",
+          "find(fork/, maxdepth=4)"
+        ],
+        "sources": [
+          {
+            "finding": "Provides installation (`pip install aliyun-log-fastpb`) and usage examples for `serialize_log_group` and `serialize_log_group_raw`; does not list supported platforms or architectures.",
+            "url": "https://github.com/aliyun/aliyun-log-python-fastpb/blob/main/README.md"
+          },
+          {
+            "finding": "Chinese translation of `README.md` with identical scope and no platform support table or contributing instructions.",
+            "url": "https://github.com/aliyun/aliyun-log-python-fastpb/blob/main/README_CN.md"
+          },
+          {
+            "finding": "Declares `maturin>=1.9,<2.0`, `requires-python = \">=3.7\"`, `py-limited-api = \"cp37\"`, and no runtime dependencies.",
+            "url": "https://github.com/aliyun/aliyun-log-python-fastpb/blob/main/pyproject.toml"
+          }
+        ],
+        "status": "searched"
+      },
+      "ecosystem_report": {
+        "coverage": {
+          "complete": true,
+          "scope": "Listed all 584 files in riseproject-dev/sw-ecosystem/project-reports and searched all 182,762 bytes of riseproject-dev/sw-ecosystem/projects.yml for aliyun, fastpb, or sls."
+        },
+        "findings": "No ecosystem report or `projects.yml` entry exists for `aliyun/aliyun-log-python-fastpb` or `aliyun-log-fastpb` in `riseproject-dev/sw-ecosystem`.",
+        "justification": "Verified by listing all 584 files in `riseproject-dev/sw-ecosystem/project-reports` and searching the full `projects.yml` file with zero matching entries.",
+        "queries": [
+          "get_file_contents(riseproject-dev/sw-ecosystem, project-reports)",
+          "get_file_contents(riseproject-dev/sw-ecosystem, projects.yml)"
+        ],
+        "sources": [
+          {
+            "finding": "Directory listing of 584 reports contains no entry matching `aliyun`, `fastpb`, `aliyun-log-fastpb`, or `sls`.",
+            "url": "https://github.com/riseproject-dev/sw-ecosystem/tree/main/project-reports"
+          },
+          {
+            "finding": "Full `projects.yml` scan returned 0 matches for `aliyun`, `fastpb`, or `sls`.",
+            "url": "https://github.com/riseproject-dev/sw-ecosystem/blob/main/projects.yml"
+          }
+        ],
+        "status": "not_applicable"
+      },
+      "mailing_lists": {
+        "coverage": {
+          "complete": true,
+          "scope": "Checked README.md, README_CN.md, sibling aliyun/aliyun-log-python-sdk README, and web search for any mailing list or forum channel."
+        },
+        "findings": "No public mailing list exists for `aliyun-log-python-fastpb` or Alibaba Cloud SLS Python SDK; development and issue tracking happen on GitHub.",
+        "justification": "Checked `README.md`, `README_CN.md`, parent SDK `README.md`, and web search; neither `aliyun-log-python-fastpb` nor its parent SDK operates a mailing list.",
+        "queries": [
+          "web_search('\"aliyun-log-fastpb\" blog OR announcement OR mailing list')",
+          "read(fork/README.md)"
+        ],
+        "sources": [
+          {
+            "finding": "Lists no mailing list, Google Group, Discourse forum, or chat channel.",
+            "url": "https://github.com/aliyun/aliyun-log-python-fastpb/blob/main/README.md"
+          },
+          {
+            "finding": "Parent Alibaba Cloud SLS Python SDK repository also lists no public mailing list.",
+            "url": "https://github.com/aliyun/aliyun-log-python-sdk/blob/master/README.md"
+          }
+        ],
+        "status": "not_applicable"
+      },
+      "maintainer_reviews": {
+        "coverage": {
+          "complete": true,
+          "scope": "Inspected all 16 commits on main and all reviews, review threads, and comments across all 6 PRs."
+        },
+        "findings": "Crimson (`@crimson-gao`) is the sole active maintainer and release owner, having authored all 16 commits on `main`, merged PRs `#1`-`#5`, and triggered all `Release` workflow runs. No human review comments exist on any PR yet (only one automated review on PR `#5`), and no maintainer has stated objections to adding Linux architectures; in fact PR `#1` deliberately included `aarch64`, `armv7`, `s390x`, `ppc64le`, and `ppc64` in `linux-cross`.",
+        "highlights": [
+          "Crimson (`@crimson-gao`) is the sole maintainer, committer, and release owner across all 16 commits and 3 releases.",
+          "No human review objections exist; PR `#1` explicitly set up broad cross-compiled Linux architecture coverage (`aarch64`, `armv7`, `s390x`, `ppc64le`, `ppc64`)."
+        ],
+        "queries": [
+          "list_commits(aliyun/aliyun-log-python-fastpb, perPage=100)",
+          "pull_request_read(get_reviews, PRs #1..#6)",
+          "pull_request_read(get_review_comments, PRs #1..#6)"
+        ],
+        "sources": [
+          {
+            "finding": "All 16 commits on `main` were authored by Crimson (`@crimson-gao`, `shuizhao.gh@alibaba-inc.com`), who also self-merged PRs `#1` through `#5`.",
+            "url": "https://github.com/aliyun/aliyun-log-python-fastpb/commits/main"
+          },
+          {
+            "finding": "The only review on any PR is an automated review on PR `#5` flagging version sync between `Cargo.toml` and `pyproject.toml`, docstrings, and pytest coverage; `@crimson-gao` subsequently synced `pyproject.toml` in commit `02aff915`.",
+            "url": "https://github.com/aliyun/aliyun-log-python-fastpb/pull/5"
+          }
+        ],
+        "status": "searched"
+      },
+      "release_repositories": {
+        "coverage": {
+          "complete": true,
+          "scope": "Audited PyPI 0.3.0 files, GitHub Releases v0.1.0-v0.3.0, release.yml publish steps, and pypi.riseproject.dev index."
+        },
+        "findings": "All release artifacts are built and published directly from `.github/workflows/release.yml` in `aliyun/aliyun-log-python-fastpb`; there is no separate release repository. PyPI `0.3.0` ships 15 `cp37-abi3` wheels plus sdist, omitting `riscv64`.",
+        "queries": [
+          "list_releases(aliyun/aliyun-log-python-fastpb)",
+          "fetch_content(https://pypi.org/pypi/aliyun-log-fastpb/json)",
+          "fetch_content(https://pypi.org/simple/aliyun-log-fastpb/)",
+          "fetch_content(https://pypi.riseproject.dev/simple/)"
+        ],
+        "sources": [
+          {
+            "finding": "PyPI `0.3.0` publishes 16 files: `aliyun_log_fastpb-0.3.0.tar.gz` and 15 `cp37-abi3` wheels (`manylinux_2_17_{x86_64,aarch64,armv7l,ppc64,ppc64le,s390x}`, `manylinux_2_5_i686`, `musllinux_1_2_{x86_64,i686,aarch64,armv7l}`, `macosx_10_12_{x86_64,universal2}`, `win32`, `win_amd64`), with no `riscv64` wheel.",
+            "url": "https://pypi.org/project/aliyun-log-fastpb/0.3.0/#files"
+          },
+          {
+            "finding": "GitHub Release `v0.3.0` is created directly from `.github/workflows/release.yml` and attaches only the sdist tarball; no separate release repository exists.",
+            "url": "https://github.com/aliyun/aliyun-log-python-fastpb/releases/tag/v0.3.0"
+          },
+          {
+            "finding": "The RISE wheel index does not currently serve `aliyun-log-fastpb` (404 on `/simple/aliyun-log-fastpb/`), and is not needed for upstream builds because `maturin 1.16.0` and all test dependencies are on public PyPI.",
+            "url": "https://pypi.riseproject.dev/simple/"
+          }
+        ],
+        "status": "searched"
+      },
+      "tracking_issue": {
+        "coverage": {
+          "complete": true,
+          "scope": "Read the full tracking issue description, verified 0 comments and 0 history entries, and read the linked downstream recipe, package metadata, and patch in riseproject-dev/python-wheels."
+        },
+        "findings": "Tracking issue `riseproject-dev/porting-agent#68` has no follow-up comments and no prior planning or development history (generation 0, revision 0). The linked downstream recipe in `riseproject-dev/python-wheels` confirms that `aliyun-log-fastpb` 0.3.0 builds cleanly on `linux/riscv64` with Rust and `maturin` and passes `pytest` with `protobuf`, needing no upstream code patches (its sole downstream patch narrows `abi3-py37` to `abi3-py311` for RISE policy and is marked `Upstream-Status: Inappropriate`).",
+        "queries": [
+          "issue_read(get, riseproject-dev/porting-agent#68)",
+          "issue_read(get_comments, riseproject-dev/porting-agent#68)",
+          "get_file_contents(riseproject-dev/python-wheels, .github/workflows/build-aliyun-log-fastpb.yml)",
+          "get_file_contents(riseproject-dev/python-wheels, docs/packages/aliyun-log-fastpb.yaml)",
+          "get_file_contents(riseproject-dev/python-wheels, patches/aliyun-log-fastpb/0.3.0/0001-Cargo-build-against-the-CPython-3.11-limited-API.patch)"
+        ],
+        "sources": [
+          {
+            "finding": "Opened by `@luhenry` requesting riscv64 upstreaming for `aliyun/aliyun-log-python-fastpb` (PyPI `aliyun-log-fastpb`, version 0.3.0) as a Level-0 candidate whose build (`maturin>=1.9,<2.0`) and test (`protobuf`, `pytest`) dependencies are on public PyPI. No comments exist.",
+            "url": "https://github.com/riseproject-dev/porting-agent/issues/68"
+          },
+          {
+            "finding": "Downstream cibuildwheel workflow builds `cp311-abi3` and `cp314t` manylinux_riscv64 wheels for `aliyun-log-fastpb` 0.3.0, tests with `pytest` and `protobuf`, and omits musllinux because rustup ships no riscv64 musl toolchain.",
+            "url": "https://github.com/riseproject-dev/python-wheels/blob/main/.github/workflows/build-aliyun-log-fastpb.yml"
+          },
+          {
+            "finding": "Downstream patch bumps `abi3-py37` / `cp37` to `abi3-py311` / `cp311` solely for RISE's CPython >=3.11 policy and is explicitly marked `Upstream-Status: Inappropriate`; upstream should retain `abi3-py37` / `cp37`.",
+            "url": "https://github.com/riseproject-dev/python-wheels/blob/d0774364af872224c609d55a6a144e4a1661f8e9/patches/aliyun-log-fastpb/0.3.0/0001-Cargo-build-against-the-CPython-3.11-limited-API.patch"
+          }
+        ],
+        "status": "searched"
+      },
+      "upstream_issues": {
+        "coverage": {
+          "complete": true,
+          "scope": "Enumerated all issues (open and closed) in aliyun/aliyun-log-python-fastpb (0 total) and searched sibling aliyun/aliyun-log-python-sdk for riscv/fastpb issues (0 matches)."
+        },
+        "findings": "There are zero issues (open or closed) in `aliyun/aliyun-log-python-fastpb`, and zero RISC-V or `fastpb` issues in the sibling `aliyun/aliyun-log-python-sdk` repository. There are no prior rejections, unresolved objections, or competing riscv64 proposals.",
+        "queries": [
+          "list_issues(aliyun/aliyun-log-python-fastpb, perPage=100)",
+          "search_issues(aliyun/aliyun-log-python-fastpb, query='riscv riscv64 rv64 rvv arch wheel')",
+          "search_issues(aliyun/aliyun-log-python-sdk, query='riscv riscv64 fastpb')"
+        ],
+        "sources": [
+          {
+            "finding": "The upstream issue tracker has 0 open and 0 closed issues in total; no riscv64 request or architecture objection has ever been filed.",
+            "url": "https://github.com/aliyun/aliyun-log-python-fastpb/issues"
+          },
+          {
+            "finding": "Searching the parent SDK repository for `riscv`, `riscv64`, or `fastpb` returned 0 issues.",
+            "url": "https://github.com/aliyun/aliyun-log-python-sdk/issues"
+          }
+        ],
+        "status": "searched"
+      },
+      "upstream_pull_requests": {
+        "coverage": {
+          "complete": true,
+          "scope": "Read all 6 pull requests (5 merged, 1 open) in aliyun/aliyun-log-python-fastpb including changed files, reviews, review comments, and conversation comments, plus searched sibling aliyun/aliyun-log-python-sdk."
+        },
+        "findings": "All 6 PRs in `aliyun/aliyun-log-python-fastpb` were inspected in full (`#1` through `#5` merged by `@crimson-gao`, `#6` open by `@sls-dev-agent`). None address `riscv64` or RISC-V. PRs `#1` and `#2` establish the cross-compilation release pattern in `.github/workflows/release.yml` using `PyO3/maturin-action@v1` and `uraimo/run-on-arch-action@v3.0.1`.",
+        "queries": [
+          "list_pull_requests(aliyun/aliyun-log-python-fastpb, state='all', perPage=100)",
+          "search_pull_requests(aliyun/aliyun-log-python-fastpb, query='riscv OR riscv64 OR rv64 OR arch OR wheel')",
+          "pull_request_read(get_reviews/get_review_comments/get_comments/get_files, PRs #1..#6)",
+          "search_pull_requests(aliyun/aliyun-log-python-sdk, query='riscv OR riscv64 OR fastpb')"
+        ],
+        "sources": [
+          {
+            "finding": "Merged PR `#1` (`ci: fix build`) by `@crimson-gao` established `.github/workflows/release.yml` (including the `linux-cross` and `musllinux-cross` matrix jobs) and `.github/workflows/test.yml`.",
+            "url": "https://github.com/aliyun/aliyun-log-python-fastpb/pull/1"
+          },
+          {
+            "finding": "Merged PR `#2` (`ci: rm packages, only include sources`) by `@crimson-gao` restricted GitHub Release assets to `dist/aliyun_log_fastpb-*.tar.gz` and commented out `githubToken` on `uraimo/run-on-arch-action@v3.0.1`.",
+            "url": "https://github.com/aliyun/aliyun-log-python-fastpb/pull/2"
+          },
+          {
+            "finding": "Merged PR `#5` (`Add deserialize`) by `@crimson-gao` added `deserialize_log_group_list` and bumped `Cargo.toml` to 0.3.0; automated review noted the missing `pyproject.toml` version bump, later fixed in commit `02aff915`.",
+            "url": "https://github.com/aliyun/aliyun-log-python-fastpb/pull/5"
+          },
+          {
+            "finding": "Open PR `#6` by `@sls-dev-agent` proposes a compact tuple-based serialization API in `src/lib.rs`, `aliyun_log_fastpb.pyi`, and `tests/test_compact.py`; it does not touch CI workflows or architecture targets.",
+            "url": "https://github.com/aliyun/aliyun-log-python-fastpb/pull/6"
+          }
+        ],
+        "status": "searched"
+      },
+      "website": {
+        "coverage": {
+          "complete": true,
+          "scope": "Checked pyproject.toml, Cargo.toml, README.md, and searched alibabacloud.com and the web for a standalone project website."
+        },
+        "findings": "`aliyun-log-python-fastpb` has no dedicated project website beyond its GitHub repository and PyPI page. Alibaba Cloud SLS documentation covers only the parent `aliyun-log-python-sdk` and does not mention `aliyun-log-fastpb` or `riscv64`.",
+        "justification": "Verified from `pyproject.toml`, `README.md`, and web searches across `alibabacloud.com` that `aliyun-log-fastpb` has no standalone project website.",
+        "queries": [
+          "web_search('\"aliyun-log-fastpb\" OR \"aliyun-log-python-fastpb\"')",
+          "web_search('site:alibabacloud.com \"aliyun-log-fastpb\" OR \"aliyun-log-python-fastpb\"')"
+        ],
+        "sources": [
+          {
+            "finding": "Contains no `[project.urls]` or homepage URL; `Cargo.toml` still has a placeholder repository URL (`https://github.com/yourusername/aliyun-log-fastpb`).",
+            "url": "https://github.com/aliyun/aliyun-log-python-fastpb/blob/main/pyproject.toml"
+          },
+          {
+            "finding": "Alibaba Cloud SLS documentation covers installing `aliyun-log-python-sdk` and Python versions (2.7, 3.7+, PyPy), with no mention of `aliyun-log-fastpb` or RISC-V.",
+            "url": "https://www.alibabacloud.com/help/en/sls/developer-reference/install-the-log-service-python-sdk"
+          }
+        ],
+        "status": "not_applicable"
+      }
+    },
+    "schema_version": 4,
+    "summary": "`aliyun/aliyun-log-python-fastpb` (`aliyun-log-fastpb` on PyPI) is a compact Rust/PyO3 Python extension built with `maturin` and `quick-protobuf` (`abi3-py37`, `requires-python >= 3.7`) that accelerates protobuf serialization and deserialization for Alibaba Cloud Simple Log Service (SLS).\n\nIts latest release (`v0.3.0`, 2026-04-28) publishes an sdist and 15 `cp37-abi3` wheels to PyPI covering `x86_64`, `i686`, `aarch64`, `armv7l`, `s390x`, `ppc64le`, and `ppc64` on manylinux, plus musllinux, macOS, and Windows, but omits `riscv64`. The Rust codebase (`src/lib.rs`, `src/proto.rs`) and its Cargo dependency tree (`pyo3 0.27.1`, `quick-protobuf 0.8.1`) contain no architecture-specific code, assembly, or native C libraries.\n\nUpstream already builds all non-x86 manylinux wheels on `ubuntu-latest` in `.github/workflows/release.yml` via the `linux-cross` job using `PyO3/maturin-action@v1` (`manylinux: auto`) and smoke-tests them under QEMU with `uraimo/run-on-arch-action@v3.0.1` (`distro: ubuntu20.04`). Both actions already support `riscv64` (`ghcr.io/rust-cross/manylinux_2_31-cross:riscv64` producing a `manylinux_2_31_riscv64` wheel, compatible with glibc 2.31 in `ubuntu20.04`). Adding `riscv64` to the `linux-cross` target matrix is a one-line configuration change that integrates automatically with `pre-release` and PyPI publication.",
+    "tracking_issue_description_digest": "35983e9df9596bb4d8d9477e19bc08254085226a33462eee30c2489b3e02bb92"
+  },
+  "digests": {
+    "artifact": "sha256:246e1dbd54ad1e021dbaa38dab41e86e20c605a87f06d78d1825e0f7c662dab5"
+  },
+  "evidence_id": "plan-aliyun--aliyun-log-python-fastpb--68-r0",
+  "kind": "plan",
+  "limitations": [],
+  "policy_version": "2026-11-18.1-proposed",
+  "schema_version": 1,
+  "summary": "Planned riscv64 support for aliyun/aliyun-log-python-fastpb (PyPI aliyun-log-fastpb 0.3.0): recommend `develop` (`configuration_integration`) with a 1-line addition of `riscv64` to `jobs.linux-cross.strategy.matrix.target` in `.github/workflows/release.yml`. Both `PyO3/maturin-action@v1` (`ghcr.io/rust-cross/manylinux_2_31-cross:riscv64`) and `uraimo/run-on-arch-action@v3.0.1` (`ubuntu20.04`) already support `riscv64`, the Rust codebase is pure portable Rust with zero runtime dependencies, and all build/test dependencies are available as wheels on public PyPI."
+}

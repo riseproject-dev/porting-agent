@@ -1,0 +1,158 @@
+{
+  "collected_at": "2026-12-16T22:15:44.364179+00:00",
+  "contribution_id": "magicstack--asyncpg/29",
+  "data": {
+    "admission_class": "configuration_integration",
+    "allowed_operations": [],
+    "allowed_paths": [
+      ".github/workflows/release.yml",
+      ".github/workflows/install-postgres.sh",
+      ".github/workflows/install-krb5.sh",
+      "pyproject.toml"
+    ],
+    "base_ref": "master",
+    "base_sha": "13b01910da3fe01b8241c31cc86eccb1301a2d39",
+    "context": {
+      "commit_rules": {
+        "body_line_max_length": null,
+        "body_required": false,
+        "max_commits": 3,
+        "signed_off_by_required": false,
+        "title_capitalization": "upper",
+        "title_max_length": 72,
+        "title_prefix_required": false,
+        "title_prefixes": [
+          "ci:",
+          "fix:",
+          "tests:",
+          "docs:"
+        ],
+        "title_trailing_period": "forbidden"
+      },
+      "history": {
+        "evidence_id": "history-bbc0197c3000f6d834fc2cf09c3d677c",
+        "path": ".state/evidence/history-bbc0197c3000f6d834fc2cf09c3d677c.json",
+        "sha256": "3f9a24c3fa2411c94acd52d9c8f5da4bfb76c08945bc57b00e6cf34a4b5a75b4"
+      },
+      "reason_evidence": [
+        {
+          "data": {
+            "dependency_graph": {
+              "assessment": "`asyncpg` 0.32.0 has zero mandatory runtime dependencies on Python 3.11+ and 67 direct reverse dependencies in the project graph, making it a clean Level-0 upstreaming candidate.\n\nComparison with `./fork/pyproject.toml`:\n\n- **Matches**: The graph records all three runtime/optional metadata edges from `0.32.0`: `async-timeout` (runtime only for Python `<3.11`, pure-Python wheel on PyPI), `gssapi` (optional `gssauth` extra on non-Windows, sdist-only on Linux for all architectures), and `sspilib` (optional `gssauth` extra on Windows only).\n- **Omissions in graph**: The package graph tracks runtime/extra metadata and omits `[build-system]` (`setuptools>=77.0.3`, `packaging>=24.0`, `Cython>=3.2.1,<4.0.0`, all available as pure-Python wheels on PyPI) and `[dependency-groups] test` (`uvloop>=0.23.0`, `gssapi`, `k5test`, `mypy~=1.8.0`, `pytest`, `flake8`, `flake8-pyi`, `distro`). All test dependencies except `uvloop` and `gssapi` have pure-Python wheels on PyPI; `uvloop` has a PyPI sdist and `riscv64` wheels on `https://pypi.riseproject.dev/simple/uvloop/`.\n- **Reverse impact**: 67 packages in the graph directly depend on `asyncpg` (including `sqlalchemy`, `prefect`, `databases`, `tortoise-orm`, `piccolo`, and `apache-airflow-providers-postgres`)."
+            },
+            "proposal": {
+              "admission_class": "configuration_integration",
+              "allowed_paths": [
+                ".github/workflows/release.yml",
+                ".github/workflows/install-postgres.sh",
+                ".github/workflows/install-krb5.sh",
+                "pyproject.toml"
+              ],
+              "decision": "develop",
+              "path_coverage": [
+                {
+                  "area": "build",
+                  "assessment": "`.github/workflows/release.yml` generates the `cibuildwheel` matrix (`build-wheels-matrix`) and runs `pypa/cibuildwheel@v4.2.1` (`build-wheels`); adding `--platform linux --archs riscv64` on `ubuntu-24.04` enables all 18 `manylinux_riscv64` and `musllinux_riscv64` wheel builds. `pyproject.toml` holds `[tool.cibuildwheel]` configuration in case `riscv64` needs Linux environment or skip settings. `setup.py` needs no changes.",
+                  "paths": [
+                    ".github/workflows/release.yml",
+                    "pyproject.toml"
+                  ]
+                },
+                {
+                  "area": "test",
+                  "assessment": "`cibuildwheel` runs the full `asyncpg` test suite (`python {project}/tests/__init__.py`) after executing `install-postgres.sh` and `install-krb5.sh`. Both scripts must recognize `ID=\"rocky\"` for `quay.io/pypa/manylinux_2_39_riscv64` (Rocky Linux 10); `alpine` is already supported for `musllinux_1_2_riscv64`. `pyproject.toml` defines `test-groups = \"test\"` (which includes `uvloop>=0.23.0`). `.github/workflows/tests.yml` does not run `aarch64` either and needs no changes.",
+                  "paths": [
+                    ".github/workflows/install-postgres.sh",
+                    ".github/workflows/install-krb5.sh",
+                    ".github/workflows/release.yml",
+                    "pyproject.toml"
+                  ]
+                },
+                {
+                  "area": "release",
+                  "assessment": "`.github/workflows/release.yml` automatically merges all `dist-wheels-*` artifacts in `merge-artifacts` and uploads `dist/` to PyPI in `publish`, so adding `riscv64` entries to `build-wheels-matrix` flows through to PyPI publication with no changes to `merge-artifacts` or `publish`.",
+                  "paths": [
+                    ".github/workflows/release.yml"
+                  ]
+                },
+                {
+                  "area": "packaging",
+                  "assessment": "`pyproject.toml` declares `[build-system]`, `[dependency-groups]`, and `[tool.cibuildwheel]`. No changes to `dependencies` or `classifiers` are required, but `pyproject.toml` is kept in scope for any `[tool.cibuildwheel.linux]` adjustment required for `riscv64` wheel testing.",
+                  "paths": [
+                    "pyproject.toml"
+                  ]
+                },
+                {
+                  "area": "documentation",
+                  "assessment": "Inspected `README.rst`, `docs/installation.rst`, `docs/faq.rst`, and `.github/RELEASING.rst`: none enumerate per-architecture wheel lists, so no documentation changes are needed.",
+                  "paths": []
+                },
+                {
+                  "area": "native_sources",
+                  "assessment": "Inspected `setup.py`, `asyncpg/protocol/`, `asyncpg/protocol/record/recordobj.c`, and submodule `MagicStack/py-pgproto`: no architecture-specific assembly, intrinsics, or CPU-dispatch tables exist, and `asyncpg` 0.32.0 already builds and passes natively on `linux/riscv64` in Alpine, Debian, Ubuntu, Fedora, and `riseproject-dev/python-wheels`.",
+                  "paths": []
+                }
+              ]
+            }
+          },
+          "evidence_id": "plan-magicstack--asyncpg--29-r0",
+          "kind": "plan",
+          "limitations": [],
+          "reference": {
+            "path": ".state/evidence/plan-magicstack--asyncpg--29-r0.json",
+            "sha256": "9dbf9de10768a2a430970718470b1ee4d320de030c53bb87a4a8ea3ff5c82521"
+          },
+          "summary": "Planned configuration_integration contribution for MagicStack/asyncpg to publish linux/riscv64 manylinux and musllinux wheels via the existing cibuildwheel==4.2.1 release workflow. Upstream v0.32.0 publishes 81 wheels on PyPI across x86_64/aarch64/win32/win_arm64/macOS but zero riscv64 wheels. No riscv64 native code changes are required; the bounded patch adds riscv64 to .github/workflows/release.yml (using ubuntu-24.04 with the already-present docker/setup-qemu-action), adds rocky distro matching to .github/workflows/install-postgres.sh and .github/workflows/install-krb5.sh for quay.io/pypa/manylinux_2_39_riscv64 (Rocky Linux 10), and keeps pyproject.toml in scope for any cibuildwheel test/index adjustment (noting uvloop has no public-PyPI riscv64 wheel, while pypi.riseproject.dev/simple provides cp311-cp315t riscv64 wheels and sdist fallback exists)."
+        },
+        {
+          "evidence_id": "ci-1499420706-49893890331-1",
+          "kind": "ci",
+          "limitations": [],
+          "summary": ".github/workflows/tests.yml run 49893890331 attempt 1: passed"
+        }
+      ],
+      "requested_at": "2026-12-16T22:15:44.364179+00:00",
+      "template_sections": [],
+      "tracking_issue": {
+        "description": "### Upstream repository\n\nhttps://github.com/MagicStack/asyncpg\n\n### Packages\n\nasyncpg\n\n### Upstream target branch\n\n_No response_\n\n### Additional notes\n\nLevel-0 riscv64 upstreaming candidate from the python-wheels dependency graph (snapshot 2026-11-30, riseproject-dev/python-wheels@1fabedb). All of its runtime, build and test dependencies are on pypi.org as pure-Python or riscv64 wheels (or as sdists RISE doesn't host). Upstream can build and test riscv64 wheels without pypi.riseproject.dev.\n\n- downstream recipe: https://github.com/riseproject-dev/python-wheels/blob/main/.github/workflows/build-asyncpg.yml (cibuildwheel)\n- version analysed: 0.32.0 (no riscv64 wheel on pypi.org)\n- build requirements: `Cython<4.0.0,>=3.2.1`, `packaging>=24.0`, `setuptools>=77.0.3`\n- runtime dependencies: none\n- test requirements used downstream: none\n- unblocks 1 other python-wheels ports that need it from pypi.riseproject.dev\n- Ubuntu 26.04 riscv64 package: `python3-asyncpg`\n\n---\n_Generated by [Claude Code](https://claude.ai/code)_",
+        "description_digest": "4a20a8143cf4c3c911497a6a4cbb93f8d1cc36fbb0430a6e4ea332ed42762e0b",
+        "id": 6703344561,
+        "number": 29,
+        "url": "https://github.com/riseproject-dev/porting-agent/issues/29"
+      }
+    },
+    "contribution_id": "magicstack--asyncpg/29",
+    "dedupe_key": "magicstack--asyncpg/29@g0.r3:submission_rewrite",
+    "distributions": [
+      "asyncpg"
+    ],
+    "expected_head": "b0fdfbe0939299e85d42d1e958d4c95dad3003c0",
+    "feedback_evidence_ids": [],
+    "fork": "riseproject-upstreaming/asyncpg",
+    "fork_name": "asyncpg",
+    "fork_repository_id": 1499420706,
+    "generation": 0,
+    "instructions": "Prepare the upstream submission of the approved riscv64-dev series at expected_head. Reshape its non-debug commits on base_sha after the project's commit conventions (squash only where its contributing instructions or reviewers require it; do not split: report a split the project requires as a reason; keep the final tree identical and every intermediate tree a state of the approved series), and write the upstream PR title and description following the project's pull request template exactly and its contributing instructions. Change no code. Review the committed series and the text with the review loop of the worker prompt before you return them. Return the rewrite and the reshaped series as the artifact.",
+    "legacy_scope_extension": false,
+    "reason_ids": [
+      "plan-magicstack--asyncpg--29-r0",
+      "ci-1499420706-49893890331-1"
+    ],
+    "ref": "riscv64",
+    "review_scope_extension": false,
+    "revision": 3,
+    "task": "submission_rewrite",
+    "tracking_issue": 29,
+    "upstream": "MagicStack/asyncpg",
+    "upstream_facing": false,
+    "upstream_repository_id": 63652864
+  },
+  "digests": {
+    "task_id": "bbc0197c3000f6d834fc2cf09c3d677c8b26aaf2059c611c2eae7c60f5df7292"
+  },
+  "evidence_id": "task-bbc0197c3000f6d834fc2cf09c3d677c",
+  "kind": "task",
+  "policy_version": "2026-11-18.1-proposed",
+  "schema_version": 1,
+  "summary": "Task file of the submission_rewrite task magicstack--asyncpg/29@g0.r3:submission_rewrite"
+}

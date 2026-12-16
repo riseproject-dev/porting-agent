@@ -1,0 +1,875 @@
+{
+  "collected_at": "2026-12-16T22:15:44.364179+00:00",
+  "contribution_id": "arize-ai--phoenix/73",
+  "data": {
+    "ci": {
+      "workflows": [
+        {
+          "actions": [
+            {
+              "name": "actions/checkout",
+              "sha": "de0fac2e4500dabe0009e67214ff5f5447ce83dd",
+              "version": "v6.0.2"
+            },
+            {
+              "name": "actions/upload-artifact",
+              "sha": "bbbca2ddaa5d8feaa63e36b76fdaad77386f024f",
+              "version": "v7.0.0"
+            },
+            {
+              "name": "actions/download-artifact",
+              "sha": "9000827ccba6bdab643e8b6fd33ac0654aef8333",
+              "version": "v8.0.2"
+            },
+            {
+              "name": "pypa/cibuildwheel",
+              "sha": "b3395e271a35f73dad77f21802abe9b986dfe299",
+              "version": "v4.3.1"
+            }
+          ],
+          "matrix_change_lines": 1,
+          "matrix_excerpt": "        os:\n          - ubuntu-latest\n          - ubuntu-24.04-arm\n          - macos-latest\n          - windows-latest\n          - windows-11-arm",
+          "origin": "hand_written",
+          "path": ".github/workflows/phoenix-sqlean-build.yml",
+          "proposed_change": "         os:\n           - ubuntu-latest\n           - ubuntu-24.04-arm\n+          - ubuntu-24.04-riscv\n           - macos-latest\n           - windows-latest\n           - windows-11-arm",
+          "runners": [
+            {
+              "custom": false,
+              "label": "ubuntu-latest"
+            },
+            {
+              "custom": false,
+              "label": "ubuntu-24.04-arm"
+            },
+            {
+              "custom": false,
+              "label": "macos-latest"
+            },
+            {
+              "custom": false,
+              "label": "windows-latest"
+            },
+            {
+              "custom": false,
+              "label": "windows-11-arm"
+            }
+          ],
+          "toolchain_setup": [
+            "pypa/cibuildwheel (manylinux containers for Linux wheels; host pipx for sdist on ubuntu-latest)"
+          ]
+        },
+        {
+          "actions": [
+            {
+              "name": "actions/checkout",
+              "sha": "de0fac2e4500dabe0009e67214ff5f5447ce83dd",
+              "version": "v6.0.2"
+            },
+            {
+              "name": "dorny/paths-filter",
+              "sha": "fbd0ab8f3e69293af611ebaee6363fc25e6d187d",
+              "version": "v4.0.1"
+            }
+          ],
+          "origin": "hand_written",
+          "path": ".github/workflows/phoenix-sqlean-ci.yml",
+          "runners": [
+            {
+              "custom": false,
+              "label": "ubuntu-latest"
+            }
+          ],
+          "toolchain_setup": [
+            "Delegates wheel builds to ./.github/workflows/phoenix-sqlean-build.yml"
+          ]
+        },
+        {
+          "actions": [
+            {
+              "name": "actions/checkout",
+              "sha": "de0fac2e4500dabe0009e67214ff5f5447ce83dd",
+              "version": "v6.0.2"
+            },
+            {
+              "name": "actions/download-artifact",
+              "sha": "9000827ccba6bdab643e8b6fd33ac0654aef8333",
+              "version": "v8.0.2"
+            },
+            {
+              "name": "pypa/gh-action-pypi-publish",
+              "sha": "7245906fb61fa33a13554f9d5fb856fe61758086",
+              "version": "v1.14.3"
+            }
+          ],
+          "origin": "hand_written",
+          "path": ".github/workflows/publish.yaml",
+          "runners": [
+            {
+              "custom": false,
+              "label": "ubuntu-latest"
+            }
+          ],
+          "toolchain_setup": [
+            "Calls phoenix-sqlean-build.yml; system python3 for check-wheelhouse.py"
+          ]
+        }
+      ]
+    },
+    "contribution_guidelines": {
+      "commit_conventions": {
+        "examples": [
+          "ci(phoenix-sqlean): build aarch64 wheels on an aarch64 runner (#15137)",
+          "ci(phoenix-sqlean): build wheels from the workspace root so the tests can run (#15116)",
+          "feat(phoenix-sqlean): bundle SQLite 3.54.0 and support Python 3.15 (#16936)",
+          "fix(phoenix-sqlean): bump bundled SQLite to 3.55.0 (#18747)",
+          "ci: verify release tags point at commits on main before publishing (#16003)"
+        ],
+        "observations": "Upstream squash-merges pull requests onto `main` with the PR number appended (`(#N)`). 97 of 99 sampled commits follow Conventional Commits (`type(scope): description`), with imperative lowercase descriptions and zero trailing periods. Use `ci(phoenix-sqlean):` (matching `#15137` and `#15116`) or `feat(phoenix-sqlean):` only if a new release bump is intended; `ci(phoenix-sqlean):` avoids triggering an unintended release-please version bump while `publish.yaml`'s `sqlean-release` job will still build and publish missing `riscv64` wheels for the current release on the next publish run. No `Signed-off-by:` trailer is required (CLA is handled by `cla.yml`). Keep the contribution to a single clean commit.",
+        "rules": {
+          "body_line_max_length": null,
+          "body_required": false,
+          "max_commits": 1,
+          "signed_off_by_required": false,
+          "title_capitalization": "lower",
+          "title_max_length": null,
+          "title_prefix_required": true,
+          "title_prefixes": [
+            "ci:",
+            "ci(phoenix-sqlean):",
+            "feat(phoenix-sqlean):",
+            "fix(phoenix-sqlean):",
+            "chore:",
+            "docs:"
+          ],
+          "title_trailing_period": "forbidden"
+        },
+        "sample": {
+          "commits": 99,
+          "range": "278655bfe188c810f5976d717bf38cc219cb0026..54be5585d0d6b5fed667c25e56da3ea8a930a2e9 (last 99 non-merge commits on main)"
+        },
+        "sources": [
+          {
+            "finding": "Measured last 99 non-merge commits on `main` (`278655bf..54be5585`): 97/99 use conventional commit prefixes (`chore:`, `fix:`, `docs:`, `feat:`, `ci:`, `refactor:`), 96/97 use lowercase after prefix, 0/99 end with a period, 84/99 include a body, and 3/99 have `Signed-off-by:`.",
+            "url": "https://github.com/Arize-ai/phoenix/commits/54be5585d0d6b5fed667c25e56da3ea8a930a2e9"
+          },
+          {
+            "finding": "Direct precedent commit `#15137` (`ci(phoenix-sqlean): build aarch64 wheels on an aarch64 runner (#15137)`) uses `ci(phoenix-sqlean):` scope, lowercase imperative subject, no trailing period, and concise wrapped body explaining the runner choice.",
+            "url": "https://github.com/Arize-ai/phoenix/commit/df1a4a41c0036f8a2da9d40fbc9233e6106a1036"
+          }
+        ],
+        "title_lengths": {
+          "max": 117,
+          "median": 65,
+          "p90": 86
+        }
+      },
+      "contributing": {
+        "documents": [
+          {
+            "path": "CONTRIBUTING.md",
+            "summary": "Explains that Arize Phoenix accepts small, tightly scoped maintenance and reliability PRs against `main`, requires conventional commit PR titles (using `ci:` or `chore:` for internal/CI changes, reserving `feat:`/`fix:` for user-facing releases), requires signing the CLA via a PR comment, and asks contributors to update relevant documentation and keep diffs minimal.",
+            "url": "https://github.com/Arize-ai/phoenix/blob/54be5585d0d6b5fed667c25e56da3ea8a930a2e9/CONTRIBUTING.md"
+          },
+          {
+            "path": "DEVELOPMENT.md",
+            "summary": "Documents local development setup with `uv`, `nvm`, and `pnpm` for the main Phoenix server and UI; `packages/phoenix-sqlean` is explicitly excluded from the root `uv` workspace (`pyproject.toml`) and maintained via its own `Makefile` and `cibuildwheel` workflow.",
+            "url": "https://github.com/Arize-ai/phoenix/blob/54be5585d0d6b5fed667c25e56da3ea8a930a2e9/DEVELOPMENT.md"
+          },
+          {
+            "path": "REVIEW.md",
+            "summary": "Specifies code review rules referencing area skills under `.agents/skills/` (including `.agents/skills/phoenix-sqlean/SKILL.md`).",
+            "url": "https://github.com/Arize-ai/phoenix/blob/54be5585d0d6b5fed667c25e56da3ea8a930a2e9/REVIEW.md"
+          }
+        ],
+        "instructions": [
+          "Target `main`; never target a long-lived feature branch.",
+          "Keep the PR small, tightly scoped, and free of unrelated edits.",
+          "Use a conventional commit PR title (for example `ci(phoenix-sqlean): build riscv64 wheels on a riscv64 runner`, matching `#15137`).",
+          "Sign the CLA on the first upstream PR by commenting `I have read the CLA Document and I hereby sign the CLA` (enforced by `.github/workflows/cla.yml`).",
+          "Update relevant documentation (`packages/phoenix-sqlean/README.md`) alongside platform support changes.",
+          "Keep `PLATFORMS` in `packages/phoenix-sqlean/scripts/check-wheelhouse.py` synchronized with the runner matrix in `.github/workflows/phoenix-sqlean-build.yml`.",
+          "Pin all GitHub Actions by full 40-character commit SHA so `.github/workflows/zizmor.yml` passes."
+        ],
+        "searched": [
+          "CONTRIBUTING.md",
+          "CONTRIBUTING.rst",
+          ".github/CONTRIBUTING.md",
+          "docs/contributing*",
+          "DEVELOPMENT.md",
+          "REVIEW.md",
+          "CLA.md"
+        ],
+        "sources": [
+          {
+            "finding": "Defines scope preferences (small focused maintenance PRs), conventional commit PR titles, targeting `main`, CLA signing requirement, and PR description guidelines.",
+            "url": "https://github.com/Arize-ai/phoenix/blob/54be5585d0d6b5fed667c25e56da3ea8a930a2e9/CONTRIBUTING.md"
+          },
+          {
+            "finding": "Developer setup and testing guide for Phoenix; `packages/phoenix-sqlean` is excluded from the root `uv` workspace and built/tested via its own `Makefile`, `setup.py`, and `phoenix-sqlean-ci.yml`.",
+            "url": "https://github.com/Arize-ai/phoenix/blob/54be5585d0d6b5fed667c25e56da3ea8a930a2e9/DEVELOPMENT.md"
+          },
+          {
+            "finding": "Code review standards referencing `AGENTS.md` and `.agents/skills/` (including `.agents/skills/phoenix-sqlean/SKILL.md`).",
+            "url": "https://github.com/Arize-ai/phoenix/blob/54be5585d0d6b5fed667c25e56da3ea8a930a2e9/REVIEW.md"
+          },
+          {
+            "finding": "Documents mandatory synchronization between `phoenix-sqlean-build.yml` runners and `PLATFORMS` in `packages/phoenix-sqlean/scripts/check-wheelhouse.py`.",
+            "url": "https://github.com/Arize-ai/phoenix/blob/54be5585d0d6b5fed667c25e56da3ea8a930a2e9/.agents/skills/phoenix-sqlean/SKILL.md"
+          }
+        ],
+        "status": "found"
+      },
+      "pull_request_template": {
+        "searched": [
+          "PULL_REQUEST_TEMPLATE.md",
+          "pull_request_template.md",
+          ".github/PULL_REQUEST_TEMPLATE.md",
+          ".github/pull_request_template.md",
+          ".github/PULL_REQUEST_TEMPLATE/",
+          "docs/PULL_REQUEST_TEMPLATE.md",
+          "docs/pull_request_template.md"
+        ],
+        "sources": [
+          {
+            "finding": "Active PR template with optional `resolves #<issue-number>` line, `## What` (one-sentence summary + at most 4 one-sentence behavior bullets), optional `## Try it`, and optional `## How this PR was made` (to be deleted for hand-written PRs).",
+            "url": "https://github.com/Arize-ai/phoenix/blob/54be5585d0d6b5fed667c25e56da3ea8a930a2e9/.github/pull_request_template.md"
+          }
+        ],
+        "status": "found",
+        "templates": [
+          {
+            "checklist_items": [
+              "Delete any empty section and delete the 'resolves' line when no upstream issue exists",
+              "Keep '## What' to one sentence plus at most 4 one-sentence bullets describing behavior, not files"
+            ],
+            "content": "resolves #<issue-number>\n\n<!--\nA reviewer should be able to tell at a glance whether they need to review this, how long review\nand testing will take, and whether to hand it to an agent. Keep it short: a one-line What is a\ncomplete body. Delete any section that would be empty, and the \"resolves\" line when no issue exists.\n-->\n\n## What\n\n<!--\nOne sentence: the change, plus any dependency such as \"Stacked on #1234\".\nThen at most 4 one-sentence bullets describing behavior, not files.\nA change to rendered UI needs one screenshot or video, with a bold caption saying what to notice.\n-->\n\n## Try it\n\n<!-- Only when a reviewer can exercise the change in under a minute. Each step ends in what to observe. -->\n\n1.\n\n## How this PR was made\n\n<!--\nFor PRs written with a coding agent. Delete for hand-written PRs.\nSteering is categories only: scope, approach, correctness, style.\n-->\n\n**Agent:** <tool (model)>\n**Steering:** <categories> or none\n**Abandoned:** <approach, reason> or none\n**Verified:** <what ran>. Not verified: <gap> or none\n**Look hardest at:** <riskiest hunks>",
+            "path": ".github/pull_request_template.md",
+            "required_sections": [
+              "## What"
+            ],
+            "url": "https://github.com/Arize-ai/phoenix/blob/54be5585d0d6b5fed667c25e56da3ea8a930a2e9/.github/pull_request_template.md"
+          }
+        ]
+      },
+      "reviewers": {
+        "expectations": [
+          "Keep comments concise and prune verbose explanatory comments (`@mikeldking` on `#15116`).",
+          "Keep `PLATFORMS` in `packages/phoenix-sqlean/scripts/check-wheelhouse.py` strictly aligned with the runner matrix in `.github/workflows/phoenix-sqlean-build.yml`.",
+          "Ensure `.github/workflows/phoenix-sqlean-ci.yml` (full wheel build, `python -m tests`, and `check-wheelhouse.py`) and `.github/workflows/zizmor.yml` pass cleanly.",
+          "Keep PR body brief using `.github/pull_request_template.md` (`## What` section only, removing unused sections)."
+        ],
+        "paths": [
+          {
+            "codeowners": [
+              "@arize-ai/phoenix-python",
+              "@arize-ai/phoenix-javascript"
+            ],
+            "path": ".github/workflows/phoenix-sqlean-build.yml",
+            "reviewers": [
+              {
+                "expectations": "Expects minimal, idiomatic workflow changes without excessive comments, SHA-pinned actions, and passing `phoenix-sqlean-ci.yml` and `zizmor.yml` checks.",
+                "login": "mikeldking",
+                "review_urls": [
+                  "https://github.com/Arize-ai/phoenix/pull/15116#pullrequestreview-4868764934",
+                  "https://github.com/Arize-ai/phoenix/pull/15137#pullrequestreview-4899142629"
+                ],
+                "role": "Core maintainer and primary reviewer of phoenix-sqlean CI workflows"
+              }
+            ]
+          },
+          {
+            "codeowners": [
+              "@arize-ai/phoenix-python"
+            ],
+            "path": "packages/phoenix-sqlean/scripts/check-wheelhouse.py",
+            "reviewers": [
+              {
+                "expectations": "Expects `PLATFORMS` regexes to match the exact runner matrix in `phoenix-sqlean-build.yml` and `archs` in `cibuildwheel.toml`, verified by the `check` job in `phoenix-sqlean-ci.yml`.",
+                "login": "RogerHYang",
+                "review_urls": [
+                  "https://github.com/Arize-ai/phoenix/pull/16936#pullrequestreview-5495678445"
+                ],
+                "role": "Primary author and reviewer of phoenix-sqlean packaging and wheelhouse verification"
+              }
+            ]
+          },
+          {
+            "codeowners": [
+              "@arize-ai/phoenix-python"
+            ],
+            "path": "packages/phoenix-sqlean/cibuildwheel.toml",
+            "reviewers": [
+              {
+                "expectations": "Expects `cibuildwheel.toml` to stay minimal with `archs = [\"native\"]` on Linux and concise, necessary comments only.",
+                "login": "mikeldking",
+                "review_urls": [
+                  "https://github.com/Arize-ai/phoenix/pull/15116#pullrequestreview-4868764934",
+                  "https://github.com/Arize-ai/phoenix/pull/15137#pullrequestreview-4899142629"
+                ],
+                "role": "Core maintainer reviewing phoenix-sqlean cibuildwheel configuration"
+              }
+            ]
+          },
+          {
+            "codeowners": [
+              "@arize-ai/phoenix-python"
+            ],
+            "path": "packages/phoenix-sqlean/README.md",
+            "reviewers": [
+              {
+                "expectations": "Expects package README platform lists to accurately reflect shipped binary wheels without unrelated prose churn.",
+                "login": "mikeldking",
+                "review_urls": [
+                  "https://github.com/Arize-ai/phoenix/pull/14511#pullrequestreview-4846906887"
+                ],
+                "role": "Core maintainer reviewing phoenix-sqlean package documentation"
+              }
+            ]
+          }
+        ],
+        "searched": [
+          "CODEOWNERS",
+          ".github/CODEOWNERS",
+          "docs/CODEOWNERS",
+          "PRs #14511, #15116, #15137, #16936, #17798, #18747, #16003"
+        ],
+        "sources": [
+          {
+            "finding": "Maps `/packages` to `@arize-ai/phoenix-python` and `/.github` to `@arize-ai/phoenix-python` and `@arize-ai/phoenix-javascript`.",
+            "url": "https://github.com/Arize-ai/phoenix/blob/54be5585d0d6b5fed667c25e56da3ea8a930a2e9/.github/CODEOWNERS"
+          },
+          {
+            "finding": "`@mikeldking` reviewed and approved `.github/workflows/phoenix-sqlean-build.yml` and `cibuildwheel.toml`, requesting concise comments.",
+            "url": "https://github.com/Arize-ai/phoenix/pull/15116#pullrequestreview-4868764934"
+          },
+          {
+            "finding": "`@mikeldking` reviewed and approved adding `ubuntu-24.04-arm` to `.github/workflows/phoenix-sqlean-build.yml`.",
+            "url": "https://github.com/Arize-ai/phoenix/pull/15137#pullrequestreview-4899142629"
+          },
+          {
+            "finding": "`@RogerHYang` reviewed and approved `packages/phoenix-sqlean/scripts/check-wheelhouse.py`.",
+            "url": "https://github.com/Arize-ai/phoenix/pull/16936#pullrequestreview-5495678445"
+          },
+          {
+            "finding": "`@mikeldking` reviewed and approved `packages/phoenix-sqlean/README.md` and initial package files.",
+            "url": "https://github.com/Arize-ai/phoenix/pull/14511#pullrequestreview-4846906887"
+          }
+        ],
+        "status": "found"
+      },
+      "series_requirements": [
+        {
+          "description": "Add linux-riscv64 to PLATFORMS in check-wheelhouse.py so CI and publish.yaml accept and verify riscv64 wheels.",
+          "id": "update-wheelhouse-platforms",
+          "paths": [
+            "packages/phoenix-sqlean/scripts/check-wheelhouse.py"
+          ],
+          "source_url": "https://github.com/Arize-ai/phoenix/blob/54be5585d0d6b5fed667c25e56da3ea8a930a2e9/.agents/skills/phoenix-sqlean/SKILL.md"
+        },
+        {
+          "description": "Document riscv64 in the Linux binary wheel list in packages/phoenix-sqlean/README.md.",
+          "id": "update-readme-platforms",
+          "paths": [
+            "packages/phoenix-sqlean/README.md"
+          ],
+          "source_url": "https://github.com/Arize-ai/phoenix/blob/54be5585d0d6b5fed667c25e56da3ea8a930a2e9/CONTRIBUTING.md"
+        }
+      ]
+    },
+    "contribution_id": "arize-ai--phoenix/73",
+    "dependency_graph": {
+      "assessment": "`arize-phoenix-sqlean` is a leaf (Level-0) Python C extension with zero runtime dependencies and `arize-phoenix` as its direct reverse dependent.\n\nThe `project_graph_query` database indexes versions `0.1.0` through `0.2.2` (lagging PyPI's latest `0.2.3` by one patch release) and confirms zero `core:directlyDependsOn` edges for any version, matching `requires_dist: null` on PyPI and `packages/phoenix-sqlean/setup.py`. Build and test dependencies are not modeled as runtime edges in the graph: checkout inspection of `setup.py` and `cibuildwheel.toml` shows `setuptools` (build backend, and `setuptools==83.0.0` in `test-requires`), which is a pure-Python wheel on public PyPI. In reverse dependencies, `arize-phoenix` (`23.0.0` in the graph, matching `arize-phoenix-sqlean>=0.2.1` in root `pyproject.toml`) directly depends on `arize-phoenix-sqlean`, so shipping `linux/riscv64` wheels unblocks installing `arize-phoenix` on riscv64 without a local C compiler.",
+      "canonical_project": "arize-phoenix-sqlean",
+      "query": {
+        "direct_dependencies_sparql": "PREFIX core: <https://purl.org/packagegraph/ontology/core#>\nSELECT DISTINCT ?ver ?dep ?depName WHERE {\n  ?pkg core:packageName \"arize-phoenix-sqlean\" ;\n       core:hasVersion/core:versionString ?ver .\n  OPTIONAL {\n    ?pkg core:directlyDependsOn ?dep .\n    OPTIONAL { ?dep core:packageName ?depName }\n  }\n} ORDER BY ?ver",
+        "reverse_dependencies_sparql": "PREFIX core: <https://purl.org/packagegraph/ontology/core#>\nSELECT DISTINCT ?revName (COUNT(DISTINCT ?revVer) AS ?verCount) (MAX(?revVer) AS ?sampleVer) WHERE {\n  ?revPkg core:directlyDependsOn <https://packagegraph.github.io/d/pkg/pypi/index/any/arize-phoenix-sqlean> ;\n          core:packageName ?revName .\n  OPTIONAL { ?revPkg core:hasVersion/core:versionString ?revVer }\n} GROUP BY ?revName LIMIT 50"
+      },
+      "result": {
+        "direct_dependencies": [],
+        "indexed_versions": [
+          "0.1.0",
+          "0.1.1",
+          "0.1.2",
+          "0.2.0",
+          "0.2.1",
+          "0.2.2"
+        ],
+        "reverse_dependencies": [
+          {
+            "package": "arize-phoenix",
+            "sample_version": "23.0.0",
+            "version_count": 1
+          }
+        ],
+        "transitive_dependencies": []
+      },
+      "success": true,
+      "tool": "project_graph_query"
+    },
+    "ecosystem_report": {
+      "status": "absent"
+    },
+    "expected_revision": 0,
+    "highlights": [
+      "`arize-phoenix-sqlean` is a vendored C extension in `Arize-ai/phoenix` bundling SQLite 3.55.0 and sqlean 0.29.0 for Python 3.11-3.15.",
+      "PyPI `arize-phoenix-sqlean` 0.2.3 ships 30 wheels across 6 platforms and an sdist, with no `linux/riscv64` wheel.",
+      "Decision: `develop` (`configuration_integration`) adding `ubuntu-24.04-riscv` to `phoenix-sqlean-build.yml` and `check-wheelhouse.py`.",
+      "Upstream uses native Linux runners (`ubuntu-latest`, `ubuntu-24.04-arm`) with `pypa/cibuildwheel` v4.3.1 (`manylinux_2_39_riscv64`).",
+      "All build and test dependencies (`setuptools==83.0.0`) are pure-Python on PyPI, so no `pypi.riseproject.dev` index is required."
+    ],
+    "history": [],
+    "maintainers": [
+      {
+        "name": "Roger Yang (`@RogerHYang`)",
+        "role": "Primary author and maintainer of `packages/phoenix-sqlean` and its `cibuildwheel` / native-runner release workflows (`#14511`, `#15116`, `#15137`, `#17798`, `#16003`).",
+        "sources": [
+          "https://github.com/Arize-ai/phoenix/pull/14511",
+          "https://github.com/Arize-ai/phoenix/pull/15137",
+          "https://github.com/Arize-ai/phoenix/pull/16936#pullrequestreview-5495678445"
+        ]
+      },
+      {
+        "name": "Mikyo King (`@mikeldking`)",
+        "role": "Core maintainer and primary reviewer/approver of `packages/phoenix-sqlean` and `.github/workflows/` changes (`#14511`, `#15116`, `#15137`, `#17798`, `#18747`).",
+        "sources": [
+          "https://github.com/Arize-ai/phoenix/pull/14511#pullrequestreview-4846906887",
+          "https://github.com/Arize-ai/phoenix/pull/15116#pullrequestreview-4868764934",
+          "https://github.com/Arize-ai/phoenix/pull/15137#pullrequestreview-4899142629"
+        ]
+      },
+      {
+        "name": "Xander Song (`@axiomofjoy`)",
+        "role": "Core maintainer reviewing release and CI workflow changes including `.github/workflows/publish.yaml` (`#16003`).",
+        "sources": [
+          "https://github.com/Arize-ai/phoenix/pull/16003#pullrequestreview-5805777598"
+        ]
+      }
+    ],
+    "project": {
+      "build_and_test": "Source preparation runs `make prepare-src download-sqlite download-sqlean` in `packages/phoenix-sqlean` (downloading the pinned SQLite 3.55.0 amalgamation from `sqlite.org` verified by SHA-256 and cloning `nalgeon/sqlean` at commit `528537d8b768e0a2af4dba98f9d5aca2ceb76895`, plus applying `src/sqlean-time-msvc.patch`). Wheel builds and tests run via `pypa/cibuildwheel` v4.3.1 (`b3395e271a35f73dad77f21802abe9b986dfe299`) using `packages/phoenix-sqlean/cibuildwheel.toml`, which builds `cp*-manylinux*` (skipping free-threaded `cp3??t-*`) across `python_requires=\">=3.11, <3.16\"` and tests every built wheel with `python -m tests` using `test-requires = [\"setuptools==83.0.0\"]`. After all runner legs upload artifacts, the `check` job runs `python3 packages/phoenix-sqlean/scripts/check-wheelhouse.py sources/setup.py dist` to assert that every expected `(cp3X, platform)` wheel and one sdist exist. Local builds run `python setup.py build_ext -i && python -m tests`.",
+      "build_systems": [
+        "setuptools",
+        "cibuildwheel",
+        "make"
+      ],
+      "languages": [
+        "C",
+        "Python"
+      ],
+      "release_channels": [
+        {
+          "evidence": "PyPI JSON API (`https://pypi.org/pypi/arize-phoenix-sqlean/json`) for latest release `0.2.3` (2026-12-15) lists 30 wheels (`cp311`-`cp315` x `manylinux_2_28_x86_64`, `manylinux_2_28_aarch64`, `macosx_10_15_x86_64`, `macosx_11_0_arm64`, `win_amd64`, `win_arm64`) and 1 sdist (`arize_phoenix_sqlean-0.2.3.tar.gz`). No `riscv64` wheel is published.",
+          "kind": "pypi",
+          "name": "arize-phoenix-sqlean",
+          "riscv64": "absent",
+          "url": "https://pypi.org/project/arize-phoenix-sqlean/"
+        },
+        {
+          "evidence": "GitHub Releases for `arize-phoenix-sqlean-v*` are created by release-please for version tagging and changelog notes; binary wheels are published to PyPI via `.github/workflows/publish.yaml`, not attached to GitHub Releases.",
+          "kind": "github_release",
+          "name": "arize-phoenix-sqlean GitHub releases",
+          "riscv64": "not_applicable",
+          "url": "https://github.com/Arize-ai/phoenix/releases/tag/arize-phoenix-sqlean-v0.2.3"
+        }
+      ],
+      "riscv64_toolchain": "Native `linux/riscv64` GCC and CPython 3.11-3.15 are fully supported in `pypa/cibuildwheel` v4.3.1 (`b3395e271a35f73dad77f21802abe9b986dfe299`), which pins `quay.io/pypa/manylinux_2_39_riscv64@sha256:be5cb4698cc7c13486bd2c3aa21b0124d80d4641d34be2f6ef357903693eb9d1` and defines `cp311-manylinux_riscv64` through `cp315-manylinux_riscv64` in `build-platforms.toml`. Runtime dependencies are empty (`requires_dist: null`), and the only build/test requirement (`setuptools==83.0.0`) ships as a pure-Python wheel (`setuptools-83.0.0-py3-none-any.whl`) on public PyPI. No `pypi.riseproject.dev` index or `PIP_EXTRA_INDEX_URL` setting is needed."
+    },
+    "proposal": {
+      "admission_class": "configuration_integration",
+      "allowed_paths": [
+        ".github/workflows/phoenix-sqlean-build.yml",
+        "packages/phoenix-sqlean/scripts/check-wheelhouse.py",
+        "packages/phoenix-sqlean/cibuildwheel.toml",
+        "packages/phoenix-sqlean/README.md"
+      ],
+      "decision": "develop",
+      "next_steps": [
+        "Implement the 3-file patch on `riseproject-upstreaming/phoenix` branch `riscv64-dev` as a single commit using conventional commit prefix `ci(phoenix-sqlean):`.",
+        "Verify `.github/workflows/phoenix-sqlean-ci.yml` builds and tests all 5 `manylinux_2_39_riscv64` wheels (`cp311`-`cp315`) on `ubuntu-24.04-riscv` and passes `check-wheelhouse.py` (35 wheels + 1 sdist) and `zizmor.yml`.",
+        "Open the upstream PR against `Arize-ai/phoenix` `main` using `.github/pull_request_template.md` and sign the CLA via PR comment if required for the submitting account."
+      ],
+      "path_coverage": [
+        {
+          "area": "build",
+          "assessment": "`.github/workflows/phoenix-sqlean-build.yml` defines the runner matrix (`ubuntu-latest`, `ubuntu-24.04-arm`, `macos-latest`, `windows-latest`, `windows-11-arm`) and needs `ubuntu-24.04-riscv` added. `packages/phoenix-sqlean/cibuildwheel.toml` already configures `build = \"cp*-macosx* cp*-manylinux* cp*-win*\"`, `skip = \"cp3??t-*\"`, and `[tool.cibuildwheel.linux] archs = [\"native\"]`; it is included in scope only in case a riscv64-specific cibuildwheel option proves necessary during CI.",
+          "paths": [
+            ".github/workflows/phoenix-sqlean-build.yml",
+            "packages/phoenix-sqlean/cibuildwheel.toml"
+          ]
+        },
+        {
+          "area": "test",
+          "assessment": "`packages/phoenix-sqlean/scripts/check-wheelhouse.py` enforces the exact expected wheel set in both `phoenix-sqlean-build.yml`'s `check` job and `publish.yaml`'s `sqlean-release` job; `PLATFORMS` must add `\"linux-riscv64\": re.compile(r\"manylinux(_\\d+_\\d+|2014)_riscv64\")` so `manylinux_2_39_riscv64` wheels pass validation. `.github/workflows/phoenix-sqlean-ci.yml` already watches `packages/phoenix-sqlean/**` and `.github/workflows/phoenix-sqlean-build.yml` via `dorny/paths-filter` and needs no edit.",
+          "paths": [
+            "packages/phoenix-sqlean/scripts/check-wheelhouse.py"
+          ]
+        },
+        {
+          "area": "release",
+          "assessment": "`.github/workflows/publish.yaml` delegates `arize-phoenix-sqlean` building to `.github/workflows/phoenix-sqlean-build.yml` (`build-sqlean`) and checks PyPI completeness with `packages/phoenix-sqlean/scripts/check-wheelhouse.py --missing-only` (`sqlean-release`), then uploads with `skip-existing: true` (`publish-sqlean`). No changes to `publish.yaml` are required.",
+          "paths": []
+        },
+        {
+          "area": "packaging",
+          "assessment": "`packages/phoenix-sqlean/setup.py`, `setup.cfg`, and `MANIFEST.in` define a portable C extension (`python_requires=\">=3.11, <3.16\"`, `platforms=\"ALL\"`, `-O1`, `-lm` on non-Windows) with no Linux architecture conditionals and zero runtime dependencies. No packaging metadata edits are required.",
+          "paths": []
+        },
+        {
+          "area": "documentation",
+          "assessment": "`packages/phoenix-sqlean/README.md` lists binary wheel availability under `## Installation` as `Linux (x86_64/aarch64)` and should be updated to include `riscv64` (`Linux (x86_64/aarch64/riscv64)`).",
+          "paths": [
+            "packages/phoenix-sqlean/README.md"
+          ]
+        },
+        {
+          "area": "native_sources",
+          "assessment": "All C sources in `packages/phoenix-sqlean/src/` are portable CPython `sqlite3`-derived C with no architecture-specific assembly, intrinsics, or `#ifdef` guards (verified by grep across `src/` and `setup.py`). Downloaded SQLite 3.55.0 and `sqlean` 0.29.0 build cleanly on `linux/riscv64` as demonstrated by `riseproject-dev/python-wheels`.",
+          "paths": []
+        }
+      ],
+      "rationale": "A small, low-risk `configuration_integration` patch in `Arize-ai/phoenix` can add official `linux/riscv64` wheel building, testing, and PyPI publishing for `arize-phoenix-sqlean`:\n\n- **Release coverage gap:** PyPI `arize-phoenix-sqlean` `0.2.3` ships 30 wheels (`cp311`-`cp315` x `manylinux_2_28_x86_64`, `manylinux_2_28_aarch64`, `macosx_10_15_x86_64`, `macosx_11_0_arm64`, `win_amd64`, `win_arm64`) plus an sdist, with no `riscv64` wheels.\n- **Native-per-architecture precedent:** In `#15137`, upstream explicitly moved Linux `aarch64` off QEMU (which took 61 minutes) onto a native `ubuntu-24.04-arm` runner with `[tool.cibuildwheel.linux] archs = [\"native\"]` in `packages/phoenix-sqlean/cibuildwheel.toml`. Adding `ubuntu-24.04-riscv` to `jobs.build.strategy.matrix.os` in `.github/workflows/phoenix-sqlean-build.yml` follows that exact established topology.\n- **Toolchain and dependency readiness:** The already-pinned `pypa/cibuildwheel` v4.3.1 (`b3395e271a35f73dad77f21802abe9b986dfe299`) includes `quay.io/pypa/manylinux_2_39_riscv64` and `cp311`-`cp315` build identifiers. `arize-phoenix-sqlean` has zero runtime dependencies, and its build/test dependency (`setuptools==83.0.0`) is pure Python on public PyPI. No `pypi.riseproject.dev` index is required.\n- **Release graph and fork CI:** `.github/workflows/phoenix-sqlean-ci.yml` and `.github/workflows/publish.yaml` both call `.github/workflows/phoenix-sqlean-build.yml` with no fork guards. Adding `\"linux-riscv64\": re.compile(r\"manylinux(_\\d+_\\d+|2014)_riscv64\")` to `PLATFORMS` in `packages/phoenix-sqlean/scripts/check-wheelhouse.py` ensures the `check` job validates all 35 wheels (5 CPython versions x 7 platforms) and causes `publish.yaml`'s `sqlean-release` job to automatically build and upload missing `riscv64` wheels on the next publish run.\n- **Risks:** `ubuntu-24.04-riscv` runner availability or any SQLite 3.55.0 / sqlean 0.29.0 / CPython 3.15 test edge case on `manylinux_2_39_riscv64` (since downstream `riseproject-dev/python-wheels` tested `0.1.1` on `cp310`-`cp314` rather than `0.2.3` on `cp315`) will be directly exercised by `phoenix-sqlean-ci.yml` on the fork.",
+      "required_changes": [
+        "Add `- ubuntu-24.04-riscv` to `jobs.build.strategy.matrix.os` in `.github/workflows/phoenix-sqlean-build.yml`.",
+        "Add `\"linux-riscv64\": re.compile(r\"manylinux(_\\d+_\\d+|2014)_riscv64\")` to `PLATFORMS` in `packages/phoenix-sqlean/scripts/check-wheelhouse.py`.",
+        "Update `Linux (x86_64/aarch64)` to `Linux (x86_64/aarch64/riscv64)` in `packages/phoenix-sqlean/README.md`."
+      ],
+      "why": [
+        "`arize-phoenix-sqlean` 0.2.3 on PyPI has no `linux/riscv64` wheels, blocking wheel installs of `arize-phoenix` on riscv64.",
+        "Upstream already uses native per-architecture Linux runners (`ubuntu-latest`, `ubuntu-24.04-arm`) with `pypa/cibuildwheel` v4.3.1, which natively supports `manylinux_2_39_riscv64` for CPython 3.11-3.15.",
+        "A bounded 3-file configuration patch (`phoenix-sqlean-build.yml`, `check-wheelhouse.py`, `README.md`) enables both PR testing and automatic PyPI publishing with zero runtime or RISE-index dependencies."
+      ]
+    },
+    "research": {
+      "blogs": {
+        "coverage": {
+          "complete": true,
+          "scope": "Searched Arize official blog (arize.com/blog) for Phoenix RISC-V, arm64, and sqlean posts and inspected the blog index."
+        },
+        "findings": "The Arize AI blog (`https://arize.com/blog/`) contains no articles or announcements discussing RISC-V support, `arize-phoenix-sqlean`, or Linux wheel architecture policies.",
+        "queries": [
+          "pi-web-access web_search 'site:arize.com/blog phoenix riscv OR sqlean OR arm64'",
+          "pi-web-access fetch_content https://arize.com/blog/"
+        ],
+        "sources": [
+          {
+            "finding": "Arize AI blog focuses on AI observability, evaluations, and agent engineering; zero posts discuss RISC-V, `riscv64`, or `arize-phoenix-sqlean` packaging.",
+            "url": "https://arize.com/blog/"
+          }
+        ],
+        "status": "searched"
+      },
+      "ci_history": {
+        "coverage": {
+          "complete": true,
+          "scope": "Inspected full commit history of phoenix-sqlean-build.yml, check-wheelhouse.py, and recent publish.yaml commits; inspected all sqlean workflows, zizmor.yml, cla.yml, cibuildwheel v4.3.1 pinned images/platforms, and attempted a local riscv64 Docker build check."
+        },
+        "findings": "The CI and release topology for `arize-phoenix-sqlean` is unified and fork-friendly:\n- `.github/workflows/phoenix-sqlean-build.yml` runs on `ubuntu-latest`, `ubuntu-24.04-arm`, `macos-latest`, `windows-latest`, and `windows-11-arm`, using `pypa/cibuildwheel@b3395e271a35f73dad77f21802abe9b986dfe299` (v4.3.1) and `cibuildwheel.toml` (`[tool.cibuildwheel.linux] archs = [\"native\"]`).\n- There are no `github.repository == 'Arize-ai/phoenix'` fork guards in `phoenix-sqlean-ci.yml` or `phoenix-sqlean-build.yml`, so PR CI runs the complete wheel build and test matrix on forks.\n- All GitHub Actions must remain pinned to full 40-char commit SHAs (enforced by org policy noted in `phoenix-sqlean-build.yml` and `.github/workflows/zizmor.yml`).\n- `cibuildwheel` v4.3.1 natively supports `riscv64` via `quay.io/pypa/manylinux_2_39_riscv64` for all five required CPython versions (`cp311`-`cp315`).\n- Local Docker reproduction check: ran `docker run --rm --platform linux/riscv64 --user 0:0 -v \"$PWD/fork:/workspace:ro\" -w /tmp <reproduction-image> ... make prepare-src download-sqlite download-sqlean`; the check could not complete in the sandbox because `sqlite.org` is blocked by the sandbox egress allowlist (`curl: (60) SSL certificate problem: self-signed certificate`), so this local check is not counted as build evidence. Verification on `ubuntu-24.04-riscv` will execute in GitHub Actions CI on the fork.",
+        "queries": [
+          "github-authenticated list_commits path=.github/workflows/phoenix-sqlean-build.yml",
+          "github-authenticated list_commits path=packages/phoenix-sqlean/scripts/check-wheelhouse.py",
+          "github-authenticated list_commits path=.github/workflows/publish.yaml",
+          "github-authenticated actions_list list_workflow_runs workflow=phoenix-sqlean-ci.yml",
+          "github-authenticated get_file_contents pypa/cibuildwheel@b3395e271a35f73dad77f21802abe9b986dfe299 pinned_docker_images.cfg and build-platforms.toml",
+          "docker run --rm --platform linux/riscv64 reproduction build check"
+        ],
+        "sources": [
+          {
+            "finding": "Reusable `workflow_call` workflow with `sources` -> `build` (matrix `os`: `ubuntu-latest`, `ubuntu-24.04-arm`, `macos-latest`, `windows-latest`, `windows-11-arm`) -> `check` (`check-wheelhouse.py`). No fork guards; all actions pinned by full commit SHA (required by org policy and `zizmor.yml`).",
+            "url": "https://github.com/Arize-ai/phoenix/blob/54be5585d0d6b5fed667c25e56da3ea8a930a2e9/.github/workflows/phoenix-sqlean-build.yml"
+          },
+          {
+            "finding": "Runs on `pull_request`, `push` to `main`, and `workflow_dispatch`; uses `dorny/paths-filter` to invoke `phoenix-sqlean-build.yml` whenever `packages/phoenix-sqlean/**` or `phoenix-sqlean-{ci,build}.yml` changes. No fork guards.",
+            "url": "https://github.com/Arize-ai/phoenix/blob/54be5585d0d6b5fed667c25e56da3ea8a930a2e9/.github/workflows/phoenix-sqlean-ci.yml"
+          },
+          {
+            "finding": "`sqlean-release` checks PyPI files for the manifest version using `check-wheelhouse.py --missing-only`; if any platform in `PLATFORMS` is missing (exit code 3), `build-sqlean` calls `phoenix-sqlean-build.yml` and `publish-sqlean` uploads with `skip-existing: true` via Trusted Publishing.",
+            "url": "https://github.com/Arize-ai/phoenix/blob/54be5585d0d6b5fed667c25e56da3ea8a930a2e9/.github/workflows/publish.yaml"
+          },
+          {
+            "finding": "Commit `#15137` by `@RogerHYang` explains why Linux builds use native per-architecture runners (`ubuntu-24.04-arm`) instead of QEMU (61 minutes under QEMU vs native speed) and why sdist builds only on `ubuntu-latest`.",
+            "url": "https://github.com/Arize-ai/phoenix/commit/df1a4a41c0036f8a2da9d40fbc9233e6106a1036"
+          },
+          {
+            "finding": "Pinned `pypa/cibuildwheel` v4.3.1 already includes `[riscv64] manylinux_2_39 = quay.io/pypa/manylinux_2_39_riscv64@sha256:be5cb469...` and defines `cp311-manylinux_riscv64` through `cp315-manylinux_riscv64` in `build-platforms.toml`.",
+            "url": "https://github.com/pypa/cibuildwheel/blob/b3395e271a35f73dad77f21802abe9b986dfe299/cibuildwheel/resources/pinned_docker_images.cfg"
+          }
+        ],
+        "status": "searched"
+      },
+      "documentation": {
+        "coverage": {
+          "complete": true,
+          "scope": "Read all repository-level and package-level documentation for phoenix-sqlean, contributing guidelines, developer guide, code review guidelines, and internal maintenance skill."
+        },
+        "findings": "Upstream documentation in `.agents/skills/phoenix-sqlean/SKILL.md` explicitly codifies the wheel-matrix design: `cibuildwheel.toml` sets `archs = [\"native\"]` so every Linux and Windows architecture builds and tests on its own native runner, and `packages/phoenix-sqlean/scripts/check-wheelhouse.py` gates both CI and PyPI publishing against `PLATFORMS`. `packages/phoenix-sqlean/README.md` lists binary wheel availability as `Linux (x86_64/aarch64)`, `macOS (x86_64/arm64)`, and `Windows (x86_64)` and should be updated to list `riscv64`. `CONTRIBUTING.md` notes that the team prioritizes small, tightly scoped maintenance PRs over large feature PRs, requires conventional commit PR titles and CLA signing (`cla.yml`), and forbids targeting internal feature branches.",
+        "highlights": [
+          "`.agents/skills/phoenix-sqlean/SKILL.md` documents the exact coupling between `phoenix-sqlean-build.yml` runners and `PLATFORMS` in `scripts/check-wheelhouse.py`.",
+          "`packages/phoenix-sqlean/README.md` enumerates supported wheel platforms (`Linux (x86_64/aarch64)`) and should be updated alongside the workflow change.",
+          "`CONTRIBUTING.md` requires conventional commit titles, small focused PRs targeting `main`, and signing the CLA via a PR comment."
+        ],
+        "queries": [
+          "read fork/packages/phoenix-sqlean/README.md",
+          "read fork/.agents/skills/phoenix-sqlean/SKILL.md",
+          "read fork/CONTRIBUTING.md",
+          "read fork/DEVELOPMENT.md",
+          "read fork/REVIEW.md",
+          "read fork/README.md"
+        ],
+        "sources": [
+          {
+            "finding": "Documents the exact invariants of `arize-phoenix-sqlean` wheel building: one native runner per Linux/Windows arch, `scripts/check-wheelhouse.py` `PLATFORMS` must match runners and `cibuildwheel.toml`, and `publish.yaml` completes partial releases automatically.",
+            "url": "https://github.com/Arize-ai/phoenix/blob/54be5585d0d6b5fed667c25e56da3ea8a930a2e9/.agents/skills/phoenix-sqlean/SKILL.md"
+          },
+          {
+            "finding": "Under `## Installation`, lists available binary wheel platforms as `Linux (x86_64/aarch64)`, `macOS (x86_64/arm64)`, and `Windows (x86_64)`; should be updated to include `riscv64` under Linux.",
+            "url": "https://github.com/Arize-ai/phoenix/blob/54be5585d0d6b5fed667c25e56da3ea8a930a2e9/packages/phoenix-sqlean/README.md"
+          },
+          {
+            "finding": "Specifies conventional commit PR titles, small tightly scoped PRs, CLA signing via PR comment (`I have read the CLA Document and I hereby sign the CLA`), and targeting `main`.",
+            "url": "https://github.com/Arize-ai/phoenix/blob/54be5585d0d6b5fed667c25e56da3ea8a930a2e9/CONTRIBUTING.md"
+          }
+        ],
+        "status": "searched"
+      },
+      "ecosystem_report": {
+        "coverage": {
+          "complete": true,
+          "scope": "Listed all 584 entries in riseproject-dev/sw-ecosystem/project-reports and searched all 6,572 lines of projects.yml for phoenix, arize, or sqlean."
+        },
+        "findings": "No matching project report or entry exists in `riseproject-dev/sw-ecosystem` for `Arize-ai/phoenix` or `arize-phoenix-sqlean`.",
+        "justification": "Verified by inspecting the full directory listing of `riseproject-dev/sw-ecosystem/project-reports` (584 entries) and searching all 6,572 lines of `projects.yml`; no report exists for `Arize-ai/phoenix` or `arize-phoenix-sqlean`.",
+        "queries": [
+          "github-authenticated get_file_contents riseproject-dev/sw-ecosystem path=project-reports",
+          "github-authenticated get_file_contents riseproject-dev/sw-ecosystem path=projects.yml"
+        ],
+        "sources": [
+          {
+            "finding": "Directory listing of 584 project reports contains zero entries matching `phoenix`, `arize`, or `sqlean`.",
+            "url": "https://github.com/riseproject-dev/sw-ecosystem/tree/main/project-reports"
+          },
+          {
+            "finding": "Full 6,572-line `projects.yml` contains zero entries matching `phoenix`, `arize`, or `sqlean`.",
+            "url": "https://github.com/riseproject-dev/sw-ecosystem/blob/main/projects.yml"
+          }
+        ],
+        "status": "not_applicable"
+      },
+      "mailing_lists": {
+        "coverage": {
+          "complete": true,
+          "scope": "Verified official community channels listed in Arize-ai/phoenix README.md and searched the web for any Phoenix mailing list or Google Group."
+        },
+        "findings": "Arize Phoenix does not operate a public mailing list or Google Group; all engineering and support discussions happen on GitHub Issues and PRs.",
+        "justification": "Authoritative project sources (`README.md` Community section) and web search confirm that `Arize-ai/phoenix` has no mailing list; public technical coordination is conducted via GitHub Issues and Pull Requests.",
+        "queries": [
+          "read fork/README.md Community section",
+          "pi-web-access web_search '\"arize-phoenix\" OR \"arize-phoenix-sqlean\" riscv64 OR \"mailing list\" OR \"google groups\"'"
+        ],
+        "sources": [
+          {
+            "finding": "Lists official community channels as documentation (`arize.com/docs/phoenix`), GitHub Issues, X (`@ArizePhoenix`), LinkedIn, and Arize Learning Hubs; no mailing list exists.",
+            "url": "https://github.com/Arize-ai/phoenix/blob/54be5585d0d6b5fed667c25e56da3ea8a930a2e9/README.md#community"
+          }
+        ],
+        "status": "not_applicable"
+      },
+      "maintainer_reviews": {
+        "coverage": {
+          "complete": true,
+          "scope": "Read CODEOWNERS and all reviews, review threads, and comments across the full set of phoenix-sqlean and publish.yaml PRs (#14511, #15116, #15137, #16936, #17798, #18747, #16003)."
+        },
+        "findings": "The primary maintainers of `packages/phoenix-sqlean` and its workflows are `@RogerHYang` (author of `#14511`, `#15116`, `#15137`, `#17798`, `#16003` and reviewer of `#16936`), `@mikeldking` (reviewer/approver of `#14511`, `#15116`, `#15137`, `#17798`, `#18747`), and `@axiomofjoy` (reviewer/approver of `#16003`). `CODEOWNERS` routes `/packages` to `@arize-ai/phoenix-python` and `/.github` to `@arize-ai/phoenix-python` and `@arize-ai/phoenix-javascript`. Reviewers favor concise, idiomatic diffs with no unnecessary commentary (`@mikeldking` in `#15116`: 'please prune excessive llm comments'), SHA-pinned GitHub Actions passing `zizmor` and `actionlint`, and keeping `phoenix-sqlean-build.yml`, `cibuildwheel.toml`, and `scripts/check-wheelhouse.py` strictly synchronized.",
+        "highlights": [
+          "`@RogerHYang` authored and owns the `phoenix-sqlean` packaging and native-runner CI design; `@mikeldking` and `@axiomofjoy` review and approve `phoenix-sqlean` and `.github` changes.",
+          "`@mikeldking` explicitly asks contributors to avoid excessive or verbose comments (`#15116`).",
+          "Automated PR reviews check `actionlint`, `zizmor` (requiring SHA-pinned actions), and strict scope adherence (`#16003`)."
+        ],
+        "queries": [
+          "read fork/.github/CODEOWNERS",
+          "github-authenticated pull_request_read get_reviews and get_review_comments for #14511, #15116, #15137, #16936, #17798, #18747, #16003"
+        ],
+        "sources": [
+          {
+            "finding": "Assigns `/packages` to `@arize-ai/phoenix-python` and `/.github` to `@arize-ai/phoenix-python` and `@arize-ai/phoenix-javascript`.",
+            "url": "https://github.com/Arize-ai/phoenix/blob/54be5585d0d6b5fed667c25e56da3ea8a930a2e9/.github/CODEOWNERS"
+          },
+          {
+            "finding": "`@mikeldking` approved `#15116` with the explicit comment: 'please prune excessive llm comments'.",
+            "url": "https://github.com/Arize-ai/phoenix/pull/15116#pullrequestreview-4868764934"
+          },
+          {
+            "finding": "`@mikeldking` approved `@RogerHYang`'s migration to native `ubuntu-24.04-arm` runners in `#15137`.",
+            "url": "https://github.com/Arize-ai/phoenix/pull/15137#pullrequestreview-4899142629"
+          },
+          {
+            "finding": "`@RogerHYang` approved `@RogerHYang2`'s PR adding `scripts/check-wheelhouse.py` and Python 3.15 support in `#16936`.",
+            "url": "https://github.com/Arize-ai/phoenix/pull/16936#pullrequestreview-5495678445"
+          },
+          {
+            "finding": "`@axiomofjoy` approved `@RogerHYang`'s release-tag verification PR `#16003` touching `.github/workflows/publish.yaml` and `.agents/skills/phoenix-sqlean/SKILL.md` after automated `actionlint` and `zizmor` checks passed.",
+            "url": "https://github.com/Arize-ai/phoenix/pull/16003#pullrequestreview-5805777598"
+          }
+        ],
+        "status": "searched"
+      },
+      "release_repositories": {
+        "coverage": {
+          "complete": true,
+          "scope": "Checked all Arize-ai GitHub repositories for separate wheel/release repos, inspected full PyPI JSON metadata for arize-phoenix-sqlean 0.2.3 and setuptools 83.0.0, and checked pypi.riseproject.dev."
+        },
+        "findings": "There is no separate release or wheel-builder repository under `Arize-ai`. All `arize-phoenix-sqlean` wheels are built and published directly from `Arize-ai/phoenix` via `.github/workflows/publish.yaml` (calling `.github/workflows/phoenix-sqlean-build.yml`) to PyPI (`https://pypi.org/project/arize-phoenix-sqlean/`). Release `0.2.3` publishes 30 wheels across 6 platforms (`manylinux_2_28_x86_64`, `manylinux_2_28_aarch64`, `macosx_10_15_x86_64`, `macosx_11_0_arm64`, `win_amd64`, `win_arm64`) and 1 sdist, with no `riscv64` wheels. All build and test dependencies (`setuptools==83.0.0`) are pure-Python wheels on public PyPI; `pypi.riseproject.dev` is not needed.",
+        "queries": [
+          "github-authenticated search_repositories query='org:Arize-ai sqlean OR phoenix OR wheel'",
+          "curl https://pypi.org/pypi/arize-phoenix-sqlean/json",
+          "curl https://pypi.org/pypi/setuptools/83.0.0/json",
+          "pi-web-access fetch_content https://pypi.riseproject.dev/simple/arize-phoenix-sqlean/",
+          "pi-web-access fetch_content https://pypi.riseproject.dev/simple/"
+        ],
+        "sources": [
+          {
+            "finding": "Latest release `0.2.3` (2026-12-15) has `requires_python: <3.16,>=3.11`, `requires_dist: null`, homepage `https://github.com/Arize-ai/phoenix/tree/main/packages/phoenix-sqlean`, 30 wheels (`cp311`-`cp315` x 6 platforms), 1 sdist, and 0 `riscv64` wheels.",
+            "url": "https://pypi.org/pypi/arize-phoenix-sqlean/json"
+          },
+          {
+            "finding": "Test requirement `setuptools==83.0.0` in `cibuildwheel.toml` publishes a pure-Python wheel (`setuptools-83.0.0-py3-none-any.whl`), available on public PyPI for riscv64.",
+            "url": "https://pypi.org/pypi/setuptools/83.0.0/json"
+          },
+          {
+            "finding": "Checked RISE simple index root and `/simple/arize-phoenix-sqlean/` (HTTP 404); neither `arize-phoenix-sqlean` nor any dependency needs `pypi.riseproject.dev`.",
+            "url": "https://pypi.riseproject.dev/simple/"
+          },
+          {
+            "finding": "No separate release repository exists; `.github/workflows/publish.yaml` in `Arize-ai/phoenix` builds from `arize-phoenix-sqlean-v<version>` tags and publishes directly to PyPI via Trusted Publishing.",
+            "url": "https://github.com/Arize-ai/phoenix/blob/54be5585d0d6b5fed667c25e56da3ea8a930a2e9/.github/workflows/publish.yaml"
+          }
+        ],
+        "status": "searched"
+      },
+      "tracking_issue": {
+        "coverage": {
+          "complete": true,
+          "scope": "Read full frozen tracking issue description, checked live issue comments (0 comments), checked task history (generation 0, revision 0, 0 prior plans/attempts), and read downstream RISE python-wheels recipe and package manifest."
+        },
+        "findings": "Tracking issue `riseproject-dev/porting-agent#73` requests upstreaming `linux/riscv64` wheel support for `arize-phoenix-sqlean` in `Arize-ai/phoenix`. There are no comments on the tracking issue and no prior planning or worker attempts in `/tmp/gh-aw/agent/history.json`. The downstream recipe in `riseproject-dev/python-wheels` already demonstrates clean cibuildwheel builds and tests on `manylinux_riscv64` using the upstream `Makefile` and `python -m tests` without any C source patches. Since the snapshot in the issue (version `0.1.1`), upstream has released `0.2.3` (2026-12-15), updated `python_requires` to `>=3.11, <3.16`, and upgraded `pypa/cibuildwheel` to v4.3.1.",
+        "queries": [
+          "github-authenticated issue_read get riseproject-dev/porting-agent#73",
+          "github-authenticated issue_read get_comments riseproject-dev/porting-agent#73",
+          "github-authenticated get_file_contents riseproject-dev/python-wheels/.github/workflows/build-arize-phoenix-sqlean.yml",
+          "github-authenticated get_file_contents riseproject-dev/python-wheels/docs/packages/arize-phoenix-sqlean.yaml"
+        ],
+        "sources": [
+          {
+            "finding": "Tracking issue opened by `@luhenry` targeting `Arize-ai/phoenix` distribution `arize-phoenix-sqlean` as a Level-0 riscv64 upstreaming candidate (zero runtime deps, pure-Python setuptools build/test deps, no `pypi.riseproject.dev` needed). Zero comments on the issue.",
+            "url": "https://github.com/riseproject-dev/porting-agent/issues/73"
+          },
+          {
+            "finding": "Downstream RISE cibuildwheel recipe builds `arize-phoenix-sqlean` for `manylinux_riscv64` by running `make prepare-src download-sqlite download-sqlean` and testing with `setuptools` and `python -m tests`, confirming zero source patches are needed for riscv64.",
+            "url": "https://github.com/riseproject-dev/python-wheels/blob/main/.github/workflows/build-arize-phoenix-sqlean.yml"
+          },
+          {
+            "finding": "Downstream package definition recorded `arize-phoenix-sqlean` 0.1.1 for `cp310`-`cp314` manylinux; upstream has since advanced to `0.2.3` supporting `cp311`-`cp315`.",
+            "url": "https://github.com/riseproject-dev/python-wheels/blob/main/docs/packages/arize-phoenix-sqlean.yaml"
+          }
+        ],
+        "status": "searched"
+      },
+      "upstream_issues": {
+        "coverage": {
+          "complete": true,
+          "scope": "Searched all states (open and closed) of Arize-ai/phoenix issues across four architecture, RISC-V, and sqlean queries; all returned single-page complete results (incomplete_results: false)."
+        },
+        "findings": "No upstream issues in `Arize-ai/phoenix` discuss RISC-V (`riscv`, `riscv64`, `rv64`, `rvv`), other secondary Linux architectures (`loong64`, `ppc64le`, `s390x`), or missing wheels for `arize-phoenix-sqlean`. There are no prior rejections, objections, or competing community requests.",
+        "queries": [
+          "github-authenticated search_issues repo:Arize-ai/phoenix query='riscv riscv64 rv64 risc-v'",
+          "github-authenticated search_issues repo:Arize-ai/phoenix query='sqlean arize-phoenix-sqlean'",
+          "github-authenticated search_issues repo:Arize-ai/phoenix query='rvv loong64 ppc64le s390x'",
+          "github-authenticated search_issues repo:Arize-ai/phoenix query='arm64 aarch64 wheel'"
+        ],
+        "sources": [
+          {
+            "finding": "Zero open or closed issues mention RISC-V, riscv64, rv64, or risc-v in `Arize-ai/phoenix`.",
+            "url": "https://github.com/Arize-ai/phoenix/issues?q=is%3Aissue+riscv+OR+riscv64+OR+rv64+OR+risc-v"
+          },
+          {
+            "finding": "Only issue returned for sqlean query (`@arizeai/phoenix-cli` roadmap); unrelated to `arize-phoenix-sqlean` architecture support.",
+            "url": "https://github.com/Arize-ai/phoenix/issues/11997"
+          }
+        ],
+        "status": "searched"
+      },
+      "upstream_pull_requests": {
+        "coverage": {
+          "complete": true,
+          "scope": "Searched all states (open, closed, merged) of Arize-ai/phoenix pull requests for RISC-V, alternative architectures, sqlean, and cibuildwheel/runner changes, and inspected every relevant sqlean and architecture PR."
+        },
+        "findings": "Zero pull requests in `Arize-ai/phoenix` address RISC-V, `riscv64`, `rv64`, `rvv`, `loong64`, `ppc64le`, or `s390x`. The `arize-phoenix-sqlean` PR history establishes a clear, deliberate architecture precedent: `#14511` vendored `nalgeon/sqlean.py`, `#15137` explicitly migrated Linux `aarch64` builds away from QEMU onto a dedicated native runner (`ubuntu-24.04-arm`) with `archs = [\"native\"]`, and `#16936` added `scripts/check-wheelhouse.py` to enforce exact platform-by-CPython completeness across both CI and PyPI release jobs. The only open sqlean PR (`#18304`) is a routine weekly dependency bump draft that does not conflict with adding `ubuntu-24.04-riscv`.",
+        "queries": [
+          "github-authenticated search_pull_requests repo:Arize-ai/phoenix query='riscv OR riscv64 OR rv64 OR risc-v'",
+          "github-authenticated search_pull_requests repo:Arize-ai/phoenix query='rvv OR loong64 OR ppc64le OR s390x'",
+          "github-authenticated search_pull_requests repo:Arize-ai/phoenix query='sqlean'",
+          "github-authenticated search_pull_requests repo:Arize-ai/phoenix query='cibuildwheel OR ubuntu-24.04-arm OR windows-11-arm'",
+          "github-authenticated search_pull_requests repo:Arize-ai/phoenix query='arm64 OR aarch64'"
+        ],
+        "sources": [
+          {
+            "finding": "Vendored `nalgeon/sqlean.py` as `arize-phoenix-sqlean` under `packages/phoenix-sqlean/` (`@RogerHYang`, approved by `@mikeldking`).",
+            "url": "https://github.com/Arize-ai/phoenix/pull/14511"
+          },
+          {
+            "finding": "Fixed cibuildwheel working directory layout so wheel tests run from workspace root (`@RogerHYang`, approved by `@mikeldking` with review note 'please prune excessive llm comments').",
+            "url": "https://github.com/Arize-ai/phoenix/pull/15116"
+          },
+          {
+            "finding": "Key architecture precedent: moved `aarch64` wheel builds off QEMU (which took 61 min) onto native `ubuntu-24.04-arm` runner with `[tool.cibuildwheel.linux] archs = [\"native\"]` (`@RogerHYang`, approved by `@mikeldking`).",
+            "url": "https://github.com/Arize-ai/phoenix/pull/15137"
+          },
+          {
+            "finding": "Added Python 3.15 support, bumped SQLite to 3.54.0, and introduced `packages/phoenix-sqlean/scripts/check-wheelhouse.py` to gate the exact platform x CPython wheel set (`@RogerHYang2`, approved by `@RogerHYang`).",
+            "url": "https://github.com/Arize-ai/phoenix/pull/16936"
+          },
+          {
+            "finding": "Open automated draft PR bumping bundled sqlean to 0.29.1 (`@arize-phoenix-factory[bot]`); does not touch runner matrix or `check-wheelhouse.py`.",
+            "url": "https://github.com/Arize-ai/phoenix/pull/18304"
+          }
+        ],
+        "status": "searched"
+      },
+      "website": {
+        "coverage": {
+          "complete": true,
+          "scope": "Searched Arize Phoenix official documentation website (arize.com/docs/phoenix and phoenix.arize.com) and fetched release note pages mentioning arize-phoenix-sqlean."
+        },
+        "findings": "The official Phoenix documentation at `https://arize.com/docs/phoenix` mentions `arize-phoenix-sqlean` in its August and September 2026 release notes as the bundled SQLite extension package for self-hosted Phoenix, and does not state any architecture restrictions or prior RISC-V support decisions.",
+        "queries": [
+          "pi-web-access web_search 'site:arize.com/docs/phoenix sqlean OR sqlite OR riscv OR architecture'",
+          "pi-web-access web_search 'site:phoenix.arize.com riscv OR sqlean OR supported platforms'",
+          "pi-web-access fetch_content https://arize.com/docs/phoenix/release-notes/08-2026/08-12-2026-session-filters-rest-api-and-endpoint-config",
+          "pi-web-access fetch_content https://arize.com/docs/phoenix/release-notes/09-2026/09-14-2026-coding-agent-plugins-and-error-analysis"
+        ],
+        "sources": [
+          {
+            "finding": "Announces `arize-phoenix-sqlean` packaging in `arize-phoenix` 19.19.0+ for faster SQLite reads and Unicode case folding; no platform restrictions or RISC-V notes.",
+            "url": "https://arize.com/docs/phoenix/release-notes/08-2026/08-12-2026-session-filters-rest-api-and-endpoint-config"
+          },
+          {
+            "finding": "Notes `arize-phoenix-sqlean` 0.1.2 memory-safety and correctness fixes in `arize-phoenix` 20.10.0+; no RISC-V discussion.",
+            "url": "https://arize.com/docs/phoenix/release-notes/09-2026/09-14-2026-coding-agent-plugins-and-error-analysis"
+          }
+        ],
+        "status": "searched"
+      }
+    },
+    "schema_version": 4,
+    "summary": "`arize-phoenix-sqlean` is a vendored fork of `nalgeon/sqlean.py` maintained inside the `Arize-ai/phoenix` monorepo under `packages/phoenix-sqlean/`. It compiles SQLite 3.55.0, the `sqlean` 0.29.0 C extensions, and a CPython `sqlite3`-derived C wrapper into platform-specific Python wheels for CPython 3.11 through 3.15 (`python_requires=\">=3.11, <3.16\"`).\n\nRelease 0.2.3 on PyPI publishes 30 wheels (5 CPython versions x 6 platforms: `manylinux_2_28_x86_64`, `manylinux_2_28_aarch64`, `macosx_10_15_x86_64`, `macosx_11_0_arm64`, `win_amd64`, `win_arm64`) plus one source distribution, and publishes no `riscv64` wheel. Upstream has no prior RISC-V issues or pull requests.\n\nThe build and release pipeline is unusually well structured for adding `linux/riscv64`: `.github/workflows/phoenix-sqlean-build.yml` is a reusable `workflow_call` workflow shared by both PR CI (`.github/workflows/phoenix-sqlean-ci.yml`) and PyPI publishing (`.github/workflows/publish.yaml`), with no fork guards. In `#15137`, upstream explicitly moved Linux builds off QEMU onto native per-architecture runners (`ubuntu-latest` and `ubuntu-24.04-arm`) with `[tool.cibuildwheel.linux] archs = [\"native\"]` and `pypa/cibuildwheel` v4.3.1 (`b3395e271a35f73dad77f21802abe9b986dfe299`), which already pins `quay.io/pypa/manylinux_2_39_riscv64` for CPython 3.11-3.15. Adding `ubuntu-24.04-riscv` to `phoenix-sqlean-build.yml`, adding `linux-riscv64` to `PLATFORMS` in `packages/phoenix-sqlean/scripts/check-wheelhouse.py`, and documenting `riscv64` in `packages/phoenix-sqlean/README.md` is a clean, bounded `configuration_integration` change that automatically flows into both PR testing and PyPI release publication.",
+    "tracking_issue_description_digest": "5f4ea55bb765ec6a275dfe0265b9ae8734f53e64c19cbd092b196f4cb5b2fb97"
+  },
+  "digests": {
+    "artifact": "sha256:5405f2ef012f0289fe060d092c36124a3fec8503cc44df51f1c82d275c278a98"
+  },
+  "evidence_id": "plan-arize-ai--phoenix--73-r0",
+  "kind": "plan",
+  "limitations": [],
+  "policy_version": "2026-11-18.1-proposed",
+  "schema_version": 1,
+  "summary": "Planned a bounded configuration_integration contribution for arize-phoenix-sqlean in Arize-ai/phoenix: add ubuntu-24.04-riscv to .github/workflows/phoenix-sqlean-build.yml (matching the existing ubuntu-24.04-arm native-runner precedent from #15137), add linux-riscv64 to PLATFORMS in packages/phoenix-sqlean/scripts/check-wheelhouse.py, and update packages/phoenix-sqlean/README.md. Pinned cibuildwheel v4.3.1 natively supports manylinux_2_39_riscv64 for CPython 3.11-3.15, all dependencies are pure-Python on PyPI, and publish.yaml automatically builds and publishes missing riscv64 wheels."
+}

@@ -1,0 +1,1077 @@
+{
+  "collected_at": "2026-12-16T22:15:44.364179+00:00",
+  "contribution_id": "ansible--pylibssh/70",
+  "data": {
+    "ci": {
+      "workflows": [
+        {
+          "actions": [
+            {
+              "name": "actions/checkout",
+              "version": "v7"
+            },
+            {
+              "name": "redhat-actions/buildah-build",
+              "version": "v3"
+            },
+            {
+              "name": "redhat-actions/push-to-registry",
+              "version": "v3"
+            }
+          ],
+          "matrix_change_lines": 5,
+          "matrix_excerpt": "        include:\n        - IMAGE:\n            ARCH_SUFFIX: armv7l\n            ARCH: arm\n            HOST_OS: ubuntu-24.04-arm\n          YEAR: _2_31  # There are no base images prior to 2.31 for this arch",
+          "origin": "hand_written",
+          "path": ".github/workflows/build-manylinux-container-images.yml",
+          "proposed_change": "--- a/.github/workflows/build-manylinux-container-images.yml\n+++ b/.github/workflows/build-manylinux-container-images.yml\n@@ -25,6 +25,7 @@ jobs:\n         case(\n           matrix.IMAGE.ARCH == 'ppc64le', 60,\n           matrix.IMAGE.ARCH == 's390x', 50,\n+          matrix.IMAGE.ARCH == 'riscv64', 60,\n           8,\n         )\n       }}\n@@ -52,6 +53,9 @@ jobs:\n             ARCH: arm\n             HOST_OS: ubuntu-24.04-arm\n           YEAR: _2_31  # There are no base images prior to 2.31 for this arch\n+        - IMAGE:\n+            ARCH: riscv64\n+          YEAR: _2_39  # There are no base images prior to 2.39 for this arch",
+          "runners": [
+            {
+              "custom": false,
+              "label": "ubuntu-latest"
+            },
+            {
+              "custom": false,
+              "label": "ubuntu-24.04-arm"
+            }
+          ],
+          "toolchain_setup": [
+            "tonistiigi/binfmt (Podman QEMU emulation)",
+            "redhat-actions/buildah-build@v3"
+          ]
+        },
+        {
+          "actions": [
+            {
+              "name": "actions/setup-python",
+              "version": "v7.1.0"
+            },
+            {
+              "name": "actions/checkout",
+              "version": "v7"
+            },
+            {
+              "name": "actions/download-artifact",
+              "version": "v8"
+            },
+            {
+              "name": "actions/upload-artifact",
+              "version": "v7"
+            },
+            {
+              "name": "re-actors/cache-python-deps",
+              "version": "release/v1"
+            },
+            {
+              "name": "re-actors/alls-green",
+              "version": "release/v1"
+            },
+            {
+              "name": "pypa/gh-action-pypi-publish",
+              "version": "release/v1"
+            },
+            {
+              "name": "sigstore/gh-action-sigstore-python",
+              "version": "v3.5.0"
+            }
+          ],
+          "matrix_change_lines": 4,
+          "matrix_excerpt": "      # FIXME: RISC-V requires us to provide a build container\n      # FIXME: Add support for free-threading / see issue #822\n      environment-variables: |-\n        CIBW_ARCHS_LINUX=armv7l ppc64le s390x",
+          "origin": "hand_written",
+          "path": ".github/workflows/ci-cd.yml",
+          "proposed_change": "Stage 2 follow-up (after Stage 1 publishes ghcr.io/ansible/pylibssh-manylinux_2_39_riscv64:libssh-v0.12.2 on devel): add riscv64 to emulated wheel builds in build-bin-manylinux-odd-arches (splitting per architecture via strategy.matrix so QEMU builds stay under timeout-minutes: 180) and drop *-*_riscv64 from CIBW_SKIP and .cibuildwheel.toml.",
+          "runners": [
+            {
+              "custom": false,
+              "label": "ubuntu-latest"
+            },
+            {
+              "custom": false,
+              "label": "ubuntu-24.04"
+            },
+            {
+              "custom": false,
+              "label": "ubuntu-24.04-arm"
+            },
+            {
+              "custom": false,
+              "label": "ubuntu-22.04"
+            },
+            {
+              "custom": false,
+              "label": "macos-26"
+            },
+            {
+              "custom": false,
+              "label": "macos-26-intel"
+            }
+          ],
+          "toolchain_setup": [
+            "actions/setup-python@v7.1.0",
+            "tox"
+          ]
+        },
+        {
+          "actions": [
+            {
+              "name": "actions/download-artifact",
+              "version": "v8"
+            },
+            {
+              "name": "docker/setup-qemu-action",
+              "version": "v4"
+            },
+            {
+              "name": "pypa/cibuildwheel",
+              "version": "v4.4.0"
+            },
+            {
+              "name": "actions/upload-artifact",
+              "version": "v7"
+            }
+          ],
+          "origin": "hand_written",
+          "path": ".github/workflows/reusable-cibuildwheel.yml",
+          "runners": [
+            {
+              "custom": false,
+              "label": "ubuntu-latest"
+            },
+            {
+              "custom": false,
+              "label": "ubuntu-24.04-arm"
+            },
+            {
+              "custom": false,
+              "label": "macos-26"
+            }
+          ],
+          "toolchain_setup": [
+            "pypa/cibuildwheel@v4.4.0",
+            "docker/setup-qemu-action@v4"
+          ]
+        }
+      ]
+    },
+    "contribution_guidelines": {
+      "commit_conventions": {
+        "examples": [
+          "🧪📦 Make the `cibuildwheel` config standalone",
+          "📦 Disable building RISC-V 64-bit wheels",
+          "Use a different manylinux image build job timeout based on arch",
+          "🧪 Give emulated wheel builds 3 hours to finish",
+          "Update vendored libssh in platform-specific wheels to v0.12.2"
+        ],
+        "observations": "Commit messages follow imperative mood in the subject (target <= 50 characters, no trailing period, capitalized first word) and descriptive prose in the body explaining why the change is made, wrapped at 72 columns (gitlint-compatible). Conventional-commits prefixes (`feat:`, `fix:`, etc.) are avoided by maintainers (the `build(deps):` entries in the sample come from Dependabot), while optional leading gitmoji (`🧪`, `📦`, `📝`) are common in `@webknjaz`'s commits. `Signed-off-by:` is used by some contributors (`@Jakuje`) but is not enforced (34/120 commits). Rebase cleanly onto `devel` without merge commits; keep each commit atomic.",
+        "rules": {
+          "body_line_max_length": 72,
+          "body_required": true,
+          "max_commits": null,
+          "signed_off_by_required": false,
+          "title_capitalization": "upper",
+          "title_max_length": 50,
+          "title_prefix_required": false,
+          "title_prefixes": [],
+          "title_trailing_period": "forbidden"
+        },
+        "sample": {
+          "commits": 120,
+          "range": "d915f8e..b2e89d8 (120 most recent non-merge commits on devel, 2026-10-19 to 2026-12-15)"
+        },
+        "sources": [
+          {
+            "finding": "Measured the 120 most recent non-merge commits on `devel` (`d915f8e`..`b2e89d8`, 2026-10-19 to 2026-12-15): median title length 42 chars, p90 55 chars, max 70 chars; 111/120 have bodies; 34/120 have `Signed-off-by:` trailers (optional); 1/120 ends with a period; 98/120 start with an uppercase letter after optional gitmoji.",
+            "url": "https://github.com/ansible/pylibssh/commits/devel"
+          }
+        ],
+        "title_lengths": {
+          "max": 70,
+          "median": 42,
+          "p90": 55
+        }
+      },
+      "contributing": {
+        "documents": [
+          {
+            "path": ".github/CONTRIBUTING.rst",
+            "summary": "States project scope (Ansible libssh connection plugins; welcomes CI, testing, and packaging PRs), fork/branch/PR workflow, mandatory changelog fragments, `tox` build/test usage, and `tox run -e pre-commit` lint check.",
+            "url": "https://github.com/ansible/pylibssh/blob/devel/.github/CONTRIBUTING.rst"
+          },
+          {
+            "path": "docs/changelog-fragments/README.rst",
+            "summary": "Specifies Towncrier fragment naming (`<pr_number>.<category>.rst`), categories (`bugfix`, `feature`, `deprecation`, `breaking`, `doc`, `packaging`, `contrib`, `misc`), past-tense end-user wording, and Sphinx RST cross-reference roles (`:pr:`, `:user:`, `:file:`).",
+            "url": "https://github.com/ansible/pylibssh/blob/devel/docs/changelog-fragments/README.rst"
+          },
+          {
+            "path": "docs/contributing/guidelines.rst",
+            "summary": "Aggregates contributing rules and Sphinx documentation build instructions (`tox -e build-docs`).",
+            "url": "https://github.com/ansible/pylibssh/blob/devel/docs/contributing/guidelines.rst"
+          }
+        ],
+        "instructions": [
+          "Keep PRs and commits atomic: one conceptual change per PR and per commit (`#809`).",
+          "Fill out `.github/PULL_REQUEST_TEMPLATE.md` (`##### SUMMARY`, `##### ISSUE TYPE`, `##### ADDITIONAL INFORMATION`) instead of replacing it.",
+          "Add a Towncrier changelog fragment in `docs/changelog-fragments/<pr_number>.<category>.rst` (e.g., `contrib` for container-image CI or `packaging` for wheel availability) written in past tense using Sphinx RST roles (`:pr:`, `:user:`, `:file:`), without referencing unregistered Cython classes with `:class:`/`:meth:` (`nitpicky = True`).",
+          "Run `tox run -e pre-commit` (which enforces `yamllint --strict`, `check-github-workflows`, `github-workflows-require-timeout`, `codespell`, `bashate`, `shellcheck`, `ruff`, `flake8`) and `tox run -e build-docs` before submitting.",
+          "Use `tox` as the entry point for local checks and tests rather than invoking wrapped tools directly."
+        ],
+        "searched": [
+          "CONTRIBUTING.md",
+          "CONTRIBUTING.rst",
+          ".github/CONTRIBUTING.md",
+          ".github/CONTRIBUTING.rst",
+          "docs/contributing/guidelines.rst",
+          "docs/contributing/testing_guide.rst",
+          "docs/contributing/release_guide.rst",
+          "docs/changelog-fragments/README.rst",
+          "DEVELOPMENT.md"
+        ],
+        "sources": [
+          {
+            "finding": "Primary contributing guide welcoming bug fixes and CI/testing/packaging PRs, requiring Towncrier changelog fragments, `tox` usage, and `tox run -e pre-commit`.",
+            "url": "https://github.com/ansible/pylibssh/blob/devel/.github/CONTRIBUTING.rst"
+          },
+          {
+            "finding": "Detailed rules for Towncrier news fragments under `docs/changelog-fragments/<pr_number>.<category>.rst`.",
+            "url": "https://github.com/ansible/pylibssh/blob/devel/docs/changelog-fragments/README.rst"
+          },
+          {
+            "finding": "Includes `.github/CONTRIBUTING.rst` and `docs/changelog-fragments/README.rst` and documents Sphinx doc builds (`tox -e build-docs`).",
+            "url": "https://github.com/ansible/pylibssh/blob/devel/docs/contributing/guidelines.rst"
+          }
+        ],
+        "status": "found"
+      },
+      "pull_request_template": {
+        "searched": [
+          "PULL_REQUEST_TEMPLATE.md",
+          "pull_request_template.md",
+          ".github/PULL_REQUEST_TEMPLATE.md",
+          ".github/pull_request_template.md",
+          ".github/PULL_REQUEST_TEMPLATE/",
+          "docs/PULL_REQUEST_TEMPLATE.md",
+          "docs/pull_request_template.md"
+        ],
+        "sources": [
+          {
+            "finding": "Single PR template at `.github/PULL_REQUEST_TEMPLATE.md` with three mandatory headings (`##### SUMMARY`, `##### ISSUE TYPE`, `##### ADDITIONAL INFORMATION`); `@webknjaz` explicitly enforces filling out this template (`#809`).",
+            "url": "https://github.com/ansible/pylibssh/blob/devel/.github/PULL_REQUEST_TEMPLATE.md"
+          }
+        ],
+        "status": "found",
+        "templates": [
+          {
+            "checklist_items": [
+              "Pick one issue type (or Maintenance/Packaging/Infrastructure Pull Request as used in recent PRs) and delete the rest"
+            ],
+            "content": "##### SUMMARY\n<!--- Describe the change below, including rationale and design decisions -->\n\n<!--- HINT: Include \"Fixes #nnn\" if you are fixing an existing issue -->\n\n##### ISSUE TYPE\n<!--- Pick one below and delete the rest -->\n- Bugfix Pull Request\n- Docs Pull Request\n- Feature Pull Request\n\n##### ADDITIONAL INFORMATION\n<!--- Include additional information to help people understand the change here -->\n<!--- A step-by-step reproduction of the problem is helpful if there is no related issue -->\n\n<!--- Paste verbatim command output below, e.g. before and after your change -->\n```paste below\n\n```",
+            "path": ".github/PULL_REQUEST_TEMPLATE.md",
+            "required_sections": [
+              "##### SUMMARY",
+              "##### ISSUE TYPE",
+              "##### ADDITIONAL INFORMATION"
+            ],
+            "url": "https://github.com/ansible/pylibssh/blob/devel/.github/PULL_REQUEST_TEMPLATE.md"
+          }
+        ]
+      },
+      "reviewers": {
+        "expectations": [
+          "No `CODEOWNERS` file exists in `ansible/pylibssh` or `ansible/.github`; `@webknjaz` reviews and merges virtually all CI, container-image, and packaging PRs.",
+          "Submit atomic PRs with atomic commits (Stage 1 container-image PR must merge first so GHCR publishes `ghcr.io/ansible/pylibssh-manylinux_2_39_riscv64:libssh-v0.12.2` before Stage 2 references it in `.cibuildwheel.toml` and `ci-cd.yml`).",
+          "Follow `.github/PULL_REQUEST_TEMPLATE.md`, include a past-tense Towncrier fragment with RST roles, and ensure `pre-commit` (`yamllint --strict`, `check-github-workflows`, `github-workflows-require-timeout`, `codespell`) and `build-docs` pass."
+        ],
+        "paths": [
+          {
+            "codeowners": [],
+            "path": ".github/workflows/build-manylinux-container-images.yml",
+            "reviewers": [
+              {
+                "expectations": "Expects per-architecture `timeout-minutes` tuned via `case(...)` so fast native arches stay at 8 minutes while QEMU-emulated arches get sufficient time, strict `yamllint` compliance, inline comments explaining base-image glibc minimums (as with `armv7l` `_2_31`), and a green PR build of the new image.",
+                "login": "webknjaz",
+                "review_urls": [
+                  "https://github.com/ansible/pylibssh/pull/881#pullrequestreview-5000316972"
+                ],
+                "role": "Primary maintainer and CI/packaging reviewer"
+              }
+            ]
+          },
+          {
+            "codeowners": [],
+            "path": "build-scripts/manylinux-container-image/*",
+            "reviewers": [
+              {
+                "expectations": "Expects minimal, architecture-clean changes that preserve `libssh` v0.12.2 / OpenSSL / `zlib` / `libffi` build parity across all manylinux architectures and pass `bashate`/`shellcheck` (for non-excluded scripts) and `build-manylinux-container-images.yml`.",
+                "login": "webknjaz",
+                "review_urls": [
+                  "https://github.com/ansible/pylibssh/pull/920"
+                ],
+                "role": "Primary maintainer and container-image reviewer"
+              }
+            ]
+          },
+          {
+            "codeowners": [],
+            "path": ".cibuildwheel.toml",
+            "reviewers": [
+              {
+                "expectations": "Expects `manylinux-<arch>-image` entries to reference published `ghcr.io/ansible/pylibssh-manylinux_<year>_<arch>:libssh-v0.12.2` tags, preserve `-O3` via `CPPFLAGS`, and keep inline comments explaining any remaining `skip` entries.",
+                "login": "webknjaz",
+                "review_urls": [
+                  "https://github.com/ansible/pylibssh/pull/890#pullrequestreview-5222011579",
+                  "https://github.com/ansible/pylibssh/pull/847#pullrequestreview-4811128532"
+                ],
+                "role": "Primary maintainer and packaging reviewer"
+              }
+            ]
+          },
+          {
+            "codeowners": [],
+            "path": ".github/workflows/ci-cd.yml",
+            "reviewers": [
+              {
+                "expectations": "Expects atomic changes, `yamllint --strict` and `github-workflows-require-timeout` compliance, realistic timeouts for QEMU-emulated wheel builds (noting in `#910` that splitting `build-bin-manylinux-odd-arches` per architecture is the longer-term fix), and green `dist-meta` and `check` jobs.",
+                "login": "webknjaz",
+                "review_urls": [
+                  "https://github.com/ansible/pylibssh/pull/809#pullrequestreview-3916291494",
+                  "https://github.com/ansible/pylibssh/pull/910"
+                ],
+                "role": "Primary maintainer and CI/CD reviewer"
+              }
+            ]
+          },
+          {
+            "codeowners": [],
+            "path": "docs/changelog-fragments/*",
+            "reviewers": [
+              {
+                "expectations": "Expects past-tense, end-user-facing Towncrier fragments in the proper category (`contrib` or `packaging`), using Sphinx RST roles (`:pr:`, `:user:`, `:file:`), and passing `tox run -e build-docs` (`-n -W`) and `make-changelog`.",
+                "login": "webknjaz",
+                "review_urls": [
+                  "https://github.com/ansible/pylibssh/pull/809#pullrequestreview-3916291494",
+                  "https://github.com/ansible/pylibssh/pull/847#pullrequestreview-4811128532"
+                ],
+                "role": "Primary maintainer and documentation reviewer"
+              }
+            ]
+          }
+        ],
+        "searched": [
+          "CODEOWNERS",
+          ".github/CODEOWNERS",
+          "docs/CODEOWNERS",
+          "ansible/.github repository root",
+          "Recent merged PRs touching .github/workflows/*, build-scripts/manylinux-container-image/*, .cibuildwheel.toml, and docs/changelog-fragments/*"
+        ],
+        "sources": [
+          {
+            "finding": "`@webknjaz` reviewed and approved changes to `.github/workflows/build-manylinux-container-images.yml`.",
+            "url": "https://github.com/ansible/pylibssh/pull/881#pullrequestreview-5000316972"
+          },
+          {
+            "finding": "`@webknjaz` reviewed changes to `.github/workflows/ci-cd.yml` and packaging config, enforcing atomic PRs/commits, PR template adherence, inline comments, and RST changelog fragments.",
+            "url": "https://github.com/ansible/pylibssh/pull/809#pullrequestreview-3916291494"
+          },
+          {
+            "finding": "`@webknjaz` reviewed and approved updates to manylinux image references and `docs/changelog-fragments/`.",
+            "url": "https://github.com/ansible/pylibssh/pull/847#pullrequestreview-4811128532"
+          }
+        ],
+        "status": "found"
+      },
+      "series_requirements": [
+        {
+          "description": "Add a past-tense Towncrier changelog fragment under `docs/changelog-fragments/` using Sphinx RST cross-reference roles.",
+          "id": "changelog-fragment",
+          "paths": [
+            "docs/changelog-fragments/*"
+          ],
+          "source_url": "https://github.com/ansible/pylibssh/blob/devel/docs/changelog-fragments/README.rst"
+        }
+      ]
+    },
+    "contribution_id": "ansible--pylibssh/70",
+    "dependency_graph": {
+      "assessment": "`ansible-pylibssh` is a Level-0 package with zero Python runtime dependencies and one recorded PyPI reverse dependency (`ansible-dev-tools` 26.11.1).\n\nComparison with the checkout confirms full agreement on runtime dependencies: `pyproject.toml` declares no `[project].dependencies`. The graph captures runtime PyPI dependencies and wheel architectures (`aarch64`, `armv7l`, `ppc64le`, `s390x`, `x86_64` for both `1.4.0` and `1.5.0a3`, with `riscv64` absent) and does not record PEP 517 build-time or native C dependencies. From the checkout (`pyproject.toml`, `packaging/pep517_backend/_backend.py`, `requirements-build.txt`, `.cibuildwheel.toml`, and `build-scripts/manylinux-container-image/Dockerfile`), the build/test dependencies are:\n\n- Python build-time: `setuptools >= 77.0.1`, `setuptools-scm >= 7.0.0`, `tomli` (Python < 3.11), and `Cython` (`>= 3.0.11` for 3.13+, `>= 3.0.0` for 3.12, pinned to `3.2.4` in `requirements-build.txt`) -- all available on public PyPI as `py3-none-any` wheels.\n- Container tooling: `auditwheel` (`py3-none-any`) and `cmake` (`cmake-4.5.1-py3-none-manylinux_2_31_riscv64.whl` on public PyPI).\n- Native C libraries built from source in the custom manylinux image: `libffi` 3.4.8, OpenSSL, `zlib` 1.2.13, and `libssh` 0.12.2 (bundled into wheels by `auditwheel`).\n- Wheel test-time: `pytest`, `pytest-cov` (`coverage` has `manylinux_2_31_riscv64.manylinux_2_39_riscv64` wheels on public PyPI), `pytest-xdist`, and `tomli`.",
+      "canonical_project": "https://packagegraph.github.io/d/pkg/pypi/index/any/ansible-pylibssh",
+      "query": {
+        "query": "PREFIX core: <https://purl.org/packagegraph/ontology/core#>\nPREFIX pypi: <https://purl.org/packagegraph/ontology/pypi#>\nSELECT DISTINCT ?relation ?target WHERE {\n  {\n    <https://packagegraph.github.io/d/pkg/pypi/index/any/ansible-pylibssh> core:identityName ?target .\n    BIND(\"identityName\" AS ?relation)\n  } UNION {\n    ?pkgVer core:isVersionOf <https://packagegraph.github.io/d/pkg/pypi/index/any/ansible-pylibssh> .\n    ?pkgVer core:directlyDependsOn ?target .\n    BIND(\"directDependency\" AS ?relation)\n  } UNION {\n    ?target core:directlyDependsOn <https://packagegraph.github.io/d/pkg/pypi/index/any/ansible-pylibssh> .\n    BIND(\"reverseDependency\" AS ?relation)\n  } UNION {\n    ?file core:isVersionOf <https://packagegraph.github.io/d/pkg/pypi/index/any/ansible-pylibssh> ;\n          core:hasVersion <https://packagegraph.github.io/d/ver/pypi/index/ansible-pylibssh/1.4.0> ;\n          core:targetArchitecture ?target .\n    BIND(\"wheelArch_1.4.0\" AS ?relation)\n  } UNION {\n    ?file core:isVersionOf <https://packagegraph.github.io/d/pkg/pypi/index/any/ansible-pylibssh> ;\n          core:hasVersion <https://packagegraph.github.io/d/ver/pypi/index/ansible-pylibssh/1.5.0a3> ;\n          core:targetArchitecture ?target .\n    BIND(\"wheelArch_1.5.0a3\" AS ?relation)\n  }\n} ORDER BY ?relation ?target"
+      },
+      "result": {
+        "head": {
+          "vars": [
+            "relation",
+            "target"
+          ]
+        },
+        "results": {
+          "bindings": [
+            {
+              "relation": {
+                "type": "literal",
+                "value": "identityName"
+              },
+              "target": {
+                "type": "literal",
+                "value": "ansible-pylibssh"
+              }
+            },
+            {
+              "relation": {
+                "type": "literal",
+                "value": "reverseDependency"
+              },
+              "target": {
+                "type": "uri",
+                "value": "https://packagegraph.github.io/d/pkg/pypi/index/any/ansible-dev-tools/26.11.1"
+              }
+            },
+            {
+              "relation": {
+                "type": "literal",
+                "value": "wheelArch_1.4.0"
+              },
+              "target": {
+                "type": "uri",
+                "value": "https://packagegraph.github.io/d/arch/aarch64"
+              }
+            },
+            {
+              "relation": {
+                "type": "literal",
+                "value": "wheelArch_1.4.0"
+              },
+              "target": {
+                "type": "uri",
+                "value": "https://packagegraph.github.io/d/arch/armv7l"
+              }
+            },
+            {
+              "relation": {
+                "type": "literal",
+                "value": "wheelArch_1.4.0"
+              },
+              "target": {
+                "type": "uri",
+                "value": "https://packagegraph.github.io/d/arch/ppc64le"
+              }
+            },
+            {
+              "relation": {
+                "type": "literal",
+                "value": "wheelArch_1.4.0"
+              },
+              "target": {
+                "type": "uri",
+                "value": "https://packagegraph.github.io/d/arch/s390x"
+              }
+            },
+            {
+              "relation": {
+                "type": "literal",
+                "value": "wheelArch_1.4.0"
+              },
+              "target": {
+                "type": "uri",
+                "value": "https://packagegraph.github.io/d/arch/x86_64"
+              }
+            },
+            {
+              "relation": {
+                "type": "literal",
+                "value": "wheelArch_1.5.0a3"
+              },
+              "target": {
+                "type": "uri",
+                "value": "https://packagegraph.github.io/d/arch/aarch64"
+              }
+            },
+            {
+              "relation": {
+                "type": "literal",
+                "value": "wheelArch_1.5.0a3"
+              },
+              "target": {
+                "type": "uri",
+                "value": "https://packagegraph.github.io/d/arch/armv7l"
+              }
+            },
+            {
+              "relation": {
+                "type": "literal",
+                "value": "wheelArch_1.5.0a3"
+              },
+              "target": {
+                "type": "uri",
+                "value": "https://packagegraph.github.io/d/arch/ppc64le"
+              }
+            },
+            {
+              "relation": {
+                "type": "literal",
+                "value": "wheelArch_1.5.0a3"
+              },
+              "target": {
+                "type": "uri",
+                "value": "https://packagegraph.github.io/d/arch/s390x"
+              }
+            },
+            {
+              "relation": {
+                "type": "literal",
+                "value": "wheelArch_1.5.0a3"
+              },
+              "target": {
+                "type": "uri",
+                "value": "https://packagegraph.github.io/d/arch/x86_64"
+              }
+            }
+          ]
+        }
+      },
+      "success": true,
+      "tool": "project_graph_query"
+    },
+    "ecosystem_report": {
+      "status": "absent"
+    },
+    "expected_revision": 0,
+    "highlights": [
+      "`ansible-pylibssh` provides Cython bindings to `libssh` for Ansible and publishes sdist and wheels on PyPI.",
+      "PyPI releases `1.4.0` and `1.5.0a3` ship Linux wheels for five architectures, but no `riscv64` wheels exist upstream.",
+      "Upstream skipped `riscv64` in commit `42385d5` with a `FIXME` noting that a custom pre-built `libssh` build container is required.",
+      "Decision: `develop` (`configuration_integration`) to add `manylinux_2_39_riscv64` container builds and unblock `riscv64` wheels.",
+      "All Python build, container-tool, and test dependencies are already on public PyPI as pure-Python or `riscv64` wheels."
+    ],
+    "history": [
+      {
+        "decision": "Bumping `cibuildwheel` to v3+ in `#809` exposed that `cibuildwheel >= 3.1.2` enables `riscv64` by default, which failed because upstream had no pre-built `libssh` manylinux container for `riscv64`. `@webknjaz` rejected `#809` for bundling multiple unrelated changes without atomic commits, and absorbed the `riscv64` skip into commit `42385d5` (`📦 Disable building RISC-V 64-bit wheels`) with `# FIXME: RISC-V requires us to provide a build container`.",
+        "outcome": "closed_unmerged",
+        "review_urls": [
+          "https://github.com/ansible/pylibssh/pull/809#pullrequestreview-3916291494",
+          "https://github.com/ansible/pylibssh/commit/42385d5927f4eab9da15e7eb1546dfdeaf7bff5a"
+        ],
+        "reviewers": [
+          "`@webknjaz`"
+        ],
+        "url": "https://github.com/ansible/pylibssh/pull/809"
+      }
+    ],
+    "maintainers": [
+      {
+        "name": "Sviatoslav Sydorenko (`@webknjaz`)",
+        "role": "Primary maintainer, release manager, and CI/packaging reviewer for `ansible/pylibssh` (author of `build-manylinux-container-images.yml`, `ci-cd.yml`, `.cibuildwheel.toml`, and commit `42385d5`).",
+        "sources": [
+          "https://github.com/ansible/pylibssh/pull/809#pullrequestreview-3916291494",
+          "https://github.com/ansible/pylibssh/pull/881#pullrequestreview-5000316972",
+          "https://github.com/ansible/pylibssh/pull/910"
+        ]
+      },
+      {
+        "name": "Jakub Jelen (`@Jakuje`)",
+        "role": "Active core contributor and `libssh` maintainer who maintains `libssh` version bumps, RPM smoke tests, and manylinux container build timeouts in `ansible/pylibssh`.",
+        "sources": [
+          "https://github.com/ansible/pylibssh/pull/847",
+          "https://github.com/ansible/pylibssh/pull/881",
+          "https://github.com/ansible/pylibssh/pull/950"
+        ]
+      },
+      {
+        "name": "Ganesh Nalawade (`@ganeshrn`)",
+        "role": "Active core contributor working on Cython/libssh session and channel functionality and CI dependency maintenance.",
+        "sources": [
+          "https://github.com/ansible/pylibssh/pull/955",
+          "https://github.com/ansible/pylibssh/pull/956"
+        ]
+      }
+    ],
+    "project": {
+      "build_and_test": "Local builds and tests are driven exclusively through `tox` (as documented in `.github/CONTRIBUTING.rst` and `docs/installation_guide.rst`): `tox run -e build-dists` builds sdist/wheel via the in-tree PEP 517 backend `packaging/pep517_backend/hooks.py` (which invokes `cythonize` with `LDFLAGS=-lssh` and wraps `setuptools.build_meta`), `tox run -e py` runs `pytest`, `tox run -e pre-commit` runs linters (`ruff`, `flake8`, `yamllint --strict`, `check-github-workflows`, `codespell`, `bashate`, `shellcheck`), `tox run -e build-docs` builds Sphinx docs with `-n -W`, and `tox run -e cibuildwheel` builds manylinux wheels.\n\nIn GitHub Actions, `.github/workflows/build-manylinux-container-images.yml` builds custom `manylinux` containers with pre-built `libffi` 3.4.8, OpenSSL, `zlib` 1.2.13, and `libssh` 0.12.2 (via `cmake`) using `redhat-actions/buildah-build@v3` and pushes them to `ghcr.io/ansible/pylibssh-manylinux_<year>_<arch>:libssh-v0.12.2` on `devel` pushes and weekly Monday schedules. `.github/workflows/ci-cd.yml` builds the sdist (`build-src`), builds Linux wheels via `.github/workflows/reusable-cibuildwheel.yml` (`pypa/cibuildwheel@v4.4.0`) in `build-bin-manylinux-tested-arches` (`ubuntu-latest` for `x86_64`, `ubuntu-24.04-arm` for `aarch64`) and `build-bin-manylinux-odd-arches` (`ubuntu-latest` with QEMU for `armv7l`, `ppc64le`, `s390x`), runs `python -Im pytest -m smoke --no-cov {project}/tests` inside every wheel build container, runs full Linux tests in `test-linux` on native `ubuntu-24.04`, `ubuntu-24.04-arm`, and `ubuntu-22.04` runners, validates metadata in `dist-meta`, and publishes via `publish-pypi`, `publish-testpypi`, `publish-github-release`, and `dumb-pypi`.",
+      "build_systems": [
+        "setuptools",
+        "pep517-in-tree-backend",
+        "cython",
+        "cibuildwheel",
+        "tox",
+        "cmake",
+        "buildah"
+      ],
+      "languages": [
+        "Python",
+        "Cython",
+        "C",
+        "Shell"
+      ],
+      "release_channels": [
+        {
+          "evidence": "Verified via `https://pypi.org/pypi/ansible-pylibssh/1.4.0/json` (37 files: 1 sdist + 36 wheels for cp39-cp314 on `manylinux_2_28_{x86_64,aarch64,ppc64le,s390x}`, `manylinux_2_31_armv7l`, and `macosx_15_0_x86_64`) and `https://pypi.org/pypi/ansible-pylibssh/1.5.0a3/json` (43 files: 1 sdist + 42 wheels for cp39-cp315 on the same five Linux architectures plus `macosx_10_*_universal2`); 0 `riscv64` wheels in both.",
+          "kind": "pypi",
+          "name": "ansible-pylibssh",
+          "riscv64": "absent",
+          "url": "https://pypi.org/project/ansible-pylibssh/"
+        },
+        {
+          "evidence": "Published by `publish-github-release` in `.github/workflows/ci-cd.yml` with the exact same sdist and wheel artifacts uploaded to PyPI plus Sigstore `.sigstore.json` bundles; latest releases `v1.4.0` and `v1.5.0a3` contain no `riscv64` wheels.",
+          "kind": "github_release",
+          "name": "ansible/pylibssh GitHub Releases",
+          "riscv64": "absent",
+          "url": "https://github.com/ansible/pylibssh/releases"
+        },
+        {
+          "evidence": "Published by `dumb-pypi` in `.github/workflows/ci-cd.yml` from `test.pypi.org` and the workflow's `python-package-distributions*` artifacts; because `riscv64` is skipped in `.cibuildwheel.toml` and `ci-cd.yml`, no `riscv64` nightlies are produced.",
+          "kind": "other",
+          "name": "Dumb PyPI nightly index (GitHub Pages)",
+          "riscv64": "absent",
+          "url": "https://ansible.github.io/pylibssh/"
+        },
+        {
+          "evidence": "`.packit.yml` proposes downstream Fedora/EPEL RPM updates from upstream releases and runs Copr PR builds; upstream does not control Fedora RISC-V Koji/Copr builders.",
+          "kind": "distribution_package",
+          "name": "Fedora / EPEL RPM (Packit)",
+          "riscv64": "not_applicable",
+          "url": "https://src.fedoraproject.org/rpms/python3-ansible-pylibssh"
+        },
+        {
+          "evidence": "Downstream recipe `riseproject-dev/python-wheels` publishes `ansible_pylibssh-1.4.0-cp31{0,1,2,3,4}-cp31{0,1,2,3,4}-manylinux_2_38_riscv64.manylinux_2_39_riscv64.whl` built against Rocky 10 `libssh-devel`; this is downstream only and not an official upstream release.",
+          "kind": "other",
+          "name": "RISE Python Wheels Index (downstream)",
+          "riscv64": "published",
+          "url": "https://pypi.riseproject.dev/simple/ansible-pylibssh/"
+        }
+      ],
+      "riscv64_toolchain": "CPython 3.9 through 3.15 are fully supported on `linux/riscv64` in `quay.io/pypa/manylinux_2_39_riscv64` (Rocky Linux 10 / glibc 2.39), which is pinned in `pypa/cibuildwheel@v4.4.0` (`cibuildwheel/resources/pinned_docker_images.cfg`). GCC, `libffi` 3.4.8, OpenSSL 3.5.x (`linux64-riscv64`), `zlib` 1.2.13, and `libssh` 0.12.2 all support `linux/riscv64`. All Python build, container-tooling, and test dependencies resolve from public PyPI without `pypi.riseproject.dev`: `Cython==3.2.4` (`py3-none-any`), `setuptools==82.0.0` (`py3-none-any`), `setuptools-scm==8.3.1` (`py3-none-any`), `tomli==2.2.1` (`py3-none-any`), `auditwheel==6.8.2` (`py3-none-any`), `cmake==4.5.1` (`cmake-4.5.1-py3-none-manylinux_2_31_riscv64.whl`), `pytest==9.2.0` (`py3-none-any`), `pytest-cov==7.1.0` (`py3-none-any`), `pytest-xdist==3.9.0` (`py3-none-any`), and `coverage==7.18.0` (`manylinux_2_31_riscv64.manylinux_2_39_riscv64` wheels for cp311-cp314 plus `py3-none-any`)."
+    },
+    "proposal": {
+      "admission_class": "configuration_integration",
+      "allowed_paths": [
+        ".github/workflows/build-manylinux-container-images.yml",
+        "build-scripts/manylinux-container-image/*",
+        ".cibuildwheel.toml",
+        ".github/workflows/ci-cd.yml",
+        "docs/changelog-fragments/*"
+      ],
+      "decision": "develop",
+      "next_steps": [
+        "Implement Stage 1 on the fork branch (`build-manylinux-container-images.yml`, any required `build-scripts/manylinux-container-image/*` fix, and a `docs/changelog-fragments/` entry) and verify `tox run -e pre-commit` and `tox run -e build-docs`.",
+        "Run the `♲ manylinux containers` workflow on the PR to confirm `manylinux_2_39_riscv64` builds `libffi`, OpenSSL, `zlib`, and `libssh` v0.12.2 cleanly under QEMU and tune the `riscv64` timeout from measured duration.",
+        "Submit Stage 1 upstream following `.github/PULL_REQUEST_TEMPLATE.md` and atomic commit rules; once merged to `devel` and `ghcr.io/ansible/pylibssh-manylinux_2_39_riscv64:libssh-v0.12.2` is pushed to GHCR, follow up with Stage 2 enabling `riscv64` wheel builds in `.cibuildwheel.toml` and `.github/workflows/ci-cd.yml`."
+      ],
+      "path_coverage": [
+        {
+          "area": "build",
+          "assessment": "Linux wheel builds depend on the custom `libssh` container built by `.github/workflows/build-manylinux-container-images.yml` and `build-scripts/manylinux-container-image/*` (Stage 1), then referenced by `.cibuildwheel.toml` and invoked by `build-bin-manylinux-odd-arches` in `.github/workflows/ci-cd.yml` (Stage 2). `.github/workflows/reusable-cibuildwheel.yml` already sets up QEMU (`docker/setup-qemu-action@v4`) and runs `pypa/cibuildwheel@v4.4.0` without architecture-specific code, so it needs no changes.",
+          "paths": [
+            ".github/workflows/build-manylinux-container-images.yml",
+            "build-scripts/manylinux-container-image/*",
+            ".cibuildwheel.toml",
+            ".github/workflows/ci-cd.yml"
+          ]
+        },
+        {
+          "area": "test",
+          "assessment": "Wheel smoke tests (`python -Im pytest -m smoke --no-cov {project}/tests`) run automatically inside each `cibuildwheel` container configured in `.cibuildwheel.toml` and triggered from `.github/workflows/ci-cd.yml`. `test-linux` runs on native GitHub-hosted `ubuntu-24.04`, `ubuntu-24.04-arm`, and `ubuntu-22.04` runners and has no native `riscv64` runner; emulated architectures (`armv7l`, `ppc64le`, `s390x`) are tested solely via `cibuildwheel`'s built-in test command.",
+          "paths": [
+            ".cibuildwheel.toml",
+            ".github/workflows/ci-cd.yml"
+          ]
+        },
+        {
+          "area": "release",
+          "assessment": "`dist-meta`, `publish-pypi`, `publish-testpypi`, `publish-github-release`, and `dumb-pypi` in `.github/workflows/ci-cd.yml` automatically consume every artifact matching `python-package-distributions*` via `merge-multiple: true` and `wheel=ansible_pylibssh-<ver>-cp3*-cp3*-*.whl`. Only `build-bin-manylinux-odd-arches` in `.github/workflows/ci-cd.yml` needs to produce `riscv64` wheels (Stage 2).",
+          "paths": [
+            ".github/workflows/ci-cd.yml"
+          ]
+        },
+        {
+          "area": "packaging",
+          "assessment": "`pyproject.toml` and `packaging/pep517_backend/_backend.py` are architecture-independent and already work on `riscv64`. All `cibuildwheel` Linux image mappings and `skip` rules live in `.cibuildwheel.toml` (extracted from `pyproject.toml` in commit `b2e89d8`).",
+          "paths": [
+            ".cibuildwheel.toml"
+          ]
+        },
+        {
+          "area": "documentation",
+          "assessment": "`.github/CONTRIBUTING.rst` and `docs/changelog-fragments/README.rst` require a Towncrier changelog fragment for every PR. Neither `README.rst` nor `docs/installation_guide.rst` enumerates Linux CPU architectures, so no other documentation files require edits.",
+          "paths": [
+            "docs/changelog-fragments/*"
+          ]
+        },
+        {
+          "area": "native_sources",
+          "assessment": "Inspected all `.pyx` and `.pxd` files under `src/pylibsshext/`; there is zero architecture-specific C/Cython code, assembly, or intrinsics. Downstream `riseproject-dev/python-wheels` already compiles and smoke-tests `ansible-pylibssh` 1.4.0 on `linux/riscv64` with zero source patches.",
+          "paths": []
+        }
+      ],
+      "rationale": "`ansible-pylibssh` currently publishes no `riscv64` wheels on PyPI (`1.4.0` or `1.5.0a3`), GitHub Releases, or Dumb PyPI nightlies. Unlike projects with missing native support or upstream objections, `ansible/pylibssh` has zero architecture-specific code in `src/pylibsshext/`, already compiles and passes `pytest -m smoke` on `linux/riscv64` downstream in `riseproject-dev/python-wheels`, and explicitly documented why `riscv64` is skipped today in commit `42385d5`: `# FIXME: RISC-V requires us to provide a build container`.\n\n### Architecture precedent and runner topology\n\nUpstream builds Linux wheels using custom container images (`ghcr.io/ansible/pylibssh-manylinux_<year>_<arch>:libssh-v0.12.2`) built by `.github/workflows/build-manylinux-container-images.yml` from `build-scripts/manylinux-container-image/Dockerfile` on top of `quay.io/pypa/manylinux*`. The runner topology is hybrid:\n\n- `x86_64` and `aarch64` use native GitHub-hosted runners (`ubuntu-latest` and `ubuntu-24.04-arm`) for both container builds and wheel builds (`build-bin-manylinux-tested-arches`).\n- `ppc64le` and `s390x` share `ubuntu-latest` under QEMU (`tonistiigi/binfmt` for Buildah image builds with 60m/50m timeouts; `docker/setup-qemu-action@v4` in `build-bin-manylinux-odd-arches` for wheel builds).\n- `armv7l` was added in `#740` and `#810` via an `include:` entry (`YEAR: _2_31`) because older glibc base images do not exist for it.\n\nFor `riscv64`, `pypa/manylinux` provides `quay.io/pypa/manylinux_2_39_riscv64` (Rocky Linux 10 / glibc 2.39, pinned in `pypa/cibuildwheel@v4.4.0`), and no pre-2.39 base image exists. Following the `ppc64le`/`s390x` QEMU precedent and the `armv7l` `include:` precedent, `riscv64` should be added to `build-manylinux-container-images.yml` on `ubuntu-latest` with QEMU emulation (`ARCH: riscv64`, `YEAR: _2_39`, timeout >= 60 minutes) rather than a custom `ubuntu-24.04-riscv` runner (which `ansible/pylibssh` does not configure).\n\n### Two-stage sequencing and release graph\n\nBecause `build-manylinux-container-images.yml` only pushes images to `ghcr.io/ansible/` on `push` to `devel` (or weekly Monday `schedule`), a single PR cannot simultaneously add the container build and pull `ghcr.io/ansible/pylibssh-manylinux_2_39_riscv64:libssh-v0.12.2` in `ci-cd.yml`:\n\n- **Stage 1 (immediate bounded PR)**: Add the `manylinux_2_39_riscv64` `include:` entry and per-architecture timeout in `.github/workflows/build-manylinux-container-images.yml`, fix any Rocky 10 / `manylinux_2_39_riscv64` compatibility issue uncovered during the PR's Buildah container build in `build-scripts/manylinux-container-image/*` (for example verifying `yum`/`dnf` and `libffi`/`openssl`/`zlib`/`libssh`/`cmake` inside `quay.io/pypa/manylinux_2_39_riscv64`), and add a Towncrier fragment in `docs/changelog-fragments/`. The PR triggers `♲ manylinux containers` directly with no fork guard, proving the container builds end-to-end.\n- **Stage 2 (follow-up PR once Stage 1 merges to `devel` and publishes the GHCR tag)**: Add `manylinux-riscv64-image = \"ghcr.io/ansible/pylibssh-manylinux_2_39_riscv64:libssh-v0.12.2\"` to `.cibuildwheel.toml`, remove `\"*-*_riscv64\"` from `skip` in `.cibuildwheel.toml` and `.github/workflows/ci-cd.yml`, and enable `riscv64` in `build-bin-manylinux-odd-arches`. Note that `#910` showed 21 serial QEMU wheels already approach the 180-minute job timeout, so Stage 2 should split `build-bin-manylinux-odd-arches` into a per-architecture matrix (`armv7l`, `ppc64le`, `s390x`, `riscv64`), which `@webknjaz` already endorsed in `#910` as the longer-term fix. Downstream jobs (`dist-meta`, `publish-pypi`, `publish-testpypi`, `publish-github-release`, `dumb-pypi`) automatically merge all `python-package-distributions*` artifacts and need no changes.\n\n### Risks and dependencies\n\n- All Python build, container-tool (`auditwheel`, `cmake`), and test (`pytest`, `pytest-cov`, `pytest-xdist`, `coverage`, `tomli`) dependencies are available on public PyPI as pure-Python or `riscv64` wheels; no `PIP_EXTRA_INDEX_URL=https://pypi.riseproject.dev/simple` configuration is needed.\n- Compiling OpenSSL and `libssh` under QEMU `riscv64` inside `build-manylinux-container-images.yml` may exceed 60 minutes; the PR run will measure exact wall time so the `case(...)` timeout can be tuned accurately.\n- `Dockerfile` currently checks `stat /etc/redhat-release` and runs `yum -y install binutils perl perl-IPC-Cmd`; Rocky Linux 10 (`manylinux_2_39_riscv64`) is RedHat-family and provides `dnf`/`yum`, but the PR build will verify whether any package name or `install_openssl.sh` / `install_libssh.sh` flag needs adjustment.\n- The downstream `setup.cfg` license-file patch from `riseproject-dev/python-wheels` affects all architectures equally and is intentionally excluded from this riscv64 scope per upstream's atomic-PR rule (`#809`).",
+      "required_changes": [
+        "Add a `manylinux_2_39_riscv64` `include:` entry (`ARCH: riscv64`, `YEAR: _2_39`) and a `riscv64` timeout entry in `.github/workflows/build-manylinux-container-images.yml`.",
+        "Apply any minimal Rocky 10 / `riscv64` compatibility fix in `build-scripts/manylinux-container-image/*` only if the PR container build reveals one.",
+        "Add a past-tense Towncrier changelog fragment under `docs/changelog-fragments/` using Sphinx RST roles.",
+        "In Stage 2 (after Stage 1 merges to `devel` and publishes `ghcr.io/ansible/pylibssh-manylinux_2_39_riscv64:libssh-v0.12.2`), add `manylinux-riscv64-image` in `.cibuildwheel.toml`, remove `*-*_riscv64` from `skip`, and add `riscv64` to `build-bin-manylinux-odd-arches` in `.github/workflows/ci-cd.yml` (splitting emulated arches into a per-architecture matrix)."
+      ],
+      "why": [
+        "Upstream skipped `riscv64` in commit `42385d5` only because a custom pre-built `libssh` manylinux container was missing, not due to a policy objection.",
+        "`pypa/cibuildwheel@v4.4.0` already pins `quay.io/pypa/manylinux_2_39_riscv64` and every Python build, container-tool, and test dependency is on public PyPI.",
+        "A bounded Stage 1 PR adding `manylinux_2_39_riscv64` to `.github/workflows/build-manylinux-container-images.yml` follows upstream's exact `armv7l` precedent (`#740`) and is CI-testable on PRs."
+      ]
+    },
+    "research": {
+      "blogs": {
+        "coverage": {
+          "complete": true,
+          "scope": "Searched the official Ansible blog (`https://www.ansible.com/blog`, linked from ReadTheDocs) and the broader web for blog posts or release announcements mentioning `ansible-pylibssh` and `riscv64`."
+        },
+        "findings": "No official Ansible blog posts or external announcements discuss `riscv64` support or platform exclusions for `ansible-pylibssh`. Release announcements are published directly via GitHub Releases and GitHub Discussions (`Announcements` category) by `publish-github-release` in `.github/workflows/ci-cd.yml`.",
+        "queries": [
+          "pi-web-access web_search 'site:www.ansible.com/blog pylibssh'",
+          "pi-web-access web_search '\"ansible-pylibssh\" blog OR announcement OR release'",
+          "pi-web-access web_search '\"ansible-pylibssh\" OR \"ansible/pylibssh\" riscv64 OR \"risc-v\"'"
+        ],
+        "sources": [
+          {
+            "finding": "Official Ansible blog linked from the ReadTheDocs navigation bar; search for `pylibssh` returned no `ansible-pylibssh` architecture or `riscv64` announcements.",
+            "url": "https://www.ansible.com/blog"
+          }
+        ],
+        "status": "searched"
+      },
+      "ci_history": {
+        "coverage": {
+          "complete": true,
+          "scope": "Inspected all 6 repository workflow files, `.cibuildwheel.toml`, all 14 scripts/files in `build-scripts/manylinux-container-image/`, `.pre-commit-config.yaml`, git history of `build-manylinux-container-images.yml` and `.cibuildwheel.toml`, and recent GitHub Actions runs on `ansible/pylibssh`."
+        },
+        "findings": "Upstream CI is healthy and has no fork guards preventing PR validation of either `build-manylinux-container-images.yml` or `ci-cd.yml`. However, there is a strict two-stage dependency between the workflows: `build-manylinux-container-images.yml` only pushes images to `ghcr.io/ansible/` on `push` to `devel` (or weekly `schedule`), not on PRs. Therefore, enabling `riscv64` in `.cibuildwheel.toml` and `ci-cd.yml` in the same PR before `ghcr.io/ansible/pylibssh-manylinux_2_39_riscv64:libssh-v0.12.2` exists in GHCR would fail `ci-cd.yml` on image pull. Additionally, `build-bin-manylinux-odd-arches` already runs 21 emulated wheels serially near its 180-minute ceiling (`#910`), so adding `riscv64` there in Stage 2 will likely require splitting emulated architectures into a matrix job or separate job.",
+        "queries": [
+          "github-authenticated actions_list list_workflows ansible/pylibssh",
+          "github-authenticated actions_list list_workflow_runs build-manylinux-container-images.yml and ci-cd.yml",
+          "local git log -S riscv64 and git log on .cibuildwheel.toml, .github/workflows/build-manylinux-container-images.yml, build-scripts/manylinux-container-image/",
+          "local inspection of .github/workflows/*.yml, .cibuildwheel.toml, build-scripts/manylinux-container-image/*, .pre-commit-config.yaml"
+        ],
+        "sources": [
+          {
+            "finding": "Builds `x86_64`, `aarch64` (native `ubuntu-24.04-arm`), `ppc64le` (QEMU, 60m timeout), `s390x` (QEMU, 50m timeout) for `_2_24`/`_2_28`/`_2_34`, plus `armv7l` (`_2_31` only, `ubuntu-24.04-arm`) via `redhat-actions/buildah-build@v3` and `tonistiigi/binfmt`. Runs on PRs touching the workflow or `build-scripts/manylinux-container-image/**` (no fork guard on build); pushes to `ghcr.io` only on `push` or `schedule` on `devel`.",
+            "url": "https://github.com/ansible/pylibssh/blob/devel/.github/workflows/build-manylinux-container-images.yml"
+          },
+          {
+            "finding": "Extracted from `pyproject.toml` in commit `b2e89d8`. Maps `manylinux-{aarch64,armv7l,ppc64le,s390x,x86_64}-image` to `ghcr.io/ansible/pylibssh-manylinux_*:libssh-v0.12.2`, sets `STATIC_DEPS_DIR`/`CPPFLAGS`/`LDFLAGS`/`LD_LIBRARY_PATH` from `/root/.static-deps-path`, runs `python -Im pytest -m smoke --no-cov {project}/tests`, and skips `*-*_riscv64` with `# FIXME: RISC-V requires us to provide a build container`.",
+            "url": "https://github.com/ansible/pylibssh/blob/devel/.cibuildwheel.toml"
+          },
+          {
+            "finding": "Orchestrates `pre-setup`, `lint`, `build-changelog`, `build-src`, `build-bin-macos`, `build-bin-manylinux-tested-arches` (`ubuntu-24.04-arm` and `ubuntu-latest`), `build-bin-manylinux-odd-arches` (`ubuntu-latest` with `qemu: true`, `timeout-minutes: 180`, `CIBW_ARCHS_LINUX=armv7l ppc64le s390x`, skipping `*-*_riscv64`), `build-rpms`, `test-linux`, `test-macos`, `dist-meta`, `check`, and release/nightly publishing. No fork guards block PR checks.",
+            "url": "https://github.com/ansible/pylibssh/blob/devel/.github/workflows/ci-cd.yml"
+          },
+          {
+            "finding": "Reusable workflow calling `docker/setup-qemu-action@v4` (when `inputs.qemu` is true) and `pypa/cibuildwheel@v4.4.0`, uploading `./wheelhouse/*.whl` under `python-package-distributions-<os>-<qemu>-<hash>`.",
+            "url": "https://github.com/ansible/pylibssh/blob/devel/.github/workflows/reusable-cibuildwheel.yml"
+          },
+          {
+            "finding": "Based on `quay.io/pypa/${RELEASE}`. Installs `binutils perl perl-IPC-Cmd` via `yum` on RedHat-family images, then compiles `libffi` 3.4.8, OpenSSL, `zlib` 1.2.13, and `libssh` 0.12.2 (cloning from `https://gitlab.com/libssh/libssh-mirror.git`) using a Python 3.9 venv (`/opt/python/cp39-cp39/bin/python`) with `auditwheel` and `cmake --only-binary=cmake`.",
+            "url": "https://github.com/ansible/pylibssh/blob/devel/build-scripts/manylinux-container-image/Dockerfile"
+          },
+          {
+            "finding": "Latest scheduled run of `♲ manylinux containers` on `devel` (2026-12-14) succeeded, confirming the container build pipeline is healthy.",
+            "url": "https://github.com/ansible/pylibssh/actions/runs/49184486304"
+          },
+          {
+            "finding": "`pypa/cibuildwheel@v4.4.0` pins `quay.io/pypa/manylinux_2_39_riscv64` (Rocky Linux 10 / glibc 2.39) as the official manylinux image for `riscv64`, and `pypa/manylinux`'s `docker/Dockerfile` builds CPython 3.9 through 3.15 inside it.",
+            "url": "https://github.com/pypa/cibuildwheel/blob/v4.4.0/cibuildwheel/resources/pinned_docker_images.cfg"
+          }
+        ],
+        "status": "searched"
+      },
+      "documentation": {
+        "coverage": {
+          "complete": true,
+          "scope": "Read all repository documentation, contributing guides, changelog-fragment rules, release guide, installation guide, and pre-commit linter configuration in `./fork`."
+        },
+        "findings": "Upstream documentation explicitly invites CI and packaging contributions (`.github/CONTRIBUTING.rst`) and enforces strict hygiene: every PR must use `.github/PULL_REQUEST_TEMPLATE.md`, include a Towncrier changelog fragment in `docs/changelog-fragments/`, keep commits atomic with <=50-character imperative subjects wrapped at 72 columns, and pass `tox run -e pre-commit` (including `yamllint --strict` and `github-workflows-require-timeout`). `docs/installation_guide.rst` and `README.rst` do not enumerate Linux CPU architectures, so only a changelog fragment is needed under `docs/`.",
+        "highlights": [
+          "`.github/CONTRIBUTING.rst` explicitly welcomes CI, testing, and packaging PRs and requires `tox run -e pre-commit`.",
+          "Every PR must add a past-tense Towncrier fragment in `docs/changelog-fragments/` using Sphinx RST roles.",
+          "Pre-commit enforces `yamllint --strict`, `check-github-workflows`, `github-workflows-require-timeout`, `bashate`, and `shellcheck`."
+        ],
+        "queries": [
+          "local read of README.rst, .github/CONTRIBUTING.rst, .github/PULL_REQUEST_TEMPLATE.md, AUTHORS.rst",
+          "local read of docs/contributing/guidelines.rst, docs/contributing/release_guide.rst, docs/changelog-fragments/README.rst, docs/installation_guide.rst",
+          "local read of .agents-ctx/PR_HYGIENE.md, .agents-ctx/CONTRIB_WORKFLOW_INFRA_TOOLING.md, .pre-commit-config.yaml, .packit.yml"
+        ],
+        "sources": [
+          {
+            "finding": "Explicitly welcomes PRs improving CI, testing, and packaging. Requires Towncrier changelog fragments, `tox` for builds/tests, and passing `tox run -e pre-commit` before opening a PR.",
+            "url": "https://github.com/ansible/pylibssh/blob/devel/.github/CONTRIBUTING.rst"
+          },
+          {
+            "finding": "Documents mandatory Towncrier fragments under `docs/changelog-fragments/<pr_number>.<category>.rst` (`packaging`, `contrib`, etc.), written in past tense for end-users using RST roles (`:pr:`, `:user:`, `:file:`).",
+            "url": "https://github.com/ansible/pylibssh/blob/devel/docs/changelog-fragments/README.rst"
+          },
+          {
+            "finding": "Explains the `workflow_dispatch` release pipeline in `ci-cd.yml` (TestPyPI -> manual approval -> PyPI OIDC Trusted Publishing -> Git tag + release PR -> GitHub Release + Discussions -> Dumb PyPI).",
+            "url": "https://github.com/ansible/pylibssh/blob/devel/docs/contributing/release_guide.rst"
+          },
+          {
+            "finding": "Describes pre-compiled platform wheels on PyPI and building from source against `libssh >= 0.9.0`; does not list specific Linux architectures, so no install-doc edit is required for `riscv64`.",
+            "url": "https://github.com/ansible/pylibssh/blob/devel/docs/installation_guide.rst"
+          },
+          {
+            "finding": "Enforces `check-github-workflows`, `github-workflows-require-timeout`, `yamllint --strict`, `codespell`, `bashate`, `shellcheck`, `ruff`, `flake8` (with `wemake-python-styleguide`), and `cython-lint`.",
+            "url": "https://github.com/ansible/pylibssh/blob/devel/.pre-commit-config.yaml"
+          }
+        ],
+        "status": "searched"
+      },
+      "ecosystem_report": {
+        "coverage": {
+          "complete": true,
+          "scope": "Checked all 584 files in `riseproject-dev/sw-ecosystem/project-reports` and all 6,572 lines of `projects.yml` at commit `87dbb7c2da5f7416d9332c687c028270e06ae3d1`."
+        },
+        "findings": "No matching report or project entry exists for `ansible/pylibssh` or `ansible-pylibssh` in `riseproject-dev/sw-ecosystem` at revision `87dbb7c2da5f7416d9332c687c028270e06ae3d1`.",
+        "justification": "Verified by listing all 584 files in `riseproject-dev/sw-ecosystem/project-reports` and scanning all 6,572 lines of `projects.yml` at commit `87dbb7c2da5f7416d9332c687c028270e06ae3d1`; neither contains an entry for `ansible/pylibssh` or `ansible-pylibssh`.",
+        "queries": [
+          "github-authenticated get_file_contents riseproject-dev/sw-ecosystem project-reports (listed all 584 entries, filtered for pylibssh|libssh|ansible)",
+          "github-authenticated get_file_contents riseproject-dev/sw-ecosystem projects.yml (searched all 6572 lines for pylibssh|libssh|ansible)",
+          "github-authenticated list_commits riseproject-dev/sw-ecosystem perPage=1"
+        ],
+        "sources": [
+          {
+            "finding": "Directory listing of 584 project reports contains zero files matching `pylibssh`, `ansible-pylibssh`, `ansible`, or `libssh`.",
+            "url": "https://github.com/riseproject-dev/sw-ecosystem/tree/87dbb7c2da5f7416d9332c687c028270e06ae3d1/project-reports"
+          },
+          {
+            "finding": "`projects.yml` (6,572 lines) lists `libssh` (`https://gitlab.com/libssh/libssh`) and `libssh2`, but has no entry for `ansible/pylibssh` or `ansible-pylibssh`.",
+            "url": "https://github.com/riseproject-dev/sw-ecosystem/blob/87dbb7c2da5f7416d9332c687c028270e06ae3d1/projects.yml"
+          }
+        ],
+        "status": "not_applicable"
+      },
+      "mailing_lists": {
+        "coverage": {
+          "complete": true,
+          "scope": "Discovered the official communication channel from `README.rst` (`https://forum.ansible.com/tag/pylibssh`, the Ansible community forum replacing legacy mailing lists) and searched both `forum.ansible.com` and `groups.google.com` for `pylibssh` and `riscv64`/architecture/wheel discussions."
+        },
+        "findings": "Per `README.rst`, project communication happens on the Ansible Forum (`https://forum.ansible.com/tag/pylibssh`) rather than a standalone mailing list. Neither the Ansible Forum nor legacy Google Groups archives contain any discussion objecting to or tracking `riscv64` support in `ansible-pylibssh`.",
+        "queries": [
+          "pi-web-access fetch_content https://forum.ansible.com/tag/pylibssh",
+          "pi-web-access web_search 'site:forum.ansible.com pylibssh riscv64 OR riscv OR architecture OR wheel'",
+          "pi-web-access web_search 'site:groups.google.com \"ansible-pylibssh\" OR \"pylibssh\" riscv64'"
+        ],
+        "sources": [
+          {
+            "finding": "Official Ansible Forum tag for `pylibssh` contains user support threads (e.g., network_cli/Cisco SSH args, become behavior) and zero threads about `riscv64` or blocking new Linux wheel architectures.",
+            "url": "https://forum.ansible.com/tag/pylibssh"
+          },
+          {
+            "finding": "Ansible Network meeting log noting `ansible-pylibssh` CI/CD dropped legacy `manylinux1`/`manylinux2010`/`manylinux2014` custom container images in favor of modern PEP 600 manylinux containers.",
+            "url": "https://forum.ansible.com/t/meeting-log-ansible-network-2025-06-05-1317/43182"
+          }
+        ],
+        "status": "searched"
+      },
+      "maintainer_reviews": {
+        "coverage": {
+          "complete": true,
+          "scope": "Reviewed PR reviews, comments, and merge activity across recent CI, packaging, and container-image PRs in `ansible/pylibssh`, plus `AUTHORS.rst` and git authorship on `devel`."
+        },
+        "findings": "Sviatoslav Sydorenko (`@webknjaz`) is the primary maintainer and gatekeeper for CI, manylinux container images, packaging, and releases in `ansible/pylibssh`, with Jakub Jelen (`@Jakuje`, also a `libssh` maintainer) and Ganesh Nalawade (`@ganeshrn`) as active core contributors. `@webknjaz` enforces very high PR hygiene: one conceptual change per PR, atomic commits with <=50-character imperative subjects, strict adherence to `.github/PULL_REQUEST_TEMPLATE.md`, past-tense Towncrier fragments with Sphinx RST roles, inline comments explaining non-obvious workflow choices, and clean `pre-commit` / `yamllint --strict` runs.",
+        "highlights": [
+          "`@webknjaz` is the primary CI/packaging maintainer and requires atomic PRs and atomic commits (`#809`).",
+          "All PRs must fill out `.github/PULL_REQUEST_TEMPLATE.md` and include a Towncrier fragment with RST roles.",
+          "Container-image additions (`#740`, `#881`) merge before follow-up wheel-config PRs (`#847`) so GHCR images exist first."
+        ],
+        "queries": [
+          "github-authenticated pull_request_read get_reviews/get_comments on ansible/pylibssh#809, #881, #847, #890, #740, #949, #950",
+          "local read of AUTHORS.rst and git log --no-merges -n 120 in ./fork"
+        ],
+        "sources": [
+          {
+            "finding": "`@webknjaz` requested changes on `#809`, stating he will not accept bundled unrelated changes and insisting on atomic PRs, atomic commits, following `.github/PULL_REQUEST_TEMPLATE.md`, and RST-formatted Towncrier changelog fragments.",
+            "url": "https://github.com/ansible/pylibssh/pull/809#pullrequestreview-3916291494"
+          },
+          {
+            "finding": "`@webknjaz` reviewed and approved `@Jakuje`'s per-architecture timeout change in `.github/workflows/build-manylinux-container-images.yml` after iterating on review comments.",
+            "url": "https://github.com/ansible/pylibssh/pull/881#pullrequestreview-5000316972"
+          },
+          {
+            "finding": "`@webknjaz` approved `@Jakuje`'s follow-up PR updating `manylinux-*-image` tags after the container-image PR merged, confirming the two-PR workflow and Towncrier fragment expectations.",
+            "url": "https://github.com/ansible/pylibssh/pull/847#pullrequestreview-4811128532"
+          },
+          {
+            "finding": "`@webknjaz` performed detailed line-by-line review of compiler-flag changes in `.cibuildwheel.toml` / `pyproject.toml`, verifying `-O3` preservation and explanatory inline comments.",
+            "url": "https://github.com/ansible/pylibssh/pull/890#pullrequestreview-5222011579"
+          }
+        ],
+        "status": "searched"
+      },
+      "release_repositories": {
+        "coverage": {
+          "complete": true,
+          "scope": "Audited exact wheel filenames and tags for `ansible-pylibssh` (`1.4.0`, `1.5.0a3`) and all direct and transitive build, container-tool, and test dependencies on both public PyPI and `https://pypi.riseproject.dev/simple/`, plus GitHub Releases and `.packit.yml`."
+        },
+        "findings": "Upstream releases flow from `.github/workflows/ci-cd.yml` directly to PyPI, TestPyPI, GitHub Releases, and Dumb PyPI (no separate release repository). Neither `1.4.0` nor `1.5.0a3` includes `riscv64` wheels on PyPI. Every direct and transitive Python build, container-build (`auditwheel`, `cmake`), and test (`pytest`, `pytest-cov`, `pytest-xdist`, `coverage`, `tomli`) dependency is available on public PyPI as a pure-Python or `riscv64` wheel, so `PIP_EXTRA_INDEX_URL=https://pypi.riseproject.dev/simple` is not required.",
+        "queries": [
+          "python urllib fetch https://pypi.org/pypi/ansible-pylibssh/1.4.0/json and 1.5.0a3/json",
+          "python urllib fetch https://pypi.org/pypi/{Cython,coverage,cmake,tomli,auditwheel,setuptools,setuptools-scm,pytest,pytest-cov,pytest-xdist}/json",
+          "pi-web-access fetch_content https://pypi.riseproject.dev/simple/{ansible-pylibssh,cython,coverage,cmake}/",
+          "github-authenticated list_releases ansible/pylibssh"
+        ],
+        "sources": [
+          {
+            "finding": "Latest stable release `1.4.0` (2026-03-16) publishes 1 sdist and 36 wheels (`cp39`-`cp314` for `manylinux_2_28_{x86_64,aarch64,ppc64le,s390x}`, `manylinux_2_31_armv7l`, and `macosx_15_0_x86_64`); 0 `riscv64` wheels.",
+            "url": "https://pypi.org/pypi/ansible-pylibssh/1.4.0/json"
+          },
+          {
+            "finding": "Latest pre-release `1.5.0a3` (2026-10-20) publishes 1 sdist and 42 wheels (`cp39`-`cp315` for the same five Linux architectures plus `macosx_10_*_universal2`); 0 `riscv64` wheels.",
+            "url": "https://pypi.org/pypi/ansible-pylibssh/1.5.0a3/json"
+          },
+          {
+            "finding": "`cmake==4.5.1` publishes `cmake-4.5.1-py3-none-manylinux_2_31_riscv64.whl` and `cmake-4.5.1-py3-none-musllinux_1_2_riscv64.whl` on public PyPI, satisfying `install-userspace-tools.sh`'s `cmake --only-binary=cmake` requirement on `riscv64`.",
+            "url": "https://pypi.org/pypi/cmake/json"
+          },
+          {
+            "finding": "`coverage==7.18.0` publishes `manylinux_2_31_riscv64.manylinux_2_39_riscv64` and `musllinux_1_2_riscv64` wheels for cp311-cp314 plus `py3-none-any.whl` on public PyPI.",
+            "url": "https://pypi.org/pypi/coverage/json"
+          },
+          {
+            "finding": "`Cython==3.2.4` (pinned in `requirements-build.txt`) publishes `cython-3.2.4-py3-none-any.whl` on public PyPI; `setuptools==82.0.0`, `setuptools-scm==8.3.1`, `tomli==2.2.1`, `auditwheel==6.8.2`, `pytest==9.2.0`, `pytest-cov==7.1.0`, and `pytest-xdist==3.9.0` also all publish `py3-none-any.whl` on public PyPI.",
+            "url": "https://pypi.org/pypi/Cython/3.2.4/json"
+          },
+          {
+            "finding": "RISE downstream index hosts 5 wheels for `ansible-pylibssh==1.4.0` (`cp310`-`cp314`, `manylinux_2_38_riscv64.manylinux_2_39_riscv64`), confirming downstream buildability while upstream PyPI lacks `riscv64` wheels.",
+            "url": "https://pypi.riseproject.dev/simple/ansible-pylibssh/"
+          }
+        ],
+        "status": "searched"
+      },
+      "tracking_issue": {
+        "coverage": {
+          "complete": true,
+          "scope": "Read the full tracking issue description, verified 0 comments exist on `riseproject-dev/porting-agent#70`, read `/tmp/gh-aw/agent/history.json` (generation 0, revision 0, 0 prior plans/steering/timeline items), and read the linked downstream workflow and patch in `riseproject-dev/python-wheels`."
+        },
+        "findings": "The tracking issue `riseproject-dev/porting-agent#70` has no comments and no prior pipeline history (generation 0, revision 0). The linked downstream recipe in `riseproject-dev/python-wheels` proves that `ansible-pylibssh` compiles and passes its smoke test suite on `linux/riscv64` (`manylinux_2_39_riscv64`) with no C or Cython source changes. The downstream workflow bypassed upstream's custom `ghcr.io/ansible/pylibssh-manylinux_*` images by installing `libssh-devel` from Rocky 10 AppStream via `dnf`, whereas upstream maintains custom manylinux images with a pinned source-built `libssh` (`v0.12.2`).",
+        "queries": [
+          "github-authenticated issue_read get riseproject-dev/porting-agent#70",
+          "github-authenticated issue_read get_comments riseproject-dev/porting-agent#70",
+          "github-authenticated get_file_contents riseproject-dev/python-wheels .github/workflows/build-ansible-pylibssh.yml",
+          "github-authenticated get_file_contents riseproject-dev/python-wheels patches/ansible-pylibssh/1.4.0/0001-Widen-license_files-to-cover-the-vendored-libssh-lic.patch"
+        ],
+        "sources": [
+          {
+            "finding": "Tracking issue opened by `@luhenry` identifying `ansible/pylibssh` (`ansible-pylibssh` 1.4.0) as a Level-0 riscv64 upstreaming candidate whose build and test dependencies are on public PyPI without requiring `pypi.riseproject.dev`. Zero follow-up comments.",
+            "url": "https://github.com/riseproject-dev/porting-agent/issues/70"
+          },
+          {
+            "finding": "Downstream `cibuildwheel` workflow builds `ansible-pylibssh` 1.4.0 on Rocky 10 (`manylinux_2_39_riscv64`) by installing `libssh-devel` via `dnf`, overriding `[tool.cibuildwheel.linux.environment]`, and running `pytest -m smoke --no-cov {project}/tests`, confirming that `ansible-pylibssh` compiles and passes smoke tests cleanly on `riscv64`.",
+            "url": "https://github.com/riseproject-dev/python-wheels/blob/main/.github/workflows/build-ansible-pylibssh.yml"
+          },
+          {
+            "finding": "Only downstream patch widens `license_files` in `setup.cfg` (now `pyproject.toml` on `devel`) to bundle `LICENSE.libssh` and `LICENSE.libssh-bsd`. Marked `Upstream-Status: To upstream` as a cross-architecture packaging discussion rather than a riscv64-specific requirement.",
+            "url": "https://github.com/riseproject-dev/python-wheels/blob/d0774364af872224c609d55a6a144e4a1661f8e9/patches/ansible-pylibssh/1.4.0/0001-Widen-license_files-to-cover-the-vendored-libssh-lic.patch"
+          }
+        ],
+        "status": "searched"
+      },
+      "upstream_issues": {
+        "coverage": {
+          "complete": true,
+          "scope": "Searched all open and closed issues in `ansible/pylibssh` across RISC-V terms, other Linux architecture names, and wheel/manylinux/platform queries; every query returned complete results (`incomplete_results: false`)."
+        },
+        "findings": "No upstream issue exists specifically requesting or rejecting `riscv64` support in `ansible/pylibssh`. Existing wheel-platform issues (`#233`, `#324`, `#686`) confirm that upstream's standard architecture for Linux wheel platforms is pre-building custom `libssh`-bearing `manylinux` container images rather than installing distro `libssh-devel` packages inside `cibuildwheel` hooks.",
+        "queries": [
+          "github-authenticated search_issues repo:ansible/pylibssh query='riscv riscv64 rv64'",
+          "github-authenticated search_issues repo:ansible/pylibssh query='aarch64 arm64 ppc64le s390x armv7l'",
+          "github-authenticated search_issues repo:ansible/pylibssh query='wheel manylinux architecture platform'",
+          "github-authenticated issue_read get ansible/pylibssh#233",
+          "github-authenticated issue_read get ansible/pylibssh#686"
+        ],
+        "sources": [
+          {
+            "finding": "Open issue `[TODO] Produce wheels with musllinux tags` by `@webknjaz` documenting that adding a new Linux wheel ABI/platform requires building custom pre-built `libssh` container images first.",
+            "url": "https://github.com/ansible/pylibssh/issues/233"
+          },
+          {
+            "finding": "Open issue `[FIXME] Exclude incompatible shared libs from platform wheels` by `@webknjaz` tracking wheel shared-library bundling hygiene across platform wheels.",
+            "url": "https://github.com/ansible/pylibssh/issues/686"
+          },
+          {
+            "finding": "Closed issue `Stop building manylinux1 wheels (eventually)` showing the project's migration to PEP 600 `manylinux_2_*` custom build containers.",
+            "url": "https://github.com/ansible/pylibssh/issues/324"
+          }
+        ],
+        "status": "searched"
+      },
+      "upstream_pull_requests": {
+        "coverage": {
+          "complete": true,
+          "scope": "Searched all open, closed, and merged PRs in `ansible/pylibssh` for RISC-V, manylinux, cibuildwheel, and Linux architecture names, plus inspected the 30 most recently updated PRs and full discussions/reviews of key architecture and CI PRs."
+        },
+        "findings": "Upstream has never rejected `riscv64` support; rather, commit `42385d5` (motivated by `#809`) temporarily skipped `*-*_riscv64` with `# FIXME: RISC-V requires us to provide a build container`. Merged PRs `#740`, `#810`, `#847`, `#881`, and `#910` establish a clear two-stage precedent: (1) add the new architecture's `quay.io/pypa/manylinux_*` image and timeout to `.github/workflows/build-manylinux-container-images.yml` so GHCR publishes `ghcr.io/ansible/pylibssh-manylinux_2_39_riscv64:libssh-v0.12.2` on merge to `devel`, and (2) wire the published image into `.cibuildwheel.toml` and `.github/workflows/ci-cd.yml` (accounting for the 180-minute serial QEMU timeout noted in `#910`).",
+        "queries": [
+          "github-authenticated search_pull_requests repo:ansible/pylibssh query='riscv OR riscv64 OR rv64'",
+          "github-authenticated search_pull_requests repo:ansible/pylibssh query='manylinux OR cibuildwheel'",
+          "github-authenticated search_pull_requests repo:ansible/pylibssh query='aarch64 OR armv7l OR ppc64le OR s390x OR loong64'",
+          "github-authenticated list_pull_requests repo:ansible/pylibssh state=all sort=updated direction=desc perPage=30",
+          "github-authenticated pull_request_read get/comments/reviews ansible/pylibssh#809, #740, #810, #847, #881, #890, #910, #920"
+        ],
+        "sources": [
+          {
+            "finding": "Closed unmerged PR `Add Python 3.13 and 3.14 wheel builds` by `@cidrblock`; during this PR, bumping `cibuildwheel` to v3+ revealed that `riscv64` is enabled by default in `cibuildwheel` >= 3.1.2. `@webknjaz` requested changes insisting on atomic PRs, atomic commits, following `.github/PULL_REQUEST_TEMPLATE.md`, and RST-formatted Towncrier fragments, then absorbed the `riscv64` skip into commit `42385d5`.",
+            "url": "https://github.com/ansible/pylibssh/pull/809"
+          },
+          {
+            "finding": "Commit `📦 Disable building RISC-V 64-bit wheels` by `@webknjaz` (co-authored by Bradley A. Thornton) added `*-*_riscv64` to `skip` with `# FIXME: RISC-V requires us to provide a build container`, noting that RISC-V does not yet have a pre-built container and must be handled separately.",
+            "url": "https://github.com/ansible/pylibssh/commit/42385d5927f4eab9da15e7eb1546dfdeaf7bff5a"
+          },
+          {
+            "finding": "Merged PR `🧪 Pre-build armv7l images for building wheels (clean attempt)` by `@webknjaz` establishing the exact precedent for adding a new Linux architecture that only has a newer glibc manylinux base image: add an `include:` entry in `.github/workflows/build-manylinux-container-images.yml` first.",
+            "url": "https://github.com/ansible/pylibssh/pull/740"
+          },
+          {
+            "finding": "Merged PR `🧪 Mark armv7l images w/ arm OCI platform tag` by `@webknjaz` fixing the `arch` parameter passed to `redhat-actions/buildah-build` for non-default architectures.",
+            "url": "https://github.com/ansible/pylibssh/pull/810"
+          },
+          {
+            "finding": "Merged PR `Use a different manylinux image build job timeout based on arch` by `@Jakuje`, reviewed and approved by `@webknjaz`, setting per-architecture `timeout-minutes` via `case(...)` (`ppc64le`: 60, `s390x`: 50, default: 8) in `build-manylinux-container-images.yml`.",
+            "url": "https://github.com/ansible/pylibssh/pull/881"
+          },
+          {
+            "finding": "Merged PR `🧪 Give emulated wheel builds 3 hours to finish` by `@webknjaz`, documenting that `-O3` compilation under QEMU takes 7-8 minutes per wheel (21 wheels across `armv7l`, `ppc64le`, `s390x` serially) and explicitly noting that splitting `build-bin-manylinux-odd-arches` per architecture is the longer-term fix.",
+            "url": "https://github.com/ansible/pylibssh/pull/910"
+          },
+          {
+            "finding": "Merged PR `Update vendored libssh in platform-specific wheels to v0.12.2` by `@Jakuje` (approved by `@webknjaz`), confirming the two-PR pattern: container image workflow PRs merge first to publish GHCR images, then a follow-up PR updates the `manylinux-*-image` references in `.cibuildwheel.toml`.",
+            "url": "https://github.com/ansible/pylibssh/pull/847"
+          }
+        ],
+        "status": "searched"
+      },
+      "website": {
+        "coverage": {
+          "complete": true,
+          "scope": "Checked the official homepage declared in `pyproject.toml` (`https://ansible-pylibssh.rtfd.io`, redirecting to `https://ansible-pylibssh.readthedocs.io/en/latest/`) and the nightly index linked from `README.rst` (`https://ansible.github.io/pylibssh/`)."
+        },
+        "findings": "The official project website (`https://ansible-pylibssh.readthedocs.io/en/latest/`) is generated directly from the repository's `docs/` directory and mirrors the installation, user, and contributing guides already reviewed locally. It lists no separate architecture policy or RISC-V restrictions.",
+        "queries": [
+          "pi-web-access fetch_content https://ansible-pylibssh.readthedocs.io/en/latest/",
+          "pi-web-access fetch_content https://ansible.github.io/pylibssh/"
+        ],
+        "sources": [
+          {
+            "finding": "Official ReadTheDocs site built directly from `docs/` on `devel` (currently rendering `1.4.1.dev448+gf54decc49`); links to the Ansible community forum, Ansible blog, and GitHub repository.",
+            "url": "https://ansible-pylibssh.readthedocs.io/en/latest/"
+          }
+        ],
+        "status": "searched"
+      }
+    },
+    "schema_version": 4,
+    "summary": "`ansible/pylibssh` (`ansible-pylibssh` on PyPI) is a Cython C-extension wrapping the C `libssh` client library for Ansible connection plugins. Its latest stable release (`1.4.0`) and latest pre-release (`1.5.0a3`) publish wheels for `x86_64`, `aarch64`, `armv7l`, `ppc64le`, and `s390x` on Linux plus macOS, but publish no `riscv64` wheels on PyPI, GitHub Releases, or the Dumb PyPI nightly index.\n\nUpstream already encountered `riscv64` when upgrading to `cibuildwheel` v3+ (discovered in `#809` and addressed in commit `42385d5`), and explicitly skipped `*-*_riscv64` in `.cibuildwheel.toml` and `.github/workflows/ci-cd.yml` with the comment `# FIXME: RISC-V requires us to provide a build container`. All Linux wheels are built inside custom container images (`ghcr.io/ansible/pylibssh-manylinux_<year>_<arch>:libssh-v0.12.2`) produced by `.github/workflows/build-manylinux-container-images.yml` from `build-scripts/manylinux-container-image/Dockerfile` on top of `quay.io/pypa/manylinux*` base images.\n\n`pypa/cibuildwheel@v4.4.0` pins `quay.io/pypa/manylinux_2_39_riscv64`, and every Python build, container-tooling, and test dependency (`setuptools`, `setuptools-scm`, `Cython`, `tomli`, `auditwheel`, `cmake`, `pytest`, `pytest-cov`, `pytest-xdist`, `coverage`) is already available on public PyPI as pure-Python or `riscv64` wheels. There is no architecture-specific code in `src/pylibsshext/`. We recommend `develop` (`configuration_integration`) following upstream's two-stage `armv7l` precedent: first add `manylinux_2_39_riscv64` to `.github/workflows/build-manylinux-container-images.yml` (with any Rocky 10 compatibility fixes in `build-scripts/manylinux-container-image/` and a Towncrier fragment in `docs/changelog-fragments/`), and once the container is published to GHCR on `devel`, enable `riscv64` wheel builds in `.cibuildwheel.toml` and `.github/workflows/ci-cd.yml`.",
+    "tracking_issue_description_digest": "6cbb58fbc5adc93b2e87953071dd8c25b5c715d25c40ca0a0357a43c271fafca"
+  },
+  "digests": {
+    "artifact": "sha256:563db6bcf0887f7de474bb4970ba41223f29c757ce771404bd11417c630a9b8b"
+  },
+  "evidence_id": "plan-ansible--pylibssh--70-r0",
+  "kind": "plan",
+  "limitations": [],
+  "policy_version": "2026-11-18.1-proposed",
+  "schema_version": 1,
+  "summary": "Planned riscv64 support for ansible/pylibssh (ansible-pylibssh) as develop (configuration_integration). Upstream skipped riscv64 in commit 42385d5 solely because a custom pre-built libssh manylinux container was missing; all Python build, container-tool, and test dependencies are on public PyPI, and pypa/cibuildwheel@v4.4.0 pins quay.io/pypa/manylinux_2_39_riscv64. Recommended following upstream's two-stage armv7l precedent: first add manylinux_2_39_riscv64 to .github/workflows/build-manylinux-container-images.yml (plus a Towncrier changelog fragment), then enable riscv64 wheels in .cibuildwheel.toml and .github/workflows/ci-cd.yml once the GHCR image is published."
+}
