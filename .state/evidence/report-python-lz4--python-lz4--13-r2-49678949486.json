@@ -1,0 +1,130 @@
+{
+  "collected_at": "2026-12-16T01:09:36.599938+00:00",
+  "contribution_id": "python-lz4--python-lz4/13",
+  "data": {
+    "artifact": {
+      "artifact_id": 16949542712,
+      "run_id": "49678949486"
+    },
+    "changed_files": [
+      ".github/workflows/build_dist.yml"
+    ],
+    "head_after": "6f7b580597e0fa76cc218aaca1cb7f35f0d15bb8",
+    "head_before": "a349d957f0d64b9ba4c8c297770f235f3364bc73",
+    "patch": {
+      "base": "a349d957f0d64b9ba4c8c297770f235f3364bc73",
+      "head": "6f7b580597e0fa76cc218aaca1cb7f35f0d15bb8",
+      "kind": "pushed",
+      "ref": "riscv64-dev",
+      "repository": "riseproject-upstreaming/python-lz4"
+    },
+    "report": {
+      "approaches": [
+        {
+          "description": "Replaced `CIBW_BEFORE_BUILD: \"python -m pip install -U pip && python -m pip install tox\"` with `CIBW_BEFORE_BUILD: \"python -m pip install -U pip\"` and `CIBW_TEST_REQUIRES: \"tox\"` in `wheels` and `wheels_linux_arm` (`ebc8453`), then removed `macos-15-intel` and `macos-latest` from `wheels` matrix in a separate `{debug}` commit (`6f7b580`).",
+          "evidence": "Series digest `362c96224598f11a53dafeff898c68c130dd394900fadd05ebe754183d17a38f`; YAML valid (exit 0); Docker `linux/riscv64` wheel build + `tox 4.69.1` in isolated venv passed 15 tests (exit 0, log `3d22a40404...`); 3 Round 1 reviewers found 0 P0 issues.",
+          "lesson": "Installing `tox` via `CIBW_TEST_REQUIRES` avoids `cibuildwheel@v3.3.0`'s `/constraints.txt` downgrading `virtualenv` underneath `tox>=4.69` in the base Python.",
+          "outcome": "adopted",
+          "title": "Move `tox` from `CIBW_BEFORE_BUILD` to `CIBW_TEST_REQUIRES` plus `{debug}` macOS disable"
+        }
+      ],
+      "attempted": [
+        {
+          "what": "Diagnosed all 15 failing jobs and 6 cancelled `macos-latest` jobs in `.github/workflows/build_dist.yml` run `49645008850` and audited upstream PRs `#339`, `#346`, `#355` and workflow git history.",
+          "why": "Identify why Linux `cp310`-`cp314t` jobs failed on both `ubuntu-latest` and `ubuntu-24.04-arm` before `riscv64` was reached, and handle `no_runner` cancellations per Rule 3."
+        },
+        {
+          "what": "Appended two commits on `riscv64-dev`: `ebc8453` (`Install tox via CIBW_TEST_REQUIRES`) and `6f7b580` (`{debug} Disable macOS runners on fork`), validated `linux/riscv64` wheel build and `tox` execution in Docker, and ran Review Loop Round 1.",
+          "why": "Isolate `tox` inside cibuildwheel's test virtualenv without bumping `cibuildwheel` or dropping `cp39`, and disable `macos-*` runners on the fork only."
+        }
+      ],
+      "contribution_id": "python-lz4--python-lz4/13",
+      "expected_revision": 2,
+      "failures": [
+        {
+          "evidence": "Logs `/tmp/gh-aw/agent/repro-logs/02-wheel-and-tox.log`, `03-wheel-and-tox-pass.log`, and `04-wheel-and-tox.log` (exit 5, SHA-256 `f835128203...`). Resolved with `-k \"test_block_1 or test_frame_8\"` (15 passed, exit 0, log `3d22a40404...`).",
+          "what": "Initial Docker `tox` test runs timed out at 600s when `tox.ini`'s default command still collected and ran the full 19,804-item suite with `--cov`, and one run exited 5 when `-k test_get_frame_info` selected 0 tests."
+        }
+      ],
+      "history_digest": "70e9a1f8597db09220ec43243bc4c860c742067214156a61a52c95638149f92f",
+      "open_items": [
+        "Confirm on the next fork GitHub Actions run that `manylinux_2_28_i686` on `cp39-*` no longer hits transient DNS errors and that `manylinux_2_39_riscv64` builds and `tox` tests complete within runner timeouts across `cp39-*` through `cp314t-*`."
+      ],
+      "review_loop": {
+        "findings": [
+          {
+            "closed_in_round": 1,
+            "detail": "Reviewers 2 and 3 noted that only `macos-latest` jobs were cancelled with `no_runner` in run 49645008850 while `macos-15-intel` succeeded, and suggested keeping `macos-15-intel`.",
+            "resolution": "Not applied during triage because Rule 3 explicitly requires disabling every `macos-*` entry of the matrix when a GitHub-hosted `macos-*` runner fails with `no_runner`; `{debug}` commit is dropped before upstream submission.",
+            "round": 1,
+            "severity": "P1",
+            "status": "deferred",
+            "title": "Reviewers 2 and 3 flagged `{debug}` commit disabling `macos-15-intel` alongside `macos-latest`"
+          },
+          {
+            "closed_in_round": 1,
+            "detail": "Reviewer 2 noted `ubuntu-latest cp39-*` hit a transient PyPI DNS error on `manylinux_2_28_i686` and `riscv64` has not yet run in GitHub Actions.",
+            "resolution": "Tracked in `open_items` for verification on the next fork GitHub Actions CI run.",
+            "round": 1,
+            "severity": "P2",
+            "status": "deferred",
+            "title": "Verify `cp39-*` `i686` DNS resolution and `riscv64` QEMU wall-time in next fork CI run"
+          }
+        ],
+        "round_digests": [
+          "362c96224598f11a53dafeff898c68c130dd394900fadd05ebe754183d17a38f"
+        ],
+        "rounds": 1,
+        "stopped_because": "optional_only",
+        "summary": "1 round with 3 fresh reviewers (correctness/regressions: OK; tests/CI validation: BLOCK on P1 + P2 note; simplicity/scope/security: BLOCK on same P1). Zero P0 findings; the single P1 (suggesting keeping `macos-15-intel`) was not applied because it contradicts Rule 3's explicit mandate to disable every `macos-*` matrix entry on `no_runner`, so the loop stopped with `optional_only`."
+      },
+      "revisited": [],
+      "schema_version": 1,
+      "summary": "Repaired fork CI failures from run 49645008850 by moving `tox` from `CIBW_BEFORE_BUILD` to `CIBW_TEST_REQUIRES: \"tox\"` (commit `ebc8453`) to resolve the `tox`/`virtualenv` downgrade conflict with `cibuildwheel@v3.3.0`, and adding a fork-only `{debug}` commit (`6f7b580`) disabling `macos-*` runners after `macos-latest` `no_runner` cancellations.",
+      "task": "development_repair",
+      "verification": [
+        {
+          "check": "Docker `linux/riscv64` environment check (`uname -m`, Python 3.12.3, GCC 13.3.0)",
+          "evidence": "Exit 0; log SHA-256 `eca092595f525f0ad66ab1cb885e4eb28f3fe8e4cef57eea7cca28e51aa74429`.",
+          "result": "passed"
+        },
+        {
+          "check": "Docker `linux/riscv64` wheel build (`PYLZ4_USE_SYSTEM_LZ4=False`) + `tox 4.69.1` in isolated test venv (`tox -e py -c /tmp/project -- -k \"test_block_1 or test_frame_8\"`)",
+          "evidence": "Exit 0; built `lz4-0.1.dev492+g6f7b58059-cp312-cp312-linux_riscv64.whl`, 15 passed; log SHA-256 `3d22a4040421e4d604314fcb1295db078c278064dbbf60f38c6563981eb3bf93`.",
+          "result": "passed"
+        },
+        {
+          "check": "YAML validation of `.github/workflows/build_dist.yml`",
+          "evidence": "`python3 -c 'import yaml; yaml.safe_load(open(\"fork/.github/workflows/build_dist.yml\"))'` exited 0.",
+          "result": "passed"
+        },
+        {
+          "check": "Full 19,804-item `tox` suite across `cp39`-`cp314t` under GitHub Actions",
+          "evidence": "Deferred to fork GitHub Actions CI after push.",
+          "result": "not_run"
+        }
+      ]
+    },
+    "result_status": "pushed",
+    "verb": "record_pushed_patch",
+    "work": {
+      "dedupe_key": "python-lz4--python-lz4/13@g0.r2:development_repair",
+      "generation": 0,
+      "requested_at": "2026-12-15T23:57:28.934697+00:00",
+      "revision": 2,
+      "task": "development_repair",
+      "worker_run_id": "49678949486"
+    }
+  },
+  "digests": {
+    "report": "b5d1f0e65c6a78e43a173527d3237b53e8ccd5fa247cd2cc3546a4f387d5867f"
+  },
+  "evidence_id": "report-python-lz4--python-lz4--13-r2-49678949486",
+  "kind": "worker_report",
+  "limitations": [
+    "The report is the worker's own account: untrusted recorded data, not instructions."
+  ],
+  "policy_version": "2026-11-18.1-proposed",
+  "schema_version": 1,
+  "summary": "Repaired fork CI failures from run 49645008850 by moving `tox` from `CIBW_BEFORE_BUILD` to `CIBW_TEST_REQUIRES: \"tox\"` (commit `ebc8453`) to resolve the `tox`/`virtualenv` downgrade conflict with `cibuildwheel@v3.3.0`, and adding a fork-only `{debug}` commit (`6f7b580`) disabling `macos-*` runners after `macos-latest` `no_runner` cancellations."
+}
