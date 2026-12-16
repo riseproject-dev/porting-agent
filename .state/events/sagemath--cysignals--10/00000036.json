@@ -1,0 +1,40 @@
+{
+  "at": "2026-12-16T20:43:37.528942+00:00",
+  "cause": {
+    "id": "run-completed",
+    "type": "tick"
+  },
+  "contribution_id": "sagemath--cysignals/10",
+  "details": {
+    "from_state": "upstream_review.agent_running",
+    "pipeline_failure": {
+      "free_count": null,
+      "job": "agent",
+      "release": "changed",
+      "run_id": "49897985498",
+      "step": "Start the isolated build daemon",
+      "version": "e4f8d1b3bbad97a2be3c309818b01ca0f9e0d2d39dc9f12d62dd3a2404138bd7"
+    },
+    "result": "missing",
+    "run_conclusion": "failure",
+    "run_state": "completed",
+    "to_state": "upstream_review.agent_running",
+    "verb": "reallocate_after_pipeline_failure",
+    "work": "sagemath--cysignals/10@g0.r9:upstream_revision",
+    "worker_run": "49897985498"
+  },
+  "from": {
+    "revision": 9
+  },
+  "kind": "reallocate_after_pipeline_failure",
+  "revision_bumped": true,
+  "run": {
+    "attempt": 1,
+    "id": 49900135199
+  },
+  "schema_version": 1,
+  "sequence": 36,
+  "to": {
+    "revision": 10
+  }
+}

@@ -1,0 +1,164 @@
+{
+  "collected_at": "2026-12-16T20:43:37.528942+00:00",
+  "contribution_id": "python-lz4--python-lz4/13",
+  "data": {
+    "admission_class": "configuration_integration",
+    "allowed_operations": [
+      "append",
+      "rewrite"
+    ],
+    "allowed_paths": [
+      ".github/workflows/build_dist.yml"
+    ],
+    "base_ref": "master",
+    "base_sha": "029f36597b8d182484f3c38c6be6a71ad07ddc96",
+    "context": {
+      "commit_rules": {
+        "body_line_max_length": null,
+        "body_required": false,
+        "max_commits": null,
+        "signed_off_by_required": false,
+        "title_capitalization": "any",
+        "title_max_length": 78,
+        "title_prefix_required": false,
+        "title_prefixes": [],
+        "title_trailing_period": "any"
+      },
+      "history": {
+        "evidence_id": "history-0ea257447256267ae3b4a7b329afa296",
+        "path": ".state/evidence/history-0ea257447256267ae3b4a7b329afa296.json",
+        "sha256": "4f36f703132fb59551047b4a57e1633fe20cb4069459db511df4a751dba796a8"
+      },
+      "reason_evidence": [
+        {
+          "data": {
+            "comment_ids": [],
+            "comments": [],
+            "conversation_comment_ids": [
+              7784528029
+            ],
+            "conversation_comments": [
+              {
+                "body": "Correction to my previous comment: reducing `--parallel-threads` from 4 to 2 does not fix the i686 failure, and I was wrong about the cause. With `b5261a8` applied, `cp313t` still fails the same way in both new runs (49885524482, 49885538932):\n\n```\ntests/block/test_block_0.py::test_2[data0-mode12-store_size0-dictionary0]\nRuntimeError: can't start new thread      (Thread-10205 (_handle_results))\n1 failed, 4920 passed\n```\n\n## Actual cause\n\nParallelism was never the problem. `test_2` is marked thread-unsafe, so `pytest-run-parallel` already runs it on a single thread. The thread leak is in the test itself, `tests/block/test_block_0.py:110-114`:\n\n```python\npool = ThreadPool(2)\n...\ndata_out = pool.map(rt, data_in)\npool.close()\n```\n\nEvery parametrized case creates a `ThreadPool` and calls `close()` but never `join()`. `close()` only stops the pool from accepting new work. The pool's two workers and its three handler threads (`_handle_workers`, `_handle_tasks`, `_handle_results`) keep winding down in the background and are never waited on. Across the thousands of `test_2` cases, these threads and their stacks pile up faster than they are reclaimed. A 64-bit process has enough address spa…",
+                "commit_id": "c1f9796d7afdb06bf29de26be3a9fb96069c7157",
+                "created_at": "2026-12-16T20:21:29Z",
+                "id": 7784528029,
+                "reviewer": "luhenry",
+                "url": "https://github.com/riseproject-upstreaming/python-lz4/pull/1#issuecomment-7784528029"
+              }
+            ],
+            "review_ids": [],
+            "reviews": []
+          },
+          "evidence_id": "review-1498182432-1-7784528029",
+          "kind": "human_relay",
+          "limitations": [],
+          "summary": "Correction to my previous comment: reducing `--parallel-threads` from 4 to 2 does not fix the i686 failure, and I was wrong about the cause. With `b5261a8` applied, `cp313t` still fails the same way in both new runs (49885524482, 49885538932):\n\n```\ntests/block/test_block_0.py::test_2[data0-mode12-store_size0-dictionary0]\nRuntimeError: can't start new thread      (Thread-10205 (_handle_results))\n1 failed, 4920 passed\n```\n\n## Actual cause\n\nParallelism was never the problem. `test_2` is marked thread-unsafe, so `pytest-run-parallel` already runs it on a single thread. The thread leak is in the test itself, `tests/block/test_block_0.py:110-114`:\n\n```python\npool = ThreadPool(2)\n...\ndata_out = pool.map(rt, data_in)\npool.close()\n```\n\nEvery parametrized case creates a `ThreadPool` and calls `close()` but never `join()`. `close()` only stops the pool from accepting new work. The pool's two workers and its three handler threads (`_handle_workers`, `_handle_tasks`, `_handle_results`) keep winding down in the background and are never waited on. Across the thousands of `test_2` cases, these threads and their stacks pile up faster than they are reclaimed. A 64-bit process has enough address space to absorb that. A 32-bit i686 process does not, and eventually `Thread.start()` fails. That fits the failure happening only on i686, and on the same test whether the setting is 4 threads or 2.\n\n## Proposed fix\n\nWait for the pool to finish before the test returns:\n\n```diff\n     pool = ThreadPool(2)\n     rt = partial(roundtrip, c_kwargs=c_kwargs,\n                  d_kwargs=d_kwargs, dictionary=di…"
+        },
+        {
+          "data": {
+            "dependency_graph": {
+              "assessment": "`lz4` has zero runtime dependencies, 6 optional test/docs/lint extras in the graph, and 53 direct reverse dependents on PyPI.\n\nCross-checking against the checkout's `pyproject.toml`, `setup.py`, and `tox.ini`:\n- Runtime dependencies: none (`setup.py` defines no `install_requires`), matching the graph.\n- Optional extras: the 6 `core:directlyDependsOn` edges recorded on `lz4/4.4.5` (`pytest`, `psutil`, `pytest-cov`, `flake8`, `sphinx`, `sphinx-bootstrap-theme`) correspond exactly to `extras_require` (`tests`, `flake8`, `docs`) in `setup.py`; the graph does not separate optional extras from required runtime edges, so those 6 edges are optional dev/test/doc dependencies only.\n- Build-system dependencies omitted from the graph: `pyproject.toml` additionally requires `setuptools>=45`, `wheel`, `setuptools_scm[toml]>=6.2`, and `pkgconfig`, and CI installs `tox` (plus `pytest-run-parallel` for free-threaded builds).\n- Transitive `core:directlyDependsOn` edges on the 6 extras are not populated on package-level nodes in the graph; audited directly against PyPI (`coverage==7.18.0` via `pytest-cov` already ships `riscv64` wheels on public PyPI, and `psutil==7.2.2` compiles cleanly from sdist on `linux/riscv64`).\n- Reverse dependents: 53 PyPI packages directly depend on `lz4` (including `dask`, `datasets`, `ray`, `fonttools`, `fsspec`, `joblib`, `fastavro`, `django-redis`, `clickhouse-connect`, `trino`), confirming high ecosystem leverage."
+            },
+            "proposal": {
+              "admission_class": "configuration_integration",
+              "allowed_paths": [
+                ".github/workflows/build_dist.yml"
+              ],
+              "decision": "develop",
+              "path_coverage": [
+                {
+                  "area": "build",
+                  "assessment": "`.github/workflows/build_dist.yml` controls `CIBW_ARCHS_LINUX` and `pypa/cibuildwheel@v3.3.0` invocation in the `wheels` job; `pyproject.toml` and `setup.py` already build `linux_riscv64` wheels without modification.",
+                  "paths": [
+                    ".github/workflows/build_dist.yml"
+                  ]
+                },
+                {
+                  "area": "test",
+                  "assessment": "`.github/workflows/build_dist.yml` configures `CIBW_TEST_COMMAND`, `CIBW_TEST_SKIP`, and `PYTEST_ADDOPTS` for all wheel builds including `riscv64`; `tox.ini` and `tests/` require no architecture-specific changes.",
+                  "paths": [
+                    ".github/workflows/build_dist.yml"
+                  ]
+                },
+                {
+                  "area": "release",
+                  "assessment": "`.github/workflows/build_dist.yml` defines `upload_pypi` (`needs: [sdist, wheels, wheels_linux_arm]`, downloading `cibw-*`); adding `riscv64` to `wheels` automatically publishes `riscv64` wheels on tag releases, and any split job would also be wired in this same file.",
+                  "paths": [
+                    ".github/workflows/build_dist.yml"
+                  ]
+                },
+                {
+                  "area": "packaging",
+                  "assessment": "`pyproject.toml`, `setup.py`, `setup.cfg`, and `MANIFEST.in` contain no architecture filters or platform-specific metadata blocking `riscv64`, as confirmed by building `lz4-0.1.dev492+g029f36597-cp312-cp312-linux_riscv64.whl` in Docker.",
+                  "paths": []
+                },
+                {
+                  "area": "documentation",
+                  "assessment": "`README.rst` and `docs/install.rst` describe PyPI wheel support generically for Linux, macOS, and Windows without enumerating CPU architectures, so no documentation edits are needed.",
+                  "paths": []
+                },
+                {
+                  "area": "native_sources",
+                  "assessment": "`lz4/_version.c`, `lz4/block/_block.c`, `lz4/frame/_frame.c`, `lz4/stream/_stream.c`, and bundled `lz4libs/` (LZ4 1.9.4 + xxHash) contain no architecture-specific assembly or missing RISC-V `#ifdef` guards and compiled cleanly on `linux/riscv64`.",
+                  "paths": []
+                }
+              ]
+            }
+          },
+          "evidence_id": "plan-python-lz4--python-lz4--13-r0",
+          "kind": "plan",
+          "limitations": [],
+          "reference": {
+            "path": ".state/evidence/plan-python-lz4--python-lz4--13-r0.json",
+            "sha256": "3c25bf0c2315518dd2413a2cecbefaf302f276b001c516f0c679f684c6070cf4"
+          },
+          "summary": "Planned `develop` (`configuration_integration`) for `python-lz4/python-lz4` (`lz4`) scoped to `.github/workflows/build_dist.yml`. PyPI `lz4` 4.4.5 publishes 56 wheels and 0 `riscv64` wheels; no upstream RISC-V issues or PRs exist. Verified in the `linux/riscv64` Docker reproduction image that `lz4` (bundled LZ4 1.9.4) and `psutil` compile cleanly on `riscv64`. Upstream `.github/workflows/build_dist.yml` already installs `docker/setup-qemu-action@v3` (`platforms: all`) and `pypa/cibuildwheel@v3.3.0`, which natively supports `manylinux_2_39_riscv64` across `cp39`–`cp314t`; adding `riscv64` to `CIBW_ARCHS_LINUX` in the `wheels` job automatically enables `riscv64` wheel builds, tests, and PyPI publication via `upload_pypi`."
+        }
+      ],
+      "requested_at": "2026-12-16T20:43:37.528942+00:00",
+      "tracking_issue": {
+        "description": "### Upstream repository\n\nhttps://github.com/python-lz4/python-lz4\n\n### Packages\n\nlz4\n\n### Upstream target branch\n\n_No response_\n\n### Additional notes\n\nLevel-0 riscv64 upstreaming candidate from the python-wheels dependency graph (snapshot 2026-11-30, riseproject-dev/python-wheels@1fabedb). All of its runtime, build and test dependencies are on pypi.org as pure-Python or riscv64 wheels (or as sdists RISE doesn't host). Upstream can build and test riscv64 wheels without pypi.riseproject.dev.\n\n- downstream recipe: https://github.com/riseproject-dev/python-wheels/blob/main/.github/workflows/build-lz4.yml (cibuildwheel)\n- downstream patches: https://github.com/riseproject-dev/python-wheels/tree/main/patches/lz4\n- version analysed: 4.4.5 (no riscv64 wheel on pypi.org)\n- build requirements: `pkgconfig`, `setuptools>=45`, `setuptools_scm[toml]>=6.2`, `wheel`\n- runtime dependencies: none\n- test requirements used downstream: `tox`\n- unblocks 5 other python-wheels ports that need it from pypi.riseproject.dev\n- Ubuntu 26.04 riscv64 package: `python3-lz4`\n\n---\n_Generated by [Claude Code](https://claude.ai/code)_",
+        "description_digest": "4c5a8d5b00596ea7f42c37cf0191c5aecc97f910fdbac79a33015ef79c617dc9",
+        "id": 6703301369,
+        "number": 13,
+        "url": "https://github.com/riseproject-dev/porting-agent/issues/13"
+      }
+    },
+    "contribution_id": "python-lz4--python-lz4/13",
+    "dedupe_key": "python-lz4--python-lz4/13@g0.r9:development_repair",
+    "distributions": [
+      "lz4"
+    ],
+    "expected_head": "c1f9796d7afdb06bf29de26be3a9fb96069c7157",
+    "feedback_evidence_ids": [
+      "review-1498182432-1-7784528029"
+    ],
+    "fork": "riseproject-upstreaming/python-lz4",
+    "fork_name": "python-lz4",
+    "fork_repository_id": 1498182432,
+    "generation": 0,
+    "instructions": "Diagnose the failing fork CI identified by reason_ids on the expected head and propose a focused fix within scope. Review the committed series with the review loop of the worker prompt before you return it. Return the proposal and patch series as the artifact.",
+    "legacy_scope_extension": false,
+    "reason_ids": [
+      "review-1498182432-1-7784528029",
+      "plan-python-lz4--python-lz4--13-r0"
+    ],
+    "ref": "riscv64-dev",
+    "review_scope_extension": true,
+    "revision": 9,
+    "task": "development_repair",
+    "tracking_issue": 13,
+    "upstream": "python-lz4/python-lz4",
+    "upstream_facing": false,
+    "upstream_repository_id": 57201963
+  },
+  "digests": {
+    "task_id": "0ea257447256267ae3b4a7b329afa29676eb012108540eb1b4f79e8051aaa86a"
+  },
+  "evidence_id": "task-0ea257447256267ae3b4a7b329afa296",
+  "kind": "task",
+  "policy_version": "2026-11-18.1-proposed",
+  "schema_version": 1,
+  "summary": "Task file of the development_repair task python-lz4--python-lz4/13@g0.r9:development_repair"
+}

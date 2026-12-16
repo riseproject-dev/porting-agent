@@ -1,0 +1,40 @@
+{
+  "at": "2026-12-16T20:43:37.528942+00:00",
+  "cause": {
+    "id": "run-completed",
+    "type": "tick"
+  },
+  "contribution_id": "cmake-wheel--cmeel-console-bridge/34",
+  "details": {
+    "from_state": "development.agent_running",
+    "pipeline_failure": {
+      "free_count": null,
+      "job": "agent",
+      "release": "changed",
+      "run_id": "49897970337",
+      "step": "Start the isolated build daemon",
+      "version": "e4f8d1b3bbad97a2be3c309818b01ca0f9e0d2d39dc9f12d62dd3a2404138bd7"
+    },
+    "result": "missing",
+    "run_conclusion": "failure",
+    "run_state": "completed",
+    "to_state": "development.agent_running",
+    "verb": "reallocate_after_pipeline_failure",
+    "work": "cmake-wheel--cmeel-console-bridge/34@g0.r5:development_repair",
+    "worker_run": "49897970337"
+  },
+  "from": {
+    "revision": 5
+  },
+  "kind": "reallocate_after_pipeline_failure",
+  "revision_bumped": true,
+  "run": {
+    "attempt": 1,
+    "id": 49900135199
+  },
+  "schema_version": 1,
+  "sequence": 20,
+  "to": {
+    "revision": 6
+  }
+}
