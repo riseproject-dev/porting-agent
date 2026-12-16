@@ -55,6 +55,7 @@ from pathlib import Path
 from typing import Any, Callable
 
 import collect
+import comment_links
 import isolation
 import lifecycle
 from branches import DEV_REF, UPSTREAM_REF
@@ -425,7 +426,8 @@ def build_package(record: dict, *, plan: dict, ci: dict, review: dict, commits: 
         f"- Source: {_code(fork)} (id {_code(record['fork'].get('repository_id'), 20)}), "
         f"branch `{UPSTREAM_REF}`, built from the reviewed series of the approved head "
         f"`{approval['head']}` of `riscv64-dev`"
-        + (f" (development PR #{int(dev)}, which stays open)" if isinstance(dev, int) else ""),
+        + (f" (development PR [`{fork}#{int(dev)}`](https://github.com/{fork}/pull/{int(dev)}), "
+           "which stays open)" if isinstance(dev, int) else ""),
         f"- Exact head: `{head}`",
         _FILES_LINE,
         f"- CI: {testing}. Checks: [commit {ci_head[:7]}](https://github.com/{fork}/commit/{ci_head})",
@@ -463,7 +465,10 @@ def build_package(record: dict, *, plan: dict, ci: dict, review: dict, commits: 
         "",
         submission_marker(record),
     ]
-    comment = _fit_files("\n".join(lines), files)
+    # Every issue and pull request is named in full (`owner/repo#N`): the
+    # comment is on the tracking issue, where a bare `#N` would name an
+    # issue of the control repository. A `#N` is in the upstream.
+    comment = _fit_files(comment_links.link_references("\n".join(lines), upstream), files)
     return {"title": title, "body": body, "link": link, "body_in_link": body_in_link,
             "comment": comment, "marker": submission_marker(record),
             "digest": hashlib.sha256(comment.encode()).hexdigest()}
@@ -660,7 +665,7 @@ def upstream_branch_blocked(read_api: collect.Api, record: dict) -> str | None:
     open_prs = collect.fork_pull_requests(read_api, fork["name"], UPSTREAM_REF)
     if open_prs:
         return (f"a pull request of {fork['name']} is open from {UPSTREAM_REF}: "
-                + ", ".join(f"#{p.get('number')}" for p in open_prs[:5])
+                + ", ".join(f"{fork['name']}#{p.get('number')}" for p in open_prs[:5])
                 + f"; {UPSTREAM_REF} is not written while it heads one")
     return None
 

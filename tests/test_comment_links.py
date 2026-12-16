@@ -140,7 +140,7 @@ class TestLinks(unittest.TestCase):
         body = dev_pr.body(record, SHA_A)
         self.assertIn(dev_pr.marker(record, SHA_A), body)
         self.check("dev pr", body)
-        self.assertIn("[issue #", body)
+        self.assertIn("[`riseproject-dev/porting-agent#12`](https://github.com/riseproject-dev/porting-agent/issues/12)", body)
         from tests import test_handoff as th
         world = th.through(th.PACKAGE_STATE)
         rec = world.record
@@ -183,8 +183,8 @@ class TestLinkedReferences(unittest.TestCase):
         self.assertEqual(
             refs("Open PR `google/brotli#1636` and issue `#1637`; PR #669, see o/r#3.", "google/brotli"),
             "Open PR [`google/brotli#1636`](https://github.com/google/brotli/issues/1636) and issue "
-            "[`#1637`](https://github.com/google/brotli/issues/1637); PR "
-            "[`#669`](https://github.com/google/brotli/issues/669), see "
+            "[`google/brotli#1637`](https://github.com/google/brotli/issues/1637); PR "
+            "[`google/brotli#669`](https://github.com/google/brotli/issues/669), see "
             "[`o/r#3`](https://github.com/o/r/issues/3).")
         self.assertEqual(refs("by `@eustas` at `o/r@0123abc`"),
                          "by [`@eustas`](https://github.com/eustas) at "
@@ -197,5 +197,19 @@ class TestLinkedReferences(unittest.TestCase):
                      "<!-- upstreaming-ledger:o--r/8:20 -->", "## Heading", "&#64;x", "``@x``",
                      "https://github.com/o/r/pull/1#issuecomment-2", "```\n`o/r#1` #2\n```"):
             self.assertEqual(refs(text, "o/r"), text)
-        # Without a repository, `#N` names no page.
-        self.assertEqual(refs("`#5` and #5"), "`#5` and #5")
+        # Without a repository, `#N` names no page, and a bare one is put in
+        # a code span so that GitHub links it nowhere.
+        self.assertEqual(refs("`#5` and #5"), "`#5` and `#5`")
+
+    def test_an_issue_or_pull_request_is_named_in_full(self):
+        refs = comment_links.link_references
+        # A link whose text is only the number takes the full name of its page.
+        self.assertEqual(refs("PR [#4](https://github.com/f/r/pull/4) and [`#5`](https://github.com/u/r/issues/5)"),
+                         "PR [`f/r#4`](https://github.com/f/r/pull/4) and "
+                         "[`u/r#5`](https://github.com/u/r/issues/5)")
+        # Any other text, or a page that is not an issue or pull request, is kept.
+        for text in ("[the development PR](https://github.com/f/r/pull/4)",
+                     "[#4](https://example.com/4)", "[#4](https://github.com/f/r/commit/4)"):
+            self.assertEqual(refs(text, "o/r"), text)
+        self.assertEqual(comment_links.issue_link("f/r", 4, "pull"),
+                         "[`f/r#4`](https://github.com/f/r/pull/4)")

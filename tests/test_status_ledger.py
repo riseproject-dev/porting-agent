@@ -476,7 +476,7 @@ class TestWordingIsTheTable(unittest.TestCase):
         event["details"].update(pr_number=4)
         body = status_ledger.render(event, contribution(), "https://github.com/run")
         self.assertIn("`open_development_pr` by the controller", body)
-        self.assertIn("Development PR [`#4`](https://github.com/riseproject-upstreaming/proj/pull/4).", body)
+        self.assertIn("Development PR [`riseproject-upstreaming/proj#4`](https://github.com/riseproject-upstreaming/proj/pull/4).", body)
         waiting = contribution(activity="waiting_human", pending_human_action={
             "kind": lifecycle.DEVELOPMENT_PR_NOT_OPENED, "requested_at": NOW,
             "reminded_at": None, "escalated_at": None, "counter": "github_failures"})

@@ -44,6 +44,7 @@ import sys
 from pathlib import Path
 from typing import Any
 
+import comment_links
 import worker_report
 from common import APP_COMMIT_NAME
 
@@ -212,7 +213,7 @@ def _rounds(count: int) -> str:
     return f"{count} round" + ("" if count == 1 else "s")
 
 
-def comment_body(loop: dict, head: str) -> str:
+def comment_body(loop: dict, head: str, upstream: str | None = None) -> str:
     """The comment on the commit the worker pushed: a line on the review, what
     to do, one bullet per finding, and the detail and the reviewers' summary
     in a collapsed block. The loop and its findings are inert text; every
@@ -254,7 +255,9 @@ def comment_body(loop: dict, head: str) -> str:
     lines += ["<details>", "<summary>Findings and summary</summary>", "", *more,
               "The reviewers' summary:", "", *handoff._fenced(loop["summary"]), "", "</details>", "",
               COMMENT_MARKER.format(head)]
-    return handoff.neutralize_mentions("\n".join(lines))[0]
+    # Every issue and pull request is named in full: a `#N` is in
+    # ``upstream``, the project the patch is for.
+    return comment_links.link_references(handoff.neutralize_mentions("\n".join(lines))[0], upstream)
 
 
 def comment(api: Any, fork: str, head: str, body: str) -> str:
@@ -306,7 +309,7 @@ def main(argv: list[str] | None = None) -> int:
             return 0
         loop = worker_report.clean_tree(loop)
         print(comment(review_response.Api(token), args.fork, args.head,
-                      comment_body(loop, args.head)))
+                      comment_body(loop, args.head, task.get("upstream"))))
     except Exception as error:  # noqa: BLE001 - never fails the publication
         print(f"the review loop comment was not posted: {worker_report.clean(str(error), 300)}",
               file=sys.stderr)

@@ -23,7 +23,7 @@ from dataclasses import dataclass
 from pathlib import Path
 from typing import Any
 
-from comment_links import linkify
+from comment_links import link_references, linkify
 
 
 class ResponseError(RuntimeError):
@@ -92,15 +92,17 @@ def marker(comment_id: int, head: str) -> str:
     return f"<!-- upstreaming-feedback-response:{comment_id}:{head} -->"
 
 
-def short_reply(summary: str) -> str:
+def short_reply(summary: str, upstream: str | None = None) -> str:
     """The worker's response text as one line, whole: the worker writes it
-    short, and the Result schema bounds it."""
-    return linkify(" ".join(str(summary).split()))
+    short, and the Result schema bounds it. Every issue and pull request it
+    names is a full link: a ``#N`` of the worker is in ``upstream``, the
+    project it works on."""
+    return link_references(linkify(" ".join(str(summary).split())), upstream)
 
 
-def response_body(item: Feedback, summary: str, head: str) -> str:
+def response_body(item: Feedback, summary: str, head: str, upstream: str | None = None) -> str:
     mention = f"@{item.reviewer} " if item.reviewer else ""
-    return f"{mention}{short_reply(summary)}\n\n{marker(item.id, head)}"
+    return f"{mention}{short_reply(summary, upstream)}\n\n{marker(item.id, head)}"
 
 
 def review_threads(api: Api, owner: str, name: str, number: int) -> list[dict]:
@@ -150,7 +152,8 @@ def apply(api: Api, *, record: dict, task: dict, proposal: dict, outcome: dict,
     for comment_id in sorted(feedback):
         item = feedback[comment_id]
         tag = marker(comment_id, head)
-        body = response_body(item, responses[comment_id], head)
+        body = response_body(item, responses[comment_id], head,
+                             (record.get("upstream") or {}).get("full_name"))
         if not any(tag in existing for existing in existing_bodies):
             if item.kind == "inline":
                 api.call("POST", f"/repos/{repository}/pulls/{number}/comments/{comment_id}/replies", {"body": body}, attempts=1)

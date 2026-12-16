@@ -177,7 +177,7 @@ class TestMarkerAndBody(unittest.TestCase):
         self.assertLess(len(text), 600)
         self.assertIn("## riscv64 development", text)
         self.assertIn("This is not an upstream submission.", text)
-        self.assertIn("- Tracking issue: [issue #12](https://github.com/", text)
+        self.assertIn("- Tracking issue: [`riseproject-dev/porting-agent#12`](https://github.com/riseproject-dev/porting-agent/issues/12)", text)
         self.assertIn("- Verified plan: `plan-1`", text)
         self.assertIn("<details>\n<summary>Allowed paths</summary>", text)
         self.assertNotIn("wheel", text)

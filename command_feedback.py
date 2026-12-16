@@ -10,7 +10,7 @@ from pathlib import Path
 
 import commands
 import engine
-from comment_links import link
+from comment_links import link, link_references
 from common import CONTROL_REPO
 from status_ledger import Api, LedgerError, issue_comments, issue_gone
 
@@ -83,7 +83,9 @@ def render(receipt: dict, original: dict) -> str:
             lines += ["", f"```text\n{form}\n```"]
         if why:
             lines += ["", f"- Reason: {short_reason}"]
-        return "\n".join(lines) + f"\n\n{sent}\n\n{marker}"
+        # A `#N` here was written on the tracking issue, so it is in the
+        # control repository; every reference is named in full.
+        return link_references("\n".join(lines) + f"\n\n{sent}\n\n{marker}", CONTROL_REPO)
 
     if reason == "already paused":
         revision = receipt.get("revision")
