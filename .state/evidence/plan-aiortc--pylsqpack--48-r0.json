@@ -1,0 +1,801 @@
+{
+  "collected_at": "2026-12-16T21:50:13.954758+00:00",
+  "contribution_id": "aiortc--pylsqpack/48",
+  "data": {
+    "ci": {
+      "workflows": [
+        {
+          "actions": [
+            {
+              "name": "actions/checkout",
+              "version": "v7"
+            },
+            {
+              "name": "actions/setup-python",
+              "version": "v7"
+            },
+            {
+              "name": "actions/upload-artifact",
+              "version": "v7"
+            }
+          ],
+          "matrix_change_lines": 2,
+          "matrix_excerpt": "        include:\n          - os: macos-15\n            arch: arm64\n          - os: macos-15-intel\n            arch: x86_64\n          - os: ubuntu-24.04-arm\n            arch: aarch64\n          # Docker on the Ubuntu 26.04 image denies 32-bit containers network\n          # access: https://github.com/actions/runner-images/issues/14790\n          - os: ubuntu-24.04\n            arch: i686\n          - os: ubuntu-latest\n            arch: x86_64\n          - os: windows-latest\n            arch: AMD64\n          - os: windows-latest\n            arch: x86\n          - os: windows-11-arm\n            arch: ARM64",
+          "origin": "hand_written",
+          "path": ".github/workflows/build.yml",
+          "proposed_change": "diff --git a/.github/workflows/build.yml b/.github/workflows/build.yml\n--- a/.github/workflows/build.yml\n+++ b/.github/workflows/build.yml\n@@ -35,6 +35,8 @@ jobs:\n           - os: ubuntu-24.04\n             arch: i686\n           - os: ubuntu-latest\n             arch: x86_64\n+          - os: ubuntu-24.04-riscv\n+            arch: riscv64\n           - os: windows-latest\n             arch: AMD64\n@@ -45,6 +47,7 @@ jobs:\n       - uses: actions/checkout@v7\n         with:\n           submodules: true\n       - uses: actions/setup-python@v7\n+        if: matrix.arch != 'riscv64'\n         with:\n           python-version: \"3.11\"\n       - name: Build wheels\n@@ -54,6 +57,6 @@ jobs:\n           CIBW_SKIP: 'cp3??t-*'\n           CIBW_TEST_COMMAND: python -m unittest discover -s {project}/tests\n         run: |\n-          pip install cibuildwheel\n-          cibuildwheel --output-dir dist\n+          python3 -m pip install cibuildwheel\n+          python3 -m cibuildwheel --output-dir dist",
+          "runners": [
+            {
+              "custom": false,
+              "label": "ubuntu-latest"
+            },
+            {
+              "custom": false,
+              "label": "macos-15"
+            },
+            {
+              "custom": false,
+              "label": "macos-15-intel"
+            },
+            {
+              "custom": false,
+              "label": "ubuntu-24.04-arm"
+            },
+            {
+              "custom": false,
+              "label": "ubuntu-24.04"
+            },
+            {
+              "custom": false,
+              "label": "windows-latest"
+            },
+            {
+              "custom": false,
+              "label": "windows-11-arm"
+            }
+          ],
+          "toolchain_setup": [
+            "actions/setup-python@v7"
+          ]
+        },
+        {
+          "actions": [
+            {
+              "name": "actions/checkout",
+              "version": "v7"
+            },
+            {
+              "name": "actions/setup-python",
+              "version": "v7"
+            }
+          ],
+          "origin": "hand_written",
+          "path": ".github/workflows/tests.yml",
+          "runners": [
+            {
+              "custom": false,
+              "label": "ubuntu-latest"
+            },
+            {
+              "custom": false,
+              "label": "macos-latest"
+            },
+            {
+              "custom": false,
+              "label": "windows-latest"
+            }
+          ],
+          "toolchain_setup": [
+            "actions/setup-python@v7"
+          ]
+        },
+        {
+          "actions": [
+            {
+              "name": "actions/download-artifact",
+              "version": "v8"
+            },
+            {
+              "name": "pypa/gh-action-pypi-publish",
+              "version": "release/v1"
+            }
+          ],
+          "origin": "hand_written",
+          "path": ".github/workflows/release.yml",
+          "runners": [
+            {
+              "custom": false,
+              "label": "ubuntu-latest"
+            }
+          ],
+          "toolchain_setup": []
+        }
+      ]
+    },
+    "contribution_guidelines": {
+      "commit_conventions": {
+        "examples": [
+          "Build aarch64 wheels natively",
+          "Build binary wheels for musllinux",
+          "Build wheels for Windows / AMD64",
+          "Build i686 wheels on Ubuntu 24.04",
+          "Publish to PyPI using trusted publishing"
+        ],
+        "observations": "Since 2023, commits dropped older bracketed prefixes (`[package]`, `[tests]`, `[vendor]`) in favor of plain capitalized imperative titles under 72 characters with no trailing period. Optional commit bodies wrap around 72 characters and explain why the change is made. No DCO (`Signed-off-by:`) or CLA is used. Focused PRs are typically 1 commit and rebased cleanly on `main`.",
+        "rules": {
+          "body_line_max_length": 72,
+          "body_required": false,
+          "max_commits": null,
+          "signed_off_by_required": false,
+          "title_capitalization": "upper",
+          "title_max_length": 72,
+          "title_prefix_required": false,
+          "title_prefixes": [],
+          "title_trailing_period": "forbidden"
+        },
+        "sample": {
+          "commits": 120,
+          "range": "last 120 non-merge commits on main up to 2b08e45005b05be23d9590701406c7a08e83af95"
+        },
+        "sources": [
+          {
+            "finding": "Measured the last 120 non-merge commits on `main` (out of 150 total): median title length 36, p90 51, max 70; 0 trailing periods, 0 `Signed-off-by:` trailers, 35 commits with bodies.",
+            "url": "https://github.com/aiortc/pylsqpack/commits/2b08e45005b05be23d9590701406c7a08e83af95"
+          },
+          {
+            "finding": "Last 20 non-merge commits touching `.github/workflows/` all use concise, capitalized, imperative sentences with no prefix and no trailing period (e.g., `Build aarch64 wheels natively`, `Build i686 wheels on Ubuntu 24.04`).",
+            "url": "https://github.com/aiortc/pylsqpack/commits/2b08e45005b05be23d9590701406c7a08e83af95/.github/workflows"
+          }
+        ],
+        "title_lengths": {
+          "max": 70,
+          "median": 36,
+          "p90": 51
+        }
+      },
+      "contributing": {
+        "documents": [],
+        "instructions": [],
+        "searched": [
+          "CONTRIBUTING.md",
+          "CONTRIBUTING.rst",
+          ".github/CONTRIBUTING.md",
+          ".github/CONTRIBUTING.rst",
+          "docs/contributing.rst",
+          "docs/contributing.md",
+          "DEVELOPMENT.md",
+          "aiortc/.github (404 Not Found)"
+        ],
+        "sources": [
+          {
+            "finding": "Root directory contains no `CONTRIBUTING.md`, `CONTRIBUTING.rst`, or `DEVELOPMENT.md`.",
+            "url": "https://github.com/aiortc/pylsqpack/tree/2b08e45005b05be23d9590701406c7a08e83af95"
+          },
+          {
+            "finding": "`.github/` contains only `workflows/`; no contributing guide exists there or in `aiortc/.github`.",
+            "url": "https://github.com/aiortc/pylsqpack/tree/2b08e45005b05be23d9590701406c7a08e83af95/.github"
+          },
+          {
+            "finding": "`docs/` contains no contributing guide.",
+            "url": "https://github.com/aiortc/pylsqpack/tree/2b08e45005b05be23d9590701406c7a08e83af95/docs"
+          }
+        ],
+        "status": "none_found"
+      },
+      "pull_request_template": {
+        "searched": [
+          "PULL_REQUEST_TEMPLATE.md",
+          "pull_request_template.md",
+          ".github/PULL_REQUEST_TEMPLATE.md",
+          ".github/pull_request_template.md",
+          ".github/PULL_REQUEST_TEMPLATE/",
+          "docs/PULL_REQUEST_TEMPLATE.md",
+          "docs/pull_request_template.md",
+          "aiortc/.github (404 Not Found)"
+        ],
+        "sources": [
+          {
+            "finding": "Root directory contains no `PULL_REQUEST_TEMPLATE.md` or `pull_request_template.md`.",
+            "url": "https://github.com/aiortc/pylsqpack/tree/2b08e45005b05be23d9590701406c7a08e83af95"
+          },
+          {
+            "finding": "`.github/` contains only `workflows/`; no pull request template file or directory exists, and `aiortc/.github` returns 404.",
+            "url": "https://github.com/aiortc/pylsqpack/tree/2b08e45005b05be23d9590701406c7a08e83af95/.github"
+          },
+          {
+            "finding": "`docs/` contains only `Makefile`, `api.rst`, `changelog.rst`, `conf.py`, `index.rst`, and `license.rst`.",
+            "url": "https://github.com/aiortc/pylsqpack/tree/2b08e45005b05be23d9590701406c7a08e83af95/docs"
+          }
+        ],
+        "status": "none_found",
+        "templates": []
+      },
+      "reviewers": {
+        "expectations": [
+          "Keep the PR small and focused on a single concern (`#53`).",
+          "Keep the branch cleanly rebased on `main` so all GitHub Actions checks run and pass (`#48`).",
+          "Explain the user value of the new wheel architecture clearly in the PR description (`#27`).",
+          "Follow the existing native-per-architecture runner pattern (`#33`) and do not touch `docs/changelog.rst` (handled in release PRs)."
+        ],
+        "paths": [
+          {
+            "codeowners": [],
+            "path": ".github/workflows/build.yml",
+            "reviewers": [
+              {
+                "expectations": "Keep the PR minimal and strictly scoped to adding `riscv64` wheels, cleanly rebased on `main` with all CI jobs (`docs`, `lint`, `test`, `package`) passing, and explain clearly why `riscv64` wheels are needed and how the runner works.",
+                "login": "jlaine",
+                "review_urls": [
+                  "https://github.com/aiortc/pylsqpack/pull/53#issuecomment-4150111809",
+                  "https://github.com/aiortc/pylsqpack/pull/27#issuecomment-1872125508",
+                  "https://github.com/aiortc/pylsqpack/pull/48#issuecomment-3383457605"
+                ],
+                "role": "Repository owner and sole maintainer of `aiortc/pylsqpack`"
+              }
+            ]
+          }
+        ],
+        "searched": [
+          "CODEOWNERS",
+          ".github/CODEOWNERS",
+          "docs/CODEOWNERS",
+          "git log -- .github/workflows/build.yml",
+          "PRs #11, #27, #33, #39, #44, #48, #53, #76, #79"
+        ],
+        "sources": [
+          {
+            "finding": "`@jlaine` authored and merged the native `aarch64` runner migration in `.github/workflows/tests.yml` (later moved to `build.yml` in `#79`).",
+            "url": "https://github.com/aiortc/pylsqpack/pull/33"
+          },
+          {
+            "finding": "`@jlaine` authored and merged `.github/workflows/build.yml` and `.github/workflows/release.yml`.",
+            "url": "https://github.com/aiortc/pylsqpack/pull/79"
+          },
+          {
+            "finding": "`@jlaine` expects small, single-purpose PRs rather than multi-topic changes.",
+            "url": "https://github.com/aiortc/pylsqpack/pull/53#issuecomment-4150111809"
+          },
+          {
+            "finding": "`@jlaine` expects clear justification for any new wheel architecture or format.",
+            "url": "https://github.com/aiortc/pylsqpack/pull/27#issuecomment-1872125508"
+          },
+          {
+            "finding": "`@jlaine` expects PR branches to be rebased cleanly on `main` with passing CI.",
+            "url": "https://github.com/aiortc/pylsqpack/pull/48#issuecomment-3383457605"
+          }
+        ],
+        "status": "found"
+      },
+      "series_requirements": []
+    },
+    "contribution_id": "aiortc--pylsqpack/48",
+    "dependency_graph": {
+      "assessment": "`pylsqpack` is a Level-0 leaf package with zero runtime or test dependencies, pure-Python `setuptools>=70.1` as its sole build dependency, and `aioquic` as its primary reverse dependency. In `project-graph`, `https://packagegraph.github.io/d/pkg/pypi/index/any/pylsqpack/1.1.3` has zero direct or transitive runtime dependencies, matching `pyproject.toml` and PyPI metadata (`requires_dist: null`). Reverse dependencies in `project-graph` are `aioquic/1.9.3` and `ai-parrot-server/3.0.0` on PyPI, and `python3-aioquic/1.2.0-1build1` on Debian/Ubuntu Resolute `riscv64` (`python3-pylsqpack` `0.3.23-1`, which depends only on `libc6` and `python3`). The C library `ls-qpack` (v2.7.0, including `xxhash.c`) is vendored as a git submodule under `vendor/ls-qpack` rather than fetched from an external registry. Because `setuptools` ships pure-Python `py3-none-any` wheels on public PyPI and tests use only stdlib `unittest`, no `PIP_EXTRA_INDEX_URL` or RISE wheel index is required.",
+      "canonical_project": "https://packagegraph.github.io/d/pkg/pypi/index/any/pylsqpack",
+      "query": {
+        "sparql": "PREFIX core: <https://purl.org/packagegraph/ontology/core#>\nSELECT ?rel ?target ?targetName ?targetVer WHERE {\n  {\n    <https://packagegraph.github.io/d/pkg/pypi/index/any/pylsqpack/1.1.3> ?rel ?target .\n    FILTER(?rel IN (core:dependsOn, core:hasDirectDependency, core:hasDependency, core:isDirectDependencyOf))\n  } UNION {\n    <https://packagegraph.github.io/d/pkg/pypi/index/any/pylsqpack> ?rel ?target .\n    FILTER(?rel IN (core:dependsOn, core:hasDirectDependency, core:hasDependency, core:isDirectDependencyOf))\n  } UNION {\n    ?target ?rel <https://packagegraph.github.io/d/pkg/pypi/index/any/pylsqpack> .\n    FILTER(?rel IN (core:dependsOn, core:hasDirectDependency, core:hasDependency))\n  }\n  OPTIONAL { ?target core:packageName ?targetName }\n  OPTIONAL { ?target core:versionString ?targetVer }\n} LIMIT 200"
+      },
+      "result": {
+        "head": {
+          "vars": [
+            "rel",
+            "target",
+            "targetName",
+            "targetVer"
+          ]
+        },
+        "results": {
+          "bindings": [
+            {
+              "rel": {
+                "type": "uri",
+                "value": "https://purl.org/packagegraph/ontology/core#isDirectDependencyOf"
+              },
+              "target": {
+                "type": "uri",
+                "value": "https://packagegraph.github.io/d/pkg/pypi/index/any/aioquic/1.9.3"
+              },
+              "targetName": {
+                "type": "literal",
+                "value": "aioquic"
+              }
+            },
+            {
+              "rel": {
+                "type": "uri",
+                "value": "https://purl.org/packagegraph/ontology/core#isDirectDependencyOf"
+              },
+              "target": {
+                "type": "uri",
+                "value": "https://packagegraph.github.io/d/pkg/pypi/index/any/ai-parrot-server/3.0.0"
+              },
+              "targetName": {
+                "type": "literal",
+                "value": "ai-parrot-server"
+              }
+            }
+          ]
+        }
+      },
+      "success": true,
+      "tool": "project_graph_query"
+    },
+    "ecosystem_report": {
+      "status": "absent"
+    },
+    "expected_revision": 0,
+    "highlights": [
+      "`pylsqpack` is a C99 Python extension wrapping the vendored `ls-qpack` HTTP/3 QPACK library with `cp310-abi3` wheels on PyPI.",
+      "PyPI `1.1.3` ships `x86_64`, `aarch64`, and `i686` Linux wheels (`manylinux` and `musllinux`) but no `riscv64` wheels.",
+      "Docker verification on `linux/riscv64` built `pylsqpack 1.1.3` cleanly with zero source changes and passed all 44 unit tests.",
+      "Decision: `develop` (`configuration_integration`) to add a `riscv64` row to `.github/workflows/build.yml` on `ubuntu-24.04-riscv`.",
+      "Both `tests.yml` and `release.yml` already reuse `.github/workflows/build.yml`, so one matrix row covers CI testing and PyPI publishing."
+    ],
+    "history": [],
+    "maintainers": [
+      {
+        "name": "Jeremy Lainé (`@jlaine`)",
+        "role": "Repository owner, sole active maintainer, reviewer, and PyPI release owner of `aiortc/pylsqpack`.",
+        "sources": [
+          "https://github.com/aiortc/pylsqpack/blob/2b08e45005b05be23d9590701406c7a08e83af95/pyproject.toml",
+          "https://github.com/aiortc/pylsqpack/pull/33",
+          "https://github.com/aiortc/pylsqpack/pull/53#issuecomment-4150111809",
+          "https://github.com/aiortc/pylsqpack/pull/79"
+        ]
+      }
+    ],
+    "project": {
+      "build_and_test": "`pyproject.toml` configures `setuptools>=70.1` with `setuptools.build_meta`. `setup.py` compiles a single C99 extension `pylsqpack._binding` (`Py_LIMITED_API=0x030A0000`, `py_limited_api=cp310`) from `src/pylsqpack/binding.c`, `vendor/ls-qpack/lsqpack.c`, and `vendor/ls-qpack/deps/xxhash/xxhash.c` (with `-std=c99` on non-Windows platforms). The `vendor/ls-qpack` git submodule must be checked out (`submodules: true`).\n\nCI runs in `.github/workflows/tests.yml` (on `push` and `pull_request`):\n\n- `docs`: installs `.` and `requirements/docs.txt` (`sphinx`) and runs `make -C docs html SPHINXOPTS=-W`.\n- `lint`: installs `requirements/lint.txt` (`check-manifest`, `mypy`, `ruff`) and runs `ruff check`, `ruff format --check --diff`, `mypy`, and `check-manifest`.\n- `test`: runs `pip install .` and `python -m unittest discover -v` across Python 3.10 through 3.15 on `ubuntu-latest`, `macos-latest`, and `windows-latest`.\n- `package`: calls `.github/workflows/build.yml`, which builds the sdist (`python -m build --sdist`) and builds and tests `cp310-abi3` wheels via `cibuildwheel --output-dir dist` with `CIBW_TEST_COMMAND: python -m unittest discover -s {project}/tests`.",
+      "build_systems": [
+        "setuptools",
+        "cibuildwheel"
+      ],
+      "languages": [
+        "Python",
+        "C"
+      ],
+      "release_channels": [
+        {
+          "evidence": "PyPI JSON API for `pylsqpack` `1.1.3` (`https://pypi.org/pypi/pylsqpack/1.1.3/json`) lists 11 `cp310-abi3` wheels (`macosx_10_9_x86_64`, `macosx_11_0_arm64`, `manylinux` `x86_64`/`aarch64`/`i686`, `musllinux_1_2` `x86_64`/`aarch64`/`i686`, `win32`/`win_amd64`/`win_arm64`) and 1 sdist (`pylsqpack-1.1.3.tar.gz`), with no `riscv64` wheel.",
+          "kind": "pypi",
+          "name": "pylsqpack",
+          "riscv64": "absent",
+          "url": "https://pypi.org/project/pylsqpack/"
+        },
+        {
+          "evidence": "`project-graph` records `pkg:deb/debian/python3-pylsqpack@0.3.23-1?arch=riscv64` in Ubuntu Resolute (`universe`), and Debian ships `python3-pylsqpack`.",
+          "kind": "distribution_package",
+          "name": "python3-pylsqpack (Ubuntu/Debian)",
+          "riscv64": "published",
+          "url": "https://packages.debian.org/stable/python/python3-pylsqpack"
+        },
+        {
+          "evidence": "Alpine Linux v3.25 and edge `community` repositories publish `py3-pylsqpack` `0.3.23-r2` for `riscv64`.",
+          "kind": "distribution_package",
+          "name": "py3-pylsqpack (Alpine Linux)",
+          "riscv64": "published",
+          "url": "https://pkgs.alpinelinux.org/package/v3.25/community/riscv64/py3-pylsqpack"
+        },
+        {
+          "evidence": "RISE downstream index hosts `pylsqpack-0.3.24-cp310-abi3-manylinux_2_31_riscv64.manylinux_2_39_riscv64.whl` and `pylsqpack-1.0.0-cp311-abi3-manylinux_2_31_riscv64.manylinux_2_39_riscv64.whl`, built by `riseproject-dev/python-wheels`.",
+          "kind": "other",
+          "name": "RISE Python wheels index",
+          "riscv64": "published",
+          "url": "https://pypi.riseproject.dev/simple/pylsqpack/"
+        }
+      ],
+      "riscv64_toolchain": "Standard C99 and CPython 3.10-3.15 toolchains are fully available on `linux/riscv64`. `cibuildwheel` (>= 3.1.2) supports `riscv64` by default with both `manylinux_2_39_riscv64` and `musllinux_1_2_riscv64` images on `quay.io`, and PyPI accepts `riscv64` wheels. All build requirements (`setuptools>=70.1`, pure-Python `py3-none-any` wheel `setuptools-84.2.1-py3-none-any.whl`) and runtime/test requirements (none, standard library `unittest` only) are available on public PyPI without requiring `pypi.riseproject.dev`.\n\nDirect verification in Docker (`docker run --rm --platform linux/riscv64 --user 0:0 -v \"$PWD/fork:/workspace:ro\" -w /tmp ghcr.io/riseproject-dev/porting-agent/ubuntu-24.04-riscv@sha256:b33f2c5ff1abf218e552a37671844e5c39db7560e1f244df10abfccda4480702 ...`) with `vendor/ls-qpack` checked out at pinned commit `91567706c41c0d97ab8dc576873ecd472d7869fa` (v2.7.0), GCC 13.3.0, and Python 3.12.3 built `pylsqpack-1.1.3-cp310-abi3-linux_riscv64.whl` cleanly and passed all 44 unit tests in 0.138s."
+    },
+    "proposal": {
+      "admission_class": "configuration_integration",
+      "allowed_paths": [
+        ".github/workflows/build.yml"
+      ],
+      "decision": "develop",
+      "next_steps": [
+        "Implement the `.github/workflows/build.yml` change on the `riscv64-dev` branch of `riseproject-upstreaming/pylsqpack`.",
+        "Verify on fork CI that `package-wheel` builds both `manylinux_2_39_riscv64` and `musllinux_1_2_riscv64` `cp310-abi3` wheels and passes `unittest` across CPython 3.10-3.15.",
+        "Verify all existing jobs (`docs`, `lint`, `test`, and other wheel targets) remain green."
+      ],
+      "path_coverage": [
+        {
+          "area": "build",
+          "assessment": "`.github/workflows/build.yml` defines the `package-wheel` `cibuildwheel` matrix and needs a `riscv64` runner entry (`ubuntu-24.04-riscv`) plus `riscv64`-compatible host Python handling for invoking `cibuildwheel`.",
+          "paths": [
+            ".github/workflows/build.yml"
+          ]
+        },
+        {
+          "area": "test",
+          "assessment": "`package-wheel` in `.github/workflows/build.yml` runs `CIBW_TEST_COMMAND: python -m unittest discover -s {project}/tests` inside the `manylinux_2_39_riscv64` and `musllinux_1_2_riscv64` containers across CPython 3.10-3.15. `.github/workflows/tests.yml` already calls `build.yml` on every push and pull request without changes.",
+          "paths": [
+            ".github/workflows/build.yml"
+          ]
+        },
+        {
+          "area": "release",
+          "assessment": "`.github/workflows/release.yml` calls `.github/workflows/build.yml`, downloads all uploaded `dist-*` artifacts with `merge-multiple: true`, and publishes everything in `dist/` to PyPI via trusted publishing. No changes to `release.yml` are required.",
+          "paths": []
+        },
+        {
+          "area": "packaging",
+          "assessment": "`pyproject.toml` (`setuptools>=70.1`), `setup.py` (`cp310-abi3` limited API, `-std=c99`), and `MANIFEST.in` already produce a valid `cp310-abi3` wheel on `linux/riscv64` as verified in Docker.",
+          "paths": []
+        },
+        {
+          "area": "documentation",
+          "assessment": "`README.rst` and `docs/` do not list supported CPU architectures or wheel matrices, and `docs/changelog.rst` is updated only in dedicated release PRs by `@jlaine`.",
+          "paths": []
+        },
+        {
+          "area": "native_sources",
+          "assessment": "`src/pylsqpack/binding.c` and vendored `vendor/ls-qpack` 2.7.0 (`lsqpack.c` and `deps/xxhash/xxhash.c`) compile cleanly under GCC 13.3.0 (`-std=c99`) on `linux/riscv64` and pass all 44 unit tests with zero modifications.",
+          "paths": []
+        }
+      ],
+      "rationale": "`aiortc/pylsqpack` is a Level-0 leaf package with zero runtime or test dependencies, pure-Python `setuptools>=70.1` as its sole build dependency, and vendored C99 `ls-qpack` 2.7.0 + `xxhash.c`. PyPI `1.1.3` already ships 11 `cp310-abi3` wheels across Linux (`x86_64`, `aarch64`, `i686` for both `manylinux` and `musllinux`), macOS (`x86_64`, `arm64`), and Windows (`win32`, `win_amd64`, `win_arm64`), but lacks `riscv64` wheels.\n\nDirect verification in Docker (`linux/riscv64`, GCC 13.3.0, Python 3.12.3) with `vendor/ls-qpack` at pinned commit `91567706c41c0d97ab8dc576873ecd472d7869fa` built `pylsqpack-1.1.3-cp310-abi3-linux_riscv64.whl` cleanly and passed all 44 unit tests in 0.138s. No source, packaging, or documentation changes are needed.\n\n### Architecture precedent and runner topology\n\n`.github/workflows/build.yml` uses a **dedicated native-per-architecture runner topology**:\n\n- `ubuntu-24.04-arm` (`aarch64`), migrated from `ubuntu-latest` + QEMU in `#33` ('We no longer need to use QEMU emulation, use a native aarch64 runner')\n- `ubuntu-24.04` (`i686`)\n- `ubuntu-latest` (`x86_64`)\n- `macos-15` (`arm64`), `macos-15-intel` (`x86_64`)\n- `windows-latest` (`AMD64`, `x86`), `windows-11-arm` (`ARM64`)\n\nBecause this repository uses dedicated native runner rows with no QEMU step, the recommended approach is adding `- os: ubuntu-24.04-riscv` / `arch: riscv64` to `package-wheel` in `.github/workflows/build.yml`. Because `actions/setup-python@v7` does not ship upstream `riscv64` CPython binaries, the `riscv64` row should skip `actions/setup-python` (or use `python3 -m pip install cibuildwheel && python3 -m cibuildwheel --output-dir dist` on the runner's system Python), while `cibuildwheel` builds and tests both `manylinux_2_39_riscv64` and `musllinux_1_2_riscv64` `cp310-abi3` wheels across Python 3.10-3.15 inside Docker containers.\n\n### Release graph and fork guards\n\n- `.github/workflows/tests.yml` (on `push` and `pull_request`) calls `.github/workflows/build.yml` via `package: uses: ./.github/workflows/build.yml`, with no fork guards.\n- `.github/workflows/release.yml` (on tag push) calls `.github/workflows/build.yml`, merges all `dist-*` artifacts, and publishes everything in `dist/` to PyPI via trusted publishing.\n- Therefore, editing `.github/workflows/build.yml` alone covers both PR CI validation and future PyPI releases.\n\n### Risks and fallback\n\n- **Host Python on `ubuntu-24.04-riscv`**: `actions/setup-python@v7` fails on `riscv64` without a custom mirror, and Ubuntu 24.04 system `pip` may require `--break-system-packages` or a `venv` (`python3 -m venv`). The worker should verify the exact `cibuildwheel` invocation on `riseproject-upstreaming/pylsqpack` CI.\n- **Upstream runner app installation**: `ubuntu-24.04-riscv` requires the RISE RISC-V Runners GitHub App (`https://github.com/apps/rise-risc-v-runners`) to be installed on the `aiortc` organization. If `@jlaine` prefers not to install the GitHub App upstream, a clean fallback within `.github/workflows/build.yml` is running `arch: riscv64` on `ubuntu-latest` with a conditional `docker/setup-qemu-action@v3` step (`if: matrix.arch == 'riscv64'`).\n- **`cp310-abi3` build order**: Ensure `cibuildwheel` compiles the `cp310-abi3` wheel on CPython 3.10 first (its default order) and tests it across CPython 3.10-3.15 for both `manylinux` and `musllinux`.",
+      "required_changes": [
+        "Add a `riscv64` matrix entry (`os: ubuntu-24.04-riscv`, `arch: riscv64`) to `package-wheel` in `.github/workflows/build.yml`.",
+        "Ensure the `riscv64` job invokes `cibuildwheel` cleanly on `ubuntu-24.04-riscv` without failing in `actions/setup-python@v7` (for example by skipping `actions/setup-python` on `riscv64` and running `cibuildwheel` from a system `python3` virtual environment)."
+      ],
+      "why": [
+        "PyPI `1.1.3` publishes `x86_64`, `aarch64`, and `i686` Linux wheels but no `riscv64` wheels.",
+        "Docker verification on `linux/riscv64` built `pylsqpack 1.1.3` with zero source changes and passed all 44 unit tests.",
+        "`.github/workflows/build.yml` uses a native-per-architecture `cibuildwheel` matrix shared by both `tests.yml` and `release.yml`.",
+        "A bounded `configuration_integration` change in `.github/workflows/build.yml` enables `manylinux_2_39_riscv64` and `musllinux_1_2_riscv64` wheels without touching any source or release files."
+      ]
+    },
+    "research": {
+      "blogs": {
+        "coverage": {
+          "complete": true,
+          "scope": "Checked project documentation, pyproject.toml, and web search for any official project blog or maintainer announcements regarding pylsqpack or architecture support."
+        },
+        "findings": "`aiortc/pylsqpack` has no official blog or external announcement channel; release changes are recorded in `docs/changelog.rst` and GitHub tags.",
+        "justification": "Authoritative project pages (`README.rst`, `pyproject.toml`, `pylsqpack.readthedocs.io`) and web search confirm there is no official project or maintainer blog for `pylsqpack`.",
+        "queries": [
+          "pi-web-access web_search(query='\"aiortc\" mailing list OR forum OR blog OR \"riscv64\"')",
+          "pi-web-access web_search(query='\"pylsqpack\" riscv64 OR risc-v')"
+        ],
+        "sources": [
+          {
+            "finding": "Official documentation site contains only API, changelog, and license pages with no blog or news feed.",
+            "url": "https://pylsqpack.readthedocs.io/en/latest/"
+          },
+          {
+            "finding": "Project README links only to PyPI, GitHub Actions, `ls-qpack`, and Read the Docs, with no blog.",
+            "url": "https://github.com/aiortc/pylsqpack/blob/2b08e45005b05be23d9590701406c7a08e83af95/README.rst"
+          }
+        ],
+        "status": "not_applicable"
+      },
+      "ci_history": {
+        "coverage": {
+          "complete": true,
+          "scope": "Inspected all 3 current workflow files, the last 20 commits touching .github/workflows/, the last 15 GitHub Actions workflow runs, and the RISE ubuntu-24.04-riscv runner setup documentation."
+        },
+        "findings": "CI uses a clean 3-workflow structure (`tests.yml`, `build.yml`, `release.yml`) with zero fork guards on `tests.yml` or `build.yml`. Every wheel target in `build.yml` runs on a dedicated native runner (`ubuntu-24.04-arm` for `aarch64`, `ubuntu-24.04` for `i686`, `ubuntu-latest` for `x86_64`, plus macOS and Windows native runners). QEMU was explicitly removed in `#33`. Recent runs on `main` and tag `1.1.3` (`45398346185`, `45398346223`) are green. On `ubuntu-24.04-riscv`, `actions/setup-python@v7` cannot download upstream `riscv64` CPython binaries, so the `riscv64` matrix row should skip `actions/setup-python` and run `python3 -m pip install cibuildwheel && python3 -m cibuildwheel --output-dir dist` using the runner's system Python (since `cibuildwheel` builds and tests inside `manylinux_2_39_riscv64` and `musllinux_1_2_riscv64` containers).",
+        "queries": [
+          "Inspected fork/.github/workflows/build.yml, tests.yml, release.yml",
+          "git log --no-merges -n 20 -- .github/workflows/ in fork",
+          "github-authenticated actions_list(owner='aiortc', repo='pylsqpack', method='list_workflow_runs', perPage=15)",
+          "github-authenticated get_file_contents(owner='riseproject-dev', repo='riscv-runner', path='README.md')",
+          "github-authenticated get_file_contents(owner='riseproject-dev', repo='riscv-runner-sample', path='.github/workflows/setup-python.yml')"
+        ],
+        "sources": [
+          {
+            "finding": "Reusable `workflow_call` workflow with `package-source` and `package-wheel` (8 native runner rows: `macos-15`, `macos-15-intel`, `ubuntu-24.04-arm`, `ubuntu-24.04`, `ubuntu-latest`, `windows-latest` x2, `windows-11-arm`). No fork guards and no QEMU step.",
+            "url": "https://github.com/aiortc/pylsqpack/blob/2b08e45005b05be23d9590701406c7a08e83af95/.github/workflows/build.yml"
+          },
+          {
+            "finding": "Runs on `push` and `pull_request` with `docs`, `lint`, `test` (Python 3.10-3.15), and `package` (calling `build.yml`). No fork guards.",
+            "url": "https://github.com/aiortc/pylsqpack/blob/2b08e45005b05be23d9590701406c7a08e83af95/.github/workflows/tests.yml"
+          },
+          {
+            "finding": "Triggers on tag push (`tags: ['*']`), calls `build.yml`, downloads all artifacts with `merge-multiple: true`, and publishes `dist/` to PyPI via `pypa/gh-action-pypi-publish@release/v1`.",
+            "url": "https://github.com/aiortc/pylsqpack/blob/2b08e45005b05be23d9590701406c7a08e83af95/.github/workflows/release.yml"
+          },
+          {
+            "finding": "Release workflow run for `1.1.3` succeeded on `2026-11-24`, confirming the reusable `build.yml` + trusted publishing pipeline is healthy.",
+            "url": "https://github.com/aiortc/pylsqpack/actions/runs/45398346185"
+          },
+          {
+            "finding": "`ubuntu-24.04-riscv` is provided by the RISE RISC-V Runners GitHub App on real RISC-V hardware with full Docker support; `actions/setup-python` does not provide upstream `riscv64` binaries without a custom mirror, so the `riscv64` wheel job should skip `actions/setup-python` and use system `python3` to invoke `cibuildwheel`.",
+            "url": "https://github.com/riseproject-dev/riscv-runner/blob/main/README.md"
+          }
+        ],
+        "status": "searched"
+      },
+      "documentation": {
+        "coverage": {
+          "complete": true,
+          "scope": "Read all repository documentation files in fork/ and docs/, and verified the absence of CONTRIBUTING, CODEOWNERS, DEVELOPMENT, and PR template files in both aiortc/pylsqpack and aiortc/.github."
+        },
+        "findings": "Repository documentation consists of `README.rst`, `SECURITY.md`, and Sphinx docs in `docs/` (`index.rst`, `api.rst`, `changelog.rst`, `license.rst`). None of these files enumerate supported architectures or wheel platforms, and there are no `CONTRIBUTING`, `DEVELOPMENT`, `CODEOWNERS`, or pull request template files in `aiortc/pylsqpack` or an `aiortc/.github` repository. `docs/changelog.rst` is maintained exclusively in release PRs.",
+        "highlights": [
+          "No `CONTRIBUTING`, `CODEOWNERS`, `DEVELOPMENT`, or PR template files exist in `aiortc/pylsqpack` or `aiortc/.github`.",
+          "`README.rst` and `docs/` do not enumerate supported architectures, so no documentation edits are needed.",
+          "`docs/changelog.rst` is updated only in dedicated release PRs by `@jlaine`, not in CI or feature PRs."
+        ],
+        "queries": [
+          "Read fork/README.rst, fork/SECURITY.md, fork/docs/index.rst, fork/docs/changelog.rst, fork/pyproject.toml, fork/MANIFEST.in",
+          "Checked fork root, fork/.github/, fork/docs/, and aiortc/.github for CONTRIBUTING, CODEOWNERS, DEVELOPMENT, and PR templates"
+        ],
+        "sources": [
+          {
+            "finding": "Short project overview linking to `ls-qpack` and Read the Docs; lists no supported CPU architectures or wheel matrix.",
+            "url": "https://github.com/aiortc/pylsqpack/blob/2b08e45005b05be23d9590701406c7a08e83af95/README.rst"
+          },
+          {
+            "finding": "Release notes for `1.0.0` through `1.1.3`; updated by `@jlaine` in dedicated release PRs (`#63`, `#71`, `#74`, `#77`, `#80`), not in feature or CI PRs.",
+            "url": "https://github.com/aiortc/pylsqpack/blob/2b08e45005b05be23d9590701406c7a08e83af95/docs/changelog.rst"
+          },
+          {
+            "finding": "Defines `setuptools>=70.1`, `requires-python = \">=3.10\"`, `BSD-3-Clause`, strict `mypy` on `src` and `tests`, and `ruff` lint rules (`E`, `F`, `W`, `I`, `UP`).",
+            "url": "https://github.com/aiortc/pylsqpack/blob/2b08e45005b05be23d9590701406c7a08e83af95/pyproject.toml"
+          }
+        ],
+        "status": "searched"
+      },
+      "ecosystem_report": {
+        "coverage": {
+          "complete": true,
+          "scope": "Listed all 584 files in riseproject-dev/sw-ecosystem/project-reports and searched all 6,572 lines of projects.yml at commit 87dbb7c2da5f7416d9332c687c028270e06ae3d1 for pylsqpack, ls-qpack, lsqpack, aiortc, and aioquic."
+        },
+        "findings": "No matching report exists in `riseproject-dev/sw-ecosystem` for `pylsqpack`, `ls-qpack`, `aiortc`, or `aioquic` as of commit `87dbb7c2da5f7416d9332c687c028270e06ae3d1`.",
+        "justification": "Verified by inspecting the full 584-file `project-reports/` directory listing and all 6,572 lines of `projects.yml` in `riseproject-dev/sw-ecosystem` at commit `87dbb7c2da5f7416d9332c687c028270e06ae3d1`; no report matches `aiortc/pylsqpack` or its aliases.",
+        "queries": [
+          "github-authenticated get_file_contents(owner='riseproject-dev', repo='sw-ecosystem', path='project-reports')",
+          "github-authenticated get_file_contents(owner='riseproject-dev', repo='sw-ecosystem', path='projects.yml')",
+          "github-authenticated list_commits(owner='riseproject-dev', repo='sw-ecosystem', perPage=1)"
+        ],
+        "sources": [
+          {
+            "finding": "Inspected `sw-ecosystem` `main` at `87dbb7c2da5f7416d9332c687c028270e06ae3d1`: neither `projects.yml` (6,572 lines) nor `project-reports/` (584 files) contains an entry for `pylsqpack`, `ls-qpack`, `aiortc`, or `aioquic` (only `xxhash.md` exists for the vendored hash helper).",
+            "url": "https://github.com/riseproject-dev/sw-ecosystem/commit/87dbb7c2da5f7416d9332c687c028270e06ae3d1"
+          }
+        ],
+        "status": "not_applicable"
+      },
+      "mailing_lists": {
+        "coverage": {
+          "complete": true,
+          "scope": "Checked all project documentation, pyproject.toml URLs, GitHub repo metadata, and web search for any aiortc or pylsqpack mailing list or discussion forum."
+        },
+        "findings": "No project mailing list, forum, or GitHub Discussions channel exists for `aiortc/pylsqpack`. All upstream discussion occurs on GitHub Issues and Pull Requests.",
+        "justification": "Authoritative project metadata (`pyproject.toml`, `README.rst`, `docs/index.rst`, and GitHub repository settings) list no mailing list or forum, and web search found no official `pylsqpack` or `aiortc` mailing list.",
+        "queries": [
+          "pi-web-access web_search(query='\"aiortc\" mailing list OR forum OR blog OR \"riscv64\"')",
+          "Checked fork/README.rst, fork/pyproject.toml, fork/docs/index.rst, and GitHub repository metadata (has_discussions=false)"
+        ],
+        "sources": [
+          {
+            "finding": "`[project.urls]` lists only `homepage` (`https://github.com/aiortc/pylsqpack`) and `documentation` (`https://pylsqpack.readthedocs.io/`); no mailing list or forum.",
+            "url": "https://github.com/aiortc/pylsqpack/blob/2b08e45005b05be23d9590701406c7a08e83af95/pyproject.toml"
+          },
+          {
+            "finding": "GitHub repository has `has_discussions: false` and directs all project communication to GitHub Issues and Pull Requests.",
+            "url": "https://github.com/aiortc/pylsqpack"
+          }
+        ],
+        "status": "not_applicable"
+      },
+      "maintainer_reviews": {
+        "coverage": {
+          "complete": true,
+          "scope": "Read review threads and issue comments by sole maintainer `@jlaine` across all external contributor PRs and architecture/wheel PRs in aiortc/pylsqpack."
+        },
+        "findings": "Jeremy Lainé (`@jlaine`) is the sole maintainer, reviewer, and release owner of `aiortc/pylsqpack`. His review comments consistently emphasize: (1) keep PRs small and single-purpose (`#53`), (2) clearly explain the benefit of new wheel targets (`#27`), (3) keep branches cleanly rebased on `main` with green CI (`#48`), and (4) prefer native runners over QEMU emulation when building wheels (`#33`). He is receptive to expanding wheel platform coverage (having added `aarch64`, `musllinux`, and `win_arm64`).",
+        "highlights": [
+          "Jeremy Lainé (`@jlaine`) is the sole maintainer and release owner of `aiortc/pylsqpack`.",
+          "`@jlaine` insists on small, single-purpose PRs (`#53`) cleanly rebased on `main` with green CI (`#48`).",
+          "`@jlaine` explicitly prefers native wheel runners over QEMU (`#33`) and expects clear motivation for new wheel targets (`#27`)."
+        ],
+        "queries": [
+          "github-authenticated pull_request_read(method='get_comments'+'get_reviews') on PRs #16, #17, #20, #27, #33, #39, #44, #47, #48, #53, #76, #79, #81",
+          "github-authenticated issue_read(method='get_comments') on issues #32, #38, #42"
+        ],
+        "sources": [
+          {
+            "finding": "`@jlaine` rejected bundled multi-topic changes ('I'm not comfortable with this PR which tries to do too many things at once') and asked to split work into small focused PRs.",
+            "url": "https://github.com/aiortc/pylsqpack/pull/53#issuecomment-4150111809"
+          },
+          {
+            "finding": "`@jlaine` questioned adding redundant wheel formats (`universal2` when `arm64` and `x86_64` already exist), expecting clear user value for any new wheel target.",
+            "url": "https://github.com/aiortc/pylsqpack/pull/27#issuecomment-1872125508"
+          },
+          {
+            "finding": "`@jlaine` asked external contributors to rebase cleanly on `main` so CI runs and passes before merge.",
+            "url": "https://github.com/aiortc/pylsqpack/pull/48#issuecomment-3383457605"
+          },
+          {
+            "finding": "`@jlaine` explicitly preferred native runners over QEMU ('We no longer need to use QEMU emulation, use a native aarch64 runner').",
+            "url": "https://github.com/aiortc/pylsqpack/pull/33"
+          },
+          {
+            "finding": "`@jlaine` is responsive, appreciative of external contributions, and quick to cut PyPI releases once fixes land.",
+            "url": "https://github.com/aiortc/pylsqpack/pull/16#issuecomment-1085467710"
+          }
+        ],
+        "status": "searched"
+      },
+      "release_repositories": {
+        "coverage": {
+          "complete": true,
+          "scope": "Audited PyPI 1.1.3 release artifacts, RISE simple index artifacts, build dependency (setuptools) PyPI artifacts, and the upstream release workflow; confirmed no separate upstream release repository exists."
+        },
+        "findings": "`aiortc/pylsqpack` releases directly from this repository on git tag push using `.github/workflows/release.yml`, which calls `.github/workflows/build.yml` and publishes all `dist/` artifacts to PyPI via trusted publishing. PyPI `1.1.3` has 11 `cp310-abi3` wheels covering Linux (`x86_64`, `aarch64`, `i686` for both `manylinux` and `musllinux`), macOS (`x86_64`, `arm64`), and Windows (`win32`, `win_amd64`, `win_arm64`), but no `riscv64` wheel. Build dependency `setuptools` is pure Python (`py3-none-any`) on public PyPI, and there are no runtime or test dependencies, so no `PIP_EXTRA_INDEX_URL` or `PIP_PREFER_BINARY` setting is needed.",
+        "queries": [
+          "pi-web-access fetch_content(url='https://pypi.org/pypi/pylsqpack/1.1.3/json', mode='raw')",
+          "pi-web-access fetch_content(url='https://pypi.riseproject.dev/simple/pylsqpack/', mode='raw')",
+          "pi-web-access fetch_content(url='https://pypi.org/pypi/setuptools/84.2.1/json', mode='raw')",
+          "Inspected fork/.github/workflows/release.yml and fork/.github/workflows/build.yml"
+        ],
+        "sources": [
+          {
+            "finding": "Latest PyPI release `1.1.3` publishes 11 `cp310-abi3` wheels (`macosx_10_9_x86_64`, `macosx_11_0_arm64`, `manylinux` `x86_64`/`aarch64`/`i686`, `musllinux_1_2` `x86_64`/`aarch64`/`i686`, `win32`/`win_amd64`/`win_arm64`) and `pylsqpack-1.1.3.tar.gz`, with no `riscv64` wheel.",
+            "url": "https://pypi.org/pypi/pylsqpack/1.1.3/json"
+          },
+          {
+            "finding": "RISE index publishes `0.3.24` (`cp310-abi3-manylinux_2_31_riscv64.manylinux_2_39_riscv64`) and `1.0.0` (`cp311-abi3-manylinux_2_31_riscv64.manylinux_2_39_riscv64`).",
+            "url": "https://pypi.riseproject.dev/simple/pylsqpack/"
+          },
+          {
+            "finding": "Sole build dependency `setuptools` publishes pure-Python `py3-none-any` wheels on public PyPI; no RISE extra index is needed.",
+            "url": "https://pypi.org/pypi/setuptools/84.2.1/json"
+          },
+          {
+            "finding": "Releases are built and published directly from `aiortc/pylsqpack` on tag push via `build.yml` and `pypa/gh-action-pypi-publish@release/v1` (no separate release repo).",
+            "url": "https://github.com/aiortc/pylsqpack/blob/2b08e45005b05be23d9590701406c7a08e83af95/.github/workflows/release.yml"
+          }
+        ],
+        "status": "searched"
+      },
+      "tracking_issue": {
+        "coverage": {
+          "complete": true,
+          "scope": "Read the full immutable tracking issue #48 description, verified 0 issue comments and 0 history/steering items, and inspected the linked downstream recipe and patches in riseproject-dev/python-wheels."
+        },
+        "findings": "Tracking issue `riseproject-dev/porting-agent#48` has no comments and no prior history or steering items. It flags `aiortc/pylsqpack` as a Level-0 candidate (unblocking 1 downstream port, `aioquic`) because all build, runtime, and test dependencies are already on public PyPI. The linked `riseproject-dev/python-wheels` recipe builds `cp310-abi3-manylinux_riscv64` cleanly with `cibuildwheel` and needs no riscv64 code patches; the only downstream patch adds vendored license files for RISE redistribution. Note that the tracking issue snapshot analyzed `1.0.0`, while upstream has since released `1.1.3` (which restored Python 3.10 support in `1.1.2` and moved PyPI uploads to trusted publishing in `1.1.3`).",
+        "queries": [
+          "Read task.context.tracking_issue.description and /tmp/gh-aw/agent/history.json",
+          "github-authenticated issue_read(owner='riseproject-dev', repo='porting-agent', issue_number=48, method='get_comments')",
+          "github-authenticated get_file_contents(owner='riseproject-dev', repo='python-wheels', path='.github/workflows/build-pylsqpack.yml')",
+          "github-authenticated get_file_contents(owner='riseproject-dev', repo='python-wheels', path='patches/pylsqpack/1.0.0')"
+        ],
+        "sources": [
+          {
+            "finding": "Tracking issue identifies `aiortc/pylsqpack` (`pylsqpack`) as a Level-0 riscv64 upstreaming candidate with `setuptools>=70.1` build requirement, no runtime or test dependencies, and 0 comments.",
+            "url": "https://github.com/riseproject-dev/porting-agent/issues/48"
+          },
+          {
+            "finding": "Downstream recipe builds `cp310-abi3-manylinux_riscv64` with `cibuildwheel` (explicitly ordering `cp310` first so `PY_SSIZE_T_CLEAN` abi3 wheels work on Python 3.10-3.12) and tests with `python -m unittest discover -v -s {project}/tests`.",
+            "url": "https://github.com/riseproject-dev/python-wheels/blob/main/.github/workflows/build-pylsqpack.yml"
+          },
+          {
+            "finding": "Contains only `0001-add-the-vendored-ls-qpack-xxhash-licences-next-to-th.patch` (downstream license packaging); no riscv64 code or build patches are required.",
+            "url": "https://github.com/riseproject-dev/python-wheels/tree/main/patches/pylsqpack/1.0.0"
+          }
+        ],
+        "status": "searched"
+      },
+      "upstream_issues": {
+        "coverage": {
+          "complete": true,
+          "scope": "Listed and inspected the complete corpus of all 11 upstream issues (both open and closed) in aiortc/pylsqpack, plus semantic search for RISC-V terms."
+        },
+        "findings": "All 11 issues in `aiortc/pylsqpack` were reviewed. There are zero `riscv64` or RISC-V issues. The only non-x86/arm architecture issue was `#38` (big-endian `s390x` with `-std=c99` in an older `ls-qpack`), which `@jlaine` promptly resolved by updating `ls-qpack` in `#41`. In `#32`, `@jlaine` responded to Alpine build friction by adding `musllinux` binary wheels (`#39`), showing a strong pattern of shipping prebuilt wheels for Linux targets when `cibuildwheel` supports them.",
+        "queries": [
+          "github-authenticated list_issues(owner='aiortc', repo='pylsqpack', perPage=100) [all 11 issues returned, hasNextPage=false]",
+          "github-authenticated search_issues(owner='aiortc', repo='pylsqpack', query='riscv riscv64 rv64 RVV')",
+          "github-authenticated issue_read(owner='aiortc', repo='pylsqpack', issue_number=38|42|46|32|66, method='get'+'get_comments')"
+        ],
+        "sources": [
+          {
+            "finding": "Repository has 11 total issues across its lifetime (2 open: `#42`, `#66`; 9 closed); none mention RISC-V or `riscv64`.",
+            "url": "https://github.com/aiortc/pylsqpack/issues"
+          },
+          {
+            "finding": "Reported big-endian `s390x` encoding bug under `-std=c99` due to missing `<endian.h>` in `ls-qpack`; fixed upstream in `ls-qpack` and updated in `#41`. `riscv64` is little-endian and unaffected.",
+            "url": "https://github.com/aiortc/pylsqpack/issues/38"
+          },
+          {
+            "finding": "Alpine compilation issue (`sys/queue.h`); `@jlaine` responded by adding `musllinux` wheels in `#39`, demonstrating willingness to expand Linux wheel coverage.",
+            "url": "https://github.com/aiortc/pylsqpack/issues/32"
+          },
+          {
+            "finding": "Open issue requesting system `ls-qpack` linking support; `@jlaine` engaged constructively asking which distros ship `ls-qpack`.",
+            "url": "https://github.com/aiortc/pylsqpack/issues/42"
+          },
+          {
+            "finding": "Open issue for free-threaded CPython 3.14t (`py_limited_api` incompatibility); currently `build.yml` skips `cp3??t-*`.",
+            "url": "https://github.com/aiortc/pylsqpack/issues/66"
+          }
+        ],
+        "status": "searched"
+      },
+      "upstream_pull_requests": {
+        "coverage": {
+          "complete": true,
+          "scope": "Listed all 70 pull requests (open, closed, merged) in aiortc/pylsqpack, searched both aiortc/pylsqpack and the entire aiortc organization for RISC-V PRs, and read full discussions and diffs of all architecture, wheel, and external contributor PRs."
+        },
+        "findings": "All 70 pull requests in `aiortc/pylsqpack` were inspected and zero RISC-V PRs exist in `aiortc/pylsqpack` or anywhere in the `aiortc` organization. The architecture wheel history is very clear: `#11` originally added `aarch64` via QEMU, `#33` migrated `aarch64` to native `ubuntu-24.04-arm` and removed `docker/setup-qemu-action`, `#39` enabled `musllinux` across all Linux rows, `#44` added native `windows-11-arm` (`ARM64`), and `#79` factored wheel building into `.github/workflows/build.yml`. Every wheel architecture has its own dedicated native runner row.",
+        "queries": [
+          "github-authenticated list_pull_requests(owner='aiortc', repo='pylsqpack', state='all', perPage=100, page=1) [all 70 PRs returned]",
+          "github-authenticated search_pull_requests(owner='aiortc', repo='pylsqpack', query='riscv OR riscv64 OR rv64 OR RVV')",
+          "github-authenticated search_pull_requests(query='org:aiortc riscv OR riscv64 OR rv64')",
+          "github-authenticated pull_request_read(owner='aiortc', repo='pylsqpack', pullNumber=11|16|17|20|27|33|39|44|47|48|53|76|79|81, method='get'+'get_comments'+'get_reviews'+'get_diff')"
+        ],
+        "sources": [
+          {
+            "finding": "Merged PR by `@jlaine` ('Build aarch64 wheels natively') replaced `ubuntu-latest` + `docker/setup-qemu-action@v3` with `ubuntu-24.04-arm` for `aarch64`.",
+            "url": "https://github.com/aiortc/pylsqpack/pull/33"
+          },
+          {
+            "finding": "Merged PR by `@jlaine` ('Build binary wheels for musllinux') enabled `musllinux` wheels for all Linux matrix rows by removing `*-musllinux*` from `CIBW_SKIP`.",
+            "url": "https://github.com/aiortc/pylsqpack/pull/39"
+          },
+          {
+            "finding": "Merged PR by `@jlaine` added `- os: windows-11-arm` / `arch: ARM64` as a dedicated native runner row.",
+            "url": "https://github.com/aiortc/pylsqpack/pull/44"
+          },
+          {
+            "finding": "Merged PR by `@jlaine` pinned `i686` to `ubuntu-24.04` due to Docker socketcall networking bug on Ubuntu 26.04.",
+            "url": "https://github.com/aiortc/pylsqpack/pull/76"
+          },
+          {
+            "finding": "Merged PR by `@jlaine` split wheel building into reusable `.github/workflows/build.yml` shared by `tests.yml` and `release.yml` (PyPI trusted publishing).",
+            "url": "https://github.com/aiortc/pylsqpack/pull/79"
+          },
+          {
+            "finding": "Closed unmerged PR for macOS `universal2` wheels; `@jlaine` asked what value `universal2` adds when `arm64` and `x86_64` wheels are already shipped.",
+            "url": "https://github.com/aiortc/pylsqpack/pull/27"
+          },
+          {
+            "finding": "Open external PR for free-threaded CPython 3.14t/3.15t builds; awaiting maintainer review.",
+            "url": "https://github.com/aiortc/pylsqpack/pull/81"
+          }
+        ],
+        "status": "searched"
+      },
+      "website": {
+        "coverage": {
+          "complete": true,
+          "scope": "Fetched the official documentation website listed in pyproject.toml (pylsqpack.readthedocs.io) and searched the web for project pages and riscv64 references."
+        },
+        "findings": "The project's official website is `https://pylsqpack.readthedocs.io/en/latest/`, rendered directly from `docs/`. It documents the Python API, changelog, and license without any platform or architecture support table. External web results confirm that Linux distributions (Alpine, Debian/Ubuntu, ALT Linux, Gentoo) already build `pylsqpack` cleanly on `riscv64`.",
+        "queries": [
+          "pi-web-access fetch_content(url='https://pylsqpack.readthedocs.io/en/latest/', mode='readable')",
+          "pi-web-access web_search(query='\"pylsqpack\" riscv64 OR risc-v')"
+        ],
+        "sources": [
+          {
+            "finding": "Official Sphinx documentation site (built from `docs/`): covers only API reference (`Decoder`, `Encoder`, exceptions), changelog, and BSD-3-Clause license; no platform support matrix or contributor guide.",
+            "url": "https://pylsqpack.readthedocs.io/en/latest/"
+          },
+          {
+            "finding": "Alpine Linux already builds and ships `py3-pylsqpack` on `riscv64`, corroborating clean musl/riscv64 portability.",
+            "url": "https://pkgs.alpinelinux.org/package/v3.25/community/riscv64/py3-pylsqpack"
+          },
+          {
+            "finding": "ALT Linux `sisyphus_riscv64` built `python3-module-pylsqpack-1.1.1` cleanly on `riscv64`.",
+            "url": "https://lists.altlinux.org/pipermail/riscv-reports/2026-November/073989.html"
+          }
+        ],
+        "status": "searched"
+      }
+    },
+    "schema_version": 4,
+    "summary": "`pylsqpack` (`aiortc/pylsqpack`) provides Python bindings for the vendored `ls-qpack` C99 QPACK header compression library (version 2.7.0, including `xxhash.c`). It has zero runtime or test dependencies and requires only pure-Python `setuptools>=70.1` to build `cp310-abi3` wheels. The latest PyPI release (`1.1.3`) publishes `manylinux` and `musllinux` wheels for `x86_64`, `aarch64`, and `i686`, plus macOS and Windows wheels, but no `riscv64` wheels.\n\nNo upstream `riscv64` issue or pull request exists yet. The project builds wheels with `cibuildwheel` in `.github/workflows/build.yml` using a native-per-architecture runner topology (established in `#33`, which migrated `aarch64` off QEMU onto `ubuntu-24.04-arm`). Both `.github/workflows/tests.yml` and `.github/workflows/release.yml` call `build.yml` directly, and `release.yml` publishes every uploaded artifact in `dist/` via PyPI trusted publishing. Building `pylsqpack 1.1.3` from source in `linux/riscv64` Docker succeeds with zero code changes and passes all 44 unit tests, so a bounded `configuration_integration` patch limited to `.github/workflows/build.yml` can add official `manylinux_2_39_riscv64` and `musllinux_1_2_riscv64` wheel builds and tests.",
+    "tracking_issue_description_digest": "bb92f226f9ec5ab182d2b38963c0a16998a8c917c033abf4c6d7e085a795b46f"
+  },
+  "digests": {
+    "artifact": "sha256:25acd9524756638a08a925678bb06fbd9e83f4dfbb0408f279fc53fb52642f10"
+  },
+  "evidence_id": "plan-aiortc--pylsqpack--48-r0",
+  "kind": "plan",
+  "limitations": [],
+  "policy_version": "2026-11-18.1-proposed",
+  "schema_version": 1,
+  "summary": "Completed full upstream research and linux/riscv64 Docker build/test verification for aiortc/pylsqpack (1.1.3). PyPI lacks riscv64 wheels while the C99 extension and vendored ls-qpack 2.7.0 build cleanly and pass all 44 unit tests on linux/riscv64 with zero source changes. Recommended develop (configuration_integration) scoped to .github/workflows/build.yml to add a native ubuntu-24.04-riscv matrix row matching the repository's native-per-architecture cibuildwheel topology."
+}

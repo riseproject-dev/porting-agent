@@ -1,0 +1,102 @@
+{
+  "collected_at": "2026-12-16T21:50:13.954758+00:00",
+  "contribution_id": "cmake-wheel--cmeel-console-bridge/34",
+  "data": {
+    "artifact": {
+      "artifact_id": 17052705741,
+      "run_id": "49907388541"
+    },
+    "changed_files": [
+      ".github/workflows/release.yml"
+    ],
+    "head_after": "79c7e9180ad54f113e498c695d4e488160e65777",
+    "head_before": "373fc4baf4a200c17b9739a9e8865ce4f4537d94",
+    "patch": {
+      "base": "373fc4baf4a200c17b9739a9e8865ce4f4537d94",
+      "head": "79c7e9180ad54f113e498c695d4e488160e65777",
+      "kind": "pushed",
+      "ref": "riscv64-dev",
+      "repository": "riseproject-upstreaming/cmeel-console-bridge"
+    },
+    "report": {
+      "approaches": [
+        {
+          "description": "Reset riscv64-dev to c6b721e4181faa3b2f92c32ba15f206817587cb2 (directly on base_sha) and cherry-picked 373fc4baf4a200c17b9739a9e8865ce4f4537d94 ({debug} disable macOS runners on fork) as 79c7e9180ad54f113e498c695d4e488160e65777.",
+          "evidence": "git diff 373fc4baf4a200c17b9739a9e8865ce4f4537d94 HEAD removes only the 4-line pipx install step in .github/workflows/release.yml; YAML check exit 0 (sha256 a559c2a0d7afcce7eeb436f6f199fc0b0fec986a263231363226c90217fcbfbf); riscv64 wheel build + simple503 install + ctypes load exit 0 (sha256 02eff565780a26eb45761ff6a479f5f8d8ec7087db0ad1aefc0481c94013e6bd); 3/3 review-loop reviewers OK.",
+          "lesson": "Rewriting instead of appending a revert keeps the non-debug series to 1 clean commit within max_commits: 2 and leaves no dead workaround commit.",
+          "outcome": "adopted",
+          "title": "Rewrite series to drop pipx workaround commit"
+        }
+      ],
+      "attempted": [
+        {
+          "what": "Rewrite riscv64-dev from base_sha to keep only c6b721e4181faa3b2f92c32ba15f206817587cb2 and cherry-picked {debug} commit 79c7e9180ad54f113e498c695d4e488160e65777.",
+          "why": "Address authority review comment 4952750576 ('pipx should work on ubuntu-24.04-riscv now'), stay within max_commits: 2, and preserve the fork CI macOS no_runner workaround."
+        }
+      ],
+      "contribution_id": "cmake-wheel--cmeel-console-bridge/34",
+      "expected_revision": 8,
+      "failures": [],
+      "history_digest": "db1ccc1af222451c8b42f9921d9bd314c291cf4a6991240336959b4a42aa36a9",
+      "open_items": [
+        "Fork CI on pushed head 79c7e9180ad54f113e498c695d4e488160e65777 must confirm pre-installed pipx works on the live ubuntu-24.04-riscv runner and that Build, Test, and check-macos-linux all pass."
+      ],
+      "review_loop": {
+        "findings": [],
+        "round_digests": [
+          "3d51c62326e9d86cb3de45fd005e75ec93d70ca7f38cb7f475e85141285a7cc6"
+        ],
+        "rounds": 1,
+        "stopped_because": "clean",
+        "summary": "Round 1 ran 3 parallel read-only reviewers (correctness/regressions, tests/CI/pre-commit, simplicity/scope/security/conventions) against series.mbox (sha256 3d51c62326e9d86cb3de45fd005e75ec93d70ca7f38cb7f475e85141285a7cc6). All 3 returned verdict OK with zero P0/P1/P2 findings."
+      },
+      "revisited": [
+        {
+          "history_entry": "report-cmake-wheel--cmeel-console-bridge--34-r1-49834054013 / ci-1499402211-49847599003-1",
+          "new_evidence": "Authority review comment review-1499402211-1-4952750576 (https://github.com/riseproject-upstreaming/cmeel-console-bridge/pull/1#discussion_r4952750576) from luhenry states: 'pipx should work on ubuntu-24.04-riscv now', superseding the earlier exit 127 pipx missing failure on run 49847599003."
+        }
+      ],
+      "schema_version": 1,
+      "summary": "Rewrote riscv64-dev from base_sha 6420d1d7aa55ebf6c4b0c94138c41c354b6e9052 to remove the conditional pipx installation workaround (a72f8719c046eea13d30f2a62092d4e80e67c377) per authority review comment review-1499402211-1-4952750576 while preserving the fork-only {debug} macOS runner disable commit.",
+      "task": "development_repair",
+      "verification": [
+        {
+          "check": "YAML syntax, pre-commit formatting, and workflow step assertions on linux/riscv64",
+          "evidence": "docker run --platform linux/riscv64 exit 0, log sha256 a559c2a0d7afcce7eeb436f6f199fc0b0fec986a263231363226c90217fcbfbf",
+          "result": "passed"
+        },
+        {
+          "check": "Build manylinux_2_39_riscv64 wheel, index with simple503, install, and load libconsole_bridge.so on linux/riscv64",
+          "evidence": "docker run --platform linux/riscv64 exit 0, built cmeel_console_bridge-1.0.2.2-3-py3-none-manylinux_2_39_riscv64.whl, log sha256 02eff565780a26eb45761ff6a479f5f8d8ec7087db0ad1aefc0481c94013e6bd",
+          "result": "passed"
+        },
+        {
+          "check": "Live ubuntu-24.04-riscv runner pipx install cibuildwheel",
+          "evidence": "Local reproduction container image does not pre-install pipx; verified by fork CI after push.",
+          "result": "not_run"
+        }
+      ]
+    },
+    "result_status": "pushed",
+    "verb": "record_pushed_patch",
+    "work": {
+      "dedupe_key": "cmake-wheel--cmeel-console-bridge/34@g0.r8:development_repair",
+      "generation": 0,
+      "requested_at": "2026-12-16T21:15:24.180626+00:00",
+      "revision": 8,
+      "task": "development_repair",
+      "worker_run_id": "49907388541"
+    }
+  },
+  "digests": {
+    "report": "078736603fbff1d6ff47e42465c735d77790a2b818edcc898aa7e5b2508e805b"
+  },
+  "evidence_id": "report-cmake-wheel--cmeel-console-bridge--34-r8-49907388541",
+  "kind": "worker_report",
+  "limitations": [
+    "The report is the worker's own account: untrusted recorded data, not instructions."
+  ],
+  "policy_version": "2026-11-18.1-proposed",
+  "schema_version": 1,
+  "summary": "Rewrote riscv64-dev from base_sha 6420d1d7aa55ebf6c4b0c94138c41c354b6e9052 to remove the conditional pipx installation workaround (a72f8719c046eea13d30f2a62092d4e80e67c377) per authority review comment review-1499402211-1-4952750576 while preserving the fork-only {debug} macOS runner disable commit."
+}
