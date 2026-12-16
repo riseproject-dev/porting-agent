@@ -1,0 +1,28 @@
+{
+  "at": "2026-12-16T14:51:51.728478+00:00",
+  "cause": {
+    "id": "provision-r0-1",
+    "type": "tick"
+  },
+  "contribution_id": "apache--tvm-ffi/19",
+  "details": {
+    "failure": "workflows",
+    "from_state": "queued.provisioning",
+    "to_state": "queued.waiting_human",
+    "verb": "require_provisioning_intervention"
+  },
+  "from": {
+    "activity": "provisioning"
+  },
+  "kind": "require_provisioning_intervention",
+  "revision_bumped": false,
+  "run": {
+    "attempt": 1,
+    "id": 49824171088
+  },
+  "schema_version": 1,
+  "sequence": 2,
+  "to": {
+    "activity": "waiting_human"
+  }
+}
