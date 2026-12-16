@@ -302,23 +302,16 @@ class TestResume(unittest.TestCase):
 
 
 class TestTheIssue(unittest.TestCase):
-    def test_a_wait_keeps_the_status_but_reopens_a_closed_issue(self):
-        parked_status = {"category": "not_planned", "name": "Not planned"}
+    def test_a_wait_has_the_status_of_its_phase(self):
         waiting = running("development")
         waiting.update(activity="waiting_human", active_task=None,
                        pending_human_action={"kind": "answer_question", "requested_at": NOW,
                                              "reminded_at": None, "escalated_at": None,
                                              "counter": None})
-        self.assertEqual(issue_status.desired(waiting), (None, frozenset()))
-        self.assertEqual(issue_status.reopening(waiting, parked_status), issue_status.IN_PROGRESS)
-        for status in ({"category": "started", "name": "In review"},
-                       {"category": "planned", "name": "Todo"}, None):
-            self.assertIsNone(issue_status.reopening(waiting, status))
-        self.assertIsNone(issue_status.reopening(dict(waiting, paused=True), parked_status))
+        self.assertEqual(issue_status.desired(waiting), (issue_status.IN_PROGRESS, frozenset()))
+        self.assertEqual(issue_status.desired(dict(waiting, paused=True))[0], issue_status.IN_PROGRESS)
         review = dict(waiting, phase="upstream_review")
-        self.assertEqual(issue_status.reopening(review, parked_status), issue_status.IN_REVIEW)
-        for phase in ("parked", "closed", "release_wait", "released"):
-            self.assertIsNone(issue_status.reopening(dict(waiting, phase=phase), parked_status))
+        self.assertEqual(issue_status.desired(review)[0], issue_status.IN_REVIEW)
 
     def test_leaving_parked_removes_the_label_and_reopens_the_issue(self):
         record = json.loads((FIXTURE / "record.json").read_text())
@@ -329,7 +322,8 @@ class TestTheIssue(unittest.TestCase):
                                               "reminded_at": None, "escalated_at": None,
                                               "counter": None})
         self.assertIsNone(engine.state_problem(waiting_for_answer))
-        self.assertEqual(issue_status.desired(waiting_for_answer), (None, frozenset()))
+        self.assertEqual(issue_status.desired(waiting_for_answer),
+                         (issue_status.IN_PROGRESS, frozenset()))
         issue = {"number": 12, "labels": [{"name": "upstreaming-request"},
                                           {"name": issue_status.PARKED_LABEL}],
                  "state": "closed", "status": {"category": "not_planned", "name": "Not planned"}}
@@ -369,6 +363,10 @@ class _Api:
                         status={"category": names.get(body["status"], "planned"),
                                 "name": body["status"]})
         raise AssertionError((method, path))
+
+    def graphql(self, query, variables):
+        # The project status is tested in `test_issue_status`.
+        raise issue_status.StatusError("no project")
 
 
 if __name__ == "__main__":

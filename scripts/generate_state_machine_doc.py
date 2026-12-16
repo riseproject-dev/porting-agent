@@ -378,14 +378,20 @@ def render_table(policy: dict) -> str:
         lines.append("")
     lines += ["## Tracking issue status", "",
               "The controller sets this status on the tracking issue of a contribution on every "
-              "tick, when it differs and is not kept (`issue_status`). `Done` and `Not planned` "
-              "close the issue. A paused contribution keeps the current status. The labels "
-              "`upstreaming-parked` and `upstreaming-abandoned` follow the phase.", "",
-              "| State | Status | Label |", "|:------|:-------|:------|"]
+              "tick, when it differs (`issue_status`). It follows the phase alone, also in a "
+              "human wait and while paused. `Done` and `Not planned` close the issue. The labels "
+              "`upstreaming-parked` and `upstreaming-abandoned` follow the phase. The project "
+              "status is the same status set on the `Status` field of the tracking issue in the "
+              "organization project \"Porting Agent\", which has no `Not planned`: a parked or "
+              "closed contribution keeps its project status. The controller adds the issue to "
+              "the project when it is not on it.", "",
+              "| State | Status | Label | Project status |",
+              "|:------|:-------|:------|:---------------|"]
     for key in lc.LIFECYCLE:
         label = sorted(issue_status.labels_of_state(key))
         lines.append(f"| `{key}` | {issue_status.STATE_STATUS[key] or 'keep'} | "
-                     f"{', '.join(f'`{x}`' for x in label) or 'none'} |")
+                     f"{', '.join(f'`{x}`' for x in label) or 'none'} | "
+                     f"{issue_status.BOARD_STATE_STATUS[key] or 'keep'} |")
     lines.append("")
     lines += ["## Budgets", "",
               "Each budget counts charges by the verbs that name it. Its limit is a `policy.json` "

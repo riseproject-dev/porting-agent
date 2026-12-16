@@ -214,6 +214,10 @@ jobs:
           permission-contents: ${{ steps.policy.outputs.read_only == 'false' && 'write' || 'read' }}
           permission-actions: ${{ steps.policy.outputs.read_only == 'false' && 'write' || 'read' }}
           permission-issues: ${{ steps.policy.outputs.read_only == 'false' && 'write' || 'read' }}
+          # The `Status` field of the tracking issues in the organization
+          # project "Porting Agent" (`issue_status`); not requested under a
+          # `read_only` policy, where the step that writes it does not run.
+          permission-organization-projects: ${{ steps.policy.outputs.read_only == 'false' && 'write' || '' }}
       # The HTTP cache of the reads (docs/state-machine/engine.md, "HTTP
       # cache"): the newest entry saved by an earlier run.
       - name: Restore the HTTP cache

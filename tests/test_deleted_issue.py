@@ -194,6 +194,11 @@ class TestNoWrites(unittest.TestCase):
                     raise issue_status.StatusError("HTTP 410", 410)
                 return []
 
+            def graphql(self, query, variables):
+                if query is not issue_status.BOARD_QUERY:
+                    raise AssertionError("write to the project for a deleted issue")
+                raise issue_status.StatusError("no project")
+
         with tempfile.TemporaryDirectory() as tmp:
             root = Path(tmp)
             cpath = root / ".state/contributions/baseplate--resvg--54.json"

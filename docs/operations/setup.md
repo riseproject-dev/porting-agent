@@ -32,6 +32,7 @@ The reviewed repository settings are declared in `.github/repository-settings.js
 |:---------|:------------|
 | Labels | `upstreaming-request` (starts a request), `upstreaming-parked` and `upstreaming-abandoned` (set by the controller on the tracking issue of a parked or an abandoned contribution), declared in `.github/repository-settings.json` and in `.github/labels.yml`. Create the two last ones in the repository with the declared color and description; the controller only adds and removes them. |
 | Issue statuses | The control repository must be in the GitHub issue statuses public preview. The controller sets `Todo`, `In progress`, `In review`, `Done` and `Not planned` on the tracking issues with the control App's issue token (Issues write, nothing new). Without the preview it logs a warning once per run and sets no status. |
+| Project "Porting Agent" | The organization project `riseproject-dev` 25 has a single select field `Status` with the options `Todo`, `In Progress`, `In Review` and `Done`, and the control App has Projects (organization) read and write. The controller adds each tracking issue to the project and sets its `Status` from the phase. Without the field, an option, or the permission, it logs a warning and sets no project status; the issue status and the labels are still set. |
 | Pages | Built through Actions (`workflow`), HTTPS enforced. |
 | Default workflow permissions | `read`; workflows cannot approve pull request reviews. |
 | Merges | Squash only. The head branch is deleted on merge. |
