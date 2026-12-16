@@ -1,0 +1,291 @@
+{
+  "ci": {
+    "artifacts": [],
+    "base_sha": "029f36597b8d182484f3c38c6be6a71ad07ddc96",
+    "event": "pull_request",
+    "expected_wheels": [],
+    "head_sha": "6e9871b399049c83a16a63e26c62fd705763424a",
+    "jobs": [
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 153114973352,
+        "name": "Build source distribution",
+        "runner_labels": [
+          "ubuntu-latest"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 153114973534,
+        "name": "Build wheels on ubuntu-24.04-arm CIBW_BUILD=cp310-*",
+        "runner_labels": [
+          "ubuntu-24.04-arm"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 153114973573,
+        "name": "Build wheels on ubuntu-24.04-arm CIBW_BUILD=cp313-*",
+        "runner_labels": [
+          "ubuntu-24.04-arm"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 153114973631,
+        "name": "Build wheels on ubuntu-24.04-arm CIBW_BUILD=cp39-*",
+        "runner_labels": [
+          "ubuntu-24.04-arm"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 153114973642,
+        "name": "Build wheels on ubuntu-24.04-arm CIBW_BUILD=cp311-*",
+        "runner_labels": [
+          "ubuntu-24.04-arm"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 153114973660,
+        "name": "Build wheels on ubuntu-24.04-arm CIBW_BUILD=cp314t-*",
+        "runner_labels": [
+          "ubuntu-24.04-arm"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 153114973670,
+        "name": "Build wheels on windows-latest CIBW_BUILD=cp39-*",
+        "runner_labels": [
+          "windows-latest"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 153114973735,
+        "name": "Build wheels on ubuntu-24.04-arm CIBW_BUILD=cp313t-*",
+        "runner_labels": [
+          "ubuntu-24.04-arm"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 153114973746,
+        "name": "Build wheels on ubuntu-24.04 CIBW_BUILD=cp313-*",
+        "runner_labels": [
+          "ubuntu-24.04"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 153114973767,
+        "name": "Build wheels on ubuntu-24.04 CIBW_BUILD=cp39-*",
+        "runner_labels": [
+          "ubuntu-24.04"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 153114973786,
+        "name": "Build wheels on windows-latest CIBW_BUILD=cp312-*",
+        "runner_labels": [
+          "windows-latest"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 153114973808,
+        "name": "Build wheels on ubuntu-24.04 CIBW_BUILD=cp310-*",
+        "runner_labels": [
+          "ubuntu-24.04"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 153114973809,
+        "name": "Build wheels on windows-latest CIBW_BUILD=cp314-*",
+        "runner_labels": [
+          "windows-latest"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 153114973826,
+        "name": "Build wheels on ubuntu-24.04 CIBW_BUILD=cp311-*",
+        "runner_labels": [
+          "ubuntu-24.04"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "failure",
+        "executed": true,
+        "job_id": 153114973844,
+        "name": "Build wheels on ubuntu-24.04 CIBW_BUILD=cp313t-*",
+        "runner_labels": [
+          "ubuntu-24.04"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 153114973858,
+        "name": "Build wheels on windows-latest CIBW_BUILD=cp313-*",
+        "runner_labels": [
+          "windows-latest"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 153114973859,
+        "name": "Build wheels on ubuntu-24.04 CIBW_BUILD=cp312-*",
+        "runner_labels": [
+          "ubuntu-24.04"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 153114973901,
+        "name": "Build wheels on windows-latest CIBW_BUILD=cp313t-*",
+        "runner_labels": [
+          "windows-latest"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 153114973921,
+        "name": "Build wheels on ubuntu-24.04-arm CIBW_BUILD=cp314-*",
+        "runner_labels": [
+          "ubuntu-24.04-arm"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 153114973932,
+        "name": "Build wheels on windows-latest CIBW_BUILD=cp311-*",
+        "runner_labels": [
+          "windows-latest"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 153114973939,
+        "name": "Build wheels on ubuntu-24.04 CIBW_BUILD=cp314t-*",
+        "runner_labels": [
+          "ubuntu-24.04"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 153114973948,
+        "name": "Build wheels on windows-latest CIBW_BUILD=cp314t-*",
+        "runner_labels": [
+          "windows-latest"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 153114973951,
+        "name": "Build wheels on ubuntu-24.04-arm CIBW_BUILD=cp312-*",
+        "runner_labels": [
+          "ubuntu-24.04-arm"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 153114973959,
+        "name": "Build wheels on ubuntu-24.04 CIBW_BUILD=cp314-*",
+        "runner_labels": [
+          "ubuntu-24.04"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 153114973988,
+        "name": "Build wheels on windows-latest CIBW_BUILD=cp310-*",
+        "runner_labels": [
+          "windows-latest"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "skipped",
+        "executed": false,
+        "job_id": 153168914770,
+        "name": "Upload to PyPI",
+        "runner_labels": [
+          "ubuntu-latest"
+        ],
+        "status": "completed"
+      }
+    ],
+    "repository": "riseproject-upstreaming/python-lz4",
+    "repository_id": 1498182432,
+    "run_attempt": 1,
+    "run_id": 49706087787,
+    "test_merge_sha": null,
+    "workflow_id": 455475865,
+    "workflow_path": ".github/workflows/build_dist.yml",
+    "workflow_sha": null
+  },
+  "collected_at": "2026-12-16T05:12:29.430994+00:00",
+  "contribution_id": "python-lz4--python-lz4/13",
+  "debug_present": false,
+  "evidence_id": "ci-1498182432-49706087787-1",
+  "kind": "ci",
+  "limitations": [
+    "see problems",
+    "job 'Build wheels on ubuntu-24.04 CIBW_BUILD=cp313t-*' failed (failure)"
+  ],
+  "policy_version": "2026-11-18.1-proposed",
+  "schema_version": 1,
+  "summary": ".github/workflows/build_dist.yml run 49706087787 attempt 1: failed"
+}
