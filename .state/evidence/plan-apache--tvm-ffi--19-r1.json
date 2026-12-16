@@ -1,0 +1,1014 @@
+{
+  "collected_at": "2026-12-16T19:15:41.062880+00:00",
+  "contribution_id": "apache--tvm-ffi/19",
+  "data": {
+    "ci": {
+      "workflows": [
+        {
+          "actions": [
+            {
+              "name": "actions/checkout",
+              "version": "v5"
+            },
+            {
+              "name": "./.github/actions/build-wheel-for-publish"
+            },
+            {
+              "name": "actions/upload-artifact",
+              "version": "v4"
+            },
+            {
+              "name": "actions/download-artifact",
+              "version": "v4"
+            },
+            {
+              "name": "actions/attest-build-provenance",
+              "version": "v1"
+            },
+            {
+              "name": "pypa/gh-action-pypi-publish",
+              "sha": "7245906fb61fa33a13554f9d5fb856fe61758086",
+              "version": "v1.14.3"
+            }
+          ],
+          "matrix_change_lines": 1,
+          "matrix_excerpt": "      matrix:\n        include:\n          - {os: ubuntu-latest, arch: x86_64, linux_image: manylinux_2_28, build_sdist: \"true\"}\n          - {os: ubuntu-24.04-arm, arch: aarch64, linux_image: manylinux_2_28, build_sdist: \"false\"}\n          - {os: windows-latest, arch: AMD64, linux_image: \"\", build_sdist: \"false\"}\n          - {os: windows-11-arm, arch: ARM64, linux_image: \"\", build_sdist: \"false\"}\n          - {os: macos-latest, arch: arm64, linux_image: \"\", build_sdist: \"false\"}",
+          "origin": "hand_written",
+          "path": ".github/workflows/publish_wheel.yml",
+          "proposed_change": "@@ -33,6 +33,7 @@ jobs:\n         include:\n           - {os: ubuntu-latest, arch: x86_64, linux_image: manylinux_2_28, build_sdist: \"true\"}\n           - {os: ubuntu-24.04-arm, arch: aarch64, linux_image: manylinux_2_28, build_sdist: \"false\"}\n+          - {os: ubuntu-24.04-riscv, arch: riscv64, linux_image: manylinux_2_39, build_sdist: \"false\"}\n           - {os: windows-latest, arch: AMD64, linux_image: \"\", build_sdist: \"false\"}",
+          "runners": [
+            {
+              "custom": false,
+              "label": "ubuntu-latest"
+            },
+            {
+              "custom": false,
+              "label": "ubuntu-24.04-arm"
+            },
+            {
+              "custom": true,
+              "label": "ubuntu-24.04-riscv"
+            },
+            {
+              "custom": false,
+              "label": "windows-latest"
+            },
+            {
+              "custom": false,
+              "label": "windows-11-arm"
+            },
+            {
+              "custom": false,
+              "label": "macos-latest"
+            }
+          ],
+          "toolchain_setup": [
+            "astral-sh/setup-uv"
+          ]
+        },
+        {
+          "actions": [
+            {
+              "name": "astral-sh/setup-uv",
+              "sha": "c18668ad3cf93ea998bef934396af7bb5c839dc7",
+              "version": "v10.2.0"
+            },
+            {
+              "name": "actions/checkout",
+              "version": "v5"
+            },
+            {
+              "name": "./.github/actions/detect-env-vars"
+            },
+            {
+              "name": "pypa/cibuildwheel",
+              "sha": "e090b81e30c4d855ea63bf4b6e59204c09a101ae",
+              "version": "v4.2.1"
+            }
+          ],
+          "origin": "hand_written",
+          "path": ".github/actions/build-wheel-for-publish/action.yml",
+          "proposed_change": "@@ -93,6 +93,7 @@ runs:\n         CIBW_ARCHS_WINDOWS: ${{ inputs.arch }}\n         CIBW_MANYLINUX_X86_64_IMAGE: ${{ inputs.linux_image }}\n         CIBW_MANYLINUX_AARCH64_IMAGE: ${{ inputs.linux_image }}\n+        CIBW_MANYLINUX_RISCV64_IMAGE: ${{ inputs.linux_image }}\n         CIBW_BUILD_VERBOSITY: 1",
+          "toolchain_setup": [
+            "astral-sh/setup-uv"
+          ]
+        },
+        {
+          "actions": [
+            {
+              "name": "actions/checkout",
+              "version": "v5"
+            },
+            {
+              "name": "./.github/actions/build-wheel-for-publish"
+            }
+          ],
+          "matrix_change_lines": 1,
+          "matrix_excerpt": "      matrix:\n        include:\n          - {os: ubuntu-latest, arch: x86_64, linux_image: manylinux_2_28, build_sdist: \"true\"}\n          - {os: ubuntu-24.04-arm, arch: aarch64, linux_image: manylinux_2_28, build_sdist: \"false\"}\n          - {os: windows-latest, arch: AMD64, linux_image: \"\", build_sdist: \"false\"}\n          - {os: macos-latest, arch: arm64, linux_image: \"\", build_sdist: \"false\"}",
+          "origin": "hand_written",
+          "path": ".github/workflows/ci_mainline_only.yml",
+          "proposed_change": "@@ -67,6 +67,7 @@ jobs:\n         include:\n           - {os: ubuntu-latest, arch: x86_64, linux_image: manylinux_2_28, build_sdist: \"true\"}\n           - {os: ubuntu-24.04-arm, arch: aarch64, linux_image: manylinux_2_28, build_sdist: \"false\"}\n+          - {os: ubuntu-24.04-riscv, arch: riscv64, linux_image: manylinux_2_39, build_sdist: \"false\"}\n           - {os: windows-latest, arch: AMD64, linux_image: \"\", build_sdist: \"false\"}",
+          "runners": [
+            {
+              "custom": false,
+              "label": "ubuntu-latest"
+            },
+            {
+              "custom": false,
+              "label": "ubuntu-24.04-arm"
+            },
+            {
+              "custom": true,
+              "label": "ubuntu-24.04-riscv"
+            },
+            {
+              "custom": false,
+              "label": "windows-latest"
+            },
+            {
+              "custom": false,
+              "label": "macos-latest"
+            }
+          ],
+          "toolchain_setup": [
+            "astral-sh/setup-uv"
+          ]
+        },
+        {
+          "actions": [
+            {
+              "name": "actions/checkout",
+              "version": "v5"
+            },
+            {
+              "name": "astral-sh/setup-uv",
+              "sha": "c18668ad3cf93ea998bef934396af7bb5c839dc7",
+              "version": "v10.2.0"
+            },
+            {
+              "name": "./.github/actions/detect-env-vars"
+            }
+          ],
+          "matrix_change_lines": 1,
+          "matrix_excerpt": "      matrix:\n        include:\n          - {os: ubuntu-latest, arch: x86_64, python_version: '3.14t'}\n          - {os: ubuntu-24.04-arm, arch: aarch64, python_version: '3.14'}\n          - {os: windows-latest, arch: AMD64, python_version: '3.9'}\n          - {os: macos-latest, arch: arm64, python_version: '3.13'}",
+          "origin": "hand_written",
+          "path": ".github/workflows/ci_test.yml",
+          "proposed_change": "@@ -138,6 +138,7 @@ jobs:\n         include:\n           - {os: ubuntu-latest, arch: x86_64, python_version: '3.14t'}\n           - {os: ubuntu-24.04-arm, arch: aarch64, python_version: '3.14'}\n+          - {os: ubuntu-24.04-riscv, arch: riscv64, python_version: '3.14'}\n           - {os: windows-latest, arch: AMD64, python_version: '3.9'}",
+          "runners": [
+            {
+              "custom": false,
+              "label": "ubuntu-latest"
+            },
+            {
+              "custom": false,
+              "label": "ubuntu-24.04-arm"
+            },
+            {
+              "custom": true,
+              "label": "ubuntu-24.04-riscv"
+            },
+            {
+              "custom": false,
+              "label": "windows-latest"
+            },
+            {
+              "custom": false,
+              "label": "macos-latest"
+            }
+          ],
+          "toolchain_setup": [
+            "astral-sh/setup-uv"
+          ]
+        }
+      ]
+    },
+    "contribution_guidelines": {
+      "commit_conventions": {
+        "examples": [
+          "[CI] Enable Windows ARM64 wheels (#691)",
+          "[CI] Update PyPI publishing action to ASF-approved v1.14.3 (#875)",
+          "[CI] Bump pinned GitHub Action hashes (#626)",
+          "[CI] Phase out Python 3.8 wheel builds (#633)",
+          "[BUILD] Require C++20 for TVM FFI (#920)"
+        ],
+        "observations": "Recent `main` history overwhelmingly uses bracketed category tags like `[CI]` or `[BUILD]` followed by a capitalized imperative sentence without a trailing period (conventional-commit style like `ci:` also appears occasionally). Because `.asf.yaml` enforces squash-only merges using `PR_TITLE_AND_DESC`, keeping the contribution as a single clean commit (or clean squashable PR title and body) with a `[CI]` prefix matches upstream practice. `Signed-off-by:` is not required (present in only 4 of 100 commits).",
+        "rules": {
+          "body_line_max_length": null,
+          "body_required": true,
+          "max_commits": 1,
+          "signed_off_by_required": false,
+          "title_capitalization": "upper",
+          "title_max_length": null,
+          "title_prefix_required": true,
+          "title_prefixes": [
+            "[CI]",
+            "[BUILD]",
+            "[FIX]",
+            "[FEAT]",
+            "[DOC]",
+            "ci:",
+            "fix(packaging):",
+            "chore(ci):"
+          ],
+          "title_trailing_period": "forbidden"
+        },
+        "sample": {
+          "commits": 100,
+          "range": "0e51eddf5976..05e3a7c5568b"
+        },
+        "sources": [
+          {
+            "finding": "Measured last 100 non-merge commits on `main` (`0e51eddf5976..05e3a7c5568b`): median title length 67 chars, p90 89 chars, max 127 chars; bracketed uppercase prefixes such as `[CI]`, `[FIX]`, `[FEAT]`, `[BUILD]`, `[Rust]` dominate; 97% capitalize the first word after prefix; 0% end with a period; 97% include a body; only 4% have `Signed-off-by:`.",
+            "url": "https://github.com/apache/tvm-ffi/commits/main"
+          },
+          {
+            "finding": "Squash merge is the only enabled merge button (`squash_commit_message: PR_TITLE_AND_DESC`), so PR title becomes the final commit subject.",
+            "url": "https://github.com/apache/tvm-ffi/blob/main/.asf.yaml"
+          }
+        ],
+        "title_lengths": {
+          "max": 127,
+          "median": 67,
+          "p90": 89
+        }
+      },
+      "contributing": {
+        "documents": [
+          {
+            "path": "CONTRIBUTING.md",
+            "summary": "Explains the standard GitHub fork-and-PR workflow, asks contributors to include clear descriptions, link relevant issues, add test cases and documentation, optionally use `[RFC] title` issues for major proposals, and follow the developer manuals at `https://tvm.apache.org/ffi/`.",
+            "url": "https://github.com/apache/tvm-ffi/blob/main/CONTRIBUTING.md"
+          },
+          {
+            "path": "docs/dev/ci_cd.rst",
+            "summary": "Documents local reproduction of pre-commit linters (`ruff`, `ty`, `clang-format`, `cython-lint`, `cmake-format`, `yamllint`), `clang-tidy`, C++ `ctest`, Python `pytest`, Rust `cargo test`, and `cibuildwheel` wheel builds.",
+            "url": "https://github.com/apache/tvm-ffi/blob/main/docs/dev/ci_cd.rst"
+          }
+        ],
+        "instructions": [
+          "Fork the repository, work on a feature branch, and open a pull request to `main` with a clear description.",
+          "Run `pre-commit run --all-files` (including `yamllint` for workflows and `ruff` for Python) so the `lint` CI job passes.",
+          "Keep documentation (such as `docs/dev/ci_cd.rst`) updated when changing supported CI/wheel platforms.",
+          "Reuse existing ASF-allowlisted GitHub Action SHAs rather than introducing unapproved third-party actions.",
+          "Expect squash-only merge (`PR_TITLE_AND_DESC`) with at least one approving committer review."
+        ],
+        "searched": [
+          "CONTRIBUTING.md",
+          "CONTRIBUTING.rst",
+          ".github/CONTRIBUTING.md",
+          "docs/contributing*",
+          "DEVELOPMENT.md",
+          "docs/dev/ci_cd.rst",
+          "docs/dev/release_process.rst"
+        ],
+        "sources": [
+          {
+            "finding": "Provides fork-and-PR guidelines, asks for clear PR descriptions, test cases, and documentation updates, and points to developer manuals in `docs/dev/`.",
+            "url": "https://github.com/apache/tvm-ffi/blob/main/CONTRIBUTING.md"
+          },
+          {
+            "finding": "Details mandatory pre-commit hooks (`ruff`, `ty`, `clang-format`, `cython-lint`, `cmake-format`, `yamllint`), C++/Python/Rust tests, and `cibuildwheel` usage.",
+            "url": "https://github.com/apache/tvm-ffi/blob/main/docs/dev/ci_cd.rst"
+          },
+          {
+            "finding": "Enforces squash-only merge (`PR_TITLE_AND_DESC`) and 1 approving review on `main`.",
+            "url": "https://github.com/apache/tvm-ffi/blob/main/.asf.yaml"
+          }
+        ],
+        "status": "found"
+      },
+      "pull_request_template": {
+        "searched": [
+          "PULL_REQUEST_TEMPLATE.md",
+          "pull_request_template.md",
+          ".github/PULL_REQUEST_TEMPLATE.md",
+          ".github/pull_request_template.md",
+          ".github/PULL_REQUEST_TEMPLATE/",
+          "docs/PULL_REQUEST_TEMPLATE.md",
+          "docs/pull_request_template.md"
+        ],
+        "sources": [
+          {
+            "finding": "Directory listing of `.github/` contains only `actions/` and `workflows/`; no `PULL_REQUEST_TEMPLATE.md` or `PULL_REQUEST_TEMPLATE/` exists in root, `.github/`, or `docs/`.",
+            "url": "https://github.com/apache/tvm-ffi/tree/main/.github"
+          }
+        ],
+        "status": "none_found",
+        "templates": []
+      },
+      "reviewers": {
+        "expectations": [
+          "Scope any `[[tool.cibuildwheel.overrides]]` index configuration strictly to `*-manylinux_riscv64` and document why it is needed (`#691`).",
+          "Keep `publish_wheel.yml`, `ci_mainline_only.yml`, `build-wheel-for-publish/action.yml`, `pyproject.toml`, and `docs/dev/ci_cd.rst` synchronized.",
+          "Pass `pre-commit run --all-files` (especially `yamllint`) and `sphinx-build -W` documentation checks.",
+          "Reuse only ASF-allowlisted GitHub Action SHAs already present in the repository."
+        ],
+        "paths": [
+          {
+            "codeowners": [],
+            "path": ".github/workflows/publish_wheel.yml",
+            "reviewers": [
+              {
+                "expectations": "Requires new architecture rows to follow the native runner matrix pattern, avoid regressing existing platforms, and keep ASF-allowlisted action SHAs intact.",
+                "login": "tqchen",
+                "review_urls": [
+                  "https://github.com/apache/tvm-ffi/pull/691#pullrequestreview-5490619332",
+                  "https://github.com/apache/tvm-ffi/pull/675#pullrequestreview-4734571434",
+                  "https://github.com/apache/tvm-ffi/pull/875#pullrequestreview-5643394770"
+                ],
+                "role": "Primary maintainer and approver"
+              },
+              {
+                "expectations": "Keeps `publish_wheel.yml` synchronized with `ci_mainline_only.yml`, `build-wheel-for-publish/action.yml`, and `pyproject.toml`, and verifies wheel builds end-to-end.",
+                "login": "cyx-6",
+                "review_urls": [
+                  "https://github.com/apache/tvm-ffi/pull/675",
+                  "https://github.com/apache/tvm-ffi/pull/875"
+                ],
+                "role": "Release manager and wheel workflow maintainer"
+              }
+            ]
+          },
+          {
+            "codeowners": [],
+            "path": ".github/workflows/ci_mainline_only.yml",
+            "reviewers": [
+              {
+                "expectations": "Expects `build-wheels` matrix rows to mirror `publish_wheel.yml` for Linux platforms so mainline commits validate wheel builds before release.",
+                "login": "tqchen",
+                "review_urls": [
+                  "https://github.com/apache/tvm-ffi/pull/675#pullrequestreview-4734571434"
+                ],
+                "role": "Primary maintainer and approver"
+              }
+            ]
+          },
+          {
+            "codeowners": [],
+            "path": ".github/workflows/ci_test.yml",
+            "reviewers": [
+              {
+                "expectations": "Expects PR CI changes to keep existing platform jobs green, pass `pre-commit` (`yamllint`), and run C++, Python, and Rust tests cleanly.",
+                "login": "tqchen",
+                "review_urls": [
+                  "https://github.com/apache/tvm-ffi/pull/691#pullrequestreview-5490619332"
+                ],
+                "role": "Primary maintainer and approver"
+              }
+            ]
+          },
+          {
+            "codeowners": [],
+            "path": ".github/actions/build-wheel-for-publish/action.yml",
+            "reviewers": [
+              {
+                "expectations": "Expects composite action inputs and `CIBW_*` environment variables to be passed cleanly without breaking non-Linux or existing Linux targets.",
+                "login": "tqchen",
+                "review_urls": [
+                  "https://github.com/apache/tvm-ffi/pull/845#pullrequestreview-5506824824"
+                ],
+                "role": "Primary maintainer and approver"
+              }
+            ]
+          },
+          {
+            "codeowners": [],
+            "path": "pyproject.toml",
+            "reviewers": [
+              {
+                "expectations": "Explicitly requires any alternate-index `[[tool.cibuildwheel.overrides]]` block to be tightly scoped to the target architecture selector, justified in comments, and isolated from other platforms.",
+                "login": "tqchen",
+                "review_urls": [
+                  "https://github.com/apache/tvm-ffi/pull/691#discussion_r4229977435",
+                  "https://github.com/apache/tvm-ffi/pull/672#pullrequestreview-4711994994"
+                ],
+                "role": "Primary maintainer and approver"
+              }
+            ]
+          },
+          {
+            "codeowners": [],
+            "path": "docs/dev/ci_cd.rst",
+            "reviewers": [
+              {
+                "expectations": "Expects CI/CD documentation to remain accurate to the active `cibuildwheel` platform list and build cleanly under `sphinx-build -W`.",
+                "login": "tqchen",
+                "review_urls": [
+                  "https://github.com/apache/tvm-ffi/pull/675#pullrequestreview-4734571434"
+                ],
+                "role": "Primary maintainer and approver"
+              }
+            ]
+          }
+        ],
+        "searched": [
+          "CODEOWNERS",
+          ".github/CODEOWNERS",
+          "docs/CODEOWNERS",
+          "git history and GitHub PR reviews for .github/workflows/publish_wheel.yml, .github/workflows/ci_mainline_only.yml, .github/workflows/ci_test.yml, .github/actions/build-wheel-for-publish/action.yml, pyproject.toml, docs/dev/ci_cd.rst"
+        ],
+        "sources": [
+          {
+            "finding": "`@tqchen` reviewed `pyproject.toml` and `publish_wheel.yml` for Windows ARM64 wheels, requesting clear justification and strict scoping of overrides.",
+            "url": "https://github.com/apache/tvm-ffi/pull/691#discussion_r4229977435"
+          },
+          {
+            "finding": "`@tqchen` reviewed `@cyx-6`'s manylinux matrix changes across `publish_wheel.yml`, `ci_mainline_only.yml`, `pyproject.toml`, and docs.",
+            "url": "https://github.com/apache/tvm-ffi/pull/675#pullrequestreview-4734571434"
+          },
+          {
+            "finding": "`@tqchen` reviewed `@cyx-6`'s wheel build updates in `.github/actions/build-wheel-for-publish/action.yml` and `pyproject.toml`.",
+            "url": "https://github.com/apache/tvm-ffi/pull/845#pullrequestreview-5506824824"
+          },
+          {
+            "finding": "`@tqchen` reviewed ASF-allowlisted action pin updates in `.github/workflows/publish_wheel.yml`.",
+            "url": "https://github.com/apache/tvm-ffi/pull/875#pullrequestreview-5643394770"
+          }
+        ],
+        "status": "found"
+      },
+      "series_requirements": []
+    },
+    "contribution_id": "apache--tvm-ffi/19",
+    "dependency_graph": {
+      "assessment": "`apache-tvm-ffi` (`0.1.16`) has 2 runtime/optional dependencies (`typing-extensions`, `ninja`) and 22 reverse dependencies in the PyPI graph, making it a high-leverage leaf dependency.\n\nComparison with the checkout (`pyproject.toml`):\n- Runtime dependency: `typing-extensions>=4.13` (matches graph; pure Python on PyPI).\n- Optional `[project.optional-dependencies] cpp`: `ninja` (matches graph; `ninja-1.13.2-py3-none-manylinux_2_31_riscv64.whl` is on public PyPI).\n- Build dependencies (`[build-system].requires`, omitted from PyPI runtime graph): `scikit-build-core>=0.10.0,!=1.1.0` (pure Python), `setuptools-scm` (pure Python), and `cython>=3.2.8` (no public PyPI riscv64 wheel; RISE index provides `cp312`-`cp314` wheels, with sdist fallback for other interpreters).\n- Test dependencies (`[dependency-groups] test`, omitted from PyPI runtime graph): `torch` (`python_version < '3.14'`), `numpy`, `ml_dtypes`, `ninja`, `setuptools`, `pytest`, `pytest-xdist`. Public PyPI lacks `riscv64` wheels for `torch`, `numpy`, and `ml_dtypes`, all of which are hosted on `https://pypi.riseproject.dev/simple`.\n- Reverse dependencies: 22 major ML packages (`vllm`, `sglang`, `flashinfer-python`, `lmdeploy`, `xgrammar`, `tilelang`, `liger-kernel`, `mamba-ssm`, etc.) directly depend on `apache-tvm-ffi`.",
+      "canonical_project": "https://packagegraph.github.io/d/pkg/pypi/index/any/apache-tvm-ffi",
+      "query": {
+        "query": "PREFIX core: <https://purl.org/packagegraph/ontology/core#>\nPREFIX pypi: <https://purl.org/packagegraph/ontology/pypi#>\nPREFIX rdfs: <http://www.w3.org/2000/01/rdf-schema#>\nSELECT DISTINCT ?direction ?rel ?pkg ?name ?spec ?extra WHERE {\n  {\n    <https://packagegraph.github.io/d/pkg/pypi/index/any/apache-tvm-ffi/0.1.16> core:hasDependency ?depNode .\n    ?depNode ?dp ?pkg .\n    FILTER(CONTAINS(STR(?pkg), \"/pkg/\"))\n    OPTIONAL { ?pkg core:identityName ?name }\n    OPTIONAL { ?depNode core:versionConstraint ?spec }\n    OPTIONAL { ?depNode pypi:extra ?extra }\n    BIND(\"direct_dependency\" AS ?direction)\n    BIND(STRAFTER(STR(?dp), \"#\") AS ?rel)\n  } UNION {\n    <https://packagegraph.github.io/d/pkg/pypi/index/any/apache-tvm-ffi/0.1.16> core:directlyDependsOn+ ?pkg .\n    OPTIONAL { ?pkg core:identityName ?name }\n    BIND(\"transitive_dependency\" AS ?direction)\n    BIND(\"directlyDependsOn+\" AS ?rel)\n  } UNION {\n    <https://packagegraph.github.io/d/pkg/pypi/index/any/apache-tvm-ffi> core:isDirectDependencyOf ?pkg .\n    OPTIONAL { ?pkg core:packageName ?name }\n    BIND(\"reverse_dependency\" AS ?direction)\n    BIND(\"isDirectDependencyOf\" AS ?rel)\n  }\n} ORDER BY ?direction ?pkg LIMIT 200"
+      },
+      "result": {
+        "direct_dependencies": [
+          "typing-extensions",
+          "ninja"
+        ],
+        "reverse_dependencies": [
+          "attn-gym (0.0.21)",
+          "ffpa-attn (0.2.7)",
+          "flash-attn-4 (4.0.0b43)",
+          "flashinfer-python (0.7.7)",
+          "helion (1.6.2)",
+          "jax-tvm-ffi (0.1.3)",
+          "kernels (0.19.1)",
+          "liger-cute-kernels (0.8.6)",
+          "liger-kernel (0.8.6)",
+          "lmdeploy (0.18.0)",
+          "mamba-ssm (2.3.2.post1)",
+          "nemo-automodel (0.7.0)",
+          "nvidia-cudnn-frontend (1.35.1)",
+          "nvidia-modelopt (0.49.0)",
+          "quack-kernels (0.6.5)",
+          "sglang (1.0.0)",
+          "subquadratic-ops-torch-cu13 (0.3.1)",
+          "tilelang (0.1.16)",
+          "tokenspeed-mla (2.0.14)",
+          "veomni (0.1.14)",
+          "vllm (0.35.0)",
+          "xgrammar (0.2.9)"
+        ],
+        "transitive_dependencies": [
+          "typing-extensions",
+          "ninja"
+        ]
+      },
+      "success": true,
+      "tool": "project_graph_query"
+    },
+    "ecosystem_report": {
+      "status": "absent"
+    },
+    "expected_revision": 1,
+    "highlights": [
+      "Apache TVM-FFI is a C++20, Python/Cython, and Rust open ABI and FFI library published as `apache-tvm-ffi` on PyPI and `tvm-ffi` on crates.io.",
+      "Latest PyPI release `0.1.16` ships 45 wheels for x86_64, aarch64, macOS arm64, and Windows AMD64/ARM64 (`cp39`-`cp315t`), with zero `riscv64` wheels.",
+      "Decision: `develop` (`configuration_integration`) to add native `ubuntu-24.04-riscv` (`manylinux_2_39`) wheel build, test, and publish support.",
+      "Next: add `riscv64` rows to CI and publish workflows, forward `CIBW_MANYLINUX_RISCV64_IMAGE`, configure `pyproject.toml`, and update `docs/dev/ci_cd.rst`."
+    ],
+    "history": [
+      {
+        "decision": "Merged PR by `@directhex` adding `TVM_FFI_JIT_EXTRA_CFLAGS` and `TVM_FFI_JIT_EXTRA_LDFLAGS` to support passing `--sysroot` and `--target` in a `riscv64` cross-compilation build root. Maintainers `@tqchen` and `@yaoyaoding` requested generic env var names rather than dlpack-specific names, and `@junrushao` approved and merged.",
+        "outcome": "accepted",
+        "review_urls": [
+          "https://github.com/apache/tvm-ffi/pull/231#issuecomment-3500119787",
+          "https://github.com/apache/tvm-ffi/pull/231#pullrequestreview-3431549770",
+          "https://github.com/apache/tvm-ffi/pull/231#pullrequestreview-3435825027"
+        ],
+        "reviewers": [
+          "`@tqchen`",
+          "`@yaoyaoding`",
+          "`@junrushao`"
+        ],
+        "url": "https://github.com/apache/tvm-ffi/pull/231"
+      }
+    ],
+    "maintainers": [
+      {
+        "name": "Tianqi Chen (`@tqchen`)",
+        "role": "Primary project maintainer and reviewer for CI, wheel publishing, `pyproject.toml`, and core architecture decisions.",
+        "sources": [
+          "https://github.com/apache/tvm-ffi/pull/691#pullrequestreview-5490619332",
+          "https://github.com/apache/tvm-ffi/pull/675#pullrequestreview-4734571434",
+          "https://github.com/apache/tvm-ffi/pull/875#pullrequestreview-5643394770"
+        ]
+      },
+      {
+        "name": "Yaxing Cai (`@cyx-6`)",
+        "role": "Release manager and wheel/CI maintainer authoring manylinux, Python version, and PyPI publishing workflow updates.",
+        "sources": [
+          "https://github.com/apache/tvm-ffi/actions/runs/42991392095",
+          "https://github.com/apache/tvm-ffi/pull/675",
+          "https://github.com/apache/tvm-ffi/pull/845"
+        ]
+      },
+      {
+        "name": "Junru Shao (`@junrushao`)",
+        "role": "Core maintainer and reviewer for packaging, manylinux wheels, and developer documentation.",
+        "sources": [
+          "https://github.com/apache/tvm-ffi/pull/146",
+          "https://github.com/apache/tvm-ffi/pull/231#pullrequestreview-3435825027",
+          "https://github.com/apache/tvm-ffi/issues/344"
+        ]
+      },
+      {
+        "name": "Yao Ding (`@yaoyaoding`)",
+        "role": "Maintainer and reviewer on JIT and cross-compilation build flags.",
+        "sources": [
+          "https://github.com/apache/tvm-ffi/pull/231#pullrequestreview-3431549770"
+        ]
+      },
+      {
+        "name": "Tomasz (`@tlopex`)",
+        "role": "Reviewer for Rust workspace and crates.io publishing workflows.",
+        "sources": [
+          "https://github.com/apache/tvm-ffi/pull/837#pullrequestreview-5420647619"
+        ]
+      }
+    ],
+    "project": {
+      "build_and_test": "- C++20 core and tests: `cmake . -B build_test -DTVM_FFI_BUILD_TESTS=ON -DCMAKE_BUILD_TYPE=Debug`, `cmake --build build_test --clean-first --config Debug --target tvm_ffi_tests`, and `ctest -V -C Debug --test-dir build_test --output-on-failure` (run in `.github/workflows/ci_test.yml` and `.github/actions/build-wheel-for-publish/action.yml`).\n- Python package and tests: `uv pip install --reinstall --verbose --group test -e .` followed by `pytest -vvs tests/python` (in `ci_test.yml`), and `pypa/cibuildwheel` with `build-frontend = \"build[uv]\"`, `test-groups = [\"test\"]`, and `test-command = \"pytest {package}/tests/python -vvs\"` (in `build-wheel-for-publish/action.yml`, called by `ci_mainline_only.yml` and `publish_wheel.yml`).\n- Rust workspace tests: `cargo test` and `cargo test -p tvm-ffi --features export-metadata` inside `rust/` after installing the Python package (in `ci_test.yml`), plus `cargo +stable test --release --workspace` and `cargo +stable publish --dry-run --workspace` (in `publish_crates.yml`).\n- Linters and docs: `uv run --no-sync pre-commit run --all-files`, `clang-tidy`, and `sphinx-build` in `ci_test.yml`.",
+      "build_systems": [
+        "cmake",
+        "scikit-build-core",
+        "cibuildwheel",
+        "cargo",
+        "uv"
+      ],
+      "languages": [
+        "C++",
+        "C",
+        "Python",
+        "Cython",
+        "Rust"
+      ],
+      "release_channels": [
+        {
+          "evidence": "Release `0.1.16` (published 2026-11-11) has 45 wheels covering `cp39`-`cp315t` on `manylinux_2_27_x86_64.manylinux_2_28_x86_64`, `manylinux_2_26_aarch64.manylinux_2_28_aarch64`, `macosx_11_0_arm64`, `win_amd64`, and `win_arm64`, plus sdist; zero `riscv64` wheels appear in `https://pypi.org/simple/apache-tvm-ffi/`.",
+          "kind": "pypi",
+          "name": "apache-tvm-ffi",
+          "riscv64": "absent",
+          "url": "https://pypi.org/project/apache-tvm-ffi/"
+        },
+        {
+          "evidence": "Source-only Rust crates (`tvm-ffi`, `tvm-ffi-sys`, `tvm-ffi-macros`) at `0.1.16` published via `.github/workflows/publish_crates.yml`; crates.io distributes architecture-independent source tarballs built locally on target toolchains.",
+          "kind": "crates_io",
+          "name": "tvm-ffi",
+          "riscv64": "not_applicable",
+          "url": "https://crates.io/crates/tvm-ffi"
+        },
+        {
+          "evidence": "GitHub releases (`v0.1.12` through `v0.1.16`) tag source releases; official ASF source tarballs are staged at `https://dist.apache.org/repos/dist/release/tvm` per `docs/dev/release_process.rst`.",
+          "kind": "github_release",
+          "name": "apache/tvm-ffi",
+          "riscv64": "not_applicable",
+          "url": "https://github.com/apache/tvm-ffi/releases"
+        }
+      ],
+      "riscv64_toolchain": "- C/C++: GCC 13.3.0 on Ubuntu 24.04 (`linux/riscv64`) supports C++20 (`cxx_std_20` required since `#920`), and CMake (`cmake/Utils/DetectTargetTriple.cmake`) detects `riscv64-linux-gnu` / `riscv64-unknown-linux-gnu`.\n- Python / manylinux: `pypa/cibuildwheel` v4.2.1 (already pinned in `.github/actions/build-wheel-for-publish/action.yml`) natively supports `linux/riscv64` via `manylinux_2_39_riscv64`. `scikit-build-core`, `setuptools-scm`, `typing-extensions`, `pytest`, `pytest-xdist`, and `setuptools` are pure Python on public PyPI; `ninja` (`1.13.2`) and `cmake` (`4.1.0`) publish `manylinux_*_riscv64` wheels on public PyPI.\n- Python deps needing RISE index fallback: public PyPI has no `riscv64` wheels for `cython>=3.2.8` (build dep) or `torch`, `numpy`, and `ml_dtypes` (test deps). `https://pypi.riseproject.dev/simple` hosts `cython-3.2.9` (`cp312`-`cp314`) and `3.3.0` (`cp314`), `torch-2.14.0+cpu` (`cp312`-`cp314t`), `numpy-2.5.0` (`cp314`/`cp314t`, plus earlier versions for `cp39`-`cp313`), and `ml_dtypes-0.6.0` (`cp312`-`cp314t`).\n- Rust: `riscv64gc-unknown-linux-gnu` is a Rust Tier 2 target with host tools; `rust/` uses edition 2024 and links `libtvm_ffi` via `tvm-ffi-config`.\n- Docker hypothesis check: ran `docker run --rm --platform linux/riscv64 --user 0:0 -v \"$PWD/fork:/workspace:ro\" -w /tmp ghcr.io/riseproject-dev/porting-agent/ubuntu-24.04-riscv@sha256:b33f2c5ff1abf218e552a37671844e5c39db7560e1f244df10abfccda4480702 ...` with `cmake /workspace -B /tmp/build_test -DTVM_FFI_BUILD_TESTS=ON`. CMake detected `g++ 13.3.0`, `cmake 3.28.3`, `Python 3.12.3`, and target triple `riscv64-linux-gnu`, stopping only because the read-only `./fork` checkout omits git submodules (`3rdparty/libbacktrace`, `3rdparty/dlpack`). Downstream RISE `python-wheels` builds verify full `cibuildwheel` builds and 2300+ passing pytest tests on `manylinux_2_39_riscv64`."
+    },
+    "proposal": {
+      "admission_class": "configuration_integration",
+      "allowed_paths": [
+        ".github/workflows/publish_wheel.yml",
+        ".github/workflows/ci_mainline_only.yml",
+        ".github/workflows/ci_test.yml",
+        ".github/actions/build-wheel-for-publish/action.yml",
+        "pyproject.toml",
+        "docs/dev/ci_cd.rst"
+      ],
+      "decision": "develop",
+      "next_steps": [
+        "Implement the configuration changes on `riscv64-dev` and verify `pre-commit` (`yamllint`, `ruff`) and `sphinx-build -W` pass.",
+        "Run `ci_test.yml` and `ci_mainline_only.yml` (`build-wheels`) on the fork to confirm native C++, Python, Rust, and `manylinux_2_39_riscv64` wheel builds and tests pass.",
+        "Check whether `test_libinfo.py`, `test_filelock.py::test_concurrent_access`, or `cp315`/`cp315t` test-wheel gaps occur on `ubuntu-24.04-riscv` and scope any needed `cibuildwheel` test override tightly to `*-manylinux_riscv64`."
+      ],
+      "path_coverage": [
+        {
+          "area": "build",
+          "assessment": "`.github/actions/build-wheel-for-publish/action.yml` must forward `CIBW_MANYLINUX_RISCV64_IMAGE: ${{ inputs.linux_image }}` to `pypa/cibuildwheel` v4.2.1; `.github/workflows/ci_mainline_only.yml` needs a `ubuntu-24.04-riscv` (`riscv64`, `manylinux_2_39`) row in `build-wheels`; `pyproject.toml` needs `riscv64` in `[tool.cibuildwheel.linux].archs` and a `*-manylinux_riscv64` override for RISE index propagation.",
+          "paths": [
+            ".github/actions/build-wheel-for-publish/action.yml",
+            ".github/workflows/ci_mainline_only.yml",
+            "pyproject.toml"
+          ]
+        },
+        {
+          "area": "test",
+          "assessment": "`.github/workflows/ci_test.yml` needs a `ubuntu-24.04-riscv` (`riscv64`, `python_version: '3.14'`) row in `test` with `PIP_*`/`UV_*` RISE index env vars for installing the `test` dependency group; `pyproject.toml` controls `cibuildwheel` test execution (`test-groups`, `test-command`, `test-skip`, and `*-manylinux_riscv64` overrides).",
+          "paths": [
+            ".github/workflows/ci_test.yml",
+            "pyproject.toml"
+          ]
+        },
+        {
+          "area": "release",
+          "assessment": "`.github/workflows/publish_wheel.yml` needs `{os: ubuntu-24.04-riscv, arch: riscv64, linux_image: manylinux_2_39, build_sdist: \"false\"}` in `build_wheels.strategy.matrix.include`; `upload_pypi` already collects all `cibw-*` artifacts automatically. `publish_crates.yml` publishes source-only crates and does not block PyPI wheel releases.",
+          "paths": [
+            ".github/workflows/publish_wheel.yml"
+          ]
+        },
+        {
+          "area": "packaging",
+          "assessment": "`pyproject.toml` holds `[tool.cibuildwheel.linux].archs` and `[[tool.cibuildwheel.overrides]]` for wheel build and test dependency resolution (`PIP_EXTRA_INDEX_URL`, `PIP_PREFER_BINARY`, `UV_EXTRA_INDEX_URL`, `UV_INDEX_STRATEGY`, `UV_NO_CONFIG`). No changes to `[project.dependencies]` or `[build-system]` are required.",
+          "paths": [
+            "pyproject.toml"
+          ]
+        },
+        {
+          "area": "documentation",
+          "assessment": "`docs/dev/ci_cd.rst` (line 154) explicitly enumerates the `cibuildwheel` Linux platforms (`x86_64, aarch64`) and should be updated to include `riscv64` (`manylinux_2_39`).",
+          "paths": [
+            "docs/dev/ci_cd.rst"
+          ]
+        },
+        {
+          "area": "native_sources",
+          "assessment": "No native source changes are needed: `src/`, `include/`, `python/`, `rust/`, `CMakeLists.txt`, and `cmake/Utils/DetectTargetTriple.cmake` contain no architecture blockers (`DetectTargetTriple.cmake` already maps `riscv64` to `riscv64-unknown-linux-gnu`), and RISE's downstream `python-wheels` builds (`0.1.12`-`0.1.15.post1`) build and pass 2300+ pytest tests on `manylinux_2_39_riscv64` with unmodified upstream sources.",
+          "paths": []
+        }
+      ],
+      "rationale": "A bounded `configuration_integration` contribution can add official `linux/riscv64` (`manylinux_2_39`) wheel building, testing, and publishing to `apache/tvm-ffi`:\n\n- **Release coverage**: `apache-tvm-ffi` `0.1.16` on PyPI publishes 45 wheels across `cp39`-`cp315t` for `manylinux_2_28` (`x86_64`, `aarch64`), `macosx_11_0_arm64`, `win_amd64`, and `win_arm64`, with zero `riscv64` wheels. Adding `riscv64` directly unblocks 22 reverse dependencies in the PyPI graph (including `vllm`, `sglang`, `flashinfer-python`, `lmdeploy`, and `xgrammar`).\n- **Architecture precedent and runner topology**: Upstream explicitly uses a dedicated **native per-architecture runner topology** across `publish_wheel.yml`, `ci_mainline_only.yml`, `ci_test.yml`, and `publish_crates.yml` (`ubuntu-latest` for `x86_64`, `ubuntu-24.04-arm` for `aarch64`, `windows-11-arm` for `ARM64`, `macos-latest` for `arm64`), running native C++ `cmake`/`ctest` tests directly on each runner before `pypa/cibuildwheel` v4.2.1. Following this established topology, `riscv64` should use a dedicated `ubuntu-24.04-riscv` runner row with `linux_image: manylinux_2_39`.\n- **Dependency availability and index propagation**: Runtime (`typing-extensions>=4.13`) and optional (`ninja`) dependencies resolve on public PyPI, as do `scikit-build-core`, `setuptools-scm`, `cmake`, `pytest`, `pytest-xdist`, and `setuptools`. However, public PyPI lacks `riscv64` wheels for `cython>=3.2.8` (build) and `torch`, `numpy`, and `ml_dtypes` (test group), all of which are hosted on `https://pypi.riseproject.dev/simple`. Following the exact `win_arm64` override precedent approved by `@tqchen` in `#691`, a `*-manylinux_riscv64` `[[tool.cibuildwheel.overrides]]` section in `pyproject.toml` (and the `riscv64` step env in `ci_test.yml`) must set `PIP_EXTRA_INDEX_URL=https://pypi.riseproject.dev/simple`, `PIP_PREFER_BINARY=true`, `UV_EXTRA_INDEX_URL=https://pypi.riseproject.dev/simple`, `UV_INDEX_STRATEGY=unsafe-best-match`, and `UV_NO_CONFIG=1` (because `[tool.uv] exclude-newer = \"14 days\"` otherwise rejects RISE index entries without upload timestamps).\n- **Fork guards and risks**: None of the workflows have fork guards, so PR CI and workflow_dispatch testing work cleanly on the fork. Main risks to verify during development are (1) `ubuntu-24.04-riscv` runner availability on the fork/upstream and whether `uv` is installed on the host runner for `build[uv]` auditing (RISE's downstream recipe noted self-hosted runners without host `uv` failed audit, whereas upstream's composite action installs `uv` via `astral-sh/setup-uv`), (2) `cp315`/`cp315t` test dependency wheels on `riscv64` (may require `test-skip` or source fallback), and (3) whether `test_libinfo.py` (`libcpuinfo` stderr noise under `torch`) or `test_filelock.py::test_concurrent_access` timeout occur on `ubuntu-24.04-riscv`.",
+      "required_changes": [
+        "Add `CIBW_MANYLINUX_RISCV64_IMAGE: ${{ inputs.linux_image }}` to `.github/actions/build-wheel-for-publish/action.yml`.",
+        "Add `{os: ubuntu-24.04-riscv, arch: riscv64, linux_image: manylinux_2_39, build_sdist: \"false\"}` to `publish_wheel.yml` and `ci_mainline_only.yml`.",
+        "Add `{os: ubuntu-24.04-riscv, arch: riscv64, python_version: '3.14'}` (with `PIP_*`/`UV_*` RISE index env vars) to `ci_test.yml`.",
+        "Add `\"riscv64\"` to `[tool.cibuildwheel.linux].archs` and add a scoped `[[tool.cibuildwheel.overrides]]` block for `*-manylinux_riscv64` in `pyproject.toml` configuring `PIP_EXTRA_INDEX_URL`, `PIP_PREFER_BINARY`, `UV_EXTRA_INDEX_URL`, `UV_INDEX_STRATEGY`, and `UV_NO_CONFIG`.",
+        "Update `docs/dev/ci_cd.rst` to document `riscv64` (`manylinux_2_39`) in the supported `cibuildwheel` platform list."
+      ],
+      "why": [
+        "PyPI `apache-tvm-ffi` `0.1.16` ships 45 wheels for x86_64, aarch64, macOS arm64, and Windows AMD64/ARM64, but zero `riscv64` wheels.",
+        "The C++20/Cython/Rust codebase is architecture-neutral (`DetectTargetTriple.cmake` already handles `riscv64`), and RISE's downstream `cibuildwheel` builds pass 2300+ tests with no source patches.",
+        "Upstream uses native per-architecture runners (`ubuntu-24.04-arm`, `windows-11-arm`) with no fork guards and already accepted target-scoped `cibuildwheel` index overrides in `#691`."
+      ]
+    },
+    "research": {
+      "blogs": {
+        "coverage": {
+          "complete": true,
+          "scope": "Listed all 28 blog posts in the official Apache TVM website repository (`apache/tvm-site/_posts`) and read the TVM-FFI launch blog post."
+        },
+        "findings": "The official Apache TVM blog (sourced from `apache/tvm-site/_posts`, 28 posts total) includes the TVM-FFI announcement (`2025-10-21-tvm-ffi.md`) emphasizing broad cross-language and cross-framework portability. No blog posts mention RISC-V blockers or platform exclusions.",
+        "queries": [
+          "github-authenticated get_file_contents(owner=apache, repo=tvm-site, path=_posts)",
+          "github-authenticated get_file_contents(owner=apache, repo=tvm-site, path=_posts/2025-10-21-tvm-ffi.md)"
+        ],
+        "sources": [
+          {
+            "finding": "Official Apache TVM-FFI launch blog post (`Building an Open ABI and FFI for ML Systems`, 2025-10-21) describing TVM-FFI's goal of framework-agnostic interoperability across ML frameworks and compilers, with no architecture restrictions.",
+            "url": "https://github.com/apache/tvm-site/blob/main/_posts/2025-10-21-tvm-ffi.md"
+          },
+          {
+            "finding": "Complete listing of all 28 Apache TVM blog posts (including 2025-2026 posts on TVM-FFI, TIRx, and Rust); none discuss RISC-V wheel restrictions or blockers.",
+            "url": "https://github.com/apache/tvm-site/tree/main/_posts"
+          }
+        ],
+        "status": "searched"
+      },
+      "ci_history": {
+        "coverage": {
+          "complete": true,
+          "scope": "Inspected every workflow and composite action in ./fork/.github/, listed all active workflows, checked recent publish_wheel.yml and ci_test.yml runs, and reviewed commit history for all wheel/CI workflow files."
+        },
+        "findings": "All Linux CI and release jobs in `apache/tvm-ffi` follow a strict **native per-architecture runner topology** (`ubuntu-latest` for `x86_64` and `ubuntu-24.04-arm` for `aarch64`), never QEMU emulation on a single shared host. Every wheel job runs native C++ `cmake`/`ctest` tests directly on the runner before invoking `pypa/cibuildwheel` v4.2.1.\n\nNone of the workflows contain fork guards (`if: github.repository == ...`); PyPI upload is gated only on `github.event_name == 'workflow_dispatch'` in `publish_wheel.yml`. Note that ASF repositories enforce an action allowlist (seen in `#518`, `#624`, `#626`, `#875`): existing pinned SHAs (`astral-sh/setup-uv@c18668ad3cf93ea998bef934396af7bb5c839dc7`, `pypa/cibuildwheel@e090b81e30c4d855ea63bf4b6e59204c09a101ae`, `actions/checkout@v5`, `actions/upload-artifact@v4`) must be reused without introducing unapproved third-party actions.",
+        "queries": [
+          "github-authenticated actions_list(list_workflows) on apache/tvm-ffi",
+          "github-authenticated actions_list(list_workflow_runs) for publish_wheel.yml and ci_test.yml",
+          "github-authenticated list_commits on .github/workflows/publish_wheel.yml, ci_mainline_only.yml, ci_test.yml, and .github/actions/build-wheel-for-publish/action.yml",
+          "local checkout inspection of all files under ./fork/.github/"
+        ],
+        "sources": [
+          {
+            "finding": "Manual `workflow_dispatch` workflow building wheels across 5 native runner rows (`ubuntu-latest` x86_64, `ubuntu-24.04-arm` aarch64, `windows-latest` AMD64, `windows-11-arm` ARM64, `macos-latest` arm64) via `./.github/actions/build-wheel-for-publish`, then publishing to PyPI with trusted publishing and provenance attestations. No fork guard.",
+            "url": "https://github.com/apache/tvm-ffi/blob/main/.github/workflows/publish_wheel.yml"
+          },
+          {
+            "finding": "Composite action using `astral-sh/setup-uv` v10.2.0 (`c18668ad...`), native C++ `cmake`/`ctest` tests, and `pypa/cibuildwheel` v4.2.1 (`e090b81e...`). Passes `CIBW_ARCHS_LINUX`, `CIBW_MANYLINUX_X86_64_IMAGE`, and `CIBW_MANYLINUX_AARCH64_IMAGE`, but does not yet forward `CIBW_MANYLINUX_RISCV64_IMAGE`.",
+            "url": "https://github.com/apache/tvm-ffi/blob/main/.github/actions/build-wheel-for-publish/action.yml"
+          },
+          {
+            "finding": "Runs `build-wheels` on `push` to `main` and `workflow_dispatch` using the same composite action across `ubuntu-latest`, `ubuntu-24.04-arm`, `windows-latest`, and `macos-latest`. No fork guard.",
+            "url": "https://github.com/apache/tvm-ffi/blob/main/.github/workflows/ci_mainline_only.yml"
+          },
+          {
+            "finding": "Runs `lint`, `doc`, and `test` on `pull_request`, `push` (`main`, `dev`), and `workflow_dispatch` across native `ubuntu-latest` (`3.14t`), `ubuntu-24.04-arm` (`3.14`), `windows-latest` (`3.9`), and `macos-latest` (`3.13`), executing C++ tests, Python pytest, and Rust `cargo test`. No fork guard.",
+            "url": "https://github.com/apache/tvm-ffi/blob/main/.github/workflows/ci_test.yml"
+          },
+          {
+            "finding": "Most recent `Publish wheel` run for `v0.1.16` (triggered by `@cyx-6` on 2026-11-11) succeeded across all 5 native platform rows.",
+            "url": "https://github.com/apache/tvm-ffi/actions/runs/42991392095"
+          }
+        ],
+        "status": "searched"
+      },
+      "documentation": {
+        "coverage": {
+          "complete": true,
+          "scope": "Read CONTRIBUTING.md, .asf.yaml, docs/dev/ci_cd.rst, docs/dev/release_process.rst, and pyproject.toml in full from ./fork."
+        },
+        "findings": "Documentation in `CONTRIBUTING.md`, `docs/dev/ci_cd.rst`, and `docs/dev/release_process.rst` clearly defines the build, test, linting, and release procedures. All PRs are squash-merged with at least one approving review (`.asf.yaml`), and `ci_test.yml` enforces `pre-commit` (including `yamllint`, `ruff`, `clang-format`, `cmake-format`) on all files.\n\n`docs/dev/ci_cd.rst` enumerates the supported `cibuildwheel` Linux architectures (`x86_64, aarch64`) and should be updated alongside workflow and `pyproject.toml` changes to include `riscv64` (`manylinux_2_39`).",
+        "highlights": [
+          "`docs/dev/ci_cd.rst` lists `cibuildwheel` Linux targets as `x86_64, aarch64` and should be updated when adding `riscv64`.",
+          "`.asf.yaml` enforces squash-only merges with 1 approving review, and `ci_test.yml` runs `pre-commit` (`yamllint`, `ruff`, etc.) on all files.",
+          "ASF GitHub Actions allowlist rules require reusing the already-pinned action SHAs (`setup-uv`, `cibuildwheel`)."
+        ],
+        "queries": [
+          "local checkout inspection of CONTRIBUTING.md, .asf.yaml, docs/dev/ci_cd.rst, docs/dev/release_process.rst, README.md, pyproject.toml"
+        ],
+        "sources": [
+          {
+            "finding": "Standard fork-and-PR workflow; asks for clear PR descriptions, test cases, and documentation updates; suggests `[RFC] title` issues for significant changes; links to the developer manual at `https://tvm.apache.org/ffi/`.",
+            "url": "https://github.com/apache/tvm-ffi/blob/main/CONTRIBUTING.md"
+          },
+          {
+            "finding": "Documents pre-commit hooks (`ruff`, `ty`, `clang-format`, `cython-lint`, `cmake-format`, `yamllint`), C++/Python/Rust test commands, and `cibuildwheel` wheel builds, explicitly listing supported wheel platforms as `Linux (x86_64, aarch64), Windows (AMD64), and macOS (arm64)`.",
+            "url": "https://github.com/apache/tvm-ffi/blob/main/docs/dev/ci_cd.rst"
+          },
+          {
+            "finding": "Documents ASF release candidate voting, SVN staging at `dist.apache.org/repos/dist/release/tvm`, manual PyPI wheel publishing via `publish_wheel.yml`, and docs publishing via `apache/tvm-site`.",
+            "url": "https://github.com/apache/tvm-ffi/blob/main/docs/dev/release_process.rst"
+          },
+          {
+            "finding": "Configures squash-only merges (`squash_commit_message: PR_TITLE_AND_DESC`), 1 required approving review on `main`, and mailing list notifications to `commits@tvm.apache.org` and `discuss-archive@tvm.apache.org`.",
+            "url": "https://github.com/apache/tvm-ffi/blob/main/.asf.yaml"
+          }
+        ],
+        "status": "searched"
+      },
+      "ecosystem_report": {
+        "coverage": {
+          "complete": true,
+          "scope": "Checked riseproject-dev/sw-ecosystem at commit 87dbb7c2da5f7416d9332c687c028270e06ae3d1: inspected projects.yml entry for Apache TVM-FFI and listed all 584 files in project-reports/."
+        },
+        "findings": "No ecosystem report exists for `apache/tvm-ffi` in `riseproject-dev/sw-ecosystem` at commit `87dbb7c2da5f7416d9332c687c028270e06ae3d1`: `projects.yml` registers `Apache TVM-FFI` without a `report:` path, and `project-reports/` has no matching markdown file.",
+        "justification": "Verified directly in `riseproject-dev/sw-ecosystem` (`projects.yml` and `project-reports/` directory listing at commit `87dbb7c2da5f7416d9332c687c028270e06ae3d1`) that no ecosystem report has been published for `apache/tvm-ffi`.",
+        "queries": [
+          "github-authenticated get_file_contents(owner=riseproject-dev, repo=sw-ecosystem, path=projects.yml)",
+          "github-authenticated get_file_contents(owner=riseproject-dev, repo=sw-ecosystem, path=project-reports)",
+          "github-authenticated list_commits(owner=riseproject-dev, repo=sw-ecosystem, perPage=1)"
+        ],
+        "sources": [
+          {
+            "finding": "Lines 230-233 list `Apache TVM-FFI` (`repo: https://github.com/apache/tvm-ffi`, `home: https://tvm.apache.org/`) with no `report:` field (unlike the adjacent `Apache TVM / microTVM` entry which points to `project-reports/apache-tvm-microtvm.md`).",
+            "url": "https://github.com/riseproject-dev/sw-ecosystem/blob/87dbb7c2da5f7416d9332c687c028270e06ae3d1/projects.yml"
+          },
+          {
+            "finding": "Directory listing of 584 files contains `apache-tvm-microtvm.md` (for `apache/tvm`) but no report file for `apache/tvm-ffi` or `apache-tvm-ffi`.",
+            "url": "https://github.com/riseproject-dev/sw-ecosystem/tree/87dbb7c2da5f7416d9332c687c028270e06ae3d1/project-reports"
+          }
+        ],
+        "status": "not_applicable"
+      },
+      "mailing_lists": {
+        "coverage": {
+          "complete": true,
+          "scope": "Discovered authoritative mailing lists (`dev@tvm.apache.org`, `discuss-archive@tvm.apache.org`, `commits@tvm.apache.org`) and forum (`discuss.tvm.apache.org`) from `.asf.yaml` and `tvm.apache.org/community`, and searched both archives for TVM-FFI RISC-V and wheel discussions."
+        },
+        "findings": "Searching `lists.apache.org` and `discuss.tvm.apache.org` confirms that `apache/tvm-ffi` release votes/announcements go to `dev@tvm.apache.org` and GitHub issues/PRs mirror to `discuss-archive@tvm.apache.org`. No mailing-list or forum thread discusses or objects to `riscv64` support for `apache-tvm-ffi`.",
+        "queries": [
+          "pi-web-access web_search: site:lists.apache.org \"tvm-ffi\" riscv OR riscv64 OR wheel",
+          "pi-web-access web_search: site:discuss.tvm.apache.org \"tvm-ffi\" riscv OR riscv64 OR wheel",
+          "pi-web-access web_search: \"apache-tvm-ffi\" OR \"tvm-ffi\" riscv64"
+        ],
+        "sources": [
+          {
+            "finding": "Release announcement thread on `dev@tvm.apache.org` by Yaxing Cai (`@cyx-6`) for `[apache/tvm-ffi] Release v0.1.15-post1`, confirming release coordination on `dev@tvm.apache.org`.",
+            "url": "https://lists.apache.org/thread/9rnjc9n541sgz06285ysvcsfcwn81423"
+          },
+          {
+            "finding": "Commit notification on `commits@tvm.apache.org` for `#337` (`chore(ci): Run wheel testing per-mainline-commit`), confirming GitHub commits and issues mirror to ASF lists.",
+            "url": "https://lists.apache.org/thread/5clp5l9rxms9flt7043m2glfhrbgtvm9"
+          },
+          {
+            "finding": "Issue mirror on `discuss-archive@tvm.apache.org` for `#344` (`Unnecessary runtime dependencies of manylinux wheels`), confirming wheel discussions happen on GitHub and archive to ASF lists.",
+            "url": "https://lists.apache.org/thread/qwy3cktb2zncfhroofhg6c9p2dcxb4xz"
+          }
+        ],
+        "status": "searched"
+      },
+      "maintainer_reviews": {
+        "coverage": {
+          "complete": true,
+          "scope": "Read actual reviews, inline review threads, and comments across 9 merged CI, wheel, and packaging PRs in apache/tvm-ffi."
+        },
+        "findings": "Maintainer reviews show a clear, consistent set of expectations:\n\n- `@tqchen` is the primary reviewer and approver for CI, wheel-publishing, and `pyproject.toml` changes, with `@cyx-6` acting as the primary release manager and wheel CI maintainer.\n- `@tqchen` expects platform-specific `cibuildwheel` workarounds (such as alternate PyPI indexes for missing test wheels) to be strictly scoped via `[[tool.cibuildwheel.overrides]]` selectors, clearly commented with why they are needed and when they can be removed, and kept from affecting existing Linux/macOS/Windows targets (see `#691`).\n- `@cyx-6` and `@tqchen` enforce ASF GitHub Actions SHA allowlist compliance (`#875`, `#626`) and keep `publish_wheel.yml`, `ci_mainline_only.yml`, `pyproject.toml`, and docs synchronized (`#675`, `#845`).",
+        "highlights": [
+          "`@tqchen` approves new native wheel platforms when target-specific `pyproject.toml` overrides are tightly scoped and documented (`#691`).",
+          "`@cyx-6` executes `publish_wheel.yml` releases and keeps `publish_wheel.yml`, `ci_mainline_only.yml`, and `pyproject.toml` aligned (`#675`, `#845`).",
+          "Reviewers enforce ASF-allowlisted GitHub Action SHAs and clean pre-commit/yamllint checks."
+        ],
+        "queries": [
+          "github-authenticated pull_request_read(get_reviews, get_review_comments) on #146, #231, #672, #675, #691, #703, #837, #845, #875"
+        ],
+        "sources": [
+          {
+            "finding": "`@tqchen` reviewed the Windows ARM64 `cibuildwheel` override in `pyproject.toml`, asking why the alternate index was needed and verifying it was strictly scoped to `win_arm64` before approving (`#pullrequestreview-5490619332`).",
+            "url": "https://github.com/apache/tvm-ffi/pull/691#discussion_r4229977435"
+          },
+          {
+            "finding": "`@yaoyaoding` and `@tqchen` guided generic environment variable naming (`TVM_FFI_JIT_EXTRA_CFLAGS`/`LDFLAGS`) for the riscv64 cross-compilation PR; `@junrushao` approved (`#pullrequestreview-3435825027`).",
+            "url": "https://github.com/apache/tvm-ffi/pull/231#pullrequestreview-3431549770"
+          },
+          {
+            "finding": "`@tqchen` approved `@cyx-6`'s manylinux matrix cleanup across `publish_wheel.yml`, `ci_mainline_only.yml`, `pyproject.toml`, and docs.",
+            "url": "https://github.com/apache/tvm-ffi/pull/675#pullrequestreview-4734571434"
+          },
+          {
+            "finding": "`@tqchen` approved `@cyx-6`'s update of `pypa/gh-action-pypi-publish` to an ASF-allowlisted SHA.",
+            "url": "https://github.com/apache/tvm-ffi/pull/875#pullrequestreview-5643394770"
+          },
+          {
+            "finding": "`@tlopex` reviewed and approved the Rust crate publishing workflow (`publish_crates.yml`).",
+            "url": "https://github.com/apache/tvm-ffi/pull/837#pullrequestreview-5420647619"
+          }
+        ],
+        "status": "searched"
+      },
+      "release_repositories": {
+        "coverage": {
+          "complete": true,
+          "scope": "Audited PyPI (apache-tvm-ffi 0.1.16), crates.io (tvm-ffi 0.1.16), GitHub releases, ASF release SVN docs, and every direct build, runtime, and test Python dependency on both public PyPI and https://pypi.riseproject.dev/simple."
+        },
+        "findings": "Release artifacts for `apache/tvm-ffi` are published directly from this repository to PyPI (`apache-tvm-ffi` via `publish_wheel.yml`), crates.io (`tvm-ffi`, `tvm-ffi-sys`, `tvm-ffi-macros` via `publish_crates.yml`), and ASF SVN (`dist.apache.org/repos/dist/release/tvm`), with documentation published via `apache/tvm-site`.\n\nPyPI `apache-tvm-ffi` `0.1.16` has zero `riscv64` wheels. Auditing every build and test dependency against public PyPI and `https://pypi.riseproject.dev/simple` shows:\n- Pure-Python on public PyPI: `typing-extensions>=4.13`, `scikit-build-core>=0.10.0,!=1.1.0`, `setuptools-scm`, `setuptools`, `pytest`, `pytest-xdist`.\n- Official `riscv64` wheels on public PyPI: `ninja` (`1.13.2-py3-none-manylinux_2_31_riscv64.whl`), `cmake` (`4.1.0-py3-none-manylinux_2_35_riscv64.whl`).\n- Missing on public PyPI, available on `https://pypi.riseproject.dev/simple`: `cython` (`3.2.9` `cp312`-`cp314`, `3.3.0` `cp314`), `torch` (`2.14.0+cpu` `cp312`-`cp314t`), `numpy` (`2.5.0` `cp314`/`cp314t` and earlier for `cp39`-`cp313`), and `ml-dtypes` (`0.6.0` `cp312`-`cp314t`).\n\nConsequently, the `riscv64` `cibuildwheel` override in `pyproject.toml` and any `riscv64` job in `ci_test.yml` must set `PIP_EXTRA_INDEX_URL=https://pypi.riseproject.dev/simple`, `PIP_PREFER_BINARY=true`, `UV_EXTRA_INDEX_URL=https://pypi.riseproject.dev/simple`, `UV_INDEX_STRATEGY=unsafe-best-match`, and `UV_NO_CONFIG=1` (to avoid `[tool.uv] exclude-newer = \"14 days\"` rejecting RISE index wheels).",
+        "queries": [
+          "pi-web-access fetch_content(https://pypi.org/simple/apache-tvm-ffi/) + get_search_content(findText='riscv64')",
+          "project_graph_query for apache-tvm-ffi/0.1.16 producedBinary wheels",
+          "pi-web-access fetch_content(https://crates.io/api/v1/crates/tvm-ffi)",
+          "pi-web-access fetch_content on pypi.org/simple/ and pypi.riseproject.dev/simple/ for cython, scikit-build-core, setuptools-scm, typing-extensions, torch, numpy, ml-dtypes, ninja, cmake, setuptools, pytest, pytest-xdist"
+        ],
+        "sources": [
+          {
+            "finding": "Zero `riscv64` matches across all versions; latest release `0.1.16` publishes 45 wheels across `cp39`-`cp315t` for `manylinux_2_28` (`x86_64`, `aarch64`), `macosx_11_0_arm64`, `win_amd64`, and `win_arm64`, plus sdist.",
+            "url": "https://pypi.org/simple/apache-tvm-ffi/"
+          },
+          {
+            "finding": "Hosts `torch-2.14.0+cpu-cp312/cp313/cp314/cp314t-manylinux_2_39_riscv64.whl` (public PyPI has 0 `riscv64` wheels for `torch`).",
+            "url": "https://pypi.riseproject.dev/simple/torch/"
+          },
+          {
+            "finding": "Hosts `numpy-2.5.0-cp314/cp314t-manylinux_2_38_riscv64.manylinux_2_39_riscv64.whl` and earlier versions for `cp39`-`cp313` (public PyPI has 0 `riscv64` wheels for `numpy`).",
+            "url": "https://pypi.riseproject.dev/simple/numpy/"
+          },
+          {
+            "finding": "Hosts `ml_dtypes-0.6.0-cp312/cp313/cp314/cp314t-manylinux_2_31_riscv64.manylinux_2_39_riscv64.whl` (public PyPI has 0 `riscv64` wheels for `ml-dtypes`).",
+            "url": "https://pypi.riseproject.dev/simple/ml-dtypes/"
+          },
+          {
+            "finding": "Hosts `cython-3.2.9-cp312/cp313/cp314-manylinux_2_31_riscv64.manylinux_2_39_riscv64.whl` and `cython-3.3.0-cp314-...` (public PyPI has 0 `riscv64` wheels for `cython`).",
+            "url": "https://pypi.riseproject.dev/simple/cython/"
+          },
+          {
+            "finding": "Public PyPI ships `ninja-1.13.0` and `ninja-1.13.2-py3-none-manylinux_2_31_riscv64.whl`; `cmake` also ships `cmake-4.1.0-py3-none-manylinux_2_35_riscv64.whl` on public PyPI.",
+            "url": "https://pypi.org/simple/ninja/"
+          },
+          {
+            "finding": "Publishes `tvm-ffi` `0.1.16` (source crate) alongside `tvm-ffi-sys` and `tvm-ffi-macros` via `.github/workflows/publish_crates.yml`.",
+            "url": "https://crates.io/crates/tvm-ffi"
+          }
+        ],
+        "status": "searched"
+      },
+      "tracking_issue": {
+        "coverage": {
+          "complete": true,
+          "scope": "Read the full tracking issue description, all 2 issue comments on riseproject-dev/porting-agent#19, history.json (1 steering item, 0 prior plans, 0 prior timeline attempts), and the linked downstream python-wheels workflow and package manifest."
+        },
+        "findings": "The tracking issue `riseproject-dev/porting-agent#19` identifies `apache/tvm-ffi` (`apache-tvm-ffi`) as a high-value riscv64 wheel upstreaming target. History contains only one steering comment (`@luhenry` retrying after an initial provisioning error) and no earlier plans or worker attempts.\n\nImportant discrepancy found against the tracking issue's snapshot note: while `apache-tvm-ffi`'s runtime dependency (`typing-extensions>=4.13`) is pure Python, its upstream wheel build and test configuration in `pyproject.toml` requires `cython>=3.2.8` (build) and `torch`, `numpy`, and `ml_dtypes` (test group `[dependency-groups] test`). Public PyPI lacks `riscv64` wheels for all four, whereas `https://pypi.riseproject.dev/simple` provides them. RISE's own downstream `build-apache-tvm-ffi.yml` workflow already passes `UV_EXTRA_INDEX_URL=https://pypi.riseproject.dev/simple/` and `UV_INDEX_STRATEGY=unsafe-best-match` to `cibuildwheel` and confirms 2300+ passing tests on `manylinux_2_39_riscv64`.",
+        "queries": [
+          "task.context.tracking_issue.description snapshot",
+          "history.json steering and timeline inspection",
+          "github-authenticated issue_read(get_comments) on riseproject-dev/porting-agent#19",
+          "github-authenticated get_file_contents on riseproject-dev/python-wheels .github/workflows/build-apache-tvm-ffi.yml and docs/packages/apache-tvm-ffi.yaml"
+        ],
+        "sources": [
+          {
+            "finding": "Requests riscv64 upstreaming for `apache/tvm-ffi` (`apache-tvm-ffi`), noting it is a level-0 candidate in the python-wheels dependency graph that unblocks 2 downstream ports and referencing RISE's `build-apache-tvm-ffi.yml` recipe.",
+            "url": "https://github.com/riseproject-dev/porting-agent/issues/19"
+          },
+          {
+            "finding": "Latest steering comment by `@luhenry`: `/upstreaming resume revision=0 reason=\"retry\"` after an initial controller provisioning failure (`#issuecomment-7774904873`). No scope restrictions or prior failed attempts exist.",
+            "url": "https://github.com/riseproject-dev/porting-agent/issues/19#issuecomment-7781826881"
+          },
+          {
+            "finding": "RISE's downstream `cibuildwheel` recipe builds `apache-tvm-ffi` on native `manylinux_2_39_riscv64` using `UV_EXTRA_INDEX_URL=https://pypi.riseproject.dev/simple/` and `UV_INDEX_STRATEGY=unsafe-best-match`, noting 2300+ passing pytest tests and two runner-specific test exclusions (`test_libinfo.py` due to `torch` `libcpuinfo` stderr noise and `test_filelock.py::test_concurrent_access` 60s timeout).",
+            "url": "https://github.com/riseproject-dev/python-wheels/blob/main/.github/workflows/build-apache-tvm-ffi.yml"
+          },
+          {
+            "finding": "Documents published RISE `manylinux_2_39_riscv64` wheels for `apache-tvm-ffi` versions `0.1.12` through `0.1.15.post1` (`cp312` and `cp314t`), confirming the upstream source builds cleanly on `riscv64`.",
+            "url": "https://github.com/riseproject-dev/python-wheels/blob/main/docs/packages/apache-tvm-ffi.yaml"
+          }
+        ],
+        "status": "searched"
+      },
+      "upstream_issues": {
+        "coverage": {
+          "complete": true,
+          "scope": "Searched all open and closed issues in apache/tvm-ffi across RISC-V keywords and architecture/wheel/cibuildwheel keywords; all returned results were inspected."
+        },
+        "findings": "No open or closed upstream issues in `apache/tvm-ffi` mention `riscv`, `riscv64`, or `rv64` (0 matches). There is no prior rejection or maintainer objection to RISC-V support.\n\nRelated architecture and wheel issues (`#344` on manylinux shared library dependencies and `#853` on Windows ARM64 wheel requests) show that maintainers actively track wheel portability and respond positively to architecture additions backed by reproducible CI.",
+        "queries": [
+          "github-authenticated search_issues(owner=apache, repo=tvm-ffi, query='riscv riscv64 rv64')",
+          "github-authenticated search_issues(owner=apache, repo=tvm-ffi, query='aarch64 arm64 manylinux wheel cibuildwheel architecture')"
+        ],
+        "sources": [
+          {
+            "finding": "Closed issue requesting Windows ARM64 wheel builds (`torch-c-dlpack-ext`), demonstrating upstream responsiveness to new architecture wheel requests when paired with CI validation.",
+            "url": "https://github.com/apache/tvm-ffi/issues/853"
+          },
+          {
+            "finding": "Closed issue by `@junrushao` auditing unnecessary shared-library runtime dependencies in `libtvm_ffi.so` inside `manylinux` wheels.",
+            "url": "https://github.com/apache/tvm-ffi/issues/344"
+          }
+        ],
+        "status": "searched"
+      },
+      "upstream_pull_requests": {
+        "coverage": {
+          "complete": true,
+          "scope": "Searched all open and closed PRs in apache/tvm-ffi for RISC-V terms (2 results, both read in full) and architecture/wheel/cibuildwheel terms (58 total matches; top 30 inspected and key wheel/architecture PRs read with full reviews and comments)."
+        },
+        "findings": "Upstream PR history contains one prior RISC-V-motivated PR (`#231`, merged), which added `TVM_FFI_JIT_EXTRA_CFLAGS`/`TVM_FFI_JIT_EXTRA_LDFLAGS` for a `riscv64` cross-compilation setup. No PR has yet added `riscv64` CI or wheel publishing.\n\nCrucial architecture precedent comes from `#691` (Windows ARM64 wheels, merged by `@tqchen`): maintainers accepted a new native runner row in `publish_wheel.yml`, an arch addition in `pyproject.toml`, and a target-scoped `[[tool.cibuildwheel.overrides]]` block that configures an alternate `uv` index (`UV_NO_CONFIG = \"1\"` to bypass `[tool.uv] exclude-newer = \"14 days\"`) when PyPI lacks test wheels for that platform. `#672` and `#675` establish the current per-version (`cp39`-`cp315t`) Linux `manylinux` wheel structure.",
+        "queries": [
+          "github-authenticated search_pull_requests(owner=apache, repo=tvm-ffi, query='riscv OR riscv64 OR rv64')",
+          "github-authenticated search_pull_requests(owner=apache, repo=tvm-ffi, query='aarch64 OR arm64 OR manylinux OR cibuildwheel')",
+          "github-authenticated pull_request_read(get, get_reviews, get_comments, get_review_comments) on #231, #146, #672, #675, #691, #837, #844, #923"
+        ],
+        "sources": [
+          {
+            "finding": "Merged PR by `@directhex` (`Allow handling of load-bearing compiler flags for dlpack`) motivated by a `riscv64` cross-compilation build root needing `--sysroot` and `--target`; `@tqchen` and `@yaoyaoding` guided env var naming (`TVM_FFI_JIT_EXTRA_CFLAGS`/`LDFLAGS`) and `@junrushao` approved.",
+            "url": "https://github.com/apache/tvm-ffi/pull/231"
+          },
+          {
+            "finding": "Merged PR (`[CI] Enable Windows ARM64 wheels`) adding native `windows-11-arm` to `publish_wheel.yml` and a scoped `[[tool.cibuildwheel.overrides]]` block in `pyproject.toml` with `UV_INDEX`, `UV_NO_CONFIG = \"1\"`, and `UV_PRERELEASE = \"allow\"` for missing PyPI PyTorch wheels; `@tqchen` requested scoping clarification and then approved.",
+            "url": "https://github.com/apache/tvm-ffi/pull/691"
+          },
+          {
+            "finding": "Merged PR by `@cyx-6` (`ci: drop manylinux2014 wheel builds`, approved by `@tqchen`) standardizing Linux x86_64 and aarch64 wheel builds on `manylinux_2_28` across `publish_wheel.yml`, `ci_mainline_only.yml`, and `pyproject.toml`.",
+            "url": "https://github.com/apache/tvm-ffi/pull/675"
+          },
+          {
+            "finding": "Merged PR by `@cyx-6` (approved by `@tqchen`) switching core wheels from `abi3` to per-Python-version tags (`cp39`-`cp315t`) because `WITH_SOABI` uses the full per-version Python C API.",
+            "url": "https://github.com/apache/tvm-ffi/pull/672"
+          },
+          {
+            "finding": "Merged PR (`[CI][Rust] Publish crates manually from release tags`, approved by `@tlopex`) adding `publish_crates.yml` with a native OS/arch matrix explicitly commented to stay in sync with `publish_wheel.yml`.",
+            "url": "https://github.com/apache/tvm-ffi/pull/837"
+          }
+        ],
+        "status": "searched"
+      },
+      "website": {
+        "coverage": {
+          "complete": true,
+          "scope": "Fetched and read the official Apache TVM-FFI documentation portal, the Apache TVM homepage, and the Apache TVM community page."
+        },
+        "findings": "The official TVM-FFI website (`https://tvm.apache.org/ffi/`) is built from `apache/tvm-ffi/docs/` and published via `apache/tvm-site`. It documents `pip install apache-tvm-ffi` as the primary installation method and does not mention any architecture exclusions or RISC-V restrictions. The Apache TVM community page (`https://tvm.apache.org/community`) confirms the authoritative mailing lists and forum channels.",
+        "queries": [
+          "pi-web-access fetch_content(https://tvm.apache.org/ffi/)",
+          "pi-web-access fetch_content(https://tvm.apache.org/community)",
+          "pi-web-access fetch_content(https://tvm.apache.org/)"
+        ],
+        "sources": [
+          {
+            "finding": "Official TVM-FFI documentation homepage recommending `pip install apache-tvm-ffi` and mirroring the guides and developer docs from `apache/tvm-ffi/docs/`.",
+            "url": "https://tvm.apache.org/ffi/"
+          },
+          {
+            "finding": "Identifies official Apache TVM communication channels: `dev@tvm.apache.org`, `discuss-archive@tvm.apache.org`, and the Discuss forum at `https://discuss.tvm.apache.org/`.",
+            "url": "https://tvm.apache.org/community"
+          }
+        ],
+        "status": "searched"
+      }
+    },
+    "schema_version": 4,
+    "summary": "Apache TVM-FFI (`apache/tvm-ffi`) provides an open C ABI and multi-language FFI (C++20, Python via Cython and `scikit-build-core`, and Rust crates) for machine learning systems. The latest PyPI release (`0.1.16`) publishes 45 binary wheels across `cp39` through `cp315t` for Linux `x86_64` and `aarch64` (`manylinux_2_28`), macOS `arm64`, and Windows `AMD64`/`ARM64`, plus an sdist, but no `linux/riscv64` wheels.\n\nUpstream CI (`ci_test.yml`, `ci_mainline_only.yml`, `publish_wheel.yml`, `publish_crates.yml`) uses a dedicated native per-architecture runner topology (`ubuntu-latest` for `x86_64`, `ubuntu-24.04-arm` for `aarch64`, `windows-11-arm` for `ARM64`, `macos-latest` for `arm64`) with `pypa/cibuildwheel` v4.2.1 and `astral-sh/setup-uv` v10.2.0, and has no fork guards. The C++20/Cython/Rust codebase is architecture-neutral (`cmake/Utils/DetectTargetTriple.cmake` already recognizes `riscv64` as `riscv64-unknown-linux-gnu`), and RISE's downstream `python-wheels` recipe already builds and tests `apache-tvm-ffi` (`0.1.12`-`0.1.15.post1`) on `manylinux_2_39_riscv64` without source patches.\n\nBecause public PyPI lacks `riscv64` wheels for build dependency `cython>=3.2.8` and test dependencies `torch`, `numpy`, and `ml_dtypes` (all of which have `riscv64` wheels on `https://pypi.riseproject.dev/simple`), the recommended `develop` (`configuration_integration`) patch adds `ubuntu-24.04-riscv` (`manylinux_2_39`) rows to the CI and wheel-publishing workflows, forwards `CIBW_MANYLINUX_RISCV64_IMAGE` in `.github/actions/build-wheel-for-publish/action.yml`, enables `riscv64` with scoped `pip`/`uv` extra-index overrides in `pyproject.toml` (following the Windows ARM64 precedent in `#691`), and updates `docs/dev/ci_cd.rst`.",
+    "tracking_issue_description_digest": "92664d9c8b401debcefcf8cde6625f875c9e8d32a943870cf861d0eae2d83ee9"
+  },
+  "digests": {
+    "artifact": "sha256:688d6a4fbcf1b5c2c8280fde15e71d2b87caae9648917497e71d6f8b5e32388b"
+  },
+  "evidence_id": "plan-apache--tvm-ffi--19-r1",
+  "kind": "plan",
+  "limitations": [],
+  "policy_version": "2026-11-18.1-proposed",
+  "schema_version": 1,
+  "summary": "Completed full upstream and ecosystem research for apache/tvm-ffi (apache-tvm-ffi). PyPI 0.1.16 ships 45 wheels across x86_64, aarch64, macOS arm64, and Windows AMD64/ARM64 with zero riscv64 wheels. Upstream uses native per-architecture runners (ubuntu-latest, ubuntu-24.04-arm, windows-11-arm, macos-latest) with cibuildwheel v4.2.1, setup-uv v10.2.0, and no fork guards, and already accepted target-scoped cibuildwheel index overrides in #691. Recommending develop (configuration_integration) across publish_wheel.yml, ci_mainline_only.yml, ci_test.yml, build-wheel-for-publish/action.yml, pyproject.toml, and docs/dev/ci_cd.rst."
+}

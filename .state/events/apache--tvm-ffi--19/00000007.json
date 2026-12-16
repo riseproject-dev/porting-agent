@@ -1,0 +1,33 @@
+{
+  "at": "2026-12-16T19:15:41.062880+00:00",
+  "cause": {
+    "id": "49877637022",
+    "type": "result"
+  },
+  "contribution_id": "apache--tvm-ffi/19",
+  "details": {
+    "decision": "develop",
+    "evidence_id": "plan-apache--tvm-ffi--19-r1",
+    "from_state": "planning.agent_running",
+    "to_state": "development.fix_needed",
+    "verb": "admit_development"
+  },
+  "from": {
+    "activity": "agent_running",
+    "phase": "planning",
+    "revision": 1
+  },
+  "kind": "admit_development",
+  "revision_bumped": true,
+  "run": {
+    "attempt": 1,
+    "id": 49881902723
+  },
+  "schema_version": 1,
+  "sequence": 7,
+  "to": {
+    "activity": "fix_needed",
+    "phase": "development",
+    "revision": 2
+  }
+}
