@@ -1684,6 +1684,33 @@ def _dispatch_run(r: dict, full_name: str, ref: str | None) -> bool:
         and isinstance(head, str) and head.lower() == full_name.lower()
 
 
+def _same_repository_push_run(r: dict, full_name: str) -> bool:
+    """Whether a workflow run of ``full_name`` is a ``push`` run of a branch
+    of the same repository."""
+    head = (r.get("head_repository") or {}).get("full_name")
+    return r.get("event") == "push" and bool(r.get("head_branch")) \
+        and isinstance(head, str) and head.lower() == full_name.lower()
+
+
+def _push_run_in_place_of(run: dict, shown: list[dict], push_runs: list[dict]) -> dict | None:
+    """The ``push`` run that stands for the ``pull_request`` run ``run``
+    whose shown jobs all skipped, or None.
+
+    A workflow may skip every job of a pull request whose head is in its own
+    repository, because the push to that branch already runs them (the
+    ``github.event.pull_request.head.repo.full_name !=
+    github.event.pull_request.base.repo.full_name`` guard of generated
+    templates). The development pull request of a fork is such a pull
+    request, so its CI is the push run of the same workflow on the same
+    branch and head; every job of that run's latest attempt counts."""
+    if not shown or any(j.get("status") != "completed" or j.get("conclusion") != "skipped"
+                        for j in shown):
+        return None
+    same = [p for p in push_runs if p["workflow_id"] == run["workflow_id"]
+            and p["head_sha"] == run["head_sha"] and p["head_branch"] == run.get("head_branch")]
+    return max(same, key=lambda p: p["id"]) if same else None
+
+
 def ci_snapshot(api: Api, full_name: str, head_sha: str, *, max_runs: int = 30,
                 dispatch_ref: str | None = None) -> CiSnapshot:
     """The latest pull-request checks shown by GitHub for one exact head.
@@ -1699,6 +1726,9 @@ def ci_snapshot(api: Api, full_name: str, head_sha: str, *, max_runs: int = 30,
     branch of the handoff) is tested by a dispatch.
     A run that waits for approval has no job and no check yet: it is kept,
     because the pull request shows it as awaiting approval.
+    A ``pull_request`` run whose shown jobs all skipped is replaced by the
+    ``push`` run of the same workflow, branch and head in the same
+    repository, when there is one (``_push_run_in_place_of``).
     Jobs that lost their runner, and the causes of cancels, are classified
     separately (``classify_interruptions``).
     """
@@ -1720,12 +1750,19 @@ def ci_snapshot(api: Api, full_name: str, head_sha: str, *, max_runs: int = 30,
         _norm_run(r) for r in runs
         if _pull_request_run(r, full_name) or _dispatch_run(r, full_name, dispatch_ref)
     ][:max_runs]
+    push_runs = ci_evidence.latest_attempts(
+        _norm_run(r) for r in runs if _same_repository_push_run(r, full_name))
     for r in ci_evidence.latest_attempts(pull_request_runs):
         jobs = api.paginate(f"/repos/{full_name}/actions/runs/{r['id']}/attempts/{r['run_attempt']}/jobs?per_page=100",
                             key="jobs", max_pages=5)
         shown = [j for j in jobs if j["id"] in visible]
         if not shown and r.get("conclusion") != "action_required":
             continue
+        push = _push_run_in_place_of(r, shown, push_runs)
+        if push is not None:
+            r = push
+            shown = api.paginate(f"/repos/{full_name}/actions/runs/{r['id']}/attempts/{r['run_attempt']}/jobs?per_page=100",
+                                 key="jobs", max_pages=5)
         snap.runs.append(r)
         snap.jobs_by_run[r["id"]] = [_norm_job(j) for j in shown]
         if r["status"] == "completed":

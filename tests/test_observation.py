@@ -275,6 +275,79 @@ class TestPullRequestCheckSelection(unittest.TestCase):
         self.assertFalse(any("/actions/runs/9/" in path for path in api.paths))
 
 
+    def test_a_pull_request_run_that_skips_every_job_reads_the_push_run(self):
+        outer = self
+        own = {"full_name": "example/project"}
+
+        class Api(self.Api):
+            def paginate(self, path, **_kwargs):
+                self.paths.append(path)
+                if "check-runs" in path:
+                    return [{"id": 111, "name": "test", "status": "completed",
+                             "conclusion": "skipped", "app": {"slug": "github-actions"}}]
+                if "/actions/runs?" in path:
+                    return [
+                        {**run(11), "pull_requests": [{"number": 1}],
+                         "head_branch": "riscv64-dev", "head_repository": own},
+                        {**run(12, event="push", conclusion="failure"), "pull_requests": [],
+                         "head_branch": "riscv64-dev", "head_repository": own},
+                        {**run(13, event="push", wf=11), "pull_requests": [],
+                         "head_branch": "riscv64-dev", "head_repository": own},
+                        {**run(14, event="push"), "pull_requests": [],
+                         "head_branch": "main", "head_repository": own},
+                    ]
+                if "/actions/runs/11/attempts/1/jobs" in path:
+                    return [{**job(111, "test", conclusion="skipped"), "run_id": 11, "run_attempt": 1}]
+                if "/actions/runs/12/attempts/1/jobs" in path:
+                    return [{**job(121, "test"), "run_id": 12, "run_attempt": 1},
+                            {**job(122, "manylinux", conclusion="failure"),
+                             "run_id": 12, "run_attempt": 1}]
+                if "/artifacts" in path or "/statuses" in path:
+                    return []
+                raise outer.failureException(path)
+
+        api = Api()
+        snap = collect.ci_snapshot(api, "example/project", SHA_A)
+        self.assertEqual([r["id"] for r in snap.runs], [12])
+        self.assertEqual([j["id"] for j in snap.jobs_by_run[12]], [121, 122])
+        self.assertFalse(any("/actions/runs/13/" in p or "/actions/runs/14/" in p for p in api.paths))
+        verdict = ci_evidence.evaluate(
+            runs=snap.runs, jobs_by_run=snap.jobs_by_run, head_sha=SHA_A,
+            required_job_patterns=[], expected_wheels=[], produced_wheels=[])
+        self.assertEqual(verdict.state, "failed")
+
+    def test_a_pull_request_run_that_executed_a_job_ignores_the_push_run(self):
+        outer = self
+        own = {"full_name": "example/project"}
+
+        class Api(self.Api):
+            def paginate(self, path, **_kwargs):
+                self.paths.append(path)
+                if "check-runs" in path:
+                    return [{"id": 115, "name": "test", "status": "completed",
+                             "conclusion": "success", "app": {"slug": "github-actions"}},
+                            {"id": 116, "name": "lint", "status": "completed",
+                             "conclusion": "skipped", "app": {"slug": "github-actions"}}]
+                if "/actions/runs?" in path:
+                    return [
+                        {**run(15), "pull_requests": [{"number": 1}],
+                         "head_branch": "riscv64-dev", "head_repository": own},
+                        {**run(16, event="push", conclusion="failure"), "pull_requests": [],
+                         "head_branch": "riscv64-dev", "head_repository": own},
+                    ]
+                if "/actions/runs/15/attempts/1/jobs" in path:
+                    return [{**job(115, "test"), "run_id": 15, "run_attempt": 1},
+                            {**job(116, "lint", conclusion="skipped"), "run_id": 15, "run_attempt": 1}]
+                if "/artifacts" in path or "/statuses" in path:
+                    return []
+                raise outer.failureException(path)
+
+        api = Api()
+        snap = collect.ci_snapshot(api, "example/project", SHA_A)
+        self.assertEqual([r["id"] for r in snap.runs], [15])
+        self.assertFalse(any("/actions/runs/16/" in p for p in api.paths))
+
+
 class TestExactHeadCiReconciliation(unittest.TestCase):
     HEAD = "b29a8f49374004d650cf312e9c31848953e5ae60"
 
