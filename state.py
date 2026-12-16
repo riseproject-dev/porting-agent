@@ -24,9 +24,12 @@ import argparse
 import copy
 import json
 import re
+import shutil
 import subprocess
 import sys
+import tempfile
 from dataclasses import dataclass, field
+from datetime import datetime, timezone
 from pathlib import Path
 from typing import Any
 
@@ -423,8 +426,30 @@ def _read_kind(root: Path, kind: str) -> list[tuple[str, Any]]:
 
 
 def cmd_validate(args: argparse.Namespace) -> int:
+    """Validate the state of the checkout. While a one-shot migration is
+    pending, the state awaits it, so what is validated is the state that
+    migration leaves: the pending migrations run on a copy of ``.state`` and
+    the copy is validated; the checkout is not changed."""
+    import migrate  # imports this module
+
     policy = load_policy()
-    store = StateStore(Path(args.root) if args.root else repository_root(), policy)
+    root = Path(args.root) if args.root else repository_root()
+    if not migrate.pending(root, policy):
+        return _validate(root, policy)
+    with tempfile.TemporaryDirectory() as tmp:
+        copy_root = Path(tmp)
+        for part in (STATE_ROOT, migrate.DIRECTORY):
+            if (root / part).is_dir():
+                shutil.copytree(root / part, copy_root / part, symlinks=True)
+        written, _ = migrate.run_one_shot(
+            copy_root, policy, now=datetime.now(timezone.utc).isoformat())
+        print(f"pending one-shot migrations: validated as they leave the state "
+              f"({len(written)} paths rewritten on a copy)")
+        return _validate(copy_root, policy)
+
+
+def _validate(root: Path, policy: dict) -> int:
+    store = StateStore(root, policy)
     bad = 0
     loaded: dict[str, dict[str, dict]] = {}
     for kind in ("projects", "contributions", "commands", "events", "evidence"):
