@@ -1,0 +1,63 @@
+{
+  "at": "2026-12-16T19:19:41.957283+00:00",
+  "cause": {
+    "id": "ci-1499432973-49858123581-1",
+    "type": "observation"
+  },
+  "contribution_id": "zopefoundation--extensionclass/17",
+  "details": {
+    "cancelled_jobs": [
+      {
+        "cause": "no_runner",
+        "name": "build-package (3.15t, macos-latest)"
+      },
+      {
+        "cause": "no_runner",
+        "name": "build-package (pypy-3.11, macos-latest)"
+      },
+      {
+        "cause": "no_runner",
+        "name": "build-package (3.11, macos-latest)"
+      },
+      {
+        "cause": "no_runner",
+        "name": "build-package (3.12, macos-latest)"
+      },
+      {
+        "cause": "no_runner",
+        "name": "build-package (3.15, macos-latest)"
+      },
+      {
+        "cause": "no_runner",
+        "name": "build-package (3.13, macos-latest)"
+      },
+      {
+        "cause": "no_runner",
+        "name": "build-package (3.14t, macos-latest)"
+      },
+      {
+        "cause": "no_runner",
+        "name": "build-package (3.14, macos-latest)"
+      }
+    ],
+    "evidence_id": "ci-1499432973-49858123581-1",
+    "from_state": "development.waiting_ci",
+    "head": "a04c8114ecc8fe14b7e03dd73e672007dd268d08",
+    "to_state": "development.fix_needed",
+    "verb": "record_ci_cancelled"
+  },
+  "from": {
+    "activity": "waiting_ci"
+  },
+  "kind": "record_ci_cancelled",
+  "revision_bumped": false,
+  "run": {
+    "attempt": 1,
+    "id": 49882319539
+  },
+  "schema_version": 1,
+  "sequence": 11,
+  "to": {
+    "activity": "fix_needed"
+  }
+}
