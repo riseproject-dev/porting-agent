@@ -1,0 +1,39 @@
+{
+  "at": "2026-12-16T02:37:39.331011+00:00",
+  "cause": {
+    "id": "ci-1498179875-49682028503-1",
+    "type": "observation"
+  },
+  "contribution_id": "openai--tiktoken/14",
+  "details": {
+    "cancelled_jobs": [
+      {
+        "cause": "unknown",
+        "name": "py312 on ubuntu-24.04-riscv (riscv64)"
+      },
+      {
+        "cause": "unknown",
+        "name": "py313 on ubuntu-24.04-riscv (riscv64)"
+      }
+    ],
+    "evidence_id": "ci-1498179875-49682028503-1",
+    "from_state": "development.waiting_ci",
+    "head": "85f786c77157a83917f923684d598f19de79350d",
+    "to_state": "development.fix_needed",
+    "verb": "record_ci_cancelled"
+  },
+  "from": {
+    "activity": "waiting_ci"
+  },
+  "kind": "record_ci_cancelled",
+  "revision_bumped": false,
+  "run": {
+    "attempt": 1,
+    "id": 49703036624
+  },
+  "schema_version": 1,
+  "sequence": 13,
+  "to": {
+    "activity": "fix_needed"
+  }
+}

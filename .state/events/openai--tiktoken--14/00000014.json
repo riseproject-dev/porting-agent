@@ -1,0 +1,33 @@
+{
+  "at": "2026-12-16T02:37:39.331011+00:00",
+  "cause": {
+    "id": "openai--tiktoken/14@g0.r3:development_repair",
+    "type": "tick"
+  },
+  "contribution_id": "openai--tiktoken/14",
+  "details": {
+    "charged": [
+      "task_total"
+    ],
+    "cluster": "py312 on ubuntu-24.04-riscv (riscv64)",
+    "from_state": "development.fix_needed",
+    "task": "development_repair",
+    "to_state": "development.agent_running",
+    "verb": "request_repair",
+    "work": "openai--tiktoken/14@g0.r3:development_repair"
+  },
+  "from": {
+    "activity": "fix_needed"
+  },
+  "kind": "request_repair",
+  "revision_bumped": false,
+  "run": {
+    "attempt": 1,
+    "id": 49703036624
+  },
+  "schema_version": 1,
+  "sequence": 14,
+  "to": {
+    "activity": "agent_running"
+  }
+}
