@@ -1,0 +1,26 @@
+{
+  "at": "2026-12-16T17:47:49.514262+00:00",
+  "cause": {
+    "id": "rename-upstream-review-ci-wait",
+    "type": "migration"
+  },
+  "contribution_id": "google--brotli-wheels/601",
+  "details": {
+    "from_state": "upstream_review.waiting_ci",
+    "to_state": "upstream_review.waiting_ci_or_review"
+  },
+  "from": {
+    "activity": "waiting_ci"
+  },
+  "kind": "record_state_renamed",
+  "revision_bumped": false,
+  "run": {
+    "attempt": 1,
+    "id": 49863177882
+  },
+  "schema_version": 1,
+  "sequence": 24,
+  "to": {
+    "activity": "waiting_ci_or_review"
+  }
+}
