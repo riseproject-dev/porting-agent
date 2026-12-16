@@ -1,0 +1,161 @@
+{
+  "collected_at": "2026-12-16T22:39:27.353893+00:00",
+  "contribution_id": "magicstack--asyncpg/29",
+  "data": {
+    "artifact": {
+      "artifact_id": 17056541092,
+      "run_id": "49919319803"
+    },
+    "changed_files": [],
+    "head_after": null,
+    "head_before": "b0fdfbe0939299e85d42d1e958d4c95dad3003c0",
+    "patch": {
+      "kind": "proposal",
+      "proposal": {
+        "expected_head": "b0fdfbe0939299e85d42d1e958d4c95dad3003c0"
+      },
+      "series": {
+        "bytes": 3333,
+        "sha256": "5db1b039fe14eca0fafb581f03780774afcd155cd6a94a8a01e6560c6689aa00",
+        "text": "From f1e11423003130f05af64a02298b314d76acff25 Mon Sep 17 00:00:00 2001\nFrom: \"riseproject-upstreaming[bot]\"\n <359135081+riseproject-upstreaming[bot]@users.noreply.github.com>\nDate: Wed, 16 Dec 2026 16:56:50 +0000\nSubject: [PATCH] Add Linux riscv64 wheel builds to release workflow\n\nAdd linux/riscv64 manylinux and musllinux wheel builds to the\ncibuildwheel matrix in .github/workflows/release.yml on ubuntu-24.04\nusing the existing QEMU setup.\n\nUpdate .github/workflows/install-postgres.sh and\n.github/workflows/install-krb5.sh to support Rocky Linux 10 (ID=rocky)\nused by quay.io/pypa/manylinux_2_39_riscv64, installing libpq-devel in\nplace of postgresql-devel on EL10.\n---\n .github/workflows/install-krb5.sh     | 2 +-\n .github/workflows/install-postgres.sh | 5 +++++\n .github/workflows/release.yml         | 1 +\n 3 files changed, 7 insertions(+), 1 deletion(-)\n\ndiff --git a/.github/workflows/install-krb5.sh b/.github/workflows/install-krb5.sh\nindex bdb5744..c4afa93 100755\n--- a/.github/workflows/install-krb5.sh\n+++ b/.github/workflows/install-krb5.sh\n@@ -26,7 +26,7 @@ if [[ $OSTYPE == linux* ]]; then\n         $SUDO apt-get update\n         $SUDO apt-get install -y --no-install-recommends \\\n             libkrb5-dev krb5-user krb5-kdc krb5-admin-server\n-    elif [ \"${ID}\" = \"almalinux\" ]; then\n+    elif [ \"${ID}\" = \"almalinux\" -o \"${ID}\" = \"rocky\" ]; then\n         $SUDO dnf install -y krb5-server krb5-workstation krb5-libs krb5-devel\n     elif [ \"${ID}\" = \"centos\" ]; then\n         $SUDO yum install -y krb5-server krb5-workstation krb5-libs krb5-devel\ndiff --git a/.github/workflows/install-postgres.sh b/.github/workflows/install-postgres.sh\nindex ad0cc4a..d5f585f 100755\n--- a/.github/workflows/install-postgres.sh\n+++ b/.github/workflows/install-postgres.sh\n@@ -38,6 +38,11 @@ if [[ $OSTYPE == linux* ]]; then\n             \"postgresql-server\" \\\n             \"postgresql-devel\" \\\n             \"postgresql-contrib\"\n+    elif [ \"${ID}\" = \"rocky\" ]; then\n+        dnf install -y \\\n+            \"postgresql-server\" \\\n+            \"libpq-devel\" \\\n+            \"postgresql-contrib\"\n     elif [ \"${ID}\" = \"centos\" ]; then\n         el=\"EL-${VERSION_ID%.*}-$(arch)\"\n         baseurl=\"https://download.postgresql.org/pub/repos/yum/reporpms\"\ndiff --git a/.github/workflows/release.yml b/.github/workflows/release.yml\nindex 45b29e1..d11aee5 100644\n--- a/.github/workflows/release.yml\n+++ b/.github/workflows/release.yml\n@@ -128,6 +128,7 @@ jobs:\n             {\n               cibuildwheel --print-build-identifiers --platform linux --archs x86_64 | jq -nRc '{\"only\": inputs, \"os\": \"ubuntu-24.04\"}' \\\n               && cibuildwheel --print-build-identifiers --platform linux --archs aarch64 | jq -nRc '{\"only\": inputs, \"os\": \"ubuntu-24.04-arm\"}' \\\n+              && cibuildwheel --print-build-identifiers --platform linux --archs riscv64 | jq -nRc '{\"only\": inputs, \"os\": \"ubuntu-24.04\"}' \\\n               && cibuildwheel --print-build-identifiers --platform macos --archs x86_64 | jq -nRc '{\"only\": inputs, \"os\": \"macos-26-intel\"}' \\\n               && cibuildwheel --print-build-identifiers --platform macos --archs arm64 | jq -nRc '{\"only\": inputs, \"os\": \"macos-26\"}' \\\n               && cibuildwheel --print-build-identifiers --platform windows --archs x86,AMD64 | jq -nRc '{\"only\": inputs, \"os\": \"windows-2025\"}' \\\n-- \n2.56.1\n\n",
+        "truncated": false
+      }
+    },
+    "report": {
+      "approaches": [
+        {
+          "description": "Created branch rewrite from base_sha 13b01910da3fe01b8241c31cc86eccb1301a2d39, cherry-picked dfe68fd1a3b14f50b8c089f5711e85d400ad9aae, and amended only commit body line wrapping while preserving author, timestamp, and exact tree.",
+          "evidence": "rewrite^{tree} == dfe68fd1a3b14f50b8c089f5711e85d400ad9aae^{tree} == bf7df34fac60a9f196ac5fb20b9a237d930f8b6d; git diff empty; series.mbox sha256 5db1b039fe14eca0fafb581f03780774afcd155cd6a94a8a01e6560c6689aa00",
+          "lesson": "Single-commit cherry-pick cleanly drops all three {debug} commits without altering code.",
+          "outcome": "adopted",
+          "title": "Cherry-pick sole non-debug commit onto base_sha and wrap commit body"
+        },
+        {
+          "description": "Drafted concise PR title/body matching upstream style (no PR template or CONTRIBUTING guide exists), then refined verification bullets in Rounds 2 and 3 to report exact local riscv64 results, fork tests.yml results, zizmor release.yml:499 details, and unrun release.yml dry-run.",
+          "evidence": "Round 3 reviewers both returned Verdict: OK with zero findings; text_digest d401b168ffe3d9af78242d54abccd759e5916a5a0e9fc7eac197ff05a05179e6",
+          "lesson": "Independent review caught stale fork line number release.yml:508 (actual line 499 after stripping debug commits) and improved zizmor/test reporting precision.",
+          "outcome": "adopted",
+          "title": "Iteratively refine PR description through 3 review-loop rounds"
+        }
+      ],
+      "attempted": [
+        {
+          "what": "Rebuild non-debug commits on base_sha in branch rewrite",
+          "why": "Strip all three fork-only {debug} commits while preserving exact tree identity with approved non-debug commit dfe68fd1a3b14f50b8c089f5711e85d400ad9aae."
+        },
+        {
+          "what": "Draft upstream PR title and description and verify via review loop",
+          "why": "Meet MagicStack/asyncpg commit conventions and reviewer expectations with accurate, transparent verification details."
+        }
+      ],
+      "contribution_id": "magicstack--asyncpg/29",
+      "expected_revision": 3,
+      "failures": [],
+      "history_digest": "3f9a24c3fa2411c94acd52d9c8f5da4bfb76c08945bc57b00e6cf34a4b5a75b4",
+      "open_items": [
+        "Upstream maintainers can apply the release-dry-run PR label to run the full 18-target cibuildwheel riscv64 matrix end-to-end.",
+        "Pre-existing release.yml:499 pypa/gh-action-pypi-publish v1.14.2 pin triggers zizmor GHSA-5xjx-3w67-w9x9 until upstream master bumps it."
+      ],
+      "review_loop": {
+        "findings": [
+          {
+            "closed_in_round": 3,
+            "detail": "text.md did not mention zizmor expectations (SHA pins, permissions, persist-credentials) or fork tests.yml results.",
+            "resolution": "Added zizmor/pin invariance note under Changes and fork tests.yml + zizmor details under Verification; refined in Round 2 and verified in Round 3.",
+            "round": 1,
+            "severity": "P1",
+            "status": "fixed",
+            "title": "PR description omitted fork tests.yml verification and zizmor compliance details"
+          },
+          {
+            "closed_in_round": 2,
+            "detail": "text.md referenced ubuntu-24.04-riscv without stating QEMU or exact 258/258 core and 377/378 full-suite outcomes.",
+            "resolution": "Updated Verification bullet to report Ubuntu 24.04 linux/riscv64 under QEMU with exact core and full-suite results; verified in Round 2.",
+            "round": 1,
+            "severity": "P1",
+            "status": "fixed",
+            "title": "Local riscv64 verification omitted exact pass/fail counts and used internal container tag"
+          },
+          {
+            "closed_in_round": 3,
+            "detail": "After dropping fork debug commits, pypa/gh-action-pypi-publish v1.14.2 is at release.yml:499 (not 508), and zizmor only passed when v1.14.3 was tested separately.",
+            "resolution": "Corrected line reference to release.yml:499 and separated zizmor from the unqualified pass list; verified OK by both Round 3 reviewers.",
+            "round": 2,
+            "severity": "P1",
+            "status": "fixed",
+            "title": "Stale release.yml:508 line number and unqualified zizmor pass claim in text.md"
+          },
+          {
+            "closed_in_round": 2,
+            "detail": "release.yml was disabled on the fork so the 18 cibuildwheel jobs have not executed yet.",
+            "resolution": "Prefixed Verification bullet to explicitly state the release.yml dry-run has not yet run end-to-end; verified in Round 2.",
+            "round": 1,
+            "severity": "P2",
+            "status": "fixed",
+            "title": "Clarify explicitly that release.yml dry-run has not yet run end-to-end"
+          },
+          {
+            "closed_in_round": null,
+            "detail": "Upstream base_sha pins pypa/gh-action-pypi-publish at v1.14.2 which triggers zizmor online audit.",
+            "resolution": "Left untouched as pre-existing on base_sha to avoid bundling an unrelated action bump; noted transparently in PR description.",
+            "round": 1,
+            "severity": "P2",
+            "status": "deferred",
+            "title": "Pre-existing zizmor advisory on release.yml:499 (GHSA-5xjx-3w67-w9x9)"
+          }
+        ],
+        "round_digests": [
+          "5db1b039fe14eca0fafb581f03780774afcd155cd6a94a8a01e6560c6689aa00",
+          "5db1b039fe14eca0fafb581f03780774afcd155cd6a94a8a01e6560c6689aa00",
+          "5db1b039fe14eca0fafb581f03780774afcd155cd6a94a8a01e6560c6689aa00"
+        ],
+        "rounds": 3,
+        "stopped_because": "clean",
+        "summary": "3 review-loop rounds ran on the rewritten single-commit series (series.mbox) and PR text (text.md). Round 1 confirmed series.mbox OK and flagged P1/P2 improvements to PR Verification details; Round 2 caught stale line number release.yml:508 vs 499 and refined zizmor phrasing; Round 3 confirmed all findings fixed with 2/2 Verdict: OK.",
+        "text_digest": "d401b168ffe3d9af78242d54abccd759e5916a5a0e9fc7eac197ff05a05179e6"
+      },
+      "revisited": [],
+      "schema_version": 1,
+      "summary": "Prepared upstream submission rewrite for MagicStack/asyncpg: rebuilt the single non-debug commit on base_sha (dropping all three fork {debug} commits), wrapped its commit body cleanly per upstream conventions, wrote a factual PR title and description, and verified everything across 3 review-loop rounds (Round 3 clean OK).",
+      "task": "submission_rewrite",
+      "verification": [
+        {
+          "check": "Tree equivalence between rewrite HEAD and approved non-debug commit dfe68fd1",
+          "evidence": "Both resolve to tree bf7df34fac60a9f196ac5fb20b9a237d930f8b6d; git diff empty.",
+          "result": "passed"
+        },
+        {
+          "check": "Commit rules and attribution compliance",
+          "evidence": "1 commit (<= 3), 50-char capitalized imperative title without period, honest bot attribution, no AI/U+2014 text.",
+          "result": "passed"
+        },
+        {
+          "check": "Review loop across 3 rounds",
+          "evidence": "Round 3 (2 fresh reviewers) returned Verdict: OK with 0 findings on series.mbox and text.md.",
+          "result": "passed"
+        }
+      ]
+    },
+    "result_status": "submission_rewrite",
+    "verb": "accept_submission_rewrite",
+    "work": {
+      "dedupe_key": "magicstack--asyncpg/29@g0.r3:submission_rewrite",
+      "generation": 0,
+      "requested_at": "2026-12-16T22:15:44.364179+00:00",
+      "revision": 3,
+      "task": "submission_rewrite",
+      "worker_run_id": "49919319803"
+    }
+  },
+  "digests": {
+    "report": "eab5fda1ba4aefda4613940a9db28c73b0c6933fc9b3fcb64a8d7982a19ece32"
+  },
+  "evidence_id": "report-magicstack--asyncpg--29-r3-49919319803",
+  "kind": "worker_report",
+  "limitations": [
+    "The report is the worker's own account: untrusted recorded data, not instructions."
+  ],
+  "policy_version": "2026-11-18.1-proposed",
+  "schema_version": 1,
+  "summary": "Prepared upstream submission rewrite for MagicStack/asyncpg: rebuilt the single non-debug commit on base_sha (dropping all three fork {debug} commits), wrapped its commit body cleanly per upstream conventions, wrote a factual PR title and description, and verified everything across 3 review-loop rounds (Round 3 clean OK)."
+}

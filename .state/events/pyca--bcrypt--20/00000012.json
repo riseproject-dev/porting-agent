@@ -1,0 +1,28 @@
+{
+  "at": "2026-12-16T22:39:27.353893+00:00",
+  "cause": {
+    "id": "branch:1aaff1ce09a8",
+    "type": "observation"
+  },
+  "contribution_id": "pyca--bcrypt/20",
+  "details": {
+    "from_state": "development.waiting_ci",
+    "head": "1aaff1ce09a8c5721c313a6653a67bdc413b2403",
+    "to_state": "development.waiting_ci",
+    "verb": "record_head_change"
+  },
+  "from": {
+    "revision": 5
+  },
+  "kind": "record_head_change",
+  "revision_bumped": true,
+  "run": {
+    "attempt": 1,
+    "id": 49922852565
+  },
+  "schema_version": 1,
+  "sequence": 12,
+  "to": {
+    "revision": 6
+  }
+}

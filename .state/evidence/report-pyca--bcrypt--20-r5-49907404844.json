@@ -1,0 +1,136 @@
+{
+  "collected_at": "2026-12-16T22:39:27.353893+00:00",
+  "contribution_id": "pyca--bcrypt/20",
+  "data": {
+    "artifact": {
+      "artifact_id": 17056401460,
+      "run_id": "49907404844"
+    },
+    "changed_files": [
+      ".github/workflows/ci.yml",
+      ".github/workflows/wheel-builder.yml"
+    ],
+    "head_after": "1aaff1ce09a8c5721c313a6653a67bdc413b2403",
+    "head_before": "d69b5026582f014cccbfe1cb3ba9e513fe540973",
+    "patch": {
+      "base": "d69b5026582f014cccbfe1cb3ba9e513fe540973",
+      "head": "1aaff1ce09a8c5721c313a6653a67bdc413b2403",
+      "kind": "pushed",
+      "ref": "riscv64-dev",
+      "repository": "riseproject-upstreaming/bcrypt"
+    },
+    "report": {
+      "approaches": [
+        {
+          "description": "Added dedicated `linux-riscv64` job in `ci.yml` (Python 3.14t, 3.15, 3.15t via `astral-sh/setup-uv`, `dtolnay/rust-toolchain`, arch-scoped Cargo cache, `nox -v`, wired into `all-green`) and `manylinux-riscv64` job in `wheel-builder.yml` using `quay.io/pypa/manylinux_2_39_riscv64`, `dtolnay/rust-toolchain`, `cp39-cp39` (`abi3`), `cp314-cp314t`, `cp315-cp315t` (`abi3t`), `auditwheel repair`, and the standard smoke test.",
+          "evidence": "Local riscv64 reproduction passed (`nox -v` 147/147 tests, 100% coverage, log sha256 82acdf4bdc74bd3d2b1dd5c41d63d972f8f4f11a20a4df0f1481ec863beed76e); `uv 0.13.16` lists CPython 3.9-3.15t for `linux-riscv64gc-gnu`; `quay.io/pypa/manylinux_2_39_riscv64@sha256:4a685fd4f6fac0b792d92daaa434eef41cf8f9655dd2b8c05b59e52e5b349c0a` includes `cp39-cp39`, `cp314-cp314t`, `cp315-cp315t`, `auditwheel`, and glibc 2.39; Round 2 review verdict OK.",
+          "lesson": "Using `quay.io/pypa/manylinux_2_39_riscv64` directly avoids the `static-nodejs` blocker in `pyca/infra#754` while keeping full parity with `abi3`/`cp314t`/`abi3t` targets and SHA-pinned actions.",
+          "outcome": "adopted",
+          "title": "Native ubuntu-24.04-riscv CI job with astral-sh/setup-uv + manylinux_2_39_riscv64 wheel builder"
+        }
+      ],
+      "attempted": [
+        {
+          "what": "Researched pyca/bcrypt workflow history, maintainer reviews (#1043, #1177, #1212, #1268, #1286, #1287, pyca/infra#749), uv riscv64 managed Python support, dtolnay/rust-toolchain action behavior, and quay.io/pypa/manylinux_2_39_riscv64 contents.",
+          "why": "Ensure the workflow patch matches maintainer expectations, SHA-pinning policy, and actual container/tooling capabilities on ubuntu-24.04-riscv."
+        },
+        {
+          "what": "Ran `nox -v` (`NOXSESSION=tests`) directly inside the riscv64 reproduction image (`ubuntu-24.04-riscv`).",
+          "why": "Confirm native riscv64 Rust compilation, public PyPI wheel resolution, and 100% test coverage before committing workflow changes."
+        },
+        {
+          "what": "Added `linux-riscv64` job to `.github/workflows/ci.yml` (and `all-green.needs`) and `manylinux-riscv64` job to `.github/workflows/wheel-builder.yml` in a single commit, then ran a 2-round subagent review loop.",
+          "why": "Deliver per-commit native riscv64 CI testing and official manylinux_2_39_riscv64 wheels without modifying unrelated paths or breaking existing architectures."
+        }
+      ],
+      "contribution_id": "pyca--bcrypt/20",
+      "expected_revision": 5,
+      "failures": [],
+      "history_digest": "cac59e33ca7f02eb87badd33e37fb2e3b36a3ba1008377e2160c62791f63080e",
+      "open_items": [
+        "Verify live GitHub Actions execution of `CI` (`linux-riscv64`) and `Wheel Builder` (`manylinux-riscv64`) on `riseproject-upstreaming/bcrypt` after push."
+      ],
+      "review_loop": {
+        "findings": [
+          {
+            "closed_in_round": 2,
+            "detail": "Round 1 reviewer (no shell access) asserted dtolnay/rust-toolchain fails if rustup is absent from quay.io/pypa/manylinux_2_39_riscv64.",
+            "resolution": "Withdrawn by both Round 2 reviewers after inspecting dtolnay/rust-toolchain@d915a31d3cb64096b97269d1c7dd6373c82e7d31/action.yml, which explicitly installs rustup via sh.rustup.rs when missing.",
+            "round": 1,
+            "severity": "P0",
+            "status": "withdrawn",
+            "title": "Claimed dtolnay/rust-toolchain does not install rustup inside manylinux_2_39_riscv64"
+          },
+          {
+            "closed_in_round": 2,
+            "detail": "Round 1 reviewer (no shell access) asserted CPython 3.9 was removed from quay.io/pypa/manylinux_2_39_riscv64.",
+            "resolution": "Withdrawn by both Round 2 reviewers after direct container inspection of quay.io/pypa/manylinux_2_39_riscv64@sha256:4a685fd4f6fac0b792d92daaa434eef41cf8f9655dd2b8c05b59e52e5b349c0a confirmed /opt/python/cp39-cp39 (Python 3.9.25) exists.",
+            "round": 1,
+            "severity": "P0",
+            "status": "withdrawn",
+            "title": "Claimed /opt/python/cp39-cp39 is absent from quay.io/pypa/manylinux_2_39_riscv64"
+          }
+        ],
+        "round_digests": [
+          "8ca6e0a155656db110b4448787b4f55f1d792b19f10901766389d19e765ee523",
+          "8ca6e0a155656db110b4448787b4f55f1d792b19f10901766389d19e765ee523"
+        ],
+        "rounds": 2,
+        "stopped_because": "clean",
+        "summary": "2 rounds ran against series digest 8ca6e0a155656db110b4448787b4f55f1d792b19f10901766389d19e765ee523 (3 reviewers in Round 1, 2 reviewers in Round 2). Two Round 1 P0 claims made without shell access were disproved with container and action.yml evidence and explicitly withdrawn by both Round 2 reviewers. All Round 2 reviewers returned Verdict: OK with no open findings."
+      },
+      "revisited": [],
+      "schema_version": 1,
+      "summary": "Added native Linux riscv64 CI testing (`linux-riscv64` in `.github/workflows/ci.yml`, wired into `all-green`) and `manylinux_2_39_riscv64` wheel builds (`manylinux-riscv64` in `.github/workflows/wheel-builder.yml` using `quay.io/pypa/manylinux_2_39_riscv64` for `cp39` `abi3`, `cp314-cp314t`, and `cp315-cp315t` `abi3t`), validated in the riscv64 reproduction image and cleared through a 2-round subagent review loop.",
+      "task": "development_patch",
+      "verification": [
+        {
+          "check": "Direct riscv64 `nox -v` (`NOXSESSION=tests`) in `ubuntu-24.04-riscv` reproduction image",
+          "evidence": "exit 0, uname -m=riscv64, 147 passed, 100% coverage, log sha256 82acdf4bdc74bd3d2b1dd5c41d63d972f8f4f11a20a4df0f1481ec863beed76e",
+          "result": "passed"
+        },
+        {
+          "check": "Workflow YAML syntax and riscv64 toolchain check in reproduction image",
+          "evidence": "exit 0, PyYAML parsed ci.yml and wheel-builder.yml, log sha256 63e10de60488cce919fe04826491685bb2b3dcbae180aed5d91a7fb8a3b47221",
+          "result": "passed"
+        },
+        {
+          "check": "Inspection of `quay.io/pypa/manylinux_2_39_riscv64` interpreters and `auditwheel`",
+          "evidence": "sha256:4a685fd4f6fac0b792d92daaa434eef41cf8f9655dd2b8c05b59e52e5b349c0a has cp39-cp39 (3.9.25), cp314-cp314t (3.14.11), cp315-cp315t (3.15.3), auditwheel, patchelf, gcc, curl, glibc 2.39",
+          "result": "passed"
+        },
+        {
+          "check": "Inspection of `uv` managed Python availability on `linux-riscv64gc-gnu`",
+          "evidence": "uv 0.13.16 (riscv64gc-unknown-linux-gnu) lists downloadable CPython 3.9.25 through 3.15.3 and 3.14t/3.15t builds",
+          "result": "passed"
+        },
+        {
+          "check": "Live fork CI execution on `ubuntu-24.04-riscv`",
+          "evidence": "Runs automatically on riseproject-upstreaming/bcrypt after trusted push of series.bundle",
+          "result": "not_run"
+        }
+      ]
+    },
+    "result_status": "pushed",
+    "verb": "record_pushed_patch",
+    "work": {
+      "dedupe_key": "pyca--bcrypt/20@g0.r5:development_patch",
+      "generation": 0,
+      "requested_at": "2026-12-16T21:15:24.180626+00:00",
+      "revision": 5,
+      "task": "development_patch",
+      "worker_run_id": "49907404844"
+    }
+  },
+  "digests": {
+    "report": "11f4cd73c9361b4cd1f6382fcf7794803c4f1a8519e9f54b8945bd33fb089644"
+  },
+  "evidence_id": "report-pyca--bcrypt--20-r5-49907404844",
+  "kind": "worker_report",
+  "limitations": [
+    "The report is the worker's own account: untrusted recorded data, not instructions."
+  ],
+  "policy_version": "2026-11-18.1-proposed",
+  "schema_version": 1,
+  "summary": "Added native Linux riscv64 CI testing (`linux-riscv64` in `.github/workflows/ci.yml`, wired into `all-green`) and `manylinux_2_39_riscv64` wheel builds (`manylinux-riscv64` in `.github/workflows/wheel-builder.yml` using `quay.io/pypa/manylinux_2_39_riscv64` for `cp39` `abi3`, `cp314-cp314t`, and `cp315-cp315t` `abi3t`), validated in the riscv64 reproduction image and cleared through a 2-round subagent review loop."
+}

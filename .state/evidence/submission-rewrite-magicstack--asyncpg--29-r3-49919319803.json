@@ -1,0 +1,38 @@
+{
+  "collected_at": "2026-12-16T22:39:27.353893+00:00",
+  "contribution_id": "magicstack--asyncpg/29",
+  "data": {
+    "approved_head": "b0fdfbe0939299e85d42d1e958d4c95dad3003c0",
+    "artifact": {
+      "artifact_id": 17056541092,
+      "expires_at": "2027-01-15T22:36:07Z",
+      "run_id": "49919319803"
+    },
+    "base_sha": "13b01910da3fe01b8241c31cc86eccb1301a2d39",
+    "body": "This PR adds Linux `riscv64` wheel builds (`manylinux_2_39_riscv64` and `musllinux_1_2_riscv64`) to the `cibuildwheel` release workflow.\n\n### Changes\n\n- **`.github/workflows/release.yml`**: Add `--platform linux --archs riscv64` on `ubuntu-24.04` to `build-wheels-matrix`, using the existing `docker/setup-qemu-action` step in `build-wheels`. No new actions are introduced, and existing SHA pins, minimal `permissions`, `persist-credentials: false`, and all other platforms and runners remain unchanged.\n- **`.github/workflows/install-postgres.sh`**: Add an `ID=\"rocky\"` branch for `quay.io/pypa/manylinux_2_39_riscv64` (Rocky Linux 10), installing `postgresql-server`, `libpq-devel` (which replaces `postgresql-devel` on EL10), and `postgresql-contrib`. Alpine (`musllinux_1_2_riscv64`) and all existing distro branches remain unchanged.\n- **`.github/workflows/install-krb5.sh`**: Match `ID=\"rocky\"` alongside `ID=\"almalinux\"` so Kerberos packages install via `dnf` inside `manylinux_2_39_riscv64`.\n\n### Verification\n\n- Verified `bash -n` syntax checks on `.github/workflows/install-postgres.sh` and `.github/workflows/install-krb5.sh` and YAML validation on `.github/workflows/release.yml`.\n- Built the wheel and ran tests in an Ubuntu 24.04 `linux/riscv64` container under QEMU: 258/258 tests passed across 11 core unittest modules (2 skipped); the full `tests/__init__.py` suite passed 377/378 tests (9 skipped), with 1 timing failure in `test_ssl_fallback_timeout_and_cancellation` (0.2s TLS handshake timeout under QEMU).\n- Ran `.github/workflows/tests.yml` on the fork: `flake8`, `mypy`, `test-postgres`, and Ubuntu/Windows `test-platforms` passed (`macos-26` was not run on the fork). `zizmor` reported no findings on the added lines; it flagged only the pre-existing `GHSA-5xjx-3w67-w9x9` advisory on `pypa/gh-action-pypi-publish` `v1.14.2` (`release.yml:499`), which this PR leaves untouched (`zizmor` passed on the fork when `v1.14.3` was tested separately).\n- The `release.yml` `cibuildwheel` dry-run has not yet been run end-to-end (including PostgreSQL and Kerberos setup inside the `manylinux_2_39_riscv64` and `musllinux_1_2_riscv64` containers); applying the `release-dry-run` label to this PR will exercise the full matrix.",
+    "candidate_tree": "ecd7cfd6aefef2d4bdcf44e81bd986ae90edc047",
+    "clean_tree": "bf7df34fac60a9f196ac5fb20b9a237d930f8b6d",
+    "commits": [
+      {
+        "message": "Add Linux riscv64 wheel builds to release workflow\n\nAdd linux/riscv64 manylinux and musllinux wheel builds to the\ncibuildwheel matrix in .github/workflows/release.yml on ubuntu-24.04\nusing the existing QEMU setup.\n\nUpdate .github/workflows/install-postgres.sh and\n.github/workflows/install-krb5.sh to support Rocky Linux 10 (ID=rocky)\nused by quay.io/pypa/manylinux_2_39_riscv64, installing libpq-devel in\nplace of postgresql-devel on EL10.",
+        "tree": "bf7df34fac60a9f196ac5fb20b9a237d930f8b6d"
+      }
+    ],
+    "head": "d0eb093d92bc8ca17533f0d71109dd3b67d6f857",
+    "reasons": [],
+    "rules_from": [],
+    "series_digest": "5db1b039fe14eca0fafb581f03780774afcd155cd6a94a8a01e6560c6689aa00",
+    "text_digest": "d401b168ffe3d9af78242d54abccd759e5916a5a0e9fc7eac197ff05a05179e6",
+    "title": "Add Linux riscv64 wheel builds to release workflow",
+    "verdict": "pass"
+  },
+  "digests": {
+    "series": "5db1b039fe14eca0fafb581f03780774afcd155cd6a94a8a01e6560c6689aa00"
+  },
+  "evidence_id": "submission-rewrite-magicstack--asyncpg--29-r3-49919319803",
+  "kind": "submission_rewrite",
+  "limitations": [],
+  "policy_version": "2026-11-18.1-proposed",
+  "schema_version": 1,
+  "summary": "The submission rewrite passed the trusted check."
+}
