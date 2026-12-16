@@ -1,0 +1,911 @@
+{
+  "collected_at": "2026-12-16T22:49:50.627958+00:00",
+  "contribution_id": "awslabs--aws-crt-python/81",
+  "data": {
+    "ci": {
+      "workflows": [
+        {
+          "actions": [
+            {
+              "name": "aws-actions/configure-aws-credentials",
+              "version": "v4"
+            },
+            {
+              "name": "actions/checkout",
+              "version": "v4"
+            },
+            {
+              "name": "actions/setup-python",
+              "version": "v5"
+            },
+            {
+              "name": "ilammy/setup-nasm",
+              "version": "v1"
+            },
+            {
+              "name": "cross-platform-actions/action",
+              "version": "v1.3.0"
+            },
+            {
+              "name": "awslabs/aws-crt-builder/.github/actions/check-submodules",
+              "version": "main"
+            }
+          ],
+          "origin": "hand_written",
+          "path": ".github/workflows/ci.yml",
+          "proposed_change": "--- a/.github/workflows/ci.yml\n+++ b/.github/workflows/ci.yml\n@@ -470,6 +470,19 @@ jobs:\n           python3 -m pip install \".[dev]\" --verbose\n           python3 -m unittest discover --failfast --verbose\n \n+  linux-riscv64:\n+    runs-on: ubuntu-24.04-riscv\n+    steps:\n+      - uses: actions/checkout@v4\n+        with:\n+          submodules: true\n+      - name: Build and run tests\n+        env:\n+          AWS_TEST_LOCALHOST: '1'\n+        run: |\n+          python3 -m pip install \".[dev]\" --verbose\n+          python3 -m unittest discover --failfast --verbose\n+\n   package-source:\n     runs-on: ubuntu-24.04 # latest",
+          "runners": [
+            {
+              "custom": false,
+              "label": "ubuntu-24.04"
+            },
+            {
+              "custom": false,
+              "label": "ubuntu-24.04-arm"
+            },
+            {
+              "custom": true,
+              "label": "ubuntu-24.04-riscv"
+            },
+            {
+              "custom": false,
+              "label": "ubuntu-22.04"
+            },
+            {
+              "custom": false,
+              "label": "windows-2022"
+            },
+            {
+              "custom": false,
+              "label": "windows-2025"
+            },
+            {
+              "custom": false,
+              "label": "windows-11-arm"
+            },
+            {
+              "custom": false,
+              "label": "macos-15"
+            },
+            {
+              "custom": false,
+              "label": "macos-15-large"
+            }
+          ],
+          "toolchain_setup": [
+            "system python3 (ubuntu-24.04, ubuntu-24.04-riscv)",
+            "actions/setup-python@v5 (windows, macos-315)",
+            "private ECR /opt/python/* (manylinux, musllinux)"
+          ]
+        },
+        {
+          "actions": [
+            {
+              "name": "actions/checkout",
+              "version": "v4"
+            }
+          ],
+          "origin": "hand_written",
+          "path": ".github/workflows/lint.yml",
+          "runners": [
+            {
+              "custom": false,
+              "label": "ubuntu-24.04"
+            }
+          ],
+          "toolchain_setup": [
+            "system python3 (ubuntu-24.04)"
+          ]
+        }
+      ]
+    },
+    "contribution_guidelines": {
+      "commit_conventions": {
+        "examples": [
+          "Add CODEOWNERS (#791)",
+          "315t wheel support (#779)",
+          "feat: add support for windows-arm64 (#767)",
+          "Update deprecated OpenBSD CI job (#754)",
+          "Test timeout increase (#536)"
+        ],
+        "observations": "All 100 sampled commits on `main` are squash-merged PRs (`(#N)` appended by GitHub), with 75 starting with an uppercase letter, 23 lowercase, 0 ending with a period, 0 containing `Signed-off-by:`, and only 1 using a `feat:` prefix (`#767`). Concise imperative or descriptive titles under ~60 characters are the norm.",
+        "rules": {
+          "body_line_max_length": null,
+          "body_required": false,
+          "max_commits": 1,
+          "signed_off_by_required": false,
+          "title_capitalization": "any",
+          "title_max_length": 72,
+          "title_prefix_required": false,
+          "title_prefixes": [],
+          "title_trailing_period": "forbidden"
+        },
+        "sample": {
+          "commits": 100,
+          "range": "0a9b3c560d7d..df2820b67f21"
+        },
+        "sources": [
+          {
+            "finding": "Sampled the last 100 non-merge commits (`0a9b3c560d7d..df2820b67f21`) on `main`; PRs are squash-merged with short descriptive titles (`(#N)` suffix added by GitHub), no required conventional-commit prefix, and zero `Signed-off-by:` trailers.",
+            "url": "https://github.com/awslabs/aws-crt-python/commits/main"
+          }
+        ],
+        "title_lengths": {
+          "max": 100,
+          "median": 33,
+          "p90": 57
+        }
+      },
+      "contributing": {
+        "documents": [
+          {
+            "path": "CONTRIBUTING.md",
+            "summary": "Contributors must base PRs on `main`, keep changes focused without unrelated reformatting, pass local tests, answer PR template prompts, confirm Apache 2.0 licensing, and expect collaborator review before fork CI runs.",
+            "url": "https://github.com/awslabs/aws-crt-python/blob/df2820b67f21289c34461d7bfb85cd195f280bc9/CONTRIBUTING.md"
+          },
+          {
+            "path": "guides/dev/README.md",
+            "summary": "Developer guide covering submodule initialization, CMake 3, virtual environments, editable install (`pip install --verbose --editable \".[dev]\"`), unittest execution (`python3 -m unittest discover --failfast --verbose`), and `python3 scripts/format-all.py`.",
+            "url": "https://github.com/awslabs/aws-crt-python/blob/df2820b67f21289c34461d7bfb85cd195f280bc9/guides/dev/README.md"
+          }
+        ],
+        "instructions": [
+          "Base changes on the latest `main` branch.",
+          "Keep changes focused on the specific contribution without unrelated code reformatting.",
+          "Run local unit tests (`python3 -m unittest discover --failfast --verbose`) and ensure they pass.",
+          "Run `python3 scripts/format-all.py` (`autopep8` for Python, `clang-format` for C) so `.github/workflows/lint.yml` passes.",
+          "Include the Apache 2.0 license confirmation sentence from `.github/PULL_REQUEST_TEMPLATE.md` in the PR description.",
+          "No CLA is required for small/moderate changes; larger changes may be asked for a CLA."
+        ],
+        "searched": [
+          "CONTRIBUTING.md",
+          "CONTRIBUTING.rst",
+          ".github/CONTRIBUTING.md",
+          ".github/CONTRIBUTING.rst",
+          "docs/contributing*",
+          "DEVELOPMENT.md",
+          "guides/dev/README.md"
+        ],
+        "sources": [
+          {
+            "finding": "Sets PR submission process, main-branch target, focused changes, local test verification, and Apache 2.0 licensing.",
+            "url": "https://github.com/awslabs/aws-crt-python/blob/df2820b67f21289c34461d7bfb85cd195f280bc9/CONTRIBUTING.md"
+          },
+          {
+            "finding": "Details local build/test commands and mandatory `autopep8`/`clang-format` formatting checked by `.github/workflows/lint.yml`.",
+            "url": "https://github.com/awslabs/aws-crt-python/blob/df2820b67f21289c34461d7bfb85cd195f280bc9/guides/dev/README.md"
+          }
+        ],
+        "status": "found"
+      },
+      "pull_request_template": {
+        "searched": [
+          "PULL_REQUEST_TEMPLATE.md",
+          "pull_request_template.md",
+          ".github/PULL_REQUEST_TEMPLATE.md",
+          ".github/pull_request_template.md",
+          ".github/PULL_REQUEST_TEMPLATE/",
+          "docs/PULL_REQUEST_TEMPLATE.md",
+          "docs/pull_request_template.md"
+        ],
+        "sources": [
+          {
+            "finding": "Single PR template requiring Issue #, Description of changes, and Apache 2.0 license confirmation statement.",
+            "url": "https://github.com/awslabs/aws-crt-python/blob/df2820b67f21289c34461d7bfb85cd195f280bc9/.github/PULL_REQUEST_TEMPLATE.md"
+          }
+        ],
+        "status": "found",
+        "templates": [
+          {
+            "checklist_items": [
+              "By submitting this pull request, I confirm that my contribution is made under the terms of the Apache 2.0 license."
+            ],
+            "content": "*Issue #, if available:*\n\n*Description of changes:*\n\n\nBy submitting this pull request, I confirm that my contribution is made under the terms of the Apache 2.0 license.\n",
+            "path": ".github/PULL_REQUEST_TEMPLATE.md",
+            "required_sections": [
+              "*Issue #, if available:*",
+              "*Description of changes:*"
+            ],
+            "url": "https://github.com/awslabs/aws-crt-python/blob/df2820b67f21289c34461d7bfb85cd195f280bc9/.github/PULL_REQUEST_TEMPLATE.md"
+          }
+        ]
+      },
+      "reviewers": {
+        "expectations": [
+          "Pass `.github/workflows/lint.yml` (`python3 scripts/format-all.py`) with zero diff.",
+          "Keep CI changes minimal and aligned with existing native runner conventions (`ubuntu-24.04-arm`, `windows-11-arm`).",
+          "Do not modify `continuous-delivery/` or `codebuild/cd/` scripts without private AWS build-host support.",
+          "Include the Apache 2.0 confirmation sentence in the PR body."
+        ],
+        "paths": [
+          {
+            "codeowners": [
+              "@awslabs/sync-team-aws-sdks-common-runtime"
+            ],
+            "path": ".github/workflows/ci.yml",
+            "reviewers": [
+              {
+                "expectations": "Expects clear rationale for Python version/runner matrix choices and minimal, well-commented CI changes.",
+                "login": "DmitriyMusatkin",
+                "review_urls": [
+                  "https://github.com/awslabs/aws-crt-python/pull/767#pullrequestreview-5449710321",
+                  "https://github.com/awslabs/aws-crt-python/pull/767#discussion_r4213131585"
+                ],
+                "role": "AWS CRT maintainer"
+              },
+              {
+                "expectations": "Expects CI jobs to align with supported Python versions and pass cleanly without disrupting existing jobs.",
+                "login": "TingDaoK",
+                "review_urls": [
+                  "https://github.com/awslabs/aws-crt-python/pull/767#pullrequestreview-5449705554",
+                  "https://github.com/awslabs/aws-crt-python/pull/768#pullrequestreview-5308936757"
+                ],
+                "role": "AWS CRT maintainer"
+              },
+              {
+                "expectations": "Expects CI and release changes to avoid assumptions about private build host environments.",
+                "login": "sbSteveK",
+                "review_urls": [
+                  "https://github.com/awslabs/aws-crt-python/pull/779#pullrequestreview-5716297415"
+                ],
+                "role": "AWS CRT maintainer"
+              }
+            ]
+          },
+          {
+            "codeowners": [
+              "@awslabs/sync-team-aws-sdks-common-runtime"
+            ],
+            "path": "test/test_http_client.py",
+            "reviewers": [
+              {
+                "expectations": "Expects test changes to preserve leak detection, follow `autopep8` formatting, and avoid masking real native bugs.",
+                "login": "DmitriyMusatkin",
+                "review_urls": [
+                  "https://github.com/awslabs/aws-crt-python/pull/725#pullrequestreview-4010553568"
+                ],
+                "role": "AWS CRT maintainer"
+              },
+              {
+                "expectations": "Expects clean test runs under `unittest discover --failfast --verbose`.",
+                "login": "sfod",
+                "review_urls": [
+                  "https://github.com/awslabs/aws-crt-python/pull/789#pullrequestreview-6178473065"
+                ],
+                "role": "AWS CRT maintainer"
+              }
+            ]
+          },
+          {
+            "codeowners": [
+              "@awslabs/sync-team-aws-sdks-common-runtime"
+            ],
+            "path": "test/test_aiohttp_client.py",
+            "reviewers": [
+              {
+                "expectations": "Expects async HTTP test changes to be race-free under both GIL and free-threaded builds and pass `autopep8`.",
+                "login": "DmitriyMusatkin",
+                "review_urls": [
+                  "https://github.com/awslabs/aws-crt-python/pull/725#pullrequestreview-4010553568"
+                ],
+                "role": "AWS CRT maintainer"
+              }
+            ]
+          }
+        ],
+        "searched": [
+          "CODEOWNERS",
+          ".github/CODEOWNERS",
+          "docs/CODEOWNERS",
+          "git log and GitHub PR reviews for .github/workflows/ci.yml, test/test_http_client.py, test/test_aiohttp_client.py"
+        ],
+        "sources": [
+          {
+            "finding": "Root `CODEOWNERS` assigns `*` to `@awslabs/sync-team-aws-sdks-common-runtime`.",
+            "url": "https://github.com/awslabs/aws-crt-python/blob/df2820b67f21289c34461d7bfb85cd195f280bc9/CODEOWNERS"
+          },
+          {
+            "finding": "Recent architecture CI PR touching `.github/workflows/ci.yml`, reviewed by `@TingDaoK` and `@DmitriyMusatkin`.",
+            "url": "https://github.com/awslabs/aws-crt-python/pull/767"
+          },
+          {
+            "finding": "Recent PR touching `test/test_http_client.py`, reviewed by `@sfod`.",
+            "url": "https://github.com/awslabs/aws-crt-python/pull/789"
+          }
+        ],
+        "status": "found"
+      },
+      "series_requirements": []
+    },
+    "contribution_id": "awslabs--aws-crt-python/81",
+    "dependency_graph": {
+      "assessment": "`awscrt` has zero runtime Python dependencies, 5 optional `dev` dependencies, and 14 direct reverse dependencies including `botocore` and `awscli`. Comparing the package graph against `pyproject.toml`: the graph records `core:directlyDependsOn` edges for the 5 `dev` extra packages (`autopep8`, `build`, `h2`, `sphinx`, `websockets`) without distinguishing optional `dev` extras from runtime dependencies, whereas `pyproject.toml` confirms `dependencies` is empty and all 5 are under `[project.optional-dependencies].dev`, while the build backend requires `setuptools>=75.3.1`. All build and test dependencies (`setuptools`, `h2==4.1.0`, transitive `hyperframe` and `hpack`, `websockets>=13.1`) have pure-Python `py3-none-any` wheels on PyPI. The graph also confirms `0.38.3` publishes zero `riscv64` wheels.",
+      "canonical_project": "https://packagegraph.github.io/d/pkg/pypi/index/any/awscrt",
+      "query": {
+        "sparql_package_deps": "PREFIX core: <https://purl.org/packagegraph/ontology/core#> PREFIX pypi: <https://purl.org/packagegraph/ontology/pypi#> SELECT DISTINCT ?p ?o WHERE { <https://packagegraph.github.io/d/pkg/pypi/index/any/awscrt/0.38.3> ?p ?o . FILTER(?p != core:producedBinary && ?p != pypi:classifierString) }",
+        "sparql_reverse_deps": "PREFIX core: <https://purl.org/packagegraph/ontology/core#> SELECT DISTINCT ?dep WHERE { <https://packagegraph.github.io/d/pkg/pypi/index/any/awscrt> core:isDirectDependencyOf ?dep . } ORDER BY ?dep"
+      },
+      "result": {
+        "direct_optional_dev_dependencies": [
+          "autopep8",
+          "build",
+          "h2",
+          "sphinx",
+          "websockets"
+        ],
+        "direct_runtime_dependencies": [],
+        "latest_indexed_version": "0.38.3",
+        "license": "Apache-2.0",
+        "published_wheel_targets_0_38_3": [
+          "macosx_10_15_universal2 (7)",
+          "macosx_10_15_x86_64 (1)",
+          "manylinux1_i686 (2)",
+          "manylinux1_x86_64 (2)",
+          "manylinux2014_aarch64 (6)",
+          "manylinux2014_x86_64 (6)",
+          "musllinux_1_1_aarch64 (6)",
+          "musllinux_1_1_x86_64 (6)",
+          "win32 (8)",
+          "win_amd64 (8)"
+        ],
+        "requires_python": ">=3.8",
+        "reverse_dependencies": [
+          "amazon-transcribe/0.6.4",
+          "aws-lambda-powertools/3.42.0",
+          "awscli/1.46.3",
+          "awscurl/0.45",
+          "awsiotsdk/1.31.2",
+          "botocore/1.44.23",
+          "dreadnode/2.0.53",
+          "ibm-cos-sdk-core/2.16.2",
+          "lmcache/0.5.9",
+          "localstack-core/2026.3.0",
+          "multi-storage-client/1.7.0",
+          "quilt3/8.1.0",
+          "smithy-http/0.11.0",
+          "strands-agents/1.69.0"
+        ]
+      },
+      "success": true,
+      "tool": "project_graph_query"
+    },
+    "ecosystem_report": {
+      "status": "absent"
+    },
+    "expected_revision": 0,
+    "highlights": [
+      "`awscrt` provides Python bindings and 13 C/C++ submodules for the AWS Common Runtime, built via `setuptools` and CMake.",
+      "PyPI release `0.38.3` ships 66 wheels across x86_64, i686, aarch64, macOS, and Windows, but publishes no `riscv64` wheels.",
+      "Source builds and unit tests already work on `linux/riscv64` with zero runtime dependencies and pure-Python build/test dependencies on PyPI.",
+      "PyPI wheel publication runs in private AWS CodeBuild/Jenkins with private ECR images, so an external PR cannot publish wheels directly.",
+      "Decision: `develop` (`configuration_integration`) to add native `ubuntu-24.04-riscv` CI coverage in `.github/workflows/ci.yml`, following `#767`."
+    ],
+    "history": [
+      {
+        "decision": "User `@Xunop` reported `test_shutdown_complete_singleton` failing due to a 10-second timeout on Arch Linux `riscv64` (`v0.19.18`). Maintainer `@jmklix` accepted the report and resolved it by opening and merging `#536`.",
+        "outcome": "accepted",
+        "review_urls": [
+          "https://github.com/awslabs/aws-crt-python/issues/535#issuecomment-1852602102"
+        ],
+        "reviewers": [
+          "`@jmklix`"
+        ],
+        "url": "https://github.com/awslabs/aws-crt-python/issues/535"
+      },
+      {
+        "decision": "Maintainer `@jmklix` increased test timeouts (`TIMEOUT = 30.0` in `test/__init__.py` and 80s in `test/test_http_client.py`) specifically for low-performance `riscv64` devices; approved by `@waahm7` and merged to `main`.",
+        "outcome": "accepted",
+        "review_urls": [
+          "https://github.com/awslabs/aws-crt-python/pull/536#pullrequestreview-1778214325"
+        ],
+        "reviewers": [
+          "`@waahm7`"
+        ],
+        "url": "https://github.com/awslabs/aws-crt-python/pull/536"
+      }
+    ],
+    "maintainers": [
+      {
+        "name": "Dengke Tang (`@TingDaoK`)",
+        "role": "AWS CRT maintainer; active reviewer and author of wheel/CI/submodule PRs (`#767`, `#779`, `#785`, `#768`).",
+        "sources": [
+          "https://github.com/awslabs/aws-crt-python/pull/767#pullrequestreview-5449705554",
+          "https://github.com/awslabs/aws-crt-python/pull/779"
+        ]
+      },
+      {
+        "name": "Dmitriy Musatkin (`@DmitriyMusatkin`)",
+        "role": "AWS CRT maintainer; active reviewer of architecture CI, `setup.py`, and free-threading PRs (`#767`, `#725`, `#626`).",
+        "sources": [
+          "https://github.com/awslabs/aws-crt-python/pull/767#pullrequestreview-5449710321",
+          "https://github.com/awslabs/aws-crt-python/pull/725#pullrequestreview-4010553568"
+        ]
+      },
+      {
+        "name": "Krish (`@azkrishpy`)",
+        "role": "AWS CRT maintainer; authored and merged `#767` (`windows-arm64` support) and reviewed `#745`.",
+        "sources": [
+          "https://github.com/awslabs/aws-crt-python/pull/767",
+          "https://github.com/awslabs/aws-crt-python/pull/745#pullrequestreview-4423584425"
+        ]
+      },
+      {
+        "name": "Steve Kim (`@sbSteveK`)",
+        "role": "AWS CRT maintainer; reviews release/CI/submodule PRs (`#779`, `#787`) and authored `#768` and `#789`.",
+        "sources": [
+          "https://github.com/awslabs/aws-crt-python/pull/779#pullrequestreview-5716297415",
+          "https://github.com/awslabs/aws-crt-python/pull/787#pullrequestreview-5928248374"
+        ]
+      },
+      {
+        "name": "Rakshil (`@rakshil14-2`)",
+        "role": "AWS CRT maintainer; added `CODEOWNERS` (`#791`) and reviewed `#779`.",
+        "sources": [
+          "https://github.com/awslabs/aws-crt-python/pull/791",
+          "https://github.com/awslabs/aws-crt-python/pull/779#pullrequestreview-5715813218"
+        ]
+      },
+      {
+        "name": "Michael Graeb (`@graebm`)",
+        "role": "AWS CRT maintainer; authored packaging/CI modernization (`#629`) and advised on release infrastructure constraints in `#636`.",
+        "sources": [
+          "https://github.com/awslabs/aws-crt-python/issues/636#issuecomment-2770464763",
+          "https://github.com/awslabs/aws-crt-python/pull/629"
+        ]
+      }
+    ],
+    "project": {
+      "build_and_test": "Local and credential-free CI builds run `python3 -m pip install \".[dev]\" --verbose` (which invokes `setup.py` to configure and statically compile the 13 C/C++ submodules in `crt/` via `crt/CMakeLists.txt`, then builds the `_awscrt` C extension) followed by `python3 -m unittest discover --failfast --verbose` (the `tests-ok-without-creds` job in `.github/workflows/ci.yml`). Credentialed upstream CI jobs use `awslabs/aws-crt-builder` (`builder.pyz` executing `.builder/actions/aws_crt_python.py` with `AWS_TEST_S3=1` and `AWS_TEST_LOCALHOST=1`) inside private ECR containers or hosted runners. Formatting is enforced by `.github/workflows/lint.yml` (`python3 scripts/format-all.py`).",
+      "build_systems": [
+        "setuptools",
+        "cmake"
+      ],
+      "languages": [
+        "Python",
+        "C",
+        "C++"
+      ],
+      "release_channels": [
+        {
+          "evidence": "PyPI release `0.38.3` (2026-12-07) ships 66 wheels for `manylinux1` (`x86_64`, `i686`), `manylinux2014` (`x86_64`, `aarch64`), `musllinux_1_1` (`x86_64`, `aarch64`), `macosx_10_15` (`x86_64`, `universal2`), `win32`, and `win_amd64`, plus `awscrt-0.38.3.tar.gz`, with zero `riscv64` wheels.",
+          "kind": "pypi",
+          "name": "awscrt",
+          "riscv64": "absent",
+          "url": "https://pypi.org/project/awscrt/"
+        },
+        {
+          "evidence": "GitHub Releases (`v0.38.3`, `v0.38.2`, `v0.38.1`, `v0.38.0`, `v0.37.0`) publish release tags and notes with source archives only; binary wheels are distributed via PyPI.",
+          "kind": "github_release",
+          "name": "awslabs/aws-crt-python releases",
+          "riscv64": "not_applicable",
+          "url": "https://github.com/awslabs/aws-crt-python/releases"
+        },
+        {
+          "evidence": "Alpine Linux `v3.25/community/riscv64` publishes `py3-awscrt` `0.38.1-r1` built natively on `riscv64` against system `aws-crt-cpp-dev` and `openssl-dev`.",
+          "kind": "distribution_package",
+          "name": "Alpine Linux py3-awscrt",
+          "riscv64": "published",
+          "url": "https://pkgs.alpinelinux.org/package/v3.25/community/riscv64/py3-awscrt"
+        },
+        {
+          "evidence": "Downstream RISE index publishes `cp311-abi3`, `cp313-abi3`, and `cp314-cp314t` `manylinux_2_38_riscv64.manylinux_2_39_riscv64` wheels for `awscrt` `0.36.2`, `0.36.3`, `0.36.4`, and `0.37.0`.",
+          "kind": "distribution_package",
+          "name": "RISE python-wheels index (downstream)",
+          "riscv64": "published",
+          "url": "https://pypi.riseproject.dev/simple/awscrt/"
+        }
+      ],
+      "riscv64_toolchain": "CPython 3.8+ (`>=3.8` in `pyproject.toml`), GCC/Clang, and CMake 3.9+ are natively available on `linux/riscv64` (Ubuntu 24.04 `ubuntu-24.04-riscv` and `manylinux_2_39_riscv64`). `crt/CMakeLists.txt` builds `aws-lc` with `-DDISABLE_GO=ON -DDISABLE_PERL=ON`, `s2n`, and all 11 remaining AWS CRT C libraries natively on `riscv64` without extra toolchains. `setup.py` compiles `_awscrt` with `-Wno-strict-aliasing -std=gnu99` and produces `cp311-abi3`, `cp313-abi3`, `cp314-cp314t`, and `cp315-abi3t` wheels cleanly on `linux/riscv64`."
+    },
+    "proposal": {
+      "admission_class": "configuration_integration",
+      "allowed_paths": [
+        ".github/workflows/ci.yml",
+        "test/test_http_client.py",
+        "test/test_aiohttp_client.py"
+      ],
+      "decision": "develop",
+      "next_steps": [
+        "Implement the `linux-riscv64` job in `.github/workflows/ci.yml` on branch `riscv64-dev` and verify it passes on `ubuntu-24.04-riscv` (noting that pre-existing `CRT_CI_ROLE_ARN` jobs are expected to fail on forks, as in `#759`).",
+        "Verify `.github/workflows/lint.yml` and `tests-ok-without-creds` pass cleanly.",
+        "In the upstream PR description, include the Apache 2.0 confirmation from `.github/PULL_REQUEST_TEMPLATE.md` and note that official PyPI `manylinux_2_39_riscv64` wheel publishing remains an internal AWS `aws-crt-builder`/CodeBuild follow-up (paralleling `#636`/`#767`)."
+      ],
+      "path_coverage": [
+        {
+          "area": "build",
+          "assessment": "Add a native `ubuntu-24.04-riscv` job (`linux-riscv64`) in `.github/workflows/ci.yml` modeled on `tests-ok-without-creds` that checks out submodules, installs `.[dev]` (compiling all 13 C/C++ submodules and `_awscrt`), and optionally smoke-tests `python3 -m build --wheel` without requiring `CRT_CI_ROLE_ARN` or private ECR images.",
+          "paths": [
+            ".github/workflows/ci.yml"
+          ]
+        },
+        {
+          "area": "test",
+          "assessment": "Run `python3 -m unittest discover --failfast --verbose` (with `AWS_TEST_LOCALHOST=1`) in the new `linux-riscv64` job in `.github/workflows/ci.yml`. Include `test/test_http_client.py` and `test/test_aiohttp_client.py` in scope in case free-threaded testing triggers the known `_test_stream_lives_until_complete` shutdown deadlock.",
+          "paths": [
+            ".github/workflows/ci.yml",
+            "test/test_http_client.py",
+            "test/test_aiohttp_client.py"
+          ]
+        },
+        {
+          "area": "release",
+          "assessment": "Official PyPI wheel builds run outside GitHub Actions on private AWS CodeBuild/CodePipeline/Jenkins (`codebuild/cd/publish_to_prod_pypi.yml`, `codebuild/cd/manylinux1-tee.yml`, `continuous-delivery/build-wheels-*-jenkins.sh`) using private ECR images from `awslabs/aws-crt-builder` (which has no `riscv64` image). Per `#767` and `#779`, release scripts are intentionally left untouched for internal AWS follow-up.",
+          "paths": []
+        },
+        {
+          "area": "packaging",
+          "assessment": "`pyproject.toml`, `setup.py`, and `crt/CMakeLists.txt` require no changes for `linux/riscv64`; `setuptools` and CMake already build and tag `linux_riscv64` wheels cleanly as verified by `riseproject-dev/python-wheels` and Alpine/Ubuntu `riscv64` builds.",
+          "paths": []
+        },
+        {
+          "area": "documentation",
+          "assessment": "`README.md` and `https://awslabs.github.io/aws-crt-python/` do not maintain a per-architecture support matrix, so no documentation edits are needed.",
+          "paths": []
+        },
+        {
+          "area": "native_sources",
+          "assessment": "`source/*.c` and `awscrt/*.py` contain no architecture-specific conditionals, and the 13 vendored C/C++ submodules in `crt/` (`aws-lc`, `s2n`, `aws-c-common`, `aws-checksums`, etc.) already compile and pass unit tests on `linux/riscv64`.",
+          "paths": []
+        }
+      ],
+      "rationale": "`awslabs/aws-crt-python` (`awscrt 0.38.3` on PyPI) ships 66 wheels across x86_64, i686, aarch64, macOS, and Windows, but publishes no `riscv64` wheels and has no `riscv64` CI job. Native `linux/riscv64` compilation and testing already work cleanly: `riseproject-dev/python-wheels` builds and tests `cp311-abi3`, `cp313-abi3`, and `cp314-cp314t` `manylinux_riscv64` wheels on `ubuntu-24.04-riscv`, and Alpine Linux (`py3-awscrt 0.38.1-r1`) and Ubuntu 26.04 (`python3-awscrt`) ship `riscv64` packages. All build and test dependencies (`setuptools>=75.3.1`, `h2==4.1.0`, `hyperframe`, `hpack`, `websockets>=13.1`) are available on public PyPI as `py3-none-any` wheels, so no `pypi.riseproject.dev` index configuration is required.\n\n**Release graph and why release scripts are excluded:** Official PyPI wheel builds do not run in GitHub Actions. They run on internal AWS CodeBuild, CodePipeline, and Jenkins hosts (`codebuild/cd/manylinux1-tee.yml`, `codebuild/cd/publish_to_prod_pypi.yml`, `continuous-delivery/build-wheels-*-jenkins.sh`) using private ECR images (`123124136734.dkr.ecr.us-east-1.amazonaws.com/aws-crt-*`) built from `awslabs/aws-crt-builder/.github/docker-images/`, which currently has no `riscv64` image. In `#767` (Windows ARM64) and `#779` (Python 3.15t), maintainers established clear precedent: accept native GitHub Actions CI (`windows-11-arm`) in `.github/workflows/ci.yml` while keeping private release-pipeline wiring out of external PRs.\n\n**Architecture precedent and fork CI behavior:** `.github/workflows/ci.yml` uses dedicated native per-architecture runners (`ubuntu-24.04` for x86_64, `ubuntu-24.04-arm` for arm64, `windows-11-arm` for Windows ARM64) rather than a shared QEMU host, so `ubuntu-24.04-riscv` matches the established topology. Because `.github/workflows/ci.yml` triggers on `push` to non-main branches and most existing jobs require `${{ secrets.CRT_CI_ROLE_ARN }}` (unavailable on forks, as observed in `#759`), the new `linux-riscv64` job should be modeled on `tests-ok-without-creds`: no AWS credentials, checking out submodules, installing `.[dev]` (and optionally verifying `python3 -m build --wheel` + wheel install), and running `python3 -m unittest discover --failfast --verbose` with `AWS_TEST_LOCALHOST=1`. Note that on the fork, pre-existing credentialed jobs in `ci.yml` will still fail due to missing `CRT_CI_ROLE_ARN`, while `linux-riscv64`, `tests-ok-without-creds`, `check-docs`, `check-submodules`, and `lint` will run cleanly.\n\n**Optional test hardening:** If free-threaded Python is exercised or if `_test_stream_lives_until_complete` flakes under slow/free-threaded teardown, `test/test_http_client.py` and `test/test_aiohttp_client.py` are included in `allowed_paths` to allow upstreaming the bounded weakref-drain fix (`0002-test-let-the-stream-be-freed-before-stopping-the-local-server.patch`), while keeping the downstream-only `appexit_http.py` timeout bump out of scope. Local Docker reproduction was not run because `./fork` has uninitialized git submodules (`crt/aws-c-common` is empty) and is read-only; riscv64 build/test viability is instead grounded in `riseproject-dev/python-wheels` CI and Alpine/Ubuntu `riscv64` builds.",
+      "required_changes": [
+        "Add a credential-free `linux-riscv64` job on `ubuntu-24.04-riscv` in `.github/workflows/ci.yml` modeled on `tests-ok-without-creds` that checks out submodules, installs `.[dev]`, and runs `python3 -m unittest discover --failfast --verbose`.",
+        "Ensure any Python edits pass `python3 scripts/format-all.py` so `.github/workflows/lint.yml` succeeds."
+      ],
+      "why": [
+        "`awscrt` already builds and passes unit tests natively on `linux/riscv64` with zero runtime dependencies and pure-Python PyPI build/test dependencies.",
+        "Adding a credential-free `ubuntu-24.04-riscv` job in `.github/workflows/ci.yml` matches the repo's native-runner topology (`ubuntu-24.04-arm`, `windows-11-arm`) and `#767` precedent.",
+        "PyPI wheel releases run in private AWS CodeBuild/Jenkins with private ECR images, so CI coverage is the right bounded upstream step while wheel publishing stays an internal AWS follow-up."
+      ]
+    },
+    "research": {
+      "blogs": {
+        "coverage": {
+          "complete": true,
+          "scope": "Searched the AWS Developer Tools Blog and AWS Compute Blog for aws-crt-python and AWS Common Runtime announcements and read the November 2026 CRT v1.0.0 GA post."
+        },
+        "findings": "AWS Developer Tools Blog covers AWS Common Runtime milestones (including CRT v1.0.0 GA in November 2026), with no announcements or policy statements regarding `riscv64` support or wheel publishing.",
+        "queries": [
+          "web_search: 'site:aws.amazon.com/blogs \"aws-crt-python\" OR \"awscrt\"'",
+          "web_search: 'site:aws.amazon.com/blogs \"AWS Common Runtime\" riscv OR python'",
+          "fetch_content: https://aws.amazon.com/blogs/developer/announcing-aws-common-runtime-crt-v1-0-0/"
+        ],
+        "sources": [
+          {
+            "finding": "Nov 19, 2026 AWS Developer Tools Blog announcing AWS CRT v1.0.0 GA across C, C++, Java, Python, Node.js, Swift, and .NET; discusses HTTP/S3/MQTT clients with no RISC-V or wheel-matrix announcements.",
+            "url": "https://aws.amazon.com/blogs/developer/announcing-aws-common-runtime-crt-v1-0-0/"
+          }
+        ],
+        "status": "searched"
+      },
+      "ci_history": {
+        "coverage": {
+          "complete": true,
+          "scope": "Inspected all GitHub Actions workflows, builder config, CodeBuild specs, continuous-delivery scripts, recent ci.yml runs, git history of ci.yml, and awslabs/aws-crt-builder docker image definitions."
+        },
+        "findings": "`.github/workflows/ci.yml` follows a dedicated native-per-architecture runner topology (`ubuntu-24.04` for x86_64, `ubuntu-24.04-arm` for arm64, `windows-11-arm` for Windows ARM64). Because `ci.yml` triggers on `push` to non-main branches and most jobs require `secrets.CRT_CI_ROLE_ARN` plus private S3/ECR images (`s3://aws-crt-test-stuff` and `awslabs/aws-crt-builder` containers), those credentialed jobs fail on forks, whereas `tests-ok-without-creds` runs cleanly on both forks and upstream with zero AWS credentials. Adding a native `ubuntu-24.04-riscv` job modeled on `tests-ok-without-creds` (and optionally building/installing a wheel with `python3 -m build --wheel`) fits the native runner topology and works on both forks and upstream. PyPI wheel publishing is entirely external to GitHub Actions (private CodeBuild/CodePipeline/Jenkins + private ECR).",
+        "queries": [
+          "Read .github/workflows/ci.yml, .github/workflows/lint.yml, builder.json, .builder/actions/aws_crt_python.py",
+          "Read codebuild/cd/publish_to_prod_pypi.yml, codebuild/cd/manylinux1-tee.yml, codebuild/cd/manylinux-x64-build.yml",
+          "Read continuous-delivery/build-wheels-manylinux2014-aarch64.sh and build-wheels-manylinux2014-aarch64-jenkins.sh",
+          "actions_list(list_workflow_runs) for .github/workflows/ci.yml",
+          "git log -- .github/workflows/ci.yml",
+          "get_file_contents on awslabs/aws-crt-builder .github/docker-images"
+        ],
+        "sources": [
+          {
+            "finding": "Triggers on `push` (`branches-ignore: ['main', 'docs']`). Uses dedicated native per-architecture runners (`ubuntu-24.04`, `ubuntu-24.04-arm`, `windows-11-arm`, `macos-15`). Most jobs require `${{ secrets.CRT_CI_ROLE_ARN }}` and private S3/ECR, while `tests-ok-without-creds`, `check-docs`, and `check-submodules` run with zero AWS credentials.",
+            "url": "https://github.com/awslabs/aws-crt-python/blob/df2820b67f21289c34461d7bfb85cd195f280bc9/.github/workflows/ci.yml"
+          },
+          {
+            "finding": "Release wheel builds pull private ECR images (`123124136734.dkr.ecr.us-east-1.amazonaws.com/aws-crt-manylinux2014-aarch64:latest`) on internal Jenkins/CodeBuild hosts.",
+            "url": "https://github.com/awslabs/aws-crt-python/blob/df2820b67f21289c34461d7bfb85cd195f280bc9/continuous-delivery/build-wheels-manylinux2014-aarch64-jenkins.sh"
+          },
+          {
+            "finding": "PyPI publication runs in AWS CodeBuild, aggregating artifacts from private CodePipeline secondary sources (`manylinux1`, `musllinux1_1`, `windows`, `osx`) and uploading via `twine`.",
+            "url": "https://github.com/awslabs/aws-crt-python/blob/df2820b67f21289c34461d7bfb85cd195f280bc9/codebuild/cd/publish_to_prod_pypi.yml"
+          },
+          {
+            "finding": "Contains Dockerfiles for `manylinux1`, `manylinux2014`, `manylinux_2_28`, `musllinux-1-1`, and distro images for `x64`, `x86`, `aarch64`, and `armv7l`, with no `riscv64` image.",
+            "url": "https://github.com/awslabs/aws-crt-builder/tree/main/.github/docker-images"
+          },
+          {
+            "finding": "Latest CI run on `.github/workflows/ci.yml` succeeded on upstream branch `update-codeowners` (2026-12-10), confirming current workflow health.",
+            "url": "https://github.com/awslabs/aws-crt-python/actions/runs/48449260343"
+          }
+        ],
+        "status": "searched"
+      },
+      "documentation": {
+        "coverage": {
+          "complete": true,
+          "scope": "Read all root documentation, contributor guides, packaging metadata, build scripts, and CMake configuration in the upstream checkout."
+        },
+        "findings": "Upstream documentation describes generic Unix source builds with CMake 3 and bundled `aws-lc`/`s2n`, does not publish a per-architecture support matrix, and requires PRs to pass `python3 scripts/format-all.py` and confirm Apache 2.0 licensing via `.github/PULL_REQUEST_TEMPLATE.md`.",
+        "highlights": [
+          "`README.md` documents generic Unix source builds with bundled `aws-lc`/`s2n` and has no per-architecture support table to update.",
+          "`CONTRIBUTING.md` and `.github/PULL_REQUEST_TEMPLATE.md` require Apache 2.0 license confirmation and focused changes against `main`.",
+          "`guides/dev/README.md` requires `python3 scripts/format-all.py` (`autopep8`/`clang-format`) and `python3 -m unittest discover --failfast --verbose`."
+        ],
+        "queries": [
+          "Read README.md, CONTRIBUTING.md, guides/dev/README.md, CODEOWNERS, .github/PULL_REQUEST_TEMPLATE.md",
+          "Read pyproject.toml, setup.py, crt/CMakeLists.txt, .gitmodules"
+        ],
+        "sources": [
+          {
+            "finding": "Documents Python 3.8+ requirement, source installation (`git submodule update --init`, `python3 -m pip install .`), bundled `aws-lc`/`s2n` TLS stack on Unix, and `AWS_CRT_BUILD_USE_SYSTEM_LIBCRYPTO`/`AWS_CRT_BUILD_USE_SYSTEM_LIBS` options; no per-architecture support matrix.",
+            "url": "https://github.com/awslabs/aws-crt-python/blob/df2820b67f21289c34461d7bfb85cd195f280bc9/README.md"
+          },
+          {
+            "finding": "Requires working against `main`, focused changes, local tests passing, Apache 2.0 license confirmation, and notes that fork PRs do not run automated tests without collaborator involvement.",
+            "url": "https://github.com/awslabs/aws-crt-python/blob/df2820b67f21289c34461d7bfb85cd195f280bc9/CONTRIBUTING.md"
+          },
+          {
+            "finding": "Documents CMake 3 requirement, `python3 -m pip install --verbose --editable \".[dev]\"`, `python3 -m unittest discover --failfast --verbose`, and mandatory code formatting via `python3 scripts/format-all.py` (`autopep8` and `clang-format`).",
+            "url": "https://github.com/awslabs/aws-crt-python/blob/df2820b67f21289c34461d7bfb85cd195f280bc9/guides/dev/README.md"
+          },
+          {
+            "finding": "Declares `setuptools>=75.3.1` build backend, `requires-python = \">=3.8\"`, zero runtime dependencies, and `dev` optional dependencies (`autopep8>=2.3.1`, `build>=1.2.2`, `sphinx>=7.2.6,<7.3`, `websockets>=13.1`, `h2==4.1.0`).",
+            "url": "https://github.com/awslabs/aws-crt-python/blob/df2820b67f21289c34461d7bfb85cd195f280bc9/pyproject.toml"
+          }
+        ],
+        "status": "searched"
+      },
+      "ecosystem_report": {
+        "coverage": {
+          "complete": true,
+          "scope": "Listed all 584 files in riseproject-dev/sw-ecosystem/project-reports and searched all 6,572 lines of projects.yml for aws-crt-python and awscrt."
+        },
+        "findings": "No project report or registry entry exists for `aws-crt-python` or `awscrt` in `riseproject-dev/sw-ecosystem`.",
+        "justification": "Verified by listing all 584 files in `riseproject-dev/sw-ecosystem/project-reports` and scanning all 6,572 lines of `projects.yml`; neither contains an entry for `aws-crt-python` or `awscrt` (only `aws-crt-java` and `aws-iot-greengrass-v2.md` exist).",
+        "queries": [
+          "get_file_contents(riseproject-dev/sw-ecosystem, path='project-reports')",
+          "get_file_contents(riseproject-dev/sw-ecosystem, path='projects.yml')"
+        ],
+        "sources": [
+          {
+            "finding": "Contains 584 project reports; only `aws-iot-greengrass-v2.md` matches `aws`, with no report for `aws-crt-python` or `awscrt`.",
+            "url": "https://github.com/riseproject-dev/sw-ecosystem/tree/main/project-reports"
+          },
+          {
+            "finding": "6,572-line registry lists `aws-crt-java` (line 369) but has no entry for `aws-crt-python` or `awscrt`.",
+            "url": "https://github.com/riseproject-dev/sw-ecosystem/blob/main/projects.yml"
+          }
+        ],
+        "status": "not_applicable"
+      },
+      "mailing_lists": {
+        "coverage": {
+          "complete": true,
+          "scope": "Searched for mailing lists, forums, GitHub Discussions, and AWS re:Post threads related to aws-crt-python and RISC-V."
+        },
+        "findings": "The project has no traditional mailing list; community discussions occur on GitHub Issues, GitHub Discussions, and AWS re:Post. The only external RISC-V thread found is a 2022 AWS re:Post question about an obsolete `0.16.1` `aws-lc` build failure that is no longer present.",
+        "queries": [
+          "web_search: 'aws-crt-python mailing list OR forum OR discussion'",
+          "web_search: 'aws-crt-python riscv OR riscv64'",
+          "fetch_content: https://repost.aws/questions/QUzLKieIrjRRC54yRvQjcVFw/building-awscrt-for-risc-v"
+        ],
+        "sources": [
+          {
+            "finding": "2022 AWS re:Post thread reporting an old `awscrt 0.16.1` `aws-lc` `linux-riscv64` generated-src build failure on Mango Pi, long since resolved in newer `aws-lc` submodules.",
+            "url": "https://repost.aws/questions/QUzLKieIrjRRC54yRvQjcVFw/building-awscrt-for-risc-v"
+          },
+          {
+            "finding": "GitHub Discussions is the project's Q&A forum alongside GitHub Issues (no traditional mailing list exists); `@waahm7` answered platform-dependency questions there.",
+            "url": "https://github.com/awslabs/aws-crt-python/discussions/551"
+          }
+        ],
+        "status": "searched"
+      },
+      "maintainer_reviews": {
+        "coverage": {
+          "complete": true,
+          "scope": "Read CODEOWNERS and actual review threads and approval comments across 11 recent and architecture-relevant pull requests in awslabs/aws-crt-python."
+        },
+        "findings": "The repository is maintained by the AWS Common Runtime team (`@awslabs/sync-team-aws-sdks-common-runtime`), with active reviewers `@TingDaoK`, `@DmitriyMusatkin`, `@azkrishpy`, `@sbSteveK`, `@rakshil14-2`, and `@sfod`. Reviews are concise and pragmatic: maintainers scrutinize CI matrix choices (`#767`), expect clean justification for build/test workarounds, and guard `continuous-delivery/` scripts carefully against breaking private release hosts (`#779`).",
+        "highlights": [
+          "`CODEOWNERS` assigns all paths to `@awslabs/sync-team-aws-sdks-common-runtime`; active reviewers include `@TingDaoK`, `@DmitriyMusatkin`, `@azkrishpy`, and `@sbSteveK`.",
+          "In `#767`, maintainers accepted native `windows-11-arm` CI in `.github/workflows/ci.yml` while omitting `continuous-delivery/` release scripts.",
+          "In `#779`, `@sbSteveK` warned against changing `continuous-delivery/` scripts unless private release build hosts are verified ready."
+        ],
+        "queries": [
+          "Read CODEOWNERS",
+          "pull_request_read(get_reviews, get_review_comments, get_comments) on #767, #759, #779, #745, #626, #536, #789, #787, #785, #768, #725"
+        ],
+        "sources": [
+          {
+            "finding": "Assigns ownership of `*` to `@awslabs/sync-team-aws-sdks-common-runtime`.",
+            "url": "https://github.com/awslabs/aws-crt-python/blob/df2820b67f21289c34461d7bfb85cd195f280bc9/CODEOWNERS"
+          },
+          {
+            "finding": "`@DmitriyMusatkin` reviewed `.github/workflows/ci.yml` Python version matrix choices and `setup.py` compiler initialization guards in `#767`, approving once justified.",
+            "url": "https://github.com/awslabs/aws-crt-python/pull/767#discussion_r4213131585"
+          },
+          {
+            "finding": "`@sbSteveK` approved `#779` while explicitly warning against modifying `continuous-delivery/` scripts without verifying private release build host prerequisites.",
+            "url": "https://github.com/awslabs/aws-crt-python/pull/779#pullrequestreview-5716297415"
+          },
+          {
+            "finding": "`@waahm7` approved `#536` increasing test timeouts for low-performance riscv64 devices.",
+            "url": "https://github.com/awslabs/aws-crt-python/pull/536#pullrequestreview-1778214325"
+          }
+        ],
+        "status": "searched"
+      },
+      "release_repositories": {
+        "coverage": {
+          "complete": true,
+          "scope": "Audited PyPI release 0.38.3, GitHub Releases, RISE python-wheels index, Alpine Linux packages, and all direct and transitive build/test dependencies on both PyPI and pypi.riseproject.dev."
+        },
+        "findings": "Upstream PyPI (`awscrt 0.38.3`) publishes no `riscv64` wheels. All direct and transitive build and test dependencies (`setuptools>=75.3.1`, `h2==4.1.0`, `hyperframe`, `hpack`, `websockets>=13.1`) install cleanly on `linux/riscv64` from public PyPI via `py3-none-any` wheels, so no `PIP_EXTRA_INDEX_URL` or `PIP_PREFER_BINARY` setting for `pypi.riseproject.dev` is required.",
+        "queries": [
+          "fetch_content: https://pypi.org/pypi/awscrt/0.38.3/json",
+          "fetch_content: https://pypi.riseproject.dev/simple/awscrt/",
+          "fetch_content: https://pypi.org/pypi/setuptools/75.3.1/json, https://pypi.org/pypi/h2/4.1.0/json, https://pypi.org/pypi/hyperframe/6.1.0/json, https://pypi.org/pypi/hpack/4.1.0/json, https://pypi.org/pypi/websockets/16.0/json",
+          "fetch_content: https://pypi.riseproject.dev/simple/websockets/, /simple/h2/, /simple/setuptools/",
+          "list_releases(awslabs/aws-crt-python)"
+        ],
+        "sources": [
+          {
+            "finding": "Latest PyPI release `0.38.3` (2026-12-07) has 66 wheels (`manylinux1`, `manylinux2014`, `musllinux_1_1`, `macosx_10_15`, `win32`, `win_amd64`) and `awscrt-0.38.3.tar.gz`, with zero `riscv64` or `win_arm64` wheels.",
+            "url": "https://pypi.org/pypi/awscrt/0.38.3/json"
+          },
+          {
+            "finding": "Hosts downstream `cp311-abi3`, `cp313-abi3`, and `cp314-cp314t` `manylinux_2_38_riscv64.manylinux_2_39_riscv64` wheels for `awscrt` `0.36.2`-`0.37.0`.",
+            "url": "https://pypi.riseproject.dev/simple/awscrt/"
+          },
+          {
+            "finding": "Public PyPI ships `websockets-16.0-py3-none-any.whl` (plus sdist); RISE index additionally provides native `riscv64` wheels (`websockets-16.0-cp311..cp314t-manylinux_2_31_riscv64.whl`), so pure-Python fallback works on PyPI without `pypi.riseproject.dev`.",
+            "url": "https://pypi.org/pypi/websockets/16.0/json"
+          },
+          {
+            "finding": "Ships `h2-4.1.0-py3-none-any.whl`; its transitive dependencies `hyperframe` (`hyperframe-6.1.0-py3-none-any.whl`) and `hpack` (`hpack-4.1.0-py3-none-any.whl`) are also pure-Python wheels on PyPI.",
+            "url": "https://pypi.org/pypi/h2/4.1.0/json"
+          },
+          {
+            "finding": "Build backend `setuptools>=75.3.1` ships `setuptools-75.3.1-py3-none-any.whl` on public PyPI.",
+            "url": "https://pypi.org/pypi/setuptools/75.3.1/json"
+          }
+        ],
+        "status": "searched"
+      },
+      "tracking_issue": {
+        "coverage": {
+          "complete": true,
+          "scope": "Read the full tracking issue description, verified zero comments on riseproject-dev/porting-agent#81, and read the full downstream python-wheels workflow and both 0.37.0 patch files."
+        },
+        "findings": "Tracking issue `riseproject-dev/porting-agent#81` has no comments and no prior planning/worker history. Downstream `riseproject-dev/python-wheels` confirms `awscrt` compiles and passes its unit test suite cleanly on `ubuntu-24.04-riscv` with standard PyPI dependencies (`setuptools`, `h2==4.1.0`, `websockets>=13.1`). Its two downstream patches for `0.37.0` are test-only: one is a shared-runner timeout increase marked inappropriate for upstream, and the other fixes a free-threading test deadlock in `test/test_http_client.py` and `test/test_aiohttp_client.py` that also reproduces on `x86_64`.",
+        "queries": [
+          "Read task.context.tracking_issue.description for riseproject-dev/porting-agent#81",
+          "issue_read(get_comments) on riseproject-dev/porting-agent#81",
+          "get_file_contents on riseproject-dev/python-wheels .github/workflows/build-awscrt.yml and patches/awscrt/0.37.0/*"
+        ],
+        "sources": [
+          {
+            "finding": "Identifies `awslabs/aws-crt-python` (`awscrt`) as a Level-0 riscv64 upstreaming candidate whose build/test deps (`setuptools>=75.3.1`, `h2==4.1.0`, `websockets>=13.1`) are on PyPI without needing `pypi.riseproject.dev`; zero issue comments.",
+            "url": "https://github.com/riseproject-dev/porting-agent/issues/81"
+          },
+          {
+            "finding": "Downstream `cibuildwheel` workflow builds and tests `cp311-abi3`, `cp313-abi3`, and `cp314-cp314t` `manylinux_riscv64` wheels natively on `ubuntu-24.04-riscv` using `AWS_TEST_LOCALHOST=1` and `python -m unittest discover --verbose`.",
+            "url": "https://github.com/riseproject-dev/python-wheels/blob/main/.github/workflows/build-awscrt.yml"
+          },
+          {
+            "finding": "Downstream-only timing patch raising `TIMEOUT` in `test/appexit_http.py` from `30.0` to `90.0` for busy shared runners under free-threaded Python; marked `Upstream-Status: Inappropriate`.",
+            "url": "https://github.com/riseproject-dev/python-wheels/blob/82bdf263c50c1c079e0b5fe969a9e3b4f2d16882/patches/awscrt/0.37.0/0001-test-raise-appexit_http-timeout-for-slow-shared-runners.patch"
+          },
+          {
+            "finding": "Fixes a latent free-threading (no-GIL) test deadlock in `test/test_http_client.py` and `test/test_aiohttp_client.py` where `_stop_server()` blocks until the owning thread merges a deferred stream DECREF; marked `Upstream-Status: To upstream`.",
+            "url": "https://github.com/riseproject-dev/python-wheels/blob/82bdf263c50c1c079e0b5fe969a9e3b4f2d16882/patches/awscrt/0.37.0/0002-test-let-the-stream-be-freed-before-stopping-the-local-server.patch"
+          }
+        ],
+        "status": "searched"
+      },
+      "upstream_issues": {
+        "coverage": {
+          "complete": true,
+          "scope": "Searched all open and closed upstream issues in awslabs/aws-crt-python for RISC-V, architecture support, and wheel requests, and read complete comment threads on #535 and #636."
+        },
+        "findings": "Upstream has one prior RISC-V issue (`#535`), which maintainers handled constructively by accepting a timeout fix in `#536` for low-performance riscv64 devices. There is no open or closed issue requesting `riscv64` PyPI wheels. The open Windows ARM64 wheel issue (`#636`) documents the exact structural constraint for new architectures: maintainers can accept GitHub Actions CI support (`#767`), while adding a new architecture to the official PyPI release pipeline requires internal AWS CodeBuild/CodePipeline/Jenkins and ECR work.",
+        "queries": [
+          "search_issues(awslabs/aws-crt-python): 'riscv riscv64 rv64'",
+          "search_issues(awslabs/aws-crt-python): 'riscv64 risc-v'",
+          "search_issues(awslabs/aws-crt-python): 'wheel architecture aarch64 arm64 ppc64le s390x loongarch'",
+          "search_issues(awslabs/aws-crt-python): 'wheel manylinux musllinux ppc64le s390x loongarch'",
+          "issue_read(get_comments) on #535 and #636"
+        ],
+        "sources": [
+          {
+            "finding": "Closed issue 'unittest fail on riscv64 device' reported by `@Xunop` on Arch Linux riscv64 (`v0.19.18`). Assigned to `@jmklix`, who promptly opened and merged `#536` increasing `test/__init__.py` `TIMEOUT` to `30.0`.",
+            "url": "https://github.com/awslabs/aws-crt-python/issues/535"
+          },
+          {
+            "finding": "Open feature request 'Please provide windows ARM64 wheels'. `@graebm` noted that getting a new architecture wheel built in the internal release process 'might be the hardest step of all'; after `#767` added `windows-11-arm` CI in Oct 2026, `0.38.0`-`0.38.3` still lack `win_arm64` wheels on PyPI.",
+            "url": "https://github.com/awslabs/aws-crt-python/issues/636"
+          },
+          {
+            "finding": "Closed feature request for `musllinux` wheels, ultimately fulfilled via internal Jenkins/ECR images and CodeBuild wiring in `#480`.",
+            "url": "https://github.com/awslabs/aws-crt-python/issues/315"
+          },
+          {
+            "finding": "Closed issue requesting `arm32v7` wheels, showing historical caution around adding new release wheel architectures.",
+            "url": "https://github.com/awslabs/aws-crt-python/issues/122"
+          }
+        ],
+        "status": "searched"
+      },
+      "upstream_pull_requests": {
+        "coverage": {
+          "complete": true,
+          "scope": "Searched all open, closed, and merged PRs in awslabs/aws-crt-python for RISC-V, architecture support, wheels, and CI changes, and inspected full diffs, comments, and reviews of #536, #626, #480, #745, #759, #767, and #779."
+        },
+        "findings": "No PR has proposed `riscv64` CI or wheel support; `#536` is the only merged RISC-V-related PR (test timeout increase). Architecture-addition precedent is clearest in `#759` and `#767`: maintainers accepted native GitHub Actions CI (`windows-11-arm`) in `.github/workflows/ci.yml` while keeping private release-pipeline scripts out of the initial PR. No open PRs touch `riscv64`.",
+        "queries": [
+          "search_pull_requests(awslabs/aws-crt-python): 'riscv OR riscv64 OR rv64 OR loongarch'",
+          "search_pull_requests(awslabs/aws-crt-python): '535 OR timeout'",
+          "search_pull_requests(awslabs/aws-crt-python): 'wheel OR manylinux OR cibuildwheel OR aarch64 OR arm64'",
+          "search_pull_requests(awslabs/aws-crt-python): 'ppc64le OR s390x OR musllinux OR freebsd'",
+          "list_pull_requests(awslabs/aws-crt-python, state=open)",
+          "list_pull_requests(awslabs/aws-crt-python, state=closed, sort=updated, perPage=30)"
+        ],
+        "sources": [
+          {
+            "finding": "Merged PR by `@jmklix` (approved by `@waahm7`) fixing `#535` by increasing test timeouts for low-performance riscv64 devices.",
+            "url": "https://github.com/awslabs/aws-crt-python/pull/536"
+          },
+          {
+            "finding": "External PR by `@ssss141414` (Microsoft) proposing Windows ARM64 support, CI, and a `continuous-delivery/` wheel script; noted that fork CI runs fail on pre-existing AWS OIDC `CRT_CI_ROLE` jobs while credential-free jobs pass. Superseded and merged via `#767`.",
+            "url": "https://github.com/awslabs/aws-crt-python/pull/759"
+          },
+          {
+            "finding": "Merged PR by `@azkrishpy` (approved by `@TingDaoK` and `@DmitriyMusatkin`) adding `windows-arm64` CI on `windows-11-arm` and `setup.py` changes, intentionally omitting the `continuous-delivery/` wheel script from `#759`.",
+            "url": "https://github.com/awslabs/aws-crt-python/pull/767"
+          },
+          {
+            "finding": "Merged PR by `@TingDaoK` (approved by `@rakshil14-2` and `@sbSteveK`) adding Python `3.15t` wheel support across CI and `continuous-delivery/`; `@sbSteveK` specifically cautioned about ensuring private release build hosts have prerequisites before changing release scripts.",
+            "url": "https://github.com/awslabs/aws-crt-python/pull/779"
+          },
+          {
+            "finding": "Merged PR by `@DmitriyMusatkin` (approved by `@waahm7`) documenting historical QEMU `aarch64` segfaults before the repo moved `aarch64` jobs to native `ubuntu-24.04-arm` runners.",
+            "url": "https://github.com/awslabs/aws-crt-python/pull/626"
+          },
+          {
+            "finding": "Merged PR by `@waahm7` adding `musllinux` x86_64 and aarch64 wheel scripts in `continuous-delivery/` backed by private AWS ECR images.",
+            "url": "https://github.com/awslabs/aws-crt-python/pull/480"
+          }
+        ],
+        "status": "searched"
+      },
+      "website": {
+        "coverage": {
+          "complete": true,
+          "scope": "Fetched the official Sphinx documentation website linked from pyproject.toml and README.md and verified its contents."
+        },
+        "findings": "The project's official website (`https://awslabs.github.io/aws-crt-python/`) is a generated Sphinx API reference with no architecture matrix, build instructions, or RISC-V discussion.",
+        "queries": [
+          "fetch_content: https://awslabs.github.io/aws-crt-python/",
+          "web_search: 'awslabs.github.io/aws-crt-python'"
+        ],
+        "sources": [
+          {
+            "finding": "Official Sphinx API documentation site linking to GitHub and PyPI; contains module API reference only, with no platform/architecture support matrix or RISC-V notes.",
+            "url": "https://awslabs.github.io/aws-crt-python/"
+          }
+        ],
+        "status": "searched"
+      }
+    },
+    "schema_version": 4,
+    "summary": "`awslabs/aws-crt-python` (`awscrt` on PyPI) provides Python 3 bindings for the AWS Common Runtime (13 C/C++ submodules including `aws-lc`, `s2n`, `aws-c-common`, `aws-c-io`, `aws-c-http`, `aws-c-s3`, and `aws-c-mqtt`). It has zero runtime Python dependencies and 14 direct reverse dependencies in the package graph (including `botocore`, `awscli`, `awsiotsdk`, and `aws-lambda-powertools`). All build and test dependencies (`setuptools>=75.3.1`, `h2==4.1.0`, `hyperframe`, `hpack`, `websockets>=13.1`) are available as pure-Python `py3-none-any` wheels on public PyPI, so upstream CI does not need `pypi.riseproject.dev`.\n\nSource builds and unit tests already succeed on `linux/riscv64`, demonstrated by RISE downstream `manylinux_2_38_riscv64`/`manylinux_2_39_riscv64` wheels (`0.36.2` through `0.37.0`), Alpine Linux `py3-awscrt` (`0.38.1-r1`), and Ubuntu 26.04 `python3-awscrt`. However, upstream PyPI (`0.38.3`) publishes no `riscv64` wheels and `.github/workflows/ci.yml` has no `riscv64` job. Official PyPI wheel publication runs outside GitHub Actions on private AWS CodeBuild, CodePipeline, and Jenkins hosts using private ECR images built from `awslabs/aws-crt-builder` (which has no `riscv64` Docker image). Following the maintainer-approved precedent of `#767` (which added native `windows-11-arm` CI in `.github/workflows/ci.yml` while leaving private CodeBuild/CodePipeline release wiring as an internal AWS follow-up), this plan recommends `develop` (`configuration_integration`) to add native `ubuntu-24.04-riscv` CI build and test coverage in `.github/workflows/ci.yml` without requiring private AWS credentials, plus optional test-harness hardening in `test/test_http_client.py` and `test/test_aiohttp_client.py` if free-threaded testing is exercised.",
+    "tracking_issue_description_digest": "2b834978463f2541e532469fb1605df197423ca833e7fa36c5272e5c7cdca359"
+  },
+  "digests": {
+    "artifact": "sha256:9d26ec3bf3e6f29ca0e99bcaee71b5c78827e0d72b72d893d9201fbc2f11ab0f"
+  },
+  "evidence_id": "plan-awslabs--aws-crt-python--81-r0",
+  "kind": "plan",
+  "limitations": [],
+  "policy_version": "2026-11-18.1-proposed",
+  "schema_version": 1,
+  "summary": "Planned develop (configuration_integration) for awslabs/aws-crt-python: source builds and tests already work natively on linux/riscv64 with zero runtime deps and pure-Python PyPI build/test deps, while PyPI wheel releases run in private AWS CodeBuild/Jenkins + ECR. Recommending a credential-free native ubuntu-24.04-riscv CI job in .github/workflows/ci.yml following #767 precedent."
+}

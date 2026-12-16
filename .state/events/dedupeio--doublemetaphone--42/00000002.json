@@ -1,0 +1,32 @@
+{
+  "at": "2026-12-16T22:49:50.627958+00:00",
+  "cause": {
+    "id": "provision-r0-1",
+    "type": "tick"
+  },
+  "contribution_id": "dedupeio--doublemetaphone/42",
+  "details": {
+    "fork": "riseproject-upstreaming/doublemetaphone",
+    "from_state": "queued.provisioning",
+    "head": "6239e7d75ae12ee1a01363a28b9caf805a0ac7fc",
+    "reused": false,
+    "to_state": "planning.idle",
+    "verb": "provision_fork"
+  },
+  "from": {
+    "activity": "provisioning",
+    "phase": "queued"
+  },
+  "kind": "provision_fork",
+  "revision_bumped": false,
+  "run": {
+    "attempt": 1,
+    "id": 49924689624
+  },
+  "schema_version": 1,
+  "sequence": 2,
+  "to": {
+    "activity": "idle",
+    "phase": "planning"
+  }
+}

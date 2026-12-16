@@ -1,0 +1,33 @@
+{
+  "at": "2026-12-16T22:49:50.627958+00:00",
+  "cause": {
+    "id": "49920198271",
+    "type": "result"
+  },
+  "contribution_id": "awslabs--aws-crt-python/81",
+  "details": {
+    "decision": "develop",
+    "evidence_id": "plan-awslabs--aws-crt-python--81-r0",
+    "from_state": "planning.agent_running",
+    "to_state": "development.fix_needed",
+    "verb": "admit_development"
+  },
+  "from": {
+    "activity": "agent_running",
+    "phase": "planning",
+    "revision": 0
+  },
+  "kind": "admit_development",
+  "revision_bumped": true,
+  "run": {
+    "attempt": 1,
+    "id": 49924689624
+  },
+  "schema_version": 1,
+  "sequence": 4,
+  "to": {
+    "activity": "fix_needed",
+    "phase": "development",
+    "revision": 1
+  }
+}

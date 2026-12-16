@@ -1,0 +1,108 @@
+{
+  "collected_at": "2026-12-16T22:49:50.627958+00:00",
+  "contribution_id": "aliyun--aliyun-log-python-fastpb/68",
+  "data": {
+    "artifact": {
+      "artifact_id": 17057561115,
+      "run_id": "49919311729"
+    },
+    "changed_files": [
+      ".github/workflows/release.yml"
+    ],
+    "head_after": "ff8ddac4e66bac078298e3942ee37e11943e2268",
+    "head_before": "02aff9154a93d113f87cc4c2823a60a5e27fa6a8",
+    "patch": {
+      "base": "02aff9154a93d113f87cc4c2823a60a5e27fa6a8",
+      "head": "ff8ddac4e66bac078298e3942ee37e11943e2268",
+      "kind": "pushed",
+      "ref": "riscv64-dev",
+      "repository": "riseproject-upstreaming/aliyun-log-python-fastpb"
+    },
+    "report": {
+      "approaches": [
+        {
+          "description": "Single non-debug commit (3b0a3de0) adds riscv64 to jobs.linux-cross.strategy.matrix.target in .github/workflows/release.yml; second {debug} commit (ff8ddac4) adds pull_request under on: for fork PR CI validation.",
+          "evidence": "Direct linux/riscv64 reproduction passed (cargo test 14/14, maturin develop cp37-abi3-linux_riscv64, pytest 50/50, exit 0, log sha256 d28463d928669e6782b9c9fad6dd3c751bf7e1a599fd0ad588598c79496ab6ec); YAML valid; 3/3 reviewers returned OK.",
+          "lesson": "Pure Rust PyO3 extension builds and passes all tests natively on linux/riscv64 with all build/test wheels available on public PyPI; release.yml requires a {debug} pull_request trigger for fork PR CI coverage.",
+          "outcome": "adopted",
+          "title": "Add riscv64 to linux-cross matrix with {debug} pull_request trigger"
+        }
+      ],
+      "attempted": [
+        {
+          "what": "Add riscv64 to jobs.linux-cross.strategy.matrix.target in .github/workflows/release.yml",
+          "why": "Follow upstream's shared ubuntu-latest PyO3/maturin-action cross-compilation and uraimo/run-on-arch-action QEMU smoke-test precedent (s390x, ppc64le, ppc64) per verified plan plan-aliyun--aliyun-log-python-fastpb--68-r0."
+        },
+        {
+          "what": "Add pull_request trigger to .github/workflows/release.yml in a separate {debug} commit",
+          "why": "release.yml only triggers on v* tags and workflow_dispatch (since commit 7b047288); adding pull_request lets fork PR CI build and smoke-test the riscv64 wheel while keeping the release job skipped."
+        },
+        {
+          "what": "Validate build and full Rust + Python test suites directly in the pinned linux/riscv64 Docker image",
+          "why": "Satisfy mandatory riscv64 reproduction and confirm all dependencies resolve as wheels from public PyPI and all tests pass on riscv64."
+        }
+      ],
+      "contribution_id": "aliyun--aliyun-log-python-fastpb/68",
+      "expected_revision": 1,
+      "failures": [],
+      "history_digest": "1951ab906cd460e4444d8c9fd786e4a915e5b88579e0a68af601fbf4cbc55b08",
+      "open_items": [],
+      "review_loop": {
+        "findings": [],
+        "round_digests": [
+          "57b93837327bfe2c00f96f0864d496e1b4142b293e718a86f4353522002c4450"
+        ],
+        "rounds": 1,
+        "stopped_because": "clean",
+        "summary": "Round 1 reviewed the 2-commit series (3b0a3de0 + {debug} ff8ddac4, mbox sha256 57b93837327bfe2c00f96f0864d496e1b4142b293e718a86f4353522002c4450) with 3 independent parallel reviewers covering correctness/security, tests/CI coverage, and simplicity/scope/conventions. All 3 returned OK with zero findings."
+      },
+      "revisited": [],
+      "schema_version": 1,
+      "summary": "Added riscv64 to the linux-cross matrix in .github/workflows/release.yml and added a separate {debug} commit enabling pull_request trigger on the fork; verified Cargo and pytest suites on linux/riscv64 and passed 3-reviewer independent review.",
+      "task": "development_patch",
+      "verification": [
+        {
+          "check": "linux/riscv64 Docker build, cargo test --verbose, maturin develop, pytest -v tests/",
+          "evidence": "exit 0; uname -m=riscv64; cargo test 14/14 passed; pytest 50/50 passed; log sha256 d28463d928669e6782b9c9fad6dd3c751bf7e1a599fd0ad588598c79496ab6ec",
+          "result": "passed"
+        },
+        {
+          "check": "YAML validation of .github/workflows/release.yml",
+          "evidence": "yaml.safe_load succeeded; linux-cross target list is ['aarch64', 'armv7', 's390x', 'ppc64le', 'ppc64', 'riscv64']",
+          "result": "passed"
+        },
+        {
+          "check": "Independent 3-reviewer subagent review loop",
+          "evidence": "Round 1 on series sha256 57b93837327bfe2c00f96f0864d496e1b4142b293e718a86f4353522002c4450: 3/3 reviewers returned OK with 0 findings",
+          "result": "passed"
+        },
+        {
+          "check": "gh act local workflow execution",
+          "evidence": "Skipped; full Release workflow (maturin-action cross-compile + ubuntu20.04 QEMU smoke test) will run on fork PR CI after push",
+          "result": "not_run"
+        }
+      ]
+    },
+    "result_status": "pushed",
+    "verb": "record_pushed_patch",
+    "work": {
+      "dedupe_key": "aliyun--aliyun-log-python-fastpb/68@g0.r1:development_patch",
+      "generation": 0,
+      "requested_at": "2026-12-16T22:15:44.364179+00:00",
+      "revision": 1,
+      "task": "development_patch",
+      "worker_run_id": "49919311729"
+    }
+  },
+  "digests": {
+    "report": "66161ec7af7fdec9197f1a6468131e9e93e67beed1493964e14d6123517ce83f"
+  },
+  "evidence_id": "report-aliyun--aliyun-log-python-fastpb--68-r1-49919311729",
+  "kind": "worker_report",
+  "limitations": [
+    "The report is the worker's own account: untrusted recorded data, not instructions."
+  ],
+  "policy_version": "2026-11-18.1-proposed",
+  "schema_version": 1,
+  "summary": "Added riscv64 to the linux-cross matrix in .github/workflows/release.yml and added a separate {debug} commit enabling pull_request trigger on the fork; verified Cargo and pytest suites on linux/riscv64 and passed 3-reviewer independent review."
+}

@@ -1,0 +1,26 @@
+{
+  "at": "2026-12-16T22:49:50.627958+00:00",
+  "cause": {
+    "id": "ci-1499420706-49893890331-1",
+    "type": "observation"
+  },
+  "contribution_id": "magicstack--asyncpg/29",
+  "details": {
+    "clean_head": "d0eb093d92bc8ca17533f0d71109dd3b67d6f857",
+    "evidence_id": "ci-1499420706-49893890331-1",
+    "from_state": "handoff.preparing",
+    "head": "b0fdfbe0939299e85d42d1e958d4c95dad3003c0",
+    "to_state": "handoff.preparing",
+    "verb": "accept_clean_head_ci"
+  },
+  "from": {},
+  "kind": "accept_clean_head_ci",
+  "revision_bumped": false,
+  "run": {
+    "attempt": 1,
+    "id": 49924689624
+  },
+  "schema_version": 1,
+  "sequence": 18,
+  "to": {}
+}
